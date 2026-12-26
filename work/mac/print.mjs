@@ -1,6 +1,8 @@
 // Pre-press: collect every storefront, map plaque and traffic sign at build time.
 // Packing the atlas once keeps glyph rasterization off the player's critical path.
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync} from 'node:fs'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
@@ -19,15 +21,31 @@ setPrinter((id,w,h,draw)=>{
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 console.time('Compile signs')
 for(let key of world.life.catalog)world.life.model(key,2)
+// Stream only the highest-detail downtown blocks to the indirect light
+// pass. Wait for each batch before letting World reuse the typed arrays.
 let tot=0
+const fd=openSync('build/ready/lamps.lzfse','w')
+const bake=spawn('build/bounce',[],{stdio:['pipe',fd,'inherit']})
+closeSync(fd)
+const energy=once(bake,'exit')
+function send(src,count=src.length){
+ let bytes=Buffer.from(src.buffer,src.byteOffset,count*src.BYTES_PER_ELEMENT)
+ return new Promise((ok,fail)=>bake.stdin.write(bytes,err=>err?fail(err):ok()))
+}
 for(let cell of world.blocks.values()){
  // geometry further from the player occasionally uses smaller labels
  if(Math.abs(cell.x)>950||cell.z< -485||cell.z>1635)continue
  for(let lev of [2,1,0]){
   let b=world.emit(cell,lev)
   tot+=b.vi*28+b.ii*4
+  if(lev===2&&b.vi&&Math.abs(cell.x-176)<377+cell.extra&&Math.abs(cell.z-16)<217+cell.extra){
+   await send(new Uint32Array([b.vi,b.ii]))
+   await send(b.v,b.vi*5);await send(b.c,b.vi*4);await send(b.n,b.vi*4)
+   await send(b.i,b.ii)
+  }
  }
 }
+bake.stdin.end()
 let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
 const size=5120,rows=[]
 let cursor=0
@@ -78,4 +96,5 @@ pen.globalCompositeOperation='lighter'
 for(let [x,z,r,k]of world.light.lamps)halo(x,z,r,k,'#00ff00')
 writeFileSync(base+'ambient.png',ambient.toBuffer('image/png'))
 console.log(lines.length,'ground contacts',world.light.lamps.length,'lamps')
+if((await energy)[0]!==0)throw Error('Could not create light volume')
 console.timeEnd('Indirect light')

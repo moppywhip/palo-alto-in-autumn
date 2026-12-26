@@ -453,7 +453,7 @@ float3 distant(float3 p,float3 r,constant Frame& f){
  float3 cloud=float3(.069,.0701,.0521)+float3(.192,.102,.038)*noise(w*33.f+r.y*11.f);
  return mix(cloud*(1-.66f*f.mood.x),air(r,f),canopy);
 }
-float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,constant Frame& f,texture2d<half> scatter){
+float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,constant Frame& f,texture2d<half> scatter,texture3d<half> volume){
  float3 base=toLinear(pigment);
  float incidence=dot(f.sun.xyz,n),ndotl=saturate(incidence);
  float height=saturate(.5f+.5f*n.y);
@@ -498,6 +498,31 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   }
   ambient+=float3(1.065f,1.01f,.916f)*ao*falloff*wash*occlusion;
   if(m==79||m==80)direct*=.64f;
+ }
+ // The volume contains hemispherical sky visibility and the diffuse
+ // contribution from static luminous geometry in the first 9 m above
+ // grade. Bias the sample toward the visible side of a thin wall.
+ if(p.y<9.4f&&p.y>-.21f&&!leaf(m)&&dist<95.f){
+  float3 q=(p+n*.252f-f.probe.xyz)/f.probe.w;
+  float3 span=float3(volume.get_width(),volume.get_height(),volume.get_depth());
+  float3 uvw=q.xzy/span;
+  float3 edge=min(uvw,1-uvw)*span;
+  float taper=smoothstep(0.f,9.f,min(edge.x,edge.y))*saturate(edge.z*.54f)*(1-smoothstep(72.f,95.f,dist));
+  if(taper>.0001f){
+   float4 light=float4(volume.sample(linearClamp,uvw));
+   float closed=1.f-smoothstep(.013f,.961f,light.a);
+   ambient*=1.f-.406f*closed*taper;
+   float3 source=light.rgb*light.rgb*4.f;
+   // Large clusters (the chandelier showroom and marquee in particular)
+   // occupy many cells. Compress their combined fluence, preserving hue.
+   float peak=max(source.x,max(source.y,source.z));
+   source=mix(source,float3(dot(source,float3(.283,.612,.105))),.118f)*(1.282f/(1.f+1.426f*peak));
+   float gain=(.565f+.617f*height)*(.451f+.373f*closed+.297f*f.mood.z);
+   ambient+=float3(.057,.043,.032)*ao*taper*closed;
+   float metallic=m==17||m==19?.164f:.031f;
+   float shine=metallic*pow(saturate(dot(n,normalize(eye+float3(0,1,.013)))),12.f);
+   ambient+=source*(gain*taper*ao+.72f*shine);
+  }
  }
  float3 rgb=base*(ambient+direct)*caustic;
  if(m==17||m==15||m==39){
@@ -568,7 +593,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 }
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
- texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter){
+ texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
@@ -596,7 +621,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
   float2 uv=pixelUV(clip);
   shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
  }else shadow=.67f;
- float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,f,scatter);
+ float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,f,scatter,volume);
  if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
  return mix(second,back,smoothstep(58.f,96.f,dist));
@@ -634,7 +659,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
- texture2d<uint,access::read> windows [[texture(13)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -664,17 +689,17 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
   }
-  shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
+  shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter,volume);
   if(pane&&!(pane&0x1000000u)&&!window(m)&&m!=20&&m!=22){
    // Downlight from the shop ceiling. Maintain contact shadows under the
    // merchandise and leave luminous signage and rear photographs alone.
-   float lamp=.26f+.22f*f.mood.z+.091f*cos(p.x*2.63f)*cos(p.z*2.63f);
+   float lamp=.163f+.094f*f.mood.z+.044f*cos(p.x*2.63f)*cos(p.z*2.63f);
    shade+=toLinear(base)*float3(1,.839,.665)*lamp*(.74f+.26f*n.y)*ao*contactTerm;
   }
   if(reflectant(m)){
    float3 face=dot(dir,n)>0?-n:n;
    float3 r=reflect(dir,face);
-   float3 ref=reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter);
+   float3 ref=reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
    shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
   shade=atmosphere(shade,dir,d2,f);
@@ -696,7 +721,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float distance=float(pane&65535u)*(1.f/160.f);
   float3 at=f.eyeTime.xyz+distance*un;
   float3 bounce=reflect(dir,face);
-  float3 ref=reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter);
+  float3 ref=reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);

@@ -138,6 +138,7 @@ struct Renderer {
   float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
+  f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
@@ -267,7 +268,7 @@ struct Renderer {
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

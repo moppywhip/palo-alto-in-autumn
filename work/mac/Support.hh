@@ -1,6 +1,8 @@
 #pragma once
 #include "City.hh"
 #include "Uniform.inc"
+#include "Probes.hh"
+#include <compression.h>
 #import <MetalFX/MetalFX.h>
 #import <ImageIO/ImageIO.h>
 #include <map>
@@ -98,7 +100,24 @@ static void dispatch(Coder e,Compute shader,int w,int h){
 }
 struct Art{
  GPU dev;NSString* base;
- Texture maps,signs,rooms,ambient;
+ Texture maps,signs,rooms,ambient,volume;
+ Texture lightField(){
+  auto data=[NSData dataWithContentsOfFile:path(base,@"lamps.lzfse") options:NSDataReadingMappedIfSafe error:nil];
+  if(!data.length)fail(@"The downtown lighting file is missing");
+  constexpr size_t count=ProbeCount*sizeof(SkyLamp);
+  auto out=std::make_unique<uint8_t[]>(count);
+  size_t decoded=compression_decode_buffer(out.get(),count,(const uint8_t*)data.bytes,data.length,nullptr,COMPRESSION_LZFSE);
+  if(decoded!=count)fail(@"Incorrect lighting volume size");
+  auto spec=[MTLTextureDescriptor new];
+  spec.textureType=MTLTextureType3D;spec.pixelFormat=MTLPixelFormatRGBA8Unorm;
+  spec.storageMode=Shared;spec.usage=MTLTextureUsageShaderRead;
+  spec.width=ProbeWidth;spec.height=ProbeRows;spec.depth=ProbeHeight;
+  auto field=[dev newTextureWithDescriptor:spec];
+  if(!field)fail(@"Cannot allocate illumination probes");
+  field.label=@"University skylight and local illumination";
+  [field replaceRegion:MTLRegionMake3D(0,0,0,ProbeWidth,ProbeRows,ProbeHeight) mipmapLevel:0 slice:0 withBytes:out.get() bytesPerRow:ProbeWidth*sizeof(SkyLamp) bytesPerImage:ProbeLayer*sizeof(SkyLamp)];
+  return field;
+ }
  static CGImageRef load(NSString* path){
   auto url=[NSURL fileURLWithPath:path];
   auto src=CGImageSourceCreateWithURL((__bridge CFURLRef)url,nullptr);
@@ -129,8 +148,9 @@ struct Art{
   auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:Color width:512 height:512 mipmapped:true];
   desc.textureType=MTLTextureType2DArray;desc.arrayLength=48;desc.storageMode=Shared;desc.usage=MTLTextureUsageShaderRead;
   maps=[dev newTextureWithDescriptor:desc];maps.label=@"Materials";
-  dispatch_apply(51,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
-   if(i==48)this->rooms=this->one(@"shops.webp");
+  dispatch_apply(52,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
+   if(i==51)this->volume=this->lightField();
+   else if(i==48)this->rooms=this->one(@"shops.webp");
    else if(i==49)this->signs=this->one(@"signs.png");
    else if(i==50)this->ambient=this->one(@"ambient.png");
    else if(i<=15||(i>=25&&i<=38)||i==44||i==47){

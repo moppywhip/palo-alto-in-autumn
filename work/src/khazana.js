@@ -289,7 +289,7 @@ function diningRoom(f,l){
  }
  let g=f.sub(8.537,-4.858)
  g.box(0,3.116,0,1.437,3.311,.067,black,M.METAL)
- if(l)g.front(0,3.108,.047,1.294,3.136,paper,M.SIGN,mountains())
+ if(l)for(let a of [0,pi])g.sub(0,0,a).front(0,3.108,.047,1.294,3.136,paper,M.SIGN,mountains())
  counter(g.sub(0,.331),2.157,1.157,.811,dark,wood)
  if(l)for(let [i,[x,z]]of [[10.384,-1.93],[12.791,-2.373],[13.184,-6.811],[12.864,-8.789],[9.846,-8.661],[7.86,-9.152],[11.041,-12.65]].entries())pendant(f.sub(x,z),l,i)
  if(l){

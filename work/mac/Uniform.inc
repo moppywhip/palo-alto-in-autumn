@@ -6,7 +6,7 @@ struct Frame {
  float4 forward,right,up;
  float4 viewRect,proj,texels,mood;
  float4 sunXY,film,field;
- float4 pastEye,shake;
+ float4 pastEye,shake,probe;
 };
 struct Instance {
  float4 center; // position, width
