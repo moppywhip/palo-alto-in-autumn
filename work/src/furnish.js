@@ -266,6 +266,7 @@ export function furniturePlan(world,insert){
  // Reserve distinctive landmarks along the busiest blocks before automatic
  // placement. Local positive Z for a fixture is its face, toward the street.
  for(let [x,z,t,angle,k]of [
+  [332.658,-9.002,'hydrant',.436,0],
   [320.441,-8.274,'bicycle_parking',0,0],
   [303.281,-8.243,'lamp',0,6],[290.453,-8.221,'lamp',0,7],
   [150.189,7.87,'lamp',0,6],[20.39,7.829,'lamp',0,6],[-20.74,-8.223,'lamp',0,5],

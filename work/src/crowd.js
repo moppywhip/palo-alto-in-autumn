@@ -1,4 +1,5 @@
 import {deckSeats,insideSeats} from './crepevine.js'
+import {udon,noodleTables} from './marugame.js'
 import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
@@ -123,6 +124,18 @@ export class Crowd{
   at(bar,2.388,-6.309,-1.665,talk,27)
   at(bar,1.654,-8.053,1.169,looking,31)
   at(bar,3.951,-6.073,-1.248,looking,33)
+  noodleTables(null,null,(q,j,s)=>{
+   if(j===0||j===4||j===8||j===14||j===13&&s===-1)at(q,0,0,pi/2,seated,20+(3*j+s+1)%16)
+  })
+  const line=udon(null,.165)
+  at(line,3.531,-3.163,-.145,looking,25)
+  at(line,3.458,-4.229,.101,talk,21)
+  at(line,5.78,-4.157,3.264,looking,26)
+  at(line,5.825,-8.158,3.069,looking,24)
+  at(line,3.556,-7.114,-.326,looking,32)
+  at(line,3.474,-11.404,-.801,phone,27)
+  at(line,5.863,-12.405,3.042,talk,31)
+  at(line,3.418,-12.573,.064,looking,28)
   const salon=rappFrame(null,.166)
   at(salon,6.859,-3.717,-.414,looking,26)
   at(salon,8.042,-3.917,-3.113,talk,24)

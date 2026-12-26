@@ -1,3 +1,4 @@
+import {marugame} from './marugame.js'
 import {rapp} from './rapp.js'
 import {crepevine} from './crepevine.js'
 import {dwr} from './university355.js'
@@ -33,6 +34,7 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===59672)return marugame(b,record,level)
  if(id===59673)return rapp(b,record,level)
  if(id===59674)return crepevine(b,record,level)
  if(id===900355)return dwr(b,record,level)

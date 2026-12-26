@@ -53,7 +53,7 @@ assert.deepEqual(errors,[])
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000),panes=0,tested=0
 for(let r of data.b){
- let id=r[0],d=plazaRow[id]||[59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
+ let id=r[0],d=plazaRow[id]||[59672,59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
  if(!theatreRow[id]&&!d)continue
  for(let l=0;l<=2;l++){
   b.vi=b.ii=0
@@ -61,16 +61,21 @@ for(let r of data.b){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
-  let glass=0
+  let glass=0,canopy=0
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
-    assert.equal(b.n[j*4+1],0)
+    if(id===59672&&b.n[j*4+1]){
+     assert.equal(Math.abs(b.n[j*4+1]),126)
+     assert(Math.abs(b.v[j*5+1]-3.312)<.01)
+     canopy++
+    }else assert.equal(b.n[j*4+1],0)
     assert.equal(b.n[b.i[i+1]*4+3],78)
     assert.equal(b.n[b.i[i+2]*4+3],78)
     glass++
    }
   }
+  if(id===59672)assert.equal(canopy,8)
   assert(glass>0&&glass%2===0)
   if(l===2)panes+=glass/2
  }
