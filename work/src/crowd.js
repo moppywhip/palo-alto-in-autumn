@@ -141,6 +141,20 @@ export class Crowd{
   const show=new Frame(null,107.266,11.47,pi,.163)
   at(show,1.936,-3.61,-2.25,talk,29)
   at(show,.727,-2.972,-1.026,looking,23,.929)
+  const lens=new Frame(null,135.655,11.47,pi,.161)
+  at(lens,-6.274,-3.201,pi-.092,looking,31)
+  at(lens,-4.142,-3.071,-.488,talk,26)
+  at(lens,4.584,-2.263,-1.839,talk,27,.952)
+  at(lens,3.691,-4.318,pi,seated,25)
+  at(lens,6.223,-4.184,3.025,talk,21)
+  at(lens,-1.987,-6.021,1.19,phone,36,.965)
+  const ke=new Frame(null,151.34,11.47,pi,.166)
+  at(ke,.893,-2.616,1.629,looking,28)
+  at(ke,.172,-2.58,1.341,looking,30,.953)
+  at(ke,-1.693,-7.324,1.545,talk,29)
+  at(ke,-1.537,-4.973,-1.648,looking,24)
+  at(ke,-6.314,-3.813,2.896,looking,34,.992)
+  at(ke,-3.176,-7.949,-2.388,phone,37)
  }
  corridors(){
   const g=this.nav,r=this.r,stills=this.static

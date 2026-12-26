@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
-import {Batch} from '../src/mesh.js'
+import {Batch,bounds} from '../src/mesh.js'
 import {building} from '../src/block.js'
 import assert from 'node:assert/strict'
 
@@ -33,6 +33,42 @@ for(let pts of lines)for(let reverse=0;reverse<2;reverse++){
 console.log(n,'steps on',lines.length,'routes in both directions')
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000)
+// Collision volumes are authored separately. Sweep the body through the
+// actual triangles too. This catches floating awnings, low beams and walls
+// accidentally emitted against the wrong street.
+const runs=lines.flatMap(points=>points.slice(1).map(([X,Z],j)=>{
+ const [x,z]=points[j],len=Math.hypot(X-x,Z-z)
+ return {x,z,X,Z,u:(X-x)/len,v:(Z-z)/len,len}
+}))
+function verifyMesh(r){
+ const [l,t,h,d]=bounds(r[4]),extra=r[0]===1012?6.4:4.78
+ const A=b.v
+ for(let i=0;i<b.vi;i++){
+  const x=A[i*5],z=A[i*5+2]
+  assert(x>=l-extra&&z>=t-extra&&x<=h+extra&&z<=d+extra,'out of block '+[r[0],x,z])
+ }
+ for(let i=0;i<b.ii;i+=3){
+  let a=b.i[i]*5,c=b.i[i+1]*5,e=b.i[i+2]*5
+  if(Math.min(A[a+1],A[c+1],A[e+1])>2.112||Math.max(A[a+1],A[c+1],A[e+1])<.352)continue
+  let x=A[a],z=A[a+2],x2=A[c],z2=A[c+2],x3=A[e],z3=A[e+2]
+  const minX=Math.min(x,x2,x3)-.213,maxX=Math.max(x,x2,x3)+.213,minZ=Math.min(z,z2,z3)-.213,maxZ=Math.max(z,z2,z3)+.213
+  for(let p of runs){
+   if((p.x>maxX&&p.X>maxX)||(p.x<minX&&p.X<minX)||(p.z>maxZ&&p.Z>maxZ)||(p.z<minZ&&p.Z<minZ))continue
+   let polygon=[a,c,e].map(k=>[(A[k]-p.x)*p.u+(A[k+2]-p.z)*p.v,(A[k+2]-p.z)*p.u-(A[k]-p.x)*p.v,A[k+1]])
+   for(let [j,s,h]of [[2,1,.352],[2,-1,-2.112],[0,1,0],[0,-1,-p.len],[1,1,-.196],[1,-1,-.196]]){
+    const clipped=[]
+    for(let t=0;t<polygon.length;t++){
+     const L=polygon[t],R=polygon[(t+1)%polygon.length],k=s*L[j]-h,K=s*R[j]-h
+     if(k>=0)clipped.push(L)
+     if((k>0&&K<0)||(k<0&&K>0))clipped.push(L.map((q,a)=>q+(R[a]-q)*k/(k-K)))
+    }
+    polygon=clipped
+    if(!polygon.length)break
+   }
+   if(polygon.length)assert.fail('Triangle blocks path at '+[r[0],x,z,x2,z2,x3,z3])
+  }
+ }
+}
 for(let r of data.b)if([1012,1013,59401,59404,59687].includes(r[0])){
  let counts=[]
  for(let l=0;l<=2;l++){
@@ -40,6 +76,7 @@ for(let r of data.b)if([1012,1013,59401,59404,59687].includes(r[0])){
   building(b,r,l)
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
+  verifyMesh(r)
   counts.push(b.ii/3)
  }
  console.log(r[8],r[0],counts)

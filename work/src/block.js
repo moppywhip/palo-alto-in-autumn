@@ -1,3 +1,4 @@
+import {centennial} from "./centennial.js"
 import {lytton} from "./aquarius.js"
 import {hamilton} from "./hamilton.js"
 import {emerson} from "./emerson.js"
@@ -20,6 +21,7 @@ export function building(b,record,level){
  if(theatreRow[id])return theatreRow[id](b,record,level)
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
+ if(centennial[id])return centennial[id](b,record,level)
  if(id===51474)return depot(b,level)
  if(id===900004)return
  if(id===59637)return pizza(b,record,level)
