@@ -4,6 +4,10 @@
 static Instance asTree(const Tree& tr){
  return Instance{{tr.x,.067f,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),{},{}};
 }
+static Instance asActor(const Actor& a){
+ return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
+  {a.data[0],a.data[1],a.data[2],a.data[3]},{a.data[4],a.data[5],a.data[6],a.data[7]}};
+}
 static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
 static Vertex transformVertex(Vertex v,const Instance& obj){
  float x=v.x,z=v.z;
@@ -69,7 +73,7 @@ struct Reflections {
    for(size_t i=0;i<m->count;i+=3){
     auto& a=p[ix[i]];
     int mat=a.mat;
-    if(mat==35||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
+    if(mat==35||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
     if(std::abs(a.x-center.x)>128&&std::abs(b.x-center.x)>128&&std::abs(c.x-center.x)>128)continue;
     if(std::abs(a.z-center.z)>128&&std::abs(b.z-center.z)>128&&std::abs(c.z-center.z)>128)continue;

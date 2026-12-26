@@ -85,15 +85,8 @@ export function markings(b,r,lod){
      f.flat(i,.016,s*3.56,3,.094,0xf2e8cf,M.WHITELINE)
      if(hw>11)f.flat(i,.016,s*7.1,3,.094,0xf2e8cf,M.WHITELINE)
     }
-    if(u){
-     for(let side of [-1,1]){
-      let angled=side*split<0
-      let L=angled?4.8:6.7
-      for(let i=-l*.5+6;i<l*.5-2;i+=L){
-       const q=f.sub(i,side*(hw-(angled?2.06:1.33)),angled?-side*.88:pi*.5)
-       q.flat(0,.017,0,angled?4.69:2.51,.069,0xc8c4b8,M.WHITELINE)
-      }
-     }
+    if(u)for(let {q,angled} of stalls(r)){
+     q.b=b;q.flat(0,.017,0,angled?4.776:2.51,.065,0xd1cec3,M.WHITELINE)
     }
    }
   }
@@ -116,4 +109,25 @@ export function junction(b,record,lod){
   }else if(kind!==3)for(let i=0;i<2;i++)f.flat(base+.41+2.4*i,y,0,.117,hw*2-.7,0xdfd9ce,M.WHITELINE)
   f.flat(base+3.41,y+.001,-hw*.48,.3,hw*.88,0xf6e8cb,M.WHITELINE)
  }
+}
+
+export function stalls(road){
+ const [name,hw,,,,,pts]=road,blocks=[]
+ if(name!=='University Avenue'||pts[0]<-87||pts[0]>682)return blocks
+ for(let j=0;j<pts.length-2;j+=2){
+  let f=segment(null,...pts.slice(j,j+4)),len=f.len-19
+  if(len<20)continue
+  let split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.02
+  for(let side of [-1,1]){
+   let angled=side*split<0,stride=angled?3.916:6.337
+   for(let i=-len*.5+3.8;i<len*.5-1.16;i+=stride){
+    const q=f.sub(i,side*(hw-(angled?2.163:1.31)),angled?-side*.88:pi*.5)
+    let mid=i+stride*.5
+    let [x,,z]=f.p(mid,0,side*(hw-(angled?2.387:1.21)))
+    let rot=f.a+(angled?-side*.88:0)+(side<0?pi:0)
+    blocks.push({x,z,rot,q,angled,side,paint:i+stride<len*.5-.62})
+   }
+  }
+ }
+ return blocks
 }

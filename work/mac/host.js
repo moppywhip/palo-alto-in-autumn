@@ -25,8 +25,10 @@ function scene(json,marks){
  })
  const obj={
   info(){
-   return JSON.stringify({places,trees,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
+   return JSON.stringify({places,trees,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
+  asset(id,lod){return record(world.life.model(id,lod))},
+  actors(x,z,time){return world.life.frame(x,z,time)},
   make(index,lod){return record(world.emit(cells[index],lod))},
   tree(kind,variant,lod){return record(sprout(kind,variant,lod))},
   go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},

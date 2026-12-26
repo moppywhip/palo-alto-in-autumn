@@ -16,14 +16,14 @@ struct Renderer {
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows;Compute illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar;
- Texture color,shape,depth,shadow[2],hdr,taa[2],bloom[2],velocity;
+ Texture color,shape,depth,motion,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
  float exposure=1.f;
  Frame previous={};
  float3 cascadeCenter[2],loadCenter={1e6f,0,0};
- float4x4 cascade[2];
+ float4x4 cascade[3];
  size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0;
  vector<Geom> blocks;
  bool changed=false;
@@ -61,6 +61,9 @@ struct Renderer {
   depth=texture(dev,@"Reversed depth",w,h,Depth,Target);
   color=texture(dev,@"Surface pigments",w,h,Color,Target);
   shape=texture(dev,@"Normals",w,h,HDR,Target);
+  motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
+  int live=quality==2?2048:1280;
+  mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
   hdr=texture(dev,@"Radiance",w,h);
   for(int i=0;i<2;i++){
@@ -102,6 +105,10 @@ struct Renderer {
    if(needsRays){
     float range=quality==2?100.f:74.f;
     for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
+    for(auto& a:city.parked){
+     float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
+     stuff.push_back({city.models.at(10*a.key+(d<25?1:0)),asActor(a)});
+    }
     for(auto& tr:city.trees){
      float d=hypotf(p.x-tr.x,p.z-tr.z);
      if(d>range)continue;
@@ -127,7 +134,7 @@ struct Renderer {
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
-  f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),0};
+  f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),history?std::clamp(time-previous.eyeTime.w,0.f,.12f):0.f};
   f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
   f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
   f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,0,0};
@@ -148,11 +155,11 @@ struct Renderer {
  void draw(Cmd command,Frame& f,int pass){
   bool cast=pass>=0;
   auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
-  desc.depthAttachment.texture=cast?shadow[pass]:depth;
+  desc.depthAttachment.texture=pass==2?mobileDepth:cast?shadow[pass]:depth;
   desc.depthAttachment.loadAction=MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
   desc.depthAttachment.clearDepth=cast?1:0;
-  if(!cast)for(int i=0;i<2;i++){
-   auto slot=desc.colorAttachments[i];slot.texture=i?shape:color;
+  if(!cast)for(int i=0;i<3;i++){
+   auto slot=desc.colorAttachments[i];slot.texture=i==2?motion:i?shape:color;
    slot.loadAction=MTLLoadActionDontCare;slot.storeAction=MTLStoreActionStore;
   }
   Encoder e=[command renderCommandEncoderWithDescriptor:desc];e.label=cast?@"Filtered daylight":@"Street surfaces";
@@ -169,13 +176,13 @@ struct Renderer {
   }
   Frustum frustum(cast?cascade[pass]:f.clip);
   float3 p=city.p.pos();
-  for(auto& g:blocks){
+  if(pass!=2)for(auto& g:blocks){
    if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
   }
   std::map<int,vector<Instance>> groups;
   float range=cast?(pass==0?117.f:258.f):quality==2?261.f:quality==1?211.f:163.f;
   float near=quality==2?60.f:quality==1?48.f:30.f,mid=quality==2?116.f:quality==1?93.f:64.f;
-  for(auto& t:city.trees){
+  if(pass!=2)for(auto& t:city.trees){
    float dx=t.x-p.x,dz=t.z-p.z,d2=dx*dx+dz*dz;
    if(d2>range*range)continue;
    float y=t.h*7.f;
@@ -190,11 +197,29 @@ struct Renderer {
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    submit(e,city.arboretum.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
   }
+  groups.clear();
+  auto place=[&](const Actor& a,bool moving){
+   float d=hypotf(p.x-a.x,p.z-a.z);
+   float extent=a.kind==2?3.64f:2.18f;
+   if(d>range||d>(quality==0?115.f:192.f))return;
+   if(moving&&cast&&pass!=2)return;
+   if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
+   int l=d<near*.695f?2:d<mid*.795f?1:0;
+   if(cast)l=std::min(l,1);
+   groups[10*a.key+l].push_back(asActor(a));
+  };
+  if(pass!=2)for(auto& c:city.parked)place(c,false);
+  if(!cast||pass==2)for(auto& c:city.traffic)place(c,true);
+  for(auto& [k,list]:groups){
+   if(list.size()+cursor>=maxInst)break;
+   memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
+   submit(e,city.models.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
+  }
   [e endEncoding];
  }
  void render(Cmd command,Texture target,float time,int w=0,int h=0,bool force=false){
   if(w<=0||h<=0){w=(int)target.width;h=(int)target.height;}
-  size(w,h);prepare(force);
+  size(w,h);prepare(force);city.actors(time);
   auto rt=rays.snapshot();
   if(!rt)throw std::runtime_error("Reflection structure unavailable.");
   auto f=uniforms(time,rt);
@@ -209,13 +234,15 @@ struct Renderer {
    }
   }
   f.lightA=cascade[0];f.lightB=cascade[1];shadowsDirty=false;
+  f.lightMotion=cascade[2]=orthoLight(city.p.pos(),vec3(f.sun),68.f,(int)mobileDepth.width);
+  draw(command,f,2);
   draw(command,f,-1);
   Coder e=[command computeCommandEncoder];e.label=@"Autumn light and lens";
   [e setBytes:&f length:sizeof(f) atIndex:0];
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

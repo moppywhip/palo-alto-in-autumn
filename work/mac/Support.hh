@@ -73,7 +73,7 @@ static Pipeline pipeline(GPU d,id<MTLLibrary> lib,NSString* vs,NSString* ps,bool
  fmt.vertexFunction=[lib newFunctionWithName:vs];fmt.fragmentFunction=[lib newFunctionWithName:ps];
  if(!fmt.vertexFunction||!fmt.fragmentFunction)fail([@"Missing shaders for " stringByAppendingString:ps]);
  fmt.depthAttachmentPixelFormat=Depth;
- if(!shadow){fmt.colorAttachments[0].pixelFormat=Color;fmt.colorAttachments[1].pixelFormat=HDR;}
+ if(!shadow){fmt.colorAttachments[0].pixelFormat=Color;fmt.colorAttachments[1].pixelFormat=HDR;fmt.colorAttachments[2].pixelFormat=MTLPixelFormatRG16Float;}
  NSError* error=nil;
  auto s=[d newRenderPipelineStateWithDescriptor:fmt error:&error];
  if(!s)fail(error.localizedDescription);return s;

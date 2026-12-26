@@ -18,6 +18,7 @@ setPrinter((id,w,h,draw)=>{
 })
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 console.time('Compile signs')
+for(let key of world.life.catalog)world.life.model(key,2)
 let tot=0
 for(let cell of world.blocks.values()){
  // geometry further from the player occasionally uses smaller labels

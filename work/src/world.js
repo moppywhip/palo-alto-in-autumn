@@ -1,3 +1,4 @@
+import {StreetLife} from './traffic.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
@@ -42,6 +43,7 @@ export class World{
   }
   addPassages(insert)
   landmarks(this,insert)
+  this.life=new StreetLife(this)
   this.grove=view?new Grove(view,data.t):null
   this.batch=new Batch(12000)
   this.last=[1e5,1e5];this.todo=[]

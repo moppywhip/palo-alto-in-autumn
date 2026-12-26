@@ -1,10 +1,8 @@
 import {readFileSync} from 'node:fs'
-import {Grounds} from '../src/grounding.js'
+import {World} from '../src/world.js'
 import {Paths,scenicStops} from '../src/walk.js'
-import {landmarks} from '../src/landmarks.js'
 const data=JSON.parse(readFileSync('geo/world.json'))
-const g=new Grounds(data),w={data,nav:g,light:{add(){}}}
-landmarks(w,()=>{})
+const w=new World(data,null),g=w.nav
 const planner=new Paths(g)
 let start={x:33,z:-10.93,cut:null},goal={id:'paly',x:-491.5,z:954.31,a:.15,b:.19}
 console.time('raster');planner.prepare();console.timeEnd('raster')
@@ -13,7 +11,7 @@ for(let from of [start,{x:435,z:10},{x:295,z:693},{x:178.6,z:461},{x:252,z:1254}
  console.time('build')
  let trail=planner.build(from,goal,true)
  console.timeEnd('build')
- if(!trail){console.log('no path',from);continue}
+ if(!trail){console.log('no path',from);process.exitCode=1;continue}
  const p={...from};let i=0,lo=0,areas=new Set,grades={},hits=0
  while(!trail.finished&&i++<25000){
   let before=trail.at
@@ -27,6 +25,7 @@ for(let from of [start,{x:435,z:10},{x:295,z:693},{x:178.6,z:461},{x:252,z:1254}
    console.log('Stuck',p,trail.at,trail.index,trail.line.slice(trail.index-1,trail.index+4));break
   }
  }
+ if(!trail.finished)process.exitCode=1
  console.log('walk',Object.values(from).slice(0,2),trail.line.length,Math.round(trail.total),trail.finished,Math.round(lo*10)/10)
  if(from===start){
   console.log('through',...areas,grades)

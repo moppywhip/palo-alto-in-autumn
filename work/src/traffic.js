@@ -1,0 +1,267 @@
+import {stalls} from './land.js'
+import {Frame,segment} from './mesh.js'
+import {carModel,specs,paint} from './motors.js'
+import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
+import {portals,pavementHeight,passageAt} from './under.js'
+import {places} from './places.js'
+import {scenicStops} from './walk.js'
+export const vehicleKinds=specs.map((_,i)=>i)
+const mod=(x,v)=>x-v*floor(x/v)
+const pickCar=r=>r.pick([0,0,1,1,2,2,2,3,4,4,5,6,6,7,8,8,8,9,10,11])
+const choice=(r,typ)=>typ===5?r.pick([0x912a1c,0xf2eee7,0x991e26,0x1e2738,0x98a3a9]):typ===8||typ===0?r.pick([0xf1f1f0,0xebece9,0x343841,0x1f2533,0xa52728,0x294774]):r.pick(paint)
+function nearIntersection(data,x,z,pad){
+ for(let [u,v,arms] of data.i){
+  if(abs(x-u)>24||abs(z-v)>24)continue
+  let w=arms.reduce((t,i)=>max(t,i[2]),0)
+  if(hypot(x-u,z-v)<w+pad)return true
+ }
+ return false
+}
+const safe=[...places.map(p=>[p.x,p.z]),...scenicStops]
+function arrangeParked(world){
+ const {data,nav}=world,all=[]
+ const spots=new Map()
+ function place(x,z,a,model,color,delta=0){
+  let [L,W]=specs[model],f=new Frame(null,x,z,a)
+  if(x< -612||z< -386||z>1501||x>923)return false
+  if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
+  if(nav.occupied(x,z,.84)||passageAt(x,z))return false
+  for(let h of [-L*.418,0,L*.418])for(let q of [-W*.405,W*.405]){
+   let [u,,v]=f.p(h,0,q)
+   if(nav.occupied(u,v,.177)||nav.skin(u,v)!==1)return false
+  }
+  let packed=floor(x/4)*1000+floor(z/4)
+  for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){
+   let existing=spots.get(packed+dx*1000+dz)
+   if(existing)for(let ob of existing)if(hypot(ob[0]-x,ob[1]-z)<3.39)return false
+  }
+  if(!spots.has(packed))spots.set(packed,[])
+  spots.get(packed).push([x,z])
+  nav.rect(f,0,0,L-.166,W-.049,.094)
+  all.push([x,z,a,model,color,delta])
+  return true
+ }
+ for(let r of data.r){
+  const [name,hw,,sw,k,,p]=r
+  if(k===4||k===3||hw<4.47)continue
+  let a=rng(p[0]*1.124+p[1]*.882+p[2]*.119)
+  if(name==='University Avenue'&&p[0]<683&&p[0]>=-87){
+   for(let v of stalls(r)){
+    let {x,z,rot,angled,paint}=v
+    if(!paint||a()>.715||nearIntersection(data,x,z,6.12))continue
+    // The red curb, theatre doors and cycle bays interrupt regular parking.
+    if(x>=41&&x<=58&&z<0||x>16&&x<29&&z>0||x>=97&&x<119&&z<0||x>=428&&x<=443&&z>0)continue
+    if(data.features.bicycle_parking.some(([u,v])=>abs(z-v)<1.91&&abs(x-u)<1.89))continue
+    let model=pickCar(a)
+    if(angled&&specs[model][0]>4.825)model=a.pick([0,1,2,3,6,8,10,11])
+    place(x+a.b(-.127,.134),z+a.b(-.066,.065),rot+a.b(-.035,.035),model,choice(a,model))
+   }
+   continue
+  }
+  if(name==='Ramona Street'&&p[1]>=-8&&p[1]<146||name==='University Avenue'&&p[0]< -86)continue
+  for(let j=0;j<p.length-2;j+=2){
+   let f=segment(null,...p.slice(j,j+4))
+   if(f.len<24||f.x< -160&&name!=='Mariposa Avenue')continue
+   for(let side of [-1,1]){
+    let rate=k===2?.484:name==='Bryant Street'?.125:.221
+    for(let t=-f.len*.5+9.5+a.b(0,7.5);t<f.len*.5-8.1;t+=a.b(6.271,8.481)){
+     if(a()>rate)continue
+     const [x,,z]=f.p(t,0,side*(hw-a.b(1.186,1.432)))
+     if(nearIntersection(data,x,z,7.63))continue
+     let i=pickCar(a)
+     place(x,z,f.a+(side<0?pi:0)+a.b(-.033,.033),i,choice(a,i))
+    }
+   }
+  }
+ }
+ return all
+}
+// A common signal clock drives the lanterns and the traffic. The two opposing
+// directions have a short all-red gap, including after amber.
+export function signalPhase(time,along){
+ let u=mod(time+(along?0:18),36)
+ return u<13?2:u<16?1:0
+}
+// Collect each road as one measured polyline, including the two portions that
+// were cut from the ground layer for the underpasses. Offsets are measured on
+// the local normal, so the lanes follow even the skew crossings at Paly.
+export function roadStrip(data,name,along,minAt,maxAt){
+ const order=along?0:1
+ let points=[]
+ for(let [street,,,,,,list] of data.r)if(name===street){
+  for(let i=0;i<list.length;i+=2){
+   let v=list[i+order]
+   if(v>=minAt&&v<=maxAt)points.push([list[i],list[i+1]])
+  }
+ }
+ points.sort((a,b)=>a[order]-b[order])
+ let spans=[],len=0,[lastX,lastZ]=points[0]
+ for(let [x,z] of points.slice(1)){
+  const d=hypot(x-lastX,z-lastZ)
+  if(d<.8)continue
+  spans.push({x:lastX,z:lastZ,u:(x-lastX)/d,v:(z-lastZ)/d,length:d,lo:len,hi:len+d})
+  len+=d;lastX=x;lastZ=z
+ }
+ const from=t=>{
+  let lo=0,hi=spans.length-1
+  while(lo<hi){
+   let mid=(lo+hi)>>1
+   if(t>spans[mid].hi)lo=mid+1;else hi=mid
+  }
+  return spans[lo]
+ }
+ const pos=(t,offset)=>{
+  const a=from(t),b=t-a.lo
+  let x=a.x+b*a.u-a.v*offset,z=a.z+b*a.v+a.u*offset
+  let q=b<=4?from(t-4):a.hi-t<4?from(t+4):a
+  if(q!==a){
+   const k=(4-min(b,a.hi-t))*.125
+   x-=k*(q.v-a.v)*offset;z+=k*(q.u-a.u)*offset
+  }
+  return [x,z]
+ }
+ const project=(X,Z)=>{
+  let best=1e12,t=0,s=0
+  for(let a of spans){
+   let x=X-a.x,z=Z-a.z
+   let axis=x*a.u+z*a.v,side=z*a.u-x*a.v
+   let p=clamp(axis,0,a.length),err=side*side+(axis-p)**2
+   if(err<best){best=err;t=a.lo+p;s=side}
+  }
+  return [t,s,Math.sqrt(best)]
+ }
+ return {name,len,spans,project,pos,from}
+}
+function trafficLanes(world){
+ const {data,nav}=world
+ let lines=[],r=rng(87318)
+ const state=new Map()
+ function avenue(name,start,end,hw,traffic,pace,along=false){
+  const street=roadStrip(data,name,along,start,end),len=street.len,uni=name==='University Avenue'
+  const stops=[]
+  for(let jun of data.i){
+   const [ax,az,arms,signal,signs]=jun
+   let [t,,dist]=street.project(ax,az)
+   if(dist>3.6||t<6||t>len-6)continue
+   let cross=arms.find(a=>a[0]!==name);if(!cross)continue
+   if(!state.has(jun))state.set(jun,{clear:-1e5,heading:-1})
+   const a=street.from(t)
+   let b=signs.filter(i=>arms[i][0]===name).map(i=>Math.sign(-a.u*cos(arms[i][1])-a.v*sin(arms[i][1])))
+   stops.push({t,d:cross[2]+6.4,signal,signs:b,gates:state.get(jun)})
+  }
+  for(let d of [-1,1]){
+   let vehicles=[]
+   for(let j=0;j<traffic;j++){
+    let i=pickCar(r)
+    vehicles.push({at:(j+r.b(.16,.87))*len/traffic,model:i,color:choice(r,i),v:pace*.64,pace:r.b(.788,1.036)*pace})
+   }
+   const lane={street,len,side:d,tracks:vehicles,along,stops,hw,name}
+   lane.center=t=>{
+    let off=d*hw
+    if(uni){
+     const u=street.pos(t,0)[0]
+     off+=1.027*clamp(sin((u-.032)*pi/85.43)*2.65,-1,1)*smooth(-104,-69,u)*smooth(699,668,u)
+    }
+    return off
+   }
+   lane.point=t=>street.pos(t,lane.center(t))
+   // Keep moving cars on the asphalt, including at the map's outer edges.
+   lane.valid=new Uint8Array(Math.ceil(len)+1)
+   for(let i=0;i<=len;i++){
+    let [X,Z]=lane.point(i),s=passageAt(X,Z)
+    lane.valid[i]=s&&s.street===name||nav.skin(X,Z)===1||name==='Alma Street'&&s?1:0
+   }
+   lines.push(lane)
+  }
+ }
+ avenue('University Avenue',-500,1199,1.842,14,8.748,true)
+ avenue('Hamilton Avenue',-180,1201,1.769,8,10.2,true)
+ avenue('Lytton Avenue',-180,1028,1.783,7,10.21,true)
+ avenue('Forest Avenue',-180,1200,1.721,5,8.46,true)
+ avenue('Channing Avenue',-180,1028,1.73,6,9.73,true)
+ avenue('Embarcadero Road',-557,1026,1.717,16,13.71,true)
+ for(let [name,n] of [['Emerson Street',7],['Waverley Street',6],['Cowper Street',7],['Webster Street',9]]){
+  avenue(name,-425+(name==='Cowper Street'?4:0),1700,1.71,n,9.23)
+ }
+ avenue('Middlefield Road',-630,1830,1.817,15,12.23)
+ avenue('Alma Street',-610,1860,1.836,24,14.67)
+ avenue('El Camino Real',-600,1810,5.348,23,15.029)
+ return lines
+}
+export class StreetLife{
+ constructor(world){
+  this.world=world;this.list=arrangeParked(world)
+  this.catalog=vehicleKinds.slice()
+  this.traffic=trafficLanes(world)
+  this.time=0;this.stream=new Float32Array(2048*16)
+  this.count=0
+  this.native=!world.view
+  this.web=new Map()
+  // Let vehicles settle into their first queues before the player arrives.
+  for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
+ }
+ model(key,lv){return carModel(key,lv)}
+ move(dt,time,px,pz){
+  for(let lane of this.traffic){
+   let {street,len,side,tracks,along,stops}=lane
+   let [player,playerSide,distance]=street.project(px,pz)
+   let green=signalPhase(time,along)
+   for(let i=0;i<tracks.length;i++){
+    let car=tracks[i],pos=car.at,space=1000
+    let next=tracks[(i+side+tracks.length)%tracks.length]
+    let gap=mod((next.at-pos)*side,len)
+    space=min(space,gap-5.948)
+    for(let stop of stops){
+     const {t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
+     if(delta<-.32||delta>47)continue
+     if(signal){
+      if(green===0||green===1&&delta>car.v*1.058)space=min(space,delta)
+     }else if(signs.includes(side)){
+      if(delta<.12&&car.v<.23){
+       if(car.junction!==stop){car.junction=stop;car.pause=time+.564}
+       if(time>=car.pause&&(gates.clear<=time||gates.heading===along)){
+        car.pass=stop;gates.clear=time+5.68;gates.heading=along
+       }
+      }
+      if(car.pass!==stop)space=min(space,delta)
+     }else if(delta<37){
+      gates.clear=time+max(1,(delta+2*d)/max(2.7,car.v));gates.heading=along
+     }
+    }
+    if(car.pass&&(car.pass.t-pos)*side<0){car.pass=null;car.junction=null}
+    let diff=(player-pos)*side
+    if(diff>0&&diff<45&&distance<16&&abs(playerSide-lane.center(player))<1.77)space=min(space,diff-4.65)
+    let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
+    car.v=clamp(target,v0-4.78*dt,v0+1.677*dt)
+    car.braking=car.v<v0-.01||car.v<.42
+    let travel=min(max(0,space),car.v*dt)
+    car.at=mod(pos+side*travel,len)
+   }
+  }
+ }
+ push(key,x,y,z,a,color,scale,kind,step=0,k=0,rate=0,ox=0,oz=0,phase=0,w=0,pad=0){
+  this.stream.set([key,x,y,z,a,color,scale,kind,step,k,rate,ox,oz,phase,w,pad],this.count*16);this.count++
+ }
+ frame(px,pz,time){
+  this.count=0
+  let dt=clamp(time-this.time,0,.18);this.time=time
+  this.move(dt,time,px,pz)
+  for(let lane of this.traffic){
+   let {len,side,tracks,street}=lane
+   for(let car of tracks){
+    let t=car.at
+    if(!lane.valid[round(t)])continue
+    let [X,Z]=lane.point(t)
+    if(abs(px-X)>213||abs(pz-Z)>213)continue
+    let [l,k]=lane.point(t-1.38*side),[h,j]=lane.point(t+1.38*side)
+    let a=atan2(j-k,h-l)
+    let slope=passageAt(X,Z)
+    let on=slope&&slope.street===lane.name
+    let y=on?pavementHeight(slope,X,Z):0
+    let pitch=on?(pavementHeight(slope,X+cos(a),Z+sin(a))-pavementHeight(slope,X-cos(a),Z-sin(a)))*.5:0
+    this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,t*side)
+   }
+  }
+  return [this.count,this.stream]
+ }
+}

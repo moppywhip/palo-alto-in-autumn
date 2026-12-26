@@ -68,6 +68,13 @@ struct Cell{
  int preferred=-1;
  bool pending[3]={false,false,false};
 };
+struct Actor{
+ int key;
+ float x,y,z,angle;
+ uint32_t color;
+ float scale,kind;
+ float data[8]={};
+};
 struct Player{
  float x=34.5,y=1.78,z=-11.15,a=-.067,b=.154,fov=62,speed=0,walked=0;
  float3 pos()const{return {x,y,z};}
@@ -80,6 +87,9 @@ struct City{
  JSValue *game;
  NSArray *places,*lamps,*scenic,*route;
  vector<Tree> trees;
+ vector<Actor> parked,traffic;
+ NSArray* catalog;
+ std::unordered_map<int,Geom> models;
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
  JSContext *builder;
@@ -104,6 +114,10 @@ struct City{
   places=info[@"places"];lamps=info[@"lamps"];scenic=info[@"route"];
   for(NSArray* t in info[@"trees"]){
    trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue]});
+  }
+  catalog=info[@"catalog"];
+  for(NSArray* a in info[@"parked"]){
+   parked.push_back({[a[3] intValue],[a[0] floatValue],[a[5] floatValue],[a[1] floatValue],[a[2] floatValue],[a[4] unsignedIntValue],1,2});
   }
   for(NSArray* c in info[@"cells"])cells.push_back(Cell{[c[0] floatValue],[c[1] floatValue],[c[2] floatValue]});
   worker=dispatch_queue_create("garden.paloalto.scene",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
@@ -161,7 +175,21 @@ struct City{
    bakeMs+=(seconds()-t)*1000;
   }
  }
+ void actors(float time){
+  JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];
+  int n=[batch[0] toInt32];traffic.clear();
+  if(n<=0||n>2048)return;
+  auto stream=(const float*)raw(batch[1]);
+  for(int i=0;i<n;i++,stream+=16){
+   Actor a={int(stream[0]),stream[1],stream[2],stream[3],stream[4],uint32_t(stream[5]),stream[6],stream[7]};
+   memcpy(a.data,stream+8,sizeof(a.data));traffic.push_back(a);
+  }
+ }
  void treeModels(){
+  for(NSNumber* ident in catalog)for(int level=0;level<3;level++){@autoreleasepool{
+   int key=ident.intValue;
+   models[key*10+level]=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);
+  }}
   for(int kind=0;kind<=7;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{
     arboretum[kind*10+j+100*level]=mesh([game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]]);

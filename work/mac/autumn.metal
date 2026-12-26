@@ -14,6 +14,7 @@ struct Vertex {
 struct Draw {
  float4 position [[position]];
  float3 wp;
+ half2 drift;
  half3 norm;
  half4 color;
  float2 uv;
@@ -27,6 +28,7 @@ struct Cast {
 struct GPixel {
  half4 dye [[color(0)]];
  half4 shape [[color(1)]];
+ half2 motion [[color(2)]];
 };
 constant float pi=3.14159265358979f;
 constexpr sampler tile(filter::linear,mip_filter::linear,address::repeat,max_anisotropy(4));
@@ -60,6 +62,12 @@ inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*
 
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
+ if(s.spin.w==2.f){
+  float pitch=s.last.x;
+  p.xy=float2(p.x-p.y*pitch,p.y+p.x*pitch);
+  n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);
+  if(m==61&&s.last.y>.5f)c.rgb*=float3(1.78,1.24,1.16);
+ }
  float y=p.y;
  p.xz=turn(p.xz,s.spin.xy)*s.center.w;
  n.xz=turn(n.xz,s.spin.xy);
@@ -92,9 +100,22 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
- model(p,n,c,m,objects[idx],f);
+ device const Instance& ob=objects[idx];
+ if(ob.spin.w==2.f&&a.uv.x>42&&abs(ob.last.z)>.001f){
+  float2 center=float2(a.uv.x-64,a.uv.y);
+  float spin=ob.last.w/max(.21f,a.uv.y);
+  float2 pivot=float2(cos(spin),sin(spin));
+  p.xy=center+turn(p.xy-center,pivot);n.xy=turn(n.xy,pivot);
+ }
+ model(p,n,c,m,ob,f);
  rustle(p,a.uv,m,f);
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
+ o.drift=half2(0);
+ if(ob.spin.w>=2.f&&f.shake.w>.00001f){
+  float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
+  float4 now=f.previous*float4(p,1),before=now-f.previous*float4(travel,0);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
  return o;
 }
@@ -107,7 +128,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
 }
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
- if(label(m)||m==35||m==42||m==43||m==49)discard_fragment();
+ if(label(m)||m==62||m==35||m==42||m==43||m==49)discard_fragment();
  if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
 }
 
@@ -139,7 +160,14 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
  float4 pigment=float4(1);
- if(mask(m)){
+ if(m==62){
+  float2 q=abs(i.uv-.5f)*2;
+  float cut=pow(pow(q.x,5.f)+pow(q.y,5.f),.2f);
+  if(cut>.988f)discard_fragment();
+  float pen=1-smoothstep(.52f,.998f,cut);
+  base=float3(.333,.329,.35)*float3(maps.sample(tile,p.xz/6.2f,2).rgb)*1.257f;
+  base*=1.f-.682f*pen;
+ }else if(mask(m)){
   half4 paint=maps.sample(tile,uv,m);
   float threshold=m==47?.415f:(m>=33?.306f:.218f);
   threshold+=(dither(i.position.xy+f.shake.z*11)-.5f)*.21f;
@@ -180,7 +208,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
- o.shape=half4(half3(n),half(m));
+ o.shape=half4(half3(n),half(m));o.motion=i.drift;
  return o;
 }
 
@@ -319,6 +347,9 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=mix(rgb,rgb*float3(.438,.412,.495)+base*float3(.39,.244,.127)*lum,down*roof);
  }
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
+ if(m==60)rgb=base*(.634f+.19f*shade+2.71f*f.mood.x)+.11f*float3(.51,.51,.52);
+ if(m==61)rgb=base*(.55f+.5f*f.mood.x+1.81f*smoothstep(.891f,1.03f,pigment.r));
+ if(m==62)rgb*=.74f;
  if(m==40)rgb=base*(.672f+.49f*f.mood.z);
  if(m==45)rgb+=base*(.089f+.46f*f.mood.z);
  if(m==49)rgb=mix(base,air(-eye,f),.276f)*(.928f+.375f*sin(p.y*39+f.eyeTime.w*6.75f));
@@ -398,10 +429,10 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  float3 base=toLinear(pigment);
  float3 room=base;
  if(m==58){ // two-layer car paint
-  float metallic=.081f+fresnel*.394f;
+  float metallic=.099f+fresnel*.433f;
   return mix(rgb,reflection,metallic)+sun*.623f;
  }
- if(m==59)return reflection*(.342f+.375f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
+ if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
  if(m==48)return mix(rgb*.62f+base*.176f,reflection,.243f+.543f*fresnel)+sun*.889f;
@@ -419,6 +450,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
  texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
+ depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],
  uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
@@ -437,6 +469,10 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float ao=c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
   float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),theta,f,A,B);
+  if(d2<72.f&&p.y<7.6f){
+   float blockers=pcf(activeShadow,f.lightMotion,p+n*.043f*sign(dot(f.sun.xyz,n)),.00051f,.000097f,theta);
+   shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
+  }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
   if(reflectant(m)){
@@ -449,6 +485,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  }
  float4 last=f.previous*float4(p,1);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
+ if(d>.0000001f)delta+=float2(flow.read(k).xy);
  velocity.write(half4(half2(delta),0,0),k);
  hdr.write(half4(half3(min(shade,float3(48))),half(z)),k);
 }
