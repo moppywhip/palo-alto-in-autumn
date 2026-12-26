@@ -1,6 +1,7 @@
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {portals,passageAt,isOver} from './under.js'
 import {limits} from './grounding.js'
+import {bevri,khazana} from './restaurants.js'
 import {inStore} from './university340.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
 export const delta=a=>atan2(sin(a),cos(a))
@@ -215,12 +216,17 @@ export class Paths{
  // City cells are 75 cm across. A narrow indoor aisle may have ample
  // clearance for the walker yet be wiped out by that raster. Flood from
  // the exit at 12.5 cm spacing, preferring open space around the tables.
- fromStore(start){
-  const step=.125,X=250.5,Z=10,W=105,H=316,size=W*H
+ fromStore(start,room=0){
+  const [X,Z,W,H,exit]=[
+   [250.5,10,105,316,157], // 340 University
+   [225.53,-22.25,65,99,96*65+16], // 335
+   [233.25,-26.75,132,135,132*132+60] // 339
+  ][room]
+  const step=.125,size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
-  const exit=W+(W>>1)
-  if(!this.out){
-   let link=this.out=new Int32Array(size),price=new Int32Array(size)
+  this.exits??=[]
+  if(!this.exits[room]){
+   let link=this.exits[room]=new Int32Array(size),price=new Int32Array(size)
    let weight=new Uint8Array(size),heap=new Queue()
    for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
     let x=X+i*step,z=Z+j*step
@@ -243,17 +249,18 @@ export class Paths{
     }
    }
   }
+  const link=this.exits[room]
   const origin=round((start[0]-X)/step)+round((start[1]-Z)/step)*W
   let n=-1,best=Infinity
   for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
    const m=origin+j*W+i
-   if(!this.out[m])continue
+   if(!link[m])continue
    let d=distance(start,point(m))
    if(d<best&&this.clear(start,point(m),.286)){best=d;n=m}
   }
   if(n<0)return null
   const raw=[start]
-  while(n!==exit){raw.push(point(n));n=this.out[n]}
+  while(n!==exit){raw.push(point(n));n=link[n]}
   raw.push(point(exit))
   const result=[start]
   for(let i=0;i<raw.length-1;){
@@ -293,7 +300,8 @@ export class Paths{
    }
   }
   nodes.push(end)
-  let line=inStore(...start)?this.fromStore(start):[start]
+  const room=inStore(...start)?0:bevri(...start)?1:khazana(...start)?2:-1
+  let line=room<0?[start]:this.fromStore(start,room)
   if(!line)return null
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]

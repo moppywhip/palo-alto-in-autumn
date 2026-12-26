@@ -1,3 +1,6 @@
+import {tables335,georgian} from './bevri.js'
+import {dining339,indian} from './khazana.js'
+import {covered} from './terrace.js'
 import {deckSeats,insideSeats} from './crepevine.js'
 import {barryFrame} from './clark323.js'
 import {udon,noodleTables} from './marugame.js'
@@ -111,6 +114,9 @@ export class Crowd{
   }
   patioTables(null,null,(v,j,d)=>{if(j!==3&&!(j===4&&d===-1))dine(v)})
   deckSeats(null,null,(q,j,s)=>{if(j!==2&&j!==5&&!(j===6&&s===1))dine(q)})
+  covered(null,null,(q,id,s,d)=>{
+   if(!(id===4||id===2&&s<0||id===3&&s>0&&d<0))dine(q)
+  })
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
@@ -125,6 +131,22 @@ export class Crowd{
   at(bar,2.388,-6.309,-1.665,talk,27)
   at(bar,1.654,-8.053,1.169,looking,31)
   at(bar,3.951,-6.073,-1.248,looking,33)
+  const at335=this.patrons.length
+  tables335(null,null,(q,j,s)=>{
+   if(j!==2&&!(j===3&&s===1))at(q,0,0,pi/2,seated,20+(j*5+s+1)%16)
+  })
+  const wine=georgian(null,.16)
+  at(wine,5.879,-8.586,1.341,looking,23)
+  at(wine,2.731,-1.657,1.805,talk,21)
+  dining339(null,null,(q,j,s,d)=>{
+   if(j===0||j===3||j===6||j===9||j===1&&d===1)at(q,0,0,pi/2,seated,20+(j*7+s+3*d+4)%16)
+  })
+  const bar339=indian(null,.162)
+  at(bar339,4.271,-2.473,1.016,seated,22)
+  at(bar339,5.286,-2.478,2.056,seated,32)
+  at(bar339,2.856,-6.54,-.172,talk,21)
+  at(bar339,2.911,-9.675,.03,looking,24)
+  for(let a of this.patrons.slice(at335))if(a.act!==seated)this.nav.disc(a.x,a.z,.211)
   const studio=barryFrame(null,.161)
   for(let [i,s,d,k]of [[0,1,-1,23],[0,-1,1,29],[1,1,1,25],[2,-1,1,20],[2,1,1,32],[3,1,-1,26],[4,-1,1,31]]){
    at(studio,4.528+s*.455,-2.516-i*2.076+d*.585,-d*pi/2,seated,k)

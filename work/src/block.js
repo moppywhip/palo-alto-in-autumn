@@ -1,3 +1,4 @@
+import {florenceCorner} from './bevri.js'
 import {clark323} from './clark323.js'
 import {marugame} from './marugame.js'
 import {rapp} from './rapp.js'
@@ -35,6 +36,7 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===66862)return florenceCorner(b,record,level)
  if(id===66861)return clark323(b,record,level)
  if(id===59672)return marugame(b,record,level)
  if(id===59673)return rapp(b,record,level)

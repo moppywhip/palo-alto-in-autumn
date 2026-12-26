@@ -1,5 +1,7 @@
+import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
 import {depotWalls} from './depot.js'
+import {bevri,khazana,restaurantWalls} from './restaurants.js'
 import {storeWalls,inStore} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
@@ -37,6 +39,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===66862){patioGround(this);restaurantWalls(this);continue}
    if(id===59674)cafeBarriers(this)
    if(id===900451){
     this.rect(new Frame(null,263.72,-58.824,pi/2),6.261,-13.713,.421,27.431,.094)
@@ -137,7 +140,7 @@ export class Grounds{
  height(x,z){return heights[this.skin(x,z)]}
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  if(inStore(p.x,p.z))return .162
+  if(inStore(p.x,p.z)||bevri(p.x,p.z)||khazana(p.x,p.z))return .162
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
@@ -150,6 +153,8 @@ export class Grounds{
   const {x,z}=p
   if(p.cut)return p.cut.street
   if(inStore(x,z))return '340 University Avenue'
+  if(bevri(x,z))return 'Bevri'
+  if(khazana(x,z))return 'Khazana'
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
   if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'

@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs'
+import {bevri,khazana} from '../src/restaurants.js'
 import {World} from '../src/world.js'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
@@ -53,7 +54,7 @@ assert.deepEqual(errors,[])
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000),panes=0,tested=0
 for(let r of data.b){
- let id=r[0],d=plazaRow[id]||[66861,59672,59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
+ let id=r[0],d=plazaRow[id]||[66862,66861,59672,59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
  if(!theatreRow[id]&&!d)continue
  for(let l=0;l<=2;l++){
   b.vi=b.ii=0
@@ -65,7 +66,12 @@ for(let r of data.b){
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
-    if(id===59672&&b.n[j*4+1]){
+    if(id===66862&&b.n[j*4+1]){
+     assert.equal(Math.abs(b.n[j*4+1]),126)
+     let h=b.v[j*5+1]
+     assert(h>2.94&&h<3.12||h>3.445&&h<3.481)
+     canopy++
+    }else if(id===59672&&b.n[j*4+1]){
      assert.equal(Math.abs(b.n[j*4+1]),126)
      assert(Math.abs(b.v[j*5+1]-3.312)<.01)
      canopy++
@@ -75,7 +81,7 @@ for(let r of data.b){
     glass++
    }
   }
-  if(id===59672)assert.equal(canopy,8)
+  if(id===59672||id===66862)assert.equal(canopy,8)
   assert(glass>0&&glass%2===0)
   if(l===2)panes+=glass/2
  }
@@ -84,6 +90,6 @@ for(let r of data.b){
 console.log(tested,'buildings at three detail levels with',panes,'distinct shop panes')
 assert(tested>=8&&panes>=20)
 for(let person of w.life.crowd.patrons){
- assert(g.inside(person.x,person.z),'standing outside shop at '+[person.x,person.z])
+ assert(g.inside(person.x,person.z)||bevri(person.x,person.z)||khazana(person.x,person.z),'standing outside shop at '+[person.x,person.z])
 }
 console.log(w.life.crowd.patrons.length,'indoor placements verified')
