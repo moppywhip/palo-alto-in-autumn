@@ -1,3 +1,4 @@
+import {lunch261,oren} from './university261.js'
 import {shoppers281} from './university281.js'
 import {tables335,georgian} from './bevri.js'
 import {dining339,indian} from './khazana.js'
@@ -127,6 +128,9 @@ export class Crowd{
    const q=f.sub(x,z,a)
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
+  lunch261(null,null,(q,j,s)=>{if(j!==2&&!(j===4&&s===-1)&&j!==6)at(q,0,0,pi/2,seated,[[25,31],[32,30],[],[21,27],[26,24],[29,33]][j][s>0?1:0])})
+  at(oren(null,.16),3.022,-4.981,-1.76,talk,30)
+  at(oren(null,.16),2.312,-6.816,1.439,looking,31)
   insideSeats(null,null,(q,j,d)=>{if(j===1||j===4||j===5)at(q,0,0,pi/2,seated,[30,26,29,28,21,22,34][j+(d>0)])})
   const bar=new Frame(null,294.15,-11.43,0,.166)
   at(bar,2.388,-6.309,-1.665,talk,27)
