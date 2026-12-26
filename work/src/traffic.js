@@ -3,7 +3,7 @@ import {Crowd} from './crowd.js'
 import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './land.js'
-import {Frame,segment} from './mesh.js'
+import {Frame,segment,edge} from './mesh.js'
 import {carModel,specs,paint} from './motors.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {portals,pavementHeight,passageAt} from './under.js'
@@ -24,7 +24,41 @@ function nearIntersection(data,x,z,pad){
 const safe=[...places.map(p=>[p.x,p.z]),...scenicStops]
 function arrangeParked(world){
  const {data,nav}=world,all=[]
- const spots=new Map()
+ const spots=new Map(),entries=new Map()
+ const zone=(x,z)=>floor(x/9)*1000+floor(z/9)
+ // Leave the curb clear in front of each driveway. Some vehicles are
+ // tucked back on the driveway, leaving the walking strip unobstructed.
+ for(let rec of data.b){
+  let site=rec[11]?.[2],drive=site?.[3]
+  if(!drive||rec[6]>27)continue
+  let [x,end]=drive,[depth]=site
+  const e=edge(rec[4],rec[5]),f=new Frame(null,e.cx,e.cz,e.a)
+  const [a,,b]=f.p(x,0,rec[6])
+  let key=zone(a,b)
+  if(!entries.has(key))entries.set(key,[])
+  entries.get(key).push([a,b])
+  const r=rng(rec[0]*11.836)
+  if(r()>.407)continue
+  let model=pickCar(r),[L,W]=specs[model]
+  if(depth+end<L+1.169)continue
+  let q=f.sub(x+r.b(-.133,.133),r.b(max(-end+L*.5+.47, -3.88),depth-L*.5-.741),pi*(r()<.72?.5:-.5)+r.b(-.024,.024)),ok=true
+  for(let u of [-.501,-.245,0,.245,.501])for(let v of [-.51,0,.51]){
+   let [X,,Z]=q.p(L*u,0,W*v)
+   if(nav.occupied(X,Z,.163)||nav.skin(X,Z)!==0||nav.inside(X,Z)){ok=false;break}
+  }
+  if(!ok)continue
+  nav.rect(q,0,0,L-.125,W-.047,.095)
+  all.push([q.x,q.z,q.a,model,choice(r,model),.136])
+ }
+ world.garaged=all.length
+ function atEntry(x,z){
+  let key=zone(x,z)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   let near=entries.get(key+1000*i+j)
+   if(near)for(let [u,v] of near)if(hypot(u-x,v-z)<4.181)return true
+  }
+  return false
+ }
  function place(x,z,a,model,color,delta=0){
   let [L,W]=specs[model],f=new Frame(null,x,z,a)
   if(x< -612||z< -386||z>1501||x>923)return false
@@ -71,7 +105,7 @@ function arrangeParked(world){
     for(let t=-f.len*.5+9.5+a.b(0,7.5);t<f.len*.5-8.1;t+=a.b(6.271,8.481)){
      if(a()>rate)continue
      const [x,,z]=f.p(t,0,side*(hw-a.b(1.186,1.432)))
-     if(nearIntersection(data,x,z,7.63))continue
+     if(nearIntersection(data,x,z,7.63)||atEntry(x,z))continue
      let i=pickCar(a)
      place(x,z,f.a+(side<0?pi:0)+a.b(-.033,.033),i,choice(a,i))
     }

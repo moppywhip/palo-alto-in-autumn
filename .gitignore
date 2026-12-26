@@ -29,3 +29,6 @@ work/test/*
 node_modules/
 __pycache__/
 *.log
+
+work/geo/*.npy
+work/geo/*.dat

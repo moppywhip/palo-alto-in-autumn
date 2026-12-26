@@ -84,6 +84,19 @@ function plane(p){
 }
 export function parking(world,insert){
  const {nav,data}=world
+ // A few residential entry paths cross mapped parking lots. Reserve
+ // those approaches before generating either stalls or parked vehicles.
+ let entries=[]
+ for(let rec of data.b)if(rec[11]?.[3]&&rec[11][2][0]>9.43){
+  const [w,p]=rec[11][3],e=edge(rec[4],rec[5]),q=new Frame(null,e.cx,e.cz,e.a)
+  for(let i=0;i<p.length-2;i+=2){
+   const n=ceil(hypot(p[i+2]-p[i],p[i+3]-p[i+1])/.73)
+   for(let j=0;j<=n;j++){
+    let [x,,z]=q.p(p[i]+(p[i+2]-p[i])*j/n,0,p[i+1]+(p[i+3]-p[i+1])*j/n)
+    if(nav.skin(x,z)===6)entries.push([x,z,w*.5])
+   }
+  }
+ }
  let list=[]
  for(let [x,z,a,w]of [[9.81,45.337,pi/2,5.49],[9.81,68.737,pi/2,17.8],[9.81,82.587,pi/2,4.53],[9.61,-87.398,pi/2,20.4],[9.41,-120.348,pi/2,17.61],[-10.764,-47.832,pi/2,6.45],[-10.776,-66.032,pi/2,9.687],[24.063,-130.457,0,28],[39.88,-114.228,pi/2,28],[24.38,85.36,0,28.25]]){
   const q=new Frame(null,x,z,a)
@@ -115,7 +128,7 @@ export function parking(world,insert){
      let [u,,v]=q.p(t,0,h)
      if(!inside(u,v,p)||nav.skin(u,v)!==6||nav.occupied(u,v,.136))valid=false
     }
-    if(!valid)continue
+    if(!valid||entries.some(([u,v,w])=>abs(u-q.x)<4.1&&abs(v-q.z)<4.1&&hypot(u-q.x,v-q.z)<w+2.856))continue
     let y=nav.height(q.x,q.z)
     insert(q.x,q.z,space,[q.x,q.z,q.a,blue,y],3)
     if(r()>rate||blue||list.length>3600)continue
