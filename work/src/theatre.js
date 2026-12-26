@@ -37,7 +37,7 @@ function logo(){
   c.restore()
  })
 }
-function poster(no){
+export function poster(no){
  return pic('poster'+no,264,392,(c,w,h)=>{
   c.fillStyle= no?'#e8cf92':'#192c3b';c.fillRect(0,0,w,h)
   const yellow=no?'#252f38':'#f6ca75'

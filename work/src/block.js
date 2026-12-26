@@ -1,3 +1,4 @@
+import {theatreRow} from "./theatreRow.js"
 import {depot} from './depot.js'
 import {pizza} from './landmarks.js'
 import {tower,school} from './campus.js'
@@ -8,6 +9,7 @@ import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ if(theatreRow[id])return theatreRow[id](b,record,level)
  if(id===51474)return depot(b,level)
  if(id===900004)return
  if(id===59637)return pizza(b,level)
