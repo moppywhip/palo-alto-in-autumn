@@ -7,6 +7,7 @@ import {towerPos} from './campus.js'
 import {plazaTables,plazaBenches} from './landmarks.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
+import {twoSeats} from './avenue.js'
 const mod=(x,p)=>x-p*floor(x/p)
 // A street crowd uses the same measured footways, station platforms and chair
 // transforms as the world. Only people in the active district need a pose.
@@ -89,6 +90,15 @@ export class Crowd{
    const f=new Frame(null,x,z,a,.17)
    for(let d of [-1,1])dine(f.sub(.236*d,d*.77,d===1?pi:0))
   }
+  const seats=this.r=rng(918131)
+  for(let [x,z] of g.city.edgeGuides[1]){
+   const f=new Frame(null,x,z,z<0?pi:0,.152)
+   if(seats()>.664)continue
+   dine(f.sub(-1.485,-.202,seats.b(-.201,.274)))
+   if(seats()>.482)dine(f.sub(-.708,-.182,-.133))
+   if(twoSeats(x,z)&&seats()>.612)dine(f.sub(1.488,-.206,-.256))
+  }
+  this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
  // chair behind glass cannot change where people pass on the sidewalk.

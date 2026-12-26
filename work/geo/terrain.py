@@ -2,6 +2,7 @@
 The road and footway sets are meshed as continuous surfaces between blocks.
 """
 from base import *
+from curbs import avenue,pavers
 import shapely as sh
 from shapely.affinity import rotate,scale
 from shapely.ops import linemerge
@@ -160,6 +161,7 @@ for line,width in [
 roadtree=STRtree([r[0] for r in paths])
 # Smooth the union once so every crossing merges into its neighbors.
 asphalt=smooth(group(carriage),3.65).intersection(area)
+asphalt,guides=avenue(asphalt)
 outer=smooth(group(sidestreet),1.72).intersection(area)
 strip=smooth(asphalt.buffer(1.43,quad_segs=4).difference(asphalt),.17)
 broad=group(wide)
@@ -182,6 +184,7 @@ patch(alleys.difference(holes),5)
 patch(gravel,6,.09)
 patch(group(fields),7)
 patch(group(courts),8)
+patch(pavers(guides,walk),9)
 # Shallow concrete curb and ash-toned gutter along every block
 def lines(g):
  for p in pieces(g,'LineString'):
@@ -206,7 +209,7 @@ for i in range(len(crossings)):
  x,z,lst=crossings[i]
  if abs(z)<1 and not any(v[0]==university for v in lst):lst.extend([[university,0,7.89,2],[university,3.1416,7.89,2]])
 print('Rights of way',len(details),'crossings',len(crossings),'meshed surfaces',len(surfaces),'curbs',len(curbs))
-world=dict(s=surfaces,r=details,i=crossings,k=curbs)
+world=dict(s=surfaces,r=details,i=crossings,k=curbs,edgeGuides=guides)
 save('surface',world)
 # Store Shapely geometry for subsequent siting
 Path('geo/shapes.wkb').write_bytes(sh.to_wkb(sh.GeometryCollection([asphalt,basegrass,walk,plazas,gravel,holes,group(fields+courts),lawn,alleys])))

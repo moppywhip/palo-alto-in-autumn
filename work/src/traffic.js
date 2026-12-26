@@ -2,7 +2,7 @@ import {person,people} from './person.js'
 import {Crowd} from './crowd.js'
 import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
-import {stalls} from './land.js'
+import {stalls} from './avenue.js'
 import {Frame,segment,edge} from './mesh.js'
 import {carModel,specs,paint} from './motors.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -84,15 +84,15 @@ function arrangeParked(world){
   if(k===4||k===3||hw<4.47)continue
   let a=rng(p[0]*1.124+p[1]*.882+p[2]*.119)
   if(name==='University Avenue'&&p[0]<683&&p[0]>=-87){
-   for(let v of stalls(r)){
-    let {x,z,rot,angled,paint}=v
-    if(!paint||a()>.715||nearIntersection(data,x,z,6.12))continue
+   for(let v of stalls(r,data.edgeGuides)){
+    let {x,z,rot,angled}=v
+    if(a()>.816||nearIntersection(data,x,z,5.18))continue
     // The red curb, theatre doors and cycle bays interrupt regular parking.
     if(x>=41&&x<=58&&z<0||x>16&&x<29&&z>0||x>=97&&x<119&&z<0||x>=428&&x<=443&&z>0)continue
     if(data.features.bicycle_parking.some(([u,v])=>abs(z-v)<1.91&&abs(x-u)<1.89))continue
     let model=pickCar(a)
-    if(angled&&specs[model][0]>4.825)model=a.pick([0,1,2,3,6,8,10,11])
-    place(x+a.b(-.127,.134),z+a.b(-.066,.065),rot+a.b(-.035,.035),model,choice(a,model))
+    if(angled&&specs[model][0]>4.797)model=a.pick([0,1,2,5,6,8,10,11])
+    place(x+a.b(-.074,.071),z+a.b(-.045,.039),rot+a.b(-.025,.022),model,choice(a,model))
    }
    continue
   }

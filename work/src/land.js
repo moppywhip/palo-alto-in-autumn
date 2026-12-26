@@ -1,19 +1,42 @@
+import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
 import {stringLights} from './breeze.js'
 import {treeHue} from './forest.js'
-export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153]
-const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780]
-const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE]
+export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145]
+const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61]
+const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK]
 export function ground(b,p){
  let [kind,...rings]=p
- b.poly(rings,heights[kind],colors[kind],mats[kind])
+ b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
 }
-export function curb(b,pts){
+export function curb(b,pts,level){
  for(let j=0;j<pts.length-2;j+=2){
   let f=segment(b,...pts.slice(j,j+4)),w=f.len+.018
   f.box(0,.063,0,w,.17,.19,0xaaa499,M.CONCRETE,19,[.48,.48,.93,.93])
   f.flat(0,.008,0,w,.8,0x898481,M.CONCRETE)
+  if(f.x<=-84||f.x>=680||abs(f.z)>21.9)continue
+  const r=rng(f.x-3.886*f.z)
+  // Keep short-term parking and fire-lane stencils on the curb face,
+  // including across the curved transitions by the corner planting beds.
+  let n=max(1,round(f.len/.689)),step=f.len/n
+  for(let i=0;i<n;i++){
+   let u=-f.len*.5+step*(i+.5)
+   const [x,,z]=f.p(u,0,0),dist=abs(x-round(x/170.79)*170.79),side=abs(z)
+   let end=side<8.1&&dist>=17.51&&dist<21.784
+   const limited=x>=146.25&&x<154.143&&z>0&&side<8.06
+   const red=side<8.05&&(x>47.15&&x<57.168&&z<0||x>19&&x<24.44&&z>0||x>424.74&&x<444.02&&z>0)
+   if(limited||red||end){
+    let c=tint(limited?0x356e52:0xac3e39,r.b(.89,1.066))
+    f.box(u,.087,0,step+.005,.133,.199,c,M.STUCCO,19,[.57,.57,1,1])
+    if(level===2)for(let k=0;k<6;k++){
+     let t=r.b(-.45,.45)*step,a=r()<.5?-1:1
+     f.flat(u+t,.154, a*r.b(.033,.091),r.b(.013,.087),r.b(.015,.055),0x92857c,M.CONCRETE)
+    }
+   }else if(level===2&&i%3===0&&w>2.136){
+    f.box(u,.088,0,.009,.125,.195,0x746458,M.CONCRETE,19)
+   }
+  }
  }
 }
 export function treeBase(b,t,level,nav){
@@ -23,7 +46,9 @@ export function treeBase(b,t,level,nav){
  const f=new Frame(b,x,z)
  let soil=nav.height(x,z)
  const r=max(.27,min(.88,dia*1.29))
- if(k===2){
+ if(t[7]){
+  // Soil pockets in the surveyed curb are part of the wall/planting assembly.
+ }else if(k===2){
   f.box(0,.151,0,1.81,.05,1.68,0x625247,M.METAL,31)
   f.flat(0,.178,0,1.58,1.46,0x514635,M.SOIL)
   if(level===2)for(let i=-8;i<=8;i++){
@@ -70,7 +95,7 @@ export function treeBase(b,t,level,nav){
   b.spray(f.p(X,Y,Z),a,pi/2+tilt,w,w*1.066,rand()*pi,tone,rand()<.84?M.SINGLE:M.RED,up,rand.b(.833,1.056))
  }
 }
-export function markings(b,r,lod){
+export function markings(b,r,lod,guides){
  let [name,hw,strip,sw,kind,paint,pts]=r
  if(kind===4||!paint)return
  for(let k=0;k<pts.length-2;k+=2){
@@ -87,9 +112,7 @@ export function markings(b,r,lod){
      f.flat(i,.016,s*3.56,3,.094,0xf2e8cf,M.WHITELINE)
      if(hw>11)f.flat(i,.016,s*7.1,3,.094,0xf2e8cf,M.WHITELINE)
     }
-    if(u)for(let {q,angled} of stalls(r)){
-     q.b=b;q.flat(0,.017,0,angled?4.776:2.51,.065,0xd1cec3,M.WHITELINE)
-    }
+    if(u)parkingPaint(b,r,guides)
    }
   }
  }
@@ -111,25 +134,4 @@ export function junction(b,record,lod){
   }else if(kind!==3)for(let i=0;i<2;i++)f.flat(base+.41+2.4*i,y,0,.117,hw*2-.7,0xdfd9ce,M.WHITELINE)
   f.flat(base+3.41,y+.001,-hw*.48,.3,hw*.88,0xf6e8cb,M.WHITELINE)
  }
-}
-
-export function stalls(road){
- const [name,hw,,,,,pts]=road,blocks=[]
- if(name!=='University Avenue'||pts[0]<-87||pts[0]>682)return blocks
- for(let j=0;j<pts.length-2;j+=2){
-  let f=segment(null,...pts.slice(j,j+4)),len=f.len-19
-  if(len<20)continue
-  let split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.361
-  for(let side of [-1,1]){
-   let angled=side*split<0,stride=angled?3.916:6.337
-   for(let i=-len*.5+3.8;i<len*.5-1.16;i+=stride){
-    const q=f.sub(i,side*(hw-(angled?2.163:1.31)),angled?-side*.88:pi*.5)
-    let mid=i+stride*.5
-    let [x,,z]=f.p(mid,0,side*(hw-(angled?2.56:1.21)))
-    let rot=f.a+(angled?-side*.88:0)+(side<0?pi:0)
-    blocks.push({x,z,rot,q,angled,side,paint:i+stride<len*.5-.62})
-   }
-  }
- }
- return blocks
 }

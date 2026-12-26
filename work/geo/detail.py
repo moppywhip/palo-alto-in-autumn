@@ -1,5 +1,6 @@
 """Register public furniture, traffic controls and specimen trees against the playable streets."""
 from base import *
+from curbs import plant
 from shapely import from_wkb
 d=get('world')
 trees=d['t']
@@ -56,5 +57,6 @@ for points,t in get('ways'):
  lots.append([t.get('name','') if 'Lot' in t.get('name','') else '',[round(v,2) for pair in list(g.simplify(.11).exterior.coords)[:-1]for v in pair]])
 d['lots']=lots
 d['t']=trees
+plant(d)
 save('world',d)
 print('street details',sum(map(len,d['features'].values())), 'signals',sum(j[3]for j in d['i']),'trees',len(trees))

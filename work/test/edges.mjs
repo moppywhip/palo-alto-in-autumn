@@ -1,0 +1,46 @@
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {Frame} from '../src/mesh.js'
+import {stalls} from '../src/avenue.js'
+import {specs} from '../src/motors.js'
+import assert from 'node:assert/strict'
+const d=JSON.parse(readFileSync('geo/world.json')),w=new World(d,null),g=w.nav
+let count=0
+const bays=d.r.flatMap(r=>stalls(r,d.edgeGuides))
+const lanes=w.life.traffic.filter(t=>t.name==='University Avenue')
+const marks=new Map()
+for(let bay of bays){
+ const {x,z,rot,q,last,angled,side}=bay
+ assert.ok(Math.cos(rot)*side>.52)
+ if(angled)assert.ok(Math.sin(rot)*side>.52)
+ for(let frame of last?[q,last]:[q]){
+  for(let s of [-.5,0,.5]){
+   let [a,,b]=frame.p(s*(angled?3.365:2.061),0,0)
+   assert.equal(g.skin(a,b),1,'parking paint off road '+a+', '+b)
+   count++
+  }
+ }
+}
+let minStrip=100
+for(let [x,z,a,m] of w.life.list){
+ if(x<=-85||x>=683||Math.abs(z)>=7.62)continue
+ let bay=bays.find(k=>Math.hypot(k.x-x,k.z-z)<.31)
+ assert.ok(bay,'No bay for '+[x,z])
+ assert.ok(!marks.has(bay))
+ marks.set(bay,[x,z])
+ const [l,b]=specs[m]
+ const q=new Frame(null,x,z,a)
+ let lane=lanes.find(t=>Math.sign(z)===t.side)
+ for(let i=-10;i<=10;i++)for(let j=-4;j<=4;j++){
+  let [u,,v]=q.p(i*l/20,0,j*b/8)
+  assert.equal(g.skin(u,v),1,'corner over curb '+u+', '+v)
+  let [t]=lane.street.project(u,v)
+  let [X,Z]=lane.point(t)
+  const room=Math.hypot(u-X,v-Z)-1.005
+  minStrip=Math.min(room,minStrip)
+  assert(room>.25,'beside moving lane '+[u,v,X,Z,room])
+  count++
+ }
+}
+assert(marks.size>75)
+console.log(bays.length,'painted bays,',marks.size,'vehicles,',count,'checks. Minimum gap to a 2.01 m vehicle on its lane centre',minStrip.toFixed(2),'m')

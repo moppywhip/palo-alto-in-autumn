@@ -1,4 +1,5 @@
 import {diningWalls} from "./aquarius.js"
+import {avenue} from './avenue.js'
 import {courtyardWalls} from "./ramona.js"
 import {parking} from './parking.js'
 import {station} from './depot.js'
@@ -41,6 +42,7 @@ export class World{
   for(let p of data.t)insert(p[0],p[1],base,p)
   for(let p of data.b)byLine(p[4],building,p)
   for(let p of data.i)insert(p[0],p[1],junction,p)
+  const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides)
   for(let p of data.r){
    if(p[4]===4)continue
    let pts=p[6]
@@ -48,7 +50,7 @@ export class World{
     let x=pts[i],z=pts[i+1],dx=pts[i+2]-x,dz=pts[i+3]-z,n=Math.ceil(hypot(dx,dz)/158)
     for(let j=0;j<n;j++){
      let v=[x+dx*j/n,z+dz*j/n,x+dx*(j+1)/n,z+dz*(j+1)/n]
-     byLine(v,markings,[...p.slice(0,6),v])
+     byLine(v,paint,[...p.slice(0,6),v])
     }
    }
   }
@@ -56,6 +58,7 @@ export class World{
   landmarks(this,insert)
   parks(this,insert)
   station(this,insert)
+  avenue(this,insert)
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
