@@ -1,5 +1,6 @@
 import {shops261} from './university261.js'
 import {bank251} from './firstnational.js'
+import {union271} from './union271.js'
 import {miniso} from './university281.js'
 import {bank301} from './bank301.js'
 import {florenceCorner} from './bevri.js'
@@ -40,6 +41,7 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===59643)return union271(b,record,level)
  if(id===59644)return shops261(b,record,level)
  if(id===1011)return bank251(b,record,level)
  if(id===51643)return miniso(b,record,level)

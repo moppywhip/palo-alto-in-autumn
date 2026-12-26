@@ -124,9 +124,11 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
 // Doors are rigid groups, authored relative to a vertical hinge. Both the
 // glass and handle vertices rotate, even when emitted in different passes.
 inline bool hinged(float2 uv){return uv.y>2048.f&&abs(uv.x)>2048.f;}
-inline void swing(thread float3& p,thread float3& n,float2 uv,float3 eye){
- float2 hinge=abs(uv)-4096.f;
- float angle=sign(uv.x)*(1.f-smoothstep(2.775f,5.024f,distance(eye.xz,hinge)))*1.559f;
+inline void swing(thread float3& p,thread float3& n,float2 uv,float4 eyeTime){
+ // The high second range encodes the fan motors in Local Union.
+ bool fan=uv.y>6144.f;
+ float2 hinge=abs(uv)-(fan?8192.f:4096.f);
+ float angle=fan?eyeTime.w*3.14f+hinge.y:sign(uv.x)*(1.f-smoothstep(2.775f,5.024f,distance(eyeTime.xz,hinge)))*1.559f;
  float2 basis=float2(cos(angle),sin(angle));
  p.xz=hinge+turn(p.xz-hinge,basis);n.xz=turn(n.xz,basis);
 }
@@ -142,7 +144,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
- if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime.xyz);
+ if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
  rustle(p,a.uv,m,f);
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
  o.drift=half2(0);
