@@ -1,3 +1,5 @@
+import {dwr} from './university355.js'
+import {hall,lodgeBlock} from './temple.js'
 import {thirdBlock} from './university370.js'
 import {decker} from './deckeroak.js'
 import {woolworth} from './university352.js'
@@ -29,6 +31,9 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===900355)return dwr(b,record,level)
+ if(id===59675)return hall(b,record,level)
+ if(id===900451)return lodgeBlock(b,record,level)
  if(thirdBlock[id])return thirdBlock[id](b,record,level)
  if(id===59390)return decker(b,record,level)
  if(id===59386)return woolworth(b,record,level)

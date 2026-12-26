@@ -263,6 +263,34 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    float3 dn=(dfdx(grad)*r1+dfdy(grad)*r2)*(sign(det)*strength/max(1e-8f,abs(det)));
    n=normalize(n-clamp(dn,-.23f,.23f));
   }
+ }else if(m==82||m==83){
+  // Split-face CMU and exposed aggregate on Florence. The raking light
+  // catches the individual broken faces without paying for geometry.
+  float2 t=float2(n.z,-n.x);
+  bool vertical=m==82&&abs(n.y)<.8f;
+  float2 d=vertical?float2(dot(p.xz,t),p.y):p.xz;
+  float2 fw=fwidth(d);
+  float fade=1.f-smoothstep(.008f,.038f,max(fw.x,fw.y));
+  float3 gn=float3(maps.sample(tile,d/1.282f,13).rgb);
+  float f1=noise(d*158.f),f2=noise(d*79.f),f3=noise(d*36.f);
+  float chips=(f1-.5f)*1.239f+.58f*(f2-.5f)+.31f*(f3-.5f);
+  float bump=chips*fade;
+  if(vertical){
+   float2 u=d/float2(.403f,.185f);
+   u.x+=fmod(floor(u.y),2.f)*.5f;
+   float2 edge=(.5f-abs(fract(u)-.5f))*float2(.403f,.185f);
+   float stone=hash(floor(u));
+   float2 joint=1.f-smoothstep(.0043f-fw*.52f,.0046f+fw*.58f,edge);
+   float seam=max(joint.x,joint.y);
+   base*=.853f+.144f*stone+.071f*f3;
+   base*=1.f-.241f*seam;
+   bump-=.543f*seam;
+  }
+  float3 a=dfdx(p),b=dfdy(p),r1=cross(b,n),r2=cross(n,a);
+  float det=dot(a,r1);
+  float3 tilt=(dfdx(bump)*r1+dfdy(bump)*r2)*(sign(det)*.0054f/max(1e-8f,abs(det)));
+  n=normalize(n-clamp(tilt,-.42f,.42f));
+  base*=(1.f+(vertical?.432f:.595f)*fade*chips)*(.41f+.737f*gn);
  }else if(m==79){
   // Honed limestone. All the joints are in the geometry.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));

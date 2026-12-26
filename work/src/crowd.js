@@ -1,3 +1,4 @@
+import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {noodleSeats} from './university326.js'
@@ -114,6 +115,11 @@ export class Crowd{
    const q=f.sub(x,z,a)
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
+  const floor355=galleryFrame(null,1.391)
+  at(floor355,5.12,-8.188,-1.61,talk,34)
+  at(floor355,5.419,-9.493,1.85,coffee,38)
+  at(floor355,7.446,-10.045,-.277,looking,25)
+  at(galleryFrame(null,.164),4.048,-3.091,2.935,looking,20)
   let p=new Frame(null,35.08,26.68,pi/2,.171)
   for(let [j,s,k] of [[0,1,29],[1,1,23],[1,-1,30],[3,-1,31],[3,1,26],[5,-1,22],[5,1,25]]){
    at(p,-13.645+j*2.12+s*.712,-1.131,s===1?pi:0,seated,k)
