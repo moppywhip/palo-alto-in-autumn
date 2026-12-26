@@ -65,3 +65,39 @@ export function mailbox(f,x,z,c,level=2){
  a.box(.145,1.61,.33,.026,.076,.121,0xc84b28)
  a.box(0,1.521,.444,.061,.02,.083,0xdb9b68,M.METAL)
 }
+// Multi-stem garden trees. Smaller than street trees, with broad, flat
+// sprays and gaps through which the house behind is still visible.
+export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0){
+ if(!l)return
+ const q=f.sub(x,z),b=f.b,R=rng(seed),S=rng(seed+10),dark=0x584437
+ const lean=R.b(-.081,.081)*h
+ const stem=(a,b,r,s)=>q.pipe(a,b,r,dark,M.BARK,s,l>1?6:4,false)
+ stem([0,.109,0],[lean,h*.278,.026],h*.025,h*.016)
+ for(let j=0;j<8;j++){
+  let a=j*2.39996+R.b(-.431,.431)
+  let d=(j<6?1:.44)*spread*R.b(.473,.745)
+  let dv=R.b(-.414,.414)
+  let K=h*(.55+.054*j+R.b(-.083,.053))
+  const pos=(u,y,v=0)=>[lean+d*u*cos(a+dv*u)-v*sin(a),K*y,d*u*sin(a+dv*u)+v*cos(a)]
+  const fork=pos(.382,.677)
+  stem([lean,h*.274,.023],fork,h*.013,.009*h)
+  for(let k=-1;k<2;k++){
+   let w=k*d*R.b(.257,.557)
+   let C=pos(R.b(.789,1.081),R.b(.866,1.12),w),D=pos(.641,.77,w*.826)
+   stem(fork,D,h*.008,.019)
+   stem(D,C,.022,.006)
+   const origin=q.p(...C)
+   if(l===2)for(let v of [-1,1])stem(D,[C[0]+.23*v,C[1]-.081,C[2]-.182*v],.016,.007)
+   const U=spread*R.b(.516,.911),V=h*R.b(.135,.234)
+   const color=tint(tone,R.b(.806,1.164))
+   for(let i=0;i<(l===2?7:3);i++){
+    const angle=i*2.397+a
+    let e=S.b(.078,.51)
+    const v=unit(e*cos(angle),S.b(.15,.65),e*sin(angle))
+    const p=add(origin,[v[0]*U*.38,v[1]*V*.513,v[2]*U*.39])
+    b.spray(p,angle,S.b(-1.48,-.19),U*S.b(.74,1.177),V*S.b(.754,1.236),S.b(-.73,.73),tint(color,S.b(.819,1.103)),seed%3?M.ORANGE:M.LEAF,v,.856+.144*v[1],i%2)
+    if(l===2&&blossom&&i===2)b.spray(p,angle,-1.153,U*.566,V*.758,a,blossom,M.FLOWER,v)
+   }
+  }
+ }
+}

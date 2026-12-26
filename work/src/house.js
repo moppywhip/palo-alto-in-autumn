@@ -1,3 +1,4 @@
+import {historic} from "./bryant.js"
 import {T,Frame,Batch,edge,segment,unit,sub,normal,up,down} from './mesh.js'
 import {M,pi,TAU,cos,sin,hypot,atan2,abs,max,min,clamp,floor,round,rng,mix,tint,blend,cream,coal,gold,rail,brick} from './palette.js'
 import {sign,pic,textFit}from './atlas.js'
@@ -140,6 +141,7 @@ function garage(f,w,h,style,side,trim,level){
 }
 export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(historic[id])return historic[id](b,record,level,nav)
  if(tag==='addison')return landmarkHouse(b,level,nav)
  if(tag==='garage')return historicGarage(b,level)
  const r=rng(id*17.075+13),other=kind===5,apt=kind===1
