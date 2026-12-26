@@ -1,3 +1,4 @@
+import {shoppers281} from './university281.js'
 import {tables335,georgian} from './bevri.js'
 import {dining339,indian} from './khazana.js'
 import {covered} from './terrace.js'
@@ -131,6 +132,12 @@ export class Crowd{
   at(bar,2.388,-6.309,-1.665,talk,27)
   at(bar,1.654,-8.053,1.169,looking,31)
   at(bar,3.951,-6.073,-1.248,looking,33)
+  shoppers281((f,x,z,a,p,k,s)=>{
+   at(f,x,z,a,[browsing,talk,phone,looking][p],k,s)
+   const visitor=this.patrons[this.patrons.length-1]
+   if(p===3)visitor.c=0xc32b32
+   this.nav.disc(visitor.x,visitor.z,.208)
+  })
   const at335=this.patrons.length
   tables335(null,null,(q,j,s)=>{
    if(j!==2&&!(j===3&&s===1))at(q,0,0,pi/2,seated,20+(j*5+s+1)%16)

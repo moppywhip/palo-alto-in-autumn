@@ -1,6 +1,7 @@
 import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
 import {depotWalls} from './depot.js'
+import {in281,store281Walls} from './university281.js'
 import {bevri,khazana,restaurantWalls} from './restaurants.js'
 import {storeWalls,inStore} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
@@ -54,6 +55,7 @@ export class Grounds{
    if(id===51474){depotWalls(this);continue}
    if(id===900004)continue
    if(tag==='tower'){this.school();continue}
+   if(id===51643){store281Walls(this);continue}
    if(tag==='glass'){storeWalls(this);continue}
    if(tag==='theatre'){
     this.poly([47.28,-11.66,48.08,-11.66,48.08,-14.76,54.01,-14.76,54.01,-11.66,54.88,-11.66,54.88,-42.44,47.28,-42.44],.19)
@@ -140,7 +142,7 @@ export class Grounds{
  height(x,z){return heights[this.skin(x,z)]}
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  if(inStore(p.x,p.z)||bevri(p.x,p.z)||khazana(p.x,p.z))return .162
+  if(in281(p.x,p.z)||inStore(p.x,p.z)||bevri(p.x,p.z)||khazana(p.x,p.z))return .162
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
@@ -152,6 +154,7 @@ export class Grounds{
  here(p){
   const {x,z}=p
   if(p.cut)return p.cut.street
+  if(in281(x,z))return 'MINISO'
   if(inStore(x,z))return '340 University Avenue'
   if(bevri(x,z))return 'Bevri'
   if(khazana(x,z))return 'Khazana'

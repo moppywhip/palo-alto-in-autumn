@@ -1,21 +1,21 @@
 // 301 University at Bryant. Walls follow the vertical laser returns.
-// Front canopy ends are 1.24 metres beyond the brickwork. Each elevation
+// Use the March 2025 views with the awnings removed. Each elevation
 // has its own width, pitch and number of half-round second-storey lights.
 import {Frame} from './mesh.js'
 import {M,pi,cos,sin,tint} from './palette.js'
-import {iron,silver,paper,bronze,pane,archBand,shade,reveal} from './millwork.js'
+import {iron,silver,paper,bronze,pane,archBand,reveal} from './millwork.js'
 import {glazing,entry,counter} from './display.js'
 import {sign} from './atlas.js'
 const X=182.167,Z=-12.622,W=210.4-X,D=34.977+Z
 const red=0x99594a,brown=0x834837,russet=0x965245,sill=0x774237,soldier=0x8a4d40
-const mahogany=0x6c372d,ochre=0xccaa79,apron=0xdfbd88,cream=0xe6d8ba
+const mahogany=0x6c372d,cream=0xe6d8ba
 const onyx=0x302829,amber=0x695142,gold=0xd9b16a,lamp=0xffe5b1,brass=0x91745b
 const H=8.499,H3=12.262,H4=15.162,step=5.332
 const start=2.146,end=start+4*step
 const frame=(b,y=0)=>new Frame(b,X,Z,0,y)
 function arch(f,x,l){
  // The semicircle sits a brick course behind the square reveal. The
- // sandstone-colored valance ends below the sill. Model the ring of
+ // mullion is vertical, bisecting the pair of windows. Model the ring of
  // radial headers and the inclined inner face around the entire opening.
  const w=4.653,r=1.813,y=4.633,t=6.918
  let q=reveal(f,x,w,4.341,t,.163,red,M.BRICK)
@@ -36,33 +36,14 @@ function arch(f,x,l){
  archBand(q,0,y,.017,r*2,r,.201,mahogany,M.BRICK,l,37,soldier)
  archBand(q,0,y,-.277,r*2-.155,r-.0775,.089,onyx,M.METAL,l,25)
  q.box(0,y-.046,-.217,3.931,.114,.285,onyx,M.METAL)
- for(let k of [0]){
-  const x=k*1.019,h=Math.sqrt(r*r-x*x)
+ {
+  const x=0,h=r
   q.box(x,y+h/2,-.252,.058,h,.126,bronze,M.METAL)
   if(l===2)q.box(x,y+h/2,-.176,.031,h,.041,onyx,M.METAL)
  }
  q.box(0,t-.027,.079,w+.033,.054,.291,sill,M.BRICK)
  if(l)for(let j=0;j<25;j++)q.front(-2.23+.185*j,t+.097,.182,.171,.186,tint(brown,.893+.143*cos(2*j)),M.STUCCO)
 }
-function canvas(f,x,l){
- // The awning is a separate wedge in each arch bay. Underside seams,
- // aluminum bows and the rain roll are visible from the pavement.
- const w=step-.161,d=1.269
- shade(f,x,4.55,w,-.015,d,apron,l,'','Sans',0,0.873,.319)
- if(!l)return
- let q=f.sub(x,0)
- const h=4.55-d*.873
- q.b.quad(q.p(w/2,h,d-.031),q.p(-w/2,h,d-.031),q.p(-w/2,4.512,-.019),q.p(w/2,4.512,-.019),ochre,M.FABRIC)
- q.box(0,h-.308,d-.023,w,.031,.046,bronze,M.METAL)
- for(let i=-2;i<=2;i++){
-  let p=i*(w-.103)/4
-  q.pipe([p,h-.203,.077],[p,h-.161,d-.023],.021,brass,M.METAL)
-  q.pipe([p,h-.151,d-.032],[p,4.485,0],.026,brass,M.METAL)
-  if(l===2)q.beam([p,h+.013,d-.012],[p,4.56,0],.013,.016,ochre,M.FABRIC)
- }
-}
-
-
 function fenestration(f,l,num,s=0){
  const len=num*step,q=f.sub(s,0)
  q.box(len/2,4.161,-.159,len,.696,.37,red,M.BRICK)
@@ -71,7 +52,10 @@ function fenestration(f,l,num,s=0){
  for(let j=0;j<num;j++){
   const x=(j+.5)*step
   arch(q,x,l)
-  canvas(q,x,l)
+  if(l){
+   q.box(x,4.162,.076,.292,.067,.152,mahogany,M.METAL)
+   q.box(x,4.116,.135,.131,.031,.049,0xffd1a8,M.GLOW)
+  }
   const w=(step-4.653)/2
   for(let d of [-1,1]){
    let p=x+d*(step-w)*.5
@@ -158,19 +142,13 @@ function rooftop(f,l){
 
 
 function service(f,l){
- // Ladder of high vents over the vehicle entry. Shorter north annex with
+ // Stacked letters at the Bryant end. Shorter rear annex with
  // the parapet across Lane 20 and vertical bronze glazing on the stair.
  const g=f.sub(0,-D,pi/2),last=D-3*step-.523
  g.box(last/2,H*.5,-.282,last,H,.566,red,M.BRICK)
- for(let i=0;i<2;i++){
-  let x=1.628+1.318*i
-  g.box(x,5.813,-.023,.819,2.616,.097,mahogany,M.BRICK)
-  g.front(x,5.803,.036,.618,2.426,0x5f5041,M.GLASS)
-  g.box(x,5.843,.056,.038,2.47,.088,onyx,M.METAL)
-  g.box(x,6.044,.052,.723,.033,.08,bronze,M.METAL)
- }
+ stacked(g,last*.516,4.508,l)
  g.box(.394,5.229,.012,.34,6.676,.247,brown,M.BRICK)
- if(l)g.pole(last-1.301,.078,.14,8.336,.079,bronze,M.METAL)
+
  let p=f.sub(W,-D,pi)
  const n=W-3.091,depth=6.603
  p.box(n/2,8.268,depth/2,n-.033,5.819,depth,red,M.BRICK)
@@ -275,25 +253,18 @@ function lobbyGlass(f,x,l,t){
 
 
 function privateBank(f,l){
- const center=(W+end)*.5,w=W-end,stone=0xb87956
+ const center=(W+end)*.5,w=W-end
  f.box(center,4.24,-.25,w,8.48,.416,red,M.BRICK)
  f.box(center,7.717,-.187,w,1.579,.428,red,M.BRICK)
  f.box(center,H-.035,-.053,w,.076,.344,brown,M.METAL)
  for(let s of [-1,1])f.box(center+s*(w/2-.094),3.472,-.149,.199,6.962,.345,red,M.BRICK)
- const g=f.sub(end+.845,.006),y=4.277
- g.box(0,y,.023,.887,1.036,.159,0x765335,M.METAL)
- g.box(0,y,.095,.856,1.006,.073,stone,M.METAL)
- g.box(0,y,.141,.818,.97,.033,gold,M.METAL)
- sign(g,0,y+.091,.167,.717,.155,'WELLS',paper,'Fraunces',727,1)
- sign(g,0,y-.089,.167,.757,.155,'FARGO',paper,'Fraunces',727,1)
- g.box(1.844,y-.127,.041,2.619,.045,.119,bronze,M.METAL)
- for(let j=l?3:0;j>=0;j--)sign(g,1.872+j*.003,y+.067-j*.009,.148-j*.036,2.678,.368,'The Private Bank',j?brass:0xffda8b,'Sans',660,0,false,true)
- if(!l)return
- for(let x of [.192,3.349]){
-  g.box(x,5.204,.021,.159,.211,.095,brass,M.METAL)
-  g.pipe([x,5.206,.024],[x,5.404,.538],.029,bronze,M.METAL)
-  g.box(x,5.381,.493,.246,.084,.165,bronze,M.METAL)
-  g.box(x,5.337,.473,.212,.021,.133,lamp,M.GLOW)
+ stacked(f,center,4.518,l)
+}
+function stacked(q,x,y,l){
+ for(let s of [-1,1]){
+  for(let i=l?4:0;i>=0;i--){
+   sign(q,x+i*.006,y+s*.321-i*.019,.178-i*.043,s>0?3.339:3.626,.622,s>0?'WELLS':'FARGO',i?0x81241f:paper,'Fraunces',828,2,!i,true)
+  }
  }
 }
 export function bank301(b,record,l){
