@@ -1,0 +1,86 @@
+import {Batch,bounds} from './mesh.js'
+import {landmarks} from './landmarks.js'
+import {Bounce} from './light.js'
+import {Grounds} from './grounding.js'
+import {Grove} from './forest.js'
+import {ground,curb,treeBase,markings,junction} from './land.js'
+import {addPassages} from './under.js'
+import {building} from './block.js'
+import {abs,hypot,floor,min,max} from './palette.js'
+const cellSize=45
+export class World{
+ constructor(data,view){
+  this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+  this.nav=new Grounds(data)
+  this.light=new Bounce(view,this.nav)
+  const insert=(x,z,make,obj,rad=0)=>{
+   let i=floor(x/cellSize),j=floor(z/cellSize),k=i*1000+j
+   if(!this.blocks.has(k))this.blocks.set(k,{k,i,j,x:(i+.5)*cellSize,z:(j+.5)*cellSize,list:[],level:-1,extra:0,mesh:null})
+   let node=this.blocks.get(k)
+   node.list.push([make,obj]);node.extra=max(node.extra,rad-29)
+  }
+  const byLine=(p,fn,ob)=>{
+   let [x,z,X,Z]=bounds(p)
+   insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
+  }
+  for(let p of data.s)byLine(p[1],ground,p)
+  for(let p of data.k)byLine(p,curb,p)
+  const base=(b,p,level)=>treeBase(b,p,level,this.nav)
+  for(let p of data.t)insert(p[0],p[1],base,p)
+  for(let p of data.b)byLine(p[4],building,p)
+  for(let p of data.i)insert(p[0],p[1],junction,p)
+  for(let p of data.r){
+   if(p[4]===4)continue
+   let pts=p[6]
+   for(let i=0;i<pts.length-2;i+=2){
+    let x=pts[i],z=pts[i+1],dx=pts[i+2]-x,dz=pts[i+3]-z,n=Math.ceil(hypot(dx,dz)/158)
+    for(let j=0;j<n;j++){
+     let v=[x+dx*j/n,z+dz*j/n,x+dx*(j+1)/n,z+dz*(j+1)/n]
+     byLine(v,markings,[...p.slice(0,6),v])
+    }
+   }
+  }
+  addPassages(insert)
+  landmarks(this,insert)
+  this.grove=new Grove(view,data.t)
+  this.batch=new Batch(12000)
+  this.last=[1e5,1e5];this.todo=[]
+ }
+ evict(cell){
+  if(cell.mesh){this.view.scene.remove(cell.mesh);cell.mesh.geometry.dispose();cell.mesh=null}
+  cell.level=-1;this.visible.delete(cell)
+ }
+ create(cell,level){
+  const b=this.batch;b.vi=b.ii=0
+  for(let [fn,p] of cell.list)fn(b,p,level)
+  this.evict(cell)
+  cell.level=level
+  let mesh=cell.mesh=b.mesh(this.view.mat)
+  if(mesh)this.view.scene.add(mesh)
+  this.visible.add(cell)
+ }
+ reset(){for(let cell of this.visible)this.evict(cell);this.last=[1e5,1e5];this.grove.reset();this.view.invalidate()}
+ update(x,z,full=false){
+  this.light.update(x,z)
+  this.grove.update(x,z)
+  if(full||hypot(x-this.last[0],z-this.last[1])>3.75){
+   this.last=[x,z];this.todo=[]
+   let q=this.view.quality
+   for(let cell of this.blocks.values()){
+    let d=hypot(cell.x-x,cell.z-z)-cell.extra
+    let level=d<(q===0?50:q===1?74:89)?2:d<(q===0?92:q===1?133:150)?1:d<(q===0?204:262)?0:-1
+    if(cell.level===level)continue
+    if(cell.level>level&&d<([0,q===0?204:262,q===0?92:q===1?133:150,q===0?50:q===1?74:89][level+2])+14)continue
+    if(level<0)this.evict(cell)
+    else this.todo.push([cell,level,d+(level<cell.level?300:0)])
+   }
+   this.todo.sort((a,b)=>b[2]-a[2])
+  }
+  const start=performance.now()
+  while(this.todo.length){
+   const [cell,level]=this.todo.pop()
+   this.create(cell,level)
+   if(!full&&performance.now()-start>3.6)break
+  }
+ }
+}

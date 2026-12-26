@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#242721">
+<title>Palo Alto in Autumn</title>
+<style>
+/*FONTS*/
+:root{--paper:#fff6df;--ink:#25291e;--gold:#ffce75;font:500 16px Sans,sans-serif;color:var(--paper);background:var(--ink)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#screen{width:100%;height:100%;display:block;outline:none}
+#cover{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#2a372e}
+[hidden]{display:none!important}
+/*UI_CSS*/
+</style>
+</head>
+<body>
+<canvas id="screen" tabindex="0" aria-label="Palo Alto in Autumn, first person walking game"></canvas>
+<!--UI-->
+<div id="cover"><h1>Palo Alto in Autumn</h1><span id="message">Preparing the avenue…</span></div>
+<script>
+window.addEventListener('error',e=>{document.getElementById('message').textContent=e.message})
+
+</script>
+<script>/*JS*/</script></body>
+</html>

@@ -1,0 +1,184 @@
+// Geometry and walking use the same local coordinate frame and geometry records.
+import {Frame,inside,bounds,projectToSegment} from './mesh.js'
+import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
+import {portals,passageAt,pavementHeight,isOver,railCenter} from './under.js'
+import {towerPos} from './campus.js'
+import {heights} from './land.js'
+import {house} from './house.js'
+export const limits=[-584,-344,884,1453]
+export const walker=.286
+const hash=(x,z)=>floor(x/12)*1000+floor(z/12)
+const empty=[]
+function index(map,l,t,r,b,rec){
+ for(let i=floor(l/12);i<=floor(r/12);i++)for(let j=floor(t/12);j<=floor(b/12);j++){
+  let key=i*1000+j,arr=map.get(key)
+  if(arr)arr.push(rec);else map.set(key,[rec])
+ }
+}
+export class Grounds{
+ constructor(data){
+  this.layers=new Map();this.caps=new Map();this.paths=new Map()
+  this.barriers=[];this.footprints=[];this.city=data
+  for(let pair of data.s){
+   const [kind,...rings]=pair
+   let [x,z,X,Z]=bounds(rings[0])
+   index(this.layers,x,z,X,Z,{kind,x,z,X,Z,rings,h:heights[kind]})
+  }
+  for(let [name,hw,,sw,kind,,line] of data.r){
+   for(let i=0;i<line.length-2;i+=2){
+    let x=line[i],z=line[i+1],a=line[i+2],b=line[i+3]
+    index(this.paths,min(x,a)-25,min(z,b)-25,max(x,a)+25,max(z,b)+25,{name,hw,x,z,a,b,kind,sw})
+   }
+  }
+  for(let rec of data.b){
+   const [id,k,,,foot,,,,tag]=rec
+   if(tag==='tower'){this.school();continue}
+   if(tag==='theatre'){
+    this.poly([47,-13.55,47.8,-13.55,47.8,-16.47,53.68,-16.47,53.68,-13.55,54.5,-13.55,54.5,-44,47,-44],.19)
+    this.disc(50.75,-14.47,.87)
+    continue
+   }
+   this.poly(foot,k===2?.245:.14)
+   if(k===0||k===1)house(null,rec,0,this)
+  }
+  for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
+  for(let portal of portals){
+   for(let d of [-1,1]){
+    let t=d*10.44
+    const l=portal.at(-203.2,t),r=portal.at(-163.09,t)
+    const point=u=>portal.pos(u,t)
+    this.wall(...point(1.8),...point(l),.183)
+    this.wall(...point(l),...point(r),.19,-1)
+    this.wall(...point(r),...point(portal.length-4.38),.183)
+   }
+   for(let x of [-203.2,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
+  }
+  // Active tracks are protected along their whole length except for the Churchill crossing.
+  for(let d of [-5.56,5.56]){
+   let x=railCenter+d
+   this.wall(x,-427,x,1395.2,.16,1)
+   this.wall(x,1412.7,x,1500,.16,1)
+  }
+ }
+ school(){
+  const f=new Frame(null,...towerPos)
+  this.rect(f,-3,-8.98,69.1,17.975,.17)
+  for(let i of [-27.7,22.1])this.rect(f,i,4.83,9.55,19.94,.158)
+  this.rect(f,-16.01,2.26,5.77,5.91,.18)
+  this.rect(f,-8.494,26.345,6.74,.67,.13)
+  for(let s of [-1,1]){
+   this.rect(f,8.42*s,3.798,13.12,.261)
+   for(let j=0;j<2;j++)this.rect(f,s*(5.472+j*2.286),25.261,1.92,.587)
+   this.post(f,1.89*s,26.827,.079)
+  }
+  for(let [x,z] of [[-5.324,9.42],[5.274,8.31],[-19.257,14.48],[14.62,11.183],[12.4,14.264]])this.post(f,x,z,.173)
+ }
+ // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
+ wall(x,z,X,Z,r=.06,level=0){
+  const dx=X-x,dz=Z-z,inv=1/(dx*dx+dz*dz||1)
+  const edge={x,z,X,Z,r,dx,dz,inv,level}
+  const e=r+1.08
+  index(this.caps,min(x,X)-e,min(z,Z)-e,max(x,X)+e,max(z,Z)+e,edge)
+  this.barriers.push(edge)
+ }
+ disc(x,z,r,level=0){this.wall(x,z,x,z,r,level)}
+ post(f,x,z,r){
+  let [a,,b]=f.p(x,0,z);this.disc(a,b,r)
+ }
+ poly(p,r=.065){
+  this.footprints.push(p)
+  for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)this.wall(p[i],p[i+1],p[j],p[j+1],r)
+ }
+ rect(f,x,z,w,d,r=.067){
+  const p=[]
+  for(let [dx,dz]of [[-1,-1],[-1,1],[1,1],[1,-1]]){
+   const [X,,Z]=f.p(x+w*dx/2,0,z+d*dz/2)
+   p.push(X,Z)
+  }
+  this.poly(p,r)
+ }
+ skin(x,z){
+  let best=0,h=-1
+  const group=this.layers.get(hash(x,z))||empty
+  for(let i=group.length-1;i>=0;i--){
+   const a=group[i]
+   if(a.h<=h||x<a.x||z<a.z||x>a.X||z>a.Z||!inside(x,z,a.rings[0]))continue
+   let okay=true
+   for(let j=1;j<a.rings.length;j++)if(inside(x,z,a.rings[j])){okay=false;break}
+   if(okay){h=a.h;best=a.kind;if(h>=.154)break}
+  }
+  return best
+ }
+ height(x,z){return heights[this.skin(x,z)]}
+ floor(p){
+  if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  if(abs(p.x-railCenter)<4.17)return .137
+  if(p.z< -36&&p.z>-145&&abs(p.x-railCenter)<8.61)return .412
+  return this.height(p.x,p.z)
+ }
+ here(p){
+  const {x,z}=p
+  if(p.cut)return p.cut.street
+  if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
+  if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
+  if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
+  if(x>9&&x<34&&z>11&&z<42)return 'Lytton Plaza'
+  if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
+  if(x<-201&&x>-300&&z>-160&&z<-12)return 'Palo Alto Station'
+  let best=20,t=''
+  for(let a of this.paths.get(hash(x,z))||empty){
+   const [px,pz]=projectToSegment(x,z,a.x,a.z,a.a,a.b)
+   let d=hypot(x-px,z-pz)+(a.kind===4?4.45:0)-(a.hw-5)*.37
+   if(d<best){t=a.name;best=d}
+  }
+  return t||district(x,z)
+ }
+ occupied(x,z,pad=walker,lower=false){
+  const list=this.caps.get(hash(x,z))||empty
+  for(let a of list){
+   if(a.level===(lower?1:-1))continue
+   const i=clamp(((x-a.x)*a.dx+(z-a.z)*a.dz)*a.inv)
+   let X=x-a.x-i*a.dx,Z=z-a.z-i*a.dz
+   if(X*X+Z*Z<(pad+a.r)**2)return true
+  }
+  return false
+ }
+ shift(p,dx,dz,radius=walker){
+  let x=p.x+dx,z=p.z+dz
+  const [left,top,right,bottom]=limits
+  x=clamp(x,left,right);z=clamp(z,top,bottom)
+  const lower=!!p.cut||(!isOver(x)&&!!passageAt(x,z))
+  for(let k=0;k<4;k++){
+   let pushed=false
+   for(let a of this.caps.get(hash(x,z))||empty){
+    if(a.level===(lower?1:-1))continue
+    const u=clamp(((x-a.x)*a.dx+(z-a.z)*a.dz)*a.inv)
+    const X=x-(a.x+u*a.dx),Z=z-(a.z+u*a.dz),d=X*X+Z*Z,r=radius+a.r
+    if(d<r*r-.0000001){
+     if(d<.0000001){x=p.x;z=p.z;continue}
+     const k=r/Math.sqrt(d)-1
+     x+=k*X;z+=k*Z;pushed=true
+    }
+   }
+   if(!pushed)break
+  }
+  if(hypot(x-p.x,z-p.z)>.7)return
+  p.cut=lower?passageAt(x,z):null
+  p.x=x;p.z=z
+ }
+ move(p,dx,dz){
+  const n=max(1,Math.ceil(hypot(dx,dz)/.197))
+  for(let j=0;j<n;j++)this.shift(p,dx/n,dz/n)
+ }
+}
+export function district(x,z){
+ if(x<-209&&z>max(764,1043+x*.69)&&z<1394&&x>-545)return 'Paly'
+ if(x<-263&&z>491&&z<774)return 'Town & Country'
+ if(x<-188&&z<145&&z>-190)return 'Caltrain'
+ if(x<-183&&z<411)return 'Stanford'
+ if(z>544&&z<1215&&x>109&&x<537)return 'Professorville'
+ if(x>523&&z>543)return 'Old Palo Alto'
+ if(z>489&&x<114)return 'South of Forest'
+ if(x>521||z<-183)return 'Crescent Park'
+ return 'Downtown Palo Alto'
+}

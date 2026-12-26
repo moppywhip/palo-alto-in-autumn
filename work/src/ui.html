@@ -1,0 +1,81 @@
+<div id="hud">
+ <div id="skyfade"></div>
+ <div id="where" class="corner"><span id="mark"></span><div><span class="eyeline" id="district">Palo Alto</span><div id="street">University Avenue</div></div></div>
+ <div id="tools" class="corner">
+  <button id="day" class="glass" data-key="KeyT" title="Change light  (T)"><i data-icon="sun"></i><span id="when"></span></button>
+  <button class="round glass" data-key="KeyM" title="Street map  (M)" aria-label="Map"><i data-icon="map"></i></button>
+  <button class="round glass" data-key="KeyJ" title="Photo journal  (J)" aria-label="Photo journal"><i data-icon="album"></i><span id="unpinned" hidden></span></button>
+  <button class="round glass" id="sound" data-key="KeyU" title="Sound  (U)" aria-label="Sound"><i data-icon="volume"></i></button>
+  <button class="round glass" data-key="KeyO" title="Controls and settings  (?)" aria-label="Controls and settings"><i data-icon="sliders"></i></button>
+ </div>
+ <div id="walkbar" class="corner">
+  <div class="glass" id="follow">
+   <button id="guide" data-key="KeyG"><i data-icon="route"></i><span id="towards">Walk to Paly</span><kbd>G</kbd></button>
+   <button id="cancel" title="Leave guided walk" aria-label="Leave guided walk" data-key="KeyX" hidden><i data-icon="close"></i></button>
+   <div id="distance"></div>
+  </div>
+  <button class="round glass" id="bike" data-key="KeyB" title="Ride a bike  (B)" aria-label="Ride a bike"><i data-icon="bike"></i></button>
+ </div>
+ <div id="lesson" aria-hidden="true">
+  <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Walk</span>
+  <span><i data-icon="mouse"></i> Drag to look</span>
+  <span><kbd>Shift</kbd> Jog</span>
+ </div>
+ <button class="glass corner" id="camera" data-key="KeyC" title="Open camera  (C)"><i data-icon="camera"></i><span>Camera</span><kbd>C</kbd></button>
+ <button class="glass" id="jog" data-key="jog" aria-label="Toggle jog"><i data-icon="run"></i></button>
+</div>
+<div id="viewfinder" hidden>
+ <div class="frameGrid"></div><div class="sight"></div>
+ <button data-key="KeyC" class="round glass" id="backView" aria-label="Close camera"><i data-icon="close"></i></button>
+ <div class="glass" id="lens"><button data-key="Minus" aria-label="Zoom out"><i data-icon="minus"></i></button><span id="zoom"></span><button data-key="Equal" aria-label="Zoom in"><i data-icon="plus"></i></button></div>
+ <div id="take"><span id="subject"></span><button id="snap" data-key="Space" title="Take photo  (Space)" aria-label="Take photo"></button><small>SPACE TO SAVE</small></div>
+ <button data-key="KeyJ" class="round glass" id="openFilm" title="Photo journal" aria-label="Photo journal"><i data-icon="album"></i></button>
+</div>
+<div id="stick"><div id="knob"></div></div>
+<div id="flash"></div>
+<div id="toast" class="glass" role="status"></div>
+<div id="shade" hidden>
+ <section id="mapPane" class="panel" role="dialog" aria-label="Map of Palo Alto" hidden>
+  <div class="atlas">
+   <canvas id="map" aria-label="Local streets, guide route, and current position"></canvas>
+   <div id="zoomies"><button id="homeMap" aria-label="Show full walk" title="Show full walk"><i data-icon="fit"></i></button><button id="meMap" title="Find me" aria-label="Find me"><i data-icon="locate"></i></button><button id="inMap" aria-label="Zoom in"><i data-icon="plus"></i></button><button id="outMap" aria-label="Zoom out"><i data-icon="minus"></i></button></div>
+   <span class="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · City of Palo Alto</span>
+  </div>
+  <aside>
+   <header><span class="eyeline">Santa Clara County · California</span><h1>Palo Alto</h1></header>
+   <div class="scroll" id="places"></div>
+   <footer><button class="primary" id="go"></button><button class="tint" id="jump"><i data-icon="pin"></i> Go there now</button></footer>
+  </aside>
+ </section>
+ <section id="albumPane" class="panel" role="dialog" aria-label="Journal" hidden>
+  <header><span class="eyeline">Palo Alto in Autumn</span><h1>Photo journal</h1><span id="score"></span></header>
+  <nav><button id="collection">My photos</button><button id="missions">Places</button></nav>
+  <div class="scroll" id="prints"></div>
+ </section>
+ <section id="printPane" class="panel" role="dialog" aria-label="Photo" hidden>
+  <div id="picture"></div>
+  <footer><button data-key="KeyJ" class="tint"><i data-icon="back"></i> Journal</button><button id="discard" aria-label="Delete photo" class="tint"><i data-icon="trash"></i></button><button id="export" class="primary"><i data-icon="download"></i> Save image</button></footer>
+ </section>
+ <section id="settingsPane" class="panel" role="dialog" aria-label="Settings" hidden>
+  <header><span class="eyeline">Palo Alto in Autumn</span><h1>Field guide</h1></header>
+  <div class="scroll">
+   <div class="shortcuts"></div>
+   <div id="touchhelp">Use the thumb stick to move and drag on the right to look. Tap the bicycle to ride, or let the guide lead you to Paly.</div>
+   <div id="settings">
+    <label>Light<select id="changeDay"><option>Clear morning</option><option>Late afternoon</option><option>Golden hour</option><option>Blue hour</option></select></label>
+    <label>Graphics<select id="quality"><option>Performance</option><option>High</option><option>Ultra</option></select></label>
+    <label>Field of view<span class="range"><input id="lensRange" aria-label="Field of view" type="range" min="46" max="86" step="1"><span id="degrees"></span></span></label>
+    <label>Ambient sound<span class="range"><input type="range" id="loud" aria-label="Volume" min="0" max="100"><button class="tint" data-key="KeyU" id="muted" aria-label="Mute or unmute"></button></span></label>
+    <label>Reduced motion<input type="checkbox" id="steady" role="switch"></label>
+    <label>Guided pace<select id="pace"><option>Walk</option><option>Brisk</option><option>Jog</option></select></label>
+   </div>
+   <div class="actions"><button class="tint" data-key="KeyF" id="full"><i data-icon="fit"></i> Full screen</button><button id="restart" class="tint"><i data-icon="return"></i> Back to University</button></div>
+   <details><summary>About the model</summary>
+    <p>A walk through a slice of Palo Alto, from the shops and arcades of University Avenue to Professorville and the Paly tower. Buildings are exterior models. The survey dates vary. The streetscape, signs, trees and school grounds include artistic reconstructions.</p>
+    <p>Built from <a href="https://opengis.cityofpaloalto.org/OpenGisData/" target="_blank" rel="noopener">City of Palo Alto open data</a>, USGS 3DEP and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). The source bundle includes the map database and credits.</p>
+    <p>Your photos and preferences stay in this browser. Export a favorite to keep it if you move the game or clear browser data.</p>
+   </details>
+  </div>
+ </section>
+ <button id="close" class="round" aria-label="Close window" data-key="Escape"><i data-icon="close"></i></button>
+</div>

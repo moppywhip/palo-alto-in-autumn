@@ -1,0 +1,67 @@
+import {Frame,unit,add,up} from './mesh.js'
+import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,cream,rail,coal,gold} from './palette.js'
+export const greens=[0x4d6a37,0x73913e,0x4a6334,0x617e3f,0x8f9833,0x587551,0x8e9447,0x486744]
+export const blooms=[0xe77551,0xffcc64,0xfff1d4,0xe1b0b2,0xe9945b,0xcc3f25,0xeac2ad,0xa08fc1,0xebc090]
+export function bush(f,x,y,z,r,h,c,R,q=2,flowers=0){
+ const b=f.b,p=f.p(x,y+h*.42,z)
+ if(q===2)b.ball(p,r*.807,h*.438,r*.785,tint(c,.731),M.MOSS,7,4,.861)
+ const n=q===2?11:5
+ const a=R()*TAU
+ for(let j=0;j<n;j++){
+  let A=a+j*2.399,V=R.b(-.32,.98),rr=Math.sqrt(1-V*V)
+  let N=unit(rr*cos(A),V,rr*sin(A))
+  const s=add(p,[N[0]*r*.632,N[1]*h*.32,N[2]*r*.632])
+  let w=q===2?r*1.39:r*1.871
+  b.spray(s,A-pi/2+R.b(-.68,.68),-V*.94,w*R.b(.86,1.14),h*.84+R()*.21,R.b(-.79,.79),tint(c,R.b(.86,1.19)),M.SHRUB,N,.848+V*.187,j%2)
+  if(flowers&&j%3===0){
+   b.spray(add(s,[N[0]*r*.222,h*.084,N[2]*r*.222]),A-pi/2,-V*.95,r*.83,h*.5,A,flowers,M.FLOWER,N)
+  }
+ }
+}
+export function tuft(f,x,y,z,w,h,c,r){
+ for(let j=0;j<4;j++)f.b.spray(f.p(x,y+h*.432,z),j*.82,.112,w,h*r.b(.86,1.25),r.b(-.14,.14),c,M.WEED,unit(cos(j),.88,sin(j)),r.b(.82,1))
+}
+export function pots(f,x,z,r,level=2,k=1,flowers=0,y=.149){
+ const h=.53*k,w=.32*k,c=r.pick([0xbb7547,0x995133,0x634434,0x435963,0x596157,0x9b5e48])
+ f.pole(x,z,y,h,w*.74,c,M.STONE,w,10)
+ f.pole(x,z,y+h-.079*k,.086*k,w*1.092,tint(c,1.19),M.STUCCO,w*1.099,10)
+ f.pole(x,z,y+h+.006,.015,w*.92,0x4c392e,M.SOIL,w*.92,10)
+ bush(f,x,y+h-.061*k,z,w*1.33,r.b(.39,.77)*k,r.pick(greens),r,level,flowers)
+}
+export function bed(f,x,y,z,w,d,level,R,flowers=0){
+ const shrubH=R.b(.52,1.32),n=clamp(round(w/1.11),1,14)
+ const color=R.pick(greens)
+ f.flat(x,y+.005,z,w,d,0x7a563d,M.SOIL)
+ f.box(x,y+.02,z+d*.5,w,.114,.086,0x926f56,M.BRICK,29)
+ let r=rng(f.x*14+f.z+w*16+2)
+ for(let j=0;j<n;j++){
+  let D=(j+.5)*w/n-w*.5+x
+  bush(f,D,y+.025,z+r.b(-.16,.11),min(.933,r.b(.542,.894))*min(d,1.12),shrubH*r.b(.76,1.18),tint(color,r.b(.83,1.25)),r,level,flowers&&r()>.29?flowers:0)
+  if(level===2&&r()>.24)tuft(f,D+.4,y+.044,z+d*.34,.74,.258,r.pick(greens),r)
+ }
+}
+export function fence(f,w,gate,wood,r,level=2,tall=.82){
+ if(w<.35)return
+ let n=max(1,round(w/1.98))
+ for(let j=0;j<=n;j++){
+  const x=(j/n-.5)*w
+  f.box(x,.165+tall/2,0,.106,tall+.146,.112,wood,M.PLANK,31)
+  if(level===2)f.box(x,.246+tall,0,.142,.071,.146,wood,0,31)
+ }
+ for(let y of [.21,.79])f.box(0,.17+y*tall,-.041,w,.09,.082,wood,M.PLANK,31)
+ const step=w/Math.ceil(w/.168)
+ for(let a=-w/2+.055;a<w/2;a+=step){
+  f.box(a,.16+tall/2,.043,.112,tall-.046,.049,wood,0,29)
+  if(level===2)f.b.tri(f.p(a-.056,tall+.136,.068),f.p(a+.056,tall+.136,.068),f.p(a,tall+.213,.068),wood)
+ }
+}
+export function mailbox(f,x,z,c,level=2){
+ let a=f.sub(x,z)
+ a.box(0,.72,0,.104,1.14,.113,c,M.PLANK)
+ a.box(0,1.185,.144,.121,.089,.588,c,M.PLANK)
+ a.box(0,1.361,.174,.258,.257,.504,0x44524a,M.METAL)
+ a.pipe([0,1.473,-.078],[0,1.473,.426],.132,0x44524a,M.METAL,.132,10)
+ a.box(.145,1.512,.281,.026,.258,.033,0xbc4227)
+ a.box(.145,1.61,.33,.026,.076,.121,0xc84b28)
+ a.box(0,1.521,.444,.061,.02,.083,0xdb9b68,M.METAL)
+}

@@ -1,0 +1,321 @@
+import {Frame,projectToSegment,inside,bounds} from './mesh.js'
+import {portals,passageAt,isOver} from './under.js'
+import {limits} from './grounding.js'
+import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
+export const delta=a=>atan2(sin(a),cos(a))
+export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
+export const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
+const [x0,z0,x1,z1]=limits
+const h=.75,W=ceil((x1-x0)/h)+1,H=ceil((z1-z0)/h)+1,N=W*H
+const ix=x=>(x-x0)/h,iz=z=>(z-z0)/h
+const number=([x,z])=>round(ix(x))+round(iz(z))*W
+const coord=n=>[x0+n%W*h,z0+floor(n/W)*h]
+const weights=[31,27,10,13,10,25,28,20,20]
+const path=(f,a,b,w)=>[f.p(a,0,-w),f.p(b,0,-w),f.p(b,0,w),f.p(a,0,w)].flatMap(p=>[p[0],p[2]])
+const bare=[]
+function scan(grid,rings,k){
+ let [x,z,X,Z]=bounds(rings[0])
+ if(x>x1||X<x0||z>z1||Z<z0)return
+ const row=[]
+ for(let j=max(0,ceil(iz(z)));j<=min(H-1,floor(iz(Z)));j++){
+  row.length=0
+  const v=z0+h*j
+  for(let p of rings){
+   for(let i=0,l=p.length-2;i<p.length;l=i,i+=2){
+    const a=p[i+1],b=p[l+1]
+    if((a>v)!==(b>v))row.push(clamp(ceil(ix(p[i]+(p[l]-p[i])*(v-a)/(b-a))),0,W))
+   }
+  }
+  row.sort((a,b)=>a-b)
+  for(let i=1;i<row.length;i+=2)grid.fill(k,j*W+row[i-1],j*W+row[i])
+ }
+}
+function obstruct(map,c,pad){
+ const {x,z,X,Z,dx,dz,inv}=c
+ const R=c.r+pad
+ const xL=max(0,ceil(ix(min(x,X)-R))),xR=min(W-1,floor(ix(max(x,X)+R)))
+ const zL=max(0,ceil(iz(min(z,Z)-R))),zR=min(H-1,floor(iz(max(z,Z)+R)))
+ for(let j=zL;j<=zR;j++){
+  for(let i=xL;i<=xR;i++){
+   const rx=x0+i*h-x,rz=z0+j*h-z
+   const u=clamp((rx*dx+rz*dz)*inv),a=rx-u*dx,b=rz-u*dz
+   if(a*a+b*b<R*R)map[j*W+i]=0
+  }
+ }
+}
+// Binary heap of frontier keys. A route request reuses the same grid and search storage.
+class Queue{
+ constructor(){
+  this.nodes=new Int32Array(16384);this.cost=new Float32Array(16384);this.n=0
+ }
+ push(id,value){
+  let i=this.n++
+  if(i>=this.nodes.length){
+   let l=new Int32Array(2*i),f=new Float32Array(2*i)
+   l.set(this.nodes);f.set(this.cost);this.nodes=l;this.cost=f
+  }
+  const q=this.nodes,c=this.cost
+  while(i>0){
+   const j=(i-1)>>1
+   if(c[j]<=value)break
+   q[i]=q[j];c[i]=c[j];i=j
+  }
+  q[i]=id;c[i]=value
+ }
+ pop(){
+  const q=this.nodes,c=this.cost,n=--this.n
+  const v=q[0],key=q[n],cost=c[n]
+  let i=0
+  while(true){
+   let j=2*i+1
+   if(j>=n)break
+   if(j+1<n&&c[j]>c[j+1])j++
+   if(c[j]>=cost)break
+   q[i]=q[j];c[i]=c[j];i=j
+  }
+  q[i]=key;c[i]=cost
+  return v
+ }
+}
+export class Paths{
+ constructor(g){
+  this.g=g;this.q=new Queue()
+ }
+ prepare(){
+  if(this.map)return
+  const g=this.g,map=this.map=new Uint8Array(N)
+  map.fill(33)
+  for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)scan(map,s.slice(1),weights[layer])
+  // Prefer the striped crossings over the traffic lanes. Entrances remain open to free walking.
+  for(let [x,z,arms]of g.city.i){
+   for(let [name,a,hw]of arms){
+    let cross=arms.find(r=>r[0]!==name)
+    if(!cross)continue
+    const f=new Frame(null,x,z,a)
+    scan(map,[path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
+   }
+  }
+  for(let foot of g.footprints)scan(map,[foot],0)
+  for(let p of portals){
+   const f=new Frame(null,p.x,p.z,p.angle)
+   scan(map,[path(f,0,p.length,10.63)],10)
+   scan(map,[path(f,0,p.length,7.004)],46)
+   for(let t of [-1,1]){
+    const walk=f.sub(0,t*8.669)
+    scan(map,[path(walk,.5,p.length-.5,.68)],9)
+   }
+  }
+  for(let e of g.barriers){
+   if(e.level===1){
+    if(e.dx!==0||e.x> -187||e.x< -202)continue
+    let t=e.z
+    for(let p of [portals[1],portals[0]]){
+     const z=p.pos(p.at(e.x),0)[1],width=10.56/p.U
+     if(z<e.z||z>e.Z)continue
+     obstruct(map,{...e,z:t,Z:z-width,dz:z-width-t,inv:1/(z-width-t)**2},.7)
+     t=z+width
+    }
+    if(t<e.Z)obstruct(map,{...e,z:t,dz:e.Z-t,inv:1/(e.Z-t)**2},.7)
+    continue
+   }
+   obstruct(map,e,.562)
+  }
+  for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
+  for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
+  this.prev=new Int8Array(N)
+  this.scores=new Int32Array(N)
+  this.seen=[]
+ }
+ clear(a,b,pad=.364){
+  const len=distance(a,b),n=max(1,ceil(len/.218))
+  for(let i=1;i<=n;i++){
+   let x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n)
+   if(this.g.occupied(x,z,pad,!!passageAt(x,z)))return false
+  }
+  return true
+ }
+ anchor(a){
+  let n=number(a),best=null,d=1e8
+  for(let l=0;l<=9;l++){
+   for(let i=-l;i<=l;i++)for(let j=-l;j<=l;j++){
+    if(abs(i)!==l&&abs(j)!==l)continue
+    const k=n+i+W*j
+    if(!this.map[k])continue
+    const p=coord(k),dist=distance(a,p)+this.map[k]*.019
+    if(dist<d&&this.clear(a,p,.278)){best=k;d=dist}
+   }
+   if(best!==null&&l>1)break
+  }
+  return best
+ }
+ search(a,b){
+  this.prepare()
+  const A=this.anchor(a),B=this.anchor(b)
+  if(A===null||B===null)return null
+  if(A===B)return [a,b]
+  const {q,map,scores,prev,seen}=this
+  const x=B%W,z=floor(B/W)
+  for(let n of seen){scores[n]=0;prev[n]=0}
+  seen.length=0;q.n=0
+  const dirs=[1,-1,W,-W,W+1,W-1,1-W,-W-1]
+  seen.push(A);scores[A]=1
+  q.push(A,0)
+  while(q.n){
+   const n=q.pop()
+   if(n===B)break
+   if(scores[n]<0)continue
+   const f=scores[n]
+   scores[n]=-1
+   for(let i=0;i<8;i++){
+    let j=n+dirs[i]
+    if(!map[j]||scores[j]<0)continue
+    if(i>3&&(!map[n+dirs[i%2]]||!map[n+dirs[i<6?2:3]]))continue
+    const score=f+map[j]*(i>3?14:10)+(prev[n]&&prev[n]!==i+1?21:0)
+    if(scores[j]&&score>=scores[j])continue
+    if(!scores[j])seen.push(j)
+    scores[j]=score;prev[j]=i+1
+    const X=abs(j%W-x),Z=abs(floor(j/W)-z)
+    q.push(j,score+max(X,Z)*114+min(X,Z)*47)
+   }
+  }
+  if(!prev[B])return null
+  let raw=[b],n=B
+  while(n!==A){raw.push(coord(n));n-=dirs[prev[n]-1]}
+  raw.push(coord(A),a);raw.reverse()
+  // String pulling with visibility and cost checks to preserve the contours of a sidewalk.
+  const output=[a]
+  let i=0
+  while(i<raw.length-1){
+   const from=raw[i]
+   let best=i+1,prevLength=0,prevCost=0
+   for(let j=i+1;j<min(raw.length,i+110);j++){
+    const to=raw[j],p=raw[j-1]
+    let len=distance(to,p)
+    prevLength+=len;prevCost+=len*(map[number(to)]||11)
+    if(j<i+2)continue
+    if(j>i+9&&j!==raw.length-1&&j%4!==0)continue
+    let length=distance(from,to)
+    if(length<.047)continue
+    let cost=0,R=ceil(length/.376),bad=false
+    for(let k=1;k<R;k++){
+     let x=mix(from[0],to[0],k/R),z=mix(from[1],to[1],k/R)
+     let t=map[round(iz(z))*W+round(ix(x))]
+     if(!t&&k>2&&k<R-2){bad=true;break}
+     cost+=t||12
+    }
+    if(!bad&&cost*length/R<prevCost*1.106+1&&this.clear(from,to))best=j
+    else if(j>best+17)break
+   }
+   i=best
+   if(distance(output[output.length-1],raw[best])>.018)output.push(raw[best])
+  }
+  return output
+ }
+ build(position,to,scenic=false){
+  const start=[position.x,position.z],end=[to.x,to.z],nodes=[]
+  if(!position.cut&&passageAt(...start)&&isOver(start[0])){
+   let p=passageAt(...start),z=p.pos(p.at(start[0]),0)[1]
+   nodes.push([start[0],z+(start[1]<z?-1:1)*(10.56/p.U+4.7)])
+  }
+  const a=nodes[0]||start
+  if(scenic&&a[0]>-108&&a[1]<998){
+   let j=0
+   if(a[1]<80)j=a[0]<75?0:a[0]<140?1:2
+   else if(a[1]<329)j=2
+   else if(a[1]<530)j=a[0]>280?4:3
+   else if(a[1]<634&&a[0]>160)j=5
+   else if(a[1]<709&&a[0]>269)j=6
+   else if(a[1]<797&&a[0]>84)j=8
+   else if(a[0]>106)j=9
+   else j=10
+   if(a[0]<104&&a[1]>470)j=10
+   for(let k=j;k<scenicStops.length;k++){
+    let q=scenicStops[k]
+    if(distance(q,a)<6)continue
+    if(k===6&&a[0]<330&&a[1]>677)continue
+    nodes.push(q)
+   }
+  }
+  nodes.push(end)
+  let line=[start]
+  for(let j=0;j<nodes.length;j++){
+   const last=line[line.length-1],next=nodes[j]
+   if(distance(last,next)<.025)continue
+   if(j===0&&a!==start){line.push(next);continue}
+   const leg=this.search(last,next)
+   if(!leg){
+    if(j===nodes.length-1)return null
+    continue
+   }
+   line.push(...leg.slice(1))
+  }
+  if(line.length===1)line.push(end)
+  return new Trail(line,to)
+ }
+}
+export const scenicStops=[
+ [77.73,-10.89],[77.68,125.92],[180.25,158.25],[178.67,433.284],[282.34,457.11],
+ [333.735,571.105],[333.62,695.437],[295.62,695.458],[163.017,711.39],
+ [162.823,975.977],[-20,974.38],[-83.502,980.051],[-306.421,837.021],
+ [-374.046,801.453],[-455.52,848.249],[-473.784,897.251],[-484.423,943.323]
+]
+export class Trail{
+ constructor(line,goal){
+  this.line=line;this.goal=goal;this.at=0
+  this.ends=[0];this.index=0;this.total=0
+  for(let i=1;i<line.length;i++)this.ends.push(this.total+=distance(line[i-1],line[i]))
+  this.active=true;this.stalled=0;this.lock=0;this.finished=false
+ }
+ get left(){return max(0,this.total-this.at)}
+ point(where){
+  let i=this.index,L=this.line
+  where=clamp(where,0,this.total)
+  while(i>0&&this.ends[i]>where)i--
+  while(i<L.length-2&&where>this.ends[i+1])i++
+  let v=clamp((where-this.ends[i])/(this.ends[i+1]-this.ends[i]||1))
+  return [mix(L[i][0],L[i+1][0],v),mix(L[i][1],L[i+1][1],v)]
+ }
+ gaze(speed){
+  const p=this.point(this.at-.61),q=this.point(this.at+max(5.61,speed*1.45))
+  const a=atan2(q[1]-p[1],q[0]-p[0])
+  let heading=a,tilt=.086
+  let x=p[0],z=p[1]
+  if(abs(z-695.5)<3.16&&x>288&&x<311&&cos(a)<-.47){
+   const f=smooth(311,302,x)*smooth(289,296,x)
+   heading+=.866*f;tilt=.086+.075*f
+  }
+  if(abs(z+10.6)<2.5&&x>=23&&x<52&&abs(sin(a))<.45&&cos(a)>0){
+   const f=smooth(23,33,x)*smooth(50,43,x)
+   tilt+=.194*f;heading-=.108*f
+  }
+  if(x< -74&&x> -303&&passageAt(x,z)){
+   tilt=.052+(x<-200?.059:x>-150?-.086:0)
+  }
+  if(this.goal.id==='paly'&&x<-464&&z>903&&z<970){
+   const f=smooth(904,944,z)
+   heading+=delta(atan2(959-z,-446-x)-a)*f*.87;tilt=.091+.132*f
+  }
+  let f=smooth(max(speed*2,8),.31,this.left)
+  return [heading+delta(this.goal.a-heading)*f,mix(tilt,this.goal.b,f)]
+ }
+ advance(nav,p,meters){
+  let tick=max(0,meters)
+  while(tick>1e-7&&this.index<this.line.length-1){
+   let t=this.line[this.index+1]
+   const dx=t[0]-p.x,dz=t[1]-p.z,d=hypot(dx,dz)
+   if(d<.026){
+    this.at=this.ends[++this.index]
+    continue
+   }
+   const l=min(d,tick)
+   let leftX=p.x,leftZ=p.z
+   nav.move(p,dx*l/d,dz*l/d)
+   const moved=hypot(leftX-p.x,leftZ-p.z)
+   if(moved<l*.23){this.stalled+=l;break}
+   this.stalled=0;tick-=l
+   this.at=min(this.ends[this.index+1],this.at+moved)
+   if(hypot(t[0]-p.x,t[1]-p.z)<.025)this.at=this.ends[++this.index]
+  }
+  if(this.index===this.line.length-1)this.finished=true
+ }
+}

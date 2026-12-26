@@ -1,0 +1,194 @@
+import * as T from '../vendor/package/build/three.module.min.js'
+import {M,cos,sin,TAU,pi,hypot,atan2,max,min,clamp,round,sqrt,tint} from './palette.js'
+export {T}
+export const scales=[1,2.4,6.2,6,5.5,2.1,2.34,2.22,2.38,3.05,1.86,2.2,2.3,3.6,3.2,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2.9,2.5,1,1,1,1,1,3.4,1,1,1.75]
+export const add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], mul=(p,s)=>[p[0]*s,p[1]*s,p[2]*s]
+export const unit=(x,y,z)=>{let k=1/(hypot(x,y,z)||1);return[x*k,y*k,z*k]}
+export const normal=(v1,v2)=>unit(v1[1]*v2[2]-v1[2]*v2[1],v1[2]*v2[0]-v1[0]*v2[2],v1[0]*v2[1]-v1[1]*v2[0])
+export const up=[0,1,0],down=[0,-1,0]
+export const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])
+export function projectToSegment(x,z,ax,az,bx,bz){
+ const dx=bx-ax,dz=bz-az,t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))
+ return [ax+t*dx,az+t*dz,t]
+}
+export const inside=(x,z,p)=>{
+ let yes=false
+ for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
+  if((p[i+1]>z)!=(p[j+1]>z)&&x<(p[j]-p[i])*(z-p[i+1])/(p[j+1]-p[i+1])+p[i])yes=!yes
+ }
+ return yes
+}
+export const bounds=p=>{
+ let x=Infinity,z=Infinity,X=-Infinity,Z=-Infinity
+ for(let i=0;i<p.length;i+=2){x=min(p[i],x);X=max(p[i],X);z=min(p[i+1],z);Z=max(p[i+1],Z)}
+ return [x,z,X,Z]
+}
+export const edge=(p,i)=>{
+ const j=(i*2+2)%p.length,x=p[i*2],z=p[i*2+1],dx=p[j]-x,dz=p[j+1]-z
+ return {x,z,dx,dz,cx:x+dx/2,cz:z+dz/2,a:atan2(dz,dx),w:hypot(dx,dz)}
+}
+// Geometry is authored in local metres, batched by block, and packed only once.
+// Seven floats per vertex including two 4-byte color + normal/material attributes.
+export class Batch{
+ constructor(n=1024){this.vi=0;this.ii=0;this.v=new Float32Array(n*5);this.c=new Uint8Array(n*4);this.n=new Int8Array(n*4);this.i=new Uint32Array(n*2)}
+ space(num,indices){
+  let n=this.vi+num
+  if(n*5>this.v.length){
+   const k=max(n,this.v.length*2/5|0)
+   let v=new Float32Array(k*5);v.set(this.v);this.v=v
+   let c=new Uint8Array(k*4);c.set(this.c);this.c=c
+   let s=new Int8Array(k*4);s.set(this.n);this.n=s
+  }
+  if(this.ii+indices>this.i.length){let i=new Uint32Array(max(this.ii+indices,this.i.length*2));i.set(this.i);this.i=i}
+ }
+ vert(p,n,c,m,u,v,o=1){
+  let j=this.vi++,i=j*5,k=j*4,t=this.v,a=this.c,b=this.n
+  t[i]=p[0];t[i+1]=p[1];t[i+2]=p[2];t[i+3]=u;t[i+4]=v
+  a[k]=c>>16;a[k+1]=c>>8;a[k+2]=c;a[k+3]=min(255,max(0,round(o*222)))
+  b[k]=round(n[0]*126);b[k+1]=round(n[1]*126);b[k+2]=round(n[2]*126);b[k+3]=m
+  return j
+ }
+ idx(a,b,c){let j=this.ii;this.i[j]=a;this.i[j+1]=b;this.i[j+2]=c;this.ii=j+3}
+ tri(a,b,c,col,m=0,n,uv,o=1){
+  this.space(3,3);let j=this.vi
+  n=n||normal(sub(b,a),sub(c,a))
+  if(!uv){let s=scales[m]||1;uv=[0,0,dist(a,b)/s,0,0,dist(a,c)/s]}
+  this.vert(a,n,col,m,uv[0],uv[1],o)
+  this.vert(b,n,col,m,uv[2],uv[3],o)
+  this.vert(c,n,col,m,uv[4],uv[5],o)
+  this.idx(j,j+1,j+2)
+ }
+ // Points in lower-left, lower-right, upper-right, upper-left order.
+ quad(a,b,c,d,col,m=0,n,uv,o=1){
+  this.space(4,6);let j=this.vi
+  n=n||normal(sub(b,a),sub(d,a))
+  const s=scales[m]||1,U=uv?uv[0]:0,V=uv?uv[1]:0,X=uv?uv[2]:dist(a,b)/s,Y=uv?uv[3]:dist(a,d)/s
+  const multi=typeof o!=='number'
+  this.vert(a,n,col,m,U,V,multi?o[0]:o)
+  this.vert(b,n,col,m,X,V,multi?o[1]:o)
+  this.vert(c,n,col,m,X,Y,multi?o[2]:o)
+  this.vert(d,n,col,m,U,Y,multi?o[3]:o)
+  this.idx(j,j+1,j+2);this.idx(j,j+2,j+3)
+ }
+ poly(contours,y,col,m=0,o=1,sz=0){
+  const rings=contours.map(p=>{
+   let a=[];for(let i=0;i<p.length;i+=2)a.push(new T.Vector2(p[i],p[i+1]))
+   return a
+  })
+  const tris=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1))
+  const j=this.vi,s=sz||scales[m]||1
+  this.space(rings.reduce((a,b)=>a+b.length,0),tris.length*3)
+  for(let ring of rings)for(let p of ring)this.vert([p.x,y,p.y],up,col,m,p.x/s,-p.y/s,o)
+  for(let tr of tris)this.idx(j+tr[2],j+tr[1],j+tr[0])
+ }
+ tube(a,b,r,R,c,m=0,N=8,caps=true,shade=1){
+  const h=dist(a,b)
+  if(h<.0001)return
+  const w=mul(sub(b,a),1/h)
+  let d=normal(w,Math.abs(w[1])>.97?[0,0,1]:up),l=normal(w,d)
+  const j=this.vi,s=scales[m]||1,angle=TAU/N
+  const k=(r-R)/h,uvW=max(r,R)*TAU/s
+  this.space((N+1)*2+(caps?2:0),N*(caps?12:6))
+  for(let i=0;i<=N;i++){
+   const q=i*angle,v=add(mul(d,cos(q)),mul(l,sin(q)))
+   const n=add(v,mul(w,k)),u=i/N*uvW
+   this.vert(add(a,mul(v,r)),n,c,m,u,0,shade)
+   this.vert(add(b,mul(v,R)),n,c,m,u,h/s,1)
+   if(i){
+    let p=j+2*i-2
+    this.idx(p,p+2,p+3);this.idx(p,p+3,p+1)
+   }
+  }
+  if(caps){
+   let center=this.vert(a,mul(w,-1),c,m,0,0,shade)
+   this.vert(b,w,c,m,0,0)
+   for(let i=0;i<N;i++){let p=j+i*2;this.idx(center,p+2,p);this.idx(center+1,p+1,p+3)}
+  }
+ }
+ ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1){
+  this.space((N+1)*(V+1),N*V*6)
+  for(let y=0;y<=V;y++){
+   const lat=(y/V-.5)*pi
+   for(let i=0;i<=N;i++){
+    const lon=i*TAU/N,n=[cos(lat)*cos(lon),sin(lat),cos(lat)*sin(lon)]
+    let k=this.vert([p[0]+n[0]*xr,p[1]+n[1]*yr,p[2]+n[2]*zr],n,c,m,i/N,y/V,o)
+    if(y&&i){this.idx(k-N-2,k-1,k);this.idx(k-N-2,k,k-N-1)}
+   }
+  }
+ }
+ // Elliptical leaf spray. The perturbed canopy normal is independent of the card's plane.
+ spray(p,a,h,w,l,roll,c,m,n,ao=1,flip=false){
+  let R=[cos(a),0,sin(a)],U=[-sin(a)*sin(h),cos(h),cos(a)*sin(h)]
+  const A=mul(add(mul(R,cos(roll)),mul(U,sin(roll))),w*.5)
+  const B=mul(sub(mul(U,cos(roll)),mul(R,sin(roll))),l*.5)
+  this.quad(sub(sub(p,A),B),add(sub(p,B),A),add(add(p,A),B),add(sub(p,A),B),c,m,n,flip?[1,0,0,1]:[0,0,1,1],ao)
+ }
+ mesh(mat){
+  if(!this.vi||!this.ii)return null
+  const g=new T.BufferGeometry()
+  const ib=new T.InterleavedBuffer(this.v.slice(0,this.vi*5),5)
+  g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0))
+  g.setAttribute('uv',new T.InterleavedBufferAttribute(ib,2,3))
+  g.setAttribute('pigment',new T.BufferAttribute(this.c.slice(0,this.vi*4),4,true))
+  g.setAttribute('info',new T.BufferAttribute(this.n.slice(0,this.vi*4),4))
+  g.setIndex(new T.BufferAttribute(this.vi>=65536?this.i.slice(0,this.ii):new Uint16Array(this.i.subarray(0,this.ii)),1))
+  g.computeBoundingSphere()
+  return new T.Mesh(g,mat)
+ }
+}
+export class Frame{
+ constructor(b,x=0,z=0,a=0,y=0){this.b=b;this.x=x;this.y=y;this.z=z;this.a=a;this.u=cos(a);this.v=sin(a)}
+ p(x,y,z){return [this.x+this.u*x-this.v*z,this.y+y,this.z+this.v*x+this.u*z]}
+ sub(x,z,a=0,y=0){let v=this.p(x,y,z);return new Frame(this.b,v[0],v[2],this.a+a,v[1])}
+ front(x,y,z,w,h,c,m=0,uv,o=1){
+  let l=x-w*.5,r=x+w*.5,b=y-h*.5,t=y+h*.5
+  this.b.quad(this.p(l,b,z),this.p(r,b,z),this.p(r,t,z),this.p(l,t,z),c,m,[-this.v,0,this.u],uv,o)
+ }
+ flat(x,y,z,w,d,c,m=0,uv,o=1){
+  w*=.5;d*=.5
+  this.b.quad(this.p(x-w,y,z+d),this.p(x+w,y,z+d),this.p(x+w,y,z-d),this.p(x-w,y,z-d),c,m,up,uv,o)
+ }
+ box(x,y,z,w,h,d,c,m=0,faces=63,o=1){
+  let l=x-w/2,r=x+w/2,b=y-h/2,t=y+h/2,f=z+d/2,k=z-d/2
+  let A=this.p(l,b,f),B=this.p(r,b,f),C=this.p(r,t,f),D=this.p(l,t,f),E=this.p(l,b,k),F=this.p(r,b,k),G=this.p(r,t,k),H=this.p(l,t,k)
+  let s=this.b
+  if(faces&1)s.quad(A,B,C,D,c,m,[-this.v,0,this.u],null,o)
+  if(faces&2)s.quad(F,E,H,G,c,m,[this.v,0,-this.u],null,o)
+  if(faces&4)s.quad(B,F,G,C,c,m,[this.u,0,this.v],null,o)
+  if(faces&8)s.quad(E,A,D,H,c,m,[-this.u,0,-this.v],null,o)
+  if(faces&16)s.quad(D,C,G,H,c,m,up,null,typeof o==='number'?o:1)
+  if(faces&32)s.quad(E,F,B,A,c,m,down,null,typeof o==='number'?o:o[0])
+ }
+ beam(a,b,w,d,c,m=0){
+  const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2]
+  if(hypot(dx,dz)<.0002)return this.box(a[0],(a[1]+b[1])/2,a[2],w,abs(dy),d,c,m)
+  const f=this.sub(a[0],a[2],atan2(dz,dx),a[1]),H=hypot(dx,dz),l=hypot(H,dy)
+  const dh=w*.5*H/l,dr=w*.5*dy/l
+  const pp=(x,u,v)=>f.p(x*H-dr*u,x*dy+dh*u,v*d/2)
+  let A=pp(0,-1,1),B=pp(1,-1,1),C=pp(1,1,1),D=pp(0,1,1),E=pp(0,-1,-1),F=pp(1,-1,-1),G=pp(1,1,-1),I=pp(0,1,-1)
+  let s=this.b
+  s.quad(A,B,C,D,c,m);s.quad(F,E,I,G,c,m);s.quad(B,F,G,C,c,m);s.quad(E,A,D,I,c,m);s.quad(D,C,G,I,c,m);s.quad(E,F,B,A,c,m)
+ }
+ pole(x,z,y,h,r,c,m=0,R=r,n=9,caps=true){this.b.tube(this.p(x,y,z),this.p(x,y+h,z),r,R,c,m,n,caps)}
+ pipe(a,b,r,c,m=0,R=r,n=7,caps=true){this.b.tube(this.p(...a),this.p(...b),r,R,c,m,n,caps)}
+ ball(x,y,z,r,c,m=0,h=r,d=r,n=8){this.b.ball(this.p(x,y,z),r,h,d,c,m,n,Math.max(4,Math.round(n*.58)))}
+ disk(x,y,z,w,h,c,m=0,n=16){
+  let p=this.p(x,y,z),v=this.p(x+w,y,z)
+  for(let i=1;i<=n;i++){let q=this.p(x+cos(i*TAU/n)*w,y+sin(i*TAU/n)*h,z);this.b.tri(p,v,q,c,m);v=q}
+ }
+ arch(x,y,z,w,h,c,m=0,seg=12){
+  const r=min(w*.5,h*.95),Y=y+h-r
+  this.front(x,y+(h-r)/2,z,w,h-r,c,m)
+  let p=this.p(x,Y,z),v=this.p(x+w/2,Y,z)
+  for(let k=1;k<=seg;k++){let q=this.p(x+w/2*cos(k*pi/seg),Y+r*sin(k*pi/seg),z);this.b.tri(p,v,q,c,m);v=q}
+ }
+ ring(x,y,z,w,r,d,c,m=0,seg=12,start=0,end=pi){
+  const p=(i,o=0)=>this.p(x+(w+o)*cos(i),y+(r+o)*sin(i),z)
+  for(let j=0;j<seg;j++){
+   const i=start+(end-start)*j/seg,k=start+(end-start)*(j+1)/seg
+   this.b.quad(p(i),p(i,d),p(k,d),p(k),c,m)
+  }
+ }
+}
+export function segment(b,x1,z1,x2,z2){let l=hypot(x2-x1,z2-z1),f=new Frame(b,(x1+x2)/2,(z1+z2)/2,atan2(z2-z1,x2-x1));f.len=l;return f}
+const abs=Math.abs

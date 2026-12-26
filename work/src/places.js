@@ -1,0 +1,34 @@
+import {atan2,abs,cos,sin,hypot,pi} from './palette.js'
+const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,street,x,z,a,b,fx,fz,h,range,note})
+export const places=[
+ stop('theatre','Stanford Theatre','Stanford Theatre','University Avenue',34.52,-11.153,-.067,.154,50.75,-10.184,4.84,40,'Catch the glow of the marquee beneath the plane trees.'),
+ stop('plaza','Lytton Plaza','Lytton Plaza','University & Emerson',8.874,15.29,.346,.067,14.3,16.472,1.108,22,'Look across the water toward the red pizzeria sign.'),
+ stop('ramona','Ramona Street','Ramona Street','Historic district',78.17,14.45,1.271,.128,93,43,5,59,'Look for the tiled roofs, arches and ironwork.'),
+ stop('university','University Avenue','The avenue','Downtown',230.9,-10.223,.523,.127,257.1,12.663,3.86,48,'Watch the trees shimmer in the curved glass storefront.'),
+ stop('varsity','Varsity Theatre','The Varsity','University & Kipling',424.017,-10.155,1.122,.158,435.1,11.04,5.41,40,'Walk beneath the sign and into the arcade.'),
+ stop('park','Heritage Park','Heritage Park','Homer Avenue',257.843,453.885,.25,.106,279.2,460,3.91,80,'Find a little open sky among the trees.'),
+ stop('prof','Professorville','Professorville','Bryant & Lincoln',173.913,762.894,.183,.117,187.63,763.14,3.31,42,'Frame a front porch in the autumn canopy.'),
+ stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
+ stop('paly','Palo Alto High School','Paly','Tower Drive',-491.5,954.31,.115,.183,-444.93,947.03,10.81,82,'Take in the tower and tile roofs from across the lawn.')
+]
+export const start=places[0],paly=places[places.length-1]
+export function closest(p,aim=false){
+ let found=null,best=Infinity
+ for(let l of places){
+  let dx=l.fx-p.x,dz=l.fz-p.z,y=l.h-p.y
+  let d=hypot(dx,dz),dist=d/l.range
+  let score=dist
+  if(l.id==='prof'&&p.x>=148&&p.x<392&&p.z>559&&p.z<967){score*=.52;dist=.59}
+  if(l.id==='park'&&p.x>=182&&p.x<338&&p.z>=427&&p.z<=498){score*=.4;dist=.36}
+  if(l.id==='garage'&&p.z>671&&p.z<713&&abs(p.x-298)<10)score*=.44
+  if(l.id==='varsity'&&p.z>10&&p.z<38&&abs(p.x-435)<6)score=.19
+  if(l.id==='plaza'&&p.z>7&&p.z<42&&p.x>6&&p.x<34){score*=.35;dist=.6}
+  if(dist>1||score>=best)continue
+  if(aim&&l.id!=='park'&&l.id!=='prof'&&l.id!=='plaza'&&!(l.id==='varsity'&&score<.2)){
+   const dot=((dx*cos(p.a)+dz*sin(p.a))*cos(p.b)+y*sin(p.b))/(hypot(dx,dz,y)||1)
+   if(dot<cos(Math.min(1.136,p.fov*pi/180*.854)))continue
+  }
+  found=l;best=score
+ }
+ return found
+}

@@ -1,0 +1,23 @@
+import {pizza} from './landmarks.js'
+import {tower,school} from './campus.js'
+import {house} from './house.js'
+import {facade} from './shop.js'
+import {theatre} from './theatre.js'
+import {Frame,edge} from './mesh.js'
+import {rng,M} from './palette.js'
+export function building(b,record,level){
+ const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ if(id===59637)return pizza(b,level)
+ if(tag==="theatre")return theatre(b,level)
+ if(kind===0||kind===1||kind===5)return house(b,record,level)
+ if(tag==="tower")return tower(b,level)
+ if(kind===4)return school(b,record,level)
+ let r=rng(id),cc=r.pick([0xe1cdae,0xab6a52,0xe7dcbf,0xc9b895])
+ b.poly([p],h,cc)
+ for(let i=0;i<p.length/2;i++){
+  let e=edge(p,i)
+  let f=new Frame(b,e.cx,e.cz,e.a)
+  if(kind===2||kind===3)facade(f,e,record,level,visible.includes(i)||tag==="highrise")
+  else f.front(0,h*.5,0,e.w,h,cc,M.STUCCO,null,[.74,.74,1,1])
+ }
+}

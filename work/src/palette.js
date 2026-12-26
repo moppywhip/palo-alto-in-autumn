@@ -1,0 +1,20 @@
+// Texture array layers. All surface maps repeat in world units.
+export const M={PLA:0,STUCCO:1,ROAD:2,CONCRETE:3,GRASS:4,BRICK:5,CLAP:6,SHAKE:7,TILE:8,ROOF:9,BARK:10,PLANE:11,PLANK:12,GRAVEL:13,STONE:14,FABRIC:15,GLASS:16,METAL:17,MATTE:18,CHROME:19,GLOW:20,SIGN:21,LIT:22,WINDOW:23,SHOP:24,LEAF:25,ORANGE:26,OAK:27,PINE:28,PALM:29,SHRUB:30,FLOWER:31,WEED:32,SINGLE:33,RED:34,LITTER:35,MOSS:36,SLATE:37,BRICKWALK:38,IRON:39,INSET:40,BLINDS:41,GLINT:42,SHADOW:43,SOIL:44,POSTER:45,WHITELINE:46,FENCE:47,FIELD:48,CROSS:49};
+export const pi=Math.PI, TAU=2*pi, {sin,cos,abs,hypot,atan2,max,min,floor,ceil,sqrt,pow,round,random}=Math
+export const clamp=(v,a=0,b=1)=>min(b,max(a,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,v)=>{let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
+export function rng(n){let u=(n*47231869+20383189)|0;const r=()=>{u|=0;u=u+0x6D2B79F5|0;let t=Math.imul(u^u>>>15,1|u);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};r.pick=a=>a[floor(r()*a.length)];r.b=(a,b)=>mix(a,b,r());return r}
+export const rgb=(r,g,b)=>(clamp(round(r),0,255)<<16)|(clamp(round(g),0,255)<<8)|clamp(round(b),0,255);
+export const tint=(n,t=1)=>rgb((n>>>16)*t,(n>>>8&255)*t,(n&255)*t);
+export const blend=(a,b,k)=>rgb(mix(a>>>16,b>>>16,k),mix(a>>>8&255,b>>>8&255,k),mix(a&255,b&255,k))
+export const hex=n=>'#'+n.toString(16).padStart(6,'0')
+export const rail=0x343f3b, cream=0xf2e5ce, gold=0xd8aa62, coal=0x29373b, brick=0xb36648, windowColor=0x65848a;
+export const autumn=[
+ [0xe2a13d,0xdc9030,0xc96b2f,0xebad47,0xc87933,0xd69842,0xecc15d,0xd4a838,0xdea433],
+ [0xbd4126,0xe06527,0xe38828,0xc12d1f,0xce5525,0xcf7328,0xb2432b,0xd4892d],
+ [0xe7bd37,0xeacc4e,0xf2c654,0xc3b445,0xe2ae38,0xdac343,0xe9c749],
+ [0x6c7b39,0x757539,0x6c763d,0x859546,0x757d37,0x908937],
+ [0x40634a,0x395b40,0x3e6148,0x4c663e,0x556c43],
+ [0x648140,0x566c3b,0x89913f,0x6e7936,0x8e923e,0x75803c,0x96923e],
+ [0xda3524,0xb53520,0xe05a21,0xc0411c,0xda6c26,0xda4e20,0xbf3926],
+ [0x628244,0x78923d,0x567442]
+]
