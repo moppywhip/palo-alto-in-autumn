@@ -81,7 +81,10 @@ export class Walker{
    const rate=(x||z)?this.bike?4.8:13.8:this.bike?9.516:19.6
    this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
-   if(this.dx||this.dz)nav.move(p,this.dx*dt,this.dz*dt)
+   if(this.dx||this.dz){
+    if(this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
+    else nav.move(p,this.dx*dt,this.dz*dt)
+   }
    this.speed=hypot(this.dx,this.dz)
    if(this.endLook>0&&!(x||z)&&this.lookWait<=0){
     this.endLook-=dt;p.a=delta(p.a+lerp(0,delta(this.final.a-p.a),4.1));p.b=lerp(p.b,this.final.b,4.1)

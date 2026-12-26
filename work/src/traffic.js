@@ -235,6 +235,7 @@ export class StreetLife{
   this.traffic=trafficLanes(world)
   this.time=0;this.stream=new Float32Array(2048*16)
   this.count=0
+  this.nearby=[]
   this.native=!world.view
   this.web=new Map()
   // Let vehicles settle into their first queues before the player arrives.
@@ -242,10 +243,18 @@ export class StreetLife{
  }
  model(key,lv){return key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
  move(dt,time,px,pz){
+  // A person on the curb can enter a lane well before a driver can stop.
+  // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
+  const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
+  this.px=px;this.pz=pz
   for(let lane of this.traffic){
    let {street,len,side,tracks,along,stops}=lane
    let [player,playerSide,distance]=street.project(px,pz)
    let green=signalPhase(time,along)
+   const axis=street.from(player)
+   const lateral=playerSide-lane.center(player)
+   const walkAcross=approaching?vz*axis.u-vx*axis.v:0
+   const walkAlong=approaching?(vx*axis.u+vz*axis.v)*side:0
    for(let i=0;i<tracks.length;i++){
     let car=tracks[i],pos=car.at,space=1000
     let next=tracks[(i+side+tracks.length)%tracks.length]
@@ -270,7 +279,17 @@ export class StreetLife{
     }
     if(car.pass&&(car.pass.t-pos)*side<0){car.pass=null;car.junction=null}
     let diff=(player-pos)*side
-    if(diff>0&&diff<45&&distance<16&&abs(playerSide-lane.center(player))<1.77)space=min(space,diff-4.65)
+    if(diff>0&&diff<61&&distance<19){
+     // Only stop for an approaching pedestrian or an occupied lane.
+     // A driver already alongside clears the crossing rather than
+     // stopping directly on it. The player retains free movement.
+     const near=abs(lateral)<1.68
+     const t=clamp((diff-3.12)/max(1.8,car.v-walkAlong),.27,1.73)
+     const entering=abs(lateral+walkAcross*t)<1.99&&lateral*walkAcross<-.24
+     if((near||entering)&&diff>specs[car.model][0]*.5+1.02){
+      space=min(space,diff-4.65+min(0,walkAlong*.715))
+     }
+    }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
     car.v=clamp(target,v0-4.78*dt,v0+1.677*dt)
     car.braking=car.v<v0-.01||car.v<.42
@@ -282,8 +301,32 @@ export class StreetLife{
  push(key,x,y,z,a,color,scale,kind,step=0,k=0,rate=0,ox=0,oz=0,phase=0,w=0,pad=0){
   this.stream.set([key,x,y,z,a,color,scale,kind,step,k,rate,ox,oz,phase,w,pad],this.count*16);this.count++
  }
+ // Resolve a manual walking step against the oriented bodies of queued
+ // or passing cars. Sliding along a door is allowed. A receding car must
+ // never push the player, or block a step away from the roadway.
+ pedestrianStep(nav,p,dx,dz){
+  const count=max(1,Math.ceil(hypot(dx,dz)/.15))
+  for(let i=0;i<count;i++){
+   let a=dx/count,b=dz/count
+   for(let c of this.nearby){
+    if(c.lower!==!!p.cut&&abs(c.y-nav.floor(p))>.9)continue
+    let u=(p.x-c.x)*c.U+(p.z-c.z)*c.V,v=(p.z-c.z)*c.U-(p.x-c.x)*c.V
+    let du=a*c.U+b*c.V,dv=b*c.U-a*c.V
+    if(abs(u+du)>c.L||abs(v+dv)>c.W)continue
+    if(abs(u)>=c.L-.0002)du=Math.sign(u)*c.L-u
+    else if(abs(v)>=c.W-.0002)dv=Math.sign(v)*c.W-v
+    else{
+     if(c.L-abs(u)<c.W-abs(v)){if(u*du<0)du=0}
+     else if(v*dv<0)dv=0
+    }
+    a=du*c.U-dv*c.V;b=dv*c.U+du*c.V
+   }
+   nav.move(p,a,b)
+  }
+ }
  frame(px,pz,time){
   this.count=0
+  this.nearby.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
   this.move(dt,time,px,pz)
   for(let lane of this.traffic){
@@ -295,10 +338,22 @@ export class StreetLife{
     if(abs(px-X)>213||abs(pz-Z)>213)continue
     let [l,k]=lane.point(t-1.38*side),[h,j]=lane.point(t+1.38*side)
     let a=atan2(j-k,h-l)
+    // Jumping to a map location can place the eye right inside a passing
+    // car. Suppress its draw and contacts until the eye clears the body.
+    const dx=px-X,dz=pz-Z
+    if(abs(dx)<4&&abs(dz)<4){
+     const [L,W]=specs[car.model],pad=car.overlap?.401:.162
+     car.overlap=abs(dx*cos(a)+dz*sin(a))<L*.5+pad&&abs(dz*cos(a)-dx*sin(a))<W*.5+pad
+     if(car.overlap)continue
+    }else car.overlap=false
     let slope=passageAt(X,Z)
     let on=slope&&slope.street===lane.name
     let y=on?pavementHeight(slope,X,Z):0
     let pitch=on?(pavementHeight(slope,X+cos(a),Z+sin(a))-pavementHeight(slope,X-cos(a),Z-sin(a)))*.5:0
+    if(abs(dx)<7.5&&abs(dz)<7.5){
+     const [L,W]=specs[car.model]
+     this.nearby.push({x:X,z:Z,y,U:cos(a),V:sin(a),L:L*.5+.324,W:W*.5+.333,lower:!!on})
+    }
     this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,t*side)
    }
   }
