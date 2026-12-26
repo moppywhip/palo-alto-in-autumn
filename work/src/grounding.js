@@ -36,6 +36,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===59389)this.wall(311.854,10.96,314.324,10.96,.351)
    if(id===51474){depotWalls(this);continue}
    if(id===900004)continue
    if(tag==='tower'){this.school();continue}
@@ -45,9 +46,9 @@ export class Grounds{
     this.disc(51.08,-12.58,.87)
     continue
    }
-   // The two white arches at 384 and 394 clear 1.07 m between jambs.
-   // A full retail setback on *both* sides would fill the vestibules.
-   this.poly(foot,id===59390?.136:k===2?.245:.14)
+   // Office door at 380 and the white arches at 384 and 394 clear
+   // 1.05–1.07 m. Use jamb depth rather than the usual retail trim.
+   this.poly(foot,(id===59390||id===59389)?.136:k===2?.245:.14)
    if(k===0||k===1)house(null,rec,0,this)
   }
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))

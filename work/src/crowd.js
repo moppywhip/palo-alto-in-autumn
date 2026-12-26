@@ -1,3 +1,4 @@
+import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {noodleSeats} from './university326.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing} from './pose.js'
@@ -179,6 +180,21 @@ export class Crowd{
   insideTables(null,null,(v,j,d)=>{
    if(j!==1&&j!==3)at(v,0,0,pi/2,seated,0,.99)
   })
+  const avo=new Frame(null,301.81,11.47,pi,.176)
+  at(avo,3.753,-3.543,-.163,talk,23,.972)
+  at(avo,5.51,-4.277,2.682,looking,26,.95)
+  at(avo,2.438,-6.038,3.061,looking,31,1.02)
+  at(avo,3.861,-11.322,-1.335,talk,29)
+  const silk=new Frame(null,317,11.47,pi,.169)
+  at(silk,1.693,-2.856,.035,talk,30,.971)
+  at(silk,4.407,-4.256,1.279,looking,28)
+  at(silk,2.921,-3.747,.534,looking,21,1.021)
+  const maru=new Frame(null,309.42,11.47,pi,.168)
+  noodleBar(null,null,(q,i,s)=>{if(i!==2)at(q,0,0,pi/2,seated,0)})
+  at(maru,2.475,-6.402,1.549,talk,22,.93)
+  at(maru,1.119,-4.036,-1.295,phone,37)
+  at(maru,2.62,-3.862,-1.823,talk,24)
+  at(maru,4.054,-2.928,-.978,looking,27,.978)
   const deck=new Frame(null,332.3,11.47,pi,.169)
   at(deck,12.257,-2.507,-3.025,looking,28,.934)
   at(deck,7.264,-4.365,-.211,looking,24,.982)
