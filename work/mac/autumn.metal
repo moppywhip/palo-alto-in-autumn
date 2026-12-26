@@ -30,7 +30,7 @@ struct GPixel {
  half4 shape [[color(1)]];
  half2 motion [[color(2)]];
 };
-struct Pane {uint layer [[color(3)]];};
+struct Pane {uint2 layer [[color(3)]];};
 constant float pi=3.14159265358979f;
 constexpr sampler tile(filter::linear,mip_filter::linear,address::repeat,max_anisotropy(4));
 constexpr sampler card(filter::linear,mip_filter::linear,address::clamp_to_edge,max_anisotropy(4));
@@ -58,7 +58,7 @@ inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59;}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -121,6 +121,15 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
   p.z+=.013f*sin(p.x*8.f+t*6.1f);
  }
 }
+// Doors are rigid groups, authored relative to a vertical hinge. Both the
+// glass and handle vertices rotate, even when emitted in different passes.
+inline bool hinged(float2 uv){return uv.y>2048.f&&abs(uv.x)>2048.f;}
+inline void swing(thread float3& p,thread float3& n,float2 uv,float3 eye){
+ float2 hinge=abs(uv)-4096.f;
+ float angle=sign(uv.x)*(1.f-smoothstep(2.775f,5.024f,distance(eye.xz,hinge)))*1.559f;
+ float2 basis=float2(cos(angle),sin(angle));
+ p.xz=hinge+turn(p.xz-hinge,basis);n.xz=turn(n.xz,basis);
+}
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -133,6 +142,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
+ if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime.xyz);
  rustle(p,a.uv,m,f);
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
  o.drift=half2(0);
@@ -155,7 +165,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
 }
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
- if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49)discard_fragment();
+ if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
  if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
 }
 
@@ -227,6 +237,17 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    float3 dn=(dfdx(grad)*r1+dfdy(grad)*r2)*(sign(det)*strength/max(1e-8f,abs(det)));
    n=normalize(n-clamp(dn,-.23f,.23f));
   }
+ }else if(m==79){
+  // Honed limestone. All the joints are in the geometry.
+  float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));
+  float2 fiber=u*float2(1.39f,18.4f);
+  fiber.y+=noise(u*2.f)*2.f;
+  float stone=noise(fiber)*.07f+noise(fiber*5.f)*.046f;
+  base*=.931f+stone+.026f*noise(u*165.f);
+ }else if(m==80){
+  float2 wood=float2(p.x+p.y*.13f,p.z+p.y*.4f);
+  float grain=noise(wood*float2(77,2.18)+float2(noise(wood*2.f)*2.3f,0))*.143f;
+  base*=.903f+grain+.047f*noise(wood*float2(239,7));
  }else if(window(m)){
   float3 eye=normalize(f.eyeTime.xyz-p);
   base=interior(m,i.uv,p,n,eye,base,f.mood.z,stores);
@@ -244,17 +265,22 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  return o;
 }
 
-// One optical interface between the street and a display. A single extra
-// attachment stores the distance, azimuth and coating of a vertical pane.
-// Its actual contents keep their own geometry, motion vectors and depth.
-fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]){
+// One optical interface, with a full 3D normal for pitched skylights.
+// Keep the nearest panel using tile-local colour reads. The room behind
+// the panel keeps its opaque depth, motion and ambient occlusion.
+fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint2 old [[color(3)]]){
  float3 v=i.wp-f.eyeTime.xyz;
- float2 n=float2(i.norm.xz);
- if(dot(n,v.xz)>=0)discard_fragment();
+ float3 n=normalize(float3(i.norm));
+ bool structural=i.color.g>.5h;
+ if(dot(n,v)>=0){
+  if(!structural)discard_fragment();
+  n=-n;
+ }
  uint dist=uint(clamp(round(160.f*dot(v,f.forward.xyz)),1.f,65535.f));
- uint yaw=uint(round((atan2(n.x,n.y)+pi)*(4095.f/(2*pi))));
- uint coating=uint(round(15.f*float(i.color.r)));
- return {dist|(yaw<<16)|(coating<<28)};
+ if(old.x && (old.x&65535u)<=dist)discard_fragment();
+ uint3 q=uint3(round(n*511.f+511.f));
+ uint coating=uint(round(255.f*float(i.color.r)));
+ return {uint2(dist|(coating<<16)|(uint(structural)<<24),q.x|(q.y<<10)|(q.z<<20))};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.
@@ -380,6 +406,22 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   ambient+=float3(.147f,.084f,.047f)*(.6f+.4f*height);
  }
  if(m==75||m==77)ambient+=f.sky.rgb*.061f;
+ // Diffuse contribution of the ceiling tracks and the light boxes on
+ // either side of the walk-in sales floor. Same lighting in reflections.
+ float aisle=abs(p.x-257.f);
+ if(aisle<6.51f&&p.z>10.16f&&p.z<49.36f&&p.y<7.85f){
+  float falloff=smoothstep(10.16f,13.52f,p.z);
+  float spot=.65f+.35f*cos(1.992f*(p.z-13.57f));
+  float shelf=smoothstep(3.4f,5.9f,aisle)*(1.f-smoothstep(.2f,2.88f,abs(p.y-1.6f)));
+  float wash=.119f+.164f*height+.245f*shelf+.129f*spot+.171f*f.mood.z;
+  float occlusion=1;
+  if(p.y<1.066f){
+   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(704,448))/float2(1792,2048)).r);
+   occlusion=mix(.212f+.788f*occlusion,1.f,smoothstep(.17f,1.f,p.y));
+  }
+  ambient+=float3(1.065f,1.01f,.916f)*ao*falloff*wash*occlusion;
+  if(m==79||m==80)direct*=.64f;
+ }
  float3 rgb=base*(ambient+direct)*caustic;
  if(m==17||m==15||m==39){
   float3 h=normalize(f.sun.xyz+eye);
@@ -495,6 +537,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  }
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
+ if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
  if(m==48)return mix(rgb*.62f+base*.176f,reflection,.243f+.543f*fresnel)+sun*.889f;
  if(m>=50&&m<=57){
@@ -518,7 +561,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  float3 un=viewRay(uv,f),dir=normalize(un);
  float3 p=f.eyeTime.xyz+un*z;
  float3 shade;
- uint pane=windows.read(k).r;
+ uint2 surfaceGlass=windows.read(k).rg;
+ uint pane=surfaceGlass.x;
  if(d<.0000001f){
   shade=skyColor(dir,f);
   p=f.pastEye.xyz+un*z;
@@ -536,13 +580,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&m<50){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
   }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
-  if(pane&&!window(m)&&m!=20&&m!=22){
+  if(pane&&!(pane&0x1000000u)&&!window(m)&&m!=20&&m!=22){
    // Downlight from the shop ceiling. Maintain contact shadows under the
    // merchandise and leave luminous signage and rear photographs alone.
    float lamp=.26f+.22f*f.mood.z+.091f*cos(p.x*2.63f)*cos(p.z*2.63f);
@@ -556,15 +600,26 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   }
   shade=atmosphere(shade,dir,d2,f);
  }
+ if(pane&&(pane&0x1000000u)&&dir.y>.007f){
+  // Solar coating on the vault. A street view can pass through two
+  // interfaces, while the glass buffer holds just the nearest one.
+  float zCap=(7.657f-f.eyeTime.y)/dir.y;
+  float2 strike=f.eyeTime.xz+zCap*dir.xz;
+  if(zCap>0&&zCap<z*length(un)&&abs(strike.x-257)<6.354f&&strike.y>11.47f&&strike.y<49.31f){
+   float strip=abs(fract((strike.y-13.563f)/3.155f+.5f)-.5f);
+   float tint=1.f-.117f*smoothstep(.41f,.493f,strip);
+   shade*=float3(.496f,.646f,.758f)*tint;
+  }
+ }
  if(pane){
-  float yaw=float((pane>>16)&4095u)*(2*pi/4095.f)-pi;
-  float3 face=float3(sin(yaw),0,cos(yaw));
+  uint normal=surfaceGlass.y;
+  float3 face=normalize(float3(uint3(normal,normal>>10,normal>>20)&1023u)-511.f);
   float distance=float(pane&65535u)*(1.f/160.f);
   float3 at=f.eyeTime.xyz+distance*un;
   float3 bounce=reflect(dir,face);
   float3 ref=reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
-  float factor=mix(.045f+.155f*float(pane>>28)/15.f,.852f,edge);
+  float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
   shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }

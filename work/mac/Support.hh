@@ -77,7 +77,7 @@ static Pipeline pipeline(GPU d,id<MTLLibrary> lib,NSString* vs,NSString* ps,bool
   fmt.colorAttachments[0].pixelFormat=Color;
   fmt.colorAttachments[1].pixelFormat=HDR;
   fmt.colorAttachments[2].pixelFormat=MTLPixelFormatRG16Float;
-  fmt.colorAttachments[3].pixelFormat=MTLPixelFormatR32Uint;
+  fmt.colorAttachments[3].pixelFormat=MTLPixelFormatRG32Uint;
   bool glass=[ps isEqualToString:@"shopGlass"];
   for(int i=0;i<4;i++)if((i==3)!=glass)fmt.colorAttachments[i].writeMask=MTLColorWriteMaskNone;
  }

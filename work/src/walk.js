@@ -1,6 +1,7 @@
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {portals,passageAt,isOver} from './under.js'
 import {limits} from './grounding.js'
+import {inStore} from './university340.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
 export const delta=a=>atan2(sin(a),cos(a))
 export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
@@ -211,6 +212,61 @@ export class Paths{
   }
   return output
  }
+ // City cells are 75 cm across. A narrow indoor aisle may have ample
+ // clearance for the walker yet be wiped out by that raster. Flood from
+ // the exit at 12.5 cm spacing, preferring open space around the tables.
+ fromStore(start){
+  const step=.125,X=250.5,Z=10,W=105,H=316,size=W*H
+  const point=n=>[X+n%W*step,Z+floor(n/W)*step]
+  const exit=W+(W>>1)
+  if(!this.out){
+   let link=this.out=new Int32Array(size),price=new Int32Array(size)
+   let weight=new Uint8Array(size),heap=new Queue()
+   for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
+    let x=X+i*step,z=Z+j*step
+    if(this.g.occupied(x,z,.317)||this.g.inside(x,z))continue
+    weight[j*W+i]=this.g.occupied(x,z,.389)?17:this.g.occupied(x,z,.49)?12:10
+   }
+   const dirs=[1,-1,W,-W,W+1,W-1,1-W,-W-1]
+   link[exit]=exit;price[exit]=1;heap.push(exit,1)
+   while(heap.n){
+    let i=heap.pop(),val=price[i]
+    if(val<0)continue
+    price[i]=-1
+    for(let k=0;k<8;k++){
+     let n=i+dirs[k]
+     if(!weight[n]||price[n]<0)continue
+     if(k>3&&(!weight[i+dirs[k%2]]||!weight[i+dirs[k<6?2:3]]))continue
+     let p=val+weight[n]*(k<4?10:14)
+     if(price[n]&&price[n]<=p)continue
+     price[n]=p;link[n]=i;heap.push(n,p)
+    }
+   }
+  }
+  const origin=round((start[0]-X)/step)+round((start[1]-Z)/step)*W
+  let n=-1,best=Infinity
+  for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+   const m=origin+j*W+i
+   if(!this.out[m])continue
+   let d=distance(start,point(m))
+   if(d<best&&this.clear(start,point(m),.286)){best=d;n=m}
+  }
+  if(n<0)return null
+  const raw=[start]
+  while(n!==exit){raw.push(point(n));n=this.out[n]}
+  raw.push(point(exit))
+  const result=[start]
+  for(let i=0;i<raw.length-1;){
+   let j=i+1
+   for(let k=j+1;k<raw.length;k++){
+    if(this.clear(raw[i],raw[k],.366))j=k
+    else if(k>j+8)break
+   }
+   if(distance(result[result.length-1],raw[j])>.014)result.push(raw[j])
+   i=j
+  }
+  return result
+ }
  build(position,to,scenic=false){
   const start=[position.x,position.z],end=[to.x,to.z],nodes=[]
   if(!position.cut&&passageAt(...start)&&isOver(...start)){
@@ -237,7 +293,8 @@ export class Paths{
    }
   }
   nodes.push(end)
-  let line=[start]
+  let line=inStore(...start)?this.fromStore(start):[start]
+  if(!line)return null
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]
    if(distance(last,next)<.025)continue

@@ -1,4 +1,5 @@
 import {depotWalls} from './depot.js'
+import {storeWalls,inStore} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
@@ -38,6 +39,7 @@ export class Grounds{
    if(id===51474){depotWalls(this);continue}
    if(id===900004)continue
    if(tag==='tower'){this.school();continue}
+   if(tag==='glass'){storeWalls(this);continue}
    if(tag==='theatre'){
     this.poly([47.28,-11.66,48.08,-11.66,48.08,-14.76,54.01,-14.76,54.01,-11.66,54.88,-11.66,54.88,-42.44,47.28,-42.44],.19)
     this.disc(51.08,-12.58,.87)
@@ -121,6 +123,7 @@ export class Grounds{
  height(x,z){return heights[this.skin(x,z)]}
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  if(inStore(p.x,p.z))return .162
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
@@ -132,6 +135,8 @@ export class Grounds{
  here(p){
   const {x,z}=p
   if(p.cut)return p.cut.street
+  if(inStore(x,z))return '340 University Avenue'
+  if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
   if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'

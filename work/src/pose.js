@@ -2,7 +2,7 @@
 // Each bone is three affine rows, shared by the color and depth passes.
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=512
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -63,6 +63,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let turn=bike?.278:run?.195:.318
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
  let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
+ const tap=.5+.5*sin(time*1.146+phase)
+ if(action===browsing){
+  tilt=-.174-.103*tap;nod=-.368-.083*tap
+  hturn*=.474
+ }
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
@@ -91,6 +96,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
   let reach=d>0&&(action===phone||action===coffee)
   let upper=sw-.15+.064*s*d,lower=.227+sw*.877+.031*run+.102*sin(time*1.06+phase)*d
+  if(action===browsing&&d>0){
+   upper=.127+.365*tap
+   lower=1.715-.642*tap+.073*sin(time*5.7)
+  }
   if(sit){upper=.202+.095*d;lower=1.476+.281*sin(time*.92+phase+d)}
   if(reach){upper=action===phone?.17:-.192;lower=action===phone?2.122:1.541}
   if(action===talk){
@@ -100,6 +109,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let spread=(.074+lift*.216)*-d
   let elbowX=X+.289*sin(upper),elbowY=Y-.289*cos(upper),elbowZ=Z-.289*sin(spread)
   let roll=d*(sit?.264:reach?.362:.039)
+  if(action===browsing&&d>0)roll=.671-.186*tap
   let wristX=elbowX+.27*sin(lower),wristY=elbowY-.27*cos(lower),wristZ=elbowZ-.27*sin(roll)
   if(bike){
    wristX=.168;wristY=1.057;wristZ=d*.193

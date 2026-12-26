@@ -1,4 +1,5 @@
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing} from './pose.js'
+import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
@@ -24,6 +25,7 @@ export class Crowd{
   this.corridors()
   this.patrons=[]
   this.indoors()
+  this.salesFloor()
  }
  design(act,choice=0){
   const r=this.r
@@ -180,6 +182,39 @@ export class Crowd{
   at(desk,.325,.851,-pi*.47,looking,31)
   at(desk,-.514,.959,-1.32,talk,35,.961)
  }
+ salesFloor(){
+  const f=storeFrame(null)
+  this.shoppers=[]
+  const visitor=(x,z,yaw,act,k,height=1,staff=false)=>{
+   const q=f.sub(x,-z,yaw)
+   let a={...this.design(act,k),x:q.x,z:q.z,a:q.a,s:height,y:q.y}
+   if(staff)a.c=0x17598b
+   this.shoppers.push(a)
+   this.nav.disc(q.x,q.z,act===seated?.272:.211)
+  }
+  // Keep a walking lane between the shoppers and the opposite table.
+  visitor(4.771,4.172,2.886,browsing,21,.981)
+  visitor(-2.518,5.872,2.98,browsing,32,1.02)
+  visitor(-2.514,6.836,-2.745,talk,33,.97,true)
+  visitor(1.092,5.513,3.138,browsing,26,.966)
+  visitor(2.487,9.998,.011,browsing,24,.968)
+  visitor(2.433,10.809,-.631,talk,25,1.016)
+  visitor(-1.099,9.411,0,browsing,31,.977)
+  visitor(-4.728,11.06,-.201,looking,34)
+  visitor(-5.099,14.091,1.194,talk,21,.966,true)
+  visitor(-4.776,15.222,-1.76,talk,29,1.009)
+  visitor(4.831,17.085,3.003,browsing,30)
+  visitor(-2.562,18.932,pi,browsing,23,.986)
+  visitor(1.106,20.13,pi,browsing,28,.997)
+  visitor(-3.185,26.385,.856,phone,36,.958)
+  visitor(-2.409,27.426,-2.097,talk,25,1.024,true)
+  visitor(3.836,30.257,1.539,phone,37)
+  visitor(1.728,33.569,pi/2,seated,26)
+  visitor(2.419,33.569,pi/2,seated,27,.986)
+  visitor(-1.728,33.569,pi/2,seated,29)
+  visitor(-2.419,33.569,pi/2,seated,21)
+  visitor(-.959,36.082,-1.343,talk,25,1.012,true)
+ }
  corridors(){
   const g=this.nav,r=this.r,stills=this.static
   const dots=new Map()
@@ -308,6 +343,7 @@ export class Crowd{
   }
   for(let a of this.static)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
   for(let a of this.patrons)if(abs(a.x-px)<57&&abs(a.z-pz)<57)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
+  for(let a of this.shoppers)if(abs(a.x-px)<62&&abs(a.z-pz)<71)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
   for(let {path,walkers} of this.ways){
    let f=path.f
    if(!active(f.x,f.z,f.len*.5))continue

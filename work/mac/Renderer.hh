@@ -68,7 +68,7 @@ struct Renderer {
   color=texture(dev,@"Surface pigments",w,h,Color,Target);
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
-  windows=texture(dev,@"Display glass",w,h,MTLPixelFormatR32Uint,Target);
+  windows=texture(dev,@"Display glass",w,h,MTLPixelFormatRG32Uint,Target);
   int live=quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
@@ -227,7 +227,7 @@ struct Renderer {
    submit(e,city.models.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
   }
   // The opaque products, mullions, street furniture and people have already
-  // written depth. Record only exposed, front-facing panes of display glass.
+  // written depth. Keep the closest exposed glass interface for each ray.
   if(!cast){
    [e setRenderPipelineState:glazing];
    [e setDepthStencilState:readNear];
