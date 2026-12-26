@@ -81,8 +81,8 @@ function grill(){
  })
 }
 export function theatre(b,level){
- const f=new Frame(b,50.75,-13.55)
- const w=7.5,W=w/2,near=level===2,mid=level>=1
+ const f=new Frame(b,51.08,-11.66)
+ const w=7.6,W=w/2,near=level===2,mid=level>=1
  // Ticket lobby, with the ticket booth projecting forward between the doors.
  f.box(0,5.65,-16.93,7.46,11.18,27,white,M.STUCCO)
  f.box(0,7.11,-1.82,w,7.16,3.72,white,M.STUCCO)
@@ -147,7 +147,7 @@ export function theatre(b,level){
  f.ring(0,11.03,.371,.409,.409,.088,creamW,24,0,TAU)
  f.disk(0,11.03,.391,.294,.294,creamW)
  // Marquee plan is a shallow V; both halves have their own curved mesh backing.
- const R=3.94,D=3.46
+ const R=3.84,D=3.19
  b.tri(f.p(-R,3.575,.114),f.p(R,3.575,.114),f.p(0,3.575,D),0xb6633a,M.METAL)
  b.tri(f.p(-R,3.461,.118),f.p(0,3.461,D),f.p(R,3.461,.118),0xd6a267,0,[0,-1,0])
  f.flat(0,3.461,-1.58,6.12,3.448,0xa37148)

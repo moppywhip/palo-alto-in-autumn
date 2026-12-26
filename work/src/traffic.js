@@ -162,7 +162,7 @@ function trafficLanes(world){
     let off=d*hw
     if(uni){
      const u=street.pos(t,0)[0]
-     off+=1.027*clamp(sin((u-.032)*pi/85.43)*2.65,-1,1)*smooth(-104,-69,u)*smooth(699,668,u)
+     off+=1.361*clamp(sin((u-.032)*pi/85.43)*2.65,-1,1)*smooth(-104,-69,u)*smooth(699,668,u)
     }
     return off
    }
@@ -192,7 +192,7 @@ function trafficLanes(world){
 }
 export class StreetLife{
  constructor(world){
-  this.world=world;this.list=arrangeParked(world)
+  this.world=world;this.list=arrangeParked(world).concat(world.lotCars||[])
   this.catalog=[...vehicleKinds,...leafCatalog,...fleet]
   this.leaves=new Breeze(world)
   this.traffic=trafficLanes(world)

@@ -79,7 +79,7 @@ export function markings(b,r,lod){
   let u=name==='University Avenue'&&f.x>-90&&f.x<682
   if(paint===2||kind===3||(kind===2&&name==='Hamilton Avenue')){
    let split=0
-   if(u)split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.02
+   if(u)split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.361
    let l=u?len-19:kind===3?len-.22:len-17
    if(l>0){
     for(let s of [-1,1])f.flat(0,.016,split+s*.1,l,.087,0xe9b34f,M.WHITELINE)
@@ -119,13 +119,13 @@ export function stalls(road){
  for(let j=0;j<pts.length-2;j+=2){
   let f=segment(null,...pts.slice(j,j+4)),len=f.len-19
   if(len<20)continue
-  let split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.02
+  let split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.361
   for(let side of [-1,1]){
    let angled=side*split<0,stride=angled?3.916:6.337
    for(let i=-len*.5+3.8;i<len*.5-1.16;i+=stride){
     const q=f.sub(i,side*(hw-(angled?2.163:1.31)),angled?-side*.88:pi*.5)
     let mid=i+stride*.5
-    let [x,,z]=f.p(mid,0,side*(hw-(angled?2.387:1.21)))
+    let [x,,z]=f.p(mid,0,side*(hw-(angled?2.56:1.21)))
     let rot=f.a+(angled?-side*.88:0)+(side<0?pi:0)
     blocks.push({x,z,rot,q,angled,side,paint:i+stride<len*.5-.62})
    }

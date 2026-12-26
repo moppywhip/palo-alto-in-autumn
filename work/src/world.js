@@ -1,3 +1,4 @@
+import {parking} from './parking.js'
 import {station} from './depot.js'
 import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
@@ -52,6 +53,7 @@ export class World{
   station(this,insert)
   junctions(this,insert)
   furniturePlan(this,insert)
+  this.lotCars=parking(this,insert)
   this.life=new StreetLife(this)
   this.grove=view?new Grove(view,data.t):null
   this.batch=new Batch(12000)

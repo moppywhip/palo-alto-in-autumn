@@ -102,14 +102,17 @@ for n,block,cl,pt in get('roads'):
  if n=='Palm Drive' and x>-425:continue
  if isCenter(x,z):
   hw={'Bryant Street':6.55,'Emerson Street':6.25,'Waverley Street':6.3,'High Street':5.4,'Hamilton Avenue':5.7,'Ramona Street':4.85,'Kipling Street':4.75,'Florence Street':4.7,'Tasso Street':4.85}.get(n,5.45)
-  road(n,pt,hw,0,4.7,2)
+  if n=='Emerson Street':
+   hw=6.06 if z<138 else 5.61
+   road(n,pt,hw,0,9.16-hw,2)
+  else:road(n,pt,hw,0,4.7,2)
  else:
   hw=6.6 if n in (university,'Lytton Avenue') else (4.25 if n in ['Scott Street','Tasso Street','Ramona Street','Gilman Street','Kipling Street'] else 5.42)
   road(n,pt,hw,1.42,1.94,1)
 # Detect surveyed street intersections on University so zebra crossings and corner fixtures share endpoints
 nodesX=[-96,-85.35,0,85.4,170.85,256.35,342,427,512.5,597.55,683]
 for x,X in zip(nodesX,nodesX[1:]):
- road(university,[(x,0),(X,0)],7.89 if x<512 else 7.83,0,5.45,2,2)
+ road(university,[(x,0),(X,0)],7.62,0,3.9,2,2)
 road(university,[(-485,18),(-397,10),(-303,0)],7,.5,3.2,3)
 road('Palm Drive',[(-487,18),(-740,16)],6,2,3,3)
 road('High Street',[(-85.32,843.5),(-85.35,968.4)],5.25,1.32,1.86,1)
@@ -162,7 +165,7 @@ strip=smooth(asphalt.buffer(1.43,quad_segs=4).difference(asphalt),.17)
 broad=group(wide)
 walk=outer.difference(asphalt).difference(strip.difference(broad))
 # Courtyard sites and broader commercial paving
-plazas=group([box(7.1,7.5,35,44.1),box(427.5,8.1,441,39.5),box(90.8,146.2,161,230.5),rectangle(-456,961,44,6,.169)])
+plazas=group([box(6.1,7.5,35,42.1),box(427.5,8.1,441,39.5),box(90.8,146.2,161,230.5),rectangle(-456,961,44,6,.169)])
 pavement=group([box(-161,-135,507,135),box(509,-66,675,66),box(-160,146,165,271),box(409,8,489,61)])
 alleys=group(alley).difference(asphalt).intersection(area)
 lawn=group(parkb)
