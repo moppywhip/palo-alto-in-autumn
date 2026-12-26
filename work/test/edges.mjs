@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Frame} from '../src/mesh.js'
 import {tablesOnUni,covered} from '../src/terrace.js'
+import {canopies,curbSeats} from '../src/patios271.js'
 import {panels,deckSeats} from '../src/crepevine.js'
 import {stalls} from '../src/avenue.js'
 import {specs} from '../src/motors.js'
@@ -60,10 +61,17 @@ covered(null,null,(c,i,d)=>{
  chairs++
 })
 assert(chairs===40&&occupied===28)
-for(const [L,R] of [...panels,...tablesOnUni]){
+curbSeats(null,null,(c,i,d)=>{
+ const seats=w.life.crowd.static.filter(v=>Math.hypot(v.x-c.x,v.z-c.z)<.004)
+ assert(seats.length<=1&&g.inside(c.x,c.z))
+ occupied+=seats.length
+ chairs++
+})
+assert(chairs===88&&occupied>=48)
+for(const [L,R] of [...panels,...tablesOnUni,...canopies]){
  const lane=lanes.find(t=>t.side===-1)
  for(let x=L-.11;x<R+.11;x+=.039){
-  let z=L<260?-4.521:-5.307
+  let z=L<150?-5.143:L<260?-4.521:-5.307
   const [t]=lane.street.project(x,z),[u,v]=lane.point(t)
   assert(Math.hypot(u-x,v-z)>1.82)
   for(const [X,Z] of marks.values()){

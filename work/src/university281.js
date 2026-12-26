@@ -248,7 +248,7 @@ function interior(q,l){
   }
  }
  for(let i=0;i<=9;i++){
-  let u=q.sub(-11.012,-i*2.401,pi/2)
+  let u=q.sub(-11.012,-1.567-i*2.401,-pi/2)
   u.box(0,2.97,.057,2.351,.922,.12,[0x98b8b6,0xe9b7ca,0xffd290,0xe5afa2][i%4],M.STUCCO)
   sign(u,0,2.987,.123,1.983,.489,['Palo Alto','Cozy Days','Little Joys','Autumn'][i%4],white,'Fraunces',645,1,true)
  }

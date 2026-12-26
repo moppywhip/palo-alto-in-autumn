@@ -63,10 +63,10 @@ function arrangeParked(world){
   let [L,W]=specs[model],f=new Frame(null,x,z,a)
   if(x< -612||z< -386||z>1501||x>923)return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
-  if(nav.occupied(x,z,.84)||passageAt(x,z))return false
+  if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false
   for(let h of [-L*.418,0,L*.418])for(let q of [-W*.405,W*.405]){
    let [u,,v]=f.p(h,0,q)
-   if(nav.occupied(u,v,.177)||nav.skin(u,v)!==1)return false
+   if(nav.occupied(u,v,.177)||nav.inside(u,v)||nav.skin(u,v)!==1)return false
   }
   let packed=floor(x/4)*1000+floor(z/4)
   for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){

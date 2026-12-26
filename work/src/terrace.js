@@ -58,7 +58,7 @@ function cheeseBoat(f,l){
  f.ball(.036,.065,-.011,.031,0xf8a614,M.MATTE,.02,.031,10)
  f.box(-.072,.066,.019,.056,.033,.043,0xfdeaa4,M.MATTE)
 }
-export function diningTable(q,l,id,spice=false,pair=false){
+export function diningTable(q,l,id,spice=false,pair=false,dish=null){
  const h=.756,w=.764,d=pair?.692:1.29,c=spice?sand:oak
  q.box(0,h-.028,0,w,.057,d,c,spice?M.STONE:M.MAPLE)
  let n=pair?1:2
@@ -83,6 +83,7 @@ export function diningTable(q,l,id,spice=false,pair=false){
   p.pole(.082,0,0,.091,.023,white,M.STONE,.021)
   p.pole(.082,0,.091,.011,.022,silver,M.CHROME)
  }
+ if(dish){if(l===2)dish(q,l,id);return}
  if(pair&&l===2&&(id===0||id===3||id===5)){
   q.pole(0,-.021,h+.009,.02,.138,coal,M.STONE,.166,14)
   cheeseBoat(q.sub(0,-.024,pi*.5,h+.026),l)
@@ -120,7 +121,7 @@ export function diningSeat(p,l,spice=false){
 }
 
 
-function heater(p,l){
+export function heater(p,l){
  let h=2.171
  p.box(0,.312,0,.391,.607,.361,pewter,M.METAL)
  p.box(0,.599,0,.443,.072,.406,silver,M.METAL)

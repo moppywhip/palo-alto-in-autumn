@@ -16,6 +16,11 @@ let samples=0,closest=Infinity,failed=[],blocked=[]
 const tested=new Set(),hinges=[]
 for(let j=0;j<b.vi;j++){
  let i=j*5,x=b.v[i],y=b.v[i+1],z=b.v[i+2]
+ // The row of prints inside the west wall must never poke through
+ // the University window or face the neighboring building.
+ if(x<139.391&&x>139&&y>2.6&&y<3.251&&b.n[j*4+3]===22){
+  assert(z<-11.6&&b.n[j*4]>100)
+ }
  if(y<.298||y>1.984||z>-11.43||z< -36.381)continue
  let u=b.v[i+3],v=b.v[i+4]
  if(Math.abs(u)>2048&&v>2048){

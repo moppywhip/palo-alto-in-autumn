@@ -1,3 +1,4 @@
+import {patioWalls,patios271} from './patios271.js'
 import {diningWalls} from "./aquarius.js"
 import {avenue} from './avenue.js'
 import {courtyardWalls} from "./ramona.js"
@@ -23,6 +24,7 @@ export class World{
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
   heritageTrees(data)
   this.nav=new Grounds(data)
+  patioWalls(this.nav)
   diningWalls(this.nav)
   courtyardWalls(this.nav)
   ettanWalls(this.nav)
@@ -38,6 +40,7 @@ export class World{
    let [x,z,X,Z]=bounds(p)
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
+  insert(129,-6.372,patios271,null,18)
   for(let p of data.s)byLine(p[1],ground,p)
   for(let p of data.k)byLine(p,curb,p)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)

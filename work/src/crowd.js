@@ -1,3 +1,4 @@
+import {curbSeats} from './patios271.js'
 import {unionGuests} from './union271.js'
 import {lunch261,oren} from './university261.js'
 import {shoppers281} from './university281.js'
@@ -119,6 +120,12 @@ export class Crowd{
   deckSeats(null,null,(q,j,s)=>{if(j!==2&&j!==5&&!(j===6&&s===1))dine(q)})
   covered(null,null,(q,id,s,d)=>{
    if(!(id===4||id===2&&s<0||id===3&&s>0&&d<0))dine(q)
+  })
+  curbSeats(null,null,(q,i,s,d)=>{
+   if(i!==2&&i!==7&&i!==9&&(i%4!==1||d>0)&&(i%4!==3||s>0)){
+    const k=[20,25,30,26,31,27,21,33,22,35,29,32,24]
+    dine(q,k[(i*7+2*(s+1)+(d+1)/2)%k.length])
+   }
   })
   this.r=r
  }
