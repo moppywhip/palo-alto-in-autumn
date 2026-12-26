@@ -29,7 +29,7 @@ for(let cell of world.blocks.values()){
  }
 }
 let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
-const size=4096,rows=[]
+const size=5120,rows=[]
 let cursor=0
 for(let q of A){
  let row=rows.find(e=>e.h>=q.h&&e.x+q.w+12<size)

@@ -186,6 +186,8 @@ function pocket(b,v,level){
 export const twoSeats=(x,z)=>abs(x)<35||rng(x+z)()>.378
 export function avenue(world,insert){
  const {data,nav}=world,[wells,beds]=data.edgeGuides
+ nav.rect(new Frame(null,245.476,8.447),0,0,.843,.654,.043)
+ insert(245.476,8.447,cabinet,[245.476,8.447],1)
  for(let [x,z] of beds){
   const f=new Frame(null,x,z,z<0?pi:0)
   nav.rect(f,0,-.312,7.754,.995,.072)
@@ -197,5 +199,43 @@ export function avenue(world,insert){
   nav.rect(f,0,1.162,1.223,1.164,.051)
   let tree=data.t.some(t=>t[7]===1&&abs(t[0]-x)<.5&&t[1]*z>0)
   insert(x,z,pocket,[x,z,tree],2)
+ }
+}
+
+// Painted signal box beside the Florence crossing. The pattern is original,
+// using the marine blue ground, crescents and small red accents on the site.
+function paintedPanel(){
+ return pic('signal-wrap',105,183,c=>{
+  c.fillStyle='#245397';c.fillRect(0,0,105,183)
+  const circle=(x,y,r,h)=>{
+   c.fillStyle=h;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()
+  }
+  circle(-12,12,55,'#162d61');circle(-21,21,46,'#4fadd0')
+  circle(1,94,35,'#f3c7a0');circle(-3,89,32,'#183d78')
+  circle(28,106,10,'#ed5631')
+  circle(104,158,48,'#e44922');circle(98,173,35,'#17618c')
+  circle(88,84,35,'#1b4164');circle(81,80,29,'#2760a1')
+  circle(88,65,6,'#efc093')
+  c.fillStyle='#bde0eb';c.fillRect(59,18,19,48)
+  c.fillStyle='#056cae';c.fillRect(50,24,17,48)
+  c.fillStyle='#eb5b28';c.fillRect(84,0,7,49)
+ })
+}
+function cabinet(b,rec,l){
+ const [x,z]=rec,f=new Frame(b,x,z,pi)
+ f.box(0,.214,0,.91,.132,.691,0x777778,M.CONCRETE)
+ f.box(0,1.039,0,.753,1.563,.579,0x1b4268,M.METAL)
+ f.box(0,1.821,0,.809,.048,.607,0x356795,M.METAL)
+ if(!l)return
+ for(let s of [0,1,2,3]){
+  let q=f.sub(0,0,s*pi/2),w=s%2?.579:.753,d=s%2?.377:.29
+  q.front(0,1.048,d+.003,w,1.529,0xffffff,M.SIGN,paintedPanel())
+  if(l<2)continue
+  q.box(w*.346,1.07,d+.017,.037,.136,.029,0x7d888b,M.CHROME)
+  if(s%2)for(let i=0;i<6;i++)q.box(0,.449+i*.027,d+.011,.416,.018,.016,0x192948,M.METAL)
+  if(!s){
+   q.box(.16,1.665,d+.009,.172,.085,.017,0xd0d2ce,M.METAL)
+   for(let i=0;i<3;i++)q.box(.16,1.643+i*.022,d+.018,.123,.007,.003,iron,M.METAL)
+  }
  }
 }

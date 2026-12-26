@@ -1,3 +1,5 @@
+import {lunch} from './university318.js'
+import {yunnan} from './university326.js'
 import {centennial} from "./centennial.js"
 import {apple} from "./university340.js"
 import {lytton} from "./aquarius.js"
@@ -23,6 +25,8 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===59383)return lunch(b,record,level)
+ if(id===59385)return yunnan(b,record,level)
  if(tag==="glass")return apple(b,level)
  if(id===51474)return depot(b,level)
  if(id===900004)return

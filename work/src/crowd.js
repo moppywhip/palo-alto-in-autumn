@@ -1,3 +1,5 @@
+import {lunchRoom} from './university318.js'
+import {noodleSeats} from './university326.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
@@ -177,6 +179,18 @@ export class Crowd{
   insideTables(null,null,(v,j,d)=>{
    if(j!==1&&j!==3)at(v,0,0,pi/2,seated,0,.99)
   })
+  lunchRoom(null,null,(v,i,j,s)=>{
+   if(i===1&&j===1||i===0&&j===2&&s===1)return
+   at(v,0,0,pi/2,seated,20+(6*i+2*j+s+2)%22,s===1?.958:.996)
+  },(v,x,z,a,j)=>at(v,x,z,a,j===2?phone:j===1?looking:talk,j===0?25:29+j,j===0?.966:1))
+  noodleSeats(null,null,(v,i,side,d)=>{
+   if(i===3&&side===1||i===2&&d===1)return
+   at(v,0,0,pi/2,seated,20+(4*i+side+d+2)%20,.982)
+  })
+  const mi=new Frame(null,234.105,11.47,pi,.162)
+  at(mi,-.821,-9.502,1.237,talk,33)
+  at(mi,.345,-7.612,-1.921,talk,24,.967)
+  at(mi,.083,-5.931,-1.53,phone,31)
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)
   at(desk,0,-.832,pi/2,talk,23,.984)
   at(desk,.325,.851,-pi*.47,looking,31)

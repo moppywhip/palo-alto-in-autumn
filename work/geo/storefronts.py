@@ -36,4 +36,19 @@ b[59687][2:9]=[7.59,0,[131.05,63.28,159.79,63.28,159.79,60.573,
 # The 2012 glass hall opposite Florence has no roof outline over the main
 # floor. Keep its 50-foot frontage and put the ground plane at the lot line.
 b[1014][2:8]=[9.144,0,[264.62,11.47,249.38,11.47,249.38,67.732,264.62,67.732],0,3.84,[0,2]]
+# Adjacent brick row and the tall grid window at 338 University. Entrances
+# alternate between pull-back steel frames and a deep stucco arch.
+def stepped(i,h,R,L,z,depth,opens):
+    P=[R,11.47]
+    faces=[]
+    for a,c,back in opens:
+        faces.append(len(P)//2+1)
+        P += [round(R-a,3),11.47,round(R-a,3),round(11.47+back,3),
+              round(R-c,3),round(11.47+back,3),round(R-c,3),11.47]
+    P += [L,11.47,L,z,R,z]
+    b[i][2:8]=[h,0,P,faces[0],depth,faces]
+stepped(59385,7.74,249.38,229.90,40.4,3.84,[
+    (.68,6.42,1.13),(7.51,10.37,.34),(11.25,15.235,.49),(15.59,19.22,.49)])
+stepped(59383,7.05,229.90,210.40,40.37,3.84,[
+    (.32,4.85,.65),(5.46,9.53,.368),(10.15,14.629,.76),(15.31,19.12,1.087)])
 save('world',data)

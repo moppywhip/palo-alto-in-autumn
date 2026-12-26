@@ -1,6 +1,6 @@
 import {T} from './mesh.js'
 import {hex,M} from './palette.js'
-const size=4096
+const size=5120
 let canvas,pen,texture,x=4,y=4,line=0
 const glyphs=new Map(),shelves=[]
 export async function loadAssets(source){

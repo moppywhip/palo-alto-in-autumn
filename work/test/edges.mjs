@@ -44,3 +44,13 @@ for(let [x,z,a,m] of w.life.list){
 }
 assert(marks.size>75)
 console.log(bays.length,'painted bays,',marks.size,'vehicles,',count,'checks. Minimum gap to a 2.01 m vehicle on its lane centre',minStrip.toFixed(2),'m')
+const found=new Set()
+for(let t of d.t.filter(q=>q[7]===1)){
+ const p=d.edgeGuides[0].find(([x,z])=>x===t[0]&&z*t[1]>0)
+ assert(p&&!found.has(p))
+ assert(Math.abs(Math.abs(t[1]-p[1])-.93)<.002)
+ found.add(p)
+}
+assert.equal(found.size,63)
+for(let x of [213.98,242.93])assert([...found].some(([a,b])=>x===a&&b>0))
+console.log(found.size,'matched crowns in',d.edgeGuides[0].length,'surveyed wells')

@@ -67,11 +67,43 @@ def plant(data):
             t[0]=round(x+max(-3.12,min(3.12,a-x)),2)
             t[1]=z
             t[7:]=[2]
-    for x,z in wells:
-        candidates=[t for t in trees if len(t)==7 and t[1]*z>0 and abs(x-t[0])<1.58]
-        if not candidates:continue
-        t=min(candidates,key=lambda t:abs(t[0]-x))
+    # Along the block some groups of trunks were inventoried at one point
+    # (compare 228.04 and 228.65, south). Match globally by residual, one
+    # trunk per well, before looking for omissions in the cloud. A small
+    # number of palms and plane trees in loose grilles are outside this run.
+    free=[t for t in trees if len(t)==7]
+    targets=list(wells)
+    for _,i,j in sorted((abs(t[0]-x),i,j) for i,t in enumerate(free)
+                         for j,(x,z) in enumerate(wells)
+                         if t[1]*z>0 and abs(t[0]-x)<6.88):
+        if free[i] is None or targets[j] is None: continue
+        t=free[i]
+        x,z=targets[j]
         t[0]=x
         t[1]=round(z+math.copysign(.93,z),2)
         t.append(1)
-    print(len(wells),'curb wells,',len(beds),'long extensions. Tree matches:',Counter(t[7] if len(t)>7 else 0 for t in trees))
+        free[i]=targets[j]=None
+    g=np.load('geo/heights.npz')
+    s,ox,oz=[int(g[k]) for k in ['s','ox','oz']]
+    crowns=g['trees']
+    def top(x,z):
+        vx,vz=round((x-ox)*s),round((z-oz)*s)
+        r=round(2.44*s)
+        crown=crowns[vz-r:vz+r+1,vx-r:vx+r+1]
+        high=crown[crown>3.6]
+        return float(np.percentile(high,97)) if len(high)>6 else 0
+    for t in free:
+        if t is None:continue
+        # Offset and duplicate inventory points between the pockets.
+        x,z=t[:2]
+        if top(x,z)<5.1 or any(t!=b and b[1]*z>0 and abs(x-b[0])<7.55 for b in trees if len(b)>7):
+            data['t'].remove(t)
+    for v in targets:
+        if v is None:continue
+        x,z=v
+        z=round(z+math.copysign(.93,z),2)
+        h=top(x,z)
+        if h<5.1: continue
+        r=round(min(6.7,h*.394),2)
+        data['t'].append([x,z,0,round(h,2),r,round(h*.029,2),2,1])
+    print(len(wells),'curb wells,',len(beds),'long extensions. Tree matches:',Counter(t[7] if len(t)>7 else 0 for t in data['t'] if t[6]==2 and -85<t[0]<681 and abs(t[1])<11.33))
