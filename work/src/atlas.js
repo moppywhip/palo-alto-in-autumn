@@ -57,7 +57,11 @@ export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tr
  // Use the same Vietnamese-capable typeface on the Mac and for browser
  // clients when available. The bundled condensed subset is Latin only.
  if(/[\u1e00-\u1eff]/i.test(label))font='"Helvetica Neue","Arial",sans-serif'
- ctx.font=(italic?'italic ':'')+weight+' 96px '+font
+ // The native Canvas font parser only recognizes hundred-step weights.
+ // An intermediate weight such as 641 would be parsed as the font size,
+ // losing both the intended face and its tracking. Browsers use variable faces.
+ const face=host?Math.round(weight/100)*100:weight
+ ctx.font=(italic?'italic ':'')+face+' 96px '+font
  if('letterSpacing' in ctx)ctx.letterSpacing=tracking+'px'
  let metrics=ctx.measureText(label),H=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent
  let s=Math.min(w/(metrics.width||1),h/Math.max(H,1))

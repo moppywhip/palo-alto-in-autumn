@@ -7,10 +7,9 @@ import {createRequire} from 'node:module'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
-const {createCanvas,GlobalFonts}=require('@napi-rs/canvas')
-for(let [folder,font] of [['oswald','Narrow'],['dm-sans','Sans'],['fraunces','Fraunces'],['yellowtail','Script']]){
- if(!GlobalFonts.registerFromPath('vendor/'+folder+'/'+folder+'-latin-'+(folder==='yellowtail'?'400':'wght')+'-normal.woff2',font))throw Error('Missing font '+font)
-}
+import {printFaces} from './fonts.mjs'
+const {createCanvas}=require('@napi-rs/canvas')
+printFaces()
 mkdirSync('build/ready',{recursive:true})
 const arts=new Map()
 const empty=[0,0,1,1]
