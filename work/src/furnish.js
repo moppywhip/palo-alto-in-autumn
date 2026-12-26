@@ -1,0 +1,364 @@
+// Small details with a pedestrian-scale point of view. The registration
+// routine keeps separate geometry, ground contacts and clear walking space.
+import {Frame,segment,up,unit,projectToSegment} from './mesh.js'
+import {M,pi,TAU,cos,sin,atan2,floor,hypot,max,min,round,mix,clamp,abs,rng,tint,blend,coal,cream,gold,rail} from './palette.js'
+import {pic,sign,textFit} from './atlas.js'
+import {lantern,bench,cafe,bin,hoop,cycle,iron,amber} from './props.js'
+import {pots,bush,tuft,blooms,greens} from './garden.js'
+import {protectedSite} from './junctions.js'
+import {passageAt} from './under.js'
+const black=0x26322d,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,silver=0xbabcc0,paint=0x0d4c40
+const letters=0xfffae9
+function hydrant(f,l){
+ let yellow=0xf3b122,edge=0xffca31,steel=0xa68131
+ f.pole(0,0,0,.662,.145,yellow,M.METAL,.138,l===2?15:8)
+ for(let [y,w,k,c] of [[.036,.178,.069,steel],[.105,.16,.022,edge],[.614,.168,.049,steel],[.67,.164,.023,yellow]]){
+  f.pole(0,0,y,k,w,c,M.METAL,w,13)
+ }
+ f.ball(0,.676,0,.149,edge,M.METAL,.126,.149,l===2?12:7)
+ f.pole(0,0,.793,.052,.042,steel,M.METAL,.042,5)
+ for(let a of [-1,0,1]){
+  const q=f.sub(0,0,pi/2*a),w=a?.069:.105,h=a?.54:.391
+  q.pipe([0,h,.051],[0,h,.206],w,yellow,M.METAL,w,10)
+  q.pipe([0,h,.187],[0,h,.234],w+.017,steel,M.METAL,w+.014,10)
+  q.pipe([0,h,.214],[0,h,.26],w+.003,edge,M.METAL,w*.72,10)
+  q.pipe([0,h,.247],[0,h,.293],.032,steel,M.METAL,.031,5)
+ }
+ if(l===2){
+  for(let j=0;j<8;j++)f.pole(.144*cos(j*pi/4),.144*sin(j*pi/4),.666,.026,.014,edge,M.METAL,.014,5)
+  for(let j=0;j<11;j++){
+   let u=j/10
+   const p=t=>[.263*(1-t),.517-.193*t-.145*sin(t*pi),t*.267]
+   f.pipe(p(u),p(u+.07),.011,steel,M.METAL,.008,4)
+  }
+ }
+}
+function drinking(f,l){
+ let c=0x355a51
+ f.pole(0,0,0,.123,.229,c,M.METAL,.198,10)
+ f.pole(0,0,0,.969,.157,c,M.METAL,.157,12)
+ f.pole(0,0,.952,.08,.176,silver,M.METAL,.189,14)
+ for(let i=0;i<2;i++){
+  let q=f.sub(0,0,i*pi),y=i?.709:.93
+  q.box(.195,y-.089,0,.373,.087,.208,c,M.METAL)
+  q.pole(.372,0,y-.134,.104,.122,c,M.METAL,.177,12)
+  q.pole(.372,0,y-.038,.037,.179,silver,M.CHROME,.181,12)
+  q.pole(.372,0,y-.002,.005,.056,0x485856,M.METAL,.054,10)
+  q.pipe([.504,y,0],[.481,y+.057,0],.026,silver,M.CHROME,.019)
+  q.disk(.399,y-.067,.167,.026,.026,silver,M.CHROME,7)
+ }
+}
+function mail(f,l){
+ const c=0x254164
+ for(let i of [-.26,.26])for(let j of [-.227,.227])f.box(i,.24,j,.077,.456,.082,c,M.METAL)
+ f.box(0,.769,0,.618,.912,.56,c,M.METAL)
+ f.pipe([-.309,1.208,0],[.309,1.208,0],.28,c,M.METAL,.28,16)
+ if(l===2){
+  f.front(0,.753,.282,.524,.706,0x1b3351)
+  f.front(0,.753,.284,.509,.688,c)
+  f.front(0,.742,.286,.362,.271,0xefeee8)
+  sign(f,0,.809,.29,.313,.105,'U.S. MAIL',0x23436b,'Narrow',700)
+  sign(f,0,.699,.29,.291,.051,'COLLECTION TIMES',0x23436b,'Narrow')
+  f.front(0,.634,.29,.308,.013,0xb03e3e)
+  f.front(0,1.238,.286,.418,.126,0x142133)
+  f.box(0,1.221,.314,.476,.043,.1,0x57728c,M.METAL)
+  f.pipe([-.174,1.235,.389],[.174,1.235,.389],.018,silver,M.METAL)
+  for(let i of [-.154,.154])f.pipe([i,1.221,.311],[i,1.235,.389],.019,silver,M.METAL)
+ }
+}
+function schedule(f,l){
+ const color=0x176fb4
+ f.pole(0,0,0,3.035,.032,pole,M.METAL,.038,7)
+ f.box(0,2.71,0,.486,.696,.041,silver,M.METAL)
+ const panel=pic('vtabus',147,223,(c,w,h)=>{
+  c.fillStyle='#f1f3f3';c.fillRect(0,0,w,h)
+  c.fillStyle='#11539b';c.fillRect(0,0,w,78)
+  textFit(c,'VTA',74,38,114,44,'Sans',800,'#fff',4,true)
+  c.fillStyle='#8fbc5a';c.fillRect(0,78,w,7)
+  textFit(c,'BUS STOP',74,117,116,31,'Narrow',600,'#155884')
+  c.fillStyle='#17355c';c.fillRect(33,146,78,47);c.fillRect(41,191,9,10);c.fillRect(94,191,9,10)
+  c.fillStyle='#fffded';c.fillRect(42,154,60,19);c.fillRect(42,181,11,7);c.fillRect(90,181,11,7)
+ })
+ for(let q of [f,f.sub(0,0,pi)])q.front(0,2.71,.022,.465,.674,0xffffff,M.SIGN,panel)
+ if(l===2){
+  f.box(0,1.466,.041,.374,.49,.071,color,M.METAL)
+  f.front(0,1.465,.082,.331,.443,0xedefde)
+  sign(f,0,1.627,.085,.275,.043,'PALO ALTO',color,'Narrow')
+  for(let j=0;j<11;j++)f.front(-.008,1.561-j*.027,.085,.29,.009,j===0?0x79a853:0x96a0a0)
+ }
+}
+function news(f,l,k){
+ const colors=[0x38515e,0x35634b,0x9d3429,0x445669],c=colors[k%4]
+ f.box(0,.093,0,.406,.164,.384,c,M.METAL)
+ f.box(0,.372,0,.287,.475,.326,c,M.METAL)
+ f.box(0,.897,0,.496,.603,.453,c,M.METAL)
+ f.box(0,1.219,.013,.538,.063,.495,c,M.METAL)
+ if(!l)return
+ f.front(0,.902,.232,.447,.536,0x353a35)
+ f.front(0,.858,.234,.379,.378,0xefecde)
+ for(let x of [-.164,.164])f.box(x,1.105,.251,.049,.063,.099,silver,M.METAL)
+ f.box(0,1.126,.301,.342,.024,.027,silver,M.METAL)
+ const label=['DAILY POST','Palo Alto Weekly','Stanford Daily','Local News'][k%4]
+ sign(f,0,.998,.237,.341,.054,label,k%4===1?0x1f493c:0x242628,'Fraunces',740,1)
+ if(l===2){
+  f.front(0,.941,.236,.326,.009,c)
+  f.front(-.083,.846,.236,.158,.149,k===1?0x98a78c:0x747d83)
+  for(let j=0;j<12;j++)f.front(j<9?.085:0,.916-.019*j,.236,j<9?.147:.317,.008,0xa1998b)
+  f.front(0,.44,.164,.211,.126,tape);sign(f,0,.442,.17,.191,.067,'FREE',c,'Narrow',620)
+ }
+}
+function parking(f,l,k){
+ const color=0x205747,red=0xae322c
+ f.pole(0,0,0,2.806,.031,pole,M.METAL,.033,7)
+ f.box(0,2.525,0,.405,.633,.046,alum,M.METAL)
+ if(!l)return
+ const art=pic('parking'+k,124,188,(c,w,h)=>{
+  let primary=k===2?'#a22724':'#145442'
+  c.fillStyle='#efefe7';c.fillRect(0,0,w,h)
+  c.lineWidth=3;c.strokeStyle=primary;c.strokeRect(4,4,w-8,h-8)
+  textFit(c,k===2?'NO':'2',62,32,65,40,'Sans',740,primary)
+  textFit(c,k===2?'PARKING':'HOUR',62,69,102,25,'Narrow',660,primary)
+  textFit(c,k===2?'ANY':'PARKING',62,99,105,23,'Narrow',660,primary)
+  textFit(c,k===2?'TIME':'8 AM – 5 PM',62,126,100,16,'Narrow',620,primary)
+  textFit(c,k===2?'':'EXCEPT SUNDAY',62,147,98,12,'Narrow',580,primary)
+  c.fillStyle=primary;c.fillRect(23,167,78,5);c.beginPath()
+  for(let i of [-1,1]){c.moveTo(62+i*49,169);c.lineTo(62+i*34,160);c.lineTo(62+i*34,178);c.closePath()}c.fill()
+ })
+ f.front(0,2.528,.025,.399,.605,0xffffff,M.SIGN,art)
+ if(k===1){
+  f.box(0,2.047,0,.321,.282,.039,0x41678d,M.METAL)
+  sign(f,0,2.05,.022,.2,.188,'P',0xffffff,'Sans',770)
+ }
+ if(l===2)for(let y of [2.276,2.792])f.disk(0,y,.027,.008,.008,silver,M.METAL,6)
+}
+function banner(f,l,col){
+ const red=col===1||col===4,flag=red?0x9b402e:0x285049
+ for(let y of [2.88,4.393])f.pipe([0,y,0],[.873,y,0],.022,silver,M.METAL,.021,6)
+ f.box(.475,3.628,0,.683,1.496,.02,flag,M.FABRIC)
+ const face=pic('banner'+red,153,339,(c,w,h)=>{
+  let bg=red?'#a4432e':'#214941'
+  c.fillStyle=bg;c.fillRect(0,0,w,h)
+  c.fillStyle=red?'#ffb156':'#dfa348';c.beginPath();c.arc(77,79,55,0,TAU);c.fill()
+  c.fillStyle=red?'#793732':'#19372e'
+  for(let j=0;j<5;j++){
+   let x=20+j*34,d=[51,84,128,73,96][j]
+   for(let i=0;i<4;i++){
+    let y=151-d*.91+.172*d*i,s=16+5*i
+    c.beginPath();c.moveTo(x,y);c.lineTo(x-s,y+.361*d);c.lineTo(x+s,y+.361*d);c.closePath();c.fill()
+   }
+  }
+  c.fillRect(0,144,w,26)
+  textFit(c,'Palo',77,207,117,43,'Fraunces',530,'#ffeed2')
+  textFit(c,'Alto',77,261,117,43,'Fraunces',530,'#ffeed2')
+  textFit(c,'DOWNTOWN',77,310,121,15,'Sans',630,'#f4bf79',7)
+ })
+ f.front(.475,3.63,.013,.681,1.45,0xffffff,M.SIGN,face)
+ f.sub(.475,0,pi).front(0,3.63,.013,.681,1.45,0xffffff,M.SIGN,face)
+}
+function roadLamp(f,l){
+ f.pole(0,0,0,7.026,.119,pole,M.METAL,.061,l===2?10:6)
+ f.pole(0,0,0,.267,.193,pole,M.METAL,.167,8)
+ const curve=[[0,6.651,0],[0,7.228,.07],[0,7.642,.334],[0,7.911,.78],[0,8.138,1.613],[0,8.271,2.721],[0,8.287,3.056]]
+ for(let i=1;i<curve.length;i++)f.pipe(curve[i-1],curve[i],.067,pole,M.METAL,.063,l===2?8:5)
+ f.ball(0,8.303,3.341,.273,silver,M.METAL,.108,.58,8)
+ f.box(0,8.196,3.41,.388,.051,.692,0xffdda3,M.GLOW)
+ if(l===2)f.box(0,8.151,3.41,.336,.033,.633,0xffeac4,M.GLOW)
+}
+function menu(f,l,i){
+ if(!l)return
+ const wood=0x925839
+ for(let d of [-1,1]){
+  for(let u of [-.244,.244])f.beam([u,0,d*.296],[u,1.101,d*.019],.047,.051,wood,M.PLANK)
+  let q=f.sub(0,0,d===1?0:pi),p=(x,y)=>q.p(x,y,.317-.249*y)
+  for(let [y,z]of [[.194,.275],[1.061,.041]])q.box(0,y,z,.472,.059,.036,wood,M.PLANK)
+  let word=['coffee','bakery','lunch','flowers','brunch','tapas'][i%6]
+  const art=pic('menu'+i,198,337,(c,w,h)=>{
+   c.fillStyle='#283532';c.fillRect(0,0,w,h)
+   c.lineWidth=2;c.strokeStyle='#d8bd7a';c.strokeRect(9,11,w-18,h-23)
+   textFit(c,word,99,52,151,56,'Script',400,'#ffefd3')
+   textFit(c,'TODAY',99,107,109,19,'Sans',650,'#fcdb91',8)
+   let rows=[['Cortado','Pour over','Cold brew'],['Sourdough','Olive loaf','Croissant'],['Margherita','Caesar','Soup'],['Peonies','Tulips','Posies'],['Benedict','Ricotta toast','Granola'],['Patatas','Jamón','Olives']][i%6]
+   for(let [j,label] of rows.entries())textFit(c,label,99,151+j*48,152,25,'Fraunces',480,'#fffceb')
+   c.fillStyle='#ebca76';c.fillRect(29,283,w-58,2)
+   textFit(c,'COME IN',99,305,112,15,'Sans',620,'#f5deb5',12)
+  })
+  q.b.quad(p(-.234,.217),p(.234,.217),p(.234,1.039),p(-.234,1.039),letters,M.SIGN,null,[0,0,1,1])
+ }
+ f.pipe([-.289,1.078,0],[.286,1.078,0],.022,silver,M.METAL)
+}
+function windowBox(f,l,j){
+ const wood=[0x77412e,0x9c6543,0x4e5b4c][j%3],r=rng(f.x*29.7+f.z*9.38)
+ f.box(0,.283,0,1.421,.456,.572,wood,M.PLANK)
+ f.flat(0,.518,0,1.374,.531,0x5d4431,M.SOIL)
+ for(let d of [-1,1]){
+  f.box(0,.479,d*.29,1.468,.111,.041,tint(wood,1.12),M.PLANK)
+  f.box(d*.682,.286,0,.07,.564,.591,tint(wood,.912),M.PLANK)
+ }
+ for(let x of [-.462,0,.462])bush(f,x,.456,0,.421,.477,r.pick(greens),r,l,r.pick(blooms))
+}
+const furniture={
+ post_box:[mail,.68,.57],bus_stop:[schedule,.089,.088],drinking_water:[drinking,.889,.286],
+ bench:[(f,l,k)=>bench(f,1.884,l,k%2?0x946342:0x876142),1.884,.631],
+ waste_basket:[bin,.62,.622],bicycle_parking:[(f,l,k)=>hoop(f,l,k%4===0?0:[0x295655,0xad5632,0x4a5c68,0x983c2a,0x61583c,0x385578][k%6]),1.763,.662],
+ street_lamp:[roadLamp,.342,.342],lamp:[(f,l,k)=>{lantern(f,l,false,4.562);if(l&&k<5)banner(f,l,k)},.426,.421],
+ hydrant:[hydrant,.52,.524],paper:[news,.553,.493],parking:[parking,.09,.09],
+ bistro:[menu,.575,.616],planter:[windowBox,1.46,.631],
+ flower:[(f,l,k)=>pots(f,0,0,rng(f.x+f.z*25),l,1.364,blooms[k%blooms.length],.002),.845,.842],
+ cafe:[(f,l,k)=>cafe(f,l,rng(f.x*8+f.z*22),2,k%4===0?0:[0x2d5447,0xe7c48a,0x9c432a,0x275562][k%4]),1.96,1.775]
+}
+function fixture(b,v,l){
+ const [x,y,z,a,name,k]=v
+ if(!l&&!['street_lamp','lamp','cafe','bus_stop'].includes(name))return
+ furniture[name][0](new Frame(b,x,z,a,y),l,k)
+}
+export function furniturePlan(world,insert){
+ const {nav,data,light}=world
+ const count={}
+ const adjacent=(x,z)=>{
+  let best=18,nearest=null
+  for(let r of nav.paths.get(floor(x/12)*1000+floor(z/12))||[]){
+   if(r.kind===4)continue
+   let [u,v]=projectToSegment(x,z,r.x,r.z,r.a,r.b)
+   let d=hypot(x-u,z-v)
+   if(d>=best)continue
+   let a=atan2(r.b-r.z,r.a-r.x)
+   let side=(z-v)*cos(a)-(x-u)*sin(a)>0?1:-1
+   nearest=new Frame(null,u,v,side>0?a+pi:a)
+   nearest.w=r.hw
+   nearest.dist=d
+   best=d
+  }
+  return nearest
+ }
+ const reserve=(name,q,variant=0,allowStreet=false)=>{
+  let {x,z,a}=q
+  if(x<-602||x>915||z<-385||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
+  if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
+  if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
+  if(name!=='bus_stop'&&x>-211&&x<-181)return false
+  let [fn,w,d]=furniture[name]
+  let skin=nav.skin(x,z),y=nav.height(x,z)
+  if(skin===1&&(!allowStreet||name!=='bicycle_parking'))return false
+  if(protectedSite(x,z,max(w,d)*.55)||nav.occupied(x,z,max(w,d)*.531+.187))return false
+  for(let dx of [-.5,.5])for(let dz of [-.5,.5]){
+   let [u,,v]=q.p(dx*w,0,dz*d)
+   if(abs(nav.height(u,v)-y)>.061||nav.occupied(u,v,.2))return false
+  }
+  if(skin===1)y=.014
+  if(w>1.2)nav.rect(q,0,0,w,d,.06)
+  else nav.disc(x,z,.526*max(w,d))
+  insert(x,z,fixture,[x,y,z,a,name,abs(round(variant))%72])
+  if(name==='lamp')light.add(x,z,7.846,.911)
+  if(name==='street_lamp'){
+   const [u,,v]=q.p(0,0,3.355)
+   light.add(u,v,11.062,.788)
+  }
+  count[name]=(count[name]||0)+1
+  return true
+ }
+ // Reserve distinctive landmarks along the busiest blocks before automatic
+ // placement. Local positive Z for a fixture is its face, toward the street.
+ for(let [x,z,t,angle,k]of [
+  [40,-8.696,'lamp',0,5],[45.95,-8.717,'parking',.44,1],[31.79,-8.862,'lamp',0,2],
+  [66.58,-8.706,'waste_basket'],[69.82,-8.68,'lamp',0,1],[12.7,-8.665,'hydrant'],
+  [53.497,-8.489,'bicycle_parking',0,5],[55.45,-8.573,'bicycle_parking',0,3],
+  [57.476,-8.697,'bicycle_parking',0,2],[59.675,-8.636,'bicycle_parking',0,0],
+  [49.456,-8.846,'planter',0,1],[61.582,-8.641,'planter',0,2],
+  [40.874,8.771,'paper',0,0],[39.976,8.771,'paper',0,1],[51.922,8.918,'lamp',0,0],
+  [32.583,8.999,'flower',0,2],[63.754,8.783,'lamp',0,1],[74.913,8.721,'hydrant'],
+  [23.331,-8.97,'cafe',0,1],[20.338,-8.932,'cafe',0,5],[29.138,-8.746,'waste_basket'],
+  [10.031,-9.137,'paper',0,0],[10.761,-9.139,'paper',0,1],[11.486,-9.147,'paper',0,2],
+  [31.42,-12.365,'bistro',-1.189,2],[21.715,-12.04,'bistro',.71,1],
+  [59.573,-12.519,'flower',.68,3],[74.924,-12.153,'bistro',-.862,2],
+  [79.772,18.11,'lamp',-pi/2,0],[91.61,19.474,'lamp',pi/2,1],
+  [-12.51,-8.78,'bicycle_parking',0,0],[-15.14,-8.78,'bicycle_parking',0,2],
+  [-17.05,-8.718,'bicycle_parking',0,3],[-19.2,-8.793,'bicycle_parking',0,4]
+ ])reserve(t,new Frame(null,x,z,(z>0&&abs(z)<13?pi:0)+(angle||0)),k||0)
+ // Retain surveyed OSM points. Several are on the former parklet edge, in the
+ // centre of what is now a parking bay. Snap those fixtures to this curb.
+ for(let type of ['bus_stop','drinking_water','post_box','bench','bicycle_parking','waste_basket','street_lamp']){
+  let seen=new Set
+  for(let [x,z] of data.features[type]){
+   let key=round(x*2)*1e5+round(z*2)
+   if(seen.has(key))continue
+   seen.add(key)
+   let q=adjacent(x,z)
+   let a=q?q.a:0
+   if(type==='bus_stop')a+=pi/2
+   let angle=type==='bench'?a+pi:a,k=abs(round(x*18+z*8))
+   if(!q||q.dist>q.w+.284){
+    if(reserve(type,new Frame(null,x,z,angle),k))continue
+   }
+   if(q&&q.dist<q.w+3.6){
+    for(let u of [0,1.365,-1.365,2.436,-2.436]){
+     let t=q.sub(u,-q.w-.768,angle-q.a)
+     if(reserve(type,t,k))break
+    }
+   }
+  }
+ }
+ for(let [name,hw,strip,sw,kind,paint,line] of data.r){
+  if(kind===4)continue
+  for(let k=0;k<line.length-2;k+=2){
+   const f=segment(null,...line.slice(k,k+4))
+   const r=rng(f.x*71+f.z*51)
+   const main=name==='University Avenue'&&f.x>-95&&f.x<682
+   const lane=kind===2&&abs(f.z)<308
+   const arch=name==='Ramona Street'&&f.z>0&&f.z<145
+   if(f.len<23.79)continue
+   for(let s of [-1,1]){
+    const at=(dist,off,turn=0)=>f.sub(dist-f.len/2,s*(hw+off),(s===1?pi:0)+turn)
+    const tryAt=(t,off,type,k,turn=0)=>{
+     for(let j of [0,.844,-1.113,1.797,-2.389,3.712]){
+      if(reserve(type,at(t+j,off,turn),k))return true
+     }
+     return false
+    }
+    if(main&&f.x>0&&f.x<83)continue
+    if(main||arch){
+     let n=round(f.len/(main?24:28))
+     for(let j=0;j<n;j++)tryAt(f.len*(j+.5)/n,.872,'lamp',r()*8)
+     tryAt(12,.618,'hydrant',1)
+     for(let i=18.89;i<f.len-9;i+=25.94)tryAt(i,.564,'parking',r.pick([0,1,1,2]),s*.602)
+     if(r()>.417)tryAt(14.75,.733,'waste_basket',1)
+     if(r()>.48)tryAt(53.912,.72,'bench',r()*5,pi)
+     for(let i=22.68;i<f.len-9;i+=21.72){
+      let opt=r.pick(['bicycle_parking','bicycle_parking','planter','flower','bench','planter'])
+      tryAt(i,.916,opt,r()*5,opt==='bench'?pi:0)
+     }
+     if(r()<.46&&main){
+      tryAt(27.331,.981,'cafe',r()*6)
+      tryAt(30.269,.996,'cafe',r()*6)
+     }
+    }else{
+     let step=lane?34.18:kind===3?51:73
+     for(let i=step*(s>0?.63:1.135);i<f.len-9;i+=step){
+      tryAt(i,max(.591,min(1.593,.57*strip)),lane?'lamp':'street_lamp',7)
+     }
+     if(f.len>49&&(lane||r()>.672))tryAt(13.65,.635,'hydrant',0)
+     if(lane&&f.len>34)tryAt(f.len-13,.632,'parking',r()*3,-s*.521)
+     if(lane&&r()<.58)tryAt(19.73,.692,'waste_basket',0)
+    }
+   }
+  }
+ }
+ for(let x of [124.74,131.84,185.51,318,361.4,375.54,458.5,392.31]){
+  const y=rng(x+765)
+  reserve('bistro',new Frame(null,x,-12.299,y.b(-1.08,1.08)),round(y()*4))
+ }
+ for(let [x,z,r,k] of [[18,-12,6,.579],[33,-12,6,.592],[71,-12,7,.39],[37.86,13,6,.5]])light.add(x,z,r,k)
+ // Warm bounce light from low storefront windows.
+ for(let [id,kind,h,,p,,,s] of data.b){
+  if(kind!==2||!s?.length)continue
+  for(let j of s){
+   let f=segment(null,p[j*2],p[j*2+1],p[(j*2+2)%p.length],p[(j*2+3)%p.length])
+   if(f.len<3||abs(f.x)>790||f.z>482||f.z<-243)continue
+   const n=max(1,round(f.len/6.362))
+   for(let i=0;i<n;i++){
+    const [X,,Z]=f.p(((i+.5)/n-.5)*f.len,0,1.193)
+    light.add(X,Z,5.128,.337)
+   }
+  }
+ }
+ world.furnishings=count
+}

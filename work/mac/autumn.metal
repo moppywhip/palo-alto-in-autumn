@@ -55,7 +55,7 @@ float noise(float2 p){
 }
 inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
-inline bool label(int m){return m==21||m==22||m==45;}
+inline bool label(int m){return m==21||m==22||m==45||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
 inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
@@ -160,6 +160,11 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
  float4 pigment=float4(1);
+ if(m>=69&&m<=72){
+  float u=fmod(f.eyeTime.w+(m>=71?18.f:0.f),36.f);
+  bool walk=u<10.f;
+  if(walk!=(m==70||m==72)||(!walk&&u<13.f&&fract(u*1.67f)<.489f))discard_fragment();
+ }
  if(m==62){
   float2 q=abs(i.uv-.5f)*2;
   float cut=pow(pow(q.x,5.f)+pow(q.y,5.f),.2f);
@@ -347,6 +352,12 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=mix(rgb,rgb*float3(.438,.412,.495)+base*float3(.39,.244,.127)*lum,down*roof);
  }
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
+ if(m>=63&&m<=68){
+  float u=fmod(f.eyeTime.w+(m>=66?18.f:0.f),36.f);
+  int phase=u<13?2:u<16?1:0;
+  rgb=(m-63)%3==phase?base*(3.248f+1.67f*f.mood.z)+.061f:base*.034f+rgb*.032f;
+ }
+ if(m>=69&&m<=72)rgb=base*(2.913f+f.mood.z);
  if(m==60)rgb=base*(.634f+.19f*shade+2.71f*f.mood.x)+.11f*float3(.51,.51,.52);
  if(m==61)rgb=base*(.55f+.5f*f.mood.x+1.81f*smoothstep(.891f,1.03f,pigment.r));
  if(m==62)rgb*=.74f;

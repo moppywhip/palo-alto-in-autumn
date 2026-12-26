@@ -6,7 +6,7 @@ export const places=[
  stop('ramona','Ramona Street','Ramona Street','Historic district',78.17,14.45,1.271,.128,93,43,5,59,'Look for the tiled roofs, arches and ironwork.'),
  stop('university','University Avenue','The avenue','Downtown',230.9,-10.223,.523,.127,257.1,12.663,3.86,48,'Watch the trees shimmer in the curved glass storefront.'),
  stop('varsity','Varsity Theatre','The Varsity','University & Kipling',424.017,-10.155,1.122,.158,435.1,11.04,5.41,40,'Walk beneath the sign and into the arcade.'),
- stop('park','Heritage Park','Heritage Park','Homer Avenue',257.843,453.885,.25,.106,279.2,460,3.91,80,'Find a little open sky among the trees.'),
+ stop('park','Heritage Park','Heritage Park','Homer Avenue',286.146,446.12,2.514,.202,256.313,470.432,10.614,80,'Find the tall redwood and the circular path at its feet.'),
  stop('prof','Professorville','Professorville','Bryant & Lincoln',173.913,762.894,.183,.117,187.63,763.14,3.31,42,'Frame a front porch in the autumn canopy.'),
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
  stop('paly','Palo Alto High School','Paly','Tower Drive',-491.5,954.31,.115,.183,-444.93,947.03,10.81,82,'Take in the tower and tile roofs from across the lawn.')

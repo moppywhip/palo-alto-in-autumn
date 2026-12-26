@@ -1,3 +1,6 @@
+import {parks,heritageTrees} from './parks.js'
+import {furniturePlan} from './furnish.js'
+import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
@@ -12,6 +15,7 @@ const cellSize=45
 export class World{
  constructor(data,view){
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+  heritageTrees(data)
   this.nav=new Grounds(data)
   this.light=view?new Bounce(view,this.nav):{lamps:[],add(x,z,r=5,k=.86){this.lamps.push([x,z,r,k])}}
   const insert=(x,z,make,obj,rad=0)=>{
@@ -43,6 +47,9 @@ export class World{
   }
   addPassages(insert)
   landmarks(this,insert)
+  parks(this,insert)
+  junctions(this,insert)
+  furniturePlan(this,insert)
   this.life=new StreetLife(this)
   this.grove=view?new Grove(view,data.t):null
   this.batch=new Batch(12000)

@@ -54,6 +54,9 @@ export function pic(id,w,h,draw){
 export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tracking=0,italic=false){
  ctx.save()
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color
+ // Use the same Vietnamese-capable typeface on the Mac and for browser
+ // clients when available. The bundled condensed subset is Latin only.
+ if(/[\u1e00-\u1eff]/i.test(label))font='"Helvetica Neue","Arial",sans-serif'
  ctx.font=(italic?'italic ':'')+weight+' 96px '+font
  if('letterSpacing' in ctx)ctx.letterSpacing=tracking+'px'
  let metrics=ctx.measureText(label),H=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent
