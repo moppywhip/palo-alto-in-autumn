@@ -235,6 +235,7 @@ export function furniturePlan(world,insert){
   let {x,z,a}=q
   // Lamps on the north curb here are beside the brick piers. The
   // automatic rhythm put the middle post across the entrance to 355.
+  if(x>92&&x<164&&z<0&&z>-11.43&&name==='cafe')return false
   if(x>226&&x<244.23&&z<0&&z>-11.43&&name!=='lamp')return false
   if(z<0&&z>-11.43&&x>318.3&&x<326&&name==='planter')return false
   if(z<0&&z>-11.43&&x>280.1&&x<318.3){

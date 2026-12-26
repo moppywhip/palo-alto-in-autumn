@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 const data=JSON.parse(readFileSync('geo/world.json')),w=new World(data,null),g=w.nav
 let n=0
 const lines=[
+ [[92.761,-42.462],[92.671,-10.444],[115.786,-10.033]],
  [[180.001,-40.352],[180.188,-10.603],[209.45,-10.534]],
  [[202.935,-9.322],[202.935,-12.469]],
  [[226.883,-9.862],[241.062,-9.751],[249.346,-9.779],[250.002,-13.728],[250.121,-41.156]],
@@ -72,6 +73,26 @@ for(let pts of lines)for(let reverse=0;reverse<2;reverse++){
   }
  }
 }
+// Use the model's five tread heights to check that climbing never clips
+// into the next riser. Test the landing, both rails and the glass door.
+for(let offset of [-.43,0,.43]){
+ let p={x:101.385+offset,z:-10.444}
+ let old=g.floor(p)
+ for(let i=0;i<300;i++){
+  g.move(p,0,-.012)
+  let h=g.floor(p)
+  assert(h>=old-.02&&h<=old+.021,'rise at '+[old,h,p.z])
+  old=h
+ }
+ assert(p.z>=-13.68&&p.z<-13.39&&Math.abs(old-1.039)<.01,'door '+[p.z,old])
+ for(let i=0;i<300;i++)g.move(p,0,.012)
+ assert(g.floor(p)<.174&&p.z>-10.444)
+}
+for(let s of [-1,1]){
+ let p={x:101.385,z:-11.919}
+ for(let i=0;i<90;i++)g.move(p,s*.019,0)
+ assert(Math.abs(p.x-101.385)<.836)
+}
 console.log(n,'steps on',lines.length,'routes in both directions')
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000)
@@ -111,7 +132,7 @@ function verifyMesh(r){
   }
  }
 }
-for(let r of data.b)if([66860,66862,66861,59672,59673,59674,59675,900355,900451,1012,1013,59401,59404,59687,64450,59383,59385,59386,59387,59388,59389,59390].includes(r[0])){
+for(let r of data.b)if([1011,51643,66860,66862,66861,59672,59673,59674,59675,900355,900451,1012,1013,59401,59404,59687,64450,59383,59385,59386,59387,59388,59389,59390].includes(r[0])){
  let counts=[]
  for(let l=0;l<=2;l++){
   b.vi=b.ii=0

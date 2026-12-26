@@ -24,6 +24,7 @@ export function entry(q,x,z,w,h,c,lv,num,double=true,bar=2.436,threshold=.16,pus
  v.box(0,threshold+.119,.042,w,.168,.084,c,M.METAL)
  if(!lv)return
  if(num)sign(v,0,bar+(h-bar)*.484,.061,.709,min(h-bar-.057,.233),String(num),paper,'Sans',585,7)
+ v=v.sub(0,0,0,threshold-.16)
  for(let s of double?[-1,1]:[1]){
   let u=s*(double?.138:w/2-.153)
   v.pole(u,.148,.937,push?.646:.514,.023,silver,M.CHROME)

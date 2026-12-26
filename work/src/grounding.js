@@ -1,3 +1,4 @@
+import {stepHeight,steps251} from './firstnational.js'
 import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
 import {depotWalls} from './depot.js'
@@ -40,6 +41,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===1011)steps251(this)
    if(id===66862){patioGround(this);restaurantWalls(this);continue}
    if(id===59674)cafeBarriers(this)
    if(id===900451){
@@ -142,6 +144,8 @@ export class Grounds{
  height(x,z){return heights[this.skin(x,z)]}
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  const landing=stepHeight(p.x,p.z)
+  if(landing!==null)return landing
   if(in281(p.x,p.z)||inStore(p.x,p.z)||bevri(p.x,p.z)||khazana(p.x,p.z))return .162
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
