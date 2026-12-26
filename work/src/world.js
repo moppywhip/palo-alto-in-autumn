@@ -1,6 +1,7 @@
 import {diningWalls} from "./aquarius.js"
 import {avenue} from './avenue.js'
 import {courtyardWalls} from "./ramona.js"
+import {ettanWalls} from "./ettan.js"
 import {parking} from './parking.js'
 import {station} from './depot.js'
 import {parks,heritageTrees} from './parks.js'
@@ -24,6 +25,7 @@ export class World{
   this.nav=new Grounds(data)
   diningWalls(this.nav)
   courtyardWalls(this.nav)
+  ettanWalls(this.nav)
   this.nav.wall(-9.795,77.2,-9.795,79.854,.045)
   this.light=view?new Bounce(view,this.nav):{lamps:[],add(x,z,r=5,k=.86){this.lamps.push([x,z,r,k])}}
   const insert=(x,z,make,obj,rad=0)=>{

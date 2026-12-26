@@ -9,6 +9,7 @@ import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from '.
 import {chair} from './props.js'
 import {pots,bush,tuft} from './garden.js'
 import {arcade} from './ramona.js'
+import {ettan} from './ettan.js'
 const graphite=0x393d40,steel=0x6b7479,plaster=0xe6e1d5,serena=0xb2aca5,base=0x514c48
 const uni=(b,x,z=11.47)=>new Frame(b,x,z,pi)
 const N=(b,x,z)=>new Frame(b,x,z,0)
@@ -201,7 +202,7 @@ function lenses(b,r,l){
  v.box(0,9.226,.721,w,.14,1.628,steel,M.METAL)
  door(v,1.369,.108,2.302,3.21,steel,l,'270',true,56)
 }
-export const centennial={59401:lenses,59404:keen}
+export const centennial={59401:lenses,59404:keen,59687:ettan}
 
 const keenMark=()=>pic('keenSign',304,94,(g,w,h)=>{
  g.strokeStyle='#f4b828';g.lineWidth=6

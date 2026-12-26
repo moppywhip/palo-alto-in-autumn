@@ -8,6 +8,7 @@ import {plazaTables,plazaBenches} from './landmarks.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
 import {twoSeats} from './avenue.js'
+import {patioTables,insideTables} from './ettan.js'
 const mod=(x,p)=>x-p*floor(x/p)
 // A street crowd uses the same measured footways, station platforms and chair
 // transforms as the world. Only people in the active district need a pose.
@@ -98,6 +99,7 @@ export class Crowd{
    if(seats()>.482)dine(f.sub(-.708,-.182,-.133))
    if(twoSeats(x,z)&&seats()>.612)dine(f.sub(1.488,-.206,-.256))
   }
+  patioTables(null,null,(v,j,d)=>{if(j!==3&&!(j===4&&d===-1))dine(v)})
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
@@ -165,6 +167,18 @@ export class Crowd{
   at(ke,-1.537,-4.973,-1.648,looking,24)
   at(ke,-6.314,-3.813,2.896,looking,34,.992)
   at(ke,-3.176,-7.949,-2.388,phone,37)
+  const bay=new Frame(null,159.79,54.95,-pi/2,.165)
+  at(bay,5.391,-1.827,-1.293,looking,21)
+  at(bay,4.931,-3.37,.025,looking,28,.963)
+  at(bay,2.53,-2.574,-1.369,looking,24,.951)
+  at(bay,-2.521,-1.874,2.91,phone,36,.983)
+  insideTables(null,null,(v,j,d)=>{
+   if(j!==1&&j!==3)at(v,0,0,pi/2,seated,0,.99)
+  })
+  const desk=new Frame(null,136.445,49.848,pi-.243,.165)
+  at(desk,0,-.832,pi/2,talk,23,.984)
+  at(desk,.325,.851,-pi*.47,looking,31)
+  at(desk,-.514,.959,-1.32,talk,35,.961)
  }
  corridors(){
   const g=this.nav,r=this.r,stills=this.static
