@@ -93,7 +93,7 @@ struct City{
  bool threaded=false;
  Player p;
  NSString *where=@"University Avenue",*district=@"Downtown Palo Alto",*notice=@"";
- int subject=-1,goal=-1,arrival=-1;
+ int terrain=0,subject=-1,goal=-1,arrival=-1;
  bool guiding=false,foot=false,lower=false;
  float left=0,total=0;
  City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
@@ -216,6 +216,6 @@ struct City{
   p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
   p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
   where=a[7];district=a[8];subject=[a[9] intValue];left=[a[10] floatValue];total=[a[11] floatValue];
-  goal=[a[12] intValue];guiding=[a[13] boolValue];arrival=[a[14] intValue];notice=a[15];foot=[a[16] boolValue];lower=[a[17] boolValue];
+  goal=[a[12] intValue];guiding=[a[13] boolValue];arrival=[a[14] intValue];notice=a[15];foot=[a[16] boolValue];lower=[a[17] boolValue];if(a.count>18)terrain=[a[18] intValue];
  }
 };

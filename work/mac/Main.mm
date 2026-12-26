@@ -1,0 +1,483 @@
+#include "Hud.hh"
+#include <dispatch/dispatch.h>
+#include <atomic>
+#import <QuartzCore/QuartzCore.h>
+#include <string>
+using A=Action;
+using P=Page;
+static int exitCode=0;
+static NSString* appName=@"Palo Alto in Autumn";
+@interface Viewfinder:NSView {
+ @public Game* g;
+ @private NSPoint cursor,downPos;
+ NSTrackingArea *area;
+ bool dragging,panning;
+ double lastLens;
+}
+- (void)updateCapture;
+- (void)press:(Action)key value:(int)tag;
+@end
+@implementation Viewfinder
+- (BOOL)acceptsFirstResponder{return YES;}
+- (BOOL)isFlipped{return YES;}
+- (BOOL)isOpaque{return NO;}
+- (instancetype)initWithFrame:(NSRect)frame{
+ if((self=[super initWithFrame:frame])){
+  cursor=NSMakePoint(-900,-900);self.wantsLayer=YES;
+  self.layer.opaque=NO;
+ }
+ return self;
+}
+- (void)updateTrackingAreas{
+ [super updateTrackingAreas];
+ if(area)[self removeTrackingArea:area];
+ area=[[NSTrackingArea alloc] initWithRect:NSZeroRect options:NSTrackingActiveInKeyWindow|NSTrackingInVisibleRect|NSTrackingMouseMoved|NSTrackingMouseEnteredAndExited owner:self userInfo:nil];
+ [self addTrackingArea:area];
+}
+- (void)drawRect:(NSRect)r{
+ [NSColor.clearColor setFill];NSRectFillUsingOperation(self.bounds,NSCompositingOperationCopy);
+ if(!g){
+  auto b=self.bounds;
+  ui::fill(b,0,ui::ink(0x232a24));
+  double x=NSMidX(b),y=NSMidY(b);
+  ui::leaf(x,y-44,47,ui::ink(0xffbd61));
+  ui::label(appName,ui::box(0,y-5,b.size.width,54),ui::title(32),ui::ink(0xfff9eb));
+  ui::label(@"Loading University Avenue",ui::box(0,y+48,b.size.width,30),ui::sans(13),ui::ink(0xd1c4a7));
+  return;
+ }
+ ui::Hud(*g,self.bounds,cursor).draw();
+}
+- (void)updateCapture{
+ if(!g)return;
+ if(g->resetInput){dragging=panning=false;g->resetInput=false;}
+ bool want=g->lockRequested&&g->active&&!g->menu()&&!g->test;
+ if(g->locked==want)return;
+ if(want){
+  if(CGAssociateMouseAndMouseCursorPosition(false)!=kCGErrorSuccess){
+   g->lockRequested=false;g->notice(@"Hold and drag to look around");return;
+  }
+  [NSCursor hide];cursor=NSMakePoint(-100,-100);
+ }else{
+  CGAssociateMouseAndMouseCursorPosition(true);
+  [NSCursor unhide];[NSCursor.arrowCursor set];
+ }
+ g->locked=want;dragging=panning=false;g->refresh=true;
+}
+- (void)press:(A)key value:(int)tag{
+ if(!g)return;
+ g->action(key,tag);[self updateCapture];self.needsDisplay=YES;
+}
+- (void)cancelOperation:(id)sender{[self press:A::back value:0];}
+- (void)flagsChanged:(NSEvent*)event{
+ if(g)g->shift=bool(event.modifierFlags&NSEventModifierFlagShift);
+}
+- (void)keyDown:(NSEvent*)event{
+ if(!g)return;
+ auto mod=event.modifierFlags;
+ if(mod&(NSEventModifierFlagCommand|NSEventModifierFlagControl|NSEventModifierFlagOption)){[super keyDown:event];return;}
+ int code=event.keyCode;
+ if(code>127)return;
+ g->shift=bool(mod&NSEventModifierFlagShift);
+ if(event.isARepeat)return;
+ if(g->menu()){
+  if(g->page==P::map){
+   if(code==36||code==5){[self press:A::route value:0];return;}
+   if(code==49){[self press:A::jump value:0];return;}
+   if(code==125||code==126||code==123||code==124){
+    [self press:A::select value:(g->destination+((code==126||code==123)?8:1))%9];return;
+   }
+   NSString* key=event.charactersIgnoringModifiers;
+   if(key.integerValue>0&&key.integerValue<=9){[self press:A::select value:(int)key.integerValue-1];return;}
+  }
+  if(!(code==53||code==46||code==38||code==31||code==44||code==27||code==24||code==3||code==32))return;
+ }
+ if(!g->menu())g->keyboard.set(code);
+ A a=A::none;
+ switch(code){
+  case 53:a=A::back;break;
+  case 46:a=A::map;break;
+  case 38:a=A::book;break;
+  case 31:case 44:a=A::options;break;
+  case 5:a=A::guide;break;
+  case 7:a=A::cancel;break;
+  case 11:a=A::bike;break;
+  case 8:a=A::camera;break;
+  case 49:a=A::shutter;break;
+  case 3:a=A::fullscreen;break;
+  case 17:a=A::light;break;
+  case 4:a=A::hide;break;
+  case 32:a=A::mute;break;
+  case 27:a=A::zoomOut;break;
+  case 24:a=A::zoomIn;break;
+  case 37:a=A::lock;break;
+  case 35:[self press:A::performance value:!g->diagnostics];return;
+ }
+ if(a!=A::none)[self press:a value:0];
+}
+- (void)keyUp:(NSEvent*)event{
+ if(g&&event.keyCode<128)g->keyboard.reset(event.keyCode);
+}
+- (void)mouseExited:(NSEvent*)event{
+ cursor=NSMakePoint(-100,-100);self.needsDisplay=YES;
+}
+- (void)mouseMoved:(NSEvent*)event{
+ if(!g)return;
+ if(g->locked){g->lookX+=event.deltaX*.00279;g->lookY-=event.deltaY*.00279;return;}
+ cursor=[self convertPoint:event.locationInWindow fromView:nil];
+ bool over=false;
+ for(auto& b:g->controls)if(NSPointInRect(cursor,b.rect)){over=true;break;}
+ [over?NSCursor.pointingHandCursor:(g->page==P::map&&NSPointInRect(cursor,g->mapFrame))?NSCursor.openHandCursor:NSCursor.arrowCursor set];
+ if(over||g->menu()||cursor.y<135||cursor.y>self.bounds.size.height-130||g->camera)self.needsDisplay=YES;
+ else if(g->refresh==false)self.needsDisplay=YES;
+}
+- (void)mouseDown:(NSEvent*)event{
+ if(!g)return;
+ if(g->locked){if(g->camera)[self press:A::shutter value:0];return;}
+ cursor=[self convertPoint:event.locationInWindow fromView:nil];downPos=cursor;
+ for(auto i=g->controls.rbegin();i!=g->controls.rend();++i)if(NSPointInRect(cursor,i->rect)){
+  [self press:i->key value:i->tag];return;
+ }
+ if(g->page==P::map&&NSPointInRect(cursor,g->mapFrame)){
+  panning=true;[NSCursor.closedHandCursor set];return;
+ }
+ if(g->menu())return;
+ if(event.clickCount>=2){[self press:A::lock value:0];return;}
+ dragging=true;[NSCursor.closedHandCursor set];
+}
+- (void)mouseDragged:(NSEvent*)event{
+ if(!g)return;
+ if(g->locked){[self mouseMoved:event];return;}
+ NSPoint next=[self convertPoint:event.locationInWindow fromView:nil];
+ double dx=next.x-cursor.x,dy=next.y-cursor.y;
+ cursor=next;
+ if(panning&&g->page==P::map){
+  double s=g->scale();
+  g->centerX=std::clamp(g->centerX-float(dx/s),-584.f,884.f);
+  g->centerZ=std::clamp(g->centerZ-float(dy/s),-344.f,1453.f);self.needsDisplay=YES;
+ }else if(dragging&&!g->menu()){
+  g->lookX+=dx*.00455;g->lookY-=dy*.00455;
+ }
+}
+- (void)mouseUp:(NSEvent*)event{
+ dragging=panning=false;
+ [NSCursor.arrowCursor set];
+}
+- (void)rightMouseDown:(NSEvent*)event{if(g&&g->camera&&!g->menu())[self press:A::shutter value:0];else [self mouseDown:event];}
+- (void)rightMouseDragged:(NSEvent*)event{[self mouseDragged:event];}
+- (void)rightMouseUp:(NSEvent*)event{[self mouseUp:event];}
+- (void)scrollWheel:(NSEvent*)event{
+ if(!g)return;
+ double s=event.scrollingDeltaY*(event.hasPreciseScrollingDeltas?1:8);
+ if(g->page==P::map){
+  NSPoint at=[self convertPoint:event.locationInWindow fromView:nil];
+  if(NSPointInRect(at,g->mapFrame))g->zoom(exp(s*.0075),at.x-NSMidX(g->mapFrame),at.y-NSMidY(g->mapFrame));
+ }else if(g->camera&&fabs(s)>.61&&seconds()-lastLens>.212){
+  lastLens=seconds();[self press:s>0?A::zoomIn:A::zoomOut value:0];
+ }else if(!g->menu()&&!g->camera){
+  g->lookX+=event.scrollingDeltaX*.0033;g->lookY-=s*.0033;
+ }
+}
+- (void)magnifyWithEvent:(NSEvent*)event{
+ if(!g)return;
+ if(g->page==P::map){
+  auto at=[self convertPoint:event.locationInWindow fromView:nil];
+  g->zoom(1+event.magnification,at.x-NSMidX(g->mapFrame),at.y-NSMidY(g->mapFrame));
+ }else if(!g->menu()&&seconds()-lastLens>.213){
+  [self press:event.magnification>0?A::zoomIn:A::zoomOut value:0];lastLens=seconds();
+ }
+}
+@end
+
+@interface Autumn:NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate>{
+ NSWindow* window;
+ MTKView* view;
+ Viewfinder* overlay;
+ GPU dev;Texture screenTexture;
+ std::unique_ptr<Game> game;
+ dispatch_semaphore_t slots;
+ std::atomic<double> gpuSample;
+ bool testing,started,closing;
+ int fpsFrames,savedFrames,frameNumber;
+ double fpsStamp,lastTime,lastHud;
+ NSString *testRoot,*support;
+}
+- (void)frame;
+@end
+@implementation Autumn
+- (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
+- (void)menuAction:(NSMenuItem*)sender{[overlay press:Action(sender.tag) value:0];}
+- (void)createMenu{
+ NSMenu *bar=[NSMenu new],*app=[NSMenu new],*play=[NSMenu new],*wnd=[NSMenu new];
+ NSMenuItem* root=[bar addItemWithTitle:appName action:nil keyEquivalent:@""];
+ root.submenu=app;
+ [app addItemWithTitle:@"About Palo Alto in Autumn" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+ [app addItem:NSMenuItem.separatorItem];
+ auto item=[app addItemWithTitle:@"Field Guide…" action:@selector(menuAction:) keyEquivalent:@","];
+ item.target=self;item.tag=int(A::options);
+ [app addItem:NSMenuItem.separatorItem];
+ [app addItemWithTitle:@"Hide Palo Alto in Autumn" action:@selector(hide:) keyEquivalent:@"h"];
+ [app addItemWithTitle:@"Quit Palo Alto in Autumn" action:@selector(terminate:) keyEquivalent:@"q"];
+ auto acts=@[@[@"Street Map",@(int(A::map)),@"m"],@[@"Walk to Paly or Resume",@(int(A::guide)),@"g"],
+             @[@"Take Photo",@(int(A::shutter)),@"p"],@[@"Photo Journal",@(int(A::book)),@"j"],
+             @[@"Return to University Avenue",@(int(A::reset)),@"r"]];
+ auto playRoot=[bar addItemWithTitle:@"Explore" action:nil keyEquivalent:@""];
+ playRoot.submenu=play;play.title=@"Explore";
+ for(NSArray *act in acts){
+  NSMenuItem* i=[play addItemWithTitle:act[0] action:@selector(menuAction:) keyEquivalent:act[2]];
+  i.tag=[act[1] intValue];i.target=self;
+ }
+ auto wRoot=[bar addItemWithTitle:@"Window" action:nil keyEquivalent:@""];
+ wRoot.submenu=wnd;wnd.title=@"Window";
+ [wnd addItemWithTitle:@"Minimize" action:@selector(performMiniaturize:) keyEquivalent:@""];
+ [wnd addItemWithTitle:@"Zoom" action:@selector(performZoom:) keyEquivalent:@""];
+ [wnd addItemWithTitle:@"Close" action:@selector(performClose:) keyEquivalent:@"w"];
+ [wnd addItemWithTitle:@"Enter Full Screen" action:@selector(toggleFullScreen:) keyEquivalent:@"f"].keyEquivalentModifierMask=NSEventModifierFlagControl|NSEventModifierFlagCommand;
+ NSApp.mainMenu=bar;NSApp.windowsMenu=wnd;
+}
+- (void)failMessage:(NSString*)message{
+ if(testing){fprintf(stderr,"%s\n",message.UTF8String);exitCode=1;}
+ else{
+  auto alert=[NSAlert new];alert.messageText=@"Palo Alto could not start";alert.informativeText=message;[alert runModal];
+ }
+ [NSApp terminate:self];
+}
+- (void)applicationDidFinishLaunching:(NSNotification*)n{
+ @autoreleasepool{
+  NSString* folder=NSBundle.mainBundle.resourcePath;
+  NSArray* args=NSProcessInfo.processInfo.arguments;
+  testing=[args containsObject:@"--self-test"];
+  dev=MTLCreateSystemDefaultDevice();
+  if(!dev||!dev.supportsRaytracing){
+   [self failMessage:@"The native renderer needs a Mac with Metal ray tracing support. You can also open the included HTML edition."];return;
+  }
+  if(testing){
+   NSUInteger idx=[args indexOfObject:@"--self-test"];
+   testRoot=(args.count>idx+1?args[idx+1]:path(NSTemporaryDirectory(),@"AutumnTest"));
+   support=path(testRoot,@"SelfTest");
+   [NSFileManager.defaultManager createDirectoryAtPath:support withIntermediateDirectories:YES attributes:nil error:nil];
+  }else{
+   NSURL* appSupport=[NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory inDomains:NSUserDomainMask].firstObject;
+   support=path(appSupport.path,appName);
+   [self createMenu];
+  }
+  int styles=NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable;
+  NSRect visible=NSScreen.mainScreen.visibleFrame;
+  double w=testing?1140:std::min(1470.,visible.size.width*.906);
+  double h=testing?712:std::min(w*.636,visible.size.height*.866);
+  auto rect=NSMakeRect(0,0,w,h);
+  window=[[NSWindow alloc]initWithContentRect:rect styleMask:styles backing:NSBackingStoreBuffered defer:NO];
+  window.title=appName;window.releasedWhenClosed=NO;window.contentMinSize=NSMakeSize(890,566);
+  window.acceptsMouseMovedEvents=YES;window.delegate=self;window.collectionBehavior=NSWindowCollectionBehaviorFullScreenPrimary;
+  window.appearance=[NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+  window.backgroundColor=ui::ink(0x232a24);
+  NSView* root=[[NSView alloc]initWithFrame:rect];root.wantsLayer=YES;window.contentView=root;
+  view=[[MTKView alloc]initWithFrame:rect device:dev];view.framebufferOnly=NO;
+  view.colorPixelFormat=Screen;view.depthStencilPixelFormat=MTLPixelFormatInvalid;
+  view.paused=YES;view.enableSetNeedsDisplay=NO;view.autoResizeDrawable=YES;
+  view.preferredFramesPerSecond=60;view.autoresizingMask=NSViewWidthSizable|NSViewHeightSizable;
+  view.clearColor=MTLClearColorMake(.17,.18,.146,1);
+  view.colorspace=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+  overlay=[[Viewfinder alloc]initWithFrame:rect];overlay.autoresizingMask=view.autoresizingMask;
+  [root addSubview:view];[root addSubview:overlay];[window makeFirstResponder:overlay];
+  [window center];
+  if(testing){window.alphaValue=.01;[window orderBack:nil];}
+  else{[window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];}
+  slots=dispatch_semaphore_create(3);
+  dispatch_async(dispatch_get_main_queue(),^{
+   if(self->closing)return;
+   try{
+    self->game=std::make_unique<Game>(self->dev,folder,self->support,self->testing);
+    self->game->window=self->window;
+    self->game->audio.setup(folder);
+    self->overlay->g=self->game.get();self->overlay.needsDisplay=YES;
+    self->view.delegate=self;self->view.preferredFramesPerSecond=self->game->cap;
+    self->lastTime=self->fpsStamp=seconds();
+    self->started=true;
+    if(self->testing)[self runChecks];
+    else self->view.paused=NO;
+   }catch(const std::exception& err){[self failMessage:[NSString stringWithUTF8String:err.what()]];}
+  });
+ }
+}
+- (void)windowWillClose:(NSNotification*)note{
+ closing=true;view.paused=YES;
+ if(game){game->lockRequested=false;[overlay updateCapture];}
+}
+- (void)applicationWillTerminate:(NSNotification*)note{
+ closing=true;view.paused=YES;view.delegate=nil;
+ if(game){game->lockRequested=false;[overlay updateCapture];game->save();game->audio.reset();}
+}
+- (void)state:(bool)active{
+ if(!game||testing||closing)return;
+ game->active=active;game->audio.paused=!active;
+ if(!active){game->releaseKeys();game->lockRequested=false;[overlay updateCapture];game->audio.reset();}
+ lastTime=seconds();view.paused=!active;
+}
+- (void)windowDidBecomeKey:(NSNotification*)note{[self state:true];}
+- (void)windowDidResignKey:(NSNotification*)note{[self state:false];}
+- (void)windowWillEnterFullScreen:(NSNotification*)note{if(game){game->lockRequested=false;[overlay updateCapture];}}
+- (void)windowWillExitFullScreen:(NSNotification*)note{[self windowWillEnterFullScreen:note];}
+- (void)mtkView:(MTKView*)v drawableSizeWillChange:(CGSize)s{if(game)game->refresh=true;}
+- (void)drawInMTKView:(MTKView*)v{
+ @autoreleasepool{
+  if(closing||!started)return;
+  try{[self frame];}
+  catch(const std::exception& e){[self failMessage:[NSString stringWithUTF8String:e.what()]];}
+ }
+}
+- (void)completePhoto:(NSDictionary*)item successful:(bool)ok{
+ if(!game||closing)return;
+ auto& g=*game;
+ if(!ok||!g.journal.add(item)){g.notice(@"Couldn’t save the photograph");return;}
+ g.mark=true;
+ int n=(int)g.journal.seen.count;
+ g.notice(n==9&&n!=g.prevCount?@"All nine places photographed  ·  J to view":
+   n!=g.prevCount?[NSString stringWithFormat:@"%@  ·  %d of 9 places",item[@"title"],n]:@"Photo saved  ·  J to view");
+ g.prevCount=n;
+}
+- (void)frame{
+ auto& g=*game;
+ double now=seconds(),dt=testing?1./60.:std::clamp(now-lastTime,.0005,.067);
+ lastTime=now;
+ if(!testing&&view.preferredFramesPerSecond!=g.cap)view.preferredFramesPerSecond=g.cap;
+ g.step(dt);
+ if(g.lockRequested!=g.locked||g.resetInput)[overlay updateCapture];
+ fpsFrames++;
+ if(now-fpsStamp>.48){
+  double speed=fpsFrames/(now-fpsStamp);
+  g.fps=g.fps>0?(g.fps*.4+speed*.6):speed;
+  fpsFrames=0;fpsStamp=now;
+  g.gpuMs=gpuSample.load();
+ }
+ double interval=g.flashUntil>now-.13?.015:g.city.guiding||g.diagnostics?.141:.36;
+ if(g.refresh||now-lastHud>interval){
+  overlay.needsDisplay=YES;g.refresh=false;lastHud=now;
+ }
+ if(g.menu()&&!testing&&now-g.graphicTime<.083)return;
+ auto drawable=view.currentDrawable;
+ if(!drawable){
+  if(testing)throw std::runtime_error("No device drawable for the app test.");
+  return;
+ }
+ auto target=drawable.texture;
+ int w=(int)target.width,h=(int)target.height;
+ if(!w||!h)return;
+ if(dispatch_semaphore_wait(slots,dispatch_time(DISPATCH_TIME_NOW,100*NSEC_PER_MSEC))!=0){g.skipped++;return;}
+ auto& r=g.renderer;
+ g.graphicTime=now;
+ if(!screenTexture||screenTexture.width!=w||screenTexture.height!=h)screenTexture=texture(dev,@"Game view",w,h,Screen);
+ int maxW=r.quality==2?3456:r.quality==1?2432:1680;
+ float ratio=std::min(1.f,maxW/float(w));
+ int rw=std::max(1,int(std::round(w*ratio))),rh=std::max(1,int(std::round(h*ratio)));
+ Cmd cmd=[r.queue commandBuffer];
+ cmd.label=@"Palo Alto";
+ r.render(cmd,screenTexture,g.clock,rw,rh);
+ auto blit=[cmd blitCommandEncoder];
+ [blit copyFromTexture:screenTexture toTexture:target];
+ [blit endEncoding];
+ NSDictionary *item=nil;Buffer shot=nil;NSString* file=nil;
+ if(g.shutter){
+  g.shutter=false;item=g.journal.metadata(g.city,timesOfDay[r.mode].name);
+  shot=Renderer::readPixels(cmd,screenTexture);file=g.journal.file(item[@"name"]);
+ }
+ auto signal=slots;
+ [cmd presentDrawable:drawable];
+ [cmd addCompletedHandler:^(Cmd done){
+  self->gpuSample=(done.GPUEndTime-done.GPUStartTime)*1000;
+  dispatch_semaphore_signal(signal);
+  if(done.error)NSLog(@"Rendering diagnostic %@",done.error);
+  if(shot&&!self->testing){
+   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{@autoreleasepool{
+    bool ok=true;
+    try{writePixels(file,w,h,shot.contents,w*4,false,.973);}catch(...){ok=false;}
+    dispatch_async(dispatch_get_main_queue(),^{[self completePhoto:item successful:ok];});
+   }});
+  }
+ }];
+ [cmd commit];
+ if(testing){
+  [cmd waitUntilCompleted];
+  if(cmd.error)fail(cmd.error.localizedDescription);
+  if(shot){writePixels(file,w,h,shot.contents,w*4,false,.973);[self completePhoto:item successful:true];}
+ }
+ ++frameNumber;
+ if(frameNumber==1){
+  g.city.async();
+  g.lessonUntil=seconds()+12;
+  lastTime=fpsStamp=seconds();fpsFrames=0;
+ }
+}
+// Verification captures only the app's own drawing surface. No system screenshot.
+- (void)capture:(NSString*)name{
+ auto& g=*game;auto r=screenTexture;int w=(int)r.width,h=(int)r.height;
+ auto cmd=[g.renderer.queue commandBuffer];auto pixels=Renderer::readPixels(cmd,r);
+ [cmd commit];[cmd waitUntilCompleted];
+ auto space=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+ auto bitmap=CGBitmapContextCreate(pixels.contents,w,h,8,w*4,space,int(kCGImageAlphaNoneSkipFirst)|kCGBitmapByteOrder32Little);
+ CGRect b=overlay.bounds;
+ CGContextTranslateCTM(bitmap,0,h);CGContextScaleCTM(bitmap,w/b.size.width,-h/b.size.height);
+ [NSGraphicsContext saveGraphicsState];
+ NSGraphicsContext.currentContext=[NSGraphicsContext graphicsContextWithCGContext:bitmap flipped:YES];
+ ui::Hud(g,b,NSMakePoint(-999,-999)).draw();
+ [NSGraphicsContext restoreGraphicsState];
+ CGContextRelease(bitmap);CGColorSpaceRelease(space);
+ writePixels(path(testRoot,[name stringByAppendingString:@".png"]),w,h,pixels.contents,w*4);
+}
+- (void)runChecks{
+ auto& g=*game;auto& c=g.city;
+ auto require=[](bool b,const char* msg){if(!b)throw std::runtime_error(msg);};
+ auto key=[&](int k,bool down=true){
+  auto e=[NSEvent keyEventWithType:down?NSEventTypeKeyDown:NSEventTypeKeyUp location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"" charactersIgnoringModifiers:@"" isARepeat:NO keyCode:k];
+  if(down)[overlay keyDown:e];else [overlay keyUp:e];
+ };
+ auto tap=[&](int k){key(k);key(k,false);};
+ auto advance=[&](int count){for(int i=0;i<count;i++){@autoreleasepool{[self frame];}}};
+ auto press=[&](A action,int i=0){
+  if(g.controls.empty())throw std::runtime_error("No controls.");
+  auto find=[&]()->Button{
+   for(auto& b:g.controls)if(b.key==action&&b.tag==i)return b;
+   throw std::runtime_error("No such button on current screen");
+  };
+  auto item=find();
+  auto point=[overlay convertPoint:ui::pt(ui::mx(item.rect),ui::my(item.rect)) toView:nil];
+  auto e=[NSEvent mouseEventWithType:NSEventTypeLeftMouseDown location:point modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:.8];
+  [overlay mouseDown:e];[overlay mouseUp:e];
+ };
+ advance(15);[self capture:@"Launch"];
+ double pos=c.p.x;key(13);advance(18);key(13,false);
+ require(c.p.x>pos+.22,"W did not move forward.");
+ tap(11);require(g.bike,"Bike binding");tap(11);
+ tap(46);advance(2);[self capture:@"Map"];require(g.page==P::map,"Map key");
+ press(A::select,8);advance(1);[self capture:@"ToPaly"];
+ press(A::jump);advance(15);
+ require(c.p.x< -480&&c.p.z>940,"Arrival at Paly");[self capture:@"Tower"];
+ tap(8);advance(2);tap(24);advance(8);require(g.camera&&g.zoomLevel==2,"Camera zoom");
+ int count=(int)g.journal.entries.count;tap(49);advance(2);
+ require(g.journal.entries.count==count+1,"Photo saved");
+ tap(38);advance(1);[self capture:@"Journal"];
+ press(A::open);advance(1);require(g.page==P::photo,"Open individual photo");
+ tap(53);tap(53);if(g.camera)tap(8);
+ tap(44);advance(1);[self capture:@"Guide"];
+ press(A::graphics,1);advance(1);require(g.renderer.quality==1,"Graphics selector");
+ [self capture:@"Options"];press(A::reset);advance(4);
+ tap(5);require(c.guiding,"Guide did not start on G.");
+ advance(6);tap(5);require(!c.guiding&&c.goal==8,"Guide pause");
+ tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
+ require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
+ advance(12);[self capture:@"NoHud"];
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ [NSApp terminate:self];
+}
+@end
+
+int main(int argc,const char** argv){
+ @autoreleasepool{
+  auto app=NSApplication.sharedApplication;
+  bool testing=[NSProcessInfo.processInfo.arguments containsObject:@"--self-test"];
+  [app setActivationPolicy:testing?NSApplicationActivationPolicyAccessory:NSApplicationActivationPolicyRegular];
+  Autumn* delegate=[Autumn new];app.delegate=delegate;
+  [app run];
+  (void)delegate;
+ }
+ return exitCode;
+}

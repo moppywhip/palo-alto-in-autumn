@@ -1,0 +1,54 @@
+"""Build a native, self-contained Apple Silicon application. Requires the command line
+tools for macOS, Python 3, Node, esbuild and @napi-rs/canvas for map/sign layout."""
+from pathlib import Path
+import os,sys,subprocess,shutil,plistlib
+os.chdir(Path(__file__).resolve().parent.parent)
+def run(*args):
+ subprocess.run(list(map(str,args)),check=True)
+def find_tool(name):
+ binary=os.environ.get('ESBUILD_BINARY_PATH') or next((p for p in (Path('vendor/package/bin')/name,Path('node_modules/.bin')/name) if p.is_file()),None) or shutil.which(name)
+ if not binary:raise SystemExit('Run npm install first.')
+ return binary
+def stage(rebake):
+ ready=Path('build/ready')
+ ready.mkdir(parents=True,exist_ok=True)
+ run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
+ if rebake or not (ready/'ambient.png').exists():run('node','mac/print.mjs')
+ if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
+ for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp')):
+  shutil.copyfile(file,ready/file.name)
+ return ready
+def package(directory,ready,compile=True):
+ name='Palo Alto in Autumn'
+ app=directory/(name+'.app')
+ root=app/'Contents'
+ resources=root/'Resources'
+ mac=root/'MacOS'
+ resources.mkdir(parents=True,exist_ok=True);mac.mkdir(exist_ok=True)
+ plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
+  CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
+  CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='1.0',CFBundleVersion='1',
+  LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
+  LSApplicationCategoryType='public.app-category.adventure-games',
+  NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')
+ (root/'Info.plist').write_bytes(plistlib.dumps(plist))
+ for f in ready.iterdir():
+  if f.is_file() and not f.name.startswith('.'):shutil.copyfile(f,resources/f.name)
+ notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
+ if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
+ for folder in ('package','fraunces','yellowtail','dm-sans','oswald'):
+  notices+='\n\n'+(Path('vendor')/folder/'LICENSE').read_text()
+ (resources/'Credits.txt').write_text(notices)
+ if compile:run('sh','mac/compile','mac/Main.mm','-o','build/Autumn')
+ shutil.copy('build/Autumn',mac/'Autumn.new')
+ (mac/'Autumn.new').replace(mac/'Autumn')
+ run('codesign','--sign','-','--force','--timestamp=none',app)
+ run('codesign','--verify','--deep','--strict',app)
+ print('Built',app.resolve(),flush=True)
+ return app
+if __name__=='__main__':
+ ready=stage('--quick' not in sys.argv)
+ if '--assets' not in sys.argv:
+  app=package(Path('../outputs' if '--release' in sys.argv else 'build'),ready,'--skip-compile' not in sys.argv)
+  if '--zip' in sys.argv:run('ditto','-c','-k','--keepParent','--norsrc',app,app.with_suffix('.zip'))

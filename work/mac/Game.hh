@@ -1,0 +1,244 @@
+#pragma once
+#include "Renderer.hh"
+#include "Audio.hh"
+#include "Journal.hh"
+#include <bitset>
+#import <GameController/GameController.h>
+enum class Page {street,map,journal,places,photo,guide,about};
+enum class Action {
+ none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
+ route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
+ nextPage,prevPage,viewSpot,rideTo,weather,lock,framerate,wind
+};
+struct Button {
+ NSRect rect;Action key;int tag=0;NSString* tip=nil;
+};
+struct Game {
+ NSString* base,*root;
+ City city;Renderer renderer;Audio audio;Journal journal;
+ NSImage* paper=nil;
+ NSArray *labels,*walkLine;
+ NSWindow* window=nil;
+ Page page=Page::street;
+ std::bitset<128> keyboard;
+ bool bike=false,steady=false,hide=false,camera=false,shift=false,locked=false,shutter=false;
+ bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
+ int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
+ int zoomLevel=1;
+ float fov=60,lookX=0,lookY=0;
+ float3 marker={};
+ float centerX=0,centerZ=0,mapZoom=1;
+ float clock=5.f,elapsed=0.f,guideIntro=0;
+ double graphicTime=0,gpuMs=0,fps=0,flashUntil=0,toastUntil=0,lessonUntil=0,changed=0;
+ NSString *toastText=nil;
+ int skipped=0;
+ float movePadX=0,movePadZ=0,lookPadX=0,lookPadY=0;
+ bool padRun=false,usingPad=false;
+ uint32_t padKeys=0;
+ NSRect mapFrame={};
+ vector<Button> controls;
+ NSArray* placeFilters=nil;
+ static constexpr float lens[6]={.74f,1.f,1.5f,2.f,3.f,5.f};
+ Game(GPU device,NSString* folder,NSString* saves,bool testing=false):
+  base(folder),root(saves),city(device,folder),renderer(device,city),journal(saves),test(testing){
+  audio.silent=testing;
+  NSDictionary* guide=parseJSON(readFile(folder,@"guide.json"));
+  labels=guide[@"lines"];walkLine=guide[@"walk"];
+  paper=[[NSImage alloc] initWithContentsOfFile:path(folder,@"paper.png")];
+  if(!testing)readSettings();
+  city.p.fov=fov;
+  city.go(0);
+  clock=5.f;
+  prevCount=(int)journal.seen.count;
+  lessonUntil=seconds()+13;
+  resetMap();
+  changed=seconds();
+ }
+ void readSettings(){
+  NSDictionary* p=[NSDictionary dictionaryWithContentsOfFile:path(root,@"Preferences.plist")];if(!p)return;
+  renderer.light([p[@"light"] intValue]&3);
+  renderer.setQuality(std::clamp([p[@"quality"] intValue],0,2));
+  if(p[@"fov"])fov=std::clamp([p[@"fov"] floatValue],46.f,86.f);
+  steady=[p[@"steady"] boolValue];
+  audio.muted=[p[@"muted"] boolValue];
+  if(p[@"vol"])audio.volume=sat([p[@"vol"] floatValue]);
+  if(p[@"pace"])pace=std::clamp([p[@"pace"] intValue],0,2);
+  if(p[@"hz"])cap=[p[@"hz"] intValue]==120?120:60;
+ }
+ void save(){
+  if(test)return;
+  [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"fov":@(fov),@"steady":@(steady),@"muted":@(audio.muted),
+     @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
+ }
+ void resetMap(){mapZoom=1;centerX=0;centerZ=462;}
+ void notice(NSString* s,double duration=2.67){
+  toastText=s;toastUntil=seconds()+duration;refresh=true;
+ }
+ void releaseKeys(){keyboard.reset();shift=false;lookX=lookY=0;movePadX=movePadZ=lookPadX=lookPadY=0;}
+ void panel(Page next){
+  page=next;refresh=true;resetInput=true;releaseKeys();
+  if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
+  if(page==Page::map){destination=city.goal>=0?city.goal:8;resetMap();}
+  if(page==Page::journal){photoPage=0;mark=false;}
+ }
+ bool menu()const{return page!=Page::street;}
+ float desiredFov()const{
+  if(!camera)return fov;
+  return atan(tanf(radians(60)*.5f)/lens[zoomLevel])*114.59156f;
+ }
+ void cameraMode(bool value){
+  camera=value;lessonUntil=0;lockRequested=false;
+  if(value)zoomLevel=1;
+  refresh=true;
+ }
+ void go(int i){
+  if(i<0||i>=city.places.count)return;
+  city.go(i);renderer.invalidate();camera=false;
+  city.p.fov=fov;
+  destination=i;panel(Page::street);hide=false;
+  notice(city.places[i][@"name"]);
+ }
+ void walk(int i){
+  destination=i;panel(Page::street);camera=false;hide=false;
+  int result=city.guide(i);
+  if(result==0)notice(@"Move onto the sidewalk to start the walk");
+  else if(result==2)notice(@"Paused  ·  G resumes the walk");
+  else{notice([NSString stringWithFormat:@"To %@  ·  Drag to look around",city.places[i][@"short"]],3.04);guideIntro=elapsed;}
+ }
+ void zoom(float factor,float dx=0,float dz=0){
+  float fit=std::min((float)mapFrame.size.width/1163,(float)mapFrame.size.height/1265);
+  if(fit<.001f)return;
+  float s=1/(fit*mapZoom);
+  mapZoom=std::clamp(mapZoom*factor,.72f,14.f);
+  float next=1/(fit*mapZoom);
+  centerX=std::clamp(centerX+dx*(s-next),-584.f,884.f);centerZ=std::clamp(centerZ+dz*(s-next),-344.f,1453.f);
+  refresh=true;
+ }
+ float scale()const{return mapZoom*std::min((float)mapFrame.size.width/1163,(float)mapFrame.size.height/1265);}
+ void action(Action key,int tag=0){
+  using A=Action;using P=Page;
+  refresh=true;lessonUntil=0;
+  switch(key){
+   case A::back:
+    if(page==P::photo)panel(P::journal);
+    else if(page==P::about)panel(P::guide);
+    else if(menu())panel(P::street);
+    else if(locked||lockRequested)lockRequested=false;
+    else if(camera)cameraMode(false);
+    else if(hide)hide=false;
+    else panel(P::guide);
+    break;
+   case A::map:panel(page==P::map?P::street:P::map);break;
+   case A::book:panel(page==P::journal||page==P::places||page==P::photo?P::street:P::journal);break;
+   case A::options:panel(page==P::guide||page==P::about?P::street:P::guide);break;
+   case A::credits:panel(P::about);break;
+   case A::guide:walk(city.goal>=0?city.goal:8);break;
+   case A::cancel:city.stop();notice(@"Free walk");break;
+   case A::bike:bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
+   case A::zoomIn:case A::zoomOut:
+    if(page==P::map){zoom(key==A::zoomIn?1.42f:1/1.42f);break;}
+    if(menu())break;
+    if(!camera)cameraMode(true);
+    zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
+   case A::camera:if(!menu())cameraMode(!camera);break;
+   case A::shutter:
+    if(menu())break;
+    shutter=true;audio.click();flashUntil=seconds()+.214;break;
+   case A::mute:audio.muted=!audio.muted;if(!audio.muted&&audio.volume<=.01f)audio.volume=.66f;audio.reset();save();break;
+   case A::light:case A::time:
+    renderer.light(key==A::light?(renderer.mode+1)%4:tag&3);
+    if(!menu())notice(timesOfDay[renderer.mode].name,1.46);
+    save();break;
+   case A::fullscreen:lockRequested=false;[window toggleFullScreen:nil];break;
+   case A::hide:hide=!hide;toastUntil=0;break;
+   case A::steady:steady=tag;save();break;
+   case A::photos:panel(P::journal);break;
+   case A::places:panel(P::places);break;
+   case A::route:walk(destination);break;
+   case A::jump:go(destination);break;
+   case A::select:{
+    destination=tag;
+    float px=[city.places[tag][@"x"] floatValue],pz=[city.places[tag][@"z"] floatValue];
+    if(fabsf(px-centerX)*scale()>mapFrame.size.width*.46f||fabsf(pz-centerZ)*scale()>mapFrame.size.height*.41f){centerX=px;centerZ=pz;}
+    break;
+   }
+   case A::viewSpot:panel(P::map);destination=tag;break;
+   case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=3.4;break;
+   case A::fit:resetMap();break;
+   case A::mapIn:zoom(1.442f);break;
+   case A::mapOut:zoom(1/1.442f);break;
+   case A::open:
+    if(tag>=0&&tag<journal.entries.count){journal.selected=journal.entries[tag][@"name"];panel(P::photo);}
+    break;
+   case A::share:if(!test)journal.saveAs();break;
+   case A::trash:if(!test&&journal.remove())panel(P::journal);break;
+   case A::reveal:
+    if(!test)[NSWorkspace.sharedWorkspace openURL:[NSURL fileURLWithPath:journal.folder]];break;
+   case A::prevPage:photoPage=std::max(0,photoPage-1);break;
+   case A::nextPage:if((photoPage+1)*6<journal.entries.count)photoPage++;break;
+   case A::pace:pace=tag;save();break;
+   case A::graphics:renderer.setQuality(tag);save();break;
+   case A::framerate:cap=tag;save();break;
+   case A::performance:diagnostics=tag;break;
+   case A::angle:fov=std::clamp(fov+tag,46.f,86.f);save();break;
+   case A::vol:audio.volume=sat(audio.volume+.1f*tag);audio.muted=audio.volume<.02f;audio.reset();save();break;
+   case A::reset:bike=false;go(0);lessonUntil=seconds()+9;break;
+   case A::lock:if(!menu()){lockRequested=!lockRequested;if(lockRequested)notice(@"Mouse look  ·  Esc to release",1.96);}break;
+   default:break;
+  }
+ }
+ void pad(float dt){
+  movePadX=movePadZ=lookPadX=lookPadY=0;padRun=false;
+  auto controller=GCController.current.extendedGamepad;
+  if(!controller)return;
+  auto stick=[](float x){return std::copysign(sat((fabsf(x)-.135f)/.865f),x);};
+  movePadX=stick(controller.leftThumbstick.xAxis.value);
+  movePadZ=stick(controller.leftThumbstick.yAxis.value);
+  lookPadX=stick(controller.rightThumbstick.xAxis.value);
+  lookPadY=stick(controller.rightThumbstick.yAxis.value);
+  padRun=controller.leftTrigger.isPressed||controller.leftThumbstickButton.isPressed;
+  usingPad=usingPad||movePadX||movePadZ||lookPadX||lookPadY;
+  uint32_t bits=0;int i=0;
+  auto one=[&](bool held,Action a,int tag=0){
+   uint32_t mask=1<<i++;if(!held)return;
+   bits|=mask;
+   if(!(mask&padKeys))action(a,tag);
+  };
+  one(controller.buttonMenu.isPressed,Action::map);
+  one(controller.buttonB.isPressed,Action::back);
+  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:Action::guide);
+  one(controller.buttonX.isPressed,page==Page::map?Action::route:Action::bike);
+  one(controller.buttonY.isPressed,Action::camera);
+  one(controller.rightTrigger.isPressed,Action::shutter);
+  one(controller.rightShoulder.isPressed,Action::light);
+  one(controller.leftShoulder.isPressed,Action::book);
+  one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,(destination+8)%9);
+  one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,(destination+1)%9);
+  padKeys=bits;
+ }
+ void step(float dt){
+  if(!active&&!test)return;
+  pad(dt);
+  if(menu()){audio.update(city,bike,true);return;}
+  auto key=[&](int v){return float(keyboard[v]);};
+  float x=key(2)-key(0)+movePadX,z=key(13)+key(126)-key(1)-key(125)+movePadZ;
+  float len=std::max(1.f,hypotf(x,z));
+  float da=lookX+((key(124)-key(123))*1.756f+lookPadX*2.2f)*dt;
+  float db=lookY+((key(15)-key(9))*1.214f+lookPadY*1.77f)*dt;
+  lookX=lookY=0;
+  float rate=camera?sat(1.17f/lens[zoomLevel]):1.f;
+  city.p.fov+=(desiredFov()-city.p.fov)*(1-expf(-dt*18));
+  int flags=bike+2*steady+4*(shift||padRun)+8*camera;
+  auto& p=city.p;
+  int oldsubject=city.subject,oldgoal=city.goal;
+  NSString* where=city.where;
+  city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
+  if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.places[city.arrival][@"name"]],4.4);
+  if(city.notice.length)notice(city.notice);
+  if(oldsubject!=city.subject||oldgoal!=city.goal||![where isEqualToString:city.where])refresh=true;
+  if(x||z||da||db)changed=seconds();
+  if((x||z)&&lessonUntil>0)lessonUntil=std::min(lessonUntil,seconds()+2.9);
+  audio.update(city,bike,false);
+  elapsed+=dt;clock+=dt;renderer.wind=!steady;
+ }
+};

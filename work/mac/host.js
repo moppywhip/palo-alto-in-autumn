@@ -37,7 +37,7 @@ function scene(json,marks){
    walker.bike=!!(flags&1);walker.steady=!!(flags&2);walker.p.fov=fov
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
    const p=walker.p,T=walker.trail,L=walker.shot
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?places.indexOf(T.goal):-1,walker.guiding,places.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut]
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?places.indexOf(T.goal):-1,walker.guiding,places.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z)]
   }
  }
  return obj

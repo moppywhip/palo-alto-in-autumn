@@ -1,0 +1,83 @@
+#pragma once
+#include "Support.hh"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+// Each print and metadata file are independent. Clearing a journal item moves
+// just that print to the Trash. The journal never contacts an online service.
+struct Journal {
+ NSString *folder;
+ NSMutableArray<NSDictionary*> *entries=[NSMutableArray array];
+ NSMutableIndexSet *seen=[NSMutableIndexSet indexSet];
+ NSCache *images=[NSCache new];
+ NSString *selected=nil;
+ Journal(NSString* root){
+  auto file=NSFileManager.defaultManager;
+  folder=path(root,@"Photos");
+  NSError* e=nil;
+  [file createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:&e];
+  if(e)NSLog(@"Photo storage unavailable %@",e);
+  NSArray* names=[[file contentsOfDirectoryAtPath:folder error:nil] sortedArrayUsingSelector:@selector(compare:)];
+  for(NSString* name in names.reverseObjectEnumerator){
+   if(![name.pathExtension isEqualToString:@"plist"])continue;
+   auto item=[NSDictionary dictionaryWithContentsOfFile:path(folder,name)];
+   if(item&&item[@"name"]&&[file fileExistsAtPath:path(folder,item[@"name"])])[entries addObject:item];
+  }
+  images.countLimit=24;count();
+ }
+ void count(){
+  [seen removeAllIndexes];
+  for(NSDictionary* entry in entries)if([entry[@"id"] intValue]>=0)[seen addIndex:[entry[@"id"] intValue]];
+ }
+ NSString* file(NSString* name){return path(folder,name);}
+ NSString* sidecar(NSString* name){return file([name.stringByDeletingPathExtension stringByAppendingPathExtension:@"plist"]);}
+ NSDictionary* selection(){
+  for(NSDictionary* e in entries)if([selected isEqualToString:e[@"name"]])return e;
+  return nil;
+ }
+ NSImage* photo(NSString* name,bool full=false){
+  if(!name)return nil;
+  NSString* key=full?name:[name stringByAppendingString:@"-mini"];
+  NSImage* img=[images objectForKey:key];
+  if(img)return img;
+  auto url=[NSURL fileURLWithPath:file(name)];
+  auto src=CGImageSourceCreateWithURL((__bridge CFURLRef)url,nullptr);
+  if(!src)return nil;
+  auto opt=@{(__bridge NSString*)kCGImageSourceCreateThumbnailFromImageAlways:@YES,
+              (__bridge NSString*)kCGImageSourceThumbnailMaxPixelSize:full?@2560:@608,
+              (__bridge NSString*)kCGImageSourceCreateThumbnailWithTransform:@YES};
+  auto decoded=CGImageSourceCreateThumbnailAtIndex(src,0,(__bridge CFDictionaryRef)opt);
+  CFRelease(src);if(!decoded)return nil;
+  img=[[NSImage alloc]initWithCGImage:decoded size:NSZeroSize];CGImageRelease(decoded);
+  if(img)[images setObject:img forKey:key];return img;
+ }
+ NSDictionary* metadata(City& c,NSString* time){
+  NSString* where=c.subject>=0?c.places[c.subject][@"name"]:c.where;
+  NSString* name=[NSString stringWithFormat:@"Palo Alto %.0f.jpg",NSDate.date.timeIntervalSince1970*1000];
+  return @{@"name":name,@"id":@(c.subject),@"title":where,@"time":time,@"date":NSDate.date,
+           @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.p.a),@"b":@(c.p.b),@"fov":@(c.p.fov)};
+ }
+ bool add(NSDictionary* entry){
+  NSString* name=entry[@"name"];
+  if(![entry writeToFile:sidecar(name) atomically:YES])return false;
+  [entries insertObject:entry atIndex:0];count();return true;
+ }
+ void saveAs(){
+  if(!selected)return;
+  auto dialog=[NSSavePanel savePanel];dialog.allowedContentTypes=@[UTTypeJPEG];
+  dialog.nameFieldStringValue=[NSString stringWithFormat:@"%@ · %@.jpg",selection()[@"title"],selection()[@"time"]];
+  if([dialog runModal]==NSModalResponseOK){
+   auto data=[NSData dataWithContentsOfFile:file(selected)];NSError* err=nil;
+   if(![data writeToURL:dialog.URL options:NSDataWritingAtomic error:&err])[NSApp presentError:err];
+  }
+ }
+ bool remove(){
+  if(!selected)return false;
+  auto alert=[NSAlert new];alert.messageText=@"Move this photo to the Trash?";
+  alert.informativeText=@"You can restore the image from the Trash in Finder.";
+  [alert addButtonWithTitle:@"Cancel"];[alert addButtonWithTitle:@"Move to Trash"];
+  if([alert runModal]!=NSAlertSecondButtonReturn)return false;
+  NSError* e=nil;auto mgr=NSFileManager.defaultManager;
+  if(![mgr trashItemAtURL:[NSURL fileURLWithPath:file(selected)] resultingItemURL:nil error:&e]){[NSApp presentError:e];return false;}
+  [mgr trashItemAtURL:[NSURL fileURLWithPath:sidecar(selected)] resultingItemURL:nil error:nil];
+  [entries removeObject:selection()];[images removeAllObjects];selected=nil;count();return true;
+ }
+};

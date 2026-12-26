@@ -1,0 +1,68 @@
+import {limits} from './grounding.js'
+import {railCenter} from './under.js'
+import {TAU,sin,cos,hypot,abs} from './palette.js'
+export const mapSheet=[-704,-448,1792,2048]
+export const streetNames=[
+ ['University Ave',306,0,0,0],['Lytton Ave',204,-142,0,.51],['Hamilton Ave',302,142,0,.45],
+ ['Forest Ave',267,283,0,.41],['Homer Ave',260,423,0,.54],['Channing Ave',408,562,0,.41],
+ ['Addison Ave',111,703,0,.53],['Lincoln Ave',420,843,0,.49],['Kingsley Ave',233,984,0,.47],
+ ['Churchill Ave',-66,1404,0,.54],['Everett Ave',252,-283,0,.56],
+ ['Emerson St',0,618,-1.571,.81],['High St',-85,307,-1.571,.82],
+ ['Bryant St',170.7,324,-1.571,.87],['Bryant St',170.7,1093,-1.571,.82],
+ ['Waverley St',341.5,825,-1.571,.82],['Cowper St',512.7,345,-1.571,.64],
+ ['Webster St',683,689,-1.571,.78],['Ramona St',85,109,-1.571,1.55],
+ ['Embarcadero Rd',-89,977,.564,.42],['El Camino Real',-359,531,-1.571,.36],
+ ['CALTRAIN',railCenter,314,-1.571,.3],['DOWNTOWN',250,209,0,0,1],
+ ['PROFESSORVILLE',359,898,0,0,1],['PALY',-447,1061,0,0,1],
+ ['STANFORD',-516,343,0,.34,1],['HERITAGE PARK',262,489,0,.97,1]
+]
+export function baseMap(ctx,data){
+ const [x,z,w,h]=mapSheet
+ const scale=ctx.canvas.width/w
+ ctx.save()
+ ctx.setTransform(scale,0,0,scale,-x*scale,-z*scale)
+ ctx.fillStyle='#e9e4d5'
+ ctx.fillRect(x,z,w,h)
+ const poly=p=>{ctx.moveTo(p[0],p[1]);for(let j=2;j<p.length;j+=2)ctx.lineTo(p[j],p[j+1]);ctx.closePath()}
+ const path=(p,c,width)=>{
+  ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(p[0],p[1])
+  for(let j=2;j<p.length;j+=2)ctx.lineTo(p[j],p[j+1])
+  ctx.stroke()
+ }
+ for(let [kind,...rings]of data.s){
+  ctx.fillStyle=['#e6e6ce','#fffdf5','#f1ecdd','#f2e5ce','#edc5a6','#e4e0d5','#e9e4d9','#becfaa','#b9d2b9'][kind]
+  ctx.beginPath();rings.forEach(poly);ctx.fill('evenodd')
+ }
+ ctx.fillStyle='#b3cba180';ctx.fillRect(179,429,155,65)
+ for(let [a,b,t,,r] of data.t){
+  ctx.beginPath();ctx.arc(a,b,r*.93,0,TAU)
+  ctx.fillStyle=t===0||t===2?'#d69f4f46':(t===1||t===6)?'#d7896656':'#8194584d';ctx.fill()
+ }
+ for(let rec of data.b){
+  ctx.beginPath();poly(rec[4]);ctx.fillStyle=rec[1]===2?'#d8b995':rec[1]===3?'#c4afa2':'#d5c9b8'
+  ctx.fill()
+ }
+ const line=[railCenter,z,railCenter,z+h]
+ path(line,'#c8bdb2',13)
+ path(line,'#9c8f7d',5)
+ ctx.setLineDash([5,5]);path(line,'#fbf4e1',2.7);ctx.setLineDash([])
+ for(let [name,hw,,,k,,p] of data.r)if(name==='University Avenue'||name==='Embarcadero Road'){
+  path(p,'#f0ce8d',hw*1.84)
+  path(p,'#fee3ab',hw*1.51)
+ }
+ ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);ctx.rect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1]);ctx.fill('evenodd')
+ ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.strokeRect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1])
+ ctx.restore()
+}
+// Pins separate at small scales and drift back to their street coordinates when zoomed.
+export function pins(places,project,radius=15){
+ const p=places.map(({x,z})=>{let [a,b]=project(x,z);return [a,b,a,b]})
+ for(let j=0;j<12;j++)for(let k=0;k<p.length;k++)for(let v=k+1;v<p.length;v++){
+  const dx=p[k][0]-p[v][0],dz=p[k][1]-p[v][1],d=hypot(dx,dz)
+  if(d<radius*2.22){
+   const t=(radius*2.22-d)*.5/(d||1)
+   p[k][0]+=dx*t;p[k][1]+=dz*t;p[v][0]-=dx*t;p[v][1]-=dz*t
+  }
+ }
+ return p
+}

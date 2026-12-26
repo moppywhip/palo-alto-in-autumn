@@ -1,0 +1,29 @@
+#include "../mac/Hud.hh"
+static void draw(Game& g,int w,int h,NSString* name){
+ @autoreleasepool{
+  auto img=[[NSBitmapImageRep alloc]initWithBitmapDataPlanes:nullptr pixelsWide:w pixelsHigh:h bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:0 bitsPerPixel:0];
+  auto context=[NSGraphicsContext graphicsContextWithBitmapImageRep:img];
+  [NSGraphicsContext saveGraphicsState];
+  NSGraphicsContext.currentContext=[NSGraphicsContext graphicsContextWithCGContext:context.CGContext flipped:YES];
+  NSRect view=ui::box(0,0,w,h);
+  auto trans=[NSAffineTransform transform];[trans translateXBy:0 yBy:h];[trans scaleXBy:1 yBy:-1];[trans concat];
+  ui::image([[NSImage alloc]initWithContentsOfFile:@"test/preflight.png"],view,true);
+  ui::Hud(g,view,ui::pt(-100,-100)).draw();
+  [NSGraphicsContext restoreGraphicsState];
+  [[img representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:path(@"test",[name stringByAppendingString:@".png"]) atomically:YES];
+ }
+}
+int main(){
+ @autoreleasepool{
+  [NSApplication sharedApplication];
+  GPU d=MTLCreateSystemDefaultDevice();
+  if(!d)return 2;
+  Game g(d,@"build/ready",@"build/temporary",true);
+  draw(g,1440,900,@"hud");
+  g.action(Action::map);draw(g,1440,900,@"hudMap");
+  g.action(Action::book);draw(g,1100,692,@"hudBook");
+  g.action(Action::places);draw(g,931,600,@"hudPlaces");
+  g.action(Action::options);draw(g,1120,700,@"hudGuide");
+  g.action(Action::back);g.action(Action::camera);draw(g,1280,800,@"hudCamera");
+ }
+}
