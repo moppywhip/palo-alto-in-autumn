@@ -1,3 +1,4 @@
+import {decker} from './deckeroak.js'
 import {woolworth} from './university352.js'
 import {artsy} from './university300.js'
 import {lunch} from './university318.js'
@@ -27,6 +28,7 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===59390)return decker(b,record,level)
  if(id===59386)return woolworth(b,record,level)
  if(id===64450)return artsy(b,record,level)
  if(id===59383)return lunch(b,record,level)

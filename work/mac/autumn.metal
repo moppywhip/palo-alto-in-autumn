@@ -220,6 +220,32 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   half4 ink=signs.sample(card,uv);
   if(ink.a<.33h)discard_fragment();
   base*=unpremul(ink);
+ }else if(m==5&&abs(n.y)<.78f){
+  // Continue a running bond across separate piers and spandrels. World
+  // space also keeps coursing at the same height as the LOD changes.
+  float2 t=float2(n.z,-n.x);
+  float2 u=float2(dot(p.xz,t),p.y)*float2(4.59f,13.12f);
+  float2 dx=dfdx(u),dy=dfdy(u);
+  float2 fw=max(.0004f,abs(dx)+abs(dy));
+  float3 body=float3(maps.sample(tile,u/float2(9.f,24.f),5).rgb)*1.26f;
+  float k=1.f-smoothstep(.47f,1.1f,max(fw.x,fw.y));
+  float2 e=u+float2(.5f*fmod(floor(u.y),2.f),0.f);
+  float firing=hash(floor(e));
+  float2 d=(fract(e)-.5f);
+  float2 e1=(.5f-abs(d))*float2(.218f,.0762f);
+  float2 aa=.0008f+fw*float2(.107f,.0378f);
+  float2 mixCell=1.f-smoothstep(.0044f-aa,.0044f+aa,e1);
+  float mortar=max(mixCell.x,mixCell.y);
+  float3 joint=mix(base,float3(luma(base)),.787f)*1.11f;
+  float density=(.876f+.212f*firing);
+  float3 clay=base*(.87f+body*.13f)*density;
+  clay*=float3(.962f+.086f*firing,1.f,1.066f-.123f*firing);
+  float grit=noise(p.xz*319.f+p.y*336.f);
+  base=mix(base*body,mix(clay,joint,mortar),k)*(.93f+.14f*grit);
+  float2 bevel=max(0.f,1.f-abs(.0061f-e1)/(.0023f+aa))*sign(d);
+  bevel*=k*.234f/(1.f+80.f*aa);
+  n=normalize(n+float3(t.x*bevel.x,bevel.y,t.y*bevel.x));
+  base*=1.f-.116f*k*mortar;
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
   base*=tex*1.257f;
