@@ -111,7 +111,7 @@ export function course(q,x,y,z,w,c,steps,m=M.STONE){
  for(let [dy,h,d,scale=1]of steps)q.box(x,y+dy,z+d*.5,w,h,d,tint(c,scale),m,61)
 }
 export function archBand(f,x,y,z,w,rise,thickness,color,m,lv,n=27,bricks=false){
- let span=w/2,r=(rise*rise+span*span)/(2*rise),a=Math.asin(span/r),base=y+rise-r
+ let span=w/2,r=(rise*rise+span*span)/(2*rise),a=Math.asin(Math.min(1,span/r)),base=y+rise-r
  let p=(i,k,depth=0)=>f.p(x+(r+k)*sin((i*2/n-1)*a),base+(r+k)*cos((i*2/n-1)*a),z+depth)
  let R=rng(x+y)
  if(lv===0)n=7
