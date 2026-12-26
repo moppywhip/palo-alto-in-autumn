@@ -1,3 +1,4 @@
+import {lytton} from "./aquarius.js"
 import {hamilton} from "./hamilton.js"
 import {emerson} from "./emerson.js"
 import {theatreRow} from "./theatreRow.js"
@@ -11,6 +12,7 @@ import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ if(lytton[id])return lytton[id](b,record,level)
  if(hamilton[id])return hamilton[id](b,record,level)
  if(emerson[id])return emerson[id](b,record,level)
  if(theatreRow[id])return theatreRow[id](b,record,level)
