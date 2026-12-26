@@ -1,5 +1,6 @@
 import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
+import {stringLights} from './breeze.js'
 import {treeHue} from './forest.js'
 export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153]
 const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780]
@@ -18,6 +19,7 @@ export function curb(b,pts){
 export function treeBase(b,t,level,nav){
  const [x,z,typ,h,rad,dia,k]=t,rand=rng(x*.87-z*1.22),c=treeHue(t)
  if(level<1)return
+ stringLights(b,t,level)
  const f=new Frame(b,x,z)
  let soil=nav.height(x,z)
  const r=max(.27,min(.88,dia*1.29))

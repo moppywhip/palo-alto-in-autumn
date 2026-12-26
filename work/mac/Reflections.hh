@@ -73,7 +73,7 @@ struct Reflections {
    for(size_t i=0;i<m->count;i+=3){
     auto& a=p[ix[i]];
     int mat=a.mat;
-    if(mat==35||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
+    if(mat==35||mat==74||(mat>=69&&mat<=72)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
     if(std::abs(a.x-center.x)>128&&std::abs(b.x-center.x)>128&&std::abs(c.x-center.x)>128)continue;
     if(std::abs(a.z-center.z)>128&&std::abs(b.z-center.z)>128&&std::abs(c.z-center.z)>128)continue;

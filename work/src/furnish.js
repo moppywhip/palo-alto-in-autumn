@@ -182,7 +182,7 @@ function menu(f,l,i){
    c.fillStyle='#ebca76';c.fillRect(29,283,w-58,2)
    textFit(c,'COME IN',99,305,112,15,'Sans',620,'#f5deb5',12)
   })
-  q.b.quad(p(-.234,.217),p(.234,.217),p(.234,1.039),p(-.234,1.039),letters,M.SIGN,null,[0,0,1,1])
+  q.b.quad(p(-.234,.217),p(.234,.217),p(.234,1.039),p(-.234,1.039),letters,M.SIGN,null,art)
  }
  f.pipe([-.289,1.078,0],[.286,1.078,0],.022,silver,M.METAL)
 }

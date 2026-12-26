@@ -68,6 +68,12 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);
   if(m==61&&s.last.y>.5f)c.rgb*=float3(1.78,1.24,1.16);
  }
+ if(s.spin.w==3.f){
+  c.rgb*=s.pigment.rgb;
+  float2 a=float2(cos(s.last.x),sin(s.last.x)),b=float2(cos(s.last.y),sin(s.last.y));
+  p.xy=turn(p.xy,a);n.xy=turn(n.xy,a);
+  p.zy=turn(p.zy,b);n.zy=turn(n.zy,b);
+ }
  float y=p.y;
  p.xz=turn(p.xz,s.spin.xy)*s.center.w;
  n.xz=turn(n.xz,s.spin.xy);
@@ -113,6 +119,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  o.drift=half2(0);
  if(ob.spin.w>=2.f&&f.shake.w>.00001f){
   float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
+  if(ob.spin.w==3.f)travel=ob.flex.xyz*f.shake.w;
   float4 now=f.previous*float4(p,1),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
@@ -128,7 +135,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
 }
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
- if(label(m)||m==62||m==35||m==42||m==43||m==49)discard_fragment();
+ if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49)discard_fragment();
  if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
 }
 
@@ -358,6 +365,10 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=(m-63)%3==phase?base*(3.248f+1.67f*f.mood.z)+.061f:base*.034f+rgb*.032f;
  }
  if(m>=69&&m<=72)rgb=base*(2.913f+f.mood.z);
+ if(m==73){
+  float illumination=smoothstep(.234f,.74f,f.mood.z);
+  rgb=mix(rgb*.575f+.136f*base,base*float3(12.1f,9.78f,6.46f),illumination);
+ }
  if(m==60)rgb=base*(.634f+.19f*shade+2.71f*f.mood.x)+.11f*float3(.51,.51,.52);
  if(m==61)rgb=base*(.55f+.5f*f.mood.x+1.81f*smoothstep(.891f,1.03f,pigment.r));
  if(m==62)rgb*=.74f;
