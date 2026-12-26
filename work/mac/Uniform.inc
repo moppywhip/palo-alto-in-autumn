@@ -1,0 +1,17 @@
+// Shared CPU / Metal layout. Render-space positions are in metres. The camera
+// stores orientation separately to reconstruct world positions at street scale.
+struct Frame {
+ float4x4 clip,previous,lightA,lightB;
+ float4 eyeTime,sun,day,sky,horizon,zenith,fog;
+ float4 forward,right,up;
+ float4 viewRect,proj,texels,mood;
+ float4 sunXY,film,field;
+ float4 pastEye,shake;
+};
+struct Instance {
+ float4 center; // position, width
+ float4 spin;   // cos, sin, height, category
+ float4 pigment;
+ float4 last;
+ float4 flex;
+};

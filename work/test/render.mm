@@ -1,0 +1,61 @@
+#include "../mac/Renderer.hh"
+#include <cstdlib>
+static void report(const Renderer& r,double begin){
+ auto a=r.rays.active;
+ printf("%s, %zu batches, %.3f M faces + %.3f M for shadows, %u RT, %.2fms AS, %.1f MB. %.2f ms init\n",
+ r.dev.name.UTF8String,r.draws,r.triangles*1e-6,r.shadowTriangles*1e-6,a->total,a->buildMs,r.dev.currentAllocatedSize/1e6,1000*(seconds()-begin));
+}
+int main(int argc,char** argv){
+ @autoreleasepool{try{
+  auto start=seconds();
+  auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
+  City city(d,@"build/ready");Renderer r(d,city);
+  int w=1480,h=880,count=13,pace=0;
+  float time=3.11f;
+  for(int i=1;i<argc;i++){
+   const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
+   if(!strcmp(opt,"-size")){w=value();h=value();}
+   else if(!strcmp(opt,"-frames"))count=value();
+   else if(!strcmp(opt,"-time"))time=number();
+   else if(!strcmp(opt,"-q"))r.setQuality(value());
+   else if(!strcmp(opt,"-mode"))r.light(value());
+   else if(!strcmp(opt,"-rt"))r.reflect=value()!=0;
+   else if(!strcmp(opt,"-wind"))r.wind=value()!=0;
+   else if(!strcmp(opt,"-exp"))r.exposure=number();
+   else if(!strcmp(opt,"-fov"))city.p.fov=number();
+   else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
+   else if(!strcmp(opt,"-y"))city.p.y=number();
+   else if(!strcmp(opt,"-view")||!strcmp(opt,"-tunnel")){
+    float x=number(),z=number(),a=number(),b=number();
+    city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
+   }else if(!strcmp(opt,"-walk")){city.guide(8);pace=1;}
+   else if(!strcmp(opt,"-move"))pace=2;
+   else if(!strcmp(opt,"-stop")){pace=0;city.stop();}
+   else if(!strcmp(opt,"-steady"))r.jitter=false;
+   else{
+    @autoreleasepool{
+     NSString* name=[NSString stringWithUTF8String:opt];
+     Texture target=texture(d,@"Screen",w,h,Screen);
+     double total=0,maxTime=0,cpu=0;int samples=0;
+     r.history=false;
+     for(int j=0;j<count;j++){@autoreleasepool{
+      if(pace){time+=1.f/60;city.tick(1.f/60,0,pace==2,0,0,1);}
+      Cmd cmd=[r.queue commandBuffer];auto t=seconds();
+      r.render(cmd,target,time);
+      double dt=(seconds()-t)*1000.;
+      Buffer data=nil;
+      if(j==count-1)data=Renderer::readPixels(cmd,target);
+      [cmd commit];[cmd waitUntilCompleted];
+      if(cmd.error)fail(cmd.error.localizedDescription);
+      auto took=(cmd.GPUEndTime-cmd.GPUStartTime)*1000;
+      if(j>=std::min(2,count-1)){total+=took;maxTime=std::max(took,maxTime);cpu+=dt;samples++;}
+      if(j==0&&r.frames==1){report(r,start);city.async();}
+      if(data)writePixels(path(@"test",[name stringByAppendingString:@".png"]),w,h,data.contents,4*w);
+     }}
+     printf("%s [%s] %dx%d  %.2fms GPU, max %.2fms, %.2fms CPU, %.2f M, eye %s at %.3f %.3f\n",opt,city.where.UTF8String,w,h,total/samples,maxTime,cpu/samples,r.triangles*1.e-6,vecString(city.p.pos()).UTF8String,city.p.a,city.p.b);
+    }
+   }
+  }
+  return 0;
+ }catch(const std::exception& e){fprintf(stderr,"Render failed: %s\n",e.what());return 1;}}
+}

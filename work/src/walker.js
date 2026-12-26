@@ -1,0 +1,113 @@
+// Player motor shared by the Metal game and the portable edition.
+import {Paths,approach,delta,distance} from './walk.js'
+import {places,paly,start,closest} from './places.js'
+import {district,limits} from './grounding.js'
+import {passageAt,isOver} from './under.js'
+import {clamp,cos,sin,min,max,hypot,abs,pi} from './palette.js'
+export class Walker{
+ constructor(world){
+  this.world=world;this.g=world.nav
+  this.planner=new Paths(this.g)
+  this.p={x:0,z:0,a:0,b:0,y:0,cut:null,fov:62}
+  this.trail=null;this.guiding=false;this.bike=false;this.steady=false
+  this.t=0;this.dist=0;this.traveled=0;this.step=0;this.lookWait=0;this.speed=0
+  this.go(0)
+ }
+ resetSpeed(){
+  this.dx=0;this.dz=0;this.speed=0
+ }
+ stop(){
+  this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
+ }
+ go(idx){
+  let {x,z,a,b}=typeof idx==='number'?places[idx]:idx
+  const p=this.p;const psg=passageAt(x,z)
+  this.stop();this.lookWait=0;this.endLook=0
+  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x)||idx.lower)?psg:null})
+  this.g.shift(p,0,0)
+  this.height=this.g.floor(p);p.y=this.height+1.636
+ }
+ guide(idx=places.length-1){
+  const goal=places[idx]
+  if(this.trail&&this.goal===goal&&this.trail.active){
+   this.trail.active=false;this.guiding=false
+   this.resetSpeed()
+   return 2
+  }
+  const a=this.p
+  let tr=this.goal===goal&&this.trail&&!this.trail.active&&distance([a.x,a.z],this.trail.point(this.trail.at))<.46?this.trail:null
+  if(!tr)tr=this.planner.build(a,goal,goal.id==='paly')
+  if(!tr)return 0
+  tr.active=true;this.trail=tr;this.guiding=true;this.goal=goal
+  this.lookWait=0;this.endLook=0
+  this.resetSpeed()
+  return 1
+ }
+ aim(da,db){
+  const p=this.p
+  if(da||db){
+   p.a=delta(p.a+da);p.b=clamp(p.b+db,-1.472,1.472)
+   this.lookWait=2.83;this.endLook=0
+  }
+ }
+ stepFrame(dt,x,z,jog,pace=1,photo=false){
+  let p=this.p,nav=this.g
+  this.t+=dt
+  const oldX=p.x,oldZ=p.z
+  this.arrival=null;this.footfall=false;this.notice=''
+  if((x||z)&&this.trail)this.stop()
+  this.lookWait-=dt
+  const lerp=(host,target,speed)=>approach(host,target,speed,dt)
+  if(this.guiding&&!photo){
+   const t=this.trail
+   let target=this.bike?(jog?12.2:8.4):(jog?6.3:[1.8,3.22,5.12][pace])
+   this.speed=lerp(this.speed,Math.min(target,1.2+t.left*1.45),5.34)
+   t.advance(nav,p,this.speed*dt)
+   if(this.lookWait<=0){
+    let [a,b]=t.gaze(this.speed),rate=Math.min(4.4,1.27-this.lookWait*2)
+    p.a=delta(p.a+lerp(0,delta(a-p.a),rate));p.b=lerp(p.b,b,rate*.77)
+   }
+   if(t.finished){
+    let end=this.goal;this.arrival=end;this.endLook=1.48;this.final=end;this.stop()
+   }else if(t.stalled>.535){
+    const goal=this.goal
+    this.stop()
+    if(!this.guide(places.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
+   }
+  }else{
+   let target=this.bike?(jog?12.2:8.4):(jog?6.11:2.72)
+   if(photo)target*=.563
+   let X=(z*cos(p.a)-x*sin(p.a))*target,Z=(z*sin(p.a)+x*cos(p.a))*target
+   const rate=(x||z)?this.bike?4.8:13.8:this.bike?9.516:19.6
+   this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
+   if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
+   if(this.dx||this.dz)nav.move(p,this.dx*dt,this.dz*dt)
+   this.speed=hypot(this.dx,this.dz)
+   if(this.endLook>0&&!(x||z)&&this.lookWait<=0){
+    this.endLook-=dt;p.a=delta(p.a+lerp(0,delta(this.final.a-p.a),4.1));p.b=lerp(p.b,this.final.b,4.1)
+   }
+  }
+  let length=hypot(p.x-oldX,p.z-oldZ)
+  this.velocity=lerp(this.velocity||0,length/dt,11)
+  this.traveled+=length
+  this.dist+=length/(jog?1.538:1.12)
+  if(this.dist>=this.step+1){
+   this.step=Math.floor(this.dist)
+   this.footfall=!this.bike
+  }
+  let y=nav.floor(p)
+  this.height=lerp(this.height,y,14.33)
+  let amplitude=(this.steady||photo?0:1)*clamp(this.velocity/2)
+  let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
+  p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
+  if(p.x<limits[0]+.34||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
+   if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
+    this.notice='Edge of the model · M opens the map'
+    this.lastBoundary=this.t+4.5
+   }
+  }
+ }
+ get place(){return this.g.here(this.p)}
+ get district(){return district(this.p.x,this.p.z)}
+ get shot(){return closest(this.p,true)}
+}

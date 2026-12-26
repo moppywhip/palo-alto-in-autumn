@@ -1,0 +1,550 @@
+#include <metal_stdlib>
+#include <metal_raytracing>
+using namespace metal;
+// CPU and shader structs are concatenated at startup.
+//
+// Pass 1 stores color, occlusion, surface type and full precision normals.
+// Lighting runs once per visible pixel even deep inside a canopy.
+struct Vertex {
+ packed_float3 p;
+ packed_float2 uv;
+ uchar4 color;
+ char4 info;
+};
+struct Draw {
+ float4 position [[position]];
+ float3 wp;
+ half3 norm;
+ half4 color;
+ float2 uv;
+ int mat [[flat]];
+};
+struct Cast {
+ float4 position [[position]];
+ float2 uv;
+ int mat [[flat]];
+};
+struct GPixel {
+ half4 dye [[color(0)]];
+ half4 shape [[color(1)]];
+};
+constant float pi=3.14159265358979f;
+constexpr sampler tile(filter::linear,mip_filter::linear,address::repeat,max_anisotropy(4));
+constexpr sampler card(filter::linear,mip_filter::linear,address::clamp_to_edge,max_anisotropy(4));
+constexpr sampler linearClamp(filter::linear,address::clamp_to_edge);
+constexpr sampler pointClamp(filter::nearest,address::clamp_to_edge);
+constexpr sampler depthTest(filter::linear,address::clamp_to_edge,compare_func::less_equal);
+inline float sqr(float v){return v*v;}
+inline float3 sqr(float3 v){return v*v;}
+inline float3 toLinear(float3 rgb){return sqr(rgb)*(.793+.207*rgb);}
+inline float luma(float3 v){return dot(v,float3(.2126,.7152,.0722));}
+inline float2 imageUV(float2 st){return float2(st.x,1-st.y);}
+inline float2 pixelUV(float4 clip){return clip.xy/clip.w*float2(.5,-.5)+.5;}
+inline float3 unpremul(half4 c){return float3(c.rgb)/max(.02f,float(c.a));}
+inline float hash(float2 v){
+ float3 t=fract(v.xyx*.1031f);
+ t+=dot(t,t.yzx+33.33f);
+ return fract((t.x+t.y)*t.z);
+}
+inline float dither(float2 v){return fract(52.982f*fract(dot(v,float2(.06711056f,.00583715f))));}
+float noise(float2 p){
+ float2 x=floor(p),f=fract(p);f=f*f*(3-2*f);
+ return mix(mix(hash(x),hash(x+float2(1,0)),f.x),mix(hash(x+float2(0,1)),hash(x+1),f.x),f.y);
+}
+inline bool leaf(int m){return m>=25&&m<=32;}
+inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
+inline bool label(int m){return m==21||m==22||m==45;}
+inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59;}
+inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
+
+inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
+ if(s.spin.w<.5f)return;
+ float y=p.y;
+ p.xz=turn(p.xz,s.spin.xy)*s.center.w;
+ n.xz=turn(n.xz,s.spin.xy);
+ p.y*=s.spin.z;
+ if(s.spin.w==1.f){
+  p.y+=4.04f*max(0.f,1.f-s.spin.z)*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
+  n.y*=s.spin.z/s.center.w;
+  if(leaf(m))c.rgb*=s.pigment.rgb;
+ }else{
+  if(m==58)c.rgb*=s.pigment.rgb;
+ }
+ p+=s.center.xyz;
+}
+inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
+ if(leaf(m)){
+  float t=f.eyeTime.w*.85f;
+  float phase=dot(p.xz,float2(.52,.32))+p.y*.54f;
+  float off=sin(t+phase)*.115f+sin(2.31f*t+phase*2.2f)*.055f+sin(t*4.1f+phase*4.f)*.024f;
+  float str=clamp(p.y*.066f,.12f,1.f)*(.54f+.46f*uv.y)*f.mood.w;
+  p.xz+=float2(off,off*.36f)*str;
+  p.y+=.034f*cos(phase*3.f+t*2.67f)*str;
+ }
+ if(m==49){
+  float t=f.eyeTime.w;
+  p.x+=.011f*sin(p.y*19.f+t*8.f);
+  p.y+=.048f*sin(p.x*8.f+t*7.5f);
+  p.z+=.013f*sin(p.x*8.f+t*6.1f);
+ }
+}
+vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+ Vertex a=v[k];int m=a.info.w;
+ float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
+ model(p,n,c,m,objects[idx],f);
+ rustle(p,a.uv,m,f);
+ Draw o;o.position=f.clip*float4(p,1);o.wp=p;
+ o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
+ return o;
+}
+vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+ Vertex a=v[k];int m=a.info.w;
+ float3 p=a.p,n=0;float4 c=0;
+ model(p,n,c,m,objects[idx],f);
+ Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
+ return o;
+}
+fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
+ int m=i.mat;
+ if(label(m)||m==35||m==42||m==43||m==49)discard_fragment();
+ if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
+}
+
+float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth,texture2d<half> stores){
+ float face=max(.24f,abs(dot(eye,n)));
+ float2 shift=float2(dot(eye,float3(n.z,0,-n.x)),eye.y)/face;
+ if(m>=50&&m<=57){
+  float2 tileID=float2((m-50)%2,3-(m-50)/2);
+  float2 u=(st-.5f)*.803f+.5f-shift*.126f;
+  float edge=max(abs(u.x-.5f),abs(u.y-.5f));
+  float2 addr=imageUV((tileID+clamp(u,.014f,.986f))*float2(.5,.25));
+  float3 room=float3(stores.sample(card,addr).rgb)*base;
+  return room*(.89f+warmth*.36f)*(1-.42f*smoothstep(.467f,.66f,edge));
+ }
+ float2 q=st-shift*.16f;
+ float seed=hash(floor(p.xz*.15f)+floor(p.y*.245f));
+ float stripe=smoothstep(.22f,.48f,fract(17*q.y));
+ float curtain=smoothstep(.26f,.48f,abs(q.x-.5f)+.053f*sin(q.y*9+seed*2))*mix(.49f,1.f,.5f+.5f*sin(q.x*62));
+ float lit=smoothstep(.52f,.64f,seed);
+ float3 room=mix(float3(.056,.069,.084),float3(.53,.285,.119)*(1+warmth),lit*(.38f+.63f*warmth));
+ room+=stripe*.041f+curtain*float3(.245,.186,.153);
+ float edge=smoothstep(.413f,.539f,max(abs(st.x-.5f),abs(st.y-.5f)));
+ return room*base*(1-.39f*edge);
+}
+fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]]){
+ int m=i.mat;
+ float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
+ float3 p=i.wp;
+ float3 base=float3(i.color.rgb);
+ float2 uv=imageUV(i.uv);
+ float4 pigment=float4(1);
+ if(mask(m)){
+  half4 paint=maps.sample(tile,uv,m);
+  float threshold=m==47?.415f:(m>=33?.306f:.218f);
+  threshold+=(dither(i.position.xy+f.shake.z*11)-.5f)*.21f;
+  if(paint.a<threshold)discard_fragment();
+  base*=unpremul(paint)*1.257f;
+  if(m==35)base*=.846f;
+ }else if(label(m)){
+  half4 ink=signs.sample(card,uv);
+  if(ink.a<.33h)discard_fragment();
+  base*=unpremul(ink);
+ }else if(m<16||m==36||m==37||m==38||m==44){
+  float3 tex=float3(maps.sample(tile,uv,m).rgb);
+  base*=tex*1.257f;
+  if(m==2||m==3||m==4||m==38||m==44){
+   float3 h=float3(maps.sample(tile,p.xz*.021f,36).rgb);
+   base*=.723f+h*.361f;
+   if(m==4)base*=mix(float3(1),float3(1.29,1.025,.933),sqr(noise(p.xz*.16f)));
+  }
+  if(m!=0){
+   // Scale-aware surface gradient bump mapping on the repeating pigment.
+   float grad=luma(tex);
+   float3 a=dfdx(p),b=dfdy(p),r1=cross(b,n),r2=cross(n,a);
+   float det=dot(a,r1);
+   float strength=m==1?.0026f:(m==4||m==10||m==11)?.011f:.0053f;
+   float3 dn=(dfdx(grad)*r1+dfdy(grad)*r2)*(sign(det)*strength/max(1e-8f,abs(det)));
+   n=normalize(n-clamp(dn,-.23f,.23f));
+  }
+ }else if(window(m)){
+  float3 eye=normalize(f.eyeTime.xyz-p);
+  base=interior(m,i.uv,p,n,eye,base,f.mood.z,stores);
+ }else if(m==46){
+  base*=.86f+.182f*float(maps.sample(tile,p.xz*.35f,2).r);
+ }else if(m==48){
+  float2 st=p.xz*5.f;float t=f.eyeTime.w;
+  float r=noise(st+t*.523f)+noise(st*2.9f+t*.67f)*.46f;
+  n=normalize(float3((r-.78f)*.218f,1,(noise(st-t*.42f)-.46f)*.24f));
+  base=base*(.56f+.34f*r)+float3(.21,.31,.38)*pow(saturate(cos(10*r)),14.f);
+ }
+ GPixel o;
+ o.dye=half4(half3(base*.82f),i.color.a*.85h);
+ o.shape=half4(half3(n),half(m));
+ return o;
+}
+
+// Sky, sky light and distance falloff share one scene-linear palette.
+inline float3 viewRay(float2 uv,constant Frame& f){
+ float2 t=(uv-.5f-f.shake.xy)*float2(2,-2);
+ return f.forward.xyz+t.x*f.right.xyz+t.y*f.up.xyz;
+}
+inline float eyeZ(float depth,constant Frame& f){return f.proj.y/(depth+f.proj.x);}
+inline float3 air(float3 v,constant Frame& f){
+ float h=smoothstep(-.158f,.914f,v.y);
+ float focus=pow(saturate(dot(f.sun.xyz,v)),5.f);
+ float3 base=mix(f.horizon.rgb,f.zenith.rgb,pow(h,.38f));
+ return base+float3(1,.625,.29)*focus*f.day.r*(.25f+.16f*f.mood.y);
+}
+float3 skyColor(float3 ray,constant Frame& f){
+ float sun=saturate(dot(ray,f.sun.xyz));
+ float3 sky=air(ray,f);
+ float2 p=ray.xz*.699f/max(.04f,ray.y+.083f);
+ p.x+=f.eyeTime.w*.0061f;
+ float2 q=float2(p.x*.93f-p.y*.45f,p.x*.45f+p.y*.93f);
+ q*=float2(.47f,1.2f);
+ float vapor=noise(q)*.47f+noise(q*2.1f)*.252f+noise(q*5.35f)*.146f+noise(q*13.4f)*.075f+noise(q*32.7f)*.034f+noise(q*66.9f)*.017f;
+ float cloud=smoothstep(.485f,.774f,vapor)*smoothstep(-.02f,.256f,ray.y);
+ float3 mist=mix(float3(1.44,1.385,1.293),float3(.861,.342,.197),f.mood.x);
+ sky=mix(sky,mist,cloud*.789f);
+ float spread=pow(sun,47.f)*.763f+pow(sun,311.f)*1.27f+pow(sun,1781.f)*4.16f+smoothstep(.999916f,.999974f,sun)*22.f;
+ sky+=float3(1,.737,.414)*spread*(1-f.mood.x*.97f)*(1.f-cloud*.77f);
+ sky=mix(f.horizon.rgb,sky,smoothstep(-.092f,.035f,ray.y));
+ // Low tree-covered foothills on the Peninsula side of the valley.
+ float west=smoothstep(-.46f,.78f,-ray.x);
+ float r=ray.z*14.f+ray.x*2.f;
+ float ridge=.008f+west*(.021f+.048f*noise(float2(r*.62f,1))+.019f*noise(float2(r*2.55f,6))+.009f*noise(float2(15*r,2)));
+ sky=mix(sky,f.fog.rgb*.784f,(1-smoothstep(ridge-.0017f,ridge+.002f,ray.y))*.555f);
+ return sky;
+}
+float3 atmosphere(float3 color,float3 ray,float d,constant Frame& f){
+ float alignment=saturate(dot(ray,f.sun.xyz));
+ float against=pow(alignment,8.f);
+ float dist=max(0.f,d-2.f);
+ float haze=1-exp(-dist*(.00341f+.00134f*f.mood.y)*(1+.91f*against));
+ float far=smoothstep(116.f,238.f,d);
+ float3 fog=mix(f.fog.rgb,air(ray,f)*.95f,far);
+ fog+=float3(.84,.504,.204)*against*.94f*f.day.r;
+ return mix(color,fog,saturate(haze*.773f+far*.65f));
+}
+// Tent filtering on stabilized cascades, rotated with the sample pattern.
+float pcf(depth2d<float> map,float4x4 light,float3 wp,float size,float bias,float theta){
+ float4 clip=light*float4(wp,1);
+ float2 uv=pixelUV(clip);
+ if(any(abs(uv-.5f)>.498f))return .784f;
+ float2 v=float2(cos(theta),sin(theta))*size;
+ float z=clip.z-bias;
+ float k=map.sample_compare(depthTest,uv,z)*2;
+ k+=map.sample_compare(depthTest,uv+v,z);
+ k+=map.sample_compare(depthTest,uv-v,z);
+ float2 w=float2(-v.y,v.x);
+ k+=map.sample_compare(depthTest,uv+w,z);
+ k+=map.sample_compare(depthTest,uv-w,z);
+ return k/6.f;
+}
+float shadowAt(float3 p,float3 n,float d,float incidence,bool canopy,float theta,constant Frame& f,depth2d<float> A,depth2d<float> B){
+ float slope=1-abs(incidence);
+ float3 off=canopy?f.sun.xyz*.048f:n*sign(incidence)*(.009f+.032f*slope);
+ float factor=smoothstep(33.f,44.f,d);
+ float a=1,b=1;
+ if(factor<1)a=pcf(A,f.lightA,p+off,f.texels.x,.000019f+.000015f*slope,theta);
+ if(factor>0)b=pcf(B,f.lightB,p+off*3.8f,f.texels.y,.000057f+.000108f*slope,theta);
+ return mix(mix(a,b,factor),.616f,smoothstep(90.f,134.f,d));
+}
+// Near-field obscurance. The sampling spiral changes phase per jittered frame.
+float contact(float2 uv,float3 ray,float z,float3 n,float theta,constant Frame& f,depth2d<float> depth){
+ if(z>74)return 1;
+ float2 v=float2(cos(theta),sin(theta));
+ float radius=min(1.81f,.451f+z*.082f);
+ float span=min(99.f,radius*f.up.w/z);
+ float occ=0;
+ float3 src=ray*z;
+ const int total=12;
+ for(int j=0;j<total;j++){
+  float k=(float(j)+.5f)/float(total);
+  float2 st=uv+v*f.viewRect.zw*(2.f+span*k*k);
+  float dz=eyeZ(depth.sample(pointClamp,st),f);
+  float3 diff=dz*viewRay(st,f)-src;
+  float r2=dot(diff,diff);
+  occ+=saturate(dot(diff,n)*rsqrt(r2+.00009f)-.082f)*saturate(1-r2/(radius*radius));
+  v=float2(-.73737f*v.x-.67549f*v.y,.67549f*v.x-.73737f*v.y);
+ }
+ return 1-min(.579f,occ*.119f)*(1-smoothstep(44.f,74.f,z));
+}
+float3 distant(float3 p,float3 r,constant Frame& f){
+ float2 w=r.xz+p.xz*.005f;
+ float canopy=smoothstep(.21f,.66f,r.y+noise(w*5.f)*.26f+noise(w*31.f+r.y*11.f)*.19f);
+ float3 cloud=float3(.069,.0701,.0521)+float3(.192,.102,.038)*noise(w*33.f+r.y*11.f);
+ return mix(cloud*(1-.66f*f.mood.x),air(r,f),canopy);
+}
+float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,constant Frame& f,texture2d<half> scatter){
+ float3 base=toLinear(pigment);
+ float incidence=dot(f.sun.xyz,n),ndotl=saturate(incidence);
+ float height=saturate(.5f+.5f*n.y);
+ float3 soil=f.sky.rgb*float3(.534,.412,.298)+f.day.rgb*.054f;
+ float3 hemi=mix(soil,f.sky.rgb,height);
+ float3 ambient=hemi*sqr(ao);
+ float3 direct=f.day.rgb*ndotl*shade*min(1.f,1.18f*ao);
+ if(p.y<5.f&&p.y>-.25f){
+  float2 spot=float2(scatter.sample(linearClamp,(p.xz+float2(704,448))/float2(1792,2048)).rg);
+  float ambientShadow=(1-spot.r)*(1-smoothstep(.072f,1.716f,p.y));
+  ambient*=1-ambientShadow*.862f;
+  direct*=1-ambientShadow*.431f;
+  ambient+=spot.g*float3(1.5,.68,.179)*sqr(f.mood.z)*(1-smoothstep(2.55f,4.79f,p.y));
+ }
+ if(leaf(m)||m==33||m==34){
+  float trans=pow(saturate(dot(-eye,f.sun.xyz)),4.45f);
+  float3 sky=f.sky.rgb*mix(.549f,1.f,height)*float3(1.02,1,.95);
+  float3 spill=f.day.rgb*(.39f+.65f*ndotl+.64f*trans+.261f*max(-incidence,0.f))*(shade*.891f+.109f);
+  float local=(m>=32)?.281f:1.f;
+  ambient=mix(ambient,sky*ao*ao,local);
+  direct=mix(direct,spill*ao,local);
+  base*=1.f+.18f*trans;
+ }
+ float3 rgb=base*(ambient+direct)*caustic;
+ if(m==17||m==15||m==39){
+  float3 h=normalize(f.sun.xyz+eye);
+  float spec=pow(saturate(dot(h,n)),m==17?94.f:56.f);
+  rgb+=f.day.rgb*(spec*.34f*shade);
+ }else if(m==2||m==3||m==38){
+  float spec=pow(saturate(dot(n,normalize(f.sun.xyz+eye))),11.f);
+  float w=sqr(1-saturate(dot(n,eye)));
+  rgb+=spec*f.day.rgb*shade*.078f*(.335f+w);
+ }
+ if(p.y<-.23f){
+  float down=1-smoothstep(-3.2f,-.21f,p.y);
+  float roof=smoothstep(-211.f,-193.f,p.x)*(1-smoothstep(-175.f,-155.f,p.x));
+  float inset=fract((p.x+200.46f)/6.96f+.5f)-.5f;
+  float lum=.57f+.43f*(1-smoothstep(.01f,.52f,abs(inset)));
+  rgb=mix(rgb,rgb*float3(.438,.412,.495)+base*float3(.39,.244,.127)*lum,down*roof);
+ }
+ if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
+ if(m==40)rgb=base*(.672f+.49f*f.mood.z);
+ if(m==45)rgb+=base*(.089f+.46f*f.mood.z);
+ if(m==49)rgb=mix(base,air(-eye,f),.276f)*(.928f+.375f*sin(p.y*39+f.eyeTime.w*6.75f));
+ return rgb;
+}
+
+using namespace raytracing;
+inline float2 impactUV(device const Vertex* a,float2 s){
+ return imageUV(float2(a[0].uv)*(1-s.x-s.y)+float2(a[1].uv)*s.x+float2(a[2].uv)*s.y);
+}
+struct Intersection{
+ int k;float2 bary;float dist;
+};
+inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d<half> signs){
+ ray incoming(o,v,.022f,end);
+ intersection_params params;
+ params.assume_geometry_type(geometry_type::triangle);
+ intersection_query<triangle_data> q;
+ q.reset(incoming,bvh,params);
+ // Opaque geometry is accepted by Metal. Test the actual silhouettes of the
+ // alpha-masked sprays, so tree reflections show the street between leaves.
+ int first=int(f.field.w);
+ while(q.next()){
+  int prim=first+int(q.get_candidate_primitive_id());
+  device const Vertex* a=tris+prim*3;
+  int m=a[0].info.w;
+  float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
+  half alpha=label(m)?signs.sample(linearClamp,uv,level(1.f)).a:maps.sample(tile,uv,m,level(1.8f)).a;
+  if(alpha>.34h)q.commit_triangle_intersection();
+ }
+ if(q.get_committed_intersection_type()==intersection_type::none)return {-1,float2(0),end};
+ int k=int(q.get_committed_primitive_id())+(q.get_committed_geometry_id()>0?first:0);
+ return {3*k,q.get_committed_triangle_barycentric_coord(),q.get_committed_distance()};
+}
+
+float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
+ texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter){
+ float3 back=distant(p,v,f);
+ if(dist>96||f.field.z<.5f)return back;
+ float3 origin=p+n*.014f;
+ auto hit=trace(origin,v,99.f,bvh,tris,f,maps,signs);
+ if(hit.k<0){
+  float horizon=smoothstep(-.114f,.182f,v.y);
+  float3 sky=mix(f.fog.rgb*.517f,air(v,f),horizon);
+  return mix(sky,back,smoothstep(58.f,96.f,dist));
+ }
+ device const Vertex *a=tris+hit.k;
+ int m=a->info.w;
+ float2 st=impactUV(a,hit.bary);
+ float4 color=float4(a->color)/float4(255,255,255,222);
+ float3 N=normalize(float3(a->info.xyz)+.0001f);
+ float3 pos=origin+v*hit.dist;
+ float z=length(pos-f.eyeTime.xyz);
+ float lod=clamp(log2(.24f*(dist+hit.dist)),.5f,5.f);
+ if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
+ else if(label(m))color.rgb*=unpremul(signs.sample(card,st,level(lod)));
+ else if(m<16||m==36||m==37||m==38||m==44)color.rgb*=float3(maps.sample(tile,st,m,level(lod)).rgb)*1.257f;
+ float shadow=1;
+ float3 shift=N*sign(dot(f.sun.xyz,N));
+ float4 clip=(z<40?f.lightA:f.lightB)*float4(pos+shift*(z<40?.03f:.113f),1);
+ if(z<118.f){
+  float2 uv=pixelUV(clip);
+  shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
+ }else shadow=.67f;
+ float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,f,scatter);
+ if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
+ second=atmosphere(second,v,hit.dist,f);
+ return mix(second,back,smoothstep(58.f,96.f,dist));
+}
+
+float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,float3 reflection,float shade,float ao,constant Frame& f){
+ float facing=abs(dot(eye,n));
+ float fresnel=pow(1-facing,3.67f);
+ float3 r=reflect(-eye,n);
+ float hot=pow(saturate(dot(r,f.sun.xyz)),m==58?320.f:161.f)*shade;
+ float3 sun=hot*f.day.rgb;
+ float3 base=toLinear(pigment);
+ float3 room=base;
+ if(m==58){ // two-layer car paint
+  float metallic=.081f+fresnel*.394f;
+  return mix(rgb,reflection,metallic)+sun*.623f;
+ }
+ if(m==59)return reflection*(.342f+.375f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
+ if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
+ if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
+ if(m==48)return mix(rgb*.62f+base*.176f,reflection,.243f+.543f*fresnel)+sun*.889f;
+ if(m>=50&&m<=57){
+  room*=1.164f+.545f*f.mood.z;
+  float fraction=.157f+.415f*fresnel;
+  return mix(room,reflection*float3(.906,.992,1.024),fraction)*ao+sun*.421f+float3(.001,.004,.006);
+ }
+ if(m==41)room*=1.141f+f.mood.z*.785f;
+ return mix(room,reflection*float3(.761,.876,.91),.277f+.53f*fresnel)*ao+sun*.571f;
+}
+kernel void illuminate(constant Frame& f [[buffer(0)]],
+ primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],
+ depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
+ texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
+ texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
+ uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)*f.viewRect.zw;
+ float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
+ float3 un=viewRay(uv,f),dir=normalize(un);
+ float3 p=f.eyeTime.xyz+un*z;
+ float3 shade;
+ if(d<.0000001f){
+  shade=skyColor(dir,f);
+  p=f.pastEye.xyz+un*z;
+ }else{
+  float4 c=float4(dye.read(k)),info=float4(shape.read(k));
+  float3 n=normalize(info.xyz);
+  float3 base=c.rgb/.82f;
+  int m=int(info.w);
+  float d2=length(un)*z;
+  float ao=c.a/.85f;
+  float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
+  float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),theta,f,A,B);
+  float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
+  shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
+  if(reflectant(m)){
+   float3 face=dot(dir,n)>0?-n:n;
+   float3 r=reflect(dir,face);
+   float3 ref=reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter);
+   shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
+  }
+  shade=atmosphere(shade,dir,d2,f);
+ }
+ float4 last=f.previous*float4(p,1);
+ float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
+ velocity.write(half4(half2(delta),0,0),k);
+ hdr.write(half4(half3(min(shade,float3(48))),half(z)),k);
+}
+
+// The temporal resolve works in a luminance-compressed color space. It rejects
+// stale samples at depth discontinuities and clamps the rest to the new shading.
+inline float3 compress(float3 x){return x/(1+luma(x));}
+inline float3 uncompress(float3 x){return x/max(.002f,1-luma(x));}
+kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[texture(0)]],
+ texture2d<half> past [[texture(1)]],texture2d<half,access::read> velocity [[texture(2)]],
+ texture2d<half,access::write> out [[texture(3)]],uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)*f.viewRect.zw;
+ float2 motion=float2(velocity.read(k).xy);
+ float2 sample=uv+motion;
+ float4 c=float4(now.sample(pointClamp,uv));
+ if(f.film.z<.5f||any(abs(sample-.5f)>.5f)){out.write(half4(c),k);return;}
+ float4 h=float4(past.sample(linearClamp,sample));
+ float3 m=0,dev=0;
+ float3 hi=0,lo=10;
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+  float3 v=compress(float3(now.sample(pointClamp,uv+float2(i,j)*f.viewRect.zw).rgb));
+  m+=v;dev+=v*v;hi=max(hi,v);lo=min(lo,v);
+ }
+ m*=1.f/9.f;dev=sqrt(max(dev*(1.f/9.f)-m*m,0.f)+.00001f);
+ float3 present=compress(c.rgb),prior=compress(h.rgb);
+ float3 lower=max(lo,m-1.49f*dev),upper=min(hi,m+1.49f*dev);
+ float3 clamped=clamp(prior,lower,upper);
+ float speed=length(motion*f.viewRect.xy);
+ float err=abs(h.w-c.w)/(.086f+.055f*c.w);
+ float factor=.89f-.096f*smoothstep(1.f,15.f,speed)-.384f*smoothstep(.64f,2.5f,err);
+ float3 o=uncompress(mix(present,clamped,factor));
+ out.write(half4(half3(o),half(c.w)),k);
+}
+
+// Soft bloom plus a low-resolution radial integration of light through leaves.
+kernel void glow(constant Frame& f [[buffer(0)]],texture2d<half> scene [[texture(0)]],depth2d<float> depth [[texture(1)]],
+ texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
+ float2 sz=float2(out.get_width(),out.get_height());
+ float2 uv=(float2(k)+.5f)/sz;
+ float3 c=0;
+ for(int y=0;y<2;y++)for(int x=0;x<2;x++){
+  float3 lum=float3(scene.sample(linearClamp,uv+(float2(x,y)-.5f)*.5f/sz).rgb);
+  c+=min(lum,float3(6.67))*smoothstep(.604f,1.61f,max(lum.x,max(lum.y,lum.z)));
+ }
+ c*=.25f;
+ float rays=0;
+ if(f.sunXY.z>.0001f){
+  float2 v=f.sunXY.xy-uv;
+  float2 stepD=v*.021f;
+  float2 pos=uv+stepD*dither(float2(k));
+  float total=0;
+  for(int i=0;i<32;i++){
+   float z=eyeZ(depth.sample(pointClamp,pos),f);
+   total+=smoothstep(21.f,128.f,z);
+   pos+=stepD;
+  }
+  rays=total/32.f*f.sunXY.z*exp(-length(v*float2(f.right.w,1))*4.9f);
+ }
+ out.write(half4(half3(c),half(rays)),k);
+}
+kernel void diffuse(constant Frame& f [[buffer(0)]],constant float2& dir [[buffer(1)]],texture2d<half> src [[texture(0)]],texture2d<half,access::write> out [[texture(1)]],uint2 k [[thread_position_in_grid]]){
+ float2 sz=float2(out.get_width(),out.get_height());
+ float2 uv=(float2(k)+.5f)/sz,dx=dir/sz;
+ float4 c=float4(src.sample(linearClamp,uv))*.1757f;
+ for(int i=1;i<=7;i++){
+  float d=float(i);
+  float w=.1757f*exp(-d*d*.097f);
+  c+=(float4(src.sample(linearClamp,uv+dx*d))+float4(src.sample(linearClamp,uv-dx*d)))*w;
+ }
+ out.write(half4(c),k);
+}
+
+float3 grade(float3 rgb,constant Frame& f){
+ float3 x=sqrt(max(rgb*float3(1.04,1.018,1)*f.film.x,0.f));
+ x=(x-.32f)*1.086f+.32f;
+ x+=float3(.018,.027,.043)*(1-smoothstep(float3(.015),float3(.39),x));
+ x=mix(float3(luma(x)),x,1.052f);
+ float3 s=max(x-.706f,0.f);
+ x=min(x,.706f)+.294f*(1-exp(-s*3.40136f));
+ return x;
+}
+kernel void present(constant Frame& f [[buffer(0)]],texture2d<half> hdr [[texture(0)]],texture2d<half> soft [[texture(1)]],
+ texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)/float2(out.get_width(),out.get_height());
+ float2 px=1/float2(hdr.get_width(),hdr.get_height());
+ float3 c=float3(hdr.sample(linearClamp,uv).rgb);
+ float3 a=float3(hdr.sample(linearClamp,uv+float2(px.x,0)).rgb);
+ float3 b=float3(hdr.sample(linearClamp,uv-float2(px.x,0)).rgb);
+ float3 left=float3(hdr.sample(linearClamp,uv+float2(0,px.y)).rgb);
+ float3 right=float3(hdr.sample(linearClamp,uv-float2(0,px.y)).rgb);
+ float3 blurred=(a+b+left+right)*.25f;
+ c+=clamp(c-blurred,-.24f*c,.31f*c)*f.film.y;
+ float4 bloom=float4(soft.sample(linearClamp,uv));
+ c+=bloom.rgb*f.sunXY.w+bloom.a*float3(.336,.216,.082)*(1-f.mood.x);
+ c*=1-.382f*dot(uv-.5f,uv-.5f);
+ c=grade(c,f);
+ c+=(dither(float2(k))-.5f)*.0071f;
+ out.write(half4(half3(saturate(c)),1),k);
+}

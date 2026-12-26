@@ -12,7 +12,7 @@ export class World{
  constructor(data,view){
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
   this.nav=new Grounds(data)
-  this.light=new Bounce(view,this.nav)
+  this.light=view?new Bounce(view,this.nav):{lamps:[],add(x,z,r=5,k=.86){this.lamps.push([x,z,r,k])}}
   const insert=(x,z,make,obj,rad=0)=>{
    let i=floor(x/cellSize),j=floor(z/cellSize),k=i*1000+j
    if(!this.blocks.has(k))this.blocks.set(k,{k,i,j,x:(i+.5)*cellSize,z:(j+.5)*cellSize,list:[],level:-1,extra:0,mesh:null})
@@ -42,7 +42,7 @@ export class World{
   }
   addPassages(insert)
   landmarks(this,insert)
-  this.grove=new Grove(view,data.t)
+  this.grove=view?new Grove(view,data.t):null
   this.batch=new Batch(12000)
   this.last=[1e5,1e5];this.todo=[]
  }
@@ -50,9 +50,13 @@ export class World{
   if(cell.mesh){this.view.scene.remove(cell.mesh);cell.mesh.geometry.dispose();cell.mesh=null}
   cell.level=-1;this.visible.delete(cell)
  }
- create(cell,level){
+ emit(cell,level){
   const b=this.batch;b.vi=b.ii=0
   for(let [fn,p] of cell.list)fn(b,p,level)
+  return b
+ }
+ create(cell,level){
+  const b=this.emit(cell,level)
   this.evict(cell)
   cell.level=level
   let mesh=cell.mesh=b.mesh(this.view.mat)

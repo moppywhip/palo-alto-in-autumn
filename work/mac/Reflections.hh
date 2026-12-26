@@ -1,0 +1,127 @@
+#pragma once
+#include "Support.hh"
+
+static Instance asTree(const Tree& tr){
+ return Instance{{tr.x,.067f,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),{},{}};
+}
+static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
+static Vertex transformVertex(Vertex v,const Instance& obj){
+ float x=v.x,z=v.z;
+ v.x=obj.center.x+(x*obj.spin.x+z*obj.spin.y)*obj.center.w;
+ v.z=obj.center.z+(z*obj.spin.x-x*obj.spin.y)*obj.center.w;
+ float y=v.y;
+ v.y=obj.center.y+y*obj.spin.z;
+ if(obj.spin.w==1.f)v.y+=4.04f*std::max(0.f,1-obj.spin.z)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+ float nx=v.nx,nz=v.nz;
+ v.nx=lrintf(nx*obj.spin.x+nz*obj.spin.y);
+ v.nz=lrintf(nz*obj.spin.x-nx*obj.spin.y);
+ if((v.mat>=25&&v.mat<=32&&obj.spin.w==1.f)||v.mat==58){
+  v.red*=obj.pigment.x;v.green*=obj.pigment.y;v.blue*=obj.pigment.z;
+ }
+ return v;
+}
+struct Source {
+ Geom mesh;
+ Instance instance={};
+};
+struct ReflectionSet {
+ Buffer triangles;
+ id<MTLAccelerationStructure> structure;
+ uint32_t solid=0,total=0;
+ float3 center={0,0,0};
+ double buildMs=0;
+};
+struct Reflections {
+ GPU dev;
+ Queue queue;
+ dispatch_queue_t worker;
+ std::mutex ready;
+ shared_ptr<ReflectionSet> active;
+ std::atomic_bool inFlight{false};
+ float3 last={1e6f,0,0};
+ Reflections(GPU d):dev(d){
+  queue=[d newCommandQueue];
+  worker=dispatch_queue_create("garden.paloalto.light",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
+ }
+ ~Reflections(){finish();}
+ void finish(){if(worker)dispatch_sync(worker,^{});}
+ shared_ptr<ReflectionSet> snapshot(){
+  std::lock_guard lock(ready);
+  return active;
+ }
+ // The two geometry ranges share a packed vertex stream. Keep the winding
+ // for each triangle for barycentric interpolation after the ray hits.
+ void build(float3 center,const vector<Source>& objects){
+  auto t=seconds();
+  auto rt=make_shared<ReflectionSet>();rt->center=center;
+  vector<Vertex> surface,leaf;
+  surface.reserve(750000);leaf.reserve(290000);
+  vector<Vertex> transformed;
+  for(auto& ob:objects){
+   auto m=ob.mesh;
+   if(!m||m->count<3)continue;
+   auto p=m->verts();auto ix=m->index();
+   if(ob.instance.spin.w>.5f){
+    transformed.resize(m->num);
+    for(int i=0;i<m->num;i++)transformed[i]=transformVertex(p[i],ob.instance);
+    p=transformed.data();
+   }
+   for(size_t i=0;i<m->count;i+=3){
+    auto& a=p[ix[i]];
+    int mat=a.mat;
+    if(mat==35||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
+    auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
+    if(std::abs(a.x-center.x)>128&&std::abs(b.x-center.x)>128&&std::abs(c.x-center.x)>128)continue;
+    if(std::abs(a.z-center.z)>128&&std::abs(b.z-center.z)>128&&std::abs(c.z-center.z)>128)continue;
+    float3 u=b.pos()-a.pos(),v=c.pos()-a.pos();
+    auto cp=cross(u,v);
+    if(dot(cp,cp)<.00000027f)continue;
+    auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==45||mat==47)?leaf:surface;
+    out.push_back(a);out.push_back(b);out.push_back(c);
+   }
+  }
+  if(surface.empty()){
+   Vertex a={},b={},c={};a.y=b.y=c.y=-1800.f;b.z=1;c.x=1;
+   surface={a,b,c};
+  }
+  rt->solid=(int)surface.size()/3;
+  rt->total=rt->solid+(int)leaf.size()/3;
+  rt->triangles=buffer(dev,rt->total*3*sizeof(Vertex),@"Nearby architecture and leaves");
+  auto ptr=(Vertex*)rt->triangles.contents;
+  memcpy(ptr,surface.data(),surface.size()*sizeof(Vertex));
+  if(!leaf.empty())memcpy(ptr+surface.size(),leaf.data(),leaf.size()*sizeof(Vertex));
+  auto ranges=[NSMutableArray array];
+  for(int j=0;j<2;j++){
+   if(j&&leaf.empty())continue;
+   auto range=[MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
+   range.opaque=j==0;
+   range.vertexFormat=MTLAttributeFormatFloat3;range.vertexStride=sizeof(Vertex);
+   range.vertexBuffer=rt->triangles;range.vertexBufferOffset=j?surface.size()*sizeof(Vertex):0;
+   range.triangleCount=j?rt->total-rt->solid:rt->solid;
+   [ranges addObject:range];
+  }
+  auto desc=[MTLPrimitiveAccelerationStructureDescriptor descriptor];
+  desc.geometryDescriptors=ranges;
+  auto sizes=[dev accelerationStructureSizesWithDescriptor:desc];
+  rt->structure=[dev newAccelerationStructureWithSize:sizes.accelerationStructureSize];
+  rt->structure.label=@"Local streetscape";
+  auto temp=[dev newBufferWithLength:sizes.buildScratchBufferSize options:MTLResourceStorageModePrivate];
+  auto cmd=[queue commandBuffer];cmd.label=@"Ray tracing geometry";
+  auto enc=[cmd accelerationStructureCommandEncoder];
+  [enc buildAccelerationStructure:rt->structure descriptor:desc scratchBuffer:temp scratchBufferOffset:0];
+  [enc endEncoding];[cmd commit];[cmd waitUntilCompleted];
+  if(cmd.error){NSLog(@"Ray scene error %@",cmd.error);return;}
+  rt->buildMs=(seconds()-t)*1000;
+  std::lock_guard lock(ready);active=rt;
+ }
+ void refresh(float3 center,vector<Source>& sources,bool force){
+  if(force)finish();
+  if(inFlight)return;
+  inFlight=true;last=center;
+  auto src=make_shared<vector<Source>>(std::move(sources));
+  dispatch_async(worker,^{@autoreleasepool{
+   this->build(center,*src);this->inFlight=false;
+  }});
+  if(force)finish();
+ }
+};

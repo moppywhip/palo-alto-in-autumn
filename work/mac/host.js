@@ -1,0 +1,45 @@
+// The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
+// network, scene-graph renderer or browser. Vertex data goes straight to Metal.
+import {World} from '../src/world.js'
+import {Walker} from '../src/walker.js'
+import {setPrinter} from '../src/atlas.js'
+import {sprout,treeHue} from '../src/forest.js'
+import {places} from '../src/places.js'
+import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
+import {Batch,Frame} from '../src/mesh.js'
+import {scenicStops} from '../src/walk.js'
+const zero=[0,0,0,0]
+function record(b){return [b.vi,b.ii,b.v,b.c,b.n,b.i]}
+function scene(json,marks){
+ const data=JSON.parse(json),atlas=JSON.parse(marks)
+ setPrinter(id=>atlas[id]||zero)
+ const world=new World(data,null)
+ const walker=new Walker(world)
+ let cells=[...world.blocks.values()]
+ const trees=data.t.map(t=>{
+  let [x,z,kind,h,r,d,sw]=t
+  let a=rng(x+z*100),c=treeHue(t),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
+  const R=r/6*(kind===0?(sw===2?1.116:1.034):1)
+  const H=max(h,sw?(kind===4?10:7.75):6)
+  return [x,z,kind,variant,angle,H/14,R,c,d,sw]
+ })
+ const obj={
+  info(){
+   return JSON.stringify({places,trees,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
+  },
+  make(index,lod){return record(world.emit(cells[index],lod))},
+  tree(kind,variant,lod){return record(sprout(kind,variant,lod))},
+  go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},
+  route(){return JSON.stringify(walker.trail?.line||[])},
+  stop(){walker.stop()},
+  view(x,z,a,b,lower){walker.go({x,z,a,b,lower})},
+  tick(dt,x,z,da,db,flags,pace,fov){
+   walker.bike=!!(flags&1);walker.steady=!!(flags&2);walker.p.fov=fov
+   walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
+   const p=walker.p,T=walker.trail,L=walker.shot
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?places.indexOf(T.goal):-1,walker.guiding,places.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut]
+  }
+ }
+ return obj
+}
+globalThis.makeScene=scene

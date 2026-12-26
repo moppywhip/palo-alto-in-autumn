@@ -1,0 +1,80 @@
+// Pre-press: collect every storefront, map plaque and traffic sign at build time.
+// Packing the atlas once keeps glyph rasterization off the player's critical path.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {createRequire} from 'node:module'
+import {World} from '../src/world.js'
+import {setPrinter} from '../src/atlas.js'
+const require=createRequire(import.meta.url)
+const {createCanvas,GlobalFonts}=require('@napi-rs/canvas')
+for(let [folder,font] of [['oswald','Narrow'],['dm-sans','Sans'],['fraunces','Fraunces'],['yellowtail','Script']]){
+ if(!GlobalFonts.registerFromPath('vendor/'+folder+'/'+folder+'-latin-'+(folder==='yellowtail'?'400':'wght')+'-normal.woff2',font))throw Error('Missing font '+font)
+}
+mkdirSync('build/ready',{recursive:true})
+const arts=new Map()
+const empty=[0,0,1,1]
+setPrinter((id,w,h,draw)=>{
+ if(!arts.has(id))arts.set(id,{id,w,h,draw})
+ return empty
+})
+const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
+console.time('Compile signs')
+let tot=0
+for(let cell of world.blocks.values()){
+ // geometry further from the player occasionally uses smaller labels
+ if(Math.abs(cell.x)>950||cell.z< -485||cell.z>1635)continue
+ for(let lev of [2,1,0]){
+  let b=world.emit(cell,lev)
+  tot+=b.vi*28+b.ii*4
+ }
+}
+let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
+const size=4096,rows=[]
+let cursor=0
+for(let q of A){
+ let row=rows.find(e=>e.h>=q.h&&e.x+q.w+12<size)
+ if(!row){row={x:6,y:cursor+6,h:q.h};cursor+=q.h+12;rows.push(row)}
+ q.x=row.x;q.y=row.y;row.x+=q.w+12
+}
+let atlas=Object.create(null),height=Math.ceil(cursor/64)*64
+const factor=Math.min(2,Math.max(1,Math.floor(8600/height)))
+let canvas=createCanvas(size*factor,height*factor),c=canvas.getContext('2d')
+c.scale(factor,factor)
+for(let {x,y,w,h,id,draw}of A){
+ c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()
+ atlas[id]=[(x+.5)/size,1-(y+h-.5)/height,(x+w-.5)/size,1-(y+.5)/height]
+}
+const base='build/ready/'
+writeFileSync(base+'signs.json',JSON.stringify(atlas))
+writeFileSync(base+'signs.png',canvas.toBuffer('image/png'))
+console.log(A.length,'printed images',canvas.width,canvas.height,(tot/1e9).toFixed(2),'GB of geometry created on demand')
+console.timeEnd('Compile signs')
+// Diffuse light arriving near the ground at 50 cm resolution, paired with
+// short-range contact occlusion evaluated at the native render resolution.
+console.time('Indirect light')
+let ambient=createCanvas(3584,4096),pen=ambient.getContext('2d')
+pen.fillStyle='#f90000';pen.fillRect(0,0,3584,4096)
+pen.setTransform(2,0,0,2,1408,896)
+pen.strokeStyle='#000';pen.lineCap='round';pen.lineJoin='round'
+const dots=[]
+const lines=[...new Set([...world.nav.caps.values()].flat())]
+pen.beginPath()
+for(const e of lines){
+ if(e.level)continue
+ if(!e.dx&&!e.dz){dots.push(e);continue}
+ pen.moveTo(e.x,e.z);pen.lineTo(e.X,e.Z)
+}
+for(let [d,a] of [[3.3,.087],[1.94,.117],[1.05,.134],[.55,.193]]){
+ pen.lineWidth=d;pen.globalAlpha=a;pen.stroke()
+}
+function halo(x,z,r,k,s){
+ let g=pen.createRadialGradient(x,z,.021,x,z,r)
+ g.addColorStop(0,s);g.addColorStop(.38,s+'7e');g.addColorStop(.68,s+'26');g.addColorStop(1,s+'00')
+ pen.globalAlpha=Math.min(k,1);pen.fillStyle=g;pen.fillRect(x-r,z-r,r*2,r*2)
+}
+for(let e of dots)halo(e.x,e.z,1+e.r*2.44,.59,'#000000')
+for(let [x,z,,,r] of world.data.t)halo(x,z,r*1.27,.222,'#000000')
+pen.globalCompositeOperation='lighter'
+for(let [x,z,r,k]of world.light.lamps)halo(x,z,r,k,'#00ff00')
+writeFileSync(base+'ambient.png',ambient.toBuffer('image/png'))
+console.log(lines.length,'ground contacts',world.light.lamps.length,'lamps')
+console.timeEnd('Indirect light')

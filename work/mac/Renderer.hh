@@ -1,0 +1,240 @@
+#pragma once
+#include "Reflections.hh"
+struct Weather {
+ NSString* name;
+ float3 angle,direct,sky,horizon,zenith,fog;
+ float gold,dusk,glow,warmth,ev;
+};
+static const Weather timesOfDay[]={
+ {@"Clear morning",{.63f,.83f,.52f},{1.17f,1.022f,.771f},{.465f,.581f,.76f},{1.34f,1.36f,1.21f},{.056f,.252f,.647f},{.529f,.655f,.769f},.08f,0,.081f,.12f,.975f},
+ {@"Late afternoon",{-.754f,.574f,.608f},{1.477f,1.037f,.581f},{.429f,.511f,.685f},{1.45f,1.207f,.844f},{.064f,.29f,.673f},{.753f,.697f,.615f},.49f,0,.108f,.218f,1.f},
+ {@"Golden hour",{-.914f,.324f,.314f},{1.83f,.893f,.343f},{.403f,.397f,.511f},{1.765f,.916f,.502f},{.093f,.218f,.508f},{.891f,.568f,.389f},1,0,.154f,.516f,1.056f},
+ {@"Blue hour",{-.81f,.112f,.31f},{.185f,.077f,.04f},{.117f,.161f,.301f},{.912f,.291f,.196f},{.01f,.028f,.118f},{.253f,.261f,.356f},.75f,1,.204f,1,1.18f}
+};
+struct Renderer {
+ GPU dev;Queue queue;City& city;Reflections rays;
+ Art art;id<MTLLibrary> library;
+ Pipeline geometry,shadows;Compute illuminate,accumulate,glow,diffuse,present;
+ id<MTLDepthStencilState> writeNear,writeFar;
+ Texture color,shape,depth,shadow[2],hdr,taa[2],bloom[2],velocity;
+ Buffer inst[3];
+ int width=0,height=0,frames=0,mode=1,quality=2;
+ bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
+ float exposure=1.f;
+ Frame previous={};
+ float3 cascadeCenter[2],loadCenter={1e6f,0,0};
+ float4x4 cascade[2];
+ size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0;
+ vector<Geom> blocks;
+ bool changed=false;
+ static constexpr int maxInst=32768;
+ int slot=0,cursor=0;
+ Renderer(GPU d,City& c):dev(d),queue([d newCommandQueue]),city(c),rays(d){
+  auto src=[@"#include <metal_stdlib>\nusing namespace metal;\n" stringByAppendingString:[readFile(city.base,@"Uniform.inc") stringByAppendingString:readFile(city.base,@"autumn.metal")]];
+  NSError* err=nil;
+  library=[dev newLibraryWithSource:src options:nil error:&err];
+  if(!library)fail(err.localizedDescription);
+  geometry=pipeline(d,library,@"surface",@"material",false);
+  shadows=pipeline(d,library,@"shadowMap",@"cutout",true);
+  illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
+  glow=program(d,library,@"glow");diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
+  auto ds=[MTLDepthStencilDescriptor new];ds.depthWriteEnabled=YES;
+  ds.depthCompareFunction=MTLCompareFunctionGreater;writeNear=[dev newDepthStencilStateWithDescriptor:ds];
+  ds.depthCompareFunction=MTLCompareFunctionLess;writeFar=[dev newDepthStencilStateWithDescriptor:ds];
+  for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
+  art.setup(dev,queue,city.base);
+  if(city.arboretum.empty())city.treeModels();
+ }
+ void invalidate(){
+  history=false;shadowsDirty=true;
+  loadCenter=rays.last=float3{1e6f,0,0};
+ }
+ void light(int value){if(mode!=value){mode=value;history=false;shadowsDirty=true;}}
+ void setQuality(int q){
+  if(quality==q)return;
+  quality=q;width=height=0;shadow[0]=shadow[1]=nil;
+  invalidate();
+ }
+ void size(int w,int h){
+  if(width==w&&height==h)return;
+  width=w;height=h;
+  depth=texture(dev,@"Reversed depth",w,h,Depth,Target);
+  color=texture(dev,@"Surface pigments",w,h,Color,Target);
+  shape=texture(dev,@"Normals",w,h,HDR,Target);
+  velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
+  hdr=texture(dev,@"Radiance",w,h);
+  for(int i=0;i<2;i++){
+   taa[i]=texture(dev,@"History",w,h);
+   bloom[i]=texture(dev,@"Soft light",(w+3)/4,(h+3)/4);
+   if(!shadow[i]){
+    int s=quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
+    shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
+   }
+  }
+  history=false;
+ }
+ // Scene construction is off the main thread during ordinary walking. Wait
+ // only after a cut to a distant map destination or a graphics-mode change.
+ void prepare(bool force=false){
+  float3 p=city.p.pos();
+  bool moved=length(p-loadCenter)>4.25f;
+  bool cut=length(p-loadCenter)>91.f||force;
+  if(moved||cut){
+   city.load(quality==2?321:quality==1?284:250,quality,cut);
+   loadCenter=p;
+   if(cut)history=false;
+  }
+  blocks.clear();
+  {
+   std::lock_guard lock(city.bakeLock);
+   for(auto& c:city.cells){
+    auto lod=c.preferred;
+    if(lod<0)continue;
+    Geom g=c.geo[lod];
+    if(!g)for(int j:{2,1,0})if(c.geo[j]){g=c.geo[j];break;}
+    if(g&&g->count)blocks.push_back(g);
+   }
+  }
+  meshCount=blocks.size();
+  bool needsRays=reflect&&quality>0;
+  if(cut||(needsRays&&length(p-rays.last)>15.f&&!rays.inFlight)){
+   vector<Source> stuff;
+   if(needsRays){
+    float range=quality==2?100.f:74.f;
+    for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
+    for(auto& tr:city.trees){
+     float d=hypotf(p.x-tr.x,p.z-tr.z);
+     if(d>range)continue;
+     int lod=d<34&&quality==2?1:0;
+     stuff.push_back({city.arboretum.at(lod*100+tr.kind*10+tr.v),asTree(tr)});
+    }
+   }
+   rays.refresh(p,stuff,cut);
+  }
+ }
+ Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
+  auto& sky=timesOfDay[mode];auto& p=city.p;
+  Frame f={};
+  float w=width,h=height,near=.053f,far=365.f;
+  int j=frames%16+1;
+  float2 offset=jitter?float2{(halton(j,2)-.5f)/w,(halton(j,3)-.5f)/h}:float2{0,0};
+  float tx=tanf(radians(p.fov)*.5f)*w/h,ty=tx*h/w;
+  float a=near/(far-near),b=near*far/(far-near);
+  auto perspective=float4x4{float4{1/tx,0,0,0},float4{0,1/ty,0,0},float4{-2*offset.x,2*offset.y,a,-1},float4{0,0,b,0}};
+  float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
+  f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
+  f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
+  f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
+  f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
+  f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
+  f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),0};
+  f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
+  f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
+  f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,0,0};
+  float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
+  float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
+  f.sunXY={.5f+sx*.5f,.5f-sy*.5f,weight,sky.glow};
+  f.field={0,0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
+  return f;
+ }
+ void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false){
+  if(!m||!m->count||amount<1)return;
+  size_t tris=size_t(m->count/3)*amount;
+  if(cast)shadowTriangles+=tris;else{draws++;triangles+=tris;}
+  [e setVertexBuffer:m->v offset:0 atIndex:0];
+  [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
+  [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:m->count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:0 instanceCount:amount];
+ }
+ void draw(Cmd command,Frame& f,int pass){
+  bool cast=pass>=0;
+  auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
+  desc.depthAttachment.texture=cast?shadow[pass]:depth;
+  desc.depthAttachment.loadAction=MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
+  desc.depthAttachment.clearDepth=cast?1:0;
+  if(!cast)for(int i=0;i<2;i++){
+   auto slot=desc.colorAttachments[i];slot.texture=i?shape:color;
+   slot.loadAction=MTLLoadActionDontCare;slot.storeAction=MTLStoreActionStore;
+  }
+  Encoder e=[command renderCommandEncoderWithDescriptor:desc];e.label=cast?@"Filtered daylight":@"Street surfaces";
+  [e setRenderPipelineState:cast?shadows:geometry];
+  [e setDepthStencilState:cast?writeFar:writeNear];
+  [e setCullMode:MTLCullModeNone];
+  [e setVertexBytes:&f length:sizeof(f) atIndex:1];
+  [e setVertexBuffer:inst[slot] offset:0 atIndex:2];
+  [e setFragmentTexture:art.maps atIndex:0];
+  if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
+  else{
+   [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
+   [e setFragmentTexture:art.signs atIndex:1];[e setFragmentTexture:art.rooms atIndex:2];
+  }
+  Frustum frustum(cast?cascade[pass]:f.clip);
+  float3 p=city.p.pos();
+  for(auto& g:blocks){
+   if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
+  }
+  std::map<int,vector<Instance>> groups;
+  float range=cast?(pass==0?117.f:258.f):quality==2?261.f:quality==1?211.f:163.f;
+  float near=quality==2?60.f:quality==1?48.f:30.f,mid=quality==2?116.f:quality==1?93.f:64.f;
+  for(auto& t:city.trees){
+   float dx=t.x-p.x,dz=t.z-p.z,d2=dx*dx+dz*dz;
+   if(d2>range*range)continue;
+   float y=t.h*7.f;
+   if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*8.f))+.9f))continue;
+   int lod=d2<near*near?2:d2<mid*mid?1:0;
+   if(pass==1)lod=std::min(lod,1);
+   if(d2>sq(158.f)&&t.h<.52f)continue;
+   groups[100*lod+t.kind*10+t.v].push_back(asTree(t));
+  }
+  for(auto& [k,list]:groups){
+   if(list.size()+cursor>=maxInst)break;
+   memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
+   submit(e,city.arboretum.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
+  }
+  [e endEncoding];
+ }
+ void render(Cmd command,Texture target,float time,int w=0,int h=0,bool force=false){
+  if(w<=0||h<=0){w=(int)target.width;h=(int)target.height;}
+  size(w,h);prepare(force);
+  auto rt=rays.snapshot();
+  if(!rt)throw std::runtime_error("Reflection structure unavailable.");
+  auto f=uniforms(time,rt);
+  triangles=draws=shadowTriangles=0;
+  slot=frames%3;cursor=1;
+  ((Instance*)inst[slot].contents)[0]=Instance{};
+  for(int i=0;i<2;i++){
+   if(shadowsDirty||length(city.p.pos()-cascadeCenter[i])>(i?19.f:7.f)){
+    cascadeCenter[i]=city.p.pos();
+    cascade[i]=orthoLight(cascadeCenter[i],vec3(f.sun),i?150.f:52.f,(int)shadow[i].width);
+    draw(command,f,i);
+   }
+  }
+  f.lightA=cascade[0];f.lightB=cascade[1];shadowsDirty=false;
+  draw(command,f,-1);
+  Coder e=[command computeCommandEncoder];e.label=@"Autumn light and lens";
+  [e setBytes:&f length:sizeof(f) atIndex:0];
+  [e setAccelerationStructure:rt->structure atBufferIndex:1];
+  [e setBuffer:rt->triangles offset:0 atIndex:2];
+  auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity});
+  dispatch(e,illuminate,width,height);
+  Texture result=taa[frames%2];
+  textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);
+  int bw=(int)bloom[0].width,bh=(int)bloom[0].height;
+  textures({result,depth,bloom[0]});dispatch(e,glow,bw,bh);
+  for(int i=0;i<2;i++){
+   float2 dir=i?float2{0,1.75f}:float2{1.75f,0};
+   [e setBytes:&dir length:sizeof(dir) atIndex:1];
+   textures({bloom[i],bloom[1-i]});dispatch(e,diffuse,bw,bh);
+  }
+  textures({result,bloom[0],target});dispatch(e,present,(int)target.width,(int)target.height);
+  [e endEncoding];
+  previous=f;history=true;frames++;
+ }
+ static Buffer readPixels(Cmd cmd,Texture t){
+  int w=(int)t.width,h=(int)t.height;
+  Buffer data=buffer(t.device,w*h*4,@"Postcard");
+  auto blit=[cmd blitCommandEncoder];
+  [blit copyFromTexture:t sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0) sourceSize:MTLSizeMake(w,h,1) toBuffer:data destinationOffset:0 destinationBytesPerRow:w*4 destinationBytesPerImage:w*h*4];
+  [blit endEncoding];return data;
+ }
+};

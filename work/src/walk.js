@@ -268,7 +268,7 @@ export class Trail{
  }
  get left(){return max(0,this.total-this.at)}
  point(where){
-  let i=this.index,L=this.line
+  let L=this.line,i=min(this.index,L.length-2)
   where=clamp(where,0,this.total)
   while(i>0&&this.ends[i]>where)i--
   while(i<L.length-2&&where>this.ends[i+1])i++

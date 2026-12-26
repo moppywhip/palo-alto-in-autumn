@@ -146,6 +146,10 @@ function evergreen(typ,seed,lod,H,R){
  }
  return b
 }
+export function sprout(typ,variant,lod){
+ const seed=11027+variant*219+typ*7
+ return (typ===4||typ===7?evergreen:deciduous)(typ,seed,lod,14,6)
+}
 export class Grove{
  constructor(view,trees){
   this.trees=trees;this.view=view;this.cache=new Map()
@@ -161,8 +165,7 @@ export class Grove{
  }
  reset(){this.pivot=[1e5,1e5]}
  build(typ,variant,lod,n,previous){
-  const seed=11027+variant*219+typ*7
-  const b=(typ===4||typ===7?evergreen:deciduous)(typ,seed,lod,14,6)
+  const b=sprout(typ,variant,lod)
   let base=b.mesh(this.view.inst)
   const mesh=new T.InstancedMesh(base.geometry,this.view.inst,max(n+12,n*2,24))
   mesh.frustumCulled=false;mesh.count=0

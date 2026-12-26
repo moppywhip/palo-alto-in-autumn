@@ -33,7 +33,10 @@ export async function loadAssets(source){
  interior.anisotropy=4;interior.needsUpdate=true
  return {diffuse,texture,interior}
 }
+let host=null
+export function setPrinter(fn){host=fn}
 export function pic(id,w,h,draw){
+ if(host)return host(id,w,h,draw)
  if(glyphs.has(id))return glyphs.get(id)
  let row=shelves.filter(s=>s.x+w<size-4&&s.h>=h&&s.h<=h*1.25).sort((a,b)=>a.h-b.h)[0]
  if(!row){
@@ -59,7 +62,7 @@ export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tr
  ctx.restore()
 }
 export function labelUV(name,font='Sans',weight=620,sp=2,ratio=4,background='',color='#fff',hi=false){
- let H=hi?72:44,W=Math.min(hi?470:256,Math.max(32,Math.round(ratio*H)))
+ let H=hi?72:44,W=Math.min(hi?470:256,Math.max(32,Math.round(ratio*H/24)*24))
  return pic([name,font,weight,sp,W,H,background,color].join('/'),W,H,(c,w,h)=>{
   if(background){c.fillStyle=background;c.fillRect(0,0,w,h)}
   textFit(c,name,w/2,h/2,w*.93,h*.8,font,weight,color,sp)

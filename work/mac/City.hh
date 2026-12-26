@@ -1,0 +1,221 @@
+#pragma once
+#import <Metal/Metal.h>
+#import <MetalKit/MetalKit.h>
+#import <JavaScriptCore/JavaScriptCore.h>
+#import <AppKit/AppKit.h>
+#import <simd/simd.h>
+#include <vector>
+#include <array>
+#include <algorithm>
+#include <unordered_map>
+#include <utility>
+#include <cstdint>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <cmath>
+#include <atomic>
+#include <mutex>
+#include <cstdio>
+#include <exception>
+using namespace simd;
+using std::max;
+using std::min;
+using std::vector;
+using std::array;
+using std::shared_ptr;
+using std::make_shared;
+static double seconds(){return NSProcessInfo.processInfo.systemUptime;}
+static inline NSString* path(NSString* base,NSString* f){return [base stringByAppendingPathComponent:f];}
+static NSString* readFile(NSString* base,NSString* file){
+ NSError* err=nil;
+ NSString* s=[NSString stringWithContentsOfFile:path(base,file) encoding:NSUTF8StringEncoding error:&err];
+ if(!s)throw std::runtime_error(err.localizedDescription.UTF8String);
+ return s;
+}
+static NSString* vecString(float3 p){return [NSString stringWithFormat:@"%.3f %.3f %.3f",p.x,p.y,p.z];}
+static inline id parseJSON(NSString* str){
+ return [NSJSONSerialization JSONObjectWithData:[str dataUsingEncoding:NSUTF8StringEncoding] options:0 error:nil];
+}
+static inline float radians(float a){return a*.017453292519943295769;}
+static inline float3 rgb(uint32_t t){return float3{float((t>>16)&255),float((t>>8)&255),float(t&255)}/255.f;}
+static inline float sat(float x){return std::clamp(x,0.f,1.f);}
+static inline float sq(float x){return x*x;}
+struct Vertex{
+ float x,y,z,u,v;
+ unsigned char red,green,blue,ao;
+ signed char nx,ny,nz,mat;
+ float3 pos()const{return float3{x,y,z};}
+ float3 col()const{return float3{float(red),float(green),float(blue)}/255.f;}
+ float3 norm()const{return float3{float(nx),float(ny),float(nz)}/126.f;}
+};
+static_assert(sizeof(Vertex)==28);
+struct Mesh{
+ id<MTLBuffer> v=nil,i=nil;
+ uint32_t count=0,num=0;
+ float3 center={0,0,0};
+ float radius=0;
+ Vertex* verts()const{return (Vertex*)v.contents;}
+ uint32_t* index()const{return (uint32_t*)i.contents;}
+};
+using Geom=shared_ptr<Mesh>;
+struct Tree{
+ float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
+};
+struct Cell{
+ float x,z,extra;
+ array<Geom,3> geo;
+ int preferred=-1;
+ bool pending[3]={false,false,false};
+};
+struct Player{
+ float x=34.5,y=1.78,z=-11.15,a=-.067,b=.154,fov=62,speed=0,walked=0;
+ float3 pos()const{return {x,y,z};}
+ float3 dir()const{return {cosf(a)*cosf(b),sinf(b),sinf(a)*cosf(b)};}
+};
+struct City{
+ id<MTLDevice> dev;
+ NSString* base;
+ JSContext *logic;
+ JSValue *game;
+ NSArray *places,*lamps,*scenic,*route;
+ vector<Tree> trees;
+ vector<Cell> cells;
+ std::unordered_map<int,Geom> arboretum;
+ JSContext *builder;
+ JSValue *generator;
+ NSString *script,*marks,*world;
+ double bakeMs=0;
+ std::atomic_size_t totalBytes{0};
+ std::mutex bakeLock;
+ std::atomic_int64_t waiting{0};
+ dispatch_queue_t worker;
+ bool threaded=false;
+ Player p;
+ NSString *where=@"University Avenue",*district=@"Downtown Palo Alto",*notice=@"";
+ int subject=-1,goal=-1,arrival=-1;
+ bool guiding=false,foot=false,lower=false;
+ float left=0,total=0;
+ City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
+  script=readFile(base,@"scene.js");world=readFile(base,@"world.json");marks=readFile(base,@"signs.json");
+  logic=[JSContext new];game=make(logic);
+  builder=logic;generator=game;
+  NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
+  places=info[@"places"];lamps=info[@"lamps"];scenic=info[@"route"];
+  for(NSArray* t in info[@"trees"]){
+   trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue]});
+  }
+  for(NSArray* c in info[@"cells"])cells.push_back(Cell{[c[0] floatValue],[c[1] floatValue],[c[2] floatValue]});
+  worker=dispatch_queue_create("garden.paloalto.scene",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
+  tick(0.001);
+ }
+ ~City(){finish();}
+ void finish(){if(worker&&threaded)dispatch_sync(worker,^{});}
+ JSValue* make(JSContext* ctx){
+  ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
+  ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
+  [ctx evaluateScript:script];
+  auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks]];
+  if(ctx.exception||!api||api.isUndefined)throw std::runtime_error("Cannot initialise city generator.");
+  return api;
+ }
+ static const void* raw(JSValue* obj){
+  JSValueRef err=nullptr;
+  JSObjectRef a=JSValueToObject(obj.context.JSGlobalContextRef,obj.JSValueRef,&err);
+  if(err)return nullptr;
+  return JSObjectGetTypedArrayBytesPtr(obj.context.JSGlobalContextRef,a,&err);
+ }
+ Geom mesh(JSValue* batch){
+  auto geom=make_shared<Mesh>();
+  int n=[batch[0] toInt32],m=[batch[1] toInt32];
+  if(!n||!m)return geom;
+  geom->v=[dev newBufferWithLength:n*sizeof(Vertex) options:MTLResourceStorageModeShared];
+  geom->i=[dev newBufferWithLength:m*sizeof(uint32_t) options:MTLResourceStorageModeShared];
+  if(!geom->v||!geom->i)throw std::runtime_error("Metal buffer allocation failed.");
+  geom->num=n;geom->count=m;
+  Vertex* p=geom->verts();
+  const float *a=(const float*)raw(batch[2]);
+  if(!a)throw std::runtime_error("Missing vertex array.");
+  float3 lo={1e6f,1e6f,1e6f},hi=-lo;
+  for(int j=0;j<n;j++){
+   memcpy(p+j,a+5*j,20);
+   lo=simd_min(lo,p[j].pos());hi=simd_max(hi,p[j].pos());
+  }
+  const uint32_t *c=(const uint32_t*)raw(batch[3]);
+  for(int j=0;j<n;j++)memcpy(&p[j].red,c+j,4);
+  const uint32_t *b=(const uint32_t*)raw(batch[4]);
+  for(int j=0;j<n;j++)memcpy(&p[j].nx,b+j,4);
+  memcpy(geom->i.contents,raw(batch[5]),m*4);
+  geom->center=(lo+hi)*.5f;geom->radius=length(hi-lo)*.5f;
+  totalBytes+=n*sizeof(Vertex)+m*sizeof(uint32_t);
+  return geom;
+ }
+ void bake(size_t key,int lod){
+  @autoreleasepool{
+   double t=seconds();
+   auto geo=mesh([generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]]);
+   if(builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
+   std::lock_guard lock(bakeLock);
+   cells[key].geo[lod]=geo;
+   cells[key].pending[lod]=false;
+   bakeMs+=(seconds()-t)*1000;
+  }
+ }
+ void treeModels(){
+  for(int kind=0;kind<=7;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
+   @autoreleasepool{
+    arboretum[kind*10+j+100*level]=mesh([game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]]);
+   }
+  }
+ }
+ void async(){
+  if(threaded)return;
+  threaded=true;
+  dispatch_async(worker,^{@autoreleasepool{
+   this->builder=[JSContext new];this->generator=this->make(this->builder);
+  }});
+ }
+ void load(float distance=325,int quality=2,bool synchronous=false){
+  vector<std::pair<float,std::pair<size_t,int>>> needs;
+  {
+   std::lock_guard lock(bakeLock);
+   for(size_t i=0;i<cells.size();i++){
+    auto& c=cells[i];float d=hypotf(c.x-p.x,c.z-p.z)-c.extra;
+    if(d>distance){c.preferred=-1;continue;}
+    int level=d<(quality==2?105:quality==1?78:56)?2:d<(quality==2?182:quality==1?143:111)?1:0;
+    c.preferred=level;
+    if(c.geo[level]||c.pending[level])continue;
+    c.pending[level]=true;needs.push_back({d,{i,level}});
+   }
+  }
+  std::sort(needs.begin(),needs.end());
+  for(auto t:needs){
+   size_t i=t.second.first;int level=t.second.second;
+   if(!threaded)bake(i,level);
+   else{waiting++;dispatch_async(worker,^{this->bake(i,level);this->waiting--;});}
+  }
+  if(synchronous)finish();
+ }
+ void go(int i){
+  [game invokeMethod:@"go" withArguments:@[@(i)]];tick(.001);
+  route=nil;
+ }
+ void view(float x,float z,float a,float b,bool low=false){
+  [game invokeMethod:@"view" withArguments:@[@(x),@(z),@(a),@(b),@(low)]];tick(.001);
+ }
+ int guide(int i){
+  int code=[[game invokeMethod:@"guide" withArguments:@[@(i)]] toInt32];
+  route=parseJSON([[game invokeMethod:@"route" withArguments:@[]] toString]);
+  tick(.001);return code;
+ }
+ void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001);}
+ void tick(float dt,float x=0,float z=0,float da=0,float db=0,int flags=0,int pace=1){
+  auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
+  NSArray* a=[val toArray];
+  if(a.count<18)return;
+  p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
+  p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
+  where=a[7];district=a[8];subject=[a[9] intValue];left=[a[10] floatValue];total=[a[11] floatValue];
+  goal=[a[12] intValue];guiding=[a[13] boolValue];arrival=[a[14] intValue];notice=a[15];foot=[a[16] boolValue];lower=[a[17] boolValue];
+ }
+};
