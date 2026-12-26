@@ -1,5 +1,6 @@
 #pragma once
 #include "Reflections.hh"
+#include "Footfall.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -13,11 +14,12 @@ static const Weather timesOfDay[]={
 };
 struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
+ Footfall contacts;
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows;Compute illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar;
  Texture color,shape,depth,motion,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
- Buffer inst[3];
+ Buffer inst[3],joints[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
  float exposure=1.f;
@@ -42,6 +44,8 @@ struct Renderer {
   ds.depthCompareFunction=MTLCompareFunctionGreater;writeNear=[dev newDepthStencilStateWithDescriptor:ds];
   ds.depthCompareFunction=MTLCompareFunctionLess;writeFar=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
+  for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  contacts.setup(dev);
   art.setup(dev,queue,city.base);
   if(city.arboretum.empty())city.treeModels();
  }
@@ -168,6 +172,7 @@ struct Renderer {
   [e setCullMode:MTLCullModeNone];
   [e setVertexBytes:&f length:sizeof(f) atIndex:1];
   [e setVertexBuffer:inst[slot] offset:0 atIndex:2];
+  [e setVertexBuffer:joints[slot] offset:0 atIndex:4];
   [e setFragmentTexture:art.maps atIndex:0];
   if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
   else{
@@ -206,6 +211,7 @@ struct Renderer {
    if(moving&&cast&&pass!=2)return;
    if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
    int l=d<near*.695f?2:d<mid*.795f?1:0;
+   if(a.kind==5)l=d<near*.31f?2:d<mid*.464f?1:0;
    if(cast)l=std::min(l,1);
    groups[10*a.key+l].push_back(asActor(a));
   };
@@ -226,7 +232,9 @@ struct Renderer {
   auto f=uniforms(time,rt);
   triangles=draws=shadowTriangles=0;
   slot=frames%3;cursor=1;
+  contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};
+  if(!city.joints.empty())memcpy(joints[slot].contents,city.joints.data(),city.joints.size()*sizeof(float));
   for(int i=0;i<2;i++){
    if(shadowsDirty||length(city.p.pos()-cascadeCenter[i])>(i?19.f:7.f)){
     cascadeCenter[i]=city.p.pos();
@@ -243,7 +251,7 @@ struct Renderer {
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot]});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

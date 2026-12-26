@@ -88,6 +88,8 @@ struct City{
  NSArray *places,*lamps,*scenic,*route;
  vector<Tree> trees;
  vector<Actor> parked,traffic;
+ static constexpr size_t poseFloats=512*20*12;
+ vector<float> joints;
  NSArray* catalog;
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
@@ -178,11 +180,20 @@ struct City{
  void actors(float time){
   JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];
   int n=[batch[0] toInt32];traffic.clear();
+  int count=[batch[3] toInt32];
+  joints.clear();
+  if(count>0&&size_t(count)<=poseFloats){
+   auto source=(const float*)raw(batch[2]);
+   if(!source)throw std::runtime_error("Missing pose palette");
+   joints.assign(source,source+count);
+  }
   if(n<=0||n>2048)return;
   auto stream=(const float*)raw(batch[1]);
   for(int i=0;i<n;i++,stream+=16){
    Actor a={int(stream[0]),stream[1],stream[2],stream[3],stream[4],uint32_t(stream[5]),stream[6],stream[7]};
-   memcpy(a.data,stream+8,sizeof(a.data));traffic.push_back(a);
+   memcpy(a.data,stream+8,sizeof(a.data));
+   if(a.kind==5&&(a.data[3]<0||size_t(a.data[3])*4+240>joints.size()))continue;
+   traffic.push_back(a);
   }
  }
  void treeModels(){

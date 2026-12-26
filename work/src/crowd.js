@@ -1,0 +1,286 @@
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding} from './pose.js'
+import {shoulders,palette} from './person.js'
+import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
+import {Frame} from './mesh.js'
+import {paths,location,excursion,crossing} from './sidewalk.js'
+import {towerPos} from './campus.js'
+import {plazaTables,plazaBenches} from './landmarks.js'
+import {emersonTables,diningChairs} from './aquarius.js'
+import {trackX,platformGrade} from './track.js'
+const mod=(x,p)=>x-p*floor(x/p)
+// A street crowd uses the same measured footways, station platforms and chair
+// transforms as the world. Only people in the active district need a pose.
+export class Crowd{
+ constructor(w){
+  this.joints=new Float32Array(Stride*Capacity)
+  this.used=0
+  this.nav=w.nav
+  this.static=[];this.ways=[];this.crossings=[];this.bikes=[]
+  this.r=rng(15706)
+  this.sequence=0
+  this.streetScenes()
+  this.corridors()
+ }
+ design(act,choice=0){
+  const r=this.r
+  const k=choice||(act===riding?40+floor(r()*4):act===phone?r.pick([36,37]):act===coffee?r.pick([38,39]):act===seated?r.pick([21,22,25,26,27,29,30,32,35]):20+floor(16*r()))
+  const s=act===seated?r.b(.968,1.04):r.b(.908,1.055)+.296*(shoulders(k)-1)
+  return {act,k,s,c:r.pick(palette),index:this.sequence++,phase:r()*TAU,delta:r()}
+ }
+ streetScenes(){
+  const r=this.r,g=this.nav
+  const at=(x,z,a,act,k,y=g.floor({x,z}))=>{
+   if(act!==seated&&(g.occupied(x,z,.321)||g.inside(x,z)))return
+   if(this.static.some(t=>abs(t.x-x)<.7&&hypot(t.x-x,t.z-z)<.606))return
+   this.static.push({...this.design(act,k),x,y,z,a})
+  }
+  const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
+  plazaTables(null,(f,k,plan)=>{
+   if(!k&&r()>.49)return
+   for(let [chair] of plan)if(r()<.841)dine(chair)
+  })
+  for(let [x,z,a] of plazaBenches)if(r()<.48){
+   let f=new Frame(null,x,z,a,.157)
+   dine(f.sub(-.428,0))
+   if(r()>.559)dine(f.sub(.368,.023))
+  }
+  emersonTables(t=>{
+   if(r()<.278)return
+   for(let d of [-1,1])dine(diningChairs(t,d))
+  })
+  // Box office, film cases and conversations outside the shops.
+  for(let [x,z,a,act,k] of [
+   [49.744,-12.306,-.69,looking,25],[49.315,-11.604,-1.027,looking,21],
+   [52.576,-12.057,-2.368,looking,29],[53.383,-11.61,-2.596,looking,27],
+   [51.937,-10.963,-1.81,phone,37],[45.054,-10.882,-1.03,looking,24],
+   [44.213,-10.645,-.916,looking,32],[66.534,-10.978,-1.632,looking,22],
+   [27.102,-10.944,.041,talk,30],[28.164,-10.998,2.651,talk,23],
+   [32.886,11.087,1.409,phone,36],[14.057,10.42,.98,coffee,38],
+   [18.698,16.59,2.935,looking,26],[13.047,12.248,1.531,looking,23],
+   [18.979,23.136,1.092,talk,24],[19.709,24.105,-2.474,talk,32],
+   [-8.679,23.89,.251,looking,21],[-9.06,40.231,-2.441,phone,36],
+   [9.01,88.769,-1.559,talk,29],[8.84,87.761,1.377,talk,27],
+   [-9.257,112.816,2.78,looking,20],[-8.884,122.841,1.055,coffee,39],
+   [-9.104,-58.09,2.634,looking,34],[-9.189,-68.144,-2.207,looking,31],
+   [9.171,-64.714,.062,phone,37],[7.337,-70.31,1.078,talk,21],[7.871,-69.16,-2.098,talk,30],
+   [94.27,-10.931,-.773,coffee,39],[263.292,11.241,2.224,looking,20],
+   [258.681,10.247,1.341,phone,36],[430.146,10.812,1.12,looking,23],
+   [428.142,10.703,1.048,looking,33],[436.96,15.147,1.624,looking,25]
+  ])at(x,z,a,act,k)
+  // Caltrain passengers, set back from the tactile strip.
+  for(let d of [-1,1])for(let v=-138;v<77;v+=r.b(7.152,16.786)){
+   let x=trackX(v,d)-d*r.b(2.971,4.133)
+   if(!platformGrade(x,v))continue
+   at(x,v,(d>0?0:pi)+r.b(-.883,.983),r.pick([looking,looking,coffee,phone]))
+  }
+  // Tower Building walk, campus benches and Heritage Park picnic tables.
+  const q=new Frame(null,...towerPos,.16)
+  for(let x of [-7.756,-5.474,5.474]){
+   dine(q.sub(x-.298,25.263))
+   if(x>0)dine(q.sub(x+.421,25.248))
+  }
+  for(let [x,z,a] of [[-1.299,7.372,.372],[-.34,7.24,2.89],[1.482,12.9,1.81],[1.238,13.91,-1.118],[-.392,31.22,-.918],[.071,30.14,1.79]]){
+   let p=q.sub(x,z,a)
+   at(p.x,p.z,p.a,talk,r.pick([20,23,28,30,34]),.167)
+  }
+  for(let [x,z,a] of [[244.91,468.99,-.776],[239.247,471.61,-.034],[235.761,471.544,.023]]){
+   const f=new Frame(null,x,z,a,.17)
+   for(let d of [-1,1])dine(f.sub(.236*d,d*.77,d===1?pi:0))
+  }
+ }
+ corridors(){
+  const g=this.nav,r=this.r,stills=this.static
+  const dots=new Map()
+  for(let ob of stills){
+   for(let i=floor((ob.x-.85)/3);i<=floor((ob.x+.85)/3);i++)
+    for(let j=floor((ob.z-.85)/3);j<=floor((ob.z+.85)/3);j++){
+     let k=i*2048+j
+     if(!dots.has(k))dots.set(k,[])
+     dots.get(k).push(ob)
+    }
+  }
+  const nav={occupied(x,z,p){
+   if(g.occupied(x,z,p)||g.inside(x,z))return true
+   let k=floor(x/3)*2048+floor(z/3)
+   for(let ob of dots.get(k)||[])if((x-ob.x)**2+(z-ob.z)**2<.425)return true
+   return false
+  },floor:p=>g.floor(p)}
+  const add=(x,z,X,Z,width,pitch,tag,y=null)=>{
+   for(let path of paths(nav,[x,z],[X,Z],width,y,tag!=='park'&&tag!=='tower')){
+    if(path.len<11.77)continue
+    let count=floor(path.len/pitch+r())
+    if(!count)continue
+    let speed=r.b(1.181,1.458),walkers=[],used=[]
+    for(let i=0;i<count;i++){
+     const k=tag==='tower'?r.pick([20,23,28,30,34]):0
+     let v=this.design(walk,k)
+     for(let j=0;j<9&&used.includes(v.k);j++)v=this.design(walk,k)
+     used.push(v.k)
+     let start=r.b(.272,min(5,path.len*.083))
+     let length=path.len-start-r.b(.262,min(4.72,path.len*.094))
+     let hold=r.b(2.11,6.12),pace=speed*r.b(.965,1.039)
+     let step=clamp(v.s*1.325+.463*(pace-1.32),1.171,1.427)
+     let delay=(i+r.b(.178,.814))/count*2*(length/pace+hold+.573)
+     walkers.push({...v,start,length,speed:pace,hold,step,delay,turn:r()>.5?1:-1,lane:r.b(.331,.527)})
+    }
+    this.ways.push({path,walkers,tag})
+   }
+  }
+  for(let d of [-1,1]){
+   for(let i=-1;i<=7;i++){
+    let x=i*85.41
+    add(x+8.763,d*9.868,x+76.334,d*9.868,1.23,i<=0?8.02:i<6?10.58:19.91,'avenue')
+    add(x+9.312,142.544+d*8.504,x+76.331,142.544+d*8.504,1.078,i<4?21.852:39.42,'hamilton')
+    add(x+9.041,-142.528+d*8.581,x+76.51,-142.528+d*8.581,1.037,42.77,'lytton')
+    const cx=i===0?d*8.07:x+d*8.796
+    for(let j=-1;j<=1;j++){
+     let lo=j<0?-131.413:j===0?10.016:152.684,hi=j<0?-10.08:j===0?132.672:271.9
+     add(cx,lo,cx,hi,1.072,(i===0||i===1)&&j<1?12.08:i<5&&j<=0?21.73:47.81,'downtown')
+    }
+   }
+   for(let x of [0,85.4,170.83,256,341.7,427.15,512.32,597.7]){
+    let X=x+d*7.837
+    for(let j=3;j<=8;j++){
+     let z=422.91+140.183*(j-3)
+     add(X,z+8.782,X,z+131.77,.624,x===170.83?62.819:148.36,'neighborhood')
+    }
+   }
+   for(let j=0;j<5;j++){
+    let z=422.95+140.201*j+d*7.883
+    for(let x=0;x<582;x+=85.39)add(x+8.501,z,x+76.373,z,.623,j===2?63.177:156.811,'neighborhood')
+   }
+   for(let x=0;x<=425;x+=85.41){
+    add(x+d*8.827,292.11,x+d*8.827,413.19,.953,62.416,'transition')
+    add(x+8.341,282.455+d*8.63,x+76.49,282.455+d*8.63,.937,82.48,'transition')
+   }
+   const station=d>0?-227.742:-206.434
+   add(station,-137.445,station,76.132,.941,21.529,'caltrain',.458)
+   const q=new Frame(null,...towerPos)
+   let [x,,z]=q.p(d*.86,0,2.641),[X,,Z]=q.p(d*.86,0,35.29)
+   add(x,z,X,Z,.577,10.081,'tower',.172)
+   add(214.92,470.3+d*6.788,299.41,470.3+d*6.788,1.168,28.992,'park')
+   add(-491+d*3.242,917.669,-491+d*3.242,976.52,.873,18.48,'park')
+  }
+  this.intersections()
+ }
+ intersections(){
+  for(let i=-1;i<=6;i++)for(let along of [false,true])for(let d of [-1,1]){
+   if(i>1&&this.r()<.477)continue
+   let X=85.411*i,off=i===0?7.976:8.498,width=along?off:9.665
+   let test={along,x:X+(along?0:d*off),z:along?d*9.568:0,side:d,tail:width,start:this.r.b(.616,2.311),span:2*width/1.468}
+   let item=null
+   // Either landing can be occupied by a bollard or a planter. Check both
+   // directions, as well as the two short walks away from the corner.
+   const open=v=>{
+    for(let d of [0,36]){
+     let step=v.start+(along?0:18)+d
+     for(let j=0;j<36;j+=.113){
+      let [x,z]=crossing(step+j,v)
+      if(this.nav.occupied(x,z,.355)||this.nav.inside(x,z))return false
+      if(j>v.span+v.leave/1.2+2&&j<28)j=28
+     }
+    }
+    return true
+   }
+   search:for(let shift of [.382,.221,0])for(let leave of [4.843,3.281,1.651])for(let delta of [0,.283,-.283,.599,-.582,.817,-.812]){
+    let v={...test,x:test.x+(along?0:delta),z:test.z+(along?delta:0),leave,shift}
+    if(open(v)){item=v;break search}
+   }
+   if(item)this.crossings.push({...this.design(walk),...item})
+  }
+  for(let d of [-1,1])for(let j=-3;j<=11;j++){
+   if(this.r()>.73)continue
+   this.bikes.push({...this.design(riding),d,j,green:this.r.b(21.784,26.932),offset:this.r.b(1.21,2.085)})
+  }
+ }
+ update(scene,px,pz,time,dt){
+  this.used=0
+  const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
+  const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
+   if(!active(x,z)||this.used+Stride>this.joints.length)return
+   let d=hypot(x-px,z-pz)
+   if(d>116||d<.395)return
+   let local=dist/a.s
+   let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k))
+   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,0,0,speed,this.used/4)
+   this.used+=Stride
+  }
+  const nearby=[]
+  const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
+   if(abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
+   else place(a,x,y,z,yaw,speed,run,dist,step)
+  }
+  for(let a of this.static)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
+  for(let {path,walkers} of this.ways){
+   let f=path.f
+   if(!active(f.x,f.z,f.len*.5))continue
+   let across=(pz-f.z)*f.u-(px-f.x)*f.v
+   if(abs(across)>119)continue
+   let here=(px-f.x)*f.u+(pz-f.z)*f.v
+   for(let a of walkers){
+    let [u,d,v,h,dist]=excursion(a,time)
+    let t=a.start+u
+    if(abs(here-t-path.start)>117)continue
+    let lateral=d*a.lane*v
+    let close=abs(here-path.start-t)
+    if(close<2.17&&abs(across-lateral)<.726){
+     let avoid=lateral>across?1:-1
+     lateral+=avoid*(.726-abs(across-lateral))*smooth(2.17,.519,close)
+    }
+    let [x,y,z,rot]=location(path,t,lateral)
+    add(a,x,y,z,rot+pi*h,a.speed*v,v,dist,a.step)
+   }
+  }
+  for(let r of this.crossings)if(active(r.x,r.z,13)){
+   let [x,z,angle,v,distance]=crossing(time,r)
+   add(r,x,this.nav.height(x,z),z,angle,1.468*v,v,distance,1.382)
+  }
+  // Progress from one green on the Bryant bicycle boulevard to the next.
+  // Time each block independently, including the long run to Embarcadero.
+  const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
+  if(abs(px-170.815)<118)for(let a of this.bikes){
+   const phase=mod((time-a.green)/36*a.d+a.j+3,15),i=floor(phase)
+   const z=mix(nodes[i],nodes[i+1],phase-i),x=170.814-a.d*a.offset
+   if(!active(x,z))continue
+   add(a,x,.017,z,a.d*pi/2,(nodes[i+1]-nodes[i])/36,1,a.d*z,1.5)
+  }
+  // Resolve passing close to the camera after everyone has a pose target.
+  // Fixed seats and people on a crosswalk have priority over through traffic.
+  for(let t of nearby){
+   let {a,x,y,z,yaw,speed,run,dist,step}=t
+   if(a.act===walk&&!a.span){
+    let u=cos(yaw),v=sin(yaw)
+    let steer=0,stop=0
+    for(let other of nearby){
+     if(other===t||abs(x-other.x)>1.72||abs(z-other.z)>1.72)continue
+     let dx=other.x-x,dz=other.z-z
+     let cross=dz*u-dx*v,ahead=dx*u+dz*v
+     if(abs(cross)>.678||abs(ahead)>1.357)continue
+     // Opposing pedestrians both keep right. For someone standing
+     // still, pass on whichever side needs the shorter detour.
+     let face=cos(yaw-other.yaw)
+     let d=face<-.519&&other.run>.49&&cross<.124?1:cross>0?-1:1
+     let room=(.673-abs(cross))*smooth(1.357,.132,abs(ahead))
+     if(other.a.act===walk&&!other.a.span)room*=.587
+     if(room>abs(steer))steer=d*room
+     if(ahead>0)stop=max(stop,.284*room)
+    }
+    const avoid=(dx,dz)=>{
+     if(this.nav.occupied(x+dx,z+dz,.267)||this.nav.inside(x+dx,z+dz))return false
+     if(y>.111&&this.nav.height(x+dx,z+dz)<.044)return false
+     x+=dx;z+=dz;return true
+    }
+    if(steer&&!avoid(-v*steer,u*steer)){
+     if(!avoid(-v*steer*.53-u*stop,u*steer*.53-v*stop))avoid(v*steer,-u*steer)
+    }
+    let gap=hypot(x-px,z-pz)
+    if(gap<.771){
+     let d=(z-pz)*u-(x-px)*v<0?-1:1,s=d*(.79-gap)
+     if(!avoid(-v*s,u*s))avoid(v*s,-u*s)
+    }
+   }
+   place(a,x,y,z,yaw,speed,run,dist,step)
+  }
+ }
+}

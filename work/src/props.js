@@ -51,15 +51,22 @@ export function chair(f,level,c=0x915137,legs=iron){
  }
  for(let j=0;j<3;j++)f.box(0,.811-j*.079,-.212+j*.031,.426,.062,.039,c,M.PLANK)
 }
-export function cafe(f,lv,r,n=3,shade=0,table=0x976743,metal=iron){
+export function cafePlan(f,r,n=3){
+ let list=[]
+ for(let j=0;j<n;j++){
+  const a=j*TAU/n+r.b(-.08,.08),z=r.b(.677,.797)
+  list.push([f.sub(z*sin(a),-z*cos(a),a+r.b(-.16,.16)),a])
+ }
+ return list
+}
+export function cafe(f,lv,r,n=3,shade=0,table=0x976743,metal=iron,layout){
  if(!lv)return
  f.pole(0,0,.721,.069,.499,table,M.PLANK,.499,16)
  f.pole(0,0,0,.734,.048,metal,M.METAL,.051,7)
  f.pole(0,0,.001,.058,.276,metal,M.METAL,.19,8)
  if(shade)canopy(f,1.674,2.891,shade,lv,r()<.47)
- for(let j=0;j<n;j++){
-  const a=j*TAU/n+r.b(-.08,.08),z=r.b(.619,.795)
-  chair(f.sub(z*sin(a),-z*cos(a),a+r.b(-.16,.16)),lv,table,metal)
+ for(let [seat,a] of layout||cafePlan(f,r,n)){
+  chair(seat,lv,table,metal)
   if(lv===2&&r()>.39){
    let t=f.sub(.314*sin(a),-.314*cos(a))
    t.pole(0,0,.793,.023,.108,cream,0,.102,10)

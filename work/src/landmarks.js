@@ -1,7 +1,7 @@
 import {Frame,unit,segment,up} from './mesh.js'
 import {M,pi,TAU,abs,sin,cos,atan2,round,hypot,min,max,clamp,tint,rng,rail,gold,brick,cream,coal} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
-import {bench,cafe,sconce,strand,hoop,bin,lantern,iron,amber} from './props.js'
+import {bench,cafe,cafePlan,sconce,strand,hoop,bin,lantern,iron,amber} from './props.js'
 import {pots,bed,bush,greens,blooms,tuft} from './garden.js'
 import {hip} from './house.js'
 import {upperWindow,awning} from './shop.js'
@@ -204,6 +204,16 @@ export function pizza(b,lv){
   }
  }
 }
+// Seat transforms belong to the square. They stay put across all mesh levels
+// so a seated diner remains on the chair as the camera moves.
+export function plazaTables(b,each){
+ const r=rng(7328)
+ for(let [x,z,k] of tables){
+  let f=new Frame(b,x,z,r()*TAU,.156)
+  each(f,k,cafePlan(f,r,r()<.5?2:3))
+ }
+}
+export const plazaBenches=seats
 function lytton(b,_,lv){
  const n=rng(864),p=new Frame(b,0,0,0,.156)
  p.flat(20.409,.001,26.123,25.939,32.626,0xcfb99b,M.CONCRETE)
@@ -256,7 +266,7 @@ function lytton(b,_,lv){
  sign(plaque,0,.739,.334,1.146,.183,'PLAZA',0xe2d4be,'Sans',640,22)
  if(!lv)return
  for(let [x,z,a] of seats)bench(p.sub(x,z,a),2.05,lv,0x9f633b)
- for(let [x,z,k] of tables)cafe(p.sub(x,z,n()*TAU),lv,n,n()<.46?2:3,k,n.pick([0x506559,0x775744,0x495652]),0x494944)
+ plazaTables(b,(f,k,plan)=>cafe(f,lv,n,plan.length,k,n.pick([0x506559,0x775744,0x495652]),0x494944,plan))
  for(let x of [13.54,18.65,24.36,29.24]){
   hoop(p.sub(x,38.12,.07),lv,n.pick([0x6c9180,0x9f6245,0,0x325c5c]))
   hoop(p.sub(x+1.22,38.12,.07),lv)

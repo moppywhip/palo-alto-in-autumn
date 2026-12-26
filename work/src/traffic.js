@@ -1,3 +1,5 @@
+import {person,people} from './person.js'
+import {Crowd} from './crowd.js'
 import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './land.js'
@@ -193,7 +195,8 @@ function trafficLanes(world){
 export class StreetLife{
  constructor(world){
   this.world=world;this.list=arrangeParked(world).concat(world.lotCars||[])
-  this.catalog=[...vehicleKinds,...leafCatalog,...fleet]
+  this.catalog=[...vehicleKinds,...leafCatalog,...fleet,...people]
+  this.crowd=new Crowd(world)
   this.leaves=new Breeze(world)
   this.traffic=trafficLanes(world)
   this.time=0;this.stream=new Float32Array(2048*16)
@@ -203,7 +206,7 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ model(key,lv){return key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
  move(dt,time,px,pz){
   for(let lane of this.traffic){
    let {street,len,side,tracks,along,stops}=lane
@@ -267,6 +270,7 @@ export class StreetLife{
   }
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)
-  return [this.count,this.stream]
+  this.crowd.update(this,px,pz,time,dt)
+  return [this.count,this.stream,this.crowd.joints,this.crowd.used]
  }
 }

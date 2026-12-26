@@ -20,7 +20,7 @@ function index(map,l,t,r,b,rec){
 export class Grounds{
  constructor(data){
   clearRail(data)
-  this.layers=new Map();this.caps=new Map();this.paths=new Map()
+  this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
   for(let pair of data.s){
    const [kind,...rings]=pair
@@ -88,6 +88,8 @@ export class Grounds{
  }
  poly(p,r=.065){
   this.footprints.push(p)
+  let [x,z,X,Z]=bounds(p)
+  index(this.solids,x,z,X,Z,{x,z,X,Z,p})
   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)this.wall(p[i],p[i+1],p[j],p[j+1],r)
  }
  rect(f,x,z,w,d,r=.067){
@@ -97,6 +99,12 @@ export class Grounds{
    p.push(X,Z)
   }
   this.poly(p,r)
+ }
+ inside(x,z){
+  for(let a of this.solids.get(hash(x,z))||empty){
+   if(x>=a.x&&x<=a.X&&z>=a.z&&z<=a.Z&&inside(x,z,a.p))return true
+  }
+  return false
  }
  skin(x,z){
   let best=0,h=-1

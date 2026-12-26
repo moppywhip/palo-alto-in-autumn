@@ -269,6 +269,14 @@ export function diningWalls(nav){
  nav.rect(new Frame(null,5.107,-49.079),0,0,1.742,11.226)
  for(let z of tables)nav.wall(-7.317,z-.809,-7.317,z+.812,.38)
 }
+export function diningChairs(q,d){
+ const s=rng(q.x*125.3+q.z*7.86+d)
+ return q.sub(d*.636,s.b(-.045,.05),d*pi/2+s.b(-.106,.109))
+}
+export function emersonTables(each){
+ for(let z of tables)each(new Frame(null,-7.317,z,-pi/2,.152))
+ for(let i=0;i<4;i++)each(new Frame(null,5.107,-49.079+(i-1.5)*11.218/4,pi/2,.171))
+}
 function evviaTable(q,l,r){
  if(!l)return
  q.box(0,.728,0,.777,.081,.747,nut,M.PLANK)
@@ -276,7 +284,7 @@ function evviaTable(q,l,r){
  q.pole(0,0,.006,.703,.068,iron,M.METAL)
  q.pole(0,0,.04,.028,.233,iron,M.METAL)
  for(let d of [-1,1]){
-  chair(q.sub(d*.579,r.b(-.082,.05),d*pi/2+r.b(-.125,.126)),l,alder,nut)
+  chair(diningChairs(q,d),l,alder,nut)
   q.front(.345*d,.562,.403,.032,.369,0xe2d7bf,M.FABRIC)
   if(l===2){
    let c=q.sub(.231*d,0,d*pi/2)

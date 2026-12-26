@@ -60,6 +60,20 @@ inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
 inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
+// Three rows per bone. The same pose is used in both passes, so that
+// each moving foot and wheel also casts its own moving shadow.
+inline void pose(thread float3& p,thread float3& n,float2 bind,device const float4* joints,int first){
+ int k=first+3*int(bind.x);
+ float4 X=joints[k],Y=joints[k+1],Z=joints[k+2];
+ float weight=fract(bind.y);
+ if(weight>.0001f){
+  int u=first+3*int(bind.y);
+  X=mix(X,joints[u],weight);Y=mix(Y,joints[u+1],weight);Z=mix(Z,joints[u+2],weight);
+ }
+ float4 v=float4(p,1);
+ p=float3(dot(v,X),dot(v,Y),dot(v,Z));
+ n=float3(dot(n,X.xyz),dot(n,Y.xyz),dot(n,Z.xyz));
+}
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f){
@@ -86,7 +100,7 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   n.y*=s.spin.z/s.center.w;
   if(leaf(m))c.rgb*=s.pigment.rgb;
  }else{
-  if(m==58)c.rgb*=s.pigment.rgb;
+  if(m==58||m==75)c.rgb*=s.pigment.rgb;
  }
  p+=s.center.xyz;
 }
@@ -106,7 +120,7 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
   p.z+=.013f*sin(p.x*8.f+t*6.1f);
  }
 }
-vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
  device const Instance& ob=objects[idx];
@@ -116,6 +130,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float2 pivot=float2(cos(spin),sin(spin));
   p.xy=center+turn(p.xy-center,pivot);n.xy=turn(n.xy,pivot);
  }
+ if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
  rustle(p,a.uv,m,f);
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
@@ -129,9 +144,10 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
  return o;
 }
-vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=0;float4 c=0;
+ if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
  return o;
@@ -344,6 +360,12 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   direct=mix(direct,spill*ao,local);
   base*=1.f+.18f*trans;
  }
+ if(m==76){
+  float wrap=saturate((incidence+.36f)/1.36f);
+  direct=f.day.rgb*wrap*shade*min(1.f,1.18f*ao);
+  ambient+=float3(.147f,.084f,.047f)*(.6f+.4f*height);
+ }
+ if(m==75||m==77)ambient+=f.sky.rgb*.061f;
  float3 rgb=base*(ambient+direct)*caustic;
  if(m==17||m==15||m==39){
   float3 h=normalize(f.sun.xyz+eye);
@@ -475,7 +497,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
  texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
- depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],
+ depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
@@ -499,6 +521,11 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&m<50){
+   float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
+   float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
+   contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
+  }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
   if(reflectant(m)){
    float3 face=dot(dir,n)>0?-n:n;
