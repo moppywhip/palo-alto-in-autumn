@@ -56,7 +56,7 @@ float noise(float2 p){
 }
 inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
-inline bool label(int m){return m==21||m==22||m==45||(m>=69&&m<=72);}
+inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
 inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
@@ -457,6 +457,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  if(m==61)rgb=base*(.55f+.5f*f.mood.x+1.81f*smoothstep(.891f,1.03f,pigment.r));
  if(m==62)rgb*=.74f;
  if(m==40)rgb=base*(.672f+.49f*f.mood.z);
+ // Black channel letters with translucent faces lit from within at dusk.
+ if(m==81)rgb=mix(rgb*.023f+base*.004f,base*float3(3.97f,3.38f,2.86f),smoothstep(.393f,.669f,f.mood.z));
  if(m==45)rgb+=base*(.089f+.46f*f.mood.z);
  if(m==49)rgb=mix(base,air(-eye,f),.276f)*(.928f+.375f*sin(p.y*39+f.eyeTime.w*6.75f));
  return rgb;

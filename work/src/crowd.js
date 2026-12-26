@@ -179,6 +179,14 @@ export class Crowd{
   insideTables(null,null,(v,j,d)=>{
    if(j!==1&&j!==3)at(v,0,0,pi/2,seated,0,.99)
   })
+  const cvs=new Frame(null,292.7,11.47,pi,.163)
+  for(let x of [7.874,17.105]){
+   at(cvs,x-.426,-4.382,1.297,talk,22)
+   at(cvs,x+.316,-2.626,-2.019,looking,30,.971)
+  }
+  at(cvs,22.409,-3.232,-1.343,phone,33)
+  at(cvs,24.144,-4.354,1.456,looking,28,.935)
+  at(cvs,4.614,-2.421,-1.521,looking,37)
   const rugs=new Frame(null,0,0,0,.165)
   at(rugs,190.614,16.518,-2.385,talk,28,.971)
   at(rugs,188.924,14.691,.955,talk,36,.941)

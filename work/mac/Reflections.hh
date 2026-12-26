@@ -81,7 +81,7 @@ struct Reflections {
     float3 u=b.pos()-a.pos(),v=c.pos()-a.pos();
     auto cp=cross(u,v);
     if(dot(cp,cp)<.00000027f)continue;
-    auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==45||mat==47)?leaf:surface;
+    auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==81||mat==45||mat==47)?leaf:surface;
     out.push_back(a);out.push_back(b);out.push_back(c);
    }
   }
