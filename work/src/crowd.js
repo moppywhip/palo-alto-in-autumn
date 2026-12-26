@@ -179,6 +179,12 @@ export class Crowd{
   insideTables(null,null,(v,j,d)=>{
    if(j!==1&&j!==3)at(v,0,0,pi/2,seated,0,.99)
   })
+  const rugs=new Frame(null,0,0,0,.165)
+  at(rugs,190.614,16.518,-2.385,talk,28,.971)
+  at(rugs,188.924,14.691,.955,talk,36,.941)
+  at(rugs,186.206,18.514,2.831,looking,39)
+  at(rugs,185.914,19.239,3.105,looking,25,.946)
+  at(rugs,207.562,17.882,-1.623,talk,25,.941)
   lunchRoom(null,null,(v,i,j,s)=>{
    if(i===1&&j===1||i===0&&j===2&&s===1)return
    at(v,0,0,pi/2,seated,20+(6*i+2*j+s+2)%22,s===1?.958:.996)

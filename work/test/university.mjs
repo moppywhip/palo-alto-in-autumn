@@ -53,7 +53,7 @@ assert.deepEqual(errors,[])
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000),panes=0,tested=0
 for(let r of data.b){
- let id=r[0],d=plazaRow[id]||[59637,59383,59385,59401,59404,1012].includes(id)
+ let id=r[0],d=plazaRow[id]||[64450,59637,59383,59385,59401,59404,1012].includes(id)
  if(!theatreRow[id]&&!d)continue
  for(let l=0;l<=2;l++){
   b.vi=b.ii=0

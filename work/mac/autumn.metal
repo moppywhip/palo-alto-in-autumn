@@ -280,7 +280,10 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  if(old.x && (old.x&65535u)<=dist)discard_fragment();
  uint3 q=uint3(round(n*511.f+511.f));
  uint coating=uint(round(255.f*float(i.color.r)));
- return {uint2(dist|(coating<<16)|(uint(structural)<<24),q.x|(q.y<<10)|(q.z<<20))};
+ // The blue channel stores the fraction of frosted interlayer in vertical
+ // sun screens. Preserve the nearest surface and the eye-space depth.
+ uint frit=uint(round(127.f*float(i.color.b)));
+ return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20))};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.
@@ -600,7 +603,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   }
   shade=atmosphere(shade,dir,d2,f);
  }
- if(pane&&(pane&0x1000000u)&&dir.y>.007f){
+ if(pane&&(pane&0x1000000u)&&!(pane>>25)&&dir.y>.007f){
   // Solar coating on the vault. A street view can pass through two
   // interfaces, while the glass buffer holds just the nearest one.
   float zCap=(7.657f-f.eyeTime.y)/dir.y;
@@ -621,6 +624,16 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
+  if(pane>>25){
+   float frit=float(pane>>25)/127.f;
+   float through=abs(dot(-dir,face));
+   // Silkscreened glass. Diffuse skylight on the opaque dots is seen
+   // from both sides. The remaining glass darkens at glancing angles.
+   float3 enamel=float3(.74f,.841f,.811f)*
+     (.68f*f.sky.rgb+f.day.rgb*(.055f+.146f*abs(dot(face,f.sun.xyz))));
+   shade=mix(shade*mix(float3(.42f,.719f,.714f),float3(.8f,.959f,.921f),through),enamel,frit*.837f);
+   factor*=.834f;
+  }
   shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }
  float4 last=f.previous*float4(p,1);
