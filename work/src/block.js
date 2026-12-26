@@ -1,3 +1,4 @@
+import {crepevine} from './crepevine.js'
 import {dwr} from './university355.js'
 import {hall,lodgeBlock} from './temple.js'
 import {thirdBlock} from './university370.js'
@@ -31,6 +32,7 @@ export function building(b,record,level){
  if(plazaRow[id])return plazaRow[id](b,record,level)
  if(plazaRamona[id])return plazaRamona[id](b,record,level)
  if(centennial[id])return centennial[id](b,record,level)
+ if(id===59674)return crepevine(b,record,level)
  if(id===900355)return dwr(b,record,level)
  if(id===59675)return hall(b,record,level)
  if(id===900451)return lodgeBlock(b,record,level)

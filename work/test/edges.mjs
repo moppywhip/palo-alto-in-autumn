@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Frame} from '../src/mesh.js'
+import {panels,deckSeats} from '../src/crepevine.js'
 import {stalls} from '../src/avenue.js'
 import {specs} from '../src/motors.js'
 import assert from 'node:assert/strict'
@@ -42,6 +43,25 @@ for(let [x,z,a,m] of w.life.list){
   count++
  }
 }
+let chairs=0,occupied=0
+deckSeats(null,null,(c,i,d)=>{
+ const seats=w.life.crowd.static.filter(v=>Math.hypot(v.x-c.x,v.z-c.z)<.004)
+ assert(seats.length<=1)
+ occupied+=seats.length
+ chairs++
+ assert(g.inside(c.x,c.z))
+})
+assert(chairs===16&&occupied===11)
+for(const [L,R] of panels){
+ const lane=lanes.find(t=>t.side===-1)
+ for(let x=L-.11;x<R+.11;x+=.039){
+  let z=-5.307
+  const [t]=lane.street.project(x,z),[u,v]=lane.point(t)
+  assert(Math.hypot(u-x,v-z)>1.82)
+  for(const [X,Z] of marks.values())assert(Math.hypot(X-x,Z+6.46)>2.534)
+ }
+}
+console.log(chairs,'outdoor seats,',occupied,'diners clear of cars')
 assert(marks.size>75)
 console.log(bays.length,'painted bays,',marks.size,'vehicles,',count,'checks. Minimum gap to a 2.01 m vehicle on its lane centre',minStrip.toFixed(2),'m')
 const found=new Set()

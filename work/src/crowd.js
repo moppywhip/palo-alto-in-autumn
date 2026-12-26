@@ -1,3 +1,4 @@
+import {deckSeats,insideSeats} from './crepevine.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
@@ -106,6 +107,7 @@ export class Crowd{
    if(twoSeats(x,z)&&seats()>.612)dine(f.sub(1.488,-.206,-.256))
   }
   patioTables(null,null,(v,j,d)=>{if(j!==3&&!(j===4&&d===-1))dine(v)})
+  deckSeats(null,null,(q,j,s)=>{if(j!==2&&j!==5&&!(j===6&&s===1))dine(q)})
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
@@ -115,6 +117,11 @@ export class Crowd{
    const q=f.sub(x,z,a)
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
+  insideSeats(null,null,(q,j,d)=>{if(j===1||j===4||j===5)at(q,0,0,pi/2,seated,[30,26,29,28,21,22,34][j+(d>0)])})
+  const bar=new Frame(null,294.15,-11.43,0,.166)
+  at(bar,2.388,-6.309,-1.665,talk,27)
+  at(bar,1.654,-8.053,1.169,looking,31)
+  at(bar,3.951,-6.073,-1.248,looking,33)
   const floor355=galleryFrame(null,1.391)
   at(floor355,5.12,-8.188,-1.61,talk,34)
   at(floor355,5.419,-9.493,1.85,coffee,38)
