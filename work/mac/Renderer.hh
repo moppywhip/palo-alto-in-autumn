@@ -16,9 +16,9 @@ struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
  Footfall contacts;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows;Compute illuminate,accumulate,glow,diffuse,present;
- id<MTLDepthStencilState> writeNear,writeFar;
- Texture color,shape,depth,motion,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
+ Pipeline geometry,shadows,glazing;Compute illuminate,accumulate,glow,diffuse,present;
+ id<MTLDepthStencilState> writeNear,writeFar,readNear;
+ Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
@@ -37,12 +37,14 @@ struct Renderer {
   library=[dev newLibraryWithSource:src options:nil error:&err];
   if(!library)fail(err.localizedDescription);
   geometry=pipeline(d,library,@"surface",@"material",false);
+  glazing=pipeline(d,library,@"surface",@"shopGlass",false);
   shadows=pipeline(d,library,@"shadowMap",@"cutout",true);
   illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
   glow=program(d,library,@"glow");diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
   auto ds=[MTLDepthStencilDescriptor new];ds.depthWriteEnabled=YES;
   ds.depthCompareFunction=MTLCompareFunctionGreater;writeNear=[dev newDepthStencilStateWithDescriptor:ds];
   ds.depthCompareFunction=MTLCompareFunctionLess;writeFar=[dev newDepthStencilStateWithDescriptor:ds];
+  ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
   contacts.setup(dev);
@@ -66,6 +68,7 @@ struct Renderer {
   color=texture(dev,@"Surface pigments",w,h,Color,Target);
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
+  windows=texture(dev,@"Display glass",w,h,MTLPixelFormatR32Uint,Target);
   int live=quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
@@ -162,9 +165,10 @@ struct Renderer {
   desc.depthAttachment.texture=pass==2?mobileDepth:cast?shadow[pass]:depth;
   desc.depthAttachment.loadAction=MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
   desc.depthAttachment.clearDepth=cast?1:0;
-  if(!cast)for(int i=0;i<3;i++){
-   auto slot=desc.colorAttachments[i];slot.texture=i==2?motion:i?shape:color;
-   slot.loadAction=MTLLoadActionDontCare;slot.storeAction=MTLStoreActionStore;
+  if(!cast)for(int i=0;i<4;i++){
+   auto slot=desc.colorAttachments[i];slot.texture=i==3?windows:i==2?motion:i?shape:color;
+   slot.loadAction=i==3?MTLLoadActionClear:MTLLoadActionDontCare;slot.storeAction=MTLStoreActionStore;
+   if(i==3)slot.clearColor=MTLClearColorMake(0,0,0,0);
   }
   Encoder e=[command renderCommandEncoderWithDescriptor:desc];e.label=cast?@"Filtered daylight":@"Street surfaces";
   [e setRenderPipelineState:cast?shadows:geometry];
@@ -222,6 +226,18 @@ struct Renderer {
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    submit(e,city.models.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
   }
+  // The opaque products, mullions, street furniture and people have already
+  // written depth. Record only exposed, front-facing panes of display glass.
+  if(!cast){
+   [e setRenderPipelineState:glazing];
+   [e setDepthStencilState:readNear];
+   [e setVertexBufferOffset:0 atIndex:2];
+   for(auto& g:blocks)if(g->panes&&frustum.sees(g->center,g->radius)){
+    [e setVertexBuffer:g->v offset:0 atIndex:0];
+    [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g->panes indexType:MTLIndexTypeUInt32 indexBuffer:g->i indexBufferOffset:size_t(g->count)*4];
+    draws++;triangles+=g->panes/3;
+   }
+  }
   [e endEncoding];
  }
  void render(Cmd command,Texture target,float time,int w=0,int h=0,bool force=false){
@@ -251,7 +267,7 @@ struct Renderer {
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot]});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

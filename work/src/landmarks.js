@@ -160,50 +160,6 @@ const seats=[[12.9,22.04,0],[17.12,18.614,-.693],[14.337,20.898,-.693],[14.418,1
 const tables=[[13.864,25.527,0],[17.294,29.114,0x134d46],[20.614,29.114,0],[22.083,17.82,0x216555],[25.049,15.862,0],[19.393,20.51,0],[24.625,24.79,0],[28.833,30.421,0],[30.39,33.699,0],[18.5,33.17,0],[28.692,20.456,0x1d604b]]
 const lights=[[8.765,34.81],[25.839,35.452],[30.578,15.272],[10.165,11.745],[15.7,24.374],[22.409,21.425]]
 const clay=[[9.59,18.732],[19.078,14.456],[11.19,22.623],[23.505,33.7],[26.093,25.461],[28.773,17.92]]
-function pizzaLogo(){
- return pic('pizza-my-heart',520,196,(c,w,h)=>{
-  c.beginPath();c.ellipse(260,98,253,88,0,0,TAU);c.fillStyle='#b81d2c';c.fill();c.strokeStyle='#49232a';c.lineWidth=9;c.stroke()
-  c.fillStyle='#fff4de';c.fillRect(50,97,166,4);c.fillRect(304,97,166,4)
-  for(let [t,y,W,H]of [['PIZZA',62,318,46],['MY',100,68,20],['HEART',137,319,46]]){
-   textFit(c,t,262,y+3,W,H,'Sans',950,'#38232a',7);textFit(c,t,260,y,W,H,'Sans',950,'#fffaf2',7)
-  }
- })
-}
-export function pizza(b,lv){
- const f=new Frame(b,33.503,26.62,pi/2),warm=0xc4b49b,wood=0x813329
- f.box(.99,2.841,-3.693,29.05,5.621,7.394,warm,M.STUCCO)
- f.box(.952,5.667,-3.77,29.29,.198,7.86,0x815337,M.TILE)
- for(let q of [f,f.sub(-13.618,-3.64,pi/2)]){
-  let end=q!==f
-  let w=end?7.374:12.5
-  q.box(0,5.507,.067,w,.952,.409,warm,M.STUCCO)
-  for(let j=0;j<16;j++){
-   let sx=w*.342*(j/8-1),ex=sx+w*.342/8
-   const top=t=>5.974+(1-(t/(w*.342))**2)*.739
-   b.quad(q.p(sx,5.69,.241),q.p(ex,5.69,.241),q.p(ex,top(ex),.241),q.p(sx,top(sx),.241),warm,M.STUCCO)
-   q.beam([sx,top(sx),.188],[ex,top(ex),.188],.119,.324,tint(warm,.763),M.STUCCO)
-  }
-  q.front(0,end?4.82:5.002,.339,end?4.725:5.965,end?1.546:1.937,0xffffff,M.LIT,pizzaLogo())
-  const N=end?2:7
-  let l=end?3.29:3.858
-  for(let j=0;j<N;j++){
-   let X=(j-(N-1)/2)*l
-   q.front(X,1.996,.122,l-.197,2.66,0xffedd6,53,[0,0,1,1])
-   for(let y of [.65,2.736,3.361])q.box(X,y,.176,l,.092,.108,wood,M.PLANK)
-   for(let k=-1;k<=1;k++)q.front(X+k*l*.328,1.97,.208,.074,2.663,wood)
-   q.ring(X,2.224,.197,l*.456,.846,.109,wood)
-   if(j===N-1||j===0)continue
-   if(lv>0)bed(q,X,.147,.392,l-.162,.39,lv,rng(384+j),0xed7263)
-  }
-  for(let j=0;j<=N;j++){
-   let X=(j-N*.5)*l
-   q.pole(X,.286,.12,3.969,.181,0xb9a483,M.STUCCO,.143,12)
-   q.pole(X,.286,3.793,.294,.193,0xd9c4a5,M.STONE,.362,12)
-   q.pole(X,.286,4.066,.092,.371,0xc4ad8c,M.STONE,.39,12)
-   if(lv===2)sconce(q.sub(X,.346),2.613,.274,lv)
-  }
- }
-}
 // Seat transforms belong to the square. They stay put across all mesh levels
 // so a seated diner remains on the chair as the camera moves.
 export function plazaTables(b,each){
@@ -216,17 +172,17 @@ export function plazaTables(b,each){
 export const plazaBenches=seats
 function lytton(b,_,lv){
  const n=rng(864),p=new Frame(b,0,0,0,.156)
- p.flat(20.409,.001,26.123,25.939,32.626,0xcfb99b,M.CONCRETE)
+ p.flat(21.309,.001,26.123,27.73,32.626,0xcfb99b,M.CONCRETE)
  // Stone bands are clipped against the square instead of bleeding into Emerson.
  for(let k=0;k<15;k++){
   let H=17+k*4.42
   const g=[]
-  for(let [i,j] of [[7.92,10.21],[33.031,10.21],[33.031,41.126],[7.92,41.126]]){
+  for(let [i,j] of [[7.92,10.21],[34.922,10.21],[34.922,41.126],[7.92,41.126]]){
    if(i+j>H&&i+j<H+1.25)g.push([i,j])
   }
   for(let t of [H,H+1.25]){
-   for(let x of [7.92,33.031])if(t-x>=10.21&&t-x<=41.126)g.push([x,t-x])
-   for(let z of [10.21,41.126])if(t-z>7.92&&t-z<33.031)g.push([t-z,z])
+   for(let x of [7.92,34.922])if(t-x>=10.21&&t-x<=41.126)g.push([x,t-x])
+   for(let z of [10.21,41.126])if(t-z>7.92&&t-z<34.922)g.push([t-z,z])
   }
   if(g.length<3)continue
   const x=g.reduce((v,q)=>v+q[0],0)/g.length,z=g.reduce((v,q)=>v+q[1],0)/g.length
@@ -298,6 +254,8 @@ export function landmarks(world,insert){
  g.disc(435.08,25.35,1.429)
  g.rect(v,0,-24.36,11.89,.74)
  g.poly(ledge.flat(),.112)
+ for(let dz of [-1,0])g.rect(new Frame(null,35.08,26.68+dz*4.43,pi/2),0,.318,4.064,.477)
+ for(let j=0;j<4;j++)g.disc(34.867,26.68+(j-1.5)*4.43,.309)
  g.rect(new Frame(null,10.258,12.009,-2.47),0,0,1.622,.55)
  for(let [x,z,a]of seats)g.rect(new Frame(null,x,z,a),0,0,2.051,.546)
  for(let [x,z]of tables)g.disc(x,z,.85)

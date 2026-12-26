@@ -2,8 +2,9 @@ import {lytton} from "./aquarius.js"
 import {hamilton} from "./hamilton.js"
 import {emerson} from "./emerson.js"
 import {theatreRow} from "./theatreRow.js"
+import {plazaRow} from "./plazaRow.js"
 import {depot} from './depot.js'
-import {pizza} from './landmarks.js'
+import {pizza} from './pizzeria.js'
 import {tower,school} from './campus.js'
 import {house} from './house.js'
 import {facade} from './shop.js'
@@ -16,9 +17,10 @@ export function building(b,record,level){
  if(hamilton[id])return hamilton[id](b,record,level)
  if(emerson[id])return emerson[id](b,record,level)
  if(theatreRow[id])return theatreRow[id](b,record,level)
+ if(plazaRow[id])return plazaRow[id](b,record,level)
  if(id===51474)return depot(b,level)
  if(id===900004)return
- if(id===59637)return pizza(b,level)
+ if(id===59637)return pizza(b,record,level)
  if(tag==="theatre")return theatre(b,level)
  if(kind===0||kind===1||kind===5)return house(b,record,level)
  if(tag==="tower")return tower(b,level)

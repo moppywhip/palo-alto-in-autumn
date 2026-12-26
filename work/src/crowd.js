@@ -20,6 +20,8 @@ export class Crowd{
   this.sequence=0
   this.streetScenes()
   this.corridors()
+  this.patrons=[]
+  this.indoors()
  }
  design(act,choice=0){
   const r=this.r
@@ -87,6 +89,43 @@ export class Crowd{
    const f=new Frame(null,x,z,a,.17)
    for(let d of [-1,1])dine(f.sub(.236*d,d*.77,d===1?pi:0))
   }
+ }
+ // Interior patrons are placed only after outdoor navigation is built. A
+ // chair behind glass cannot change where people pass on the sidewalk.
+ indoors(){
+  const at=(f,x,z,a,act,k,scale=1)=>{
+   const q=f.sub(x,z,a)
+   this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
+  }
+  let p=new Frame(null,35.08,26.68,pi/2,.171)
+  for(let [j,s,k] of [[0,1,29],[1,1,23],[1,-1,30],[3,-1,31],[3,1,26],[5,-1,22],[5,1,25]]){
+   at(p,-13.645+j*2.12+s*.712,-1.131,s===1?pi:0,seated,k)
+  }
+  at(p,2.681,-6.318,1.483,talk,21)
+  at(p,2.892,-4.524,-1.719,looking,26,.963)
+  at(p,4.759,-4.494,-1.672,looking,33,1.033)
+  at(p,4.514,-3.286,-.916,phone,37)
+  at(p,6.064,-6.432,1.642,talk,29)
+  const j=new Frame(null,70.904,11.47,pi,.162)
+  at(j,-1.142,-7.147,1.514,talk,24,.954)
+  at(j,-1.095,-5.617,-1.746,looking,31)
+  at(j,3.046,-5.5,.055,seated,34)
+  at(j,2.429,-5.826,.321,talk,26,.959)
+  at(j,-2.514,-2.416,1.865,phone,36,.957)
+  const z=new Frame(null,46.51,11.47,pi,.163)
+  at(z,2.926,-3.452,-pi,seated,28)
+  at(z,1.566,-3.452,0,seated,22)
+  at(z,.277,-8.513,-1.724,looking,25)
+  at(z,-.492,-8.238,-1.142,phone,37,.956)
+  at(z,.238,-10.254,1.59,talk,35)
+  const v=new Frame(null,54.13,11.47,pi,.161)
+  at(v,1.338,-2.517,1.251,phone,37,.972)
+  at(v,1.948,-3.353,2.535,talk,30)
+  at(v,-2.102,-4.161,-1.649,looking,21,1.06)
+  const u=new Frame(null,61.75,11.47,pi,.165)
+  at(u,-2.424,-3.417,-2.903,looking,29)
+  at(u,1.589,-4.477,-.448,talk,35)
+  at(u,2.029,-5.482,1.866,looking,33,.939)
  }
  corridors(){
   const g=this.nav,r=this.r,stills=this.static
@@ -212,6 +251,7 @@ export class Crowd{
    else place(a,x,y,z,yaw,speed,run,dist,step)
   }
   for(let a of this.static)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
+  for(let a of this.patrons)if(abs(a.x-px)<57&&abs(a.z-pz)<57)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
   for(let {path,walkers} of this.ways){
    let f=path.f
    if(!active(f.x,f.z,f.len*.5))continue

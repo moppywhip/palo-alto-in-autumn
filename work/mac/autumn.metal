@@ -30,6 +30,7 @@ struct GPixel {
  half4 shape [[color(1)]];
  half2 motion [[color(2)]];
 };
+struct Pane {uint layer [[color(3)]];};
 constant float pi=3.14159265358979f;
 constexpr sampler tile(filter::linear,mip_filter::linear,address::repeat,max_anisotropy(4));
 constexpr sampler card(filter::linear,mip_filter::linear,address::clamp_to_edge,max_anisotropy(4));
@@ -241,6 +242,19 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
  o.shape=half4(half3(n),half(m));o.motion=i.drift;
  return o;
+}
+
+// One optical interface between the street and a display. A single extra
+// attachment stores the distance, azimuth and coating of a vertical pane.
+// Its actual contents keep their own geometry, motion vectors and depth.
+fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]){
+ float3 v=i.wp-f.eyeTime.xyz;
+ float2 n=float2(i.norm.xz);
+ if(dot(n,v.xz)>=0)discard_fragment();
+ uint dist=uint(clamp(round(160.f*dot(v,f.forward.xyz)),1.f,65535.f));
+ uint yaw=uint(round((atan2(n.x,n.y)+pi)*(4095.f/(2*pi))));
+ uint coating=uint(round(15.f*float(i.color.r)));
+ return {dist|(yaw<<16)|(coating<<28)};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.
@@ -498,12 +512,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
- uint2 k [[thread_position_in_grid]]){
+ texture2d<uint,access::read> windows [[texture(13)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
  float3 p=f.eyeTime.xyz+un*z;
  float3 shade;
+ uint pane=windows.read(k).r;
  if(d<.0000001f){
   shade=skyColor(dir,f);
   p=f.pastEye.xyz+un*z;
@@ -527,6 +542,12 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
   }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,f,scatter);
+  if(pane&&!window(m)&&m!=20&&m!=22){
+   // Downlight from the shop ceiling. Maintain contact shadows under the
+   // merchandise and leave luminous signage and rear photographs alone.
+   float lamp=.26f+.22f*f.mood.z+.091f*cos(p.x*2.63f)*cos(p.z*2.63f);
+   shade+=toLinear(base)*float3(1,.839,.665)*lamp*(.74f+.26f*n.y)*ao*contactTerm;
+  }
   if(reflectant(m)){
    float3 face=dot(dir,n)>0?-n:n;
    float3 r=reflect(dir,face);
@@ -534,6 +555,18 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
   shade=atmosphere(shade,dir,d2,f);
+ }
+ if(pane){
+  float yaw=float((pane>>16)&4095u)*(2*pi/4095.f)-pi;
+  float3 face=float3(sin(yaw),0,cos(yaw));
+  float distance=float(pane&65535u)*(1.f/160.f);
+  float3 at=f.eyeTime.xyz+distance*un;
+  float3 bounce=reflect(dir,face);
+  float3 ref=reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter);
+  float edge=pow(1-saturate(dot(-dir,face)),4.27f);
+  float factor=mix(.045f+.155f*float(pane>>28)/15.f,.852f,edge);
+  float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
+  shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }
  float4 last=f.previous*float4(p,1);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);

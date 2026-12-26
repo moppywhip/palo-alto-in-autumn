@@ -52,7 +52,7 @@ struct Vertex{
 static_assert(sizeof(Vertex)==28);
 struct Mesh{
  id<MTLBuffer> v=nil,i=nil;
- uint32_t count=0,num=0;
+ uint32_t count=0,num=0,panes=0;
  float3 center={0,0,0};
  float radius=0;
  Vertex* verts()const{return (Vertex*)v.contents;}
@@ -160,8 +160,24 @@ struct City{
   const uint32_t *c=(const uint32_t*)raw(batch[3]);
   for(int j=0;j<n;j++)memcpy(&p[j].red,c+j,4);
   const uint32_t *b=(const uint32_t*)raw(batch[4]);
-  for(int j=0;j<n;j++)memcpy(&p[j].nx,b+j,4);
-  memcpy(geom->i.contents,raw(batch[5]),m*4);
+  bool glass=false;
+  for(int j=0;j<n;j++){
+   memcpy(&p[j].nx,b+j,4);
+   glass|=p[j].mat==78;
+  }
+  const uint32_t *src=(const uint32_t*)raw(batch[5]);
+  if(!glass)memcpy(geom->i.contents,src,m*4);
+  else{
+   // Keep glazing at the end of the buffer. It transmits sunlight and is
+   // intentionally absent from shadow maps and the opaque reflection BVH.
+   auto out=geom->index();
+   int head=0,tail=m;
+   for(int j=0;j<m;j+=3){
+    if(p[src[j]].mat==78){tail-=3;memcpy(out+tail,src+j,12);}
+    else{memcpy(out+head,src+j,12);head+=3;}
+   }
+   geom->count=head;geom->panes=m-head;
+  }
   geom->center=(lo+hi)*.5f;geom->radius=length(hi-lo)*.5f;
   totalBytes+=n*sizeof(Vertex)+m*sizeof(uint32_t);
   return geom;

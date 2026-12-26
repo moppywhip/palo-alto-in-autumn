@@ -73,7 +73,14 @@ static Pipeline pipeline(GPU d,id<MTLLibrary> lib,NSString* vs,NSString* ps,bool
  fmt.vertexFunction=[lib newFunctionWithName:vs];fmt.fragmentFunction=[lib newFunctionWithName:ps];
  if(!fmt.vertexFunction||!fmt.fragmentFunction)fail([@"Missing shaders for " stringByAppendingString:ps]);
  fmt.depthAttachmentPixelFormat=Depth;
- if(!shadow){fmt.colorAttachments[0].pixelFormat=Color;fmt.colorAttachments[1].pixelFormat=HDR;fmt.colorAttachments[2].pixelFormat=MTLPixelFormatRG16Float;}
+ if(!shadow){
+  fmt.colorAttachments[0].pixelFormat=Color;
+  fmt.colorAttachments[1].pixelFormat=HDR;
+  fmt.colorAttachments[2].pixelFormat=MTLPixelFormatRG16Float;
+  fmt.colorAttachments[3].pixelFormat=MTLPixelFormatR32Uint;
+  bool glass=[ps isEqualToString:@"shopGlass"];
+  for(int i=0;i<4;i++)if((i==3)!=glass)fmt.colorAttachments[i].writeMask=MTLColorWriteMaskNone;
+ }
  NSError* error=nil;
  auto s=[d newRenderPipelineStateWithDescriptor:fmt error:&error];
  if(!s)fail(error.localizedDescription);return s;
