@@ -10,9 +10,9 @@ import assert from 'node:assert/strict'
 const data=JSON.parse(readFileSync('geo/world.json')),w=new World(data,null),g=w.nav
 let n=0
 const lines=[
- [[92.761,-42.462],[92.671,-10.444],[115.786,-10.033]],
+ [[92.761,-42.462],[92.671,-9.714],[99.041,-9.601],[104.224,-9.608],[115.786,-10.033]],
  [[180.001,-40.352],[180.188,-10.603],[209.45,-10.534]],
- [[202.935,-9.322],[202.935,-12.469]],
+ [[202.935,-9.322],[202.935,-11.429]],
  [[226.883,-9.862],[241.062,-9.751],[249.346,-9.779],[250.002,-13.728],[250.121,-41.156]],
  [[227.389,-9.371],[227.452,-10.807]],
  [[240.67,-9.349],[240.686,-10.793]],
@@ -76,7 +76,7 @@ for(let pts of lines)for(let reverse=0;reverse<2;reverse++){
 // Use the model's five tread heights to check that climbing never clips
 // into the next riser. Test the landing, both rails and the glass door.
 for(let offset of [-.43,0,.43]){
- let p={x:101.385+offset,z:-10.444}
+ let p={x:101.385+offset,z:-9.404}
  let old=g.floor(p)
  for(let i=0;i<300;i++){
   g.move(p,0,-.012)
@@ -84,12 +84,12 @@ for(let offset of [-.43,0,.43]){
   assert(h>=old-.02&&h<=old+.021,'rise at '+[old,h,p.z])
   old=h
  }
- assert(p.z>=-13.68&&p.z<-13.39&&Math.abs(old-1.039)<.01,'door '+[p.z,old])
+ assert(p.z>=-12.64&&p.z<-12.35&&Math.abs(old-1.039)<.01,'door '+[p.z,old])
  for(let i=0;i<300;i++)g.move(p,0,.012)
- assert(g.floor(p)<.174&&p.z>-10.444)
+ assert(g.floor(p)<.174&&p.z>-9.404)
 }
 for(let s of [-1,1]){
- let p={x:101.385,z:-11.919}
+ let p={x:101.385,z:-10.879}
  for(let i=0;i<90;i++)g.move(p,s*.019,0)
  assert(Math.abs(p.x-101.385)<.836)
 }

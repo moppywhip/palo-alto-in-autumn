@@ -6,7 +6,7 @@ import {M,pi,TAU,sin,cos,tint,clamp,rng} from './palette.js'
 import {bronze,iron,silver,paper,pane,reveal,course} from './millwork.js'
 import {pic,textFit,sign} from './atlas.js'
 import {entry,room,glazing,tablet,counter,displayCase,tracklights} from './display.js'
-const X=94.51,Z=-12.579,D=41.894+Z,A=108.26-X,W=115.88-X
+const X=94.51,Z=-11.539,D=41.894+Z,A=108.26-X,W=115.88-X
 const ash=0xede6d8,ivory=0xfff7e8,lintel=0xd6ccbc,putty=0xb4aa94,inset=0x8a8170
 const base=0xb2aa9b,travertine=0xc6bdb1,coal=0x353333,brass=0xb4874c,glass=0x443a34
 const oldGold=0xdebd79,walnut=0x6f5341,coffee=0x3f3332,ochre=0xb54832,brassLit=0xffdaa3
@@ -358,7 +358,7 @@ export function bank251(b,r,l){
  const f=bank(b),v=ram(b)
  const half=mid
  bankSide(f,A,[.516,half-4.728,half-1.593,half+1.593,half+4.728,A-.516],l,true)
- bankSide(v,D,[.507,3.609,6.711,8.459,11.574,14.725,17.881,21.047,24.106,27.17,D-.591],l,false)
+ bankSide(v,D,[.507,3.774,7.021,8.837,12.091,15.318,18.644,21.911,25.118,28.303,D-.591],l,false)
  offices(f,l)
  arnoldi(f.sub(A,.062),l)
  // Two main levels, lighter rear shop roof, tile ridge returns behind parapet.

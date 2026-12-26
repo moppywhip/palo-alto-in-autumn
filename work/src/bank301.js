@@ -6,7 +6,7 @@ import {M,pi,cos,sin,tint} from './palette.js'
 import {iron,silver,paper,bronze,pane,archBand,reveal} from './millwork.js'
 import {glazing,entry,counter} from './display.js'
 import {sign} from './atlas.js'
-const X=182.167,Z=-12.622,W=210.4-X,D=34.977+Z
+const X=182.167,Z=-11.582,W=210.4-X,D=34.977+Z
 const red=0x99594a,brown=0x834837,russet=0x965245,sill=0x774237,soldier=0x8a4d40
 const mahogany=0x6c372d,cream=0xe6d8ba
 const onyx=0x302829,amber=0x695142,gold=0xd9b16a,lamp=0xffe5b1,brass=0x91745b
