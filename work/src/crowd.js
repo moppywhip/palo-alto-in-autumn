@@ -126,6 +126,21 @@ export class Crowd{
   at(u,-2.424,-3.417,-2.903,looking,29)
   at(u,1.589,-4.477,-.448,talk,35)
   at(u,2.029,-5.482,1.866,looking,33,.939)
+  const ice=new Frame(null,113.47,11.47,pi,.163)
+  at(ice,-2.721,-6.705,1.36,talk,30,.98)
+  at(ice,-2.006,-4.28,-1.281,looking,28,.96)
+  at(ice,-1.198,-4.591,-1.807,talk,26,1.033)
+  at(ice,.058,-3.532,-1.902,phone,36,1.023)
+  at(ice,.137,-2.229,-1.536,talk,32)
+  at(ice,.911,-2.721,2.594,looking,35,.899)
+  let bakery=new Frame(null,94.52,53.58,pi/2,.161)
+  at(bakery,.127,-2.017,-1.613,looking,25,.949)
+  at(bakery,1.471,-3.487,1.534,seated,29)
+  at(bakery,1.478,-6.093,1.553,seated,32)
+  at(bakery,-1.595,-8.041,.382,talk,26)
+  const show=new Frame(null,107.266,11.47,pi,.163)
+  at(show,1.936,-3.61,-2.25,talk,29)
+  at(show,.727,-2.972,-1.026,looking,23,.929)
  }
  corridors(){
   const g=this.nav,r=this.r,stills=this.static
@@ -201,6 +216,9 @@ export class Crowd{
    add(-491+d*3.242,917.669,-491+d*3.242,976.52,.873,18.48,'park')
   }
   this.intersections()
+  add(94.427,43.791,160.807,43.83,1.002,11.66,'paseo')
+  add(126.165,12.302,126.441,39.772,.819,16.14,'paseo')
+  add(127.67,46.511,128.246,129.598,1.21,25.131,'paseo')
  }
  intersections(){
   for(let i=-1;i<=6;i++)for(let along of [false,true])for(let d of [-1,1]){
