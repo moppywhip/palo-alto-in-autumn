@@ -59,7 +59,7 @@ export class Grounds{
    }
    // Office door at 380 and the white arches at 384 and 394 clear
    // 1.05–1.07 m. Use jamb depth rather than the usual retail trim.
-   this.poly(foot,(id===59390||id===59389)?.136:k===2?.245:.14)
+   this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
    if(k===0||k===1)house(null,rec,0,this)
   }
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))

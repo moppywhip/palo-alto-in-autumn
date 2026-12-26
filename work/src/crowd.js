@@ -1,4 +1,5 @@
 import {deckSeats,insideSeats} from './crepevine.js'
+import {barryFrame} from './clark323.js'
 import {udon,noodleTables} from './marugame.js'
 import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
@@ -124,6 +125,18 @@ export class Crowd{
   at(bar,2.388,-6.309,-1.665,talk,27)
   at(bar,1.654,-8.053,1.169,looking,31)
   at(bar,3.951,-6.073,-1.248,looking,33)
+  const studio=barryFrame(null,.161)
+  for(let [i,s,d,k]of [[0,1,-1,23],[0,-1,1,29],[1,1,1,25],[2,-1,1,20],[2,1,1,32],[3,1,-1,26],[4,-1,1,31]]){
+   at(studio,4.528+s*.455,-2.516-i*2.076+d*.585,-d*pi/2,seated,k)
+  }
+  at(studio,3.174,-4.297,-2.826,looking,25)
+  at(studio,5.967,-3.378,-.391,looking,22)
+  at(studio,4.614,-13.989,1.581,phone,31)
+  at(studio,9.424,-3.903,-2.843,looking,30)
+  at(studio,13.507,-4.619,.29,looking,21)
+  at(studio,10.803,-6.821,1.304,talk,22)
+  at(studio,11.892,-6.674,1.823,looking,25)
+  at(studio,11.819,-10.518,1.561,phone,26)
   noodleTables(null,null,(q,j,s)=>{
    if(j===0||j===4||j===8||j===14||j===13&&s===-1)at(q,0,0,pi/2,seated,20+(3*j+s+1)%16)
   })
