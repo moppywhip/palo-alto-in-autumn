@@ -291,6 +291,26 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float3 tilt=(dfdx(bump)*r1+dfdy(bump)*r2)*(sign(det)*.0054f/max(1e-8f,abs(det)));
   n=normalize(n-clamp(tilt,-.42f,.42f));
   base*=(1.f+(vertical?.432f:.595f)*fade*chips)*(.41f+.737f*gn);
+ }else if(m==84){
+  // Vein-cut travertine with a random saw origin per block and shallow
+  // pores. The vein direction follows the horizontal bedding around
+  // external corners. Filter out the finest strata in the distance.
+  float2 u=float2(p.x+p.z,abs(n.y)>.5f?p.z:p.y);
+  float2 cell=u/float2(1.067f,.305f);
+  cell.x+=fmod(floor(cell.y),3.f)*.334f;
+  float2 fw=max(float2(.00016f),fwidth(u));
+  float2 seam=(.5f-abs(fract(cell)-.5f))*float2(1.067f,.305f);
+  float2 joint=(1.f-smoothstep(.0018f-fw*.53f,.0023f+fw*.53f,seam))*saturate(.014f/fw);
+  float k=hash(floor(cell));
+  float2 fiber=u+float2(.23f,1.25f)*k;
+  fiber.y+=.0075f*noise(fiber*7.7f)+.047f*noise(fiber*1.621f);
+  float2 freq=float2(4.9f,79.f);
+  float2 low=float2(2.42f,16.f);
+  float grain=noise(fiber*low)*.122f+noise(fiber*freq)*.17f;
+  float holes=pow(noise(fiber*float2(98,169)),5.f)*saturate(.012f/max(fw.x,fw.y));
+  float exposure=saturate(.026f/fw.y);
+  float value=(.876f+.132f*k)+mix(.052f,grain-.078f,exposure)-.18f*holes;
+  base*=value*(1.f-.243f*max(joint.x,joint.y))*float3(.991f+k*.018f,1.f,1.042f-k*.084f);
  }else if(m==79){
   // Honed limestone. All the joints are in the geometry.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));

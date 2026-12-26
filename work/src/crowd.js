@@ -1,4 +1,5 @@
 import {deckSeats,insideSeats} from './crepevine.js'
+import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
@@ -122,6 +123,13 @@ export class Crowd{
   at(bar,2.388,-6.309,-1.665,talk,27)
   at(bar,1.654,-8.053,1.169,looking,31)
   at(bar,3.951,-6.073,-1.248,looking,33)
+  const salon=rappFrame(null,.166)
+  at(salon,6.859,-3.717,-.414,looking,26)
+  at(salon,8.042,-3.917,-3.113,talk,24)
+  at(salon,11.138,-8.921,-1.74,talk,20)
+  at(salon,9.621,-11.274,1.023,looking,27)
+  at(salon,20.051,-6.73,2.437,talk,25)
+  at(salon,19.076,-6.027,-.776,looking,30)
   const floor355=galleryFrame(null,1.391)
   at(floor355,5.12,-8.188,-1.61,talk,34)
   at(floor355,5.419,-9.493,1.85,coffee,38)

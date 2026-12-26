@@ -235,6 +235,7 @@ export function furniturePlan(world,insert){
   let {x,z,a}=q
   // Lamps on the north curb here are beside the brick piers. The
   // automatic rhythm put the middle post across the entrance to 355.
+  if(z<0&&z>-11.43&&x>318.3&&x<326&&name==='planter')return false
   if(z<0&&z>-11.43&&x>280.1&&x<318.3){
    if(name==='cafe'||name==='lamp'&&abs(x-303.281)>.05&&abs(x-290.453)>.05)return false
   }
@@ -265,6 +266,7 @@ export function furniturePlan(world,insert){
  // Reserve distinctive landmarks along the busiest blocks before automatic
  // placement. Local positive Z for a fixture is its face, toward the street.
  for(let [x,z,t,angle,k]of [
+  [320.441,-8.274,'bicycle_parking',0,0],
   [303.281,-8.243,'lamp',0,6],[290.453,-8.221,'lamp',0,7],
   [150.189,7.87,'lamp',0,6],[20.39,7.829,'lamp',0,6],[-20.74,-8.223,'lamp',0,5],
   [40,-8.696,'lamp',0,5],[45.95,-8.717,'parking',.44,1],[31.79,-8.862,'lamp',0,2],
