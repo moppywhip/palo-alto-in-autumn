@@ -197,6 +197,28 @@ class Fit:
         if found<max(7 if self.shed else 13,.375*self.size):return None
         return wings
 
+def join_eave(walls,limits,i):
+    """Keep the storey transition out of the narrow eave strip.
+
+    The low roof extends 32 cm beyond the wall, so a split in that strip
+    puts the whole upper gable in front of the sashes. Extend a coincident
+    high roof to the drip edge. Preserve actual terraces and setbacks.
+    """
+    side=-1 if i<2 else 1
+    d=i%2
+    position=limits[i]
+    for p,q in zip(walls,np.roll(walls,-1,axis=0)):
+        # Only the facing wall, along the same axis, can share an eave.
+        span=q[1-d]-p[1-d]
+        if abs(span)<.93 or abs(p[d]-q[d])>.092*abs(span):continue
+        if ((d*2-1)*span)*side<=0:continue
+        start,end=sorted((p[1-d],q[1-d]))
+        if min(end,limits[3-d])-max(start,limits[1-d])<.85:continue
+        gap=(limits[i]-(q[d]+p[d])*.5)*side
+        if -.176<=gap<=.468:
+            position=side*max(position*side,max(side*q[d],side*p[d])+.445)
+    return position
+
 def stages(fit,model):
     """A two-storey core ringed by lower roofs is common in Professorville.
     Search for a high rectangular volume in the returns. Require a sudden
@@ -276,7 +298,8 @@ def stages(fit,model):
         d=i%2
         if abs(fit.limits[i]-limits[i])<.64:continue
         slope=60 if i<2 else -60
-        cap.append(plane(d,slope,cutoff-limits[i]*slope))
+        position=join_eave(a.W,limits,i)
+        cap.append(plane(d,slope,cutoff-position*slope))
     if not cap:return model
     answer=bottom+[w+tuple(cap) for w in upper]
     after=top(answer,xy)

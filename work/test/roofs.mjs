@@ -33,3 +33,20 @@ for(let r of d.b){
 }
 assert(count>2400);assert(prof>=180)
 console.log({count,pitches,prof,steps,vertices})
+
+// On Waverley the two-storey volume shares the exterior wall with the
+// porch. No riser may cross the view from either of these window sills.
+const house=d.b.find(r=>r[0]===50989)
+const [x,z,V,facets]=house[10]
+const en=entry(null,house,finishes(house))
+for(let [u,v,ids] of facets){
+ if(Math.hypot(u,v)<5000)continue
+ const basis=house[9][0],c=Math.cos(basis),s=Math.sin(basis)
+ const p=ids.map(n=>{
+  let X=x-en.f.x+(c*V[3*n]-s*V[3*n+1])*.001
+  let Z=z-en.f.z+(s*V[3*n]+c*V[3*n+1])*.001
+  return [X*en.f.u+Z*en.f.v,-X*en.f.v+Z*en.f.u,V[3*n+2]*.001]
+ })
+ const high=p.some(t=>t[2]>5),near=p.filter(t=>t[1]>=0&&t[1]<.335).map(t=>t[0])
+ if(high)assert(!near.length||Math.min(...near)>2.68||Math.max(...near)<-2.68)
+}
