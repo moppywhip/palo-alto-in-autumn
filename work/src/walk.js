@@ -107,15 +107,15 @@ export class Paths{
   }
   for(let e of g.barriers){
    if(e.level===1){
-    if(e.dx!==0||e.x> -187||e.x< -202)continue
-    let t=e.z
-    for(let p of [portals[1],portals[0]]){
-     const z=p.pos(p.at(e.x),0)[1],width=10.56/p.U
-     if(z<e.z||z>e.Z)continue
-     obstruct(map,{...e,z:t,Z:z-width,dz:z-width-t,inv:1/(z-width-t)**2},.7)
-     t=z+width
+    if(!e.track)continue
+    // Clip the two sloping railway boundaries at the underpasses. The
+    // upper-level railings still apply to players standing on the bridge.
+    const n=ceil(e.dz/.94)
+    for(let j=0;j<n;j++){
+     const x=e.x+e.dx*j/n,z=e.z+e.dz*j/n,dx=e.dx/n,dz=e.dz/n
+     if(passageAt(x+dx*.5,z+dz*.5))continue
+     obstruct(map,{x,z,X:x+dx,Z:z+dz,dx,dz,inv:1/(dx*dx+dz*dz),r:.22},.69)
     }
-    if(t<e.Z)obstruct(map,{...e,z:t,dz:e.Z-t,inv:1/(e.Z-t)**2},.7)
     continue
    }
    obstruct(map,e,.562)
@@ -213,7 +213,7 @@ export class Paths{
  }
  build(position,to,scenic=false){
   const start=[position.x,position.z],end=[to.x,to.z],nodes=[]
-  if(!position.cut&&passageAt(...start)&&isOver(start[0])){
+  if(!position.cut&&passageAt(...start)&&isOver(...start)){
    let p=passageAt(...start),z=p.pos(p.at(start[0]),0)[1]
    nodes.push([start[0],z+(start[1]<z?-1:1)*(10.56/p.U+4.7)])
   }

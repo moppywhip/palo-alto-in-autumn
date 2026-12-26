@@ -1,3 +1,4 @@
+import {station} from './depot.js'
 import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
@@ -48,6 +49,7 @@ export class World{
   addPassages(insert)
   landmarks(this,insert)
   parks(this,insert)
+  station(this,insert)
   junctions(this,insert)
   furniturePlan(this,insert)
   this.life=new StreetLife(this)

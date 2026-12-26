@@ -23,7 +23,7 @@ export class Walker{
   let {x,z,a,b}=typeof idx==='number'?places[idx]:idx
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
-  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x)||idx.lower)?psg:null})
+  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||idx.lower)?psg:null})
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636
  }

@@ -6,6 +6,7 @@ import {pic,sign,textFit} from './atlas.js'
 import {lantern,bench,cafe,bin,hoop,cycle,iron,amber} from './props.js'
 import {pots,bush,tuft,blooms,greens} from './garden.js'
 import {protectedSite} from './junctions.js'
+import {railZone,platformGrade} from './track.js'
 import {passageAt} from './under.js'
 const black=0x26322d,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,silver=0xbabcc0,paint=0x0d4c40
 const letters=0xfffae9
@@ -235,7 +236,7 @@ export function furniturePlan(world,insert){
   if(x<-602||x>915||z<-385||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
-  if(name!=='bus_stop'&&x>-211&&x<-181)return false
+  if(railZone(x,z,1.17)||platformGrade(x,z))return false
   let [fn,w,d]=furniture[name]
   let skin=nav.skin(x,z),y=nav.height(x,z)
   if(skin===1&&(!allowStreet||name!=='bicycle_parking'))return false

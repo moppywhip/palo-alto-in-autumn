@@ -1,5 +1,5 @@
 import {limits} from './grounding.js'
-import {railCenter} from './under.js'
+import {trackCenter} from './track.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 export const mapSheet=[-704,-448,1792,2048]
 export const streetNames=[
@@ -12,7 +12,7 @@ export const streetNames=[
  ['Waverley St',341.5,825,-1.571,.82],['Cowper St',512.7,345,-1.571,.64],
  ['Webster St',683,689,-1.571,.78],['Ramona St',85,109,-1.571,1.55],
  ['Embarcadero Rd',-89,977,.564,.42],['El Camino Real',-359,531,-1.571,.36],
- ['CALTRAIN',railCenter,314,-1.571,.3],['DOWNTOWN',250,209,0,0,1],
+ ['CALTRAIN',trackCenter(314),314,-1.571,.3],['DOWNTOWN',250,209,0,0,1],
  ['PROFESSORVILLE',359,898,0,0,1],['PALY',-447,1061,0,0,1],
  ['STANFORD',-516,343,0,.34,1],['HERITAGE PARK',262,489,0,.97,1]
 ]
@@ -42,7 +42,8 @@ export function baseMap(ctx,data){
   ctx.beginPath();poly(rec[4]);ctx.fillStyle=rec[1]===2?'#d8b995':rec[1]===3?'#c4afa2':'#d5c9b8'
   ctx.fill()
  }
- const line=[railCenter,z,railCenter,z+h]
+ const line=[]
+ for(let t=z;t<z+h+24;t+=24)line.push(trackCenter(t),t)
  path(line,'#c8bdb2',13)
  path(line,'#9c8f7d',5)
  ctx.setLineDash([5,5]);path(line,'#fbf4e1',2.7);ctx.setLineDash([])

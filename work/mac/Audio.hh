@@ -81,7 +81,7 @@ struct Audio {
   if(silent||muted||paused)return;
   shutter.volume=volume*.375f;shutter.currentTime=0;[shutter play];
  }
- void update(City& city,bool bike,bool menu,float train=0){
+ void update(City& city,bool bike,bool menu){
   if(muted||paused||silent||!ready)return;
   double now=seconds();
   auto& p=city.p;
@@ -103,6 +103,13 @@ struct Audio {
   set(water,.169f*sq(sat(1-d/20)));
   set(road,.047f*center+.097f*heavy+.062f*sub);
   set(wheels,bike&&!menu?.123f*sat(p.speed*.131f):0);
-  set(rail,.26f*train);
+  float train=0,pan=0;
+  for(const auto& a:city.traffic)if(a.kind==4){
+   float u=a.x-x,v=a.z-z,r=hypotf(u,v);
+   float gain=sq(sat(1-r/118.f))*(.14f+.86f*sat(fabsf(a.data[2])*.053f));
+   if(gain>train){train=gain;pan=(-sinf(p.a)*u+cosf(p.a)*v)/std::max(12.f,r);}
+  }
+  rail.pan=pan*.74f;
+  set(rail,.31f*train);
  }
 };

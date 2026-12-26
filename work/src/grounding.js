@@ -1,7 +1,9 @@
+import {depotWalls} from './depot.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
-import {portals,passageAt,pavementHeight,isOver,railCenter} from './under.js'
+import {railZone,railWalls,platformGrade,clearRail} from './track.js'
+import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {towerPos} from './campus.js'
 import {heights} from './land.js'
 import {house} from './house.js'
@@ -17,6 +19,7 @@ function index(map,l,t,r,b,rec){
 }
 export class Grounds{
  constructor(data){
+  clearRail(data)
   this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
   for(let pair of data.s){
@@ -32,6 +35,8 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===51474){depotWalls(this);continue}
+   if(id===900004)continue
    if(tag==='tower'){this.school();continue}
    if(tag==='theatre'){
     this.poly([47,-13.55,47.8,-13.55,47.8,-16.47,53.68,-16.47,53.68,-13.55,54.5,-13.55,54.5,-44,47,-44],.19)
@@ -45,20 +50,16 @@ export class Grounds{
   for(let portal of portals){
    for(let d of [-1,1]){
     let t=d*10.44
-    const l=portal.at(-203.2,t),r=portal.at(-163.09,t)
+    const l=portal.at(portal.west,t),r=portal.at(-163.09,t)
     const point=u=>portal.pos(u,t)
     this.wall(...point(1.8),...point(l),.183)
     this.wall(...point(l),...point(r),.19,-1)
     this.wall(...point(r),...point(portal.length-4.38),.183)
    }
-   for(let x of [-203.2,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
+   for(let x of [portal.west,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
   }
   // Active tracks are protected along their whole length except for the Churchill crossing.
-  for(let d of [-5.56,5.56]){
-   let x=railCenter+d
-   this.wall(x,-427,x,1395.2,.16,1)
-   this.wall(x,1412.7,x,1500,.16,1)
-  }
+  railWalls(this)
  }
  school(){
   const f=new Frame(null,...towerPos)
@@ -112,8 +113,12 @@ export class Grounds{
  height(x,z){return heights[this.skin(x,z)]}
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  if(abs(p.x-railCenter)<4.17)return .137
-  if(p.z< -36&&p.z>-145&&abs(p.x-railCenter)<8.61)return .412
+  if(p.x<-182&&p.x>-249){
+   if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
+   const platform=platformGrade(p.x,p.z)
+   if(platform)return platform
+   if(railZone(p.x,p.z))return abs(p.z-1404)<6.21?.307:.137
+  }
   return this.height(p.x,p.z)
  }
  here(p){
@@ -124,7 +129,7 @@ export class Grounds{
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
   if(x>9&&x<34&&z>11&&z<42)return 'Lytton Plaza'
   if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
-  if(x<-201&&x>-300&&z>-160&&z<-12)return 'Palo Alto Station'
+  if(x<-201&&x>-300&&z>-153&&z<85)return 'Palo Alto Station'
   let best=20,t=''
   for(let a of this.paths.get(hash(x,z))||empty){
    const [px,pz]=projectToSegment(x,z,a.x,a.z,a.a,a.b)
@@ -147,7 +152,7 @@ export class Grounds{
   let x=p.x+dx,z=p.z+dz
   const [left,top,right,bottom]=limits
   x=clamp(x,left,right);z=clamp(z,top,bottom)
-  const lower=!!p.cut||(!isOver(x)&&!!passageAt(x,z))
+  const lower=!!p.cut||(!isOver(x,z)&&!!passageAt(x,z))
   for(let k=0;k<4;k++){
    let pushed=false
    for(let a of this.caps.get(hash(x,z))||empty){

@@ -1,5 +1,6 @@
 import {Frame,segment,up,unit} from './mesh.js'
 import {M,pi,TAU,abs,atan2,clamp,cos,sin,hypot,min,max,ceil,floor,smooth,rng,mix,rail,cream,gold,tint} from './palette.js'
+import {trackLine} from './track.js'
 import {sign} from './atlas.js'
 
 class Passage{
@@ -7,7 +8,8 @@ class Passage{
   Object.assign(this,{x,z,X,Z,street})
   this.angle=atan2(Z-z,X-x);this.U=cos(this.angle);this.V=sin(this.angle)
   this.length=hypot(X-x,Z-z)
-  this.lowL=this.at(-214);this.lowR=this.at(-153)
+  this.west=z===0?-231.95:-203.22
+  this.lowL=this.at(this.west-9.72);this.lowR=this.at(-153)
  }
  at(x,t=0){return (x-this.x+this.V*t)/this.U}
  pos(u,t){return[this.x+this.U*u-this.V*t,this.z+this.V*u+this.U*t]}
@@ -20,7 +22,7 @@ class Passage{
  }
 }
 export const portals=[new Passage(-302,829.72,-78,973.08,'Embarcadero Road'),new Passage(-303,0,-96,0,'University Avenue')]
-export const isOver=x=>x>-204&&x<-163
+export const isOver=(x,z=900)=>x>(abs(z)<110?-232:-203.33)&&x<-163
 export const passageAt=(x,z)=>portals.find(p=>p.inside(x,z))||null
 export function pavementHeight(portal,x,z){
  const [u,t]=portal.local(x,z)
@@ -73,7 +75,7 @@ function incline(b,p,level){
     }
    }
    const x=f.p(a,0,z)[0]
-   if(x<-205||x>-161){
+   if(x<p.west-.58||x>-161){
     f.box(a+du/2,.227,z,du,.291,.29,0xab9b85,M.CONCRETE)
     f.box(a+du/2,.422,z,du,.117,.346,0xe0d3bb,M.STONE)
     for(let y of [.66,1.31])f.box(a+du/2,y,z,du,.068,.069,dark,M.METAL)
@@ -83,7 +85,7 @@ function incline(b,p,level){
   }
  }
  // The ceiling and parapets follow the skew crossing, in the global x/z frame.
- const lo=-203.22,hi=-163
+ const lo=p.west,hi=-163
  const center=(x,t=0)=>p.pos(p.at(x,t),t)[1]
  const edge=(x,y,t)=>[x,y,center(x,t)]
  const low=-.754
@@ -108,7 +110,7 @@ function incline(b,p,level){
  b.quad(edge(lo,low,10.56),edge(hi,low,10.56),edge(hi,low,-10.56),edge(lo,low,-10.56),0x8c7b6a,M.CONCRETE,[0,-1,0],[0,0,9,6],.79)
  b.quad(edge(lo,.115,10.63),edge(-182.79,.115,10.63),edge(-182.79,.115,-10.63),edge(lo,.115,-10.63),0x7f7c72,M.GRAVEL,up)
  const base=new Frame(b)
- for(let x=-201.5;x<hi;x+=2.246){
+ for(let x=lo+1.617;x<hi;x+=2.246){
   base.box(x,-.834,center(x),.345,.191,21.43/p.U,0x7b6956,M.CONCRETE)
  }
  for(let j=0;j<6;j++)for(const t of [-8.61,8.61,-2.94,2.94]){
@@ -122,40 +124,7 @@ function incline(b,p,level){
   b.quad(edge(lo,-1.2,t),edge(hi,-1.2,t),edge(hi,.146,t),edge(lo,.146,t),0xb6aa96,M.STUCCO)
  }
 }
-export const railCenter=-194.56
-function railway(b,z,level){
- const f=new Frame(b,railCenter,z,pi/2)
- const ballast=0x82796e,steel=0x574f45
- let station=(z<-11&&z>=-148)||(z>13&&z<115)
- f.flat(0,.13,0,36.02,11.39,ballast,M.GRAVEL)
- for(let t of [-2.32,2.32]){
-  if(level>0)for(let j=0;j<54;j++)f.box(-18+j*2/3,.158,t,.229,.09,2.852,0x716b62,M.CONCRETE,19)
-  for(let s of [-.72,.72]){
-   f.box(0,.228,t+s,36,.13,.089,steel,M.METAL,31)
-   f.flat(0,.296,t+s,36,.11,0xb9b3ac,M.CHROME)
-  }
-  for(let y of [6.31,7.25])f.box(0,y,t,36,.022,.025,0x413d35)
- }
- for(let t of [-5.51,5.51]){
-  if(z>1382&&z<1426)continue
-  if(station&&z<-28){
-   f.box(0,.248,t*1.158,36,.314,4.58,0xb3aa9d,M.CONCRETE)
-   f.flat(0,.409,t*.84,36,.592,0xe9b339,M.STONE)
-  }else{
-   f.box(0,.281,t,36,.225,.216,0xa2a093,M.CONCRETE)
-   if(level>0){
-    f.front(0,1.318,t,36,1.992,0x6f7167,M.FENCE,[0,0,14,.78])
-    f.box(0,2.294,t,36,.041,.044,rail,M.METAL)
-    for(let j=1;j<12;j++)f.box(-18+3*j,1.35,t,.073,2,.071,rail,M.METAL)
-   }
-  }
-  f.box(-18,4.156,t,.167,7.943,.183,0x77695a,M.METAL)
-  f.beam([-18,6,t],[-18,7.862,t*.61],.098,.123,0x665c52,M.METAL)
- }
- f.box(-18,7.896,0,.171,.237,11.55,0x81796f,M.METAL)
- for(let t of [-2.32,2.32])f.box(-18,7.099,t,.079,1.653,.077,0x46413d,M.METAL)
-}
 export function addPassages(insert){
  for(let p of portals)insert((p.x+p.X)/2,(p.z+p.Z)/2,incline,p,p.length/2+9)
- for(let z=-450;z<1660;z+=36)insert(railCenter,z,railway,z,19)
+ trackLine(insert)
 }

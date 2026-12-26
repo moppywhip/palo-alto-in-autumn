@@ -68,6 +68,9 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);
   if(m==61&&s.last.y>.5f)c.rgb*=float3(1.78,1.24,1.16);
  }
+ if(s.spin.w==4.f&&abs(p.z)>1.53f&&abs(abs(p.x)-6.318f)<.809f&&p.y>.686f&&p.y<3.024f){
+  if(s.last.w*p.z>0.f)p.x+=sign(p.x-sign(p.x)*6.318f)*.757f*s.last.y;
+ }
  if(s.spin.w==3.f){
   c.rgb*=s.pigment.rgb;
   float2 a=float2(cos(s.last.x),sin(s.last.x)),b=float2(cos(s.last.y),sin(s.last.y));
