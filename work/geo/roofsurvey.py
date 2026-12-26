@@ -1,7 +1,7 @@
 """Find planar roof surfaces in the 3DEP building returns.
 
-The source is sparse, roughly one hit a square metre. A point near an eave
-may be on a tree, a wall, or the porch. Vote on complete *planes* in a
+Return density varies considerably between parcels. A point near an eave
+may be on a tree, a wall, or the porch. Vote on complete planes in a
 coordinate frame parallel to the surveyed walls before fitting a ridge.
 """
 from base import *
@@ -25,8 +25,9 @@ class Surface:
         return np.r_[self.support[:,:2].min(axis=0),self.support[:,:2].max(axis=0)]
 
 class Survey:
-    def __init__(self):
-        self.cloud=np.load('geo/roofs.npy')
+    def __init__(self,path='geo/roofs.npy'):
+        self.cloud=np.load(path)
+        if not np.isfinite(self.cloud).all():raise ValueError('Invalid point')
         self.index=cKDTree(self.cloud[:,:2])
     def building(self,rec):
         p=np.reshape(rec[4],(-1,2))
@@ -99,8 +100,9 @@ class Building:
                 ok=err<tol
                 if ok.sum()<5:break
                 y=data[ok,2];u=x[ok];v=u-u.mean()
-                if abs(slope)>.092 and (v@v)>1.71:
-                    slope=((y-y.mean())@v)/(v@v)
+                ss=np.sum(v*v)
+                if abs(slope)>.092 and ss>1.71:
+                    slope=np.sum((y-y.mean())*v)/ss
                 base=np.median(y-slope*u)
             if ok.sum()<6:break
             if abs(slope)<.134:slope=0

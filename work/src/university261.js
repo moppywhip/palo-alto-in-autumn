@@ -3,7 +3,7 @@
 import {Frame} from './mesh.js'
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {shell,iron,paper,reveal,bronze,silver} from './millwork.js'
+import {iron,paper,reveal,bronze,silver} from './millwork.js'
 import {counter,tracklights,glazing,entry,room,tablet} from './display.js'
 import {bush} from './garden.js'
 import {chair} from './props.js'
@@ -114,8 +114,8 @@ function plate(f,j,l){
 }
 function hummus(q,l){
  const m=A*.5
- q.box(m,4.978,-.131,A,4.602,.247,ivory,M.STUCCO)
- q.box(m,7.294,-.088,A,.112,.244,oat,M.STUCCO)
+ q.box(m,5.106,-.131,A,4.858,.247,ivory,M.STUCCO)
+ q.box(m,7.532,-.088,A,.112,.244,oat,M.STUCCO)
  q.box(.341,1.447,-.136,.685,2.891,.303,ivory,M.STUCCO)
  q.box(A-.106,1.527,-.118,.237,3.05,.239,oat,M.STUCCO)
  q.box(.341,.794,-.083,.684,1.589,.171,tint(oat,.789),M.STONE)
@@ -260,9 +260,9 @@ const tulip=()=>pic('263 in progress',316,218,(c,w,h)=>{
 })
 function fitout(q,l){
  const w=B/2
- q.box(w,5.123,-.203,B,4.495,.351,0xe6d8bb,M.STUCCO)
- q.box(w,7.433,-.181,B+.08,.186,.494,ash,M.STUCCO)
- q.box(w,7.354,-.037,B+.077,.067,.323,granite,M.METAL)
+ q.box(w,5.186,-.203,B,4.621,.351,0xe6d8bb,M.STUCCO)
+ q.box(w,7.509,-.181,B+.08,.186,.494,ash,M.STUCCO)
+ q.box(w,7.449,-.037,B+.077,.067,.323,granite,M.METAL)
  q.box(2.388,.517,-.369,3.411,.964,.345,tint(oat,.862),M.STUCCO)
  if(l)for(let j=0;j<44;j++){
   const x=(j+.5)*B/44
@@ -302,8 +302,8 @@ const mark=()=>pic('sempre267',372,79,(g,w,h)=>{
 })
 function gallery(q,l){
  const p=q.sub(C*.5,0)
- p.box(0,5.134,-.164,C,4.215,.322,ash,M.STUCCO)
- p.box(0,7.315,-.127,C,.181,.397,ivory,M.STONE)
+ p.box(0,5.284,-.164,C,4.515,.322,ash,M.STUCCO)
+ p.box(0,7.558,-.127,C,.181,.397,ivory,M.STONE)
  p.box(0,3.131,-.006,C,.207,.22,ash,M.STUCCO)
  for(let d of [-1,1])p.box((C*.5-.185)*d,1.525,-.459,.373,3.058,.91,ash,M.STUCCO)
  const g=reveal(p,0,C-.749,.162,3.041,.881,ash)
@@ -351,9 +351,39 @@ function gallery(q,l){
  for(let j=0;j<17;j++)bush(p,-1.686+j*.212,2.896,-.22,.159,.33,0x356438,R,l,j%3?0:paper)
 }
 export function shops261(b,r,l){
- const q=oren(b),rear=r.slice()
- rear[4]=[start,Z,end,Z,end,-41.893,start,-41.893]
- shell(b,rear,l,0xe8e0cf,M.STUCCO,'N')
+ const q=oren(b),depth=30.464,W=end-start,R=123.13-start
+ // A shallow, shared ridge appears behind the three flat parapets.
+ const peak=7.215,pitch=5.902
+ for(let d of [-1,1]){
+  let x=d<0?0:W
+  let a=q.p(x,pitch,-.173),c=q.p(x,pitch,-depth)
+  let t=q.p(R,peak,-.173),u=q.p(R,peak,-depth)
+  if(d>0)b.quad(t,a,c,u,granite,M.ROOF)
+  else b.quad(a,t,u,c,granite,M.ROOF)
+  q.box(x-d*.031,3.317,-depth*.5,.132,6.634,depth,ivory,M.STUCCO)
+  q.box(x-d*.036,6.671,-depth*.5,.183,.111,depth+.017,granite,M.STONE)
+ }
+ q.pipe([R,peak,-.095],[R,peak,-depth],.066,granite,M.METAL)
+ let back=q.sub(W,-depth,pi)
+ back.box(W/2,3.514,-.099,W,7.026,.214,ivory,M.STUCCO)
+ back.box(W/2,7.156,-.067,W,.288,.197,tint(ivory,.884),M.STONE)
+ for(let [i,x] of [2.29,6.472,11.991].entries()){
+  back.box(x,1.294,.042,1.377,2.351,.144,bronze,M.METAL)
+  back.box(x,1.3,.109,1.235,2.276,.087,[0x695e53,charcoal,navy][i],M.METAL)
+  if(l){
+   sign(back,x,2.004,.161,.428,.195,[267,263,261][i]+'',paper)
+   back.box(x,2.689,.186,1.836,.093,.604,silver,M.METAL)
+   back.pole(x,.154,2.622,.061,.131,tungsten,M.GLOW)
+   back.pole(x+1.031,.136,.159,6.86,.053,silver,M.METAL)
+   back.box(x-.451,1.135,.199,.157,.038,.055,silver,M.CHROME)
+  }
+ }
+ // Equipment stands follow the four highest pads over the service run.
+ for(let [x,d] of [[5.96,2.283],[9.166,4.284],[7.879,9.159],[7.709,20.699],[6.811,22.724]]){
+  q.box(x,7.292,-d,1.133,1.56,1.056,0x969283,M.METAL)
+  q.box(x,8.063,-d,1.239,.092,1.117,tint(oat,.828),M.METAL)
+  q.pole(x,-d,8.111,.066,.387,iron,M.METAL,.417,10)
+ }
  hummus(q,l)
  fitout(q.sub(A,0),l)
  gallery(q.sub(A+B,0),l)

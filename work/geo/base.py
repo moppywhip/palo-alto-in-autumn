@@ -15,6 +15,11 @@ theta=math.atan2(1990430.0-y0,6080406-x0)
 co,si=math.cos(theta),math.sin(theta)
 unit=1200/3937
 def p(x,y):return ((co*(x-x0)+si*(y-y0))*unit,(si*(x-x0)-co*(y-y0))*unit)
+def lidar_xy(x,y):
+ """Register Web Mercator 3DEP samples (already projected to CA zone 3)
+ to the street and lot layers. See register.py for independent checks."""
+ u,v=p(x,y)
+ return u,v+1.04
 def ll(a,b):return p(*trans.transform(a,b))
 def read(n,fields):
  r=shapefile.Reader(str((survey if n=='RoadEdge' else src)/(n+'.zip')))

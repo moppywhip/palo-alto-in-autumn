@@ -1,35 +1,95 @@
+"""Normalize public 3DEP samples on the city grid once per source update.
+
+LAS elevations are absolute metres. Estimate local grade using only class 2
+returns. Fill covered areas from their perimeters, then subtract interpolated
+elevation from every observation, including individual wall & roof returns.
+Only the resulting fitted models are needed for gameplay.
+"""
 from base import *
 from concurrent.futures import ThreadPoolExecutor
 import laspy
-from scipy.spatial import cKDTree
 from scipy import ndimage as ndi
-from PIL import Image
-ox=-860;oz=-560
-s=2;w=2020*s;h=2370*s
+
+ox,oz=-860,-560
+s=2
+h,w=2370*s,2020*s
+pitch=2.5
+gy,gx=math.ceil(h/s/pitch),math.ceil(w/s/pitch)
 m=pyproj.Transformer.from_crs(3857,2227,always_xy=True)
-terrain=np.full((h//12+1,w//12+1),np.nan,np.float32)
-roofMap=np.zeros((h,w),np.uint16)
-canopyMap=np.zeros_like(roofMap)
-def task(f):
- l=laspy.read(f,laz_backend=laspy.LazBackend.Lazrs)
- kinds=np.asarray(l.classification)
- X,Y=m.transform(np.asarray(l.x),np.asarray(l.y))
- x,z=p(X,Y)
- x=np.int32(s*(x-ox));z=np.int32(s*(z-oz))
- mask=(x>=0)&(x<w)&(z>=0)&(z<h)&(kinds>=2)&(kinds<=6)
- return x[mask],z[mask],kinds[mask],np.float32(np.asarray(l.z)[mask])
-with ThreadPoolExecutor(5) as ex:
- for x,z,k,e in ex.map(task,sorted((survey/'scan').glob('*.laz'))):
-  t=k==2
-  terrain[z[t]//12,x[t]//12]=e[t]
-  t=k==6
-  np.maximum.at(roofMap,(z[t],x[t]),np.uint16(100*e[t]))
-  t=(k==4)|(k==5)
-  np.maximum.at(canopyMap,(z[t],x[t]),np.uint16(100*e[t]))
-missing=np.isnan(terrain)
-print('Lidar coverage',1-missing.mean())
-terrain=ndi.median_filter(terrain[tuple(ndi.distance_transform_edt(missing,return_distances=False,return_indices=True))],3)
-elev=ndi.zoom(terrain,12,order=1)[:h,:w]
-height=np.float32(roofMap)/100-elev; canopy=np.maximum(0,np.float32(canopyMap)/100-elev)
-np.savez('geo/heights.npz',roof=np.maximum(0,height),trees=canopy,ox=ox,oz=oz,s=s)
-Image.fromarray(np.uint8(np.clip(np.dstack([height*10+30,canopy*10+30,height*8+30]),0,255))).resize((1010,1185)).save("test/lidar.png")
+dtype=np.dtype([('x','<f4'),('z','<f4'),('y','<f4'),('kind','u1'),('value','<u2')])
+cache=Path('build/cloud')
+def tiles():
+    # Include sparse outer tiles as well for oblique views near the map edge.
+    files={f.name:f for root in [survey/'scan',Path('build/scan')] for f in root.glob('*.laz')}
+    if not files:raise RuntimeError('Download the survey with geo/fetch_points.py before baking')
+    return sorted(files.values(),key=lambda f:tuple(map(int,f.stem.split('-'))))
+
+def load(f):
+    raw=laspy.read(f,laz_backend=laspy.LazBackend.Lazrs)
+    x,z=lidar_xy(*m.transform(np.asarray(raw.x),np.asarray(raw.y)))
+    keep=(x>ox)&(x<ox+w/s)&(z>oz)&(z<oz+h/s)
+    a=np.empty(keep.sum(),dtype=dtype)
+    a['x']=x[keep];a['z']=z[keep]
+    a['y']=np.asarray(raw.z)[keep]
+    a['kind']=np.asarray(raw.classification)[keep]
+    a['value']=np.asarray(raw.intensity)[keep]
+    return a
+
+def surface(files):
+    sums=np.zeros((gy,gx))
+    counts=np.zeros_like(sums,dtype=np.uint32)
+    cache.mkdir(parents=True,exist_ok=True)
+    total=0
+    with ThreadPoolExecutor(5)as pool:
+        for i,t in enumerate(pool.map(load,files)):
+            total+=len(t)
+            if len(t)==0:continue
+            np.save(cache/(files[i].stem+'.npy'),t)
+            u=t[t['kind']==2]
+            y=np.int32((u['z']-oz)/pitch);x=np.int32((u['x']-ox)/pitch)
+            np.add.at(sums,(y,x),u['y'])
+            np.add.at(counts,(y,x),1)
+    print(total,'laser returns in the baking area',flush=True)
+    ground=sums/np.maximum(counts,1)
+    good=counts>1
+    d=ndi.distance_transform_edt(~good,return_distances=False,return_indices=True)
+    surface=ndi.median_filter(ground[tuple(d)],3)
+    # Relax inside voids; grade is continuous under each building. Reject
+    # ground misclassifications very far from the local surface.
+    good&=abs(surface-ground)<.48
+    for i in range(19):
+        surface=np.where(good,ground,ndi.gaussian_filter(surface,1.3))
+    return ndi.gaussian_filter(surface,.8)
+
+def main():
+    files=tiles()
+    grid=surface(files)
+    roof=np.zeros((h,w),'f')
+    canopy=np.zeros_like(roof)
+    np.save('build/terrain.npy',grid)
+    points=[]
+    events=[]
+    stats=Counter()
+    for f in files:
+        loc=cache/(f.stem+'.npy')
+        if not loc.is_file():continue
+        a=np.load(loc)
+        u=a['x']-ox;v=a['z']-oz
+        a['y']-=ndi.map_coordinates(grid,[v/pitch-.5,u/pitch-.5],mode='nearest',order=1)
+        np.save(loc,a)
+        i=np.minimum(np.int32(s*v),h-1)
+        j=np.minimum(np.int32(s*u),w-1)
+        m=(a['kind']==6)&(a['y']>1.7)&(a['y']<80)
+        np.maximum.at(roof,(i[m],j[m]),a['y'][m])
+        points.append(np.stack([a[k][m] for k in ['x','z','y']],1))
+        n=(a['kind']==5)|(a['kind']==4)
+        np.maximum.at(canopy,(i[n],j[n]),a['y'][n])
+        e=a[(a['x']>-225)&(a['x']<670)&(a['z']>-151)&(a['z']<253)]
+        if len(e):events.append(np.stack([e[k] for k in e.dtype.names],1))
+        stats.update(dict(enumerate(np.bincount(a['kind']))))
+    print('Measured classes',[(i,int(k))for i,k in stats.items()if k])
+    np.savez('geo/heights.npz',roof=roof,trees=canopy,ox=ox,oz=oz,s=s)
+    np.save('geo/roofs.npy',np.vstack(points))
+    if events:np.save('build/events.npy',np.vstack(events))
+
+if __name__=='__main__':main()
