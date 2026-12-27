@@ -30,6 +30,15 @@ for(let x of [-39.033,-36.782,-34.62])open(x,848.16,x,856.431)
 assert(g.inside(-35.552,861.913))
 assert(g.inside(-16.931,865.987))
 assert(g.occupied(-25.531,853.22,.118))
+for(let z of [835.203,835.561,835.94])open(-45.456,z,-7.815,z)
+for(let x of [-8.139,-7.875,-7.46])open(x,807.025,x,843.713)
+for(let x of [-14.093,-13.544,-13.224])open(x,835.403,x,832.413)
+for(let x of [-30.765,-30.608,-30.314])open(x,835.614,x,822.883)
+for(let x of [-43.656,-43.239,-42.769])open(x,841.204,x,816.453)
+assert(g.inside(-29.026,820.842))
+assert(g.inside(-12.631,821.891))
+assert(g.inside(-35.384,833.158))
+assert(g.occupied(-6.36,830.238,.149))
 for(let x of [7.817,7.997,8.195])open(x,796.95,x,867.77)
 for(let x of [78.3,78.6,78.914])open(x,790,x,868.89)
 for(let z of [801.608,801.892,802.246])open(7.915,z,15.274,z)
@@ -55,7 +64,7 @@ for(let [id,fn] of Object.entries(lincolnHomes)){
  houses++
  for(let level=0;level<3;level++)for(let mac of [false,true]){
   let b=new Batch()
-  if(mac)b.growth=[]
+  if(mac){b.growth=[];b.expandGarden=true}
   fn(b,r,level)
   assert(b.vi>0&&b.ii>0&&b.ii%3===0)
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'Non-finite component at '+id)

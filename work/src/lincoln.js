@@ -16,19 +16,21 @@ import {southHomes,lincolnSouth} from './lincolnSouth.js'
 import {ramonaHomes,lincolnRamona} from './lincolnRamona.js'
 import {emersonTurn,emersonYards} from './lincolnEmerson.js'
 import {spanishHomes,courtyardLot} from './lincolnSpanish.js'
-export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes}
+import {pair,pairGarden} from './lincolnPair.js'
+export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair}
 export function lincolnBlock(data){
  if(data.lincoln)return
  data.lincoln=true
  lincolnSouth(data)
  lincolnRamona(data)
+ pairGarden(data)
  courtyardLot(data)
  emersonYards(data)
  for(let b of data.b)if(lincolnHomes[b[0]]){
   if(lincolnRoofs[b[0]])b[4]=lincolnRoofs[b[0]][0]
   if(b[11]){
    const [kind,era,p]=b[11]
-   b[11]=[kind,era,[...p.slice(0,3),null]]
+   b[11]=[kind,era,p?[...p.slice(0,3),null]:null]
   }
  }
  // Replace automatic garden inference in the new yards, including

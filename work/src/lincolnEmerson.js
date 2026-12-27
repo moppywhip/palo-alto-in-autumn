@@ -18,6 +18,7 @@ export function emersonYards(data){
  const rem=[]
  for(let j=0;j<data.shrub.length;j+=3){
   let x=data.shrub[j]/8,z=data.shrub[j+1]/8
+  if(x>=-41.196&&x< -8.711&&z>819.074&&z<834.345)continue
   if(x>=-40.32&&x< -9.04&&z>852.383&&z<867.86)continue
   if(x>=9.03&&x<30.31&&z>796.427&&z<814.36)continue
   rem.push(data.shrub[j],data.shrub[j+1],data.shrub[j+2])
