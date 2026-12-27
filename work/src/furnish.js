@@ -234,6 +234,9 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,allowStreet=false)=>{
   let {x,z,a}=q
+  // The surveyed Byron benches are recessed by the entrance, outside
+  // the porte-cochere aisle. The original POI landed inside the drive.
+  if(name==='bench'&&x>776.94&&x<783.02&&z>73.48&&z<117.69)return false
   if(x>708.946&&x<759.52&&z>88.18&&z<133.899)return false
   // The north gate bench faces the shared path. The generic
   // curb alignment left it directly across the lateral arch.

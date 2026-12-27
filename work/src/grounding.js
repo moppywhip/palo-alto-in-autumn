@@ -1,3 +1,5 @@
+import {byronGrade} from './byronGarage.js'
+import {byronWalls} from './byron555.js'
 import {churchWalls,churchGrade} from './firstMethodist.js'
 import {stationGaps} from './stationPlan.js'
 import {pathLevel,installWalls} from './pathPaving.js'
@@ -109,6 +111,7 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(id===62553){byronWalls(this);continue}
    if(id===57628){churchWalls(this);continue}
    if(id===51476){officeWalls(this);continue}
    if(busRoof[id]){transferShelter(id,null,0,this);continue}
@@ -290,7 +293,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=churchGrade(x,z)??eastHeight(x,z)
+  const court=byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){
@@ -341,6 +344,7 @@ export class Grounds{
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x>777.76&&x<786.11&&z>73.17&&z<116.141)return 'The Hamilton'
   if(x>710.86&&x<737.38&&z>106.12&&z<133.86)return 'First United Methodist Church'
   if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'
   if(x>27.151&&x<39.496&&z>82.951&&z<90.159)return 'The Rose & Crown'

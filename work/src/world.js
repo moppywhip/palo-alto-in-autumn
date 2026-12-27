@@ -21,6 +21,7 @@ import {terminalSurvey,terminalGrounds} from './macArthurTransit.js'
 import {macSurvey,macGrounds} from './macArthur.js'
 import {prepareWhole} from './wholeFoodsPlan.js'
 import {wholeStock,wholeCars} from './wholeFoodsStock.js'
+import {byronSite} from './byron555.js'
 import {methodistSite} from './firstMethodist.js'
 import {marketStock} from './groceries.js'
 import {marketApproach} from './marketPorch.js'
@@ -71,6 +72,7 @@ export class World{
   terminalSurvey(data)
   mitchellSurvey(data)
   methodistSite(data)
+  byronSite(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)
