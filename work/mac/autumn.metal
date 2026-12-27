@@ -1002,12 +1002,21 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // grade. Bias the sample toward the visible side of a thin wall.
  if(p.y<9.4f&&p.y>-.21f&&!leaf(m)&&dist<95.f){
   float3 q=(p+n*.252f-f.probe.xyz)/f.probe.w;
-  float3 span=float3(volume.get_width(),volume.get_height(),volume.get_depth());
-  float3 uvw=q.xzy/span;
-  float3 edge=min(uvw,1-uvw)*span;
-  float taper=smoothstep(0.f,9.f,min(edge.x,edge.y))*saturate(edge.z*.54f)*(1-smoothstep(72.f,95.f,dist));
+  float cell=f.probeGrid.z,depth=f.probeGrid.w;
+  float2 size=f.probeGrid.xy*cell;
+  float2 edges=min(q.xz,size-q.xz);
+  float taper=smoothstep(0.f,9.f,min(edges.x,edges.y))*saturate(min(q.y,depth-q.y)*.54f)*(1-smoothstep(72.f,95.f,dist));
   if(taper>.0001f){
-   float4 light=float4(volume.sample(linearClamp,uvw));
+   uint2 tile=uint2(floor(q.xz/cell));
+   uint4 page=uint4(float4(volume.read(uint3(tile,0)))*255.f+.5f);
+   float4 light=float4(0,0,0,1);
+   if(page.w){
+    float2 xz=float2(page.xy)*(cell+2.f)+1.f+q.xz-float2(tile)*cell;
+    float y=1.f+float(page.z)*depth+clamp(q.y,.5f,depth-.5f);
+    float3 uvw=float3(xz,y)/float3(volume.get_width(),volume.get_height(),volume.get_depth());
+    float4 value=float4(volume.sample(linearClamp,uvw));
+    light=page.w==1?value:float4(0,0,0,value[(page.w-2u)&3u]);
+   }
    float closed=1.f-smoothstep(.013f,.961f,light.a);
    ambient*=1.f-(.406f-.292f*bounced.w)*closed*taper;
    float3 source=light.rgb*light.rgb*4.f;

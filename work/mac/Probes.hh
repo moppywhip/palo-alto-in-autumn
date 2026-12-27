@@ -1,14 +1,28 @@
 #pragma once
 #include <cstdint>
-// Meters. The shader uses dimensions from the actual texture. Coordinates
-// in the volume are x,z,y so walking peers along the first two dimensions.
-inline constexpr int ProbeWidth=1600,ProbeRows=800,ProbeHeight=24;
-inline constexpr float ProbeSpacing=.4f,ProbeX=-144.f,ProbeZ=-144.f,ProbeY=-.2f;
-// The fields do not intersect. Their 333 m gap is wider than twice
-// the shader's 95 m light radius, including when riding or on the train.
-inline constexpr float ProbeVillageX=-596.f,ProbeVillageZ=509.f;
-inline constexpr float ProbeSwitch=(ProbeZ+ProbeSpacing*ProbeRows+ProbeVillageZ)*.5f;
-inline constexpr int ProbeLayer=ProbeWidth*ProbeRows;
-inline constexpr int ProbeCount=ProbeLayer*ProbeHeight;
+// World-space light grid. Three by four bake regions span the whole
+// playable map. Each includes a margin wider than the largest emitter
+// radius. Lighting stored at each edge can therefore see the next region.
+inline constexpr int ProbeSpan=32, ProbeHeight=24, ProbeHalo=24;
+inline constexpr int ProbeAcross=40, ProbeDown=48, ProbeColumns=3, ProbeBands=4;
+inline constexpr float ProbeX=-608.f, ProbeZ=-960.f, ProbeY=-.2f, ProbeSpacing=.4f;
+inline constexpr int ProbeWidth=ProbeSpan*ProbeAcross+2*ProbeHalo;
+inline constexpr int ProbeRows=ProbeSpan*ProbeDown+2*ProbeHalo;
+inline constexpr int ProbeLayer=ProbeWidth*ProbeRows, ProbeCount=ProbeLayer*ProbeHeight;
+// A one-texel collar keeps hardware trilinear filtering continuous between
+// pages. Page kind 0 is unobstructed sky, 1 is RGBA, 2..5 select one sky
+// channel when no lamp can affect a page. Each texel stores linear sky
+// visibility and sqrt radiance. Nothing is selected by camera position.
+inline constexpr int PageSide=ProbeSpan+2, PageCells=PageSide*PageSide*ProbeHeight;
+inline constexpr int PageCount=ProbeAcross*ProbeDown;
 struct SkyLamp{uint8_t r,g,b,sky;};
-
+struct Page{uint16_t slot;uint8_t kind,pad;};
+struct RegionHeader{
+ uint32_t signature=0x50414c31, region=0, count=0, side=PageSide;
+ uint32_t width=ProbeAcross, rows=ProbeDown, height=ProbeHeight, reserved=0;
+ bool valid(unsigned index)const{
+  return signature==RegionHeader{}.signature&&region==index&&count<=PageCount&&
+    side==PageSide&&width==ProbeAcross&&rows==ProbeDown&&height==ProbeHeight;
+ }
+};
+static_assert(sizeof(Page)==4&&sizeof(RegionHeader)==32&&sizeof(SkyLamp)==4);

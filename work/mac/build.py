@@ -13,7 +13,7 @@ def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'ambient.png').exists() or not (ready/'lamps.lzfse').exists() or not (ready/'village.lzfse').exists():
+ if rebake or not (ready/'ambient.png').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
   light=Path('build/bounce')
   if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
@@ -39,13 +39,13 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.26.0',CFBundleVersion='2600',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.27.0',CFBundleVersion='2700',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')
  (root/'Info.plist').write_bytes(plistlib.dumps(plist))
  for f in ready.iterdir():
-  if f.is_file() and not f.name.startswith('.'):shutil.copyfile(f,resources/f.name)
+  if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
  notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
  for folder in ('package','fraunces','yellowtail','unifrakturmaguntia','dm-sans','oswald'):

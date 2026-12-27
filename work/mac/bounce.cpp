@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 #include <cstdio>
 #include <cstdlib>
 #include <vector>
@@ -18,7 +19,7 @@ using V=simd_float3;
 constexpr int W=ProbeWidth,H=ProbeRows,Y=ProbeHeight,A=ProbeLayer;
 constexpr int high=38;
 constexpr float grid=ProbeSpacing;
-static V origin{ProbeX,ProbeY,ProbeZ};
+static V origin;
 static float sat(float x){return min(1.f,max(0.f,x));}
 static int at(int x,int y,int z){return (y*H+z)*W+x;}
 static V center(int x,int y,int z){return origin+grid*(V{float(x),float(y),float(z)}+.5f);}
@@ -102,10 +103,11 @@ static void load(){
  }
  if(ferror(stdin)){fprintf(stderr,"Cannot read geometry\n");exit(1);}
 }
-static vector<SkyLamp> result(ProbeCount);
+static vector<SkyLamp> result;
 // Downward transport through five directions per row. The wide stencil
 // lets an open shop front admit diffuse sky well past the window display.
 static void skylight(){
+ result.resize(ProbeCount);
  vector<float> prev(A,1),next(A);
  for(int y=high-1;y>=0;y--){
   const float *o=opacity.data()+y*A;
@@ -147,58 +149,117 @@ static void lamps(){
  }
  std::sort(all.begin(),all.end(),[](auto& a,auto& b){return at(a.x,a.y,a.z)<at(b.x,b.y,b.z);});
  std::fprintf(stderr,"%zu emitting cells\n",all.size());
+ if(all.empty())return;
  const Lamp* first=all.data();
  const Lamp* last=all.data()+all.size();
- dispatch_apply(Y,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t layer){
-  int y=int(layer);
+ // Each worker needs a full horizontal slice. Reuse it for the next
+ // height instead of allocating a separate slice per dispatch task.
+ constexpr int workers=4;
+ dispatch_apply(workers,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t worker){
   vector<V> fluence(A);
-  for(const Lamp *lamp=first;lamp!=last;lamp++){
-   auto& l=*lamp;
-   if(std::abs(y-l.y)>l.D)continue;
-   const V src=(l.p-origin)/grid;
-   for(int z=max(0,l.z-l.D);z<=min(H-1,l.z+l.D);z++){
-    int begin=max(0,l.x-l.D),end=min(W-1,l.x+l.D);
-    for(int x=begin;x<=end;x++){
-     V v=center(x,y,z)-l.p;
-     float d2=seg(v);
-     if(d2>=l.limit2)continue;
-     float dist=std::sqrt(d2);
-     float fading=1-d2/l.limit2;
-     float cosine=sat(-v.y/(dist+.027f));
-     float energy=fading*fading*(.617f+.781f*cosine)/(.37f+d2);
-     if(energy<.007f)continue;
-     int N=int(dist/grid+.6f);
-     if(N>1){
-      V dv=v/(float(N)*grid);
-      V p=src+dv;
-      for(int i=1;i<N;i++,p+=dv){
-       auto a=simd_int(p);
-       if(unsigned(a.x)>=W||unsigned(a.y)>=high||unsigned(a.z)>=H)break;
-       int index=at(a.x,a.y,a.z);
-       float k=opacity[index];
-       energy*=1-min(.891f,k*.703f);
-       if(energy<.007f)break;
+  for(int y=int(worker);y<Y;y+=workers){
+   if(y>=workers)std::fill(fluence.begin(),fluence.end(),V{});
+   for(const Lamp *lamp=first;lamp!=last;lamp++){
+    auto& l=*lamp;
+    if(std::abs(y-l.y)>l.D)continue;
+    const V src=(l.p-origin)/grid;
+    for(int z=max(0,l.z-l.D);z<=min(H-1,l.z+l.D);z++){
+     int begin=max(0,l.x-l.D),end=min(W-1,l.x+l.D);
+     for(int x=begin;x<=end;x++){
+      V v=center(x,y,z)-l.p;
+      float d2=seg(v);
+      if(d2>=l.limit2)continue;
+      float dist=std::sqrt(d2);
+      float fading=1-d2/l.limit2;
+      float cosine=sat(-v.y/(dist+.027f));
+      float energy=fading*fading*(.617f+.781f*cosine)/(.37f+d2);
+      if(energy<.007f)continue;
+      int N=int(dist/grid+.6f);
+      if(N>1){
+       V dv=v/(float(N)*grid);
+       V p=src+dv;
+       for(int i=1;i<N;i++,p+=dv){
+        auto a=simd_int(p);
+        if(unsigned(a.x)>=W||unsigned(a.y)>=high||unsigned(a.z)>=H)break;
+        int index=at(a.x,a.y,a.z);
+        float k=opacity[index];
+        energy*=1-min(.891f,k*.703f);
+        if(energy<.007f)break;
+       }
       }
+      fluence[z*W+x]+=l.energy*energy;
      }
-     fluence[z*W+x]+=l.energy*energy;
     }
    }
-  }
-  auto row=result.data()+y*A;
-  for(int i=0;i<A;i++){
-   auto v=fluence[i];
-   row[i].r=encode(v.x);row[i].g=encode(v.y);row[i].b=encode(v.z);
+   auto row=result.data()+y*A;
+   for(int i=0;i<A;i++){
+    auto v=fluence[i];
+    row[i].r=encode(v.x);row[i].g=encode(v.y);row[i].b=encode(v.z);
+   }
   }
  });
 }
-int main(int argc,char**){
- if(argc>1)origin=V{ProbeVillageX,ProbeY,ProbeVillageZ};
+// Encode every page with its own neighbours. In a field of full sun,
+// an empty page is represented by just its four-byte table entry.
+static int writeField(unsigned region){
+ vector<Page> table(PageCount);
+ vector<SkyLamp> blocks;
+ int skySlot=-1,channel=4,sky=0,lit=0;
+ auto allocate=[&](){
+  int i=int(blocks.size()/PageCells);
+  blocks.resize(blocks.size()+PageCells);
+  return i;
+ };
+ for(int z=0;z<ProbeDown;z++)for(int x=0;x<ProbeAcross;x++){
+  const int u=ProbeHalo-1+x*ProbeSpan,v=ProbeHalo-1+z*ProbeSpan;
+  bool clear=true,lamps=false;
+  for(int y=0;y<ProbeHeight;y++)for(int j=0;j<PageSide;j++){
+   const auto* row=&result[at(u,y,v+j)];
+   for(int i=0;i<PageSide;i++){
+    const auto p=row[i];
+    lamps|=(p.r|p.g|p.b)!=0;clear&=p.sky==255;
+   }
+  }
+  if(!lamps&&clear)continue;
+  auto &page=table[z*ProbeAcross+x];
+  if(lamps){
+   page.kind=1;page.slot=allocate();lit++;
+  }else{
+   if(channel==4){skySlot=allocate();channel=0;}
+   page.kind=2+channel++;page.slot=skySlot;sky++;
+  }
+  auto* dst=blocks.data()+page.slot*PageCells;
+  for(int y=0;y<ProbeHeight;y++)for(int j=0;j<PageSide;j++){
+   const auto* row=&result[at(u,y,v+j)];
+   auto* dest=dst+PageSide*(j+y*PageSide);
+   if(lamps)std::memcpy(dest,row,PageSide*sizeof(SkyLamp));
+   else for(int i=0;i<PageSide;i++)reinterpret_cast<uint8_t*>(dest+i)[page.kind-2]=row[i].sky;
+  }
+ }
+ vector<SkyLamp>().swap(result);
+ RegionHeader hdr;
+ hdr.region=region;
+ hdr.count=uint32_t(blocks.size()/PageCells);
+ const size_t bytes=blocks.size()*sizeof(SkyLamp);
+ vector<uint8_t> tmp(bytes+65536);
+ size_t len=bytes?compression_encode_buffer(tmp.data(),tmp.size(),(const uint8_t*)blocks.data(),bytes,nullptr,COMPRESSION_LZFSE):0;
+ if((bytes&&!len)||fwrite(&hdr,sizeof(hdr),1,stdout)!=1||
+    fwrite(table.data(),sizeof(Page),PageCount,stdout)!=PageCount||
+    (len&&fwrite(tmp.data(),1,len,stdout)!=len)){fprintf(stderr,"Cannot write light field\n");return 1;}
+ std::fprintf(stderr,"Region %d, %d lit, %d sky, %u pages, %.2f MB\n",region,lit,sky,hdr.count,len*.000001);
+ return 0;
+}
+int main(int argc,char** argv){
+ if(argc==1){
+  std::printf("%d %d %d %d %.6f %.6f %.6f\n",ProbeColumns,ProbeBands,W-2*ProbeHalo,H-2*ProbeHalo,ProbeSpacing,ProbeX,ProbeZ);
+  return 0;
+ }
+ unsigned region=unsigned(std::atoi(argv[1]));
+ if(region>=ProbeColumns*ProbeBands)return 1;
+ origin=V{ProbeX+grid*float(int(region%ProbeColumns)*ProbeAcross*ProbeSpan-ProbeHalo),ProbeY,
+          ProbeZ+grid*float(int(region/ProbeColumns)*ProbeDown*ProbeSpan-ProbeHalo)};
  load();skylight();lamps();
- size_t bytes=ProbeCount*sizeof(SkyLamp);
- vector<uint8_t> tmp(bytes);
- const auto* src=(const uint8_t*)result.data();
- auto len=compression_encode_buffer(tmp.data(),bytes,src,bytes,nullptr,COMPRESSION_LZFSE);
- if(!len||fwrite(tmp.data(),1,len,stdout)!=len){fprintf(stderr,"Cannot write lighting volume\n");return 1;}
- std::fprintf(stderr,"Light field %.2f MB\n",len*.000001);
+ vector<float>().swap(opacity);
+ return writeField(region);
 }
 
