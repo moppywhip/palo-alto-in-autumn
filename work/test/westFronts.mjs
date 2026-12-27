@@ -13,7 +13,7 @@ for(const key of keys){
  const record=data.b.find(r=>r[0]===Number(key))
  assert(record,'Survey outline '+key)
  // Front yards, the 650 High parking lot and the 929 driveway extend past their buildings.
- const [x,z,X,Z]=key==='65620'?[-318,288,-258,359]:key==='58975'?[-367,325,-264,408]:key==='58976'?[-439,334,-280,496]:key==='51563'?[-448,493,-394,546]:key==='59275'?[-127,181,-90,243]:key==='51608'?[-78,572,-39,607]:key==='59396'?[-78,636,-43,653]:bounds(record[4])
+ const [x,z,X,Z]=key==='59172'?[-415,280,-321,346]:key==='65620'?[-318,288,-258,359]:key==='58975'?[-367,325,-264,408]:key==='58976'?[-439,334,-280,496]:key==='51563'?[-448,493,-394,546]:key==='59275'?[-127,181,-90,243]:key==='51608'?[-78,572,-39,607]:key==='59396'?[-78,636,-43,653]:bounds(record[4])
  for(let level of [0,1,2]){
   const b=new Batch()
   westShops[key](b,record,level)

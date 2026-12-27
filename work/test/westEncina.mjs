@@ -20,6 +20,7 @@ import {gaulke,gaulkeCars} from '../src/westEncClinic.js'
 import {amesSite} from '../src/westEncAmes.js'
 import {drukerSite,drukerCars} from '../src/westEncDruker.js'
 import {clarkSite} from '../src/westEncClark.js'
+import {clementSite,clementCars} from '../src/westEncClement.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -262,6 +263,15 @@ check(clarkSite,[],[
  ['Return along the glass stairs',68.135,-250.931,58.992,-263.524,56.652,-266.476],
  ['West side to Wells',43.577,-268.505,37.895,-276.171,33.211,-280.355,30.813,-283.313,29.854,-287.729],
  ['Arcade beside the back drive',83.26,-232.338,82.783,-240.378,82.526,-248.414]
+])
+check(clementSite,clementCars,[
+ ['Clement steps to vestibule',-108.341,-258.758,-105.981,-253.427],
+ ['Clement return ramp',-109.269,-256.015,-108.438,-254.137,-114.34,-251.524,-113.79,-250.283,-106.023,-253.723],
+ ['Clement west walk',-122.14,-255.923,-111.529,-231.965,-108.464,-225.709],
+ ['Along Wells at 711',-122.536,-256.458,-99.693,-257.035,-83.884,-257.426,-71.621,-257.671,-68.938,-258.412],
+ ['Wells to Clark',-128.035,-262.751,-82.617,-263.773,-34.373,-264.889,10.779,-265.851],
+ ['Clement south service walk',-110.212,-232.878,-99.632,-232.965,-94.416,-234.888,-75.824,-234.791],
+ ['Garden between 711 and 795',-99.817,-212.776,-94.503,-216.523,-89.379,-218.457,-83.778,-217.694,-79.938,-215.083]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 

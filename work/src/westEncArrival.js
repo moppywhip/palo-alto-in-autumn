@@ -73,6 +73,7 @@ const northArc=[
  [-78.131,-203.234,-78.467,-208.693,-79.448,-212.747],
  [-74.706,-205.144,-69.819,-205.931]
 ]
+export const northEntryHedges=northArc.slice(0,2).concat([northArc[2].slice(0,10)])
 const lowHedges=northArc.slice(3).concat([northArc[2].slice(8)])
 const pediatricPosts=[[-43.292,-156.38],[-41.648,-155.588],[-44.573,-154.573]]
 export function arrivalWalls(g){
