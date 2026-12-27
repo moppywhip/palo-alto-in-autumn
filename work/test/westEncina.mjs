@@ -11,6 +11,7 @@ import {westShops} from '../src/westShops.js'
 import {encinaOffices,officeCars} from '../src/westEncOffices.js'
 import {centerBlock} from '../src/westEncCenter.js'
 import {greerProperty} from '../src/westEncGreer.js'
+import {urbanFront,urbanCars} from '../src/westEncUrban.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -84,7 +85,19 @@ function vehicles(list){
    if(Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<(l+L*co+D*si)*.5+.063&&Math.abs(dx*Math.sin(a)-dz*Math.cos(a))<(d+D*co+L*si)*.5+.063&&Math.abs(dx*Math.cos(b)+dz*Math.sin(b))<(L+l*co+d*si)*.5+.063&&Math.abs(dx*Math.sin(b)-dz*Math.cos(b))<(D+d*co+l*si)*.5+.063)assert.fail('Two cars overlap at '+pos(x,z)+' and '+pos(X,Z))
   }
  }
- return list.map(([x,z,a,t,,y])=>({...bounds(x,z,a,x,z),x0:x-3.12,z0:z-3.12,x1:x+3.12,z1:z+3.12,y,dim:specs[t],tires:0}))
+ return list.map(([x,z,a,t,,y])=>{
+  const car={...bounds(x,z,a,x,z),x0:x-3.12,z0:z-3.12,x1:x+3.12,z1:z+3.12,y,dim:specs[t],tires:0}
+  if(y===.004){
+   const [,W,,B]=specs[t]
+   // The city asphalt is drawn by land.js, outside this group of buildings.
+   for(let s of [-1,1])for(let r of [-1,1]){
+    let u=x+s*B*.5*car.u-r*W*.436*car.v,v=z+s*B*.5*car.v+r*W*.436*car.u
+    assert.equal(nav.skin(u,v),1,'Wheel off road at '+pos(u,v))
+    assert.equal(nav.height(u,v),0,'Different street grade at '+pos(u,v))
+   }
+  }
+  return car
+ })
 }
 // Test low plant cores as well as woody obstructions registered in navigation.
 // A soft leaf may touch the shoe, but feet should not go through trunks.
@@ -106,7 +119,7 @@ function check(set,park,points){
  cars+=objects.length
  facades+=Object.keys(set).length
  for(let level=0;level<3;level++){
-  for(let v of objects)v.tires=0
+  for(let v of objects)v.tires=v.y===.004?15:0
   for(let key of Object.keys(set)){
    const r=data.b.find(r=>r[0]===+key)
    assert(r&&westShops[key]===set[key],'Unwired id '+key)
@@ -173,6 +186,13 @@ check(greerProperty,[],[
  ['Encina near Urban Lane',56.151,-82.93,73.918,-83.121],
  ['Walk by the privet',74.298,-82.834,74.241,-119.965,74.674,-123.077],
  ['Behind the barn',58.311,-122.713,73.965,-122.701]
+])
+check(urbanFront,urbanCars,[
+ ['Past the Encina warehouses',87.379,-83.115,111.97,-83.449,117.45,-83.072,120.22,-82.897,130.56,-82.962,134.82,-82.965],
+ ['Lease frontage',92.605,-84.417,96.149,-84.733,102.869,-84.503],
+ ['By the door to number 67',106.034,-83.23,106.528,-84.938,110.34,-84.831],
+ ['Urban Lane by the service door',85.643,-86.078,85.404,-98.841,85.056,-110.354,85.651,-119.627],
+ ['Behind 63 to 75',86.874,-122.057,101.561,-121.372,109.762,-121.482,121.521,-121.897,134.303,-122.46]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
