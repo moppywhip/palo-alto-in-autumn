@@ -10,7 +10,34 @@ import {setPrinter} from '../src/atlas.js'
 // Axis-aligned rectangles let us clip the actual mesh as well as checking
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
+// The two former courtyard trees now flank the canopy. The conifer
+// belongs in the bed beyond the garage entrance on Tasso.
+for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75]]){
+ assert(data.t.some(t=>t[0]===x&&t[1]===z),'Missing office centre tree '+[x,z])
+ assert(g.occupied(x,z,.08),'Unregistered office centre tree '+[x,z])
+}
 const routes=[
+ // 525 rear plaza. Cross both sloping approaches, pass the pergola, descend the lower lawn.
+ [527.725,-100.233,527.725,-95.156,1.307],
+ [520.137,-94.648,590.22,-94.648,1.316],
+ [542.96,-95.193,542.96,-63.451,1.316],
+ [558.514,-95.192,558.514,-84.681,1.316],
+ [542.994,-86.125,574.114,-86.125,1.316],
+ [554.033,-86.106,554.033,-64.874,1.314],
+ [542.964,-79.348,554.071,-79.348,1.316],
+ [563.274,-79.553,574.788,-79.553,1.316],
+ [546.783,-67.921,570.26,-67.921,0.38],
+ [526.1,-63.226,586.074,-63.226,0.39],
+ // 530 Lytton. Both approaches, both bank doors and the long ramp.
+ [532.9,-133.315,532.9,-123.379,1.32],
+ [534.938,-133.315,534.938,-123.502,1.32],
+ [520.037,-123.529,535.831,-123.529,1.319],
+ [527.699,-127.012,527.699,-99.847,1.305],
+ [525.406,-133.315,525.406,-123.477,1.306],
+ [523.872,-126.827,537.248,-126.827,1.311],
+ [536.871,-131.107,555.23,-131.107,1.31],
+ [536.871,-131.107,536.871,-126.47,1.33],
+ [521.184,-132.973,578.833,-132.973],
  // Wing's red planters, parking aisle and the two Cowper bank arches.
  [470.926,-134.163,504.098,-134.163],
  [504.098,-134.163,504.098,-72],

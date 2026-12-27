@@ -60,3 +60,18 @@ export function laneTrees(){
  out.push([354.372,-103.843,7,12.153,3.866,.675,3,0,[7,-8,17,-49,46,31,-17],'Phoenix canariensis'])
  return out
 }
+
+// Coordinates are world x and z in metres. Suppress old lidar shrubs
+// only where the planting, terraces or walks have been rebuilt by hand.
+export function suppressLaneShrub(x,z){
+ if(x<520.77||x>590.06||z<-132.67||z>-62.89)return false
+ // 530 Lytton. Entry stairs, ramp landing and elevated Cowper path.
+ if(x<538.19&&z<-121.92)return true
+ if(x>526.3&&x<529.4&&z>-122.06&&z<-99)return true
+ // Parking entrance and the Tasso approach to the new plaza.
+ if(x>582.37&&x<589.41&&z<-117.96)return true
+ if(x>577.34&&z>-97.13&&z<-93.719)return true
+ // 525 University. Pre-renovation central hedges on the new lawn and
+ // the amphitheater. The planters now flank the steps and glass enclosure.
+ return x>540.913&&x<576.799&&z>-78.636
+}

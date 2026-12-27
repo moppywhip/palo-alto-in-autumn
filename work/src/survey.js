@@ -2,7 +2,7 @@ import {eastGardens} from './eastHomes.js'
 // Independent districts reference the same public street polygons.
 // Apply their replacements together, keeping indices for beveled ramps.
 import {quad} from '../geo/quad.js'
-import {laneTrees} from './laneTrees.js'
+import {laneTrees,suppressLaneShrub} from './laneTrees.js'
 import {circle} from '../geo/circle.js'
 const installed=new WeakSet()
 const edits=[quad,circle]
@@ -71,13 +71,13 @@ export function installSurveys(data){
   [37.67,78.562,9.143,4.129,10],[38.1,84.705,7.813,2.738,10]
  ]
  for(let [x,z,h,r,k] of lotN)data.t.push([x,z,k===10?1:k,h,r,h*.037,3,0,[k,x<20?29:-26,9,63,-31,87,-49]])
- // There is now a raised path on the west edge of 530 Lytton.
- // Only keep low bushes outside it. The new beds are in the plaza mesh.
+ // New beds around the Lytton plaza use hand-placed plants.
+ // Drop the old laser returns where those walks and beds now stand.
  if(data.shrub){
   let out=[]
   for(let j=0;j<data.shrub.length;j+=3){
    let x=data.shrub[j]/8,z=data.shrub[j+1]/8
-   if(x>526.3&&x<529.4&&z>-121&&z<-99)continue
+   if(suppressLaneShrub(x,z))continue
    out.push(data.shrub[j],data.shrub[j+1],data.shrub[j+2])
   }
   data.shrub=out
