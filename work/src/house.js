@@ -1,3 +1,4 @@
+import {websterHomes,websterWalls} from './websterHomes.js'
 import {lincolnHomes} from './lincoln.js'
 import {eastHomes} from './eastHomes.js'
 import {waverleyHouses} from './waverley.js'
@@ -104,6 +105,7 @@ function estimate(b,row,l,o){
 }
 export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(websterHomes[id])return nav?websterWalls(nav,id):websterHomes[id](b,level)
  if(lincolnHomes[id])return lincolnHomes[id](b,record,level,nav)
  if(eastHomes[id])return eastHomes[id](b,record,level,nav)
  if(waverleyHouses.has(id))return waverleyHouses.get(id)(b,record,level,nav)
