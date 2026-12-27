@@ -131,20 +131,20 @@ function nola(b,rec,l){
  }else pane(q,0,entryW,.174,3.238,3,aged,50,0)
  // Pavement canopy with thin square steel posts and outdoor place settings.
  let canopyW=10.323
- f.box(0,3.343,1.286,canopyW,.092,2.412,0x574c41,M.PLANK)
+ f.box(0,3.343,1.368,canopyW,.092,2.655,0x574c41,M.PLANK)
  for(let x of [-4.977,0,4.977]){
   let v=x||-2.02
-  f.box(v,1.709,2.352,.097,3.159,.097,iron,M.METAL)
-  f.beam([v,2.701,2.334],[v,3.324,1.739],.077,.085,iron,M.METAL)
+  f.box(v,1.709,2.572,.097,3.159,.097,iron,M.METAL)
+  f.beam([v,2.701,2.554],[v,3.324,1.739],.077,.085,iron,M.METAL)
  }
- f.box(2.023,1.709,2.352,.097,3.159,.097,iron,M.METAL)
+ f.box(2.023,1.709,2.572,.097,3.159,.097,iron,M.METAL)
  for(let j=-6;j<=6;j++)f.box(j*.834,3.269,1.334,.11,.124,2.733,aged,M.PLANK)
- f.box(0,3.208,2.416,canopyW+.123,.191,.216,0x353633,M.METAL)
+ f.box(0,3.208,2.634,canopyW+.123,.191,.216,0x353633,M.METAL)
  if(l)for(let x of [-4.244,-2.884,2.898,4.174]){
-  let q=f.sub(x,1.213,0,.153)
+  let q=f.sub(x,.847,0,.153)
   q.pole(0,0,.697,.071,.371,oak,M.PLANK,.372,12)
   q.pole(0,0,.026,.681,.041,iron,M.METAL)
-  for(let s of [-1,1])chair(q.sub(0,s*.61,s===1?pi:0),l,aged)
+  for(let s of [-1,1])chair(q.sub(0,s*.557,s===1?pi:0),l,aged)
   cups(q,l,-.164,.768,.154)
  }
 }
@@ -646,9 +646,8 @@ export function eastWalls(g,r){
   let x=94.544,z=79.041
   g.poly([x,71.601,x,z-2.201,96.382,z-2.201,96.382,z+2.201,x,z+2.201,x,86.47,125,86.47,125,71.609],.087)
   for(let s of [-1,1]){
-   g.wall(93.865,z+s*2.567,93.868,z+s*4.636,.417)
-   g.wall(92.782,z+s*2.598,92.782,z+s*4.691,.389)
-   for(let k of [2.022,4.965])g.disc(92.166,z+s*k,.093)
+   g.wall(93.674,z+s*2.861,93.674,z+s*4.216,.785)
+   for(let k of [2.022,4.977])g.disc(91.949,z+s*k,.093)
   }
   return true
  }
