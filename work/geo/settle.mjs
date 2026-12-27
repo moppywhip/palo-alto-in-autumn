@@ -4,11 +4,13 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {places} from '../src/places.js'
+import {gardenwalk} from './gardenwalk.mjs'
 import {historic} from '../src/bryant.js'
 const load=file=>JSON.parse(readFileSync(file))
 let d=load('geo/world.json'),q=load('build/bushes.json')
 delete d.shrub
 const w=new World(d,null),g=w.nav
+const pathDistance=gardenwalk(d.b)
 const city=new Map()
 const {floor,round,max,min,cos,sin}=Math
 const cell=(x,z)=>floor(x/10)*10000+floor(z/10)
@@ -39,7 +41,9 @@ for(let [x,z,r,h] of q){
  if(x<-584||z<-344||x>884||z>1453){reject('bounds');continue}
  if(!grass(x,z)||!clear(x,z,.36)){reject('corners');continue}
  if(g.inside(x,z)||g.occupied(x,z,.136)){reject('built');continue}
- let rim=r
+ const clearance=pathDistance(round(x*8)/8,round(z*8)/8)
+ if(clearance<.363){reject('garden walk');continue}
+ let rim=min(r,clearance-.067)
  for(let j=0;j<8;j++){
   const X=cos(j*Math.PI*.25),Z=sin(j*Math.PI*.25)
   for(let i=1;i<=3;i++)if(!grass(x+X*r*i/3,z+Z*r*i/3)){
