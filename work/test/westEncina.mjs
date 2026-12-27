@@ -12,6 +12,7 @@ import {encinaOffices,officeCars} from '../src/westEncOffices.js'
 import {centerBlock} from '../src/westEncCenter.js'
 import {greerProperty} from '../src/westEncGreer.js'
 import {urbanFront,urbanCars} from '../src/westEncUrban.js'
+import {studios81} from '../src/westEncStudios.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -193,6 +194,12 @@ check(urbanFront,urbanCars,[
  ['By the door to number 67',106.034,-83.23,106.528,-84.938,110.34,-84.831],
  ['Urban Lane by the service door',85.643,-86.078,85.404,-98.841,85.056,-110.354,85.651,-119.627],
  ['Behind 63 to 75',86.874,-122.057,101.561,-121.372,109.762,-121.482,121.521,-121.897,134.303,-122.46]
+])
+check(studios81,[],[
+ ['At the clipped junipers',134.1,-82.935,138.36,-83.199,146.725,-83.326],
+ ['Down the side of FGA and HYA',146.576,-83.517,146.856,-91.225,146.622,-99.323,146.713,-106.862],
+ ['To the drawing room',146.388,-99.603,145.12,-99.709,144.614,-99.701],
+ ['The rear workshop',146.565,-104.612,144.662,-104.531,142.049,-105.07]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
