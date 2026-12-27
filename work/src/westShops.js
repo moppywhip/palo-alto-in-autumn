@@ -45,7 +45,9 @@ import {studios81,studioFoot,studioGuests,studioGrade} from './westEncStudios.js
 import {levettBuilding,levettFoot,levettGuests,levettGrade} from './westEncLevett.js'
 import {urbanDeck,urbanDeckFoot,urbanDeckGuests,urbanDeckCars,urbanDeckHeight} from './westEncGarage.js'
 import {gaulke,gaulkeFoot,gaulkeGuests,gaulkeCars,gaulkeHeight} from './westEncClinic.js'
-export const westShops={...gaulke,...urbanDeck,...levettBuilding,...studios81,...urbanFront,...greerProperty,...centerBlock,...encinaOffices,...washCorner,...everett,...civicAlma,...highRow,...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {amesSite,amesFoot,amesGuests,amesHeight} from './westEncAmes.js'
+import {drukerSite,drukerFoot,drukerGuests,drukerCars,drukerGrade} from './westEncDruker.js'
+export const westShops={...drukerSite,...amesSite,...gaulke,...urbanDeck,...levettBuilding,...studios81,...urbanFront,...greerProperty,...centerBlock,...encinaOffices,...washCorner,...everett,...civicAlma,...highRow,...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  steelWalls(g)
  machineWalls(g)
@@ -70,6 +72,8 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ drukerGuests(dine,stand)
+ amesGuests(dine,stand)
  gaulkeGuests(dine,stand)
  urbanDeckGuests(dine,stand)
  levettGuests(dine,stand)
@@ -103,6 +107,8 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
+ if(drukerFoot(g,r))return true
+ if(amesFoot(g,r))return true
  if(gaulkeFoot(g,r))return true
  if(urbanDeckFoot(g,r))return true
  if(levettFoot(g,r))return true
@@ -121,12 +127,12 @@ export function westFootprint(g,r){
 
 // Parked level vehicles are already enclosed by the garage footprint.
 export function westCars(){
- return carsR().concat(gaulkeCars,urbanDeckCars,urbanCars,officeCars,washCars,carsQ())
+ return carsR().concat(drukerCars,gaulkeCars,urbanDeckCars,urbanCars,officeCars,washCars,carsQ())
 }
 
 
 export function westHeight(x,z){
- return Rgrade(x,z)??gaulkeHeight(x,z)??urbanDeckHeight(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
+ return Rgrade(x,z)??drukerGrade(x,z)??amesHeight(x,z)??gaulkeHeight(x,z)??urbanDeckHeight(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
 }
 
 

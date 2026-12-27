@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {Batch} from '../src/mesh.js'
+import {checkCell} from '../src/verify.js'
 import {specs} from '../src/motors.js'
 import {setPrinter} from '../src/atlas.js'
 import {villagePos,villageLocal} from '../src/villagePlan.js'
@@ -16,6 +17,8 @@ import {studios81} from '../src/westEncStudios.js'
 import {levettBuilding} from '../src/westEncLevett.js'
 import {urbanDeck,urbanDeckCars} from '../src/westEncGarage.js'
 import {gaulke,gaulkeCars} from '../src/westEncClinic.js'
+import {amesSite} from '../src/westEncAmes.js'
+import {drukerSite,drukerCars} from '../src/westEncDruker.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -129,6 +132,9 @@ function check(set,park,points){
    assert(r&&westShops[key]===set[key],'Unwired id '+key)
    mesh.vi=mesh.ii=0
    westShops[key](mesh,r,level)
+   const block=[...world.blocks.values()].find(c=>c.list.some(([,v])=>v===r))
+   assert(block,'Missing streaming cell for '+key)
+   checkCell(block,mesh)
    const {v,i,ii}=mesh
    triangles+=ii/3
    for(let j=0;j<ii;j+=3){
@@ -233,6 +239,21 @@ check(gaulke,gaulkeCars,[
  ['Southern arch',50.716,-172.412,65.224,-172.412],
  ['Northern arch',50.631,-178.719,65.234,-178.719],
  ['Jamplis inner plaza',42.146,-184.567,42.218,-167.123]
+])
+check(amesSite,[],[
+ ['Entry Court to Ames',-55.621,-210.49,-44.248,-217.399,-33.027,-218.54,-30.487,-220.156,-8.852,-220.286,0.482,-220.369],
+ ['Ames service court to Wells',-30.487,-220.156,-29.612,-225.226,-30.236,-230.304,-30.538,-238.944,-30.973,-247.752,-30.67,-255.091,-30.281,-259.237,-10.47,-259.718,0.052,-259.379,8.028,-259.792],
+ ['Through Ames side arbor',13.444,-259.177,12.979,-248.049,13.65,-237.626,20.121,-237.496,24.351,-239.49,28.669,-237.194],
+ ['Urban Lane to the gardens',43.183,-256.591,41.163,-251.941,36.424,-245.313,28.461,-235.694,19.398,-225.534,12.426,-221.755,11.183,-218.864],
+ ['Arcade garden seats',29.408,-236.433,32.235,-233.198,35.407,-232.485,38.652,-232.016,42.117,-233.346,45.774,-235.898,48.022,-239.481,48.868,-243.718],
+ ['Ames to patio',14.015,-224.431,20.904,-228.537,24.281,-231.604,30.036,-237.559]
+])
+check(drukerSite,drukerCars,[
+ ['Western stalls to door',-11.964,-309.528,-12.674,-285.319,-12.458,-276.231,-11.618,-269.697,7.915,-269.569,8.376,-272.631],
+ ['Druker Building to Urban Lane',8.376,-272.631,8.163,-270.261,14.647,-270.131,15.199,-273.115,17.874,-278.143,15.743,-284.341,14.129,-291.073,14.979,-306.324],
+ ['Westin to Wells',-48.697,-270.453,-32.215,-271.378,-15.312,-272.225,-12.194,-272.298],
+ ['Wells Avenue crosswalk',16.992,-261.382,16.85,-269.881],
+ ['Canopy and half-turn by Druker',-11.574,-309.967,-11.957,-300.581,-11.974,-288.13,-10.218,-280.517]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
