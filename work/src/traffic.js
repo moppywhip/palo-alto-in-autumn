@@ -84,6 +84,10 @@ function arrangeParked(world){
   let [L,W]=specs[model],f=new Frame(null,x,z,a)
   // Florence entrance and exit lanes, 445 Bryant garage.
   if(x>251&&x<259&&z> -85.45&&z< -70.14)return false
+  // Public garage through-drive. Test the ends of the car against
+  // the width of the curb cut, including the wings of the two ramps.
+  if(x>512&&x<520&&z>47.31-L*.5&&z<55.934+L*.5)return false
+  if(x>632&&x<640&&z>50.25-L*.5&&z<61.45+L*.5)return false
   // Keep the El Prado cellar garage on Cowper clear, including the flares.
   if(x>506&&x<511.6&&z>32.6&&z<42.1)return false
   if(x< -612||z< -386||z>1501||x>923)return false

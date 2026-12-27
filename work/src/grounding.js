@@ -270,6 +270,7 @@ export class Grounds{
   if(p.cut)return p.cut.street
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'
   if(x>27.151&&x<39.496&&z>82.951&&z<90.159)return 'The Rose & Crown'
   if(x>9.36&&x<39.602&&z>41.86&&z<87.579)return 'Emerson & Ramona · Lot N'
   if(x>182.9&&x<248.1&&z> -87.6&&z< -46.95||x>191.1&&x<210.2&&z> -121.8&&z<=-87.6)return 'Bryant & Lytton Garage'
