@@ -12,8 +12,8 @@ const triangles=[0,0,0]
 for(const key of keys){
  const record=data.b.find(r=>r[0]===Number(key))
  assert(record,'Survey outline '+key)
- // The 901 High storage yard extends past its small shed footprint.
- const [x,z,X,Z]=key==='51608'?[-78,572,-39,607]:bounds(record[4])
+ // The 901 High yard and 929 High driveway extend past their buildings.
+ const [x,z,X,Z]=key==='51608'?[-78,572,-39,607]:key==='59396'?[-78,636,-43,653]:bounds(record[4])
  for(let level of [0,1,2]){
   const b=new Batch()
   westShops[key](b,record,level)
@@ -38,7 +38,7 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
- ['High service yard',-79.822,568,-79.822,646],
+ ['High service yard to orthodontist',-79.86,568,-79.86,692],
  ['Channing at the state marker',-76,570.516,22,570.516],
  ['Emerson past 930',-7.4,560,-7.4,675],
  ['JFCS to the cobbler',7.436,562,7.436,674],
@@ -50,7 +50,9 @@ const walks=[
  ['800 High entrances',-93.01,431.43,-93.01,557.672],
  ['Watercourse west side',-77.393,523,-77.393,558],
  ['Watercourse entry',-79.239,555.89,-55,555.89],
- ['Dairy Store on High',-92.938,570.03,-92.938,620],
+ ['Dairy Store to Addison',-92.728,570.03,-92.728,692],
+ ['Addison past Dostart',-125.018,695.29,-45,695.29],
+ ['Mid Peninsula arrivals',-79,667,-61,667],
  ['Dairy Store on Channing',-126.3,570.736,-94.11,570.736],
  ['Alma Family Apartments to Ace',-163.702,430.292,-163.702,555.631],
  ['Hassett doors',-164.226,555.221,-129.3,555.221],

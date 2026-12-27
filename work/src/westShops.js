@@ -16,8 +16,10 @@ import {southOffices,officeGuests,officeWalls} from './westOfficeAlma.js'
 import {clinicRow,clinicGuests,clinicLine} from './westSewing.js'
 import {serviceCourts,serviceWalls} from './westCreek.js'
 import {emersonStudios,studioWalls,studioGuest} from './westAddison.js'
-export const westShops={...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {southHigh,southHighWalls} from './westSouthHigh.js'
+export const westShops={...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
+ southHighWalls(g)
  studioWalls(g)
  serviceWalls(g)
  almaWalls(g)
