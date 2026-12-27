@@ -2,6 +2,7 @@
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
+import {menu} from './villageMenus.js'
 import {chair} from './props.js'
 import {stock} from './mercantile.js'
 import {pots} from './garden.js'
@@ -261,13 +262,7 @@ function food(f,v,w,r,l){
   }
   let board=v.scene==='gotts'?crimson:iron
   p.box(0,2.134,-.682,a*.698,.648,.076,board,M.PLANK)
-  if(l===2){
-   for(let j=0;j<3;j++)for(let i=0;i<7;i++){
-    let x=(j-1)*a*.21
-    p.front(x,2.366-.076*i,-.639,r.b(.076,.139)*a,.011,i?paper:butter,M.MATTE)
-    p.front(x+a*.086,2.366-.076*i,-.639,.049,.016,chalk)
-   }
-  }
+  if(l)p.front(0,2.134,-.638,a*.693,.632,0xffffff,M.SIGN,menu(v,i))
  }
 }
 // Reserve the path which would be used by a customer going through
