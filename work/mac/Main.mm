@@ -82,6 +82,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(g->menu()){
   if(g->page==P::map){
    const int stops=int(g->city.places.count);
+   if(code==37&&stops>10){[self press:A::select value:10];return;}
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
@@ -466,7 +467,13 @@ static NSString* appName=@"Palo Alto in Autumn";
  // distinct from a non-numeric key (which also has integerValue == 0).
  auto zero=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"0" charactersIgnoringModifiers:@"0" isARepeat:NO keyCode:29];
  [overlay keyDown:zero];advance(1);require(g.destination==9,"Town & Country shortcut");
+ tap(125);advance(1);require(g.destination==10,"Lincoln follows Town & Country");
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
+ tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
+ press(A::jump);advance(12);
+ require(fabs(c.p.x-14.692)<.23&&fabs(c.p.z-850.912)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
+ [self capture:@"Lincoln"];
+ tap(46);advance(2);press(A::select,10);advance(1);[self capture:@"LincolnMap"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];

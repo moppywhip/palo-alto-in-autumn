@@ -1,0 +1,79 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {World} from '../src/world.js'
+import {Walker} from '../src/walker.js'
+import {Batch} from '../src/mesh.js'
+import {postLines} from '../src/lines.js'
+import {lincolnHomes} from '../src/lincoln.js'
+import {lincolnRoofs} from '../geo/lincoln.js'
+import {places,closest} from '../src/places.js'
+import {setPrinter} from '../src/atlas.js'
+import {gardenModels} from '../src/understory.js'
+
+setPrinter(()=>[0,0,1,1])
+const d=JSON.parse(readFileSync('geo/world.json')),w=new World(d,null),g=w.nav,walk=new Walker(w)
+const {hypot,abs}=Math
+let samples=0,notable=0,houses=0
+function open(x,z,X,Z){
+ const n=Math.ceil(hypot(X-x,Z-z)/.032)
+ for(let j=0;j<=n;j++){
+  const u=x+(X-x)*j/n,v=z+(Z-z)*j/n
+  assert(!g.inside(u,v)&&!g.occupied(u,v,.286),'Blocked footpath at '+[u,v])
+  samples++
+ }
+}
+for(let z of [835.36,835.64,836.023,851.029,851.352,851.635])open(7.952,z,77.79,z)
+for(let x of [7.817,7.997,8.195])open(x,796.95,x,867.77)
+for(let x of [22.474,22.637,22.785])open(x,835.59,x,830.69)
+for(let x of [42.05,42.773,43.28,43.928,44.56])open(x,835.435,x,812.03)
+assert(g.inside(18,833.713))
+assert(g.inside(26.31,833.713))
+assert(g.inside(9.57,830))
+assert(g.inside(30.51,833.17))
+assert(g.inside(22.632,829.62))
+for(let [run] of postLines)for(let [x,z] of run){
+ assert(g.skin(x,z)===0,'Pole on the sidewalk or in traffic at '+[x,z])
+ assert(g.occupied(x,z,.1))
+}
+for(let [id,fn] of Object.entries(lincolnHomes)){
+ const r=d.b.find(t=>t[0]===Number(id))
+ assert(r,'Missing city outline for '+id)
+ if(lincolnRoofs[id])assert.equal(r[4],lincolnRoofs[id][0])
+ houses++
+ for(let level=0;level<3;level++)for(let mac of [false,true]){
+  let b=new Batch()
+  if(mac)b.growth=[]
+  fn(b,r,level)
+  assert(b.vi>0&&b.ii>0&&b.ii%3===0)
+  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'Non-finite component at '+id)
+  assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
+  if(!mac)continue
+  assert(b.growth.length%9===0&&b.growth.every(Number.isFinite))
+  for(let j=0;j<b.growth.length;j+=9){
+   let [x,y,z,r,h,c,m]=b.growth.slice(j,j+7)
+   assert(Number.isInteger(m)&&m>=0&&m<gardenModels)
+   if(m>=12&&level===2)notable++
+  }
+ }
+}
+assert(notable>=35)
+assert.equal(places[10].id,'lincoln')
+walk.go(10)
+assert.equal(closest(walk.p,true),places[10])
+assert.equal(walk.place,'Lincoln Avenue')
+const trips=[]
+for(let [i,j]of [[0,10],[10,8],[10,9],[10,0],[6,10],[10,6],[9,10],[8,10]]){
+ walk.go(i)
+ assert(walk.guide(j),'Missing route from '+i+' to '+j)
+ const t=walk.trail
+ let n=0
+ while(!t.finished&&n++<23000){
+  t.advance(g,walk.p,.143)
+  assert(t.stalled<.62,'Route stalled at '+[walk.p.x,walk.p.z])
+ }
+ assert(t.finished)
+ assert(hypot(walk.p.x-places[j].x,walk.p.z-places[j].z)<.096)
+ trips.push([i,j,Math.round(t.total)])
+}
+console.log({houses,samples,notable,trips})
+

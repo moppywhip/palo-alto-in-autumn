@@ -274,6 +274,7 @@ export function furniturePlan(world,insert){
  // placement. Local positive Z for a fixture is its face, toward the street.
  for(let [x,z,t,angle,k]of [
   [-52.721,-8.27,'lamp',0,4],
+  [26.628,837.223,'parking',.074,0],
   [-34.748,-8.423,'lamp',0,5],
   [235.351,-8.113,'lamp',0,5],
   [332.658,-9.002,'hydrant',.436,0],

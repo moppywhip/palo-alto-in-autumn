@@ -113,7 +113,7 @@ struct City{
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
- static constexpr int varieties=12,grades=5;
+ static constexpr int varieties=20,grades=5;
  std::array<Geom,varieties*grades> shrubs;
  JSContext *builder;
  JSValue *generator;

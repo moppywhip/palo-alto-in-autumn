@@ -1,12 +1,12 @@
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {plantBed,shrubModel} from '../src/understory.js'
+import {plantBed,shrubModel,gardenModels} from '../src/understory.js'
 import {setPrinter} from '../src/atlas.js'
 import {checkCell} from '../src/verify.js'
 import assert from 'node:assert/strict'
 setPrinter(()=>[0,0,1,1])
 let catalog=0
-for(let type=0;type<12;type++)for(let level=0;level<5;level++){
+for(let type=0;type<gardenModels;type++)for(let level=0;level<5;level++){
  const b=shrubModel(type,level)
  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
  let n=0,r=0,h=0
@@ -45,7 +45,7 @@ for(let part of w.blocks.values()){
   assert(cell.growth.every(Number.isFinite))
   for(let i=0;i<cell.growth.length;i+=9){
    let key=cell.growth[i+6]
-   assert(Number.isInteger(key)&&key>=0&&key<12)
+   assert(Number.isInteger(key)&&key>=0&&key<gardenModels)
   }
  }
 }

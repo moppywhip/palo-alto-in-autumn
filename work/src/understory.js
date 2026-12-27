@@ -10,7 +10,7 @@ const boards=[
 const blooms=[0xe6d1a6,0xc63f35,0xededd0,0xdb8090,0xb23f40,0xdcb982]
 const blades=[[43,44,38],[38,39,43,44],[34,35,45,46],[43,44,49,39]]
 const spin=2.39996323
-// Eight contiguous values per instance. Multiple objects in a continuous
+// Nine contiguous values per instance. Multiple objects in a continuous
 // planting share form and leaf colour but have their own rotation and pose.
 export function cluster(b,x,y,z,r,h,c,type,flower=0){
  const q=rng(178.371*x+56.58*z+317*y)
@@ -149,6 +149,7 @@ function shoot(b,id,family,parent,origin,W,h,azimuth,r,sun,size,l,blossom){
  if(blossom&&l>=2)floret(b,origin,azimuth,r,l)
 }
 export function shrubModel(model,l){
+ if(model>=12&&model<gardenModels)return hedgeModel(model,l)
  const type=floor(model/3),variant=model%3,r=rng(531.4+model*178.529)
  const b=new Batch(2800)
  const compact=type===0,low=type===2
@@ -217,3 +218,122 @@ export function shrubModel(model,l){
 }
 const pow=Math.pow
 
+
+// Individual lengths of clipped hedge. Four cuts give each section
+// different stems, individual protruding shoots and interlocking ends.
+// The xz dimensions scale together. Y follows the measured shearing line.
+export const gardenModels=20
+export function clippedBed(f,x,z,w,h,tone,l,width=1,seed=0,base=.112){
+ const b=f.b,r=rng(seed+f.x*8+f.z*181.2)
+ if(!b.growth){
+  const n=Math.ceil(w/(width*.48))
+  for(let j=0;j<n;j++){
+   const p=f.sub(x+w*((j+.5)/n-.5),z)
+   p.box(0,base+h*.531,0,w/n+.01,h*.866,width*.786,tint(tone,r.b(.785,.93)),M.MOSS)
+   if(l){
+    const top=tint(tone,r.b(.933,1.01))
+    for(let s of [-1,1])b.spray(p.p(0,base+h*.535,width*s*.386),p.a,.012,width*1.11,h*1.16,r.b(-.08,.08),top,M.SHRUB,[-f.v*s,.18,f.u*s],.91)
+   }
+  }
+  return
+ }
+ let n=max(1,round(w/(1.148*width))),block=w/n,scale=block/1.144
+ // Alternate narrow hedge runs and the lower, softly sheared forms.
+ for(let j=0;j<n;j++){
+  let u=block*(j+.5)-w/2
+  let q=f.sub(x+u,z+r.b(-.014,.014))
+  const k=12+4*(h>1.747*scale?1:0)+floor(3.99999*r())
+  b.growth.push(q.x,base+f.y,q.z,scale,h+r.b(-.027,.029),tint(tone,r.b(.938,1.046)),
+   k,-q.a+r.b(-.022,.022)+(r()<.5?0:pi),0)
+ }
+}
+function hedgeModel(model,l){
+ const b=new Batch(3000),tall=model>=16,id=model%4,H=tall?2.49:1.169
+ const r=rng(3109+id*157)
+ const timber=[0x574b34,0x776151,0x685133],species=[38,39,43,44]
+ // Main growth is trained along the length of the run. Branches split
+ // below the first leaf, leaving interrupted views through the bottom.
+ function leader(x,r){
+  let tx=x+r.b(-.067,.067),z=r.b(-.081,.081),h=r.b(.593,.885),mid=[tx,.331,z],tip=[x,h,z+.039]
+  if(l>=1){
+   let wood=r.pick(timber)
+   b.tube([x,0,0],mid,.038,.019,wood,125,6,false)
+   b.tube(mid,tip,.02,.007,wood,125,6,false)
+   for(let i=0;i<13;i++){
+    const y=.096+i/13*.57
+    const p=[tx,y,z],t=[tx+r.b(-.241,.241),y+r.b(.086,.314),r.b(-.342,.342)]
+    b.tube(p,t,.0081,.0035,wood,125,4,false)
+   }
+  }
+ }
+ for(let s of [-1,1])leader(s*.305,rng(id*78+s))
+ // Shadow masses are sprays of real leaves, each seen from both sides.
+ // Adjacent lengths overlap by only the depth of the outermost shoots.
+ for(let side of [-1,1])for(let j=0;j<4;j++)for(let a=0;a<4;a++){
+  let h=.187+j*.218+r.b(-.024,.024)
+  const n=unit(r.b(-.311,.311),h*.77,side)
+  const p=[(a-1.5)*.297+r.b(-.075,.069),h,r.b(.144,.218)*side]
+  let u=r.b(.6,.723),v=r.b(.399,.476)
+  sprig(b,p,unit(r.b(-.685,.634),1,r.b(-.227,.177)),u,v,r,gray(r.b(.43,.636)),2+(a+j+id)%2,n,.691+.22*h)
+ }
+ // The canopy is sheared to a near prism. Project young twigs onto
+ // its two long faces, ends, and crown. Replace the fine leaves with
+ // paired sprigs of the same tint and orientation at distance.
+ const clips=[0,82,131,257,367],count=clips[l]
+ for(let j=0;j<count;j++){
+  const q=rng(992*j+model*583+43)
+  let u=(1+j*.754877666+q.b(-.033,.033))%1
+  let v=(1+j*.569840296+q.b(-.042,.042))%1
+  let x=(u-.5)*1.118,z=0,y=.128+.829*v,s=j&1?1:-1
+  const k=(j*13)%30
+  let n
+  if(k<5){
+   z=(v-.5)*.814
+   y=.966+q.b(-.016,.012)
+   n=unit(q.b(-.411,.411),1,q.b(-.486,.486))
+  }else if(k<9){
+   z=(u-.5)*.811
+   x=s*.55
+   n=unit(s,q.b(.049,.684),q.b(-.315,.315))
+  }else{
+   z=s*(.45-.094*(1-y)**3)
+   n=unit(q.b(-.365,.355),q.b(.087,.571),s)
+  }
+  const light=.852+y*.307+q.b(-.109,.093)
+  const W=unit(n[0]+q.b(-.572,.522),n[1]+q.b(.021,.677),n[2]+q.b(-.452,.496))
+  const position=[x,y,z]
+  let p=sub(position,mul([W[0],W[1]/H,W[2]],q.b(.053,.144)))
+  if(j<131){
+   const w=(l<2?.497:.427)*q.b(.842,1.238)
+   let cp=add(p,mul([n[0],n[1]*.6,n[2]],l<2?-.018:-.069))
+   sprig(b,cp,unit(W[0],W[1]+.55,W[2]),w,w*(tall?.574:.841),q,gray(q.b(.828,1.106)),2+j%2,n,light)
+  }
+  if(l<2||l===2&&j%2)continue
+  const rear=sub(p,mul([W[0],W[1]/H,W[2]],q.b(.133,.237)))
+  const side=normal(W,unit(q.b(-.4,.426),.744,q.b(-.731,.693)))
+  const other=normal(W,side),az=q()*TAU,m=q.pick(species)
+  const h=q.b(.163,.235)
+  b.tube(rear,p,.0041,.0023,q.pick(timber),125,3,false)
+  let pairs=l===2?4:6
+  for(let i=0;i<pairs;i++){
+   let a=az+1.46*i
+   let radial=add(mul(side,cos(a)),mul(other,sin(a)))
+   let top=add(p,mul([W[0],W[1]/H,W[2]],h*((i+.5)/pairs-.587)))
+   const len=q.b(.073,.125)*((i+1)===pairs?.764:1)
+   for(let j of [-1,1]){
+    const spring=(i+1)===pairs&&q()<.207
+    blade(b,top,W,q.b(1.041,2.242)*j,radial,len,m,light,q,spring,1,H)
+   }
+  }
+ }
+ // Long leaves underneath the sheared crown bend to the light along
+ // the upper surface. Keep a few cm of the greenest growth above it.
+ for(let i=0;i<b.vi;i++){
+  const j=5*i,y=b.v[j+1],z=b.v[j+2]
+  const e=.981+.007*sin(b.v[j]*19+id)+.006*sin(z*17+model)
+  if(y>e)b.v[j+1]=e+Math.atan((y-e)*18)*.023
+  if(y<.054&&b.n[4*i+3]!==125)b.v[j+1]=.054-.025*Math.atan((.054-y)*13)
+  if(Math.abs(z)>.494)b.v[j+2]=Math.sign(z)*(.494+.047*Math.atan((Math.abs(z)-.494)*13))
+ }
+ return b
+}

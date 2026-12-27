@@ -28,6 +28,8 @@ import {StreetLife} from './traffic.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
+import {neighborhoodLines} from './lines.js'
+import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds} from './grounding.js'
 import {understory} from './understory.js'
@@ -42,6 +44,7 @@ export class World{
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
   heritageTrees(data)
   waverleyCorner(data)
+  lincolnBlock(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)
@@ -59,6 +62,7 @@ export class World{
    let [x,z,X,Z]=bounds(p)
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
+  neighborhoodLines(this.nav,insert)
   insert(129,-6.372,patios271,null,18)
   data.s.forEach((p,i)=>{
    const cuts=data.cutwalk?.[i]
