@@ -497,7 +497,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(4);advance(1);require(g.destination==12,"Homer map shortcut");[self capture:@"HomerMap"];
  tap(49);advance(14);
  require(fabs(c.p.x-22.464)<.12&&fabs(c.p.z-429.966)<.12&&c.subject==12,"Arrival outside Cassis");
- [self capture:@"Homer"];tap(46);advance(2);
+ [self capture:@"Homer"];tap(46);advance(2);[self capture:@"MapAtHomer"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
