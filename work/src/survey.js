@@ -34,6 +34,9 @@ export function installSurveys(data){
  eastGardens(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')
+ // An early street inventory includes a maple inside the marked
+ // driveway. The March 2025 approach to the garage has a clear exit.
+ data.t=data.t.filter(t=>t[0]!==178.2||t[1]!==-80.7)
  const plaza=data.t.findIndex(t=>t[0]===127.7&&t[1]===178)
  if(plaza!==-1){
   // The inventory point is the address centroid. Replace it with

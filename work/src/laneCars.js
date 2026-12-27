@@ -1,0 +1,43 @@
+// A parked vehicle and its collision box use the same seed and offset.
+// No buried vehicles or cars on non-accessible decks.
+import {Frame} from './mesh.js'
+import {pi,rng} from './palette.js'
+import {specs,paint} from './motors.js'
+
+export const bryantRows=[
+ // x, z of the first bay, direction, pitch, count and accessible flag.
+ // Columns 2–12 and the narrower neck leading towards Lytton, from
+ // the 2025 level 1 plan. The lift, meter and stair exits stay open.
+ [193.937,-111.95,pi,2.535,8],
+ [206.847,-115.86,0,2.535,11],
+ [205.645,-84.136,-pi/2,2.565,14],
+ [201.919,-70.755,pi/2,2.551,11],
+ [201.919,-63.085,-pi/2,2.551,11],
+ [201.919,-50.074,pi/2,2.551,14],
+ [245.096,-69.821,0,2.553,6],
+ [187.268,-64.528,pi,3.313,1,true],
+ [187.413,-56.559,pi,3.313,1,true],
+ [194.342,-50.085,pi/2,3.258,1,true],
+]
+export const garageDeck=.157
+const atBryant=[]
+for(let [x,z,a,pitch,n,blue] of bryantRows){
+ let R=rng(x*147.119+z*517.233)
+ for(let i=0;i<n;i++){
+  if(R()<(blue?.65:.389))continue
+  let type=R.pick([0,0,1,2,2,3,4,5,6,6,8,8,8,10,11])
+  let q=new Frame(null,x+(a%pi?pitch*i:0),z+(a%pi?0:pitch*i),a)
+  let v=q.sub(R.b(-.123,.125),R.b(-.085,.085),(R()<.319?pi:0)+R.b(-.026,.026))
+  atBryant.push([v.x,v.z,v.a,type,R.pick(paint),garageDeck+.004])
+ }
+}
+export function bryantCars(g){
+ for(let [x,z,a,k] of atBryant){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.126,W-.042,.092)
+ }
+}
+export function laneCars(){
+ return atBryant.slice()
+}
+

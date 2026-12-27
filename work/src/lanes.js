@@ -24,7 +24,11 @@ import {forestWave,forestGrade,forestBlocks} from './laneForest.js'
 import {northRamona,northBlocks} from './laneNorth.js'
 import {lyttonBank,macarenaWalls,macarenaDine} from './laneMacarena.js'
 import {avenidas,avenidaWalls} from './laneCogswell.js'
+import {garage,garageWalls,garageGrade} from './laneGarage.js'
+import {rise,riseWalls} from './laneRise.js'
 export const lanes={
+ 66863:garage,
+ 66864:rise,
  51651:avenidas,
  59631:lyttonBank,
  ...northRamona,
@@ -48,6 +52,8 @@ export const lanes={
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
 }
 export function laneWalls(g,r){
+ if(r[0]===66863)return garageWalls(g)
+ if(r[0]===66864)return riseWalls(g)
  if(r[0]===51651)return avenidaWalls(g)
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
@@ -62,4 +68,4 @@ export function laneSeats(dine,stand){
  macarenaDine(dine)
 }
 export function laneStrolls(add){promenadeStrolls(add);plazaStrolls(add)}
-export function laneHeight(x,z){return postHeight(x,z)??civicGrade(x,z)??deckerGrade(x,z)??rotundaGrade(x,z)??forestGrade(x,z)}
+export function laneHeight(x,z){return postHeight(x,z)??civicGrade(x,z)??deckerGrade(x,z)??rotundaGrade(x,z)??forestGrade(x,z)??garageGrade(x,z)}

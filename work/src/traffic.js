@@ -76,6 +76,8 @@ function arrangeParked(world){
  }
  function place(x,z,a,model,color,delta=0){
   let [L,W]=specs[model],f=new Frame(null,x,z,a)
+  // Florence entrance and exit lanes, 445 Bryant garage.
+  if(x>251&&x<259&&z> -85.45&&z< -70.14)return false
   if(x< -612||z< -386||z>1501||x>923)return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
   if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false
