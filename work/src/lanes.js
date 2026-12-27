@@ -18,7 +18,11 @@ import {postOffice,postHeight,postWalls} from './lanePost.js'
 import {civic,civicWalls} from './laneCivic.js'
 import {civicGrade,plazaSeats,plazaStrolls} from './laneKing.js'
 import {waverley,waverleyWalls,waverleyDine,deckerGrade} from './laneWaverley.js'
+import {rotundaRow,rotundaBlocks,rotundaGrade} from './laneRotunda.js'
+import {forestChateau,chateauBlocks} from './laneChateau.js'
 export const lanes={
+ ...forestChateau,
+ ...rotundaRow,
  ...waverley,
  51663:civic,
  51754:postOffice,
@@ -39,7 +43,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)
@@ -48,4 +52,4 @@ export function laneSeats(dine,stand){
  waverleyDine(dine)
 }
 export function laneStrolls(add){promenadeStrolls(add);plazaStrolls(add)}
-export function laneHeight(x,z){return postHeight(x,z)??civicGrade(x,z)??deckerGrade(x,z)}
+export function laneHeight(x,z){return postHeight(x,z)??civicGrade(x,z)??deckerGrade(x,z)??rotundaGrade(x,z)}

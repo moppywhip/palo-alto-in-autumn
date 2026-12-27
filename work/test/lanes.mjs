@@ -36,11 +36,31 @@ const routes=[
  // the space between the Ethel's and Tai Pan chairs and the curb.
  [325.18,50.426,333.4,50.426,1.207],[326.47,46.81,326.47,50.426,1.207],
  [330.944,56.67,330.944,70.74],[332.887,58.573,332.887,103],
+ // Sarto steps, both verandas and front door of the former church.
+ [180,219.361,185.244,219.361,1.271],[184.29,214.747,184.29,223.548,1.271],
+ [180,248.019,187.361,248.019,1.233],[186.092,245.691,186.092,250.444,1.233],
+ // The Forest sidewalk, through the two redwoods into Staller Court,
+ // around both sides of the fountain and into the diagonal entry.
+ [178,275,332,275],[216,246,216,274],[236.991,263.974,236.991,275],
+ [237.713,269.383,246,269.383],[237.608,260.107,245,260.107],
+ [245,260.107,245,275],[235.244,262,235.244,268],[235.245,263.951,237.124,263.951],
+ // Casa Real. Continue along Forest and turn down Gilman beside
+ // the garage row. The entrance aisle stays clear between the shrubs.
+ [260,290.091,298,290.091],[258.21,290.4,258.21,349],
+ [279.771,289.496,279.771,290.736],[278.231,314.339,278.231,337],
  [79,152,79,273],[91.994,151,91.994,272],
  [162,151,162,275],[180,151,180,275],[333.35,47,333.35,132]
 ]
+// The Forest clerestory fronts three radial chords. Their steps use
+// the polar floor function, so verify complete traversals separately.
+const radial=[]
+for(let i=1;i<=3;i++){
+ const a=(i+.5)*Math.PI/10
+ const point=r=>[200.233-r*Math.sin(a),262.374+r*Math.cos(a)]
+ radial.push([...point(11.78),...point(8.81)])
+}
 let samples=0,triangles=0
-for(let [x,z,X,Z] of routes){
+for(let [x,z,X,Z] of [...routes,...radial]){
  const n=Math.ceil(Math.hypot(X-x,Z-z)*16)
  for(let s of [-1,1]){
   const p=s===1?{x,z}:{x:X,z:Z}
