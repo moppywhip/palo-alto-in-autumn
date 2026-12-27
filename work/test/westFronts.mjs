@@ -54,8 +54,9 @@ const walks=[
  ['Nobu to Forest',-7.335,154,-7.335,274],
  ['Across from Nobu',7.516,155,7.516,280],
  ['Delfina patio',6.37,247.244,20,247.244],
- ['Forest to Taverna',-7.457,283,-7.457,470],
+ ['Forest past Taverna to Channing',-7.457,283,-7.457,558],
  ['East side to Homer',7.455,288,7.455,422],
+ ['Homer to Channing past the tailor',7.455,419,7.455,558],
  ['Homer under Whole Foods canopy',-37,417.537,-19.5,417.537,-19,417.32,-8,417.32],
  ['Taverna on Homer',-23,430.36,-8,430.36]
 ]

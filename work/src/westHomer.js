@@ -440,6 +440,49 @@ function studio(q,w,l){
  sign(q,-w*.297,1.742,.083,1.989,.329,'LIVELY X',white,'Sans',580,6)
  sign(q,-w*.297,1.462,.083,1.074,.113,'S T U D I O',white,'Sans',640,4)
 }
+function screenBlock(f,w,l){
+ const tile=0xc0a581,gap=0x926e51
+ f.box(0,3.131,-.269,w+.112,6.28,.533,tile,M.STUCCO)
+ f.box(0,5.074,-1.827,w+.109,2.179,2.759,tile,M.STUCCO)
+ f.box(0,6.261,-.047,w+.073,.109,.238,steel,M.STONE)
+ f.box(-1.866,4.372,.035,1.193,3.791,.109,0xe0d6a9,M.STUCCO)
+ door(f,-1.896,.091,1.221,2.655,silver,l,'',false,23,false,.136)
+ shade(f,-1.869,3.613,1.405,.093,.671,0x3e3c39,l)
+ f.box(-.919,1.933,.036,.486,.561,.069,bronze,M.METAL)
+ if(!l)return
+ sign(f,-.919,1.866,.077,.376,.172,'829',white)
+ sign(f,-1.892,1.741,.227,.866,.157,'RADIANT',white,'Serif',620,4)
+ sign(f,-1.892,1.572,.227,.914,.082,'WEALTH PLANNING',white,'Sans',560,1)
+ for(let i=0;i<27;i++)f.front(0,.19+i*.233,.012,w,.012,0xe4cfac,M.STONE)
+ for(let i=-6;i<=6;i++)f.front(i*.459,3.151,.015,.014,6.061,0xe4cfac,M.STONE)
+ // The two tall strips of perforated block turn a corner above the hedge.
+ for(let s of [-.373,1.991]){
+  f.box(s,3.829,.035,.327,4.751,.059,0x674b38,M.STONE)
+  f.box(s,3.829,.096,.031,4.773,.109,tile,M.STONE)
+  for(let j=-1;j<=1;j+=2)f.box(s+j*.154,3.869,.076,.032,4.916,.111,tile,M.STONE)
+  for(let j=0;j<28;j++){
+   f.box(s,1.499+j*.171,.092,.363,.033,.113,tile,M.STONE)
+   if(l===2)f.front(s,1.467+j*.171,.067,.292,.056,gap,M.STONE)
+  }
+ }
+ f.box(.749,3.367,.033,.687,.779,.127,bronze,M.METAL)
+ for(let j=0;j<11;j++)f.box(.749,3.026+j*.064,.107,.662,.024,.047,silver,M.METAL)
+ let R=rng(849)
+ for(let x of [-.416,.347,1.028,1.835,2.442])bush(f,x,.153,.512,.479,x<1?.811:1.496,0x546736,R,l)
+}
+function functionOffice(q,W,l){
+ const stucco=0xd2c8b3
+ q.box(0,1.942,-.048,W+.062,3.964,.184,stucco,M.STUCCO)
+ q.box(2.355,2.063,.092,2.642,4.234,.299,stucco,M.STUCCO)
+ q.box(-.889,3.686,.379,5.374,.189,1.159,0x555953,M.METAL)
+ q.box(-.889,3.575,.996,5.423,.054,.079,iron,M.METAL)
+ pane(q,-1.022,3.993,.242,2.771,4,silver,56,l,.136,2.423,.052)
+ door(q,-2.524,.191,1.06,2.79,silver,l)
+ if(!l)return
+ sign(q,-2.524,2.592,.312,.471,.139,'825',white)
+ sign(q,-.797,1.721,.227,1.684,.311,'function',white,'Sans',720,0)
+ for(let x of [-3.066,-1.023,.843])q.pole(x,.761,3.535,.068,.119,0xe7d2b7,M.GLOW)
+}
 export function studioBlock(b,r,l){
  // Three addresses share this outline. The engineering office wraps
  // the parking side, then the frontage flattens out for 829 and 833.
@@ -459,6 +502,8 @@ export function studioBlock(b,r,l){
   const shadeColor=0x585951
   for(let [x,W,num]of [[-6.134,7.299,825],[.573,5.964,829],[6.613,6.184,833]]){
    const q=f.sub(x,0)
+   if(num===825){functionOffice(q,W,l);continue}
+   if(num===829){screenBlock(q.sub(0,.089),W,l);continue}
    q.box(0,3.113,.356,W+.017,.127,.923,shadeColor,M.METAL)
    for(let d of [-1,1])q.box(d*(W*.5-.079),1.591,.067,.223,3.095,.239,c,M.STUCCO)
    if(num===833&&l){
@@ -467,18 +512,10 @@ export function studioBlock(b,r,l){
    }
    pane(q,-.011,W-.181,.513,3.037,5,shadeColor,23,l,.054,2.355)
    door(q,-W/2+.993,.082,1.251,3.037,shadeColor,l)
-   if(!l)continue
-   sign(q,-W/2+.993,2.716,.181,.482,.181,String(num),white)
-   if(num===825)sign(q,.814,1.684,.098,2.174,.311,'function',white,'Sans',720,0)
-   else{
-    q.box(-1.227,1.529,.156,.603,.352,.056,shadeColor,M.METAL)
-    sign(q,-1.227,1.563,.187,.539,.092,'RADIANT',white,'Serif',620,4)
-    sign(q,-1.227,1.48,.187,.501,.048,'WEALTH PLANNING',white,'Sans',560,1)
-   }
   }
   if(l){
    let R=rng(833)
-   for(let x of [-8.989,-1.334,9.494])pots(f,x,.375,R,l,.966,0xe6e3d9)
+   for(let x of [4.19,9.401])pots(f,x,.375,R,l,.966,0xe6e3d9)
   }
  })
 }

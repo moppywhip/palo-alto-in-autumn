@@ -13,7 +13,8 @@ import {channingShops,channingSeats,channingWalls} from './westChanning.js'
 import {hardware,hardwareGuests,hardwareWalls} from './westHardware.js'
 import {almaHomes,almaWalls,apartmentWalls} from './westAlma.js'
 import {southOffices,officeGuests,officeWalls} from './westOfficeAlma.js'
-export const westShops={...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {clinicRow,clinicGuests,clinicLine} from './westSewing.js'
+export const westShops={...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  almaWalls(g)
  courtWalls(g)
@@ -29,6 +30,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ clinicGuests(dine,stand)
  officeGuests(dine,stand)
  hardwareGuests(dine,stand)
  channingSeats(dine,stand)
@@ -43,7 +45,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
+ if(clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
  if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true
