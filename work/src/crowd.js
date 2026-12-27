@@ -33,6 +33,7 @@ import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng}
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
+import {macGuests} from './macArthur.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
@@ -221,6 +222,8 @@ export class Crowd{
   thaiSeats((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(547)
   rosePeople((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
+  this.r=rng(271918)
+  macGuests((q,x,z,a,p,k,h)=>at(q,x,z,a,[seated,talk,looking,coffee,browsing,stool][p],k,h))
   this.r=rng(774)
   wholeGuests((q,x,z,a,p,k,h,c)=>{
    at(q,x,z,a,[browsing,looking,talk,coffee,stool,seated][p],k,h)

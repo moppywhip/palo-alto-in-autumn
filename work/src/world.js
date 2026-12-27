@@ -10,6 +10,7 @@ import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
 import {roadside} from './villageCorner.js'
 import {villageLots} from './villageLots.js'
+import {macSurvey,macGrounds} from './macArthur.js'
 import {prepareWhole} from './wholeFoodsPlan.js'
 import {wholeStock,wholeCars} from './wholeFoodsStock.js'
 import {marketStock} from './groceries.js'
@@ -56,6 +57,7 @@ export class World{
   waverleyCorner(data)
   lincolnBlock(data)
   prepareWhole(data)
+  macSurvey(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)
@@ -115,6 +117,7 @@ export class World{
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars())
+  macGrounds(this,insert)
   elCaminoPark(this,insert)
   athletics(this,insert)
   diamondEvents(this,insert)

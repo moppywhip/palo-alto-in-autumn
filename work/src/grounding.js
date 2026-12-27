@@ -31,6 +31,7 @@ import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
+import {macWalls,macHeight} from './macArthur.js'
 import {eastHeight} from './eastHomes.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
@@ -99,6 +100,7 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(id===51468){macWalls(this);continue}
    if(id===59393){wholeWalls(this);continue}
    if(id===51709)continue // Covered tables in the same site plan.
    if(commerceWalls(this,rec))continue
@@ -261,6 +263,8 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
+  const terrace=macHeight(x,z)
+  if(terrace!==null)return terrace
   const court=eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
@@ -291,7 +295,7 @@ export class Grounds{
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
   const interior=roomAt(p.x,p.z)
-  if(interior>=0)return rooms[interior].floor
+  if(interior>=0)return macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
