@@ -6,6 +6,19 @@ int main(){
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City c(d,@"build/ready");Renderer r(d,c);
   r.setQuality(3);
+  // Sample every cm in the reference tree. Branches must not cross
+  // vertically as the species is rescaled to a small garden specimen.
+  for(int dm=39;dm<=468;dm++){
+   float sy=dm/140.f,prev=-.001f;
+   Instance o={};o.spin={1,0,sy,1};o.center.w=1;o.last.z=1;
+   for(int cm=0;cm<=1500;cm++){
+    Vertex p={};p.y=cm*.01f;
+    auto v=transformVertex(p,o);
+    if(v.y<=prev){printf("Fold at %.3f for %.2f m tree\n",p.y,dm*.1f);return 10;}
+    if(cm==1400&&fabsf(v.y-dm*.1f)>.001f)return 11;
+    prev=v.y;
+   }
+  }
   int models=0,steps=0;uint64_t leaves=0,tri=0;
   for(auto& [key,g]:c.arboretum){
    if(key<3000||!g->detail)continue;

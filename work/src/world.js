@@ -1,3 +1,9 @@
+import {schoolParking} from './towerDrive.js'
+import {quadDeck} from './quadDeck.js'
+import {towerLawn} from './towerLawn.js'
+import {mallBuildings} from './villagePlan.js'
+import {villageStructure} from './villageRoofs.js'
+import {villageLots} from './villageLots.js'
 import {landing} from './crosswalk.js'
 import {patioWalls,patios271} from './patios271.js'
 import {diningWalls} from "./aquarius.js"
@@ -56,7 +62,7 @@ export class World{
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)
-  for(let p of data.b)byLine(p[4],building,p)
+  for(let p of data.b)if(!mallBuildings.has(p[0]))byLine(p[4],building,p)
   for(let p of data.i)insert(p[0],p[1],junction,p)
   const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides,data.i)
   for(let p of data.r){
@@ -78,6 +84,11 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  schoolParking(this,insert)
+  towerLawn(this,insert)
+  quadDeck(this,insert)
+  villageStructure(this,insert)
+  villageLots(this,insert)
   this.life=new StreetLife(this)
   this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)

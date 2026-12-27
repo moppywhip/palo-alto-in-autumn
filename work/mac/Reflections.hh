@@ -25,7 +25,7 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
   float sway=curve(2.18f,8.34f,y);
   v.x=obj.center.x+u*radius+sway*obj.last.x;
   v.z=obj.center.z+w*radius+sway*obj.last.y;
-  v.y+=4.04f*std::max(-.644f,1-obj.spin.z)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+  v.y+=std::min(4.04f*std::max(-.644f,1-obj.spin.z),3.48f*obj.spin.z-.239f)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
  }
  float nx=v.nx,nz=v.nz;
  v.nx=lrintf(nx*obj.spin.x+nz*obj.spin.y);

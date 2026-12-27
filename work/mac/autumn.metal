@@ -105,7 +105,10 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   float2 h=float2(a.x*b.x-a.y*b.y,a.y*b.x+a.x*b.y);
   float radius=mix(s.last.z,1.f+dot(s.flex,float4(b,h)),smoothstep(1.68f,4.469f,y));
   p.xz=p.xz*radius+s.last.xy*smoothstep(2.18f,8.34f,y);
-  p.y+=4.04f*max(-.644f,1.f-s.spin.z)*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
+  // Preserve a monotone crown on short garden trees. With a fixed
+  // clearance, a 4 m sapling folds its upper branches into its skirt.
+  float trim=min(4.04f*max(-.644f,1.f-s.spin.z),3.48f*s.spin.z-.239f);
+  p.y+=trim*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
   n.y*=clamp(radius*s.center.w/s.spin.z,.47f,1.961f);
   if(leaf(m))c.rgb*=s.pigment.rgb;
  }else{
@@ -126,6 +129,13 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
   float angle=dot(p.xz,float2(.443,.912))+f.eyeTime.w*1.76f;
   float flutter=sin(angle)*.025f+.008f*sin(angle*2.9f+uv.x*.193f);
   p.xz+=flutter*float2(.944,.473)*uv.y*uv.y*f.mood.w;
+ }
+ if(m==15&&uv.x>=255.99f&&uv.x<259.f){
+  float x=uv.x-256.f,t=f.eyeTime.w;
+  float phase=5.1f*x-4.38f*t+uv.y*.514f;
+  float gust=sin(phase)+.28f*sin(phase*2.83f+.182f*uv.y);
+  p.xz+=x*float2(-.968f,.222f)*(gust*.069f+.064f*sin(t*1.846f));
+  p.y+=.026f*x*sin(2.f*x-2.84f*t);
  }
  if(m==49){
   float t=f.eyeTime.w;
@@ -292,6 +302,24 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   bevel*=k*.234f/(1.f+80.f*aa);
   n=normalize(n+float3(t.x*bevel.x,bevel.y,t.y*bevel.x));
   base*=1.f-.116f*k*mortar;
+ }else if(m==127){
+  // Barrel tile, projected in courses from a measured pitched roof.
+  // Smooth the grooves to their mean once a course falls below a pixel.
+  float2 st=i.uv;
+  float2 a=fwidth(st);
+  float u=fract(st.x)-.5f;
+  float pan=1.f-smoothstep(.149f,.97f,abs(u)*2.f);
+  float v=fract(st.y+.074f*pan);
+  float clear=1.f-smoothstep(.26f,1.016f,a.x);
+  float seam=(1.f-smoothstep(.012f,.065f+a.y,v))*(1.f-smoothstep(.09f,.69f,a.y));
+  float grain=hash(floor(st+float2(0,.074f*pan)));
+  float tone=.937f+grain*.111f;
+  float3 tileColor=float3(.98f+.047f*grain,.89f+.202f*grain,.831f+.264f*grain);
+  base*=mix(float3(.96f),tileColor*(tone+.119f*pan-.253f*seam-.092f*(1.f-pan)),clear);
+  float3 lateral=float3(n.z,0,-n.x);
+  lateral=normalize(lateral)*sign(dot(lateral,dfdx(p))*dfdx(st.x)+dot(lateral,dfdy(p))*dfdy(st.x));
+  float3 downhill=normalize(float3(n.x,0,n.z)-n*dot(n.xz,n.xz));
+  n=normalize(n+clear*(lateral*sin(2*pi*u)*.714f+downhill*seam*.116f));
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
   base*=tex*1.257f;
@@ -341,6 +369,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   // A 2:1 brick is two cells along the local x or z axis. The start
   // of each run moves one cell with each row. Paired cells share firing.
   float2 q=p.xz/.107f;
+  if(p.x< -400.f&&p.z>800.f)q=float2(dot(q,float2(-.18568f,.98261f)),dot(q,float2(-.98261f,-.18568f)));
   float2 cell=floor(q),t=fract(q),fw=max(float2(.0003f),fwidth(q));
   float s=fract((cell.x+cell.y)*.25f)*4.f;
   bool vertical=s>=2.f;

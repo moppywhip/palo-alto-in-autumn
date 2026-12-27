@@ -1,3 +1,4 @@
+import {mallBuildings,villageWalls,villagePolygon,prepareVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
 import {creameryWalls} from './fountain.js'
 import {walls150} from './university150.js'
@@ -22,7 +23,8 @@ import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
 import {railZone,railWalls,platformGrade,clearRail} from './track.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
-import {towerPos} from './campus.js'
+import {prepareSchool} from './quadPlan.js'
+import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
 export const limits=[-584,-344,884,1453]
@@ -38,6 +40,8 @@ function index(map,l,t,r,b,rec){
 export class Grounds{
  constructor(data){
   clearRail(data)
+  prepareSchool(data)
+  prepareVillage(data)
   this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
   this.landings=new Map()
@@ -55,6 +59,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(mallBuildings.has(id)){this.poly(villagePolygon(villageWalls[mallBuildings.get(id)]),.106);continue}
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}
@@ -79,7 +84,7 @@ export class Grounds{
    if(id===59389)this.wall(311.854,10.96,314.324,10.96,.351)
    if(id===51474){depotWalls(this);continue}
    if(id===900004)continue
-   if(tag==='tower'){this.school();continue}
+   if(tag==='tower'){towerFootprint(this);schoolFurniture(this);continue}
    if(id===59643){unionWalls(this);continue}
    if(id===51643){store281Walls(this);continue}
    if(tag==='glass'){storeWalls(this);continue}
@@ -107,19 +112,6 @@ export class Grounds{
   }
   // Active tracks are protected along their whole length except for the Churchill crossing.
   railWalls(this)
- }
- school(){
-  const f=new Frame(null,...towerPos)
-  this.rect(f,-3,-8.98,69.1,17.975,.17)
-  for(let i of [-27.7,22.1])this.rect(f,i,4.83,9.55,19.94,.158)
-  this.rect(f,-16.01,2.26,5.77,5.91,.18)
-  this.rect(f,-8.494,26.345,6.74,.67,.13)
-  for(let s of [-1,1]){
-   this.rect(f,8.42*s,3.798,13.12,.261)
-   for(let j=0;j<2;j++)this.rect(f,s*(5.472+j*2.286),25.261,1.92,.587)
-   this.post(f,1.89*s,26.827,.079)
-  }
-  for(let [x,z] of [[-5.324,9.42],[5.274,8.31],[-19.257,14.48],[14.62,11.183],[12.4,14.264]])this.post(f,x,z,.173)
  }
  // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
  wall(x,z,X,Z,r=.06,level=0){
@@ -183,6 +175,8 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)
+  if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
   const landing=stepHeight(p.x,p.z)

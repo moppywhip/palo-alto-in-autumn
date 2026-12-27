@@ -32,7 +32,7 @@ function parkingSign(b,[x,z,a,letter],l){
   sign(f,0,1.217,.056,.464,.259,'NO RVs',0xbf3728,'Narrow',750,0)
  }
 }
-function space(b,[x,z,a,blue,base],l){
+export function parkingBay(b,[x,z,a,blue,base],l){
  let q=new Frame(b,x,z,a,base)
  if(l)q.flat(0,.014,-1.289,5.069,.084,blue?0x428fd2:0xe2dcca,M.WHITELINE)
  q.box(1.953,.078,0,.203,.159,1.736,blue?0x508acd:0xbab5aa,M.CONCRETE)
@@ -130,7 +130,7 @@ export function parking(world,insert){
     }
     if(!valid||entries.some(([u,v,w])=>abs(u-q.x)<4.1&&abs(v-q.z)<4.1&&hypot(u-q.x,v-q.z)<w+2.856))continue
     let y=nav.height(q.x,q.z)
-    insert(q.x,q.z,space,[q.x,q.z,q.a,blue,y],3)
+    insert(q.x,q.z,parkingBay,[q.x,q.z,q.a,blue,y],3)
     if(r()>rate||blue||list.length>3600)continue
     let i=r.pick([1,1,2,2,3,4,5,6,8,8,9,10,11,0])
     let [L,B]=specs[i]

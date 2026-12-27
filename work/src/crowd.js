@@ -32,7 +32,7 @@ import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
-import {towerPos} from './campus.js'
+import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
@@ -130,13 +130,15 @@ export class Crowd{
   }
   // Tower Building walk, campus benches and Heritage Park picnic tables.
   const q=new Frame(null,...towerPos,.16)
-  for(let x of [-7.756,-5.474,5.474]){
-   dine(q.sub(x-.298,25.263))
-   if(x>0)dine(q.sub(x+.421,25.248))
+  dine(q.sub(4.16,frontSeats[0]+.198,pi/2),27)
+  dine(q.sub(4.15,frontSeats[2]-.187,pi/2),36)
+  for(let i of quadSeats){
+   let [x,z,a]=chairs[i]
+   dine(q.sub(x,z,pi+a,doorsill-q.y))
   }
-  for(let [x,z,a] of [[-1.299,7.372,.372],[-.34,7.24,2.89],[1.482,12.9,1.81],[1.238,13.91,-1.118],[-.392,31.22,-.918],[.071,30.14,1.79]]){
+  for(let [x,z,a] of [[1.664,14.352,-.131],[2.927,14.192,2.953],[-3.718,13.86,.385],[-2.727,14.34,-2.837],[24.091,13.669,-.388],[25.416,13.392,2.218]]){
    let p=q.sub(x,z,a)
-   at(p.x,p.z,p.a,talk,r.pick([20,23,28,30,34]),.167)
+   at(p.x,p.z,p.a,talk,r.pick([20,23,28,30,34]),.155)
   }
   for(let [x,z,a] of [[244.91,468.99,-.776],[239.247,471.61,-.034],[235.761,471.544,.023]]){
    const f=new Frame(null,x,z,a,.17)
@@ -520,10 +522,11 @@ export class Crowd{
    const station=d>0?-227.742:-206.434
    add(station,-137.445,station,76.132,.941,21.529,'caltrain',.458)
    const q=new Frame(null,...towerPos)
-   let [x,,z]=q.p(d*.86,0,2.641),[X,,Z]=q.p(d*.86,0,35.29)
-   add(x,z,X,Z,.577,10.081,'tower',.172)
+   let [x,,z]=q.p(3.707+d*.653,0,6.6),[X,,Z]=q.p(2.28+d*.637,0,24.634)
+   add(x,z,X,Z,.543,8.748,'tower',.167)
    add(214.92,470.3+d*6.788,299.41,470.3+d*6.788,1.168,28.992,'park')
-   add(-491+d*3.242,917.669,-491+d*3.242,976.52,.873,18.48,'park')
+   let [u,,v]=q.p(-8.074,0,13.745+d*.394),[a,,e]=q.p(30.693,0,13.123+d*.394)
+   add(u,v,a,e,.741,14.11,'park',.145)
   }
   this.intersections()
   add(94.427,43.791,160.807,43.83,1.002,11.66,'paseo')

@@ -19,6 +19,7 @@ out vec2 coord;
 flat out int mat;
 void main(){
  mat=int(info.w);
+ if(mat==127){mat=8;}
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
  coord=uv;dye=pigment;
  dye.a*=1.14865;
@@ -34,7 +35,7 @@ void main(){
  P.xz+=d*(radius-1.)+crown.xy*smoothstep(2.18,8.34,position.y);
  // Trim the lower crown of small street trees without stretching the roots.
  float sy=instanceMatrix[1].y;
- float lift=4.04*max(-.644,1.-sy)*smoothstep(.16,3.8,position.y)*(1.-smoothstep(4.,13.74,position.y));
+ float lift=min(4.04*max(-.644,1.-sy),3.48*sy-.239)*smoothstep(.16,3.8,position.y)*(1.-smoothstep(4.,13.74,position.y));
  P.y+=lift;
  N=mat3(instanceMatrix)*N;
  N.y*=crown.w/sy*clamp(radius*crown.w/sy,.47,1.961);

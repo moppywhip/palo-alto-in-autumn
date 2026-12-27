@@ -5,9 +5,9 @@ import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tin
 import {stringLights} from './breeze.js'
 import {carpet} from './leaf.js'
 import {treeHue} from './forest.js'
-export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278]
-const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae]
-const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE]
+export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278,.105]
+const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae,0x6b8c45]
+const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE,M.GRASS]
 export function ground(b,p){
  let [kind,...rings]=p
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
