@@ -167,7 +167,7 @@ function optical(f,l){
  displayCase(f,1.241,-2.861,1.661,1.246,.586,.16,l)
 }
 
-function spectacles(q,x,y,z,c){
+export function spectacles(q,x,y,z,c){
  for(let s of sides){
   const u=x+s*.04
   q.ring(u,y,z,.031,.021,.006,c,M.METAL,8,0,TAU)

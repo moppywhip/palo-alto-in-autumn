@@ -1,5 +1,5 @@
 // Upper University, southeast side of Waverley. Two segments of the
-// brick bank wall and the later three-storey office building at 426.
+// brick bank wall and the later four-storey office building at 428.
 import {M,pi,TAU,sin,cos,abs,round,ceil,max,min,rng,tint} from './palette.js'
 import {Frame,unit} from './mesh.js'
 import {sign,pic,textFit} from './atlas.js'
@@ -142,7 +142,7 @@ export function bank(b,r,l){
 
 export function bankEast(b,r,l){
  let f=side(b,r).sub(0,-.008)
- let w=f.len=r[4][2]-373.223
+ const w=r[4][2]-373.223
  shell(b,r,l,brick,M.BRICK,'S')
  bankFront(f,l,w,r[2],[2.529,4.711,6.893])
  ivy(f.sub(7.815,0),l,w-7.815,r[2]-.029,x=>max(1.061,5.345-1.922*x),400.76)
@@ -247,7 +247,7 @@ function showroom(f,l){
  }
 }
 
-export function office426(b,r,l){
+export function office428(b,r,l){
  const finish=0xb27b5b,trim=0x9f8171,rose=0xb99981,lintel=0x865747
  const f=side(b,r),W=f.len,h=r[2]
  shell(b,r,l,finish,M.BRICK,'S')
@@ -271,7 +271,7 @@ export function office426(b,r,l){
  }
  const a=vault(e,l,w/2,3.24,.16,5.303,1.635,7.913,1.046,rose,M.STONE,trim,.136)
  e.box(w/2,4.277,-.048,3.254,1.215,.26,0x775041,M.STONE)
- letters(e,w/2,4.283,.102,1.486,.561,'426',0xd9b284,'Fraunces',425,7)
+ letters(e,w/2,4.283,.102,1.486,.561,'428',0xd9b284,'Fraunces',425,7)
  a.front(0,5.624,-.078,3.349,2.806,0x665340,M.GLASS)
  a.ring(0,5.291,.027,1.492,1.473,.126,frame,M.METAL,24)
  for(let i=0;i<6;i++)a.beam([0,5.298,.022],[1.52*cos(pi*i/6),5.296+1.52*sin(pi*i/6),.023],.043,.055,frame,M.METAL)
@@ -281,7 +281,7 @@ export function office426(b,r,l){
  a.flat(0,.172,.644,2.551,.797,0x51443b,M.FABRIC)
  if(l){
   e.box(.536,1.55,.186,.491,.587,.153,iron,M.METAL)
-  sign(e,.536,1.728,.27,.34,.111,'426',paper,'Sans',521,5)
+  sign(e,.536,1.728,.27,.34,.111,'428',paper,'Sans',521,5)
   for(let i=0;i<4;i++)e.front(.537,1.577-i*.061,.27,.355,.022,0xc0b7ac)
   ceilingLamp(e,w*.5,3.795,-.59,.489,.581)
  }

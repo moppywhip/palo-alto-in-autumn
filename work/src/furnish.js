@@ -347,10 +347,9 @@ export function furniturePlan(world,insert){
       let opt=r.pick(['bicycle_parking','bicycle_parking','planter','flower','bench','planter'])
       tryAt(i,.916,opt,r()*5,opt==='bench'?pi:0)
      }
-     if(r()<.46&&main){
-      tryAt(27.331,.981,'cafe',r()*6)
-      tryAt(30.269,.996,'cafe',r()*6)
-     }
+     // Patios now belong to their dining establishments. Keep the old
+     // sampling cadence for the other side's lamps and bike racks.
+     if(r()<.46&&main){r();r()}
     }else{
      let step=lane?34.18:kind===3?51:73
      for(let i=step*(s>0?.63:1.135);i<f.len-9;i+=step){
