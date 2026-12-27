@@ -36,6 +36,7 @@ import {roadsideGuests} from './villageCorner.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
 import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
+import {patioChairs} from './homerRowPlan.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
 import {laneSeats,laneStrolls} from './lanes.js'
@@ -148,6 +149,10 @@ export class Crowd{
   eastSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(22934)
   westSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
+  this.r=rng(212)
+  patioChairs(null,(q,first,s)=>{
+   if(first||s>0)dine(q,first?s>0?22:30:27)
+  })
   this.r=rng(24368)
   laneSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(547)

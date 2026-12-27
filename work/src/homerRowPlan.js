@@ -25,13 +25,20 @@ function paved(shrub){
   const x=shrub[i]/8,z=shrub[i+1]/8
   if((x>23.122&&x<27.146&&z>430.18&&z<463.42)||
      (x>8.057&&x<47.33&&z>462.287&&z<469.987)||
-     (x>46.661&&x<78.921&&z>455.2&&z<464.66))continue
+     (x>46.661&&x<78.921&&z>455.2&&z<464.66)||
+     (x>47.064&&x<78.355&&z>=475.32&&z<479.81))continue
   if(j!==i){shrub[j]=shrub[i];shrub[j+1]=shrub[i+1];shrub[j+2]=shrub[i+2]}
   j+=3
  }
  shrub.length=j
 }
 export const tableA=[23.952,444.517],tableB=[23.968,447.336]
+export function patioChairs(b,visit){
+ const q=new Frame(b)
+ for(let [x,z]of [tableA,tableB]){
+  for(let s of [-1,1])visit(q.sub(x,z+.673*s,s<0?-.082:pi+.142,grade),z===tableA[1],s)
+ }
+}
 export function rowWalls(g){
  paved(g.city?.shrub)
  g.poly(parcelA,.108)
@@ -45,8 +52,8 @@ export function rowWalls(g){
  g.rect(new Frame(null,23.796,460.921),0,0,.959,1.746)
 }
 export function rowHeight(x,z){
- if(x>8.81&&x<47.331&&z>=462.517&&z<470.006)return grade
- if(x>47.331&&x<=77.944&&z>=462.517&&z<=464.629)return grade
+ if(x>8.81&&x<47.331&&z>=back&&z<470.006)return grade
+ if(x>47.331&&x<=77.944&&z>=back&&z<=464.629)return grade
  if(x<6.937||x>79.844||z<430.147||z>462.527)return null
  return grade
 }
@@ -63,7 +70,7 @@ export function aprons(b){
  slab(55.192,455.267,paris,back,0x998e80)
  slab(paris,460.73,ramona,back,0xb5afa3)
  slab(8.823,back,47.33,470.009,0x8b8681,M.AGGREGATE)
- slab(47.33,back,77.932,464.624,0xb0a69c)
+ slab(47.33,back,77.74,462.695,0xb0a69c)
  q.flat(56.56,grade+.004,461.34,1.284,1.256,0x524335,M.SOIL)
 }
 

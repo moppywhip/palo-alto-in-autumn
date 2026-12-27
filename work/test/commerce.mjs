@@ -46,6 +46,7 @@ for(let id of Object.keys(commerce)){
    for(let j=0;j<b.vi;j++)if(b.n[j*4+3]===79&&b.v[j*5+3]< -68)coursed.add(b.v[j*5+3])
    assert.deepEqual([...coursed].sort(),[-70,-73])
   }
+  if(Number(id)===64486)assert(Math.abs(peak-12.3735)<.005)
   if(Number(id)===51711)assert(peak>8.562&&peak<8.74)
   if(Number(id)===51714)assert(peak>11.429&&peak<11.566)
   if(Number(id)===51634)assert(peak>8.01&&peak<8.57)
@@ -152,11 +153,28 @@ for(let path of [
  [25.586,429.694,25.586,466.24,.369],
  [26.207,429.693,26.207,466.24,.354],
  [6.905,465.156,46.438,465.156,.365],
- [44.625,463.243,58.884,463.243,.32],
- [58.884,463.243,58.884,462.569,.337],
- [58.884,462.569,75.833,462.569,.337],
+ [44.625,463.243,47.206,463.243,.32],
+ [47.206,463.243,47.206,465.32,.32],
+ [60.829,456.174,60.829,461.509,.337],
+ [60.829,461.509,78.927,461.509,.337],
  [78.938,430.118,78.938,463.077,.352]
 ])clear(...path)
 for(let [x,z]of [[23.975,444.471],[24.001,448.181],[32.713,437.137],[15.006,458.916],[47.639,439],[62.844,433.217],[70.39,435]])
  assert(g.inside(x,z))
+// 820 Ramona closes the blind end of the service lane behind the
+// plating works. Test each side independently and check the new wall.
+for(let path of [
+ [78.947,462,78.947,479.24,.34],
+ [48.043,476.327,78.819,476.327,.332],
+ [48.038,478.539,78.895,478.539,.34],
+ [48.077,477.44,78.842,477.44,.36],
+ [78.839,465.226,77.729,465.226,.32]
+])clear(...path)
+for(const [x,z] of [[51.552,463.084],[61.241,467.737],[46.744,471.873],[75.865,465.223]])
+ assert(g.occupied(x,z,.31)||g.inside(x,z))
+const customers=w.life.crowd.static.filter(p=>p.x>23.8&&p.x<24.12&&p.z>442.7&&p.z<448.57)
+assert.equal(customers.length,3)
+for(let p of customers)assert(Math.abs(p.y-.151)<.001&&g.inside(p.x,p.z))
+assert(data.t.some(t=>t[0]===80.314&&t[1]===468.945&&t[8][0]===14))
+assert(w.light.lamps.some(([x,z])=>Math.abs(x-83.42155)<.01&&Math.abs(z-474.17496)<.01))
 console.log({buildings:Object.keys(commerce).length,walked,tris})

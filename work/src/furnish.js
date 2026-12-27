@@ -234,6 +234,7 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,allowStreet=false)=>{
   let {x,z,a}=q
+  if(name==='street_lamp'&&x>79.54&&x<81.06&&z>460.12&&z<478.241&&abs(z-472.953)>.029)return false
   // 260 Homer has its own slatted benches set against the two arcs.
   if(name==='bench'&&x>132&&x<163&&z>430.5&&z<451.94)return false
   // Lamps on the north curb here are beside the brick piers. The
@@ -276,6 +277,8 @@ export function furniturePlan(world,insert){
  // Reserve distinctive landmarks along the busiest blocks before automatic
  // placement. Local positive Z for a fixture is its face, toward the street.
  for(let [x,z,t,angle,k]of [
+  // The pole at 820 Ramona is left of both the tree and the lobby.
+  [80.297,472.953,'street_lamp',-1.198,6],
   // At 999 Alma the fixture by the curb is a low red hydrant.
   [-160.344,696.253,'hydrant',-.08,9],
   [-52.721,-8.27,'lamp',0,4],

@@ -12,6 +12,11 @@ export function heritageTrees(data){
  // The sentinel at the centre of the circular path is a redwood. LiDAR
  // identifies the crown heights, but not the species or shape of their tops.
  for(let t of trees){
+  // The canopy fit for the Natchez by 820 Ramona placed the trunk
+  // north of its tree well. Move the trunk and retain the centre of the crown.
+  if(t[0]===80.4&&t[1]===467.4&&t[8]?.[0]===14){
+   t[0]=80.314;t[1]=468.945;t[8][1]+=9;t[8][2]-=155
+  }
   if(t[0]===257&&t[1]===471.5)t.splice(0,6,256.313,470.432,4,31.63,6.183,1.173)
   if(t[0]===224.5&&t[1]===438.5)t.splice(0,6,224.49,438.58,4,27.45,5.61,.866)
   if(t[0]===260&&t[1]===454.5)t.splice(0,6,260.581,454.26,2,6.264,2.47,.219)

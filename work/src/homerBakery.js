@@ -9,7 +9,7 @@ import {glazing,entry} from './display.js'
 import {chair} from './props.js'
 import {sign} from './atlas.js'
 import {bush} from './garden.js'
-import {fromHomer,oven,bakery,laundry,street,back,grade as F,tableA,tableB} from './homerRowPlan.js'
+import {fromHomer,oven,bakery,laundry,street,back,grade as F,tableA,tableB,patioChairs} from './homerRowPlan.js'
 
 const plaster=0xdecdb8,fawn=0xc0ad94,milk=0xe7ded0,iron=0x253641,steel=0x3c6072,
  bronze=0x615348,antique=0x647278,ink=0x182326,wood=0xa17149,white=0xf2eee5,
@@ -295,11 +295,11 @@ function roof(b,l){
 function terrace(b,l){
  if(!l)return
  const q=new Frame(b),r=rng(1925)
+ patioChairs(b,v=>chair(v,l,0x8a6243,iron))
  for(let [x,z]of [tableA,tableB]){
   q.pole(x,z,F,.696,.047,ink,M.METAL)
   q.pole(x,z,F,.067,.265,iron,M.METAL)
   q.pole(x,z,.829,.062,.437,wood,M.PLANK,.439,20)
-  for(let s of [-1,1])chair(q.sub(x,z+.673*s,s<0?-.082:pi+.142,F),l,0x8a6243,iron)
   q.pole(x-.16,z,.891,.167,.049,white,M.STUCCO,.072)
   q.pole(x-.16,z,1.041,.008,.061,0x4e3527,M.SOIL)
   if(z>446)q.box(x+.17,.921,z-.1,.264,.039,.31,0x75532d,M.FABRIC)
