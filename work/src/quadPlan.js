@@ -83,6 +83,16 @@ export function prepareSchool(data){
   let [u,v]=schoolPoint(x,z)
   keep.push([u,v,k??(s===10?1:s===14?6:s),h,w,d,0,0,[s,round(r.b(-27,29)),round(r.b(-24,22)),round(r.b(-56,51)),round(r.b(-59,52)),round(r.b(-30,29)),round(r.b(-29,28))]])
  }
+ // The laser hits fall on the outside of four crowns. Keep their
+ // measured spread, moving the stems into the long island by the lockers.
+ for(let tree of keep){
+  if(tree[0]<-343||tree[0]>-256||tree[1]<1020||tree[1]>1093)continue
+  const [u,v]=onCampus(tree[0],tree[1])
+  if(u>63&&u<94&&v< -169&&v> -174){
+   const [x,z]=schoolPoint(Math.min(87.894,u),-172.363+.174*Math.sin(u))
+   tree[0]=x;tree[1]=z
+  }
+ }
  data.t=keep
 }
 

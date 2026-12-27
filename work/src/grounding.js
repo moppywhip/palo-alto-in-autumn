@@ -1,3 +1,7 @@
+import {skillsArea,serviceArea} from './skillsCenter.js'
+import {eightHundred,mathGrade} from './eightHundred.js'
+import {science,scienceGrade} from './science.js'
+import {portables,classroom,portableGrade} from './portable.js'
 import {peeryFootprint,peeryGrade} from './peery.js'
 import {sportHeight} from './sport.js'
 import {hayWalls,hayHeight} from './haymarket.js'
@@ -67,6 +71,10 @@ export class Grounds{
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(skillsArea(id)){serviceArea(id,null,0,this);continue}
+   if(id===63583){eightHundred(null,0,this);continue}
+   if(id===59276){science(null,0,this);continue}
+   if(portables.has(id)){classroom(id,null,0,this);continue}
    if(id===65380){peeryFootprint(this);continue}
    if(id===63582){mediaWalls(this);continue}
    if(academic.has(id)){academics(id,null,0,this);continue}
@@ -188,7 +196,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
@@ -210,10 +218,17 @@ export class Grounds{
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
-  if(x< -199&&x>-543&&z>max(778,1049+x*.664)&&z<1394){
+  if(x< -199&&x>-584&&z>max(778,1049+x*.664)&&z<1394){
    const [u,v]=onCampus(x,z)
+   if(u>298&&u<423&&v> -23&&v<52)return 'District Office'
+   if(u>89&&u<134&&v< -82&&v> -192)return u>125&&v< -130?'Wood Shop':'Auto Shop'
+   if(u>=134&&u<157&&v> -163&&v<= -133)return 'Wood Shop'
+   if(u>=-16&&u<=55&&v>= -176&&v<= -105)return 'Paly Library'
+   if(u>=28&&u<=64&&v> -67&&v< -35)return 'Student Center'
    if(u>206&&u<387&&v< -188)return 'Viking Stadium'
    if(u>224&&u<424&&v< -19&&v> -140)return u>356?'Paly Softball':'Paly Baseball'
+   if(u>71&&u<154&&v> -64&&v< -18)return 'Science Building'
+   if(u>44&&u<102&&v< -169&&v> -230)return 'Math & Social Science'
    if(u>154&&v< -3&&v>-141&&u<236)return v> -86&&v< -48&&u>171&&u<224?'Paly Pool':'Peery Family Center'
    if(u>161&&u<288&&v> -4&&v<54)return u>235||v>37?'Paly Tennis':'Paly Courts'
    if(u>39&&u<153&&v>-13&&v<52)return 'Paly Soccer Field'
@@ -274,7 +289,7 @@ export class Grounds{
  }
 }
 export function district(x,z){
- if(x<-209&&z>max(764,1043+x*.69)&&z<1394&&x>-545)return 'Paly'
+ if(x<-209&&z>max(764,1043+x*.69)&&z<1394&&x>-584)return 'Paly'
  if(x<-263&&z>491&&z<774)return 'Town & Country'
  if(x<-188&&z<145&&z>-190)return 'Caltrain'
  if(x<-183&&z<411)return 'Stanford'

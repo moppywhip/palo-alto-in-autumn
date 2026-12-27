@@ -1,3 +1,7 @@
+import {serviceArea} from './skillsCenter.js'
+import {eightHundred} from './eightHundred.js'
+import {science} from './science.js'
+import {portables,classroom} from './portable.js'
 import {peeryCenter} from './peery.js'
 import {haymarket} from './haymarket.js'
 import {performingArts} from './palyArts.js'
@@ -29,11 +33,15 @@ function academicWindows(t,X,Y,width,level,arched=false){
 export function school(b,record,level){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
  if(id===900001||id===65282)return
+ if(id===63583)return eightHundred(b,level)
+ if(id===59276)return science(b,level)
+ if(portables.has(id))return classroom(id,b,level)
  if(id===65380)return peeryCenter(b,level)
  if(id===63582)return mediaArts(b,level)
  if(academic.has(id))return academics(id,b,level)
  if(id===59415)return haymarket(b,level)
  if(id===65284){performingArts(b,level);oneHundred(campus(b),level);return}
+ if(id!==51188)return serviceArea(id,b,level,null,p)
  const r=rng(id*1.55)
  const c=r.pick([0xe2c69c,0xe1c9a8,0xebd5b3,0xe7d9bc,0xe2cbae,0xdac8a8])
  const roof=r.pick([0xae5136,0xbd6045,0xa85b40,0xbc6442])

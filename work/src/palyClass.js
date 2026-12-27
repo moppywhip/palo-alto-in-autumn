@@ -132,6 +132,7 @@ export function oneHundred(f,l,g=null){
 
 // Ridge rectangles, covered walk widths and number of classroom bays
 // are independent. Each building has eaves several metres past the doors.
+import {lockers} from './lockers.js'
 const halls=[
  [200,-41.037,-139.52,41.2,49.2,3.469,8.398,12.92,7,8,0x9f5638],
  [300,-41.591,-199.362,41.411,41.691,3.671,8.561,13.74,7,7,0xa05839],
@@ -171,6 +172,11 @@ function pavilion(q,w,n,l,id,face,g){
      for(let s of [-1,1])t.beam([.231*s,2.563,0],[.806*s,3.137,0],.159,.239,wood,M.PLANK)
     }
    }
+  }
+  if(id===700&&face===2&&j<n){
+   const side=t.sub(.5*a,-.095)
+   if(g)g.rect(side,0,0,a-.787,.474,.027)
+   else lockers(side,a-.787,l)
   }
   if(j===n||g)continue
   let v=t.sub(a*.5,-2.748)
