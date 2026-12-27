@@ -1,5 +1,8 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {cowperCorner} from './eastHomeEmma.js'
+import {channingPorches,installEvergreens} from './eastHomePorches.js'
+import {cowperTriplex,installTriplex} from './eastHomeTriplex.js'
 import {chapel980,caretaker637,addisonGarage,install980} from './eastHome980.js'
 import {woodCarports,installWoodParking} from './eastHomeWoodParking.js'
 import {registerWoodGrounds,installWoodGrounds} from './eastHomeWoodGrounds.js'
@@ -47,6 +50,9 @@ import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
 export const eastHomes={
+ ...cowperTriplex,
+ ...channingPorches,
+ ...cowperCorner,
  ...channingEast,...channingWest,...kiplingHouses,...southKipling,
  ...woodCarports,...woodFlats,...woodHeritage,
  56102:chapel980,56103:caretaker637,56176:addisonGarage,
@@ -77,6 +83,8 @@ registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ installTriplex(data)
+ installEvergreens(data)
  install846(data)
  installMarc(data)
  install430(data)
@@ -130,6 +138,9 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  50716:[5.014,27.238],50717:[-7.526,-0.568],
+  50719:[-10.332,18.224],50720:[-8.242,5.782],
+  50721:null,
   50675:[-6.124,-2.219],55909:[-7.209,.067],
   50690:[-7.013,18.334],50691:null,
   55843:[6.835,-3.052],50576:[-.227,-6.234],55870:[6.89,16.044],
@@ -150,6 +161,9 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [469.101,618.089,502.814,648.473],
+ [477.002,587.603,502.862,617.995],
+ [473.014,572.31,502.806,587.54],
  [434.15,518.08,465.53,554.462],[465.538,530.317,502.696,554.464],
  [434.192,455.049,441.432,485.028],[434.238,485.429,460.065,515.93],[644.721,399.673,674.077,414.376],[651.821,380.048,674.105,398.539],[645.112,354.831,674.047,367.856],[650.104,326.19,674.212,351.739],[653.176,368.253,673.985,379.652],[691.666,323.163,697.979,336.716],[697.234,333.623,705.036,336.818],[648.074,292.18,673.674,299.034],[671.796,298.254,673.953,321.678],[637.332,265.919,648.64,273.854],[657.372,239.563,674.553,242.084],[650.653,246.113,674.282,273.952],[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
  [588.123,239.211,596.113,253.821],[569.181,265.451,596.116,273.613],

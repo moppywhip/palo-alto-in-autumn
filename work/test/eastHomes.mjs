@@ -97,8 +97,8 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=145)
+const pads=[50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=152)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
@@ -152,6 +152,15 @@ clearApproach('451 front walk',[442.686,554.318],[442.686,551.241])
 clearApproach('459 brick path',[457.359,554.311],[457.356,552.435])
 clearApproach('471 front walk',[474.36,554.311],[474.354,551.046])
 clearApproach('483 broad staircase',[491.488,554.306],[491.489,551.552])
+clearApproach('904 steps',[503.878,583.356],[501.412,583.35])
+clearApproach('904 garage',[477.31,569.411],[477.31,579.14])
+clearApproach('912 flagstones',[504.094,591.598],[501.844,591.593])
+clearApproach('918 steps',[504.151,610.049],[502.344,610.047])
+clearApproach('918 driveway',[503.964,616.55],[488.828,616.542])
+clearApproach('926 porch',[504.419,623.939],[499.683,623.936])
+clearApproach('936 door',[504.231,640.7],[497.583,640.7])
+clearApproach('tandem carport',[501.93,634.916],[478.46,634.808])
+for(let id of [50752,50720,50719,50717,50716])assert(cuts.some(k=>k[7]===id))
 clearApproach('815 brick inlay',[433.499,458.69],[436.877,458.69])
 clearApproach('817 entry',[433.411,466.039],[436.856,466.039])
 clearApproach('825 trellis',[433.25,477.293],[435.675,477.293])
@@ -199,7 +208,7 @@ for(let i=0;i<lot.length;i++){
 let steps=0,routes=0
 const streets=['Kipling Street','Cowper Street','Webster Street','Middlefield Road','Forest Avenue','Homer Avenue','Channing Avenue']
 for(let [name,hw,q,width,,,p] of data.r){
- if(!streets.includes(name)||p[0]<423||p[1]<264||p.at(-2)>889||p.at(-1)>566)continue
+ if(!streets.includes(name)||p[0]<423||p[1]<264||p.at(-2)>889||p.at(-1)>706)continue
  const dx=p.at(-2)-p[0],dz=p.at(-1)-p[1],len=Math.hypot(dx,dz)
  if(len<22)continue
  const f=new Frame(null,p[0],p[1],Math.atan2(dz,dx))

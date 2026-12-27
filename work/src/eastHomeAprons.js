@@ -7,6 +7,11 @@ const h=pi/2
 // From Kipling to Cowper the Forest entrances open directly onto
 // full-width concrete. They have no planting strip to notch here.
 const drives={
+ 50716:[[506.601,637.464,-h]],
+ 50717:[[506.574,629.404,-h]],
+ 50719:[[506.505,616.623,-h]],
+ 50720:[[506.529,599.371,-h]],
+ 50752:[[475.663,568.622,pi],[476.497,568.622,pi]],
  50675:[[466.733,557.785,0]],
  55909:[[482.931,557.774,0]],
  50692:[[431.09,520.934,h]],
