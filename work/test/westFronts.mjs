@@ -1,0 +1,61 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {westShops,westSeats} from '../src/westShops.js'
+import {Batch,bounds} from '../src/mesh.js'
+import {World} from '../src/world.js'
+import {setPrinter} from '../src/atlas.js'
+const data=JSON.parse(readFileSync('geo/world.json'))
+const keys=Object.keys(westShops),world=new World(data,null),nav=world.nav
+const captions=new Set()
+setPrinter(name=>{captions.add(name);return [0,0,1,1]})
+const triangles=[0,0,0]
+for(const key of keys){
+ const record=data.b.find(r=>r[0]===Number(key))
+ assert(record,'Survey outline '+key)
+ const [x,z,X,Z]=bounds(record[4])
+ for(let level of [0,1,2]){
+  const b=new Batch()
+  westShops[key](b,record,level)
+  assert(b.vi>10&&b.ii>6&&b.ii%3===0,key+' at '+level)
+  triangles[level]+=b.ii/3
+  for(let j=0;j<b.vi;j++){
+   const k=j*5,a=b.v[k],y=b.v[k+1],c=b.v[k+2]
+   if(!(a>x-18&&a<X+18&&c>z-18&&c<Z+18&&y> -6&&y<54&&Number.isFinite(b.v[k+3]+b.v[k+4])))
+    assert.fail(key+', level '+level+' invalid vertex '+[a,y,c,b.v[k+3],b.v[k+4]])
+  }
+  for(let j=0;j<b.ii;j++)if(b.i[j]>=b.vi)assert.fail(key+' index '+j)
+ }
+}
+const seats=[]
+westSeats(f=>seats.push(f),f=>seats.push(f))
+for(let i=0;i<seats.length;i++){
+ const q=seats[i]
+ assert(Number.isFinite(q.x+q.y+q.z+q.a))
+ for(let k=0;k<i;k++){
+  const p=seats[k]
+  assert(Math.hypot(q.x-p.x,q.z-p.z)>.39,'Two seats coincide at '+[p.x,p.z])
+ }
+}
+const walks=[
+ ['Nobu to Forest',-7.335,154,-7.335,274],
+ ['Across from Nobu',7.516,155,7.516,280],
+ ['Delfina patio',6.37,247.244,20,247.244],
+ ['Forest to Taverna',-7.457,283,-7.457,470],
+ ['East side to Homer',7.455,288,7.455,422],
+ ['Homer under Whole Foods canopy',-37,417.537,-19.5,417.537,-19,417.32,-8,417.32],
+ ['Taverna on Homer',-23,430.36,-8,430.36]
+]
+let distance=0
+for(let [name,...points] of walks)for(let path of [points,Array.from({length:points.length},(_,i)=>points[points.length-2-(i&~1)+(i&1)])]){
+ let [x,z]=path
+ const p={x,z}
+ assert(!nav.occupied(x,z),name+' starts against an obstacle')
+ for(let i=2;i<path.length;i+=2){
+  let a=path[i],b=path[i+1],d=Math.hypot(a-p.x,b-p.z)
+  distance+=d
+  nav.move(p,a-p.x,b-p.z)
+  assert(Math.hypot(a-p.x,b-p.z)<.054,name+' blocked at '+[p.x,p.z])
+ }
+}
+console.log(keys.length+' buildings, '+captions.size+' printed designs, '+seats.length+' guests, '+Math.floor(distance)+' metres checked in both directions')
+console.log('Triangles at the three detail levels',triangles)
