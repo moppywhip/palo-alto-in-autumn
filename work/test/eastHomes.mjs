@@ -31,8 +31,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  assert(!row[11]||row[11].length<=3,'unused garden plan '+id)
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
- // 850 Webster includes both rows of parking and the curb cuts.
- const margin=[51759,55910].includes(+id)?22.6:15
+ // The two towers and the 457 Forest courtyard include shared drives.
+ const margin=[51759,55910].includes(+id)?22.6:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -65,7 +65,10 @@ for(let x=517.814;x<=538.022;x+=.101)assert(!g.inside(x,262.326)&&!g.occupied(x,
 for(let z=274.182;z>=261.074;z-=.103)assert(!g.inside(584.649,z)&&!g.occupied(584.649,z,.316),'Forest drive '+z)
 assert(g.inside(566.424,265.794)&&g.inside(535.088,257.681))
 const pads=[55910,900533,51759].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=47)
+assert(lot.length>=55)
+const covers=[51724,51722].map(id=>data.b.find(r=>r[0]===id)[4])
+for(let z=275.671;z>=230.008;z-=.134)assert(!g.inside(469.355,z)&&!g.occupied(469.355,z,.316),'Forest court '+z)
+for(let x=503.624;x>=497.989;x-=.123)assert(!g.inside(x,258.122)&&!g.occupied(x,258.122,.316),'483 awning '+x)
 for(let i=0;i<lot.length;i++){
  const [x,z,a,k]=lot[i],[L,W]=specs[k],f=new Frame(null,x,z,a)
  assert(lot[i].every(Number.isFinite)&&g.inside(x,z),'missing car '+i)
@@ -77,6 +80,7 @@ for(let i=0;i<lot.length;i++){
  for(let s of [-1,1])for(let t of [-1,1]){
   let [X,,Z]=f.p((L*.5+.123)*s,0,(W*.5+.137)*t)
   for(let pad of pads)assert(!inside(X,Z,pad),'car inside building '+i)
+  if(x<485)assert(covers.some(p=>inside(X,Z,p)),'car partially outside cover '+i)
   for(let j=0;j<lot.length;j++)if(i!==j){
    const [u,v,r,h]=lot[j],[D,B]=specs[h]
    const c=Math.cos(r),d=Math.sin(r)
