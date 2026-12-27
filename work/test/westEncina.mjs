@@ -10,6 +10,7 @@ import {westShops} from '../src/westShops.js'
 
 import {encinaOffices,officeCars} from '../src/westEncOffices.js'
 import {centerBlock} from '../src/westEncCenter.js'
+import {greerProperty} from '../src/westEncGreer.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -25,6 +26,7 @@ function walk(name,pts){
   const [x,z]=villagePos(pts[i],pts[i+1]),[X,Z]=villagePos(pts[i+2],pts[i+3])
   const a=Math.atan2(Z-z,X-x),d=Math.hypot(X-x,Z-z),n=Math.ceil(d*18)
   metres+=d
+  let elevation=0
   for(let s of [1,-1]){
    let p=s===1?{x,z}:{x:X,z:Z},y=nav.floor(p)
    for(let j=0;j<=n;j++){
@@ -32,11 +34,24 @@ function walk(name,pts){
     nav.move(p,U-p.x,V-p.z)
     const h=nav.floor(p)
     if(Math.abs(h-y)>.181||Math.hypot(U-p.x,V-p.z)>.003||nav.inside(U,V)||nav.occupied(U,V,.298))assert.fail(name+' blocked '+pos(U,V)+' at height '+h)
+    elevation=Math.max(h,elevation)
     samples++
     y=h
    }
   }
-  seg.push({...bounds(x,z,a,X,Z),name,d})
+  if(elevation<=.306)seg.push({...bounds(x,z,a,X,Z),name,d,y:.353,t:1.987})
+  else{
+   let start=0
+   const at=i=>[x+(X-x)*i/n,z+(Z-z)*i/n]
+   let h=nav.floor({x,z})
+   for(let j=1;j<=n;j++){
+    const [u,v]=at(j),H=nav.floor({x:u,z:v})
+    if(j<n&&Math.abs(h-H)<.048)continue
+    seg.push({...bounds(...at(start),a,u,v),name,d:d*(j-start)/n,y:h+.207,t:h+1.818})
+    start=j
+    h=H
+   }
+  }
  }
  return seg
 }
@@ -106,9 +121,10 @@ function check(set,park,points){
     if(!Number.isFinite(x+X+z+Z+t+T))assert.fail('Bad triangle at '+key)
     if(T<.124)continue
     const along=q=>[a,b,c].map(k=>[(v[k]-q.x)*q.u+(v[k+2]-q.z)*q.v,v[k+1],(v[k+2]-q.z)*q.u-(v[k]-q.x)*q.v])
-    if(t<1.987&&T>.353)for(let s of routes){
+    for(let s of routes){
+     if(t>=s.t||T<=s.y)continue
      if(x>s.x1||X<s.x0||z>s.z1||Z<s.z0)continue
-     if(hits(along(s),-.18,-.182,s.d+.18,.182,.353,1.987))assert.fail(key+' clips '+s.name+' near '+pos(v[a],v[a+2])+' at '+[t,T,level])
+     if(hits(along(s),-.18,-.182,s.d+.18,.182,s.y,s.t))assert.fail(key+' clips '+s.name+' near '+pos(v[a],v[a+2])+' at '+[t,T,level])
     }
     for(let q of objects){
      const [L,W,H,B]=q.dim,h=q.y
@@ -151,6 +167,12 @@ check(centerBlock,[],[
  ['West garden',13.184,-82.142,13.357,-108.161,14.774,-114.554,14.229,-119.378],
  ['Back lane',10.691,-122.84,54.611,-123.092],
  ['Garden entrance',52.493,-82.799,52.171,-97.783]
+])
+check(greerProperty,[],[
+ ['Path to the Greer front door',63.62,-82.714,63.706,-88.453,63.735,-91.143,60.83,-91.137],
+ ['Encina near Urban Lane',56.151,-82.93,73.918,-83.121],
+ ['Walk by the privet',74.298,-82.834,74.241,-119.965,74.674,-123.077],
+ ['Behind the barn',58.311,-122.713,73.965,-122.701]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
