@@ -1,6 +1,6 @@
 // The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
-import {shrubModel} from '../src/understory.js'
+import {shrubModel,gardenModels} from '../src/understory.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
@@ -12,17 +12,18 @@ import {Batch,Frame} from '../src/mesh.js'
 import {scenicStops} from '../src/walk.js'
 const zero=[0,0,0,0]
 function record(b){return [b.vi,b.ii,b.v,b.c,b.n,b.i]}
-function scene(json,marks){
+function scene(json,marks,expandGarden=false){
  const data=JSON.parse(json),atlas=JSON.parse(marks)
  setPrinter(id=>atlas[id]||zero)
  const world=new World(data,null)
  world.batch.growth=[]
+ world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
  const trees=data.t.map(t=>plant(t,world.nav.height(t[0],t[1])))
  const obj={
   info(){
-   return JSON.stringify({places,trees,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
+   return JSON.stringify({places,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod){return record(world.life.model(id,lod))},
   actors(x,z,time){return world.life.frame(x,z,time,walker.follow)},

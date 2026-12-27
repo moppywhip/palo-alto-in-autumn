@@ -1,6 +1,7 @@
 import {Batch,unit,normal,up,add,mul,sub} from './mesh.js'
-import {M,pi,TAU,rng,sin,cos,max,round,floor,tint,blend,clamp} from './palette.js'
+import {M,pi,TAU,rng,min,sin,cos,max,round,floor,tint,blend,clamp} from './palette.js'
 import {bladeId,bladeBank,widthOf} from './leaf.js'
+import {limb} from './botany.js'
 
 const boards=[
  [0x526329,0x4e7036,0x455724,0x5b761e,0x526834,0x646f26],
@@ -149,7 +150,8 @@ function shoot(b,id,family,parent,origin,W,h,azimuth,r,sun,size,l,blossom){
  if(blossom&&l>=2)floret(b,origin,azimuth,r,l)
 }
 export function shrubModel(model,l){
- if(model>=12&&model<gardenModels)return hedgeModel(model,l)
+ if(model>=ornamentalStart&&model<gardenModels)return ornamental(model,l)
+ if(model>=12&&model<ornamentalStart)return hedgeModel(model,l)
  const type=floor(model/3),variant=model%3,r=rng(531.4+model*178.529)
  const b=new Batch(2800)
  const compact=type===0,low=type===2
@@ -222,7 +224,7 @@ const pow=Math.pow
 // Individual lengths of clipped hedge. Four cuts give each section
 // different stems, individual protruding shoots and interlocking ends.
 // The xz dimensions scale together. Y follows the measured shearing line.
-export const gardenModels=20
+export const gardenModels=28
 export function clippedBed(f,x,z,w,h,tone,l,width=1,seed=0,base=.112){
  const b=f.b,r=rng(seed+f.x*8+f.z*181.2)
  if(!b.growth){
@@ -352,3 +354,131 @@ function hedgeModel(model,l){
  }
  return b
 }
+
+// Small trees between the lawn and the eaves. Their low fork, smooth
+// stems and open crown are very different from mature street trees.
+// The skeleton and the length of each shoot stay constant across the
+// five distances. At curb range the terminal pairs have their own
+// leaf shapes, tangents and lighting, including the undersides.
+export const ornamentalStart=20
+export function smallTree(f,x,z,h,r,c,seed,bloom,sparse){
+ const u=rng(seed*47.731+x*6.13+z),p=f.p(x,.094,z)
+ const variant=sparse?6+floor(u()*2):(h>2.3*r?0:3)+floor(u()*3)
+ f.b.growth.push(...p,r,h,c,ornamentalStart+variant,u()*TAU+f.a,bloom)
+}
+function ornamental(model,l){
+ const variant=model-ornamentalStart
+ const r=rng(537+variant*7.391),b=new Batch(2400)
+ const broad=variant>=3&&variant<6,open=variant>=6,multi=(variant%3===1)||open
+ const R=open?1.286:broad?2.286:1.577,H=broad?3.558:4.304
+ const tone=r.pick([0x715844,0x795d46,0x87715b,0x7d6750])
+ const parts=l===0?4:l===1?5:l<4?7:10,root=multi?.023:.057
+ const barkR=rng(7213+variant)
+ // Follow the tangent at each fork. In a unit-height instance the
+ // branch would otherwise have a fat, elliptical section when level.
+ const trunkPath=(controls,widths,color,mat,detail)=>{
+  const Y=H/R,count=controls.length
+  const P=controls.map(([x,y,z])=>[x,y*Y,z])
+  const at=(i)=>P[clamp(i,0,count-1)]
+  const first=b.vi,steps=l<2?1:l===2?2:3,points=[],radii=[]
+  for(let j=0;j<count-1;j++)for(let k=0;k<steps;k++){
+   let t=k/steps,u=1-t
+   const d=mul(sub(at(j+1),at(j-1)),.44)
+   const e=mul(sub(at(j+2),at(j)),.44)
+   let p=add(add(mul(at(j),u*u*(1+2*t)),mul(at(j+1),t*t*(1+2*u))),sub(mul(d,t*u*u),mul(e,t*t*u)))
+   if(k)p[0]+=widths[j]*.108*sin(1.39*j+k+variant)
+   points.push(p);radii.push(u*widths[j]+t*widths[j+1])
+  }
+  points.push(P[count-1]);radii.push(widths[count-1])
+  limb(b,points,radii,color,mat,detail,barkR)
+  for(let i=first;i<b.vi;i++){
+   b.v[i*5+1]/=Y
+   let j=i*4,n=unit(b.n[j],b.n[j+1]*Y,b.n[j+2])
+   for(let k=0;k<3;k++)b.n[j+k]=round(n[k]*126)
+  }
+ }
+ const trunk=[0,-.026,0],fork=[r.b(-.04,.04),multi?.056:.209,r.b(-.047,.053)]
+ b.tube(trunk,fork,root*1.288,root,tone,M.BARK,parts+2,false,.681)
+ // The lowest branches start above the grasses, even on the shortest
+ // forms. Include an independent, tapering leader at the centre.
+ const buds=[],sides=multi?6:5
+ for(let j=0;j<sides;j++){
+  const a=j*spin+r.b(-.311,.236),radius=j===0?.067:r.b(.4,.568),high=j===0?.926:r.b(.612,.839)
+  const at=(d,y,angle=a)=>[d*cos(angle),y,d*sin(angle)]
+  let p=multi?at(.052,j*.001):fork
+  let bend=at(radius*.174,.306,a+r.b(-.431,.49))
+  let mid=at(radius*.521,.446+(high-.6)*.203,a-.11)
+  let tip=at(radius,.563+(high-.6)*.614,a+r.b(-.214,.172))
+  let tone1=tint(tone,r.b(.88,1.131)),width=j===0?.032:r.b(.018,.029)
+  trunkPath([p,bend,mid,tip],[(multi?1.15:1)*width,.861*width,.631*width,.334*width],tone1,M.BARK,parts)
+  for(let k=0;k<4;k++){
+   let angle=a+(k-.5)*spin
+   let base=k===0?mid:tip
+   let reach=k===0?.437:r.b(.175,.382)
+   const end=add(base,at(reach,k===0?r.b(.062,.193):(high-base[1])+r.b(-.059,.073),angle))
+   const elbow=add(add(mul(base,.487),mul(end,.513)),at(.064,r.b(-.054,.063),angle-.75))
+   trunkPath([base,elbow,end],[.012,.0075,.0033],tone1,125,max(3,parts-2))
+   for(let s=0;s<5;s++){
+    let a=angle+s*spin+r.b(-.217,.211)
+    let u=s===0||s===1?elbow:end
+    let target=add(u,at(r.b(.099,.182),min(.987-u[1],r.b(.01,.121)),a))
+    buds.push([u,target,a,r.b(.81,1.081)])
+   }
+  }
+ }
+ for(let j=0;j<buds.length;j++){
+  const [u,p,a,scale]=buds[j],v=sub(p,u),N=unit(p[0],(p[1]-.681)*1.423,p[2])
+  let axis=unit(v[0]*.684,.042+v[1],v[2]*.684)
+  let g=rng(11.14+84.16*j+3.76*variant)
+  let c=tint(tone,g.b(.706,1.164)),exposure=min(1,(.52+p[1]*.48)*scale)
+  if(l)b.tube(u,p,.0043,.0021,c,125,3,false,.794)
+  const bank=(variant%3)*2+(j&1)
+  // A few dead tips and the old seed capsules persist past leaf fall.
+  if(open&&g()<.446){
+   if(l>=2){
+    const a=add(p,[.021,.038,.012])
+    b.tube(p,a,.0015,.0011,c,125,3,false,.888)
+    b.ball(a,.0062,.0029,.0062,0x72472b,M.STUCCO,4,2,.81)
+   }
+   continue
+  }
+  const cover=[1.14,.99,.842,.691,.536][l]*(open?.62:1)
+  if(!open||l<3||j%3===0){
+   const p0=add(p,mul(v,-.267))
+   for(let i=0;i<(l>=3?2:3);i++){
+    const n=unit(N[0]+.193*sin(i*spin),N[1]+.197,N[2]+.163*cos(i*spin))
+    sprig(b,p0,axis,.39*cover*scale,.202*cover*scale,g,gray(g.b(.719,.941)),bank,n,exposure)
+   }
+  }
+  if(l<2)continue
+  const stems=open?l:l===2?2:l===3?4:6
+  for(let k=0;k<stems;k++){
+   let t=rng(9931*variant+613.71*j+k*12.828)
+   let q=a+spin*k+t.b(-.57,.57),length=t.b(.146,.247)
+   let d=unit(cos(q)+N[0]*.57,t.b(-.437,.83)+.29,sin(q)+N[2]*.42)
+   let shoot=add(p,[d[0]*length,d[1]*length*R/H,d[2]*length])
+   b.tube(p,shoot,.00196,.00071,c,125,3,false,.922)
+   const side=normal(d,up),across=normal(d,side)
+   const id=t.pick(open?[45,46,39]:variant%3===0?[38,39,44]:variant%3===1?[45,46,43]:[18,19,21])
+   for(let i=0;i<8;i++){
+    const w=i*spin+t.b(-.286,.247),e=unit(...add(mul(side,cos(w)),mul(across,sin(w))))
+    const attachment=add(p,mul(sub(shoot,p),.197+.803*i/7))
+    const size=t.b(.092,.147)*(open?.747:1.072)*(1-i*.024)
+    blade(b,attachment,d,t.b(1.1,2.392)*(i%2?1:-1),e,size,id,exposure,t,i===7&&t()<.29,R,H)
+   }
+   if(k<2&&t()<.411){
+    const n=unit(d[0],d[1]+.38,d[2]),p0=normal(n,up),p1=normal(p0,n)
+    for(let i=0;i<5;i++){
+     let a=TAU*i/5
+     let u=mul(add(mul(p0,cos(a)),mul(p1,sin(a))),.023)
+     let v=mul(normal(n,u),.012)
+     let end=add(add(shoot,u),mul(n,.006))
+     b.quad(shoot,sub(end,v),add(end,mul(u,.234)),add(end,v),gray(t.b(.81,1.063)),M.MATTE,n,null,[.641,.842,1,.898])
+    }
+    b.ball(shoot,.008,.004,.008,0xe7c685,M.STUCCO,4,2,.938)
+   }
+  }
+ }
+ return b
+}
+

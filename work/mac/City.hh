@@ -113,8 +113,9 @@ struct City{
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
- static constexpr int varieties=20,grades=5;
- std::array<Geom,varieties*grades> shrubs;
+ static constexpr int grades=5;
+ int varieties=20;
+ vector<Geom> shrubs;
  JSContext *builder;
  JSValue *generator;
  NSString *script,*marks,*world;
@@ -143,6 +144,9 @@ struct City{
      {[t[14] floatValue],[t[15] floatValue],[t[16] floatValue],[t[17] floatValue]}});
   }
   catalog=info[@"catalog"];
+  if(info[@"gardenModels"])varieties=[info[@"gardenModels"] intValue];
+  if(varieties<=0||varieties>512)throw std::runtime_error("Invalid garden catalog.");
+  shrubs.resize(varieties*grades);
   for(NSArray* a in info[@"parked"]){
    parked.push_back({[a[3] intValue],[a[0] floatValue],[a[5] floatValue],[a[1] floatValue],[a[2] floatValue],[a[4] unsignedIntValue],1,2});
   }
@@ -161,7 +165,7 @@ struct City{
    };
   }
   [ctx evaluateScript:script];
-  auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks]];
+  auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks,@YES]];
   if(ctx.exception||!api||api.isUndefined)throw std::runtime_error("Cannot initialise city generator.");
   return api;
  }
@@ -221,6 +225,9 @@ struct City{
    if(plants){
     auto start=(const Shrub*)raw(batch[7]);
     geo->bushes.assign(start,start+plants);
+    for(const auto& plant:geo->bushes){
+     if(!(plant.model>=0&&plant.model<varieties&&plant.model==int(plant.model)))throw std::runtime_error("Unknown garden model.");
+    }
    }
    if(geo->count)
     MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count);
@@ -251,6 +258,15 @@ struct City{
     g->sight.scan(ray,g->verts(),g->index(),g->count+g->panes);
     for(auto& shrub:g->bushes){
      if(shrub.h+shrub.y<=ray.lo.y||shrub.h<.91f)continue;
+     if(shrub.model>=20){
+      // The lower half is open on the small ornamental trees. Test
+      // the trunk separately so the camera can pass below the canopy.
+      float3 foot={shrub.x,shrub.y,shrub.z};
+      if(length_squared(foot-origin)>sq(shrub.r+shrub.h+ray.best))continue;
+      ray.edge(foot,foot+float3{0,shrub.h*.641f,0},ray.r+shrub.r*.082f);
+      ray.cap(foot+float3{0,shrub.h*.745f,0},ray.r+std::min(shrub.h*.221f,shrub.r*.704f));
+      continue;
+     }
      float3 p={shrub.x,shrub.y+shrub.h*.472f,shrub.z};
      if(length_squared(p-origin)<sq(shrub.r+shrub.h+ray.best))
       ray.cap(p,ray.r+std::min(shrub.h*.411f,shrub.r*.752f));

@@ -1,11 +1,36 @@
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {plantBed,shrubModel,gardenModels} from '../src/understory.js'
+import {plantBed,shrubModel,gardenModels,ornamentalStart} from '../src/understory.js'
+import {Batch,Frame} from '../src/mesh.js'
+import {gardenTree} from '../src/garden.js'
 import {setPrinter} from '../src/atlas.js'
 import {checkCell} from '../src/verify.js'
 import assert from 'node:assert/strict'
 setPrinter(()=>[0,0,1,1])
 let catalog=0
+const tree=new Batch(),at=new Frame(tree,18,814,Math.PI*.5,.41)
+tree.growth=[];tree.expandGarden=true
+const varieties=new Set()
+for(let j=0;j<320;j++){
+ const tall=j%2===0,thin=j%3===0,pink=thin?0xdd997b:0
+ const points=[]
+ for(let level of [1,2]){
+  tree.growth=[]
+  gardenTree(at,1,3,tall?4.1:3.1,1.512,0x475645,j+51.24,level,pink,thin)
+  assert.equal(tree.vi,0)
+  assert.equal(tree.growth.length,9)
+  const [x,y,z,r,h,c,m,a,f]=tree.growth
+  assert.equal(x,15);assert.equal(z,815);assert(Math.abs(y-.504)<1e-6)
+  assert(Number.isFinite(a));assert(m>=ornamentalStart&&Number.isInteger(m)&&m<gardenModels)
+  assert.equal(f,pink)
+  if(thin)assert(m>=26)
+  points.push(tree.growth)
+  varieties.add(m)
+ }
+ assert.deepEqual(points[0],points[1])
+}
+assert.equal(varieties.size,gardenModels-ornamentalStart)
+const leafCounts=[]
 for(let type=0;type<gardenModels;type++)for(let level=0;level<5;level++){
  const b=shrubModel(type,level)
  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
@@ -21,6 +46,17 @@ for(let type=0;type<gardenModels;type++)for(let level=0;level<5;level++){
  }
  assert(h>.589&&h<1.78&&r<1.814,[type,level,r,h].join(','))
  if(level>1)assert(n>1000)
+ if(type>=ornamentalStart){
+  assert.equal(n%6,0)
+  if(level>1)assert(n/6>(leafCounts[type]||0))
+  leafCounts[type]=n/6
+  let bark=0
+  for(let i=0;i<b.vi;i++){
+   if(b.n[4*i+3]===10)bark++
+   assert(Math.hypot(b.n[4*i],b.n[4*i+1],b.n[4*i+2])>118)
+  }
+  assert(bark>38)
+ }
  catalog+=b.ii/3
  assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
 }
@@ -51,5 +87,5 @@ for(let part of w.blocks.values()){
 }
 assert.equal(spots,d.shrub.length/3)
 assert(spots>60000)
-console.log({spots,wood,instances,catalog})
+console.log({spots,wood,instances,catalog,smallTrees:leafCounts.slice(ornamentalStart)})
 

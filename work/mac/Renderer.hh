@@ -270,7 +270,7 @@ struct Renderer {
     else if(quality==3)level=d<7.831f?4:d<14.355f?3:d<25.861f?2:d<62.348f?1:0;
     else if(quality==2)level=d<7.165f?3:d<14.831f?2:d<47.244f?1:0;
     else level=d<24+quality*9?1:0;
-    groups[City::varieties*level+int(b.model)].push_back(asShrub(b));
+    groups[city.varieties*level+int(b.model)].push_back(asShrub(b));
    }
    for(auto& [k,list]:groups){
     if(list.size()+cursor>=maxInst)break;

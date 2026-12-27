@@ -1,4 +1,4 @@
-import {cluster} from './understory.js'
+import {cluster,smallTree} from './understory.js'
 import {Frame,unit,add,up} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,cream,rail,coal,gold} from './palette.js'
 export const greens=[0x4d6a37,0x73913e,0x4a6334,0x617e3f,0x8f9833,0x587551,0x8e9447,0x486744]
@@ -76,8 +76,9 @@ export function mailbox(f,x,z,c,level=2){
 }
 // Multi-stem garden trees. Smaller than street trees, with broad, flat
 // sprays and gaps through which the house behind is still visible.
-export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0){
+export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0,sparse=false){
  if(!l)return
+ if(f.b.growth&&f.b.expandGarden)return smallTree(f,x,z,h,spread,tone,seed,blossom,sparse)
  const q=f.sub(x,z),b=f.b,R=rng(seed),S=rng(seed+10),dark=0x584437
  const lean=R.b(-.081,.081)*h
  const stem=(a,b,r,s)=>q.pipe(a,b,r,dark,M.BARK,s,l>1?6:4,false)
