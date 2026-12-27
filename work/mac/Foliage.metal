@@ -1,7 +1,18 @@
 // Layer pairs in the terrain array. Color & opacity are premultiplied.
 // The second layer stores the two normal components and a transmission mask.
 inline bool blade(int m){return m>=99&&m<=124;}
-inline int bladeLayer(int m){return 48+(m-99)*2;}
+// Layers 48…99 hold 26 pairs of scans. 100…147 hold 24 species
+// studies. Each pair is one integer material slot, with an extra bank
+// encoded by a constant even offset on U for the new botanical maps.
+inline int bladeOffset(int m,float2 st){
+ return m==99?clamp(int(floor(.5f*st.x+.18f)),0,24):0;
+}
+inline int bladeLayer(int m,int offset){
+ return offset?98+offset*2:48+(m-99)*2;
+}
+inline float2 bladeUV(float2 st,int offset){
+ return st-float2(float(offset*2),0);
+}
 constexpr sampler botanic(filter::linear,mip_filter::linear,address::clamp_to_edge,max_anisotropy(4));
 inline float3 leafSkin(texture2d_array<half> maps,int layer,float2 st,float3 p,float3 eye,
  thread float3& n,float3 hue,float3 leafColor,thread float& scatter){
@@ -38,7 +49,7 @@ inline float3 canopyShift(float3 p,float2 uv,int m,float time,float wind){
  float flutter=sin(3.773f*p.x+2.72f*p.z+time*5.912f)*.0113f;
  float crest=sin(s+time*.927f)*.103f+sin(time*1.793f+s*2.167f)*.048f;
  float3 delta=float3(crest,.024f*cos(s*3.197f+2.83f*time),crest*.342f);
- if(m!=125)delta+=float3(flutter,flutter*.781f,-flutter*.47f)*(uv.y+.27f*uv.x);
+ if(m!=125)delta+=float3(flutter,flutter*.781f,-flutter*.47f)*(uv.y+.27f*bladeUV(uv,bladeOffset(m,uv)).x);
  return delta*clamp(p.y*.079f,.25f,1.f)*wind;
 }
 

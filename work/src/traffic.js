@@ -249,7 +249,7 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ model(key,lv){return key>=70?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
  move(dt,time,px,pz){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.

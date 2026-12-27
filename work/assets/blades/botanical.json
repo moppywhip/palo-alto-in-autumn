@@ -1,0 +1,273 @@
+{
+  "origin": "Procedural. See assets/herbarium.mjs",
+  "stem": [
+    0.5,
+    0.016
+  ],
+  "maps": [
+    {
+      "id": 26,
+      "habit": "fan",
+      "aspect": 1.061,
+      "pigment": [
+        251,
+        202,
+        30
+      ],
+      "coverage": 0.366
+    },
+    {
+      "id": 27,
+      "habit": "fan",
+      "aspect": 1.061,
+      "pigment": [
+        229,
+        182,
+        45
+      ],
+      "coverage": 0.3548
+    },
+    {
+      "id": 28,
+      "habit": "fan",
+      "aspect": 1.061,
+      "pigment": [
+        220,
+        169,
+        49
+      ],
+      "coverage": 0.3936
+    },
+    {
+      "id": 29,
+      "habit": "star",
+      "aspect": 1.041,
+      "pigment": [
+        179,
+        81,
+        39
+      ],
+      "coverage": 0.2445
+    },
+    {
+      "id": 30,
+      "habit": "star",
+      "aspect": 1.041,
+      "pigment": [
+        207,
+        128,
+        32
+      ],
+      "coverage": 0.2341
+    },
+    {
+      "id": 31,
+      "habit": "star",
+      "aspect": 1.041,
+      "pigment": [
+        142,
+        57,
+        31
+      ],
+      "coverage": 0.2102
+    },
+    {
+      "id": 32,
+      "habit": "waxy",
+      "aspect": 0.549,
+      "pigment": [
+        86,
+        111,
+        52
+      ],
+      "coverage": 0.449
+    },
+    {
+      "id": 33,
+      "habit": "waxy",
+      "aspect": 0.549,
+      "pigment": [
+        112,
+        122,
+        63
+      ],
+      "coverage": 0.4889
+    },
+    {
+      "id": 34,
+      "habit": "lance",
+      "aspect": 0.249,
+      "pigment": [
+        115,
+        131,
+        102
+      ],
+      "coverage": 0.3453
+    },
+    {
+      "id": 35,
+      "habit": "lance",
+      "aspect": 0.249,
+      "pigment": [
+        96,
+        124,
+        91
+      ],
+      "coverage": 0.3357
+    },
+    {
+      "id": 36,
+      "habit": "paired",
+      "aspect": 0.734,
+      "pigment": [
+        213,
+        117,
+        47
+      ],
+      "coverage": 0.2504
+    },
+    {
+      "id": 37,
+      "habit": "paired",
+      "aspect": 0.734,
+      "pigment": [
+        199,
+        65,
+        28
+      ],
+      "coverage": 0.3029
+    },
+    {
+      "id": 38,
+      "habit": "oak",
+      "aspect": 0.668,
+      "pigment": [
+        81,
+        102,
+        43
+      ],
+      "coverage": 0.4491
+    },
+    {
+      "id": 39,
+      "habit": "oak",
+      "aspect": 0.668,
+      "pigment": [
+        99,
+        108,
+        44
+      ],
+      "coverage": 0.4909
+    },
+    {
+      "id": 40,
+      "habit": "lobed",
+      "aspect": 0.737,
+      "pigment": [
+        163,
+        75,
+        37
+      ],
+      "coverage": 0.381
+    },
+    {
+      "id": 41,
+      "habit": "lobed",
+      "aspect": 0.737,
+      "pigment": [
+        169,
+        107,
+        41
+      ],
+      "coverage": 0.4154
+    },
+    {
+      "id": 42,
+      "habit": "lobed",
+      "aspect": 0.737,
+      "pigment": [
+        123,
+        79,
+        44
+      ],
+      "coverage": 0.3538
+    },
+    {
+      "id": 43,
+      "habit": "oval",
+      "aspect": 0.584,
+      "pigment": [
+        84,
+        112,
+        37
+      ],
+      "coverage": 0.4151
+    },
+    {
+      "id": 44,
+      "habit": "oval",
+      "aspect": 0.584,
+      "pigment": [
+        115,
+        121,
+        67
+      ],
+      "coverage": 0.4021
+    },
+    {
+      "id": 45,
+      "habit": "leaflet",
+      "aspect": 0.299,
+      "pigment": [
+        211,
+        108,
+        33
+      ],
+      "coverage": 0.4899
+    },
+    {
+      "id": 46,
+      "habit": "leaflet",
+      "aspect": 0.299,
+      "pigment": [
+        177,
+        53,
+        32
+      ],
+      "coverage": 0.5333
+    },
+    {
+      "id": 47,
+      "habit": "shoot",
+      "aspect": 0.544,
+      "pigment": [
+        147,
+        89,
+        32
+      ],
+      "coverage": 0.2324
+    },
+    {
+      "id": 48,
+      "habit": "shoot",
+      "aspect": 0.544,
+      "pigment": [
+        136,
+        72,
+        28
+      ],
+      "coverage": 0.2342
+    },
+    {
+      "id": 49,
+      "habit": "waxy",
+      "aspect": 0.549,
+      "pigment": [
+        156,
+        87,
+        36
+      ],
+      "coverage": 0.4639
+    }
+  ]
+}

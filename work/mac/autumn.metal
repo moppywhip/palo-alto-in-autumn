@@ -212,7 +212,8 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
  int m=i.mat;
  if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
  if(blade(m)){
-  if(maps.sample(botanic,imageUV(i.uv),bladeLayer(m)).a<.339h)discard_fragment();
+  int bank=bladeOffset(m,i.uv);
+  if(maps.sample(botanic,bladeUV(imageUV(i.uv),bank),bladeLayer(m,bank)).a<.339h)discard_fragment();
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
@@ -260,7 +261,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base=float3(.333,.329,.35)*float3(maps.sample(tile,p.xz/6.2f,2).rgb)*1.257f;
   base*=1.f-.682f*pen;
  }else if(blade(m)){
-  int layer=bladeLayer(m);
+  int bank=bladeOffset(m,uv),layer=bladeLayer(m,bank);
+  uv=bladeUV(uv,bank);
   half4 paint=maps.sample(botanic,uv,layer);
   float cut=.367f+.244f*(dither(i.position.xy+f.shake.z*11.f)-.5f);
   if(float(paint.a)<cut)discard_fragment();
@@ -721,6 +723,42 @@ float shadowAt(float3 p,float3 n,float d,float incidence,bool canopy,float theta
  else if(factor>0)b=pcf(B,f.lightB,p+off*3.8f,f.texels.y,.000057f+.000108f*slope,theta);
  return mix(mix(a,b,factor),.616f,smoothstep(90.f,134.f,d));
 }
+// Folds in a leaf may stand just 5 mm above the ground, closer than the
+// bias on the street shadow map. At walking distance test the first 13 cm
+// of a sun ray against visible depth. Reject pixels outside the ground
+// footprint of the ray to prevent silhouettes projecting across the road.
+inline float2 closeRelief(float2 uv,float3 p,float z,float3 n,float theta,constant Frame& f,depth2d<float> depth){
+ float3 light=f.sun.xyz;
+ float2 v=float2(cos(theta),sin(theta));
+ float2 step=float2(.5,-.5)*(f.clip*float4(light,0)).xy;
+ float dw=dot(light,f.forward.xyz);
+ float3 origin=p-f.eyeTime.xyz;
+ float2 d=step-(uv-.5f)*dw;
+ float jitter=.48f*v.y+.5f,shadow=0;
+ float minHeight=max(.00184f,1.422f*z*f.viewRect.w);
+ float occ=0;
+ for(int j=0;j<10;j++){
+  float t=(float(j)+jitter)*.1f;
+  float len=.0024f+.128f*t*t;
+  float2 rayUV=uv+d*(len/(z+dw*len));
+  float hit=eyeZ(depth.sample(pointClamp,rayUV),f);
+  float gap=z+dw*len-hit;
+  float sense=smoothstep(minHeight,minHeight+.00371f,gap)*(1-smoothstep(.024f,.082f,gap));
+  shadow=max(shadow,sense);
+  // The much smaller second spiral also picks up mutual shading inside
+  // a pile on an already shaded path. Use actual texel centres for depth.
+  float radius=.041f*(.139f+.861f*t);
+  float2 xy=uv+v*(radius/z)*float2(.5625,1);
+  xy=(floor(xy*f.viewRect.xy)+.5f)*f.viewRect.zw;
+  float3 delta=viewRay(xy,f)*eyeZ(depth.sample(pointClamp,xy),f)-origin;
+  float r2=dot(delta,delta);
+  float a=saturate(dot(n,delta)*rsqrt(r2+.00001f)-.091f);
+  occ+=a*saturate(1-r2*133.33f);
+  v=float2(-.73737f*v.x-.67549f*v.y,.67549f*v.x-.73737f*v.y);
+ }
+ float fade=1-smoothstep(4.6f,9.f,z);
+ return float2(1-.919f*fade*shadow,1-fade*min(.526f,.139f*occ));
+}
 // Near-field obscurance. The sampling spiral changes phase per jittered frame.
 float contact(float2 uv,float3 ray,float z,float3 n,float theta,constant Frame& f,depth2d<float> depth){
  if(z>74)return 1;
@@ -1071,6 +1109,11 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
+  if(f.film.w>2.5f&&d2<9.f&&p.y<.46f&&n.y>.39f){
+   float2 relief=closeRelief(uv,p,z,n,theta,f,depth);
+   contactTerm*=relief.y;
+   shadow=min(shadow,relief.x);
+  }
   if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));

@@ -31,7 +31,11 @@ int main(){
       printf("Invalid vertex %d/%d seed %d material %d at %s normal %s\n",j,g->num,key,int(p.mat),vecString(p.pos()).UTF8String,vecString(p.norm()).UTF8String);
       return 7;
     }
-    if(p.mat>=99&&p.mat<=124)leaves++;
+    if(p.mat>=99&&p.mat<=124){
+     ++leaves;
+     int bank=p.mat==99?int(floorf(.5f*p.u+.18f)):0;
+     if(bank<0||bank>24||p.u<2*bank||p.u>2*bank+1||p.v<0||p.v>1)return 15;
+    }
    }
    for(int i=0;i<=CanopySteps::bins;i++){
     auto offset=g->detail->start[i],count=g->detail->size[i];
@@ -41,7 +45,7 @@ int main(){
    }
    tri+=g->count/3;models++;
   }
-  if(models!=45)return 10;
+  if(models!=57)return 10;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);

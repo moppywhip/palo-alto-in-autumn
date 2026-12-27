@@ -21,7 +21,7 @@ void main(){
  mat=int(info.w);
  if(mat==127){mat=8;}
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
- coord=uv;dye=pigment;
+ coord=uv;if((mat==33||mat==34)&&coord.x>1.5)coord.x-=floor(coord.x*.5+.18)*2.;dye=pigment;
  dye.a*=1.14865;
  vec4 P=vec4(position,1);
  vec3 N=info.xyz*(1./126.);

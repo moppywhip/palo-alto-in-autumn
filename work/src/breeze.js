@@ -3,15 +3,35 @@
 import {Batch,Frame,up,unit,add,mul,sub} from './mesh.js'
 import {M,pi,TAU,abs,cos,sin,hypot,rng,floor,min,max,clamp,smooth,mix,tint,blend} from './palette.js'
 import {treeHue} from './forest.js'
-export const leafCatalog=[12,13]
+import {identity} from './botany.js'
+import {bladeId,bladeBank,widthOf,lengthOf} from './leaf.js'
+// Own a small moving asset per outline. The asset IDs 14..63 are reserved
+// for trains and people. The material/UV banks match the sidewalk meshes.
+const air=[26,28,29,30,34,38,40,42,43,45,46,49,18,14,12,15]
+export const leafCatalog=[12,13,...air.map((_,j)=>70+j)]
+export function fallingShape(k,r){
+ const one=r()>.51?1:0
+ if(k===8)return 70+one
+ if(k===1)return 72+one
+ if(k===11)return 74
+ if(k===16)return 75
+ if(k===18)return 76+one
+ if(k===17)return 78
+ if(k===15)return 79+one
+ if(k===5)return 81
+ if(k===9||k===2||k===13||k===10||k===14)return 82+one
+ if(k===3)return 84+one
+ return 12+one
+}
 export function curl(shape,l){
  const b=new Batch(48),n=l===2?4:l?3:1
+ const index=shape<70?(shape===12?2:7):air[shape-70],bank=bladeBank(index),w=widthOf(index)
  b.space((n+1)*(n+1),n*n*6)
  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
   const u=i/n,v=j/n,a=u*2-1,d=v*2-1
   let y=.106*(a*a+.58*d*d)+.037*a*d
-  let p=[a*.5,y,.54*d],normal=unit(-a*.39,1,-d*.232)
-  let k=b.vert(p,normal,0xfff4dc,shape===12?101:106,u,v)
+  let p=[a*.5*w,y,.54*d],normal=unit(-a*.39,1,-d*.232)
+  let k=b.vert(p,normal,0xfff4dc,bladeId(index),u+bank,v)
   if(i&&j){b.idx(k-n-2,k-1,k);b.idx(k-n-2,k,k-n-1)}
  }
  return b
@@ -40,8 +60,9 @@ export class Breeze{
     for(let tree of rec){
      let [x,z,kind,h,r,diam,side]=tree
      if(hypot(x-px,z-pz)>52)continue
-     let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5
-     let n=oak?2:side===2?12:side===1?7:5
+     const species=identity(tree)
+     let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5||species===16||species===17||species===11
+     let n=oak?1:species===8?12:side===2?12:side===1||side===4?7:5
      for(let k=0;k<n;k++){
       let color=blend(base,a.pick(colors),oak?.765:a.b(.13,.606))
       let angle=a()*TAU,p=a.b(.22,.852)*r
@@ -49,7 +70,7 @@ export class Breeze{
       if(side===2)v=mix(v,z-.84*Math.sign(z),.217)
       let height=clamp(h*a.b(.343,.693),4.15,9.74),fall=height*a.b(1.1,1.775),cycle=fall*a.b(1.188,2.183)
       list.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
-       width:a.b(.121,.195),shape:a()<.76?12:13,color,bias:a.b(-.454,.72)})
+       width:lengthOf(species)*a.b(.723,1.126),shape:fallingShape(species,a),color,bias:a.b(-.454,.72)})
      }
     }
    }

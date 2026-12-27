@@ -3,8 +3,8 @@
 // rotation, in the shadow passes and on reflected branches, too.
 import {Batch,sub,mul,unit,add,normal,up,dist} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix,smooth} from './palette.js'
-export const forms=['plane','sweetgum','ash','oak','redwood','magnolia','maple','palm','ginkgo','elm','pear','eucalyptus','pine','birch','crape myrtle']
-export const boleWidths=[.241,.223,.245,.322,.364,.275,.204,.364,.205,.279,.206,.274,.263,.168,.154]
+export const forms=['plane','sweetgum','ash','oak','redwood','magnolia','maple','palm','ginkgo','elm','pear','eucalyptus','pine','birch','crape myrtle','Chinese pistache','live oak','camphor','red oak']
+export const boleWidths=[.241,.223,.245,.322,.364,.275,.204,.364,.205,.279,.206,.274,.263,.168,.154,.262,.314,.267,.253]
 const colors=[
  [0xd9a24d,0xffbe5e,0xd69c3e,0xc69351,0xcf8442,0xc08a39,0xa59a43,0xb1a54c],
  [0xc33319,0xd68225,0xcb4022,0xa63423,0xba541d,0xd66e20,0xd8a137,0xaa3826,0xafa032],
@@ -20,13 +20,33 @@ const colors=[
  [0x657651,0x637355,0x62755a,0x7f865b],
  [0x546a34,0x4e623d,0x4a5d37,0x657444],
  [0xd5bc46,0xe0c043,0xe0ad46,0xe7bc3f],
- [0xd89932,0xc3532b,0xb54624,0xd68835,0xcc4d24]
+ [0xd89932,0xc3532b,0xb54624,0xd68835,0xcc4d24],
+ [0xc1421a,0xc65b29,0xc3331d,0xcd8726,0xd5711f,0xa53d21,0xd88829],
+ [0x455b2c,0x626636,0x4a6232,0x6a7137,0x536232,0x5b6c38,0x546344],
+ [0x616d37,0x6d7b31,0x5d752f,0x638334,0x567434],
+ [0x96341f,0xa24827,0x9e5326,0x93432c,0x87432c,0x9d5a26,0xac7027]
 ]
+// A shape from an unregistered private lot carries no species label.
+// Override its broad habit only where the public inventory supports it.
+export function identity(t){
+ const recorded=t[9]
+ const type=t[8]?.[0]??t[2]
+ if(recorded){
+  if(type===1&&recorded.startsWith('Pistacia '))return 15
+  if(type===3){
+   if(/^Quercus (agrifolia|ilex|suber|virginiana)\b/.test(recorded))return 16
+   if(/^Quercus (rubra|palustris|shumardii|coccinea)\b/.test(recorded))return 18
+  }
+  if(type===5&&recorded.startsWith('Cinnamomum '))return 17
+ }
+ return type
+}
 export function treeHue(t){
  const [x,z,k,,,,sw,,shape]=t
- let type=shape?.[0]??k,a=rng(x*5.12+z*.36+603)
- if(!shape)return a.pick(autumn[k])
+ let type=identity(t),a=rng(x*5.12+z*.36+603)
+ if(!shape&&type<15)return a.pick(autumn[k])
  if(type===7)return a.pick(t[9]?.startsWith('Phoenix')?[0x5d7334,0x72783d,0x777f4c]:[0x647942,0x61754a,0x76864b])
+ if(type===5&&t[9]?.startsWith('Magnolia grandiflora'))return a.pick([0x4e602e,0x4f6539,0x556d3e,0x556230,0x506636,0x4e693a])
  if(type===3&&k===3)return a.pick([0x545e2e,0x656c34,0x757535,0x6b7137,0x536232,0x59652b])
  // Some private species are inferred only at the family level.
  if(sw!==1&&(type===6||type===10||type===14)&&k===5)return a.pick(colors[5])
@@ -36,6 +56,7 @@ export function plant(t,y){
  let [x,z,k,h,r,d,sw,,shape]=t
  let [kind,u,v,A,B,C,D]=shape||[k,0,0,0,0,0,0]
  let a=rng(x+z*100),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
+ kind=identity(t)
  if(kind===7)variant=t[9]?.startsWith('Phoenix')?2:t[9]?.startsWith('Trachycarpus')?1:0
  const R=r/6*(kind===0&&!shape?(sw===2?1.116:1.034):1)
  const H=shape?max(h,4.112):max(h,sw?(kind===4?10:7.75):6)
@@ -111,7 +132,11 @@ const habit=[
  [3.54,6.452,10,.318,.467],
  [3.76,7.655,11,.355,.324],
  [2.68,4.982,13,.409,.218],
- [2.137,4.253,10,.382,.297]
+ [2.137,4.253,10,.382,.297],
+ [2.179,3.612,12,.525,.377], // open, round-headed pistache
+ [2.477,3.763,11,.303,.582], // live oak
+ [2.778,3.428,14,.444,.426], // camphor
+ [3.067,4.483,12,.401,.291]  // northern red oak
 ]
 const barkColors=[
  [0x9a8973,0x867361,0x927c6d,0x948473],
@@ -119,14 +144,16 @@ const barkColors=[
  [0x54473c,0x504337,0x5d4939], [], [0x746455,0x695948,0x694f3d],
  [0x705647,0x7e6455], [], [0x756352,0x776653],
  [0x654e3d,0x584738], [0x645043,0x554139], [0xb6a28c,0xa5947a],
- [0x744935,0x795641], [0xc7ba9e,0xe4d9c8], [0xa47856,0x9c7d66,0xb18b66]
+ [0x744935,0x795641], [0xc7ba9e,0xe4d9c8], [0xa47856,0x9c7d66,0xb18b66],
+ [0x786254,0x79705f,0x765f4a], [0x504537,0x584942,0x58453e],
+ [0x685643,0x62543f,0x735f4b], [0x61584d,0x665243,0x706351]
 ]
 export function broadleaf(typ,seed,lod){
  const b=new Batch(4096),r=rng(seed+typ*71),rnd=rng(seed+501)
- const live=typ===3,plane=typ===0,elm=typ===9,birch=typ===13,pine=typ===12
+ const live=typ===3||typ===16,plane=typ===0,elm=typ===9,birch=typ===13,pine=typ===12
  const gum=typ===1,magnolia=typ===5,ginkgo=typ===8,pear=typ===10,myrtle=typ===14
- const wide=live||elm||typ===11||pine
- const frond=pine?M.PINE:live||magnolia||elm||birch||myrtle||typ===11||ginkgo?M.OAK:gum||typ===6||pear?M.ORANGE:M.LEAF
+ const wide=live||elm||typ===11||pine||typ===15||typ===17
+ const frond=pine?M.PINE:live||magnolia||elm||birch||myrtle||typ===11||ginkgo||typ===17||typ===18?M.OAK:gum||typ===6||typ===15||pear?M.ORANGE:M.LEAF
  const bark=plane||birch||myrtle||typ===11?M.PLANE:M.BARK
  const c=r.pick(barkColors[typ])
  let [first,lower,branches,belt,bend]=habit[typ]
@@ -245,7 +272,7 @@ export function broadleaf(typ,seed,lod){
   const v=clamp(p[1]/14),n=lod===0?2:lod===1?4:9
   const hdir=unit(p[0]*.85,p[1]-8.3,p[2]*.85)
   let sunlight=clamp((v-.314)*1.441+bias+.12)
-  let amber=live||magnolia||pine||typ===11||typ===13
+  let amber=live||magnolia||pine||typ===11||typ===13||typ===17
   let col=blend(amber?0xd0ddbb:0xe39464,amber?0xffffec:0xfffbe1,sunlight)
   let interior=clamp(.584+.327*v+hypot(p[0],p[2])*.046,.584,1.124)
   let twigs=rng(seed*465+j*737)

@@ -53,15 +53,21 @@ struct Orchard {
   }
  }
  int specimen(float age){
-  if(kind==0||kind==6||kind==1){
+  if(kind==8)return 26+int(unit()*3);
+  if(kind==1)return 29+int(unit()*3);
+  if(kind==5)return 32+int(unit()*2);
+  if(kind==11)return 34+int(unit()*2);
+  if(kind==15)return 36+int(unit()*2);
+  if(kind==16)return 38+int(unit()*2);
+  if(kind==18)return 40+int(unit()*3);
+  if(kind==17)return 43+int(unit()*2);
+  if(kind==0||kind==6){
    if(age<.12f)return 16+int(unit()*2);
    if(age>.884f)return 23+int(unit()*3);
    if(age>.739f)return 9+int(unit()*3);
    return int(unit()*9);
   }
   if(kind==3)return unit()<.771f?12+int(unit()*2):18+int(unit()*3);
-  if(kind==8)return 9+int(unit()*3);
-  if(kind==5||kind==11)return 18+int(unit()*3);
   if(kind==10||kind==14)return unit()<.54f?14+int(unit()*2):18+int(unit()*3);
   return age>.562f?21+int(unit()*2):18+int(unit()*3);
  }
@@ -70,21 +76,23 @@ struct Orchard {
  void blade(float3 root,float3 dir,float3 norm,float size,float age,float shade){
   static const float ox[]={.506,.528,.468,.520,.458,.534,.529,.619,.476,.679,.314,.313,.522,.412,.456,.648,.429,.428,.553,.509,.523,.67,.563,.629,.488,.448};
   static const float oy[]={.055,.057,.041,.061,.057,.035,.055,.049,.018,.063,.033,.008,.094,.154,.07,.008,.086,.008,.055,.055,.037,.064,.018,.051,.137,.063};
-  int j=specimen(age),m=99+j;
-  const float aspect=j<12||j==16||j==17?1.f:j<23?.667f:.5f;
-  size*=rand(.761f,1.19f)*(kind==0?1.091f:kind==5?1.085f:kind==1?.95f:kind==10?.819f:1.f);
+  static const float studies[]={1.061f,1.061f,1.061f,1.041f,1.041f,1.041f,.549f,.549f,.249f,.249f,.734f,.734f,.668f,.668f,.737f,.737f,.737f,.584f,.584f};
+  int j=specimen(age),m=j>=26?99:99+j;
+  const float extra=j>=26?2.f*(j-25):0;
+  const float aspect=j>=26?studies[j-26]:j<12||j==16||j==17?1.f:j<23?.667f:.5f;
+  size*=rand(.761f,1.19f)*(kind==0?1.091f:kind==5?1.204f:kind==1?.93f:kind==10?.819f:kind==15?1.644f:kind==17?.82f:kind==16?.657f:kind==8?.83f:kind==11?1.437f:1.f);
   float width=size*aspect*rand(.86f,1.127f);
   float3 axis=direction(dir);
   float3 side=direction(cross(axis,norm));
   float3 normal=cross(side,axis);
   const float fold=rand(-.372f,.489f);
   const float curl=rand(-.216f,.244f);
-  auto base=root-axis*(size*oy[j]);
+  auto base=root-axis*(size*(j>=26?.016f:oy[j]));
   auto i=uint32_t(v.size());
   auto dye=float3{1,1,1}*rand(.866f,1.f);
   for(int l=0;l<3;l++){
    float u=.5f*l;
-   float t=u-ox[j];
+   float t=u-(j>=26?.5f:ox[j]);u+=extra;
    float3 p=base+side*t*width+normal*(fold*std::abs(t)*width);
    float3 n=normal-side*(fold*(l-1));
    vert(p,direction(n-normal*.006f+axis*curl),u,0,dye,shade*.824f,m);
@@ -117,7 +125,7 @@ struct Orchard {
    float len=std::clamp(t.scale*.186f,.165f,.241f);
    float phase=rand(-.433f,.433f);
    float shade=std::clamp(brightness*rand(.851f,1.117f),.57f,1.142f);
-   int n=12+int(unit()*5);
+   int n=(kind==15?7:kind==16?18:kind==8?15:kind==5?11:12)+int(unit()*5);
    for(int j=0;j<n;j++){
     float p=(j+rand(.04f,.91f))/n;
     float k=.111f+.889f*p;

@@ -5,6 +5,7 @@ axes, species group and proximity. Never infer a private tree's exact ID.
 """
 from base import *
 from scipy.spatial import cKDTree
+import re
 
 genera=[
     {'Platanus'}, {'Pistacia','Liquidambar'}, {'Fraxinus','Tilia','Celtis','Ginkgo','Ulmus','Betula','Liriodendron'},
@@ -26,10 +27,17 @@ def annotate(w):
             X,Z,sp,h,c,d,n,l=rows[j]
             if t[6]==2 and (n!='UNIVERSITY AV' or Z*t[1]<0):continue
             if genera[k] and sp.split(' ')[0] not in genera[k]:continue
+            # Different historical plantings sometimes occupy the same
+            # coordinate. A 17-inch Ligustrum on Waverley, for example,
+            # shares its pin with 1- and 5-inch ginkgos. Prefer the record
+            # which belongs to the retained stem.
+            if k==5 and any(sp.split(' ')[0] in group for group in genera if group):continue
+            measured=re.match(r'\s*([0-9]+(?:\.[0-9]+)?)',d or '')
+            difference=abs(float(measured.group(1))*.0254-t[5]) if measured else .24
             dist=math.dist([X,Z],t[:2])
             if t[6]==1 and dist>2.977:continue
             if t[6]==2:dist=math.hypot(X-t[0],(Z-t[1])*.33)
-            cand.append((dist,i,j))
+            cand.append((dist+min(.614,difference*2.4),i,j))
     stems=set()
     lookup={};stats=Counter()
     for r,i,j in sorted(cand):
