@@ -26,7 +26,11 @@ import {lyttonBank,macarenaWalls,macarenaDine} from './laneMacarena.js'
 import {avenidas,avenidaWalls} from './laneCogswell.js'
 import {garage,garageWalls,garageGrade} from './laneGarage.js'
 import {rise,riseWalls} from './laneRise.js'
+import {florenceWest,cornerBlocks} from './laneFlorence.js'
+import {perry,perryWall} from './lanePerry.js'
 export const lanes={
+ 66867:perry,
+ ...florenceWest,
  66863:garage,
  66864:rise,
  51651:avenidas,
@@ -52,13 +56,14 @@ export const lanes={
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
 }
 export function laneWalls(g,r){
+ if(r[0]===66867)return perryWall(g)
  if(r[0]===66863)return garageWalls(g)
  if(r[0]===66864)return riseWalls(g)
  if(r[0]===51651)return avenidaWalls(g)
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)

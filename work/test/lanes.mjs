@@ -11,6 +11,12 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // The Lytton frontages, west walks of Florence and Waverley and behind 420 Florence
+ [197,-134.91,332,-134.91],
+ [211,-149.81,249,-149.81],
+ [249.86,-132,249.86,-50],
+ [333,-133,333,-50],
+ [216.16,-89.15,240.412,-89.15],
  // 445 Bryant. Cross to Florence at both ends and circulate to the rear.
  [179.912,-132.67,179.912,-44],
  [181,-133.521,226,-133.521],

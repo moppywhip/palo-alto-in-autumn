@@ -40,5 +40,19 @@ export function laneTrees(){
  // The southern peak was merged with its northern neighbour. Together
  // with the eastern tree these form the Memorial Grove of 1955.
  out.push([149.616,-92.666,4,36.796,6.574,1.269,3,0,[4,-5,-14,46,42,73,-12],'Sequoia sempervirens'])
+ // Tree wells missing from the avenue inventory. Sizes follow the
+ // individual ground-relative crowns. The dark tree beside 314 Lytton
+ // has the high split limbs and open needle clusters of a pine.
+ for(let [x,h,r,d,k=17] of [
+  [219.327,5.77,2.267,.243],[227.567,11.421,4.271,.477,12],
+  [235.112,8.936,3.453,.279],[242.339,5.01,1.794,.179,1],
+  [247.912,5.891,1.697,.193],[267.212,8.66,3.512,.346],
+  [276.967,7.688,3.331,.281],[293.777,4.311,1.715,.166],
+  [301.037,7.931,3.164,.281],[308.208,7.259,2.554,.242],
+  [317.617,7.985,2.836,.257],[325.511,6.624,2.126,.206]
+ ])out.push([x,-136.073,k===12?4:k===17?5:1,h,r,d,3,0,[k,11,-14,43,-19,38,23]])
+ for(let [x,h,r,d] of [[216.451,11.38,3.751,.34],[223.282,11.586,4.08,.411],
+  [232.217,11.47,3.81,.389],[239.674,12.619,4.093,.409]])
+  out.push([x,-148.839,5,h,r,d,3,0,[17,7,-4,-52,44,-29,-31]])
  return out
 }
