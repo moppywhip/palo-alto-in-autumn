@@ -1,3 +1,5 @@
+import {yummy} from './yummy.js'
+import {vizavoo,sprout} from './salon.js'
 import {altoBicycles} from './bicycles.js'
 import {shops261} from './university261.js'
 import {bank251} from './firstnational.js'
@@ -35,6 +37,9 @@ import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ if(id===59684)return vizavoo(b,record,level)
+ if(id===59685)return yummy(b,record,level)
+ if(id===59686)return sprout(b,record,level)
  if(id===59626)return altoBicycles(b,record,level)
  if(lytton[id])return lytton[id](b,record,level)
  if(hamilton[id])return hamilton[id](b,record,level)

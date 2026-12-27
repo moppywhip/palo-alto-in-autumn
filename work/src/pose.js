@@ -1,8 +1,9 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=512
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -71,6 +72,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let lean=bike?.019*q:-.037*run*b
  let turn=bike?.278:run?.195:.318
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
+ const receipt=action===collect?handoff(fract(time/42)*42):null
  let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
  const tap=.5+.5*sin(time*1.146+phase)
  // A complete dining gesture independently timed to each guest. The
@@ -83,6 +85,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   nod=-.347+.293*talking+.052*s
   hturn=.095*s+talking*sin(time*1.944)*.326
   yaw*=.461
+ }
+ if(receipt){
+  const v=receipt.reach
+  tilt=-.127-.285*v;nod=-.339-.087*v
+  hturn=.432*clamp((server[0]-receipt.x)*3,-1,1)*v+.14*sin(time*.414)
+  yaw=.082*v
  }
  if(action===browsing){
   tilt=-.174-.103*tap;nod=-.368-.083*tap
@@ -132,6 +140,13 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   if(action===browsing&&d>0)roll=.671-.186*tap
   let wristX=elbowX+.27*sin(lower),wristY=elbowY-.27*cos(lower),wristZ=elbowZ-.27*sin(roll)
   let hand=bike?.84:reach?1.541:lower*.903
+  if(receipt&&d>0){
+   const u=receipt.reach
+   wristX=mix(.238+.052*q,receipt.z-server[1]-.089,u)
+   wristY=mix(1.145+.025*s,receipt.y-.062,u)
+   wristZ=mix(.263+.073*s,server[0]-receipt.x+.025,u)
+   hand=1.514
+  }
   if(meal){
    // Arm lengths in the sagittal plane vary with the lateral reach.
    // Keep the hand wrapped around the handle when the tips touch the mouth.
@@ -152,7 +167,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     hand=1.285
     wristX=.312+.012*s;wristY=.859+.014*s;wristZ=-.193+.009*sin(s*4)
    }
-   elbowZ=Z+d*(.056+.023*bite)
+  }
+  if(meal||receipt&&d>0){
+   elbowZ=receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
    let first=.289*cos(spread),second=.27*cos(roll)
@@ -171,7 +188,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
-  if(meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.419)
+  if(meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
  if(bike){

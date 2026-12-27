@@ -1,4 +1,7 @@
 import {outdoor205} from './confections.js'
+import {queue170} from './yummy.js'
+import {barista} from './coffee.js'
+import {at174,at168} from './salon.js'
 import {bikes171} from './bicycles.js'
 import {shoppers171} from './outfitters.js'
 import {hanoiPeople} from './hanoi.js'
@@ -19,7 +22,7 @@ import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {noodleSeats} from './university326.js'
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -158,6 +161,32 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(1708)
+  queue170((q,x,z,a,p,k)=>{
+   at(q,x,z,a,[seated,talk,looking,browsing,coffee,phone,collect][p],k)
+   if(p>0){
+    const guest=this.patrons[this.patrons.length-1]
+    this.nav.disc(guest.x,guest.z,.227)
+   }
+  })
+  this.r=rng(1746)
+  {
+  const salon=at174(null,.16),sprout=at168(null,.162)
+  at(salon,-.386,-5.116,1.432,talk,25)
+  at(salon,-.066,-3.605,-1.741,looking,24)
+  at(salon,-2.051,-4.762,pi,seated,31)
+  at(salon,-1.364,-4.976,3.31,browsing,22)
+  at(salon,2.041,-7.058,0,seated,23)
+  at(salon,1.48,-7.411,.417,talk,30)
+  for(let [j,k,h] of [[0,23,29],[1,0,25],[2,31,0],[3,24,21],[4,26,27]]){
+   if(k)at(sprout,1.232,-4.616-j*2.299,.038,seated,k)
+   if(h)at(sprout,2.602,-4.616-j*2.299,pi+.03,seated,h)
+  }
+  at(sprout,-2.397,-4.711,.148,talk,46)
+  at(sprout,-2.281,-9.325,.48,browsing,44)
+  at(sprout,-.523,-4.104,3.351,looking,24)
+  at(sprout,-.229,-3.146,3.813,phone,36)
+  }
   this.r=rng(1712026)
   shoppers171(bikes171(null,.162),(q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[talk,browsing,browsing,talk,looking,seated][p],k,s)
@@ -534,7 +563,7 @@ export class Crowd{
   }
  }
  update(scene,px,pz,time,dt){
-  this.used=0
+  this.used=barista(this.joints,time)
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride>this.joints.length)return

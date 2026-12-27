@@ -153,7 +153,8 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
- if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
+ if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
+ else if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
  rustle(p,a.uv,m,f);
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
  o.drift=half2(0);
@@ -649,6 +650,20 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float shine=metallic*pow(saturate(dot(n,normalize(eye+float3(0,1,.013)))),12.f);
    ambient+=source*(gain*taper*ao+.72f*shine);
   }
+ }
+ // The recessed light strip and the row of downlights above 170.
+ if(p.x> -38.448f&&p.x< -32.294f&&p.y>.128f&&p.y<3.048f&&p.z>11.735f&&p.z<33.257f){
+  float x=p.x+35.76f;
+  float2 off=float2(-.347f-x,(.5f-fract((p.z-12.255f)/1.438f+.5f))*1.438f);
+  float3 source=normalize(float3(off.x,max(.18f,2.981f-p.y),off.y));
+  float spot=exp(-.846f*dot(off,off));
+  float wash=smoothstep(1.66f,2.74f,-x)*(.471f+.523f*height);
+  float3 cove=float3(1.21f,.96f,.617f)*wash;
+  float3 down=float3(.972f,.88f,.781f)*(.136f+.417f*spot)*saturate(.227f+dot(source,n));
+  float3 bar=float3(.29f,.314f,.371f)*smoothstep(.44f,1.49f,x)*saturate(.41f+n.y*.56f-n.x*.72f);
+  float gloss=(m==19?.397f:m==17?.304f:m==94||m==80?.149f:.036f);
+  float spec=pow(saturate(dot(n,normalize(source+eye))),38.f);
+  ambient+=ao*(cove+down+bar+float3(.059f,.044f,.042f))+float3(1.f,.94f,.87f)*gloss*spec;
  }
  // Spotlights in the bike shop pick out the display wall and repair bench.
  if(p.x> -34.831f&&p.x< -24.522f&&p.z< -11.967f&&p.z> -33.06f&&p.y<4.562f&&p.y>.13f){

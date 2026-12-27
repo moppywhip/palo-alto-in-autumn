@@ -1,3 +1,4 @@
+import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
@@ -50,6 +51,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===59685){walls170(this);continue}
    if(id===59626){walls171(this);continue}
    if(id===59625){walls185(this);continue}
    if(id===59681){walls180(this);continue}

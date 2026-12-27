@@ -144,4 +144,12 @@ b[59644][2:9]=[7.622,0,[115.88,-11.43,116.548,-11.43,116.548,-11.808,120.644,-11
 b[59681][2:9]=[10.506,0,[-9.16,64.8,-9.16,11.445,-24.4,11.445,
  -24.4,41.925,-31.95,41.925,-31.95,49.545,-43.36,49.545,-43.36,64.8],
  1,3.815,[0,1,7],"node"]
+# Next to Fraser the front parapets have different heights and share
+# party walls. All three storefronts occupy twenty-five-foot lots.
+for fid,left,right,back,roof,number in [
+ (59684,-24.4,-31.95,41.925,9.241,174),
+ (59685,-31.95,-39.57,49.545,7.051,170),
+ (59686,-39.57,-47.19,49.545,6.873,168)]:
+ b[fid][2:9]=[roof,0,[left,11.445,right,11.445,right,back,left,back],
+              0,3.815,[0,2],str(number)]
 save('world',data)
