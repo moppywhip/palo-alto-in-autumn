@@ -2,6 +2,7 @@
 #include "Reflections.hh"
 #include "Footfall.hh"
 #include "Meadow.hh"
+#include "Clouds.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -17,6 +18,7 @@ struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
  Footfall contacts;
  Meadow lawns;
+ Clouds clouds;
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows,glazing;Compute sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
@@ -61,6 +63,7 @@ struct Renderer {
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
   contacts.setup(dev);
   lawns.setup(dev,library);
+  clouds.setup(dev,library);
   art.setup(dev,queue,city.base);
   if(city.arboretum.empty())city.treeModels();
  }
@@ -171,6 +174,8 @@ struct Renderer {
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
   f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),history?std::clamp(time-previous.eyeTime.w,0.f,.12f):0.f};
+  float gust=breeze(time,wind,previous,frames!=0);
+  f.breeze={gust,history?previous.breeze.x:gust,0,0};
   f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
   f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
   f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,offset.x-previous.shake.x,offset.y-previous.shake.y};
@@ -383,6 +388,7 @@ struct Renderer {
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
+  clouds.prepare(e,mode);
   int frame=frames%2;
   if(quality>2){
    textures({depth,shadow[0],shadow[1],airLight});
@@ -402,10 +408,10 @@ struct Renderer {
   }
   Texture localField=art.volume;
   if(f.field.y>.5f){
-   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows});
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

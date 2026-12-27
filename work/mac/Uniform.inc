@@ -7,6 +7,7 @@ struct Frame {
  float4 viewRect,proj,texels,mood;
  float4 sunXY,film,field;
  float4 pastEye,shake,probe,probeGrid,walker;
+ float4 breeze; // current and previous wind clocks, seconds
 };
 struct Instance {
  float4 center; // position, width

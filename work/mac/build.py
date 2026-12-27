@@ -24,7 +24,7 @@ def stage(rebake):
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Skylight','Surface','Daylight','Film','Foliage','Meadow','Specular']:
+   for module in ['Gallery','Skylight','Surface','Daylight','Film','Foliage','Meadow','Specular','Clouds']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)

@@ -169,20 +169,20 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
 }
 inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
  if(m>=25&&m<=32){
-  float t=f.eyeTime.w*.85f;
+  float t=f.breeze.x*.85f;
   float phase=dot(p.xz,float2(.52,.32))+p.y*.54f;
   float off=sin(t+phase)*.115f+sin(2.31f*t+phase*2.2f)*.055f+sin(t*4.1f+phase*4.f)*.024f;
-  float str=clamp(p.y*.066f,.12f,1.f)*(.54f+.46f*uv.y)*f.mood.w;
+  float str=clamp(p.y*.066f,.12f,1.f)*(.54f+.46f*uv.y);
   p.xz+=float2(off,off*.36f)*str;
   p.y+=.034f*cos(phase*3.f+t*2.67f)*str;
  }
  if(m==126){
-  float angle=dot(p.xz,float2(.443,.912))+f.eyeTime.w*1.76f;
+  float angle=dot(p.xz,float2(.443,.912))+f.breeze.x*1.76f;
   float flutter=sin(angle)*.025f+.008f*sin(angle*2.9f+uv.x*.193f);
-  p.xz+=flutter*float2(.944,.473)*uv.y*uv.y*f.mood.w;
+  p.xz+=flutter*float2(.944,.473)*uv.y*uv.y;
  }
  if(m==15&&uv.x>=255.99f&&uv.x<259.f){
-  float x=uv.x-256.f,t=f.eyeTime.w;
+  float x=uv.x-256.f,t=f.breeze.x;
   float phase=5.1f*x-4.38f*t+uv.y*.514f;
   float gust=sin(phase)+.28f*sin(phase*2.83f+.182f*uv.y);
   p.xz+=x*float2(-.968f,.222f)*(gust*.069f+.064f*sin(t*1.846f));
@@ -263,15 +263,15 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  float3 flutter=0;
  if(ob.spin.w==1.f&&(blade(m)||m==125)){
   float3 rest=p;
-  p+=canopyShift(p,a.uv,m,f.eyeTime.w,f.mood.w);
-  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.eyeTime.w-f.shake.w,f.mood.w));
+  p+=canopyShift(p,a.uv,m,f.breeze.x,1.f);
+  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.breeze.y,1.f));
  }
  if(ob.spin.w==6.f){
   float3 rest=p;
-  float sway=smoothstep(.04f,.82f,a.p.y)*f.mood.w*.475f;
+  float sway=smoothstep(.04f,.82f,a.p.y)*.475f;
   int surface=blade(m)?m:125;
-  p+=canopyShift(rest,a.uv,surface,f.eyeTime.w,sway);
-  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.eyeTime.w-f.shake.w,sway));
+  p+=canopyShift(rest,a.uv,surface,f.breeze.x,sway);
+  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.breeze.y,sway));
  }
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
@@ -984,19 +984,14 @@ inline float3 air(float3 v,constant Frame& f){
  float3 base=mix(f.horizon.rgb,f.zenith.rgb,pow(h,.38f));
  return base+float3(1,.625,.29)*focus*f.day.r*(.25f+.16f*f.mood.y);
 }
-float3 skyColor(float3 ray,constant Frame& f){
+#include "Clouds.metal"
+float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
  float sun=saturate(dot(ray,f.sun.xyz));
- float3 sky=air(ray,f);
- float2 p=ray.xz*.699f/max(.04f,ray.y+.083f);
- p.x+=f.eyeTime.w*.0061f;
- float2 q=float2(p.x*.93f-p.y*.45f,p.x*.45f+p.y*.93f);
- q*=float2(.47f,1.2f);
- float vapor=noise(q)*.47f+noise(q*2.1f)*.252f+noise(q*5.35f)*.146f+noise(q*13.4f)*.075f+noise(q*32.7f)*.034f+noise(q*66.9f)*.017f;
- float cloud=smoothstep(.485f,.774f,vapor)*smoothstep(-.02f,.256f,ray.y);
- float3 mist=mix(float3(1.44,1.385,1.293),float3(.861,.342,.197),f.mood.x);
- sky=mix(sky,mist,cloud*.789f);
- float spread=pow(sun,47.f)*.763f+pow(sun,311.f)*1.27f+pow(sun,1781.f)*4.16f+smoothstep(.999916f,.999974f,sun)*22.f;
- sky+=float3(1,.737,.414)*spread*(1-f.mood.x*.97f)*(1.f-cloud*.77f);
+ float3 sky=cirrus(air(ray,f),ray,f.eyeTime.xyz,f);
+ float4 fog=cumulus(ray,f.eyeTime.xyz,clouds,f,false);
+ sky=sky*(1-fog.a)+fog.rgb;
+ float spread=pow(sun,41.f)*.48f+pow(sun,366.f)*1.12f+pow(sun,2301.f)*4.84f+smoothstep(.999977f,.999995f,sun)*27.f;
+ sky+=float3(1,.792,.544)*spread*(1-f.mood.x*.937f)*(1.f-fog.a*.954f);
  sky=mix(f.horizon.rgb,sky,smoothstep(-.092f,.035f,ray.y));
  // Low tree-covered foothills on the Peninsula side of the valley.
  float west=smoothstep(-.46f,.78f,-ray.x);
@@ -1441,14 +1436,14 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 }
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
- texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume){
+ texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
  auto hit=trace(origin,v,99.f,bvh,tris,f,maps,signs);
  if(hit.k<0){
   float horizon=smoothstep(-.114f,.182f,v.y);
-  float3 sky=mix(f.fog.rgb*.517f,air(v,f),horizon);
+  float3 sky=mix(f.fog.rgb*.517f,clouded(v,p,f,clouds),horizon);
   return mix(sky,back,smoothstep(58.f,96.f,dist));
  }
  device const Vertex *a=tris+hit.k;
@@ -1523,7 +1518,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
- texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],
+ texture3d<half> clouds [[texture(19)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -1532,7 +1528,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  uint2 surfaceGlass=windows.read(k).rg;
  uint pane=surfaceGlass.x;
  if(d<.0000001f){
-  shade=skyColor(dir,f);
+  shade=skyColor(dir,f,clouds);
   p=f.pastEye.xyz+un*z;
  }else{
   float4 c=float4(dye.read(k)),info=float4(shape.read(k));
@@ -1610,7 +1606,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 r=reflect(dir,face);
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
-   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds);
    if(m==16&&fract(info.w)>.25f){
     float cosTheta=saturate(dot(face,-dir));
     float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
@@ -1639,7 +1635,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 bounce=reflect(dir,face);
   float4 reused=0;
   if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
-  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);

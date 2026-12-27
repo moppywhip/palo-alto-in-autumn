@@ -51,8 +51,8 @@ vertex LawnOut grassVertex(uint id [[vertex_id]],uint tileIndex [[instance_id]],
  float w=(.00083f+.001227f*tip.y)*min(2.42f,.9f+l*.261f)*fade/projected;
  float t=k==4u?1.f:k>=2?.481f:0.f;
  float lean=(.318f+variation.x*.916f)*tall;
- float gust=sin(dot(coord,float2(.43,1.371))+f.eyeTime.w*2.11f);
- float2 wind=(.22f*.63f*tall*f.mood.w)*float2(gust,.314f*gust);
+ float gust=sin(dot(coord,float2(.43,1.371))+f.breeze.x*2.11f);
+ float2 wind=(.22f*.63f*tall)*float2(gust,.314f*gust);
  float2 flat=coord+axis*(.00884f+lean*t*(.169f+.831f*t))+t*wind;
  flat+=across*(.018f*kink*t+(k==4u?0.f:(k%2u==0u?-w:w)*(1.f-.57f*t)));
  float3 p=float3(flat.x,root.y+t*(1.331f-.331f*t)*tall,flat.y);
