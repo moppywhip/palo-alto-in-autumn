@@ -194,7 +194,7 @@ function sillRamp(q,l,w,down){
  }
 }
 function blockPanel(q,w,b,t,l,c=rust){
- q.box(0,(b+t)/2,0,w,t-b,.24,c,M.SPLITFACE)
+ q.box(0,(b+t)/2,0,w,t-b,.24,c,M.STUCCO)
  if(l){
   for(let i=0,n=ceil(w/.461);i<=n;i++)q.front(w*(i/n-.5),(b+t)/2,.126,.019,t-b,tint(c,.534))
   if(l===2)for(let y=b+.311;y<t;y+=.316)q.front(0,y,.127,w,.014,tint(c,.599))
@@ -290,5 +290,204 @@ export function ventureWall(g){
  const f=side(null,g.city.b.find(r=>r[0]===59715))
  g.rect(f,f.len*.375+2.374,.443,7.231,.943,.078)
  for(let [x,w] of dockPlants)g.rect(f,x,.289,w,.654,.071)
+}
+
+
+function blankGlazing(q,l){
+ const w=q.w
+ room(q,w,4.359,5.364,0x7c756b,0x9a8e7d,0xd3cbba,.369)
+ q.box(0,2.339,-4.456,w-.021,3.991,.099,0x594f47,M.FABRIC)
+ const B=1.086,ww=w/2-B
+ entry(q,0,0,B*2,4.262,lead,l,'',true,2.608,.379,true)
+ for(let s of sides){
+  let k=s*(w/2-ww/2)
+  glazing(q,k,ww,.394,4.23,2,lead,l,.014,2.623,.068,.749)
+  q.front(k,1.709,-.091,ww-.086,2.649,0xb5ab99,M.FABRIC)
+  q.box(k,3.298,-.544,ww,1.904,.141,0x6b5e52,M.FABRIC)
+  for(let i=-1;i<=1;i++){
+   q.box(k+ww*i*.499,2.381,.029,.063,3.885,.092,lead,M.METAL)
+   if(l===2)q.box(k+ww*i*.498,1.333,.049,.051,.975,.097,silver,M.CHROME)
+  }
+ }
+ q.flat(0,.385,.446,w,.967,0xa89980,M.CONCRETE)
+ q.box(0,.213,.893,w,.343,.16,0x9f9586,M.STONE)
+}
+export function formerBranch(b,r,l){
+ const h=5.377
+ shell(b,[r[0],r[1],h,r[3],r[4]],l,cement,M.STUCCO,'N')
+ const f=side(b,r),w=f.len,L=4.41
+ const [left,center,right]=openings(f,w,0,h,0xd5b899,M.STUCCO,[
+  [.285,L,.174,4.259,.366],
+  [L+.422,w-L-.422,.289,4.292,.906],
+  [w-L,w-.288,.167,4.259,.366]])
+ f.box(w/2,h+.027,-.121,w+.079,.082,.337,asphalt,M.METAL)
+ f.box(w/2,4.996,-.013,w+.021,.489,.171,0xe1c8ad,M.STUCCO)
+ for(let [j,q] of [left,right].entries()){
+  q.box(0,3.945,.078,q.w,.736,.229,cement,M.STUCCO)
+  const s=j?1:-1
+  blockPanel(q.sub(s*.226,.048),q.w-.466,.176,3.528,l,0xbb7650)
+  pane(q,-s*(q.w/2-.206),.388,.177,3.561,1,lead,23,l,.153,2.333,.038,0x747469)
+  for(let v of sides)q.box(v*(q.w/2-.316),3.923,.233,.116,.279,.102,bronze,M.METAL)
+ }
+ blankGlazing(center,l)
+ sign(f,L+.213,3.86,.028,.376,.183,'567',paper,'Sans',579,4)
+ sillRamp(f.sub(w/2,0),l,7.013,-1)
+ f.box(w/2,4.218,-.506,center.w,.148,.769,cement,M.STUCCO)
+ for(let i=0;i<4;i++){
+  let u=w*.5+center.w*((i+.5)/4-.5)
+  f.box(u,4.132,-.498,center.w/4-.117,.047,.703,0xe7d7b8,M.FABRIC)
+  if(l===2)f.pole(u,-.6,4.059,.049,.051,0xffdfa4,M.GLOW,.069,7)
+ }
+ for(let [x,k] of [[1.538,2.531],[14.563,3.206]])planting(f.sub(x,0),k,l,x+567)
+}
+export function branchWall(g){
+ let f=side(null,g.city.b.find(r=>r[0]===59717))
+ g.rect(f,f.len/2-2.29,.433,7.17,.949,.084)
+ g.rect(f,1.536,.281,2.595,.711,.07)
+ g.rect(f,14.553,.29,3.142,.716,.069)
+}
+
+
+function brassStrip(f,l,w,panels){
+ const total=panels.reduce((a,v)=>a+Math.abs(v),0)
+ let x=0,k=0
+ f.box(w/2,3.678,-.14,w+.047,.953,.704,ecru,M.STUCCO)
+ f.box(w/2,4.171,-.174,w+.077,.098,.817,asphalt,M.METAL)
+ f.box(w/2,.186,-.291,w+.012,.247,.452,lead,M.STONE)
+ for(let p of panels){
+  const W=Math.abs(p)*w/total,q=f.sub(x+W/2,-.137)
+  if(p>0){
+   const n=ceil(W/1.734)
+   pane(q,0,W-.043,.297,3.153,n,lead,23,l,.043,1.633,.055,0x797361)
+   q.front(0,2.415,.067,W-.074,1.394,k%2?0xbebcb2:0xd3c4b1,M.BLINDS)
+   if(l===2)q.box(0,.284,.083,W,.068,.219,0x777268,M.METAL)
+  }else{
+   const N=round(W/.843)
+   const c=tint(0xac5f40,[.919,.971,1.02][k%3])
+   q.box(0,1.729,-.04,W-.056,2.936,.157,c,M.STUCCO)
+   if(l){
+    for(let i=0;i<=N;i++){
+     const X=W*(i/N-.5)
+     if(i>0&&i<N)q.front(X,1.734,.042,.016,2.911,0x70402d)
+     if(l===2)for(let j=0;j<4;j++)q.disk(X+(i===N?-.056:.058),.492+j*.817,.045,.016,.017,0x744839,M.METAL,6)
+    }
+    q.front(0,1.694,.043,W-.038,.018,0x6e4036)
+   }
+   k++
+  }
+  f.box(x,1.698,-.041,.061,3.041,.174,lead,M.METAL)
+  x+=W
+ }
+ f.box(w,1.698,-.048,.076,3.049,.176,lead,M.METAL)
+}
+function cbMonogram(){
+ return pic('eastcbmonogram',121,123,(g,w,h)=>{
+  g.lineWidth=9;g.strokeStyle='#fefeff'
+  g.beginPath();g.arc(53,55,39,.66,5.35);g.stroke()
+  g.lineWidth=8
+  g.beginPath();g.moveTo(52,52);g.lineTo(52,111);g.lineTo(79,111)
+  g.bezierCurveTo(114,111,105,82,83,82)
+  g.bezierCurveTo(106,82,106,52,79,52)
+  g.lineTo(52,52);g.moveTo(67,82);g.lineTo(83,82);g.stroke()
+  g.beginPath()
+  for(let j=0;j<10;j++){
+   const a=-pi/2+j*pi/5,r=j%2===0?19:8
+   g.lineTo(97+r*cos(a),23+r*sin(a))
+  }
+  g.closePath();g.fillStyle='#ffffff';g.fill()
+ })
+}
+function cbPanel(q,flat=false){
+ const navy=0x1b3f83
+ if(flat){
+  q.box(0,3.307,.042,1.186,1.691,.115,navy,M.METAL)
+  sign(q,0,3.609,.108,.667,.677,cbMonogram(),paper,'Sans',623,2,true)
+  for(let [i,label] of ['COLDWELL','BANKER','REALTY'].entries())sign(q,0,3.079-.196*i,.111,1.071,.148,label,paper,'Sans',673,2,true)
+ }else{
+  q.box(0,3.591,.058,4.503,.868,.136,navy,M.METAL)
+  sign(q,-1.778,3.604,.137,.602,.633,cbMonogram(),paper,'Sans',673,2,true)
+  sign(q,.412,3.768,.134,3.252,.261,'COLDWELL BANKER',paper,'Sans',702,1,true)
+  sign(q,.412,3.433,.139,1.274,.246,'REALTY',paper,'Sans',668,2,true)
+ }
+}
+export function westOffice(b,r,l){
+ shell(b,[r[0],r[1],4.173,r[3],r[4]],l,cement,M.STUCCO,'N')
+ const f=side(b,r)
+ brassStrip(f,l,f.len+.524,[.614,-3.818,1.293,-.817])
+ f.box(.107,1.685,0,.248,3.11,.174,cement,M.STONE)
+ planting(f.sub(f.len/2,0),f.len,l,579)
+}
+function cornerEntry(f,l){
+ let W=f.len
+ const q=f.sub(W/2,0)
+ q.box(0,3.748,1.557,W,.943,3.359,ecru,M.STUCCO)
+ q.box(0,4.224,1.508,W,.104,3.476,asphalt,M.METAL)
+ q.box(0,3.245,1.553,W,.132,3.408,0xb39c7d,M.CONCRETE)
+ cbPanel(q.sub(.005,3.222))
+ for(let j=0;j<3;j++)q.pole(-1.507+1.451*j,1.837,3.13,.078,.121,paper,M.GLOW,.142,10)
+ room(q,4.709,3.231,5.74,0x927e6e,0xad9582,paper)
+ entry(q,-.827,.003,2.153,3.223,lead,l,'581',true,2.486,.158,true)
+ glazing(q,-2.291,.752,.154,3.242,1,lead,l,.008,2.49,.061,.542)
+ glazing(q,.596,.713,.154,3.24,1,lead,l,.006,2.49,.061,.542)
+ q.box(1.821,1.699,0,1.723,3.081,.281,rust,M.STUCCO)
+ q.box(1.95,1.715,1.541,1.452,3.1,3.166,rust,M.STUCCO)
+ q.box(1.176,1.724,1.622,.063,3.162,3.196,lead,M.METAL)
+ counter(q.sub(-.38,-3.347),3.466,1.179,.725,0xa5764f,0xe1cbaa,M.PLANK)
+ tablet(q,-.35,-3.383,1.211,l)
+ q.box(-.103,2.026,-5.519,4.495,2.657,.109,0x203973,M.MATTE)
+ sign(q,-.106,2.022,-5.459,1.486,1.496,cbMonogram(),paper,'Sans',650,1,true)
+ if(l)tracklights(q,0,-1.489,3.058,3.941,4,l)
+ q.flat(-.491,.163,2.183,4.481,4.44,0xd5c3ab,M.TRAVERTINE)
+ q.box(1.826,.212,3.754,1.833,.147,1.241,0x664831,M.SOIL)
+ const R=rng(581)
+ if(l)for(let i=0;i<4;i++)bush(q,1.282+i*.346,.225,3.589,.522,R.b(.773,1.542),0x617c43,R,l)
+}
+function webScreen(f,l){
+ const w=f.len,c=0x514944
+ f.box(w*.5,2.103,-.099,w,4.203,.205,c,M.STUCCO)
+ f.box(w*.5,4.224,-.062,w,.087,.284,0x3a3836,M.METAL)
+ cbPanel(f.sub(1.743,.018),true)
+ if(l){
+  for(let i=1;i<8;i++){
+   let x=w*i/8
+   f.front(x,2.062,.012,.016,4.095,0x312b27)
+  }
+  f.front(w/2,2.331,.013,w,.017,0x352f2b)
+ }
+ const R=rng(581.55)
+ f.flat(w/2,.159,.412,w,.875,0x70553a,M.SOIL)
+ if(l)for(let i=0;i<22;i++){
+  let x=w*(i+.5)/22
+  tuft(f,x,.197,.505,.54,.51,0x8b9759,R)
+  bush(f,x,.18,.454,.522,i%6===0?1.831:.713,0x587147,R,l)
+ }
+}
+export function realtor(b,r,l){
+ b.poly([r[4]],4.183,asphalt,M.GRAVEL)
+ const f=side(b,r)
+ brassStrip(f,l,f.len,[2.321,-1.796,.954,-1.474,.945,-1.383,.901,-2.182,2.341])
+ const z=side(b,r,5)
+ pane(z,z.len/2,z.len,.187,3.283,3,lead,23,l,.014,1.712,.062,0x8c837e)
+ z.box(z.len/2,3.71,-.054,z.len+.024,.956,.253,ecru,M.STUCCO)
+ cornerEntry(side(b,r,0),l)
+ webScreen(side(b,r,1),l)
+ for(let i of [2,3]){
+  let v=side(b,r,i)
+  v.front(v.len/2,2.09,-.012,v.len+.019,4.206,0x897562,M.STUCCO)
+  if(i===2)door(v,v.len*.293,0,1.073,2.533,0x514544,l,'',false,41)
+ }
+ let u=f.len*.486
+ planting(f.sub(u,0),f.len-1.018,l,581.513)
+ let R=rng(581.118)
+ if(l)for(let i of [2.5,3.2,3.9,6.21,7.13,7.57,10.212,10.752,11.6,12.127,12.571])bush(f,i,.219,.28,.375,R.b(1.022,1.689),0x647b41,R,l)
+}
+export function realtorWall(g){
+ const a=side(null,g.city.b.find(r=>r[0]===59716))
+ const r=g.city.b.find(r=>r[0]===57884)
+ const f=side(null,r),e=side(null,r,0),w=side(null,r,1)
+ g.rect(a,a.len/2,.314,a.len,.674,.065)
+ g.rect(f,f.len*.486,.314,f.len-1.018,.674,.065)
+ g.rect(e,e.len/2+1.863,2.064,1.634,4.171,.078)
+ g.rect(w,w.len/2,.354,w.len,.863,.064)
 }
 
