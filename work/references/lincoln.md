@@ -41,3 +41,10 @@ The [2024 sale gallery](https://www.bhhs.com/homes-for-sale/ca/179189-lincoln-av
 
 The narrow old blue door on Lincoln, the individual planters, grey shingle siding, gable flower box, red French doors under the taller brown gable, octagonal light, open gate, broad old pergola and garden in the middle are modeled in three dimensions. The number and profiles of the rafters, exact trim and paint, portions of the roofs and yard under the trees, equipment and obscured windows are inferred. Planting is shown in autumn. A separate pole with two covered guys stands in the Emerson grass strip near the stop sign. The two sets of utility spans follow the visible lines, with attachment heights and sag estimated.
 
+
+## 1090 Emerson
+
+The [PAST street index](https://www.pastheritage.org/HousePixLists/PixListE.html) dates the home to 1908 and records a 1999 preservation award. The [neighboring sale gallery](https://www.bhhs.com/homes-for-sale/ca/179189-lincoln-avenue-palo-alto-94301/pid-383621400) shows the narrow front hip, a wider hip to the rear and the intersection with the shorter gabled building on the alley. The two stepped groups of dark solar modules, skylights, color of the rear siding, rear doors, garden deck, round trampoline, white pickets and taller side fence all follow those overhead pictures.
+
+The dormer, porch opening and garden plan follow the laser cross sections. The main roof's six planes alone fit the 4,462 class 6 returns in the eaves to a median absolute height residual of 26 mm. This statistic measures agreement with the 2020 data used for the fit. Absolute accuracy remains unknown. The dormer is a separate volume. The front elevation was largely hidden in the references, so joinery, porch details, siding, garden colors, door placement, alley-facing garage doors and the precise step layout are approximations.
+

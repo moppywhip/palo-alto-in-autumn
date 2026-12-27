@@ -60,8 +60,19 @@ export function cedarFence(f,w,h,l,nav,wood=0x774831,slot=.358){
   let tone=tint(wood,r.b(.825,1.175))
   f.box(x,h-slot*.5-.005,0,.051,slot+.029,.06,tone,M.PLANK)
   if(l===2){
-   f.box(x,top*.5+.097,0,d-.007,top,.089+r()*.019,tone,M.PLANK)
-   for(let y of [.301,top-.032])f.box(x,y,.057,.011,.011,.008,ink,M.METAL)
+   // Terminate boards under the thicker posts. A plank edge too
+   // close to the side of a post can sparkle when viewed edge-on.
+   const depth=.089+r()*.019
+   const p=w*(round((x/w+.5)*post)/post-.5)
+   let a=x-d*.5+.0035,b=x+d*.5-.0035
+   if(abs(x-p)<d*.5+.071){
+    if(x<p)b=min(b,p-.062)
+    else a=max(a,p+.062)
+   }
+   if(b-a<.017)continue
+   const mid=(a+b)*.5
+   f.box(mid,top*.5+.097,0,b-a,top,depth,tone,M.PLANK)
+   for(let y of [.301,top-.032])f.box(mid,y,depth*.5+.002,.011,.011,.008,ink,M.METAL)
   }
  }
 }

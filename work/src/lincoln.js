@@ -16,8 +16,9 @@ import {southHomes,lincolnSouth} from './lincolnSouth.js'
 import {ramonaHomes,lincolnRamona} from './lincolnRamona.js'
 import {emersonTurn,emersonYards} from './lincolnEmerson.js'
 import {spanishHomes,courtyardLot} from './lincolnSpanish.js'
+import {hipHomes} from './lincolnHip.js'
 import {pair,pairGarden} from './lincolnPair.js'
-export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair}
+export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair,...hipHomes}
 export function lincolnBlock(data){
  if(data.lincoln)return
  data.lincoln=true
