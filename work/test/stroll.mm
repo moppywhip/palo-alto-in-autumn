@@ -1,0 +1,74 @@
+// Motion test, including streaming, shadow refresh and BVH updates. Render
+// at a fixed simulation step without vsync or presentation. Keep two frames
+// in flight, as distinct from the individually timed still renders.
+#include "../mac/Renderer.hh"
+#include <cmath>
+#include <numeric>
+static void report(const char* phase,vector<double> samples){
+ auto n=samples.size();std::sort(samples.begin(),samples.end());
+ double mean=std::accumulate(samples.begin(),samples.end(),0.)/n;
+ int late=0;for(auto d:samples)if(d>1000./60)late++;
+ printf(" %s mean %.2f ms p50 %.2f p95 %.2f p99 %.2f peak %.2f late %d/%zu\n",phase,mean,samples[n/2],samples[(95*n)/100],samples[(99*n)/100],samples.back(),late,n);
+}
+static constexpr struct Walk{const char* name;float x,z,a,b;int flags;} spots[]={
+ {"Theatre",36.22f,-10.21f,.002f,.148f,0},
+ {"Emerson",8.72f,32.f,1.572f,.08f,0},
+ {"Professorville",162.97f,723.8f,1.571f,.112f,1},
+ {"Paly",-460.65f,864.2f,1.739f,.153f,1}
+};
+int main(int argc,char** argv){
+ @autoreleasepool{try{
+  int w=argc>1?atoi(argv[1]):3024,h=argc>2?atoi(argv[2]):1986,frames=argc>3?std::max(3,atoi(argv[3])):260;
+  auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
+  City c(d,@"build/ready");Renderer r(d,c);
+  r.setQuality(argc>4?atoi(argv[4]):3);
+  Texture target=texture(d,@"Moving view",w,h,Screen);
+  printf("%s, %d × %d, quality %d\n",d.name.UTF8String,w,h,r.quality);
+  for(auto& walk:spots){@autoreleasepool{
+   c.view(walk.x,walk.z,walk.a,walk.b);r.invalidate();
+   float3 p=c.p.pos();
+   float now=5.251f;
+   int pending=argc>5?std::clamp(atoi(argv[5]),1,3):2;
+   vector<Cmd> queue(pending,nil);
+   vector<double> gpu,cpu,intervals,overlaps;
+   double lastEnd=0;
+   auto complete=[&](Cmd cmd){
+    [cmd waitUntilCompleted];
+    if(cmd.error)fail(cmd.error.localizedDescription);
+    if(lastEnd>0){
+     intervals.push_back((cmd.GPUEndTime-lastEnd)*1000.);
+     overlaps.push_back((lastEnd-cmd.GPUStartTime)*1000.);
+    }
+    lastEnd=cmd.GPUEndTime;
+    gpu.push_back((cmd.GPUEndTime-cmd.GPUStartTime)*1000.);
+   };
+   double begin=0;
+   for(int i=-14;i<frames;i++){@autoreleasepool{
+    int j=i<0?0:i%pending;
+    if(queue[j])complete(queue[j]);
+    double t=seconds();
+    if(i>=0){
+     if(i==0)begin=t;
+     now+=1.f/60;
+     // Track forward, glance over to the shop windows and then look ahead.
+     float turn=i>48&&i<182?-.017f*cosf(float(i-49)/132.f*float(M_PI)):0.f;
+     c.tick(1.f/60,0,1,turn,0,walk.flags);
+    }
+    auto cmd=[r.queue commandBuffer];
+    r.render(cmd,target,now);
+    [cmd commit];
+    if(i>=0){cpu.push_back(1000*(seconds()-t));queue[j]=cmd;}
+    else{
+     [cmd waitUntilCompleted];
+     if(cmd.error)fail(cmd.error.localizedDescription);
+     if(!c.threaded)c.async();
+    }
+   }}
+   for(int i=0;i<pending;i++)complete(queue[(i+frames)%pending]);
+   printf("%s %.1f m simulated, %.1f frames/s off screen, %.2f GB allocated\n",walk.name,length(p-c.p.pos()),frames/(seconds()-begin),d.currentAllocatedSize*1.e-9);
+   report("CPU",cpu);report("GPU",gpu);report("GPU end spacing",intervals);report("in flight overlap",overlaps);fflush(stdout);
+   if(gpu.size()!=size_t(frames))return 4;
+  }}
+  return 0;
+ }catch(const std::exception& e){fprintf(stderr,"Motion test failed: %s\n",e.what());return 1;}}
+}

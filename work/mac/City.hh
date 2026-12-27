@@ -240,7 +240,7 @@ struct City{
    for(size_t i=0;i<cells.size();i++){
     auto& c=cells[i];float d=hypotf(c.x-p.x,c.z-p.z)-c.extra;
     if(d>distance){c.preferred=-1;continue;}
-    int level=d<(quality==2?105:quality==1?78:56)?2:d<(quality==2?182:quality==1?143:111)?1:0;
+    int level=d<(quality>2?127:quality==2?105:quality==1?78:56)?2:d<(quality>2?215:quality==2?182:quality==1?143:111)?1:0;
     c.preferred=level;
     if(c.geo[level]||c.pending[level])continue;
     c.pending[level]=true;needs.push_back({d,{i,level}});

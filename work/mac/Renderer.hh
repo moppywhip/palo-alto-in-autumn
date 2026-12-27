@@ -16,8 +16,9 @@ struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
  Footfall contacts;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows,glazing;Compute illuminate,accumulate,glow,diffuse,present;
+ Pipeline geometry,shadows,glazing;Compute sunlight,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
+ Texture airLight,incoming[2],localShape[2],filtered[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
@@ -39,6 +40,8 @@ struct Renderer {
   geometry=pipeline(d,library,@"surface",@"material",false);
   glazing=pipeline(d,library,@"surface",@"shopGlass",false);
   shadows=pipeline(d,library,@"shadowMap",@"cutout",true);
+  sunlight=program(d,library,@"sunlight");
+  sampleLight=program(d,library,@"sampleLight");filterLight=program(d,library,@"filterLight");
   illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
   glow=program(d,library,@"glow");diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
   auto ds=[MTLDepthStencilDescriptor new];ds.depthWriteEnabled=YES;
@@ -69,15 +72,21 @@ struct Renderer {
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
   windows=texture(dev,@"Display glass",w,h,MTLPixelFormatRG32Uint,Target);
-  int live=quality==2?2048:1280;
+  airLight=texture(dev,@"Atmosphere",quality>2?(w+3)/4:1,quality>2?(h+3)/4:1);
+  int live=quality>2?3072:quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
   hdr=texture(dev,@"Radiance",w,h);
   for(int i=0;i<2;i++){
+   int scale=3;
+   int gw=quality>2?(w+scale-1)/scale:1,gh=quality>2?(h+scale-1)/scale:1;
+   incoming[i]=texture(dev,@"Indirect light",gw,gh);
+   localShape[i]=texture(dev,@"Indirect normals",gw,gh);
+   filtered[i]=texture(dev,@"Denoised bounce",gw,gh);
    taa[i]=texture(dev,@"History",w,h);
    bloom[i]=texture(dev,@"Soft light",(w+3)/4,(h+3)/4);
    if(!shadow[i]){
-    int s=quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
+    int s=quality>2?(i?4096:6144):quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
     shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
    }
   }
@@ -90,7 +99,7 @@ struct Renderer {
   bool moved=length(p-loadCenter)>4.25f;
   bool cut=length(p-loadCenter)>91.f||force;
   if(moved||cut){
-   city.load(quality==2?321:quality==1?284:250,quality,cut);
+   city.load(quality>2?385:quality==2?321:quality==1?284:250,quality,cut);
    loadCenter=p;
    if(cut)history=false;
   }
@@ -110,7 +119,7 @@ struct Renderer {
   if(cut||(needsRays&&length(p-rays.last)>15.f&&!rays.inFlight)){
    vector<Source> stuff;
    if(needsRays){
-    float range=quality==2?100.f:74.f;
+    float range=quality>=2?100.f:74.f;
     for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
     for(auto& a:city.parked){
      float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
@@ -119,7 +128,7 @@ struct Renderer {
     for(auto& tr:city.trees){
      float d=hypotf(p.x-tr.x,p.z-tr.z);
      if(d>range)continue;
-     int lod=d<34&&quality==2?1:0;
+     int lod=d<(quality>2?52:34)&&quality>=2?1:0;
      stuff.push_back({city.arboretum.at(lod*1000+tr.kind*10+tr.v),asTree(tr)});
     }
    }
@@ -129,7 +138,7 @@ struct Renderer {
  Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
   auto& sky=timesOfDay[mode];auto& p=city.p;
   Frame f={};
-  float w=width,h=height,near=.053f,far=365.f;
+  float w=width,h=height,near=.053f,far=quality>2?437.f:365.f;
   int j=frames%16+1;
   float2 offset=jitter?float2{(halton(j,2)-.5f)/w,(halton(j,3)-.5f)/h}:float2{0,0};
   float tx=tanf(radians(p.fov)*.5f)*w/h,ty=tx*h/w;
@@ -149,7 +158,7 @@ struct Renderer {
   float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
   float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
   f.sunXY={.5f+sx*.5f,.5f-sy*.5f,weight,sky.glow};
-  f.field={0,0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
+  f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
   return f;
  }
  void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false){
@@ -183,6 +192,7 @@ struct Renderer {
   else{
    [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
    [e setFragmentTexture:art.signs atIndex:1];[e setFragmentTexture:art.rooms atIndex:2];
+   [e setFragmentTexture:art.scans atIndex:3];[e setFragmentTexture:art.reflectance atIndex:4];
   }
   Frustum frustum(cast?cascade[pass]:f.clip);
   float3 p=city.p.pos();
@@ -190,8 +200,8 @@ struct Renderer {
    if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
   }
   std::map<int,vector<Instance>> groups;
-  float range=cast?(pass==0?117.f:258.f):quality==2?261.f:quality==1?211.f:163.f;
-  float near=quality==2?60.f:quality==1?48.f:30.f,mid=quality==2?116.f:quality==1?93.f:64.f;
+  float range=cast?(pass==0?117.f:258.f):quality>2?344.f:quality==2?261.f:quality==1?211.f:163.f;
+  float near=quality>2?74.f:quality==2?60.f:quality==1?48.f:30.f,mid=quality>2?151.f:quality==2?116.f:quality==1?93.f:64.f;
   if(pass!=2)for(auto& t:city.trees){
    float dx=t.x-p.x,dz=t.z-p.z,d2=dx*dx+dz*dz;
    if(d2>range*range)continue;
@@ -268,7 +278,24 @@ struct Renderer {
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume});
+  int frame=frames%2;
+  if(quality>2){
+   textures({depth,shadow[0],shadow[1],airLight});
+   dispatch(e,sunlight,(int)airLight.width,(int)airLight.height);
+  }
+  if(quality>2&&f.field.z>.5f){
+   int gw=(int)incoming[frame].width,gh=(int)incoming[frame].height;
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,incoming[1-frame],localShape[1-frame],incoming[frame],localShape[frame],motion});
+   dispatch(e,sampleLight,gw,gh);
+   for(int i=0;i<2;i++){
+    int axis[2]={1-i,i};
+    [e setBytes:axis length:sizeof(axis) atIndex:1];
+    textures({i?filtered[0]:incoming[frame],localShape[frame],filtered[i]});
+    dispatch(e,filterLight,gw,gh);
+   }
+   [e setAccelerationStructure:rt->structure atBufferIndex:1];
+  }
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume,filtered[1],localShape[frame],airLight});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

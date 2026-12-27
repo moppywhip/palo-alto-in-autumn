@@ -21,6 +21,7 @@ int main(int argc,char** argv){
   auto start=seconds();
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City city(d,@"build/ready");Renderer r(d,city);
+  r.setQuality(3);
   int w=atoi(argv[1]),h=atoi(argv[2]),fps=atoi(argv[3]),n=0;
   NSArray* plan=parseJSON([NSString stringWithContentsOfFile:[NSString stringWithUTF8String:argv[4]] encoding:NSUTF8StringEncoding error:nil]);
   if(![plan isKindOfClass:NSArray.class])return 3;

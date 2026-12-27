@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,viewSpot,rideTo,weather,lock,framerate,wind
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind
 };
 struct Button {
  NSRect rect;Action key;int tag=0;NSString* tip=nil;
@@ -30,7 +30,7 @@ struct Game {
  float centerX=0,centerZ=0,mapZoom=1;
  float clock=5.f,elapsed=0.f,guideIntro=0;
  double graphicTime=0,gpuMs=0,fps=0,flashUntil=0,toastUntil=0,lessonUntil=0,changed=0;
- NSString *toastText=nil;
+ NSString *toastText=nil,*testViewLink=nil;
  int skipped=0;
  float movePadX=0,movePadZ=0,lookPadX=0,lookPadY=0;
  bool padRun=false,usingPad=false;
@@ -45,6 +45,7 @@ struct Game {
   NSDictionary* guide=parseJSON(readFile(folder,@"guide.json"));
   labels=guide[@"lines"];walkLine=guide[@"walk"];
   paper=[[NSImage alloc] initWithContentsOfFile:path(folder,@"paper.png")];
+  if([device.name containsString:@"M5 Pro"]||[device.name containsString:@"M5 Max"])renderer.setQuality(3);
   if(!testing)readSettings();
   city.p.fov=fov;
   city.go(0);
@@ -57,7 +58,10 @@ struct Game {
  void readSettings(){
   NSDictionary* p=[NSDictionary dictionaryWithContentsOfFile:path(root,@"Preferences.plist")];if(!p)return;
   renderer.light([p[@"light"] intValue]&3);
-  renderer.setQuality(std::clamp([p[@"quality"] intValue],0,2));
+  int saved=std::clamp([p[@"quality"] intValue],0,3);
+  // Existing users on the target Mac who played on the old top setting
+  // get Cinema once. From then on every manual choice is retained.
+  if(p[@"quality"]&&(p[@"graphicsVersion"]||saved!=2||renderer.quality!=3))renderer.setQuality(saved);
   if(p[@"fov"])fov=std::clamp([p[@"fov"] floatValue],46.f,86.f);
   steady=[p[@"steady"] boolValue];
   audio.muted=[p[@"muted"] boolValue];
@@ -67,7 +71,7 @@ struct Game {
  }
  void save(){
   if(test)return;
-  [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"fov":@(fov),@"steady":@(steady),@"muted":@(audio.muted),
+  [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"graphicsVersion":@2,@"fov":@(fov),@"steady":@(steady),@"muted":@(audio.muted),
      @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
  }
  void resetMap(){mapZoom=1;centerX=0;centerZ=462;}
@@ -141,6 +145,17 @@ struct Game {
     if(!camera)cameraMode(true);
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
    case A::camera:if(!menu())cameraMode(!camera);break;
+   case A::streetView:{
+    if(menu())break;
+    lockRequested=false;releaseKeys();resetInput=true;
+    const auto& p=city.p;
+    float aspect=renderer.height>0?float(renderer.width)/renderer.height:1.55f;
+    auto url=[[city.game invokeMethod:@"panorama" withArguments:@[@(p.x),@(p.z),@(p.a),@(p.b),@(p.fov),@(aspect)]] toString];
+    if(test){testViewLink=url;break;}
+    if(![url hasPrefix:@"https://www.google.com/maps/@?api=1&map_action=pano&viewpoint="]||
+       ![NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:url]])notice(@"Couldn’t open Google Street View");
+    break;
+   }
    case A::shutter:
     if(menu())break;
     shutter=true;audio.click();flashUntil=seconds()+.214;break;

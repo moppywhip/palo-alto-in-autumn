@@ -1,0 +1,141 @@
+// At each visible surface sample a cosine-weighted direction. The rays
+// continue beyond the screen into the same two-range acceleration structure
+// as the window glass. No synthetic lamps or environment captures required.
+inline float3 gatherSky(float3 p,float3 normal,float2 seed,
+  constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
+  texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B){
+ float3 u=normalize(abs(normal.y)<.93f?cross(float3(0,1,0),normal):cross(float3(1,0,0),normal));
+ float3 w=cross(normal,u);
+ float phi=2.f*pi*seed.x;
+ float3 v=(u*cos(phi)+w*sin(phi))*sqrt(seed.y)+normal*sqrt(1.f-seed.y);
+ float3 origin=p+normal*.028f;
+ float3 env=f.sky.rgb*(.626f+.574f*max(v.y,0.f));
+ float3 ground=f.sky.rgb*float3(.434,.381,.275)+.056f*f.day.rgb;
+ float3 sky=mix(ground,env,smoothstep(-.14f,.086f,v.y));
+ sky+=f.day.rgb*float3(.23,.175,.092)*sqr(saturate(dot(f.sun.xyz,v)))*max(.0f,v.y);
+ auto hit=trace(origin,v,36.f,bvh,tris,f,maps,signs);
+ if(hit.k<0)return sky;
+ device const Vertex* a=tris+hit.k;
+ int m=a->info.w;
+ float2 st=impactUV(a,hit.bary);
+ float3 q=origin+v*hit.dist;
+ float3 weights=float3(1-hit.bary.x-hit.bary.y,hit.bary);
+ float3 norm=float3(a[0].info.xyz)*weights.x+float3(a[1].info.xyz)*weights.y+float3(a[2].info.xyz)*weights.z;
+ float3 N=normalize(norm+float3(.001,.002,.001));
+ float3 albedo=float3(a->color.rgb)/255.f;
+ bool foliage=leaf(m);
+ if(!foliage&&dot(v,N)>0.f)N=-N;
+ if(mask(m))albedo*=unpremul(maps.sample(tile,st,m,level(2.61f)))*1.24f;
+ else if(label(m))albedo*=unpremul(signs.sample(card,st,level(2.72f)));
+ else if(m<16||m==36||m==37||m==38||m==44)albedo*=float3(maps.sample(tile,st,m,level(3.33f)).rgb)*1.238f;
+ albedo=toLinear(saturate(albedo));
+ float incident=dot(f.sun.xyz,N);
+ bool near=distance(f.eyeTime.xyz,q)<40.f;
+ float3 shift=foliage?f.sun.xyz*.107f:N*(near?.052f:.129f)*sign(incident);
+ float4 clip=(near?f.lightA:f.lightB)*float4(q+shift,1);
+ float2 coord=pixelUV(clip);
+ float light=near?A.sample_compare(depthTest,coord,clip.z-.000066f):B.sample_compare(depthTest,coord,clip.z-.000187f);
+ if(any(abs(coord-.5f)>.496f))light=.451f;
+ float cosTheta=foliage?.294f+.582f*abs(incident):saturate(incident);
+ float3 secondary=albedo*(f.sky.rgb*(foliage?.683f:.341f+.253f*N.y)+f.day.rgb*light*cosTheta);
+ // Transmit light under a leaf and show the colour of a lit brick wall.
+ if(foliage)secondary+=albedo*(.142f+.104f*saturate(dot(v,f.sun.xyz)))+.079f*f.sky.rgb;
+ if(window(m)||m==16)secondary=secondary*.416f+f.sky.rgb*.096f;
+ if(m==20||m==22||m==42||m==73||m==81)secondary=albedo*(1.32f+1.56f*f.mood.z);
+ float maxLum=.786f+.129f*f.mood.z;
+ secondary*=min(1.f,maxLum/max(luma(secondary),.0001f));
+ return mix(secondary,sky,smoothstep(23.f,36.f,hit.dist));
+}
+
+kernel void sampleLight(constant Frame& f [[buffer(0)]],
+ primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ texture2d<half,access::read> normals [[texture(0)]],depth2d<float> depth [[texture(1)]],
+ depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
+ texture2d_array<half> maps [[texture(4)]],texture2d<half> signs [[texture(5)]],
+ texture2d<half,access::read> lastLight [[texture(6)]],texture2d<half,access::read> lastShape [[texture(7)]],
+ texture2d<half,access::write> incoming [[texture(8)]],texture2d<half,access::write> current [[texture(9)]],
+ texture2d<half,access::read> flow [[texture(10)]],uint2 k [[thread_position_in_grid]]){
+ uint2 dims=uint2(incoming.get_width(),incoming.get_height());
+ float2 center=(float2(k)+.5f)/float2(dims);
+ uint2 xy=min(uint2(center*f.viewRect.xy),uint2(f.viewRect.xy)-1);
+ float2 uv=(float2(xy)+.5f)*f.viewRect.zw;
+ float d=depth.sample(pointClamp,uv);
+ float z=eyeZ(d,f);
+ float4 shape=float4(normals.read(xy));
+ int m=int(shape.w);
+ if(z>52.f||d<=.000001f||leaf(m)||m==20||m==22||m==42||m==45||m==73){
+  incoming.write(half4(0),k);current.write(half4(0),k);return;
+ }
+ float3 n=normalize(shape.xyz+.000001f);
+ float3 un=viewRay(uv,f);
+ float3 p=f.eyeTime.xyz+un*z;
+ if(dot(un,n)>0)n=-n;
+ float4 last=f.previous*float4(p,1);
+ // R2 frame sequence with a different shift at each ray launch site.
+ float2 seed=fract(float2(hash(float2(k)),dither(float2(k)))+f.field.x*float2(.754877666,.569840296));
+ float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B);
+ float2 prior=pixelUV(last)+float2(flow.read(xy).xy);
+ float total=0.f;
+ float3 prev=0;
+ if(f.film.z>.5f&&last.w>.001f&&all(abs(prior-.5f)<.498f)){
+  float2 q=prior*float2(dims)-.5f;
+  int2 origin=int2(floor(q));
+  float2 blend=fract(q);
+  float3 weighted=0.f;
+  float weight=0.f;
+  for(int j=0;j<2;j++)for(int i=0;i<2;i++){
+   uint2 ij=uint2(clamp(origin+int2(i,j),int2(0),int2(dims)-1));
+   float4 radiance=float4(lastLight.read(ij));
+   float4 history=float4(lastShape.read(ij));
+   float delta=abs(radiance.w-last.w);
+   float confidence=saturate(1.f-delta/(.053f+.018f*last.w))*smoothstep(.641f,.961f,dot(n,history.xyz));
+   float b=(i?blend.x:1.f-blend.x)*(j?blend.y:1.f-blend.y)*confidence;
+   weighted+=radiance.rgb*b;
+   weight+=b;
+   total+=b*history.w;
+  }
+  prev=weighted/max(weight,.0001f);
+  total=min(total/max(.399f,weight),35.f);
+ }
+ float3 light=(answer+prev*total)/(total+1.f);
+ incoming.write(half4(half3(light),half(z)),k);
+ current.write(half4(half3(n),half(total+1.f)),k);
+}
+
+// Separable depth- and normal-aware reconstruction. Use a wider footprint
+// on the first few frames after a jump than on a resolved, stationary view.
+kernel void filterLight(constant Frame& f [[buffer(0)]],constant int2& axis [[buffer(1)]],
+ texture2d<half,access::read> src [[texture(0)]],texture2d<half,access::read> geometry [[texture(1)]],
+ texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
+ int2 hi=int2(out.get_width()-1,out.get_height()-1);
+ float4 at=float4(src.read(k));
+ float4 normal=float4(geometry.read(k));
+ if(at.w<.001f){out.write(half4(0),k);return;}
+ float3 radiance=at.rgb;
+ float weight=1.f;
+ float denoise=1.f-smoothstep(1.f,23.f,normal.w);
+ float falloff=mix(-.178f,-.063f,denoise);
+ float2 uv=(float2(k)+.5f)/float2(hi+1);
+ float3 un=viewRay(uv,f);
+ float3 base=un*at.w;
+ for(int i=-5;i<=5;i++){
+  if(!i)continue;
+  uint2 j=uint2(clamp(int2(k)+axis*i,int2(0),hi));
+  float4 other=float4(src.read(j));
+  float3 n=float3(geometry.read(j).xyz);
+  float3 diff=viewRay((float2(j)+.5f)/float2(hi+1),f)*other.w-base;
+  float reject=abs(dot(normal.xyz,diff))/(.018f+.0021f*at.w)+abs(diff.z)/(.347f+.044f*at.w);
+  float amount=exp2(falloff*i*i-reject*2.6f)*smoothstep(.579f,.92f,dot(normal.xyz,n));
+  radiance+=other.rgb*amount;
+  weight+=amount;
+ }
+ out.write(half4(half3(radiance/weight),half(at.w)),k);
+}
+inline float4 lightAt(float2 uv,float z,float3 n,texture2d<half> gi,texture2d<half> normal){
+ if(z>52.f)return 0;
+ float4 light=float4(gi.sample(linearClamp,uv));
+ float3 axis=float3(normal.sample(linearClamp,uv).xyz);
+ float fade=1.f-smoothstep(29.f,52.f,z);
+ float valid=smoothstep(.412f,.931f,abs(dot(axis,n)))*(1.f-smoothstep(.031f,.225f,abs(light.w-z)/(.64f+z)));
+ return float4(light.rgb,fade*valid);
+}

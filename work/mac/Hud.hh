@@ -224,6 +224,11 @@ struct Hud {
   roundButton(44,44,@"xmark",A::back,@"Close camera   Esc",false,42);
   roundButton(w-44,44,@"photo.on.rectangle.angled",A::book,@"Photo journal   J",false,42);
   double k=w*.5,s=h-75;
+  auto ext=box(w-248,s-19,214,38);
+  auto over=hit(ext,A::streetView,0,@"Open this camera position in Google Maps   ⇧ V");
+  glass(ext,19,false,over);
+  icon(@"arrow.up.right.square",ext.origin.x+22,my(ext),15,gold);
+  label(@"Google Street View",box(ext.origin.x+40,s-12,161,24),bold(13),cream,-1);
   auto r=box(k-118,23,236,41);glass(r,21);
   label([NSString stringWithFormat:@"%.1f×",Game::lens[game.zoomLevel]],r,number(14),cream);
   for(int d:{-1,1}){
@@ -468,7 +473,7 @@ struct Hud {
   double a=y+81,bottom=y+H-65;
   double split=W*.398;
   line(pt(x+split,a),pt(x+split,bottom),ink(0x766953,.219),.91);
-  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Walk or pause",@"G"],@[@"Stop guide",@"X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
+  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Walk or pause",@"G"],@[@"Stop guide",@"X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Street View ↗",@"Shift  V"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
   double dy=(bottom-a)/guide.count;
   int i=0;
   for(NSArray* key in guide){
@@ -484,7 +489,7 @@ struct Hud {
    label(names[i],box(left,cy-14,109,28),bold(13.2),dark,-1);
    auto r=box(left+110,cy-16.8,R-left-110,33.6);
    if(i==0)segment(r,@[@"Morning",@"Late",@"Golden",@"Blue"],A::time,game.renderer.mode);
-   if(i==1)segment(r,@[@"Fast",@"High",@"Ultra"],A::graphics,game.renderer.quality);
+   if(i==1)segment(r,@[@"Fast",@"High",@"Ultra",@"Cinema"],A::graphics,game.renderer.quality);
    if(i==2){int v[]={60,120};segment(r,@[@"60 fps",@"120 fps"],A::framerate,game.cap==120,v);}
    if(i==3)adjust(r,A::angle,[NSString stringWithFormat:@"%.0f°",game.fov],2);
    if(i==4){
@@ -507,8 +512,8 @@ struct Hud {
   eyebrow(@"About this walk",box(x,y,W,17),toast);
   label(@"Palo Alto in Autumn",box(x,y+27,W,39),title(30),dark,-1);
   paragraph(@"From the Stanford Theatre, follow the guide down tree-lined streets, along the brick paths of Heritage Park and past the HP Garage. Take the Embarcadero underpass to the Paly tower.",box(x,y+89,W,84),sans(14.4),dark,4.3);
-  paragraph(@"This exterior model combines city streets, building footprints, a public tree inventory and aerial elevation data from different years. Architectural details, shop interiors, planting and activity are artistic reconstructions. The route is designed for the game.",box(x,y+176,W,112),sans(14.4),dark,4.3);
-  paragraph(@"City of Palo Alto Open GIS   ·   USGS 3DEP\n© OpenStreetMap contributors, licensed under ODbL.\nopenstreetmap.org/copyright",box(x,y+301,W,73),sans(12.6),dim,4.1);
+  paragraph(@"This model combines city streets, building footprints, a public tree inventory and aerial elevation data from different years. Architectural details, shop interiors, planting and activity are artistic reconstructions. The route is designed for the game.",box(x,y+176,W,112),sans(14.4),dark,4.3);
+  paragraph(@"City of Palo Alto Open GIS   ·   USGS 3DEP   ·   Materials from Poly Haven\n© OpenStreetMap contributors, licensed under ODbL.\nopenstreetmap.org/copyright",box(x,y+301,W,73),sans(12.6),dim,4.1);
   pill(box(x,ny(b)-68,171,40),@"Field guide",A::back,@"arrow.left",true);
  }
  void draw(){
@@ -527,7 +532,7 @@ struct Hud {
    if(game.diagnostics&&!game.hide){
     auto& r=game.renderer;
     NSString* stats=[NSString stringWithFormat:@"%.0f fps   ·   GPU %.1f ms   ·   %d × %d   ·   %.2f M triangles   ·   %@",
-     game.fps,game.gpuMs,r.width,r.height,r.triangles*.000001,r.quality>0?@"RT":@"Raster"];
+     game.fps,game.gpuMs,r.width,r.height,r.triangles*.000001,r.quality>2?@"Cinema · RT + GI":r.quality>0?@"RT":@"Raster"];
     auto b=box(24,h-123,length(stats,number(11.7))+24,26);
     glass(b,8);label(stats,b,number(11.7),cream);
    }

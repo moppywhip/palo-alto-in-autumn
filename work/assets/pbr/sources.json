@@ -1,0 +1,262 @@
+[
+  {
+    "artist": [
+      "Dimitrios Savva"
+    ],
+    "source": "https://polyhaven.com/a/white_stucco_02",
+    "name": "white_stucco_02",
+    "size_mm": [
+      1800,
+      1800
+    ],
+    "ph00.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco_02/white_stucco_02_diff_2k.jpg",
+      "md5": "46667ca70dc3bcb3ec96f6da86502577",
+      "size": 2887168
+    },
+    "ph01.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/white_stucco_02/white_stucco_02_nor_gl_2k.jpg",
+      "md5": "22ad831b8d075eefbc9169774a49e5f0",
+      "size": 4746171
+    },
+    "ph02.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_arm_1k.jpg",
+      "md5": "9ca7b12a7b90da5d518b46866d7613db",
+      "size": 944603
+    }
+  },
+  {
+    "artist": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/asphalt_02",
+    "name": "asphalt_02",
+    "size_mm": [
+      3000,
+      3000
+    ],
+    "ph03.jpg": {
+      "size": 3075676,
+      "md5": "336af399fd98a39ab986d8b3bf73b4ff",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg"
+    },
+    "ph04.jpg": {
+      "size": 4943950,
+      "md5": "77ebd1cc0b020ccaa1c6b58f103d1f75",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg"
+    },
+    "ph05.jpg": {
+      "size": 296770,
+      "md5": "33820445f43af5e5ee484674b6939271",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_02/asphalt_02_arm_1k.jpg"
+    }
+  },
+  {
+    "artist": [
+      "Amal Kumar"
+    ],
+    "source": "https://polyhaven.com/a/brushed_concrete_03",
+    "name": "brushed_concrete_03",
+    "size_mm": [
+      2000,
+      2000
+    ],
+    "ph06.jpg": {
+      "size": 3726708,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brushed_concrete_03/brushed_concrete_03_diff_2k.jpg",
+      "md5": "47306c2e0ac2b2b15c40b18099533776"
+    },
+    "ph07.jpg": {
+      "size": 4884411,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brushed_concrete_03/brushed_concrete_03_nor_gl_2k.jpg",
+      "md5": "a77e1091e6b2058c02ff68235454ff4e"
+    },
+    "ph08.jpg": {
+      "size": 684471,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brushed_concrete_03/brushed_concrete_03_arm_1k.jpg",
+      "md5": "6db522d4544d128be29042c6c30374f3"
+    }
+  },
+  {
+    "artist": [
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "name": "leafy_grass",
+    "size_mm": [
+      2000,
+      2000
+    ],
+    "ph09.jpg": {
+      "size": 4766204,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+      "md5": "8014f4dace676a62ed71b3dd76119dae"
+    },
+    "ph10.jpg": {
+      "size": 6047262,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+      "md5": "ea5e91abe01dc5e5d7028c68c3bc9194"
+    },
+    "ph11.jpg": {
+      "size": 1010081,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_arm_1k.jpg",
+      "md5": "44fb4e40ef0f3425a7d1a14bc328e4d8"
+    }
+  },
+  {
+    "artist": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/bark_brown_02",
+    "name": "bark_brown_02",
+    "size_mm": [
+      1000,
+      1000
+    ],
+    "ph12.jpg": {
+      "size": 2356592,
+      "md5": "11a2a6039bb5b93f12dcf1689838545b",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_diff_2k.jpg"
+    },
+    "ph13.jpg": {
+      "size": 3707907,
+      "md5": "39db6c4574fb58de1ad164442e9d6287",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_brown_02/bark_brown_02_nor_gl_2k.jpg"
+    },
+    "ph14.jpg": {
+      "size": 232742,
+      "md5": "6a566390a8930454c9ad4056273b08fb",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_arm_1k.jpg"
+    }
+  },
+  {
+    "artist": [
+      "Dimitrios Savva"
+    ],
+    "source": "https://polyhaven.com/a/bark_platanus",
+    "name": "bark_platanus",
+    "size_mm": [
+      1500,
+      1500
+    ],
+    "ph15.jpg": {
+      "size": 3471181,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_diff_2k.jpg",
+      "md5": "b07eb7b5ba4e90dab31bcad7a00d0381"
+    },
+    "ph16.jpg": {
+      "size": 5050600,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/bark_platanus/bark_platanus_nor_gl_2k.jpg",
+      "md5": "58beee18b1283307c6e1fbe754f4c1c6"
+    },
+    "ph17.jpg": {
+      "size": 653854,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_platanus/bark_platanus_arm_1k.jpg",
+      "md5": "1ac7f64028e231965bde55bd418623cc"
+    }
+  },
+  {
+    "artist": [
+      "Charlotte Baglioni"
+    ],
+    "source": "https://polyhaven.com/a/grass_ground",
+    "name": "grass_ground",
+    "size_mm": [
+      2510,
+      2510
+    ],
+    "ph18.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_diff_2k.jpg",
+      "md5": "fd97f2402677e6686b2d9159fc3a4256",
+      "size": 3787330
+    },
+    "ph19.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_ground/grass_ground_nor_gl_2k.jpg",
+      "md5": "c8b2dd95f09868c4aacb91f62c673344",
+      "size": 5968024
+    },
+    "ph20.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/grass_ground/grass_ground_arm_1k.jpg",
+      "md5": "e0499d084eaddc110671ebfee26bd941",
+      "size": 896135
+    }
+  },
+  {
+    "artist": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/fine_grained_wood",
+    "name": "fine_grained_wood",
+    "size_mm": [
+      600,
+      600
+    ],
+    "ph21.jpg": {
+      "size": 1327517,
+      "md5": "cfbfbf2cc0e0633af9b959a0e6e17182",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_col_2k.jpg"
+    },
+    "ph22.jpg": {
+      "size": 855682,
+      "md5": "24423b733087ca4cefe5833d131a1f62",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/fine_grained_wood/fine_grained_wood_nor_gl_2k.jpg"
+    },
+    "ph23.jpg": {
+      "size": 247999,
+      "md5": "e0d2eb48c2eb9c36af2786c8a10269ff",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/fine_grained_wood/fine_grained_wood_arm_1k.jpg"
+    }
+  },
+  {
+    "artist": [
+      "eye-candy.xyz"
+    ],
+    "source": "https://polyhaven.com/a/wood_chips",
+    "name": "wood_chips",
+    "size_mm": [
+      2000,
+      2000
+    ],
+    "ph24.jpg": {
+      "size": 4437289,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_chips/wood_chips_diff_2k.jpg",
+      "md5": "399d1cc48468d8da90ea2d1fa94420e5"
+    },
+    "ph25.jpg": {
+      "size": 5638212,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_chips/wood_chips_nor_gl_2k.jpg",
+      "md5": "cf1717be74a48fed9df8fd3371a4eb2c"
+    },
+    "ph26.jpg": {
+      "size": 851576,
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_chips/wood_chips_arm_1k.jpg",
+      "md5": "d32a64af0cd25043fa403909951c9718"
+    }
+  },
+  {
+    "artist": [
+      "Rob Tuytel"
+    ],
+    "source": "https://polyhaven.com/a/concrete_floor_02",
+    "name": "concrete_floor_02",
+    "size_mm": [
+      2000,
+      2000
+    ],
+    "ph27.jpg": {
+      "size": 3310792,
+      "md5": "769c7bf30050cc57be848a67d5c20270",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg"
+    },
+    "ph28.jpg": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+      "size": 935810,
+      "md5": "3cc9918473a0c3d5ecb10f0ddc7e218d"
+    },
+    "ph29.jpg": {
+      "size": 146483,
+      "md5": "5995ee8efda4e7966a277b3d9049eb2b",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_02/concrete_floor_02_arm_1k.jpg"
+    }
+  }
+]

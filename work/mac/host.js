@@ -4,6 +4,7 @@ import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
 import {sprout,plant} from '../src/forest.js'
+import {panorama} from '../src/panorama.js'
 import {places} from '../src/places.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
 import {Batch,Frame} from '../src/mesh.js'
@@ -25,6 +26,7 @@ function scene(json,marks){
   actors(x,z,time){return world.life.frame(x,z,time)},
   make(index,lod){return record(world.emit(cells[index],lod))},
   tree(kind,variant,lod){return record(sprout(kind,variant,lod))},
+  panorama,
   go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},
   route(){return JSON.stringify(walker.trail?.line||[])},
   stop(){walker.stop()},

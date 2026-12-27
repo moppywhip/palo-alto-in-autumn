@@ -100,7 +100,7 @@ static void dispatch(Coder e,Compute shader,int w,int h){
 }
 struct Art{
  GPU dev;NSString* base;
- Texture maps,signs,rooms,ambient,volume;
+ Texture maps,signs,rooms,ambient,volume,scans,reflectance;
  Texture lightField(){
   auto data=[NSData dataWithContentsOfFile:path(base,@"lamps.lzfse") options:NSDataReadingMappedIfSafe error:nil];
   if(!data.length)fail(@"The downtown lighting file is missing");
@@ -148,8 +148,20 @@ struct Art{
   auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:Color width:512 height:512 mipmapped:true];
   desc.textureType=MTLTextureType2DArray;desc.arrayLength=48;desc.storageMode=Shared;desc.usage=MTLTextureUsageShaderRead;
   maps=[dev newTextureWithDescriptor:desc];maps.label=@"Materials";
-  dispatch_apply(52,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
-   if(i==51)this->volume=this->lightField();
+  // The source set contains paired 2048² colour and tangent-normal
+  // textures, plus a lower-frequency 1024² occlusion/roughness channel.
+  desc.width=desc.height=2048;desc.arrayLength=20;
+  scans=[dev newTextureWithDescriptor:desc];scans.label=@"Surface scans • Poly Haven";
+  desc.width=desc.height=1024;desc.arrayLength=10;
+  reflectance=[dev newTextureWithDescriptor:desc];reflectance.label=@"Occlusion and roughness";
+  dispatch_apply(82,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
+   if(i>=52){
+    int j=int(i-52);
+    auto src=path(this->base,[NSString stringWithFormat:@"ph%02d.jpg",j]);
+    if(j%3==2)this->upload(load(src),this->reflectance,j/3);
+    else this->upload(load(src),this->scans,2*(j/3)+j%3);
+   }
+   else if(i==51)this->volume=this->lightField();
    else if(i==48)this->rooms=this->one(@"shops.webp");
    else if(i==49)this->signs=this->one(@"signs.png");
    else if(i==50)this->ambient=this->one(@"ambient.png");
@@ -159,7 +171,7 @@ struct Art{
    }
   }});
   auto command=[q commandBuffer];auto blit=[command blitCommandEncoder];
-  for(auto tx:{maps,signs,rooms})[blit generateMipmapsForTexture:tx];
+  for(auto tx:{maps,signs,rooms,scans,reflectance})[blit generateMipmapsForTexture:tx];
   [blit endEncoding];[command commit];
  }
 };
