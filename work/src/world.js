@@ -10,6 +10,7 @@ import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
 import {roadside} from './villageCorner.js'
 import {villageLots} from './villageLots.js'
+import {mitchellSurvey,mitchellGrounds} from './macArthurMitchellLane.js'
 import {terminalSurvey,terminalGrounds} from './macArthurTransit.js'
 import {macSurvey,macGrounds} from './macArthur.js'
 import {prepareWhole} from './wholeFoodsPlan.js'
@@ -60,6 +61,7 @@ export class World{
   prepareWhole(data)
   macSurvey(data)
   terminalSurvey(data)
+  mitchellSurvey(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)
@@ -121,6 +123,7 @@ export class World{
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars())
   macGrounds(this,insert)
   terminalGrounds(this,insert)
+  mitchellGrounds(this,insert)
   elCaminoPark(this,insert)
   athletics(this,insert)
   diamondEvents(this,insert)

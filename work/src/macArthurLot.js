@@ -37,7 +37,7 @@ const farCurb=[
  [-312.483,-126.71],[-311.582,-127.449],[-311.351,-136.342],
  [-310.239,-137.316],[-306.467,-137.27],[-305.644,-136.484],
  [-305.193,-132.017],[-304.28,-130.567],[-302.755,-130.27],
- [-270.413,-130.37],[-268.221,-129.734],[-264.975,-127.273],lotMouth[3]
+ [-276.663,-130.351],[-270.413,-130.37],[-268.221,-129.734],[-264.975,-127.273],lotMouth[3]
 ]
 const splitter=[
  lotMouth[2],[-265.163,-119.031],[-269.251,-119.142],
@@ -119,7 +119,7 @@ const accessLogo=()=>pic('Mitchell wheel',152,152,(c,w,h)=>{
  c.beginPath();c.moveTo(61,58);c.lineTo(91,58);c.stroke()
  c.beginPath();c.arc(56,96,36,.013,1.375*pi);c.stroke()
 })
-function accessible(q,l){
+export function accessible(q,l){
  post(q,2.452,.034,l)
  signPanel(q,2.226,.368,.471,null,blue)
  sign(q,0,2.302,.078,.226,.226,accessLogo())
@@ -128,7 +128,7 @@ function accessible(q,l){
  signPanel(q,1.907,.37,.114,null,0xeaece3)
  sign(q,0,1.908,.078,.332,.074,'VAN ACCESSIBLE',blue,'Narrow',790,1)
 }
-function space(b,[x,z,a,w,d,access,start],l){
+export function space(b,[x,z,a,w,d,access,start],l){
  const f=new Frame(b,x,z,a-pi/2)
  const c=access?blue:cream
  if(start)f.flat(-w*.5,paintY,0,.094,d,c,M.WHITELINE)
@@ -167,7 +167,9 @@ function entry(b,_,l){
  }
 }
 function overflow(b,_,l){
- curb(b,farCurb,concrete,.164)
+ // The east corner opens onto the drive past 400 Mitchell.
+ curb(b,farCurb.slice(0,-4),concrete,.164)
+ curb(b,farCurb.slice(-4),concrete,.164)
  curb(b,splitter,concrete,.159,.249,.094,false)
  striped(new Frame(b,-314.687,-120.922),5.041,2.814,8,cream)
  for(let p of [[-306.885,-118.337],[-278.657,-118.339]]){

@@ -32,6 +32,7 @@ import {emerson} from "./emerson.js"
 import {theatreRow} from "./theatreRow.js"
 import {plazaRow} from "./plazaRow.js"
 import {plazaRamona} from "./ramona.js"
+import {officeMitchell} from './macArthurMitchell.js'
 import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {macArthur} from './macArthur.js'
 import {depot} from './depot.js'
@@ -89,6 +90,7 @@ export function building(b,record,level){
  if(id===59383)return lunch(b,record,level)
  if(id===59385)return yunnan(b,record,level)
  if(tag==="glass")return apple(b,level)
+ if(id===51476)return officeMitchell(b,record,level)
  if(busRoof[id])return transferShelter(id,b,level)
  if(id===51468)return macArthur(b,record,level)
  if(id===51474)return depot(b,level)
