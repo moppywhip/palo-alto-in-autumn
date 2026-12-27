@@ -388,6 +388,23 @@ function returnWalls(q,l){
  }
  q.box(-1.865,6.104,-19.295,9.339,12.013,12.977,stone,M.AGGREGATE,31)
  q.box(-1.278,6.078,-32.385,5.444,11.961,13.023,stone,M.AGGREGATE,31)
+ // The north return is visible straight down the little court between
+ // 512 and 518 Hamilton. A single-storey shelf projects 2.5m further
+ // than the windows here. The upper deck turns back to the elevator.
+ let north=q.sub(-4.037,-29.974,h)
+ north.box(0,2.182,1.181,14.174,4.193,2.487,stone,M.AGGREGATE,31)
+ north.box(0,4.174,1.214,14.389,.235,2.619,band,M.METAL)
+ north.flat(0,4.299,1.202,14.276,2.49,0xb6a994,M.AGGREGATE)
+ for(let [bot,top] of [[4.376,7.721],[8.059,11.11]]){
+  ribbon(north,l,13.127,bot,top,11,0x638991)
+  north.box(0,top+.23,.079,13.591,.388,.292,stone,M.AGGREGATE)
+ }
+ concrete(north.sub(-7.082,2.43),l,14.164,4,8,3)
+ grille(north,4.659,1.849,2.456,3.147,2.777,0x90897b,l)
+ north.box(-4.79,1.245,2.46,1.297,2.351,.098,0xab9a87,M.METAL)
+ north.front(-4.79,1.211,2.518,1.13,2.139,0x7d7970,M.METAL)
+ north.box(-4.386,1.169,2.551,.158,.047,.086,aluminum,M.CHROME)
+ concrete(q.sub(-6.541,-22.795,h),l,9.977,12.026,5,9)
  let lane=q.sub(8.527,-38.987,pi)
  lane.box(0,5.531,-.226,24.181,10.857,.414,band,M.AGGREGATE,31)
  // Drives enter from the alley behind Cowper. Keep them shut at grade.
@@ -433,6 +450,7 @@ export function office611(b,r,l,g){
   g.rect(q,10.641,-.089,19.334,.069,.03)
   g.rect(q,10.756,.462,20.846,.593,.025)
   for(let [x,bike] of racks)g.rect(q,x,2.617,bike?1.786:.711,bike?.341:.083,.048)
+  g.rect(q,-5.218,-29.974,2.487,14.174,.097)
   g.rect(q,8.527,-38.838,24.177,.346,.064)
   for(let x of [3.918,-2.587])for(let s of [-1,1])g.post(q,8.527-x+s*2.745,-39.313,.079)
   return
