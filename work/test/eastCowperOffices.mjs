@@ -29,7 +29,7 @@ for(let [id,low,high] of [[57623,5.7,6.16],[57587,3.13,3.5],[67081,15.09,15.34],
   if(id===51720)assert(bottom< -2.29&&bottom> -2.65)
  }
 }
-for(let name of ['605','609','611','630'])assert([...numbers].some(k=>String(k).includes(name)),'number '+name)
+for(let name of ['605','609','RiKKE','611','630'])assert([...numbers].some(k=>String(k).includes(name)),'number '+name)
 assert(g.inside(495,215)&&g.inside(494,220))
 assert(!g.inside(499.2,220.278))
 assert(g.inside(524.23,184.171)&&g.inside(524.57,194.713))
@@ -48,7 +48,7 @@ for(let x of [487.596,490.174,496.307,500.675,501.783]){
 }
 const stairs=[[519.616,163.86],[524.121,163.86]]
 const porch=[[522.84,151.69],[522.84,163.843],[524.126,163.843]]
-const small=[[519.616,178.263],[523.926,178.263]]
+const small=[[519.616,179.556],[523.926,179.556]]
 const court=[[519.616,187.914],[526.301,187.914]]
 const colonnade=[[522.508,187.951],[522.508,191.328],[523.059,192.346],[523.059,209.454]]
 const hall=[[504.047,220.216],[495.553,220.216]]

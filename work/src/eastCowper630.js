@@ -16,6 +16,7 @@ import {overheadPanels} from './eastHomeEmma.js'
 
 const h=pi/2,steel=0x52554e,ink=0x323934,cream=0xe1d7be,sand=0xbca98d
 const sage=0x486155,walnut=0x8a6343,plaster=0xd2c9b4
+const stucco=0xeee8df,brown=0x504742,bronze=0x4b443f,umber=0x56453a
 const nickel=0xa6a89b,glaze=0x869493,slat=0x9d998b,curb=0xbcb3a2
 const verge=0x686d3f,deck=0xc7bbaa,slab=0xb4a996,soil=0x6d4731
 const concrete=0xcbbca6,bitumen=0x7b736c,silver=0x939587
@@ -40,9 +41,14 @@ export function survey630(data){
  if(!office)return
  office[4]=plate.slice()
  // Tree crowns at the bend overlap the taller redwood to the west.
- for(let [x,z,y,r,d] of [[499.777,222.872,14.928,5.837,.646],[502.632,216.792,9.977,4.074,.337]]){
+ for(let [x,z,y,r,d] of [[499.777,222.872,13.128,5.247,.401],[502.632,216.792,14.977,5.571,.633]]){
   if(!data.t.some(([u,v])=>Math.hypot(x-u,z-v)<.85))data.t.push([x,z,3,y,r,d,3,0,[3,43,23,-81,76,-39,-72]])
  }
+ const lamp=data.features?.street_lamp
+ if(lamp&&!lamp.some(([u,v])=>Math.hypot(506.246-u,226.983-v)<2.14))lamp.push([506.246,226.983])
+ // Ground returns put the collection box in the verge, clear of the walk.
+ const mail=data.features?.post_box?.find(([x,z])=>x===504.9&&z===226.6)
+ if(mail){mail[0]=505.612;mail[1]=228.431}
  const gable=data.b.find(r=>r[0]===51723)
  if(gable)gable[2]=5.569
  // Keep the entrance across the first two stalls clear. The published
@@ -91,13 +97,16 @@ function sunkenDrive(q,l,g){
   q.box(mid,-1.085,z,w+.116,2.81,.197,concrete,M.AGGREGATE)
   q.box(mid,.329,z,w+.189,.076,.243,deck,M.AGGREGATE,31)
   q.box(mid,.396,z,w+.06,.057,.231,slab,M.STONE)
+  // Both retaining walls step down before the open rails at street level.
+  q.box(493.093,.832,z,12.683,.845,.229,concrete,M.AGGREGATE)
+  q.box(493.093,1.253,z,12.723,.079,.272,cream,M.AGGREGATE)
   if(l){
-   for(let j=0;j<10;j++){
-    let x=mid+(j-4.5)*1.483
+   for(let j=0;j<2;j++){
+    let x=499.576+j*2.458
     q.box(x,.798,z,.039,.853,.048,ink,M.METAL)
     if(l===2)q.box(x,.438,z,.094,.046,.112,nickel,M.METAL)
    }
-   for(let t of [.531,.904,1.211])q.pipe([base+.049,t,z],[top-.744,t,z],.019,steel,M.METAL,.019,6)
+   for(let t of [.531,.878,1.216])q.pipe([499.355,t,z],[502.033,t,z],.029,steel,M.METAL,.029,8)
    for(let x of [488.361,491.573,494.833,498.176]){
     let a=q.sub(x,z-s*.101,s===1?pi:0)
     a.box(0,.206,0,.296,.139,.041,steel,M.METAL,31)
@@ -118,18 +127,12 @@ function sunkenDrive(q,l,g){
  // The raised planting strip sits between the garage drive and
  // the adjacent surface parking access.
  const a=q.sub(493.307,197.275)
- border(a,l,13.978,.924,1.353,verge,0,63011,true)
+ border(a,l,11.86,.861,1.239,verge,0,63011,true)
  q.box(493.632,.218,197.791,14.763,.181,.124,deck,M.AGGREGATE)
  q.flat(493.578,.146,shiftN,17.381,2.449,0x827a71,M.ROAD)
  q.flat(502.861,.149,center,1.201,d+.215,slab,M.AGGREGATE)
 }
 const shiftN=191.813
-function plank(q,l,x,w,b,t,c){
- q.box(x,(b+t)/2,.012,w,t-b,.133,c,M.PLANK)
- if(!l)return
- let n=Math.round(w/.117)
- for(let i=1;i<n;i++)q.front(x+w*(i/n-.5),(b+t)/2,.081,.012,t-b,tint(c,.638),M.PLANK)
-}
 function lights(q,l,w,n,b=.828,t=2.986,seed=630){
  let R=rng(seed),d=w/n
  q.box(0,(t+b)/2,.017,w+.143,t-b+.154,.146,steel,M.METAL,31)
@@ -176,15 +179,17 @@ const slate=0x646357
 
 function wing(q,l,x,X,z,Z){
  let w=X-x,d=Z-z,a=q.sub((x+X)*.5,(z+Z)*.5)
- a.box(0,1.655,0,w,3.259,d,plaster,M.STUCCO,31)
- a.box(0,.356,.014,w+.041,.592,d+.044,sand,M.AGGREGATE,31)
+ a.box(0,1.655,0,w,3.259,d,stucco,M.STUCCO,31)
+ a.box(0,.14,.014,w+.041,.208,d+.044,0xa8a9a4,M.AGGREGATE,31)
 }
 function coping(q,l,x,X,z,Z,H){
  let w=X-x,d=Z-z,a=q.sub((x+X)*.5,(z+Z)*.5)
  a.box(0,H-.261,0,w-.18,.344,d-.172,cream,M.PLANK)
- a.box(0,H-.157,0,w,.326,d,walnut,M.PLANK)
+ a.box(0,H-.157,0,w,.326,d,brown,M.METAL)
+ if(l)for(let j=0;j<3;j++)a.box(0,H-.043-.106*j,0,w+.026,.025,d+.027,0x71645a,M.METAL)
  a.box(0,H-.324,0,w+.046,.054,d+.053,ink,M.METAL)
- a.box(0,H+.017,0,w+.061,.053,d+.062,nickel,M.METAL)
+ a.box(0,H+.017,0,w+.061,.053,d+.062,brown,M.METAL)
+ a.box(0,H-.397,0,w-.149,.091,d-.175,stucco,M.STUCCO)
  a.flat(0,H+.053,0,w-.175,d-.158,0xbcb6ab,M.GRAVEL)
  if(l)a.flat(0,H+.055,0,w-.426,d-.407,0xbeb8ad,M.GRAVEL)
 }
@@ -216,8 +221,8 @@ function court(q,l){
  for(let z of [221.606,224.499])q.box(499.91,.174,z,2.979,.119,.114,curb,M.AGGREGATE)
  const canopy=q.sub(497.909,220.074)
  canopy.box(0,2.952,0,6.726,.099,3.197,walnut,M.PLANK)
- canopy.box(0,3.081,0,6.789,.189,3.246,0x997e59,M.PLANK)
- canopy.box(0,3.181,0,6.854,.05,3.315,nickel,M.METAL)
+ canopy.box(0,3.081,0,6.789,.189,3.246,brown,M.PLANK)
+ canopy.box(0,3.181,0,6.854,.05,3.315,umber,M.METAL)
  for(let s of pair){
   canopy.box(3.008,1.578,s*1.31,.109,2.913,.109,sage,M.METAL)
   canopy.box(3.011,.219,s*1.31,.217,.145,.217,concrete,M.AGGREGATE)
@@ -268,6 +273,7 @@ function garden(q,l){
 export function office630(b,r,l,g){
  const q=new Frame(b,0,0)
  sunkenDrive(q,l,g)
+ courtScreen(q,l,g)
  if(g){
   for(let z of [218.764,221.384])g.post(q,500.919,z,.106)
   g.post(q,495.32,218.05,.267)
@@ -280,25 +286,16 @@ export function office630(b,r,l,g){
  wing(q,l,482.207,491.371,217.409,225.879)
  wing(q,l,491.369,494.868,217.41,218.027)
  wing(q,l,491.368,494.868,222.257,225.879)
- q.box(493.124,3.179,220.139,3.502,.339,4.263,plaster,M.STUCCO)
+ q.box(493.124,3.179,220.139,3.502,.339,4.263,stucco,M.STUCCO)
  coping(q,l,481.788,501.834,203.063,218.199,3.658)
  coping(q,l,481.772,495.266,218.145,226.434,3.59)
- for(let [z,w,n] of [[206.123,3.813,3],[210.308,3.943,3],[214.598,3.849,3]])lights(q.sub(500.832,z,-h),l,w,n,.823,2.827,z*.512)
- for(let z of [204.073,208.201,212.424,216.936])plank(q.sub(500.836,z,-h),l,0,z>216?.694:.311,.371,3.28,walnut)
- const header=q.sub(500.835,217.648,-h)
- header.box(0,1.726,.027,1.26,3.128,.173,tint(cream,.914),M.STONE)
- header.box(0,2.09,.138,1.182,1.092,.081,cream,M.STONE)
- letters(header,0,2.102,.185,.914,.36,'630',sage,'Sans',597,6)
- header.box(0,2.751,.162,.216,.091,.207,sage,M.METAL)
- header.box(0,2.704,.188,.176,.021,.125,0xffe0b5,M.GLOW)
- for(let z of [208.201,212.424])q.pole(501.141,z,.173,3.276,.062,sage,M.METAL)
+ clerestory(q,l)
  lights(q.sub(497.986,217.413),l,4.114,4,.726,2.868,63021)
  lights(q.sub(494.869,224.047,-h),l,2.976,3,.695,2.88,63022)
  lobby(q.sub(494.875,220.141,-h),l)
  garden(q,l)
  court(q,l)
  services(q,l)
- for(let x of [484.889,488.914,493.066,497.929])lights(q.sub(x,203.755,pi),l,x>496?4.468:3.433,3,1.153,2.892,x*8.61)
  for(let z of [206.634,211.142,220.433,223.584])lights(q.sub(482.203,z,h),l,z>219?2.271:3.193,z>219?2:3,1.012,2.837,z)
  for(let x of [485.403,490.433])lights(q.sub(x,225.886),l,3.432,3,1.474,2.869,x)
  const back=q.sub(482.211,216.213,h)
@@ -347,4 +344,104 @@ export function carriage630(b,r,l,g){
   q.pole(-2.747,-6.772,.169,3.829,.061,cream,M.METAL)
   for(let x of [-1.222,1.324])sash(q,x,2.033,.017,1.527,1.603,2,cream,l,2,0x878c8b)
  }
+}
+
+function band(q,l,w,n,b,t){
+ // Narrow fixed lights touch the soffit. Leave the plaster below unbroken.
+ const frame=0x453f36,pane=0x77807c,pitch=w/n
+ const H=t-b,y=(t+b)*.5
+ q.box(0,y,.034,w+.051,H+.054,.113,frame,M.METAL)
+ if(!l){
+  q.front(0,y,.093,w,H,pane,M.WINDOW,[0,0,n,1])
+  return
+ }
+ const R=rng(630+n)
+ for(let i=0;i<n;i++){
+  let x=pitch*(i+.5)-w/2
+  q.front(x,y,.097,pitch-.052,H-.038,tint(pane,R.b(.81,1.07)),M.WINDOW,[0,0,1,1])
+  q.box(x-pitch*.5,y,.123,.069,H+.055,.098,frame,M.METAL,29)
+  if(l===2&&n<11&&i%3!==0){
+   let d=i===2||i===3?.33:.708
+   q.front(x,t-d*H*.5,.102,pitch-.084,d*H,0x9d9d89,M.BLINDS,[0,0,1,d])
+   q.box(x,t-d*H,.11,pitch-.07,.035,.036,slat,M.METAL)
+  }
+ }
+ q.box(w*.5,y,.123,.069,H+.055,.098,frame,M.METAL,29)
+ q.box(0,b-.028,.108,w+.133,.047,.182,brown,M.METAL,29)
+ q.box(0,b-.068,.027,w+.177,.049,.137,0xd0cac1,M.STUCCO,29)
+}
+function clerestory(q,l){
+ const front=q.sub(500.833,210.45,-h)
+ band(front,l,11.913,11,2.463,3.154)
+ letters(front,.669,2.148,.012,.543,.218,'630',ink,'Sans',573,7)
+ for(let s of pair)front.box(s*6.314,1.667,.139,.767,3.115,.316,stucco,M.STUCCO,31)
+ grille(front,6.329,2.805,.302,.306,.393,nickel,l)
+ if(l){
+  const a=front.sub(6.093,1.159)
+  a.pole(0,0,.135,.817,.026,steel,M.METAL)
+  a.box(0,.928,0,.423,.311,.037,0x7f3932,M.METAL)
+  a.box(0,.739,0,.386,.073,.039,0xb39754,M.METAL)
+  for(let i=0;i<3;i++)a.front(0,1.004-i*.074,.021,i===2?.337:.291,.025,cream)
+ }
+ const side=q.sub(491.421,203.755,pi)
+ band(side,l,13.403,9,1.698,3.095)
+ for(let s of pair){
+  side.box(s*8.33,1.548,.091,1.017,2.95,.181,stucco,M.STUCCO)
+  side.box(s*8.336,1.451,.187,.069,2.619,.041,0xb4b3ac,M.METAL)
+  if(l){
+   side.box(s*8.48,1.082,.198,.241,.376,.074,0xc2c1b8,M.METAL)
+   side.box(s*8.48,1.081,.237,.159,.287,.033,0x9e9e94,M.METAL)
+  }
+ }
+ if(l)for(let u of [-6.713,-3.733,-.749,2.228,5.215,6.697]){
+  side.box(u,2.38,.192,.113,1.453,.067,bronze,M.METAL,29)
+ }
+ // Conduit and equipment are behind a folded strip of white sheet metal.
+ // Only three straight runs clear the surrounding canopy in the survey.
+ for(let [x,z,w,d] of [[491.355,206.609,16.492,.144],[499.547,209.132,.122,5.153],[483.204,211.835,.142,10.59]]){
+  q.box(x,4.323,z,w,1.287,d,0xece9e0,M.STUCCO)
+  q.box(x,4.972,z,w+.062,.056,d+.054,0xe3e1d9,M.METAL)
+  if(l){
+   let n=Math.max(1,Math.round(Math.max(w,d)*.714))
+   for(let j=1;j<n;j++){
+    const a=(j/n-.5)
+    q.box(x+(w>d?w:0)*a,4.317,z+(d>w?d:0)*a,w>d?.012:w+.006,1.264,d>w?.012:d+.006,0xc1c3bb,M.METAL,29)
+   }
+  }
+ }
+}
+function courtScreen(q,l,g){
+ // A narrow opening leaves the address visible from Cowper. Slats on
+ // both sides screen the windows from a pedestrian on the sidewalk.
+ const f=q.sub(500.927,220.118,-h)
+ for(let [x,w] of [[-2.641,3.576],[1.864,2.026]]){
+  if(g){g.rect(f,x,.031,w,.182);continue}
+  let a=f.sub(x,.018)
+  a.box(0,.321,-.022,w,.126,.147,umber,M.PLANK)
+  a.box(0,1.872,-.022,w,.118,.147,umber,M.PLANK)
+  if(!l){
+   a.box(0,1.094,.064,w,1.576,.069,0x7e6c55,M.PLANK)
+   continue
+  }
+  let n=Math.round(w/.104)
+  for(let i=0;i<n;i++){
+   let u=w*((i+.5)/n-.5),k=i%4
+   a.sub(u,.071,.256).box(0,1.103,0,.079,1.779,.069,tint(0x88725a,.957+.029*k),M.PLANK)
+  }
+ }
+ if(g){
+  g.rect(f,-5.396,.041,2.079,.227)
+  g.rect(f,-6.363,-2.947,.215,6.146)
+  for(let s of pair)g.post(f,.826*s,.039,.083)
+  return
+ }
+ f.box(-5.396,1.08,.041,2.079,1.958,.227,stucco,M.STUCCO,31)
+ f.box(-5.396,2.071,.041,2.121,.074,.25,cream,M.AGGREGATE)
+ f.box(-6.363,1.026,-2.947,.215,1.885,6.146,stucco,M.STUCCO,31)
+ for(let s of pair)f.box(.826*s,1.093,.039,.136,1.911,.136,brown,M.METAL)
+ if(!l)return
+ const panel=f.sub(.822,.148)
+ panel.box(0,1.348,0,.158,.344,.108,ink,M.METAL)
+ panel.front(0,1.41,.056,.119,.09,0x788270,M.GLASS)
+ for(let j=0;j<3;j++)for(let i=-1;i<=1;i++)panel.front(i*.032,1.338-j*.036,.057,.019,.024,nickel)
 }
