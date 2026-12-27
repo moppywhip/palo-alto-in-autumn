@@ -12,11 +12,22 @@ import {setPrinter} from '../src/atlas.js'
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 // The two former courtyard trees now flank the canopy. The conifer
 // belongs in the bed beyond the garage entrance on Tasso.
-for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75]]){
- assert(data.t.some(t=>t[0]===x&&t[1]===z),'Missing office centre tree '+[x,z])
- assert(g.occupied(x,z,.08),'Unregistered office centre tree '+[x,z])
+// Two others shade the labyrinth and flank the Waverley narthex at All Saints.
+for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75],[385.641,101.372],[364.384,86.847]]){
+ assert(data.t.some(t=>t[0]===x&&t[1]===z),'Missing courtyard tree '+[x,z])
+ assert(g.occupied(x,z,.08),'Unregistered courtyard tree '+[x,z])
 }
 const routes=[
+ // All Saints. Walk through to the labyrinth, then along both church sidewalks and the east passage.
+ [350.013,88.968,383.231,88.968],
+ [392.035,134.919,410.288,134.919],
+ [371.197,86.431,371.197,94.235],
+ [351.934,74.988,351.934,123.458],
+ [382.376,88.791,382.376,100.265],
+ [377.868,95.148,386.825,95.148],
+ [385.171,129.878,385.171,133.75],
+ [411.462,87.636,411.462,130.159],
+ [388.842,134.31,388.842,136.055],
  // Varsity rear entrance, side access to the El Prado passage, and the end of the forecourt.
  [435.791,69.012,435.791,71.551],
  [402.75,69.113,438.812,69.113],

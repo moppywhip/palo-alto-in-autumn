@@ -58,6 +58,9 @@ export function laneTrees(){
  // The trunk is outside the curb inventory. Its crown is separate from
  // the willow myrtle on the pavement immediately to the south.
  out.push([354.372,-103.843,7,12.153,3.866,.675,3,0,[7,-8,17,-49,46,31,-17],'Phoenix canariensis'])
+ // All Saints. The tall evergreen shading the labyrinth has a broad
+ // partially flat crown whose upper returns extend right over the hall.
+ out.push([385.641,101.372,4,13.109,4.991,.515,3,0,[12,-7,9,62,-35,52,-24]])
  return out
 }
 

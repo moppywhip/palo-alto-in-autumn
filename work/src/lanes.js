@@ -62,7 +62,10 @@ import {kiplingSouth as hamiltonAtKipling,kiplingSouthWalls} from './laneKipling
 import {westBankHall,bankHallWalls} from './lane400.js'
 import {prado,pradoWalls} from './lanePrado.js'
 import {varsityRear,varsityRearWalls} from './laneVarsity.js'
+import {parishWalks} from './laneChurchyard.js'
+import {allSaints,saintsWalls} from './laneAllSaints.js'
 export const lanes={
+ ...allSaints,
  ...varsityRear,
  ...prado,
  ...westBankHall,
@@ -135,7 +138,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return tinneyBlocks(g,r)||varsityRearWalls(g,r)||pradoWalls(g,r)||bankHallWalls(g,r)||kiplingSouthWalls(g,r)||loggiaWalls(g,r)||cowperHouseBarrier(g,r)||cowperRetailBlocks(g,r)||tailorBarrier(g,r)||courtObstacles(g,r)||annexWalls(g,r)||firstBarriers(g,r)||wingBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return tinneyBlocks(g,r)||saintsWalls(g,r)||varsityRearWalls(g,r)||pradoWalls(g,r)||bankHallWalls(g,r)||kiplingSouthWalls(g,r)||loggiaWalls(g,r)||cowperHouseBarrier(g,r)||cowperRetailBlocks(g,r)||tailorBarrier(g,r)||courtObstacles(g,r)||annexWalls(g,r)||firstBarriers(g,r)||wingBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)
@@ -147,5 +150,5 @@ export function laneSeats(dine,stand){
  coletteDine(dine)
  courtyardSeats(dine)
 }
-export function laneStrolls(add){promenadeStrolls(add);plazaStrolls(add);courtyardLife(add)}
+export function laneStrolls(add){promenadeStrolls(add);plazaStrolls(add);courtyardLife(add);parishWalks(add)}
 export function laneHeight(x,z){return lytton530Grade(x,z)??courtGrade(x,z)??postHeight(x,z)??civicGrade(x,z)??deckerGrade(x,z)??rotundaGrade(x,z)??forestGrade(x,z)??garageGrade(x,z)}
