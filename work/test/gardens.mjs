@@ -6,7 +6,24 @@ import {setPrinter} from '../src/atlas.js'
 setPrinter(()=>[0,0,1,1])
 import {house} from '../src/house.js'
 import {edge,Frame} from '../src/mesh.js'
-const d=JSON.parse(readFileSync('geo/world.json')),w=new World(d,null)
+import {lincolnHomes} from '../src/lincoln.js'
+import {eastHomes} from '../src/eastHomes.js'
+import {eastAvenue} from '../src/eastAvenue.js'
+import {waverleyHouses} from '../src/waverley.js'
+import {lanes} from '../src/lanes.js'
+import {westShops} from '../src/westShops.js'
+const d=JSON.parse(readFileSync('geo/world.json'))
+const gardens=new Set(d.b.filter(r=>[0,1,5].includes(r[1])&&r[11]?.[3]).map(r=>r[0]))
+const w=new World(d,null)
+let custom=0
+// The facades and entry walks of surveyed properties replace the generic
+// garden plan. Account for every removal and keep testing every remaining path.
+for(let r of d.b)if(gardens.has(r[0])&&!r[11]?.[3]){
+ const id=r[0]
+ assert(lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id],
+  'Garden removed without a site model at '+id)
+ custom++
+}
 const scene=w.nav
 let houses=0,meters=0,paths=0,inside=0,unwalkable=0,plants=0,ids=[]
 for(let row of d.b){
@@ -37,7 +54,8 @@ for(let row of d.b){
  paths++
  plants+=row[11][4].length
 }
-console.log({houses,paths,plants,garaged:w.garaged,samples:meters,obstacles:inside,unwalkable},ids.slice(0,24))
-assert(paths>1600)
+console.log({houses,paths,custom,plants,garaged:w.garaged,samples:meters,obstacles:inside,unwalkable},ids.slice(0,24))
+assert.equal(paths+custom,gardens.size)
+assert(gardens.size>1600)
 assert(w.garaged>150)
 assert.equal(unwalkable,0)
