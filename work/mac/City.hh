@@ -62,7 +62,9 @@ struct Shrub {
  float x,y,z,r,h,color,model,a,flower;
 };
 static_assert(sizeof(Shrub)==9*sizeof(float));
+struct VehicleFootprint {float rear,front,track,length;};
 struct Mesh{
+ VehicleFootprint hubs={};
  SightLines sight;
  vector<Shrub> bushes;
  vector<MeadowPatch> meadow;
@@ -75,6 +77,7 @@ struct Mesh{
  uint32_t* index()const{return (uint32_t*)i.contents;}
 };
 using Geom=shared_ptr<Mesh>;
+#include "Vehicles.hh"
 #include "Orchard.hh"
 #include "CanopyLight.hh"
 struct Tree{
@@ -107,6 +110,7 @@ struct City{
  NSArray *places,*lamps,*scenic,*route;
  vector<Tree> trees;
  vector<Actor> parked,traffic;
+ array<VehicleFootprint,12> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints;
  NSArray* catalog;
@@ -324,7 +328,14 @@ struct City{
   }
   for(NSNumber* ident in catalog)for(int level=0;level<3;level++){@autoreleasepool{
    int key=ident.intValue;
-   models[key*10+level]=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);
+   NSData* file=key<12?[NSData dataWithContentsOfFile:path(base,[NSString stringWithFormat:@"%02d.car",key])]:nil;
+   auto shape=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
+   if(file){
+    shape=vehicleMesh(dev,file,key,level,shape);
+    if(level==2)fleet[key]=shape->hubs;
+    totalBytes+=shape->num*sizeof(Vertex)+(shape->count+shape->panes)*sizeof(uint32_t);
+   }
+   models[key*10+level]=shape;
   }}
   for(int kind=0;kind<=18;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{

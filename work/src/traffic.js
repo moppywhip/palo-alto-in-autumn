@@ -12,7 +12,7 @@ import {places} from './places.js'
 import {scenicStops} from './walk.js'
 export const vehicleKinds=specs.map((_,i)=>i)
 const mod=(x,v)=>x-v*floor(x/v)
-const pickCar=r=>r.pick([0,0,1,1,2,2,2,3,4,4,5,6,6,7,8,8,8,9,10,11])
+const pickCar=r=>r.pick([0,0,1,1,2,2,2,3,2,4,5,6,6,7,8,8,0,9,10,11])
 const choice=(r,typ)=>typ===5?r.pick([0x912a1c,0xf2eee7,0x991e26,0x1e2738,0x98a3a9]):typ===8||typ===0?r.pick([0xf1f1f0,0xebece9,0x343841,0x1f2533,0xa52728,0x294774]):r.pick(paint)
 function nearIntersection(data,x,z,pad){
  for(let [u,v,arms] of data.i){
@@ -235,7 +235,7 @@ function trafficLanes(world){
     let off=d*hw
     if(uni){
      const u=street.pos(t,0)[0]
-     off+=1.361*clamp(sin((u-.032)*pi/85.43)*2.65,-1,1)*smooth(-104,-69,u)*smooth(699,668,u)
+     off+=1.361*Math.tanh(sin((u-.032)*pi/85.43)*2.55)*smooth(-104,-69,u)*smooth(699,668,u)
     }
     return off
    }
@@ -329,8 +329,13 @@ export class StreetLife{
     }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
     car.v=clamp(target,v0-4.78*dt,v0+1.677*dt)
-    car.braking=car.v<v0-.01||car.v<.42
+    if(dt>0){
+     const acceleration=(car.v-v0)/dt
+     car.braking=acceleration<-.39||car.v<.42
+     car.tilt=mix(car.tilt||0,acceleration*.00254,1-Math.exp(-dt*6.12))
+    }
     let travel=min(max(0,space),car.v*dt)
+    car.odometer=(car.odometer||0)+travel
     car.at=mod(pos+side*travel,len)
    }
   }
@@ -373,8 +378,13 @@ export class StreetLife{
     if(!lane.valid[round(t)])continue
     let [X,Z]=lane.point(t)
     if(abs(px-X)>213||abs(pz-Z)>213)continue
-    let [l,k]=lane.point(t-1.38*side),[h,j]=lane.point(t+1.38*side)
+    const [,width,,base]=specs[car.model]
+    const span=base*side
+    let [l,k]=lane.point(t-span),[h,j]=lane.point(t+span)
     let a=atan2(j-k,h-l)
+    const curve=(X-l)*(j-Z)-(Z-k)*(h-X)
+    const steer=clamp(atan2(curve,(X-l)*(h-X)+(Z-k)*(j-Z)),-.256,.256)
+    const bank=clamp(steer*car.v*car.v*.00146,-.019,.019)
     // Jumping to a map location can place the eye right inside a passing
     // car. Suppress its draw and contacts until the eye clears the body.
     const dx=px-X,dz=pz-Z
@@ -391,7 +401,7 @@ export class StreetLife{
      const [L,W]=specs[car.model]
      this.nearby.push({x:X,z:Z,y,U:cos(a),V:sin(a),L:L*.5+.324,W:W*.5+.333,lower:!!on})
     }
-    this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,t*side)
+    this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,car.odometer,steer,width*.422,car.tilt||0,bank)
    }
   }
   railTraffic(this,px,pz,time)

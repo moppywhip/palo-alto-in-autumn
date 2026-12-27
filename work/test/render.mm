@@ -30,6 +30,15 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-fov"))city.p.fov=number();
    else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
    else if(!strcmp(opt,"-y"))city.p.y=number();
+   else if(!strcmp(opt,"-car")){
+    int key=value();float x=number(),z=number(),a=number();
+    auto color=(uint32_t)strtoul(argv[++i],nullptr,16);
+    city.parked.clear();city.parked.push_back({key,x,0,z,a,color,1,2});r.invalidate();
+   }
+   else if(!strcmp(opt,"-steer")){
+    auto& a=city.parked.at(0);
+    a.data[3]=number();a.data[4]=number();a.data[5]=.782f;a.data[1]=number();r.invalidate();
+   }
    else if(!strcmp(opt,"-view")||!strcmp(opt,"-tunnel")){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();

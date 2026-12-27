@@ -1,7 +1,9 @@
 import {Batch,Frame,sub,add,normal,unit,mul,up,segment} from './mesh.js'
 import {M,TAU,pi,abs,tint,blend,rng,round,min,max,cos,sin,hypot,smooth,mix,clamp} from './palette.js'
+import {driver} from './drivers.js'
 import {textFit,pic} from './atlas.js'
-// Unbranded vehicle silhouettes, dimensions in metres. Front is local +X.
+// Shared collision and parking dimensions in metres, plus parameters for
+// the browser silhouettes. Front is local +X.
 // length, width, height, wheelbase, tire radius, shoulder, rear glass starts,
 // roof starts, roof ends, front glass ends, profile, spoke count
 export const specs=[
@@ -87,6 +89,25 @@ function skin(b,lattice,side,mat,tint,orientation=1){
   let h=b.vert(p,N,tint,mat,i/(n-1),j/(m-1),mat===body?clamp(.62+p[1]*.611,.62,1):1)
   if(i&&j){b.idx(h-m-1,h-1,h);b.idx(h-m-1,h,h-m)}
  }
+}
+// Attachment points on the individual bumper and trunk surfaces.
+const mounts=[
+ [2.322,.734,2.352,.421],[1.984,.775,2.09,.468],[2.318,.786,2.344,.494],
+ [2.337,.783,2.411,.474],[2.164,.709,2.371,.551],[2.224,.463,2.211,.397],
+ [2.202,.767,2.331,.464],[2.628,.791,2.624,.545],[2.387,.798,2.398,.445],
+ [2.543,.595,2.532,.582],[2.22,.747,2.31,.491],[1.934,.512,1.934,.443]
+]
+export function carTrim(type,lv){
+ const b=new Batch(160),f=new Frame(b)
+ const [rear,rh,nose,nh]=mounts[type]
+ if(lv)for(let side of [-1,1]){
+  const q=f.sub(side*(side<0?rear:nose),0,-side*pi/2),y=side<0?rh:nh
+  const offset=type===4&&side<0?.534:0
+  q.box(offset,y,-.012,.325,.169,.035,0x25282a,steel)
+  q.front(offset,y,.007,.305,.152,white,M.SIGN,plate(type))
+ }
+ driver(b,type,lv)
+ return b
 }
 export function carModel(type,lv){
  let b=new Batch(1800),f=new Frame(b)

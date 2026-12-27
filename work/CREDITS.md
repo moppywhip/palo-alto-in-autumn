@@ -46,6 +46,28 @@ in `trees.mp3` was made with Sound. Business names and marks identify the
 places depicted. This project has no affiliation with those businesses,
 the City, Stanford, the school or the school district.
 
+## Vehicles
+
+Individual meshes in `assets/cars` are adaptations of the following
+Sketchfab models, retrieved as glTF from the [Objaverse archive](https://huggingface.co/datasets/allenai/objaverse).
+The source license listed for each model also applies to its corresponding
+`.car` file. The conversions change scale, orientation, pose, materials,
+colours, vehicle parts, surface shading and wheel articulation and include
+three simplified meshes for different viewing distances.
+
+* `00.car` · [Tesla M3 model](https://sketchfab.com/3d-models/tesla-m3-model-3a602469d7874d1397efa67182198705) by [wintrez](https://sketchfab.com/wintrez) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `01.car` · [Golf R32](https://sketchfab.com/3d-models/golf-r32-8171332b39be45e896a7fdf3c3e66354) by [Nick Broad](https://sketchfab.com/nickbroad) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `02.car` · [Tesla Model Y 2021](https://sketchfab.com/3d-models/tesla-model-y-2021-c0a86cac582d4b33aba0fb1b1912d970) by [763468712](https://sketchfab.com/763468712) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `03.car` · [Mercedes E Class W212](https://sketchfab.com/3d-models/mercedes-e-class-w212-119c5e10733142b197aa53b86f6aeb04) by [Peter_D](https://sketchfab.com/better_peter) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `04.car` · [Land Rover Defender 110](https://sketchfab.com/3d-models/land-rover-defender-110-5773ec04488b46148816b5f7a9f3f44f) by [meeww](https://sketchfab.com/meeww) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `05.car` · [(FREE) Porsche 911 Carrera 4S](https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf) by [Karol Miklas](https://sketchfab.com/karolmiklas) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+* `06.car` · [Honda civic](https://sketchfab.com/3d-models/honda-civic-ff844e296f214e709c0d0691d031c68b) by [Aldios](https://sketchfab.com/Aldios) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `07.car` · [Ford ranger raptor](https://sketchfab.com/3d-models/ford-ranger-raptor-fffd6f07668a467095718c5e062348e2) by [haraldina](https://sketchfab.com/haraldina) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `08.car` · [Tesla Model X](https://sketchfab.com/3d-models/tesla-model-x-6a5469a1b776431cb1e1e17a72a2c4f5) by [Abdul.Hannan](https://sketchfab.com/Abdul.Hannan) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `09.car` · [2015 Audi Q7](https://sketchfab.com/3d-models/2015-audi-q7-65917c52e0b24f1289126128600ed7aa) by [razor24](https://sketchfab.com/razor24) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `10.car` · [BMW 320i E90 Low Polly](https://sketchfab.com/3d-models/bmw-320i-e90-low-polly-28f0bc2f0083417a8e521150529034d6) by [rifdanzz](https://sketchfab.com/rifdanzz) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+* `11.car` · [Mini Cooper S](https://sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847) by [cenobyte](https://sketchfab.com/cenobyte) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
 ## Software and type
 
 Apple's Metal, AppKit, JavaScriptCore and AVFoundation are provided by macOS.

@@ -289,16 +289,25 @@ struct Renderer {
    if(moving&&cast&&pass!=2)return;
    if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
    int l=d<near*.695f?2:d<mid*.795f?1:0;
+   if(a.kind==2){
+    l=d<near*.308f?2:d<mid*.431f?1:0;
+    if(cast)l=d<24?1:0;
+   }
    if(a.kind==5)l=d<near*.31f?2:d<mid*.464f?1:0;
    if(cast)l=std::min(l,1);
    groups[10*a.key+l].push_back(asActor(a));
   };
+  struct PaneDraw {Geom mesh;NSUInteger first,count;};
+  vector<PaneDraw> transparent;
   if(pass!=2)for(auto& c:city.parked)place(c,false);
   if(!cast||pass==2)for(auto& c:city.traffic)place(c,true);
   for(auto& [k,list]:groups){
    if(list.size()+cursor>=maxInst)break;
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
-   submit(e,city.models.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
+   const auto& model=city.models.at(k);
+   submit(e,model,cursor,(int)list.size(),cast);
+   if(!cast&&model->panes)transparent.push_back({model,NSUInteger(cursor),list.size()});
+   cursor+=list.size();
   }
   if(!cast&&quality>2){
    draws+=lawns.paint(e,slot,f,frustum);
@@ -314,6 +323,14 @@ struct Renderer {
     [e setVertexBuffer:g->v offset:0 atIndex:0];
     [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g->panes indexType:MTLIndexTypeUInt32 indexBuffer:g->i indexBufferOffset:size_t(g->count)*4];
     draws++;triangles+=g->panes/3;
+   }
+   // Painted metal, seats and dashboards have already written depth.
+   // Reuse the opaque instance transforms for the cabin and lamp lenses.
+   for(auto& [g,first,count]:transparent){
+    [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
+    [e setVertexBuffer:g->v offset:0 atIndex:0];
+    [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g->panes indexType:MTLIndexTypeUInt32 indexBuffer:g->i indexBufferOffset:size_t(g->count)*4 instanceCount:count];
+    draws++;triangles+=count*g->panes/3;
    }
   }
   [e endEncoding];

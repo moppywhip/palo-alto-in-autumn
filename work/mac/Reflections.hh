@@ -88,6 +88,7 @@ struct Reflections {
    for(size_t i=0;i<m->count;i+=3){
     auto& a=p[ix[i]];
     if(a.v>2048.f&&std::abs(a.u)>2048.f)continue; // swinging door hardware
+    if(ob.instance.spin.w==2.f&&a.u< -10.f)continue; // parked, no driver
     int mat=a.mat;
     if(mat>=99||mat==35||mat==74||(mat>=69&&mat<=72)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];

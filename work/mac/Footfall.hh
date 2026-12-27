@@ -5,13 +5,14 @@
 struct Footfall {
  static constexpr int size=768, scale=16;
  Texture fields[3];
- vector<uint8_t> coverage;
+ struct Pixel {uint8_t contact,head,tail,layer;};
+ vector<Pixel> coverage;
  int ox,oz;
  void setup(GPU d){
   coverage.resize(size*size);
-  for(auto& tex:fields)tex=texture(d,@"Ground contact",size,size,MTLPixelFormatR8Unorm,MTLTextureUsageShaderRead,MTLStorageModeShared);
+  for(auto& tex:fields)tex=texture(d,@"Ground contact",size,size,MTLPixelFormatRGBA8Unorm,MTLTextureUsageShaderRead,MTLStorageModeShared);
  }
- void stamp(float x,float z,float u,float v,float w,float h,float weight){
+ void stamp(float x,float z,float u,float v,float w,float h,float weight,int lamp=0,uint8_t layer=0){
   if(weight<=.001f)return;
   x=x*scale-ox-.5f;z=z*scale-oz-.5f;w*=scale;h*=scale;
   int r=ceilf(std::max(w,h));
@@ -20,7 +21,9 @@ struct Footfall {
   for(int j=z0;j<z1;j++)for(int i=x0;i<x1;i++){
    float a=((i-x)*u+(j-z)*v)/w,b=((j-z)*u-(i-x)*v)/h;
    float f=std::max(0.f,1-a*a-b*b);
-   auto& p=coverage[j*size+i];
+   auto& pixel=coverage[j*size+i];
+   if(lamp&&f>0.f)pixel.layer=layer;
+   auto& p=lamp==1?pixel.head:lamp==2?pixel.tail:pixel.contact;
    p+=uint8_t(weight*f*f*(255-p));
   }
  }
@@ -41,13 +44,51 @@ struct Footfall {
    stamp(x+f*u-t*v,z+f*v+t*u,u,v,.266f*s+y,.152f*s+y,strength);
   }
  }
+ // Accumulate in pavement space, so that a tire on a painted line or
+ // brick turnout darkens the surface that is actually underneath it.
+ void vehicle(const City& city,const Actor& a){
+  if(a.key<0||a.key>=city.fleet.size()||fabsf(a.x-city.p.x)>27||fabsf(a.z-city.p.z)>27||fabsf(a.y-city.p.y)>6.5f)return;
+  const auto& b=city.fleet[a.key];
+  if(!b.length)return;
+  float u=cosf(a.angle),v=sinf(a.angle);
+  stamp(a.x,a.z,u,v,b.length*.698f,b.track+1.045f,.812f);
+  if(a.data[5]>0.f){
+   // The front edge of each pool stops at the next bumper in a queue.
+   float l=8.19f,nose=b.length*.5f;
+   for(const auto& c:city.traffic)if(c.kind==2 && &c!=&a){
+    float dx=c.x-a.x,dz=c.z-a.z,along=u*dx+v*dz;
+    if(along>0&&along<l+nose+3&&fabsf(dx*v-dz*u)<1.69f&&fabsf(c.y-a.y)<1.3f)
+     l=std::min(l,std::max(.27f,along-nose-.5f*city.fleet[c.key].length+.552f));
+   }
+   uint8_t layer=uint8_t(std::clamp(220.f+a.y*20.f,1.f,255.f));
+   for(float s:{-1.f,1.f}){
+    float across=s*b.track*.87f,near=nose+1.149f,far=nose+l*.418f;
+    float x=a.x-v*across,z=a.z+u*across;
+    stamp(x+far*u,z+far*v,u,v,l*.582f,1.881f,.579f,1,layer);
+    if(l>1.8f)stamp(x+near*u,z+near*v,u,v,1.661f,.777f,.338f,1,layer);
+    float back=-nose-.587f;
+    stamp(x+back*u,z+back*v,u,v,1.46f,.909f,a.data[1]>.5f?.907f:.207f,2,layer);
+   }
+  }
+  for(float d:{b.rear,b.front}){
+   float x=a.x+d*u,z=a.z+d*v;
+   stamp(x,z,u,v,1.323f,1.382f,.558f);
+   for(float h:{-b.track,b.track}){
+    float X=x-h*v,Z=z+h*u;
+    stamp(X,Z,u,v,.638f,.433f,.611f);
+    stamp(X,Z,u,v,.304f,.191f,.973f);
+   }
+  }
+ }
  void update(const City& city,int slot){
   ox=floorf(city.p.x*scale)-size/2;oz=floorf(city.p.z*scale)-size/2;
-  std::fill(coverage.begin(),coverage.end(),0);
+  std::fill(coverage.begin(),coverage.end(),Pixel{});
+  for(const auto& a:city.parked)vehicle(city,a);
   for(const auto& a:city.traffic){
+   if(a.kind==2)vehicle(city,a);
    if(a.kind==5&&fabsf(a.x-city.p.x)<24&&fabsf(a.z-city.p.z)<24)
     place(a,city.joints.data()+int(a.data[3])*4);
   }
-  [fields[slot] replaceRegion:MTLRegionMake2D(0,0,size,size) mipmapLevel:0 withBytes:coverage.data() bytesPerRow:size];
+  [fields[slot] replaceRegion:MTLRegionMake2D(0,0,size,size) mipmapLevel:0 withBytes:coverage.data() bytesPerRow:size*sizeof(Pixel)];
  }
 };

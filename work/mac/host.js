@@ -1,6 +1,7 @@
 // The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
 import {shrubModel,gardenModels} from '../src/understory.js'
+import {carTrim} from '../src/motors.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
@@ -25,7 +26,7 @@ function scene(json,marks,expandGarden=false){
   info(){
    return JSON.stringify({places,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
-  asset(id,lod){return record(world.life.model(id,lod))},
+  asset(id,lod,vehicle=false){return record(vehicle?carTrim(id,lod):world.life.model(id,lod))},
   actors(x,z,time){return world.life.frame(x,z,time,walker.follow)},
   make(index,lod){
    const b=world.emit(cells[index],lod)

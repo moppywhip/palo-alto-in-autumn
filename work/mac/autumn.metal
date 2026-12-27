@@ -71,7 +71,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -88,13 +88,40 @@ inline void pose(thread float3& p,thread float3& n,float2 bind,device const floa
  p=float3(dot(v,X),dot(v,Y),dot(v,Z));
  n=float3(dot(n,X.xyz),dot(n,Y.xyz),dot(n,Z.xyz));
 }
+// Local forward is +X. Keep accumulated tread angle through a stop and
+// turn the front wheels about their knuckles in both depth and colour.
+inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device const Instance& ob){
+ if(uv.x< -10.f&&ob.flex.y==0.f){p=0;return;}
+ if(uv.x>42.f){
+  float2 center=float2(uv.x-64.f,uv.y);
+  float spin=ob.last.w/max(.21f,uv.y);
+  float2 pivot=float2(cos(spin),sin(spin));
+  p.xy=center+turn(p.xy-center,pivot);n.xy=turn(n.xy,pivot);
+  if(center.x>0.f){
+   float side=sign(p.z);
+   float steer=ob.flex.x*(1.f+side*ob.flex.x*.268f);
+   float2 swivel=float2(cos(steer),-sin(steer));
+   float2 hub=float2(center.x,side*ob.flex.y);
+   p.xz=hub+turn(p.xz-hub,swivel);n.xz=turn(n.xz,swivel);
+  }
+ }else if(m!=62){
+  float2 lean=ob.flex.zw;
+  p.y+=dot(lean,p.xz);
+  p.xz-=(p.y-.63f)*lean;
+  n.y+=dot(lean,n.xz);n.xz-=n.y*lean;
+ }
+}
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f){
   float pitch=s.last.x;
   p.xy=float2(p.x-p.y*pitch,p.y+p.x*pitch);
   n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);
-  if(m==61&&s.last.y>.5f)c.rgb*=float3(1.78,1.24,1.16);
+  if(m==60||m==61){
+   if(s.flex.y==0.f)c.rgb*=m==60?.574f:.847f;
+   else if(m==61&&s.last.y>.5f)c.rgb*=float3(1.61,1.24,1.16);
+   else if(m==60)c.rgb*=1.28f;
+  }
  }
  if(s.spin.w==4.f&&abs(p.z)>1.53f&&abs(abs(p.x)-6.318f)<.809f&&p.y>.686f&&p.y<3.024f){
   if(s.last.w*p.z>0.f)p.x+=sign(p.x-sign(p.x)*6.318f)*.757f*s.last.y;
@@ -196,12 +223,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
  device const Instance& ob=objects[idx];
- if(ob.spin.w==2.f&&a.uv.x>42&&abs(ob.last.z)>.001f){
-  float2 center=float2(a.uv.x-64,a.uv.y);
-  float spin=ob.last.w/max(.21f,a.uv.y);
-  float2 pivot=float2(cos(spin),sin(spin));
-  p.xy=center+turn(p.xy-center,pivot);n.xy=turn(n.xy,pivot);
- }
+ if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
@@ -255,10 +277,18 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
   float pitch=ob.spin.w==2.f?ob.last.x:0.f;
   float3 travel=float3(ob.spin.x,pitch,-ob.spin.y)*ob.last.z*f.shake.w;
+  if(ob.spin.w==2.f&&a.uv.x>42.f&&abs(ob.last.z)>.001f){
+   float2 center=float2(a.uv.x-64.f,a.uv.y);
+   float2 v=a.p.xy-center;
+   float2 angle=(ob.last.w-ob.last.z*float2(0,f.shake.w))/max(.21f,a.uv.y);
+   float2 wheel=turn(v,float2(cos(angle.x),sin(angle.x)))-turn(v,float2(cos(angle.y),sin(angle.y)));
+   travel+=float3(ob.spin.x*wheel.x,wheel.y,-ob.spin.y*wheel.x);
+  }
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
+ if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&(m==75||m==76||m==77))
   o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
@@ -266,6 +296,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
 vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=0;float4 c=0;
+ if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
@@ -339,7 +370,32 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   bool walk=u<10.f;
   if(walk!=(m==70||m==72)||(!walk&&u<13.f&&fract(u*1.67f)<.489f))discard_fragment();
  }
- if(m==62){
+ if((m==60||m==61)&&i.uv.x>3.f){
+  // Fluted reflectors set back behind the outer lens. Band-limit the
+  // horizontal ridges and the much finer vertical etch separately.
+  int slot=int((i.uv.x-4.f)*.5f);
+  float2 at=i.uv-float2(4.f+2.f*slot,0.f);
+  if(m==60&&(slot==1||slot==10||slot==11)){
+   // Headlights made with a single reflector shell in the source:
+   // twin projector bowls in the Golf and E90, round bezel on the Mini.
+   float2 d=at-(slot==11?float2(.648f,.73f):slot==10?float2(.579f,.646f):float2(.553f,.668f));
+   float2 size=slot==11?float2(.122f,.135f):float2(.068f,.066f);
+   if(slot!=11)d.x=abs(d.x)-.079f;
+   float t=length(d/size);
+   float lens=1.f-smoothstep(.37f,.714f,t);
+   float edge=1.f-smoothstep(.049f,.171f,abs(t-.858f));
+   base*=.328f+.72f*lens+edge*(slot==10?.644f:.373f);
+  }
+  if(m==61&&(slot==1||slot==10||slot==11)){
+   float split=abs(at.y-(slot==11?.807f:slot==10?.835f:.848f));
+   if(split<.027f)base=mix(base,float3(.515,.469,.438),.76f);
+  }
+  float2 st=at*float2(247.f,563.f);
+  float2 weight=1.f-smoothstep(.95f,3.14f,fwidth(st));
+  float2 groove=cos(st)*weight;
+  base*=.94f+dot(groove,float2(.058f,.091f));
+  n=normalize(n+float3(.007f*groove.x,.081f*groove.y,.029f*groove.x));
+ }else if(m==62){
   float2 q=abs(i.uv-.5f)*2;
   float cut=pow(pow(q.x,5.f)+pow(q.y,5.f),.2f);
   if(cut>.988f)discard_fragment();
@@ -808,7 +864,7 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  // The blue channel stores the fraction of frosted interlayer in vertical
  // sun screens. Preserve the nearest surface and the eye-space depth.
  uint frit=uint(round(127.f*float(i.color.b)));
- return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20))};
+ return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(i.uv.x< -1.5f?0x40000000u:0u))};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.
@@ -1149,8 +1205,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float illumination=smoothstep(.234f,.74f,f.mood.z);
   rgb=mix(rgb*.575f+.136f*base,base*float3(12.1f,9.78f,6.46f),illumination);
  }
- if(m==60)rgb=base*(.634f+.19f*shade+2.71f*f.mood.x)+.11f*float3(.51,.51,.52);
- if(m==61)rgb=base*(.55f+.5f*f.mood.x+1.81f*smoothstep(.891f,1.03f,pigment.r));
+ if(m==60)rgb=mix(rgb*.82f,base,.178f)+base*(.038f+(3.74f*f.mood.x+.307f*f.mood.y)*smoothstep(.76f,1.074f,pigment.b));
+ if(m==61)rgb=mix(rgb,base,.146f)+base*(.036f+.582f*f.mood.x*smoothstep(.621f,.73f,pigment.r)+2.54f*smoothstep(.907f,1.05f,pigment.r));
  if(m==62)rgb*=.74f;
  if(m==40)rgb=base*(.672f+.49f*f.mood.z);
  // Black channel letters with translucent faces lit from within at dusk.
@@ -1252,6 +1308,10 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
   float metallic=.099f+fresnel*.433f;
   return mix(rgb,reflection,metallic)+sun*.623f;
  }
+ if(m==60||m==61){
+  float3 coat=m==61?float3(1,.234,.16):float3(.944,.981,1.f);
+  return mix(rgb,reflection*coat,.176f+fresnel*.602f)+sun*.767f;
+ }
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
@@ -1313,10 +1373,18 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    contactTerm*=relief.y;
    shadow=min(shadow,relief.x);
   }
+  float3 carLight=0;
   if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
    float2 q=(p.xz*16.f-floor(f.walker.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
-   contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
+   float4 street=float4(footprints.sample(linearClamp,q));
+   contactTerm*=1-street.r*fade;
+   if(m==2||m==3||m==46||m==38||m==0){
+    float layer=1.f-smoothstep(.196f,1.12f,abs(p.y-(street.a*255.f-220.f)*.05f));
+    float3 bulbs=float3(.872f,.933f,1.f)*street.g*(1.481f*f.mood.x+.087f*f.mood.y)
+                 +float3(1.f,.046f,.013f)*street.b*(.114f+.724f*f.mood.x);
+    carLight=toLinear(base)*bulbs*layer*fade*contactTerm;
+   }
   }
   const bool tuft=m==4&&info.w>4.75f;
   if(tuft)contactTerm=mix(contactTerm,1.f,.48f);
@@ -1370,9 +1438,9 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
     shade=mix(transmitted+shade*.48f,ref,fresnel);
    }else shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
-  shade=atmosphere(shade,dir,d2,f);
+  shade=atmosphere(shade+carLight,dir,d2,f);
  }
- if(pane&&(pane&0x1000000u)&&!(pane>>25)&&dir.y>.007f){
+ if(pane&&!(surfaceGlass.y&0x40000000u)&&(pane&0x1000000u)&&!(pane>>25)&&dir.y>.007f){
   // Solar coating on the vault. A street view can pass through two
   // interfaces, while the glass buffer holds just the nearest one.
   float zCap=(7.657f-f.eyeTime.y)/dir.y;
@@ -1395,7 +1463,12 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
-  if(pane>>25){
+  if(normal&0x40000000u){
+   float tint=float((pane>>16)&255u)/255.f;
+   float opticalPath=tint/max(.43f,1.f-edge);
+   shade*=exp(-opticalPath*float3(1.87f,1.48f,1.37f));
+   factor=mix(.056f+.111f*tint,.94f,edge);
+  }else if(pane>>25){
    float frit=float(pane>>25)/127.f;
    float through=abs(dot(-dir,face));
    // Silkscreened glass. Diffuse skylight on the opaque dots is seen
