@@ -1,3 +1,7 @@
+import {hayWalls,hayHeight} from './haymarket.js'
+import {pacWalls} from './palyArts.js'
+import {oneHundred} from './palyClass.js'
+import {campus} from './schoolFrame.js'
 import {mallBuildings,villageWalls,villagePolygon,prepareVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
 import {creameryWalls} from './fountain.js'
@@ -59,6 +63,8 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===59415){hayWalls(this);continue}
+   if(id===65284){pacWalls(this);oneHundred(campus(null),0,this);continue}
    if(mallBuildings.has(id)){this.poly(villagePolygon(villageWalls[mallBuildings.get(id)]),.106);continue}
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
@@ -175,7 +181,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio

@@ -368,14 +368,22 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }else if(m==86){
   // A 2:1 brick is two cells along the local x or z axis. The start
   // of each run moves one cell with each row. Paired cells share firing.
-  float2 q=p.xz/.107f;
-  if(p.x< -400.f&&p.z>800.f)q=float2(dot(q,float2(-.18568f,.98261f)),dot(q,float2(-.98261f,-.18568f)));
+  bool forecourt=p.z>764.f&&p.z<1048.f&&p.x< -291.f&&p.x> -434.f&&p.y<.31f;
+  float2 q=p.xz/(forecourt?.127f:.107f);
+  if((p.x< -400.f&&p.z>800.f)||forecourt)q=float2(dot(q,float2(-.18568f,.98261f)),dot(q,float2(-.98261f,-.18568f)));
   float2 cell=floor(q),t=fract(q),fw=max(float2(.0003f),fwidth(q));
   float s=fract((cell.x+cell.y)*.25f)*4.f;
   bool vertical=s>=2.f;
   float offset=vertical?s-2.f:s;
   t=vertical?t.yx:t;
   t.x+=offset;
+  if(forecourt){
+   q.x+=fmod(floor(q.y),2.f);
+   cell=floor(q*float2(.5f,1.f));
+   t=(q-cell*float2(2.f,1.f));
+   vertical=false;
+   offset=0.f;
+  }
   float2 edge=float2(1.f,.5f)-abs(t-float2(1.f,.5f));
   float2 d=(vertical?fw.yx:fw)*.588f;
   float2 seam=1.f-smoothstep(.021f-d,.027f+d,edge);
@@ -384,12 +392,13 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float density=noise(p.xz*87.f)*.234f+.317f*v+.77f;
   float fade=1.f-smoothstep(.6f,1.59f,max(fw.x,fw.y));
   float3 pigment=base*float3(.98f+v*.059f,.877f+v*.196f,.928f+v*.197f)*density;
-  float3 grout=float3(.617f,.546f,.476f);
+  if(forecourt)pigment=base*(.844f+v*.138f+noise(p.xz*84.f)*.149f);
+  float3 grout=forecourt?float3(.204f,.193f,.176f):float3(.617f,.546f,.476f);
   float wear=hash(floor(p.xz*269.f));
   base=mix(base*1.036f,mix(pigment,grout,mot),fade)*(.934f+.133f*wear);
   float2 bevel=(1.f-smoothstep(.011f,.052f+d,abs(edge-.044f)))*.139f*fade;
   bevel*=sign(t-float2(1.f,.5f))*saturate(.069f/d);
-  n=normalize(n+float3(vertical?bevel.y:bevel.x,0,vertical?bevel.x:bevel.y));
+  n=normalize(n+(forecourt?float3(-.18568f*bevel.x-.98261f*bevel.y,0,.98261f*bevel.x-.18568f*bevel.y):float3(vertical?bevel.y:bevel.x,0,vertical?bevel.x:bevel.y)));
  }else if(m==85){
   // Fine exposed aggregate and parallel broom marks on the curb ramps.
   // The joints are modelled. Do not repeat the sidewalk texture on each tile.

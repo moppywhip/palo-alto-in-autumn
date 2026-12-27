@@ -1,3 +1,4 @@
+import {schoolLife} from './courts.js'
 import {schoolParking} from './towerDrive.js'
 import {quadDeck} from './quadDeck.js'
 import {towerLawn} from './towerLawn.js'
@@ -84,6 +85,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  schoolLife(this,insert)
   schoolParking(this,insert)
   towerLawn(this,insert)
   quadDeck(this,insert)

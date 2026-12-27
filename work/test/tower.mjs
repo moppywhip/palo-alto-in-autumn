@@ -35,6 +35,14 @@ for(let [x,z] of scenicStops){
 }
 const goal=onCampus(paly.x,paly.z)
 assert(Math.hypot(goal[0]-3.16,goal[1]-28.64)<.1)
+// The two arts buildings have different approaches and elevations.
+cross(-98.662,-39.622,-98.662,-52.78,.311)
+cross(-98.662,-52.78,-98.949,-52.78,.311)
+cross(-60.127,-47.879,-50.84,-47.879,.313)
+assert(Math.abs(test(-50.817,-47.879)-1.073)<.004)
+test(-46.619,-47.815,false)
+test(-106.024,-55.882,false)
+test(-65.123,-71.473,false)
 let tr=guide.build(start,paly,true)
 assert(tr&&tr.total>2034&&tr.total<2486)
 for(let s=110;s>0;s-=.082){
