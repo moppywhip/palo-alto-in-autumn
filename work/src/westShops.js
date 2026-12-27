@@ -27,7 +27,8 @@ import {corner575,guests575,footprint575} from './west575.js'
 import {high550,footprint550} from './west550.js'
 import {vandervoort,almaGuests,footprintV} from './westAlmaNorth.js'
 import {alongHamilton,patrons115,footprint115} from './westAlmaCorner.js'
-export const westShops={...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {garageR,Rwalls,carsR,Rgrade,guestsR} from './westLotR.js'
+export const westShops={...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  steelWalls(g)
  machineWalls(g)
@@ -52,6 +53,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ guestsR(dine,stand)
  patrons115(dine,stand)
  almaGuests(dine,stand)
  guests575(dine,stand)
@@ -72,7 +74,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
+ if(Rwalls(g,r)||footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
  if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true
@@ -81,11 +83,11 @@ export function westFootprint(g,r){
 
 // Parked level vehicles are already enclosed by the garage footprint.
 export function westCars(){
- return []
+ return carsR()
 }
 
 
 export function westHeight(x,z){
- return null
+ return Rgrade(x,z)
 }
 
