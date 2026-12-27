@@ -14,6 +14,7 @@ import {channingRow} from './eastHomeChanningRow.js'
 import {lowHomer,installLow} from './eastHomeLow.js'
 import {quietLane,install540} from './eastHome540.js'
 import {homerPair,installHomerPair} from './eastHomeHomerNew.js'
+import {forestFlats,installFlats} from './eastHomeForestFlats.js'
 import {chapel980,caretaker637,addisonGarage,install980} from './eastHome980.js'
 import {woodCarports,installWoodParking} from './eastHomeWoodParking.js'
 import {registerWoodGrounds,installWoodGrounds} from './eastHomeWoodGrounds.js'
@@ -61,6 +62,7 @@ import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
 export const eastHomes={
+ ...forestFlats,
  ...homerPair,
  ...quietLane,
  ...lowHomer,
@@ -105,6 +107,7 @@ registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ installFlats(data)
  installHomerPair(data)
  install540(data)
  installLow(data)
@@ -165,6 +168,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  55833:[6.849,-16.572],55842:[10.391,-18.242],
   55823:[-10.614,-11.671],55824:[6.389,-12.24],
   55828:[6.624,-24.299],55849:[1.691,-3.844],
   50758:[7.039,-6.772],
@@ -196,6 +200,7 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [582.26,291.63,612.714,352.588],
  [627.93,368.135,643.044,413.82],
  [597.497,352.91,627.844,413.893],
  [551.754,383.301,566.935,413.881],[566.941,352.907,597.397,413.856],
