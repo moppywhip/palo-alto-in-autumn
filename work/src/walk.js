@@ -295,6 +295,12 @@ export class Paths{
     nodes.push(q)
    }
   }
+  if(to.id==='stadium'&&a[1]<1148){
+   // Approach the track through the tile-roofed entrance, pass between
+   // the stucco piers and come around to the west gate on the walk.
+   nodes.push([-319.125,1167.664],[-313.568,1177.157],[-319.015,1180.348],
+      [-319.582,1192.856],[-320.199,1218.835])
+  }
   nodes.push(end)
   const room=roomAt(...start)
   let line=room<0?[start]:this.fromStore(start,room)
@@ -356,6 +362,12 @@ export class Trail{
   if(this.goal.id==='paly'&&x<-437&&z>895&&z<970){
    const f=smooth(895,939,z)
    heading+=delta(atan2(954-z,-446-x)-a)*f*.937;tilt=.093+.174*f
+  }
+  if(this.goal.id==='stadium'&&z>1142&&z<1183&&x< -299&&x> -332){
+   const r=hypot(x+313.568,z-1177.157)
+   const t=smooth(31,15,r)*smooth(3.2,7.6,r)*smooth(1179,1170,z)
+   heading+=delta(atan2(1177.157-z,-313.568-x)-a)*t*.9
+   tilt+=.202*t
   }
   let f=smooth(max(speed*2,8),.31,this.left)
   return [heading+delta(this.goal.a-heading)*f,mix(tilt,this.goal.b,f)]

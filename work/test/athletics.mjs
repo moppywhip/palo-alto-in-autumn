@@ -4,7 +4,9 @@ import {World} from '../src/world.js'
 import {Paths} from '../src/walk.js'
 import {paly} from '../src/places.js'
 import {campus,onCampus} from '../src/schoolFrame.js'
-import {field,soccer,xz} from '../src/sport.js'
+import {soccer,xz} from '../src/sport.js'
+import {oval,straight,laneWidth,radius,lapLength} from '../src/oval.js'
+import {standFrame,stands} from '../src/grandstand.js'
 const d=JSON.parse(readFileSync('geo/world.json'))
 const w=new World(d,null),g=w.nav,guide=new Paths(g)
 let n=0,issues=[]
@@ -16,28 +18,46 @@ function floor(q,u,v,clear=true,surface){
  ++n
  return g.floor({x,z})
 }
-let track=field(null),s=soccer(null),f=campus(null)
+assert(Math.abs(lapLength(radius+.3)-400)<.001)
+let track=oval(null),s=soccer(null),f=campus(null)
 for(let i=0;i<8;i++){
- let r=36.481+1.22*(i+.5)
+ let r=radius+laneWidth*(i+.5)
  for(let side of [-1,1]){
   for(let j=0;j<=480;j++){
    let a=Math.PI*(j/480-.5)
-   floor(track,side*(42.191+Math.cos(a)*r),r*Math.sin(a),true,14)
-   floor(track,42.191*(j/240-1),side*r,true,14)
+   floor(track,side*(straight+Math.cos(a)*r),r*Math.sin(a),true,14)
+   floor(track,straight*(j/240-1),side*r,true,14)
   }
  }
 }
-for(let [x,z,a,m,wid] of [[1.784,47.743,Math.PI,12,69.443],[-1.429,-47.562,0,11,57.35]]){
- const q=track.sub(x,z,a)
- for(let i=0;i<6;i++)for(let side of [-1,1]){
-  let u=wid*((i+.5)/6-.5)+side*.546
-  let h=.105
-  for(let v=.457;v>-.67*m+.387;v-=.063){
+for(const m of stands){
+ const q=standFrame(track,m)
+ for(const x of m.aisles)for(let side of [-1,1]){
+  const u=x+side*.546
+  let h=m.grade
+  for(let v=-.38;v>-m.rows*.67-m.front+.411;v-=.063){
    let y=floor(q,u,v)
    assert(y>=h-.014&&y<h+.206,'step at '+[u,v,y,h])
    h=y
   }
-  assert(h>m*.341)
+  assert(h>m.grade+m.rows*.333-.171)
+ }
+ for(const s of [-1,1]){
+  let h=.139,ext=s<0?m.stairs:9.782
+  for(let x=m.length*.5+ext+.233;x> -m.length*.5+.127;x-=.0871){
+   let y=floor(q,x*s,-m.front*.5)
+   assert(Math.abs(y-h)<.191,'access at '+[x,y,h])
+   h=y
+  }
+  assert.equal(h,m.grade)
+ }
+ for(let x of m.entries){
+  let h=.14
+  for(let z=m.stairs+.366;z>-m.front+.392;z-=.0671){
+   let y=floor(q,x,z)
+   assert(y>h-.017&&y<h+.203,'front access at '+[x,z,y,h])
+   h=y
+  }
  }
 }
 for(let t=0;t<=481;t++)for(let side of [-1,1]){

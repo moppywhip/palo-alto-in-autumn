@@ -271,12 +271,30 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
  return o;
 }
+// Stadium chain link has 70 x 83 mm diamonds. Integrate both sets
+// of wires over the footprint of a pixel to avoid a crawl on the turn.
+// The whole-number UV bias preserves the other platform's tile pattern.
+inline float2 wirePosition(float2 uv){
+ float2 d=(uv-float2(64.f,0.f))*float2(2.22f/.070f,2.28f/.083f);
+ return float2(d.x+d.y,d.x-d.y);
+}
+inline float2 wireIntegral(float2 x){
+ return floor(x)*.058f+min(fract(x),float2(.058f));
+}
+inline float wireCover(float2 s){
+ float2 w=max(fwidth(s),float2(.008f));
+ float2 p=fract(s+.029f);
+ float2 a=(wireIntegral(p+.5f*w)-wireIntegral(p-.5f*w))/w;
+ return saturate(a.x+a.y-a.x*a.y);
+}
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
  if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
  if(blade(m)){
   int bank=bladeOffset(m,i.uv);
   if(maps.sample(botanic,bladeUV(imageUV(i.uv),bank),bladeLayer(m,bank)).a<.339h)discard_fragment();
+ }else if(m==47&&i.uv.x>=63.f){
+  if(wireCover(wirePosition(i.uv))<dither(i.position.xy))discard_fragment();
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
@@ -335,6 +353,15 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float cut=.367f+.244f*(dither(i.position.xy+f.shake.z*11.f)-.5f);
   if(float(paint.a)<cut)discard_fragment();
   base=leafSkin(maps,layer,uv,p,f.eyeTime.xyz,n,base,unpremul(paint),scatter);
+ }else if(m==47&&uv.x>=63.f){
+  float2 s=wirePosition(i.uv);
+  float2 section=fract(s+.5f)-.5f;
+  float t=length(i.fromEye);
+  float alpha=wireCover(s)*(1.f-smoothstep(18.f,49.f,t));
+  if(alpha<.002f||alpha<dither(i.position.xy+f.shake.z*11.f))discard_fragment();
+  float2 r=abs(section);
+  float gleam=1.f-smoothstep(.001f,.016f,min(r.x,r.y));
+  base*=.723f+.64f*gleam;
  }else if(mask(m)){
   bool needle=isBough(m,uv);
   half4 paint=maps.sample(tile,uv,crownLayer(m,uv));
@@ -402,7 +429,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }else if((m==2||m==4)&&uv.x< -3000.f){
   // The rubber track, synthetic grass and painted courts have their own
   // binder and fibre response, independent of potholes and lawn straw.
-  float2 band=turn(p.xz-float2(-256.924395f,1286.91408f),float2(-.02616069f,.99965775f));
+  float2 band=turn(p.xz-float2(-256.94062f,1288.94835f),float2(-.01479314f,.99989058f));
   float2 soccer=turn(p.xz-float2(-481.80975f,1045.9491f),float2(-.17141296f,.98519927f));
   float2 q=abs(band.y)<83.f?band:soccer;
   float2 s=p.xz*3.91f;
@@ -411,7 +438,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float grit=noise(s*24.f)-.5f;
   if(m==4){
    float x=q.x*.687171f;
-   float rib=.55f*sin(x)+.45f*sin(x*2.f+.66f);
+   // The stadium's alternating turf rolls meet at five yard intervals.
+   float rib=abs(band.y)<52.f?smoothstep(-.031f,.031f,sin(x))*2.f-1.f:.55f*sin(x)+.45f*sin(x*2.f+.66f);
    float pile=noise(q*float2(13.1f,89.9f));
    float brush=.5f+rib*.5f;
    base*=mix(float3(.859f,.936f,.834f),float3(1.059f,1.047f,.973f),brush);
@@ -1116,7 +1144,10 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
   int m=a[0].info.w;
   float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
   half alpha=label(m)?signs.sample(linearClamp,uv,level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
-  if(alpha>.34h)q.commit_triangle_intersection();
+  if(m==47&&uv.x>=63.f){
+   float2 w=abs(fract(wirePosition(float2(uv.x,1.f-uv.y))+.5f)-.5f);
+   if(min(w.x,w.y)<.029f)q.commit_triangle_intersection();
+  }else if(alpha>.34h)q.commit_triangle_intersection();
  }
  if(q.get_committed_intersection_type()==intersection_type::none)return {-1,float2(0),end};
  int k=int(q.get_committed_primitive_id())+(q.get_committed_geometry_id()>0?first:0);

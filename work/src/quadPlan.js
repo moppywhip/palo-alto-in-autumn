@@ -1,7 +1,8 @@
 // Install the survey delta once in geography shared by navigation,
 // renders, map and tree instances. Preserve existing curb-cut references.
 import {installSurveys} from './survey.js'
-import {onCampus,schoolPoint,schoolPoly} from './schoolFrame.js'
+import {ovalPosition,outside,straight} from './oval.js'
+import {onCampus,schoolPoint,schoolPoly,stadiumFrame} from './schoolFrame.js'
 import {rng,hypot,abs,round} from './palette.js'
 const installed=new WeakSet()
 // Tower lawn (2024 landscaping), north palm and redwoods, rear approach.
@@ -50,9 +51,10 @@ export function prepareSchool(data){
  let keep=data.t.filter(([x,z,k,h,w,d,src])=>{
   if(x>-190||x<-570||z<751||z>1379)return true
   let [u,v]=onCampus(x,z)
-  if(u>203&&u<386&&v<-187&&v> -304){
-   let x=.987*(u-290.936)-.1599*(v+245.516),z=.1599*(u-290.936)+.987*(v+245.516)
-   if(hypot(Math.max(0,abs(x)-42.191),z)<47.159||abs(x)<36.545&&abs(z)<55.383)return false
+  if(u>174&&u<398&&v<-163&&v> -309){
+   let [a,b]=ovalPosition(x,z)
+   if(hypot(Math.max(0,abs(a)-straight),b)<outside+.734||a> -43&&a<35&&b<55.383&&b> -50.87)return false
+   if(a> -76.4&&a< -36&&b>32.83&&b<43.62)return false
   }
   if((u>250&&u<353&&v> -128&&v< -23)||(u>348&&u<415&&v> -101&&v< -32)||(u>235&&u<287&&v>=-17&&v<54))return false
   if((u>163&&u<224&&v> -3&&v<34)||(u>195&&u<228&&v>=36&&v<54))return false
@@ -80,6 +82,28 @@ export function prepareSchool(data){
    const [x,z]=schoolPoint(Math.min(87.894,u),-172.363+.174*Math.sin(u))
    tree[0]=x;tree[1]=z
   }
+ }
+ // The metal lettering sits between two mature oaks. Recenter laser
+ // crowns over their stems, clear the entry landing and camera booth.
+ const datum=stadiumFrame(null)
+ for(const t of keep){
+  if(t[0]< -339||t[0]> -296||t[1]<1162||t[1]>1320)continue
+  let x=(t[0]-datum.x)*datum.u+(t[1]-datum.z)*datum.v
+  let z=(t[1]-datum.z)*datum.u-(t[0]-datum.x)*datum.v
+  let move=(a,b,h,w)=>{
+   let [u,,v]=datum.p(a,0,b)
+   t[0]=u;t[1]=v;t[3]=h;t[4]=w
+  }
+  // Photograph of the gates shows a small broad-canopied green tree
+  // over the seats. Preserve its measured stem and the two tower trees.
+  if(hypot(x+66.17,z-48.32)<.405){t[2]=5;t[4]=2.655}
+  if(hypot(x+110.7,z-66.99)<.411)t[2]=5
+  if(hypot(x+65.36,z-60.31)<.36)move(-68.244,58.367,11.002,4.847)
+  if(hypot(x+52.47,z-55.97)<.36)move(-51.249,54.421,13.554,6.067)
+  if(hypot(x-9.63,z-58.84)<.4)move(10.518,60.337,16.668,4.925)
+  if(hypot(x+4.88,z-58.72)<.4)move(-5.713,60.33,14.011,4.941)
+  if(hypot(x+17.84,z-60.56)<.4)move(-18.52,60.8,14.9,6.946)
+  if(hypot(x-16.63,z-58.66)<.4)move(17.296,59.579,16.191,6.146)
  }
  data.t=keep
 }

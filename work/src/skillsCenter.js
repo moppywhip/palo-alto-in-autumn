@@ -3,7 +3,9 @@
 // offices, shade racks and siding details are approximations.
 import {M,pi,max,abs,rng,round,tint} from './palette.js'
 import {edge,Frame} from './mesh.js'
-import {campus,schoolRect} from './schoolFrame.js'
+import {campus,schoolRect,stadiumFrame} from './schoolFrame.js'
+import {fieldHouse} from './fieldHouse.js'
+import {stadiumTower} from './stadiumEntry.js'
 import {sign} from './atlas.js'
 
 const wall=0xe0caa2,buff=0xd2be98,base=0xb29f82,trim=0x746553,iron=0x918e80,steel=0x76796f
@@ -25,7 +27,6 @@ const sheds=new Map([
  [50468,[159.404,-240.033,-.174,13.963,16.551,2.771,1.109]],
  [50415,[60.689,-241.243,-.194,17.891,11.39,3.279,.441]],
  [49850,[187.476,-235.576,-.159,22.471,44.399,4.176,3.461]],
- [63585,[194.609,-170.197,.019,8.012,8.009,5.12,.877]],
  [65283,[131.325,-154.811,.013,5.581,5.032,3.175,.161]],
  [65397,[133.93,-166.231,.002,15.919,6.224,3.22,.365]]
 ])
@@ -281,9 +282,11 @@ function district(b,l){
  sign(q,-7.478,2.948,1.541,7.858,.278,'PALO ALTO UNIFIED SCHOOL DISTRICT',0xf1e6ce,'Sans',620,7)
 }
 export function skillsArea(id){
- return solar.has(id)||sheds.has(id)||id===49833||id===65393
+ return id===63585||id===63584||solar.has(id)||sheds.has(id)||id===49833||id===65393
 }
 export function serviceArea(id,b,l,g=null,p=null){
+ if(id===63584)return fieldHouse(stadiumFrame(b),l,g)
+ if(id===63585)return stadiumTower(stadiumFrame(b),l,g)
  if(solar.has(id)){
   let [x,z,a,...dims]=solar.get(id)
   return panelRoof(campus(b).sub(x,z,a),...dims,l,g)

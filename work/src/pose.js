@@ -200,10 +200,14 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lower+=1.073*lift+.239*lift*lift
   }
   let spread=(.074+lift*.216+(player?.047+.019*jog:0))*-d
-  let elbowX=X+.289*sin(upper),elbowY=Y-.289*cos(upper),elbowZ=Z-.289*sin(spread)
-  let roll=d*(sit?.264:reach?.362:.039+jog*.317)
+  // Bring the hand inward on the forward swing, clear the hip on
+  // the way back. The lengths include the lateral swing component.
+  let armSpan=.289*(jog>0?cos(spread):1)
+  let elbowX=X+armSpan*sin(upper),elbowY=Y-armSpan*cos(upper),elbowZ=Z-.289*sin(spread)
+  let roll=d*(sit?.264:reach?.362:.039+jog*(.012+.263*smooth(.881,1.49,lower)))
   if(action===browsing&&d>0)roll=.671-.186*tap
-  let wristX=elbowX+.27*sin(lower),wristY=elbowY-.27*cos(lower),wristZ=elbowZ-.27*sin(roll)
+  let forearm=.27*(jog>0?cos(roll):1)
+  let wristX=elbowX+forearm*sin(lower),wristY=elbowY-forearm*cos(lower),wristZ=elbowZ-.27*sin(roll)
   let hand=bike?.84:reach?1.541:lower*.903
   if(receipt&&d>0){
    const u=receipt.reach

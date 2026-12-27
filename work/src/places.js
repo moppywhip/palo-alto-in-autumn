@@ -11,13 +11,17 @@ export const places=[
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
  stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
- stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',16.671,850.681,-.963,.156,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.')
+ stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',16.671,850.681,-.963,.156,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.'),
+ stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1228.71,-.226,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){
  let found=null,best=Infinity
  for(let l of places){
   let dx=l.fx-p.x,dz=l.fz-p.z,y=l.h-p.y
+  if(l.id==='stadium'&&p.z<1200){
+   dx=-313.5675-p.x;dz=1177.157-p.z;y=5.584-p.y
+  }
   let d=hypot(dx,dz),dist=d/l.range
   let score=dist
   if(l.id==='prof'&&p.x>=148&&p.x<392&&p.z>559&&p.z<967){score*=.52;dist=.59}

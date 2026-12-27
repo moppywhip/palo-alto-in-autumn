@@ -14,7 +14,7 @@ function stop(x,z,name){
 for(let [i,{x,z}]of places.entries())stop(x,z,[
  'Downtown Palo Alto','Downtown Palo Alto','Downtown Palo Alto',
  'Downtown Palo Alto','Downtown Palo Alto','University South',
- 'Professorville','University South','Paly','Town & Country','Professorville'
+ 'Professorville','University South','Paly','Town & Country','Professorville','Paly'
 ][i])
 for(let x=-96;x<854;x+=.874)for(let z of [-4.61,5.34,-135.25,140.82])
  stop(x,z,'Downtown Palo Alto')

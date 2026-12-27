@@ -66,6 +66,9 @@ edge=lambda x:south(x)-14.6
 eastEdge=[(-211,53),(-203,28),(-179,-30),(-136,-115),(-99,-204)]
 boundary=poly(*eastEdge,(-90,-222),(378,-312),(396,-303),(419,-190),(430,-137),(454,-9),(459,40),
               (413,58),(272,61),(145,62.6),(114,63.3),(86,68),(76,border(76)),(-52,border(-52)),(-60,69),(-207,68))
+# Original Churchill sidewalks, tree strip and curb cuts run along the
+# whole school frontage. Stop the school overlay at the back of the path.
+boundary=local(world(boundary).intersection(box(-690,700,0,1389.06)))
 areas=world(boundary)
 shore=poly((-84,edge(-84)),(95,edge(95)),(94,91),(-84,98))
 trail=band(2.5,(-85,south(-85)-17.044),(99,south(99)-17.044))
@@ -178,17 +181,59 @@ cutLawns=group(
     box(-20.301,-84.947,-9.721,-69.102))
 walk=roundCorners(group(*walks),.495).difference(roundCorners(cutLawns,1.041))
 driveway=group(driveway,shore)
+def stadium_shape(g):
+    return affinity.translate(affinity.rotate(g,-.1606,origin=(0,0),use_radians=True),290.936,-245.516)
+# Both entrances and the walks are surveyed in the older campus datum.
+# Inside the fence the playing surface has its own, very slight skew.
+def oval_shape(g):
+    return affinity.translate(affinity.rotate(g,-.01137,origin=(0,0),use_radians=True),2.034,-.037)
+def stadium_walks():
+    a=group(
+        poly((-114.65,53.1),(-114.63,26.4),(-83.3,24.4),(-77.2,34.7),
+             (-73.2,44.77),(-86.13,44.26),(-86.51,39.9),(-100.37,39.86),(-101.62,52.85)),
+        box(-102.12,36.2,-94.75,47),box(-108.24,38.98,-102.42,52.37),
+        box(-75.23,43.512,-69.95,45.886),
+        band(6.51,(-115.239,63.818),(-100.127,54.521),(-98.614,46.31)),
+        poly((-110.26,53.16),(-101.29,49.113),(-96.69,37.826),(-93.554,37.849),
+             (-93.842,43.715),(-96.921,46.197),(-100.761,58.809),(-105.652,62.704),
+             (-112.752,65.87),(-116.457,61.553),(-116.264,56.118)),
+        # Main access along the west of the stadium and both ticket gates.
+        band(3.53,(-108.875,60.751),(-101.177,65.538),(-54.736,65.297),
+             (-42.991,64.955),(26.416,63.833),(59.274,63.197),(72.304,57.203)),
+        box(-65.811,59.917,-53.627,69.625),box(-64.294,57.728,-55.212,62.28),
+        box(-47.237,64.391,-43.478,69.468),
+        box(-92.219,25.216,-78.11,41.927),box(-86.851,40.316,-75.61,43.866),
+        box(-81.516,34.127,-72.923,43.801),
+        poly((-64.28,61.735),(-64.295,58.55),(-67.891,49.643),(-73,40.404),
+             (-50.73,38.796),(-49.834,48.563),(-54.941,56.231),(-55.101,61.827)),
+        band(3.035,(-68.17,46.354),(-73.215,46.794),(-79.439,43.259),(-88.648,38.554)),
+        # Edges, apron, stands and back straight.
+        oval_shape(group(box(-46.059,41.92,43.246,55.179),box(-40.455,-50.835,36.795,-41.8),
+            box(-51.479,-46.65,-38,-41.14),box(-80.73,30.001,-46.5,44.875),
+            line((-47.601,0),(47.601,0)).buffer(43.398,quad_segs=78)
+             .difference(line((-47.601,0),(47.601,0)).buffer(41.821,quad_segs=78)))))
+    pits=group(*(box(x-.942,z-.942,x+.942,z+.942)
+               for x,z in [(-86.01,35.84),(-86.14,30.84),(-90.75,36.21),(-90.38,31.2)]),
+               disk(-66.17,48.32,1.414),disk(-98.515,50.123,1.914))
+    return stadium_shape(roundCorners(a,.37).difference(pits))
 def playing_fields():
     # Axis-aligned in their own frames. The old school-site overlay was
     # missing the track and the seven court rectangles altogether.
     def surface_at(x,z,a,g,k):
         add(affinity.translate(affinity.rotate(g,a,origin=(0,0),use_radians=True),x,z),k)
     surface_at(95.918,20.201,-.0145,box(-54.799,-30.852,54.799,30.852),13)
-    track=line((-42.191,0),(42.191,0))
-    inner=track.buffer(36.481,quad_segs=51)
-    outer=track.buffer(46.241,quad_segs=51)
-    surface_at(290.936,-245.516,-.1606,outer.difference(inner),14)
-    surface_at(290.936,-245.516,-.1606,inner,13)
+    # The surveyed straight is 95.2 m, the inner radius about 33 m.
+    # A lap reaches 400 m along the measuring line 30 cm from the curb.
+    r=33.055
+    a=100-pi*(r+.3)*.5
+    track=line((-a,0),(a,0))
+    inner=track.buffer(r,quad_segs=84)
+    outer=track.buffer(r+8*1.136,quad_segs=84)
+    red=group(outer,box(-75.729,r,57.92,r+8*1.136),box(-58.841,-r-8*1.136,65.287,-r))
+    add(stadium_shape(oval_shape(red.difference(inner))),14)
+    takeoff=box(-81.3,-15.426,-61.073,15.428).intersection(inner)
+    add(stadium_shape(oval_shape(takeoff)),14)
+    add(stadium_shape(oval_shape(inner.difference(takeoff))),13)
     surface_at(194.096,15.983,-.015,box(-29,-18.13,29,18.131),15)
     surface_at(211.333,45.025,-.015,box(-16.364,-8.56,16.364,8.56),16)
     surface_at(261.666,18.687,-.016,box(-25.075,-35.462,25.075,35.462),16)
@@ -215,7 +260,19 @@ if __name__=='__main__':
                box(151.729,-70.328,155.227,-28.471),box(146.788,-23.441,156.944,-14.688))
     beds=roundCorners(beds,1.119)
     beds=group(beds,box(32.011,-68.054,58.588,-64.113),disk(93.671,-74.956,1.514),disk(93.422,-87.615,1.019))
-    add(walk.difference(driveway).difference(other).difference(beds),2)
+    update=stadium_walks()
+    # Remove the former speculative north entrance from the old overlay.
+    # It crossed the new seating grove and cut a diagonal through the drive.
+    walk=walk.difference(stadium_shape(box(-103.25,35.1,-46.34,78.022)))
+    other=other.difference(stadium_shape(poly((-95.013,40.811),(-78.416,39.486),
+        (-76.04,66.518),(-101.277,66.651),(-101.14,52.808))))
+    # The bus loop skirts the west side of the bleachers. Continue the
+    # drive surface to the red curb and concrete crossing approaches.
+    other=group(other,stadium_shape(poly((-119,66.542),(-111.41,66.83),
+      (-101.627,68.732),(-57.46,69.526),(24.781,67.514),(75.26,64.909),
+      (84.756,70.314),(76,78.21),(-109.305,78.034),(-119.43,72.228))))
+    walk=group(walk.difference(driveway).difference(other).difference(beds),update)
+    add(walk,2)
     add(beds,12)
     add(trail.clip_by_rect(-79,60,80,80) if hasattr(trail,'clip_by_rect') else sh.clip_by_rect(trail,-79,60,80,80),2)
     add(other,5)

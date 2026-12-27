@@ -7,6 +7,7 @@ import {sin,cos} from './palette.js'
 export const towerPos=[-444.15,955.45,1.75756]
 const [X,Z,A]=towerPos,c=cos(A),s=sin(A)
 export const campus=(b,h=0)=>new Frame(b,X,Z,A,h)
+export const stadiumFrame=b=>campus(b).sub(290.936,-245.516,-.1606)
 export const schoolPoint=(u,v)=>[X+c*u-s*v,Z+s*u+c*v]
 export const onCampus=(x,z)=>[c*(x-X)+s*(z-Z),c*(z-Z)-s*(x-X)]
 export function schoolPoly(points){

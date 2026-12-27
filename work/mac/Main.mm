@@ -83,6 +83,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   if(g->page==P::map){
    const int stops=int(g->city.places.count);
    if(code==37&&stops>10){[self press:A::select value:10];return;}
+   if(code==9&&stops>11){[self press:A::select value:11];return;}
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
@@ -468,6 +469,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  auto zero=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"0" charactersIgnoringModifiers:@"0" isARepeat:NO keyCode:29];
  [overlay keyDown:zero];advance(1);require(g.destination==9,"Town & Country shortcut");
  tap(125);advance(1);require(g.destination==10,"Lincoln follows Town & Country");
+ tap(125);advance(1);require(g.destination==11,"Viking Stadium follows Lincoln");
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
@@ -484,6 +486,12 @@ static NSString* appName=@"Palo Alto in Autumn";
  [self capture:@"MapAtLincoln"];
  press(A::select,10);advance(1);require(g.destination==10,"Select Lincoln on map");
  [self capture:@"LincolnMap"];
+ tap(9);advance(1);require(g.destination==11,"Viking Stadium map shortcut");
+ [self capture:@"StadiumMap"];
+ tap(49);advance(14);
+ require(fabs(c.p.x+324.733)<.12&&fabs(c.p.z-1228.71)<.12&&c.subject==11,"Arrival at the longship gate");
+ [self capture:@"Stadium"];
+ tap(46);advance(2);
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];

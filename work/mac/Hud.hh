@@ -293,6 +293,11 @@ struct Hud {
    route.lineWidth=3.3;[toast setStroke];[route stroke];
   }
   const int stops=int(city.places.count);
+  auto key=[](int i)->NSString*{
+   if(i==10)return @"L";
+   if(i==11)return @"V";
+   return [NSString stringWithFormat:@"%d",(i+1)%10];
+  };
   std::vector<Point> pins(stops);
   for(int j=0;j<stops;j++){
    NSDictionary* place=city.places[j];
@@ -321,7 +326,7 @@ struct Hud {
    bool selected=j==game.destination;
    bool on=hit(box(p.x-m-3,p.y-m-3,2*m+6,2*m+6),A::select,j,spot[@"name"]);
    save();soften(4,1.68,.32);circle(p.x,p.y,m+(on||selected?2.16:0),selected?toast:(on?ink(0x527364):moss),paper,2.3);restore();
-   label([NSString stringWithFormat:@"%d",j+1],box(p.x-m,p.y-m,2*m,2*m),bold(12),white);
+   label(key(j),box(p.x-m,p.y-m,2*m,2*m),bold(12),white);
   }
   if(NSPointInRect(here,r)){
    save();soften(6,1.59,.43);circle(here.x,here.y,10.5,ink(0x356e91),cream,2.5);restore();
@@ -366,7 +371,7 @@ struct Hud {
    bool on=hit(row,A::select,i);
    if(selected||on)fill(row,9,ink(selected?0xf6e4cf:0xf0ecdf));
    circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
-   label([NSString stringWithFormat:@"%d",i+1],box(left,cy-12,26,24),bold(11.6),cream);
+   label(key(i),box(left,cy-12,26,24),bold(11.6),cream);
    bool sub=lh>=49;
    label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(13.5),dark,-1);
    if(sub)label(place[@"street"],box(left+37,cy+2,usable-53,18),sans(11.5),dim,-1);

@@ -13,7 +13,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Switch between third and first person | E |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
-| Choose a destination on the map | Arrow keys, 1–9, 0 or L |
+| Choose a destination on the map | Arrow keys, 1–9, 0, L or V |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
 | Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
@@ -21,7 +21,11 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Toggle the interface, sound or fullscreen | H, U or F |
 | Return from a menu | Escape |
 
-To start across from 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for Paly or **0** for Town & Country on the map. **Cinema** in Options turns on ray-traced indirect light. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
+To start across from 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
+
+To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
+
+**Cinema** in Options turns on ray-traced indirect light. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source
 

@@ -8,6 +8,7 @@ import {science,scienceGrade} from './science.js'
 import {portables,classroom,portableGrade} from './portable.js'
 import {peeryFootprint,peeryGrade} from './peery.js'
 import {sportHeight} from './sport.js'
+import {ovalPosition} from './oval.js'
 import {hayWalls,hayHeight} from './haymarket.js'
 import {pacWalls} from './palyArts.js'
 import {mediaWalls} from './mediaArts.js'
@@ -282,7 +283,10 @@ export class Grounds{
    if(u>=134&&u<157&&v> -163&&v<= -133)return 'Wood Shop'
    if(u>=-16&&u<=55&&v>= -176&&v<= -105)return 'Paly Library'
    if(u>=28&&u<=64&&v> -67&&v< -35)return 'Student Center'
-   if(u>206&&u<387&&v< -188)return 'Viking Stadium'
+   if(u>168&&u<408&&v< -148){
+    const [along,across]=ovalPosition(x,z)
+    if(along<98&&along> -117&&across<70&&across> -58)return 'Viking Stadium'
+   }
    if(u>224&&u<424&&v< -19&&v> -140)return u>356?'Paly Softball':'Paly Baseball'
    if(u>71&&u<154&&v> -64&&v< -18)return 'Science Building'
    if(u>44&&u<102&&v< -169&&v> -230)return 'Math & Social Science'

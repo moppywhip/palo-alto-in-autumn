@@ -4,13 +4,18 @@
 import {pi,TAU,cos,sin,abs,hypot,atan2,sqrt,rng,min,max,tint,round,ceil,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {Frame,unit,up,segment} from './mesh.js'
-import {campus,schoolPoint,schoolRect} from './schoolFrame.js'
+import {oval,radius,laneWidth,outside,straight,aroundTrack,lapLength} from './oval.js'
+import {grandstands} from './grandstand.js'
+export {sportHeight} from './grandstand.js'
+import {ironArch} from './stadiumEntry.js'
+import {concourse,border,dropoff} from './stadiumGrounds.js'
+import {campus,schoolPoint,schoolRect,stadiumFrame} from './schoolFrame.js'
 const line=0xe7e1c6,white=0xf7f4e8,marigold=0xe5bb52,night=0x193e32,
  bleacher=0xb5b6b1,metal=0x878781,rail=0x616660,pine=0x264e36,foam=0xd9cca8
 const yard=.9144
 const stamp=.157,glaze=.161
 export const soccer=b=>campus(b).sub(95.918,20.201,-.0145)
-export const field=b=>campus(b).sub(290.936,-245.516,-.1606)
+export const field=stadiumFrame
 const bball=b=>campus(b).sub(194.096,15.983,-.015)
 const hardcourts=b=>campus(b).sub(261.666,18.687,-.016)
 const court7=b=>campus(b).sub(211.333,45.025,-.015)
@@ -64,31 +69,54 @@ function floorWord(q,lab,x,z,w,d,col=white,outline=true){
  })
  q.flat(x,glaze+.001,z,w,d,col,M.SIGN,u)
 }
-// The wide live canvas is split between the infield and track. Every
-// lane is an actual curve so its edge stays clean at eye height.
+// The two straights extend beyond the curve. Short perpendicular
+// marks are hurdle stations, relay exchanges and staggered starts.
 function track(f,l){
- let a=42.191,n=l?83:44
+ const a=straight,n=l?94:52
  for(let i=0;i<=8;i++){
-  let r=36.481+i*1.22
+  let r=radius+i*laneWidth,w=i?.049:.095
   for(let s of [-1,1]){
-   pitch(f,0,r*s,a*2,i?.056:.112,line)
+   const x0=s===1?-74.77:-57.246,x1=s===1?56.37:64.367
+   pitch(f,(x0+x1)/2,r*s,x1-x0,w,line)
    let u=s===1?-.5*pi:.5*pi
-   arc(f,a*s,0,r,u,u+pi,i?.051:.102,line,stamp,n)
-   pitch(f,39.24*s,r*s-.616*s,.083,1.21,white)
-   for(let t of [-1,1]){
-    pitch(f,t*a*.44,r*s,.172,.085,i%3===2?0x6997bc:marigold,glaze)
-    if(i!=8)pitch(f,t*a*.324,(r+.61)*s,.056,1.16,white)
+   arc(f,a*s,0,r,u,u+pi,w,line,stamp,n)
+   if(i===8)continue
+   const center=r+laneWidth*.5,finish=s*41.926
+   pitch(f,finish,s*center,.077,laneWidth,white)
+   floorWord(f.sub(finish-s*1.387,s*center,s>0?-pi/2:pi/2),String(i+1),0,0,.63,.966,white,false)
+   if(l){
+    let offset=i?pi*(i*laneWidth-.1):0
+    for(let length of [2*a-6.81+offset,2*a+offset*2-3.508]){
+     const [x,z,rot]=aroundTrack(length,center),v=f.sub(x*s,z*s,rot+(s<0?pi:0))
+     pitch(v,0,0,.063,laneWidth*.932,length<2*a+offset?white:0xe4b74b,glaze)
+    }
+    for(let j=0;j<10;j++){
+     let x=s*(41.924-10.47-j*8.534)
+     pitch(f,x,r*s+s*.048,.071,.242,0xf2d551,glaze)
+     pitch(f,x-.915*s,(r+.977)*s,.113,.255,0x64a9ca,glaze)
+    }
+    for(let j=0;j<4;j++){
+     const d=2*a-6.81+j*lapLength(center)*.25
+     for(let k of [-1,1]){
+      const [x,z,rot]=aroundTrack(d+10*k,center)
+      const v=f.sub(x,z,rot),c=k>0?0xeac451:0x82adcb
+      for(let m of [-1,1])stroke(v,0,.422*m,k*.496,0,.073,c,glaze)
+     }
+    }
    }
-   if(i<8&&l)floorWord(f.sub(s*37.779,s*(r+.613),s>0?-pi/2:pi/2),String(i+1),0,0,.674,.949,white,false)
   }
  }
- const end=f.sub(-62.41,0,-pi*.5)
- end.flat(0,.149,0,30.563,18.673,0xa55f50,M.ROAD,[-4096,0,-4091,3.1])
+ // The high school wordmark is stencilled across the lanes at midfield.
+ floorWord(f,'PALO ALTO',0,radius+laneWidth*3.18,7.223,1.023,0xeee7d9,false)
+ floorWord(f,'VIKINGS',0,radius+laneWidth*5.13,6.007,1.105,0xeee7d9,false)
+ const r=radius-.182
  for(let s of [-1,1]){
-  f.box(0,.187,46.287*s,2*a,.074,.138,bleacher,M.CONCRETE)
-  for(let t of [-1,1])for(let i=0;i<2;i++){
-   let x=s*(63.818+i*3.251),z=t*(27.623+i*3.607)
-   f.box(x,.243,z,.341,.194,.413,0x91836f,M.CONCRETE)
+  let x0=s===1?-75.729:-58.841,x1=s===1?57.92:65.287
+  f.box((x0+x1)*.5,.166,(outside+.07)*s,x1-x0,.064,.124,bleacher,M.CONCRETE)
+  for(let j=0;j<67;j++){
+   const a=(j-33)*1.38
+   f.box(a,.156,s*r,1.36,.046,.173,0x9d9d95,M.METAL)
+   if(l>1)for(let t of [-1,1])f.flat(a,.1814,s*r+t*.038,1.329,.013,0x424543)
   }
  }
 }
@@ -140,7 +168,20 @@ function stadium(f,l,g=null){
  }
  f.flat(0,glaze+.0009,0,13.515,12.57,white,M.SIGN,emblem())
  arc(f,0,0,9.15,0,TAU,.101,0xc3ad64,glaze)
- mark(f.sub(0,0),111.88,61.387,0xbca963,.096,glaze)
+ mark(f,111.88,61.387,0xbeaa63,.092,glaze)
+ for(let s of [-1,1]){
+  let end=f.sub(s*55.94,0,s<0?-pi/2:pi/2)
+  for(let [w,d] of [[40.32,16.5],[18.32,5.5]])for(let t of [-1,1]){
+   pitch(end,t*w/2,d/2,.084,d,0xc3ac65,glaze)
+   pitch(end,t*w/4,d,w/2,.086,0xc3ac65,glaze)
+  }
+  arc(end,0,11,9.15,.65,pi-.65,.082,0xc3ab65,glaze,32)
+  for(let t of [-1,1]){
+   pitch(f,s*18.292,t*27.138,36.584,.101,white)
+   pitch(f,s*32.044,t*29.196,.106,4.141,white)
+  }
+ }
+ pitch(f,0,0,.089,61.395,0xc0ab65,glaze)
 }
 function soccerGoal(q,l,g){
  const r=3.658
@@ -210,7 +251,7 @@ export function fenceRun(f,g,x,z,X,Z,H,l,cloth=false,color=rail,start=.144){
   if(l)q.ball(x,H+start,0,.052,tint(color,1.104),M.METAL,.033,.053,6)
  }
  q.pipe([-q.len/2,H+start,0],[q.len/2,H+start,0],.032,color,M.METAL)
- if(l||cloth)q.front(0,start+.5*H-.046,0,q.len,H-.092,cloth?0x285045:color,cloth?M.FABRIC:M.FENCE,[0,0,q.len/2.22,H/2.28])
+ if(l||cloth)q.front(0,start+.5*H-.046,0,q.len,H-.092,cloth?0x285045:color,cloth?M.FABRIC:M.FENCE,cloth?[0,0,q.len/2.22,H/2.28]:[64,0,64+q.len/2.22,(H-.092)/2.28])
  if(l)q.pipe([-q.len/2,start+.052,0],[q.len/2,start+.052,0],.016,color,M.METAL)
 }
 function tennis(q,l,g){
@@ -329,112 +370,60 @@ function grid(q,l,g){
   }
  }
 }
-function stands(q,n,len,l,g=null){
- const runs=[],a=1.087
- let from=-len/2
- for(let i=0;i<6;i++){
-  let x=len*((i+.5)/6-.5)
-  if(g)g.wall(...xz(q,x,.49),...xz(q,x,.88-n*.666),.036)
-  runs.push([from,x-a]);from=x+a
+// Surveyed display panel sits in the corner between the curve and
+// the high jump apron. Unlit seven-segment masks are visible in sun.
+function marker(q,l,g){
+ const face=0x325b48,black=0x182926,edge=0xe8e6d9
+ for(let i of [-1,0,1]){
+  if(g){g.rect(q,2.746*i,-.08,.389,.383);continue}
+  q.box(i*2.746,2.306,-.082,.199,4.321,.236,0x555c56,M.METAL)
+  q.box(i*2.746,.496,-.083,.379,.732,.42,0xc6bba8,M.CONCRETE)
  }
- runs.push([from,len/2])
- if(g){
-  for(let [x,X] of runs)g.rect(q,(x+X)/2,-n*.331,X-x,n*.691,.066)
-  g.wall(...xz(q,-len/2,-n*.669),...xz(q,len/2,-n*.669),.044)
-  return
- }
- let step=len/round(len/2.24),seat=(y,z,h,d,c)=>{
-  for(let [x,X] of runs)q.box((x+X)/2,y,z,X-x,h,d,c,M.METAL)
- }
- let clear=x=>runs.some(([u,v])=>x>u+.048&&x<v-.048)
- for(let j=0;j<n;j++){
-  let y=.482+j*.349,z=-j*.667
-  seat(y,z,.078,.353,bleacher)
-  seat(y-.287,z+.153,.092,.574,metal)
-  seat(y-.188,z+.036,.304,.045,0x757875)
-  if(!l)continue
-  for(let x=-len/2+.332;x<len/2;x+=step){
-   if(!clear(x))continue
-   q.box(x,y-.172,z,.093,.349,.101,metal,M.METAL)
-   q.box(x,y+.041,z,.011,.005,.351,rail)
+ if(g)return
+ q.box(0,4.761,0,7.545,3.606,.28,0x244332,M.METAL)
+ q.box(0,4.712,.106,7.478,3.447,.117,face,M.METAL)
+ q.box(0,6.341,.162,7.652,.548,.043,edge,M.METAL)
+ sign(q,0,6.348,.19,5.676,.444,'P A L Y   V I K I N G S',pine,'Sans',790,2)
+ const clock=(x,y,n,width,h)=>{
+  q.front(x,y,.175,width,h,black)
+  if(!l)return
+  const u=width/n
+  for(let j=0;j<n;j++){
+   const X=x+u*(j-(n-1)*.5),shade=0x433a2a
+   for(let i of [-1,0,1])q.front(X,y+h*i*.382,.186,u*.567,.04,shade)
+   for(let s of [-1,1])for(let i of [-1,1])q.front(X+s*u*.313,y+h*i*.191,.186,.039,h*.283,shade)
   }
  }
- for(let x=-len/2+.342;x<len/2;x+=step){
-  if(!clear(x))continue
-  q.beam([x,.168,.386],[x,.086+n*.349,-.667*n],.123,.118,metal,M.METAL)
-  q.pole(x,-.67*n,.137,n*.348+.917,.056,metal,M.METAL)
-  q.pole(x,-n*.361,.142,n*.191,.065,metal,M.METAL)
-  if(l)q.beam([x,.174,-n*.371],[x+step,.083+n*.341,-.65*n],.066,.065,metal,M.METAL)
+ for(let i of [-1,1]){
+  sign(q,i*2.543,5.731,.183,1.843,.316,i<0?'VIKINGS':'GUEST',white,'Narrow',720,6)
+  clock(i*2.543,4.872,2,1.363,1.074)
+  clock(i*.581,5.32,2,1.058,.987)
+  for(let y of [5.193,5.451])q.disk(0,y,.181,.034,.034,0x8b6b46)
  }
- for(let y of [n*.346,n*.346+.503,n*.346+1.077])q.box(0,y,-n*.67,len,.061,.059,metal,M.METAL)
- for(let i=0;i<6;i++){
-  let t=q.sub(len*((i+.5)/6-.5),0)
-  for(let j=0;j<n*2;j++){
-   t.box(0,.201+j*.1745,.27-j*.335,a*2,.192,.348,0x9c9d96,M.METAL)
-   t.box(0,.285+j*.1745,.442-j*.335,a*2,.033,.036,0xcdb878,M.METAL)
-  }
-  for(let s of [-1,1])t.box(0,n*.349+.033,-n*.67+s*.137,2.221,.106,.321,bleacher,M.METAL)
-  if(l){
-   t.pipe([0,1.315,.558],[0,1.169+n*.353,-n*.658],.035,rail,M.METAL)
-   for(let j=0;j<n;j+=2)t.pole(0,-j*.667,.439+j*.349,.653,.027,rail,M.METAL)
-  }
+ sign(q,0,4.561,.182,1.256,.262,'QUARTER',white,'Narrow',750,4)
+ for(let [x,t,n] of [[-2.878,'DOWN',1],[-1.552,'TO GO',2],[0,'BALL ON',2],[1.585,'QTR',1],[2.929,'T.O.L.',1]]){
+  sign(q,x,4.019,.188,1.075,.221,t,white,'Narrow',740,5)
+  clock(x,3.513,n,n*.364,.54)
  }
+ for(let x=-3.586;x<3.705;x+=.896)q.box(x,4.761,-.164,.042,3.62,.061,0x6a7169,M.METAL)
 }
-
-const bleachers=[[1.784,47.743,pi,12,69.443],[-1.429,-47.562,0,11,57.35]]
-export function sportHeight(x,z){
- if(x< -331||x> -198||z<1218||z>1349)return null
- for(let [q,n,w] of grandstand){
-  let a=(x-q.x)*q.u+(z-q.z)*q.v,d=(x-q.x)*q.v-(z-q.z)*q.u
-  if(abs(a)>w*.5||d<-.441||d>n*.67+.051)continue
-  return .297+.1745*min(2*n-1,Math.floor((d+.441)/.335))
- }
- return null
-}
-const grandstand=bleachers.map(([x,z,angle,n,w])=>[field(null).sub(x,z,angle),n,w])
-function marker(q,l){
- q.box(0,5.864,0,9.714,3.606,.242,night,M.METAL)
- q.box(0,5.864,.079,9.536,3.432,.173,0x202826,M.METAL)
- for(let s of [-1,1]){
-  q.box(3.008*s,2.137,-.073,.25,4.101,.267,metal,M.METAL)
-  q.box(3.008*s,.684,.027,.56,1.078,.511,0xc3b8a4,M.CONCRETE)
- }
- sign(q,0,7.066,.19,7.264,.56,'PALY  VIKINGS',white,'Serif',720,9)
- sign(q,0,5.721,.18,3.009,1.018,'0:00',0x8e7559,'Sans',640,3)
- for(let s of [-1,1]){
-  sign(q,3.372*s,6.184,.191,1.687,.362,s<0?'VIKINGS':'GUEST',white,'Sans',630,5)
-  sign(q,3.372*s,5.236,.187,.699,.934,'0',0x886448,'Sans',720)
- }
-}
+// Keep the cleats, throwing surface, bleachers and landing heights in
+// one datum while the scoreboard and entries use the scanned positions.
 function home(f,l,g=null){
- for(let [x,z,a,n,w] of bleachers)stands(f.sub(x,z,a),n,w,l,g)
- for(let x of [-36.221,36.221])for(let s of [-1,1]){
-  let t=f.sub(x,49.314*s,s<0?-.041:pi)
-  if(g)g.post(t,0,0,.364)
-  else lightTower(t,l,23.964,7)
+ grandstands(f,l,g)
+ for(let [x,z,yaw,h] of [[-37.84,43.473,pi+.012,24.422],[33.637,43.437,pi-.022,24.132],
+   [-37.106,-45.213,-.023,24.17],[33.536,-45.418,.023,24.268]]){
+  const t=f.sub(x,z,yaw)
+  if(g)g.post(t,0,0,.327)
+  else lightTower(t,l,h,11)
  }
- let k=f.sub(-90.332,-14.866,-pi/2)
- if(g){g.rect(k,-3,0,.61,.61);g.rect(k,3,0,.61,.61)}
- else marker(k,l)
  for(let s of [-1,1])for(let t of [-1,1]){
-  let q=f.sub(s*24.144,t*28.931,t>0?pi:0)
+  let q=f.sub(s*17.765,t*28.994,t>0?pi:0)
   if(g){g.rect(q,0,0,6.936,.584);continue}
   q.box(0,.621,.069,6.841,.092,.457,bleacher,M.METAL)
   q.box(0,.886,-.194,6.834,.369,.087,bleacher,M.METAL)
   for(let j=-3;j<=3;j++)q.box(j,.348,0,.079,.506,.314,metal,M.METAL)
  }
- if(!g){
-  let t=f.sub(1.767,57.304,pi)
-  t.box(0,5.934,0,9.351,3.95,3.106,0xd7cebe,M.CLAP)
-  t.box(0,7.911,0,9.883,.219,3.798,0x435949,M.METAL)
-  t.box(0,4.051,0,9.89,.363,4.171,0x66746a,M.METAL)
-  for(let j=-3;j<=3;j++){
-   t.box(j*1.241,6.275,1.569,1.243,1.535,.051,0x493c32,M.METAL)
-   t.front(j*1.241,6.291,1.601,1.182,1.441,0x426370,M.GLASS)
-  }
-  for(let s of [-1,1])t.box(4.568*s,2.129,0,.345,3.91,2.514,0x9eaa9f,M.METAL)
-  sign(t,0,4.806,1.557,7.842,.544,'PALO ALTO HIGH SCHOOL',night,'Sans',760,3)
- }else g.rect(f,1.767,57.304,9.392,3.092)
 }
 export function athletics(world,insert){
  const g=world.nav
@@ -443,8 +432,18 @@ export function athletics(world,insert){
   fn(q,0,g)
   insert(q.x,q.z,(b,d,l)=>fn(gen(b),l),null,r)
  }
- part(field,home,88)
- part(field,stadium,99)
+ const entrance=field(null).sub(-59.706,61.226)
+ ironArch(field(null),0,g)
+ insert(entrance.x,entrance.z,(b,d,l)=>ironArch(field(b),l),null,12)
+ const court=field(null).sub(-82.165,47.278)
+ concourse(field(null),0,g)
+ insert(court.x,court.z,(b,d,l)=>concourse(field(b),l),null,51)
+ const drive=field(null).sub(-28,70)
+ insert(drive.x,drive.z,(b,d,l)=>dropoff(field(b),l),null,96)
+ part(field,(q,l,g)=>border(q,l,g,fenceRun),118)
+ part(b=>field(b).sub(-86.038,18.178,-pi*.5),marker,6)
+ part(oval,home,88)
+ part(oval,stadium,99)
  part(soccer,grid,66)
  part(soccer,soccerField,66)
  courts(null,0,g)

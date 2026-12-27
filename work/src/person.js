@@ -52,8 +52,16 @@ const designs=[
  [1.053,0x885137,0x221d1c,'crop','oxford',0x3e4356,'beard'],
  [.944,0xecc7ad,0x40231a,'bun','jacket',0x495969,'glasses']
 ]
-export const people=designs.map((_,i)=>i+20)
-export function shoulders(k){return designs[k-20][0]}
+// 64 and 65 belong to the controllable walker and bicycle.
+const runners=[
+ [1.023,0x965a42,0x252022,'curls','tee',0x1e4037,'track'],
+ [.902,0xe2a475,0x311e1d,'ponytail','tee',0x303238,'track'],
+ [1.047,0xdea97a,0x231916,'crop','tee',0x1b262a,'track'],
+ [.914,0xb17156,0x211c1c,'bun','tee',0x244436,'track']
+]
+const outfit=k=>k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66)]
+export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
 const dye=75,skin=76,knit=77,leather=M.MATTE
@@ -270,6 +278,17 @@ export function upper(b,l,tone,style,extra,w){
    loft(b,[[1.434,.002,.074,.091],[1.455,.003,.078,.087],[1.474,.003,.069,.075]],0xe0e0da,dye,n)
    if(style==='sweater')loft(b,[[.889,-.007,.143,.204],[.927,-.004,.139,.201]],0xdddddb,dye,n)
   }
+  if(extra==='track'){
+   // White raglan piping and a varsity P stitched on the left chest.
+   for(let s of [-1,1]){
+    reach([.08,1.43,.082*s],[.075,1.313,.156*s],wool,.006,knit)
+    reach([.075,1.313,.156*s],[.036,1.263,.165*s],wool,.006,knit)
+    reach([.036,1.263,.165*s],[.023,1.023,.153*s],wool,.006,knit)
+   }
+   const mark=(u,v,U,V)=>reach([.139-.48*u,1.293+v,-u],[.139-.48*U,1.293+V,-U],wool,.0052,knit)
+   mark(.051,0,.051,.075);mark(.045,.075,.087,.075);mark(.051,.037,.086,.037)
+   mark(.087,.037,.087,.075);mark(.044,0,.059,0)
+  }
   if(style==='tee')loft(b,[[1.435,.017,.067,.099],[1.448,.016,.069,.091],[1.453,.016,.057,.081]],0xc6c6c6,dye,n)
   if(style==='polo'||style==='oxford'||style==='chef'){
    const chef=style==='chef'
@@ -352,14 +371,23 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
  const pants=style==='coat'?tint(trousers,.77):trousers
- const boot=style==='coat'||extra==='beard'||style==='denim',shoe=boot?0x4d372b:style==='hoodie'?0xe1dccc:0x34383e
+ const track=extra==='track'
+ const boot=style==='coat'||extra==='beard'||style==='denim',shoe=track?(w<1?0xe9bd80:0x47656d):boot?0x4d372b:style==='hoodie'?0xe1dccc:0x34383e
  const band=boot?0x252626:toeShade
  const ball=(p,x,y,z,c,m=leather)=>b.ball(p,x,y,z,c,m,l===2?8:6,l===2?5:4)
- loft(b,[[.454,.01,.071*slim,.067*slim],[.529,.007,.079*slim,.07*slim],[.665,-.003,.091*slim,.082*slim],[.827,-.01,.113*slim,.09*slim,0,.872],[.917,0,.093,.087,0,.771]],pants,knit,n,z)
+ if(track){
+  loft(b,[[.452,.009,.058*slim,.056*slim],[.515,.009,.064*slim,.059*slim],[.657,0,.081*slim,.073*slim],[.735,0,.082,.074]],tone,skin,n,z)
+  loft(b,[[.657,0,.104*slim,.092*slim],[.683,-.002,.099*slim,.094*slim],[.847,-.004,.118*slim,.097*slim],[.927,0,.123,.094]],pants,knit,n,z)
+  if(l)for(let x of [-.014,.014])b.tube([x,.662,z+d*.092*slim],[x,.9,z+d*.097*slim],.005,.005,wool,knit,5,false)
+ }else loft(b,[[.454,.01,.071*slim,.067*slim],[.529,.007,.079*slim,.07*slim],[.665,-.003,.091*slim,.082*slim],[.827,-.01,.113*slim,.09*slim,0,.872],[.917,0,.093,.087,0,.771]],pants,knit,n,z)
  bind(b,start,k,k+1,y=>.5*smooth(.539,.446,y))
  start=b.vi
- loft(b,[[.111,0,.052,.051,0,.851],[.179,0,.054,.052],[.228,-.005,.054,.046],[.344,-.015,.066*slim,.062*slim],[.452,0,.071*slim,.067*slim],[.507,.006,.072*slim,.069*slim]],pants,knit,n,z)
- if(l){
+ if(track){
+  loft(b,[[.128,0,.039,.035],[.184,.003,.035,.034],[.302,-.017,.052*slim,.047*slim],[.358,-.012,.054*slim,.05*slim],[.428,.002,.051*slim,.05*slim],[.504,.008,.059*slim,.058*slim]],tone,skin,n,z)
+  loft(b,[[.087,0,.046,.044],[.153,0,.043,.041],[.186,.003,.04,.037]],wool,knit,n,z)
+  if(l)loft(b,[[.164,.002,.043,.04],[.173,.003,.042,.039]],pants,knit,n,z)
+ }else loft(b,[[.111,0,.052,.051,0,.851],[.179,0,.054,.052],[.228,-.005,.054,.046],[.344,-.015,.066*slim,.062*slim],[.452,0,.071*slim,.067*slim],[.507,.006,.072*slim,.069*slim]],pants,knit,n,z)
+ if(l&&!track){
   loft(b,[[.104,0,.057,.053],[.145,0,.056,.054]],tint(pants,1.152),knit,n,z)
   
  }
@@ -392,7 +420,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
    loft(b,[[.993,.001,.057,.057],[1.066,.001,.064,.059],[1.129,.001,.053,.057]],0xf8f8f8,dye,n,z)
    loft(b,[[.977,.001,.066,.063],[1.012,0,.067,.063]],0xd0d1d0,dye,n,z)
   }
-  if(extra==='watch'&&d<0){
+  if((extra==='watch'||extra==='track')&&d<0){
    loft(b,[[.858,.002,.037,.037],[.886,.002,.036,.038]],ink,leather,n,z)
    ball([0,.874,z-.036],.021,.021,.007,0xc2b0a2,M.METAL)
    ball([0,.874,z-.041],.018,.018,.005,0x27232b,M.GLASS)
@@ -404,7 +432,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  bind(b,start,h+1,h,y=>.593*smooth(1.068,1.138,y))
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
- const hand=grip||hair==='helmet'||meal&&d>0
+ const hand=track||grip||hair==='helmet'||meal&&d>0
  loft(b,[[hand?.749:.703,.003,.025,.012],[.754,-.001,.042,.017],[.784,.005,.043,.023],[.828,.002,.035,.022],[.862,0,.028,.021]],tone,skin,n,z)
  if(l===2){
   b.tube([.021,.799,z],[.048,.752,z-.016*d],.017,.009,tone,skin,7)
@@ -477,11 +505,11 @@ export function bicycle(b,l,color){
 }
 export function person(id,l){
  const b=new Batch(l===2?9600:l?2860:1110)
- let [w,tone,hair,cut,style,pants,extra]=designs[id-20]
+ let [w,tone,hair,cut,style,pants,extra]=outfit(id),meal=id>=52&&id<=63
  face(b,l,tone,hair,cut,extra,w)
  upper(b,l,tone,style,extra,w)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=52)
- if(id>=52)utensils(b,l)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,meal)
+ if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b
 }

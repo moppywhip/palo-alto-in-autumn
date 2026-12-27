@@ -39,6 +39,7 @@ import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
 import {laneSeats,laneStrolls} from './lanes.js'
+import {practice,practiceFrame} from './stadiumPractice.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
@@ -67,6 +68,7 @@ export class Crowd{
   this.patrons=[]
   this.indoors()
   this.salesFloor()
+  this.team=practice(this)
  }
  design(act,choice=0){
   const r=this.r
@@ -657,7 +659,7 @@ export class Crowd{
    if(d>116||d<.395)return
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k))
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form)
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
   }
   const nearby=[]
@@ -692,6 +694,7 @@ export class Crowd{
    let [x,z,angle,v,distance]=crossing(time,r)
    add(r,x,this.nav.height(x,z),z,angle,(r.pace||1.468)*v,v,distance,1.382)
   }
+  practiceFrame(this.team,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
