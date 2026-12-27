@@ -119,3 +119,26 @@ export function curbGate(f,l,w,h,c,bars=0,style=false){
  }
 }
 
+
+// Palo Alto's domestic wheeled carts. Set the hinge on the back and leave
+// the sidewalk clear, even at the handles. A cart is about 61 cm wide.
+export function cart(q,l,c=0x2e4b60,h=.991){
+ const base=.141,t=base+h
+ q.box(0,base+h*.48,-.017,.569,h*.883,.593,c,M.PLA,31)
+ q.box(0,base+h*.723,.024,.601,h*.439,.637,tint(c,1.061),M.PLA)
+ q.box(0,t-.013,.033,.656,.093,.726,tint(c,1.104),M.PLA)
+ if(!l)return
+ q.box(0,t+.068,.054,.541,.078,.593,c,M.PLA)
+ q.box(0,t-.043,-.356,.718,.067,.059,tint(c,.759),M.PLA)
+ q.box(0,t-.052,.407,.269,.056,.06,tint(c,.812),M.PLA)
+ for(let s of pair){
+  q.pipe([s*.199,base+.122,-.24],[s*.322,base+.122,-.24],.122,0x292824,M.PLA,.122,9)
+  q.pipe([s*.317,base+.122,-.24],[s*.335,base+.122,-.24],.052,0x545249,M.METAL,.052,7)
+  q.box(.171*s,t+.107,.033,.036,.042,.601,tint(c,.893),M.PLA)
+  if(l>1)q.box(.221*s,base+h*.689,.342,.037,h*.433,.023,tint(c,.942),M.PLA)
+ }
+ if(l===2){
+  q.box(0,base+h*.751,.346,.146,.071,.017,0x929389)
+  q.front(0,base+h*.754,.357,.11,.033,0x343936)
+ }
+}
