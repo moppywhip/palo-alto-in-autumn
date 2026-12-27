@@ -111,6 +111,12 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   p.y+=trim*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
   n.y*=clamp(radius*s.center.w/s.spin.z,.47f,1.961f);
   if(leaf(m))c.rgb*=s.pigment.rgb;
+ }else if(s.spin.w==6.f){
+  if(m==18||m==1){
+   if(s.last.w<.5f)p=0;
+   if(m==18)c.rgb*=s.flex.rgb;
+  }else if(leaf(m))c.rgb*=s.pigment.rgb;
+  n.y*=s.center.w/s.spin.z;
  }else{
   if(m==58||m==75)c.rgb*=s.pigment.rgb;
  }
@@ -188,20 +194,27 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  model(p,n,c,m,ob,f);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
- rustle(p,a.uv,m,f);
+ if(ob.spin.w!=6.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
  if(ob.spin.w==1.f&&(blade(m)||m==125)){
   float3 rest=p;
   p+=canopyShift(p,a.uv,m,f.eyeTime.w,f.mood.w);
   if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.eyeTime.w-f.shake.w,f.mood.w));
  }
+ if(ob.spin.w==6.f){
+  float3 rest=p;
+  float sway=smoothstep(.04f,.82f,a.p.y)*f.mood.w*.475f;
+  int surface=blade(m)?m:125;
+  p+=canopyShift(rest,a.uv,surface,f.eyeTime.w,sway);
+  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.eyeTime.w-f.shake.w,sway));
+ }
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
  o.drift=half2(0);
- if(ob.spin.w==1.f&&blade(m)&&f.shake.w>0.f){
+ if(((ob.spin.w==1.f&&blade(m))||ob.spin.w==6.f)&&f.shake.w>0.f){
   float4 now=f.previous*float4(p,1),before=now-f.previous*float4(p-flutter,1);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
- if(ob.spin.w>=2.f&&f.shake.w>.00001f){
+ if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
   float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
   if(ob.spin.w==3.f)travel=ob.flex.xyz*f.shake.w;
   float4 now=f.previous*float4(p,1),before=now-f.previous*float4(travel,0);

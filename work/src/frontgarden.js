@@ -40,12 +40,12 @@ function masonry(f,w,h,o,l,r){
 }
 function greenWall(f,w,h,c,l,r,flower){
  let n=max(1,round(w/1.061)),dx=w/n
- if(l<2){
+ if(l<2&&!f.b.growth){
   f.box(0,h*.454+.119,0,w,h*.871,.592,tint(c,.871),M.MOSS,31)
   for(let i=0;i<n;i+=2)f.b.spray(f.p((i+.79)*dx-w*.5,h*.643,0),f.a,.18,dx*2.456,h*1.134,.12,c,M.SHRUB,unit(-f.v,.6,f.u),.956)
   return
  }
- f.box(0,h*.416+.119,0,w-.19,h*.774,.565,tint(c,.845),M.MOSS,31)
+ if(!f.b.growth)f.box(0,h*.416+.119,0,w-.19,h*.774,.565,tint(c,.845),M.MOSS,31)
  for(let i=0;i<n;i++){
   let x=(i+.5)*dx-w*.5
   bush(f,x,.121,r.b(-.13,.13),.737,h*r.b(.89,1.079),tint(c,r.b(.877,1.095)),r,l,flower)
@@ -151,6 +151,7 @@ export function frontGarden(a,o,l,nav){
  const boards=r.pick(redwood),wood=r.pick([boards,0xdac9aa,0xe5dfd0,0xece5d3]),green=r.pick(foliage),flowers=r.pick([0,0,0,...blooms])
  let tall=r.b(1.62,1.939),short=r.b(.747,1.087)
  for(let [kind,x,z,X,Z] of edges){
+  if(f.b.surveyed&&kind>=7)continue
   let q=f.sub((x+X)*.5,(z+Z)*.5,atan2(Z-z,X-x)),w=hypot(X-x,Z-z)
   let random=rng(id+26*x+77*z)
   if(!l){
@@ -170,6 +171,7 @@ export function frontGarden(a,o,l,nav){
  }
  if(!l||!ornaments)return
  for(let [x,z,tree] of ornaments){
+  if(!tree&&f.b.surveyed)continue
   let g=rng(id+x*83+z*56)
   if(tree){
    let color=g.pick([0x9d3828,0xb4472d,0xc25122,0x879039,0x505d3e,0x638142,0xb99027])

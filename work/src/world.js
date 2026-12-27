@@ -28,6 +28,7 @@ import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
 import {Grounds} from './grounding.js'
+import {understory} from './understory.js'
 import {Grove} from './forest.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
@@ -56,6 +57,7 @@ export class World{
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
   insert(129,-6.372,patios271,null,18)
+  understory(data,insert)
   data.s.forEach((p,i)=>{
    const cuts=data.cutwalk?.[i]
    if(cuts){for(let piece of cuts)byLine(piece[1],ground,piece)}
@@ -116,6 +118,7 @@ export class World{
  }
  emit(cell,level){
   const b=this.batch;b.vi=b.ii=0
+  if(b.growth){b.growth.length=0;b.surveyed=!!this.data.shrub}
   for(let [fn,p] of cell.list)fn(b,p,level)
   return b
  }

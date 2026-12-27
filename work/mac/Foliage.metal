@@ -56,9 +56,9 @@ inline float3 canopyShift(float3 p,float2 uv,int m,float time,float wind){
 
 // Needle maps share m28. The integer pair on u selects 16..24.
 // Keep derivatives of UV continuous across each shoot.
-inline bool isBough(int m,float2 uv){return m==28&&uv.x>1.5f;}
+inline bool isBough(int m,float2 uv){return (m==28||m==30)&&uv.x>1.5f;}
 inline int crownLayer(int m,float2 uv){
- return isBough(m,uv)?15+int(floor(uv.x*.5f+.125f)):m;
+ return isBough(m,uv)?(m==30?147:15)+int(floor(uv.x*.5f+.125f)):m;
 }
 inline float3 needleSkin(float3 tex,float3 col){
  return col*(float3(.996,1.037,.976)*(.26f+tex.r*1.044f));

@@ -57,7 +57,12 @@ struct CanopySteps{
  uint32_t start[bins+1],size[bins+1];
 };
 #include "MeadowPatch.hh"
+struct Shrub {
+ float x,y,z,r,h,color,model,a,flower;
+};
+static_assert(sizeof(Shrub)==9*sizeof(float));
 struct Mesh{
+ vector<Shrub> bushes;
  vector<MeadowPatch> meadow;
  id<MTLBuffer> v=nil,i=nil;
  uint32_t count=0,num=0,panes=0;
@@ -106,6 +111,8 @@ struct City{
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
+ static constexpr int varieties=12,grades=5;
+ std::array<Geom,varieties*grades> shrubs;
  JSContext *builder;
  JSValue *generator;
  NSString *script,*marks,*world;
@@ -199,7 +206,13 @@ struct City{
  void bake(size_t key,int lod){
   @autoreleasepool{
    double t=seconds();
-   auto geo=mesh([generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]]);
+   auto batch=[generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]];
+   auto geo=mesh(batch);
+   int plants=[batch[6] toInt32];
+   if(plants){
+    auto start=(const Shrub*)raw(batch[7]);
+    geo->bushes.assign(start,start+plants);
+   }
    if(geo->count)
     MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count);
    if(builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
@@ -229,6 +242,9 @@ struct City{
   }
  }
  void treeModels(){
+  for(int i=0;i<varieties;i++)for(int l=0;l<grades;l++)@autoreleasepool{
+   shrubs[i+l*varieties]=mesh([game invokeMethod:@"shrub" withArguments:@[@(i),@(l)]]);
+  }
   for(NSNumber* ident in catalog)for(int level=0;level<3;level++){@autoreleasepool{
    int key=ident.intValue;
    models[key*10+level]=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);

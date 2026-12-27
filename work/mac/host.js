@@ -1,5 +1,6 @@
 // The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
+import {shrubModel} from '../src/understory.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
@@ -15,6 +16,7 @@ function scene(json,marks){
  const data=JSON.parse(json),atlas=JSON.parse(marks)
  setPrinter(id=>atlas[id]||zero)
  const world=new World(data,null)
+ world.batch.growth=[]
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
  const trees=data.t.map(t=>plant(t,world.nav.height(t[0],t[1])))
@@ -24,7 +26,11 @@ function scene(json,marks){
   },
   asset(id,lod){return record(world.life.model(id,lod))},
   actors(x,z,time){return world.life.frame(x,z,time)},
-  make(index,lod){return record(world.emit(cells[index],lod))},
+  make(index,lod){
+   const b=world.emit(cells[index],lod)
+   return [...record(b),b.growth.length/9,new Float32Array(b.growth)]
+  },
+  shrub(model,lod){return record(shrubModel(model,lod))},
   tree(kind,variant,lod){let b=sprout(kind,variant,lod);return [...record(b),b.terminals?.length||0,b.terminals||0]},
   panorama,
   go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},

@@ -122,6 +122,15 @@ export class Grounds{
    if(k===0||k===1)house(null,rec,0,this)
   }
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
+  // Low groundcover is soft. Keep the walker outside woody hedge cores
+  // only where the crown can reach chest height.
+  const shrubs=data.shrub
+  if(shrubs)for(let i=0;i<shrubs.length;i+=3){
+   const h=shrubs[i+2]%1000
+   if(h<119)continue
+   const radius=floor(shrubs[i+2]/1000)*.01
+   this.disc(shrubs[i]*.125,shrubs[i+1]*.125,max(.088,radius*(h>=157?.786:.476)-.136))
+  }
   for(let portal of portals){
    for(let d of [-1,1]){
     let t=d*10.44

@@ -1,6 +1,10 @@
 #pragma once
 #include "Support.hh"
 
+static Instance asShrub(const Shrub& s){
+ return Instance{{s.x,s.y,s.z,s.r},{cosf(s.a),sinf(s.a),s.h,6},vec4(rgb((uint32_t)s.color)),
+  {0,0,0,s.flower>0?1.f:0.f},vec4(rgb((uint32_t)s.flower))};
+}
 static Instance asTree(const Tree& tr){
  return Instance{{tr.x,tr.crown.w,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape};
 }
@@ -30,7 +34,7 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
  float nx=v.nx,nz=v.nz;
  v.nx=lrintf(nx*obj.spin.x+nz*obj.spin.y);
  v.nz=lrintf(nz*obj.spin.x-nx*obj.spin.y);
- if((v.mat>=25&&v.mat<=32&&obj.spin.w==1.f)||v.mat==58){
+ if((v.mat>=25&&v.mat<=32&&(obj.spin.w==1.f||obj.spin.w==6.f))||v.mat==58){
   v.red*=obj.pigment.x;v.green*=obj.pigment.y;v.blue*=obj.pigment.z;
  }
  return v;

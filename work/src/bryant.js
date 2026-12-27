@@ -630,7 +630,7 @@ function cornerHouse(b,rec,l,nav){
  bed(q,2.652,.142,2.741,6.037,1.762,l,r,0xe0a76a)
  bed(q,-7.533,.142,-1.888,4.056,1.667,l,r)
  function hedge(t,w,h){
-  t.box(0,.123+h*.486,0,w,h*.916,1.003,0x36472b,M.MOSS)
+  if(!t.b.growth)t.box(0,.123+h*.486,0,w,h*.916,1.003,0x36472b,M.MOSS)
   let m=round(w/.78)
   for(let i=0;i<m;i++)bush(t,(i+.5)*w/m-w/2,.178,.033,.778,h*r.b(.952,1.187),r.pick([0x424e23,0x375339,0x384e2b,0x4b622a]),r,l)
  }

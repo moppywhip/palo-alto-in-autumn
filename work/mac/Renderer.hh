@@ -138,6 +138,10 @@ struct Renderer {
      float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
      stuff.push_back({city.models.at(10*a.key+(d<25?1:0)),asActor(a)});
     }
+    for(auto& batch:blocks)for(auto& bush:batch->bushes){
+     if(sq(bush.x-p.x)+sq(bush.z-p.z)>sq(47.f)||bush.r<.34f)continue;
+     stuff.push_back({city.shrubs[int(bush.model)],asShrub(bush)});
+    }
     for(auto& tr:city.trees){
      float d=hypotf(p.x-tr.x,p.z-tr.z);
      if(d>range)continue;
@@ -248,6 +252,31 @@ struct Renderer {
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    int steps=std::max(0,k/1000-2);
    submit(e,city.arboretum.at(k-1000*std::max(0,steps-1)),cursor,(int)list.size(),cast,steps);cursor+=list.size();
+  }
+  groups.clear();
+  if(pass!=2){
+   float maximum=quality==3?138:quality==2?106:quality?78:53;
+   if(cast)maximum=pass==1?111:79;
+   for(auto& batch:blocks)for(auto& b:batch->bushes){
+    float d2=sq(b.x-p.x)+sq(b.z-p.z);
+    if(d2>sq(maximum)||d2>sq(43+102*b.r))continue;
+    float radius=1.571f*b.r+.611f*b.h;
+    if(!frustum.sees({b.x,b.y+.55f*b.h,b.z},radius))continue;
+    float d=sqrtf(d2)/std::clamp(.422f+.47f*b.r+.22f*b.h,.136f,1.338f);
+    d+=b.a*.293f;
+    int level=0;
+    if(cast)level=pass==1?0:d<14&&quality>2?2:d<51?1:0;
+    else if(quality==3)level=d<7.831f?4:d<14.355f?3:d<25.861f?2:d<62.348f?1:0;
+    else if(quality==2)level=d<7.165f?3:d<14.831f?2:d<47.244f?1:0;
+    else level=d<24+quality*9?1:0;
+    groups[City::varieties*level+int(b.model)].push_back(asShrub(b));
+   }
+   for(auto& [k,list]:groups){
+    if(list.size()+cursor>=maxInst)break;
+    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
+    submit(e,city.shrubs[k],cursor,(int)list.size(),cast);
+    cursor+=list.size();
+   }
   }
   groups.clear();
   auto place=[&](const Actor& a,bool moving){

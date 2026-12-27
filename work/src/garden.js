@@ -1,9 +1,18 @@
+import {cluster} from './understory.js'
 import {Frame,unit,add,up} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,cream,rail,coal,gold} from './palette.js'
 export const greens=[0x4d6a37,0x73913e,0x4a6334,0x617e3f,0x8f9833,0x587551,0x8e9447,0x486744]
 export const blooms=[0xe77551,0xffcc64,0xfff1d4,0xe1b0b2,0xe9945b,0xcc3f25,0xeac2ad,0xa08fc1,0xebc090]
 export function bush(f,x,y,z,r,h,c,R,q=2,flowers=0){
  const b=f.b,p=f.p(x,y+h*.42,z)
+ if(b.growth){
+  // Preserve the caller's seeded sequence across mesh and instance passes.
+  const seed=R()
+  for(let j=0;j<(q===2?66:30);j++)R()
+  const type=flowers?3:seed<.42?0:seed<.76?1:seed<.931?2:3
+  cluster(b,p[0],p[1]-h*.42,p[2],r,h,c,type,flowers)
+  return
+ }
  if(q===2)b.ball(p,r*.807,h*.438,r*.785,tint(c,.731),M.MOSS,7,4,.861)
  const n=q===2?11:5
  const a=R()*TAU
