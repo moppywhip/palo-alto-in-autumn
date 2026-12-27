@@ -100,10 +100,10 @@ static void dispatch(Coder e,Compute shader,int w,int h){
 }
 struct Art{
  GPU dev;NSString* base;
- Texture maps,signs,rooms,ambient,volume,scans,reflectance;
- Texture lightField(){
-  auto data=[NSData dataWithContentsOfFile:path(base,@"lamps.lzfse") options:NSDataReadingMappedIfSafe error:nil];
-  if(!data.length)fail(@"The downtown lighting file is missing");
+ Texture maps,signs,rooms,ambient,volume,villageVolume,scans,reflectance;
+ Texture lightField(bool village){
+  auto data=[NSData dataWithContentsOfFile:path(base,village?@"village.lzfse":@"lamps.lzfse") options:NSDataReadingMappedIfSafe error:nil];
+  if(!data.length)fail(@"A district lighting file is missing");
   constexpr size_t count=ProbeCount*sizeof(SkyLamp);
   auto out=std::make_unique<uint8_t[]>(count);
   size_t decoded=compression_decode_buffer(out.get(),count,(const uint8_t*)data.bytes,data.length,nullptr,COMPRESSION_LZFSE);
@@ -114,7 +114,7 @@ struct Art{
   spec.width=ProbeWidth;spec.height=ProbeRows;spec.depth=ProbeHeight;
   auto field=[dev newTextureWithDescriptor:spec];
   if(!field)fail(@"Cannot allocate illumination probes");
-  field.label=@"University skylight and local illumination";
+  field.label=village?@"Village skylight and local illumination":@"University skylight and local illumination";
   [field replaceRegion:MTLRegionMake3D(0,0,0,ProbeWidth,ProbeRows,ProbeHeight) mipmapLevel:0 slice:0 withBytes:out.get() bytesPerRow:ProbeWidth*sizeof(SkyLamp) bytesPerImage:ProbeLayer*sizeof(SkyLamp)];
   return field;
  }
@@ -166,7 +166,8 @@ struct Art{
     if(j%3==2)this->upload(load(src),this->reflectance,j/3);
     else this->upload(load(src),this->scans,2*(j/3)+j%3);
    }
-   else if(i==51)this->volume=this->lightField();
+   else if(i==51)this->volume=this->lightField(false);
+   else if(i==43)this->villageVolume=this->lightField(true);
    else if(i==48)this->rooms=this->one(@"shops.webp");
    else if(i==49)this->signs=this->one(@"signs.png");
    else if(i==50)this->ambient=this->one(@"ambient.png");

@@ -7,6 +7,8 @@ import {towerLawn} from './towerLawn.js'
 import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
 import {villageLots} from './villageLots.js'
+import {marketStock} from './groceries.js'
+import {marketApproach} from './marketPorch.js'
 import {marketLife} from './villageLife.js'
 import {villageWindows} from './villageWindows.js'
 import {landing} from './crosswalk.js'
@@ -99,6 +101,8 @@ export class World{
   villageLots(this,insert)
   villageWindows(this,insert)
   marketLife(this,insert)
+  marketApproach(this,insert)
+  marketStock(this,insert)
   this.life=new StreetLife(this)
   this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)

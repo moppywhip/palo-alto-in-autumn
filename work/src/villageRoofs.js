@@ -1,5 +1,6 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
+import {marketHall} from './marketHall.js'
 import {Frame,edge,down} from './mesh.js'
 import {M,pi,round,ceil,abs,max,min,sin,cos,hypot,tint,rng} from './palette.js'
 import {village,villageWalls,villagePolygon,arcadeGrade,villagePos} from './villagePlan.js'
@@ -226,6 +227,7 @@ function service(f,w,l,stop=3.168){
  }
 }
 function mainRoof(b,k,l){
+ if(k===6)return marketHall(b,l)
  const q=village(b),p=villageWalls[k],v=villagePolygon(p)
  const H=[0,3.221,3.311,3.241,3.628,3.382,4.693][k]
  b.poly([v],H,0xa9947e,M.ROOF)
@@ -238,8 +240,8 @@ function mainRoof(b,k,l){
    f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)
    f.front(0,H-.17,0,e.w,.34,0x755b42,M.PLANK)
    f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
-  }else f.front(0,(H+.132)*.5,0,e.w,H-.132,k===6?0x6c513a:0x967d66,M.STUCCO)
-  if(k===1&&i>=2&&i<11||k===3&&i>=3&&i<8||k===4&&i>2&&i<9||k===5&&i>5||k===6&&i>1&&i<10)service(f,e.w,l,H)
+  }else f.front(0,(H+.132)*.5,0,e.w,H-.132,0x967d66,M.STUCCO)
+  if(k===1&&i>=2&&i<11||k===3&&i>=3&&i<8||k===4&&i>2&&i<9||k===5&&i>5)service(f,e.w,l,H)
  }
  if(k===1){
   yard(q,76.9,-18.99,53.96,9.219,3.218,l)
@@ -298,11 +300,6 @@ function mainRoof(b,k,l){
   const v5=q.sub(254.42,-23.669,1.022)
   yard(v5,10.29,0,20.14,15.139,6.287,l)
   yard(q,243.1,-28.39,20.711,10.342,6.267,l)
- }else{
-  // Timber grocery hall. Two separate high ridgelines behind its porch.
-  clerestory(q,265.69,297.12,77.08,93.861,4.603,6.863,l,21)
-  ridge(q,265.32,297.508,76.81,94.06,6.811,8.749,l)
-  ridge(q,256.3,299.54,64.596,75.62,4.718,5.962,l)
  }
 }
 

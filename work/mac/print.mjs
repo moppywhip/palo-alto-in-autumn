@@ -24,14 +24,17 @@ for(let key of world.life.catalog)world.life.model(key,2)
 // Stream only the highest-detail downtown blocks to the indirect light
 // pass. Wait for each batch before letting World reuse the typed arrays.
 let tot=0
-const fd=openSync('build/ready/lamps.lzfse','w')
-const bake=spawn('build/bounce',[],{stdio:['pipe',fd,'inherit']})
-closeSync(fd)
-const energy=once(bake,'exit')
-function send(src,count=src.length){
- let bytes=Buffer.from(src.buffer,src.byteOffset,count*src.BYTES_PER_ELEMENT)
- return new Promise((ok,fail)=>bake.stdin.write(bytes,err=>err?fail(err):ok()))
-}
+const regions=[['lamps',176,16],['village',-276,669]].map(([name,x,z],i)=>{
+ const fd=openSync('build/ready/'+name+'.lzfse','w')
+ const bake=spawn('build/bounce',i?[name]:[],{stdio:['pipe',fd,'inherit']})
+ closeSync(fd)
+ const energy=once(bake,'exit')
+ function send(src,count=src.length){
+  let bytes=Buffer.from(src.buffer,src.byteOffset,count*src.BYTES_PER_ELEMENT)
+  return new Promise((ok,fail)=>bake.stdin.write(bytes,err=>err?fail(err):ok()))
+ }
+ return {bake,energy,send,x,z}
+})
 for(let cell of world.blocks.values()){
  // geometry further from the player occasionally uses smaller labels
  if(Math.abs(cell.x)>950||cell.z< -485||cell.z>1635)continue
@@ -39,14 +42,15 @@ for(let cell of world.blocks.values()){
   let b=world.emit(cell,lev)
   checkCell(cell,b)
   tot+=b.vi*28+b.ii*4
-  if(lev===2&&b.vi&&Math.abs(cell.x-176)<377+cell.extra&&Math.abs(cell.z-16)<217+cell.extra){
+  if(lev===2&&b.vi)for(let {send,x,z}of regions){
+   if(Math.abs(cell.x-x)>377+cell.extra||Math.abs(cell.z-z)>217+cell.extra)continue
    await send(new Uint32Array([b.vi,b.ii]))
    await send(b.v,b.vi*5);await send(b.c,b.vi*4);await send(b.n,b.vi*4)
    await send(b.i,b.ii)
   }
  }
 }
-bake.stdin.end()
+for(let {bake}of regions)bake.stdin.end()
 let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
 const size=6144,rows=[]
 let cursor=0
@@ -100,5 +104,5 @@ pen.globalCompositeOperation='lighter'
 for(let [x,z,r,k]of world.light.lamps)halo(x,z,r,k,'#00ff00')
 writeFileSync(base+'ambient.png',ambient.toBuffer('image/png'))
 console.log(lines.length,'ground contacts',world.light.lamps.length,'lamps')
-if((await energy)[0]!==0)throw Error('Could not create light volume')
+for(let {energy}of regions)if((await energy)[0]!==0)throw Error('Could not create light volume')
 console.timeEnd('Indirect light')

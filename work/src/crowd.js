@@ -32,6 +32,7 @@ import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
+import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
@@ -180,6 +181,8 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(207)
+  marketGuests((q,x,z,a,p,k,h)=>at(q,x,z,a,[browsing,looking,talk][p],k,h))
   this.r=rng(566)
   fountainPeople((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing,coffee,stool][p],k))
   this.r=rng(151)

@@ -18,7 +18,7 @@ using V=simd_float3;
 constexpr int W=ProbeWidth,H=ProbeRows,Y=ProbeHeight,A=ProbeLayer;
 constexpr int high=38;
 constexpr float grid=ProbeSpacing;
-constexpr V origin{ProbeX,ProbeY,ProbeZ};
+static V origin{ProbeX,ProbeY,ProbeZ};
 static float sat(float x){return min(1.f,max(0.f,x));}
 static int at(int x,int y,int z){return (y*H+z)*W+x;}
 static V center(int x,int y,int z){return origin+grid*(V{float(x),float(y),float(z)}+.5f);}
@@ -191,7 +191,8 @@ static void lamps(){
   }
  });
 }
-int main(){
+int main(int argc,char**){
+ if(argc>1)origin=V{ProbeVillageX,ProbeY,ProbeVillageZ};
  load();skylight();lamps();
  size_t bytes=ProbeCount*sizeof(SkyLamp);
  vector<uint8_t> tmp(bytes);

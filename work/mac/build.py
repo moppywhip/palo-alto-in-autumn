@@ -13,7 +13,7 @@ def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'ambient.png').exists() or not (ready/'lamps.lzfse').exists():
+ if rebake or not (ready/'ambient.png').exists() or not (ready/'lamps.lzfse').exists() or not (ready/'village.lzfse').exists():
   light=Path('build/bounce')
   if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)

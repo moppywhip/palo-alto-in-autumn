@@ -157,6 +157,16 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
 // glass and handle vertices rotate, even when emitted in different passes.
 inline bool hinged(float2 uv){return uv.y>2048.f&&abs(uv.x)>2048.f;}
 inline void swing(thread float3& p,thread float3& n,float2 uv,float4 eyeTime){
+ // The two sliders in the market on Hummingbird Way. Encode the
+ // sensor center, rather than moving vertices individually by distance.
+ if(uv.y>10240.f){
+  float2 centre=abs(uv)-10240.f;
+  float2 rail=float2(-.55303282f,.83315947f);
+  float2 d=centre-eyeTime.xz;
+  float t=1.f-smoothstep(1.328f,3.384f,length(d+rail*dot(rail,d)*.317f));
+  p.xz+=sign(uv.x)*t*1.067f*rail;
+  return;
+ }
  // The high second range encodes the fan motors in Local Union.
  bool fan=uv.y>6144.f;
  float2 hinge=abs(uv)-(fan?8192.f:4096.f);

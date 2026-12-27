@@ -160,7 +160,7 @@ struct Renderer {
   float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
-  f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
+  f.probe=f.eyeTime.z>ProbeSwitch?float4{ProbeVillageX,ProbeY,ProbeVillageZ,ProbeSpacing}:float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
@@ -356,7 +356,7 @@ struct Renderer {
    textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,art.volume,specular});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume,filtered[1],localShape[frame],airLight,specular});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,f.probe.z==ProbeVillageZ?art.villageVolume:art.volume,filtered[1],localShape[frame],airLight,specular});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);
