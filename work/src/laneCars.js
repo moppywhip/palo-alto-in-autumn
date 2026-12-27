@@ -130,7 +130,25 @@ export function wingCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.12,W-.03,.093)
  }
 }
+// The Grelli's open bays face the side drive behind University.
+// Leave the outer stall and the tandem approach to the north door open.
+const grelli=[
+ [648.307,-54.255,-pi/2-.015,11,0xbfc0b2,.159],
+ [655.964,-54.288,pi/2-.006,1,0x243d4e,.159]
+]
+export function grelliCars(g){garageCarWalls(g,grelli)}
+// Webster House. The rear carport entrance closest to Lytton stays clear.
+const websterSenior=[
+ [741.509,-119.422,.014,1,0x5e686f,.16],
+ [741.667,-117.086,pi-.008,2,0xedece8,.16],
+ [741.576,-112.373,.018,0,0x292929,.16],
+ [741.649,-107.726,pi,1,0xd8d8d8,.16],
+ [741.52,-105.334,.009,6,0x21516b,.16],
+ [741.615,-100.731,.008,3,0xb3816e,.16],
+ [741.632,-98.392,pi-.012,2,0xf1efea,.16],
+]
+export function websterSeniorCars(g){garageCarWalls(g,websterSenior)}
 export function laneCars(){
- return [...atBryant,...atWebster,...floristRow,...storeBays,...officeBays,...byKipling,...angled]
+ return [...atBryant,...atWebster,...floristRow,...storeBays,...officeBays,...byKipling,...angled,...grelli,...websterSenior]
 }
 

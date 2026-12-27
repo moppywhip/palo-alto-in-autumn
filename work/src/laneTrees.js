@@ -67,6 +67,9 @@ export function laneTrees(){
 // Coordinates are world x and z in metres. Suppress old lidar shrubs
 // only where the planting, terraces or walks have been rebuilt by hand.
 export function suppressLaneShrub(x,z){
+ // Webster House's 630 Lytton carport. Keep the hedge under the street
+ // tree and clear the rows of parking under the replaced canopy.
+ if(x>731.749&&x<744.731&&z>-123.09&&z<-94.368)return true
  // 505 Hamilton. Shrubs flank the brick approach to the double-height doors
  // and end before the drive. Keep the understory across Cowper Street.
  if(x>524.9&&x<562.32&&z>131.3&&z<134.29)return true

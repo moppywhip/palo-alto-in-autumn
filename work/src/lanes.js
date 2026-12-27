@@ -69,7 +69,13 @@ import {spanishCourt,spanishWalls,spanishGrade} from './laneSpanishCourt.js'
 import {cowperBank,cowperBankWalls} from './laneCowper531.js'
 import {cowperStudios,studioWalls} from './laneCowper541.js'
 import {altoanBuilding,altoanWalls} from './laneAltoan.js'
+import {tasso435,tasso435Walls} from './laneTasso435.js'
+import {grelliApts,grelliWalls} from './laneGrelli.js'
+import {websterHouse,websterHouseWalls} from './laneWebsterHouse.js'
 export const lanes={
+ ...websterHouse,
+ ...grelliApts,
+ ...tasso435,
  ...altoanBuilding,
  ...cowperStudios,
  ...cowperBank,
@@ -148,7 +154,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return tinneyBlocks(g,r)||altoanWalls(g,r)||studioWalls(g,r)||cowperBankWalls(g,r)||spanishWalls(g,r)||websterWalls(g,r)||saintsWalls(g,r)||varsityRearWalls(g,r)||pradoWalls(g,r)||bankHallWalls(g,r)||kiplingSouthWalls(g,r)||loggiaWalls(g,r)||cowperHouseBarrier(g,r)||cowperRetailBlocks(g,r)||tailorBarrier(g,r)||courtObstacles(g,r)||annexWalls(g,r)||firstBarriers(g,r)||wingBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return tinneyBlocks(g,r)||websterHouseWalls(g,r)||grelliWalls(g,r)||tasso435Walls(g,r)||altoanWalls(g,r)||studioWalls(g,r)||cowperBankWalls(g,r)||spanishWalls(g,r)||websterWalls(g,r)||saintsWalls(g,r)||varsityRearWalls(g,r)||pradoWalls(g,r)||bankHallWalls(g,r)||kiplingSouthWalls(g,r)||loggiaWalls(g,r)||cowperHouseBarrier(g,r)||cowperRetailBlocks(g,r)||tailorBarrier(g,r)||courtObstacles(g,r)||annexWalls(g,r)||firstBarriers(g,r)||wingBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)
