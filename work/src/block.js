@@ -1,3 +1,4 @@
+import {high165} from './high165.js'
 import {high} from './high.js'
 import {yummy} from './yummy.js'
 import {vizavoo,sprout} from './salon.js'
@@ -41,6 +42,7 @@ export function building(b,record,level){
  if(id===59684)return vizavoo(b,record,level)
  if(id===59685)return yummy(b,record,level)
  if(id===59686)return sprout(b,record,level)
+ if(id===59624)return high165(b,record,level)
  if(id===59623)return high(b,record,level)
  if(id===59626)return altoBicycles(b,record,level)
  if(lytton[id])return lytton[id](b,record,level)
