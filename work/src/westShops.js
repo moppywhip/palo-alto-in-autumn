@@ -24,3 +24,13 @@ export function westSeats(dine,stand){
  rowSeats(dine)
  courtSeats(dine,stand)
 }
+
+// The county outline here includes the restaurant's fabric awning.
+// Keep the full sidewalk passable under it.
+export function westFootprint(g,r){
+ if(r[0]!==65484||!westShops[65484])return false
+ const p=r[4].map((n,i)=>i%2&&n<432.9?432.9:n)
+ g.poly(p,.14)
+ return true
+}
+

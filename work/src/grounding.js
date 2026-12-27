@@ -22,7 +22,7 @@ import {walls180} from './fraser.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
-import {westShops,westWalls} from './westShops.js'
+import {westShops,westWalls,westFootprint} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
@@ -86,6 +86,7 @@ export class Grounds{
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
    if(laneWalls(this,rec))continue
+   if(westFootprint(this,rec))continue
    if((id===1019||id===1020)&&eastAvenue[id])continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
