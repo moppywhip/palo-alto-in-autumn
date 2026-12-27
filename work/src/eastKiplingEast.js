@@ -1,9 +1,9 @@
 // North side of University, the two storefronts facing the Varsity west
 // range. No older retail identities are carried over after a confirmed move.
-import {M,pi,round,rng,tint} from './palette.js'
+import {M,pi,round} from './palette.js'
 import {sign} from './atlas.js'
-import {iron,paper,bronze,silver,pane,shell,door} from './millwork.js'
-import {glazing,glass,entry,room,tracklights} from './display.js'
+import {bronze,pane,shell,door} from './millwork.js'
+import {glazing,entry,room,tracklights} from './display.js'
 import {side,sides,openings,wall,grille} from './eastMasonry.js'
 
 const mint=0xb5dbd0,white=0xf0efe8,dark=0x272827,pine=0x274638
@@ -131,4 +131,3 @@ export function formerFootwear(b,r,l){
  v.front(-1.877,1.553,-.119,1.012,.471,0x69848d)
  for(let j=0;j<3;j++)v.front(-1.992,1.423+j*.093,-.113,.578+j*.063,.029,0xede9d9)
 }
-

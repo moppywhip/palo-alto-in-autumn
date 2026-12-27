@@ -1,7 +1,7 @@
 // The December 2026 move announcement puts Tamarine at el PRADO in late
 // 2027. Keep the black fabric valance and white tables on University.
 import {Frame} from './mesh.js'
-import {M,pi,TAU,cos,sin,tint,rng} from './palette.js'
+import {M,pi,TAU,sin,rng} from './palette.js'
 import {silver,iron,paper,bronze} from './millwork.js'
 import {pic,sign,textFit} from './atlas.js'
 import {entry,glazing,counter,tablet,room,tracklights} from './display.js'
@@ -188,4 +188,3 @@ export function dinnerGuests(dine){
  for(let [i,x] of tables.entries())guests(f.sub(x,.719,0,clear),dine,i)
  for(let i=0;i<4;i++)guests(f.sub(4.435+i*2.447,-1.936,0,clear),dine,7+i)
 }
-

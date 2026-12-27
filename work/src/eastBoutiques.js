@@ -1,10 +1,10 @@
 // 475, 477 and 479 University. The façade is shared, while the inset
 // displays, awning, raised metal letters and internal fittings are separate.
-import {M,pi,TAU,sin,cos,min,max,tint,rng} from './palette.js'
+import {M,pi,TAU,sin,cos} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,pane,shell} from './millwork.js'
-import {entry,room,glazing,counter,tracklights,tablet} from './display.js'
-import {side,sides,openings,letters,ceilingLamp} from './eastMasonry.js'
+import {bronze,paper,silver,pane,shell} from './millwork.js'
+import {entry,room,glazing,counter,tracklights} from './display.js'
+import {side,sides,openings,letters} from './eastMasonry.js'
 import {coat} from './eastVarsity.js'
 const white=0xf5f2e9,umber=0x543c33,metal=0x302b2a,azure=0x10b7e0,blue=0x153482
 
@@ -245,4 +245,3 @@ export function boutiques(b,r,l){
   for(let z of [-6.924,-28.664])f.b.quad(f.p(x,6.743,z),f.p(u,6.743,z),f.p(u,H,z),f.p(x,h,z),white,M.STUCCO)
  }
 }
-

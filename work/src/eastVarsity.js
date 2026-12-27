@@ -1,12 +1,10 @@
 // The Varsity's two attached ranges. The separate theatre landmark owns
 // both towers, marquee, cloister, fountain and central passage.
-import {M,pi,TAU,abs,cos,sin,tint,min,max,rng,ceil,round} from './palette.js'
-import {Frame,unit} from './mesh.js'
-import {sign,pic,textFit} from './atlas.js'
-import {iron,silver,bronze,paper,shell,pane,tiles,course,shade,smallPrint,barnLamp,door,reveal} from './millwork.js'
+import {M,pi,TAU,abs,cos,sin,tint,max,rng,ceil,round} from './palette.js'
+import {sign,pic} from './atlas.js'
+import {iron,silver,bronze,paper,shell,pane,tiles,course,shade,smallPrint,barnLamp,door} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {pots,bush} from './garden.js'
-import {side,sides,ivory,plaster,espresso,openings,wall,vault,letters,crown,frameWindow,balcony,ceilingLamp,twoTop} from './eastMasonry.js'
+import {side,sides,ivory,openings,wall,vault,letters,balcony,ceilingLamp} from './eastMasonry.js'
 import {spectacles} from './eastWaverley.js'
 
 const cream=0xeee1c8,terracotta=0xa86441,dark=0x403932,brown=0x6b4027
@@ -414,7 +412,8 @@ export function eastWing(b,r,l){
  ])
  tech(a,l)
  boutique(t,l)
- door(stair,0,0,1.04,2.711,bronze,l,'470',false,23,true,.473)
+ door(stair,0,0,1.04,2.711,bronze,l,'',false,23,true,.473)
+ sign(stair,0,2.54,.114,.608,.185,'470',paper,'Sans',540,13)
  tailor(u,l)
  salon(v,l)
  eyewear(o,l)

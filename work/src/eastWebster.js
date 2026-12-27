@@ -1,15 +1,15 @@
 // Tasso – Webster. The opposing real-estate offices have quite different
 // glazing. Compass is screened by ivy. Coldwell Banker has a flush strip of
 // copper-toned panels and a deep entrance off the corner.
-import {Frame,unit} from './mesh.js'
+import {unit} from './mesh.js'
 import {M,pi,TAU,round,ceil,min,max,cos,sin,tint,rng} from './palette.js'
-import {iron,bronze,silver,paper,pane,door,shell,reveal} from './millwork.js'
+import {iron,bronze,silver,paper,pane,door,shell} from './millwork.js'
 import {glazing,entry,room,tracklights,tablet,counter} from './display.js'
 import {bush,pots,tuft} from './garden.js'
 import {chair} from './props.js'
 import {sign,pic,textFit} from './atlas.js'
 import {ivy} from './eastBank.js'
-import {side,sides,openings,letters,wall} from './eastMasonry.js'
+import {side,sides,openings,letters} from './eastMasonry.js'
 
 const olive=0x435430,ecru=0xead5b5,cement=0xceb79c,lead=0x363330,rust=0xa4593b
 const asphalt=0x716f65,oak=0xa06d4b,spruce=0x215d58
@@ -490,4 +490,3 @@ export function realtorWall(g){
  g.rect(e,e.len/2+1.863,2.064,1.634,4.171,.078)
  g.rect(w,w.len/2,.354,w.len,.863,.064)
 }
-

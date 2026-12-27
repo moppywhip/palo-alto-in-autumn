@@ -14,6 +14,7 @@ work/vendor/*/*.tgz
 work/vendor/*/*.woff2
 !work/vendor/*/*-latin-wght-normal.woff2
 !work/vendor/yellowtail/*-latin-400-normal.woff2
+!work/vendor/unifrakturmaguntia/*-latin-400-normal.woff2
 work/assets/*.dat
 work/assets/*.wav
 work/assets/shops.png

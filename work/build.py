@@ -10,8 +10,8 @@ html=text('src/shell.html')
 tex={int(p.stem[1:]):b64(p) for p in sorted(Path('assets').glob('m??.webp'))}
 fonts=''
 licenses=text('vendor/package/LICENSE')
-for family,folder,wt in [('Fraunces','fraunces','100 900'),('Script','yellowtail','400'),('Sans','dm-sans','100 900'),('Narrow','oswald','200 700')]:
- p=next((Path('vendor')/folder).glob('*.woff2' if folder=='yellowtail' else '*latin-wght-normal.woff2'))
+for family,folder,wt in [('Blackletter','unifrakturmaguntia','400'),('Fraunces','fraunces','100 900'),('Script','yellowtail','400'),('Sans','dm-sans','100 900'),('Narrow','oswald','200 700')]:
+ p=next((Path('vendor')/folder).glob('*.woff2' if wt=='400' else '*latin-wght-normal.woff2'))
  fonts+="@font-face{font-family:%s;font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}\n"%(family,wt,b64(p))
  licenses+='\n\n'+(p.parent/'LICENSE').read_text()
 Path('test').mkdir(exist_ok=True)

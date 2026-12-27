@@ -98,12 +98,16 @@ export function parking(world,insert){
   }
  }
  let list=[]
- for(let [x,z,a,w]of [[9.81,45.337,pi/2,5.49],[9.81,68.737,pi/2,17.8],[9.81,82.587,pi/2,4.53],[9.61,-87.398,pi/2,20.4],[9.41,-120.348,pi/2,17.61],[-10.764,-47.832,pi/2,6.45],[-10.776,-66.032,pi/2,9.687],[24.063,-130.457,0,28],[39.88,-114.228,pi/2,28],[24.38,85.36,0,28.25]]){
+ for(let [x,z,a,w]of [[9.81,45.337,pi/2,5.49],[9.81,68.737,pi/2,17.8],[9.81,82.587,pi/2,4.53],[9.61,-87.398,pi/2,20.4],[9.41,-120.348,pi/2,17.61],[-10.764,-47.832,pi/2,6.45],[-10.776,-66.032,pi/2,9.687],[24.063,-130.457,0,28],[39.88,-114.228,pi/2,28],[10.57,55.577,pi/2,6.458],[38.048,58.965,pi/2,9.814],[38.404,73.998,pi/2,8.71]]){
   const q=new Frame(null,x,z,a)
   nav.rect(q,0,0,w,1.518)
   insert(x,z,strip,[x,z,a,w],w*.51)
  }
  for(let [name,p] of data.lots||[]){
+  if(name==='Emerson/Ramona Lot (Lot N)'){
+   lotN(world,insert,list,p)
+   continue
+  }
   let {f,W,D}=plane(p)
   if(!W||D<5.3||W<9)continue
   let r=rng(f.x+f.z*38.98),n=clamp(round(D/15.835),1,9),wide=D/n
@@ -153,4 +157,34 @@ export function parking(world,insert){
   insert(x,z,parkingSign,[x,z,d*pi/2,k])
  }
  return list
+}
+
+// Angled one-way circulation between Emerson and Ramona. The two
+// middle islands have chevrons pointing opposite ways. Keep the final
+// row shorter so the pub's pickets and outdoor tables reach the asphalt.
+function lotN(world,insert,list,poly){
+ const {nav}=world,R=rng(547),pitch=3.118
+ for(let [x,z,n,a] of [
+  [13.166,43.74,8,-1.003],
+  [13.181,54.832,8,.986],[13.933,60.129,7,.986+pi],
+  [13.746,69.446,7,2.151],[13.031,74.765,7,2.151+pi],
+  [13.328,84.126,5,.971]
+ ]){
+  for(let i=0;i<n;i++){
+   const q=new Frame(null,x+i*pitch,z,a),y=nav.height(q.x,q.z)
+   const blue=i===3&&z<45
+   insert(q.x,q.z,parkingBay,[q.x,q.z,q.a,blue,y],3)
+   if(blue||nav.occupied(q.x,q.z,1.086)||R()>.678)continue
+   let s=q.sub(-.157+R.b(-.097,.101),R.b(-.078,.073),R.b(-.025,.029)+(R()>.934?pi:0))
+   const k=R.pick([0,1,1,3,4,5,6,7,10,11]),[L,B]=specs[k]
+   let good=true
+   for(let d of [-1,1])for(let e of [-1,1]){
+    let [u,,v]=s.p(d*L*.5,0,e*B*.5)
+    if(nav.occupied(u,v,.091)||!inside(u,v,poly)&&z<82)good=false
+   }
+   if(!good)continue
+   nav.rect(s,0,0,L-.14,B-.064,.091)
+   list.push([s.x,s.z,s.a,k,R.pick(paint),y+.003])
+  }
+ }
 }

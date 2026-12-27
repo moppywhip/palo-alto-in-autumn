@@ -2,7 +2,7 @@
 // half bays at the outside corners, covered walks beneath both bridges.
 import {Frame} from './mesh.js'
 import {M,pi,rng,tint,sin,cos} from './palette.js'
-import {paper,iron,silver,pane,door} from './millwork.js'
+import {paper,iron,pane,door} from './millwork.js'
 import {sign} from './atlas.js'
 import {sides,letters} from './eastMasonry.js'
 import {bush,tuft} from './garden.js'
@@ -243,4 +243,3 @@ export function courtStrolls(add){
  add(573.462,-15.92,573.627,-43.523,.683,16.04,'downtown')
  add(542.428,-40.719,542.562,-13.638,.671,20.11,'downtown')
 }
-

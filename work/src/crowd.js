@@ -35,7 +35,7 @@ import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
-import {eastSeats,eastStrolls} from './eastAvenue.js'
+import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
 import {laneSeats,laneStrolls} from './lanes.js'
@@ -45,6 +45,8 @@ import {plazaTables,plazaBenches} from './lytton.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
 import {twoSeats} from './avenue.js'
+import {rosePeople,roseGuests} from './rose.js'
+import {sovereignGuests} from './sovereign.js'
 import {patioTables,insideTables} from './ettan.js'
 const mod=(x,p)=>x-p*floor(x/p)
 // A street crowd uses the same measured footways, station platforms and chair
@@ -143,6 +145,8 @@ export class Crowd{
   westSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(24368)
   laneSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
+  this.r=rng(547)
+  roseGuests(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(140)
   banquetSeats(dine)
   this.r=rng(60549)
@@ -195,6 +199,12 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(51210)
+  eastInside((p,k)=>at(p,0,0,0,talk,k))
+  this.r=rng(541)
+  sovereignGuests((p,k)=>at(p,0,0,pi/2,stool,k),(p,k)=>at(p,0,0,0,talk,k))
+  this.r=rng(547)
+  rosePeople((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(207)
   marketGuests((q,x,z,a,p,k,h)=>at(q,x,z,a,[browsing,looking,talk][p],k,h))
   this.r=rng(566)

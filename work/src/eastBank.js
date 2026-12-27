@@ -1,10 +1,10 @@
 // Upper University, southeast side of Waverley. Two segments of the
 // brick bank wall and the later four-storey office building at 428.
 import {M,pi,TAU,sin,cos,abs,round,ceil,max,min,rng,tint} from './palette.js'
-import {Frame,unit} from './mesh.js'
-import {sign,pic,textFit} from './atlas.js'
-import {shell,pane,door,reveal,bronze,silver,iron,paper,course} from './millwork.js'
-import {glazing,entry,room,counter,tracklights} from './display.js'
+import {unit} from './mesh.js'
+import {sign} from './atlas.js'
+import {shell,pane,door,silver,iron,paper,course} from './millwork.js'
+import {glazing,entry,room} from './display.js'
 import {bush} from './garden.js'
 import {side,sides,wall,openings,vault,letters,crown,frameWindow,grille,ceilingLamp} from './eastMasonry.js'
 

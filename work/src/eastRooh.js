@@ -1,13 +1,12 @@
 // ROOH at 473. Its arched storefront, green millwork and detached parklet
 // are separate. The public sidewalk runs between them along local z -10.
-import {M,pi,TAU,sin,cos,round,abs,rng,tint} from './palette.js'
+import {M,pi,TAU,sin,cos,round,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
-import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,shell,pane,archBand,shade} from './millwork.js'
+import {bronze,shell,pane,shade} from './millwork.js'
 import {entry,room,glazing,glass,counter} from './display.js'
-import {pots,bush} from './garden.js'
+import {bush} from './garden.js'
 import {chair} from './props.js'
-import {sides,side,letters,wall,vault,ceilingLamp} from './eastMasonry.js'
+import {sides,side,letters,wall} from './eastMasonry.js'
 
 const evergreen=0x0b6259,green=0x168b7e,light=0x35ad99,blue=0x21524b
 const yellow=0xcfa56b,brass=0xc5843f,mahogany=0x59301f,steel=0x303234
@@ -228,4 +227,3 @@ export function rooh(b,r,l){
  facade(f,l)
  outside(b,l)
 }
-

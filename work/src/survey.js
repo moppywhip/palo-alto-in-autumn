@@ -40,6 +40,23 @@ export function installSurveys(data){
   data.t[plaza]=first
   data.t.push(...rows)
  }
+ // Along the east side of Emerson the lower crowns are separated by
+ // the one-way aisles of Lot N. The map missed both end islands and
+ // grouped several individual crowns in the strip beside the alley.
+ const lotN=[
+  [10.119,44.613,7.38,3.824,10],[10.689,55.361,8.87,4.766,10],
+  [10.686,60.343,7.225,3.414,5],[10.648,72.459,10.787,4.594,1],
+  [38.35,46.573,9.211,3.87,10],[37.846,57.356,7.851,4.414,5],
+  [37.584,61.79,7.715,4.169,5],[37.812,72.65,8.842,4.295,10],
+  [37.67,78.562,9.143,4.129,10],[38.1,84.705,7.813,2.738,10]
+ ]
+ for(let [x,z,h,r,k] of lotN)data.t.push([x,z,k===10?1:k,h,r,h*.037,3,0,[k,x<20?29:-26,9,63,-31,87,-49]])
+ const downing=data.b.find(t=>t[0]===59402)
+ // The 3DEP eave and wall returns put the side wall on the far side
+ // of the alley about 1.6 m beyond the published roof polygon.
+ if(downing){downing[4][1]=105.736;downing[4][3]=105.736}
+ const pub=data.b.find(t=>t[0]===51635)
+ if(pub){pub[1]=2;pub[2]=4.434;pub[3]=0;pub[10]=null;pub[11]=null}
  const post=data.t.find(t=>t[0]===311.09&&t[1]===154.95)
  if(post)post[4]=4.55
  for(let v of data.t)if(v[6]===3&&v[0]< -130&&v[0]>-166&&Math.abs(v[1])<43){

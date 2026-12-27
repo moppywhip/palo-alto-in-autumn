@@ -207,4 +207,3 @@ export function towerWall(g){
   for(let i=0;i<=3;i++)g.rect(v,i*baseBay,.968,1.413,2.142,.067)
  }
 }
-

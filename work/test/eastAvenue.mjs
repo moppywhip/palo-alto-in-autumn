@@ -1,0 +1,85 @@
+// University Avenue from Waverley to the last modeled storefronts.
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {Batch} from '../src/mesh.js'
+import {setPrinter} from '../src/atlas.js'
+import {eastAvenue,eastInside,eastSeats} from '../src/eastAvenue.js'
+import {World} from '../src/world.js'
+
+const data=JSON.parse(readFileSync('geo/world.json'))
+const w=new World(data,null),g=w.nav
+const glyphs=new Set()
+setPrinter((id,width,height)=>{
+ assert(width>0&&height>0)
+ glyphs.add(id)
+ return [0,0,1,1]
+})
+
+let faces=0
+for(let [id,fn] of Object.entries(eastAvenue)){
+ let row=data.b.find(r=>r[0]===+id)
+ assert(row,'missing building '+id)
+ const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
+ const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
+ for(let l=0;l<3;l++){
+  let b=new Batch()
+  fn(b,row,l)
+  assert(b.vi>10&&b.ii%3===0,'empty mesh '+id)
+  assert(b.i.subarray(0,b.ii).every(i=>i<b.vi),'bad index '+id)
+  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'bad vertex '+id)
+  for(let j=0;j<b.vi*5;j+=5){
+   const u=b.v[j],y=b.v[j+1],v=b.v[j+2]
+   if(u<x-12||u>X+12||v<z-12||v>Z+12||y< -3||y>82)assert.fail([id,'outside bounds',u,y,v])
+   if(Math.abs(b.v[j+3])>2048||Math.abs(b.v[j+4])>2048)assert.fail([id,'extreme UV',u,y,v])
+  }
+  if(l===2)faces+=b.ii/3
+ }
+}
+assert(Object.keys(eastAvenue).length>=38)
+assert(glyphs.size>190)
+console.log(Object.keys(eastAvenue).length,'buildings at three detail levels,',faces,'near triangles,',glyphs.size,'prints')
+
+// These covered passages lie inside the original survey polygons. They
+// must remain open, while the adjacent shop, office and tower stay solid.
+for(let [x,z] of [[871,-28.63],[542.301,-38.981],[571.837,-14.21],[521.297,18.514]]){
+ assert(!g.inside(x,z)&&!g.occupied(x,z,.317),'closed passage '+[x,z])
+}
+for(let [x,z] of [[872,-21],[556.142,-34.71],[545.011,14.905],[523.33,15.53]]){
+ assert(g.inside(x,z),'missing wall '+[x,z])
+}
+
+let steps=0
+// The general University test stops at Webster. Check sidewalk continuity
+// from Webster to Byron and from Byron to Middlefield in each direction.
+for(let [name,hw,,,,,p] of data.r){
+ if(name!=='University Avenue'||p[0]<681||p[0]>769)continue
+ for(let side of [-1,1])for(let end of [-1,1]){
+  let a=p[0]+11,b=p.at(-2)-11
+  if(end<0)[a,b]=[b,a]
+  let n=Math.round(Math.abs(b-a)*10)
+  let prev=new Set()
+  for(let j=0;j<=n;j++){
+   let x=a+(b-a)*j/n,next=new Set()
+   for(let i=0;i<26;i++){
+    const z=side*(hw+1.337+i*.094)
+    if(g.skin(x,z)!==2||g.occupied(x,z,.316)||g.inside(x,z))continue
+    if(!j||prev.has(i-1)||prev.has(i)||prev.has(i+1))next.add(i)
+   }
+   assert(next.size,'interrupted sidewalk '+[x,side])
+   prev=next
+   steps++
+  }
+ }
+}
+assert(steps>4900)
+let seated=0,guests=0
+eastInside(q=>{
+ assert(g.inside(q.x,q.z),'staff outside shop '+[q.x,q.z])
+ guests++
+})
+eastSeats(q=>{
+ assert([q.x,q.z,q.y,q.a].every(Number.isFinite))
+ seated++
+},()=>{})
+assert(seated>40&&guests>20)
+console.log(steps,'sidewalk steps,',seated,'seated visitors and',guests,'indoor standing guests')

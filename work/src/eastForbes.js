@@ -2,12 +2,12 @@
 // full-depth raised gable. The house has two square projecting upper bays
 // and a recessed porch beneath the shallow hipped roof.
 import {Frame,unit} from './mesh.js'
-import {M,pi,sin,cos,ceil,round,tint,rng} from './palette.js'
-import {silver,bronze,paper,iron,door,pane,reveal} from './millwork.js'
+import {M,pi,ceil,round,tint,rng} from './palette.js'
+import {bronze,paper,iron,pane,reveal} from './millwork.js'
 import {glass,glazing,entry,room,tracklights,counter} from './display.js'
 import {bush,pots,tuft,fence} from './garden.js'
 import {sign} from './atlas.js'
-import {sides,openings,frameWindow} from './eastMasonry.js'
+import {sides} from './eastMasonry.js'
 
 const plaster=0xdcc4a6,belt=0xc4a991,frame=0x5e4135,doorframe=0x543323
 const clap=0xf1e6ba,trim=0xf9f6ed,shingle=0x625c51,slate=0x757268
@@ -300,4 +300,3 @@ export function forbesWall(g){
  }
  g.rect(f,0,.761,2.981,1.677,.141)
 }
-

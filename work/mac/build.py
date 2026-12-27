@@ -48,7 +48,7 @@ def package(directory,ready,compile=True):
   if f.is_file() and not f.name.startswith('.'):shutil.copyfile(f,resources/f.name)
  notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
- for folder in ('package','fraunces','yellowtail','dm-sans','oswald'):
+ for folder in ('package','fraunces','yellowtail','unifrakturmaguntia','dm-sans','oswald'):
   notices+='\n\n'+(Path('vendor')/folder/'LICENSE').read_text()
  (resources/'Credits.txt').write_text(notices)
  if compile:run('sh','mac/compile','mac/Main.mm','-o','build/Autumn')

@@ -26,8 +26,34 @@ function romanPillar(q,x,y,h,l,second=false,col=limestone){
  }
 }
 function downing(b,rec,l){
- const q=new Frame(b,9.14,104.147,pi/2),H=11.64,trim=0xeadabe
+ const q=new Frame(b,9.14,105.736,pi/2),H=11.64,trim=0xeadabe
  shell(b,rec,l,sand,M.STUCCO,'WN')
+ if(l){
+  // High openings on the long elevation visible above the roof of
+  // the Rose & Crown. The lower service windows face the narrow path.
+  const a=new Frame(b,39.708,105.736,pi)
+  a.box(15.262,10.188,.006,30.48,2.628,.031,0xdec9ae,M.STUCCO)
+  a.box(15.262,8.804,.027,30.5,.211,.145,trim,M.STONE)
+  for(let i=0;i<8;i++){
+   let x=2.03+i*3.68
+   pane(a,x,1.23,5.638,7.719,2,mahogany,M.WINDOW,l,.064,7.136,.056,0x5e6f6d)
+   a.box(x,5.558,.079,1.441,.13,.223,limestone,14)
+   a.box(x,7.877,.048,1.49,.273,.188,limestone,14)
+   if(i%3===0)continue
+   a.box(x,2.76,.017,1.1,1.177,.058,tobacco,14)
+   pane(a,x,.973,2.258,3.249,3,mahogany,M.GLASS,l,.074,2.941,.045,0x515351)
+   a.box(x,2.208,.071,1.187,.091,.196,trim,14)
+  }
+  a.box(15.274,.359,.023,30.538,.512,.071,0xa18367,M.STUCCO)
+  for(let i of [2,3,5,6]){
+   let x=i*3.68
+   a.pole(x,.131,.126,10.783,.071,0x78726b,17)
+   for(let y=1;y<11;y+=2.168)a.pole(x,.131,y,.073,.086,iron,17)
+   a.box(x+.192,1.945,.112,.288,.342,.148,0x78726b,17)
+   a.box(x+.192,2.093,.207,.219,.057,.062,iron,17)
+  }
+  for(let j=0;j<2;j++)a.box(15.227,3.98+j*.088,.084,30.511,.025,.047,iron,17)
+ }
  const corner=segment(b,9.14,130.047,12.098,133.023),cent=[12.098,130.047],radius=2.973
  const signs=['INSTITUTE  FOR  THE  FUTURE','201   HAMILTON','209','215']
  const glass=0x4a6266
@@ -36,7 +62,7 @@ function downing(b,rec,l){
   course(f,0,8.366,-.026,w,trim,[[0,.111,.342],[.097,.102,.246],[-.145,.235,.147,.891],[.321,.313,.182]],M.STONE)
   course(f,0,H,-.026,w,trim,[[-.188,.341,.257,.815],[.032,.081,.421],[.136,.113,.332]])
  }
- for(let [a,W,N,st] of [[q,25.897,7,0],[new Frame(b,12.09,133.031),27.615,8,1]]){
+ for(let [a,W,N,st] of [[q,24.311,7,0],[new Frame(b,12.09,133.031),27.615,8,1]]){
   let pitch=W/N
   a.front(W/2,7.87,-.026,W,7.814,sand,M.STUCCO)
   a.front(W/2,9.879,.013,W,2.693,0xc6a47c,M.BRICK)

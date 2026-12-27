@@ -442,4 +442,3 @@ export function juiceGuests(dine,stand){
  stand(new Frame(null,521.496,15.03,1.408),29)
  stand(new Frame(null,521.663,16.118,-1.681),28)
 }
-

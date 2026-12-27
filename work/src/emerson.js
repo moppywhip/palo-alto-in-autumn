@@ -1,3 +1,5 @@
+import {rose} from './rose.js'
+import {sovereign} from './sovereign.js'
 import {fraser} from './fraser.js'
 // Looking up and down Emerson. All frames face the street, in metres relative
 // to University. The individual bays follow the parcel boundaries and setback.
@@ -219,10 +221,12 @@ function schmidtSign(){
   c.beginPath()
   for(let i=0;i<=w;i+=2)c.lineTo(i,11+49*((i-w/2)/(w/2))**2)
   c.lineTo(w,h);c.lineTo(0,h);c.closePath();c.fillStyle='#fef8e6';c.fill();c.strokeStyle='#504b45';c.lineWidth=6;c.stroke()
-  textFit(c,'1922',w/2,38,114,29,'Fraunces',663,'#393531',6)
-  textFit(c,'Schmidt   Building',w/2,89,507,52,'Fraunces',648,'#393531',6)
-  c.fillStyle='#846c4d'
-  for(let x of [51,w-51]){c.beginPath();c.arc(x,92,7,0,TAU);c.fill()}
+  textFit(c,'1922',w/2,39,84,25,'Fraunces',366,'#393531',8)
+  textFit(c,'Schmidt   Building',w/2,79,379,44,'Blackletter',400,'#403629',7)
+  c.strokeStyle='#846c4d';c.lineWidth=2
+  for(let x of [63,w-63])for(let r of [8,13]){
+   c.beginPath();c.moveTo(x-r,86);c.lineTo(x,86-r);c.lineTo(x+r,86);c.lineTo(x,86+r);c.closePath();c.stroke()
+  }
   c.fillStyle='rgba(101,93,80,0.27)'
   for(let x=2;x<w;x+=5)c.fillRect(x,6+49*((x-w/2)/(w/2))**2,1.1,h-64)
   for(let y=1;y<h;y+=5)c.fillRect(0,y,w,.6)
@@ -251,30 +255,51 @@ function thai(b,rec,l){
  course(f,0,4.202,.019,w,pale,[[.156,.093,.257],[0,.262,.168],[-.137,.092,.224,.837],[-.232,.102,.148,.977]])
  for(let [x,W]of [[-5.691,3.848],[-1.31,4.84],[4.402,6.192]]){
   const v=f.sub(x,0),str=x<-3
-  let col=str?0x774039:green
+
   for(let s of [-1,1]){
    v.box((W-.26)*s*.5,2.009,-.016,.271,4.022,.345,0xf0e0d0,M.STUCCO)
    v.box((W-.256)*s*.5,.652,.047,.315,1.191,.334,0x3e5a49,M.SLATE)
   }
-  let k=reveal(v,0,W-.301,.153,3.948,.79,0x423727,M.PLANK)
-  if(str||x>0){
-   door(k,.013,0,1.266,3.212,0x302924,l,str?541:543,false,57,true,.344)
-   for(let s of [-1,1])pane(v,s*(W+.898)/4,(W-1.976)*.5,.343,3.347,2,iron,str?56:57,l,-.169,2.661)
-  }else pane(v,0,W-.412,.618,3.456,3,iron,57,l,-.14)
-  shade(v,0,3.873,.99*W,.053,1.293,col,l,'','Sans',0,.693,.28)
-  v.front(0,2.833,1.347,.99*W,.043,0xed8876)
-  if(!str){
-   const sr=v.sub(x<0?1.542:-2.015,1.391)
-   for(let k=0;k<3;k++)sr.ring(0,3.047,.003*k,.361-k*.072,.385-k*.072,.035,linen,0,l?20:9,0,pi*(1.914-.071*k))
-   sign(v,x<0?-.435:.403,3.034,1.389,W*.687,.551,x<0?'THAIPHOON':'Thaiphoon',x<0?0x8fdcc2:paper,x<0?'Sans':'Script',x<0?744:400,1,true,true)
-   if(x>0)sign(v,1.163,2.798,1.388,2.453,.17,'Thai Cuisine',linen,'Script',400)
+  if(str){
+   sovereign(b,l)
+   shade(v,0,3.873,.99*W,.053,1.293,0x3c2a27,l,'','Sans',0,.693,.28)
+   v.front(0,2.833,1.347,.99*W,.029,brass,M.METAL)
+   continue
   }
+  let k=reveal(v,0,W-.301,.153,3.948,.79,0x423727,M.PLANK)
+  if(x>0){
+   door(k,.013,0,1.266,3.212,0x302924,l,543,false,57,true,.344)
+   for(let s of [-1,1])pane(v,s*(W+.898)/4,(W-1.976)*.5,.343,3.347,2,iron,57,l,-.169,2.661)
+  }else pane(v,0,W-.412,.618,3.456,3,iron,57,l,-.14)
+  // The curved green marquees are in separate stitched sections.
+  const n=l?12:5,nw=W*.489
+  const arc=(x,j)=>[x,3.235+.629*cos(j/n*pi*.5),.067+1.272*sin(j/n*pi*.5)]
+  for(let j=0;j<n;j++){
+   b.quad(v.p(...arc(-nw,j)),v.p(...arc(-nw,j+1)),v.p(...arc(nw,j+1)),v.p(...arc(nw,j)),0x285848,15)
+   for(let s of [-1,1])b.tri(v.p(s*nw,3.231,.074),v.p(...arc(s*nw,j)),v.p(...arc(s*nw,j+1)),green,15)
+   if(l)for(let k=0;k<=6;k++)v.pipe(arc(nw*(k/3-1),j),arc(nw*(k/3-1),j+1),.008,0x396352,15,.008,4)
+  }
+  v.box(0,2.998,1.341,nw*2,.493,.021,green,M.FABRIC)
+  v.front(0,2.812,1.357,nw*2,.041,0xe58967)
+  const sr=v.sub(x<0?1.914:-2.24,1.369)
+  for(let k=0;k<24;k++){
+   let a=k*pi*.121,d=a+.381,r=.033+k*.011,R=r+.011
+   sr.beam([r*cos(a),3.137+r*sin(a),0],[R*cos(d),3.137+R*sin(d),0],.031,.024,linen,17)
+  }
+  sign(v,x<0?-.366:.314,3.047,1.373,W*.744,.498,x<0?'THAIPHOON':'Thaiphoon',x<0?0x79c9ae:paper,x<0?'Sans':'Script',x<0?621:400,1,false,true)
+  if(x>0)sign(v,1.523,2.87,1.372,2.49,.128,'Thai Cuisine',linen,'Script',400)
   if(l>1)for(let j=0;j<W*4;j++)v.ball((j/(W*4)-.49)*W,2.684,1.323,.022,0xffebb3,M.GLOW,.034,.022,5)
  }
+ const mid=f.sub(1.17,.228)
+ mid.box(0,2.104,0,.494,.577,.083,0x806448,12)
+ mid.front(0,2.101,.049,.454,.536,linen,1)
+ mid.disk(0,2.157,.065,.158,.147,green,1,21)
+ mid.ring(0,2.157,.071,.113,.11,.017,paper,1,23,0,TAU*.849)
+ sign(mid,0,1.947,.072,.417,.061,'THAIPHOON',iron,'Narrow',672,3)
  for(let x of [-5.421,-2.806,-.42,2.174,4.749])barnLamp(f,x,4.539,.112,l)
  for(let x of [-3.531,1.17,7.226])pots(f,x,.433,rng(18+x),l,.908,0xf8ddcc)
 }
-export const emerson={59681:fraser,59682:macs,59683:wasson,59680:bookshop,59679:nail,59678:tea,59403:thai}
+export const emerson={59681:fraser,59682:macs,59683:wasson,59680:bookshop,59679:nail,59678:tea,59403:thai,51635:rose}
 function macs(b,rec,l){
  let sand=0xd5bf97,blue=0x579794,tomato=0x8e3026
  shell(b,rec,l,sand,M.STUCCO,'E')

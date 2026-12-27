@@ -1,3 +1,5 @@
+import {roseWalls} from './rose.js'
+import {schmidtWalls} from './sovereign.js'
 import {skillsArea,serviceArea} from './skillsCenter.js'
 import {eightHundred,mathGrade} from './eightHundred.js'
 import {science,scienceGrade} from './science.js'
@@ -89,7 +91,7 @@ export class Grounds{
    if(id===900001||id===65282)continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue
-   if((id===1019||id===1020||id===57592)&&eastAvenue[id])continue
+   if((id===1019||id===1020||id===57592||id===58032)&&eastAvenue[id])continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
    if(id===59276){science(null,0,this);continue}
@@ -101,6 +103,8 @@ export class Grounds{
    if(id===65284){pacWalls(this);oneHundred(campus(null),0,this);continue}
    if(id===63581){marketWalls(this);continue}
    if(mallBuildings.has(id)){this.poly(villagePolygon(villageWalls[mallBuildings.get(id)]),.106);continue}
+   if(id===51635){roseWalls(this);continue}
+   if(id===59403){schmidtWalls(this);continue}
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}
@@ -261,6 +265,8 @@ export class Grounds{
   if(p.cut)return p.cut.street
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x>27.151&&x<39.496&&z>82.951&&z<90.159)return 'The Rose & Crown'
+  if(x>9.36&&x<39.602&&z>41.86&&z<87.579)return 'Emerson & Ramona · Lot N'
   if(x>94.6&&x<159.5&&z>151.6&&z<272)return 'City Hall Plaza'
   if(x>274&&x<321&&z>149&&z<183)return 'Main Post Office'
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'

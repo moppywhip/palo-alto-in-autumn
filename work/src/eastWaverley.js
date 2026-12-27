@@ -1,13 +1,13 @@
 // University Avenue, Waverley to Kipling. The north side is one city
 // footprint with five distinct building faces. All dimensions in metres.
-import {M,pi,TAU,sin,cos,rng,abs,min,max,ceil,round,tint,cream,hex} from './palette.js'
-import {Frame,unit,segment} from './mesh.js'
+import {M,pi,TAU,sin,cos,rng,tint,cream} from './palette.js'
+import {Frame} from './mesh.js'
 import {pic,sign,textFit} from './atlas.js'
 import {shell,shade,tiles,barnLamp,pane,door,bronze,iron,silver,paper,reveal,course,smallPrint} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {canopy,strand} from './props.js'
-import {bush,pots} from './garden.js'
-import {plaster,espresso,lead,ivory,sides,side,wall,openings,vault,letters,crown,grille,frameWindow,balcony,ceilingLamp,twoTop,planter} from './eastMasonry.js'
+import {bush} from './garden.js'
+import {espresso,lead,ivory,sides,side,wall,openings,vault,letters,crown,grille,ceilingLamp,twoTop,planter} from './eastMasonry.js'
 
 // The wide dining windows and narrow entry belong to different addresses.
 // The charcoal ventilation screen covers only the first suite.
@@ -360,4 +360,20 @@ export function northWaverley(b,r,l){
  }
  f.box(38.734,2.812,-8.505,.703,5.634,16.842,0x4f4339,M.STUCCO)
  northOutdoor(b,l)
+}
+
+export function northGuests(dine){
+ function occupy(q,a,b){
+  if(a)dine(q.sub(-.56,.027,-pi*.5),a)
+  if(b)dine(q.sub(.56,.027,pi*.5),b)
+ }
+ const front=new Frame(null,350.38,-11.43)
+ const patio=new Frame(null,0,-8.484,0,.154)
+ const groups=[[24,29],[0,0],[33,25],[30,21],[0,0],[23,28]]
+ for(let i=0;i<seating.length;i++)occupy(patio.sub(seating[i][0],0),...groups[i])
+ occupy(front.sub(5.442,-1.627,0,.163),31,25)
+ occupy(front.sub(13.122,-1.11,0,.162),0,27)
+ occupy(front.sub(20.364+1.232,-1.294,0,.16),32,29)
+ occupy(front.sub(20.364+6.711,-1.294,0,.16),21,0)
+ occupy(front.sub(30.816+3.378,-1.79,0,.157),22,34)
 }

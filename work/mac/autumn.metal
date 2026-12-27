@@ -989,7 +989,29 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    direct*=daylight;
   }
  }
- float3 rgb=base*(ambient+direct)*caustic;
+ // Two brass hoops over the long walnut counter. Resolve glints at the
+ // actual bulb radius, even where the small flames share a probe cell.
+ float3 localReflection=0;
+ if(p.x>9.95f&&p.x<22.964f&&p.z>87.729f&&p.z<91.248f&&p.y<3.605f){
+  float3 flame=float3(1.0f,.749f,.465f);
+  float2 site=float2(p.x-14.799f,p.z-89.374f);
+  float gap=1.f-smoothstep(2.12f,3.955f,abs(site.x-1.91f));
+  float bottle=smoothstep(89.897f,91.222f,p.z)*gap;
+  float downlight=exp(-1.651f*sqr(.76f-abs(site.y)))*(.674f+.326f*cos((p.x-10.65f)*4.128f));
+  ambient+=float3(.224f,.198f,.172f)*ao+flame*ao*(bottle*.702f+(.405f+.302f*n.y)*downlight);
+  for(int i=0;i<2;i++){
+   float3 D=float3(float(i)*3.821f-site.x,2.746f-p.y,-site.y);
+   float3 lamp=normalize(D);
+   float energy=2.853f/(1.622f+dot(D,D));
+   ambient+=flame*ao*energy*(.227f+.841f*saturate(dot(n,lamp)));
+   float3 ray=reflect(-eye,n);
+   float t=D.y/(abs(ray.y)>.0001f?ray.y:.0001f);
+   float halo=length(t*ray.xz-D.xz);
+   float shiny=m==17||m==19?.424f:m==12&&n.y>.9f?.163f:.012f;
+   if(t>.0f&&t<6.5f)localReflection+=flame*shiny*exp(-5.65f*sqr(halo-.74f))*saturate(1.f-t*.134f);
+  }
+ }
+ float3 rgb=base*(ambient+direct)*caustic+localReflection;
  if(m==17||m==15||m==39){
   float3 h=normalize(f.sun.xyz+eye);
   float spec=pow(saturate(dot(h,n)),m==17?94.f:56.f);

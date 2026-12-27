@@ -8,6 +8,7 @@ export function printFaces(){
  const add=(file,alias)=>{
   if(!GlobalFonts.registerFromPath(root+file,alias))throw Error('Could not register '+file)
  }
+ add('unifrakturmaguntia/unifrakturmaguntia-latin-400-normal.woff2','Blackletter')
  add('yellowtail/yellowtail-latin-400-normal.woff2','Script')
  // The static WOFF2s expose actual named weights to Skia, including light
  // labels, condensed theatre titles, and the serif faces on historic signs.

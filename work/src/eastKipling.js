@@ -1,11 +1,11 @@
 // 425–429 University at Kipling. The 2020 laser section catches
 // construction, so the upper levels use the public elevation datums.
-import {M,pi,TAU,ceil,round,sin,cos,min,max,abs,rng,tint} from './palette.js'
-import {Frame,edge,segment} from './mesh.js'
+import {M,pi,ceil,round,max,rng,tint} from './palette.js'
+import {edge} from './mesh.js'
 import {sign} from './atlas.js'
-import {iron,silver,paper,bronze,door,pane,reveal,shell} from './millwork.js'
+import {iron,silver,paper,door,pane,shell} from './millwork.js'
 import {glass,glazing} from './display.js'
-import {side,sides,openings,wall,balcony,crown,grille} from './eastMasonry.js'
+import {side,sides,openings,balcony,grille} from './eastMasonry.js'
 
 const levels=[0,4.572,8.23,11.735,15.24]
 const pale=0xe0cbb1,stone=0xdec6aa,metal=0x939a98,steel=0x7b8381,deep=0x4f5654

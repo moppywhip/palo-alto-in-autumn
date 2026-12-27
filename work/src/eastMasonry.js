@@ -1,10 +1,9 @@
 // Details shared by the adjoining University and Kipling building surveys.
 // A local frame is set on the street wall. Negative z goes into the shop.
-import {M,pi,TAU,sin,cos,rng,clamp,min,max,ceil,round,abs,tint,cream} from './palette.js'
+import {M,pi,sin,cos,rng,clamp,ceil,round,tint} from './palette.js'
 import {Frame,unit,edge,scales} from './mesh.js'
-import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,pane,reveal} from './millwork.js'
-import {glazing,entry,room} from './display.js'
+import {sign} from './atlas.js'
+import {iron,paper,reveal} from './millwork.js'
 import {chair} from './props.js'
 import {bush} from './garden.js'
 

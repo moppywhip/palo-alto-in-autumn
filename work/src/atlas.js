@@ -22,7 +22,7 @@ export async function loadAssets(source){
  diffuse.wrapS=diffuse.wrapT=T.RepeatWrapping
  diffuse.generateMipmaps=true;diffuse.minFilter=T.LinearMipmapLinearFilter;diffuse.magFilter=T.LinearFilter
  diffuse.anisotropy=4;diffuse.needsUpdate=true
- await Promise.all(['500 28px Fraunces','600 28px Sans','700 32px Narrow','400 64px Script'].map(v=>document.fonts.load(v)))
+ await Promise.all(['400 40px Blackletter','500 28px Fraunces','600 28px Sans','700 32px Narrow','400 64px Script'].map(v=>document.fonts.load(v)))
  canvas=document.createElement('canvas');canvas.width=canvas.height=size
  pen=canvas.getContext('2d')
  texture=new T.CanvasTexture(canvas)

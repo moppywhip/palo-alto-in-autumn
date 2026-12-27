@@ -256,4 +256,3 @@ export function towerLobby(f,l,bay){
   pane(q,0,4.676,.612,2.867,3,bronze,23,l,.042)
  }
 }
-

@@ -3,11 +3,11 @@
 // establish the tenancies here more closely than the massing polygons.
 import {M,pi,TAU,sin,cos,tint,rng,round} from './palette.js'
 import {Frame} from './mesh.js'
-import {paper,bronze,iron,silver,pane,door} from './millwork.js'
-import {pic,sign,textFit} from './atlas.js'
+import {paper,iron,pane,door} from './millwork.js'
+import {sign} from './atlas.js'
 import {glass,glazing,entry,room,counter,tracklights,tablet} from './display.js'
-import {openings,sides,letters,crown,balcony} from './eastMasonry.js'
-import {bush,pots} from './garden.js'
+import {openings,sides,letters,crown} from './eastMasonry.js'
+import {pots} from './garden.js'
 import {chair} from './props.js'
 
 const x530=567.084,x540=582.279,x546=597.491
@@ -289,7 +289,8 @@ export function eyes540(b,r,l){
  let center=w-2*(a+bay+turn)
  for(let s of sides)q.box(s*center/2,1.641,-.873,.101,3.282,1.744,tint(redBrick,.736),M.BRICK)
  q.box(0,3.247,-.886,center,.142,1.84,charcoal,M.METAL)
- door(q,0,-1.614,center-.092,3.157,bronzePane,l,'540',true,23,false,.163)
+ door(q,0,-1.614,center-.092,3.157,bronzePane,l,'',true,23,false,.163)
+ sign(q,0,2.597,-1.5,.608,.185,'540',paper,'Sans',540,13)
  pane(q,0,center,3.293,11.534,2,screen,23,l,-.498,7.262,.081,0x564f4a)
  q.box(0,7.368,-.401,center,1.045,.163,bronzePane,M.METAL)
  q.box(0,11.461,-.46,center,.37,.336,bronzePane,M.METAL)
@@ -299,4 +300,3 @@ export function eyes540(b,r,l){
   q.flat(0,.177,-.622,center-.231,1.361,0x443732,M.FABRIC)
  }
 }
-

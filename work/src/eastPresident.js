@@ -1,14 +1,13 @@
 // The former Hotel President at Cowper. Local u increases toward the
 // Varsity. Seven low glazed bays sit below six-storey stucco end pavilions,
 // tied together by the projecting dark timber gallery at the sixth floor.
-import {M,pi,TAU,sin,cos,min,max,abs,ceil,tint,rng} from './palette.js'
+import {M,pi,TAU,sin,cos,max,abs,ceil,tint,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,paper,silver,bronze,pane,door,shell,course,tiles} from './millwork.js'
-import {glazing,glass,entry,room,counter,tracklights} from './display.js'
-import {bush,pots} from './garden.js'
+import {paper,silver,bronze,pane,door,tiles} from './millwork.js'
+import {glazing,entry,room,counter,tracklights} from './display.js'
 import {canopy} from './props.js'
-import {side,sides,openings,wall,crown,balcony,ceilingLamp,twoTop} from './eastMasonry.js'
+import {side,sides,openings,wall,crown,balcony,ceilingLamp} from './eastMasonry.js'
 
 const white=0xf5eee2,sand=0xdecfb9,clay=0xae6243,walnut=0x48332a,bronzed=0x785037,metal=0x282829
 const W=38.2,D=16.9,X=W*.5,wood=0x382827,gable=6.29,roof=21.75
@@ -542,4 +541,3 @@ export function president(b,r,l){
  roofDeck(f,l)
  checkIn(l,new Frame(b,482.141,8.423,pi,.154))
 }
-

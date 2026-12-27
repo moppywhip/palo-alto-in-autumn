@@ -1,10 +1,9 @@
 // 499 University at Cowper. The taller front mass, quarter-round corner,
 // two cross gables and lower arched bay step independently in the lidar.
-import {M,pi,TAU,sin,cos,abs,min,max,hypot,round,tint,rng} from './palette.js'
+import {M,pi,TAU,sin,cos,abs,max,round,tint} from './palette.js'
 import {Frame,segment} from './mesh.js'
-import {sign} from './atlas.js'
-import {iron,paper,bronze,silver,pane,tiles,door} from './millwork.js'
-import {room,entry,glazing,glass,counter,tracklights} from './display.js'
+import {paper,bronze,pane,tiles,door} from './millwork.js'
+import {room,entry,glass,tracklights} from './display.js'
 import {sides,side,wall,openings,vault,balcony,letters,grille} from './eastMasonry.js'
 const sand=0xe9c99d,shadow=0xb59972,cap=0xdab68a,plaster=0xe4bd8f
 const sash=0x343a32,wood=0x68422c,clay=0x984729,steel=0x25262b,blue=0x2e51fd
@@ -325,4 +324,3 @@ export function solidcore(b,r,l){
  const wallX=side(b,r,7)
  wallX.sub(-.534,0).box(.238,3.237,-11.482,.562,6.498,22.878,0xb99978,M.STONE)
 }
-
