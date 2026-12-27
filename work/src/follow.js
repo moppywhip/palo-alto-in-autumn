@@ -75,6 +75,14 @@ export class Follow{
   }
   const solid=typeof globalThis.cameraLimit==='function'?globalThis.cameraLimit(p.x,anchor,p.z,dx,dy,dz):-1
   let limit=solid>=0?solid*reach:reach,n=Math.ceil(reach/.116)
+  // A ray through the shoulders can clear a picket fence while the
+  // lower half of the player disappears. Track the line from the belt
+  // towards the same lens, and leave space to turn near short railings.
+  if(solid>=0&&limit>1.72&&!packed){
+   const drop=ride?.47:.681
+   const low=globalThis.cameraLimit(p.x,anchor-drop,p.z,dx,dy+drop,dz)
+   if(low>=0&&low<solid)limit=min(limit,max(1.67,low*reach))
+  }
   if(solid<0)for(let i=1;i<=n;i++){
    if(safe(i/n))continue
    let lo=(i-1)/n,hi=i/n

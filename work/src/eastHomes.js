@@ -60,7 +60,12 @@ export function eastGardens(data){
   55862:null,51746:[15.611,18.019],55861:null,55857:[-6.925,24.65],
   55834:[-13.474,50.1],55835:[6.137,21.147],55836:null,55859:[-8.184,7.54],55830:[-5.215,13.866]
  }
- for(let r of data.b)if(Object.hasOwn(drives,r[0])&&r[11]?.[2])r[11][2][3]=drives[r[0]]
+ // These entrances use measured paths, gates and plantings. Keep the
+ // driveway and setback used by traffic, remove the superseded garden.
+ for(let r of data.b)if(eastHomes[r[0]]&&r[11]){
+  if(Object.hasOwn(drives,r[0])&&r[11][2])r[11][2][3]=drives[r[0]]
+  r[11].length=Math.min(3,r[11].length)
+ }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[[478.68,293.418,502.191,297.935],[495.216,296.774,502.331,311.017],
  [520.714,292.318,528.624,323.387],

@@ -239,7 +239,13 @@ struct City{
    for(auto& cell:cells){
     float x=origin.x-cell.x,z=origin.z-cell.z;
     if(x*x+z*z>sq(45.f+cell.extra))continue;
-    auto& g=cell.geo[2];if(!g)continue;
+    auto& g=cell.geo[2];
+    if(!g){
+     // A jump can load the adjacent block before the one containing
+     // the player. The walking barriers are available synchronously.
+     if(fabsf(x)<23.f+fabsf(delta.x)&&fabsf(z)<23.f+fabsf(delta.z))return -1;
+     continue;
+    }
     found=true;
     if(!g->count||length(g->center-origin)>g->radius+ray.best+ray.r)continue;
     g->sight.scan(ray,g->verts(),g->index(),g->count+g->panes);
