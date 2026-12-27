@@ -64,7 +64,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  float z=eyeZ(d,f);
  float4 shape=float4(normals.read(xy));
  int m=int(shape.w);
- if(z>52.f||d<=.000001f||leaf(m)||m==20||m==22||m==42||m==45||m==73){
+ if(z>52.f||d<=.000001f||leaf(m)||m==19||m==59||m==20||m==22||m==42||m==45||m==73){
   incoming.write(half4(0),k);current.write(half4(0),k);return;
  }
  float3 n=normalize(shape.xyz+.000001f);
@@ -74,7 +74,6 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  float4 last=f.previous*float4(p,1);
  // R2 frame sequence with a different shift at each ray launch site.
  float2 seed=fract(float2(hash(float2(k)),dither(float2(k)))+f.field.x*float2(.754877666,.569840296));
- float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B);
  float2 prior=pixelUV(last)+float2(flow.read(xy).xy);
  float total=0.f;
  float3 prev=0;
@@ -98,9 +97,19 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
   prev=weighted/max(weight,.0001f);
   total=min(total/max(.399f,weight),35.f);
  }
- float3 light=(answer+prev*total)/(total+1.f);
+ // Shade alternating patches of stable diffuse irradiance. Always launch a
+ // new ray after a cut, at a disocclusion and for a poor reprojection.
+ // Keep the effective sample count unchanged on reused frames.
+ bool settled=total>6.f&&f.viewRect.x>2350.f;
+ bool alternate=((k.x/16u+k.y/4u+uint(f.field.x))&1u)!=0;
+ bool reuse=alternate&&settled;
+ float3 light=prev;
+ if(!reuse){
+  float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B);
+  light=(answer+prev*total)/(total+1.f);
+ }
  incoming.write(half4(half3(light),half(z)),k);
- current.write(half4(half3(n),half(total+1.f)),k);
+ current.write(half4(half3(n),half(reuse?total:total+1.f)),k);
 }
 
 // Separable depth- and normal-aware reconstruction. Use a wider footprint

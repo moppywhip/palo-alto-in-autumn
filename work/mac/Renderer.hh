@@ -18,7 +18,7 @@ struct Renderer {
  Footfall contacts;
  Meadow lawns;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows,glazing;Compute sunlight,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
+ Pipeline geometry,shadows,glazing;Compute sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
  // Recenter a single shadow cascade a quadrant at a time while walking.
  // The visible cascade stays intact until all four quadrants are ready.
@@ -26,7 +26,7 @@ struct Renderer {
  int refreshing=-1,quadrant=0;
  float4x4 pendingLight;
  float3 pendingCenter;
- Texture airLight,incoming[2],localShape[2],filtered[2];
+ Texture airLight,specular,incoming[2],localShape[2],filtered[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
@@ -49,6 +49,7 @@ struct Renderer {
   glazing=pipeline(d,library,@"surface",@"shopGlass",false);
   shadows=pipeline(d,library,@"shadowMap",@"cutout",true);
   sunlight=program(d,library,@"sunlight");
+  sampleSpecular=program(d,library,@"sampleSpecular");
   sampleLight=program(d,library,@"sampleLight");filterLight=program(d,library,@"filterLight");
   illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
   glow=program(d,library,@"glow");diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
@@ -81,6 +82,7 @@ struct Renderer {
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
   windows=texture(dev,@"Display glass",w,h,MTLPixelFormatRG32Uint,Target);
+  specular=texture(dev,@"Reflected radiance",quality>2?(w+1)/2:1,quality>2?(h+1)/2:1);
   airLight=texture(dev,@"Atmosphere",quality>2?(w+3)/4:1,quality>2?(h+3)/4:1);
   int live=quality>2?3072:quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
@@ -327,6 +329,7 @@ struct Renderer {
   f.lightMotion=cascade[2]=orthoLight(city.p.pos(),vec3(f.sun),68.f,(int)mobileDepth.width);
   draw(command,f,2);
   draw(command,f,-1);
+  f.field.y=quality>2&&f.field.z>.5f&&width>=1728?1.f:0.f;
   Coder e=[command computeCommandEncoder];e.label=@"Autumn light and lens";
   [e setBytes:&f length:sizeof(f) atIndex:0];
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
@@ -349,7 +352,11 @@ struct Renderer {
    }
    [e setAccelerationStructure:rt->structure atBufferIndex:1];
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume,filtered[1],localShape[frame],airLight});
+  if(f.field.y>.5f){
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,art.volume,specular});
+   dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
+  }
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,art.volume,filtered[1],localShape[frame],airLight,specular});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

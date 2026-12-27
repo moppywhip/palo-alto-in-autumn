@@ -1078,6 +1078,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  return mix(room,reflection*float3(.761,.876,.91),.277f+.53f*fresnel)*ao+sun*.571f;
 }
 #include "Skylight.metal"
+#include "Specular.metal"
 kernel void illuminate(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],
@@ -1086,7 +1087,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
- texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -1124,11 +1125,14 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   const bool tuft=m==4&&info.w>4.75f;
   if(tuft)contactTerm=mix(contactTerm,1.f,.48f);
   float4 gi=0;
-  if(f.film.w>2.5f&&f.field.z>.5f&&!leaf(m)){
+  // Chrome and tinted automotive glass have no diffuse term in glazing.
+  // Spending a second ray on indirect diffuse here has no visible effect.
+  const bool mirror=m==19||m==59;
+  if(f.film.w>2.5f&&f.field.z>.5f&&!leaf(m)&&!mirror){
    gi=lightAt(uv,z,n,incoming,localShape);
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
-  shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
+  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);
@@ -1160,7 +1164,9 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   if(reflectant(m)){
    float3 face=dot(dir,n)>0?-n:n;
    float3 r=reflect(dir,face);
-   float3 ref=reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
+   float4 reused=0;
+   if(f.field.y>.5f&&reuseRay(m))reused=matchSpecular(k,m,z,n,f,shape,spec);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
    shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
   shade=atmosphere(shade,dir,d2,f);
