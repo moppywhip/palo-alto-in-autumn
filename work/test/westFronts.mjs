@@ -39,7 +39,12 @@ for(let i=0;i<seats.length;i++){
 }
 const walks=[
  ['Alma at the Lytton Gateway',-163.078,-211.02,-163.078,-149.42],
- ['The retail walk to High',-163.078,-153.492,-112.11,-153.492],
+ ['The retail walk to High',-163.078,-153.492,-94.115,-153.492],
+ ['Darbar recessed doorway',-118.36,-153.492,-118.36,-156.07],
+ ['Palo Alto Laser',-104.088,-153.492,-104.088,-154.55],
+ ['Lytton from High to Emerson',-77,-153.06,-10,-153.06],
+ ['151 Lytton porch',-67.665,-153.06,-67.665,-158.841],
+ ['181 Lytton atrium',-30.19,-153.06,-30.19,-157.437],
  ['Gateway rear court',-163.078,-197.63,-143.721,-197.63],
  ['Visitor center',-163.078,-185.522,-161.171,-185.522],
  ['E-Bike Annex',-163.078,-178.188,-161.171,-178.188],
