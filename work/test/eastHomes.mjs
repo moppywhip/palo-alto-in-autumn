@@ -8,10 +8,13 @@ import {World} from '../src/world.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const before=new Map(data.b.map(r=>[r[0],r[1]]))
+const inserted=[900846]
+for(let id of inserted)assert(!before.has(id),'new survey id overlaps city record '+id)
 const g=new World(data,null).nav
 const count=data.t.length
 eastGardens(data)
 assert.equal(data.t.length,count)
+for(let id of inserted)assert.equal(data.b.filter(r=>r[0]===id).length,1)
 const glyphs=new Set()
 setPrinter((id,w,h)=>{
  assert(w>0&&h>0)
@@ -22,7 +25,7 @@ let faces=0
 for(let [id,fn] of Object.entries(eastHomes)){
  const row=data.b.find(r=>r[0]===+id)
  assert(row,'missing building '+id)
- assert.equal(row[1],before.get(+id))
+ assert.equal(row[1],inserted.includes(+id)?0:before.get(+id))
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
  let close=0,far=0
@@ -45,7 +48,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
 }
 assert(Object.keys(eastHomes).length>=3)
 console.log(Object.keys(eastHomes).length,'buildings at three detail levels,',faces,'near triangles,',glyphs.size,'prints')
-for(let [x,z] of [[493,304],[535,315],[530,297]])assert(g.inside(x,z))
+for(let [x,z] of [[493,304],[535,315],[530,297],[485,516],[491,519]])assert(g.inside(x,z))
 for(let [x,z] of [[497.13,302.1],[524.21,313.21],[524.12,319.43],[525.03,315.88],[523.36,301.24]])assert(g.inside(x,z)||g.occupied(x,z,.31),'missing entrance or tree '+[x,z])
 
 // Four posts support the open hood. The step to the doors remains solid.

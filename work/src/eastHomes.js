@@ -1,5 +1,9 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {cowper838,cowper846,install846} from './eastHomeContemporary.js'
+import {twinFlats} from './eastHomeTwins.js'
+import {cowper800,cowper810} from './eastHomeEight.js'
+import {lucy460,kipling801} from './eastHomeLucy.js'
 import {craftsman469,homer505} from './eastHomeHomer.js'
 import {womensClub} from './eastHomeClub.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
@@ -13,18 +17,30 @@ export const eastHomes={
  51746:medical720,55861:flats724,55857:flats734,
  55834:flats725,55835:court735,55836:awnings745,
  55859:bungalow744,55830:bungalow759,
+ 55845:cowper838,900846:cowper846,
+ 55812:twinFlats,55811:twinFlats,
+ 55814:cowper800,55813:cowper810,
+ 55847:kipling801,55815:lucy460,
  55837:womensClub,55860:craftsman469,55829:homer505,
  51745:downing
 }
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ install846(data)
  // A single crown in the 3DEP extraction straddles both tall redwoods
  // beside the Inn. A lower date palm stands in front of 725 Cowper.
  const redwood=data.t.find(t=>t[0]===524.25&&t[1]===313.25)
  if(redwood){
   redwood[2]=redwood[8][0]=4
   redwood[9]='Sequoia sempervirens'
+ }
+ const date=data.t.find(t=>t[0]===435.86&&t[1]===434.54)
+ if(date){
+  date[2]=date[8][0]=7
+  date[4]=4.983
+  date[5]=.854
+  date[9]='Phoenix canariensis'
  }
  data.t.push(
   [524.053,319.44,4,33.24,6.264,.874,3,0,[4,28,-82,-31,-21,75,18],'Sequoia sempervirens'],
@@ -37,6 +53,9 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  55845:[5.754,1.451],
+  55812:[-7.531,20.566],55811:[-7.312,17.226],
+  55814:null,55813:[-5.921,19.827],
   55837:null,55860:[-7.51,20.09],55829:[10.267,5.289],
   55862:null,51746:[15.611,18.019],55861:null,55857:[-6.925,24.65],
   55834:[-13.474,50.1],55835:[6.137,21.147],55836:null,55859:[-8.184,7.54],55830:[-5.215,13.866]
@@ -48,6 +67,9 @@ export function eastGardens(data){
  [480.168,315.719,504.197,368.883],
  [520.373,324.746,530.584,397.91],
  [486.813,367.19,503.527,382.912],
+ [493.401,494.719,503.129,522.211],
+ [481.725,431.821,501.992,434.221],[494.467,433.24,503.151,491.413],
+ [434.84,432.086,464.535,436.62],[434.592,435.16,436.69,451.97],
  [465.352,410.113,478.166,414.411],[524.101,409.591,546.871,414.375],
  [478.165,409.656,502.812,414.53],[500.614,392.726,503.147,410.973]]
  if(data.shrub){
