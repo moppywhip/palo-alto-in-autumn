@@ -118,6 +118,7 @@ struct Reflections {
   }
   auto desc=[MTLPrimitiveAccelerationStructureDescriptor descriptor];
   desc.geometryDescriptors=ranges;
+  desc.usage=MTLAccelerationStructureUsagePreferFastBuild;
   auto sizes=[dev accelerationStructureSizesWithDescriptor:desc];
   rt->structure=[dev newAccelerationStructureWithSize:sizes.accelerationStructureSize];
   rt->structure.label=@"Local streetscape";

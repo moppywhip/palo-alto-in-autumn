@@ -18,6 +18,12 @@ struct Renderer {
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows,glazing;Compute sunlight,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
+ // Recenter a single shadow cascade a quadrant at a time while walking.
+ // The visible cascade stays intact until all four quadrants are ready.
+ Texture staging[2];
+ int refreshing=-1,quadrant=0;
+ float4x4 pendingLight;
+ float3 pendingCenter;
  Texture airLight,incoming[2],localShape[2],filtered[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3];
@@ -55,13 +61,13 @@ struct Renderer {
   if(city.arboretum.empty())city.treeModels();
  }
  void invalidate(){
-  history=false;shadowsDirty=true;
+  history=false;shadowsDirty=true;refreshing=-1;
   loadCenter=rays.last=float3{1e6f,0,0};
  }
  void light(int value){if(mode!=value){mode=value;history=false;shadowsDirty=true;}}
  void setQuality(int q){
   if(quality==q)return;
-  quality=q;width=height=0;shadow[0]=shadow[1]=nil;
+  quality=q;width=height=0;shadow[0]=shadow[1]=staging[0]=staging[1]=nil;
   invalidate();
  }
  void size(int w,int h){
@@ -88,6 +94,7 @@ struct Renderer {
    if(!shadow[i]){
     int s=quality>2?(i?4096:6144):quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
     shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
+    if(quality>2)staging[i]=texture(dev,@"Upcoming daylight",s,s,Depth,Target);
    }
   }
   history=false;
@@ -169,11 +176,11 @@ struct Renderer {
   [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:m->count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:0 instanceCount:amount];
  }
- void draw(Cmd command,Frame& f,int pass){
+ void draw(Cmd command,Frame& f,int pass,int tile=-1){
   bool cast=pass>=0;
   auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
-  desc.depthAttachment.texture=pass==2?mobileDepth:cast?shadow[pass]:depth;
-  desc.depthAttachment.loadAction=MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
+  desc.depthAttachment.texture=tile>=0?staging[pass]:pass==2?mobileDepth:cast?shadow[pass]:depth;
+  desc.depthAttachment.loadAction=tile>0?MTLLoadActionLoad:MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
   desc.depthAttachment.clearDepth=cast?1:0;
   if(!cast)for(int i=0;i<4;i++){
    auto slot=desc.colorAttachments[i];slot.texture=i==3?windows:i==2?motion:i?shape:color;
@@ -188,14 +195,23 @@ struct Renderer {
   [e setVertexBuffer:inst[slot] offset:0 atIndex:2];
   [e setVertexBuffer:joints[slot] offset:0 atIndex:4];
   [e setFragmentTexture:art.maps atIndex:0];
-  if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
+  if(tile>=0)[e setVertexBytes:&pendingLight length:sizeof(float4x4) atIndex:3];
+  else if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
   else{
    [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
    [e setFragmentTexture:art.signs atIndex:1];[e setFragmentTexture:art.rooms atIndex:2];
    [e setFragmentTexture:art.scans atIndex:3];[e setFragmentTexture:art.reflectance atIndex:4];
   }
-  Frustum frustum(cast?cascade[pass]:f.clip);
-  float3 p=city.p.pos();
+  float4x4 bounds=cast?cascade[pass]:f.clip;
+  if(tile>=0){
+   NSUInteger dim=staging[pass].width/2;
+   auto area=MTLScissorRect{(tile%2)*dim,(tile/2)*dim,dim,dim};
+   [e setScissorRect:area];
+   float4x4 sub={float4{2,0,0,0},float4{0,2,0,0},float4{0,0,1,0},float4{tile%2?-1.f:1.f,tile/2?1.f:-1.f,0,1}};
+   bounds=sub*pendingLight;
+  }
+  Frustum frustum(bounds);
+  float3 p=tile>=0?pendingCenter:city.p.pos();
   if(pass!=2)for(auto& g:blocks){
    if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
   }
@@ -262,11 +278,31 @@ struct Renderer {
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};
   if(!city.joints.empty())memcpy(joints[slot].contents,city.joints.data(),city.joints.size()*sizeof(float));
-  for(int i=0;i<2;i++){
-   if(shadowsDirty||length(city.p.pos()-cascadeCenter[i])>(i?19.f:7.f)){
-    cascadeCenter[i]=city.p.pos();
-    cascade[i]=orthoLight(cascadeCenter[i],vec3(f.sun),i?150.f:52.f,(int)shadow[i].width);
-    draw(command,f,i);
+  if(shadowsDirty||quality<=2||length(city.p.pos()-cascadeCenter[0])>10.f){
+   refreshing=-1;
+   for(int i=0;i<2;i++){
+    if(shadowsDirty||length(city.p.pos()-cascadeCenter[i])>(i?19.f:7.f)){
+     cascadeCenter[i]=city.p.pos();
+     cascade[i]=orthoLight(cascadeCenter[i],vec3(f.sun),i?150.f:52.f,(int)shadow[i].width);
+     draw(command,f,i);
+    }
+   }
+  }else{
+   if(refreshing<0){
+    for(int i=0;i<2;i++)if(length(city.p.pos()-cascadeCenter[i])>(i?18.f:6.85f)){
+     refreshing=i;quadrant=0;pendingCenter=city.p.pos();
+     pendingLight=orthoLight(pendingCenter,vec3(f.sun),i?150.f:52.f,(int)shadow[i].width);
+     break;
+    }
+   }
+   if(refreshing>=0){
+    draw(command,f,refreshing,quadrant++);
+    if(quadrant==4){
+     int i=refreshing;
+     cascadeCenter[i]=pendingCenter;cascade[i]=pendingLight;
+     Texture old=shadow[i];shadow[i]=staging[i];staging[i]=old;
+     refreshing=-1;
+    }
    }
   }
   f.lightA=cascade[0];f.lightB=cascade[1];shadowsDirty=false;
