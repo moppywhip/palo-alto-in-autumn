@@ -1,0 +1,33 @@
+// City inventory places every CIVIC CENTER tree at the parcel centroid.
+// The central aisle is actually open. Magnolias line the two grass panels
+// and the taller planes are mostly along the side streets. See lanes.md.
+const MAG='Magnolia grandiflora',PL='Platanus acerifolia'
+const GUM='Liquidambar styraciflua',PEAR='Pyrus calleryana',PIT='Pittosporum undulatum'
+const forecourt=[
+ [95.84,155.64,PL,14.82,5.12,.46],[101.47,155.19,PL,13.95,4.68,.39],
+ [110.73,154.24,GUM,9.31,3.87,.27],[114.36,157.06,PEAR,7.82,3.2,.242],
+ [138.45,156.01,PEAR,7.96,3.29,.264],[144.49,155.41,GUM,9.01,3.99,.275],
+ [153.15,156.32,PL,16.44,6.024,.52],[158.36,164.99,PL,11.29,4.142,.345],
+ [94.43,164.82,PL,12.11,4.237,.374],
+ [94.52,188.84,PL,12.33,4.386,.347],[158.91,188.37,PL,12.14,4.472,.381],
+ [94.39,213.55,PL,13.94,4.842,.45],[94.58,224.85,PL,14.36,5.206,.448],
+ [159.32,214.88,PL,11.46,4.783,.337],[159.21,226.02,PEAR,7.86,3.572,.275],
+ [145.86,208.87,MAG,8.95,3.286,.266],[145.99,215.84,MAG,11.34,4.176,.362],
+ [145.66,222.14,PIT,9.85,3.662,.32],
+ [108.04,273.31,PL,13.21,4.221,.437],[116.95,273.35,PL,10.49,4.194,.333],
+ [136.12,273.44,PL,12.87,4.597,.377],[145.86,273.37,PL,13.06,4.488,.428],
+]
+export function laneTrees(){
+ const out=[]
+ const add=(x,z,s,h,r,d)=>{
+  const k=s===MAG||s===PIT?5:s===PL?0:1
+  const a=out.length
+  out.push([x,z,k,h,r,d,1,0,[s===PEAR?10:k,13-a*19%28,21-a*31%39,67-a*71%132,-18,43-a*59%88,-14],s])
+ }
+ for(let t of forecourt)add(...t)
+ for(let s of [-1,1])for(let i=0;i<4;i++){
+  add(126.644+s*11.29,171.31+i*6.389,MAG,11.842+i*.17,4.599,.405)
+  add(126.644+s*18.443,171.36+i*6.381,MAG,12.423+(i%2)*.593,5.376,.453)
+ }
+ return out
+}

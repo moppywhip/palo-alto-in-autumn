@@ -37,6 +37,7 @@ import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
 import {eastSeats,eastStrolls} from './eastAvenue.js'
 import {westSeats} from './westShops.js'
+import {banquetSeats} from './banquet.js'
 import {laneSeats,laneStrolls} from './lanes.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
@@ -142,6 +143,8 @@ export class Crowd{
   westSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(24368)
   laneSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
+  this.r=rng(140)
+  banquetSeats(dine)
   this.r=rng(60549)
   schoolPeople(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(19513)

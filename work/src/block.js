@@ -36,6 +36,8 @@ import {tower,school} from './campus.js'
 import {house} from './house.js'
 import {facade} from './shop.js'
 import {theatre} from './theatre.js'
+import {circleSouth} from './universityCircle.js'
+import {fraternal} from './fraternal.js'
 import {gateway} from './university100.js'
 import {eastAvenue} from './eastAvenue.js'
 import {lanes} from './lanes.js'
@@ -51,6 +53,8 @@ export function building(b,record,level){
  if(id===59686)return sprout(b,record,level)
  if(id===59624)return high165(b,record,level)
  if(id===51644)return university150(b,record,level)
+ if(id===62649)fraternal(b,record,level)
+ if(id===62649||id===67642||id===67643)return circleSouth(b,record,level)
  if(id===67646)return gateway(b,record,level)
  if(id===59623)return high(b,record,level)
  if(id===59626)return altoBicycles(b,record,level)

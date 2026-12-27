@@ -19,6 +19,8 @@ import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
+import {circleSouthWalls} from './universityCircle.js'
+import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
@@ -102,6 +104,8 @@ export class Grounds{
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}
+   if(id===62649)hallWalls(this)
+   if(id===62649||id===67642||id===67643){circleSouthWalls(this,id);continue}
    if(id===67646){gatewayWalls(this);continue}
    if(id===59623){walls151(this);continue}
    if(id===59685){walls170(this);continue}

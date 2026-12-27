@@ -37,5 +37,8 @@ walk(-92.094,-17.233,-92.094,-50.416)
 walk(-92.094,-50.416,-95.582,-50.416)
 assert.ok(g.inside(-96.733,-50.416))
 assert.ok(g.occupied(-96.544,-50.416,.286))
+const court=[[-139.395,31.024],[-137.505,33.656],[-135.666,36.157],
+ [-133.357,39.156],[-130.343,42.811],[-127.913,45.448],[-126.219,47.142],[-125.211,47.855],[-121.629,48.201]]
+for(let path of [court,[...court].reverse()])for(let j=1;j<path.length;j++)walk(...path[j-1],...path[j])
 console.log(n,'clear steps on the through sidewalks, office arcade and High Street return')
 
