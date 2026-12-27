@@ -22,6 +22,7 @@ import {drukerSite,drukerCars} from '../src/westEncDruker.js'
 import {clarkSite} from '../src/westEncClark.js'
 import {clementSite,clementCars} from '../src/westEncClement.js'
 import {westinSite,westinCars} from '../src/westEncWestin.js'
+import {sheratonSite,sheratonCars} from '../src/westEncSheraton.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -87,7 +88,7 @@ function vehicles(list){
   const [l,d]=specs[type]
   assert(nav.inside(x,z),'Vehicle outside solids at '+pos(x,z))
   assert(world.lotCars.some(r=>r[0]===x&&r[1]===z&&r[5]===h),'Missing car at '+pos(x,z))
-  if(h<1)assert(Math.abs(nav.floor({x,z})+.004-h)<.001,'Ground mismatch at '+pos(x,z))
+  if(h<1)assert(Math.abs(nav.floor({x,z})+(h===.127?.003:.004)-h)<.001,'Ground mismatch at '+pos(x,z))
   for(let [X,Z,b,i,,H]of world.life.list){
    const dx=X-x,dz=Z-z
    if((!dx&&!dz)||Math.abs((H??.137)-h)>2.17||Math.hypot(dx,dz)>6)continue
@@ -97,11 +98,15 @@ function vehicles(list){
  }
  return list.map(([x,z,a,t,,y])=>{
   const car={...bounds(x,z,a,x,z),x0:x-3.12,z0:z-3.12,x1:x+3.12,z1:z+3.12,y,dim:specs[t],tires:0}
-  if(y===.004){
+  if(y===.004||y===.127){
    const [,W,,B]=specs[t]
    // The city asphalt is drawn by land.js, outside this group of buildings.
    for(let s of [-1,1])for(let r of [-1,1]){
     let u=x+s*B*.5*car.u-r*W*.436*car.v,v=z+s*B*.5*car.v+r*W*.436*car.u
+    if(y===.127){
+     assert.equal(nav.floor({x:u,z:v}),.124,'Wheel off the guest lot at '+pos(u,v))
+     continue
+    }
     assert.equal(nav.skin(u,v),1,'Wheel off road at '+pos(u,v))
     assert.equal(nav.height(u,v),0,'Different street grade at '+pos(u,v))
    }
@@ -129,7 +134,7 @@ function check(set,park,points){
  cars+=objects.length
  facades+=Object.keys(set).length
  for(let level=0;level<3;level++){
-  for(let v of objects)v.tires=v.y===.004?15:0
+  for(let v of objects)v.tires=v.y===.004||v.y===.127?15:0
   for(let key of Object.keys(set)){
    const r=data.b.find(r=>r[0]===+key)
    assert(r&&westShops[key]===set[key],'Unwired id '+key)
@@ -289,6 +294,32 @@ check(westinSite,westinCars,[
  ['Blue urns',-78.363,-315.159,-78.277,-311.713,-78.307,-308.57,-82.637,-306.74,-85.539,-306.607,-86.411,-306.575],
  ['Second urn court',-49.144,-315.41,-49.008,-308.864,-46.27,-307.88,-45.612,-306.436,-45.602,-303.923,-43.228,-303.913,-40.771,-304.16],
  ['Wells to the north lot',-21.673,-270.907,-21.488,-281.367,-21.716,-292.128,-22.128,-315.883]
+])
+// Check the surrounding ground-level parking bays drawn by parking.js
+// against the reconstructed wings, as well as the cars on the raised drive.
+const guestBays=world.lotCars.filter(([x,z,a,t,c,h])=>x>-403&&x<-255&&z>85&&z<232&&h===.127)
+assert(guestBays.length>0,'Missing guest parking at the Sheraton')
+check(sheratonSite,sheratonCars.concat(guestBays),[
+ ['Sheraton monument and west drive',-150.145,-322.925,-145.571,-328.306,-137.197,-336.228,-130.502,-344.915,-124.591,-350.384,-125.88,-356.608,-130.144,-363.625,-124.868,-367.402,-119.898,-370.911,-111.438,-375.726,-106.628,-379.434],
+ ['Westin to meeting rooms',-148.333,-315.872,-148.746,-325.12,-151.742,-336.795,-154.79,-347.378,-157.787,-361.185,-161.479,-371.653,-154.547,-376.277,-149.552,-380.043,-143.962,-384.347],
+ ['Water feature and canopy',-160.678,-363.61,-155.947,-375.045,-152.376,-377.498,-147.641,-379.634,-145.874,-373.348,-146.121,-360.833,-143.532,-353.313,-135.856,-349.691,-133.421,-352.142,-130.005,-355.13,-128.554,-358.09,-129.627,-363.708],
+ ['South arrival',-147.889,-326.53,-137.963,-335.553,-130.537,-344.468,-123.454,-351.806,-121.631,-356.795,-124.208,-360.499,-127.235,-365.476],
+ ['Bell carts to reception desk',-131.087,-372.5,-128.298,-368.293,-126.637,-366.248,-123.136,-368.657,-119.434,-370.564,-115.394,-371.108],
+ ['Open-air arcade',-87.455,-350.642,-92.074,-357.452,-97.72,-365.836,-106.933,-379.009,-113.536,-390.008,-116.093,-393.721],
+ ['Grill and Fitness Center',-89.714,-354.07,-91.189,-355.956,-90.075,-356.899,-91.323,-356.012,-96.671,-363.623,-95.404,-364.744],
+ ['Reception patio',-120.632,-343.667,-120.44,-346.325,-118.157,-348.676,-115.753,-347.961,-112.719,-346.634,-110.229,-346.59,-109.096,-347.386],
+ ['Second side of the pergola',-119.538,-356.625,-117.186,-358.165,-115.11,-355.162,-108.424,-359.394,-98.365,-366.408],
+ ['Poolside',-112.832,-387.976,-110.298,-389.607,-106.312,-393.344,-103.037,-388.23,-102.296,-386.163,-104.694,-384.874,-106.478,-383.985,-108.041,-383.651,-108.971,-383.28],
+ ['Pool east side',-100.558,-404.241,-98.131,-399.78,-93.287,-392.494,-89.314,-386.501,-87.873,-384.018],
+ ['West threshold to east lobby',-143.727,-375.744,-139.725,-378.128,-136.835,-380.699,-134.956,-381.664,-126.895,-386.517,-116.118,-393.682,-105.247,-400.965,-96.836,-406.43,-86.349,-414.244,-73.35,-422.723,-64.988,-427.914],
+ ['Under the gallery',-130.133,-377.021,-133.252,-382.27,-131.662,-383.537,-125.463,-387.511,-122.272,-390.399,-116.284,-393.876],
+ ['Koi fountain',-105.686,-400.308,-108.798,-404.689,-110.97,-408.614,-113.178,-412.502,-114.315,-417.667,-116.28,-421.894],
+ ['Timber crossings',-116.496,-421.828,-116.909,-422.752,-113.875,-433.307,-113.71,-435.691,-115.25,-439.044,-117.004,-441.391,-120.682,-444.596,-125.227,-441.636,-130.981,-437.876],
+ ['Garden north end',-130.893,-437.869,-134.089,-436.436,-136.246,-436.972,-138.873,-440.46,-138.372,-442.849,-131.296,-447.439,-124.798,-451.444,-121.293,-446.453,-120.734,-444.571],
+ ['Caltrain side arrival',-40.122,-385.803,-48.939,-402.692,-62.655,-424.219,-72.782,-422.993,-92.681,-409.796],
+ ['Palo Alto Building south exit',-58.415,-373.113,-55.788,-374.942,-52.016,-377.553,-48.656,-386.287,-44.752,-390.376],
+ ['Stanford Building garden doors',-112.394,-410.284,-114.3,-413.319,-114.82,-415.829,-115.486,-418.7,-117.12,-418.539,-118.778,-417.188],
+ ['Stanford Building west',-156.754,-464.484,-162.677,-470.586,-171.947,-465.597,-175.272,-459.233,-175.053,-453.3,-165.287,-433.907,-166.318,-425.106,-158.965,-410.409,-155.51,-401.789,-149.216,-392.976]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
