@@ -176,6 +176,11 @@ const emit=(x,z,make,p)=>{
 emit(-31,437,wholeShelter,null)
 emit(-25.121,383.387,wholeFoods,null)
 wholeStock({light:{add(){}}},emit)
-assert(labels.size>250)
+const countLabels=prefix=>[...labels].filter(t=>t.startsWith('whole.'+prefix+'.')).length
+assert(countLabels('wrapper')>=155)
+assert.equal(countLabels('buffet'),28)
+assert.equal(countLabels('bin'),8)
+assert(countLabels('butcher')>=6)
+assert(labels.size>500)
 console.log({wholeFoodsParking:cars.length,lotBays:lotBays.length,picnicTables:2,walkChecks:samples,
  indoorWalkChecks:samples-outside,fixtures:fixtures.length,labels:labels.size,patrons:patrons.length,moving,cells,routes})

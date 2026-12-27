@@ -149,6 +149,7 @@ function light(f,k,l,small=false){
  f.box(0,y+h*.5+.029,0,w+.052,.049,.336,chrome,M.METAL)
 }
 function candy(f,l,k){
+ const R=rng(61385+k*372)
  f.box(0,.732,0,.339,1.227,.951,oak,M.PLANK)
  f.box(0,1.354,.017,.368,.061,.973,grain,M.PLANK)
  f.box(0,.869,.492,.361,.982,.031,moss,M.MATTE)
@@ -159,11 +160,12 @@ function candy(f,l,k){
   for(let j=0;j<4;j++){
    const y=.422+.224*j
    g.box(0,y,.179,.875,.036,.115,black,M.METAL)
+   const turn=R.pick([-1,0,1,2]),a=R.pick([0,1,2]),b=(a+R.pick([1,2]))%3
    for(let i=-3;i<=3;i++){
-    if(i===1&&j===k)continue
-    let t=(j+k+(i<=-1?0:1))%3
-    pack(g,i*.117,y+.025,.199,.093,.16,8,t,l)
-    if(i%2===1)shelfCard(g,i*.117,y,.241,i+j+3,k===1&&j===1,.1,.044)
+    if(i===1&&j===k||R()<.069)continue
+    let t=i<turn?a:b
+    pack(g,i*.117+R.b(-.007,.007),y+.025,R.b(.184,.213),.093,[.152,.194,.169][t],8,t,l)
+    if(i===turn||i===-3)shelfCard(g,i*.117,y,.241,t+2,k===1&&j===1,.1,.044)
    }
   }
  }

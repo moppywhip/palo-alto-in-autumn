@@ -13,6 +13,7 @@ I matched the arrangement to the [Santa Clara County 2025 orthophoto](https://ma
 The [South of Forest coordinated plan](https://www.cityofpaloalto.org/files/assets/public/planning-amp-development-services/file-migration/current-planning/forms-and-guidelines/south-of-forest-coordinated-area-plan-phase-1.pdf#page=165) discusses the existing midblock crossing. The county aerial and LiDAR intensity both show the nine painted bars quite clearly. They sit across Homer roughly 27.1 m west of Emerson, offset from the store arch. The model has matched landings on both sides of this crossing and four distinct driveway cuts. Ramp slopes, tactile markings and pedestrian sign positions are estimated. The main walk from this parking area leads to the store entrance along the Homer sidewalk.
 
 The original model uses geometry, text and procedural drawings. The source photographs and survey imagery are references and are not redistributed in the game.
+
 ### Building at 774 Emerson
 
 The city outline for building 59393 fixes the position of the approximately 32 m by 61 m market. I used the project's USGS 3DEP point cloud to trace the stepped roof profiles. The larger roof above the front portion of the hall rises to roughly 8.54 m. The pitched roof over dry groceries reaches around 6.93 m, dropping toward a lower service wing. The two higher, transverse arched lights are separate structures. The Homer one sits about 12.5 m from the west wall. The Emerson arch is about 25.7 m back from the corner.
@@ -28,6 +29,8 @@ The [corner](https://www.mapillary.com/app/?pKey=909822391325164&focus=photo&x=0
 * The [365 redesign by Whole Foods Market](https://www.wholefoodscreative.com/wholefoodsmarket/365-packaging-redesign) informs the broad color families of the in-world labels. Packaging, illustrations, logos, tickets, menus, till screens and directional boards are drawn in code.
 
 This is a reconstruction. I could not verify a recent dimensioned interior floor plan. Exact aisles, shelf and register counts, stock, recipes, prices, staff and customers are staged. The five belt lanes and four self-checkouts provide a way to walk through to the customer service area. Their screens and products are scenery. There is no purchasing system. Back-of-house space is closed to the player.
+
+The produce tables use individual fruit profiles, stems and paper labels, leafy bunches, bagged grapes and trays with varying stock levels. The butcher and seafood cases include whole fish, fillets, shrimp, poultry and separate cuts. The steam pans, sliced pizzas, chilled rolls, bread and bakery displays are modeled as prepared dishes. The dry grocery aisles vary the width and setback of each product run and use illustrated labels for individual product families.
 
 ### Walk checks
 

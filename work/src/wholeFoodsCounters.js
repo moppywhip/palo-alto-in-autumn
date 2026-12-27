@@ -102,21 +102,27 @@ export function backdrop(f,w,h,title,subtitle,icon,c,l){
  f.box(0,2.224,.131,w-.051,.014,.033,0xffdfac,M.GLOW)
  f.box(0,h+.139,.223,w,.178,.535,lightOak,M.PLANK)
 }
-function fish(q,x,y,z,r,flesh,skin,l){
- const f=q.sub(x,z,-.147)
- f.ball(0,y,0,.146*r,skin,M.VINYL,.046*r,.064*r,7)
- f.ball(.092*r,y+.013,0,.074*r,tint(skin,1.104),M.VINYL,.042,.058,6)
+function fish(q,x,y,z,r,flesh,skin,l,R){
+ const f=q.sub(x,z,R.b(-.287,.114)+(R()<.146?pi:0))
+ const side=blend(skin,0xb4b5a3,R.b(.066,.508))
+ f.ball(0,y,0,.146*r,side,M.VINYL,.046*r,.064*r,7)
+ f.ball(.092*r,y+.013,0,.074*r,tint(side,1.104),M.VINYL,.042,.058,6)
  const A=f.p(-.121*r,y,0)
  f.b.tri(A,f.p(-.187*r,y+.009,.072*r),f.p(-.183*r,y+.009,-.066*r),skin,M.MATTE)
  f.b.tri(A,f.p(-.178*r,y+.033,0),f.p(-.181*r,y+.014,.069*r),flesh,M.MATTE)
  if(l===2){
   f.ball(.12*r,y+.041,.019,.011,ink,M.VINYL,.008,.009,5)
   f.pipe([-.111*r,y+.023,.042*r],[.073*r,y+.047,.039*r],.008,0xcbb29a,M.VINYL,.007,5,false)
+  f.pipe([-.097*r,y+.028,-.018*r],[.062*r,y+.048,-.011*r],.008,tint(skin,.692),M.MATTE,.017,5,false)
+  for(let j=0;j<4;j++){
+   let X=(j*.033-.064)*r
+   f.pipe([X,y+.039,.023],[X-.012,y+.041,-.02],.0024,0x344e50,M.MATTE,.002,4,false)
+  }
  }
 }
 function fillet(q,x,y,z,flesh,l,R){
- const v=q.sub(x,z,R.b(-.164,.164))
- const u=R.b(.21,.28),t=R.b(.064,.109)
+ const v=q.sub(x,z,R.b(-.304,.235)+(R()<.245?pi:0))
+ const u=R.b(.193,.296),t=R.b(.083,.144)
  const contour=[[-u*.5,-t*.41],[.039,-t*.54],[u*.477,-t*.16],[u*.361,t*.433],[-u*.313,t*.441]]
  for(let i=0;i<contour.length;i++){
   const [a,b]=contour[i],[c,d]=contour[(i+1)%contour.length]
@@ -124,40 +130,170 @@ function fillet(q,x,y,z,flesh,l,R){
   v.b.tri(v.p(0,y+.054,0),v.p(c,y+.043,d),v.p(a,y+.043,b),flesh,M.VINYL)
  }
  if(l===2)for(let i=-2;i<=2;i++){
-  let a=u*i*.127
-  v.b.quad(v.p(a,y+.056,-t*.355),v.p(a-.026,y+.054,t*.344),v.p(a-.032,y+.054,t*.344),v.p(a-.005,y+.056,-t*.355),tint(flesh,1.42),M.MATTE)
+  let a=u*i*.119
+  v.b.quad(v.p(a,y+.054,-t*.365),v.p(a-.027,y+.054,t*.344),v.p(a-.032,y+.054,t*.344),v.p(a-.005,y+.054,-t*.355),tint(flesh,1.31),M.MATTE)
+ }
+}
+function shrimp(q,x,y,z,l,R){
+ const size=l===2?6:3
+ for(let j=0;j<size;j++){
+  let f=q.sub(x+R.b(-.096,.096),z+R.b(-.044,.046),R()*TAU)
+  let h=y+R.b(.013,.057)+j*.003
+  let p=i=>[.028*cos(i),h,.03*sin(i)]
+  const c=tint(0xe3aa8b,R.b(.796,1.214))
+  for(let s=0;s<4;s++)f.pipe(p(s),p(s+1),.018-s*.0027,s%2===1?tint(c,1.121):c,M.VINYL,.015-s*.0026,5,false)
+  f.b.tri(f.p(...p(4)),f.p(.027,h+.013,-.046),f.p(.012,h+.017,-.016),0xbf7953,M.VINYL)
  }
 }
 function cheese(q,x,y,z,k,l,R){
- let body=[0xe6a73d,0xf3e8c6,0xd49b46,0xe5c893,0xf0dab5,0xdcd5b1,0xf2ddbb][k%7]
- const v=q.sub(x,z,R.b(-.481,.481))
- if(k===1||k===5){
-  const r=R.b(.071,.091)
-  v.pole(0,0,y,.055,r,body,M.MATTE,r,10)
-  if(l===2)v.pole(0,0,y+.053,.003,.052,oak,M.PLANK,.056,7)
+ const base=[0xe6a73d,0xf3e8c6,0xd49b46,0xe5c893,0xebe0ba,0xe4daba,0xf2ddbb][k%7]
+ let body=tint(base,R.b(.926,1.089))
+ const v=q.sub(x,z,R.b(-.681,.538)+(R()>.725?pi:0))
+ const h=R.b(.046,.081)
+ if(k===1||k===5||k===2&&R()<.417){
+  const r=R.b(.065,.092),wax=k===2
+  v.pole(0,0,y,h,r,wax?0x8f3925:body,M.MATTE,r,10)
+  if(l===2){
+   const c=R.pick([0x386158,oak,0x8d412e,0x576c83])
+   v.pole(0,0,y+h,.004,.63*r,c,M.PLANK,.62*r,9)
+   v.pole(0,0,y+h+.004,.002,.454*r,paper,M.MATTE,.474*r,7)
+   v.flat(0,y+h+.0066,0,r*.561,r*.157,c,M.MATTE)
+  }
+ }else if(k===6){
+  v.pipe([-.092,y+.042,0],[.092,y+.042,0],.044,body,M.MATTE,.044,8)
+  v.pipe([-.032,y+.042,0],[.032,y+.042,0],.046,tint(0x607d6c,R.b(.75,1.232)),M.MATTE,.046,8,false)
  }else{
-  const Y=y+.076
-  const A=t=>v.p(-.106,t,-.047),B=t=>v.p(.1,t,-.042),C=t=>v.p(.062,t,.057)
+  const Y=y+.016+h
+  const A=t=>v.p(-.106,t,-.047),B=t=>v.p(.1,t,-.042),C=t=>v.p(.062,t,.063)
   v.b.tri(A(Y),C(Y),B(Y),body,M.VINYL)
-  for(let [a,b,c]of [[A,B,body],[B,C,0xb67b36],[C,A,body]])v.b.quad(a(y),a(Y),b(Y),b(y),c,M.MATTE)
-  if(l===2)v.flat(.026,Y+.002,-.002,.061,.031,0xf6e9ce,M.MATTE)
+  for(let [a,b,c]of [[A,B,body],[B,C,k===2?0xad3426:0xb67b36],[C,A,body]])v.b.quad(a(y),a(Y),b(Y),b(y),c,M.MATTE)
+  if(l===2){
+   v.flat(.026,Y+.002,-.004,.059,.031,0xf6e9ce,M.MATTE)
+   v.flat(.024,Y+.003,-.004,.036,.007,k===4?slate:oak,M.MATTE)
+   if(k===4)for(let i=0;i<6;i++){
+    let t=R.b(.21,.769),x=-.105+.168*t
+    v.front(x,y+R.b(.019,.066),-.047+t*.112,.021,.006,slate,M.MATTE)
+   }
+  }
  }
 }
-function meat(q,x,y,z,k,l,R){
- let v=q.sub(x,z,R.b(-.11,.11)),c=tint([0xb43c33,0xae4435,0xa0422d,0xd68268,0xeab197][k%5],R.b(.94,1.108))
- if(k%5===2){
-  for(let j=-1;j<=1;j++)v.ball(0,y+.032,.039*j,.118,c,M.VINYL,.031,.023,6)
- }else if(k%5===4){
-  v.ball(.012,y+.056,0,.084,c,M.VINYL,.057,.067,6)
-  v.pipe([-.089,y+.035,0],[.006,y+.051,0],.017,cream,M.MATTE,.041,6)
- }else{
-  const r=R.b(.107,.127)
-  v.ball(0,y+.036,0,r,0xe8b79a,M.MATTE,.043,.072,7)
-  v.ball(-.009,y+.054,0,r*.861,c,M.VINYL,.038,.059,7)
-  if(l===2&&k%5===0){
-   v.pipe([-.043,y+.084,.042],[.037,y+.092,-.031],.004,0xf1cdb4,M.MATTE,.006,4,false)
-   v.pipe([-.071,y+.076,.029],[-.029,y+.089,-.026],.006,0xe8c3a3,M.MATTE,.003,4,false)
+const slate=0x67746f
+// The case lights bring out marbling on the older dry cuts. The pork
+// chops have lighter flesh and a short crescent of bone near the rim.
+function marbling(pork,aged,seed){
+ return pic('whole.butcher.'+[pork,aged,seed].join('.'),109,76,(c,w,h)=>{
+  const R=rng(774+seed*51)
+  const g=c.createRadialGradient(w*.48,h*.53,3,w*.47,h*.52,w*.571)
+  g.addColorStop(0,pork?'#e99c89':aged?'#972a25':'#c2362d')
+  g.addColorStop(.82,pork?'#e4937d':aged?'#7a2322':'#a52827')
+  g.addColorStop(1,pork?'#edb498':'#c25749')
+  c.fillStyle=g
+  c.fillRect(0,0,w,h)
+  for(let i=0;i<(pork?8:29);i++){
+   const x=R.b(-27,w),y=R.b(13,h+11),d=R.b(10,61),e=R.b(-37,-18)
+   c.beginPath()
+   c.moveTo(x,y)
+   c.bezierCurveTo(x+d*.312,y+e*.726,x+d*.619,y+e*.494,x+d,y+e)
+   c.strokeStyle=i%2?'rgba(253,201,176,.55)':'rgba(101,35,32,.26)'
+   c.lineWidth=R.b(.57,1.883)
+   c.stroke()
   }
+  c.beginPath()
+  c.moveTo(6,R.b(12,34));c.bezierCurveTo(35,17,46,R.b(48,77),104,26)
+  c.strokeStyle='#edb4a0';c.lineWidth=R.b(1.54,3.94);c.stroke()
+ })
+}
+function chop(v,y,k,l,R){
+ const pork=k===3||k===7,aged=k===10||k===5
+ const w=R.b(.096,.133),d=R.b(.059,.077),h=R.b(.041,.082)
+ const shade=tint(pork?0xdb9282:aged?0x972e22:0xb33027,R.b(.837,1.117))
+ const c=tint(0xf0b99e,R.b(.896,1.099)),r=R.b(.018,.051),phase=R()*TAU
+ const n=l===2?11:8
+ const uv=l===2?marbling(pork,aged,Math.floor(R()*4)):null
+ const P=(i,s=1)=>{
+  let a=i*TAU/n,f=1+r*sin(a*3+phase)
+  return [f*s*(cos(a)+.061*sin(a*2)),f*s*sin(a)]
+ }
+ const p=(a,y)=>v.p(a[0]*w,y,a[1]*d)
+ const map=([x,z])=>[(uv[0]+uv[2])/2+x*(uv[2]-uv[0])*.424,(uv[1]+uv[3])/2+z*(uv[3]-uv[1])*.437]
+ const Y=y+h
+ for(let i=0;i<n;i++){
+  const a=P(i),b=P(i+1),u=P(i,.824),t=P(i+1,.824)
+  const fat=sin(i*TAU/n+phase)>.046
+  v.b.quad(p(a,y),p(a,Y-.007),p(b,Y-.007),p(b,y),fat?c:shade,M.VINYL)
+  v.b.quad(p(a,Y-.007),p(u,Y),p(t,Y),p(b,Y-.007),fat?c:shade,M.VINYL)
+  const C=v.p(0,Y+.01,0)
+  if(uv)v.b.tri(C,p(t,Y),p(u,Y),0xfff9f2,M.SIGN,null,[...map([0,0]),...map(t),...map(u)])
+  else v.b.tri(C,p(t,Y),p(u,Y),shade,M.VINYL)
+ }
+ if(pork&&l===2){
+  v.pipe([-.067,Y-.006,.031],[.044,Y+.004,.041],.007,linen,M.MATTE,.016,5)
+  v.pipe([.044,Y+.004,.041],[.088,Y-.003,.013],.016,linen,M.MATTE,.01,5)
+ }
+}
+function poultry(v,y,turkey,l,R){
+ const c=tint(turkey?0xd69a81:0xe9b394,R.b(.896,1.087))
+ const r=R.b(.046,.061)
+ if(turkey||R()>.502){
+  v.ball(-.024,y+.044,.006,.089,c,M.VINYL,.042,.064,8)
+  v.ball(.032,y+.036,-.014,.071,tint(c,.952),M.VINYL,.039,.046,7)
+  if(l===2)v.pipe([-.082,y+.041,.043],[.056,y+.027,.028],.012,0xebc4a5,M.VINYL,.008,5,false)
+  return
+ }
+ const tip=[.101,y+.026,.016]
+ v.ball(-.049,y+.046,-.009,r*1.148,c,M.VINYL,r,r,7)
+ v.pipe([-.041,y+.062,-.011],[.064,y+.029,.008],r*.847,tint(c,.978),M.VINYL,r*.391,8,false)
+ v.pipe([.022,y+.031,.004],tip,.016,cream,M.MATTE,.011,6)
+ for(let d of [-1,1])v.ball(.097,y+.029,.016+.008*d,.016,0xe4c6a7,M.MATTE,.014,.011,5)
+}
+function meat(q,x,y,z,k,l,R){
+ const v=q.sub(x,z,R.b(-.461,.344)+(R()<.17?pi:0))
+ const c=tint(k===2?0xad5142:0x973922,R.b(.869,1.124))
+ if(k===2||k===8){
+  for(let j=-1;j<=1;j++){
+   const r=R.b(.019,.024),z0=j*.044,y0=y+r+.006
+   const C=tint(c,R.b(.883,1.118))
+   const a=[-.104,y0,z0-.012],b=[0,y0+.003,z0+.012],d=[.108,y0,z0-.011]
+   v.pipe(a,b,r*.867,C,M.VINYL,r,6,false)
+   v.pipe(b,d,r,C,M.VINYL,r*.841,6,false)
+   for(let u of [a,d])v.ball(...u,r*.844,C,M.VINYL,r*.879,r*.879,5)
+  }
+ }else if(k===4||k===9)poultry(v,y,k===9,l,R)
+ else if(k===1){
+  const c=tint(0xc64f47,R.b(.847,1.186))
+  v.ball(0,y+.025,0,.113,c,M.MATTE,.042,.065,7)
+  if(l===2)for(let j=-4;j<=4;j++){
+   const u=j*.013,h=y+.067-j*j*.0013
+   const f=tint(c,R.b(.874,1.156))
+   v.pipe([-.087,h-.019,u],[0,h,u+.007],.007,f,M.MATTE,.009,4,false)
+   v.pipe([0,h,u+.007],[.089,h-.024,u],.009,f,M.MATTE,.007,4,false)
+  }
+ }else if(k===6){
+  for(let n=-1;n<=1;n++){
+   let c1=tint(c,R.b(.884,1.301)),z=n*.052
+   v.box(0,y+.031,z,.178,.05,.049,c1,M.MATTE)
+   v.box(.012,y+.059,z,.149,.012,.023,0xecc7a4,M.MATTE)
+   v.box(-.023,y+.064,z,.133,.014,.046,c1,M.VINYL)
+  }
+ }else chop(v,y,k,l,R)
+}
+function garnish(f,x,y,z,R,lemon){
+ if(lemon){
+  const r=.041
+  f.pole(x,z,y,.008,r,0xe4bd48,M.MATTE,r,8)
+  f.pole(x,z,y+.008,.004,r*.836,0xf1de9e,M.MATTE,r*.836,8)
+  for(let j=0;j<3;j++){
+   const a=pi*j/3
+   f.pipe([x+cos(a)*r*.76,y+.013,z+sin(a)*r*.76],[x-cos(a)*r*.76,y+.013,z-sin(a)*r*.76],.0014,paper,M.MATTE,.001,4,false)
+  }
+ }
+ const g=f.sub(x-.041,z,R()*TAU)
+ for(let j=0;j<9;j++){
+  const a=j*2.4,s=R.b(.032,.074),h=R.b(.019,.048)
+  const p=(d,y1,t)=>g.p(cos(a)*d-sin(a)*t,y+y1,sin(a)*d+cos(a)*t)
+  const A=p(0,0,0),T=p(s,h,0)
+  const c=tint(0x4a7a35,R.b(.703,1.239))
+  g.b.quad(A,p(s*.578,h*.604,.016),T,p(s*.729,h*.931,-.019),c,M.MATTE)
  }
 }
 export function scaleHead(q,l,h=1.42){
@@ -186,20 +322,30 @@ function specialty(q,o,l,R){
   if(l===2&&sea)for(let j=0;j<22;j++)f.ball(R.b(-.399,.377),b+.167,R.b(-.429,.421),.057,0xe6eeed,M.VINYL,.03,.063,4)
   f.box(0,b+.167,-.246,dx-.024,.087,.455,sea?0xdbebec:0x736c5e,M.MATTE)
   f.box(-dx*.5,b+.162,0,.022,.237,d-.092,steel,M.METAL)
-  const items=dairy?4:3,rows=l===2?5:3
+  const items=sea?(i===2?4:3):dairy?4:i===4||i===9?4:3
+  const rows=l===2?(i===4&&!dairy?4:5):3
+  const rowStep=.868/rows,step=(dx-.032)/items,phase=R.b(-.03,.027),partial=R()>.417?R.b(-.346,.336):3
   for(let j=0;j<rows;j++)for(let t=0;t<items;t++){
-   let X=dx*((t+.5)/items-.5)+R.b(-.012,.011),Z=(j+.5-rows*.5)*.876/rows,y=b+(Z<0?.209:.17)
+   const shift=(j%2-.5)*min(step*.16,.033)
+   let X=step*(t+.5-items*.5)+R.b(-.016,.014)+shift,Z=(j+.5-rows*.5)*rowStep+R.b(-.015,.014)
+   let y=b+(Z<0?.209:.17)
+   if(j===rows-1&&Math.abs(X-partial)<.151||R()<.029)continue
    if(dairy){
     if(i===7){
-     for(let a=0;a<4;a++)f.ball(X+R.b(-.087,.088),y+.025,Z+R.b(-.074,.072),.03,R.pick([0x34312d,0x808449]),M.VINYL,.027,.028,5)
+     for(let a=0;a<7;a++)f.ball(X+R.b(-.083,.079),y+R.b(.012,.049),Z+R.b(-.073,.061),.027,R.pick([0x44312d,0x808449]),M.VINYL,.028,.022,5)
     }else cheese(f,X,y,Z,i,l,R)
    }else if(sea){
-    if(i===1||i===6)fish(f,X,y+.036,Z,.872,0xd3b292,0x879a92,l)
-    else if(i===2)for(let j=0;j<3;j++)f.ball(X+.064*(j-1),y+.035,Z,.029,0xe3aa8b,M.VINYL,.03,.061,5)
-    else fillet(f,X,y,Z,i===0||i===4?0xeb865c:0xd7c49f,l,R)
+    if(i===1||i===6)fish(f,X,y+.036,Z,R.b(.764,.937),0xd3b292,tint(0x749392,R.b(.81,1.129)),l,R)
+    else if(i===2)shrimp(f,X,y,Z,l,R)
+    else fillet(f,X,y,Z,tint(i===0||i===4?0xeb865c:0xd7c49f,R.b(.821,1.139)),l,R)
    }else meat(f,X,y,Z,i,l,R)
   }
-  price(f,0,.88,.446,.29,.164,list[i],['9.99','6.49','7.99','8.49','12.99','14.99'][i%6],'lb',c,l)
+  if(l===2&&!dairy){
+   garnish(f,dx*.399,b+.206,.362,R,sea)
+   if(R()>.413)garnish(f,-dx*.389,b+.247,-.331,R,sea)
+  }
+  const ticket=f.sub(phase*2,.449,phase*2.3)
+  price(ticket,0,.879,0,.287,.159,list[i],['9.99','6.49','7.99','8.49','12.99','14.99'][i%6],'lb',i%7===4?0x446d43:c,l)
   if(i%3===0){
    f.box(.124,.927,-1.619,.527,.039,.358,grain,M.PLANK)
    f.box(.057,.956,-1.54,.294,.017,.073,chrome,M.METAL)

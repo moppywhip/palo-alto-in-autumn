@@ -1,9 +1,9 @@
 // Stocked sales shelves. A bay in the sales plan is one continuous run.
 // Pantries use groups of related products at the same spacing and contrasting
 // shelves retain a different cadence, as on a real narrow grocery aisle.
-import {M,pi,sin,cos,round,abs,max,min,rng,blend,tint} from './palette.js'
+import {M,pi,hex,sin,cos,round,abs,max,min,rng,blend,tint} from './palette.js'
 import {pic,sign} from './atlas.js'
-import {forest,ink,leaf,paper,grain,silver,steel,wood,gilt,letters,packaging,wrapper,board,shelfCard,price,suspended,family} from './wholeFoodsPrint.js'
+import {forest,ink,leaf,paper,grain,silver,steel,wood,gilt,dot,letters,packaging,wrapper,board,shelfCard,price,suspended,family} from './wholeFoodsPrint.js'
 const pine=0xc59662,reed=0xc6a57c,white=0xfff5e3,coal=0x2c2d29,wire=0x44463f
 const shapes={
  0:['bag',.157],1:['box',.141],2:['box',.189],3:['can',.094],4:['box',.171],5:['bag',.169],
@@ -19,7 +19,12 @@ function shape(k,n){
  if(k===7&&(n===1||n===4||n===5||n===7))return ['drink',.093]
  if(k===8&&n<3)return ['bar',.104]
  if(k===10&&n===7)return ['box',.181]
- if(k===12&&(n===0||n===3))return ['jar',.118]
+ if(k===12&&(n===0||n===3||n===7))return ['jar',.118]
+ if(k===12&&(n===1||n===2||n===4))return ['tube',.094]
+ if(k===13&&n===4)return ['tub',.119]
+ if(k===14&&(n===3||n===6))return ['tube',.11]
+ if(k===14&&n===5)return ['drink',.089]
+ if(k===14&&n===4)return ['jar',.131]
  if(k==='milk'&&n>5)return ['tub',.141]
  if(k==='ice'&&n===7)return ['bag',.172]
  return shapes[k]
@@ -41,7 +46,7 @@ export function bottle(q,x,y,z,w,h,k,n,l){
  let {c,accent,feature}=packaging(k,n)
  const beer=k==='beer',wine=k==='wine'||k===4
  const body=wine?(n===3?0xa87c53:n===0||n===4?0x706f30:0x272d24):beer?n%3===1?0x384827:0x6d4023:blend(feature,c,.24)
- const cap=beer?gilt:n%3?accent:0x372726
+ const cap=beer?gilt:k===6&&n<4?silver:n%3?accent:0x372726
  const r=w*.458,H=h*(wine?.616:beer?.639:.677),N=l>1?8:6
  q.pole(x,z,y,H,r,body,M.VINYL,r,N,false)
  if(!l)return
@@ -78,17 +83,29 @@ export function pack(q,x,y,z,w,h,k,n,l){
  if(!l){q.box(x,y+h/2,z,w,h,d,c,M.MATTE,31);return}
  if(t==='bag'||t==='bar'){
   folded(q,x,y,z,w,h,d,t,k,n,c,uv)
+ }else if(t==='tube'){
+  const r=w*.324,H=h*.141
+  q.pole(x,z,y,H,r,accent,M.VINYL,r,6)
+  const p=(i,j,u)=>q.p(x+w*i,y+H+(h-H)*j,z+w*u)
+  const A=p(-.327,0,.281),B=p(.328,0,.281),C=p(.485,.953,.057),D=p(-.485,.953,.057)
+  const E=p(.328,0,-.279),F=p(-.327,0,-.279)
+  q.b.quad(A,B,C,D,white,M.SIGN,null,uv)
+  q.b.tri(A,D,F,c,M.VINYL)
+  q.b.tri(B,E,C,c,M.VINYL)
+  q.b.quad(F,D,C,E,tint(c,.817),M.VINYL)
+  q.box(x,y+h*.981,z+.032*w,w*.997,.009,w*.147,c,M.VINYL)
  }else if(t==='can'||t==='tub'||t==='jar'||t==='pump'){
-  const pump=t==='pump',jar=t==='jar',cap=pump?h*.153:jar?h*.115:.011
+  const pump=t==='pump',jar=t==='jar',cap=pump?h*.153:jar?h*(k===13?.187:.124):.011
   const H=h-cap,r=w*.467,R=t==='tub'?r*.866:r
-  const base=pump||k===13?0xe2e1d7:jar?blend(feature,0x764625,.58):c
+  const base=pump||k===13?n%3?blend(c,0xe2e1d7,.461):0x745038:jar?blend(feature,0x764625,.58):c
   q.pole(x,z,y,H,R,base,t==='can'?M.METAL:M.VINYL,r,6,false)
   q.pole(x,z,y+H,pump?.016:cap,r+.003,t==='can'?silver:t==='tub'?c:accent,M.METAL,pump?r*.388:r+.003,6)
   if(pump){
    q.pole(x,z,y+H+.011,cap-.015,r*.293,paper,M.METAL,r*.279,6)
    q.box(x+.013,y+h-.007,z,r*1.156,.014,.024,paper,M.VINYL)
   }
-  roundLabel(q,x,y+H*.073,z,r+.004,H*.886,uv,1.164)
+  const shrink=t==='can'||t==='tub'?.044:(k===13?.119:.071)
+  roundLabel(q,x,y+H*shrink,z,r+.004,H*(1-shrink*2),uv,1.164)
  }else{
   const carton=t==='carton',H=carton?h-w*.286:h
   q.box(x,y+H*.5,z,w,H,d,c,M.MATTE,30)
@@ -106,9 +123,14 @@ export function pack(q,x,y,z,w,h,k,n,l){
 export function fill(q,w,d,y,h,k,n,l,R,front=0){
  const [t,pitch]=shape(k,n),{c}=packaging(k,n)
  const count=max(2,round((w-.018)/pitch))
- const W=(w-.014)/count,H=h*(t==='can'||t==='jar'||t==='tub'?R.b(.534,.81):R.b(.704,.934))
+ const W=(w-.014)/count
+ let height=t==='can'||t==='jar'||t==='tub'?R.b(.532,.81):R.b(.694,.934)
+ if(k===12&&t==='jar')height=R.b(.354,.596)
+ if(k===14)height=R.b(.612,.937)
+ if(k===13&&n===4)height=R.b(.811,.944)
+ const H=h*height
  const D=t==='bar'?.04:min(.135,W*.818)
- const stock=R(),gap=stock<.246?Math.floor(R()*count):-1
+ const stock=R(),gap=stock<.336?Math.floor(R()*count):-1
  const depth=stock>.966?.134:stock>.848?.081:R.b(.003,.056)
  const z=front-D*.68-depth
  if(!l){
@@ -120,12 +142,12 @@ export function fill(q,w,d,y,h,k,n,l,R,front=0){
  q.box(0,y+H*.396,front-max(.124,D*1.48)-depth-.061,w-.032,H*.789,.121,tint(c,.62),M.MATTE,31)
  for(let i=0;i<count;i++){
   let x=W*(i+.5-count/2),Y=H*R.b(.988,1.007)
-  if(i===gap&&stock<.069)continue
+  if(i===gap&&stock<.096)continue
   const u=z+R.b(-.017,.012)-(i===gap?.087:0)
   if(l===1){
    q.box(x,y+Y*.46,u,W-.011,Y*.934,D,tint(c,R.b(.788,1.089)),M.MATTE,29)
    if(i%2===0)label(q,x,y+Y*.485,u+D*.5+.002,W*.849,Y*.803,wrapper(k,n))
-  }else if(i===gap&&stock>.135){
+  }else if(i===gap&&stock>.162){
    pack(q.sub(x,u,R.b(-.277,.189)),0,y,0,W-.009,Y,k,n,2)
   }else pack(q,x,y,u,W-.007,Y,k,n,l)
  }
@@ -175,6 +197,55 @@ function shelf(q,y,w,d,l,material=0xc4beb0){
   if(l===2)q.box(0,y-.004,s*(d*.5+.001),w,.007,.008,silver,M.METAL,31)
  }
 }
+// A bay holds a short run of the same tin or carton. Shuffle independently
+// for each elevation, minimizing repeats directly above one another, then
+// make widths fit whole facings of that item. Seeds are independent of LOD.
+function arrange(n,s,R,anchor){
+ const out=[]
+ while(out.length<n){
+  let options=[0,1,2,3,4,5,6,7]
+  while(options.length&&out.length<n){
+   const j=out.length,last=out[j-1]
+   let choices=options.filter(x=>x!==last&&x!==s?.[j]&&x!==s?.[j+1]&&x!==s?.[j-1])
+   if(!choices.length)choices=options.filter(x=>x!==last&&x!==s?.[j])
+   let k=R.pick(choices.length?choices:options)
+   if(!j&&anchor!=null)k=anchor
+   out.push(k)
+   options.splice(options.indexOf(k),1)
+  }
+ }
+ return out
+}
+function shelfPlan(w,N,rows,group,seed,ending){
+ const R=rng(seed*11+1490)
+ const count=ending?2:group===3||group===7||group===13?3:2
+ const plan=[]
+ let last=null
+ const anchor=ending?Math.floor(R()*8):null
+ for(let j=0;j<rows;j++){
+  const line=arrange(N*count,last,R,j===0?anchor:null)
+  const segments=[]
+  for(let i=0;i<N;i++){
+   let sizes=[],sum=0
+   for(let a=0;a<count;a++){
+    const n=line[i*count+a],pitch=shape(group,n)[1]
+    const slots=max(2,round(w/count*R.b(.721,1.281)/pitch))
+    const span=pitch*slots+.012
+    sizes.push([n,span])
+    sum+=span
+   }
+   let x=-w*.5
+   for(let [n,span] of sizes){
+    const W=w*span/sum
+    segments.push([(i+.5-N/2)*w+x+W*.5,W,n])
+    x+=W
+   }
+  }
+  plan.push(segments)
+  last=line
+ }
+ return plan
+}
 function stocking(q,o,l){
  const {w,d,v:k}=o,health=o.kind==='health',ending=o.kind==='end'
  const group=ending?Math.floor(k/2):k
@@ -195,27 +266,20 @@ function stocking(q,o,l){
   }
  }
  const sides=ending?[q]:[q,q.sub(0,0,pi)]
- for(let j=0;j<=rows;j++){
-  let y=b+dy*j
-  shelf(q,y,w,d,l,metal)
-  if(j===rows)break
-  for(let i=0;i<N;i++){
-   for(let v of sides){
-    const e=v.sub((i+.5-N/2)*span,0)
-    const alternate=R()>.817
-    let n=(j+(v===q?0:3)+i*3+k)%8
-    if(ending)n=(j+Math.floor(k*1.5))%8
-    if(!l){
-     fill(e,span,d,y,dy,group,n,0,R,d*.5)
-     continue
-    }
-    const count=ending?2:(group===7||group===3)?3:2
-    for(let a=0;a<count;a++){
-     let u=e.sub(span*((a+.5)/count-.5),0)
-     n=(n+(a?alternate?3:1:0))%8
-     fill(u,span/count,d,y,dy,group,n,l,R,d*.5)
-    }
+ for(let j=0;j<=rows;j++)shelf(q,b+dy*j,w,d,l,metal)
+ for(let side=0;side<sides.length;side++){
+  const v=sides[side]
+  const plan=shelfPlan(span,N,rows,group,q.x*539+q.z*121+k*33+side*907,ending)
+  if(!l){
+   for(let j=0;j<rows;j++)for(let i=0;i<N;i++){
+    const x=(i+.5-N/2)*span
+    fill(v.sub(x,0),span,d,b+dy*j,dy,group,plan[j][i][2],0,R,d*.5)
    }
+   continue
+  }
+  for(let j=0;j<rows;j++){
+   const y=b+dy*j
+   for(let [x,width,n] of plan[j])fill(v.sub(x,0),width,d,y,dy,group,n,l,R,d*.5)
   }
  }
  // Low matching timber headers for Whole Body and perimeter end displays.
@@ -243,7 +307,8 @@ function stocking(q,o,l){
 function endcapWine(q,w,d,l,R){
  q.box(0,.083,0,w,.162,d,0x684b32,M.PLANK)
  const N=round(w/.911),dx=w/N
- const yr=.382
+ const yr=.382,rows=Array.from({length:4},()=>[[],[]]),flavors=rng(q.x*311+q.z)
+ for(let j=0;j<rows.length;j++)for(let s=0;s<2;s++)rows[j][s]=arrange(N,rows[j-1]?.[s],flavors)
  q.box(0,.86,0,w,1.682,.062,0x533c2e,M.PLANK,15)
  for(let j=0;j<5;j++){
   const y=.174+j*yr
@@ -252,7 +317,7 @@ function endcapWine(q,w,d,l,R){
   for(let i=0;i<N;i++){
    for(let s of d<.8?[1]:[-1,1]){
     const f=q.sub((i+.5-N/2)*dx,0,s>0?0:pi)
-    const n=(i+j*2+(s<0?3:0))%8
+    const n=rows[j][s<0?0:1][i]
     fill(f,dx,d,y,yr,'wine',n,l,R,d*.5)
    }
   }
@@ -290,7 +355,8 @@ function chiller(q,o,l,R){
  let {w,d,v}=o,[group,title,sub,c]=departments[v]
  const h=2.216,N=round(w/.846),dx=w/N
  const rows=v==='ice'?6:v==='frozen'?5:v==='beer'?5:5,dy=(h-.29)/rows
- const y=.253,z=d*.5-.129
+ const y=.253,z=d*.5-.129,flavors=rng(q.x*133+q.z*521)
+ let last
  q.box(0,.133,0,w,.266,d-.041,steel,M.METAL,31)
  q.box(0,h/2,-d*.446,w,h,d*.103,coal,M.METAL,31)
  q.box(0,.085,z+.061,w-.056,.111,.066,ink,M.METAL,31)
@@ -298,9 +364,10 @@ function chiller(q,o,l,R){
   const t=y+j*dy
   shelf(q,t,w,d-.298,l,0x96978d)
   if(j===rows)break
+  last=arrange(N,last,flavors)
   for(let i=0;i<N;i++){
    const x=dx*(i+.5-N*.5)
-   let k=(i+j*2+round(q.x+50))%8
+   let k=last[i]
    fill(q.sub(x,0),dx,d,t,dy,group,k,l,R,z-.038)
    if(l&&j%2===0){
     q.box(x,t+.027,z+.011,dx-.046,.026,.023,silver,M.METAL,31)
@@ -360,6 +427,26 @@ function chiller(q,o,l,R){
   }
  }
 }
+// Curved acrylic fronts show the different grain sizes and fill levels.
+function grainWindow(f,n,c,y,w,h,z){
+ const id='whole.bin.'+n
+ const uv=pic(id,112,132,(ctx,W,H)=>{
+  let R=rng(n*107+405)
+  ctx.fillStyle=hex(tint(c,.571))
+  ctx.fillRect(0,0,W,H)
+  const r=[2.36,2.78,2.169,5.224,6.184,4.981,1.731,2.128][n]
+  const count=Math.round(16381/(r*r))
+  for(let i=0;i<count;i++){
+   const a=R()*pi,x=R.b(-r,W+r),y=R.b(-r,H+r),u=r*R.b(.734,1.193)
+   dot(ctx,x,y,u,hex(tint(c,R.b(.781,1.175))),u*(n===0?.347:n===3?.496:.75),a)
+  }
+  ctx.fillStyle='rgba(255,247,233,.21)'
+  ctx.fillRect(9,0,4,H)
+  ctx.fillRect(16,0,1,H)
+  ctx.fillRect(W-10,0,3,H)
+ })
+ f.front(0,y,z,w,h,paper,M.SIGN,uv)
+}
 function bulk(q,o,l,R){
  const {w,d}=o,N=round(w/.363),dx=w/N
  q.box(0,.386,0,w,.673,d-.133,0xb47a41,M.PLANK,31)
@@ -377,10 +464,24 @@ function bulk(q,o,l,R){
    for(let j=0;j<3;j++){
     const t=g.sub((j-1)*.714,0)
     t.box(0,1.533,.322,.466,.436,.421,[0x906141,0x785142,0x934a33][j],M.VINYL)
-    t.pole(0,.313,1.738,.344,.161,colors[j+2],M.MATTE,.167,9)
+    const H=[.264,.302,.166][j]
+    t.pole(0,.313,1.738,H,.149,colors[j+2],M.MATTE,.147,9)
+    if(l===2){
+     grainWindow(t,3+j,colors[j+2],1.742+H*.5,.182,H-.012,.466)
+     for(let a=0;a<17;a++){
+      const A=a*2.396,S=R.b(.017,.126)
+      t.ball(S*cos(A),1.731+H+R.b(-.003,.008),.313+sin(A)*S,R.b(.009,.021),tint(colors[j+2],R.b(.78,1.22)),M.MATTE,.016,.032,5)
+     }
+    }
+    t.pole(0,.313,1.732,.331,.164,0x97ff1a,78,.174,12,false)
+    t.box(.124,1.46,.54,.042,.084,.018,ink,M.METAL)
+    t.box(.124,1.468,.553,.026,.043,.016,j===1?forest:0x963e24,M.VINYL)
+    t.box(0,1.065,.61,.376,.024,.166,silver,M.METAL)
+    if(l===2)for(let a=-4;a<=4;a++)t.box(a*.031,1.079,.61,.013,.004,.149,ink,M.METAL)
     t.pole(0,.313,2.062,.057,.187,ink,M.METAL)
     t.box(0,1.391,.538,.091,.129,.162,ink,M.METAL)
-    t.pole(0,.613,1.219,.312,.044,silver,M.METAL)
+    t.pole(0,.613,1.248,.151,.044,silver,M.METAL)
+    t.pole(0,.613,1.217,.038,.024,silver,M.METAL,.042)
     if(l)price(t,0,1.626,.553,.371,.169,['ALMOND','PEANUT','CASHEW'][j],['8.99','4.49','9.99'][j],'lb',forest,l,false)
    }
   }
@@ -395,6 +496,10 @@ function bulk(q,o,l,R){
    F.front(0,1.719,.444,dx-.01,.721,0x88ff00,78)
    const H=R.b(.047,.284)
    F.box(0,1.716+H*.5,.243,dx-.033,H,.348,c,M.MATTE,31)
+   if(l===2){
+    grainWindow(F,k,c,1.521+H*.5,dx-.039,H+.383,.429)
+    grainWindow(F,(k+4)%8,colors[(k+4)%8],.886,dx-.044,.284,.578)
+   }
    F.box(0,1.297,.25,dx-.024,.151,.379,0x34312d,M.METAL)
    F.box(0,2.066,.25,dx-.019,.058,.406,steel,M.METAL)
    F.pole(0,.292,1.074,.155,.067,steel,M.METAL,.109,6)
