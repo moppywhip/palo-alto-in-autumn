@@ -1,7 +1,7 @@
 // Details shared by the adjoining University and Kipling building surveys.
 // A local frame is set on the street wall. Negative z goes into the shop.
 import {M,pi,TAU,sin,cos,rng,clamp,min,max,ceil,round,abs,tint,cream} from './palette.js'
-import {Frame,unit,edge} from './mesh.js'
+import {Frame,unit,edge,scales} from './mesh.js'
 import {pic,sign,textFit} from './atlas.js'
 import {iron,bronze,paper,silver,pane,reveal} from './millwork.js'
 import {glazing,entry,room} from './display.js'
@@ -18,7 +18,11 @@ export const side=(b,r,edgeIndex=r[5])=>{
 }
 
 export function wall(f,left,right,b,t,c,m=M.STUCCO,z=0){
- if(right>left&&t>b)f.front((left+right)/2,(b+t)/2,z,right-left,t-b,c,m,null,[.799,.82,.994,.978])
+ if(!(right>left&&t>b))return
+ // Keep the plaster grain and the rise from sidewalk shade continuous
+ // across lintels, jambs and successive storeys.
+ let s=scales[m]||1,A=.78+.214*clamp(b/5.41),B=.78+.214*clamp(t/5.41)
+ f.front((left+right)/2,(b+t)/2,z,right-left,t-b,c,m,[left/s,b/s,right/s,t/s],[A,A,B,B])
 }
 
 // Divide a street wall into actual reveals instead of attaching windows
