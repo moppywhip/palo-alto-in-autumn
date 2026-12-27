@@ -58,6 +58,14 @@ function arrangeParked(world){
   nav.rect(new Frame(null,x,z,a),0,0,length-.121,width-.054,.093)
   all.push([x,z,a,model,paint,.111])
  }
+ // Perpendicular to the service garage at 940 High. The cars in
+ // the facing lot are generated from the parking survey in parking.js.
+ for(let [x,z,a,k,c] of [[-101.5,659.875,pi-.012,5,0x913627],[-101.5,648.714,-.007,2,0xe7e7e2]]){
+  const [L,W]=specs[k],q=new Frame(null,x,z,a)
+  if(nav.inside(x,z)||nav.occupied(x,z,.985))continue
+  nav.rect(q,0,0,L-.126,W-.042,.092)
+  all.push([x,z,a,k,c,nav.height(x,z)+.003])
+ }
  function atEntry(x,z){
   let key=zone(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
