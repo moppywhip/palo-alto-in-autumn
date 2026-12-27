@@ -2,6 +2,7 @@
 // and longitudinal stripes. Higher brightness values occur on the paint.
 // Coordinates below are local to the outgoing arm, +z across the street.
 import {M,pi,TAU,abs,floor,sin,cos,hypot,round,min,max,rng,tint,clamp} from './palette.js'
+import {grade} from './aprons.js'
 import {diagonalSurface} from './diagonal.js'
 import {Frame} from './mesh.js'
 import {pic,textFit} from './atlas.js'
@@ -53,6 +54,7 @@ function height(t){return street+rise*clamp((t-.076)/(length-.076))}
 export function onRamp(k,x,z){
  const [px,pz,u,v,w]=k
  const a=(x-px)*u+(z-pz)*v,b=(z-pz)*u-(x-px)*v
+ if(k[8]==='apron')return grade(k,a,b)
  if(k[5])return diagonalSurface(k,a,b)
  if(abs(a)>w||b<-.278||b>length)return null
  return height(b)+max(0,(abs(a)-w+.421)/.421)*(.148-height(b))

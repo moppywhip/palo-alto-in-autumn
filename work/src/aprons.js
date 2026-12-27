@@ -1,0 +1,197 @@
+// Lower the straight sections of residential curbs at driveway crossings.
+// These edits do not modify the continuous walk polygons used for routing.
+// Both the rendered concrete and the foot solver use the same rising plane.
+import {M,abs,hypot,clamp,max,min,floor,atan2} from './palette.js'
+import {Frame,inside,up} from './mesh.js'
+const low=.021,high=.14,front=-.118
+const connections=new WeakMap()
+export const connection=drive=>connections.get(drive)
+export function grade(k,a,b){
+ const w=k[4],length=k[5],taper=k[6]
+ if(abs(a)>w||b<front||b>length)return null
+ const side=clamp((abs(a)-w+taper)/taper)
+ return low+(high-low)*min(1,side+clamp((b-.032)/(length-.032)))
+}
+function streets(){
+ const cells=new Map(),bin=(i,j)=>i*1000+j
+ const coord=x=>floor(x/13)
+ const put=(i,j,item)=>{
+  const k=bin(i,j),other=cells.get(k)
+  if(other)other.push(item)
+  else cells.set(k,[item])
+ }
+ return {
+  add(p,loop=false){
+   for(let i=0;i<(loop?p.length:p.length-2);i+=2){
+    const j=(i+2)%p.length
+    const x=p[i],z=p[i+1],X=p[j],Z=p[j+1]
+    const d=hypot(X-x,Z-z)
+    if(d<2.94)continue
+    const segment={x,z,u:(X-x)/d,v:(Z-z)/d,d,p,i}
+    for(let a=coord(min(x,X)-1.2);a<=coord(max(x,X)+1.2);a++){
+     for(let b=coord(min(z,Z)-1.2);b<=coord(max(z,Z)+1.2);b++)put(a,b,segment)
+    }
+   }
+  },
+  find(x,z,u,v,w,error){
+   let selected=null,distance=error
+   for(let line of cells.get(bin(coord(x),coord(z)))||[]){
+    const dx=x-line.x,dz=z-line.z,d=dx*line.u+dz*line.v
+    if(d<w+.097||d>line.d-w-.097||abs(u*line.u+v*line.v)<.987)continue
+    const s=dz*line.u-dx*line.v
+    if(abs(s)>=distance)continue
+    distance=abs(s)
+    selected={line,d,x:x+s*line.v,z:z-s*line.u}
+   }
+   return selected
+  }
+ }
+}
+function edit(collection,link,w,depth,u,v){
+ let p=link.line.p
+ let records=collection.get(p)
+ if(!records)collection.set(p,records=[])
+ let {x,z,d,line}=link,a=x-line.u*w,b=z-line.v*w,X=x+line.u*w,Z=z+line.v*w
+ records.push({j:line.i,d,a,b,X,Z,ax:a-v*depth,az:b+u*depth,bx:X-v*depth,bz:Z+u*depth})
+}
+function split(p,edits,isPolygon){
+ if(!edits)return [p]
+ let out=[],v=[],i=0
+ edits.sort((a,b)=>a.j-b.j||a.d-b.d)
+ for(let {j,a,b,ax,az,bx,bz,X,Z}of edits){
+  while(i<=j)v.push(p[i++],p[i++])
+  v.push(a,b)
+  if(isPolygon)v.push(ax,az,bx,bz)
+  else{out.push(v);v=[]}
+  v.push(X,Z)
+ }
+ while(i<p.length)v.push(p[i++])
+ out.push(v)
+ return out
+}
+export function aprons(nav,publish){
+ const city=nav.city,side=streets(),soil=streets()
+ const cuts=new Map(),notches=new Map(),made=[]
+ const strips=city.k.map((p,i)=>city.cutcurb?.[i]||[p])
+ const land=city.s.map((p,i)=>city.cutwalk?.[i]||[p])
+ for(let paths of strips)for(let p of paths)side.add(p)
+ for(let patches of land)for(let [kind,p]of patches)if(kind===0)soil.add(p,true)
+ const curb=(id,x,z,dx,dz,r,taper)=>{
+  // The transverse direction points toward the parcel, independently of
+  // the order in which a surveyor digitized the road and the lawn.
+  let w=r+taper
+  let edge=side.find(x,z,dx,dz,w,1.145)
+  if(!edge)return
+  const sign=dx*edge.line.u+dz*edge.line.v<0?-1:1
+  const u=sign*edge.line.u,v=sign*edge.line.v,X=edge.x,Z=edge.z
+  let grass=soil.find(X,Z,u,v,w,.052)
+  if(!grass||abs(grass.line.u*v-grass.line.v*u)>.004)return
+  const skin=(a,b)=>nav.skin(X+u*a-v*b,Z+v*a+u*b)
+  let dist=0
+  for(let a of [-w,0,w]){
+   if(skin(a,-.23)!==1||skin(a,.24)!==0||skin(a,.825)!==0)return
+   let d=.87
+   for(;d<2.226&&skin(a,d)===0;d+=.046){}
+   if(skin(a,d)!==2||d>=2.226)return
+   let lo=d-.046,hi=d
+   for(let t=0;t<6;t++){
+    let mid=(lo+hi)*.5
+    if(skin(a,mid)===0)lo=mid;else hi=mid
+   }
+   if(dist&&abs(dist-hi)>.065)return
+   dist=max(dist,hi)
+  }
+  // Avoid cutting through the boundary between two surveyed tiles.
+  for(let a of [-w,0,w])if(!inside(X+u*a-v*(dist+.022),Z+v*a+u*(dist+.022),grass.line.p))return
+  for(let j=0,n=Math.ceil(w*2/.381);j<=n;j++){
+   const a=w*(j*2/n-1)
+   for(let b of [.257,.776,1.27]){
+    const U=X+u*a-v*b,V=Z+v*a+u*b
+    if(nav.acrossLanding(U,V,.168)||nav.occupied(U,V,.268))return
+   }
+  }
+  for(let c of made)if(abs(c[0]-X)<8&&hypot(c[0]-X,c[1]-Z)<w+c[4]+.18)return
+  const k=[X,Z,u,v,w,dist,taper,id,'apron']
+  made.push(k)
+  edit(cuts,edge,w-.0008,0,u,v)
+  // The separate road and land layers sometimes differ by a couple of
+  // centimetres. Carry the cut slightly under the walking strip.
+  edit(notches,grass,w,dist+.012+(X-grass.x)*-v+(Z-grass.z)*u,u,v)
+  publish(X,Z,w+dist+.26,k)
+  return k
+ }
+ // The main double bay opening onto Lincoln from the Ramona property.
+ curb(50616,47.609,848.981,1,0,2.45,.431)
+ const requests=nav.drives.map(a=>{
+  connections.delete(a.drive)
+  const [x,,z]=a.f.p(a.drive[0],0,a.ds)
+  return {id:a.id,drive:a.drive,x,z,u:-a.f.u,v:-a.f.v}
+ })
+ function connect(a,k){
+  const [x,z,u,v,w,dist]=k
+  // End each strip in the sidewalk, even if the driveway meets the
+  // road at a slight angle. Leave the low outer pavement uncovered.
+  const cos=a.u*u+a.v*v
+  connections.set(a.drive,(dist+.256+(x-a.x)*-v+(z-a.z)*u)/cos)
+ }
+ // Many neighboring garages share one dropped curb. Try the common
+ // opening before the two individual ones, retaining the center joint.
+ for(let [i,a]of requests.entries()){
+  if(connection(a.drive))continue
+  for(let j=i+1;j<requests.length;j++){
+   let b=requests[j],X=b.x-a.x,Z=b.z-a.z
+   if(abs(X)>4.24||abs(Z)>4.24||connection(b.drive))continue
+   let span=abs(X*a.u+Z*a.v)
+   if(a.u*b.u+a.v*b.v<.995||span>4.137||abs(Z*a.u-X*a.v)>.797)continue
+   let k=curb(a.id,(a.x+b.x)*.5,(a.z+b.z)*.5,a.u,a.v,span*.5+1.292,.403)
+   if(k){k.push(b.id);connect(a,k);connect(b,k);break}
+  }
+ }
+ // In narrow planting strips a short flare or a slight offset can take
+ // the cut around a trunk. Never replace an existing footway landing.
+ for(let [shift,r,taper] of [[0,1.348,.449],[0,1.202,.338],[.248,1.227,.352],[-.248,1.227,.352],[.478,1.223,.336],[-.478,1.223,.336]]){
+  for(let a of requests){
+   if(connection(a.drive))continue
+   const k=curb(a.id,a.x+a.u*shift,a.z+a.v*shift,a.u,a.v,r,taper)
+   if(k)connect(a,k)
+  }
+ }
+ nav.aprons=made
+ nav.curbCuts=strips.map(rows=>rows.flatMap(p=>split(p,cuts.get(p),false)))
+ nav.groundCuts=land.map(rows=>rows.map(v=>notches.has(v[1])?[v[0],split(v[1],notches.get(v[1]),true)[0],...v.slice(2)]:v))
+}
+export function apron(b,k,l){
+ const [x,z,u,v,w,d,wing]=k,q=new Frame(b,x,z,atan2(v,u))
+ const span=w-wing,concrete=0xb7ad9e,aggregate=0xb5ada1
+ const pt=(a,t,y=0)=>q.p(a,grade(k,a,t)+y,t)
+ const patch=(A,B,lo,hi,col,y=0,m=M.CONCRETE)=>{
+  b.quad(pt(A,hi,y),pt(B,hi,y),pt(B,lo,y),pt(A,lo,y),col,m)
+ }
+ // Three pours, a short beveled lip and tapered side wings.
+ patch(-span,span,front,.032,0xa9a398)
+ patch(-span,span,.032,.181,0xbfb7aa)
+ patch(-span,span,.181,d,concrete,0,M.AGGREGATE)
+ const top=(a,t)=>q.p(a,high,t)
+ for(let s of [-1,1]){
+  let x=span*s,h=w*s
+  const A=pt(x,.032),B=top(h,.032),C=top(x,d),D=top(h,d)
+  b.tri(A,s>0?C:B,s>0?B:C,aggregate,M.AGGREGATE)
+  b.tri(C,s>0?D:B,s>0?B:D,aggregate,M.AGGREGATE,up)
+  const quad=(a,b1,c,d,col,m)=>s>0?b.quad(d,c,b1,a,col,m):b.quad(a,b1,c,d,col,m)
+  quad(pt(x,front),pt(h,front),B,A,0xa39e96,M.CONCRETE)
+  quad(q.p(h,.005,front),pt(h,front),pt(x,front),q.p(x,.005,front),0x938c7f,M.AGGREGATE)
+  quad(q.p(h,.098,d),D,B,q.p(h,.098,.032),0x9b9285,M.CONCRETE)
+  if(l>0){
+   const r=x-s*.011
+   patch(min(r,x),max(r,x),.183,d,0x867866,.002)
+  }
+ }
+ b.quad(q.p(-span,.005,front),pt(-span,front),pt(span,front),q.p(span,.005,front),0x8e857a,M.CONCRETE)
+ q.flat(0,.009,-.252,w*2,.284,0x898481,M.CONCRETE)
+ if(l===2){
+  patch(-span,span,.186,.204,0x7e736a,.002)
+  patch(-span,span,d-.047,d-.036,0x8d7f73,.002)
+  if(span>2.1)patch(-.008,.008,.2,d,0x8c8277,.002)
+ }
+}
+

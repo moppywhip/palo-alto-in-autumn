@@ -179,6 +179,8 @@ function ramonaGarden(f,l,nav){
  const side=f.sub(52.401,853.48,pi),rear=f.sub(52.502,861.748,pi*.5)
  cedarFence(side,3.489,1.852,l,nav,0x846548,.141)
  cedarFence(rear,8.516,1.838,l,nav,0x745844,.082)
+ cedarFence(f.sub(50.751,854.751,-pi*.5),2.63,1.791,l,nav,0x68503c,.079)
+ cedarFence(f.sub(54.974,853.519,pi),1.696,1.843,l,nav,0x866149,.157)
  // A gate closes the path between the garage and the kitchen wing.
  // Use a low boundary behind the redwood bed along the garden return.
  if(nav){
@@ -188,6 +190,33 @@ function ramonaGarden(f,l,nav){
   return
  }
  const r=rng(50617)
+ // A small timber trellis goes gray where the posts meet the soil.
+ // The vine throws a few last yellow leaves over the return fence.
+ if(l){
+  const vine=f.sub(54.284,853.177,pi),reed=0x94836a
+  for(let u of [-1.212,.187,1.275]){
+   vine.box(u,1.196,0,.113,2.215,.108,reed,M.PLANK)
+   vine.box(u,.292,0,.118,.367,.111,0x6a5a46,M.PLANK)
+   vine.box(u,1.071,.079,.041,.092,.053,0x6e624d,M.METAL)
+  }
+  vine.box(0,2.249,0,2.855,.137,.131,reed,M.PLANK)
+  for(let i=-4;i<=4;i++)vine.box(i*.316,2.361,0,.066,.102,.672,0x938062,M.PLANK)
+  const sprout=rng(215.1)
+  for(let i=-2;i<=2;i++){
+   const x=.493*i
+   let a=[x,.153,.091]
+   for(let j=1;j<=9;j++){
+    const b=[x+sprout.b(-.195,.226),.162+.245*j,sprout.b(-.068,.213)]
+    vine.pipe(a,b,.038-j*.0021,0x695643,M.BARK,.036-j*.0024,6)
+    a=b
+    if(j<5)continue
+    const branch=[a[0]+sprout.b(-.457,.496),a[1]+.282,a[2]+.162]
+    vine.pipe(a,branch,.013,0x796242,M.BARK,.007,5)
+    const c=sprout.pick([0x8f7538,0xb58035,0x657331,0x748038,0x786628])
+    vine.b.spray(vine.p(...branch),pi,.558,.552,.626,sprout.b(-1,1),c,M.SHRUB,[.117,.566,-.816])
+   }
+  }
+ }
  const path=f.sub(70.05,859.834,-pi*.5)
  path.flat(0,.127,3.873,1.433,7.846,0xab9784,M.CONCRETE)
  path.flat(0,.132,4.016,1.29,7.752,0xab785e,M.BRICKWALK)

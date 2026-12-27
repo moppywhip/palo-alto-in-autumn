@@ -14,6 +14,7 @@ import {marketLife} from './villageLife.js'
 import {villageWindows} from './villageWindows.js'
 import {separatePanels} from './panels.js'
 import {diagonal} from './diagonal.js'
+import {apron} from './aprons.js'
 import {landing} from './crosswalk.js'
 import {patioWalls,patios271} from './patios271.js'
 import {diningWalls} from "./aquarius.js"
@@ -69,17 +70,18 @@ export class World{
   neighborhoodLines(this.nav,insert)
   insert(129,-6.372,patios271,null,18)
   data.s.forEach((p,i)=>{
-   const cuts=data.cutwalk?.[i]
+   const cuts=this.nav.groundCuts[i]
    if(cuts){for(let piece of cuts)byLine(piece[1],ground,piece)}
    else byLine(p[1],ground,p)
   })
   data.k.forEach((p,i)=>{
-   const cuts=data.cutcurb?.[i]
+   const cuts=this.nav.curbCuts[i]
    if(cuts){for(let piece of cuts)byLine(piece,curb,piece)}
    else byLine(p,curb,p)
   })
   for(let rings of data.porch201||[])insert(11,-12,(b,v)=>b.poly(v,.151,0xb27a5c,86),rings,18)
   for(let r of data.diagonal||[])insert(r[0],r[1],diagonal,r)
+  for(let k of this.nav.aprons)insert(k[0],k[1],apron,k,5)
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)

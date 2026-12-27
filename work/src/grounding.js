@@ -30,6 +30,7 @@ import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
 import {westShops,westWalls,westFootprint,westHeight} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
+import {aprons} from './aprons.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
 import {walls201} from './university201.js'
@@ -68,7 +69,7 @@ export class Grounds{
   prepareVillage(data)
   this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
-  this.landings=new Map()
+  this.landings=new Map();this.drives=[]
   for(let [x,z,a,w] of data.ramps||[])index(this.landings,x-2,z-2,x+2,z+2,[x,z,cos(a),sin(a),w])
   reserveDiagonal(this,(x,z,k)=>index(this.landings,x-3.9,z-3.9,x+3.9,z+3.9,k))
   for(let pair of data.s){
@@ -168,6 +169,7 @@ export class Grounds{
   // Active tracks are protected along their whole length except for the Churchill crossing.
   circleFurniture(this)
   railWalls(this)
+  aprons(this,(x,z,r,k)=>index(this.landings,x-r,z-r,x+r,z+r,k))
  }
  clearFurnitureBeds(data,register=false){
   const s=data.shrub

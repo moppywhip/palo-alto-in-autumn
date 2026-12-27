@@ -1,0 +1,54 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {apron,connection,grade} from '../src/aprons.js'
+import {Batch,inside,projectToSegment,bounds} from '../src/mesh.js'
+import {World} from '../src/world.js'
+import {onRamp} from '../src/crosswalk.js'
+const d=JSON.parse(readFileSync('geo/world.json')),world=new World(d,null),nav=world.nav
+const {abs,hypot}=Math
+const served=nav.drives.filter(a=>connection(a.drive)),shared=nav.aprons.filter(k=>k[9])
+assert(served.length>.85*nav.drives.length)
+assert(shared.length>40)
+let stepped=0
+const curb=nav.curbCuts.flat().map(p=>[p,...bounds(p)])
+const grass=nav.groundCuts.flat().filter(p=>p[0]===0).map(p=>[p,...bounds(p[1])])
+const near=(x,z,r)=>([,a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r
+const b=new Batch()
+for(let k of nav.aprons){
+ let [x,z,u,v,w,len,taper,id]=k
+ let point=(a,t)=>[x+a*u-t*v,z+a*v+t*u]
+ assert(abs(u*u+v*v-1)<1e-9)
+ assert(len>1.08&&len<2.4)
+ assert(grade(k,w+.01,len/2)===null)
+ const earth=grass.filter(near(x,z,w+len)),rim=curb.filter(near(x,z,w+.01))
+ for(let a of [-w+.012,-w+.164,-w+taper,-.976,0,.976,w-taper,w-.164,w-.012]){
+  let [i,j]=point(a,0)
+  for(let [p] of rim)for(let t=2;t<p.length;t+=2){
+   const [I,J]=projectToSegment(i,j,p[t-2],p[t-1],p[t],p[t+1])
+   assert(hypot(i-I,j-J)>.009,'high curb at '+id)
+  }
+  let last=0
+  for(let t=-.08;t<len;t+=.11){
+   const [X,Z]=point(a,t),y=grade(k,a,t)
+   assert(abs(onRamp(k,X,Z)-y)<1e-6)
+   assert(y>=last-.00001&&y<=.141)
+   assert(abs(nav.height(X,Z)-y)<1e-6)
+   assert(abs(nav.floor({x:X,z:Z})-y)<1e-6,'floor discrepancy at '+id)
+   assert(nav.acrossLanding(X,Z,0))
+   if(t>.11&&y<.106)for(let [p]of earth)assert(!inside(X,Z,p[1])||p.slice(2).some(h=>inside(X,Z,h)),'grass over apron at '+id)
+   stepped++
+   last=y
+  }
+ }
+ for(let level=0;level<3;level++){
+  b.vi=b.ii=0;apron(b,k,level)
+  assert(b.vi>=30&&b.ii%3===0)
+  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
+  for(let i=0;i<b.vi;i++)assert(b.n[i*4+1]>=0,'inverted face at '+id)
+ }
+}
+const double=nav.aprons.find(p=>p[7]===50616)
+assert(double&&abs(double[0]-47.609)<.08&&abs(double[1]-848.98)<.08)
+assert(double[4]-double[6]>2.418)
+console.log({slopes:nav.aprons.length,shared:shared.length,driveways:served.length,stepped})
+

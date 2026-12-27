@@ -1,5 +1,6 @@
 // Planting and boundary lines are clipped against setbacks, paths, drives,
 // trees and adjacent buildings in geo/yards.py.
+import {connection} from './aprons.js'
 import {unit,up} from './mesh.js'
 import {M,atan2,cos,sin,min,max,round,ceil,hypot,rng,tint} from './palette.js'
 import {bush,tuft,greens,blooms,fence,gardenTree} from './garden.js'
@@ -107,8 +108,8 @@ function path(f,spec,o,r,l){
 }
 const floorCount=x=>Math.floor(x/1.47)
 function driveway(a,l,r){
- let {f,drive,ds,depth}=a,[x,d]=drive,D=d+ds-.183
- if(D<2.236)return
+ let {f,drive,ds,depth}=a,[x,d]=drive,cut=connection(drive),D=d+ds-(cut||.183)
+ if(D<(cut?.22:2.236))return
  let c=r.pick([0xbba98e,0xb7aa9a,0xb7aea2,0xb0a392,0xb4b1a8])
  let type=r()<.26?M.GRAVEL:M.CONCRETE
  let w=r.b(2.613,2.845),q=f.sub(x,D*.5-d)
@@ -116,10 +117,10 @@ function driveway(a,l,r){
  if(!split)q.flat(0,.136,0,w,D,c,type)
  for(let s of [-1,1]){
   if(split)q.flat(s*.842,.137,0,.621,D,c,M.CONCRETE)
-  if(l===2&&type!==M.GRAVEL)q.flat(s*.805,.1371,0,.371,D,tint(c,.955),type)
+  if(l===2&&type!==M.GRAVEL)q.flat(s*.805,.13785,0,.371,D,tint(c,.955),type)
  }
  // A short apron from the walking strip out across the planted verge.
- if(ds-depth>1.934){
+ if(!cut&&ds-depth>1.934){
   f.flat(x,.138,ds-.949,w+.213,1.735,c,M.CONCRETE)
   f.flat(x,.15,ds-.161,w+.537,.257,tint(c,.953),M.CONCRETE)
  }
@@ -135,6 +136,7 @@ export function frontGarden(a,o,l,nav){
  let [,,plot,foot,edges,ornaments]=site||[]
  let r=rng(311.784*id+73)
  if(nav){
+  if(drive&&a.ds+drive[1]>2.46)nav.drives?.push(a)
   if(edges)for(let [kind,x,z,X,Z] of edges){
    if(kind>=7)continue
    let [u,,v]=f.p(x,0,z),[h,,k]=f.p(X,0,Z)

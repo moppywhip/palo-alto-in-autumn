@@ -51,6 +51,12 @@ function arrangeParked(world){
   nav.rect(q,0,0,L-.125,W-.047,.095)
   all.push([q.x,q.z,q.a,model,choice(r,model),.136])
  }
+ // Two-bay drives need clearance at both edges of the low curb.
+ for(let [x,z,u,v,w]of nav.aprons)if(w>2)for(let s of [-1,1]){
+  let a=x+s*u*(w-1.46),b=z+s*v*(w-1.46),key=zone(a,b)
+  if(!entries.has(key))entries.set(key,[])
+  entries.get(key).push([a,b])
+ }
  world.garaged=all.length
  // Three bays on the former service station forecourt at 799 Alma.
  for(let [x,z,a,model,paint] of [[-140,398,.016,1,0x913022],[-140,402,-.031,2,0xe6e1da],[-153,393,-pi*.5+.014,6,0x3c4a56]]){

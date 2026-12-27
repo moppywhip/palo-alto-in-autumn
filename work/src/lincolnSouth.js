@@ -1,7 +1,7 @@
-import {cart} from './eastHomeParts.js'
 // 1101 Emerson as seen from Lincoln and the Emerson crosswalk. The lower
 // row of casements follows the porch and its clipped outside corner.
 // Materials and trellis details refer to the alterations visible in 2010.
+import {cart} from './eastHomeParts.js'
 import {lincolnRoofs} from '../geo/lincoln.js'
 import {Frame,unit} from './mesh.js'
 import {M,pi,cos,sin,abs,hypot,min,max,round,atan2,rng,tint,blend} from './palette.js'
@@ -22,6 +22,8 @@ export function lincolnSouth(data){
   if(t[0]===25.59&&t[1]===849.45)t.splice(0,9,19.884,849.652,3,14.614,7.551,.819,3,0,[16,284,64,137,76,45,-84])
   if(t[0]===35.8&&t[1]===849.7)t.splice(0,10,34.953,849.649,10,4.326,1.813,.132,0,0,[10,3,-24,73,11,19,33])
  }
+ // Slender street sapling by the two carts, alongside the agapanthus.
+ data.t.push([43.885,849.685,1,4.678,1.294,.092,0,0,[1,13,4,96,-79,-28,64]])
  if(!data.shrub)return
  const remains=[]
  for(let j=0;j<data.shrub.length;j+=3){
@@ -298,7 +300,7 @@ function garden1101(f,l,nav){
  // the crosswalk, the brick driveway and the two curb ramps stay clear.
  if(l===2){
   for(let i=0;i<48;i++){
-   let x=r.b(21.001,42.331),z=r.b(849.353,850.106)
+   let x=r.b(21.001,44.611),z=r.b(849.353,850.106)
    if(x>27.53&&x<31.289||x<25.42&&r()<.53)continue
    strapLeaves(f,x,.134,z,r.b(.721,1.179),r.b(.461,.922),r.pick([0x2e552d,0x3b5e29,0x51702e,0x607830]),r)
   }
@@ -319,31 +321,46 @@ function sideShed(b,row,l,nav){
 }
 function twoCar(b,row,l,nav){
  if(nav)return
- const straw=0xe3cf9d,wheat=0xb29d70,trim=0xf2ddaf
- const [s,p,e,n]=shell(b,50616,l,straw,wheat,0x806d5c,.202,M.CLAP)
+ const straw=0xcaba98,wheat=0xab9c81,trim=0xeee4cb
+ const [s,p,e,n]=shell(b,50616,l,straw,wheat,0x655c50,.202,M.CLAP)
  const f=new Frame(b,47.608,855.639,pi)
- f.flat(0,.124,2.166,5.73,5.828,0xa27d60,M.BRICKWALK)
- f.flat(0,.131,6.12,5.838,1.591,0xaf9d7c,M.CONCRETE)
- barge(f.sub(0,.009),6.839,2.541,1.269,wheat,l)
- n.box(0,1.262,.095,5.138,2.265,.176,0xbca777,M.PLANK)
+ f.flat(0,.133,2.166,5.786,5.828,0x987160,M.BRICKWALK)
+ // The brick drive joins the sidewalk. The apron in front is cut
+ // directly into the concrete curb, in aprons.js.
+ for(let x of [-2.846,2.846])f.flat(x,.135,2.186,.097,5.839,0x81594e,M.BRICKWALK)
+ barge(f.sub(-.052,.009),6.839,2.541,1.269,trim,l)
+ // Smooth flush overhead door. Fine horizontal breaks catch the sun
+ // under the lintel. The dark rubber shoe follows the brick paving.
+ n.box(-.014,1.291,.049,4.993,2.309,.089,0x675e50,M.MATTE,31)
+ n.box(-.014,1.289,.106,4.906,2.246,.047,0xbaaf96,M.METAL,31)
+ n.box(-.014,.161,.131,4.922,.038,.024,0x514d40,M.MATTE,31)
  for(let k of [-1,1]){
-  n.box(k*2.651,1.291,.112,.229,2.303,.287,trim,M.PLANK)
-  n.box(k*2.867,1.93,.115,.138,.347,.111,grain,M.METAL)
-  if(l)n.box(k*2.867,1.939,.184,.102,.262,.056,0xfce5ac,M.GLOW)
+  n.box(k*2.516-.014,1.323,.112,.137,2.402,.223,trim,M.PLANK,31)
+  n.box(k*2.951,1.333,.079,.116,2.397,.161,0xcfc6ae,M.PLANK,31)
+  if(!l)continue
+  n.box(k*2.445-.014,1.306,.169,.026,2.284,.054,wheat,M.METAL,31)
+  n.box(k*2.756,2.033,.075,.106,.225,.093,0x645747,M.METAL,31)
+  n.box(k*2.756,2.043,.146,.093,.164,.081,0xcfc1a8,M.GLASS)
+  n.box(k*2.756,2.139,.14,.141,.044,.139,0x514d43,M.METAL)
+  n.box(k*2.756,1.946,.144,.118,.022,.104,0x787064,M.METAL)
  }
+ n.box(-.014,2.497,.126,5.188,.119,.238,trim,M.PLANK)
  if(!l)return
- n.box(0,2.453,.127,5.619,.121,.253,trim,M.PLANK)
- n.box(0,2.563,.118,5.854,.091,.294,0xedd3a3,M.PLANK)
- for(let j=0;j<5;j++){
-  let y=.373+.441*j
-  n.box(0,y,.189,5.146,.427,.025,0xd8c693,M.PLANK)
-  for(let i=0;i<8;i++){
-   let x=(i-3.5)*.638
-   n.box(x,y,.209,.56,.345,.026,0xbcaa84,M.PLANK)
-   n.box(x,y,.225,.527,.309,.023,0xdecf9e,M.PLANK)
-  }
+ n.box(-.014,2.561,.13,5.266,.044,.268,0xf3e9d0,M.PLANK)
+ for(let j=1;j<4;j++){
+  let y=.166+.5615*j
+  n.front(-.014,y,.131,4.885,.008,0x968a76,M.METAL)
+  n.front(-.014,y+.007,.132,4.885,.005,0xd3c5a7,M.METAL)
  }
- for(let i=0;i<5;i++)f.box(0,2.937+i*.083,.014,.609-i*.042,.062,.063,0x93754d,M.PLANK)
+ for(let x of [-2.293,2.293]){
+  n.box(x,2.367,.181,.048,.122,.056,0xc3af90,M.PLANK)
+  n.beam([x,2.305,.166],[x,2.45,.242],.049,.063,0xc9b695,M.PLANK)
+ }
+ if(l===2){
+  n.box(.019,.435,.164,.192,.026,.048,0x9f9482,M.METAL)
+  for(let s of [-1,1])n.box(.019+s*.077,.431,.146,.028,.039,.043,0x7f7568,M.METAL)
+  for(let k=0;k<7;k++)n.box(-2.77,1.289+.015*k,.05,.089,.01,.044,0x7d7466,M.METAL)
+ }
  sash(s,0,1.618,.017,1.779,.843,2,wheat,l,3)
 }
 
