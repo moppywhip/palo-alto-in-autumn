@@ -15,6 +15,7 @@ import {pacWalls} from './palyArts.js'
 import {mediaWalls} from './mediaArts.js'
 import {oneHundred,academic,academics} from './palyClass.js'
 import {campus,onCampus} from './schoolFrame.js'
+import {wholeWalls} from './wholeFoodsPlan.js'
 import {marketWalls} from './groceryPlan.js'
 import {mallBuildings,villageWalls,villagePolygon,prepareVillage,inVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
@@ -95,6 +96,8 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(id===59393){wholeWalls(this);continue}
+   if(id===51709)continue // Covered tables in the same site plan.
    if(commerceWalls(this,rec))continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue

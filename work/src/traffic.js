@@ -90,6 +90,9 @@ function arrangeParked(world){
   if(x>632&&x<640&&z>50.25-L*.5&&z<61.45+L*.5)return false
   // Keep the El Prado cellar garage on Cowper clear, including the flares.
   if(x>506&&x<511.6&&z>32.6&&z<42.1)return false
+  // Homer grocery crossing and the parking entrances on all three streets.
+  if(z>417&&z<429&&x> -31.95&&x< -22.36||z>426&&z<429&&x> -59&&x< -31.9||
+     x> -82&&x< -77&&z>461&&z<472||x> -9&&x< -2&&z>504&&z<521)return false
   if(x< -612||z< -386||z>1501||x>923)return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
   if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false

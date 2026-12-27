@@ -1,0 +1,15 @@
+# Whole Foods Market and the Homer crossing
+
+The address is [774 Emerson Street, Palo Alto](https://www.wholefoodsmarket.com/stores/paloalto). The local store dates its opening to 1989 in its [2012 city submission](https://www.cityofpaloalto.org/files/assets/public/agendas-minutes-reports/reports/city-manager-reports-cmrs/year-archive/2012/id-2734.pdf#page=2). The parking is on the far side of Homer. Street names and lot edges follow the city survey in this project. Research checked December 27, 2026.
+
+### Parking at 160 Homer, High and 840 Emerson
+
+The [March 21, 2022 City Council packet](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/public-comment/20220321-cc.pdf#page=44) identifies four connected parcels reserved for Whole Foods. Its [view looking back at the store](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/public-comment/20220321-cc.pdf#page=45) shows the Homer entrance, the small corrugated-roof dining shelter, the tables and green pickup markers. [Page 46](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/public-comment/20220321-cc.pdf#page=46) shows three accessible bays by the Emerson hedge. [Page 47](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/public-comment/20220321-cc.pdf#page=47) gives the scale of the narrow connection to High Street, double-arm lamps and planting islands.
+
+I matched the arrangement to the [Santa Clara County 2025 orthophoto](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer/exportImage?bbox=-13598848.708784718%2C4500752.709621038%2C-13598527.25104417%2C4501058.057956776&bboxSR=3857&imageSR=3857&size=2803%2C2663&format=jpg&compressionQuality=94&f=image) and measured the shelter above the tables and the small crowns in the central parking strip from the project's USGS point cloud. The first two banks have the strong diagonal seen in the aerial. The High connector has a short transverse row. The southern banks face onto the one-way loop off Emerson. Individual stall lines, arrows, sign wording, shrub and tree varieties, vehicles and people are interpreted. The modeled 75 stalls and 53 parked cars describe one game scene.
+
+### Pedestrian connection
+
+The [South of Forest coordinated plan](https://www.cityofpaloalto.org/files/assets/public/planning-amp-development-services/file-migration/current-planning/forms-and-guidelines/south-of-forest-coordinated-area-plan-phase-1.pdf#page=165) discusses the existing midblock crossing. The county aerial and LiDAR intensity both show the nine painted bars quite clearly. They sit across Homer roughly 27.1 m west of Emerson, offset from the store arch. The model has matched landings on both sides of this crossing and four distinct driveway cuts. Ramp slopes, tactile markings and pedestrian sign positions are estimated. The main walk from this parking area leads to the store entrance along the Homer sidewalk.
+
+The original model uses geometry, text and procedural drawings. The source photographs and survey imagery are references and are not redistributed in the game.

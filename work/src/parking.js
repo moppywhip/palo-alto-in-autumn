@@ -104,6 +104,8 @@ export function parking(world,insert){
   insert(x,z,strip,[x,z,a,w],w*.51)
  }
  for(let [name,p] of data.lots||[]){
+  // Whole Foods pickup, loading and public bays follow the store plan.
+  if(p.length===32&&abs(p[0]+10.86)<.05&&abs(p[1]-465.95)<.05)continue
   // The parking polygon at Urban Lane covers the actual multilevel
   // structure. It has its own bay markings, lighting and parked cars.
   if(p.length===28&&abs(p[0]+283.73)<.05&&abs(p[1]-479.27)<.05)continue

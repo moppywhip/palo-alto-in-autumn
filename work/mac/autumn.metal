@@ -202,11 +202,12 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
 // glass and handle vertices rotate, even when emitted in different passes.
 inline bool hinged(float2 uv){return uv.y>2048.f&&abs(uv.x)>2048.f;}
 inline void swing(thread float3& p,thread float3& n,float2 uv,float4 eyeTime){
- // The two sliders in the market on Hummingbird Way. Encode the
- // sensor center, rather than moving vertices individually by distance.
+ // Each sliding pair shares one sensor. Hummingbird Way follows the
+ // rotated arcade. The two Emerson entrances are on perpendicular walls.
  if(uv.y>10240.f){
-  float2 centre=abs(uv)-10240.f;
-  float2 rail=float2(-.55303282f,.83315947f);
+  float tag=uv.y>18432.f?18432.f:uv.y>14336.f?14336.f:10240.f;
+  float2 centre=abs(uv)-tag;
+  float2 rail=tag==18432.f?float2(0,1):tag==14336.f?float2(1,0):float2(-.55303282f,.83315947f);
   float2 d=centre-eyeTime.xz;
   float t=1.f-smoothstep(1.328f,3.384f,length(d+rail*dot(rail,d)*.317f));
   p.xz+=sign(uv.x)*t*1.067f*rail;

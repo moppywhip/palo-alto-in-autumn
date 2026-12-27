@@ -160,6 +160,12 @@ export function aprons(nav,publish){
    if(k)connect(a,k)
   }
  }
+ // Surveyed commercial crossings can also span a paved sidewalk. Their
+ // calling plan has already cut every overlapping surface at the curb.
+ for(let k of city.surveyedAprons||[]){
+  made.push(k)
+  publish(k[0],k[1],k[4]+k[5]+.26,k)
+ }
  nav.aprons=made
  nav.curbCuts=strips.map(rows=>rows.flatMap(p=>split(p,cuts.get(p),false)))
  nav.groundCuts=land.map(rows=>rows.map(v=>notches.has(v[1])?[v[0],split(v[1],notches.get(v[1]),true)[0],...v.slice(2)]:v))

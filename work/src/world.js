@@ -8,6 +8,8 @@ import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
 import {roadside} from './villageCorner.js'
 import {villageLots} from './villageLots.js'
+import {prepareWhole} from './wholeFoodsPlan.js'
+import {wholeStock,wholeCars} from './wholeFoodsStock.js'
 import {marketStock} from './groceries.js'
 import {marketApproach} from './marketPorch.js'
 import {marketLife} from './villageLife.js'
@@ -50,6 +52,7 @@ export class World{
   heritageTrees(data)
   waverleyCorner(data)
   lincolnBlock(data)
+  prepareWhole(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)
@@ -107,7 +110,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
-  this.lotCars.push(...laneCars(),...eastCars(),...westCars())
+  this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars())
   athletics(this,insert)
   diamondEvents(this,insert)
   schoolLife(this,insert)
@@ -121,6 +124,7 @@ export class World{
   marketLife(this,insert)
   marketApproach(this,insert)
   marketStock(this,insert)
+  wholeStock(this,insert)
   this.life=new StreetLife(this)
   // Benches, bicycle racks and other surveyed fixtures are installed
   // after the plant obstacles. Leave their footprints free of low

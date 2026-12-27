@@ -1,4 +1,5 @@
 import {Frame,segment,edge} from './mesh.js'
+import {wholeShelter} from './wholeFoodsLot.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,canopy,silver,iron,paper,bronze} from './millwork.js'
@@ -214,7 +215,7 @@ export function wholeFoods(b,r,l){
  sign(v,0,1.819,.142,.485,.136,'FRESH',paper,'Georgia',650,3)
  for(let k=0;k<4;k++)v.disk((k%2-.5)*.174,1.479+.091*(k%2),.142,.102,.096,k%2?0xe69145:0xc9d157,M.MATTE)
 }
-export const homerMarkets={59393:wholeFoods,51675:taverna,64488:studioBlock}
+export const homerMarkets={51709:wholeShelter,59393:wholeFoods,51675:taverna,64488:studioBlock}
 export function homerWalls(g){
  tavernaWalls(g)
  const f=homer(null),e=emerson(null)
