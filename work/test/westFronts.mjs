@@ -38,6 +38,12 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['South edge of Lytton past 130',-163,-134.441,-91.161,-134.441],
+ ['130 main lobby',-124.921,-134.441,-124.921,-128.658],
+ ['130 and Abitare along Alma',-163.038,-133,-163.038,-55.08],
+ ['High Street from Lytton to the alley',-91.161,-130,-91.161,-92.301,-91.036,-90.14,-91.036,-56.174],
+ ['440 High',-91.04,-64.51,-92.94,-64.51],
+ ['Garage Q driveway',-91.04,-88.485,-101.552,-88.485],
  ['Alma at the Lytton Gateway',-163.078,-211.02,-163.078,-149.42],
  ['The retail walk to High',-163.078,-153.492,-94.115,-153.492],
  ['Darbar recessed doorway',-118.36,-153.492,-118.36,-156.07],

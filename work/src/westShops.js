@@ -30,7 +30,10 @@ import {alongHamilton,patrons115,footprint115} from './westAlmaCorner.js'
 import {garageR,Rwalls,carsR,Rgrade,guestsR} from './westLotR.js'
 import {gateway101,gatewaySeats,gatewayFoot,gatewayGrade} from './westGateway.js'
 import {lyttonNorth,lyttonTables,lyttonFoot,lyttonGrade} from './westLytton.js'
-export const westShops={...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {carsQ,heightQ} from './westLotQ.js'
+import {south130,seats130,measure130} from './west130.js'
+import {homesQ,measureQ,stairGrade} from './westAbitare.js'
+export const westShops={...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  steelWalls(g)
  machineWalls(g)
@@ -55,6 +58,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ seats130(dine,stand)
  lyttonTables(dine,stand)
  gatewaySeats(dine,stand)
  guestsR(dine,stand)
@@ -78,7 +82,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(lyttonFoot(g,r)||gatewayFoot(g,r)||Rwalls(g,r)||footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
+ if(measureQ(g,r)||measure130(g,r)||lyttonFoot(g,r)||gatewayFoot(g,r)||Rwalls(g,r)||footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
  if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true
@@ -87,11 +91,11 @@ export function westFootprint(g,r){
 
 // Parked level vehicles are already enclosed by the garage footprint.
 export function westCars(){
- return carsR()
+ return carsR().concat(carsQ())
 }
 
 
 export function westHeight(x,z){
- return Rgrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)
+ return Rgrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
 }
 

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {homesQ} from '../src/westAbitare.js'
+import {south130} from '../src/west130.js'
 import {garageR} from '../src/westLotR.js'
 import {Batch} from '../src/mesh.js'
 import {World} from '../src/world.js'
@@ -12,7 +14,7 @@ const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null)
 // The north paseo and the passage between the offset entrances go
 // between paved streets. Clearance needs to hold in both directions,
 // including beneath the beam, purple projecting sign and turn lights.
-const routes=[
+let routes=[
  [-163.18,58.661,-91.79,58.661],
  [-163.18,56.66,-163.18,87.67],
  [-91.963,56.71,-91.963,87.67],
@@ -24,7 +26,7 @@ const routes=[
  [-96.302,79.268,-96.302,81.831],
  [-96.302,81.831,-91.761,81.831]
 ]
-const cars=westCars().filter(([x,z])=>x>-162&&x<-92&&z>59&&z<88)
+let cars=westCars().filter(([x,z])=>x>-162&&x<-92&&z>59&&z<88)
 assert(cars.length>18)
 const levels=new Set()
 for(let [x,z,a,t,c,h] of cars){
@@ -113,7 +115,34 @@ function check(batch,id,l){
 }
 setPrinter(()=>[0,0,1,1])
 let batch=new Batch(8000)
-for(const [id,make] of Object.entries(garageR)){
+const structures=[garageR,south130]
+let totalCars=0
+for(const group of structures){
+ if(group===south130){
+  cars=westCars().filter(([x,z])=>x> -124&&x< -93&&z< -88&&z> -129)
+  assert(cars.length>=12)
+  for(let [x,z,a,t,c,h] of cars){
+   assert(g.inside(x,z),'Outside Q at '+[x,z,h])
+   assert(world.lotCars.some(v=>v[0]===x&&v[1]===z&&v[5]===h))
+   if(h<1)assert.equal(g.floor({x,z}),h-.004)
+   assert(cars.every(([X,Z,,,,H])=>x===X&&z===Z||Math.abs(h-H)>2.64||Math.hypot(x-X,z-Z)>2.22))
+   levels.add(h)
+  }
+  routes=[
+   [-124.921,-134,-124.921,-128.658],
+   [-101.648,-90.214,-91.186,-90.214],
+   [-101.648,-127.172,-101.648,-90.214],
+   [-114.949,-127.172,-101.648,-127.172],
+   [-114.949,-127.172,-114.949,-91.136]
+  ]
+  for(let [x,z,X,Z]of routes)for(let i=0;i<=235;i++){
+   const a=x+(X-x)*i/235,b=z+(Z-z)*i/235
+   assert(!g.inside(a,b)&&!g.occupied(a,b,.291),'Blocked Q at '+[a,b])
+   samples++
+  }
+ }
+ totalCars+=cars.length
+ for(const [id,make] of Object.entries(group)){
  const record=data.b.find(r=>r[0]===+id)
  assert(record,'Building id absent '+id)
  for(let l=0;l<=2;l++){
@@ -123,6 +152,38 @@ for(const [id,make] of Object.entries(garageR)){
   checkCars(batch,id,l)
  }
 }
-console.log('Checked',samples,'walking samples and',triangles,'triangles and',cars.length,'vehicles on',levels.size,'decks')
+}
+console.log('Checked',samples,'walking samples and',triangles,'triangles and',totalCars,'vehicles on',levels.size,'decks')
 
+
+
+// Both curved Abitare flights must be climbable to the gate without
+// passing through the projecting apartment bays or the bridge slab.
+const record=data.b.find(r=>r[0]===67644)
+const basement=new Batch(8000)
+homesQ[67644](basement,record,2)
+for(let side of [0,1])for(let dir of [1,-1]){
+ let p,last
+ for(let j=0;j<=132;j++){
+  const u=-.363+7.031*(dir>0?j/132:1-j/132),t=Math.max(0,Math.min(1,u/6.184))
+  const x=side?-93.465-u:-161.145+u,z=side?-72.065-1.489*t*t+.349*t:-75.406+.32*t
+  if(!p)p={x,z}
+  g.move(p,x-p.x,z-p.z)
+  assert(Math.hypot(x-p.x,z-p.z)<.006,'Stair deflection at '+[x,z,p.x,p.z])
+  const y=g.floor(p)
+  if(last!==undefined)assert(Math.abs(y-last)<.179,'Stair step at '+[x,z,y,last])
+  if(t===1)assert(y>3)
+  last=y
+  if(dir===1&&j%3===0){
+   const {v,i,ii}=basement
+   for(let k=0;k<ii;k+=3){
+    const a=5*i[k],b=5*i[k+1],c=5*i[k+2]
+    if(Math.min(v[a],v[b],v[c])>x+.216||Math.max(v[a],v[b],v[c])<x-.216||Math.min(v[a+2],v[b+2],v[c+2])>z+.216||Math.max(v[a+2],v[b+2],v[c+2])<z-.216)continue
+    const tri=[a,b,c].map(j=>[v[j],v[j+1],v[j+2]])
+    assert(!clipped(tri,x,z,x,z,y+.213,1.712),'Stair clash at '+[x,z,y]+' with '+tri.join(' / '))
+   }
+  }
+ }
+}
+console.log('Both Abitare stairs checked through the curved flights')
 
