@@ -14,7 +14,7 @@ import {mediaWalls} from './mediaArts.js'
 import {oneHundred,academic,academics} from './palyClass.js'
 import {campus,onCampus} from './schoolFrame.js'
 import {marketWalls} from './groceryPlan.js'
-import {mallBuildings,villageWalls,villagePolygon,prepareVillage} from './villagePlan.js'
+import {mallBuildings,villageWalls,villagePolygon,prepareVillage,inVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
 import {creameryWalls} from './fountain.js'
 import {walls150} from './university150.js'
@@ -346,13 +346,25 @@ export class Grounds{
  }
 }
 export function district(x,z){
- if(x<-209&&z>max(764,1043+x*.69)&&z<1394&&x>-584)return 'Paly'
- if(x<-263&&z>491&&z<774)return 'Town & Country'
- if(x<-188&&z<145&&z>-190)return 'Caltrain'
- if(x<-183&&z<411)return 'Stanford'
- if(z>544&&z<1215&&x>109&&x<537)return 'Professorville'
- if(x>523&&z>543)return 'Old Palo Alto'
- if(z>489&&x<114)return 'South of Forest'
- if(x>521||z<-183)return 'Crescent Park'
+ // Neighborhood names are wayfinding cues. Follow the cross streets
+ // rather than cutting straight through the shopping center and its lots.
+ const embarcadero=x<-302?1019+.627*x:x<-78?1023+.64*x:x<10?1008.5+.454*x:1006.8+.623*x
+ if(x<-173){
+  const camino=-387.7-.1538*z
+  if(inVillage(x,z)||x< -204&&x>camino&&z>embarcadero-29&&z<embarcadero)
+   return 'Town & Country'
+  if(x<camino)return z<-130?'Stanford Shopping Center':'Stanford'
+  if(z>=embarcadero&&x< -198&&z<1404)return 'Paly'
+  if(z>1404&&x< -198)return 'Southgate'
+  if(x> -244&&z> -191&&z<167)return 'Caltrain'
+  if(x> -203&&Math.abs(z-embarcadero)>18)return 'Alma Street'
+  return 'El Camino Real'
+ }
+ if(x>854.55)return z<563.2?'Crescent Park':'Community Center'
+ if(z>=embarcadero)return 'Old Palo Alto'
+ if(z>=700&&x>=0&&x<=512.2)return 'Professorville'
+ if(x<85.4&&z>282.56&&z<703.29)return 'South of Forest'
+ if(z< -149)return 'Downtown North'
+ if(z>282.56)return 'University South'
  return 'Downtown Palo Alto'
 }
