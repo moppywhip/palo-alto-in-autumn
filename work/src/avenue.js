@@ -1,6 +1,7 @@
 import {Frame,segment} from './mesh.js'
 import {M,abs,cos,sin,pi,TAU,rng,tint,min,max,round,floor} from './palette.js'
 import {bush,greens,tuft} from './garden.js'
+import {strapLeaves} from './straps.js'
 import {bench} from './props.js'
 import {pic} from './atlas.js'
 
@@ -152,7 +153,7 @@ function corner(b,v,l){
   for(let j=0;j<7;j++){
    let u=3.02*s+.507*cos(j*TAU/7),w=.11+.435*sin(j*TAU/7)
    bush(f,u,.345,w,.284,r.b(.271,.685),r.pick(greens),r,l,j%6?0:0xf9d46e)
-   if(l===2)tuft(f,u,.337,w,.627,r.b(.619,.991),0x918442,r)
+   if(l===2)strapLeaves(f,u,.357,w,.48,r.b(.369,.735),0x918442,r)
   }
  }
  if(l){
@@ -180,7 +181,8 @@ function pocket(b,v,level){
  for(let j=0;j<(level===2?11:4);j++){
   let a=j*2.4
   let u=.476*cos(a),v=.94+.527*sin(a)
-  tuft(f,u,.171,v,r.b(.416,.642),r.b(.448,.876),r.pick([0x73772d,0x678348,0xa98d43,0x688156]),r)
+  if(level===2)strapLeaves(f,u,.196,v,r.b(.406,.547),r.b(.481,.902),r.pick([0x787b38,0x5c7838,0x858b4d,0x6c813a]),r)
+  else tuft(f,u,.171,v,r.b(.416,.642),r.b(.448,.876),r.pick([0x73772d,0x678348,0xa98d43,0x688156]),r)
  }
 }
 export const twoSeats=(x,z)=>abs(x)<35||rng(x+z)()>.378

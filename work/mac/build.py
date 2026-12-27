@@ -19,12 +19,12 @@ def stage(rebake):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
   run('node','mac/print.mjs')
  if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
- for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp'))+list(Path('assets/pbr').glob('ph??.jpg')):
+ for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp'))+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
   if file.suffix=='.metal':
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Skylight','Surface','Daylight','Film']:
+   for module in ['Gallery','Skylight','Surface','Daylight','Film','Foliage']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)

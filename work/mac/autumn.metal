@@ -54,7 +54,8 @@ float noise(float2 p){
  float2 x=floor(p),f=fract(p);f=f*f*(3-2*f);
  return mix(mix(hash(x),hash(x+float2(1,0)),f.x),mix(hash(x+float2(0,1)),hash(x+1),f.x),f.y);
 }
-inline bool leaf(int m){return m>=25&&m<=32;}
+#include "Foliage.metal"
+inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
@@ -113,13 +114,18 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
  p+=s.center.xyz;
 }
 inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
- if(leaf(m)){
+ if(m>=25&&m<=32){
   float t=f.eyeTime.w*.85f;
   float phase=dot(p.xz,float2(.52,.32))+p.y*.54f;
   float off=sin(t+phase)*.115f+sin(2.31f*t+phase*2.2f)*.055f+sin(t*4.1f+phase*4.f)*.024f;
   float str=clamp(p.y*.066f,.12f,1.f)*(.54f+.46f*uv.y)*f.mood.w;
   p.xz+=float2(off,off*.36f)*str;
   p.y+=.034f*cos(phase*3.f+t*2.67f)*str;
+ }
+ if(m==126){
+  float angle=dot(p.xz,float2(.443,.912))+f.eyeTime.w*1.76f;
+  float flutter=sin(angle)*.025f+.008f*sin(angle*2.9f+uv.x*.193f);
+  p.xz+=flutter*float2(.944,.473)*uv.y*uv.y*f.mood.w;
  }
  if(m==49){
   float t=f.eyeTime.w;
@@ -163,8 +169,18 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
  rustle(p,a.uv,m,f);
+ float3 flutter=0;
+ if(ob.spin.w==1.f&&(blade(m)||m==125)){
+  float3 rest=p;
+  p+=canopyShift(p,a.uv,m,f.eyeTime.w,f.mood.w);
+  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.eyeTime.w-f.shake.w,f.mood.w));
+ }
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
  o.drift=half2(0);
+ if(ob.spin.w==1.f&&blade(m)&&f.shake.w>0.f){
+  float4 now=f.previous*float4(p,1),before=now-f.previous*float4(p-flutter,1);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }
  if(ob.spin.w>=2.f&&f.shake.w>.00001f){
   float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
   if(ob.spin.w==3.f)travel=ob.flex.xyz*f.shake.w;
@@ -185,7 +201,9 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
  if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
- if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
+ if(blade(m)){
+  if(maps.sample(botanic,imageUV(i.uv),bladeLayer(m)).a<.339h)discard_fragment();
+ }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
 }
 
 float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth,texture2d<half> stores){
@@ -218,6 +236,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
  float4 pigment=float4(1);
+ float scatter=0.f;
  if(m>=69&&m<=72){
   float u=fmod(f.eyeTime.w+(m>=71?18.f:0.f),36.f);
   bool walk=u<10.f;
@@ -230,6 +249,12 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float pen=1-smoothstep(.52f,.998f,cut);
   base=float3(.333,.329,.35)*float3(maps.sample(tile,p.xz/6.2f,2).rgb)*1.257f;
   base*=1.f-.682f*pen;
+ }else if(blade(m)){
+  int layer=bladeLayer(m);
+  half4 paint=maps.sample(botanic,uv,layer);
+  float cut=.367f+.244f*(dither(i.position.xy+f.shake.z*11.f)-.5f);
+  if(float(paint.a)<cut)discard_fragment();
+  base=leafSkin(maps,layer,uv,p,f.eyeTime.xyz,n,base,unpremul(paint),scatter);
  }else if(mask(m)){
   half4 paint=maps.sample(tile,uv,m);
   float threshold=m==47?.415f:(m>=33?.306f:.218f);
@@ -508,7 +533,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,scans,arm,f.eyeTime.xyz);
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
- o.shape=half4(half3(n),half(float(m)+.5f*roughness));o.motion=i.drift;
+ o.shape=half4(half3(n),half(float(m)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
  return o;
 }
 
@@ -652,7 +677,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float trans=pow(saturate(dot(-eye,f.sun.xyz)),4.45f);
   float3 sky=f.sky.rgb*mix(.549f,1.f,height)*float3(1.02,1,.95);
   float3 spill=f.day.rgb*(.39f+.65f*ndotl+.64f*trans+.261f*max(-incidence,0.f))*(shade*.891f+.109f);
-  float local=(m>=32)?.281f:1.f;
+  float local=blade(m)?smoothstep(.32f,1.1f,p.y):m>=32?.281f:1.f;
   ambient=mix(ambient,sky*ao*ao,local);
   direct=mix(direct,spill*ao,local);
   base*=1.f+.18f*trans;
@@ -965,7 +990,20 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
-  if(f.film.w>2.5f&&fract(info.w)>.01f){
+  if(blade(m)){
+   // Subsurface transmission and a waxy lobe on the sunlit face. The
+   // fractional part of the material ID stores thickness on a blade.
+   float light=saturate(dot(n,f.sun.xyz)),back=saturate(dot(-n,f.sun.xyz));
+   float thin=fract(info.w)*2.f;
+   float forward=pow(saturate(dot(dir,f.sun.xyz)),6.f);
+   float gloss=pow(saturate(dot(n,normalize(f.sun.xyz-dir))),27.f);
+   float3 wrapped=toLinear(base)*ao;
+   float3 pigment=wrapped*f.day.rgb;
+   float response=(.61f*(1.f-light)+.19f*light+back*.38f);
+   float3 transmission=pigment*(thin*(response+1.214f*forward)*shadow);
+   float3 reflection=(.025f+.16f*gloss)*f.day.rgb*light*shadow;
+   shade=shade*mix(.938f,.843f,smoothstep(.35f,1.f,p.y))+transmission*smoothstep(.36f,1.097f,p.y)+reflection;
+  }else if(f.film.w>2.5f&&fract(info.w)>.01f){
    float roughness=fract(info.w)*2.f;
    float3 incident=mix(f.sky.rgb,gi.rgb,gi.w);
    float3 shine=microfacet(n,-dir,base,roughness,shadow,incident,f,m);
@@ -1035,7 +1073,9 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  texture2d<half> past [[texture(1)]],texture2d<half,access::read> velocity [[texture(2)]],
  texture2d<half,access::write> out [[texture(3)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
- float2 motion=float2(velocity.read(k).xy);
+ // The history is on a stable pixel grid. A subpixel jitter is a
+ // sample offset, not motion of the tree, a telephone wire or a sign.
+ float2 motion=float2(velocity.read(k).xy)+f.texels.zw;
  float2 sample=uv+motion;
  float4 c=float4(now.sample(pointClamp,uv));
  if(f.film.z<.5f||any(abs(sample-.5f)>.5f)){out.write(half4(c),k);return;}
@@ -1043,18 +1083,29 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  if(f.film.w>2.5f)h.xyz=historySample(past,sample,f);
  float3 m=0,dev=0;
  float3 hi=0,lo=10;
+ float3 reconstructed=0;
+ float total=0;
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
   float3 v=compress(float3(now.sample(pointClamp,uv+float2(i,j)*f.viewRect.zw).rgb));
   m+=v;dev+=v*v;hi=max(hi,v);lo=min(lo,v);
+  float2 delta=float2(i,j)-f.shake.xy*f.viewRect.xy;
+  float weight=exp2(-4.838f*dot(delta,delta));
+  reconstructed+=v*weight;total+=weight;
  }
  m*=1.f/9.f;dev=sqrt(max(dev*(1.f/9.f)-m*m,0.f)+.00001f);
  float3 present=compress(c.rgb),prior=compress(h.rgb);
- float3 lower=max(lo,m-1.49f*dev),upper=min(hi,m+1.49f*dev);
- float3 clamped=clamp(prior,lower,upper);
  float speed=length(motion*f.viewRect.xy);
+ float movement=smoothstep(.031f,.964f,speed);
  float err=abs(h.w-c.w)/(.086f+.055f*c.w);
- float factor=.89f-.096f*smoothstep(1.f,15.f,speed)-.384f*smoothstep(.64f,2.5f,err);
- if(f.film.w>2.5f)factor-=.064f+.226f*smoothstep(.275f,2.f,err);
+ // A sub-pixel stem against the sky has two legitimate depths. Avoid
+ // throwing away the whole history on every alternating coverage sample.
+ float margin=mix(2.432f,1.467f,movement);
+ float envelope=mix(.026f,.002f,movement);
+ float3 lower=max(lo,m-margin*dev)-envelope,upper=min(hi,m+margin*dev)+envelope;
+ float3 clamped=clamp(prior,lower,upper);
+ float factor=mix(.939f,.858f,movement)-.079f*smoothstep(1.f,15.f,speed)
+  -movement*.418f*smoothstep(.45f,2.61f,err);
+ present=mix(present,reconstructed/total,.71f+.23f*movement);
  float3 o=uncompress(mix(present,clamped,factor));
  out.write(half4(half3(o),half(c.w)),k);
 }

@@ -146,7 +146,7 @@ struct Art{
  void setup(GPU d,Queue q,NSString* folder){
   dev=d;base=folder;
   auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:Color width:512 height:512 mipmapped:true];
-  desc.textureType=MTLTextureType2DArray;desc.arrayLength=48;desc.storageMode=Shared;desc.usage=MTLTextureUsageShaderRead;
+  desc.textureType=MTLTextureType2DArray;desc.arrayLength=100;desc.storageMode=Shared;desc.usage=MTLTextureUsageShaderRead;
   maps=[dev newTextureWithDescriptor:desc];maps.label=@"Materials";
   // The source set contains paired 2048² colour and tangent-normal
   // textures, plus a lower-frequency 1024² occlusion/roughness channel.
@@ -154,8 +154,13 @@ struct Art{
   scans=[dev newTextureWithDescriptor:desc];scans.label=@"Surface scans • Poly Haven";
   desc.width=desc.height=1024;desc.arrayLength=10;
   reflectance=[dev newTextureWithDescriptor:desc];reflectance.label=@"Occlusion and roughness";
-  dispatch_apply(82,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
-   if(i>=52){
+  dispatch_apply(134,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
+   if(i>=82){
+    int j=int(i-82);
+    auto src=path(this->base,[NSString stringWithFormat:@"ac%02d.webp",j]);
+    this->upload(load(src),this->maps,j+48);
+   }
+   else if(i>=52){
     int j=int(i-52);
     auto src=path(this->base,[NSString stringWithFormat:@"ph%02d.jpg",j]);
     if(j%3==2)this->upload(load(src),this->reflectance,j/3);

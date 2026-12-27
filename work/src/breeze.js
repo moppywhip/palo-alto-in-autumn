@@ -11,7 +11,7 @@ export function curl(shape,l){
   const u=i/n,v=j/n,a=u*2-1,d=v*2-1
   let y=.106*(a*a+.58*d*d)+.037*a*d
   let p=[a*.5,y,.54*d],normal=unit(-a*.39,1,-d*.232)
-  let k=b.vert(p,normal,0xfff4dc,shape===12?M.SINGLE:M.RED,u,v)
+  let k=b.vert(p,normal,0xfff4dc,shape===12?101:106,u,v)
   if(i&&j){b.idx(k-n-2,k-1,k);b.idx(k-n-2,k,k-n-1)}
  }
  return b
@@ -49,7 +49,7 @@ export class Breeze{
       if(side===2)v=mix(v,z-.84*Math.sign(z),.217)
       let height=clamp(h*a.b(.343,.693),4.15,9.74),fall=height*a.b(1.1,1.775),cycle=fall*a.b(1.188,2.183)
       list.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
-       width:a.b(.133,.227),shape:a()<.76?12:13,color,bias:a.b(-.454,.72)})
+       width:a.b(.121,.195),shape:a()<.76?12:13,color,bias:a.b(-.454,.72)})
      }
     }
    }

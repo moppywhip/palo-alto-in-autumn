@@ -232,6 +232,9 @@ export function broadleaf(typ,seed,lod){
  }
 
 
+ // Preserve terminal branch nodes for the close-range Metal models.
+ // Each node sprouts multiple shoots of individually folded leaves.
+ if(lod===2&&typ!==12)b.terminals=new Float32Array(tips.flatMap(([p,s,h,t,a])=>[...p,s,h,t,a]))
  // Each spray has its own outward normal. Preserve the larger masses
  // across detail levels, adding clusters of short twigs at walking range.
  for(let j=0;j<tips.length;j++){

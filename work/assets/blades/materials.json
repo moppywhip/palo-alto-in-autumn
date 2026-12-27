@@ -1,0 +1,397 @@
+{
+  "author": "ambientCG",
+  "license": "CC0 1.0",
+  "sourceURL": "https://ambientcg.com/view?id=",
+  "maps": [
+    {
+      "source": "LeafSet027",
+      "index": 0,
+      "ratio": 1,
+      "root": [
+        0.506,
+        0.055
+      ],
+      "coverage": 0.235,
+      "rgb": [
+        178,
+        147,
+        21
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 1,
+      "ratio": 1,
+      "root": [
+        0.528,
+        0.057
+      ],
+      "coverage": 0.246,
+      "rgb": [
+        160,
+        149,
+        22
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 2,
+      "ratio": 1,
+      "root": [
+        0.468,
+        0.041
+      ],
+      "coverage": 0.209,
+      "rgb": [
+        185,
+        117,
+        41
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 3,
+      "ratio": 1,
+      "root": [
+        0.52,
+        0.061
+      ],
+      "coverage": 0.25,
+      "rgb": [
+        143,
+        95,
+        33
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 4,
+      "ratio": 1,
+      "root": [
+        0.458,
+        0.057
+      ],
+      "coverage": 0.234,
+      "rgb": [
+        143,
+        161,
+        22
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 5,
+      "ratio": 1,
+      "root": [
+        0.534,
+        0.035
+      ],
+      "coverage": 0.262,
+      "rgb": [
+        166,
+        161,
+        15
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 6,
+      "ratio": 1,
+      "root": [
+        0.529,
+        0.055
+      ],
+      "coverage": 0.205,
+      "rgb": [
+        204,
+        176,
+        15
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 7,
+      "ratio": 1,
+      "root": [
+        0.619,
+        0.049
+      ],
+      "coverage": 0.187,
+      "rgb": [
+        201,
+        140,
+        29
+      ]
+    },
+    {
+      "source": "LeafSet027",
+      "index": 8,
+      "ratio": 1,
+      "root": [
+        0.476,
+        0.018
+      ],
+      "coverage": 0.203,
+      "rgb": [
+        157,
+        109,
+        6
+      ]
+    },
+    {
+      "source": "LeafSet021",
+      "index": 0,
+      "ratio": 1,
+      "root": [
+        0.679,
+        0.063
+      ],
+      "coverage": 0.168,
+      "rgb": [
+        182,
+        180,
+        77
+      ]
+    },
+    {
+      "source": "LeafSet021",
+      "index": 1,
+      "ratio": 1,
+      "root": [
+        0.314,
+        0.033
+      ],
+      "coverage": 0.128,
+      "rgb": [
+        181,
+        175,
+        78
+      ]
+    },
+    {
+      "source": "LeafSet021",
+      "index": 2,
+      "ratio": 1,
+      "root": [
+        0.313,
+        0.008
+      ],
+      "coverage": 0.156,
+      "rgb": [
+        167,
+        135,
+        53
+      ]
+    },
+    {
+      "source": "LeafSet016",
+      "index": 0,
+      "ratio": 0.667,
+      "root": [
+        0.522,
+        0.094
+      ],
+      "coverage": 0.323,
+      "rgb": [
+        153,
+        182,
+        83
+      ]
+    },
+    {
+      "source": "LeafSet016",
+      "index": 1,
+      "ratio": 0.667,
+      "root": [
+        0.412,
+        0.154
+      ],
+      "coverage": 0.333,
+      "rgb": [
+        154,
+        182,
+        82
+      ]
+    },
+    {
+      "source": "LeafSet015",
+      "index": 0,
+      "ratio": 0.667,
+      "root": [
+        0.456,
+        0.07
+      ],
+      "coverage": 0.466,
+      "rgb": [
+        149,
+        109,
+        85
+      ]
+    },
+    {
+      "source": "LeafSet015",
+      "index": 1,
+      "ratio": 0.667,
+      "root": [
+        0.648,
+        0.008
+      ],
+      "coverage": 0.394,
+      "rgb": [
+        138,
+        101,
+        79
+      ]
+    },
+    {
+      "source": "LeafSet010",
+      "index": 0,
+      "ratio": 1,
+      "root": [
+        0.429,
+        0.086
+      ],
+      "coverage": 0.269,
+      "rgb": [
+        121,
+        161,
+        38
+      ]
+    },
+    {
+      "source": "LeafSet010",
+      "index": 1,
+      "ratio": 1,
+      "root": [
+        0.428,
+        0.008
+      ],
+      "coverage": 0.194,
+      "rgb": [
+        125,
+        161,
+        35
+      ]
+    },
+    {
+      "source": "LeafSet023",
+      "index": 0,
+      "ratio": 0.667,
+      "root": [
+        0.553,
+        0.055
+      ],
+      "coverage": 0.406,
+      "rgb": [
+        136,
+        175,
+        51
+      ]
+    },
+    {
+      "source": "LeafSet023",
+      "index": 1,
+      "ratio": 0.667,
+      "root": [
+        0.509,
+        0.055
+      ],
+      "coverage": 0.47,
+      "rgb": [
+        131,
+        180,
+        49
+      ]
+    },
+    {
+      "source": "LeafSet023",
+      "index": 4,
+      "ratio": 0.667,
+      "root": [
+        0.523,
+        0.037
+      ],
+      "coverage": 0.424,
+      "rgb": [
+        133,
+        175,
+        48
+      ]
+    },
+    {
+      "source": "LeafSet007",
+      "index": 0,
+      "ratio": 0.667,
+      "root": [
+        0.67,
+        0.064
+      ],
+      "coverage": 0.278,
+      "rgb": [
+        239,
+        196,
+        33
+      ]
+    },
+    {
+      "source": "LeafSet007",
+      "index": 1,
+      "ratio": 0.667,
+      "root": [
+        0.563,
+        0.018
+      ],
+      "coverage": 0.283,
+      "rgb": [
+        244,
+        204,
+        20
+      ]
+    },
+    {
+      "source": "LeafSet028",
+      "index": 0,
+      "ratio": 0.5,
+      "root": [
+        0.629,
+        0.051
+      ],
+      "coverage": 0.244,
+      "rgb": [
+        139,
+        128,
+        7
+      ]
+    },
+    {
+      "source": "LeafSet028",
+      "index": 1,
+      "ratio": 0.5,
+      "root": [
+        0.488,
+        0.137
+      ],
+      "coverage": 0.165,
+      "rgb": [
+        194,
+        128,
+        18
+      ]
+    },
+    {
+      "source": "LeafSet028",
+      "index": 7,
+      "ratio": 0.5,
+      "root": [
+        0.448,
+        0.063
+      ],
+      "coverage": 0.214,
+      "rgb": [
+        149,
+        48,
+        30
+      ]
+    }
+  ]
+}

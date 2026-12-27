@@ -3,20 +3,50 @@ import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
 import {stringLights} from './breeze.js'
+import {carpet} from './leaf.js'
 import {treeHue} from './forest.js'
-export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145]
-const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61]
-const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK]
+export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278]
+const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae]
+const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE]
 export function ground(b,p){
  let [kind,...rings]=p
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
+}
+// Share a miter at each point on the survey line. Separate boxes leave
+// square ends sticking into the gutter at every corner planting bed.
+function curbJoint(p,j){
+ const x=p[j],z=p[j+1]
+ function axis(i){
+  const w=x-p[i],h=z-p[i+1],d=hypot(w,h)
+  return d>1e-5?[-h/d,w/d]:null
+ }
+ let A=j>0?axis(j-2):null,B=j+2<p.length?axis(j+2):null
+ if(!A&&!B)return ()=>[x,0,z]
+ if(!B)B=[-A[0],-A[1]]
+ if(!A)A=[-B[0],-B[1]]
+ const inv=1/max(.62,1-A[0]*B[0]-A[1]*B[1])
+ const u=(A[0]-B[0])*inv,v=(A[1]-B[1])*inv
+ return (d,y)=>[x+d*u,y,z+d*v]
+}
+function band(b,A,B,close){
+ const strip=(d,y,s,Y,c,n,a=1)=>b.quad(A(d,y),B(d,y),B(s,Y),A(s,Y),c,M.CONCRETE,n,null,a)
+ strip(-.392,.008,.392,.008,0x898481,up,[.94,.94,.94,.94])
+ strip(-.081,.148,.081,.148,0xaaa499,up)
+ for(const w of [-1,1]){
+  strip(.095*w,.005,.095*w,.131,0xb4ada4,null,[.456,.456,.982,.982])
+  strip(.095*w,.131,.081*w,.148,0xaca59a,up)
+  if(close){
+   const q=w<0?A:B
+   b.quad(q(-.09,.004),q(.09,.004),q(.09,.147),q(-.09,.147),0xaaa499,M.CONCRETE)
+  }
+ }
 }
 export function curb(b,pts,level){
  if(curvedCorner(b,pts,level))return
  for(let j=0;j<pts.length-2;j+=2){
   let f=segment(b,...pts.slice(j,j+4)),w=f.len+.018
-  f.box(0,.063,0,w,.17,.19,0xaaa499,M.CONCRETE,19,[.48,.48,.93,.93])
-  f.flat(0,.008,0,w,.8,0x898481,M.CONCRETE)
+  if(f.len<.001)continue
+  band(b,curbJoint(pts,j),curbJoint(pts,j+2),j===0||j===pts.length-4)
   if(f.x<=-84||f.x>=680||abs(f.z)>21.9)continue
   const r=rng(f.x-3.886*f.z)
   // Keep short-term parking and fire-lane stencils on the curb face,
@@ -69,6 +99,10 @@ export function treeBase(b,t,level,nav){
   if(k!==2&&dx*dx+dz*dz<r*r)return max(soil+.017,y)
   return y
  }
+ if(level===2){
+  carpet(b,t,{random:rand,hue:c},grade)
+  return
+ }
  // Scatter small drifts and curl individual leaves toward the edge of the curb.
  const piles=typ===4?1:k===2?8:k===1?4:2
  const base=gold?0xb8aa83:blend(c,0xfeecd0,.72)
@@ -82,20 +116,7 @@ export function treeBase(b,t,level,nav){
   const q=f.sub(X,Z,(k===2?.22:1)*rand.b(-pi,pi))
   q.flat(0,y+(y===0?.014:.004)+rand()*.008,0,w,w*rand.b(.64,1.04),base,M.LITTER,[0,0,1,1],rand.b(.791,.978))
  }
- if(level<2)return
- const n=typ===4?14:k===2?222:k===1?104:32
- for(let j=0;j<n;j++){
-  let a=rand()*TAU,d=rand.b(.42,rad*1.124)
-  let X=d*cos(a),Z=d*sin(a),w=rand.b(.117,.264)
-  if(k===2&&j%4===0){X=rand.b(-6.33,6.33);Z=-Math.sign(z)*rand.b(1.51,2.49)}
-  if(k===2&&abs(z+Z)>13.5)continue
-  let tone=gold?rand.pick([0x978034,0xb49252,0x995937]):blend(c,rand.pick([0xde6725,0xfcbf49,0x995822,0xc55622,0xe9b643,0xe4952e]),.71)
-  let Y=grade(X,Z)
-  if(!Y&&d>2.18&&rand()>.64)continue
-  let tilt=rand.b(-.103,.104)
-  Y+=(Y===0?.018:.009)+abs(tilt)*.061+rand()*.0065
-  b.spray(f.p(X,Y,Z),a,pi/2+tilt,w,w*1.066,rand()*pi,tone,rand()<.84?M.SINGLE:M.RED,up,rand.b(.833,1.056))
- }
+
 }
 export function markings(b,r,lod,guides,intersections=[]){
  let [name,hw,strip,sw,kind,paint,pts]=r

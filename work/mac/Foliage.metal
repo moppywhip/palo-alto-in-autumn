@@ -1,0 +1,44 @@
+// Layer pairs in the terrain array. Color & opacity are premultiplied.
+// The second layer stores the two normal components and a transmission mask.
+inline bool blade(int m){return m>=99&&m<=124;}
+inline int bladeLayer(int m){return 48+(m-99)*2;}
+constexpr sampler botanic(filter::linear,mip_filter::linear,address::clamp_to_edge,max_anisotropy(4));
+inline float3 leafSkin(texture2d_array<half> maps,int layer,float2 st,float3 p,float3 eye,
+ thread float3& n,float3 hue,float3 leafColor,thread float& scatter){
+ float3 sample=float3(maps.sample(botanic,st,layer+1).rgb);
+ float2 normal=sample.rg*2-1;
+ float3 X=dfdx(p),Y=dfdy(p);
+ float2 U=dfdx(st),V=dfdy(st);
+ float det=U.x*V.y-U.y*V.x;
+ float3 t=V.y*X-U.y*Y,b=V.x*X-U.x*Y;
+ float3 tangent=t*rsqrt(max(dot(t,t),1.e-18f));
+ float3 bitan=b*rsqrt(max(dot(b,b),1.e-18f));
+ n=normalize(n+(normal.x*tangent+normal.y*bitan)*(.814f*sign(det)));
+ if(dot(n,eye-p)<0)n=-n;
+ float v=max(.02f,max(leafColor.r,max(leafColor.g,leafColor.b)));
+ float strength=saturate((v-.39f)*1.94f);
+ // Preserve weathered spots, translucent margins and paler midribs.
+ float3 paper=leafColor/(v+.06f);
+ // Keep brown mottling and fine veins even when a green scan is
+ // instanced as a red leaf. Prevent abrupt neon green tips on sweetgum.
+ float autumn=smoothstep(.02f,.36f,hue.r-hue.g);
+ float green=smoothstep(-.02f,.132f,leafColor.g-leafColor.r);
+ float replace=autumn*green;
+ paper=mix(paper,hue,replace);
+ leafColor=mix(leafColor,hue*(.46f+v*.922f),replace);
+ float3 dry=mix(hue*(.34f+v*.96f),paper*v,.327f);
+ float3 col=mix(dry,mix(leafColor,hue*(.37f+.86f*v),.43f),.64f*strength);
+ scatter=clamp(sample.b*.637f+v*.28f,.112f,.934f);
+ return col;
+}
+// Gusts travel through the branch. A smaller torsional flutter grows away
+// from each attachment and does not affect the base of the petiole.
+inline float3 canopyShift(float3 p,float2 uv,int m,float time,float wind){
+ float s=dot(p,float3(.451,.57,.329));
+ float flutter=sin(3.773f*p.x+2.72f*p.z+time*5.912f)*.0113f;
+ float crest=sin(s+time*.927f)*.103f+sin(time*1.793f+s*2.167f)*.048f;
+ float3 delta=float3(crest,.024f*cos(s*3.197f+2.83f*time),crest*.342f);
+ if(m!=125)delta+=float3(flutter,flutter*.781f,-flutter*.47f)*(uv.y+.27f*uv.x);
+ return delta*clamp(p.y*.079f,.25f,1.f)*wind;
+}
+

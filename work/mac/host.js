@@ -25,7 +25,7 @@ function scene(json,marks){
   asset(id,lod){return record(world.life.model(id,lod))},
   actors(x,z,time){return world.life.frame(x,z,time)},
   make(index,lod){return record(world.emit(cells[index],lod))},
-  tree(kind,variant,lod){return record(sprout(kind,variant,lod))},
+  tree(kind,variant,lod){let b=sprout(kind,variant,lod);return [...record(b),b.terminals?.length||0,b.terminals||0]},
   panorama,
   go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},
   route(){return JSON.stringify(walker.trail?.line||[])},

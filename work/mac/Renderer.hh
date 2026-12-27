@@ -161,20 +161,25 @@ struct Renderer {
   f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),history?std::clamp(time-previous.eyeTime.w,0.f,.12f):0.f};
   f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
   f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
-  f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,0,0};
+  f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,offset.x-previous.shake.x,offset.y-previous.shake.y};
   float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
   float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
   f.sunXY={.5f+sx*.5f,.5f-sy*.5f,weight,sky.glow};
   f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
   return f;
  }
- void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false){
+ void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::bins){
   if(!m||!m->count||amount<1)return;
-  size_t tris=size_t(m->count/3)*amount;
+  uint32_t offset=0,count=m->count;
+  if(m->detail){
+   offset=4*m->detail->start[detail];
+   count=m->detail->size[detail];
+  }
+  size_t tris=size_t(count/3)*amount;
   if(cast)shadowTriangles+=tris;else{draws++;triangles+=tris;}
   [e setVertexBuffer:m->v offset:0 atIndex:0];
   [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
-  [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:m->count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:0 instanceCount:amount];
+  [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:offset instanceCount:amount];
  }
  void draw(Cmd command,Frame& f,int pass,int tile=-1){
   bool cast=pass>=0;
@@ -225,13 +230,18 @@ struct Renderer {
    if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
    int lod=d2<near*near?2:d2<mid*mid?1:0;
    if(pass==1)lod=std::min(lod,1);
+   else if(quality>2&&lod==2&&t.kind!=4&&t.kind!=7&&t.kind!=12){
+    float amount=sat((31.f+t.w*4.74f-sqrtf(d2))/20.f);
+    lod+=int(amount*CanopySteps::bins+.5f);
+   }
    if(d2>sq(158.f)&&t.h<.52f)continue;
    groups[1000*lod+t.kind*10+t.v].push_back(asTree(t));
   }
   for(auto& [k,list]:groups){
    if(list.size()+cursor>=maxInst)break;
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
-   submit(e,city.arboretum.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
+   int steps=std::max(0,k/1000-2);
+   submit(e,city.arboretum.at(k-1000*std::max(0,steps-1)),cursor,(int)list.size(),cast,steps);cursor+=list.size();
   }
   groups.clear();
   auto place=[&](const Actor& a,bool moving){

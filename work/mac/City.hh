@@ -50,15 +50,23 @@ struct Vertex{
  float3 norm()const{return float3{float(nx),float(ny),float(nz)}/126.f;}
 };
 static_assert(sizeof(Vertex)==28);
+// Sliding index window from entire leaves to the original distant
+// silhouettes, changing only a small number of shoots in each interval.
+struct CanopySteps{
+ static constexpr int bins=64;
+ uint32_t start[bins+1],size[bins+1];
+};
 struct Mesh{
  id<MTLBuffer> v=nil,i=nil;
  uint32_t count=0,num=0,panes=0;
+ shared_ptr<CanopySteps> detail;
  float3 center={0,0,0};
  float radius=0;
  Vertex* verts()const{return (Vertex*)v.contents;}
  uint32_t* index()const{return (uint32_t*)i.contents;}
 };
 using Geom=shared_ptr<Mesh>;
+#include "Orchard.hh"
 struct Tree{
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
  float4 crown,shape;
@@ -222,7 +230,19 @@ struct City{
   }}
   for(int kind=0;kind<=14;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{
-    arboretum[kind*10+j+1000*level]=mesh([game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]]);
+    JSValue* data=[game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]];
+    int k=kind*10+j;
+    auto tree=arboretum[k+1000*level]=mesh(data);
+    if(level==2){
+     int count=[data[6] toInt32]/7;
+     if(!count){arboretum[k+3000]=tree;continue;}
+     auto tips=(const Orchard::Tip*)raw(data[7]);
+     if(!tips)throw std::runtime_error("Missing crown junctions.");
+     Orchard canopy(kind,j,tree,count);
+     canopy.populate(tips,count);
+     auto detailed=arboretum[k+3000]=canopy.finish(dev,tree);
+     totalBytes+=detailed->v.length+detailed->i.length;
+    }
    }
   }
  }

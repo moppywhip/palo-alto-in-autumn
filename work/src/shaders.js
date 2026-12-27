@@ -19,6 +19,7 @@ out vec2 coord;
 flat out int mat;
 void main(){
  mat=int(info.w);
+ if(mat>=99&&mat<=124)mat=mat>112?34:33;
  coord=uv;dye=pigment;
  dye.a*=1.14865;
  vec4 P=vec4(position,1);

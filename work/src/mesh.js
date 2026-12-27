@@ -87,11 +87,13 @@ export class Batch{
   const w=mul(sub(b,a),1/h)
   let d=normal(w,Math.abs(w[1])>.97?[0,0,1]:up),l=normal(w,d)
   const j=this.vi,s=scales[m]||1,angle=TAU/N
-  const k=(r-R)/h,uvW=max(r,R)*TAU/s
+  // A tapered cylinder's side normal is v + k*w, with v and w
+  // perpendicular. Normalize it before storing signed 8-bit components.
+  const k=(r-R)/h,inv=1/sqrt(1+k*k),uvW=max(r,R)*TAU/s
   this.space((N+1)*2+(caps?2:0),N*(caps?12:6))
   for(let i=0;i<=N;i++){
    const q=i*angle,v=add(mul(d,cos(q)),mul(l,sin(q)))
-   const n=add(v,mul(w,k)),u=i/N*uvW
+   const n=mul(add(v,mul(w,k)),inv),u=i/N*uvW
    this.vert(add(a,mul(v,r)),n,c,m,u,0,shade)
    this.vert(add(b,mul(v,R)),n,c,m,u,h/s,1)
    if(i){

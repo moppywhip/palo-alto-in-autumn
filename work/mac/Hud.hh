@@ -513,7 +513,7 @@ struct Hud {
   label(@"Palo Alto in Autumn",box(x,y+27,W,39),title(30),dark,-1);
   paragraph(@"From the Stanford Theatre, follow the guide down tree-lined streets, along the brick paths of Heritage Park and past the HP Garage. Take the Embarcadero underpass to the Paly tower.",box(x,y+89,W,84),sans(14.4),dark,4.3);
   paragraph(@"This model combines city streets, building footprints, a public tree inventory and aerial elevation data from different years. Architectural details, shop interiors, planting and activity are artistic reconstructions. The route is designed for the game.",box(x,y+176,W,112),sans(14.4),dark,4.3);
-  paragraph(@"City of Palo Alto Open GIS   ·   USGS 3DEP   ·   Materials from Poly Haven\n© OpenStreetMap contributors, licensed under ODbL.\nopenstreetmap.org/copyright",box(x,y+301,W,73),sans(12.6),dim,4.1);
+  paragraph(@"Palo Alto Open GIS   ·   USGS 3DEP   ·   Poly Haven   ·   ambientCG\n© OpenStreetMap contributors, licensed under ODbL.\nopenstreetmap.org/copyright",box(x,y+301,W,73),sans(12.6),dim,4.1);
   pill(box(x,ny(b)-68,171,40),@"Field guide",A::back,@"arrow.left",true);
  }
  void draw(){
