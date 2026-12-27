@@ -1,0 +1,82 @@
+// Cowper and the streets east of downtown. Run from work/.
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {Batch,Frame} from '../src/mesh.js'
+import {setPrinter} from '../src/atlas.js'
+import {eastHomes,eastGardens} from '../src/eastHomes.js'
+import {World} from '../src/world.js'
+
+const data=JSON.parse(readFileSync('geo/world.json'))
+const before=new Map(data.b.map(r=>[r[0],r[1]]))
+const g=new World(data,null).nav
+const count=data.t.length
+eastGardens(data)
+assert.equal(data.t.length,count)
+const glyphs=new Set()
+setPrinter((id,w,h)=>{
+ assert(w>0&&h>0)
+ glyphs.add(id)
+ return [0,0,1,1]
+})
+let faces=0
+for(let [id,fn] of Object.entries(eastHomes)){
+ const row=data.b.find(r=>r[0]===+id)
+ assert(row,'missing building '+id)
+ assert.equal(row[1],before.get(+id))
+ const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
+ const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
+ let close=0,far=0
+ for(let l=0;l<3;l++){
+  const b=new Batch()
+  fn(b,row,l)
+  assert(b.vi>10&&b.ii%3===0,'empty mesh '+id)
+  assert(b.i.subarray(0,b.ii).every(i=>i<b.vi),'bad index '+id)
+  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'bad vertex '+id)
+  for(let j=0;j<b.vi*5;j+=5){
+   const u=b.v[j],y=b.v[j+1],v=b.v[j+2]
+   if(u<x-15||u>X+15||v<z-15||v>Z+15||y< -3||y>65)assert.fail([id,'outside bounds',u,y,v])
+   if(Math.abs(b.v[j+3])>2048||Math.abs(b.v[j+4])>2048)assert.fail([id,'extreme UV',u,y,v])
+   if(!l)far=Math.max(far,y)
+   if(l===2)close=Math.max(close,y)
+  }
+  if(l===2)faces+=b.ii/3
+ }
+ assert(Math.abs(close-far)<1.8,'far roof '+id+' '+far+' vs '+close)
+}
+assert(Object.keys(eastHomes).length>=3)
+console.log(Object.keys(eastHomes).length,'buildings at three detail levels,',faces,'near triangles,',glyphs.size,'prints')
+for(let [x,z] of [[493,304],[535,315],[530,297]])assert(g.inside(x,z))
+for(let [x,z] of [[497.13,302.1],[524.21,313.21],[524.12,319.43],[525.03,315.88],[523.36,301.24]])assert(g.inside(x,z)||g.occupied(x,z,.31),'missing entrance or tree '+[x,z])
+
+// A walkable route along each block in both directions. At 11 cm
+// intervals, allow moving to the adjacent strip but never past a break.
+let steps=0,routes=0
+const streets=['Kipling Street','Cowper Street','Webster Street','Middlefield Road','Forest Avenue','Homer Avenue','Channing Avenue']
+for(let [name,hw,q,width,,,p] of data.r){
+ if(!streets.includes(name)||p[0]<423||p[1]<264||p.at(-2)>889||p.at(-1)>566)continue
+ const dx=p.at(-2)-p[0],dz=p.at(-1)-p[1],len=Math.hypot(dx,dz)
+ if(len<22)continue
+ const f=new Frame(null,p[0],p[1],Math.atan2(dz,dx))
+ for(let side of [-1,1])for(let end of [-1,1]){
+  if(name==='Kipling Street'&&side===1||name==='Channing Avenue'&&side===1)continue
+  let a=12,b=len-12
+  if(end<0)[a,b]=[b,a]
+  let n=Math.round(Math.abs(b-a)/.11)
+  const m=Math.round(width/.098)
+  let prev=new Set()
+  for(let j=0;j<=n;j++){
+   let u=a+(b-a)*j/n,next=new Set()
+   for(let i=0;i<=m;i++){
+    const [x,,z]=f.p(u,0,side*(hw+q+.164+(width-.328)*i/m))
+    if(g.skin(x,z)!==2||g.occupied(x,z,.316)||g.inside(x,z))continue
+    if(!j||prev.has(i-1)||prev.has(i)||prev.has(i+1))next.add(i)
+   }
+   assert(next.size,'interrupted sidewalk '+[name,...f.p(u,0,side*(hw+q+width*.5)),side])
+   prev=next
+   steps++
+  }
+  routes++
+ }
+}
+console.log(routes,'sidewalk traversals,',steps,'steps')
+assert(steps>40000)
