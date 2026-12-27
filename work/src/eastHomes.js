@@ -3,6 +3,8 @@
 import {cowperCorner} from './eastHomeEmma.js'
 import {channingPorches,installEvergreens} from './eastHomePorches.js'
 import {cowperTriplex,installTriplex} from './eastHomeTriplex.js'
+import {addisonCourt} from './eastHomeAddison.js'
+import {addisonBungalow} from './eastHome471.js'
 import {chapel980,caretaker637,addisonGarage,install980} from './eastHome980.js'
 import {woodCarports,installWoodParking} from './eastHomeWoodParking.js'
 import {registerWoodGrounds,installWoodGrounds} from './eastHomeWoodGrounds.js'
@@ -50,6 +52,8 @@ import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
 export const eastHomes={
+ ...addisonBungalow,
+ ...addisonCourt,
  ...cowperTriplex,
  ...channingPorches,
  ...cowperCorner,
@@ -138,6 +142,8 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  50749:[-7.283,-3.982],
+  50715:[-12.371,-0.826],
   50716:[5.014,27.238],50717:[-7.526,-0.568],
   50719:[-10.332,18.224],50720:[-8.242,5.782],
   50721:null,
@@ -161,6 +167,8 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [457.319,655.974,472.671,694.148],
+ [473.081,648.718,503.102,694.041],[457.586,636.245,471.301,655.948],
  [469.101,618.089,502.814,648.473],
  [477.002,587.603,502.862,617.995],
  [473.014,572.31,502.806,587.54],
