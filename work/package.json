@@ -1,0 +1,20 @@
+{
+  "name": "palo-alto-in-autumn",
+  "private": true,
+  "description": "An autumn walk from University Avenue through central Palo Alto, built for Apple silicon",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "python3 mac/build.py",
+    "release": "python3 mac/build.py --release --zip",
+    "web": "python3 build.py --release",
+    "test": "node --test --test-concurrency=2 test/*.mjs",
+    "smoke": "\"build/Palo Alto in Autumn.app/Contents/MacOS/Autumn\" --self-test \"$PWD/build/frames\""
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "esbuild": "0.25.9"
+  }
+}

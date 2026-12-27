@@ -1,15 +1,60 @@
 # Palo Alto in Autumn
 
-An original walkable autumn model of central Palo Alto, written for Apple silicon. The working tree lives in `work/`. Generated applications, archives and previews are in `outputs/` and excluded from version control.
+Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. The native game runs offline in third person on Apple silicon.
 
-## Prototype
+## Play on a Mac
 
-The portable prototype and native renderer share the local map, geometry generators, materials and walking model. The compiled map is included for reproducible builds. It contains local metres with the origin at University and Emerson, positive X toward the bay along University and positive Z along Emerson toward Paly.
+Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder first. The app requires macOS 14 or newer and a Metal device with ray tracing. A packaged build includes its map, art and sound. No development tools are needed to play.
 
-From `work/`, use Python 3, Node 22 or newer and esbuild. Run `python3 build.py` for a development HTML file or `python3 build.py --release` for an offline build. Use `node test/ground.mjs` and `node test/path.mjs` to exercise the bridges and route. Browser development tests use Playwright with the Chrome channel.
+| Action | Controls |
+| --- | --- |
+| Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
+| Switch between walking and cycling | B |
+| Switch between third and first person | E |
+| Follow the scenic route to Paly or stop | G or X |
+| Open the map | M |
+| Choose a destination on the map | Arrow keys, 1–9, 0 or L |
+| Go straight there or follow a route on foot | Space or Return on the map |
+| Change the time of day | T |
+| Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
+| Open journal, options or frame times | J, O or P |
+| Toggle the interface, sound or fullscreen | H, U or F |
+| Return from a menu | Escape |
 
-## City, artwork and code
+To start across from 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for Paly or **0** for Town & Country on the map. **Cinema** in Options turns on ray-traced indirect light. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
-The playable database in `work/geo/world.json` is shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Streets, paths and features include © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Building outlines, street alignments and street trees use the [City of Palo Alto's open geodata](https://opengis.cityofpaloalto.org/OpenGisData/). Heights and private canopy estimates use USGS 3DEP CA Santa Clara County 2020 lidar. The walk combines different survey years and original interpretations of the town.
+## Build from source
 
-The procedural art is in `work/src/` and `work/assets/paint.py`. The shop interior atlas uses built-in ImageGen with the prompt in `work/assets/interior-art.txt`. The ambient breeze and birds loop uses Sound. Third-party code and typefaces have license files in `work/vendor/`.
+Use Xcode Command Line Tools on an Apple silicon Mac, Python 3, and a regular installation of Node.js 22.12 or newer with npm. The map and finished artwork are in the repository. Building from a checkout does not require GIS software, a map API key or access to the original surveys.
+
+```sh
+cd work
+npm ci
+npm run build
+open "build/Palo Alto in Autumn.app"
+```
+
+`npm ci` installs esbuild and the canvas renderer used to draw the signs, map and icon. Use the Node executable from a normal Node distribution. An executable bundled inside another macOS app may restrict loading third-party native modules.
+
+| Command from work/ | Result |
+| --- | --- |
+| `npm test` | Check geometry, routes, vehicles, animation and controls |
+| `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
+| `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
+| `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |
+
+The WebGL prototype shares the town model but has its own controls and rendering. Use the Mac app for the guided walk, journal and full lighting. Build products, saved previews, downloaded reference photos and raw survey files stay outside Git.
+
+## Source map
+
+* `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
+* `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
+* `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* `work/geo/world.json` uses metres from University and Emerson. Positive X points toward the bay along University and positive Z toward Paly along Emerson.
+* [Block notes](work/references/) describe what comes from photographs or measurements and what was inferred. Survey dates vary. The shops, plantings and buildings can differ from the present street. Residents and traffic are simulated.
+
+## Data and credits
+
+The game database is shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Streets and paths include © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The model also draws on [City of Palo Alto Open GIS](https://opengis.cityofpaloalto.org/OpenGisData/) and [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar from 2020.
+
+See [credits](work/CREDITS.md) for material and sound sources, [vendor](work/vendor/) for third-party licenses, and [interior artwork notes](work/assets/interior-art.txt) for the shop atlas.
