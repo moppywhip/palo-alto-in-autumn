@@ -39,6 +39,13 @@ for(let id of Object.keys(commerce)){
    peak=Math.max(peak,b.v[i+1])
    assert(x>=xmin-9&&x<=xmax+9&&z>=zmin-9&&z<=zmax+9,id+' stray vertex '+[x,z])
   }
+  if(Number(id)===64495){
+   // The rooftop service panels are omitted in the far mesh.
+   assert(Math.abs(peak-(l?12.641:12.245))<.004)
+   const coursed=new Set()
+   for(let j=0;j<b.vi;j++)if(b.n[j*4+3]===79&&b.v[j*5+3]< -68)coursed.add(b.v[j*5+3])
+   assert.deepEqual([...coursed].sort(),[-70,-73])
+  }
   if(Number(id)===51714)assert(peak>11.429&&peak<11.566)
   if(Number(id)===51634)assert(peak>8.01&&peak<8.57)
   if(Number(id)===51571)assert(peak>4.61&&peak<5.65)
@@ -100,4 +107,40 @@ for(let z of [467.782,468.263,469.028]){
  }
 }
 assert(g.inside(97.616,468.24))
+// 260 Homer. Two lines along each sidewalk at full player width, the
+// open paved court beside the laundry, behind the benches and service-side.
+for(let path of [
+ [93.334,433.66,93.334,460.64],
+ [94.068,433.7,94.068,454.92],
+ [95.3,431.843,114.89,431.843],
+ [128.314,431.32,128.314,451.28],
+ [129.617,431.43,129.617,451.22],
+ [131.431,431.91,131.431,451.246],
+ [129.617,437.176,134.281,437.176],
+ [162.57,432.13,162.57,465.795],
+ [124.831,469.275,124.831,461.39],
+ [91.521,431.312,164.272,431.312],
+ [93.314,430.892,162.612,430.892],
+ [128.711,435.945,144.807,435.945],
+ [144.879,435.9,145.089,430.378],
+ [162.553,430.489,162.553,459.38],
+ [160.632,447.561,160.632,452.991],
+ [128.391,442.105,145.916,442.105],
+ [124.36,473.612,112.392,473.612],
+ [132.018,433.114,134.737,433.108],
+ [130.162,441.807,132.019,441.947],
+ [157.677,431.38,161.169,435.09],
+ [161.169,435.09,162.511,447.329]
+])clear(...path)
+for(let x of [128.314,129.617,131.431]){
+ const p=new Walker(w)
+ Object.assign(p.p,{x,z:431.912,a:Math.PI*.5,b:0,cut:null})
+ p.follow.enabled=true
+ p.follow.reset()
+ for(let i=0;i<610;i++)p.stepFrame(1/60,0,1,false,1,false)
+ assert(p.p.z>451.296&&p.p.z<451.491&&Math.abs(p.p.x-x)<.03)
+ assert(!g.inside(p.follow.camera.x,p.follow.camera.z))
+}
+for(let [x,z]of [[111,436],[123.585,432.414],[118,469],[135.9,437.11],[149,434],[145.41,440],[153,440],[137.646,437.406]])
+ assert(g.inside(x,z),'Missing wall or planter at '+[x,z])
 console.log({buildings:Object.keys(commerce).length,walked,tris})

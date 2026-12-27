@@ -678,12 +678,27 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    n=normalize(n+float3(fine,twill*.21f,wrinkle)*cutoff*.079f);
   }
  }else if(m==79){
-  // Honed limestone. All the joints are in the geometry.
+  // Honed limestone. Negative U selects a continuous coursed veneer.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));
   float2 fiber=u*float2(1.39f,18.4f);
   fiber.y+=noise(u*2.f)*2.f;
   float stone=noise(fiber)*.07f+noise(fiber*5.f)*.046f;
   base*=.931f+stone+.026f*noise(u*165.f);
+  if(i.uv.x< -68.f){
+   bool buff=i.uv.x< -72.f;
+   float2 module=buff?float2(.834f,.654f):float2(1.269f,.652f);
+   float2 q=(u+float2(.413f,-.113f))/module;
+   float2 deriv=max(.00008f,fwidth(q));
+   float2 width=(buff?.008f:.005f)/module;
+   float2 d=abs(fract(q+.5f)-.5f);
+   // Fraction of the fragment covered by the thin recessed joint.
+   float2 lo=max(d-deriv*.5f,-width*.5f);
+   float2 hi=min(d+deriv*.5f, width*.5f);
+   float2 line=saturate((hi-lo)/deriv)*(1.f-smoothstep(.18f,.97f,deriv));
+   float tone=hash(floor(q))-.5f;
+   base*=(1.f-(buff?.353f:.201f)*max(line.x,line.y))*
+         (1.f+tone*(buff?.042f:.017f)*(1.f-smoothstep(.18f,.83f,length(deriv))));
+  }
  }else if(m==80){
   float2 wood=float2(p.x+p.y*.13f,p.z+p.y*.4f);
   float grain=noise(wood*float2(77,2.18)+float2(noise(wood*2.f)*2.3f,0))*.143f;

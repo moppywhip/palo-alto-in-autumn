@@ -234,6 +234,8 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,allowStreet=false)=>{
   let {x,z,a}=q
+  // 260 Homer has its own slatted benches set against the two arcs.
+  if(name==='bench'&&x>132&&x<163&&z>430.5&&z<451.94)return false
   // Lamps on the north curb here are beside the brick piers. The
   // automatic rhythm put the middle post across the entrance to 355.
   if(name==='lamp'&&z<0&&z>-11.43&&x> -39.567&&x< -24.325&&abs(x+34.748)>.041)return false
