@@ -117,7 +117,7 @@ export function bungalow744(b,r,l,nav){
   }
   for(let i=0;i<2;i++)cart(new Frame(b,506.031,363.247+i*.735,-h+.034*i),l,i?0x23516e:0x242c2f,.962+.023*i)
  }
- drive(f.sub(-8.184,-7.584),3.144,18.619)
+ drive(f.sub(-8.184,-7.584),3.144,17.431)
 }
 function brow(f,l,x,w,y){
  molding(f,l,x,y,.003,w,pale)
@@ -197,8 +197,8 @@ export function bungalow759(b,r,l,nav){
   gardenTree(f,-2.189,1.987,2.967,1.046,0x865733,761,l)
   pots(f,5.366,1.558,rng(759),l,.832,0xeaa05f)
  }
- drive(f.sub(-5.215,-13.866),2.938,22.802)
- drive(f.sub(8.921,-18.81),2.934,28.045,0x9f8f7d)
+ drive(f.sub(-5.215,-13.866),2.938,21.659)
+ drive(f.sub(8.921,-18.81),2.934,26.581,0x9f8f7d)
  curbGate(f.sub(8.941,-5.973),l,3.197,1.447,0x875948)
  border(f.sub(6.367,-10.513,h),l,6.227,1.103,.875,0x556934,0xd78065,763)
  border(f.sub(-4.112,-9.262,h),l,5.285,.994,1.627,0x536332,0,764)

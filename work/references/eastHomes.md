@@ -84,3 +84,8 @@ The street photos cited here and on Homer are public views by pixelpete, January
 
 * **567 Forest.** The [residence brochure](https://thelaselvagroup.org/wp-content/uploads/2015/03/LaSelvaBrochure.pdf#page=2) confirms the use of the two-story building. The aerial roof shape, roughly 5.7 m ridge and narrower second-floor landings at 2.95 m are from 3DEP. The west stair, door hood, railings, window rhythm and wall colors are an architectural interpretation. Only the street number is shown.
 
+* **590 Forest and 706 Webster, 1949.** The [One Medical location](https://www.onemedical.com/locations/sf/paloalto/) and [FishmanVision practice](https://fishmanvision.com/) pages confirm the two offices. [Directions to the Webster entrance](https://www.getcare.elcaminohealth.org/providers/harvey-fishman-md-phd-1639166838-1) identify the shared building and private parking off Forest. I used the county orthophoto and roof returns for the low roof, mechanical units, planted opening between wings and short rear parking aisle. The glazed doors face their respective streets. Exterior finishes, panes, waiting rooms, signs and garden edges are inferred. Street names and ownership, along with the [2022 City Council packet](https://www.cityofpaloalto.org/files/assets/public/v/5/agendas-minutes-reports/agendas-minutes/city-council-agendas-minutes/2022/20220321/20220321pccsm-amended-linked-revised.pdf#page=282) on this parcel, help distinguish the office from adjacent apartments.
+
+The east residential curb cuts follow the independently modeled driveways at the municipal street edges. The shared entry at 837 Cowper spans two bays. The downtown end of Forest has full-width pavement against the curb and retains that surface.
+
+

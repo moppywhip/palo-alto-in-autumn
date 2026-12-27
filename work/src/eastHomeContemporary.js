@@ -145,7 +145,7 @@ export function cowper838(b,r,l,nav){
 export function install846(data){
  if(data.b.some(r=>r[0]===900846))return
  const ring=[485.828,521.407,495.522,521.394,495.428,510.557,475.214,510.619,475.166,522.298,485.881,522.143]
- data.b.push([900846,0,3.711,3.753,ring,1,15.907,[1],'',null,null,['modern',6,[7.479,-6.412,6.768,[-3.124,.267]],null,[],[]]])
+ data.b.push([900846,0,3.711,3.753,ring,1,11.141,[1],'',null,null,['modern',6,[7.479,-6.412,6.768,[-3.124,.267]],null,[],[]]])
 }
 export function cowper846(b,r,l,nav){
  const f=new Frame(b,495.473,515.966,-h-.00866)

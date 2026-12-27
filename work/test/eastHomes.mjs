@@ -23,6 +23,10 @@ setPrinter((id,w,h)=>{
  glyphs.add(id)
  return [0,0,1,1]
 })
+const cuts=g.aprons.filter(r=>eastHomes[r[7]])
+assert(cuts.length>=21,'missing residential curb cuts')
+assert(cuts.some(k=>k[7]===55913&&k[9]===55913),'wide 837 Cowper garage')
+for(let id of [55808,55890,55830,55835,51746])assert(cuts.some(k=>k[7]===id),'no curb '+id)
 let faces=0
 for(let [id,fn] of Object.entries(eastHomes)){
  const row=data.b.find(r=>r[0]===+id)
@@ -47,7 +51,19 @@ for(let [id,fn] of Object.entries(eastHomes)){
    if(!l)far=Math.max(far,y)
    if(l===2)close=Math.max(close,y)
   }
-  if(l===2)faces+=b.ii/3
+  if(l===2){
+   faces+=b.ii/3
+   // Keep the last concrete pour on the walking strip, above the
+   // bottom of the matching sloped curb, even at skewed frontages.
+   for(let [x,z,u,v,w,d,,,] of cuts.filter(k=>k[7]===+id)){
+    for(let j=0;j<b.vi*5;j+=5){
+     let U=b.v[j]-x,V=b.v[j+2]-z,Y=b.v[j+1]
+     if(Y<.129||Y>.16||Math.abs(U*u+V*v)>w-.126)continue
+     const s=V*u-U*v
+     assert(s<-.117||s>d-.034,'flat drive over curb '+[id,U,V,Y])
+    }
+   }
+  }
  }
  assert(Math.abs(close-far)<1.8,'far roof '+id+' '+far+' vs '+close)
 }
@@ -77,8 +93,10 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752,57630].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=78)
+const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=80)
+for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
+for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
  assert(g.inside(652.903,z),'Webster garage '+z)
  assert(!soil.some(([,p])=>inside(652.903,z,p)),'grass over Webster ramp '+z)

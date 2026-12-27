@@ -1,5 +1,7 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {registerAprons} from './eastHomeAprons.js'
+import {forest590,install706} from './eastHome706.js'
 import {hodges803,cowper821,court821North,court821South,cowper825,cowper837} from './eastHomeCowperEast.js'
 import {cowper838,cowper846,install846} from './eastHomeContemporary.js'
 import {twinFlats} from './eastHomeTwins.js'
@@ -47,8 +49,10 @@ export const eastHomes={
  51725:court457,51726:court473,51724:courtCover,51722:courtCover,
  51721:forest483,
  51759:marc,900533:forestGarage,57630:klay,55841:pomeroy,55810:pomeroyBack,55809:forest567,55808:webster678,55892:webster642,55893:carriage642,
+ 55890:forest590,
  51745:downing
 }
+registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
@@ -60,6 +64,7 @@ export function eastGardens(data){
  install555(data)
  install567(data)
  install678(data)
+ install706(data)
  // The east carport has one more stall in 3DEP than the city trace.
  const carport=data.b.find(r=>r[0]===51722)
  if(carport&&carport[4].length===8){
@@ -108,7 +113,7 @@ export function eastGardens(data){
   r[11].length=Math.min(3,r[11].length)
  }
  // Tall walls of new growth are modeled explicitly at these porches.
- const planted=[[637.332,265.919,648.64,273.854],[657.372,239.563,674.553,242.084],[650.653,246.113,674.282,273.952],[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
+ const planted=[[648.074,292.18,673.674,299.034],[671.796,298.254,673.953,321.678],[637.332,265.919,648.64,273.854],[657.372,239.563,674.553,242.084],[650.653,246.113,674.282,273.952],[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
  [588.123,239.211,596.113,253.821],[569.181,265.451,596.116,273.613],
  [522.394,212.561,541.897,273.593],
  [693.128,432.221,717.404,449.402],[692.569,449.452,695.361,464.902],[692.448,464.433,707.368,474.091],
