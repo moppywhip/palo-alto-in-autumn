@@ -62,7 +62,7 @@ function sandstone(q,l,w,B,entry=false){
  // A glazed fanlight sits above the horizontal transom, with a single
  // wide mullion in the ceremonial opening.
  if(entry){
-  display(q,l,0,w,B,0,1.933,'',{depth:.304,d:5.676,spacing:1.17,sill:.206,frame:stone,trim:teak,lower:wood,wall:cream,paving:0xcda784,cross:2.514,beam:.11,coating:.312})
+  display(q,l,0,w-.022,B,0,1.933,'',{depth:.304,d:5.676,spacing:1.17,sill:.206,frame:stone,trim:teak,lower:wood,wall:cream,paving:0xcda784,cross:2.514,beam:.11,coating:.312})
   // Carry the lobby up behind the fanlight.
   q.front(0,B+1.163,-.297,w,2.375,0x473f35,M.WINDOW,[0,0,1,1])
   q.box(0,B+1.131,-.218,.19,2.341,.143,teak,M.PLANK)

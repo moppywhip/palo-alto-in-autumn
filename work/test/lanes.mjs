@@ -11,6 +11,13 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // Bryant west turn, 325 lobby, cross Florence and approach the 379 ramp
+ [180,-151,211,-151],
+ [179.567,-179,179.567,-151],
+ [230.55,-152.061,230.55,-149.6],
+ [262,-151,335,-151],
+ [305.574,-162.676,305.574,-151],
+ [334.747,-186,334.747,-151],
  // Around the 251 loggia, to the 265 gate and along Bryant
  [91.29,-172,91.29,-151],
  [94,-151.201,161,-151.201],
