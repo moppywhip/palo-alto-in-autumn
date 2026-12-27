@@ -93,6 +93,8 @@ def bake(d):
                 ramps.append([round(px,4),round(pz,4),round(theta,6),round(w,4),stamp])
                 bits|=1 if side<0 else 2
             if bits:a.append(bits)
+    from diagonals import local_corners
+    local_corners(d,sidewalk,lots,cuts,openings)
     mask=unary_union(cuts)
     channels=unary_union(openings)
     cutwalk={};cutcurb={}

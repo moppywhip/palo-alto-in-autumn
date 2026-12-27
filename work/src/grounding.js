@@ -19,6 +19,7 @@ import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
+import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
 import {walls201} from './university201.js'
@@ -58,6 +59,7 @@ export class Grounds{
   this.barriers=[];this.footprints=[];this.city=data
   this.landings=new Map()
   for(let [x,z,a,w] of data.ramps||[])index(this.landings,x-2,z-2,x+2,z+2,[x,z,cos(a),sin(a),w])
+  reserveDiagonal(this,(x,z,k)=>index(this.landings,x-3.9,z-3.9,x+3.9,z+3.9,k))
   for(let pair of data.s){
    const [kind,...rings]=pair
    let [x,z,X,Z]=bounds(rings[0])
@@ -192,8 +194,9 @@ export class Grounds{
  acrossLanding(x,z,pad=.062){
   let cuts=this.landings.get(hash(x,z))
   if(!cuts)return false
-  return cuts.some(([X,Z,u,v,w])=>{
+  return cuts.some(([X,Z,u,v,w,d])=>{
    const dx=x-X,dz=z-Z
+   if(d)return abs(dx*u+dz*v)<w+pad&&abs(dz*u-dx*v-d*.5)<d*.5+.117+pad
    return abs(dx*u+dz*v)<w+pad&&abs(dz*u-dx*v-.839)<.919+pad
   })
  }

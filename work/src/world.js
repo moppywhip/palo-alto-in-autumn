@@ -12,6 +12,7 @@ import {marketStock} from './groceries.js'
 import {marketApproach} from './marketPorch.js'
 import {marketLife} from './villageLife.js'
 import {villageWindows} from './villageWindows.js'
+import {diagonal} from './diagonal.js'
 import {landing} from './crosswalk.js'
 import {patioWalls,patios271} from './patios271.js'
 import {diningWalls} from "./aquarius.js"
@@ -71,6 +72,7 @@ export class World{
    else byLine(p,curb,p)
   })
   for(let rings of data.porch201||[])insert(11,-12,(b,v)=>b.poly(v,.151,0xb27a5c,86),rings,18)
+  for(let r of data.diagonal||[])insert(r[0],r[1],diagonal,r)
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)

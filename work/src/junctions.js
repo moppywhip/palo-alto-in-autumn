@@ -244,6 +244,8 @@ export function junctions(world,insert){
    if(city||arterial||all){
     for(let d of [-1,1]){
      if((arms[j][5]||0)&(d<0?1:2))continue
+     let wrist=f.sub(h+1.829,d*(w+1.762))
+     if(nav.acrossLanding(wrist.x,wrist.z,.976))continue
      // Rotate the warning pad onto the rounded part of the actual curb.
      let t=f.sub(h+2.631,d*(w+.48))
      let edges=nav.city.k,best=1.92,q
