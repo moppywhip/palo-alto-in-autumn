@@ -1,5 +1,5 @@
 // Walk both old office entries, cross the narrow court to the shared
-// parking area, and return to Hamilton via Lane 59.
+// parking area, and return to Hamilton via Lane 39.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -8,6 +8,7 @@ import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {specs} from '../src/motors.js'
+import {sullivanCars} from '../src/eastHamilton550Parking.js'
 import {parking524} from '../src/eastHamilton524.js'
 import {clinicCars} from '../src/eastHamilton512.js'
 
@@ -113,5 +114,32 @@ checkParking(parking524)
 walk([[570.643,150.247],[570.643,154.069],[574.137,154.069]])
 walk([[565.486,151.47],[565.486,185.657],[573.423,185.657],[573.423,175.399]])
 walk([[565.486,185.657],[572.614,185.657],[572.614,196.777]])
+buildingCheck(57594,17.696,17.817)
+buildingCheck(57627,1.949,3.927)
+buildingCheck(900550,3.5,4.184)
+checkLabels(['SULLIVAN & CROMWELL LLP','550'])
+checkCuts(57594,3)
+checkParking(sullivanCars)
+const campusCars=w.lotCars.filter(([x,z])=>x>582.2&&x<675&&z>151&&z<210&&!(x<596&&z>199))
+assert.equal(campusCars.length,sullivanCars.length,'generated parking over surveyed bays')
+for(let [x,z,a,k] of campusCars){
+ const [L,D]=specs[k]
+ const q=new Frame(null,x,z,a)
+ for(let [X,Z,t,h,r,diameter] of d.t){
+  const u=abs((X-x)*q.u+(Z-z)*q.v),v=abs((Z-z)*q.u-(X-x)*q.v)
+  assert(u>L*.5+diameter*.5||v>D*.5+diameter*.5,'car amid trees '+[x,z,X,Z])
+ }
+}
+// Both public sidewalks remain clear around the utility boxes. The
+// approach through the former shed outline ends at the property fence.
+walk([[582.242,150.435],[674.457,150.435],[675.127,151.728],[675.127,211.258]],.05,false)
+walk([[636.454,150.435],[636.454,154.701]])
+walk([[675.127,163.831],[669.513,163.831]],.13)
+walk([[592.789,148.86],[592.789,182.616],[606.441,182.616],[606.441,202.749],[676.797,202.749]])
+walk([[606.441,182.616],[675.127,182.616]])
+walk([[636.484,182.616],[636.484,173.486]],.13)
+walk([[647.654,182.616],[647.654,174.971],[636.484,174.971]],.059)
+walk([[599.791,225.191],[599.791,211.146]])
+assert(height(636.484,173.486)>.739&&height(669.513,163.831)>.63,'side and back entry heights')
 assert(visible>frames*.905)
 console.log({samples,frames,visible})

@@ -67,7 +67,7 @@ export function surveyOffices(data){
   [536.278,148.087,0,2.246,1.436,.437],
   [564.981,148.081,0,2.882,1.429,.437]
  ],57624)
- // Lane 59 shares a concrete sidewalk at the corner. Cut the old road
+ // Lane 39 shares a concrete sidewalk at the corner. Cut the old road
  // polygon back as well as the soil or it floats over the lower apron.
  const index=data.s.findIndex(([k,p])=>k===5&&p[0]===562.48&&p[1]===148.08)
  if(index>=0)data.cutwalk[index]=[[5,[562.553,151.467,562.57,152,567.47,152,567.464,151.467]]]
@@ -387,6 +387,7 @@ function ridge518(q,l){
  }
  const wall=(x,s,f,y,z,t)=>{
   let N=unit(q.u*s,0,q.v*s)
+  x-=s*.007
   q.b.quad(p(x,3.119,f),p(x,3.119,z),p(x,t,z),p(x,y,f),sky,M.STUCCO,N)
  }
  const rake=(x,w,f,y,z,t)=>{
@@ -529,4 +530,3 @@ function clinics(b,rec,l,g){
  else a512(q,l)
 }
 export const oldHamilton={57624:clinics,57625:clinics}
-

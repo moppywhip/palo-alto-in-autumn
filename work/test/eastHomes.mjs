@@ -11,7 +11,7 @@ import {World} from '../src/world.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const before=new Map(data.b.map(r=>[r[0],r[1]]))
-const inserted=[900569,900846,900533,900947]
+const inserted=[900550,900569,900846,900533,900947]
 for(let id of inserted)assert(!before.has(id),'new survey id overlaps city record '+id)
 const world=new World(data,null),g=world.nav
 const count=data.t.length
@@ -42,7 +42,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
  // drives. 56179 includes the timber play area in the central court.
  // 55906 covers the pool and path from Channing to the back of 837.
  // The Inn's shared lane and the Forest lot each span two parcels.
- const margin=[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
+ const margin=+id===57594?39.096:[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()

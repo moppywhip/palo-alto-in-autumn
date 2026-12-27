@@ -58,7 +58,7 @@ function fixed(q,x,w,b,t,z,density,n,c,thick=.052){
  for(let a of [b,t])q.box(x,a,z+.007,w+.031,.078,.133,c,M.METAL)
 }
 function conference(f,l){
- // A wider boardroom, with a clear corner looking out to Lane 59.
+ // A wider boardroom, with a clear corner looking out to Lane 39.
  const c=f.sub(8.737,-9.771,0,ground)
  c.box(0,.011,0,5.713,.026,3.872,0x98978b,M.FABRIC)
  c.box(0,.764,0,3.977,.089,1.201,0xb48056,M.PLANK)
@@ -327,7 +327,7 @@ function upstairs(f,l){
 
 function service(f,l){
  const R=rng(254)
- // The covered drive is open to Lane 59 in the long gap between two
+ // The covered drive is open to Lane 39 in the long gap between two
  // screen walls. Back-of-house doors on the opposite wall lead to the
  // private lift and the stairs. The small room at the rear is a bin bay.
  walls(f,0,5.813,18.291,27.876,.106,lower,wall,M.AGGREGATE)
