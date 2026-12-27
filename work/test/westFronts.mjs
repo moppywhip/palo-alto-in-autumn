@@ -12,8 +12,8 @@ const triangles=[0,0,0]
 for(const key of keys){
  const record=data.b.find(r=>r[0]===Number(key))
  assert(record,'Survey outline '+key)
- // The 901 High yard and 929 High driveway extend past their buildings.
- const [x,z,X,Z]=key==='51608'?[-78,572,-39,607]:key==='59396'?[-78,636,-43,653]:bounds(record[4])
+ // Front yards, the 650 High parking lot and the 929 driveway extend past their buildings.
+ const [x,z,X,Z]=key==='59275'?[-127,181,-90,243]:key==='51608'?[-78,572,-39,607]:key==='59396'?[-78,636,-43,653]:bounds(record[4])
  for(let level of [0,1,2]){
   const b=new Batch()
   westShops[key](b,record,level)
@@ -38,6 +38,29 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Mural past Moon to Forest',-92.771,149,-92.771,275],
+ ['Door by the parking lot',-92.579,221.459,-94.258,221.459],
+ ['Glass office doors',-92.344,240.554,-94.182,240.554],
+ ['Studio lobby recess',-92.546,251.885,-94.588,251.881],
+ ['Philz to High',-127.19,274.236,-92.27,274.236],
+ ['High past both arched passages',-78.08,149,-78.08,279],
+ ['655 under the eaves',-76.218,215,-76.218,241.8],
+ ['655 reception',-73.91,245.435,-72.318,239.681],
+ ['698 Emerson',-7.21,248,-11.1,248],
+ ['151 Forest forecourt',-73.75,274.642,-73.837,269.843],
+ ['153 dentist door',-52.54,274.68,-52.54,271.846],
+ ['High to Emerson beneath Forest Plaza',-72,274.738,-12,274.738],
+ ['Through the Forest Plaza arches',-43.527,274.637,-43.527,240],
+ ['617 steps',-78.609,184.727,-75.4,184.727],
+ ['621 steps',-78.61,193.4,-74.7,192.5],
+ ['635 High doorway',-78.6,203.392,-71.88,203.392],
+ ['Hamilton past number 100',-163,150.127,-131,150.127],
+ ['Brick loops on Alma',-163.216,149,-163.216,219],
+ ['North arch canopy',-163.21,167.098,-152,167.098],
+ ['South arch canopy',-163.21,208.31,-155.286,208.31],
+ ['Matroid to High',-131,149.38,-93,149.38],
+ ['Galerie to Nobu',-77,149.89,-55.4,149.89,-54,148.099,-22,148.099,-20,149.2,-11.4,149.2],
+ ['High Street mural',-90.902,149,-90.902,184],
  ['High service yard to orthodontist',-79.86,568,-79.86,692],
  ['Channing at the state marker',-76,570.516,22,570.516],
  ['Emerson past 930',-7.4,560,-7.4,675],

@@ -2,7 +2,7 @@
 import {nobu,gallery,meze,meyhouse,restaurantWalls,rowSeats} from './westEmerson.js'
 import {eastTrio,houseWalls} from './westEast.js'
 import {delfinaCorner,delfinaWalls,office644,courtSeats} from './westForest.js'
-import {complex,complexWalls} from './westApartments.js'
+import {complex,complexWalls,plazaFoot} from './westApartments.js'
 import {medicalCourts,spaWalls} from './westEmersonSouth.js'
 import {homerMarkets,homerWalls,homerPatrons} from './westHomer.js'
 import {highSouth,garageWalls,highPatrons} from './westHigh.js'
@@ -18,8 +18,18 @@ import {serviceCourts,serviceWalls} from './westCreek.js'
 import {emersonStudios,studioWalls,studioGuest} from './westAddison.js'
 import {southHigh,southHighWalls} from './westSouthHigh.js'
 import {homerHouses,homerHouseWalls} from './westHomes.js'
-export const westShops={...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {hamiltonFront,salonWalls,highCourtFoot} from './westHamilton.js'
+import {bigBrick,canopyWalls,canopyGuest} from './west100.js'
+import {mosher,hedges} from './westMosher.js'
+import {machineFront,machineWalls} from './westMachine.js'
+import {industrial,steelWalls,steelFoot} from './westSteel.js'
+export const westShops={...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
+ steelWalls(g)
+ machineWalls(g)
+ hedges(g)
+ canopyWalls(g)
+ salonWalls(g)
  homerHouseWalls(g)
  southHighWalls(g)
  studioWalls(g)
@@ -38,6 +48,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ canopyGuest(dine,stand)
  studioGuest(dine,stand)
  clinicGuests(dine,stand)
  officeGuests(dine,stand)
@@ -54,7 +65,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
+ if(steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
  if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true
