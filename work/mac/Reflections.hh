@@ -2,7 +2,7 @@
 #include "Support.hh"
 
 static Instance asTree(const Tree& tr){
- return Instance{{tr.x,.067f,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),{},{}};
+ return Instance{{tr.x,tr.crown.w,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape};
 }
 static Instance asActor(const Actor& a){
  return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
@@ -15,7 +15,18 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
  v.z=obj.center.z+(z*obj.spin.x-x*obj.spin.y)*obj.center.w;
  float y=v.y;
  v.y=obj.center.y+y*obj.spin.z;
- if(obj.spin.w==1.f)v.y+=4.04f*std::max(0.f,1-obj.spin.z)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+ if(obj.spin.w==1.f){
+  float u=v.x-obj.center.x,w=v.z-obj.center.z;
+  float inv=1.f/sqrtf(std::max(.00001f,u*u+w*w));
+  float a=u*inv,b=w*inv,i=a*a-b*b,j=2.f*a*b;
+  float outline=obj.flex.x*i+obj.flex.y*j+obj.flex.z*(a*i-b*j)+obj.flex.w*(b*i+a*j);
+  float breadth=curve(1.68f,4.469f,y);
+  float radius=obj.last.z*(1-breadth)+(1.f+outline)*breadth;
+  float sway=curve(2.18f,8.34f,y);
+  v.x=obj.center.x+u*radius+sway*obj.last.x;
+  v.z=obj.center.z+w*radius+sway*obj.last.y;
+  v.y+=4.04f*std::max(-.644f,1-obj.spin.z)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+ }
  float nx=v.nx,nz=v.nz;
  v.nx=lrintf(nx*obj.spin.x+nz*obj.spin.y);
  v.nz=lrintf(nz*obj.spin.x-nx*obj.spin.y);

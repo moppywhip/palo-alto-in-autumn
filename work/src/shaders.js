@@ -8,6 +8,7 @@ in vec4 pigment;
 #ifdef INSTANCE
 in mat4 instanceMatrix;
 in vec3 instanceColor;
+in vec4 crown,lobes;
 #endif
 uniform mat4 projectionMatrix,modelViewMatrix,modelMatrix,viewMatrix;
 uniform float clockT,breeze;
@@ -24,11 +25,18 @@ void main(){
  vec3 N=info.xyz*(1./126.);
  #ifdef INSTANCE
  P=instanceMatrix*P;
+ vec2 d=P.xz-instanceMatrix[3].xz;
+ vec2 a=d*inversesqrt(max(.00001,dot(d,d)));
+ vec2 b=vec2(a.x*a.x-a.y*a.y,2.*a.x*a.y);
+ vec2 e=vec2(a.x*b.x-a.y*b.y,a.y*b.x+a.x*b.y);
+ float radius=mix(crown.z,1.+dot(lobes,vec4(b,e)),smoothstep(1.68,4.469,position.y));
+ P.xz+=d*(radius-1.)+crown.xy*smoothstep(2.18,8.34,position.y);
  // Trim the lower crown of small street trees without stretching the roots.
  float sy=instanceMatrix[1].y;
- float lift=4.04*max(0.,1.-sy)*smoothstep(.16,3.8,position.y)*(1.-smoothstep(4.,13.74,position.y));
+ float lift=4.04*max(-.644,1.-sy)*smoothstep(.16,3.8,position.y)*(1.-smoothstep(4.,13.74,position.y));
  P.y+=lift;
  N=mat3(instanceMatrix)*N;
+ N.y*=crown.w/sy*clamp(radius*crown.w/sy,.47,1.961);
  if(mat>=25&&mat<=32)dye.rgb*=instanceColor;
  #endif
  P=modelMatrix*P;

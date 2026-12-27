@@ -120,7 +120,7 @@ struct Renderer {
      float d=hypotf(p.x-tr.x,p.z-tr.z);
      if(d>range)continue;
      int lod=d<34&&quality==2?1:0;
-     stuff.push_back({city.arboretum.at(lod*100+tr.kind*10+tr.v),asTree(tr)});
+     stuff.push_back({city.arboretum.at(lod*1000+tr.kind*10+tr.v),asTree(tr)});
     }
    }
    rays.refresh(p,stuff,cut);
@@ -196,11 +196,11 @@ struct Renderer {
    float dx=t.x-p.x,dz=t.z-p.z,d2=dx*dx+dz*dz;
    if(d2>range*range)continue;
    float y=t.h*7.f;
-   if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*8.f))+.9f))continue;
+   if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
    int lod=d2<near*near?2:d2<mid*mid?1:0;
    if(pass==1)lod=std::min(lod,1);
    if(d2>sq(158.f)&&t.h<.52f)continue;
-   groups[100*lod+t.kind*10+t.v].push_back(asTree(t));
+   groups[1000*lod+t.kind*10+t.v].push_back(asTree(t));
   }
   for(auto& [k,list]:groups){
    if(list.size()+cursor>=maxInst)break;

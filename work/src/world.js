@@ -79,7 +79,7 @@ export class World{
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   this.life=new StreetLife(this)
-  this.grove=view?new Grove(view,data.t):null
+  this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)
   this.last=[1e5,1e5];this.todo=[]
  }

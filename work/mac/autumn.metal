@@ -97,8 +97,15 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
  n.xz=turn(n.xz,s.spin.xy);
  p.y*=s.spin.z;
  if(s.spin.w==1.f){
-  p.y+=4.04f*max(0.f,1.f-s.spin.z)*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
-  n.y*=s.spin.z/s.center.w;
+  // First three circular harmonics of the surveyed horizontal outline.
+  // Bearings are geographic, independent of the object's seed rotation.
+  float2 a=p.xz*rsqrt(max(.00001f,dot(p.xz,p.xz)));
+  float2 b=float2(a.x*a.x-a.y*a.y,2.f*a.x*a.y);
+  float2 h=float2(a.x*b.x-a.y*b.y,a.y*b.x+a.x*b.y);
+  float radius=mix(s.last.z,1.f+dot(s.flex,float4(b,h)),smoothstep(1.68f,4.469f,y));
+  p.xz=p.xz*radius+s.last.xy*smoothstep(2.18f,8.34f,y);
+  p.y+=4.04f*max(-.644f,1.f-s.spin.z)*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
+  n.y*=clamp(radius*s.center.w/s.spin.z,.47f,1.961f);
   if(leaf(m))c.rgb*=s.pigment.rgb;
  }else{
   if(m==58||m==75)c.rgb*=s.pigment.rgb;

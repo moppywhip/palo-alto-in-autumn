@@ -7,3 +7,4 @@ $PY geo/storefronts.py
 "$PY" geo/yards.py
 "$PY" geo/markings.py
 "$PY" geo/ramps.py
+"$PY" geo/canopy.py --reset

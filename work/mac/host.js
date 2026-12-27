@@ -3,7 +3,7 @@
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
-import {sprout,treeHue} from '../src/forest.js'
+import {sprout,plant} from '../src/forest.js'
 import {places} from '../src/places.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
 import {Batch,Frame} from '../src/mesh.js'
@@ -16,13 +16,7 @@ function scene(json,marks){
  const world=new World(data,null)
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
- const trees=data.t.map(t=>{
-  let [x,z,kind,h,r,d,sw]=t
-  let a=rng(x+z*100),c=treeHue(t),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
-  const R=r/6*(kind===0?(sw===2?1.116:1.034):1)
-  const H=max(h,sw?(kind===4?10:7.75):6)
-  return [x,z,kind,variant,angle,H/14,R,c,d,sw]
- })
+ const trees=data.t.map(t=>plant(t,world.nav.height(t[0],t[1])))
  const obj={
   info(){
    return JSON.stringify({places,trees,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})

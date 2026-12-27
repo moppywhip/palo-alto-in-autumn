@@ -61,6 +61,7 @@ struct Mesh{
 using Geom=shared_ptr<Mesh>;
 struct Tree{
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
+ float4 crown,shape;
 };
 struct Cell{
  float x,z,extra;
@@ -115,7 +116,9 @@ struct City{
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];lamps=info[@"lamps"];scenic=info[@"route"];
   for(NSArray* t in info[@"trees"]){
-   trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue]});
+   trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue],
+     {[t[10] floatValue],[t[11] floatValue],[t[12] floatValue],[t[13] floatValue]},
+     {[t[14] floatValue],[t[15] floatValue],[t[16] floatValue],[t[17] floatValue]}});
   }
   catalog=info[@"catalog"];
   for(NSArray* a in info[@"parked"]){
@@ -217,9 +220,9 @@ struct City{
    int key=ident.intValue;
    models[key*10+level]=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);
   }}
-  for(int kind=0;kind<=7;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
+  for(int kind=0;kind<=14;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{
-    arboretum[kind*10+j+100*level]=mesh([game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]]);
+    arboretum[kind*10+j+1000*level]=mesh([game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]]);
    }
   }
  }
