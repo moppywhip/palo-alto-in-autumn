@@ -10,8 +10,9 @@ import {railZone,platformGrade} from './track.js'
 import {passageAt} from './under.js'
 const black=0x26322d,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,silver=0xbabcc0,paint=0x0d4c40
 const letters=0xfffae9
-function hydrant(f,l){
- let yellow=0xf3b122,edge=0xffca31,steel=0xa68131
+function hydrant(f,l,variant){
+ const atAlma=variant===9
+ let yellow=atAlma?0xc25336:0xf3b122,edge=atAlma?0xde7e4b:0xffca31,steel=atAlma?0x8a4b3a:0xa68131
  f.pole(0,0,0,.662,.145,yellow,M.METAL,.138,l===2?15:8)
  for(let [y,w,k,c] of [[.036,.178,.069,steel],[.105,.16,.022,edge],[.614,.168,.049,steel],[.67,.164,.023,yellow]]){
   f.pole(0,0,y,k,w,c,M.METAL,w,13)
@@ -273,6 +274,8 @@ export function furniturePlan(world,insert){
  // Reserve distinctive landmarks along the busiest blocks before automatic
  // placement. Local positive Z for a fixture is its face, toward the street.
  for(let [x,z,t,angle,k]of [
+  // At 999 Alma the fixture by the curb is a low red hydrant.
+  [-160.344,696.253,'hydrant',-.08,9],
   [-52.721,-8.27,'lamp',0,4],
   [26.628,837.223,'parking',.074,0],
   [56.118,837.036,'parking',-.116,0],[66.654,849.799,'parking',3.11,0],
@@ -331,6 +334,10 @@ export function furniturePlan(world,insert){
    for(let s of [-1,1]){
     const at=(dist,off,turn=0)=>f.sub(dist-f.len/2,s*(hw+off),(s===1?pi:0)+turn)
     const tryAt=(t,off,type,k,turn=0)=>{
+     if(type==='street_lamp'&&name==='Alma Street'){
+      let q=at(t,off)
+      if(abs(q.x+164.959)<1.8&&abs(q.z-691.885)<4.27)return false
+     }
      // At 87 Encina the frontage and low address plaque are clear.
      if(type==='street_lamp'&&name==='Encina Avenue'){
       const p=at(t,off)

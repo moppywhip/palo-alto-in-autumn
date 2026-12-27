@@ -5,6 +5,7 @@ import {Batch,bounds} from '../src/mesh.js'
 import {building} from '../src/block.js'
 import {setPrinter} from '../src/atlas.js'
 import {commerce} from '../src/commerce.js'
+import {barrelRoof} from '../src/alma999.js'
 import {Walker} from '../src/walker.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json'))
@@ -38,6 +39,7 @@ for(let id of Object.keys(commerce)){
    peak=Math.max(peak,b.v[i+1])
    assert(x>=xmin-9&&x<=xmax+9&&z>=zmin-9&&z<=zmax+9,id+' stray vertex '+[x,z])
   }
+  if(Number(id)===51634)assert(peak>8.01&&peak<8.57)
   if(Number(id)===51571)assert(peak>4.61&&peak<5.65)
   tris+=b.ii/3
  }
@@ -62,4 +64,10 @@ for(let i=0;i<168;i++){
 assert(k.p.z>=767.218&&k.p.z<=767.781,'Stair climb '+k.p.z)
 assert.equal(heights.size,7)
 assert(Math.abs(k.height-1.134)<.003)
+// Keep both sidewalks, the 999 entry and the raised split entrance
+// of 105 clear. Check the crown at the center and away from the apex.
+for(let [x,z,u,v]of [[-162.862,664.33,-162.862,695.45],[-163.106,664.1,-163.106,696],[-161.62,695.27,-128.84,695.27],[-143.024,695.72,-143.024,692.53],[-139.083,695.31,-139.083,692.59],[-152.82,695.51,-152.82,692.493]])clear(x,z,u,v)
+for(let [x,z,y]of [[14.5,14.07,7.737],[19,9.21,7.313],[9,6.5,6.63],[26,13.1,7.12]])
+ assert(Math.abs(barrelRoof(x,z)-y)<.234,'Vault profile '+[x,z,y,barrelRoof(x,z)])
+assert(g.inside(-160.955,680.693))
 console.log({buildings:Object.keys(commerce).length,walked,tris})
