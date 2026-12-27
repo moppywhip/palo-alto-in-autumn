@@ -40,6 +40,15 @@ int main(int argc,char** argv){
    NSDictionary* setup=input?shot[3]:nil;
    int current=4,endFrame=0,beginFrame=0,keys=16;
    if(input){
+    // Round commands individually, as in the interactive playback.
+    // Summing fractional seconds first can ask for one frame too many.
+    frames=0;
+    for(int j=4;j<shot.count;j++){
+     NSArray* part=shot[j];
+     int length=int(round([part[0] doubleValue]*fps));
+     if(length<1||part.count<5)return 5;
+     frames+=length;
+    }
     NSArray* p=setup[@"position"];
     if(p)city.view([p[0] floatValue],[p[1] floatValue],[p[2] floatValue],[p[3] floatValue]);
     else city.go([setup[@"go"] intValue]);

@@ -60,7 +60,6 @@ export class World{
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
   insert(129,-6.372,patios271,null,18)
-  understory(data,insert)
   data.s.forEach((p,i)=>{
    const cuts=data.cutwalk?.[i]
    if(cuts){for(let piece of cuts)byLine(piece[1],ground,piece)}
@@ -112,6 +111,11 @@ export class World{
   marketApproach(this,insert)
   marketStock(this,insert)
   this.life=new StreetLife(this)
+  // Benches, bicycle racks and other surveyed fixtures are installed
+  // after the plant obstacles. Leave their footprints free of low
+  // (non-blocking) shrubs even where a patch of soil continues beneath.
+  this.nav.clearFurnitureBeds(data)
+  understory(data,insert)
   this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)
   this.last=[1e5,1e5];this.todo=[]

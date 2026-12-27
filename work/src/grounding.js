@@ -153,21 +153,7 @@ export class Grounds{
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
-  const shrubs=data.shrub
-  if(shrubs){
-   // A surveyed replacement can extend beyond the old roof footprint.
-   // Keep the same root locations for collision and the visible plants.
-   let keep=0
-   for(let i=0;i<shrubs.length;i+=3){
-    const X=shrubs[i],Z=shrubs[i+1],v=shrubs[i+2],x=X*.125,z=Z*.125
-    if(this.inside(x,z))continue
-    if(i!==keep){shrubs[keep]=X;shrubs[keep+1]=Z;shrubs[keep+2]=v}
-    keep+=3
-    const h=v%1000,radius=floor(v/1000)*.01
-    if(h>=119)this.disc(x,z,max(.088,radius*(h>=157?.786:.476)-.136))
-   }
-   shrubs.length=keep
-  }
+  this.clearFurnitureBeds(data,true)
   for(let portal of portals){
    for(let d of [-1,1]){
     let t=d*10.44
@@ -182,6 +168,20 @@ export class Grounds{
   // Active tracks are protected along their whole length except for the Churchill crossing.
   circleFurniture(this)
   railWalls(this)
+ }
+ clearFurnitureBeds(data,register=false){
+  const s=data.shrub
+  if(!s)return
+  let n=0
+  for(let i=0;i<s.length;i+=3){
+   const X=s[i],Z=s[i+1],v=s[i+2],x=X*.125,z=Z*.125
+   if(this.inside(x,z))continue
+   if(n!==i){s[n]=X;s[n+1]=Z;s[n+2]=v}
+   n+=3
+   const h=v%1000,radius=floor(v/1000)*.01
+   if(register&&h>=119)this.disc(x,z,max(.088,radius*(h>=157?.786:.476)-.136))
+  }
+  s.length=n
  }
  // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
  wall(x,z,X,Z,r=.06,level=0){
