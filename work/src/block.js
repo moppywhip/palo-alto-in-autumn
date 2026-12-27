@@ -86,6 +86,7 @@ export function building(b,record,level){
  if(kind===0||kind===1||kind===5)return house(b,record,level)
  if(tag==="tower")return tower(b,level)
  if(kind===4)return school(b,record,level)
+ if(b.unsurveyed)b.unsurveyed.push(record)
  let r=rng(id),cc=r.pick([0xe1cdae,0xab6a52,0xe7dcbf,0xc9b895])
  b.poly([p],h,cc)
  for(let i=0;i<p.length/2;i++){

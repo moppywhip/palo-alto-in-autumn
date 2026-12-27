@@ -1,21 +1,5 @@
-import {Batch,Frame,segment,edge,up} from './mesh.js'
-import {pi,TAU,cos,sin,hypot,abs,min,max,clamp,round,floor,atan2,rng,tint,blend,M,cream,gold,coal,brick,rail,hex} from './palette.js'
-import {sign,textFit,pic} from './atlas.js'
-const brass=0xd0a462,shale=0x494539,chalk=0xf5ecd8
-const trimColors=[0x1d4440,0x363234,0x364749,0x402c26,0x434139,0x312c29,0x7b3c2d,0x5c463b,0x503a33,0x395149,0x393931,0x292d2c]
-const fabrics=[0x1f4741,0x252e30,0x8e2f23,0x346857,0x344856,0x9d4835,0x48584c,0x34383b]
-const blocks=[
- [-146,'Coupa Café',0],[-133,'Palo Alto Books',2],[-114,'New York Sandwiches',1],[-101,'NATURAL MATTRESS',6],[-68,'STARBUCKS',0],[-52,'T-Mobile',6],[-44,'T4',4],[-33,'Palo Alto Bicycles',5],[-16,'PHỞ HÀ NỘI',7],
- [13,'ARAKI',7],[18.7,'SCOOP',4],[24.3,'Oklava',1],[33.8,'STEAM',7],[42.3,'UNIVERSITY BOOKS',2],[58,'THE HOME SHOP',6],[68.7,'THE TAP ROOM',3],
- [101,'Fidelity',6],[111,'ARNOLDI',6],[120,'Oren’s Hummus',3],[133.9,'LOCAL UNION 271',3],[147.5,'MINISO',6],[157,'CAFÉ',0],
- [192,'WELLS FARGO',6],[215,'Color Me Mine',6],[222,'BRANDY MELVILLE',5],[233,'BEVRI',3],[245,'KHAZANA',5],[276,'MEDALLION',6],[289,'DESIGN WITHIN REACH',6],[298,'CREPEVINE',1],[308,'Visual Comfort',6],[323,'PENINSULA',5],
- [355,'YAYOI',7],[361,'PHO BANH MI',7],[368,'PENINSULA OPTICAL',6],[377,'Café Venetia',0],[385,'Taste',3],[404,'COWPER',5],[441,'Peet’s Coffee',0],[454,'OLIVE',3],[464,'ROOH',3],[478,'CIELO',5],[495,'Bellini',3],[550,'BLUE BOTTLE COFFEE',0],[617,'TOWN & COUNTRY',5],[637,'PAPER SOURCE',6],[664,'WELLS FARGO',6]
-]
-const blocksS=[[-136,'Peninsula Creamery',4],[-107,'ARYA',3],[-69,'Sweet Maple',1],[-59,'VERVE COFFEE',0],[-44,'Sprout',3],[-36,'YUMMY FUTURE',0],[-28,'VIZAVOO',6],[-18,'NODE',6],
- [37,'PIZZA MY HEART',3],[45,'ZINGSTERS',5],[53,'Verizon',6],[61,'FJÄLLRÄVEN',5],[71,'JUUT',6],
- [102,'THE SHADE STORE',6],[114,'Salt & Straw',4],[134,'LENSCRAFTERS',6],[151,'KEEN',5],
- [187,'Arts & Crafts',6],[201,'J.P. MORGAN',6],[215,'Curry Pizza House',3],[224,'SLIDERBAR',3],[235,'BURMA RUBY',7],[245,'QUALIA',6],[279,'CVS pharmacy',6],[297,'AVOCADO',6],[306,'STARBUCKS',0],[315,'DOLMA',5],[322,'Letter Perfect',2],[329,'CHICO’S',5],[365,'UNION BANK',6],[382,'Peninsula Coffee',0],[397,'KIPLING',5],[413,'SOMISOMI',4],[421,'Chantal Guillon',1],[426,'SUSHIRRITO',7],[444,'Cleaners',5],[452,'G V PALO ALTO',5],[459,'AT&T',6],[472,'Hemingway’s',0],[489,'PRESIDENT BARBER',6],[530,'JOE & THE JUICE',4],[550,'Ground Floor',6],[574,'Simply Be',5],[589,'PALO ALTO EYES',6],[604,'TAMARINE',7],[620,'BAY BOOKS',2],[635,'NEW GROVE',6],[662,'WEBSTER',6]]
-const others=[['COFFEE BAR',0],['CEDAR',6],['Bread & Butter',1],['COMMON ROOM',3],['LOOP',5],['The Paper Shop',2],['SUSHI',7],['BAY OPTICAL',6],['Creamery',4],['SOBA',7],['EAST WEST',5],['Botanica',6],['HOUSE',6],['PIAZZA',3],['FRAME',6],['Juniper',5],['ORCHARD',1],['Garden Café',0]]
+import {pi,cos,sin,abs,min,max,round,rng,tint,M,coal} from './palette.js'
+import {sign} from './atlas.js'
 export function upperWindow(f,x,y,w,h,frame,style,level,color=0xaabad0){
  const a=style===2&&w>.83&&h>1.3,k=level===2
  const glass=style===3?0x82949b:color
@@ -64,76 +48,22 @@ export function awning(f,x,y,z,w,d,c,style,level){
  }
  if(style!==2)a.front(0,y-h-.208,d+.006,w,.019,0xf3dbad)
 }
-function hanging(f,x,y,c,letter,level){
- if(level<2)return
- f.pipe([x,y,0],[x,y,1.12],.034,coal,M.METAL,.034,6)
- f.pipe([x,y+.36,0],[x,y,.62],.022,coal,M.METAL,.022,5)
- f.ball(x,y,1.15,.053,brass,M.METAL)
- for(let z of [.435,.93])f.pipe([x,y,z],[x,y-.256,z],.009,coal,M.METAL,.009,5)
- f.box(x,y-.509,.69,.084,.578,.76,c)
- for(let s of [-1,1]){
-  let t=f.sub(x,.69,s*pi/2)
-  t.front(0,y-.51,.045,.707,.524,brass)
-  t.front(0,y-.51,.048,.677,.494,c)
-  sign(t,0,y-.51,.052,.587,.382,letter,cream,'Fraunces',640,5,false)
+// Unsurveyed shells keep their mapped outline and glazing. A label or
+// retail interior is attached only in the building's own address model.
+function frontage(f,w,h,trim,glass,level){
+ const top=min(3.649,h-.169)
+ if(top<1.02)return
+ const n=max(1,round((w-.562)/1.566)),pitch=(w-.561)/n,frame=0x534e44
+ f.front(0,(top+.367)/2,.056,w-.439,top-.367,frame,M.METAL)
+ for(let i=0;i<n;i++){
+  const x=(i+.5-n/2)*pitch
+  f.front(x,(top+.484)/2,.062,pitch-.067,top-.536,glass,M.GLASS)
+  if(level===2)f.box(x-pitch/2,top*.5+.192,.091,.062,top-.306,.096,frame,M.METAL)
  }
-}
-function shop(f,w,h,name,type,style,r,level,brickC){
- const near=level===2
- const mid=level>=1
- const c=style===3?0x37454a:r.pick(trimColors),trim=r.pick([c,0x2d302e,0x5e4833,0x293227])
- const typeface=r.pick(['Narrow','Sans','Fraunces','Sans','Narrow'])
- const size=Math.max(1.85,min(w-.3,name.length*.385+.5))
- const aw=r()>.48||name==='Oklava'||name==='STEAM'
- const cloth=r.pick(fabrics),pattern=r()<.34?2:1
- const pale=r()<.27&&style!==3
- const signbar=pale?0xf1e5d0:c
- const signC=pale?0x372e27:r.pick([0xf7eac7,0xffe6ac,0xf4e5c7,0xfff8e5])
- const transom=h>4.2
- let mullions=max(2,round(w/1.57)),doorIndex=r.pick([0,mullions-1,floor(mullions/2)])
- const dx=(w-.28)/mullions,doorX=(doorIndex-(mullions-1)/2)*dx
- const bar=h-.62
- const top=bar-.57,bot=.32
- if(!mid){f.front(0,top*.5+.1,.012,w-.16,top-.32,0x64564d,M.GLASS);f.front(0,bar,.017,w-.17,.84,c);return}
- f.box(0,.257,.092,w,.232,.209,0x8b7b66,M.STONE,29)
- f.front(0,(top+bot)*.5,.119,w-.24,top-bot,0xf0ebe1,50+type,[0,0,1,1])
- for(let j=0;j<=mullions;j++){
-  let x=(j-mullions*.5)*dx
-  f.box(x,top/2+.176,.148,j===0||j===mullions?.113:.062,top-.267,.122,trim,M.METAL,29)
-  if(j<mullions&&j!==doorIndex)f.box(x+dx*.5,bot+.064,.208,dx,.137,.142,c,M.PLANK,29)
- }
- f.box(0,bar,.151,w-.055,1.07,.31,signbar,M.STUCCO,61)
- if(near){
-  for(let s of [-1,1]){
-   f.box(s*(w/2-.121),h*.5,.143,.236,h-.21,.28,brickC,M.STONE,29)
-   f.box(s*(w/2-.121),.44,.19,.308,.594,.342,tint(brickC,.78),M.STONE,29)
-  }
-  let th=2.54
-  if(transom)f.box(0,th+.13,.189,w-.2,.071,.104,trim,0,29)
-  f.box(doorX,1.39,.235,1.155,2.486,.089,trim,M.PLANK,29)
-  f.front(doorX,1.524,.286,.963,2.007,0xe7ded3,50+type,[.37,0,.661,.766])
-  for(let y of [.414,2.551])f.box(doorX,y,.284,1.107,.14,.05,c,M.METAL,29)
-  f.box(doorX+.417,1.31,.357,.033,.56,.104,brass,M.METAL,29)
-  f.front(doorX,1.862,.294,.411,.224,0x17463c)
-  sign(f,doorX,1.862,.299,.344,.173,'OPEN',chalk,'Narrow',540,13)
-  f.flat(doorX,.159,.603,1.268,.776,0x514239,M.FABRIC)
- }
- for(let j of [-.491,.48])f.box(0,bar+j,.325,w-.119,.045,.081,pale?0xb39760:brass,0,29)
- if(name){
-  sign(f,0,bar,.344,min(w-.464,size),.664,name,signC,name.includes('é')?'Fraunces':typeface,620,typeface==='Narrow'?7:5,!pale,true)
- }
- if(aw&&h>=4.15&&w>3.55){
-  let span=w>8.4?2:1
-  for(let j=0;j<span;j++)awning(f,(w/span)*(j-(span-1)/2),bar-.543,.236,w/span-.294,1.24,cloth,pattern,level)
- }else if(near&&w>3.96){
-  if(w<13.2&&r()>.3)hanging(f,-w*.5+.28,3.56,c,name.split(' ')[0].slice(0,name.length>6?1:5),level)
-  let lamps=max(1,round(w/3.2))
-  for(let j=0;j<lamps;j++){
-   let x=w*.8*((j+.5)/lamps-.5),y=bar+.52
-   f.pipe([x,y-.08,.36],[x,y+.27,.723],.025,rail,M.METAL,.025,6)
-   f.pole(x,.722,y+.083,.211,.172,rail,M.METAL,.055,7)
-   f.pole(x,.722,y+.061,.032,.14,0xffdb91,M.GLOW,.131,7)
-  }
+ if(level>0){
+  f.box(0,.339,.098,w-.331,.357,.198,trim,M.STONE)
+  f.box(0,top+.024,.105,w-.296,.126,.206,frame,M.METAL)
+  if(top>2.92)f.box(0,2.511,.112,w-.511,.067,.107,frame,M.METAL)
  }
 }
 export function facade(f,e,record,level,front){
@@ -150,7 +80,6 @@ export function facade(f,e,record,level,front){
  const floors=max(0,round((h-yBase-.28)/(modern?3.5:3.63)))
  const ribbons=(style===3&&floors>0)
  const protrude=style===3?.19:.321
- const rr=rng(id+round(f.x*17+f.z*18))
  const a=abs(e.cz)>10&&abs(e.cz)<17&&abs(sin(e.a))<.3&&e.cx>-154&&e.cx<681
  const mid=level>0,near=level===2
  f.front(0,h*.5,0,w+.006,h,color,red?M.BRICK:M.STUCCO,null,[.743,.743,.994,.994])
@@ -164,20 +93,7 @@ export function facade(f,e,record,level,front){
   if(kind===2&&front){
    f.box(0,yBase+.041,.085,w,.199,.27,trim,M.STONE,61)
    f.box(0,yBase+.201,.09,w+.055,.113,.383,trim,M.STONE,61)
-   let arr
-   if(a){
-    let list=e.cz>0?blocksS:blocks
-    arr=list.filter(([x])=>x>=e.cx-w/2-.12&&x<e.cx+w/2+.12)
-    if(e.dx<0)arr.reverse()
-   }
-   let n=arr?.length||max(1,Math.round(w/8.5))
-   if(w/n<3.21)n=Math.max(1,floor(w/3.21))
-   for(let j=0;j<n;j++){
-    let [name,type]=arr?.[j]?.slice(1)||rr.pick(others)
-    if(abs(f.x+9.3)<3.2&&abs(f.z-77.7)<8){name='BELL’S BOOKS';type=2}
-    if(tag==='ramona'&&abs(e.a)>1){name=['LA STRADA','BISTRO','PALO ALTO'][j%3];type=3}
-    shop(f.sub((j-(n-1)/2)*w/n,0),w/n,yBase,name,type,style,rr,level,trim)
-   }
+   frontage(f,w,yBase,trim,glass,level)
   }
   if(floors>0&&w>=2.04){
    const pitch=(h-yBase-.38)/floors
