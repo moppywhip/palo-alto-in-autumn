@@ -17,6 +17,14 @@ for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75]]){
  assert(g.occupied(x,z,.08),'Unregistered office centre tree '+[x,z])
 }
 const routes=[
+ // Hamilton showroom, atelier, noodle-house corner and approach to 610 Cowper.
+ [410,132.31,427,132.31],
+ [410,133.98,427,133.98],
+ [456,152.938,484,152.938],
+ [483.13,153.06,502.993,153.06],
+ [504.316,153.366,504.316,178.15],
+ [503.261,153.367,503.261,178.5],
+ [501.977,172.512,504.312,172.512],
  // 525 rear plaza. Cross both sloping approaches, pass the pergola, descend the lower lawn.
  [527.725,-100.233,527.725,-95.156,1.307],
  [520.137,-94.648,590.22,-94.648,1.316],
