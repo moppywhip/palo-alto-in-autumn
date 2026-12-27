@@ -52,6 +52,12 @@ function arrangeParked(world){
   all.push([q.x,q.z,q.a,model,choice(r,model),.136])
  }
  world.garaged=all.length
+ // Three bays on the former service station forecourt at 799 Alma.
+ for(let [x,z,a,model,paint] of [[-140,398,.016,1,0x913022],[-140,402,-.031,2,0xe6e1da],[-153,393,-pi*.5+.014,6,0x3c4a56]]){
+  const [length,width]=specs[model]
+  nav.rect(new Frame(null,x,z,a),0,0,length-.121,width-.054,.093)
+  all.push([x,z,a,model,paint,.111])
+ }
  function atEntry(x,z){
   let key=zone(x,z)
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){

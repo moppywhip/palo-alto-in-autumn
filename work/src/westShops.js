@@ -5,8 +5,10 @@ import {delfinaCorner,delfinaWalls,office644,courtSeats} from './westForest.js'
 import {complex,complexWalls} from './westApartments.js'
 import {medicalCourts,spaWalls} from './westEmersonSouth.js'
 import {homerMarkets,homerWalls,homerPatrons} from './westHomer.js'
-export const westShops={...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {highSouth,garageWalls,highPatrons} from './westHigh.js'
+export const westShops={...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
+ garageWalls(g)
  homerWalls(g)
  spaWalls(g)
  complexWalls(g)
@@ -17,6 +19,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ highPatrons(dine,stand)
  homerPatrons(dine,stand)
  rowSeats(dine)
  courtSeats(dine,stand)
