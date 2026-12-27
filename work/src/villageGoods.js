@@ -12,7 +12,7 @@ const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0
 export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
 const dining=['poke','box','cookie','taco','cake','howie','gotts','huhu','peet','juice','douce','boba','bagel','penny','swiss','wild','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
-const paperGoods=['books','gift','cards','paper']
+const paperGoods=['books','gift','cards']
 export function shopArt(scene){
  if(clothing.includes(scene))return 55
  if(paperGoods.includes(scene))return 52
@@ -282,7 +282,11 @@ export function arrangeGoods(f,v,l){
  const {w,scene:s}=v,r=rng(v.run*241+v.at),seed=round(v.at*13)+v.run*27
  const floorColor=r.pick([0xb68f73,0xb48c62,0xd8c3a7,0xc5bba8]),back=3.353
  const wall=blend(v.field,0xe2c3a3,.714)
+ // The arcade slab extends under the retail bays. Lay 12 mm of
+ // finished floor above it and sit the stock on the same surface.
+ f=f.sub(0,0,0,.012)
  displayRoom(f,v,wall,floorColor,back)
+ if(s==='unlisted'||s==='forthcoming')return
  const {left=0,right=0}=v,shift=(left-right)*.5,span=w-(left+right)*back
  const N=max(1,round(span/5.473))
  for(let i=0;i<N;i++){

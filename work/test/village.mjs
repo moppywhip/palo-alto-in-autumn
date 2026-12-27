@@ -1,6 +1,10 @@
 // Check full runs of gallery, not just the points where the map drops you.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {Batch} from '../src/mesh.js'
+import {M} from '../src/palette.js'
+import {setPrinter} from '../src/atlas.js'
+import {arrangeGoods} from '../src/villageGoods.js'
 import {World} from '../src/world.js'
 import {village,arcadeGrade,villageLocal} from '../src/villagePlan.js'
 import {runs} from '../src/villageRoofs.js'
@@ -18,6 +22,19 @@ function clear(x,z,pad,label){
  samples++
 }
 assert.equal(units.length,73)
+assert.equal(units.filter(v=>!v.text).length,1)
+assert.equal(units.find(v=>v.scene==='forthcoming').text,'FASHIONPHILE')
+setPrinter(()=>[0,0,1,1])
+for(let v of units){
+ const b=new Batch(),f=village(b).sub(0,0,0,arcadeGrade)
+ arrangeGoods(f,v,2)
+ // The first quad is the interior floor. It used to flicker against the
+ // continuous arcade slab under the windows while panning.
+ assert.equal(b.n[3],M.STONE)
+ for(let i=0;i<4;i++)assert(b.v[i*5+1]>arcadeGrade+.01)
+ if(['forthcoming','unlisted'].includes(v.scene))assert(b.vi<=20)
+ else assert(b.vi>20)
+}
 for(let [k,[x,z,a,L,d]] of runs.entries()){
  const f=village(null).sub(x,z,a)
  // Runs 1 and 10 terminate against a service wall, square on.

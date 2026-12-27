@@ -42,7 +42,7 @@ function tenantArt(v,hanging){
  })
 }
 function fascia(f,v,l){
- if(!v.text)return
+ if(!v.text||v.scene==='forthcoming')return
  let {text,w,d,run,entry:t,unit}=v
  const z=d+.193,h=runs[run][5]-arcadeGrade-.284
  const width=min(w-.933,clamp(text.length*.162+.414,1.236,3.556)),x=clamp((t||0)*w*.51,-w/2+width/2+.121,w/2-width/2-.69)
@@ -81,6 +81,26 @@ function fascia(f,v,l){
  blade.box(0,cy,0,bw+.021,bh+.019,.072,black,M.METAL)
  f.box(a,cy+.398,.578,.088,.077,1.269,walnut,M.PLANK)
 }
+// One unlabeled bay in the leasing map and one signed future tenant.
+// Give both papered doors. Neither receives live shop stock or lights.
+function wrap(f,v,x,w,l,door=false){
+ const named=v.scene==='forthcoming',h=door?1.978:2.253
+ const field=named?0x302d2c:0xc8b69d
+ f.front(x,.144+h/2,-.051,w,h,field,M.FABRIC)
+ if(!l)return
+ if(named){
+  sign(f,x,1.434,-.044,w*.844,.203,v.text,paper,'Sans',760,8)
+  sign(f,x,1.175,-.042,w*.678,.093,v.sub,0xea9596,'Sans',600,14)
+  for(let d of [-1,1])f.front(x,1.328+d*.428,-.048,w*.583,.011,0xe4d8c7)
+ }else{
+  const n=max(2,round(w/.404))
+  for(let j=0;j<n;j++){
+   const u=x+w*((j+.5)/n-.5)
+   f.front(u,.141+h*.5,-.043,w/n-.006,h-.015,tint(field,.968+(j*5%3)*.032),M.FABRIC)
+   if(l===2)for(let y of [.262,h-.026])f.front(u+.014,y,-.036,.116,.041,0xd3c4ac,M.FABRIC)
+  }
+ }
+}
 function display(f,v,a,b,l){
  let w=b-a,x=(a+b)*.5
  if(w<.101)return
@@ -99,8 +119,9 @@ function display(f,v,a,b,l){
   f.box(c,base*.505,.102,s-.199,base-.144,.022,tint(trim,1.057),M.PLANK,31)
   f.box(c,2.225,.032,.037,.406,.088,trim,M.PLANK,31)
  }
- if(high||scene==='paper'||scene==='yoga'){
-  const shade=blend(field,paper,.654),h=scene==='paper'?2.291:1.511
+ if(scene==='unlisted'||scene==='forthcoming')wrap(f,v,x,w,l)
+ else if(high||scene==='yoga'){
+  const shade=blend(field,paper,.654),h=1.511
   f.front(x,h*.5+.062,-.031,w-.042,h,shade,M.FABRIC)
   if(l===2)for(let j=0;j<12;j++)f.front(x,h*j/12+.12,-.025,w-.058,.008,tint(shade,.841))
  }
@@ -139,10 +160,19 @@ function shop(b,v,l){
   f.box(x,2.426,-inset*.5,door+.206,.092,inset+.224,trim,M.METAL)
   f.box(x,.009,-inset*.517,door+.121,.026,inset+.34,ash,M.STONE)
   entry(f,x,-inset,door,2.417,trim,l,unit,wide,2.107,.025,true)
-  if(l===2){
+  if(scene==='unlisted'||scene==='forthcoming')wrap(f.sub(0,-inset),v,x,door-.047,l,true)
+  else if(l===2){
    f.box(x,.016,.344,door+.013,.025,.641,0x483a2b,M.FABRIC,31)
-   f.box(x,1.462,-inset+.037,.226,.157,.021,blend(paper,trim,.606),M.PLANK,31)
-   sign(f,x,1.461,-inset+.051,.197,.074,'OPEN',paper,'Sans',530,6)
+   const dx=x+(wide?-.456:0)
+   // Small vinyl wordmarks, suite numbers and posted door notices.
+   const a=v.scene.charCodeAt(0)+v.run
+   if(a%3===0)sign(f,dx,1.691,-inset+.053,.629,.118,v.text,paper,...faces[v.face],v.sp)
+   if(a%4===1)sign(f,dx,1.864,-inset+.054,.218,.125,v.unit,paper,'Sans',700,6)
+   if(a%5<3){
+    f.box(dx,1.192,-inset+.04,.18,.233,.004,0xf2eee3,M.MATTE,31)
+    f.front(dx,1.28,-inset+.043,.097,.013,trim)
+    for(let h=0;h<6;h++)f.front(dx,1.241-.024*h,-inset+.044,.11+.033*(h%3===1),.004,0x80746c)
+   }
   }
  }
  arrangeGoods(f,v,l)
@@ -150,7 +180,7 @@ function shop(b,v,l){
 export function villageWindows(world,insert){
  for(let v of units){
   insert(v.q.x,v.q.z,shop,v,v.w*.5+4)
-  if(!v.text)continue
+  if(!v.text||v.scene==='forthcoming')continue
   let [x,,z]=v.q.p(0,0,-.886)
   world.light.add(x,z,min(6,v.w*.451+1.43),.645)
  }

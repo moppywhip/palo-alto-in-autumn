@@ -35,7 +35,7 @@ row(0,1.93,[
  [53.4,'GreenRow','home',sage,0xb3b68d,teal,'B',-3,0],
  [57.8,'The UPS Store','parcel',black,coffee,lemon,'H',-2,-.228],
  [62,'EVERYTHING|BUT WATER','swim',milk,white,black,'L',9,.23],
- [66.2,'','paper',taupe,milk,coffee,'S',8,0],
+ [66.2,'','unlisted',taupe,milk,coffee,'S',8,0],
  [70.4,'Antoine’s|COOKIE SHOP','cookie',coffee,0xB64330,white,'W',3,-.211],
  [75,'MARIGOLD ROW','silk',white,milk,0xa96321,'R',11,0],
  [83.7,'MARINE LAYER','stripe',sea,0x345260,white,'H',3,.14],
@@ -91,7 +91,7 @@ row(9,120.21,[
  [187.9,'Alexander Daas|OPTICIANS','optical',iron,black,white,'R',3,-.185],
  [196.47,'Douce France|CAFÉ & BAKERY','douce',0x1e433c,0x203732,0xfbd477,'W',1,.178],
  [201.2,'COREPOWER|YOGA','yoga',iron,black,honey,'S',3,0],
- [205.6,'','paper',taupe,milk,coffee,'S',8,0],
+ [205.6,'FASHIONPHILE|COMING SOON','forthcoming',black,coal,white,'H',6,0],
  [210.3,'BRIGGS & RILEY','bag',black,coffee,white,'S',3,.22],
  [218.86,'The Stanford Shop','stanford',black,0x91222a,white,'B',0,-.128]
 ])
