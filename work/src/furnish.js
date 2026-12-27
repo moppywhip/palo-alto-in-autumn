@@ -275,6 +275,7 @@ export function furniturePlan(world,insert){
  for(let [x,z,t,angle,k]of [
   [-52.721,-8.27,'lamp',0,4],
   [26.628,837.223,'parking',.074,0],
+  [56.118,837.036,'parking',-.116,0],[66.654,849.799,'parking',3.11,0],
   [-34.748,-8.423,'lamp',0,5],
   [235.351,-8.113,'lamp',0,5],
   [332.658,-9.002,'hydrant',.436,0],

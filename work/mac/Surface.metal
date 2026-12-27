@@ -70,7 +70,7 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  // Painted clapboard seals the rough grain on a bright exterior. Retain
  // the individual lap edges under a much thinner coat of surface detail.
  float sealed=wood?smoothstep(.49f,.846f,luma(rgb)):0.f;
- float amount=wood?.443f-.317f*sealed:paving?.428f:m==1?.49f:road?.835f:.814f;
+ float amount=wood?.361f-.309f*sealed:paving?.428f:m==1?.49f:road?.835f:.814f;
  rgb*=mix(float3(1),a.rgb,amount*fade);
  // Construct the derivative basis in view-independent world space.
  // The V coordinate in the OpenGL normal maps points up in the image.
@@ -79,7 +79,7 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  float3 A=cross(dq,n),B=cross(n,dp);
  float3 tangent=A*du.x+B*dv.x,bitangent=-(A*du.y+B*dv.y);
  float s=sign(dot(dp,A))*rsqrt(max(.00000000001f,max(dot(tangent,tangent),dot(bitangent,bitangent))));
- float strength=grass?.814f:bark?.885f:paving?.465f:road?.749f:wood?.468f-.295f*sealed:soil?.849f:.342f;
+ float strength=grass?.814f:bark?.885f:paving?.465f:road?.749f:wood?.412f-.304f*sealed:soil?.849f:.342f;
  n=normalize(n*max(.63f,a.slope.z)+(tangent*a.slope.x+bitangent*a.slope.y)*strength*fade*s);
  return clamp(a.rough,.257f,.982f);
 }
@@ -102,3 +102,45 @@ inline float3 microfacet(float3 n,float3 eye,float3 base,float rough,float sunVi
  float3 sheen=indirect*(glint+.33f*f0);
  return spec+sheen;
 }
+
+// Cedar in staggered courses. Vary the width of individual shingles
+// while keeping adjacent edges shared. Use a metric antialiased line
+// integral so the narrow rain gaps disappear cleanly in the distance.
+inline float seamCover(float x,float d,float width){
+ float r=max(.00052f,d*.525f);
+ return saturate((min(x+r,width)-max(x-r,-width))/(2.f*r));
+}
+inline void cedarSiding(float3 p,thread float3& base,thread float3& n){
+ float3 tangent=normalize(float3(n.z,0,-n.x));
+ float2 st=float2(dot(p,tangent),p.y-.043f);
+ float paint=smoothstep(.417f,.787f,luma(base));
+ float2 fw=max(float2(.0003f),fwidth(st));
+ float show=1.f-smoothstep(.037f,.157f,max(fw.x,fw.y));
+ float split=1.f-smoothstep(.0025f,.027f,max(fw.x,fw.y));
+ const float height=.153f,step=.169f;
+ float row=floor(st.y/height);
+ float u=st.x/step+row*.5f+(hash(float2(5.2f,row))-.5f)*.471f;
+ float edge=floor(u+.5f);
+ float gap=(u-edge-(hash(float2(edge,row))-.5f)*.547f)*step;
+ float id=edge+(gap>0.f?1.f:0.f);
+ float seed=hash(float2(id+31.51f,row+19.71f));
+ float shade=hash(float2(id,row+49.f));
+ float lap=fract(st.y/height)*height;
+ // Fine vertical striations are distinct from the board’s edge.
+ float drift=split*(noise(st*float2(22.f,5.1f))-.5f)*.0073f;
+ float fibre=noise(float2((st.x+drift)*667.f+shade*97.77f,st.y*8.2f))-.5f;
+ gap+=drift*.193f;
+ float crack=seamCover(gap,fw.x,.00206f-.00066f*paint);
+ float bevel=seamCover(gap,fw.x,.00462f);
+ float ledge=seamCover(min(lap,height-lap),fw.y,.00233f);
+ float under=1.f-smoothstep(0.f,.018f+.005f*shade,height-lap);
+ float relief=show*(.091f-.058f*paint);
+ float grain=split*fibre*(.129f-.085f*paint);
+ float3 pigment=mix(float3(1.062,1,.918),float3(.96,1,1.024),shade);
+ base*=mix(float3(.968),mix(pigment,float3(1),.47f+.431f*paint),show);
+ base*=.967f+(seed-.52f)*show*(.243f-.2f*paint)+grain;
+ base*=1.f-show*(crack*(.493f-.22f*paint)+under*.106f+ledge*.284f+.052f*bevel);
+ n=normalize(n+tangent*(.591f*grain+sign(gap)*.179f*bevel*show)
+                +float3(0,relief-.287f*show*ledge,0));
+}
+

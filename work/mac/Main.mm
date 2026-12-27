@@ -470,8 +470,12 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(125);advance(1);require(g.destination==10,"Lincoln follows Town & Country");
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
- press(A::jump);advance(12);
- require(fabs(c.p.x-14.692)<.23&&fabs(c.p.z-850.912)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
+ tap(36);advance(7);
+ require(c.guiding&&c.goal==10&&g.page==P::street,"Return starts a guided walk to Lincoln");
+ tap(7);advance(1);require(!c.guiding&&c.goal<0,"Cancel Lincoln walk");
+ tap(46);advance(1);tap(37);advance(1);tap(49);advance(12);
+ require(fabs(c.p.x-16.671)<.23&&fabs(c.p.z-850.681)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
+ require(player(64)&&length(c.lens().pos()-c.p.pos())>1.85f&&c.lens().pos().z<852.89f,"Arrival camera in front of south fence");
  [self capture:@"Lincoln"];
  tap(46);advance(2);press(A::select,10);advance(1);[self capture:@"LincolnMap"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
@@ -500,7 +504,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

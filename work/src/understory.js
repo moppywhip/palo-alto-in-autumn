@@ -247,6 +247,20 @@ export function clippedBed(f,x,z,w,h,tone,l,width=1,seed=0,base=.112){
    k,-q.a+r.b(-.022,.022)+(r()<.5?0:pi),0)
  }
 }
+// Author the sprays in metres, then convert the complete basis to
+// the unit-height instance frame. Scaling the stem alone stretches
+// diagonal leaves to two or three times their width in a deep hedge.
+function screenSpray(b,p,N,w,h,H,r,col,bank,shade){
+ const t=(bank+1)*2,roll=r.b(-.839,.855)
+ let U=normal(N,unit(r.b(-.187,.238),1,r.b(-.19,.184)))
+ let V=normal(U,N)
+ function column(vec,k){return [vec[0]*k,vec[1]*k/H,vec[2]*k]}
+ const X=column(add(mul(U,cos(roll)),mul(V,sin(roll))),w*.5)
+ const Y=column(add(mul(V,cos(roll)),mul(U,-sin(roll))),h*.5)
+ const NN=unit(N[0],N[1]*H,N[2])
+ b.quad(sub(sub(p,X),Y),add(sub(p,Y),X),add(add(p,X),Y),add(sub(p,X),Y),
+  col,M.SHRUB,NN,[t,0,t+1,1],[shade*.799,shade*.763,shade,shade])
+}
 function hedgeModel(model,l){
  const b=new Batch(3000),tall=model>=16,id=model%4,H=tall?2.49:1.169
  const r=rng(3109+id*157)
@@ -269,12 +283,13 @@ function hedgeModel(model,l){
  for(let s of [-1,1])leader(s*.305,rng(id*78+s))
  // Shadow masses are sprays of real leaves, each seen from both sides.
  // Adjacent lengths overlap by only the depth of the outermost shoots.
- for(let side of [-1,1])for(let j=0;j<4;j++)for(let a=0;a<4;a++){
-  let h=.187+j*.218+r.b(-.024,.024)
-  const n=unit(r.b(-.311,.311),h*.77,side)
-  const p=[(a-1.5)*.297+r.b(-.075,.069),h,r.b(.144,.218)*side]
-  let u=r.b(.6,.723),v=r.b(.399,.476)
-  sprig(b,p,unit(r.b(-.685,.634),1,r.b(-.227,.177)),u,v,r,gray(r.b(.43,.636)),2+(a+j+id)%2,n,.691+.22*h)
+ const rows=tall?9:5
+ for(let side of [-1,1])for(let j=0;j<rows;j++)for(let a=0;a<4;a++){
+  let h=.101+(j/(rows-1))*.792+r.b(-.028,.032)
+  const n=unit(r.b(-.411,.411),h*.546+r.b(-.187,.193),side)
+  const p=[(a-1.5)*.297+r.b(-.075,.069),h,r.b(.178,.293)*side]
+  let u=r.b(.614,.762),v=r.b(.56,.734)
+  screenSpray(b,p,n,u,v,H,r,gray(r.b(.409,.713)),2+(a+j+id)%2,.671+.26*h)
  }
  // The canopy is sheared to a near prism. Project young twigs onto
  // its two long faces, ends, and crown. Replace the fine leaves with
@@ -284,19 +299,19 @@ function hedgeModel(model,l){
   const q=rng(992*j+model*583+43)
   let u=(1+j*.754877666+q.b(-.033,.033))%1
   let v=(1+j*.569840296+q.b(-.042,.042))%1
-  let x=(u-.5)*1.118,z=0,y=.128+.829*v,s=j&1?1:-1
+  let x=(u-.5)*1.133,z=0,y=.062+.893*v,s=j&1?1:-1
   const k=(j*13)%30
   let n
   if(k<5){
    z=(v-.5)*.814
-   y=.966+q.b(-.016,.012)
+   y=.969+q.b(-.012,.008)
    n=unit(q.b(-.411,.411),1,q.b(-.486,.486))
   }else if(k<9){
    z=(u-.5)*.811
    x=s*.55
    n=unit(s,q.b(.049,.684),q.b(-.315,.315))
   }else{
-   z=s*(.45-.094*(1-y)**3)
+   z=s*(.443-.028*(1-y)**3)
    n=unit(q.b(-.365,.355),q.b(.087,.571),s)
   }
   const light=.852+y*.307+q.b(-.109,.093)
@@ -306,7 +321,7 @@ function hedgeModel(model,l){
   if(j<131){
    const w=(l<2?.497:.427)*q.b(.842,1.238)
    let cp=add(p,mul([n[0],n[1]*.6,n[2]],l<2?-.018:-.069))
-   sprig(b,cp,unit(W[0],W[1]+.55,W[2]),w,w*(tall?.574:.841),q,gray(q.b(.828,1.106)),2+j%2,n,light)
+   screenSpray(b,cp,n,w*1.061,w*1.231,H,q,gray(q.b(.793,1.071)),2+j%2,light)
   }
   if(l<2||l===2&&j%2)continue
   const rear=sub(p,mul([W[0],W[1]/H,W[2]],q.b(.133,.237)))
@@ -330,9 +345,9 @@ function hedgeModel(model,l){
  // the upper surface. Keep a few cm of the greenest growth above it.
  for(let i=0;i<b.vi;i++){
   const j=5*i,y=b.v[j+1],z=b.v[j+2]
-  const e=.981+.007*sin(b.v[j]*19+id)+.006*sin(z*17+model)
-  if(y>e)b.v[j+1]=e+Math.atan((y-e)*18)*.023
-  if(y<.054&&b.n[4*i+3]!==125)b.v[j+1]=.054-.025*Math.atan((.054-y)*13)
+  const e=.975+.005*sin(b.v[j]*19+id)+.005*sin(z*17+model)
+  if(y>e)b.v[j+1]=e+Math.atan((y-e)*31)*.018
+  if(y<.049&&b.n[4*i+3]!==125)b.v[j+1]=.049-.028*Math.atan((.049-y)*18)
   if(Math.abs(z)>.494)b.v[j+2]=Math.sign(z)*(.494+.047*Math.atan((Math.abs(z)-.494)*13))
  }
  return b

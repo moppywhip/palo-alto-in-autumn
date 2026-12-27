@@ -324,6 +324,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   half4 ink=signs.sample(card,uv);
   if(ink.a<.33h)discard_fragment();
   base*=unpremul(ink);
+ }else if(m==7&&abs(n.y)<.684f){
+  cedarSiding(p,base,n);
  }else if(m==5&&abs(n.y)<.78f){
   // Continue a running bond across separate piers and spandrels. World
   // space also keeps coursing at the same height as the LOD changes.
@@ -392,7 +394,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   n=normalize(n+float3(grit,0,noise(s*17.f)-.5f)*detail*(m==4?.31f:.153f));
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
-  base*=tex*1.257f;
+  float paint=(m==12?smoothstep(.465f,.864f,luma(base)):0.f);
+  base*=mix(tex*1.257f,float3(.974f),paint*.781f);
   if(m==2||m==3||m==4||m==38||m==44){
    float3 h=float3(maps.sample(tile,p.xz*.021f,36).rgb);
    base*=.723f+h*.361f;
@@ -400,7 +403,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   }
   if(m!=0){
    // Scale-aware surface gradient bump mapping on the repeating pigment.
-   float grad=luma(tex);
+   float grad=luma(tex)*(1.f-.633f*paint);
    float3 a=dfdx(p),b=dfdy(p),r1=cross(b,n),r2=cross(n,a);
    float det=dot(a,r1);
    float strength=m==1?.0026f:(m==4||m==10||m==11)?.011f:.0053f;

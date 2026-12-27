@@ -11,7 +11,7 @@ export const places=[
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
  stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
- stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',14.692,850.912,-1.015,.129,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.')
+ stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',16.671,850.681,-.963,.156,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){
