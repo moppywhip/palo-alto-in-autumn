@@ -46,6 +46,7 @@ for(let id of Object.keys(commerce)){
    for(let j=0;j<b.vi;j++)if(b.n[j*4+3]===79&&b.v[j*5+3]< -68)coursed.add(b.v[j*5+3])
    assert.deepEqual([...coursed].sort(),[-70,-73])
   }
+  if(Number(id)===51711)assert(peak>8.562&&peak<8.74)
   if(Number(id)===51714)assert(peak>11.429&&peak<11.566)
   if(Number(id)===51634)assert(peak>8.01&&peak<8.57)
   if(Number(id)===51571)assert(peak>4.61&&peak<5.65)
@@ -143,4 +144,19 @@ for(let x of [128.314,129.617,131.431]){
 }
 for(let [x,z]of [[111,436],[123.585,432.414],[118,469],[135.9,437.11],[149,434],[145.41,440],[153,440],[137.646,437.406]])
  assert(g.inside(x,z),'Missing wall or planter at '+[x,z])
+// 200–248 Homer. Walk the storefronts, the loft on Emerson, the two
+// service alleys, and both ways past the chairs inside the bakery patio.
+for(let path of [
+ [7.923,430.342,78.226,430.342,.315],
+ [7.423,431.792,7.424,468.334,.351],
+ [25.586,429.694,25.586,466.24,.369],
+ [26.207,429.693,26.207,466.24,.354],
+ [6.905,465.156,46.438,465.156,.365],
+ [44.625,463.243,58.884,463.243,.32],
+ [58.884,463.243,58.884,462.569,.337],
+ [58.884,462.569,75.833,462.569,.337],
+ [78.938,430.118,78.938,463.077,.352]
+])clear(...path)
+for(let [x,z]of [[23.975,444.471],[24.001,448.181],[32.713,437.137],[15.006,458.916],[47.639,439],[62.844,433.217],[70.39,435]])
+ assert(g.inside(x,z))
 console.log({buildings:Object.keys(commerce).length,walked,tris})

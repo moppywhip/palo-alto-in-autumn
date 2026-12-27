@@ -2,6 +2,7 @@
 // snapshot, street label, floor height and route all use the same test.
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
+import {inCassis,shopFloor,cashX} from './homerCassisPlan.js'
 import {inThai} from './thaiphoon.js'
 import {inRose} from './rose.js'
 import {inSovereign} from './sovereign.js'
@@ -49,7 +50,8 @@ export const rooms=[
  room('Arya Steakhouse',atArya,-108.5,11,139,88,134,27),
  room('Sovereign',inSovereign,7.625,87.25,130,37,1,18),
  room('The Rose & Crown',inRose,27.375,81.25,104,151,10,3),
- room('Thaiphoon',inThai,7.625,91.125,132,96,1,68)
+ room('Thaiphoon',inThai,7.625,91.125,132,96,1,68),
+ room('Cassis',inCassis,cashX-3.5,430,57,148,28,3,shopFloor)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i
