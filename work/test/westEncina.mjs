@@ -15,6 +15,7 @@ import {urbanFront,urbanCars} from '../src/westEncUrban.js'
 import {studios81} from '../src/westEncStudios.js'
 import {levettBuilding} from '../src/westEncLevett.js'
 import {urbanDeck,urbanDeckCars} from '../src/westEncGarage.js'
+import {gaulke,gaulkeCars} from '../src/westEncClinic.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -220,6 +221,18 @@ check(urbanDeck,urbanDeckCars,[
  ['Flower court',82.465,-178.204,96.919,-178.447,115.379,-178.638,118.112,-175.448,120.225,-173.563],
  ['Garden radial',96.941,-186.358,96.956,-178.515,104.794,-170.927,106.257,-170.825,106.224,-186.826],
  ['Pergola from garage to north end',82.063,-166.145,87.742,-166.461,107.011,-166.776,118.671,-167.038,122.641,-168.641,126.253,-170.793,128.065,-174.772,128.161,-178.176,127.554,-181.763,125.603,-184.515,122.666,-186.307,118.909,-186.978,109.865,-187.118]
+])
+check(gaulke,gaulkeCars,[
+ ['From El Camino past the monument',-94.925,-186.999,-80,-189.973,-68,-189.998,-59.714,-188.443,-57.994,-182.315,-53.411,-177.376,-45.841,-172.106,-4.611,-172.351,2.35,-172.514,6.228,-174.877,9.932,-178.583,12.452,-182.231,14.47,-186.871,14.771,-193.498,22.315,-193.498],
+ ['Front sign',-94.496,-206.015,-93.576,-201.687,-93.656,-197.878,-81.116,-200.118,-68.268,-202.612],
+ ['Under Lee portico',-31,-166.982,-10.911,-167.471,-1.311,-167.389,3.522,-167.946,7.853,-170.718,11.749,-174.457,14.338,-177.942],
+ ['Lee south',-37.666,-132.461,-37.252,-128.511,-34.252,-127.328,16.701,-128.178,70.513,-129.359,73.499,-131.145,73.298,-162.576,69.999,-168.736,70.299,-175.511],
+ ['Play boat',-53.614,-172.421,-43.11,-165.427,-43.317,-162.611,-45.925,-159.097],
+ ['Arrival loop',14.771,-193.498,13.962,-199.72,11.631,-205.711,8.348,-209.781,2.175,-214.811,-38.12,-214.357,-45.486,-213.385,-52.335,-209.03,-57.548,-202.677,-59.988,-195.841,-59.714,-188.443],
+ ['East Plaza centre arch',33.553,-175.552,76.364,-175.552],
+ ['Southern arch',50.716,-172.412,65.224,-172.412],
+ ['Northern arch',50.631,-178.719,65.234,-178.719],
+ ['Jamplis inner plaza',42.146,-184.567,42.218,-167.123]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
