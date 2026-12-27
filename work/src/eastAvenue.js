@@ -11,7 +11,14 @@ import {solidcore} from './eastCowper.js'
 import {tower525,towerWall} from './eastTower.js'
 import {wings525,courtWalls,courtLife,courtStrolls} from './eastPlaza.js'
 import {accel,accelWalls,juiceGuests} from './east500.js'
+import {salon530,salonWall,eyes540} from './eastSalon.js'
+import {tamarine,dinnerWalls,dinnerGuests} from './eastTamarine.js'
+import {partners550,forbes,forbesWall,partnersWall} from './eastForbes.js'
+import {compass,compassWall} from './eastWebster.js'
 export const eastAvenue={
+ 57874:compass,
+ 57586:partners550,57875:forbes,
+ 59707:salon530,59718:eyes540,59719:tamarine,
  57592:accel,
  1019:wings525,1020:tower525,
  59482:solidcore,
@@ -31,12 +38,18 @@ export function eastWalls(g){
  towerWall(g)
  courtWalls(g)
  accelWalls(g)
+ salonWall(g)
+ dinnerWalls(g)
+ partnersWall(g)
+ forbesWall(g)
+ compassWall(g)
 }
 
 export function eastSeats(dine,stand){
  terraceGuests(dine,stand)
  courtLife(dine,stand)
  juiceGuests(dine,stand)
+ dinnerGuests(dine)
 }
 export function eastStrolls(add){
  courtStrolls(add)

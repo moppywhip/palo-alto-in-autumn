@@ -39,7 +39,7 @@ function stanfordFCU(f,x,u){
  const p=(dx,dy,z=.197)=>f.p(x-.872+dx,4.538+dy,z)
  f.b.quad(p(-.271,0),p(0,-.271),p(.271,0),p(0,.271),0x753349,M.METAL)
  f.b.quad(p(-.141,-.141,.202),p(0,-.271,.202),p(.271,0,.202),p(.146,.128,.202),0x60304a,M.METAL)
- sign(f,x+.279,4.47,.214,1.591,.316,'Stanford',0x352e36,'Serif',552,1)
+ sign(f,x+.279,4.47,.214,1.591,.316,'Stanford',0x352e36,'Fraunces',552,1)
  sign(f,x+.149,4.137,.218,1.987,.144,'FEDERAL CREDIT UNION',0x403540,'Sans',615,2)
 }
 function facade(f,n,face,east,l){
