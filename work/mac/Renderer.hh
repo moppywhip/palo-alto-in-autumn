@@ -352,11 +352,12 @@ struct Renderer {
    }
    [e setAccelerationStructure:rt->structure atBufferIndex:1];
   }
+  Texture localField=f.probe.z==ProbeVillageZ?art.villageVolume:art.volume;
   if(f.field.y>.5f){
-   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,art.volume,specular});
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,f.probe.z==ProbeVillageZ?art.villageVolume:art.volume,filtered[1],localShape[frame],airLight,specular});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

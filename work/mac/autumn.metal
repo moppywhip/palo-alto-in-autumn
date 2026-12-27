@@ -1194,11 +1194,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  }
  if(pane){
   uint normal=surfaceGlass.y;
-  float3 face=normalize(float3(uint3(normal,normal>>10,normal>>20)&1023u)-511.f);
+  float3 face=paneNormal(normal);
   float distance=float(pane&65535u)*(1.f/160.f);
   float3 at=f.eyeTime.xyz+distance*un;
   float3 bounce=reflect(dir,face);
-  float3 ref=reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume);
+  float4 reused=0;
+  if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
