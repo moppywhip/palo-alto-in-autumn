@@ -87,7 +87,7 @@ export class Grounds{
    if(id===900001||id===65282)continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue
-   if((id===1019||id===1020)&&eastAvenue[id])continue
+   if((id===1019||id===1020||id===57592)&&eastAvenue[id])continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
    if(id===59276){science(null,0,this);continue}

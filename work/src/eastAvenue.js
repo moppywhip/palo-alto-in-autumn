@@ -10,7 +10,9 @@ import {boutiques} from './eastBoutiques.js'
 import {solidcore} from './eastCowper.js'
 import {tower525,towerWall} from './eastTower.js'
 import {wings525,courtWalls,courtLife,courtStrolls} from './eastPlaza.js'
+import {accel,accelWalls,juiceGuests} from './east500.js'
 export const eastAvenue={
+ 57592:accel,
  1019:wings525,1020:tower525,
  59482:solidcore,
  59481:boutiques,
@@ -28,11 +30,13 @@ export function eastWalls(g){
  roohWalls(g)
  towerWall(g)
  courtWalls(g)
+ accelWalls(g)
 }
 
 export function eastSeats(dine,stand){
  terraceGuests(dine,stand)
  courtLife(dine,stand)
+ juiceGuests(dine,stand)
 }
 export function eastStrolls(add){
  courtStrolls(add)
