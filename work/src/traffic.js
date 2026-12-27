@@ -185,7 +185,15 @@ function trafficLanes(world){
    if(!state.has(jun))state.set(jun,{clear:-1e5,heading:-1})
    const a=street.from(t)
    let b=signs.filter(i=>arms[i][0]===name).map(i=>Math.sign(-a.u*cos(arms[i][1])-a.v*sin(arms[i][1])))
-   stops.push({t,d:cross[2]+6.4,signal,signs:b,gates:state.get(jun)})
+   // Reference each lane to its own limit line. The first part of
+   // the bumper stays entirely behind the marked crossing on red.
+   const margins={}
+   for(let [road,theta,,,mark] of arms){
+    if(!mark||road!==name)continue
+    const d=Math.sign(-a.u*cos(theta)-a.v*sin(theta))
+    margins[d]=(mark[3]||mark[2])+3.202
+   }
+   stops.push({t,d:cross[2]+6.4,signal,signs:b,margins,gates:state.get(jun)})
   }
   for(let d of [-1,1]){
    let vehicles=[]
@@ -193,7 +201,7 @@ function trafficLanes(world){
     let i=pickCar(r)
     vehicles.push({at:(j+r.b(.16,.87))*len/traffic,model:i,color:choice(r,i),v:pace*.64,pace:r.b(.788,1.036)*pace})
    }
-   const lane={street,len,side:d,tracks:vehicles,along,stops,hw,name}
+   const lane={street,len,side:d,tracks:vehicles,along,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    lane.center=t=>{
     let off=d*hw
     if(uni){

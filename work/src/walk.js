@@ -92,11 +92,12 @@ export class Paths{
   for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)scan(map,s.slice(1),weights[layer])
   // Prefer the striped crossings over the traffic lanes. Entrances remain open to free walking.
   for(let [x,z,arms]of g.city.i){
-   for(let [name,a,hw]of arms){
+   for(let [name,a,hw,,mark]of arms){
     let cross=arms.find(r=>r[0]!==name)
     if(!cross)continue
     const f=new Frame(null,x,z,a)
-    scan(map,[path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
+    if(mark)scan(map,[path(f,mark[1]+.19,mark[2]-.19,hw+1.036)],11)
+    else scan(map,[path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
    }
   }
   for(let foot of g.footprints)scan(map,[foot],0)

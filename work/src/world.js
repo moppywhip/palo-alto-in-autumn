@@ -1,3 +1,4 @@
+import {landing} from './crosswalk.js'
 import {patioWalls,patios271} from './patios271.js'
 import {diningWalls} from "./aquarius.js"
 import {avenue} from './avenue.js'
@@ -41,13 +42,22 @@ export class World{
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
   insert(129,-6.372,patios271,null,18)
-  for(let p of data.s)byLine(p[1],ground,p)
-  for(let p of data.k)byLine(p,curb,p)
+  data.s.forEach((p,i)=>{
+   const cuts=data.cutwalk?.[i]
+   if(cuts){for(let piece of cuts)byLine(piece[1],ground,piece)}
+   else byLine(p[1],ground,p)
+  })
+  data.k.forEach((p,i)=>{
+   const cuts=data.cutcurb?.[i]
+   if(cuts){for(let piece of cuts)byLine(piece,curb,piece)}
+   else byLine(p,curb,p)
+  })
+  for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)
   for(let p of data.b)byLine(p[4],building,p)
   for(let p of data.i)insert(p[0],p[1],junction,p)
-  const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides)
+  const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides,data.i)
   for(let p of data.r){
    if(p[4]===4)continue
    let pts=p[6]

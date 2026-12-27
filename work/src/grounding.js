@@ -1,3 +1,4 @@
+import {onRamp} from './crosswalk.js'
 import {stepHeight,steps251} from './firstnational.js'
 import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
@@ -29,6 +30,8 @@ export class Grounds{
   clearRail(data)
   this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
+  this.landings=new Map()
+  for(let [x,z,a,w] of data.ramps||[])index(this.landings,x-2,z-2,x+2,z+2,[x,z,cos(a),sin(a),w])
   for(let pair of data.s){
    const [kind,...rings]=pair
    let [x,z,X,Z]=bounds(rings[0])
@@ -143,7 +146,22 @@ export class Grounds{
   }
   return best
  }
- height(x,z){return heights[this.skin(x,z)]}
+ acrossLanding(x,z,pad=.062){
+  let cuts=this.landings.get(hash(x,z))
+  if(!cuts)return false
+  return cuts.some(([X,Z,u,v,w])=>{
+   const dx=x-X,dz=z-Z
+   return abs(dx*u+dz*v)<w+pad&&abs(dz*u-dx*v-.839)<.919+pad
+  })
+ }
+ height(x,z){
+  let cuts=this.landings.get(hash(x,z))
+  if(cuts)for(let p of cuts){
+   let grade=onRamp(p,x,z)
+   if(grade!==null)return grade
+  }
+  return heights[this.skin(x,z)]
+ }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
   const landing=stepHeight(p.x,p.z)

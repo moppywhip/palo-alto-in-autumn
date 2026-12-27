@@ -5,3 +5,5 @@ $PY geo/storefronts.py
 "$PY" geo/roofmodel.py
 "$PY" geo/lots.py
 "$PY" geo/yards.py
+"$PY" geo/markings.py
+"$PY" geo/ramps.py

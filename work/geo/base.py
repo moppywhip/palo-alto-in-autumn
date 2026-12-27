@@ -27,7 +27,11 @@ def read(n,fields):
   yield [p(*v) for v in sr.shape.points],sr.record
 def fmt(pt):return '('+','.join(str(round(v,1)) for v in pt)+')'
 def save(name,data):
- with open('geo/'+name+'.json','w') as f:json.dump(data,f,separators=(',',':'),ensure_ascii=False)
+ payload=json.dumps(data,separators=(',',':'),ensure_ascii=False,allow_nan=False)
+ dest=Path('geo')/(name+'.json')
+ tmp=dest.with_suffix('.json.tmp')
+ tmp.write_text(payload,encoding='utf-8')
+ tmp.replace(dest)
 def get(name):return json.load(open('geo/'+name+'.json'))
 if __name__=='__main__':
  print(trans.transform(x0,y0,direction="INVERSE"),theta*180/math.pi)

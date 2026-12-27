@@ -246,6 +246,7 @@ export function furniturePlan(world,insert){
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
   if(railZone(x,z,1.17)||platformGrade(x,z))return false
   let [fn,w,d]=furniture[name]
+  if(nav.acrossLanding(x,z,max(w,d)*.563))return false
   let skin=nav.skin(x,z),y=nav.height(x,z)
   if(skin===1&&(!allowStreet||name!=='bicycle_parking'))return false
   if(protectedSite(x,z,max(w,d)*.55)||nav.occupied(x,z,max(w,d)*.531+.187))return false

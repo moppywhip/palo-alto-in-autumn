@@ -18,7 +18,7 @@ import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
-import {paths,location,excursion,crossing} from './sidewalk.js'
+import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {towerPos} from './campus.js'
 import {plazaTables,plazaBenches} from './landmarks.js'
 import {emersonTables,diningChairs} from './aquarius.js'
@@ -434,10 +434,26 @@ export class Crowd{
   add(127.67,46.511,128.246,129.598,1.21,25.131,'paseo')
  }
  intersections(){
+  const placed=new Set()
+  for(let [X,Z,arms,signal] of this.nav.city.i){
+   if(!signal)continue
+   for(let arm of arms){
+    const planned=landingRoute(this.nav,X,Z,arm,this.r())
+    if(!planned)continue
+    this.crossings.push({...this.design(walk),...planned})
+    placed.add(arm)
+   }
+  }
   for(let i=-1;i<=6;i++)for(let along of [false,true])for(let d of [-1,1]){
    if(i>1&&this.r()<.477)continue
-   let X=85.411*i,off=i===0?7.976:8.498,width=along?off:9.665
-   let test={along,x:X+(along?0:d*off),z:along?d*9.568:0,side:d,tail:width,start:this.r.b(.616,2.311),span:2*width/1.468}
+   const junction=this.nav.city.i.find(t=>abs(t[0]-85.411*i)<2&&abs(t[1])<2)
+   if(!junction)continue
+   let [X,Z,arms]=junction
+   const approach=arms.find(t=>d*(along?sin(t[1]):cos(t[1]))>.96)
+   if(!approach?.[4]||placed.has(approach))continue
+   const [name,a,road,,mark]=approach
+   const off=(mark[1]+mark[2])*.5,width=road+(mark[0]===2?1.207:1.683)
+   let test={along,x:X+off*cos(a),z:Z+off*sin(a),side:d,tail:width,start:this.r.b(.616,2.311),span:2*width/1.468}
    let item=null
    // Either landing can be occupied by a bollard or a planter. Check both
    // directions, as well as the two short walks away from the corner.
@@ -453,6 +469,7 @@ export class Crowd{
     return true
    }
    search:for(let shift of [.382,.221,0])for(let leave of [4.843,3.281,1.651])for(let delta of [0,.283,-.283,.599,-.582,.817,-.812]){
+    if(abs(delta)+shift+.341>(mark[2]-mark[1])*.5)continue
     let v={...test,x:test.x+(along?0:delta),z:test.z+(along?delta:0),leave,shift}
     if(open(v)){item=v;break search}
    }
@@ -506,7 +523,7 @@ export class Crowd{
   }
   for(let r of this.crossings)if(active(r.x,r.z,13)){
    let [x,z,angle,v,distance]=crossing(time,r)
-   add(r,x,this.nav.height(x,z),z,angle,1.468*v,v,distance,1.382)
+   add(r,x,this.nav.height(x,z),z,angle,(r.pace||1.468)*v,v,distance,1.382)
   }
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.

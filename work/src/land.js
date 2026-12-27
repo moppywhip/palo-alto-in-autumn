@@ -1,3 +1,4 @@
+import {paintCrossing,curvedCorner} from './crosswalk.js'
 import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
@@ -11,6 +12,7 @@ export function ground(b,p){
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
 }
 export function curb(b,pts,level){
+ if(curvedCorner(b,pts,level))return
  for(let j=0;j<pts.length-2;j+=2){
   let f=segment(b,...pts.slice(j,j+4)),w=f.len+.018
   f.box(0,.063,0,w,.17,.19,0xaaa499,M.CONCRETE,19,[.48,.48,.93,.93])
@@ -95,7 +97,7 @@ export function treeBase(b,t,level,nav){
   b.spray(f.p(X,Y,Z),a,pi/2+tilt,w,w*1.066,rand()*pi,tone,rand()<.84?M.SINGLE:M.RED,up,rand.b(.833,1.056))
  }
 }
-export function markings(b,r,lod,guides){
+export function markings(b,r,lod,guides,intersections=[]){
  let [name,hw,strip,sw,kind,paint,pts]=r
  if(kind===4||!paint)return
  for(let k=0;k<pts.length-2;k+=2){
@@ -105,10 +107,20 @@ export function markings(b,r,lod,guides){
   if(paint===2||kind===3||(kind===2&&name==='Hamilton Avenue')){
    let split=0
    if(u)split=((round((f.x-42.5)/85.45)&1)?-1:1)*1.361
-   let l=u?len-19:kind===3?len-.22:len-17
+   const margin=d=>{
+    let [x,,z]=f.p(d*len*.5,0,0)
+    for(let [a,c,arms] of intersections){
+     if(abs(a-x)>1.75||abs(c-z)>1.75)continue
+     for(let [rd,t,,,mark] of arms){
+      if(mark&&rd===name&&d*cos(f.a-t)<-.9)return (mark[3]||mark[2])+.327+d*((x-a)*f.u+(z-c)*f.v)
+     }
+    }
+    return u?9.5:kind===3?.11:8.5
+   }
+   const head=margin(-1),tail=margin(1),l=len-head-tail
    if(l>0){
-    for(let s of [-1,1])f.flat(0,.016,split+s*.1,l,.087,0xe9b34f,M.WHITELINE)
-    if(kind===3&&hw>6.4)for(let s of [-1,1])for(let i=-len*.5+2;i<len*.5-1.6;i+=8){
+    for(let s of [-1,1])f.flat((head-tail)/2,.012,split+s*.1,l,.087,0xe9b34f,M.WHITELINE)
+    if(kind===3&&hw>6.4)for(let s of [-1,1])for(let i=-len*.5+head+2;i<len*.5-tail-1.6;i+=8){
      f.flat(i,.016,s*3.56,3,.094,0xf2e8cf,M.WHITELINE)
      if(hw>11)f.flat(i,.016,s*7.1,3,.094,0xf2e8cf,M.WHITELINE)
     }
@@ -120,7 +132,9 @@ export function markings(b,r,lod,guides){
 export function junction(b,record,lod){
  const [x,z,roads]=record,avenue=roads.some(a=>a[0]==='University Avenue')
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
- for(let [name,a,hw,kind] of roads){
+ for(let arm of roads){
+  const [name,a,hw,kind,paint]=arm
+  if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod);continue}
   let opp=roads.find(q=>q[0]!==name)
   if(!opp)continue
   const f=new Frame(b,x,z,a),base=opp[2]+.36

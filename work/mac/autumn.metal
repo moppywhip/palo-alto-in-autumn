@@ -293,6 +293,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float3 tilt=(dfdx(bump)*r1+dfdy(bump)*r2)*(sign(det)*.0054f/max(1e-8f,abs(det)));
   n=normalize(n-clamp(tilt,-.42f,.42f));
   base*=(1.f+(vertical?.432f:.595f)*fade*chips)*(.41f+.737f*gn);
+ }else if(m==85){
+  // Fine exposed aggregate and parallel broom marks on the curb ramps.
+  // The joints are modelled. Do not repeat the sidewalk texture on each tile.
+  float2 q=p.xz;
+  float2 fp=fwidth(q);
+  float detail=1.f-smoothstep(.004f,.031f,max(fp.x,fp.y));
+  float chips=hash(floor(q*231.f));
+  float grain=noise(q*67.f)*.258f+chips*.274f-.251f;
+  float aging=noise(q*1.728f)*.054f+noise(q*6.97f)*.053f;
+  float wear=noise(q*float2(361,4.35))-.5f;
+  float wetting=smoothstep(.72f,.923f,noise(q*132.f));
+  base*=.939f+aging+(grain+wear*.094f-.091f*wetting)*detail;
+  float fade=.048f*detail;
+  n=normalize(n+fade*float3(grain+chips-.54f,0,wear*1.73f));
  }else if(m==84){
   // Vein-cut travertine with a random saw origin per block and shallow
   // pores. The vein direction follows the horizontal bedding around
@@ -328,7 +342,13 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float3 eye=normalize(f.eyeTime.xyz-p);
   base=interior(m,i.uv,p,n,eye,base,f.mood.z,stores);
  }else if(m==46){
-  base*=.86f+.182f*float(maps.sample(tile,p.xz*.35f,2).r);
+  float2 st=p.xz;
+  float aggregate=float(maps.sample(tile,st*.35f,2).r);
+  float rough=hash(floor(st*157.f)),fading=noise(st*8.725f);
+  float loss=(1.f-smoothstep(.002f,.027f,length(fwidth(st))))*
+                smoothstep(.96f,1.31f,.781f*rough+.549f*fading);
+  float broad=noise(st*2.45f);
+  base*=(.68f+.261f*aggregate+.147f*broad)*(1.f-.571f*loss);
  }else if(m==48){
   float2 st=p.xz*5.f;float t=f.eyeTime.w;
   float r=noise(st+t*.523f)+noise(st*2.9f+t*.67f)*.46f;

@@ -5,6 +5,7 @@ import {M,pi,TAU,cos,sin,abs,hypot,max,min,rng,round,floor,cream,gold,mix} from 
 import {sign,pic,textFit} from './atlas.js'
 import {places} from './places.js'
 import {scenicStops} from './walk.js'
+import {avenueSignal,emersonFoot} from './avenueSignals.js'
 import {passageAt} from './under.js'
 const black=0x1e2422,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,green=0x205345
 export function protectedSite(x,z,r=.1){
@@ -122,6 +123,7 @@ function pedestrian(q,lv,axis){
  }
 }
 function semaphore(f,info,lv){
+ if(info.ornate)return avenueSignal(f,info,lv,head,pedestrian)
  let {name,cross,axis,mast,hw,city}=info
  const tint=city?0x37443d:pole,top=mast?6.53:4.54
  f.pole(0,0,0,top,.139,tint,M.METAL,.084,lv===2?13:7)
@@ -214,16 +216,26 @@ export function junctions(world,insert){
    const simple=abs(sin(a-c))>.95
    if(signal||stop||!stops.length&&j===0){
     const across=signal?-1:1
+    const ornate=signal&&!arterial&&abs(z)<1.135&&x>=-86&&x<622&&simple
+    const main=ornate&&x===0
     let spot
-    for(let [dx,dz] of [[1.35,.88],[1.26,1.36],[1.88,.779],[2.276,.793],[3.019,.895],[4.217,.552],[.91,2.05],[5.241,.819],[2.036,1.872],[6.61,1.151]]){
+    if(main){
+     let [u,v]=emersonFoot(axis,a)
+     spot=new Frame(null,u,v,a-pi*.5,nav.height(u,v))
+    }
+    if(!spot)for(let [dx,dz] of [[1.35,.88],[1.26,1.36],[1.88,.779],[2.276,.793],[3.019,.895],[4.217,.552],[.91,2.05],[5.241,.819],[2.036,1.872],[6.61,1.151]]){
      let t=f.sub(across*(h+dx),-w-dz,-pi/2)
      let X=t.x,Z=t.z,H=nav.height(X,Z)
-     if(H<.094||protectedSite(X,Z,.239)||nav.occupied(X,Z,.387)||passageAt(X,Z))continue
+     if(H<.094||nav.acrossLanding(X,Z,.211)||protectedSite(X,Z,.239)||nav.occupied(X,Z,.387)||passageAt(X,Z))continue
      t.y=H;spot=t;break
     }
     if(spot){
-     nav.disc(spot.x,spot.z,signal?.18:.084)
-     draw(signal?semaphore:stopPost,spot,{cross,name,city,hw:w,axis,mast:arterial,all,stop},13)
+     nav.disc(spot.x,spot.z,ornate?.269:signal?.18:.084)
+     draw(signal?semaphore:stopPost,spot,{cross,name,city,hw:w,axis,mast:arterial,all,stop,ornate,main},13)
+     if(ornate){
+      const [u,y,v]=spot.sub(0,0,pi/4).p(0,8.42,1.706)
+      world.light.add(u,v,y,.786)
+     }
      if(signal)world.light.add(spot.x,spot.z,3.444,.064)
     }
    }
@@ -231,6 +243,7 @@ export function junctions(world,insert){
    if(stop)draw(paintLine,f.sub(h+5.588,-w*.42,-pi/2))
    if(city||arterial||all){
     for(let d of [-1,1]){
+     if((arms[j][5]||0)&(d<0?1:2))continue
      // Rotate the warning pad onto the rounded part of the actual curb.
      let t=f.sub(h+2.631,d*(w+.48))
      let edges=nav.city.k,best=1.92,q
@@ -256,8 +269,11 @@ export function junctions(world,insert){
      if(clear)draw(pads,q)
     }
    }
-   if(name==='Bryant Street'||name==='University Avenue'&&x<688)draw(bikeMark,f.sub(h+7.76,w*.327,pi/2))
-   if(city||r()<.61)draw(grate,f.sub(h+4.388,-w+.27))
+   if(name==='Bryant Street'||name==='University Avenue'&&x<688){
+    const mark=arms[j][4]
+    draw(bikeMark,f.sub(mark?(mark[3]||mark[2])+2.57:h+7.76,w*.327,pi/2))
+   }
+   if(city||r()<.61)draw(grate,f.sub(arms[j][4]?arms[j][4][2]+1.534:h+4.388,-w+.27))
   }
  }
 }

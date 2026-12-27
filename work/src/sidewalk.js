@@ -94,6 +94,7 @@ export function excursion(route,time){
 // Cross during the walk interval on the same 36-second cycle as the
 // intersection. Enter from the sidewalk, then leave the landing clear.
 export function crossing(time,r){
+ if(r.route)return stepCrossing(time,r)
  const {along,start,span,tail,side}=r
  const p=mod(time+(along?0:18),72)
  let d=p>=36?-1:1,u=mod(p-start,36)
@@ -111,3 +112,100 @@ export function crossing(time,r){
  let distance=2*k*tail+leave*(before+1-after)
  return [x,z,a,v,distance]
 }
+
+// A path through two dropped curbs has a different bearing at each end
+// of the road. The short approach walks leave people on dry sidewalk
+// between changes of the signal, outside the tactile strip.
+export function landingRoute(nav,X,Z,arm,offset){
+ const [name,a,hw,,mark,bits]=arm
+ if(bits!==3)return
+ const u=cos(a),v=sin(a),mid=(mark[1]+mark[2])*.5
+ const along=abs(v)>.71,side=Math.sign(along?v:u),tx=X+u*mid,tz=Z+v*mid
+ const clear=([x,z])=>!nav.occupied(x,z,.364)&&!nav.inside(x,z)
+ const okay=(A,B,safe=false)=>{
+  let n=Math.ceil(hypot(A[0]-B[0],A[1]-B[1])/.121)
+  for(let i=0;i<=n;i++){
+   const t=i/n,x=mix(A[0],B[0],t),z=mix(A[1],B[1],t)
+   if(!clear([x,z])||(safe&&nav.height(x,z)<.102))return false
+  }
+  return true
+ }
+ const landing=d=>{
+  let near,score=4.237
+  for(let [x,z,theta,width] of nav.city.ramps){
+   const l=(x-tx)*u+(z-tz)*v
+   if(abs(l)>(mark[2]-mark[1])*.5-.341)continue
+   const dx=-sin(theta),dz=cos(theta)
+   if(d*(u*dz-v*dx)<.66)continue
+   const delta=abs(u*(z-tz)-v*(x-tx)-hw*d)
+   const diff=abs(l)+delta*.447
+   if(diff<score){near={x,z,dx,dz,width};score=diff}
+  }
+  if(!near)return
+  const {x,z,dx,dz,width}=near
+  for(let t of [0,.207,-.216,.309,-.309]){
+   if(abs(t)>.54*(width-.421))continue
+   const toe=[x+dz*t,z-dx*t]
+   const C=[toe[0]+dx*1.298,toe[1]+dz*1.298]
+   if(!okay(toe,C))continue
+   for(let len of [5.61,3.854,2.463,1.346,.85])for(let yaw of [.039,-.286,.34,-.633,.618,-.942,.934,-1.31,1.395]){
+    let c=cos(yaw),s=sin(yaw)
+    const D=[C[0]+len*(dx*c+dz*s),C[1]+len*(dz*c-dx*s)]
+    if(okay(C,D,true))return [toe,C,D]
+   }
+  }
+ }
+ let A=landing(-1),B=landing(1)
+ if(!A||!B||!okay(A[0],B[0]))return
+ // Round the interior bends by cutting each corner twice. Arc length
+ // parameterization keeps the feet on a constant stride through turns.
+ let points=[...A.reverse(),...B]
+ for(let k=0;k<2;k++){
+  let q=[points[0]]
+  for(let i=1;i<points.length-1;i++){
+   let b=points[i]
+   for(let j of [-1,1]){
+    let c=points[i+j],len=hypot(c[0]-b[0],c[1]-b[1])
+    let t=min(.284,(k?.17:.347)/len)
+    q.push([mix(b[0],c[0],t),mix(b[1],c[1],t)])
+   }
+  }
+  q.push(points[points.length-1]);points=q
+ }
+ const positions=[0]
+ for(let i=1;i<points.length;i++){
+  let A=points[i-1],B=points[i]
+  if(!okay(A,B))return
+  positions.push(positions[i-1]+hypot(A[0]-B[0],A[1]-B[1]))
+ }
+ const len=positions[positions.length-1]
+ let before=positions[2],after=len-positions[positions.length-3]
+ let span=len-before-after,pace=max(1.366+offset*.159,span/11.398)
+ if(pace>1.82)return
+ return {x:tx,z:tz,along,side,start:.418+offset*.664,span:span/pace,pace,route:{points,positions,len,before,after}}
+}
+function stepCrossing(time,r){
+ const {route:{points:p,positions:s,len,before,after},pace,start,span,along}=r
+ const phase=mod(time+(along?0:18)-start,72)
+ let u=mod(phase,36)
+ let dir=phase<36?1:-1
+ const head=dir===1?before:after
+ const tail=dir===1?after:before
+ const finish=span+tail/pace,begin=36-tail/pace
+ const turn=smooth(finish+.733,finish+1.87,u)
+ const end=clamp((u-finish)*pace,-len,0)+tail
+ const resume=max(0,u-begin)*pace
+ let travel=clamp(head+min(u*pace,span*pace)+max(0,end)-resume,0,len)
+ let t=dir===1?travel:len-travel
+ const sample=d=>{
+  let i=1
+  while(s[i]<d&&i+1<p.length)i++
+  let k=clamp((d-s[i-1])/(s[i]-s[i-1]))
+  return [mix(p[i-1][0],p[i][0],k),mix(p[i-1][1],p[i][1],k)]
+ }
+ let [x,z]=sample(t),[X,Z]=sample(t+.213),[x0,z0]=sample(t-.213)
+ let yaw=atan2(Z-z0,X-x0)+(turn+(dir<0?1:0))*pi
+ let v=clamp((finish-u)*5)+clamp((u-begin)*5)
+ return [x,z,yaw,v,(dir===1?travel:travel+len)+2*resume]
+}
+
