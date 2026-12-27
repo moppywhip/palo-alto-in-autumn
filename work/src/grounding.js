@@ -56,6 +56,7 @@ import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost
 import {circleFurniture} from './almacircle.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
+import {emersonDisplayWalls} from './emersonMarket.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
@@ -165,6 +166,7 @@ export class Grounds{
    this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
    if(k===0||k===1||eastHomes[id])house(null,rec,0,this)
   }
+  emersonDisplayWalls(this)
   eastWalls(this)
   westWalls(this)
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))

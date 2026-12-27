@@ -1,3 +1,4 @@
+import {emerson534,bareBowls,nailShop,teaPot} from './emersonMarket.js'
 import {thaiphoon} from './thaiphoon.js'
 import {rose} from './rose.js'
 import {sovereign} from './sovereign.js'
@@ -137,7 +138,7 @@ function nail(b,rec,l){
  const w=7.132,grey=0x484644,burgundy=0x572934
  shell(b,rec,l,grey,M.CLAP,'E')
  const q=new Frame(b,-9.253,91.469,-pi/2)
- q.front(0,3.872,-.187,w,7.744,grey,M.CLAP)
+ q.front(0,5.582,-.187,w,4.322,grey,M.CLAP)
  course(q,0,7.36,-.069,w,grey,[[0,.194,.183],[.158,.143,.469],[.292,.121,.546,1.276],[.381,.081,.653],[-.312,.034,.23,1.343]],M.PLANK)
  if(l)for(let j=-8;j<=8;j++)q.box(j*.423,7.353,.228,.082,.279,.284,0x837b6c,M.PLANK)
  for(let d of [-1,1]){
@@ -156,34 +157,18 @@ function nail(b,rec,l){
   for(let y of [4.239,6.734,6.937])f.box(0,y,.535,2.126,.126,.423,0x332f2a,M.PLANK)
  }
  q.box(0,3.977,.033,w,.454,.388,grey,M.CLAP)
- const r=reveal(q,-.712,1.174,.166,2.927,.436,grey,M.PLANK)
- door(r,-.016,0,1.142,2.785,burgundy,l,540,false,56,true,.437)
- for(let [x,d] of [[-2.386,2.051],[1.59,3.365]]){
-  pane(q,x,d,.514,2.646,2,burgundy,56,l,-.026,0,.081,0xe4dddd)
-  q.box(x,.343,-.061,d,.411,.189,0x56584c,M.PLANK)
-  q.box(x,2.93,-.014,d,.483,.156,0xb29d91,M.GLASS)
-  if(l)for(let j=0;j<13;j++)q.front(x,2.722+j*.033,.082,d,.011,0x4d4f45)
- }
- q.box(0,3.564,.011,w,.759,.183,0xe3ddce,M.PLANK)
- sign(q,0,3.55,.11,5.703,.471,'KITCHEN  NAIL  BAR',0x503729,'Sans',491,8,false,true)
- for(let x of [-3.452,-1.33,-.089,3.384])q.box(x,1.661,0,.182,3.154,.186,burgundy,M.PLANK)
+ nailShop(q,l)
 }
 function tea(b,rec,l){
  shell(b,rec,l,stone,M.STUCCO,'E')
  const w=7.467,dark=0x302822,f=new Frame(b,-9.211,99.136,-pi/2)
- f.front(0,4.943,-.129,w,5.602,0xebdfc9,M.STUCCO)
+ f.front(0,5.242,-.129,w,4.849,0xebdfc9,M.STUCCO)
  let t=reveal(f,0,7.009,.162,3.141,.477,dark,M.PLANK)
  for(let s of [-1,1]){
   f.box(s*3.528,3.907,.005,.436,7.683,.333,stone,M.STUCCO)
   course(f,s*3.538,6.476,.02,.437,stone,[[0,.128,.315],[.141,.128,.385,.866],[.344,.215,.42],[.609,.346,.531],[.88,.188,.692,1.12],[1.181,.486,.588,1.075]])
-  f.box(s*2.279,.43,-.034,2.158,.681,.238,0x3f3832,M.PLANK)
-  pane(f,s*2.227,2.125,.766,2.698,3,dark,57,l,.005,0,.068)
-  if(l)smallPrint(f,s*2.362,.125,.636,.872,1.599,s>0?'Hot Pot':'Tea',dark,[0xebd2ae,0x944519],l)
  }
- door(t,0,0,1.913,2.714,0x875532,l,544,true,57,true,.324)
- f.box(0,2.791,.055,6.76,.184,.493,0xa19078,M.STUCCO)
- for(let j=-10;j<=10;j++)f.disk(.319*j,2.801,.309,.16,.109,paper,M.STUCCO,10)
- f.front(0,2.895,.312,6.719,.161,paper,M.STUCCO)
+ teaPot(f,l)
  for(let j=-1;j<=1;j++){
   let x=j*2.239
   f.box(x,3.565,-.064,2.038,.776,.121,0xceb798,M.STUCCO)
@@ -209,13 +194,6 @@ function tea(b,rec,l){
  // Curved blue-green pan tiles and projecting brackets of the Mandarin Cafe.
  tiles(f,0,7.122,.003,6.879,.891,.478,0x385c59,l)
  for(let d of [-1,1])for(let k=0;k<4;k++)f.box(d*1.107,6.328+k*.133,.155+k*.046,.101+k*.03,.147,.369+k*.151,dark,M.PLANK)
- sign(f,0,3.563,.089,4.56,.419,'HE&C  TEA + POT',0x332c24,'Sans',611,6,false,true)
- for(let k of [-1,1]){
-  let x=k*2.846
-  f.pole(x,.352,2.523,.653,.011,iron,M.METAL)
-  f.ball(x,2.545,.351,.155,0xd33426,M.FABRIC,.226,.154,11)
-  f.pole(x,.353,2.245,.079,.047,brass,M.METAL)
- }
 }
 function schmidtSign(){
  return pic('Schmidt-building',646,132,(c,w,h)=>{
@@ -296,53 +274,14 @@ function thai(b,rec,l){
  for(let x of [-5.421,-2.806,-.42,2.174,4.749])barnLamp(f,x,4.539,.112,l)
  for(let x of [-3.531,1.17,7.226])pots(f,x,.433,rng(18+x),l,.908,0xf8ddcc)
 }
-export const emerson={59681:fraser,59682:macs,59683:wasson,59680:bookshop,59679:nail,59678:tea,59403:thai,51635:rose}
-function macs(b,rec,l){
- let sand=0xd5bf97,blue=0x579794,tomato=0x8e3026
- shell(b,rec,l,sand,M.STUCCO,'E')
- let q=new Frame(b,-9.33,75.019,-pi/2)
- q.front(0,4.754,0,4.356,3.19,sand,M.STUCCO)
- q.box(0,6.361,-.042,4.389,.116,.205,0xa87953,M.STONE)
- q.box(0,4.24,.072,4.517,1.547,.219,blue,M.METAL)
- q.box(0,3.49,.145,4.517,.081,.343,0x274439,M.METAL)
- q.box(0,4.977,.145,4.517,.069,.343,0xdddfc8,M.METAL)
- let lab=pic('macs-letter',382,128,(g,w,h)=>{
-  textFit(g,'mac’s',184,68,w*.94,88,'Sans',848,'#f9e6bf',2)
-  textFit(g,'mac’s',179,63,w*.94,88,'Sans',810,'#692420',2)
- })
- q.front(.355,4.234,.196,3.405,1.279,paper,M.SIGN,lab)
- q.disk(-1.781,4.347,.211,.528,.623,brass,M.METAL,25)
- q.disk(-1.781,4.347,.224,.44,.521,0x803324,M.METAL,25)
- sign(q,-1.785,4.349,.242,.689,.57,'M',paper,'Fraunces',700)
- shade(q,0,3.336,4.415,.017,1.081,tomato,l,'MAC’S       534      MAC’S','Sans',0,.527,.332)
- let a=reveal(q,0,4.089,.153,3.513,.642,0x413527,M.PLANK)
- pane(q,.688,2.526,.519,3.405,2,0x482e26,52,l,-.066,2.638,.056,0xd1b894)
- q.box(.699,.291,-.036,2.69,.397,.152,0x272a22,M.PLANK)
- door(a,-1.26,.038,1.291,2.976,iron,l,534,false,52)
- if(l){
-  for(let s of [-1,1])q.box(2.093*s,1.899,-.021,.179,3.82,.203,0xe1ca9a,M.STUCCO)
-  for(let j=0;j<3;j++)for(let i=0;i<8;i++){
-   let x=-.404+i*.307,y=.781+j*.401
-   q.box(x,y,.021,.254,.33,.114,0x997153,M.PLANK)
-   q.front(x,y,.082,.223,.319,0xffeed4,M.SIGN,bookPoster(i+3*j))
-  }
-  q.box(.629,2.061,.065,1.564,.408,.041,0x241f19,M.METAL)
-  sign(q,.629,2.069,.091,1.43,.347,'NEWS • GIFTS',0xe97c4e,'Narrow',585,8,true)
- }
- // The service passage occupies the narrow gap to the bookshop.
- const g=q.sub(-3.49,-.465)
- g.box(0,1.144,0,2.638,.105,.091,iron,M.METAL)
- g.box(0,2.378,0,2.638,.105,.091,iron,M.METAL)
- for(let i=-11;i<=11;i++)g.box(i*.113,1.249,0,.025,2.289,.038,iron,M.METAL,29)
- g.box(0,1.539,.023,.531,.246,.021,0xebe7dc)
- sign(g,0,1.551,.036,.49,.132,'PRIVATE',0x85402c,'Narrow',700,6)
-}
+export const emerson={59681:fraser,59682:emerson534,59683:wasson,59680:bookshop,59679:nail,59678:tea,59403:thai,51635:rose}
 function wasson(b,rec,l){
  const pale=0xe3d7b5,grey=0x333d3b,w=6.997
  shell(b,rec,l,pale,M.STUCCO,'E')
  const q=new Frame(b,-9.36,69.076,-pi/2)
- q.front(0,6.787,-.247,w,5.768,pale,M.STUCCO)
- course(q,0,9.508,-.047,w,pale,[[0,.308,.256],[.191,.163,.442,.726],[-.266,.116,.281,.815]])
+ q.front(0,7.072,-.247,w,6.296,pale,M.STUCCO)
+ q.box(0,9.825,-.166,w,.711,.263,pale,M.STUCCO)
+ course(q,0,10.0,-.047,w,pale,[[0,.308,.256],[.191,.163,.442,.726],[-.266,.116,.281,.815]])
  for(let d of [-1,1]){
   q.box(d*3.277,4.927,-.057,.406,9.454,.252,pale,M.STUCCO)
   const a=q.sub(2.34*d,0)
@@ -355,13 +294,5 @@ function wasson(b,rec,l){
  q.box(0,6.066,.012,6.09,.177,.344,grey,M.STONE)
  q.box(0,5.322,-.152,w,.993,.246,pale,M.STUCCO)
  pane(q,0,5.967,3.965,4.786,5,grey,16,l,-.146,0,.074,0x53554e)
- for(let x of [-3.048,1.442,3.117])q.box(x,2.12,0,.231,4.03,.168,grey,M.PLANK)
- let sub=reveal(q,0,6.202,.161,3.973,.551,grey,M.PLANK)
- door(sub,2.299,.036,1.381,3.378,grey,l,532,false,23)
- door(sub,.759,.036,1.282,3.378,0x724b36,l,530,false,56,true)
- pane(q,-1.433,2.975,.513,3.171,2,grey,56,l,.011,2.618)
- q.box(-1.443,.364,.038,3.119,.405,.175,0xb49a78,M.STONE)
- q.box(-.842,3.514,.066,4.636,.712,.203,grey,M.METAL)
- sign(q,-.84,3.519,.176,2.456,.486,'BARE',linen,'Sans',423,22)
- if(l)blade(q,-2.623,3.582,.132,.993,.717,.759,0x232828,'bare',linen,l,'Fraunces')
+ bareBowls(q,l)
 }
