@@ -1,3 +1,4 @@
+import {eastHomes} from './eastHomes.js'
 import {roseWalls} from './rose.js'
 import {schmidtWalls} from './sovereign.js'
 import {skillsArea,serviceArea} from './skillsCenter.js'
@@ -144,7 +145,7 @@ export class Grounds{
    // Office door at 380 and the white arches at 384 and 394 clear
    // 1.05–1.07 m. Use jamb depth rather than the usual retail trim.
    this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
-   if(k===0||k===1)house(null,rec,0,this)
+   if(k===0||k===1||eastHomes[id])house(null,rec,0,this)
   }
   eastWalls(this)
   westWalls(this)

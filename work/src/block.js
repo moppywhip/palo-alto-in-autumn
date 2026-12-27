@@ -1,3 +1,4 @@
+import {eastHomes} from './eastHomes.js'
 import {high165} from './high165.js'
 import {university150} from './university150.js'
 import {high} from './high.js'
@@ -89,7 +90,7 @@ export function building(b,record,level){
  if(id===900004)return
  if(id===59637)return pizza(b,record,level)
  if(tag==="theatre")return theatre(b,level)
- if(kind===0||kind===1||kind===5)return house(b,record,level)
+ if(kind===0||kind===1||kind===5||eastHomes[id])return house(b,record,level)
  if(tag==="tower")return tower(b,level)
  if(kind===4)return school(b,record,level)
  if(b.unsurveyed)b.unsurveyed.push(record)

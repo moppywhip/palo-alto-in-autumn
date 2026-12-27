@@ -1,3 +1,4 @@
+import {eastGardens} from './eastHomes.js'
 // Independent districts reference the same public street polygons.
 // Apply their replacements together, keeping indices for beveled ramps.
 import {quad} from '../geo/quad.js'
@@ -30,6 +31,7 @@ const verge=[
 export function installSurveys(data){
  if(installed.has(data)||!data.r.some(r=>r[0]==='Tower Drive'))return
  installed.add(data)
+ eastGardens(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')
  const plaza=data.t.findIndex(t=>t[0]===127.7&&t[1]===178)
@@ -39,6 +41,13 @@ export function installSurveys(data){
   const [first,...rows]=laneTrees()
   data.t[plaza]=first
   data.t.push(...rows)
+ }
+ // Tall paired redwoods in the forecourt of 345 Forest. The measured
+ // height is right but adjacent crowns skewed the species estimate.
+ for(let t of data.t){
+  if(t[0]===243.25&&t[1]===263.75||t[0]===241.35&&t[1]===271.56){
+   t[2]=4;t[4]=t[3]*.24;t[8][0]=4;t[9]='Sequoia sempervirens'
+  }
  }
  // Along the east side of Emerson the lower crowns are separated by
  // the one-way aisles of Lot N. The map missed both end islands and
