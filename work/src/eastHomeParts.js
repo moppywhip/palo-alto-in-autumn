@@ -1,7 +1,6 @@
 // Joinery and ground details shared by the older homes off Cowper.
 // A building frame runs left to right from the street, +z toward the curb.
-import {Frame} from './mesh.js'
-import {M,pi,TAU,abs,round,ceil,max,min,hypot,rng,tint} from './palette.js'
+import {M,round,ceil,max,min,rng,tint} from './palette.js'
 import {sash} from './carpentry.js'
 import {bush,tuft} from './garden.js'
 

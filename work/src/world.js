@@ -21,6 +21,7 @@ import {avenue} from './avenue.js'
 import {courtyardWalls} from "./ramona.js"
 import {ettanWalls} from "./ettan.js"
 import {laneCars} from './laneCars.js'
+import {eastCars} from './eastHomeParking.js'
 import {parking} from './parking.js'
 import {station} from './depot.js'
 import {parks,heritageTrees} from './parks.js'
@@ -103,7 +104,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
-  this.lotCars.push(...laneCars())
+  this.lotCars.push(...laneCars(),...eastCars())
   athletics(this,insert)
   diamondEvents(this,insert)
   schoolLife(this,insert)

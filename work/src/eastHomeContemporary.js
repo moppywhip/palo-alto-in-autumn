@@ -2,15 +2,13 @@
 // 838 has a nearly flat upper volume and the little projecting wood bay.
 // 846 has a shallow ridge above the white lower flat roofs.
 import {Frame} from './mesh.js'
-import {M,pi,cos,sin,round,ceil,rng,tint} from './palette.js'
+import {M,pi,cos,round,ceil,rng,tint} from './palette.js'
 import {profile} from './carpentry.js'
-import {downspout,sconce} from './woodwork.js'
 import {sign} from './atlas.js'
 import {ivy} from './eastBank.js'
-import {grille} from './eastMasonry.js'
-import {skin,pair,landing,pave,border} from './eastHomeParts.js'
-import {drive,slider,siding,rail,cooler,touchpad} from './eastHomeModern.js'
-import {bush,pots,gardenTree,tuft} from './garden.js'
+import {skin,pair,pave,border} from './eastHomeParts.js'
+import {drive,slider,siding,rail,touchpad} from './eastHomeModern.js'
+import {pots,gardenTree,tuft} from './garden.js'
 import {palmCluster} from './eastHomeEight.js'
 
 const h=pi/2,coal=0x292925,dark=0x45443d,ink=0x303232,chalk=0xdcded6,plank=0xa45f36

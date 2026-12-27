@@ -1,13 +1,13 @@
 // The Lucy house and 801 Kipling. Both show a gable to Homer, but one
 // has a stucco face and plaster porch and the other brown shingle walls.
-import {Frame,unit} from './mesh.js'
+import {Frame} from './mesh.js'
 import {M,pi,cos,sin,round,tint,rng} from './palette.js'
-import {sash,profile,spindles,skirt} from './carpentry.js'
+import {sash,profile} from './carpentry.js'
 import {hipped,course,sconce,downspout} from './woodwork.js'
 import {sign} from './atlas.js'
 import {grille} from './eastMasonry.js'
 import {timberDoor,casement} from './eastHeritage.js'
-import {skin,pair,molding,landing,pave,border,curbGate,chimney,sashCap} from './eastHomeParts.js'
+import {skin,pair,landing,pave,border,curbGate,chimney} from './eastHomeParts.js'
 import {bush,pots,gardenTree,tuft} from './garden.js'
 
 const h=pi/2,light=0xeee8d9,cream=0xefe0bc,cedar=0x87513d

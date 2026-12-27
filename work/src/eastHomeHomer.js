@@ -1,13 +1,12 @@
 // Homer Avenue, opposite the Lucy house. The two roofs cut across one
 // another at 469, and 505 has the long side gable and a small central dormer.
-import {Frame,unit} from './mesh.js'
-import {M,pi,sin,cos,max,min,round,tint,rng} from './palette.js'
+import {Frame} from './mesh.js'
+import {M,pi,max,round,tint,rng} from './palette.js'
 import {lathe,sash,profile,spindles,skirt} from './carpentry.js'
 import {course,downspout,sconce,hipped,dormer} from './woodwork.js'
-import {sign} from './atlas.js'
 import {grille} from './eastMasonry.js'
 import {timberDoor,casement} from './eastHeritage.js'
-import {bush,gardenTree,tuft,pots} from './garden.js'
+import {gardenTree,tuft,pots} from './garden.js'
 import {drive} from './eastHomeModern.js'
 import {skin,pair,molding,border,chimney,landing,curbGate,sashCap,dentils,pave} from './eastHomeParts.js'
 const h=pi*.5,roof=0x71695a,edge=0x654634,charcoal=0x483a2b,ivory=0xfff7de

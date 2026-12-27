@@ -1,14 +1,12 @@
 // First two facades down Cowper from the south side of Homer.
 // An oblique yellow corner and the much plainer white flats beside it.
 import {Frame,unit} from './mesh.js'
-import {M,pi,cos,sin,round,tint,rng} from './palette.js'
-import {sash,spindles,skirt} from './carpentry.js'
-import {hipped,course,sconce,downspout} from './woodwork.js'
-import {sign} from './atlas.js'
-import {grille} from './eastMasonry.js'
+import {M,pi,cos,sin,tint,rng} from './palette.js'
+import {sash,skirt} from './carpentry.js'
+import {hipped,sconce,downspout} from './woodwork.js'
 import {timberDoor,casement} from './eastHeritage.js'
 import {skin,pair,molding,landing,pave,border,curbGate,chimney,sashCap,cart} from './eastHomeParts.js'
-import {drive,slider} from './eastHomeModern.js'
+import {drive} from './eastHomeModern.js'
 import {bush,pots,gardenTree,tuft} from './garden.js'
 import {ionic} from './eastHomeHomer.js'
 

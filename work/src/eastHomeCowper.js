@@ -1,14 +1,14 @@
 // Neither side of Cowper is a row of single-family houses at this point.
 // This side changes from the irregular stone office to the pair of flats
 // with fireplaces and then back to a single-storey bungalow at Homer.
-import {Frame,edge} from './mesh.js'
-import {M,pi,sin,cos,min,max,round,ceil,tint,rng} from './palette.js'
+import {Frame} from './mesh.js'
+import {M,pi,min,round,tint,rng} from './palette.js'
 import {hipped,downspout,sconce} from './woodwork.js'
-import {hipped as apron,casement} from './eastHeritage.js'
+import {hipped as apron} from './eastHeritage.js'
 import {side,grille} from './eastMasonry.js'
-import {pots,bush,gardenTree,tuft,greens} from './garden.js'
+import {pots,gardenTree,tuft} from './garden.js'
 import {sign} from './atlas.js'
-import {pair,skin,chimney,border,pave,curbGate} from './eastHomeParts.js'
+import {pair,skin,chimney,border,pave} from './eastHomeParts.js'
 import {boxDoor,cooler,drive,gunmetal,porcelain,plinth,slider,siding,stack,rail,touchpad} from './eastHomeModern.js'
 
 const h=pi*.5,clay=0x8c4d37,wheat=0xe1d5b7,ivory=0xf0e6d3

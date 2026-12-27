@@ -1,17 +1,17 @@
 // East side of Cowper beyond the Homer crossing. The Hodges house
 // is deep in trees. Three very different residential courts follow it.
-import {Frame,unit} from './mesh.js'
-import {M,pi,cos,sin,round,ceil,abs,tint,rng} from './palette.js'
+import {Frame} from './mesh.js'
+import {M,pi,round,tint,rng} from './palette.js'
 import {sash,profile,spindles,lathe,skirt} from './carpentry.js'
 import {course,sconce,hipped,downspout} from './woodwork.js'
 import {sign} from './atlas.js'
 import {grille} from './eastMasonry.js'
-import {timberDoor,casement} from './eastHeritage.js'
-import {skin,pair,landing,pave,border,curbGate,chimney,sashCap,molding,cart} from './eastHomeParts.js'
+import {timberDoor} from './eastHeritage.js'
+import {skin,pair,landing,pave,border,chimney,sashCap,cart} from './eastHomeParts.js'
 import {drive,slider,rail,boxDoor,cooler,siding} from './eastHomeModern.js'
-import {pickets,beamGable,clippedFir} from './eastHomeLucy.js'
+import {pickets} from './eastHomeLucy.js'
 import {slats} from './eastHomeContemporary.js'
-import {bush,pots,gardenTree,tuft} from './garden.js'
+import {pots,gardenTree,tuft} from './garden.js'
 
 const h=pi/2,oat=0xe1d5b9,cream=0xeee4cd,white=0xf1eade,lemon=0xd6c9ac
 const teak=0x87563e,cedar=0x744b35,coal=0x3b352c,iron=0x443e36,roof=0x696155

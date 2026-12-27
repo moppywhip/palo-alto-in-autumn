@@ -2,11 +2,11 @@
 // entrance hip and side wing are three different structural profiles.
 // The two splayed lights count toward the seven on the main street bay.
 import {Frame,unit} from './mesh.js'
-import {M,pi,sin,cos,min,max,rng,tint} from './palette.js'
-import {sash,profile} from './carpentry.js'
+import {M,pi,sin,cos,rng,tint} from './palette.js'
+import {profile} from './carpentry.js'
 import {hipped,course,downspout,sconce} from './woodwork.js'
 import {grille} from './eastMasonry.js'
-import {bush,tuft,pots,gardenTree} from './garden.js'
+import {tuft,gardenTree} from './garden.js'
 import {sign} from './atlas.js'
 import {pair,pave,skin,border,landing,curbGate,chimney} from './eastHomeParts.js'
 import {boxDoor} from './eastHomeModern.js'

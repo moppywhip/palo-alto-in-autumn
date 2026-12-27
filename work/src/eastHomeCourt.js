@@ -1,14 +1,14 @@
 // Cowper's east side between the Inn and Homer. This stretch changes from
 // apartments over parking to a low brick court, then red canvas awnings.
 import {Frame} from './mesh.js'
-import {M,pi,sin,cos,abs,round,min,max,tint,rng} from './palette.js'
-import {sash,lathe,spindles} from './carpentry.js'
+import {M,pi,sin,cos,round,tint,rng} from './palette.js'
+import {sash,spindles} from './carpentry.js'
 import {downspout,sconce,transomDoor} from './woodwork.js'
 import {grille} from './eastMasonry.js'
 import {chair} from './props.js'
-import {gardenTree,pots,bush,tuft} from './garden.js'
+import {gardenTree,pots,tuft} from './garden.js'
 import {sign} from './atlas.js'
-import {pair,skin,pave,border,landing,curbGate,molding} from './eastHomeParts.js'
+import {pair,skin,pave,border,landing,curbGate} from './eastHomeParts.js'
 import {boxDoor,cooler,drive,gunmetal,porcelain,slider,rail,touchpad} from './eastHomeModern.js'
 const h=pi/2,cinder=0x5a4b3e,dark=0x322f28,cream=0xe4deca,wheat=0xd9c6a5
 const chrome=0xdad8cc,moss=0x526334,taupe=0xbea383,brown=0x745947

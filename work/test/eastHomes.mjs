@@ -1,7 +1,9 @@
 // Cowper and the streets east of downtown. Run from work/.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {Batch,Frame} from '../src/mesh.js'
+import {eastCars} from '../src/eastHomeParking.js'
+import {specs} from '../src/motors.js'
+import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {eastHomes,eastGardens} from '../src/eastHomes.js'
 import {World} from '../src/world.js'
@@ -10,7 +12,7 @@ const data=JSON.parse(readFileSync('geo/world.json'))
 const before=new Map(data.b.map(r=>[r[0],r[1]]))
 const inserted=[900846]
 for(let id of inserted)assert(!before.has(id),'new survey id overlaps city record '+id)
-const g=new World(data,null).nav
+const world=new World(data,null),g=world.nav
 const count=data.t.length
 eastGardens(data)
 assert.equal(data.t.length,count)
@@ -29,6 +31,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  assert(!row[11]||row[11].length<=3,'unused garden plan '+id)
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
+ // 850 Webster includes both rows of parking and the curb cuts.
+ const margin=+id===55910?22.6:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -38,7 +42,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'bad vertex '+id)
   for(let j=0;j<b.vi*5;j+=5){
    const u=b.v[j],y=b.v[j+1],v=b.v[j+2]
-   if(u<x-15||u>X+15||v<z-15||v>Z+15||y< -3||y>65)assert.fail([id,'outside bounds',u,y,v])
+   if(u<x-margin||u>X+margin||v<z-margin||v>Z+margin||y< -3||y>65)assert.fail([id,'outside bounds',u,y,v])
    if(Math.abs(b.v[j+3])>2048||Math.abs(b.v[j+4])>2048)assert.fail([id,'extreme UV',u,y,v])
    if(!l)far=Math.max(far,y)
    if(l===2)close=Math.max(close,y)
@@ -55,6 +59,28 @@ for(let [x,z] of [[497.13,302.1],[524.21,313.21],[524.12,319.43],[525.03,315.88]
 // Four posts support the open hood. The step to the doors remains solid.
 assert(!g.inside(493.07,413.11)&&!g.occupied(493.07,413.11,.317))
 assert(g.inside(493.07,410.7)&&g.inside(491.087,413.551))
+// A clear walk up to the glass doors and around the curbside address.
+for(let x=659.849;x<=674.142;x+=.123)assert(!g.inside(x,490.469)&&!g.occupied(x,490.469,.316),'Webster front door '+x)
+const pad=data.b.find(r=>r[0]===55910)[4],lot=eastCars()
+assert(lot.length>31)
+for(let i=0;i<lot.length;i++){
+ const [x,z,a,k]=lot[i],[L,W]=specs[k],f=new Frame(null,x,z,a)
+ assert(lot[i].every(Number.isFinite)&&g.inside(x,z),'missing car '+i)
+ assert.equal(world.life.list.filter(c=>c[0]===x&&c[1]===z).length,1,'car visible once '+i)
+ for(let lane of world.life.traffic){
+  const [X,Z]=lane.point(lane.street.project(x,z)[0])
+  assert(Math.hypot(X-x,Z-z)>6.14,'blocks moving traffic '+[i,lane.name])
+ }
+ for(let s of [-1,1])for(let t of [-1,1]){
+  let [X,,Z]=f.p((L*.5+.123)*s,0,(W*.5+.137)*t)
+  assert(!inside(X,Z,pad),'car inside building '+i)
+  for(let j=0;j<lot.length;j++)if(i!==j){
+   const [u,v,r,h]=lot[j],[D,B]=specs[h]
+   const c=Math.cos(r),d=Math.sin(r)
+   assert(Math.abs((X-u)*c+(Z-v)*d)>D/2||Math.abs((Z-v)*c-(X-u)*d)>B/2,'overlap '+[i,j])
+  }
+ }
+}
 // A walkable route along each block in both directions. At 11 cm
 // intervals, allow moving to the adjacent strip but never past a break.
 let steps=0,routes=0

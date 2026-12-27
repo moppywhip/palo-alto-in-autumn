@@ -1,17 +1,17 @@
 // 818–820 and 828–830 Cowper, built as twins, with different later
 // shutters, windows, yards and doors. The 3DEP profile rises only
 // about half a metre above the dark tail courses on all four sides.
-import {Frame,unit} from './mesh.js'
-import {M,pi,sin,cos,max,round,abs,rng,tint} from './palette.js'
+import {Frame} from './mesh.js'
+import {M,pi,round,rng,tint} from './palette.js'
 import {sash,skirt} from './carpentry.js'
 import {hipped,downspout,sconce} from './woodwork.js'
 import {sign} from './atlas.js'
 import {vault,grille,ceilingLamp} from './eastMasonry.js'
 import {timberDoor} from './eastHeritage.js'
-import {skin,pair,molding,landing,pave,border,curbGate,chimney} from './eastHomeParts.js'
+import {skin,pair,molding,landing,pave,border,chimney} from './eastHomeParts.js'
 import {drive,slider} from './eastHomeModern.js'
 import {ionic} from './eastHomeHomer.js'
-import {bush,pots,gardenTree,tuft} from './garden.js'
+import {pots,gardenTree,tuft} from './garden.js'
 const h=pi/2,dark=0x423629,iron=0x454139,grey=0x666758,edge=0x615744
 const red=0x8b3228,olive=0x4b5140,walnut=0x563e31,brick=0x914d3a
 function hood(q,l,w,c,p){

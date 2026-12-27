@@ -1,8 +1,8 @@
 // Cowper Inn. Two earlier private houses, still distinct in the roof survey.
 // 705 is elevated by a full basement. The smaller tower belongs to 711.
 import {Frame} from './mesh.js'
-import {M,pi,cos,sin,hypot,rng,tint} from './palette.js'
-import {sash,profile,skirt,spindles,lathe} from './carpentry.js'
+import {M,pi,cos,sin,rng,tint} from './palette.js'
+import {sash,profile,spindles,lathe} from './carpentry.js'
 import {hipped,transomDoor,sconce,course,downspout} from './woodwork.js'
 import {bush,pots,gardenTree} from './garden.js'
 import {sign} from './atlas.js'

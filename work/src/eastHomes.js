@@ -7,6 +7,7 @@ import {cowper800,cowper810} from './eastHomeEight.js'
 import {lucy460,kipling801} from './eastHomeLucy.js'
 import {craftsman469,homer505} from './eastHomeHomer.js'
 import {womensClub} from './eastHomeClub.js'
+import {channingHouse,healthWing} from './eastHomeChanning.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
 import {flats725,court735,awnings745} from './eastHomeCourt.js'
 import {medical720,flats724,flats734} from './eastHomeCowper.js'
@@ -25,6 +26,7 @@ export const eastHomes={
  55814:cowper800,55813:cowper810,
  55847:kipling801,55815:lucy460,
  55837:womensClub,55860:craftsman469,55829:homer505,
+ 55910:channingHouse,64561:healthWing,
  51745:downing
 }
 export function eastGardens(data){
@@ -71,7 +73,9 @@ export function eastGardens(data){
   r[11].length=Math.min(3,r[11].length)
  }
  // Tall walls of new growth are modeled explicitly at these porches.
- const planted=[[478.68,293.418,502.191,297.935],[495.216,296.774,502.331,311.017],
+ const planted=[[570.498,431.85,602.824,436.433],[603.261,438.983,610.601,476.119],
+ [647.41,436.224,673.801,503.546],[651.632,504.412,672.443,545.05],
+ [478.68,293.418,502.191,297.935],[495.216,296.774,502.331,311.017],
  [520.714,292.318,528.624,323.387],
  [480.168,315.719,504.197,368.883],
  [520.373,324.746,530.584,397.91],
