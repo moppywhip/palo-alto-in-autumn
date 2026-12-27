@@ -2,6 +2,7 @@
 // the Mandarin Café building. The five shop interiors have different
 // widths, levels, ceiling formats and arrangements. See emersonDisplays.md.
 import {Frame} from './mesh.js'
+import {bellAlley} from './bellsAlley.js'
 import {pi,TAU,cos,sin,rng,tint,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {shell,reveal,shade,blade,iron,paper,silver,bronze} from './millwork.js'
@@ -285,7 +286,8 @@ function streetPapers(f,l){
 }
 const ink=0x252532
 export function emerson534(b,rec,l){
- shell(b,rec,l,night,M.STUCCO,'E')
+ shell(b,rec,l,night,M.STUCCO,'ES')
+ bellAlley(b,l)
  let f=new Frame(b,-9.33,75.019,-half)
  smokeShopCabinet(f,l)
  f.box(0,3.453,-.116,4.371,.645,.248,0x252a2a,M.METAL)
@@ -363,11 +365,6 @@ export function emerson534(b,rec,l){
   }
   streetPapers(f,l)
  }
- const gate=f.sub(-3.475,-.465)
- for(let y of [1.144,2.378])gate.box(0,y,0,2.628,.106,.091,iron,M.METAL)
- for(let i=-11;i<=11;i++)gate.box(i*.113,1.249,.002,.025,2.289,.038,iron,M.METAL,29)
- gate.box(0,1.539,.023,.531,.246,.021,0xebe7dc)
- sign(gate,0,1.551,.036,.49,.132,'PRIVATE',0x85402c,'Narrow',700,6)
 }
 
 function nailStation(a,l,k){
@@ -572,8 +569,7 @@ export function teaPot(f,l){
  sidewalkTea(f,l)
 }
 export function emersonDisplayWalls(g){
- // Passage gate, news rack, hot pot chairs and pots.
- g.wall(-9.793,77.218,-9.793,79.819,.052)
+ // News rack, hot pot chairs and pots. The public passage stays clear.
  g.disc(-8.989,73.247,.22)
  for(let s of [-1,1]){
   g.wall(-8.712,99.136+s*1.558,-8.712,99.136+s*2.771,.341)

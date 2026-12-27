@@ -1,0 +1,21 @@
+# Bell’s Books and the connecting walk
+
+Checked December 27, 2026. Geometry, book jackets, decorative drawings, map and lettering were made for this model. No photographs are included in the game.
+
+## 536 Emerson
+
+* [Bell’s own directions and exterior](https://www.bellsbooks.com/location) show the dark green front, three clerestories, recessed door, gilt trim and the unusual three-part inscription **BELL’S BOOK STORE**. The [straight-on storefront](https://www.startse.com/artigos/como-passado-e-futuro-se-encontram-no-vale-do-silicio/), [glass and marble base](https://www.sfchronicle.com/bayarea/place/article/Bell-s-Books-reflects-Palo-Alto-s-values-from-10898241.php) and [shop news photographs](https://www.bellsbooks.com/news) inform the display cases, star, iron grilles and door hardware. Each title table and the seasonal decorations are a single interpretation of rotating displays.
+* [The family’s history](https://www.bellsbooks.com/about) places the move here in 1950. It identifies the pressed tin ceiling, staircase, green marble and egg-and-dart moldings. [PAST’s historic description](https://www.pastheritage.org/inv/invE/Emerson536.html) also identifies two lions above the cornice. The county footprint is about 6.9 m wide and 30.7 m deep. The game’s 6.55 m roof and slightly taller cornice agree with the local roof survey. Historical sources vary on the date of construction.
+* [The shop’s interior views](https://www.bellsbooks.com/) show the central stair, green supports, white balustrade, hanging red lamp, ladders, glass cabinets, busts, flowers and subject signs. Its ninetieth anniversary banner dates to 2025 and remains visible in the shop’s online photos. [A 2015 visitor photograph](https://a-happy-traveler.blogspot.com/2015/03/bookstores-in-oregon-and-northern.html) gives the lantern and rails in profile. [The reverse view from the gallery](https://www.townandcountrymag.com/leisure/travel-guide/a69927802/silicon-valley-california-luxury-travel-guide/) shows the wood counter, card drawers, flowerpots and dark floor near the entrance.
+* [Shop collection descriptions](https://www.bellsbooks.com/about) and [reports on the upstairs Americana shelves](https://www.loc8nearme.com/california/palo-alto/bells-books/3163843/) guided the sections. Hand-drawn titles on view include a [Stanford yearbook](https://stanforddaily.com/yearbook/) and [John Muir](https://www.gutenberg.org/ebooks/32540). The stock is illustrative. Jackets are original miniature designs. There is no live inventory or shopping system.
+* The back of the store, arrangement of the upper shelves, stair dimensions, mezzanine depth and map cabinet are estimates. In the simulation the cabinets under the railing mark the back of the accessible lower shop. The aisle in the centre continues up the staircase to both wings of the gallery and the history room. No lower-level route extends under that gallery. The door is propped open.
+
+## Passage between Mac’s and Bell’s
+
+[Bell’s confirms a pedestrian connection to parking on High Street](https://www.bellsbooks.com/location). The mapped walk runs a little north of the gap between the two surveyed building outlines. The modeled route uses the clear strip between the buildings and opens onto Lane 5 East. The previous private gate and its two collision segments were removed.
+
+The [City’s public art inventory](https://www.paloalto.gov/Departments/Community-Services/Arts-Sciences/Public-Art-Program/Murals/On-View-Now) documents Mona Caron’s *Dirca Occidentalis* at 534 Emerson in January 2026. Its [view down the alley](https://www.paloalto.gov/files/assets/public/v/1/community-services/public-art-program/dirca-occidentalis-alley.jpg) shows dark masonry blocks, overhead conduits and a pale walk. The game uses an original botanical arrangement of pendant yellow Western leatherwood flowers in that setting. The opposing wall, lamps, joints and rear door are estimates.
+
+## Checks
+
+Run `node test/bellsBooks.mjs` in the work directory. It checks shop geometry, all six patrons, both ends of the passage, the gallery collision boundaries, the route grid and the camera walking in both directions. First-person and third-person tests follow the same stair height. `node test/emersonDisplays.mjs` also checks the opening beside Mac’s.

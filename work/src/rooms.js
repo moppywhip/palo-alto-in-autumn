@@ -6,6 +6,7 @@ import {inCassis,shopFloor,cashX} from './homerCassisPlan.js'
 import {inThai} from './thaiphoon.js'
 import {inRose} from './rose.js'
 import {inSovereign} from './sovereign.js'
+import {inBell,bookGrid} from './bellsPlan.js'
 import {inMac,macGrid,macFloor} from './macArthurPlan.js'
 import {inWhole,wholeGrid,wholeLevel} from './wholeFoodsPlan.js'
 import {inMarket,shopLevel} from './groceryPlan.js'
@@ -55,7 +56,8 @@ export const rooms=[
  room('Thaiphoon',inThai,7.625,91.125,132,96,1,68),
  room('Cassis',inCassis,cashX-3.5,430,57,148,28,3,shopFloor),
  room('Whole Foods Market',inWhole,...wholeGrid,wholeLevel),
- room('MacArthur Park',inMac,...macGrid,macFloor)
+ room('MacArthur Park',inMac,...macGrid,macFloor),
+ room('Bell’s Books',inBell,...bookGrid)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

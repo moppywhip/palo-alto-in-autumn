@@ -34,6 +34,7 @@ import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
 import {waitingPassengers} from './macArthurStops.js'
+import {bellGuests} from './bellsPlan.js'
 import {macGuests} from './macArthur.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
@@ -220,6 +221,8 @@ export class Crowd{
   const seed=this.r
   this.r=rng(51210)
   eastInside((p,k)=>at(p,0,0,0,talk,k))
+  this.r=rng(536)
+  bellGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[browsing,looking,talk][p],k,s))
   this.r=rng(534)
   emersonDisplayGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
   this.r=rng(541)

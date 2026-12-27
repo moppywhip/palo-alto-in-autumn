@@ -46,7 +46,8 @@ emersonDisplayGuests((f,x,z,a,p,k)=>{
  guests++
 })
 assert.equal(guests,13)
-for(let [x,z] of [[-9.796,78.413],[-8.96,73.25],[-8.68,96.97],[-8.72,101.3]])assert(g.occupied(x,z,.015))
+assert(!g.occupied(-9.796,78.413,.332),'Public passage from Emerson to Lane 5 East')
+for(let [x,z] of [[-8.96,73.25],[-8.68,96.97],[-8.72,101.3]])assert(g.occupied(x,z,.015))
 for(let s of [1,-1]){
  let p={x:-7.872,z:s>0?66:102}
  for(let j=0;j<360;j++){

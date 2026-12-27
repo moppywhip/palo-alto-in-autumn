@@ -33,6 +33,7 @@ import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
 import {officeWalls} from './macArthurMitchell.js'
 import {busRoof,transferShelter} from './macArthurCanopy.js'
+import {bellWalls,bellHeight} from './bellsPlan.js'
 import {macWalls,macHeight} from './macArthur.js'
 import {eastHeight} from './eastHomes.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
@@ -135,6 +136,7 @@ export class Grounds{
    if(id===59685){walls170(this);continue}
    if(id===59626){walls171(this);continue}
    if(id===59625){walls185(this);continue}
+   if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}
    if(id===1011)steps251(this)
@@ -269,6 +271,8 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
+  const shop=bellHeight(x,z)
+  if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
   const court=eastHeight(x,z)
@@ -301,7 +305,7 @@ export class Grounds{
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
   const interior=roomAt(p.x,p.z)
-  if(interior>=0)return macHeight(p.x,p.z)??rooms[interior].floor
+  if(interior>=0)return bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
