@@ -4,7 +4,16 @@ import {ramonaWest,westWalls} from './laneRamona.js'
 import {promenade,promenadeSeats,promenadeStrolls} from './laneTerraces.js'
 import {ramonaEast,eastWalls} from './laneEast.js'
 import {cardinal,cardinalWalls} from './laneCardinal.js'
+import {bryantWest,bryantWestWalls} from './laneBryant.js'
+import {telephoneBlocks} from './laneTelephone.js'
+import {bryantEast,noodleWalls} from './laneNagi.js'
+import {bryantPatrons} from './laneDining.js'
+import {zola,zolaWalls} from './laneZola.js'
 export const lanes={
+ ...zola,
+ ...bryantEast,
+ ...telephoneBlocks,
+ ...bryantWest,
  59638:cardinal,
  ...ramonaEast,
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
@@ -12,7 +21,10 @@ export const lanes={
 export function laneWalls(g,r){
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return eastWalls(g,r)
+ return zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
-export function laneSeats(dine,stand){promenadeSeats(dine,stand)}
+export function laneSeats(dine,stand){
+ promenadeSeats(dine,stand)
+ bryantPatrons(dine,stand)
+}
 export function laneStrolls(add){promenadeStrolls(add)}
