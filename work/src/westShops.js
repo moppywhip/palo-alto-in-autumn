@@ -43,7 +43,8 @@ import {greerProperty,greerFoot,greerGrade} from './westEncGreer.js'
 import {urbanFront,urbanFoot,urbanGuests,urbanCars,urbanGrade} from './westEncUrban.js'
 import {studios81,studioFoot,studioGuests,studioGrade} from './westEncStudios.js'
 import {levettBuilding,levettFoot,levettGuests,levettGrade} from './westEncLevett.js'
-export const westShops={...levettBuilding,...studios81,...urbanFront,...greerProperty,...centerBlock,...encinaOffices,...washCorner,...everett,...civicAlma,...highRow,...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {urbanDeck,urbanDeckFoot,urbanDeckGuests,urbanDeckCars,urbanDeckHeight} from './westEncGarage.js'
+export const westShops={...urbanDeck,...levettBuilding,...studios81,...urbanFront,...greerProperty,...centerBlock,...encinaOffices,...washCorner,...everett,...civicAlma,...highRow,...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  steelWalls(g)
  machineWalls(g)
@@ -68,6 +69,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ urbanDeckGuests(dine,stand)
  levettGuests(dine,stand)
  studioGuests(dine,stand)
  urbanGuests(dine,stand)
@@ -99,6 +101,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
+ if(urbanDeckFoot(g,r))return true
  if(levettFoot(g,r))return true
  if(studioFoot(g,r))return true
  if(urbanFoot(g,r))return true
@@ -115,12 +118,12 @@ export function westFootprint(g,r){
 
 // Parked level vehicles are already enclosed by the garage footprint.
 export function westCars(){
- return carsR().concat(urbanCars,officeCars,washCars,carsQ())
+ return carsR().concat(urbanDeckCars,urbanCars,officeCars,washCars,carsQ())
 }
 
 
 export function westHeight(x,z){
- return Rgrade(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
+ return Rgrade(x,z)??urbanDeckHeight(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
 }
 
 

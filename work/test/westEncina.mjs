@@ -14,6 +14,7 @@ import {greerProperty} from '../src/westEncGreer.js'
 import {urbanFront,urbanCars} from '../src/westEncUrban.js'
 import {studios81} from '../src/westEncStudios.js'
 import {levettBuilding} from '../src/westEncLevett.js'
+import {urbanDeck,urbanDeckCars} from '../src/westEncGarage.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -208,6 +209,17 @@ check(levettBuilding,[],[
  ['Side entrance',179.664,-85.294,179.319,-87.932,178.587,-89.678,177.728,-90.992],
  ['Along exit to garage',181.144,-85.113,181.851,-98.481,181.577,-107.628,181.128,-113.644,180.844,-123.591],
  ['PAMF side',180.8,-123.517,171.037,-123.445,155.227,-123.423,148.316,-123.319]
+])
+check(urbanDeck,urbanDeckCars,[
+ ['Turn into Urban Lane',82.2,-122.32,82.018,-160.731,81.836,-167.362],
+ ['Under the projecting decks',81.488,-138.57,102.686,-138.526,118.424,-138.879,141.081,-139.138,146.488,-139.36],
+ ['Return under the parking structure',146.488,-139.36,146.652,-151.961,143.18,-155.321,101.76,-155.381,95,-154.351,82.05,-152.841],
+ ['Parking cross aisle',93.742,-138.733,93.754,-155.112],
+ ['Up the south gallery',144.962,-127.47,144.047,-128.419,140.366,-128.222,104.903,-127.724,96.605,-127.591],
+ ['By the parking structure to 87',146.23,-123.311,119.346,-123.239,91.647,-123.14,80.315,-122.406],
+ ['Flower court',82.465,-178.204,96.919,-178.447,115.379,-178.638,118.112,-175.448,120.225,-173.563],
+ ['Garden radial',96.941,-186.358,96.956,-178.515,104.794,-170.927,106.257,-170.825,106.224,-186.826],
+ ['Pergola from garage to north end',82.063,-166.145,87.742,-166.461,107.011,-166.776,118.671,-167.038,122.641,-168.641,126.253,-170.793,128.065,-174.772,128.161,-178.176,127.554,-181.763,125.603,-184.515,122.666,-186.307,118.909,-186.978,109.865,-187.118]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 

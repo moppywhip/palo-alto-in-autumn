@@ -104,6 +104,12 @@ export function parking(world,insert){
   insert(x,z,strip,[x,z,a,w],w*.51)
  }
  for(let [name,p] of data.lots||[]){
+  // The parking polygon at Urban Lane covers the actual multilevel
+  // structure. It has its own bay markings, lighting and parked cars.
+  if(p.length===28&&abs(p[0]+283.73)<.05&&abs(p[1]-479.27)<.05)continue
+  // The two 795 El Camino rows share the clinic’s paired ramp court.
+  if(p.length===8&&((abs(p[0]+362.25)<.05&&abs(p[1]-370.31)<.05)||
+    (abs(p[0]+373.8)<.05&&abs(p[1]-388.72)<.05)))continue
   if(name==='Emerson/Ramona Lot (Lot N)'){
    lotN(world,insert,list,p)
    continue
