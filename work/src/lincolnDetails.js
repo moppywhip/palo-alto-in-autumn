@@ -7,14 +7,17 @@ import {clippedBed} from './understory.js'
 const ink=0x353531,basalt=0x716659
 // Each measured roof entry has its own wall ring. Always use the
 // corresponding wall profile, including changes of pitch inside a span.
-export function shell(b,key,l,color,trim,shingles,base=.453,side=M.SHAKE,finish=M.ROOF,stone=basalt){
+export function shell(b,key,l,color,trim,shingles,base=.453,side=M.SHAKE,finish=M.ROOF,stone=basalt,opening=null){
  const [outline,survey]=lincolnRoofs[key]
  const row={0:0,1:0,9:[0],10:survey}
  const walls=[]
  for(let i=0;i<outline.length/2;i++){
   const e=edge(outline,i),f=new Frame(b,e.cx,e.cz,e.a)
-  wall(f,roofProfile(row,i,e.w),base,color,side,stone)
   walls.push(f)
+  // A recessed entry under a continuous upper floor needs a cutout.
+  // Let the porch supply the front in place of an unbroken full wall.
+  if(opening&&opening(f,i,e.w,l))continue
+  wall(f,roofProfile(row,i,e.w),base,color,side,stone)
   if(l)f.box(0,base-.008,.045,e.w+.075,.122,.097,tint(trim,.86),M.PLANK)
  }
  roof(b,row,l,{color,side,trim,shingles,finish})

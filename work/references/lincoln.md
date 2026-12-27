@@ -24,3 +24,8 @@ The newer county orthophoto and the [approach from the alley](https://www.mapill
 
 At 1102, the two main conifer peaks in the laser returns are approximately 28 and 35 m above local grade. Three trunks are illustrated, including a second, partly obscured trunk near the larger crown. Ramona-facing doors, colors, muntins, screens, planting, hardscape and parts of the porches hidden by foliage are approximations. The art is designed for views from the public sidewalks. No residential interiors or personal information are modeled.
 
+
+## 1085 Emerson
+
+The [2026 listing photos](https://www.redfin.com/CA/Palo-Alto/1085-Emerson-St-94301/home/589067) and [second view of the front](https://www.zillow.com/homedetails/1085-Emerson-St-Palo-Alto-CA-94301/19495624_zpid/) show the blue shake walls, heavier projecting upper storey, flared skirt, double cream sashes, red door within the porch, brick walk, board fence and arbor. The [PAST index](https://www.pastheritage.org/HousePixLists/PixListE.html) dates it to 1909. The roof is fitted to 2,397 class 6 lidar returns with a median absolute difference of 0.021 m and a 95th percentile of 0.095 m. Those are in-sample height differences on the roof, excluding the chimneys from the fit. Recess depth, fence spacing, the back and side walls and plant species are interpreted.
+

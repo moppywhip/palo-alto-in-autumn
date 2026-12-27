@@ -14,12 +14,14 @@ const cedar=0x96684a,clay=0x955543,pecan=0x764c36,mantle=0x51372a,ebony=0x3a2e26
 const sand=0xc4b59e,ivory=0xe4decc,chrome=0xc9bba5,moss=0x445631
 import {southHomes,lincolnSouth} from './lincolnSouth.js'
 import {ramonaHomes,lincolnRamona} from './lincolnRamona.js'
-export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes}
+import {emersonTurn,emersonYards} from './lincolnEmerson.js'
+export const lincolnHomes={66874:corner,...southHomes,...ramonaHomes,...emersonTurn}
 export function lincolnBlock(data){
  if(data.lincoln)return
  data.lincoln=true
  lincolnSouth(data)
  lincolnRamona(data)
+ emersonYards(data)
  for(let b of data.b)if(lincolnHomes[b[0]]){
   if(lincolnRoofs[b[0]])b[4]=lincolnRoofs[b[0]][0]
   if(b[11]){
