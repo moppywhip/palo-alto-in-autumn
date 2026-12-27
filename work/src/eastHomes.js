@@ -1,5 +1,6 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {survey635,grade635,office635} from './eastWaverley635.js'
 import {sullivan550,survey550,height550} from './eastHamilton550.js'
 import {whiteGarage550,backyard550} from './eastHamilton550Parking.js'
 import {height524,hayes524,survey524} from './eastHamilton524.js'
@@ -73,10 +74,11 @@ import {downing} from './eastHomeDowning.js'
 import {installForestCourt,eastHeight as forestHeight} from './eastHomeForestCourt.js'
 import {office630,carriage630,survey630,cowperDepth} from './eastCowper630.js'
 export function eastHeight(x,z){
- return height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
+ return grade635(x,z)??height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
 }
 export const eastHomes={
  ...oldHamilton,57626:hayes524,
+ 51727:office635,
  57594:sullivan550,57627:backyard550,900550:whiteGarage550,
  ...cowperCornerOffices,
  51720:office630,51723:carriage630,
@@ -129,6 +131,7 @@ registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ survey635(data)
  survey550(data)
  survey524(data)
  surveyOffices(data)

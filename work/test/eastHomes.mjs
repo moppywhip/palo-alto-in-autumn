@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {woodRoutes,woodPaths,woodArc} from '../src/eastHomeWoodGrounds.js'
 import {eastCars} from '../src/eastHomeParking.js'
 import {specs} from '../src/motors.js'
+import {courtCars} from '../src/eastHome457.js'
 import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {eastHomes,eastGardens} from '../src/eastHomes.js'
@@ -42,7 +43,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  // drives. 56179 includes the timber play area in the central court.
  // 55906 covers the pool and path from Channing to the back of 837.
  // The Inn's shared lane and the Forest lot each span two parcels.
- const margin=+id===57594?39.096:[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
+ // 635 Waverley includes the gate, both curbs and parking at the rear.
+ const margin=+id===57594?39.096:[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746,51727].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -99,7 +101,7 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[51747,55840,55855,55863,55864,55865,55844,55852,55867,55854,55853,55831,55832,55833,55842,55822,900569,55824,55825,55827,55823,55826,55849,55828,55905,55906,55982,55911,55912,50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+const pads=[51727,51747,55840,55855,55863,55864,55865,55844,55852,55867,55854,55853,55831,55832,55833,55842,55822,900569,55824,55825,55827,55823,55826,55849,55828,55905,55906,55982,55911,55912,50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
 assert(lot.length>=156)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
@@ -272,6 +274,7 @@ clearApproach('719 rear dwelling',[704.489,323.079],[717.019,323.089])
 clearApproach('750 court',[661.164,382.341],[675.864,381.819])
 clearApproach('595 garage',[655.864,411.317],[655.936,416.059])
 assert(cuts.some(k=>k[7]===55908&&k[9]===55908),'two Homer garage doors')
+for(let car of courtCars)assert(lot.includes(car),'missing Forest car')
 const covers=[51724,51722].map(id=>data.b.find(r=>r[0]===id)[4])
 for(let z=275.671;z>=230.008;z-=.134)assert(!g.inside(469.355,z)&&!g.occupied(469.355,z,.316),'Forest court '+z)
 for(let x=503.624;x>=497.989;x-=.123)assert(!g.inside(x,258.122)&&!g.occupied(x,258.122,.316),'483 awning '+x)
@@ -286,7 +289,7 @@ for(let i=0;i<lot.length;i++){
  for(let s of [-1,1])for(let t of [-1,1]){
   let [X,,Z]=f.p((L*.5+.123)*s,0,(W*.5+.137)*t)
   for(let pad of pads)assert(!inside(X,Z,pad),'car inside building '+i)
-  if(x<485&&z<280)assert(covers.some(p=>inside(X,Z,p)),'car partially outside cover '+i)
+  if(courtCars.includes(lot[i]))assert(covers.some(p=>inside(X,Z,p)),'car partially outside cover '+i)
   for(let j=0;j<lot.length;j++)if(i!==j){
    const [u,v,r,h]=lot[j],[D,B]=specs[h]
    const c=Math.cos(r),d=Math.sin(r)
