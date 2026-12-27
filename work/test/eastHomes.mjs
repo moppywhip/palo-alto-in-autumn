@@ -48,6 +48,9 @@ console.log(Object.keys(eastHomes).length,'buildings at three detail levels,',fa
 for(let [x,z] of [[493,304],[535,315],[530,297]])assert(g.inside(x,z))
 for(let [x,z] of [[497.13,302.1],[524.21,313.21],[524.12,319.43],[525.03,315.88],[523.36,301.24]])assert(g.inside(x,z)||g.occupied(x,z,.31),'missing entrance or tree '+[x,z])
 
+// Four posts support the open hood. The step to the doors remains solid.
+assert(!g.inside(493.07,413.11)&&!g.occupied(493.07,413.11,.317))
+assert(g.inside(493.07,410.7)&&g.inside(491.087,413.551))
 // A walkable route along each block in both directions. At 11 cm
 // intervals, allow moving to the adjacent strip but never past a break.
 let steps=0,routes=0

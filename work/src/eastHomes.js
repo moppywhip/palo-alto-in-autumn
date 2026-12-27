@@ -1,5 +1,7 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {craftsman469,homer505} from './eastHomeHomer.js'
+import {womensClub} from './eastHomeClub.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
 import {flats725,court735,awnings745} from './eastHomeCourt.js'
 import {medical720,flats724,flats734} from './eastHomeCowper.js'
@@ -11,6 +13,7 @@ export const eastHomes={
  51746:medical720,55861:flats724,55857:flats734,
  55834:flats725,55835:court735,55836:awnings745,
  55859:bungalow744,55830:bungalow759,
+ 55837:womensClub,55860:craftsman469,55829:homer505,
  51745:downing
 }
 export function eastGardens(data){
@@ -29,7 +32,12 @@ export function eastGardens(data){
   [474.135,367.85,7,11.193,3.191,.654,3,0,[7,22,-12,-4,14,13,6],'Phoenix canariensis'],
   [522.018,350.296,7,14.314,4.482,1.048,3,0,[7,17,11,-11,-12,8,19],'Phoenix canariensis'],
   [524.343,327.694,7,14.751,4.643,1.033,3,0,[7,31,3,-15,-21,7,16],'Phoenix canariensis'])
+ // The city ring includes the roof of the open portico at Homer.
+ // Move only those two vertices to the wall behind its columns.
+ const club=data.b.find(r=>r[0]===55837)
+ if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  55837:null,55860:[-7.51,20.09],55829:[10.267,5.289],
   55862:null,51746:[15.611,18.019],55861:null,55857:[-6.925,24.65],
   55834:[-13.474,50.1],55835:[6.137,21.147],55836:null,55859:[-8.184,7.54],55830:[-5.215,13.866]
  }
@@ -39,7 +47,9 @@ export function eastGardens(data){
  [520.714,292.318,528.624,323.387],
  [480.168,315.719,504.197,368.883],
  [520.373,324.746,530.584,397.91],
- [486.813,367.19,503.527,382.912]]
+ [486.813,367.19,503.527,382.912],
+ [465.352,410.113,478.166,414.411],[524.101,409.591,546.871,414.375],
+ [478.165,409.656,502.812,414.53],[500.614,392.726,503.147,410.973]]
  if(data.shrub){
   const rows=data.shrub
   let keep=0
