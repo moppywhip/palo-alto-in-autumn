@@ -58,7 +58,7 @@ inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94;}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -389,6 +389,13 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==95){
+  // Burnished concrete with translucent layers of ochre stain.
+  float2 v=p.xz;
+  float2 uv=v+float2(noise(v*3.42f),noise(v*4.28f))*.094f;
+  float grain=noise(v*3.24f)*.426f+noise(uv*8.f)*.316f+noise(v*15.f)*.191f+noise(v*61.f)*.067f;
+  base*=float3(.726f,.721f,.684f)+grain*float3(.576f,.642f,.706f);
+  n=normalize(n+float3(noise(v*3.4f)-.5f,0,noise(v*4.3f)-.5f)*.015f);
  }else if(m==94){
   // Chips of dark serpentine, gold and pale limestone in polished concrete.
   float2 u=p.xz+.271f;
@@ -643,6 +650,21 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    ambient+=source*(gain*taper*ao+.72f*shine);
   }
  }
+ // Spotlights in the bike shop pick out the display wall and repair bench.
+ if(p.x> -34.831f&&p.x< -24.522f&&p.z< -11.967f&&p.z> -33.06f&&p.y<4.562f&&p.y>.13f){
+  float2 q=p.xz+float2(29.661,11.47);
+  float cell=1.709f;
+  float dz=(.5f-fract((q.y+1.901f)/cell+.5f))*cell;
+  float x=q.x< -2.4f?-3.047f:q.x<0.f?-1.526f:q.x<2.1f?1.119f:3.028f;
+  float dx=x-q.x;
+  float3 u=normalize(float3(dx,3.56f-p.y,dz));
+  float spot=exp(-.63f*(dx*dx+dz*dz));
+  float wall=smoothstep(3.5f,4.87f,abs(q.x))+smoothstep(17.f,21.1f,-q.y);
+  float3 wash=float3(.904f,.818f,.703f)*(.149f+.51f*spot+.548f*wall)*(.235f+.764f*saturate(dot(n,u)+.184f));
+  float3 diffuse=float3(.094f,.101f,.129f)+.064f*height;
+  float highlight=(m==17||m==19||m==95?.437f:.08f)*pow(saturate(dot(n,normalize(u+eye))),52.f);
+  ambient+=ao*(diffuse+wash)+highlight;
+ }
  // Diffuse and specular light in the restaurant. The track lights form
  // two stripes either side of the long trellis, with a warmer table wash.
  if(p.z< -11.53f&&p.z> -34.5f&&p.x> -24.27f&&p.x< -9.328f&&p.y<3.9f&&p.y>.105f){
@@ -812,6 +834,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
+ if(m==95)return mix(rgb,reflection,.043f+.08f*fresnel)+sun*.074f;
  if(m==94)return mix(rgb,reflection,.039f+.107f*fresnel)+sun*.059f;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
@@ -859,7 +882,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94)){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;

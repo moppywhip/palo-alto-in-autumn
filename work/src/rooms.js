@@ -2,6 +2,7 @@
 // snapshot, street label, floor height and route all use the same test.
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
+import {at171} from './bicycles.js'
 import {in185} from './pho185.js'
 import {at180} from './fraser.js'
 import {at201,shops201} from './university201.js'
@@ -25,7 +26,8 @@ export const rooms=[
  room(shops201[1],(x,z)=>at201(x,z)===1,16.75,-24,31,113,8,109),
  room(shops201[2],(x,z)=>at201(x,z)===2,20.25,-24,35,113,8,108),
  room('NODE',at180,-30,9.875,180,445,151,8),
- room('Phở Hà Nội',in185,-24.5,-40.75,131,241,119,228)
+ room('Phở Hà Nội',in185,-24.5,-40.75,131,241,119,228),
+ room('Palo Alto Bicycles',at171,-35.25,-33.25,92,187,45,182)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

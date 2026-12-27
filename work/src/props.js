@@ -1,3 +1,4 @@
+import {roadBike,classic,race,gravel,mountain,cityBike} from './roadbike.js'
 import {Frame,segment,unit,up} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,hypot,abs,min,max,clamp,round,floor,rng,tint,blend,M,cream,gold,rail,coal,brick} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
@@ -132,27 +133,15 @@ export function bin(f,l){
 }
 export function cycle(f,l,color=0x8f442b){
  if(l===0)return
- const w=.337
- const tan=0x915e39,frame=0x273232
- const pipe=(x,y,X,Y,r=.023,c=color,z=0)=>f.pipe([x,y,z],[X,Y,z],r,c,M.METAL,r,5)
- for(let x of [-.552,.552]){
-  f.ring(x,w,0,w-.042,w-.042,.043,0x252728,0,22,0,TAU)
-  if(l===2){
-   f.ring(x,w,.003,w-.05,w-.05,.015,0xbeb9a6,M.METAL,22,0,TAU)
-   for(let i=0;i<10;i++)pipe(x,w,x+w*.914*cos(i*pi/5),w+w*.914*sin(i*pi/5),.004,0xc5bc9e)
-  }
-  f.pipe([x,w,-.066],[x,w,.066],.041,steel)
+ const k=abs(round(f.x*33.435+f.z*18.066)),kind=[cityBike,race,classic,gravel,cityBike,mountain,gravel][k%7]
+ roadBike(f,l,kind,k,color)
+ if(l===2){
+  // U-lock through the rear triangle, with the crossbar on the curb side.
+  const q=f.sub(-.326,0,pi/2)
+  q.ring(-.05,.514,0,.166,.126,.013,0x282627,17,14,0,pi)
+  for(let d of [-1,1])q.pole(-.05+.172*d,0,.313,.211,.008,0x292729,17,.008,6)
+  q.box(-.05,.322,0,.386,.029,.029,0xa69253,17)
  }
- pipe(-.551,w,-.036,.323);pipe(-.552,w,-.217,.718)
- pipe(-.219,.715,.29,.774,.032);pipe(-.032,.321,.335,.698,.032)
- pipe(-.038,.32,-.217,.836,.029);pipe(.29,.82,.551,w,.026)
- f.ball(-.21,.896,0,.141,tan,M.PLANK,.043,.064,7)
- pipe(.302,.805,.239,1.038,.016,steel)
- f.pipe([.259,1.027,-.239],[.259,1.027,.239],.017,frame,M.METAL)
- for(let z of [-.215,.215])pipe(.258,1.024,.11,1.01,.024,tan,z)
- f.ring(-.036,.323,.055,.077,.077,.023,iron,M.METAL,11,0,TAU)
- pipe(-.55,w,-.036,.28,.012,frame,.049)
- f.box(-.533,.704,0,.438,.04,.236,tan,M.PLANK)
 }
 export function hoop(f,l,bike=0){
  if(l===0)return

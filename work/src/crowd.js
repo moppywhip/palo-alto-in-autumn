@@ -1,4 +1,6 @@
 import {outdoor205} from './confections.js'
+import {bikes171} from './bicycles.js'
+import {shoppers171} from './outfitters.js'
 import {hanoiPeople} from './hanoi.js'
 import {galleryPeople} from './nodegallery.js'
 import {guests201} from './university201.js'
@@ -156,6 +158,13 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(1712026)
+  shoppers171(bikes171(null,.162),(q,x,z,a,p,k,s,c)=>{
+   at(q,x,z,a,[talk,browsing,browsing,talk,looking,seated][p],k,s)
+   const guest=this.patrons[this.patrons.length-1]
+   if(c)guest.c=c
+   if(p>=2)this.nav.disc(guest.x,guest.z,.221)
+  })
   this.r=rng(1852026)
   hanoiPeople((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,dining][p],k,s)

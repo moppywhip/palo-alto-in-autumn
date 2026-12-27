@@ -1,3 +1,4 @@
+import {altoBicycles} from './bicycles.js'
 import {shops261} from './university261.js'
 import {bank251} from './firstnational.js'
 import {union271} from './union271.js'
@@ -34,6 +35,7 @@ import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ if(id===59626)return altoBicycles(b,record,level)
  if(lytton[id])return lytton[id](b,record,level)
  if(hamilton[id])return hamilton[id](b,record,level)
  if(emerson[id])return emerson[id](b,record,level)
