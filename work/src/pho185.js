@@ -143,6 +143,17 @@ function canopy(f,width,y,deep,l,curve=true){
   f.ball(x,Y-.041,deep-.093,.032,0xffd293,20,.045,.035,6)
  }
 }
+function lining(v,l,depth=.289){
+ if(!l)return
+ const f=v.sub(0,-depth,pi)
+ const w=v.len
+ f.box(0,1.81,0,w+.01,3.359,.031,0xf1e4d1,M.STUCCO)
+ f.box(0,.586,.025,w+.019,.877,.032,0x9a5938,M.MAPLE)
+ f.box(0,1.024,.028,w+.024,.057,.061,0x452b21,M.MAPLE)
+ f.box(0,.202,.036,w+.014,.121,.053,0x37291f,M.MAPLE)
+ if(l===2&&w>.61)for(let x=-w/2+.03;x<w/2;x+=.188)
+  f.box(x,.616,.039,.011,.758,.009,0x573823,M.MAPLE)
+}
 function corridor(f,W,l,uni){
  const low=uni?.211:.923,x=uni?.596:-2.558
  const L=uni?5.806:12.883,y=uni?3.908:3.774
@@ -155,6 +166,8 @@ function corridor(f,W,l,uni){
   let p=f.sub((a+k)/2,0),w=k-a
   p.box(0,1.617,-.128,w+.004,3.019,.266,gray,1)
   veneer(p,w,l)
+  p.len=w
+  lining(p,l)
   if(uni||d<0)frame(f,x+d*(L/2+.635))
  }
  if(!uni){
@@ -279,6 +292,7 @@ function rotunda(b,l){
     const p=facet(b,a+(c-a)*j/steps,a+(c-a)*(j+1)/steps)
     p.box(0,1.643,-.066,p.len+.029,3.068,.144,gray,1)
     veneer(p,p.len+.006,l)
+    lining(p,l,.164)
    }
    if(i===2||i===4){
     let k=(a+c)*.5,t=facet(b,k-.04,k+.04,R+.014)
@@ -337,7 +351,7 @@ function tableOutside(p,l){
     q.box(z,.707,-.191,.011,a*1.733,.017,0xe7d9bb,15)
     q.box(0,.707+z*.895,-.186,2.14*a,.009,.014,0x504638,15)
    }
-   q.pole(0,.352,.769,.113,.032,0xf3eada,M.FABRIC,.044,7)
+   q.pole(0,.269,.769,.113,.032,0xf3eada,M.FABRIC,.044,7)
   }
  }
 }
@@ -358,6 +372,7 @@ export function pho(b,rec,l){
    q.box(0,3.462,-.077,q.len+.011,6.914,.177,stucco,1)
    q.box(0,1.67,-.076,q.len+.021,3.058,.188,gray,1)
    veneer(q,q.len,l)
+   lining(q,l,.198)
    q.box(0,6.817,-.035,q.len+.081,.279,.131,0xbca588,83)
    q.box(0,6.986,-.021,q.len+.136,.091,.203,edge,17)
   }

@@ -2,7 +2,7 @@
 // Each bone is three affine rows, shared by the color and depth passes.
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=512
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -15,6 +15,15 @@ function put(a,k,p,x,y,z,r,w=0,b=0){
  a[k]=l;a[k+1]=h;a[k+2]=g;a[k+3]=x-(p[0]*l+p[1]*h+p[2]*g)
  a[k+4]=d;a[k+5]=e;a[k+6]=f;a[k+7]=y-(p[0]*d+p[1]*e+p[2]*f)
  a[k+8]=i;a[k+9]=j;a[k+10]=m;a[k+11]=z-(p[0]*i+p[1]*j+p[2]*m)
+}
+// Build in the arm's own swing plane. The tangent is stable even when
+// the wrist rises past the elbow and the forearm points straight up.
+function armJoint(a,k,y0,z0,x,y,z,pitch,reach){
+ const s=sin(pitch),c=cos(pitch),u=cos(reach),v=sin(reach)
+ const h=-s*u,g=s*v,e=c*u,f=-c*v
+ a[k]=c;a[k+1]=h;a[k+2]=g;a[k+3]=x-(y0*h+z0*g)
+ a[k+4]=s;a[k+5]=e;a[k+6]=f;a[k+7]=y-(y0*e+z0*f)
+ a[k+8]=0;a[k+9]=v;a[k+10]=u;a[k+11]=z-(y0*v+z0*u)
 }
 function point(a,k,x,y,z){
  return [a[k]*x+a[k+1]*y+a[k+2]*z+a[k+3],a[k+4]*x+a[k+5]*y+a[k+6]*z+a[k+7],a[k+8]*x+a[k+9]*y+a[k+10]*z+a[k+11]]
@@ -51,7 +60,7 @@ function limb(out,k,H,A,d,rot){
  put(out,k+24,[0,.083,tz],u,v,w,rot,d*.037)
 }
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1){
- let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,sit=action===seated
+ let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
  let yaw=bike?.042*q:run*.119*q+.039*sin(phase+time*.707)*(1-run)
@@ -64,6 +73,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
  let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
  const tap=.5+.5*sin(time*1.146+phase)
+ // A complete dining gesture independently timed to each guest. The
+ // chopstick tips move from the bowl to the mouth and the palm follows.
+ const cycleFood=meal?fract((time+phase*1.36)/(6.619+sin(phase)*1.342)):0
+ const bite=meal?smooth(.203,.394,cycleFood)*(1-smooth(.496,.713,cycleFood)):0
+ if(meal){
+  const talking=smooth(.736,.812,cycleFood)*(1-smooth(.915,1,cycleFood))
+  tilt=-.184-.141*bite+.044*talking+.01*s
+  nod=-.347+.293*talking+.052*s
+  hturn=.095*s+talking*sin(time*1.944)*.326
+  yaw*=.461
+ }
  if(action===browsing){
   tilt=-.174-.103*tap;nod=-.368-.083*tap
   hturn*=.474
@@ -111,6 +131,36 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let roll=d*(sit?.264:reach?.362:.039)
   if(action===browsing&&d>0)roll=.671-.186*tap
   let wristX=elbowX+.27*sin(lower),wristY=elbowY-.27*cos(lower),wristZ=elbowZ-.27*sin(roll)
+  let hand=bike?.84:reach?1.541:lower*.903
+  if(meal){
+   // Arm lengths in the sagittal plane vary with the lateral reach.
+   // Keep the hand wrapped around the handle when the tips touch the mouth.
+   if(d>0){
+    const [mx,my,mz]=point(out,start+12,.122,1.558,0)
+    const t=time*3.668+phase
+    const tipX=mix(.424+.022*sin(t),mx,bite)
+    const tipY=mix(.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
+    const tipZ=mix(.024*cos(t),mz,bite)
+    const pitch=mix(1.011,.098,bite)+.024*sin(t)
+    const az=mix(2.152,1.061,bite)+.008*cos(t)
+    put(out,start+180,[0,0,0],tipX,tipY,tipZ,pitch,az)
+    const [gx,gy,gz]=point(out,start+180,.173,0,0)
+    hand=1.411+.23*bite
+    wristX=gx-.063*sin(hand);wristY=gy+.063*cos(hand);wristZ=gz+.028
+   }else{
+    // Rest the free hand beside the bowl.
+    hand=1.285
+    wristX=.312+.012*s;wristY=.859+.014*s;wristZ=-.193+.009*sin(s*4)
+   }
+   elbowZ=Z+d*(.056+.023*bite)
+   spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
+   roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
+   let first=.289*cos(spread),second=.27*cos(roll)
+   let dx=wristX-X,dy=wristY-Y,L=clamp(hypot(dx,dy),abs(first-second)+.0005,first+second-.001)
+   upper=atan2(dx,-dy)-Math.acos(clamp((first*first+L*L-second*second)/(2*first*L),-1,1))
+   elbowX=X+first*sin(upper);elbowY=Y-first*cos(upper)
+   lower=atan2(wristX-elbowX,elbowY-wristY)
+  }
   if(bike){
    wristX=.168;wristY=1.057;wristZ=d*.193
    let dx=wristX-X,dy=wristY-Y,L=clamp(hypot(dx,dy),.1,.557)
@@ -118,9 +168,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    elbowX=X+.289*sin(upper);elbowY=Y-.289*cos(upper)
    lower=atan2(wristX-elbowX,elbowY-wristY)
   }
-  put(out,arm,[0,1.402,d*.194*wide],X,Y,Z,upper,0,spread)
-  put(out,arm+12,[0,1.113,d*.194*wide],elbowX,elbowY,elbowZ,lower,0,roll)
-  put(out,arm+24,[0,.843,d*.194*wide],wristX,wristY,wristZ,bike?.84:reach?1.541:lower*.903,d*.073,roll)
+  const local=d*.194*wide
+  armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
+  armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
+  if(meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.419)
+  else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
  if(bike){
   put(out,start+15*12,[0,0,0],0,0,0,0)

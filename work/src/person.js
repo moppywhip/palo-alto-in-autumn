@@ -1,7 +1,7 @@
 import {Frame,Batch,unit} from './mesh.js'
 import {M,pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng,blend,tint} from './palette.js'
-// Sixteen pedestrian designs, two more holding phones, two carrying cups,
-// plus four cyclists. The jacket color, height and gait belong to the instance.
+// The original street cast ends with four cyclists (40–43). Interior
+// staff and seated diners have separate clothes, headwear and hand props.
 const designs=[
 // shoulders, skin, hair, cut, clothing, trousers, extra
  [1.07,0xcf9170,0x221917,'crop','jacket',0x35404b,'pack'],
@@ -27,7 +27,30 @@ const designs=[
  [1.044,0xd29a7a,0x31211c,'helmet','jacket',0x2d323a,'pack'],
  [.928,0x985f3f,0x211c19,'helmet','sweater',0x31343d,'pack'],
  [1.034,0xebb48b,0x624124,'helmet','denim',0x384251,'shades'],
- [.895,0xe1a07b,0x231818,'helmet','hoodie',0x484b52,'ponytail']
+ [.895,0xe1a07b,0x231818,'helmet','hoodie',0x484b52,'ponytail'],
+ // The front of house and line staff.
+ [.911,0xd58f6c,0x271c17,'bun','polo',0x282e37,'apron'],
+ [1.063,0xc77e57,0x201716,'cap','tee',0x30303a,'apron'],
+ [.971,0xe7ae86,0x251815,'crop','chef',0x272830,'glasses'],
+ [1.093,0x996342,0x1e1713,'crop','chef',0x24252a,'beard'],
+ // Everyday indoor looks.
+ [.942,0xe5b68c,0x271718,'ponytail','tee',0x626a7d,'glasses'],
+ [.983,0xb26e4b,0x20191b,'curls','polo',0x81573b,'watch'],
+ [1.052,0xe7ac85,0x3a241c,'crop','oxford',0x384655,'glasses'],
+ [.904,0x995b48,0x211914,'bun','knit',0x31313e,'earrings'],
+ // 52–63 carry a pair of chopsticks in the right hand.
+ [1.066,0xe4ad89,0x262326,'crop','polo',0x263441,'glasses'],
+ [.88,0xdb916a,0x261a1a,'pony','tee',0x555979,'earrings'],
+ [1.013,0xb47753,0x251a16,'curls','sweater',0x353235,'beard'],
+ [.929,0xe4ab8b,0x372321,'bob','knit',0x374547,'glasses'],
+ [1.109,0xeab98f,0xa49d8e,'crop','oxford',0x4e4238,'watch'],
+ [.944,0x985544,0x20181b,'bun','tee',0x283541,'earrings'],
+ [1.014,0xc7846c,0x1e1614,'cap','hoodie',0x524638,'watch'],
+ [.89,0xebb883,0x261e1a,'ponytail','sweater',0x363742,'earrings'],
+ [.975,0xe8be92,0x472e24,'crop','tee',0x555b63,'watch'],
+ [.932,0xe4a576,0x7b492a,'bob','denim',0x253343,'watch'],
+ [1.053,0x885137,0x221d1c,'crop','oxford',0x3e4356,'beard'],
+ [.944,0xecc7ad,0x40231a,'bun','jacket',0x495969,'glasses']
 ]
 export const people=designs.map((_,i)=>i+20)
 export function shoulders(k){return designs[k-20][0]}
@@ -165,6 +188,10 @@ function face(b,l,tone,hair,cut,extra,width){
     line(.105,1.604,d*.032,.094,1.601,d*.049,.00187,hair,knit)
    }
   }
+  if(extra==='earrings')for(let d of [-1,1]){
+   dot(.008,1.55,d*.089*wide,.004,.009,.004,0xd59833,M.METAL)
+   dot(.008,1.536,d*.089*wide,.006,.008,.006,wool,M.STONE)
+  }
   if(glasses){
    const f=new Frame(b,0,0,-pi/2)
    for(let h of [-1,1]){
@@ -243,6 +270,50 @@ function upper(b,l,tone,style,extra,w){
    loft(b,[[1.434,.002,.074,.091],[1.455,.003,.078,.087],[1.474,.003,.069,.075]],0xe0e0da,dye,n)
    if(style==='sweater')loft(b,[[.889,-.007,.143,.204],[.927,-.004,.139,.201]],0xdddddb,dye,n)
   }
+  if(style==='tee')loft(b,[[1.435,.017,.067,.099],[1.448,.016,.069,.091],[1.453,.016,.057,.081]],0xc6c6c6,dye,n)
+  if(style==='polo'||style==='oxford'||style==='chef'){
+   const chef=style==='chef'
+   for(let d of [-1,1]){
+    b.tri([.082,1.464,d*.057],[.092,1.4,d*.12],[.137,1.359,d*.024],0xcdc9c3,dye,unit(1,.521,d*.446))
+    b.tri([.082,1.464,d*.057],[.133,1.387,0],[.137,1.359,d*.024],0xf0ece7,dye,unit(1,.236,0))
+   }
+   if(chef)loft(b,[[1.407,.006,.084,.11],[1.455,.012,.083,.095],[1.481,.01,.075,.081]],0xd6d3d1,dye,n)
+   if(l===2)for(let [y,x] of [[1.344,.129],[1.26,.14],[1.183,.121],[1.101,.112],[1.027,.111],[.963,.12]]){
+    if(style==='polo'&&y<1.235)break
+    for(let d of chef?[-1,1]:[0])ball([x,y,d*.037],.003,.006,.006,chef?0x181719:wool,leather)
+   }
+  }
+  if(style==='knit'){
+   for(let i=0;i<7;i++){
+    let y=.988+i*.062,x=y<1.213?.115:y>1.321?.136:.147
+    let width=y<1.211?.155:y>1.322?.191:.17
+    loft(b,[[y,.008,x,width],[y+.009,.008,x+.002,width+.001]],wool,knit,n)
+   }
+   loft(b,[[1.407,0,.096,.128],[1.434,.013,.093,.101],[1.481,.009,.068,.077]],0xeeebe6,dye,n)
+  }
+  if(extra==='apron'||style==='chef'){
+   const c=style==='chef'?0x33333a:0x634637
+   // Twill waist tie and a divided hip pocket with bound edges.
+   loft(b,[[.863,-.012,.151,.207],[.916,0,.143,.199],[1.014,0,.123,.182]],c,knit,n,0,.77)
+   loft(b,[[.97,0,.133,.187],[1.001,0,.128,.186]],tint(c,.742),knit,n)
+   let panel=[[.862,.143,.136],[.986,.131,.136],[1.111,.112,.101],[1.27,.149,.103],[1.334,.137,.101]]
+   for(let i=1;i<panel.length;i++){
+    let [y,x,z]=panel[i-1],[Y,X,Z]=panel[i]
+    if(style==='chef'&&i>1)break
+    b.quad([x,y,-z],[x,y,z],[X,Y,Z],[X,Y,-Z],c,knit,[1,0,0])
+    for(let d of [-1,1])reach([x,y,z*d],[X,Y,Z*d],tint(c,1.33),.004,knit)
+   }
+   if(extra==='apron'){
+    b.quad([.144,1.283,-.082],[.144,1.283,-.013],[.146,1.314,-.013],[.146,1.314,-.082],wool,knit,[1,0,0])
+    for(let d of [-1,1]){
+     reach([.134,1.332,.089*d],[.051,1.45,.083*d],c,.011,knit)
+     reach([.051,1.45,.083*d],[-.09,1.431,.088*d],c,.009,knit)
+     ball([.139,1.313,.089*d],.004,.008,.008,0xd4ac65,M.METAL)
+    }
+   }
+   reach([.15,.945,-.085],[.15,.945,.085],0xb2977e,.004,knit)
+   reach([.15,.945,.017],[.151,.864,.017],0xb2977e,.003,knit)
+  }
   if(extra==='scarf'){
    const scarf=style==='coat'?0xe9b574:style==='hoodie'?0x804541:0xd68d4c
    loft(b,[[1.365,.049,.082,.071],[1.417,.024,.11,.129],[1.447,.01,.105,.135],[1.491,.006,.087,.111]],scarf,knit,n)
@@ -276,7 +347,7 @@ function upper(b,l,tone,style,extra,w){
  }
  bind(b,first,0,2,y=>smooth(1.053,.901,y)*.804)
 }
-function limbs(b,l,tone,hair,style,trousers,extra,w,i){
+function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  let d=i*2-1,z=.089*d,k=3+i*6,n=l===2?11:l?8:5,slim=w<1? .905:1.02
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
@@ -304,15 +375,36 @@ function limbs(b,l,tone,hair,style,trousers,extra,w,i){
  let h=k+3;z=d*.194*w
  let wide=cuff?1.145:1
  start=b.vi
- loft(b,[[1.084,-.002,.053*wide,.052*wide],[1.138,-.003,.057*wide,.055*wide],[1.288,.003,.067*wide,.061*wide],[1.361,-.003,.067*wide,.062*wide],[1.395,0,.051*wide,.048*wide,-d*.006],[1.413,-.003,.034,.018,-d*.017]],0xf3f3f3,dye,n,z)
+ const short=style==='polo'||style==='tee'||style==='chef'
+ if(!short)loft(b,[[1.084,-.002,.053*wide,.052*wide],[1.138,-.003,.057*wide,.055*wide],[1.288,.003,.067*wide,.061*wide],[1.361,-.003,.067*wide,.062*wide],[1.395,0,.051*wide,.048*wide,-d*.006],[1.413,-.003,.034,.018,-d*.017]],0xf3f3f3,dye,n,z)
+ const rolled=style==='oxford'
+ if(short){
+  // Split the sleeve just above the elbow. Do not interpolate the
+  // material through the wrist when the forearm turns.
+  loft(b,[[1.085,-.001,.049,.048],[1.119,0,.051,.051],[1.227,.001,.059,.059]],tone,skin,n,z)
+  loft(b,[[1.202,.002,.071,.067],[1.216,0,.073,.069],[1.31,.002,.069,.066],[1.385,0,.059,.055],[1.413,-.004,.04,.031,-d*.024]],0xf2f3f1,dye,n,z)
+ }
  bind(b,start,h,h+1,y=>smooth(1.162,1.08,y)*.519)
  start=b.vi
+ if(short||rolled){
+  loft(b,[[.845,.001,.029,.027],[.892,.002,.033,.034],[1.026,.003,.051,.049],[1.126,0,.05,.051]],tone,skin,n,z)
+  if(rolled){
+   loft(b,[[.993,.001,.057,.057],[1.066,.001,.064,.059],[1.129,.001,.053,.057]],0xf8f8f8,dye,n,z)
+   loft(b,[[.977,.001,.066,.063],[1.012,0,.067,.063]],0xd0d1d0,dye,n,z)
+  }
+  if(extra==='watch'&&d<0){
+   loft(b,[[.858,.002,.037,.037],[.886,.002,.036,.038]],ink,leather,n,z)
+   ball([0,.874,z-.036],.021,.021,.007,0xc2b0a2,M.METAL)
+   ball([0,.874,z-.041],.018,.018,.005,0x27232b,M.GLASS)
+  }
+ }else{
  loft(b,[[.845,0,.04,.036],[.898,.003,.041,.039],[1.014,.001,.056*wide,.053*wide],[1.124,0,.055*wide,.057*wide]],0xffffff,dye,n,z)
  if(l)loft(b,[[.843,0,.039,.038],[.885,0,.046,.046]],0xdcdcd5,dye,n,z)
+ }
  bind(b,start,h+1,h,y=>.593*smooth(1.068,1.138,y))
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
- const hand=grip||hair==='helmet'
+ const hand=grip||hair==='helmet'||meal&&d>0
  loft(b,[[hand?.749:.703,.003,.025,.012],[.754,-.001,.042,.017],[.784,.005,.043,.023],[.828,.002,.035,.022],[.862,0,.028,.021]],tone,skin,n,z)
  if(l===2){
   b.tube([.021,.799,z],[.048,.752,z-.016*d],.017,.009,tone,skin,7)
@@ -331,6 +423,15 @@ function limbs(b,l,tone,hair,style,trousers,extra,w,i){
   }
  }
  bind(b,start,h+2)
+}
+function utensils(b,l){
+ const start=b.vi
+ for(let d of [-1,1]){
+  const f=new Frame(b)
+  f.pipe([0,0,.003*d],[.224,0,.01*d],.0028,0x50301c,M.MAPLE,.0044,l===2?7:4)
+  f.pipe([.201,0,.0092*d],[.207,0,.0095*d],.0048,0xc7a16b,M.METAL,.0048,6)
+ }
+ bind(b,start,15)
 }
 function bicycle(b,l,color){
  const q=new Frame(b),rim=.337
@@ -379,7 +480,8 @@ export function person(id,l){
  let [w,tone,hair,cut,style,pants,extra]=designs[id-20]
  face(b,l,tone,hair,cut,extra,w)
  upper(b,l,tone,style,extra,w)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j)
- if(id>=40)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=52)
+ if(id>=52)utensils(b,l)
+ if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b
 }

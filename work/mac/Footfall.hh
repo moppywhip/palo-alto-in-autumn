@@ -27,7 +27,7 @@ struct Footfall {
  void place(const Actor& a,const float* palette){
   float x=a.x,z=a.z,u=cosf(a.angle),v=sinf(a.angle);
   const auto s=a.scale;
-  if(a.key>=40){
+  if(a.key>=40&&a.key<=43){
    for(float d:{-.552f,.552f})stamp(x+d*s*u,z+d*s*v,u,v,.241f,.127f,.54f);
    stamp(x,z,u,v,1.25f,.409f,.193f);return;
   }

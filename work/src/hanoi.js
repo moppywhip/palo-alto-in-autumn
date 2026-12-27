@@ -46,10 +46,10 @@ function seating(b,desk,seat){
  add(p.sub(-18.445,-15.389,.136),1,5,0)
  for(let i=0;i<6;i++){
   add(p.sub(-10.414,-19.716-i*2.201),3,6+i,[12,0,12,4,0,12][i])
-  add(p.sub(-13.491,-19.936-i*2.294),4,12+i,[3,15,0,6,0,13][i])
+  add(p.sub(-13.491,-19.936-i*2.294),4,12+i,[5,15,0,6,0,13][i])
  }
  for(let i=0;i<10;i++){
-  const v=p.sub(-16.417,-21.189-.964*i,pi/2,.262)
+  const v=p.sub(-16.573,-21.189-.964*i,pi/2,.338)
   seat(v,1,18+i,0,[1,2,5,7].includes(i))
  }
 }
@@ -80,23 +80,23 @@ export function hanoiSolids(g){
  })
 }
 export function hanoiPeople(guest){
- const types=[32,23,28,21,33,24,31,26,30,25,34,27,29,20,35,22]
+ const types=[60,59,53,62,57,56,63,55,58,61,54,52]
  let n=2
  seating(null,()=>{},(q,t,i,j,on)=>{
   if(on){
    const k=types[(n++)%types.length]
-   guest(q,0,0,pi/2,0,k,k===27?.91:.976)
+   guest(q,0,0,pi/2,4,k,k===55||k===59?.966:k===52||k===56?1.004:.982)
   }
  })
  const v=p0(null)
- guest(lobby(null),.83,.206,pi/2,0,33,.979)
- guest(lobby(null),.051,.216,pi/2+.211,0,21,.991)
- guest(v,-16.232,-16.925,1.531,2,35,.956,staffColor)
- guest(v,-16.536,-15.204,-1.353,2,30,1)
- guest(v,-18.884,-22.363,.077,3,32,.978,staffColor)
- guest(v,-18.823,-26.646,.013,1,27,1,staffColor)
- guest(v,-18.94,-29.979,-2.941,3,23,1,cream)
- guest(v,-21.728,-18.507,-1.6,3,34,1,cream)
+ guest(lobby(null),.83,.206,pi/2,0,49,.979)
+ guest(lobby(null),.051,.216,pi/2+.211,0,48,.991)
+ guest(v,-16.232,-16.925,1.531,2,44,.956,staffColor)
+ guest(v,-16.536,-15.204,-1.353,2,50,1)
+ guest(v,-18.884,-22.363,.077,3,45,.978,staffColor)
+ guest(v,-18.823,-26.646,.013,3,46,1,ice)
+ guest(v,-18.94,-29.979,-2.941,3,47,1,cream)
+ guest(v,-21.728,-18.507,-1.6,3,46,1,cream)
 }
 function hoop(q,X,Y,Z,w,h,r,c,N=16){
  let start=[X+w,Y,Z]
@@ -158,7 +158,6 @@ function pho(v,l,i){
     }
    }
   }
-  for(let d of [-1,1])a.pipe([-.139,.117,-.031+d*.007],[.141,.128,.031+d*.007],.004,legs,M.MAPLE,.006,6)
   // The porcelain spoon, a side of herbs and a small tea glass.
   a.pipe([.081,.119,-.039],[.152,.164,-.067],.007,dish,M.STONE,.011)
   v.pole(-.164,.187,.003,.103,.033,i%2?0xd3cab2:0xb87f4c,M.MATTE,.041,8)
@@ -241,7 +240,8 @@ function booth(q,l){
 }
 function waiting(v,l){
  panels(v.sub(0,-.218),2.924,1.108,l)
- v.box(0,.509,-.38,2.94,1.056,.241,teak,M.MAPLE)
+ v.box(0,.509,-.333,2.94,1.056,.241,teak,M.MAPLE)
+ panels(v.sub(0,-.47,pi),2.944,1.058,l)
  v.box(0,1.101,-.348,2.977,.062,.434,slate,M.STONE)
  v.box(0,.213,.106,2.918,.352,.687,0xe4c298,M.MAPLE)
  v.box(0,.431,.123,2.882,.113,.649,0xe5d9c6,M.FABRIC)
@@ -341,7 +341,7 @@ function kitchen(p,l){
  glass(q,0,10.186,1.152,1.495,-.214,.154)
  q.box(0,1.499,-.214,10.194,.029,.034,silver,M.CHROME)
  for(let i=-2;i<=2;i++)q.box(i*2.549,1.302,-.214,.027,.357,.036,silver,M.METAL)
- for(let i of [1,2,5,7])pho(q.sub(-4.29+i*.964,.151,pi,1.112),l,i+9)
+ for(let i of [1,2,5,7])pho(q.sub(-4.29+i*.964,.287,0,1.112),l,i+9)
  for(let i of [-2,0,2])condiments(q.sub(i*1.927-.224,.037,0,1.112),l)
  // Steam pans and their lids, racks and stacks of bowls.
  q.box(0,.411,-.851,10.587,.83,.663,metal,M.METAL)

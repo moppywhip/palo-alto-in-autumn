@@ -17,7 +17,7 @@ import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {noodleSeats} from './university326.js'
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -158,10 +158,10 @@ export class Crowd{
   const seed=this.r
   this.r=rng(1852026)
   hanoiPeople((q,x,z,a,p,k,s,c)=>{
-   at(q,x,z,a,[seated,looking,talk,browsing][p],k,s)
+   at(q,x,z,a,[seated,looking,talk,browsing,dining][p],k,s)
    let guest=this.patrons[this.patrons.length-1]
    if(c)guest.c=c
-   if(p!==0)this.nav.disc(guest.x,guest.z,.219)
+   if(p!==0&&p!==4)this.nav.disc(guest.x,guest.z,.219)
   })
   this.r=rng(1802026)
   const exhibition=new Frame(null,0,0,0,.162)

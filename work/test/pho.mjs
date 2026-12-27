@@ -73,3 +73,42 @@ assert(closest>.25&&closest<.5)
 assert.equal(stuck.length,0)
 assert.equal(ok,N)
 
+
+import {pose,Stride,transform,dining} from '../src/pose.js'
+import {shoulders} from '../src/person.js'
+const bones=new Float32Array(Stride)
+let tests=0,grasp=0,stretch=0,bowl=0
+const gap=(a,b)=>hypot(...a.map((v,i)=>b[i]-v))
+for(let person of world.life.crowd.patrons){
+ if(person.act!==dining)continue
+ const {k,s,y,phase}=person
+ let w=shoulders(k),near=1,down=1
+ for(let i=0;i<260;i++){
+  pose(bones,0,dining,i/28,0,0,0,k,phase,0,1.19,w)
+  const point=(j,x,y,z)=>transform(bones,j,[x,y,z])
+  const hand=point(14,0,.774,.194*w)
+  const chopsticks=point(15,.173,0,0)
+  const tip=point(15,0,0,0)
+  const mouth=point(1,.122,1.558,0)
+  near=Math.min(near,gap(tip,mouth))
+  let onBar=y>.361
+  const dx=onBar?.436:person.x< -17.13?.378:person.x>-11.1?.361:.424
+  const dy=onBar?1.226-y+.162:.871
+  down=Math.min(down,gap(tip.map(x=>x*s),[dx,dy,0]))
+  grasp=Math.max(grasp,gap(hand,chopsticks))
+  for(let d of [-1,1]){
+   let arm=d>0?12:6,z=.194*w*d
+   for(let a of [0,1]){
+    const p=point(arm+a,0,a?.843:1.113,z)
+    const q=point(arm+a+1,0,a?.843:1.113,z)
+    stretch=Math.max(stretch,gap(p,q))
+   }
+  }
+  tests++
+ }
+ bowl=Math.max(bowl,down)
+ assert(near<.005,'missed mouth '+near)
+}
+console.log(tests,'gesture samples. Miss distances in m',{grasp,stretch,bowl})
+assert(tests>6000&&grasp<.003&&stretch<.002&&bowl<.078)
+
