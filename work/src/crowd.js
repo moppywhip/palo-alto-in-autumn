@@ -45,6 +45,7 @@ import {plazaTables,plazaBenches} from './lytton.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
 import {twoSeats} from './avenue.js'
+import {thaiSeats} from './thaiphoon.js'
 import {rosePeople,roseGuests} from './rose.js'
 import {sovereignGuests} from './sovereign.js'
 import {patioTables,insideTables} from './ettan.js'
@@ -203,6 +204,8 @@ export class Crowd{
   eastInside((p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(541)
   sovereignGuests((p,k)=>at(p,0,0,pi/2,stool,k),(p,k)=>at(p,0,0,0,talk,k))
+  this.r=rng(543)
+  thaiSeats((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(547)
   rosePeople((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(207)

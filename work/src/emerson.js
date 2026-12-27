@@ -1,3 +1,4 @@
+import {thaiphoon} from './thaiphoon.js'
 import {rose} from './rose.js'
 import {sovereign} from './sovereign.js'
 import {fraser} from './fraser.js'
@@ -266,11 +267,7 @@ function thai(b,rec,l){
    v.front(0,2.833,1.347,.99*W,.029,brass,M.METAL)
    continue
   }
-  let k=reveal(v,0,W-.301,.153,3.948,.79,0x423727,M.PLANK)
-  if(x>0){
-   door(k,.013,0,1.266,3.212,0x302924,l,543,false,57,true,.344)
-   for(let s of [-1,1])pane(v,s*(W+.898)/4,(W-1.976)*.5,.343,3.347,2,iron,57,l,-.169,2.661)
-  }else pane(v,0,W-.412,.618,3.456,3,iron,57,l,-.14)
+  if(x>0)thaiphoon(b,l)
   // The curved green marquees are in separate stitched sections.
   const n=l?12:5,nw=W*.489
   const arc=(x,j)=>[x,3.235+.629*cos(j/n*pi*.5),.067+1.272*sin(j/n*pi*.5)]

@@ -1,4 +1,5 @@
 import {eastHomes} from './eastHomes.js'
+import {thaiWalls} from './thaiphoon.js'
 import {roseWalls} from './rose.js'
 import {schmidtWalls} from './sovereign.js'
 import {skillsArea,serviceArea} from './skillsCenter.js'
@@ -105,7 +106,7 @@ export class Grounds{
    if(id===63581){marketWalls(this);continue}
    if(mallBuildings.has(id)){this.poly(villagePolygon(villageWalls[mallBuildings.get(id)]),.106);continue}
    if(id===51635){roseWalls(this);continue}
-   if(id===59403){schmidtWalls(this);continue}
+   if(id===59403){schmidtWalls(this);thaiWalls(this);continue}
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}

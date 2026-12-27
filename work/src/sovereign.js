@@ -83,8 +83,8 @@ export function sovereignGuests(dine,stand){
 export function schmidtWalls(g){
  const f=frame(null)
  g.rect(f,L,-8.954,.176,17.908)
- g.rect(f,7.524,-8.991,11.59,18.016,.098)
- g.rect(f,1.369,-15.753,6.401,4.178,.085)
+ g.rect(f,1.815,-8.923,.173,17.869,.039)
+ g.rect(f,0,-15.753,3.724,4.178,.085)
  for(let s of [-1,1])g.rect(f,s*1.183,-.453,1.211,.939,.037)
  g.rect(f,.465,-1.325,.179,1.063,.045)
  g.rect(f,.888,-7.193,1.916,7.651,.036)

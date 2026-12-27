@@ -11,6 +11,11 @@ function clear(x,z){
  if(g.occupied(x,z,.242)||g.inside(x,z))assert.fail('Placement in obstacle at '+x+','+z)
  tests++
 }
+// Test every indoor character even if their stream cell isn't on a sample walk.
+for(let a of [...c.static,...c.patrons]){
+ assert(people.includes(a.k),'Invalid person '+a.k+' at '+a.x+', '+a.z)
+ assert([a.x,a.y,a.z,a.a,a.s].every(Number.isFinite),'Non-finite transform for '+a.k)
+}
 for(let a of c.static)if(a.act!==seated)clear(a.x,a.z)
 for(let {path} of c.ways)for(let t=0;t<=path.len;t+=.121)for(let s of [-.49,0,.49]){
  let [x,y,z]=location(path,t,s)
