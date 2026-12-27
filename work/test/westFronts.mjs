@@ -38,6 +38,12 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['High past 575',-78.06,58,-78.06,134.217],
+ ['Hamilton from High to the Creamery',-78.06,134.217,-9.23,134.217],
+ ['575 arcade under four arches',-75.876,118.39,-75.876,134.169],
+ ['575 lobby dogleg',-78.06,129.127,-70.754,129.127],
+ ['Mendocino Farms ramp',-41.17,134.239,-41.17,131.095],
+ ['Parking lot to Hamilton',-38,134.239,-38,104.82],
  ['Mural past Moon to Forest',-92.771,149,-92.771,275],
  ['Door by the parking lot',-92.579,221.459,-94.258,221.459],
  ['Glass office doors',-92.344,240.554,-94.182,240.554],
