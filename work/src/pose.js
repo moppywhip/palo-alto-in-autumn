@@ -2,7 +2,7 @@
 // Each bone is three affine rows, shared by the color and depth passes.
 import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
-export const Bones=20,Stride=Bones*12,Capacity=512
+export const Bones=20,Stride=Bones*12,Capacity=1024
 export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)

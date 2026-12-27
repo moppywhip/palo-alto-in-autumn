@@ -221,7 +221,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.eyeTime.w-f.shake.w,sway));
  }
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
- const bool player=ob.spin.w==5.f&&ob.last.x>0.5f;
+ const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  o.drift=half2(0);
  if(((ob.spin.w==1.f&&(blade(m)||m==125))||ob.spin.w==6.f)&&f.shake.w>0.f){
@@ -230,13 +230,13 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(flutter,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
- if(player&&f.shake.w>.00001f){
+ if(hasPriorPose&&f.shake.w>.00001f){
   // Reproject the deformed mesh from the previous rendered pose. A single
   // root velocity leaves trails around moving shoes, fingers and spokes.
   float3 then=a.p,oldN=0;
   pose(then,oldN,a.uv,joints,int(ob.last.w)+60);
   then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
-  then+=ob.flex.xyz;
+  then=then*ob.center.w+ob.flex.xyz;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w==3.f&&f.shake.w>.00001f){
@@ -253,7 +253,8 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
-  float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
+  float pitch=ob.spin.w==2.f?ob.last.x:0.f;
+  float3 travel=float3(ob.spin.x,pitch,-ob.spin.y)*ob.last.z*f.shake.w;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }

@@ -107,7 +107,7 @@ struct City{
  NSArray *places,*lamps,*scenic,*route;
  vector<Tree> trees;
  vector<Actor> parked,traffic;
- static constexpr size_t poseFloats=512*20*12;
+ static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints;
  NSArray* catalog;
  std::unordered_map<int,Geom> models;

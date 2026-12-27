@@ -55,6 +55,8 @@ const mod=(x,p)=>x-p*floor(x/p)
 export class Crowd{
  constructor(w){
   this.joints=new Float32Array(Stride*Capacity)
+  this.lastJoints=new Float32Array(this.joints.length)
+  this.frameNo=0
   this.used=0
   this.nav=w.nav
   this.static=[];this.ways=[];this.crossings=[];this.bikes=[]
@@ -624,18 +626,39 @@ export class Crowd{
    this.bikes.push({...this.design(riding),d,j,green:this.r.b(21.784,26.932),offset:this.r.b(1.21,2.085)})
   }
  }
+ // Store the previous bone transforms next to the current pose for
+ // nearby actors. Pair by identity, since draw order changes at cell
+ // edges. Invalid history is replaced on entry and after a time jump.
+ emitPose(scene,a,x,y,z,yaw,speed,time,near){
+  const j=this.used,l=this.joints,flag=near&&j+4*Stride<=l.length
+  if(flag){
+   const ok=a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.212&&
+    a.priorModel===a.k&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
+   if(ok)l.set(this.lastJoints.subarray(a.prior,a.prior+Stride),j+Stride)
+   else l.copyWithin(j+Stride,j,j+Stride)
+   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,2,1,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
+   a.prior=j;a.priorModel=a.k;a.priorFrame=this.frameNo;a.priorTime=time
+   a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
+   this.used+=2*Stride
+  }else{
+   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,0,0,speed,j/4)
+   this.used+=Stride
+  }
+ }
  update(scene,px,pz,time,dt){
+  const past=this.lastJoints
+  this.lastJoints=this.joints;this.joints=past
+  this.frameNo++
   this.used=barista(this.joints,time)
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
-   if(!active(x,z)||this.used+Stride>this.joints.length)return
+   if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
    if(d>116||d<.395)return
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
    pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k))
-   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,0,0,speed,this.used/4)
-   this.used+=Stride
+   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
   }
   const nearby=[]
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{

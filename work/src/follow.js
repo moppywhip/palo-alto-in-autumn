@@ -135,7 +135,7 @@ export class Follow{
    if(y>data[i+2]+data[i+6]*2.016||y<data[i+2]-.118)continue
    const d=hypot(x-u*rx,z-u*rz)
    if(d>.682)continue
-   data[i+8]=-1
+   if(data[i+8]===0)data[i+8]=-1
    data[i+9]=smooth(.267,.682,d)
   }
   const cA=cos(this.yaw),sA=sin(this.yaw)
