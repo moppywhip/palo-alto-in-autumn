@@ -1,6 +1,7 @@
 import {Frame,segment,up,unit} from './mesh.js'
 import {M,pi,TAU,abs,atan2,clamp,cos,sin,hypot,min,max,ceil,floor,smooth,rng,mix,rail,cream,gold,tint} from './palette.js'
 import {trackLine} from './track.js'
+import {circleIslands,lip,flatStart} from './almacircle.js'
 import {sign} from './atlas.js'
 
 class Passage{
@@ -9,12 +10,16 @@ class Passage{
   this.angle=atan2(Z-z,X-x);this.U=cos(this.angle);this.V=sin(this.angle)
   this.length=hypot(X-x,Z-z)
   this.west=z===0?-231.95:-203.22
-  this.lowL=this.at(this.west-9.72);this.lowR=this.at(-153)
+  this.lowL=this.at(this.west-9.72);this.lowR=this.at(z===0?-170:-153)
+  // Keep a level apron from High past the shops. East of Alma the
+  // frontage roads wrap around the descending lanes on both sides.
+  this.apron=z===0?this.at(flatStart):this.length-8
+  this.wallEnd=z===0?this.at(flatStart):this.length-4.38
  }
  at(x,t=0){return (x-this.x+this.V*t)/this.U}
  pos(u,t){return[this.x+this.U*u-this.V*t,this.z+this.V*u+this.U*t]}
  local(x,z){const A=x-this.x,B=z-this.z;return [A*this.U+B*this.V,-A*this.V+B*this.U]}
- y(u){return -5.785*smooth(1,this.lowL,u)*smooth(this.length-8,this.lowR,u)}
+ y(u){return -5.785*smooth(1,this.lowL,u)*smooth(this.apron,this.lowR,u)}
  inside(x,z,extra=0){
   if(x<this.x-8-extra||x>this.X+8+extra||z<this.z-12-extra||z>this.Z+12+extra)return false
   const [u,t]=this.local(x,z)
@@ -26,11 +31,11 @@ export const isOver=(x,z=900)=>x>(abs(z)<110?-232:-203.33)&&x<-163
 export const passageAt=(x,z)=>portals.find(p=>p.inside(x,z))||null
 export function pavementHeight(portal,x,z){
  const [u,t]=portal.local(x,z)
- return portal.y(u)+(abs(t)>6.8?.148:0)
+ return portal.y(u)+(abs(t)>(portal.z===0&&x>flatStart?lip(x):6.8)?.148:0)
 }
 function incline(b,p,level){
  const f=new Frame(b,p.x,p.z,p.angle)
- const n=ceil(p.length/2.25),du=p.length/n
+ const end=p.z===0?p.apron:p.length,n=ceil(end/2.25),du=end/n
  const surface=(a,k,t,Y)=>f.p(a,p.y(a)+Y,t)
  const dark=0x414940
  const road=0x56565e
@@ -50,7 +55,7 @@ function incline(b,p,level){
    const inward=[f.v*d,0,-f.u*d]
    const face=(t,y,Y,c,m=0,o=1)=>b.quad(f.p(a,h+y,d*t),f.p(k,H+y,d*t),f.p(k,H+Y,d*t),f.p(a,h+Y,d*t),c,m,inward,[a/3,0,k/3,(Y-y)/3],o)
    face(6.789,-.033,.158,0xa1978e,M.CONCRETE,[.63,.63,1,1])
-   if(a<1||k>p.length-4)continue
+   if(a<1||k>p.wallEnd+.151)continue
    const z=d*10.54,top=.184
    const underShade=smooth(p.lowL-4,p.lowL+25,a)*smooth(p.lowR+9,p.lowR-20,a)
    b.quad(f.p(a,h-.04,z),f.p(k,H-.04,z),f.p(k,top,z),f.p(a,top,z),0xc6b9a2,M.CONCRETE,inward,[a/3,h/3,k/3,.01],[.61,.61,1,1])
@@ -126,5 +131,6 @@ function incline(b,p,level){
 }
 export function addPassages(insert){
  for(let p of portals)insert((p.x+p.X)/2,(p.z+p.Z)/2,incline,p,p.length/2+9)
+ insert(-145,0,circleIslands,null,54)
  trackLine(insert)
 }

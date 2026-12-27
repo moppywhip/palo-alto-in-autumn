@@ -1,6 +1,6 @@
 // Install the survey delta once in geography shared by navigation,
 // renders, map and tree instances. Preserve existing curb-cut references.
-import {quad} from '../geo/quad.js'
+import {installSurveys} from './survey.js'
 import {onCampus,schoolPoint,schoolPoly} from './schoolFrame.js'
 import {rng,hypot,abs,round} from './palette.js'
 const installed=new WeakSet()
@@ -37,22 +37,10 @@ const planting=[
  [-67.25,25.61,10,6.889,2.613,.25,5],[13.983,40.141,3,11.825,5.283,.531],
  [-211.55,57.639,3,12.88,6.133,.383],[-48.287,63.936,4,19.74,5.351,.648]
 ]
-function replace(data,k,key,skip,more){
- const bits=new Set(skip),map={},out=[]
- if(data[k].length<=skip[skip.length-1])return
- data[k].forEach((v,i)=>{
-  if(bits.has(i))return
-  if(data[key]?.[i])map[out.length]=data[key][i]
-  out.push(v)
- })
- data[key]=map
- data[k]=out.concat(more)
-}
 export function prepareSchool(data){
  if(installed.has(data)||!data.r.some(r=>r[0]==='Tower Drive'))return
  installed.add(data)
- replace(data,'s','cutwalk',quad.omit,quad.s)
- replace(data,'k','cutcurb',quad.drop,quad.k)
+ installSurveys(data)
  data.r=data.r.filter(r=>r[0]!=='Tower Drive')
  data.r.push(['Tower Drive',4.181,0,2.015,4,0,schoolPoly([
   -193.45,-30.92,-162.53,-18.491,-156.451,-19.03,-151.82,-21.46,-152.25,-27.62,

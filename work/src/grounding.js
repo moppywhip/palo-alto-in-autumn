@@ -19,8 +19,9 @@ import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
+import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
-import {lanes,laneWalls} from './lanes.js'
+import {lanes,laneWalls,laneHeight} from './lanes.js'
 import {westShops,westWalls} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
@@ -38,6 +39,7 @@ import {storeWalls} from './university340.js'
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
 import {railZone,railWalls,platformGrade,clearRail} from './track.js'
+import {circleFurniture} from './almacircle.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
@@ -84,6 +86,7 @@ export class Grounds{
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
    if(laneWalls(this,rec))continue
+   if((id===1019||id===1020)&&eastAvenue[id])continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
    if(id===59276){science(null,0,this);continue}
@@ -98,6 +101,7 @@ export class Grounds{
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}
+   if(id===67646){gatewayWalls(this);continue}
    if(id===59623){walls151(this);continue}
    if(id===59685){walls170(this);continue}
    if(id===59626){walls171(this);continue}
@@ -152,11 +156,12 @@ export class Grounds{
     const point=u=>portal.pos(u,t)
     this.wall(...point(1.8),...point(l),.183)
     this.wall(...point(l),...point(r),.19,-1)
-    this.wall(...point(r),...point(portal.length-4.38),.183)
+    this.wall(...point(r),...point(portal.wallEnd),.183)
    }
    for(let x of [portal.west,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
   }
   // Active tracks are protected along their whole length except for the Churchill crossing.
+  circleFurniture(this)
   railWalls(this)
  }
  // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
@@ -222,7 +227,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
@@ -243,6 +248,8 @@ export class Grounds{
   if(p.cut)return p.cut.street
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x>94.6&&x<159.5&&z>151.6&&z<272)return 'City Hall Plaza'
+  if(x>274&&x<321&&z>149&&z<183)return 'Main Post Office'
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
   if(x< -199&&x>-584&&z>max(778,1049+x*.664)&&z<1394){
    const [u,v]=onCampus(x,z)

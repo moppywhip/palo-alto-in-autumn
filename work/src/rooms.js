@@ -3,6 +3,7 @@
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
 import {inMarket,shopLevel} from './groceryPlan.js'
+import {inDeli} from './deli125.js'
 import {inDiner} from './fountain.js'
 import {inside151} from './rotunda.js'
 import {inTea} from './tea165.js'
@@ -39,7 +40,8 @@ export const rooms=[
  room('T4',inTea,-44.625,-23.5,41,112,20,109),
  room('Verve Coffee Roasters',inVerve,-66,9.75,90,147,75,2),
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
- room('Trader Joe’s',inMarket,-288,760,452,432,73,86,shopLevel)
+ room('Trader Joe’s',inMarket,-288,760,452,432,73,86,shopLevel),
+ room('New York New York',inDeli,-115.625,-16.5,45,61,28,57)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i
