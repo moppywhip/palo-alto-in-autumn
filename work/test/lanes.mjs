@@ -11,6 +11,24 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // Around the 251 loggia, to the 265 gate and along Bryant
+ [91.29,-172,91.29,-151],
+ [94,-151.201,161,-151.201],
+ [132.33,-152.78,132.33,-151.201],
+ [164.96,-182,164.96,-151],
+ // City National and Morgan Stanley, the 245 lobby and Ramona arches
+ [8,-151,76,-151],
+ [42.396,-157.762,42.396,-150.591],
+ [78.714,-170,78.714,-151.798],
+ // Passage from Waverley to the Florence parking lot
+ [294.84,-95.29,334.161,-95.29],
+ [295.55,-108,295.55,-77.7],
+ // The 390 arch and its Waverley windows
+ [305.27,-136.44,305.27,-133.588],
+ [330.231,-131.6,330.231,-107.248],
+ // The recessed doorway of the former First Christian Church and the Florence walk
+ [261.768,-129.802,267.069,-129.802],
+ [263.293,-132,263.293,-73],
  // The Lytton frontages, west walks of Florence and Waverley and behind 420 Florence
  [197,-134.91,332,-134.91],
  [211,-149.81,249,-149.81],

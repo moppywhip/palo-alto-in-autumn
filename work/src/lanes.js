@@ -28,7 +28,19 @@ import {garage,garageWalls,garageGrade} from './laneGarage.js'
 import {rise,riseWalls} from './laneRise.js'
 import {florenceWest,cornerBlocks} from './laneFlorence.js'
 import {perry,perryWall} from './lanePerry.js'
+import {chapel,chapelWalls} from './laneFlorenceEast.js'
+import {lowenstein,lowensteinWalls} from './laneLowenstein.js'
+import {waverleyCourt,courtBarriers} from './laneWaverleyCourt.js'
+import {oldWaverley,oldWaverleyBarriers} from './laneWaverleyHomes.js'
+import {mozart,mozartBarriers} from './laneMozart.js'
+import {tinneyRow,tinneyBlocks} from './laneTinney.js'
 export const lanes={
+ ...tinneyRow,
+ 64432:mozart,
+ ...oldWaverley,
+ 57575:waverleyCourt,
+ 63901:lowenstein,
+ ...chapel,
  66867:perry,
  ...florenceWest,
  66863:garage,
@@ -56,6 +68,10 @@ export const lanes={
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
 }
 export function laneWalls(g,r){
+ if(r[0]===64432)return mozartBarriers(g,r)
+ if(r[0]===57575)return courtBarriers(g)
+ if(r[0]===63901)return lowensteinWalls(g)
+ if(r[0]===57578)return chapelWalls(g)
  if(r[0]===66867)return perryWall(g)
  if(r[0]===66863)return garageWalls(g)
  if(r[0]===66864)return riseWalls(g)
@@ -63,7 +79,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return tinneyBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)
