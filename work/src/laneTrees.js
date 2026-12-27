@@ -67,6 +67,9 @@ export function laneTrees(){
 // Coordinates are world x and z in metres. Suppress old lidar shrubs
 // only where the planting, terraces or walks have been rebuilt by hand.
 export function suppressLaneShrub(x,z){
+ // 530 Webster. Replace the old fountain hedge, beds and formal
+ // course of the central walk. Keep the alley planting behind it.
+ if(x>650.64&&x<673.27&&z>60.001&&z<85.456)return true
  if(x<520.77||x>590.06||z<-132.67||z>-62.89)return false
  // 530 Lytton. Entry stairs, ramp landing and elevated Cowper path.
  if(x<538.19&&z<-121.92)return true

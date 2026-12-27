@@ -20,23 +20,44 @@ export const bryantRows=[
  [194.342,-50.085,pi/2,3.258,1,true],
 ]
 export const garageDeck=.157
-const atBryant=[]
-for(let [x,z,a,pitch,n,blue] of bryantRows){
- let R=rng(x*147.119+z*517.233)
- for(let i=0;i<n;i++){
-  if(R()<(blue?.65:.389))continue
-  let type=R.pick([0,0,1,2,2,3,4,5,6,6,8,8,8,10,11])
-  let q=new Frame(null,x+(a%pi?pitch*i:0),z+(a%pi?0:pitch*i),a)
-  let v=q.sub(R.b(-.123,.125),R.b(-.085,.085),(R()<.319?pi:0)+R.b(-.026,.026))
-  atBryant.push([v.x,v.z,v.a,type,R.pick(paint),garageDeck+.004])
+// 520 Webster. A double row straddles the ramp and the accessible
+// stalls flank the striped transfer aisles on the north wall.
+export const websterRows=[
+ [575.546,65.048,pi/2,2.347,14],
+ [575.546,79.175,-pi/2,2.347,14],
+ [566.463,92.174,pi/2,2.694,19],
+ [563.128,65.935,pi,2.807,9],
+ [618.107,65.935,0,2.807,9],
+ [575.24,51.944,-pi/2,2.854,1,true],
+ [580.322,51.944,-pi/2,2.628,2,true],
+ [587.994,51.944,-pi/2,2.623,2,true],
+ [596.141,51.944,-pi/2,2.732,2,true],
+ [604.419,51.944,-pi/2,2.636,2,true],
+]
+function carsAt(rows,reserve=0){
+ const parked=[]
+ for(let [x,z,a,pitch,n,blue] of rows){
+  let R=rng(x*147.119+z*517.233)
+  for(let i=0;i<n;i++){
+   if(R()<(blue?.65:.389))continue
+   let type=R.pick([0,0,1,2,2,3,4,5,6,6,8,8,8,10,11])
+   let q=new Frame(null,x+(a%pi?pitch*i:0),z+(a%pi?0:pitch*i),a)
+   let v=q.sub(R.b(-.123,.125)-reserve,R.b(-.085,.085),(R()<.319?pi:0)+R.b(-.026,.026))
+   parked.push([v.x,v.z,v.a,type,R.pick(paint),garageDeck+.004])
+  }
  }
+ return parked
 }
-export function bryantCars(g){
- for(let [x,z,a,k] of atBryant){
+// The perimeter braces at Webster project into the backs of the bays.
+const atBryant=carsAt(bryantRows),atWebster=carsAt(websterRows,.247)
+function garageCarWalls(g,bays){
+ for(let [x,z,a,k] of bays){
   const [L,W]=specs[k]
   g.rect(new Frame(null,x,z,a),0,0,L-.126,W-.042,.092)
  }
 }
+export function bryantCars(g){garageCarWalls(g,atBryant)}
+export function websterCars(g){garageCarWalls(g,atWebster)}
 // Narrow row in the east-west lane behind the florist. These five
 // spaces terminate at the blank wall behind 403 University.
 const floristRow=[
@@ -110,6 +131,6 @@ export function wingCars(g){
  }
 }
 export function laneCars(){
- return [...atBryant,...floristRow,...storeBays,...officeBays,...byKipling,...angled]
+ return [...atBryant,...atWebster,...floristRow,...storeBays,...officeBays,...byKipling,...angled]
 }
 

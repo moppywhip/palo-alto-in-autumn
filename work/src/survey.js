@@ -48,6 +48,9 @@ export function installSurveys(data){
  // Tall paired redwoods in the forecourt of 345 Forest. The measured
  // height is right but adjacent crowns skewed the species estimate.
  for(let t of data.t){
+  // Webster garage entrance. The lifted pear crown overhangs
+  // the driveway from the north wing of the curb ramp.
+  if(t[0]===635.75&&t[1]===55.75&&t[6]===3)t[1]=50.319
   // All Saints. The survey centers a crown over the Waverley
   // entrance flag. Anchor the trunk in the raised bed, preserving
   // measured size and lean. The narrow-leaf green habit is inferred.

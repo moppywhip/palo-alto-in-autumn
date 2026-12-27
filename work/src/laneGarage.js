@@ -34,7 +34,7 @@ function occupancy(){
   }
  })
 }
-function arrowMark(q,x,y,z,w=1,c=china){
+export function arrowMark(q,x,y,z,w=1,c=china){
  q.flat(x-.372*w,y,z,1.156*w,.197*w,c,M.WHITELINE)
  q.b.tri(q.p(x+.198*w,y,z+.541*w),q.p(x+1.149*w,y,z),q.p(x+.198*w,y,z-.541*w),c,M.WHITELINE)
 }
@@ -156,7 +156,7 @@ function photoArray(q,l){
  }
 }
 
-function stripes(Q,l){
+export function parkingBays(Q,l,rows){
  if(!l)return
  const access=pic('lane445-blue',82,82,(c,w,h)=>{
   c.fillStyle='#1366ab';c.fillRect(0,0,w,h);c.fillStyle=c.strokeStyle='#fff'
@@ -166,7 +166,7 @@ function stripes(Q,l){
   c.beginPath();c.moveTo(33,21);c.lineTo(38,43);c.lineTo(56,43);c.lineTo(66,62);c.lineTo(73,58);c.stroke()
   c.beginPath();c.moveTo(35,32);c.lineTo(51,32);c.stroke()
  })
- for(let [x,z,a,pitch,n,blue] of bryantRows){
+ for(let [x,z,a,pitch,n,blue] of rows){
   let q=Q.sub(x,z,a,garageDeck)
   let step=a===pi||a===pi/2?-pitch:pitch
   let c=blue?0x367abe:0xe1ddce
@@ -174,9 +174,13 @@ function stripes(Q,l){
    q.flat(.051,.006,step*(i-.5),5.23,.104,c,M.WHITELINE)
    if(i===n)break
    if(l===2)q.box(2.284,.061,step*i,.202,.119,1.776,blue?c:0xc2bcb0,M.CONCRETE)
-   if(blue)q.flat(-1.609,.009,0,1.203,1.203,0xffffff,M.SIGN,access)
+   if(blue)q.flat(-1.609,.009,step*i,1.203,1.203,0xffffff,M.SIGN,access)
   }
  }
+}
+function stripes(Q,l){
+ if(!l)return
+ parkingBays(Q,l,bryantRows)
  for(let x of [190,198,218,234.6,242]){
   for(let i of [-1,1])arrowMark(Q.sub(x,-77.642+i*1.826,i<0?pi:0),0,.17,0,1.027)
  }
@@ -189,12 +193,12 @@ function stripes(Q,l){
  }
  for(let i=0;i<11;i++)Q.sub(192.711+i*.58,-50.094,pi/4).flat(0,.169,0,1.62,.103,0xdfdacc,M.WHITELINE)
 }
-function fixtures(q,l,long,high=2.74){
+export function fixtures(q,l,long,high=2.74){
  q.box(0,high,0,long,.107,.319,0xbbb2a9,M.METAL)
  q.box(0,high-.053,0,long-.109,.067,.196,0xfff7d8,M.GLOW)
  if(l===2)for(let i of [-1,1])q.box(i*long*.355,high+.281,0,.023,.541,.023,iron,M.METAL)
 }
-function meter(q,l){
+export function meter(q,l){
  q.box(0,1.054,0,.529,1.772,.536,0x414d56,M.METAL)
  q.box(0,1.728,.071,.542,.572,.551,navy,M.METAL)
  q.front(0,1.403,.351,.363,.262,0x94bcc5,M.GLOW)

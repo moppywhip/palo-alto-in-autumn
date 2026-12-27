@@ -13,11 +13,39 @@ const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 // The two former courtyard trees now flank the canopy. The conifer
 // belongs in the bed beyond the garage entrance on Tasso.
 // Two others shade the labyrinth and flank the Waverley narthex at All Saints.
-for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75],[385.641,101.372],[364.384,86.847]]){
+// The last stands north of the Webster garage driveway.
+for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75],[385.641,101.372],[364.384,86.847],[635.75,50.319]]){
  assert(data.t.some(t=>t[0]===x&&t[1]===z),'Missing courtyard tree '+[x,z])
  assert(g.occupied(x,z,.08),'Unregistered courtyard tree '+[x,z])
 }
 const routes=[
+ // The 530 Webster courtyard, entrance walks, two side drives and garage alley.
+ [663.651,72.519,676.011,72.519],
+ [651.796,72.519,657.75,72.519],
+ [655.991,69.819,663.627,69.819],
+ [655.711,75.238,663.567,75.238],
+ [659.227,68.94,659.227,70.691],
+ [659.249,74.384,659.249,75.989],
+ [636.817,58.809,636.817,85.877],
+ [636.988,58.71,670.896,58.71],
+ [636.989,86.96,673.786,86.96],
+ [674.711,63.677,674.711,85.423],
+ // Walk the Webster and Cowper approaches, the three main aisles and around the south side of the solar deck.
+ [518.489,53.021,551.274,53.021],
+ [551.274,53.021,551.274,54.791],
+ [551.274,54.791,557.842,54.791],
+ [557.842,54.791,557.842,58.712],
+ [557.842,58.712,636.744,58.712],
+ [557.842,56.842,636.744,56.842],
+ [559.166,60.63,627.228,60.63],
+ [569.874,55.944,569.874,88.064],
+ [611.617,55.949,611.617,88.186],
+ [566.937,85.387,614.386,85.387],
+ [611.617,55.798,611.617,56.931],
+ [558.194,63.163,558.194,81.624],
+ [558.812,82.042,558.812,95.973],
+ [558.823,96.721,623.397,96.721],
+ [623.387,59.486,623.387,96.761],
  // All Saints. Walk through to the labyrinth, then along both church sidewalks and the east passage.
  [350.013,88.968,383.231,88.968],
  [392.035,134.919,410.288,134.919],
