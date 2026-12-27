@@ -58,7 +58,7 @@ inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92;}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -389,6 +389,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==94){
+  // Chips of dark serpentine, gold and pale limestone in polished concrete.
+  float2 u=p.xz+.271f;
+  float2 fp=fwidth(u);
+  float a=1.f-smoothstep(.004f,.015f,length(fp));
+  float2 t=u*95.f;
+  float2 q=floor(t);
+  float seed=hash(q);
+  float2 edge=abs(fract(t)-float2(.337f+.271f*seed,.284f+.363f*hash(q+118.f)));
+  float d=max(edge.x,edge.y)+(edge.x+edge.y)*.426f;
+  float w=.03f+length(fp)*72.f;
+  float chip=1.f-smoothstep(.221f+.22f*seed-w,.287f+.22f*seed+w,d);
+  float3 color=seed<.41f?float3(1.26f,1.5f,1.69f):seed<.618f?float3(.645f,.333f,.246f):float3(.193f,.153f,.143f);
+  base*=mix(float3(.862f),mix(float3(.995f),color,chip),a)*(.912f+noise(216.f*u)*.146f);
  }else if(m==79){
   // Honed limestone. All the joints are in the geometry.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));
@@ -629,6 +643,34 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    ambient+=source*(gain*taper*ao+.72f*shine);
   }
  }
+ // Diffuse and specular light in the restaurant. The track lights form
+ // two stripes either side of the long trellis, with a warmer table wash.
+ if(p.z< -11.53f&&p.z> -34.5f&&p.x> -24.27f&&p.x< -9.328f&&p.y<3.9f&&p.y>.105f){
+  float rad=length(p.xz+float2(12.269,14.528));
+  bool lobby=rad<2.62f;
+  if(lobby||p.z< -16.f||p.x< -15.062f){
+   float2 s=p.xz+float2(12.574f,19.54f);
+   float k=smoothstep(16.f,19.f,-p.z);
+   float2 step=mix(float2(1.861f,2.082f),float2(5.876f,2.197f),k);
+   float2 offset=mix(p.xz+float2(23.343f,12.387f),s+float2(2.938f,.31f),k);
+   float2 v=(.5f-fract(offset/step+.5f))*step;
+   float d=length(v);
+   float3 toLight=normalize(float3(v.x,max(.23f,3.463f-p.y),v.y));
+   float spot=.227f+.659f*exp(-.861f*d*d);
+   float3 down=float3(1.22f,1.038f,.788f)*(.451f+.48f*spot*saturate(.327f+dot(toLight,n)));
+   float wall=max(smoothstep(-19.f,-16.1f,p.z),smoothstep(-12.21f,-9.177f,p.x));
+   float skylight=wall*(1.f-.721f*f.mood.z);
+   float cone=1.f-smoothstep(1.57f,2.219f,rad);
+   float3 diffuse=float3(.223,.214,.183)+float3(.172,.213,.252)*(cone+.341f*skylight);
+   float soffit=smoothstep(2.25f,3.37f,p.y);
+   // Smoothly transition to street light along the radiused junction.
+   float apron=max(smoothstep(14.97f,15.331f,-p.x),smoothstep(16.029f,16.424f,-p.z));
+   float room=max(apron,1.f-smoothstep(2.46f,2.673f,rad));
+   ambient+=(diffuse+down*(.706f+.323f*soffit)+float3(.303,.219,.126)*smoothstep(13.871f,16.103f,-p.x)*k)*ao*(.704f*room);
+   float gloss=(m==94||m==80||m==17||m==19)?.225f:.011f;
+   ambient+=float3(1.31f,.96f,.689f)*pow(saturate(dot(n,normalize(toLight+eye))),39.f)*gloss;
+  }
+ }
  if(p.x< -9.536f&&p.x> -29.324f&&p.z>11.694f&&p.z<64.498f&&p.y<4.65f&&p.y>.116f){
   bool insideFront=p.z<34.f&&p.x>-24.184f&&p.z-p.x>25.503f;
   bool insideMid=p.z>=34.f&&p.z<45.44f&&p.x>-23.13f&&p.x< -14.78f;
@@ -770,6 +812,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
+ if(m==94)return mix(rgb,reflection,.039f+.107f*fresnel)+sun*.059f;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
  if(m==48){
@@ -816,7 +859,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93)){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;

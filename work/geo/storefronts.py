@@ -6,8 +6,14 @@ data=get('world')
 b={v[0]:v for v in data['b']}
 b[59628][4:8]=[[-31.71,-114.48,-30.88,-87.63,-9.87,-87.85,-9.58,-102.89,-9.17,-103.13,-9.17,-114.49],2,3.61,[2,4]]
 b[64445][4:8]=[[-9.19,-131.19,-30.61,-130.86,-31.8,-114.54,-9.16,-114.54],3,3.09,[3,0]]
-arc=[(round(-12.28+math.sin(a)*3.749,3),round(-15.155+math.cos(a)*3.749,3)) for a in np.linspace(0,math.pi/2,13)]
-b[59625][4:8]=[[-8.59,-39.42,-23.68,-39.66,-23.81,-11.43]+[v for t in arc for v in t],2,3.81,[2,15]]
+# University and Emerson. The parcel boundary at x=-24.32 coincides
+# with the step between the two roof planes. Fit the high parapet
+# separately from the sloping striped awnings under it.
+drum=[(round(-12.269+math.sin(a)*2.774,3),round(-14.528+math.cos(a)*2.774,3))
+      for a in np.linspace(-1.298,math.pi/2+1.015,31)]
+b[59625][2:9]=[5.558,0,[-9.182,-40.509,-24.32,-40.509,-24.32,-11.47,
+ drum[0][0],-11.47]+[v for t in drum for v in t]+[-9.182,drum[-1][1]],2,3.848,[2,3,34,35],'pho185']
+b[59626][4:8]=[[-39.567,-11.47,-24.32,-11.47,-24.32,-40.699,-39.567,-40.831],0,3.848,[0,2]]
 # The south face of the 200 block. The older roof outlines are offset into
 # the lots and leave gaps between the common walls. Follow the right-of-way
 # and tax parcel lines, keeping the measured 45 degree return at Ramona.
