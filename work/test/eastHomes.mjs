@@ -40,7 +40,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
  // Towers, 457 Forest, 720 Cowper and Webster Wood include shared
  // drives. 56179 includes the timber play area in the central court.
- const margin=[56074,56078,56166,56104,56059,56179].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
+ // 55906 covers the pool and path from Channing to the back of 837.
+ const margin=[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -97,7 +98,7 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+const pads=[55905,55906,55982,55911,55912,50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
 assert(lot.length>=156)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
@@ -159,6 +160,10 @@ clearApproach('Cowper garden passage',[550.468,596.263],[551.812,596.007])
 clearApproach('Cowper garden passage',[551.812,596.007],[561.249,595.284])
 clearApproach('Channing drive',[561.25,611.385],[561.249,595.284])
 clearApproach('Channing drive',[561.249,595.284],[561.249,568.778])
+assert(cuts.some(k=>k[7]===55906&&k[9]===55906),'Cowper garage lane')
+clearApproach('Channing garage crossing',[520.312,538.849],[599.613,538.849])
+clearApproach('Channing garden to pool',[558.216,554.934],[558.216,536.54])
+clearApproach('Channing rear entry',[577.881,522.362],[577.881,499.233])
 clearApproach('Channing 518',[539.573,570.671],[539.38,578.563])
 clearApproach('Channing 520',[548.688,570.632],[548.646,575.021])
 assert(cuts.some(k=>k[7]===56022&&k[9]===56022),'909 / 911 garage curb')
