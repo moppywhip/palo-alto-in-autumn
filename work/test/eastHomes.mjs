@@ -77,8 +77,13 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=73)
+const pads=[55910,900533,51759,51750,51745,51746,51752,57630].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=78)
+for(let z=265.966;z<=274.331;z+=.08)assert(!g.inside(606.42,z)&&!g.occupied(606.42,z,.316),'545 walk '+z)
+// Klay's carport is open between its rounded window bays.
+for(let z=214.066;z<=273.743;z+=.107)assert(!g.inside(633.31,z)&&!g.occupied(633.31,z,.316),'555 Forest '+z)
+for(let [x,z] of [[627.093,259.536],[629.826,259.603],[627.176,268.944]])assert(g.inside(x,z)||g.occupied(x,z,.305),'Klay wall '+[x,z])
+for(let x=625.411;x<=632.884;x+=.131)assert(!g.inside(x,256.831)&&!g.occupied(x,256.831,.316),'Klay empty bay '+x)
 for(let z=291.119;z<=335.441;z+=.127){
  for(let x of [458.821,460.182])assert(!g.inside(x,z)&&!g.occupied(x,z,.316),'Downing Lane at Forest '+[x,z])
 }
