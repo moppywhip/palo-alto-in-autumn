@@ -1,5 +1,7 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {cornerSurvey,cowperCornerOffices,height605} from './eastCowperCorner.js'
+import {core611,office611,install611} from './eastCowper611.js'
 import {cowperCorner} from './eastHomeEmma.js'
 import {channingPorches,installEvergreens} from './eastHomePorches.js'
 import {cowperTriplex,installTriplex} from './eastHomeTriplex.js'
@@ -64,9 +66,15 @@ import {medical720,flats724,flats734} from './eastHomeCowper.js'
 import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
-import {installForestCourt} from './eastHomeForestCourt.js'
-export {eastHeight} from './eastHomeForestCourt.js'
+import {installForestCourt,eastHeight as forestHeight} from './eastHomeForestCourt.js'
+import {office630,carriage630,survey630,cowperDepth} from './eastCowper630.js'
+export function eastHeight(x,z){
+ return cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
+}
 export const eastHomes={
+ ...cowperCornerOffices,
+ 51720:office630,51723:carriage630,
+ 67080:office611,67081:core611,
  ...homerLane,
  ...guestApts,
  ...forestHomes,
@@ -115,6 +123,9 @@ registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ install611(data)
+ survey630(data)
+ cornerSurvey(data)
  installHomerLane(data)
  installGuests(data)
  installForestCourt(data)
@@ -179,6 +190,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  57623:null,57587:null,
   55844:[3.66,-20.479],55865:[2.751,-23.717],
   55833:[6.849,-16.572],55842:[10.391,-18.242],
   55823:[-10.614,-11.671],55824:[6.389,-12.24],
@@ -212,6 +224,7 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [518.04,182.434,559.984,212.521],[519.842,152.603,536.852,182.502],
  [439.347,334.942,457.729,413.769],[429.11,335.617,439.41,351.692],[437.056,401.829,440.842,413.73],
  [542.274,291.572,582.044,325.509],[568.014,325.5,582.101,329.629],[628.073,354.856,639.906,367.32],
  [612.68,291.68,643.021,352.81],
@@ -264,4 +277,3 @@ export function eastGardens(data){
   rows.length=keep
  }
 }
-
