@@ -7,7 +7,7 @@ import {setPrinter} from '../src/atlas.js'
 import {arrangeGoods} from '../src/villageGoods.js'
 import {World} from '../src/world.js'
 import {village,arcadeGrade,villageLocal} from '../src/villagePlan.js'
-import {runs} from '../src/villageRoofs.js'
+import {runs,villageStructure} from '../src/villageRoofs.js'
 import {units} from '../src/villageDirectory.js'
 import {location} from '../src/sidewalk.js'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
@@ -66,5 +66,50 @@ for(let {path,walkers:group,tag} of c.ways)if(tag==='gallery'){
 }
 assert(walkers>20)
 assert(world.village.cars>250&&world.village.placed>480)
-console.log(samples,'clear samples,',units.filter(v=>v.entry!==null).length,'entries,',walkers,'walking shoppers')
 
+
+// Check the paths which lead out of the arcades. The El Camino sidewalk
+// is narrower by the palm beds and the bench at the south end.
+const site=village(null)
+function walkThrough(f,points,name,pad=.365){
+ let count=0,prev=null
+ for(let j=1;j<points.length;j++){
+  const [a,b]=points[j-1],[A,B]=points[j],n=Math.ceil(13*Math.hypot(A-a,B-b))
+  for(let k=0;k<=n;k++){
+   const p=f.sub(a+(A-a)*k/n,b+(B-b)*k/n),h=g.floor(p)
+   assert(!g.occupied(p.x,p.z,pad)&&!g.inside(p.x,p.z),name+' obstruction at '+villageLocal(p.x,p.z))
+   assert(prev===null||Math.abs(h-prev)<.158,name+' abrupt step')
+   prev=h
+   count++
+  }
+ }
+ samples+=count
+}
+const west=site.sub(-7.87,-25.32,1.142)
+walkThrough(west,[[-8,10.822],[109,10.823],[114,10.346],[120,10.317],[138,10.716],[147,10.761]],'El Camino')
+walkThrough(west,[[1,1.017],[13.991,1.025],[13.967,2.684],[18.824,2.615],[19.523,1.162],[22.7,1.184]],'Serena patio')
+walkThrough(site,[[86.646,49.226],[116.131,49.226],[122.99,47.749],[126,47.813],[130,48.218],[138,48.376]],'Service lane',.5)
+walkThrough(site,[[102.717,-1.991],[102.717,-14.972]],'Encina east windows')
+walkThrough(site,[[118.694,-13.44],[118.694,-4.095]],'Jamba side')
+walkThrough(site,[[166.14,41.669],[170.677,41.669]],'Pharmacy doors')
+walkThrough(site,[[220.559,-3.764],[220.559,-13.691]],'Stanford side')
+
+// Test the same batches the renderer requests, including the subset
+// generated on distant tiles. Door aperture order is validated in serviceWall.
+const mock={nav:{rect(){},post(){}},lotCars:[],light:{add(){}}}
+const fixtures=[]
+villageStructure(mock,(x,z,draw,key)=>fixtures.push([x,z,draw,key]))
+let roofs=0
+for(let [x,z,draw,key] of fixtures){
+ if(draw.name==='unload')assert.equal(g.floor({x,z}),arcadeGrade)
+ if(draw.name==='mainRoof')roofs++
+ for(let l of [0,1,2]){
+  const b=new Batch(8192)
+  draw(b,key,l)
+  assert(b.vi>0&&b.ii>0,draw.name+' is missing detail '+l)
+  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
+  assert(b.i.subarray(0,b.ii).every(n=>n<b.vi))
+ }
+}
+assert.equal(roofs,6)
+console.log(samples,'clear samples,',units.filter(v=>v.entry!==null).length,'entries,',walkers,'walking shoppers,',fixtures.length,'checked batches')

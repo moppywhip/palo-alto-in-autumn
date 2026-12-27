@@ -1,6 +1,6 @@
 // The sign, palm beds and two outdoor dining areas at Valley Way.
 // The joint layout changes direction where the arcade turns the corner.
-import {pi,sin,cos,rng,TAU,atan2,round,max,hypot,tint,M} from './palette.js'
+import {pi,sin,cos,rng,round,tint,M} from './palette.js'
 import {Frame} from './mesh.js'
 import {village,arcadeGrade} from './villagePlan.js'
 import {fieldstone} from './villageLots.js'
@@ -67,7 +67,7 @@ function beacon(q,l){
 // Two layers of late-season perennials, with drifts of color and a
 // dense band of ground cover around the stacked-stone retaining walls.
 const beds=[
- [43.421,111.969,1.114,4.771,1.853,.21,0],[46.967,114.402,.428,4.636,1.448,.17,1],
+ [44.968,111.261,1.114,4.771,1.823,.21,0],[46.967,114.402,.428,4.636,1.448,.17,1],
  [52.649,113.845,-.097,4.761,2.066,.182,1],[48.992,116.978,.489,3.85,1.571,.21,1],
  [64.583,94.082,-1.303,5.462,1.092,.519,1],[60.297,97.504,.097,5.701,1.134,.417,1],
  [55.032,95.347,.788,5.207,.981,.467,1],[53.832,90.922,-.931,3.796,1.258,.398,0],

@@ -3,7 +3,6 @@
 // Corners can have display windows on a second elevation.
 import {village} from './villagePlan.js'
 import {runs} from './villageRoofs.js'
-import {pi} from './palette.js'
 // end position, lettering, business, framing, paint, sign, type, spacing, entry
 export const units=[]
 function row(run,first,A,reverse=false){
@@ -41,7 +40,7 @@ row(0,1.93,[
  [83.7,'MARINE LAYER','stripe',sea,0x345260,white,'H',3,.14],
  [90.9,'bluemercury','beauty',blue,0x1e354c,white,'L',2,-.18],
  [96.5,'rowan','glam',white,0xead0cf,0x923956,'B',-5,.176],
- [101.39,'ASIAN BOX','box',black,0x3d4a40,white,'H',-1,.19]
+ [101.39,'ASIAN BOX','box',white,0x3d4a40,white,'H',-1,.3423]
 ])
 // The entire north arcade turns the corner through LuLu’s and Kara’s.
 row(3,54.77,[
@@ -82,7 +81,7 @@ row(8,0,[
 ])
 // Building 3. Douce France and its neighbours below the second storey.
 row(9,120.21,[
- [125.4,'jamba','juice',0x6b8838,0xffb429,0x8f3021,'H',-3,-.244],
+ [125.4,'jamba','juice',0x9f6036,0x4b3d2f,0xffe8bc,'H',-3,-.244],
  [140.4,'FILLMORE & 5TH','coat',coal,white,black,'N',9,.151],
  [165.6,'LaBelle|DAY SPAS & SALONS','spa',milk,coffee,white,'W',5,-.069],
  [169.8,'FRAMEBRIDGE','frame',0x364939,0x284536,white,'R',4,.18],

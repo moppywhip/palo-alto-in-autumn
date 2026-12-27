@@ -7,6 +7,8 @@ import {entry,glazing} from './display.js'
 import {arcadeGrade} from './villagePlan.js'
 import {units,faces} from './villageDirectory.js'
 import {runs} from './villageRoofs.js'
+import {pharmacyFront} from './villagePharmacy.js'
+import {boxFront} from './villageEnds.js'
 import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
@@ -106,7 +108,7 @@ function display(f,v,a,b,l){
  if(w<.101)return
  const {scene,trim,field}=v
  const wood=['books','peet','douce','home','taco','linen','cake','boba','stripe','swiss'].includes(scene)
- const N=max(1,round(w/(wood?1.355:1.964))),bottom=scene==='cvs'?.824:scene==='peet'?.447:wood?.336:.153
+ const N=max(1,round(w/(wood?1.355:1.964))),bottom=scene==='peet'?.447:wood?.336:.153
  const high=scene==='hair'||scene==='spa'||scene==='gym'
  const base=high?.629:bottom
  f.box(x,base/2,0,w,base,.162,trim,wood?M.PLANK:M.METAL,31)
@@ -125,7 +127,7 @@ function display(f,v,a,b,l){
   f.front(x,h*.5+.062,-.031,w-.042,h,shade,M.FABRIC)
   if(l===2)for(let j=0;j<12;j++)f.front(x,h*j/12+.12,-.025,w-.058,.008,tint(shade,.841))
  }
- if(scene==='cvs'||scene==='stanford'||scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
+ if(scene==='stanford'||scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
   if(w>1.157){
    const q=f.sub(x,0),t=min(w/N*.803,1.239)
    sign(q,0,1.567,.031,t,.231,v.text,paper,...faces[v.face],v.sp)
@@ -144,11 +146,16 @@ function shop(b,v,l){
   f.box((w*.5-.048)*s,1.303,0,.107,2.606,.253,0x846d59,M.PLANK,31)
   if(l)f.box((w*.5-.086)*s,1.096,.097,.037,2.183,.101,trim,M.PLANK)
  }
+ if(scene==='box'||scene==='cvs'){
+  if(scene==='box')boxFront(f,l)
+  else pharmacyFront(f,v,l)
+  return arrangeGoods(f,v,l)
+ }
  fascia(f,v,l)
  if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{
-  let x=t*w,wide=w>6.82||scene==='boba'||scene==='cvs'
-  let door=wide?scene==='cvs'?2.944:1.869:1.067,r=door/2+.097
+  let x=t*w,wide=w>6.82||scene==='boba'
+  let door=wide?1.869:1.067,r=door/2+.097
   let inset=scene==='gotts'||scene==='douce'||scene==='books'?.426:wide?.308:.228
   display(f,v,-w*.5+.092,x-r,l)
   display(f,v,x+r,w*.5-.092,l)

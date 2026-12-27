@@ -2,6 +2,7 @@
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
+import {pharmacyGoods} from './villagePharmacy.js'
 import {menu} from './villageMenus.js'
 import {chair} from './props.js'
 import {stock} from './mercantile.js'
@@ -46,7 +47,7 @@ function garment(q,x,z,y,c,long,l,athletic=false){
   if(!athletic)f.front(.033,y-L/2,.065,.016,L-.066,tint(c,.746))
  }
 }
-function rack(q,v,w,r,l){
+export function rack(q,v,w,r,l){
  const dark=v.scene==='gym',colors=v.scene==='stanford'?[crimson,paper,0x9b241a,0x454341]:dark?[0x383b44,0x726878,0x302e36]:swatches
  let color=v.scene==='knit'||v.scene==='silk'?brass:iron
  const s=min(w,.728)
@@ -61,7 +62,7 @@ function rack(q,v,w,r,l){
   garment(q.sub((i+.5)*w/round(w/.161)-w/2,0,1.34),0,0,1.511,c,!dark&&i%3,l,dark)
  }
 }
-function dress(q,v,r,l){
+export function dress(q,v,r,l){
  let color=r.pick(swatches),c=v.scene==='stanford'?0x9e1927:v.scene==='gym'?0x373a45:color
  q.pole(0,0,.008,.041,.24,0x907451,M.METAL,.251,11)
  q.pole(0,0,.041,1.151,.018,brass,M.METAL,.021,5)
@@ -142,13 +143,13 @@ function glints(q,scene,w,l,r){
   }
  }
 }
-function tableLamp(q,y,l){
+export function tableLamp(q,y,l){
  q.pole(0,0,y,.068,.116,brass,M.METAL,.071,9)
  q.pole(0,0,y+.057,.275,.024,brass,M.METAL,.023,7)
  q.pole(0,0,y+.318,.232,.21,0xffe6b9,M.FABRIC,.146,12)
  q.pole(0,0,y+.31,.012,.196,0xffc683,M.GLOW,.196,10)
 }
-function shopHome(q,v,w,r,l){
+export function shopHome(q,v,w,r,l){
  if(v.scene==='bath'){
   q.box(0,.409,0,w,.816,.597,0x75604a,M.PLANK)
   q.box(0,.832,0,w+.057,.071,.633,paper,M.TRAVERTINE)
@@ -275,8 +276,8 @@ function displayRoom(f,v,wall,floor,back){
  f.b.quad(lift(a),lift(d),lift(c),lift(b),0xe4dbcf,M.STUCCO,[0,-1,0])
  const side=(a,b)=>f.b.quad(a,b,lift(b),lift(a),wall,M.STUCCO)
  side(d,c)
- if(!shareLeft)side(a,d)
- if(!shareRight)side(c,b)
+ if(!shareLeft&&v.scene!=='juice')side(a,d)
+ if(!shareRight&&v.scene!=='box'&&v.scene!=='stanford')side(c,b)
 }
 export function arrangeGoods(f,v,l){
  const {w,scene:s}=v,r=rng(v.run*241+v.at),seed=round(v.at*13)+v.run*27
@@ -286,6 +287,7 @@ export function arrangeGoods(f,v,l){
  // finished floor above it and sit the stock on the same surface.
  f=f.sub(0,0,0,.012)
  displayRoom(f,v,wall,floorColor,back)
+ if(s==='cvs')return pharmacyGoods(f,v,l)
  if(s==='unlisted'||s==='forthcoming')return
  const {left=0,right=0}=v,shift=(left-right)*.5,span=w-(left+right)*back
  const N=max(1,round(span/5.473))
@@ -306,6 +308,26 @@ export function arrangeGoods(f,v,l){
    if(garments)rack(fp,v,min(1.723,a),r,l)
    else if(cosmetics)glints(fp,s,min(a,1.806),l,r)
    else if(paperGoods.includes(s))bookcase(fp,a,l,r)
+   else if(s==='linen'||s==='home'){
+    fp.box(0,.412,-.142,a,.814,.416,0xc39972,M.PLANK)
+    fp.box(0,.832,-.142,a+.014,.058,.463,0xe9dfd2,M.TRAVERTINE)
+    for(let j of [-1,0,1]){
+     let u=a*j*.315
+     fp.box(u,.414,.071,a*.294,.621,.031,0xd8bc98,M.PLANK)
+     fp.box(u,.414,.096,a*.25,.546,.035,0xe8d8bb,M.FABRIC)
+     fp.ball(u,.582,.136,.021,brass,M.METAL)
+    }
+    if(i%2===0){
+     fp.box(0,1.71,-.411,a*.766,1.159,.049,0xb88757,M.PLANK)
+     fp.front(0,1.71,-.383,a*.717,1.088,paper)
+     fp.front(0,1.71,-.374,a*.648,.981,0xf7efe6,87+i%4,[.032,.074,.932,.964])
+     for(let j of [-1,1])tableLamp(fp.sub(j*a*.341,-.137),.86,l)
+    }else{
+     fp.disk(0,1.713,-.399,.605,.605,brass,M.METAL,26)
+     fp.disk(0,1.713,-.389,.562,.562,0x9fa5a3,M.GLASS,26)
+     pots(fp,0,-.157,r,l,.851,0xfaf6ef,.861)
+    }
+   }
    else if(!eat&&s!=='yoga'&&s!=='bank')stock(fp,a,.501,seed+i,l,2)
   }
   if(x< -w*.5+left*1.276+a*.5||x>w*.5-right*1.276-a*.5)continue
@@ -345,7 +367,7 @@ export function arrangeGoods(f,v,l){
     z.pole(0,0,.43,.038,.227,walnut,M.PLANK,.228,10)
     tableLamp(z,.469,l)
    }
-  }else if(['cvs','kitchen','bag','parcel'].includes(s))stock(wp,a*.759,.546,i+seed,l,0)
+  }else if(['kitchen','bag','parcel'].includes(s))stock(wp,a*.759,.546,i+seed,l,0)
   else if(s==='bank'){
    counter(wp,a*.674,.921,.594,navy,paper,M.PLANK,0)
    tablet(wp,0,0,.92,l)

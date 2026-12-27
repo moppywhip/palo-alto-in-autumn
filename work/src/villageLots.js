@@ -1,11 +1,11 @@
 // Drive aisles and stalls in the shopping centre. Angled bays alternate at
 // Coastal Oak and at the crossing by Trader Joe's. Layout and turning
 // clearances checked against the 2025 Santa Clara County orthophoto.
-import {Frame,edge,inside} from './mesh.js'
-import {village,villageAprons,villagePos,villageLocal,lotGrade,arcadeGrade,inVillage} from './villagePlan.js'
+import {Frame,edge} from './mesh.js'
+import {village,villageAprons,lotGrade} from './villagePlan.js'
 import {parkingBay} from './parking.js'
 import {paint,specs} from './motors.js'
-import {M,pi,cos,sin,hypot,rng,abs,floor,ceil,round,max,min,tint} from './palette.js'
+import {M,pi,cos,sin,hypot,rng,abs,ceil,round,max,min,tint} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush,tuft,greens} from './garden.js'
 
@@ -119,7 +119,7 @@ export function villageLots(world,insert){
   put(c,apronEdge,[e.w,e.w>39&&e.cz< -17],e.w*.51)
  }
  for(let [x,z,a,street,twin] of [
-  [18.96,-.156,0,'El Palo Alto Ave',1],[102.842,-.99,0,'Encina Drive',1],[116.939,-3.219,pi/2,'El Palo Alto Ave',1],
+  [18.96,-.156,0,'El Palo Alto Ave',1],[103.877,-.781,0,'Encina Drive',1],[116.939,-3.219,pi/2,'El Palo Alto Ave',1],
   [129.97,14.341,pi/2,'Coastal Oak Ave',1],[166.6,14.2,pi/2,'El Palo Alto Ave',1],[222.85,12.219,0,'Hummingbird Way',1],
   [34,22.94,1.14,'Valley Way',1],[38.835,49.434,1.14],[55.667,86.975,-.31],[46.444,110.135,0,'Los Trancos Ln',1],
   [91.42,86.48,0],[131.13,85.34,pi/2,'Coastal Oak Ave',1],[168.44,84,pi,'Los Trancos Ln',1],
@@ -130,13 +130,13 @@ export function villageLots(world,insert){
   let c=q.sub(x,z,a)
   put(c,villageLamp,[street,twin]);nav.disc(c.x,c.z,.491);world.light.add(c.x,c.z,7.41,.948)
  }
- for(let [x,z,a,w,d,b] of [[19.44,17.96,0,12.4,3,1],[24.08,23.97,1.143,6.36,1.8,1],[1.9,21.6,1.14,10.32,2.419],[19.75,62.74,1.14,7,2.61],
+ for(let [x,z,a,w,d,b] of [[19.44,17.96,0,12.4,3,1],[24.08,23.97,1.143,6.36,1.8,1],[3.998,20.634,1.14,9.254,2.317],[22.242,61.591,1.14,7,2.356],
   [38.7,79.89,1.14,9.3,2.67],[48.3,90.76,.873,8.39,2.57,1],[74,99.71,0,5.97,1.67],[91.43,99.8,0,11.62,1.61],[112.1,98.98,0,14.25,1.67],
   [133.28,88.97,0,8.72,3.24,1],[134.89,42.21,pi/2,9.13,1.45],[135.13,54.22,pi/2,7.5,1.76,1],[135.04,64.97,pi/2,6.47,1.5],
   [150.12,14.89,0,9.31,2.96],[150.15,25.23,0,8.96,2.24],[150.16,47.2,pi/2,61.63,1.806],[150.55,81.24,0,7.67,2.006,1],
   [173.3,88.42,0,8.64,1.96,1],[189.27,99.95,0,18.65,1.86],[214.52,102.24,0,9.17,1.94],[237.45,35.488,pi/2,25.4,1.695],[251.885,28.51,pi/2,35.77,2.306],
   [248.729,45.32,0,4.322,4.877,1],[248.91,58.859,0,4.009,5.137],[248.942,76.8,0,4.24,6.071],[249.44,96.151,0,5.81,2.474,1],[275.21,30.32,pi/2,34.29,1.43],[285.33,43,pi/2,9.58,2.37],
-  [65.79,.51,0,3.56,1.22],[99.51,-.11,0,2.74,1.22],[144.46,-1.71,0,3.51,1.43],[183.34,-1.46,0,3.7,1.41],[202,-1.69,0,3.21,1.64],[222.66,-1.04,0,4.02,1.44],[243.52,-7.01,0,3.99,3.28]
+  [65.79,.51,0,3.56,1.22],[144.46,-1.71,0,3.51,1.43],[183.34,-1.46,0,3.7,1.41],[202,-1.69,0,3.21,1.64],[222.66,-1.04,0,4.02,1.44],[243.52,-7.01,0,3.99,3.28]
  ]){
   let c=q.sub(x,z,a)
   put(c,island,[w,d,b],w*.55)
@@ -191,8 +191,8 @@ export function villageLots(world,insert){
  row(136.58,19.76,136.68,38.18,1.061,[1])
  row(136.8,71.46,136.9,77.93,1.062)
  row(146.61,19.7,146.8,77.19,-A)
- row(153.73,28.94,153.93,77.06,-A)
- row(163.19,19.31,163.17,79.21,1.061,[0,15])
+ row(153.73,28.94,153.93,77.06,1.061)
+ row(163.19,19.31,163.17,79.21,-A,[0,7,8,15])
  row(177.96,88.57,229.67,88.8,-A,[1,2])
  row(208.23,98.08,233.31,99.4,pi-A)
  row(178.7,111.9,233.11,115.87,A,[],.59)

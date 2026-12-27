@@ -1,12 +1,15 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
+import {upperStore,pharmacySetup} from './villagePharmacy.js'
+import {encinaPlacement,shopReturn} from './villageEnds.js'
+import {designApproach,designWall,designScreen} from './villageDesign.js'
+import {serviceWall,courtRoof,serviceYards} from './villageService.js'
 import {marketHall} from './marketHall.js'
-import {Frame,edge,down} from './mesh.js'
-import {M,pi,round,ceil,abs,max,min,sin,cos,hypot,tint,rng} from './palette.js'
-import {village,villageWalls,villagePolygon,arcadeGrade,villagePos} from './villagePlan.js'
+import {edge,down} from './mesh.js'
+import {M,pi,round,ceil,max,min,cos,tint,rng} from './palette.js'
+import {village,villageWalls,villagePolygon,villagePos} from './villagePlan.js'
 import {pane} from './millwork.js'
-import {sign} from './atlas.js'
-const clay=0xc26e49,wood=0x604634,tan=0xa68b69,cypress=0x6f5643,stone=0xc7af94
+const clay=0xc26e49,wood=0x604634,tan=0xa68b69,cypress=0x6f5643
 export const runs=[
  // local start, walk angle, span, depth to beam, eave, ridge run & rise,
  // material, bays. +z (right of local tangent) faces the drive aisle.
@@ -23,7 +26,7 @@ export const runs=[
  [218.86,-5.19,-pi/2,9.25,3.104,3.02,4.91,.76,2,2],
  [117.64,-14.66,pi/2,9.47,1.342,2.992,4.56,.643,2,2],
  [223.82,17.19,pi,52.26,3.646,3.033,7.59,1.638,0,13],
- [171.56,17.19,pi/2,63.35,3.472,2.986,8.43,1.327,0,15],
+ [171.56,17.19,pi/2,63.35,3.472,3.052,8.43,1.194,0,15],
  [171.56,80.54,0,56.33,3.574,3.002,7.776,1.602,0,14],
  [232.05,-6.85,0,7.6,2.799,3.011,4.76,.858,2,2],
  [232.05,-34.16,pi/2,27.31,2.964,2.974,7.51,1.116,2,7],
@@ -31,17 +34,21 @@ export const runs=[
  [256.13,1.75,-.56,19.75,2.268,2.967,7.992,1.048,2,5]
 ]
 const ends=[
- [1.97,1.08],[3.32,.1],[.12,1.86],
+ [1.97,-4.938],[.262,.1],[.12,1.86],
  [3.288,.824],[.795,1.046],[1.22,2.334],[2.319,3.321],[3.47,.1],[.07,3.412],
  [3.052,3.25],[3.194,.022],[.04,3.17],
  [.96,3.683],[3.75,3.747],[3.581,2.997],[3.23,.467],[.33,2.918],[.24,2.245],[2.934,.448]
 ]
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
-const clearPosts=[[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
+const clearPosts=[[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
 const gap=(id,i)=>clearPosts.some(([k,j])=>k===id&&i===j)
 const joint=(l,i,n)=>l*i/n
 export function villageStructure(world,insert){
  const q=village(null),g=world.nav
+ serviceYards(world,insert)
+ designApproach(world)
+ encinaPlacement(world,insert)
+ pharmacySetup(world,insert)
  for(let k=1;k<=6;k++){
   let p=villageWalls[k],x=0,z=0
   for(let j=0;j<p.length;j+=2){x+=2*p[j]/p.length;z+=2*p[j+1]/p.length}
@@ -50,6 +57,7 @@ export function villageStructure(world,insert){
  }
  runs.forEach(([x,z,a,L,d,y,S,H,kind,N],k)=>{
   let f=q.sub(x,z,a),p=f.sub(L/2,d)
+  if(k===2)return
   insert(p.x,p.z,covered,k,L/2+9)
   for(let i=0;i<=N;i++)if(!gap(k,i)){
    const T=joint(L,i,N)
@@ -62,11 +70,18 @@ export function villageStructure(world,insert){
   }
  })
 }
-function endwall(f,w,prof,c){
- for(let i=2;i<prof.length;i+=2){
-  const t=prof[i-2],s=prof[i-1],T=prof[i],S=prof[i+1]
-  f.b.quad(f.p(t,0,0),f.p(T,0,0),f.p(T,S,0),f.p(t,s,0),c,M.PLANK)
- }
+// Close the rake on every roof edge. The fascia follows the roof pitch,
+// but the boarding behind it stops at the level of the arcade ceiling.
+function rake(f,x,z,y,Z,Y,c=0x725744){
+ const B=Math.min(y,Y)-.156
+ f.b.quad(f.p(x,B,z),f.p(x,B,Z),f.p(x,Y-.037,Z),f.p(x,y-.037,z),c,M.PLANK)
+ f.beam([x,y-.087,z],[x,Y-.087,Z],.177,.129,0x59412f,M.PLANK)
+ f.beam([x,y+.002,z],[x,Y+.002,Z],.04,.15,0x986347,M.TILE)
+}
+function returnPitch(f,x,X,z,y,Z,Y){
+ roofStrip(f,x,X,z,y,Z,Y)
+ for(let a of [x,X])rake(f,a,z,y,Z,Y)
+ f.box((x+X)*.5,Y-.093,Z,X-x,.197,.119,wood,M.PLANK)
 }
 function roofStrip(q,L,R,z,t,Z,T,c=clay,m=M.TILE){
  const flip=Z>z
@@ -74,16 +89,16 @@ function roofStrip(q,L,R,z,t,Z,T,c=clay,m=M.TILE){
  else q.b.quad(q.p(L,t,z),q.p(R,t,z),q.p(R,T,Z),q.p(L,T,Z),c,m)
 }
 function clayCap(q,L,R,z,y,s,h,l,weather=0){
- const n=round((R-L)/.206),rng1=rng(L*256+R+weather*202),w=(R-L)/n
+ const n=round((R-L)/.196),rng1=rng(L*256+R+weather*202),w=(R-L)/n
  roofStrip(q,L,R,z,y,z-s,y+h,tint(clay,weather?.813:.933))
  q.box((L+R)/2,y-.052,z-.043,R-L,.086,.113,wood,M.PLANK)
  if(!l)return
  for(let i=0;i<n;i++){
   const x=L+(i+.5)*w,c=tint(weather?0xb18469:clay,rng1.b(.762,1.207)),d=.049+rng1.b(-.032,.029)
-  q.pipe([x,y+.028,z+d],[x,y+h+.018,z-s],.077,c,M.TILE,.069,l===2?7:4,false)
+  q.pipe([x,y+.007,z+d],[x,y+h+.006,z-s],.078,c,M.TILE,.068,l===2?7:4,false)
   if(l===2){
-   q.pipe([x,y+.028,z+d-.006],[x,y+.028,z+d+.009],.061,tint(c,.26),M.STUCCO,.06,7)
-   q.pipe([x,y+.028,z+d+.007],[x,y+.028,z+d+.013],.046,0x472f28,M.STUCCO,.049,6)
+   q.pipe([x,y+.007,z+d-.006],[x,y+.007,z+d+.009],.06,tint(c,.24),M.STUCCO,.06,7)
+   q.pipe([x,y+.007,z+d+.007],[x,y+.007,z+d+.013],.046,0x472f28,M.STUCCO,.048,6)
   }
  }
  if(l===2)for(let k=.362;k<s;k+=.374)q.box((L+R)/2,y+h*k/s+.014,z-k,R-L,.047,.038,tint(clay,.717),M.TILE,31)
@@ -94,6 +109,7 @@ function covered(b,k,l){
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
+ for(let x of [-left,L+right])rake(q,x,s,y,s-S,y+H)
  q.box(u,h,d,w,.299,.259,beam,M.PLANK)
  q.box(u,h+.127,d+.068,w,.083,.357,tint(beam,.79),M.PLANK)
  q.box(u,h-.077,d,w,.11,.198,beam,M.PLANK)
@@ -123,6 +139,7 @@ function covered(b,k,l){
   const nn=2*N
   for(let j=0;j<=nn;j++){
    let p=L*j/nn
+   if(p>L+right)continue
    q.beam([p,y-.176,s+.037],[p,y-.176+(s+.415)*H/S,-.415],.221,j%2?.126:.205,beam,M.PLANK)
    if(l===2){
     q.box(p,y-.193,s+.046,j%2?.127:.206,.142,.016,0x776352,M.PLANK)
@@ -205,27 +222,6 @@ function yard(q,x,z,w,d,y,l){
   q.box(u-1.263,y+.29,v,.367,.411,.631,0xafaca5,M.METAL)
  }
 }
-function service(f,w,l,stop=3.168){
- const n=max(1,round(w/8.17))
- f.box(0,stop-.196,.097,w,.206,.327,0x5a473c,M.PLANK)
- f.box(0,.373,.052,w,.429,.124,0x83715e,M.STUCCO)
- if(w<2.755)return
- for(let j=0;j<n;j++){
-  const x=w*((j+.5)/n-.5)
-  f.box(x,1.376,.057,1.275,2.351,.162,0x766251,M.PLANK)
-  f.front(x,1.362,.141,1.087,2.2,0x625b50,M.METAL)
-  if(l){
-   f.box(x+.386,1.197,.202,.238,.052,.101,0xbcb8a6,M.METAL)
-   f.front(x,1.866,.154,.38,.287,0xe0dbce,M.MATTE)
-   f.box(x,2.799,.179,.419,.151,.341,0x4d483e,M.METAL)
-   f.box(x,2.742,.183,.365,.111,.258,0xffdaa3,M.GLOW)
-   if(w/n>6){
-    f.box(x+2.022,1.773,.082,.937,1.323,.311,0x767268,M.METAL)
-    f.pipe([x+2.056,.19,.13],[x+2.056,stop-.061,.13],.043,0x878278,M.METAL)
-   }
-  }
- }
-}
 function mainRoof(b,k,l){
  if(k===6)return marketHall(b,l)
  const q=village(b),p=villageWalls[k],v=villagePolygon(p)
@@ -238,34 +234,52 @@ function mainRoof(b,k,l){
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
    f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)
-   f.front(0,H-.17,0,e.w,.34,0x755b42,M.PLANK)
+   f.front(0,H-.259,-.145,e.w,.518,0x755b42,M.PLANK)
    f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
-  }else f.front(0,(H+.132)*.5,0,e.w,H-.132,0x967d66,M.STUCCO)
-  if(k===1&&i>=2&&i<11||k===3&&i>=3&&i<8||k===4&&i>2&&i<9||k===5&&i>5)service(f,e.w,l,H)
+  }else if(k===1&&i===11)designWall(f,e.w,l)
+  else if(k===1&&i===1||k===3&&(i===1||i===9))shopReturn(f,100*k+i,e.w,l)
+  else serviceWall(f,k,i,e.w,H,l)
  }
  if(k===1){
+  clayCap(q,96.449,102.495,-3.116,3.005,7.438,1.037,l)
+  rake(q,96.449,-3.116,3.005,-10.554,4.042)
+  q.box(98.99,2.812,-3.439,5.193,.164,.616,0x5e4834,M.PLANK)
+  designScreen(q,l)
+  clayCap(q.sub(-8.18,-26,1.1443),-.162,24.591,.53,2.971,3.117,.559,l,true)
+  for(let t of [-.162,24.591])rake(q.sub(-8.18,-26,1.1443),t,.53,2.971,-2.587,3.53)
   yard(q,76.9,-18.99,53.96,9.219,3.218,l)
   yard(q,29,-17.74,16.829,10.14,3.222,l)
-  roofStrip(q,-3.84,104.526,-10.554,4.042,-15.496,3.034)
-  clerestory(q,-5.43,20.34,-25.91,-10.09,3.12,5.27,l,19)
-  ridge(q,-6.08,21.1,-26.32,-9.82,5.223,5.92,l)
+  returnPitch(q,-.04,102.47,-10.554,4.042,-15.496,3.034)
+  const loft=[-6.189,-23.362,-1.359,-12.032,20.378,-12.032,20.378,-23.362]
+  b.poly([villagePolygon(loft)],5.158,0xbeb4a4,M.ROOF)
+  for(let j=0;j<4;j++){
+   const e=edge(loft,j),v=q.sub(e.cx,e.cz,e.a)
+   v.box(0,4.169,-.057,e.w+.124,2.162,.139,0x76634f,M.PLANK)
+   v.box(0,5.171,.017,e.w+.206,.099,.256,wood,M.METAL)
+   if(j===0||j===1){
+    let n=j===1?4:2
+    for(let i=0;i<n;i++){
+     let x=((i+.5)/n-.5)*e.w,w=e.w/n-.438
+     v.front(x,4.472,.024,w,.892,0x352f25,M.PLANK)
+     if(l)for(let k=0;k<8;k++)v.box(x,4.074+k*.114,.051,w,.059,.122,0x73533c,M.PLANK)
+    }
+   }else pane(v,0,e.w-.64,3.922,4.94,round(e.w/1.28),cypress,M.BLINDS,l,.04)
+  }
+  yard(q,8.818,-17.949,7.177,5.611,5.206,l)
   clerestory(q,37.78,56.62,-27.51,-10.06,3.152,6.027,l,13)
   ridge(q,37.29,57.014,-27.86,-9.57,5.996,6.974,l)
  }else if(k===2){
-  roofStrip(q,48.1,126.88,23.613,4.178,28.21,3.188)
-  roofStrip(q,62.16,125.76,77.946,4.01,73.42,3.211)
+  returnPitch(q,48.1,126.88,23.613,4.178,28.21,3.188)
+  returnPitch(q,62.16,125.76,77.946,4.01,73.42,3.211)
   yard(q,89.08,35.31,74.34,14.5,3.301,l)
   yard(q,95.49,63.54,60.131,17.62,3.282,l)
   clerestory(q,77.48,117.18,54.039,68.39,3.265,4.72,l,24)
   yard(q,97.313,61.337,40.22,15.33,4.692,l)
   clerestory(q,61.6,86.18,64.68,78.83,3.261,4.528,l,13)
   ridge(q,60.81,86.65,64.11,79.333,4.518,5.256,l)
-  // narrow open passage, beneath the canopy at its west end
-  const f=q.sub(73.81,49.3)
-  f.box(7.916,2.921,0,20.372,.159,8.01,cypress,M.PLANK)
-  for(let i=0;i<=12;i++)f.box(i*1.558-1.882,2.754,0,.137,.216,8.363,wood,M.PLANK)
+  courtRoof(q,l)
  }else if(k===3){
-  roofStrip(q,118,222.1,-11.559,3.973,-16.519,3.205)
+  returnPitch(q,117.158,222.11,-11.559,3.973,-16.519,3.205)
   yard(q,152.65,-20.42,65.21,8.26,3.185,l)
   clerestory(q,185.99,221.89,-33.947,-11.64,3.108,5.661,l,24)
   q.box(203.87,5.71,-22.661,36.592,.246,22.804,wood,M.PLANK)
@@ -276,13 +290,22 @@ function mainRoof(b,k,l){
   ridge(q,173.91,225.131,20.183,34.683,5.711,7.577,l)
   clerestory(q,174.161,227.9,64.443,76.983,3.386,5.711,l,32)
   ridge(q,173.845,228.69,63.847,77.61,5.684,7.561,l)
-  const half=14.91,zc=49.4,ry=3.227,rb=5.867
+  const half=14.91,zc=48.616,ry=3.144,rb=5.741
+  upperStore(q,l)
+  const front=q.sub(176.341,0,pi/2)
+  clayCap(front,31.101,67.43,.75,5.784,2.001,1.481,l,1)
+  for(let x of [31.101,67.43])rake(front,x,.75,5.784,-1.251,7.265)
+  q.box(177.651,6.631,49.266,.219,1.238,36.329,0x715140,M.PLANK)
+  q.pipe([177.561,7.248,31.113],[177.561,7.248,67.43],.084,clay,M.TILE,.087,8)
   // A barrel vault spanning the CVS floor, visible above the tiled wings.
-  q.box(193.019,4.502,zc,35.761,2.989,half*2,0x807362,M.PLANK,15)
+  q.box(194.026,4.516,zc,34.301,2.752,half*2,0x807362,M.PLANK,15)
   for(let j=-13;j<13;j++){
    const Z=half*j/13,D=half*(j+1)/13,y=rb+ry*(1-(Z/half)**2),Y=rb+ry*(1-(D/half)**2)
-   roofStrip(q,175.026,211.103,Z+zc,y,D+zc,Y,0xaa8569,M.ROOF)
-   for(let x of [175.026,211.103]){
+   roofStrip(q,182.868,211.103,Z+zc,y,D+zc,Y,0x8d7561,M.ROOF)
+   const u=rb+.457+.343*(1-(Z/half)**2),v=rb+.457+.343*(1-(D/half)**2)
+   b.quad(q.p(177.544,u,Z+zc),q.p(177.544,v,D+zc),q.p(182.868,Y,D+zc),q.p(182.868,y,Z+zc),0x9e8063,M.ROOF)
+   if(l&&!(j%3))q.beam([177.544,u+.051,Z+zc],[182.868,y+.046,Z+zc],.071,.083,0x75614b,M.METAL)
+   for(let x of [211.103]){
     b.quad(q.p(x,rb-.033,Z+zc),q.p(x,rb-.033,D+zc),q.p(x,Y,D+zc),q.p(x,y,Z+zc),c,M.PLANK)
     q.beam([x,y,Z+zc],[x,Y,D+zc],.139,.149,wood,M.PLANK)
    }
