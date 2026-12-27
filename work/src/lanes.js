@@ -41,7 +41,15 @@ import {matchaRow,matchaBarriers} from './laneMatcha.js'
 import {amexBuilding,amexBarrier} from './laneUpham.js'
 import {twinOffices,twinBarriers} from './laneTwin.js'
 import {grocerRow,grocerBarrier} from './laneGrocer.js'
+import {formerBar,lytton369Barriers} from './lane369.js'
+import {duo,duoBlocks} from './laneDemi.js'
+import {lyttonHouses,lyttonHouseBlocks} from './laneCottage.js'
+import {race,raceBarriers} from './lane437.js'
 export const lanes={
+ ...race,
+ ...lyttonHouses,
+ ...duo,
+ ...formerBar,
  ...grocerRow,
  ...twinOffices,
  ...amexBuilding,
@@ -93,7 +101,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return tinneyBlocks(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return tinneyBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)

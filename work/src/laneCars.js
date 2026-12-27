@@ -61,7 +61,25 @@ export function elevenCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.127,W-.034,.097)
  }
 }
+// The private lot between 411 and 437 Lytton. The first bay to the
+// right, beside the old bank entrance, stays clear.
+export const officeBays=[
+ [385.419,-156.622,pi-.006,1,0xf6f7fa,.143],
+ [385.57,-159.297,.02,2,0x413f3d,.143],
+ [385.388,-164.753,pi+.018,3,0x711b1e,.143],
+ [385.41,-173.043,pi-.006,6,0x5b666b,.143],
+ [396.825,-160.348,pi+.017,9,0xdbdcdd,.143],
+ [396.857,-163.192,.012,0,0x202130,.143],
+ [396.772,-168.685,pi-.013,5,0x225c73,.143],
+ [396.891,-171.34,pi+.015,1,0xf2efea,.143],
+]
+export function officeCars(g){
+ for(let [x,z,a,k] of officeBays){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.118,W-.032,.093)
+ }
+}
 export function laneCars(){
- return [...atBryant,...floristRow,...storeBays]
+ return [...atBryant,...floristRow,...storeBays,...officeBays]
 }
 

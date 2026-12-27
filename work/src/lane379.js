@@ -168,16 +168,6 @@ function northLobby(b,r,l){
  q.box(0,11.933,0,13.508,2.763,9.249,0xa9a49a,M.METAL)
  q.box(0,13.362,0,13.695,.148,9.345,0xc8c5bc,M.STONE)
  for(let k=0;k<=4;k++)q.box((k-2)*2.404,13.497,0,2.029,.238,2.538,slate,M.METAL)
- // The one-storey service structure between the offices was captured at
- // a separate 3.1 m eave, well below the first 379 terrace.
- let p=new Frame(b,294.742,-154.12)
- p.box(0,1.64,-7.911,13.758,3.073,15.827,0xad9d8b,M.STUCCO)
- p.box(0,3.185,-7.922,13.886,.154,15.938,ash,M.GRAVEL)
- p.box(4.151,1.434,.039,5.401,2.574,.153,0x797264,M.METAL)
- p.box(4.151,1.414,.114,5.113,2.428,.153,0x746959,M.PLANK)
- if(l)for(let i=0;i<11;i++)p.box(4.151,.371+i*.205,.21,5.061,.039,.037,0x927a62,M.PLANK)
- let R=rng(1379)
- for(let k=-5;k<=5;k++)bush(p,k*.643-2.912,.158,.436,.62,R.b(.627,1.177),0x425c2b,R,l)
  let a=new Frame(b,309.493,-179.367)
  a.box(0,1.662,0,38.294,3.226,11.088,ash,M.STONE)
  for(let j=1;j<walk.length;j++){
@@ -195,7 +185,6 @@ export function northCornerBlocks(g,r){
  if(r[0]!==57605)return
  let q=new Frame(null,0,0)
  g.poly(r[4])
- g.rect(q,294.742,-162.042,13.916,15.94)
  g.rect(q,294.153,-181.132,12.832,8.016)
  g.rect(q,313.416,-159.374,5.226,5.327)
  g.rect(q,324.161,-154.008,16.588,.653)
