@@ -12,7 +12,8 @@ const triangles=[0,0,0]
 for(const key of keys){
  const record=data.b.find(r=>r[0]===Number(key))
  assert(record,'Survey outline '+key)
- const [x,z,X,Z]=bounds(record[4])
+ // The 901 High storage yard extends past its small shed footprint.
+ const [x,z,X,Z]=key==='51608'?[-78,572,-39,607]:bounds(record[4])
  for(let level of [0,1,2]){
   const b=new Batch()
   westShops[key](b,record,level)
@@ -37,6 +38,10 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['High service yard',-79.822,568,-79.822,646],
+ ['Channing at the state marker',-76,570.516,22,570.516],
+ ['Emerson past 930',-7.4,560,-7.4,675],
+ ['JFCS to the cobbler',7.436,562,7.436,674],
  ['Walk past 150 and 100 Forest',-163.2,291.63,-71.1,291.63],
  ['From Homer up High to Forest',-78.69,410.1,-78.69,293.3],
  ['Philz patio clearance',-162.94,275.43,-126.7,275.43],

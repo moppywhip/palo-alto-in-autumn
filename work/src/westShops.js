@@ -14,8 +14,12 @@ import {hardware,hardwareGuests,hardwareWalls} from './westHardware.js'
 import {almaHomes,almaWalls,apartmentWalls} from './westAlma.js'
 import {southOffices,officeGuests,officeWalls} from './westOfficeAlma.js'
 import {clinicRow,clinicGuests,clinicLine} from './westSewing.js'
-export const westShops={...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {serviceCourts,serviceWalls} from './westCreek.js'
+import {emersonStudios,studioWalls,studioGuest} from './westAddison.js'
+export const westShops={...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
+ studioWalls(g)
+ serviceWalls(g)
  almaWalls(g)
  courtWalls(g)
  philzWalls(g)
@@ -30,6 +34,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ studioGuest(dine,stand)
  clinicGuests(dine,stand)
  officeGuests(dine,stand)
  hardwareGuests(dine,stand)
