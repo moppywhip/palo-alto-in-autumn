@@ -1,4 +1,5 @@
 import {outdoor205} from './confections.js'
+import {galleryPeople} from './nodegallery.js'
 import {guests201} from './university201.js'
 import {curbSeats} from './patios271.js'
 import {unionGuests} from './union271.js'
@@ -145,6 +146,13 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(1802026)
+  const exhibition=new Frame(null,0,0,0,.162)
+  galleryPeople((x,z,a,p,k,t,c)=>{
+   at(exhibition,x,z,a,[seated,looking,talk,browsing,phone][p],k,t)
+   if(c)this.patrons[this.patrons.length-1].c=c
+   if(p!==0)this.nav.disc(x,z,.222)
+  })
   this.r=rng(2012026)
   guests201((q,x,z,yaw,m,k,scale,c)=>{
    at(q,x,z,yaw,[seated,looking,talk,phone,browsing][m],k,scale)

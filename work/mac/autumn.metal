@@ -58,7 +58,7 @@ inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79;}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -320,7 +320,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }else if(m==85){
   // Fine exposed aggregate and parallel broom marks on the curb ramps.
   // The joints are modelled. Do not repeat the sidewalk texture on each tile.
-  float2 q=p.xz;
+  float2 q=abs(n.y)>.71f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
   float2 fp=fwidth(q);
   float detail=1.f-smoothstep(.004f,.031f,max(fp.x,fp.y));
   float chips=hash(floor(q*231.f));
@@ -351,6 +351,19 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float exposure=saturate(.026f/fw.y);
   float value=(.876f+.132f*k)+mix(.052f,grain-.078f,exposure)-.18f*holes;
   base*=value*(1.f-.243f*max(joint.x,joint.y))*float3(.991f+k*.018f,1.f,1.042f-k*.084f);
+ }else if(m==92){
+  // Polished boards and worn field of the 180 University galleries.
+  float2 q=p.xz;
+  float2 u=float2((q.x+24.f)*5.1f,q.y*.464f);
+  u.y+=hash(float2(floor(u.x),19.f));
+  float2 joint=.5f-abs(fract(u)-.5f);
+  float2 fw=max(float2(.001f),fwidth(u));
+  float2 cut=1.f-smoothstep(float2(.008,.0008)-fw*.53f,float2(.008,.0008)+fw*.53f,joint);
+  float grain=noise(q*float2(125.f,4.f));
+  float board=hash(floor(u));
+  float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
+  base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
+  n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
  }else if(m==79){
   // Honed limestone. All the joints are in the geometry.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));
@@ -499,7 +512,9 @@ float3 distant(float3 p,float3 r,constant Frame& f){
  float3 cloud=float3(.069,.0701,.0521)+float3(.192,.102,.038)*noise(w*33.f+r.y*11.f);
  return mix(cloud*(1-.66f*f.mood.x),air(r,f),canopy);
 }
+#include "Gallery.metal"
 float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,constant Frame& f,texture2d<half> scatter,texture3d<half> volume){
+ if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
  float3 base=toLinear(pigment);
  float incidence=dot(f.sun.xyz,n),ndotl=saturate(incidence);
  float height=saturate(.5f+.5f*n.y);
@@ -568,6 +583,17 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float metallic=m==17||m==19?.164f:.031f;
    float shine=metallic*pow(saturate(dot(n,normalize(eye+float3(0,1,.013)))),12.f);
    ambient+=source*(gain*taper*ao+.72f*shine);
+  }
+ }
+ if(p.x< -9.536f&&p.x> -29.324f&&p.z>11.694f&&p.z<64.498f&&p.y<4.65f&&p.y>.116f){
+  bool insideFront=p.z<34.f&&p.x>-24.184f&&p.z-p.x>25.503f;
+  bool insideMid=p.z>=34.f&&p.z<45.44f&&p.x>-23.13f&&p.x< -14.78f;
+  bool insideRear=p.z>=45.44f&&p.x< -10.54f;
+  if(insideFront||insideMid||insideRear){
+   float daylight=insideFront?1.f-smoothstep(0.f,6.f,min(-9.59f-p.x,p.z-11.827f)):0.f;
+   float d=insideRear&&p.z>55.84f?.527f:.127f;
+   ambient=ambient*(d+.638f*daylight)+exhibitionLight(p,n,f)*ao;
+   direct*=daylight;
   }
  }
  float3 rgb=base*(ambient+direct)*caustic;
@@ -687,6 +713,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  }
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
+ if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
  if(m==48)return mix(rgb*.62f+base*.176f,reflection,.243f+.543f*fresnel)+sun*.889f;
@@ -730,7 +757,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79)){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;

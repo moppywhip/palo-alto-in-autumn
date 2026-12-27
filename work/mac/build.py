@@ -20,7 +20,11 @@ def stage(rebake):
   run('node','mac/print.mjs')
  if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
  for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp')):
-  shutil.copyfile(file,ready/file.name)
+  if file.suffix=='.metal':
+   # Metal is built by the driver on first launch. Inline the companion
+   # module as there is no filesystem include search path at that point.
+   (ready/file.name).write_text(file.read_text().replace('#include "Gallery.metal"',Path('mac/Gallery.metal').read_text()))
+  else:shutil.copyfile(file,ready/file.name)
  return ready
 def package(directory,ready,compile=True):
  name='Palo Alto in Autumn'

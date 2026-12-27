@@ -1,3 +1,4 @@
+import {walls180} from './fraser.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
 import {walls201} from './university201.js'
@@ -47,6 +48,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}
    if(id===1011)steps251(this)
    if(id===66862){patioGround(this);restaurantWalls(this);continue}

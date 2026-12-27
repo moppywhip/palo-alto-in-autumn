@@ -1,3 +1,4 @@
+import {fraser} from './fraser.js'
 // Looking up and down Emerson. All frames face the street, in metres relative
 // to University. The individual bays follow the parcel boundaries and setback.
 import {Frame,edge,segment} from './mesh.js'
@@ -274,104 +275,6 @@ function thai(b,rec,l){
  for(let x of [-3.531,1.17,7.226])pots(f,x,.433,rng(18+x),l,.908,0xf8ddcc)
 }
 export const emerson={59681:fraser,59682:macs,59683:wasson,59680:bookshop,59679:nail,59678:tea,59403:thai}
-// The Fraser Building, including the narrow brick spandrels, blue diamond
-// insets and recessed corner entrance beneath the second storey.
-function fraser(b,rec,l){
- const wall=0xccb58d,trim=0xf0e2c6,dark=0x403c35,blue=0x425771
- shell(b,rec,l,wall,M.STUCCO,'SE')
- let f=new Frame(b,-16.635,11.809,pi),e=segment(b,-9.08,65.26,-9.35,11.77)
- const dia=(q,x,y,k=.213)=>{
-  q.b.quad(q.p(x-k,y,.144),q.p(x,y-k,.144),q.p(x+k,y,.144),q.p(x,y+k,.144),trim,M.STONE)
-  q.b.quad(q.p(x-k*.649,y,.152),q.p(x,y-k*.649,.152),q.p(x+k*.649,y,.152),q.p(x,y+k*.649,.152),blue,M.STUCCO)
- }
- const ornament=(q,w,n)=>{
-  q.front(0,7.623,-.219,w,5.502,wall,M.BRICK)
-  q.box(0,5.147,-.341,w,.883,.756,0xceba97,M.STUCCO)
-  const pitch=(w-.583)/n
-  for(let i=0;i<n;i++){
-   let x=(i-(n-1)*.5)*pitch,p=q.sub(x,0)
-   p.box(0,7.487,-.129,.386,3.421,.369,0xeddaba,M.BRICK)
-   for(let s of [-1,1]){
-    p.box(s*pitch*.5,7.469,-.033,.528,3.43,.247,0xe0c6a4,M.BRICK)
-    let glass=p.sub(s*pitch*.25,-.15)
-    pane(glass,0,pitch*.5-.503,5.903,8.674,1,dark,23,l,.004,7.564,.056,0x657b8f)
-    if(l>1)glass.front(0,8.144,.079,pitch*.5-.534,.014,0xc4b595)
-    if(l)p.box(s*pitch*.232,5.821,.007,pitch*.46,.112,.261,trim,M.STONE,31)
-   }
-   p.box(0,9.186,-.047,pitch,.964,.238,0xe2cfa9,M.BRICK)
-   p.box(0,9.383,.075,pitch-.374,.263,.027,0xb69c7b,M.BRICK)
-   p.box(0,9.383,.096,pitch-.598,.177,.028,0xd9c697,M.BRICK)
-   p.box(0,9.969,-.025,pitch,1.097,.211,0xe9d5b2,M.BRICK)
-   for(let j of [-1,1]){
-    dia(p,j*(pitch*.5-.397),8.859,.165)
-    dia(p,j*(pitch*.5-.163),9.351,.164)
-    dia(p,j*pitch*.293,9.954,.143)
-   }
-   dia(p,0,8.838,.16)
-   dia(p,0,9.973,.142)
-   if(l){
-    for(let k=-4;k<=4;k++)p.box(.106*pitch*k,10.204,.168,.156,.151,.386,trim,M.STUCCO,61)
-    for(let k=-3;k<=3;k++)p.box(.132*pitch*k,5.394,.121,.399,.132,.121,trim,M.STONE,61)
-   }
-  }
-  course(q,0,10.401,0,w+.19,trim,[[-.589,.091,.139,.78],[-.25,.137,.227],[0,.246,.519],[.196,.121,.577]])
-  course(q,0,5.627,0,w+.076,trim,[[-.36,.112,.192,.771],[-.184,.094,.207],[.012,.227,.234],[.156,.082,.287]],M.STONE)
-  for(let s of [-1,1])q.box(s*(w/2-.244),7.628,.018,.498,5.238,.211,0xe2caa8,M.BRICK)
- }
- ornament(f,14.59,3);ornament(e,e.len,12)
- // Chamfered entries behind three broad square stone piers. Along Emerson
- // the storefront gives way to the office lobby and concrete service bays.
- let porch=f.sub(-3.323,.013)
- porch.flat(0,.152,-1.433,7.876,3.159,0xa8a192,M.SLATE)
- porch.box(0,4.841,-1.432,8.304,.273,3.477,0xd0bb98,M.STUCCO)
- pane(f,-3.287,7.997,.274,4.722,5,iron,56,l,-2.932,3.202,.043)
- door(f,-3.025,-2.841,2.363,3.197,dark,l,180,true,16)
- let front=f.sub(3.967,0)
- front.box(0,2.392,-.184,6.638,4.765,.379,wall,M.STUCCO)
- front.box(0,.738,.021,6.771,1.219,.033,0xb09f84,M.STONE)
- sign(front,-.047,3.756,.027,5.87,1.057,'west elm',0x1d2223,'Sans',520,1,false,true)
- for(let x of [-1.791,-.542,.644,1.806])barnLamp(front,x,4.407,.038,l,0xa89b7e)
- for(let i=0;i<12;i++){
-  let a=e.sub(e.len/2-2.229-4.458*i,0)
-  if(i===0){
-   pane(a,-1.019,2.359,.217,4.732,2,dark,56,l,-2.478,3.033)
-  }else if(i===6||i===10){
-   let s=reveal(a,0,3.853,.169,4.706,1.115,wall,M.STUCCO)
-   s.front(0,2.522,-.021,3.877,4.631,0x493c2d,M.PLANK)
-   door(s,.415,0,2.12,3.416,dark,l,i===6?'500':'510',true,23,true)
-   pane(s,-1.289,1.12,.369,3.388,1,dark,M.WINDOW,l,.015,2.339,.054)
-   pane(s,0,3.801,3.473,4.699,3,dark,M.WINDOW,l)
-   canopy(a,0,3.809,3.888,0,.697,0x494337,l,.123)
-  }else if(i===3||i===9||i===11){
-   a.box(0,2.403,-.13,4.463,4.804,.296,wall,M.STUCCO)
-   a.box(0,.61,.018,4.462,.936,.104,0xa8967d,M.STONE)
-   if(i===3)sign(a,0,3.091,.074,3.366,.725,'west elm',iron,'Sans',506,1,false,true)
-   if(i===9)for(let k=-9;k<=9;k++)a.front(0,1.786+.042*k,.066,2.588,.031,0x625749,M.METAL)
-  }else {
-   let s=reveal(a,0,3.786,.293,4.717,.542,wall,M.STONE)
-   pane(s,0,3.781,.37,4.663,i<6?2:3,dark,i<6?56:23,l,.006,3.102,.05,i<6?0xd0c5b0:0xabacaa)
-   a.box(0,.237,-.177,4.063,.232,.459,0x8e7d66,M.STONE)
-   if(l&&i<6){
-    // A linen shade, side table and floor vase in the shop windows.
-    let X=i%2?.884:-.906
-    s.pole(X,.216,.421,1.993,.016,0xb98149,M.METAL)
-    s.pole(X,.216,1.872,.546,.357,0xffeacc,M.FABRIC,.274,13)
-    s.pole(-X,.201,.372,.65,.176,0x814a2c,M.PLANK,.249,10)
-    s.pole(-X,.201,1.006,.048,.377,0xd6af6b,M.PLANK,.377,12)
-    s.ball(-X,1.268,.202,.179,0x899a99,M.CHROME,.262,.173,10)
-   }
-  }
-  a.box(-1.996,2.47,-.153,.611,4.929,.571,wall,M.STUCCO)
-  a.box(-1.996,.419,-.138,.682,.616,.643,0xab9a7c,M.STONE)
-  a.box(-1.996,4.584,-.15,.736,.195,.673,trim,M.STONE)
-  if(l&&i%2)barnLamp(a,1.851,4.341,.088,l,0x574c3f)
- }
- for(let x of [-6.859,-3.226,.547]){
-  let v=f.sub(x,-.331)
-  v.box(0,2.462,0,.919,4.81,.908,wall,M.STUCCO)
-  for(let [y,h,d] of [[.485,.74,1.04],[.936,.111,1.102],[4.139,.108,1.071],[4.299,.176,1.173],[4.559,.444,1.264]])v.box(0,y,0,d,h,d,wall,M.STONE)
- }
-}
 function macs(b,rec,l){
  let sand=0xd5bf97,blue=0x579794,tomato=0x8e3026
  shell(b,rec,l,sand,M.STUCCO,'E')
