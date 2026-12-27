@@ -320,6 +320,28 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   lateral=normalize(lateral)*sign(dot(lateral,dfdx(p))*dfdx(st.x)+dot(lateral,dfdy(p))*dfdy(st.x));
   float3 downhill=normalize(float3(n.x,0,n.z)-n*dot(n.xz,n.xz));
   n=normalize(n+clear*(lateral*sin(2*pi*u)*.714f+downhill*seam*.116f));
+ }else if((m==2||m==4)&&uv.x< -3000.f){
+  // The rubber track, synthetic grass and painted courts have their own
+  // binder and fibre response, independent of potholes and lawn straw.
+  float2 band=turn(p.xz-float2(-256.924395f,1286.91408f),float2(-.02616069f,.99965775f));
+  float2 soccer=turn(p.xz-float2(-481.80975f,1045.9491f),float2(-.17141296f,.98519927f));
+  float2 q=abs(band.y)<83.f?band:soccer;
+  float2 s=p.xz*3.91f;
+  float tone=noise(q*.143f);
+  float detail=1.f-smoothstep(.008f,.082f,length(fwidth(s))*.25f);
+  float grit=noise(s*24.f)-.5f;
+  if(m==4){
+   float x=q.x*.687171f;
+   float rib=.55f*sin(x)+.45f*sin(x*2.f+.66f);
+   float pile=noise(q*float2(13.1f,89.9f));
+   float brush=.5f+rib*.5f;
+   base*=mix(float3(.859f,.936f,.834f),float3(1.059f,1.047f,.973f),brush);
+   base*=.949f+tone*.091f+detail*((pile-.5f)*.247f+grit*.44f);
+   base+=float3(.008f,.007f,.006f)*(noise(q*.495f)-.45f);
+  }else{
+   base*=.919f+.098f*tone+.065f*noise(q*.87f)+detail*grit*.351f;
+  }
+  n=normalize(n+float3(grit,0,noise(s*17.f)-.5f)*detail*(m==4?.31f:.153f));
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
   base*=tex*1.257f;
@@ -563,6 +585,32 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    float scatter=.192f+grain*.276f;
    ripple+=float2(grain,hash(floor(seeds.yx))-.5f)*.069f;
    base+=float3(.796f,.851f,.748f)*(scatter+noise(p.xz*67.f)*.115f);
+  }
+  else if(p.x< -390.f&&p.x> -437.f&&p.z>1136.f&&p.z<1188.f){
+   // Outdoor pool. Trace through the disturbed water to a painted tile
+   // bed and attenuate the markings in the deeper diving well.
+   float2 axis=float2(-.18223956f,.98325416f);
+   float2 q=turn(p.xz-float2(-413.21123f,1162.11352f),axis);
+   float depth=1.741f+1.828f*(1.f-smoothstep(-13.2f,-8.2f,q.x));
+   ripple*=.713f;
+   ripple+=float2(.021f*sin(p.z*11.f-t*1.47f),.017f*sin(4.f*st.x+2.f*t));
+   float3 a=refract(normalize(p-f.eyeTime.xyz),normalize(float3(ripple.x,1.f,ripple.y)),.7502f);
+   float2 floorP=q+turn(a.xz,axis)*(depth/max(.064f,-a.y));
+   float panel=abs(fract(floorP.x/2.22f)-.5f)*2.22f;
+   float mark=1.f-smoothstep(.092f,.148f,panel);
+   mark*=1.f-smoothstep(9.54f,9.66f,abs(floorP.y));
+   mark=max(mark,(1.f-smoothstep(.061f,.154f,abs(abs(floorP.y)-9.6f)))*(1.f-smoothstep(.355f,.445f,panel)));
+   float2 tiles=abs(fract(floorP*4.923f)-.5f);
+   float lines=smoothstep(.43f,.493f,max(tiles.x,tiles.y));
+   float wave=.436f*sin(floorP.x*13.34f+t*1.47f+2.899f*r);
+   float rip=sin(floorP.y*17.942f+t*.954f+wave*2.41f)+cos(floorP.x*10.363f+1.33f*t+wave);
+   float caustic=pow(max(0.f,1.f-abs(rip)*1.721f),2.3f);
+   float3 ceramic=mix(float3(.356f,.778f,.794f),float3(.014f,.132f,.173f),mark)*(1.f-.116f*lines+.25f*caustic);
+   float side=max(abs(floorP.x)-17.762f,abs(floorP.y)-11.423f);
+   float fog=1.f-exp(-.255f*depth/(-a.y));
+   base=mix(ceramic,float3(.025f,.38f,.506f),fog);
+   base=mix(base,float3(.19f,.615f,.632f),smoothstep(-.039f,.073f,side));
+   r=.478f+.127f*r;
   }
   n=normalize(n+float3(ripple.x,0,ripple.y));
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);

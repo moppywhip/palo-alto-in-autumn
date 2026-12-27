@@ -1,3 +1,4 @@
+import {peeryCenter} from './peery.js'
 import {haymarket} from './haymarket.js'
 import {performingArts} from './palyArts.js'
 import {mediaArts} from './mediaArts.js'
@@ -27,6 +28,8 @@ function academicWindows(t,X,Y,width,level,arched=false){
 }
 export function school(b,record,level){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(id===900001||id===65282)return
+ if(id===65380)return peeryCenter(b,level)
  if(id===63582)return mediaArts(b,level)
  if(academic.has(id))return academics(id,b,level)
  if(id===59415)return haymarket(b,level)

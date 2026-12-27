@@ -1,8 +1,10 @@
+import {peeryFootprint,peeryGrade} from './peery.js'
+import {sportHeight} from './sport.js'
 import {hayWalls,hayHeight} from './haymarket.js'
 import {pacWalls} from './palyArts.js'
 import {mediaWalls} from './mediaArts.js'
 import {oneHundred,academic,academics} from './palyClass.js'
-import {campus} from './schoolFrame.js'
+import {campus,onCampus} from './schoolFrame.js'
 import {mallBuildings,villageWalls,villagePolygon,prepareVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
 import {creameryWalls} from './fountain.js'
@@ -64,6 +66,8 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===900001||id===65282)continue
+   if(id===65380){peeryFootprint(this);continue}
    if(id===63582){mediaWalls(this);continue}
    if(academic.has(id)){academics(id,null,0,this);continue}
    if(id===59415){hayWalls(this);continue}
@@ -184,7 +188,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
@@ -206,7 +210,18 @@ export class Grounds{
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
-  if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
+  if(x< -199&&x>-543&&z>max(778,1049+x*.664)&&z<1394){
+   const [u,v]=onCampus(x,z)
+   if(u>206&&u<387&&v< -188)return 'Viking Stadium'
+   if(u>224&&u<424&&v< -19&&v> -140)return u>356?'Paly Softball':'Paly Baseball'
+   if(u>154&&v< -3&&v>-141&&u<236)return v> -86&&v< -48&&u>171&&u<224?'Paly Pool':'Peery Family Center'
+   if(u>161&&u<288&&v> -4&&v<54)return u>235||v>37?'Paly Tennis':'Paly Courts'
+   if(u>39&&u<153&&v>-13&&v<52)return 'Paly Soccer Field'
+   if(u> -45&&u<20&&v< -38&&v> -101)return u> -9?'Paly Quad':'Haymarket Theatre'
+   if(u> -153&&u< -90&&v< -28&&v> -99)return 'Performing Arts Center'
+   if(u> -105&&u< -60&&v< -105&&v> -163)return 'Media Arts Center'
+   return 'Palo Alto High School'
+  }
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
   if(x>8.201&&x<34.914&&z>11.23&&z<41.86)return 'Lytton Plaza'

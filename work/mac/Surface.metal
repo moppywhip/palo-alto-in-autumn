@@ -19,6 +19,13 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  bool wood=m==12||m==6||m==7,soil=m==44;
  float dist=length(eye-p);
  if(!(paving||road||grass||bark||wood||soil||m==1)||dist>69.f)return 0.f;
+ if((grass||road)&&st.x< -3000.f){
+  Coating b=scanMaterial(scans,arm,grass?6:0,p.xz*(grass?.787f:1.763f));
+  float fade=1.f-smoothstep(9.f,43.f,dist);
+  rgb*=mix(float3(1),b.rgb,fade*(grass?.339f:.413f));
+  n=normalize(n+float3(b.slope.x,0,-b.slope.y)*fade*(grass?.741f:.664f));
+  return grass?.67f+.13f*b.rough:.558f+.16f*b.rough;
+ }
  bool flat=abs(n.y)>.796f;
  int k=road?1:paving?(flat?2:9):m==10?4:m==11?5:wood?7:soil?8:grass?3:0;
  float2 side=float2(n.z,-n.x);

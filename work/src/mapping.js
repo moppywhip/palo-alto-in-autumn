@@ -30,7 +30,7 @@ export function baseMap(ctx,data){
   ctx.stroke()
  }
  for(let [kind,...rings]of data.s){
-  ctx.fillStyle=['#e6e6ce','#fffdf5','#f1ecdd','#f2e5ce','#edc5a6','#e4e0d5','#e9e4d9','#becfaa','#b9d2b9','#e9c0a2','#d6d3c3','#f0e3d2','#c8d8b6'][kind]
+  ctx.fillStyle=['#e6e6ce','#fffdf5','#f1ecdd','#f2e5ce','#edc5a6','#e4e0d5','#e9e4d9','#becfaa','#b9d2b9','#e9c0a2','#d6d3c3','#f0e3d2','#c8d8b6','#a0c18d','#cf997f','#b3baa7','#9cbda3','#82c2c5','#e3b494'][kind]
   ctx.beginPath();rings.forEach(poly);ctx.fill('evenodd')
  }
  ctx.fillStyle='#b3cba180';ctx.fillRect(179,429,155,65)
