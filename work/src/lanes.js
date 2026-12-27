@@ -50,7 +50,11 @@ import {vinoLocale,vinoBarriers,vinoDine} from './laneVino.js'
 import {kiplingSouth,kiplingSouthBlocks} from './laneUphamSouth.js'
 import {coletteBlock,coletteBarriers,coletteDine} from './laneColette.js'
 import {formerGuild,guildWalls} from './laneGuild.js'
+import {wingLytton,wingBlocks} from './laneWing.js'
+import {firstBank,firstBarriers} from './laneFirst.js'
 export const lanes={
+ ...firstBank,
+ ...wingLytton,
  ...formerGuild,
  ...coletteBlock,
  ...kiplingSouth,
@@ -111,7 +115,7 @@ export function laneWalls(g,r){
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return tinneyBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return tinneyBlocks(g,r)||firstBarriers(g,r)||wingBlocks(g,r)||guildWalls(g,r)||coletteBarriers(g,r)||kiplingSouthBlocks(g,r)||vinoBarriers(g,r)||kiplingNorthBlocks(g,r)||raceBarriers(g,r)||lyttonHouseBlocks(g,r)||duoBlocks(g,r)||lytton369Barriers(g,r)||grocerBarrier(g,r)||twinBarriers(g,r)||amexBarrier(g,r)||matchaBarriers(g,r)||floristBarrier(g,r)||northCornerBlocks(g,r)||financeBlocks(g,r)||oldWaverleyBarriers(g,r)||cornerBlocks(g,r)||northBlocks(g,r)||macarenaWalls(g,r)||forestBlocks(g,r)||chateauBlocks(g,r)||rotundaBlocks(g,r)||waverleyWalls(g,r)||postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)

@@ -11,6 +11,13 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // Wing's red planters, parking aisle and the two Cowper bank arches.
+ [470.926,-134.163,504.098,-134.163],
+ [504.098,-134.163,504.098,-72],
+ [473.406,-109.092,504.098,-109.092],
+ [487.201,-134.163,487.201,-131.891],
+ [501.674,-92.619,504.061,-92.619],
+ [501.679,-75.957,504.089,-75.957],
  // Both sides of Cowper by the hospital, bistro seating and cottage porches.
  [473,-149.372,505,-149.372],
  [504.816,-191,504.816,-148.86],

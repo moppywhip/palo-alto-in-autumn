@@ -90,7 +90,26 @@ export function kiplingCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.119,W-.033,.091)
  }
 }
+// Angled parking off Cowper between 480 Lytton and First Citizens.
+// The striped aisle and the adjacent accessible stall stay open.
+const angled=[
+ [479.811,-113.879,-1.069,2,0x636d72,.141],
+ [482.834,-113.971,-1.083+pi,0,0xe9ebe8,.141],
+ [494.188,-113.885,-1.092,1,0x777166,.141],
+ [500.127,-113.904,-1.099,2,0xededea,.141],
+ [477.084,-104.562,.991,1,0xd5d2cf,.141],
+ [480.008,-104.368,1.014,4,0x333539,.141],
+ [488.836,-104.436,1.011+pi,0,0x8f4245,.141],
+ [491.934,-104.308,.973,1,0xb5b3af,.141],
+ [497.747,-104.45,1.019,2,0x485e66,.141]
+]
+export function wingCars(g){
+ for(let [x,z,a,k] of angled){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.12,W-.03,.093)
+ }
+}
 export function laneCars(){
- return [...atBryant,...floristRow,...storeBays,...officeBays,...byKipling]
+ return [...atBryant,...floristRow,...storeBays,...officeBays,...byKipling,...angled]
 }
 
