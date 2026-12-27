@@ -33,7 +33,8 @@ import {lyttonNorth,lyttonTables,lyttonFoot,lyttonGrade} from './westLytton.js'
 import {carsQ,heightQ} from './westLotQ.js'
 import {south130,seats130,measure130} from './west130.js'
 import {homesQ,measureQ,stairGrade} from './westAbitare.js'
-export const westShops={...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {highRow,highGuests,measureHigh} from './westHigh400.js'
+export const westShops={...highRow,...homesQ,...south130,...lyttonNorth,...gateway101,...garageR,...alongHamilton,...vandervoort,...high550,...corner575,...industrial,...machineFront,...mosher,...bigBrick,...hamiltonFront,...homerHouses,...southHigh,...emersonStudios,...serviceCourts,...clinicRow,...southOffices,...almaHomes,...hardware,...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  steelWalls(g)
  machineWalls(g)
@@ -58,6 +59,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ highGuests(dine,stand)
  seats130(dine,stand)
  lyttonTables(dine,stand)
  gatewaySeats(dine,stand)
@@ -82,7 +84,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(measureQ(g,r)||measure130(g,r)||lyttonFoot(g,r)||gatewayFoot(g,r)||Rwalls(g,r)||footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
+ if(measureHigh(g,r)||measureQ(g,r)||measure130(g,r)||lyttonFoot(g,r)||gatewayFoot(g,r)||Rwalls(g,r)||footprint115(g,r)||footprintV(g,r)||footprint550(g,r)||footprint575(g,r)||steelFoot(g,r)||plazaFoot(g,r)||highCourtFoot(g,r)||clinicLine(g,r)||hardwareWalls(g,r)||officeWalls(g,r)||apartmentWalls(g,r))return true
  if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true

@@ -38,6 +38,9 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['From corner sculptures to the hall',-78.471,-133.728,-78.471,-70.838],
+ ['Lytton along 180',-89.332,-133.728,-45.476,-133.728],
+ ['North side of High / Emerson lot',-78.471,-70.838,-42.338,-70.838],
  ['South edge of Lytton past 130',-163,-134.441,-91.161,-134.441],
  ['130 main lobby',-124.921,-134.441,-124.921,-128.658],
  ['130 and Abitare along Alma',-163.038,-133,-163.038,-55.08],
