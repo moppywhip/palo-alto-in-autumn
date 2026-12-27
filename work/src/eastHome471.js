@@ -251,7 +251,7 @@ function workroom(f,l,w,d,p,t,garage){
  if(garage){
   overheadPanels(f,l,5.061,2.127,cream,true,6)
   for(let s of pair)sconce(f,s*2.859,2.037,.127,l)
-  f.flat(0,.137,4.891,6.687,9.713,apron,M.CONCRETE)
+  f.flat(0,.139,4.891,6.687,9.713,apron,M.CONCRETE)
  }else{
   for(let x of [-2.228,-.663,1.009])highSash(f,l,x,1.396,1.331,1.346,1,cream,0x918e81,.11,.371)
   f.box(2.501,1.182,.073,1.071,2.086,.131,paper,M.PLANK)
@@ -265,4 +265,3 @@ function workroom(f,l,w,d,p,t,garage){
 function garage471(b,r,l,nav){if(!nav)workroom(new Frame(b,461.239,663.687,.021),l,6.749,7.312,2.489,3.746,true)}
 function studio471(b,r,l,nav){if(!nav)workroom(new Frame(b,468.841,671.611,-.064),l,7.042,7.376,2.425,3.676,false)}
 export const addisonBungalow={50749:blueBungalow,50747:garage471,64563:studio471}
-

@@ -155,7 +155,8 @@ function oldGround(q,l){
  q.flat(-9.201,.141,-4.906,6.072,14.054,0xa59983,M.CONCRETE)
  q.flat(-8.963,.146,-4.931,1.332,13.981,slab,M.AGGREGATE)
  q.flat(-10.148,.148,.95,4.034,1.276,slab,M.AGGREGATE)
- q.flat(-10.27,.149,-10.811,4.287,1.767,slab,M.AGGREGATE)
+ // The west edge of the Hamilton apron meets this driveway at 533.653.
+ // The remainder of the concrete landing belongs to 512 Hamilton.
  if(l){
   for(let i=0;i<6;i++)q.flat(-9.649,.152,-9.512+i*1.841,5.261,.017,0x938977,M.CONCRETE)
   for(let i=0;i<2;i++)q.flat(-7.969-i*2.067,.153,-4.678,.021,11.037,0x978974,M.CONCRETE)

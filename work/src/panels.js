@@ -2,6 +2,7 @@
 // Depth alone cannot order those surfaces as the viewpoint changes.
 // Give the applied face a small physical reveal once, in building space.
 // Do not change the silhouette of an adjacent, non-overlapping panel.
+import {flatPanel} from './flatPanels.js'
 const {abs,min,max,floor}=Math
 const tolerance=.000165,search=.006,reveal=.000663
 
@@ -28,7 +29,7 @@ function finish(m){
  return 0
 }
 export function separatePanels(b){
- const v=b.v,i=b.i,n=b.n,stacks=new Map(),pushes=new Map()
+ const v=b.v,i=b.i,n=b.n,stacks=new Map(),flat=new Map(),pushes=new Map()
  // Preserve the separation of any previously ordered detail on the
  // face, even a lip lying less than one reveal above the base.
  const follow=(back,front,gap)=>{
@@ -42,7 +43,11 @@ export function separatePanels(b){
   const k=i[z],j=k*5,c=k*4
   if(i[z+1]!==k+1||i[z+2]!==k+2||i[z+3]!==k||i[z+4]!==k+2||i[z+5]!==k+3)continue
   z+=3
-  if(n[c+1]||n[c+3]===78||v[j+4]>2048&&abs(v[j+3])>2048)continue
+  if(n[c+3]===78||v[j+4]>2048&&abs(v[j+3])>2048)continue
+  if(n[c+1]){
+   flatPanel(b,k,flat,follow)
+   continue
+  }
   if(v[j]!==v[j+15]||v[j+2]!==v[j+17]||v[j+5]!==v[j+10]||v[j+7]!==v[j+12])continue
   const a0=v[j+1],a1=v[j+6],b0=v[j+16],b1=v[j+11]
   if(a0>b0||a1>b1)continue
@@ -104,19 +109,20 @@ export function separatePanels(b){
   offsets.set(k,d)
   pending.push(k)
  }
- for(let links of pushes.values())for(let {front,gap} of links)if(!gap)lift(front,reveal)
+ const spacing=k=>n[k*4+1]?.000221:reveal
+ for(let links of pushes.values())for(let {front,gap} of links)if(!gap)lift(front,spacing(front))
  for(let k of pending){
   const links=pushes.get(k)
   if(!links)continue
   for(let {front,gap} of links){
    const same=n[4*k]===n[4*front]&&n[4*k+2]===n[4*front+2]
-   if(same)lift(front,offsets.get(k)-gap+reveal)
+   if(same)lift(front,offsets.get(k)-gap+spacing(front))
   }
  }
  for(let [k,offset] of offsets){
   const d=offset/126
-  const dx=n[k*4]*d,dz=n[k*4+2]*d
-  for(let j=k*5;j<k*5+20;j+=5){v[j]+=dx;v[j+2]+=dz}
+  const dx=n[k*4]*d,dy=n[k*4+1]*d,dz=n[k*4+2]*d
+  for(let j=k*5;j<k*5+20;j+=5){v[j]+=dx;v[j+1]+=dy;v[j+2]+=dz}
  }
  return offsets.size
 }

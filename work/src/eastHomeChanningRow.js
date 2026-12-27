@@ -495,7 +495,7 @@ function northPaths(q,l,nav,id){
  // The openings to the north courtyard pass between three of the
  // surveyed maples. Keep a clear band around the rear of 837 Cowper.
  if(id===55906)q.flat(539.737,.137,523.157,37.963,1.136,concrete,M.AGGREGATE)
- if(id===55912)q.flat(577.263,.14,522.968,37.426,1.389,concrete,M.AGGREGATE)
+ if(id===55912)q.flat(577.263,.142,522.968,37.426,1.389,concrete,M.AGGREGATE)
  if(id===55911)q.flat(577.819,.136,509.958,1.573,25.716,sand,M.AGGREGATE)
  for(let u of id===55906?[548.022]:id===55912?[568.92,582.782]:[])q.flat(u,.144,523.328,.036,.938,shale,M.CONCRETE)
  if(!l)return
@@ -527,4 +527,3 @@ function channingGroup(b,r,l,nav){
  }
 }
 export const channingRow=Object.fromEntries(layouts.map(([id])=>[id,channingGroup]))
-

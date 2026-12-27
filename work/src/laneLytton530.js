@@ -241,7 +241,7 @@ function entrance(q,l,g){
  deckSlab(q,frontEnd,-131.641,rampX,-129.672)
  deckSlab(q,frontEnd,-129.672,538.124,westEnd)
  deckSlab(q,525.634,westEnd,529.604,-99.322)
- deckSlab(q,529.608,westEnd,531.93,-98.791)
+ deckSlab(q,529.608,westEnd,531.93,-99.324)
  if(l){
   for(let j=0;j<7;j++)q.flat(524.62+j*2.032,deck+.008,-125.243,.016,4.848,mortar,M.CONCRETE)
   for(let j=0;j<3;j++)q.flat(530.847,deck+.012,-127.158+2.036*j,12.335,.017,mortar,M.CONCRETE)
@@ -380,4 +380,3 @@ export function annexWalls(g,r){
  g.rect(f,588.016,-123.118,.498,.504)
  return true
 }
-

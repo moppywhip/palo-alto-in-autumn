@@ -62,7 +62,7 @@ function pavilion(b,l,j){
  let [a,x]=canopies[j]
  const f=patio(b,j),L=x-a,N=j?7:4,T=j?2.704:2.942
  let r=rng(1776+11*j)
- f.box(0,-.085,0,L,.162,d,ash,M.PLANK)
+ f.box(0,-.083,0,L,.162,d,ash,M.PLANK)
  if(l){
   let n=Math.floor(L/.213)
   for(let i=0;i<n;i++)f.box(((i+.5)/n-.5)*L,-.007,0,L/n-.006,.024,d,tint(walnut,r.b(.8,1.04)),M.MAPLE)
@@ -168,4 +168,3 @@ export function patios271(b,_,l){
  if(l)curbSeats(b,(q,id)=>diningTable(q,l,id,false,false,id<5?hummus:brunch), (p,id,s,k)=>painted(p,l,id,s,k))
  for(let i of [0,1])pavilion(b,l,i)
 }
-

@@ -315,7 +315,7 @@ function tarlton(b,r,l){
  })
  let v=new Frame(b,-161.781,652.923)
  v.flat(0,.115,.118,4.327,21.628,0xb8b2a8,M.CONCRETE)
- v.flat(-.921,.114,-15.449,2.919,13.261,0xbcb5ad,M.CONCRETE)
+ v.flat(-.921,.116,-15.449,2.919,13.261,0xbcb5ad,M.CONCRETE)
  if(l){
   v.box(.839,.217,-4.77,1.341,.173,2.678,0x84725d,M.CONCRETE)
   v.box(.839,.311,-4.77,1.264,.048,2.599,0x60533c,M.SOIL)
@@ -334,4 +334,3 @@ export function officeWalls(g,r){
  return false
 }
 export function officeGuests(dine,stand){dine(new Frame(null,-145.657,572.419,pi,.137),33)}
-

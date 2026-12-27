@@ -56,6 +56,24 @@ for(let z of [-850,-.009,1413.68])for(let a=0;a<6.2;a+=.151){
  checked++
 }
 
+// A tread over a block, an inlaid stripe above it, and a second
+// tread touching at one edge. Their plan bounds can overlap at yaw.
+for(let a=0;a<6.23;a+=.083){
+ const b=new Batch(),q=new Frame(b,578.834,1204.531,a)
+ q.flat(0,1.371,0,1,5,0x5d4723,M.BRICKWALK)
+ q.flat(0,1.371,0,4,5,0xa0947c,M.STONE)
+ q.flat(0,1.37116,0,.092,4,0x6c5e49,M.METAL)
+ q.flat(1,1.371,0,1,5,0xa0947c,M.STONE)
+ q.flat(.57,1.371,0,.13,4,0xa0947c,M.STONE)
+ const before=b.v.slice()
+ assert.equal(separatePanels(b),2)
+ assert(b.v[1]>1.37119&&b.v[1]<1.37124)
+ assert.equal(b.v[21],before[21])
+ assert(b.v[41]>b.v[1]+.00018)
+ assert.deepEqual(b.v.slice(60),before.slice(60))
+ assert.equal(separatePanels(b),0)
+ checked++
+}
 let w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 w.batch.growth=[]
 // Axis, plane, tangent, height, expected surface closer to the viewer.

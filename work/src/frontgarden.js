@@ -152,7 +152,7 @@ function path(f,spec,o,r,l){
  for(let i=0;i<pts.length;i+=2){
   let x=pts[i],z=pts[i+1],a=max(0,i-2),b=min(pts.length-2,i+2)
   let dir=atan2(pts[b]-pts[a],pts[b+1]-pts[a+1])
-  let point=s=>f.p(x+cos(dir)*w*.5*s,.142,z-sin(dir)*w*.5*s)
+  let point=s=>f.p(x+cos(dir)*w*.5*s,brick?.143:.142,z-sin(dir)*w*.5*s)
   let row=[point(-1),point(1)]
   if(prev){
    let d=hypot(pts[i]-pts[i-2],pts[i+1]-pts[i-1])

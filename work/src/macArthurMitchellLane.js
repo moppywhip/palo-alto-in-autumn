@@ -100,7 +100,7 @@ function pavement(b,_,l){
  curb(b,apron.slice(5,9),concrete,.144)
  curb(b,apron.slice(11),concrete,.153)
  curb(b,shared,concrete,.142,([x,z])=>z< -192?.142:top)
- striped(nearFrame(b,-5.776,.056),2.223,5.744,8,0xdab242)
+ striped(nearFrame(b,-5.776,.056),2.223,5.744,8,0xdab242,.1316)
  paint(b,[[-304.134,-184.515],[-304.47,-177.403],[-302.546,-177.039],[-299.958,-177.234]],0xebc646,.122)
  paint(b,[[-292.453,-177.399],[-290.332,-178.867],[-289.368,-181.279]],cream,.107)
  const e=new Frame(b,-301.456,-177.131,pi-.084,walk)
