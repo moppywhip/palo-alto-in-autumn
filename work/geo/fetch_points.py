@@ -13,7 +13,7 @@ extra=Path('build/scan')
 original=survey/'scan'
 valid=re.compile(r'\d+-\d+-\d+-\d+')
 estimate='estimate' in sys.argv
-bounds=box(-644,-404,957,1522)
+bounds=box(-716,-1025,1100,-345) if '--creek' in sys.argv else box(-644,-404,957,1522)
 project=pyproj.Transformer.from_crs(3857,2227,always_xy=True)
 def read_tile(name,folder):
     if name!='ept.json':

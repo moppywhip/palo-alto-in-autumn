@@ -31,15 +31,63 @@ function shoot(b,p,q,w,roll,c,ao,k,detailed){
   last=h
  }
 }
-export function sequoia(seed,lod){
+// El Palo Alto has a 90 inch bole and a surprisingly narrow crown.
+// Its 14 model units are stretched over 33.78 m. Shape the bark here
+// before applying the measured lean, so seams, scars and the water
+// pipe follow exactly the same deformation as the central leader.
+function sentinel(b,lod,core,rad,bark,seed){
+ const levels=[-.29,.016,.052,.121,.224,.356,.56,.852,1.15,1.62,2.07,2.468,3.38,4.22,5.44,6.731,7.85,9.11,10.53,11.61,12.174,12.97,13.65,14]
+ const n=[23,58,160][lod]
+ const R=rng(seed+39)
+ const split=(a,y)=>sin(a*7+y*.311)*.031+cos(a*3-.628)*.036+sin(a*18+y*.741)*.012
+ const edge=(a,y,r)=>add(core(y),circle(a,rad(y)*(1+split(a,y))+r,0))
+ const fissure=(a,y)=>split(a,y)+.024*sin(a*29-y*.713+sin(a*10))+.011*cos(a*67+sin(y*1.7+a*2))
+ const point=(a,y)=>add(core(y),circle(a,rad(y)*(1+fissure(a,y)),0))
+ b.space((n+1)*levels.length,n*6*(levels.length-1))
+ let height=0,prev=levels[0]
+ for(let y of levels){
+  height+=(y-prev)*2.4;prev=y
+  for(let i=0;i<=n;i++){
+   const a=TAU*i/n,P=point(a,y)
+   const perp=normal(sub(point(a,y+.012),point(a,y-.012)),sub(point(a+.018,y),point(a-.018,y)))
+   const c=tint(bark,.907+.128*sin(a*19)+.063*cos(a*53)+.111*cos(a*12-.34*y))
+   const j=b.vert(P,perp,c,M.BARK,i/n*5.24,height/1.753+.048*sin(9*a),clamp(.78+.166*y,.503,1))
+   if(y!==levels[0]&&i){b.idx(j-n-2,j-1,j);b.idx(j-n-2,j,j-n-1)}
+  }
+ }
+ if(!lod)return
+ for(let i=0;i<17;i++){
+  const a=(i+R()*.47)*TAU/17,tip=R.b(.73,2.654)
+  const root=[edge(a,-.12,R.b(.233,.511)),edge(a+.012,.083,.037),edge(a-.014,.241,-.034),edge(a-.031,tip*.59,-.041),edge(a+.013,tip,-.102)]
+  limb(b,root,[.261,.176,.151,.127,.078],tint(bark,R.b(.723,1.217)),M.BARK,lod===2?10:6,R,.154)
+ }
+ for(let k=0;k<43;k++){
+  const a=k*2.399,y=R.b(.564,7.638),r=R.b(.051,.157)
+  const y0=y+R.b(-.038,.084)
+  const q=edge(a,y0,R.b(.013,.271)),c=tint(bark,R.b(.62,.91))
+  b.tube(edge(a,y,-r*1.2),q,r*1.32,r*.72,c,M.BARK,8,true)
+  if(lod===2)b.tube(q,add(q,circle(a,.011,.004)),r*.551,r*.564,tint(0xb08765,R.b(.71,1.096)),M.PLANK,8,true)
+ }
+ // Offset the riser slightly as it clears the lower burls.
+ if(lod===2){
+  let a=.952
+  for(let j=0;j<59;j++){
+   const at=k=>edge(a+.136*sin(k*.247),.209*k,.078)
+   b.tube(at(j),at(j+1),.019,.019,0x60584a,M.METAL,6)
+   if(j%3===2)b.tube(at(j),at(j+.109),.037,.037,0x97866d,M.METAL,7)
+  }
+ }
+}
+export function sequoia(seed,lod,elder=false){
  const b=new Batch(9216),r=rng(239*seed)
  const phi=r()*TAU,sway=r.b(.12,.62),W=r.b(.34,.416)
  const core=h=>circle(phi+.16*sin(.69*h),sway*h/14+.074*sin(.717*h),h)
- const radius=h=>W*(1.053-.0687*h+.618*Math.exp(-2.803*h)+.117*Math.exp(-h*.431))
+ const radius=elder?h=>.029+1.105*Math.pow(clamp(1-Math.pow(max(h,0)/14,1.37)),.825)+.225*Math.exp(-5*max(h,0)):h=>W*(1.053-.0687*h+.618*Math.exp(-2.803*h)+.117*Math.exp(-h*.431))
  const path=[.016,.121,.298,.537,.943,1.766,2.552,3.882,5.36,7.63,9.218,11.534,13.012,13.772,14]
- const bark=r.pick([0x7c503a,0x80553e,0x77513c,0x8d5c41])
- limb(b,path.map(core),path.map(radius),bark,M.BARK,[7,11,19][lod],rng(seed+14),.111)
- if(lod){
+ const bark=elder?0x734635:r.pick([0x7c503a,0x80553e,0x77513c,0x8d5c41])
+ if(elder)sentinel(b,lod,core,radius,bark,seed)
+ else limb(b,path.map(core),path.map(radius),bark,M.BARK,[7,11,19][lod],rng(seed+14),.111)
+ if(!elder&&lod){
   // Tapered buttress flutes and the scars of shed branches.
   for(let k=0;k<13;k++){
    const s=rng(seed+k*113),a=TAU*(k+s()*.619)/13
@@ -55,14 +103,15 @@ export function sequoia(seed,lod){
   }
  }
  let tips=[]
- const high=r.b(4.262,5.391)
- const count=56+round(r.b(0,14))
+ const high=elder?3.751:r.b(4.262,5.391)
+ const count=(elder?91:56)+round(r.b(0,14))
  for(let k=0;k<count;k++){
   const s=rng(seed*7654+137*k)
   const m=(k+.667)/count
   let y=mix(high,13.841,m)+.174*sin(m*57.891),a=phi+k*2.3999+s.b(-.209,.314)
   let split=.79+.21*cos(m*36.73+sin(11*m)+phi)
   let pitch=m*.516+s.b(-.167,.147),len=(5.99*Math.pow(1-m,.719)*s.b(.605,1.095)+.216)*mix(split,1,.546)
+  if(elder)len*=.769+.36*m+.219*sin(13*m)
   if(k%9===1||k%11===3)len*=.61
   let sag=s.b(.051,.199),arch=s.b(.014,.11),bend=s.b(-.137,.119)
   let radius=(.032+len*.0116)*s.b(.795,1.247)

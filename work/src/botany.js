@@ -57,12 +57,15 @@ export function plant(t,y){
  let [kind,u,v,A,B,C,D]=shape||[k,0,0,0,0,0,0]
  let a=rng(x+z*100),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
  kind=identity(t)
+ // A dedicated mature form avoids scaling a sapling root flare up the trunk.
+ const elder=kind===4&&x===-181.24&&z===-687.64
+ if(elder)variant=3
  if(kind===7)variant=t[9]?.startsWith('Phoenix')?2:t[9]?.startsWith('Trachycarpus')?1:0
  const R=r/6*(kind===0&&!shape?(sw===2?1.116:1.034):1)
  const H=shape?max(h,4.112):max(h,sw?(kind===4?10:7.75):6)
- const stem=shape?clamp(.5*d/(R*boleWidths[kind]),.28,3.65):1
+ const stem=elder?1:shape?clamp(.5*d/(R*boleWidths[kind]),.28,3.65):1
  const root=shape&&Number.isFinite(y)?y-.036:.067
- return [x,z,kind,variant,angle,H/14,R,treeHue(t),d,sw,u*.01,v*.01,stem,root,A*.001,B*.001,C*.001,D*.001]
+ return [x,z,kind,variant,angle,H/14,R,elder?0x3d523a:treeHue(t),d,sw,u*.01,v*.01,stem,root,A*.001,B*.001,C*.001,D*.001]
 }
 
 export const circle=(a,r,y)=>[cos(a)*r,y,sin(a)*r]

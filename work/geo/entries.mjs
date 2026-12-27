@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {entry,finishes} from '../src/houseform.js'
 const entries={}
-for(let b of JSON.parse(readFileSync('geo/world.json')).b){
+for(let b of JSON.parse(readFileSync(process.argv[2]==='-'?0:'geo/world.json')).b){
  if(!b[11]?.[2])continue
  const {f,w,dx,px,cover,width,d,depth,ds,door,drive,top}=entry(null,b,finishes(b))
  if(!door)continue

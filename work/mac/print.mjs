@@ -92,9 +92,9 @@ console.timeEnd('Compile signs')
 // Diffuse light arriving near the ground at 50 cm resolution, paired with
 // short-range contact occlusion evaluated at the native render resolution.
 console.time('Indirect light')
-let ambient=createCanvas(3584,4096),pen=ambient.getContext('2d')
-pen.fillStyle='#f90000';pen.fillRect(0,0,3584,4096)
-pen.setTransform(2,0,0,2,1408,896)
+let ambient=createCanvas(3584,5120),pen=ambient.getContext('2d')
+pen.fillStyle='#f90000';pen.fillRect(0,0,3584,5120)
+pen.setTransform(2,0,0,2,1408,1920)
 pen.strokeStyle='#000';pen.lineCap='round';pen.lineJoin='round'
 const dots=[]
 const lines=[...new Set([...world.nav.caps.values()].flat())]

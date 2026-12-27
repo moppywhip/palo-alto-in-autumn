@@ -12,8 +12,8 @@ export function ovalPosition(x,z){
 }
 export function lapLength(r){return straight*4+2*pi*r}
 // Runners travel toward the home finish, then around the Churchill bend.
-export function aroundTrack(d,r){
- const len=lapLength(r),arc=pi*r,s=straight
+export function aroundTrack(d,r,s=straight){
+ const arc=pi*r,len=4*s+2*arc
  d=((d%len)+len)%len
  if(d<2*s)return [d-s,r,0]
  if((d-=2*s)<arc)return [s+sin(d/r)*r,cos(d/r)*r,-d/r]

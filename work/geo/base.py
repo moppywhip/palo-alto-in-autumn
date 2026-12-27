@@ -21,9 +21,9 @@ def lidar_xy(x,y):
  u,v=p(x,y)
  return u,v+1.04
 def ll(a,b):return p(*trans.transform(a,b))
-def read(n,fields):
+def read(n,fields,bbox=(6076100,1981000,6088100,1993400)):
  r=shapefile.Reader(str((survey if n=='RoadEdge' else src)/(n+'.zip')))
- for sr in r.iterShapeRecords(fields=fields,bbox=[6076100,1981000,6088100,1993400]):
+ for sr in r.iterShapeRecords(fields=fields,bbox=bbox):
   yield [p(*v) for v in sr.shape.points],sr.record
 def fmt(pt):return '('+','.join(str(round(v,1)) for v in pt)+')'
 def save(name,data):

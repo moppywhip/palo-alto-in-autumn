@@ -8,7 +8,12 @@ const installed=new WeakSet()
 const edits=[quad,circle]
 function replace(data,k,key,drop){
  const skip=new Set(),map={},out=[]
- for(let area of edits)for(let i of area[drop]){
+ for(let area of edits)for(let original of area[drop]){
+  let i=original
+  for(let [at,shift]of data.surveyShift?.[k]||[]){
+   if(at>original)break
+   i=original+shift
+  }
   if(i>=data[k].length)throw Error('Street survey needs to be rebaked')
   if(skip.has(i))throw Error('Overlapping street edits in '+k+' at '+i)
   skip.add(i)

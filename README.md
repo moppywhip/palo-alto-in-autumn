@@ -1,6 +1,6 @@
 # Palo Alto in Autumn
 
-Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. The native game runs offline in third person on Apple silicon.
+Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. Head north to the redwood at El Palo Alto Park, cross the footbridge or follow the creek bed. The native game runs offline in third person on Apple silicon.
 
 ## Play on a Mac
 
@@ -13,7 +13,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Switch between third and first person | E |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
-| Choose a destination on the map | Arrow keys, 1–9, 0, L, V or H |
+| Choose a destination on the map | Arrow keys, 1–9, 0, L, V, H, A, C, W or F |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
 | Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
@@ -26,6 +26,10 @@ To start across from 225 Lincoln, press **M**, **L**, then **Space**. Use **9** 
 To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
 For the Homer Avenue shops, press **M**, **H**, then **Space**. Step inside Cassis or take the passage next door into the bakery court. Use **T** to cycle to dusk and see light from the shop windows, strings of bulbs and wall lamps.
+
+For Whole Foods, open the map and choose **F**. Cross Homer and walk through the sliding doors. There are two entrances, a coffee bar, produce, counters and grocery aisles. The checkout lanes are scenery.
+
+To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 
 **Cinema** in Options turns on ray-traced indirect light. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
@@ -56,6 +60,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
 * `work/geo/world.json` uses metres from University and Emerson. Positive X points toward the bay along University and positive Z toward Paly along Emerson.
 * [Block notes](work/references/) describe what comes from photographs or measurements and what was inferred. Survey dates vary. The shops, plantings and buildings can differ from the present street. Residents and traffic are simulated.
 

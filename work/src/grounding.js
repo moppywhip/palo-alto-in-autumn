@@ -49,14 +49,16 @@ import {storeWalls} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
-import {railZone,railWalls,platformGrade,clearRail} from './track.js'
+import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost} from './track.js'
 import {circleFurniture} from './almacircle.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
-export const limits=[-584,-344,884,1453]
+import {Channel} from './creekPlan.js'
+import {crossingWalls} from './creekBridges.js'
+export const limits=[-584,-863,884,1453]
 export const walker=.286
 const hash=(x,z)=>floor(x/12)*1000+floor(z/12)
 const empty=[]
@@ -68,6 +70,7 @@ function index(map,l,t,r,b,rec){
 }
 export class Grounds{
  constructor(data){
+  this.stream=data.channel?new Channel(data.channel):null
   clearRail(data)
   prepareSchool(data)
   prepareVillage(data)
@@ -173,9 +176,11 @@ export class Grounds{
    }
    for(let x of [portal.west,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
   }
-  // Active tracks are protected along their whole length except for the Churchill crossing.
+  if(this.stream)crossingWalls(this)
+  // The track fence opens at the Palo Alto Avenue and Churchill crossings.
   circleFurniture(this)
   railWalls(this)
+  if(this.stream)for(let d of [-1,1])this.disc(...gatePost(d),.25,1)
   aprons(this,(x,z,r,k)=>index(this.landings,x-r,z-r,x+r,z+r,k))
  }
  clearFurnitureBeds(data,register=false){
@@ -185,6 +190,12 @@ export class Grounds{
   for(let i=0;i<s.length;i+=3){
    const X=s[i],Z=s[i+1],v=s[i+2],x=X*.125,z=Z*.125
    if(this.inside(x,z)||westPaved(x,z))continue
+   // Newer paving, including the Homer crossing and grocery bays, cuts
+   // through some old beds. Reject before adding any stem obstacles.
+   if(register){
+    const kind=this.skin(x,z)
+    if(kind!==0&&kind!==7)continue
+   }
    if(n!==i){s[n]=X;s[n+1]=Z;s[n+2]=v}
    n+=3
    const h=v%1000,radius=floor(v/1000)*.01
@@ -246,6 +257,10 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(z< -456&&this.stream){
+   const d=this.stream.depth(x,z)
+   if(d>0)return .105-d
+  }
   const court=eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
@@ -256,6 +271,18 @@ export class Grounds{
   return heights[this.skin(x,z)]
  }
  floor(p){
+  if(p.z< -456&&this.stream){
+   const a=p.bridge
+   if(a){
+    if(!a.road)return a.grade(a.along(p.x,p.z))
+    const skin=this.skin(p.x,p.z)
+    return skin===0?.123:heights[skin]
+   }
+   const d=this.stream.depth(p.x,p.z)
+   if(d>0)return .105-d
+   const cross=crossHeight(p.x,p.z)
+   if(cross!=null)return cross
+  }
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
   const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??commerceHeight(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
@@ -275,6 +302,11 @@ export class Grounds{
  }
  here(p){
   const {x,z}=p
+  if(z< -456&&this.stream){
+   let title=this.stream.here(p)
+   if(title)return title
+  }
+  if(z< -298&&z> -593&&x> -297&&x< -217)return 'El Camino Park'
   if(p.cut)return p.cut.street
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
@@ -334,7 +366,7 @@ export class Grounds{
   let x=p.x+dx,z=p.z+dz
   const [left,top,right,bottom]=limits
   x=clamp(x,left,right);z=clamp(z,top,bottom)
-  const lower=!!p.cut||(!isOver(x,z)&&!!passageAt(x,z))
+  const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
   for(let k=0;k<4;k++){
    let pushed=false
    for(let a of this.caps.get(hash(x,z))||empty){
@@ -350,7 +382,9 @@ export class Grounds{
    if(!pushed)break
   }
   if(hypot(x-p.x,z-p.z)>.7)return
-  p.cut=lower?passageAt(x,z):null
+  if(this.gatesDown&&holdRail(p,x,z))return
+  if(this.stream&&(z< -456||p.below||p.bridge)&&!this.stream.move(p,x,z))return
+  p.cut=lower&&!p.below?passageAt(x,z):null
   p.x=x;p.z=z
  }
  move(p,dx,dz){
@@ -362,6 +396,12 @@ export function district(x,z){
  // Neighborhood names are wayfinding cues. Follow the cross streets
  // rather than cutting straight through the shopping center and its lots.
  const embarcadero=x<-302?1019+.627*x:x<-78?1023+.64*x:x<10?1008.5+.454*x:1006.8+.623*x
+ if(z< -530){
+  if(z< -781||x>332&&z< -738||x>586&&z< -655||z< -705&&x>-158&&x<120)return 'Menlo Park'
+  if(x> -173&&x< -134&&z< -687&&z>= -705||x>76&&x<787&&z< -603)return 'San Francisquito Creek'
+  if(x< -176&&x> -282)return 'Palo Alto Avenue'
+  if(x> -186&&x< -125&&z< -610)return 'El Palo Alto Park'
+ }
  if(x<-173){
   const camino=-387.7-.1538*z
   if(inVillage(x,z)||x< -204&&x>camino&&z>embarcadero-29&&z<embarcadero)

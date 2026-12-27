@@ -1,8 +1,13 @@
+import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {trackCenter} from './track.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
-export const mapSheet=[-704,-448,1792,2048]
+export const mapSheet=[-704,-960,1792,2560]
 export const streetNames=[
+ ['Palo Alto Ave',-44,-581.99,-.043,.58],['Palo Alto Ave',493,-658.58,-.45,.54],
+ ['Middlefield Rd',836,-542,1.235,.58],['Sand Hill Rd',-422,-698.5,.142,.54],
+ ['Willow Pl',366,-739.52,-.412,.96],['SAN FRANCISQUITO CREEK',14,-611,.02,.674,1],
+ ['MENLO PARK',132,-823.4,0,.253,1],['DOWNTOWN NORTH',318,-376.2,0,.44,1],
  ['University Ave',306,0,0,0],['Lytton Ave',204,-142,0,.51],['Hamilton Ave',302,142,0,.45],
  ['Forest Ave',267,283,0,.41],['Homer Ave',260,423,0,.54],['Channing Ave',408,562,0,.41],
  ['Addison Ave',111,703,0,.53],['Lincoln Ave',420,843,0,.49],['Kingsley Ave',233,984,0,.47],
@@ -41,6 +46,24 @@ export function baseMap(ctx,data){
  for(let rec of data.b){
   ctx.beginPath();poly(rec[4]);ctx.fillStyle=rec[1]===2?'#d8b995':rec[1]===3?'#c4afa2':'#d5c9b8'
   ctx.fill()
+ }
+ if(data.channel){
+  ctx.save()
+  ctx.lineJoin='round';ctx.lineCap='round'
+  const a=data.channel.axis
+  path(a,'#8d9e6c94',26);path(a,'#e6d9b7',15);path(a,'#90b3ae',6)
+  for(let b of bridges){
+   const p=[b.x,b.z,b.X,b.Z],w=2*b.half
+   path(p,'#927c64',w+1.7);path(p,'#fffaf0',w)
+  }
+  for(let p of data.channel.paths){
+   path(p,'#fff1cf',3.39)
+   ctx.setLineDash([1.76,3.44])
+   path(p,'#a24f2d',1.914)
+   ctx.setLineDash([])
+   ctx.fillStyle='#b2633f';ctx.beginPath();ctx.arc(p[0],p[1],2.814,0,TAU);ctx.fill()
+  }
+  ctx.restore()
  }
  ctx.beginPath();ctx.fillStyle='#d8b995';ctx.arc(-60.229,-16.722,4.215,0,TAU);ctx.fill()
  const line=[]

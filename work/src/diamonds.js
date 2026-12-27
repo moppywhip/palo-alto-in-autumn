@@ -16,8 +16,8 @@ function bag(f,u,v,l){
   f.box(u,.214,v+.177*i,.361,.003,.009,0xb5ab93)
  }
 }
-function diamond(f,l,soft){
- let length=soft?18.288:27.432,wire=soft?61.521:91.309
+export function diamond(f,l,soft,wire=soft?61.521:91.309){
+ let length=soft?18.288:27.432
  bag(f,length-.215,.215,l)
  bag(f,.215,length-.215,l)
  bag(f,length,length,l)

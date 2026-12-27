@@ -1,3 +1,4 @@
+import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
 import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
@@ -85,6 +86,8 @@ export function curb(b,pts,level){
 export function treeBase(b,t,level,nav){
  const [x,z,typ,h,rad,dia,k]=t,rand=rng(x*.87-z*1.22),c=treeHue(t)
  if(level<1)return
+ const s=nav.stream
+ if(s&&z< -456&&s.depth(x,z)>.017)return toes(b,s,x,z,dia,rad,level)
  stringLights(b,t,level)
  const f=new Frame(b,x,z)
  let soil=nav.height(x,z)

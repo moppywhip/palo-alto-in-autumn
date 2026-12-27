@@ -75,7 +75,7 @@ struct Game {
   [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"graphicsVersion":@2,@"fov":@(fov),@"steady":@(steady),@"third":@(third),@"muted":@(audio.muted),
      @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
  }
- void resetMap(){mapZoom=1;centerX=0;centerZ=462;}
+ void resetMap(){mapZoom=1;centerX=150;centerZ=295;}
  void notice(NSString* s,double duration=2.67){
   toastText=s;toastUntil=seconds()+duration;refresh=true;
  }
@@ -111,15 +111,16 @@ struct Game {
   else{notice([NSString stringWithFormat:@"To %@  ·  Drag to look around",city.places[i][@"short"]],3.04);guideIntro=elapsed;}
  }
  void zoom(float factor,float dx=0,float dz=0){
-  float fit=std::min((float)mapFrame.size.width/1163,(float)mapFrame.size.height/1265);
+  float fit=fitScale();
   if(fit<.001f)return;
   float s=1/(fit*mapZoom);
-  mapZoom=std::clamp(mapZoom*factor,.72f,14.f);
+  mapZoom=std::clamp(mapZoom*factor,.962f,26.f);
   float next=1/(fit*mapZoom);
-  centerX=std::clamp(centerX+dx*(s-next),-584.f,884.f);centerZ=std::clamp(centerZ+dz*(s-next),-344.f,1453.f);
+  centerX=std::clamp(centerX+dx*(s-next),-584.f,884.f);centerZ=std::clamp(centerZ+dz*(s-next),-863.f,1453.f);
   refresh=true;
  }
- float scale()const{return mapZoom*std::min((float)mapFrame.size.width/1163,(float)mapFrame.size.height/1265);}
+ float fitScale()const{return std::min(((float)mapFrame.size.width-42)/1468,((float)mapFrame.size.height-40)/2316);}
+ float scale()const{return mapZoom*fitScale();}
  void action(Action key,int tag=0){
   using A=Action;using P=Page;
   refresh=true;lessonUntil=0;
@@ -186,8 +187,9 @@ struct Game {
     if(fabsf(px-centerX)*scale()>mapFrame.size.width*.46f||fabsf(pz-centerZ)*scale()>mapFrame.size.height*.41f){centerX=px;centerZ=pz;}
     break;
    }
-   case A::viewSpot:panel(P::map);destination=tag;break;
-   case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=3.4;break;
+   case A::viewSpot:panel(P::map);destination=tag;
+    centerX=[city.places[tag][@"x"] floatValue];centerZ=[city.places[tag][@"z"] floatValue];mapZoom=4.f;break;
+   case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=6.4;break;
    case A::fit:resetMap();break;
    case A::mapIn:zoom(1.442f);break;
    case A::mapOut:zoom(1/1.442f);break;
@@ -245,7 +247,7 @@ struct Game {
  void step(float dt){
   if(!active&&!test)return;
   pad(dt);
-  if(menu()){audio.update(city,bike,true);return;}
+  if(menu()){audio.update(city,bike,true,clock);return;}
   auto key=[&](int v){return float(keyboard[v]);};
   float x=key(2)-key(0)+movePadX,z=key(13)+key(126)-key(1)-key(125)+movePadZ;
   float len=std::max(1.f,hypotf(x,z));
@@ -264,7 +266,7 @@ struct Game {
   if(oldsubject!=city.subject||oldgoal!=city.goal||![where isEqualToString:city.where])refresh=true;
   if(x||z||da||db)changed=seconds();
   if((x||z)&&lessonUntil>0)lessonUntil=std::min(lessonUntil,seconds()+2.9);
-  audio.update(city,bike,false);
+  audio.update(city,bike,false,clock);
   elapsed+=dt;clock+=dt;renderer.wind=!steady;
  }
 };

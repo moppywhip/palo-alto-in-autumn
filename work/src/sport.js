@@ -24,7 +24,7 @@ export function stroke(q,x,z,X,Z,w,c,y=stamp){
  const u=(x+X)*.5,v=(z+Z)*.5
  q.sub(u,v,atan2(Z-z,X-x)).flat(0,y,0,hypot(X-x,Z-z),w,c)
 }
-function arc(q,x,z,rad,start,end,w,c,h=stamp,n=64){
+export function arc(q,x,z,rad,start,end,w,c,h=stamp,n=64){
  let at=(a,r)=>q.p(x+cos(a)*r,h,z+sin(a)*r)
  for(let j=0;j<n;j++){
   let a=start+(end-start)*j/n,b=start+(end-start)*(j+1)/n
@@ -183,7 +183,7 @@ function stadium(f,l,g=null){
  }
  pitch(f,0,0,.089,61.395,0xc0ab65,glaze)
 }
-function soccerGoal(q,l,g){
+export function soccerGoal(q,l,g){
  const r=3.658
  for(let s of [-1,1]){
   if(g){g.wall(...xz(q,s*r,0),...xz(q,s*r,1.848),.061);continue}

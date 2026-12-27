@@ -98,7 +98,7 @@ export function aprons(nav,publish){
     let mid=(lo+hi)*.5
     if(skin(a,mid)===0)lo=mid;else hi=mid
    }
-   if(dist&&abs(dist-hi)>.065)return
+   if(hi<=1.08||dist&&abs(dist-hi)>.065)return
    dist=max(dist,hi)
   }
   // Avoid cutting through the boundary between two surveyed tiles.

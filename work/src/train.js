@@ -1,5 +1,5 @@
 import {Frame,Batch} from './mesh.js'
-import {trackX} from './track.js'
+import {trackX,servicePeriod} from './track.js'
 import {pi,TAU,abs,sin,cos,atan2,mix,clamp,round,smooth,M,max,min} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
@@ -183,10 +183,12 @@ export function trainModel(key,l){
 }
 // Shortened service interval. The arrival profile matches the acceleration
 // profile so there is no discontinuity in velocity at the start of a dwell.
-const interval=180,hold=15,start=22,accel=.939
+const interval=servicePeriod,hold=15,start=22,accel=.939
 export function service(time,d){
- let t=(time+(d===1?48:36))%interval
- const u=d===1?t-54:t-117
+ // Keep the reset beyond the longest possible approach view,
+ // including the rear six cars and the far side of the creek.
+ let t=(time+(d===1?73:42))%interval
+ const u=d===1?t-79:t-123
  let v=max(abs(u)-hold/2,0),k=min(start,v)
  let s=accel*k*(v-.5*k)
  return {z:-32.21+d*Math.sign(u)*s,v:accel*k,door:smooth(0,1.42,hold/2-.831-abs(u))}

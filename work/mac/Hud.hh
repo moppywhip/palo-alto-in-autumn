@@ -255,16 +255,18 @@ struct Hud {
   save();soften(36,15,.34);fill(b,23,paper);restore();return b;
  }
  void mapPage(){
-  auto outer=modal(1120,733);
+  // The north edge now includes the creek. Keep the overview tall
+  // enough to frame all the pins in a single view.
+  auto outer=modal(std::clamp(308.+(h-54)*.775,790.,1032.),873);
   double W=outer.size.width,H=outer.size.height;
-  double half=std::clamp(W*.322,284.,345.);
+  double half=std::clamp(W*.349,286.,339.);
   Rect r=game.mapFrame=box(outer.origin.x,outer.origin.y,W-half,H);
   double cx=game.centerX,cz=game.centerZ,zoom=game.scale();
   auto project=[&](double x,double z){return pt(mx(r)+(x-cx)*zoom,my(r)+(z-cz)*zoom);};
   save();[roundBox(outer,23) addClip];NSRectClip(r);
   fill(r,0,ink(0xdcd5c4));
-  auto origin=project(-704,-448);
-  [game.paper drawInRect:box(origin.x,origin.y,1792*zoom,2048*zoom) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:@{NSImageHintInterpolation:@(NSImageInterpolationHigh)}];
+  auto origin=project(-704,-960);
+  [game.paper drawInRect:box(origin.x,origin.y,1792*zoom,2560*zoom) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:@{NSImageHintInterpolation:@(NSImageInterpolationHigh)}];
   for(NSArray* road in game.labels){
    bool district=road.count>=6;
    if(zoom<[road[4] doubleValue])continue;
@@ -297,6 +299,10 @@ struct Hud {
    if(i==10)return @"L";
    if(i==11)return @"V";
    if(i==12)return @"H";
+   if(i==13)return @"A";
+   if(i==14)return @"C";
+   if(i==15)return @"W";
+   if(i==16)return @"F";
    return [NSString stringWithFormat:@"%d",(i+1)%10];
   };
   std::vector<Point> pins(stops);
@@ -305,7 +311,7 @@ struct Hud {
    pins[j]=project([place[@"x"] floatValue],[place[@"z"] floatValue]);
   }
   auto here=project(city.p.x,city.p.z);
-  float radius=zoom<.5?11.75:13.4;
+  float radius=zoom<.354?10.75:zoom<.5?11.75:13.4;
   for(int it=0;it<12;it++)for(int i=0;i<stops;i++)for(int j=i+1;j<=stops;j++){
    auto q=j==stops?here:pins[j];
    auto& p=pins[i];
@@ -374,7 +380,7 @@ struct Hud {
    circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
    label(key(i),box(left,cy-12,26,24),bold(11.6),cream);
    bool sub=lh>=49;
-   label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(13.5),dark,-1);
+   label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(lh<24?12.:13.5),dark,-1);
    if(sub)label(place[@"street"],box(left+37,cy+2,usable-53,18),sans(11.5),dim,-1);
    if([journal.seen containsIndex:i])icon(@"checkmark.circle.fill",left+usable-6,cy,13.6,moss);
    else if(selected)icon(@"chevron.right",left+usable-6,cy,11,toast);
@@ -386,7 +392,7 @@ struct Hud {
  }
  void journalPage(){
   bool list=game.page==P::places;
-  auto b=modal(908,667);double X=b.origin.x+34,Y=b.origin.y,W=b.size.width-68,H=b.size.height;
+  auto b=modal(list?964:908,list?772:667);double X=b.origin.x+34,Y=b.origin.y,W=b.size.width-68,H=b.size.height;
   disk(nx(b)-32,Y+32,@"xmark",A::back,0,true);
   eyebrow(@"Palo Alto in Autumn",box(X,Y+23,W-70,16),toast);
   label(@"Photo journal",box(X-1,Y+41,W-165,43),title(34),dark,-1,-.59);
@@ -405,13 +411,14 @@ struct Hud {
     double x=X+c*(W+18)*.5,y=top+r*dh,width=(W-18)*.5;
     NSDictionary* spot=city.places[i];bool unlocked=[journal.seen containsIndex:i];
     Rect a=box(x,y,width,dh-6);
-    bool on=hit(a,A::viewSpot,i,@"Show on map");
+    bool on=hit(a,A::viewSpot,i,dh<53?spot[@"note"]:@"Show on map");
     fill(a,11,on?ink(0xe6e0d2):ink(0xf3eee2));
     circle(x+25,my(a),13,unlocked?moss:ink(0xe4dbcc));
     if(unlocked)icon(@"checkmark",x+25,my(a),11.6,cream);
     else label([NSString stringWithFormat:@"%d",i+1],box(x+12,my(a)-12,26,24),bold(12),moss);
-    label(spot[@"name"],box(x+48,my(a)-24,width-64,22),bold(13.5),dark,-1);
-    paragraph(spot[@"note"],box(x+48,my(a),width-63,31),sans(11.7),dim,1.4);
+    const bool notes=dh>=53;
+    label(spot[@"name"],box(x+48,my(a)-(notes?22:11),width-64,notes?17:22),bold(13.5),dark,-1);
+    if(notes)paragraph(spot[@"note"],box(x+48,my(a)-4,width-63,28),sans(11.3),dim,.68);
    }
    return;
   }

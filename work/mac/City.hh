@@ -337,7 +337,7 @@ struct City{
    }
    models[key*10+level]=shape;
   }}
-  for(int kind=0;kind<=18;kind++)for(int j=0;j<(kind==0?6:3);j++)for(int level=0;level<3;level++){
+  for(int kind=0;kind<=18;kind++)for(int j=0;j<(kind==0?6:kind==4?4:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{
     JSValue* data=[game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]];
     int k=kind*10+j;

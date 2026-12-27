@@ -41,6 +41,23 @@ void main(){
  N.y*=crown.w/sy*clamp(radius*crown.w/sy,.47,1.961);
  if((mat>=25&&mat<=32)||mat==126)dye.rgb*=instanceColor;
  #endif
+ if(uv.y< -4090.&&(mat==17||mat==20)){
+  float t=min(mod(clockT-103.,207.),mod(clockT-143.,207.))-24.;
+  bool tip=uv.y< -4104.;
+  bool show=uv.y< -4152.?(fract(clockT*1.13)<.5)==(uv.x<0.):(fract(clockT*1.13)<.5)==tip;
+  if(mat==20)dye.rgb*=t<10.67&&show?2.14:.081;
+  if(uv.y> -4152.){
+   float a=1.474*(1.-smoothstep(-18.,-12.31,t)+smoothstep(6.62,10.61,t));
+   float d=sign(uv.x),c=cos(a),s=d*sin(a);
+   if(tip)P.yz+=4.032*vec2(d*s,d*(c-1.));
+   else{
+    mat2 turn=mat2(c,-s,s,c);
+    vec2 centre=vec2(1.364,-abs(uv.x));
+    P.yz=centre+turn*(P.yz-centre);
+    N.yz=turn*N.yz;
+   }
+  }
+ }
  P=modelMatrix*P;
  wn=normalize(mat3(modelMatrix)*N);
  if(!shadowPass && mat>=25 && mat<=32){
@@ -183,6 +200,7 @@ void main(){
  V/=max(.0001,d);
  vec3 N=normalize(wn);
  vec3 color=dye.rgb*tx.rgb*(lettering?1.:1.256);
+ if(mat==13&&coord.x< -3000.)color=dye.rgb*texture(tex,vec3(wp.xz*.861,13.)).rgb*1.254;
  if(mat==35)color*=.846;
  if(mat==2||mat==3||mat==4||mat==38||mat==44){
   vec3 h=texture(tex,vec3(wp.xz*.021,36.)).rgb;

@@ -22,10 +22,12 @@ export class Walker{
   this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
  }
  go(idx){
-  let {x,z,a,b}=typeof idx==='number'?places[idx]:idx
+  const goal=typeof idx==='number'?places[idx]:idx
+  let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
-  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||idx.lower)?psg:null})
+  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||goal.lower)?psg:null})
+  this.g.stream?.spawn(p,goal.lower)
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636
   this.follow?.reset()
@@ -85,7 +87,7 @@ export class Walker{
    this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
    if(this.dx||this.dz){
-    if(this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
+    if(!p.below&&this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
     else nav.move(p,this.dx*dt,this.dz*dt)
    }
    this.speed=hypot(this.dx,this.dz)

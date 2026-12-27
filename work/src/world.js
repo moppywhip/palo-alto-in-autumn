@@ -1,3 +1,5 @@
+import {creekScenery} from './channel.js'
+import {caminoSurvey,caminoBuildings,elCaminoPark} from './elCamino.js'
 import {diamondEvents} from './diamonds.js'
 import {athletics} from './sport.js'
 import {schoolLife} from './courts.js'
@@ -49,6 +51,7 @@ const cellSize=45
 export class World{
  constructor(data,view){
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+  caminoSurvey(data)
   heritageTrees(data)
   waverleyCorner(data)
   lincolnBlock(data)
@@ -88,7 +91,7 @@ export class World{
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)
-  for(let p of data.b)if(!mallBuildings.has(p[0]))byLine(p[4],building,p)
+  for(let p of data.b)if(!mallBuildings.has(p[0])&&!caminoBuildings.has(p[0]))byLine(p[4],building,p)
   for(let p of data.i)insert(p[0],p[1],junction,p)
   const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides,data.i)
   for(let p of data.r){
@@ -102,6 +105,7 @@ export class World{
     }
    }
   }
+  if(this.nav.stream)creekScenery(this,insert)
   addPassages(insert)
   landmarks(this,insert)
   parks(this,insert)
@@ -111,6 +115,7 @@ export class World{
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars())
+  elCaminoPark(this,insert)
   athletics(this,insert)
   diamondEvents(this,insert)
   schoolLife(this,insert)

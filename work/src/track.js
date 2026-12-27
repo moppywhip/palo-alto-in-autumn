@@ -42,18 +42,61 @@ export const platformGrade=(x,z)=>{
  }
  return 0
 }
+// The avenue crosses at an acute angle. The crossing panels and each
+// fence end therefore have different lengths at the two tracks.
+export const crossX=-194.236,crossZ=-600.36,tilt=20.46/19.08
+export const streetFactor=1/hypot(1,tilt)
+export const crossAxis=x=>crossZ+(x-crossX)*tilt
+export const crossSide=(x,z)=>(z-crossAxis(x))*streetFactor
+function endAt(d,s){
+ let z=crossZ
+ for(let i=0;i<5;i++)z=crossAxis(border(z,d))+s*7.976/streetFactor
+ return z
+}
+const gates=[-1,1].map(d=>[endAt(d,-1),endAt(d,1)])
+export const crossingGap=d=>gates[d===1?1:0]
+export const gatePost=d=>{
+ let x=crossX+6.214*d
+ return [x,crossAxis(x)-d*5.52/streetFactor]
+}
+export function crossHeight(x,z){
+ if(z< -625||z> -575||x< -206||x> -182)return null
+ let off=abs(crossSide(x,z))
+ if(off>7.945)return null
+ let delta=abs(x-crossX)
+ if(delta>8.402)return null
+ let t=clamp((delta-4.235)/4.167)
+ return mix(.307,off>5.41?.144:.002,t)
+}
+// Seconds from passage of the train centre. The station dwell is at
+// 6 s / 81 s, with 18.5 s of accelerating and dwelling offset. Leave
+// enough time after the rear cab clears for both arms to lift.
+export const servicePeriod=207
+export function crossingPhase(time){
+ const phase=d=>time-d-servicePeriod*Math.floor((time-d+24)/servicePeriod)
+ return min(phase(127),phase(167))
+}
+export function gateClosed(time){
+ let t=crossingPhase(time)
+ return t>=-17.92&&t<=10.593
+}
+export function holdRail(p,x,z){
+ if(z> -578||z< -623||p.below||abs(x-crossX)>6.972||abs(crossSide(x,z))>8.49)return false
+ const gap=abs(p.x-crossX)
+ return gap>=6.208&&abs(x-crossX)<gap
+}
 export const clearRail=data=>{
  data.t=data.t.filter(([x,z])=>!railZone(x,z,2.162)&&!(platform(z)&&x< -201&&x> -233))
 }
 export function railWalls(g){
- for(let z=-516;z<1660;z+=36){
-  if(z>=1394&&z<=1416)continue
+ for(let z=-1020;z<1660;z+=36){
+  if(z>=1394&&z<=1416||z>=-620&&z<=-579||z>=-721&&z<=-681)continue
   for(let d of [-1,1]){
    const off=d===1?(platform(z)?3.747:3.254):(platform(z)?3.619:3.275)
    g.disc(trackX(z,d)-off*d,z,.323,1)
   }
  }
- for(let d of [-1,1])for(let [start,end] of [[-519,1398.1],[1409.7,1650]]){
+ for(let d of [-1,1])for(let [start,end] of [[-1020,crossingGap(d)[0]],[crossingGap(d)[1],1398.1],[1409.7,1650]]){
   for(let z=start;z<end;z+=9){
    const Z=min(z+9,end)
    g.wall(border(z,d),z,border(Z,d),Z,.088,1)
@@ -77,7 +120,8 @@ function deck(b,z0,z1,l){
   let x0=trackX(z0,d),x1=trackX(z1,d)
   const f=segment(b,x0,z0,x1,z1),w=f.len+.036
   let z=(z0+z1)*.5
-  const on=platform(z),crossing=z>1398&&z<1410
+  const [first,last]=crossingGap(d)
+  const on=platform(z),crossing=z>1398&&z<1410||z>first&&z<last
   f.flat(0,.132,0,w,4.16,0x837c73,M.GRAVEL)
   if(l)for(let x=-f.len*.5+.327;x<f.len*.5;x+=.6667)
    f.box(x,.158,0,.227,.102,2.697,0x73695e,M.CONCRETE,19)
@@ -92,14 +136,14 @@ function deck(b,z0,z1,l){
    f.box(0,.282,d*(1.81+s/2),w,.34,s,0xb3aa9d,M.CONCRETE)
    f.flat(0,.456,d*2.177,w,.656,0xe6b438,M.STONE)
    if(l===2)for(let j=0;j<26;j++)f.flat(-w/2+(j+.5)*w/26,.46,d*2.184,.024,.532,0xf7cd5c)
-  }else if(!crossing&&l){
+  }else if(!crossing&&l&&(z> -687||z< -717)){
    const off=d*2.336
    f.box(0,.248,off,w,.207,.213,0xa2a093,M.CONCRETE)
    f.front(0,1.298,off,w,1.906,0x666961,M.FENCE,[0,0,w*.512,.756])
    f.box(0,2.271,off,w,.055,.047,rail,M.METAL)
    for(let x of [-.472,0])f.box(x*w,1.318,off,.072,2,.073,rail,M.METAL)
   }
-  if(crossing){
+  if(crossing&&z>0){
    // Rail heads are flush with the rubber crossing surface.
    f.flat(0,.307,0,w,1.245,0x555854,M.ROAD)
    for(let s of [-1,1])f.flat(0,.307,1.403*s,w,1.16,0x555854,M.ROAD)
@@ -107,7 +151,7 @@ function deck(b,z0,z1,l){
  }
 }
 function catenary(b,z,l){
- if(z>=1394&&z<=1416)return
+ if(z>=1394&&z<=1416||z>=-620&&z<=-579||z>=-721&&z<=-681)return
  let left=trackX(z,1),right=trackX(z,-1),wide=platform(z)
  const a=left-(wide?3.747:3.254),k=right+(wide?3.619:3.275)
  let q=new Frame(b,(a+k)/2,z)
@@ -124,9 +168,14 @@ function catenary(b,z,l){
  }
 }
 export function trackLine(insert){
- for(let z=-498;z<1660;z+=36){
+ for(let z=-1002;z<1660;z+=36){
   const f=(b,t,l)=>{
-   for(let j=0;j<6;j++)deck(b,t-18+j*6,t-12+j*6,l)
+   for(let j=0;j<6;j++){
+    const a=t-18+j*6,c=a+6
+    const breaks=[a,-717,-687,...gates[0],...gates[1],c]
+     .filter(q=>q>=a&&q<=c).sort((k,h)=>k-h)
+    for(let k=1;k<breaks.length;k++)if(breaks[k]>breaks[k-1]+.002)deck(b,breaks[k-1],breaks[k],l)
+   }
    catenary(b,t-18,l)
   }
   insert(trackCenter(z),z,f,z,21)

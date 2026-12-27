@@ -6,7 +6,7 @@ import {broadleaf,plant,treeHue} from './botany.js'
 export {plant,treeHue}
 export function sprout(typ,variant,lod){
  const seed=11027+variant*219+typ*7
- return typ===4?sequoia(seed,lod):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
+ return typ===4?sequoia(seed,lod,variant===3):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
 }
 export class Grove{
  constructor(view,trees,nav){

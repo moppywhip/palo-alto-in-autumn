@@ -59,13 +59,14 @@ export class Follow{
   const dx=ca*dir-sa*slide,dz=sa*dir+ca*slide
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
   const reach=hypot(dx,dy,dz)
-  const lower=!!p.cut
+  const lower=!!p.cut||!!p.below
   // Sweep a small ball rather than testing only where the eye would end
   // up. This also catches thin storefront glass and fence segments.
   const safe=u=>{
    const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
    if(nav.occupied(x,z,.192,lower))return false
-   if(!lower&&y<nav.height(x,z)+.246)return false
+   if(!p.cut&&y<nav.height(x,z)+.246)return false
+   if(p.below&&nav.stream?.hitsSlab(x,z,y,.235))return false
    for(let car of w.world.life?.nearby||[]){
     if(car.lower!==lower||y>car.y+1.897)continue
     const X=x-car.x,Z=z-car.z

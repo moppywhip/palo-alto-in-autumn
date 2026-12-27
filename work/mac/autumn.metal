@@ -220,6 +220,29 @@ inline void swing(thread float3& p,thread float3& n,float2 uv,float4 eyeTime){
  float2 basis=float2(cos(angle),sin(angle));
  p.xz=hinge+turn(p.xz-hinge,basis);n.xz=turn(n.xz,basis);
 }
+// Elbows stay horizontal at the railway crossing. Both the direct and
+// the shadow pass use the train clock in track.js / train.js.
+inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,float2 uv,int m,float time){
+ float2 offset=float2(time-127.f,time-167.f);
+ float2 next=offset-207.f*floor((offset+24.f)/207.f);
+ float t=min(next.x,next.y);
+ bool tip=uv.y< -4104.f;
+ if(m==20){
+  float phase=fract(time*1.13f);
+  bool show=uv.y< -4152.f?(phase<.5f)==(uv.x<0.f):(phase<.5f)==tip;
+  col.rgb*=t<10.67f&&show?2.14f:.081f;
+ }
+ if(uv.y< -4152.f)return;
+ float angle=1.474f*(1.f-smoothstep(-18.f,-12.31f,t)+smoothstep(6.62f,10.61f,t));
+ float d=sign(uv.x),c=cos(angle),s=d*sin(angle);
+ if(tip){
+  p.yz+=4.032f*float2(d*s,d*(c-1.f));
+ }else{
+  float2 pivot=float2(1.364f,-abs(uv.x)),rot=float2(c,s);
+  p.yz=pivot+turn(p.yz-pivot,rot);
+  n.yz=turn(n.yz,rot);
+ }
+}
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -227,6 +250,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
+ if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
  if(ob.spin.w!=6.f)rustle(p,a.uv,m,f);
@@ -300,6 +324,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
+ if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
  return o;
 }
@@ -506,6 +531,32 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    base*=.919f+.098f*tone+.065f*noise(q*.87f)+detail*grit*.351f;
   }
   n=normalize(n+float3(grit,0,noise(s*17.f)-.5f)*detail*(m==4?.31f:.153f));
+ }else if(m==13&&i.uv.x< -3000.f){
+  uv=float2(i.uv.x+4096.f,i.uv.y);
+  // Sand, pebble pockets and soil. The bend in the terrain is encoded
+  // by the surface normal. The footpath masks out the coarse fraction.
+  float2 st=p.xz+float2(.27f,-.065f)*p.y;
+  float thin=1.f-smoothstep(.003f,.038f,length(fwidth(st)));
+  float pocket=noise(st*.327f+noise(st*2.17f)*.221f);
+  float speckle=noise(st*67.3f)-.5f;
+  float coarse=saturate(uv.x*(.986f+.3f*(pocket-.5f))*(1.f-uv.y*.79f));
+  float2 silt=float2(.86602f*st.x-.5f*st.y,.5f*st.x+.86602f*st.y);
+  float3 gravel=float3(maps.sample(tile,silt*.787f,13).rgb);
+  float3 dirt=float3(maps.sample(tile,st*.391f,44).rgb);
+  float3 wash=mix(dirt*(.967f+.105f*pocket),gravel,coarse);
+  float ripple=sin(19.f*(silt.y+1.13f*noise(st*.914f)));
+  base*=wash*1.241f*(.899f+.2f*pocket+.038f*ripple*coarse+thin*speckle*.342f);
+  float grad=luma(wash)*(.664f+coarse*.32f)+.065f*thin*speckle;
+  float3 a=dfdx(p),b=dfdy(p),r1=cross(b,n),r2=cross(n,a);
+  float det=dot(a,r1);
+  float3 dn=(dfdx(grad)*r1+dfdy(grad)*r2)*(sign(det)*.0117f/max(1e-8f,abs(det)));
+  n=normalize(n-clamp(dn,-.327f,.327f));
+  if(f.film.w>2.5f&&length(i.fromEye)<42.f){
+   Coating soil=scanMaterial(scans,arm,8,st*.564f);
+   float k=(1.f-smoothstep(24.f,42.f,length(i.fromEye)))*(1.f-.685f*coarse);
+   base*=mix(float3(1),soil.rgb,.474f*k);
+   n=normalize(n+k*.741f*float3(soil.slope.x,0,-soil.slope.y));
+  }
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
   float paint=(m==12?smoothstep(.465f,.864f,luma(base)):0.f);
@@ -775,7 +826,21 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float2 st=p.xz*4.4f;float t=f.eyeTime.w;
   float r=noise(st+t*.904f)+noise(st*2.9f+t*.77f)*.36f;
   float2 ripple=float2(r-.68f,noise(st-t*.42f)-.46f)*.158f;
-  if(p.x>8.f&&p.x<20.f){
+  if(p.z< -456.f){
+   float drift=noise(p.xz*.536f+t*.118f);
+   float2 bent=p.xz+ripple*.457f;
+   float3 bed=float3(maps.sample(tile,bent*.648f,13).rgb);
+   float shore=smoothstep(.002f,.069f,i.uv.x);
+   base*=bed*(.861f+.316f*drift)*mix(.73f,1.f,shore);
+   ripple*=(.31f+.499f*drift)*(.544f+.456f*shore);
+   float2 boot=p.xz-f.walker.xz;
+   float radius=length(boot);
+   float depth=(p.y-f.walker.y)+1.67f;
+   float wave=smoothstep(.02f,.11f,radius)*smoothstep(-.01f,.061f,depth)
+       *(1.f-smoothstep(.37f,1.249f,radius));
+   ripple+=boot/max(.1f,radius)*(.048f*wave*sin(radius*26.f-8.731f*t));
+   r=.456f+.36f*drift;
+  }else if(p.x>8.f&&p.x<20.f){
    const float2 heads[]={float2(12.916,14.574),float2(13.978,14.525),float2(12.865,15.628)};
    float froth=0.f;
    for(uint j=0;j<3;j++){
@@ -1016,7 +1081,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float3 ambient=mix(hemi,bounced.rgb+hemi*.106f,bounced.w*.844f)*sqr(ao);
  float3 direct=f.day.rgb*ndotl*shade*min(1.f,1.18f*ao);
  if(p.y<5.f&&p.y>-.25f){
-  float2 spot=float2(scatter.sample(linearClamp,(p.xz+float2(704,448))/float2(1792,2048)).rg);
+  float2 spot=float2(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).rg);
   float ambientShadow=(1-spot.r)*(1-smoothstep(.072f,1.716f,p.y));
   ambient*=1-ambientShadow*(.862f-.451f*bounced.w);
   direct*=1-ambientShadow*.431f;
@@ -1051,7 +1116,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float wash=.119f+.164f*height+.245f*shelf+.129f*spot+.171f*f.mood.z;
   float occlusion=1;
   if(p.y<1.066f){
-   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(704,448))/float2(1792,2048)).r);
+   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).r);
    occlusion=mix(.212f+.788f*occlusion,1.f,smoothstep(.17f,1.f,p.y));
   }
   ambient+=float3(1.065f,1.01f,.916f)*ao*falloff*wash*occlusion;

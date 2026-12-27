@@ -6,8 +6,8 @@
 // Short, non-musical effects built from filtered noise in memory. All players
 // are prepared on launch. A step never has to fetch an asset from disk.
 struct Audio {
- AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*shutter=nil;
- AVAudioPlayer *steps[8]={};
+ AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil;
+ AVAudioPlayer *steps[12]={};
  bool muted=false,paused=false,silent=false,ready=false;
  float volume=.72f;
  double lastStep=0,lastUpdate=-1;
@@ -16,7 +16,7 @@ struct Audio {
   constexpr uint32_t rate=24000;
   std::mt19937 random(49291+type*117+seed*3);
   std::uniform_real_distribution<float> noise(-1,1);
-  float duration=type==0?.277f:type==1?.312f:3.5f;
+  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:3.5f;
   uint32_t n=rate*duration;
   NSMutableData *d=[NSMutableData dataWithLength:44+n*2];
   uint8_t* b=(uint8_t*)d.mutableBytes;
@@ -37,6 +37,12 @@ struct Audio {
     s+=(mid-low)*.325f*pop(.037f,.048f);
     if(random()%99==0&&t>.029&&t<.16)rustle=1;
     rustle*=.977f;
+    // A longer scrape, with a few releasing pebbles under the instep.
+    if(seed>=8){
+     if(random()%236==0&&t>.045f&&t<.178f)rustle=1;
+     s+=.44f*(N-mid)*rustle*pop(.081f,.127f);
+     s+=.39f*(mid-dull)*pop(.027f,.091f);
+    }
     s+=(N-mid)*rustle*(seed>=4?.154f:.041f)*pop(.028f,.103f);
    }
    if(type==1)for(float at:{.004f,.043f,.105f}){
@@ -47,6 +53,13 @@ struct Audio {
    if(type==3)s=(low*.56f+dull*.59f);
    if(type==4)s=(mid-low)*(.351f+.11f*sinf(t*47.f));
    if(type==5)s=(mid*.31f+low+dull*.371f)*(.731f+.141f*sinf(t*29.f));
+   if(type==6){
+    // Inharmonic decay and the short, noisy impact of the clapper.
+    float age=fmodf(t+.054f,.48f);
+    float ring=.304f*sinf(5328.f*age)+.137f*sinf(5429.f*age)+.13f*sinf(8275.f*age)
+              +.127f*sinf(15749.f*age)+.068f*sinf(19517.f*age);
+    s=ring*expf(-age*8.72f)*sat(age*442.f)+.37f*(N-low)*expf(-age*111.f);
+   }
    s*=sat(t*910.f)*sat((duration-t)*660.f);
    dst[i]=(int16_t)std::clamp(s*32244.f,-32767.f,32767.f);
   }
@@ -66,28 +79,29 @@ struct Audio {
   bed=player([NSData dataWithContentsOfFile:path(folder,@"trees.mp3")],true);
   water=player(effect(2),true);road=player(effect(3),true);wheels=player(effect(4),true);rail=player(effect(5),true);
   shutter=player(effect(1));
-  for(int i=0;i<8;i++)steps[i]=player(effect(0,i));
+  crossing=player(effect(6),true);
+  for(int i=0;i<12;i++)steps[i]=player(effect(0,i));
   ready=true;
  }
  void reset(){
-  for(auto a:{bed,water,road,wheels,rail})[a setVolume:0 fadeDuration:.128];
+  for(auto a:{bed,water,road,wheels,rail,crossing})[a setVolume:0 fadeDuration:.128];
   lastUpdate=-1;
  }
  ~Audio(){
-  for(auto a:{bed,water,road,wheels,rail,shutter})[a stop];
+  for(auto a:{bed,water,road,wheels,rail,crossing,shutter})[a stop];
   for(auto a:steps)[a stop];
  }
  void click(){
   if(silent||muted||paused)return;
   shutter.volume=volume*.375f;shutter.currentTime=0;[shutter play];
  }
- void update(City& city,bool bike,bool menu){
+ void update(City& city,bool bike,bool menu,float time){
   if(muted||paused||silent||!ready)return;
   double now=seconds();
   auto& p=city.p;
   if(!menu&&city.foot&&now-lastStep>.142){
    lastStep=now;
-   int n=(stepNumber++%4)+((city.terrain==0||city.terrain==7)?4:0);
+   int n=(stepNumber++%4)+(p.z< -456&&p.y<.89f?8:(city.terrain==0||city.terrain==7)?4:0);
    AVAudioPlayer* fx=steps[n];fx.volume=volume*(.201f+sat(p.speed*.141f)*.239f);
    fx.pan=n%2?.127f:-.127f;fx.currentTime=0;[fx play];
   }
@@ -99,6 +113,12 @@ struct Audio {
   float heavy=sat(1-std::min(fabsf(x+173),fabsf(z-1010-.64f*x))/44);
   float d=std::min(hypotf(x-14.2f,z-16.71f),hypotf(x-435.1f,z-25.43f)*1.28f);
   auto set=[&](AVAudioPlayer *a,float v){[a setVolume:volume*(menu?.41f:1)*v fadeDuration:.186];};
+  if(z< -456){
+   // Open creek bed. Only the bridge itself cuts the high frequencies.
+   float bank=sat((.81f-p.y)*.25f);
+   heavy=std::max(sat(1-fabsf(x+304)/41),sat(1-fabsf(x-819)/33))*(1-.58f*bank);
+   sub*=.168f;
+  }
   set(bed,(.681f-.204f*center)*(1-.716f*sub));
   set(water,.169f*sq(sat(1-d/20)));
   set(road,.047f*center+.097f*heavy+.062f*sub);
@@ -111,5 +131,9 @@ struct Audio {
   }
   rail.pan=pan*.74f;
   set(rail,.31f*train);
+  float u=-194.236f-x,v=-600.36f-z,range=hypotf(u,v);
+  crossing.pan=std::clamp((-sinf(p.a)*u+cosf(p.a)*v)/std::max(10.f,range),-1.f,1.f)*.85f;
+  float phase=std::min(fmodf(time+104.f,207.f),fmodf(time+64.f,207.f));
+  set(crossing,phase<34.67f?.118f*sq(sat(1-range/117.f)):0);
  }
 };

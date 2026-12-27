@@ -1,5 +1,6 @@
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {portals,passageAt,isOver} from './under.js'
+import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
@@ -87,6 +88,7 @@ export class Paths{
   const g=this.g,map=this.map=new Uint8Array(N)
   map.fill(33)
   for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)scan(map,s.slice(1),weights[layer])
+  this.creekGrid(map)
   // Prefer the striped crossings over the traffic lanes. Entrances remain open to free walking.
   for(let [x,z,arms]of g.city.i){
    for(let [name,a,hw,,mark]of arms){
@@ -109,6 +111,7 @@ export class Paths{
   }
   for(let e of g.barriers){
    if(e.level===1){
+    if(e.creek){obstruct(map,e,.501);continue}
     if(!e.track)continue
     // Clip the two sloping railway boundaries at the underpasses. The
     // upper-level railings still apply to players standing on the bridge.
@@ -128,11 +131,85 @@ export class Paths{
   this.scores=new Int32Array(N)
   this.seen=[]
  }
+ creekGrid(map){
+  const s=this.g.stream
+  if(!s)return
+  // Retain the same 75 cm centre convention on each layer. The top
+  // grid cannot see the shortcuts underneath a road or rail bridge.
+  for(let {x,z}of s.tiles.values()){
+   for(let j=max(1,ceil(iz(z)));j<min(H-1,ceil(iz(z+16)));j++)
+    for(let i=max(1,ceil(ix(x)));i<min(W-1,ceil(ix(x+16)));i++){
+     const X=x0+i*h,Z=z0+j*h
+     if(s.depth(X,Z)>.21)map[j*W+i]=0
+    }
+  }
+  for(let a of bridges){
+   const f=a.frame()
+   if(!a.road)scan(map,[path(f,-1.377,a.length+1.377,a.half-.393)],10)
+   else{
+    scan(map,[path(f,-.295,a.length+.295,a.half-.511)],31)
+    for(let k of [-1,1])scan(map,[path(f.sub(0,k*(a.half-1.613)),0,a.length,.918)],10)
+   }
+  }
+  for(let q of s.paths){
+   const [x,z]=q
+   for(let j=round(iz(z))-2;j<=round(iz(z))+2;j++)for(let i=round(ix(x))-2;i<=round(ix(x))+2;i++){
+    let u=x0+i*h,v=z0+j*h
+    if(s.depth(u,v)<.112)map[j*W+i]=13
+   }
+  }
+ }
+ // A second, smaller grid is allocated only when issuing directions
+ // on the banks. Terrain crossfall penalizes shortcuts over loose slopes.
+ bedGrid(){
+  if(this.channelMap)return this.channelMap
+  const s=this.g.stream,G=this.channelMap=new Uint8Array(W*ceil(iz(-447)))
+  for(let {x,z}of s.tiles.values()){
+   for(let j=max(1,ceil(iz(z)));j<min(ceil(iz(-455)),ceil(iz(z+16)));j++)
+    for(let i=max(1,ceil(ix(x)));i<min(W-1,ceil(ix(x+16)));i++){
+     const X=x0+i*h,Z=z0+j*h,d=s.depth(X,Z)
+     if(!d)continue
+     if(s.lowClearance(X,Z))continue
+     const slope=s.normal(X,Z)[1],foot=s.distance(X,Z)
+     if(slope<.846&&foot>.78||d<.297&&foot>1.76)continue
+     G[j*W+i]=foot<.661?11:d>6.3&&slope>.973?12:foot<1.012?14:27+round((1-slope)*379)
+    }
+  }
+  for(let q of s.paths){
+   for(let i=0;i<q.length-2;i+=2){
+    const [x,z,X,Z]=q.slice(i,i+4),len=hypot(X-x,Z-z)
+    if(len>.012)scan(G,[path(new Frame(null,x,z,atan2(Z-z,X-x)),-.31,len+.31,.67)],10)
+   }
+  }
+  for(let e of this.g.barriers)if(e.z< -446&&e.level!==1)obstruct(G,e,.496)
+  return G
+ }
+ bedSearch(a,b){
+  this.prepare()
+  const map=this.map
+  this.map=this.bedGrid();this.low=true
+  try{return this.search(a,b)}finally{this.map=map;this.low=false}
+ }
+ toBank(start,end){
+  const s=this.g.stream
+  const choices=s.paths.map(q=>[q[0],q[1]])
+  const cost=q=>distance(start,q)+distance(end,q)*.32
+  choices.sort((a,b)=>cost(a)-cost(b))
+  for(let point of choices){
+   const path=this.bedSearch(start,point)
+   if(path)return path
+  }
+  return null
+ }
  clear(a,b,pad=.364){
   const len=distance(a,b),n=max(1,ceil(len/.218))
   for(let i=1;i<=n;i++){
    let x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n)
-   if(this.g.occupied(x,z,pad,!!passageAt(x,z)))return false
+   if(this.low){
+    if(this.g.stream.lowClearance(x,z)||this.g.occupied(x,z,pad,true))return false
+    const k=this.g.stream.normal(x,z)[1]
+    if(k<.835&&this.g.stream.distance(x,z)>.775)return false
+   }else if(this.g.occupied(x,z,pad,!!passageAt(x,z)))return false
   }
   return true
  }
@@ -271,7 +348,25 @@ export class Paths{
   return result
  }
  build(position,to,scenic=false){
-  const start=[position.x,position.z],end=[to.x,to.z],nodes=[]
+  let start=[position.x,position.z],end=[to.x,to.z],nodes=[]
+  let before=null,after=null
+  if(this.g.stream){
+   if(position.below&&to.lower){
+    const path=this.bedSearch(start,end)
+    if(path)return new Trail(path,to)
+   }
+   if(position.below){
+    before=this.toBank(start,end)
+    if(!before)return null
+    start=before[before.length-1]
+   }
+   if(to.lower){
+    after=this.toBank(end,start)
+    if(!after)return null
+    after.reverse()
+    end=after[0]
+   }
+  }
   if(!position.cut&&passageAt(...start)&&isOver(...start)){
    let p=passageAt(...start),z=p.pos(p.at(start[0]),0)[1]
    nodes.push([start[0],z+(start[1]<z?-1:1)*(10.56/p.U+4.7)])
@@ -316,6 +411,8 @@ export class Paths{
    }
    line.push(...leg.slice(1))
   }
+  if(before)line=before.slice(0,-1).concat(line)
+  if(after)line.push(...after.slice(1))
   if(line.length===1)line.push(end)
   return new Trail(line,to)
  }
@@ -348,6 +445,7 @@ export class Trail{
   const a=atan2(q[1]-p[1],q[0]-p[0])
   let heading=a,tilt=.086
   let x=p[0],z=p[1]
+  if(z< -556)tilt=this.goal.lower?-.058:.009
   if(abs(z-695.5)<3.16&&x>288&&x<311&&cos(a)<-.47){
    const f=smooth(311,302,x)*smooth(289,296,x)
    heading+=.866*f;tilt=.086+.075*f
@@ -385,7 +483,10 @@ export class Trail{
    let leftX=p.x,leftZ=p.z
    nav.move(p,dx*l/d,dz*l/d)
    const moved=hypot(leftX-p.x,leftZ-p.z)
-   if(moved<l*.23){this.stalled+=l;break}
+   if(moved<l*.23){
+    if(!nav.gatesDown||p.z> -578||p.z< -623||abs(p.x+194.236)>7.63)this.stalled+=l
+    break
+   }
    this.stalled=0;tick-=l
    this.at=min(this.ends[this.index+1],this.at+moved)
    if(hypot(t[0]-p.x,t[1]-p.z)<.025)this.at=this.ends[++this.index]

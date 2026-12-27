@@ -247,12 +247,13 @@ export function furniturePlan(world,insert){
   if(z<0&&z>-11.43&&x>280.1&&x<318.3){
    if(name==='cafe'||name==='lamp'&&abs(x-303.281)>.05&&abs(x-290.453)>.05)return false
   }
-  if(x<-602||x>915||z<-385||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
+  if(x<-602||x>915||z<-902||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
   if(name==='hydrant'&&x>351&&x<359.34&&abs(z-697.1)<.78)return false
   if(name==='parking'&&x>5.5&&x<8.81&&z<0&&z>-18.132)return false
   if(railZone(x,z,1.17)||platformGrade(x,z))return false
+  if(z< -457&&(nav.stream?.depth(x,z)>.003||nav.stream?.distance(x,z)<1.383||x> -209&&x< -181&&z< -579&&z> -625))return false
   let [fn,w,d]=furniture[name]
   if(nav.acrossLanding(x,z,max(w,d)*.563))return false
   let skin=nav.skin(x,z),y=nav.height(x,z)
@@ -314,6 +315,7 @@ export function furniturePlan(world,insert){
    seen.add(key)
    let q=adjacent(x,z)
    let a=q?q.a:0
+   if(type==='bench'&&x===-174.5&&z===-658.7){x=-173.98;a=1.682-pi}
    if(type==='bus_stop')a+=pi/2
    let angle=type==='bench'?a+pi:a,k=abs(round(x*18+z*8))
    if(!q||q.dist>q.w+.284){

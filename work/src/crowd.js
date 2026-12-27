@@ -36,6 +36,7 @@ import {roadsideGuests} from './villageCorner.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
+import {creekPeople,northernWalks,upperPavement,trainingGroup,trainingFrame} from './creekLife.js'
 import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
 import {westSeats} from './westShops.js'
@@ -71,6 +72,7 @@ export class Crowd{
   this.indoors()
   this.salesFloor()
   this.team=practice(this)
+  this.club=this.nav.stream?trainingGroup(this):[]
  }
  design(act,choice=0){
   const r=this.r
@@ -181,6 +183,7 @@ export class Crowd{
    const f=new Frame(null,x,z,a,.17)
    for(let d of [-1,1])dine(f.sub(.236*d,d*.77,d===1?pi:0))
   }
+  if(g.stream){this.r=rng(537396);creekPeople(at)}
   const seats=this.r=rng(918131)
   for(let [x,z] of g.city.edgeGuides[1]){
    const f=new Frame(null,x,z,z<0?pi:0,.152)
@@ -507,7 +510,8 @@ export class Crowd{
   visitor(-.959,36.082,-1.343,talk,25,1.012,true)
  }
  corridors(){
-  const g=this.nav,r=this.r,stills=this.static
+  const g=this.nav,stills=this.static
+  let r=this.r
   const dots=new Map()
   for(let ob of stills){
    for(let i=floor((ob.x-.85)/3);i<=floor((ob.x+.85)/3);i++)
@@ -522,9 +526,10 @@ export class Crowd{
    let k=floor(x/3)*2048+floor(z/3)
    for(let ob of dots.get(k)||[])if((x-ob.x)**2+(z-ob.z)**2<.425)return true
    return false
-  },floor:p=>g.floor(p)}
+  },floor:p=>upperPavement(g,p)}
   const add=(x,z,X,Z,width,pitch,tag,y=null)=>{
-   for(let path of paths(nav,[x,z],[X,Z],width,y,tag!=='park'&&tag!=='tower')){
+   const route=tag==='north'?{...nav,occupied:(x,z,p)=>g.skin(x,z)!==2||nav.occupied(x,z,p)}:nav
+   for(let path of paths(route,[x,z],[X,Z],width,y,tag!=='park'&&tag!=='tower')){
     if(path.len<11.77)continue
     let count=floor(path.len/pitch+r())
     if(!count)continue
@@ -592,6 +597,12 @@ export class Crowd{
   wholeStrolls(add)
   laneStrolls(add)
   eastStrolls(add)
+  if(g.stream){
+   const save=this.r
+   this.r=r=rng(322673)
+   northernWalks(g,add)
+   this.r=save
+  }
  }
  intersections(){
   const placed=new Set()
@@ -707,6 +718,7 @@ export class Crowd{
    add(r,x,this.nav.height(x,z),z,angle,(r.pace||1.468)*v,v,distance,1.382)
   }
   practiceFrame(this.team,px,pz,time,add)
+  trainingFrame(this.club,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]

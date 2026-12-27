@@ -1,6 +1,7 @@
 import {player,playerModels} from './player.js'
 import {person,people} from './person.js'
 import {Crowd} from './crowd.js'
+import {crossHeight,crossX,crossZ,gateClosed,crossingPhase} from './track.js'
 import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './avenue.js'
@@ -93,7 +94,8 @@ function arrangeParked(world){
   // Homer grocery crossing and the parking entrances on all three streets.
   if(z>417&&z<429&&x> -31.95&&x< -22.36||z>426&&z<429&&x> -59&&x< -31.9||
      x> -82&&x< -77&&z>461&&z<472||x> -9&&x< -2&&z>504&&z<521)return false
-  if(x< -612||z< -386||z>1501||x>923)return false
+  if(x< -612||z< -904||z>1501||x>923)return false
+  if(z< -456&&(nav.stream?.depth(x,z)>.01||nav.stream?.distance(x,z)<2.285))return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
   if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false
   for(let h of [-L*.418,0,L*.418])for(let q of [-W*.405,W*.405]){
@@ -114,6 +116,7 @@ function arrangeParked(world){
  for(let r of data.r){
   const [name,hw,,sw,k,,p]=r
   if(k===4||k===3||hw<4.47)continue
+  if(name==='Palo Alto Avenue'&&p[1]< -457)continue
   let a=rng(p[0]*1.124+p[1]*.882+p[2]*.119)
   if(name==='University Avenue'&&p[0]<683&&p[0]>=-87){
    for(let v of stalls(r,data.edgeGuides)){
@@ -165,6 +168,9 @@ export function roadStrip(data,name,along,minAt,maxAt){
   }
  }
  points.sort((a,b)=>a[order]-b[order])
+ return roadCurve(name,points)
+}
+function roadCurve(name,points){
  let spans=[],len=0,[lastX,lastZ]=points[0]
  for(let [x,z] of points.slice(1)){
   const d=hypot(x-lastX,z-lastZ)
@@ -202,26 +208,80 @@ export function roadStrip(data,name,along,minAt,maxAt){
  }
  return {name,len,spans,project,pos,from}
 }
+// Join two streets around the bend at the creek so traffic can turn
+// through Downtown North. Sorting the river road by a single coordinate
+// cuts across several blocks and misses the curve above Willow Place.
+function bankRoad(data,name,other,end){
+ const down=n=>roadStrip(data,n,false,-692,end).spans
+ const a=down(name),b=down(other)
+ const from=k=>[k.x,k.z],to=k=>[k.x+k.u*k.length,k.z+k.v*k.length]
+ let points=[to(a.at(-1)),...a.map(from).reverse()]
+ let start=points.at(-1),dest=from(b[0]),last=start
+ const segments=data.r.filter(r=>r[0]==='Palo Alto Avenue').map(r=>r[6])
+ const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
+ for(let j=0;j<8&&dist(last,dest)>.25;j++){
+  let parts=[]
+  for(let p of segments)for(let dir of [-1,1]){
+   if(dist(last,dir===1?p:p.slice(-2))>.21)continue
+   const next=dir===1?p.slice(-2):p
+   if(next[0]<last[0]+.35||next[0]>dest[0]+.13)continue
+   parts=Array.from({length:p.length/2},(_,k)=>p.slice(k*2,k*2+2))
+   if(dir===-1)parts.reverse()
+  }
+  if(!parts.length)throw Error('Lost street connection on '+name)
+  points.push(...parts.slice(1));last=points.at(-1)
+ }
+ points.push(...b.map(to))
+ return roadCurve(name,roundBends(points))
+}
+function roundBends(points){
+ let out=[points[0]]
+ for(let j=1;j<points.length-1;j++){
+  let [x,z]=points[j],[a,b]=points[j-1],[c,d]=points[j+1]
+  let lo=min(.422,6.945/hypot(a-x,b-z)),hi=min(.422,6.945/hypot(c-x,d-z))
+  for(let k=0;k<=5;k++){
+   let u=(1-k/5)**2*lo,v=(k/5)**2*hi
+   out.push([x+(a-x)*u+(c-x)*v,z+(b-z)*u+(d-z)*v])
+  }
+ }
+ out.push(points.at(-1))
+ return out
+}
+function hillRoad(data,end){
+ const path=roadStrip(data,'Alma Street',false,-610,end)
+ const drive=data.r.find(r=>r[0]==='Palo Alto Avenue'&&r[6][0]< -295&&r[6].at(-2)> -182)[6]
+ const across=data.r.find(r=>r[0]==='Sand Hill Road'&&r[6][0]> -324)[6]
+ const pts=p=>Array.from({length:p.length/2},(_,i)=>p.slice(i*2,i*2+2))
+ return roadCurve('Alma Street',roundBends([
+  ...pts(across).reverse().slice(0,-1),[-326.96,-686.753],[-316.32,-688.28],
+  [-307.75,-694.35],[-301.94,-699.55],...pts(drive).slice(1,-1),...path.spans.map(k=>[k.x,k.z]),path.pos(path.len,0)
+ ]))
+}
 function trafficLanes(world){
  const {data,nav}=world
  let lines=[],r=rng(87318)
  const state=new Map()
- function avenue(name,start,end,hw,traffic,pace,along=false){
-  const street=roadStrip(data,name,along,start,end),len=street.len,uni=name==='University Avenue'
+ function avenue(name,start,end,hw,traffic,pace,along=false,other=null){
+  const rail=!!nav.stream&&name==='Alma Street'
+  let street=rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
+  const len=street.len,uni=name==='University Avenue'
   const stops=[]
   for(let jun of data.i){
    const [ax,az,arms,signal,signs]=jun
    let [t,,dist]=street.project(ax,az)
    if(dist>3.6||t<6||t>len-6)continue
-   let cross=arms.find(a=>a[0]!==name);if(!cross)continue
+   let through=name
+   if(other&&arms.some(a=>a[0]===other))through=other
+   if((other||rail)&&az< -548&&!arms.some(a=>a[0]===through))through=arms.some(a=>a[0]==='Palo Alto Avenue')?'Palo Alto Avenue':'Sand Hill Road'
+   let cross=arms.find(a=>a[0]!==through);if(!cross)continue
    if(!state.has(jun))state.set(jun,{clear:-1e5,heading:-1})
    const a=street.from(t)
-   let b=signs.filter(i=>arms[i][0]===name).map(i=>Math.sign(-a.u*cos(arms[i][1])-a.v*sin(arms[i][1])))
+   let b=signs.filter(i=>arms[i][0]===through).map(i=>Math.sign(-a.u*cos(arms[i][1])-a.v*sin(arms[i][1])))
    // Reference each lane to its own limit line. The first part of
    // the bumper stays entirely behind the marked crossing on red.
    const margins={}
    for(let [road,theta,,,mark] of arms){
-    if(!mark||road!==name)continue
+    if(!mark||road!==through)continue
     const d=Math.sign(-a.u*cos(theta)-a.v*sin(theta))
     margins[d]=(mark[3]||mark[2])+3.202
    }
@@ -233,7 +293,7 @@ function trafficLanes(world){
     let i=pickCar(r)
     vehicles.push({at:(j+r.b(.16,.87))*len/traffic,model:i,color:choice(r,i),v:pace*.64,pace:r.b(.788,1.036)*pace})
    }
-   const lane={street,len,side:d,tracks:vehicles,along,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
+   const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    lane.center=t=>{
     let off=d*hw
     if(uni){
@@ -245,8 +305,8 @@ function trafficLanes(world){
    lane.point=t=>street.pos(t,lane.center(t))
    // Keep moving cars on the asphalt, including at the map's outer edges.
    lane.valid=new Uint8Array(Math.ceil(len)+1)
-   for(let i=0;i<=len;i++){
-    let [X,Z]=lane.point(i),s=passageAt(X,Z)
+   for(let i=0;i<lane.valid.length;i++){
+    let [X,Z]=lane.point(min(len,i)),s=passageAt(X,Z)
     lane.valid[i]=s&&s.street===name||nav.skin(X,Z)===1||name==='Alma Street'&&s?1:0
    }
    lines.push(lane)
@@ -258,12 +318,16 @@ function trafficLanes(world){
  avenue('Forest Avenue',-180,1200,1.721,5,8.46,true)
  avenue('Channing Avenue',-180,1028,1.73,6,9.73,true)
  avenue('Embarcadero Road',-557,1026,1.717,16,13.71,true)
- for(let [name,n] of [['Emerson Street',7],['Waverley Street',6],['Cowper Street',7],['Webster Street',9]]){
+ if(nav.stream){
+  avenue('Emerson Street',-692,1770,1.703,16,9.23,false,'Waverley Street')
+  avenue('Cowper Street',-692,1770,1.699,18,9.53,false,'Webster Street')
+  avenue('Hawthorne Avenue',-180,1027,1.688,5,8.83,true)
+ }else for(let [name,n] of [['Emerson Street',7],['Waverley Street',6],['Cowper Street',7],['Webster Street',9]]){
   avenue(name,-425+(name==='Cowper Street'?4:0),1700,1.71,n,9.23)
  }
- avenue('Middlefield Road',-630,1830,1.817,15,12.23)
+ avenue('Middlefield Road',-1050,1830,1.817,18,12.23)
  avenue('Alma Street',-610,1860,1.836,24,14.67)
- avenue('El Camino Real',-600,1810,5.348,23,15.029)
+ avenue('El Camino Real',-1070,1810,5.348,28,15.029)
  return lines
 }
 export class StreetLife{
@@ -300,6 +364,14 @@ export class StreetLife{
     let next=tracks[(i+side+tracks.length)%tracks.length]
     let gap=mod((next.at-pos)*side,len)
     space=min(space,gap-5.948)
+    if(lane.rail!==null){
+     let t=crossingPhase(time),ahead=(lane.rail-pos)*side
+     // The gate crosses diagonally. Leave a clear box beyond both
+     // tracks in a queue so a car never stops between the two arms.
+     if(ahead>14.01&&ahead<96&&((t>=-23.8&&t<10.793)||gap<ahead+21.7&&next.v<2.14)){
+      if(t> -20.41||ahead-14.39>car.v*1.076||car.v<.16)space=min(space,ahead-14.39)
+     }
+    }
     for(let stop of stops){
      const {t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
      if(delta<-.32||delta>47)continue
@@ -331,6 +403,11 @@ export class StreetLife{
      }
     }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
+    if(lane.turning&&street.from(pos).z< -507){
+     const a=street.from(pos),b=street.from(pos+side*9.5)
+     const curvature=abs(a.u*b.v-b.u*a.v)/9.5
+     target=min(target,Math.sqrt(2.36/max(.002,curvature)))
+    }
     car.v=clamp(target,v0-4.78*dt,v0+1.677*dt)
     if(dt>0){
      const acceleration=(car.v-v0)/dt
@@ -373,6 +450,7 @@ export class StreetLife{
   this.count=0
   this.nearby.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
+  this.world.nav.gatesDown=gateClosed(time)
   this.move(dt,time,px,pz)
   for(let lane of this.traffic){
    let {len,side,tracks,street}=lane
@@ -400,6 +478,11 @@ export class StreetLife{
     let on=slope&&slope.street===lane.name
     let y=on?pavementHeight(slope,X,Z):0
     let pitch=on?(pavementHeight(slope,X+cos(a),Z+sin(a))-pavementHeight(slope,X-cos(a),Z-sin(a)))*.5:0
+    if(lane.rail!==null&&abs(t-lane.rail)<21){
+     const at=u=>crossHeight(X+u*cos(a),Z+u*sin(a))??0
+     const f=base*.5
+     y=(at(f)+at(-f))*.5;pitch=(at(f)-at(-f))/base
+    }
     if(abs(dx)<7.5&&abs(dz)<7.5){
      const [L,W]=specs[car.model]
      this.nearby.push({x:X,z:Z,y,U:cos(a),V:sin(a),L:L*.5+.324,W:W*.5+.333,lower:!!on})

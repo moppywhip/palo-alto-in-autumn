@@ -85,6 +85,10 @@ static NSString* appName=@"Palo Alto in Autumn";
    if(code==37&&stops>10){[self press:A::select value:10];return;}
    if(code==9&&stops>11){[self press:A::select value:11];return;}
    if(code==4&&stops>12){[self press:A::select value:12];return;}
+   if(code==0&&stops>13){[self press:A::select value:13];return;}
+   if(code==8&&stops>14){[self press:A::select value:14];return;}
+   if(code==13&&stops>15){[self press:A::select value:15];return;}
+   if(code==3&&stops>16){[self press:A::select value:16];return;}
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
@@ -160,7 +164,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(panning&&g->page==P::map){
   double s=g->scale();
   g->centerX=std::clamp(g->centerX-float(dx/s),-584.f,884.f);
-  g->centerZ=std::clamp(g->centerZ-float(dy/s),-344.f,1453.f);self.needsDisplay=YES;
+  g->centerZ=std::clamp(g->centerZ-float(dy/s),-863.f,1453.f);self.needsDisplay=YES;
  }else if(dragging&&!g->menu()){
   g->lookX+=dx*.00455;g->lookY-=dy*.00455;
  }
@@ -472,6 +476,11 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(125);advance(1);require(g.destination==10,"Lincoln follows Town & Country");
  tap(125);advance(1);require(g.destination==11,"Viking Stadium follows Lincoln");
  tap(125);advance(1);require(g.destination==12,"Homer follows Viking Stadium");
+ tap(125);advance(1);require(g.destination==13,"El Palo Alto follows Homer");
+ tap(8);advance(1);require(g.destination==14,"Creek map shortcut");
+ tap(0);advance(1);require(g.destination==13,"Alma footbridge shortcut");
+ tap(13);advance(1);require(g.destination==15,"Willow Place map shortcut");
+ tap(3);advance(1);require(g.destination==16,"Grocery map shortcut");
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
@@ -498,6 +507,20 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(49);advance(14);
  require(fabs(c.p.x-22.464)<.12&&fabs(c.p.z-429.966)<.12&&c.subject==12,"Arrival outside Cassis");
  [self capture:@"Homer"];tap(46);advance(2);[self capture:@"MapAtHomer"];
+ tap(0);advance(1);tap(49);advance(11);
+ require(fabs(c.p.x+174.31)<.12&&c.p.y>1.6,"Upper landing at the Alma footbridge");
+ [self capture:@"Alma"];
+ tap(46);advance(1);tap(8);advance(1);tap(36);advance(4);
+ require(c.guiding&&c.goal==14,"Route down the bank");tap(7);
+ tap(46);advance(1);tap(8);advance(1);tap(49);advance(14);
+ require(fabs(c.p.x+155.02)<.12&&c.p.y< -4.4&&c.lens().y< -2.4,"Camera and walker in the creek");
+ [self capture:@"Creek"];
+ tap(46);advance(1);tap(13);advance(1);tap(49);advance(13);
+ require(fabs(c.p.x-303.74)<.12&&c.p.y>1.6,"Willow Place landing");
+ [self capture:@"Willow"];
+ tap(46);advance(1);tap(3);advance(1);tap(49);advance(11);
+ require(fabs(c.p.x+28.561)<.12&&fabs(c.p.z-430.278)<.12,"Whole Foods crossing");
+ [self capture:@"Grocery"];tap(46);advance(2);[self capture:@"MapAtGrocery"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
@@ -524,7 +547,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

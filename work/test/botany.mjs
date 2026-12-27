@@ -10,7 +10,7 @@ for(let tree of t){
  assert(spec.length===18&&spec.every(Number.isFinite))
  const [x,z,k,v,a,h,r,c,d,sw,u,w,stem,y,A,B,C,D]=spec
  represented.add(k)
- assert(k>=0&&k<forms.length&&v>=0&&v<(k===0?6:3))
+ assert(k>=0&&k<forms.length&&v>=0&&v<(k===0?6:k===4?4:3))
  assert(h>0&&d>0&&r>0&&c>0&&stem>0)
  if(sw===2)fixed++
  if(!tree[8])continue
@@ -24,7 +24,7 @@ for(let tree of t){
 }
 assert(fixed>=80&&shaped>14000&&represented.size===forms.length)
 let models=0
-for(let k of represented)for(let v=0;v<(k===0?6:3);v++)for(let l=0;l<3;l++){
+for(let k of represented)for(let v=0;v<(k===0?6:k===4?4:3);v++)for(let l=0;l<3;l++){
  const b=sprout(k,v,l)
  assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
  assert(b.ii>250&&b.ii%3===0)
@@ -42,5 +42,6 @@ for(const p of t.filter(t=>t[2]===7)){
  assert.equal(v,s.startsWith('Washingtonia')?0:s.startsWith('Trachycarpus')?1:2)
  palmCount[v]++
 }
-assert.deepEqual(palmCount,[5,4,6])
+assert.deepEqual(palmCount,[6,12,6])
+assert.equal(t.filter(a=>a[2]===7&&a[1]< -456).length,9)
 assert.equal(t.filter(t=>t[9]==='Trachycarpus fortunei'&&Math.abs(t[1]-1117.9)<.12).length,4)
