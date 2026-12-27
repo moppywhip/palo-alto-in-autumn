@@ -1,3 +1,4 @@
+import {commerce} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
 import {high165} from './high165.js'
 import {university150} from './university150.js'
@@ -47,7 +48,7 @@ import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
- const surveyed=eastAvenue[id]||lanes[id]||westShops[id]
+ const surveyed=commerce[id]||eastAvenue[id]||lanes[id]||westShops[id]
  if(surveyed)return surveyed(b,record,level)
  if(id===59684)return vizavoo(b,record,level)
  if(id===59685)return yummy(b,record,level)

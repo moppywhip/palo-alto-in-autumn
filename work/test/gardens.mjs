@@ -11,6 +11,7 @@ import {eastHomes} from '../src/eastHomes.js'
 import {eastAvenue} from '../src/eastAvenue.js'
 import {waverleyHouses} from '../src/waverley.js'
 import {lanes} from '../src/lanes.js'
+import {commerce} from '../src/commerce.js'
 import {westShops} from '../src/westShops.js'
 const d=JSON.parse(readFileSync('geo/world.json'))
 const gardens=new Set(d.b.filter(r=>[0,1,5].includes(r[1])&&r[11]?.[3]).map(r=>r[0]))
@@ -20,7 +21,7 @@ let custom=0
 // garden plan. Account for every removal and keep testing every remaining path.
 for(let r of d.b)if(gardens.has(r[0])&&!r[11]?.[3]){
  const id=r[0]
- assert(lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id],
+ assert(lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id]||commerce[id],
   'Garden removed without a site model at '+id)
  custom++
 }

@@ -1,0 +1,17 @@
+// Commercial properties where the use on the building footprint differs
+// from the street frontage. Surveys and dates in references/commerce.md.
+import {almaStudios,almaWalls,almaGrade} from './almaStudios.js'
+
+export const commerce={
+ 51571:almaStudios
+}
+
+export function commerceWalls(g,rec){
+ const id=rec[0]
+ if(id===51571){almaWalls(g);return true}
+ return false
+}
+export function commerceHeight(x,z){
+ if(x< -129&&x> -162&&z>712&&z<774)return almaGrade(x,z)
+ return null
+}

@@ -499,7 +499,11 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   // A 2:1 brick is two cells along the local x or z axis. The start
   // of each run moves one cell with each row. Paired cells share firing.
   bool forecourt=p.z>764.f&&p.z<1048.f&&p.x< -291.f&&p.x> -434.f&&p.y<.31f;
+  // Pale concrete pavers laid at 45 degrees, identified by the
+  // negative UV strip. Keep the marked outline through all LODs.
+  bool pavers=i.uv.x< -61.f;
   float2 q=p.xz/(forecourt?.127f:.107f);
+  if(pavers)q=float2(q.x+q.y,q.y-q.x)*.707107f;
   if((p.x< -400.f&&p.z>800.f)||forecourt)q=float2(dot(q,float2(-.18568f,.98261f)),dot(q,float2(-.98261f,-.18568f)));
   float2 cell=floor(q),t=fract(q),fw=max(float2(.0003f),fwidth(q));
   float s=fract((cell.x+cell.y)*.25f)*4.f;
@@ -524,11 +528,18 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float3 pigment=base*float3(.98f+v*.059f,.877f+v*.196f,.928f+v*.197f)*density;
   if(forecourt)pigment=base*(.844f+v*.138f+noise(p.xz*84.f)*.149f);
   float3 grout=forecourt?float3(.204f,.193f,.176f):float3(.617f,.546f,.476f);
-  float wear=hash(floor(p.xz*269.f));
+  if(pavers){
+   pigment=base*float3(.913f+.158f*v,.931f+.148f*v,.965f+.092f*v);
+   grout=base*.643f;
+  }
+  float wear=mix(.5f,hash(floor(p.xz*269.f)),saturate(.023f/max(fw.x,fw.y)));
   base=mix(base*1.036f,mix(pigment,grout,mot),fade)*(.934f+.133f*wear);
   float2 bevel=(1.f-smoothstep(.011f,.052f+d,abs(edge-.044f)))*.139f*fade;
   bevel*=sign(t-float2(1.f,.5f))*saturate(.069f/d);
-  n=normalize(n+(forecourt?float3(-.18568f*bevel.x-.98261f*bevel.y,0,.98261f*bevel.x-.18568f*bevel.y):float3(vertical?bevel.y:bevel.x,0,vertical?bevel.x:bevel.y)));
+  if(vertical)bevel=bevel.yx;
+  if(pavers)bevel=.52f*float2(bevel.x-bevel.y,bevel.x+bevel.y);
+  if(forecourt)bevel=float2(-.18568f*bevel.x-.98261f*bevel.y,.98261f*bevel.x-.18568f*bevel.y);
+  n=normalize(n+float3(bevel.x,0,bevel.y));
  }else if(m==85){
   // Fine exposed aggregate and parallel broom marks on the curb ramps.
   // The joints are modelled. Do not repeat the sidewalk texture on each tile.

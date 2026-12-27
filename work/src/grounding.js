@@ -1,3 +1,4 @@
+import {commerce,commerceWalls,commerceHeight} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
 import {thaiWalls} from './thaiphoon.js'
 import {roseWalls} from './rose.js'
@@ -87,12 +88,13 @@ export class Grounds{
   for(let rec of data.b){
    // Parcel usage lags conversions. Never run a porch barrier, yard or
    // driveway over a measured commercial frontage in a former house.
-   if((rec[1]===0||rec[1]===1||rec[1]===5)&&(westShops[rec[0]]||lanes[rec[0]]||eastAvenue[rec[0]])){
+   if((rec[1]===0||rec[1]===1||rec[1]===5)&&(commerce[rec[0]]||westShops[rec[0]]||lanes[rec[0]]||eastAvenue[rec[0]])){
     rec[1]=2
     if(rec[11])rec[11]=null
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(commerceWalls(this,rec))continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue
    if((id===1019||id===1020||id===57592||id===58032)&&eastAvenue[id])continue
@@ -249,7 +251,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??laneHeight(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??commerceHeight(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
