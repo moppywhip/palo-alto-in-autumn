@@ -25,7 +25,7 @@ function scene(json,marks){
    return JSON.stringify({places,trees,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod){return record(world.life.model(id,lod))},
-  actors(x,z,time){return world.life.frame(x,z,time)},
+  actors(x,z,time){return world.life.frame(x,z,time,walker.follow)},
   make(index,lod){
    const b=world.emit(cells[index],lod)
    return [...record(b),b.growth.length/9,new Float32Array(b.growth)]
@@ -38,10 +38,11 @@ function scene(json,marks){
   stop(){walker.stop()},
   view(x,z,a,b,lower){walker.go({x,z,a,b,lower})},
   tick(dt,x,z,da,db,flags,pace,fov){
+   walker.follow.enabled=!!(flags&16)
    walker.bike=!!(flags&1);walker.steady=!!(flags&2);walker.p.fov=fov
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
-   const p=walker.p,T=walker.trail,L=walker.shot
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?places.indexOf(T.goal):-1,walker.guiding,places.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z)]
+   const p=walker.p,T=walker.trail,L=walker.shot,q=walker.follow.camera
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?places.indexOf(T.goal):-1,walker.guiding,places.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active]
   }
  }
  return obj

@@ -153,7 +153,7 @@ struct Renderer {
   }
  }
  Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
-  auto& sky=timesOfDay[mode];auto& p=city.p;
+  auto& sky=timesOfDay[mode];const auto& p=city.lens();
   Frame f={};
   float w=width,h=height,near=.053f,far=quality>2?437.f:365.f;
   int j=frames%16+1;
@@ -163,6 +163,7 @@ struct Renderer {
   auto perspective=float4x4{float4{1/tx,0,0,0},float4{0,1/ty,0,0},float4{-2*offset.x,2*offset.y,a,-1},float4{0,0,b,0}};
   float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
+  f.walker=vec4(city.p.pos(),time);
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
   f.probe=f.eyeTime.z>ProbeSwitch?float4{ProbeVillageX,ProbeY,ProbeVillageZ,ProbeSpacing}:float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);

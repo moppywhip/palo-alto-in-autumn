@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective
 };
 struct Button {
  NSRect rect;Action key;int tag=0;NSString* tip=nil;
@@ -21,7 +21,7 @@ struct Game {
  NSWindow* window=nil;
  Page page=Page::street;
  std::bitset<128> keyboard;
- bool bike=false,steady=false,hide=false,camera=false,shift=false,locked=false,shutter=false;
+ bool third=true,bike=false,steady=false,hide=false,camera=false,shift=false,locked=false,shutter=false;
  bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
  int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
  int zoomLevel=1;
@@ -63,6 +63,7 @@ struct Game {
   // get Cinema once. From then on every manual choice is retained.
   if(p[@"quality"]&&(p[@"graphicsVersion"]||saved!=2||renderer.quality!=3))renderer.setQuality(saved);
   if(p[@"fov"])fov=std::clamp([p[@"fov"] floatValue],46.f,86.f);
+  if(p[@"third"])third=[p[@"third"] boolValue];
   steady=[p[@"steady"] boolValue];
   audio.muted=[p[@"muted"] boolValue];
   if(p[@"vol"])audio.volume=sat([p[@"vol"] floatValue]);
@@ -71,7 +72,7 @@ struct Game {
  }
  void save(){
   if(test)return;
-  [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"graphicsVersion":@2,@"fov":@(fov),@"steady":@(steady),@"muted":@(audio.muted),
+  [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"graphicsVersion":@2,@"fov":@(fov),@"steady":@(steady),@"third":@(third),@"muted":@(audio.muted),
      @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
  }
  void resetMap(){mapZoom=1;centerX=0;centerZ=462;}
@@ -91,7 +92,7 @@ struct Game {
   return atan(tanf(radians(60)*.5f)/lens[zoomLevel])*114.59156f;
  }
  void cameraMode(bool value){
-  camera=value;lessonUntil=0;lockRequested=false;
+  camera=value;lessonUntil=0;lockRequested=false;renderer.history=false;
   if(value)zoomLevel=1;
   refresh=true;
  }
@@ -144,6 +145,14 @@ struct Game {
     if(menu())break;
     if(!camera)cameraMode(true);
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
+   case A::perspective:
+    if(!menu()){
+     if(camera)cameraMode(false);else third=!third;
+     renderer.history=false;
+     notice(third?@"Third person":@"First person",1.376);
+     save();
+    }
+    break;
    case A::camera:if(!menu())cameraMode(!camera);break;
    case A::streetView:{
     if(menu())break;
@@ -224,6 +233,7 @@ struct Game {
   one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:Action::guide);
   one(controller.buttonX.isPressed,page==Page::map?Action::route:Action::bike);
   one(controller.buttonY.isPressed,Action::camera);
+  one(controller.rightThumbstickButton.isPressed,Action::perspective);
   one(controller.rightTrigger.isPressed,Action::shutter);
   one(controller.rightShoulder.isPressed,Action::light);
   one(controller.leftShoulder.isPressed,Action::book);
@@ -244,7 +254,7 @@ struct Game {
   lookX=lookY=0;
   float rate=camera?sat(1.17f/lens[zoomLevel]):1.f;
   city.p.fov+=(desiredFov()-city.p.fov)*(1-expf(-dt*18));
-  int flags=bike+2*steady+4*(shift||padRun)+8*camera;
+  int flags=bike+2*steady+4*(shift||padRun)+8*camera+16*third;
   auto& p=city.p;
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;

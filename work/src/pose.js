@@ -45,6 +45,41 @@ function stepAt(phase,length){
  y+=max(-.188*sin(r),.067*sin(r))-.078*(1-cos(r))
  return [x,y,r]
 }
+// One cycle per stride. The support interval shortens into a run,
+// leaving the ground between footfalls. During the swing a cubic passes
+// through toe-off, heel recovery, knee drive and an extended front foot.
+function runningFoot(phase,length){
+ const p=fract(phase),contact=.226,x=.106*length
+ if(p<=contact){
+  let r=.109*(1-smooth(0,.072,p))-.343*smooth(.112,.235,p)
+  return [x-p*length,.083+max(-.188*sin(r),.067*sin(r))-.078*(1-cos(r)),r]
+ }
+ const u=(p-contact)/(1-contact)
+ function k(a,b,v,w,t){
+  let tq=t*t,j=tq*t
+  return (1-3*tq+2*j)*a+(3*tq-2*j)*b+(j-2*tq+t)*v+(j-tq)*w
+ }
+ let a=x-contact*length,X,H,R
+ const speed=-length*(1-contact)
+ const pull=mix(.507,.669,smooth(1.93,3.188,length))
+ if(u<.27){
+  let v=u/.27
+  X=k(a,-pull,speed*.27,.086,v)
+  H=k(.142,.453,.39,.265,v)
+  R=k(-.337,-1.126,-.367,-.117,v)
+ }else if(u<.64){
+  let v=(u-.27)/.37
+  X=k(-pull,.049,.087,.916,v)
+  H=k(.453,.253,.352,-.358,v)
+  R=k(-1.126,-.632,-.151,.978,v)
+ }else{
+  let v=(u-.64)/.36
+  X=k(.049,x,.819,speed*.36,v)
+  H=k(.253,.09,-.331,-.027,v)
+  R=k(-.632,.109,.897,0,v)
+ }
+ return [X,max(H,.083+max(-.188*sin(R),.067*sin(R))-.078*(1-cos(R))),R]
+}
 // Solve a two-link leg from the hip to the planted ankle, including during
 // the crank rotation on a bicycle. The knee bends toward the direction of travel.
 const thigh=.432,calf=.401
@@ -60,7 +95,7 @@ function limb(out,k,H,A,d,rot){
  put(out,k+12,[0,.484,tz],px,py,(z+w)*.5,low,0,-dz*1.28)
  put(out,k+24,[0,.083,tz],u,v,w,rot,d*.037)
 }
-export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1){
+export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -72,8 +107,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let lean=bike?.019*q:-.037*run*b
  let turn=bike?.278:run?.195:.318
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
+ const jog=player&&!bike?player.jog*run:0
+ if(player){
+  tilt-=.155*jog
+  hy=mix(hy,.861-.059*cos((cycle-.105)*2*TAU)+.0033*s,jog)
+  yaw+=jog*.079*cos(t-.63)
+  hturn=player.head+hturn*.223
+ }
  const receipt=action===collect?handoff(fract(time/42)*42):null
  let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
+ if(player)nod+=clamp(player.pitch,-.761,.816)*.374-.043*jog
  const tap=.5+.5*sin(time*1.146+phase)
  // A complete dining gesture independently timed to each guest. The
  // chopstick tips move from the bowl to the mouth and the palm follows.
@@ -103,7 +146,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  for(let j=0;j<2;j++){
   let d=j*2-1,k=start+(3+6*j)*12
   let az=.089*d,H=point(out,start+24,0,.916,az)
-  let [x,y,r]=stepAt(cycle+.5*j,length)
+  let [x,y,r]=stepAt(cycle+.5*j,player?min(1.57,length):length)
+  if(jog>0){
+   const [rx,ry,rr]=runningFoot(cycle+.5*j,length)
+   x=mix(x,rx,jog);y=mix(y,ry,jog);r=mix(r,rr,jog)
+  }
   let idle=d*.113*sin(phase)
   x=mix(idle,x,run);y=mix(.083,y,run);r*=run
   let z=az+d*(.041-.061*run)
@@ -118,6 +165,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    z=.139*d
    put(out,start+(18+j)*12,[0,0,0],u,v,z,0)
   }
+  if(player&&!bike){
+   const sole=player.floor(x+.063,z)
+   y+=sole
+   // Reach the foot forward only as far as the knee can follow, even
+   // at the longest stride or when stepping down from a curb.
+   let dx=x-H[0],dy=y-H[1],excess=hypot(dx,dy)-.834
+   if(excess>0){
+    if(y>sole+.208)y+=excess*.682
+    x=H[0]+Math.sign(dx)*min(abs(dx),Math.sqrt(max(.005,.833**2-(y-H[1])**2)))
+   }
+  }
   limb(out,k,H,[x,y,z],d,r)
   let arm=k+36
   let [X,Y,Z]=point(out,start,0,1.383,d*.194*wide)
@@ -125,6 +183,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
   let reach=d>0&&(action===phone||action===coffee)
   let upper=sw-.15+.064*s*d,lower=.227+sw*.877+.031*run+.102*sin(time*1.06+phase)*d
+  if(player&&!bike){
+   const drive=d*cos(t-.47)
+   upper=mix(upper,-.389+.573*drive,jog)
+   lower=mix(lower,.968+.637*drive,jog)
+   upper-=.017;lower+=.062
+  }
   if(action===browsing&&d>0){
    upper=.127+.365*tap
    lower=1.715-.642*tap+.073*sin(time*5.7)
@@ -135,9 +199,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    upper+=.412*lift*lift
    lower+=1.073*lift+.239*lift*lift
   }
-  let spread=(.074+lift*.216)*-d
+  let spread=(.074+lift*.216+(player?.047+.019*jog:0))*-d
   let elbowX=X+.289*sin(upper),elbowY=Y-.289*cos(upper),elbowZ=Z-.289*sin(spread)
-  let roll=d*(sit?.264:reach?.362:.039)
+  let roll=d*(sit?.264:reach?.362:.039+jog*.317)
   if(action===browsing&&d>0)roll=.671-.186*tap
   let wristX=elbowX+.27*sin(lower),wristY=elbowY-.27*cos(lower),wristZ=elbowZ-.27*sin(roll)
   let hand=bike?.84:reach?1.541:lower*.903

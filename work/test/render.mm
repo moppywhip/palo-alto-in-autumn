@@ -10,12 +10,17 @@ int main(int argc,char** argv){
   auto start=seconds();
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City city(d,@"build/ready");Renderer r(d,city);
-  int w=1480,h=880,count=13,pace=0;
-  float time=3.11f;
+  int w=1480,h=880,count=13,pace=0,follow=0;
+  float time=3.11f,turn=0;
   for(int i=1;i<argc;i++){
    const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
    if(!strcmp(opt,"-size")){w=value();h=value();}
    else if(!strcmp(opt,"-frames"))count=value();
+   else if(!strcmp(opt,"-third"))follow=16;
+   else if(!strcmp(opt,"-ride"))follow=17;
+   else if(!strcmp(opt,"-first"))follow=0;
+   else if(!strcmp(opt,"-jog"))follow=20;
+   else if(!strcmp(opt,"-turn"))turn=number();
    else if(!strcmp(opt,"-time"))time=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
    else if(!strcmp(opt,"-mode"))r.light(value());
@@ -39,7 +44,7 @@ int main(int argc,char** argv){
      double total=0,maxTime=0,cpu=0;int samples=0;
      r.history=false;
      for(int j=0;j<count;j++){@autoreleasepool{
-      if(pace){time+=1.f/60;city.tick(1.f/60,0,pace==2,0,0,1);}
+      if(pace||follow){time+=1.f/60;city.tick(1.f/60,0,pace==2,j==0?turn:0,0,follow?follow:1);}
       Cmd cmd=[r.queue commandBuffer];auto t=seconds();
       r.render(cmd,target,time);
       double dt=(seconds()-t)*1000.;
@@ -52,7 +57,7 @@ int main(int argc,char** argv){
       if(j==0&&r.frames==1){report(r,start);city.async();}
       if(data)writePixels(path(@"test",[name stringByAppendingString:@".png"]),w,h,data.contents,4*w);
      }}
-     printf("%s [%s] %dx%d  %.2fms GPU, max %.2fms, %.2fms CPU, %.2f M, eye %s at %.3f %.3f\n",opt,city.where.UTF8String,w,h,total/samples,maxTime,cpu/samples,r.triangles*1.e-6,vecString(city.p.pos()).UTF8String,city.p.a,city.p.b);
+     printf("%s [%s] %dx%d  %.2fms GPU, max %.2fms, %.2fms CPU, %.2f M, eye %s at %.3f %.3f\n",opt,city.where.UTF8String,w,h,total/samples,maxTime,cpu/samples,r.triangles*1.e-6,vecString(city.lens().pos()).UTF8String,city.lens().a,city.lens().b);
     }
    }
   }

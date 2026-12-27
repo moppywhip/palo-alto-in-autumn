@@ -1,4 +1,5 @@
 // Player motor shared by the Metal game and the portable edition.
+import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
 import {district,limits} from './grounding.js'
@@ -12,6 +13,7 @@ export class Walker{
   this.trail=null;this.guiding=false;this.bike=false;this.steady=false
   this.t=0;this.dist=0;this.traveled=0;this.step=0;this.lookWait=0;this.speed=0
   this.go(0)
+  this.follow=new Follow(this)
  }
  resetSpeed(){
   this.dx=0;this.dz=0;this.speed=0
@@ -26,6 +28,7 @@ export class Walker{
   Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||idx.lower)?psg:null})
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636
+  this.follow?.reset()
  }
  guide(idx=places.indexOf(paly)){
   const goal=places[idx]
@@ -75,7 +78,7 @@ export class Walker{
     if(!this.guide(places.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
    }
   }else{
-   let target=this.bike?(jog?12.2:8.4):(jog?6.11:2.72)
+   let target=this.bike?(jog?12.2:8.4):(jog?6.11:this.follow.enabled?2.156:2.72)
    if(photo)target*=.563
    let X=(z*cos(p.a)-x*sin(p.a))*target,Z=(z*sin(p.a)+x*cos(p.a))*target
    const rate=(x||z)?this.bike?4.8:13.8:this.bike?9.516:19.6
@@ -103,6 +106,7 @@ export class Walker{
   let amplitude=(this.steady||photo?0:1)*clamp(this.velocity/2)
   let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
   p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
+  this.follow.solve(dt,this.follow.enabled&&!photo)
   if(p.x<limits[0]+.34||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'

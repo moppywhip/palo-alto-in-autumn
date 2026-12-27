@@ -19,6 +19,7 @@ struct Draw {
  half4 color;
  float2 uv;
  int mat [[flat]];
+ half fade [[flat]];
 };
 struct Cast {
  float4 position [[position]];
@@ -193,7 +194,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
- else if(hinged(a.uv))swing(p,n,a.uv,f.eyeTime);
+ else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
  if(ob.spin.w!=6.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
  if(ob.spin.w==1.f&&(blade(m)||m==125)){
@@ -209,18 +210,31 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.eyeTime.w-f.shake.w,sway));
  }
  Draw o;o.position=f.clip*float4(p,1);o.wp=p;
+ const bool player=ob.spin.w==5.f&&ob.last.x>0.5f;
+ o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  o.drift=half2(0);
  if(((ob.spin.w==1.f&&blade(m))||ob.spin.w==6.f)&&f.shake.w>0.f){
   float4 now=f.previous*float4(p,1),before=now-f.previous*float4(p-flutter,1);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
- if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
+ if(player&&f.shake.w>.00001f){
+  // Reproject the deformed mesh from the previous rendered pose. A single
+  // root velocity leaves trails around moving shoes, fingers and spokes.
+  float3 then=a.p,oldN=0;
+  pose(then,oldN,a.uv,joints,int(ob.last.w)+60);
+  then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
+  then+=ob.flex.xyz;
+  float4 now=f.previous*float4(p,1),before=f.previous*float4(then,1);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
   float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
   if(ob.spin.w==3.f)travel=ob.flex.xyz*f.shake.w;
   float4 now=f.previous*float4(p,1),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
+ if(ob.spin.w==5.f&&(m==75||m==76||m==77))
+  o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
 }
 vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
@@ -265,6 +279,10 @@ float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float w
 fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
+ if(i.fade<.999h){
+  float stipple=fract(52.982f*fract(dot(i.position.xy,float2(.06711056,.00583715))+.631f*f.field.x));
+  if(stipple>float(i.fade))discard_fragment();
+ }
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
  float3 p=i.wp;
  float3 base=float3(i.color.rgb);
@@ -572,6 +590,22 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float chip=1.f-smoothstep(.221f+.22f*seed-w,.287f+.22f*seed+w,d);
   float3 color=seed<.41f?float3(1.26f,1.5f,1.69f):seed<.618f?float3(.645f,.333f,.246f):float3(.193f,.153f,.143f);
   base*=mix(float3(.862f),mix(float3(.995f),color,chip),a)*(.912f+noise(216.f*u)*.146f);
+ }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
+  // Cloth fibres in the unposed mesh. Keeping the coordinates independent
+  // of the moving skin prevents a distracting crawl on the backpack.
+  float2 st=i.uv,dp=max(.00008f,fwidth(st));
+  float cutoff=1-smoothstep(.004f,.013f,max(dp.x,dp.y));
+  float high=1-smoothstep(.001f,.004f,max(dp.x,dp.y));
+  float twill=sin(1586.f*st.x+1721.f*st.y+noise(41.f*st)*2.f);
+  float fine=hash(floor(st*497.f))-.5f;
+  float cloud=noise(st*float2(26,65))-.5f;
+  float wrinkle=noise(st*float2(93,159))-.5f;
+  if(m==76){
+   base*=1+cloud*.028f+fine*.028f*cutoff;
+  }else{
+   base*=1.f+cloud*.101f+cutoff*(wrinkle*.172f+fine*.157f)+high*twill*.067f;
+   n=normalize(n+float3(fine,twill*.21f,wrinkle)*cutoff*.079f);
+  }
  }else if(m==79){
   // Honed limestone. All the joints are in the geometry.
   float2 u=float2(p.x+p.z,dot(p,abs(n.y)>.5f?float3(.24,0,.43):float3(0,1,0)));
@@ -839,9 +873,13 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  if(m==76){
   float wrap=saturate((incidence+.36f)/1.36f);
   direct=f.day.rgb*wrap*shade*min(1.f,1.18f*ao);
-  ambient+=float3(.147f,.084f,.047f)*(.6f+.4f*height);
+  ambient+=float3(.174f,.13f,.108f)*(.184f+.813f*height)*ao;
  }
- if(m==75||m==77)ambient+=f.sky.rgb*.061f;
+ if(m==75||m==77){
+  float fuzz=pow(1-saturate(dot(eye,n)),2.73f);
+  ambient+=f.sky.rgb*(.047f+.141f*height+fuzz*.462f)*ao;
+  direct+=f.day.rgb*(.28f*shade*fuzz*ndotl);
+ }
  // Diffuse contribution of the ceiling tracks and the light boxes on
  // either side of the walk-in sales floor. Same lighting in reflections.
  float aisle=abs(p.x-257.f);
@@ -1141,7 +1179,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,relief.x);
   }
   if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
-   float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
+   float2 q=(p.xz*16.f-floor(f.walker.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
   }

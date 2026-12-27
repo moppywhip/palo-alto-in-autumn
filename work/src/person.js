@@ -60,7 +60,7 @@ const dye=75,skin=76,knit=77,leather=M.MATTE
 const toeShade=0xdcd9ce
 // Vertices carry up to two skinning indices. UV.y = next bone + (0..1)
 // weight. These materials use interpolated dye instead of atlas coordinates.
-function bind(b,v,k,k2=k,w=0){
+export function bind(b,v,k,k2=k,w=0){
  for(let i=v;i<b.vi;i++){
   const p=i*5
   let f=typeof w==='function'?w(b.v[p+1]):w
@@ -70,7 +70,7 @@ function bind(b,v,k,k2=k,w=0){
 }
 // Closed contours through measured cross sections. Smooth normals follow the
 // profile from one section to the next, including shoes, jacket and jawline.
-function loft(b,rings,c,m,n=12,z=0,squareness=1){
+export function loft(b,rings,c,m,n=12,z=0,squareness=1){
  let k=b.vi
  b.space((rings.length+2)*n,n*6*rings.length)
  const root=u=>Math.sign(u)*Math.pow(abs(u),squareness)
@@ -142,7 +142,7 @@ function hairCap(b,l,hair,cut,wide){
   }else if(!cap)loft(b,[[1.641,0,.119,.108],[1.672,0,.125,.104],[1.687,0,.119,.101]],tint(c,1.213),knit,16)
  }
 }
-function face(b,l,tone,hair,cut,extra,width){
+export function face(b,l,tone,hair,cut,extra,width){
  let wide=clamp(width,.926,1.03)
  const start=b.vi,glasses=extra==='glasses'||extra==='shades'
  if(!l){
@@ -214,7 +214,7 @@ function face(b,l,tone,hair,cut,extra,width){
  for(let j=start;j<b.vi;j++)b.v[j*5+1]+=.033-.064*(width-1)
  bind(b,start,1)
 }
-function upper(b,l,tone,style,extra,w){
+export function upper(b,l,tone,style,extra,w){
  const n=l===2?16:l?11:6,bulky=style==='puffer',hood=style==='hoodie',coat=style==='coat',open=style==='jacket'||style==='denim'||coat
  const jacket=style==='denim'?0xc7deed:0xffffff
  const V=bulky?1.16:hood?1.066:1,trunk=w*V
@@ -347,7 +347,7 @@ function upper(b,l,tone,style,extra,w){
  }
  bind(b,first,0,2,y=>smooth(1.053,.901,y)*.804)
 }
-function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
+export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  let d=i*2-1,z=.089*d,k=3+i*6,n=l===2?11:l?8:5,slim=w<1? .905:1.02
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
@@ -433,7 +433,7 @@ function utensils(b,l){
  }
  bind(b,start,15)
 }
-function bicycle(b,l,color){
+export function bicycle(b,l,color){
  const q=new Frame(b),rim=.337
  let start=b.vi
  let tube=(p,v,r,c=color)=>q.pipe(p,v,r,c,M.METAL,r,l===2?8:5)

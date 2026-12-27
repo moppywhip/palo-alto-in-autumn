@@ -3,8 +3,8 @@ const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,st
 export const places=[
  stop('theatre','Stanford Theatre','Stanford Theatre','University Avenue',36.22,-10.21,.114,.161,51.08,-9.094,4.84,40,'Catch the glow of the marquee beneath the plane trees.'),
  stop('plaza','Lytton Plaza','Lytton Plaza','University & Emerson',8.838,16.551,.149,-.041,13.088,14.919,.997,22,'Look across the water toward the red pizzeria sign.'),
- stop('ramona','Ramona Street','Ramona Street','Historic district',77.43,27.87,.536,.258,99.74,41.57,5,61,'Look for the arch beside the stairs. Walk through to Bryant Street.'),
- stop('university','University Avenue','The avenue','University & Florence',265.888,-10.103,1.976,.136,257,11.47,4.11,48,'Cross to the glass doors at 340 and walk beneath the steel arches.'),
+ stop('ramona','Ramona Street','Ramona Street','Historic district',79.892,27.87,.59,.258,99.74,41.57,5,61,'Look for the arch beside the stairs. Walk through to Bryant Street.'),
+ stop('university','University Avenue','The avenue','University & Florence',264.374,-8.627,1.932,.136,257,11.47,4.11,48,'Cross to the glass doors at 340 and walk beneath the steel arches.'),
  stop('varsity','Varsity Theatre','The Varsity','University & Kipling',424.017,-10.155,1.122,.158,435.1,11.04,5.41,40,'Walk beneath the sign and into the arcade.'),
  stop('park','Heritage Park','Heritage Park','Homer Avenue',286.146,446.12,2.514,.202,256.313,470.432,10.614,80,'Find the tall redwood and the circular path at its feet.'),
  stop('prof','Professorville','Professorville','Bryant & Lincoln',173.913,762.894,.183,.117,187.63,763.14,3.31,42,'Frame a front porch in the autumn canopy.'),

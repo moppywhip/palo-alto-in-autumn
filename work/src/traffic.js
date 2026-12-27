@@ -1,3 +1,4 @@
+import {player,playerModels} from './player.js'
 import {person,people} from './person.js'
 import {Crowd} from './crowd.js'
 import {fleet,trainModel,railTraffic} from './train.js'
@@ -237,7 +238,7 @@ function trafficLanes(world){
 export class StreetLife{
  constructor(world){
   this.world=world;this.list=arrangeParked(world).concat(world.lotCars||[])
-  this.catalog=[...vehicleKinds,...leafCatalog,...fleet,...people]
+  this.catalog=[...vehicleKinds,...leafCatalog,...fleet,...people,...playerModels]
   this.crowd=new Crowd(world)
   this.leaves=new Breeze(world)
   this.traffic=trafficLanes(world)
@@ -249,7 +250,7 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return key>=70?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ model(key,lv){return key===64||key===65?player(key,lv):key>=70?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
  move(dt,time,px,pz){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
@@ -332,7 +333,7 @@ export class StreetLife{
    nav.move(p,a,b)
   }
  }
- frame(px,pz,time){
+ frame(px,pz,time,follow=null){
   this.count=0
   this.nearby.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
@@ -368,6 +369,7 @@ export class StreetLife{
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)
   this.crowd.update(this,px,pz,time,dt)
+  if(follow)follow.emit(this,time)
   return [this.count,this.stream,this.crowd.joints,this.crowd.used]
  }
 }

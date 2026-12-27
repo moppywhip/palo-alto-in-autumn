@@ -193,6 +193,8 @@ struct Hud {
   }
   roundButton(nx(guide)+32,y,@"bicycle",A::bike,@"Bicycle   B",game.bike,43);
   Rect camera=box(w-pad-136,y-21.5,136,43);
+  roundButton(camera.origin.x-31,y,game.third?@"person.fill":@"eye",A::perspective,
+              game.third?@"First person   E":@"Third person   E",false,43);
   glass(camera,22,false,hit(camera,A::camera,0,@"Open camera   C"));
   icon(@"camera",camera.origin.x+24,y,16.4,cream);
   label(@"Camera",box(camera.origin.x+42,y-14,65,28),bold(13),cream,-1);
@@ -476,7 +478,7 @@ struct Hud {
   double a=y+81,bottom=y+H-65;
   double split=W*.398;
   line(pt(x+split,a),pt(x+split,bottom),ink(0x766953,.219),.91);
-  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Walk or pause",@"G"],@[@"Stop guide",@"X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Street View ↗",@"Shift  V"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
+  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Switch view",@"E"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Walk or pause",@"G"],@[@"Stop guide",@"X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Street View ↗",@"Shift  V"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
   double dy=(bottom-a)/guide.count;
   int i=0;
   for(NSArray* key in guide){

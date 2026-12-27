@@ -57,11 +57,13 @@ struct CanopySteps{
  uint32_t start[bins+1],size[bins+1];
 };
 #include "MeadowPatch.hh"
+#include "Sweep.hh"
 struct Shrub {
  float x,y,z,r,h,color,model,a,flower;
 };
 static_assert(sizeof(Shrub)==9*sizeof(float));
 struct Mesh{
+ SightLines sight;
  vector<Shrub> bushes;
  vector<MeadowPatch> meadow;
  id<MTLBuffer> v=nil,i=nil;
@@ -122,7 +124,9 @@ struct City{
  std::atomic_int64_t waiting{0};
  dispatch_queue_t worker;
  bool threaded=false;
- Player p;
+ Player p,observer;
+ bool third=false;
+ const Player& lens()const{return third?observer:p;}
  NSString *where=@"University Avenue",*district=@"Downtown Palo Alto",*notice=@"";
  int terrain=0,subject=-1,goal=-1,arrival=-1;
  bool guiding=false,foot=false,lower=false;
@@ -151,6 +155,11 @@ struct City{
  JSValue* make(JSContext* ctx){
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
   ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
+  if(ctx==logic){
+   ctx[@"cameraLimit"]=^double(double x,double y,double z,double dx,double dy,double dz){
+    return this->clearance({float(x),float(y),float(z)},{float(dx),float(dy),float(dz)});
+   };
+  }
   [ctx evaluateScript:script];
   auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks]];
   if(ctx.exception||!api||api.isUndefined)throw std::runtime_error("Cannot initialise city generator.");
@@ -222,8 +231,52 @@ struct City{
    bakeMs+=(seconds()-t)*1000;
   }
  }
+ float clearance(float3 origin,float3 delta){
+  Sweep ray(origin,delta);
+  bool found=false;
+  {
+   std::lock_guard lock(bakeLock);
+   for(auto& cell:cells){
+    float x=origin.x-cell.x,z=origin.z-cell.z;
+    if(x*x+z*z>sq(45.f+cell.extra))continue;
+    auto& g=cell.geo[2];if(!g)continue;
+    found=true;
+    if(!g->count||length(g->center-origin)>g->radius+ray.best+ray.r)continue;
+    g->sight.scan(ray,g->verts(),g->index(),g->count+g->panes);
+    for(auto& shrub:g->bushes){
+     if(shrub.h+shrub.y<=ray.lo.y||shrub.h<.91f)continue;
+     float3 p={shrub.x,shrub.y+shrub.h*.472f,shrub.z};
+     if(length_squared(p-origin)<sq(shrub.r+shrub.h+ray.best))
+      ray.cap(p,ray.r+std::min(shrub.h*.411f,shrub.r*.752f));
+    }
+   }
+  }
+  if(!found)return -1;
+  for(auto& t:trees){
+   if(sq(t.x-origin.x)+sq(t.z-origin.z)>sq(7.2f))continue;
+   float3 p={t.x,t.crown.w,t.z};
+   ray.edge(p,p+float3{0,std::max(3.9f,t.h*7.f),0},ray.r+t.d*.534f);
+  }
+  auto castCar=[&](const Actor& a){
+   float3 p={a.x,a.y,a.z};
+   if(a.kind!=2||length_squared(origin-p)>sq(ray.best+3.8f))return;
+   auto it=models.find(10*a.key+1);
+   if(it==models.end())return;
+   auto& m=it->second;
+   if(!m->count)return;
+   float u=cosf(a.angle),v=sinf(a.angle);
+   auto local=[&](float3 x){return float3{x.x*u+x.z*v,x.y,x.z*u-x.x*v};};
+   Sweep car(local(origin-p),local(delta));car.best=ray.best;
+   m->sight.scan(car,m->verts(),m->index(),m->count+m->panes);
+   ray.best=car.best;
+  };
+  for(auto& a:parked)castCar(a);
+  for(auto& a:traffic)castCar(a);
+  return sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f));
+ }
  void actors(float time){
   JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];
+  if(!batch||batch.isUndefined||batch.isNull)throw std::runtime_error("Actor simulation failed.");
   int n=[batch[0] toInt32];traffic.clear();
   int count=[batch[3] toInt32];
   joints.clear();
@@ -232,12 +285,14 @@ struct City{
    if(!source)throw std::runtime_error("Missing pose palette");
    joints.assign(source,source+count);
   }
-  if(n<=0||n>2048)return;
+  if(n>2048||count>poseFloats)throw std::runtime_error("Actor buffer overflow.");
+  if(n<=0)return;
   auto stream=(const float*)raw(batch[1]);
   for(int i=0;i<n;i++,stream+=16){
    Actor a={int(stream[0]),stream[1],stream[2],stream[3],stream[4],uint32_t(stream[5]),stream[6],stream[7]};
    memcpy(a.data,stream+8,sizeof(a.data));
-   if(a.kind==5&&(a.data[3]<0||size_t(a.data[3])*4+240>joints.size()))continue;
+   if(a.kind==5&&(a.data[3]<0||size_t(a.data[3])*4+(a.data[0]>.5f?480:240)>joints.size()))
+    throw std::runtime_error("Invalid joint range.");
    traffic.push_back(a);
   }
  }
@@ -316,9 +371,14 @@ struct City{
  void tick(float dt,float x=0,float z=0,float da=0,float db=0,int flags=0,int pace=1){
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
-  if(a.count<18)return;
+  if(a.count<26)throw std::runtime_error("Character simulation failed.");
   p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
   p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
+  third=a.count>=26&&[a[25] boolValue];
+  if(third){
+   observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
+   observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];
+  }
   where=a[7];district=a[8];subject=[a[9] intValue];left=[a[10] floatValue];total=[a[11] floatValue];
   goal=[a[12] intValue];guiding=[a[13] boolValue];arrival=[a[14] intValue];notice=a[15];foot=[a[16] boolValue];lower=[a[17] boolValue];if(a.count>18)terrain=[a[18] intValue];
  }
