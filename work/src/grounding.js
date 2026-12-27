@@ -1,13 +1,14 @@
 import {onRamp} from './crosswalk.js'
-import {at201,shops201,walls201} from './university201.js'
+import {rooms,roomAt} from './rooms.js'
+import {walls201} from './university201.js'
 import {stepHeight,steps251} from './firstnational.js'
 import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
 import {depotWalls} from './depot.js'
-import {in271,unionWalls} from './union271.js'
-import {in281,store281Walls} from './university281.js'
-import {bevri,khazana,restaurantWalls} from './restaurants.js'
-import {storeWalls,inStore} from './university340.js'
+import {unionWalls} from './union271.js'
+import {store281Walls} from './university281.js'
+import {restaurantWalls} from './restaurants.js'
+import {storeWalls} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
@@ -168,7 +169,8 @@ export class Grounds{
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
-  if(at201(p.x,p.z)>=0||in271(p.x,p.z)||in281(p.x,p.z)||inStore(p.x,p.z)||bevri(p.x,p.z)||khazana(p.x,p.z))return .162
+  const interior=roomAt(p.x,p.z)
+  if(interior>=0)return rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
@@ -180,13 +182,8 @@ export class Grounds{
  here(p){
   const {x,z}=p
   if(p.cut)return p.cut.street
-  const early=at201(x,z)
-  if(early>=0)return shops201[early]
-  if(in271(x,z))return 'Local Union 271'
-  if(in281(x,z))return 'MINISO'
-  if(inStore(x,z))return '340 University Avenue'
-  if(bevri(x,z))return 'Bevri'
-  if(khazana(x,z))return 'Khazana'
+  const room=roomAt(x,z)
+  if(room>=0)return rooms[room].name
   if(x>94.36&&x<159.84&&z>41.36&&z<46.73)return 'Centennial Walk'
   if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'

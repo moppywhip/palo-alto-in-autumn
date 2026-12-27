@@ -1,11 +1,7 @@
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {portals,passageAt,isOver} from './under.js'
 import {limits} from './grounding.js'
-import {at201} from './university201.js'
-import {in271} from './union271.js'
-import {in281} from './university281.js'
-import {bevri,khazana} from './restaurants.js'
-import {inStore} from './university340.js'
+import {rooms,roomStep,roomAt} from './rooms.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
 export const delta=a=>atan2(sin(a),cos(a))
 export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
@@ -221,17 +217,8 @@ export class Paths{
  // clearance for the walker yet be wiped out by that raster. Flood from
  // the exit at 12.5 cm spacing, preferring open space around the tables.
  fromStore(start,room=0){
-  const [X,Z,W,H,exit]=[
-   [250.5,10,105,316,157], // 340 University
-   [225.53,-22.25,65,99,96*65+16], // 335
-   [233.25,-26.75,132,135,132*132+60], // 339
-   [138.545,-36.5,187,218,211*187+93], // 281
-   [130.93,-29.75,66,161,157*66+32], // 271
-   [7.63,-24,79,113,95*79+23], // 201
-   [16.75,-24,31,113,109*31+8], // 203
-   [20.25,-24,35,113,108*35+8] // 205
-  ][room]
-  const step=.125,size=W*H
+  const [X,Z,W,H,exit]=rooms[room].grid
+  const step=roomStep,size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
   this.exits??=[]
   if(!this.exits[room]){
@@ -309,8 +296,7 @@ export class Paths{
    }
   }
   nodes.push(end)
-  const near=at201(...start)
-  const room=near>=0?5+near:inStore(...start)?0:bevri(...start)?1:khazana(...start)?2:in281(...start)?3:in271(...start)?4:-1
+  const room=roomAt(...start)
   let line=room<0?[start]:this.fromStore(start,room)
   if(!line)return null
   for(let j=0;j<nodes.length;j++){

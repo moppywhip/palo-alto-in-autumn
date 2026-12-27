@@ -1,0 +1,29 @@
+// Guided walks start on a finer grid inside the public interiors. A
+// snapshot, street label, floor height and route all use the same test.
+// Give each grid a margin outside the entrance. The last pair are the
+// column and row of the point where we join the city sidewalk network.
+import {at201,shops201} from './university201.js'
+import {in271} from './union271.js'
+import {in281} from './university281.js'
+import {bevri,khazana} from './restaurants.js'
+import {inStore} from './university340.js'
+export const roomStep=.125
+function room(name,contains,x,z,width,height,column,row,floor=.162){
+ const endX=x+width*roomStep,endZ=z+height*roomStep
+ const test=(X,Z)=>X>=x&&Z>=z&&X<=endX&&Z<=endZ&&contains(X,Z)
+ return {name,test,floor,grid:[x,z,width,height,row*width+column]}
+}
+export const rooms=[
+ room('340 University Avenue',inStore,250.5,10,105,316,52,1),
+ room('Bevri',bevri,225.53,-22.25,65,99,16,96),
+ room('Khazana',khazana,233.25,-26.75,132,135,60,132),
+ room('MINISO',in281,138.545,-36.5,187,218,93,211),
+ room('Local Union 271',in271,130.93,-29.75,66,161,32,157),
+ room(shops201[0],(x,z)=>at201(x,z)===0,7.63,-24,79,113,23,95),
+ room(shops201[1],(x,z)=>at201(x,z)===1,16.75,-24,31,113,8,109),
+ room(shops201[2],(x,z)=>at201(x,z)===2,20.25,-24,35,113,8,108)
+]
+export function roomAt(x,z){
+ for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i
+ return -1
+}
