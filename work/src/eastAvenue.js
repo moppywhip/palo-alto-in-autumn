@@ -4,7 +4,14 @@ import {bank,bankEast,bankNav,office428} from './eastBank.js'
 import {kiplingPost} from './eastKipling.js'
 import {westWing,eastWing} from './eastVarsity.js'
 import {president,hotelWalls} from './eastPresident.js'
+import {corner451,formerFootwear} from './eastKiplingEast.js'
+import {rooh,roohWalls,terraceGuests} from './eastRooh.js'
+import {boutiques} from './eastBoutiques.js'
+import {solidcore} from './eastCowper.js'
 export const eastAvenue={
+ 59482:solidcore,
+ 59481:boutiques,
+ 57583:corner451,59405:formerFootwear,59406:rooh,
  1018:president,
  1015:westWing,1016:eastWing,
  65774:kiplingPost,
@@ -15,7 +22,10 @@ export function eastWalls(g){
  northOutdoor(null,0,g)
  bankNav(g)
  hotelWalls(g)
+ roohWalls(g)
 }
 
-export function eastSeats(dine,stand){}
+export function eastSeats(dine,stand){
+ terraceGuests(dine,stand)
+}
 export function eastStrolls(add){}
