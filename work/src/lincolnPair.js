@@ -30,7 +30,7 @@ export function pairGarden(d){
 }
 // The physical butts line up with the shader's 153 mm courses.
 // Each course has a thin sloping lip, with a few unevenly split butts.
-function coursing(q,w,lo,hi,c,l,slope=0){
+export function coursing(q,w,lo,hi,c,l,slope=0){
  if(l!==2)return
  const r=rng(38.13*q.x+q.z)
  for(let y=Math.ceil((lo+.041)/.153)*.153+.043;y<hi-.021;y+=.153){

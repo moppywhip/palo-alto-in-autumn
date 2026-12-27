@@ -10,9 +10,11 @@ import {strapLeaves} from './straps.js'
 import {bush,tuft,pots,greens} from './garden.js'
 const linen=0xeee9db,putty=0xaea895,pearl=0xdcdcd3,lime=0xc3bfac,bronze=0x675a46,storm=0x555b55,rye=0xb69770,iron=0x3e413b,tea=0x795238
 import {northRamona,lincoln251} from './lincoln251.js'
-export const ramonaHomes={50617:ramona,...northRamona}
+import {tuscanHomes,garden1057} from './lincoln1057.js'
+export const ramonaHomes={50617:ramona,...northRamona,...tuscanHomes}
 export function lincolnRamona(data){
  lincoln251(data)
+ garden1057(data)
  // Separating the conifers from the much smaller street crowns matters
  // here. In the survey the branches are joined high above the sidewalks.
  for(let t of data.t){

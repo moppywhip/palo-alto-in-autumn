@@ -48,3 +48,8 @@ The [PAST street index](https://www.pastheritage.org/HousePixLists/PixListE.html
 
 The dormer, porch opening and garden plan follow the laser cross sections. The main roof's six planes alone fit the 4,462 class 6 returns in the eaves to a median absolute height residual of 26 mm. This statistic measures agreement with the 2020 data used for the fit. Absolute accuracy remains unknown. The dormer is a separate volume. The front elevation was largely hidden in the references, so joinery, porch details, siding, garden colors, door placement, alley-facing garage doors and the precise step layout are approximations.
 
+
+## 1057 Ramona and the studio on Lane D East
+
+The [Palo Alto Stanford Heritage account](https://www.pastheritage.org/inv/invR/Ramona1057.html) and [house tour](https://pastheritage.org/HHTByYear/HHT1993.html) describe the shingle belt, Tuscan porch and projecting bay. The [ML81337763 photographs](https://www.redfin.com/CA/Palo-Alto/1057-Ramona-St-94301/home/1458360) show the three small attic windows, black door and brass hardware, column bases, entrance steps and paving, seating, gate, pickets with hedging, garden bay, planting and parasol. The oval plaque appears to say 1904. Historical accounts differ on the year. This is a reconstruction of the visible marks. The individual gables and hip above the porch, chimney, joined gables along the lane and later lower additions follow the 2020 survey. The sides, studio openings, furniture, detail of the later additions and landscaping are estimates. Trees are seasonally interpreted.
+
