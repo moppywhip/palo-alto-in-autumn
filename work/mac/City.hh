@@ -56,7 +56,9 @@ struct CanopySteps{
  static constexpr int bins=64;
  uint32_t start[bins+1],size[bins+1];
 };
+#include "MeadowPatch.hh"
 struct Mesh{
+ vector<MeadowPatch> meadow;
  id<MTLBuffer> v=nil,i=nil;
  uint32_t count=0,num=0,panes=0;
  shared_ptr<CanopySteps> detail;
@@ -198,6 +200,8 @@ struct City{
   @autoreleasepool{
    double t=seconds();
    auto geo=mesh([generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]]);
+   if(geo->count)
+    MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count);
    if(builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
    std::lock_guard lock(bakeLock);
    cells[key].geo[lod]=geo;

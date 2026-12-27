@@ -16,7 +16,9 @@ static constexpr struct Walk{const char* name;float x,z,a,b;int flags;} spots[]=
  {"Professorville",162.97f,723.8f,1.571f,.112f,1},
  {"Paly",-460.65f,864.2f,1.739f,.153f,1},
  {"Redwoods",162.96f,646.2f,1.51f,.447f,1},
- {"Tower Building",-454.35f,901.11f,1.358f,.439f,0}
+ {"Tower Building",-454.35f,901.11f,1.358f,.439f,0},
+ {"Ginkgo fall",225.51f,695.392f,3.085f,-.588f,0},
+ {"Paly lawn",-472.37f,947.113f,-.876f,-.464f,0}
 };
 int main(int argc,char** argv){
  @autoreleasepool{try{
@@ -27,6 +29,7 @@ int main(int argc,char** argv){
   Texture target=texture(d,@"Moving view",w,h,Screen);
   printf("%s, %d × %d, quality %d\n",d.name.UTF8String,w,h,r.quality);
   for(auto& walk:spots){@autoreleasepool{
+   if(argc>6&&std::string(walk.name).find(argv[6])==std::string::npos)continue;
    c.view(walk.x,walk.z,walk.a,walk.b);r.invalidate();
    float3 p=c.p.pos();
    float now=5.251f;
@@ -59,6 +62,10 @@ int main(int argc,char** argv){
     auto cmd=[r.queue commandBuffer];
     r.render(cmd,target,now);
     [cmd commit];
+    if(argc>6&&i>=0&&i%18==0){
+     printf(" %03d (%.2f,%.2f) dir %.3f clumps %zu faces %zu, recent %.2fms\n",i,c.p.x,c.p.z,c.p.a,r.lawns.tufts,r.triangles,
+      intervals.size()<4?0.:std::accumulate(intervals.end()-4,intervals.end(),0.)*.25);
+    }
     if(i>=0){cpu.push_back(1000*(seconds()-t));queue[j]=cmd;}
     else{
      [cmd waitUntilCompleted];

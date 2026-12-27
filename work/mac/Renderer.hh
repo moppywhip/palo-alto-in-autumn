@@ -1,6 +1,7 @@
 #pragma once
 #include "Reflections.hh"
 #include "Footfall.hh"
+#include "Meadow.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -15,6 +16,7 @@ static const Weather timesOfDay[]={
 struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
  Footfall contacts;
+ Meadow lawns;
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows,glazing;Compute sunlight,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
@@ -57,11 +59,12 @@ struct Renderer {
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
   contacts.setup(dev);
+  lawns.setup(dev,library);
   art.setup(dev,queue,city.base);
   if(city.arboretum.empty())city.treeModels();
  }
  void invalidate(){
-  history=false;shadowsDirty=true;refreshing=-1;
+  history=false;shadowsDirty=true;refreshing=-1;lawns.dirty=true;
   loadCenter=rays.last=float3{1e6f,0,0};
  }
  void light(int value){if(mode!=value){mode=value;history=false;shadowsDirty=true;}}
@@ -122,6 +125,7 @@ struct Renderer {
    }
   }
   meshCount=blocks.size();
+  if(quality>2)lawns.refresh(blocks,p);
   bool needsRays=reflect&&quality>0;
   if(cut||(needsRays&&length(p-rays.last)>15.f&&!rays.inFlight)){
    vector<Source> stuff;
@@ -262,6 +266,10 @@ struct Renderer {
    if(list.size()+cursor>=maxInst)break;
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    submit(e,city.models.at(k),cursor,(int)list.size(),cast);cursor+=list.size();
+  }
+  if(!cast&&quality>2){
+   draws+=lawns.paint(e,slot,f,frustum);
+   triangles+=lawns.tufts*3;
   }
   // The opaque products, mullions, street furniture and people have already
   // written depth. Keep the closest exposed glass interface for each ray.

@@ -630,6 +630,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  return o;
 }
 
+#include "Meadow.metal"
+
 // One optical interface, with a full 3D normal for pitched skylights.
 // Keep the nearest panel using tile-local colour reads. The room behind
 // the panel keeps its opaque depth, motion and ambient occlusion.
@@ -1119,12 +1121,15 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;
   }
+  const bool tuft=m==4&&info.w>4.75f;
+  if(tuft)contactTerm=mix(contactTerm,1.f,.48f);
   float4 gi=0;
   if(f.film.w>2.5f&&f.field.z>.5f&&!leaf(m)){
    gi=lightAt(uv,z,n,incoming,localShape);
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
+  if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);
   if(blade(m)){
