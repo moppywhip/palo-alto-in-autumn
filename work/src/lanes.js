@@ -23,7 +23,9 @@ import {forestChateau,chateauBlocks} from './laneChateau.js'
 import {forestWave,forestGrade,forestBlocks} from './laneForest.js'
 import {northRamona,northBlocks} from './laneNorth.js'
 import {lyttonBank,macarenaWalls,macarenaDine} from './laneMacarena.js'
+import {avenidas,avenidaWalls} from './laneCogswell.js'
 export const lanes={
+ 51651:avenidas,
  59631:lyttonBank,
  ...northRamona,
  ...forestWave,
@@ -46,6 +48,7 @@ export const lanes={
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
 }
 export function laneWalls(g,r){
+ if(r[0]===51651)return avenidaWalls(g)
  if(r[0]===51663)return civicWalls(g)
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
