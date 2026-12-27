@@ -1,3 +1,4 @@
+import {waverleyHouses} from './waverley.js'
 import {residence} from './residence.js'
 import {historic} from "./bryant.js"
 import {Frame,edge,unit,sub} from './mesh.js'
@@ -101,6 +102,7 @@ function estimate(b,row,l,o){
 }
 export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(waverleyHouses.has(id))return waverleyHouses.get(id)(b,record,level,nav)
  if(historic[id])return historic[id](b,record,level,nav)
  if(tag==='addison')return landmarkHouse(b,level,nav)
  if(tag==='garage')return historicGarage(b,level)

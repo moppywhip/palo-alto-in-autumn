@@ -27,6 +27,7 @@ import {StreetLife} from './traffic.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
+import {waverleyCorner} from './waverley.js'
 import {Grounds} from './grounding.js'
 import {understory} from './understory.js'
 import {Grove} from './forest.js'
@@ -39,6 +40,7 @@ export class World{
  constructor(data,view){
   this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
   heritageTrees(data)
+  waverleyCorner(data)
   this.nav=new Grounds(data)
   patioWalls(this.nav)
   diningWalls(this.nav)

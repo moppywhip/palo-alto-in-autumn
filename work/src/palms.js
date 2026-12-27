@@ -29,28 +29,70 @@ function blade(b,a,bend,n,width,twist,sag,dry,color,sections){
   last=first
  }
 }
+// An arching frond is a varying-angle cantilever. A young upright leaf
+// opens at the centre, ages below the larger horizontal leaves and folds
+// down at the tips. Leaflets share the local tangent with their midrib.
 function pinnate(b,root,i,l,r){
- let t=i/64,a=i*2.39996+r.b(-.153,.182),out=circle(a,1,0),right=circle(a+pi*.5,1,0)
- const run=(2.11+3.691*sin(.163+t*2.589))*r.b(.791,1.056)
- let height=2.449-2.781*t,droop=.491+2.537*t,side=r.b(-.57,.59)
- const at=u=>add(root,add(circle(a,run*u,height*u-droop*u*u*u-.417*t),mul(right,side*u*u)))
- const c=r.pick([0xe4f3df,0xc2d6c8,0xfcf7d2,0xf5ffe2])
- if(l)for(let j=0;j<6;j++)b.tube(at(j/6),at((j+1)/6),.102-.015*j,.088-.015*j,0xaa954f,M.PLANK,5,false)
+ const t=i/72,a=i*2.39996+r.b(-.156,.159),out=circle(a,1,0),right=circle(a+pi*.5,1,0)
+ const L=(5.581+1.712*sin(pi*t)-.841*t)*r.b(.933,1.048)
+ const start=1.555-1.659*t*t+r.b(-.112,.112)
+ const bend=.353+1.69*sin(t*1.967)+r.b(-.106,.013),side=r.b(-.677,.741)
+ const along=u=>add(mul(out,cos(start-bend*u)),[0,sin(start-bend*u),0])
+ const at=u=>{
+  let angle=start-bend*u
+  const z=L*(sin(start)-sin(angle))/bend
+  const rise=L*(cos(angle)-cos(start))/bend
+  return add(root,add(circle(a,z,rise-.699*t),mul(right,side*u*u)))
+ }
+ const dry=clamp((t-.629)/.341+r.b(-.236,.215))
+ const c=blend(r.pick([0xe8ffd9,0xb8eac5,0xf1ffcb,0xdcfbd6]),0xffed8b,dry)
+ const segments=l===2?14:7
+ if(l)for(let j=0;j<segments;j++){
+  let u=j/segments,v=(j+1)/segments
+  b.tube(at(u),at(v),.128-.117*u,.128-.117*v,blend(0x6f7633,0xcab066,.56*dry+.41*u),M.PLANK,5,false)
+ }
  if(l<2){
-  for(let j=0;j<3;j++){
-   const u=j/3,e=(j+1)/3
-   const A=mul(right,.401+.538*sin(pi*u)),B=mul(right,.401+.538*sin(pi*e))
-   b.quad(sub(at(u),A),add(at(u),A),add(at(e),B),sub(at(e),B),c,M.PALM,up,[0,u,1,e],.913)
+  let w=(u)=>mul(right,.139+.683*sin(pi*u))
+  for(let j=0;j<segments;j++){
+   const u=j/segments,v=(j+1)/segments,A=w(u),B=w(v)
+   b.quad(sub(at(u),A),add(at(u),A),add(at(v),B),sub(at(v),B),c,M.PALM,normal(along(u),right),[0,u,1,v],.913)
   }
   return
  }
- for(let s of [-1,1])for(let j=0;j<46;j++){
-  const x=.078+.915*(j+r.b(.057,.945))/46
-  let d=(.436+.798*sin(x*pi*.975))*r.b(.73,1.118)
-  let bend=add(mul(out,(.17+.59*x)*d),mul(right,s*d*(1-x*.338)))
-  bend[1]=r.b(.047,.322)-t*.194
-  const dye=tint(c,r.b(.811,1.068))
-  blade(b,at(x),bend,up,r.b(.033,.057),r.b(-.671,1.293),r.b(.157,.52)*d,false,dye,3)
+ // Fold the two ranks on either side of the stem to different angles.
+ const span=(.846+.268*sin(t*pi))*r.b(.843,1.083)
+ for(let s of [-1,1]){
+  let rank=r.b(.237,.761),count=61
+  for(let j=0;j<count;j++){
+   const x=.067+.919*(j+r.b(.128,.833))/count,axis=along(x),upper=normal(right,axis)
+   let d=(.314+.741*sin(x*pi*.989))*span*r.b(.872,1.125)
+   let fold=rank+.314*sin(x*21.72+a)+r.b(-.133,.161)-x*.581
+   let forward=.418+.435*x+r.b(-.121,.083)
+   let across=add(mul(right,s*cos(fold)),mul(upper,sin(fold)))
+   let tip=mul(add(mul(across,1-.134*x),mul(axis,forward)),d)
+   let dye=tint(c,r.b(.854,1.076))
+   blade(b,at(x),tip,upper,r.b(.044,.074),r.b(-.464,1.038),r.b(.166,.467)*d,false,dye,3)
+  }
+ }
+}
+function dateScars(b,at,core,c,r){
+ // Diamond-shaped leaf bases in alternating rows, clipped closer to the
+ // shaft near ground level. The top edge catches the afternoon light.
+ for(let j=0;j<42;j++){
+  let t=(j+.559)/42,grow=t*t,w=core(t)
+  let n=10,arc=pi/n
+  for(let k=0;k<n;k++){
+   let a=(k+.5*(j%2))*TAU/n+j*.026
+   let point=(phi,h,depth)=>add(at(t+h/42),circle(a+phi*arc,w*depth,0))
+   let A=point(0,-1.024,1.032),B=point(-1,0,1.049),C=point(0,.921,1.043),D=point(1,0,1.049)
+   const E=point(0,.391,1.181+.455*grow+r.b(-.069,.051)),F=point(.673,.21,1.093+.268*grow)
+   const dye=tint(c,r.b(.774,1.139))
+   for(let [u,v,p,s] of [[A,B,E,.866],[B,C,E,1.209],[C,D,F,.821],[C,F,E,1.08],[D,A,F,.764],[A,E,F,.99]]){
+    let n=normal(sub(v,u),sub(p,u))
+    if(n[0]*cos(a)+n[2]*sin(a)<0)n=mul(n,-1)
+    b.tri(u,v,p,tint(dye,s),M.PLANK,n,[0,0,.221,.221,.247,.01],.961)
+   }
+  }
  }
 }
 function fan(b,root,i,l,r,windmill){
@@ -91,7 +133,7 @@ function fan(b,root,i,l,r,windmill){
 }
 export function palm(variant,seed,l){
  const b=new Batch(2048),r=rng(seed),windmill=variant===1,date=variant===2
- const a=r()*TAU,drift=r.b(.27,.867),H=date?11.764:11.389
+ const a=r()*TAU,drift=r.b(.27,.867),H=date?8.366:11.389
  const N=l===2?54:l?29:13
  const at=t=>circle(a+.29*sin(t*3.7),drift*t*(2-t)+.019*sin(12*t),H*t)
  const core=t=>.358*(1.038+.57*Math.exp(-t*23)-t*.274+t*t*.143)
@@ -105,14 +147,15 @@ export function palm(variant,seed,l){
   let t=i/N,w=core(t)
   b.tube(at(t-.316/N),at(t),w*1.037,w*1.101,tint(c,r.b(.732,1.046)),M.BARK,l===2?12:6,false)
  }
- if(l===2)for(let i=0;i<(date?367:116);i++){
-  let t=r.b(date?.332:.838,1.043),phi=i*2.39996
+ if(l===2&&date)dateScars(b,at,core,c,r)
+ if(l===2&&!date)for(let i=0;i<116;i++){
+  let t=r.b(.838,1.043),phi=i*2.39996
   const y0=at(t),w=core(t)
   let end=add(y0,circle(phi,w+r.b(.039,.216),r.b(.111,.392)))
   b.tube(add(y0,circle(phi,w*.678,0)),end,.109,.095,tint(c,r.b(.61,1.179)),M.PLANK,5,true)
  }
  let p=at(1)
- for(let i=0;i<(date?65:windmill?40:57);i++){
+ for(let i=0;i<(date?73:windmill?40:57);i++){
   let R=rng(seed*7+i*419)
   if(date)pinnate(b,p,i,l,R)
   else fan(b,p,i,l,R,windmill)

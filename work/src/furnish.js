@@ -246,6 +246,7 @@ export function furniturePlan(world,insert){
   if(x<-602||x>915||z<-385||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
+  if(name==='hydrant'&&x>351&&x<359.34&&abs(z-697.1)<.78)return false
   if(name==='parking'&&x>5.5&&x<8.81&&z<0&&z>-18.132)return false
   if(railZone(x,z,1.17)||platformGrade(x,z))return false
   let [fn,w,d]=furniture[name]

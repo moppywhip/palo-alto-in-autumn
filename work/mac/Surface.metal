@@ -67,7 +67,10 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
   a.rough*=.991f-.184f*wear;
  }
  float fade=1.f-smoothstep(31.f,69.f,dist);
- float amount=wood?.443f:paving?.428f:m==1?.49f:road?.835f:.814f;
+ // Painted clapboard seals the rough grain on a bright exterior. Retain
+ // the individual lap edges under a much thinner coat of surface detail.
+ float sealed=wood?smoothstep(.49f,.846f,luma(rgb)):0.f;
+ float amount=wood?.443f-.317f*sealed:paving?.428f:m==1?.49f:road?.835f:.814f;
  rgb*=mix(float3(1),a.rgb,amount*fade);
  // Construct the derivative basis in view-independent world space.
  // The V coordinate in the OpenGL normal maps points up in the image.
@@ -76,7 +79,7 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  float3 A=cross(dq,n),B=cross(n,dp);
  float3 tangent=A*du.x+B*dv.x,bitangent=-(A*du.y+B*dv.y);
  float s=sign(dot(dp,A))*rsqrt(max(.00000000001f,max(dot(tangent,tangent),dot(bitangent,bitangent))));
- float strength=grass?.814f:bark?.885f:paving?.465f:road?.749f:wood?.468f:soil?.849f:.342f;
+ float strength=grass?.814f:bark?.885f:paving?.465f:road?.749f:wood?.468f-.295f*sealed:soil?.849f:.342f;
  n=normalize(n*max(.63f,a.slope.z)+(tangent*a.slope.x+bitangent*a.slope.y)*strength*fade*s);
  return clamp(a.rough,.257f,.982f);
 }
