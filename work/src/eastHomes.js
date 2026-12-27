@@ -8,6 +8,7 @@ import {lucy460,kipling801} from './eastHomeLucy.js'
 import {craftsman469,homer505} from './eastHomeHomer.js'
 import {womensClub} from './eastHomeClub.js'
 import {channingHouse,healthWing} from './eastHomeChanning.js'
+import {lutheran} from './eastHomeLutheran.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
 import {flats725,court735,awnings745} from './eastHomeCourt.js'
 import {medical720,flats724,flats734} from './eastHomeCowper.js'
@@ -26,7 +27,7 @@ export const eastHomes={
  55814:cowper800,55813:cowper810,
  55847:kipling801,55815:lucy460,
  55837:womensClub,55860:craftsman469,55829:homer505,
- 55910:channingHouse,64561:healthWing,
+ 55910:channingHouse,64561:healthWing,55979:lutheran,
  51745:downing
 }
 export function eastGardens(data){
@@ -58,6 +59,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  55979:null,
   55821:null,55819:[-5.552,19.026],55913:[.033,-8.022],
   55845:[5.754,1.451],
   55812:[-7.531,20.566],55811:[-7.312,17.226],
@@ -73,7 +75,8 @@ export function eastGardens(data){
   r[11].length=Math.min(3,r[11].length)
  }
  // Tall walls of new growth are modeled explicitly at these porches.
- const planted=[[570.498,431.85,602.824,436.433],[603.261,438.983,610.601,476.119],
+ const planted=[[693.128,432.221,717.404,449.402],[692.569,449.452,695.361,464.902],[692.448,464.433,707.368,474.091],
+ [570.498,431.85,602.824,436.433],[603.261,438.983,610.601,476.119],
  [647.41,436.224,673.801,503.546],[651.632,504.412,672.443,545.05],
  [478.68,293.418,502.191,297.935],[495.216,296.774,502.331,311.017],
  [520.714,292.318,528.624,323.387],
