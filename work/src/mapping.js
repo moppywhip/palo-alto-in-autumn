@@ -42,6 +42,7 @@ export function baseMap(ctx,data){
   ctx.beginPath();poly(rec[4]);ctx.fillStyle=rec[1]===2?'#d8b995':rec[1]===3?'#c4afa2':'#d5c9b8'
   ctx.fill()
  }
+ ctx.beginPath();ctx.fillStyle='#d8b995';ctx.arc(-60.229,-16.722,4.215,0,TAU);ctx.fill()
  const line=[]
  for(let t=z;t<z+h+24;t+=24)line.push(trackCenter(t),t)
  path(line,'#c8bdb2',13)

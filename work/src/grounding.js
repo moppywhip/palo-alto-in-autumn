@@ -1,3 +1,4 @@
+import {walls151,patioLevel} from './high.js'
 import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
@@ -51,6 +52,7 @@ export class Grounds{
   }
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
+   if(id===59623){walls151(this);continue}
    if(id===59685){walls170(this);continue}
    if(id===59626){walls171(this);continue}
    if(id===59625){walls185(this);continue}
@@ -175,6 +177,8 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  const patio=patioLevel(p.x,p.z)
+  if(patio!==null)return patio
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
   const interior=roomAt(p.x,p.z)

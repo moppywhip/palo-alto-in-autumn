@@ -152,4 +152,10 @@ for fid,left,right,back,roof,number in [
  (59686,-39.57,-47.19,49.545,6.873,168)]:
  b[fid][2:9]=[roof,0,[left,11.445,right,11.445,right,back,left,back],
               0,3.815,[0,2],str(number)]
+# Separate the low scalloped rotunda from the tall rectangular 151
+# office. Its geometry is generated in high.js and drawn in the map.
+b[59623][2:9]=[15.23,0,[-77.966,-21.19,-54.81,-21.19,-54.81,-40.82,-77.966,-40.82],
+               0,9.75,[0,1,2,3],"151"]
+b[59624][2:9]=[7.536,0,[-54.81,-11.47,-39.567,-11.47,-39.567,-41.85,-54.81,-41.85],
+               0,3.848,[0,2],"165"]
 save('world',data)

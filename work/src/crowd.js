@@ -1,4 +1,5 @@
 import {outdoor205} from './confections.js'
+import {guests151} from './rotunda.js'
 import {queue170} from './yummy.js'
 import {barista} from './coffee.js'
 import {at174,at168} from './salon.js'
@@ -66,6 +67,8 @@ export class Crowd{
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
   const seed205=this.r
+  this.r=rng(151)
+  guests151((q,x,z,a,p,k)=>dine(q.sub(x,z),k),true)
   this.r=rng(205)
   outdoor205(null,(q,j)=>{
    for(let d of [-1,1])if(j||d===1)dine(q.sub(0,d*.632,d===1?pi:0),j?d===1?25:29:32)
@@ -161,6 +164,8 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(151)
+  guests151((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing,coffee][p],k))
   this.r=rng(1708)
   queue170((q,x,z,a,p,k)=>{
    at(q,x,z,a,[seated,talk,looking,browsing,coffee,phone,collect][p],k)
