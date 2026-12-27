@@ -7,6 +7,8 @@ import {addisonCars as courtCars944} from './eastHomeAddison.js'
 import {car471} from './eastHome471.js'
 import {cedarCars} from './eastHome939.js'
 import {porch935Cars} from './eastHome935.js'
+import {clarkCars} from './eastHomeClark.js'
+import {cars521} from './eastHome521.js'
 import {rankinCar} from './eastHomeRankin.js'
 import {charlesCars} from './eastHomeCharles.js'
 import {kipTandem} from './eastHomeKiplingSouth.js'
@@ -49,7 +51,7 @@ for(let [x,z,a,p,n,s,empty] of bays){
  }
 }
 export function eastCars(){
- return cars.concat(forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,rankinCar)
+ return cars.concat(forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,clarkCars,cars521,rankinCar)
 }
 function outline(f,A,B,w,t,c,y=.142){
  const len=Math.hypot(A[0]-B[0],A[1]-B[1])
