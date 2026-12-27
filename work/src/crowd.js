@@ -1,5 +1,6 @@
 import {outdoor205} from './confections.js'
 import {at165} from './high165.js'
+import {people150} from './university150.js'
 import {guests151} from './rotunda.js'
 import {queue170} from './yummy.js'
 import {barista} from './coffee.js'
@@ -68,6 +69,8 @@ export class Crowd{
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
   const seed205=this.r
+  this.r=rng(150)
+  people150((q,x,z,a,p,k)=>{const v=q.sub(x,z);at(v.x,v.z,q.a+a,seated,k,v.y)},true)
   this.r=rng(165)
   at165((q,x,z,a,p,k)=>dine(q.sub(x,z),k),true)
   this.r=rng(151)
@@ -171,6 +174,8 @@ export class Crowd{
   guests151((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing,coffee][p],k))
   this.r=rng(165)
   at165((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing][p],k))
+  this.r=rng(150)
+  people150((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing][p],k))
   this.r=rng(1708)
   queue170((q,x,z,a,p,k)=>{
    at(q,x,z,a,[seated,talk,looking,browsing,coffee,phone,collect][p],k)

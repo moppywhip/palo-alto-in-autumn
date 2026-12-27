@@ -4,6 +4,7 @@
 // column and row of the point where we join the city sidewalk network.
 import {inside151} from './rotunda.js'
 import {inTea} from './tea165.js'
+import {inVerve} from './verve.js'
 import {in170} from './yummy.js'
 import {at171} from './bicycles.js'
 import {in185} from './pho185.js'
@@ -33,7 +34,8 @@ export const rooms=[
  room('Palo Alto Bicycles',at171,-35.25,-33.25,92,187,45,182),
  room('Yummy Future',in170,-39.75,9.75,66,193,32,2),
  room('Starbucks',inside151,-74.375,-31.875,161,176,23,171,.389),
- room('T4',inTea,-44.625,-23.5,41,112,20,109)
+ room('T4',inTea,-44.625,-23.5,41,112,20,109),
+ room('Verve Coffee Roasters',inVerve,-66,9.75,90,147,75,2)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i
