@@ -22,7 +22,7 @@ function bankLetters(f,l,u,y){
 
 // Individual sprays over a continuous mat of ivy. The lower profile follows
 // the clipped arches and subsides before the exposed brick at the east end.
-function ivy(f,l,w,H,profile,seed,plaque=0){
+export function ivy(f,l,w,H,profile,seed,plaque=0){
  let R=rng(seed)
  const n=ceil(w/.42)
  const points=[]
