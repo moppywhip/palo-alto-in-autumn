@@ -1,5 +1,6 @@
 // The parking rows turn with the tower wings on the Webster side.
 // Each car, marking and wheel stop uses the same measured parking bay.
+import {parking524} from './eastHamilton524.js'
 import {clinicCars} from './eastHamilton512.js'
 import {emmaCar} from './eastHomeEmma.js'
 import {porchCars} from './eastHomePorches.js'
@@ -59,7 +60,7 @@ for(let [x,z,a,p,n,s,empty] of bays){
  }
 }
 export function eastCars(){
- return cars.concat(clinicCars,forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,clarkCars,cars521,condoCars,lowCars,laneCars,homerPairCars,flatsCars,courtyardCars,guestCars,rankinCar)
+ return cars.concat(parking524,clinicCars,forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,clarkCars,cars521,condoCars,lowCars,laneCars,homerPairCars,flatsCars,courtyardCars,guestCars,rankinCar)
 }
 function outline(f,A,B,w,t,c,y=.142){
  const len=Math.hypot(A[0]-B[0],A[1]-B[1])
@@ -158,4 +159,3 @@ export function websterCourt(b,l,nav){
  border(f.sub(670.413,532.929,h),l,16.928,3.708,.761,0x4c6637,0,8502)
  border(f.sub(672.322,510.061,h),l,7.144,2.709,.796,0x687036,0xdba25e,8503)
 }
-

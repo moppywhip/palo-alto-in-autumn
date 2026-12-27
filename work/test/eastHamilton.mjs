@@ -8,6 +8,7 @@ import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {specs} from '../src/motors.js'
+import {parking524} from '../src/eastHamilton524.js'
 import {clinicCars} from '../src/eastHamilton512.js'
 
 const d=JSON.parse(readFileSync('geo/world.json'))
@@ -106,6 +107,11 @@ walk([[543.738,150.397],[543.738,155.926]],.169)
 walk([[556.961,150.397],[556.961,156.045]],.152)
 walk([[549.981,150.397],[549.981,176.503],[565.341,176.503],[565.203,150.397]])
 assert(height(543.738,155.926)>.8&&height(556.961,156.045)>.724)
+buildingCheck(57626,14.122,14.411)
+checkLabels(['524','Bain Capital Ventures'])
+checkParking(parking524)
+walk([[570.643,150.247],[570.643,154.069],[574.137,154.069]])
+walk([[565.486,151.47],[565.486,185.657],[573.423,185.657],[573.423,175.399]])
+walk([[565.486,185.657],[572.614,185.657],[572.614,196.777]])
 assert(visible>frames*.905)
 console.log({samples,frames,visible})
-
