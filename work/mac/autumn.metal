@@ -380,6 +380,24 @@ float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float w
 fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
+ // A high camera on a downhill slope can enter the low branches of a
+ // tree rooted on the opposite bank. Narrow the cut as it approaches
+ // the walker's shoulders. Leave the shadow and reflection passes intact.
+ if((leaf(m)||m==125)&&dot(i.fromEye,i.fromEye)<36.f){
+  float3 toWalker=f.walker.xyz-f.eyeTime.xyz;
+  if(dot(toWalker,toWalker)>.16f){
+   toWalker.y-=.549f;
+   float along=dot(i.fromEye,toWalker)/max(.04f,dot(toWalker,toWalker));
+   if(along<1.046f){
+    float t=saturate(along);
+    float3 offset=i.fromEye-t*toWalker;
+    offset.y*=mix(.844f,.477f,t);
+    float feather=smoothstep(.158f,.509f,dot(offset,offset));
+    feather=max(feather,smoothstep(.963f,1.046f,along));
+    if(feather<1.f&&feather<=dither(i.position.xy+f.shake.z*9.13f))discard_fragment();
+   }
+  }
+ }
  if(i.fade<.999h){
   float stipple=fract(52.982f*fract(dot(i.position.xy,float2(.06711056,.00583715))+.631f*f.field.x));
   if(stipple>float(i.fade))discard_fragment();

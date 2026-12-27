@@ -64,12 +64,21 @@ if __name__=='__main__':
     cassis=rgb_sky(20,1.44,436)
     clothes=rgb_sky(22,1.82,439)
     hotel=rgb_sky(-338.9,1.96,194.4)
-    canopy=rgb_sky(-15,2.82,415.9)
+    # The new Homer fascia ends at 413.61 + 2.292. Follow the lamp
+    # offset (0.833) of the shop bay before the bike racks. The former
+    # sample is now on the outer lip and should see some open sky.
+    light_x=(-20.128-14.555)*.5+.291*(20.128-14.555)
+    canopy=rgb_sky(light_x,2.82,413.61+.833)
+    lip=rgb_sky(-15,2.82,415.9)
+    curb=rgb_sky(-15,2.82,419)
+    aisle=rgb_sky(-28.6,1.65,381)
     assert clothes[0]>cassis[0]>.22 and cassis[3]<.1
     assert hotel[0]>hotel[1]>hotel[2]>.08 and hotel[3]<.56
     assert canopy[0]>.3 and canopy[3]<.21
+    assert canopy[3]<lip[3]<curb[3] and canopy[0]>lip[0]>curb[0]
+    assert aisle[0]>.41 and aisle[2]>.31 and aisle[3]<.21
     print('Open sky, covered walk and interior',*[f'{p[3]:.1%}' for p in [road,shaded,lamp]])
-    print('Town & Country, Homer and the Sheraton all have local lighting.')
+    print('Town & Country, Homer, Whole Foods and the Sheraton have local lighting.')
 
 
 def check_edges():

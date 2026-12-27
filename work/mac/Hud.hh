@@ -146,7 +146,12 @@ struct Hud {
   gradient(box(0,h-127,w,127),ink(0x0c1009,0),ink(0x070907,.312));
   save();soften(4,1.5,.68);
   leaf(pad+15,head+1,30,gold);
-  NSString* district=[city.district isEqualToString:@"Downtown Palo Alto"]?@"Downtown Palo Alto":city.district;
+  NSString* district=city.district;
+  if([district isEqualToString:city.where]){
+   if([city.where isEqualToString:@"San Francisquito Creek"])district=@"Creek bed";
+   else if([city.where isEqualToString:@"Menlo Park"])district=@"San Mateo County";
+   else district=@"Palo Alto";
+  }
   eyebrow(district,box(pad+45,head-24,320,17),ink(0xffedc4));
   label(city.where,box(pad+44,head-8,std::max(240.,w-486.),35),title(w<930?24.5:28),white,-1,-.32);
   restore();

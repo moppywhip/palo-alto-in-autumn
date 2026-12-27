@@ -67,12 +67,14 @@ export class Channel{
  constructor(source){
   this.axis=source.axis;this.paths=source.paths
   this.tiles=new Map();this.routes=new Map()
+  this.current=new Map()
+  lines(this.current,this.axis,2.24)
   for(let [x,z,s]of source.tile)this.tiles.set(key(x,z),{x,z,h:unpack(s),stream:this})
   for(let p of this.paths)lines(this.routes,p,4.65)
  }
- distance(x,z){
+ distance(x,z,route=this.routes){
   let d=1e4
-  for(let [a,b,A,B] of this.routes.get(key(x,z))||empty){
+  for(let [a,b,A,B] of route.get(key(x,z))||empty){
    const [u,v]=projectToSegment(x,z,a,b,A,B)
    d=min(d,(x-u)**2+(z-v)**2)
   }

@@ -1,7 +1,7 @@
 // San Francisquito Creek. One shared grid of elevations drives the
 // surface, shoes, trunk bases and river stones. Shared tile edges are
 // kept at full resolution through all three streaming distances.
-import {M,clamp,blend,tint,rng,max,min,hypot,abs,sin,cos,TAU,smooth,floor,atan2} from './palette.js'
+import {M,clamp,mix,blend,tint,rng,max,min,hypot,abs,sin,cos,TAU,smooth,floor,atan2} from './palette.js'
 import {Frame,up,unit,add,mul,normal} from './mesh.js'
 import {bush} from './garden.js'
 import {rush} from './riparian.js'
@@ -135,11 +135,37 @@ function litter(b,s,x,z,r,R){
  const q=(a,b)=>add(p,add(mul(w,a),mul(d,b)))
  b.quad(q(-1,-1),q(1,-1),q(1,1),q(-1,1),R.pick(warm),R()<.69?M.SINGLE:M.RED,n,[0,0,1,1],R.b(.722,.982))
 }
-function trunk(b,s,x,z,r,R,l){
+// Place wood once, before building the lower navigation graph. Keep
+// overhanging branches out of the two-metre passage down the channel.
+function strand(tile,g){
+ const {x:X,z:Z,stream:s}=tile,seed=(X/16+3187*Z/16)*8309
+ const R=rng(seed);tile.logs=[]
+ for(let j=0;j<11;j++){
+  let x=X+16*R(),z=Z+16*R()
+  if(s.depth(x,z)<6.31||s.normal(x,z)[1]<.841||rank(x,z)<.559)continue
+  if(overCreek(x,z,1.85)||railroad.contains(x,z,1.85))continue
+  const k=seed+j*137
+  const line=driftwood(null,s,x,z,k,0)
+  if(!line)continue
+  const [u,v,r]=line
+  g.wall(x,z,u,v,r,-1)
+  tile.logs.push([x,z,k])
+ }
+}
+function driftwood(b,s,x,z,seed,l){
+ const R=rng(seed),r=R.b(.076,.203)
  const n=s.normal(x,z),a=atan2(n[2],n[0])+R.pick([1,-1])*R.b(1.198,1.847)
  const d=R.b(1.7,4.45),u=cos(a),v=sin(a),start=s.y(x,z)
  const far=s.y(x+d*u,z+d*v),mid=s.y(x+.5*d*u,z+.5*d*v)
- if(abs(far-start)>.87||abs((start+far)*.5-mid)>.423)return
+ if(abs(far-start)>.87||abs((start+far)*.5-mid)>.235)return
+ if(!b){
+  for(let i=0;i<=10;i++){
+   const X=x+u*d*i/10,Z=z+v*d*i/10
+   if(s.distance(X,Z)<1.371||s.distance(X,Z,s.current)<1.347)return
+   if(s.depth(X,Z)<5.83||abs(s.y(X,Z)-mix(start,far,i/10))>r*.764)return
+  }
+  return [x+d*u,z+d*v,r+.023]
+ }
  const p=(t,h,k)=>[x+u*d*t-v*k,(1-t)*start+t*far+h,z+v*d*t+u*k]
  const k=R.b(-.094,.118),m=tint(0x66523f,R.b(.833,1.054))
  const A=p(0,r*.48,0),B=p(.469,r*.8,k),C=p(1,r*.58,0)
@@ -158,6 +184,7 @@ function scatter(b,tile,l){
  const {x,z,stream:s}=tile
  const seed=(x/16+3187*z/16)*599
  const f=new Frame(b),R=rng(seed)
+ if(l)for(let v of tile.logs)driftwood(b,s,...v,l)
  for(let i=0;i<117;i++){
   const X=x+16*R(),Z=z+16*R(),D=s.depth(X,Z)
   if(D<.063)continue
@@ -167,7 +194,6 @@ function scatter(b,tile,l){
   const bridge=overCreek(X,Z,1.15)||railroad.contains(X,Z,1.2)
   if(trail<1.194)continue
   if(bed){
-   if(l&&i%11===0&&r>.564&&!bridge)trunk(b,s,X,Z,t.b(.076,.203),t,l)
    if(l&&r>.6&&D<7.033&&t()<.387)rush(b,X,y,Z,t.b(.37,.683),t.b(.333,.836),t.pick(sedge),t,l)
    continue
   }
@@ -176,7 +202,9 @@ function scatter(b,tile,l){
    continue
   }
   if(r<.354||!l&&i%4)continue
-  const w=t.b(.508,1.663)*(.675+.501*r)
+  // Low growth can spill over the bank trail. Trim tall plants back
+  // from both shoulders so a walker stays visible on the descent.
+  const w=min(t.b(.508,1.663)*(.675+.501*r),max(.165,(trail-.764)*.738))
   bush(f,X,y-.176,Z,w,t.b(.751,1.693)*w,t.pick(leaves),t,l)
  }
  if(!l)return
@@ -191,7 +219,7 @@ function scatter(b,tile,l){
   }
   if(!bed&&path>.94&&a<.53&&i%3===0)continue
   if((bed||a<.492)&&path>.96){
-   const r=bed?t.b(.04,.243):t.b(.098,.362)
+   const r=bed?t.b(.04,s.distance(X,Z,s.current)<.913?.107:.243):t.b(.098,.362)
    rock(b,X,y-.023,Z,r,t)
    if(l===2&&bed)for(let j=0;j<4;j++){
     const u=X+t.b(-.385,.387),v=Z+t.b(-.497,.425)
@@ -210,7 +238,10 @@ export function creekScenery(world,insert){
  settlePools(s)
  elPaloAltoPark(world,insert)
  insert(-194.236,-600.36,railCrossing,null,34)
- for(let t of s.tiles.values())insert(t.x+8,t.z+8,creekSurface,t,12)
+ for(let t of s.tiles.values()){
+  strand(t,world.nav)
+  insert(t.x+8,t.z+8,creekSurface,t,12)
+ }
  for(let a of [...bridges,railroad])insert(a.cx,a.cz,buildCrossing,a,a.r)
 }
 

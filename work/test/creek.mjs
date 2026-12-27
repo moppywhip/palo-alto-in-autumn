@@ -91,6 +91,13 @@ for(let [x,z,d]of hollows){
  assert.equal(tile.water.get(2*(x-tile.x)+64*(z-tile.z)),d)
  assert(s.depth(x,z)>d+.035)
 }
+let timber=0
+for(let tile of s.tiles.values())for(let [x,z]of tile.logs){
+ assert(g.occupied(x,z,.01,true))
+ assert(s.distance(x,z,s.current)>1.30&&s.distance(x,z)>1.30)
+ timber++
+}
+assert(timber>100)
 // The replacement structures are tucked against the tracks. The old
 // footprint in the lot would cut off this walk beside the building.
 assert(g.inside(-225,-442)&&g.inside(-226,-413)&&!g.inside(-254,-447))
@@ -109,4 +116,4 @@ for(let i=0;i<480;i++){
  })
  assert.equal(runners.length,12)
 }
-console.log({routes,steps,tiles:s.tiles.size,pools:water.size})
+console.log({routes,steps,tiles:s.tiles.size,pools:water.size,timber})
