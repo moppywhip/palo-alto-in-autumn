@@ -29,5 +29,9 @@ export function laneTrees(){
   add(126.644+s*11.29,171.31+i*6.389,MAG,11.842+i*.17,4.599,.405)
   add(126.644+s*18.443,171.36+i*6.381,MAG,12.423+(i%2)*.593,5.376,.453)
  }
+ // Between Hamilton Station and 628 Waverley. This very tall conical
+ // crown is present in the imagery and elevation data, absent in the
+ // inventory. Its placement is registered to the trunk in the lot.
+ out.push([322.043,196.44,4,35.314,6.445,1.053,1,0,[4,15,17,39,27,-15,33],'Sequoia sempervirens'])
  return out
 }

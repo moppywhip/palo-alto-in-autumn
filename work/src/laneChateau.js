@@ -120,13 +120,13 @@ function cant(f,l,scale=1){
   f.ring(0,17.073,1.022*scale,.255,.251,.063,warm,M.STONE,14,0,TAU)
  }
 }
-function escape(f,l){
+function escape(f,l,gilman=false){
  const metal=0x436051,stair=0x536957,w=5.298
  for(let j=0;j<4;j++){
   let y=y1+j*dY
   for(let x of [-2.073,0,2.073]){
-   if(!j&&x===0)continue
-   doubleHung(f.sub(x,0),l,1.237,y+.136,y+2.742,2)
+   if(!j&&x===0&&!gilman)continue
+   doubleHung(f.sub(x,0),l,gilman&&x===0?.907:1.237,y+.136,y+2.742,2,gilman&&x===0)
    if(j===3)bead(f.sub(x,.103),1.456,y+2.869)
   }
   if(!j)f.box(0,y+1.45,.024,.318,.381,.08,mullion,M.METAL)
@@ -217,7 +217,7 @@ function front(q,l,number){
   doubleHung(q.sub(s*4.847,.078),l,1.003,.966,2.677)
   lantern(q,s*1.615,1.977,.323,l,false,deep)
  }
- escape(q,l)
+ escape(q,l,number==='664')
  let u=q.sub(0,.117)
  u.box(0,1.541,.05,2.469,2.858,.157,lead,M.METAL)
  u.front(0,1.524,.161,2.332,2.722,0x343d41,M.GLASS)
@@ -573,6 +573,20 @@ function casaReal(b,r,l){
  entryF(q,l)
  for(let s of [-1,1])realWall(q.sub(s*realW/2,-realD/2,-s*pi/2),max(0,l-(s<0?1:0)),realD,5)
  realWall(q.sub(0,-realD,pi),min(1,l),realW,9,false,true)
+ const stair=q.sub(realW/2,-realD/2,-pi/2)
+ for(let i=0;i<6;i++){
+  let y=offset+i*story
+  stair.box(0,y,.692,3.326,.071,1.181,0x9e7863,M.METAL)
+  stair.box(0,y+.908,1.292,3.341,.047,.049,apricot,M.METAL)
+  for(let s of [-1,1]){
+   stair.box(s*1.663,y+.91,.676,.049,.041,1.246,apricot,M.METAL)
+   stair.box(s*1.663,y+.44,1.292,.049,.978,.051,apricot,M.METAL)
+  }
+  if(l)for(let j=-9;j<=9;j++)stair.box(j*.176,y+.449,1.296,.022,.929,.025,apricot,M.METAL,13)
+  if(i===5)continue
+  for(let z of [.458,1.034])stair.beam([-.988,y,z],[.942,y+story,z],.094,.068,apricot,M.METAL)
+  if(l)for(let j=1;j<=15;j++)stair.box(-.986+.128*j,y+j*story/15,.747,.184,.029,.628,apricot,M.METAL)
+ }
  q.box(0,h-.079,-realD/2,realW-.108,.221,realD-.094,0xb6ac94,M.ROOF)
  for(let x of [-7.422,0,7.422]){
   q.box(x,h+.917,-9.337,4.301,1.821,3.836,ground,M.STUCCO)
