@@ -19,9 +19,9 @@ import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
-import {eastWalls} from './eastAvenue.js'
-import {laneWalls} from './lanes.js'
-import {westWalls} from './westShops.js'
+import {eastAvenue,eastWalls} from './eastAvenue.js'
+import {lanes,laneWalls} from './lanes.js'
+import {westShops,westWalls} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
@@ -75,6 +75,12 @@ export class Grounds{
    }
   }
   for(let rec of data.b){
+   // Parcel usage lags conversions. Never run a porch barrier, yard or
+   // driveway over a measured commercial frontage in a former house.
+   if((rec[1]===0||rec[1]===1||rec[1]===5)&&(westShops[rec[0]]||lanes[rec[0]]||eastAvenue[rec[0]])){
+    rec[1]=2
+    if(rec[11])rec[11]=null
+   }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
    if(laneWalls(this,rec))continue

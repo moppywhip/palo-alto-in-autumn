@@ -423,3 +423,17 @@ export function restaurantWalls(g){
  g.post(jazzPlanter(null),1.581,.281,.179)
 }
 
+
+export function rowSeats(dine){
+ const f=emCurb(null)
+ for(let j of [-2,-1,1])for(let s of [-1,1])dine(f.sub(j*2.185+s*.558,0,s*pi/2,.167))
+ // Seated visitors on the other side of the plate glass.
+ for(let [center,n]of [[207.1335,4],[220.221,5]]){
+  const q=new Frame(null,-9.363,center,-pi/2,.167)
+  for(let i of n===4?[0,2]:[1,2,3]){
+   const v=q.sub((i-(n-1)/2)*2.214,-1.677,(i+.5)*.26)
+   for(let s of [-1,1])dine(v.sub(s*.547,0,s*pi/2))
+  }
+ }
+}
+
