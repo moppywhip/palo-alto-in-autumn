@@ -79,7 +79,18 @@ export function officeCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.118,W-.032,.093)
  }
 }
+// 437 Kipling's side drive runs between the office and the Upham house.
+const byKipling=[
+ [441.838,-60.557,-.023,2,0x8a8d8b,.151],
+ [448.094,-60.739,pi-.016,0,0x4e5358,.151],
+]
+export function kiplingCars(g){
+ for(let [x,z,a,k] of byKipling){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.119,W-.033,.091)
+ }
+}
 export function laneCars(){
- return [...atBryant,...floristRow,...storeBays,...officeBays]
+ return [...atBryant,...floristRow,...storeBays,...officeBays,...byKipling]
 }
 

@@ -11,6 +11,27 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // Both sides of Cowper by the hospital, bistro seating and cottage porches.
+ [473,-149.372,505,-149.372],
+ [504.816,-191,504.816,-148.86],
+ [479.32,-151.171,479.32,-149.317],
+ [519.438,-193,519.438,-149.6],
+ [518.989,-171.1,529.912,-171.1],
+ [519.52,-149.6,539,-149.6],
+ // Kipling between the four porches and lane of street trees.
+ [433.74,-120.1,433.74,-44.5],
+ [433.74,-68.88,434.628,-68.88],
+ [433.74,-53.788,436.504,-53.788],
+ // Kipling side alley to both Vino Locale patio gates and the carriage doors.
+ [431.051,-89.142,455.822,-89.142],
+ [455.822,-89.142,455.822,-81.958],
+ [455.822,-81.958,459.387,-81.958],
+ [459.387,-83.664,459.387,-78.721],
+ [431.612,-78.693,436.735,-78.693],
+ [433.645,-74.063,461.237,-74.063],
+ // The three north houses on Kipling and the path through the brick gate
+ [434,-131.9,434,-89.5],
+ [434.129,-94.229,437,-94.229],
  // Picket fence, old bank and parking lot, low house on Kipling
  [380,-150.71,456,-150.71],
  [391.52,-178.3,391.52,-149.326],
