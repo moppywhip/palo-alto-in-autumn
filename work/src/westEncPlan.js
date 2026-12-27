@@ -51,3 +51,21 @@ export function pointSign(f,x,z,a,y,c,w=1){
  q.flat(-.367,.009,0,1.294*w,.215*w,c,M.WHITELINE)
  for(let k of [-1,1])q.sub(.237*w,k*.193*w,-k*.64).flat(0,.009,0,.757*w,.189*w,c,M.WHITELINE)
 }
+
+// Low returns near these painted curbs are in the travel lane. Exclude
+// only the solid apron and pavement from the automatic hedge pass.
+const paving=[
+ // 33 Encina, loading zone and portico
+ [14.03,-88.471,18.107,-88.471,18.112,-83.211,34.607,-83.713,34.707,-80.191,14.034,-79.923],
+ // 805 walk from the accessible stall
+ [-21.519,-106.783,-18.533,-106.663,-15.808,-100.873,-19.374,-100.935],
+ // 841 hand wash exit, tunnel controls and covered seats
+ [-27.85,-46.666,-26.883,-46.911,-26.179,-45.132,-27.03,-44.845],
+ [-21.122,-54.338,-11.657,-54.599,-11.462,-49.849,-20.745,-50.006],
+ [10.877,-49.939,15.452,-49.943,15.441,-45.321,11.176,-45.232]
+].map(p=>surface(p,0,0))
+export function encinaPaved(x,z){
+ for(let i=0;i<paving.length;i++)if(paving[i].at(x,z)!==null)return true
+ return false
+}
+

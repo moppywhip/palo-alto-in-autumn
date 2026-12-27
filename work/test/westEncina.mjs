@@ -8,6 +8,8 @@ import {villagePos,villageLocal} from '../src/villagePlan.js'
 import {washCars,washCorner} from '../src/westEncWash.js'
 import {westShops} from '../src/westShops.js'
 
+import {encinaOffices,officeCars} from '../src/westEncOffices.js'
+import {centerBlock} from '../src/westEncCenter.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -69,8 +71,23 @@ function vehicles(list){
  }
  return list.map(([x,z,a,t,,y])=>({...bounds(x,z,a,x,z),x0:x-3.12,z0:z-3.12,x1:x+3.12,z1:z+3.12,y,dim:specs[t],tires:0}))
 }
+// Test low plant cores as well as woody obstructions registered in navigation.
+// A soft leaf may touch the shoe, but feet should not go through trunks.
+function planting(routes){
+ const s=data.shrub||[]
+ for(let i=0;i<s.length;i+=3){
+  const x=s[i]/8,z=s[i+1]/8,h=(s[i+2]%1000)*.01,r=Math.floor(s[i+2]/1000)*.01
+  if(h<.284)continue
+  for(const q of routes){
+   if(x<q.x0-r||x>q.x1+r||z<q.z0-r||z>q.z1+r)continue
+   const x0=x-q.x,z0=z-q.z,t=Math.max(0,Math.min(q.d,x0*q.u+z0*q.v))
+   if(Math.hypot(x0-t*q.u,z0-t*q.v)<.129+r*.574)assert.fail(q.name+' through planting '+pos(x,z)+' at '+[r,h])
+  }
+ }
+}
 function check(set,park,points){
  const routes=points.flatMap(([k,...pts])=>walk(k,pts)),objects=vehicles(park)
+ planting(routes)
  cars+=objects.length
  facades+=Object.keys(set).length
  for(let level=0;level<3;level++){
@@ -117,6 +134,23 @@ check(washCorner,washCars,[
  ['End of the tunnel',17.346,-33.7,16.82,-52.143,16.995,-56.524,18.936,-57.132,19.535,-64,18.712,-68],
  ['Service lane',-12,-33.17,18,-33.041,21.267,-33.278],
  ['South of service hedge',-12,-29,-5,-28.754,17.266,-28.473]
+])
+check(encinaOffices,officeCars,[
+ ['Along the angled highway sidewalk',-63.173,-118.998,-46.314,-82.421],
+ ['From 825 past the stalls',-43,-81.71,0,-82.529],
+ ['Feinberg vestibule',-28.271,-81.987,-28.192,-88.104,-31.165,-90.319,-31.306,-91.006],
+ ['East office windows',-25.351,-91.639,-8.067,-91.981,-6.877,-92.846,-6.864,-100.866,-13.241,-101.296],
+ ['Through the car park to 805',-3.458,-83.657,-2.365,-93.478,-3.781,-106.45,-17.529,-106.413,-21.982,-105.955],
+ ['805 covered entry',-18,-101.431,-20.449,-105.792,-22.311,-105.723]
+])
+check(centerBlock,[],[
+ ['Encina by the arch',0,-82.529,12.499,-82.414,31.491,-82.38,57.835,-82.963],
+ ['Resident entrance',20.737,-81.985,20.786,-87.562],
+ ['Center vestibule',29.751,-82.418,29.842,-86.716],
+ ['Side portal',14.06,-82.309,14.018,-85.932,20.777,-85.678,20.831,-87.57],
+ ['West garden',13.184,-82.142,13.357,-108.161,14.774,-114.554,14.229,-119.378],
+ ['Back lane',10.691,-122.84,54.611,-123.092],
+ ['Garden entrance',52.493,-82.799,52.171,-97.783]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 

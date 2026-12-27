@@ -28,7 +28,7 @@ import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
-import {westShops,westWalls,westFootprint,westHeight} from './westShops.js'
+import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {aprons} from './aprons.js'
 import {onRamp} from './crosswalk.js'
@@ -177,7 +177,7 @@ export class Grounds{
   let n=0
   for(let i=0;i<s.length;i+=3){
    const X=s[i],Z=s[i+1],v=s[i+2],x=X*.125,z=Z*.125
-   if(this.inside(x,z))continue
+   if(this.inside(x,z)||westPaved(x,z))continue
    if(n!==i){s[n]=X;s[n+1]=Z;s[n+2]=v}
    n+=3
    const h=v%1000,radius=floor(v/1000)*.01
