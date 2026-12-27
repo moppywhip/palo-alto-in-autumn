@@ -826,7 +826,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
  // Irregular thickness in old leaded glazing. The optical slope is
  // anchored in wall space, including across the small fanlight panes.
- if(m==16&&i.uv.x< -30.f){
+ if(m==16&&i.uv.x< -30.f&&!hinged(i.uv)){
   float3 side=float3(n.z,0,-n.x);
   float2 v=float2(dot(side,p),p.y);
   float fade=1.f-smoothstep(15.f,47.f,length(i.fromEye));
@@ -865,7 +865,10 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  // The blue channel stores the fraction of frosted interlayer in vertical
  // sun screens. Preserve the nearest surface and the eye-space depth.
  uint frit=uint(round(127.f*float(i.color.b)));
- return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(i.uv.x< -1.5f?0x40000000u:0u))};
+ // On a moving door the sign stores the direction of motion. It must
+ // not change the optical treatment on only one half of the opening.
+ bool tinted=i.uv.x< -1.5f&&!hinged(i.uv);
+ return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(tinted?0x40000000u:0u))};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.

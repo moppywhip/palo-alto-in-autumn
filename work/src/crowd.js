@@ -219,7 +219,10 @@ export class Crowd{
   this.r=rng(547)
   rosePeople((p,k,high)=>at(p,0,0,0,high?stool:seated,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(774)
-  wholeGuests((q,x,z,a,p,k,h)=>at(q,x,z,a,[browsing,looking,talk,coffee,stool,seated][p],k,h))
+  wholeGuests((q,x,z,a,p,k,h,c)=>{
+   at(q,x,z,a,[browsing,looking,talk,coffee,stool,seated][p],k,h)
+   if(c!=null)this.patrons[this.patrons.length-1].c=c
+  })
   this.r=rng(207)
   marketGuests((q,x,z,a,p,k,h)=>at(q,x,z,a,[browsing,looking,talk][p],k,h))
   this.r=rng(566)
