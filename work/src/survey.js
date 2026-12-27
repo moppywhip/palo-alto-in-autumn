@@ -71,6 +71,17 @@ export function installSurveys(data){
   [37.67,78.562,9.143,4.129,10],[38.1,84.705,7.813,2.738,10]
  ]
  for(let [x,z,h,r,k] of lotN)data.t.push([x,z,k===10?1:k,h,r,h*.037,3,0,[k,x<20?29:-26,9,63,-31,87,-49]])
+ // There is now a raised path on the west edge of 530 Lytton.
+ // Only keep low bushes outside it. The new beds are in the plaza mesh.
+ if(data.shrub){
+  let out=[]
+  for(let j=0;j<data.shrub.length;j+=3){
+   let x=data.shrub[j]/8,z=data.shrub[j+1]/8
+   if(x>526.3&&x<529.4&&z>-121&&z<-99)continue
+   out.push(data.shrub[j],data.shrub[j+1],data.shrub[j+2])
+  }
+  data.shrub=out
+ }
  const downing=data.b.find(t=>t[0]===59402)
  // The 3DEP eave and wall returns put the side wall on the far side
  // of the alley about 1.6 m beyond the published roof polygon.
