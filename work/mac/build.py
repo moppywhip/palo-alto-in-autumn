@@ -19,7 +19,7 @@ def stage(rebake):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
   run('node','mac/print.mjs')
  if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
- for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp'))+sorted(Path('assets/cars').glob('??.car'))+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
+ for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/trees.mp3','mac/Uniform.inc','mac/autumn.metal']]+list(Path('assets').glob('m??.webp'))+[Path(f'assets/cars/{k:02d}.car') for k in range(12)]+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
   if file.suffix=='.metal':
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
@@ -39,7 +39,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.28.0',CFBundleVersion='2800',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.29.0',CFBundleVersion='2900',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')
