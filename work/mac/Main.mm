@@ -84,6 +84,7 @@ static NSString* appName=@"Palo Alto in Autumn";
    const int stops=int(g->city.places.count);
    if(code==37&&stops>10){[self press:A::select value:10];return;}
    if(code==9&&stops>11){[self press:A::select value:11];return;}
+   if(code==4&&stops>12){[self press:A::select value:12];return;}
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
@@ -470,6 +471,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  [overlay keyDown:zero];advance(1);require(g.destination==9,"Town & Country shortcut");
  tap(125);advance(1);require(g.destination==10,"Lincoln follows Town & Country");
  tap(125);advance(1);require(g.destination==11,"Viking Stadium follows Lincoln");
+ tap(125);advance(1);require(g.destination==12,"Homer follows Viking Stadium");
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
@@ -492,6 +494,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(fabs(c.p.x+324.733)<.12&&fabs(c.p.z-1228.71)<.12&&c.subject==11,"Arrival at the longship gate");
  [self capture:@"Stadium"];
  tap(46);advance(2);[self capture:@"MapAtStadium"];
+ tap(4);advance(1);require(g.destination==12,"Homer map shortcut");[self capture:@"HomerMap"];
+ tap(49);advance(14);
+ require(fabs(c.p.x-22.464)<.12&&fabs(c.p.z-429.966)<.12&&c.subject==12,"Arrival outside Cassis");
+ [self capture:@"Homer"];tap(46);advance(2);
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
@@ -518,7 +524,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

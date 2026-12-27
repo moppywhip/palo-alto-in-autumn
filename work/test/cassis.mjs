@@ -65,3 +65,14 @@ for(let [x,z]of [[19.964,434.162],[18.554,436.122],[21.33,440.935],[20.747,445.5
  assert(walk.trail.finished)
 }
 console.log({exits:N,clearance,triangles:batch.ii/3})
+
+// The Homer map pin sits on the south sidewalk, clear of the curb trees.
+for(const [from,to] of [[0,12],[11,12],[12,5],[12,0],[12,8]]){
+ walk.go(from)
+ assert.equal(walk.guide(to),1)
+ const goal=walk.goal
+ let frames=0
+ while(walk.guiding&&frames++<26500)walk.stepFrame(1/30,0,0,true,2)
+ assert.equal(walk.arrival,goal)
+ assert(Math.hypot(walk.p.x-goal.x,walk.p.z-goal.z)<.1)
+}

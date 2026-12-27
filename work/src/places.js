@@ -12,7 +12,8 @@ export const places=[
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
  stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
  stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',16.671,850.681,-.963,.156,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.'),
- stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1228.71,-.226,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.')
+ stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1228.71,-.226,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.'),
+ stop('homer','Homer Avenue','Homer Avenue','Emerson to Ramona',22.464,429.966,2.48,.056,19.961,432.62,2.81,35,'Step through the green doors at Cassis or follow the hanging lights into the bakery courtyard.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

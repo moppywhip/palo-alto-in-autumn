@@ -296,6 +296,7 @@ struct Hud {
   auto key=[](int i)->NSString*{
    if(i==10)return @"L";
    if(i==11)return @"V";
+   if(i==12)return @"H";
    return [NSString stringWithFormat:@"%d",(i+1)%10];
   };
   std::vector<Point> pins(stops);
