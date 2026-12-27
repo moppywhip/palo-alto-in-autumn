@@ -8,6 +8,7 @@ import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {specs} from '../src/motors.js'
+import {courtGuestCars} from '../src/eastWaverleyGarden.js'
 import {cars635} from '../src/eastWaverley635.js'
 
 const d=JSON.parse(readFileSync('geo/world.json'))
@@ -106,5 +107,31 @@ walk([[347.891,222.318],[366.738,222.318]])
 walk([[350.23,222.162],[360.295,222.552],[360.295,231.896],[401.712,231.896],[401.712,214.126]])
 walk([[401.712,221.357],[393.383,221.357],[393.383,222.318],[392.817,222.318]])
 assert(height(366.725,222.318)>.25)
+// Gate to gate, including both directions on the slope. The camera
+// must remain above the deck where the retaining edges meet the grass.
+buildingCheck(51728,16.46,16.577)
+buildingCheck(51729,9.741,9.958)
+checkLabels(['653','683','685','GUEST'])
+checkCuts(51728,3)
+checkParking(courtGuestCars)
+walk([[350.22,238.472],[350.22,274.442],[397.713,274.442]])
+walk([[347.84,239.781],[390.646,239.781],[390.646,274.445]])
+walk([[350.22,258.394],[353.769,258.394]])
+walk([[373.519,277.45],[373.519,271.943]])
+walk([[366.101,277.445],[366.101,269.305]])
+walk([[384.74,277.45],[384.74,266.38]])
+for(let x of [381.851,384.74,387.701]){
+ let prev=-1.99
+ for(let z=266.28;z<=272.671;z+=.06){
+  const y=height(x,z)
+  assert(y>prev&&y-prev<(z<266.29?.251:.028),'discontinuous drive '+[x,z,prev,y])
+  prev=y
+ }
+ assert(height(x,266.38)<-1.7&&height(x,272.91)>.129)
+}
+const cut=d.s.findIndex(([k,p])=>!k&&p[0]===380&&p[1]===228&&p[2]===380)
+assert(d.cutwalk[cut].some(a=>a.slice(2).some(p=>inside(384.71,269,p))))
+assert(g.occupied(354.432,258.335,.111))
+assert(g.occupied(373.591,271.188,.111))
 assert(visible>frames*.904)
 console.log({samples,frames,visible})
