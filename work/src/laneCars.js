@@ -37,7 +37,21 @@ export function bryantCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.126,W-.042,.092)
  }
 }
+// Narrow row in the east-west lane behind the florist. These five
+// spaces terminate at the blank wall behind 403 University.
+const floristRow=[
+ [367.891,-43.121,1.568,1,0xf3f1ed,.143],
+ [370.843,-43.265,1.594,0,0x35363a,.143],
+ [376.684,-43.129,4.687,6,0x5b645e,.143],
+ [379.605,-43.164,1.588,2,0xe1e2dd,.143]
+]
+export function floristCars(g){
+ for(let [x,z,a,k] of floristRow){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.129,W-.019,.104)
+ }
+}
 export function laneCars(){
- return atBryant.slice()
+ return [...atBryant,...floristRow]
 }
 
