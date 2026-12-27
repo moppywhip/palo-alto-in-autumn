@@ -96,6 +96,27 @@ for(let r of rooms){
  w.go({x:x+roomStep*(index%W),z:z+roomStep*Math.floor(index/W),a:.24,b:.04})
  for(let i=0;i<144;i++){w.aim(pi/72,0);tick(0,0,false,false,i%48===1)}
 }
+// Walk down the sloped carriageway on Forest, turn in the garage court,
+// then climb both stair flights to the garden. The camera and soles must
+// share this grade, including the 2.28 m below sidewalk level.
+const court=[[616.5,290],[616.5,307.7],[626.89,307.7],[626.89,320],[626.89,336]]
+for(const route of [court,court.slice().reverse(),[[629.5,290],[629.5,302]]]){
+ let [x,z]=route[0],lowest=Infinity
+ w.go({x,z,a:0,b:-.035})
+ for(const [X,Z] of route.slice(1)){
+  p.a=Math.atan2(Z-z,X-x)
+  const n=Math.round(hypot(X-x,Z-z)/(2.156*dt))
+  for(let i=0;i<n+18;i++){
+   tick(0,i<n?1:0)
+   lowest=min(lowest,w.height)
+   assert(f.visibility>.99,'Lost sight of walker on Forest at '+[p.x,p.z])
+   assert(f.camera.y>g.floor(f.camera)+.87)
+  }
+  assert(hypot(p.x-X,p.z-Z)<.236,'Blocked approach on Forest')
+  x=X;z=Z
+ }
+ assert(route.length===2?lowest>=0:lowest< -2.1)
+}
 w.go({x:183,z:434,a:.068,b:.096})
 for(let [x,z] of [[0,1],[1,0],[-1,0],[0,-1],[0,0]]){
  for(let i=0;i<64;i++)tick(x,z,i>32,false,i%5===0)

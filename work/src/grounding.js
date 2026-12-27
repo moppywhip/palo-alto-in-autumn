@@ -30,6 +30,7 @@ import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
+import {eastHeight} from './eastHomes.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {aprons} from './aprons.js'
@@ -242,6 +243,8 @@ export class Grounds{
   })
  }
  height(x,z){
+  const court=eastHeight(x,z)
+  if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){
    let grade=onRamp(p,x,z)
