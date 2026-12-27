@@ -39,6 +39,7 @@ for(let id of Object.keys(commerce)){
    peak=Math.max(peak,b.v[i+1])
    assert(x>=xmin-9&&x<=xmax+9&&z>=zmin-9&&z<=zmax+9,id+' stray vertex '+[x,z])
   }
+  if(Number(id)===51714)assert(peak>11.429&&peak<11.566)
   if(Number(id)===51634)assert(peak>8.01&&peak<8.57)
   if(Number(id)===51571)assert(peak>4.61&&peak<5.65)
   tris+=b.ii/3
@@ -70,4 +71,33 @@ for(let [x,z,u,v]of [[-162.862,664.33,-162.862,695.45],[-163.106,664.1,-163.106,
 for(let [x,z,y]of [[14.5,14.07,7.737],[19,9.21,7.313],[9,6.5,6.63],[26,13.1,7.12]])
  assert(Math.abs(barrelRoof(x,z)-y)<.234,'Vault profile '+[x,z,y,barrelRoof(x,z)])
 assert(g.inside(-160.955,680.693))
+// 819 Ramona. Follow three lines up the five flared steps, stop at the
+// locked entrance, and turn through a full circle under the porch.
+clear(92.132,450.731,92.132,489.47)
+clear(92.166,462.742,110.94,462.742)
+clear(92.145,478.126,107.22,478.126)
+for(let z of [467.782,468.263,469.028]){
+ clear(92.166,z,96.781,z)
+ const walker=new Walker(w)
+ Object.assign(walker.p,{x:92.167,z,a:0,b:0,cut:null})
+ walker.follow.enabled=true
+ walker.follow.reset()
+ const rises=new Set()
+ for(let i=0;i<176;i++){
+  walker.stepFrame(1/60,0,1,false,1,false)
+  let y=g.floor(walker.p)
+  if(y>.155)rises.add(y.toFixed(3))
+ }
+ assert.deepEqual([...rises],['0.309','0.467','0.624','0.782','0.939'])
+ assert(walker.p.x>96.92&&walker.p.x<97.169)
+ assert(Math.abs(walker.height-.9394)<.005)
+ for(let i=0;i<180;i++){
+  walker.p.a=Math.PI*i/90
+  walker.stepFrame(1/60,0,0,false,1,false)
+  let c=walker.follow.camera
+  assert(!g.inside(c.x,c.z)&&!g.occupied(c.x,c.z,.155))
+  assert(Number.isFinite(c.y)&&c.y>g.floor(c)+.18)
+ }
+}
+assert(g.inside(97.616,468.24))
 console.log({buildings:Object.keys(commerce).length,walked,tris})

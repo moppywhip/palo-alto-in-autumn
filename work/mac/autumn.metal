@@ -752,6 +752,21 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  float roughness=0.f;
  if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
+ // Irregular thickness in old leaded glazing. The optical slope is
+ // anchored in wall space, including across the small fanlight panes.
+ if(m==16&&i.uv.x< -30.f){
+  float3 side=float3(n.z,0,-n.x);
+  float2 v=float2(dot(side,p),p.y);
+  float fade=1.f-smoothstep(15.f,47.f,length(i.fromEye));
+  float2 a=v*float2(7.71f,2.46f);
+  float2 ripples=float2(noise(a),noise(a.yx+33.f))-.5f;
+  float grain=noise(29.f*v)*.5f+noise(6.3f*v)*.5f;
+  base*=1.f+.148f*(grain-.5f)*fade;
+  n=normalize(n+(side*ripples.x+float3(0,ripples.y,0))*(.072f*fade));
+  // Ordinary glass has no scanned roughness. Reserve the fractional
+  // channel for the optical model, including on the faster presets.
+  roughness=.75f;
+ }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
  o.shape=half4(half3(n),half(float(m)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
@@ -1306,7 +1321,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 transmission=pigment*(thin*(response+1.214f*forward)*shadow);
    float3 reflection=(.025f+.16f*gloss)*f.day.rgb*light*shadow;
    shade=shade*mix(.938f,.843f,smoothstep(.35f,1.f,p.y))+transmission*smoothstep(.36f,1.097f,p.y)+reflection;
-  }else if(f.film.w>2.5f&&fract(info.w)>.01f){
+  }else if(f.film.w>2.5f&&m!=16&&fract(info.w)>.01f){
    float roughness=fract(info.w)*2.f;
    float3 incident=mix(f.sky.rgb,gi.rgb,gi.w);
    float3 shine=microfacet(n,-dir,base,roughness,shadow,incident,f,m);
@@ -1324,7 +1339,12 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
    float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
-   shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
+   if(m==16&&fract(info.w)>.25f){
+    float cosTheta=saturate(dot(face,-dir));
+    float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
+    float3 transmitted=toLinear(base)*(.247f+.874f*f.mood.z)*ao;
+    shade=mix(transmitted+shade*.48f,ref,fresnel);
+   }else shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
   shade=atmosphere(shade,dir,d2,f);
  }
