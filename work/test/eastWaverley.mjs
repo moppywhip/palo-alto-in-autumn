@@ -9,6 +9,7 @@ import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {specs} from '../src/motors.js'
 import {courtGuestCars} from '../src/eastWaverleyGarden.js'
+import {forest400Cars,soffit,parkingGrade} from '../src/eastForest400Drive.js'
 import {cars635} from '../src/eastWaverley635.js'
 
 const d=JSON.parse(readFileSync('geo/world.json'))
@@ -22,6 +23,11 @@ function buildingCheck(id,low,high){
  for(let l=0;l<3;l++){
   const b=new Batch()
   building(b,r,l)
+  if(id===51748){
+   for(const x of [359.9,360.77,361.622])headroom(b,x,293.15,298.753)
+   headroom(b,362.103,301.044,326.754)
+   headroom(b,378.423,296.016,326.754)
+  }
   let h=-99
   for(let n=0;n<b.vi;n++){
    const x=b.v[5*n],y=b.v[5*n+1],z=b.v[5*n+2]
@@ -29,6 +35,29 @@ function buildingCheck(id,low,high){
    if(id!==51727||x>369.01)h=Math.max(h,y)
   }
   assert(h>=low&&h<=high,'roof '+[id,l,h])
+ }
+}
+// Sweep a vertical slice through the actual triangles as well as the
+// nav mesh. A wall through a flight of stairs can otherwise go unnoticed.
+function headroom(b,x,low,high){
+ const V=b.v,I=b.i
+ for(let i=0;i<b.ii;i+=3){
+  const line=[]
+  for(let j=0;j<3;j++){
+   const a=I[i+j]*5,c=I[i+(j+1)%3]*5
+   if((V[a]>x)===(V[c]>x))continue
+   const t=(x-V[a])/(V[c]-V[a])
+   line.push([V[a+2]+t*(V[c+2]-V[a+2]),V[a+1]+t*(V[c+1]-V[a+1])])
+  }
+  if(line.length<2)continue
+  const [[u,y],[v,Y]]=line
+  const n=Math.ceil(Math.hypot(u-v,y-Y)/.081)||1
+  for(let j=0;j<=n;j++){
+   let z=u+(v-u)*j/n
+   if(z<low||z>high)continue
+   let gap=y+(Y-y)*j/n-height(x,z)
+   assert(gap<.192||gap>1.914,'mesh obstructs route '+[x,z,gap])
+  }
  }
 }
 function checkLabels(list){
@@ -133,5 +162,33 @@ const cut=d.s.findIndex(([k,p])=>!k&&p[0]===380&&p[1]===228&&p[2]===380)
 assert(d.cutwalk[cut].some(a=>a.slice(2).some(p=>inside(384.71,269,p))))
 assert(g.occupied(354.432,258.335,.111))
 assert(g.occupied(373.591,271.188,.111))
+// 400 Forest is open underneath. Parked cars are permitted inside
+// the upper storey's footprint, provided they fit below the deck.
+buildingCheck(51748,6.66,7.861)
+checkLabels(['WAVERLEY SURGERY CENTER','400','VALET'])
+checkCuts(51748,1)
+for(let [x,z,a,k,c,y] of forest400Cars){
+ assert(w.lotCars.some(([X,Z])=>abs(X-x)<.001&&abs(Z-z)<.001))
+ assert(g.inside(x,z),'missing car collision '+[x,z])
+ assert(y+specs[k][2]<soffit-.11,'too tall '+[x,z])
+ const car=new Frame(null,x,z,a)
+ for(let u of [-1,1])for(let v of [-1,1]){
+  let [X,,Z]=car.p(u*specs[k][0]/2,0,v*specs[k][1]/2)
+  assert(abs(height(X,Z)-parkingGrade)<.004,'unlevel bay '+[x,z,X,Z])
+ }
+}
+// Both ground cutouts cross the same tile edge at z=304.
+for(let [x,z]of [[371,303.94],[371,304.06],[383,303.94],[383,304.06],[421,303.96],[421,304.06]]){
+ const [i]=d.s.map(([k,p],i)=>!k&&inside(x,z,p)?i:-1).filter(i=>i>=0)
+ assert(d.cutwalk[i]&&!d.cutwalk[i].some(([,p])=>inside(x,z,p)),'uncut paving '+[x,z])
+}
+walk([[349.14,335],[349.14,292.78],[350.68,291.213],[394.512,291.213]])
+walk([[360.77,289.48],[360.77,298.652]])
+walk([[346.91,326.734],[387.441,326.734]])
+walk([[362.103,326.754],[362.103,301.044]])
+walk([[378.423,326.754],[378.423,296.016]])
+walk([[362.116,314.53],[361.43,314.53]])
+walk([[362.116,321.164],[378.423,321.164]])
+assert(height(360.77,297.829)>2&&height(361.43,314.53)<-.4)
 assert(visible>frames*.904)
 console.log({samples,frames,visible})

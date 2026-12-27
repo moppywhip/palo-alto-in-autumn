@@ -120,6 +120,7 @@ export class Grounds{
    if(busRoof[id]){transferShelter(id,null,0,this);continue}
    if(id===51468){macWalls(this);continue}
    if(id===59393){wholeWalls(this);continue}
+   if(id===51748&&eastHomes[id]){house(null,rec,0,this);continue} // Parking below the surgery center.
    if(id===51709)continue // Covered tables in the same site plan.
    if(commerceWalls(this,rec))continue
    if(laneWalls(this,rec))continue
