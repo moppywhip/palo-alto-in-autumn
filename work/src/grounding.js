@@ -148,11 +148,19 @@ export class Grounds{
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
   const shrubs=data.shrub
-  if(shrubs)for(let i=0;i<shrubs.length;i+=3){
-   const h=shrubs[i+2]%1000
-   if(h<119)continue
-   const radius=floor(shrubs[i+2]/1000)*.01
-   this.disc(shrubs[i]*.125,shrubs[i+1]*.125,max(.088,radius*(h>=157?.786:.476)-.136))
+  if(shrubs){
+   // A surveyed replacement can extend beyond the old roof footprint.
+   // Keep the same root locations for collision and the visible plants.
+   let keep=0
+   for(let i=0;i<shrubs.length;i+=3){
+    const X=shrubs[i],Z=shrubs[i+1],v=shrubs[i+2],x=X*.125,z=Z*.125
+    if(this.inside(x,z))continue
+    if(i!==keep){shrubs[keep]=X;shrubs[keep+1]=Z;shrubs[keep+2]=v}
+    keep+=3
+    const h=v%1000,radius=floor(v/1000)*.01
+    if(h>=119)this.disc(x,z,max(.088,radius*(h>=157?.786:.476)-.136))
+   }
+   shrubs.length=keep
   }
   for(let portal of portals){
    for(let d of [-1,1]){
