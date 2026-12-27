@@ -1,6 +1,7 @@
 import {haymarket} from './haymarket.js'
 import {performingArts} from './palyArts.js'
-import {oneHundred} from './palyClass.js'
+import {mediaArts} from './mediaArts.js'
+import {oneHundred,academic,academics} from './palyClass.js'
 import {campus} from './schoolFrame.js'
 import {Frame,segment,edge,unit,up} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,cream,rail,coal,gold,brick} from './palette.js'
@@ -26,6 +27,8 @@ function academicWindows(t,X,Y,width,level,arched=false){
 }
 export function school(b,record,level){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(id===63582)return mediaArts(b,level)
+ if(academic.has(id))return academics(id,b,level)
  if(id===59415)return haymarket(b,level)
  if(id===65284){performingArts(b,level);oneHundred(campus(b),level);return}
  const r=rng(id*1.55)

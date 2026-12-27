@@ -92,12 +92,12 @@ function lobby(q,w,h,l,pair,corner=0){
  const glass=l?78:M.GLASS
  const col=l?0x8aff00:0x484946
  const n=pair?4:3
- q.box(0,h*.5,-2.284,w,h,4.536,0x534235,M.STUCCO,corner?corner===-1?52:58:62)
+ q.box(0,h*.5,-2.284,w,h,4.536,0x534235,M.STUCCO,corner?corner===-1?48:58:62)
  if(l){
   q.flat(0,.164,-2.213,w,4.496,0xc4ab84,M.TERRAZZO)
   if(corner!==-1)q.front(0,h*.5,-4.518,w,h,0x88503c,M.PLANK)
   for(let j of [-1,1]){
-   if(corner===j)continue
+   if(corner===j||corner===-1)continue
    q.box(w*.451*j,h*.5,-1.972,.113,h-.038,3.933,0x613c25,M.PLANK,31)
    for(let i=0;i<4;i++)q.box(w*.419*j,1.614,-1.531-.549*i,.048,2.9,.083,0xaa8b61,M.PLANK)
   }
@@ -230,8 +230,8 @@ function portico(b,l){
   v.box(0,4.024,-.318,.751,8.075,.717,stucco,M.STUCCO,31)
   v.box(0,5.405,-.292,.823,.119,.78,pale,M.STUCCO)
   let t=q.sub(4.398*s,0)
-  t.box(0,7.111,-.341,2.51,3.252,.677,stucco,M.STUCCO)
-  t.box(0,2.863,-2.59,2.986,5.283,.233,stucco,M.STUCCO)
+  t.box(0,7.127,-.391,2.699,3.333,.707,stucco,M.STUCCO)
+  t.box(0,3.531,-2.59,4.093,6.788,.233,stucco,M.STUCCO)
   t.box(0,1.992,-2.412,1.061,3.928,.162,bronze,M.METAL)
   t.front(0,2.05,-2.322,.922,3.608,0x494744,M.GLASS)
   t.box(0,3.027,.118,2.437,.266,1.174,wood,M.PLANK)
@@ -251,7 +251,28 @@ function portico(b,l){
  archedMoulding(q,0,5.362,.079,2.449,.119,.222,pale,l)
  lobby(q.sub(.444,-2.706),6.427,7.786,l,true,1)
  q.box(.414,7.833,-2.671,6.688,.286,.262,pale,M.STUCCO)
- if(l)shade(q,4.864,l)
+ q.box(0,5.24,.052,4.957,.427,.294,bronze,M.METAL)
+ q.box(0,5.489,.089,5.023,.064,.383,0x514339,M.METAL)
+ sign(q,0,5.236,.209,4.714,.296,'PERFORMING ARTS CENTER',0xf0d3a8,'Serif',620,1,false,true)
+ let letters=pic('Paly name in arch',702,370,(ctx,w,h)=>{
+  let label='PALO ALTO HIGH SCHOOL'
+  for(let j=0;j<label.length;j++){
+   if(label[j]===' ')continue
+   let a=-1.409+2.818*j/(label.length-1)
+   ctx.save()
+   ctx.translate(w/2+314*sin(a),h-326*cos(a))
+   ctx.rotate(a)
+   textFit(ctx,label[j],0,0,41,54,'Serif',710,'#fff')
+   ctx.restore()
+  }
+ })
+ sign(q,0,6.953,.212,6.551,3.445,letters,0x402d21)
+ // Forged metal globe above the entrance lettering.
+ let g=q.sub(0,.226,0,9.818)
+ g.ring(0,0,.006,.752,.745,.041,bronze,M.METAL,27,-pi*.66,pi*1.121)
+ g.ring(0,0,.033,.547,.746,.039,bronze,M.METAL,19,.72*pi,1.73*pi)
+ for(let x of [-.546,.149,.486])g.beam([x-.017,-.697,.019],[x+.174,.814,.019],.056,.066,bronze,M.METAL)
+ for(let y of [-.254,.24])g.beam([-.813,y-.114,.039],[.862,y+.087,.039],.049,.069,bronze,M.METAL)
 }
 function trellis(b,l){
  const F=campus(b),plinth=0xd2c6ae
