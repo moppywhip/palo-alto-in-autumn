@@ -290,7 +290,9 @@ function envelope(b,l){
  // at the edge of the dining room and shows above the vent stacks.
  A.box(X,4.165,back-1.502,W,8.333,3.033,ivory,M.STUCCO)
  A.box(X,8.321,back-1.523,W+.123,.145,3.131,trim,M.METAL)
- A.box(X,5.21,Z,W,.426,D,ivory,M.STUCCO)
+ // The roof slab stops behind the two terracotta faces of the corner
+ // entry. Its thin edge must never stripe the stucco over the arches.
+ A.box(X+.006,5.21,Z-.006,W-.012,.426,D-.012,ivory,M.STUCCO)
  A.box(X,3.521,Z,W-.77,.172,D-.777,0xeee8de,M.STUCCO)
  A.box(east-.072,2.545,Z,.146,5.317,D,silk,M.STUCCO)
  A.box(X,2.698,back+.033,W,5.451,.221,ivory,M.STUCCO)

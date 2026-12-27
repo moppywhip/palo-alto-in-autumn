@@ -293,9 +293,10 @@ function garageSchool(b,r,l){
   court.pole(x,z,.151,y,.048,smoke,M.METAL)
   pts.push(court.p(x,y,z))
  }
+ const inner=pts.map(([x,y,z])=>[x,y-.006,z])
  for(let i of [1,2]){
   court.b.tri(pts[0],pts[i],pts[i+1],0xc5bc9f,M.FABRIC)
-  court.b.tri(pts[i+1],pts[i],pts[0],0xd9d1b9,M.FABRIC)
+  court.b.tri(inner[i+1],inner[i],inner[0],0xd9d1b9,M.FABRIC)
  }
  court.box(-6.141,.273,2.356,1.951,.263,1.914,0x85775d,M.SPLITFACE)
  court.box(-6.141,.419,2.356,1.867,.041,1.855,0x5f4935,M.SOIL)

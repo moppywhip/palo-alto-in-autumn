@@ -12,6 +12,7 @@ import {marketStock} from './groceries.js'
 import {marketApproach} from './marketPorch.js'
 import {marketLife} from './villageLife.js'
 import {villageWindows} from './villageWindows.js'
+import {separatePanels} from './panels.js'
 import {diagonal} from './diagonal.js'
 import {landing} from './crosswalk.js'
 import {patioWalls,patios271} from './patios271.js'
@@ -134,6 +135,7 @@ export class World{
   const b=this.batch;b.vi=b.ii=0
   if(b.growth){b.growth.length=0;b.surveyed=!!this.data.shrub}
   for(let [fn,p] of cell.list)fn(b,p,level)
+  separatePanels(b)
   return b
  }
  create(cell,level){

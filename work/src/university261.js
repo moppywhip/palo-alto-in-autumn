@@ -136,7 +136,7 @@ function hummus(q,l){
  const low=2.794,high=4.589,left=.685,right=A-.017
  const P=(x,y,z)=>q.p(x,y,z)
  q.b.quad(P(left,low,1.178),P(right,low,1.178),P(right,high,0),P(left,high,0),charcoal,M.FABRIC)
- q.b.quad(P(right,low,1.178),P(left,low,1.178),P(left,high,0),P(right,high,0),ink,M.FABRIC)
+ q.b.quad(P(right,low-.007,1.178),P(left,low-.007,1.178),P(left,high-.007,0),P(right,high-.007,0),ink,M.FABRIC)
  q.box((left+right)/2,low-.046,1.179,right-left,.187,.039,ink,M.FABRIC)
  for(let x of [left,(left+right)*.5,right]){
   q.pipe([x,high,.007],[x,low,1.18],.023,ink,M.METAL)
@@ -175,7 +175,8 @@ function hummus(q,l){
  blade.box(0,2.787,0,.936,.259,.047,bronze,M.METAL)
  if(l)for(let s of [left,right]){
   q.b.tri(q.p(s,low,.018),q.p(s,high,.018),q.p(s,low,1.178),charcoal,M.FABRIC)
-  q.b.tri(q.p(s,low,.018),q.p(s,low,1.178),q.p(s,high,.018),charcoal,M.FABRIC)
+  const inside=s+(s===left?.005:-.005)
+  q.b.tri(q.p(inside,low,.018),q.p(inside,low,1.178),q.p(inside,high,.018),charcoal,M.FABRIC)
   q.pipe([s,low,.017],[s,low,1.178],.01,tungsten,M.GLOW)
  }
  q.box(4.463,1.196,-6.831,.798,2.074,1.596,ink,M.METAL)

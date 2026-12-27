@@ -79,7 +79,8 @@ function nickCanopy(v,l){
  let w=4.374,d=1.796,h=2.978,k=3.274
  let a=v.p(-w/2,k,d),b=v.p(w/2,k,d),c=v.p(w/2,k+h,0),e=v.p(-w/2,k+h,0)
  v.b.quad(a,b,c,e,0xfdfaf0,M.FABRIC)
- v.b.quad(e,c,b,a,0xccc5bc,M.FABRIC)
+ const lining=([x,y,z])=>[x,y-.008,z]
+ v.b.quad(lining(e),lining(c),lining(b),lining(a),0xccc5bc,M.FABRIC)
  const L=Math.hypot(d,h),dy=h/L*.863,dz=d/L*.863
  const uv=logo
  v.b.quad(v.p(-.863,k+h/2-dy+.025,d/2+dz+.02),v.p(.863,k+h/2-dy+.025,d/2+dz+.02),v.p(.863,k+h/2+dy+.025,d/2-dz+.02),v.p(-.863,k+h/2+dy+.025,d/2-dz+.02),0xffffff,M.SIGN,null,uv)

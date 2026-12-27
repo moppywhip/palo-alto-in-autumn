@@ -1,0 +1,62 @@
+// Run in work/. Exercise the final vertex buffers, including the same
+// surfaces that flashed on the approach to University at Emerson.
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {Batch,Frame} from '../src/mesh.js'
+import {separatePanels} from '../src/panels.js'
+import {World} from '../src/world.js'
+import {M} from '../src/palette.js'
+import {setPrinter} from '../src/atlas.js'
+setPrinter(()=>[0,0,1,1])
+let checked=0
+for(let z of [-113,0,853.125,1416.31])for(let i=0;i<61;i++){
+ const b=new Batch(),f=new Frame(b,-416.685,z,i*.103)
+ // Author in the wrong order, include two independent joints and a
+ // flush return, and a separate overlaid glass reflection interface.
+ f.front(0,2,0,5,2,0x342315,M.PLANK)
+ f.front(0,2,0,6,2,0xffffff,M.STUCCO)
+ f.front(0,2,0,1,.667,0xeedddb,M.GLASS)
+ f.front(0,2,0,2,.814,0xefddec,M.SIGN)
+ f.front(4,2,0,2,2,0x23cc11,M.STUCCO)
+ f.front(0,4,0,6,2,0x772222,M.BRICK)
+ f.front(0,2,.01,4,1.5,0xdddddd,M.METAL)
+ f.front(0,2,0,5,2,0x202020,78)
+ const copy=b.v.slice()
+ assert.equal(separatePanels(b),3)
+ const offset=i=>{
+  let k=i*20
+  return (b.v[k+2]-copy[k+2])*f.u-(b.v[k]-copy[k])*f.v
+ }
+ assert(offset(0)>.00049&&offset(0)<.00081)
+ assert(offset(2)>offset(0)+.00043&&offset(3)>offset(2)+.00043)
+ assert.equal(Math.abs(offset(1)),0)
+ assert.deepEqual(copy.subarray(80),b.v.subarray(80))
+ assert.equal(separatePanels(b),0)
+ checked++
+}
+let w=new World(JSON.parse(readFileSync('geo/world.json')),null)
+w.batch.growth=[]
+// Axis, plane, tangent, height, expected surface closer to the viewer.
+for(let [id,axis,d,t,y,color,side] of [
+ [1001,2,-11.445,11.373,5.21,0xd78967,1],
+ [1001,0,9.16,-13.648,5.21,0xd78967,-1],
+ [64449,0,304.087,50.695,.611,0x695244,-1],
+ [59624,0,-44.9635,-16.274,1.314,0xece6da,-1],
+]){
+ let cell=[...w.blocks.values()].find(c=>c.list.some(([fn,p])=>fn.name==='building'&&p[0]===id))
+ assert(cell)
+ let b=w.emit(cell,2),{v,c}=b,hits=[]
+ for(let j=0;j+5<b.ii;j+=3){
+  let k=b.i[j],a=k*5
+  if(b.i[j+1]!==k+1||b.i[j+5]!==k+3||b.i[j+3]!==k)continue
+  if(Math.abs(v[a+axis]-d)>.0165||Math.abs(v[a+axis+5]-d)>.0165)continue
+  if((v[a+2-axis]-t)*(v[a+7-axis]-t)>=0||v[a+1]>=y||v[a+16]<=y)continue
+  hits.push([side*(v[a+axis]-d),c[k*4]*65536+c[k*4+1]*256+c[k*4+2]])
+ }
+ hits.sort((a,b)=>b[0]-a[0])
+ assert(hits.length>=2,id+' expected two layers')
+ assert.equal(hits[0][1],color,id+' applied finish')
+ assert(hits[0][0]-hits[1][0]>.00042,id+' depth margin')
+ checked++
+}
+console.log('Facade tests passed on',checked,'elevations and angles')

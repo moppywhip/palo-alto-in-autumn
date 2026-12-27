@@ -144,7 +144,8 @@ function mainSteps(q,w,l){
   q.box(0,h-.029,u+.137,w,.053,.042,lintel,M.STONE)
   q.box(0,h+.002,u+.094,w*.994,.009,.028,0x574a43,M.FABRIC)
  }
- q.box(0,stoop*.5,-back/2,w,stoop,back,travertine,M.TRAVERTINE)
+ // The recessed doorway already supplies the finished landing.
+ q.box(0,stoop*.5,-back/2,w,stoop,back,travertine,M.TRAVERTINE,46)
  const p=reveal(q,0,w,stoop,4.773,back,ivory)
  entry(p,0,0,1.27,4.76,ash,l,'',false,3.436,stoop)
  for(let d of [-1,1]){
@@ -254,9 +255,10 @@ function sideDoor(q,w,l){
  // Bowed entrance canopy, with a pair of curved metal struts.
  const R=w*.5+.244
  for(let i=0;i<15;i++){
-  const A=(t,u)=>q.p(R*cos(t*pi/15),2.97+.699*sin(t*pi/15),u)
+  const A=(t,u,d=0)=>q.p((R-d)*cos(t*pi/15),2.97+(.699-d)*sin(t*pi/15),u)
   q.b.quad(A(i,.016),A(i+1,.016),A(i+1,1.202),A(i,1.202),0x69625a,M.METAL)
-  q.b.quad(A(i,1.202),A(i+1,1.202),A(i+1,.016),A(i,.016),0xb5ae9e,M.METAL)
+  q.b.quad(A(i,1.202,.019),A(i+1,1.202,.019),A(i+1,.016,.019),A(i,.016,.019),0xb5ae9e,M.METAL)
+  q.b.quad(A(i,1.202),A(i+1,1.202),A(i+1,1.202,.019),A(i,1.202,.019),iron,M.METAL)
   if(l)for(let z of [.018,.614,1.205])q.b.tube(A(i,z),A(i+1,z),.034,.034,iron,M.METAL,7,true)
  }
  for(let s of [-1,1]){

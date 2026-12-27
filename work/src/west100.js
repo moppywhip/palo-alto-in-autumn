@@ -106,7 +106,9 @@ function bowCanopy(f,w,d,l){
  for(let j=0;j<n;j++){
   let a=f.p(...p(j,d)),b=f.p(...p(j+1,d)),u=f.p(...p(j+1,0)),v=f.p(...p(j,0))
   f.b.quad(a,b,u,v,0x4a423b,M.METAL)
-  f.b.quad(v,u,b,a,0x39302c,M.METAL)
+  const lining=([x,y,z])=>[x,y-.011,z]
+  f.b.quad(lining(v),lining(u),lining(b),lining(a),0x39302c,M.METAL)
+  f.b.quad(lining(a),lining(b),b,a,metal,M.METAL)
   if(l)for(let i=0;i<6;i++)f.beam(p(j,i*d/5),p(j+1,i*d/5),.026,.035,metal,M.METAL)
  }
  for(let k=-2;k<=2;k++){
