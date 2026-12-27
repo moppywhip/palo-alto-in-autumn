@@ -24,7 +24,9 @@ setPrinter((id,w,h)=>{
  return [0,0,1,1]
 })
 const cuts=g.aprons.filter(r=>eastHomes[r[7]])
-assert(cuts.length>=21,'missing residential curb cuts')
+assert(cuts.length>=26,'missing residential curb cuts')
+const magnolia=cuts.find(k=>k[7]===55907)
+assert(magnolia&&magnolia[1]-magnolia[4]>380.09&&magnolia[1]+magnolia[4]<383.17,'750 Webster driveway between tree and corner of lawn')
 assert(cuts.some(k=>k[7]===55913&&k[9]===55913),'wide 837 Cowper garage')
 for(let id of [55808,55890,55830,55835,51746])assert(cuts.some(k=>k[7]===id),'no curb '+id)
 let faces=0
@@ -93,8 +95,8 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=80)
+const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=84)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
@@ -111,6 +113,19 @@ for(let x=625.411;x<=632.884;x+=.131)assert(!g.inside(x,256.831)&&!g.occupied(x,
 for(let z=291.119;z<=335.441;z+=.127){
  for(let x of [458.821,460.182])assert(!g.inside(x,z)&&!g.occupied(x,z,.316),'Downing Lane at Forest '+[x,z])
 }
+// The rear parking stays accessible below the third-story overhang.
+function clearApproach(name,[x,z],[X,Z]){
+ const n=Math.ceil(Math.hypot(X-x,Z-z)/.107)
+ for(let i=0;i<=n;i++){
+  let a=x+(X-x)*i/n,b=z+(Z-z)*i/n
+  assert(!g.inside(a,b)&&!g.occupied(a,b,.316),name+' '+[a,b])
+ }
+}
+clearApproach('734 garage',[651.881,366.92],[675.944,366.43])
+clearApproach('719 rear dwelling',[704.489,323.079],[717.019,323.089])
+clearApproach('750 court',[661.164,382.341],[675.864,381.819])
+clearApproach('595 garage',[655.864,411.317],[655.936,416.059])
+assert(cuts.some(k=>k[7]===55908&&k[9]===55908),'two Homer garage doors')
 const covers=[51724,51722].map(id=>data.b.find(r=>r[0]===id)[4])
 for(let z=275.671;z>=230.008;z-=.134)assert(!g.inside(469.355,z)&&!g.occupied(469.355,z,.316),'Forest court '+z)
 for(let x=503.624;x>=497.989;x-=.123)assert(!g.inside(x,258.122)&&!g.occupied(x,258.122,.316),'483 awning '+x)

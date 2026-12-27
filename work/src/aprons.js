@@ -150,8 +150,10 @@ export function aprons(nav,publish){
   }
  }
  // In narrow planting strips a short flare or a slight offset can take
- // the cut around a trunk. Never replace an existing footway landing.
- for(let [shift,r,taper] of [[0,1.348,.449],[0,1.202,.338],[.248,1.227,.352],[-.248,1.227,.352],[.478,1.223,.336],[-.478,1.223,.336]]){
+ // the cut around a trunk. A final centered, narrow flare can fit
+ // between a tile edge and a tree, as at 750 Webster. Keep the
+ // existing footway landings clear throughout.
+ for(let [shift,r,taper] of [[0,1.348,.449],[0,1.202,.338],[.248,1.227,.352],[-.248,1.227,.352],[.478,1.223,.336],[-.478,1.223,.336],[0,1.113,.294]]){
   for(let a of requests){
    if(connection(a.drive))continue
    const k=curb(a.id,a.x+a.u*shift,a.z+a.v*shift,a.u,a.v,r,taper)
