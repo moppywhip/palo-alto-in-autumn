@@ -10,7 +10,7 @@ import {World} from '../src/world.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const before=new Map(data.b.map(r=>[r[0],r[1]]))
-const inserted=[900846]
+const inserted=[900846,900533]
 for(let id of inserted)assert(!before.has(id),'new survey id overlaps city record '+id)
 const world=new World(data,null),g=world.nav
 const count=data.t.length
@@ -32,7 +32,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
  // 850 Webster includes both rows of parking and the curb cuts.
- const margin=+id===55910?22.6:15
+ const margin=[51759,55910].includes(+id)?22.6:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -61,8 +61,11 @@ assert(!g.inside(493.07,413.11)&&!g.occupied(493.07,413.11,.317))
 assert(g.inside(493.07,410.7)&&g.inside(491.087,413.551))
 // A clear walk up to the glass doors and around the curbside address.
 for(let x=659.849;x<=674.142;x+=.123)assert(!g.inside(x,490.469)&&!g.occupied(x,490.469,.316),'Webster front door '+x)
-const pad=data.b.find(r=>r[0]===55910)[4],lot=eastCars()
-assert(lot.length>31)
+for(let x=517.814;x<=538.022;x+=.101)assert(!g.inside(x,262.326)&&!g.occupied(x,262.326,.316),'Cowper vestibule '+x)
+for(let z=274.182;z>=261.074;z-=.103)assert(!g.inside(584.649,z)&&!g.occupied(584.649,z,.316),'Forest drive '+z)
+assert(g.inside(566.424,265.794)&&g.inside(535.088,257.681))
+const pads=[55910,900533,51759].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=47)
 for(let i=0;i<lot.length;i++){
  const [x,z,a,k]=lot[i],[L,W]=specs[k],f=new Frame(null,x,z,a)
  assert(lot[i].every(Number.isFinite)&&g.inside(x,z),'missing car '+i)
@@ -73,7 +76,7 @@ for(let i=0;i<lot.length;i++){
  }
  for(let s of [-1,1])for(let t of [-1,1]){
   let [X,,Z]=f.p((L*.5+.123)*s,0,(W*.5+.137)*t)
-  assert(!inside(X,Z,pad),'car inside building '+i)
+  for(let pad of pads)assert(!inside(X,Z,pad),'car inside building '+i)
   for(let j=0;j<lot.length;j++)if(i!==j){
    const [u,v,r,h]=lot[j],[D,B]=specs[h]
    const c=Math.cos(r),d=Math.sin(r)

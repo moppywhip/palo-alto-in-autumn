@@ -9,6 +9,8 @@ import {craftsman469,homer505} from './eastHomeHomer.js'
 import {womensClub} from './eastHomeClub.js'
 import {channingHouse,healthWing} from './eastHomeChanning.js'
 import {lutheran} from './eastHomeLutheran.js'
+import {installMarc,marc} from './eastHomeMarc.js'
+import {forestGarage,installForestGarage} from './eastHomeGarage.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
 import {flats725,court735,awnings745} from './eastHomeCourt.js'
 import {medical720,flats724,flats734} from './eastHomeCowper.js'
@@ -28,12 +30,15 @@ export const eastHomes={
  55847:kipling801,55815:lucy460,
  55837:womensClub,55860:craftsman469,55829:homer505,
  55910:channingHouse,64561:healthWing,55979:lutheran,
+ 51759:marc,900533:forestGarage,
  51745:downing
 }
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
  install846(data)
+ installMarc(data)
+ installForestGarage(data)
  // A single crown in the 3DEP extraction straddles both tall redwoods
  // beside the Inn. A lower date palm stands in front of 725 Cowper.
  const redwood=data.t.find(t=>t[0]===524.25&&t[1]===313.25)
@@ -75,7 +80,9 @@ export function eastGardens(data){
   r[11].length=Math.min(3,r[11].length)
  }
  // Tall walls of new growth are modeled explicitly at these porches.
- const planted=[[693.128,432.221,717.404,449.402],[692.569,449.452,695.361,464.902],[692.448,464.433,707.368,474.091],
+ const planted=[[588.123,239.211,596.113,253.821],[569.181,265.451,596.116,273.613],
+ [522.394,212.561,541.897,273.593],
+ [693.128,432.221,717.404,449.402],[692.569,449.452,695.361,464.902],[692.448,464.433,707.368,474.091],
  [570.498,431.85,602.824,436.433],[603.261,438.983,610.601,476.119],
  [647.41,436.224,673.801,503.546],[651.632,504.412,672.443,545.05],
  [478.68,293.418,502.191,297.935],[495.216,296.774,502.331,311.017],
