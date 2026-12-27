@@ -78,3 +78,14 @@ export function westFootprint(g,r){
  return true
 }
 
+
+// Parked level vehicles are already enclosed by the garage footprint.
+export function westCars(){
+ return []
+}
+
+
+export function westHeight(x,z){
+ return null
+}
+

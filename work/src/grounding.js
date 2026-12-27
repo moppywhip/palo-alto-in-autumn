@@ -28,7 +28,7 @@ import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
-import {westShops,westWalls,westFootprint} from './westShops.js'
+import {westShops,westWalls,westFootprint,westHeight} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
@@ -246,7 +246,7 @@ export class Grounds{
  }
  floor(p){
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??laneHeight(p.x,p.z)
+  const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
   if(patio!==null)return patio
