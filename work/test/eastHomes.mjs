@@ -38,7 +38,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
  // Towers, the 457 Forest court and 720 Cowper include shared drives.
- const margin=[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
+ const margin=[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -95,7 +95,7 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
 assert(lot.length>=84)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
@@ -121,6 +121,11 @@ function clearApproach(name,[x,z],[X,Z]){
   assert(!g.inside(a,b)&&!g.occupied(a,b,.316),name+' '+[a,b])
  }
 }
+clearApproach('980 Middlefield arrival',[827.942,680.577],[842.914,680.577])
+clearApproach('980 Middlefield exit',[797.242,651.15],[844.176,651.15])
+clearApproach('980 lot',[788.351,650.476],[788.351,697.551])
+clearApproach('637 access',[766.865,653.751],[766.866,697.671])
+for(let id of [56102,56103,56176])assert(cuts.some(k=>k[7]===id&&k[9]===id),'two-lane crossing '+id)
 clearApproach('734 garage',[651.881,366.92],[675.944,366.43])
 clearApproach('719 rear dwelling',[704.489,323.079],[717.019,323.089])
 clearApproach('750 court',[661.164,382.341],[675.864,381.819])
