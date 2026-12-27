@@ -38,6 +38,15 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Alma at the Lytton Gateway',-163.078,-211.02,-163.078,-149.42],
+ ['The retail walk to High',-163.078,-153.492,-112.11,-153.492],
+ ['Gateway rear court',-163.078,-197.63,-143.721,-197.63],
+ ['Visitor center',-163.078,-185.522,-161.171,-185.522],
+ ['E-Bike Annex',-163.078,-178.188,-161.171,-178.188],
+ ['101 lobby',-163.078,-158.973,-161.171,-158.973],
+ ['Coupa west entrance',-151.295,-153.492,-151.295,-155.93],
+ ['Coupa east entrance',-142.947,-153.492,-142.947,-155.93],
+ ['Rikyu entry',-134.497,-153.492,-134.497,-155.917],
  ['Alma west end of Hamilton',-163.188,117.08,-163.188,134.378],
  ['Hamilton from Alma to High under San Agus',-163.18,134.467,-91.87,134.467],
  ['535 Alma office exit',-163,124.171,-161.224,124.171],
