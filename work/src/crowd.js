@@ -33,6 +33,7 @@ import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng}
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
+import {waitingPassengers} from './macArthurStops.js'
 import {macGuests} from './macArthur.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
@@ -90,6 +91,8 @@ export class Crowd{
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
   const seed205=this.r
+  this.r=rng(64436)
+  waitingPassengers((x,z,a,p,k,h)=>at(x,z,a,[seated,talk,looking,phone,coffee][p],k,h))
   this.r=rng(150)
   people150((q,x,z,a,p,k)=>{const v=q.sub(x,z);at(v.x,v.z,q.a+a,seated,k,v.y)},true)
   this.r=rng(165)

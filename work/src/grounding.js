@@ -31,6 +31,7 @@ import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
 import {lanes,laneWalls,laneHeight} from './lanes.js'
+import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {macWalls,macHeight} from './macArthur.js'
 import {eastHeight} from './eastHomes.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
@@ -100,6 +101,7 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(busRoof[id]){transferShelter(id,null,0,this);continue}
    if(id===51468){macWalls(this);continue}
    if(id===59393){wholeWalls(this);continue}
    if(id===51709)continue // Covered tables in the same site plan.
@@ -347,6 +349,7 @@ export class Grounds{
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
   if(x>8.201&&x<34.914&&z>11.23&&z<41.86)return 'Lytton Plaza'
   if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
+  if(x> -269.5&&x< -230&&z< -132&&z> -264.2)return 'Palo Alto Transit Center'
   if(x<-201&&x>-300&&z>-153&&z<85)return 'Palo Alto Station'
   let best=20,t=''
   for(let a of this.paths.get(hash(x,z))||empty){
