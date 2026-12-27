@@ -32,12 +32,12 @@ function bank(b,l){
  f.box(59.066,1.829,-119.216,27.705,3.658,19.991,0xdad2c9,M.STUCCO)
  for(let [q,w,n] of [[north,24.936,13],[east,22.012,12]]){
   for(let y of [4.941,8.284]){
-   ribbon(q.sub(0,.06),l,w,y,y+3.349,n,lapis,0x476e9f,1.636)
+   ribbon(q.sub(0,.06),l,w,y,y+3.343,n,lapis,0x476e9f,1.636)
    q.front(0,y+1.523,.125,w,.034,0x263349,M.METAL)
   }
   q.box(0,12.442,0,w+.015,1.591,.242,ivory,M.STUCCO)
   q.box(0,4.229,0,w+.019,1.424,.241,ivory,M.STUCCO)
-  for(let y of [3.548,13.274])q.box(0,y,.03,w,.062,.28,putty,M.METAL)
+  for(let y of [3.537,13.274])q.box(0,y,.03,w,.062,.28,putty,M.METAL)
   q.box(0,4.34,.135,w,.145,.042,stone,M.STONE)
   if(l)for(let i=1;i<n;i++)for(let y of [4.244,12.457])q.front(w*(i/n-.5),y,.126,.012,1.378,putty)
  }
@@ -342,4 +342,3 @@ export function macarenaWalls(g,r){
  g.rect(terrace(null),0,0,terraceWidth,terraceDepth)
  return true
 }
-

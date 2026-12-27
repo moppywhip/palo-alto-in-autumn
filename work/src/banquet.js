@@ -364,7 +364,7 @@ export function aryaDoors(q,w,l,side){
    glazing(q,x,sw,.151,2.393,1,wood,l,z,0,.051,.615)
    q.box(x,.385,z,sw,.532,.123,wood,12)
    const a=q.sub(s*opening*.25,z),start=a.b.vi
-   glazing(a,0,opening*.5-.017,.169,2.348,1,wood,l,0,0,.065,.405)
+   glazing(a,0,opening*.5-.089,.169,2.302,1,wood,l,0,0,.065,.405)
    a.box(0,.368,0,opening*.5-.02,.407,.11,wood,12)
    a.box(0,.391,.051,opening*.5-.165,.202,.033,0xb4926a,14)
    let hx=-s*.341
@@ -408,4 +408,3 @@ export function banquetWalls(g){
  g.rect(q,0,-10.423,15.037,.344,.084)
  service(null,(p,n)=>g.rect(p,0,0,n*.736,n===1?.744:.983,.012),(p,k)=>g.rect(p,0,0,.519,.554,.017))
 }
-

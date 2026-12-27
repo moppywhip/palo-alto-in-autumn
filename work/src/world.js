@@ -164,6 +164,7 @@ export class World{
   understory(data,insert)
   this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)
+  this.batch.fenceParts=this.nav.fenceParts
   this.last=[1e5,1e5];this.todo=[]
  }
  evict(cell){

@@ -325,7 +325,9 @@ function bryant(q,l){
  u.disk(6.632,4.025,.069,.107,.107,rose,M.METAL,9)
 }
 export function miniso(b,r,l){
- shell(b,r,l,stucco,M.STUCCO,'NE')
+ // The west wall is shared with Local Union. No projecting rear
+ // entrance, gas meters or shutoff boxes on the restaurant side.
+ shell(b,r,l,stucco,M.STUCCO,'NE','W')
  const f=shop(b)
  interior(f,l)
  front(f,l)
@@ -343,4 +345,3 @@ export function miniso(b,r,l){
   (q,w,d,j,form)=>stock(q,w,d,j,l,form),
   q=>checkout(q,l))
 }
-

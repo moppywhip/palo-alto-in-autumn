@@ -50,12 +50,12 @@ function slider(q,x,a,l){
   if(l)sign(u,p,1.499,.065,.173,.076,'CAUTION',iron,'Narrow',660,0)
   let first=q.b.vi
   let v=u.sub(s*r/2,.114)
-  inset(v,0,.087,h-.082,r-.018,1,l,true)
+  inset(v,0,.087,h-.098,r-.124,1,l,true)
   v.box(0,.14,0,r-.017,.219,.084,trim,M.METAL)
   v.box(0,1.031,0,r-.014,.133,.103,sash,M.METAL)
   v.box(0,h-.097,0,r-.019,.102,.091,sash,M.METAL)
   v.box(0,1.031,.053,r-.029,.035,.005,0xbaa866,M.METAL,31)
-  v.box(-s*(r*.5-.022),h*.5,0,.062,h-.083,.116,iron,M.METAL)
+  v.box(-s*(r*.5-.021),h*.5,0,.038,h-.083,.116,iron,M.METAL)
   // The automatic panels share their sensor and opposite travel.
   for(let k=first;k<q.b.vi;k++){
    q.b.v[k*5+3]=s*(10240+u.x);q.b.v[k*5+4]=10240+u.z
@@ -251,4 +251,3 @@ export function marketHall(b,l){
  roof(q,l)
  room(q,l)
 }
-

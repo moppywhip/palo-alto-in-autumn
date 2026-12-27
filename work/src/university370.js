@@ -274,7 +274,7 @@ function dolma(b,r,l){
    f.box((a+d)*.5,(c+t)*.5,-.044,d-a-.023,t-c-.019,.101,tint(panel,R.b(.962,1.052)),M.LIMESTONE,61)
   }
  }
- const top=reveal(f,3.79,7.58,5.497,7.12,.204,rail,M.METAL)
+ const top=reveal(f,3.79,7.554,5.497,7.12,.204,rail,M.METAL)
  pane(top,0,w,5.495,7.119,9,rail,M.WINDOW,l,0,0,.039,0x899494)
  f.box(3.79,8.459,-.085,7.593,.048,.249,rail,M.METAL)
  let office=reveal(f,6.8435,1.055,.166,2.366,.414,rail,M.METAL)
@@ -543,4 +543,3 @@ function marufuku(b,r,l){
  }
  a.pipe([1.888,2.446,-.275],[3.93,2.446,-.275],.026,maple,M.PLANK)
 }
-

@@ -27,6 +27,7 @@ work/test/*
 !work/test/*.mjs
 !work/test/*.py
 !work/test/*.mm
+!work/test/wallScan.js
 node_modules/
 __pycache__/
 *.log

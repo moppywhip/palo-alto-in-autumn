@@ -75,7 +75,7 @@ function squareLamp(f,x,y,z,l){
  }
 }
 function entrance(f,p,l){
- const y=platformY,z=p.end,A=p.inside,B=p.half
+ const y=platformY,z=p.end,A=p.inside-.014,B=p.half+.023
  const H=2.665,top=y+H,lintel=y+2.161
  const rise=lintel-y
  const radius=.147

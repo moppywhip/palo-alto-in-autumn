@@ -145,7 +145,11 @@ function renderPorch(b,unused,l){
   v.front(0,1.641,.174,.304,.471,0xffffff,M.SIGN,uv)
  }
  for(let [j,z]of cycleSpots.entries())hoop(f.sub(255.105,z,0,arcadeGrade),l,j===1?0:[0x273139,0,0x864525,0x6094b1,0x642126][j])
- for(let [x,z,n] of rows)for(let j=0;j<n;j++)cart(f.sub(x+j*.242,z,0,arcadeGrade),l,j>0)
+ for(let [x,z,n] of rows){
+  const q=f.sub(x,z,0,arcadeGrade)
+  if(!l)q.box(.054+(n-1)*.121,.697,0,.886+(n-1)*.242,.375,.549,red,M.METAL)
+  else for(let j=0;j<n;j++)cart(q.sub(j*.242,0),l,j>0)
+ }
  if(l){
   for(let z of [91.461,92.266,93.06,93.841,94.683]){
    for(let x of [256.23,258.16,260.055])f.pole(x,z,.304,.637,.027,steel,M.CHROME,.027,7)
@@ -166,4 +170,3 @@ export function marketApproach(world,insert){
  nav.rect(q,264.462,91.851,6.078,1.389,.091)
  nav.rect(q,260.43,91.784,1.093,.488,.092)
 }
-

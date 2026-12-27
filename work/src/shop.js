@@ -82,11 +82,11 @@ export function facade(f,e,record,level,front){
  const protrude=style===3?.19:.321
  const a=abs(e.cz)>10&&abs(e.cz)<17&&abs(sin(e.a))<.3&&e.cx>-154&&e.cx<681
  const mid=level>0,near=level===2
- f.front(0,h*.5,0,w+.006,h,color,red?M.BRICK:M.STUCCO,null,[.743,.743,.994,.994])
+ f.front(0,h*.5,0,w,h,color,red?M.BRICK:M.STUCCO,null,[.743,.743,.994,.994])
  if(w<.65)return
  if(w>1.4&&h>3){
   f.box(0,h-.075,.016,w+.09,.218,.3,trim,M.STONE,61)
-  f.box(0,.36,.04,w,.46,.14,tint(color,.677),M.STONE,29)
+  f.box(0,.36,.061,w-.024,.46,.104,tint(color,.677),M.STONE,29)
  }
  if(w<1.98)return
  if(mid||w>3.5){

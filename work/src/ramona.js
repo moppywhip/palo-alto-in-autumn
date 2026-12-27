@@ -603,8 +603,8 @@ function flight(b,l){
  let f=new Frame(b,94.845,40.442)
  for(let j=0;j<13;j++){
   let h=.178*(j+1)+.14,x=j*.293
-  f.box(x+.147,h/2,-.764,.295,h,1.586,0xb37454,M.BRICKWALK)
-  f.box(x+.156,h-.021,-.759,.33,.042,1.596,0xd9bba1,M.STONE)
+  f.box(x+.147,(h-.042)/2,-.764,.293,h-.042,1.586,0xb37454,M.BRICKWALK)
+  f.box(x+.156,h-.021,-.759,.317,.042,1.613,0xd9bba1,M.STONE)
  }
  f.box(4.491,1.216,-.761,1.437,2.462,1.608,trim,stone)
  for(let side of [0,-1.567]){

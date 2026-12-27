@@ -356,6 +356,10 @@ export function trolley(q,l,last){
 function sidewalk(f,l){
  for(let [x,z,a,n]of wholeRacks){
   let q=f.sub(x,z,a)
+  if(!l){
+   q.box(.035,.696,0,.917+(n-1)*.257,.39,.53,green,M.METAL)
+   continue
+  }
   for(let j=0;j<n;j++){
    trolley(q.sub((j-(n-1)*.5)*.257,0),l,j===n-1)
   }

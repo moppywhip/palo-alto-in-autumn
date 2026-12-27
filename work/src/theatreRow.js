@@ -157,7 +157,7 @@ function storefront219(b,rec,l){
  for(let s of [-1,1]){
   let x=s*7.833
   q.box(x,2.993,-.082,.874,6.169,.311,concrete,M.STUCCO)
-  q.box(x,.427,.014,.899,.574,.232,slate,M.STONE)
+  q.box(x,.427,.008,.899,.574,.232,slate,M.STONE)
  }
  q.box(0,5.052,-.084,w,2.187,.321,concrete,M.STUCCO)
  q.box(0,6.151,.005,w+.014,.104,.211,tint(concrete,.807),M.METAL)

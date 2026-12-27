@@ -140,7 +140,7 @@ function shop(b,v,l){
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
  // A low strip hides the joint between the two roof heights, and the top
  // of the frames sits inside it. Larger timber posts separate lease lines.
- f.box(0,2.67,-.061,w,.522,.346,trim,M.PLANK,15)
+ f.box(0,2.67,-.061,w-.009,.522,.346,trim,M.PLANK,15)
  f.box(0,2.437,.076,w,.086,.136,tint(trim,1.091),M.PLANK)
  for(let s of [-1,1]){
   f.box((w*.5-.048)*s,1.303,0,.107,2.606,.253,0x846d59,M.PLANK,31)
@@ -192,4 +192,3 @@ export function villageWindows(world,insert){
   world.light.add(x,z,min(6,v.w*.451+1.43),.645)
  }
 }
-

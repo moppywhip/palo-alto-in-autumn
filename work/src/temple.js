@@ -257,7 +257,7 @@ function inside(f,l){
 export function hall(b,rec,l){
  const f=fore(b)
  f.box(w/2,h-.702,-depth/2,w-.291,1.355,depth-.171,0xb1a596,M.GRAVEL)
- f.sub(w/2,-depth,pi).front(0,h/2,0,w,h,sand,M.SPLITFACE)
+ f.sub(w/2,-depth,pi).front(0,h/2,-.014,w,h,sand,M.SPLITFACE)
  f.sub(w,-depth/2,-pi/2).front(0,h/2,-.007,depth,h,sand,M.SPLITFACE)
  f.box(w/2,h-.12,-depth+.075,w,.282,.158,cast,M.STONE)
  f.box(w-.078,h-.12,-depth/2,.158,.282,depth,cast,M.STONE)
@@ -378,4 +378,3 @@ export function lodgeBlock(b,rec,l){
  northern(f,l)
  passage(f.sub(12.916,0),l)
 }
-

@@ -78,7 +78,7 @@ function vestibule(f,l){
  g.box(-1.913,1.413,-.663,.619,2.871,1.143,ivory,1)
  for(let d of [-1,1]){
   let edge=d>0?R:1.673
-  glazing(g,d*(edge+leaf)/2,edge-leaf,.213,h,1,k,l,0,0,.047,.314)
+  glazing(g,d*(edge+leaf+.034)/2,edge-leaf-.034,.213,h,1,k,l,0,0,.047,.314)
   g.box(d*(edge+leaf)/2,.202,.032,edge-leaf,.173,.069,k,17)
  }
  // Closer and fixed transom remain above the leaves.
@@ -88,14 +88,14 @@ function vestibule(f,l){
  sign(g,0,2.683,.081,.386,.216,'170',paper,'Sans',660,5)
  for(let d of [-1,1]){
   const hinge=g.sub(d*leaf,0),v=hinge.sub(-d*leaf/2,0),first=f.b.vi
-  glazing(v,0,leaf-.036,.169,2.426,1,k,l,0,0,.039,.305)
+  glazing(v,0,leaf-.061,.169,2.426,1,k,l,0,0,.039,.305)
   v.box(0,.229,0,leaf-.044,.111,.066,k,17)
   for(let s of [-1,1]){
    let x=-d*(leaf*.5-.116)
    v.pole(x,.116*s,.972,.513,.019,k,17)
    for(let y of [1.013,1.449])v.pipe([x,y,0],[x,y,s*.112],.017,k,17)
-   v.box(0,1.107,-.092,.961,.039,.037,k,17)
   }
+  v.box(0,1.107,-.092,.961,.039,.037,k,17)
   const [x,,z]=hinge.p(0,0,0)
   for(let j=first;j<f.b.vi;j++){
    f.b.v[j*5+3]=d*(4096+x);f.b.v[j*5+4]=4096+z
@@ -371,4 +371,3 @@ export function queue170(at){
  at(f,-.221,-3.129,3.052,3,26)
  at(f,X-server[0],Z-server[1],-pi/2,6,45)
 }
-

@@ -4,7 +4,7 @@ import {Frame,segment,edge,inside,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,mix,clamp,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 export const bronze=0x534339,iron=0x252b2a,paper=0xf6f2e9,silver=0xabaaa4
-export function shell(b,rec,lv,tone,m,open){
+export function shell(b,rec,lv,tone,m,open,party=""){
  let [id,k,h,,p]=rec
  b.poly([p],h,0xa19b91,M.GRAVEL)
  let [x,z,X,Z]=bounds(p)
@@ -12,9 +12,9 @@ export function shell(b,rec,lv,tone,m,open){
   const e=edge(p,i),f=new Frame(b,e.cx,e.cz,e.a)
   let face=abs(e.dx)>abs(e.dz)?(e.dx>0?'N':'S'):(e.dz>0?'W':'E')
   if(open.includes(face))continue
-  f.front(0,h/2,-.003,e.w+.006,h,tone,m,null,[.55,.55,.95,1])
+  f.front(0,h/2,-.003,e.w,h,tone,m,null,[.55,.55,.95,1])
   f.box(0,h-.021,0,e.w+.023,.174,.217,tint(tone,.868),M.STONE,61)
-  if(!lv||e.w<5.7)continue
+  if(!lv||e.w<5.7||party.includes(face))continue
   let R=rng(id+i/3)
   if(e.w>10.2){
    let v=f.sub(e.w*R.b(-.29,.29),.018)

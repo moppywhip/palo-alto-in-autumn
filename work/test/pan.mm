@@ -56,7 +56,7 @@ int main(int argc,char** argv){
   City city(gpu,@"build/ready");Renderer r(gpu,city);
   r.setQuality(3);r.wind=false;
   int w=1792,h=1120,n=29,step=2;
-  float turn=.005f,t=8.167f;
+  float turn=.005f,t=8.167f,eye=1.773f;
   bool raw=false,failed=false;
   float limit=0.f;
   for(int ai=2;ai<argc;ai++){
@@ -66,6 +66,7 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-n"))n=number();
    else if(!strcmp(opt,"-step"))step=number();
    else if(!strcmp(opt,"-turn"))turn=number();
+   else if(!strcmp(opt,"-eye"))eye=number();
    else if(!strcmp(opt,"-q"))r.setQuality(number());
    else if(!strcmp(opt,"-time"))t=number();
    else if(!strcmp(opt,"-limit"))limit=number();
@@ -75,7 +76,7 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-view")){
     if(step<1||step>16||n<2||w<128||h<128||w%64||ai+5>=argc)return 2;
     Player& p=city.p;
-    p.x=number();p.z=number();p.a=number();p.b=number();p.y=1.773f;p.fov=60.f;
+    p.x=number();p.z=number();p.a=number();p.b=number();p.y=eye;p.fov=60.f;
     const char *name=argv[++ai];
     NSString* base=[NSString stringWithFormat:@"test/%s%s",argv[1],name];
     auto file=[&](NSString *s){return [base stringByAppendingString:s];};
@@ -183,4 +184,3 @@ int main(int argc,char** argv){
   return failed?1:0;
  }catch(const std::exception& e){fprintf(stderr,"Pan check failed %s\n",e.what());return 1;}}
 }
-

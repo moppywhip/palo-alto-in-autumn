@@ -68,6 +68,7 @@ import {emersonDisplayWalls} from './emersonMarket.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
+import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 export const limits=[-584,-863,884,1453]
@@ -177,6 +178,7 @@ export class Grounds{
    this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
    if(k===0||k===1||eastHomes[id])house(null,rec,0,this)
   }
+  this.fenceParts=sharedFences(this)
   emersonDisplayWalls(this)
   eastWalls(this)
   westWalls(this)

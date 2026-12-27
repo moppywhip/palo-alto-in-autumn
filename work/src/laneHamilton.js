@@ -103,12 +103,15 @@ function curtain(q,w,b,t,count,l,office=true){
  // Full height dark bronze mullions with deep blue spandrel panels.
  for(let j=0;j<count;j++){
   let x=k*(j+.5)-w/2
-  for(let y of [b,(b+t)/2]){
-   pane(q,x,k-.023,y,y+(t-b)/2,1,steel,23,l,0,0,.032,tint(sky,.946+.092*cos(j*8.37)))
-   if(y!==b)q.front(x,y+.352,.066,k-.025,.698,0x456170,M.GLASS)
-  }
+  // The two panes share one rail. Finish each run at the jamb,
+  // keeping the mullions and the glass in their own depth planes.
+  const y=(b+t)/2
+  pane(q,x,k-.047,b,t,1,steel,23,l,0,0,.032,tint(sky,.946+.092*cos(j*8.37)))
+  q.front(x,y+.352,.066,k-.025,.698,0x456170,M.GLASS)
+  if(j)q.box(x-k/2,y,.01,.05,t-b,.086,steel,M.METAL)
   if(l===2&&office)for(let y of [b+1.556,t-1.579])q.front(x,y,-.036,k-.136,2.612,0x516876,M.BLINDS)
  }
+ q.box(0,(b+t)/2,.029,w,.0466,.092,steel,M.METAL,29)
  q.box(0,t,.079,w,.138,.146,steel,M.METAL)
  q.box(0,b,.054,w,.077,.118,steel,M.METAL)
 }
@@ -221,7 +224,7 @@ function corner(b,r,l){
  a.box(-13.48,1.773,.005,1.839,3.267,.182,0x383a37,M.METAL)
  door(a,-14.649,-.08,1.137,3.166,0x272926,l,604)
  sign(a,-7.917,1.46,.052,.583,.171,'602',paper,'Sans',500)
- 
+
 }
 export const hamiltonSouth={59271:reposado,59272:corner}
 export function hamiltonWalls(g,r){
@@ -230,4 +233,3 @@ export function hamiltonWalls(g,r){
  g.rect(new Frame(null,77.37,167.065,-pi/2),6.365,.476,2.047,.722,.063)
  return true
 }
-

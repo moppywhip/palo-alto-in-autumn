@@ -99,7 +99,7 @@ function salonEnvelope(f,l){
  for(let i=0;i<=9;i++)f.box(width/2+(i-4.5)*.601,6.553,-12.273,.291,.128,18.572,0x767a77,M.METAL)
  for(let s of sides){
   let v=f.sub((s+1)*width/2,0,-s*pi/2)
-  v.front(s*depth/2,h/2,0,depth,h,0xc0a37d,M.STUCCO)
+  v.front(s*depth/2,h/2,-.012,depth,h,0xc0a37d,M.STUCCO)
   if(s>0){
    v.box(depth/2,5.748,0,depth,.181,.221,0xbaa080,M.METAL)
    if(l){

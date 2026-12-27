@@ -76,9 +76,9 @@ function frontTower(f,l,front){
   if(l)g.box(0,y+1.126,.046,W,.061,.093,charcoal,M.METAL,17)
   let cols=l?16:4
   for(let j=0;j<cols;j++){
-   let x=(W-.434)*((j+.5)/cols-.5),w=(W-.434)/cols
+   let x=(W-rib)*((j+.5)/cols-.5),w=(W-rib)/cols
    let c=R.pick([0x495355,0x414f53,0x52595b,0x455861,0x374549])
-   g.front(x,y+2.271,.007,w+.039,2.384,c,M.GLASS)
+   g.front(x,y+2.271,.007,w,2.384,c,M.GLASS)
    if(l&&R()<.229)g.front(x,y+2.811,.023,w-.176,R.b(.417,1.244),0x555c5b,M.BLINDS)
    if(l===2&&R()<.19)g.front(x,y+3.021,.027,w*.381,.026,0xb1b394,M.GLOW)
   }
@@ -316,4 +316,3 @@ export function civicWalls(g){
  sideFlights(null,0,g)
  return true
 }
-

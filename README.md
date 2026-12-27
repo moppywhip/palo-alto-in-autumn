@@ -62,6 +62,7 @@ open "build/Palo Alto in Autumn.app"
 | Command from work/ | Result |
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
+| `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |

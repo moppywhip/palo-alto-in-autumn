@@ -47,7 +47,7 @@ function doors(f,w,l){
  q.box(0,H,0,leaf*2,.083,.117,silver,17)
  glass(q,0,leaf*2,H,T,.002,.242)
  const g=q.sub(-leaf,0),first=q.b.vi
- glazing(q,0,leaf*2-.059,.189,H-.065,1,silver,l,0,0,.036,.247)
+ glazing(q,0,leaf*2-.119,.189,H-.065,1,silver,l,0,0,.036,.247)
  q.box(0,.235,.024,leaf*2-.081,.092,.083,alum,17)
  q.box(0,1.088,-.097,leaf*2-.083,.037,.041,silver,19)
  for(let y of [.935,1.428])q.pipe([.433,y,.013],[.433,y,.142],.017,silver,19)
@@ -310,4 +310,3 @@ function prints(f,g){
  board.box(0,1.067,0,.63,.039,.177,white,17)
 }
 const red=0xc34430
-

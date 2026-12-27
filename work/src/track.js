@@ -183,7 +183,9 @@ function deck(b,z0,z1,l){
   }else if(!crossing&&l&&(z> -687||z< -717)&&(z<366||z>462)&&(d<0||z<84||z>1398)){
    const off=d*2.336
    f.box(0,.248,off,w,.207,.213,0xa2a093,M.CONCRETE)
-   f.front(0,1.298,off,w,1.906,0x666961,M.FENCE,[0,0,w*.512,.756])
+   // Chain link meets at the joint. Extending it with the continuous
+   // rails doubles the mesh and produces a shimmering vertical stripe.
+   f.front(0,1.298,off,f.len,1.906,0x666961,M.FENCE,[0,0,f.len*.512,.756])
    f.box(0,2.271,off,w,.055,.047,rail,M.METAL)
    for(let x of [-.472,0])f.box(x*w,1.318,off,.072,2,.073,rail,M.METAL)
   }

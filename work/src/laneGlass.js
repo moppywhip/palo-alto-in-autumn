@@ -58,9 +58,9 @@ export function ribbon(f,l,w,b,t,count,c=iron,glass=0xa59e8e,bar=.63){
  // portal insert repeated across the floor.
  for(let j=0;j<count;j++){
   let u=w*((j+.5)/count-.5)
-  f.front(u,(t+b)*.5,-.034,w/count+.005,h,tint(glass,1+((j*137+round(b*17))%17-8)*.017),l?M.WINDOW:M.GLASS,[0,0,1,1])
+  f.front(u,(t+b)*.5,-.034,w/count,h,tint(glass,1+((j*137+round(b*17))%17-8)*.017),l?M.WINDOW:M.GLASS,[0,0,1,1])
  }
- for(let y of [b,t,t-bar])if(y>=b)f.box(0,y,.018,w+.013,.093,.089,c,M.METAL,61)
+ for(let y of bar>0?[b,t,t-bar]:[b,t])if(y>=b)f.box(0,y,.018,w+.013,.093,.089,c,M.METAL,61)
  if(!l)return
  for(let j=0;j<=count;j++){
   let x=w*(j/count-.5)
@@ -68,4 +68,3 @@ export function ribbon(f,l,w,b,t,count,c=iron,glass=0xa59e8e,bar=.63){
   if(l===2)f.front(x,(b+t)/2,.071,.038,h,tint(c,1.261),M.METAL)
  }
 }
-

@@ -80,8 +80,8 @@ export function office644(b,r,l){
  pane(back,0,5.207,4.329,6.338,3,bronze,23,l,.164)
  for(let i=0;i<16;i++){
   let y=.156+i*.181,z=3.727-i*.208
-  back.box(-.977,y*.5,z,2.387,y,.249,0x897a68,M.STONE)
-  if(l)back.box(-.977,y,z,2.477,.051,.278,0xc6bca2,M.STONE)
+  back.box(-.977,y*.5,z,2.387,y,.208,0x897a68,M.STONE)
+  if(l)back.box(-.977,y,z,2.477,.051,.214,0xc6bca2,M.STONE)
  }
  for(let s of [-1,1]){
   let x=-.974+1.181*s
@@ -389,4 +389,3 @@ export function courtSeats(dine,stand){
  stand(q.sub(-.821,-7.011,.913))
  stand(q.sub(-1.261,-7.93,-2.513))
 }
-

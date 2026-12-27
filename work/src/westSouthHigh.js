@@ -71,7 +71,7 @@ function ddcDoors(q,l){
   q.pipe([2.489,2.017,-1.152],[x,2.389,-1.119],.064,olive,M.BARK,.035)
   q.ball(x,2.688,-1.117,.106,0x68724f,M.MATTE,.537,.134,8)
  }
- 
+
 }
 function roofBaffle(p,w,d,h,l){
  const v=p.sub(0,0,0,h)
@@ -132,7 +132,7 @@ function clinic(b,r,l){
  b.poly([r[4]],h-.144,0xc3bdb1,M.GRAVEL)
  perimeter(b,r,(q,w,i)=>{
   cap(q,w,h,ash,M.METAL)
-  q.front(0,h*.5,-.057,w+.124,h,clay,M.STUCCO)
+  q.front(0,h*.5,-.057,w,h,clay,M.STUCCO)
   if(rear&&i===0||!rear&&i===4){
    let p=q.sub(0,.092)
    q.box(0,3.261,.526,w+.059,.384,1.278,ash,M.METAL)
@@ -306,4 +306,3 @@ export function southHighWalls(g){
   g.post(p,d*1.912,.772,.227)
  }
 }
-

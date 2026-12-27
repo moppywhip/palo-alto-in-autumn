@@ -146,8 +146,8 @@ function parkingSide(f,l){
  // Exterior stair from the parking court.
  for(let i=0;i<18;i++){
   let x=6.913+i*.231,t=3.168-i*.167
-  f.box(x,t*.5,.609,.243,t,1.226,tint(concrete,i%2?.973:1),M.CONCRETE)
-  f.box(x,t,.609,.262,.066,1.24,0xbcb29e,M.STONE)
+  f.box(x,t*.5,.609,.231,t,1.226,tint(concrete,i%2?.973:1),M.CONCRETE)
+  f.box(x,t,.609,.244,.066,1.24,0xbcb29e,M.STONE)
  }
  f.beam([6.775,3.625,1.21],[11.099,.661,1.21],.89,.163,clay,M.STUCCO)
  f.beam([6.741,4.238,1.236],[11.183,1.139,1.236],.088,.184,bronze,M.METAL)

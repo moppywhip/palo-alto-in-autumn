@@ -52,16 +52,74 @@ function greenWall(f,w,h,c,l,r,flower){
   bush(f,x,.121,r.b(-.13,.13),.737,h*r.b(.89,1.079),tint(c,r.b(.877,1.095)),r,l,flower)
  }
 }
-function cedar(f,w,h,c,l,r){
- f.box(0,.124+h*.5,0,w,h,.098,c,M.PLANK,31)
+// Surveyed fences can meet at a lot corner in two different render
+// cells. Resolve their common upright here, before streaming either
+// mesh. Keep the entire run of boards and the collision line.
+export function sharedFences(nav){
+ const covered=new Map(),posts=new Map(),skips=new Map()
+ const key=(u,v)=>round(u/4)*2048+round(v/4)
+ const rows=nav.cedarRuns||[]
+ rows.sort((a,b)=>b.w-a.w)
+ outer:for(let row of rows){
+  const {edge,x,z,X,Z,w}=row
+  // The two lots may describe the same property line in opposite
+  // directions. Drop a segment only when both ends rest on a longer
+  // existing one. Partial runs must still enclose their own yards.
+  const k=key(x,z)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const group=covered.get(k+i*2048+j)
+   if(!group)continue
+   for(let p of group){
+    const u=(p.X-p.x)/p.w,v=(p.Z-p.z)/p.w
+    const a=(x-p.x)*u+(z-p.z)*v,b=(X-p.x)*u+(Z-p.z)*v
+    if(min(a,b)<-.104||max(a,b)>p.w+.104)continue
+    if(Math.abs((x-p.x)*v-(z-p.z)*u)>.067||Math.abs((X-p.x)*v-(Z-p.z)*u)>.067)continue
+    skips.set(edge,null)
+    continue outer
+   }
+  }
+  for(let i=0,n=max(1,ceil(w/3)),last;i<=n;i++){
+   const h=key(x+(X-x)*i/n,z+(Z-z)*i/n)
+   if(h===last)continue
+   if(!covered.has(h))covered.set(h,[])
+   covered.get(h).push(row)
+   last=h
+  }
+  joints(skips,posts,edge,x,z,X,Z)
+ }
+ nav.cedarRuns=null
+ return skips
+}
+function joints(skip,posts,edge,x,z,X,Z){
+ const count=max(1,round(hypot(X-x,Z-z)/2.04))
+ for(let i=0;i<=count;i++){
+  const u=x+(X-x)*i/count,v=z+(Z-z)*i/count
+  const k=round(u*4)*16384+round(v*4)
+  let dup=false
+  for(let dx=-1;dx<=1&&!dup;dx++)for(let dz=-1;dz<=1;dz++){
+   const list=posts.get(k+dx*16384+dz)
+   if(list&&list.some(([a,b])=>(u-a)**2+(v-b)**2<.132**2)){dup=true;break}
+  }
+  if(dup){
+   if(!skip.has(edge))skip.set(edge,new Set())
+   skip.get(edge).add(i)
+  }else{
+   if(!posts.has(k))posts.set(k,[])
+   posts.get(k).push([u,v])
+  }
+ }
+}
+function cedar(f,w,h,c,l,r,edge){
+ f.box(0,.124+h*.5,0,max(.024,w-.044),h,.098,c,M.PLANK,31)
  f.box(0,h+.118,0,w+.046,.089,.145,tint(c,1.17),M.PLANK)
  if(!l)return
  const count=max(1,round(w/2.04))
- for(let j=0;j<=count;j++)f.box((j/count-.5)*w,h*.5+.149,0,.132,h+.115,.174,tint(c,.866),M.PLANK,31)
+ const skip=f.b.fenceParts?.get(edge)
+ for(let j=0;j<=count;j++)if(!skip?.has(j))f.box((j/count-.5)*w,h*.5+.149,0,.132,h+.115,.174,tint(c,.866),M.PLANK,31)
  if(l===2){
   for(let u of [-1,1]){
    for(let y of [.318,h-.086])f.box(0,y,u*.065,w,.083,.06,tint(c,.856),M.PLANK,31)
-   for(let j=-w*.5+.143;j<w*.5;j+=.164)f.front(j,h*.5+.112,u*.055,.012,h-.08,tint(c,r.b(.53,.78)),M.PLANK)
+   for(let j=-w*.5+.143;j<w*.5-.031;j+=.164)f.front(j,h*.5+.112,u*.055,.012,h-.08,tint(c,r.b(.53,.78)),M.PLANK)
   }
  }
 }
@@ -137,9 +195,11 @@ export function frontGarden(a,o,l,nav){
  let r=rng(311.784*id+73)
  if(nav){
   if(drive&&a.ds+drive[1]>2.46)nav.drives?.push(a)
-  if(edges)for(let [kind,x,z,X,Z] of edges){
+  if(edges)for(let edge of edges){
+   const [kind,x,z,X,Z]=edge
    if(kind>=7)continue
    let [u,,v]=f.p(x,0,z),[h,,k]=f.p(X,0,Z)
+   if(kind===5)(nav.cedarRuns??=[]).push({edge,x:u,z:v,X:h,Z:k,w:hypot(x-X,z-Z)})
    nav.wall(u,v,h,k,kind===2||kind===6?.263:kind===3?.194:.066)
   }
   if(ornaments)for(let [x,z,tree] of ornaments)if(tree)nav.post(f,x,z,.126)
@@ -152,12 +212,14 @@ export function frontGarden(a,o,l,nav){
  if(!edges)return
  const boards=r.pick(redwood),wood=r.pick([boards,0xdac9aa,0xe5dfd0,0xece5d3]),green=r.pick(foliage),flowers=r.pick([0,0,0,...blooms])
  let tall=r.b(1.62,1.939),short=r.b(.747,1.087)
- for(let [kind,x,z,X,Z] of edges){
+ for(let edge of edges){
+  const [kind,x,z,X,Z]=edge
   if(f.b.surveyed&&kind>=7)continue
+  if(kind===5&&f.b.fenceParts?.get(edge)===null)continue
   let q=f.sub((x+X)*.5,(z+Z)*.5,atan2(Z-z,X-x)),w=hypot(X-x,Z-z)
   let random=rng(id+26*x+77*z)
   if(!l){
-   if(kind===5&&w>3)q.box(0,.119+tall*.5,0,w,tall,.109,boards,M.PLANK,19)
+   if(kind===5&&w>3)q.box(0,.119+tall*.5,0,w-.044,tall,.109,boards,M.PLANK,19)
    continue
   }
   if(kind===1){
@@ -166,7 +228,7 @@ export function frontGarden(a,o,l,nav){
   }else if(kind===2)greenWall(q,w,short*1.27,green,l,random,0)
   else if(kind===3)masonry(q,w,short*1.07,o,l,random)
   else if(kind===4)rail(q,w,short,wood,l)
-  else if(kind===5)cedar(q,w,tall,boards,l,random)
+  else if(kind===5)cedar(q,w,tall,boards,l,random,edge)
   else if(kind===6)greenWall(q,w,tall*1.05,green,l,random,0)
   else if(kind===7)greenWall(q,w,short*1.33,random.pick(foliage),l,random,0)
   else border(q,w,kind===8,l,random,flowers)

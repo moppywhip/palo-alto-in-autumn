@@ -34,6 +34,28 @@ for(let z of [-113,0,853.125,1416.31])for(let i=0;i<61;i++){
  assert.equal(separatePanels(b),0)
  checked++
 }
+// Sloping ramp with a nearly flush frame and an applied strip already
+// sitting 0.5 mm in front of the frame. A single blind offset would
+// leave the frame closer than the strip or touching it. Include a rake
+// that shares a sloping seam and a separate, moving door leaf.
+for(let z of [-850,-.009,1413.68])for(let a=0;a<6.2;a+=.151){
+ const b=new Batch(),f=new Frame(b,-277.225,z,a)
+ b.quad(f.p(-3,0,0),f.p(3,.2,0),f.p(3,3,0),f.p(-3,1,0),0xeee0cf,M.STUCCO,[-f.v,0,f.u])
+ f.front(0,1,0,1.2,1,0x882614,M.STUCCO)
+ f.front(0,1,.0005,.312,.72,0x77380f,M.METAL)
+ b.quad(f.p(-3,1,0),f.p(3,3,0),f.p(3,3.5,0),f.p(-3,1.5,0),0x559988,M.STUCCO,[-f.v,0,f.u])
+ f.front(0,1,0,.073,1,0x663600,M.METAL)
+ for(let j=80;j<100;j+=5){b.v[j+3]=4096+f.x;b.v[j+4]=4096+z}
+ const before=b.v.slice(0,b.vi*5)
+ assert.equal(separatePanels(b),2)
+ const depth=i=>(b.v[i*20+2]-f.z)*f.u-(b.v[i*20]-f.x)*f.v
+ assert(depth(1)-depth(0)>.00046)
+ assert(depth(2)-depth(1)>.00046)
+ assert.deepEqual(b.v.slice(60,100),before.slice(60))
+ assert.equal(separatePanels(b),0)
+ checked++
+}
+
 let w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 w.batch.growth=[]
 // Axis, plane, tangent, height, expected surface closer to the viewer.

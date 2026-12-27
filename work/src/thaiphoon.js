@@ -75,7 +75,7 @@ function shopWindow(f,l){
  for(let s of [-1,1]){
   let v=d.sub(.277*s,-.013)
   const start=d.b.vi
-  glazing(v,0,.547,.058,h-.057,1,ink,l,0,0,.046,.37)
+  glazing(v,0,.493,.058,h-.057,1,ink,l,0,0,.046,.37)
   v.box(0,.132,0,.536,.211,.102,teak,12)
   for(let j of [-1,1]){
    v.pole(-s*.187,j*.109,.799,.532,.014,brass,17)

@@ -13,7 +13,7 @@ export function glazing(q,x,w,b,t,count,c,lv,z=0,crossbar=0,thick=.046,strength=
   let a=x+(i/count-.5)*w,k=i===0||i===count
   let d=k?max(.048,thick*1.24):thick
   q.box(a,y,z,w<.15?.028:d,h+.014,k?.123:.09,c,M.METAL,31)
-  if(lv===2&&thick>.03)q.front(a,y,z+(k?.062:.046),d*.571,h,tint(c,1.147),M.METAL)
+  if(lv===2&&thick>.03)q.front(a,y,z+(k?.064:.0475),d*.571,h,tint(c,1.147),M.METAL)
  }
  for(let a of [b,t,crossbar])if(a>0)q.box(x,a,z,w+.021,max(thick*1.376,.058),.121,c,M.METAL)
 }
