@@ -1,0 +1,158 @@
+// Display and entry bays on the covered walk. The gallery beam and the
+// little perpendicular tenant signs are separate, as they are on site.
+import {Frame} from './mesh.js'
+import {M,pi,min,max,round,tint,blend,hex,clamp} from './palette.js'
+import {sign,pic,textFit} from './atlas.js'
+import {entry,glazing} from './display.js'
+import {arcadeGrade} from './villagePlan.js'
+import {units,faces} from './villageDirectory.js'
+import {runs} from './villageRoofs.js'
+import {arrangeGoods} from './villageGoods.js'
+
+const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
+function tenantArt(v,hanging){
+ let {text,face,sp,sub,ink,field,scene}=v
+ const [font,weight]=faces[face],script=face==='W'
+ const w=hanging?248:round(clamp(text.length*27+37,172,412)),h=hanging?64:54
+ return pic('town-'+(hanging?'inside':'outside')+'-'+text,w,h,(c,w,h)=>{
+  const col=hex(ink)
+  c.fillStyle=hex(field);c.fillRect(0,0,w,h)
+  if(hanging){
+   c.strokeStyle=col;c.lineWidth=2;c.strokeRect(3,3,w-6,h-6)
+  }
+  let x=w/2,dy=sub&&hanging,fit=hanging?.858:.951
+  if(scene==='douce'||scene==='cvs'||scene==='peet'){
+   let mark=scene==='cvs'?'♥':'P'
+   if(scene==='douce'){
+    c.save();c.translate(w*.112,h*.49);c.fillStyle=col
+    c.beginPath();c.moveTo(0,-19);c.bezierCurveTo(-14,-5,0,-4,0,18);c.bezierCurveTo(0,-4,14,-5,0,-19);c.fill()
+    for(let j=0;j<2;j++){
+     c.beginPath();c.moveTo(-3,8);c.bezierCurveTo(-22,-36,-29,17,-12,5);c.bezierCurveTo(-15,-7,-6,5,-3,8);c.fill()
+     c.scale(-1,1)
+    }
+    c.fillRect(-8,6,16,3);c.restore()
+   }else{
+    if(scene==='peet'){c.beginPath();c.strokeStyle=col;c.lineWidth=2;c.arc(w*.111,h*.497,h*.352,0,2*pi);c.stroke()}
+    textFit(c,mark,w*(scene==='peet'?.111:.118),h*.519,h*.628,h*(scene==='peet'?.522:.659),scene==='peet'?'Fraunces':'Sans',690,col,0)
+   }
+   x=w*.568;fit-=.155
+  }
+  textFit(c,text,x,h*(dy?.412:.496),w*fit,h*(dy?.547:script?.835:.759),font,weight,col,sp)
+  if(dy)textFit(c,sub,x,h*.797,w*.747,h*.179,'Sans',660,col,7)
+ })
+}
+function fascia(f,v,l){
+ if(!v.text)return
+ let {text,w,d,run,entry:t,unit}=v
+ const z=d+.193,h=runs[run][5]-arcadeGrade-.284
+ const width=min(w-.933,clamp(text.length*.162+.414,1.236,3.556)),x=clamp((t||0)*w*.51,-w/2+width/2+.121,w/2-width/2-.69)
+ let signY=h-.017
+ f.box(x,signY,z,width+.059,.328,.082,0x533b2e,M.PLANK)
+ f.front(x,signY,z+.042,width,.286,0xffffff,M.SIGN,tenantArt(v,false))
+ if(!l)return
+ if(unit){
+  let a=x+width*.5+.294
+  f.box(a,signY,z-.019,.376,.291,.092,0x71553e,M.PLANK)
+  sign(f,a,signY,z+.029,.311,.249,unit,0xffefb4,'Fraunces',500,2)
+ }
+ if(l===2){
+  for(let s of [-1,1]){
+   f.box(x,signY+s*.145,z+.041,width+.021,.012,.021,copper,M.METAL)
+   f.disk(x+s*(width*.5-.025),signY,z+.048,.011,.011,copper,M.METAL,6)
+   if(width>2.03){
+    let c=x+s*width*.336
+    f.box(c,h+.141,z+.058,.024,.053,.132,black,M.METAL)
+    f.pipe([c,h+.167,z+.109],[c,h+.152,z+.266],.014,black,M.METAL,.014,5)
+    f.pole(c,z+.259,h+.095,.072,.057,black,M.METAL,.032,7)
+    f.pole(c,z+.259,h+.091,.009,.038,0xffebb8,M.GLOW,.044,7)
+   }
+  }
+ }
+ if(t===null)return
+ // Suspended between the joists, clear of heads. Both faces are legible
+ // from under the gallery, even when there is a car parked outside.
+ let a=clamp(t*w+(t<0?1:-1)*1.258,-w/2+.838,w/2-.838)
+ let blade=f.sub(a,.848,pi/2),cy=2.341,bw=1.083,bh=.276
+ for(let side of [-1,1]){
+  blade.pole(side*.393,0,cy+.131,.295,.011,black,M.METAL,.012,5)
+  let q=blade.sub(0,0,side<0?pi:0)
+  q.front(0,cy,.038,bw,bh,0xffffff,M.SIGN,tenantArt(v,true))
+ }
+ blade.box(0,cy,0,bw+.021,bh+.019,.072,black,M.METAL)
+ f.box(a,cy+.398,.578,.088,.077,1.269,walnut,M.PLANK)
+}
+function display(f,v,a,b,l){
+ let w=b-a,x=(a+b)*.5
+ if(w<.101)return
+ const {scene,trim,field}=v
+ const wood=['books','peet','douce','home','taco','linen','cake','boba','stripe','swiss'].includes(scene)
+ const N=max(1,round(w/(wood?1.355:1.964))),bottom=scene==='cvs'?.824:scene==='peet'?.447:wood?.336:.153
+ const high=scene==='hair'||scene==='spa'||scene==='gym'
+ const base=high?.629:bottom
+ f.box(x,base/2,0,w,base,.162,trim,wood?M.PLANK:M.METAL,31)
+ f.box(x,base,.029,w,.052,.185,tint(trim,1.165),M.METAL)
+ glazing(f,x,w-.037,base,2.414,N,trim,l,.018,wood?1.977:0,wood?.073:.049,.337)
+ if(!l)return
+ if(wood&&l===2)for(let i=0;i<N;i++){
+  let c=x+((i+.5)/N-.5)*w,s=w/N
+  f.box(c,base*.505,.086,s-.116,base-.087,.025,tint(trim,.741),M.PLANK,31)
+  f.box(c,base*.505,.102,s-.199,base-.144,.022,tint(trim,1.057),M.PLANK,31)
+  f.box(c,2.225,.032,.037,.406,.088,trim,M.PLANK,31)
+ }
+ if(high||scene==='paper'||scene==='yoga'){
+  const shade=blend(field,paper,.654),h=scene==='paper'?2.291:1.511
+  f.front(x,h*.5+.062,-.031,w-.042,h,shade,M.FABRIC)
+  if(l===2)for(let j=0;j<12;j++)f.front(x,h*j/12+.12,-.025,w-.058,.008,tint(shade,.841))
+ }
+ if(scene==='cvs'||scene==='stanford'||scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
+  if(w>1.157){
+   const q=f.sub(x,0),t=min(w/N*.803,1.239)
+   sign(q,0,1.567,.031,t,.231,v.text,paper,...faces[v.face],v.sp)
+   if(v.sub)sign(q,0,1.369,.033,t*.691,.085,v.sub,paper,'Sans',660,5)
+  }
+ }
+}
+function shop(b,v,l){
+ const {q,w,trim,entry:t,scene,unit}=v
+ const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
+ // A low strip hides the joint between the two roof heights, and the top
+ // of the frames sits inside it. Larger timber posts separate lease lines.
+ f.box(0,2.67,-.061,w,.522,.346,trim,M.PLANK,15)
+ f.box(0,2.437,.076,w,.086,.136,tint(trim,1.091),M.PLANK)
+ for(let s of [-1,1]){
+  f.box((w*.5-.048)*s,1.303,0,.107,2.606,.253,0x846d59,M.PLANK,31)
+  if(l)f.box((w*.5-.086)*s,1.096,.097,.037,2.183,.101,trim,M.PLANK)
+ }
+ fascia(f,v,l)
+ if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
+ else{
+  let x=t*w,wide=w>6.82||scene==='boba'||scene==='cvs'
+  let door=wide?scene==='cvs'?2.944:1.869:1.067,r=door/2+.097
+  let inset=scene==='gotts'||scene==='douce'||scene==='books'?.426:wide?.308:.228
+  display(f,v,-w*.5+.092,x-r,l)
+  display(f,v,x+r,w*.5-.092,l)
+  for(let s of [-1,1]){
+   let a=x+s*(r-.046)
+   f.box(a,1.21,-inset/2,.09,2.42,inset+.214,trim,M.PLANK)
+   f.box(a,1.22,.098,.139,2.441,.109,tint(trim,1.087),M.PLANK,31)
+  }
+  f.box(x,2.426,-inset*.5,door+.206,.092,inset+.224,trim,M.METAL)
+  f.box(x,.009,-inset*.517,door+.121,.026,inset+.34,ash,M.STONE)
+  entry(f,x,-inset,door,2.417,trim,l,unit,wide,2.107,.025,true)
+  if(l===2){
+   f.box(x,.016,.344,door+.013,.025,.641,0x483a2b,M.FABRIC,31)
+   f.box(x,1.462,-inset+.037,.226,.157,.021,blend(paper,trim,.606),M.PLANK,31)
+   sign(f,x,1.461,-inset+.051,.197,.074,'OPEN',paper,'Sans',530,6)
+  }
+ }
+ arrangeGoods(f,v,l)
+}
+export function villageWindows(world,insert){
+ for(let v of units){
+  insert(v.q.x,v.q.z,shop,v,v.w*.5+4)
+  if(!v.text)continue
+  let [x,,z]=v.q.p(0,0,-.886)
+  world.light.add(x,z,min(6,v.w*.451+1.43),.645)
+ }
+}
+

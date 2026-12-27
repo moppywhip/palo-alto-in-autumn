@@ -1,6 +1,6 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
-import {Frame,edge} from './mesh.js'
+import {Frame,edge,down} from './mesh.js'
 import {M,pi,round,ceil,abs,max,min,sin,cos,hypot,tint,rng} from './palette.js'
 import {village,villageWalls,villagePolygon,arcadeGrade,villagePos} from './villagePlan.js'
 import {pane} from './millwork.js'
@@ -90,7 +90,7 @@ function clayCap(q,L,R,z,y,s,h,l,weather=0){
 function covered(b,k,l){
  const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=ends[k],w=L+left+right,u=(L+right-left)*.5
  const r=rng(x*211+z),y=t+extra[k],s=d+.315,h=y-.293
- const beam=kind===1?0x50372a:0x554638
+ const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
  q.box(u,h,d,w,.299,.259,beam,M.PLANK)
@@ -104,7 +104,19 @@ function covered(b,k,l){
   const n=ceil((s+.76)/.238)
   for(let j=0;j<n;j++){
    let p=(s+.76)*(j+.5)/n
-   q.box(u,y-.177+p*H/S,s-p,w,.123,(s+.76)/n+.006,tint(0x937b67,r.b(.895,1.1)),M.PLANK)
+   const Y=y-.177+p*H/S,Z=s-p,plank=(s+.76)/n
+   const c=tint(k===9?0xafa495:0x9e8f7d,r.b(.913,1.123))
+   // Longitudinal grain. The walk turns twice across the diagonal wing.
+   // Break the boards on the beams, with a slightly grey exposed face.
+   q.box(u,Y,Z,w,.123,plank+.006,0x6a5846,M.PLANK,31)
+   const z0=Z-plank*.5+.001,z1=Z+plank*.5-.001,B=y-.239+p*H/S
+   for(let i=-1;i<=N;i++){
+    let x=max(-left,i*L/N),X=min(L+right,(i+1)*L/N),offset=((j*13+i+1)%10)*.1
+    if(X<=x)continue
+    let o=.061*j+.032*i
+    b.quad(q.p(x,B,z1),q.p(x,B,z0),q.p(X,B,z0),q.p(X,B,z1),tint(c,1+.022*cos(i*47+j)),M.PLANK,down,
+     [offset+.006,o,offset+.094,o+(X-x)*.316])
+   }
   }
   // Closely spaced joists, metal stirrups and cafe lights.
   const nn=2*N
@@ -132,7 +144,7 @@ function covered(b,k,l){
  }
  for(let j=0;j<=N;j++){
   if(gap(k,j))continue
-  const T=joint(L,j,N),plain=kind===0&&j%3!==1,post=plain?.336:.207,base=plain?0xa8957e:beam
+  const T=joint(L,j,N),plain=kind===0&&j%3!==1,post=plain?.336:.207,base=plain?0xcab69c:beam
   q.box(T,(h+.147)*.5,d,post,h-.147,plain?.36:.218,base,plain?M.STUCCO:M.PLANK,15)
   if(!l)continue
   q.box(T,.465,d,post+.021,.396,.407,tint(base,.72),plain?M.CONCRETE:M.METAL,31)
@@ -219,7 +231,7 @@ function mainRoof(b,k,l){
  b.poly([v],H,0xa9947e,M.ROOF)
  for(let i=0;i<p.length/2;i++){
   const e=edge(p,i),f=q.sub(e.cx,e.cz,e.a)
-  const storefront=[null,[0],[0,1,2,6,7,8],[0],[0,1,10],[0,1,4,5],[]][k].includes(i)
+  const storefront=[null,[0],[0,1,2,6,7,8],[0],[0,1,9],[0,1,4,5],[]][k].includes(i)
   // Whole window bays, transoms and recessed doors occupy these edges.
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
@@ -227,7 +239,7 @@ function mainRoof(b,k,l){
    f.front(0,H-.17,0,e.w,.34,0x755b42,M.PLANK)
    f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
   }else f.front(0,(H+.132)*.5,0,e.w,H-.132,k===6?0x6c513a:0x967d66,M.STUCCO)
-  if(k===1&&i>=2&&i<11||k===3&&i>=3&&i<8||k===4&&i>2&&i<11||k===5&&i>5||k===6&&i>1&&i<10)service(f,e.w,l,H)
+  if(k===1&&i>=2&&i<11||k===3&&i>=3&&i<8||k===4&&i>2&&i<9||k===5&&i>5||k===6&&i>1&&i<10)service(f,e.w,l,H)
  }
  if(k===1){
   yard(q,76.9,-18.99,53.96,9.219,3.218,l)

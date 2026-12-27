@@ -32,6 +32,7 @@ import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
+import {marketPatrons,marketStrolls} from './villageLife.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
@@ -132,6 +133,8 @@ export class Crowd{
   // Tower Building walk, campus benches and Heritage Park picnic tables.
   this.r=rng(60549)
   schoolPeople(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
+  this.r=rng(19513)
+  marketPatrons(dine,(p,k)=>at(p.x,p.z,p.a-pi/2,looking,k))
   this.r=r
   const q=new Frame(null,...towerPos,.16)
   dine(q.sub(4.16,frontSeats[0]+.198,pi/2),27)
@@ -540,6 +543,7 @@ export class Crowd{
   add(10.019,31.833,31.004,10.867,1.418,9.826,'square',.163)
   add(24.463,15.543,11.862,36.051,1.181,13.522,'square',.163)
   schoolStrolls(add)
+  marketStrolls(add)
  }
  intersections(){
   const placed=new Set()

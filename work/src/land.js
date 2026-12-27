@@ -12,6 +12,13 @@ export function ground(b,p){
  let [kind,...rings]=p
  const start=b.vi
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
+ // The Village concrete is laid parallel to the gallery and parking
+ // bays, independent of the downtown grid.
+ if(kind===11)for(let j=start;j<b.vi;j++){
+  let i=5*j,x=b.v[i]+447.73,z=b.v[i+2]-567.12
+  b.v[i+3]=(x*cos(.586)+z*sin(.586))/5.92
+  b.v[i+4]=(x*sin(.586)-z*cos(.586))/5.92
+ }
  // An integral repeat offset preserves UVs on WebGL while identifying
  // athletic surfaces for the close-up Metal material pass.
  if(kind>=13&&kind<=16)for(let j=start;j<b.vi;j++)b.v[5*j+3]-=4096
