@@ -227,8 +227,9 @@ struct Game {
   one(controller.rightTrigger.isPressed,Action::shutter);
   one(controller.rightShoulder.isPressed,Action::light);
   one(controller.leftShoulder.isPressed,Action::book);
-  one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,(destination+8)%9);
-  one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,(destination+1)%9);
+  const int stops=int(city.places.count);
+  one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,(destination+stops-1)%stops);
+  one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,(destination+1)%stops);
   padKeys=bits;
  }
  void step(float dt){

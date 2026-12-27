@@ -18,7 +18,10 @@ static constexpr struct Walk{const char* name;float x,z,a,b;int flags;} spots[]=
  {"Redwoods",162.96f,646.2f,1.51f,.447f,1},
  {"Tower Building",-454.35f,901.11f,1.358f,.439f,0},
  {"Ginkgo fall",225.51f,695.392f,3.085f,-.588f,0},
- {"Paly lawn",-472.37f,947.113f,-.876f,-.464f,0}
+ {"Paly lawn",-472.37f,947.113f,-.876f,-.464f,0},
+ {"Village arcade",-443.863f,672.299f,.586f,.076f,0},
+ {"Village grocery",-281.751f,774.163f,.586f,.018f,0},
+ {"Village aisle",-263.54f,784.091f,.586f,-.047f,0}
 };
 int main(int argc,char** argv){
  @autoreleasepool{try{

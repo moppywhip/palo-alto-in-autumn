@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
+import {paly} from '../src/places.js'
 import {Paths,scenicStops} from '../src/walk.js'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const w=new World(data,null),g=w.nav
 const planner=new Paths(g)
-let start={x:33,z:-10.93,cut:null},goal={id:'paly',x:-491.5,z:954.31,a:.15,b:.19}
+let start={x:33,z:-10.93,cut:null},goal=paly
 console.time('raster');planner.prepare();console.timeEnd('raster')
 for(const [x,z] of scenicStops)if(g.occupied(x,z,.37,true))console.log('blocked',x,z)
 for(let from of [start,{x:435,z:10},{x:295,z:693},{x:178.6,z:461},{x:252,z:1254},{x:679,z:-252},{x:-563,z:49},{x:-419,z:763}]){

@@ -5,7 +5,7 @@
 #include <string>
 using A=Action;
 using P=Page;
-static int exitCode=0;
+
 static NSString* appName=@"Palo Alto in Autumn";
 @interface Viewfinder:NSView {
  @public Game* g;
@@ -81,13 +81,15 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(event.isARepeat)return;
  if(g->menu()){
   if(g->page==P::map){
+   const int stops=int(g->city.places.count);
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
-    [self press:A::select value:(g->destination+((code==126||code==123)?8:1))%9];return;
+    [self press:A::select value:(g->destination+((code==126||code==123)?stops-1:1))%stops];return;
    }
    NSString* key=event.charactersIgnoringModifiers;
-   if(key.integerValue>0&&key.integerValue<=9){[self press:A::select value:(int)key.integerValue-1];return;}
+   int digit=[key isEqualToString:@"0"]?10:(int)key.integerValue;
+   if(digit>0&&digit<=stops){[self press:A::select value:digit-1];return;}
   }
   if(!(code==53||code==46||code==38||code==31||code==44||code==27||code==24||code==3||code==32))return;
  }
@@ -236,7 +238,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  NSApp.mainMenu=bar;NSApp.windowsMenu=wnd;
 }
 - (void)failMessage:(NSString*)message{
- if(testing){fprintf(stderr,"%s\n",message.UTF8String);exitCode=1;}
+ // NSApplication.terminate: exits with status 0 and never returns to main.
+ // A test failure needs a real nonzero result even on that path.
+ if(testing){fprintf(stderr,"FAIL  %s\n",message.UTF8String);std::exit(EXIT_FAILURE);}
  else{
   auto alert=[NSAlert new];alert.messageText=@"Palo Alto could not start";alert.informativeText=message;[alert runModal];
  }
@@ -332,8 +336,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!ok||!g.journal.add(item)){g.notice(@"Couldn’t save the photograph");return;}
  g.mark=true;
  int n=(int)g.journal.seen.count;
- g.notice(n==9&&n!=g.prevCount?@"All nine places photographed  ·  J to view":
-   n!=g.prevCount?[NSString stringWithFormat:@"%@  ·  %d of 9 places",item[@"title"],n]:@"Photo saved  ·  J to view");
+ const int stops=int(g.city.places.count);
+ g.notice(n==stops&&n!=g.prevCount?@"All places photographed  ·  J to view":
+   n!=g.prevCount?[NSString stringWithFormat:@"%@  ·  %d of %d places",item[@"title"],n,stops]:@"Photo saved  ·  J to view");
  g.prevCount=n;
 }
 - (void)frame{
@@ -437,7 +442,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   if(g.controls.empty())throw std::runtime_error("No controls.");
   auto find=[&]()->Button{
    for(auto& b:g.controls)if(b.key==action&&b.tag==i)return b;
-   throw std::runtime_error("No such button on current screen");
+   throw std::runtime_error("Missing button "+std::to_string(int(action))+" item "+std::to_string(i)+" on page "+std::to_string(int(g.page)));
   };
   auto item=find();
   auto point=[overlay convertPoint:ui::pt(ui::mx(item.rect),ui::my(item.rect)) toView:nil];
@@ -449,15 +454,26 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(c.p.x>pos+.22,"W did not move forward.");
  tap(11);require(g.bike,"Bike binding");tap(11);
  tap(46);advance(2);[self capture:@"Map"];require(g.page==P::map,"Map key");
+ // The tenth map pin must be selectable and the zero key must remain
+ // distinct from a non-numeric key (which also has integerValue == 0).
+ auto zero=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"0" charactersIgnoringModifiers:@"0" isARepeat:NO keyCode:29];
+ [overlay keyDown:zero];advance(1);require(g.destination==9,"Town & Country shortcut");
+ tap(125);advance(1);require(g.destination==0,"Map selection wrap");
+ press(A::select,9);advance(1);press(A::jump);advance(12);
+ require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
+ [self capture:@"Village"];
+ tap(46);advance(2);[self capture:@"VillageMap"];
  press(A::select,8);advance(1);[self capture:@"ToPaly"];
  press(A::jump);advance(15);
- require(c.p.x< -480&&c.p.z>940,"Arrival at Paly");[self capture:@"Tower"];
+ require(fabs(c.p.x+472.882)<.25&&fabs(c.p.z-953.237)<.25&&c.subject==8,"Arrival on Paly tower lawn");[self capture:@"Tower"];
  tap(8);advance(2);tap(24);advance(8);require(g.camera&&g.zoomLevel==2,"Camera zoom");
  [self capture:@"Camera"];press(A::streetView);
- require([g.testViewLink containsString:@"37.43588"]&&[g.testViewLink containsString:@"-122.15778"]&&[g.testViewLink containsString:@"&heading="],"Street View link at Paly");
+ require([g.testViewLink containsString:@"37.436026"]&&[g.testViewLink containsString:@"-122.157662"]&&[g.testViewLink containsString:@"&heading="],"Street View link at Paly");
  int count=(int)g.journal.entries.count;tap(49);advance(2);
  require(g.journal.entries.count==count+1,"Photo saved");
  tap(38);advance(1);[self capture:@"Journal"];
+ press(A::places);advance(1);[self capture:@"Places"];require(g.page==P::places,"Photo locations");
+ press(A::photos);advance(1);[self capture:@"BackPhotos"];
  press(A::open);advance(1);require(g.page==P::photo,"Open individual photo");
  tap(53);tap(53);if(g.camera)tap(8);
  tap(44);advance(1);[self capture:@"Guide"];
@@ -469,7 +485,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end
@@ -483,5 +499,5 @@ int main(int argc,const char** argv){
   [app run];
   (void)delegate;
  }
- return exitCode;
+ return 0;
 }

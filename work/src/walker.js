@@ -27,7 +27,7 @@ export class Walker{
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636
  }
- guide(idx=places.length-1){
+ guide(idx=places.indexOf(paly)){
   const goal=places[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
    this.trail.active=false;this.guiding=false

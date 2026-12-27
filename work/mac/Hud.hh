@@ -290,26 +290,27 @@ struct Hud {
    route.lineWidth=6;[cream setStroke];[route stroke];
    route.lineWidth=3.3;[toast setStroke];[route stroke];
   }
-  std::array<Point,9> pins;
-  for(int j=0;j<9;j++){
+  const int stops=int(city.places.count);
+  std::vector<Point> pins(stops);
+  for(int j=0;j<stops;j++){
    NSDictionary* place=city.places[j];
    pins[j]=project([place[@"x"] floatValue],[place[@"z"] floatValue]);
   }
   auto here=project(city.p.x,city.p.z);
   float radius=zoom<.5?11.75:13.4;
-  for(int it=0;it<12;it++)for(int i=0;i<9;i++)for(int j=i+1;j<10;j++){
-   auto q=j==9?here:pins[j];
+  for(int it=0;it<12;it++)for(int i=0;i<stops;i++)for(int j=i+1;j<=stops;j++){
+   auto q=j==stops?here:pins[j];
    auto& p=pins[i];
-   if(j==9&&i==game.destination&&zoom>1.35)continue;
+   if(j==stops&&i==game.destination&&zoom>1.35)continue;
    double dx=p.x-q.x,dy=p.y-q.y,d=hypot(dx,dy);
-   float size=j==9?radius*2.27f:radius*2.4f;
+   float size=j==stops?radius*2.27f:radius*2.4f;
    if(d>=size)continue;
    if(d==0){dx=0;dy=-1;d=1;}
-   double e=(size-d)/d*(j==9?1.f:.5f);
+   double e=(size-d)/d*(j==stops?1.f:.5f);
    p.x+=dx*e;p.y+=dy*e;
-   if(j<9){pins[j].x-=dx*e;pins[j].y-=dy*e;}
+   if(j<stops){pins[j].x-=dx*e;pins[j].y-=dy*e;}
   }
-  for(int j=0;j<9;j++){
+  for(int j=0;j<stops;j++){
    auto p=pins[j];NSDictionary* spot=city.places[j];
    Point loc=project([spot[@"x"] floatValue],[spot[@"z"] floatValue]);
    if(hypot(loc.x-p.x,loc.y-p.y)>radius)line(p,loc,ink(0x544d39,.68),1.1);
@@ -355,14 +356,14 @@ struct Hud {
   double bottom=ny(outer)-17;
   double bh=H<566?36:41;
   double start=top+(H<600?83:92),end=bottom-2*bh-24;
-  double lh=(end-start)/9;
-  for(int i=0;i<9;i++){
+  double lh=(end-start)/stops;
+  for(int i=0;i<stops;i++){
    NSDictionary* place=city.places[i];double cy=start+(i+.5)*lh;
    Rect row=box(left-9,cy-lh*.5+1,usable+18,lh-2);
    bool selected=i==game.destination;
    bool on=hit(row,A::select,i);
    if(selected||on)fill(row,9,ink(selected?0xf6e4cf:0xf0ecdf));
-   circle(left+13,cy,11.5,selected?toast:moss);
+   circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
    label([NSString stringWithFormat:@"%d",i+1],box(left,cy-12,26,24),bold(11.6),cream);
    bool sub=lh>=49;
    label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(13.5),dark,-1);
@@ -381,16 +382,18 @@ struct Hud {
   disk(nx(b)-32,Y+32,@"xmark",A::back,0,true);
   eyebrow(@"Palo Alto in Autumn",box(X,Y+23,W-70,16),toast);
   label(@"Photo journal",box(X-1,Y+41,W-165,43),title(34),dark,-1,-.59);
-  NSString* n=[NSString stringWithFormat:@"%lu of 9 places",journal.seen.count];
+  const int stops=int(city.places.count);
+  NSString* n=[NSString stringWithFormat:@"%lu of %d places",journal.seen.count,stops];
   label(n,box(X+W-240,Y+49,202,31),bold(13.3),moss,1);
   pill(box(X,Y+94,117,33),@"My photos",A::photos,nil,!list);
   pill(box(X+125,Y+94,104,33),@"Places",A::places,nil,list);
   if(!list&&journal.entries.count)disk(X+W-16,Y+110,@"folder",A::reveal,0,true,32);
   double top=Y+144,bottom=ny(b)-27;
   if(list){
-   double dh=(bottom-top)/5.;
-   for(int i=0;i<9;i++){
-    int c=i/5,r=i%5;
+   int rows=(stops+1)/2;
+   double dh=(bottom-top)/rows;
+   for(int i=0;i<stops;i++){
+    int c=i/rows,r=i%rows;
     double x=X+c*(W+18)*.5,y=top+r*dh,width=(W-18)*.5;
     NSDictionary* spot=city.places[i];bool unlocked=[journal.seen containsIndex:i];
     Rect a=box(x,y,width,dh-6);
@@ -407,7 +410,7 @@ struct Hud {
   if(!journal.entries.count){
    double y=(top+bottom)*.5-35;
    circle(mx(b),y-51,36,pale);icon(@"camera",mx(b),y-51,29,moss);
-   label(@"A walk in nine photographs",box(X,y-1,W,42),title(27),dark);
+   label(@"A walk in photographs",box(X,y-1,W,42),title(27),dark);
    label(@"Use C to frame a shot, then press Space to save it here.",box(X,y+45,W,26),sans(14),dim);
    pill(box(mx(b)-93,y+96,186,40),@"Find a place",A::places,@"map",true);return;
   }

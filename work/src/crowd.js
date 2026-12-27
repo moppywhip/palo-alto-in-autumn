@@ -32,6 +32,7 @@ import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
+import {roadsideGuests} from './villageCorner.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
@@ -135,6 +136,7 @@ export class Crowd{
   this.r=rng(60549)
   schoolPeople(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(19513)
+  roadsideGuests(dine)
   marketPatrons(dine,(p,k)=>at(p.x,p.z,p.a-pi/2,looking,k))
   this.r=r
   const q=new Frame(null,...towerPos,.16)

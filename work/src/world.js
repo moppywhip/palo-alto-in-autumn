@@ -6,6 +6,7 @@ import {quadDeck} from './quadDeck.js'
 import {towerLawn} from './towerLawn.js'
 import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
+import {roadside} from './villageCorner.js'
 import {villageLots} from './villageLots.js'
 import {marketStock} from './groceries.js'
 import {marketApproach} from './marketPorch.js'
@@ -98,6 +99,7 @@ export class World{
   towerLawn(this,insert)
   quadDeck(this,insert)
   villageStructure(this,insert)
+  roadside(this,insert)
   villageLots(this,insert)
   villageWindows(this,insert)
   marketLife(this,insert)

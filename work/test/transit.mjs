@@ -4,13 +4,13 @@ import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {service,railTraffic} from '../src/train.js'
 import {trackX,railZone,platformGrade} from '../src/track.js'
-import {places} from '../src/places.js'
+import {places,paly} from '../src/places.js'
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null),g=w.nav
 const walker=new Walker(w)
 const platforms=[{x:-226.784,z:70.33},{x:-206.637,z:-53.9},{x:-228.56,z:-71.789}]
 for(let pos of platforms){
  const {x,z}=pos
- for(let dest of [places[0],places.at(-1)]){
+ for(let dest of [places[0],paly,places.at(-1)]){
   for(let [start,end] of [[pos,dest],[dest,pos]]){
    let t=walker.planner.build(start,end)
    assert.ok(t)

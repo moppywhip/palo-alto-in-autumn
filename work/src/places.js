@@ -9,9 +9,10 @@ export const places=[
  stop('park','Heritage Park','Heritage Park','Homer Avenue',286.146,446.12,2.514,.202,256.313,470.432,10.614,80,'Find the tall redwood and the circular path at its feet.'),
  stop('prof','Professorville','Professorville','Bryant & Lincoln',173.913,762.894,.183,.117,187.63,763.14,3.31,42,'Frame a front porch in the autumn canopy.'),
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
- stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.143,.211,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.')
+ stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
+ stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.')
 ]
-export const start=places[0],paly=places[places.length-1]
+export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){
  let found=null,best=Infinity
  for(let l of places){
