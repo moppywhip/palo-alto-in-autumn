@@ -1,5 +1,6 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
+import {hodges803,cowper821,court821North,court821South,cowper825,cowper837} from './eastHomeCowperEast.js'
 import {cowper838,cowper846,install846} from './eastHomeContemporary.js'
 import {twinFlats} from './eastHomeTwins.js'
 import {cowper800,cowper810} from './eastHomeEight.js'
@@ -17,6 +18,8 @@ export const eastHomes={
  51746:medical720,55861:flats724,55857:flats734,
  55834:flats725,55835:court735,55836:awnings745,
  55859:bungalow744,55830:bungalow759,
+ 55821:hodges803,55820:cowper821,64560:court821North,55819:court821South,
+ 55818:cowper825,55913:cowper837,
  55845:cowper838,900846:cowper846,
  55812:twinFlats,55811:twinFlats,
  55814:cowper800,55813:cowper810,
@@ -53,6 +56,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  55821:null,55819:[-5.552,19.026],55913:[.033,-8.022],
   55845:[5.754,1.451],
   55812:[-7.531,20.566],55811:[-7.312,17.226],
   55814:null,55813:[-5.921,19.827],
@@ -72,6 +76,7 @@ export function eastGardens(data){
  [480.168,315.719,504.197,368.883],
  [520.373,324.746,530.584,397.91],
  [486.813,367.19,503.527,382.912],
+ [521.141,450.519,528.609,474.178],[520.929,479.314,531.927,522.318],
  [493.401,494.719,503.129,522.211],
  [481.725,431.821,501.992,434.221],[494.467,433.24,503.151,491.413],
  [434.84,432.086,464.535,436.62],[434.592,435.16,436.69,451.97],

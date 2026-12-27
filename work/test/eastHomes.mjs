@@ -26,6 +26,7 @@ for(let [id,fn] of Object.entries(eastHomes)){
  const row=data.b.find(r=>r[0]===+id)
  assert(row,'missing building '+id)
  assert.equal(row[1],inserted.includes(+id)?0:before.get(+id))
+ assert(!row[11]||row[11].length<=3,'unused garden plan '+id)
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
  let close=0,far=0
