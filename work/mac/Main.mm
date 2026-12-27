@@ -478,7 +478,12 @@ static NSString* appName=@"Palo Alto in Autumn";
  [self capture:@"Lincoln"];
  printf("At Lincoln  player %d  lens [%.3f %.3f %.3f]  separation %.3f\n",int(player(64)),c.lens().x,c.lens().y,c.lens().z,length(c.lens().pos()-c.p.pos()));
  require(player(64)&&length(c.lens().pos()-c.p.pos())>1.85f&&c.lens().pos().z<852.89f,"Arrival camera in front of south fence");
- tap(46);advance(2);press(A::select,10);advance(1);[self capture:@"LincolnMap"];
+ tap(46);advance(2);
+ // AppKit cannot service deferred drawing in this synchronous test loop.
+ // Paint the map to populate its hit regions before sending mouse clicks.
+ [self capture:@"MapAtLincoln"];
+ press(A::select,10);advance(1);require(g.destination==10,"Select Lincoln on map");
+ [self capture:@"LincolnMap"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
