@@ -97,8 +97,8 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=140)
+const pads=[55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=143)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
@@ -145,6 +145,17 @@ for(let [id,x,z,X,Z] of [[56040,688.431,610.812,726.436,610.812],[56074,688.451,
  assert(cuts.some(k=>k[7]===id&&k[9]===id),'courtyard crossing '+id)
  clearApproach('shared drive '+id,[x,z],[X,Z])
 }
+// The narrow trellis and open gate are just wide enough. The garage
+// noses are under the floor above and the outermost garage stays usable.
+clearApproach('815 brick inlay',[433.499,458.69],[436.877,458.69])
+clearApproach('817 entry',[433.411,466.039],[436.856,466.039])
+clearApproach('825 trellis',[433.25,477.293],[435.675,477.293])
+clearApproach('831 garage',[431.082,488.508],[439.389,488.508])
+clearApproach('835 steps',[434.591,498.297],[449.064,498.297])
+clearApproach('839 gate',[432.57,507.58],[436.23,507.58])
+clearApproach('843 driveway',[431.531,513.798],[455.724,513.798])
+assert(cuts.filter(k=>k[7]===50576).length===2&&cuts.some(k=>k[9]===50576))
+assert(cuts.some(k=>k[7]===55843)&&cuts.some(k=>k[7]===55870))
 clearApproach('940 driveway',[833.018,644.695],[844.551,644.677])
 clearApproach('980 Middlefield arrival',[827.942,680.577],[842.914,680.577])
 clearApproach('980 Middlefield exit',[797.242,651.15],[844.176,651.15])
