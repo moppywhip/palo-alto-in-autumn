@@ -491,7 +491,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(49);advance(14);
  require(fabs(c.p.x+324.733)<.12&&fabs(c.p.z-1228.71)<.12&&c.subject==11,"Arrival at the longship gate");
  [self capture:@"Stadium"];
- tap(46);advance(2);
+ tap(46);advance(2);[self capture:@"MapAtStadium"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
@@ -518,7 +518,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end
