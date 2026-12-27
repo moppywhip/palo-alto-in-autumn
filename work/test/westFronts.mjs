@@ -38,6 +38,12 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Alma west end of Hamilton',-163.188,117.08,-163.188,134.378],
+ ['Hamilton from Alma to High under San Agus',-163.18,134.467,-91.87,134.467],
+ ['535 Alma office exit',-163,124.171,-161.224,124.171],
+ ['Premier front door',-163,131.978,-161.414,131.978],
+ ['San Agus double doors',-125.117,134.939,-125.117,132.819],
+ ['East end of the street terrace',-123.773,134.73,-123.773,135.98],
  ['Alma at the Vandervoort twins',-163.08,87.121,-163.08,118.17],
  ['Patagonia inset front door',-164,95.24,-159.476,95.24],
  ['Patagonia south door',-163,101.627,-159.567,101.627],

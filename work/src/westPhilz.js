@@ -138,7 +138,9 @@ function parasol(p,l){
   const a=i*pi*2/n,b=(i+1)*pi*2/n
   const u=[cos(a)*r,h-.461,sin(a)*r],v=[cos(b)*r,h-.461,sin(b)*r]
   p.b.tri(p.p(0,h,0),p.p(...v),p.p(...u),i%2?yellow:0xfcc33c,M.FABRIC)
-  p.b.tri(p.p(0,h-.007,0),p.p(...u),p.p(...v),0xf1af28,M.FABRIC)
+  const underside=([x,y,z])=>p.p(x,y-.012,z)
+  p.b.tri(p.p(0,h-.012,0),underside(u),underside(v),0xf1af28,M.FABRIC)
+  p.b.quad(underside(u),underside(v),p.p(...v),p.p(...u),0xe7a624,M.FABRIC)
   if(l){
    p.pipe([0,h-.046,0],u,.014,wood,M.PLANK,.012,5)
    p.pipe([0,h-.677,0],[u[0]*.591,h-.306,u[2]*.591],.011,wood,M.PLANK,.012,5)

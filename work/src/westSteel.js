@@ -364,6 +364,7 @@ const shadeColor=0x464344,ice=0xe2e1d9,band=0xafaeb0
 function sideAwning(q,x,w,t,l,s=.819){
  let v=q.sub(x,.114)
  v.b.quad(v.p(-w/2,t-.619,s),v.p(w/2,t-.619,s),v.p(w/2,t+.119,.052),v.p(-w/2,t+.119,.052),shadeColor,M.FABRIC)
+ v.b.quad(v.p(-w/2,t+.105,.052),v.p(w/2,t+.105,.052),v.p(w/2,t-.633,s),v.p(-w/2,t-.633,s),0x373538,M.FABRIC)
  v.box(0,t-.622,s,w+.04,.063,.063,cut,M.METAL)
  v.box(0,t+.117,.073,w+.089,.046,.093,cut,M.METAL)
  if(l)for(let d of [-1,1]){
