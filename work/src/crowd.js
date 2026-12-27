@@ -1,5 +1,6 @@
 import {outdoor205} from './confections.js'
 import {at165} from './high165.js'
+import {fountainPeople} from './fountain.js'
 import {people150} from './university150.js'
 import {guests151} from './rotunda.js'
 import {queue170} from './yummy.js'
@@ -25,7 +26,7 @@ import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {noodleSeats} from './university326.js'
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -170,6 +171,8 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(566)
+  fountainPeople((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing,coffee,stool][p],k))
   this.r=rng(151)
   guests151((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,looking,browsing,coffee][p],k))
   this.r=rng(165)

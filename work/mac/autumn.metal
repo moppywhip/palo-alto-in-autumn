@@ -58,7 +58,7 @@ inline bool leaf(int m){return m>=25&&m<=32;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95;}
+inline bool reflectant(int m){return m==16||m==19||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -390,6 +390,43 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==96){
+  // Twelve-inch linoleum squares, razor-thin seams and scuffed wax.
+  float2 u=p.xz/.3048f;
+  float2 dp=max(.00005f,fwidth(u));
+  float fade=1-smoothstep(.32f,1.27f,max(dp.x,dp.y));
+  float2 id=floor(u);
+  float2 s=fract(u)-.5f;
+  float2 edge=.5f-abs(s);
+  float wear=noise(p.xz*float2(19,71));
+  float dark=abs(fmod(id.x+id.y,2.f));
+  float grain=hash(floor(p.xz*201.f));
+  float3 tile=mix(float3(.968f,.931f,.856f),float3(.163f,.164f,.162f),dark);
+  tile*=.962f+.061f*hash(id)+.061f*(wear-.5f)+.06f*(grain-.5f)*saturate(.018f/max(dp.x,dp.y));
+  float2 joint=1.-smoothstep(.0026f-dp*.52f,.0026f+dp*.52f,edge);
+  tile=mix(tile,float3(.287f,.253f,.233f),max(joint.x,joint.y));
+  base*=mix(float3(.56f,.548f,.517f),tile,fade);
+  float2 bevel=sign(s)*.078f*(1.f-smoothstep(.002f,.018f+dp,edge))*saturate(.014f/dp);
+  n=normalize(n+float3(bevel.x,0,bevel.y));
+ }else if(m==97){
+  float2 q=abs(n.y)>.61f?p.xz:float2(dot(p.xz,n.zx*float2(1,-1)),p.y);
+  float2 fw=max(.00005f,fwidth(q));
+  float whorl=noise(q*float2(35,5));
+  float fine=hash(floor(q*303.f));
+  base*=.965f+whorl*.065f+.079f*(fine-.5f)*saturate(.0026f/max(fw.x,fw.y));
+ }else if(m==98){
+  // Pressed tin ceiling divided into two-foot coffers.
+  float2 uv=p.xz/.6096f;
+  float2 d=fwidth(uv);
+  float2 s=fract(uv)-.5f;
+  float box=max(abs(s.x),abs(s.y)),r=length(s);
+  float arc=length(abs(s)-.302f);
+  float fade=1.f-smoothstep(.009f,.063f,max(d.x,d.y));
+  float rim=exp(-abs(box-.472f)*100.f)+exp(-abs(box-.387f)*73.f);
+  float ring=exp(-abs(r-.307f)*79.f)+exp(-abs(arc-.062f)*71.f)+exp(-abs(r-.093f)*102.f);
+  float petals=exp(-abs(r-.203f-.043f*cos(8.f*atan2(s.x,s.y)))*95.f);
+  base*=.98f+.034f*hash(floor(uv))-(rim*.18f+ring*.148f+petals*.142f)*fade;
+  n=normalize(n+float3(s.x,0,s.y)*(ring-rim+petals)*.43f*fade);
  }else if(m==95){
   // Burnished concrete with translucent layers of ochre stain.
   float2 v=p.xz;
@@ -661,7 +698,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float3 cove=float3(1.21f,.96f,.617f)*wash;
   float3 down=float3(.972f,.88f,.781f)*(.136f+.417f*spot)*saturate(.227f+dot(source,n));
   float3 bar=float3(.29f,.314f,.371f)*smoothstep(.44f,1.49f,x)*saturate(.41f+n.y*.56f-n.x*.72f);
-  float gloss=(m==19?.397f:m==17?.304f:m==94||m==80?.149f:.036f);
+  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==97||m==80?.149f:.036f);
   float spec=pow(saturate(dot(n,normalize(source+eye))),38.f);
   ambient+=ao*(cove+down+bar+float3(.059f,.044f,.042f))+float3(1.f,.94f,.87f)*gloss*spec;
  }
@@ -704,7 +741,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float apron=max(smoothstep(14.97f,15.331f,-p.x),smoothstep(16.029f,16.424f,-p.z));
    float room=max(apron,1.f-smoothstep(2.46f,2.673f,rad));
    ambient+=(diffuse+down*(.706f+.323f*soffit)+float3(.303,.219,.126)*smoothstep(13.871f,16.103f,-p.x)*k)*ao*(.704f*room);
-   float gloss=(m==94||m==80||m==17||m==19)?.225f:.011f;
+   float gloss=(m==94||m==96||m==97||m==80||m==17||m==19)?.225f:.011f;
    ambient+=float3(1.31f,.96f,.689f)*pow(saturate(dot(n,normalize(toLight+eye))),39.f)*gloss;
   }
  }
@@ -849,6 +886,8 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
+ if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
+ if(m==97)return mix(rgb,reflection,.033f+.112f*fresnel)+sun*.282f;
  if(m==95)return mix(rgb,reflection,.043f+.08f*fresnel)+sun*.074f;
  if(m==94)return mix(rgb,reflection,.039f+.107f*fresnel)+sun*.059f;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
@@ -897,7 +936,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95)){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;

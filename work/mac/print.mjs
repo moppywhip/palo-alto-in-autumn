@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
+import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
@@ -36,6 +37,7 @@ for(let cell of world.blocks.values()){
  if(Math.abs(cell.x)>950||cell.z< -485||cell.z>1635)continue
  for(let lev of [2,1,0]){
   let b=world.emit(cell,lev)
+  checkCell(cell,b)
   tot+=b.vi*28+b.ii*4
   if(lev===2&&b.vi&&Math.abs(cell.x-176)<377+cell.extra&&Math.abs(cell.z-16)<217+cell.extra){
    await send(new Uint32Array([b.vi,b.ii]))
@@ -54,7 +56,10 @@ for(let q of A){
  q.x=row.x;q.y=row.y;row.x+=q.w+12
 }
 let atlas=Object.create(null),height=Math.ceil(cursor/64)*64
-const factor=Math.min(2,Math.max(1,Math.floor(8600/height)))
+// Fit on the 2D Metal texture without halving every letter if one row
+// tips us over the budget. Both dimensions are multiples of 64 here.
+const factor=Math.min(2,Math.floor(16*Math.min(12600/size,15872/height,Math.sqrt(106e6/(size*height))))/16)
+if(factor<1)throw Error('Divide sign atlas before adding more labels')
 let canvas=createCanvas(size*factor,height*factor),c=canvas.getContext('2d')
 c.scale(factor,factor)
 for(let {x,y,w,h,id,draw}of A){

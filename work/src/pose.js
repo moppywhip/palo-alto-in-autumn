@@ -3,7 +3,7 @@
 import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=512
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -61,7 +61,7 @@ function limb(out,k,H,A,d,rot){
  put(out,k+24,[0,.083,tz],u,v,w,rot,d*.037)
 }
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1){
- let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal
+ let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
  let yaw=bike?.042*q:run*.119*q+.039*sin(phase+time*.707)*(1-run)
@@ -108,6 +108,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   x=mix(idle,x,run);y=mix(.083,y,run);r*=run
   let z=az+d*(.041-.061*run)
   if(sit){x=.427+d*.072*cos(phase);y=.085;z=az*1.477}
+  if(action===stool){x=.314+d*.068*sin(phase);y=-.004;z=az*1.233}
   if(bike){
    let a=t+j*pi
    const u=-.039+.165*cos(a),v=.308-.165*sin(a)

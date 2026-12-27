@@ -1,4 +1,5 @@
 import {walls165} from './high165.js'
+import {creameryWalls} from './fountain.js'
 import {walls150} from './university150.js'
 import {walls151,patioLevel} from './high.js'
 import {walls170} from './yummy.js'
@@ -55,6 +56,7 @@ export class Grounds{
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
    if(id===59624){walls165(this);continue}
+   if(id===59677){creameryWalls(this);continue}
    if(id===51644){walls150(this);continue}
    if(id===59623){walls151(this);continue}
    if(id===59685){walls170(this);continue}
