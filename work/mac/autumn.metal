@@ -293,6 +293,30 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float3 tilt=(dfdx(bump)*r1+dfdy(bump)*r2)*(sign(det)*.0054f/max(1e-8f,abs(det)));
   n=normalize(n-clamp(tilt,-.42f,.42f));
   base*=(1.f+(vertical?.432f:.595f)*fade*chips)*(.41f+.737f*gn);
+ }else if(m==86){
+  // A 2:1 brick is two cells along the local x or z axis. The start
+  // of each run moves one cell with each row. Paired cells share firing.
+  float2 q=p.xz/.107f;
+  float2 cell=floor(q),t=fract(q),fw=max(float2(.0003f),fwidth(q));
+  float s=fract((cell.x+cell.y)*.25f)*4.f;
+  bool vertical=s>=2.f;
+  float offset=vertical?s-2.f:s;
+  t=vertical?t.yx:t;
+  t.x+=offset;
+  float2 edge=float2(1.f,.5f)-abs(t-float2(1.f,.5f));
+  float2 d=(vertical?fw.yx:fw)*.588f;
+  float2 seam=1.f-smoothstep(.021f-d,.027f+d,edge);
+  float mot=max(seam.x,seam.y);
+  float v=hash(cell-(vertical?float2(0,offset):float2(offset,0)));
+  float density=noise(p.xz*87.f)*.234f+.317f*v+.77f;
+  float fade=1.f-smoothstep(.6f,1.59f,max(fw.x,fw.y));
+  float3 pigment=base*float3(.98f+v*.059f,.877f+v*.196f,.928f+v*.197f)*density;
+  float3 grout=float3(.617f,.546f,.476f);
+  float wear=hash(floor(p.xz*269.f));
+  base=mix(base*1.036f,mix(pigment,grout,mot),fade)*(.934f+.133f*wear);
+  float2 bevel=(1.f-smoothstep(.011f,.052f+d,abs(edge-.044f)))*.139f*fade;
+  bevel*=sign(t-float2(1.f,.5f))*saturate(.069f/d);
+  n=normalize(n+float3(vertical?bevel.y:bevel.x,0,vertical?bevel.x:bevel.y));
  }else if(m==85){
   // Fine exposed aggregate and parallel broom marks on the curb ramps.
   // The joints are modelled. Do not repeat the sidewalk texture on each tile.

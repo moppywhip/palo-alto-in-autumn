@@ -111,6 +111,13 @@ def bake(d):
         q=LineString(np.asarray(c).reshape(-1,2))
         if not sh.intersects(channels,q):continue
         cutcurb[str(i)]=[flatten(g.coords) for g in parts(q.difference(channels),'LineString')if g.length>.018]
+    # Terracotta herringbone on the approach to the open porch at 201.
+    # The cladding on the front columns stops inside this patch.
+    plaza=Polygon([(5.124,-23.7),(9.171,-23.7),(9.171,-11.446),(24.378,-11.446),(24.378,-7.412),(19.133,-6.225),(10.175,-5.98),(5.124,-8.2)])
+    d['porch201']=[]
+    for p in parts(sidewalk.intersection(plaza).difference(mask),'Polygon'):
+        p=orient(p,-1)
+        d['porch201'].append([flatten(list(p.exterior.coords)[:-1])]+[flatten(list(h.coords)[:-1]) for h in p.interiors])
     d['ramps']=ramps
     d['cutwalk']=cutwalk
     d['cutcurb']=cutcurb

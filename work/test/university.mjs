@@ -1,3 +1,4 @@
+import {at201} from '../src/university201.js'
 import {in271} from '../src/union271.js'
 import {in281} from '../src/university281.js'
 import {readFileSync} from 'node:fs'
@@ -56,7 +57,7 @@ assert.deepEqual(errors,[])
 setPrinter(()=>[0,0,1,1])
 let b=new Batch(8000),panes=0,tested=0
 for(let r of data.b){
- let id=r[0],d=plazaRow[id]||[1011,59643,59644,51643,66860,66862,66861,59672,59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
+ let id=r[0],d=plazaRow[id]||[1001,1011,59643,59644,51643,66860,66862,66861,59672,59673,59674,59675,900355,59387,59388,59389,59390,59386,64450,59637,59383,59385,59401,59404,1012].includes(id)
  if(!theatreRow[id]&&!d)continue
  for(let l=0;l<=2;l++){
   b.vi=b.ii=0
@@ -95,6 +96,6 @@ for(let r of data.b){
 console.log(tested,'buildings at three detail levels with',panes,'distinct shop panes')
 assert(tested>=8&&panes>=20)
 for(let person of w.life.crowd.patrons){
- assert(in271(person.x,person.z)||in281(person.x,person.z)||g.inside(person.x,person.z)||bevri(person.x,person.z)||khazana(person.x,person.z),'standing outside shop at '+[person.x,person.z])
+ assert(at201(person.x,person.z)>=0||in271(person.x,person.z)||in281(person.x,person.z)||g.inside(person.x,person.z)||bevri(person.x,person.z)||khazana(person.x,person.z),'standing outside shop at '+[person.x,person.z])
 }
 console.log(w.life.crowd.patrons.length,'indoor placements verified')

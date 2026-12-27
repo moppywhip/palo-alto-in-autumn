@@ -1,3 +1,5 @@
+import {outdoor205} from './confections.js'
+import {guests201} from './university201.js'
 import {curbSeats} from './patios271.js'
 import {unionGuests} from './union271.js'
 import {lunch261,oren} from './university261.js'
@@ -56,6 +58,12 @@ export class Crowd{
    this.static.push({...this.design(act,k),x,y,z,a})
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
+  const seed205=this.r
+  this.r=rng(205)
+  outdoor205(null,(q,j)=>{
+   for(let d of [-1,1])if(j||d===1)dine(q.sub(0,d*.632,d===1?pi:0),j?d===1?25:29:32)
+  })
+  this.r=seed205
   plazaTables(null,(f,k,plan)=>{
    if(!k&&r()>.49)return
    for(let [chair] of plan)if(r()<.841)dine(chair)
@@ -136,6 +144,14 @@ export class Crowd{
    const q=f.sub(x,z,a)
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
+  const seed=this.r
+  this.r=rng(2012026)
+  guests201((q,x,z,yaw,m,k,scale,c)=>{
+   at(q,x,z,yaw,[seated,looking,talk,phone,browsing][m],k,scale)
+   const v=this.patrons[this.patrons.length-1]
+   if(c)v.c=c
+  })
+  this.r=seed
   unionGuests((q,k)=>at(q,0,0,pi/2,seated,k),(f,x,z,a,k)=>at(f,x,z,a,looking,k))
   lunch261(null,null,(q,j,s)=>{if(j!==2&&!(j===4&&s===-1)&&j!==6)at(q,0,0,pi/2,seated,[[25,31],[32,30],[],[21,27],[26,24],[29,33]][j][s>0?1:0])})
   at(oren(null,.16),3.022,-4.981,-1.76,talk,30)

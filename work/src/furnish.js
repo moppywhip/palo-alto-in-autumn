@@ -244,6 +244,7 @@ export function furniturePlan(world,insert){
   if(x<-602||x>915||z<-385||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
+  if(name==='parking'&&x>5.5&&x<8.81&&z<0&&z>-18.132)return false
   if(railZone(x,z,1.17)||platformGrade(x,z))return false
   let [fn,w,d]=furniture[name]
   if(nav.acrossLanding(x,z,max(w,d)*.563))return false
@@ -275,15 +276,14 @@ export function furniturePlan(world,insert){
   [303.281,-8.243,'lamp',0,6],[290.453,-8.221,'lamp',0,7],
   [150.189,7.87,'lamp',0,6],[20.39,7.829,'lamp',0,6],[-20.74,-8.223,'lamp',0,5],
   [40,-8.696,'lamp',0,5],[45.95,-8.717,'parking',.44,1],[31.79,-8.862,'lamp',0,2],
-  [66.58,-8.706,'waste_basket'],[69.82,-8.68,'lamp',0,1],[12.7,-8.665,'hydrant'],
+  [66.58,-8.706,'waste_basket'],[69.82,-8.68,'lamp',0,1],[7.862,-8.326,'hydrant',1.47],
   [53.497,-8.489,'bicycle_parking',0,5],[55.45,-8.573,'bicycle_parking',0,3],
   [57.476,-8.697,'bicycle_parking',0,2],[59.675,-8.636,'bicycle_parking',0,0],
   [49.456,-8.846,'planter',0,1],[61.582,-8.641,'planter',0,2],
   [40.874,8.771,'paper',0,0],[39.976,8.771,'paper',0,1],[51.922,8.918,'lamp',0,0],
   [32.583,8.999,'flower',0,2],[63.754,8.783,'lamp',0,1],[74.913,8.721,'hydrant'],
-  [23.331,-8.97,'cafe',0,1],[20.338,-8.932,'cafe',0,5],[29.138,-8.746,'waste_basket'],
-  [10.031,-9.137,'paper',0,0],[10.761,-9.139,'paper',0,1],[11.486,-9.147,'paper',0,2],
-  [28.988,-10.801,'bistro',-1.189,2],[22.955,-10.703,'bistro',.71,1],
+  [29.138,-8.746,'waste_basket'],[21.716,-7.992,'lamp',0,6],[22.06,-8.111,'parking',.36,0],
+  [28.988,-10.801,'bistro',-1.189,2],[24.318,-8.874,'bistro',-.145,1],
   [62.731,-10.622,'flower',.68,3],[70.019,-10.626,'bistro',-.862,2],
   [79.772,18.11,'lamp',-pi/2,0],[91.61,19.474,'lamp',pi/2,1],
   [-12.51,-8.78,'bicycle_parking',0,0],[-15.14,-8.78,'bicycle_parking',0,2],

@@ -1,6 +1,7 @@
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {portals,passageAt,isOver} from './under.js'
 import {limits} from './grounding.js'
+import {at201} from './university201.js'
 import {in271} from './union271.js'
 import {in281} from './university281.js'
 import {bevri,khazana} from './restaurants.js'
@@ -225,7 +226,10 @@ export class Paths{
    [225.53,-22.25,65,99,96*65+16], // 335
    [233.25,-26.75,132,135,132*132+60], // 339
    [138.545,-36.5,187,218,211*187+93], // 281
-   [130.93,-29.75,66,161,157*66+32] // 271
+   [130.93,-29.75,66,161,157*66+32], // 271
+   [7.63,-24,79,113,95*79+23], // 201
+   [16.75,-24,31,113,109*31+8], // 203
+   [20.25,-24,35,113,108*35+8] // 205
   ][room]
   const step=.125,size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
@@ -305,7 +309,8 @@ export class Paths{
    }
   }
   nodes.push(end)
-  const room=inStore(...start)?0:bevri(...start)?1:khazana(...start)?2:in281(...start)?3:in271(...start)?4:-1
+  const near=at201(...start)
+  const room=near>=0?5+near:inStore(...start)?0:bevri(...start)?1:khazana(...start)?2:in281(...start)?3:in271(...start)?4:-1
   let line=room<0?[start]:this.fromStore(start,room)
   if(!line)return null
   for(let j=0;j<nodes.length;j++){

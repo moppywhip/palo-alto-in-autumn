@@ -1,3 +1,4 @@
+import {araki201} from './university201.js'
 // Individual elevations of the first block east of Emerson. The 2018
 // historic evaluation of 233/235 also documents the film archive at 227.
 import {Frame,segment} from './mesh.js'
@@ -145,7 +146,7 @@ function mills(b,rec,l){
  r.front(0,1.512,.047,1.994,2.731,0x302b25,M.PLANK)
  door(r,0,.061,1.309,2.817,paper,l,'',false,23,true,.648)
 }
-export const theatreRow={1001:araki,1002:storefront219,1004:archive,1005:mills}
+export const theatreRow={1001:araki201,1002:storefront219,1004:archive,1005:mills}
 // The long frameless window at 219 and the much narrower restaurant at
 // 209 share a single 75-foot parcel. 219 is between tenancies in this scene.
 function storefront219(b,rec,l){
@@ -243,106 +244,4 @@ function storefront219(b,rec,l){
   if(l===2)for(let k=-3;k<=3;k++)v.front(k*.122,.798,.019,.019,.627,iron)
   if(l)v.pole(0,.091,.571,.436,.167,0x974432,M.STUCCO,.182,14)
  }
-}
-function araki(b,rec,l){
- shell(b,rec,l,0xddc8a9,M.STUCCO,'NW')
- let s=new Frame(b,12.08,-11.48),w=5.84
- const charcoal=0x352e2b,linen=0xe8ded0,walnut=0x814929
- s.box(0,4.663,-.057,w,3.226,.195,0xe1c69f,M.STUCCO)
- let e=new Frame(b,9.16,-18.91,pi/2)
- e.front(0,3.15,-.019,14.881,6.3,0xe1c69f,M.STUCCO)
- for(let q of [s,e]){
-  let width=q===s?w:14.88
-  course(q,0,5.852,.007,width,plaster,[[0,.115,.083,.83],[.213,.344,.069],[.393,.112,.168,1.04]])
-  q.box(0,3.621,.021,width,.932,.136,charcoal,M.PLANK)
- }
- for(let u of [-2.796,2.742])s.box(u,1.576,-.036,.367,3.137,.341,charcoal,M.PLANK)
- let q=reveal(s,0,w-.547,.161,3.227,.774,walnut,M.PLANK)
- pane(s,.747,3.603,.516,3.119,3,charcoal,57,l,-.033,2.598,.074)
- door(q,-1.821,0,1.426,3.13,walnut,l,201,false,57,false,.518)
- s.box(.746,.338,0,3.817,.393,.138,charcoal,M.PLANK)
- s.front(0,3.826,.102,5.825,1.389,0x252322,M.METAL)
- sign(s,.25,4.02,.197,3.211,.611,'ARAKI',paper,'Fraunces',431,24,true,true)
- sign(s,.25,3.433,.197,1.866,.209,'S U S H I',0xdbb694,'Sans',540,20)
- s.disk(-1.933,3.938,.188,.337,.337,0xb13227)
- sign(s,-1.93,3.94,.201,.427,.398,'A',0xffe6ac,'Fraunces',652,2)
- for(let x of [-2.103,-.649,.919,2.237])barnLamp(s,x,4.787,.026,l)
- if(l){
-  for(let j=0;j<4;j++){
-   let x=-2.37+j*.362
-   s.box(x,2.665,-.07,.345,.705,.014,0x293341,M.FABRIC)
-   s.disk(x,2.647,-.054,.087,.097,0xebd4a4)
-  }
-  for(let j=0;j<32;j++)s.box(-1+j*.114,.694,.058,.041,.899,.055,walnut,M.PLANK)
-  smallPrint(s,1.824,.046,.573,.774,1.473,'Sushi',charcoal,[0xfce3c0,0x502e22],l)
- }
- for(let i=0;i<4;i++){
-  let x=-5.716+i*3.456
-  e.box(x,.564,.026,3.269,.845,.198,charcoal,M.PLANK)
-  pane(e,x,3.052,1.008,3.136,3,charcoal,57,l,.035,2.656,.065)
-  if(l){
-   let j=0
-   for(;j<15;j++)e.box(x-1.466+j*.207,1.216,.128,.046,.563,.046,walnut,M.PLANK)
-   if(i)shade(e,x,3.59,3.373,.081,.735,0x252829,l,'','Sans',0,.426,.174)
-  }
- }
- sign(e,-5.025,3.636,.152,3.742,.504,'ARAKI SUSHI',paper,'Fraunces',370,12)
- e.box(6.881,1.69,.067,.788,3.103,.191,0xb2a58f,M.STONE)
- blade(e,-6.621,3.538,.142,1.278,.846,.846,0x982420,'Araki',paper,l,'Fraunces',false,true)
- scoop(b,l)
- oklava(b,l)
-}
-function scoop(b,l){
- let q=new Frame(b,17.021,-11.48)
- q.box(0,4.623,0,4.038,3.313,.051,0xe3cea9,M.STUCCO)
- for(let x of [-1.88,1.91])q.box(x,1.562,0,.262,3.115,.196,plaster,M.STUCCO)
- course(q,0,5.852,.007,4.053,plaster,[[0,.115,.083,.83],[.213,.344,.069],[.393,.112,.168]])
- let sky=0x4bbeb7,ink=0x43291e
- let r=reveal(q,0,3.51,.155,3.08,.443,plaster,M.STONE)
- pane(q,-.688,2.008,.5,2.996,2,paper,54,l,-.058,2.492,.068)
- door(r,1.008,.061,1.343,2.979,sky,l,203,false,54)
- q.box(-.736,.332,0,2.149,.337,.149,sky,M.STUCCO)
- q.box(0,3.747,.074,3.919,1.137,.201,paper,M.STUCCO)
- q.box(0,3.081,.087,3.939,.248,.241,sky,M.METAL)
- if(l)for(let j=0;j<23;j++)for(let k=0;k<2;k++)q.front(-1.866+j*.17,3.006+k*.118,.211,.172,.119,(j+k)%2?paper:iron)
- let logo=pic('scoop-flavor',396,163,(c,w,h)=>{
-  textFit(c,'Scoop',191,66,304,109,'Script',400,'#449f9a',0)
-  textFit(c,'MICROCREAMERY',194,135,285,24,'Sans',823,'#44281c',16)
-  for(let j=0;j<4;j++){c.fillStyle=['#a44c46','#d39940','#48938a','#ed7c74'][j];c.beginPath();c.arc(322+j*13,37-13*(j%2),4.9,0,TAU);c.fill()}
- })
- q.front(0,3.735,.181,3.071,1.172,0xffffff,M.LIT,logo)
- if(l){
-  q.box(-.692,.744,.029,1.996,.367,.037,0x33766c)
-  sign(q,-.688,.745,.055,1.786,.203,'MADE HERE DAILY',paper,'Narrow',691,9)
-  let n=q.sub(-1.189,0)
-  n.disk(0,1.779,.013,.243,.241,0xff8376,M.STUCCO)
-  n.disk(.167,1.901,.015,.15,.141,0xe9c68e,M.STUCCO)
-  n.b.tri(n.p(0,1.164,.03),n.p(.223,1.7,.03),n.p(-.234,1.698,.03),0xf4ae5a,M.PLANK)
-  smallPrint(q,-.146,.055,.479,.698,1.719,'Flavors',ink,[0x332d28,0xf6ebc3],l)
- }
-}
-function oklava(b,l){
- let q=new Frame(b,21.721,-11.478),c=0x2d302d
- q.box(0,4.723,-.029,5.366,3.121,.111,0xe0c69f,M.STUCCO)
- course(q,0,5.852,.007,5.366,plaster,[[0,.115,.083,.83],[.213,.344,.069],[.393,.112,.168]])
- for(let x of [-2.492,2.487])q.box(x,1.639,0,.383,3.304,.185,0xcbbb9e,M.STONE)
- let r=reveal(q,0,4.627,.159,3.275,.395,c,M.PLANK)
- pane(q,.66,3.167,.325,3.246,2,c,51,l,-.024,2.671,.052)
- door(r,-1.603,.043,1.266,3.201,c,l,205,false,51,true)
- q.box(.637,.253,.036,3.368,.169,.111,c,M.METAL)
- shade(q,0,3.664,5.326,.068,1.47,0x242824,l,'Oklava','Fraunces',0xeae0ca,.478,.338)
- let v=q.sub(1.695,.028)
- v.disk(0,1.96,.011,.288,.296,0xf2d4a1)
- sign(v,0,1.969,.03,.561,.148,'Oklava',0x674029,'Fraunces',677,1)
- sign(q,-.581,4.221,.11,2.992,.812,'Oklava',0x342623,'Fraunces',733,1,false,true)
- sign(q,1.448,4.109,.114,1.009,.341,'CAFÉ',0x5b3d2f,'Sans',513,7)
- if(!l)return
- for(let x of [-1.623,1.202])barnLamp(q,x,4.793,.025,l)
- q.box(.607,.76,.006,3.002,.184,.22,0x895936,M.PLANK)
- for(let i=0;i<13;i++){
-  let x=-.683+i*.216
-  q.box(x,.907,.023,.184,.108,.114,[0xf2b448,0xd09a36,0xbb722c][i%3])
-  q.box(x,.961,.035,.136,.031,.091,0xeed292)
- }
- smallPrint(q,-.288,.127,.448,.609,1.634,'Baklava',jamb,[0xf2e7d3,0x59412e],l)
 }
