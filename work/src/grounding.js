@@ -1,3 +1,6 @@
+import {stationGaps} from './stationPlan.js'
+import {pathLevel,installWalls} from './pathPaving.js'
+import {nearTrail,embPathName} from './trackWalk.js'
 import {commerce,commerceWalls,commerceHeight} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
 import {thaiWalls} from './thaiphoon.js'
@@ -55,6 +58,7 @@ import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
 import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost} from './track.js'
 import {circleFurniture} from './almacircle.js'
+import {subwayBarriers} from './subway.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
 import {emersonDisplayWalls} from './emersonMarket.js'
@@ -178,18 +182,25 @@ export class Grounds{
   for(let portal of portals){
    for(let d of [-1,1]){
     let t=d*10.44
-    const l=portal.at(portal.west,t),r=portal.at(-163.09,t)
+    const l=portal.at(portal.west,t),r=portal.at(portal.east,t)
     const point=u=>portal.pos(u,t)
     this.wall(...point(1.8),...point(l),.183)
-    this.wall(...point(l),...point(r),.19,-1)
+    let u=l
+    if(portal.z===0)for(let [a,b] of stationGaps()){
+     this.wall(...point(u),...point(portal.at(a,t)),.159,-1)
+     u=portal.at(b,t)
+    }
+    this.wall(...point(u),...point(r),.159,-1)
     this.wall(...point(r),...point(portal.wallEnd),.183)
    }
-   for(let x of [portal.west,-163.09])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
+   for(let x of [portal.west,portal.east])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
   }
   if(this.stream)crossingWalls(this)
   // The track fence opens at the Palo Alto Avenue and Churchill crossings.
   circleFurniture(this)
+  subwayBarriers(this)
   railWalls(this)
+  installWalls(this)
   if(this.stream)for(let d of [-1,1])this.disc(...gatePost(d),.25,1)
   aprons(this,(x,z,r,k)=>index(this.landings,x-r,z-r,x+r,z+r,k))
  }
@@ -246,6 +257,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
   const group=this.layers.get(hash(x,z))||empty
   for(let i=group.length-1;i>=0;i--){
@@ -267,6 +279,7 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
@@ -298,6 +311,7 @@ export class Grounds{
    if(cross!=null)return cross
   }
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
+  if(p.x< -165&&p.x> -777){const v=pathLevel(p.x,p.z);if(v)return v.y}
   const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??commerceHeight(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
@@ -322,6 +336,7 @@ export class Grounds{
   }
   if(z< -298&&z> -593&&x> -297&&x< -217)return 'El Camino Park'
   if(p.cut)return p.cut.street
+  if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
   if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'
@@ -425,7 +440,8 @@ export function district(x,z){
   if(x<camino)return z<-130?'Stanford Shopping Center':'Stanford'
   if(z>=embarcadero&&x< -198&&z<1404)return 'Paly'
   if(z>1404&&x< -198)return 'Southgate'
-  if(x> -244&&z> -191&&z<167)return 'Caltrain'
+  if(x> -244&&z> -191&&z<167||railZone(x,z,3.614))return 'Caltrain'
+  if(x> -337&&x< -244&&z> -144&&z<56)return 'University Circle'
   if(x> -203&&Math.abs(z-embarcadero)>18)return 'Alma Street'
   return 'El Camino Real'
  }

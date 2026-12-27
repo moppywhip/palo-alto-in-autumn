@@ -1,7 +1,8 @@
 // The paired track centrelines use observed points from the OSM Peninsula
 // Subdivision ways. Stations, rail vehicles and collision query this same curve.
+import {westJoin,eastJoin} from './stationPlan.js'
 import {Frame,segment,up} from './mesh.js'
-import {M,abs,min,max,mix,clamp,hypot,pi,atan2,rail} from './palette.js'
+import {M,abs,min,max,mix,clamp,hypot,pi,atan2,rail,smooth,cos,sin,round} from './palette.js'
 const north=[[-687.4,-192.08],[-614.97,-191.99],[-602.66,-192.35],[-595.51,-191.99],[-561.78,-192.77],[-520.72,-193.99],[-443.45,-198.72],[-413.82,-200.92],[-370.42,-204.01],[-326.16,-206.72],[-271.7,-209.49],[-231.01,-210.14],[-181.69,-210.94],[-125.82,-210.92],[-81.24,-210.91],[0.08,-210.85],[171.06,-210.96],[235.88,-209.9],[303.09,-206.29],[391.2,-200.81],[458.71,-196.71],[507.3,-193.77],[554.25,-192.82],[616.36,-191.8],[703.39,-192.14],[814.02,-192.56],[871.12,-192.6],[890.73,-192.04],[1810,-192.07]]
 const south=[[-687.38,-196.13],[-618.18,-195.95],[-606.85,-196.3],[-599.88,-196.13],[-523.44,-199.91],[-443.67,-207.08],[-415.12,-209.79],[-372.64,-213.73],[-327.63,-217.54],[-270.83,-220.96],[-231.13,-221.56],[-181.13,-222.31],[-125.65,-222.32],[-80.87,-222.32],[0.27,-222.63],[67.54,-222.55],[171.36,-222.42],[236.3,-220.93],[303.73,-216.46],[392.19,-209.26],[458.81,-204.03],[507.32,-200.13],[563.19,-197.93],[615.85,-196.19],[703.37,-196.14],[814,-196.08],[871.17,-196.05],[888.08,-196.06],[1810,-196.13]]
 function measuredX(z,d){
@@ -30,15 +31,27 @@ export function trackX(z,d){
  const p=lines[d===1?1:0],a=clamp(.25*z+192,0,p.length-1.001),i=Math.floor(a)
  return mix(p[i],p[i+1],a-i)
 }
+// The two rail lines run on fill here. Relative to the arterial on
+// the east the rails sit about 2.3 m higher at Homer. Keep the station
+// straight and the crest level across the two pairs of light wells.
+export const railRise=z=>z<=157||z>=682?0:2.236*smooth(157,381,z)*smooth(682,452,z)
 export const trackCenter=z=>(trackX(z,-1)+trackX(z,1))*.5
 export const platform=z=>z>=-144&&z<84
 export const border=(z,d)=>trackX(z,d)-d*(platform(z)?1.971:2.34)
 export const railZone=(x,z,extra=0)=>x<-180&&x>-251&&x>border(z,1)-extra&&x<border(z,-1)+extra
+function platformLip(z,d){
+ if(d===1){
+  if(z< -53.068)return -226.969
+  if(z>=55.262)return -228.746
+  return westJoin
+ }
+ return eastJoin
+}
 export const platformGrade=(x,z)=>{
  if(!platform(z)||x>=-200||x<=-234)return 0
  for(let d of [-1,1]){
   let gap=d*(trackX(z,d)-x)
-  if(gap>1.706&&gap<(d===1?10.712:7.882))return .458
+  if(gap>1.706&&d*(x-platformLip(z,d))>=0)return .455
  }
  return 0
 }
@@ -92,7 +105,7 @@ export function railWalls(g){
  for(let z=-1020;z<1660;z+=36){
   if(z>=1394&&z<=1416||z>=-620&&z<=-579||z>=-721&&z<=-681)continue
   for(let d of [-1,1]){
-   const off=d===1?(platform(z)?3.747:3.254):(platform(z)?3.619:3.275)
+   const off=z>366&&z<462?2.055:d===1?(platform(z)?3.747:3.254):(platform(z)?3.619:3.275)
    g.disc(trackX(z,d)-off*d,z,.323,1)
   }
  }
@@ -105,17 +118,44 @@ export function railWalls(g){
  }
 }
 const steel=0x77695a,trim=0x46413d,old=0x514537
-function deck(b,z0,z1,l){
- const g=z=>[trackX(z,1),.126,z],h=z=>[trackX(z,-1),.126,z]
- b.quad(g(z0),g(z1),h(z1),h(z0),0x7a7165,M.GRAVEL,up)
- if(platform(z0)){
-  let gate=segment(b,trackCenter(z0),z0,trackCenter(z1),z1)
-  gate.front(0,1.041,0,gate.len,1.833,0x5b5245,M.FENCE,[0,0,3.412,.93])
-  if(l){
-   gate.box(0,1.98,0,gate.len,.037,.046,trim,M.METAL)
-   for(let a of [-.5,0])gate.box(a*gate.len,1.057,0,.089,1.913,.087,trim,M.METAL)
+// Center barrier opposite the depot. The upper band is made of
+// circular medallions welded between two horizontal steel bars.
+function centerFence(b,z0,z1,l){
+ const metal=0x333936
+ const f=segment(b,trackCenter(z0),z0,trackCenter(z1),z1),len=f.len
+ if(l===0){
+  f.front(0,.934,0,len,1.472,metal,M.FENCE,[0,0,len*.52,.808])
+  f.box(0,1.706,0,len,.041,.054,metal,M.METAL)
+  return
+ }
+ const n=Math.max(1,round(len/2.723)),w=len/n
+ for(const [h,H]of [[.26,.04],[1.436,.034],[1.697,.046]])f.box(0,h,0,len,H,.046,metal,M.METAL)
+ for(let j=0;j<n;j++){
+  const a=-len/2+j*w
+  f.box(a,.934,0,.073,1.663,.079,metal,M.METAL)
+  f.box(a,1.778,0,.079,.023,.085,0x454a44,M.METAL)
+  const m=Math.max(1,round((w-.076)/.242)),dx=(w-.076)/m
+  for(let i=0;i<m;i++){
+   const x=a+.038+(i+.5)*dx
+   for(let s of [-.25,.25])f.box(x+s*dx,.847,0,.021,1.159,.023,metal,M.METAL,15)
+   // Single sheet for the face of each hoop. Catch a highlight at
+   // the top and at the inside of the foot as it turns in the sun.
+   const k=l===2?14:9
+   let p=f.p(x+dx*.496,1.565,0),q=f.p(x+dx*.496-.015,1.565,0)
+   for(let h=1;h<=k;h++){
+    const t=2*pi*h/k,c=cos(t),s=sin(t)
+    const u=f.p(x+dx*.496*c,1.565+.119*s,0)
+    const v=f.p(x+(dx*.496-.015)*c,1.565+.104*s,0)
+    b.quad(p,u,v,q,abs(s)>.84?0x424843:metal,M.METAL,[-f.v,0,f.u])
+    p=u;q=v
+   }
   }
  }
+}
+function deck(b,z0,z1,l){
+ const g=z=>[trackX(z,1),.126,z],h=z=>[trackX(z,-1),.126,z]
+ if(z0<408||z1>426)b.quad(g(z0),g(z1),h(z1),h(z0),0x7a7165,M.GRAVEL,up)
+ if(platform(z0))centerFence(b,z0,z1,l)
  for(let d of [-1,1]){
   let x0=trackX(z0,d),x1=trackX(z1,d)
   const f=segment(b,x0,z0,x1,z1),w=f.len+.036
@@ -132,11 +172,15 @@ function deck(b,z0,z1,l){
   }
   for(let y of [6.31,7.25])f.box(0,y,0,w,.022,.025,0x413d35)
   if(on){
-   let s=d===1?8.911:6.08
-   f.box(0,.282,d*(1.81+s/2),w,.34,s,0xb3aa9d,M.CONCRETE)
-   f.flat(0,.456,d*2.177,w,.656,0xe6b438,M.STONE)
-   if(l===2)for(let j=0;j<26;j++)f.flat(-w/2+(j+.5)*w/26,.46,d*2.184,.024,.532,0xf7cd5c)
-  }else if(!crossing&&l&&(z> -687||z< -717)){
+   const a=x0-1.81*d,c=x1-1.81*d
+   const A=platformLip(z0+.001,d),C=platformLip(z1-.001,d)
+   const u=[a,.455,z0],v=[c,.455,z1],o=[A,.455,z0],p=[C,.455,z1]
+   b.quad(u,v,p,o,0xb3aa9d,M.CONCRETE,up,[z0/4.22,a/4.22,z1/4.22,A/4.22])
+   b.quad(u,v,[c,.107,z1],[a,.107,z0],0x897c6f,M.CONCRETE,[d,0,0])
+   b.quad(o,p,[C,.107,z1],[A,.107,z0],0x958c80,M.CONCRETE,[-d,0,0])
+   f.flat(0,.461,d*2.177,w,.656,0xe6b438,M.STONE)
+   if(l===2)for(let j=0;j<26;j++)f.flat(-w/2+(j+.5)*w/26,.465,d*2.184,.024,.532,0xf7cd5c)
+  }else if(!crossing&&l&&(z> -687||z< -717)&&(z<366||z>462)&&(d<0||z<84||z>1398)){
    const off=d*2.336
    f.box(0,.248,off,w,.207,.213,0xa2a093,M.CONCRETE)
    f.front(0,1.298,off,w,1.906,0x666961,M.FENCE,[0,0,w*.512,.756])
@@ -153,7 +197,7 @@ function deck(b,z0,z1,l){
 function catenary(b,z,l){
  if(z>=1394&&z<=1416||z>=-620&&z<=-579||z>=-721&&z<=-681)return
  let left=trackX(z,1),right=trackX(z,-1),wide=platform(z)
- const a=left-(wide?3.747:3.254),k=right+(wide?3.619:3.275)
+ const a=left-(wide?3.747:z>366&&z<462?2.055:3.254),k=right+(wide?3.619:z>366&&z<462?2.061:3.275)
  let q=new Frame(b,(a+k)/2,z)
  q.box(0,8.007,0,k-a+.219,.256,.213,steel,M.METAL)
  for(let s of [-1,1]){
@@ -170,13 +214,17 @@ function catenary(b,z,l){
 export function trackLine(insert){
  for(let z=-1002;z<1660;z+=36){
   const f=(b,t,l)=>{
+   const first=b.vi
    for(let j=0;j<6;j++){
     const a=t-18+j*6,c=a+6
-    const breaks=[a,-717,-687,...gates[0],...gates[1],c]
+    const breaks=[a,-717,-687,-98.818,-53.068,55.262,56.093,...gates[0],...gates[1],c]
      .filter(q=>q>=a&&q<=c).sort((k,h)=>k-h)
     for(let k=1;k<breaks.length;k++)if(breaks[k]>breaks[k-1]+.002)deck(b,breaks[k-1],breaks[k],l)
    }
    catenary(b,t-18,l)
+   // Warp the entire installed assembly, including sleepers, fences and
+   // contact wire. Catenary uprights retain their vertical orientation.
+   if(t+18>157&&t-18<682)for(let k=first*5;k<b.vi*5;k+=5)b.v[k+1]+=railRise(b.v[k+2])
   }
   insert(trackCenter(z),z,f,z,21)
  }

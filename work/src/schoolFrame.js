@@ -92,6 +92,9 @@ export function schoolFurniture(g){
  for(let x of [-12.631,-.596,5.578,11.864,16.342])g.rect(f,x-.119,-17.547,1.296,.697,.049)
  for(let x of [-12.614,-.891,10.803,21.014])g.wall(...schoolPoint(x,terraceEdge+.33),...schoolPoint(x,terraceEdge-3.387),.039)
  for(let [a,b] of [[-24.982,-12.621],[21.038,35.39]])g.wall(...schoolPoint(a,terraceEdge),...schoolPoint(b,terraceEdge),.147)
+ // Both open backs of the sloping terrace have a rail next to
+ // the building. Walking through it bypassed the grade of the ramp.
+ for(let [a,b]of [[-25,terraceL],[terraceR,35.388]])g.wall(...schoolPoint(a,-12.926),...schoolPoint(b,-12.926),.093)
  for(let s of [-1,1]){
   let z=hallDoor+s*1.236
   g.wall(...schoolPoint(-38.748,z),...schoolPoint(-36.627,z),.044)

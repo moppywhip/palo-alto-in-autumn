@@ -92,6 +92,12 @@ inline void pose(thread float3& p,thread float3& n,float2 bind,device const floa
 // turn the front wheels about their knuckles in both depth and colour.
 inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device const Instance& ob){
  if(uv.x< -10.f&&ob.flex.y==0.f){p=0;return;}
+ // The two shuttle doors clear their seals before sliding apart.
+ if((uv.x==-82.f||uv.x==-83.f)&&ob.flex.y>1.f){
+  float open=saturate(ob.last.y-1.f);
+  p.z+=.083f*smoothstep(0.f,.31f,open);
+  p.x+=(uv.x==-82.f?-.445f:.445f)*smoothstep(.146f,1.f,open);
+ }
  if(uv.x>42.f){
   float2 center=float2(uv.x-64.f,uv.y);
   float spin=ob.last.w/max(.21f,uv.y);
@@ -113,7 +119,7 @@ inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device con
 }
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
- if(s.spin.w==2.f){
+ if(s.spin.w==2.f||s.spin.w==4.f){
   float pitch=s.last.x;
   p.xy=float2(p.x-p.y*pitch,p.y+p.x*pitch);
   n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);
@@ -300,7 +306,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
-  float pitch=ob.spin.w==2.f?ob.last.x:0.f;
+  float pitch=ob.spin.w==2.f||ob.spin.w==4.f?ob.last.x:0.f;
   float3 travel=float3(ob.spin.x,pitch,-ob.spin.y)*ob.last.z*f.shake.w;
   if(ob.spin.w==2.f&&a.uv.x>42.f&&abs(ob.last.z)>.001f){
    float2 center=float2(a.uv.x-64.f,a.uv.y);
@@ -575,6 +581,18 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    base*=mix(float3(1),soil.rgb,.474f*k);
    n=normalize(n+k*.741f*float3(soil.slope.x,0,-soil.slope.y));
   }
+ }else if(m==3&&uv.x>3000.f){
+  // Cast concrete on the two rail underpasses. The sidewalk grid never
+  // continues up a wall or across a soffit. Bleed lines from the forms,
+  // small aggregate and occasional dark pores remain at walking distance.
+  float2 v=abs(n.y)>.75f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
+  float2 fw=fwidth(v);
+  float fine=1.f-smoothstep(.0031f,.018f,max(fw.x,fw.y));
+  float grain=noise(v*53.f);
+  float pores=pow(noise(v*167.f),6.f)*fine;
+  float wash=noise(v*float2(5.12,.618))+.7f*noise(v*float2(24.8,1.05));
+  float lines=smoothstep(1.08f,1.48f,wash)*(1.f-smoothstep(.037f,.127f,fw.x));
+  base*=.924f+.106f*noise(v*1.88f)+.055f*grain-.184f*pores-.079f*lines;
  }else if(m<16||m==36||m==37||m==38||m==44){
   float3 tex=float3(maps.sample(tile,uv,m).rgb);
   float paint=(m==12?smoothstep(.465f,.864f,luma(base)):0.f);
@@ -1274,7 +1292,82 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float w=sqr(1-saturate(dot(n,eye)));
   rgb+=spec*f.day.rgb*shade*.078f*(.335f+w);
  }
- if(p.y<-.23f){
+ if(p.y<.410f&&p.x> -235.86f&&p.x< -201.9f&&abs(p.z+111.463f)<1.923f){
+  // Daylight filtered through the two panels of glass pavers in the
+  // north passage, supplemented by the tube fittings on the south wall.
+  float z=p.z+111.463f,h=p.y+2.944f;
+  float dx=min(abs(p.x+218.934f),abs(p.x+213.589f));
+  float well=exp(-sqr(dx*.612f)-sqr(z*.358f))*(.41f+.13f*h);
+  float rail=max(0.f,abs(p.x+218.804f)-13.631f);
+  float fall=exp(-.67f*abs(z-1.56f)-.85f*abs(h-2.016f)-rail*1.25f);
+  float blend=smoothstep(-235.812f,-233.732f,p.x)*(1-smoothstep(-203.966f,-201.941f,p.x));
+  float3 light=float3(.85f,.928f,1.0f)*well+float3(.34f,.241f,.171f)*(.408f+fall*1.82f);
+  rgb+=base*light*ao*blend;
+ }
+ if(p.y<1.56f&&p.x> -212.f&&p.x< -188.f&&p.z>412.f&&p.z<424.f){
+  // Homer Avenue. Continuous indirect coves at the blue tile frieze,
+  // individual shielded lamps and two pairs of daylight wells.
+  float2 d=p.xz-float2(-210.576,415.826);
+  float u=dot(d,float2(.980892,.194551));
+  float t=abs(dot(d,float2(-.194551,.980892)));
+  float portal=smoothstep(-.39f,1.44f,min(u,21.336f-u));
+  float side=2.7432f-t;
+  float mask=portal*smoothstep(-.16f,.02f,side);
+  if(mask>.001f){
+   float z=p.y+1.046f;
+   float row=(fract(u/1.778f)-.5f)*1.778f;
+   float pool=exp(-sqr(row*2.08f)-sqr(side*.99f));
+   float slot=exp(-abs(row)*8.6f-abs(side)*11.f)*smoothstep(.06f,1.26f,z)*(1-smoothstep(1.408f,1.572f,z));
+   float strip=exp(-abs(side-.149f)*2.95f-abs(z-2.483f)*5.42f);
+   float fill=exp(-abs(side-.388f)*1.27f-abs(z-2.19f)*1.97f);
+   float falloff=1-smoothstep(.08f,2.03f,z);
+   float power=.078f+.087f*fill+.247f*pool*falloff+.311f*slot+2.64f*strip;
+   float dx=min(abs(u-7.55f),abs(u-16.682f)),dz=abs(t-1.882f);
+   float sky=exp(-(.84f*sqr(dx)+sqr(dz*1.08f)));
+   float well=sky*(.445f+.327f*height);
+   float3 cool=well*(f.sky.rgb*.62f+f.day.rgb*.079f);
+   float3 heat=power*float3(1.689,.871,.247);
+   float3 cast=rgb*(.379f+.246f*shade)+base*(heat+cool)*ao;
+   // A shallow sheen along the worn cycle lane catches the bright exit.
+   if(z<.045f&&t<1.267f)cast+=.044f*pow(saturate(1.f-dot(n,eye)),4.f)*(cool+.49f*f.sky.rgb)*(.63f+.37f*noise(p.xz*11.f));
+   rgb=mix(rgb,cast,mask);
+  }
+ }else if(abs(p.z)<48.5f&&p.y<3.115f&&p.x> -258.f&&p.x< -181.f){
+  // The street passes at right angles under a pair of narrow covered
+  // ramps. Model each light at the headwall separately from the rows
+  // of overhead lights so the two pools meet where the path turns.
+  float t=abs(p.z);
+  float dx=min(abs(p.x+203.578f),abs(p.x+233.094f));
+  float level=-5.637f+6.092f*saturate((t-12.346f)/(p.x>-218.f?34.334f:34.481f));
+  float h=p.y-level;
+  float roof=smoothstep(-254.f,-244.f,p.x)*(1-smoothstep(-194.f,-183.f,p.x));
+  float road=roof*(1-smoothstep(10.56f,11.1f,t))*(1-smoothstep(-1.32f,-.559f,p.y));
+  if(road>.001f){
+   float row=(fract((p.x+246.304f)/10.9868f+.5f)-.5f)*10.9868f;
+   float near=abs(t-4.232f);
+   if(t>7.812f){
+    row=(fract((p.x+247.808f)/4.938f+.5f)-.5f)*4.938f;
+    near=abs(t-9.278f);
+   }
+   float pool=exp(-sqr(.412f*row)-sqr(.578f*near));
+   float tube=exp(-sqr(.83f*row)-sqr(near*1.72f)-sqr((p.y+(t>7.812f?2.746f:1.09f))*1.9f));
+   float panel=exp(-sqr(dx*.473f)-sqr((t-10.231f)*.731f)-sqr((p.y+2.842f)*.872f));
+   float3 cast=rgb*.625f+base*ao*(float3(.152,.158,.168)+float3(1.11,.925,.669)*(.138f*pool+1.02f*tube+.318f*panel));
+   rgb=mix(rgb,cast,road);
+  }
+  float inside=(1-smoothstep(1.19f,1.264f,dx))*smoothstep(10.018f,11.24f,t)*(1-smoothstep(45.822f,48.187f,t));
+  inside*=smoothstep(-.104f,.028f,h)*(1-smoothstep(2.98f,3.193f,h));
+  if(inside>.001f){
+   float u=min(min(abs(t-12.06f),abs(t-16.707f)),min(abs(t-20.968f),abs(t-25.815f)));
+   u=min(u,min(min(abs(t-30.462f),abs(t-34.78f)),min(abs(t-38.952f),min(abs(t-43.346f),abs(t-46.933f)))));
+   float y=t<=34.669f?2.769f:1.101f+(t-34.669f)*.112f-level;
+   float dist=sqr(u*.79f)+sqr(dx*.91f)+sqr((y-h)*.75f);
+   float soft=1.f/(1.f+dist);
+   float cone=smoothstep(.129f,.938f,2.942f-h)*exp(-.483f*dist);
+   float3 led=float3(1.12f,.968f,.761f)*(.069f+.534f*soft+.158f*cone);
+   rgb=mix(rgb,rgb*.87f+led*base*ao,inside);
+  }
+ }else if(p.y<-.23f){
   float down=1-smoothstep(-3.2f,-.21f,p.y);
   float roof=smoothstep(-211.f,-193.f,p.x)*(1-smoothstep(-175.f,-155.f,p.x));
   float inset=fract((p.x+200.46f)/6.96f+.5f)-.5f;

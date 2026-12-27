@@ -120,7 +120,20 @@ function curveRows(f,o,l){
 export function coachNose(f,l,o){
  const {label,rapid,sam,card,top}=o
  const q=f.sub(0,o.len/2)
+ const b=f.b,start=b.vi
  curveRows(q,o,l)
+ if(o.cabin){
+  for(let j=start;j<b.vi;j++)if(b.n[j*4+3]===glass){
+   b.n[j*4+3]=78
+   b.c[j*4]=101;b.c[j*4+1]=255;b.c[j*4+2]=0
+   b.v[j*5+3]=-3
+  }
+  q.box(0,2.385,-.252,2.193,.099,.154,ink,M.METAL)
+  for(let s of [-1,1]){
+   q.box(s*1.245,1.777,-.594,.086,1.423,.198,ink,M.METAL)
+   q.beam([s*1.119,1.06,-.199],[s*1.098,2.474,-.248],.069,.109,ink,M.METAL)
+  }
+ }
  const z=rapid?-.224:-.121
  // A recessed black compass box floats just forward of the crown curve.
  q.box(0,2.59,z-.091,2.02,.333,.178,black,M.METAL)

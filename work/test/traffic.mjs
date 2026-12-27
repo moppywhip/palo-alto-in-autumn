@@ -40,7 +40,7 @@ function cross(x,z,t,allow=false){
  let [n,a]=w.life.frame(x,z,t)
  for(let j=0;j<n*16;j+=16){
   if(a[j+7]!==2)continue
-  let [L,W]=specs[a[j]],u=Math.cos(a[j+4]),v=Math.sin(a[j+4])
+  let [L,W]=a[j]===86||a[j]===87?[11.196,2.568]:specs[a[j]],u=Math.cos(a[j+4]),v=Math.sin(a[j+4])
   let dx=x-a[j+1],dz=z-a[j+3]
   if(Math.abs(dx)+Math.abs(dz)<10)draws++
   assert(Math.abs(dx*u+dz*v)>L*.5+.143||Math.abs(dx*v-dz*u)>W*.5+.143)
@@ -70,7 +70,10 @@ for(let p of [[328.614,-.044],[21.35,0],[111.44,0],[171.952,0],[340.912,0],[-337
 }
 assert(draws>0&&yields>0)
 assert.equal(overlaps,0,'a crossing entered a vehicle')
-let l=traffic[0],c=l.tracks[0]
+// The campus approach extends beyond the walkable area. Select a car
+// on the visible part of University for the fast-travel overlap check.
+let l=traffic[0],c=l.tracks.find(q=>l.valid[Math.round(q.at)]&&Math.abs(l.point(q.at)[0])<570)
+assert(c)
 cross(...l.point(c.at),t,true)
 assert(c.overlap)
 console.log(draws,'nearby cars observed,',overlaps,'overlap frames,',yields,'yield frames')

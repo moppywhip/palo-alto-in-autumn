@@ -283,14 +283,14 @@ struct Renderer {
   groups.clear();
   auto place=[&](const Actor& a,bool moving){
    float d=hypotf(p.x-a.x,p.z-a.z);
-   float extent=a.kind==4?14.82f:a.kind==2?3.64f:2.18f;
+   float extent=a.kind==4?14.82f:a.kind==2?(a.key>=86?6.633f:3.64f):2.18f;
    if(a.kind==3&&(!wind||d>(quality==0?21.f:42.f)))return;
    if(d>range+extent||d>(a.kind==4?270.f:quality==0?115.f:192.f))return;
    if(moving&&cast&&pass!=2)return;
    if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
    int l=d<near*.695f?2:d<mid*.795f?1:0;
    if(a.kind==2){
-    l=d<near*.308f?2:d<mid*.431f?1:0;
+    if(a.key<86)l=d<near*.308f?2:d<mid*.431f?1:0;
     if(cast)l=d<24?1:0;
    }
    if(a.kind==5)l=d<near*.31f?2:d<mid*.464f?1:0;

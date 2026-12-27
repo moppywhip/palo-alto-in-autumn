@@ -55,7 +55,7 @@ struct Footfall {
   if(a.data[5]>0.f){
    // The front edge of each pool stops at the next bumper in a queue.
    float l=8.19f,nose=b.length*.5f;
-   for(const auto& c:city.traffic)if(c.kind==2 && &c!=&a){
+   for(const auto& c:city.traffic)if(c.kind==2 && &c!=&a && c.key>=0 && c.key<city.fleet.size()){
     float dx=c.x-a.x,dz=c.z-a.z,along=u*dx+v*dz;
     if(along>0&&along<l+nose+3&&fabsf(dx*v-dz*u)<1.69f&&fabsf(c.y-a.y)<1.3f)
      l=std::min(l,std::max(.27f,along-nose-.5f*city.fleet[c.key].length+.552f));

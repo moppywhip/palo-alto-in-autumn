@@ -43,12 +43,12 @@ function join(f){
  // The short return that joins the through sidewalk to the two
  // curved upper roads. The tip carries a tapered refuge beyond it.
  for(let s of [-1,1]){
-  let a=10.563*s,w=6.799*s
+  let a=10.563*s,w=7.902*s
   b.quad([flatStart,.156,a],[flatStart,.156,w],[flatStart,-.037,w],[flatStart,-.037,a],0xb8aa8d,M.CONCRETE,[1,0,0])
-  let c=f.sub(flatStart,8.69*s,-pi*.5)
-  c.box(0,.109,0,3.753,.106,.163,0xbdb198,M.STONE)
+  let c=f.sub(flatStart,9.23*s,-pi*.5)
+  c.box(0,.109,0,2.657,.106,.163,0xbdb198,M.STONE)
   c.flat(0,.169,-.377,2.19,.566,0xe2b044,M.WHITELINE)
-  lane(f,[-133.54,s*6.89,-129.32,s*5.626,-124.03,s*5.286,-116.184,s*5.141,-98.016,s*5.141],mark)
+  lane(f,[-133.54,s*7.91,-129.32,s*5.626,-124.03,s*5.286,-116.184,s*5.141,-98.016,s*5.141],mark)
   for(let x of [-128.933,-124.387,-119.841,-115.295,-110.749,-106.203]){
    lane(f,[x,s*3.32,x+1.11,s*3.32],tape)
   }

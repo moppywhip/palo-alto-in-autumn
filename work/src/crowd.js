@@ -39,6 +39,9 @@ import {macGuests} from './macArthur.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
+import {depotGuests} from './depotHall.js'
+import {shelterGuests} from './depotShelter.js'
+import {trailGroup,trailFrame} from './trailLife.js'
 import {creekPeople,northernWalks,upperPavement,trainingGroup,trainingFrame} from './creekLife.js'
 import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
@@ -77,6 +80,7 @@ export class Crowd{
   this.salesFloor()
   this.team=practice(this)
   this.club=this.nav.stream?trainingGroup(this):[]
+  this.riders=trailGroup(this)
  }
  design(act,choice=0){
   const r=this.r
@@ -93,6 +97,9 @@ export class Crowd{
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
   const seed205=this.r
+  this.r=rng(54031)
+  shelterGuests(dine)
+  depotGuests(dine)
   this.r=rng(64436)
   waitingPassengers((x,z,a,p,k,h)=>at(x,z,a,[seated,talk,looking,phone,coffee][p],k,h))
   this.r=rng(150)
@@ -588,7 +595,7 @@ export class Crowd{
     add(x+d*8.827,292.11,x+d*8.827,413.19,.953,62.416,'transition')
     add(x+8.341,282.455+d*8.63,x+76.49,282.455+d*8.63,.937,82.48,'transition')
    }
-   const station=d>0?-227.742:-206.434
+   const station=d>0?-225.314:-208.024
    add(station,-137.445,station,76.132,.941,21.529,'caltrain',.458)
    const q=new Frame(null,...towerPos)
    let [x,,z]=q.p(3.707+d*.653,0,6.6),[X,,Z]=q.p(2.28+d*.637,0,24.634)
@@ -731,6 +738,7 @@ export class Crowd{
   }
   practiceFrame(this.team,px,pz,time,add)
   trainingFrame(this.club,px,pz,time,add)
+  trailFrame(this.riders,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]

@@ -300,16 +300,6 @@ struct Hud {
    route.lineWidth=3.3;[toast setStroke];[route stroke];
   }
   const int stops=int(city.places.count);
-  auto key=[](int i)->NSString*{
-   if(i==10)return @"L";
-   if(i==11)return @"V";
-   if(i==12)return @"H";
-   if(i==13)return @"A";
-   if(i==14)return @"C";
-   if(i==15)return @"W";
-   if(i==16)return @"F";
-   return [NSString stringWithFormat:@"%d",(i+1)%10];
-  };
   std::vector<Point> pins(stops);
   for(int j=0;j<stops;j++){
    NSDictionary* place=city.places[j];
@@ -338,7 +328,7 @@ struct Hud {
    bool selected=j==game.destination;
    bool on=hit(box(p.x-m-3,p.y-m-3,2*m+6,2*m+6),A::select,j,spot[@"name"]);
    save();soften(4,1.68,.32);circle(p.x,p.y,m+(on||selected?2.16:0),selected?toast:(on?ink(0x527364):moss),paper,2.3);restore();
-   label(key(j),box(p.x-m,p.y-m,2*m,2*m),bold(12),white);
+   label(mapKey(j),box(p.x-m,p.y-m,2*m,2*m),bold(12),white);
   }
   if(NSPointInRect(here,r)){
    save();soften(6,1.59,.43);circle(here.x,here.y,10.5,ink(0x356e91),cream,2.5);restore();
@@ -375,15 +365,30 @@ struct Hud {
   double bottom=ny(outer)-17;
   double bh=H<566?36:41;
   double start=top+(H<600?83:92),end=bottom-2*bh-24;
-  double lh=(end-start)/stops;
-  for(int i=0;i<stops;i++){
-   NSDictionary* place=city.places[i];double cy=start+(i+.5)*lh;
+  int startAt=0,last=stops;
+  if((end-start)/stops<23.5){
+   int split=(stops+1)/2;
+   bool next=game.destination>=split;
+   if(next)startAt=split;else last=split;
+   for(int j=0;j<2;j++){
+    int first=j?split:0;
+    Rect tab=box(left-5+j*(usable+14)*.5,start,usable*.5+2,26);
+    bool on=hit(tab,A::select,first,@"Select the first place in this group");
+    fill(tab,8,j==next?moss:ink(on?0xe7dfcf:0xefe8d9));
+    NSString* range=j?@"Page 2":@"Page 1";
+    label(range,tab,bold(12),j==next?white:dark);
+   }
+   start+=33;
+  }
+  double lh=(end-start)/(last-startAt);
+  for(int i=startAt;i<last;i++){
+   NSDictionary* place=city.places[i];double cy=start+(i-startAt+.5)*lh;
    Rect row=box(left-9,cy-lh*.5+1,usable+18,lh-2);
    bool selected=i==game.destination;
    bool on=hit(row,A::select,i);
    if(selected||on)fill(row,9,ink(selected?0xf6e4cf:0xf0ecdf));
    circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
-   label(key(i),box(left,cy-12,26,24),bold(11.6),cream);
+   label(mapKey(i),box(left,cy-12,26,24),bold(11.6),cream);
    bool sub=lh>=49;
    label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(lh<24?12.:13.5),dark,-1);
    if(sub)label(place[@"street"],box(left+37,cy+2,usable-53,18),sans(11.5),dim,-1);

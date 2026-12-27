@@ -1,3 +1,7 @@
+import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
+import {circleY} from './stationCircle.js'
+import {palmLateral,driveAxis} from './palmDrive.js'
+import {medianDrift} from './almaBridge.js'
 import {player,playerModels} from './player.js'
 import {person,people} from './person.js'
 import {Crowd} from './crowd.js'
@@ -264,7 +268,9 @@ function trafficLanes(world){
  function avenue(name,start,end,hw,traffic,pace,along=false,other=null){
   const rail=!!nav.stream&&name==='Alma Street'
   let street=rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
-  const len=street.len,uni=name==='University Avenue'
+  const uni=name==='University Avenue'
+  if(uni&&data.bikeway)street=roadCurve(name,[...driveAxis.filter(p=>p[0]< -413),...street.spans.map(p=>[p.x,p.z]),street.pos(street.len,0)])
+  const len=street.len
   const stops=[]
   for(let jun of data.i){
    const [ax,az,arms,signal,signs]=jun
@@ -287,6 +293,9 @@ function trafficLanes(world){
    }
    stops.push({t,d:cross[2]+6.4,signal,signs:b,margins,gates:state.get(jun)})
   }
+  if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,15.909,14.518]]){
+   stops.push({t:street.project(x,z)[0],d:11,signal:true,signs:[],margins:{1:L,[-1]:R},gates:{clear:0}})
+  }
   for(let d of [-1,1]){
    let vehicles=[]
    for(let j=0;j<traffic;j++){
@@ -296,8 +305,14 @@ function trafficLanes(world){
    const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    lane.center=t=>{
     let off=d*hw
+    if(name==='Alma Street'){
+     const a=street.from(t)
+     if(abs(a.z)<102)off+=d*medianDrift(a.z+(t-a.lo)*a.v,d)
+    }
     if(uni){
      const u=street.pos(t,0)[0]
+     if(u< -303&&data.bikeway)off=d*palmLateral(u,d)
+     off+=d*.985*smooth(-325,-294,u)*smooth(-106,-139,u)
      off+=1.361*Math.tanh(sin((u-.032)*pi/85.43)*2.55)*smooth(-104,-69,u)*smooth(699,668,u)
     }
     return off
@@ -333,7 +348,8 @@ function trafficLanes(world){
 export class StreetLife{
  constructor(world){
   this.world=world;this.list=arrangeParked(world).concat(world.lotCars||[])
-  this.catalog=[...vehicleKinds,...leafCatalog,...fleet,...people,...playerModels]
+  this.shuttles=world.data.bikeway?shuttleFleet():[]
+  this.catalog=[...vehicleKinds,...(this.shuttles.length?shuttleKeys:[]),...leafCatalog,...fleet,...people,...playerModels]
   this.crowd=new Crowd(world)
   this.leaves=new Breeze(world)
   this.traffic=trafficLanes(world)
@@ -345,12 +361,13 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return key===64||key===65?player(key,lv):key>=70?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
- move(dt,time,px,pz){
+ model(key,lv){return coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ move(dt,time,px,pz,below=false){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
   const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
   this.px=px;this.pz=pz
+  driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0)
   for(let lane of this.traffic){
    let {street,len,side,tracks,along,stops}=lane
    let [player,playerSide,distance]=street.project(px,pz)
@@ -451,7 +468,8 @@ export class StreetLife{
   this.nearby.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
   this.world.nav.gatesDown=gateClosed(time)
-  this.move(dt,time,px,pz)
+  const below=!!follow?.w?.p?.cut&&follow.w.height< -1
+  this.move(dt,time,px,pz,below)
   for(let lane of this.traffic){
    let {len,side,tracks,street}=lane
    for(let car of tracks){
@@ -476,8 +494,9 @@ export class StreetLife{
     }else car.overlap=false
     let slope=passageAt(X,Z)
     let on=slope&&slope.street===lane.name
-    let y=on?pavementHeight(slope,X,Z):0
+    let y=on?pavementHeight(slope,X,Z):X< -303&&lane.name==='University Avenue'?circleY(X):0
     let pitch=on?(pavementHeight(slope,X+cos(a),Z+sin(a))-pavementHeight(slope,X-cos(a),Z-sin(a)))*.5:0
+    if(lane.name==='University Avenue'&&X< -303&&X>-310.7)pitch=cos(a)*(circleY(X+.5)-circleY(X-.5))
     if(lane.rail!==null&&abs(t-lane.rail)<21){
      const at=u=>crossHeight(X+u*cos(a),Z+u*sin(a))??0
      const f=base*.5
@@ -490,6 +509,7 @@ export class StreetLife{
     this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,car.odometer,steer,width*.422,car.tilt||0,bank)
    }
   }
+  drawShuttles(this,px,pz,below)
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)
   this.crowd.update(this,px,pz,time,dt)

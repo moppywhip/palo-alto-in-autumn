@@ -1,3 +1,6 @@
+import {roadAxis} from './caminoCut.js'
+import {palmRoutes} from './palmDrive.js'
+import {northboundArc} from './almaBridge.js'
 import {eastGardens} from './eastHomes.js'
 // Independent districts reference the same public street polygons.
 // Apply their replacements together, keeping indices for beveled ramps.
@@ -8,6 +11,10 @@ const installed=new WeakSet()
 const edits=[quad,circle]
 function replace(data,k,key,drop){
  const skip=new Set(),map={},out=[]
+ // The restaurant and park can append their own patches before we
+ // install surveyed streets. Only the original indices count for the
+ // precomputed joins between the base map and the supplemental roads.
+ const base=data.pathBase?.[k]??data[k].length
  for(let area of edits)for(let original of area[drop]){
   let i=original
   for(let [at,shift]of data.surveyShift?.[k]||[]){
@@ -20,11 +27,23 @@ function replace(data,k,key,drop){
  }
  data[k].forEach((v,i)=>{
   if(skip.has(i))return
+  const replacements=k==='s'?data.pathGrades:data.pathKerbs
+  if(i<base&&replacements?.[i]){
+   out.push(...replacements[i])
+   return
+  }
   if(data[key]?.[i])map[out.length]=data[key][i]
   out.push(v)
  })
  data[key]=map
- data[k]=out.concat(...edits.map(v=>v[k]))
+ let n=base
+ for(let v of edits)for(let row of v[k]){
+  const replacements=k==='s'?data.pathGrades:data.pathKerbs
+  if(replacements?.[n])out.push(...replacements[n])
+  else out.push(row)
+  n++
+ }
+ data[k]=out
 }
 // Only inferred crowns whose centers fell in a travel lane move. These
 // generally overhang the asphalt. Retain their species, shape and height.
@@ -36,6 +55,13 @@ const verge=[
 export function installSurveys(data){
  if(installed.has(data)||!data.r.some(r=>r[0]==='Tower Drive'))return
  installed.add(data)
+ if(data.bikeway){
+  const el=data.r.find(([n,,,,,,p])=>n==='El Camino Real'&&p[0]===-315.79&&p[3]===-239)
+  if(el)el[6].splice(4,0,...roadAxis.flat())
+  palmRoutes(data)
+  const r=data.r.find(([k,,,,,,a])=>k==='Alma Street'&&a[1]<-110&&a.at(-1)>110)
+  if(r)r[6].splice(2,0,...northboundArc.flat())
+ }
  eastGardens(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')

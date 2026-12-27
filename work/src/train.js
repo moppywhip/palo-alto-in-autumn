@@ -1,6 +1,6 @@
 import {Frame,Batch} from './mesh.js'
-import {trackX,servicePeriod} from './track.js'
-import {pi,TAU,abs,sin,cos,atan2,mix,clamp,round,smooth,M,max,min} from './palette.js'
+import {trackX,servicePeriod,railRise} from './track.js'
+import {pi,TAU,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
 // middle of a bend follows the chord joining its wheelsets, not the tangent.
@@ -205,7 +205,9 @@ export function railTraffic(scene,x,z,time){
    let rear=j===6
    let angle=atan2(2*di,xn-xo)+pi*((d<0)!==rear?1:0)
    let key=rear?15:!j?(d>0?14:19):j===1||j===5?16:j===2||j===4?17:18
-   scene.push(key,(xo+xn)*.5,.302,y,angle,0xffffff,1,4,0,train.door,train.v*(rear?-1:1),rear?-1:1)
+   const h0=railRise(y-di),h1=railRise(y+di)
+   const pitch=(h1-h0)/hypot(xn-xo,2*di)*(rear?-d:d)
+   scene.push(key,(xo+xn)*.5,.302+(h0+h1)*.5,y,angle,0xffffff,1,4,pitch,train.door,train.v*(rear?-1:1),rear?-1:1)
   }
  }
 }

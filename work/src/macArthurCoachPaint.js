@@ -69,8 +69,10 @@ export function livery(f,s,o,l){
    sign(f,s*6.304,1.563,.071,1.665,.337,'samTrans',ivory,'Sans',703,-1)
   }
  }else if(card){
-  f.front(0,1.084,.013,2*W,.055,cardinal,body)
-  f.front(0,1.132,.015,2*W,.027,0xd7bd89,body)
+  for(let [a,b] of o.cabin&&s<0?[[-W,-2.016],[-.932,3.852]]:[[-W,W]]){
+   f.front((a+b)*.5,1.084,.013,b-a,.055,cardinal,body)
+   f.front((a+b)*.5,1.132,.015,b-a,.027,0xd7bd89,body)
+  }
   if(l){
    sign(f,-s*.865,.831,.054,2.137,.325,'Marguerite',cardinal,'Fraunces',714,1)
    sign(f,-s*.864,.568,.055,1.867,.151,'FREE SHUTTLE',cardinal,'Sans',702,3)

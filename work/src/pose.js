@@ -266,5 +266,21 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    let x=j?.552:-.552
    put(out,start+(16+j)*12,[x,.337,0],x,.337,0,-within/.337)
   }
+  if(player?.floor){
+   // The two tyre contacts define a short chord on the sloping road.
+   // Rotate the complete rig about that line, including wheels and pedals.
+   const front=player.floor(.552,0),rear=player.floor(-.552,0)
+   const slope=atan2(front-rear,1.104),bank=player.bank||0
+   const lift=(front+rear)*.5
+   if(abs(lift)+abs(slope)+abs(bank)>.00001){
+    const c=cos(slope),s=sin(slope),v=sin(bank),u=cos(bank)
+    for(let j=start;j<start+Stride;j+=12)for(let i=j;i<j+4;i++){
+     const x=out[i],y=out[i+4],z=out[i+8],h=y*u-z*v
+     out[i]=x*c-h*s
+     out[i+4]=x*s+h*c+(i===j+3?lift:0)
+     out[i+8]=y*v+z*u
+    }
+   }
+  }
  }
 }

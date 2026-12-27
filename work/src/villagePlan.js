@@ -9,6 +9,11 @@ export const village=(b,y=0)=>new Frame(b,-447.73,567.12,villageAngle,y)
 const origin=village(null)
 export const villagePos=(x,z)=>[origin.x+origin.u*x-origin.v*z,origin.z+origin.v*x+origin.u*z]
 export const villageLocal=(x,z)=>[(x-origin.x)*origin.u+(z-origin.z)*origin.v,(z-origin.z)*origin.u-(x-origin.x)*origin.v]
+// Waypoints are on the public walk between Horsefeather and the book
+// and apparel wing. Leave room on either side of the long planters.
+export const railEntry=[[228.91,-79],[229.403,-72.835],[226.246,-66.127],[225.523,-59.816],
+ [225.397,-54.125],[225.441,-46.265],[225.728,-35.773],[224.014,-31.014],[224.089,-10.547],
+ [226.253,-4.011],[226.377,11.635],[222.013,15.217]].map(p=>villagePos(...p))
 export function villagePolygon(p){
  let v=[]
  for(let i=0;i<p.length;i+=2)v.push(...villagePos(p[i],p[i+1]))
@@ -35,7 +40,9 @@ export const villageAprons=[
  [39.778,108.377,52.377,108.081,56.748,110.192,59.91,115.874,59.776,118.94,55.84,119.211,47.593,119.475,42.341,116.96,39.771,113.41],
  [251.24,64.45,251.24,92.92,254.33,96.03,268.44,96.03,268.44,95.27,298.1,95.27,298.1,76.16,302.79,76.16,302.79,63.06,253.67,63.06]
 ]
-export const lotOutline=[-8.95,-26.6,18.15,-29.86,17.71,-62.38,235.48,-66.32,261.04,-47.43,273,-26.83,303.52,17.44,337.31,77.23,334.79,117.01,260.65,122.83,169.68,117.17,46.15,119.57,45.314,115.681,27.815,77.117,1.405,19.318,-1.781,20.537,-8.01,6.179,-5.366,4.633,-8.497,-1.943,-18.06,-22.861]
+// Leave the wooded strip between the back drive and the cycle path
+// outside the asphalt. The old triangular end swallowed the canopy.
+export const lotOutline=[-8.95,-26.6,18.15,-29.86,17.71,-62.38,235.48,-66.32,240.116,-64.708,258.755,-35.071,277.472,-10.888,297.875,20.573,294.693,22.683,312.604,50.41,318.262,50.255,353.752,103.85,352.414,105.775,347.303,109.068,346.599,120.72,343.642,121.165,342.51,118.557,330.189,118.998,260.65,122.83,169.68,117.17,46.15,119.57,45.314,115.681,27.815,77.117,1.405,19.318,-1.781,20.537,-8.01,6.179,-5.366,4.633,-8.497,-1.943,-18.06,-22.861]
 export const inVillage=(x,z)=>x<-142&&x>-519&&z>472&&z<871&&inside(...villageLocal(x,z),lotOutline)
 // Gradient at the loading docks is simplified. All walking surfaces share
 // their boundaries with terrain and passability queries.
@@ -71,7 +78,7 @@ const landscape=[
  [269.47,38.87,10,8.72,4,.39],[282.83,60.15,10,8.84,3.79,.31],
  [289.42,6.74,2,9.63,4.4,.45],[284.71,43.55,3,9.11,4.21,.34],
  [66.95,1.21,10,8.2,3.5,.27],[99.716,.611,3,9.673,5.716,.61],[144.52,.27,10,8.61,3.35,.27],
- [183.34,.48,10,9.9,4.41,.29],[201.09,.39,10,9.78,4.45,.42],[221.21,.05,2,10,4.44,.39]
+ [183.34,.48,10,9.9,4.41,.29],[201.09,.39,10,9.78,4.45,.42],[222.142,-.737,7,10.587,3.124,.533],[228.788,-.713,7,10.215,3.215,.509]
 ]
 const prepared=new WeakSet()
 export function prepareVillage(d){

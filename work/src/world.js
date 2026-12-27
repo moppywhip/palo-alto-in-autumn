@@ -1,3 +1,8 @@
+import {homerTunnel} from './homerTunnel.js'
+import {stationCircle} from './stationCircle.js'
+import {stationAccess} from './stationRamp.js'
+import {bikePath} from './bikePath.js'
+import {pave} from './pathPaving.js'
 import {creekScenery} from './channel.js'
 import {caminoSurvey,caminoBuildings,elCaminoPark} from './elCamino.js'
 import {diamondEvents} from './diamonds.js'
@@ -9,6 +14,7 @@ import {towerLawn} from './towerLawn.js'
 import {mallBuildings} from './villagePlan.js'
 import {villageStructure} from './villageRoofs.js'
 import {roadside} from './villageCorner.js'
+import {encinaWalk} from './villagePassage.js'
 import {villageLots} from './villageLots.js'
 import {mitchellSurvey,mitchellGrounds} from './macArthurMitchellLane.js'
 import {terminalSurvey,terminalGrounds} from './macArthurTransit.js'
@@ -33,6 +39,7 @@ import {westCars} from './westShops.js'
 import {eastCars} from './eastHomeParking.js'
 import {parking} from './parking.js'
 import {station} from './depot.js'
+import {forecourt} from './depotCourt.js'
 import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
@@ -112,14 +119,20 @@ export class World{
   }
   if(this.nav.stream)creekScenery(this,insert)
   addPassages(insert)
+  pave(insert)
+  homerTunnel(this,insert)
+  bikePath(this,insert)
   landmarks(this,insert)
   parks(this,insert)
   station(this,insert)
+  stationAccess(this,insert)
+  stationCircle(this,insert)
   avenue(this,insert)
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars())
+  forecourt(this,insert)
   macGrounds(this,insert)
   terminalGrounds(this,insert)
   mitchellGrounds(this,insert)
@@ -132,6 +145,7 @@ export class World{
   quadDeck(this,insert)
   villageStructure(this,insert)
   roadside(this,insert)
+  encinaWalk(this,insert)
   villageLots(this,insert)
   villageWindows(this,insert)
   marketLife(this,insert)

@@ -17,7 +17,13 @@ export const places=[
  stop('alma','El Palo Alto Park','El Palo Alto','Alma footbridge',-174.31,-681.24,-1.355,.062,-181.24,-687.64,9.23,55,'Find the namesake redwood beside the railway, then cross the footbridge.'),
  {...stop('creek','San Francisquito Creek','Creek bed','Below the footbridges',-155.02,-692,-2.691,.192,-170.56,-699.96,.276,69,'Look up for the two bridges. Dotted paths are descents in the game only.'),lower:true},
  stop('willow','Willow Place Bridge','Willow Place','Palo Alto Avenue',303.74,-722.12,-.199,.062,322.82,-725.87,1.69,58,'Follow the steel rails across the bend, or take the bank path beside the bridge.'),
- stop('whole','Whole Foods Market','Whole Foods','Emerson & Homer',-28.561,430.278,-1.561,.151,-28.566,413.634,5.342,42,'Look across the crossing toward the tall fanlight over the grocery entrance.')
+ stop('whole','Whole Foods Market','Whole Foods','Emerson & Homer',-28.561,430.278,-1.561,.151,-28.566,413.634,5.342,42,'Look across the crossing toward the tall fanlight over the grocery entrance.'),
+ stop('station','Palo Alto Station','The station','Southbound platform',-227.346,-80.931,2.475,.105,-231.001,-74.436,4.273,58,'Look for the metal lettering. The stairs beside the ticket machines lead under the tracks.'),
+ stop('path','Embarcadero Bike Path','Bike path','South end of the station',-230.652,78.78,1.558,.007,-230.264,99.517,1.78,50,'Follow the railroad fence toward Homer. Press B while exploring to ride a bicycle.'),
+ {...stop('tunnel','Homer Tunnel','Homer Tunnel','Below the railroad',-205.21,415.094,.201,.033,-191.285,417.81,.466,29,'Look up at the daylight coming through the glass, then follow either ramp back to the street.'),under:true},
+ stop('gates','Palm Drive Gates','Palm Drive','Stanford entrance',-464.204,33.106,2.848,.256,-474.618,36.643,4.525,65,'Pass through the sandstone arch for a view down the rows of palms.'),
+ stop('bells','Bell’s Books','Bell’s Books','536 Emerson Street',-6.871,83.32,3.141,.078,-11.628,83.32,2.462,24,'Step inside and take the center staircase to the gallery and map cabinet.'),
+ stop('macarthur','MacArthur Park','MacArthur Park','27 University Avenue',-292.658,-56.779,-1.623,.179,-293.625,-69.884,4.592,41,'Cross the veranda of Julia Morgan’s former Hostess House and walk through to the terrace.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

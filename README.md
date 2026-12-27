@@ -13,7 +13,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Switch between third and first person | E |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
-| Choose a destination on the map | Arrow keys, 1–9, 0, L, V, H, A, C, W or F |
+| Choose a destination on the map | Arrow keys, 1–9, 0 or the letter shown next to a destination |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
 | Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
@@ -28,6 +28,19 @@ To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two g
 For the Homer Avenue shops, press **M**, **H**, then **Space**. Step inside Cassis or take the passage next door into the bakery court. Use **T** to cycle to dusk and see light from the shop windows, strings of bulbs and wall lamps.
 
 For Whole Foods, open the map and choose **F**. Cross Homer and walk through the sliding doors. There are two entrances, a coffee bar, produce, counters and grocery aisles. The checkout lanes are scenery.
+
+To follow the tracks from University Avenue to Town & Country, press **M**, **0**, then **Return** near Stanford Theatre. The route takes the platform ramp at the University underpass, follows the Embarcadero Bike Path past Homer and turns in through the service court at Encina. **X** stops the guide. **B** toggles the bicycle.
+
+You can jump to any of these places with **M**, the letter below, then **Space**. Use **Return** in place of Space to walk there.
+
+| Map key | Destination |
+| --- | --- |
+| T | Palo Alto Station, outside the waiting room on the southbound platform |
+| E | Embarcadero Bike Path, facing south |
+| U | Homer Tunnel, on the sidewalk below the tracks |
+| P | Palm Drive gates |
+| B | Bell’s Books on Emerson Street |
+| R | MacArthur Park at University Circle |
 
 To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 
@@ -60,6 +73,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
 * `work/geo/world.json` uses metres from University and Emerson. Positive X points toward the bay along University and positive Z toward Paly along Emerson.
 * [Block notes](work/references/) describe what comes from photographs or measurements and what was inferred. Survey dates vary. The shops, plantings and buildings can differ from the present street. Residents and traffic are simulated.

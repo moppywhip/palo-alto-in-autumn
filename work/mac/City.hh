@@ -110,7 +110,7 @@ struct City{
  NSArray *places,*lamps,*scenic,*route;
  vector<Tree> trees;
  vector<Actor> parked,traffic;
- array<VehicleFootprint,12> fleet={};
+ array<VehicleFootprint,88> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints;
  NSArray* catalog;
@@ -285,7 +285,7 @@ struct City{
   }
   auto castCar=[&](const Actor& a){
    float3 p={a.x,a.y,a.z};
-   if(a.kind!=2||length_squared(origin-p)>sq(ray.best+3.8f))return;
+   if(a.kind!=2||length_squared(origin-p)>sq(ray.best+(a.key>=86?6.66f:3.8f)))return;
    auto it=models.find(10*a.key+1);
    if(it==models.end())return;
    auto& m=it->second;
@@ -330,6 +330,7 @@ struct City{
    int key=ident.intValue;
    NSData* file=key<12?[NSData dataWithContentsOfFile:path(base,[NSString stringWithFormat:@"%02d.car",key])]:nil;
    auto shape=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
+   if(key==86||key==87)fleet[key]={-2.89f,3.24f,1.038f,11.196f};
    if(file){
     shape=vehicleMesh(dev,file,key,level,shape);
     if(level==2)fleet[key]=shape->hubs;

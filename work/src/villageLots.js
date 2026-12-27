@@ -1,8 +1,10 @@
 // Drive aisles and stalls in the shopping centre. Angled bays alternate at
 // Coastal Oak and at the crossing by Trader Joe's. Layout and turning
 // clearances checked against the 2025 Santa Clara County orthophoto.
+import {ribbon} from './pathPaving.js'
+import {inset} from './macArthurPaving.js'
 import {Frame,edge} from './mesh.js'
-import {village,villageAprons,lotGrade} from './villagePlan.js'
+import {village,villageAprons,villageLocal,villagePos,lotGrade} from './villagePlan.js'
 import {parkingBay} from './parking.js'
 import {paint,specs} from './motors.js'
 import {M,pi,cos,sin,hypot,rng,abs,ceil,round,max,min,tint} from './palette.js'
@@ -10,6 +12,12 @@ import {sign,pic,textFit} from './atlas.js'
 import {bush,tuft,greens} from './garden.js'
 
 const ivory=0xfffaeb,iron=0x343432,beige=0xaba59b
+// The lantern island beside Valley Way has its own concrete pan.
+const gutter=[[46.671,119.149],[42.341,116.96],[39.771,113.41],[39.778,108.377],[42.59,108.308]].map(q=>villagePos(...q))
+const drain=inset(gutter,-.517)
+for(let i=1;i<gutter.length;i++){
+ ribbon(gutter[i-1],gutter[i],drain[i],drain[i-1],.158,.119,'Valley Way',0xa99e87,M.CONCRETE,15,{skin:2})
+}
 function apronEdge(b,[x,z,a,w,fire],l){
  const q=new Frame(b,x,z,a)
  q.box(0,.217,0,w+.018,.121,.126,beige,M.CONCRETE,31)
@@ -136,7 +144,7 @@ export function villageLots(world,insert){
   [150.12,14.89,0,9.31,2.96],[150.15,25.23,0,8.96,2.24],[150.16,47.2,pi/2,61.63,1.806],[150.55,81.24,0,7.67,2.006,1],
   [173.3,88.42,0,8.64,1.96,1],[189.27,99.95,0,18.65,1.86],[214.52,102.24,0,9.17,1.94],[237.45,35.488,pi/2,25.4,1.695],[251.885,28.51,pi/2,35.77,2.306],
   [248.729,45.32,0,4.322,4.877,1],[248.91,58.859,0,4.009,5.137],[248.942,76.8,0,4.24,6.071],[249.44,96.151,0,5.81,2.474,1],[275.21,30.32,pi/2,34.29,1.43],[285.33,43,pi/2,9.58,2.37],
-  [65.79,.51,0,3.56,1.22],[144.46,-1.71,0,3.51,1.43],[183.34,-1.46,0,3.7,1.41],[202,-1.69,0,3.21,1.64],[222.66,-1.04,0,4.02,1.44],[243.52,-7.01,0,3.99,3.28]
+  [65.79,.51,0,3.56,1.22],[144.46,-1.71,0,3.51,1.43],[183.34,-1.46,0,3.7,1.41],[202,-1.69,0,3.21,1.64],[222.486,-1.04,0,3.854,1.673],[228.788,-.993,0,1.945,1.673],[243.52,-7.01,0,3.99,3.28]
  ]){
   let c=q.sub(x,z,a)
   put(c,island,[w,d,b],w*.55)
@@ -214,6 +222,30 @@ export function villageLots(world,insert){
  row(118.58,-55.28,195.46,-57.44,-1.117,[],.541)
  row(119.01,-48.67,210.75,-50.76,2.091,[],.588)
  row(120.24,-35.62,179.97,-35.05,2.041,[],.59)
+ // The service drive is aligned to the railway, at an angle to the
+ // storefronts. There are two short rows beyond the loading bay.
+ for(let [x,z,a,w,d] of [
+  [-212.12,738.359,.013,3.76,1.914],[-212.761,748.242,0,3.74,1.116],
+  [-213.963,762.52,pi/2,26.13,2.311],[-211.925,825.88,pi/2,4.97,2.461],
+  [-212.05,835.72,0,3.234,2.478],[-228.12,792.116,.511,6.317,1.907],
+  [-226.633,822.58,pi/2,6.46,1.627],[-225.376,778.247,.607,6.273,1.862],
+  [-228.5,808.5,1.564,4.872,2.077],[-226.453,831.445,1.548,3.683,1.866],
+  [-235,822,.585,4.331,2.188],[-232,841.5,.594,4.263,2.113],
+  [-229,854,.566,3.835,1.947],[-241,817,.586,5.02,2.276]
+ ]){
+  let u=new Frame(null,x,z,a)
+  put(u,island,[w,d,true],w*.5+1)
+  nav.rect(u,0,0,w-.104,d-.132,.06)
+ }
+ for(let [x,z,Z,c] of [[-213.478,723.104,735.824,.889],[-213.682,741.123,746.165,.91],
+  [-213.217,787.29,821.731,.684],[-213.318,829.933,833.048,.785],
+  [-213.19,838.403,846.701,.81]]){
+  row(...villageLocal(x,z),...villageLocal(x-.098,Z),-pi/2,[],c)
+ }
+ for(let [x,z,a] of [[-217.949,724.11,0],[-217.998,740.442,0],[-222.82,767.31,pi],
+  [-222.7,839.768,pi],[-218.139,786.33,0],[-222.913,809.32,pi],[-224.84,738.638,.545]]){
+  put(new Frame(null,x,z,a),aisle,[2,2])
+ }
  world.village={placed,cars}
 }
 

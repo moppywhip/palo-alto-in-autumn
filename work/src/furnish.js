@@ -234,6 +234,13 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,allowStreet=false)=>{
   let {x,z,a}=q
+  // The north gate bench faces the shared path. The generic
+  // curb alignment left it directly across the lateral arch.
+  if(name==='bench'&&abs(x+476.1)<.723&&abs(z-32.5)<.717){
+   x=-478.878;z=33.601;q=new Frame(null,x,z,-.4)
+  }
+  // The basket above the curved stairs belongs on the landing.
+  if(name==='waste_basket'&&abs(x+216.4)<.1&&abs(z-410.3)<.1){q=new Frame(null,-222.164,409.995,a);x=q.x;z=q.z}
   if(name==='street_lamp'&&x>79.54&&x<81.06&&z>460.12&&z<478.241&&abs(z-472.953)>.029)return false
   // 260 Homer has its own slatted benches set against the two arcs.
   if(name==='bench'&&x>132&&x<163&&z>430.5&&z<451.94)return false
@@ -310,6 +317,10 @@ export function furniturePlan(world,insert){
  for(let type of ['bus_stop','drinking_water','post_box','bench','bicycle_parking','waste_basket','street_lamp']){
   let seen=new Set
   for(let [x,z] of data.features[type]){
+   // Both benches, their seated commuters and the pair of bins
+   // now have a single local coordinate system in depotShelter.
+   if(x>-202.297&&x< -197.746&&z>-72.813&&z< -55.615)continue
+   if((type==='bench'||type==='waste_basket')&&x> -235.668&&x< -231.036&&z> -94&&z< -53)continue
    let key=round(x*2)*1e5+round(z*2)
    if(seen.has(key))continue
    seen.add(key)

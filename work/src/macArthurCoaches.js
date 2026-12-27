@@ -5,6 +5,7 @@ import {Frame} from './mesh.js'
 import {M,pi,TAU,abs,sin,cos,max,min,clamp,mix,rng,tint} from './palette.js'
 import {sign} from './atlas.js'
 import {body,glass,blue,deep,red,cardinal,ivory,powder,silver,ink,grey,livery,display,access} from './macArthurCoachPaint.js'
+import {shuttleCabin,tintedPane} from './shuttleCabin.js'
 import {coachNose} from './macArthurCoachNose.js'
 const tyre=0x222628,black=0x171b21,orange=0xf79935
 const BW=1.284,R=.485
@@ -85,9 +86,17 @@ function arch(q,x,c,l){
 function glassBay(f,x,X,o,i,l){
  if(X-x<.023)return
  const w=X-x,u=(x+X)*.5
- f.front(u,1.828,.029,w,1.461,black,M.METAL)
- if(w<.197)return
- f.front(u,1.846,.033,w-.077,1.267,i%4===1?0x223548:0x263d4c,glass)
+ if(o.cabin&&w>.197){
+  f.box(x+.021,1.823,.003,.046,1.453,.059,black,M.METAL)
+  f.box(X-.021,1.823,.003,.046,1.453,.059,black,M.METAL)
+  f.box(u,1.16,.007,w,.118,.046,black,M.METAL)
+  f.box(u,2.508,.007,w,.063,.046,black,M.METAL)
+  tintedPane(f,u,1.846,.033,w-.076,1.272)
+ }else{
+  f.front(u,1.828,.029,w,1.461,black,M.METAL)
+  if(w<.197)return
+  f.front(u,1.846,.033,w-.077,1.267,i%4===1?0x223548:0x263d4c,glass)
+ }
  if(!l)return
  f.front(u,2.447,.039,w-.094,.061,0x142637,M.METAL)
  f.front(u,1.196,.044,w-.082,.036,0x1d272d,M.METAL)
@@ -104,23 +113,52 @@ function glassBay(f,x,X,o,i,l){
   }
  }
 }
-function door(q,x,l,contact){
- q.box(x,1.415,.046,1.099,2.265,.064,0x192127,M.METAL)
+function door(q,x,l,contact,moving,cabin){
+ // Recessed vestibule, step nosings, yellow rail and request box.
+ // Each half of the powered door shares its motion with its own
+ // glazing, notices and metal centre seal in the vehicle shader.
+ if(!moving)q.box(x,1.415,.046,1.099,2.265,.064,0x192127,M.METAL)
+ else{
+  if(!cabin){
+   q.front(x,1.394,.033,1.098,2.202,0x142028,M.MATTE)
+   q.front(x,1.625,.034,.93,1.27,0x374140,M.MATTE)
+   q.front(x,.605,.036,1.013,.442,0x4d5455,M.METAL)
+  }
+  q.box(x,.333,-.021,1.07,.047,.201,0xe6ba52,M.METAL)
+  for(let s of [-1,1]){
+   q.box(x+.53*s,1.343,.048,.052,2.17,.046,ink,M.METAL)
+   q.pipe([x+.37*s,.543,.058],[x+.37*s,2.295,.058],.023,0xefb936,M.METAL,.023,6)
+  }
+  q.box(x-.354,1.284,.067,.121,.174,.037,0x1e2d3d,M.METAL)
+  q.front(x-.354,1.307,.088,.084,.046,0x73a9a8,M.GLOW)
+ }
  for(let s of [-1,1]){
-  const u=x+.266*s
-  q.front(u,1.361,.082,.47,1.926,0x28404d,glass)
-  q.front(u,1.147,.085,.501,.063,black,M.METAL)
-  if(!l)continue
-  q.front(u,.424,.091,.429,.043,0xc9b877,M.METAL)
-  q.front(u-.181*s,1.423,.091,.022,1.116,0x8e7748,M.METAL)
-  q.front(u-.182*s,1.944,.093,.033,.059,0x54524f,M.METAL)
-  q.front(u,2.151,.085,.124,.07,ivory,M.MATTE)
-  q.front(u,2.154,.087,.094,.05,red,M.MATTE)
-  q.front(u,2.153,.089,.066,.011,ivory,M.MATTE)
-  q.front(u,1.148,.089,.197,.026,silver,M.METAL)
+  const u=x+.266*s,first=q.b.vi
+  if(moving){
+   if(cabin){
+    q.box(u+.244*s,1.393,.098,.055,2.141,.042,ink,M.METAL)
+    q.box(u,.363,.098,.544,.123,.042,ink,M.METAL)
+    q.box(u,2.356,.098,.544,.112,.042,ink,M.METAL)
+   }else q.box(u,1.415,.098,.534,2.119,.033,0x192127,M.METAL)
+   q.box(x+.016*s,1.356,.121,.031,2.104,.017,ink,M.METAL)
+  }
+  const panel=moving?q.sub(0,.039):q
+  if(cabin)tintedPane(panel,u,1.361,.082,.47,1.926,.411)
+  else panel.front(u,1.361,.082,.47,1.926,0x28404d,glass)
+  panel.front(u,1.147,.085,.501,.063,black,M.METAL)
+  if(l){
+   panel.front(u,.424,.091,.429,.043,0xc9b877,M.METAL)
+   panel.front(u-.181*s,1.423,.091,.022,1.116,0x8e7748,M.METAL)
+   panel.front(u-.182*s,1.944,.093,.033,.059,0x54524f,M.METAL)
+   panel.front(u,2.151,.085,.124,.07,ivory,M.MATTE)
+   panel.front(u,2.154,.087,.094,.05,red,M.MATTE)
+   panel.front(u,2.153,.089,.066,.011,ivory,M.MATTE)
+   panel.front(u,1.148,.089,.197,.026,silver,M.METAL)
+  }
+  if(moving)for(let i=first;i<q.b.vi;i++)q.b.v[i*5+3]=s<0?-82:-83
  }
  q.box(x,.273,.062,1.094,.076,.072,grey,M.METAL)
- q.box(x,1.374,.076,.043,2.164,.032,ink,M.METAL)
+ if(!moving)q.box(x,1.374,.076,.043,2.164,.032,ink,M.METAL)
  if(l){
   q.box(x,2.481,.068,1.12,.135,.089,black,M.METAL)
   q.front(x,2.433,.116,.81,.033,0xf4dc9d,M.GLOW)
@@ -128,18 +166,30 @@ function door(q,x,l,contact){
   else access(q,x-.682,1.333,.101,.166)
  }
 }
-function side(f,s,o,l){
+function side(f,s,o,l,moving){
  const q=f.sub(s*BW,0,-s*pi/2),start=-o.len/2+.391,end=o.len/2-.665
  const a=s<0?start:-end,b=s<0?end:-start
  const axles=o.axles.map(z=>-s*z).sort((a,b)=>a-b)
+ const panel=(x,X)=>{
+  let t=x
+  if(o.cabin&&s===-1)for(const [a,v] of [[-2.016,-.932],[3.852,b]]){
+   if(v<=x||a>=X)continue
+   skirt(q,t,a,o.low,l)
+   if(a-t>.01)q.box((a+t)/2,1.11,-.043,a-t,.1,.086,o.low,body)
+   t=v
+  }
+  skirt(q,t,X,o.low,l)
+  if(o.cabin&&s===-1&&X-t>.01)q.box((t+X)/2,1.11,-.043,X-t,.1,.086,o.low,body)
+ }
  let x=a
  for(let u of axles){
-  skirt(q,x,u-.579,o.low,l)
+  panel(x,u-.579)
   arch(q,u,o.low,l)
   x=u+.579
  }
- skirt(q,x,b,o.low,l)
- q.box((a+b)*.5,1.11,-.043,b-a,.1,.086,o.low,body)
+ panel(x,b)
+ if(!o.cabin||s>0)q.box((a+b)*.5,1.11,-.043,b-a,.1,.086,o.low,body)
+ else for(const u of axles)q.box(u,1.11,-.043,1.158,.1,.086,o.low,body)
  q.box((a+b)*.5,2.792,-.042,b-a,.523,.084,o.top,body)
  q.box((a+b)*.5,2.553,.022,b-a,.074,.04,ink,M.METAL)
  const ends=s<0?o.doors.map((z,i)=>i<o.doors.length-1?[z-.556,z+.556]:[z-.556,b]):[]
@@ -148,7 +198,7 @@ function side(f,s,o,l){
  for(let [u,v] of [...ends,[b,b]]){
   let n=max(1,Math.round((u-x)/1.208))
   for(let j=0;j<n;j++)glassBay(q,mix(x,u,j/n),mix(x,u,(j+1)/n),o,count++,l)
-  if(v>u)door(q,(v-u<1.1?v-.55:(u+v)/2),l,v>b-.529)
+  if(v>u)door(q,(v-u<1.1?v-.55:(u+v)/2),l,v>b-.529,moving,o.cabin)
   x=v
  }
  livery(q,s,o,l)
@@ -233,12 +283,15 @@ function tail(f,l,o){
  q.front(0,.543,-.021,.359,.038,0x932e2c,61)
 }
 function vehicle(f,l,type,moving=false){
- const o=coachSpecs[type],D=o.len/2
- f.box(0,1.826,-.108,2.393,1.525,o.len-.759,0x1a2127,M.MATTE)
- f.box(0,.741,-.144,1.691,.952,o.len-.711,0x282f33,M.MATTE)
- f.box(0,.304,-.12,1.784,.118,o.len-.785,0x171c20,M.MATTE)
+ const o=moving&&type>=4?{...coachSpecs[type],cabin:true}:coachSpecs[type]
+ if(o.cabin)shuttleCabin(f,l,o)
+ else{
+  f.box(0,1.826,-.108,2.393,1.525,o.len-.759,0x1a2127,M.MATTE)
+  f.box(0,.741,-.144,1.691,.952,o.len-.711,0x282f33,M.MATTE)
+  f.box(0,.304,-.12,1.784,.118,o.len-.785,0x171c20,M.MATTE)
+ }
  for(const s of [-1,1]){
-  side(f,s,o,l)
+  side(f,s,o,l,moving)
   for(let a of o.axles)wheel(f,a,l,s,a>2,moving)
  }
  deck(f,l,o)

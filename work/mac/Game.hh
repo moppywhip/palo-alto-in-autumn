@@ -10,6 +10,16 @@ enum class Action {
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
  nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective
 };
+// Keyboard navigation and the labels on the map must share the same order.
+// Preserve the original journal indices as new places are added.
+struct PlaceShortcut {int code;char label;};
+static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
+ {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'}};
+static NSString* mapKey(int i){
+ if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
+ if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];
+ return @"·";
+}
 struct Button {
  NSRect rect;Action key;int tag=0;NSString* tip=nil;
 };

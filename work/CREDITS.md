@@ -16,6 +16,8 @@ The school and residential scenes are for virtual exploration.
   The game database is included as `world.json` in the app’s
   `Contents/Resources` folder and shared under the
   [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+* Shuttle stops use Stanford Transportation’s [Marguerite transit data](https://transportation-forms.stanford.edu/google/google_transit.zip).
+  The model simulates shortened versions of the X and P routes.
 * The research notes in `work/references` in the source tree credit specific
   public sources for the blocks, including the Palo Alto Stanford Heritage
   inventory, city planning records and individual Mapillary photographs.

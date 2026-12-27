@@ -13,7 +13,7 @@ export function protectedSite(x,z,r=.1){
 }
 function blade(q,name,y,off=0,big=false){
  const tokens=name.split(' '),type=tokens.pop(),base=tokens.join(' ')||name
- const suffix={Avenue:'AVE',Street:'ST',Place:'PL',Road:'RD',Lane:'LN',Court:'CT',Drive:'DR',Boulevard:'BLVD'}[type]||''
+ const suffix={Real:'REAL',Circle:'CIR',Avenue:'AVE',Street:'ST',Place:'PL',Road:'RD',Lane:'LN',Court:'CT',Drive:'DR',Boulevard:'BLVD'}[type]||''
  const w=(big?1.52:1.036)+max(2,base.length-3)*(big?.115:.077),h=big?.435:.259
  const label=pic('blade/'+name,round(57*w/h),57,(c,W,H)=>{
   c.fillStyle='#134d3f';c.fillRect(0,0,W,H)
@@ -197,10 +197,62 @@ function chevrons(){
  })
 }
 function bikeMark(f,l){if(l)f.flat(0,.029,0,1.317,2.896,0xf1f0ed,M.SIGN,chevrons())}
+// Paired crossing signals west of the station. Local +x on the
+// dividing island spans the two westbound lanes. They use the same
+// cycle as the queues on Palm and University.
+function campusMast(q,info,l){
+ const {arm,cross,main}=info
+ const tall=arm!==0,y=tall?9.847:4.692
+ q.pole(0,0,0,y,.147,pole,M.METAL,tall?.068:.09,11)
+ q.pole(0,0,0,.303,.237,alum,M.METAL,.192,11)
+ if(tall){
+  let lamp=Math.sign(arm)
+  const a=arm
+  q.pipe([0,5.517,0],[a,6.071,0],.071,pole,M.METAL,.046)
+  q.pipe([0,4.416,0],[a,6.071,0],.051,pole,M.METAL,.032)
+  for(let r of [.233,.544])q.pipe([a*r,mix(4.416,6.071,r),0],[a*r,mix(5.517,6.071,r),0],.031,pole,M.METAL)
+  head(q.sub(a,0,0,6.07),l,main)
+  blade(q.sub(0,.173),cross,6.782,0,false)
+  q.pipe([0,y-.226,0],[lamp*2.277,y+.69,0],.046,pole,M.METAL,.043)
+  q.pipe([lamp*2.277,y+.69,0],[lamp*3.452,y+.746,0],.043,pole,M.METAL,.037)
+  q.box(lamp*3.283,y+.731,0,.76,.112,.268,alum,M.METAL)
+  q.box(lamp*3.358,y+.66,0,.545,.058,.217,0xffe9ad,M.GLOW)
+  if(l)for(let h of [1.01,1.77,4.091,5.548,6.439,7.151,9.459])q.pole(0,0,h,.063,.163-h*.0078,alum,M.METAL)
+  if(l&&cross==='Palm Drive'){
+   const p=q.sub(0,.166)
+   p.box(0,3.644,0,.667,.827,.057,0xf7f4e9,M.METAL)
+   p.front(0,3.644,.031,.65,.797,0xffffff,M.SIGN,pic('camino-no-u',168,206,(c,w,h)=>{
+    c.fillStyle='#f8f6ed';c.fillRect(0,0,w,h)
+    c.lineWidth=13;c.beginPath();c.moveTo(112,149);c.lineTo(112,85);c.arc(84,85,28,0,-Math.PI,true);c.lineTo(56,117);c.stroke()
+    c.beginPath();c.moveTo(29,103);c.lineTo(56,145);c.lineTo(83,103);c.fillStyle='#19222b';c.fill()
+    c.strokeStyle='#be201e';c.beginPath();c.arc(84,101,68,0,Math.PI*2);c.stroke()
+    c.beginPath();c.moveTo(35,52);c.lineTo(132,149);c.stroke()
+   }))
+  }
+ }else head(q.sub(0,.076,0,3.953),l,main)
+ if(!tall||!main)pedestrian(q,l,main)
+}
 export function junctions(world,insert){
  const {data,nav}=world
  function draw(fn,q,extra,rad=.1){
   insert(q.x,q.z,(b,v,lv)=>{let t=new Frame(b,q.x,q.z,q.a,q.y);extra?fn(t,extra,lv):fn(t,lv)},null,rad)
+ }
+ if(data.bikeway)for(let [x,z,a,arm,main,cross] of [
+  [-423.937,27.184,-1.947,6.661,true,'Palm Drive'],
+  [-426.537,15.444,-1.973,0,true],
+  [-407.779,33.189,1.371,-7.408,true,'El Camino Real'],
+  [-412.342,10.181,.211,0,false],
+  [-420.7,39.023,3.194,0,false],
+  [-316.482,-14.351,1.434,8.237,true,'University Circle'],
+  [-317.477,13.762,1.447,0,true],
+  [-344.301,-7.487,-1.717,-7.22,true,'University Circle'],
+  [-342.802,14.429,-1.714,0,true],
+  [-334.08,-11.71,.204,0,false],
+  [-355.03,19.592,.155,0,false]
+ ]){
+  draw(campusMast,new Frame(null,x,z,a,nav.height(x,z)),{arm,main,cross},11)
+  nav.disc(x,z,.205,1)
+  if(arm)world.light.add(x,z,12.211,.614)
  }
  for(let [x,z,arms,signal,stops] of data.i){
   if(x<-618||z<-412||x>969||z>1518||passageAt(x,z))continue

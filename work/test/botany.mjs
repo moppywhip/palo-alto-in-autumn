@@ -42,6 +42,10 @@ for(const p of t.filter(t=>t[2]===7)){
  assert.equal(v,s.startsWith('Washingtonia')?0:s.startsWith('Trachycarpus')?1:2)
  palmCount[v]++
 }
-assert.deepEqual(palmCount,[6,12,6])
+// The two rows of Canary Island date palms at the campus gates have
+// their own stem locations. Preserve the original six around downtown.
+const avenue=t.filter(a=>a[2]===7&&a[0]< -470&&a[9]==='Phoenix canariensis')
+assert.equal(avenue.length,41)
+assert.deepEqual(palmCount,[6,12,6+avenue.length])
 assert.equal(t.filter(a=>a[2]===7&&a[1]< -456).length,9)
 assert.equal(t.filter(t=>t[9]==='Trachycarpus fortunei'&&Math.abs(t[1]-1117.9)<.12).length,4)

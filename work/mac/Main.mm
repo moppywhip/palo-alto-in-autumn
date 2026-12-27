@@ -82,13 +82,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(g->menu()){
   if(g->page==P::map){
    const int stops=int(g->city.places.count);
-   if(code==37&&stops>10){[self press:A::select value:10];return;}
-   if(code==9&&stops>11){[self press:A::select value:11];return;}
-   if(code==4&&stops>12){[self press:A::select value:12];return;}
-   if(code==0&&stops>13){[self press:A::select value:13];return;}
-   if(code==8&&stops>14){[self press:A::select value:14];return;}
-   if(code==13&&stops>15){[self press:A::select value:15];return;}
-   if(code==3&&stops>16){[self press:A::select value:16];return;}
+   for(int i=0;i<(int)std::size(shortcuts)&&i+10<stops;i++){
+    if(code==shortcuts[i].code){[self press:A::select value:i+10];return;}
+   }
    if(code==36||code==5){[self press:A::route value:0];return;}
    if(code==49){[self press:A::jump value:0];return;}
    if(code==125||code==126||code==123||code==124){
@@ -481,6 +477,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(0);advance(1);require(g.destination==13,"Alma footbridge shortcut");
  tap(13);advance(1);require(g.destination==15,"Willow Place map shortcut");
  tap(3);advance(1);require(g.destination==16,"Grocery map shortcut");
+ for(int k=17;k<=22;k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"New destination shortcut");}
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
@@ -521,6 +518,21 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(46);advance(1);tap(3);advance(1);tap(49);advance(11);
  require(fabs(c.p.x+28.561)<.12&&fabs(c.p.z-430.278)<.12,"Whole Foods crossing");
  [self capture:@"Grocery"];tap(46);advance(2);[self capture:@"MapAtGrocery"];
+ for(auto item:std::initializer_list<std::pair<int,NSString*>>{{17,@"Station"},{18,@"BikePath"},{19,@"HomerTunnel"},
+    {20,@"PalmDrive"},{21,@"BookShop"},{22,@"HostessHouse"}}){
+  int stop=item.first;
+  tap(shortcuts[stop-10].code);advance(1);tap(49);advance(13);
+  require(c.subject==stop,"Photo subject at the new map stop");
+  if(stop==19)require(c.p.y<1.5f&&c.lens().y<1.575f,"Homer Tunnel camera below the tracks");
+  [self capture:item.second];
+  tap(46);advance(1);
+  if(stop==19){
+   [self capture:@"MapAtTunnel"];press(A::locate);advance(2);[self capture:@"HomerDetail"];press(A::fit);advance(1);
+   tap(14);advance(1);tap(36);advance(6);require(c.guiding&&c.goal==18,"Guide from lower level to bike path");tap(7);
+   tap(46);advance(1);
+  }
+ }
+ [self capture:@"StationList"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];
@@ -547,7 +559,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

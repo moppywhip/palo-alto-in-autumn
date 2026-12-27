@@ -14,7 +14,9 @@ const seats=[
 ]
 export function driver(b,id,level){
  if(!seats[id]||!level)return
- const [x,y,z,tone,hair,cut,extra,jacket]=seats[id]
+ seatedDriver(b,level,...seats[id])
+}
+export function seatedDriver(b,level,x,y,z,tone,hair,cut,extra,jacket){
  const start=b.vi
  face(b,level-1,tone,hair,cut,extra,1)
  upper(b,0,tone,'sweater','',1)

@@ -13,7 +13,7 @@ export class Follow{
  }
  reset(){
   const p=this.w.p
-  this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.motion=this.speed=this.distance=this.tread=this.cadence=0
+  this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.ground=this.w.g.floor(p)
   Object.assign(this.camera,p)
@@ -22,6 +22,7 @@ export class Follow{
   const w=this.w,p=w.p
   const x=p.x-this.lastX,z=p.z-this.lastZ,ds=hypot(x,z)
   this.lastX=p.x;this.lastZ=p.z
+  const oldYaw=this.yaw
   if(ds>.001){
    const a=atan2(z,x)
    // Turning to walk sideways also turns the upper body. A stationary
@@ -30,6 +31,8 @@ export class Follow{
    let rate=w.bike?10:17.5
    this.yaw=delta(this.yaw+clamp(turn*(1-Math.exp(-rate*dt)),-11.46*dt,11.46*dt))
   }
+  const turnRate=delta(this.yaw-oldYaw)/max(.001,dt)
+  this.bank=approach(this.bank,w.bike?clamp(atan2(turnRate*this.speed,9.81),-.284,.284):0,7.37,dt)
   this.speed=approach(this.speed,ds/max(dt,.0001),16,dt)
   this.motion=approach(this.motion,smooth(.031,.825,this.speed),18,dt)
   this.jog=smooth(2.08,4.71,this.speed)
@@ -142,7 +145,7 @@ export class Follow{
   const cA=cos(this.yaw),sA=sin(this.yaw)
   const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut})-this.ground,-.107,.18)
   pose(c.joints,start,w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
-       this.speed,this.stride,1,{jog:this.jog,floor,head:clamp(delta(p.a-this.yaw),-.83,.83)*.433*this.motion,pitch:p.b})
+       this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,head:clamp(delta(p.a-this.yaw),-.83,.83)*.433*this.motion,pitch:p.b})
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)
   c.joints.set(old?this.cache:now,start+Stride)

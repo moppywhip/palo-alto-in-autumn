@@ -1,5 +1,9 @@
+import {layerRoutes,below} from './layerRoutes.js'
+import {trailX} from './trackWalk.js'
+import {railEntry,inVillage} from './villagePlan.js'
+import {paving} from './pathPaving.js'
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
-import {portals,passageAt,isOver} from './under.js'
+import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
@@ -12,6 +16,7 @@ const h=.75,W=ceil((x1-x0)/h)+1,H=ceil((z1-z0)/h)+1,N=W*H
 const ix=x=>(x-x0)/h,iz=z=>(z-z0)/h
 const number=([x,z])=>round(ix(x))+round(iz(z))*W
 const coord=n=>[x0+n%W*h,z0+floor(n/W)*h]
+const dirs=[1,-1,W,-W,W+1,W-1,1-W,-W-1]
 const weights=[31,27,10,13,10,25,28,20,20]
 const path=(f,a,b,w)=>[f.p(a,0,-w),f.p(b,0,-w),f.p(b,0,w),f.p(a,0,w)].flatMap(p=>[p[0],p[2]])
 const bare=[]
@@ -85,7 +90,7 @@ export class Paths{
  }
  prepare(){
   if(this.map)return
-  const g=this.g,map=this.map=new Uint8Array(N)
+  const g=this.g,map=new Uint8Array(N)
   map.fill(33)
   for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)scan(map,s.slice(1),weights[layer])
   this.creekGrid(map)
@@ -100,35 +105,14 @@ export class Paths{
    }
   }
   for(let foot of g.footprints)scan(map,[foot],0)
-  for(let p of portals){
-   const f=new Frame(null,p.x,p.z,p.angle)
-   scan(map,[path(f,0,p.length,10.63)],10)
-   scan(map,[path(f,0,p.length,7.004)],46)
-   for(let t of [-1,1]){
-    const walk=f.sub(0,t*8.669)
-    scan(map,[path(walk,.5,p.length-.5,.68)],9)
-   }
-  }
-  for(let e of g.barriers){
-   if(e.level===1){
-    if(e.creek){obstruct(map,e,.501);continue}
-    if(!e.track)continue
-    // Clip the two sloping railway boundaries at the underpasses. The
-    // upper-level railings still apply to players standing on the bridge.
-    const n=ceil(e.dz/.94)
-    for(let j=0;j<n;j++){
-     const x=e.x+e.dx*j/n,z=e.z+e.dz*j/n,dx=e.dx/n,dz=e.dz/n
-     if(passageAt(x+dx*.5,z+dz*.5))continue
-     obstruct(map,{x,z,X:x+dx,Z:z+dz,dx,dz,inv:1/(dx*dx+dz*dz),r:.22},.69)
-    }
-    continue
-   }
-   obstruct(map,e,.562)
-  }
+  for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
+  for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)
   for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
   for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
-  this.prev=new Int8Array(N)
-  this.scores=new Int32Array(N)
+  const {grid,alt,cells,links}=layerRoutes(g,map,coord,ix,iz,W,H,dirs)
+  this.map=grid;this.alt=alt;this.cells=cells;this.links=links
+  this.prev=new Int8Array(grid.length)
+  this.scores=new Int32Array(grid.length)
   this.seen=[]
  }
  creekGrid(map){
@@ -201,27 +185,53 @@ export class Paths{
   }
   return null
  }
+ point(n){
+  if(n<N)return coord(n)
+  const p=coord(this.cells[n-N])
+  p.under=true
+  return p
+ }
+ cell(a){
+  const k=number(a)
+  return !this.low&&a.under?this.alt.get(k)||k:k
+ }
  clear(a,b,pad=.364){
   const len=distance(a,b),n=max(1,ceil(len/.218))
+  let under=!this.low&&!!(a.under??below(...a))
+  let X=a[0],Z=a[1]
   for(let i=1;i<=n;i++){
    let x=mix(a[0],b[0],i/n),z=mix(a[1],b[1],i/n)
    if(this.low){
     if(this.g.stream.lowClearance(x,z)||this.g.occupied(x,z,pad,true))return false
     const k=this.g.stream.normal(x,z)[1]
     if(k<.835&&this.g.stream.distance(x,z)>.775)return false
-   }else if(this.g.occupied(x,z,pad,!!passageAt(x,z)))return false
+   }else{
+    const cut=passageAt(x,z)
+    const low=!!cut&&(under||!isOver(x,z))
+    if(this.g.occupied(x,z,pad,low))return false
+    if(under!==low){
+     const p=under?passageAt(X,Z):null
+     const last=p?pavementHeight(p,X,Z):this.g.floor({x:X,z:Z})
+     const next=low?pavementHeight(cut,x,z):this.g.floor({x,z})
+     if(abs(last-next)>.269)return false
+    }
+    X=x;Z=z;under=low
+   }
   }
-  return true
+  return this.low||under===!!(b.under??below(...b))
  }
  anchor(a){
   let n=number(a),best=null,d=1e8
   for(let l=0;l<=9;l++){
    for(let i=-l;i<=l;i++)for(let j=-l;j<=l;j++){
     if(abs(i)!==l&&abs(j)!==l)continue
-    const k=n+i+W*j
-    if(!this.map[k])continue
-    const p=coord(k),dist=distance(a,p)+this.map[k]*.019
-    if(dist<d&&this.clear(a,p,.278)){best=k;d=dist}
+    const cell=n+i+W*j
+    const alt=this.low?0:this.alt.get(cell)
+    for(let k=cell;k;k=k===cell?alt:0){
+     if(!this.map[k])continue
+     const p=this.point(k),dist=distance(a,p)+this.map[k]*.019
+     if(dist<d&&this.clear(a,p,.278)){best=k;d=dist}
+    }
    }
    if(best!==null&&l>1)break
   }
@@ -233,10 +243,10 @@ export class Paths{
   if(A===null||B===null)return null
   if(A===B)return [a,b]
   const {q,map,scores,prev,seen}=this
-  const x=B%W,z=floor(B/W)
+  const dest=B<N?B:this.cells[B-N],x=dest%W,z=floor(dest/W)
+  const layers=!this.low
   for(let n of seen){scores[n]=0;prev[n]=0}
   seen.length=0;q.n=0
-  const dirs=[1,-1,W,-W,W+1,W-1,1-W,-W-1]
   seen.push(A);scores[A]=1
   q.push(A,0)
   while(q.n){
@@ -245,22 +255,35 @@ export class Paths{
    if(scores[n]<0)continue
    const f=scores[n]
    scores[n]=-1
+   const paths=layers&&this.links.get(n)
    for(let i=0;i<8;i++){
-    let j=n+dirs[i]
+    let j=paths?paths[i]:n+dirs[i]
     if(!map[j]||scores[j]<0)continue
-    if(i>3&&(!map[n+dirs[i%2]]||!map[n+dirs[i<6?2:3]]))continue
-    const score=f+map[j]*(i>3?14:10)+(prev[n]&&prev[n]!==i+1?21:0)
+    if(i>3){
+     const u=i%2,v=i<6?2:3
+     if(!map[paths?paths[u]:n+dirs[u]]||!map[paths?paths[v]:n+dirs[v]])continue
+    }
+    const score=f+map[j]*(i>3?14:10)+(prev[n]&&(prev[n]&15)!==i+1?21:0)
     if(scores[j]&&score>=scores[j])continue
     if(!scores[j])seen.push(j)
-    scores[j]=score;prev[j]=i+1
-    const X=abs(j%W-x),Z=abs(floor(j/W)-z)
+    // The same approach direction can come from the bridge or
+    // the path below it. Retain the actual predecessor's level.
+    scores[j]=score;prev[j]=(i+1)|(n>=N?16:0)
+    const id=j<N?j:this.cells[j-N]
+    const X=abs(id%W-x),Z=abs(floor(id/W)-z)
     q.push(j,score+max(X,Z)*114+min(X,Z)*47)
    }
   }
   if(!prev[B])return null
   let raw=[b],n=B
-  while(n!==A){raw.push(coord(n));n-=dirs[prev[n]-1]}
-  raw.push(coord(A),a);raw.reverse()
+  while(n!==A){
+   const link=prev[n]
+   if(!link||raw.length>seen.length)return null
+   raw.push(this.point(n))
+   const at=(n<N?n:this.cells[n-N])-dirs[(link&15)-1]
+   n=(link&16)?this.alt.get(at):at
+  }
+  raw.push(this.point(A),a);raw.reverse()
   // String pulling with visibility and cost checks to preserve the contours of a sidewalk.
   const output=[a]
   let i=0
@@ -270,7 +293,7 @@ export class Paths{
    for(let j=i+1;j<min(raw.length,i+110);j++){
     const to=raw[j],p=raw[j-1]
     let len=distance(to,p)
-    prevLength+=len;prevCost+=len*(map[number(to)]||11)
+    prevLength+=len;prevCost+=len*(map[this.cell(to)]||11)
     if(j<i+2)continue
     if(j>i+9&&j!==raw.length-1&&j%4!==0)continue
     let length=distance(from,to)
@@ -278,7 +301,11 @@ export class Paths{
     let cost=0,R=ceil(length/.376),bad=false
     for(let k=1;k<R;k++){
      let x=mix(from[0],to[0],k/R),z=mix(from[1],to[1],k/R)
-     let t=map[round(iz(z))*W+round(ix(x))]
+     let cell=round(iz(z))*W+round(ix(x)),t=map[cell]
+     if(layers&&x< -64&&x> -425&&z> -164&&z<998&&(!t||from.under||to.under)){
+      const row=this.alt.get(cell)
+      if(row)t=map[row]
+     }
      if(!t&&k>2&&k<R-2){bad=true;break}
      cost+=t||12
     }
@@ -367,11 +394,9 @@ export class Paths{
     end=after[0]
    }
   }
-  if(!position.cut&&passageAt(...start)&&isOver(...start)){
-   let p=passageAt(...start),z=p.pos(p.at(start[0]),0)[1]
-   nodes.push([start[0],z+(start[1]<z?-1:1)*(10.56/p.U+4.7)])
-  }
-  const a=nodes[0]||start
+  if(position.cut)start.under=true
+  if(to.under)end.under=true
+  const a=start
   if(scenic&&a[0]>-108&&a[1]<998){
    let j=0
    if(a[1]<80)j=a[0]<75?0:a[0]<140?1:2
@@ -390,6 +415,21 @@ export class Paths{
     nodes.push(q)
    }
   }
+  // From University use the platform ramp. From Homer use the bike
+  // tunnel. Both approaches follow the path to the Encina turnoff.
+  const railRoute=([x,z])=>x> -251&&z>=-230&&z<572&&(x< -192||z<491)
+  const connection=p=>{
+   let points=[]
+   for(let z of [82,304,386,457,542,619.51]){
+    if(z>p[1]+4&&(z>=542||p[1]<=187||p[0]< -191))points.push([trailX(z)-.419,z])
+   }
+   return points.concat(railEntry)
+  }
+  if(to.id==='village'&&railRoute(a))nodes.push(...connection(a))
+  const byLantern=a[0]< -438&&a[0]> -499&&a[1]>658&&a[1]<720
+  if((byLantern||a[0]< -268&&inVillage(...a))&&railRoute(end)&&['theatre','station','path','tunnel','plaza','whole','homer','bells'].includes(to.id)){
+   nodes.push(...connection(end).reverse())
+  }
   if(to.id==='stadium'&&a[1]<1148){
    // Approach the track through the tile-roofed entrance, pass between
    // the stucco piers and come around to the west gate on the walk.
@@ -403,7 +443,6 @@ export class Paths{
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]
    if(distance(last,next)<.025)continue
-   if(j===0&&a!==start){line.push(next);continue}
    const leg=this.search(last,next)
    if(!leg){
     if(j===nodes.length-1)return null

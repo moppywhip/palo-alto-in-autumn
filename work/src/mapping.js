@@ -1,3 +1,8 @@
+import {alongTrack,bankCrossings} from './trackWalk.js'
+import {point,ramps} from './homerPlan.js'
+import {stops,subwayStart} from './stationPlan.js'
+import {center} from './depotPlan.js'
+import {railEntry} from './villagePlan.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {trackCenter} from './track.js'
@@ -17,6 +22,8 @@ export const streetNames=[
  ['Waverley St',341.5,825,-1.571,.82],['Cowper St',512.7,345,-1.571,.64],
  ['Webster St',683,689,-1.571,.78],['Ramona St',85,109,-1.571,1.55],
  ['Embarcadero Rd',-89,977,.564,.42],['El Camino Real',-359,531,-1.571,.36],
+ ['Palm Drive',-578,93,-.399,.59],['University Circle',-287,30,-.43,1.82],
+ ['Embarcadero Bike Path',-220,676,-1.571,.88],['Alma St',-176,253,-1.571,1.55],
  ['CALTRAIN',trackCenter(314),314,-1.571,.3],['DOWNTOWN',250,209,0,0,1],
  ['PROFESSORVILLE',359,898,0,0,1],['PALY',-447,1061,0,0,1],
  ['STANFORD',-516,343,0,.34,1],['HERITAGE PARK',262,489,0,.97,1]
@@ -75,6 +82,43 @@ export function baseMap(ctx,data){
   path(p,'#f0ce8d',hw*1.84)
   path(p,'#fee3ab',hw*1.51)
  }
+ ctx.save()
+ ctx.lineCap='round';ctx.lineJoin='round'
+ // Draw the footways above the rail symbol, even where they dip under it.
+ // A dashed line distinguishes each subway from the path on the surface.
+ const link=(p,main=false)=>{
+  const points=p.flat()
+  path(points,'#fff9e6',main?7.8:5)
+  path(points,main?'#39715b':'#679784',main?4.27:2.898)
+ }
+ const tunnel=points=>{
+  path(points,'#fff6da',6.7)
+  ctx.setLineDash([2.958,3.362]);path(points,'#327159',3.659);ctx.setLineDash([])
+ }
+ for(const p of bankCrossings)link(p)
+ link([bankCrossings[3][0],...railEntry])
+ for(const ramp of ramps){
+  const mid=(a,b)=>[(a[0]+b[0])*.5,(a[1]+b[1])*.5]
+  const {A,B}=ramp.rows[0],{p}=ramp
+  link([point(p.u,0),mid(A,B),...ramp.rows.map(({C,D})=>mid(C,D))])
+ }
+ link(alongTrack,true)
+ link([point(-14.15,0),point(29.63,0)])
+ tunnel([...point(0,0),...point(21.336,0)])
+ ctx.fillStyle='#c7a380'
+ ctx.fillRect(-244.252,-93.61,9.938,29.615)
+ ctx.fillRect(-244.252,-119.29,9.938,19.04)
+ ctx.fillRect(-244.252,-63.995,9.938,10.44)
+ link([[-247.39,-96.658],[-234,-96.658],[-234,center],[-199.91,center],[-199.91,-140]])
+ link([[-203.689,-122.98],[-203.689,-101.55]])
+ link([[-230.775,-115.283],[-230.775,-138.137],[-228.042,-138.137],[-228.042,center]])
+ tunnel([-234,center,-199.91,center])
+ for(const s of [-1,1]){
+  const from=subwayStart*s
+  for(const {x,end} of stops)link([[x,from],[x,end*s]])
+  tunnel([-247,from,-188,from])
+ }
+ ctx.restore()
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);ctx.rect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1]);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.strokeRect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1])
  ctx.restore()
