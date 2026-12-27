@@ -48,6 +48,13 @@ export function installSurveys(data){
  // Tall paired redwoods in the forecourt of 345 Forest. The measured
  // height is right but adjacent crowns skewed the species estimate.
  for(let t of data.t){
+  // All Saints. The survey centers a crown over the Waverley
+  // entrance flag. Anchor the trunk in the raised bed, preserving
+  // measured size and lean. The narrow-leaf green habit is inferred.
+  if(t[0]===366.75&&t[1]===88.25&&t[6]===3){
+   t.splice(0,3,364.384,86.847,5)
+   t[8][0]=11
+  }
   // The rear court at 525 University and the Lytton garage have
   // changed since the laser survey. Keep the trunks in the new beds.
   if(t[0]===554.25&&t[1]===-90.75)t.splice(0,2,546.021,-89.374)
