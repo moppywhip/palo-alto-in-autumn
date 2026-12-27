@@ -1,57 +1,12 @@
-import {T,Frame,Batch,sub,mul,unit,add,normal,up,dist} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
-import {broadleaf,limb,circle,plant,treeHue} from './botany.js'
+import {T} from './mesh.js'
+import {floor,hypot,max} from './palette.js'
+import {sequoia} from './sequoia.js'
+import {palm} from './palms.js'
+import {broadleaf,plant,treeHue} from './botany.js'
 export {plant,treeHue}
-function evergreen(typ,seed,lod,H,R){
- const b=new Batch(),r=rng(seed*13+typ),f=new Frame(b),palm=typ===7
- const v=TAU*r(),o=circle(v,.41,H)
- limb(b,[[0,.07,0],circle(v,.065,H*.14),circle(v-.27,.27,H*.5),o],[.53,.364,.262,palm?.26:.077],palm?0x95836a:0x735039,M.BARK,lod===2?10:6,r)
- if(palm){
-  for(let j=0;j<34;j++){
-   let a=j*2.399,ang=-.56+j*.061
-   let end=add(o,circle(a,R*cos(ang),R*sin(ang)))
-   let mid=add(mul(add(o,end),.5),[0,.51,0])
-   b.tube(o,mid,.09,.062,0x828348,M.BARK,4,false);b.tube(mid,end,.065,.01,0x828348,M.BARK,4,false)
-   b.spray(mid,a-pi/2,pi/2-ang,R*.69,R*1.38,r.b(-.13,.13),0xfffee8,M.PALM,unit(cos(a),.78,sin(a)),.7+j*.012)
-  }
- }else{
-  const nr=lod===0?78:121
-  for(let j=0;j<nr;j++){
-   const t=(j+.5)/nr,m=rng(seed+j*183.3)
-   let y=H*(.223+.751*t),a=j*2.39996+r.b(-.27,.27)
-   const x=circle(v,.41*y/H,y),len=R*Math.pow(1-t,.62)*r.b(.57,1.06)+.17
-   const pitch=r.b(-.33,-.056)+t*.596
-   const tip=add(x,circle(a,len,max(2.66-y,pitch*len)))
-   const mid=add(mul(add(x,tip),.5),circle(a+1.544,m.b(-.26,.27),-.034*len))
-   let r0=.06*(1-t)+.016
-   if(lod>0)limb(b,[x,mid,tip],[r0,.642*r0,.006],0x72513c,M.BARK,lod===2?5:3,m)
-   function frond(x,e,width,tilt,N,brightness){
-    const dir=sub(e,x),axis=unit(...dir),across=normal(axis,up),sky=normal(across,axis)
-    const out=add(mul(across,cos(tilt)*width*.5),mul(sky,sin(tilt)*width*.5))
-    let A=sub(x,mul(dir,.065)),B=add(e,mul(dir,.095))
-    b.quad(sub(A,out),add(A,out),add(B,out),sub(B,out),0xf5ffe9,M.PINE,N,[0,0,1,1],[brightness*.764,brightness*.776,brightness,brightness*1.035])
-   }
-   let N=unit(.75*cos(a),.52+pitch,sin(a))
-   const wide=(1.48+len*.44)*(lod===0?1.461:1)
-   frond(x,tip,wide,r.b(-.37,.37),N,m.b(.85,1.09))
-   if(lod===0)continue
-   frond(x,tip,wide*.83,r.b(.84,1.35),N,m.b(.78,1.008))
-   const arms=lod===2?6:2
-   for(let k=0;k<arms;k++){
-    const i=m.b(.217,.83),w=m.b(.204,.449)*len
-    const z=add(x,mul(sub(tip,x),i))
-    const a1=a+(k%2?-1:1)*m.b(.669,1.34)
-    let v=add(z,circle(a1,w,m.b(-.68,.36)*w+.08))
-    v[1]=max(2.612,v[1])
-    frond(z,v,w*1.35+.484,m.b(-1.126,1.126),unit(cos(a1),.532,sin(a1)),m.b(.752,1.13))
-   }
-  }
- }
- return b
-}
 export function sprout(typ,variant,lod){
  const seed=11027+variant*219+typ*7
- return typ===4||typ===7?evergreen(typ,seed,lod,14,6):broadleaf(typ,seed,lod)
+ return typ===4?sequoia(seed,lod):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
 }
 export class Grove{
  constructor(view,trees,nav){

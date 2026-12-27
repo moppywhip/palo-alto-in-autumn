@@ -8,3 +8,4 @@ $PY geo/storefronts.py
 "$PY" geo/markings.py
 "$PY" geo/ramps.py
 "$PY" geo/canopy.py --reset
+"$PY" geo/verge.py

@@ -230,7 +230,7 @@ struct Renderer {
    if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
    int lod=d2<near*near?2:d2<mid*mid?1:0;
    if(pass==1)lod=std::min(lod,1);
-   else if(quality>2&&lod==2&&t.kind!=4&&t.kind!=7&&t.kind!=12){
+   else if(quality>2&&lod==2&&t.kind!=7){
     float amount=sat((31.f+t.w*4.74f-sqrtf(d2))/20.f);
     lod+=int(amount*CanopySteps::bins+.5f);
    }

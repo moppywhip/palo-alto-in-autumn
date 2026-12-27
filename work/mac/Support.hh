@@ -170,7 +170,7 @@ struct Art{
    else if(i==48)this->rooms=this->one(@"shops.webp");
    else if(i==49)this->signs=this->one(@"signs.png");
    else if(i==50)this->ambient=this->one(@"ambient.png");
-   else if(i<=15||(i>=25&&i<=38)||i==44||i==47){
+   else if(i<=38||i==44||i==47){
     auto src=path(this->base,[NSString stringWithFormat:@"m%02zu.webp",i]);
     this->upload(load(src),this->maps,(int)i);
    }

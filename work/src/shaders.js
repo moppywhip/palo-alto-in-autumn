@@ -39,7 +39,7 @@ void main(){
  P.y+=lift;
  N=mat3(instanceMatrix)*N;
  N.y*=crown.w/sy*clamp(radius*crown.w/sy,.47,1.961);
- if(mat>=25&&mat<=32)dye.rgb*=instanceColor;
+ if((mat>=25&&mat<=32)||mat==126)dye.rgb*=instanceColor;
  #endif
  P=modelMatrix*P;
  wn=normalize(mat3(modelMatrix)*N);
@@ -165,8 +165,11 @@ void main(){
  bool lettering=mat==21||mat==22||mat==45;
  vec4 tx=vec4(.792,.792,.792,1.);
  if(perforated){
-  tx=texture(tex,vec3(coord,float(mat)));
-  if(tx.a<.267)discard;
+  bool needle=mat==28&&coord.x>1.5;
+  float layer=needle?15.+floor(coord.x*.5+.125):float(mat);
+  tx=texture(tex,vec3(coord,layer));
+  if(tx.a<(needle?.315:.267))discard;
+  if(needle)tx.rgb=vec3(.996,1.037,.976)*(.26+tx.r*1.044)/1.257;
  }
  if(shadowPass){
   if(lettering||mat==42||mat==43)discard;
@@ -365,7 +368,11 @@ flat in int mat;
 in vec2 coord;
 out vec4 fragColor;
 void main(){
- if((mat>=25&&mat<=34)||mat==47){if(texture(tex,vec3(coord,float(mat))).a<.424)discard;}
+ if((mat>=25&&mat<=34)||mat==47){
+  bool needle=mat==28&&coord.x>1.5;
+  float layer=needle?15.+floor(coord.x*.5+.125):float(mat);
+  if(texture(tex,vec3(coord,layer)).a<(needle?.306:.424))discard;
+ }
  if(mat==21||mat==22||mat==35||mat==42||mat==43||mat==45)discard;
  fragColor=vec4(1.);
 }`

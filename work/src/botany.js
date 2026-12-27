@@ -26,6 +26,7 @@ export function treeHue(t){
  const [x,z,k,,,,sw,,shape]=t
  let type=shape?.[0]??k,a=rng(x*5.12+z*.36+603)
  if(!shape)return a.pick(autumn[k])
+ if(type===7)return a.pick(t[9]?.startsWith('Phoenix')?[0x5d7334,0x72783d,0x777f4c]:[0x647942,0x61754a,0x76864b])
  if(type===3&&k===3)return a.pick([0x545e2e,0x656c34,0x757535,0x6b7137,0x536232,0x59652b])
  // Some private species are inferred only at the family level.
  if(sw!==1&&(type===6||type===10||type===14)&&k===5)return a.pick(colors[5])
@@ -35,6 +36,7 @@ export function plant(t,y){
  let [x,z,k,h,r,d,sw,,shape]=t
  let [kind,u,v,A,B,C,D]=shape||[k,0,0,0,0,0,0]
  let a=rng(x+z*100),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
+ if(kind===7)variant=t[9]?.startsWith('Phoenix')?2:t[9]?.startsWith('Trachycarpus')?1:0
  const R=r/6*(kind===0&&!shape?(sw===2?1.116:1.034):1)
  const H=shape?max(h,4.112):max(h,sw?(kind===4?10:7.75):6)
  const stem=shape?clamp(.5*d/(R*boleWidths[kind]),.28,3.65):1
@@ -234,7 +236,7 @@ export function broadleaf(typ,seed,lod){
 
  // Preserve terminal branch nodes for the close-range Metal models.
  // Each node sprouts multiple shoots of individually folded leaves.
- if(lod===2&&typ!==12)b.terminals=new Float32Array(tips.flatMap(([p,s,h,t,a])=>[...p,s,h,t,a]))
+ if(lod===2)b.terminals=new Float32Array(tips.flatMap(([p,s,h,t,a])=>[...p,s,h,t,a]))
  // Each spray has its own outward normal. Preserve the larger masses
  // across detail levels, adding clusters of short twigs at walking range.
  for(let j=0;j<tips.length;j++){
@@ -270,6 +272,7 @@ export function broadleaf(typ,seed,lod){
    let roll=m.b(-pi,pi),tilt=m.b(-1.549,1.38)
    if((birch||elm||typ===11)&&el<-.216){tilt*=.59;roll*=.433}
    b.spray(center,a+m.b(-1.39,1.32),tilt,width,width*m.b(.876,1.234),roll,dye,frond,N,bright,m()>.5)
+   if(pine)for(let z=b.vi-4;z<b.vi;z++)b.v[z*5+3]+=i%2?16:18
   }
  }
  return b

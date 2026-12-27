@@ -63,3 +63,49 @@ inline float3 lightShafts(texture2d<half> volume,float2 uv,float dist){
  // Never put a column of distant light on a foreground silhouette.
  return a.rgb*saturate((dist+.023f)/(a.w+.023f));
 }
+
+// Direct light decays through successive layers of leaves. Use the
+// distance back to the first sunlit surface to add coloured transmission
+// to the diffuse irradiance inside a canopy. Four taps straddle gaps
+// between branches. A wall far from a tree contributes very little.
+inline float skyThrough(depth2d<float> map,float4 clip,float extinction){
+ float2 xy=pixelUV(clip);
+ float dx=1.439f/map.get_width();
+ if(any(abs(xy-.5f)>.497f))return 0;
+ float4 gap=float4(
+  map.sample(pointClamp,xy+float2(dx*.41f,dx)),
+  map.sample(pointClamp,xy+float2(-dx*.41f,-dx)),
+  map.sample(pointClamp,xy+float2(dx,-dx*.41f)),
+  map.sample(pointClamp,xy+float2(-dx,dx*.41f))
+ );
+ gap=max((clip.z-gap)*344.f,0.f);
+ float4 irradiance=exp2(-extinction*gap);
+ return dot(irradiance,float4(.25));
+}
+inline float3 canopyLight(float3 p,float3 n,float3 r,float3 base,float d,float shadow,float ao,int m,constant Frame& f,depth2d<float> A,depth2d<float> B){
+ bool needle=m==28;
+ float factor=smoothstep(33.f,44.f,d);
+ float4 world=float4(p,1);
+ float extinction=needle?.83f:1.379f;
+ float sky=0;
+ if(factor<1)sky+=skyThrough(A,f.lightA*world,extinction)*(1-factor);
+ if(factor>0)sky+=skyThrough(B,f.lightB*world,extinction)*factor;
+ float forward=pow(saturate(dot(r,f.sun.xyz)),5.4f);
+ float back=saturate(dot(-n,f.sun.xyz));
+ float orientation=.61f+.617f*back+forward;
+ float edge=saturate((ao-.48f)*1.46f);
+ float intensity=(1-shadow)*(.39f+.61f*edge)*orientation*sky;
+ float3 diffuse=toLinear(base)*(needle?float3(1.26f,1.066f,.658f):float3(1.02f,.738f,.526f));
+ float3 secondary=diffuse*intensity*(needle?.871f:.489f);
+ float3 reflection=0;
+ if(needle){
+  // Broad wax highlights on the sunward faces of fine needles.
+  float3 halfLight=normalize(f.sun.xyz-r);
+  float spec=pow(saturate(dot(n,halfLight)),19.f);
+  float glancing=pow(saturate(1.f-abs(dot(n,r))),3.f);
+  float highlight=(.082f*spec+.012f*glancing);
+  reflection=float3(1.06,1.061,1.127)*highlight*(.198f*sky+.802f*shadow);
+  secondary+=diffuse*mix(.018f,.104f,edge)*(.39f+forward+back*.53f);
+ }
+ return (secondary+reflection)*f.day.rgb*(1-smoothstep(54.f,81.f,d));
+}

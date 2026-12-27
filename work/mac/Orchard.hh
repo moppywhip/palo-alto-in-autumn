@@ -18,7 +18,7 @@ struct Orchard {
   v.assign(old,old+tree->num);
   for(int i=0;i<tree->count;i+=3){
    int mat=old[index[i]].mat;
-   auto& group=mat>=25&&mat<=27?sprays:wood;
+   auto& group=mat>=25&&mat<=28?sprays:wood;
    group.insert(group.end(),index+i,index+i+3);
   }
  }
@@ -93,7 +93,10 @@ struct Orchard {
   face(i,i+2,i+3,i+1);face(i+2,i+4,i+5,i+3);
  }
 
+ #include "Needles.inc"
  void cluster(const Tip& t){
+  if(kind==4){coast(t);return;}
+  if(kind==12){stone(t);return;}
   const float3 point={t.x,t.y,t.z};
   const int arms=kind==0?12:kind==3?13:11;
   float3 outward=direction(point-float3{0,7.13f,0});
@@ -135,7 +138,7 @@ struct Orchard {
  // single contiguous draw, replacing a few terminal branches at a time.
  void populate(const Tip* tips,int count){
   constexpr int bins=CanopySteps::bins;
-  constexpr int stride=9*2*3;
+  const int stride=kind==4?4*4*3:9*2*3;
   if(size_t(count)*stride!=sprays.size())throw std::runtime_error("Shoot and spray counts differ.");
   vector<int> order;
   for(int i=0;i<count;i++){

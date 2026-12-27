@@ -14,7 +14,9 @@ static constexpr struct Walk{const char* name;float x,z,a,b;int flags;} spots[]=
  {"Theatre",36.22f,-10.21f,.002f,.148f,0},
  {"Emerson",8.72f,32.f,1.572f,.08f,0},
  {"Professorville",162.97f,723.8f,1.571f,.112f,1},
- {"Paly",-460.65f,864.2f,1.739f,.153f,1}
+ {"Paly",-460.65f,864.2f,1.739f,.153f,1},
+ {"Redwoods",162.96f,646.2f,1.51f,.447f,1},
+ {"Tower Building",-454.35f,901.11f,1.358f,.439f,0}
 };
 int main(int argc,char** argv){
  @autoreleasepool{try{

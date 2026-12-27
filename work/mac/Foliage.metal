@@ -42,3 +42,25 @@ inline float3 canopyShift(float3 p,float2 uv,int m,float time,float wind){
  return delta*clamp(p.y*.079f,.25f,1.f)*wind;
 }
 
+
+// Needle maps share m28. The integer pair on u selects 16..24.
+// Keep derivatives of UV continuous across each shoot.
+inline bool isBough(int m,float2 uv){return m==28&&uv.x>1.5f;}
+inline int crownLayer(int m,float2 uv){
+ return isBough(m,uv)?15+int(floor(uv.x*.5f+.125f)):m;
+}
+inline float3 needleSkin(float3 tex,float3 col){
+ return col*(float3(.996,1.037,.976)*(.26f+tex.r*1.044f));
+}
+inline float3 shootNormal(float3 n,float3 p,float2 uv,float3 tex,float3 camera){
+ float3 X=dfdx(p),Y=dfdy(p);
+ float2 U=dfdx(uv),V=dfdy(uv);
+ float3 t=V.y*X-U.y*Y,b=V.x*X-U.x*Y;
+ float3 n1=t*rsqrt(max(dot(t,t),1.e-18f));
+ float3 n2=b*rsqrt(max(dot(b,b),1.e-18f));
+ float2 offset=(tex.gb-.5f)*sign(U.x*V.y-U.y*V.x);
+ float3 N=normalize(n+(n1*offset.x-n2*offset.y)*1.29f);
+ if(dot(N,camera-p)<0)N=-N;
+ return N;
+}
+

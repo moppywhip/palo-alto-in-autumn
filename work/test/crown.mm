@@ -41,7 +41,7 @@ int main(){
    }
    tri+=g->count/3;models++;
   }
-  if(models!=39)return 10;
+  if(models!=45)return 10;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);

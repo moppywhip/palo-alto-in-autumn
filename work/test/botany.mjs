@@ -32,3 +32,15 @@ for(let k of represented)for(let v=0;v<(k===0?6:3);v++)for(let l=0;l<3;l++){
  models++
 }
 console.log('Verified',models,'models across',forms.length,'habits;',shaped,'fitted crowns and',fixed,'avenue plantings.')
+
+// Public labels should survive the compact map bake. The windmill palms
+// are closer than the old spacing gate on the north side of Melville.
+assert(t.filter(r=>r[9]).length>=5600)
+const palmCount=[0,0,0]
+for(const p of t.filter(t=>t[2]===7)){
+ let v=plant(p,.11)[3],s=p[9]||''
+ assert.equal(v,s.startsWith('Washingtonia')?0:s.startsWith('Trachycarpus')?1:2)
+ palmCount[v]++
+}
+assert.deepEqual(palmCount,[5,4,6])
+assert.equal(t.filter(t=>t[9]==='Trachycarpus fortunei'&&Math.abs(t[1]-1117.9)<.12).length,4)

@@ -213,7 +213,7 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
  if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
  if(blade(m)){
   if(maps.sample(botanic,imageUV(i.uv),bladeLayer(m)).a<.339h)discard_fragment();
- }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),m).a<.385h)discard_fragment();
+ }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
 float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth,texture2d<half> stores){
@@ -266,11 +266,16 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   if(float(paint.a)<cut)discard_fragment();
   base=leafSkin(maps,layer,uv,p,f.eyeTime.xyz,n,base,unpremul(paint),scatter);
  }else if(mask(m)){
-  half4 paint=maps.sample(tile,uv,m);
-  float threshold=m==47?.415f:(m>=33?.306f:.218f);
+  bool needle=isBough(m,uv);
+  half4 paint=maps.sample(tile,uv,crownLayer(m,uv));
+  float threshold=needle?.314f:m==47?.415f:(m>=33?.306f:.218f);
   threshold+=(dither(i.position.xy+f.shake.z*11)-.5f)*.21f;
   if(paint.a<threshold)discard_fragment();
-  base*=unpremul(paint)*1.257f;
+  if(needle){
+   const float3 local=unpremul(paint);
+   base=needleSkin(local,base);
+   n=shootNormal(n,p,uv,local,f.eyeTime.xyz);
+  }else base*=unpremul(paint)*1.257f;
   if(m==35)base*=.846f;
  }else if(label(m)){
   half4 ink=signs.sample(card,uv);
@@ -955,7 +960,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
   device const Vertex* a=tris+prim*3;
   int m=a[0].info.w;
   float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
-  half alpha=label(m)?signs.sample(linearClamp,uv,level(1.f)).a:maps.sample(tile,uv,m,level(1.8f)).a;
+  half alpha=label(m)?signs.sample(linearClamp,uv,level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
   if(alpha>.34h)q.commit_triangle_intersection();
  }
  if(q.get_committed_intersection_type()==intersection_type::none)return {-1,float2(0),end};
@@ -982,7 +987,8 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
  float3 pos=origin+v*hit.dist;
  float z=length(pos-f.eyeTime.xyz);
  float lod=clamp(log2(.24f*(dist+hit.dist)),.5f,5.f);
- if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
+ if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
+ else if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
  else if(label(m))color.rgb*=unpremul(signs.sample(card,st,level(lod)));
  else if(m<16||m==36||m==37||m==38||m==44)color.rgb*=float3(maps.sample(tile,st,m,level(lod)).rgb)*1.257f;
  float shadow=1;
@@ -1076,6 +1082,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
+  if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
+   shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);
   if(blade(m)){
    // Subsurface transmission and a waxy lobe on the sunlit face. The
    // fractional part of the material ID stores thickness on a blade.

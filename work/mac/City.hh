@@ -67,6 +67,7 @@ struct Mesh{
 };
 using Geom=shared_ptr<Mesh>;
 #include "Orchard.hh"
+#include "CanopyLight.hh"
 struct Tree{
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
  float4 crown,shape;
@@ -235,12 +236,17 @@ struct City{
     auto tree=arboretum[k+1000*level]=mesh(data);
     if(level==2){
      int count=[data[6] toInt32]/7;
-     if(!count){arboretum[k+3000]=tree;continue;}
+     CanopyLight light(tree,kind);
+     light.bake(arboretum.at(k),kind);
+     light.bake(arboretum.at(k+1000),kind);
+     if(!count){light.bake(tree,kind);arboretum[k+3000]=tree;continue;}
      auto tips=(const Orchard::Tip*)raw(data[7]);
      if(!tips)throw std::runtime_error("Missing crown junctions.");
      Orchard canopy(kind,j,tree,count);
      canopy.populate(tips,count);
      auto detailed=arboretum[k+3000]=canopy.finish(dev,tree);
+     light.bake(tree,kind);
+     light.bake(detailed,kind);
      totalBytes+=detailed->v.length+detailed->i.length;
     }
    }

@@ -25,7 +25,8 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  float3 albedo=float3(a->color.rgb)/255.f;
  bool foliage=leaf(m);
  if(!foliage&&dot(v,N)>0.f)N=-N;
- if(mask(m))albedo*=unpremul(maps.sample(tile,st,m,level(2.61f)))*1.24f;
+ if(isBough(m,st))albedo=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(2.61f))),albedo);
+ else if(mask(m))albedo*=unpremul(maps.sample(tile,st,m,level(2.61f)))*1.24f;
  else if(label(m))albedo*=unpremul(signs.sample(card,st,level(2.72f)));
  else if(m<16||m==36||m==37||m==38||m==44)albedo*=float3(maps.sample(tile,st,m,level(3.33f)).rgb)*1.238f;
  albedo=toLinear(saturate(albedo));
