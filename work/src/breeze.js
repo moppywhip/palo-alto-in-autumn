@@ -86,7 +86,7 @@ export class Breeze{
 // are separate, so only the small lamps bloom toward dusk.
 export function stringLights(b,t,l){
  const [x,z,k,h,r,d,sw]=t
- if(!l||k!==0||sw!==2||abs(z)>11||x< -93||x>678)return
+ if(!l||k!==0||t[7]!==3&&(sw!==2||abs(z)>11||x< -93||x>678))return
  const a=rng(x+z*100),variant=floor(a()*6),phi=-a()*TAU
  let q=rng(11027+variant*219)
  q();const lean=q.b(.35,.93),ori=q.b(0,TAU)+phi

@@ -116,9 +116,18 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
  }
  if(m==49){
   float t=f.eyeTime.w;
-  p.x+=.011f*sin(p.y*19.f+t*8.f);
-  p.y+=.048f*sin(p.x*8.f+t*7.5f);
-  p.z+=.013f*sin(p.x*8.f+t*6.1f);
+  if(uv.x>=32.f){
+   // Each drop follows the parabola y = v*t - g*t*t/2.
+   float h=uv.x-32.f;
+   float u=fract(t*rsqrt(.8154944f*h)+floor(uv.y)/64.f);
+   float a=fract(uv.y)*6.283185f;
+   p.xz+=float2(cos(a),sin(a))*u*(.133f+.508f*h);
+   p.y+=4.f*h*u*(1.f-u)-.065f*u;
+  }else{
+   p.x+=.011f*sin(p.y*19.f+t*8.f);
+   p.y+=.042f*sin(p.x*8.f+t*7.5f);
+   p.z+=.013f*sin(p.x*8.f+t*6.1f);
+  }
  }
 }
 // Doors are rigid groups, authored relative to a vertical hinge. Both the
@@ -270,7 +279,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   // catches the individual broken faces without paying for geometry.
   float2 t=float2(n.z,-n.x);
   bool vertical=m==82&&abs(n.y)<.8f;
-  float2 d=vertical?float2(dot(p.xz,t),p.y):p.xz;
+  float2 d=abs(n.y)<.8f?float2(dot(p.xz,t),p.y):p.xz;
   float2 fw=fwidth(d);
   float fade=1.f-smoothstep(.008f,.038f,max(fw.x,fw.y));
   float3 gn=float3(maps.sample(tile,d/1.282f,13).rgb);
@@ -351,6 +360,22 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float exposure=saturate(.026f/fw.y);
   float value=(.876f+.132f*k)+mix(.052f,grain-.078f,exposure)-.18f*holes;
   base*=value*(1.f-.243f*max(joint.x,joint.y))*float3(.991f+k*.018f,1.f,1.042f-k*.084f);
+ }else if(m==93){
+  // Integral diagonal bands of concrete and porous pavers.
+  float2 axis=float2(p.x+p.z-34.696f,p.x-p.z)*.70710678f;
+  float center=fract(axis.x/3.356637f+.5f)-.5f;
+  float cell=center*3.356637f;
+  float dark=1.f-smoothstep(.584f,.62f,abs(cell));
+  float edge=1.f-smoothstep(.012f,.029f,abs(abs(cell)-.61f));
+  float2 t=float2((cell+.61f)/.1525f,axis.y/.3048f);
+  t.y+=.5f*fmod(floor(t.x),2.f);
+  float2 mark=.5f-abs(fract(t)-.5f);
+  float fw=clamp(length(fwidth(t)),.009f,.483f);
+  float mortar=(1.f-smoothstep(.01f-fw*.4f,.01f+fw*.4f,min(mark.x,mark.y*2.f)))*(1.f-smoothstep(.131f,.39f,fw));
+  float slab=(1.f-smoothstep(.002f,.014f,.89f-1.78f*abs(fract(axis.y/1.78f)-.5f)));
+  float porous=hash(floor(t))*.227f+hash(floor(p.xz*189.f))*.158f;
+  float aggregate=float(maps.sample(tile,p.xz*.471f,2).r);
+  base*=float3(.814f+.269f*aggregate+.119f*noise(axis*5.f))*mix(float3(1.f-.255f*slab),float3(.418f,.485f,.571f)*(.803f+porous-.464f*mortar),dark)*(1.f-.592f*edge);
  }else if(m==92){
   // Polished boards and worn field of the 180 University galleries.
   float2 q=p.xz;
@@ -387,10 +412,29 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float broad=noise(st*2.45f);
   base*=(.68f+.261f*aggregate+.147f*broad)*(1.f-.571f*loss);
  }else if(m==48){
-  float2 st=p.xz*5.f;float t=f.eyeTime.w;
-  float r=noise(st+t*.523f)+noise(st*2.9f+t*.67f)*.46f;
-  n=normalize(float3((r-.78f)*.218f,1,(noise(st-t*.42f)-.46f)*.24f));
-  base=base*(.56f+.34f*r)+float3(.21,.31,.38)*pow(saturate(cos(10*r)),14.f);
+  float2 st=p.xz*4.4f;float t=f.eyeTime.w;
+  float r=noise(st+t*.904f)+noise(st*2.9f+t*.77f)*.36f;
+  float2 ripple=float2(r-.68f,noise(st-t*.42f)-.46f)*.158f;
+  if(p.x>8.f&&p.x<20.f){
+   const float2 heads[]={float2(12.916,14.574),float2(13.978,14.525),float2(12.865,15.628)};
+   float froth=0.f;
+   for(uint j=0;j<3;j++){
+    float2 v=p.xz-heads[j];
+    float d=max(.04f,length(v));
+    float q=cos(d*32.f-t*13.f+r*1.1f)*.084f/(.311f+d*d);
+    ripple+=q*(v/d);
+    froth+=saturate(1.f-abs(d-.35f)*4.24f)*saturate((noise(v*27.f+t*4.24f)-.26f)*1.57f);
+   }
+   base+=float3(.46f,.479f,.49f)*froth;
+   // A few millimetres of clear water over glass-seeded concrete.
+   float2 seeds=(p.xz+ripple*.039f)*123.f;
+   float grain=(hash(floor(seeds))-.5f)*.634f+(noise(seeds*.62f)-.5f)*.354f;
+   float scatter=.192f+grain*.276f;
+   ripple+=float2(grain,hash(floor(seeds.yx))-.5f)*.069f;
+   base+=float3(.796f,.851f,.748f)*(scatter+noise(p.xz*67.f)*.115f);
+  }
+  n=normalize(n+float3(ripple.x,0,ripple.y));
+  base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
@@ -631,7 +675,19 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // Black channel letters with translucent faces lit from within at dusk.
  if(m==81)rgb=mix(rgb*.023f+base*.004f,base*float3(3.97f,3.38f,2.86f),smoothstep(.393f,.669f,f.mood.z));
  if(m==45)rgb+=base*(.089f+.46f*f.mood.z);
- if(m==49)rgb=mix(base,air(-eye,f),.276f)*(.928f+.375f*sin(p.y*39+f.eyeTime.w*6.75f));
+ if(m==49){
+  float water=noise(p.xz*33.53f+float2(p.y*47-f.eyeTime.w*9.78f,p.y*24+f.eyeTime.w*8.4f));
+  float shear=pow(1.f-abs(dot(n,eye)),1.8f);
+  float3 foam=mix(rgb,base,.366f+.285f*water);
+  foam=mix(foam,air(-eye,f),.174f+.393f*shear);
+  rgb=foam*(.281f+water*water*1.359f)+float3(.436f,.56f,.65f)*pow(abs(dot(n,eye)),9.f);
+ }
+ if(p.y<1.21f&&p.x>9.f&&p.x<20.f&&abs(p.x+p.z-30.784f)<1.27f){
+  float2 u=float2(p.x-p.z+1.655f,p.x+p.z-30.287f)*.70710678f;
+  float lateral=min(min(abs(u.x+4.76f),abs(u.x+1.532f)),min(abs(u.x-1.762f),abs(u.x-4.72f)));
+  float d=sqr(lateral)+sqr(u.y-.385f)+sqr(p.y-.313f);
+  rgb+=float3(.008,.181,.683)*smoothstep(.17f,.776f,f.mood.z)*.044f/(.032f+d);
+ }
  return rgb;
 }
 
@@ -716,7 +772,10 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
- if(m==48)return mix(rgb*.62f+base*.176f,reflection,.243f+.543f*fresnel)+sun*.889f;
+ if(m==48){
+  float3 mixColor=rgb*.937f+base*(.108f+.016f*f.mood.z);
+  return mix(mixColor,reflection,.154f+.635f*fresnel)+sun*.728f;
+ }
  if(m>=50&&m<=57){
   room*=1.164f+.545f*f.mood.z;
   float fraction=.157f+.415f*fresnel;
@@ -757,7 +816,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92)){
+  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93)){
    float2 q=(p.xz*16.f-floor(f.eyeTime.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
    contactTerm*=1-float(footprints.sample(linearClamp,q).r)*fade;

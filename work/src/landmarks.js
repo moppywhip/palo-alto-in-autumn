@@ -1,8 +1,9 @@
-import {Frame,unit,segment,up} from './mesh.js'
-import {M,pi,TAU,abs,sin,cos,atan2,round,hypot,min,max,clamp,tint,rng,rail,gold,brick,cream,coal} from './palette.js'
-import {pic,textFit,sign} from './atlas.js'
-import {bench,cafe,cafePlan,sconce,strand,hoop,bin,lantern,iron,amber} from './props.js'
-import {pots,bed,bush,greens,blooms,tuft} from './garden.js'
+import {lytton} from './lytton.js'
+import {Frame,unit} from './mesh.js'
+import {M,pi,TAU,abs,sin,cos,hypot,min,max,clamp,tint,rng,rail,gold,brick,cream,coal} from './palette.js'
+import {pic,sign} from './atlas.js'
+import {bench,sconce,strand,amber} from './props.js'
+import {pots,blooms} from './garden.js'
 import {hip} from './house.js'
 import {upperWindow,awning} from './shop.js'
 
@@ -153,96 +154,10 @@ function varsity(b,_,lv){
   }
  }
 }
-// The plan runs diagonally from the University / Emerson corner to the bike racks.
-const fountain=[[11.26,12.16],[18.84,15.29],[11.69,21.66]]
-const ledge=[[11.19,11.98],[19.31,15.132],[11.56,22.14]]
-const seats=[[12.9,22.04,0],[17.12,18.614,-.693],[14.337,20.898,-.693],[14.418,13.08,3.53],[10.66,16.98,pi/2],[16.9,36.196,pi],[13.166,31.489,-.43],[24.232,29.459,.716],[26.291,19.864,.685],[20.284,24.797,.689],[27.513,26.56,.694]]
-const tables=[[13.864,25.527,0],[17.294,29.114,0x134d46],[20.614,29.114,0],[22.083,17.82,0x216555],[25.049,15.862,0],[19.393,20.51,0],[24.625,24.79,0],[28.833,30.421,0],[30.39,33.699,0],[18.5,33.17,0],[28.692,20.456,0x1d604b]]
-const lights=[[8.765,34.81],[25.839,35.452],[30.578,15.272],[10.165,11.745],[15.7,24.374],[22.409,21.425]]
-const clay=[[9.59,18.732],[19.078,14.456],[11.19,22.623],[23.505,33.7],[26.093,25.461],[28.773,17.92]]
-// Seat transforms belong to the square. They stay put across all mesh levels
-// so a seated diner remains on the chair as the camera moves.
-export function plazaTables(b,each){
- const r=rng(7328)
- for(let [x,z,k] of tables){
-  let f=new Frame(b,x,z,r()*TAU,.156)
-  each(f,k,cafePlan(f,r,r()<.5?2:3))
- }
-}
-export const plazaBenches=seats
-function lytton(b,_,lv){
- const n=rng(864),p=new Frame(b,0,0,0,.156)
- p.flat(21.309,.001,26.123,27.73,32.626,0xcfb99b,M.CONCRETE)
- // Stone bands are clipped against the square instead of bleeding into Emerson.
- for(let k=0;k<15;k++){
-  let H=17+k*4.42
-  const g=[]
-  for(let [i,j] of [[7.92,10.21],[34.922,10.21],[34.922,41.126],[7.92,41.126]]){
-   if(i+j>H&&i+j<H+1.25)g.push([i,j])
-  }
-  for(let t of [H,H+1.25]){
-   for(let x of [7.92,34.922])if(t-x>=10.21&&t-x<=41.126)g.push([x,t-x])
-   for(let z of [10.21,41.126])if(t-z>7.92&&t-z<34.922)g.push([t-z,z])
-  }
-  if(g.length<3)continue
-  const x=g.reduce((v,q)=>v+q[0],0)/g.length,z=g.reduce((v,q)=>v+q[1],0)/g.length
-  g.sort((a,b)=>atan2(a[1]-z,a[0]-x)-atan2(b[1]-z,b[0]-x))
-  b.poly([g.flat()],.161,0x887a6c,M.BRICKWALK)
- }
- const points=fountain.map(([x,z],i)=>[x,[.37,.71,.516][i],z])
- const base=ledge.map(([x,z])=>[x,.18,z])
- b.tri(...base,0x75645a,M.GRAVEL,up)
- b.tri(...points,0x85b5b0,48,up)
- for(let j=0;j<3;j++){
-  const A=points[j],B=points[(j+1)%3]
-  b.quad([A[0],.18,A[2]],[B[0],.18,B[2]],B,A,0xc6ad87,M.GRAVEL)
-  const f=segment(b,...ledge[j],...ledge[(j+1)%3])
-  if(lv===2)for(let i=0;i<119;i++)f.ball(n.b(-.49,.49)*f.len,.197,n.b(-.083,.062),n.b(.048,.096),n.pick([0x685549,0x675347,0x47352f,0x5b5145,0x86735c]),M.STONE,.064,.076,6)
- }
- for(let [x,z,H] of [[13.105,15.439,.884],[14.716,15.836,1.28],[13.534,17.264,1.045]]){
-  // Small converging jets with an animated plume and radiating ripples.
-  let h=.38+(x-11.26)*.043+(z-12.16)*.008
-  p.pole(x,z,h-.194,.121,.159,0x57574d,M.METAL,.128,8)
-  for(let i=0;i<9;i++){
-   let t=i*TAU/9
-   for(let j=0;j<8;j++){
-    let v=u=>[x+cos(t)*(.044+.183*u*u),h-.13+u*H*1.6-H*.66*u*u,z+sin(t)*(.044+.183*u*u)]
-    p.pipe(v(j/8),v((j+1)/8),.026-j*.0023,0xd8ede6,49,.021-j*.0019,5,false)
-   }
-  }
-  if(lv===2)for(let i=0;i<136;i++){
-   let t=n.b(.015,1),u=n()*TAU,d=(1-t)*.348+.168
-   p.ball(x+cos(u)*d,h-.126+H*t+n.b(-.09,.14),z+sin(u)*d,n.b(.005,.016),0xd5ebe8,49,n.b(.012,.038),.011,5)
-  }
- }
- const plaque=p.sub(10.258,12.009,-2.47)
- plaque.box(0,.687,0,1.622,1.412,.55,0xb28a59,M.STONE)
- plaque.box(0,.849,.295,1.456,.621,.061,0x483933,M.METAL)
- sign(plaque,0,.957,.334,1.21,.187,'LYTTON',0xe2d4be,'Sans',640,21)
- sign(plaque,0,.739,.334,1.146,.183,'PLAZA',0xe2d4be,'Sans',640,22)
- if(!lv)return
- for(let [x,z,a] of seats)bench(p.sub(x,z,a),2.05,lv,0x9f633b)
- plazaTables(b,(f,k,plan)=>cafe(f,lv,n,plan.length,k,n.pick([0x506559,0x775744,0x495652]),0x494944,plan))
- for(let x of [13.54,18.65,24.36,29.24]){
-  hoop(p.sub(x,38.12,.07),lv,n.pick([0x6c9180,0x9f6245,0,0x325c5c]))
-  hoop(p.sub(x+1.22,38.12,.07),lv)
- }
- for(let [x,z]of lights){
-  p.pole(x,z,0,4.629,.063,0x65706d,M.METAL,.042,7)
-  p.pole(x,z,4.6,.097,.206,0x52554c,M.METAL,.191,10)
-  p.pole(x,z,4.7,.236,.096,amber,M.GLOW,.128,10)
-  p.pole(x,z,4.932,.077,.368,0x706e5f,M.METAL,.328,12)
- }
- for(let [x,z] of clay)pots(p,x,z,n,lv,1.85,n.pick(blooms),.013)
- for(let [x,z,X,Z] of [[10.16,11.74,30.57,15.27],[15.7,24.37,30.57,15.27],[8.76,34.81,22.41,21.42],[25.84,35.45,22.41,21.42]]){
-  let f=segment(b,x,z,X,Z)
-  strand(f,f.len,lv,.749,4.633)
- }
-}
 export function landmarks(world,insert){
  const g=world.nav,l=world.light
  insert(435.08,23,varsity,null,18)
- insert(19.617,23.401,lytton,null,21)
+ lytton(world,insert)
  const v=new Frame(null,435.08,12.15,pi)
  for(let s of [-1,1]){
   g.rect(v,s*4.63,-.785,2.607,1.621,.135)
@@ -253,14 +168,7 @@ export function landmarks(world,insert){
  }
  g.disc(435.08,25.35,1.429)
  g.rect(v,0,-24.36,11.89,.74)
- g.poly(ledge.flat(),.112)
  for(let dz of [-1,0])g.rect(new Frame(null,35.08,26.68+dz*4.43,pi/2),0,.318,4.064,.477)
  for(let j=0;j<4;j++)g.disc(34.867,26.68+(j-1.5)*4.43,.309)
- g.rect(new Frame(null,10.258,12.009,-2.47),0,0,1.622,.55)
- for(let [x,z,a]of seats)g.rect(new Frame(null,x,z,a),0,0,2.051,.546)
- for(let [x,z]of tables)g.disc(x,z,.85)
- for(let [x,z]of lights){g.disc(x,z,.134);l.add(x,z,6.773)}
- for(let [x,z]of clay)g.disc(x,z,.571)
- for(let x of [13.54,18.65,24.36,29.24])g.rect(new Frame(null,x,38.12),.59,0,2.38,.48)
- for(let [x,z,r] of [[51,-11.57,7.4],[435,10,7.2],[435,24,11.21],[14.12,17,5],[24,19,6],[22,28,7]])l.add(x,z,r,1.137)
+ for(let [x,z,r] of [[51,-11.57,7.4],[435,10,7.2],[435,24,11.21]])l.add(x,z,r,1.137)
 }

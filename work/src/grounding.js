@@ -190,7 +190,7 @@ export class Grounds{
   if(x< -208&&x>-543&&z>max(778,1049+x*.664)&&z<1394)return 'Palo Alto High School'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
-  if(x>9&&x<34&&z>11&&z<42)return 'Lytton Plaza'
+  if(x>8.201&&x<34.914&&z>11.23&&z<41.86)return 'Lytton Plaza'
   if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
   if(x<-201&&x>-300&&z>-153&&z<85)return 'Palo Alto Station'
   let best=20,t=''

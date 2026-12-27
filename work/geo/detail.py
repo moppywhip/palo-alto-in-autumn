@@ -21,10 +21,8 @@ for j in d['i']:
   if any(-.6<ux*(X-x)+uz*(Z-z)<18 and abs(uz*(X-x)-ux*(Z-z))<2.7 for X,Z in stops):stop.append(i)
  j.extend([int(signal),stop])
 d['features']=dict(fixtures)
-# Replace sparse points around the square with the landscape architect's planting plan.
-trees[:]=[t for t in trees if not (8.1<t[0]<33.33 and 7<t[1]<40.6)]
-for x,z,ty,h,r in [(11.72,9.2,0,13.84,5.22),(18.9,9.1,0,15.35,6.19),(25.9,13.17,2,9.63,3.39),(30.82,13.3,1,10.12,3.68),(10.73,25.81,2,13.61,4.15),(14.54,28.69,1,10.82,3.13),(19.11,25.35,1,9.43,3.08),(23.47,21.36,2,10.12,3.45),(27.54,17.73,1,10.95,3.15),(30.37,23.13,1,11.23,3.4),(26.46,28.36,6,11.3,3.74),(22.21,32.39,1,10.83,3.24),(10.58,34.88,3,12.74,5.16),(31.37,32.21,0,15.71,4.45)]:
- trees.append([x,z,ty,h,r,round(h*.031,2),2 if z<11 else 1])
+from lytton import planting
+planting(d)
 # Match the actual planting stations and diameter readings. Municipal tree
 # locations are at the centre of a strip, so move only the transverse offset.
 import re
@@ -44,7 +42,6 @@ for x,z,sp,h,c,diameter,n,l in get('inventory'):
  r=min(7.82,max(ht*.323,feet(c)*.493))
  kind=0 if 'Platanus' in sp else 7 if 'Phoenix' in sp else 4 if 'Sequoia' in sp else 2
  trees.append([round(x,2),y,kind,round(ht,2),round(r,2),round(diam,2),2])
-trees.append([21.2,38.56,5,7.32,2.84,.21,1])
 # Retain the public lot outlines and names to lay out striping and circulation.
 lots=[]
 for points,t in get('ways'):

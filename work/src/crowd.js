@@ -23,7 +23,7 @@ import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng}
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {towerPos} from './campus.js'
-import {plazaTables,plazaBenches} from './landmarks.js'
+import {plazaTables,plazaBenches} from './lytton.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
 import {twoSeats} from './avenue.js'
@@ -74,6 +74,15 @@ export class Crowd{
    dine(f.sub(-.428,0))
    if(r()>.559)dine(f.sub(.368,.023))
   }
+  // Keep a pair on the long fountain seat even during a quiet phase.
+  const old=this.r
+  this.r=rng(1820)
+  for(let [i,[x,z,a]] of plazaBenches.entries())if(i===2){
+   const f=new Frame(null,x,z,a,.197)
+   dine(f.sub(-.281,-.011),25)
+   dine(f.sub(.61,-.049),31)
+  }
+  this.r=old
   emersonTables(t=>{
    if(r()<.278)return
    for(let d of [-1,1])dine(diningChairs(t,d))
@@ -85,7 +94,7 @@ export class Crowd{
    [51.937,-10.963,-1.81,phone,37],[45.054,-10.882,-1.03,looking,24],
    [44.213,-10.645,-.916,looking,32],[66.534,-10.978,-1.632,looking,22],
    [27.102,-10.944,.041,talk,30],[28.164,-10.998,2.651,talk,23],
-   [32.886,11.087,1.409,phone,36],[14.057,10.42,.98,coffee,38],
+   [32.886,11.087,1.409,phone,36],[14.057,11.212,.98,coffee,38],
    [18.698,16.59,2.935,looking,26],[13.047,12.248,1.531,looking,23],
    [18.979,23.136,1.092,talk,24],[19.709,24.105,-2.474,talk,32],
    [-8.679,23.89,.251,looking,21],[-9.06,40.231,-2.441,phone,36],
@@ -456,6 +465,9 @@ export class Crowd{
   add(94.427,43.791,160.807,43.83,1.002,11.66,'paseo')
   add(126.165,12.302,126.441,39.772,.819,16.14,'paseo')
   add(127.67,46.511,128.246,129.598,1.21,25.131,'paseo')
+  add(32.379,11.13,32.69,37.661,.934,9.86,'square',.163)
+  add(10.019,31.833,31.004,10.867,1.418,9.826,'square',.163)
+  add(24.463,15.543,11.862,36.051,1.181,13.522,'square',.163)
  }
  intersections(){
   const placed=new Set()
@@ -593,7 +605,40 @@ export class Crowd{
      if(!avoid(-v*s,u*s))avoid(v*s,-u*s)
     }
    }
-   place(a,x,y,z,yaw,speed,run,dist,step)
+   t.x=x;t.z=z
   }
+  // Steering happens from the desired paths. At a bottleneck both walkers
+  // can still pick the same gap. Move the pair apart without pushing anyone
+  // through fixed objects, across the curb, or off a crosswalk.
+  const slide=(t,u,v,d)=>{
+   let x=t.x+u*d,z=t.z+v*d
+   if(this.nav.occupied(x,z,.258)||this.nav.inside(x,z))return false
+   if(t.y>.111&&this.nav.height(x,z)<.044&&this.nav.height(t.x,t.z)>=.044)return false
+   if((x-px)**2+(z-pz)**2<.24)return false
+   t.x=x;t.z=z
+   return true
+  }
+  const giveWay=(t,u,v,d)=>{
+   if(slide(t,u,v,d))return true
+   for(let s of [1,-1]){
+    if(slide(t,.71*u-.7*s*v,.71*v+.7*s*u,d))return true
+   }
+   return false
+  }
+  for(let i=0;i<nearby.length;i++){
+   const t=nearby[i]
+   if(t.a.act!==walk||t.a.span)continue
+   for(let j=0;j<nearby.length;j++){
+    const other=nearby[j]
+    if(i===j||abs(t.x-other.x)>.502||abs(t.z-other.z)>.502)continue
+    let dx=t.x-other.x,dz=t.z-other.z,g=hypot(dx,dz)
+    if(g>.489)continue
+    let u=g<.001?-sin(t.yaw):dx/g,v=g<.001?cos(t.yaw):dz/g,d=.492-g
+    if(other.a.act===walk&&!other.a.span&&giveWay(other,-u,-v,d*.5)){
+     if(!giveWay(t,u,v,d*.5))giveWay(other,-u,-v,d*.5)
+    }else giveWay(t,u,v,d)
+   }
+  }
+  for(let t of nearby)place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
  }
 }

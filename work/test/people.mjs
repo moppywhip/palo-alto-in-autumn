@@ -50,7 +50,7 @@ for(let f=0;f<100;f++){
 }
 // Sample passing distances near the player, where avoidance is active.
 let n=0,count=0
-for(let [px,pz] of [[49,-10],[0,142],[171,722],[-456,964]]){
+for(let [px,pz] of [[49,-10],[14,20],[0,142],[171,722],[-456,964]]){
  for(let i=0;i<375;i++){
   const list=[]
   c.update({push(k,x,y,z,angle,color,scale,kind,a,b,speed,row){
@@ -62,5 +62,5 @@ for(let [px,pz] of [[49,-10],[0,142],[171,722],[-456,964]]){
   }},px,pz,i*.32,.032)
  }
 }
-console.log(n,'close observations in 120 simulated seconds at 4 stops,',count,'spacings below 34 cm')
+console.log(n,'close observations in 120 simulated seconds at 5 stops,',count,'spacings below 34 cm')
 assert(count<n*.001)
