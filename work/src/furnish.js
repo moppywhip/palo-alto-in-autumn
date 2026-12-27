@@ -234,6 +234,7 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,allowStreet=false)=>{
   let {x,z,a}=q
+  if(x>708.946&&x<759.52&&z>88.18&&z<133.899)return false
   // The north gate bench faces the shared path. The generic
   // curb alignment left it directly across the lateral arch.
   if(name==='bench'&&abs(x+476.1)<.723&&abs(z-32.5)<.717){

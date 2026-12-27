@@ -49,7 +49,9 @@ import {lanes} from './lanes.js'
 import {westShops} from './westShops.js'
 import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
+import {firstMethodist} from './firstMethodist.js'
 export function building(b,record,level){
+ if(record[0]===57628)return firstMethodist(b,record,level)
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
  const surveyed=commerce[id]||eastAvenue[id]||lanes[id]||westShops[id]
  if(surveyed)return surveyed(b,record,level)

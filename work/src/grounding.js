@@ -1,3 +1,4 @@
+import {churchWalls,churchGrade} from './firstMethodist.js'
 import {stationGaps} from './stationPlan.js'
 import {pathLevel,installWalls} from './pathPaving.js'
 import {nearTrail,embPathName} from './trackWalk.js'
@@ -108,6 +109,7 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(id===57628){churchWalls(this);continue}
    if(id===51476){officeWalls(this);continue}
    if(busRoof[id]){transferShelter(id,null,0,this);continue}
    if(id===51468){macWalls(this);continue}
@@ -288,7 +290,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=eastHeight(x,z)
+  const court=churchGrade(x,z)??eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){
@@ -339,6 +341,7 @@ export class Grounds{
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x>710.86&&x<737.38&&z>106.12&&z<133.86)return 'First United Methodist Church'
   if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'
   if(x>27.151&&x<39.496&&z>82.951&&z<90.159)return 'The Rose & Crown'
   if(x>9.36&&x<39.602&&z>41.86&&z<87.579)return 'Emerson & Ramona · Lot N'
