@@ -1,7 +1,7 @@
 // A seed belongs to a particular tree. Evaluating its trajectory in world time
 // means it keeps falling when the player turns around or leaves the block.
 import {Batch,Frame,up,unit,add,mul,sub} from './mesh.js'
-import {M,pi,TAU,abs,cos,sin,hypot,rng,floor,min,max,clamp,smooth,mix,tint,blend} from './palette.js'
+import {M,pi,TAU,abs,cos,sin,hypot,rng,floor,round,min,max,clamp,smooth,mix,tint,blend} from './palette.js'
 import {treeHue} from './forest.js'
 import {identity} from './botany.js'
 import {bladeId,bladeBank,widthOf,lengthOf} from './leaf.js'
@@ -98,7 +98,15 @@ export class Breeze{
    let tilt=(1.21*sin(age*e.skew+phase)+.642*h)*settle,bend=(wave*.646+cos(age*5)*.262)*settle
    let size=e.width*smooth(0,.074,t)*smooth(42*42,31*31,t2)*smooth(.111,.65,t2)*smooth(floorY-.086,floorY+.023,y)
    if(size<.005)continue
-   out.push(e.shape,x,max(y,floorY+.022),z,az,e.color,size,3,tilt,bend,0,0,.415+e.bias*.38+.42*e.curve*h+.612*cos(phase),-e.height/e.fall,e.bias*.34-.62*e.curve*wave-.281*s)
+   // Retain the last visible *pose*. Integrating a guessed velocity
+   // misses the lift, the second wind harmonic, and the settling turn.
+   // Both tilt axes fit into an exact 24-bit integer in the actor stream.
+   const axes=round((tilt+2)*1023.75)+round((bend+2)*1023.75)*4096
+   const Y=max(y,floorY+.022)
+   const seen=time>=e.time&&time-e.time<=.166&&age>=e.age
+   if(seen)out.push(e.shape,x,Y,z,az,e.color,size,3,tilt,bend,e.axes,e.size,e.X,e.Y,e.Z,e.az)
+   else out.push(e.shape,x,Y,z,az,e.color,size,3,tilt,bend,axes,size,x,Y,z,az)
+   e.X=x;e.Y=Y;e.Z=z;e.az=az;e.size=size;e.axes=axes;e.time=time;e.age=age
   }
  }
 }

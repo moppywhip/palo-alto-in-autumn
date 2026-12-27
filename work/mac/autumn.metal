@@ -13,7 +13,7 @@ struct Vertex {
 };
 struct Draw {
  float4 position [[position]];
- float3 wp;
+ float3 fromEye;
  half2 drift;
  half3 norm;
  half4 color;
@@ -43,6 +43,17 @@ inline float3 sqr(float3 v){return v*v;}
 inline float3 toLinear(float3 rgb){return sqr(rgb)*(.793+.207*rgb);}
 inline float luma(float3 v){return dot(v,float3(.2126,.7152,.0722));}
 inline float2 imageUV(float2 st){return float2(st.x,1-st.y);}
+// Multiply camera-relative coordinates by the linear part of the
+// projection. Adding the near-plane term last avoids cancellation when
+// the camera is over a kilometre from the world origin.
+inline float4 projectEye(float3 v,constant Frame& f){
+ float4 clip=f.clip*float4(v,0.f);
+ clip.z+=f.proj.y;return clip;
+}
+inline float4 projectPast(float3 v,constant Frame& f){
+ float4 clip=f.previous*float4(v,0.f);
+ clip.z+=f.proj.y;return clip;
+}
 inline float2 pixelUV(float4 clip){return clip.xy/clip.w*float2(.5,-.5)+.5;}
 inline float3 unpremul(half4 c){return float3(c.rgb)/max(.02f,float(c.a));}
 inline float hash(float2 v){
@@ -209,12 +220,14 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   p+=canopyShift(rest,a.uv,surface,f.eyeTime.w,sway);
   if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,surface,f.eyeTime.w-f.shake.w,sway));
  }
- Draw o;o.position=f.clip*float4(p,1);o.wp=p;
+ Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool player=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  o.drift=half2(0);
- if(((ob.spin.w==1.f&&blade(m))||ob.spin.w==6.f)&&f.shake.w>0.f){
-  float4 now=f.previous*float4(p,1),before=now-f.previous*float4(p-flutter,1);
+ if(((ob.spin.w==1.f&&(blade(m)||m==125))||ob.spin.w==6.f)&&f.shake.w>0.f){
+  // Reproject the previous vertex with w=1. Only the displacement is
+  // a direction, so it enters the matrix with w=0.
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(flutter,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  if(player&&f.shake.w>.00001f){
@@ -224,12 +237,24 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   pose(then,oldN,a.uv,joints,int(ob.last.w)+60);
   then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
   then+=ob.flex.xyz;
-  float4 now=f.previous*float4(p,1),before=f.previous*float4(then,1);
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }else if(ob.spin.w==3.f&&f.shake.w>.00001f){
+  // The leaf may be near the lens, with its midrib moving quite
+  // differently from the tips. Transform each vertex through its old
+  // pose, including the size change just before landing.
+  uint pack=uint(ob.last.z);
+  float2 angles=float2(pack&4095u,pack>>12)*(4.f/4095.f)-2.f;
+  float3 then=a.p;
+  then.xy=turn(then.xy,float2(cos(angles.x),sin(angles.x)));
+  then.zy=turn(then.zy,float2(cos(angles.y),sin(angles.y)));
+  then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
+  then=then*ob.last.w+ob.flex.xyz;
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
   float3 travel=float3(ob.spin.x,ob.last.x,-ob.spin.y)*ob.last.z*f.shake.w;
-  if(ob.spin.w==3.f)travel=ob.flex.xyz*f.shake.w;
-  float4 now=f.previous*float4(p,1),before=now-f.previous*float4(travel,0);
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
@@ -284,7 +309,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   if(stipple>float(i.fade))discard_fragment();
  }
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
- float3 p=i.wp;
+ float3 geometric=n;
+ float3 p=i.fromEye+f.eyeTime.xyz;
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
  float4 pigment=float4(1);
@@ -346,8 +372,10 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float density=(.876f+.212f*firing);
   float3 clay=base*(.87f+body*.13f)*density;
   clay*=float3(.962f+.086f*firing,1.f,1.066f-.123f*firing);
-  float grit=noise(p.xz*319.f+p.y*336.f);
-  base=mix(base*body,mix(clay,joint,mortar),k)*(.93f+.14f*grit);
+  float2 site=float2(dot(p.xz,t),p.y);
+  float fine=1.f-smoothstep(.00091f,.00553f,max(fw.x*.218f,fw.y*.0762f));
+  float grit=(noise(site*319.f)-.5f)*fine+(noise(site*59.f)-.5f)*k*.34f;
+  base=mix(base*body,mix(clay,joint,mortar),k)*(1.f+.14f*grit);
   float2 bevel=max(0.f,1.f-abs(.0061f-e1)/(.0023f+aa))*sign(d);
   bevel*=k*.234f/(1.f+80.f*aa);
   n=normalize(n+float3(t.x*bevel.x,bevel.y,t.y*bevel.x));
@@ -683,7 +711,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
  float roughness=0.f;
- if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,scans,arm,f.eyeTime.xyz);
+ if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
  o.shape=half4(half3(n),half(float(m)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
@@ -696,7 +724,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
 // Keep the nearest panel using tile-local colour reads. The room behind
 // the panel keeps its opaque depth, motion and ambient occlusion.
 fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint2 old [[color(3)]]){
- float3 v=i.wp-f.eyeTime.xyz;
+ float3 v=i.fromEye;
  float3 n=normalize(float3(i.norm));
  bool structural=i.color.g>.5h;
  if(dot(n,v)>=0){
@@ -1251,7 +1279,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 face=dot(dir,n)>0?-n:n;
    float3 r=reflect(dir,face);
    float4 reused=0;
-   if(f.field.y>.5f&&reuseRay(m))reused=matchSpecular(k,m,z,n,f,shape,spec);
+   if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
    float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume);
    shade=glazing(m,p,n,-dir,shade,base,ref,shadow,ao,f)*mix(1.f,contactTerm,.38f);
   }
@@ -1293,7 +1321,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }
  if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un));
- float4 last=f.previous*float4(p,1);
+ float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
  if(d>.0000001f)delta+=float2(flow.read(k).xy);
  velocity.write(half4(half2(delta),0,0),k);

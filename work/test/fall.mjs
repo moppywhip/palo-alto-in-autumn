@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {identity,forms} from '../src/botany.js'
 import {fallen,bladeBank,bladeId,lengthOf,widthOf} from '../src/leaf.js'
-import {leafCatalog,curl,fallingShape} from '../src/breeze.js'
+import {leafCatalog,curl,fallingShape,Breeze} from '../src/breeze.js'
 import {Batch} from '../src/mesh.js'
 import {rng} from '../src/palette.js'
 const load=s=>JSON.parse(readFileSync(s))
@@ -51,3 +51,34 @@ for(let k=0;k<forms.length;k++){
  }
 }
 console.log(catalog.length,'botanical maps plus scans,',leafCatalog.length,'falling models,',Array.from(sample.values()).reduce((a,b)=>a+b),'public trees matched by name')
+
+// The shader consumes previous leaf poses through the same float32 buffer
+// as cars and people. Check the orientation and exact position through a
+// time discontinuity, a jump to Lincoln, and the end of a leaf's descent.
+const wind=new Breeze({data:{t},nav:{height:()=>.093}})
+let checked=0,reset=0
+for(const [x,z,start] of [[43.8,-8.36,41],[43.8,-8.36,7.41],[51.613,851.683,7.41]]){
+ let previous=new Set()
+ for(let j=0;j<105;j++){
+  const now=new Set()
+  wind.update({push(...row){
+   const [key,X,Y,Z,az,c,size,k,a,b,packed,r,U,V,W,spin]=Float32Array.from(row)
+   assert.equal(k,3)
+   assert(packed>=0&&packed<2**24)
+   const stamp=(x,y,z,w,s,q)=>[key,c,x,y,z,w,s,q].join('/')
+   const pose=stamp(U,V,W,spin,r,packed)
+   const axes=Math.round((row[8]+2)*1023.75)+Math.round((row[9]+2)*1023.75)*4096
+   const current=stamp(X,Y,Z,az,size,axes)
+   if(pose!==current){
+    assert(previous.has(pose),'Crossed poses '+pose)
+    assert(j>0)
+    checked++
+   }else reset++
+   now.add(current)
+  }},x,z,start+j/24)
+  previous=now
+ }
+}
+assert(checked>17000&&reset>170)
+console.log(checked,'leaf poses reprojected,',reset,'new or reset')
+

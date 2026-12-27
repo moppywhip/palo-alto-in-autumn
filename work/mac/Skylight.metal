@@ -71,7 +71,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  float3 un=viewRay(uv,f);
  float3 p=f.eyeTime.xyz+un*z;
  if(dot(un,n)>0)n=-n;
- float4 last=f.previous*float4(p,1);
+ float4 last=projectPast(un*z+(f.eyeTime.xyz-f.pastEye.xyz),f);
  // R2 frame sequence with a different shift at each ray launch site.
  float2 seed=fract(float2(hash(float2(k)),dither(float2(k)))+f.field.x*float2(.754877666,.569840296));
  float2 prior=pixelUV(last)+float2(flow.read(xy).xy);

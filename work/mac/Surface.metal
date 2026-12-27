@@ -13,7 +13,7 @@ inline Coating scanMaterial(texture2d_array<half> surfaces,texture2d_array<half>
  float base=mix(.611f,1.046f,sqrt(reflectance.x));
  return {clamp(c*255.f/dyeLevel[k],.21f,2.03f)*base,slope,reflectance.y};
 }
-inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread float3& n,
+inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread float3& n,float3 geometric,
   texture2d_array<half> scans,texture2d_array<half> arm,float3 eye){
  bool paving=m==3||m==38,road=m==2,grass=m==4,bark=m==10||m==11;
  bool wood=m==12||m==6||m==7,soil=m==44;
@@ -26,9 +26,12 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
   n=normalize(n+float3(b.slope.x,0,-b.slope.y)*fade*(grass?.741f:.664f));
   return grass?.67f+.13f*b.rough:.558f+.16f*b.rough;
  }
- bool flat=abs(n.y)>.796f;
+ // Texture coordinates follow the wall plane. The perturbed lighting
+ // normal can vary from pixel to pixel and cannot serve as a UV axis.
+ bool flat=abs(geometric.y)>.796f;
  int k=road?1:paving?(flat?2:9):m==10?4:m==11?5:wood?7:soil?8:grass?3:0;
- float2 side=float2(n.z,-n.x);
+ float2 side=float2(geometric.z,-geometric.x);
+ side*=rsqrt(max(1.e-5f,dot(side,side)));
  float2 uv=flat?p.xz:float2(dot(side,p.xz),-p.y);
  if(bark)uv=st*float2(1.413,1.62)/(m==10?1.12f:1.5f);
  else if(road){
@@ -76,7 +79,7 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  // The V coordinate in the OpenGL normal maps points up in the image.
  float2 du=dfdx(uv),dv=dfdy(uv);
  float3 dp=dfdx(p),dq=dfdy(p);
- float3 A=cross(dq,n),B=cross(n,dp);
+ float3 A=cross(dq,geometric),B=cross(geometric,dp);
  float3 tangent=A*du.x+B*dv.x,bitangent=-(A*du.y+B*dv.y);
  float s=sign(dot(dp,A))*rsqrt(max(.00000000001f,max(dot(tangent,tangent),dot(bitangent,bitangent))));
  float strength=grass?.814f:bark?.885f:paving?.465f:road?.749f:wood?.412f-.304f*sealed:soil?.849f:.342f;

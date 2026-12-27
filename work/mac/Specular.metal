@@ -2,7 +2,11 @@
 // changing sample in each 2x2 neighbourhood on continuous reflective
 // surfaces. Reconstruct an image-space footprint from matching tangents,
 // falling back to exact full-rate rays for thin trim and silhouettes.
-inline bool reuseRay(int m){
+inline bool reuseRay(int m,float z){
+ // A close window can reflect an entire street down to the narrow
+ // painted lines. A changing 2x2 sample can alternate between a bright
+ // band and a dark one under a pan. Use a full-rate ray for the sash.
+ if((m==23||m==41)&&z<16.f)return false;
  return m==58||m==59||m==79||m==92||(m>=94&&m<=97)||m==16||window(m);
 }
 inline uint2 rayPhase(constant Frame& f){
@@ -28,7 +32,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  uint2 pane=windows.read(k).rg;
  bool glass=pane.x!=0;
  float z=glass?float(pane.x&65535u)*(1.f/160.f):eyeZ(d,f);
- if(z>96.f||(!glass&&(d<=.0000001f||!reuseRay(int(info.w))))){spec.write(half4(0),cell);return;}
+ if(z>96.f||(!glass&&(d<=.0000001f||!reuseRay(int(info.w),z)))){spec.write(half4(0),cell);return;}
  float3 ray=viewRay(uv,f),dir=normalize(ray),n=glass?paneNormal(pane.y):normalize(info.xyz);
  float3 p=f.eyeTime.xyz+ray*z;
  float3 face=dot(dir,n)>0?-n:n;
