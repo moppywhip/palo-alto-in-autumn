@@ -17,6 +17,12 @@ for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75]]){
  assert(g.occupied(x,z,.08),'Unregistered office centre tree '+[x,z])
 }
 const routes=[
+ // El Prado. Stair hall, canopied entry, former dining arcade, garage and Cowper lot return.
+ [499.59,54.46,506.34,54.46],
+ [502.852,37.351,502.852,71.627],
+ [500.931,43.691,513.12,43.691],
+ [496.247,38.529,505.878,38.529],
+ [498.969,71.147,505.723,71.147],
  // 400 Hamilton. Corner and lobby approaches, then both axes through the open rear terrace.
  [352.36,150.28,352.36,204.89],
  [352.369,151.179,454.774,151.179],

@@ -271,7 +271,7 @@ function setSeats(b,l,g,dine){
   }
  }
 }
-function flagColors(f,k,l){
+export function flagColors(f,k,l){
  // Generate a small fabric study in the three civic colors. The silhouettes
  // are deliberately simplified on the half-meter emblem panels.
  const n=l?12:6,w=k===1?2.297:2.086,h=1.204
