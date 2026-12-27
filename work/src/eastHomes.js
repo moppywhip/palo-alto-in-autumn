@@ -9,6 +9,7 @@ import {cedarResidences,install939} from './eastHome939.js'
 import {duetCowper} from './eastHome935.js'
 import {birgeClark,installClark} from './eastHomeClark.js'
 import {addison521} from './eastHome521.js'
+import {channingCourt} from './eastHomeCourt909.js'
 import {chapel980,caretaker637,addisonGarage,install980} from './eastHome980.js'
 import {woodCarports,installWoodParking} from './eastHomeWoodParking.js'
 import {registerWoodGrounds,installWoodGrounds} from './eastHomeWoodGrounds.js'
@@ -56,6 +57,7 @@ import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
 export const eastHomes={
+ ...channingCourt,
  ...addison521,
  ...birgeClark,
  ...duetCowper,
@@ -181,6 +183,7 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [521.113,572.365,565.076,616.739],
  [548.297,664.051,566.078,694.362],
  [521.052,663.312,547.765,694.415],
  [521.108,617.925,562.662,648.524],
