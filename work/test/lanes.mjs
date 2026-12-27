@@ -17,6 +17,12 @@ for(let [x,z]of [[546.021,-89.374],[571.175,-89.317],[586.314,-111.75]]){
  assert(g.occupied(x,z,.08),'Unregistered office centre tree '+[x,z])
 }
 const routes=[
+ // Varsity rear entrance, side access to the El Prado passage, and the end of the forecourt.
+ [435.791,69.012,435.791,71.551],
+ [402.75,69.113,438.812,69.113],
+ [400.193,64.821,400.193,71.814],
+ [440.579,45.617,440.579,72.107],
+ [435.013,27.351,435.013,35.56],
  // El Prado. Stair hall, canopied entry, former dining arcade, garage and Cowper lot return.
  [499.59,54.46,506.34,54.46],
  [502.852,37.351,502.852,71.627],
