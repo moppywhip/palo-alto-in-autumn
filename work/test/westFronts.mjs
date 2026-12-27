@@ -38,6 +38,15 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Alma at the Vandervoort twins',-163.08,87.121,-163.08,118.17],
+ ['Patagonia inset front door',-164,95.24,-159.476,95.24],
+ ['Patagonia south door',-163,101.627,-159.567,101.627],
+ ['Former restaurant on Alma',-163.018,110.494,-160.964,110.494],
+ ['Cafeteria frontage',-92.18,86.21,-92.18,102.87],
+ ['542 High double doors',-91.79,95.21,-93.511,95.21],
+ ['550 High between planters and trees',-92.034,102,-92.034,134.077],
+ ['550 High office door',-91.79,113.578,-92.839,113.578],
+ ['Hamilton beneath 550',-120,134.39,-91.2,134.39],
  ['High past 575',-78.06,58,-78.06,134.217],
  ['Hamilton from High to the Creamery',-78.06,134.217,-9.23,134.217],
  ['575 arcade under four arches',-75.876,118.39,-75.876,134.169],
