@@ -97,8 +97,8 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=143)
+const pads=[55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=145)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
@@ -147,6 +147,11 @@ for(let [id,x,z,X,Z] of [[56040,688.431,610.812,726.436,610.812],[56074,688.451,
 }
 // The narrow trellis and open gate are just wide enough. The garage
 // noses are under the floor above and the outermost garage stays usable.
+for(let id of [50692,50690,50675,55909])assert(cuts.some(k=>k[7]===id),'Channing curb '+id)
+clearApproach('451 front walk',[442.686,554.318],[442.686,551.241])
+clearApproach('459 brick path',[457.359,554.311],[457.356,552.435])
+clearApproach('471 front walk',[474.36,554.311],[474.354,551.046])
+clearApproach('483 broad staircase',[491.488,554.306],[491.489,551.552])
 clearApproach('815 brick inlay',[433.499,458.69],[436.877,458.69])
 clearApproach('817 entry',[433.411,466.039],[436.856,466.039])
 clearApproach('825 trellis',[433.25,477.293],[435.675,477.293])

@@ -17,6 +17,8 @@ import {hodges803,cowper821,court821North,court821South,cowper825,cowper837} fro
 import {cowper838,cowper846,install846} from './eastHomeContemporary.js'
 import {twinFlats} from './eastHomeTwins.js'
 import {cowper800,cowper810} from './eastHomeEight.js'
+import {channingEast} from './eastHomeRankin.js'
+import {channingWest} from './eastHomeCharles.js'
 import {southKipling,install831} from './eastHomeKiplingSouth.js'
 import {kiplingHouses} from './eastHomeKipling.js'
 import {lucy460,kipling801} from './eastHomeLucy.js'
@@ -45,7 +47,7 @@ import {inn705,inn711} from './eastHomeInn.js'
 import {downing} from './eastHomeDowning.js'
 
 export const eastHomes={
- ...kiplingHouses,...southKipling,
+ ...channingEast,...channingWest,...kiplingHouses,...southKipling,
  ...woodCarports,...woodFlats,...woodHeritage,
  56102:chapel980,56103:caretaker637,56176:addisonGarage,
  55839:inn705,55862:inn711,
@@ -128,6 +130,8 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
+  50675:[-6.124,-2.219],55909:[-7.209,.067],
+  50690:[-7.013,18.334],50691:null,
   55843:[6.835,-3.052],50576:[-.227,-6.234],55870:[6.89,16.044],
   55809:null,55892:[-7.01,14.545],55841:[-10.168,20.291],51752:[-2.521,-1.137],55979:null,
   55821:null,55819:[-5.552,19.026],55913:[.033,-8.022],
@@ -146,6 +150,7 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [434.15,518.08,465.53,554.462],[465.538,530.317,502.696,554.464],
  [434.192,455.049,441.432,485.028],[434.238,485.429,460.065,515.93],[644.721,399.673,674.077,414.376],[651.821,380.048,674.105,398.539],[645.112,354.831,674.047,367.856],[650.104,326.19,674.212,351.739],[653.176,368.253,673.985,379.652],[691.666,323.163,697.979,336.716],[697.234,333.623,705.036,336.818],[648.074,292.18,673.674,299.034],[671.796,298.254,673.953,321.678],[637.332,265.919,648.64,273.854],[657.372,239.563,674.553,242.084],[650.653,246.113,674.282,273.952],[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
  [588.123,239.211,596.113,253.821],[569.181,265.451,596.116,273.613],
  [522.394,212.561,541.897,273.593],
