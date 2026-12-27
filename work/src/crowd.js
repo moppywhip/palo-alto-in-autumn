@@ -35,6 +35,7 @@ import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
 import {marketGuests} from './groceries.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
+import {laneSeats,laneStrolls} from './lanes.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
@@ -133,6 +134,8 @@ export class Crowd{
    at(x,v,(d>0?0:pi)+r.b(-.883,.983),r.pick([looking,looking,coffee,phone]))
   }
   // Tower Building walk, campus benches and Heritage Park picnic tables.
+  this.r=rng(24368)
+  laneSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(60549)
   schoolPeople(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(19513)
@@ -549,6 +552,7 @@ export class Crowd{
   add(24.463,15.543,11.862,36.051,1.181,13.522,'square',.163)
   schoolStrolls(add)
   marketStrolls(add)
+  laneStrolls(add)
  }
  intersections(){
   const placed=new Set()

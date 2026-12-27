@@ -77,6 +77,7 @@ export class Grounds{
   for(let rec of data.b){
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   if(laneWalls(this,rec))continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
    if(id===59276){science(null,0,this);continue}
@@ -127,7 +128,6 @@ export class Grounds{
    if(k===0||k===1)house(null,rec,0,this)
   }
   eastWalls(this)
-  laneWalls(this)
   westWalls(this)
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
   // Low groundcover is soft. Keep the walker outside woody hedge cores
