@@ -16,6 +16,7 @@ import {quietLane,install540} from './eastHome540.js'
 import {homerPair,installHomerPair} from './eastHomeHomerNew.js'
 import {forestFlats,installFlats} from './eastHomeForestFlats.js'
 import {forestHomes} from './eastHomeForestHomes.js'
+import {guestApts,installGuests} from './eastHomeGuest.js'
 import {chapel980,caretaker637,addisonGarage,install980} from './eastHome980.js'
 import {woodCarports,installWoodParking} from './eastHomeWoodParking.js'
 import {registerWoodGrounds,installWoodGrounds} from './eastHomeWoodGrounds.js'
@@ -65,6 +66,7 @@ import {downing} from './eastHomeDowning.js'
 import {installForestCourt} from './eastHomeForestCourt.js'
 export {eastHeight} from './eastHomeForestCourt.js'
 export const eastHomes={
+ ...guestApts,
  ...forestHomes,
  ...forestFlats,
  ...homerPair,
@@ -111,6 +113,7 @@ registerAprons(eastHomes)
 export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
+ installGuests(data)
  installForestCourt(data)
  installFlats(data)
  installHomerPair(data)
@@ -206,6 +209,7 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [542.274,291.572,582.044,325.509],[568.014,325.5,582.101,329.629],[628.073,354.856,639.906,367.32],
  [612.68,291.68,643.021,352.81],
  [582.26,291.63,612.714,352.588],
  [627.93,368.135,643.044,413.82],

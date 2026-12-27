@@ -41,7 +41,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  // Towers, 457 Forest, 720 Cowper and Webster Wood include shared
  // drives. 56179 includes the timber play area in the central court.
  // 55906 covers the pool and path from Channing to the back of 837.
- const margin=[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
+ // The Inn's shared lane and the Forest lot each span two parcels.
+ const margin=[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -98,7 +99,7 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55865,55844,55852,55867,55854,55853,55831,55832,55833,55842,55822,900569,55824,55825,55827,55823,55826,55849,55828,55905,55906,55982,55911,55912,50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+const pads=[55840,55855,55863,55864,55865,55844,55852,55867,55854,55853,55831,55832,55833,55842,55822,900569,55824,55825,55827,55823,55826,55849,55828,55905,55906,55982,55911,55912,50769,56022,50758,50757,50754,50753,56023,50756,50755,50749,50747,64563,50715,50750,50748,64564,50717,50716,50720,50719,50751,50721,50752,55909,50675,50691,50690,50692,50676,67241,55843,55816,55848,50576,55870,55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
 assert(lot.length>=156)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
@@ -169,6 +170,13 @@ clearApproach('559 porch',[620.296,410.442],[621.961,407.187])
 assert(data.t.some(t=>t[0]===624.081&&t[9]==='Phoenix canariensis'))
 for(let id of [55833,55842,55822])assert(cuts.some(k=>k[7]===id),'duplex driveway '+id)
 clearApproach('567 to 569',[629.813,415.233],[629.814,386.838])
+for(let id of [55840,55864])assert(cuts.some(k=>k[7]===id),'missing parking turn '+id)
+clearApproach('Inn approach',[561.663,289.731],[563.532,294.406])
+clearApproach('Inn entrance lane',[563.532,294.406],[563.397,306.473])
+clearApproach('Inn cross walk',[563.397,306.473],[522.211,306.463])
+clearApproach('725 Cowper parking',[573.837,290.71],[573.837,325.91])
+clearApproach('734 rear parking',[637.158,366.027],[637.158,358.271])
+clearApproach('734 carport',[637.122,360.123],[630.617,360.123])
 // The lower garage court is continuous through its return stair.
 // Check the two cut soil tiles separately from the navigation floor.
 for(let [x,z] of [[616.511,293.6],[616.508,303.99],[617.116,304.11],[628.11,307.95],[626.873,316.37]])assert(!soil.some(([,p])=>inside(x,z,p)),'soil across lower garage '+[x,z])
