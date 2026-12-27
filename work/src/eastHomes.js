@@ -18,6 +18,9 @@ import {orthodontics,install454} from './eastHome454.js'
 import {forest455} from './eastHome455.js'
 import {court457,court473,courtCover} from './eastHome457.js'
 import {pomeroy,pomeroyBack} from './eastHome545.js'
+import {forest567,install567} from './eastHome567.js'
+import {carriage642,webster642} from './eastHome642.js'
+import {install678,webster678} from './eastHome678.js'
 import {klay,install555} from './eastHome555.js'
 import {forest483,install483} from './eastHome483.js'
 import {bungalow744,bungalow759} from './eastHomeBungalows.js'
@@ -43,7 +46,7 @@ export const eastHomes={
  51734:forest427,59874:forest455,
  51725:court457,51726:court473,51724:courtCover,51722:courtCover,
  51721:forest483,
- 51759:marc,900533:forestGarage,57630:klay,55841:pomeroy,55810:pomeroyBack,
+ 51759:marc,900533:forestGarage,57630:klay,55841:pomeroy,55810:pomeroyBack,55809:forest567,55808:webster678,55892:webster642,55893:carriage642,
  51745:downing
 }
 export function eastGardens(data){
@@ -55,6 +58,8 @@ export function eastGardens(data){
  install454(data)
  install483(data)
  install555(data)
+ install567(data)
+ install678(data)
  // The east carport has one more stall in 3DEP than the city trace.
  const carport=data.b.find(r=>r[0]===51722)
  if(carport&&carport[4].length===8){
@@ -87,7 +92,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
-  55841:[-10.168,20.291],51752:[-2.521,-1.137],55979:null,
+  55809:null,55892:[-7.01,14.545],55841:[-10.168,20.291],51752:[-2.521,-1.137],55979:null,
   55821:null,55819:[-5.552,19.026],55913:[.033,-8.022],
   55845:[5.754,1.451],
   55812:[-7.531,20.566],55811:[-7.312,17.226],
@@ -103,7 +108,7 @@ export function eastGardens(data){
   r[11].length=Math.min(3,r[11].length)
  }
  // Tall walls of new growth are modeled explicitly at these porches.
- const planted=[[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
+ const planted=[[637.332,265.919,648.64,273.854],[657.372,239.563,674.553,242.084],[650.653,246.113,674.282,273.952],[598.114,246.01,613.155,248.481],[600.055,263.956,613.21,274.106],[614.018,265.303,630.411,271.607],[498.027,229.884,501.651,266.724],[489.024,267.273,498.875,272.478],
  [588.123,239.211,596.113,253.821],[569.181,265.451,596.116,273.613],
  [522.394,212.561,541.897,273.593],
  [693.128,432.221,717.404,449.402],[692.569,449.452,695.361,464.902],[692.448,464.433,707.368,474.091],
