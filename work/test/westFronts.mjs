@@ -38,6 +38,12 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Northern Alma to the Lytton Gateway',-163.248,-343.46,-163.248,-212],
+ ['University Park apron',-163.248,-261.083,-152.682,-261.083],
+ ['301 High to the dental office',-78.717,-212,-78.717,-343.058],
+ ['Along the old Daily Post office',-91.312,-330,-91.312,-208],
+ ['Everett by Station 1',-163.125,-275.409,-77.282,-275.409],
+ ['Everett to Function Engineering',-163.125,-290.76,-44.281,-290.76],
  ['From corner sculptures to the hall',-78.471,-133.728,-78.471,-70.838],
  ['Lytton along 180',-89.332,-133.728,-45.476,-133.728],
  ['North side of High / Emerson lot',-78.471,-70.838,-42.338,-70.838],
