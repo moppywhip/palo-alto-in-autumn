@@ -19,6 +19,7 @@ import {urbanDeck,urbanDeckCars} from '../src/westEncGarage.js'
 import {gaulke,gaulkeCars} from '../src/westEncClinic.js'
 import {amesSite} from '../src/westEncAmes.js'
 import {drukerSite,drukerCars} from '../src/westEncDruker.js'
+import {clarkSite} from '../src/westEncClark.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -254,6 +255,13 @@ check(drukerSite,drukerCars,[
  ['Westin to Wells',-48.697,-270.453,-32.215,-271.378,-15.312,-272.225,-12.194,-272.298],
  ['Wells Avenue crosswalk',16.992,-261.382,16.85,-269.881],
  ['Canopy and half-turn by Druker',-11.574,-309.967,-11.957,-300.581,-11.974,-288.13,-10.218,-280.517]
+])
+check(clarkSite,[],[
+ ['Clark crosswalk to entrance',42.126,-255.263,58.912,-268.221],
+ ['Covered walk east',55.07,-265.255,64.129,-253.534,70.96,-248.937,79.701,-243.351,85.424,-241.101],
+ ['Return along the glass stairs',68.135,-250.931,58.992,-263.524,56.652,-266.476],
+ ['West side to Wells',43.577,-268.505,37.895,-276.171,33.211,-280.355,30.813,-283.313,29.854,-287.729],
+ ['Arcade beside the back drive',83.26,-232.338,82.783,-240.378,82.526,-248.414]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
