@@ -31,8 +31,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  assert(!row[11]||row[11].length<=3,'unused garden plan '+id)
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
- // The two towers and the 457 Forest courtyard include shared drives.
- const margin=[51759,55910].includes(+id)?22.6:+id===51725?16.1:15
+ // Towers, the 457 Forest court and 720 Cowper include shared drives.
+ const margin=[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -64,8 +64,24 @@ for(let x=659.849;x<=674.142;x+=.123)assert(!g.inside(x,490.469)&&!g.occupied(x,
 for(let x=517.814;x<=538.022;x+=.101)assert(!g.inside(x,262.326)&&!g.occupied(x,262.326,.316),'Cowper vestibule '+x)
 for(let z=274.182;z>=261.074;z-=.103)assert(!g.inside(584.649,z)&&!g.occupied(584.649,z,.316),'Forest drive '+z)
 assert(g.inside(566.424,265.794)&&g.inside(535.088,257.681))
-const pads=[55910,900533,51759].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=55)
+// At 430 Forest the floor of the bridge hangs over the motor court.
+// Leave it and the entry under separate ground-floor access checks.
+for(let z=289.731;z<335.664;z+=.091){
+ for(let x of [415.449,416.684,417.399])assert(!g.inside(x,z)&&!g.occupied(x,z,.316),'motor court '+[x,z])
+}
+for(let z=291.172;z<296.217;z+=.117)assert(!g.occupied(402.587,z,.316)&&!g.inside(402.587,z),'vestibule '+z)
+const soil=g.groundCuts.flat().filter(v=>v[0]===0)
+for(let z of [297.925,303.8,304.017,310.382]){
+ assert(g.inside(421.432,z),'private garage '+z)
+ assert(!soil.some(([,p])=>inside(421.432,z,p)),'grass over ramp '+z)
+ for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
+}
+for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
+const pads=[55910,900533,51759,51750,51745,51746,51752].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=73)
+for(let z=291.119;z<=335.441;z+=.127){
+ for(let x of [458.821,460.182])assert(!g.inside(x,z)&&!g.occupied(x,z,.316),'Downing Lane at Forest '+[x,z])
+}
 const covers=[51724,51722].map(id=>data.b.find(r=>r[0]===id)[4])
 for(let z=275.671;z>=230.008;z-=.134)assert(!g.inside(469.355,z)&&!g.occupied(469.355,z,.316),'Forest court '+z)
 for(let x=503.624;x>=497.989;x-=.123)assert(!g.inside(x,258.122)&&!g.occupied(x,258.122,.316),'483 awning '+x)
@@ -80,7 +96,7 @@ for(let i=0;i<lot.length;i++){
  for(let s of [-1,1])for(let t of [-1,1]){
   let [X,,Z]=f.p((L*.5+.123)*s,0,(W*.5+.137)*t)
   for(let pad of pads)assert(!inside(X,Z,pad),'car inside building '+i)
-  if(x<485)assert(covers.some(p=>inside(X,Z,p)),'car partially outside cover '+i)
+  if(x<485&&z<280)assert(covers.some(p=>inside(X,Z,p)),'car partially outside cover '+i)
   for(let j=0;j<lot.length;j++)if(i!==j){
    const [u,v,r,h]=lot[j],[D,B]=specs[h]
    const c=Math.cos(r),d=Math.sin(r)

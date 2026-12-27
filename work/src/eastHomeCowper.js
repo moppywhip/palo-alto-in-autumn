@@ -9,6 +9,7 @@ import {side,grille} from './eastMasonry.js'
 import {pots,gardenTree,tuft} from './garden.js'
 import {sign} from './atlas.js'
 import {pair,skin,chimney,border,pave} from './eastHomeParts.js'
+import {downingLots} from './eastHome454.js'
 import {boxDoor,cooler,drive,gunmetal,porcelain,plinth,slider,siding,stack,rail,touchpad} from './eastHomeModern.js'
 
 const h=pi*.5,clay=0x8c4d37,wheat=0xe1d5b7,ivory=0xf0e6d3
@@ -23,6 +24,7 @@ function railScreen(q,l,w,y=.844,top=2.732){
  for(let i=1;i<count;i++)q.box(w*(i/count-.5),(top+y)*.5,.029,.047,k,.062,porcelain,M.PLA,13)
 }
 export function medical720(b,r,l,nav){
+ downingLots(b,r[0],l,nav)
  const f=new Frame(b,501.845,329.026,-h)
  if(nav){
   nav.rect(f,-5.429,.901,3.985,1.121,.106)

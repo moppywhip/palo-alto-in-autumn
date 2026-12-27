@@ -1,6 +1,7 @@
 // T. B. Downing building, 706 Cowper. The 1890s corner tower faces Forest.
 // Profile heights from registered 3DEP returns. The raised double entrance,
 // ornamental woodwork and top lights are modeled separately from the walls.
+import {downingLots} from './eastHome454.js'
 import {Frame,unit} from './mesh.js'
 import {M,pi,TAU,sin,cos,abs,rng,hypot,tint,round} from './palette.js'
 import {sash,spindles,lathe,skirt} from './carpentry.js'
@@ -484,6 +485,7 @@ function grounds(b,l){
  for(let x of [-2.113,-1.05,.719,1.37])bush(flank,x,.141,1.763,.677,1.107,0x4a5d2f,R,l)
 }
 export function downing(b,rec,l,nav){
+ downingLots(b,rec[0],l,nav)
  const f=new Frame(b,front,center,-pi/2)
  if(nav){
   nav.rect(f,entryX,4.053,2.306,2.262,.049)

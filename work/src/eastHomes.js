@@ -12,6 +12,9 @@ import {lutheran} from './eastHomeLutheran.js'
 import {installMarc,marc} from './eastHomeMarc.js'
 import {forestGarage,installForestGarage} from './eastHomeGarage.js'
 import {forest427} from './eastHome427.js'
+import {forest430,install430,town434} from './eastHome430.js'
+import {forest446} from './eastHome446.js'
+import {orthodontics,install454} from './eastHome454.js'
 import {forest455} from './eastHome455.js'
 import {court457,court473,courtCover} from './eastHome457.js'
 import {forest483,install483} from './eastHome483.js'
@@ -34,6 +37,7 @@ export const eastHomes={
  55847:kipling801,55815:lucy460,
  55837:womensClub,55860:craftsman469,55829:homer505,
  55910:channingHouse,64561:healthWing,55979:lutheran,
+ 66778:forest430,66779:town434,51752:forest446,51750:orthodontics,
  51734:forest427,59874:forest455,
  51725:court457,51726:court473,51724:courtCover,51722:courtCover,
  51721:forest483,
@@ -45,6 +49,8 @@ export function eastGardens(data){
  data.eastGardens=true
  install846(data)
  installMarc(data)
+ install430(data)
+ install454(data)
  install483(data)
  // The east carport has one more stall in 3DEP than the city trace.
  const carport=data.b.find(r=>r[0]===51722)
@@ -78,7 +84,7 @@ export function eastGardens(data){
  const club=data.b.find(r=>r[0]===55837)
  if(club&&club[4][5]===413.94)club[4].splice(4,4,490.718,409.278,495.526,409.335)
  const drives={
-  55979:null,
+  51752:[-2.521,-1.137],55979:null,
   55821:null,55819:[-5.552,19.026],55913:[.033,-8.022],
   55845:[5.754,1.451],
   55812:[-7.531,20.566],55811:[-7.312,17.226],
