@@ -84,3 +84,12 @@ The [restaurant](https://stmikes.com/index) at **140 Homer** is in the [800 High
 
 **800 High**, outlines **65484, 65483 and 65482**, continues to Channing. [The High Street entrance](https://www.mapillary.com/app/?pKey=1157825725940132&focus=photo&x=0.003&y=0.35) and [southern section](https://www.mapillary.com/app/?pKey=3566392333651197&focus=photo&x=0.993&y=0.31) show changing exterior colors, projecting hoods and glass balcony rails. The exact sequence of bays, stepped roofs, rear stair enclosure, planting and water features in the four courts are estimates.
 
+
+## Channing at High
+
+**165 Channing / 865–875 High, outline 51618**. The [heritage entry and photographs](https://www.pastheritage.org/inv/invH/High865.html) document a hollow clay tile laundry, now [Watercourse Way Bathhouse Spa](https://watercourseway.com/directions/). The scale of the tile courses, the returns at the stepped entrance surrounds, the foot of each screened window and a thin row of barrel tiles under the parapet follow those photographs and the [High Street side](https://www.mapillary.com/app/?pKey=3566392333651197&focus=photo&x=0.511&y=0.41). The bamboo, bench, screens and wall colors are estimates. The rear volume is simplified.
+
+**900 and 904 High, outlines 59333 and 59334**. The [Dairy Store & Grill](https://www.peninsulacreamery.com/location.html) and its [history](https://www.peninsulacreamery.com/history.html) identify the shop at High and Channing. It is distinct from the Hamilton Avenue fountain. The [High Street photograph](https://www.rwcpulse.com/blogs/portal-to-our-past/2024/09/30/peninsula-creamery-over-one-hundred-years-and-counting/) shows a red and white canopy, aluminum entry, milk-glass trim, two painted window marks, round stop decal and neon above the door. The [turn onto Channing](https://www.mapillary.com/app/?pKey=1554915775188228&focus=photo&x=0.871&y=0.449) shows the lettering above the windows, red neon behind the glass and the white rear wing. The word on the red neon tube is an interpretation. Table positions, mixers, order shelf and customer area are illustrative. The southern workshop, gates and loading doors are approximate.
+
+The modeled street walls leave the High Street pedestrian strip clear under the eaves on both sides. Collision tests cover all four faces of the crossing.
+

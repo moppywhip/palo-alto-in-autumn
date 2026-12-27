@@ -14,7 +14,9 @@ import {ramonaSouth,ramonaSouthWalls} from './laneSouth.js'
 import {artLeague} from './laneLeague.js'
 import {exchange,exchangeWalls} from './laneExchange.js'
 import {bank,bankWalls} from './laneBank.js'
+import {postOffice,postHeight,postWalls} from './lanePost.js'
 export const lanes={
+ 51754:postOffice,
  51741:bank,
  64452:exchange,
  51664:artLeague,
@@ -31,11 +33,11 @@ export const lanes={
 export function laneWalls(g,r){
  if(r[0]===51648){promenade(null,0,g);return westWalls(g,r)}
  if(r[0]===59638)return cardinalWalls(g)
- return bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
+ return postWalls(g,r)||bankWalls(g,r)||exchangeWalls(g,r)||ramonaSouthWalls(g,r)||hamiltonWalls(g,r)||zolaWalls(g,r)||noodleWalls(g,r)||bryantWestWalls(g,r)||eastWalls(g,r)
 }
 export function laneSeats(dine,stand){
  promenadeSeats(dine,stand)
  bryantPatrons(dine,stand)
 }
 export function laneStrolls(add){promenadeStrolls(add)}
-export function laneHeight(x,z){return null}
+export function laneHeight(x,z){return postHeight(x,z)}

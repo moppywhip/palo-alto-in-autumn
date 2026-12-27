@@ -9,7 +9,8 @@ import {highSouth,garageWalls,highPatrons} from './westHigh.js'
 import {forestShops} from './westCross.js'
 import {philzShop,philzWalls,philzPeople} from './westPhilz.js'
 import {highCourts,courtWalls,highCourtSeats,highFoot} from './westHighCourt.js'
-export const westShops={...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
+import {channingShops,channingSeats,channingWalls} from './westChanning.js'
+export const westShops={...channingShops,...highCourts,...philzShop,...forestShops,...highSouth,...homerMarkets,...medicalCourts,64480:complex,64481:complex,64482:complex,51680:delfinaCorner,59642:office644,51679:eastTrio,51647:nobu,59639:gallery,59640:meze,59641:meyhouse}
 export function westWalls(g){
  courtWalls(g)
  philzWalls(g)
@@ -24,6 +25,7 @@ export function westWalls(g){
 }
 
 export function westSeats(dine,stand){
+ channingSeats(dine,stand)
  highCourtSeats(dine,stand)
  philzPeople(dine,stand)
  highPatrons(dine,stand)
@@ -35,7 +37,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
- if(r[0]!==65484&&r[0]!==65483)return false
+ if(r[0]!==65484&&r[0]!==65483)return channingWalls(g,r)
  g.poly(highFoot(r),.14)
  return true
 }

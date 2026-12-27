@@ -14,7 +14,15 @@ const routes=[
  [92.5,43.14,92.5,132],[84.131,73.253,84.131,130],
  [78.3,49,78.3,131],[162.62,45.76,162.62,134],[178.9,46,178.9,134],
  [91.91,43.09,162.8,43.09],[42,134,157,134],[42,150,154,150],
- [181,134.42,331,134.42],[181,151.8,268,151.8],
+ [181,134.42,331,134.42],[181,151.8,330,151.8],
+ // Hamilton Station entrance, through the vestibule and full arcade,
+ // returning by the long brick ramp on Gilman. Height-aware clipping
+ // omits step nosings while checking headroom over the landing.
+ [315.381,151.8,315.381,159.985,.966],
+ [284.57,159.985,315.381,159.985,.966],
+ [284.57,154.78,284.57,159.985,.966],
+ [271.08,154.78,284.57,154.78,.966],
+ [271.08,151.8,271.08,154.78],
  [79,152,79,273],[91.994,151,91.994,272],
  [162,151,162,275],[180,151,180,275],[333.35,47,333.35,132]
 ]
@@ -26,18 +34,20 @@ for(let [x,z,X,Z] of routes){
   for(let j=0;j<=n;j++){
    let t=s===1?j/n:1-j/n,u=x+t*(X-x),v=z+t*(Z-z)
    assert(!g.occupied(u,v,.303)&&!g.inside(u,v),'Blocked at '+[u,v])
+   let h=g.floor(p)
    g.move(p,u-p.x,v-p.z)
+   assert(Math.abs(g.floor(p)-h)<.184,'Step too high at '+[u,v])
    assert(Math.hypot(p.x-u,p.z-v)<.0001,'Deflected at '+[u,v])
    samples++
   }
  }
 }
 
-function clipped(triangle,x,z,X,Z){
+function clipped(triangle,x,z,X,Z,lo=.349){
  const r=.19
  // From shoe height through the top of the head, omit flat pavement.
  let p=triangle
- for(let [a,s,h] of [[1,1,.349],[1,-1,-2.092],[0,1,x-r],[0,-1,-X-r],[2,1,z-r],[2,-1,-Z-r]]){
+ for(let [a,s,h] of [[1,1,lo],[1,-1,-1.743-lo],[0,1,x-r],[0,-1,-X-r],[2,1,z-r],[2,-1,-Z-r]]){
   const q=[]
   for(let j=0;j<p.length;j++){
    let v=p[j],w=p[(j+1)%p.length],d=s*v[a]-h,D=s*w[a]-h
@@ -49,6 +59,7 @@ function clipped(triangle,x,z,X,Z){
  }
  return true
 }
+const ceiling=Math.max(...routes.map(p=>(p[4]||.349)+1.743))
 function check(batch,id,l){
  let {v,i,vi,ii}=batch
  assert(v.subarray(0,vi*5).every(Number.isFinite),'Invalid vertex in '+id)
@@ -56,7 +67,7 @@ function check(batch,id,l){
  triangles+=ii/3
  for(let k=0;k<ii;k+=3){
   let a=5*i[k],b=5*i[k+1],c=5*i[k+2]
-  if(Math.min(v[a+1],v[b+1],v[c+1])>2.092||Math.max(v[a+1],v[b+1],v[c+1])<.349)continue
+  if(Math.min(v[a+1],v[b+1],v[c+1])>ceiling||Math.max(v[a+1],v[b+1],v[c+1])<.349)continue
   let x=Math.min(v[a],v[b],v[c])-.192,X=Math.max(v[a],v[b],v[c])+.192
   let z=Math.min(v[a+2],v[b+2],v[c+2])-.192,Z=Math.max(v[a+2],v[b+2],v[c+2])+.192
   for(let p of routes){
