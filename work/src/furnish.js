@@ -331,6 +331,11 @@ export function furniturePlan(world,insert){
    for(let s of [-1,1]){
     const at=(dist,off,turn=0)=>f.sub(dist-f.len/2,s*(hw+off),(s===1?pi:0)+turn)
     const tryAt=(t,off,type,k,turn=0)=>{
+     // At 87 Encina the frontage and low address plaque are clear.
+     if(type==='street_lamp'&&name==='Encina Avenue'){
+      const p=at(t,off)
+      if(abs(p.x+263.722)<2.801&&abs(p.z-588.725)<2.19)return false
+     }
      if(arch&&type!=='lamp'&&at(t,off).z>44&&at(t,off).z<136)return false
      for(let j of [0,.844,-1.113,1.797,-2.389,3.712]){
       if(reserve(type,at(t+j,off,turn),k))return true

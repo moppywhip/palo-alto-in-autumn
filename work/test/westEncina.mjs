@@ -13,6 +13,7 @@ import {centerBlock} from '../src/westEncCenter.js'
 import {greerProperty} from '../src/westEncGreer.js'
 import {urbanFront,urbanCars} from '../src/westEncUrban.js'
 import {studios81} from '../src/westEncStudios.js'
+import {levettBuilding} from '../src/westEncLevett.js'
 setPrinter(()=>[0,0,1,1])
 const data=JSON.parse(readFileSync('geo/world.json')),world=new World(data,null),nav=world.nav
 let samples=0,metres=0,cars=0,facades=0,triangles=0
@@ -200,6 +201,13 @@ check(studios81,[],[
  ['Down the side of FGA and HYA',146.576,-83.517,146.856,-91.225,146.622,-99.323,146.713,-106.862],
  ['To the drawing room',146.388,-99.603,145.12,-99.709,144.614,-99.701],
  ['The rear workshop',146.565,-104.612,144.662,-104.531,142.049,-105.07]
+])
+check(levettBuilding,[],[
+ ['Along Encina',146.725,-83.326,149.071,-84.427,160.224,-84.832,164.818,-84.928,174.682,-85.048,181.68,-85.108,191.117,-85.512],
+ ['Main ramp',164.814,-85.117,164.784,-87.612,164.671,-90.798,164.592,-92.04],
+ ['Side entrance',179.664,-85.294,179.319,-87.932,178.587,-89.678,177.728,-90.992],
+ ['Along exit to garage',181.144,-85.113,181.851,-98.481,181.577,-107.628,181.128,-113.644,180.844,-123.591],
+ ['PAMF side',180.8,-123.517,171.037,-123.445,155.227,-123.423,148.316,-123.319]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
 
