@@ -107,13 +107,17 @@ export class Batch{
    for(let i=0;i<N;i++){let p=j+i*2;this.idx(center,p+2,p);this.idx(center+1,p+1,p+3)}
   }
  }
- ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1){
+ ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1,u=1,v=0){
   this.space((N+1)*(V+1),N*V*6)
+  // Both the point and the ellipsoid gradient are expressed in
+  // local axes. Apply the inverse radii to the normal before yaw.
+  const ix=1/max(abs(xr),1e-8),iy=1/max(abs(yr),1e-8),iz=1/max(abs(zr),1e-8)
   for(let y=0;y<=V;y++){
-   const lat=(y/V-.5)*pi
+   const lat=(y/V-.5)*pi,r=cos(lat),Y=sin(lat)
    for(let i=0;i<=N;i++){
-    const lon=i*TAU/N,n=[cos(lat)*cos(lon),sin(lat),cos(lat)*sin(lon)]
-    let k=this.vert([p[0]+n[0]*xr,p[1]+n[1]*yr,p[2]+n[2]*zr],n,c,m,i/N,y/V,o)
+    const lon=i*TAU/N,X=r*cos(lon),Z=r*sin(lon)
+    const n=unit(u*X*ix-v*Z*iz,Y*iy,v*X*ix+u*Z*iz)
+    let k=this.vert([p[0]+u*X*xr-v*Z*zr,p[1]+Y*yr,p[2]+v*X*xr+u*Z*zr],n,c,m,i/N,y/V,o)
     if(y&&i){this.idx(k-N-2,k-1,k);this.idx(k-N-2,k,k-N-1)}
    }
   }
@@ -173,7 +177,7 @@ export class Frame{
  }
  pole(x,z,y,h,r,c,m=0,R=r,n=9,caps=true){this.b.tube(this.p(x,y,z),this.p(x,y+h,z),r,R,c,m,n,caps)}
  pipe(a,b,r,c,m=0,R=r,n=7,caps=true){this.b.tube(this.p(...a),this.p(...b),r,R,c,m,n,caps)}
- ball(x,y,z,r,c,m=0,h=r,d=r,n=8){this.b.ball(this.p(x,y,z),r,h,d,c,m,n,Math.max(4,Math.round(n*.58)))}
+ ball(x,y,z,r,c,m=0,h=r,d=r,n=8){this.b.ball(this.p(x,y,z),r,h,d,c,m,n,Math.max(4,Math.round(n*.58)),1,this.u,this.v)}
  disk(x,y,z,w,h,c,m=0,n=16){
   let p=this.p(x,y,z),v=this.p(x+w,y,z)
   for(let i=1;i<=n;i++){let q=this.p(x+cos(i*TAU/n)*w,y+sin(i*TAU/n)*h,z);this.b.tri(p,v,q,c,m);v=q}
