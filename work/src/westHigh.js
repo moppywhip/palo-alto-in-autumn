@@ -370,7 +370,7 @@ function barrelGable(q,width,y,rise,depth,l){
 }
 export function station(b,r,l){
  const yard=new Frame(b,-146.708,400.804)
- yard.flat(0,.111,0,33.614,22.178,0x8c8a85,M.ROAD)
+ yard.flat(-.326,.111,-2.984,34.213,28.369,0x8c8a85,M.ROAD)
  yard.flat(-7.543,.113,8.792,18.51,4.826,0xaca9a2,M.CONCRETE)
  yard.flat(-9.653,.114,3.435,7.813,6.353,0xb2afaa,M.CONCRETE)
  if(l){

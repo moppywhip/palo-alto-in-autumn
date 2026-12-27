@@ -37,6 +37,10 @@ for(let i=0;i<seats.length;i++){
  }
 }
 const walks=[
+ ['Walk past 150 and 100 Forest',-163.2,291.63,-71.1,291.63],
+ ['From Homer up High to Forest',-78.69,410.1,-78.69,293.3],
+ ['Philz patio clearance',-162.94,275.43,-126.7,275.43],
+ ['Alma between Forest and Homer',-163.85,302,-163.85,410.763],
  ['Nobu to Forest',-7.335,154,-7.335,274],
  ['Across from Nobu',7.516,155,7.516,280],
  ['Delfina patio',6.37,247.244,20,247.244],
