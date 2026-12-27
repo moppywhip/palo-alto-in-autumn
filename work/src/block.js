@@ -36,10 +36,15 @@ import {tower,school} from './campus.js'
 import {house} from './house.js'
 import {facade} from './shop.js'
 import {theatre} from './theatre.js'
+import {eastAvenue} from './eastAvenue.js'
+import {lanes} from './lanes.js'
+import {westShops} from './westShops.js'
 import {Frame,edge} from './mesh.js'
 import {rng,M} from './palette.js'
 export function building(b,record,level){
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
+ const surveyed=eastAvenue[id]||lanes[id]||westShops[id]
+ if(surveyed)return surveyed(b,record,level)
  if(id===59684)return vizavoo(b,record,level)
  if(id===59685)return yummy(b,record,level)
  if(id===59686)return sprout(b,record,level)

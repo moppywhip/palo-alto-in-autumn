@@ -19,6 +19,9 @@ import {walls170} from './yummy.js'
 import {walls171} from './bicycles.js'
 import {walls185} from './pho185.js'
 import {walls180} from './fraser.js'
+import {eastWalls} from './eastAvenue.js'
+import {laneWalls} from './lanes.js'
+import {westWalls} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
@@ -123,6 +126,9 @@ export class Grounds{
    this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
    if(k===0||k===1)house(null,rec,0,this)
   }
+  eastWalls(this)
+  laneWalls(this)
+  westWalls(this)
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
