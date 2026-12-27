@@ -51,7 +51,17 @@ export function floristCars(g){
   g.rect(new Frame(null,x,z,a),0,0,L-.129,W-.019,.104)
  }
 }
+const storeBays=[
+ [365.44,-124.715,.019,1,0xe1e1df,.128],
+ [365.62,-113.232,-.02,4,0x303438,.128],
+]
+export function elevenCars(g){
+ for(let [x,z,a,k] of storeBays){
+  const [L,W]=specs[k]
+  g.rect(new Frame(null,x,z,a),0,0,L-.127,W-.034,.097)
+ }
+}
 export function laneCars(){
- return [...atBryant,...floristRow]
+ return [...atBryant,...floristRow,...storeBays]
 }
 

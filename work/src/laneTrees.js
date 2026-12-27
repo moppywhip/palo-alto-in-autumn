@@ -54,5 +54,9 @@ export function laneTrees(){
  for(let [x,h,r,d] of [[216.451,11.38,3.751,.34],[223.282,11.586,4.08,.411],
   [232.217,11.47,3.81,.389],[239.674,12.619,4.093,.409]])
   out.push([x,-148.839,5,h,r,d,3,0,[17,7,-4,-52,44,-29,-31]])
+ // Feather palm visible above 419 Waverley and the parking apron.
+ // The trunk is outside the curb inventory. Its crown is separate from
+ // the willow myrtle on the pavement immediately to the south.
+ out.push([354.372,-103.843,7,12.153,3.866,.675,3,0,[7,-8,17,-49,46,31,-17],'Phoenix canariensis'])
  return out
 }

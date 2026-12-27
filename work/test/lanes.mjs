@@ -11,6 +11,13 @@ import {setPrinter} from '../src/atlas.js'
 // motion. A planter that lacks collision data must still fail this test.
 const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
 const routes=[
+ // 401–405 Waverley covered walk and approach across the apron
+ [369.016,-128.7,369.016,-117.466],
+ [369.006,-115.179,369.006,-102.99],
+ [361,-129.7,361,-102.8],
+ // Between Lytton and University, including the two converted 1908 cottages and Stroner house
+ [351.171,-104.25,351.171,-65.255],
+ [418.667,-82,418.667,-62.105],
  // Waverley, through the covered walk and behind the florist to Kipling
  [351.897,-64.63,351.897,-47.812],
  [349.542,-46.673,349.542,-41.112],
