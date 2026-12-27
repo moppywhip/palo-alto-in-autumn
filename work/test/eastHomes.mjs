@@ -1,6 +1,7 @@
 // Cowper and the streets east of downtown. Run from work/.
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {woodRoutes,woodPaths,woodArc} from '../src/eastHomeWoodGrounds.js'
 import {eastCars} from '../src/eastHomeParking.js'
 import {specs} from '../src/motors.js'
 import {Batch,Frame,inside} from '../src/mesh.js'
@@ -10,7 +11,7 @@ import {World} from '../src/world.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const before=new Map(data.b.map(r=>[r[0],r[1]]))
-const inserted=[900846,900533]
+const inserted=[900846,900533,900947]
 for(let id of inserted)assert(!before.has(id),'new survey id overlaps city record '+id)
 const world=new World(data,null),g=world.nav
 const count=data.t.length
@@ -37,8 +38,9 @@ for(let [id,fn] of Object.entries(eastHomes)){
  assert(!row[11]||row[11].length<=3,'unused garden plan '+id)
  const xs=row[4].filter((_,i)=>!(i%2)),zs=row[4].filter((_,i)=>i%2)
  const x=Math.min(...xs),z=Math.min(...zs),X=Math.max(...xs),Z=Math.max(...zs)
- // Towers, the 457 Forest court and 720 Cowper include shared drives.
- const margin=[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
+ // Towers, 457 Forest, 720 Cowper and Webster Wood include shared
+ // drives. 56179 includes the timber play area in the central court.
+ const margin=[56074,56078,56166,56104,56059,56179].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746].includes(+id)?22.6:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()
@@ -95,8 +97,8 @@ for(let z of [297.925,303.8,304.017,310.382]){
  for(let x of [418.111,425.083])assert(soil.some(([,p])=>inside(x,z,p)),'grass outside ramp '+[x,z])
 }
 for(let [x,z,,k] of world.life.list)if(z>285&&z<289)assert(x+specs[k][0]/2<414.694||x-specs[k][0]/2>423.273,'blocked garage '+x)
-const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
-assert(lot.length>=84)
+const pads=[55910,900533,51759,51750,51745,51746,51752,57630,55890,55868,55907,56102,56103,56176,56040,56059,56060,56074,56078,56079,56082,56166,900947,56093,56104,56178,56170,56171,56080].map(id=>data.b.find(r=>r[0]===id)[4]),lot=eastCars()
+assert(lot.length>=140)
 for(let x=675.72;x>=671.913;x-=.117)assert(!g.occupied(x,305.142,.316)&&!g.inside(x,305.142),'706 entry '+x)
 for(let z=290.823;z<=294.102;z+=.101)assert(!g.occupied(660.184,z,.316)&&!g.inside(660.184,z),'590 entry '+z)
 for(let z of [262.352,266.779,270.808,273.25]){
@@ -121,6 +123,29 @@ function clearApproach(name,[x,z],[X,Z]){
   assert(!g.inside(a,b)&&!g.occupied(a,b,.316),name+' '+[a,b])
  }
 }
+// The placemaking details in the shared green must leave real passages.
+// Every spur, stair approach and signed cut-through has to remain usable.
+const cutThrough=['north','hall','fork','parkway','addison'].map(k=>woodRoutes[k])
+for(let i=1;i<cutThrough.length;i++){
+ assert.deepEqual(cutThrough[i-1].slice(-2),cutThrough[i].slice(0,2),'disconnected courtyard path')
+}
+const sharedWalks=Array.from(new Set([...Object.values(woodRoutes),...woodPaths.map(r=>r[1])]))
+let metres=0
+for(let line of sharedWalks){
+ const points=woodArc(line,.111)
+ for(let i=1;i<points.length;i++){
+  const [x,z]=points[i],[X,Z]=points[i-1]
+  assert(!g.inside(x,z)&&!g.occupied(x,z,.316),'Webster Wood path '+[x,z])
+  metres+=Math.hypot(x-X,z-Z)
+ }
+}
+assert(metres>900)
+console.log(Math.round(metres),'m of passable paths and passages inside Webster Wood')
+for(let [id,x,z,X,Z] of [[56040,688.431,610.812,726.436,610.812],[56074,688.451,629.93,706.233,629.93],[56104,744.719,697.928,744.719,671.55],[56078,774.52,568.725,774.52,600.68],[900947,845.18,600.574,802.352,600.574]]){
+ assert(cuts.some(k=>k[7]===id&&k[9]===id),'courtyard crossing '+id)
+ clearApproach('shared drive '+id,[x,z],[X,Z])
+}
+clearApproach('940 driveway',[833.018,644.695],[844.551,644.677])
 clearApproach('980 Middlefield arrival',[827.942,680.577],[842.914,680.577])
 clearApproach('980 Middlefield exit',[797.242,651.15],[844.176,651.15])
 clearApproach('980 lot',[788.351,650.476],[788.351,697.551])
