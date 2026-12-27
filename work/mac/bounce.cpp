@@ -202,7 +202,7 @@ static void lamps(){
 // Encode every page with its own neighbours. In a field of full sun,
 // an empty page is represented by just its four-byte table entry.
 static int writeField(unsigned region){
- vector<Page> table(PageCount);
+ vector<ProbePage> table(PageCount);
  vector<SkyLamp> blocks;
  int skySlot=-1,channel=4,sky=0,lit=0;
  auto allocate=[&](){
@@ -244,7 +244,7 @@ static int writeField(unsigned region){
  vector<uint8_t> tmp(bytes+65536);
  size_t len=bytes?compression_encode_buffer(tmp.data(),tmp.size(),(const uint8_t*)blocks.data(),bytes,nullptr,COMPRESSION_LZFSE):0;
  if((bytes&&!len)||fwrite(&hdr,sizeof(hdr),1,stdout)!=1||
-    fwrite(table.data(),sizeof(Page),PageCount,stdout)!=PageCount||
+    fwrite(table.data(),sizeof(ProbePage),PageCount,stdout)!=PageCount||
     (len&&fwrite(tmp.data(),1,len,stdout)!=len)){fprintf(stderr,"Cannot write light field\n");return 1;}
  std::fprintf(stderr,"Region %d, %d lit, %d sky, %u pages, %.2f MB\n",region,lit,sky,hdr.count,len*.000001);
  return 0;

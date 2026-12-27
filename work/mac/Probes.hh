@@ -16,7 +16,7 @@ inline constexpr int ProbeLayer=ProbeWidth*ProbeRows, ProbeCount=ProbeLayer*Prob
 inline constexpr int PageSide=ProbeSpan+2, PageCells=PageSide*PageSide*ProbeHeight;
 inline constexpr int PageCount=ProbeAcross*ProbeDown;
 struct SkyLamp{uint8_t r,g,b,sky;};
-struct Page{uint16_t slot;uint8_t kind,pad;};
+struct ProbePage{uint16_t slot;uint8_t kind,pad;};
 struct RegionHeader{
  uint32_t signature=0x50414c31, region=0, count=0, side=PageSide;
  uint32_t width=ProbeAcross, rows=ProbeDown, height=ProbeHeight, reserved=0;
@@ -25,4 +25,4 @@ struct RegionHeader{
     side==PageSide&&width==ProbeAcross&&rows==ProbeDown&&height==ProbeHeight;
  }
 };
-static_assert(sizeof(Page)==4&&sizeof(RegionHeader)==32&&sizeof(SkyLamp)==4);
+static_assert(sizeof(ProbePage)==4&&sizeof(RegionHeader)==32&&sizeof(SkyLamp)==4);

@@ -5,7 +5,7 @@
 static Texture skyAndLamps(GPU dev,NSString* base){
  constexpr int n=ProbeColumns*ProbeBands,pitch=PageSide;
  constexpr int mapWidth=ProbeColumns*ProbeAcross,mapHeight=ProbeBands*ProbeDown;
- constexpr size_t headerBytes=sizeof(RegionHeader)+PageCount*sizeof(Page);
+ constexpr size_t headerBytes=sizeof(RegionHeader)+PageCount*sizeof(ProbePage);
  struct Source{NSData* data;RegionHeader h;unsigned first;};
  std::array<Source,n> files;
  unsigned total=0;
@@ -34,7 +34,7 @@ static Texture skyAndLamps(GPU dev,NSString* base){
  for(int i=0;i<n;i++){
   const auto &s=files[i];
   const auto* p=static_cast<const uint8_t*>(s.data.bytes);
-  const auto* pages=reinterpret_cast<const Page*>(p+sizeof(RegionHeader));
+  const auto* pages=reinterpret_cast<const ProbePage*>(p+sizeof(RegionHeader));
   auto address=[&](unsigned local,uint8_t kind)->Index{
    unsigned j=s.first+local;
    return {uint8_t(j%columns),uint8_t((j/columns)%rows),uint8_t(j/(columns*rows)),kind};
