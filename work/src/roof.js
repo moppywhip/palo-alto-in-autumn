@@ -34,7 +34,8 @@ export function wall(f,knots,base,color,side,foundation,semilow=1){
   b.vert(f.p(x,h-.058,0),n,color,side,x/s,(h-.058)/s,.777*semilow)
   b.idx(count,count+1,count+2);b.idx(count,count+2,count+3)
  }
- f.front(0,base*.5,0,knots[knots.length-1][0]*2,base,foundation,M.STONE,null,[.64,.64,.96,.96])
+ // A dormer meets a roof, so the room below stays clear of the wall.
+ if(foundation!==null)f.front(0,base*.5,0,knots[knots.length-1][0]*2,base,foundation,M.STONE,null,[.64,.64,.96,.96])
 }
 
 export function roof(b,row,l,palette){
