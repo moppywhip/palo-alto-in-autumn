@@ -532,7 +532,7 @@ static NSString* appName=@"Palo Alto in Autumn";
    tap(46);advance(1);
   }
  }
- [self capture:@"StationList"];
+ tap(17);advance(1);[self capture:@"StationList"];
  press(A::select,9);advance(1);press(A::jump);advance(12);
  require(fabs(c.p.x+477.769)<.2&&fabs(c.p.z-698.05)<.2&&c.subject==9,"Town & Country arrival and photo subject");
  [self capture:@"Village"];

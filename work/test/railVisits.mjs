@@ -19,6 +19,7 @@ for(const id of ['theatre','path','station','tunnel','whole','bells','gates','ma
  assert(k>=0)
  w.go(k);tick()
  assert.equal(w.shot?.id,id)
+ if(id==='macarthur'||id==='station')assert.equal(w.place,places[k].name)
  assert.equal(!!p.cut,!!places[k].under)
  for(const [a,b] of [[k,9],[9,k]]){
   w.go(a)

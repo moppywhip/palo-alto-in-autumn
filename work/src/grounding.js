@@ -374,7 +374,9 @@ export class Grounds{
   if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
   if(x> -316&&x< -269.5&&z< -131&&z> -211)return 'Mitchell Lane'
   if(x> -269.5&&x< -230&&z< -132&&z> -264.2)return 'Palo Alto Transit Center'
-  if(x<-201&&x>-300&&z>-153&&z<85)return 'Palo Alto Station'
+  if(x> -316&&x< -271&&z> -108&&z< -53.91)return 'MacArthur Park'
+  if(x> -336&&x<= -249.35&&z> -53.91&&z<48.25)return 'University Circle'
+  if(x< -186.2&&x> -249.35&&z> -145.16&&z<84.3)return 'Palo Alto Station'
   let best=20,t=''
   for(let a of this.paths.get(hash(x,z))||empty){
    const [px,pz]=projectToSegment(x,z,a.x,a.z,a.a,a.b)
