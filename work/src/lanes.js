@@ -11,7 +11,9 @@ import {bryantPatrons} from './laneDining.js'
 import {zola,zolaWalls} from './laneZola.js'
 import {hamiltonSouth,hamiltonWalls} from './laneHamilton.js'
 import {ramonaSouth,ramonaSouthWalls} from './laneSouth.js'
+import {artLeague} from './laneLeague.js'
 export const lanes={
+ 51664:artLeague,
  ...ramonaSouth,
  ...hamiltonSouth,
  ...zola,

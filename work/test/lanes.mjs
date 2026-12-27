@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {lanes} from '../src/lanes.js'
+import {Batch} from '../src/mesh.js'
+import {World} from '../src/world.js'
+import {setPrinter} from '../src/atlas.js'
+
+// Trace a pedestrian through the car-free block, both sides of Bryant,
+// the opposite Hamilton sidewalks and the Ramona row as far as Forest.
+// Axis-aligned rectangles let us clip the actual mesh as well as checking
+// motion. A planter that lacks collision data must still fail this test.
+const data=JSON.parse(readFileSync('geo/world.json')),g=new World(data,null).nav
+const routes=[
+ [92.5,43.14,92.5,132],[84.131,73.253,84.131,130],
+ [78.3,49,78.3,131],[162.62,45.76,162.62,134],[178.9,46,178.9,134],
+ [91.91,43.09,162.8,43.09],[42,134,157,134],[42,150,154,150],
+ [181,134.42,331,134.42],[181,151.8,268,151.8],
+ [79,152,79,273],[91.994,151,91.994,272],
+ [162,151,162,275],[180,151,180,275],[333.35,47,333.35,132]
+]
+let samples=0,triangles=0
+for(let [x,z,X,Z] of routes){
+ const n=Math.ceil(Math.hypot(X-x,Z-z)*16)
+ for(let s of [-1,1]){
+  const p=s===1?{x,z}:{x:X,z:Z}
+  for(let j=0;j<=n;j++){
+   let t=s===1?j/n:1-j/n,u=x+t*(X-x),v=z+t*(Z-z)
+   assert(!g.occupied(u,v,.303)&&!g.inside(u,v),'Blocked at '+[u,v])
+   g.move(p,u-p.x,v-p.z)
+   assert(Math.hypot(p.x-u,p.z-v)<.0001,'Deflected at '+[u,v])
+   samples++
+  }
+ }
+}
+
+function clipped(triangle,x,z,X,Z){
+ const r=.19
+ // From shoe height through the top of the head, omit flat pavement.
+ let p=triangle
+ for(let [a,s,h] of [[1,1,.349],[1,-1,-2.092],[0,1,x-r],[0,-1,-X-r],[2,1,z-r],[2,-1,-Z-r]]){
+  const q=[]
+  for(let j=0;j<p.length;j++){
+   let v=p[j],w=p[(j+1)%p.length],d=s*v[a]-h,D=s*w[a]-h
+   if(d>=0)q.push(v)
+   if(d*D<0)q.push(v.map((t,i)=>t+(w[i]-t)*d/(d-D)))
+  }
+  if(!q.length)return false
+  p=q
+ }
+ return true
+}
+function check(batch,id,l){
+ let {v,i,vi,ii}=batch
+ assert(v.subarray(0,vi*5).every(Number.isFinite),'Invalid vertex in '+id)
+ assert(i.subarray(0,ii).every(k=>k<vi),'Invalid index in '+id)
+ triangles+=ii/3
+ for(let k=0;k<ii;k+=3){
+  let a=5*i[k],b=5*i[k+1],c=5*i[k+2]
+  if(Math.min(v[a+1],v[b+1],v[c+1])>2.092||Math.max(v[a+1],v[b+1],v[c+1])<.349)continue
+  let x=Math.min(v[a],v[b],v[c])-.192,X=Math.max(v[a],v[b],v[c])+.192
+  let z=Math.min(v[a+2],v[b+2],v[c+2])-.192,Z=Math.max(v[a+2],v[b+2],v[c+2])+.192
+  for(let p of routes){
+   if(p[0]>X||p[1]>Z||p[2]<x||p[3]<z)continue
+   const tri=[a,b,c].map(j=>[v[j],v[j+1],v[j+2]])
+   if(clipped(tri,...p))assert.fail('Route '+p+' clips building '+id+' LOD '+l+' at '+tri[0])
+  }
+ }
+}
+setPrinter(()=>[0,0,1,1])
+let batch=new Batch(8000)
+for(const [id,make] of Object.entries(lanes)){
+ const record=data.b.find(r=>r[0]===+id)
+ assert(record,'Building id absent '+id)
+ for(let l=0;l<=2;l++){
+  batch.vi=batch.ii=0
+  make(batch,record,l)
+  check(batch,id,l)
+ }
+}
+console.log('Checked',samples,'walking samples and',triangles,'triangles on',Object.keys(lanes).length,'downtown buildings')
+
