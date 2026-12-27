@@ -47,6 +47,9 @@ for(let k of nav.aprons){
   for(let i=0;i<b.vi;i++)assert(b.n[i*4+1]>=0,'inverted face at '+id)
  }
 }
+const endOfLane=nav.aprons.find(p=>p[7]===50444)
+assert(endOfLane&&abs(endOfLane[0]+36.779)<.08&&abs(endOfLane[1]-848.98)<.08)
+assert(endOfLane[4]-endOfLane[6]>2.7)
 const double=nav.aprons.find(p=>p[7]===50616)
 assert(double&&abs(double[0]-47.609)<.08&&abs(double[1]-848.98)<.08)
 assert(double[4]-double[6]>2.418)

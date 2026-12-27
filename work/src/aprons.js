@@ -122,6 +122,8 @@ export function aprons(nav,publish){
  }
  // The main double bay opening onto Lincoln from the Ramona property.
  curb(50616,47.609,848.981,1,0,2.45,.431)
+ // 1102 Emerson. Lane B East terminates on the opposite curb.
+ curb(50444,-36.779,848.981,1,0,2.727,.461)
  const requests=nav.drives.map(a=>{
   connections.delete(a.drive)
   const [x,,z]=a.f.p(a.drive[0],0,a.ds)
