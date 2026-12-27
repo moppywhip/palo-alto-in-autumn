@@ -47,6 +47,9 @@ export function installSurveys(data){
  for(let t of data.t){
   if(t[0]===243.25&&t[1]===263.75||t[0]===241.35&&t[1]===271.56){
    t[2]=4;t[4]=t[3]*.24;t[8][0]=4;t[9]='Sequoia sempervirens'
+  }else if(t[0]===149&&t[1]===-99.5||t[0]===98.09&&t[1]===-117.05){
+   // Cogswell. The two emergent conifers rise above a lower canopy.
+   t[2]=4;t[4]=t[3]*.188;t[8][0]=4
   }
  }
  // Along the east side of Emerson the lower crowns are separated by

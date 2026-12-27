@@ -33,5 +33,12 @@ export function laneTrees(){
  // crown is present in the imagery and elevation data, absent in the
  // inventory. Its placement is registered to the trunk in the lot.
  out.push([322.043,196.44,4,35.314,6.445,1.053,1,0,[4,15,17,39,27,-15,33],'Sequoia sempervirens'])
+ // Broadleaves on the south curb of Lytton. The two smaller crowns
+ // bracket a much older tree at the off-centre bank entry.
+ for(let [x,h,r,d,k] of [[53.9,6.34,2.271,.19,1],[61.521,10.276,5.339,.512,5],[71.576,7.62,2.697,.21,1]])
+  out.push([x,-135.692,k,h,r,d,3,0,[k,17,43,-18,-68,65,-15]])
+ // The southern peak was merged with its northern neighbour. Together
+ // with the eastern tree these form the Memorial Grove of 1955.
+ out.push([149.616,-92.666,4,36.796,6.574,1.269,3,0,[4,-5,-14,46,42,73,-12],'Sequoia sempervirens'])
  return out
 }
