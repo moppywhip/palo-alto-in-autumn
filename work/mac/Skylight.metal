@@ -3,7 +3,7 @@
 // as the window glass. No synthetic lamps or environment captures required.
 inline float3 gatherSky(float3 p,float3 normal,float2 seed,
   constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
-  texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B){
+  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B){
  float3 u=normalize(abs(normal.y)<.93f?cross(float3(0,1,0),normal):cross(float3(1,0,0),normal));
  float3 w=cross(normal,u);
  float phi=2.f*pi*seed.x;
@@ -27,7 +27,7 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  if(!foliage&&dot(v,N)>0.f)N=-N;
  if(isBough(m,st))albedo=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(2.61f))),albedo);
  else if(mask(m))albedo*=unpremul(maps.sample(tile,st,m,level(2.61f)))*1.24f;
- else if(label(m))albedo*=unpremul(signs.sample(card,st,level(2.72f)));
+ else if(label(m))albedo*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(2.72f)));
  else if(m<16||m==36||m==37||m==38||m==44)albedo*=float3(maps.sample(tile,st,m,level(3.33f)).rgb)*1.238f;
  albedo=toLinear(saturate(albedo));
  float incident=dot(f.sun.xyz,N);
@@ -52,7 +52,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> normals [[texture(0)]],depth2d<float> depth [[texture(1)]],
  depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
- texture2d_array<half> maps [[texture(4)]],texture2d<half> signs [[texture(5)]],
+ texture2d_array<half> maps [[texture(4)]],texture2d_array<half> signs [[texture(5)]],
  texture2d<half,access::read> lastLight [[texture(6)]],texture2d<half,access::read> lastShape [[texture(7)]],
  texture2d<half,access::write> incoming [[texture(8)]],texture2d<half,access::write> current [[texture(9)]],
  texture2d<half,access::read> flow [[texture(10)]],uint2 k [[thread_position_in_grid]]){

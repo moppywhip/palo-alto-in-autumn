@@ -13,7 +13,7 @@ def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'ambient.png').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
+ if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
   light=Path('build/bounce')
   if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
@@ -45,7 +45,10 @@ def package(directory,ready,compile=True):
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')
  (root/'Info.plist').write_bytes(plistlib.dumps(plist))
+ # Older developer builds have a single atlas. Only copy active pages.
+ pages=int((ready/'sign-pages.txt').read_text())
  for f in ready.iterdir():
+  if f.name=='signs.png' or (f.name.startswith('sign-') and f.suffix=='.png' and int(f.stem[5:])>=pages):continue
   if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
  notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()

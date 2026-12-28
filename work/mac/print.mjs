@@ -9,6 +9,7 @@ import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
 import {paintShopLight} from './shopLight.mjs'
+import {plates,sheetSize} from './letterpress.mjs'
 import {printFaces} from './fonts.mjs'
 const {createCanvas}=require('@napi-rs/canvas')
 printFaces()
@@ -66,29 +67,23 @@ const lighting=Promise.all(Array.from({length:4},async()=>{
   renameSync(file+'.tmp',file)
  }
 }))
-let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
-const size=8192,rows=[]
-let cursor=0
-for(let q of A){
- let row=rows.find(e=>e.h>=q.h&&e.x+q.w+12<size)
- if(!row){row={x:6,y:cursor+6,h:q.h};cursor+=q.h+12;rows.push(row)}
- q.x=row.x;q.y=row.y;row.x+=q.w+12
+const base='build/ready/',atlas=Object.create(null)
+const sheets=plates(arts.values())
+async function renderSheet({index,blocks}){
+ const canvas=createCanvas(sheetSize,sheetSize),c=canvas.getContext('2d')
+ for(let {x,y,w,h,W,H,id,draw,uv} of blocks){
+  c.save();c.translate(x,y)
+  c.beginPath();c.rect(0,0,W,H);c.clip();c.scale(W/w,H/h);draw(c,w,h);c.restore()
+  atlas[id]=uv
+ }
+ writeFileSync(base+'sign-'+index+'.png',await canvas.encode('png'))
 }
-let atlas=Object.create(null),height=Math.ceil(cursor/64)*64
-// Fit on the 2D Metal texture without halving every letter if one row
-// tips us over the budget. Both dimensions are multiples of 64 here.
-const factor=Math.min(2,Math.floor(16*Math.min(12600/size,15872/height,Math.sqrt(149e6/(size*height))))/16)
-if(factor<1)throw Error('Divide sign atlas before adding more labels')
-let canvas=createCanvas(size*factor,height*factor),c=canvas.getContext('2d')
-c.scale(factor,factor)
-for(let {x,y,w,h,id,draw}of A){
- c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();draw(c,w,h);c.restore()
- atlas[id]=[(x+.5)/size,1-(y+h-.5)/height,(x+w-.5)/size,1-(y+.5)/height]
-}
-const base='build/ready/'
+// Keep a few independent encoders busy without allocating every canvas
+// at once while the light solver is still working.
+for(let i=0;i<sheets.length;i+=3)await Promise.all(sheets.slice(i,i+3).map(renderSheet))
 writeFileSync(base+'signs.json',JSON.stringify(atlas))
-writeFileSync(base+'signs.png',await canvas.encode('png'))
-console.log(A.length,'printed images',canvas.width,canvas.height,(tot/1e9).toFixed(2),'GB of geometry created on demand')
+writeFileSync(base+'sign-pages.txt',String(sheets.length))
+console.log(arts.size,'printed images on',sheets.length,'sheets of',sheetSize,(tot/1e9).toFixed(2),'GB of geometry created on demand')
 console.timeEnd('Compile signs')
 // Diffuse light arriving near the ground at 50 cm resolution, paired with
 // short-range contact occlusion evaluated at the native render resolution.

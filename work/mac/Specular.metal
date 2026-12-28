@@ -22,7 +22,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> shape [[texture(0)]],depth2d<float> depth [[texture(1)]],
  depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
- texture2d_array<half> maps [[texture(4)]],texture2d<half> signs [[texture(5)]],
+ texture2d_array<half> maps [[texture(4)]],texture2d_array<half> signs [[texture(5)]],
  texture2d<half> scatter [[texture(6)]],texture3d<half> volume [[texture(7)]],
  texture2d<half,access::write> spec [[texture(8)]],texture2d<uint,access::read> windows [[texture(9)]],
  texture3d<half> clouds [[texture(10)]],texture2d<half> ridges [[texture(11)]],uint2 cell [[thread_position_in_grid]]){

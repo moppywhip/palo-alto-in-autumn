@@ -42,6 +42,10 @@ inline float sqr(float v){return v*v;}
 inline float3 sqr(float3 v){return v*v;}
 inline float3 toLinear(float3 rgb){return sqr(rgb)*(.793+.207*rgb);}
 inline float luma(float3 v){return dot(v,float3(.2126,.7152,.0722));}
+// Paired with mac/letterpress.mjs. Direct rays, reflections and
+// diffuse bounces must all see the same part of the same page.
+inline uint pageIndex(float2 st){return uint(floor(st.x*.5f+.25f));}
+inline float2 pageUV(float2 st){return st-float2(pageIndex(st)*2u,0);}
 inline float2 imageUV(float2 st){return float2(st.x,1-st.y);}
 // Multiply camera-relative coordinates by the linear part of the
 // projection. Adding the near-plane term last avoids cancellation when
@@ -383,7 +387,7 @@ float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float w
  return room*base*(1-.39f*edge);
 }
 #include "Surface.metal"
-fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
+fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
  // A high camera on a downhill slope can enter the low branches of a
@@ -481,7 +485,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   }else base*=unpremul(paint)*1.257f;
   if(m==35)base*=.846f;
  }else if(label(m)){
-  half4 ink=signs.sample(card,uv);
+  half4 ink=signs.sample(card,pageUV(uv),pageIndex(uv));
   if(ink.a<.33h)discard_fragment();
   base*=unpremul(ink);
  }else if(m==7&&abs(n.y)<.684f){
@@ -1470,7 +1474,7 @@ inline float2 impactUV(device const Vertex* a,float2 s){
 struct Intersection{
  int k;float2 bary;float dist;
 };
-inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d<half> signs){
+inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d_array<half> signs){
  ray incoming(o,v,.022f,end);
  intersection_params params;
  params.assume_geometry_type(geometry_type::triangle);
@@ -1484,7 +1488,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
   device const Vertex* a=tris+prim*3;
   int m=a[0].info.w;
   float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
-  half alpha=label(m)?signs.sample(linearClamp,uv,level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
+  half alpha=label(m)?signs.sample(linearClamp,pageUV(uv),pageIndex(uv),level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
   if(m==47&&uv.x>=63.f){
    float2 w=abs(fract(wirePosition(float2(uv.x,1.f-uv.y))+.5f)-.5f);
    if(min(w.x,w.y)<.029f)q.commit_triangle_intersection();
@@ -1496,7 +1500,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 }
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
- texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges){
+ texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
@@ -1516,7 +1520,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
  float lod=clamp(log2(.24f*(dist+hit.dist)),.5f,5.f);
  if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
  else if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
- else if(label(m))color.rgb*=unpremul(signs.sample(card,st,level(lod)));
+ else if(label(m))color.rgb*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(lod)));
  else if(m<16||m==36||m==37||m==38||m==44)color.rgb*=float3(maps.sample(tile,st,m,level(lod)).rgb)*1.257f;
  float shadow=1;
  float3 shift=N*sign(dot(f.sun.xyz,N));
@@ -1574,7 +1578,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],
  depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
- texture2d_array<half> maps [[texture(5)]],texture2d<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
+ texture2d_array<half> maps [[texture(5)]],texture2d_array<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
  texture2d<half,access::write> hdr [[texture(8)]],texture2d<half,access::write> velocity [[texture(9)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],

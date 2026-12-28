@@ -139,8 +139,16 @@ struct Art{
   scans=[dev newTextureWithDescriptor:desc];scans.label=@"Surface scans • Poly Haven";
   desc.width=desc.height=1024;desc.arrayLength=10;
   reflectance=[dev newTextureWithDescriptor:desc];reflectance.label=@"Occlusion and roughness";
-  dispatch_apply(190,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
-   if(i>=182){
+  const NSInteger pages=[readFile(base,@"sign-pages.txt") integerValue];
+  if(pages<=0||pages>1024)fail(@"Invalid print sheet count");
+  desc.width=desc.height=4096;desc.arrayLength=pages;
+  signs=[dev newTextureWithDescriptor:desc];signs.label=@"Printed signs and illustrations";
+  if(!signs)fail(@"Unable to allocate print sheets");
+  dispatch_apply(190+pages,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t i){@autoreleasepool{
+   if(i>=190){
+    auto src=path(this->base,[NSString stringWithFormat:@"sign-%zu.png",i-190]);
+    this->upload(load(src),this->signs,int(i-190));
+   }else if(i>=182){
     auto src=path(this->base,[NSString stringWithFormat:@"m%02zu.webp",i-130]);
     this->upload(load(src),this->maps,(int)i-34);
    }else if(i>=82){
@@ -156,7 +164,6 @@ struct Art{
    }
    else if(i==51)this->volume=skyAndLamps(this->dev,this->base);
    else if(i==48)this->rooms=this->one(@"shops.webp");
-   else if(i==49)this->signs=this->one(@"signs.png");
    else if(i==50)this->ambient=this->one(@"ambient.png");
    else if(i<=38||i==44||i==47){
     auto src=path(this->base,[NSString stringWithFormat:@"m%02zu.webp",i]);
