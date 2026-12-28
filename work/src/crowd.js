@@ -36,7 +36,7 @@ import {evviaGuests} from './evviaPlan.js'
 import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
-import {onLeads,withDog} from './dogWalks.js'
+import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
@@ -614,6 +614,7 @@ export class Crowd{
    for(let path of lines){
     if(path.len<11.77)continue
     let count=floor(path.len/pitch+r())
+    if(!count&&plannedOuting(path,tag))count=1
     if(!count)continue
     let speed=r.b(1.181,1.458),walkers=[],used=[]
     for(let i=0;i<count;i++){

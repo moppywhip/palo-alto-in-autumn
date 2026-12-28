@@ -21,14 +21,22 @@ const outings=[
  ['bridge',-171,-699,0],['bridge',325,-726,3],['creek',-177,-644,1],
  ['gallery',-380,632,1],['gallery',-304,658,3]
 ]
+// A short or quiet block can have a zero random headcount. Reserve
+// a walker for a scheduled outing before applying the crowd density.
+export function plannedOuting(path,tag){
+ if(path.len<19)return
+ const [X,,Z]=location(path,path.len*.5)
+ return outings.find(([kind,x,z])=>kind===tag&&hypot(X-x,Z-z)<3.91)
+}
 export function onLeads(ways){
- const pairs=[]
- for(let [tag,x,z,index] of outings){
-  const way=ways.find(q=>{
-   if(q.tag!==tag||q.path.len<19||!q.walkers.length)return false
-   const [X,,Z]=location(q.path,q.path.len*.5)
-   return hypot(X-x,Z-z)<3.91
-  })
+ const pairs=[],assigned=new Map()
+ for(const q of ways){
+  const trip=plannedOuting(q.path,q.tag)
+  if(trip&&q.walkers.length&&!assigned.has(trip))assigned.set(trip,q)
+ }
+ for(let trip of outings){
+  const [,x,z,index]=trip
+  const way=assigned.get(trip)
   if(!way)continue
   const a=way.walkers[Math.floor(way.walkers.length*.453)]
   if(a.dog)continue
