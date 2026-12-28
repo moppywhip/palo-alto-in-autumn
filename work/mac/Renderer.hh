@@ -31,6 +31,12 @@ struct Renderer {
  // Recenter a single shadow cascade a quadrant at a time while walking.
  // The visible cascade stays intact until all four quadrants are ready.
  Texture staging[2];
+ // Retain the sun depth underneath moving foliage. The central 52 m
+ // covers all visible motion. The margin beyond it stays in the main
+ // cascade through a four-frame refresh, untouched between updates.
+ Texture dapple=nil;
+ size_t dappleTriangles=0;
+ bool dappleReady=false;
  int refreshing=-1,quadrant=0;
  float4x4 pendingLight;
  float3 pendingCenter;
@@ -86,6 +92,7 @@ struct Renderer {
  void light(int value){if(mode!=value){mode=value;history=false;shadowsDirty=true;}}
  void setQuality(int q){
   if(quality==q)return;
+  dapple=nil;dappleReady=false;
   quality=q;width=height=0;shadow[0]=shadow[1]=staging[0]=staging[1]=nil;
   invalidate();
  }
@@ -115,6 +122,7 @@ struct Renderer {
    if(!shadow[i]){
     int s=quality>2?(i?4096:6144):quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
     shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
+    if(quality>2&&!i)dapple=texture(dev,@"Static depth below branches",s/2,s/2,Depth,Target);
     if(quality>2)staging[i]=texture(dev,@"Upcoming daylight",s,s,Depth,Target);
    }
   }
@@ -211,18 +219,26 @@ struct Renderer {
   [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:offset instanceCount:amount];
  }
- void draw(Cmd command,Frame& f,int pass,int tile=-1){
+ // A tree is either in the complete static cascade or in the live layer.
+ // Membership and silhouette resolution remain fixed until an entire
+ // replacement cascade is ready. Look toward the sun since a tree above
+ // the opposite sidewalk can cast a long shadow across the street.
+ static float canopyDistance(const Tree& t,float3 center,float4 sun){
+  float lateral=std::min(9.f,5.7f/sun.y);
+  return sq(t.x-center.x-sun.x*lateral)+sq(t.z-center.z-sun.z*lateral);
+ }
+ void draw(Cmd command,Frame& f,int pass,int tile=-1,bool foliage=false){
   bool cast=pass>=0;
   auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
   desc.depthAttachment.texture=tile>=0?staging[pass]:pass==2?mobileDepth:cast?shadow[pass]:depth;
-  desc.depthAttachment.loadAction=tile>0?MTLLoadActionLoad:MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
+  desc.depthAttachment.loadAction=foliage||tile>0?MTLLoadActionLoad:MTLLoadActionClear;desc.depthAttachment.storeAction=MTLStoreActionStore;
   desc.depthAttachment.clearDepth=cast?1:0;
   if(!cast)for(int i=0;i<4;i++){
    auto slot=desc.colorAttachments[i];slot.texture=i==3?windows:i==2?motion:i?shape:color;
    slot.loadAction=i==3?MTLLoadActionClear:MTLLoadActionDontCare;slot.storeAction=MTLStoreActionStore;
    if(i==3)slot.clearColor=MTLClearColorMake(0,0,0,0);
   }
-  Encoder e=[command renderCommandEncoderWithDescriptor:desc];e.label=cast?@"Filtered daylight":@"Street surfaces";
+  Encoder e=[command renderCommandEncoderWithDescriptor:desc];e.label=foliage?@"Leaf shadows":cast?@"Filtered daylight":@"Street surfaces";
   [e setRenderPipelineState:cast?shadows:geometry];
   [e setDepthStencilState:cast?writeFar:writeNear];
   [e setCullMode:MTLCullModeNone];
@@ -238,6 +254,12 @@ struct Renderer {
    [e setFragmentTexture:art.scans atIndex:3];[e setFragmentTexture:art.reflectance atIndex:4];
   }
   float4x4 bounds=cast?cascade[pass]:f.clip;
+  if(foliage&&dappleReady){
+   NSUInteger span=dapple.width;
+   [e setScissorRect:MTLScissorRect{span/2,span/2,span,span}];
+   bounds.columns[0].xy*=2;bounds.columns[1].xy*=2;
+   bounds.columns[2].xy*=2;bounds.columns[3].xy*=2;
+  }
   if(tile>=0){
    NSUInteger dim=staging[pass].width/2;
    auto area=MTLScissorRect{(tile%2)*dim,(tile/2)*dim,dim,dim};
@@ -246,8 +268,8 @@ struct Renderer {
    bounds=sub*pendingLight;
   }
   Frustum frustum(bounds);
-  float3 p=tile>=0?pendingCenter:city.p.pos();
-  if(pass!=2)for(auto& g:blocks){
+  float3 p=tile>=0?pendingCenter:pass==0?cascadeCenter[0]:city.p.pos();
+  if(!foliage&&pass!=2)for(auto& g:blocks){
    if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
   }
   std::map<int,vector<Instance>> groups;
@@ -256,6 +278,7 @@ struct Renderer {
   if(pass!=2)for(auto& t:city.trees){
    float dx=t.x-p.x,dz=t.z-p.z,d2=dx*dx+dz*dz;
    if(d2>range*range)continue;
+   if(pass==0&&quality>2&&(canopyDistance(t,p,f.sun)<sq(26.f))!=foliage)continue;
    float y=t.h*7.f;
    if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
    int lod=d2<near*near?2:d2<mid*mid?1:0;
@@ -265,7 +288,9 @@ struct Renderer {
     lod+=int(amount*CanopySteps::bins+.5f);
    }
    if(d2>sq(158.f)&&t.h<.52f)continue;
-   groups[1000*lod+t.kind*10+t.v].push_back(asTree(t));
+   auto ob=asTree(t);
+   if(cast)ob.pigment.w=foliage?1-curve(10.f,18.f,sqrtf(canopyDistance(t,city.p.pos(),f.sun))):0;
+   groups[1000*lod+t.kind*10+t.v].push_back(ob);
   }
   for(auto& [k,list]:groups){
    if(list.size()+cursor>=maxInst)break;
@@ -273,6 +298,7 @@ struct Renderer {
    int steps=std::max(0,k/1000-2);
    submit(e,city.arboretum.at(k-1000*std::max(0,steps-1)),cursor,(int)list.size(),cast,steps);cursor+=list.size();
   }
+  if(foliage){[e endEncoding];return;}
   groups.clear();
   if(pass!=2){
    float maximum=quality==3?138:quality==2?106:quality?78:53;
@@ -371,6 +397,7 @@ struct Renderer {
    refreshing=-1;
    for(int i=0;i<2;i++){
     if(shadowsDirty||length(city.p.pos()-cascadeCenter[i])>(i?19.f:7.f)){
+     if(!i)dappleReady=false;
      cascadeCenter[i]=city.p.pos();
      cascade[i]=orthoLight(cascadeCenter[i],vec3(f.sun),i?150.f:52.f,(int)shadow[i].width);
      draw(command,f,i);
@@ -388,6 +415,7 @@ struct Renderer {
     draw(command,f,refreshing,quadrant++);
     if(quadrant==4){
      int i=refreshing;
+     if(!i)dappleReady=false;
      cascadeCenter[i]=pendingCenter;cascade[i]=pendingLight;
      Texture old=shadow[i];shadow[i]=staging[i];staging[i]=old;
      refreshing=-1;
@@ -395,6 +423,23 @@ struct Renderer {
    }
   }
   f.lightA=cascade[0];f.lightB=cascade[1];shadowsDirty=false;
+  dappleTriangles=0;
+  if(dapple&&(!dappleReady||f.breeze.x!=previous.breeze.x||simd_any(f.walker.xz!=previous.walker.xz))){
+   auto copy=[command blitCommandEncoder];
+   NSUInteger s=dapple.width;
+   auto origin=MTLOriginMake(s/2,s/2,0),zero=MTLOriginMake(0,0,0);
+   auto extent=MTLSizeMake(s,s,1);
+   // On the first draw after a cut or recenter, save the static layer
+   // and paint the full treetops. Subsequent gusts restore just the
+   // middle, then paint that rectangle in the same light coordinates.
+   if(!dappleReady)[copy copyFromTexture:shadow[0] sourceSlice:0 sourceLevel:0 sourceOrigin:origin sourceSize:extent toTexture:dapple destinationSlice:0 destinationLevel:0 destinationOrigin:zero];
+   else [copy copyFromTexture:dapple sourceSlice:0 sourceLevel:0 sourceOrigin:zero sourceSize:extent toTexture:shadow[0] destinationSlice:0 destinationLevel:0 destinationOrigin:origin];
+   [copy endEncoding];
+   auto before=shadowTriangles;
+   draw(command,f,0,-1,true);
+   dappleTriangles=shadowTriangles-before;
+   dappleReady=true;
+  }
   f.lightMotion=cascade[2]=orthoLight(city.p.pos(),vec3(f.sun),68.f,(int)mobileDepth.width);
   draw(command,f,2);
   draw(command,f,-1);

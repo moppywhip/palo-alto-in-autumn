@@ -289,7 +289,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   testing=[args containsObject:@"--self-test"];
   dev=MTLCreateSystemDefaultDevice();
   if(!dev||!dev.supportsRaytracing){
-   [self failMessage:@"The native renderer needs a Mac with Metal ray tracing support. You can also open the included HTML edition."];return;
+   [self failMessage:@"Palo Alto in Autumn needs an Apple silicon Mac with Metal ray tracing support."];return;
   }
   if(testing){
    NSUInteger idx=[args indexOfObject:@"--self-test"];

@@ -18,6 +18,12 @@ int main(){
     r.pendingLight=r.cascade[j];r.pendingCenter=r.cascadeCenter[j];
     auto verify=[r.queue commandBuffer];
     for(int tile=0;tile<4;tile++)r.draw(verify,r.previous,j,tile);
+    if(!j){
+     // Compose the same live trees over the separately staged version.
+     Texture ready=r.shadow[0];r.shadow[0]=r.staging[0];
+     r.dappleReady=false;r.draw(verify,r.previous,0,-1,true);
+     r.shadow[0]=ready;r.dappleReady=true;
+    }
     auto a=Renderer::readPixels(verify,r.shadow[j]);
     auto b=Renderer::readPixels(verify,r.staging[j]);
     [verify commit];[verify waitUntilCompleted];

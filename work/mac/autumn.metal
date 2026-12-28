@@ -380,6 +380,14 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
+ if(objects[idx].spin.w==1.f&&objects[idx].pigment.w>0.f){
+  // Reach still air before the edge of the refresh rectangle. Use
+  // continuous light coordinates even when a smaller scissor is active.
+  float2 xy=abs((proj*float4(p,1)).xy);
+  float edge=1.f-smoothstep(.288f,.361f,max(xy.x,xy.y));
+  float amplitude=objects[idx].pigment.w*flexibility(p-objects[idx].center.xyz);
+  p+=canopyShift(p,a.uv,m,f.breeze.x,amplitude*edge);
+ }
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
  return o;
