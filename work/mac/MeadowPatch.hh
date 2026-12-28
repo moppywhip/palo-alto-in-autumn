@@ -9,8 +9,8 @@ struct MeadowPatch {
   for(size_t k=0;k+2<count;k+=3){
    auto& a=v[indices[k]];
    if(a.y<.085f||a.y>.31f)continue;
-   int m=a.mat;
-   if(m>=99||m==25||m==30||m==32||m==33||m==34||m==35||m==43)continue;
+   int m=static_cast<uint8_t>(a.mat);
+   if((m>=99&&m<=126)||m==25||m==30||m==32||m==33||m==34||m==35||m==43)continue;
    auto& b=v[indices[k+1]];auto& c=v[indices[k+2]];
    if(abs(b.y-a.y)>.084f||abs(c.y-a.y)>.084f)continue;
    float2 u=a.pos().xz,w=b.pos().xz,z=c.pos().xz;

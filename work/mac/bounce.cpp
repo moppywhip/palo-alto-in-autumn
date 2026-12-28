@@ -80,9 +80,9 @@ static void load(){
   auto [vi,ii]=counts;
   read(p,vi);read(c,vi);read(n,vi);read(ix,ii);
   for(size_t i=0;i<ii;i+=3){
-   int k=ix[i];int m=n[k].m;
+   int k=ix[i];int m=static_cast<uint8_t>(n[k].m);
    bool lit=m==20||m==22||m==73||m==81;
-   if(!lit&&(m>=99||(m>=21&&m<=35)||(m>=39&&m<=43)||m==45||m==46||m==48||m==49||m==16||(m>=50&&m<=78)))continue;
+   if(!lit&&((m>=99&&m<=126)||(m>=21&&m<=35)||(m>=39&&m<=43)||m==45||m==46||m==48||m==49||m==16||(m>=50&&m<=78)))continue;
    if(std::abs(p[k].s)>2048&&p[k].t>2048)continue;
    V a=pos(p[k]),b=pos(p[ix[i+1]]),d=pos(p[ix[i+2]]);
    auto lo=simd_min(a,simd_min(b,d)),hi=simd_max(a,simd_max(b,d));
@@ -262,4 +262,3 @@ int main(int argc,char** argv){
  vector<float>().swap(opacity);
  return writeField(region);
 }
-

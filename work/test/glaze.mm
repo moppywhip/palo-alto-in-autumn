@@ -32,6 +32,19 @@ static Stats capture(Renderer& r,int mode,int material){
   return {mean,spread,count};
  }
 }
+static void checkStructure(Renderer& r,unsigned char material){
+ auto scene=r.rays.snapshot();
+ if(!scene||!scene->solid)fail(@"Missing ray geometry");
+ auto v=(const Vertex*)scene->triangles.contents;
+ unsigned count=0;
+ for(unsigned i=0;i<scene->solid;i++){
+  auto code=static_cast<unsigned char>(v[i*3].mat);
+  if(code>=99&&code<=126)fail(@"A foliage card entered the solid triangle range");
+  count+=code==material;
+ }
+ printf("Material %u in the reflection structure, %u triangles\n",material,count);
+ if(!count)fail(@"Opaque surface missing from ray geometry");
+}
 int main(){
  @autoreleasepool{try{
   auto device=MTLCreateSystemDefaultDevice();if(!device)return 2;
@@ -39,9 +52,11 @@ int main(){
   Renderer r(device,city);r.setQuality(3);r.wind=false;r.jitter=false;
   city.view(-472.882f,953.237f,.077f,-.124f);city.p.y=13.782f;city.p.fov=46.f;
   auto roof=capture(r,1,127),late=capture(r,3,127);
+  checkStructure(r,127);
   if(roof.count<20000||roof.mean<late.mean*1.45)fail(@"Tile roof stayed bright after sunset");
   city.view(-283.922f,699.862f,3.0328f,-.267f);city.p.y=1.593f;city.p.fov=56.f;r.invalidate();
   auto glaze=capture(r,1,128);
+  checkStructure(r,128);
   if(glaze.count<12000||glaze.spread<8.)fail(@"Missing light and shade across the basins");
   city.view(-292.1315f,702.66345f,1.4588f,-.265f);city.p.y=1.697f;city.p.fov=62.f;r.invalidate();
   auto shower=capture(r,1,128);
