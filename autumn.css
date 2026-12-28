@@ -193,3 +193,32 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
  .inside-pair small{font-size:11px}
  .inside-pair img{width:61px}
 }
+#tour b{font-weight:650;display:none}
+#tour svg{width:1.58em;height:1.4em}
+#turn:not([hidden]){border-radius:60px;background:#1f120bd9;border:1px solid #fff3d755;position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:.45em;padding:12px 17px;font-size:15px;font-weight:640;letter-spacing:.033em}
+#turn svg{width:21px;height:18px}
+#turn:hover,#tour:hover{color:var(--gold)}
+@media(max-width:600px){
+ #tour span{display:none}#tour b{display:inline}
+ #tour{gap:6px}
+ nav{gap:clamp(10px,3vw,19px)}
+}
+@media(max-width:480px){
+ #turn:not([hidden]){bottom:10px;right:10px;font-size:12px;padding:10px 14px}
+ #turn svg{width:17px}
+ .stamp{font-size:9px}
+ #guide{gap:6px}
+}
+@media(max-width:425px){
+ #tour svg{display:none}
+ #tour{min-width:42px;font-size:15px}
+}
+@media(max-width:380px){
+ .stamp{font-size:8px;gap:5px;letter-spacing:.13em}.stamp img{width:23px}
+ nav{gap:7px;font-size:12px}
+ #tour{min-width:39px;font-size:14px}
+}
+@media(max-width:338px){
+ #guide svg{display:none}
+ #share{width:32px}
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Look around · Palo Alto in Autumn</title>
+<meta name="description" content="A 360° tour of the Mac game. Go inside Local Union 271 and Wildseed, cross the creek and look down University Avenue.">
+<meta name="theme-color" content="#281d16">
+<meta property="og:title" content="Look around Palo Alto in Autumn">
+<meta property="og:description" content="Drag to explore eight places in the game, from University Avenue to Willow Place Bridge.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://moppywhip.github.io/palo-alto-in-autumn/avenue.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../plane.svg">
+<link rel="preload" href="../type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../type/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tour.css?v=47">
+<script src="tour.js?v=47" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="fullscreen" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+ <symbol id="restore" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m-18 6h6v6m6 0v-6h6"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M12 17V2M7 7l5-5 5 5M7 11H4v10h16V11h-3"/></symbol>
+ <symbol id="center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle fill="currentColor" cx="12" cy="12" r="1"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M1.5 12q10.5-15 21 0-10.5 15-21 0Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+ <symbol id="drag" viewBox="0 0 36 24"><path d="M12 17c-6-1-10-3-10-6 0-3 7-6 16-6s16 3 16 6c0 3-6 6-15 6h-3m4-4-4 4 4 4"/></symbol>
+</svg>
+<main id="stage">
+ <img id="fallback" src="../university.webp" alt="University Avenue in the Mac game" draggable="false">
+ <canvas id="scene" tabindex="0" aria-label="Interactive panoramic view" aria-describedby="instructions"></canvas>
+ <p id="instructions" class="sr">Drag or use the arrow keys to look around. Pinch, scroll or press plus and minus to zoom. Press Home to reset, H to hide the controls and Page Up or Page Down to change location.</p>
+ <div class="shade"></div>
+ <div class="meter" role="progressbar" aria-label="Loading panorama" hidden></div>
+ <header>
+  <a class="back" href="../"><svg aria-hidden="true"><use href="#arrow"/></svg><span>Palo Alto <em>in Autumn</em></span></a>
+  <div class="tools">
+   <button id="link" aria-label="Share this view" title="Share this view"><svg><use href="#share"/></svg><span>Share</span></button>
+   <button id="reset" aria-label="Reset view" title="Reset view (Home)"><svg><use href="#center"/></svg></button>
+   <button id="expand" aria-label="Full screen" title="Full screen (F)" hidden><svg><use href="#fullscreen"/></svg></button>
+   <button id="hide" aria-label="Hide controls" title="Hide controls (H)"><svg><use href="#eye"/></svg></button>
+  </div>
+ </header>
+ <div id="notice" role="status" hidden></div>
+ <button id="reveal" hidden>Show controls</button>
+ <footer>
+  <div id="where" aria-live="polite">
+   <p><span id="number">01 / 08</span><span id="location">Downtown</span></p>
+   <h1 id="name">University Avenue</h1>
+  </div>
+  <div id="hint" hidden><svg aria-hidden="true"><use href="#drag"/></svg>Drag to look around</div>
+  <div class="step">
+   <button id="prev" aria-label="Previous stop" title="Previous stop"><svg><use href="#arrow"/></svg></button>
+   <button id="next" aria-label="Next stop" title="Next stop"><svg><use href="#arrow"/></svg></button>
+  </div>
+  <nav aria-label="Stops in the game" id="route"></nav>
+  <small>360° &nbsp; / &nbsp; In-game views &nbsp; · &nbsp; Preview 47</small>
+ </footer>
+ <noscript><p>Turn on JavaScript for the 360° tour or <a href="../local-union.mp4">watch the walk instead</a>.</p></noscript>
+</main>
+</body>
+</html>

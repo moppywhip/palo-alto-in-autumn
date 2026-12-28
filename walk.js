@@ -21,6 +21,10 @@ function fullView(){
  still.alt=shots[at][1]+' in Palo Alto in Autumn'
  byId('place').textContent=shots[at][1]
  const take=byId('lunch'),name=shots[at][0]
+ const sphere={university:'university',union:'local-union',counter:'bar',parklet:'local-union/180/-2/65',wildseed:'mural',paly:'paly',willow:'willow'}[name]
+ const link=byId('turn')
+ link.hidden=!sphere
+ if(sphere)link.href='look/#'+sphere
  const tour=name==='wildseed'?'wildseed':['union','counter','parklet'].includes(name)?'union':null
  take.hidden=!tour
  if(tour){
@@ -42,7 +46,7 @@ async function show(delta){
  pending=(pending+delta+shots.length)%shots.length
  const [file,label]=shots[pending]
  const preview=new Image()
- preview.src=file+'.webp'+(['union','counter','wildseed'].includes(file)?'?v=46':'')
+ preview.src=file+'.webp'+(['union','counter'].includes(file)?'?v=47':file==='wildseed'?'?v=46':'')
  try{await preview.decode()}catch(e){
   if(request===id){
    pending=at
@@ -78,9 +82,9 @@ const trailer={
 }
 const visits={
  union:{
-  src:'local-union.mp4?v=46',poster:'union.webp?v=46',captions:'lunch.vtt',duration:'0:36',
+  src:'local-union.mp4?v=47',poster:'union.webp?v=47',captions:'lunch.vtt',duration:'0:36',
   label:'Walk inside Local Union 271 from University Avenue, with ambient sound',
-  file:'Local Union 271.mp4',about:'Local Union 271 · Preview 46',action:'Save walk'
+  file:'Local Union 271.mp4',about:'Local Union 271 · Preview 47',action:'Save walk'
  },
  wildseed:{
   src:'wildseed.mp4?v=46',poster:'wildseed.webp?v=46',captions:'terrace.vtt',duration:'0:30',
