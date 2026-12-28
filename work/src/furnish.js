@@ -110,9 +110,11 @@ function news(f,l,k){
  }
 }
 function parking(f,l,k){
- const color=0x205747,red=0xae322c
  f.pole(0,0,0,2.806,.031,pole,M.METAL,.033,7)
- f.box(0,2.525,0,.405,.633,.046,alum,M.METAL)
+ // Bolt both aluminium plates to the street face of the support.
+ // With the post centred in the plate it ran through the lettering.
+ const face=f.sub(0,.034)
+ face.box(0,2.525,.005,.405,.633,.01,alum,M.METAL)
  if(!l)return
  const art=pic('parking'+k,124,188,(c,w,h)=>{
   let primary=k===2?'#a22724':'#145442'
@@ -126,12 +128,12 @@ function parking(f,l,k){
   c.fillStyle=primary;c.fillRect(23,167,78,5);c.beginPath()
   for(let i of [-1,1]){c.moveTo(62+i*49,169);c.lineTo(62+i*34,160);c.lineTo(62+i*34,178);c.closePath()}c.fill()
  })
- f.front(0,2.528,.025,.399,.605,0xffffff,M.SIGN,art)
+ face.front(0,2.528,.012,.399,.605,0xffffff,M.SIGN,art)
  if(k===1){
-  f.box(0,2.047,0,.321,.282,.039,0x41678d,M.METAL)
-  sign(f,0,2.05,.022,.2,.188,'P',0xffffff,'Sans',770)
+  face.box(0,2.047,.005,.321,.282,.01,0x41678d,M.METAL)
+  sign(face,0,2.05,.012,.2,.188,'P',0xffffff,'Sans',770)
  }
- if(l===2)for(let y of [2.276,2.792])f.disk(0,y,.027,.008,.008,silver,M.METAL,6)
+ if(l===2)for(let y of [2.276,2.792])face.disk(0,y,.014,.008,.008,silver,M.METAL,6)
 }
 function banner(f,l,col){
  const red=col===1||col===4,flag=red?0x9b402e:0x285049
