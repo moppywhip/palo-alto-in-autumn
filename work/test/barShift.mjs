@@ -13,7 +13,7 @@ const bar=counter(null),J=new Float32Array(Stride)
 const taps=[1.87,2.59,3.796,7.893,8.754,9.243,10.24]
 let contacts=0,frames=0,tools=0,guests=0,paired=0,stools=0
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]))
-function inspect(a){
+function inspect(a,variant=false){
  const {k,phase,act,index,support,pair}=a,role=support.station
  const wide=shoulders(k),body=person(role?k:whenSeated(k),2),v=body.v
  const C=Math.cos(a.a),S=Math.sin(a.a),X=a.z-bar.z,Z=bar.x-a.x,Y=a.y-bar.y
@@ -141,9 +141,9 @@ function inspect(a){
  }
  if(role)tools++
  else{
-  guests++
-  if(pair)paired++
-  assert(peak.stone>.004)
+  if(!variant)guests++
+  if(pair&&!variant)paired++
+  assert(peak.stone>.004,'Sleeve or hand touching bar at stool '+support.counterSeat+' with phase '+phase)
   assert((peak.list??peak.glass)>.001,'hand beneath menu or in drink')
  }
  if(role===linen){
@@ -163,4 +163,19 @@ function inspect(a){
 }
 for(const a of c.patrons)if(a.support?.station||a.support?.counterSeat!=null)inspect(a)
 assert.deepEqual([tools,guests,paired,stools],[5,7,4,10])
-console.log({tools,guests,paired,stools,frames,contacts})
+// A changing street population used to shift the speaking beat at
+// these stools. Keep one of the failing turns and its mirror even
+// when the production cast has another phase. Sweep both arms through
+// a complete reply, including the inside sleeve near the stone corner.
+let turns=0
+for(const a of c.patrons){
+ if(!a.pair||a.support?.counterSeat==null||a.support.top)continue
+ for(const [first,second] of [[.7110673,3.9203276],[5.5820525,2.8532769],[2.478,1.126],[5.427,4.872]]){
+  const offset=first*.63+second*.517
+  const pair={...a.pair,offset,rate:1/(8.34+1.751*Math.cos(offset)),split:.506+.104*Math.sin(first)}
+  inspect({...a,phase:pair.reply?second:first,pair},true)
+  turns++
+ }
+}
+assert.equal(turns,16)
+console.log({tools,guests,paired,stools,turns,frames,contacts})

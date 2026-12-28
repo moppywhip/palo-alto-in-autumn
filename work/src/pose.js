@@ -300,7 +300,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt=-forward-.051*wait
   if(dialog){
    yaw=.222*dialog.angle
+   // When turning to a neighbour on the angled stools at 271, sit
+   // back slightly before the near elbow folds over the stone edge.
+   // Keep wrist targets fixed so the resting fingertips stay put.
    tilt+=.048
+   if(!support.top)tilt+=.044*dialog.speaking+.105*dialog.gesture
    hturn=.871*dialog.angle
   }else{
    hturn=.238*sin(time*.843+phase)

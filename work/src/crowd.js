@@ -376,9 +376,13 @@ export class Crowd{
    at(f,x,z,a,p,k,s)
    if(c)this.patrons[this.patrons.length-1].c=c
   })
-  this.r=seed
+  // Local casting and conversation starts are independent of how
+  // many people found space on outdoor routes. Keep global actor IDs
+  // unique for culling, pose history and conversation partners.
+  const firstUnion=this.sequence
+  this.r=rng(2712026)
   unionGuests((q,k,eating,seat)=>{
-   at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+this.sequence*7)%12:k)
+   at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+1+(this.sequence-firstUnion)*7)%12:k)
    if(seat!=null)this.patrons[this.patrons.length-1].support={raise:0,foot:0,counterSeat:seat}
   },(f,x,z,a,k,station)=>{
     at(f,x,z,a,k===47||k===50?browsing:k===48||k===49?talk:looking,k)
@@ -386,6 +390,7 @@ export class Crowd{
     if(station)staff.support={raise:0,foot:0,station:k}
     staff.c=k===47||k===50?0xe1ddd3:k===48?0x9f623e:0x24343c
    })
+  this.r=seed
   lunch261(null,null,(q,j,s)=>{if(j!==2&&!(j===4&&s===-1)&&j!==6)at(q,0,0,pi/2,seated,[[25,31],[32,30],[],[21,27],[26,24],[29,33]][j][s>0?1:0])})
   at(oren(null,.16),3.022,-4.981,-1.76,talk,30)
   at(oren(null,.16),2.312,-6.816,1.439,looking,31)
@@ -540,9 +545,10 @@ export class Crowd{
   const people326=this.r
   this.r=rng(326575)
   noodleGuests((q,x,z,a,p,k,s)=>at(q,x,z,a,[seated,dining,talk,looking,browsing][p],k,s))
+  const firstDiner=this.sequence
   const guest420=(q,x,z,a,p,k,s)=>{
    // Seat, fork tip and plate height are measured in the same frame.
-   if(p===supper)at(q,x,z,a,supper,102+(k+5*this.sequence)%12,1)
+   if(p===supper)at(q,x,z,a,supper,102+(k+5*(this.sequence-firstDiner))%12,1)
    else at(q,x,z,a,[seated,dining,talk,looking,browsing,stool][p],k,s)
   }
   this.r=rng(110855)
