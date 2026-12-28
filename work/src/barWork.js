@@ -3,7 +3,8 @@
 // time so the pose is identical after a cut or a change of frame rate.
 import {sin,cos,smooth,mix,TAU} from './palette.js'
 
-export const linen=129,shaker=130
+export const linen=129,shaker=130,tins=131,swizzle=132
+export const mixingGlass={x:.522,z:.093,y:1.067}
 const span=(u,a,b,c,d)=>smooth(a,b,u)*(1-smooth(c,d,u))
 const wrist=(x,y,z,angle,roll=0,twist=0)=>({x,y,z,angle,roll,twist})
 
@@ -66,6 +67,30 @@ function ringUp(t){
   right:wrist(.223+.011*sin(2*t),1.026+.029*cos(t*.847),.192+.032*sin(1.16*t),1.398,.152,1.014)
  }
 }
+// Stir in a tall mixing glass. Keep the bar spoon in the same gap
+// between curled fingers and thumb as the hand follows the shaft.
+function stir(t){
+ const u=t%15.64
+ const lift=span(u,5.66,6.921,8.165,9.14)+span(u,13.31,14.18,14.64,15.51)
+ const spin=span(u,.35,1.28,4.98,5.83)+span(u,9.31,9.94,12.56,13.78)
+ const glance=span(u,6.373,7.107,8.453,9.416)
+ const beat=t*11.131+1.211*sin(2.341*t)
+ const pitch=.137+.022*spin*cos(beat)+.134*lift
+ const x=mixingGlass.x+.011*spin*cos(beat)
+ const z=mixingGlass.z+.016*spin*sin(beat)
+ const y=mixingGlass.y+.038+.111*lift+.004*sin(t*1.35)
+ const reach=.208,press=.084
+ const U=cos(pitch),V=sin(pitch)
+ return {
+  tilt:-.206-.044*spin+.055*glance, yaw:.194+.073*lift,
+  turn:.181-.671*glance+.035*cos(beat)*spin,nod:-.463+.274*lift+.092*glance,
+  over:1.151,prop:[x,y,z,pitch,0,0],
+  left:wrist(.358+.024*lift,1.118,-.207,1.497,.018,-1.501),
+  right:wrist(x-V*reach-press*U,y+U*reach-press*V,z+.026,TAU/4+pitch)
+ }
+}
 export function barShift(key,time){
+ if(key===tins)return mixDrink(time*.863+8.314)
+ if(key===swizzle)return stir(time)
  return key===linen?polish(time):key===shaker?mixDrink(time):ringUp(time)
 }

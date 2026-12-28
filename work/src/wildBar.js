@@ -1,8 +1,10 @@
 // White marble and oak bar, a lower hexagon-tiled return, the line seen
 // beyond the end and the bent glass rail at the arcade windows.
 import {M,pi,rng,tint,sin,cos} from './palette.js'
+import {wrapPaper} from './unionCellar.js'
+import {mixingStation,kitchen} from './wildLine.js'
 import {vessel} from './ceramic.js'
-import {rocks,goblet} from './stemware.js'
+import {rocks,goblet,glassWall} from './stemware.js'
 import {sprigs,planter} from './wildGreens.js'
 import {tiger} from './wildBrush.js'
 import {carafe} from './wildService.js'
@@ -17,7 +19,7 @@ const pair=[-1,1]
 function hexagons(q,width,l,r){
  if(!l)return
  const radius=.063,n=Math.floor(width/(radius*1.5))
- const c=[0x418845,0x639053,0x547c3c,0x679752,0x659b5a,0x557233,0x6a9657]
+ const c=[0x4fa584,0x71bb94,0x5ca985,0x88c391,0x68b297,0x4f9d79,0x74b993]
  for(let i=0;i<n;i++){
   const x=(i-(n-1)*.5)*radius*1.5
   for(let j=0;j<8;j++){
@@ -32,11 +34,11 @@ function hexagons(q,width,l,r){
 function side(f,l,r){
  // The flower vase is on the low return, against the long counter.
  const q=f.sub(175.211,69.567,pi/2)
- q.box(0,.45,-.016,1.312,.896,.619,0xcfc7a6,wash)
+ q.box(0,.45,-.016,1.312,.896,.619,0xf5efdd,wash)
  hexagons(q.sub(0,.295),1.288,l,r)
  for(const d of pair)hexagons(q.sub(.661*d,-.016,-d*pi/2),.598,l,r)
  q.box(0,.91,.088,1.509,.073,.998,stone,M.TERRAZZO)
- if(l)sprigs(q.sub(-.105,-.205,0,.947),l,r,1.649)
+ if(l)sprigs(q.sub(.521,-.025,0,.947),l,r,1.239)
 }
 function tigerWall(f,l){
  const q=f.sub(175.142,67.32)
@@ -62,19 +64,24 @@ function bottles(q,l,r,n){
   if(i&&i<n-1&&r()<.073)continue
   const p=q.sub(x+r.b(-.003,.004),r.b(-.052,.058),r.b(-.43,.33))
   const cap=r.pick([0xc7892a,0x9f2b1d,0x3f3321,0x322319,0xb6421c,0xe7d5b5])
-  const R=r.b(.032,.047),H=r.b(.226,.358),h=r.b(.486,.669)*H
-  const C=r.pick(tones),paper=r.pick(tags)
-  p.pole(0,0,.003,h-.003,R,C,clay,R,8,!l)
-  p.pole(0,0,h,.049,R,tint(C,1.071),clay,.015,8,false)
-  p.pole(0,0,h+.049,H-.049-h,.014,C,clay,.013,7,false)
-  p.pole(0,0,H-.043,.047,.015,cap,metal,.017,7,true)
-  p.pole(0,0,h*.226,h*.58,R+.002,paper,M.MATTE,R+.002,8,false)
+  const style=r.pick([6,6,6,7,7,8,9,9,10,10,11])
+  const d=style===11?.81:style===7?1.089:1
+  const R=r.b(.035,.0421)*d,H=r.b(.263,.341)*d,h=r.b(.482,.61)*H
+  const C=style===7?r.pick([0x284a47,0x9bacad,0x16343c]):style===8?0x8a2218:r.pick(tones),paper=r.pick(tags)
+  const N=l===2?12:8
+  const neck=R*(style===7?.46:.363),lip=neck+.0021
+  p.pole(0,0,.001,.017,R*.827,tint(C,.822),clay,R,N)
+  p.pole(0,0,.018,h-.018,R,C,clay,R,N,false)
+  p.pole(0,0,h,.019,R,tint(C,1.051),clay,R*.903,N,false)
+  p.pole(0,0,h+.019,.029,R*.903,tint(C,1.043),clay,neck,N,false)
+  p.pole(0,0,h+.048,H-.048-h,neck,C,clay,neck*.93,8,false)
+  p.pole(0,0,H-.045,.044,lip,cap,metal,lip-.001,8,false)
+  p.pole(0,0,H-.017,.02,lip+.001,tint(cap,1.097),metal,lip+.001,8)
   if(l===2){
-   p.disk(0,h*.604,R+.003,.014,.013,cap,metal,6)
-   p.front(0,h*.418,R+.003,.041,.005,C)
-   p.front(0,h*.377,R+.004,.03,.0034,cap)
-   if(i%3!==0)p.pole(0,0,.009,.005,R+.001,cap,metal,R+.001,7,false)
-  }
+   p.pole(0,0,.009,.006,R-.001,glassWall(7.1),78,R+.0006,N,false)
+   p.pole(0,0,H-.036,.004,lip+.0004,0xc49a4f,metal,lip+.0004,8,false)
+   wrapPaper(p,R,h*.243,h*.643,style,N)
+  }else p.pole(0,0,h*.226,h*.58,R+.002,paper,M.MATTE,R+.002,8,false)
  }
 }
 function mirror(p){
@@ -113,7 +120,7 @@ function taps(q,l){
 }
 function backBar(f,l,r){
  const q=f.sub(179.57,67.171)
- q.box(0,1.401,-.179,7.777,2.801,.315,0x335552,wash)
+ q.box(0,1.401,-.179,7.777,2.801,.315,0x214344,wash)
  q.box(0,2.736,.123,7.774,.154,.753,teak,wood)
  q.box(3.821,1.336,.078,.14,2.673,.722,teak,wood)
  q.box(-3.788,2.531,.121,.126,.315,.587,oak,wood)
@@ -122,7 +129,7 @@ function backBar(f,l,r){
  if(l)for(let j=0;j<9;j++)for(let i=0;i<37;i++){
   const x=.204*(i-18),y=1.004+j*.195
   if(Math.abs(x)<1.021&&j<7)continue
-  const c=tint(r.pick([0x144841,0x23615a,0x2d6761,0x276465,0x1e6066,0x276457]),r.b(.816,1.114))
+  const c=tint(r.pick([0x184d50,0x16585c,0x206660,0x186867,0x1f6060,0x216465]),r.b(.816,1.114))
   const a=q.p(x-.101,y-.096,0),b=q.p(x+.101,y-.096,0)
   const d=q.p(x-.101,y+.096,.001),e=q.p(x+.101,y+.096,-.003)
   const u=q.p(x+r.b(-.04,.043),y+r.b(-.03,.022),.003)
@@ -148,18 +155,40 @@ function backBar(f,l,r){
   p.box(0,1.975,.136,2.377,.014,.057,0xffe6b5,M.GLOW)
   for(let [j,x]of [-.82,-.39,.31,.794].entries())
    planter(p.sub(x,.001,0,2.023),r.pick([0xdcaea6,white,0x2b3632,0x8e9c95]),l,r,.838+.297*cos(x+2.016*j),j===0)
-  taps(q.sub(i*1.905,.304,0,.924),l)
-  const v=p.sub(.192*i,-.029,0,.924)
+  taps(q.sub(i*1.902,.284,0,.921),l)
+  const v=p.sub(.486*i,-.029,0,.921)
   for(let k=0;k<10;k++){
-   rocks(v.sub((k-4.5)*.107,.14),l,.139)
-   if(k%3!==1&&l===2)goblet(v.sub((k-4.5)*.108,.027),1)
+   const x=(k-4.5)*.108
+   rocks(v.sub(x,.189),l,k<5?.096:.123)
+   rocks(v.sub(x,.086),l,k<5?.096:.123)
+   if(l===2&&k%3!==1)goblet(v.sub(x,-.029),1)
+  }
+  // Inverted stems hang by their feet from the underslung rails.
+  for(let j=0;j<6;j++){
+   if(j===1||j===2)continue
+   const u=q.sub(i*(1.387+.385*j),.173,0,1.376)
+   for(let s of pair)u.box(s*.061,-.016,0,.067,.014,.296,0xba965b,metal)
+   if(l===2)for(let k=0;k<2;k++){
+    const w=u.sub(0,.118*k-.029)
+    w.pole(0,0,-.009,.004,.038,glassWall(4.1),78,.037,10)
+    w.pole(0,0,-.084,.077,.0034,glassWall(7.1),78,.0033,6,false)
+    vessel(w,0,-.171,0,.085,.092,.085,glassWall(1.33),78,[[.848,0],[1,.495],[.831,.761],[.321,.943],[.09,1]],10,1,false)
+    w.pole(0,0,-.172,.002,.0364,steel,chrome,.0369,10,false)
+   }
   }
  }
  q.box(0,1.419,.228,7.38,.047,.364,gold,metal)
  q.box(0,1.423,.213,7.368,.059,.292,0xa99768,metal)
  q.box(0,1.388,.219,7.34,.021,.14,0xffedc2,M.GLOW)
  bottles(q.sub(0,.223,0,1.454),l,r,71)
- bottles(q.sub(0,.197,0,.923),l,r,24)
+ // The mirror runs down to the counter. Keep the sightline across the
+ // lower shelf open, with only glasses and a tray at the coffee end.
+ for(let s of pair){
+  const t=q.sub(s*.837,.239,0,.921)
+  t.box(0,.004,.047,.471,.009,.324,0x614f3a,metal)
+  for(let j=0;j<4;j++)for(let k=0;k<2;k++)
+   rocks(t.sub(.103*(j-1.5),.108*k-.006,0,.009),l,j===1?.088:.123,.039,.043)
+ }
  q.pipe([-3.687,1.493,.416],[3.687,1.493,.416],.009,0xcca551,metal)
 }
 
@@ -171,68 +200,6 @@ function sink(p){
  p.pipe([-.16,1.238,-.186],[-.16,1.244,.024],.011,steel,chrome)
  p.pipe([-.16,1.248,.026],[-.16,1.181,.026],.013,steel,chrome)
  for(let j=0;j<12;j++)p.box(.096+j*.021,.954,0,.009,.004,.38,iron,metal)
-}
-function kitchen(f,l,r){
- // The open line continues behind the narrower pass. Two white disks
- // alternate with a copper heat lamp in the recess.
- const q=f.sub(186.637,66.635)
- q.box(0,1.407,-.112,6.438,2.805,.159,0x373532,metal)
- q.box(-.221,.481,.389,5.715,.934,1.007,0x878279,metal)
- q.box(2.863,1.293,1.228,.406,2.591,2.539,0x63625e,metal)
- q.box(-2.041,2.348,.868,2.522,.161,1.829,steel,metal)
- q.box(-2.047,2.586,.872,2.409,.453,1.491,0xc1beb1,chrome)
- q.box(.031,2.522,1.697,6.734,.579,1.693,white,wash)
- q.box(.014,2.348,2.701,6.679,.311,.92,white,wash)
- if(!l)return
- for(let x of [-.836,-.333,2.175]){
-  q.disk(x,2.54,2.551,.143,.143,0x3c3939,metal,13)
-  for(let i=-2;i<=2;i++)q.box(x+.043*i,2.551,2.559,.021,.218,.021,steel,metal)
- }
- for(let x of [-2.28,-.094,1.955]){
-  q.pole(x,1.712,1.941,.342,.006,steel,metal,.006,6)
-  q.pole(x,1.712,1.866,.129,.157,white,clay,.065,14)
-  q.pole(x,1.712,1.853,.012,.141,0xffe6b2,M.GLOW,.156,14)
-  q.ball(x,1.826,1.712,.049,0xffefcc,M.GLOW,.044,.049,8)
- }
- q.box(.016,1.012,2.544,6.216,.054,.844,0x87867d,metal)
- for(let s of [-3.01,-1.334,.307,2.335]){
-  q.pole(s,2.643,.983,.989,.017,steel,chrome,.017,7)
- }
- q.box(-.316,1.886,2.588,5.551,.048,.437,steel,metal)
- q.box(-.316,1.855,2.519,5.499,.021,.056,0xffdfae,M.GLOW)
- for(let i=0;i<4;i++){
-  const x=.89*i-.682
-  q.box(x,1.612,.099,.754,1.326,.264,0x595047,metal)
-  for(let u of [1.139,1.42,1.729,1.98]){
-   q.box(x,u,.317,.801,.041,.439,steel,metal)
-   if(l===2)for(let j=0;j<5;j++){
-    let h=r.b(.091,.205)
-    q.pole(x+.141*(j-2),.372,u+.021,h,.061,
-     r.pick([0x984f2b,0xc58b2f,0xe9d7a8,0x693d25,0x564129,0x966135]),clay,.059,8)
-    q.pole(x+.141*(j-2),.372,u+.018+h,.019,.063,steel,metal,.063,8)
-   }
-  }
- }
- for(let x of [-2.49,-1.916,-1.163]){
-  const p=q.sub(x,.697)
-  p.box(0,.811,0,.544,.387,.566,0x414240,metal)
-  p.pole(0,0,.99,.194,.193,steel,metal,.21,10)
-  p.pole(0,0,1.176,.013,.21,0x514e42,metal,.212,10)
-  for(let s of pair)p.box(s*.213,1.116,0,.083,.031,.057,iron,metal)
- }
- for(let x of [-2.836,-2.419,-.913,-.157,.817,1.164,1.685]){
-  const n=Math.floor(r.b(3,11)),p=q.sub(x,2.664,0,1.912)
-  p.pole(0,0,0,n*.016,.115,china,clay,.126,8)
-  if(l===2)for(let j=0;j<n;j++)p.pole(0,0,j*.016+.006,.011,.124,white,clay,.133,9,false)
- }
- for(let x of [-2.6,-.987,.524,.704,1.921]){
-  const p=q.sub(x,2.617,0,1.042)
-  p.pole(0,0,0,.139,.051,china,clay,.061,9)
-  for(let j=0;j<6;j++){
-   const v=p.sub(0,0,j*1.046)
-   v.pipe([.006,.011,0],[.06,.239+.021*cos(j),0],.007,steel,metal,.012,5)
-  }
- }
 }
 function counter(f,l,r){
  const q=f.sub(182.467,70.001)
@@ -248,8 +215,9 @@ function counter(f,l,r){
   q.box(x,.547,.181,W/n-.008,.869,.041,tint(oak,r.b(.929,1.092)),wood)
   q.box(x,.97,.193,W/n-.068,.041,.063,0x8c491e,wood)
  }
- q.pipe([x0+.565,.245,.283],[1.313,.245,.283],.017,gold,metal,.018,8)
- for(let i=0;i<7;i++)q.box(x0+.563+i*1.286,.244,.239,.042,.031,.143,gold,metal)
+ q.pipe([x0+.355,.245,.386],[1.313,.245,.386],.017,gold,metal,.017,12)
+ for(let i=0;i<7;i++)q.box(x0+.563+i*1.286,.244,.292,.042,.031,.2,gold,metal)
+ mixingStation(f,l)
  for(let x of [176.819,180.274,182.081])sink(f.sub(x,69.229))
  for(let x of [176.173,179.475,183.311]){
   const p=f.sub(x,69.856,0,1.067)
@@ -398,8 +366,10 @@ function rail(f,l){
  const q=f.sub(171.893,69.549,-pi/2)
  q.box(0,1.004,0,5.429,.069,.49,stone,M.TERRAZZO)
  if(!l)return
+ q.pipe([-2.443,.265,.275],[2.446,.265,.275],.015,gold,metal,.015,10)
  for(let i=-2;i<=2;i++){
   const p=q.sub(i*1.317,0)
+  p.box(0,.263,.142,.033,.026,.282,gold,metal)
   p.box(0,.483,0,.043,.973,.035,gold,metal)
   p.beam([0,.637,0],[0,.959,.226],.021,.029,gold,metal)
   if(l===2)goblet(p.sub(-.222,.044,0,1.04),1,i===0?0xe4c589:0,.171)
@@ -415,7 +385,7 @@ export function wildBar(f,l){
  f.box(173.531,1.034,66.912,.051,.191,.104,gold,metal)
  tigerWall(f,l)
  backBar(f,l,r)
- kitchen(f,l,r)
+ kitchen(f,l)
  side(f,l,r)
  counter(f,l,r)
  host(f,l,r)

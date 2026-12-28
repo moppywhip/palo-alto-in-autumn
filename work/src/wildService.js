@@ -23,7 +23,7 @@ export function placeSetting(q,s,t,l){
  const {k,style,list}=s
  if(typeof k==='string'||l<2)return
  if(!t){
-  if(k&&style==='oak')gardenDrink(q.sub(-.053,.574,0,q.a<0?.947:1.068),k%4)
+  if(k&&style==='oak')gardenDrink(q.sub(-.053,.574,0,s.top+.001),k%4)
   return
  }
  const r=rng(Math.abs(Math.round(q.x*5722+q.z*9943)))

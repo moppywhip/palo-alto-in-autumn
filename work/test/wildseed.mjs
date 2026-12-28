@@ -54,6 +54,19 @@ wildGuests((q,u,v,a,p,k,s,support)=>{
  near(guest.y,y)
  near(Math.cos(guest.a-a-q.a),1)
  assert(!clear(x,z,.185))
+ if(support?.top){
+  assert.equal(guest.s,1)
+  assert.equal(guest.support.rail,support.rail)
+  near(guest.support.raise+.465,support.counterSeat===11?.64:.76)
+  assert(support.top-guest.support.raise>.74)
+ }
+ if(support?.shift){
+  assert.equal(guest.c,support.shift)
+  assert.equal(guest.s,1)
+  assert.equal(guest.k,k)
+  if(p===13||p===14)assert.equal(guest.act,p)
+  else assert.equal(guest.support.station,k)
+ }
  if(p===15){
   assert.deepEqual(guest.support?.course,support.course)
   assert.equal(guest.s,1)

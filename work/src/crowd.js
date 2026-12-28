@@ -52,7 +52,7 @@ import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
 import {conversations} from './conversation.js'
 import {shoulders,palette,whenSeated} from './person.js'
@@ -547,8 +547,11 @@ export class Crowd{
   }
   this.r=rng(110855)
   wildGuests((q,x,z,a,p,k,s,support)=>{
-   guest420(q,x,z,a,p,k,s)
-   if(support)this.patrons[this.patrons.length-1].support=support
+   if(p===whisk||p===rolling)at(q,x,z,a,p,k,s)
+   else guest420(q,x,z,a,p,k,s)
+   const actor=this.patrons[this.patrons.length-1]
+   if(support)actor.support=support
+   if(support?.shift)actor.c=support.shift
   })
   this.r=rng(4201995)
   evviaGuests(guest420)

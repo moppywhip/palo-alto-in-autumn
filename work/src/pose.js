@@ -505,8 +505,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    // The bar edge is 382 mm from the stool center. Rest fingertips
    // over the edge with room for the menus, tumblers and spritzes.
    const r=dialog?lift:0
-   wristX=.331+.017*s-.075*r
-   wristY=.904+(support.counterSeat%3===2?.007:0)+.004*sin(time*2.913+phase)+.138*r
+   wristX=(support.edge??.382)-.051+.017*s-.075*r
+   const rest=support.top?support.top+.054:.904+(support.counterSeat%3===2?.007:0)
+   wristY=rest+.004*sin(time*2.913+phase)+.138*r
    wristZ=d*(.194+.024*sin(phase+time*.732)+.02*r)
    hand=1.523+.526*r
    pronation=d*(1.354-.83*r)

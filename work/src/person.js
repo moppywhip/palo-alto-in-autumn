@@ -1,4 +1,4 @@
-import {linen,shaker} from './barWork.js'
+import {linen,shaker,tins,swizzle} from './barWork.js'
 import {garments,handlers,handlerKey} from './canineRig.js'
 import {curve,patch,bell} from './tailor.js'
 import {bodice,clothLimb,fingers,scarf as woolScarf} from './wardrobe.js'
@@ -103,9 +103,9 @@ export function whenSeated(k){
  const i=casual.findIndex(a=>a[0]===k)
  return i<0?k:seatedKey+i
 }
-const workLook=k=>k===linen?44:k===shaker?49:k
-const outfit=k=>k===linen||k===shaker?designs[workLook(k)-20]:k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker]
+const workLook=k=>k===linen||k===swizzle?44:k===shaker?49:k===tins?45:k
+const outfit=k=>workLook(k)!==k?designs[workLook(k)-20]:k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker,tins,swizzle]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -493,7 +493,13 @@ export function bicycle(b,l,color){
 // the flat ends and the whole assembly turns around the same center.
 function barTool(b,l,id){
  const v=b.vi,q=new Frame(b)
- if(id===shaker){
+ if(id===swizzle){
+  q.pole(0,0,.009,.242,.00246,0xe3b578,M.CHROME,.00282,7)
+  q.ball(0,.004,0,.009,0xc69548,M.CHROME,.014,.004,l===2?9:5)
+  q.ball(0,.253,0,.0045,0xd19b58,M.METAL,.012,.005,6)
+  if(l===2)for(let i=0;i<24;i++)
+   q.pole(0,0,.089+i*.00445,.00152,.00277,0x7e5827,M.METAL,.00295,5,false)
+ }else if(id===shaker||id===tins){
   const n=l===2?24:l?13:8
   const tin=(a,c,r,s,col,m=M.METAL)=>q.pipe([0,0,a],[0,0,c],r,col,m,s,n)
   tin(-.119,.033,.033,.044,0xb9bdbe,M.CHROME)
@@ -540,7 +546,7 @@ export function person(id,l){
  const meal=id>=52&&id<=63
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94,lead)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94||task===swizzle,lead)
  if(id>=102){
   const start=b.vi
   dinnerKnife(b,l,w)
@@ -551,7 +557,7 @@ export function person(id,l){
  }
  else if(id>=99)rollingPin(b,l)
  else if(id>=94)wireWhisk(b,l)
- if(task===linen||task===shaker)barTool(b,l,task)
+ if(workLook(task)!==task)barTool(b,l,task)
  if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b

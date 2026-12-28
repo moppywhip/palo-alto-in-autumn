@@ -41,20 +41,29 @@ function windsor(q,l,c){
   q.pipe([a[0],.889,a[2]],[b[0],.889,b[2]],.014,tint(c,1.13),wood,.014,5)
  }
 }
-function high(q,l,c,black){
- // One turned oak seat. Bring the rim up above the shallow bowl while
- // keeping the point of contact of the sitter at 760 mm.
- const cut=tint(c,1.078)
- if(l===2)lathe(q,[[.0004,.689],[.159,.689],[.171,.693],[.175,.705],
+function high(q,l,c,short=false){
+ // A dished seat, with a shallower version at the tiled return.
+ const cut=tint(c,1.078),drop=short?.12:0,p=q.sub(0,0,0,-drop)
+ if(l===2)lathe(p,[[.0004,.689],[.159,.689],[.171,.693],[.175,.705],
   [.175,.752],[.172,.761,cut],[.162,.766],[.142,.765],[.108,.761,cut],[.0004,.76,cut]],c,M.MAPLE,22)
- else q.pole(0,0,.689,.071,.174,c,M.MAPLE,.173,12)
- for(const d of [-1,1])for(const s of [-1,1])
-  q.beam([d*.153,.004,s*.148],[d*.086,.701,s*.09],.037,.04,c,wood)
+ else p.pole(0,0,.689,.071,.174,c,M.MAPLE,.173,12)
+ for(const d of [-1,1])for(const s of [-1,1]){
+  q.beam([d*.153,.004,s*.148],[d*.086,.701-drop,s*.09],.037,.04,c,wood)
+  if(l===2)q.pole(d*.153,s*.148,.003,.008,.022,0x41301b,M.MATTE,.022,7)
+ }
  if(!l)return
+ const h=short?.184:.265,n=l===2?24:12
  for(let i=0;i<4;i++){
-  const f=q.sub(0,0,i*pi/2)
-  f.box(0,.265,.126,.252,.025,.026,black?0x776348:c,black?metal:wood)
+  const f=p.sub(0,0,i*pi/2)
   f.box(0,.633,.098,.207,.057,.035,c,wood)
+ }
+ const ring=(a,y)=>[.181*cos(a*2*pi/n),y,.181*sin(a*2*pi/n)]
+ for(let i=0;i<n;i++){
+  q.pipe(ring(i,h),ring(i+1,h),.015,c,wood,.015,8,false)
+ }
+ if(short){
+  q.pipe([-.148,.184,.238],[.148,.184,.238],.014,c,wood,.014,8)
+  for(let s of [-1,1])q.box(.141*s,.184,.18,.028,.022,.142,c,wood)
  }
 }
 function cane(q,l){
@@ -113,7 +122,7 @@ function wire(q,l,tall=false){
 export function wildChair(q,s,l){
  const k=s.style
  if(k==='ash'||k==='navy')windsor(q,l,k==='ash'?canvas:blue)
- if(k==='oak')high(q,l,honey,false)
+ if(k==='oak')high(q,l,tint(honey,1.097),s.short)
  if(k==='brass')wire(q,l,true)
  if(k==='wire')wire(q,l)
  if(k==='cane')cane(q,l)

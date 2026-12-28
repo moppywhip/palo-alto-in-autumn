@@ -1,5 +1,6 @@
 // Wildseed, Suite 110. Position settings and seats off the actual pedestal
 // centres. Village x increases from the teal doors towards the floral mural.
+import {tins,swizzle} from './barWork.js'
 import {pi} from './palette.js'
 import {village,arcadeGrade} from './villagePlan.js'
 
@@ -83,10 +84,10 @@ for(const t of twoTops){
  if(t.x===187.549||t.x===177.036)t.seats.at(-1).list=true
 }
 for(const [i,k]of [0,33,-25,0,23,0,0,-29,30,24].entries())
- stools.push({x:175.894+.807*i,z:70.694,a:pi,k:Math.abs(k),style:'oak'})
-for(const [i,k]of [0,27].entries())stools.push({x:174.389,z:69.236+i*.768,a:-pi/2,k,style:'oak'})
+ stools.push({x:175.894+.807*i,z:70.726,a:pi,k:Math.abs(k),style:'oak',top:1.0665,edge:.393,foot:.262,rail:.339})
+for(const [i,k]of [0,26].entries())stools.push({x:174.246,z:69.236+i*.768,a:-pi/2,k,style:'oak',short:true,top:.9465,edge:.378,foot:.198,rail:.238})
 for(const [i,k]of [21,27,0,0,22,0].entries())
- stools.push({x:172.404,z:67.911+i*.724,a:pi/2,k,style:'brass'})
+ stools.push({x:172.508,z:67.911+i*.724,a:pi/2,k,style:'brass',top:1.0385,edge:.370,foot:.28,rail:.34})
 
 export function wildLayout(b,top,seat){
  const inside=stepIn(b),patio=village(b,arcadeGrade)
@@ -130,18 +131,33 @@ export function wildTables(b){
  })
  return list
 }
+// Counter equipment and people share these marks. The serving ledge
+// stands higher than the prep bench, which ends against its inner lip.
+export const openingShift=[
+ [178.338,69.204,4,swizzle,0xb55737],
+ [181.171,69.106,3,tins,0x583a31],
+ [184.748,67.971,13,95,0xf3f1e8],
+ [187.718,67.971,14,101,0x24272c]
+]
 export function wildGuests(at){
  wildLayout(null,null,(seat,s,table)=>{
   const {k}=s
   if(!k||typeof k!=='number')return
-  const q=table?seat:seat.sub(0,0,0,.295)
-  at(q,0,0,pi/2,!table?5:k<0?0:15,Math.abs(k),.984,diningSupport(table,s))
+  if(table)at(seat,0,0,pi/2,k<0?0:15,Math.abs(k),.984,diningSupport(table,s))
+  else{
+   // Hold the root on the floor. Resolve hands against the countertop
+   // and soles against the seat's own stretcher or the brass rail.
+   const {foot,rail,edge,top}=s,raise=s.short?.175:.295
+   const bar={raise,foot:foot+.086,rail,counterSeat:stools.indexOf(s),top,edge}
+   at(seat,0,0,pi/2,5,k,1,bar)
+  }
  })
  const f=stepIn(null)
  // Host, two bartenders and the staff at the pass through to the kitchen.
  at(f,173.029,74.153,1.927,2,44,.986)
- at(f,177.867,68.748,1.643,4,47,.991)
- at(f,181.774,68.675,1.173,3,46,.97)
- at(f,184.748,68.318,.947,2,45)
- at(f,186.914,67.929,1.826,4,47,.975)
+ for(const [x,z,act,k,c] of openingShift){
+  const support={raise:0,foot:0,shift:c}
+  if(k===tins||k===swizzle)support.station=k
+  at(f,x,z,pi/2,act,k,1,support)
+ }
 }

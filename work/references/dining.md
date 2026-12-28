@@ -35,7 +35,11 @@ The [Palo Alto menu](https://www.wildseedsf.com/palo-alto-menus/) was used for b
 
 The drinks list has gold chevrons on a navy cover. Small plates hold a folded cream napkin and a fork and knife, with fluted tumblers beside them. Other diners have kale Caesar, neatball masala, veggie burgers or Green Forest pizza. The bar drinks, their garnishes and the proportions of the servings are interpretations of the [guest photographs](https://www.restaurantji.com/ca/palo-alto/wildseed-/photos/) and the [current menu](https://www.wildseedsf.com/palo-alto-menus/). Only the two dishes above are player orders.
 
+The [bar photographs by the design team](https://www.thisisroy.com/projects/wildseed) show the short hexagon-tiled return with the blue vase and two low stools, a long row of tall oak stools at the stone counter, the teal backsplash with a brass mirror and hanging stems, and the stainless kitchen farther along the counter. The service scene adds a stirred drink, a shaken drink, two cooks and a second, lower prep bench. Stool heights, kitchen equipment and staff positions are estimates.
+
 ## Model and tests
+
+Run `node test/barShift.mjs` for the presses on the register, grip on the cocktail shakers, spoon clearance inside the mixing glass and contact with the bar and footrails.
 
 Run `node test/wildCovers.mjs` to check the placement of other diners’ place settings, fork targets, clearance around the bun and grip on both utensils.
 
