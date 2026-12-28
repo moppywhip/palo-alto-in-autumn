@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {crossing,location} from '../src/sidewalk.js'
+import {leadKey} from '../src/canineRig.js'
 import {people,person} from '../src/person.js'
 import {pose,transform,Stride,Bones,walk,riding,seated} from '../src/pose.js'
 import {signalPhase} from '../src/traffic.js'
@@ -62,6 +63,7 @@ for(let [px,pz] of [[49,-10],[14,20],[0,142],[171,722],[-456,964]]){
    if(Math.hypot(x-px,z-pz)>42)return
    assert.equal(kind,5)
    assert(Number.isFinite(x+y+z+angle+scale+speed+row))
+   if(k===leadKey)return // This mesh shares the handler’s origin. Include the dogs themselves.
    for(let [u,v] of list)if(Math.hypot(x-u,z-v)<.337)count++
    list.push([x,z]);n++
   }},px,pz,i*.32,.032)

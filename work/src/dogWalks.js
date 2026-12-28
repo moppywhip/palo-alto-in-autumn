@@ -1,0 +1,138 @@
+import {abs,sin,cos,atan2,min,max,hypot,clamp,smooth} from './palette.js'
+import {rigs,handlers,leadKey} from './canineRig.js'
+import {dogPose,leadPose} from './caninePose.js'
+import {shoulders} from './person.js'
+import {Stride,transform} from './pose.js'
+import {upperPavement} from './creekLife.js'
+import {location} from './sidewalk.js'
+
+// Midpoints on existing pedestrian routes. Match by location instead
+// of actor ID so a new storefront group cannot shift all the dogs.
+// Keep the platform, shopping interiors and athletic fields free.
+const outings=[
+ ['avenue',43,-10,0],['avenue',384,-10,3],['avenue',555,10,2],
+ ['hamilton',641,151,1],['downtown',-8,-71,3],
+ ['park',257,477,0],['park',-232,-453,2],
+ ['neighborhood',42,836,0],['neighborhood',179,774,1],
+ ['neighborhood',504,914,2],['neighborhood',334,774,3],
+ ['neighborhood',-8,633,2],['neighborhood',350,914,0],
+ ['north',163,-515,2],['north',380,-617,1],['north',640,-431,0],
+ ['north',-42,-415,1],['north',-135,-584,3],['north',691,-478,3],
+ ['bridge',-171,-699,0],['bridge',325,-726,3],['creek',-177,-644,1],
+ ['gallery',-380,632,1],['gallery',-304,658,3]
+]
+export function onLeads(ways){
+ const pairs=[]
+ for(let [tag,x,z,index] of outings){
+  const way=ways.find(q=>{
+   if(q.tag!==tag||q.path.len<19||!q.walkers.length)return false
+   const [X,,Z]=location(q.path,q.path.len*.5)
+   return hypot(X-x,Z-z)<3.91
+  })
+  if(!way)continue
+  const a=way.walkers[Math.floor(way.walkers.length*.453)]
+  if(a.dog)continue
+  const shift=Math.abs(Math.floor(z+x*.185))
+  a.k=handlers[(shift+index)%handlers.length]
+  a.support={foot:0,raise:0,lead:true}
+  a.lane=-.315
+  a.start=Math.max(1.484,a.start)
+  a.length=Math.min(way.path.len-1.48-a.start,a.length)
+  a.dog={k:114+index,index,c:0xffffff,s:.927+.093*(shift%7)/6}
+  a.leash={k:leadKey,s:1,c:0xffffff}
+  pairs.push({a,way})
+ }
+ return pairs
+}
+// Choose the outside of the handler's right leg. At a tree or railing,
+// bring the dog in and let it lead in single file before changing sides.
+export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=null){
+ const c=cos(yaw),s=sin(yaw),q=a.dog,seed=a.phase
+ const ahead=.369+.117*cos(time*.914+seed),side=.693+.093*sin(time*.667+seed)
+ const yawDog=yaw+.046*cos(time*.667+seed)
+ const size=rigs[q.index].size*q.s
+ let candidate=null,best=-Infinity
+ for(let j=0;j<12;j++){
+  const [u,v]=j===0?[ahead,side]:j===1?[ahead+.207,side*.797]:j===2?[.689,.401]:j===3?[.792,.22]:
+   j===4?[.889,.051]:j===5?[.729,-.256]:j===6?[.352,-.543]:j===7?[.108,-.683]:
+   j===8?[-.413,.617]:j===9?[-.592,.416]:j===10?[-.722,.169]:[-.795,-.082]
+  const x=X+c*u-s*v,z=Z+s*u+c*v
+  const y=upperPavement(g,{x,z})
+  if(abs(y-Y)>.152||g.inside(x,z)||g.occupied(x,z,.182*size))continue
+  let clearance=1
+  for(const h of [-.308*size,.383*size]){
+   const t=x+c*h,w=z+s*h
+   if(g.inside(t,w)||g.occupied(t,w,.14*size)||abs(upperPavement(g,{x:t,z:w})-y)>.146){clearance=-1;break}
+   if((px-t)**2+(pz-w)**2<.308)clearance=0
+   if(neighbors)for(let k of neighbors){
+    if(k.a!==a&&abs(t-k.x)<1.4&&abs(w-k.z)<1.4){
+     const travel=.139*k.speed
+     if((k.x-t+cos(k.yaw)*travel)**2+(k.z-w+sin(k.yaw)*travel)**2<.23)clearance=0
+    }
+   }
+  }
+  if(clearance>best){candidate={x,y,z,yaw:yawDog};best=clearance}
+  if(clearance===1)break
+ }
+ return candidate
+}
+// Approach a gap over several footsteps. Sweeping the body and nose makes
+// it possible to tuck behind the same railing the handler is following.
+// Keep travel independent of the handler's gait, especially through a turn.
+export function followLead(g,a,X,Y,Z,goal,time,motion,distance){
+ const q=a.dog,p=q.follow,dt=time-p?.time
+ if(!p||dt<0||dt>.21||hypot(p.x-X,p.z-Z)>1.96){
+  return q.follow={...goal,time,motion,distance}
+ }
+ if(dt<.00001)return p
+ const gain=1-Math.exp(-dt*14),size=rigs[q.index].size*q.s
+ const dx=goal.x-p.x,dz=goal.z-p.z,range=hypot(dx,dz)
+ const step=min(2.56*dt,gain*range)
+ const a0=atan2(dz,dx),dyaw=atan2(sin(goal.yaw-p.yaw),cos(goal.yaw-p.yaw))
+ const yaw=p.yaw+clamp(dyaw*(1-Math.exp(-dt*23)),-dt*6,dt*6),c=cos(yaw),s=sin(yaw)
+ let choice
+ for(const d of [0,.58,-.58,1.14,-1.14,1.55,-1.55,2.15,-2.15,3.14]){
+  const x=p.x+cos(a0+d)*step,z=p.z+sin(a0+d)*step
+  if(g.inside(x,z)||g.occupied(x,z,.174*size))continue
+  const y=upperPavement(g,{x,z})
+  if(abs(y-Y)>.151)continue
+  let safe=true
+  for(const h of [-.31*size,.387*size]){
+   const w=x+c*h,t=z+s*h
+   if(g.inside(w,t)||g.occupied(w,t,.14*size)||abs(upperPavement(g,{x:w,z:t})-y)>.143){safe=false;break}
+  }
+  if(!safe)continue
+  const gap=hypot(X-x,Z-z)
+  const score=abs(d)+max(0,.497-gap)*17+max(0,gap-1.11)*10
+  if(!choice||score<choice.score)choice={x,y,z,yaw,score}
+  if(score===0)break
+ }
+ const b=choice||p
+ const walk=hypot(b.x-p.x,b.z-p.z)
+ const pace=p.motion+(clamp((walk/dt-.114)/.811)-p.motion)*gain
+ return q.follow={x:b.x,y:b.y,z:b.z,yaw:b.yaw,time,distance:p.distance+walk,motion:pace}
+}
+function boneWorld(b,k,x,y,z,a,s,p){
+ const [X,Y,Z]=transform(b,k,p),c=cos(a),v=sin(a)
+ return [x+s*(c*X-v*Z),y+s*Y,z+s*(v*X+c*Z)]
+}
+export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,px,pz,others){
+ if(c.used+Stride*4>c.joints.length||scene.count>2045)return
+ const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others)
+ if(!P)return
+ const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance)
+ const u=cos(A),v=sin(A)
+ const foot=(i,j)=>{
+  const t=X+(u*i-v*j)*q.s,w=Z+(u*j+v*i)*q.s
+  return clamp((upperPavement(c.nav,{x:t,z:w})-Y)/q.s,-.07,.07)
+ }
+ const dog=c.joints.subarray(c.used,c.used+Stride)
+ const sniff=smooth(.48,0,pace)*smooth(.169,.84,.5+.5*sin(time*1.771+a.phase))
+ dogPose(dog,q.index,time,travel/q.s,pace,a.delta,foot,sniff)
+ c.emitPose(scene,q,X,Y,Z,A,speed,time,near)
+ const hand=boneWorld(c.joints,row/12+14,0,0,0,yaw,a.s,[.021,.752,.194*shoulders(a.k)-.026])
+ const clip=boneWorld(dog,2,X-x,Y-y,Z-z,A,q.s,rigs[q.index].clip)
+ const lead=c.joints.subarray(c.used,c.used+Stride)
+ leadPose(lead,hand,clip,Math.max(0,Y-y))
+ c.emitPose(scene,a.leash,x,y,z,0,speed,time,near)
+}

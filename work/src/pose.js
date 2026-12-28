@@ -8,7 +8,7 @@ export const Bones=20,Stride=Bones*12,Capacity=1024
 export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14,supper=15
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
-function put(a,k,p,x,y,z,r,w=0,b=0){
+export function put(a,k,p,x,y,z,r,w=0,b=0){
  // Pitch, roll and yaw. Rotate the mesh about its rest joint and
  // translate so that joint reaches the solved position.
  const c=cos(r),s=sin(r),C=cos(w),S=sin(w),u=cos(b),v=sin(b)
@@ -300,13 +300,20 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   // Bring the hand inward on the forward swing, clear the hip on
   // the way back. The lengths include the lateral swing component.
-  let armSpan=.289*(jog>0||split||practice?cos(spread):1)
+  const lead=d>0&&support?.lead
+  if(lead){
+   upper=-.123+.089*q*run+.043*s
+   lower=1.006+.094*run*q+.08*s
+   spread=-.211
+  }
+  let armSpan=.289*(jog>0||split||practice||lead?cos(spread):1)
   let elbowX=X+armSpan*sin(upper),elbowY=Y-armSpan*cos(upper),elbowZ=Z-.289*sin(spread)
   let roll=d*(sit?.264:reach?.362:.039+jog*(.012+.263*smooth(.881,1.49,lower)))
   if(action===browsing&&d>0)roll=.671-.186*tap
   if(practice)roll=d*(.008+.151*reachUp)
   if(split)roll=d*Math.asin(clamp((d*elbowZ-.052)/.27,.21,.89))
-  let forearm=.27*(jog>0||split||practice?cos(roll):1)
+  if(lead)roll=-.146
+  let forearm=.27*(jog>0||split||practice||lead?cos(roll):1)
   let wristX=elbowX+forearm*sin(lower),wristY=elbowY-forearm*cos(lower),wristZ=elbowZ-.27*sin(roll)
   let hand=bike?.84:reach?1.541:lower*.903
   if(split)hand=3.051

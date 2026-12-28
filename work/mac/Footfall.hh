@@ -34,6 +34,26 @@ struct Footfall {
    for(float d:{-.552f,.552f})stamp(x+d*s*u,z+d*s*v,u,v,.241f,.127f,.54f);
    stamp(x,z,u,v,1.25f,.409f,.193f);return;
   }
+  // A flexible lead has no pavement contact. For dogs, center each
+  // mark on its planted paw using the same rest offsets as canineRig.js.
+  if(a.key==118)return;
+  if(a.key>=114&&a.key<=117){
+   constexpr float pad[4][4]={{.241f,-.321f,.084f,1.f},{.229f,-.309f,.086f,.975f},
+    {.215f,-.302f,.077f,.879f},{.199f,-.273f,.069f,.773f}};
+   const float* dog=pad[a.key-114];
+   float h=dog[3];
+   stamp(x,z,u,v,.768f*h*s,.369f*h*s,.356f);
+   constexpr int bones[]={6,9,13,17};
+   for(int j=0;j<4;j++){
+    auto m=palette+12*bones[j];
+    float a=dog[j/2]+.021f*h,b=(j%2?1.f:-1.f)*dog[2];
+    float f=(m[0]*a+m[2]*b+m[3])*s;
+    float y=(m[4]*a+m[6]*b+m[7])*s;
+    float t=(m[8]*a+m[10]*b+m[11])*s;
+    stamp(x+f*u-t*v,z+f*v+t*u,u,v,.138f*h*s,.108f*h*s,.754f*(1-curve(.002f,.077f,y)));
+   }
+   return;
+  }
   stamp(x,z,u,v,.812f,.578f,.231f);
   for(int j=0;j<2;j++){
    auto m=palette+12*(j?11:5);

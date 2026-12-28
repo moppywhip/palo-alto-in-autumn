@@ -1,3 +1,4 @@
+import {garments,handlers,handlerKey} from './canineRig.js'
 import {curve,patch,bell} from './tailor.js'
 import {bodice,clothLimb,fingers,scarf as woolScarf} from './wardrobe.js'
 import {dinnerKnife,dinnerFork} from './silverware.js'
@@ -86,7 +87,7 @@ const cooks=[
  [1.043,0xad7653,0x221716,'crop','polo',0x3a3530,'apron']
 ]
 // Variants 102..113 share their street clothes with the chopstick diners.
-const outfit=k=>k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+const outfit=k=>k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
 export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i)]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
@@ -285,7 +286,7 @@ export function upper(b,l,tone,style,extra,w,id=0){
  }
  bind(b,first,0,2,y=>smooth(1.053,.901,y)*.804)
 }
-export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
+export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false){
  let d=i*2-1,z=.089*d,k=3+i*6,n=l===2?11:l?8:5,slim=w<1? .905:1.02
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
@@ -363,7 +364,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  bind(b,start,h+1,h,y=>.593*smooth(1.068,1.138,y))
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
- const hand=track||grip||hair==='helmet'||meal&&(d>0||meal===2)
+ const hand=(lead&&d>0)||track||grip||hair==='helmet'||meal&&(d>0||meal===2)
  if(l===2){
   loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,skin,11,z,.79)
   fingers(b,tone,d,z,hand,false)
@@ -465,10 +466,12 @@ export function bicycle(b,l,color){
 }
 export function person(id,l){
  const b=new Batch(l===2?9600:l?2860:1110)
+ const lead=handlers.includes(id)
+ if(lead)id=garments[id-handlerKey]
  let [w,tone,hair,cut,style,pants,extra]=outfit(id),meal=id>=52&&id<=63
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94,lead)
  if(id>=102){
   const start=b.vi
   dinnerKnife(b,l,w)

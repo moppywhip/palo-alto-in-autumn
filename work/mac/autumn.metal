@@ -367,6 +367,8 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
+ if(ob.spin.w==5.f&&m==129)
+  o.uv=float2(a.p.x+.294f*a.p.z,a.p.y+.821f*a.p.z-.288f*a.p.x);
  if(ob.spin.w==5.f&&(m==75||m==76||m==77))
   o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
@@ -837,6 +839,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   tone+=.08f*noise(st*22.f)-.04f;
   base*=1.f+tone+.421f*tuft*small+(.189f*fibers-.09f*max(seam.x,seam.y))*mid;
   n=normalize(n+float3(fibers,0,tuft)*.184f*small);
+ }else if(m==129){
+  // Follow the coat in rest space. Suppress individual hairs before
+  // they become subpixel, leaving the longer ripples in the undercoat.
+  float2 st=i.uv;
+  float2 width=fwidth(st);
+  float aa=max(width.x,width.y);
+  float detail=1.f-smoothstep(.0013f,.0062f,aa);
+  float mid=1.f-smoothstep(.004f,.024f,aa);
+  float wave=noise(21.f*st)*.011f;
+  st.y+=wave;
+  float groups=noise(st*float2(19,148))-.5f;
+  float hairs=noise(st*float2(69,766))-.5f;
+  base*=1.f+.145f*groups*mid+.248f*hairs*detail;
+  n=normalize(n+float3(groups*.081f*mid,hairs*.127f*detail,hairs*.091f*detail));
  }else if(m==98){
   // Pressed tin ceiling divided into two-foot coffers.
   float2 uv=p.xz/.6096f;
@@ -1239,6 +1255,12 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   ambient+=float3(.172f,.136f,.117f)*(.162f+.823f*height)*ao;
   float edge=pow(1-saturate(dot(eye,n)),3.12f);
   ambient+=float3(.157f,.091f,.05f)*edge*ao;
+ }
+ if(m==129){
+  float fuzz=pow(1.f-saturate(dot(eye,n)),3.6f);
+  float rim=saturate(dot(-eye,f.sun.xyz));
+  ambient+=f.sky.rgb*(.135f+.373f*fuzz)*ao;
+  direct+=f.day.rgb*shade*(.071f+.47f*fuzz*(.7f+rim));
  }
  if(m==75||m==77){
   float fuzz=pow(1-saturate(dot(eye,n)),2.73f);

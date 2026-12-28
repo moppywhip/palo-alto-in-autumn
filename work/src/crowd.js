@@ -31,6 +31,7 @@ import {evviaGuests} from './evviaPlan.js'
 import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
+import {onLeads,withDog} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
@@ -88,6 +89,7 @@ export class Crowd{
   this.sequence=0
   this.streetScenes()
   this.corridors()
+  this.outings=onLeads(this.ways)
   this.patrons=[]
   this.indoors()
   this.salesFloor()
@@ -738,7 +740,9 @@ export class Crowd{
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
    pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support)
+   const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
+   if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)
   }
   const nearby=[]
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
