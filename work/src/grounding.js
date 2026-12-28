@@ -43,6 +43,7 @@ import {lanes,laneWalls,laneHeight} from './lanes.js'
 import {officeWalls} from './macArthurMitchell.js'
 import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {stellatoWalls} from './stellatoPlan.js'
+import {twinWalls} from './plazaTwinPlan.js'
 import {bellWalls,bellHeight} from './bellsPlan.js'
 import {macWalls,macHeight} from './macArthur.js'
 import {eastHeight} from './eastHomes.js'
@@ -155,6 +156,7 @@ export class Grounds{
    if(id===59626){walls171(this);continue}
    if(id===59625){walls185(this);continue}
    if(id===1006){stellatoWalls(this);continue}
+   if(id===59635){twinWalls(this);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}

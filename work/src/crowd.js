@@ -53,6 +53,7 @@ import {practice,practiceFrame} from './stadiumPractice.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
+import {twinGuests} from './plazaTwinPlan.js'
 import {potGuests} from './emersonHotPot.js'
 import {rubyGuests,rubyTables} from './emersonRuby.js'
 import {taneGuests} from './emersonTane.js'
@@ -409,14 +410,7 @@ export class Crowd{
   at(z,.277,-8.513,-1.724,looking,25)
   at(z,-.492,-8.238,-1.142,phone,37,.956)
   at(z,.238,-10.254,1.59,talk,35)
-  const v=new Frame(null,54.13,11.47,pi,.161)
-  at(v,1.338,-2.517,1.251,phone,37,.972)
-  at(v,1.948,-3.353,2.535,talk,30)
-  at(v,-2.102,-4.161,-1.649,looking,21,1.06)
-  const u=new Frame(null,61.75,11.47,pi,.165)
-  at(u,-2.424,-3.417,-2.903,looking,29)
-  at(u,1.589,-4.477,-.448,talk,35)
-  at(u,2.029,-5.482,1.866,looking,33,.939)
+  twinGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[looking,phone,talk,browsing][p],k,s))
   const ice=new Frame(null,113.47,11.47,pi,.163)
   at(ice,-2.721,-6.705,1.36,talk,30,.98)
   at(ice,-2.006,-4.28,-1.281,looking,28,.96)
