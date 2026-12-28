@@ -56,6 +56,7 @@ import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
 import {neighborhoodLines} from './lines.js'
+import {hawthorneFronts} from './hawthorneFronts.js'
 import {bryantFronts} from './bryantNorth.js'
 import {studioSite,studioCar} from './bryant215.js'
 import {lincolnBlock} from './lincoln.js'
@@ -74,6 +75,7 @@ export function prepareWorld(data){
   caminoSurvey(data)
   heritageTrees(data)
   bryantFronts(data)
+  hawthorneFronts(data)
   studioSite(data)
   waverleyCorner(data)
   lincolnBlock(data)
