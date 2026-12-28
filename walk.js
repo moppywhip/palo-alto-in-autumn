@@ -2,8 +2,10 @@
 const byId=id=>document.getElementById(id)
 const shots=[
  ['university','University Avenue',79],
+ ['union','Local Union 271',71],
  ['lincoln','Lincoln Avenue',68],
  ['village','Town & Country Village',81],
+ ['wildseed','Wildseed',66],
  ['paly','Palo Alto High School',64],
  ['willow','Willow Place Bridge',75]
 ]
