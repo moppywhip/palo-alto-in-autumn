@@ -1074,7 +1074,10 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
 fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint2 old [[color(3)]]){
  float3 v=i.fromEye;
  float3 n=normalize(float3(i.norm));
- bool structural=i.color.g>.5h;
+ // Byte 77 denotes a turned or cut glass object. Keep both faces
+ // visible when peering down into a bowl, including its far wall.
+ bool curved=abs(i.color.g-half(77.f/255.f))<.001h;
+ bool structural=i.color.g>.5h||curved;
  if(dot(n,v)>=0){
   if(!structural)discard_fragment();
   n=-n;
@@ -1089,7 +1092,7 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  // On a moving door the sign stores the direction of motion. It must
  // not change the optical treatment on only one half of the opening.
  bool tinted=i.uv.x< -1.5f&&!hinged(i.uv);
- return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(tinted?0x40000000u:0u))};
+ return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(tinted?0x40000000u:0u)|(curved?0x80000000u:0u))};
 }
 
 // Sky, sky light and distance falloff share one scene-linear palette.
@@ -1854,7 +1857,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   }
   shade=atmosphere(shade+carLight,dir,d2,f);
  }
- if(pane&&!(surfaceGlass.y&0x40000000u)&&(pane&0x1000000u)&&!(pane>>25)&&dir.y>.007f){
+ if(pane&&!(surfaceGlass.y&0xc0000000u)&&(pane&0x1000000u)&&!(pane>>25)&&dir.y>.007f){
   // Solar coating on the vault. A street view can pass through two
   // interfaces, while the glass buffer holds just the nearest one.
   float zCap=(7.657f-f.eyeTime.y)/dir.y;
@@ -1877,7 +1880,28 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
-  if(normal&0x40000000u){
+  if(normal&0x80000000u){
+   // Thin turned glass. Reconstruct the offset at the inner surface
+   // using Snell's law. The two walls of an empty bowl largely cancel
+   // each other's angular deviation. Its heavy foot bends the ray more.
+   float wall=float((pane>>16)&255u)*.0001f;
+   float cosI=saturate(dot(-dir,face));
+   float3 inside=refract(dir,face,.657895f);
+   float path=wall/max(.3f,-dot(face,inside));
+   float R=.0426f+.9574f*pow(1.f-cosI,5.f);
+   factor=min(.98f,2.f*R/(1.f+R)+.033f);
+   float cordial=float(pane>>25)*(1.f/127.f);
+   float3 absorption=float3(9.f,3.f,5.f)+cordial*float3(15.f,453.f,282.f);
+   if(distance<9.f&&f.field.z>.5f&&z-distance>.028f){
+    float spread=min(.323f,wall*25.f);
+    float3 through=normalize(mix(dir,inside,spread));
+    float3 exit=at+path*inside;
+    float3 behind=reflected(exit,-face,through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+    float clarity=(1.f-smoothstep(5.f,9.f,distance))*smoothstep(.028f,.076f,z-distance);
+    shade=mix(shade,behind,clarity*(.391f+min(.5f,55.f*wall)));
+   }
+   shade*=exp(-absorption*path*2.f);
+  }else if(normal&0x40000000u){
    float tint=float((pane>>16)&255u)/255.f;
    float opticalPath=tint/max(.43f,1.f-edge);
    shade*=exp(-opticalPath*float3(1.87f,1.48f,1.37f));

@@ -1,6 +1,7 @@
 // Tasting bar fittings. Glasses hang inverted on paired runners over
 // the rail. Wine regions and varietals change by rack and by shelf.
 import {M,pi,TAU,sin,cos,rng} from './palette.js'
+import {glassWall} from './stemware.js'
 import {pic,sign,textFit} from './atlas.js'
 
 const ivory=0xf4e6ce,brass=0xc28f45,bronze=0x946335,black=0x252322,slate=0x41383a
@@ -73,8 +74,8 @@ function bucket(q,l){
 function inverted(q,l){
  q.pole(0,0,-.009,.005,.036,silver,M.CHROME,.037,7)
  q.pole(0,0,-.099,.094,.004,silver,M.CHROME,.005,6)
- q.pole(0,0,-.137,.044,.043,0x310000,78,.008,9,false)
- q.pole(0,0,-.203,.067,.034,0x290000,78,.043,9,false)
+ q.pole(0,0,-.137,.044,.043,glassWall(1.38),78,.008,9,false)
+ q.pole(0,0,-.203,.067,.034,glassWall(1.26),78,.043,9,false)
  q.pole(0,0,-.206,.005,.035,ivory,M.CHROME,.034,8,false)
  if(l===2)q.pipe([.026,-.202,.024],[.021,-.134,.036],.0022,ivory,M.CHROME,.001,4,false)
 }

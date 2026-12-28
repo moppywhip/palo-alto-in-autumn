@@ -3,6 +3,7 @@
 import {Frame} from './mesh.js'
 import {M,pi,rng} from './palette.js'
 import {room,glazing,counter} from './display.js'
+import {rocks} from './stemware.js'
 import {spots} from './eastNobuStreet.js'
 
 const shoe=0x352622,oak=0xa46b3d,cedar=0x81502b,cypress=0xbd8759,steel=0x74624e
@@ -27,7 +28,7 @@ function setting(f,l,i){
    c.pole(.174,-.104,.754,.074,.044,warm,M.MATTE,.046,9)
    c.pole(.174,-.104,.829,.006,.033,0x936336,M.STONE,.04,8)
   }else{
-   c.pole(.188,-.098,.753,.093,.041,0x9ea7a6,M.GLASS,.051,8)
+   rocks(c.sub(.188,-.098,0,.753),l,.093,.041,.051)
   }
   c.box(-.113,.764,.198,.027,.024,.037,pearl,M.STONE)
   for(let z of [.189,.204])c.pipe([-.156,.782,z],[.111,.782,z],.005,0x4c2f1f,M.PLANK,.004,5)

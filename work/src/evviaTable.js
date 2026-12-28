@@ -2,6 +2,7 @@
 // seat weave, napkin folds and table settings are drawn here.
 import {pi,TAU,sin,cos,tint,abs,rng,M} from './palette.js'
 import {pic} from './atlas.js'
+import {goblet,rocks} from './stemware.js'
 import {evviaTables,backBanquette,hostTable} from './evviaPlan.js'
 const linen=0xf9f3de,china=0xfeefda,navy=0x243d5c,ash=0xac753d,pine=0x74401f
 const silver=0xd2cfb8,pewter=0x79736c,walnut=0x664025
@@ -124,13 +125,7 @@ function pita(q){
  }
 }
 export function carafe(q,l,red=true){
- if(!l)return
- q.pole(0,0,.003,.009,.034,pewter,glass,.019,8)
- q.pole(0,0,.011,.079,.005,silver,glass,.005,5)
- q.pole(0,0,.087,.029,.019,red?0x52222a:0xebd68d,glass,.039,8)
- q.pole(0,0,.115,.026,.039,red?0x6b2b29:0xe5bd69,glass,.041,8)
- q.pole(0,0,.139,.042,.041,0xb6afa1,glass,.032,8,false)
- if(l===2)q.pole(0,0,.181,.003,.032,silver,glass,.032,9,false)
+ goblet(q,l,red?0x67212a:0xe5bf6f,.184)
 }
 export function place(q,k,h,style,l,r){
  if(l<2)return
@@ -151,7 +146,7 @@ export function place(q,k,h,style,l,r){
   if(e<0)for(let i=-1;i<2;i++)p.flat(-.183+i*.009,.012,.101,.005,.04,silver,glass)
   else p.box(.18,.013,.072,.026,.009,.087,silver,glass,31)
  }
- p.pole(-.177,.174,.001,.104,.029,0xa8b9b6,glass,.037,7,false)
+ rocks(p.sub(-.177,.174),l,.104,.029,.037)
  if(k)carafe(p.sub(-.086,.185),l,!!(k%2))
 }
 export function candle(q){

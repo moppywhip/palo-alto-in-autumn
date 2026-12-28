@@ -6,6 +6,7 @@ import {bush,pots,bed,tuft,gardenTree} from './garden.js'
 
 import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
+import {goblet} from './stemware.js'
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
 // Saint Michael's Alley faces Homer. All salon furniture and the sidewalk
@@ -62,9 +63,7 @@ function clothTable(q,l,indoors=true,meal=1){
  if(l<2)return
  for(let d of [-1,1]){
   q.pole(.244*d,.032,.777,.013,.112,milk,M.STONE,.129,11)
-  q.pole(.202*d,-.194,.777,.033,.034,silver,M.CHROME,.018,8)
-  q.pole(.202*d,-.194,.811,.066,.008,silver,M.CHROME,.009,7)
-  q.pole(.202*d,-.194,.877,.068,.027,meal===2?burgundy:0xc1c4ba,M.GLASS,.049,9)
+  goblet(q.sub(.202*d,-.194,0,.777),l,meal===2?burgundy:0,.183)
   q.box(.277*d,.788,.199,.152,.023,.053,0xd0bc99,M.FABRIC)
  }
 }
@@ -335,4 +334,3 @@ export function sideWindow(q,w,l,patio=false){
  if(l)sign(q,0,3.117,1.191,min(W-.021,2.273),.211,'Saint Michael’s Alley',0x39332b,'Script',553,1)
 }
 const tea=0x806d54,pearl=0xeee7d9
-

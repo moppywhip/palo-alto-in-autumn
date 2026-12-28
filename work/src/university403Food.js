@@ -1,6 +1,7 @@
 // A teishoku tray at 403 is sized to fit the 726 mm table place.
 // The rice and phở are centred under the two articulated chopstick tips.
 import {M,TAU,sin,cos,rng,tint} from './palette.js'
+import {rocks} from './stemware.js'
 import {menuBowl} from './university403Plan.js'
 
 const lacquer=0x4d1f17,white=0xf6eddc,soy=0x38221a,ceramic=M.STONE
@@ -176,6 +177,5 @@ export function phoMeal(q,l,n,k){
  else if(n%3)sandwich(f,r,l)
  else sleeve(f,l)
  let p=f.sub(!n||n%2?.227:-.196,.054)
- p.pole(0,0,0,.117,.029,0x9fbac2,M.GLASS,.039,9)
- p.pole(0,0,.113,.004,.04,0xe3eee8,M.STONE,.041,9,false)
+ rocks(p,2,.117,.029,.039)
 }

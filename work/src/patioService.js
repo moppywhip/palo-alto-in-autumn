@@ -2,6 +2,7 @@
 // chairs and round-footed steel tables on the stone court behind them.
 import {M,pi,sin,cos,tint,rng} from './palette.js'
 import {patioSeating} from './patioPlan.js'
+import {glassWall} from './stemware.js'
 const wood=M.PLANK,steel=M.METAL,china=M.STONE,glass=M.CHROME,cloth=M.FABRIC
 const iron=0x252528,gun=0x353535,mahogany=0x542d20,dark=0x382624,oak=0x99532e
 const linen=0xe1d5bb,ivory=0xffefdb
@@ -92,11 +93,12 @@ export function drink(q,l,id,full=true){
  const h=type===2?.132:.186
  const beer=[0xdaa237,0x7f3921,0x713c24,0xb75124,0xc5c6ab][type]
  q.pole(0,0,.002,.006,.065,id%2?linen:0xa33925,cloth,.066,8)
- q.pole(0,0,.01,.012,.039,0xb1b396,glass,.042,7)
- q.pole(0,0,.022,h-.02,.041,full?beer:0x9fa595,glass,.051,9)
- q.pole(0,0,h-.004,.013,.052,full&&!juice?ivory:0xbbc6bd,china,.05,9)
- if(!l)return
- q.pole(0,0,h+.009,.003,.042,full&&!juice?0xf3dcaa:beer,china,.041,8)
+ q.pole(0,0,.01,.012,.039,glassWall(6.2),78,.042,9)
+ q.pole(0,0,.022,h-.015,.042,glassWall(2.4),78,.052,10,false)
+ q.pole(0,0,h+.005,.003,.052,0xd9d9cd,glass,.052,10,false)
+ if(full)q.pole(0,0,.022,h-.03,.039,beer,M.GLAZE,.049,10)
+ if(!l||!full)return
+ if(!juice)q.pole(0,0,h-.012,.016,.049,ivory,china,.048,10)
  q.pipe([.014,.031,.038],[.013,h-.014,.048],.0026,0xe8d3a3,glass,.004,5,false)
  if(juice&&full){
   q.pipe([-.024,h-.007,.005],[-.053,h+.091,.01],.004,0x302428,steel,.005,5,false)

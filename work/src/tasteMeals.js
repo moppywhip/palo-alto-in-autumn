@@ -2,6 +2,7 @@
 // with the shared tureens, platters and little hot pots in the middle.
 import {M,TAU,pi,sin,cos,tint,rng} from './palette.js'
 import {vessel} from './ceramic.js'
+import {glassWall} from './stemware.js'
 import {tableH} from './university423Plan.js'
 
 const bowl=0xf5eee0,blue=0x244177,soy=0x482819,silver=0xbdb9ac
@@ -39,7 +40,7 @@ function tumbler(q,l){
  q.pole(0,0,0,.006,.032,glass,M.CHROME,.033,8)
  q.pole(0,0,.006,.079,.033,liquor,porcelain,.035,10)
  q.pole(0,0,.085,.005,.034,0xe39747,porcelain,.033,9)
- if(l===2)q.pole(0,0,.006,.107,.035,0x740000,78,.037,10,false)
+ if(l===2)q.pole(0,0,.006,.107,.035,glassWall(1.95),78,.037,10,false)
  q.pole(0,0,.113,.004,.037,0xd8d7c8,M.CHROME,.038,10,false)
 }
 function teapot(q,l){
@@ -51,7 +52,7 @@ function teapot(q,l){
  q.pipe([.067,.071,0],[.106,.086,0],.026,0xb6a887,M.CHROME,.019,7)
  q.pipe([.106,.086,0],[.139,.154,0],.019,silver,M.CHROME,.014,7)
  if(l!==2)return
- q.ball(0,.084,0,.096,0x650000,78,.086,.096,13)
+ q.ball(0,.084,0,.096,glassWall(3.15),78,.086,.096,13)
  const p=i=>[-.063-.067*cos(i*pi/8),.09+.057*sin(i*pi/8),0]
  for(let j=-4;j<4;j++)q.pipe(p(j),p(j+1),.008,black,porcelain,.009,6)
 }
