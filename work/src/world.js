@@ -54,7 +54,7 @@ import {Bounce} from './light.js'
 import {neighborhoodLines} from './lines.js'
 import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
-import {Grounds} from './grounding.js'
+import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
 import {Grove} from './forest.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
@@ -62,9 +62,9 @@ import {addPassages} from './under.js'
 import {building} from './block.js'
 import {abs,hypot,floor,min,max} from './palette.js'
 const cellSize=45
-export class World{
- constructor(data,view){
-  this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+// This stage applies survey corrections to plain data, before the spatial
+// index, bookings, lights and interactive scene objects are constructed.
+export function prepareWorld(data){
   caminoSurvey(data)
   heritageTrees(data)
   waverleyCorner(data)
@@ -76,7 +76,13 @@ export class World{
   methodistSite(data)
   byronSite(data)
   websterSite(data)
-  this.nav=new Grounds(data)
+  prepareGround(data)
+}
+export class World{
+ constructor(data,view,prepared=false){
+  this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+  if(!prepared)prepareWorld(data)
+  this.nav=new Grounds(data,true)
   patioWalls(this.nav)
   diningWalls(this.nav)
   courtyardWalls(this.nav)

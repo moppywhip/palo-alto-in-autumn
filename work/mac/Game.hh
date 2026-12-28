@@ -59,7 +59,6 @@ struct Game {
   audio.silent=testing;
   NSDictionary* guide=parseJSON(readFile(folder,@"guide.json"));
   labels=guide[@"lines"];walkLine=guide[@"walk"];
-  paper=[[NSImage alloc] initWithContentsOfFile:path(folder,@"paper.png")];
   if([device.name containsString:@"M5 Pro"]||[device.name containsString:@"M5 Max"])renderer.setQuality(3);
   if(!testing)readSettings();
   city.p.fov=fov;

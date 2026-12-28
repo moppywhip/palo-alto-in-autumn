@@ -550,9 +550,20 @@ export class Crowd{
    for(let ob of dots.get(k)||[])if((x-ob.x)**2+(z-ob.z)**2<.425)return true
    return false
   },floor:p=>upperPavement(g,p)}
+  // An immutable copy of the free pavement sections can travel with the
+  // compiled scene. Actor choices and traffic interaction remain live.
+  const table=g.city.pedestrianPaths
+  let row=0
   const add=(x,z,X,Z,width,pitch,tag,y=null)=>{
    const route=tag==='north'?{...nav,occupied:(x,z,p)=>g.skin(x,z)!==2||nav.occupied(x,z,p)}:nav
-   for(let path of paths(route,[x,z],[X,Z],width,y,tag!=='park'&&tag!=='tower')){
+   const key=table&&[x,z,X,Z,width,tag,y].join(',')
+   let lines=table?.[row]?.[0]===key&&table?.[row]?.[1]
+   if(!lines){
+    lines=paths(route,[x,z],[X,Z],width,y,tag!=='park'&&tag!=='tower')
+    if(table)table[row]=[key,lines]
+   }
+   row++
+   for(let path of lines){
     if(path.len<11.77)continue
     let count=floor(path.len/pitch+r())
     if(!count)continue

@@ -56,6 +56,7 @@ struct CanopySteps{
  static constexpr int bins=64;
  uint32_t start[bins+1],size[bins+1];
 };
+#include "MeshArchive.hh"
 #include "MeadowPatch.hh"
 #include "Sweep.hh"
 struct Shrub {
@@ -117,6 +118,8 @@ struct City{
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
+ MeshArchive archive;
+ bool surveyed=false;
  static constexpr int grades=5;
  int varieties=20;
  vector<Geom> shrubs;
@@ -137,7 +140,10 @@ struct City{
  bool guiding=false,foot=false,lower=false;
  float left=0,total=0;
  City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
-  script=readFile(base,@"scene.js");world=readFile(base,@"world.json");marks=readFile(base,@"signs.json");
+  if(dev)archive.open(base);
+  script=readFile(base,@"scene.js");marks=readFile(base,@"signs.json");
+  world=archive.survey();surveyed=world!=nil;
+  if(!surveyed)world=readFile(base,@"world.json");
   logic=[JSContext new];game=make(logic);
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
@@ -169,7 +175,7 @@ struct City{
    };
   }
   [ctx evaluateScript:script];
-  auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks,@YES]];
+  auto api=[ctx[@"makeScene"] callWithArguments:@[world,marks,@YES,@(surveyed),@(dev==nil)]];
   if(ctx.exception||!api||api.isUndefined)throw std::runtime_error("Cannot initialise city generator.");
   return api;
  }
@@ -179,31 +185,36 @@ struct City{
   if(err)return nullptr;
   return JSObjectGetTypedArrayBytesPtr(obj.context.JSGlobalContextRef,a,&err);
  }
- Geom mesh(JSValue* batch){
+ static float radiusFor(int quality){return quality>2?385:quality==2?321:quality==1?284:250;}
+ static int levelFor(float d,int quality){
+  return d<(quality>2?127:quality==2?105:quality==1?78:56)?2:d<(quality>2?215:quality==2?182:quality==1?143:111)?1:0;
+ }
+ Geom mesh(JSValue* batch,const MeshArchive::Record* rec=nullptr){
   auto geom=make_shared<Mesh>();
-  int n=[batch[0] toInt32],m=[batch[1] toInt32];
+  int n=rec?rec->item.n:[batch[0] toInt32],m=rec?rec->item.m:[batch[1] toInt32];
   if(!n||!m)return geom;
   geom->v=[dev newBufferWithLength:n*sizeof(Vertex) options:MTLResourceStorageModeShared];
   geom->i=[dev newBufferWithLength:m*sizeof(uint32_t) options:MTLResourceStorageModeShared];
   if(!geom->v||!geom->i)throw std::runtime_error("Metal buffer allocation failed.");
   geom->num=n;geom->count=m;
   Vertex* p=geom->verts();
-  const float *a=(const float*)raw(batch[2]);
+  const float *a=rec?(const float*)rec->data.data():(const float*)raw(batch[2]);
   if(!a)throw std::runtime_error("Missing vertex array.");
   float3 lo={1e6f,1e6f,1e6f},hi=-lo;
   for(int j=0;j<n;j++){
-   memcpy(p+j,a+5*j,20);
+   if(rec){p[j].x=a[j];p[j].y=a[n+j];p[j].z=a[2*n+j];p[j].u=a[3*n+j];p[j].v=a[4*n+j];}
+   else memcpy(p+j,a+5*j,20);
    lo=simd_min(lo,p[j].pos());hi=simd_max(hi,p[j].pos());
   }
-  const uint32_t *c=(const uint32_t*)raw(batch[3]);
+  const uint32_t *c=rec?rec->channel(5):(const uint32_t*)raw(batch[3]);
   for(int j=0;j<n;j++)memcpy(&p[j].red,c+j,4);
-  const uint32_t *b=(const uint32_t*)raw(batch[4]);
+  const uint32_t *b=rec?rec->channel(6):(const uint32_t*)raw(batch[4]);
   bool glass=false;
   for(int j=0;j<n;j++){
    memcpy(&p[j].nx,b+j,4);
    glass|=p[j].mat==78;
   }
-  const uint32_t *src=(const uint32_t*)raw(batch[5]);
+  const uint32_t *src=rec?rec->indices():(const uint32_t*)raw(batch[5]);
   if(!glass)memcpy(geom->i.contents,src,m*4);
   else{
    // Keep glazing at the end of the buffer. It transmits sunlight and is
@@ -220,14 +231,20 @@ struct City{
   totalBytes+=n*sizeof(Vertex)+m*sizeof(uint32_t);
   return geom;
  }
- void bake(size_t key,int lod){
+ bool bake(size_t key,int lod,bool packedOnly=false){
   @autoreleasepool{
    double t=seconds();
-   auto batch=[generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]];
-   auto geo=mesh(batch);
-   int plants=[batch[6] toInt32];
+   MeshArchive::Record src;
+   bool staged=archive.read(MeshArchive::Block,key,lod,src)&&src.item.extra%9==0;
+   if(!staged){
+    if(packedOnly)return false;
+    if(!builder){builder=[JSContext new];generator=make(builder);}
+   }
+   auto batch=staged?nil:[generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]];
+   auto geo=mesh(batch,staged?&src:nullptr);
+   int plants=staged?src.item.extra/9:[batch[6] toInt32];
    if(plants){
-    auto start=(const Shrub*)raw(batch[7]);
+    auto start=staged?(const Shrub*)src.extras():(const Shrub*)raw(batch[7]);
     geo->bushes.assign(start,start+plants);
     for(const auto& plant:geo->bushes){
      if(!(plant.model>=0&&plant.model<varieties&&plant.model==int(plant.model)))throw std::runtime_error("Unknown garden model.");
@@ -235,11 +252,12 @@ struct City{
    }
    if(geo->count)
     MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count);
-   if(builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
+   if(!staged&&builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
    std::lock_guard lock(bakeLock);
    cells[key].geo[lod]=geo;
    cells[key].pending[lod]=false;
    bakeMs+=(seconds()-t)*1000;
+   return true;
   }
  }
  float clearance(float3 origin,float3 delta){
@@ -324,12 +342,14 @@ struct City{
  }
  void treeModels(){
   for(int i=0;i<varieties;i++)for(int l=0;l<grades;l++)@autoreleasepool{
-   shrubs[i+l*varieties]=mesh([game invokeMethod:@"shrub" withArguments:@[@(i),@(l)]]);
+   MeshArchive::Record src;
+   shrubs[i+l*varieties]=archive.read(MeshArchive::Plant,i,l,src)?mesh(nil,&src):mesh([game invokeMethod:@"shrub" withArguments:@[@(i),@(l)]]);
   }
   for(NSNumber* ident in catalog)for(int level=0;level<3;level++){@autoreleasepool{
    int key=ident.intValue;
    NSData* file=key<12?[NSData dataWithContentsOfFile:path(base,[NSString stringWithFormat:@"%02d.car",key])]:nil;
-   auto shape=mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
+   MeshArchive::Record src;
+   auto shape=archive.read(MeshArchive::Actor,key,level,src)?mesh(nil,&src):mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
    if(key==86||key==87)fleet[key]={-2.89f,3.24f,1.038f,11.196f};
    if(file){
     shape=vehicleMesh(dev,file,key,level,shape);
@@ -340,16 +360,18 @@ struct City{
   }}
   for(int kind=0;kind<=18;kind++)for(int j=0;j<(kind==0?6:kind==4?4:3);j++)for(int level=0;level<3;level++){
    @autoreleasepool{
-    JSValue* data=[game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]];
     int k=kind*10+j;
-    auto tree=arboretum[k+1000*level]=mesh(data);
+    MeshArchive::Record src;
+    bool staged=archive.read(MeshArchive::Tree,k,level,src)&&src.item.extra%7==0;
+    JSValue* data=staged?nil:[game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]];
+    auto tree=arboretum[k+1000*level]=mesh(data,staged?&src:nullptr);
     if(level==2){
-     int count=[data[6] toInt32]/7;
+     int count=staged?src.item.extra/7:[data[6] toInt32]/7;
      CanopyLight light(tree,kind);
      light.bake(arboretum.at(k),kind);
      light.bake(arboretum.at(k+1000),kind);
      if(!count){light.bake(tree,kind);arboretum[k+3000]=tree;continue;}
-     auto tips=(const Orchard::Tip*)raw(data[7]);
+     auto tips=staged?(const Orchard::Tip*)src.extras():(const Orchard::Tip*)raw(data[7]);
      if(!tips)throw std::runtime_error("Missing crown junctions.");
      Orchard canopy(kind,j,tree,count);
      canopy.populate(tips,count);
@@ -364,6 +386,8 @@ struct City{
  void async(){
   if(threaded)return;
   threaded=true;
+  builder=nil;generator=nil;
+  if(archive.active())return;
   dispatch_async(worker,^{@autoreleasepool{
    this->builder=[JSContext new];this->generator=this->make(this->builder);
   }});
@@ -374,16 +398,43 @@ struct City{
    std::lock_guard lock(bakeLock);
    for(size_t i=0;i<cells.size();i++){
     auto& c=cells[i];float d=hypotf(c.x-p.x,c.z-p.z)-c.extra;
-    if(d>distance){c.preferred=-1;continue;}
-    int level=d<(quality>2?127:quality==2?105:quality==1?78:56)?2:d<(quality>2?215:quality==2?182:quality==1?143:111)?1:0;
+    if(d>distance){
+     c.preferred=-1;
+     // Keep a margin when circling a block, but let the GPU release
+     // distant geometry after a long walk or a jump across town.
+     if(d>distance+114&&archive.active())for(auto& g:c.geo)if(g){
+      totalBytes-=g->v.length+g->i.length;g.reset();
+     }
+     continue;
+    }
+    int level=levelFor(d,quality);
     c.preferred=level;
     if(c.geo[level]||c.pending[level])continue;
     c.pending[level]=true;needs.push_back({d,{i,level}});
    }
   }
   std::sort(needs.begin(),needs.end());
+  // On a jump, decode independent pages in parallel. No worker here ever
+  // enters a JSContext. Missing pages stay on the serial generator below.
+  if(synchronous&&needs.size()>=12&&archive.active()){
+   finish();
+   const auto count=needs.size(),lanes=std::min(count,size_t(6));
+   auto* list=needs.data();
+   array<std::exception_ptr,6> errors{};
+   auto* issues=errors.data();
+   dispatch_apply(lanes,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^(size_t lane){
+    try{
+     for(size_t j=lane;j<count;j+=lanes){
+      auto [key,lod]=list[j].second;
+      if(this->bake(key,lod,true))list[j].second.second=-1;
+     }
+    }catch(...){issues[lane]=std::current_exception();}
+   });
+   for(auto& err:errors)if(err)std::rethrow_exception(err);
+  }
   for(auto t:needs){
    size_t i=t.second.first;int level=t.second.second;
+   if(level<0)continue;
    if(!threaded)bake(i,level);
    else{waiting++;dispatch_async(worker,^{this->bake(i,level);this->waiting--;});}
   }

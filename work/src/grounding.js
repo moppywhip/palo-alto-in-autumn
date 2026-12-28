@@ -88,12 +88,16 @@ function index(map,l,t,r,b,rec){
   if(arr)arr.push(rec);else map.set(key,[rec])
  }
 }
+export function prepareGround(data){
+ clearRail(data)
+ prepareSchool(data)
+ prepareVillage(data)
+}
+
 export class Grounds{
- constructor(data){
+ constructor(data,prepared=false){
   this.stream=data.channel?new Channel(data.channel):null
-  clearRail(data)
-  prepareSchool(data)
-  prepareVillage(data)
+  if(!prepared)prepareGround(data)
   this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
   this.barriers=[];this.footprints=[];this.city=data
   this.landings=new Map();this.drives=[]

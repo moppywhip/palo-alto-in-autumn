@@ -78,10 +78,16 @@ open "build/Palo Alto in Autumn.app"
 | Command from work/ | Result |
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
+| `python3 mac/build.py --pack` | Build the smaller edition, precompiling the opening view and shared models, then building other blocks during play |
+| `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
+| `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
+| `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |
+
+The standard Mac build compiles three levels of detail for each street block. This takes several extra minutes at build time. The app reads nearby blocks from `streets.pack` and drops distant blocks from GPU memory. It checks a digest of the inputs so changing scene code disables stale data on a quick build. Run a standard build after changing signs, lighting, or the map.
 
 The WebGL prototype shares the town model but has its own controls and rendering. Use the Mac app for the guided walk, journal and full lighting. Build products, saved previews, downloaded reference photos and raw survey files stay outside Git.
 

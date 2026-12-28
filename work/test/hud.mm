@@ -19,6 +19,7 @@ int main(){
   GPU d=MTLCreateSystemDefaultDevice();
   if(!d)return 2;
   Game g(d,@"build/ready",@"build/temporary",true);
+  g.paper=[[NSImage alloc]initWithContentsOfFile:@"build/ready/paper.png"];
   draw(g,1440,900,@"hud");
   g.action(Action::map);draw(g,1440,900,@"hudMap");
   g.action(Action::select,23);draw(g,890,566,@"hudSmallMap");

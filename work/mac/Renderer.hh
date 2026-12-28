@@ -123,7 +123,7 @@ struct Renderer {
   bool moved=length(p-loadCenter)>4.25f;
   bool cut=length(p-loadCenter)>91.f||force;
   if(moved||cut){
-   city.load(quality>2?385:quality==2?321:quality==1?284:250,quality,cut);
+   city.load(City::radiusFor(quality),quality,cut);
    loadCenter=p;
    if(cut)history=false;
   }

@@ -9,6 +9,8 @@ using P=Page;
 static NSString* appName=@"Palo Alto in Autumn";
 @interface Viewfinder:NSView {
  @public Game* g;
+ NSImage* loadingMap;
+ double opened;
  @private NSPoint cursor,downPos;
  NSTrackingArea *area;
  bool dragging,panning;
@@ -38,11 +40,20 @@ static NSString* appName=@"Palo Alto in Autumn";
  [NSColor.clearColor setFill];NSRectFillUsingOperation(self.bounds,NSCompositingOperationCopy);
  if(!g){
   auto b=self.bounds;
-  ui::fill(b,0,ui::ink(0x232a24));
-  double x=NSMidX(b),y=NSMidY(b);
-  ui::leaf(x,y-44,47,ui::ink(0xffbd61));
-  ui::label(appName,ui::box(0,y-5,b.size.width,54),ui::title(32),ui::ink(0xfff9eb));
-  ui::label(@"Loading University Avenue",ui::box(0,y+48,b.size.width,30),ui::sans(13),ui::ink(0xd1c4a7));
+  ui::fill(b,0,ui::ink(0x1b332a));
+  ui::image(loadingMap,b,true);
+  ui::gradient(b,ui::ink(0x142c25,.885),ui::ink(0x12231e,.963));
+  const double x=NSMidX(b),y=NSMidY(b),t=seconds()-opened;
+  ui::save();
+  auto drift=[NSAffineTransform transform];
+  [drift translateXBy:x+4*sin(t*1.62) yBy:y-65+3*sin(2.14*t)];
+  [drift rotateByDegrees:8*sin(1.88*t)];
+  [drift concat];
+  ui::leaf(0,0,51,ui::ink(0xffbd61));
+  ui::restore();
+  ui::label(appName,ui::box(0,y-19,b.size.width,62),ui::title(44),ui::ink(0xfff9eb),0,-.85);
+  ui::label(@"Loading University Avenue",ui::box(0,y+52,b.size.width,30),ui::sans(14),ui::ink(0xf2e5c8));
+  for(int j=-1;j<=1;j++)ui::circle(x+11*j,y+102,2.04,ui::ink(0xffbd61,.58+.39*sin(t*4.75-j*1.554)));
   return;
  }
  ui::Hud(*g,self.bounds,cursor).draw();
@@ -219,7 +230,8 @@ static NSString* appName=@"Palo Alto in Autumn";
  MTKView* view;
  Viewfinder* overlay;
  GPU dev;Texture screenTexture;
- std::unique_ptr<Game> game;
+ shared_ptr<Game> game;
+ NSTimer* loading;
  dispatch_semaphore_t slots;
  std::atomic<double> gpuSample;
  bool testing,started,closing;
@@ -306,33 +318,56 @@ static NSString* appName=@"Palo Alto in Autumn";
   view.clearColor=MTLClearColorMake(.17,.18,.146,1);
   view.colorspace=CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
   overlay=[[Viewfinder alloc]initWithFrame:rect];overlay.autoresizingMask=view.autoresizingMask;
+  overlay->loadingMap=[[NSImage alloc]initWithContentsOfFile:path(folder,@"paper.png")];
+  overlay->opened=seconds();
+  if(!testing)loading=[NSTimer scheduledTimerWithTimeInterval:1./24. repeats:YES block:^(NSTimer*){self->overlay.needsDisplay=YES;}];
   [root addSubview:view];[root addSubview:overlay];[window makeFirstResponder:overlay];
   [window center];
   if(testing){window.alphaValue=.01;[window orderBack:nil];}
   else{[window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];}
   slots=dispatch_semaphore_create(3);
-  dispatch_async(dispatch_get_main_queue(),^{
-   if(self->closing)return;
-   try{
-    self->game=std::make_unique<Game>(self->dev,folder,self->support,self->testing);
-    self->game->window=self->window;
-    self->game->audio.setup(folder);
-    self->overlay->g=self->game.get();self->overlay.needsDisplay=YES;
-    self->view.delegate=self;self->view.preferredFramesPerSecond=self->game->cap;
-    self->lastTime=self->fpsStamp=seconds();
-    self->started=true;
-    if(self->testing)[self runChecks];
-    else self->view.paused=NO;
-   }catch(const std::exception& err){[self failMessage:[NSString stringWithUTF8String:err.what()]];}
+  // Build the scene, pipelines and opening cells away from AppKit. Only
+  // the main queue touches the window or publishes the completed game.
+  const auto device=dev;
+  const auto saves=support;
+  bool checks=testing;
+  dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
+   @autoreleasepool{try{
+    auto loaded=make_shared<Game>(device,folder,saves,checks);
+    loaded->renderer.prepare(true);
+    dispatch_async(dispatch_get_main_queue(),^{
+     if(self->closing)return;
+     [self->loading invalidate];self->loading=nil;
+     try{
+      self->game=loaded;
+      loaded->paper=self->overlay->loadingMap;
+      self->overlay->loadingMap=nil;
+      loaded->window=self->window;
+      loaded->audio.setup(folder);
+      self->overlay->g=loaded.get();self->overlay.needsDisplay=YES;
+      self->view.delegate=self;self->view.preferredFramesPerSecond=loaded->cap;
+      self->lastTime=self->fpsStamp=seconds();
+      self->started=true;
+      if(checks)[self runChecks];
+      else [self state:self->window.isKeyWindow];
+     }catch(const std::exception& err){[self failMessage:[NSString stringWithUTF8String:err.what()]];}
+    });
+   }catch(const std::exception& err){
+    NSString* message=[NSString stringWithUTF8String:err.what()];
+    dispatch_async(dispatch_get_main_queue(),^{
+     [self->loading invalidate];self->loading=nil;
+     if(!self->closing)[self failMessage:message];
+    });
+   }}
   });
  }
 }
 - (void)windowWillClose:(NSNotification*)note{
- closing=true;view.paused=YES;
+ closing=true;[loading invalidate];loading=nil;view.paused=YES;
  if(game){game->lockRequested=false;[overlay updateCapture];}
 }
 - (void)applicationWillTerminate:(NSNotification*)note{
- closing=true;view.paused=YES;view.delegate=nil;
+ closing=true;[loading invalidate];loading=nil;view.paused=YES;view.delegate=nil;
  if(game){game->lockRequested=false;[overlay updateCapture];game->save();game->audio.reset();}
 }
 - (void)state:(bool)active{

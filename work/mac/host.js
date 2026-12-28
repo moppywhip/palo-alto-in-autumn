@@ -2,7 +2,7 @@
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
 import {shrubModel,gardenModels} from '../src/understory.js'
 import {carTrim} from '../src/motors.js'
-import {World} from '../src/world.js'
+import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
 import {sprout,plant} from '../src/forest.js'
@@ -14,16 +14,25 @@ import {Batch,Frame} from '../src/mesh.js'
 import {scenicStops} from '../src/walk.js'
 const zero=[0,0,0,0]
 function record(b){return [b.vi,b.ii,b.v,b.c,b.n,b.i]}
-function scene(json,marks,expandGarden=false){
- const data=JSON.parse(json),atlas=JSON.parse(marks)
+function scene(json,marks,expandGarden=false,compiled=false,baking=false){
+ const input=JSON.parse(json),atlas=JSON.parse(marks)
+ const data=compiled?input[0]:input
  setPrinter(id=>atlas[id]||zero)
- const world=new World(data,null)
+ let raw=null
+ if(baking){
+  prepareWorld(data)
+  raw=JSON.stringify(data)
+  data.pedestrianPaths=[]
+ }else if(compiled)data.pedestrianPaths=input[1]
+ const world=new World(data,null,compiled||baking)
+ if(compiled)delete data.pedestrianPaths
  world.batch.growth=[]
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
  const trees=data.t.map(t=>plant(t,world.nav.height(t[0],t[1])))
  const obj={
+  surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+']'},
   info(){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },

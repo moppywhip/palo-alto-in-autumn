@@ -1,7 +1,7 @@
 """Build a native, self-contained Apple Silicon application. Requires the command line
 tools for macOS, Python 3, Node, esbuild and @napi-rs/canvas for map/sign layout."""
 from pathlib import Path
-import os,sys,subprocess,shutil,plistlib
+import hashlib,os,sys,subprocess,shutil,plistlib
 os.chdir(Path(__file__).resolve().parent.parent)
 def run(*args):
  subprocess.run(list(map(str,args)),check=True)
@@ -29,6 +29,21 @@ def stage(rebake):
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)
+ # Keep incremental developer builds honest. The game checks this input
+ # digest before using any precompiled scene pages, including in --quick.
+ key=hashlib.sha256()
+ for name in ['scene.js','signs.json','world.json']:
+  key.update((ready/name).read_bytes())
+ for name in ['City.hh','MeshArchive.hh','district.mm']:
+  key.update((Path('mac')/name).read_bytes())
+ (ready/'mesh-key').write_bytes(key.digest())
+ if '--pack' in sys.argv or '--full' in sys.argv or (rebake and '--assets' not in sys.argv):
+  tool=Path('build/district')
+  if not tool.exists() or any(p.stat().st_mtime>tool.stat().st_mtime for p in [*Path('mac').glob('*.hh'),Path('mac/district.mm')]):
+   run('sh','mac/compile','mac/district.mm','-o',tool)
+  if '--full' in sys.argv or ('--pack' not in sys.argv and '--assets' not in sys.argv):
+   run(tool,'--all')
+  else:run(tool)
  return ready
 def package(directory,ready,compile=True):
  name='Palo Alto in Autumn'
@@ -49,6 +64,10 @@ def package(directory,ready,compile=True):
  pages=int((ready/'sign-pages.txt').read_text())
  for f in ready.iterdir():
   if f.name=='signs.png' or (f.name.startswith('sign-') and f.suffix=='.png' and int(f.stem[5:])>=pages):continue
+  if f.name=='streets.pack':
+   with f.open('rb') as stream:
+    if stream.read(40)[8:]!=(ready/'mesh-key').read_bytes():continue
+  if f.name.endswith('.partial'):continue
   if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
  notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
