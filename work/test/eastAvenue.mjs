@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {westPair,shopDoor} from '../src/university460Plan.js'
 import {twoRestaurants,entryRestaurant} from '../src/university444Plan.js'
 import {valleyAt,door452,doorW as valleyW} from '../src/university452Plan.js'
 import {sunAt,entryTea,sunDoorW,somiAt,entrySomi,somiDoorW,sweetGuests} from '../src/university436Plan.js'
@@ -27,7 +28,8 @@ const northHinges=[woodenDoor(corner(null)).sub(woodenWidth/2,0),phoDoor(phoFram
 const southHinges=[-1,1].map(s=>entry432(at432()).sub(s*width432/2,0))
 const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(somiDoorW/2,0),door452(valleyAt()).sub(valleyW/2,0),
  ...twoRestaurants.map(t=>entryRestaurant(null,t).sub(t.hinge*t.dw/2,0))]
-const expected={1015:sweetHinges,51737:northHinges,59697:southHinges}
+const pairHinges=westPair.map(t=>shopDoor(null,t).sub(t.dw/2,0))
+const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
  let row=data.b.find(r=>r[0]===+id)

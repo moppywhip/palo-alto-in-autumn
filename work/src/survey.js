@@ -1,4 +1,5 @@
 import {survey400} from './university400Plan.js'
+import {survey460} from './university460Plan.js'
 import {survey428} from './university432Plan.js'
 import {kiplingSurvey} from './university429Plan.js'
 import {foyerSurvey} from './miishienPlan.js'
@@ -74,6 +75,7 @@ export function installSurveys(data){
  eastGardens(data)
  kiplingSurvey(data)
  survey428(data)
+ survey460(data)
  survey400(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')

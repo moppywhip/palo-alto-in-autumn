@@ -35,7 +35,7 @@ Across University, walk into **Indoorra** under the stepped gable. At **Mr. Sun 
 
 Under the six pointed windows east of SomiSomi, **Simmer & Steamer** has a row of rice cookers behind glass. Next door at **Urban Momo**, follow the timber beams to the dining tables with trays of dumplings.
 
-A little farther along, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed.
+A little farther along, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed. Continue past the arch to **Site for Sore Eyes**. You can walk between the glass display cases, then step through the recessed entrance at **Beautiful Moon Salon** next door.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 

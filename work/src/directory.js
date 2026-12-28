@@ -55,6 +55,8 @@ export const walkIns=[
  university('Simmer & Steamer',444,417.779,9.917,S),
  university('Urban Momo',448,424.378,10.573,S),
  university('O2 Valley',452,426.733,10.211,S),
+ university('Site for Sore Eyes',460,443.283,9.937,S),
+ university('Beautiful Moon Salon',464,447.913,10.481,S),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),

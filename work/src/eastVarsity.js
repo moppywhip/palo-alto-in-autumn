@@ -2,9 +2,9 @@
 // both towers, marquee, cloister, fountain and central passage.
 import {M,TAU,abs,tint,max,rng,ceil,round} from './palette.js'
 import {sign} from './atlas.js'
-import {iron,silver,bronze,paper,shell,pane,tiles,smallPrint,barnLamp,door} from './millwork.js'
-import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {side,sides,ivory,openings,wall,balcony} from './eastMasonry.js'
+import {iron,silver,bronze,paper,pane,tiles,smallPrint,barnLamp,door} from './millwork.js'
+import {glazing,entry,room,tracklights,counter,tablet} from './display.js'
+import {side,sides,openings,wall,balcony} from './eastMasonry.js'
 import {teaCounter} from './mrSunCounter.js'
 import {loft436} from './mrSunLoft.js'
 import {somiCounter} from './somiKitchen.js'
@@ -18,7 +18,12 @@ import {simmerBar} from './simmerBar.js'
 import {diningRooms} from './varsityTwinRooms.js'
 import {valleyStreet} from './valleyStreet.js'
 import {westService} from './varsityLoading.js'
-import {spectacles} from './eastWaverley.js'
+import {varsityEastRoof,end472} from './varsityEastRoof.js'
+import {east460 as end460,end464} from './university460Plan.js'
+import {moon464} from './moon464.js'
+import {site460} from './site460.js'
+import {pairRooms} from './varsityPairRooms.js'
+import {pairStreet} from './varsityEastStreet.js'
 
 const cream=0xeee1c8,terracotta=0xa86441,dark=0x403932
 
@@ -202,91 +207,34 @@ function boutique(q,l){
  tracklights(q,0,-1.824,2.809,w-.514,3,l)
 }
 
-function salon(q,l){
- if(!l){q.front(0,1.37,0,q.w,2.615,0x5b4f3d,M.GLASS);return}
- room(q,q.w+.083,2.965,5.403,0xdfc5a7,0x856849,0xd9d0c6)
- entry(q,-.115,0,1.05,q.h,dark,l,464,false,2.231)
- glazing(q,-1.107,.932,.262,q.h,1,dark,l,0,2.227)
- glazing(q,.98,1.153,.261,q.h,1,dark,l,0,2.228)
- q.front(.984,2.063,.042,.682,.264,0x17282d)
- sign(q,.984,2.071,.066,.625,.237,'OPEN',0xff4654,'Narrow',759,8,true)
- sign(q,-.11,2.454,.073,2.574,.179,'Beautiful Moon Salon',ivory,'Fraunces',550,3)
- for(let s of sides){
-  let v=q.sub(s*.899,-2.915)
-  v.pole(0,0,.162,.084,.307,silver,M.CHROME,.339,12)
-  v.pole(0,0,.224,.39,.073,silver,M.CHROME,.067,7)
-  v.box(0,.669,0,.551,.158,.529,0x433731,M.FABRIC)
-  v.box(0,.95,-.232,.569,.517,.126,0x423833,M.FABRIC)
-  for(let t of sides)v.box(t*.31,.915,.019,.062,.073,.453,iron,M.METAL)
-  v.box(0,1.589,-2.357,.995,1.814,.083,0x8c725b,M.PLANK)
-  v.front(0,1.597,-2.31,.883,1.647,0x91a3a2,M.GLASS)
-  v.box(0,1.088,-2.103,1.393,.102,.442,0xf2dfcd,M.LIMESTONE)
-  v.box(0,2.547,-2.248,.919,.066,.116,0xffe7b8,M.GLOW)
-  if(l===2)for(let i=0;i<9;i++)v.pole(-.547+i*.116,-1.985,1.141,.168+(i%4)*.023,.032,[0x8f7563,0xdbdbd1,0x667d60][i%3],0,.026,7)
- }
-}
-
-function eyewear(q,l){
- if(!l){q.front(0,1.357,0,q.w,2.682,0x4c4439,M.GLASS);return}
- room(q,q.w+.075,2.937,5.103,0xe3d9c7,0x9f9488,0xd1c6b9)
- entry(q,-.061,-.021,1.065,q.h,dark,l,460,false,2.238)
- for(let s of sides){
-  const x=s*1.081
-  glazing(q,x,1.052,.25,q.h,1,dark,l,0,2.233)
-  sign(q,x,2.071,.082,1.041,.136,'Site for Sore Eyes',paper,'Sans',699,1)
-  q.box(x,.478,-.42,.969,.596,.615,0x875c40,M.PLANK)
-  q.box(x,1.273,-.635,.947,1.112,.092,0xebe9de,M.STUCCO)
-  for(let i=0;i<5;i++){
-   let y=.859+i*.19
-   q.box(x,y,-.455,.93,.026,.261,silver,M.METAL)
-   if(l===2)for(let j=0;j<4;j++)spectacles(q,x-.313+j*.207,y+.049,-.348,(i+j)%2?dark:0x7f3d31)
-  }
-  displayCase(q,x,-2.931,.639,1.104,2.127,.16,l)
- }
- sign(q,0,2.436,.073,1.026,.187,'460',paper,'Sans',562,9)
- tracklights(q,0,-1.361,2.754,2.976,4,l)
-}
-
 export function eastWing(b,r,l){
+ varsityEastRoof(b,l)
+ pairStreet(b,l)
+ pairRooms(b,l)
+ site460(b,l)
+ moon464(b,l)
  const f=side(b,r)
- shell(b,[r[0],r[1],5.603,r[3],r[4]],l,cream,M.STUCCO,'S')
- const col=0xe6dbba,salmon=0x9b553b,green=0x39504a
- const [a,t,stair,u,v,o]=openings(f,21.95,0,3.021,cream,M.STUCCO,[
-  [.638,3.917,.159,2.648,.268],
-  [5.129,8.673,.159,2.706,.316],
-  [8.912,9.987,.159,2.704,.429],
-  [10.374,13.626,.161,2.641,.276],
-  [14.303,17.465,.156,2.68,.312],
-  [18.214,21.443,.156,2.701,.351]
+ const col=0xe6dbba,salmon=0x9b553b
+ const g=end460-end472,w=end460-end464
+ const [a,t,stair,u]=openings(f,w,0,3.021,cream,M.STUCCO,[
+  [.538,3.817,.159,2.648,.268],
+  [4.486,7.817,.159,2.706,.316],
+  [7.983,9.058,.159,2.704,.429],
+  [9.262,12.514,.161,2.641,.276]
  ])
  tech(a,l)
  boutique(t,l)
  door(stair,0,0,1.04,2.711,bronze,l,'',false,23,true,.473)
  sign(stair,0,2.54,.114,.608,.185,'470',paper,'Sans',540,13)
  tailor(u,l)
- salon(v,l)
- eyewear(o,l)
- wall(f,0,4.601,3.001,6.138,0xebdfd0)
- wall(f,4.601,13.949,3.001,6.214,col)
- wall(f,13.949,21.95,3.001,5.951,cream)
- gable(f,4.6,6.127,7.095,0xebdfd0,l)
- for(let u of [1.531,2.997])casement(f,u,3.471,5.331,1.024,salmon,l,true)
- ironJuliet(f,2.281,3.222,3.461,l)
- f.box(2.284,3.158,.179,3.063,.303,.431,0xd3bda2,M.STONE,29)
- sign(f,2.262,2.895,.08,1.841,.216,'CaliPhonia',0x403838,'Sans',664,2)
- cornice(f.sub(4.606,0),9.345,l)
- for(let i=0;i<6;i++)casement(f,5.494+i*1.446,4.046,5.566,.857,0x7b5138,l)
- eaves(f,l,9.29,9.386,6.117,0x966048)
- for(let x of [15.951,19.847]){
-  casement(f,x,3.589,5.49,1.13,green,l,true)
-  ironJuliet(f,x,2.641,3.582,l)
- }
- eaves(f,l,17.953,8.027,5.937,0x9a5a37)
- f.box(10.983,5.957,-8.42,21.744,.613,13.963,0xb79072,M.TILE)
- if(l){
-  for(let x of [4.6,8.779,13.898,17.819,21.681]){
-   barnLamp(f,x,3.281,.043,l)
-   f.box(x,2.921,.043,.149,.231,.19,0x48423b,M.METAL)
-  }
- }
+ wall(f,0,g,3.021,7.272,0xebdfd0)
+ wall(f,g,w,3.021,6.247,col)
+ f.b.tri(f.p(0,7.272,0),f.p(g,7.272,0),f.p(g*.5,8.121,0),0xebdfd0,M.STUCCO)
+ for(let u of [1.411,2.891])casement(f,u,3.639,6.484,1.024,salmon,l,true)
+ ironJuliet(f,2.164,3.222,3.567,l)
+ f.box(2.157,3.39,.179,3.063,.302,.431,0xd3bda2,M.STONE,29)
+ sign(f,2.15,2.895,.08,1.841,.216,'CaliPhonia',0x403838,'Sans',664,2)
+ cornice(f.sub(g,0),w-g,l)
+ for(let i=0;i<6;i++)casement(f,g+(i+.5)*(w-g)/6,4.046,5.566,.857,0x7b5138,l)
+ if(l)for(let x of [g,8.79,w-.081])barnLamp(f,x,3.281,.043,l)
 }
