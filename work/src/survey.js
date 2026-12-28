@@ -149,6 +149,13 @@ export function installSurveys(data){
  }
  loadingSurvey(data)
  foyerSurvey(data)
+ // Both fern pines stand just east of the rounded street line. Ground
+ // their stems on the lidar returns, clearing the 420 window heads.
+ for(let t of data.t){
+  if(t[0]!==-7||t[9]!=='Podocarpus gracilior')continue
+  if(t[1]===-96.2){t[0]=-6.753;t[1]=-96.113}
+  else if(t[1]===-101){t[0]=-6.947;t[1]=-100.992}
+ }
  const downing=data.b.find(t=>t[0]===59402)
  // The 3DEP eave and wall returns put the side wall on the far side
  // of the alley about 1.6 m beyond the published roof polygon.

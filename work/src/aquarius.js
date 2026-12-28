@@ -1,3 +1,5 @@
+import {estiatorio} from './evvia.js'
+import {windowTables,twoChairs} from './parkletPlan.js'
 import {theatreFront} from './aquariusExterior.js'
 import {movieHalls} from './aquariusHalls.js'
 import {lobby430} from './aquariusLobby.js'
@@ -52,18 +54,13 @@ function aquarius(b,rec,l){
  lobby430(b,l)
 }
 const nut=0x895035, alder=0xae7546, linen=0xf7f0da, clay=0xd19362, cement=0xa39682
-const tables=[-90.181,-92.202,-94.121,-98.435]
 export function diningWalls(nav){
  rubyWalls(nav)
  nav.rect(new Frame(null,5.107,-49.079),0,0,1.742,11.226)
- for(let z of tables)nav.wall(-7.317,z-.809,-7.317,z+.812,.38)
 }
-export function diningChairs(q,d){
- const s=rng(q.x*125.3+q.z*7.86+d)
- return q.sub(d*.636,s.b(-.045,.05),d*pi/2+s.b(-.106,.109))
-}
+export const diningChairs=twoChairs
 export function emersonTables(each){
- for(let z of tables)each(new Frame(null,-7.317,z,-pi/2,.152))
+ for(let [x,z] of windowTables)each(new Frame(null,x,z,-pi/2,.15))
  for(let i=0;i<4;i++)each(new Frame(null,5.107,-49.079+(i-1.5)*11.218/4,pi/2,.171))
 }
 function evviaTable(q,l,r){
@@ -86,77 +83,12 @@ function evviaTable(q,l,r){
  }
  q.pole(0,.242,.785,.119,.041,0xffc17f,M.GLOW,.047,7)
 }
-function evSign(){
- return pic('evvia-rust',224,104,(g,w,h)=>{
-  g.fillStyle='#624535';g.fillRect(0,0,w,h)
-  let r=rng(295)
-  for(let j=0;j<350;j++){
-   g.fillStyle=r.pick(['#be6a361b','#e6984d1c','#261c1916','#be966e15'])
-   g.fillRect(r()*w-5,r()*h-5,5+r()*21,4+r()*15)
-  }
-  for(let [c,x,y] of [['#38271f',113,45],['#a28b70',112,41],['#322d29',112,43]])
-   textFit(g,'EVVIA',x,y,194,41,'Fraunces',510,c,12)
-  textFit(g,'ESTIATORIO',112,78,149,12,'Sans',550,'#c59467',12)
- })
-}
 function dining(b,rec,l){
- shell(b,rec,l,0xc9b393,M.STUCCO,'E')
- const q=segment(b,-9.87,-87.85,-9.58,-102.89),r=rng(420),w=q.len
- q.front(0,2.533,-.62,w,4.997,0x523f35,M.STUCCO)
- q.box(0,4.013,-.209,w,2.001,.431,0xcfa678,M.STUCCO)
- course(q,0,3.288,.012,w+.051,0xffe0ab,[[-.071,.109,.149],[.027,.098,.226],[.147,.157,.136],[1.603,.209,.383],[1.743,.091,.521]])
- const pergola=q.sub(0,.011)
- for(let j=0;j<5;j++){
-  const v=q.sub(-w/2+(j+.5)*w/5,0),pitch=w/5
-  v.box(0,1.71,-.486,pitch,3.09,.133,clay,M.STUCCO)
-  for(let side of [-1,1]){
-   v.box(side*(pitch/2-.108),1.684,-.157,.225,3.188,.359,0xd2a87a,M.STUCCO)
-   v.box(side*(pitch/2-.108),.379,-.123,.237,.511,.346,0xaa7551,M.STONE)
-   v.box(side*(pitch/2-.132),3.127,.137,.197,.151,.439,0xf2ce98,M.STUCCO)
-   v.beam([side*(pitch/2-.132),2.855,.025],[side*(pitch/2-.132),3.076,.269],.143,.164,0xe8c598,M.STONE)
-  }
-  if(j<4){
-   let f=reveal(v,0,pitch-.407,.161,3.193,.339,nut,M.PLANK)
-   pane(f,0,pitch-.511,.479,3.146,4,nut,53,l,0,2.45,.071,0xdaccbc)
-   f.box(0,.373,.075,pitch-.422,.433,.183,alder,M.PLANK)
-   for(let d of [-1,1]){
-    const t=f.sub(d*(pitch-.53)*.467,.146,d*.599)
-    t.box(0,1.667,0,.508,2.984,.084,nut,M.PLANK)
-    t.front(0,1.956,.046,.387,2.218,0x928880,M.GLASS)
-    for(let a=0;a<3;a++)t.box(0,1.371+.544*a,.051,.411,.053,.035,nut,M.PLANK)
-    t.front(0,.508,.047,.394,.559,alder,M.PLANK)
-   }
-  }else{
-   let f=reveal(v,0,1.985,.153,3.223,.352,nut,M.PLANK)
-   door(f,0,.004,1.996,3.214,nut,l,420,true,53,true,.531)
-   v.box(-1.193,1.693,.121,.574,.809,.124,nut,M.PLANK)
-   for(let d of [-1,1])v.front(-1.193+d*.127,1.696,.19,.221,.674,paper)
-   if(l===2)for(let j=0;j<26;j++)for(let d of [-1,1])v.front(-1.193+d*.127,1.982-j*.022,.201,.166*r.b(.78,1),.006,0x453c32)
-   blade(v,-1.326,2.839,.146,1.302,1.06,.517,0x563724,evSign(),paper,l,'Fraunces',false)
-  }
- }
- // The translucent canopy stops short of the overhanging name board.
- let p=pergola.sub(-1.354,0)
- for(let i=0;i<12;i++){
-  let f=p.sub(i-.5*11,.099)
-  if(i===7||i===8||i===11)continue
-  f.box(0,3.627,1.579,.987,.05,3.132,0xb9aa96,M.FABRIC)
-  f.box(-.499,3.574,1.581,.065,.092,3.207,0xb8ad98,M.METAL)
-  f.box(0,3.599,3.067,1,.157,.158,0xbfb5a2,M.METAL)
- }
- for(let i of [-5.838,0,5.827]){
-  p.pole(i,3.178,.139,3.551,.042,bronze,M.METAL,.041,6)
-  p.beam([i,2.961,3.178],[i,3.489,2.547],.057,.065,bronze,M.METAL)
- }
- for(let z of tables)evviaTable(new Frame(b,-7.317,z,-pi/2,.152),l,r)
- if(l){
-  for(let z of [-88.793,-95.22,-99.62,-102.089]){
-   let f=new Frame(b,-7.491,z,-pi/2)
-   f.pole(0,0,.139,.51,.177,0x80634a,M.STONE,.283,13)
-   f.pole(0,0,.547,.123,.299,0xb99d77,M.STONE,.301,12)
-   bush(f,0,.631,0,.628,.618,0x718350,r,l)
-  }
- }
+ estiatorio(b,rec,l)
+ const r=rng(412)
+ const north=[...rec]
+ north[4]=[-31.314,-103.313,...rec[4].slice(6),...rec[4].slice(0,2)]
+ shell(b,north,l,0xc9b393,M.STUCCO,'E','SN')
  // The Patio has broader reveals, masonry piers and a recessed indoor bar.
  const f=segment(b,-9.17,-103.051,-9.17,-114.51),W=f.len
  f.box(0,4.106,-.403,W,1.647,.876,0xd9c4a0,M.STUCCO)

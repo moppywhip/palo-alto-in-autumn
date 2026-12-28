@@ -26,9 +26,11 @@ import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
+import {evviaGuests} from './evviaPlan.js'
+import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
-import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool} from './pose.js'
+import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper} from './pose.js'
 import {storeFrame} from './university340.js'
 import {shoulders,palette} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -496,6 +498,14 @@ export class Crowd{
   const people326=this.r
   this.r=rng(326575)
   noodleGuests((q,x,z,a,p,k,s)=>at(q,x,z,a,[seated,dining,talk,looking,browsing][p],k,s))
+  this.r=rng(4201995)
+  const guest420=(q,x,z,a,p,k,s)=>{
+   // Seat, fork tip and plate height are measured in the same frame.
+   if(p===supper)at(q,x,z,a,supper,102+(k+5*this.sequence)%12,1)
+   else at(q,x,z,a,[seated,dining,talk,looking,browsing,stool][p],k,s)
+  }
+  evviaGuests(guest420)
+  deckGuests(guest420)
   this.r=rng(4301969)
   moviegoers((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)

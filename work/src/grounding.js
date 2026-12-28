@@ -45,6 +45,8 @@ import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {stellatoWalls} from './stellatoPlan.js'
 import {plazaWalls} from './ramonaPlan.js'
 import {plazaHeight} from './ramonaSteps.js'
+import {evviaWalls} from './evviaPlan.js'
+import {onDeck,deckWalls} from './parkletPlan.js'
 import {cinemaWalls,cinemaHeight} from './aquariusPlan.js'
 import {noodleWalls} from './miishienPlan.js'
 import {plazaBankWalls} from './ramonaSidePlan.js'
@@ -169,6 +171,7 @@ export class Grounds{
    if(id===59635){twinWalls(this);continue}
    if(id===1012){plazaWalls(this);continue}
    if(id===1013){plazaBankWalls(this);continue}
+   if(id===59628){evviaWalls(this,rec);deckWalls(this);continue}
    if(id===59627){cinemaWalls(this,rec);continue}
    if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}
@@ -317,7 +320,7 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
-  const shop=cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
+  const shop=onDeck(x,z)??cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace

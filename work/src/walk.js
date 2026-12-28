@@ -7,6 +7,7 @@ import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
+import {deckExit} from './parkletPlan.js'
 import {galleryGrid,plazaHeight} from './ramonaSteps.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
 export const delta=a=>atan2(sin(a),cos(a))
@@ -440,7 +441,9 @@ export class Paths{
   nodes.push(end)
   const room=roomAt(...start)
   const gallery=room<0&&plazaHeight(...start)!==null
-  let line=gallery?this.fromStore(start,'gallery',galleryGrid):room<0?[start]:this.fromStore(start,room)
+  const deck=deckExit(...start)
+  let line=deck?this.fromStore(start,deck.name,deck.grid):
+   gallery?this.fromStore(start,'gallery',galleryGrid):room<0?[start]:this.fromStore(start,room)
   if(!line)return null
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]
