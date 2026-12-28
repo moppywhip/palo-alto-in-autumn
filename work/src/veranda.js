@@ -2,7 +2,7 @@
 import {M,pi,abs,min,clamp,rng,tint,coal} from './palette.js'
 import {sash,lathe,stairs,pediment,skirt,spindles} from './carpentry.js'
 import {blooms,pots} from './garden.js'
-function doorcase(f,o,l,room,transom){
+export function doorcase(f,o,l,room,transom,landing=1){
  let {trim,door:D,type,craft,mission,low,accent}=o
  const w=clamp(room-1.176,.94,1.108),W=w*.5+.117,light=room>2.039&&(o.classical||craft||type==='new')
  let frame=mission?tint(o.color,.83):trim
@@ -64,9 +64,10 @@ function doorcase(f,o,l,room,transom){
   f.box(m*s,1.815,.183,.168,.256,.17,0xf4d7a7,M.GLOW)
   f.pole(m*s,.153,1.972,.127,.157,coal,M.METAL,.016,4)
  }
- f.flat(0,.025,.619,w-.12,.499,0x654031,M.FABRIC)
+ const depth=min(.499,landing-.364)
+ if(depth>.184)f.flat(0,.025,.369+depth*.5,w-.12,depth,0x654031,M.FABRIC)
 }
-function post(q,y,h,o,l){
+export function post(q,y,h,o,l){
  const {craft,mission,trim,type}=o
  if(o.classical&&type!=='early'){
   lathe(q,0,0,y,h,type==='queen'?.111:.147,trim,l,type==='queen')
@@ -105,7 +106,7 @@ export function portico(plan,o,l){
   stairs(f.sub(dx,d),clamp(pad-.37,1.26,1.783),B,l,t,railH,.295,tile?0xae6547:0xb0987a)
  }
  let room=min(plan.w-2*abs(dx),cover?W-2*abs(doorx):2.389)
- doorcase(f.sub(dx,.001,0,B),o,l,room,high)
+ doorcase(f.sub(dx,.001,0,B),o,l,room,high,d)
  if(!cover)return
  const e=W*.5-.227,z=d-.189
  let edgeColor=tile?o.color:t

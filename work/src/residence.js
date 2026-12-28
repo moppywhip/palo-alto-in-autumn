@@ -4,6 +4,7 @@ import {sash,spindles} from './carpentry.js'
 import {blooms,greens,bush} from './garden.js'
 import {finishes,knots,entry} from './houseform.js'
 import {wall,roof,clearance} from './roof.js'
+import {veranda,hood} from './recess.js'
 import {portico} from './veranda.js'
 import {frontGarden} from './frontgarden.js'
 
@@ -102,17 +103,19 @@ function windows(f,w,i,prof,row,o,en,street,l){
  let levelH=low?2.787:o.classical?3.093:o.mission?3.04:2.961
  let highest=max(...prof.map(p=>p[1])),lowEnd=min(prof[0][1],prof[prof.length-1][1])
  let trim=o.trim,which=o.type,wrap=primary&&en.cover
+ const inset=primary&&en.recess
  if(l&&w>1.24){
-  f.box(0,base+.04,.036,w+.081,.129,.102,tint(trim,.893),M.PLANK,29)
+  if(!inset)f.box(0,base+.04,.036,w+.081,.129,.102,tint(trim,.893),M.PLANK,29)
   if(o.side!==M.STUCCO&&o.type!=='modern'){
    for(let s of [-1,1]){
     let k=s*(w*.5-.059),h=clearance(prof,k,.112)-.111
-    f.box(k,(base+h)*.5,.036,.131,h-base,.086,trim,M.PLANK,29)
+    let foot=inset?en.ceiling:base
+    if(h>foot+.133)f.box(k,(foot+h)*.5,.036,.131,h-foot,.086,trim,M.PLANK,29)
    }
   }
   if((o.craft||o.type==='prairie'||o.classical)&&lowEnd>base+levelH+1.284&&clearance(prof,0,w)>base+levelH+.16)
    f.box(0,base+levelH,.052,w+.063,o.craft?.205:.138,.137,trim,M.PLANK,29)
-  if(l===2&&street&&w>3.3&&r()<.683){
+  if(l===2&&!inset&&street&&w>3.3&&r()<.683){
    let x=(w*.5-.202)*(r()<.5?-1:1),Y=clearance(prof,x)-.114
    let c=tint(trim,.87)
    f.pole(x,.104,.276,Y-.518,.043,c,M.METAL,.044,6)
@@ -129,7 +132,7 @@ function windows(f,w,i,prof,row,o,en,street,l){
  let ledge=.269,top=base+2.138,room=o.low?3.956:o.craft?3.044:o.classical?2.83:3.37
  let wantShutters=(o.classical||which==='ranch')&&r()<.475
  let big=primary&&(which==='queen'||which==='early'||which==='tudor'||o.craft)&&r()<.56
- for(let j=0;j<possible;j++){
+ for(let j=inset?1:0;j<possible;j++){
   let bottom=base+levelH*j
   let slots=[]
   if(j===0&&primary){
@@ -198,7 +201,8 @@ export function residence(b,row,l,nav,estimated,garage){
   let e=edge(p,i)
   if(e.w<.031)continue
   let prof=knots(row,i,e.w),f=new Frame(b,e.cx,e.cz,e.a)
-  wall(f,prof,o.base,o.color,o.side,o.foundation)
+  if(en.recess&&i===iz)wall(f,prof,en.ceiling,o.color,o.side,null)
+  else wall(f,prof,o.base,o.color,o.side,o.foundation)
   if(kind===5){
    if(l&&i===iz)garage(f,e.w,h,false,o.color,o.trim,l)
    continue
@@ -207,6 +211,10 @@ export function residence(b,row,l,nav,estimated,garage){
   windows(f,e.w,i,prof,row,o,en,street,street?l:l===2?1:0)
  }
  if(kind===5)return
- portico(en,o,l)
+ if(en.recess)veranda(en,o,l)
+ else{
+  portico(en,o,l)
+  if(en.stoop)hood(en,o,l)
+ }
  frontGarden(en,o,l,null)
 }

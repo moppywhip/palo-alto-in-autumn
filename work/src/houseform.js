@@ -2,6 +2,7 @@
 // parcels. An identified style from the Professorville survey takes priority.
 // The other assignments, colors and window divisions are interpretations.
 import {M,hypot,abs,max,min,clamp,round,rng} from './palette.js'
+import {recess} from '../geo/recess.js'
 import {Frame,edge} from './mesh.js'
 import {clearance,roofProfile} from './roof.js'
 const pale=[0xece7d7,0xe0cca3,0xd8dcda,0xd9d2bb,0xe8d4ab,0xadbcb9,0xb2b9b0,0xe2ce9c,0xcfd3ca,0xa1aca8,0x8d9da3,0xc8ccb6,0xaec0c0]
@@ -108,5 +109,32 @@ export function entry(b,row,o){
   ;[d,top]=row[11][6]
  }
  let door=kind!==5&&w>1.676
- return {id,site:row[11],front,f,w,dx,px,cover,width,d,ceiling,top,gable,wide,depth,left,right,drive,ds,door,attached:!!plan}
+ const form={id,site:row[11],front,f,w,dx,px,cover,width,d,ceiling,top,gable,wide,depth,left,right,drive,ds,door,attached:!!plan}
+ const reading=recess[id]
+ if(!reading||!door||!plan||!row[11]?.[3]||row[11][6])return form
+ const [mode,cm]=reading
+ if(mode===3){
+  // The approach is visible all the way up to the surveyed face.
+  // Leave a shallow landing and let the door have its own weather hood.
+  form.cover=false
+  form.width=min(w,1.94)
+  form.d=min(d,cm*.01)
+  form.stoop=true
+  form.hoodWidth=min(2.445,w-abs(dx)*2-.083)
+  form.hoodLimit=clearance(profile,dx,form.hoodWidth+.112)-top-.153
+  return form
+ }
+ const eave=clearance(profile,0,w-.082)
+ // Do not let the opening reach above either rake or across a corner.
+ if(eave<2.899||w*.5-abs(dx)<1.317)return form
+ form.cover=false
+ form.gable=false
+ form.top=o.base=min(top,eave-2.587)
+ form.ceiling=min(eave-.121,o.base+(o.low?2.432:o.classical?2.917:2.713))
+ form.recess=cm*.01
+ form.lobby=mode===2
+ form.width=form.lobby?min(3.58,2.09+min(1.494,(w/2-abs(dx)-1.051)*2)):w-.226
+ form.px=form.lobby?dx:0
+ form.d=.159+.284*max(1,round((o.base-.139)/.16))
+ return form
 }

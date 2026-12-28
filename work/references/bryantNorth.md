@@ -21,3 +21,10 @@ The City’s [form for 215](https://www.paloalto.gov/files/assets/public/v/1/pla
 [221](https://www.mapillary.com/app/?pKey=1849250225831745&focus=photo&x=.511&y=.447&zoom=.293) has yellow siding, a high stair between white rails, a small hipped dormer, a separate front gable and a much larger upper storey set farther back. [The side view](https://www.mapillary.com/app/?pKey=2406128413077322&focus=photo&x=.543&y=.555&zoom=.414) helps distinguish the three roof lines.
 
 `geo/bryantNorth.py` builds the pitched roofs from local planes. The median absolute height residuals for the fitted sections at 119, 177, 185 and 221 are approximately 21, 12, 17 and 14 cm respectively over the filtered returns in the extended local scans. Residuals are larger near the stepped walls and changes of roof level. These are measures of roof fit only. Colours, ornament, plants, vehicles, sheltered areas, back elevations and some window positions are artistic interpretations.
+
+
+## Porch positions beyond this block
+
+After extracting the local sample cache above, run `python geo/entrances.py` to rebuild `geo/recess.js`. This optional second pass compares the roof profiles across short strips starting at each front edge with the first few metres of the garden. A low roof with a sharp rise to a second floor can indicate a porch already included in the plan. Low returns and visible ground just behind the edge help distinguish a recessed wall from a shallow landing in front. Where the observations are sparse or ambiguous, the house retains its initial design. A low room or garage can produce a similar profile, so these are estimates. The individual street models take precedence.
+
+The lower wall of each inset is cut away at all three viewing distances. The returns, ceiling, deck, recessed door and side windows are separate surfaces. The slope and clearance above the entrance determine whether a short landing can have a bracketed hood. `test/recess.mjs` casts rays through each opening to check the door position. `test/gardens.mjs` checks the approaches against the game's walking barriers.
