@@ -6,6 +6,7 @@ import {sign} from './atlas.js'
 import {glass} from './display.js'
 import {bakeryDoor,bakeryRoom,bakeryScreen,bakeryCabinet,bakeryShelves} from './bakeryTools.js'
 import {manresa as suite,pendants138} from './bakeryPlan.js'
+import {pastryPlace,workHeight} from './cooking.js'
 import {tolix} from './bakeryStreet.js'
 import {manresaType,manresaMark,packageLabel,printView,team} from './manresaArt.js'
 import {displayTrays,levain,standLoaves,croissant} from './manresaPastry.js'
@@ -480,12 +481,14 @@ function back(f,l){
   const p=f.sub(-2.429+.353*i,-10.072-r.b(.09,.601),r()*.552,.891)
   p.ball(0,.034,0,.105,0xf5dbac,M.MATTE,.065,.137,7)
  }
- // Space for the baker's hands on the white work surface.
- f.box(-.73,.865,-6.923,.811,.027,1.145,0xe8dcce,M.LIMESTONE)
- f.ball(-.975,.893,-6.942,.119,0xfce6c2,M.MATTE,.036,.189,11)
- f.pole(-.502,-7.217,.876,.037,.061,silver,M.CHROME,.148,13)
- f.pole(-.502,-7.217,.911,.064,.141,silver,M.CHROME,.164,13)
- f.pole(-.502,-7.217,.975,.003,.157,0xf0dca4,M.MATTE,.159,13)
+ // The bottom of the cylinder passes 43 mm above the marble.
+ const [x,z,a]=pastryPlace,dough=f.sub(x,z,a,workHeight)
+ f.box(-.73,(.852+workHeight)/2,-6.923,.811,workHeight-.852,1.145,0xe8dcce,M.LIMESTONE)
+ dough.box(.523,.018,0,.313,.036,.328,0xc49867,M.PLANK)
+ dough.ball(.512,.035,0,.144,0xfce6c2,M.MATTE,.008,.129,17)
+ f.pole(-.502,-7.217,workHeight,.037,.061,silver,M.CHROME,.148,13)
+ f.pole(-.502,-7.217,workHeight+.037,.064,.141,silver,M.CHROME,.164,13)
+ f.pole(-.502,-7.217,workHeight+.101,.003,.157,0xf0dca4,M.MATTE,.159,13)
  const fire=f.sub(3.982,-7.726)
  fire.pole(0,0,.536,.406,.09,0xaa2e21,M.GLAZE,.092,12)
  fire.pole(0,0,.937,.042,.091,0xbb3022,M.METAL,.046,10)

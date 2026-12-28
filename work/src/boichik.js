@@ -6,6 +6,8 @@ import {glass} from './display.js'
 import {bakeryDoor,bakeryRoom,bakeryScreen,bakeryCabinet,bakeryShelves} from './bakeryTools.js'
 import {boichik as suite,pendants115} from './bakeryPlan.js'
 import {clippings,rosettes,lettering,windowLogo,priceCard,guideCard} from './boichikArt.js'
+import {mixingPlace,workHeight,reach} from './cooking.js'
+import {dish} from './cookware.js'
 import {wireRack,bagel} from './boichikRack.js'
 const silver=0xa6a6a0,steel=0x686963,night=0x172037,ink=0x29292b,white=0xfcf9f0,porcelain=0xf5f0e7,
  oak=0xb27042,blue=0x1649a3,timber=0x958e80,navy=0x283859,H=2.778
@@ -200,7 +202,7 @@ function freezer(f,l){
 function back(f,l){
  bakeryCabinet(f.sub(-1.463,-5.669),2.914,.886,.467,silver,l)
  bakeryShelves(f.sub(-1.619,-5.914),l,2.361,11,1.73)
- bakeryCabinet(f.sub(3.521,-6.59,pi/2),4.133,.862,.577,0xa29e94,l)
+ bakeryCabinet(f.sub(3.521,-6.59,pi/2),4.133,workHeight,.577,0xa29e94,l)
  f.box(-.831,1.422,-6.031,6.119,2.836,.107,white,M.STUCCO)
  f.box(2.717,2.477,-6.024,1.118,.557,.134,porcelain,M.MATTE)
  f.box(3.604,1.414,-6.028,.591,2.795,.143,porcelain,M.MATTE)
@@ -209,6 +211,15 @@ function back(f,l){
  f.box(-3.492,1.384,-5.137,.823,2.74,1.705,white,M.MATTE)
  for(let x of [2.264,3.283])f.box(x,1.107,-5.949,.07,2.227,.071,steel,M.METAL)
  if(!l)return
+ // Scallion spread in the small metal bowl just beyond the doorway.
+ const [x,z,a]=mixingPlace,p=f.sub(x,z,a,workHeight)
+ dish(p,l,reach,0,.002,.274,silver)
+ p.pole(reach,0,.052,.027,.086,porcelain,M.MATTE,.114,18)
+ const random=rng(11531)
+ for(let i=0;i<21;i++){
+  const u=p.sub(reach,0,random()*2*pi,.08)
+  u.box(random.b(.014,.108),0,0,.006,.003,.013,i%3?0x598e36:0x9bac48,M.MATTE)
+ }
  // Equipment on the way into the bake room.
  const oven=f.sub(2.74,-11.802)
  oven.box(0,1.037,0,1.584,2.074,.662,silver,M.METAL)

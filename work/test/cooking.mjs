@@ -55,7 +55,7 @@ for(const {act,k,s} of c.patrons)if(act===whisk){
  assert(meets>100&&lifts>38)
 }
 console.log({models,n,grasp,stretch,far,low})
-assert(models>=5&&grasp<.003&&stretch<.006)
+assert(models===6&&grasp<.003&&stretch<.006)
 assert(far<.129&&low>.031)
 
 let cooks=0,maxOffset=0,slip=0
@@ -82,4 +82,4 @@ for(const {act,k,s} of c.patrons)if(act===rolling){
  }
 }
 console.log({cooks,maxOffset,slip})
-assert(cooks===3&&maxOffset<.002&&slip<.003)
+assert(cooks===4&&maxOffset<.002&&slip<.003)

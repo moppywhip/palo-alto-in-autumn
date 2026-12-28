@@ -1,6 +1,10 @@
 // Shared by the actors and the teaching kitchen. A student stands 345 mm
 // from the near edge of the worktop. Work in metres in the student's frame.
 export const workHeight=.918,reach=.498
+// Use the same unit-scale cooks for both sides of the arcade. Anchor
+// work surfaces and tools in the actor’s frame to preserve hand contact.
+export const mixingPlace=[2.919,-7.912,0,7,96,1,0xe7e6de,true]
+export const pastryPlace=[-1.501,-6.954,0,8,100,1,0xf6f3e9,true]
 export const benches=[-5.662,-.643],line=-16.322,station=1.141
 export const lesson=[
  // bench, place, side, model, shirt, handling a whisk

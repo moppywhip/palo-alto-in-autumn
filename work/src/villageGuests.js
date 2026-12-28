@@ -2,7 +2,7 @@
 // facing, pose, outfit, height scale, optional color and a flag for
 // places already blocked off for a desk or machine, and height of the pad.
 import {sitters,stoolSupport,middle,face} from './villageRoadsidePlan.js'
-import {lesson} from './cooking.js'
+import {lesson,mixingPlace,pastryPlace} from './cooking.js'
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
@@ -10,14 +10,14 @@ export const townspeople={
  BOICHIK:[
   [-1.954,-4.947,1.682,2,44,.984,0x2b354d,true],
   [.279,-4.883,-1.076,0,45,1.017,0x272e46,true],
-  [3.022,-7.894,-.184,8,46,1.034,0xe7e6de,true],
+  mixingPlace,
   [-2.183,-3.124,-1.458,2,24,.965,0x43786c],
   [1.931,-2.766,.339,4,37,.959,0x2d4052]
  ],
  'MANRESA BREAD':[
   [-2.027,-1.991,.214,0,44,.98,0x3d4951,true],
   [3.021,-6.415,1.773,2,45,1.036,0x343f46,true],
-  [-1.565,-7.036,.167,8,47,1.009,0xf6f3e9,true],
+  pastryPlace,
   [2.959,-4.443,-1.461,2,51,.982,0xc77c55],
   [3.013,-3.331,.065,1,26,1.021,0x435e69],
   [.043,-.958,Math.PI/2,3,21,.987,0x283641,true]

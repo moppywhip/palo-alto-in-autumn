@@ -5,6 +5,7 @@ import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
 import {Stride,transform} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
+import {counter,room,stools,tables} from '../src/unionTables.js'
 import {unionGuests} from '../src/union271.js'
 import {wildGuests} from '../src/wildTables.js'
 
@@ -12,6 +13,9 @@ const {hypot,abs,sin,cos}=Math
 const seats=[],J=new Float32Array(Stride)
 unionGuests(seat=>seats.push(seat),()=>{})
 wildGuests((f,x,z)=>seats.push(f.sub(x,z)))
+const aisle=room(null)
+const chairs=stools.map(x=>counter(null).sub(x,1.15))
+tables(null,null,p=>chairs.push(p))
 const digits=[[.033,.697],[.015,.691],[-.003,.697],[-.021,.715],[.045,.745]]
 let frames=0
 for(const q of diningSeats)for(let choice=0;choice<2;choice++){
@@ -30,6 +34,10 @@ for(const q of diningSeats)for(let choice=0;choice<2;choice++){
   assert(J.every(Number.isFinite),id+' missing joint')
   const [x,,z]=root
   for(const a of seats.concat(q))assert(hypot(x-a.x,z-a.z)>.424,id+' occupied chair')
+  if(q.venue===1){
+   assert(abs(x-aisle.x)<.12,id+' server left the central aisle')
+   for(const a of chairs)assert(hypot(x-a.x,z-a.z)>.78,id+' chair or stool in service path')
+  }
   if(before)assert(hypot(x-before[0],z-before[2])<.013)
   before=root
   const point=(h,u,y,v)=>{
