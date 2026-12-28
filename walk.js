@@ -20,7 +20,15 @@ function fullView(){
  still.src=shown.src
  still.alt=shots[at][1]+' in Palo Alto in Autumn'
  byId('place').textContent=shots[at][1]
- byId('lunch').hidden=!['union','counter','parklet'].includes(shots[at][0])
+ const take=byId('lunch'),name=shots[at][0]
+ const tour=name==='wildseed'?'wildseed':['union','counter','parklet'].includes(name)?'union':null
+ take.hidden=!tour
+ if(tour){
+  take.dataset.take=tour
+  take.href=visits[tour].src
+  take.querySelector('span').textContent=visits[tour].duration
+  take.setAttribute('aria-label',visits[tour].label)
+ }
 }
 let [shown,next]=document.querySelectorAll('.scene')
 const thin=matchMedia('(max-width:750px)')
@@ -34,7 +42,7 @@ async function show(delta){
  pending=(pending+delta+shots.length)%shots.length
  const [file,label]=shots[pending]
  const preview=new Image()
- preview.src=file+'.webp'+(file==='union'?'?v=44':'')
+ preview.src=file+'.webp'+(['union','counter','wildseed'].includes(file)?'?v=46':'')
  try{await preview.decode()}catch(e){
   if(request===id){
    pending=at
@@ -68,13 +76,20 @@ const trailer={
  src:video.getAttribute('src'),poster:video.getAttribute('poster'),label:video.getAttribute('aria-label'),
  captions:'sounds.vtt',file:saveFilm.download,about:title.textContent,action:'Save trailer'
 }
-const walk={
- src:'local-union.mp4',poster:'union.webp?v=44',captions:'lunch.vtt',
- label:'Walk inside Local Union 271 from University Avenue, with ambient sound',
- file:'Local Union 271.mp4',about:'Local Union 271 · Preview 44',action:'Save walk'
+const visits={
+ union:{
+  src:'local-union.mp4?v=46',poster:'union.webp?v=46',captions:'lunch.vtt',duration:'0:36',
+  label:'Walk inside Local Union 271 from University Avenue, with ambient sound',
+  file:'Local Union 271.mp4',about:'Local Union 271 · Preview 46',action:'Save walk'
+ },
+ wildseed:{
+  src:'wildseed.mp4?v=46',poster:'wildseed.webp?v=46',captions:'terrace.vtt',duration:'0:30',
+  label:'Walk through Wildseed at Town & Country, with ambient sound',
+  file:'Wildseed.mp4',about:'Wildseed · Preview 46',action:'Save walk'
+ }
 }
-function showFilm(lunch){
- const info=lunch?walk:trailer
+function showFilm(info){
+ const lunch=info!==trailer
  if(video.getAttribute('src')!==info.src){
   video.pause()
   video.poster=info.poster
@@ -96,7 +111,7 @@ for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'cr
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
   if(dialog===gallery)fullView()
-  if(dialog===film)showFilm(false)
+  if(dialog===film)showFilm(trailer)
   dialog.showModal()
   dialog.scrollTop=0
   if(dialog===film)video.play().catch(()=>{})
@@ -109,12 +124,12 @@ for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'cr
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()
  })
 }
-for(const link of document.querySelectorAll('a[href="local-union.mp4"]')){
+for(const link of document.querySelectorAll('a[data-take]')){
  if(!film.showModal)break
  link.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
-  showFilm(true)
+  showFilm(visits[link.dataset.take])
   film.showModal()
   video.play().catch(()=>{})
  })

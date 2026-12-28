@@ -179,3 +179,17 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
  #film.inside{width:min(84vw,calc((100svh - 68px) * 1.6))}
 }
 @media(max-width:480px){#lunch:not([hidden]){font-size:12px;bottom:10px;left:10px}}
+
+.inside-pair{display:grid;gap:.6em;margin-top:1.35em}
+.inside-pair a{display:grid;grid-template-columns:auto 1fr auto auto;gap:9px;align-items:center;color:#834312;background:#f5e9d6;border-radius:11px;padding:7px 13px 7px 7px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.inside-pair a:hover,.inside-pair a:focus-visible{background:#ecd7b8}
+.inside-pair img{display:block;width:86px;height:auto;border-radius:6px}
+.inside-pair span{font-size:16px;line-height:1.18;color:#30231d}
+.inside-pair small{display:block;font-size:12px;font-weight:480;color:#735540;margin-top:.31em}
+.inside-pair svg{width:12px;height:12px}
+@media(max-width:460px){
+ .inside-pair a{font-size:12px;gap:6px;padding-right:8px}
+ .inside-pair span{font-size:14px}
+ .inside-pair small{font-size:11px}
+ .inside-pair img{width:61px}
+}

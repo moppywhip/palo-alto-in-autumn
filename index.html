@@ -17,8 +17,8 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css?v=44">
-<script src="walk.js?v=44" defer></script>
+<link rel="stylesheet" href="autumn.css?v=46">
+<script src="walk.js?v=46" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -75,7 +75,7 @@
 <dialog id="gallery" aria-label="Game screenshots">
  <div class="print-frame">
   <img id="still" width="2560" height="1600" alt="">
-  <a href="local-union.mp4" id="lunch" hidden><svg aria-hidden="true"><use href="#play"/></svg>Walk inside <span>0:36</span></a>
+  <a href="local-union.mp4?v=46" id="lunch" data-take="union" hidden><svg aria-hidden="true"><use href="#play"/></svg>Walk inside <span>0:36</span></a>
  </div>
  <div class="controls">
   <button class="circle" aria-label="Previous screenshot" id="back"><svg><use href="#arrow"/></svg></button>
@@ -103,7 +103,18 @@
   <div><dt>Take a photo</dt><dd><kbd>Space</kbd></dd></div>
  </dl>
  <div class="copy"><p>On the map, choose <kbd>Q</kbd> for Local Union 271 or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. When the seat prompt appears, press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>
- <a class="more" href="local-union.mp4" id="walkInside"><svg aria-hidden="true"><use href="#play"/></svg> Inside Local Union 271 · Preview 44</a>
+ <section class="inside-pair" aria-label="Restaurant walks from Preview 46">
+  <a href="local-union.mp4?v=46" id="walkInside" data-take="union">
+   <img src="union-still.webp" decoding="async" alt="" width="96" height="60">
+   <span>Local Union 271 <small>University Avenue</small></span>
+   <svg aria-hidden="true"><use href="#play"/></svg>0:36
+  </a>
+  <a href="wildseed.mp4?v=46" id="visitSeed" data-take="wildseed">
+   <img src="wildseed-still.webp" decoding="async" alt="" width="96" height="60">
+   <span>Wildseed <small>Town &amp; Country</small></span>
+   <svg aria-hidden="true"><use href="#play"/></svg>0:30
+  </a>
+ </section>
  <a class="more" href="https://github.com/moppywhip/palo-alto-in-autumn#play-on-a-mac">All controls and destinations <svg><use href="#external"/></svg></a>
 </dialog>
 <dialog id="credits" class="paper" aria-labelledby="creditTitle">
