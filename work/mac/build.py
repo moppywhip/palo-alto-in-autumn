@@ -57,7 +57,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.42.1',CFBundleVersion='4201',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.43.0',CFBundleVersion='4300',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')

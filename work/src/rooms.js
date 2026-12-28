@@ -66,7 +66,7 @@ export const rooms=[
  room('Bevri',bevri,225.53,-22.25,65,99,16,96),
  room('Khazana',khazana,233.25,-26.75,132,135,60,132),
  room('MINISO',in281,138.545,-36.5,187,218,93,211),
- room('Local Union 271',in271,130.93,-29.75,66,161,32,157),
+ room('Local Union 271',in271,130.93,-31.25,66,173,32,169),
  room('Steam',inSteam,...steam.grid),
  room(shops201[0],(x,z)=>at201(x,z)===0,7.63,-24,79,113,23,95),
  room(shops201[1],(x,z)=>at201(x,z)===1,16.75,-24,31,113,8,109),

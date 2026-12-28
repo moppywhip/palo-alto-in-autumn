@@ -4,35 +4,68 @@ import {pic,sign,textFit} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
 import {surface,lathe} from './tableware.js'
 
-const brass=0xb48a55,copper=0xaf612f,saddle=0xab6b3d,oak=0x92623b,walnut=0x623d29
+const brass=0xb48a55,copper=0xaf612f,oak=0x92623b,walnut=0x623d29
 const ink=0x281f1b,butter=0xffebbe,bulb=0xffd890
 // Signed packed material bytes 139, 140 and 141.
 export const block=-117,painted=-116,hide=-115
+const pad=0x302c27
+// Stamped bistro chairs. The back hoop rounds onto the shoulders of
+// the fan-shaped steel splat, leaving two windows on either side.
 export function chair(p,l,j){
- const skin=tint(saddle,[.89,.98,1,.93][j%4])
- // Mould the edges of both cushions around the tubular steel frame.
- for(let s of [-1,1]){
-  for(let d of [-1,1]){
-   p.pipe([s*.19,.012,d*.178],[s*.163,.397,d*.141],.0104,iron,M.METAL,.015,l===2?8:5)
-   if(l===2)p.pole(s*.19,d*.178,0,.023,.012,ink,M.METAL)
+ const skin=[0xa1262d,0x98b2b5,0x9b212b,0x901928,0xa32730,0x8fa8ac,0x94adb1,0x9ab4b8][j%8]
+ const n=l===2?8:5
+ const foot=(x,d,u)=>[x*(.213-.054*u),.009+.407*u,d*(.213-.047*u)]
+ for(let x of [-1,1])for(let d of [-1,1]){
+  const a=foot(x,d,0),b=foot(x,d,1)
+  p.pipe(a,b,.0124,skin,M.GLAZE,.026,n)
+  if(l===2){
+   p.beam(a,b,.024,.032,skin,M.METAL)
+   p.pole(a[0],a[2],0,.018,.014,ink,M.METAL)
   }
-  p.pipe([s*.158,.363,-.154],[s*.167,.629,-.202],.014,iron,M.METAL)
-  p.pipe([s*.165,.378,-.152],[s*.164,.378,.16],.013,iron,M.METAL)
  }
- p.box(0,.384,0,.357,.019,.336,ink,M.METAL)
- const cushion=[[.012,.391],[.191,.395],[.215,.407],[.22,.438],[.213,.453],[.191,.463],[.016,.464]]
- const rnd=a=>Math.sign(a)*Math.pow(abs(a),.448)
- lathe(p,cushion,skin,hide,l===2?24:12,(a,r,y,c)=>[rnd(cos(a))*r,y,rnd(sin(a))*r*.939,c])
- // A bent barrel back, rounded shoulders and darker stitched welt.
- const fold=[[.004,-.021],[0,-.013],[.004,.015],[.017,.028],[.24,.029],[.261,.021],[.266,.008],[.263,-.014],[.246,-.024],[.023,-.024],[.004,-.021]]
- surface(p,l===2?18:9,fold.length-1,(u,v,k)=>{
-  const [y,w]=fold[k],e=2*u-1
-  const a=e*1.04,rad=.257+w-.014*abs(e)**10
-  return [sin(a)*rad,.558+y-.047*abs(e)**8,.046-cos(a)*rad-.181*y,k===7?tint(skin,.76):skin]
- },hide,false)
+ for(let x of [-1,1]){
+  p.pipe(foot(x,-1,.353),foot(x,1,.353),.009,skin,M.METAL,.009,n)
+  p.pipe(foot(x,-1,.91),foot(-x,1,.91),.011,skin,M.METAL,.011,n)
+ }
+ const rnd=a=>Math.sign(a)*Math.pow(abs(a),.413)
+ const form=(a,r,y,c)=>[rnd(cos(a))*r,y,rnd(sin(a))*r*.948,c]
+ lathe(p,[[.002,.382],[.18,.383],[.195,.391],[.203,.417],[.2,.428],[.009,.43]],skin,M.GLAZE,l===2?20:12,form)
+ lathe(p,[[.155,.424],[.17,.426],[.181,.436],[.175,.454],[.139,.464],[.003,.464]],pad,hide,l===2?20:12,form)
+ const back=(s,y,t)=>[s*(.174-.005*y),y,-.201-.058*(y-.408)+s*s*.061+t]
  for(let s of [-1,1]){
-  const q=p.sub(.216*s,-.083,-1.04*s)
-  q.pipe([0,.519,.003],[0,.77,-.031],.019,skin,hide,.018,9)
+  const path=[back(s,.385,.014),back(s*1.078,.457,.003),back(s*1.008,.761,.002),back(s*.929,.806,0),back(s*.778,.826,0),back(s*.439,.834,0),back(0,.835,0)]
+  for(let k=1;k<path.length;k++)p.pipe(path[k-1],path[k],.012,skin,M.GLAZE,.012,n,false)
+  if(l===2){
+   for(let k of [2,3,4])p.ball(...path[k],.012,skin,M.GLAZE,.012,.012,5)
+   p.pipe(back(s*.283,.419,0),back(s*.519,.824,0),.0065,skin,M.METAL,.006,n)
+   p.ball(...back(.255*s,.477,.005),.005,brass,M.METAL,.005,.005,5)
+  }
+ }
+ for(let k of [-1,1])surface(p,l===2?8:4,4,(u,t)=>{
+  const y=.391+.448*t,s=(2*u-1)*(.254+.275*t)
+  const [x,Y,z]=back(s,y,k*.0021)
+  return [x,Y,z-.006*sin(pi*t),skin]
+ },M.GLAZE,false,k>0)
+ if(l===2)for(let s of [-1,1])p.pipe([s*.017,.79,-.223],[s*.013,.533,-.208],.0032,tint(skin,.79),M.METAL)
+}
+
+export function stool(p,l,top=.716){
+ const y=top-.108,leg=0x38271e
+ for(let i=0;i<4;i++){
+  const g=p.sub(0,0,i*pi/2+pi/4)
+  g.beam([0,.008,.214],[0,y,.154],.039,.041,leg,M.MAPLE)
+  if(l===2){
+   g.pole(0,.214,0,.018,.021,ink,M.METAL,.023,7)
+   g.box(0,y-.065,.157,.047,.113,.049,leg,M.MAPLE)
+  }
+ }
+ const N=l===2?24:12
+ lathe(p,[[.009,y-.037],[.163,y-.036],[.201,y-.022],[.212,y+.008],[.21,y+.03],[.031,y+.04]],leg,M.PLANK,N)
+ lathe(p,[[.159,y],[.21,y+.006],[.222,y+.031],[.221,y+.072],[.194,top-.012],[.129,top-.002],[.002,top]],pad,hide,N)
+ for(let j=0;j<N;j++){
+  const a=TAU*j/N,A=TAU*(j+1)/N
+  if(l===2)p.ball(.222*cos(a),y+.031,.222*sin(a),.0079,brass,M.CHROME,.0079,.0079,5)
+  p.pipe([.196*cos(a),.238,.196*sin(a)],[.196*cos(A),.238,.196*sin(A)],.012,bronze,M.METAL,.012,6,false)
  }
 }
 export function slab(p,j,l){
@@ -67,6 +100,27 @@ export function cruet(p,j,l){
    for(let i=0;i<6;i++)q.pole(cos(i*pi/3)*.008,sin(i*pi/3)*.008,.083,.002,.0013,ink,M.MATTE,.001,4)
   }
  }
+ if(j===4||j===0||j===7||j===10||j===13||j===16){
+  // Low arrangements of pale pinks between the two sets of tumblers.
+  const R=rng(5919+j),v=f.sub(0,-.039,0,.008)
+  lathe(v,[[.019,0],[.029,.004],[.033,.055],[.022,.076],[.019,.094],[.022,.1]],0x92b6aa,M.GLAZE,l===2?14:7)
+  for(let i=0;i<8;i++){
+   const a=i*TAU/7,r=i===7?0:R.b(.031,.052)
+   const x=cos(a)*r,z=sin(a)*r*.681,y=i===7?.211:R.b(.138,.196)
+   v.pipe([0,.078,0],[x,y,z],.0029,0x5b763b,M.MATTE,.0017,4,false)
+   const c=R.pick([0xe7909a,0xe98482,0xffded0,0xfff3d6])
+   if(l===2){
+    const g=v.sub(x,z,a,y)
+    for(let k=0;k<7;k++){
+     const h=g.sub(0,0,TAU*k/7)
+     h.ball(.013,0,0,.014,c,M.FABRIC,.009,.009,5)
+    }
+    g.ball(0,.005,0,.011,0xeeac5b,M.FABRIC,.009,.011,6)
+    g.pipe([-.017,-.037,0],[.023,-.006,.007],.011,0x5f843b,M.MATTE,.002,6)
+   }else v.ball(x,y,z,.02,c,M.FABRIC,.016,.022,6)
+  }
+  return
+ }
  let g=f.sub(0,-.035)
  g.pole(0,0,.009,.017,.024,brass,M.METAL,.021,10)
  g.pole(0,0,.024,.099,.003,brass,M.METAL)
@@ -78,9 +132,19 @@ export function cruet(p,j,l){
  }
 }
 export function linenRoll(f,l){
- const g=f.sub(-.014,.006,-.097)
- g.pipe([-.101,.021,0],[.098,.021,0],.023,0xf5f2e7,M.FABRIC,.022,10)
- g.pipe([-.027,.021,0],[.019,.021,0],.024,0xb6a592,M.MATTE,.0235,12)
+ f.pole(0,0,0,.013,.087,paper,M.GLAZE,.105,l===2?16:9)
+ const g=f.sub(-.014,.006,-1.412,.012)
+ const glass=f.sub(.131,-.128)
+ lathe(glass,[[.026,.002],[.028,.009],[.032,.077],[.034,.092]],0x204d00,78,l===2?14:7)
+ lathe(glass,[[.032,.089],[.034,.091],[.033,.093],[.031,.091]],0xc6d7cd,M.CHROME,l===2?14:7)
+ if(l===2){
+  for(let i=0;i<8;i++){
+   const t=glass.sub(0,0,TAU*i/8)
+   t.pipe([.029,.009,0],[.032,.074,0],.00072,0xcdd9cc,M.CHROME,.00041,4,false)
+  }
+ }
+ g.pipe([-.101,.021,0],[.098,.021,0],.023,0x302c33,M.FABRIC,.022,10)
+ g.pipe([-.027,.021,0],[.019,.021,0],.024,0x564343,M.MATTE,.0235,12)
  if(l===2){
   g.pipe([-.023,.021,0],[-.021,.021,0],.0243,ink,M.MATTE,.0243,12)
   for(let j=0;j<4;j++)g.pipe([.071,.018,-.008+j*.004],[.128,.031,-.008+j*.004],.00186,silver,M.CHROME,.00061,5)
@@ -90,10 +154,10 @@ export function linenRoll(f,l){
 export function filaments(p,l,R){
  p.pole(0,0,5.758,.061,.108,iron,M.METAL,.116,10)
  for(let j=0;j<5;j++){
-  const angle=TAU*j/5,dist=j===0?.031:.23
+  const angle=TAU*j/5,dist=j===0?.031:.237
   const f=p.sub(cos(angle)*dist,sin(angle)*dist,angle)
-  const y=2.327+.163*j+R.b(-.149,.107)
-  f.pipe([0,y,0],[-.79*dist,5.77,0],.0055,0x342e26,M.MATTE,.005,7)
+  const y=3.173+.139*j+R.b(-.118,.092)
+  f.pipe([0,y,0],[-.83*dist,5.77,0],.0041,0x342e26,M.MATTE,.0036,6)
   f.pole(0,0,y-.039,.067,.03,bronze,M.METAL,.019,8)
   f.pole(0,0,y-.063,.033,.031,brass,M.METAL,.03,8)
   if(l===2){
@@ -111,19 +175,60 @@ export function filaments(p,l,R){
 }
 
 
+// A folded pothos leaf follows a curved midrib. The two rounded lobes
+// sit above the stem. Small leaves along the vine hang down by the tip.
 function leaf(p,R,l,length,rise){
- const w=length*R.b(.163,.365),bend=R.b(.019,.107)
- const c=R.pick([0x587834,0x365d2c,0x74954f,0x274c2e,0x477036,0x728240,0x254932,0x365625])
- const b=p.b
- const a=p.p(0,0,0),m=p.p(.53*length,.56*rise+bend,0)
- const z=p.p(length,rise,0)
- for(let d of [-1,1]){
-  const edge=p.p(.426*length,.46*rise+bend-.022,w*d)
-  const tintLeaf=d===1?tint(c,1.101):c
-  if(d>0){b.tri(a,edge,m,tintLeaf,M.MATTE);b.tri(m,edge,z,tintLeaf,M.MATTE)}
-  else{b.tri(a,m,edge,c,M.MATTE);b.tri(m,z,edge,c,M.MATTE)}
+ const hanging=rise<0,bend=length*R.b(.106,.421),w=length*R.b(.242,.376)
+ const c=R.pick([0x67903f,0x4d7e49,0x839f48,0x437244,0x507943,0x75853c,0x365f31,0x385f27])
+ const stripe=R()<.248,twist=R.b(-.831,.793)
+ const rows=l===2?7:4,b=p.b
+ const center=(t,s)=>{
+  const arc=sin(pi*t),lobe=Math.pow(Math.max(0,arc),.736)*(1.367-.937*t)
+  const r=w*lobe+.00037
+  const x=length*t-Math.abs(s)*w*.371*lobe*(1-t)
+  const y=rise*t+(bend+Math.min(length*.26,Math.abs(rise)*.313))*arc
+  const a=twist*(.371+.791*t)+.221*sin(3.72*t)
+  return [x,y+s*r*sin(a)-Math.abs(s)*r*.274,cos(a)*r*s]
  }
- if(l===2&&R()<.102)p.pipe([0,0,0],[.538*length,.563*rise+bend+.002,0],.0026,0x9baf68,M.MATTE,.001,4)
+ for(let d of [-1,1]){
+  let m=p.p(...center(0,0)),edge=p.p(...center(0,d))
+  for(let j=1;j<=rows;j++){
+   const t=j/rows,u=p.p(...center(t,0)),v=p.p(...center(t,d))
+   const variegated=stripe&&d<0&&t>.29&&t<.719
+   const col=tint(variegated?0xa0ad61:c,.785+.295*t+(d>0?.107:0))
+   if(d>0)b.quad(m,edge,v,u,col,M.MATTE)
+   else b.quad(edge,m,u,v,col,M.MATTE)
+   if(l===2&&d<0&&j<rows&&length>.134){
+    const a=center((j-1)/rows,0),e=center(t,0)
+    a[1]+=.001;e[1]+=.001
+    p.pipe(a,e,.00147,tint(c,1.48),M.MATTE,.00071,3,false)
+   }
+   m=u;edge=v
+  }
+ }
+}
+// Narrow, cream-striped leaves arch out of a rosette. Keep a separate
+// bend for every ribbon so that the tips curl below the planter.
+function ribbon(f,R,l){
+ const angle=R.b(-.286,3.411),length=R.b(.152,.396)
+ const q=f.sub(0,0,angle)
+ const height=R.b(.096,.298),bend=R.b(.085,.277),scale=R.b(.009,.021)
+ const stripe=R()<.638,green=R.pick([0x679039,0x789453,0x82a144,0x628039])
+ const steps=l===2?9:5
+ const point=(t,s)=>{
+  const w=scale*(.039+.953*Math.pow(1-t,.443))*s
+  const rot=t*1.749+.083
+  return q.p(length*t*t+.016*t,height*sin(t*2.268)-bend*t*t+sin(rot)*w,cos(rot)*w)
+ }
+ for(let j=1;j<=steps;j++){
+  const u=(j-1)/steps,t=j/steps
+  const c=tint(green,.71+.387*t)
+  const rails=stripe&&l===2?[-1,-.343,.326,1]:[-1,1]
+  for(let i=1;i<rails.length;i++){
+   const a=rails[i-1],z=rails[i]
+   q.b.quad(point(u,a),point(u,z),point(t,z),point(t,a),i===2?0xb9c887:c,M.MATTE)
+  }
+ }
 }
 function trail(p,R,l,count){
  let a=R.b(0,6.28),x=0,z=0,y=0
@@ -144,48 +249,45 @@ export function trough(f,w,l,R,drop){
  f.box(0,.095,.117,w-.041,.014,.196,ink,M.MATTE)
  for(let x of [-.368,.368])f.box(w*x,-.081,.052,.052,.228,.096,bronze,M.METAL)
  if(!l)return
- const k=Math.ceil(w*4.028)
+ const k=Math.ceil(w*3.821)
  for(let j=0;j<k;j++){
   const x=w*((j+.5)/k-.5)
-  for(let i=0;i<(l===2?24:10);i++){
-   const q=f.sub(x+R.b(-.068,.071),R.b(.103,.199),R.b(-.048,3.136),.097)
-   leaf(q,R,l,R.b(.147,.291),i%5?R.b(-.179,.24):R.b(.25,.467))
+  const t=f.sub(x,.161,0,.093)
+  if(j%4===1||k===2&&j===0){
+   for(let i=0;i<(l===2?25:12);i++)ribbon(t,R,l)
+   continue
   }
-  if(j%2===0||j===k-1)trail(f.sub(x,.22,0,.088),R,l,Math.ceil((l===2?1:.782)*drop*R.b(.466,1.13)))
+  for(let i=0;i<(l===2?16:9);i++){
+   const q=f.sub(x+R.b(-.067,.062),R.b(.069,.195),R.b(-.045,3.111),.097)
+   const h=i%4?R.b(-.112,.226):R.b(.187,.349)
+   leaf(q,R,l,R.b(.139,.284),h)
+  }
+  if(j%3!==2||j===k-1)trail(f.sub(x,.22,0,.088),R,l,Math.ceil((l===2?1:.782)*drop*R.b(.46,1.166)))
  }
 }
-function neon(text){
- return pic('271 marquee '+text,404,138,(c,w,h)=>{
-  const R=rng(1561)
-  const rear=text==='DRINK'
-  c.fillStyle=rear?'#b88551':'#955632';c.fillRect(0,0,w,h)
-  for(let i=0;i<92;i++){
-   c.fillStyle=i%3?'#70341d':'#aa6440'
-   c.fillRect(R()*w-76,R()*h,R.b(16,167),R.b(.46,1.67))
-  }
-  for(let color of ['#542718','#ff9c3c',rear?'#b22f1a':'#ffdc8f']){
-   const k=color==='#542718'?5:color==='#ff9c3c'?2:0
-   textFit(c,text,w*.5+k,h*.5+k,w*.937,h*.794,'Narrow',893,color,13,rear)
-  }
- })
-}
-export function marquee(p,word){
- const w=word==='EAT'?1.29:1.754,h=.585
- p.box(0,0,0,w+.091,h+.097,.14,0x683c29,M.MAPLE)
- p.front(0,0,.075,w,h,0xdebca1,M.LIT,neon(word))
+// The small arrow is over the kitchen pass, between the square grilles.
+const arrow=()=>pic('271 kitchen arrow',397,152,(c,w,h)=>{
+ const R=rng(1561)
+ c.fillStyle='#d69030';c.fillRect(0,0,w,h)
+ for(let i=0;i<147;i++){
+  c.fillStyle=i%3?'#8b531f48':'#82452383'
+  c.fillRect(R()*w-76,R()*h,R.b(16,167),R.b(.46,1.67))
+ }
+ c.strokeStyle='#5b2c19';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8)
+ for(let [ink,k] of [['#4e2113',5],['#fff1a5',-2],['#bd3316',0]]){
+  textFit(c,'EAT!',w*.5+k,h*.433+k,w*.866,h*.736,'Narrow',893,ink,13,true)
+ }
+ c.fillStyle='#862311'
+ c.fillRect(57,122,293,9);c.beginPath();c.moveTo(33,127);c.lineTo(78,109);c.lineTo(78,142);c.closePath();c.fill()
+})
+export function marquee(p){
+ const w=1.346,h=.546
+ p.box(0,0,0,w+.068,h+.079,.14,0x825439,M.MAPLE)
+ p.front(0,0,.075,w,h,0xf0d49d,M.LIT,arrow())
  for(let s of [-1,1]){
-  p.box(.5*w*s,0,.077,.026,h+.042,.038,brass,M.METAL)
-  p.box(0,.5*h*s,.079,w+.028,.027,.039,brass,M.METAL)
+  p.box(.5*w*s,0,.077,.022,h+.029,.038,brass,M.METAL)
+  p.box(0,.5*h*s,.079,w+.028,.022,.039,brass,M.METAL)
   for(let j=0;j<=10;j++)p.ball((j-5)*w*.095,.487*h*s,.099,.0114,bulb,M.GLOW,.012,.009,5)
- }
-}
-export function wallGarden(f,l,R){
- f.box(0,2.145,-.018,2.332,2.087,.067,0xf2efe7,painted)
- trough(f.sub(-.227,0,0,2.273),1.427,l,R,12)
- trough(f.sub(.296,0,0,1.542),1.209,l,R,7)
- for(let d of [-1,1]){
-  f.box(d*1.167,2.141,.028,.092,2.143,.136,paper,M.STUCCO)
-  f.box(d*1.164,1.113,.044,.159,.103,.173,paper,M.STUCCO)
  }
 }
 export function sconce(f,l){
@@ -206,7 +308,7 @@ export function corbel(f,l){
  // Quarter-cut plaster scroll beneath each spring point. Recesses
  // narrow into the lower roll and the moulding has a dentil return.
  const arr=[[0,.063],[.072,.079],[.152,.119],[.229,.192],[.359,.328],[.502,.407],[.754,.481],[.916,.515]]
- const q=f.sub(0,0,0,3.794)
+ const q=f.sub(0,0,0,4.217)
  for(let j=1;j<arr.length;j++){
   const [y,d]=arr[j-1],[h,e]=arr[j]
   const A=q.p(-.187,y,d),B=q.p(.187,y,d),C=q.p(.187,h,e),D=q.p(-.187,h,e)

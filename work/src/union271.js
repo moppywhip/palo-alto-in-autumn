@@ -3,22 +3,26 @@
 // The raised skylights and the service run follow sections of the 3DEP scan.
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
-import {tables,unoccupied,available,pendants271} from './unionTables.js'
+import {archLine,counter,kitchen,stools,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
 import {tablet} from './display.js'
 import {pass} from './unionPass.js'
-import {backBar,monitor} from './unionBar.js'
-import {painted,chair,slab,cruet,linenRoll,filaments,marquee,trough,wallGarden,sconce,corbel,track} from './unionCraft.js'
-import {bush} from './garden.js'
+import {backBar,cooler,monitor} from './unionBar.js'
+import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track} from './unionCraft.js'
+import {walls,welcome} from './unionEntry.js'
+import {burger,frenchToast} from './localKitchen.js'
+import {lathe} from './tableware.js'
 
 const X=134.93,Z=-11.43,W=7.62,H=7.935,D=30.464,F=.162
 const enamel=0x537284,teal=0x7ea2a0,slate=0x394e61,turquoise=0xbad2d0
 const stucco=0xf7f5eb,fawn=0xe6e1d8,oak=0x9e6034,maple=0xba8352,walnut=0x67442d,coffee=0x48372f
 const brass=0xc49e5d,brushed=0x896340,coal=0x27252a,alabaster=0xfff1d8,glow=0xffbc57
 const life=0xbd3c29,ash=0x8f857b,green=0x39503c,source=0xffdda6
+// Signed material bytes 143 and 144 for the board impressions and oak strips.
+const formwork=-113,parquet=-112
 const frame=(b,y=0)=>new Frame(b,X,Z,0,y)
-export const in271=(x,z)=>Math.abs(x-X)<W*.5&&z<=Z&&z>Z-17.97
+export const in271=(x,z)=>Math.abs(x-X)<W*.5&&z<=Z&&z>Z-kitchen
 const floral=()=>pic('271 relief',142,142,(c,w,h)=>{
  c.save();c.translate(w*.5,h*.5)
  function disk(x,y,r,color){
@@ -130,9 +134,9 @@ function panel(q,w,l,central=false){
   sign(q,0,1.59,.047,.519,.519,stamp(),paper)
   for(let d of [-1,1])for(let j=0;j<2;j++){
    let y=1.064+j*.178
-   q.pipe([-.617,y,.036*d],[-.43,y,.134*d],.024,brass,M.CHROME)
-   q.pipe([-.427,y,.134*d],[.314,y,.134*d],.027,brass,M.CHROME)
-   q.pipe([.311,y,.134*d],[.429,y,.038*d],.024,brass,M.CHROME)
+   q.pipe([-.492,y,.036*d],[-.346,y,.134*d],.024,brass,M.CHROME)
+   q.pipe([-.346,y,.134*d],[.307,y,.134*d],.027,brass,M.CHROME)
+   q.pipe([.307,y,.134*d],[.409,y,.038*d],.024,brass,M.CHROME)
   }
  }
 }
@@ -140,9 +144,9 @@ function frontage(q,l){
  // Three openings to the air, four accordion panes to each side of
  // the central door. This is the lunch arrangement with the door open.
  for(let d of [-1,1]){
-  q.box(d*3.527,1.491,-.172,.612,3.387,.356,stucco,M.STUCCO)
-  q.box(d*3.231,1.483,-.067,.132,3.117,.132,teal,M.PLANK)
-  q.box(d*.782,1.49,-.07,.119,3.04,.196,teal,M.PLANK)
+  q.box(d*3.527,1.491,-.346,.612,3.387,.728,stucco,M.STUCCO)
+  q.box(d*3.231,1.483,-.632,.132,3.117,.132,teal,M.PLANK)
+  q.box(d*.629,1.49,-.638,.129,3.04,.196,teal,M.PLANK)
   q.box(d*3.529,1.409,.092,.49,.822,.158,walnut,M.PLANK)
   q.box(d*3.529,1.401,.172,.444,.769,.017,bronze,M.METAL)
   q.front(d*3.529,1.402,.191,.392,.693,paper,M.SIGN,menu())
@@ -150,13 +154,14 @@ function frontage(q,l){
   q.box(d*3.529,1.774,.209,.408,.018,.067,glow,M.GLOW)
   for(let j=0;j<4;j++){
    let x=d*(3.102-.106*j)
-   panel(q.sub(x,-.303,pi*.5+(j%2?.053:-.053)),.602,l)
+   panel(q.sub(x,-.606,pi*.5+(j%2?.053:-.053)),.629,l)
   }
-  q.box(d*1.987,2.94,-.088,2.414,.135,.161,teal,M.PLANK)
-  q.box(d*1.987,0,-.054,2.414,.017,.124,brushed,M.METAL)
+  q.box(d*1.93,2.94,-.639,2.568,.135,.161,teal,M.PLANK)
+  q.box(d*1.93,0,-.606,2.568,.017,.124,brushed,M.METAL)
  }
- panel(q.sub(.737,-.792,pi*.5),1.457,l,true)
- q.box(0,2.941,-.079,1.583,.152,.203,teal,M.PLANK)
+ // The entrance leaf pivots outwards from the recessed glass line.
+ panel(q.sub(.587,-.062,pi*.5),1.124,l,true)
+ q.box(0,2.941,-.632,1.363,.152,.203,teal,M.PLANK)
  q.box(0,3.057,.319,6.876,.168,.677,coal,M.FABRIC)
  q.box(0,2.987,.689,6.934,.077,.071,iron,M.METAL)
  if(l){
@@ -182,8 +187,8 @@ function frontage(q,l){
 
 
 function fan(q,z,l){
- const f=q.sub(0,z)
- f.pole(0,0,4.071,1.963,.026,coal,M.METAL)
+ const f=q.sub(0,z,0,.404)
+ f.pole(0,0,4.071,1.559,.026,coal,M.METAL)
  f.pole(0,0,4.01,.241,.174,iron,M.METAL,.111,13)
  f.pole(0,0,3.938,.102,.114,bronze,M.METAL,.177,14)
  for(let j=0;j<5;j++){
@@ -197,13 +202,13 @@ function fan(q,z,l){
   }
  }
  if(l){
-  f.pole(0,0,5.966,.063,.127,stucco,M.METAL,.15)
+  f.pole(0,0,5.511,.063,.127,stucco,M.METAL,.15)
   f.pole(0,0,4.02,.051,.185,brushed,M.METAL)
  }
 }
 function rib(q,z,l){
  let v=q.sub(0,z)
- const curve=x=>5.26-.0446*x*x
+ const curve=x=>5.725-.0475*x*x
  // Swept arc of the truss, with a matching plaster return on both faces.
  for(let j=-8;j<8;j++){
   let x=3.598*j/8,u=x+3.598/8
@@ -236,23 +241,24 @@ function rooflight(q,z,l){
   f.b.tri(f.p(w*s,6.702,d*s),f.p(w*s,6.702,-d*s),f.p(w*s,7.191,0),silver,M.METAL)
  }
  f.box(0,7.185,0,w*2+.11,.061,.071,silver,M.METAL)
+ f.box(0,5.94,0,w*2,.019,d*2,0xf0f8fa,M.GLOW)
  f.box(0,5.895,0,w*2,.072,.064,bronze,M.METAL)
  for(let i=-2;i<=2;i++)f.box(w*i/2,5.904,0,.038,.064,2*d,bronze,M.METAL)
 }
 function envelope(b,l){
  const f=frame(b)
- f.box(0,F-.081,-D/2,W,F,D,0xa8815a,M.MAPLE)
- // High, smooth white walls over a pale brick dado.
+ f.box(0,F-.081,-D/2,W,F,D,0xb08665,parquet)
+ // Whitewashed board-formed concrete between the heavy plaster piers.
  for(let s of [-1,1]){
   f.box(s*3.687,3.291,-D/2-.077,.238,6.527,D-.154,fawn,M.STUCCO)
-  f.box(s*3.664,2.814,-9.144,.261,5.364,17.968,0xf7f6ef,painted)
-  f.box(s*3.53,4.534,-9.108,.166,.113,17.991,stucco,M.STUCCO)
-  f.box(s*3.521,.267,-9.122,.086,.178,17.713,walnut,M.PLANK)
+  f.box(s*3.664,2.814,-9.851,.261,5.364,19.402,0xf7f6ef,formwork)
+  f.box(s*3.53,4.534,-9.858,.166,.113,19.431,stucco,M.STUCCO)
+  f.box(s*3.521,.267,-9.832,.086,.178,19.233,walnut,M.PLANK)
   f.box(s*3.686,6.569,-D/2,.263,.138,D,ash,M.STONE)
   f.box(s*3.566,7.062,-.68,.089,1.611,1.268,stucco,M.STUCCO)
  }
  let tail=-.129
- for(let nz of [-9.782,-18.9]){
+ for(let nz of [-6.879,-10.312,-18.699]){
   f.box(0,6.102,(tail+nz+1.146)/2,W-.096,.309,tail-nz-1.146,stucco,M.STUCCO)
   for(let s of [-1,1])f.box(s*2.76,6.102,nz,2.047,.309,2.31,stucco,M.STUCCO)
   rooflight(f,nz,l)
@@ -260,13 +266,13 @@ function envelope(b,l){
  }
  f.box(0,6.102,(tail-D)/2,W-.016,.309,tail+D,stucco,M.STUCCO)
  f.box(0,6.796,-.671,W-.103,1.489,.137,fawn,M.STUCCO)
- f.box(0,3.142,-22.072,W-.235,5.874,.233,stucco,M.STUCCO)
+ f.box(0,3.142,-23.892,W-.235,5.874,.233,stucco,M.STUCCO)
  if(l){
-  for(let z of [-.484,-4.436,-8.029,-11.817,-15.691,-20.604])rib(f,z,l)
-  for(let z of [-2.284,-6.329,-13.743,-17.214])fan(f,z,l)
-  for(let z of [-2.284,-6.329,-9.782,-13.743,-17.214])track(f.sub(0,z),l)
+  for(let d of [.492,...archLine])rib(f,-d,l)
+  for(let z of [-2.422,-5.447,-12.065,-16.367])fan(f,z,l)
+  for(let z of [-2.657,-6.622,-10.312,-12.326,-15.632])track(f.sub(0,z),l)
   for(let s of [-1,1])for(let k=0;k<5;k++){
-   let y=5.88,z=-2.107-k*3.841
+   let y=5.88,z=-2.624-k*4.264
    f.pole(2.711*s,z,y,.103,.167,iron,M.METAL,.177,8)
    f.pole(2.711*s,z,y-.004,.006,.122,alabaster,M.GLOW)
   }
@@ -279,18 +285,6 @@ function envelope(b,l){
 }
 
 
-const board=()=>pic('Local Union easel',212,328,(g,w,h)=>{
- g.fillStyle='#262628';g.fillRect(0,0,w,h)
- const type=(text,y,size,ink='#f3e4bf',width=178)=>textFit(g,text,106,y,width,size,'Serif',639,ink)
- type('LOCAL UNION',27,23)
- type('2   7   1',58,17,'#e19861',78)
- for(let i=0;i<3;i++){
-  let y=77+84*i
-  g.strokeStyle='#b8d8cb';g.lineWidth=2;g.beginPath();g.moveTo(16,y);g.lineTo(196,y);g.stroke()
-  type(['BRUNCH','COCKTAILS','DINNER'][i],y+24,23,'#f7ebd9')
-  type(['Benedicts & scrambles','Bay Area spirits','From the farm'][i],y+56,16,'#a4caae')
- }
-})
 function spritz(f,x,z,y,k){
  f.pole(x,z,y,.014,.043,silver,M.CHROME,.037)
  f.pole(x,z,y+.014,.086,.007,silver,M.CHROME)
@@ -309,31 +303,36 @@ function bottle(f,x,y,z,R,l,k){
  if(l===2&&k%3===0)f.pole(x,z,y+h+r*.89+.043,.04,.019,k%2?bronze:brass,M.METAL,.019,7)
 }
 function bar(f,l){
- const q=f.sub(2.105,-8.881,pi/2)
- q.box(0,.526,.272,10.558,1.047,.594,coffee,M.PLANK)
- q.box(0,1.042,.311,10.757,.11,.914,coal,M.LIMESTONE)
- q.box(0,.98,.703,10.581,.051,.107,brushed,M.METAL)
- q.pipe([-5.19,.184,.761],[5.22,.184,.761],.028,brass,M.CHROME)
- q.box(0,.412,-1.245,10.746,.822,.472,walnut,M.PLANK)
- q.box(0,.851,-1.081,10.796,.068,.691,bronze,M.STONE)
- if(l)for(let i=0;i<23;i++){
-  let x=(i-11)*.447
+ const q=counter(f.b)
+ cooler(f.sub(1.188,-7.809),l)
+ // Rubber mat at the end of the bar and a shallow woven basket of menus.
+ const station=f.sub(1.199,-7.503)
+ station.box(0,.007,.103,1.539,.014,.493,0x26262a,M.FABRIC)
+ if(l===2)for(let i=-26;i<=26;i++)station.box(i*.028,.014,.103,.013,.002,.467,0x36363a,M.MATTE)
+ const basket=station.sub(-.092,0,0,.965)
+ basket.box(0,.048,-.122,.236,.095,.178,0x865835,M.PLANK)
+ for(let j=0;j<7;j++){
+  basket.box(0,.008+j*.014,-.121,.245,.007,.185,0xc8975c,M.PLANK)
+  basket.box(.003*cos(j),.103+j*.007,-.125,.214,.008,.153,0x342f2c,M.PLANK)
+ }
+ q.box(0,.526,.272,9.166,1.047,.594,coffee,M.PLANK)
+ q.box(0,1.042,.311,9.327,.11,.914,coal,M.LIMESTONE)
+ q.box(0,.98,.703,9.232,.051,.107,brushed,M.METAL)
+ q.pipe([-4.52,.184,.761],[4.526,.184,.761],.028,brass,M.CHROME)
+ q.box(0,.412,-1.245,9.728,.822,.558,walnut,M.PLANK)
+ q.box(0,.851,-1.149,9.761,.068,.745,bronze,M.STONE)
+ if(l)for(let i=0;i<21;i++){
+  let x=(i-10)*.447
   q.box(x,.55,.571,.058,.824,.027,oak,M.PLANK)
   if(i%2===0)q.pipe([x,.201,.576],[x,.18,.766],.015,brushed,M.CHROME)
  }
  backBar(q,l)
- for(let j=0;j<12;j++){
-  let p=q.sub(j*.872-4.769,1.112)
-  p.pole(0,0,.019,.563,.036,iron,M.METAL)
-  p.pole(0,0,0,.068,.207,iron,M.METAL,.131)
-  p.pole(0,0,.619,.087,.189,coal,M.FABRIC,.211,11)
-  p.pole(0,0,.571,.048,.178,walnut,M.METAL)
-  if(!l)continue
-  p.pole(0,0,.249,.019,.153,brushed,M.METAL)
-  if(j%3===2)q.box(j*.872-4.769,1.113,.551,.231,.011,.31,fawn,M.FABRIC)
-  else spritz(q,j*.872-4.769,.522,1.102,j)
+ for(let [j,x]of stools.entries()){
+  stool(q.sub(x,1.15),l)
+  if(j%3===2)q.box(x,1.113,.551,.231,.011,.31,fawn,M.FABRIC)
+  else spritz(q,x,.522,1.102,j)
  }
- for(let i of [-4.618,-.534,2.812]){
+ for(let i of [2.422]){
   let p=q.sub(i,-.751)
   p.pipe([0,.878,0],[0,1.463,0],.036,silver,M.CHROME)
   p.pipe([-.389,1.459,0],[.389,1.459,0],.052,silver,M.CHROME)
@@ -344,7 +343,7 @@ function bar(f,l){
  }
  const R=rng(3814)
  for(let j=0;j<17;j++){
-  let p=q.sub(-4.795+.499*j,.096)
+  let p=q.sub(-4.323+.499*j,.096)
   if(!(j%4)){
    p.pole(0,0,1.107,.108,.103,silver,M.METAL,.129)
    if(l)for(let k=0;k<12;k++)p.ball(R.b(-.083,.083),R.b(1.212,1.263),R.b(-.071,.079),.033,k%2?0xe59422:0xc9be48,M.MATTE,.031,.039,5)
@@ -352,108 +351,133 @@ function bar(f,l){
   else if(j%4===1)for(let k=0;k<3;k++)bottle(p,-.126+k*.126,1.098,0,R,l,k)
   else p.pole(0,0,1.108,.201,.064,bronze,M.METAL,.096)
  }
- tablet(f,1.794,-3.931,1.109,l)
+ tablet(f,1.794,-8.356,1.109,l)
 }
 
 
 export function unionGuests(sit,bartend){
- tables(null,null,(p,j,s,d)=>{
+ tables(null,null,(p,j,s,d,lift)=>{
   if(unoccupied(j,s,d))return
-  sit(p,(j*7+3*s+d+19)%16+20,(j+s+2*d+9)%3!==1)
+  sit(p.sub(0,0,0,lift),(j*7+3*s+d+19)%16+20,!lift&&(j+s+2*d+9)%3!==1)
  })
- const f=frame(null,F)
- for(let j of [0,1,4,5,6,9,10]){
-  sit(f.sub(.993,j*.872-13.65,-pi/2+(j%3-.5)*.108,.249),20+(j*3+3)%16)
+ const bar=counter(null)
+ for(let j of [0,2,3,5,7,8,10]){
+  sit(bar.sub(stools[j],1.15,pi+(j%3-.5)*.069,tall),20+(j*3+3)%16)
  }
- for(let [x,z,a,n]of [[2.603,-5.327,2.912,31],[2.668,-10.078,3.372,27],[2.619,-13.314,3.112,25],[.305,-18.431,1.87,47]]){
+ const f=frame(null,F)
+ for(let [x,z,a,n]of [[2.441,-9.601,2.912,31],[2.479,-12.024,3.372,27],[2.471,-15.812,3.112,25],[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
   bartend(f,x,z,a,n)
  }
 }
-function meal(v,j,l){
+// Use the same dishes on the tables within arm’s reach. The kitchen
+// works in millimetres in a dish-local frame. Rotate before converting
+// so that the packed normals are also correct in the static room batch.
+function cover(p,food,angle){
+ const b=p.b,begin=b.vi
+ food(new Frame(b,0,0,p.a+angle),0)
+ for(let i=5*begin;i<b.vi*5;i+=5){
+  const x=b.v[i]*.000874,y=b.v[i+1]*.000874,z=b.v[i+2]*.000874
+  b.v[i]=p.x+x;b.v[i+1]=p.y+y;b.v[i+2]=p.z+z
+  b.v[i+3]=x+.541*y;b.v[i+4]=z+.317*y
+ }
+}
+function brunch(p,j,l){
+ const R=rng(2107+j),n=l===2?17:9
+ lathe(p,[[.003,.001],[.083,.001],[.129,.018],[.128,.022],[.082,.01],[.001,.01]],paper,M.GLAZE,n)
+ if(j%3===2){
+  lathe(p,[[.041,.011],[.078,.081],[.08,.085],[.074,.085],[.067,.067]],fawn,M.GLAZE,n)
+  p.pole(0,0,.067,.006,.07,0xde8225,M.MATTE,.071,n)
+  if(l===2)for(let k=0;k<14;k++){
+   const t=p.sub(0,0,R()*TAU)
+   t.ball(R.b(.003,.053),.074,.005,.008,k%5?0x49732c:paper,M.MATTE,.004,.005,5)
+  }
+ }else{
+  // Toast, softly poached eggs and a little side salad.
+  for(let d of [-1,1]){
+   const u=p.sub(d*.043,.029,R.b(-.37,.23))
+   u.pole(0,0,.011,.017,.041,0x9c4e19,M.MATTE,.043,11)
+   u.ball(0,.032,0,.039,alabaster,M.GLAZE,.014,.034,9)
+   u.ball(-.003,.045,0,.017,0xea981e,M.GLAZE,.008,.018,8)
+   if(l===2)for(let k=0;k<7;k++)u.ball(R.b(-.021,.024),.049,R.b(-.018,.019),.0024,green,M.MATTE,.0017,.0023,4)
+  }
+  for(let k=0;k<(l===2?16:6);k++){
+   let x=R.b(-.071,.071),z=R.b(-.076,-.032)
+   const t=p.sub(x,z,R.b(-2,2),R.b(.023,.04))
+   if(k%5===0)t.ball(0,0,0,.012,0xb63923,M.GLAZE,.013,.017,6)
+   else t.pipe([-.022,-.004,0],[.019,.014,0],.012,k%2?0x6b893f:0x406135,M.MATTE,.004,5)
+  }
+ }
+}
+function meal(tbase,j,l,lift){
+ const v=tbase.sub(0,0,0,lift)
  slab(v,j,l)
  for(let d of [-1,1]){
-  let t=v.sub(0,d*.315)
-  t.pole(0,0,0,.029,.205,iron,M.METAL)
-  t.pole(0,0,.026,.679,.038,iron,M.METAL)
+  let t=v.sub(0,d*.342)
+  t.pole(0,0,-lift,.029,.205,iron,M.METAL)
+  t.pole(0,0,.026-lift,.679+lift,.038,iron,M.METAL)
   if(!l)continue
   for(let s of [-1,1]){
    if(available(j,s,d))continue
-   let p=t.sub(s*.225,0,s*pi/2,.788)
+   let p=t.sub(s*.204,0,s*pi/2+pi,.787)
    if(unoccupied(j,s,d)){
     // Leave the paper band on the linen until the guest arrives.
     linenRoll(p,l)
     continue
    }
-   p.pole(0,0,0,.013,.121,paper,M.STONE,.13,11)
-   p.box(.141,.006,.015,.017,.014,.182,silver,M.CHROME)
-   p.box(-.143,.006,.016,.014,.013,.179,silver,M.CHROME)
-   if((j+s*d)%2)p.box(-.031,.029,.014,.179,.029,.103,alabaster,M.FABRIC)
-   else if(j%3===2){
-    p.pole(0,0,.011,.063,.067,paper,M.STONE,.106,10)
-    p.pole(0,0,.072,.009,.099,0xe48922,M.MATTE)
-    for(let i=0;i<4;i++)p.ball(.059*cos(i),.081,.051*sin(i),.017,green,M.MATTE,.01,.023,4)
-   }else{
-    p.pole(0,0,.013,.045,.09,0x944a16,M.MATTE)
-    p.pole(0,0,.058,.017,.099,0xb3c54c,M.MATTE)
-    p.pole(0,0,.075,.009,.097,life,M.MATTE)
-    p.pole(0,0,.084,.019,.094,0xb57721,M.MATTE)
-    p.ball(0,.095,0,.092,0xdba953,M.MATTE,.047,.094,8)
+   const hasCutlery=!lift&&(j+s+2*d+9)%3!==1
+   // At the broad high-tops and window seats, vary the angle of
+   // dishes and leave room for hands on either side of the setting.
+   if(l===2&&d!==Math.sign(tbase.x-X)&&(j%2||s===-1)){
+    cover(p,hasCutlery||j%4===3?frenchToast:burger,.172*s*d)
+   }else brunch(p,j+s+2*d+17,l)
+   if(!hasCutlery){
+    p.box(.144,.006,.015,.016,.012,.182,silver,M.CHROME)
+    p.box(-.151,.005,.016,.014,.01,.179,silver,M.CHROME)
    }
-   spritz(p,.125,.163,.005,j)
+   spritz(p,.142,-.133,.001,j+s+d+9)
   }
  }
  cruet(v,j,l)
 }
 function dining(q,l){
  if(l){
-  tables(q.b,(p,j)=>meal(p,j,l),(p,j)=>chair(p,l,j))
+  tables(q.b,(p,j,h)=>meal(p,j,l,h),(p,j,s,d,h)=>h?stool(p,l):chair(p,l,j))
   bar(q,l)
  }
  const R=rng(735)
- const left=d=>q.sub(-3.503,-d,-pi/2),right=d=>q.sub(3.503,-d,pi/2)
- // Looking back towards University, plants step up on the left and a
- // wood lintel runs the full width under the five clerestory windows.
- wallGarden(right(1.851),l,R)
- marquee(right(1.714).sub(0,.082,0,3.558),'EAT')
- for(let d of [2.011,4.481])wallGarden(left(d),l,R)
- for(let d of [3.237,5.785,8.745,11.793,14.641,16.941])sconce(left(d).sub(0,.087,0,2.035),l)
- for(let d of [7.251,10.269]){
-  const f=left(d)
-  f.box(0,2.101,.012,2.271,1.783,.119,oak,M.MAPLE)
-  f.front(0,2.115,.079,2.061,1.571,0x98918b,M.CHROME)
-  f.box(0,1.221,.067,2.314,.083,.192,walnut,M.PLANK)
-  for(let s of [-1,1]){
-   f.box(1.092*s,2.102,.079,.027,1.752,.026,maple,M.MAPLE)
-   f.box(0,2.11+s*.829,.079,2.217,.04,.027,maple,M.MAPLE)
-  }
-  if(l)trough(f.sub(d>8?.856:-.881,.047,0,2.971),.539,l,R,9)
- }
- for(let d of [13.173,15.766]){
-  const f=left(d)
-  f.box(0,2.408,.04,2.31,1.592,.169,walnut,M.MAPLE)
-  monitor(f,0,2.393,.212,2.051,l)
-  f.box(0,1.67,.151,2.411,.067,.314,oak,M.MAPLE)
-  if(l===2){
-   f.box(0,3.339,.081,2.392,.077,.194,oak,M.MAPLE)
-   for(let j=0;j<7;j++)bottle(f,(j-3)*.258,3.379,.096,R,1,j)
+ walls(q,l,R)
+ for(let [d,a,z,w] of [[14.351,0,.083,1.642],[16.914,.482,.571,1.63]]){
+  const f=q.sub(-3.482+z,-d,-pi/2+a)
+  f.box(0,2.403,0,w+.187,1.152,.119,walnut,M.MAPLE)
+  monitor(f,0,2.407,.096,w,l,d>15)
+  f.box(0,1.84,.083,w+.187,.057,.297,oak,M.MAPLE)
+  if(l){
+   f.box(0,2.985,.046,w+.21,.067,.151,oak,M.MAPLE)
+   for(let j=0;j<6;j++)bottle(f,(j-2.5)*.244,3.019,.072,R,1,j)
   }
  }
  const entry=q.sub(0,-.599,pi)
  for(let i=0;i<4;i++)entry.box(0,3.092+i*.123,.009,7.104,.123,.192,i%2?oak:walnut,M.MAPLE)
- for(let x of [-2,0,2])trough(entry.sub(x,.093,0,3.576),1.066,l,R,6)
- for(let x of [-2.7,-1.176])for(let d of pendants271){
-  filaments(q.sub(x,-d),l,R)
+ entry.box(0,2.855,.04,.403,.184,.087,iron,M.METAL)
+ sign(entry,0,2.853,.087,.353,.116,'EXIT',0x9bffc1,'Sans',743,5,true)
+ for(let d of pendants271){
+  for(let x of [-2.041,2.041]){
+   if(x>0&&d>8)continue
+   filaments(q.sub(x,-d),l,R)
+  }
  }
+ // Single clear globes strung along the bar side of the room.
+ for(let j=0;j<7;j++){
+  const p=q.sub(1.353,-9.24-1.266*j)
+  const h=2.823+R.b(-.223,.307)
+  p.pole(0,0,h,5.753-h,.007,bronze,M.METAL)
+  p.pole(0,0,h-.093,.119,.043,bronze,M.METAL,.028,8)
+  p.ball(0,h-.151,0,.075,0x2a6d00,78,.086,.075,10)
+  p.ball(0,h-.157,0,.029,0xffc566,M.GLOW,.051,.029,7)
+ }
+ welcome(q,l)
  pass(q,l)
- let p=q.sub(2.921,-1.429)
- p.box(0,.507,0,.893,1.007,.589,coffee,M.PLANK)
- p.box(0,1.033,0,.961,.058,.657,maple,M.MAPLE)
- tablet(p,.171,0,1.061,l)
- p.front(0,.581,.303,.538,.755,paper,M.SIGN,board())
- p.pole(-.291,0,1.062,.169,.097,teal,M.STONE,.129)
- if(l)bush(p,-.291,1.328,0,.161,.149,green,R,1)
 }
-
 
 function lane(q,l){
  const f=q.sub(0,-D,pi)
@@ -495,19 +519,26 @@ function lane(q,l){
 }
 export function unionWalls(g){
  const q=frame(null)
- g.rect(q,0,-23.847,W,13.258,.063)
+ const limit=kitchen-.409
+ g.rect(q,0,-(D+limit)*.5,W,D-limit,.063)
  for(let d of [-1,1]){
-  g.rect(q,3.622*d,-9.211,.567,18.39,.084)
-  g.rect(q,d*3.235,-.228,1.046,.847,.047)
+  g.rect(q,3.622*d,-limit/2,.567,limit,.084)
+  g.rect(q,d*3.235,-.496,1.046,1.126,.047)
  }
- g.rect(q,.774,-.778,.158,1.493,.063)
- g.rect(q,-.783,0,.146,.167,.054)
- g.rect(q,2.911,-1.465,.987,.716,.073)
- g.rect(q,2.286,-8.927,3.09,10.821,.042)
- g.rect(q,3.33,-2.247,.277,2.673,.046)
- tables(null,p=>g.rect(p,0,0,1.688,1.302,.052))
- // Skip the narrow service gaps by the walls.
- g.rect(q,-3.253,-8.904,.548,14.886,.078)
+ g.rect(q,.587,-.061,.184,1.264,.055)
+ g.rect(q,-.63,-.639,.146,.215,.054)
+ // Podium, cart and freestanding sign. Leave the line of the
+ // central aisle clear even with the right door folded back.
+ g.rect(q,1.975,-1.793,2.106,.789,.061)
+ g.rect(q,1.557,-2.704,1.417,1.108,.069)
+ g.rect(q,.801,-2.968,.448,.349,.047)
+ g.rect(q,2.046,-12.823,2.983,9.362,.047)
+ g.rect(q,1.949,-7.815,3.054,.838,.061)
+ tables(null,p=>g.rect(p,0,0,1.688,1.364,.052))
+ // Keep the service gaps behind the diners out of walking routes.
+ g.rect(q,-3.257,-9.148,.604,15.854,.066)
+ g.rect(q,3.244,-4.458,.655,6.781,.066)
+ g.rect(q,-2.801,-17.248,1.307,.699,.064)
 }
 export function union271(b,r,l){
  const f=frame(b),q=frame(b,F)

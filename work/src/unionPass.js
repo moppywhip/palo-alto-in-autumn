@@ -3,7 +3,8 @@
 import {M,pi,TAU,cos,sin,tint,rng} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
 import {bronze,iron,silver,paper} from './millwork.js'
-import {marquee,painted} from './unionCraft.js'
+import {kitchen} from './unionTables.js'
+import {marquee,painted,trough} from './unionCraft.js'
 
 const bone=0xf3efe3,wood=0x5f412e,ash=0x9c7954,cream=0xffda93,soft=0x76716a
 const apron=0x62635d,enameled=-114
@@ -92,7 +93,7 @@ function chalk(f){
  f.front(0,0,.032,.412,.867,paper,M.SIGN,uv)
 }
 export function pass(q,l){
- const p=q.sub(0,-17.561)
+ const p=q.sub(0,-kitchen)
  p.box(0,4.226,-.526,7.35,3.083,.197,bone,M.STUCCO)
  p.box(0,2.573,-.371,7.358,.245,.421,bone,M.STUCCO)
  p.box(0,2.476,-.242,7.448,.074,.192,paper,M.STUCCO)
@@ -102,22 +103,49 @@ export function pass(q,l){
   vent(p.sub(d*1.259,-.393,0,3.582))
   p.box(1.073*d,1.272,-1.462,.178,2.527,2.786,apron,M.METAL)
  }
- marquee(p.sub(.05,-.322,0,3.512),'DRINK')
+ marquee(p.sub(.05,-.322,0,3.512))
  sill(p,l)
  prep(p,l)
- // The left aisle turns behind the pass. A low service cabinet marks
- // the end of the public dining area, before the dark timber jambs.
- p.box(-2.361,1.34,-.954,2.567,2.681,.186,wood,M.PLANK)
- p.box(-2.216,1.142,-.802,1.314,2.272,.106,iron,M.METAL)
- for(let j=0;j<7;j++)p.box(-2.736+.175*j,1.126,-.728,.143,2.22,.042,tint(wood,j%3?.779:.659),M.PLANK)
- p.box(-1.678,.974,-.623,.041,.415,.147,silver,M.CHROME)
- p.box(-2.376,.438,-.103,2.392,.877,.531,wood,M.MAPLE)
- p.box(-2.376,.891,-.077,2.443,.078,.596,bronze,M.METAL)
- for(let i=0;i<=4;i++){
-  let x=-3.298+.463*i
-  p.box(x,.432,.182,.439,.722,.026,0x795036,M.PLANK)
-  p.box(x,.69,.211,.179,.018,.057,silver,M.METAL)
-  if(l)for(let j=0;j<3+i%4;j++)p.pole(x,.013,.939+j*.033,.031,.103,bone,M.GLAZE,.132,11)
+ // Dark timber corridor on the left of the pass, with light spilling
+ // in from the half-glazed service door at the far end.
+ p.box(-2.792,1.328,-1.782,.783,2.656,3.339,wood,M.PLANK)
+ for(let j=0;j<4;j++){
+  const t=p.sub(-1.748,-.18-j*.955)
+  for(let d of [-1,1])t.box(d*.643,1.173,0,.087,2.346,.112,wood,M.MAPLE)
+  t.box(0,2.296,0,1.352,.142,.127,j?wood:ash,M.MAPLE)
+  if(j>0)t.box(0,2.241,-.324,.186,.035,.161,cream,M.GLOW)
+ }
+ const hall=p.sub(-1.753,-3.372)
+ hall.box(0,1.119,0,1.27,2.257,.081,wood,M.MAPLE)
+ hall.front(0,1.33,.048,.782,1.475,0xffe8c7,M.GLOW)
+ hall.box(-.274,.941,.062,.39,.052,.073,silver,M.METAL)
+ const rest=pic('271 round hall plaque',112,112,(c,w,h)=>{
+  c.fillStyle='#1d3b60';c.beginPath();c.arc(w/2,h/2,54,0,TAU);c.fill()
+  c.fillStyle='#fffefa'
+  for(let x of [35,76]){
+   c.beginPath();c.arc(x,27,8,0,TAU);c.fill()
+   c.fillRect(x-8,38,16,30)
+   for(let s of [-1,1]){
+    c.fillRect(x-3+s*5,65,6,21)
+    c.fillRect(x-2.5+s*12,39,5,21)
+   }
+   if(x>50){c.beginPath();c.moveTo(x,36);c.lineTo(x-17,69);c.lineTo(x+17,69);c.fill()}
+  }
+  c.fillRect(55,21,2,69)
+ })
+ p.front(-1.011,2.248,.224,.298,.298,paper,M.SIGN,rest)
+ // Towel shelving turns the corner just before the corridor.
+ const a=p.sub(-2.949,-.016)
+ a.box(0,.476,-.191,1.056,.95,.615,wood,M.MAPLE)
+ a.box(0,.965,-.135,1.108,.069,.727,apron,M.METAL)
+ for(let d of [-1,1]){
+  a.box(.253*d,.474,.126,.461,.703,.047,tint(wood,1.217),M.PLANK)
+  a.box(.269*d,.764,.162,.226,.024,.052,silver,M.CHROME)
+  if(l)for(let i=0;i<6;i++){
+   const r=a.sub(.256*d,.004,.035*sin(i))
+   r.box(0,1.017+i*.032,0,.312,.031,.245,i%3?bone:paper,M.FABRIC)
+   r.box(.067*d,1.017+i*.032,.127,.008,.03,.014,apron,M.FABRIC)
+  }
  }
  const g=p.sub(2.367,.043)
  g.box(0,1.487,0,2.46,2.962,.281,0x93918c,enameled)
@@ -126,5 +154,16 @@ export function pass(q,l){
  for(let j=0;j<13;j++)g.box(-.23+j*.091,1.886,.173,.095,.896,.112,tint(apron,.419+j%4*.063),M.FABRIC)
  g.box(.314,.488,.169,1.199,.984,.069,0x39271b,M.PLANK)
  g.box(.329,1.012,.204,1.333,.063,.206,wood,M.MAPLE)
+ const R=rng(471)
+ if(l){
+  for(let [x,y,w] of [[1.401,2.961,.7],[2.646,2.964,1.113],[-1.056,2.786,.4]])
+   trough(p.sub(x,.002,0,y),w,l,R,5)
+  for(let x of [-.549,.53]){
+   const t=p.sub(x,-.551)
+   t.pole(0,0,1.805,.523,.011,bronze,M.METAL)
+   t.pole(0,0,1.596,.217,.126,bronze,M.CHROME,.04,16)
+   t.pole(0,0,1.592,.012,.112,cream,M.GLOW,.112,12)
+  }
+ }
  chalk(g.sub(-.765,.216,0,1.431))
 }

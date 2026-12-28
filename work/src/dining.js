@@ -21,6 +21,7 @@ export function nearbyTable(p){
   // The middle of the University Avenue aisle runs parallel to
   // several tables. Leave time to read the prompt on a normal walk.
   const union=seat.venue===1
+  if(union&&p.z> -12.612)continue
   if(abs(dx)>(union?1.53:1.18)||abs(dz)>1.18)continue
   const d=dx*dx*(union?.589:1)+dz*dz
   if(d>=best||hypot(p.x-seat.x,p.z-seat.z)>(union?2.584:2.176))continue
@@ -45,8 +46,8 @@ function focus(v,item,seconds){
 // some of the dining-room sound while retaining the outside ambience.
 export function diningGain(p){
  const {x,z}=p
- if(x>130.9&&x<138.9&&z> -29.4&&z< -8.1){
-  const doors=smooth(-8.1,-14.62,z)*smooth(-29.4,-28.2,z)
+ if(x>130.9&&x<138.9&&z> -31.065&&z< -8.1){
+  const doors=smooth(-8.1,-13.134,z)*smooth(-31.065,-29.653,z)
   return doors*smooth(3.97,3.126,abs(x-134.93))
  }
  if(x> -364&&x< -310&&z>703&&z<759){

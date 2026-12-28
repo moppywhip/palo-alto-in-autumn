@@ -4,7 +4,8 @@ import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
-import {union271} from '../src/union271.js'
+import {union271,unionGuests} from '../src/union271.js'
+import {settings,unionTables,tables,archLine,counter,kitchen,tall,room,stools} from '../src/unionTables.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data,null),g=world.nav
@@ -12,11 +13,57 @@ const w=new Walker(world)
 const b=new Batch(10000),r=data.b.find(k=>k[0]===59643)
 setPrinter(()=>[0,0,1,1])
 union271(b,r,2)
+const center=room(null)
+const playable=unionTables(null),patrons=[]
+unionGuests(p=>patrons.push(p),()=>{})
+const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.001
+const bases=[]
+tables(null,(p,j,lift)=>bases.push({p,lift}),null)
+assert.equal(bases.length,settings.length)
+assert.equal(playable.filter(t=>t.top>.68).length,3)
+assert.equal(playable.filter(t=>t.chair.x>center.x).length,2)
+assert.equal(stools.length,11)
+for(const [i,k] of stools.entries()){
+ const p=counter(null).sub(k,1.15)
+ const d=center.z-p.z
+ assert(d>archLine[1]-.5&&d<archLine[3])
+ assert(p.x>center.x+.73&&p.x<center.x+1.09)
+ assert(g.inside(p.x,p.z)||g.occupied(p.x,p.z,.163))
+ if(i)assert(Math.abs(stools[i-1]-k)>.64)
+}
+for(const {p,lift} of bases){
+ const d=center.z-p.z
+ if(d>archLine[1])assert(p.x<center.x&&lift===tall)
+ if(p.x>center.x)assert(d>3&&d<archLine[1])
+}
+let usable=0
+tables(null,null,(p,j,s,d,lift)=>{
+ const t=playable.find(t=>near(t.chair,p)),busy=patrons.filter(q=>near(p,q))
+ assert(busy.length<=1)
+ if(!t)return
+ assert(!busy.length)
+ assert(Math.abs(t.top-lift-.464)<.0001)
+ assert.equal(t.foot,lift?.233:0)
+ assert.equal(t.rail,lift?.219:0)
+ assert(near(p.sub(0,.388),t.plate))
+ assert(Math.abs(t.plate.y-p.y-.7865-lift)<.0001)
+ const [x,z]=t.approach
+ assert(Math.abs(x-center.x)<.16&&Math.abs(z-p.z)<.01)
+ assert(!g.occupied(x,z,.317)&&!g.inside(x,z))
+ usable++
+})
+assert.equal(usable,7)
+// Walk all the way up the center aisle, out past the podium and
+// through the outward-swinging leaf. The bar rail must stay clear.
+for(let d=-1;d<kitchen-.83;d+=.021){
+ const z=center.z-d
+ assert(!g.occupied(center.x,z,.342)&&!g.inside(center.x,z),'aisle at '+d)
+}
 let samples=0,failed=[],blocked=[]
 const tested=new Set()
 for(let j=0;j<b.vi;j++){
  let i=j*5,x=b.v[i],y=b.v[i+1],z=b.v[i+2]
- if(y<.298||y>1.984||z>-11.43||z< -29.4)continue
+ if(y<.298||y>1.984||z>-11.43||z<center.z-kitchen)continue
  // If a solid is tall enough to obstruct the walk, no part of its
  // waist-high section should fall outside a modeled collision volume.
  let k=Math.round(50*x)*10000+Math.round(50*z)
@@ -24,7 +71,7 @@ for(let j=0;j<b.vi;j++){
  tested.add(k)
 }
 if(blocked.length)console.log('Vertices outside colliders',blocked.length,blocked.slice(0,3),blocked.slice(-2))
-for(let [id,X,W,D] of [[4,131.12,7.62,17.97]]){
+for(let [id,X,W,D] of [[4,131.12,7.62,kitchen]]){
  for(let i=0;i<W*5;i++)for(let j=0;j<D*5;j++){
   let x=X+i/5,z=-11.43-j/5
   if(g.inside(x,z)||g.occupied(x,z,.287))continue
@@ -43,7 +90,7 @@ console.log(samples,'dining room starts,',failed.length,'failed exits')
 if(failed.length)console.log(failed.slice(0,5))
 assert.equal(failed.length,0)
 assert.equal(blocked.length,0)
-for(let [x,z,place] of [[134.93,-14.813],[133.734,-18.514],[135.132,-25.98],[135.623,-27.305],[136.6,-14.103],[133.16,-12.383]].map(p=>[...p,'Local Union 271'])){
+for(let [x,z,place] of [[134.93,-14.813],[134.936,-18.514],[135.032,-25.98],[134.967,-27.305],[136.6,-29.843],[133.16,-12.383]].map(p=>[...p,'Local Union 271'])){
  w.go({x,z,a:1.31,b:.011})
  assert.equal(w.place,place)
  assert(w.guide(8),'route from '+[x,z])
@@ -55,4 +102,3 @@ for(let [x,z,place] of [[134.93,-14.813],[133.734,-18.514],[135.132,-25.98],[135
  assert(w.trail.finished)
  console.log('to Paly from',place,x,z,Math.round(w.trail.total),'m')
 }
-

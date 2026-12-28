@@ -984,8 +984,12 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    base*=(1.f-(buff?.353f:.201f)*max(line.x,line.y))*
          (1.f+tone*(buff?.042f:.017f)*(1.f-smoothstep(.18f,.83f,length(deriv))));
   }
- }else if(m==80){
+ }else if(m==80||m==144){
   float2 wood=float2(p.x+p.y*.13f,p.z+p.y*.4f);
+  if(m==144){
+   if(n.y>.96f)wood=stripOak(p,base,n);
+   m=80;
+  }
   // Install maple along the room's own axis. Board widths are in metres.
   if(i.uv.y>=99.f&&i.uv.y<150.f&&n.y>.976f&&p.x< -140.f&&p.z>480.f){
    float2 q=(i.uv-float2(0,100))*float2(5.826f,.54f);
@@ -1080,6 +1084,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  if(m==139)walnutSurface(p,base,n);
  if(m==142&&abs(n.y)<.17f)subwayTile(p,base,n);
  if(m==140&&abs(n.y)<.15f)paintedBrick(p,base,n);
+ if(m==143&&abs(n.y)<.15f)castConcrete(p,base,n);
  if(m==141){
   float2 q=float2(p.x+p.y*.43f,p.z+p.y);
   float amount=1.f-smoothstep(.00042f,.004f,length(fwidth(q)));

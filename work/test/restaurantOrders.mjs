@@ -85,7 +85,7 @@ for(const q of diningSeats){
  const dx=plate.x-q.x,dz=plate.z-q.z
  assert(Math.hypot(dx,dz)>.35&&Math.hypot(dx,dz)<.52)
  assert(Math.abs(dx*q.v-dz*q.u)<1e-8&&dx*q.u+dz*q.v>.35)
- assert(plate.y-q.base>.73&&plate.y-q.base<.8)
+ assert(plate.y-q.base-q.raise>.73&&plate.y-q.base-q.raise<.8)
  assert(!service.order(v,0)&&!service.order(v,3))
  for(const choice of [1,2]){
   const key=150+(venue-1)*2+choice-1
@@ -162,7 +162,8 @@ for(const q of diningSeats){
  w.go(index('theatre'));step()
  assert(!service.bill&&!view().length&&diningGain(p)===0)
 }
-assert.equal(byId.size,10)
+assert.equal([...byId].filter(id=>id.startsWith('271-')).length,7)
+assert.equal(byId.size,12)
 let faces=0
 for(const key of mealKeys)for(let l=0;l<=2;l++){
  const b=mealMesh(key,l)

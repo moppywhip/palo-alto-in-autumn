@@ -269,6 +269,45 @@ inline void paintedBrick(float3 p,thread float3 &base,thread float3 &n){
 }
 
 
+// Whitewash on the imprints of full-length forms. Occasional exposed
+// aggregate along a horizontal joint is much coarser than the grain.
+inline void castConcrete(float3 p,thread float3 &base,thread float3 &n){
+ float3 side=float3(n.z,0,-n.x);
+ float2 q=float2(dot(side,p),p.y-.161f);
+ float fw=max(.0001f,length(fwidth(q)));
+ float detail=1.f-smoothstep(.004f,.035f,fw);
+ float grain=noise(q*128.f)-.5f,chip=noise(q*215.f)-.5f;
+ float grit=noise(q*float2(7.91f,48.f))-.5f;
+ float y=q.y+.006f*grain+.003f*chip+.004f*grit;
+ float e=fract(y/.286f)-.5f;
+ float d=(.5f-abs(e))*.286f;
+ float joint=1.f-smoothstep(.0001f,.0049f+fw*.53f,d);
+ float rise=(1.f-smoothstep(.002f,.018f+fw,d))*sign(e);
+ float pore=smoothstep(.338f,.487f,chip)*(.13f+abs(rise)*.289f);
+ base*=1.f+.039f*(hash(float2(.471f,floor(y/.286f)))-.5f)+.049f*(noise(q*4.f)-.5f)
+       +detail*(grain*.143f+grit*.068f+chip*.061f-.146f*joint-pore);
+ n=normalize(n+detail*(side*(.136f*chip)+float3(0,.188f*grain+rise*(.207f+chip*.253f),0)));
+}
+
+// Short, staggered oak strips laid across the dining room. Use metre
+// distances, filtering the narrow bevel at grazing angles.
+inline float2 stripOak(float3 p,thread float3 &base,thread float3 &n){
+ float2 q=p.zx;
+ float2 fw=max(float2(.00001f),fwidth(q));
+ float row=floor(q.x/.151f);
+ float span=1.116f+.718f*hash(float2(.1f,row));
+ float2 uv=float2(q.x/.151f,q.y/span+hash(float2(row,.21f))*.901f);
+ float2 m=fract(uv)-.5f;
+ float2 dist=(.5f-abs(m))*float2(.151f,span);
+ float2 edge=(1.f-smoothstep(float2(.0005f),.00194f+fw*.48f,dist))*min(1.f,.0049f/fw);
+ float2 bevel=(1.f-smoothstep(float2(.0003f),.00363f+fw*.5f,dist))*min(1.f,.0048f/fw);
+ float variation=(hash(floor(uv))-.5f)*(1.f-smoothstep(.031f,.22f,fw.x));
+ float dim=1.f-.397f*max(edge.x,edge.y);
+ base*=dim*(1.f+float3(.212f,.298f,.37f)*variation);
+ n=normalize(n+float3(sign(m.y)*bevel.y,0,sign(m.x)*bevel.x)*.136f);
+ return q+variation*1.11f;
+}
+
 inline void subwayTile(float3 p,thread float3 &base,thread float3 &n){
  float3 axis=float3(n.z,0,-n.x);
  float2 q=float2(dot(p,axis)+.033f,p.y-.016f)/float2(.224f,.091f);

@@ -283,7 +283,7 @@ export class Follow{
   pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
         head:rest?.57*sin(head):clamp(head,-.83,.83)*.433*this.motion,pitch:p.b},
-       rest?{foot:0,raise:rest.raise,side:rest.side,table:rest.table,base:rest.base,
+       rest?{foot:rest.table?.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)

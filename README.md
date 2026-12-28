@@ -54,7 +54,9 @@ To visit **The Willows Market**, follow Middlefield over San Francisquito Creek 
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
-For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Walk straight in past the host stand. When you see a seat prompt, press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
+For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Walk in past the host stand. You can sit by the front windows, beside the wall planters or at a high-top across from the bar. When you see a seat prompt, press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
+
+Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union and Wildseed.
 
 At either restaurant, a server brings your order to your seat. Once the plate is down, press **E** for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.
 

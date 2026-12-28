@@ -23,7 +23,7 @@ export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
 export function handoff(q,b){
  const t=b.t,f=q.table.plate,away=smooth(2.11,awayAt,t)
  if(t>=awayAt)return {position:[f.x,f.y,f.z,f.a]}
- const [s,x,z,turn,path,length,angle]=run[q.table.id]||[-q.side,.72,.137,.096,.073,.831,.096]
+ const [s,x,z,turn,path,length,angle]=run[q.table.id]||[-q.side,.867,.12,.116,pi/2,.823,.185]
  const stride=1.064
  const stop=smooth(.018,1.123,t)
  const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.812,2.423,t))
@@ -33,7 +33,7 @@ export function handoff(q,b){
  const ax=x+cos(path)*distance,az=z+sin(path)*distance
  const root=f.p(s*ax,0,az)
  const long=path>1.4
- const u=1-smooth(.789,1.726,t)
+ const u=1-smooth(q.venue===1?.645:.789,1.726,t)
  const early=1-smooth(.12,.83,t)
  const sideX=long?x-(q.table.id==='shibori'?.15:.118)+.14*early:.233
  const sideZ=long?z-.51:-.024

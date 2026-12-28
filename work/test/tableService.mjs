@@ -1,5 +1,5 @@
 // Check skeleton endpoints in world space while walking, leaning in with
-// a plate and withdrawing from each of the ten accessible chairs.
+// a plate and withdrawing from each of the accessible chairs.
 import assert from 'node:assert/strict'
 import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
