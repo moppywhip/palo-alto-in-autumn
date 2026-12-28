@@ -2,6 +2,7 @@
 // The public suite number and doorway are independent of the lease outline.
 // Corners can have display windows on a second elevation.
 import {village} from './villagePlan.js'
+import {boichik,manresa} from './bakeryPlan.js'
 import {wildseed} from './wildPlan.js'
 import {gotts} from './villageRoadsidePlan.js'
 import {runs} from './villageRoofs.js'
@@ -108,12 +109,12 @@ row(13,17.19,[
  [26.1,'The Penny|ICE CREAMERY','penny',white,0xf1cdcd,0x623c38,'W',2,null],
  [33.21,'BOBA GUYS','boba',black,white,black,'H',5,.191],
  [56.5,'CVS pharmacy','cvs',0x504e4a,white,0xc31524,'H',-2,-.137],
- [64.3,'BOICHIK|BAGELS','bagel',0x3a4741,white,0x30596b,'B',7,.161],
+ [64.3,'BOICHIK|BAGELS','bagel',0x3a4741,white,0x30596b,'B',7,boichik.offset/7.8],
  [80.54,'WILDSEED','wild',0x136865,white,0xa06939,'L',5,wildseed.offset/(wildseed.hi-wildseed.lo)]
 ])
 row(14,171.56,[
  [190,'WILDSEED','wild',0x136865,white,0xa06939,'L',5,null],
- [198.6,'MANRESA BREAD','bread',black,white,black,'C',7,-.125],
+ [198.6,'MANRESA BREAD','bread',black,white,black,'C',7,manresa.offset/8.6],
  [207.9,'HUDSON GRACE','home',black,black,white,'S',9,0],
  [227.89,'telefèric|BARCELONA','tapas',iron,white,0xa12921,'L',-1,-.112]
 ])

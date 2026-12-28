@@ -8,6 +8,7 @@ import {runs} from './villageRoofs.js'
 import {sign,pic,textFit} from './atlas.js'
 import {pots,tuft,greens} from './garden.js'
 import {chair} from './props.js'
+import {pastryWalk,pastryGuests} from './bakeryStreet.js'
 import {bookCart} from './villageBooks.js'
 
 const iron=0x302d27,wheat=0xe1bd75,linen=0xf5edd9,red=0xb33822,wood=0x955834,teal=0x22483a
@@ -34,7 +35,6 @@ const cafes=[
  ['huhu',6,[],[51.941]],
  ['penny',13,[2.73,4.84],[2.109,6.179]],
  ['boba',13,[],[10.536,14.841]],
- ['bread',14,[23.812,25.974],[18.082,22.169,26.208]],
  ['tapas',14,[37.873,40.118,49.27,51.54,53.58],[38.291,42.337,46.363,50.472,54.111]],
  ['horse',16,[3.62,7.611,11.608,14.91,19.454,24.163],[2.255,6.833,11.371,15.921,20.481,25.035]],
  ['roast',17,[],[2.046,6.315,10.63,14.807]],
@@ -70,12 +70,12 @@ const bookCarts=[37.951,40.002,42.031,46.69,48.347]
 for(let u of bookCarts)accessory(6,u,.28,'books',0,.716)
 for(let [k,u,label,a] of [
  [9,67.426,'Pâtisserie',.579],[7,6.54,'Coffee',-.785],[6,53.966,'Lunch',.963],
- [13,43.739,'Bagels',-.647],[13,12.174,'Boba',.812],[6,36.412,'Books',-.393],
+ [13,12.174,'Boba',.812],[6,36.412,'Books',-.393],
  [5,29.778,'Pizza',.693],[0,13.929,'Barber',.497],[0,38.336,'Poké',.634],
  [4,9.521,'Tacos',-.642],[14,43.357,'Tapas',.848],[17,12.623,'Sushi',-.736]
 ])accessory(k,u,.529,'menu:'+label,a,.392)
 for(let v of units){
- if(!v.text||v.d<2.94||v.scene==='gotts'||v.scene==='wild')continue
+ if(!v.text||v.d<2.94||v.scene==='gotts'||v.scene==='wild'||v.scene==='bagel'||v.scene==='bread')continue
  for(let j of [-1,1]){
   let t=v.at+j*(v.w/2-guest.b(.387,.824))
   if(t<.57||t>runs[v.run][3]-.55)continue
@@ -154,7 +154,7 @@ function terrace(b,t,l){
   else chair(point,l,americana?red:peet?0x40382c:0xa1794d,iron)
   if(!model||!l)continue
   let x=j?-.219:.219
-  if(french||peet||style==='bread')cup(f,x,.018,french?paperColor:0xe6d8bd,l)
+  if(french||peet)cup(f,x,.018,french?paperColor:0xe6d8bd,l)
   else{
    f.pole(x,.014,.769,.016,.114,linen,M.STONE,.131,11)
    f.ball(x,.801,.013,.089,i%3?0xb7822a:0x76823d,M.MATTE,.036,.091,7)
@@ -204,6 +204,7 @@ function detail(b,{q,kind,u},l){
 }
 export function marketLife(world,insert){
  const g=world.nav
+ pastryWalk(g,insert)
  for(let t of tables){
   let q=t.q
   insert(q.x,q.z,terrace,t,1.24)
@@ -217,6 +218,7 @@ export function marketLife(world,insert){
  }
 }
 export function marketPatrons(dine,visit){
+ pastryGuests(dine)
  for(let t of tables)for(let {seat,model} of t.seats)if(model)dine(seat,model)
  for(let {q,k}of lookers)visit(q,k)
 }

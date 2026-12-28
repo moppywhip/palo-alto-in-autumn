@@ -3,6 +3,7 @@
 import {onWall} from './villageSuitePlan.js'
 import {gotts,endPaper,screenLine} from './villageRoadsidePlan.js'
 import {roadsideCover,arcadePosts} from './villageRoadsideRoof.js'
+import {openTimbers,bakeryPost} from './bakeryStreet.js'
 import {upperStore,pharmacySetup} from './villagePharmacy.js'
 import {encinaPlacement,shopReturn} from './villageEnds.js'
 import {designApproach,designWall,designScreen} from './villageDesign.js'
@@ -130,9 +131,20 @@ function clayCap(q,L,R,z,y,s,h,l,weather=0){
  }
  if(l===2)for(let k=.362;k<s;k+=.374)q.box((L+R)/2,y+h*k/s+.014,z-k,R-L,.047,.038,tint(clay,.717),M.TILE,31)
 }
-function covered(b,k,l){
- const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
+function covered(b,k,l,range=null){
+ const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=range||plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
  const r=rng(x*211+z),y=t+extra[k],s=d+.315,h=y-.293
+ if(k===14&&!range){
+  // A narrow region of broken laser returns above the shop entrance
+  // corresponds to the open pergola, between two runs of tile.
+  const A=196.763-x,B=202.914-x,t=s-.052
+  covered(b,k,l,[left,A-L,true])
+  covered(b,k,l,[-B,right])
+  clayCap(q,A,B,.052,y+t*H/S,S-t,H*(S-t)/S,l)
+  rake(q,A,s,y,s-S,y+H)
+  openTimbers(q,A,B,d,y,l)
+  return
+ }
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
@@ -182,6 +194,7 @@ function covered(b,k,l){
    let n=ceil(w/.379)
    for(let j=0;j<n;j++){
     let p=(j+.18)*w/n-left
+    if(k===14&&p>18.44&&p<25.21||k===13&&p>39.31&&p<47.11)continue
     q.box(p,y-.096,s+.027,.032,.063,.04,0x403633,M.METAL)
     q.ball(p,y-.134,s+.034,.029,0xffe2ad,M.GLOW,.045,.028,4)
    }
@@ -190,6 +203,12 @@ function covered(b,k,l){
  for(let j=0;j<=N;j++){
   if(gap(k,j))continue
   const T=joint(L,j,N),plain=kind===0&&j%3!==1,post=plain?.336:.207,base=plain?0xcab69c:beam
+  // Draw all the posts of a split arcade on the first call.
+  if(range&&!range[2])continue
+  if(k===13&&j===10||k===14&&j>=5&&j<=7){
+   bakeryPost(q.sub(T,d),l,h,k===13,k===14&&j===6)
+   continue
+  }
   q.box(T,(h+.147)*.5,d,post,h-.147,plain?.36:.218,base,plain?M.STUCCO:M.PLANK,15)
   if(!l)continue
   q.box(T,.465,d,post+.021,.396,.407,tint(base,.72),plain?M.CONCRETE:M.METAL,31)

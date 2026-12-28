@@ -11,6 +11,8 @@ import {lagreeStock} from './villageLagree.js'
 import {chaseStock} from './villageBank.js'
 import {kohlerStock} from './villageBath.js'
 import {surStock} from './villageKitchen.js'
+import {boichikRoom} from './boichik.js'
+import {manresaRoom} from './manresa.js'
 import {wildRoom} from './wildseed.js'
 import {roadsideRoom} from './villageRoadside.js'
 import {paperStock} from './villagePaper.js'
@@ -29,7 +31,7 @@ const paper=0xf3eee4,copper=0xbc8750,chalk=0xfff4d8,bronze=0x584a3d,silver=0xa7a
  iron=0x34312e,brass=0xcb9e4e,sage=0x658c77,crimson=0xbe3628,butter=0xdca366,navy=0x223441
 const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0xe3d4c0,0xa95949,0xc58d7b]
 export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
-const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','bagel','penny','swiss','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
+const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','penny','swiss','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
 export function pendant(q,x,z,h,r,c,l){
  q.pole(x,z,h,2.744-h,.008,bronze,M.METAL,.009,5)
@@ -133,16 +135,13 @@ export function shopHome(q,v,w,r,l){
 const woodColor=0x885832
 
 
-const deli=['cake','bagel','douce','swiss','bread','penny']
+const deli=['cake','douce','swiss','penny']
 const coffee=['peet','juice','boba','penny','bowl']
 // Trays and glazed cases are visible from both directions down the arcade.
 function sandwich(f,x,z,y,i,scene,l){
  const cup=scene==='cake'||scene==='douce'&&i%3===1
  const color=scene==='swiss'?0x673a27:scene==='penny'?swatches[i%6]:i%4===2?0x97572b:0xd99747
- if(scene==='bagel'){
-  f.pole(x,z,y,.041,.083,color,M.PLANK,.064,8)
-  f.pole(x,z,y+.041,.004,.017,walnut,M.PLANK,.013,7)
- }else if(cup){
+ if(cup){
   f.pole(x,z,y,.075,.052,color,M.MATTE,.073,8)
   f.ball(x,y+.079,z,.072,i%2?0xf3b9b8:chalk,M.MATTE,.044,.072,6)
   if(l===2)f.ball(x+.01,y+.117,z,.016,crimson,M.MATTE,.022,.016,5)
@@ -253,6 +252,8 @@ export function arrangeGoods(f,v,l){
  if(s==='kitchen')return surStock(f,l)
  if(s==='gift')return paperStock(f,l)
  if(s==='gotts')return roadsideRoom(f.b,l)
+ if(s==='bagel')return boichikRoom(f,v,l)
+ if(s==='bread')return manresaRoom(f,v,l)
  if(s==='wild')return wildRoom(f.b,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)

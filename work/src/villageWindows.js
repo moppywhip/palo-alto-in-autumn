@@ -165,7 +165,7 @@ function display(f,v,a,b,l){
 function shop(b,v,l){
  const {q,w,trim,entry:t,scene,unit}=v
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
- if(scene==='wild')return arrangeGoods(f,v,l)
+ if(scene==='wild'||scene==='bagel'||scene==='bread')return arrangeGoods(f,v,l)
  if(scene==='gotts'){
   roadsideFront(b,l)
   return arrangeGoods(f,v,l)
@@ -175,7 +175,7 @@ function shop(b,v,l){
  f.box(0,2.67,-.061,w-.009,.522,.346,trim,M.PLANK,15)
  f.box(0,2.437,.076,w,.086,.136,tint(trim,1.091),M.PLANK)
  for(let s of [-1,1]){
-  f.box((w*.5-.048)*s,1.303,0,.107,2.606,.253,0x846d59,M.PLANK,31)
+  f.box((w*.5-.048)*s,1.303,0,v.run===14?.094:.107,2.606,.253,0x846d59,M.PLANK,31)
   if(l)f.box((w*.5-.086)*s,1.096,.097,.037,2.183,.101,trim,M.PLANK)
  }
  if(scene==='box'||scene==='cvs'){
@@ -234,6 +234,15 @@ function shop(b,v,l){
 export function villageWindows(world,insert){
  for(let v of units){
   // Each corner restaurant uses one room across both elevations.
+  if(v.scene==='bagel'||v.scene==='bread'){
+   const p=v.q.sub(0,-5.305)
+   insert(p.x,p.z,shop,v,18.1)
+   for(let z of [-1.819,-5.269]){
+    const p=v.q.sub(0,z)
+    world.light.add(p.x,p.z,4.629,.436)
+   }
+   continue
+  }
   if(v.scene==='wild'){
    if(v.run===14)continue
    const p=v.q.sub(0,-7.8)
