@@ -45,13 +45,13 @@ export class Follow{
  }
  solve(dt,enabled){
   this.motionStep(dt)
-  const w=this.w,nav=w.g,p=w.p,cam=this.camera
+  const w=this.w,p=w.p,nav=p.terrace?w.g.terrace:w.g,cam=this.camera
   if(!enabled){
    this.active=false;this.fresh=true;this.previous=null;this.visibility=0
    Object.assign(cam,p);return cam
   }
   this.active=true
-  const indoors=roomAt(p.x,p.z)>=0
+  const indoors=p.terrace||roomAt(p.x,p.z)>=0
   const angle=clamp(p.b-.241,-1.135,.99)
   const ride=w.bike,packed=indoors||!!p.cut
   // Keep the line to the walker beneath the tiled arcade as the camera
@@ -148,7 +148,7 @@ export class Follow{
    data[i+9]=smooth(.267,.682,d)
   }
   const cA=cos(this.yaw),sA=sin(this.yaw)
-  const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut})-this.ground,-.107,.18)
+  const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace})-this.ground,-.107,.18)
   pose(c.joints,start,w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,head:clamp(delta(p.a-this.yaw),-.83,.83)*.433*this.motion,pitch:p.b})
   const old=this.previous?.key===this.key?this.previous:null

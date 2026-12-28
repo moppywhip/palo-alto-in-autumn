@@ -39,7 +39,9 @@ A little farther along, look for seven carved shields above **O2 Valley**, then 
 
 The next three shops share the iron balcony. Look for the suit in the window at **Elite Cleaners & Tailors**, the pink coat and little shoes at **G.V.**, and the microscope on the workbench at **CaliPhonia**.
 
-Before the hotel, stop for a look at the pressing station at **Elite Cleaners & Tailors**, the shoes climbing the wall at **G.V.** and the repair bench at **CaliPhonia**. Enter **Graduate Palo Alto** at 488 University under the lighted canopy. Turn right in the lobby for the reading room, or continue past the stair to **Lou & Herbert’s** and the café fireplace. You can come out on Cowper.
+Enter **Graduate Palo Alto** at 488 University under the lighted canopy. Turn right in the lobby for the reading room, or continue past the stair to **Lou & Herbert’s** and the café fireplace. You can come out on Cowper.
+
+For **President’s Terrace**, step into the open elevator on the west side of the hotel lobby. It goes straight to the seventh floor. Turn right through the double doors, then left for the bar. Try **T** at the outdoor fireplace to see downtown at dusk. Walk back into the elevator to return to the lobby. Only the two public floors are open in the game.
 
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
 
@@ -53,9 +55,11 @@ At Town & Country, enter **Sur La Table** and follow the middle aisle to the gla
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 
-At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
+Facing 225 Lincoln, turn left toward Emerson. Turn right on Emerson to see the blue shingled house at 1085, the diamond attic windows at 1035 and the raised beds at 1027. Across the street, look under the arched porch of the bungalow at 1040 for the swing.
 
-Facing the house, turn left toward Emerson. Turn left again and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
+For the south side of Lincoln, return to 225 and head toward Emerson. Turn left and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
+
+At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
 
 To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 

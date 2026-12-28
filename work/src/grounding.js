@@ -41,6 +41,8 @@ import {circleSouthWalls} from './universityCircle.js'
 import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
 import {diningWalls} from './university473Plan.js'
+import {roofNav} from './presidentRoofPlan.js'
+import {carName,terraceName,upperY} from './graduateLift.js'
 import {hotelWalls} from './graduatePlan.js'
 import {wallsShops} from './university468Plan.js'
 import {wallsPair} from './university460Plan.js'
@@ -114,6 +116,7 @@ export function prepareGround(data){
 
 export class Grounds{
  constructor(data,prepared=false){
+  this.terrace=roofNav(Grounds.prototype)
   this.stream=data.channel?new Channel(data.channel):null
   if(!prepared)prepareGround(data)
   this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
@@ -353,6 +356,8 @@ export class Grounds{
   return heights[this.skin(x,z)]
  }
  floor(p){
+  if(p.lift)return p.lift.y
+  if(p.terrace)return upperY
   if(p.z< -456&&this.stream){
    const a=p.bridge
    if(a){
@@ -384,6 +389,8 @@ export class Grounds{
   return this.height(p.x,p.z)
  }
  here(p){
+  if(p.lift)return carName
+  if(p.terrace)return terraceName
   const {x,z}=p
   if(z< -456&&this.stream){
    let title=this.stream.here(p)
@@ -453,6 +460,7 @@ export class Grounds{
   return false
  }
  shift(p,dx,dz,radius=walker){
+  if(p.terrace&&this.terrace)return this.terrace.shift(p,dx,dz,radius)
   let x=p.x+dx,z=p.z+dz
   const [left,top,right,bottom]=limits
   x=clamp(x,left,right);z=clamp(z,top,bottom)

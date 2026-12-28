@@ -1,3 +1,5 @@
+import {liftActors,liftKeys} from './graduateLift.js'
+import {liftMesh} from './graduateCab.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
 import {circleY} from './stationCircle.js'
 import {palmLateral,driveAxis} from './palmDrive.js'
@@ -351,7 +353,7 @@ export class StreetLife{
  constructor(world){
   this.world=world;this.list=arrangeParked(world).concat(world.lotCars||[])
   this.shuttles=world.data.bikeway?shuttleFleet():[]
-  this.catalog=[...vehicleKinds,...(this.shuttles.length?shuttleKeys:[]),...leafCatalog,...fleet,...people,...playerModels,...companions,...handlers]
+  this.catalog=[...vehicleKinds,...(this.shuttles.length?shuttleKeys:[]),...leafCatalog,...fleet,...people,...playerModels,...companions,...handlers,...liftKeys]
   this.crowd=new Crowd(world)
   this.leaves=new Breeze(world)
   this.traffic=trafficLanes(world)
@@ -363,7 +365,7 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ model(key,lv){return liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
  move(dt,time,px,pz,below=false){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
@@ -515,6 +517,7 @@ export class StreetLife{
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)
   this.crowd.update(this,px,pz,time,dt)
+  liftActors(this,follow?.w,px,pz,time)
   if(follow)follow.emit(this,time)
   return [this.count,this.stream,this.crowd.joints,this.crowd.used]
  }

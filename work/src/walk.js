@@ -1,3 +1,5 @@
+import {liftX,liftZ} from './graduateLift.js'
+import {terraceGrid} from './presidentRoofPlan.js'
 import {layerRoutes,below} from './layerRoutes.js'
 import {trailX} from './trackWalk.js'
 import {railEntry,inVillage} from './villagePlan.js'
@@ -377,6 +379,18 @@ export class Paths{
   return result
  }
  build(position,to,scenic=false){
+  if(position.terrace){
+   // Each end of the lift has its own occupancy. Keep a single line
+   // and destination for the map and walk both legs without skipping
+   // any of the path from the lobby to the street.
+   this.roof??=new Paths(this.g.terrace)
+   const top=this.roof.fromStore([position.x,position.z],0,terraceGrid)
+   const ground=top&&this.build({x:liftX,z:liftZ},to,scenic)
+   if(!ground)return null
+   const trip=new Trail([...top,...ground.line.slice(1)],to)
+   trip.transfer=top.length-1
+   return trip
+  }
   let start=[position.x,position.z],end=[to.x,to.z],nodes=[]
   let before=null,after=null
   if(this.g.stream){
@@ -517,6 +531,7 @@ export class Trail{
  advance(nav,p,meters){
   let tick=max(0,meters)
   while(tick>1e-7&&this.index<this.line.length-1){
+   if(p.terrace&&this.index===this.transfer)break
    let t=this.line[this.index+1]
    const dx=t[0]-p.x,dz=t[1]-p.z,d=hypot(dx,dz)
    if(d<.026){

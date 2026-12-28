@@ -4,6 +4,7 @@
 import {M,pi,TAU,sin,cos,max,abs,ceil,tint,rng} from './palette.js'
 import {glazedBays,west,east,front,back,frontLights,entryDesk} from './graduatePlan.js'
 import {graduateLetter} from './graduatePrint.js'
+import {presidentRoof} from './presidentRoof.js'
 import {lobby488} from './graduateLobby.js'
 import {pic,sign,textFit} from './atlas.js'
 import {paper,silver,bronze,pane,door,tiles} from './millwork.js'
@@ -124,7 +125,7 @@ function pavilion(q,l){
  for(let s of sides){
   let u=x+s*(x+.156)
   q.beam([u,21.742,.116],[x,23.194,.115],.163,.355,clay,M.TILE)
-  q.b.quad(q.p(u,21.78,.292),q.p(x,23.245,.292),q.p(x,23.245,-D-.117),q.p(u,21.78,-D-.117),clay,M.TILE,[s*.415*q.u,.91,s*.415*q.v])
+  q.b.quad(q.p(u,21.78,.292),q.p(x,23.245,.292),q.p(x,23.245,-4.272),q.p(u,21.78,-4.272),clay,M.TILE,[s*.415*q.u,.91,s*.415*q.v])
   if(l)for(let j=1;j<=17;j++){
    const xx=u+(x-u)*j/17,h=21.785+1.461*j/17
    q.pipe([xx,h,.337],[xx,h,-.431],.078,tint(clay,j%2?.871:1.036),M.TILE,.073,6)
@@ -368,32 +369,6 @@ function blade(f,l){
  }
 }
 
-function roofDeck(f,l){
- const w=W-gable*2
- f.flat(X,21.753,-D/2,w,D,0x9e8c72,M.PLANK)
- for(let y of [21.989,22.474,22.918]){
-  f.box(X,y,-1.493,w,.064,.068,bronze,M.METAL)
-  f.box(X,y,-D+.519,w,.064,.067,bronze,M.METAL)
- }
- if(l)for(let i=0;i<=22;i++){
-  let x=gable+i*w/22
-  f.box(x,22.346,-1.5,.064,1.179,.061,metal,M.METAL)
-  f.box(x,22.346,-D+.519,.064,1.179,.061,metal,M.METAL)
- }
- f.box(X,23.085,-11.215,16.471,2.741,5.023,white,M.STUCCO)
- f.box(X,24.496,-11.215,16.765,.184,5.438,0x9d6540,M.TILE)
- f.box(13.857,24.309,-12.71,3.432,5.141,3.537,0xd1bb98,M.STUCCO)
- f.box(13.857,26.999,-12.71,3.689,.266,3.796,0xb36140,M.TILE)
- if(l)for(let j=0;j<5;j++){
-  const x=9.207+j*4.867
-  pane(f,x,2.845,21.978,24.181,3,metal,23,l,-8.686,23.822,.054,0x82796d)
-  const q=f.sub(x,-5.502,0,21.761)
-  canopy(q,1.533,2.833,j%2?0xc15934:0xc17a51,l,true)
-  q.pole(0,0,.042,.72,.086,bronzed,M.METAL)
-  q.pole(0,0,.761,.049,.571,sand,M.STONE,.567,9)
- }
-}
-
 function crossStreet(f,l){
  const bays=[[1.388,1.311],[4.779,1.202],[7.112,1.656],[10.186,1.706],[12.663,.903],[15.481,1.701],[17.924,1.013]]
  guestRooms(f,D,bays,l,true,5)
@@ -510,6 +485,6 @@ export function president(b,r,l){
  rear(side(b,r,1),D,l)
  rear(side(b,r,2),W,l,false)
  f.box(W+.22,4.652,-D*.5,.451,9.201,D,white,M.STUCCO)
- roofDeck(f,l)
+ presidentRoof(b,l)
  checkIn(l,entryDesk(b))
 }

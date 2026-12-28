@@ -9,6 +9,7 @@ import {lobby,lobbyColumns,doorWidth,arrival,valetEntry,sideZ,sideW,register,hal
 import {walnut,oak,umber,copper,brass,cream,linen,shell,wax,iron,
  fire488,frameArt,vase,redLamp,furnishings488} from './graduateCraft.js'
 import {pattern488,carving,checkInTapestry} from './graduatePrint.js'
+import {landingX,liftZ,upperY,lowerY} from './graduateLift.js'
 import {herberts} from './graduateBar.js'
 
 const p=pi*.5,pair=[-1,1],offWhite=0xf5ebdb,green=0x526a44
@@ -307,15 +308,24 @@ export function landing(q,l,level,open=false){
   sign(q,0,2.772,.132,1.522,.142,level===7?'L  ·  LOBBY':'7  ·  PRESIDENT’S TERRACE',cream,'Fraunces',664,2)
  }
 }
+export function movingLanding(b,l,up){
+ const q=lobby(b,landingX,liftZ,-p).sub(0,0,0,up?upperY-lowerY:0)
+ // Landing transom, a sill and the recessed pockets for the leaves.
+ q.box(0,2.746,-.046,2.368,.957,.227,offWhite,M.STUCCO)
+ for(let s of pair)q.box(s*.969,1.172,.044,.674,2.352,.123,offWhite,M.STUCCO)
+ q.box(0,.002,-.029,1.334,.014,.268,bronzeSill,M.METAL)
+ for(let d of [-.129,-.048,.019])q.front(0,.014,d,1.243,.009,iron,M.METAL)
+ landing(q,l,up?7:1,true)
+}
+const bronzeSill=0xb09670
 function elevators(b,l){
  const f=lobby(b)
- padded(f,472.493,21.648,5.839,.224,offWhite)
- padded(f,474.628,22.644,1.389,2.19,shell)
+ padded(f,472.493,21.648,5.839,.224,offWhite,4.829,15)
  padded(f,479.09,22.603,2.287,2.178,offWhite)
  f.box(476.713,3.291,22.508,2.869,.522,2.288,offWhite,M.STUCCO)
  f.box(476.646,4.837,22.862,2.68,.427,2.817,linen,M.STUCCO)
  padded(f,476.784,23.792,3.059,.123,offWhite)
- landing(lobby(b,475.314,22.617,-p),l,1)
+ movingLanding(b,l,false)
  landing(lobby(b,480.212,22.642,-p),l,0)
  frameArt(lobby(b,476.674,23.733,pi),0,1.688,.013,.924,1.289,12,l)
  frameArt(lobby(b,479.105,21.5,pi),0,1.627,.037,1.051,.983,9,l)

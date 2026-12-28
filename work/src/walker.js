@@ -1,4 +1,5 @@
 // Player motor shared by the Metal game and the portable edition.
+import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
 import {Follow} from './follow.js'
@@ -28,6 +29,7 @@ export class Walker{
   let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
+  resetLift(this,goal.terrace)
   Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
   this.g.stream?.spawn(p,goal.lower)
   this.g.shift(p,0,0)
@@ -88,6 +90,7 @@ export class Walker{
    return
   }
   if((x||z)&&this.trail)this.stop()
+  if(p.lift){carry(this,dt,photo);return}
   this.lookWait-=dt
   const lerp=(host,target,speed)=>approach(host,target,speed,dt)
   if(this.guiding&&!photo){
@@ -114,7 +117,7 @@ export class Walker{
    this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
    if(this.dx||this.dz){
-    if(!p.below&&this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
+    if(!p.terrace&&!p.below&&this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
     else nav.move(p,this.dx*dt,this.dz*dt)
    }
    this.speed=hypot(this.dx,this.dz)
@@ -130,12 +133,13 @@ export class Walker{
    this.step=Math.floor(this.dist)
    this.footfall=!this.bike
   }
+  if(inCar(p)||this.liftLock)board(this)
   let y=nav.floor(p)
   this.height=lerp(this.height,y,14.33)
   let amplitude=(this.steady||photo?0:1)*clamp(this.velocity/2)
   let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
   p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
-  this.follow.solve(dt,this.follow.enabled&&!photo)
+  this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p))
   if(p.x<limits[0]+.34||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'

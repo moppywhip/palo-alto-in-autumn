@@ -341,6 +341,11 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   then=then*ob.center.w+ob.flex.xyz;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }else if(ob.spin.w==7.f&&f.shake.w>.00001f){
+  // Elevator car, sliding leaves and indicator translate independently.
+  float3 then=a.p+ob.flex.xyz;
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w==3.f&&f.shake.w>.00001f){
   // The leaf may be near the lens, with its midrib moving quite
   // differently from the tips. Transform each vertex through its old

@@ -3,10 +3,11 @@
 // dimensions are 122' 11" and 62' 6", inside a 130' by 72' 6" parcel.
 import {pi} from './palette.js'
 import {Frame} from './mesh.js'
+import {shaftWalls,lowerY} from './graduateLift.js'
 import {swing} from './doors.js'
 
 export const west=463.407,east=500.872,front=11.527,back=30.577
-export const center=(west+east)/2,base=.162
+export const center=(west+east)/2,base=lowerY
 export const deskZ=20.041,study=477.752,studyZ=15.432,cafeBar=485.593
 export const jamb=13.569,doorWidth=1.947,sideZ=22.618,sideX=500.623,sideW=1.146
 export const arrival=b=>new Frame(b,center,jamb,pi,base)
@@ -126,7 +127,9 @@ export function hotelWalls(g){
  swing(valetEntry(null),0,g,sideW,2.238,0,0,-1)
  // Core, mezzanine stair and the hotel service wing.
  rect(483.881,19.963,488.656,21.677)
- rect(469.596,21.512,475.413,back)
+ rect(469.596,21.512,473.35,back)
+ rect(473.31,23.617,475.413,back)
+ shaftWalls(rect)
  rect(475.362,30.312,488.236,back)
  rect(477.946,21.524,480.246,23.833)
  rect(475.319,23.702,481.886,23.889)
@@ -175,6 +178,7 @@ for(let z of [12.957,17.347])light(472.002,2.975,z,3.821,.439,0xffbc78)
 for(let x of pairedLights)light(x,1.841,deskZ-.127,2.588,.511)
 for(let [x,z]of [[474.645,15.733],[477.375,15.245],[481.241,16.053],[472.797,19.179]])light(x,3.506,z,4.833,.453,0xffe0b7)
 light(470.746,2.862,15.309,3.577,.619,0xffefdb)
+light(474.312,2.087,22.621,1.829,.518,0xffd59b)
 light(470.891,.921,15.331,1.998,.382,0xff822e)
 for(let z of hallLamps)light(z,2.259,22.634,2.926,.411)
 for(let [x,z]of [[482.123,13.701],[482.183,18.296],[482.235,22.375],[487.158,22.671],[476.925,22.611]])light(x,2.445,z,3.194,.432)
