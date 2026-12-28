@@ -13,6 +13,17 @@ const axis=patio(null),pos=(x,z)=>{
  const a=axis.sub(x,z)
  return [a.x,a.z]
 }
+// The two stone caps need their own space even though the wall and
+// the gate lantern are emitted in different cells.
+const lamps=[...world.blocks.values()].flatMap(c=>c.list.filter(([draw])=>draw.name==='villageLamp'))
+const [x0,z0]=pos(-4.6,4.2)
+const nearby=lamps.filter(([,p])=>Math.hypot(p[0]-x0,p[1]-z0)<1)
+assert.equal(nearby.length,1)
+const [, [lx,lz]]=nearby[0]
+const [wx,wz]=pos(-4.216,4.201)
+const clearance=(wx-lx)*axis.u+(wz-lz)*axis.v-(.293+.719)/2-2*.064
+assert(clearance>.03&&clearance<.085)
+assert(g.occupied(lx,lz,.08))
 const h=(x,z)=>g.floor(axis.sub(x,z))
 const paths={}
 for(const x of [-.573,0,.573]){

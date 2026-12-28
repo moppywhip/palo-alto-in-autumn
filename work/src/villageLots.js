@@ -135,7 +135,9 @@ export function villageLots(world,insert){
  for(let [x,z,a,street,twin] of [
   [18.96,-.156,0,'El Palo Alto Ave',1],[103.877,-.781,0,'Encina Drive',1],[116.939,-3.219,pi/2,'El Palo Alto Ave',1],
   [129.97,14.341,pi/2,'Coastal Oak Ave',1],[166.6,14.2,pi/2,'El Palo Alto Ave',1],[222.85,12.219,0,'Hummingbird Way',1],
-  [34,22.94,1.14,'Valley Way',1],[38.835,49.434,1.14],[...patioPoint(-4.673,4.201),.413],[46.444,110.135,0,'Los Trancos Ln',1],
+  [34,22.94,1.14,'Valley Way',1],[38.835,49.434,1.14],
+  // Leave 4 cm between the stone caps of the patio return and the lantern.
+  [...patioPoint(-4.89,4.201),.413],[46.444,110.135,0,'Los Trancos Ln',1],
   [91.42,86.48,0],[131.13,85.34,pi/2,'Coastal Oak Ave',1],[168.44,84,pi,'Los Trancos Ln',1],
   [226.4,85.31,0],[252.11,66.05,0,'Hummingbird Way',1],[249.71,94.427,pi,'Hummingbird Way',0],
   [149.37,23.67,pi/2],[150.04,57.11,pi/2],[136.08,108.77,0],[89.06,99.77,0],
