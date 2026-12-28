@@ -2,8 +2,11 @@
 // are separate. The public sidewalk runs between them along local z -10.
 import {M,pi,TAU,sin,cos,round,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
-import {bronze,shell,pane,shade} from './millwork.js'
-import {entry,room,glazing,glass,counter} from './display.js'
+import {bronze,shell,shade} from './millwork.js'
+import {glazing,glass} from './display.js'
+import {swingPair} from './doors.js'
+import {doorW,doorH,door473} from './university473Plan.js'
+import {dining473} from './university473.js'
 import {bush} from './garden.js'
 import {chair} from './props.js'
 import {sides,side,letters,wall} from './eastMasonry.js'
@@ -69,17 +72,8 @@ function facade(f,l){
   const u=x+s*3.791
   let q=f.sub(u,-.222)
   const w=3.831
-  room(q,w,3.976,5.343,0x98693f,0x633b27,0x483020)
-  if(!l)pane(q,0,w,.538,3.955,3,evergreen,57,l)
-  else{
-   glazing(q,0,w,.743,3.942,3,blue,l,0,2.878,.067,.439)
-   counter(q.sub(0,-3.957),w-.367,1.216,.748,mahogany,0xac8653)
-   q.front(0,2.717,-4.837,2.984,1.781,0x3b3928,M.FABRIC)
-   for(let i=0;i<6;i++)q.front(i*.411-1.041,2.823,-4.811,.047,1.542,0xc0934a,M.METAL)
-   for(let r of [-1,0,1])pendant(q,l,r*1.174,-1.464,3.353,.424)
-   q.box(0,1.076,-1.113,w-.358,.069,.917,0x77472b,M.MAPLE)
-   for(let k of [-1,1])q.box(k*1.319,.601,-1.125,.084,.921,.584,bronze,M.METAL)
-  }
+  glazing(q,0,w,.743,3.942,3,blue,l,0,2.878,.067,.385)
+  q.box(0,.398,-.044,w,.684,.212,evergreen,M.PLANK)
   panel(f,u,.384,.012,w+.063,.749,l,green)
   for(let j of sides){
    let v=u+j*(w/2+.136)
@@ -96,13 +90,10 @@ function facade(f,l){
   }
  }
  const e=f.sub(x,-.359)
- room(e,3.324,3.995,5.183,0x835434,0x79644e,0x52382c)
- if(l){
-  entry(e,0,-.026,2.113,3.962,evergreen,l,'473',true,2.417)
-  for(let s of sides)glazing(e,s*1.332,.555,.163,3.96,1,green,l,-.022,2.414,.068,.536)
-  for(let i=0;i<4;i++)pendant(e,l,0,-.86-1.221*i,3.41)
-  counter(e.sub(.847,-2.976),1.123,1.232,.774,0x593321,0xcdb58b)
- }else pane(e,0,3.19,.167,3.928,4,green,57,l)
+ swingPair(door473(f.b),l,null,doorW,doorH,evergreen,brass)
+ glazing(e,0,doorW,2.494,3.91,2,evergreen,l,-.026,3.187,.058,.401)
+ for(let s of sides)glazing(e,s*1.332,.555,.163,3.96,1,green,l,-.022,2.414,.068,.536)
+ letters(e,0,2.843,.023,.743,.211,'473',0xffefcd,'Fraunces',593,8)
  e.flat(0,.155,.227,3.22,.556,0x927869,M.TERRAZZO)
  f.box(x,3.592,.206,3.343,.761,.397,evergreen,M.PLANK)
  f.box(x,3.999,.211,3.449,.111,.519,green,M.PLANK)
@@ -214,7 +205,7 @@ export function terraceGuests(dine,stand){
   if(j===1)continue
   for(let s of sides)if(!(j===4&&s===1))dine(seat(f.sub(x,-.018),s),s<0?[29,31,26,32,30][j]:[25,24,21,27,28][j])
  }
- for(let [x,z,a] of [[463.224,-10.966,.074],[464.084,-10.911,3.079],[467.702,-8.386,-.483],[468.254,-8.861,2.736]])stand(new Frame(null,x,z,a))
+ for(let [x,z,a] of [[461.625,-9.891,.074],[462.495,-9.795,3.079],[467.702,-8.386,-.483],[468.254,-8.861,2.736]])stand(new Frame(null,x,z,a))
 }
 export function roohWalls(g){
  g.rect(terrace(null),0,0,half*2,depth*2,.054)
@@ -223,7 +214,8 @@ export function roohWalls(g){
 }
 export function rooh(b,r,l){
  const f=side(b,r).sub(-1.213,0)
- shell(b,[r[0],r[1],6.616,r[3],[470.056,-41.948,458.791,-41.84,458.017,-11.723,470.172,-11.587]],l,green,M.STUCCO,'N')
+ shell(b,[r[0],r[1],6.616,r[3],[470.056,-41.948,458.791,-41.84,458.017,-11.723,470.172,-11.587]],l,green,M.STUCCO,'N','WE')
  facade(f,l)
+ dining473(b,l)
  outside(b,l)
 }

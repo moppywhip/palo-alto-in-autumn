@@ -40,6 +40,7 @@ import {walls180} from './fraser.js'
 import {circleSouthWalls} from './universityCircle.js'
 import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
+import {diningWalls} from './university473Plan.js'
 import {wallsPair} from './university460Plan.js'
 import {walls444} from './university444Plan.js'
 import {valleyWalls} from './university452Plan.js'
@@ -185,6 +186,7 @@ export class Grounds{
    if(id===59697){indoorraWalls(this);continue}
    if(id===1016){wallsPair(this);continue}
    if(id===1015){sweetWalls(this);walls444(this);valleyWalls(this);continue}
+   if(id===59406){diningWalls(this);continue}
    if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}

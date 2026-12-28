@@ -32,6 +32,7 @@ import {guests444} from './university444Plan.js'
 import {valleyGuests} from './university452Plan.js'
 import {sweetGuests} from './university436Plan.js'
 import {showroomGuests} from './university432Plan.js'
+import {roohGuests} from './university473Plan.js'
 import {tasteGuests} from './university423Plan.js'
 import {opticianGuests} from './university415Plan.js'
 import {mealGuests} from './university403Plan.js'
@@ -544,6 +545,8 @@ export class Crowd{
   valleyGuests(guest420)
   this.r=rng(460464)
   guestsPair(guest420)
+  this.r=rng(4731994)
+  roohGuests(guest420)
   this.r=rng(4301969)
   moviegoers((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)

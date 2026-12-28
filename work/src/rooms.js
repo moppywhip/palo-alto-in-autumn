@@ -15,6 +15,7 @@ import {restaurantRooms} from './university444Plan.js'
 import {valleyRoom} from './university452Plan.js'
 import {sweetRooms} from './university436Plan.js'
 import {indoorraRoom} from './university432Plan.js'
+import {roohRoom} from './university473Plan.js'
 import {tasteRoom} from './university423Plan.js'
 import {opticianRoom} from './university415Plan.js'
 import {mealRooms} from './university403Plan.js'
@@ -93,6 +94,7 @@ export const rooms=[
  ...pairedRooms.map(t=>room(t.name,t.contains,...t.grid)),
  ...restaurantRooms.map(t=>room(t.name,t.contains,...t.grid)),
  room(valleyRoom.name,valleyRoom.contains,...valleyRoom.grid),
+ room(roohRoom.name,roohRoom.contains,...roohRoom.grid),
  room('The Patio',inPatio,...patio.grid),
  room('Evvia Estiatorio',inEvvia,...evvia.grid),
  room('Landmark Aquarius Theatre',inAquarius,...aq.grid),

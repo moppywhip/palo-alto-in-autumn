@@ -10,6 +10,7 @@ import {sunAt,entryTea,sunDoorW,somiAt,entrySomi,somiDoorW,sweetGuests} from '..
 import {at432,entry432,doorW as width432} from '../src/university432Plan.js'
 import {corner,phoFrame,woodenDoor,woodenWidth,phoDoor,phoW} from '../src/university403Plan.js'
 import {at423,doorway,entryW} from '../src/university423Plan.js'
+import {door473,doorW as roohW} from '../src/university473Plan.js'
 import {at415,entry415,doorW} from '../src/university415Plan.js'
 import {eastAvenue,eastInside,eastSeats} from '../src/eastAvenue.js'
 import {World} from '../src/world.js'
@@ -30,6 +31,7 @@ const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(
  ...twoRestaurants.map(t=>entryRestaurant(null,t).sub(t.hinge*t.dw/2,0))]
 const pairHinges=westPair.map(t=>shopDoor(null,t).sub(t.dw/2,0))
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
+expected[59406]=[-1,1].map(s=>door473().sub(s*roohW/2,0))
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
  let row=data.b.find(r=>r[0]===+id)

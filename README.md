@@ -37,6 +37,8 @@ Under the six pointed windows east of SomiSomi, **Simmer & Steamer** has a row o
 
 A little farther along, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed. Continue past the arch to **Site for Sore Eyes**. You can walk between the glass display cases, then step through the recessed entrance at **Beautiful Moon Salon** next door.
 
+Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
+
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
@@ -125,6 +127,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.
 * [Simmer & Steamer and Urban Momo](work/references/university444.md) covers the two restaurants at 444 and 448 University, including what was inferred about the interiors.
 * [O2 Valley and the Varsity](work/references/university452.md) covers the restaurant at 452 University and the twin towers, marquee and courtyard at 456.
+* [The east wing of the Varsity](work/references/university460.md) and [ROOH](work/references/university473.md) document the salon, optician and restaurant across the street.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.

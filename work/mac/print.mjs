@@ -6,12 +6,13 @@ import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
-import {setPrinter} from '../src/atlas.js'
+import {hang,setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
 import {paintShopLight} from './shopLight.mjs'
 import {plates,sheetSize} from './letterpress.mjs'
 import {printFaces} from './fonts.mjs'
-const {createCanvas}=require('@napi-rs/canvas')
+const {createCanvas,loadImage}=require('@napi-rs/canvas')
+hang('Orchids',await loadImage('assets/orchids.webp'))
 printFaces()
 mkdirSync('build/ready',{recursive:true})
 const arts=new Map()

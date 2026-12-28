@@ -28,6 +28,12 @@ The school and residential scenes are for virtual exploration.
   Street imagery was used for visual reference. The game builds its own meshes.
   The optional external street viewer opens in your browser.
 
+## Dining room art
+
+* Amandalynn painted the floral mural at ROOH in Palo Alto.
+  The game uses a new botanical portrait generated with OpenAI ImageGen.
+  The prompt and a production note are in `work/assets/orchids.txt`.
+
 ## Materials
 
 The following textures are dedicated to the public domain under

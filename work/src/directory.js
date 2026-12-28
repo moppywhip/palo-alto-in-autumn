@@ -1,6 +1,7 @@
 // The photo journal uses permanent place IDs. Walk-in businesses share the
 // walking planner but can change without renumbering someone's photographs.
 // Each pose is a sidewalk approach. Walking forward leads through the door.
+import {entrance473 as rooh} from './university473Plan.js'
 import {willowsDoor} from './willowsPlan.js'
 import {places} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
@@ -57,6 +58,7 @@ export const walkIns=[
  university('O2 Valley',452,426.733,10.211,S),
  university('Site for Sore Eyes',460,443.283,9.937,S),
  university('Beautiful Moon Salon',464,447.913,10.481,S),
+ university('ROOH',473,rooh.x,rooh.z,N+rooh.a),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),

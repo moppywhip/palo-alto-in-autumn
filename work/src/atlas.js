@@ -3,6 +3,16 @@ import {hex,M} from './palette.js'
 const size=6144
 let canvas,pen,texture,x=4,y=4,line=0
 const glyphs=new Map(),shelves=[]
+// Both renderers pack original wall art with the page of printed labels.
+// The native compiler reads the source once, never at game startup.
+const paintings=new Map()
+export function hang(name,image){paintings.set(name,image)}
+export function painting(name,w,h){
+ return pic('painting '+name,w,h,(g,width,height)=>{
+  const image=paintings.get(name)
+  if(image)g.drawImage(image,0,0,width,height)
+ })
+}
 export async function loadAssets(source){
  const tiles=new Uint8Array(512*512*4*48)
  const scratch=document.createElement('canvas')
@@ -29,6 +39,7 @@ export async function loadAssets(source){
  texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping
  texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter
  texture.anisotropy=4
+ hang('Orchids',await img(__ORCHIDS__))
  const interior=new T.Texture(await img(__STORES__))
  interior.anisotropy=4;interior.needsUpdate=true
  return {diffuse,texture,interior}
