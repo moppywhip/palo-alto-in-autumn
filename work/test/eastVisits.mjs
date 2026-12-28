@@ -10,7 +10,7 @@ const w=new Walker(game),{p,follow:f}=w
 f.enabled=true
 const tick=()=>w.stepFrame(1/30,0,0,false,2)
 const index=id=>places.findIndex(p=>p.id===id)
-const fresh=['webster','methodist','inn','lincoln','greenrow','cardvault']
+const fresh=['webster','methodist','inn','lincoln','greenrow','cardvault','eyerly']
 const shortcuts=readFileSync('mac/Game.hh','utf8').split('shortcuts[]=')[1].split(';')[0]
 const keys=[...shortcuts.matchAll(/\{(\d+),'(.)'\}/g)]
 assert.equal(new Set(keys.map(k=>k[1])).size,keys.length)
@@ -18,7 +18,7 @@ assert.equal(new Set(keys.map(k=>k[2])).size,keys.length)
 assert.equal(keys.length,places.length-10)
 for(const [i,id]of fresh.entries()){
  const k=index(id)
- assert.equal(keys[k-10][2],'DSILNK'[i])
+ assert.equal(keys[k-10][2],'DSILNKY'[i])
  w.go(k)
  for(let j=0;j<40;j++)tick()
  assert.equal(w.shot?.id,id)
@@ -29,7 +29,8 @@ for(const [i,id]of fresh.entries()){
 const routes=[
  ['theatre','methodist'],['varsity','webster'],['methodist','webster'],
  ['webster','inn'],['inn','lincoln'],['inn','paly'],['webster','creek'],
- ['village','greenrow'],['greenrow','cardvault'],['cardvault','station'],['cardvault','paly']
+ ['village','greenrow'],['greenrow','cardvault'],['cardvault','station'],['cardvault','paly'],
+ ['eyerly','creek'],['theatre','eyerly']
 ]
 let count=0,frames=0,meters=0,visible=0
 for(let [a,b]of routes){

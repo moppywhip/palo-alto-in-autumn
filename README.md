@@ -90,6 +90,7 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | I | The Cowper Inn between Forest and Homer |
 | N | GreenRow, Town & Country Village, suite 10 |
 | K | CardVault, Town & Country Village, suite 125 |
+| Y | Fred Eyerly Tower Well Park, 201 Alma Street |
 
 For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow. Facing the store, turn left for Poké House or right for The UPS Store, Antoine’s and Rowan. To reach the next arcade open **M**, choose **K** and press **Return**. Walk through the round vault to find the lounge. The other side of the drive has Briggs & Riley and Framebridge. Press **E** to examine the display cases up close.
 
@@ -141,6 +142,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
+* [Fred Eyerly Tower Well Park](work/references/well.md) describes the taper of the water tower on Alma, the valve display and the park exhibits.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
 * [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.
 * [Simmer & Steamer and Urban Momo](work/references/university444.md) covers the two restaurants at 444 and 448 University, including what was inferred about the interiors.

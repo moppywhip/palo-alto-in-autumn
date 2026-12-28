@@ -646,6 +646,27 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    base*=mix(float3(1),soil.rgb,.474f*k);
    n=normalize(n+k*.741f*float3(soil.slope.x,0,-soil.slope.y));
   }
+ }else if(m==3&&uv.x< -3000.f){
+  // Lime streaks run straight down from the wet tank. Project in two
+  // planes so a turn around the shaft never reveals a longitude seam.
+  float2 xz=p.xz+float2(134.993f,402.294f);
+  float2 fp=fwidth(p.xz);
+  float detail=1.f-smoothstep(.004f,.039f,max(max(fp.x,fp.y),fwidth(p.y)));
+  float runoff=0.f;
+  float grain=0.f;
+  float blend=smoothstep(.18f,.81f,abs(n.x));
+  for(int a=0;a<2;a++){
+   float2 u=float2(a?xz.y:xz.x,p.y);
+   float weight=a?blend:1.f-blend;
+   float leak=noise(u*float2(2.76f,.291f))+.53f*noise(u*float2(14.73f,.247f));
+   runoff+=weight*smoothstep(.536f,1.209f,leak);
+   grain+=weight*(noise(u*float2(48.9f,5.24f))+.43f*noise(u*102.f)*detail);
+  }
+  float mineral=smoothstep(6.8f,13.87f,p.y)*(1.f-smoothstep(14.83f,15.28f,p.y));
+  float age=noise(p.xz*1.53f+p.y*.218f);
+  float lime=.942f-.21f*runoff+.127f*age+.093f*(grain-.7f);
+  lime+=mineral*(.39f*runoff+.073f*age);
+  base*=float3(.941f,.977f,1.029f)*lime;
  }else if(m==3&&uv.x>3000.f){
   // Cast concrete on the two rail underpasses. The sidewalk grid never
   // continues up a wall or across a soffit. Bleed lines from the forms,

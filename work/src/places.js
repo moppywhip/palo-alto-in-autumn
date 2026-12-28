@@ -28,7 +28,8 @@ export const places=[
  stop('methodist','First Methodist Church','First Methodist','625 Hamilton Avenue',691.768,150.357,-1.042,.372,700.971,127.139,11.623,56,'Follow the folds of the sanctuary roof around to the stained glass on Webster. The garden court opens off Hamilton.'),
  stop('inn','The Cowper Inn','Cowper Inn','705 and 711 Cowper Street',519.802,312.951,.332,.264,527.642,316.079,4.049,44,'Find the tower between the redwoods. The brick path beside the sign leads to the guest court.'),
  stop('greenrow','GreenRow','GreenRow','Town & Country · Suite 10',-407.48,590.993,-.89,-.041,-405.861,589.12,1.619,23,'Go inside for the fabric wall. Turn right along the walk for The UPS Store, Antoine’s and Rowan, or left for Poké House.'),
- stop('cardvault','CardVault','CardVault','Town & Country · Suite 125',-297.947,684.576,2.157,-.052,-303.407,692.801,1.575,27,'Look through the round vault into the lounge. Cross the drive for Briggs & Riley and Framebridge.')
+ stop('cardvault','CardVault','CardVault','Town & Country · Suite 125',-297.947,684.576,2.157,-.052,-303.407,692.801,1.575,27,'Look through the round vault into the lounge. Cross the drive for Briggs & Riley and Framebridge.'),
+ stop('eyerly','Fred Eyerly Tower Well Park','Tower Well Park','201 Alma Street',-160,-406.15,.031,.448,-135,-402.294,9.431,47,'Follow the granite path to the two benches. Look for the iron hand wheel and the water tower behind it.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

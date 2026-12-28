@@ -435,6 +435,7 @@ export class Grounds{
    if(u> -105&&u< -60&&v< -105&&v> -163)return 'Media Arts Center'
    return 'Palo Alto High School'
   }
+  if(x> -163.32&&x< -126.427&&z> -414.272&&z< -390.672)return 'Fred Eyerly Tower Well Park'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
   if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
   if(x>8.201&&x<34.914&&z>11.23&&z<41.86)return 'Lytton Plaza'

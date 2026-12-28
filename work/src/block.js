@@ -1,3 +1,4 @@
+import {well} from './well.js'
 import {commerce} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
 import {high165} from './high165.js'
@@ -54,6 +55,7 @@ import {firstMethodist} from './firstMethodist.js'
 import {office90} from './willowsSite.js'
 import {marketShell} from './willowsShell.js'
 export function building(b,record,level){
+ if(record[0]===51555)return well(b,record,level)
  if(record[0]===58082)return marketShell(b,record,level)
  if(record[0]===2200633)return office90(b,record,level)
  if(record[0]===62553)return byron555(b,record,level)

@@ -52,6 +52,7 @@ import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
+import {wellSite,towerPark} from './well.js'
 import {openSeats} from './benches.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
@@ -82,6 +83,7 @@ export function prepareWorld(data){
   waverleyCorner(data)
   lincolnBlock(data)
   prepareWhole(data)
+  wellSite(data)
   macSurvey(data)
   terminalSurvey(data)
   mitchellSurvey(data)
@@ -151,6 +153,7 @@ export class World{
   bikePath(this,insert)
   landmarks(this,insert)
   parks(this,insert)
+  towerPark(this,insert)
   station(this,insert)
   stationAccess(this,insert)
   stationCircle(this,insert)
