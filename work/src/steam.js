@@ -123,13 +123,13 @@ function street(f,l){
  const {recess}=steam
  frontDoor(f.b,l)
  const p=f.sub(0,-recess)
- glazing(p,.687,4.187,.067,2.479,4,teak,l,0,0,.053,.269)
+ glazing(p,.712,4.137,.067,2.479,4,teak,l,.004,0,.053,.269)
  glazing(p,.006,5.594,2.482,3.178,5,teak,l,.002,0,.047,.219)
  p.box(-2.728,1.419,0,.22,2.864,.16,walnut,wood)
  p.box(2.818,1.569,0,.232,3.145,.23,walnut,wood)
- p.box(.693,.064,.012,4.181,.117,.126,teak,wood)
+ p.box(.716,.064,.012,4.134,.117,.126,teak,wood)
  if(l)for(let i=0;i<4;i++){
-  let x=.687+(i-1.5)*1.047
+  let x=.712+(i-1.5)*1.03425
   for(let y of [.269,1.197,2.354]){
    p.box(x+.477,y,.026,.058,.093,.131,alum,M.CHROME)
   }
