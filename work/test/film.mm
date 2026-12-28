@@ -5,6 +5,8 @@
 // flags:16} or {go:0}. Inputs [seconds, strafe, forward, yaw, pitch,
 // flags, guide] are applied through the game motor and never set the
 // walker position after the cut. Yaw and pitch are total deltas.
+// For a seated take use meal:[venue,choice,preRollSteps,orbit].
+// Pre-roll advances in 1/60 s steps. A location label checks the seat.
 #include "../mac/Renderer.hh"
 #include <cstdlib>
 
@@ -86,8 +88,11 @@ int main(int argc,char** argv){
    bool input=[shot[3] isKindOfClass:NSDictionary.class];
    NSDictionary* setup=input?shot[3]:nil;
    int current=4,endFrame=0,beginFrame=0,keys=16;
-   // Return the lens to the dolly after a third-person take. Reset
-   // the actor, too, so a cut cannot carry the rider into another scene.
+   // Each take has its own ticket, including when cutting back to
+   // the same place for a reverse view of the diner.
+   if(city.dish||setup[@"meal"]){
+    city.view(12,-9,0,0);city.tick(.001f);
+   }
    if(!input)city.view(sample(shot,3,0),sample(shot,3,1),sample(shot,3,2),sample(shot,3,3));
    if(input){
     // Round commands individually, as in the interactive playback.
@@ -104,6 +109,19 @@ int main(int argc,char** argv){
     else city.go([setup[@"go"] intValue]);
     city.p.fov=setup[@"fov"]?[setup[@"fov"] floatValue]:60.f;
     keys=setup[@"flags"]?[setup[@"flags"] intValue]:16;
+    if(NSArray* meal=setup[@"meal"]){
+     if(meal.count<2||meal.count>4||city.restaurant!=[meal[0] intValue]||!city.sit()||!city.atTable())return 7;
+     NSString* slot=setup[@"location"];
+     if(slot&&![slot isEqual:city.tableLocation])return 8;
+     if(!city.order([meal[1] intValue]))return 9;
+     int settle=meal.count>=3?[meal[2] intValue]:0;
+     if(settle<0||settle>600)return 10;
+     for(int j=0;j<settle;j++)city.tick(1.f/60,0,0,0,0,keys);
+     if(meal.count>=4&&[meal[3] boolValue]){
+      if(!city.served)return 11;
+      city.tableView();
+     }
+    }
    }
    int count=[counts[counts.count==1?0:shotNumber] intValue];
    // A 198-degree shutter. Every warm-up frame belongs to this take.
@@ -118,7 +136,7 @@ int main(int argc,char** argv){
     float u=float(now/frames);
     auto val=[&](int index){return channel(shot,u,index);};
     if(input){
-     if(i<0)city.tick(1.f/fps,0,0,0,0,keys);
+     if(i<0)city.tick(setup[@"meal"]?.0001f:1.f/fps,0,0,0,0,keys);
      else{
       if(i>=endFrame){
        if(endFrame)current++;

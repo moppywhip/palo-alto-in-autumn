@@ -3,7 +3,9 @@
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
-const [mix,...files]=process.argv.slice(2)
+const lunch=process.argv[2]==='--lunch'
+const frames=lunch?2160:3600
+const [mix,...files]=process.argv.slice(lunch?3:2)
 assert(mix&&files.length,'Pass the reference mix, then one or more exports')
 function packets(file,stream){
  const table=execFileSync(process.env.FFMPEG||'ffmpeg',['-v','error','-xerror','-i',file,'-map',stream,
@@ -22,12 +24,12 @@ function soundtrack(file){
 const expected=soundtrack(mix)
 for(const file of files){
  const {rows,scale}=packets(file,'0:v:0')
- assert.equal(rows.length,3600,file)
+ assert.equal(rows.length,frames,file)
  rows.sort((a,b)=>a[2]-b[2])
  for(const [i,row] of rows.entries()){
   assert.equal(+row[2]*60,i*scale,'Presentation timestamp at frame '+i)
   assert.equal(+row[3]*60,scale,'Duration at frame '+i)
  }
  assert.equal(soundtrack(file),expected,'The original audio and timing must both be preserved')
- console.log(file,'has 3600 consecutive frames at 60 fps and matches the mix.')
+ console.log(file,'has',frames,'consecutive frames at 60 fps and matches the mix.')
 }
