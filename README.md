@@ -24,7 +24,11 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 
 To find a shop, press **M**, then **Tab**. Type part of its name or address. For instance, type **books** to pick between Bell’s Books and Books Inc. Use **↑** or **↓** to select a result. **Return** starts a walk from where you are. **Space** takes you straight to the entrance. Hold **W** from there to step inside. The directory describes the shops you can enter in the game. It does not track real-world opening hours.
 
+For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. In Town & Country, look for **Books Inc.**, **CorePower** or **Lagree**. The studios have working mirrors on High and Cinema.
+
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
+
+Facing the house, turn left toward Emerson. Turn left again and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1100 Bryant, follow Lincoln past Ramona, cross Lincoln and look for the gap in the hedge facing Bryant.
 
 To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
