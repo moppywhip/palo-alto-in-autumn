@@ -122,6 +122,8 @@ export function aprons(nav,publish){
  }
  // The main double bay opening onto Lincoln from the Ramona property.
  curb(50616,47.609,848.981,1,0,2.45,.431)
+ // The gabled garage at 1052 Bryant faces Lincoln beside the alley.
+ curb(50663,133.902,838.221,-1,0,1.748,.333)
  // 1102 Emerson. Lane B East terminates on the opposite curb.
  curb(50444,-36.779,848.981,1,0,2.727,.461)
  const requests=nav.drives.map(a=>{
@@ -204,4 +206,3 @@ export function apron(b,k,l){
   if(span>2.1)patch(-.008,.008,.2,d,0x8c8277,.002)
  }
 }
-

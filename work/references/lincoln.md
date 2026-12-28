@@ -68,3 +68,12 @@ The house's exact stain, window divisions, column pattern, trim, front garden an
 ## 1100 Bryant at Lincoln
 
 The [inventory](https://www.pastheritage.org/inv/invB/Bryant/1100bryant.html) and [PAST newsletter](https://www.pastheritage.org/Images/News/2002%20news/2002spring.pdf#page=4) identify this 1902 Laumeister cottage and its hedge. The exterior in the [property listing](https://www.redfin.com/CA/Palo-Alto/1100-Bryant-St-94301/home/1600672) informed the green screen door, little bracketed awning, projecting three-sided window and rail around the side of the stoop. The 3DEP sections locate the two parallel gables, the stack near the front of the higher ridge, the lower return eaves, the landing and break in the hedge. The clipped height follows the shorter hedge in the photo. Colors, plant choices, side and rear sashes and the small detached shed are interpretations. Only the exterior is modeled.
+
+
+## 1052 Bryant and the Lincoln return
+
+The [Palo Alto Stanford Heritage inventory](https://www.pastheritage.org/inv/invB/Bryant/1052bryant.html) identifies the Osborne house as a single-storey Craftsman with a wraparound verandah. The model follows the county aerial outline and the USGS 2020 Santa Clara County 3DEP survey. The east end widens towards Lincoln. There is a short hip on the Bryant slope, another facing Lincoln and a third on the far slope. The garage has a separate north–south ridge and lower eaves.
+
+The main roof fit across 9,975 building returns had a median absolute vertical error of 28 mm. That figure includes the dormer returns before adding the smaller roofs. The three dormer fits have median differences of 61 to 77 mm. The garage fit had a 30 mm median difference over 1,372 returns. Trees and occlusion increase the uncertainty at the edges. These figures describe the fits to roof returns only.
+
+The stair rise, hedge heights, front path and the opening through the plantings on Lincoln follow lower returns and aerial cues. The window pattern, colours, tapered supports, rails, garage joinery, lamps, garden plantings and porch swing are interpretations. The offset apron avoids the pole at the lane. The public sidewalk, approach walks and driveway are traversable. The private house is an exterior model.
