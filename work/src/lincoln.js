@@ -22,7 +22,8 @@ import {osborneHomes,osborneYard} from './lincoln1052.js'
 import {bryantCorner,bryantCornerGarden} from './lincolnBryant.js'
 import {laumeisterGarden,laumeisterHomes} from './lincoln1111.js'
 import {emersonLawns,emersonCottages} from './lincolnNorth.js'
-export const lincolnHomes={66874:corner,...emersonCottages,...laumeisterHomes,...bryantCorner,...osborneHomes,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair,...hipHomes}
+import {porchYards,porchHomes} from './lincolnWest.js'
+export const lincolnHomes={66874:corner,...porchHomes,...emersonCottages,...laumeisterHomes,...bryantCorner,...osborneHomes,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair,...hipHomes}
 export function lincolnBlock(data){
  if(data.lincoln)return
  data.lincoln=true
@@ -33,6 +34,7 @@ export function lincolnBlock(data){
  emersonYards(data)
  laumeisterGarden(data)
  emersonLawns(data)
+ porchYards(data)
  bryantCornerGarden(data)
  osborneYard(data)
  for(let b of data.b)if(lincolnHomes[b[0]]){

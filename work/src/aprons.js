@@ -129,6 +129,10 @@ export function aprons(nav,publish){
  curb(50616,47.609,848.981,1,0,2.45,.431)
  // The gabled garage at 1052 Bryant faces Lincoln beside the alley.
  curb(50663,133.902,838.221,-1,0,1.748,.333)
+ // The south drives at the two bungalows meet Emerson on either
+ // side of the low hedge and the open lawn.
+ curb(50511,-5.366,785.397,0,1,1.66,.371)
+ curb(50543,-5.36,800.746,0,1,1.619,.397)
  // 1102 Emerson. Lane B East terminates on the opposite curb.
  curb(50444,-36.779,848.981,1,0,2.727,.461)
  const requests=nav.drives.map(a=>{
