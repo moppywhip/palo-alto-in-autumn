@@ -1,5 +1,5 @@
-// Bake the authored lamp coordinates and a compact lookup into the Metal
-// program. Coordinates come from the same plans as the lamp geometry.
+// Store the authored lamp coordinates and the lookup together in a
+// binary resource. Coordinates come from the same plans as the lamp geometry.
 // Each floor cell sees only lights whose radius intersects its footprint.
 import {willows} from '../src/willowsPlan.js'
 import {taste} from '../src/university423Plan.js'
@@ -46,41 +46,60 @@ export function cells({plan,width,depth,lights},pitch=1.25){
  }
  return {w,h,refs,rows,pitch}
 }
-const float=n=>n.toFixed(8)+'f'
-const vec=(...v)=>'float'+v.length+'('+v.map(float).join(',')+')'
-export function source(){
- const fixtures=[],indices=[],spans=[],conditions=[]
- for(const room of venues){
+
+// Layout of fixtures.bin in little-endian 32-bit words, shared with
+// FixtureGrid.hh and Fixtures.metal. Every 16 m outdoor tile references
+// just the rooms it touches. Keep the authored priority at overlapping
+// boundaries. Per-room 1.25 m cells still select individual lamps.
+export function fixtureGrid(rooms=venues){
+ const roomData=[],spans=[],keys=[],lamps=[],tiles=new Map()
+ let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
+ for(const [i,room] of rooms.entries()){
   const {plan,lights,top,width,depth}=room
   const {x,z,y,a=0}=plan
+  const c=Math.cos(a),s=Math.sin(a)
+  if(![x,z,y,c,s,width,depth,top].every(Number.isFinite)||width<=0||depth<=0||top<=y)
+   throw Error('Invalid lighting volume '+plan.name)
   const {w,h,rows,refs,pitch}=cells(room)
-  const ca=Math.cos(a),sa=Math.sin(a)
-  const X=x+.5*sa*depth,Z=z-.5*ca*depth
-  const r=Math.hypot(width,depth/2)
-  const begin=spans.length
-  spans.push(...rows.map(([i,n])=>'ushort2('+(i+indices.length)+','+n+')'))
-  indices.push(...refs.map(i=>i+fixtures.length))
-  for(let [px,py,pz,radius,gain,color] of lights){
-   const intensity=[16,8,0].map(shift=>gain*((color>>shift&255)/255)**1.69)
-   fixtures.push('{'+vec(px,py,pz,1/(radius*radius))+','+vec(...intensity,0)+'}')
+  roomData.push([x,z,c,s,width,depth,y-.072,top,1/pitch,w,h,spans.length/2])
+  for(const [offset,len]of rows)spans.push(keys.length+offset,len)
+  for(const k of refs)keys.push(lamps.length/8+k)
+  for(const [u,v,t,r,k,color]of lights){
+   if(![u,v,t,r,k,color].every(Number.isFinite)||r<=0||k<0||!Number.isInteger(color))
+    throw Error('Invalid lamp in '+plan.name)
+   lamps.push(u,v,t,1/(r*r),...[16,8,0].map(j=>k*((color>>j&255)/255)**1.69),0)
   }
-  conditions.push(` if(all(abs(p.xz-${vec(X,Z)})<${float(r+.08)})&&p.y>${float(y-.072)}&&p.y<${float(top)}){
-  float2 d=p.xz-${vec(x,z)};
-  float2 uv=float2(dot(d,${vec(ca,sa)})+${float(width)},dot(d,${vec(sa,-ca)}));
-  float2 gap=min(uv,${vec(width*2,depth)}-uv);
-  if(all(gap>0.f)){
-   uint2 q=min(uint2(uv*${float(1/pitch)}),uint2(${w-1},${h-1}));
-   edge=smoothstep(0.f,.161f,min(gap.x,gap.y))*smoothstep(${float(y-.072)},${float(y)},p.y)*(1.f-smoothstep(${float(top-.21)},${float(top)},p.y));
-   return lampRanges[${begin}+q.y*${w}+q.x];
+  const X=x+.5*s*depth,Z=z-.5*c*depth
+  const dx=Math.abs(c)*width+Math.abs(s)*depth*.5+.01,dz=Math.abs(s)*width+Math.abs(c)*depth*.5+.01
+  const left=Math.floor((X-dx)/16),right=Math.floor((X+dx)/16)
+  const near=Math.floor((Z-dz)/16),far=Math.floor((Z+dz)/16)
+  x0=Math.min(x0,left);x1=Math.max(x1,right)
+  z0=Math.min(z0,near);z1=Math.max(z1,far)
+  for(let u=left;u<=right;u++)for(let v=near;v<=far;v++){
+   const tile=u+','+v
+   if(!tiles.has(tile))tiles.set(tile,[])
+   tiles.get(tile).push(i)
   }
- }`)
  }
- if(indices.length>65535||fixtures.length>65535||!indices.length)throw Error('invalid local lighting buffers')
- return `constant Fixture lamps[]={${fixtures.join(',\n')}};
-constant ushort lampKeys[]={${indices.join(',')}};
-constant ushort2 lampRanges[]={${spans.join(',')}};
-inline ushort2 localLamps(float3 p,thread float &edge){
-${conditions.join('\n')}
- return ushort2(0);
-}`
+ const cols=x1-x0+1,rows=z1-z0+1
+ if(!keys.length||!Number.isSafeInteger(cols*rows)||cols*rows>1048576)throw Error('Invalid lamp grid')
+ const bounds=[],refs=[]
+ for(let v=z0;v<=z1;v++)for(let u=x0;u<=x1;u++){
+  const list=tiles.get(u+','+v)||[]
+  bounds.push(refs.length,list.length)
+  refs.push(...list)
+ }
+ const ids=16+bounds.length,volumes=ids+refs.length,cellsAt=volumes+roomData.length*12
+ const indices=cellsAt+spans.length,points=indices+keys.length
+ const length=points+lamps.length
+ const data=new Uint32Array(length),real=new Float32Array(data.buffer)
+ data.set([0x50414c31,length,x0,z0,cols,rows,ids,volumes,cellsAt,indices,points,
+           roomData.length,lamps.length/8,spans.length/2,keys.length,refs.length])
+ data.set(bounds,16);data.set(refs,ids)
+ for(const [i,row]of roomData.entries()){
+  real.set(row.slice(0,9),volumes+i*12)
+  data.set(row.slice(9),volumes+i*12+9)
+ }
+ data.set(spans,cellsAt);data.set(keys,indices);real.set(lamps,points)
+ return Buffer.from(data.buffer)
 }

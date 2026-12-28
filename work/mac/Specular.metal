@@ -21,6 +21,7 @@ inline float3 paneNormal(uint bits){
 kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
+ device const uint* fixtures [[buffer(5)]],
  texture2d<half,access::read> shape [[texture(0)]],depth2d<float> depth [[texture(1)]],
  depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
  texture2d_array<half> maps [[texture(4)]],texture2d_array<half> signs [[texture(5)]],
@@ -38,7 +39,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  float3 ray=viewRay(uv,f),dir=normalize(ray),n=glass?paneNormal(pane.y):normalize(info.xyz);
  float3 p=f.eyeTime.xyz+ray*z;
  float3 face=dot(dir,n)>0?-n:n;
- float3 radiance=reflected(p,face,reflect(dir,face),length(ray)*z,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges);
+ float3 radiance=reflected(p,face,reflect(dir,face),length(ray)*z,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
  spec.write(half4(half3(radiance),half(glass?-z:z)),cell);
 }
 inline float4 matchSpecular(uint2 pixel,int m,float z,float3 n,

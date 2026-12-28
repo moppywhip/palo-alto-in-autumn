@@ -27,8 +27,8 @@ def stage(rebake):
    shader=file.read_text()
    for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
-   grid=subprocess.check_output(['node','--input-type=module','-e','import {source} from "./mac/fixtures.mjs";process.stdout.write(source())'],text=True)
-   shader=shader.replace('#include "LampGrid.inc"',grid)
+   grid=subprocess.check_output(['node','--input-type=module','-e','import {fixtureGrid} from "./mac/fixtures.mjs";process.stdout.write(fixtureGrid())'])
+   (ready/'fixtures.bin').write_bytes(grid)
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)
  # Keep incremental developer builds honest. The game checks this input
@@ -57,7 +57,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.39.0',CFBundleVersion='3900',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.39.1',CFBundleVersion='3901',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')

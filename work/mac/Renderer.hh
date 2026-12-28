@@ -5,6 +5,7 @@
 #include "Clouds.hh"
 #include "Horizon.hh"
 #include "Vista.hh"
+#include "FixtureGrid.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -35,7 +36,7 @@ struct Renderer {
  float3 pendingCenter;
  Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
- Buffer inst[3],joints[3];
+ Buffer inst[3],joints[3],fixtures;
  int width=0,height=0,frames=0,mode=1,quality=2;
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
  float exposure=1.f;
@@ -48,6 +49,7 @@ struct Renderer {
  static constexpr int maxInst=32768;
  int slot=0,cursor=0;
  Renderer(GPU d,City& c):dev(d),queue([d newCommandQueue]),city(c),rays(d){
+  fixtures=readFixtures(dev,city.base);
   auto src=[@"#include <metal_stdlib>\nusing namespace metal;\n" stringByAppendingString:[readFile(city.base,@"Uniform.inc") stringByAppendingString:readFile(city.base,@"autumn.metal")]];
   NSError* err=nil;
   library=[dev newLibraryWithSource:src options:nil error:&err];
@@ -424,6 +426,7 @@ struct Renderer {
    [e setAccelerationStructure:rt->structure atBufferIndex:1];
   }
   moving.bind(e,slot,*rt);
+  [e setBuffer:fixtures offset:0 atIndex:5];
   Texture localField=art.volume;
   if(f.field.y>.5f){
    textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});

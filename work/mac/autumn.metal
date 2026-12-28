@@ -1214,7 +1214,7 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 #include "Gallery.metal"
 #include "Aquarius.metal"
 #include "Fixtures.metal"
-float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,constant Frame& f,texture2d<half> scatter,texture3d<half> volume){
+float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
  float3 base=toLinear(pigment);
@@ -1439,7 +1439,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // Two brass hoops over the long walnut counter. Resolve glints at the
  // actual bulb radius, even where the small flames share a probe cell.
  float3 localReflection=0;
- fixtureLight(p,n,eye,ao,m,ambient,localReflection);
+ fixtureLight(p,n,eye,ao,m,ambient,localReflection,fixtures);
  if(p.x>9.95f&&p.x<22.964f&&p.z>87.729f&&p.z<91.248f&&p.y<3.605f){
   float3 flame=float3(1.0f,.749f,.465f);
   float2 site=float2(p.x-14.799f,p.z-89.374f);
@@ -1632,7 +1632,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
  primitive_acceleration_structure live,device const Vertex* posed,
- texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges){
+ texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges,device const uint* fixtures){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
@@ -1677,7 +1677,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
   float2 uv=pixelUV(clip);
   shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
  }else shadow=.67f;
- float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),f,scatter,volume);
+ float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),f,scatter,volume,fixtures);
  if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
  return mix(second,back,smoothstep(58.f,96.f,dist));
@@ -1728,6 +1728,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
 kernel void illuminate(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
+ device const uint* fixtures [[buffer(5)]],
  texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],
  depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
  texture2d_array<half> maps [[texture(5)]],texture2d_array<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
@@ -1798,7 +1799,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    gi=lightAt(uv,z,n,incoming,localShape);
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
-  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume);
+  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume,fixtures);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);
@@ -1832,7 +1833,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 r=reflect(dir,face);
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
-   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
    if(m==16&&fract(info.w)>.25f){
     float cosTheta=saturate(dot(face,-dir));
     float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
@@ -1861,7 +1862,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 bounce=reflect(dir,face);
   float4 reused=0;
   if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
-  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
