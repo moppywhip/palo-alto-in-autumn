@@ -1,3 +1,4 @@
+import {survey400} from './university400Plan.js'
 import {survey428} from './university432Plan.js'
 import {kiplingSurvey} from './university429Plan.js'
 import {foyerSurvey} from './miishienPlan.js'
@@ -73,6 +74,7 @@ export function installSurveys(data){
  eastGardens(data)
  kiplingSurvey(data)
  survey428(data)
+ survey400(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')
  // An early street inventory includes a maple inside the marked

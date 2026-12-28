@@ -1,23 +1,7 @@
-// Upper University, southeast side of Waverley. Two segments of the
-// brick bank wall. The adjacent offices are in university428.js.
-import {M,pi,sin,cos,abs,ceil,max,min,rng,tint} from './palette.js'
+// Ivy for adjoining public structures. 400 University uses the detailed
+// clipped walls and trailing shoots in university400Ivy.js.
+import {M,sin,cos,abs,ceil,max,min,rng,tint} from './palette.js'
 import {unit} from './mesh.js'
-import {sign} from './atlas.js'
-import {shell,pane,door,silver,iron,paper} from './millwork.js'
-import {bush} from './garden.js'
-import {side,sides,wall,vault,letters,grille} from './eastMasonry.js'
-
-const brick=0xa06046,stone=0x977160,frame=0x403631
-function bankLetters(f,l,u,y){
- const q=f.sub(u,.431)
- const red=0xc3252a
- q.box(-1.208,y+.061,0,1.171,.751,.133,red,M.METAL)
- q.b.tri(q.p(-1.794,y-.309,.068),q.p(-1.208,y-.554,.068),q.p(-.622,y-.309,.068),red)
- for(let s of sides)q.beam([-1.21,y-.511,0],[-1.21+s*.564,y-.297,0],.072,.13,red,M.METAL)
- sign(q,-1.208,y+.043,.074,1.032,.622,'us',0xfafbf5,'Sans',850,-4,true,true)
- letters(q,.52,y+.066,.042,2.184,.778,'bank',0xf2f2e9,'Sans',798,-3,true)
- if(l)for(let x of [-1.212,.032,1.307])q.pipe([x,y,-.436],[x,y,.013],.05,frame,M.METAL,.05,7)
-}
 
 // Individual sprays over a continuous mat of ivy. The lower profile follows
 // the clipped arches and subsides before the exposed brick at the east end.
@@ -52,105 +36,6 @@ export function ivy(f,l,w,H,profile,seed,plaque=0){
  }
 }
 
-function ATM(q,l){
- const red=0xb72029
- q.box(0,1.293,.034,1.156,2.156,.221,0x505054,M.METAL)
- q.box(0,1.898,.137,1.076,.897,.082,0x243f69,M.METAL)
- q.box(0,1.286,.138,.936,1.093,.182,0x888b8e,M.METAL)
- q.box(0,1.512,.24,.548,.457,.079,0x252b32)
- q.front(0,1.51,.285,.47,.365,0x4678a9,M.GLOW)
- q.box(0,1.032,.297,.892,.171,.249,0x424b51,M.METAL)
- sign(q,0,2.084,.191,.538,.225,'ATM',paper,'Sans',674,4,true)
- if(l<2)return
- sign(q,0,1.529,.299,.292,.083,'us bank',paper,'Sans',682,1,true)
- for(let i=-1;i<=1;i++)for(let j=0;j<3;j++)
-  q.box(i*.037,1.131,.274+j*.046,.029,.014,.027,i||j!==2?silver:red,M.METAL)
- for(let i=-1;i<=1;i+=2){
-  q.front(i*.348,1.444,.241,.138,.031,iron)
-  q.front(i*.376,1.513,.241,.039,.025,0x64d77b,M.GLOW)
- }
- q.box(0,.682,.177,.803,.162,.136,0x353636,M.METAL)
- q.front(0,.703,.251,.433,.037,iron)
- q.box(.319,1.13,.336,.201,.027,.109,iron)
-}
-
-// Triplets of recessed windows have a course of radial soldier bricks
-// and a metal fanlight with a half-round frame above the door rail.
-function bankFront(f,l,w,H,centres,doorIndex=-1,atmIndex=-1){
- let u=0
- for(let [j,x] of centres.entries()){
-  const r=.77,spring=2.413,sill=j===doorIndex||j===atmIndex?.159:.484
-  wall(f,u,x-r,0,H,brick,M.BRICK)
-  wall(f,x-r,x+r,0,sill,brick,M.BRICK)
-  let q=vault(f,l,x,r*2,sill,spring,r,H,.332,brick,M.BRICK,0x915039,.196)
-  for(let s of sides){
-   f.box(x+s*.863,1.306,.037,.175,2.116,.107,0x88442d,M.BRICK,29)
-   f.box(x+s*.856,spring-.087,.042,.26,.169,.204,stone,M.STONE)
-  }
-  q.front(0,2.519,-.085,1.624,1.446,0x544c46,M.GLASS)
-  q.ring(0,spring,-.005,r-.084,r-.084,.068,frame,M.METAL,l?18:8)
-  if(l)for(let k=1;k<4;k++)q.beam([0,spring,.001],[(r-.037)*cos(k*pi/4),spring+(r-.03)*sin(k*pi/4),.001],.04,.051,frame,M.METAL)
-  if(j===doorIndex){
-   door(q,0,0,1.521,spring,frame,l,'',true,23,false,.228)
-   sign(q,0,2.651,.059,.518,.202,'400',paper,'Sans',529,7)
-   sign(q,0,1.823,.087,.974,.182,'PALO ALTO',paper,'Sans',749,5)
-  }else if(j===atmIndex){
-   q.front(0,1.291,0,1.544,2.344,0x55392e,M.METAL)
-   if(l)ATM(q,l)
-  }else pane(q,0,1.51,sill,spring,2,frame,41,l,.018,1.817,.056,0xa99783)
-  f.box(x,sill-.032,.013,1.684,.096,.174,stone,M.STONE,29)
-  u=x+r
- }
- wall(f,u,w,0,H,brick,M.BRICK)
- f.box(w/2,H-.152,-.006,w+.007,.279,.189,0x90523e,M.BRICK)
-}
-
-const westHedge=[[4.819,6.536],[20.642,8.385]]
-export function bankNav(g){
- const row=g.city.b.find(r=>r[0]===59695)
- const f=side(null,row,1)
- for(let [x,w] of westHedge)g.rect(f,x,.407,w,.693,.052)
-}
-
-export function bank(b,r,l){
- const n=side(b,r),w=n.len,h=r[2]
- shell(b,r,l,brick,M.BRICK,'SW')
- bankFront(n,l,w,h,[7.887,10.126,12.361],1)
- ivy(n,l,w,h+.087,x=>x<5.418?1.164:x<14.756?3.335-.126*cos(x*pi):.814,400,17.624)
- bankLetters(n,l,17.247,4.947)
- const v=side(b,r,1)
- bankFront(v,l,v.len,h,[9.302,11.702,14.102],1,2)
- ivy(v,l,v.len,h+.067,x=>x<7.996?.886:x<15.647?3.372-.13*cos(x*pi):.986,400.3,3.941)
- bankLetters(v,l,3.763,4.923)
- if(!l)return
- for(let q of [n.sub(6.364,.031),v.sub(7.96,.032)]){
-  q.box(0,1.748,.072,.383,.521,.134,0x583729,M.METAL)
-  q.front(0,1.749,.144,.339,.49,0xf3f0df)
-  q.front(0,1.906,.15,.308,.094,0x212e56)
-  sign(q,0,1.907,.158,.228,.064,'us bank',paper,'Sans',819,4)
-  q.front(0,1.844,.155,.313,.019,0xc13427)
-  if(l===2)for(let i=0;i<6;i++)q.front(0,1.792-i*.036,.155,.224,.016,frame)
- }
- const R=rng(400)
- for(let [u,W] of westHedge){
-  v.box(u,.206,.411,W,.132,.736,0x96604a,M.BRICK)
-  const n=ceil(W/.594)
-  for(let j=0;j<n;j++)bush(v,u+W*((j+.5)/n-.5),.207,.402,.423,R.b(.597,.871),0x576332,R,l)
- }
-}
-
-export function bankEast(b,r,l){
- let f=side(b,r).sub(0,-.008)
- const w=r[4][2]-373.223
- shell(b,r,l,brick,M.BRICK,'S')
- bankFront(f,l,w,r[2],[2.529,4.711,6.893])
- ivy(f.sub(7.815,0),l,w-7.815,r[2]-.029,x=>max(1.061,5.345-1.922*x),400.76)
- if(l){
-  grille(f,9.022,.917,.042,.717,1.064,0x583f32,l)
-  f.pole(1.113,.086,.131,r[2]-.227,.063,0x7d442f,M.METAL)
-  f.box(5.846,1.497,.102,.282,.493,.096,0x753029,M.METAL)
-  sign(f,5.846,1.497,.157,.225,.128,'FDC',paper,'Sans',752,2)
- }
-}
-
+export {bank,bankEast} from './university400.js'
+export {bankNav} from './university400Plan.js'
 export {office428} from './university428.js'
