@@ -21,6 +21,7 @@ import {terminalSurvey,terminalGrounds} from './macArthurTransit.js'
 import {macSurvey,macGrounds} from './macArthur.js'
 import {prepareWhole} from './wholeFoodsPlan.js'
 import {wholeStock,wholeCars} from './wholeFoodsStock.js'
+import {hamiltonParking} from './hamiltonSite.js'
 import {websterParking} from './websterBlock.js'
 import {websterSite} from './websterHomes.js'
 import {byronSite} from './byron555.js'
@@ -144,7 +145,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
-  this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking)
+  this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
   forecourt(this,insert)
   macGrounds(this,insert)
   terminalGrounds(this,insert)

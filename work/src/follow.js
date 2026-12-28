@@ -5,6 +5,7 @@ import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,Stride} from './pose.js'
 import {roomAt} from './rooms.js'
+import {underFlats} from './hamiltonCourt.js'
 import {underEaves} from './villageRoofs.js'
 const color=0x255352
 export class Follow{
@@ -55,7 +56,7 @@ export class Follow{
   const ride=w.bike,packed=indoors||!!p.cut
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
-  const cover=underEaves(p.x,p.z)
+  const cover=underEaves(p.x,p.z)||underFlats(p.x,p.z)
   const base=(packed?2.802:mix(ride?4.485:3.791,ride?3.175:2.802,cover))+min(.325,this.speed*.051)
   const full=clamp(base*.57735/Math.tan(p.fov*pi/360),packed?2.56:mix(3.317,2.56,cover),5.036)
   const slide=packed?.184:mix(ride?.289:.364,.184,cover)

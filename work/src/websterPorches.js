@@ -16,11 +16,15 @@ export const steps={
  shingle:[703.094,205.318,half,1.398,2.471,.892,4,.309],
  white:[698.165,219.651,half,1.638,.884,1.146,6,.276],
  cottage:[699.03,234.18,half,1.474,1.054,1.09,5,.317],
+ // South frontage along Hamilton past the carriage house.
+ h620:[731.973,157.948,pi,1.498,.924,.641,3,.326],
+ h626:[749.238,159.024,pi,1.418,.95,1.011,5,.29],
+ h644:[775.697,159.435,pi,1.536,.864,.416,2,.337],
 }
 const sites=Object.values(steps).map(([x,z,a,w,d,y,n,t])=>
  ({x,z,c:Math.cos(a),s:Math.sin(a),r:w*.5,d,y,n,t}))
 export function websterGrade(x,z){
- if(x<693.54||x>714||z<148.1||z>243.4)return null
+ if(x<693.54||x>777||z<148.1||z>243.4||(x>714&&z>162))return null
  for(const p of sites){
   const dx=x-p.x,dz=z-p.z
   if(abs(dx*p.c+dz*p.s)>p.r+.091)continue

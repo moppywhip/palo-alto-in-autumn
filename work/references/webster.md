@@ -40,3 +40,14 @@ Work from the Hamilton corner toward Forest. At sidewalk height, the white and c
 The planting, partly hidden entrance on Hamilton, vehicles, side windows, back doors and garage fronts are interpretations. The paths and stairs support walking up to each entrance. Stair heights are smoothed underfoot for the camera. The houses are closed.
 
 Run `node test/websterSouth.mjs` to check all six houses and seven outbuildings, the traversable steps, seven approaches, four curb cuts, fences and paths beside the parked cars. Run `node test/eastVisits.mjs` for guided approaches, map keys and photo subjects, including the routes between this block, the church, Cowper Inn and Lincoln Avenue.
+
+
+## South side of Hamilton, 620–644
+
+The front of [620](https://www.mapillary.com/app/?pKey=907981928119496&focus=photo) has a shallow roof over a narrow upper storey, three window groups, dark leaders, a low court wall and dark upright plants. Compare [the side driveway](https://www.mapillary.com/app/?pKey=652296567132692&focus=photo) with [the neighboring white house and the canopy in front](https://www.mapillary.com/app/?pKey=615612824302943&focus=photo). The roof crests are about 7.6 m at 620 and 6.6 m at 626. The model keeps the step in the west hip at 626. The green tree beside the side wall of 620 uses an evergreen oak form as an estimate. The surveyed street trees are separate.
+
+The laser survey shows the [636–642 group](https://www.zillow.com/b/640-hamilton-ave-palo-alto-ca-BPYD2V/) in section. The pavement drops to about 1 m below the neighboring lots. A second set of returns about 1.6 m above street grade continues horizontally under a flat roof about 4.4 m high. The drive continues past the cutout in the side of the building. The rear roof rises to about 5.6 m. The game removes part of the two ground tiles and lays new sloped surfaces in the opening. The front and side projections in the county image are modeled with projecting beams. The layout of the posts, lighting, parking, railings, stairs, numbering and window divisions is inferred.
+
+[644](https://www.zillow.com/homedetails/644-Hamilton-Ave-Palo-Alto-CA-94301/300472443_zpid/) is a one-storey house with two joined hips, a side setback and a separate rear roof. The narrow low strip along the sidewalk has a gap near the front walk. Its pickets, plants, exterior finishes, windows and door are interpretations, as are the obscured sides, rear units and garage doors across this group. The playable areas include the sidewalk, drives, entries and court. The private interiors stay closed.
+
+Run `node test/hamiltonHomes.mjs` in `work` to exercise the five curb cuts, grade changes, wall openings, vehicle heights, porch approaches and walk beneath the apartments. The test checks for older grass surfaces left behind at the two terrain cuts.
