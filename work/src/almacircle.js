@@ -11,6 +11,33 @@ const gold=0xdbad45,mark=0xe8e1ce
 export function lip(x){
  return 7.622+2.951*smooth(-128.24,-129.96,x)
 }
+const center=-.123,west=-119.173,east=-103.688
+export function approachGrade(x,z){
+ const d=hypot(x-min(east,max(west,x)),z-center)
+ if(d<=.82)return d<=.67?.153:.142
+ const t=Math.abs(z)-lip(x)
+ return t>=0?t<.185?.159:t>.882&&t<1.194?.152:.148:0
+}
+function plantedMedian(f){
+ // A continuous stone rim with two bullnoses. No overlapping caps
+ // in the two places where the original circular ends met the box.
+ const b=f.b,seg=16
+ let prev
+ for(let i=0;i<=2*seg+2;i++){
+  let right=i<=seg||i===2*seg+2,a=(i-(right?0:seg+1))*pi/seg+(right?-.5:.5)*pi
+  if(i===2*seg+2)a=-.5*pi
+  const x=right?east:west
+  let point=(r,y)=>[x+r*cos(a),y,center+r*sin(a)]
+  const node=[point(.82,.002),point(.82,.121),point(.803,.142),point(.67,.142),point(.67,.153)]
+  if(prev){
+   for(let j=0;j<4;j++){
+    b.quad(prev[j],prev[j+1],node[j+1],node[j],j===3?0x735d3f:j===2?0xd9cebd:0xbab4a5,j===3?M.SOIL:M.CONCRETE)
+   }
+   b.tri([(west+east)*.5,.153,center],node[4],prev[4],0x776447,M.SOIL,up,[(west+east)*.5/2,center/2,node[4][0]/2,node[4][2]/2,prev[4][0]/2,prev[4][2]/2])
+  }
+  prev=node
+ }
+}
 function edge(b,a,A,w,W,k,K,y,c,m,o=1,scale=3.68){
  b.quad([a,y,k],[A,y,K],[A,y,W],[a,y,w],c,m,up,[a/scale,-k/scale,A/scale,-W/scale],o)
 }
@@ -54,12 +81,7 @@ function join(f){
   }
  }
  // A low planted island on University in front of 125 and 135.
- f.box(-111.431,.071,-.123,15.484,.142,1.64,0xcfc6b1,M.CONCRETE)
- f.box(-111.431,.133,-.123,15.132,.039,1.339,0x76644a,M.SOIL)
- for(let x of [-119.173,-103.688]){
-  f.pole(x,-.123,.002,.139,.821,0xcfc6b1,M.CONCRETE,.821,24)
-  f.pole(x,-.123,.143,.014,.64,0x736449,M.SOIL,.64,24)
- }
+ plantedMedian(f)
  for(let s of [-1,1]){
   f.flat(-111.37,.02,s*.987-.121,15.721,.106,gold,M.WHITELINE)
   f.flat(-99.113,.017,.115*s,6.226,.097,gold,M.WHITELINE)
@@ -69,6 +91,7 @@ function shrubs(f,l){
  const R=rng(101125)
  for(let j=0;j<38;j++){
   let x=-119.32+j*.43,r=R.b(.23,.461)
+  if(Math.abs(x+114.24)<.41||Math.abs(x+107.95)<.377)continue
   bush(f,x,.153,R.b(-.373,.163),r,R.b(.38,.829),R.pick(greens),R,l)
  }
  for(let s of [-1,1]){

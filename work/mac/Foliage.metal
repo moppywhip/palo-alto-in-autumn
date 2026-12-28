@@ -49,10 +49,22 @@ inline float3 canopyShift(float3 p,float2 uv,int m,float time,float wind){
  float flutter=sin(3.773f*p.x+2.72f*p.z+time*5.912f)*.0113f;
  float crest=sin(s+time*.927f)*.103f+sin(time*1.793f+s*2.167f)*.048f;
  float3 delta=float3(crest,.024f*cos(s*3.197f+2.83f*time),crest*.342f);
- if(m!=125)delta+=float3(flutter,flutter*.781f,-flutter*.47f)*(uv.y+.27f*bladeUV(uv,bladeOffset(m,uv)).x);
+ if(blade(m)){
+  float2 st=bladeUV(uv,bladeOffset(m,uv));
+  float torsion=1.f+.423f*(st.x-.5f);
+  delta+=float3(flutter,flutter*.781f,-flutter*.47f)*st.y*torsion;
+ }
  return delta*clamp(p.y*.079f,.25f,1.f)*wind;
 }
 
+
+// The same world-space gust moves the end of a limb and all its
+// daughter shoots. Suppress motion at the boles and the light cords.
+inline float flexibility(float3 local){
+ float radial=smoothstep(.436f,2.039f,length(local.xz));
+ float height=smoothstep(4.63f,7.06f,local.y);
+ return max(height,radial*smoothstep(.66f,2.449f,local.y));
+}
 
 // Needle maps share m28. The integer pair on u selects 16..24.
 // Keep derivatives of UV continuous across each shoot.
@@ -74,4 +86,3 @@ inline float3 shootNormal(float3 n,float3 p,float2 uv,float3 tex,float3 camera){
  if(dot(N,camera-p)<0)N=-N;
  return N;
 }
-

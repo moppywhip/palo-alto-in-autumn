@@ -42,3 +42,17 @@ const court=[[-139.395,31.024],[-137.505,33.656],[-135.666,36.157],
 for(let path of [court,[...court].reverse()])for(let j=1;j<path.length;j++)walk(...path[j-1],...path[j])
 console.log(n,'clear steps on the through sidewalks, office arcade and High Street return')
 
+
+// The open planting sites belong to the island. The two former
+// sidewalk positions and the traffic lanes should now be clear.
+for(let [x,z] of [[-119.89,8.54],[-104.65,-8.54]]){
+ assert(!g.occupied(x,z,.28,true)&&g.height(x,z)>.147)
+}
+for(let [x,z] of [[-114.24,-.11],[-107.95,-.06]]){
+ assert.equal(g.height(x,z),.153)
+ assert(g.occupied(x,z,.28,true))
+}
+for(let d of [-1,1])for(let x=-124;x< -99;x+=.25){
+ assert.equal(g.height(x,d*2.92),0)
+ assert(!g.occupied(x,d*2.92,.32,true))
+}

@@ -6,7 +6,8 @@ static Instance asShrub(const Shrub& s){
   {0,0,0,s.flower>0?1.f:0.f},vec4(rgb((uint32_t)s.flower))};
 }
 static Instance asTree(const Tree& tr){
- return Instance{{tr.x,tr.crown.w,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape,tr.wallA,tr.wallB};
+ const bool metres=tr.v>=Tree::measured;
+ return Instance{{tr.x,tr.crown.w,tr.z,metres?1.f:tr.w},{cosf(tr.angle),sinf(tr.angle),metres?1.f:tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape,tr.wallA,tr.wallB};
 }
 static Instance asActor(const Actor& a){
  return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),

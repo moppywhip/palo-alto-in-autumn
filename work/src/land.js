@@ -108,7 +108,7 @@ export function treeBase(b,t,level,nav){
  if(typ===7)return
  let gold=typ===5||typ===3||typ===4
  const grade=(dx,dz,a=0)=>{
-  if(k===2&&abs(dz)<.845&&abs(dx)<.91)return .184
+  if(k===2&&!t[7]&&abs(dz)<.845&&abs(dx)<.91)return .184
   const y=nav.height(x+dx,z+dz)
   if(k!==2&&dx*dx+dz*dz<r*r)return max(soil+.017,y)
   return y

@@ -5,7 +5,10 @@
 // distances/instances of one mesh share this field and the result is
 // stored in vertex colour, so it costs no texture reads during a frame.
 struct CanopyLight {
- static constexpr int N=37,H=32,S=N*N;
+ // The largest measured crowns exceed the old 14 m reference
+ // cylinder. Preserve their outer sunlit lobes instead of clamping
+ // all the upper layers into a single, dark cell.
+ static constexpr int N=47,H=43,S=N*N;
  static constexpr float pitch=.5f;
  vector<float> transmission,irradiance;
  static int cell(int x,int y,int z){return x+N*z+S*y;}

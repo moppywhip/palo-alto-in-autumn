@@ -1,3 +1,5 @@
+import {avenueTree} from './avenueWood.js'
+import {firstMeasured} from './avenueSurvey.js'
 import {T} from './mesh.js'
 import {floor,hypot,max} from './palette.js'
 import {sequoia} from './sequoia.js'
@@ -5,6 +7,7 @@ import {palm} from './palms.js'
 import {broadleaf,plant,treeHue} from './botany.js'
 export {plant,treeHue}
 export function sprout(typ,variant,lod){
+ if(variant>=firstMeasured)return avenueTree(variant,lod)
  const seed=11027+variant*219+typ*7
  return typ===4?sequoia(seed,lod,variant===3):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
 }
@@ -15,7 +18,8 @@ export class Grove{
   for(let t of trees){
    const [x,z,kind,v,ang,h,R,tint,d,sw,u,w,stem,y,A,B,C,D]=plant(t,nav.height(t[0],t[1]))
    const key=floor(x/64)+','+floor(z/64)
-   const o={x,z,kind,v,ang,h:h*14,R,tint,y,crown:[u,w,stem,R],lobes:[A,B,C,D]}
+   const size=v>=firstMeasured?1:R
+   const o={x,z,kind,v,ang,h:v>=firstMeasured?14:h*14,R:size,tint,y,crown:[u,w,stem,size],lobes:[A,B,C,D]}
    if(!this.loc.has(key))this.loc.set(key,[])
    this.loc.get(key).push(o)
   }
@@ -52,7 +56,7 @@ export class Grove{
   for(let [k,group]of groups){
    let mesh=this.cache.get(k)
    if(!mesh||group.length>mesh.instanceMatrix.count){
-    mesh=this.build(group[0].kind,k%10,floor(k/1000),group.length,mesh)
+    mesh=this.build(group[0].kind,group[0].v,floor(k/1000),group.length,mesh)
     this.cache.set(k,mesh)
    }
    mesh.count=group.length;mesh.visible=true

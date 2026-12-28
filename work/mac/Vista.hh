@@ -18,22 +18,25 @@ struct Vista {
   Pipeline paint=[d newRenderPipelineStateWithDescriptor:stamp error:&error];
   if(!paint)fail(error.localizedDescription);
   auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:Color width:256 height:256 mipmapped:true];
-  desc.textureType=MTLTextureType2DArray;desc.arrayLength=114;desc.storageMode=Private;desc.usage=Target;
+  desc.textureType=MTLTextureType2DArray;desc.arrayLength=114+city.measuredSizes.size();desc.storageMode=Private;desc.usage=Target;
   crowns=[d newTextureWithDescriptor:desc];crowns.label=@"Distant canopy forms";
   if(!crowns)fail(@"Missing crown atlas");
   auto depth=texture(d,@"Crown depth",256,256,Depth,Target);
   auto cmd=[queue commandBuffer];
-  for(int kind=0;kind<=18;kind++)for(int v=0;v<(kind==0?6:kind==4?4:3);v++){
+  for(auto [kind,v]:city.treeKeys){
+   bool measured=v>=Tree::measured;
+   float2 extent=measured?city.measuredSizes.at(v-Tree::measured):float2{1,1};
    auto model=city.arboretum.at(2000+kind*10+v);
    auto pass=[MTLRenderPassDescriptor renderPassDescriptor];
    auto dst=pass.colorAttachments[0];
-   dst.texture=crowns;dst.slice=kind*6+v;dst.loadAction=MTLLoadActionClear;
+   dst.texture=crowns;dst.slice=measured?114+v-Tree::measured:kind*6+v;dst.loadAction=MTLLoadActionClear;
    dst.clearColor=MTLClearColorMake(0,0,0,0);dst.storeAction=MTLStoreActionStore;
    pass.depthAttachment.texture=depth;pass.depthAttachment.loadAction=MTLLoadActionClear;
    pass.depthAttachment.clearDepth=0;pass.depthAttachment.storeAction=MTLStoreActionDontCare;
    auto e=[cmd renderCommandEncoderWithDescriptor:pass];
    [e setRenderPipelineState:paint];[e setDepthStencilState:writeNear];
    [e setVertexBuffer:model->v offset:0 atIndex:0];
+   [e setVertexBytes:&extent length:sizeof(extent) atIndex:1];
    [e setFragmentTexture:maps atIndex:0];
    [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:model->count indexType:MTLIndexTypeUInt32 indexBuffer:model->i indexBufferOffset:0];
    [e endEncoding];

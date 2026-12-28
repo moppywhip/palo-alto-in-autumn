@@ -77,7 +77,7 @@ import {storeWalls} from './university340.js'
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
 import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost} from './track.js'
-import {circleFurniture} from './almacircle.js'
+import {circleFurniture,approachGrade,flatStart} from './almacircle.js'
 import {subwayBarriers} from './subway.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
@@ -321,6 +321,7 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
    const d=this.stream.depth(x,z)

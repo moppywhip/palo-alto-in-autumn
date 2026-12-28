@@ -82,6 +82,8 @@ using Geom=shared_ptr<Mesh>;
 #include "Orchard.hh"
 #include "CanopyLight.hh"
 struct Tree{
+ // The University survey supplies one independent mesh per station.
+ static constexpr int measured=200;
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
  float4 crown,shape,wallA,wallB;
 };
@@ -110,6 +112,8 @@ struct City{
  JSValue *game;
  NSArray *places,*targets,*lamps,*scenic,*route;
  vector<Tree> trees;
+ vector<std::pair<int,int>> treeKeys;
+ vector<float2> measuredSizes;
  vector<Actor> parked,traffic;
  array<VehicleFootprint,88> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
@@ -155,6 +159,15 @@ struct City{
      {[t[14] floatValue],[t[15] floatValue],[t[16] floatValue],[t[17] floatValue]},
      t.count<22?float4{}:float4{[t[18] floatValue],[t[19] floatValue],[t[20] floatValue],[t[21] floatValue]},
      t.count<26?float4{}:float4{[t[22] floatValue],[t[23] floatValue],[t[24] floatValue],[t[25] floatValue]}});
+  }
+  for(int k=0;k<=18;k++)for(int j=0;j<(k==0?6:k==4?4:3);j++)treeKeys.emplace_back(k,j);
+  for(const auto& t:trees)if(t.v>=Tree::measured){
+   int i=t.v-Tree::measured;
+   if(i>=128||(t.kind!=0&&t.kind!=5)||t.w<=0.f||t.h<=0.f)throw std::runtime_error("Invalid registered tree");
+   if(i>=measuredSizes.size())measuredSizes.resize(i+1);
+   if(measuredSizes[i].x>0)throw std::runtime_error("Duplicate registered tree");
+   measuredSizes[i]={t.w,t.h};
+   treeKeys.emplace_back(t.kind,t.v);
   }
   catalog=info[@"catalog"];
   if(info[@"gardenModels"])varieties=[info[@"gardenModels"] intValue];
@@ -361,7 +374,7 @@ struct City{
    }
    models[key*10+level]=shape;
   }}
-  for(int kind=0;kind<=18;kind++)for(int j=0;j<(kind==0?6:kind==4?4:3);j++)for(int level=0;level<3;level++){
+  for(auto [kind,j]:treeKeys)for(int level=0;level<3;level++){
    @autoreleasepool{
     int k=kind*10+j;
     MeshArchive::Record src;

@@ -49,7 +49,7 @@ int main(int argc,char** argv){
    bool car=k<12&&[NSFileManager.defaultManager fileExistsAtPath:path(root,[NSString stringWithFormat:@"%02d.car",k])];
    page(A::Actor,k,l,@"asset",@[ident,@(l),@(car)],true);
   }
-  for(int k=0;k<=18;k++)for(int v=0;v<(k==0?6:k==4?4:3);v++)for(int l=0;l<3;l++)@autoreleasepool{
+  for(auto [k,v]:w.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
    page(A::Tree,k*10+v,l,@"tree",@[@(k),@(v),@(l)],true);
   }
   w.go(0);

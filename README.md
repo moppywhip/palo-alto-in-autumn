@@ -105,6 +105,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.

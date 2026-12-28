@@ -11,12 +11,12 @@ struct Study{
  half4 color;
  int material [[flat]];
 };
-vertex Study treeStudy(device const Vertex* source [[buffer(0)]],uint id [[vertex_id]]){
+vertex Study treeStudy(device const Vertex* source [[buffer(0)]],constant float2& size [[buffer(1)]],uint id [[vertex_id]]){
  Vertex a=source[id];
  Study s;
- s.local=a.p;
+ s.local=float3(a.p)/size.xyx;
  s.st=imageUV(a.uv);
- s.position=float4(a.p.x/8.74f,(a.p.y+.5f)/8.25f-1.f,.5f+a.p.z/19.f,1);
+ s.position=float4(s.local.x/8.74f,(s.local.y+.5f)/8.25f-1.f,.5f+s.local.z/19.f,1);
  s.material=a.info.w;s.color=half4(a.color)/half4(255,255,255,222);
  return s;
 }
@@ -59,9 +59,11 @@ vertex Skyline longView(device const FarVertex* data [[buffer(0)]],constant Fram
   float r=float((int(a.pos.w)>>8)&255)/82.f;
   float u=side>0?1.f:0.f;
   if(a.n.x<0)u=1.f-u;
-  p.xz+=float2(radial.y,-radial.x)*side*(8.74f*r)*(1.f+float(a.n.w)/127.f);
+  // A registered tree has its own silhouette in the second bank.
+  bool measured=int(a.n.w)==-128;
+  p.xz+=float2(radial.y,-radial.x)*side*(8.74f*r)*(measured?1.f:1.f+float(a.n.w)/127.f);
   o.uv=float2(u,1.f-float(a.n.z)/126.f);
-  o.layer=a.n.x<0?-1-int(a.n.x):int(a.n.x);
+  o.layer=measured?114+int(a.n.x):a.n.x<0?-1-int(a.n.x):int(a.n.x);
  }
  o.delta=p-f.eyeTime.xyz;
  o.position=projectEye(o.delta*(a.rgb.w==0?1.048f:1.f),f);

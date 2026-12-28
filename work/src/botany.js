@@ -1,6 +1,7 @@
 // Horizontal crown radius, breast-height diameter and vertical reference
 // extent vary independently. The 3DEP fit is applied in world axes after
 // rotation, in the shadow passes and on reflected branches, too.
+import {avenueRoot} from './avenueSurvey.js'
 import {Batch,sub,mul,unit,add,normal,up,dist} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix,smooth} from './palette.js'
 export const forms=['plane','sweetgum','ash','oak','redwood','magnolia','maple','palm','ginkgo','elm','pear','eucalyptus','pine','birch','crape myrtle','Chinese pistache','live oak','camphor','red oak']
@@ -58,6 +59,9 @@ export function plant(t,y){
  let a=rng(x+z*100),variant=floor(a()*(kind===0?6:3)),angle=a()*TAU
  kind=identity(t)
  // A dedicated mature form avoids scaling a sapling root flare up the trunk.
+ // The near measured meshes are already in metres. Retain actual height
+ // and span in the instance for visibility tests and the far atlas.
+ if(t[10])return [x,z,kind,t[10],0,h/14,r/6,treeHue(t),d,sw,0,0,1,avenueRoot(t,y),0,0,0,0]
  const elder=kind===4&&x===-181.24&&z===-687.64
  if(elder)variant=3
  if(kind===7)variant=t[9]?.startsWith('Phoenix')?2:t[9]?.startsWith('Trachycarpus')?1:0

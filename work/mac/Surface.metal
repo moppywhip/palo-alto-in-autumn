@@ -13,6 +13,33 @@ inline Coating scanMaterial(texture2d_array<half> surfaces,texture2d_array<half>
  float base=mix(.611f,1.046f,sqrt(reflectance.x));
  return {clamp(c*255.f/dyeLevel[k],.21f,2.03f)*base,slope,reflectance.y};
 }
+// Exfoliating London plane bark. Develop plates on the original
+// cylinder, rather than in screen space. The scan provides the narrow
+// cracks and granular relief. The outer rind breaks into irregular,
+// muted green and ochre scales, exposing the paler inner layers.
+inline void sycamore(float2 uv,float y,float distance,thread Coating& coat){
+ float2 grain=uv*float2(8.16f,5.75f);
+ float2 flow=float2(noise(grain*.707f),noise(grain.yx*1.17f+31.f));
+ grain+=flow*.582f+.143f*float2(noise(grain*3.61f+1.f),noise(grain.yx*3.91f));
+ float wear=.557f*noise(grain)+.24f*noise(grain*2.61f)+.135f*noise(grain*5.43f)+.068f*noise(grain*12.21f);
+ float pale=smoothstep(.85f,6.74f,y);
+ wear+=.234f*pale-.092f+.065f*(coat.rgb.g-.931f);
+ float aa=clamp(fwidth(wear)*.638f,.009f,.24f);
+ float lower=smoothstep(.32f-aa,.32f+aa,wear);
+ float olive=smoothstep(.452f-aa,.452f+aa,wear);
+ float fawn=smoothstep(.562f-aa,.562f+aa,wear);
+ float parchment=smoothstep(.652f-aa,.652f+aa,wear);
+ float3 plate=mix(float3(.611,.624,.645),float3(.811,.814,.776),lower);
+ plate=mix(plate,float3(.898,.992,.838),olive);
+ plate=mix(plate,float3(1.153,1.103,.988),fawn);
+ plate=mix(plate,float3(1.367,1.372,1.324),parchment);
+ float rim=.012f/(.012f+aa)*max(olive*(1-olive),parchment*(1-parchment));
+ float fade=1.f-smoothstep(14.f,42.f,distance);
+ float3 grainColor=mix(coat.rgb,float3(1),.384f+.401f*parchment);
+ coat.rgb=mix(coat.rgb,plate*grainColor*(1.f-.657f*rim),fade);
+ coat.rough=mix(coat.rough,.712f,.712f*parchment*fade);
+ coat.slope.xy*=1.f-(.162f+.629f*parchment)*fade;
+}
 inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread float3& n,float3 geometric,
   texture2d_array<half> scans,texture2d_array<half> arm,float3 eye){
  bool paving=m==3||m==38,road=m==2,grass=m==4,bark=m==10||m==11;
@@ -33,7 +60,8 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  float2 side=float2(geometric.z,-geometric.x);
  side*=rsqrt(max(1.e-5f,dot(side,side)));
  float2 uv=flat?p.xz:float2(dot(side,p.xz),-p.y);
- if(bark)uv=st*float2(1.413,1.62)/(m==10?1.12f:1.5f);
+ bool plane=m==11&&st.x>23.f;
+ if(bark)uv=(st-float2(plane?24.f:0.f,0))*float2(1.413,1.62)/(m==10?1.12f:1.5f);
  else if(road){
   // Do not run a crack through every three metres of the street.
   uv=float2(.919f*p.x+.394f*p.z,-.394f*p.x+.919f*p.z)/3.f;
@@ -44,6 +72,7 @@ inline float dressSurface(float3 p,float2 st,int m,thread float3& rgb,thread flo
  else if(wood)uv=st*float2(3.184f,2.166f);
  else uv/=1.8f;
  Coating a=scanMaterial(scans,arm,k,uv);
+ if(plane&&dist<42.f)sycamore(uv,p.y,dist,a);
  if(grass){
   float seed=noise(p.xz*.239f);
   float dry=smoothstep(.29f,.789f,.6f*seed+.4f*noise(p.xz*.746f));
@@ -146,4 +175,3 @@ inline void cedarSiding(float3 p,thread float3& base,thread float3& n){
  n=normalize(n+tangent*(.591f*grain+sign(gap)*.179f*bevel*show)
                 +float3(0,relief-.287f*show*ledge,0));
 }
-

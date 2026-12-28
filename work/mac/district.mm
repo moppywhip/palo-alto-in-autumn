@@ -104,7 +104,7 @@ int main(int argc,char** argv){
    bool car=k<12&&[NSFileManager.defaultManager fileExistsAtPath:path(folder,[NSString stringWithFormat:@"%02d.car",k])];
    writer.add(MeshArchive::Actor,k,l,[city.game invokeMethod:@"asset" withArguments:@[ident,@(l),@(car)]]);
   }
-  for(int k=0;k<=18;k++)for(int v=0;v<(k==0?6:k==4?4:3);v++)for(int l=0;l<3;l++)@autoreleasepool{
+  for(auto [k,v]:city.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
    writer.add(MeshArchive::Tree,k*10+v,l,[city.game invokeMethod:@"tree" withArguments:@[@(k),@(v),@(l)]]);
   }
   printf("Compiled models in %.2f s\n",seconds()-t);fflush(stdout);

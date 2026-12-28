@@ -7,12 +7,13 @@ struct Orchard {
  static_assert(sizeof(Tip)==7*sizeof(float));
  uint32_t seed;
  int kind;
+ bool metres;
  vector<Vertex> v;
  vector<uint32_t> ix,wood,sprays;
  shared_ptr<CanopySteps> cuts=make_shared<CanopySteps>();
  const float3 up={0,1,0};
  static constexpr float tau=6.283185307f;
- Orchard(int k,int variant,const Geom& tree,int count):seed(160761+37*k+variant*1441),kind(k){
+ Orchard(int k,int variant,const Geom& tree,int count):seed(160761+37*k+variant*1441),kind(k),metres(variant>=200){
   auto old=tree->verts();auto index=tree->index();
   v.reserve(tree->num+count*995);ix.reserve(tree->count+count*2097);
   v.assign(old,old+tree->num);
@@ -41,7 +42,9 @@ struct Orchard {
  void twig(float3 a,float3 b,float3 tangent,float thickness){
   auto i=uint32_t(v.size());
   const auto along=direction(b-a);
-  auto d=direction(cross(tangent,along)),e=cross(along,d);
+  auto d=cross(tangent,along);
+  if(simd_length_squared(d)<.0001f)d=cross(fabsf(along.y)<.96f?up:float3{0,0,1},along);
+  d=direction(d);auto e=cross(along,d);
   const float3 color={.339f,.243f,.152f};
   for(float3 side:{d,e}){
    auto n=cross(side,along);
@@ -83,16 +86,22 @@ struct Orchard {
   size*=rand(.761f,1.19f)*(kind==0?1.091f:kind==5?1.204f:kind==1?.93f:kind==10?.819f:kind==15?1.644f:kind==17?.82f:kind==16?.657f:kind==8?.83f:kind==11?1.437f:1.f);
   float width=size*aspect*rand(.86f,1.127f);
   float3 axis=direction(dir);
-  float3 side=direction(cross(axis,norm));
+  float3 side=cross(axis,norm);
+  if(simd_length_squared(side)<.00001f)side=cross(axis,fabsf(axis.y)<.96f?up:float3{0,0,1});
+  side=direction(side);
   float3 normal=cross(side,axis);
   const float fold=rand(-.372f,.489f);
   const float curl=rand(-.216f,.244f);
-  auto base=root-axis*(size*(j>=26?.016f:oy[j]));
+  const float petiole=j>=26?.016f:oy[j];
+  const float rib=j>=26?.5f:ox[j];
+  auto base=root-(axis+normal*(curl*.466f))*(size*petiole);
   auto i=uint32_t(v.size());
   auto dye=float3{1,1,1}*rand(.866f,1.f);
   for(int l=0;l<3;l++){
-   float u=.5f*l;
-   float t=u-(j>=26?.5f:ox[j]);u+=extra;
+   // Fold through the actual vein, which need not be at the midpoint
+   // in the source scan. The socket lies exactly on the woody shoot.
+   float u=l==1?rib:.5f*l;
+   float t=u-rib;u+=extra;
    float3 p=base+side*t*width+normal*(fold*std::abs(t)*width);
    float3 n=normal-side*(fold*(l-1));
    vert(p,direction(n-normal*.006f+axis*curl),u,0,dye,shade*.824f,m);
@@ -102,48 +111,93 @@ struct Orchard {
  }
 
  #include "Needles.inc"
- void cluster(const Tip& t){
-  if(kind==4){coast(t);return;}
-  if(kind==12){stone(t);return;}
-  const float3 point={t.x,t.y,t.z};
-  const int arms=kind==0?12:kind==3?13:11;
-  float3 outward=direction(point-float3{0,7.13f,0});
-  const float fall=sat(.403f+t.warmth+t.y*.009f+rand(-.277f,.221f));
-  float brightness=(.624f+t.y*.017f+hypotf(t.x,t.z)*.035f)*t.hue;
-  float first=rand(0,tau);
-  for(int i=0;i<arms;i++){
-   float a=first+i*2.399963f+rand(-.318f,.318f);
-   float slope=rand(-.808f,.836f);
-   auto right=radial(a+tau*.25f,1,0);
-   auto axis=direction(radial(a,sqrtf(1-slope*slope),slope)+outward*.437f);
-   float reach=t.scale*rand(.594f,1.074f);
-   float3 elbow=point+(axis*.467f+right*rand(-.13f,.13f)+up*rand(-.119f,.119f))*reach;
-   float3 end=point+axis*reach;
-   end.y=std::clamp(end.y,2.767f,14.07f);
-   twig(point,elbow,right,.0083f);twig(elbow,end,right,.0049f);
-   float age=sat(fall+rand(-.191f,.183f));
-   float len=std::clamp(t.scale*.186f,.165f,.241f);
-   float phase=rand(-.433f,.433f);
-   float shade=std::clamp(brightness*rand(.851f,1.117f),.57f,1.142f);
-   int n=(kind==15?7:kind==16?18:kind==8?15:kind==5?11:12)+int(unit()*5);
-   for(int j=0;j<n;j++){
-    float p=(j+rand(.04f,.91f))/n;
-    float k=.111f+.889f*p;
-    auto S=k<.5f?point+(elbow-point)*k*2.f:elbow+(end-elbow)*(2*k-1);
-    float sign=j%2?1.f:-1.f,roll=phase+rand(-.879f,.872f);
-    float3 transverse=right*(cosf(roll)*sign)+up*sinf(roll);
-    float3 dir=axis*rand(.093f+p*.36f,.718f+p*.42f)+transverse*rand(.549f,1.091f)+up*rand(-.576f,.412f);
-    // Vary torsion leaf by leaf. Most blades receive light from above,
-    // with a small number of pendent and overturned blades at the tips.
-    auto normal=up*rand(.39f,1.392f)+right*rand(-.91f,.91f)+outward*.27f+axis*rand(-.674f,.712f);
-    blade(S,dir,normal,len,sat(age+rand(-.201f,.201f)),shade);
+ // A bud carries four short shoots. Each has a curved terminal
+ // length and alternating lateral growth from actual nodes on the
+ // length of the shoot. Woody attachments never span empty air.
+ void cluster(const Tip& t,vector<uint32_t>& offsets){
+  if(kind==4||kind==12){
+   if(kind==4)coast(t);else stone(t);
+   offsets.push_back(uint32_t(ix.size()));
+   return;
+  }
+  const float3 p={t.x,t.y,t.z};
+  const bool droop=kind==9||kind==11||kind==13;
+  const bool wide=kind==3||kind==16||kind==18;
+  const bool upright=kind==1||kind==8||kind==10;
+  const float fall=sat(.396f+t.warmth+t.y*.009f+rand(-.202f,.22f));
+  const float sky=sat(t.y*.072f+hypotf(t.x,t.z)*.038f-.121f);
+  const float brightness=(.64f+.356f*sky)*t.hue;
+  const float lean=t.azimuth+rand(-.486f,.486f);
+  const float lift=droop?-.214f:upright?.319f:wide?.063f:.121f;
+  const float bend=droop?.366f:upright?.026f:.131f;
+  const float turn=rand(-.262f,.284f);
+  const float size=std::clamp(t.scale*.181f,.156f,.235f);
+  const float base=metres?2.984f:2.767f,ceiling=metres?22.f:14.07f;
+  auto limit=[&](float3 a){a.y=std::clamp(a.y,base,ceiling);return a;};
+  const float side=unit()<.5f?-1.f:1.f;
+  for(int i=0;i<4;i++){
+   // Keep one continuation, two splayed fans, a shorter return.
+   const float bearing=lean+side*(i==0?0.f:i==1?1.392f:i==2?-1.276f:2.949f)+rand(-.356f,.352f);
+   const float3 right=radial(bearing+tau*.25f,1,0);
+   const float3 normal=radial(bearing,1,0);
+   const float reach=t.scale*(i==3?rand(.564f,.938f):rand(.797f,1.114f));
+   float tilt=(i==0?rand(.221f,.867f):i==3?rand(-.914f,.506f):rand(-.872f,.751f))+lift;
+   float3 axis=direction(normal+up*tilt);
+   float curl=turn+rand(-.244f,.218f),arch=bend+rand(-.083f,.128f);
+   float3 a=limit(p+reach*(axis*.324f+up*(arch*.664f)-right*curl*.273f));
+   float3 b=limit(p+reach*(axis*.642f+up*(arch*.49f)+right*curl*.453f));
+   float3 c=limit(p+reach*(axis+right*curl-up*(.604f*arch)));
+   float stem=std::clamp(reach*.0124f,.0071f,.0173f);
+   twig(p,a,right,stem);twig(a,b,right,stem*.773f);twig(b,c,right,stem*.526f);
+
+   float age=sat(fall+rand(-.174f,.158f));
+   float shade=std::clamp(brightness*rand(.904f,1.126f),.538f,1.114f);
+   float first=i%2?side:-side;
+   float twist=rand(-.697f,.641f);
+   // A run of slowly turning leaves. The first pair beside a junction
+   // shelters under the later ones, and tips catch the cooler skylight.
+   auto leaves=[&](float3 u,float3 v,float3 across,int count,float light,float span,bool end){
+    auto heading=direction(v-u);
+    auto underside=direction(cross(heading,across));
+    if(underside.y<0)underside=-underside;
+    float phi=twist+rand(-.315f,.413f);
+    for(int j=0;j<count;j++){
+     const bool bud=end&&j==count-1;
+     float f=bud?1.f:(j+rand(.23f,.914f))/count;
+     auto site=u+(v-u)*f;
+     const float sign=j%2?1.f:-1.f;
+     float roll=phi+f*.453f+rand(-.309f,.318f);
+     float3 transverse=(across*cosf(roll)+underside*sinf(roll))*sign;
+     auto dir=heading*(bud?1.12f:rand(.204f,.667f)+.26f*f)+
+              transverse*(bud?.145f:rand(.639f,1.133f))+up*(rand(-.542f,.348f)-.425f*bend);
+     auto norm=up*rand(.519f,1.253f)+transverse*rand(-.954f,.936f)+heading*rand(-.741f,.774f)+normal*.12f;
+     blade(site,dir,norm,span*(.978f+.062f*f),sat(age+rand(-.161f,.185f)),light*(.918f+.104f*f));
+    }
+   };
+   int n=(kind==15?5:kind==16?12:kind==8?10:kind==5?7:8)+int(unit()*3);
+   leaves(p,a,right,n/3,shade*.835f,size*.83f,false);
+   leaves(a,b,right,n/2,shade*.954f,size*.956f,false);
+   leaves(b,c,right,n-1,shade*1.067f,size,true);
+   for(int k=0;k<3;k++){
+    float sign=k%2?-first:first;
+    float3 fork=k==0?a:k==1?a+(b-a)*rand(.193f,.811f):b;
+    float3 grow=direction(axis*rand(.026f,.755f)+right*sign*rand(.753f,1.165f)+up*rand(-.991f,.951f));
+    float3 across=direction(cross(grow,up));
+    float len=t.scale*rand(.358f,.692f)*(k==2?.838f:1.f);
+    auto elbow=limit(fork+len*(grow*.467f+up*rand(.009f,.193f)-across*rand(-.143f,.136f)));
+    auto tip=limit(fork+len*(grow-up*bend+across*rand(-.254f,.223f)));
+    twig(fork,elbow,across,stem*.429f);twig(elbow,tip,across,stem*.283f);
+    int count=n+int(unit()*3)-(k==2?1:0);
+    float light=shade*rand(.939f,1.105f);
+    leaves(fork,elbow,across,count/2,light*.901f,size*.934f,false);
+    leaves(elbow,tip,across,count-count/2,light,size,true);
    }
-   blade(end,axis+right*rand(-.51f,.51f),up+right*.35f,len,age,shade);
+   offsets.push_back(uint32_t(ix.size()));
   }
  }
- // One buffer holds fine shoots, the common woody skeleton, then
- // coarse sprays in the same shuffled order. Every quality step is a
- // single contiguous draw, replacing a few terminal branches at a time.
+ // One index window contains fine shoots, the common skeleton and
+ // coarse sprays in matching shuffled order. At the small replacement
+ // trees, exchange individual fans to preserve all 64 gradations.
  void populate(const Tip* tips,int count){
   constexpr int bins=CanopySteps::bins;
   const int stride=kind==4?4*4*3:9*2*3;
@@ -153,21 +207,25 @@ struct Orchard {
    order.push_back(i);
    std::swap(order.back(),order[int(unit()*(i+1))]);
   }
-  int done=0;
-  for(int i=0;i<=bins;i++){
-   const int last=i*count/bins;
-   while(done<last)cluster(tips[order[done++]]);
-   cuts->start[bins-i]=uint32_t(ix.size());
+  vector<uint32_t> fine{0},coarse{0};
+  for(int i:order){
+   cluster(tips[i],fine);
+   const int splits=kind==4||kind==12?1:4;
+   const uint32_t base=coarse.back();
+   for(int j=1;j<=splits;j++)coarse.push_back(base+(stride/6*j/splits)*6);
   }
+  if(fine.size()!=coarse.size()||fine.size()<=bins||coarse.back()!=sprays.size())
+   throw std::runtime_error("Canopy cuts do not cover all the shoots.");
   ix.insert(ix.end(),wood.begin(),wood.end());
-  done=0;
+  auto middle=uint32_t(ix.size());
+  for(int i:order){
+   auto start=sprays.begin()+stride*i;
+   ix.insert(ix.end(),start,start+stride);
+  }
   for(int i=0;i<=bins;i++){
-   const int last=i*count/bins;
-   while(done<last){
-    auto start=sprays.begin()+stride*order[done++];
-    ix.insert(ix.end(),start,start+stride);
-   }
-   cuts->size[bins-i]=uint32_t(ix.size())-cuts->start[bins-i];
+   size_t cut=i*(fine.size()-1)/bins;
+   cuts->start[bins-i]=fine[cut];
+   cuts->size[bins-i]=middle+coarse[cut]-fine[cut];
   }
  }
  Geom finish(id<MTLDevice> gpu,const Geom& tree){
@@ -180,4 +238,3 @@ struct Orchard {
   return g;
  }
 };
-

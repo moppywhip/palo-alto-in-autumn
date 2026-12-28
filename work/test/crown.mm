@@ -77,7 +77,7 @@ int main(){
   }
   // Three variants per species, three extra plane trees and El Palo
   // Alto's mature redwood. Three palms use their own frond geometry.
-  if(models!=19*3+3+1-3)return 23;
+  if(c.measuredSizes.size()!=116||models!=19*3+3+1-3+c.measuredSizes.size())return 23;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);

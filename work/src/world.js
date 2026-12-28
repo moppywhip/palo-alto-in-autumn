@@ -63,6 +63,7 @@ import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
+import {registerCrowns} from './avenueSurvey.js'
 import {Grove} from './forest.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
@@ -87,6 +88,7 @@ export function prepareWorld(data){
   byronSite(data)
   websterSite(data)
   marketSite(data)
+  registerCrowns(data)
   prepareGround(data)
 }
 export class World{

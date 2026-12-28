@@ -306,12 +306,13 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
- if(ob.spin.w!=6.f)rustle(p,a.uv,m,f);
+ if(ob.spin.w!=6.f&&ob.spin.w!=1.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
- if(ob.spin.w==1.f&&(blade(m)||m==125)){
+ if(ob.spin.w==1.f){
   float3 rest=p;
-  p+=canopyShift(p,a.uv,m,f.breeze.x,1.f);
-  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.breeze.y,1.f));
+  float flex=flexibility(p-ob.center.xyz);
+  p+=canopyShift(p,a.uv,m,f.breeze.x,flex);
+  if(f.shake.w>0.f)flutter=p-(rest+canopyShift(rest,a.uv,m,f.breeze.y,flex));
  }
  if(ob.spin.w==6.f){
   float3 rest=p;
@@ -324,7 +325,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  o.drift=half2(0);
- if(((ob.spin.w==1.f&&(blade(m)||m==125))||ob.spin.w==6.f)&&f.shake.w>0.f){
+ if((ob.spin.w==1.f||ob.spin.w==6.f)&&f.shake.w>0.f){
   // Reproject the previous vertex with w=1. Only the displacement is
   // a direction, so it enters the matrix with w=0.
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(flutter,0);

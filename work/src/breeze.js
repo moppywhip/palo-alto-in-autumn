@@ -3,6 +3,7 @@
 import {Batch,Frame,up,unit,add,mul,sub} from './mesh.js'
 import {M,pi,TAU,abs,cos,sin,hypot,rng,floor,round,min,max,clamp,smooth,mix,tint,blend} from './palette.js'
 import {treeHue} from './forest.js'
+import {avenueRecords,firstMeasured,avenueRoot,alongProfile,trunkProfile} from './avenueSurvey.js'
 import {identity} from './botany.js'
 import {bladeId,bladeBank,widthOf,lengthOf} from './leaf.js'
 // Own a small moving asset per outline. The asset IDs 14..63 are reserved
@@ -63,12 +64,20 @@ export class Breeze{
      const species=identity(tree)
      let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5||species===16||species===17||species===11
      let n=oak?1:species===8?12:side===2?12:side===1||side===4?7:5
+     const tips=tree[10]&&avenueRecords[tree[10]-firstMeasured][8]
      for(let k=0;k<n;k++){
       let color=blend(base,a.pick(colors),oak?.765:a.b(.13,.606))
       let angle=a()*TAU,p=a.b(.22,.852)*r
       let u=x+p*cos(angle),v=z+p*sin(angle)
       if(side===2)v=mix(v,z-.84*Math.sign(z),.217)
       let height=clamp(h*a.b(.343,.693),4.15,9.74),fall=height*a.b(1.1,1.775),cycle=fall*a.b(1.188,2.183)
+      if(tips){
+       // Start at a real shoot, including a lopsided crown. Avoid
+       // liberating leaves above a roof behind a cut-back branch.
+       const [dx,dy,dz]=a.pick(tips)
+       u=x+dx*.01;v=z+dz*.01;height=dy*.01
+       fall=height*a.b(1.1,1.775);cycle=fall*a.b(1.188,2.183)
+      }
       list.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
        width:lengthOf(species)*a.b(.723,1.126),shape:fallingShape(species,a),color,bias:a.b(-.454,.72)})
      }
@@ -116,28 +125,45 @@ export class Breeze{
 export function stringLights(b,t,l){
  const [x,z,k,h,r,d,sw]=t
  if(!l||k!==0||t[7]!==3&&(sw!==2||abs(z)>11||x< -93||x>678))return
+ const profile=t[10]&&trunkProfile(t[10]),root=avenueRoot(t)
  const a=rng(x+z*100),variant=floor(a()*6),phi=-a()*TAU
  let q=rng(11027+variant*219)
  q();const lean=q.b(.35,.93),ori=q.b(0,TAU)+phi
  const R=r/6*1.116,width=.241*R,H=max(h,7.75)/14
  const nodes=[[.48,.03,ori,1.17],[1.57,lean*.16,ori,1],[4.61*.82,lean*.42,ori+.33,.975],[4.61*1.14,lean*.56,ori+.3,.908],[4.61+2.13,lean*.82,ori+.48,.78]]
  let light=rng(x*1.79+z*2.491),n=l===2?254:134,turns=light.b(11.8,15.74),lo=light.b(.81,1.493)
+ const high=profile?profile.fork-.149:5.744
+ if(profile){lo=min(lo,high*.332);turns=(high-lo)*light.b(3.86,5.11);n=2*round(clamp(turns*(l===2?11.7:5.82),43,232))}
  let prev
  for(let i=0;i<=n;i++){
-  let t=i/n,alt=mix(lo,5.744,t)
+  let t=i/n,alt=mix(lo,high,t)
   let j=1;while(j<nodes.length-1&&alt>nodes[j][0])j++
   let A=nodes[j-1],B=nodes[j],v=clamp((alt-A[0])/(B[0]-A[0]))
   let u=mix(A[1]*cos(A[2]),B[1]*cos(B[2]),v),w=mix(A[1]*sin(A[2]),B[1]*sin(B[2]),v)
   const ang=t*TAU*turns+phi,s=sin(ang),c=cos(ang)
   let rad=width*mix(A[3],B[3],v)*1.079+.012
   let X=x+u*R+c*rad,Y=.067+alt*H+sin(ang*1.8)*.018+max(0,1-H)*4.04*smooth(.16,3.8,alt)*(1-smooth(4,13.74,alt)),Z=z+w*R+s*rad
+  if(profile){
+   let [dx,dz,r]=alongProfile(profile.line,alt)
+   let outer=r*1.072+.008
+   X=x+dx+c*outer;Z=z+dz+s*outer;Y=root+alt+.007*sin(ang*1.8)
+  }
   let p=[X,Y,Z]
-  if(prev&&l===2)b.tube(prev,p,.0059,.0059,0x373428,74,3,false)
+  if(prev&&l===2)b.tube(prev,p,.0035,.0035,0x292b23,74,4,false)
   prev=p
   if(i%2===0&&l===2)continue
   let col=light.pick([0xffdeb0,0xffc96d,0xfff2df,0xffd893])
-  let m=l===2?.022:.029
-  let start=[X+c*.017,Y-.012,Z+s*.017]
+  if(l===2){
+   // A short moulded rubber socket connects the glass to the cord.
+   const sag=.018+.012*sin(ang*.783)
+   let socket=[X+c*.014,Y-sag*.523,Z+s*.014]
+   let bulb=[X+c*.019,Y-sag,Z+s*.019]
+   b.tube(p,socket,.0081,.0074,0x2f3126,74,5,false)
+   b.ball(bulb,.0123,.0167,.0123,col,73,5,3)
+   continue
+  }
+  let m=.0187
+  let start=[X+c*.017,Y-.017,Z+s*.017]
   const top=add(start,[0,m*1.41,0]),bottom=sub(start,[0,m*1.22,0])
   let points=[[m,0,0],[0,0,m],[-m,0,0],[0,0,-m]].map(q=>add(q,start))
   for(let a=0;a<4;a++){
