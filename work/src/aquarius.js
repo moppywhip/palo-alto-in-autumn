@@ -1,3 +1,6 @@
+import {theatreFront} from './aquariusExterior.js'
+import {movieHalls} from './aquariusHalls.js'
+import {lobby430} from './aquariusLobby.js'
 import {taneRoom,officeLobby} from './emersonTane.js'
 import {tastyPot} from './emersonHotPot.js'
 import {rangoonRuby,rubyTables,rubyWalls,shadePanels} from './emersonRuby.js'
@@ -44,91 +47,9 @@ function film(i){
  })
 }
 function aquarius(b,rec,l){
- const body=0xa5a398,frame=0x44464b,alum=0xc5b7a3
- shell(b,rec,l,body,M.STUCCO,'E')
- const f=segment(b,-10.01,-72.41,-10.12,-86.83),W=f.len
- f.box(0,4.714,-.317,W,2.689,.643,body,M.STUCCO)
- f.box(0,6.082,-.135,W+.116,.069,.371,alum,M.METAL)
- f.front(0,1.874,-1.878,W,3.759,slate,M.STUCCO)
- f.flat(0,.145,-.538,W,3.146,0x615c58,M.SLATE)
- let v=reveal(f,0,W-.692,.148,3.489,1.828,frame,M.STUCCO)
- for(let d of [-1,1]){
-  let c=f.sub(d*(W/2-1.948),-.209)
-  c.box(0,1.767,-.613,3.873,3.493,1.585,d===1?0x595758:0x858077,M.STUCCO)
-  c.box(0,1.743,.209,2.823,2.355,.101,alum,M.METAL)
-  c.front(0,1.743,.264,2.695,2.238,0x666964,M.GLASS)
-  if(l)for(let i of [-1,1]){
-   c.front(i*.661,1.74,.271,1.25,1.946,paper,M.LIT,film(d*i>0?0:1))
-   c.box(i*1.359,1.751,.267,.056,2.211,.041,alum,M.METAL)
-  }
-  c.box(0,.288,.039,3.86,.454,.361,slate,M.STONE)
-  v.box(d*2.855,1.792,.628,.433,3.519,1.473,frame,M.METAL)
-  door(v,d*1.133,.038,2.251,3.318,frame,l,'',true,53,false,.121)
-  v.box(d*2.49,1.801,.246,.311,3.412,.622,frame,M.STUCCO)
-  if(l){
-   v.box(d*2.44,1.095,.65,.521,1.827,.45,0x2a2a2a,M.METAL)
-   v.front(d*2.44,1.605,.882,.439,.609,0x6c9496,M.GLASS)
-   sign(v,d*2.44,1.692,.895,.372,.108,'TICKETS',cream,'Narrow',740,8,true)
-   v.front(d*2.44,1.191,.879,.249,.043,silver)
-  }
- }
- sign(f,5.25,3.113,.048,.735,.268,'430',0xe9ca94,'Fraunces',470,12,true,true)
- const lights=[0xefa064,0x5ecbae,0xff6441,0x7e99fa]
- // Clipped return on the right faces diagonally down the block.
- const front=f.sub(-1.27,1.88),D=W-2.585
- const board=(u,w,side=false)=>{
-  u.box(0,4.787,-.119,w,2.636,.234,frame,M.METAL)
-  u.front(0,4.779,.01,w-.157,2.474,0xc9c9c1,M.GLOW)
-  if(!side){
-   let print=pic('aquaboard',642,168,(c,W,H)=>{
-    c.fillStyle='#fcf9ed';c.fillRect(0,0,W,H)
-    c.fillStyle='#e3dfd3';for(let r=0;r<H;r+=21)c.fillRect(0,r,W,1)
-    for(let [y,n,sz] of [[29,'THE LAST RIDGE',43],[84,'STILL OCTOBER',43],[141,'TICKETS AT THE BOX OFFICE',28]]){
-     textFit(c,n,W*.5,y,W-23,sz,'Narrow',730,'#181b24',10)
-    }
-   })
-   u.front(-.925,4.78,.042,w-2.019,2.481,0xcfcfca,M.LIT,print)
-  }else{
-   sign(u,0,5.257,.054,w-.081,.47,'STILL',0x15191a,'Narrow',730,4)
-   sign(u,0,4.766,.054,w-.082,.415,'OCTOBER',0x161b20,'Narrow',730,4)
-  }
- }
- f.box(-.905,3.456,.896,W-1.743,.176,2.094,0x3b3b3b,M.METAL)
- f.box(-1.296,4.676,.799,W-2.566,2.389,1.86,0x393838,M.METAL)
- board(front,D)
- let v1=f.p(D*.5-1.27,0,1.881),v2=f.p(W/2,0,.737)
- const side=segment(b,v1[0],v1[2],v2[0],v2[2])
- board(side,side.len)
- f.box(W/2-.849,4.761,.271,1.675,2.559,.96,frame,M.METAL)
- f.sub(W*.5,.265,-pi*.5).front(0,4.761,.004,1.035,2.386,0xc9c4b3)
- f.sub(-W*.5,.95,pi*.5).front(0,4.789,.004,1.891,2.564,frame,M.METAL)
- let med=front.sub(D/2-.924,.067)
- med.box(0,4.784,0,1.853,2.634,.145,frame,M.METAL)
- med.front(0,4.784,.081,1.693,2.458,0xfff9e9,M.LIT,pic('aquarius',132,200,(g,w,h)=>{
-  g.fillStyle='#fffbe9';g.fillRect(0,0,w,h)
-  g.fillStyle='#ef6b32';g.beginPath();g.arc(72,76,48,0,TAU);g.fill()
-  g.fillStyle='#ffbe4d';g.beginPath();g.arc(51,49,18,0,TAU);g.fill()
-  for(let j=0;j<5;j++){
-   g.fillStyle=['#277166','#f9e9b8','#3a969b','#faf3d4','#316276'][j];g.beginPath()
-   for(let a=0;a<=w;a++)g.lineTo(a,84+j*9+9*cos(a*.097+j*.43))
-   g.lineTo(w,146);g.lineTo(0,146);g.fill()
-  }
-  g.fillStyle='#cc4929';g.fillRect(0,142,w,28)
-  textFit(g,'AQUARIUS',66,156,126,19,'Fraunces',590,'#ffffff')
-  textFit(g,'THEATRE',66,181,90,13,'Narrow',630,'#b33921',13)
- }))
- for(let [j,c] of [[0,0x4f5058],[1,0x756b64],[2,0x494c52]])front.box(-.713,6.08+j*.041,-.337,8.164-.62*j,.883+.294*j,.202+j*.083,c,M.METAL)
- const top=front.sub(-.728,-.084)
- top.box(0,6.649,0,5.969,1.617,.371,frame,M.METAL)
- top.front(0,6.645,.209,5.797,1.466,0xcacac6,M.GLOW)
- sign(top,0,6.47,.222,5.436,.923,'AQUARIUS',blue,'Fraunces',420,9,false,true)
- sign(top,0,7.085,.224,3.735,.23,'LANDMARK THEATRES',blue,'Sans',730,26,false,true)
- if(l)for(let k=-8;k<=8;k++)for(let i=0;i<4;i++){
-  if(k>6&&i>1)continue
-  const x=k*.732,z=-1.1+i*.816
-  f.pole(x,z,3.325,.061,.087,iron,M.METAL,.092,8)
-  f.pole(x,z,3.312,.046,.061,lights[(k+12+i)%4],M.GLOW,.077,8)
- }
+ theatreFront(b,rec,l,film)
+ movieHalls(b,l)
+ lobby430(b,l)
 }
 const nut=0x895035, alder=0xae7546, linen=0xf7f0da, clay=0xd19362, cement=0xa39682
 const tables=[-90.181,-92.202,-94.121,-98.435]

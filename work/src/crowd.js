@@ -25,6 +25,7 @@ import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
+import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool} from './pose.js'
 import {storeFrame} from './university340.js'
@@ -489,6 +490,11 @@ export class Crowd{
   const people326=this.r
   this.r=rng(326575)
   noodleGuests((q,x,z,a,p,k,s)=>at(q,x,z,a,[seated,dining,talk,looking,browsing][p],k,s))
+  this.r=rng(4301969)
+  moviegoers((q,x,z,a,p,k,s,c)=>{
+   at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)
+   if(c)this.patrons[this.patrons.length-1].c=c
+  })
   this.r=people326
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)
   at(desk,0,-.832,pi/2,talk,23,.984)

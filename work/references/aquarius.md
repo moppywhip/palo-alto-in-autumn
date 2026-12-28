@@ -1,0 +1,19 @@
+# Landmark Aquarius Theatre, 430 Emerson Street
+
+Checked December 28, 2026. The [operator's theatre page](https://www.landmarktheatres.com/theaters/x00tm-landmark-aquarius-theatre-palo-alto/) confirms the location. [Landmark's history and facilities](https://www.landmarktheatres.com/our-locations/x00tm-landmark-aquarius-theatre-palo-alto/) describe two screens, 2015 remodeling, one room with reclining seats, ticket kiosks, hot snacks, beer and wine.
+
+## Street and roof
+
+The city outline (59627) is 31.5 m deep with 14.4 m of frontage. In the local LiDAR the crown of the barrel roof falls from about 6.25 m to 5.95 m down the length of the cinema. The street parapet is about 6.3 m. The projecting marquee changes direction in the middle. Its outer edge returns from x −7.35 at z −79.62 to about x −8.7 at both ends. The board surfaces, two crowns, tapering canopy and coloured recessed lights follow this geometry, [the opening-week front](https://fr.web.img1.acsta.net/img/eb/a2/eba22cfb2dffd6fc77b12e7e71e85292.jpg/cx_1472_884) and [subsequent view](https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1a/19/48/5f/landmark-aquarius-theatre.jpg?h=-1&s=1&w=1200). The game uses a new abstract water emblem. Projection equipment, roof plumbing, alley doors and the exact setbacks and sizes of the glazed doors and flanking kiosks are estimates.
+
+## Interior
+
+The [July 22, 2015 Palo Alto Weekly coverage](https://www.paloaltoonline.com/ae/2015/07/22/aquarius-theatre-to-reopen/) ends with three images. The first shows dark fabric acoustic bays, wall speakers, narrow sconces, a wide screen with a pleated skirt and ceiling spots. Our palette follows this photograph over descriptions that predate the renovation. The second is Landmark’s proposed concession area. It shows a dark wall, lighted candy case, timber soffit with seven lamps, taps and a return with two runs of bentwood stools and a backlit bottle cabinet. The third image shows reclining seats in pairs, a shared arm, dark upholstery, projecting footrests and blue aisle lights. [Theater photography](https://cinematreasures.org/theaters/2313/photos/192863) and [a guest photo of the fixed seats](https://s3-media0.fl.yelpcdn.com/bphoto/fh_1AScYI1zIQetRxNRAxQ/l.jpg) informed the sightlines, padded headrests and wood arm caps.
+
+[Visitors' descriptions on Tripadvisor](https://www.tripadvisor.com/Attraction_Review-g32849-d8524816-Reviews-Landmark_Aquarius_Theatre-Palo_Alto_California.html) place recliners on the left, stationary seats on the right and circulation along the two outer walls. The seating totals of 79 and 108 come from [Cinema Treasures and its March 28, 2026 update](https://cinematreasures.org/theaters/2313/comments). Row counts, floor rake, seating pitches, projector positions and the aisle-to-lobby connections are reconstructions within that envelope. A 31 cm rise in the two short approach corridors gives way to a gradual fall toward each screen. Restrooms and back-of-house spaces are outside the playable room.
+
+## Films and checks
+
+*The Last Ridge* and *Still October* are original silent animated scenes, matching the illustrated lobby posters and marquee. The screen colours and ambient light change with the projections. Ticket screens, menu illustrations, mock session times and the films are fictional. No external movie, soundtrack, key art or photographic texture is embedded. The projections share the two existing display materials with the gallery on University Avenue. The Metal renderer selects the films on the Emerson block.
+
+`node test/aquarius.mjs` checks four moving door leaves, two projection surfaces, the mounting heights and directions of viewers, the two kinds of seating, continuous routes to the front of both rooms in both camera modes, access back to the street and guided walks to Paly.

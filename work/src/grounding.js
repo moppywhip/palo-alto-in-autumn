@@ -45,6 +45,7 @@ import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {stellatoWalls} from './stellatoPlan.js'
 import {plazaWalls} from './ramonaPlan.js'
 import {plazaHeight} from './ramonaSteps.js'
+import {cinemaWalls,cinemaHeight} from './aquariusPlan.js'
 import {noodleWalls} from './miishienPlan.js'
 import {plazaBankWalls} from './ramonaSidePlan.js'
 import {twinWalls} from './plazaTwinPlan.js'
@@ -167,6 +168,7 @@ export class Grounds{
    if(id===59635){twinWalls(this);continue}
    if(id===1012){plazaWalls(this);continue}
    if(id===1013){plazaBankWalls(this);continue}
+   if(id===59627){cinemaWalls(this,rec);continue}
    if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
@@ -313,7 +315,7 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
-  const shop=bellHeight(x,z)??plazaHeight(x,z)
+  const shop=cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
@@ -348,7 +350,7 @@ export class Grounds{
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
   const interior=roomAt(p.x,p.z)
-  if(interior>=0)return bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
+  if(interior>=0)return cinemaHeight(p.x,p.z)??bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)

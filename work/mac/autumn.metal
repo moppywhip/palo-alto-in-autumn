@@ -1171,7 +1171,9 @@ float3 distant(float3 p,float3 r,constant Frame& f){
  return mix(cloud*(1-.66f*f.mood.x),air(r,f),canopy);
 }
 #include "Gallery.metal"
+#include "Aquarius.metal"
 float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,constant Frame& f,texture2d<half> scatter,texture3d<half> volume){
+ if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
  float3 base=toLinear(pigment);
  float incidence=dot(f.sun.xyz,n),ndotl=saturate(incidence);
@@ -1511,6 +1513,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float lum=.57f+.43f*(1-smoothstep(.01f,.52f,abs(inset)));
   rgb=mix(rgb,rgb*float3(.438,.412,.495)+base*float3(.39,.244,.127)*lum,down*roof);
  }
+ if(p.x< -11.89f&&p.x> -40.94f&&abs(p.z+79.62f)<7.095f&&p.y<4.399f)
+  rgb=aqLight(p,n,eye,m,ao,base,rgb,f);
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
  if(m>=63&&m<=68){
   float u=fmod(f.eyeTime.w+(m>=66?18.f:0.f),36.f);
