@@ -1,4 +1,5 @@
 // Player motor shared by the Metal game and the portable edition.
+import {targets} from './directory.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
@@ -22,7 +23,7 @@ export class Walker{
   this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
  }
  go(idx){
-  const goal=typeof idx==='number'?places[idx]:idx
+  const goal=typeof idx==='number'?targets[idx]:idx
   let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
@@ -33,7 +34,7 @@ export class Walker{
   this.follow?.reset()
  }
  guide(idx=places.indexOf(paly)){
-  const goal=places[idx]
+  const goal=targets[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
    this.trail.active=false;this.guiding=false
    this.resetSpeed()
@@ -77,7 +78,7 @@ export class Walker{
    }else if(t.stalled>.535){
     const goal=this.goal
     this.stop()
-    if(!this.guide(places.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
+    if(!this.guide(targets.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
    }
   }else{
    let target=this.bike?(jog?12.2:8.4):(jog?6.11:this.follow.enabled?2.156:2.72)

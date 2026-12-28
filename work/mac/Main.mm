@@ -81,15 +81,27 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(event.isARepeat)return;
  if(g->menu()){
   if(g->page==P::map){
+   if(code==48){[self press:A::directory value:0];return;}
+   if(code==36||code==76){[self press:A::route value:0];return;}
+   if(code==49){[self press:A::jump value:0];return;}
+   if(code==125||code==126||code==123||code==124){
+    int delta=code==126||code==123?-1:1;
+    if(g->directory&&(code==123||code==124))delta*=g->pageSize;
+    [self press:A::select value:g->offset(delta)];return;
+   }
+   if(g->directory&&code!=53&&code!=27&&code!=24){
+    NSString* key=event.characters;
+    NSString* q=g->search;
+    if(code==51&&q.length)g->filter([q substringToIndex:[q rangeOfComposedCharacterSequenceAtIndex:q.length-1].location]);
+    else if(q.length<48&&[key rangeOfCharacterFromSet:NSCharacterSet.alphanumericCharacterSet].location!=NSNotFound)
+     g->filter([q stringByAppendingString:key]);
+    self.needsDisplay=YES;return;
+   }
    const int stops=int(g->city.places.count);
    for(int i=0;i<(int)std::size(shortcuts)&&i+10<stops;i++){
     if(code==shortcuts[i].code){[self press:A::select value:i+10];return;}
    }
-   if(code==36||code==5){[self press:A::route value:0];return;}
-   if(code==49){[self press:A::jump value:0];return;}
-   if(code==125||code==126||code==123||code==124){
-    [self press:A::select value:(g->destination+((code==126||code==123)?stops-1:1))%stops];return;
-   }
+   if(code==5){[self press:A::route value:0];return;}
    NSString* key=event.charactersIgnoringModifiers;
    int digit=[key isEqualToString:@"0"]?10:(int)key.integerValue;
    if(digit>0&&digit<=stops){[self press:A::select value:digit-1];return;}
@@ -178,6 +190,13 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(g->page==P::map){
   NSPoint at=[self convertPoint:event.locationInWindow fromView:nil];
   if(NSPointInRect(at,g->mapFrame))g->zoom(exp(s*.0075),at.x-NSMidX(g->mapFrame),at.y-NSMidY(g->mapFrame));
+  else if(g->directory&&at.x>NSMaxX(g->mapFrame)){
+   g->wheelTravel-=s;
+   if(fabs(g->wheelTravel)>=22){
+    int steps=int(g->wheelTravel/22);g->wheelTravel-=22*steps;
+    [self press:A::select value:g->offset(steps)];
+   }
+  }
  }else if(g->camera&&fabs(s)>.61&&seconds()-lastLens>.212){
   lastLens=seconds();[self press:s>0?A::zoomIn:A::zoomOut value:0];
  }else if(!g->menu()&&!g->camera){
@@ -436,8 +455,8 @@ static NSString* appName=@"Palo Alto in Autumn";
 - (void)runChecks{
  auto& g=*game;auto& c=g.city;
  auto require=[](bool b,const char* msg){if(!b)throw std::runtime_error(msg);};
- auto key=[&](int k,bool down=true){
-  auto e=[NSEvent keyEventWithType:down?NSEventTypeKeyDown:NSEventTypeKeyUp location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"" charactersIgnoringModifiers:@"" isARepeat:NO keyCode:k];
+ auto key=[&](int k,bool down=true,NSString* chars=@""){
+  auto e=[NSEvent keyEventWithType:down?NSEventTypeKeyDown:NSEventTypeKeyUp location:NSZeroPoint modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil characters:chars charactersIgnoringModifiers:chars isARepeat:NO keyCode:k];
   if(down)[overlay keyDown:e];else [overlay keyUp:e];
  };
  auto tap=[&](int k){key(k);key(k,false);};
@@ -480,6 +499,24 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(c.places.count==10+std::size(shortcuts),"Every map row has a shortcut");
  for(int k=17;k<int(c.places.count);k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"New destination shortcut");}
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
+ tap(48);advance(1);require(g.directory&&g.matches.size()>=40,"Directory from map");
+ auto type=[&](NSString* name){
+  for(int i=0;i<name.length;i++){key(0,true,[name substringWithRange:NSMakeRange(i,1)]);key(0,false);}
+  advance(1);
+ };
+ type(@"fjallraven");
+ require(g.matches.size()==1&&[c.targets[g.destination][@"name"] isEqualToString:@"Fjällräven"],"Unaccented match");
+ tap(51);advance(1);type(@"xy");
+ tap(36);advance(1);require(g.matches.empty()&&g.page==P::map,"Empty search");
+ [self capture:@"EmptySearch"];press(A::clearFilter);advance(1);type(@"books");
+ tap(125);advance(1);
+ int shop=g.destination;
+ require([c.targets[shop][@"name"] isEqualToString:@"Books Inc."],"Bookshops");
+ [self capture:@"Bookshops"];tap(36);advance(4);require(c.guiding&&c.goal==shop,"Guide to bookshop");
+ tap(46);advance(1);require(g.directory&&g.destination==shop,"Reopen directory");
+ tap(49);advance(14);require(c.goal<0&&fabs(c.p.x+406.956)<.1,"Bookshop doorstep");
+ [self capture:@"BooksInc"];tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
+ require(!g.directory,"Return to landmarks");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
  require(c.guiding&&c.goal==10&&g.page==P::street,"Return starts a guided walk to Lincoln");

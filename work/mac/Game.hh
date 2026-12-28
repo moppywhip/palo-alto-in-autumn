@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -35,6 +35,11 @@ struct Game {
  bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
  int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
  int zoomLevel=1;
+ bool directory=false;
+ NSString* search=@"";
+ int landmark=8,pageSize=9;
+ float wheelTravel=0;
+ vector<int> matches;
  float fov=60,lookX=0,lookY=0;
  float3 marker={};
  float centerX=0,centerZ=0,mapZoom=1;
@@ -93,7 +98,11 @@ struct Game {
  void panel(Page next){
   page=next;refresh=true;resetInput=true;releaseKeys();
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
-  if(page==Page::map){destination=city.goal>=0?city.goal:8;resetMap();}
+  if(page==Page::map){
+   destination=city.goal>=0?city.goal:8;resetMap();
+   directory=destination>=city.places.count;
+   if(directory)filter(@"",destination);else landmark=destination;
+  }
   if(page==Page::journal){photoPage=0;mark=false;}
  }
  bool menu()const{return page!=Page::street;}
@@ -106,19 +115,62 @@ struct Game {
   if(value)zoomLevel=1;
   refresh=true;
  }
+ // The directory is a second map layer. Its stops come after the fixed
+ // journal entries in City so reordering shops never moves a photo.
+ void select(int i){
+  if(i<0||i>=city.targets.count)return;
+  destination=i;refresh=true;
+  directory=i>=city.places.count;
+  if(!directory)landmark=i;
+  NSDictionary* t=city.targets[i];
+  float px=[t[@"x"] floatValue],pz=[t[@"z"] floatValue];
+  if(directory&&mapZoom<3.5f){mapZoom=5.6f;centerX=px;centerZ=pz;}
+  else if(fabsf(px-centerX)*scale()>mapFrame.size.width*.41f||fabsf(pz-centerZ)*scale()>mapFrame.size.height*.39f){
+   centerX=px;centerZ=pz;
+  }
+ }
+ static NSString* simplified(NSString* s){
+  auto plain=[s stringByFoldingWithOptions:NSDiacriticInsensitiveSearch|NSCaseInsensitiveSearch locale:[NSLocale localeWithLocaleIdentifier:@"en_US"]];
+  return [[plain componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet] componentsJoinedByString:@""];
+ }
+ void filter(NSString* query,int preferred=-1){
+  directory=true;search=query;matches.clear();wheelTravel=0;refresh=true;
+  NSString* needle=simplified(query);
+  bool found=false;
+  for(int i=int(city.places.count);i<int(city.targets.count);i++){
+   NSDictionary* r=city.targets[i];
+   NSString* fields=[@[r[@"name"],r[@"street"]] componentsJoinedByString:@" "];
+   if(needle.length&&![simplified(fields) containsString:needle])continue;
+   if(i==preferred)found=true;
+   matches.push_back(i);
+  }
+  std::sort(matches.begin(),matches.end(),[&](int a,int b){
+   return [city.targets[a][@"name"] localizedStandardCompare:city.targets[b][@"name"]]==NSOrderedAscending;
+  });
+  if(!matches.empty())select(found?preferred:matches.front());
+ }
+ int resultIndex()const{
+  return int(std::find(matches.begin(),matches.end(),destination)-matches.begin());
+ }
+ int offset(int steps)const{
+  int count=directory?int(matches.size()):int(city.places.count);
+  if(!count)return -1;
+  int i=((directory?resultIndex():destination)+steps%count+count)%count;
+  return directory?matches[i]:i;
+ }
  void go(int i){
-  if(i<0||i>=city.places.count)return;
+  if(i<0||i>=city.targets.count)return;
   city.go(i);renderer.invalidate();camera=false;
   city.p.fov=fov;
   destination=i;panel(Page::street);hide=false;
-  notice(city.places[i][@"name"]);
+  notice(city.targets[i][@"name"]);
  }
  void walk(int i){
   destination=i;panel(Page::street);camera=false;hide=false;
   int result=city.guide(i);
   if(result==0)notice(@"Move onto the sidewalk to start the walk");
   else if(result==2)notice(@"Paused  ·  G resumes the walk");
-  else{notice([NSString stringWithFormat:@"To %@  ·  Drag to look around",city.places[i][@"short"]],3.04);guideIntro=elapsed;}
+  else{notice([NSString stringWithFormat:@"To %@  ·  Drag to look around",city.targets[i][@"short"]],3.04);guideIntro=elapsed;}
  }
  void zoom(float factor,float dx=0,float dz=0){
   float fit=fitScale();
@@ -189,15 +241,15 @@ struct Game {
    case A::steady:steady=tag;save();break;
    case A::photos:panel(P::journal);break;
    case A::places:panel(P::places);break;
-   case A::route:walk(destination);break;
-   case A::jump:go(destination);break;
-   case A::select:{
-    destination=tag;
-    float px=[city.places[tag][@"x"] floatValue],pz=[city.places[tag][@"z"] floatValue];
-    if(fabsf(px-centerX)*scale()>mapFrame.size.width*.46f||fabsf(pz-centerZ)*scale()>mapFrame.size.height*.41f){centerX=px;centerZ=pz;}
+   case A::directory:
+    if(directory){resetMap();select(landmark);}
+    else filter(@"",city.goal);
     break;
-   }
-   case A::viewSpot:panel(P::map);destination=tag;
+   case A::clearFilter:filter(@"",destination);break;
+   case A::route:if(!directory||!matches.empty())walk(destination);break;
+   case A::jump:if(!directory||!matches.empty())go(destination);break;
+   case A::select:select(tag);break;
+   case A::viewSpot:panel(P::map);select(tag);
     centerX=[city.places[tag][@"x"] floatValue];centerZ=[city.places[tag][@"z"] floatValue];mapZoom=4.f;break;
    case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=6.4;break;
    case A::fit:resetMap();break;
@@ -249,9 +301,8 @@ struct Game {
   one(controller.rightTrigger.isPressed,Action::shutter);
   one(controller.rightShoulder.isPressed,Action::light);
   one(controller.leftShoulder.isPressed,Action::book);
-  const int stops=int(city.places.count);
-  one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,(destination+stops-1)%stops);
-  one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,(destination+1)%stops);
+  one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,offset(-1));
+  one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,offset(1));
   padKeys=bits;
  }
  void step(float dt){
@@ -271,7 +322,7 @@ struct Game {
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
-  if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.places[city.arrival][@"name"]],4.4);
+  if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.targets[city.arrival][@"name"]],4.4);
   if(city.notice.length)notice(city.notice);
   if(oldsubject!=city.subject||oldgoal!=city.goal||![where isEqualToString:city.where])refresh=true;
   if(x||z||da||db)changed=seconds();

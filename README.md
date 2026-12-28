@@ -13,6 +13,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Switch between third and first person | E |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
+| Switch between landmarks and walk-in businesses | Tab on the map |
 | Choose a destination on the map | Arrow keys, 1–9, 0 or the letter shown next to a destination |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
@@ -20,6 +21,8 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Open journal, options or frame times | J, O or P |
 | Toggle the interface, sound or fullscreen | H, U or F |
 | Return from a menu | Escape |
+
+To find a shop, press **M**, then **Tab**. Type part of its name or address. For instance, type **books** to pick between Bell’s Books and Books Inc. Use **↑** or **↓** to select a result. **Return** starts a walk from where you are. **Space** takes you straight to the entrance. Hold **W** from there to step inside. The directory describes the shops you can enter in the game. It does not track real-world opening hours.
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 

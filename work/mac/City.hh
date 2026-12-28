@@ -107,7 +107,7 @@ struct City{
  NSString* base;
  JSContext *logic;
  JSValue *game;
- NSArray *places,*lamps,*scenic,*route;
+ NSArray *places,*targets,*lamps,*scenic,*route;
  vector<Tree> trees;
  vector<Actor> parked,traffic;
  array<VehicleFootprint,88> fleet={};
@@ -141,7 +141,7 @@ struct City{
   logic=[JSContext new];game=make(logic);
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
-  places=info[@"places"];lamps=info[@"lamps"];scenic=info[@"route"];
+  places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];
   for(NSArray* t in info[@"trees"]){
    trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue],
      {[t[10] floatValue],[t[11] floatValue],[t[12] floatValue],[t[13] floatValue]},

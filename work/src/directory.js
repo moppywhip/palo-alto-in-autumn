@@ -1,0 +1,59 @@
+// The photo journal uses permanent place IDs. Walk-in businesses share the
+// walking planner but can change without renumbering someone's photographs.
+// Each pose is a sidewalk approach. Walking forward leads through the door.
+import {places} from './places.js'
+import {suites,suiteFront} from './villageSuitePlan.js'
+import {units} from './villageDirectory.js'
+const N=-Math.PI/2,S=-N,W=Math.PI,corner=-3*W/4
+const stop=(room,street,x,z,a,name=room,village=false)=>({
+ id:'entry:'+room,room,name,short:name,street,x,z,a,b:-.032,village
+})
+const university=(room,no,x,z,a,name)=>stop(room,no+' University Avenue',x,z,a,name)
+const emerson=(room,no,x,z,a=0)=>stop(room,no+' Emerson Street',x,z,a)
+const labels={
+ 'POKÉ HOUSE':'Poké House','Antoine’s':'Antoine’s Cookie Shop',FRAMEBRIDGE:'Framebridge',
+ CARDVAULT:'CardVault','BRIGGS & RILEY':'Briggs & Riley','BOOKS INC.':'Books Inc.',
+ COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
+}
+export const walkIns=[
+ university('MacArthur Park',27,-293.105,-65.411,N),
+ university('New York New York',125,-111.345,-10.275,N,'New York New York Deli'),
+ university('Arya Steakhouse',140,-90.85,14.375,W),
+ university('Starbucks',151,-72.176,-18.978,N),
+ university('Verve Coffee Roasters',162,-56.625,10.3,S),
+ university('T4','165D',-42.125,-9.425,N),
+ university('Yummy Future',170,-35.75,9.55,S),
+ university('Palo Alto Bicycles',171,-29.625,-9.75,N),
+ university('NODE',180,-12.035,11.325,S),
+ university('Phở Hà Nội',185,-8.67,-11.295,corner),
+ university('Araki Sushi',201,10.635,-10.325,N),
+ university('Scoop Microcreamery',203,17.75,-9.175,N),
+ university('Oklava Café',205,21.25,-10.584,N),
+ university('Verizon',222,54.125,9.7,S),
+ university('Fjällräven',230,62.5,10,S),
+ university('Local Union 271',271,134.93,-9.225,N),
+ university('MINISO',281,150.17,-10.224,N),
+ university('Bevri',335,227.53,-9.2,N),
+ university('Khazana',339,240.75,-9.2,N),
+ university('340 University Avenue',340,257,9.225,S,'Apple Palo Alto'),
+ emerson('Caffè Stellato',435,7.695,-68.725),
+ emerson('Bell’s Books',536,-7.275,83.375,W),
+ emerson('Sovereign',541,7.6,89.5),
+ emerson('Thaiphoon',543,7.3,99.625),
+ emerson('The Rose & Crown',547,28.45,88.805),
+ stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
+ stop('Cassis','206–210 Homer Avenue',19.9615,430.375,S),
+ emerson('Whole Foods Market',774,-28.625,415.825,N),
+ stop('Trader Joe’s','Town & Country Village',-278.875,770.75,W/4,undefined,true),
+ ...suites.map(s=>{
+  // Avoid the arcade posts behind the third-person camera.
+  const [side,reach]=({
+   'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
+   'Antoine’s':[0,1.679],'BRIGGS & RILEY':[0,1.679]
+  })[s.name]||[0,2.249]
+  const f=suiteFront(null,s).sub(s.offset+side,reach)
+  const unit=units.find(u=>u.text===s.name)?.unit
+  return stop(s.name,'Town & Country  ·  Suite '+unit,f.x,f.z,f.a+N,labels[s.name],true)
+ })
+]
+export const targets=places.concat(walkIns)

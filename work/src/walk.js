@@ -425,9 +425,9 @@ export class Paths{
    }
    return points.concat(railEntry)
   }
-  if(to.id==='village'&&railRoute(a))nodes.push(...connection(a))
+  if((to.id==='village'||to.village)&&railRoute(a))nodes.push(...connection(a))
   const byLantern=a[0]< -438&&a[0]> -499&&a[1]>658&&a[1]<720
-  if((byLantern||a[0]< -268&&inVillage(...a))&&railRoute(end)&&['theatre','station','path','tunnel','plaza','whole','homer','bells'].includes(to.id)){
+  if((byLantern||a[0]< -268&&inVillage(...a))&&railRoute(end)&&(to.room||['theatre','station','path','tunnel','plaza','whole','homer','bells'].includes(to.id))){
    nodes.push(...connection(end).reverse())
   }
   if(to.id==='stadium'&&a[1]<1148){
