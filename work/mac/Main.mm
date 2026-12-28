@@ -13,7 +13,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  double opened;
  @private NSPoint cursor,downPos;
  NSTrackingArea *area;
- bool dragging,panning;
+ bool dragging,panning,focusing;
  double lastLens;
 }
 - (void)updateCapture;
@@ -119,6 +119,12 @@ static NSString* appName=@"Palo Alto in Autumn";
   }
   if(!(code==53||code==46||code==38||code==31||code==44||code==27||code==24||code==3||code==32))return;
  }
+ if(!g->menu()&&g->camera){
+  if(code==29||code==82){[self press:A::autoFocus value:0];return;}
+  if((code>=18&&code<=20)||(code>=83&&code<=85)){
+   [self press:A::aperture value:code>=83?code-83:code-18];return;
+  }
+ }
  if(!g->menu()&&g->city.atTable()){
   if(code==36||code==76){[self press:A::foodMenu value:0];return;}
   if(g->foodMenu){
@@ -180,6 +186,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
  if(g->menu())return;
  if(event.clickCount>=2){[self press:A::lock value:0];return;}
+ focusing=g->camera;
  dragging=true;[NSCursor.closedHandCursor set];
 }
 - (void)mouseDragged:(NSEvent*)event{
@@ -187,6 +194,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(g->locked){[self mouseMoved:event];return;}
  NSPoint next=[self convertPoint:event.locationInWindow fromView:nil];
  double dx=next.x-cursor.x,dy=next.y-cursor.y;
+ if(hypot(next.x-downPos.x,next.y-downPos.y)>3.5)focusing=false;
  cursor=next;
  if(panning&&g->page==P::map){
   double s=g->scale();
@@ -197,7 +205,15 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
 }
 - (void)mouseUp:(NSEvent*)event{
- dragging=panning=false;
+ if(g&&dragging&&focusing){
+  NSPoint next=[self convertPoint:event.locationInWindow fromView:nil];
+  NSSize size=self.bounds.size;
+  if(size.width>0&&size.height>0&&hypot(next.x-downPos.x,next.y-downPos.y)<=3.5){
+   g->focusAt(next.x/size.width,next.y/size.height);
+   self.needsDisplay=YES;
+  }
+ }
+ dragging=panning=focusing=false;
  [NSCursor.arrowCursor set];
 }
 - (void)rightMouseDown:(NSEvent*)event{if(g&&g->camera&&!g->menu())[self press:A::shutter value:0];else [self mouseDown:event];}
@@ -503,6 +519,16 @@ static NSString* appName=@"Palo Alto in Autumn";
   if(down)[overlay keyDown:e];else [overlay keyUp:e];
  };
  auto tap=[&](int k){key(k);key(k,false);};
+ auto focusPoint=[&](float x,float y,float dx=0){
+  auto event=[&](NSEventType type,float offset){
+   NSSize s=overlay.bounds.size;
+   auto p=[overlay convertPoint:NSMakePoint(x*s.width+offset,y*s.height) toView:nil];
+   return [NSEvent mouseEventWithType:type location:p modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:.8];
+  };
+  [overlay mouseDown:event(NSEventTypeLeftMouseDown,0)];
+  if(dx)[overlay mouseDragged:event(NSEventTypeLeftMouseDragged,dx)];
+  [overlay mouseUp:event(NSEventTypeLeftMouseUp,dx)];
+ };
  auto advance=[&](int count){for(int i=0;i<count;i++){@autoreleasepool{[self frame];}}};
  auto press=[&](A action,int i=0){
   if(g.controls.empty())throw std::runtime_error("No controls.");
@@ -614,12 +640,32 @@ static NSString* appName=@"Palo Alto in Autumn";
   require(c.served&&player(151+(venue-1)*2)&&!player(150+(venue-1)*2),"Replacement plate");
   [self capture:[label stringByAppendingString:@"Second"]];
   tap(8);advance(35);
-  require(g.camera&&!c.third&&c.served,"Frame dish in photo mode");
+  auto& lens=g.renderer.lens;
+  auto focus=[&](){return *(const float4*)lens.setting.contents;};
+  require(g.camera&&!c.third&&c.served&&lens.aperture==1&&!lens.held,"Frame dish in photo mode");
+  require(focus().x>1.f&&focus().x<3.8f,"Camera meters the plate");
+  [self capture:[label stringByAppendingString:@"Photo"]];
+  press(A::aperture,2);advance(3);
+  require(lens.aperture==2&&focus().w<2.f,"Wide aperture");
+  focusPoint(.57,.42);advance(3);
+  auto lock=focus().x;
+  require(lens.held&&fabsf(lens.point.x-.57f)<.01f&&fabsf(lens.point.y-.42f)<.01f,"Click on the dish to lock");
+  [self capture:[label stringByAppendingString:@"Locked"]];
+  focusPoint(.64,.36,19);advance(4);
+  require(lens.held&&fabsf(lock-focus().x)<.00001f&&fabsf(lens.point.x-.57f)<.01f,"Recompose while locked");
+  tap(29);advance(3);
+  require(!lens.held,"Centre autofocus key");
+  tap(18);advance(1);require(lens.aperture==0,"Deep focus");
+  tap(19);advance(7);require(lens.aperture==1,"Table setting");
   tap(49);advance(3);tap(38);advance(2);
   require(g.page==P::journal&&[g.journal.entries.firstObject[@"title"] containsString:mealName(venue,2).name],"Second journal print");
   [self capture:[label stringByAppendingString:@"Journal"]];
-  tap(53);tap(8);key(13);advance(3);key(13,false);
-  require(!c.seated&&c.third&&!g.camera,"Walk away from the table");
+  tap(53);advance(2);
+  [self capture:[label stringByAppendingString:@"Refocus"]];
+  focusPoint(.47,.55);advance(2);
+  require(g.camera&&lens.held,"Still focused at the table");
+  key(13);advance(3);key(13,false);
+  require(!c.seated&&c.third&&!g.camera&&!lens.aperture&&!lens.held&&fabsf(c.p.fov-g.fov)<.001f,"Walk away with an unobstructed view");
  };
  dine(1,29,@"Union");
  // The window and parklet are just a few paces apart. Verify the
@@ -644,6 +690,19 @@ static NSString* appName=@"Palo Alto in Autumn";
   require([item[@"seat"] isEqual:place],"Save the actual seat with a dish photo");
   tap(14);advance(7);require(player(64)&&c.third,"Third person at 271");
   g.toastUntil=0;[self capture:[tag stringByAppendingString:@"Guest"]];
+  auto before=c.lens();
+  tap(8);advance(9);
+  require(g.camera&&c.third&&player(64)&&length(before.pos()-c.lens().pos())<.015f&&
+    fabs(before.fov-c.lens().fov)<.5,"Opening the camera preserves a seated portrait");
+  tap(20);tap(24);advance(14);
+  require(g.renderer.lens.aperture==2&&c.third&&length(before.pos()-c.lens().pos())<.015f&&
+    c.lens().fov<before.fov*.80f,"Optical zoom leaves the camera on the same side of the table");
+  const auto head=CameraLens::portrait(c,g.renderer.previous);
+  auto& optic=g.renderer.lens;
+  float metered=1.f/(*(const float4*)optic.setting.contents).x;
+  require(head.z>.2f&&length(head.xy-optic.point)<.003f&&fabsf(metered-head.z)<.18f,
+    "Portrait autofocus follows the seated guest");
+  [self capture:[tag stringByAppendingString:@"Portrait"]];
   tap(49);advance(3);
   auto guest=g.journal.entries.firstObject;
   require(guest!=item&&[guest[@"seat"] isEqual:place]&&[guest[@"id"] intValue]==29,"Save a portrait at this seat");
@@ -653,8 +712,10 @@ static NSString* appName=@"Palo Alto in Autumn";
   require(g.page==P::photo&&[Journal::caption(g.journal.selection()).lowercaseString hasPrefix:place],"Show seat on print");
   [self capture:[tag stringByAppendingString:@"Print"]];
   tap(53);tap(53);advance(2);
+  tap(14);advance(38);
+  require(g.camera&&!c.third&&c.dishInFrame,"Rotate back to the dish without closing the camera");
   tap(12);advance(3);
-  require(!c.seated&&hypotf(c.p.x-x,c.p.z-z)<.014,"Stand in the same spot at 271");
+  require(!c.seated&&!g.camera&&!g.renderer.lens.aperture&&hypotf(c.p.x-x,c.p.z-z)<.014,"Stand in the same spot at 271");
  };
  atUnion(134.93,-23.05,0,@"Bar",@"at the bar",135.969,-23.05,1);
  atUnion(136.215,-9.641,-1.571,@"FoldingDoors",@"by the doors",136.215,-10.388,2);

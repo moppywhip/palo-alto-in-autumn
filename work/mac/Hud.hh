@@ -233,7 +233,41 @@ struct Hud {
   roundButton(44,44,@"xmark",A::back,@"Close camera   Esc",false,42);
   roundButton(w-44,44,@"photo.on.rectangle.angled",A::book,@"Photo journal   J",false,42);
   double k=w*.5,s=h-75;
-  auto ext=box(w-248,s-19,214,38);
+  auto& lens=game.renderer.lens;
+  // Match the two outer controls to the shutter. Leave the food and
+  // the guest in the middle of the frame, clear of the camera controls.
+  double side=w<800?18:34;
+  auto aperture=box(side,s-19,214,38);
+  glass(aperture,19);
+  icon(@"camera.aperture",side+20,s,15,gold);
+  for(int i=0;i<3;i++){
+   Rect button=box(side+36+i*58.5,s-14.5,57.5,29);
+   bool hot=hit(button,A::aperture,i,i==0?@"Keep the whole scene sharp   1":i==1?@"Use moderate depth of field   2":@"Use shallow depth of field   3");
+   bool chosen=lens.aperture==i;
+   if(chosen||hot)fill(button,14.5,chosen?cream:ink(0xffffff,.163));
+   label(i==0?@"Deep":i==1?@"ƒ/5.6":@"ƒ/1.8",button,bold(12.2),chosen?dark:white);
+  }
+  if(lens.aperture){
+   auto focus=box(side,s-61,146,34);
+   auto hot=hit(focus,A::autoFocus,0,city.atTable()&&city.third?@"Focus on your character   0":@"Return to centre autofocus   0");
+   glass(focus,17,false,hot);
+   icon(lens.held?@"lock.fill":@"viewfinder",side+19,my(focus),13,gold);
+   label(lens.held?@"Refocus":@"Click to focus",box(side+34,my(focus)-12,106,24),bold(12.5),cream,-1);
+   if(lens.held)key(@"0",side+125,my(focus));
+   if(game.focusMarkUntil>now){
+    double size=22+5*std::max(0.,(game.focusMarkUntil-now-1.)*3);
+    double px=lens.point.x*w,py=lens.point.y*h;
+    save();soften(2,1,.76);
+    for(int d:{-1,1})for(int r:{-1,1}){
+     auto p=pt(px+d*size,py+r*size);
+     line(p,pt(p.x-d*12,p.y),gold,1.66);
+     line(p,pt(p.x,p.y-r*12),gold,1.66);
+    }
+    restore();
+   }
+  }
+  if(city.atTable())roundButton(w-95,44,city.third?@"fork.knife":@"person.crop.square",A::perspective,city.third?@"View from your seat   E":@"Take a portrait   E",false,42);
+  auto ext=box(w-214-side,s-19,214,38);
   auto over=hit(ext,A::streetView,0,@"Open this camera position in Google Maps   ⇧ V");
   glass(ext,19,false,over);
   icon(@"arrow.up.right.square",ext.origin.x+22,my(ext),15,gold);
@@ -243,14 +277,16 @@ struct Hud {
   for(int d:{-1,1}){
    roundButton(k+94*d,43.5,d<0?@"minus":@"plus",d<0?A::zoomOut:A::zoomIn,d<0?@"Zoom out":@"Zoom in",false,32);
   }
-  bool hold=hit(box(k-38,s-38,76,76),A::shutter,0,@"Save to journal   Space");
-  circle(k,s,35,ink(0x100e09,.374),cream,2.4);
-  circle(k,s,hold?25:28,hold?gold:white);
-  save();soften(4,2,.86);eyebrow(@"Space to save",box(k-105,s+39,210,23),cream,0);restore();
+  bool portrait=city.atTable()&&city.third;
+  double sx=portrait?w-68:k,sy=portrait?h*.5:s;
+  bool hold=hit(box(sx-38,sy-38,76,76),A::shutter,0,@"Save to journal   Space");
+  circle(sx,sy,35,ink(0x100e09,.374),cream,2.4);
+  circle(sx,sy,hold?25:28,hold?gold:white);
+  save();soften(4,2,.86);eyebrow(portrait?@"Space":@"Space to save",box(sx-105,sy+39,210,23),cream,0);restore();
   if(city.subject>=0){
    NSString* title=city.places[city.subject][@"name"];
    double tw=length(title,bold(13))+52;
-   auto b=box(k-tw*.5,s-84,tw,33);glass(b,17);
+   auto b=box(76,27.5,std::min(tw,k-202),33);glass(b,17);
    icon([journal.seen containsIndex:city.subject]?@"checkmark.circle.fill":@"viewfinder",b.origin.x+19,my(b),13.3,gold);
    label(title,box(b.origin.x+34,b.origin.y,b.size.width-38,33),bold(13),white,-1);
   }

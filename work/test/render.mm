@@ -29,6 +29,9 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-movingStats"))printf("%u moving actors, %u triangles\n",r.moving.actors,r.moving.count);
    else if(!strcmp(opt,"-wind"))r.wind=value()!=0;
    else if(!strcmp(opt,"-exp"))r.exposure=number();
+   else if(!strcmp(opt,"-lens"))r.lens.select(value());
+   else if(!strcmp(opt,"-focus")){float x=number(),y=number();r.lens.lock({x,y});}
+   else if(!strcmp(opt,"-auto"))r.lens.automatic();
    else if(!strcmp(opt,"-fov"))city.p.fov=number();
    else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
    else if(!strcmp(opt,"-y"))city.p.y=number();
@@ -61,7 +64,13 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-view")||!strcmp(opt,"-tunnel")){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
-   }else if(!strcmp(opt,"-sit")){if(!city.sit())throw std::runtime_error("No available seat here");r.invalidate();}
+   }else if(!strcmp(opt,"-sit")){
+    // Resolve the first camera arm against the actual nearby geometry,
+    // as it would be after walking to the table.
+    city.load(66,3,true);
+    if(!city.sit())throw std::runtime_error("No available seat here");
+    r.invalidate();
+   }
    else if(!strcmp(opt,"-order")||!strcmp(opt,"-orderAt")){
     if(!city.order(value()))throw std::runtime_error("Select a table and dish first");
     int ticks=!strcmp(opt,"-orderAt")?value():135;
@@ -98,6 +107,12 @@ int main(int argc,char** argv){
       if(j==0&&r.frames==1){report(r,start);city.async();}
       if(data)writePixels(path(@"test",[name stringByAppendingString:@".png"]),w,h,data.contents,4*w);
      }}
+     if(r.lens.aperture){
+      auto focus=CameraLens::portrait(city,r.previous);
+      if(focus.z>0)printf("head (%.3f, %.3f) %.3f m, ",focus.x,focus.y,focus.z);
+      float4 measured=*(const float4*)r.lens.setting.contents;
+      printf("focus %.3f m, %s, infinity circle %.1f px  ",1/measured.x,r.lens.held?"held":"auto",measured.x*measured.y);
+     }
      printf("%s [%s] %dx%d  %.2fms GPU, max %.2fms, %.2fms CPU, %.2f M, eye %s at %.3f %.3f\n",opt,city.where.UTF8String,w,h,total/samples,maxTime,cpu/samples,r.triangles*1.e-6,vecString(city.lens().pos()).UTF8String,city.lens().a,city.lens().b);
     }
    }

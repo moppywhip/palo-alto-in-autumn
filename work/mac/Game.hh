@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -35,6 +35,7 @@ struct Game {
  bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
  int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
  int zoomLevel=1;
+ double focusMarkUntil=0;
  bool directory=false,foodMenu=false;
  NSString* search=@"";
  int landmark=8,pageSize=9;
@@ -95,7 +96,7 @@ struct Game {
  }
  void releaseKeys(){keyboard.reset();shift=false;lookX=lookY=0;movePadX=movePadZ=lookPadX=lookPadY=0;}
  void panel(Page next){
-  page=next;refresh=true;resetInput=true;releaseKeys();
+  page=next;controls.clear();refresh=true;resetInput=true;releaseKeys();
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
    destination=city.goal>=0?city.goal:8;resetMap();
@@ -111,11 +112,24 @@ struct Game {
  }
  void cameraMode(bool value){
   camera=value;lessonUntil=0;lockRequested=false;renderer.history=false;
+  focusMarkUntil=toastUntil=0;
   if(value){
-   zoomLevel=city.atTable()&&city.served?2:1;
-   if(city.atTable()){foodMenu=false;city.plate();}
+   const bool portrait=city.atTable()&&city.third;
+   zoomLevel=city.atTable()&&city.served&&!portrait?2:1;
+   if(portrait)city.p.fov=60.f;
+   if(city.atTable()){foodMenu=false;if(!portrait)city.plate();}
+   renderer.lens.automatic();
+   renderer.lens.select(city.atTable()&&city.served?1:0);
+  }else{
+   if(city.atTable())city.p.fov=fov;
+   renderer.lens.stop();
   }
   refresh=true;
+ }
+ void focusAt(float x,float y){
+  if(!camera||menu()||locked)return;
+  renderer.lens.lock({std::clamp(x,0.f,1.f),std::clamp(y,0.f,1.f)});
+  focusMarkUntil=seconds()+1.35;refresh=true;
  }
  // The directory is a second map layer. Its stops come after the fixed
  // journal entries in City so reordering shops never moves a photo.
@@ -162,13 +176,15 @@ struct Game {
  }
  void go(int i){
   if(i<0||i>=city.targets.count)return;
-  city.go(i);renderer.invalidate();camera=false;
+  if(camera)cameraMode(false);
+  city.go(i);renderer.invalidate();
   city.p.fov=fov;
   destination=i;panel(Page::street);hide=false;
   notice(city.targets[i][@"name"]);
  }
  void walk(int i){
-  destination=i;panel(Page::street);camera=false;hide=false;
+  if(camera)cameraMode(false);
+  destination=i;panel(Page::street);hide=false;
   int result=city.guide(i);
   if(result==0)notice(@"Move onto the sidewalk to start the walk");
   else if(result==2)notice(@"Paused  ·  G resumes the walk");
@@ -230,7 +246,10 @@ struct Game {
     }
     break;
    case A::cancel:city.stop();notice(@"Free walk");break;
-   case A::bike:if(city.seated)city.sit();bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
+   case A::bike:
+    if(camera&&city.atTable())cameraMode(false);
+    if(city.seated){city.sit();foodMenu=false;}
+    bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
    case A::zoomIn:case A::zoomOut:
     if(page==P::map){zoom(key==A::zoomIn?1.42f:1/1.42f);break;}
     if(menu())break;
@@ -239,8 +258,13 @@ struct Game {
    case A::perspective:
     if(!menu()){
      if(city.atTable()){
-      if(camera)cameraMode(false);
-      city.tableView();foodMenu=false;renderer.history=false;break;
+      city.tableView();foodMenu=false;renderer.history=false;
+      if(camera){
+       renderer.lens.automatic();focusMarkUntil=0;
+       zoomLevel=city.third||!city.served?1:2;
+       city.p.fov=desiredFov();
+      }
+      break;
      }
      if(city.seated&&!city.bench)city.sit();else if(camera)cameraMode(false);else third=!third;
      renderer.history=false;
@@ -249,6 +273,14 @@ struct Game {
     }
     break;
    case A::camera:if(!menu())cameraMode(!camera);break;
+   case A::aperture:
+    if(camera&&!menu())renderer.lens.select(tag);
+    break;
+   case A::autoFocus:
+    if(camera&&!menu()){
+     renderer.lens.automatic();focusMarkUntil=seconds()+1.03;
+    }
+    break;
    case A::streetView:{
     if(menu())break;
     lockRequested=false;releaseKeys();resetInput=true;
@@ -349,6 +381,9 @@ struct Game {
   float da=lookX+((key(124)-key(123))*1.756f+lookPadX*2.2f)*dt;
   float db=lookY+((key(15)-key(9))*1.214f+lookPadY*1.77f)*dt;
   lookX=lookY=0;
+  // Dismount a dining seat before stepping back into the aisle. A
+  // close focus lock on a plate would blur the entire street.
+  if((x||z)&&camera&&city.atTable())cameraMode(false);
   float rate=camera?sat(1.17f/lens[zoomLevel]):1.f;
   city.p.fov+=(desiredFov()-city.p.fov)*(1-expf(-dt*18));
   int flags=bike+2*steady+4*(shift||padRun)+8*camera+16*third;

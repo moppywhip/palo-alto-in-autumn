@@ -6,7 +6,7 @@ int main(int argc,char** argv){@autoreleasepool{try{
  City city(dev,@"build/ready");
  NSArray *seats=parseJSON(readFile(@"build",@"seats.json"));
  const float dt=1.f/60.f;
- int passed=0,issues=0,frames=0,turns=0;
+ int passed=0,issues=0,frames=0,turns=0,portraits=0;
  float peak=0,turnPeak=0,visibility=1;
  for(NSArray* q in seats){@autoreleasepool{
   const char* name=[q[0] UTF8String];
@@ -55,6 +55,19 @@ int main(int argc,char** argv){@autoreleasepool{try{
     }
     frames++;
    }}
+   if(!turn){
+    const auto composed=city.lens();
+    for(float crop:{1.f,.74f,1.5f,2.f,3.f,5.f}){
+     city.p.fov=atanf(tanf(radians(30.f))/crop)*114.59156f;
+     city.tick(dt,0,0,0,0,24);
+     const auto& camera=city.lens();
+     float mag=tanf(radians(composed.fov)*.5f)/tanf(radians(camera.fov)*.5f);
+     if(!city.third||fabsf(mag-crop)>.0001f||length(camera.pos()-composed.pos())>.0001f){
+      printf("%s %.1fx optical zoom drift %.4fm at %.1f deg, factor %.3f\n",name,crop,length(camera.pos()-composed.pos()),composed.fov,mag);issues++;
+     }
+     portraits++;
+    }
+   }
    // The diner can fade when a full turn passes through the narrow
    // gap behind the seat. Normal portraits should never fade.
    if(maxMove>(turn?.125f:.098f)||minVisible<.95f){
@@ -65,6 +78,7 @@ int main(int argc,char** argv){@autoreleasepool{try{
   }}
   fflush(stdout);
  }}
+ printf("%d seated zooms. ",portraits);
  printf("%d portraits, %d full turns, %d frames. Peak %.4fm / %.4fm. Portrait visibility %.3f. %d issues\n",passed,turns,frames,peak,turnPeak,visibility,issues);
  return issues||!passed;
 }catch(std::exception& e){fprintf(stderr,"%s\n",e.what());return 2;}}}

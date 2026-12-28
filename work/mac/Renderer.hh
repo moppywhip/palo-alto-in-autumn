@@ -7,6 +7,7 @@
 #include "Horizon.hh"
 #include "Vista.hh"
 #include "FixtureGrid.hh"
+#include "CameraLens.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -27,6 +28,7 @@ struct Renderer {
  Clouds clouds;
  Horizon horizon;
  Vista vista;
+ CameraLens lens;
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows,glazing;Compute sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
@@ -77,6 +79,7 @@ struct Renderer {
   ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  lens.setup(dev,library);
   moving.setup(dev,library);
   contacts.setup(dev);
   leaves.setup(dev);
@@ -496,6 +499,10 @@ struct Renderer {
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);
+  if(lens.aperture){
+   if(!lens.held)lens.point=CameraLens::portrait(city,f).xy;
+   lens.develop(e,result,hdr);result=hdr;
+  }
   int bw=(int)bloom[0].width,bh=(int)bloom[0].height;
   textures({result,depth,bloom[0]});dispatch(e,glow,bw,bh);
   for(int i=0;i<2;i++){

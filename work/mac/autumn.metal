@@ -2008,6 +2008,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
 // The temporal resolve works in a luminance-compressed color space. It rejects
 // stale samples at depth discontinuities and clamps the rest to the new shading.
 #include "Film.metal"
+#include "CameraLens.metal"
 inline float3 compress(float3 x){return x/(1+luma(x));}
 inline float3 uncompress(float3 x){return x/max(.002f,1-luma(x));}
 kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[texture(0)]],

@@ -18,7 +18,7 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Sit down at Local Union 271 or Wildseed | Q at a table, Q or movement to stand |
 | Order from the menu | 1, 2 or click a dish. Return opens the menu again |
-| Take a photo at the table | E for a view from the aisle, C to frame the dish, Space to save |
+| Take a photo at the table | E to switch between the plate and your seated character, C to frame, Space to save |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
 | Switch between landmarks and walk-in destinations | Tab on the map |
@@ -26,6 +26,8 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
 | Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
+| Focus in photo mode | Click a detail to lock focus, 0 for autofocus, drag to reframe |
+| Choose depth of field in photo mode | 1 for deep focus, 2 for ƒ/5.6, 3 for ƒ/1.8 |
 | Open journal, options or frame times | J, O or P |
 | Toggle the interface, sound or fullscreen | H, U or F |
 | Return from a menu | Escape |
@@ -56,11 +58,11 @@ For the shops at University and Ramona, search for **250 University**. Step into
 
 For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Indoors, walk past the host stand to sit near the front windows, beside the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
-[Watch the walk from University to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4). To take a photo, press **E** to look back at your table and drag to compose it, or press **C** for a close-up of the plate. **Space** saves it. Open **J** to find the seat and time beneath the picture or save a copy without captions.
+[Watch the walk from University to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4). A server brings your order to the table. Both menus are short selections. All orders stay in the game.
+
+Press **C** for a close-up of the dish. Press **E** to put yourself in the picture, then drag to change the angle. Try **3** for a soft background. Click the strawberries or the tap handles to hold focus on them while you reframe. **0** returns to autofocus. **Space** saves the photo. Open **J** to see the seat and time beneath the picture or save a copy without captions.
 
 Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union and Wildseed.
-
-At either restaurant, a server brings your order to your seat. Once the plate is down, press **E** for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.
 
 To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
@@ -138,6 +140,7 @@ open "build/Palo Alto in Autumn.app"
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop |
+| `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |

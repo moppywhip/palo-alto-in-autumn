@@ -104,7 +104,13 @@ export class Walker{
    const v=this.seat
    if(v.table)this.service.camera(v,dt,photo,p.fov)
    else if(v.site)v.fov=p.fov
-   this.follow.solve(dt,!!v.site&&(v.table?v.orbiting:this.follow.enabled)&&!photo)
+   const portrait=v.table&&v.orbiting
+   this.follow.solve(dt,!!v.site&&(v.table?v.orbiting:this.follow.enabled&&!photo),photo)
+   if(photo&&portrait){
+    const cam=this.follow.camera
+    const crop=Math.tan(p.fov*pi/360)/Math.tan(pi/6)
+    cam.fov=Math.atan(Math.tan(cam.fov*pi/360)*crop)*360/pi
+   }
    if(!v.site){
     Object.assign(this.follow.camera,v)
     if(photo)this.follow.camera.fov=p.fov

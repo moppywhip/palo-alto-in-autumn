@@ -171,9 +171,19 @@ for(const q of diningSeats){
     assert(Math.abs(tip[2])>.174&&tip[1]>plate.y-q.base,'Fingers inside plate')
    }
   }
+  // The shutter can be used in either seated view. Zoom crops the
+  // portrait from the same point even at the end of the lens range.
+  const before={...cam},base=p.fov
+  for(const factor of [1,1.5,3,5,.74]){
+   p.fov=Math.atan(Math.tan(Math.PI/6)/factor)*360/Math.PI
+   step(5,0,true)
+   assert(follow.active&&v.orbiting&&!service.framed(v,cam))
+   assert(Math.hypot(cam.x-before.x,cam.z-before.z,cam.y-before.y)<.001)
+   assert(Math.abs(Math.tan(cam.fov*Math.PI/360)*factor-Math.tan(before.fov*Math.PI/360))<.0001)
+  }
+  p.fov=base;v.orbiting=false
   globalThis.cameraLimit=previous
   step(5,0,true);assert(!follow.active)
-  v.orbiting=false
   w.stand();step(4)
   assert(follow.active&&Math.hypot(p.x-x,p.z-z)<.001)
   assert(view().some(a=>a[0]===key))

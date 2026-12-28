@@ -43,4 +43,17 @@ sh mac/compile test/diningRide.mm -o build/diningRide
 ./build/diningRide
 ```
 
-It checks portraits at three fields of view before, during and after service, then makes a full turn at every seat. [Walkthrough capture instructions](../test/film/README.md) describe how to render the film.
+It checks portraits at three fields of view before, during and after service, changes the zoom without moving the eye, then makes a full turn at every seat.
+
+## Photographing a dish or a person
+
+Press **C** for a viewfinder. In either view, **E** toggles between your place setting and a view of your seated character. Drag to compose and scroll to zoom. **1** keeps everything sharp, **2** selects ƒ/5.6, and **3** selects ƒ/1.8. Click a detail to focus at that distance. Press **0** for autofocus. A portrait uses your seated character’s face as the focus point when it’s in the frame. Other shots use the centre. **Space** saves a photograph without the controls or labels. **J** opens the journal with a note of where you were sitting.
+
+The Metal test uses a stepped target at 62.5 centimetres and five metres. It checks detail, colour bleeding across the edge, focus lock and depth preservation at all four quality levels.
+
+```sh
+sh mac/compile test/cameraLens.mm -o build/lens
+./build/lens
+```
+
+[Walkthrough capture instructions](../test/film/README.md) describe how to render the film.

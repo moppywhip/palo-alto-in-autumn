@@ -130,7 +130,12 @@ export class Service{
    v.view=mix(s.fov,greeting?63:s.item===2?34:38,greeting?t:smooth(.381,1,t))
    if(t===1)v.focus=null
   }
-  v.fov=photo?fov:v.orbiting?clamp(fov*.701,39,48):v.view
+  if(v.orbiting){
+   // Zoom the photograph after solving the arm. Zooming should not
+   // drag the lens through the opposite chair, lamps or glassware.
+   if(!photo||!v.portraitFov)v.portraitFov=photo?42:clamp(fov*.701,39,48)
+   v.fov=v.portraitFov
+  }else v.fov=photo?fov:v.view
  }
 }
 export function serve(scene,px,pz,service){

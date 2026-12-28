@@ -29,7 +29,16 @@ try{
    }
    Object.assign(v,{focus:null,orbiting:true,b:-.131,a:q.center})
    service.camera(v,1/60,false,fov)
+   // A cold jump can arrive before the collision mesh. Retry the
+   // shoulder choice, including the service angle, as soon as it's ready.
+   follow.w.world={}
+   Object.assign(follow.w.g,{occupied:()=>false,height:()=>q.base})
+   globalThis.cameraLimit=()=>-1
+   follow.solve(1/60,true)
+   assert(v.orbit==null,id+' waiting for nearby walls')
+   globalThis.cameraLimit=()=>1
    const eye=follow.solve(1/60,true)
+   assert(Number.isFinite(v.orbit),id+' found an unobstructed shoulder')
    assert.equal(follow.visibility,1)
    check(eye,q.x,q.y+.121,q.z,id+' head')
    check(eye,plate.x,plate.y,plate.z,id+' plate')

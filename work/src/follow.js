@@ -77,7 +77,7 @@ export class Follow{
   if(this.arm>=limit)this.reel=0
   this.arm=clamp(this.arm,0,limit)
  }
- solve(dt,enabled){
+ solve(dt,enabled,photo=false){
   this.motionStep(dt)
   const w=this.w,rest=w.seat?.site?w.seat:null,p=rest||w.p,nav=p.terrace?w.g.terrace:w.g,cam=this.camera
   const baseY=rest?rest.base:w.height
@@ -125,7 +125,9 @@ export class Follow{
    const room=a=>globalThis.cameraLimit(p.x,anchor,p.z,
      cos(a)*dir-sin(a)*slide,dy,sin(a)*dir+cos(a)*slide)
    let best=room(p.center)
-   if(table){
+   // A negative sweep means the block has not loaded. Do not save
+   // a shoulder choice until the seat's walls and furniture are ready.
+   if(table&&best>=0){
     const serving=w.service?.placed(rest)&&w.service.bill.t<awayAt
     const portrait=serving?deliveryAngle(rest):portraitAngle(rest)
     const side=Math.sign(portrait)
@@ -151,7 +153,7 @@ export class Follow{
     }
    }
   }
-  const heading=p.a+(rest?.orbit||0)
+  const heading=p.a+(rest?.orbit??(table?portraitAngle(rest):0))
   const ca=cos(heading),sa=sin(heading)
   // A thin post just outside the walker's path can catch the
   // shoulder-offset camera from the side. Test a wider shoulder first.
@@ -219,9 +221,11 @@ export class Follow{
   let desired=min(limit,soft),rail=limit
   // A seated body is stationary even as the lens moves past doors,
   // lamps and planters. Forecast the same orbit at the next few angles.
+  let composed=false
   if(table&&solid>=0){
    const turn=this.seatYaw==null?0:delta(heading-this.seatYaw)
    const tilt=this.seatPitch==null?0:angle-this.seatPitch
+   composed=photo&&this.seatYaw!=null&&abs(turn)+abs(tilt)<1e-7
    this.seatYaw=heading;this.seatPitch=angle
    if((abs(turn)+abs(tilt))>.0001){
     const h=min(.55/max(dt,.001),.52/max(.0001,hypot(turn,tilt)))
@@ -257,7 +261,13 @@ export class Follow{
     }
    }
   }
-  this.adjustArm(dt,limit,desired,rail)
+  // In the viewfinder a stationary portrait is already framed. Hold
+  // the actual arm between drags so residual spring motion cannot
+  // recompose a zoomed photo. Still check the near plane every frame.
+  if(composed){
+   this.arm=min(this.arm,limit)
+   this.held=this.lowTime=this.reel=0
+  }else this.adjustArm(dt,limit,desired,rail)
   const f=this.arm/reach
   const free=smooth(.424,2.112,this.arm)
   // At a table a raised lens can just clear the booth screen.
