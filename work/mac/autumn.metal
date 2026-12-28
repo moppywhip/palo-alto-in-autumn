@@ -253,6 +253,24 @@ inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,flo
   n.yz=turn(n.yz,rot);
  }
 }
+// The same pose functions drive the surface pass and the reflected image.
+// Expand the moving LOD's indices once, sharing this stream with the ray
+// builder and each lighting pass. No CPU skinning or position readback.
+kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
+ device const uint* indices [[buffer(1)]],device const float4* joints [[buffer(2)]],
+ device const Instance& actor [[buffer(3)]],constant Frame& f [[buffer(4)]],
+ device Vertex* dst [[buffer(5)]],uint k [[thread_position_in_grid]]){
+ Vertex a=mesh[indices[k]];int m=a.info.w;
+ float3 p=a.p,n=float3(a.info.xyz)/126.f;
+ float4 c=float4(a.color)/float4(255,255,255,222);
+ if(actor.spin.w==2.f)carPose(p,n,a.uv,m,actor);
+ if(actor.spin.w==5.f)pose(p,n,a.uv,joints,int(actor.last.w));
+ model(p,n,c,m,actor,f);
+ a.p=packed_float3(p);
+ a.info.xyz=char3(round(clamp(n,-1.f,1.f)*126.f));
+ a.color.rgb=uchar3(round(saturate(c.rgb)*255.f));
+ dst[k]=a;
+}
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=a.info.w;
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -1500,21 +1518,38 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 }
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
+ primitive_acceleration_structure live,device const Vertex* posed,
  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
  auto hit=trace(origin,v,99.f,bvh,tris,f,maps,signs);
+ // Stop at the first opaque facade. Intersect the moving objects only
+ // up to that distance so a passenger never shows through a building.
+ bool actor=false;
+ if(f.field.z>1.5f&&dist<49.f){
+  intersector<triangle_data> dynamicQuery;
+  dynamicQuery.assume_geometry_type(geometry_type::triangle);
+  auto other=dynamicQuery.intersect(ray(origin,v,.022f,hit.dist),live);
+  if(other.type!=intersection_type::none){
+   hit={int(other.primitive_id)*3,other.triangle_barycentric_coord,other.distance};
+   actor=true;
+  }
+ }
  if(hit.k<0){
   float horizon=smoothstep(-.114f,.182f,v.y);
   float3 sky=mix(f.fog.rgb*.517f,landscape(clouded(v,p,f,clouds),v,f,ridges),horizon);
   return mix(sky,back,smoothstep(58.f,96.f,dist));
  }
- device const Vertex *a=tris+hit.k;
+ device const Vertex *a=(actor?posed:tris)+hit.k;
  int m=a->info.w;
  float2 st=impactUV(a,hit.bary);
  float4 color=float4(a->color)/float4(255,255,255,222);
  float3 N=normalize(float3(a->info.xyz)+.0001f);
+ if(actor){
+  float3 w=float3(1.f-hit.bary.x-hit.bary.y,hit.bary);
+  N=normalize(float3(a[0].info.xyz)*w.x+float3(a[1].info.xyz)*w.y+float3(a[2].info.xyz)*w.z+.0001f);
+ }
  float3 pos=origin+v*hit.dist;
  float z=length(pos-f.eyeTime.xyz);
  float lod=clamp(log2(.24f*(dist+hit.dist)),.5f,5.f);
@@ -1576,6 +1611,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
 #include "Specular.metal"
 kernel void illuminate(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
  texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],
  depth2d<float> depth [[texture(2)]],depth2d<float> A [[texture(3)]],depth2d<float> B [[texture(4)]],
  texture2d_array<half> maps [[texture(5)]],texture2d_array<half> signs [[texture(6)]],texture2d<half> scatter [[texture(7)]],
@@ -1672,7 +1708,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 r=reflect(dir,face);
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
-   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds,ridges);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges);
    if(m==16&&fract(info.w)>.25f){
     float cosTheta=saturate(dot(face,-dir));
     float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
@@ -1701,7 +1737,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 bounce=reflect(dir,face);
   float4 reused=0;
   if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
-  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds,ridges);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);

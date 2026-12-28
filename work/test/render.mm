@@ -24,7 +24,9 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-time"))time=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
    else if(!strcmp(opt,"-mode"))r.light(value());
+   else if(!strcmp(opt,"-moving"))r.moving.enabled=value()!=0;
    else if(!strcmp(opt,"-rt"))r.reflect=value()!=0;
+   else if(!strcmp(opt,"-movingStats"))printf("%u moving actors, %u triangles\n",r.moving.actors,r.moving.count);
    else if(!strcmp(opt,"-wind"))r.wind=value()!=0;
    else if(!strcmp(opt,"-exp"))r.exposure=number();
    else if(!strcmp(opt,"-fov"))city.p.fov=number();

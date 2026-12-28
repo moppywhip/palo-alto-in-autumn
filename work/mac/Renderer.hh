@@ -1,5 +1,5 @@
 #pragma once
-#include "Reflections.hh"
+#include "MovingReflections.hh"
 #include "Footfall.hh"
 #include "Meadow.hh"
 #include "Clouds.hh"
@@ -18,6 +18,7 @@ static const Weather timesOfDay[]={
 };
 struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
+ MovingReflections moving;
  Footfall contacts;
  Meadow lawns;
  Clouds clouds;
@@ -65,6 +66,7 @@ struct Renderer {
   ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  moving.setup(dev,library);
   contacts.setup(dev);
   lawns.setup(dev,library);
   clouds.setup(dev,library);
@@ -359,6 +361,8 @@ struct Renderer {
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};
   if(!city.joints.empty())memcpy(joints[slot].contents,city.joints.data(),city.joints.size()*sizeof(float));
+  moving.update(command,city,f,joints[slot],inst[slot],cursor,slot,maxInst);
+  if(moving.count)f.field.z=2.f;
   if(shadowsDirty||quality<=2||length(city.p.pos()-cascadeCenter[0])>10.f){
    refreshing=-1;
    for(int i=0;i<2;i++){
@@ -415,6 +419,7 @@ struct Renderer {
    }
    [e setAccelerationStructure:rt->structure atBufferIndex:1];
   }
+  moving.bind(e,slot,*rt);
   Texture localField=art.volume;
   if(f.field.y>.5f){
    textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});
