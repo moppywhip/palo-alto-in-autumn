@@ -1,5 +1,7 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {places as stops} from '../src/places.js'
+import {patio,patioDepth} from '../src/unionOutside.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {Batch} from '../src/mesh.js'
@@ -134,3 +136,41 @@ for(let [x,z,place] of [[134.93,-14.813],[134.936,-18.514],[135.032,-25.98],[134
  assert(w.trail.finished)
  console.log('to Paly from',place,x,z,Math.round(w.trail.total),'m')
 }
+
+
+// A shoulder ray can pass the first post and land between a brace
+// and the heater. At the map arrival, keep the whole lens on the
+// sidewalk side of that row, even with a narrow field of view.
+// Model a clear ray through a gap between the posts. CameraWalks
+// exercises the renderer’s complete collider separately.
+globalThis.cameraLimit=()=>1
+const arrival=stops.findIndex(v=>v.id==='local271')
+const beam=patio(null,1).z-patioDepth/2
+const entry=new Walker(world)
+entry.follow.enabled=true
+let shift=0
+for(const fov of [44,50,60,62,72,84,90]){
+ entry.go(arrival);entry.p.fov=fov
+ let cam=entry.follow.camera
+ for(let i=0;i<8;i++){
+  entry.stepFrame(1/60,0,0,false)
+  assert(cam.z<beam-.15&&cam.z>entry.p.z+1.99&&cam.y>1.78,
+    'Clear the heater and keep the walker visible at '+fov)
+ }
+ entry.stepFrame(1/60,0,0,false,1,true)
+ assert.equal(cam.z,entry.p.z)
+ entry.stepFrame(1/60,0,0,false)
+ for(let i=0;i<720;i++){
+  const {x,y,z}=cam
+  entry.aim(Math.PI/360,0)
+  entry.stepFrame(1/60,0,0,false)
+  shift=Math.max(shift,Math.hypot(cam.x-x,cam.y-y,cam.z-z))
+ }
+ assert(cam.z<beam-.15)
+ entry.go(arrival);entry.p.a=0
+ entry.stepFrame(1/60,0,0,false)
+ assert(cam.x<entry.p.x-3.18,'Keep the long view down University')
+}
+console.log('Parklet turn, peak step',shift)
+delete globalThis.cameraLimit
+assert(shift<.08)

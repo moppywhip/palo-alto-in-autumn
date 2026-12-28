@@ -1,7 +1,7 @@
 // Parklets in the block between Ramona and Bryant. The Local Union
 // post spacing and pale edge beam follow the City HRB photo (fig. 14).
 // Both installations are temporary. The cloth panels here are partly up.
-import {canopies,patio,curbSeats} from './unionOutside.js'
+import {canopies,patio,curbSeats,patioDepth as d} from './unionOutside.js'
 export {canopies,curbSeats} from './unionOutside.js'
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {silver,iron,bronze} from './millwork.js'
@@ -9,7 +9,6 @@ import {curbChair,curbTable,roller,burner,strings,garland} from './unionPavilion
 import {diningTable} from './terrace.js'
 import {bush,greens} from './garden.js'
 
-const d=2.423
 const red=0xb43025,linen=0xcbbda6,coal=0x303130,ash=0x544c46,chalk=0xe6ded0
 const walnut=0x705035,teak=0x955a36,glow=0xffc065,honey=0xffdba5
 export function patioWalls(g){

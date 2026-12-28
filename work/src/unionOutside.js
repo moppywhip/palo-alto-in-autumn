@@ -1,7 +1,7 @@
 // Every outdoor place has a chair transform shared by furniture, diners,
 // the table setting, service and the seated camera. +Z leads to University.
 import {Frame} from './mesh.js'
-import {pi,sin} from './palette.js'
+import {pi,sin,min,max,smooth} from './palette.js'
 import {room} from './unionTables.js'
 
 export const sidewalk=.148,windowIndex=3,curbIndex=7
@@ -23,8 +23,20 @@ export function windowTables(b,table,seat){
  }
 }
 export const occupiedWindow=(i,d)=>guests[i][d>0?1:0]
+export const patioDepth=2.423
+const patioZ=-6.372,walkEdge=patioZ-patioDepth/2
 export const canopies=[[114.571,125.827],[128.811,145.129]]
-export const patio=(b,j)=>new Frame(b,(canopies[j][0]+canopies[j][1])/2,-6.372,0,.152)
+// On University the canopies sit across the sidewalk from the windows.
+// The orbit can fit between two posts with a brace still crossing the
+// view. Move clear of that row when looking into either storefront.
+export function acrossPatio(x,z,heading){
+ if(z>patioZ||z<walkEdge-4.84||x<canopies[0][0]-3||x>canopies[1][1]+3)return 0
+ let side=3
+ for(const [l,r]of canopies)side=min(side,max(l-x,x-r))
+ const margin=max(side,z-patioZ+3,(walkEdge-2.74-z)*1.43)
+ return (1-smooth(0,3,margin))*smooth(.046,.891,-sin(heading))
+}
+export const patio=(b,j)=>new Frame(b,(canopies[j][0]+canopies[j][1])/2,patioZ,0,.152)
 // Keep the order, the cutlery and the guest in the same chair at every detail level.
 export const curbDiner=(id,s,k)=>id!==2&&id!==curbIndex&&id!==9&&(id%4!==1||k>0)&&(id%4!==3||s>0)
 export const servedCurb=(id,s,k)=>id===curbIndex&&s===1&&k===-1

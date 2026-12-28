@@ -7,6 +7,7 @@ import {pose,walk,riding,seated,Stride} from './pose.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
+import {acrossPatio} from './unionOutside.js'
 import {underEaves} from './villageRoofs.js'
 const color=0x255352
 export class Follow{
@@ -59,7 +60,10 @@ export class Follow{
   this.lowTime=rail<desired?min(.17,this.lowTime+dt):0
   if(this.lowTime>.052)desired=min(desired,rail)
   // Briefly retain the nearest predicted obstruction between probes.
-  if(desired<limit-.072&&(this.held<=0||desired<this.lastHit||this.w.bike&&desired===this.lastHit)){
+  // A glancing contact can move a few centimetres away from the eye
+  // between samples. Retain the prediction until the post has passed.
+  const tolerance=this.w.bike||this.w.seat?0:.077
+  if(desired<limit-.072&&(this.held<=0||desired<=this.lastHit+tolerance)){
    this.lastHit=desired;this.held=.087
   }
   if(this.held>0){
@@ -69,7 +73,8 @@ export class Follow{
   // Critically damped approach for predicted contacts. The final clamp
   // gives the current geometry priority over every smoothing term.
   if(desired<this.arm){
-   const rate=this.w.bike?mix(27,17,smooth(.6,6.53,this.speed)):21
+   const walkRate=this.w.seat?21:mix(21,13,smooth(.49,2.4,this.arm-desired))
+   const rate=this.w.bike?mix(27,17,smooth(.6,6.53,this.speed)):walkRate
    const u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
@@ -103,7 +108,8 @@ export class Follow{
   const ride=w.bike,packed=indoors||!!p.cut
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
-  const cover=underEaves(p.x,p.z)||underFlats(p.x,p.z)
+  const patio=rest||p.below?0:acrossPatio(p.x,p.z,p.a)
+  const cover=patio||underEaves(p.x,p.z)||underFlats(p.x,p.z)
   // Carry the lens across a threshold before settling into the tighter
   // framing indoors. Door posts and ceilings still limit the actual arm.
   this.interior=this.fresh||rest?+packed:approach(this.interior,+packed,11.6,dt)
@@ -115,7 +121,8 @@ export class Follow{
   // The banquette is hard against a high screen. A shorter lens
   // keeps the screen clear of a guest’s shoulders.
   const fov=p.fov+(booth?13:elevated?4:0)
-  const full=clamp(base*.57735/Math.tan(fov*pi/360),booth?1.576:table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
+  const reachGoal=clamp(base*.57735/Math.tan(fov*pi/360),booth?1.576:table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
+  const full=mix(reachGoal,min(reachGoal,ride?2.873:2.334),patio)
   const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)
   const pivot=table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)
@@ -242,26 +249,29 @@ export class Follow{
    }
   }
   if(solid>=0&&!rest&&!p.terrace&&(this.speed>.15||abs(this.omega)>.04)&&limit>.5){
-   // At cycling speed a tree trunk can fit between two walking
-   // probes. Look farther ahead with shorter steps and taper distant
-   // hits so a change of direction can cancel the retreat.
-   const steps=ride?5:2
-   const h=ride?.065:clamp(1.87/max(.1,this.speed),.16,.222)/2
+   // Near a post, shorten the interval and follow the shoulder as it
+   // tucks in. Jumping straight to the final offset can miss the last
+   // instant of contact while the camera is still moving out of the way.
+   const close=!ride&&(this.tuck>0||tuck>0||this.arm<reach-.08||this.held>0)
+   const steps=ride?5:close?7:3
+   const h=ride?.065:clamp(1.79/max(.1,this.speed),.209,.301)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut}
-   const side=slide*(1-max(this.tuck,tuck))
+   const tucked=slide*(1-max(this.tuck,tuck))
    const u=w.guiding?this.ux:w.dx,v=w.guiding?this.uz:w.dz
    for(let i=1;i<=steps;i++){
     const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
     nav.move(eye,(C*u-S*v)*h,(S*u+C*v)*h)
     const {x,z}=eye
     const a=p.a+this.omega*i*h,c=cos(a),s=sin(a)
+    const side=close?mix(live,tucked,smooth(0,.384,i*h)):tucked
     const X=c*dir-s*side,Z=s*dir+c*side
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
     const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
     if(hit>=0&&hit<.982){
-     const contact=ride?mix(max(.05,hit*reach-this.speed*.099),reach,smooth(.216,.369,i*h)):max(.325,hit*reach)
+     const gap=ride?max(.05,hit*reach-this.speed*.099):max(.285,hit*reach-.041)
+     const contact=mix(gap,reach,smooth(ride?.216:.246,.369,i*h))
      desired=min(desired,contact)
     }
     if(hit>=0&&!packed&&desired>1.72){
