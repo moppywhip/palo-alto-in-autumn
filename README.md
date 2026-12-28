@@ -11,6 +11,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
+| Take a seat in either Aquarius auditorium or get back up | Q, or start walking to stand |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
 | Switch between landmarks and walk-in businesses | Tab on the map |
@@ -26,11 +27,13 @@ To find a shop, press **M**, then **Tab**. Type part of its name or address. For
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
+Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lobby into either auditorium. When the seat prompt appears, press **Q** to sit down for one of two original silent shorts. Press **Q** again or walk to return to the aisle. On the same block, walk in through the doors of **Evvia** or follow the passage at **The Patio** to the two open-air courts. On University, look for **Steam** and **Oklava** near the corner with Emerson.
+
 At Town & Country, enter **Sur La Table** and follow the middle aisle to the glass-walled kitchen. You can watch the cooks whisk eggs and roll pasta. In **Paper Source**, look for the low teal postcard rack on your left just past the seasonal display. The six designs include the Paly tower and El Palo Alto. You can also browse **Books Inc.** and **Kohler**, or visit **CorePower** and **Lagree**. The studios have working mirrors on High and Cinema.
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 
-Facing the house, turn left toward Emerson. Turn left again and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1100 Bryant, follow Lincoln past Ramona, cross Lincoln and look for the gap in the hedge facing Bryant.
+Facing the house, turn left toward Emerson. Turn left again and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
 
 To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
@@ -62,7 +65,7 @@ For a neighborhood walk, start at **M**, **S**, **Space** and look up at the fol
 
 To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 
-**Cinema** in Options turns on ray-traced indirect light. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
+**Cinema** in Options turns on ray-traced indirect light and soft contact shadows. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source
 
