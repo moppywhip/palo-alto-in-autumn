@@ -1,4 +1,5 @@
 import {well} from './well.js'
+import {hawthorneFronts} from './hawthorneCourt.js'
 import {commerce} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
 import {high165} from './high165.js'
@@ -61,7 +62,7 @@ export function building(b,record,level){
  if(record[0]===62553)return byron555(b,record,level)
  if(record[0]===57628)return firstMethodist(b,record,level)
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
- const surveyed=commerce[id]||eastAvenue[id]||lanes[id]||westShops[id]
+ const surveyed=hawthorneFronts[id]||commerce[id]||eastAvenue[id]||lanes[id]||westShops[id]
  if(surveyed)return surveyed(b,record,level)
  if(id===59684)return vizavoo(b,record,level)
  if(id===59685)return yummy(b,record,level)

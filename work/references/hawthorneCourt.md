@@ -1,0 +1,19 @@
+# Hawthorne, High and Alma
+
+## Along Hawthorne and High
+
+The former streetcar barn at 212 High is narrow and deep. Its three arches face Hawthorne and nine face High. The model follows the [PAST inventory](https://www.pastheritage.org/inv/invH/High212.html), the city roof survey and two [views of the short end](https://www.mapillary.com/app/?pKey=488513437286014&focus=photo&x=.531&y=.538&zoom=0) and [long wall](https://www.mapillary.com/app/?pKey=1264284438259580&focus=photo) from September 2024. The inserts vary with the entrance, including a slotted utility door, dark fanlights and deeply recessed office glazing. Above the spring line a continuous diamond pattern returns around the corner.
+
+The [120 Hawthorne building brochure](https://www.premierpaloalto.com/wp-content/uploads/2023/08/120-Hawthorne-Ave-Flyer.pdf) shows the jambs, doors and side lights of the office next door. The model carries the shell through to the [Peninsula Open Space Trust address](https://openspacetrust.org/downloads/newsletters/Landscapes-SP07.pdf#page=16) around the corner at 222 High. A [view from High](https://www.mapillary.com/app/?pKey=1462232001121191&focus=photo&x=.535&y=.55&zoom=0) locates the canopy, low stone planter, two walkways and the name on the garden side. The barriers follow those walks and turn in at the recessed door on Hawthorne.
+
+## Along Alma
+
+The [brochure with the 217 floor plan](https://www.premierpaloalto.com/wp-content/uploads/2020/10/217-Alma-St-Flyer.pdf), [city review](https://www.paloalto.gov/files/assets/public/v/11/agendas-minutes-reports/agendas-minutes/city-council-agendas-minutes/2022/20220912/20220912pccsm-amended-v2.pdf#page=131), and [street photography](https://www.mapillary.com/app/?pKey=1223756195433011&focus=photo&x=.47&y=.46&zoom=.09) distinguish the rounded corner from the set-back pharmacy. At [Modern Animal, 215 Alma](https://www.modernanimal.com/clinics/palo-alto), the fascia follows two circular arcs above straight panes of glass. The entrance is on the parking side. Pale oak, round windows, blue doors and the bench are visible through the doors.
+
+The stop at [217 Alma](https://www.walgreens.com/locator/walgreens+specialty+pharmacy-217+alma+st-palo+alto-ca-94301/id=21141) has a separate front. The counter screen follows the [public pharmacy photographs](https://www.google.com/maps/search/?api=1&query=Walgreens+Specialty+Pharmacy+217+Alma+Street+Palo+Alto+CA). The [view into the court](https://www.mapillary.com/app/?pKey=1256870302335618&focus=photo) helps place the ladder, service doors and the slanted parking row. The game leaves one bay width as a striped access aisle. The two lobbies are exterior views only.
+
+A [post-renovation street view of the house next door](https://leonoredeaton.mytheo.com/properties/d5cc4049-bc4e-45e3-984d-0b0c8dd62090) shows a hedge along the walk and a white side gate by the driveway. The porch is inside the smaller gable. The model retains the measured roof slopes and raises the eaves about 24 cm to fit the porch in the newer photos. It uses a recessed door, six redwood steps, painted lap siding, paired dark shutters, a brick base and a two-seat bench. The hedge, beds and driveway follow the street view. Dimensions of the gate, rear door, plantings, office finishes and furniture are estimates. No photographic textures or private interiors were taken from the listings.
+
+## Checks
+
+Run `node test/hawthorneCourt.mjs` in the work directory. It checks clearance along the sidewalks and approaches, both sets of office doors, the curb cuts, parked cars against the building outlines, and all three levels of building detail. The lot outline formerly extended across the next house. The boundary now stops at the fence, and generated parking checks the building interior as well as wall clearance.

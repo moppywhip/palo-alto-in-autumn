@@ -52,6 +52,7 @@ import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
+import {hawthorneCourt,hawthorneParking} from './hawthorneCourt.js'
 import {wellSite,towerPark} from './well.js'
 import {openSeats} from './benches.js'
 import {Batch,bounds} from './mesh.js'
@@ -84,6 +85,7 @@ export function prepareWorld(data){
   lincolnBlock(data)
   prepareWhole(data)
   wellSite(data)
+  hawthorneCourt(data)
   macSurvey(data)
   terminalSurvey(data)
   mitchellSurvey(data)
@@ -161,6 +163,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  hawthorneParking(this,insert)
   if(data.bryant215)this.lotCars.push(studioCar)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
   middlefieldSite(this,insert)

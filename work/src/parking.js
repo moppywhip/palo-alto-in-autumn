@@ -104,6 +104,9 @@ export function parking(world,insert){
   insert(x,z,strip,[x,z,a,w],w*.51)
  }
  for(let [name,p] of data.lots||[]){
+  // The two cars by the High Street garden face the planted
+  // screen. The third space lines up with the walk into the court.
+  if(p.length===8&&abs(p[0]+93.45)<.08&&abs(p[1]+373.23)<.08)continue
   // Whole Foods pickup, loading and public bays follow the store plan.
   if(p.length===32&&abs(p[0]+10.86)<.05&&abs(p[1]-465.95)<.05)continue
   // The parking polygon at Urban Lane covers the actual multilevel
@@ -134,11 +137,11 @@ export function parking(world,insert){
     let q=f.sub(x,z,d*pi*.5)
     let blue=j===2&&k===0&&d<0
     if(!inside(q.x,q.z,p)||nav.skin(q.x,q.z)!==6||railZone(q.x,q.z,2.3))continue
-    if(abs(q.x)<10||abs(q.z)<11||nav.occupied(q.x,q.z,1.084))continue
+    if(abs(q.x)<10||abs(q.z)<11||nav.inside(q.x,q.z)||nav.occupied(q.x,q.z,1.084))continue
     let valid=true
     for(let t of [-2.153,0,2.153])for(let h of [-.922,.922]){
      let [u,,v]=q.p(t,0,h)
-     if(!inside(u,v,p)||nav.skin(u,v)!==6||nav.occupied(u,v,.136))valid=false
+     if(!inside(u,v,p)||nav.skin(u,v)!==6||nav.inside(u,v)||nav.occupied(u,v,.136))valid=false
     }
     if(!valid||entries.some(([u,v,w])=>abs(u-q.x)<4.1&&abs(v-q.z)<4.1&&hypot(u-q.x,v-q.z)<w+2.856))continue
     let y=nav.height(q.x,q.z)
