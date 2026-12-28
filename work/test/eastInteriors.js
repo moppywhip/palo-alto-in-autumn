@@ -73,7 +73,8 @@ export function checkExits(t,paths,minCount){
  assert(room>=0)
  for(let [x,y,z,r,p]of t.lights){
   assert(roomAt(x,z)===room&&y>1&&y<t.ceiling&&r>1.5&&p>.21)
-  assert(abs(x-t.x)<t.half&&z<t.z&&z>t.z-t.depth)
+  const c=Math.cos(t.a||0),s=Math.sin(t.a||0),u=(x-t.x)*c+(z-t.z)*s,d=(x-t.x)*s-(z-t.z)*c
+  assert(abs(u)<t.half&&d>0&&d<t.depth)
  }
  for(let path of paths){
   assert.equal(roomAt(...path[0]),-1)

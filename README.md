@@ -106,6 +106,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
+* [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.

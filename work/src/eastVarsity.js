@@ -5,6 +5,7 @@ import {sign,pic} from './atlas.js'
 import {iron,silver,bronze,paper,shell,pane,tiles,course,shade,smallPrint,barnLamp,door} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {side,sides,ivory,openings,wall,vault,letters,balcony,ceilingLamp} from './eastMasonry.js'
+import {westService} from './varsityLoading.js'
 import {spectacles} from './eastWaverley.js'
 
 const cream=0xeee1c8,terracotta=0xa86441,dark=0x403932,brown=0x6b4027
@@ -50,8 +51,8 @@ function casement(f,x,b,t,w,sash,l,open=false){
    pane(vent,-s*w/4,w/2,b,t,2,sash,23,l,.005,(b+t)/2+.031,.057,0x878783)
   }
  }else pane(q,0,w,b,t,w>1.04?3:2,sash,23,l,.034,(b+t)/2,.049,0xa19e93)
- q.box(0,t+.071,.082,w+.164,.091,.235,0xcab79b,M.STONE)
- q.box(0,b-.05,.083,w+.172,.096,.24,0xd2c1a9,M.STONE)
+ q.box(0,t+.071,.082,w+.111,.091,.235,0xcab79b,M.STONE)
+ q.box(0,b-.05,.083,w+.118,.096,.24,0xd2c1a9,M.STONE)
 }
 
 function ironJuliet(f,x,w,y,l){
@@ -82,21 +83,21 @@ function bobaMark(){
 
 // Mr. Sun sits beneath a separate gable and an unusually deep arch.
 function tea(f,l,w){
- wall(f,0,w,3.236,6.289,cream)
- wall(f,0,.38,0,3.242,cream)
- wall(f,w-.381,w,0,3.242,cream)
- const q=vault(f,l,w/2,w-.757,.163,1.269,1.874,3.24,.728,cream,M.STUCCO,0xd6c4a5,.098)
- gable(f,w,6.272,7.21,cream,l)
- casement(f,w/2,3.879,5.734,1.147,0x5a4230,l,true)
+ wall(f,0,w,3.236,7.078,cream)
+ wall(f,0,1.159,0,3.236,cream)
+ wall(f,w-1.159,w,0,3.236,cream)
+ const q=vault(f,l,w/2,w-2.318,.163,1.269,1.874,3.236,.728,cream,M.STUCCO,0xd6c4a5,.098)
+ gable(f,w,7.073,8.158,cream,l)
+ casement(f,w/2,3.879,6.017,1.376,0x5a4230,l,true)
  ironJuliet(f,w/2,2.174,3.908,l)
  f.box(w/2,3.43,.093,2.738,.359,.188,0x412c2b,M.METAL)
  sign(f,w/2+.185,3.43,.207,2.028,.302,'Mr. Sun',paper,'Sans',756,-1,true,true)
  sign(f,w/2-1.063,3.43,.21,.297,.301,bobaMark())
- if(!l){q.front(0,1.693,0,w-.714,3.098,0x4e3933,M.GLASS);return}
+ if(!l){q.front(0,1.693,0,w-2.282,3.098,0x4e3933,M.GLASS);return}
  room(f.sub(w/2,0),w-.571,3.313,4.961,0xcca373,0x8d694d,0xe1d4c7)
  entry(q,-.556,0,1.029,2.972,0x594333,l,436,false)
  glazing(q,.667,1.408,.626,3.051,1,dark,l)
- for(let s of sides)q.front(s*1.449,1.634,-.02,.416,2.967,dark,M.PLANK)
+ for(let s of sides)q.front(s*1.641,1.634,-.02,.741,2.967,dark,M.PLANK)
  q.box(.717,.396,-.011,1.585,.479,.261,0x997151,M.PLANK)
  smallPrint(q,.535,.082,.712,.909,1.611,'BOBA',dark,[0xf5c46d,0x672e20],l)
  counter(q.sub(.51,-1.355),1.927,1.194,.691,0xae7641,0xf3e8ce)
@@ -111,7 +112,7 @@ function tea(f,l,w){
 }
 
 function iceCream(f,l,w){
- const [q]=openings(f,w,0,6.339,0xf3e7c9,M.STUCCO,[[.315,w-.316,.154,2.789,.361]])
+ const [q]=openings(f,w,0,6.339,0xf3e7c9,M.STUCCO,[[.849,w-.85,.154,2.789,.361]])
  eaves(f,l,w/2,w,6.312)
  wall(f,.356,w-.352,3.497,5.738,0xe4cc9e,M.STUCCO,.031)
  f.box(w/2,5.623,.121,w-.638,.216,.324,brown,M.PLANK)
@@ -222,11 +223,11 @@ function valley(f,l,w){
  f.box(w/2,2.739,.813,w-.184,.055,.056,silver,M.METAL)
  if(!l){q.front(0,1.5,0,q.w,2.726,0x55463d,M.GLASS);return}
  room(q,q.w+.11,2.98,5.814,0xb69b7a,0x756858,0xd5c8b8)
- entry(q,.746,0,1.067,2.793,iron,l,452,false)
- glazing(q,-.805,2.021,.41,2.809,2,iron,l)
- glazing(q,1.555,.553,.398,2.807,1,iron,l)
+ entry(q,.514,0,1.067,2.793,iron,l,452,false)
+ glazing(q,-.796,1.544,.41,2.809,2,iron,l)
+ glazing(q,1.311,.511,.398,2.807,1,iron,l)
  counter(q.sub(-.363,-2.711),2.324,1.163,.649,0x8a4c2d,0xe4cfac)
- smallPrint(q,-.948,.056,.649,1.041,1.517,'BENTO',dark,[0xdbcb9c,0x413426],l)
+ smallPrint(q,-.821,.056,.649,1.041,1.517,'BENTO',dark,[0xdbcb9c,0x413426],l)
  sign(q,-.038,2.311,.075,.5,.193,'OPEN',0xff4838,'Narrow',561,4,true)
  tablet(q,.336,-2.608,1.167,l)
  for(let x of [-.972,0,.972])ceilingLamp(q,x,2.907,-1.582,.317,.49)
@@ -237,13 +238,12 @@ function valley(f,l,w){
 
 export function westWing(b,r,l){
  const f=side(b,r)
- shell(b,[r[0],r[1],5.587,r[3],r[4]],l,cream,M.STUCCO,'S')
- valley(f,l,4.396)
- restaurants(f.sub(4.396,0),8.799,l)
- iceCream(f.sub(13.195,0),l,4.031)
- tea(f.sub(17.226,0),l,3.873)
- f.box(13.224,5.906,-9.992,15.729,.737,16.631,0xbea38b,M.TILE,31)
- f.box(21.389,2.93,-8.653,.586,5.938,17.043,0xc7aa86,M.STUCCO)
+ westService(b,l)
+ // LiDAR roof breaks and the corner of 428 University set these joins.
+ valley(f,l,3.821)
+ restaurants(f.sub(3.821,0),8.449,l)
+ iceCream(f.sub(12.27,0),l,5.127)
+ tea(f.sub(17.397,0),l,6.245)
 }
 
 // 460–476. The little arched course crosses the middle range, flanked
