@@ -1,6 +1,7 @@
 // Joinery and ground details shared by the older homes off Cowper.
 // A building frame runs left to right from the street, +z toward the curb.
 import {M,round,ceil,max,min,rng,tint} from './palette.js'
+import {clippedBed} from './understory.js'
 import {sash} from './carpentry.js'
 import {bush,tuft} from './garden.js'
 
@@ -90,7 +91,10 @@ export function pave(q,w,d,y=.137,c=soapstone,m=M.CONCRETE,count=0){
 export function border(q,l,w,d,h,c=willow,flower=0,seed=0,row=false){
  const R=rng(seed||q.x+q.z*7.87),n=ceil(w/min(1.322,d*.924))
  q.flat(0,.132,0,w,d,loam,M.SOIL)
- if(row)q.box(0,.119+h*.368,0,w,.626*h,d*.681,tint(c,.695),M.MOSS,31)
+ if(row&&q.b.growth){
+  clippedBed(q,0,0,w,h*(flower?.859:.976),c,l,d*.958,seed,.132)
+  if(!flower)return
+ }else if(row)q.box(0,.119+h*.368,0,w,.626*h,d*.681,tint(c,.695),M.MOSS,31)
  if(!l)return
  for(let j=0;j<n;j++){
   let v=R.b(-.152,.152)*d,u=w*((j+.5)/n-.5)

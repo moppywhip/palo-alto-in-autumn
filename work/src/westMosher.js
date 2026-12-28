@@ -1,3 +1,4 @@
+import {clippedBed} from './understory.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -191,7 +192,10 @@ function shellPair(q,w,d,l,warm){
  }
 }
 function squareHedge(f,w,h,d,l,c,R,flower=0){
- f.box(0,.157+h*.41,0,w-.037,h*.78,d*.828,tint(c,.806),M.MOSS)
+ if(f.b.growth){
+  clippedBed(f,0,0,w,h*(flower?.877:1),c,l,d,617,.157)
+  if(!flower)return
+ }else f.box(0,.157+h*.41,0,w-.037,h*.78,d*.828,tint(c,.806),M.MOSS)
  if(!l)return
  let n=max(2,round(w/.341))
  for(let i=0;i<n;i++){
@@ -304,4 +308,3 @@ export function hedges(g){
  g.rect(q,1.703,5.281,1.914,.712)
 }
 export const mosher={51666:northHouse,67637:southHouse,67639:officeAnnex}
-

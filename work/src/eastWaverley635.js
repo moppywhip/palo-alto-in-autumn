@@ -1,6 +1,7 @@
 // 635 Waverley. The green outer panes and their narrow fins run almost
 // uninterrupted from sill to roof. The middle of the marquee projects
 // farther than its two shoulders, curving over the double glass door.
+import {clippedBed} from './understory.js'
 import {Frame,unit} from './mesh.js'
 import {M,pi,rng,sin,cos,abs,tint,clamp} from './palette.js'
 import {pair,border} from './eastHomeParts.js'
@@ -281,6 +282,7 @@ function trimVine(q,l,w,b,t,seed){
  }
 }
 function clipped(q,l,w,d,H,seed){
+ if(q.b.growth)return clippedBed(q,0,0,w,H,moss,l,d,seed,.124)
  q.box(0,.124+H/2,0,w,H,d,moss,M.MOSS,31)
  if(!l)return
  const R=rng(seed),n=Math.round(w/.214)

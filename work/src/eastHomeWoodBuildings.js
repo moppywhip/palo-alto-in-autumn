@@ -3,6 +3,7 @@
 // bedroom wings, decks, which way the stairs face and the roof returns.
 // Values below register each flat-topped roof to the measured ridge, not
 // to the frontage chosen by the automatic parcel matcher.
+import {clippedBed} from './understory.js'
 import {Frame} from './mesh.js'
 import {M,pi,rng,tint} from './palette.js'
 import {skin,pair} from './eastHomeParts.js'
@@ -336,7 +337,7 @@ function yard(q,l,id){
   }
  }
  q.flat(0,.131,7.623,6.714,.954,0x76513a,M.SOIL)
- if(style===1)q.box(.47,.69,7.652,4.559,1.064,.573,0x465731,M.MOSS,31)
+ if(style===1)clippedBed(q,.47,7.652,4.559,1.086,0x475c33,l,.611,1121,.145)
  if(l){
   for(let x=-2.874;x<3.137;x+=.853){
    const high=style===1&&x> -1.8&&x<2.65
@@ -555,4 +556,3 @@ function twoFlats(b,r,l,nav){
  }
 }
 Object.assign(woodFlats,{56086:eightFlats,56168:twoFlats})
-

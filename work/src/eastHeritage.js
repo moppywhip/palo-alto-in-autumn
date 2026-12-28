@@ -1,5 +1,6 @@
 // Features of early University houses that survive on converted offices.
 // Local +z is always toward the street, with y=0 at the road surface.
+import {clippedBed} from './understory.js'
 import {unit} from './mesh.js'
 import {M,pi,tint,ceil,round,min,rng} from './palette.js'
 import {paper,pane} from './millwork.js'
@@ -94,7 +95,10 @@ export function portico(f,l,w,b,t,c,m=M.PLANK){
 export function clipped(f,l,w,h,d,seed,bloom=0,formal=false){
  let R=rng(seed),n=ceil(w/.621)
  f.flat(0,.141,0,w,d,0x72533a,M.SOIL)
- if(formal){
+ if(formal&&f.b.growth){
+  clippedBed(f,0,0,w,h*(bloom?.877:1),0x526b32,l,d*.935,seed,.141)
+  if(!bloom)return
+ }else if(formal){
   f.box(0,.162+h*.427,0,w,.856*h,d*.79,0x3d532c,M.MOSS)
   f.box(0,.136+h*.933,0,w-.057,.126*h,d*.748,0x587433,M.MOSS)
  }

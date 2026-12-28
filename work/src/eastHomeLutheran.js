@@ -1,6 +1,7 @@
 // First Lutheran Church. The street frontage turns 0.46 degrees with
 // the recorded wall. The bell chamber is open behind paired arches.
 // The paving, three steps of the roof and the garden follow Homer.
+import {clippedBed} from './understory.js'
 import {Frame} from './mesh.js'
 import {M,pi,cos,sin,rng,round,min,max,tint} from './palette.js'
 import {sign} from './atlas.js'
@@ -276,6 +277,7 @@ function board(q,l){
 }
 function hedge(f,l,w,d,t,seed,color=0x3f562a){
  // A sequence of tightly clipped rectangular laurels with rounded crowns.
+ if(f.b.growth)return clippedBed(f,0,0,w,t,color,l,d,seed,.144)
  const R=rng(seed)
  f.box(0,.14+t*.442,0,w*.961,t*.832,d*.981,tint(color,.807),M.MOSS,31)
  f.box(0,.14+t*.888,0,w*.891,t*.152,d*.908,tint(color,1.052),M.MOSS,31)
@@ -410,7 +412,8 @@ function garden(q,f,l,nav){
   nav.rect(q,center,1.041,5.306,2.465,.046)
   nav.rect(q,3.753,.966,1.988,1.878,.042)
   nav.rect(bulletin,0,0,1.226,.162,.053)
-  for(let i=0;i<6;i++)nav.rect(f,694.376,441.284+i*3.728,1.122,1.879,.021)
+  nav.rect(f,694.178,439.486,1.047,1.735,.026)
+  for(let i=0;i<6;i++)nav.rect(f,694.376,441.284+i*3.728,1.456,1.879,.021)
   nav.rect(f,712.666,445.231,1.078,2.18,.048)
   return
  }
@@ -449,4 +452,3 @@ export function lutheran(b,r,l,nav){
  tower(q,l)
  porch(q,l)
 }
-

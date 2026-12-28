@@ -1,6 +1,7 @@
 // 515–519 Webster, 2019. The upper two floors open to the street along
 // their whole dining-room wall. The chimney and open loggias project by
 // different amounts. The low white base projects further than either.
+import {clippedBed} from './understory.js'
 import {Frame} from './mesh.js'
 import {M,pi,sin,cos,round,rng,tint} from './palette.js'
 import {glazing} from './display.js'
@@ -341,19 +342,16 @@ function planting(f,l){
  rails(f.sub(1.141,1.397),.89,.152,l,1.017)
  rails(f.sub(.693,.689,h),1.369,.152,l,1.017)
  rails(f.sub(-6.951,2.21,h),4.324,.153,l,1.057)
- f.box(-2.679,.434,4.035,8.291,.548,.521,0x434e2e,M.MOSS)
- f.box(1.211,.44,2.662,.535,.567,2.695,0x535530,M.MOSS)
+ clippedBed(f,-2.679,4.035,8.291,.61,0x596936,l,.514,519,.153)
+ clippedBed(f.sub(1.211,2.662,h),0,0,2.695,.652,0x56592e,l,.52,515,.153)
  if(l){
   gardenTree(f,-3.246,3.506,3.878,1.613,0x728167,519,l,0,true)
   gardenTree(f,-5.99,2.279,2.684,1.048,0x627861,515,l)
-  for(let i=0;i<20;i++)bush(f,-6.66+i*.396,.175,4.054,.363,R.b(.507,.749),0x6b793e,R,l)
   for(let i=0;i<12;i++)bush(f,-6.51+i*.58,.158,R.b(1.753,3.363),.39,R.b(.381,.786),R.pick([0x7b8f6a,0x68714a,0x74806c]),R,l,i%3?0:0xe6d5c1)
-  for(let i=0;i<9;i++)bush(f,1.245,.16,1.504+i*.288,.357,.718,0x5c6431,R,l)
  }
  f.flat(6.431,.14,2.273,1.934,4.217,0x6c5037,M.SOIL)
- f.box(5.379,.488,.457,.633,.669,.633,0x5d6732,M.MOSS)
+ clippedBed(f,5.379,.457,.633,.703,0x647434,l,.633,516,.142)
  if(l){
-  bush(f,5.389,.161,.467,.51,.727,0x727942,R,l)
   for(let x of [6.09,6.613,7.037])for(let z=.78;z<4.35;z+=.304)tuft(f,x,.146,z,.641,R.b(.616,1.146),R.pick([0x767532,0x969747,0x777942]),R)
   for(let i=0;i<6;i++)bush(f,5.644,.158,.649+i*.578,.433,.841,0x505821,R,l)
  }

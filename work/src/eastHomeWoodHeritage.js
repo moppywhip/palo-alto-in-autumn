@@ -1,6 +1,7 @@
 // Two older houses retained in the 1978 Webster Wood plan. Cross gables,
 // recessed porch and the canted cottage alignment are visible in the
 // city inventory and laser sections. All other elevations extrapolated.
+import {clippedBed} from './understory.js'
 import {Frame,segment} from './mesh.js'
 import {M,pi,rng,tint} from './palette.js'
 import {sign} from './atlas.js'
@@ -192,8 +193,9 @@ function lattice(q,l,x,w,n=3){
 }
 function ivyRow(q,l,w,d,h,R){
  // Flat-topped, clipped privet hedges stepped down beside the entrance.
- q.box(0,.127+h/2,0,w,h,d,tint(green,.798),M.MOSS,31)
  q.flat(0,.13,0,w+.285,d+.236,loam,M.SOIL)
+ if(q.b.growth)return clippedBed(q,0,0,w,h,green,l,d,940,.13)
+ q.box(0,.127+h/2,0,w,h,d,tint(green,.798),M.MOSS,31)
  if(!l)return
  const count=Math.ceil(w/.557)
  for(let i=0;i<count;i++){
@@ -320,4 +322,3 @@ export function installWoodHeritage(data){
   }
  }
 }
-
