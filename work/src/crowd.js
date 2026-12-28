@@ -54,6 +54,7 @@ import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
 import {twinGuests} from './plazaTwinPlan.js'
+import {plazaGuests} from './ramonaPlan.js'
 import {potGuests} from './emersonHotPot.js'
 import {rubyGuests,rubyTables} from './emersonRuby.js'
 import {taneGuests} from './emersonTane.js'
@@ -110,6 +111,12 @@ export class Crowd{
   depotGuests(dine)
   this.r=rng(64436)
   waitingPassengers((x,z,a,p,k,h)=>at(x,z,a,[seated,talk,looking,phone,coffee][p],k,h))
+  this.r=rng(1012)
+  plazaGuests((f,x,z,a,p,k)=>{
+   if(z<=0)return
+   const q=f.sub(x,z,a)
+   at(q.x,q.z,q.a,[looking,phone,talk,browsing,coffee][p],k)
+  })
   this.r=rng(150)
   people150((q,x,z,a,p,k)=>{const v=q.sub(x,z);at(v.x,v.z,q.a+a,seated,k,v.y)},true)
   this.r=rng(165)
@@ -411,21 +418,12 @@ export class Crowd{
   at(z,-.492,-8.238,-1.142,phone,37,.956)
   at(z,.238,-10.254,1.59,talk,35)
   twinGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[looking,phone,talk,browsing][p],k,s))
-  const ice=new Frame(null,113.47,11.47,pi,.163)
-  at(ice,-2.721,-6.705,1.36,talk,30,.98)
-  at(ice,-2.006,-4.28,-1.281,looking,28,.96)
-  at(ice,-1.198,-4.591,-1.807,talk,26,1.033)
-  at(ice,.058,-3.532,-1.902,phone,36,1.023)
-  at(ice,.137,-2.229,-1.536,talk,32)
-  at(ice,.911,-2.721,2.594,looking,35,.899)
+  plazaGuests((f,x,z,a,p,k,s)=>{if(z<0)at(f,x,z,a,[looking,phone,talk,browsing,coffee][p],k,s)})
   let bakery=new Frame(null,94.52,53.58,pi/2,.161)
   at(bakery,.127,-2.017,-1.613,looking,25,.949)
   at(bakery,1.471,-3.487,1.534,seated,29)
   at(bakery,1.478,-6.093,1.553,seated,32)
   at(bakery,-1.595,-8.041,.382,talk,26)
-  const show=new Frame(null,107.266,11.47,pi,.163)
-  at(show,1.936,-3.61,-2.25,talk,29)
-  at(show,.727,-2.972,-1.026,looking,23,.929)
   const lens=new Frame(null,135.655,11.47,pi,.161)
   at(lens,-6.274,-3.201,pi-.092,looking,31)
   at(lens,-4.142,-3.071,-.488,talk,26)

@@ -1,12 +1,15 @@
 // Plaza Ramona, 250 University. The upper floor spans the public passage.
 // In the project coordinate system University runs along +x and Ramona +z.
 import {Frame,edge} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,mix,clamp,tint,blend,rng,M} from './palette.js'
+import {pi,cos,sin,atan2,min,max,abs,round,floor,tint,rng,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,course,reveal,pane,door,barnLamp,tiles,shade} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
+import {iron,paper,silver,course,reveal,pane,door,tiles,shade} from './millwork.js'
+import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {chair} from './props.js'
-import {pots,bush,tuft} from './garden.js'
+import {teaFront,teaRoom} from './ramonaTea.js'
+import {shadeFront,shadeRoom} from './ramonaShade.js'
+import {scoopFront,scoopRoom} from './ramonaScoop.js'
+import {pots,bush} from './garden.js'
 const lime=0xf1d9ae,trim=0xf7e3c0,clay=0xad5537,stone=M.STUCCO
 const sash=0x635c53,oxide=0x713e2a,teal=0x316158
 const uni=(b,x,z=11.47)=>new Frame(b,x,z,pi)
@@ -95,27 +98,41 @@ function lunette(f,x,w,b,t,y,Y,l,c=lime){
   q.box(0,(b+t)/2,.047,.027,t-b,.035,sash,M.METAL)
  }
 }
+// In the leasing photo the top story sits behind a short parapet.
+// The laser returns resolve its open ledge at 11.9 m and the narrow
+// strip of tile above the twelve little round-headed windows.
 function upper(f,w,front,l){
- let hi=15.183
- let a=front?[[-6.46,1.604],[-3.682,1.076],[-2.208,1.076],[.874,1.24],[2.589,1.24],[5.771,1.864]]:[[-5.42,.86],[-4.211,.86],[-1.794,1.411],[.348,1.411],[2.782,1.029],[4.257,.769],[5.379,.769]]
- story(f,w,4.461,8.259,a,5.417,7.521,l)
- a=front?[[-6.697,1.78],[-3.275,1.78],[.213,1.78],[3.714,1.78],[7.07,1.6]]:[[-5.333,1.772],[-1.759,1.772],[1.783,1.772],[5.27,1.772,true]]
- story(f,w,8.259,12.332,a,9.158,11.348,l)
- gap(f,-w/2,w/2,12.332,13.668)
- const n=front?11:9,a1=w/n
+ const bays=front?[-5.643,-1.871,1.871,5.643]:[-5.433,-1.813,1.847,5.492]
+ let a=bays.flatMap(x=>[[x-.658,.929],[x+.658,.929]])
+ story(f,w,4.461,8.259,a,5.268,7.468,l)
+ story(f,w,8.259,11.921,bays.map(x=>[x,1.727,!front&&x>5]),9.091,11.246,l)
+ f.box(0,12.432,-.19,w,1.023,.381,lime,stone)
+ f.flat(0,11.927,-.91,w,1.072,0xb5a38e,M.GRAVEL)
+ let top=f.sub(0,-1.286),hi=15.431,n=12,a1=w/4
+ gap(top,-w/2,w/2,11.904,13.157)
  for(let i=0;i<n;i++){
-  let q=f.sub((i+.5-n/2)*a1,0),r=.426
-  gap(q,-a1/2,-r,13.668,hi);gap(q,r,a1/2,13.668,hi)
-  lunette(q,0,r*2,13.758,14.892,13.668,hi,l)
+  // Three small arches over each pair of steel casements.
+  let j=i%3,x=(floor(i/3)-1.5)*a1+(j-1)*1.008
+  let q=top.sub(x,0),r=.357
+  gap(q,j===0?1.008-a1/2:-.504,-r,13.157,hi)
+  gap(q,r,j===2?a1/2-1.008:.504,13.157,hi)
+  lunette(q,0,r*2,13.206,14.382,13.157,hi,l)
  }
- for(let [y,h,d]of [[4.182,.063,.079],[4.673,.14,.142],[5.291,.065,.086],[8.301,.053,.045],[12.486,.071,.111],[12.673,.087,.177],[13.526,.065,.058],[15.114,.19,.196]]){
+ for(let [y,h,d]of [[4.182,.063,.079],[4.673,.14,.142],[5.182,.064,.086],[8.301,.071,.111],[11.914,.086,.071],[12.864,.093,.128]]){
   if(l||h>.081)f.box(0,y,d*.397,w+.05,h,d,trim,stone)
  }
- tiles(f,0,hi,-2.594,w+.383,2.862,.909,clay,l)
- if(l)for(let s of [-1,1]){
-  let v=f.sub(s*(w/2-.133),.115)
-  v.pole(0,0,13.989,.97,.06,oxide,M.METAL)
-  v.pole(0,0,14.901,.37,.128,oxide,M.METAL,.247,6)
+ top.box(0,15.33,.042,w+.052,.159,.164,trim,stone)
+ tiles(top,0,hi,-3.224,w+.284,3.511,1.431,clay,l)
+ top.box(0,16.041,-3.204,w+.029,1.488,.102,0xc1a486,stone)
+ if(!l)return
+ for(let s of [-1,1]){
+  let v=f.sub(s*(w/2-.386),.146)
+  v.pole(0,0,12.867,1.771,.049,iron,M.METAL)
+  v.pipe([0,14.425,-1.371],[0,14.643,.206],.044,iron,M.METAL)
+  v.pipe([0,13.859,-1.269],[0,14.558,-.341],.038,iron,M.METAL)
+  if(l===2)v.pole(0,.145,14.398,.211,.035,oxide,M.METAL,.046,6)
+  v.pole(0,.026,13.061,.753,.086,0x503b35,M.METAL,.214,6)
+  v.pole(0,.026,13.79,.18,.239,iron,M.METAL,.031,6)
  }
 }
 function hipRoof(q,w,h,r,l){
@@ -134,8 +151,8 @@ function hipRoof(q,w,h,r,l){
 function tower(b,l){
  let a=2.415,w=a*2,q=new Frame(b,94.52+a,11.47+a)
  q.box(0,15.16,0,w,.152,w,lime,stone)
- q.box(0,18.105,0,w+.383,.212,w+.383,trim,stone)
- hipRoof(q,w+.612,18.206,.703,l)
+ q.box(0,18.406,0,w+.383,.212,w+.383,trim,stone)
+ hipRoof(q,w+.934,18.505,1.279,l)
  for(let k=0;k<4;k++){
   let f=q.sub(0,0,k*pi/2).sub(0,a)
   if(k===1||k===2){
@@ -146,16 +163,24 @@ function tower(b,l){
    balconette(f,1.986,12.461,l,true)
   }else gap(f,-a,a,11.18,15.303)
   for(let s of [-1,1]){
-   f.box(s*1.961,16.676,-.203,.908,2.755,.406,lime,stone)
-   f.box(s*2.203,16.683,-.447,.424,2.742,.088,lime,stone)
+   f.box(s*1.961,16.83+(k%2)*.006,-.203,.908,3.063,.406,lime,stone)
+   f.box(s*2.203,16.834,-.447,.424,3.044,.088,lime,stone)
    f.pole(s*.497,-.21,15.311,1.44,.104,trim,stone,.104,10)
    f.box(s*.497,16.73,-.211,.354,.149,.433,trim,stone)
   }
   for(let j=-1;j<2;j++){
    let p=f.sub(j*1.009,0)
-   arcade(p,1.012,16.755,16.769,.631,18.04,.417,l,lime,true)
+   arcade(p,1.012,16.755,16.769,.631,18.364,.417,l,lime,true)
   }
-  course(f,0,15.337,-.024,w+.112,trim,[[0,.095,.118],[2.523,.119,.097],[2.656,.092,.174],[2.754,.061,.25]])
+  if(l){
+   let r=f.sub(2.194,.219)
+   r.pipe([0,18.026,-.316],[0,18.109,.188],.043,iron,M.METAL)
+   r.pipe([0,17.807,-.272],[0,18.078,.047],.028,iron,M.METAL)
+   r.pole(0,.031,17.187,.932,.031,iron,M.METAL)
+   r.pole(0,.031,17.264,.509,.071,0x5f472c,M.METAL,.181,6)
+   r.pole(0,.031,17.739,.177,.22,iron,M.METAL,.022,6)
+  }
+  course(f,0,15.337,-.024,w+.112,trim,[[0,.095,.118],[2.523,.119,.097],[2.97,.092,.174],[3.049,.061,.25]])
  }
 }
 
@@ -209,7 +234,7 @@ function towerBase(b,l){
  v.pole(0,0,4.191,.06,.184,0xffdfac,M.GLOW,.184,10)
  for(let k of [1,2]){
   let f=v.sub(0,0,k*pi/2).sub(0,2.415)
-  for(let s of [-1,1])piers(f,s===1?1.417:-2.415,s===1?2.415:-1.417,l,true,4.188)
+  for(let s of [-1,1])piers(f.sub(0,0,0,k*.004),s===1?1.417:-2.415,s===1?2.415:-1.417,l,true,4.188)
   arcade(f,2.834,.142,2.756,1.181,4.258,.873,l,lime,true)
   let p=f.sub(k===1?-1.918:1.918,.031)
   p.arch(0,1.12,0,.324,.616,0x495446,M.METAL)
@@ -218,159 +243,32 @@ function towerBase(b,l){
    sign(p,0,1.027,.012,.84,.132,'250 University',0x49362a,'Fraunces',680,2)
   }
  }
- let q=v.sub(1.1,1.1)
- for(let k of [1,2]){
-  let f=q.sub(0,0,k*pi/2).sub(0,1.315)
-  skirting(f,2.638,l,.128,.669)
-  pane(f,0,2.635,.65,4.258,3,0x638577,6+44,l,0,2.642,.079,0xd9d6c5)
- }
-}
-const salt=()=>pic('saltstraw',412,82,(c,w,h)=>{
- const r=rng(79)
- for(let i=0;i<10;i++){
-  c.fillStyle=r.pick(['#d9a06d','#b57350','#c68f59','#b4744a','#b98052','#cf8756'])
-  c.fillRect(0,i*8.2,w,9)
-  c.fillStyle='#5e301927'
-  for(let j=0;j<8;j++)c.fillRect(r()*398,i*8.2+r()*8,r()*125,.79)
- }
- textFit(c,'SALT',94,41,145,42,'Fraunces',750,'#301f1d',4)
- textFit(c,'&',190,39,56,75,'Fraunces',610,'#b62519',0,true)
- textFit(c,'STRAW',305,41,176,43,'Fraunces',740,'#301f1d',1)
-})
-const candystripe=()=>pic('saltflags',298,84,(c,w,h)=>{
- for(let i=0;i<6;i++){
-  c.save();c.translate((i+.5)*w/6,36)
-  c.beginPath();c.rect(-w/12,-46,w/6-.8,[67,73,79,80,71,66][i]);c.clip()
-  c.fillStyle='#fff3da';c.fillRect(-25,-46,50,96)
-  c.rotate([0,pi/2,-.32,.51,pi/2,0][i])
-  c.fillStyle='#ca3c2d'
-  for(let j=-54;j<62;j+=12)c.fillRect(j,-55,6,122)
-  c.restore()
- }
-})
-function creamery(f,l){
- const brass=0xb08459
- room(f,7.232,3.962,9.647,0xeadcc1,0x94847a,paper)
- const a=f.sub(-1.817,0),z=-.281
- shopArc(a,3.237,.895,l,2.756,-z)
- glass(a,0,3.237,.152,3.697,z,.372)
- a.box(0,2.567,z,3.237,.026,.064,silver,M.METAL)
- a.box(0,.26,z,3.232,.21,.092,brass,M.METAL)
- for(let s of [-1,1]){
-  a.box(s*1.054,1.354,z,.024,2.403,.056,silver,M.CHROME)
-  a.pole(s*.113,z+.124,1.04,.578,.024,silver,M.CHROME)
-  if(l)for(let y of [1.096,1.56])a.pipe([s*.113,y,z+.031],[s*.113,y,z+.131],.019,silver,M.CHROME)
- }
- const v=f.sub(1.642,0)
- shopArc(v,2.591,.709,l,2.756,-z)
- skirting(v.sub(0,z),2.596,l,.136,.48,0x463631)
- glazing(v,0,2.581,.467,3.481,1,paper,l,z,0,.062)
- piers(f,-.198,.346,l,false)
- f.box(0,4.02,.057,3.757,.623,.105,0x75472f,M.PLANK)
- f.front(0,4.02,.113,3.741,.601,paper,M.SIGN,salt())
- if(!l)return
- for(let x of [-1.217,0,1.217])barnLamp(f,x,4.388,.1,l)
- for(let [q,w,label]of [[v,2.324,'HANDMADE ICE CREAM'],[a,2.977,'SALT & STRAW']]){
-  q.front(0,2.943,-.448,w,.824,0xffffff,M.SIGN,candystripe())
-  sign(q,0,1.677,-.227,w*.689,.249,label,0xffedb7,'Narrow',580,9,true)
- }
- sign(a,-1.308,2.143,-.23,.374,.152,'250',0xffefb7,'Sans',630,5)
- sign(a,-1.307,1.987,-.229,.418,.077,'STE 110',0xffefc2,'Sans',620,6)
- const u=f.sub(-1.106,-5.638)
- counter(u,4.625,1.179,1.001,0xa66840,0xebdbbe)
- displayCase(u,0,0,4.133,.479,.869,1.177,l,brass)
- tablet(u,-1.89,.127,1.69,l)
- u.box(0,.689,.516,4.631,.855,.048,0xe5d4b6,M.STONE)
- sign(u,0,.698,.558,2.44,.464,'SALT & STRAW',0x6b241e,'Fraunces',760,9)
- counter(f.sub(1.632,-5.632),1.064,1.174,1,0x8d4c2d,paper)
- f.front(-.563,2.682,-9.492,5.621,1.314,0x423e39,M.METAL)
- sign(f,-.565,2.993,-9.477,2.631,.26,'CLASSIC FLAVORS',paper,'Fraunces',650,11)
- for(let i=0;i<3;i++){
-  for(let j=0;j<4;j++)f.front(-2.3+1.797*i,2.725-j*.143,-9.436,1.331-.098*j,.024,0xddca9f,M.GLOW)
-  tracklights(f,0,-2.239-i*2.625,3.763,6.491,6,l,brass)
-  let x=2.974
-  f.pole(x,-1.206-i*1.407,.168,.763,.078,brass,M.METAL)
-  f.pole(x,-1.206-i*1.407,.909,.071,.34,0x9f5430,M.PLANK,.34,12)
- }
- if(l<2)return
- for(let i=0;i<11;i++){
-  const x=i*.337-1.685
-  u.pole(x,.25,1.157,.191,.139,silver,M.METAL,.164,9)
-  u.pole(x,.25,1.347,.013,.153,[0xce9771,0xfce7af,0xd5a0a7,0x9b6a50,0x9ab180][i%5],stone,.153,10)
-  u.pole(x,-.185,1.342,.157,.009,iron,M.METAL)
-  u.box(x,1.51,-.189,.197,.121,.017,paper)
-  u.front(x,1.521,-.171,.128,.018,0x7e553a)
- }
- for(let i=0;i<4;i++){
-  let x=1.265+i*.206
-  f.pole(x,-5.49,1.174,.59,.092,0xbb5c3e,M.STONE,.07,9)
-  for(let j=0;j<14;j++)f.pole(x,-5.49,1.238+.039*j,.017,.091-j*.001,paper,M.STONE,.092-j*.001,8)
- }
-}
-
-function shadeStore(f,l){
- room(f,5.742,3.857,8.504,0xdaccbe,0x907557,paper)
- const m=shopArc(f,4.907,.915,l)
- entry(m,0,0,1.897,3.734,0xe6ded3,l,'109',true,2.614)
- for(let s of [-1,1]){
-  glazing(m,s*1.696,1.492,.39,3.683,1,0xe4ddd1,l,0,2.614,.063)
-  skirting(m.sub(s*1.697,0),1.502,l,.142,.4)
- }
- f.box(0,4.063,.102,2.822,.579,.134,0x472b25,M.PLANK)
- sign(f,0,4.065,.175,2.701,.355,'THE SHADE STORE',0xffefd8,'Sans',470,2,true,true)
- if(!l)return
- for(let i=0;i<5;i++){
-  const x=(i-2)*1.019
-  f.box(x,3.015,-7.831,.973,.094,.192,0x674737,M.PLANK)
-  let c=[0xd8c9b4,0x988373,0xf5e8d6,0x947965,0xf3e7d6][i]
-  f.front(x,1.857,-7.864,.969,2.339,c,M.FABRIC)
-  if(l===2)for(let j=-4;j<=4;j++)f.box(x+j*.106,1.856,-7.809,.049,2.344,.123,tint(c,.93),M.FABRIC)
- }
- for(let s of [-1,1]){
-  let v=m.sub(s*1.734,-.672)
-  let c=s===1?0xd8bd8e:0xf9ecd7
-  v.box(0,2.671,0,1.413,.124,.141,0x5c4235,M.PLANK)
-  for(let j=0;j<9;j++){
-   if(s>0)v.box(0,2.546-j*.149,.013,1.304,.16,.055,tint(c,1-j*.013),M.FABRIC)
-   else v.box(0,2.51-j*.117,.05,1.337,.096,.124,paper,M.PLANK)
-  }
-  v.box(0,.818,0,1.221,.664,.646,0xe8deda,M.PLANK)
-  let q=m.sub(s*2.713,-4.058,s*pi/2)
-  for(let j=-1;j<=1;j++)q.front(j*1.38,1.982,.024,1.33,2.439,[0x9e826b,0xd3c9b3,0xd1bda0][1+j],M.FABRIC)
- }
- for(let i=0;i<3;i++)tracklights(f,0,-1.91-i*2.296,3.584,5.062,5,l,paper)
- const u=f.sub(.093,-4.351)
- counter(u,2.81,1.023,1.448,0xa77c57,paper)
- for(let j=0;j<7;j++)u.box(-.683+.189*j,1.048,.421,.17,.041,.391,[0x826a54,0xd6bc9c,0xffecd7,0x9ba4a7][j%4],M.FABRIC)
- tablet(u,-1.084,.183,1.023,l)
+ teaFront(b,l)
 }
 function university(b,l){
- let w=18.014
+ const w=15.32
  upper(uni(b,99.35+w*.5),w,true,l)
  const q=uni(b,0),pier=(a,e,sm=true)=>piers(q,-e,-a,l,sm)
- pier(99.35,99.842,false)
- const bay=uni(b,101.852)
- let m=shopArc(bay,4.017,.898,l)
- pane(m,0,4.023,.436,3.676,4,0x91a191,56,l,0,2.737,.086,0xb0a392)
- skirting(m,4.019,l)
- pier(103.86,104.812)
- shadeStore(uni(b,107.266),l)
- pier(109.719,110.532)
- creamery(uni(b,113.47),l)
- pier(116.905,117.364)
- // Set back two storeys above the walk. The single tile roof here is
- // deliberately lower than the line of arches on the main building.
- const p=uni(b,120.722),d=6.716
- story(p,d,4.461,8.27,[[-1.944,1.082],[0,1.069],[1.943,1.08]],5.36,7.46,l)
- tiles(p,0,8.198,-2.237,d+.599,2.534,.832,clay,l)
- p.box(0,4.589,.041,d,.126,.208,trim,stone)
- pier(117.364,117.967,false)
- m=shopArc(uni(b,120.634),5.334,.956,l)
- pane(m,0,5.334,.461,3.745,6,0x7f7a69,55,l,0,2.611,.064)
- skirting(m,5.338,l)
- door(m,.704,.049,1.405,2.625,0x555952,l,'250',false,55)
- pier(123.301,124.08)
- p.box(0,8.225,-4.08,d,.147,8.158,lime,stone)
+ pier(99.35,100.1425,false)
+ shopArc(uni(b,103.283),6.281,.972,l,2.756,.333)
+ pier(106.4235,107.5035)
+ shopArc(uni(b,110.687),6.367,.936,l,2.756,.407)
+ pier(113.8705,114.67)
+ teaRoom(b,l)
+ shadeFront(b,l);shadeRoom(b,l)
+ // The two-storey wing sits back behind the east corner. Carry the
+ // tile roof over the paired arch with no extra shop in the passage.
+ const p=uni(b,118.766,11.96),d=8.192
+ story(p,d,4.461,7.864,[[-2.647,1.412],[0,1.494],[2.647,1.412]],5.438,7.457,l)
+ creamGable(b,l,d)
+ p.box(0,5.087,.041,d,.116,.203,trim,stone)
+ p.box(0,4.589,.035,d,.058,.138,trim,stone)
+ const r=uni(b,0,11.96)
+ piers(r,-115.505,-114.67,l,false)
+ for(let x of [116.935,120.481])shopArc(uni(b,x,11.96),2.86,.784,l,2.756,.295)
+ piers(r,-119.051,-118.365,l,false)
+ piers(r,-122.862,-121.911,l)
+ scoopFront(b,l);scoopRoom(b,l)
 }
 function hood(f,x,w,l,label=''){
  let v=f.sub(x,0),c=0x292829
@@ -405,7 +303,6 @@ function ramona(b,l){
    for(let j=-3;j<=3;j++)bush(f,j*.363,.683,.245,.296,.363,0x608037,rng(j+37.343),l,0xffebe8)
   }
  }
- q.box(26.616,13.624,-.241,10.576,.701,.509,lime,stone)
  if(l){
   // Vertical blade sign above the management entrance.
   let r=q.sub(21.949,1.086,pi/2)
@@ -416,28 +313,46 @@ function ramona(b,l){
 }
 function corner(b,rec,l){
  tower(b,l);towerBase(b,l)
- university(b,l);ramona(b,l);gallery(b,l);flight(b,l);archBridge(b,l)
+ university(b,l);ramona(b,l);gallery(b,l);flight(b,l);archBridge(b,l);penthouses(b,l)
  const f=new Frame(b)
  // Lower roofs of the setback offices and retail annex.
  for(let i=11;i<21;i++){
-  let e=edge(rec[4],i)
-  let v=new Frame(b,e.cx,e.cz,e.a),h=i<12?12.392:i<20?4.883:8.19
+  const p=rec[4]
+  let e=edge(p,i+(p.length===46?2:0))
+  let v=new Frame(b,e.cx,e.cz,e.a),h=i<12?12.392:4.883+(i%2)*.005
+  if(i===20){
+   // Eastern approach to Centennial Walk. The old roof polygon
+   // projected the side wall into the alley and had an extra door.
+   // The gable ends above this side light, before the directory.
+   v.box(0,4.528,.052,e.w,.079,.147,trim,stone)
+   gap(v,-e.w/2,-1.846,.104,4.461)
+   gap(v,1.846,e.w/2,.104,4.461)
+   gap(v,-1.846,1.846,.104,1.479)
+   const glassSide=arcade(v,3.692,1.479,2.765,.818,4.461,.438,l,lime,true)
+   glazing(glassSide,0,3.697,1.47,3.593,3,0xeee0c7,l,0,2.692,.052,.302)
+   v.box(0,1.473,.042,3.849,.067,.161,trim,M.LIMESTONE)
+   if(l)lamp(v,-2.264,l)
+   continue
+  }
   v.front(0,h/2,0,e.w,h,lime,stone)
   passageSide(v,e.w,i,h,l)
   v.box(0,h,-.038,e.w,.155,.223,trim,stone)
  }
- f.box(105.97,15.046,24.218,18.9,.162,25.496,0xb99e7e,M.GRAVEL)
+ f.box(105.297,15.363,24.83,18.716,.162,24.138,0xb99e7e,M.GRAVEL)
  f.box(106.896,12.021,39.17,17.23,.171,4.416,0xad9784,M.GRAVEL)
  f.box(101.981,13.416,37.238,8.311,3.608,1.855,lime,stone)
- f.box(115.333,10.012,24.218,.374,10.273,25.496,lime,stone)
- f.box(116.431,9.709,14.512,1.898,10.857,6.059,lime,stone)
+ f.box(114.547,9.067,15.98,.246,7.684,9.021,lime,stone)
+ f.box(114.543,14.161,16.575,.251,2.53,7.921,lime,stone)
+ f.box(114.954,14.139,20.533,.815,2.539,.177,lime,stone)
+ f.box(115.333,10.012,28.766,.374,10.273,16.399,lime,stone)
+ f.box(114.975,11.936,20.497,.768,6.279,.204,lime,stone)
+ f.box(114.555,2.491,11.825,.224,4.981,.709,lime,stone)
+ f.box(114.929,7.791,12.38,.479,.287,.833,lime,stone)
  f.box(119.018,4.632,31.23,7.206,.376,14.41,0xbfad94,M.GRAVEL)
  f.box(121.384,4.719,25.572,5.148,.251,5.877,0xc9af96,M.GRAVEL)
  f.box(112.374,9.828,38.79,6.172,10.446,5.108,lime,stone)
  f.box(108.143,12.318,39.514,4.948,.64,3.012,lime,stone)
  f.box(111.848,13.232,37.932,7.361,3.703,2.822,lime,stone)
- f.box(117.459,6.743,15.553,3.973,2.561,8.088,lime,stone)
- f.box(120.622,6.393,15.72,6.019,2.736,7.766,lime,stone)
  for(let z of [21.791,25.892,30.031,34.171,38.59]){
   let q=new Frame(b,115.529,z,-pi/2)
   for(let y of [7.619,11.009]){
@@ -445,7 +360,8 @@ function corner(b,rec,l){
    q.box(0,y-1.189,.071,1.768,.101,.186,trim,stone)
   }
  }
- tiles(new Frame(b,115.518,26.261,-pi/2),0,15.032,-2.631,29.852,2.922,.988,clay,l)
+ tiles(new Frame(b,114.661,16.614,-pi/2),0,15.406,-3.071,8.208,3.333,1.407,clay,l)
+ tiles(new Frame(b,115.518,30.879,-pi/2),0,15.152,-3.138,21.247,3.335,1.538,clay,l)
  const u=new Frame(b,114.102,41.392)
  for(let y of [5.386,8.473,11.371])pane(u,0,1.333,y,y+2.259,2,sash,23,l,.016,y+1.724,.06)
 }
@@ -807,8 +723,8 @@ function passageSide(f,w,i,h,l){
  let n=max(1,round(w/3.982))
  for(let j=0;j<n;j++){
   let a=(j+.5-n/2)*w/n,q=f.sub(a,.017),u=w/n
-  if((i===16||i===13||i===20)&&j===0){
-   door(q,0,.013,min(2.063,u-.37),3.096,sash,l,i===20?'110':'250',true,i===20?54:56,true)
+  if((i===16||i===13)&&j===0){
+   door(q,0,.013,min(2.063,u-.37),3.096,sash,l,'250',true,23,true)
    if(l)shade(q,0,3.416,min(u-.073,2.773),0,.696,0x31524c,l)
   }else if(i===18){
    q.box(0,2.19,.019,2.119,2.21,.12,0x604435,M.PLANK)
@@ -832,10 +748,75 @@ function passageSide(f,w,i,h,l){
    q.box(0,.542,.078,v+.172,.113,.211,trim,M.STONE)
    if(l&&u>2.9)lamp(q,u*.44,l,2.872)
   }
-  if(i===20)pane(q,0,1.372,5.369,7.515,2,sash,23,l,.004,6.852,.046)
  }
- if(i!==20&&i!==18)tiles(f,0,h-.172,-1.255,w+.061,1.623,.438,clay,l)
+ if(i!==18)tiles(f,0,h-.172,-1.255,w+(i===19?-.194:.061),1.623,.438,clay,l)
  if(i===14&&l){
   for(let j=0;j<3;j++)pots(f,w*(j/3-.34),.38,rng(488+j),l,.932,0xd08861)
  }
+}
+// Two intersecting pitched roofs. A lower gable ends over the return
+// window, followed by a flat parapet about 0.9 m deep at the recess.
+function creamGable(b,l,w){
+ const ridge=15.364,eave=7.814,h=1.714,dt=3.404
+ const f=new Frame(b,118.766,ridge),rear=ridge+dt
+ for(let a of [0,pi])tiles(f.sub(0,0,a),0,eave,0,w+.376,dt+.247,h,clay,l)
+ f.pipe([-w/2,eave+h+.059,0],[w/2+.156,eave+h+.059,0],.107,clay,M.STUCCO,.107,10)
+ const q=new Frame(b,122.862,ridge,-pi/2)
+ story(q,dt*2,4.461,7.873,[[-2.282,.825],[.071,1.295],[2.295,.818]],5.377,7.484,l)
+ b.tri(q.p(-dt,7.873,0),q.p(dt,7.873,0),q.p(0,eave+h,0),lime,stone)
+ q.box(0,7.753,.049,dt*2+.058,.101,.146,trim,M.LIMESTONE)
+ if(l){
+  q.box(0,8.595,.042,1.306,.393,.13,0x624735,M.PLANK)
+  for(let j=-1;j<=1;j++)q.box(0,8.601+j*.096,.123,1.272,.039,.094,0xa45e40,M.PLANK)
+  for(let s of [-1,1]){
+   q.beam([s*(dt+.239),eave-.037,.088],[0,eave+h-.026,.088],.164,.178,tint(clay,.739),M.PLANK)
+   q.box(s*2.883,7.731,.068,.188,.621,.216,0xa6754f,M.PLANK)
+   q.pipe([s*2.884,7.516,.182],[s*2.884,7.859,.396],.071,oxide,M.PLANK,.079,5)
+   q.box(s*2.884,7.894,.098,.216,.162,.713,0x904929,M.PLANK)
+  }
+ }
+ const t=new Frame(b,118.766,rear)
+ story(t,w,4.462,7.864,[[-1.616,1.104],[.792,1.021],[2.989,.866]],5.329,7.253,l)
+ t.box(0,7.793,.041,w+.056,.115,.226,trim,stone)
+ q.box(-dt-.431,4.794,-1.659,.862,.665,3.318,lime,stone)
+ q.box(-dt-.445,5.151,-1.682,.898,.076,3.407,trim,M.LIMESTONE)
+ f.box(-1.252,4.817,3.963,5.779,.674,1.198,lime,stone)
+ // Joining roof over the narrow rear hall. Its eave falls from
+ // about 9.35 m beside the tower to just below 8 m at x 118.
+ const right=new Frame(b,117.936,22.528,-pi/2)
+ gap(right,-3.769,3.769,4.465,7.866)
+ tiles(right,0,7.821,-3.317,7.996,3.596,1.597,clay,l)
+ const r=new Frame(b,116.3,26.297)
+ r.front(0,6.146,0,3.272,3.426,lime,stone)
+ b.tri(r.p(1.636,7.857,0),r.p(-1.636,9.367,0),r.p(-1.636,7.857,0),lime,stone)
+}
+
+// The two small tiled penthouses have perpendicular ridges. The
+// northern one appears behind the tower from the University crossing.
+function penthouses(b,l){
+ for(let [x,z,a,w,Y,A,B,ha,hb]of [
+  [113.166,21.689,pi/2,6.418,18.763,2.11,2.11,.892,.873],
+  [108.787,36.222,0,5.883,19.483,3.089,2.516,1.481,1.103]
+ ]){
+  const q=new Frame(b,x,z,a)
+  const h=Y-ha,H=Y-hb
+  q.box(0,(h+15.239)/2,(B-A)*.5,w-.129,h-15.239,A+B-.142,trim,stone)
+  q.box(0,h-.111,(B-A)*.5,w+.013,.151,A+B-.108,lime,stone)
+  if(H-h>.043)q.front(0,(H+h)/2,B-.071,w-.123,H-h,trim,stone)
+  for(let k of [-1,1]){
+   const f=q.sub(0,0,k<0?pi:0),e=k<0?h:H,d=k<0?A:B
+   tiles(f,0,e,0,w,d,Y-e,clay,l)
+   let X=k*(w/2-.068)
+   b.tri(q.p(X,h,-A),q.p(X,Y,0),q.p(X,H,B),trim,stone)
+   if(H>h)b.tri(q.p(X,h,-A),q.p(X,H,B),q.p(X,h,B),trim,stone)
+   if(!l)continue
+   const v=q.sub(X,0,-k*pi/2)
+   v.box(0,17.082,.031,1.692,.788,.123,0x51423b,M.METAL)
+   for(let i=-3;i<=3;i++)v.box(0,17.086+i*.096,.104,1.627,.039,.087,0xa58970,M.METAL)
+  }
+  q.pipe([-w/2,Y+.046,0],[w/2,Y+.046,0],.089,clay,stone,.089,9)
+ }
+ const f=new Frame(b,104.139,22.384)
+ f.box(0,16.456,0,3.167,2.531,9.757,0xb8aa95,M.STUCCO)
+ f.box(0,17.729,0,3.296,.081,9.895,0xb4a999,M.GRAVEL)
 }

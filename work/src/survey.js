@@ -127,6 +127,17 @@ export function installSurveys(data){
   }
   data.shrub=out
  }
+ // The two Salt & Straw arches sit in the lower, inset wing. The
+ // passage wall is at x 122.86, about 1.2 m inside the roof polygon.
+ const ramona=data.b.find(t=>t[0]===1012)
+ if(ramona){
+  const p=ramona[4]
+  p[0]=p[p.length-2]=122.862;p[1]=11.96
+  if(p.length===42){
+   p[5]=p[7]=13.986;p[6]=p[8]=96.36
+   p.splice(2,0,114.67,11.96,114.67,11.47)
+  }
+ }
  const downing=data.b.find(t=>t[0]===59402)
  // The 3DEP eave and wall returns put the side wall on the far side
  // of the alley about 1.6 m beyond the published roof polygon.
