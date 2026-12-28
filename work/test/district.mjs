@@ -16,7 +16,8 @@ for(let [i,{x,z}]of places.entries())stop(x,z,[
  'Downtown Palo Alto','Downtown Palo Alto','University South',
  'Professorville','University South','Paly','Town & Country','Professorville','Paly','South of Forest',
  'El Palo Alto Park','San Francisquito Creek','San Francisquito Creek','South of Forest',
- 'Caltrain','Caltrain','Caltrain','Stanford','Downtown Palo Alto','University Circle'
+ 'Caltrain','Caltrain','Caltrain','Stanford','Downtown Palo Alto','University Circle',
+ 'Downtown Palo Alto','Downtown Palo Alto','University South'
 ][i])
 for(let x=-96;x<854;x+=.874)for(let z of [-4.61,5.34,-135.25,140.82])
  stop(x,z,'Downtown Palo Alto')
@@ -37,4 +38,3 @@ for(let t of [
  [-228,38.12,'Caltrain'],[-459.86,817.328,'Paly']
 ])stop(...t)
 console.log(n,'district checks including the entire avenue, Paly and all six Village buildings')
-
