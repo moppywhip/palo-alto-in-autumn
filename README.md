@@ -25,6 +25,10 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 
 To find a shop, press **M**, then **Tab**. Type part of its name or address. For instance, type **books** to pick between Bell’s Books and Books Inc. Use **↑** or **↓** to select a result. **Return** starts a walk from where you are. **Space** takes you straight to the entrance. Hold **W** from there to step inside. The directory describes the shops you can enter in the game. It does not track real-world opening hours.
 
+On University, search for **Peninsula Optical**, **Café Venetia**, **Enoteca Venetia** or **Taste**. These four doors are neighbours. Look up at the terra cotta above Taste and you can see the five relief panels. Walk around the corner on Kipling for the screened construction site and the service entrance on Lane 30.
+
+To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
+
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
 Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lobby into either auditorium. When the seat prompt appears, press **Q** to sit down for one of two original silent shorts. Press **Q** again or walk to return to the aisle. On the same block, walk in through the doors of **Evvia** or follow the passage at **The Patio** to the two open-air courts. On University, look for **Steam** and **Oklava** near the corner with Emerson.
@@ -101,6 +105,8 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
+* [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
