@@ -2,9 +2,13 @@
 
 Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. Head north to the redwood at El Palo Alto Park, cross the footbridge or follow the creek bed. The native game runs offline in third person on Apple silicon.
 
+[Download the latest Mac build](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip) · [Release notes and ZIP checksum](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest)
+
 ## Play on a Mac
 
 Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder first. The app requires macOS 14 or newer and a Metal device with ray tracing. A packaged build includes its map, art and sound. No development tools are needed to play.
+
+The preview is ad hoc signed and has no Apple notarization. If macOS warns on first launch, verify the ZIP checksum and consult [Apple’s guide](https://support.apple.com/en-us/102445). Only open the app if you trust the source. The source on main can include streets and shops added since the latest packaged release.
 
 | Action | Controls |
 | --- | --- |
@@ -28,6 +32,8 @@ To find a shop, press **M**, then **Tab**. Type part of its name or address. For
 On University, search for **Peninsula Optical**, **Café Venetia**, **Enoteca Venetia** or **Taste**. These four doors are neighbours. Look up at the terra cotta above Taste and you can see the five relief panels. Walk around the corner on Kipling for the screened construction site and the service entrance on Lane 30.
 
 Across University, walk into **Indoorra** under the stepped gable. At **Mr. Sun Tea**, go past the tables to the boba machine under the menu board. Next door, follow the tiled counter at **SomiSomi** to the taiyaki irons. Look up from the sidewalk for the balcony beside the Varsity.
+
+On the way to the Varsity, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
@@ -112,6 +118,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
 * [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.
+* [O2 Valley and the Varsity](work/references/university452.md) covers the restaurant at 452 University and the twin towers, marquee and courtyard at 456.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.

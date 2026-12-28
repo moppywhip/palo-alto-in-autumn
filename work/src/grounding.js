@@ -40,6 +40,7 @@ import {walls180} from './fraser.js'
 import {circleSouthWalls} from './universityCircle.js'
 import {hallWalls} from './fraternal.js'
 import {gatewayWalls} from './university100.js'
+import {valleyWalls} from './university452Plan.js'
 import {sweetWalls} from './university436Plan.js'
 import {indoorraWalls} from './university432Plan.js'
 import {eastAvenue,eastWalls} from './eastAvenue.js'
@@ -180,7 +181,7 @@ export class Grounds{
    if(id===59628){evviaWalls(this,rec);deckWalls(this);continue}
    if(id===59627){cinemaWalls(this,rec);continue}
    if(id===59697){indoorraWalls(this);continue}
-   if(id===1015){sweetWalls(this);continue}
+   if(id===1015){sweetWalls(this);valleyWalls(this);continue}
    if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}

@@ -10,7 +10,7 @@ import {east} from './university432Plan.js'
 const clay=0xad6441,plaster=0xead8b9,ochre=0xc49669,brown=0x704930
 const red=0xa04334,smoke=0x645f54,steel=0xc2bcb1,teal=0x405148
 const metal=M.METAL,sides=[-1,1]
-const z=36.033,Z=11.727,end=429.1
+const z=36.033,Z=11.727,end=431.091
 const w=end-east
 // Both roofs descend slightly toward the rear gutter. This profile is
 // sampled in the same coordinates as the adjacent building at 428.
@@ -18,7 +18,7 @@ const section=[
  [east,5.642],[406.427,5.731],[407.724,6.118],[409.709,6.753],[410.954,6.901],
  [412.028,6.792],[413.381,6.422],[414.91,5.972],[416.295,5.636],[417.459,5.649],
  [418.929,6.019],[420.836,6.341],[422.526,6.202],[424.204,5.79],[425.38,5.531],
- [426.612,5.656],[427.638,5.955],[428.237,6.015],[end,5.892]
+ [426.612,5.656],[427.638,5.955],[428.237,6.015],[429.093,5.892],[430.35,5.571],[end,5.52]
 ]
 function roofs(b,l){
  const r=rng(435443),a=15.841
@@ -118,16 +118,16 @@ export function westService(b,l){
  const q=new Frame(b,east,z)
  q.front(w/2,2.521,0,w,5.354,plaster,M.STUCCO)
  q.box(w/2,.237,.011,w-.018,.411,.068,ochre,M.STUCCO,29)
- for(let [i,x]of [2.326,8.778,13.62,17.929,21.645].entries())hatch(q.sub(x,0),l,i)
+ for(let [i,x]of [2.326,8.778,13.62,17.929,22.956].entries())hatch(q.sub(x,0),l,i)
  if(!l)return
- for(let x of [1.039,5.824,11.125,15.99,19.989,23.287]){
+ for(let x of [1.039,5.824,11.125,15.99,19.989,24.542]){
   const p=q.sub(x,0)
   p.pole(0,.085,.155,5.481,.056,tint(smoke,1+.111*cos(x)),metal,.06,8)
   p.pole(0,.094,.266,.428,.079,iron,metal,.076,8)
   for(let y of [.812,2.136,3.862,5.332])p.pole(0,.085,y,.044,.073,brown,metal,.073,7)
  }
  for(let y of [3.237,3.338])q.pipe([.154,y,.093],[w-.108,y,.093],.027,smoke,metal,.027,6)
- for(let [i,x]of [4.603,6.742,10.197,12.306,15.141,16.738,19.228,22.817].entries()){
+ for(let [i,x]of [4.603,6.742,10.197,12.306,15.141,16.738,19.228,24.619].entries()){
   const y=i%3===1?3.964:1.777,c=i%3?0x777166:0xb0a593
   const p=q.sub(x,.068)
   p.box(0,y,.009,.69,.747,.153,c,metal,29)

@@ -1,8 +1,8 @@
 // The Varsity's two attached ranges. The separate theatre landmark owns
 // both towers, marquee, cloister, fountain and central passage.
-import {M,pi,TAU,abs,cos,sin,tint,max,rng,ceil,round} from './palette.js'
+import {M,TAU,abs,cos,sin,tint,max,rng,ceil,round} from './palette.js'
 import {sign} from './atlas.js'
-import {iron,silver,bronze,paper,shell,pane,tiles,course,shade,smallPrint,barnLamp,door} from './millwork.js'
+import {iron,silver,bronze,paper,shell,pane,tiles,smallPrint,barnLamp,door} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {side,sides,ivory,openings,wall,letters,balcony,ceilingLamp} from './eastMasonry.js'
 import {teaCounter} from './mrSunCounter.js'
@@ -11,6 +11,8 @@ import {somiCounter} from './somiKitchen.js'
 import {iceRoom} from './somiRoom.js'
 import {sunStreet} from './mrSunStreet.js'
 import {somiStreet} from './somiStreet.js'
+import {lunchRoom} from './valleyRoom.js'
+import {valleyStreet} from './valleyStreet.js'
 import {westService} from './varsityLoading.js'
 import {spectacles} from './eastWaverley.js'
 
@@ -129,47 +131,13 @@ function restaurants(f,w,l){
  }
 }
 
-function relief(f,x,y,w,h,c,l){
- f.box(x,y,.023,w,h,.079,c,M.STONE,29)
- f.front(x,y,.069,w-.093,h-.084,tint(c,.838),M.STONE)
- if(!l)return
- f.front(x,y,.082,w-.13,h-.153,tint(c,1.063),M.STONE)
- for(let s of sides)f.box(x+s*(w/2-.048),y,.078,.043,h,.11,c,M.STONE)
- if(l===2){
-  f.disk(x,y,.094,.122,.124,tint(c,.82),M.STONE,10)
-  for(let i=0;i<6;i++)f.disk(x+.07*cos(i*pi/3),y+.07*sin(i*pi/3),.107,.05,.053,c,M.STONE,6)
- }
-}
-
-function valley(f,l,w){
- const [q]=openings(f,w,0,5.487,ivory,M.STUCCO,[[.366,w-.333,.156,2.853,.322]])
- eaves(f,l,w/2,w,5.552,0x995234)
- for(let i=0;i<7;i++)relief(f,(i+.5)*w/7,3.632,w/7-.046,.812,0xe9d8bd,l)
- course(f,w/2,4.142,.012,w,0xffe9cc,[[0,.107,.108],[.121,.101,.168]])
- letters(f,w/2,4.716,.079,3.195,.422,'O2 VALLEY',0xb48931,'Sans',570,5)
- shade(f,w/2,3.202,w-.192,0,.815,0x252b2b,l,'','Sans',0,.408,.181)
- f.box(w/2,2.739,.813,w-.184,.055,.056,silver,M.METAL)
- if(!l){q.front(0,1.5,0,q.w,2.726,0x55463d,M.GLASS);return}
- room(q,q.w+.11,2.98,5.814,0xb69b7a,0x756858,0xd5c8b8)
- entry(q,.514,0,1.067,2.793,iron,l,452,false)
- glazing(q,-.796,1.544,.41,2.809,2,iron,l)
- glazing(q,1.311,.511,.398,2.807,1,iron,l)
- counter(q.sub(-.363,-2.711),2.324,1.163,.649,0x8a4c2d,0xe4cfac)
- smallPrint(q,-.821,.056,.649,1.041,1.517,'BENTO',dark,[0xdbcb9c,0x413426],l)
- sign(q,-.038,2.311,.075,.5,.193,'OPEN',0xff4838,'Narrow',561,4,true)
- tablet(q,.336,-2.608,1.167,l)
- for(let x of [-.972,0,.972])ceilingLamp(q,x,2.907,-1.582,.317,.49)
- q.box(0,1.964,-5.714,2.573,.896,.136,dark,M.PLANK)
- q.front(0,1.963,-5.632,2.396,.791,0xf3d3a2,M.GLOW)
- sign(q,0,1.974,-5.624,1.666,.276,'O2 VALLEY',dark,'Sans',555,4)
-}
-
 export function westWing(b,r,l){
  const f=side(b,r)
  westService(b,l)
  // LiDAR roof breaks and the corner of 428 University set these joins.
- valley(f,l,3.821)
- restaurants(f.sub(3.821,0),8.449,l)
+ valleyStreet(b,l,eaves)
+ lunchRoom(b,l)
+ restaurants(f.sub(5.811,0),8.449,l)
  somiStreet(b,l,eaves)
  sunStreet(b,l,gable)
  iceRoom(b,l)

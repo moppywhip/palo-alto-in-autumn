@@ -268,7 +268,12 @@ export function furniturePlan(world,insert){
    if(name==='cafe'||name==='lamp'&&abs(x-303.281)>.05&&abs(x-290.453)>.05)return false
   }
   if(x<-602||x>915||z<-902||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
-  if(abs(x-435.08)<6.7&&z>12.11&&z<38)return false
+  if(abs(x-435.996)<4.924&&z>11.72&&z<38.28)return false
+  // At Kipling the streetlamp shares the signal post west of the
+  // marquee. Reserve the observed bicycle row beneath 448–452, and
+  // keep the projection of the two changeboards clear of banner poles.
+  if(name==='lamp'&&x>431.01&&x<441.501&&z>6&&z<10.93)return false
+  if(name==='bicycle_parking'&&x>422.62&&x<430.392&&z>6&&z<10.67)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
   if(name==='hydrant'&&x>351&&x<359.34&&abs(z-697.1)<.78)return false
   if(name==='parking'&&x>5.5&&x<8.81&&z<0&&z>-18.132)return false

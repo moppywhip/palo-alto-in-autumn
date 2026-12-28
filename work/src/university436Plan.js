@@ -85,7 +85,7 @@ export function sweetGuests(at){
  at(j,1.068,-7.146,-2.726,3,34,.953)
 }
 // The rear wall of a service area is solid to the lot. The neighbouring
-// restaurant strip has its own footprint between 416.83 and 429.10.
+// restaurant strip has its own footprint between 416.83 and 425.28.
 export function sweetWalls(g){
  const f=sunAt(),q=somiAt(),rear=36.033-street
  const rect=(p,x,d,w,h,r=.019)=>g.rect(p,x,-d,w,h,r)
@@ -118,7 +118,7 @@ export function sweetWalls(g){
   if(mode===0||mode===5)return
   rect(p,x,-z,.444,.426,.021)
  })
- section(q,somi.x-429.1,0,-somiW/2,rear,.136)
+ section(q,somi.x-425.28,0,-somiW/2,rear,.136)
 }
 function illuminate(zone,x,h,d,range,power,tone){
  zone.lights.push([zone.x-x,base+h,street+d,range,power,tone])

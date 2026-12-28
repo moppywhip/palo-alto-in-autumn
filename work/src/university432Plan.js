@@ -62,7 +62,7 @@ export function survey428(data){
  const wingRow=data.b.find(b=>b[0]===1015)
  if(wingRow){
   wingRow[2]=8.392
-  wingRow[4]=[429.1,11.727,east,11.727,east,36.033,429.1,36.033]
+  wingRow[4]=[431.091,11.727,east,11.727,east,36.033,431.091,36.033]
  }
 }
 export function indoorraWalls(g){

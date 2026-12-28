@@ -52,6 +52,7 @@ export const walkIns=[
  university('Indoorra',432,399.257,9.85,S),
  university('Mr. Sun Tea',436,408.581,10.264,S),
  university('SomiSomi',440,412.728,9.917,S),
+ university('O2 Valley',452,426.733,10.211,S),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),

@@ -1,8 +1,7 @@
 import {Frame} from './mesh.js'
 import {pi,TAU,cos,sin,min,tint,rng,M} from './palette.js'
-import {sign} from './atlas.js'
 import {pane,tiles} from './millwork.js'
-import {glass,glazing,entry} from './display.js'
+import {glass,entry} from './display.js'
 import {bush} from './garden.js'
 import {arcade} from './ramona.js'
 import {walls,sash,bracket,lantern} from './laneDetails.js'
@@ -44,25 +43,16 @@ function ac(v,l,w,d,h,c=0x8e8474){
  }
 }
 function lobby(b,r,l){
- const q=new Frame(b,435.08,36.993,pi)
- // The arcade and lower glazing live with the marquee and fountain.
- q.box(.035,4.261,-3.105,11.856,8.53,6.697,plaster,M.STUCCO)
- q.box(0,8.624,-3.507,11.91,.246,6.942,ochre,M.STONE)
- crown(q.sub(0,-5.765),l,8.337,11.673,3.264,.162,.754,ivory)
- q.box(.106,9.669,-6.217,11.831,4.439,.926,plaster,M.STUCCO)
- q.box(.189,11.818,-6.169,12.047,.193,.972,ivory,M.LIMESTONE)
- // Covered venting over the short connector, distinct from the taller
- // plant parapet running behind the commercial frontage.
- for(let [x,h] of [[3.9,9.094],[-3.928,9.017]]){
-  q.box(x,h-.821,-3.145,2.711,1.71,5.916,plaster,M.STUCCO)
-  tiles(q,x,h,-2.514,2.902,2.485,1.052,tile,l)
-  if(l)bracket(q.sub(x,-.298),l,2.843,h-.107,.427,.652,teak)
- }
- if(l){
-  q.arch(0,12.98,-5.69,.437,.894,0x4d392f)
-  q.ring(0,13.665,-5.657,.232,.239,.048,ochre,M.LIMESTONE,12)
-  q.box(0,12.914,-5.608,.71,.136,.311,ochre,M.LIMESTONE)
- }
+ // Taken from the public site plan. The lower facade at z=38.27,
+ // arcade, high gable and oak entrance are drawn with the courtyard.
+ const q=new Frame(b,435.08,38.419,pi)
+ q.box(.035,3.209,-2.528,11.856,6.421,5.079,plaster,M.STUCCO)
+ q.box(0,6.524,-2.611,11.91,.224,5.218,ochre,M.STONE)
+ q.box(.187,8.181,-4.654,12.016,3.359,.915,plaster,M.STUCCO)
+ // Roof drains and vents occupy the strip behind the west arcade.
+ const v=q.sub(4.829,-1.651)
+ ac(v.sub(0,0,0,6.64),l,1.718,1.636,.951)
+ for(let s of [-1,1])v.pole(.619*s,1.459,6.632,1.082,.081,0x9e8a77,M.METAL,.067,6)
 }
 
 const faceZ=68.469,center=435.74
@@ -275,7 +265,7 @@ function borders(b,r,l){
 export const varsityRear={1017:lobby,59700:borders}
 export function varsityRearWalls(g,r){
  if(r[0]===1017){
-  g.poly([429.124,36.77,441.024,36.77,441.024,43.53,429.124,43.53])
+  g.poly([429.124,38.344,441.024,38.344,441.024,43.53,429.124,43.53])
   return true
  }
  if(r[0]!==59700)return false

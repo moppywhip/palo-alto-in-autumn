@@ -10,6 +10,7 @@ import {inSovereign} from './sovereign.js'
 import {inStellato,cafeGrid} from './stellatoPlan.js'
 import {plazaShops} from './ramonaPlan.js'
 import {inWillows,marketGrid,threshold} from './willowsPlan.js'
+import {valleyRoom} from './university452Plan.js'
 import {sweetRooms} from './university436Plan.js'
 import {indoorraRoom} from './university432Plan.js'
 import {tasteRoom} from './university423Plan.js'
@@ -87,6 +88,7 @@ export const rooms=[
  room(tasteRoom.name,tasteRoom.contains,...tasteRoom.grid),
  room(indoorraRoom.name,indoorraRoom.contains,...indoorraRoom.grid),
  ...sweetRooms.map(t=>room(t.name,t.contains,...t.grid)),
+ room(valleyRoom.name,valleyRoom.contains,...valleyRoom.grid),
  room('The Patio',inPatio,...patio.grid),
  room('Evvia Estiatorio',inEvvia,...evvia.grid),
  room('Landmark Aquarius Theatre',inAquarius,...aq.grid),

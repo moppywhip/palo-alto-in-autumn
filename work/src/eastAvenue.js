@@ -100,7 +100,9 @@ export function eastSeats(dine,stand){
  for(let [x,z,a,k] of [
   [481.312,8.415,.123,31],[483.113,8.603,-3.04,26],
   [411.213,10.683,.102,28],[412.142,10.639,-3.043,21],
-  [425.964,10.514,.043,25],[426.941,10.561,-3.092,23],
+  // Move the conversation clear of O2's outgoing glass leaf, under
+  // the western lights between the third arch and the fountain.
+  [434.081,24.076,1.09,25],[434.591,24.947,-2.13,23],
   [776.914,-10.824,.177,32],[777.922,-10.826,2.989,27]
  ])stand(new Frame(null,x,z,a),k)
 }
@@ -113,7 +115,6 @@ export function eastInside(stand){
   // The service counters under the western Varsity wings.
   [418.49,15.869,-1.461,26],
   [422.939,15.935,-1.803,25],[422.481,14.234,1.421,20],
-  [427.539,15.685,-1.777,30],[427.393,13.604,1.339,35],
   [451.299,15.251,-1.629,25],[460.442,15.958,-1.598,31],
   // Lou & Herbert's and two positions behind the Joe & the Juice bar.
   [477.374,15.882,-1.51,27],[477.765,14.068,1.833,24],

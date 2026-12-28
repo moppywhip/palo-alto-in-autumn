@@ -27,6 +27,7 @@ import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {customers60} from './willowsPlan.js'
+import {valleyGuests} from './university452Plan.js'
 import {sweetGuests} from './university436Plan.js'
 import {showroomGuests} from './university432Plan.js'
 import {tasteGuests} from './university423Plan.js'
@@ -535,6 +536,8 @@ export class Crowd{
   showroomGuests(guest420)
   this.r=rng(436440)
   sweetGuests(guest420)
+  this.r=rng(4521927)
+  valleyGuests(guest420)
   this.r=rng(4301969)
   moviegoers((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)
