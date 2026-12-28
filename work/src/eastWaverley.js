@@ -2,56 +2,19 @@
 // footprint with five distinct building faces. All dimensions in metres.
 import {M,pi,TAU,sin,cos,tint} from './palette.js'
 import {Frame} from './mesh.js'
-import {shade,pane,iron,reveal,course,smallPrint} from './millwork.js'
-import {glazing,entry,room,tracklights,displayCase} from './display.js'
+import {shade,iron,course,smallPrint} from './millwork.js'
+import {glazing,entry,room} from './display.js'
 import {mealWalls} from './university403Plan.js'
 import {venetia} from './venetiaRooms.js'
 import {northShell} from './plymire.js'
 import {venetiaSeats,venetiaWalls} from './venetiaPlan.js'
 import {canopy} from './props.js'
-import {espresso,ivory,sides,side,wall,openings,vault,letters,crown,twoTop,planter} from './eastMasonry.js'
+import {sides,side,openings,letters,crown,twoTop,planter} from './eastMasonry.js'
 import {yayoi403} from './yayoiDining.js'
-import {pho405} from './pho405.js'
-
-function optical(f,l){
- const w=4.992,stone=0xa59c90,bronzeFrame=0x494845
- let [left,right]=openings(f,w,4.553,6.916,stone,M.STUCCO,[[.831,1.975,4.725,6.286],[2.966,4.104,4.721,6.281]])
- for(let q of [left,right])pane(q,0,q.w,q.s,q.h,2,bronzeFrame,23,l,0,5.796)
- wall(f,0,w,6.915,7.268,stone)
- if(l)for(let i=0;i<8;i++)f.box(.226+.635*i,6.726,.304,.106,.162,.845,0x746455,M.PLANK)
- wall(f,0,w,3.594,4.556,stone)
- f.box(w/2,3.943,.122,w-.237,.47,.211,0x383939,M.METAL)
- letters(f,w/2,3.95,.232,w-.441,.363,'PENINSULA OPTICAL',ivory,'Sans',525,4)
- f.box(w/2,3.419,.081,w,.128,.247,0x887a66,M.STONE)
- // Arched display on either side of the recessed glass door.
- const middle=2.515,halfDoor=.597
- for(let [lft,rgt] of [[0,.271],[1.584,middle-halfDoor],[middle+halfDoor,3.414],[4.72,w]])wall(f,lft,rgt,0,3.599,stone,M.STUCCO,.033)
- wall(f,middle-halfDoor,middle+halfDoor,2.631,3.599,stone,M.STUCCO,.033)
- const a=reveal(f,middle,halfDoor*2,.157,2.63,.372,stone)
- const windows=[]
- for(let u of [.927,4.063]){
-  const q=vault(f.sub(0,.044),l,u,1.311,.729,2.447,.665,3.599,.272,stone,M.STUCCO,0x756d60,.063)
-  wall(f,u-.658,u+.658,0,.728,stone,M.STUCCO,.041)
-  f.box(u,.71,.058,1.52,.103,.274,0x9d8e7b,M.STONE)
-  windows.push(q)
-  if(!l)q.front(0,1.915,0,1.324,2.491,0x48463d,M.GLASS)
- }
- if(!l){a.front(0,1.39,0,1.197,2.49,0x46423a,M.GLASS);return}
- room(f.sub(w/2,0),w,3.24,4.977,0xd2c8b3,0xb6a999,0xbfb7ad)
- entry(a,0,0,1.189,2.636,0x41413c,l,415,false,2.352)
- for(let q of windows){
-  glazing(q,0,1.292,.739,3.131,1,bronzeFrame,l,0,2.425)
-  q.box(0,2.734,-.015,.042,.662,.078,bronzeFrame,M.METAL)
-  q.box(0,1.465,-.637,1.119,1.423,.117,0xddd5c6,M.STUCCO)
-  for(let i=0;i<4;i++){
-   let y=1.011+i*.322
-   q.box(0,y,-.421,1.039,.028,.292,0xe9e2d1,M.LIMESTONE)
-   if(l===2)for(let j=-2;j<=2;j++)spectacles(q,j*.191,y+.047,-.311,(i+j)%2?espresso:0x60322a)
-  }
- }
- tracklights(f,2.48,-1.07,3.069,4,3,l)
- displayCase(f,1.241,-2.861,1.661,1.246,.586,.16,l)
-}
+import {pho405,sideTable} from './pho405.js'
+import {opticianWalls} from './university415Plan.js'
+import {opticalFront} from './university415Front.js'
+import {opticalRoom} from './university415Room.js'
 
 export function spectacles(q,x,y,z,c){
  for(let s of sides){
@@ -116,22 +79,23 @@ function taste(f,l){
  }
 }
 
-const seating=[[362.334,0,0xce5964],[367.74,0,0],[382.235,0,0]]
+const seating=[[362.334,0,0xce5964],[366.999,0,0,'pho'],[382.235,0,0]]
 const boxes=[[363.802,.747],[369.852,.862]]
 export function northOutdoor(b,l,g=null){
  if(!l&&!g)return
  const f=new Frame(b,0,-8.484,0,.154)
- for(let [x,s,c] of seating){
+ for(let [x,s,c,name] of seating){
   const q=f.sub(x,0)
   if(g){g.rect(f,x,0,1.657,.847,.071);continue}
-  twoTop(q,l,0x973725,0x986143)
+  if(name==='pho')sideTable(q,l)
+  else twoTop(q,l,0x973725,0x986143)
   if(s)canopy(q,s,s>1?2.948:2.705,c,l,false)
  }
  for(let [x,w] of boxes){
   if(g){g.rect(f,x,-.063,w,.49,.047);continue}
   planter(f.sub(x,-.063),l,w,.651,.45,0xa98258,0)
  }
- if(g){mealWalls(g);venetiaWalls(g)}
+ if(g){mealWalls(g);opticianWalls(g);venetiaWalls(g)}
 }
 
 export function northWaverley(b,r,l){
@@ -139,7 +103,8 @@ export function northWaverley(b,r,l){
  northShell(b,r,l)
  yayoi403(b,l)
  pho405(b,l)
- optical(f.sub(15.372,0),l)
+ opticalFront(b,l)
+ opticalRoom(b,l)
  venetia(b,l)
  taste(f.sub(30.816,0),l)
  northOutdoor(b,l)

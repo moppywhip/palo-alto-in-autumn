@@ -98,23 +98,25 @@ function shadeLamp(f,x,y,c,k){
  }
 }
 const windowXs=[.998,2.465,3.92,7.326,8.936]
-function upper(f,l,x0,x1,xs,c){
- const low=4.221,h=5.831,r=.093,W=.394,top=6.715,t=.195
+export function upper(f,l,x0,x1,xs,c,bronze=false){
+ const low=bronze?4.382:4.221,h=bronze?5.942:5.831
+ const r=.093,W=bronze?.462:.394,top=6.715,t=.195
+ const sash=bronze?0x3d3835:lacquer
  let last=x0
  for(let x of xs){
   wall(f,last,x-W,3.181,top,c)
   wall(f,x-W,x+W,3.181,low,c)
   last=x+W
   const q=f.sub(x,0),p=q.p.bind(q)
-  const casing=0x88211b
+  const casing=bronze?0x433d36:0x88211b
   for(let s of sides){
    q.sub(s*W,-t*.5,s*pi/2).front(0,(low+h)/2,0,t,h-low,tint(c,.85),M.STUCCO)
    q.box(s*(W-.02),(low+h)/2,-.104,.057,h-low,.106,casing,M.PLANK)
-   if(l===2)q.box(s*.026,(low+h)/2,-.121,.041,h-low,.092,lacquer,M.PLANK)
+   if(l===2)q.box(s*.026,(low+h)/2,-.121,.041,h-low,.092,sash,M.PLANK)
   }
-  glass(q,0,.768,low,h+.004,-.138,.754)
+  glass(q,0,W*2-.02,low,h+.004,-.138,.754)
   q.box(0,low,-.096,W*2,.112,.124,casing,M.PLANK)
-  for(let i=1;i<=3;i++)q.box(0,low+(h-low)*i/4,-.093,W*2,.031,.073,lacquer,M.PLANK)
+  for(let i=1;i<=3;i++)q.box(0,low+(h-low)*i/4,-.093,W*2,.031,.073,sash,M.PLANK)
   // The plaster is cut at the continuous ellipse, including the
   // masonry underside and the inside edge visible above the door.
   for(let j=0,n=l===2?14:6;j<n;j++){
@@ -122,10 +124,10 @@ function upper(f,l,x0,x1,xs,c){
    let u=W*cos(a),U=W*cos(b),y=h+r*sin(a),Y=h+r*sin(b)
    q.b.quad(p(U,Y,0),p(u,y,0),p(u,top,0),p(U,top,0),c,M.STUCCO)
    q.b.quad(p(U,Y,-t),p(u,y,-t),p(u,y,0),p(U,Y,0),tint(c,.764),M.STUCCO)
-   q.b.tri(p(0,h,-.126),p(u,y,-.126),p(U,Y,-.126),0x723029,M.PLANK)
+   q.b.tri(p(0,h,-.126),p(u,y,-.126),p(U,Y,-.126),bronze?0x453b2e:0x723029,M.PLANK)
    q.beam([u,y,-.09],[U,Y,-.09],.061,.149,casing,M.PLANK)
   }
-  q.box(0,low-.089,-.016,.899,.109,.372,tint(c,.88),M.STONE)
+  q.box(0,low-.089,-.016,W*2+.111,.109,.372,tint(c,.88),M.STONE)
   if(l&&x>6){
    q.box(0,low-.087,.232,.973,.207,.319,0x5f392a,M.PLANK)
    let R=rng(x)
@@ -133,7 +135,7 @@ function upper(f,l,x0,x1,xs,c){
    for(let s of sides)q.beam([s*.302,low-.317,.034],[s*.302,low-.084,.371],.029,.046,iron,M.METAL)
   }
   if(l){
-   // Narrow red latches, split leaves and hinges.
+   // Narrow latches, split leaves and hinges.
    for(let s of sides){
     q.pole(s*(W-.08),-.187,4.88,.077,.015,0x804a29,M.METAL,.014,5)
     q.pole(s*(W-.08),-.183,5.426,.081,.015,0x804a29,M.METAL,.014,5)

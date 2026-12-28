@@ -45,6 +45,7 @@ export const walkIns=[
  university('340 University Avenue',340,257,9.225,S,'Apple Palo Alto'),
  university('YAYOI',403,351.479,-9.734,-.751516),
  university('Phở Bánh Mì',405,360.566,-10.266,-1.2708),
+ university('Peninsula Optical',415,368.267,-9.71,N),
  university('Café Venetia',417,373.499,-10.072,N),
  university('Enoteca Venetia',419,379.054,-10.072,N),
  emerson('The Patio',412,-7.859,-108.767,W),

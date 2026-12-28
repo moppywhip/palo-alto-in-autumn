@@ -151,6 +151,12 @@ function pedestal(f,l,n,street=false){
  if(!street&&l===2)for(let a of [-.384,.384])f.box(0,menuBowl-.04,a,w,.021,.02,0x42342f,wood,3)
 }
 const soy=0x31251f,white=0xf5ede0
+// Last two-top is out at the tree well near the optician’s left arch.
+export function sideTable(q,l){
+ pedestal(q,l,1,true)
+ for(let s of [-1,1])chair(q.sub(s*.565,s*.023,s*pi/2-.071),l,true)
+ seasoning(q.sub(-.162,-.206,.209,menuBowl+.003),l)
+}
 function curb(f,l){
  const p=f.sub(0,0,0,-.018)
  for(let [i,[x,z]]of umbrellas.entries()){

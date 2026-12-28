@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {corner,phoFrame,woodenDoor,woodenWidth,phoDoor,phoW} from '../src/university403Plan.js'
+import {at415,entry415,doorW} from '../src/university415Plan.js'
 import {eastAvenue,eastInside,eastSeats} from '../src/eastAvenue.js'
 import {World} from '../src/world.js'
 
@@ -16,7 +17,7 @@ setPrinter((id,width,height)=>{
  return [0,0,1,1]
 })
 
-const hinges=[woodenDoor(corner(null)).sub(woodenWidth/2,0),phoDoor(phoFrame(null)).sub(phoW/2,0)]
+const hinges=[woodenDoor(corner(null)).sub(woodenWidth/2,0),phoDoor(phoFrame(null)).sub(phoW/2,0),entry415(at415(null)).sub(doorW/2,0)]
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
  let row=data.b.find(r=>r[0]===+id)
