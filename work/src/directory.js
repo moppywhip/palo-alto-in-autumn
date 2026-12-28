@@ -42,6 +42,8 @@ export const walkIns=[
  university('Bevri',335,227.53,-9.2,N),
  university('Khazana',339,240.75,-9.2,N),
  university('340 University Avenue',340,257,9.225,S,'Apple Palo Alto'),
+ university('Café Venetia',417,373.499,-10.072,N),
+ university('Enoteca Venetia',419,379.054,-10.072,N),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),
