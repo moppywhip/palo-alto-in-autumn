@@ -58,7 +58,7 @@ function stopPost(f,info,lv){
   blade(f.sub(0,0,pi/2),name,top-.456)
  }else if(stop)octagon(f,2.382,.424,.063,0xbb3027)
 }
-function head(q,lv,axis){
+export function head(q,lv,axis){
  const b=q.b
  q.box(0,0,.135,.453,1.16,.198,black,M.METAL)
  q.box(0,0,.033,.544,1.211,.045,0x353833,M.METAL)
@@ -103,7 +103,7 @@ function led(walk){
   }
  })
 }
-function pedestrian(q,lv,axis){
+export function pedestrian(q,lv,axis){
  if(!lv)return
  q.box(0,2.656,.231,.494,.516,.271,black,M.METAL)
  q.box(0,2.93,.287,.516,.038,.433,black,M.METAL)

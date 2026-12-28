@@ -4,7 +4,7 @@ import {specs,paint} from './motors.js'
 import {parkingBay} from './parking.js'
 import {sign,pic,textFit} from './atlas.js'
 import {campus,schoolPoint} from './schoolFrame.js'
-const white=0xe7e5d7,amber=0xd4a45a,fire=0xbd503e,deep=0x134b3e,metal=0x988e80
+const white=0xe7e5d7,fire=0xbd503e,deep=0x134b3e,metal=0x988e80
 function paintedHatch(q,w,d,color,pitch=.467){
  q.flat(0,.013,0,w,d,0x625f5c,M.ROAD)
  for(let x of [-w*.5,w*.5])q.flat(x,.015,0,.095,d,color,M.WHITELINE)
@@ -37,13 +37,9 @@ function campusMarks(b,_,l){
  zebra(32.87,39.536,-.033,16,4.465)
  zebra(-139.889,-31.635,-.194,11,3.155)
  zebra(-151.772,-27.73,.851,10,2.868)
- for(let i=0;i<5;i++){
-  const x=-163.729-5.61*i,z=-21.81-i*2.059
-  stripe(x,z,x-3.669,z-1.36,.101,amber)
- }
  if(!l)return
  const stop=pic('campus stop bar',304,215,(c,w,h)=>textFit(c,'STOP',w/2,h/2,w,h,'Narrow',787,'#f6edcb',4))
- for(let [x,z,a] of [[26.196,41.307,pi/2],[-178.727,-24.128,-1.227],[-10.134,32.126,-pi/2],[.261,31.044,pi/2]]){
+ for(let [x,z,a] of [[26.196,41.307,pi/2],[-10.134,32.126,-pi/2],[.261,31.044,pi/2]]){
   let t=q.sub(x,z,a)
   t.flat(0,.016,0,2.543,1.165,white,M.SIGN,stop)
   t.flat(0,.016,-1.144,3.579,.182,white,M0)

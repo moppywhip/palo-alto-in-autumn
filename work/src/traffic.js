@@ -4,6 +4,7 @@ import {liftActors,liftKeys} from './graduateLift.js'
 import {liftMesh} from './graduateCab.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
 import {circleY} from './stationCircle.js'
+import {embarcaderoLights} from './losTrancosPlan.js'
 import {palmLateral,driveAxis} from './palmDrive.js'
 import {medianDrift} from './almaBridge.js'
 import {player,playerModels} from './player.js'
@@ -298,6 +299,9 @@ function trafficLanes(world){
     margins[d]=(mark[3]||mark[2])+3.202
    }
    stops.push({t,d:cross[2]+6.4,signal,signs:b,margins,gates:state.get(jun)})
+  }
+  if(name==='Embarcadero Road')for(let [x,z,L,R]of embarcaderoLights){
+   stops.push({t:street.project(x,z)[0],d:9,signal:true,signs:[],margins:{1:L+3.202,[-1]:R+3.202},gates:{clear:0}})
   }
   if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,15.909,14.518]]){
    stops.push({t:street.project(x,z)[0],d:11,signal:true,signs:[],margins:{1:L,[-1]:R},gates:{clear:0}})

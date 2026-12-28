@@ -138,6 +138,9 @@ export function markings(b,r,lod,guides,intersections=[]){
  for(let k=0;k<pts.length-2;k+=2){
   const f=segment(b,...pts.slice(k,k+4)),len=f.len
   if(name==='El Camino Real'&&f.z> -158&&f.z<182)continue
+  // The two segments meeting Tower Drive have channelized approaches
+  // and the yellow school crossing. palySignal handles their markings.
+  if(name==='Embarcadero Road'&&(pts[k]===-377.7||pts[k+2]===-377.7))continue
   if(hw<4.1||name==='Alma Street'&&f.z>=-99&&f.z<=93)continue
   let u=name==='University Avenue'&&f.x>-90&&f.x<682
   if(paint===2||kind===3||(kind===2&&name==='Hamilton Avenue')){

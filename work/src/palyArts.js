@@ -1,6 +1,7 @@
 // Paly from Embarcadero. The municipal roof polygon spans the PAC,
 // its deep public loggia and an entire courtyard building. Author the
 // separate volumes below in the same coordinates as the surveyed tower.
+import {northArc,northRoof,northShell,northElevation,artsNorthWalls} from './palyEmbarcadero.js'
 import {queen} from './queen.js'
 import {pi,TAU,cos,sin,atan2,abs,hypot,min,max,tint,round,rng,M} from './palette.js'
 import {Frame,segment,unit} from './mesh.js'
@@ -23,10 +24,11 @@ const peristyle=Array.from({length:8},(_,i)=>{
  let a=-.789+.594*i/7
  return [-123.426+37.627*sin(a),-76.288+37.627*cos(a)]
 })
-const shell=[-101.758,-64.66,-101.94,-44.824,-111.21,-44.824,-111.342,-41.943,-120.02,-42.861,-124.393,-42.91,-129.25,-43.38,-133.98,-44.59,-138.48,-46.49,-142.65,-49.02,-146.4,-52.15,-149.64,-55.8,-152.31,-59.9,-153.38,-63.56,-129.54,-98.08,-100.47,-98.85,-100.161,-66.557]
+const shell=[-101.758,-64.66,-101.94,-44.824,-111.21,-44.824,-111.342,-41.943,-120.02,-42.861,-124.393,-42.91,...northShell,-100.47,-98.85,-100.161,-66.557]
 const planters=[[-93.882,-42.71,-84.19,-41.23],[-83.28,-44.02,-69.18,-42.407],[-96.924,-57.117,-93.73,-55.997],[-97.093,-42.423,-94.433,-41.283]]
 export function pacWalls(g){
  g.poly(schoolPoly(shell),.102)
+ artsNorthWalls(g)
  const q=loggia(null),t=end(null)
  for(let u of portals)g.rect(q,u,-.342,.818,.709,.063)
  for(let x of [-5.91,-2.811,2.811,5.919])g.rect(t,x,-.323,.667,.687,.069)
@@ -128,11 +130,12 @@ function lobby(q,w,h,l,pair,corner=0){
 
 
 function auditorium(b,l){
- const f=campus(b),q=hall(b)
+ const q=hall(b)
  // Fly loft 30.5 x 13.8. The tiled house sits below and in front.
  q.box(18.069,8.513,-35.831,30.548,17.011,13.647,stucco,M.STUCCO,31)
  pitched(q.sub(18.069,-35.831,-pi/2),13.647,30.548,17.014,21.368,l,clay,stucco,.189,.102)
- q.box(18.068,4.889,-16.249,27.441,9.674,25.581,stucco,M.STUCCO,31)
+ q.box(18.713,4.889,-16.249,26.151,9.674,25.581,stucco,M.STUCCO,31)
+ q.box(4.987,7.257,-16.25,1.281,4.953,25.584,stucco,M.STUCCO,31)
  pitched(q.sub(18.068,-16.249),27.441,25.581,9.715,14.823,l,clay,stucco,.411,.189)
  for(let k of [-1,1]){
   let t=q.sub(18.069+k*15.275,-35.831,-k*pi/2)
@@ -148,8 +151,8 @@ function auditorium(b,l){
   for(let j=-2;j<=2;j++)w.box(j*5.024,7.771,.109,.416,3.882,.238,trim,M.STUCCO)
  }
  // Curved glazed foyer forms an arc around the south end of the hall.
- let p=[-153.38,-63.56,-152.31,-59.9,-149.64,-55.8,-146.4,-52.15,-142.65,-49.02,-138.48,-46.49,-133.98,-44.59,-129.25,-43.38,-124.39,-42.9,-119.52,-43.13,-114.72,-44.1,-108.481,-47.281]
- b.poly([schoolPoly([...p,-102.24,-66.14,-101.671,-98.637,-129.49,-98.059])],6.127,0xc4b398,M.GRAVEL)
+ let p=[...northArc,-124.39,-42.9,-119.52,-43.13,-114.72,-44.1,-108.481,-47.281]
+ b.poly([schoolPoly([...p,-102.24,-66.14,-101.671,-97.182,...northRoof])],6.127,0xc4b398,M.GRAVEL)
  for(let i=0;i<p.length-2;i+=2){
   const t=segment(b,...schoolPoint(p[i],p[i+1]),...schoolPoint(p[i+2],p[i+3]))
   const w=t.len
@@ -168,23 +171,7 @@ function auditorium(b,l){
    t.box(-w*.342,3.419,.43,.261,.159,.219,bronze,M.METAL)
   }
  }
- const t=f.sub(-153.38,-63.56,-.965)
- t.box(20.79,3.183,-.047,41.782,6.374,.341,stucco,M.STUCCO,31)
- for(let i=1;i<9;i++){
-  let x=i*4.436
-  t.box(x,3.145,.086,.411,6.265,.254,pale,M.STUCCO)
-  if(i===4||i===8){
-   t.box(x-1.816,1.316,.193,2.662,2.355,.164,bronze,M.METAL)
-   for(let s of [-1,1])t.front(x-1.816+s*.63,1.27,.285,1.213,2.289,0x93745b,M.METAL)
-  }
- }
- let west=f.sub(-114.47,-98.397,pi)
- west.box(0,3.158,-.147,30.184,6.359,.391,stucco,M.STUCCO,31)
- west.box(0,6.369,.096,30.24,.164,.344,trim,M.STONE)
- for(let x of [-11.2,4.36,11.82]){
-  west.box(x,1.383,.042,1.471,2.559,.093,bronze,M.METAL)
-  west.box(x,2.737,.269,1.784,.131,.631,wood,M.METAL)
- }
+ northElevation(b,l)
 }
 function portico(b,l){
  const f=loggia(b),q=end(b)
@@ -324,4 +311,3 @@ export function performingArts(b,l){
  portico(b,l)
  trellis(b,l)
 }
-
