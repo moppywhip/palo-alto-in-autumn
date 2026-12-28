@@ -2,14 +2,22 @@
 const byId=id=>document.getElementById(id)
 const shots=[
  ['university','University Avenue',79],
- ['union','Local Union 271',71],
+ ['union','Local Union 271',59],
  ['lincoln','Lincoln Avenue',68],
  ['village','Town & Country Village',81],
+ ['boichik','Boichik Bagels',79],
  ['wildseed','Wildseed',66],
+ ['manresa','Manresa Bread',77],
  ['paly','Palo Alto High School',64],
  ['willow','Willow Place Bridge',75]
 ]
-let at=0,request=0
+const gallery=byId('gallery'),still=byId('still')
+let at=0,pending=0,request=0
+function fullView(){
+ still.src=shown.src
+ still.alt=shots[at][1]+' in Palo Alto in Autumn'
+ byId('place').textContent=shots[at][1]
+}
 let [shown,next]=document.querySelectorAll('.scene')
 const thin=matchMedia('(max-width:750px)')
 function align(scene,index){
@@ -18,40 +26,46 @@ function align(scene,index){
 thin.addEventListener('change',()=>align(shown,at))
 align(shown,0)
 async function show(delta){
- const id=++request,original=at
- at=(at+delta+shots.length)%shots.length
- const [file,label]=shots[at]
+ const id=++request
+ pending=(pending+delta+shots.length)%shots.length
+ const [file,label]=shots[pending]
  const preview=new Image()
- preview.src=file+'.webp'
+ preview.src=file+'.webp'+(file==='union'?'?v=43':'')
  try{await preview.decode()}catch(e){
-  if(request===id){at=original;byId('caption').textContent='Try again'}
+  if(request===id){
+   pending=at
+   byId(gallery.open?'place':'caption').textContent='Try again'
+  }
   return
  }
  if(id!==request)return
+ at=pending
  next.src=preview.src
  align(next,at)
  shown.classList.remove('front')
  next.classList.add('front')
  ;[shown,next]=[next,shown]
  byId('caption').textContent=label
- document.querySelector('.frame').firstChild.data='0'+(at+1)+' '
+ document.querySelector('.number').textContent=String(at+1).padStart(2,'0')
+ if(gallery.open)fullView()
 }
-byId('previous').onclick=()=>show(-1)
-byId('next').onclick=()=>show(1)
+byId('back').onclick=byId('previous').onclick=()=>show(-1)
+byId('forward').onclick=byId('next').onclick=()=>show(1)
 document.addEventListener('keydown',event=>{
- if(document.querySelector('dialog[open]')||event.altKey||event.metaKey||event.ctrlKey)return
+ if(document.querySelector('dialog[open]:not(#gallery)')||event.altKey||event.metaKey||event.ctrlKey)return
  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
   event.preventDefault()
   show(event.key==='ArrowRight'?1:-1)
  }
 })
 const film=byId('film'),video=film.querySelector('video')
-for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'credits',share:'sharing'})){
+for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'credits',share:'sharing',enlarge:'gallery'})){
  const trigger=byId(source),dialog=byId(target)
  if(typeof dialog.showModal!=='function')continue
  trigger.addEventListener('click',e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
+  if(dialog===gallery)fullView()
   dialog.showModal()
   dialog.scrollTop=0
   if(dialog===film)video.play().catch(()=>{})
