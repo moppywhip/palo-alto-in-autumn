@@ -44,7 +44,14 @@ assert(g.inside(-29.026,820.842))
 assert(g.inside(-12.631,821.891))
 assert(g.inside(-35.384,833.158))
 assert(g.occupied(-6.36,830.238,.149))
-for(let x of [7.817,7.997,8.195])open(x,796.95,x,867.77)
+// The Emerson walk must remain clear across the lot lines and
+// each new entrance must be reachable up to the foot of its stairs.
+for(let x of [7.817,7.997,8.195])open(x,765.621,x,867.77)
+for(let z of [768.899,769.189,769.491])open(7.957,z,17.947,z)
+for(let z of [787.179,787.52,787.841])open(7.949,z,17.553,z)
+for(let p of [[11.494,775.548],[19.986,769.198],[19.918,784.016],[20.359,787.734],[16.347,792.087],[31.952,771.092]])assert(g.inside(...p)||g.occupied(...p,.112),'Missing Emerson obstacle at '+p)
+let upperSashes=0
+
 for(let x of [7.783,7.993,8.217])open(x,867.74,x,888.838)
 for(let z of [870.142,870.462,870.798])open(7.858,z,32.816,z)
 for(let z of [874.527,874.774,875.032])open(7.833,z,14.918,z)
@@ -105,6 +112,16 @@ for(let [id,fn] of Object.entries(lincolnHomes)){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite),'Non-finite component at '+id)
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!mac)continue
+  if(id==='50531'&&level===2){
+   // Upper lights must project far enough through the tilted front
+   // of the cross gable. Its plane runs at 19 metres rise per metre.
+   for(let i=0;i<b.vi;i++){
+    let x=b.v[i*5],y=b.v[i*5+1],z=b.v[i*5+2]
+    if(y<4.2||z<769.9||z>772.4||x>22||b.n[i*4+3]!==23)continue
+    assert(x<21.102+(y-5.873)/19-.018,'Buried sash at '+[x,y,z])
+    upperSashes++
+   }
+  }
   assert(b.growth.length%9===0&&b.growth.every(Number.isFinite))
   for(let j=0;j<b.growth.length;j+=9){
    let [x,y,z,r,h,c,m]=b.growth.slice(j,j+7)
@@ -113,6 +130,7 @@ for(let [id,fn] of Object.entries(lincolnHomes)){
   }
  }
 }
+assert(upperSashes>=4)
 assert(notable>=35)
 assert.equal(places[10].id,'lincoln')
 walk.go(10)

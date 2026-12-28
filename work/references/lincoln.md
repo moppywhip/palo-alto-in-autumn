@@ -77,3 +77,11 @@ The [Palo Alto Stanford Heritage inventory](https://www.pastheritage.org/inv/inv
 The main roof fit across 9,975 building returns had a median absolute vertical error of 28 mm. That figure includes the dormer returns before adding the smaller roofs. The three dormer fits have median differences of 61 to 77 mm. The garage fit had a 30 mm median difference over 1,372 returns. Trees and occlusion increase the uncertainty at the edges. These figures describe the fits to roof returns only.
 
 The stair rise, hedge heights, front path and the opening through the plantings on Lincoln follow lower returns and aerial cues. The window pattern, colours, tapered supports, rails, garage joinery, lamps, garden plantings and porch swing are interpretations. The offset apron avoids the pole at the lane. The public sidewalk, approach walks and driveway are traversable. The private house is an exterior model.
+
+## 1027 and 1035 Emerson
+
+The [PAST description of 1027](https://www.pastheritage.org/inv/invE/Emerson1027.html) identifies elements of Queen Anne and Colonial Revival. [PAST at 1035](https://www.pastheritage.org/inv/invE/Emerson1035.html) calls out the pediments, diamond attic windows and fine eave moldings. The 2020 scan distinguishes the much shallower break above the long porch at 1027, the steep west gable, the rear addition and the individual pediments and recessed entry at 1035.
+
+The main roof fits give median absolute height differences of 40 mm over 2,180 returns at 1027 and 28 mm over 3,473 at 1035. These are comparisons against the same scan used to build each model. They say little about absolute accuracy or the lower roofs. In the area of the projecting pediments, for example, the medians rise to 159 and 174 mm, with much larger differences where several roof heights overlap in plan.
+
+No clear recent street photograph was available for either house. The county aerial and lower returns inform the walks, lawn boundaries and three garden rectangles interpreted as beds. The two paint schemes, shutters and glazing details, porch posts, exact planting, fences and many openings are estimates. Neither house has a modeled interior.
