@@ -50,6 +50,8 @@ export const walkIns=[
  university('Enoteca Venetia',419,379.054,-10.072,N),
  university('Taste',423,386.425,-9.737,N),
  university('Indoorra',432,399.257,9.85,S),
+ university('Mr. Sun Tea',436,408.581,10.264,S),
+ university('SomiSomi',440,412.728,9.917,S),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),

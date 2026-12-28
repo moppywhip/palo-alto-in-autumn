@@ -27,6 +27,8 @@ To find a shop, press **M**, then **Tab**. Type part of its name or address. For
 
 On University, search for **Peninsula Optical**, **Café Venetia**, **Enoteca Venetia** or **Taste**. These four doors are neighbours. Look up at the terra cotta above Taste and you can see the five relief panels. Walk around the corner on Kipling for the screened construction site and the service entrance on Lane 30.
 
+Across University, walk into **Indoorra** under the stepped gable. At **Mr. Sun Tea**, go past the tables to the boba machine under the menu board. Next door, follow the tiled counter at **SomiSomi** to the taiyaki irons. Look up from the sidewalk for the balcony beside the Varsity.
+
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
@@ -109,6 +111,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
+* [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.

@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {sunAt,entryTea,sunDoorW,somiAt,entrySomi,somiDoorW,sweetGuests} from '../src/university436Plan.js'
 import {at432,entry432,doorW as width432} from '../src/university432Plan.js'
 import {corner,phoFrame,woodenDoor,woodenWidth,phoDoor,phoW} from '../src/university403Plan.js'
 import {at423,doorway,entryW} from '../src/university423Plan.js'
@@ -22,7 +23,8 @@ setPrinter((id,width,height)=>{
 const northHinges=[woodenDoor(corner(null)).sub(woodenWidth/2,0),phoDoor(phoFrame(null)).sub(phoW/2,0),entry415(at415(null)).sub(doorW/2,0),
  ...[-1,1].map(s=>doorway(at423(null)).sub(s*entryW/2,0))]
 const southHinges=[-1,1].map(s=>entry432(at432()).sub(s*width432/2,0))
-const expected={51737:northHinges,59697:southHinges}
+const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(somiDoorW/2,0)]
+const expected={1015:sweetHinges,51737:northHinges,59697:southHinges}
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
  let row=data.b.find(r=>r[0]===+id)
@@ -93,5 +95,11 @@ eastSeats(q=>{
  assert([q.x,q.z,q.y,q.a].every(Number.isFinite))
  seated++
 },()=>{})
+sweetGuests((f,x,z,a,p)=>{
+ if(p===0||p===5)return
+ const q=f.sub(x,z)
+ assert(g.inside(q.x,q.z),'unguarded guest '+[q.x,q.z])
+ guests++
+})
 assert(seated>40&&guests>20)
 console.log(steps,'sidewalk steps,',seated,'seated visitors and',guests,'indoor standing guests')

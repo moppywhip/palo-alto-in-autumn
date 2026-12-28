@@ -1,14 +1,20 @@
 // The Varsity's two attached ranges. The separate theatre landmark owns
 // both towers, marquee, cloister, fountain and central passage.
 import {M,pi,TAU,abs,cos,sin,tint,max,rng,ceil,round} from './palette.js'
-import {sign,pic} from './atlas.js'
+import {sign} from './atlas.js'
 import {iron,silver,bronze,paper,shell,pane,tiles,course,shade,smallPrint,barnLamp,door} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {side,sides,ivory,openings,wall,vault,letters,balcony,ceilingLamp} from './eastMasonry.js'
+import {side,sides,ivory,openings,wall,letters,balcony,ceilingLamp} from './eastMasonry.js'
+import {teaCounter} from './mrSunCounter.js'
+import {loft436} from './mrSunLoft.js'
+import {somiCounter} from './somiKitchen.js'
+import {iceRoom} from './somiRoom.js'
+import {sunStreet} from './mrSunStreet.js'
+import {somiStreet} from './somiStreet.js'
 import {westService} from './varsityLoading.js'
 import {spectacles} from './eastWaverley.js'
 
-const cream=0xeee1c8,terracotta=0xa86441,dark=0x403932,brown=0x6b4027
+const cream=0xeee1c8,terracotta=0xa86441,dark=0x403932
 
 function halfTile(f,x,X,h,H,l){
  // The segment goes from (x,h) to (X,H) along the eave.
@@ -64,84 +70,6 @@ function ironJuliet(f,x,w,y,l){
   if(l===2)f.ring(u,y+.422,.379,.128,.092,.012,c,M.METAL,11,0,TAU)
  }
  for(let s of sides)f.ball(x+s*w/2,y+.884,.359,.056,c,M.METAL,.093,.057,5)
-}
-
-function bobaMark(){
- return pic('east-sun-436',108,104,(g,w,h)=>{
-  g.fillStyle='#d94831';g.beginPath();g.arc(54,52,51,0,TAU);g.fill()
-  g.fillStyle='#f1e4b4';g.beginPath();g.arc(54,52,43,0,TAU);g.fill()
-  g.fillStyle='#f5bf5e';g.beginPath();g.arc(54,52,33,0,TAU);g.fill()
-  g.fillStyle='#a3221f'
-  for(let s of sides){
-   g.beginPath();g.arc(54+s*12,52,5,0,TAU);g.fill()
-   g.fillRect(54+s*12-7,39,14,3)
-  }
-  g.strokeStyle='#a3221f';g.lineWidth=4
-  g.beginPath();g.arc(54,59,14,.11,pi-.11);g.stroke()
- })
-}
-
-// Mr. Sun sits beneath a separate gable and an unusually deep arch.
-function tea(f,l,w){
- wall(f,0,w,3.236,7.078,cream)
- wall(f,0,1.159,0,3.236,cream)
- wall(f,w-1.159,w,0,3.236,cream)
- const q=vault(f,l,w/2,w-2.318,.163,1.269,1.874,3.236,.728,cream,M.STUCCO,0xd6c4a5,.098)
- gable(f,w,7.073,8.158,cream,l)
- casement(f,w/2,3.879,6.017,1.376,0x5a4230,l,true)
- ironJuliet(f,w/2,2.174,3.908,l)
- f.box(w/2,3.43,.093,2.738,.359,.188,0x412c2b,M.METAL)
- sign(f,w/2+.185,3.43,.207,2.028,.302,'Mr. Sun',paper,'Sans',756,-1,true,true)
- sign(f,w/2-1.063,3.43,.21,.297,.301,bobaMark())
- if(!l){q.front(0,1.693,0,w-2.282,3.098,0x4e3933,M.GLASS);return}
- room(f.sub(w/2,0),w-.571,3.313,4.961,0xcca373,0x8d694d,0xe1d4c7)
- entry(q,-.556,0,1.029,2.972,0x594333,l,436,false)
- glazing(q,.667,1.408,.626,3.051,1,dark,l)
- for(let s of sides)q.front(s*1.641,1.634,-.02,.741,2.967,dark,M.PLANK)
- q.box(.717,.396,-.011,1.585,.479,.261,0x997151,M.PLANK)
- smallPrint(q,.535,.082,.712,.909,1.611,'BOBA',dark,[0xf5c46d,0x672e20],l)
- counter(q.sub(.51,-1.355),1.927,1.194,.691,0xae7641,0xf3e8ce)
- tablet(q,-.031,-1.317,1.191,l)
- for(let x of [-1.047,.041,1.065])ceilingLamp(q,x,3.119,-1.681,.288,.552)
- for(let i=0;i<5;i++){
-  let u=.399+i*.178
-  q.pole(u,-1.147,1.198,.168,.041,[0xcb7330,0x7a4a27,0x8eae64,0xcbb18d,0x854737][i],M.STONE,.055,8)
-  q.pole(u,-1.147,1.372,.019,.063,paper,M.STUCCO,.057,8)
-  q.pole(u,-1.147,1.391,.078,.008,0xc7231d,M.STUCCO,.008,5)
- }
-}
-
-function iceCream(f,l,w){
- const [q]=openings(f,w,0,6.339,0xf3e7c9,M.STUCCO,[[.849,w-.85,.154,2.789,.361]])
- eaves(f,l,w/2,w,6.312)
- wall(f,.356,w-.352,3.497,5.738,0xe4cc9e,M.STUCCO,.031)
- f.box(w/2,5.623,.121,w-.638,.216,.324,brown,M.PLANK)
- casement(f,w/2-.58,3.814,5.542,1.024,brown,l)
- casement(f,w/2+.58,3.814,5.542,1.024,brown,l)
- for(let s of sides)f.box(w/2+s*1.393,4.566,.102,.161,2.139,.347,brown,M.PLANK)
- f.box(w/2,4.19,.284,2.977,.089,.145,brown,M.PLANK)
- for(let j=-6;j<=6;j++)f.box(w/2+j*.206,3.922,.248,.071,.554,.072,brown,M.PLANK)
- for(let j=-3;j<=3;j++)f.box(w/2+j*.415,3.543,.224,.159,.214,.465,brown,M.PLANK)
- letters(f,w/2,3.139,.041,2.55,.439,'SOMISOMI',0xf6bd3e,'Sans',840,-4)
- if(!l){q.front(0,1.47,0,q.w,2.719,0x4a3933,M.GLASS);return}
- room(f.sub(w/2,0),w-.374,2.873,4.878,0xe7dcae,0x969284,0xeddfc7)
- entry(q,.579,.018,1.049,2.78,dark,l,440,false)
- glazing(q,-.751,1.583,.336,2.79,1,dark,l)
- glazing(q,1.38,.491,.316,2.795,1,dark,l)
- counter(q.sub(-.189,-2.242),2.457,1.208,.726,0xffc346,0xf1e4c7)
- tablet(q,.557,-2.274,1.205,l)
- for(let i=0;i<2;i++){
-  const u=-.845+i*.811
-  q.box(u,1.702,-3.864,.762,1.087,.726,silver,M.METAL)
-  q.front(u,1.941,-3.49,.691,.277,iron)
-  for(let j=-1;j<=1;j++){
-   q.box(u+.145*j,1.692,-3.461,.063,.346,.131,iron,M.METAL)
-   q.ball(u+.145*j,1.852,-3.398,.049,0x32332e,M.METAL,.046,.042,6)
-  }
-  q.box(u,1.372,-3.49,.654,.032,.397,iron,M.METAL)
- }
- smallPrint(q,-1.037,.072,.576,.756,1.429,'TAIYAKI',dark,[0xffd764,0x422418],l)
- tracklights(q,0,-.931,2.72,2.518,3,l)
 }
 
 function pointed(f,l,u){
@@ -242,8 +170,12 @@ export function westWing(b,r,l){
  // LiDAR roof breaks and the corner of 428 University set these joins.
  valley(f,l,3.821)
  restaurants(f.sub(3.821,0),8.449,l)
- iceCream(f.sub(12.27,0),l,5.127)
- tea(f.sub(17.397,0),l,6.245)
+ somiStreet(b,l,eaves)
+ sunStreet(b,l,gable)
+ iceRoom(b,l)
+ somiCounter(b,l)
+ loft436(b,l)
+ teaCounter(b,l)
 }
 
 // 460–476. The little arched course crosses the middle range, flanked
