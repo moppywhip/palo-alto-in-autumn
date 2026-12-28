@@ -50,6 +50,31 @@ function salad(f,l){
  pickle(g.sub(-9,-8,.426,8),l)
  pickle(g.sub(9,12,.845,14),l)
 }
+// Thin ribbons of caramelized onion curl over the Gruyère and under
+// the rocket. Loose ends drape down over the patty on the serving side.
+function onions(f,l){
+ const r=rng(1317)
+ for(let j=0;j<13;j++){
+  const start=j*2.39996,arc=r.b(.746,1.613)
+  const edge=r.b(55,61),y=r.b(48.81,52.116)
+  const c=r.pick([0xab5422,0xde8c3d,0xb65b24,0xbc662b,0x86411c])
+  const width=r.b(1.847,3.747),roll=r.b(-1.386,1.262)
+  surface(f,l===2?8:4,l===2?24:l?12:6,(u,v)=>{
+   const a=start+arc*v
+   const channel=sin(8.273*v+start)*1.866
+   const outside=smooth(.216,.914,v)
+   const path=edge-13.772+16.429*outside+channel
+   const sag=10.136*smooth(.703,1,v)
+   const twist=channel*.37+roll+.652*v
+   const thin=.304+.696*smooth(0,.142,v)*smooth(1,.841,v)
+   const w=width*thin*cos(TAU*u),d=1.517*thin*sin(TAU*u)
+   const x=path+w*cos(twist)-d*sin(twist)
+   const h=y+d*cos(twist)+w*sin(twist)+1.636*cos(a*5)-sag
+   const toast=.936+.145*cos(a*3.235)+.236*sin(TAU*u)
+   return [x*cos(a),h,x*sin(a),tint(c,toast),.741+.242*outside]
+  },gloss,true,true)
+ }
+}
 function bun(f,R,l){
  // The light seam and darker crown follow the same uneven outline.
  const n=l===2?68:l?37:16
@@ -74,6 +99,7 @@ function bun(f,R,l){
   const a=TAU*(j+.112)/7
   crag(f,60.3*cos(a),40.6,60.3*sin(a),4.4,3.56+j%3*1.48,5.4,0xf1b343,1,gloss,.088)
  }
+ onions(f,l)
  const greens=[0x4d7b20,0x70911e,0x4e6819,0x76972d,0x38621e,0x2e5914]
  for(let j=0;j<(l===2?39:21);j++){
   const g=f.sub(0,0,j*2.4,49+j%6*1.91)

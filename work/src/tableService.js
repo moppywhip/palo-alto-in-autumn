@@ -8,7 +8,7 @@ import {shoulders} from './person.js'
 // Two patio covers are reached from behind the chairs. The bar and
 // window tables have space to serve across the end of the tabletop.
 const run={
- '271-bar':[1,.171,-.958,-1.537,0,.647,-1.542],
+ '271-bar':[1,.171,-.936,-1.537,0,.647,-1.542],
  '271-window':[-1,.714,.407,.432,pi/2,.791,.527],
  '271-curb':[1,.789,.101,.094,0,.742,.087],
  shibori:[1,.626,.174,.478,pi/2,.822,.163],
@@ -32,8 +32,11 @@ export function handoff(q,b){
  const stride=1.064
  const stop=smooth(.018,1.123,t)
  const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.812,2.423,t))
- const release=smooth(1.527,1.715,t),out=smooth(1.868,2.58,t)
- const bar=!!q.table.bar
+ const release=smooth(1.527,1.715,t),bar=!!q.table.bar
+ // At the tall counter, clear the steel drip tray before the hand
+ // rotates and drops. The elbow swings out over the work top.
+ const out=bar?smooth(1.73,2.422,t):smooth(1.868,2.58,t)
+ const drop=bar?smooth(2.266,2.786,t):out
  const shoulder=bar?turn:mix(path,turn,smooth(.421,1.161,t)*(1-smooth(2.067,2.769,t)))
  const v=(s>0?pi:0)+s*shoulder
  const ax=x+cos(path)*distance,az=z+sin(path)*distance
@@ -59,11 +62,11 @@ export function handoff(q,b){
  const handHeight=f.y-q.base+lift+(b.item===3?.055:-.036)
  const wrist=[
   mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
-  mix(max(f.y-q.base+.046,handHeight)+.016*release,.984,out)/scale,
+  mix(max(f.y-q.base+.046,handHeight)+.016*release+(bar?.047*out:0),.984,drop)/scale,
   s*mix(dz*cos(shoulder)-dx*sin(shoulder),.232,out)/scale
  ]
  const swing=min(1,smooth(.001,.323,distance)*smooth(.017,.28,length-distance))
- const joint={d:s,wrist,bend,open:out,turn:s*(shoulder-alpha)}
+ const joint={d:s,wrist,bend:bar?.57*bend:bend,open:bar?smooth(2.04,2.563,t):out,turn:s*(shoulder-alpha),over:bar?smooth(.222,1.251,t)*(1-smooth(1.932,2.582,t)):0}
  return {position,root,yaw:f.a+v,scale,k,joint,cycle:-distance/stride,swing,stride,
   fade:smooth(0,.178,t)*(1-smooth(2.95,awayAt,t))}
 }

@@ -487,6 +487,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   if(knead||mixing||sit||receipt&&d>0||serving){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
+   if(serving&&tray.over>0){
+    // The elbow can swivel around the shoulder-to-wrist line without
+    // changing either bone length. Project a sideways pole onto its
+    // perpendicular plane when reaching over the high bar.
+    const dx=wristX-X,dy=wristY-Y,dz=wristZ-Z
+    const l2=dx*dx+dy*dy+dz*dz
+    const t=(.289**2-.27**2+l2)/(.00000001+2*l2)
+    const a=tray.over*1.512,b=-cos(a),c=d*sin(a)
+    const proj=(dy*b+dz*c)/max(l2,.00001)
+    const u=-dx*proj,v=b-dy*proj,w=c-dz*proj
+    const r=Math.sqrt(max(0,.289**2-l2*t*t))/max(.0001,hypot(u,v,w))
+    elbowZ=mix(elbowZ,Z+dz*t+w*r,smooth(.016,.564,tray.over))
+   }
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
    let first=.289*cos(spread),second=.27*cos(roll)
