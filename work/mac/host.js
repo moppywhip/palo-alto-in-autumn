@@ -22,7 +22,6 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  let raw=null
  if(baking){
   prepareWorld(data)
-  data.treeWalls=clearancePlanes(data)
   raw=JSON.stringify(data)
   data.pedestrianPaths=[]
  }else if(compiled)data.pedestrianPaths=input[1]
@@ -32,14 +31,18 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
- const limits=data.treeWalls||clearancePlanes(data)
+ // Grounds and storefront plans can move or remove trees after the
+ // base survey is saved. Store clearances with that final order, like
+ // the pedestrian paths, and recompute for older two-part surveys.
+ const cached=compiled&&input[2]
+ const limits=cached&&cached.length===data.t.length?cached:clearancePlanes(data)
  const trees=data.t.map((t,i)=>{
   const row=plant(t,world.nav.height(t[0],t[1]))
   if(limits[i])row.push(...limits[i])
   return row
  })
  const obj={
-  surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+']'},
+  surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+','+JSON.stringify(limits)+']'},
   info(){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },

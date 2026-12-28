@@ -4,6 +4,7 @@ import {Batch} from '../src/mesh.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
+import {roomAt,rooms} from '../src/rooms.js'
 import {araki201,shops201,at201} from '../src/university201.js'
 
 const {sin,cos,abs,hypot,min,max}=Math
@@ -30,7 +31,9 @@ for(let i=0;i<96;i++)for(let j=0;j<76;j++){
  let x=9.194+i*.159,z=-11.454-j*.159,n=at201(x,z)
  if(n<0||g.inside(x,z)||g.occupied(x,z,.287))continue
  assert.equal(g.floor({x,z}),.162)
- const exit=walk.planner.fromStore([x,z],n+5)
+ const room=roomAt(x,z)
+ assert.equal(rooms[room]?.name,shops201[n])
+ const exit=walk.planner.fromStore([x,z],room)
  if(!exit){failed.push([n,x,z]);continue}
  let p={x,z}
  for(let [X,Z] of exit.slice(1)){
@@ -65,4 +68,3 @@ for(let [x,z] of [[10.692,-15.672],[10.786,-20.14],[11.24,-12.68],[17.775,-13.23
 assert.equal(failed.length,0)
 assert.equal(out.size,0)
 assert(closest>.24)
-

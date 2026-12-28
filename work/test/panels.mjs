@@ -16,7 +16,7 @@ for(let z of [-113,0,853.125,1416.31])for(let i=0;i<61;i++){
  f.front(0,2,0,5,2,0x342315,M.PLANK)
  f.front(0,2,0,6,2,0xffffff,M.STUCCO)
  f.front(0,2,0,1,.667,0xeedddb,M.GLASS)
- f.front(0,2,0,2,.814,0xefddec,M.SIGN)
+ f.front(0,2,0,2,.814,0xefddec,M.SIGN,[.133,.217,.226,.253])
  f.front(4,2,0,2,2,0x23cc11,M.STUCCO)
  f.front(0,4,0,6,2,0x772222,M.BRICK)
  f.front(0,2,.01,4,1.5,0xdddddd,M.METAL)

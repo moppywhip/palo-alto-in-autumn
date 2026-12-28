@@ -9,7 +9,12 @@ const saved=author.surveyed()
 const live=globalThis.makeScene(data,'{}',true)
 const staged=globalThis.makeScene(saved,'{}',true,true)
 const info=JSON.parse(live.info())
+const [survey,paths,clearances]=JSON.parse(saved)
+assert.equal(clearances.length,info.trees.length)
+assert.equal(author.info()===live.info(),true,'district compiler must use the final order of trees')
 assert.equal(staged.info()===live.info(),true,'different scene metadata')
+const prior=globalThis.makeScene(JSON.stringify([survey,paths]),'{}',true,true)
+assert.equal(prior.info()===live.info(),true,'older archives must recompute tree clearance')
 const compare=(u,v,n,label)=>{
  assert.equal(u.subarray(0,n).byteLength,v.subarray(0,n).byteLength)
  if(!Buffer.from(u.buffer,u.byteOffset,n*u.BYTES_PER_ELEMENT).equals(Buffer.from(v.buffer,v.byteOffset,n*v.BYTES_PER_ELEMENT))){
