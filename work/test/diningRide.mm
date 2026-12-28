@@ -6,7 +6,7 @@ int main(int argc,char** argv){@autoreleasepool{try{
  City city(dev,@"build/ready");
  NSArray *seats=parseJSON(readFile(@"build",@"seats.json"));
  const float dt=1.f/60.f;
- int passed=0,issues=0,frames=0,turns=0,portraits=0;
+ int passed=0,issues=0,frames=0,turns=0,portraits=0,nearby=0;
  float peak=0,turnPeak=0,visibility=1;
  for(NSArray* q in seats){@autoreleasepool{
   const char* name=[q[0] UTF8String];
@@ -52,6 +52,17 @@ int main(int argc,char** argv){@autoreleasepool{try{
      float visible=0;
      for(auto& actor:city.traffic)if(actor.kind==5&&actor.key==64)visible=actor.data[1];
      minVisible=std::min(minVisible,visible);
+     // Each time we return to the composed view after the handoff,
+     // check the other guests in the actual room, not just the player.
+     if(order==2&&j%60==0)for(const auto& actor:city.traffic){
+      if(actor.kind!=5||actor.key==64||actor.data[0]==0)continue;
+      if(hypotf(actor.x-x,actor.z-z)>3.26f)continue;
+      nearby++;
+      if(actor.data[1]<.999f){
+       printf("%s fov%.0f step%d %.3f at %.3f %.3f from %.3f %.3f %.3f\n",name,fov,j,actor.data[1],actor.x,actor.z,eye.x,eye.y,eye.z);
+       issues++;
+      }
+     }
     }
     frames++;
    }}
@@ -78,7 +89,7 @@ int main(int argc,char** argv){@autoreleasepool{try{
   }}
   fflush(stdout);
  }}
- printf("%d seated zooms. ",portraits);
+ printf("%d nearby guests. %d seated zooms. ",nearby,portraits);
  printf("%d portraits, %d full turns, %d frames. Peak %.4fm / %.4fm. Portrait visibility %.3f. %d issues\n",passed,turns,frames,peak,turnPeak,visibility,issues);
  return issues||!passed;
 }catch(std::exception& e){fprintf(stderr,"%s\n",e.what());return 2;}}}

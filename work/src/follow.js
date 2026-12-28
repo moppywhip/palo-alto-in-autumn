@@ -2,6 +2,7 @@
 // target, retracts before clipping a barrier and eases back into free air.
 // Actors, directions, Street View and the map stay tied to the walker.
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
+import {clearPortrait} from './diningSight.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
@@ -363,7 +364,7 @@ export class Follow{
   // and fade the skin only over the short obstructed part of the walk.
   const lens=this.camera,rx=lens.x-p.x,rz=lens.z-p.z,r2=rx*rx+rz*rz
   const data=scene.stream
-  if(r2>.186)for(let i=0;i<16*scene.count;i+=16){
+  if(!rest?.table&&r2>.186)for(let i=0;i<16*scene.count;i+=16){
    if(data[i+7]!==5||i===scene.attendant*16)continue
    const x=data[i+1]-p.x,z=data[i+3]-p.z
    if(x*x+z*z>r2+5)continue
@@ -383,6 +384,7 @@ export class Follow{
         head:rest?.57*sin(head):clamp(head,-.83,.83)*.433*this.motion,pitch:p.b},
        rest?{foot:rest.table?.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
+  if(rest?.table)clearPortrait(scene,lens,rest,w.service,start)
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)
   c.joints.set(old?this.cache:now,start+Stride)
