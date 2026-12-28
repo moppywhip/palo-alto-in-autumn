@@ -310,6 +310,10 @@ struct City{
       ray.cap(foot+float3{0,shrub.h*.745f,0},ray.r+std::min(shrub.h*.221f,shrub.r*.704f));
       continue;
      }
+     if(shrub.model>=12){
+      ray.hedge({shrub.x,shrub.y,shrub.z},shrub.r,shrub.h,shrub.a);
+      continue;
+     }
      float3 p={shrub.x,shrub.y+shrub.h*.472f,shrub.z};
      if(length_squared(p-origin)<sq(shrub.r+shrub.h+ray.best))
       ray.cap(p,ray.r+std::min(shrub.h*.411f,shrub.r*.752f));

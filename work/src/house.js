@@ -139,6 +139,8 @@ function landmarkHouse(b,level,nav){
  const cedar=0x9c6341,green=0x315c4c,edge=0x48725f,putty=0xe9dec0,roof=0x5d4940
  if(nav){
   nav.rect(f,1.51,1.042,7.63,2.096)
+  // The green window box stands out from the wall at shoulder level.
+  nav.rect(f,-3.599,.188,2.883,.455,.105)
   nav.rect(f,-4.26,4.78,.839,.474)
   return
  }

@@ -17,6 +17,8 @@ export class Follow{
   const p=this.w.p
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
+  this.tuck=this.tuckRate=this.interior=0
+  this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a
   this.ground=this.w.g.floor(p)
   Object.assign(this.camera,p)
  }
@@ -24,6 +26,12 @@ export class Follow{
   const w=this.w,p=w.p
   const x=p.x-this.lastX,z=p.z-this.lastZ,ds=hypot(x,z)
   this.lastX=p.x;this.lastZ=p.z
+  // While following a route the motor supplies positions directly.
+  // Estimate the velocity for short visibility predictions.
+  const h=max(dt,.001)
+  this.ux=approach(this.ux,x/h,31,dt);this.uz=approach(this.uz,z/h,31,dt)
+  this.omega=approach(this.omega,clamp(delta(p.a-this.azimuth)/h,-1.8,1.8),31,dt)
+  this.azimuth=p.a
   const oldYaw=this.yaw
   if(ds>.001){
    const a=atan2(z,x)
@@ -42,6 +50,31 @@ export class Follow{
   this.tread+=ds/(w.bike?4.93:this.stride)
   this.distance+=ds
   this.ground=w.g.floor(p)
+ }
+ adjustArm(dt,limit,desired,rail){
+  // The belt can skim furniture for a few frames while the walker is
+  // turning around it. Wait for a steady forecast before reacting.
+  this.lowTime=rail<desired?min(.17,this.lowTime+dt):0
+  if(this.lowTime>.052)desired=min(desired,rail)
+  // Briefly retain the nearest predicted obstruction between probes.
+  if(desired<limit-.072&&(this.held<=0||desired<this.lastHit)){
+   this.lastHit=desired;this.held=.087
+  }
+  if(this.held>0){
+   desired=min(desired,this.lastHit)
+   this.held-=dt
+  }
+  // Critically damped approach for predicted contacts. The final clamp
+  // gives the current geometry priority over every smoothing term.
+  if(desired<this.arm){
+   const rate=21,u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
+   this.arm=desired+(u+v*dt)*e
+   this.reel=(this.reel-v*dt*rate)*e
+  }else{
+   this.reel=0;this.arm=approach(this.arm,desired,4.638,dt)
+  }
+  if(this.arm>=limit)this.reel=0
+  this.arm=clamp(this.arm,0,limit)
  }
  solve(dt,enabled){
   this.motionStep(dt)
@@ -63,9 +96,14 @@ export class Follow{
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
   const cover=underEaves(p.x,p.z)||underFlats(p.x,p.z)
-  const base=rest?3.136:(packed?2.802:mix(ride?4.485:3.791,ride?3.175:2.802,cover))+min(.325,this.speed*.051)
-  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),rest?2.51:packed?2.56:mix(3.317,2.56,cover),5.036)
-  const slide=packed?.184:mix(ride?.289:.364,.184,cover)
+  // Carry the lens across a threshold before settling into the tighter
+  // framing indoors. Door posts and ceilings still limit the actual arm.
+  this.interior=this.fresh||rest?+packed:approach(this.interior,+packed,11.6,dt)
+  const inset=smooth(0,1,this.interior)
+  const narrow=mix(cover,1,inset)
+  const base=rest?3.136:mix(mix(ride?4.485:3.791,ride?3.175:2.802,cover),2.802,inset)+min(.325,this.speed*.051)
+  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),rest?2.51:mix(3.317,2.56,narrow),5.036)
+  const slide=mix(ride?.289:.364,.184,narrow)
   const pivot=rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
@@ -89,7 +127,25 @@ export class Follow{
   }
   const heading=p.a+(rest?.orbit||0)
   const ca=cos(heading),sa=sin(heading)
-  const dx=ca*dir-sa*slide,dz=sa*dir+ca*slide
+  // A thin post just outside the walker's path can catch the
+  // shoulder-offset camera from the side. Test a wider shoulder first.
+  // Ease towards the spine only when that line is actually clear.
+  let tuck=0
+  if(!rest&&!packed&&cover<.3&&typeof globalThis.cameraLimit==='function'&&(this.speed>.174||this.tuck>.001)){
+   const cast=side=>globalThis.cameraLimit(p.x,anchor,p.z,ca*dir-sa*side,dy,sa*dir+ca*side)
+   const outside=cast(slide+.33)
+   // A post can have left the outer ray but still cross the normal
+   // shoulder. Finish passing it before letting the camera drift back.
+   const hold=this.tuck>.02&&outside>=0&&cast(slide)<.998
+   if(outside>=0&&(hold||outside<.995)&&cast(0)>.997)tuck=hold?1:smooth(.002,.232,1-outside)
+  }
+  if(this.fresh||rest)this.tuck=this.tuckRate=0
+  const gain=tuck>this.tuck?9.5:5.9
+  const error=this.tuck-tuck,v=this.tuckRate+gain*error,e=Math.exp(-gain*dt)
+  this.tuck=clamp(tuck+(error+v*dt)*e)
+  this.tuckRate=(this.tuckRate-v*dt*gain)*e
+  const live=slide*(1-this.tuck)
+  const dx=ca*dir-sa*live,dz=sa*dir+ca*live
   const reach=hypot(dx,dy,dz)
   const lower=!!p.cut||!!p.below
   // Sweep a small ball rather than testing only where the eye would end
@@ -110,11 +166,13 @@ export class Follow{
   let limit=solid>=0?solid*reach:reach,n=Math.ceil(reach/.116)
   // A ray through the shoulders can clear a picket fence while the
   // lower half of the player disappears. Track the line from the belt
-  // towards the same lens, and leave space to turn near short railings.
+  // to the lens. Ease forward over low furniture while the shoulder
+  // sweep continues to protect the near plane.
+  let soft=limit
   if(solid>=0&&limit>1.72&&!packed&&!rest){
    const drop=ride?.47:.681
    const low=globalThis.cameraLimit(p.x,anchor-drop,p.z,dx,dy+drop,dz)
-   if(low>=0&&low<solid)limit=min(limit,max(1.67,low*reach))
+   if(low>=0&&low<solid)soft=min(limit,max(1.67,low*reach))
   }
   if(solid<0)for(let i=1;i<=n;i++){
    if(safe(i/n))continue
@@ -125,10 +183,38 @@ export class Follow{
    }
    limit=reach*lo;break
   }
-  if(this.fresh||this.preparing&&solid>=0)this.arm=limit
+  if(this.fresh||this.preparing&&solid>=0){
+   this.arm=limit;this.held=this.lowTime=this.reel=0
+  }
   this.preparing=solid<0
   this.fresh=false
-  this.arm=min(limit,approach(this.arm,limit,4.638,dt))
+  // While moving, try the likely future line of sight. Start bringing
+  // the lens forward before a post passes through the camera arm.
+  let desired=min(limit,soft),rail=limit
+  if(solid>=0&&!rest&&!p.terrace&&(this.speed>.15||abs(this.omega)>.04)&&limit>.5){
+   const h=clamp(1.87/max(.1,this.speed),.16,.222)/2
+   // Step a copy through the same walls as the walker. Projecting a
+   // straight line through a wall pulls the camera into closed rooms.
+   const eye={x:p.x,z:p.z,below:p.below,cut:p.cut}
+   const side=slide*(1-max(this.tuck,tuck))
+   const u=w.guiding?this.ux:w.dx,v=w.guiding?this.uz:w.dz
+   for(let i=1;i<=2;i++){
+    const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
+    nav.move(eye,(C*u-S*v)*h,(S*u+C*v)*h)
+    const {x,z}=eye
+    const a=p.a+this.omega*i*h,c=cos(a),s=sin(a)
+    const X=c*dir-s*side,Z=s*dir+c*side
+    const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
+    const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
+    if(hit>=0&&hit<.982)desired=min(desired,max(.325,hit*reach))
+    if(hit>=0&&!packed&&desired>1.72){
+     const drop=ride?.47:.681
+     const low=globalThis.cameraLimit(x,y-drop,z,X,dy+drop,Z)
+     if(low>=0)rail=min(rail,max(1.67,low*reach))
+    }
+   }
+  }
+  this.adjustArm(dt,limit,desired,rail)
   const f=this.arm/reach
   const free=smooth(.424,2.112,this.arm)
   const y=mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
@@ -144,7 +230,7 @@ export class Follow{
   const actual=atan2(-dy,max(.018,-dir))
   cam.a=heading
   cam.b=clamp(mix(p.b,actual+.065+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm)),free),-1.43,1.43)
-  cam.fov=p.fov+(packed?3.5:3.5*cover)+3.83*(1-smooth(1.862,3.712,this.arm))
+  cam.fov=p.fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,this.arm))
   this.key=ride?65:64
   return cam
  }

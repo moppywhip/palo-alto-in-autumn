@@ -20,6 +20,19 @@ int main(int argc,char** argv){
   Sweep clear(float3{0,1.4f,0},float3{4,.315f,0},.16f);
   clear.face(a,b,c);
   require(clear.best==clear.length,"Retracted over low furniture");
+  // The hedge along Lincoln is sheared in sections, including a run
+  // oblique to the sidewalk. Its clipped face leaves room to ride by.
+  for(float angle:{0.f,-.347f,1.571f,2.943f}){
+   float c=cosf(angle),s=sinf(angle);
+   auto world=[&](float x,float z){return float3{c*x+s*z,0,c*z-s*x};};
+   auto origin=float3{0,1.54f,0};
+   Sweep along(origin+world(-2,.779f),world(4,0));
+   along.hedge({},1.166f,2.713f,angle);
+   require(along.best==along.length,"Camera caught the side of the hedge");
+   Sweep through(origin+world(0,2),world(0,-4));
+   through.hedge({},1.166f,2.713f,angle);
+   require(fabsf(through.best-(2-.443f*1.166f-through.r))<.0001f,"Lens passed through hedge");
+  }
   // The 1.17 m luggage shop entry lets the following lens cross the
   // open leaf while clearing the frame. Aim across the swept part of
   // each door where the closed-pane bounding box is out of the ray.
@@ -92,6 +105,32 @@ int main(int argc,char** argv){
   printf("Guide %d, under 1.1 m %d, inset %d, mean tick %.3f ms in %.1f s\n",count-old,retracted-r,clipped-was,1000*sweep/count,seconds()-start);
   require(city.arrival==8,"Did not arrive");
   require(clipped==0,"Lens may cross obstruction");
+  // Walk through the approach to the marquee as filmed, including a
+  // half-metre band of parallel paths. A hard contact with the green
+  // lamp once moved the camera by 1.4 metres in just one frame.
+  float worst=0;
+  for(int rate:{24,30,60,120})for(float z:{-9.673f,-9.585f,-9.321f,-9.233f}){@autoreleasepool{
+   city.view(33.018f,z,.098f,.231f);
+   city.p.fov=59;
+   city.load(65,3,true);
+   float h=1.f/rate;
+   for(int j=0;j<16;j++)city.tick(h,0,0,0,0,18);
+   float3 last=city.lens().pos();
+   auto eased=[](float t){return t*t*(3-2*t);};
+   for(int j=0;j<5*rate;j++){@autoreleasepool{
+    float turn=eased((j+1)*h*.2f)-eased(j*h*.2f);
+    city.tick(h,0,1,-.123f*turn,.025f*turn,18);
+    auto eye=city.lens().pos(),anchor=city.p.pos()-float3{0,.264f,0};
+    auto advance=length(eye-last)*rate;
+    worst=std::max(worst,advance);
+    require(advance<3.21f,"A frame jumped on the theatre walk");
+    require(length(eye-anchor)>3.72f,"A shoulder caught a post");
+    require(city.clearance(anchor,eye-anchor)>.995f,"Theatre walk crosses a barrier");
+    last=eye;
+   }}
+   require(city.p.x>42.9f,"Theatre test did not reach the lamp");
+  }}
+  printf("Marquee walk across four frame rates, peak camera speed %.3f m/s\n",worst);
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}}
 }

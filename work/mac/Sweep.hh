@@ -9,6 +9,31 @@ struct Sweep{
   ray=delta/std::max(length,1e-8f);lo=simd::min(a,a+delta)-r;hi=simd::max(a,a+delta)+r;
  }
  bool excludes(float3 a,float3 b)const{return simd::any(a>hi)||simd::any(b<lo);}
+ // Sheared hedges have a long axis, two flat sides and a level crown.
+ // Intersect in the plant's own frame, using the inverse of turn() in
+ // autumn.metal. The expansion allows for the lens on all six faces.
+ void hedge(float3 foot,float scale,float height,float angle){
+  float3 middle=foot+float3{0,.516f*height,0};
+  if(length_squared(start-middle)>sq(best+scale+height))return;
+  const float c=cosf(angle),s=sinf(angle);
+  auto local=[&](float3 d){return float3{c*d.x-s*d.z,d.y,s*d.x+c*d.z};};
+  float3 p=local(start-middle),v=local(ray);
+  float3 halfSize=float3{.566f*scale,.456f*height,.443f*scale}+r;
+  float enter=-1.f,exit=best;
+  int closest=0;
+  for(int k=0;k<3;k++){
+   if(fabsf(p[k])-halfSize[k]>fabsf(p[closest])-halfSize[closest])closest=k;
+   if(fabsf(v[k])<1e-7f){
+    if(fabsf(p[k])>halfSize[k])return;
+    continue;
+   }
+   float a=(-halfSize[k]-p[k])/v[k],b=(halfSize[k]-p[k])/v[k];
+   enter=std::max(enter,std::min(a,b));exit=std::min(exit,std::max(a,b));
+   if(enter>=exit||exit<=0)return;
+  }
+  if(enter>=0)best=enter;
+  else if(p[closest]*v[closest]<0)best=0;
+ }
  void cap(float3 p,float radius){
   float3 v=start-p;
   float s=-dot(v,ray);if(s<=0)return;
