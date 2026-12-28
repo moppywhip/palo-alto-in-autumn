@@ -63,7 +63,7 @@ for(let r of data.b){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
-  let glass=0,canopy=0,tumblers=0
+  let glass=0,canopy=0,tumblers=0,coolers=0,dispensers=0
   // Local Union uses the pane material for curved glass.
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
@@ -72,8 +72,11 @@ for(let r of data.b){
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
    [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}], // tumblers
-   [0x314d00,{count:34*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
+   [0x314d00,{count:14*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
    [0x224d00,{count:43*(l===2?19:10)*12*2,low:.917,high:1.46}], // stemmed glasses
+   ['drying',{count:l===2?15*11*3*2+6*10*6*2:0,low:1.048,high:1.194}],
+   ['garnish',{count:(4*9+5*10)*(l===2?15:9)*2+2*(14*2+15*4),low:1.259,high:1.594}],
+   [0x457d00,{count:5*4*(l===2?14:8),low:1.27,high:1.441}], // water in carafes
    ['sidewalk',{count:3*(l===2?14:7)*3*2,low:.917,high:1.011}]
   ]):null
   for(let i=0;i<b.ii;i+=3){
@@ -83,7 +86,22 @@ for(let r of data.b){
      const color=k=>b.c[k*4]*65536+b.c[k*4+1]*256+b.c[k*4+2]
      // Sidewalk cafe tables sit 32 mm below the interior settings.
      const outdoor=color(j)===0x204d00&&b.v[j*5+2]> -11.43
-     const shell=shells.get(outdoor?'sidewalk':color(j))
+     const x=b.v[j*5],cellar=color(j)===0x2e5300
+     const cooler=color(j)===0x425e00
+     // The five cooler doors and three wine dispensers carry flat,
+     // vertical panes. Check every vertex before counting them as such.
+     if(cooler||cellar&&Math.abs(x-137.83)<.001){
+      if(cooler)coolers++
+      else dispensers++
+      for(let k=0;k<3;k++){
+       const v=b.i[i+k]
+       assert.equal(color(v),color(j))
+       assert(Math.abs(b.v[v*5]-(cooler?137.785:137.83))<.001)
+       assert(Math.abs(b.v[v*5+1]-(cooler?.588:1.285))<(cooler?.327:.158))
+       assert.equal(b.n[v*4+1],0)
+      }
+     }
+     const shell=shells.get(outdoor?'sidewalk':cellar&&x<137?'garnish':cellar&&x>137.88?'drying':color(j))
      if(shell){
       const y=b.v[j*5+1],lift=shell.tall&&y>1.16?.252:0
       shell.count--
@@ -130,7 +148,9 @@ for(let r of data.b){
   if(shells){
    for(let [key,shell]of shells)assert.equal(shell.count,0,'glass '+key.toString(16))
    assert.equal(canopy,3*4)
-   assert.equal(glass-canopy,(5+8+1)*2)
+   assert.equal(coolers,5*2)
+   assert.equal(dispensers,3*2)
+   assert.equal(glass-canopy-coolers-dispensers,(5+8+1)*2)
   }
   if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
   if(id===59672||id===66862)assert.equal(canopy,8)
