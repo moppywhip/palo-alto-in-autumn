@@ -57,6 +57,7 @@ import {reserveDiagonal} from './diagonal.js'
 import {aprons} from './aprons.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
+import {steamWalls} from './steamPlan.js'
 import {walls201} from './university201.js'
 import {clockWalls} from './eastSephora.js'
 import {stepHeight,steps251} from './firstnational.js'
@@ -173,6 +174,7 @@ export class Grounds{
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}
+   if(id===1002){steamWalls(this);continue}
    if(id===1011)steps251(this)
    if(id===66862){patioGround(this);restaurantWalls(this);continue}
    if(id===59674)cafeBarriers(this)

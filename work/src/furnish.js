@@ -173,16 +173,21 @@ function menu(f,l,i){
   for(let u of [-.244,.244])f.beam([u,0,d*.296],[u,1.101,d*.019],.047,.051,wood,M.PLANK)
   let q=f.sub(0,0,d===1?0:pi),p=(x,y)=>q.p(x,y,.317-.249*y)
   for(let [y,z]of [[.194,.275],[1.061,.041]])q.box(0,y,z,.472,.059,.036,wood,M.PLANK)
-  let word=['coffee','bakery','lunch','flowers','brunch','tapas'][i%6]
-  const art=pic('menu'+i,198,337,(c,w,h)=>{
-   c.fillStyle='#283532';c.fillRect(0,0,w,h)
-   c.lineWidth=2;c.strokeStyle='#d8bd7a';c.strokeRect(9,11,w-18,h-23)
-   textFit(c,word,99,52,151,56,'Script',400,'#ffefd3')
-   textFit(c,'TODAY',99,107,109,19,'Sans',650,'#fcdb91',8)
-   let rows=[['Cortado','Pour over','Cold brew'],['Sourdough','Olive loaf','Croissant'],['Margherita','Caesar','Soup'],['Peonies','Tulips','Posies'],['Benedict','Ricotta toast','Granola'],['Patatas','Jamón','Olives']][i%6]
-   for(let [j,label] of rows.entries())textFit(c,label,99,151+j*48,152,25,'Fraunces',480,'#fffceb')
-   c.fillStyle='#ebca76';c.fillRect(29,283,w-58,2)
-   textFit(c,'COME IN',99,305,112,15,'Sans',620,'#f5deb5',12)
+  const [name,address,items,color,heading,paper,accent]=[
+   ['Oklava','205 UNIVERSITY',['Baklava','Börek','Turkish Coffee'],'#ffefce','Serif','#19483f','#9d5d2e'],
+   ['S T E A M','209 UNIVERSITY',['Har Gow','Siu Mai','Pork Buns'],'#fbf1d8','Sans','#462b1c','#852725'],
+   ['PHỞ','405 UNIVERSITY',['Bánh Mì','Noodle Soup','Iced Coffee'],'#602019','Sans','#fffae7','#ffcb75'],
+   ['Venetia','417 UNIVERSITY',['Espresso','Cappuccino','Macchiato'],'#192920','Script','#fff9e0','#fad692']
+  ][i]
+  const art=pic('a-frame/'+address,216,376,(c,w,h)=>{
+   c.fillStyle=color;c.fillRect(0,0,w,h)
+   c.lineWidth=2;c.strokeStyle=accent;c.strokeRect(9,10,w-18,h-20)
+   textFit(c,name,w/2,62,163,61,heading,i===3?400:600,paper,i===1?1:0)
+   textFit(c,address,w/2,115,156,14,'Sans',600,accent,1.3)
+   c.fillStyle=accent;c.fillRect(38,146,140,1.8)
+   for(let [j,item] of items.entries())textFit(c,item,w/2,186+j*49,162,26,'Fraunces',500,paper)
+   c.fillStyle=accent;c.fillRect(38,322,140,1.8)
+   c.beginPath();c.arc(108,342,5,0,2*pi);c.fill()
   })
   q.b.quad(p(-.234,.217),p(.234,.217),p(.234,1.039),p(-.234,1.039),letters,M.SIGN,null,art)
  }
@@ -312,8 +317,8 @@ export function furniturePlan(world,insert){
   [40.874,8.771,'paper',0,0],[39.976,8.771,'paper',0,1],[51.922,8.918,'lamp',0,0],
   [32.583,8.999,'flower',0,2],[63.754,8.783,'lamp',0,1],[74.913,8.721,'hydrant'],
   [29.138,-8.746,'waste_basket'],[21.716,-7.992,'lamp',0,6],[22.06,-8.111,'parking',.36,0],
-  [28.988,-10.801,'bistro',-1.189,2],[24.318,-8.874,'bistro',-.145,1],
-  [62.731,-10.622,'flower',.68,3],[70.019,-10.626,'bistro',-.862,2],
+  [30.426,-8.807,'bistro',-.895,1],[24.898,-8.877,'bistro',.963,0],
+  [62.731,-10.622,'flower',.68,3],
   [79.772,18.11,'lamp',-pi/2,0],[91.61,19.474,'lamp',pi/2,1],
   [-12.51,-8.78,'bicycle_parking',0,0],[-15.14,-8.78,'bicycle_parking',0,2],
   [-17.05,-8.718,'bicycle_parking',0,3],[-19.2,-8.793,'bicycle_parking',0,4]
@@ -400,9 +405,9 @@ export function furniturePlan(world,insert){
    }
   }
  }
- for(let x of [124.74,131.84,185.51,318,361.4,375.54,458.5,392.31]){
+ for(let [x,k] of [[361.4,2],[375.54,3]]){
   const y=rng(x+765)
-  reserve('bistro',new Frame(null,x,-12.299,y.b(-1.08,1.08)),round(y()*4))
+  reserve('bistro',new Frame(null,x,-12.299,y.b(-1.08,1.08)),k)
  }
  for(let [x,z,r,k] of [[18,-12,6,.579],[33,-12,6,.592],[71,-12,7,.39],[37.86,13,6,.5]])light.add(x,z,r,k)
  // Warm bounce light from low storefront windows.

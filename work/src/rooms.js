@@ -27,6 +27,7 @@ import {in170} from './yummy.js'
 import {at171} from './bicycles.js'
 import {in185} from './pho185.js'
 import {at180} from './fraser.js'
+import {inSteam,steam} from './steamPlan.js'
 import {at201,shops201} from './university201.js'
 import {in271} from './union271.js'
 import {in281} from './university281.js'
@@ -44,6 +45,7 @@ export const rooms=[
  room('Khazana',khazana,233.25,-26.75,132,135,60,132),
  room('MINISO',in281,138.545,-36.5,187,218,93,211),
  room('Local Union 271',in271,130.93,-29.75,66,161,32,157),
+ room('Steam',inSteam,...steam.grid),
  room(shops201[0],(x,z)=>at201(x,z)===0,7.63,-24,79,113,23,95),
  room(shops201[1],(x,z)=>at201(x,z)===1,16.75,-24,31,113,8,109),
  room(shops201[2],(x,z)=>at201(x,z)===2,20.25,-24,35,113,8,108),

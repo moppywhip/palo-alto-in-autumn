@@ -10,6 +10,7 @@ import {bikes171} from './bicycles.js'
 import {shoppers171} from './outfitters.js'
 import {hanoiPeople} from './hanoi.js'
 import {galleryPeople} from './nodegallery.js'
+import {guests209} from './steamPlan.js'
 import {guests201} from './university201.js'
 import {curbSeats} from './patios271.js'
 import {unionGuests} from './union271.js'
@@ -160,7 +161,7 @@ export class Crowd{
    [52.576,-12.057,-2.368,looking,29],[53.383,-11.61,-2.596,looking,27],
    [51.937,-10.963,-1.81,phone,37],[45.054,-10.882,-1.03,looking,24],
    [44.213,-10.645,-.916,looking,32],[66.534,-10.978,-1.632,looking,22],
-   [27.102,-10.944,.041,talk,30],[28.164,-10.998,2.651,talk,23],
+   [32.882,-10.765,.163,talk,30],[33.887,-10.526,2.916,talk,23],
    [32.886,11.087,1.409,phone,36],[14.057,11.212,.98,coffee,38],
    [18.698,16.59,2.935,looking,26],[13.047,12.248,1.531,looking,23],
    [18.979,23.136,1.092,talk,24],[19.709,24.105,-2.474,talk,32],
@@ -333,6 +334,11 @@ export class Crowd{
    at(q,x,z,yaw,[seated,looking,talk,phone,browsing][m],k,scale)
    const v=this.patrons[this.patrons.length-1]
    if(c)v.c=c
+  })
+  this.r=rng(20917)
+  guests209((f,x,z,a,p,k,s,c)=>{
+   at(f,x,z,a,p,k,s)
+   if(c)this.patrons[this.patrons.length-1].c=c
   })
   this.r=seed
   unionGuests((q,k)=>at(q,0,0,pi/2,seated,k),(f,x,z,a,k)=>at(f,x,z,a,looking,k))

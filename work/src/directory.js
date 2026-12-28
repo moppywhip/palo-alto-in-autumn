@@ -29,6 +29,7 @@ export const walkIns=[
  university('Araki Sushi',201,10.635,-10.325,N),
  university('Scoop Microcreamery',203,17.75,-9.175,N),
  university('Oklava Café',205,21.25,-10.584,N),
+ university('Steam',209,25.557,-10.337,N),
  university('Verizon',222,54.125,9.7,S),
  university('Fjällräven',230,62.5,10,S),
  stop('Maruwu Seicha','250 University Avenue #101',97.304,10.019,1.436),

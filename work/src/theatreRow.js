@@ -1,3 +1,4 @@
+import {buildSteam} from './steam.js'
 import {araki201} from './university201.js'
 // Individual elevations of the first block east of Emerson. The 2018
 // historic evaluation of 233/235 also documents the film archive at 227.
@@ -216,32 +217,5 @@ function storefront219(b,rec,l){
   f.front(0,2.104,.046,.664,.035,0x768582)
   if(l)for(let i of [-1,1])f.pole(.421*i,0,2.789,1,.006,silver)
  }
- // STEAM, 209. Dark lacquer, stained ash battens, a narrow red-lined canopy.
- let s=new Frame(b,27.57,-11.463),cedar=0x774633
- w=6.34
- s.box(0,4.76,-.048,w,2.611,.213,0xbbac95,M.STUCCO)
- for(let side of [-1,1])s.box(side*2.973,1.893,-.137,.394,3.784,.349,0xb6a288,M.STUCCO)
- let c=reveal(s,0,5.558,.159,3.651,.556,cedar,M.PLANK)
- pane(s,-.772,3.81,.386,3.326,3,cedar,57,l,-.072,2.628,.085)
- pane(s,2.388,.721,.416,3.326,1,cedar,57,l,-.068,2.628,.081)
- s.box(-.767,.273,-.066,3.986,.307,.182,0x544735,M.STONE)
- s.box(2.464,.266,-.041,.655,.317,.201,0x544735,M.STONE)
- door(c,1.62,0,1.389,3.323,cedar,l,209,false,57,true,.39)
- s.box(0,3.873,.051,5.894,1.162,.218,0x403631,M.PLANK)
- if(l)for(let i=-28;i<=28;i++)s.box(i*.1035,3.895,.138,.067,1.069,.061,0x6e4736,M.PLANK)
- canopy(s,0,3.206,5.966,.039,1.06,0x453630,l)
- s.box(0,3.214,1.142,5.951,.061,.022,0xb84629)
- sign(s,.475,3.968,.185,3.425,.501,'STEAM',0xfff6e9,'Sans',406,24,true,true)
- sign(s,.475,3.542,.187,2.647,.161,'DIM SUM   •   PALO ALTO',0xf0ece0,'Sans',578,10)
- for(let j=-1;j<=1;j++)if(l)for(let i=0;i<9;i++){
-  let a=i/8,b=(i+1)/8,x=-1.671+j*.185,k=a=>x+.067*sin(6.28*a)
-  s.pipe([k(a),3.572+a*.644,.199],[k(b),3.572+b*.644,.199],.023,0xec6940,M.GLOW,.022,5)
- }
- smallPrint(s,2.486,.057,.476,.67,1.683,'Dim Sum',jamb,[0xf4eba1,0x644032],l)
- for(let x of [-2.12,-1.021,.142]){
-  let v=s.sub(x,.042)
-  v.front(0,.806,0,.888,.656,cedar,M.PLANK)
-  if(l===2)for(let k=-3;k<=3;k++)v.front(k*.122,.798,.019,.019,.627,iron)
-  if(l)v.pole(0,.091,.571,.436,.167,0x974432,M.STUCCO,.182,14)
- }
+ buildSteam(b,l)
 }
