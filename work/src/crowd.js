@@ -27,6 +27,7 @@ import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
 import {customers60} from './willowsPlan.js'
+import {guestsShops} from './university468Plan.js'
 import {guestsPair} from './university460Plan.js'
 import {guests444} from './university444Plan.js'
 import {valleyGuests} from './university452Plan.js'
@@ -545,6 +546,8 @@ export class Crowd{
   valleyGuests(guest420)
   this.r=rng(460464)
   guestsPair(guest420)
+  this.r=rng(468476)
+  guestsShops(guest420)
   this.r=rng(4731994)
   roohGuests(guest420)
   this.r=rng(4301969)

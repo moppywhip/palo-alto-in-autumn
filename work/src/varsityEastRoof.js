@@ -8,7 +8,7 @@ import {sign} from './atlas.js'
 import {cart} from './eastHomeParts.js'
 import {west460 as start,end464,east460 as end,front460 as face,rear460 as back,laneCarts} from './university460Plan.js'
 
-export const end472=458.579
+import {end472} from './university468Plan.js'
 const cream=0xe8d8bd,clay=0x9b593a,caramel=0xae8152,metal=M.METAL
 const brown=0x785337,brass=0x846747,steel=0xbebbb1,zinc=0x8a8880,black=0x39362f
 const sides=[-1,1]

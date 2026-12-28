@@ -37,6 +37,8 @@ Under the six pointed windows east of SomiSomi, **Simmer & Steamer** has a row o
 
 A little farther along, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed. Continue past the arch to **Site for Sore Eyes**. You can walk between the glass display cases, then step through the recessed entrance at **Beautiful Moon Salon** next door.
 
+The next three shops share the iron balcony. Look for the suit in the window at **Elite Cleaners & Tailors**, the pink coat and little shoes at **G.V.**, and the microscope on the workbench at **CaliPhonia**.
+
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.

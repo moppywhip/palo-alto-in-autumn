@@ -137,8 +137,6 @@ export function wallsPair(g){
  })
  guestsPair((p,x,z,a,mode)=>{if(mode)g.rect(p,x,z,.448,.417,.03)})
  for(let [x,z,a]of laneCarts)g.rect(new Frame(null,x,z,a),0,.029,.674,.821,.031)
- const other=new Frame(null,end464,front)
- g.rect(other,(east460-end464)/2,(rear460-front)/2,east460-end464,rear460-front,.052)
 }
 
 function light(t,x,d,y,r,k,c=0xffeed4){

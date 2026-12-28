@@ -24,7 +24,7 @@ walk([[441.591,10.086],[445.425,10.033],[450.094,10.047]])
 walk([[441.745,32.144],[448.146,32.237],[455.414,32.431],[462.398,32.384]])
 for(let t of westPair)assert(g.inside(t.x,t.z+t.depth+.345))
 assert(g.inside(445.589,18.081))
-const triangles=checkShop(1016,[440.908,9.432,462.988,33.662],hinges,
+const triangles=checkShop(1016,[440.908,9.432,450.248,33.662],hinges,
  ['460','464','460 glasses mat','Site for Sore Eyes','CÉLINE','Massage','464 board','464 services','Beautiful Moon Salon',
   'Hair • Nails','460 coast 0','460 coast 1','460 coast 2','Maui Jim','Lafont','OPTOMETRY'])
 console.log({guests,triangles,optical,salon})
