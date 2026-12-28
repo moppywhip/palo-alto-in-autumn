@@ -45,6 +45,7 @@ import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {stellatoWalls} from './stellatoPlan.js'
 import {plazaWalls} from './ramonaPlan.js'
 import {plazaHeight} from './ramonaSteps.js'
+import {noodleWalls} from './miishienPlan.js'
 import {plazaBankWalls} from './ramonaSidePlan.js'
 import {twinWalls} from './plazaTwinPlan.js'
 import {bellWalls,bellHeight} from './bellsPlan.js'
@@ -166,6 +167,7 @@ export class Grounds{
    if(id===59635){twinWalls(this);continue}
    if(id===1012){plazaWalls(this);continue}
    if(id===1013){plazaBankWalls(this);continue}
+   if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}

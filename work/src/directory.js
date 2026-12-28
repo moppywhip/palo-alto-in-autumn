@@ -37,6 +37,7 @@ export const walkIns=[
  stop('Salt & Straw','250 University Avenue #110',116.935,9.188,S),
  university('Local Union 271',271,134.93,-9.225,N),
  university('MINISO',281,150.17,-10.224,N),
+ university('575 Miishien',326,236.1375,10.28,S),
  university('Bevri',335,227.53,-9.2,N),
  university('Khazana',339,240.75,-9.2,N),
  university('340 University Avenue',340,257,9.225,S,'Apple Palo Alto'),

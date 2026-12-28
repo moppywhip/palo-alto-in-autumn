@@ -9,6 +9,7 @@ import {inRose} from './rose.js'
 import {inSovereign} from './sovereign.js'
 import {inStellato,cafeGrid} from './stellatoPlan.js'
 import {plazaShops} from './ramonaPlan.js'
+import {inMiishien,miishien} from './miishienPlan.js'
 import {inMarvel,marvel} from './ramonaSidePlan.js'
 import {inTwin,vic,fox} from './plazaTwinPlan.js'
 import {inBell,bookGrid} from './bellsPlan.js'
@@ -67,6 +68,7 @@ export const rooms=[
  room(fox.name,(x,z)=>inTwin(fox,x,z),...fox.grid),
  ...plazaShops.map(s=>room(s.name,s.contains,...s.grid)),
  room('Marvel Cake',inMarvel,...marvel.grid),
+ room('575 Miishien',inMiishien,...miishien.grid),
  room('Bell’s Books',inBell,...bookGrid),
  ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor))
 ]

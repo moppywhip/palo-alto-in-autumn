@@ -1290,6 +1290,33 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    ambient+=edge*((track+windowLight+wash+float3(.193f,.164f,.127f)*edgeLight)*ao+gloss);
   }
  }
+ // 575 Miishien. Brass pendants around the central archway and narrow
+ // wall washers over the walnut relief. Fade inside the glass line so
+ // neither the apron nor actors on University pick up restaurant light.
+ if(p.x>230.055f&&p.x<238.155f&&p.z>12.441f&&p.z<27.49f&&p.y>.138f&&p.y<5.363f){
+  float x=p.x-234.105f,z=p.z-12.441f;
+  float mask=smoothstep(.0f,.69f,z)*(1.f-smoothstep(14.72f,15.06f,z));
+  float room=mask*(1.f-.178f*f.mood.x);
+  float radius=x<0.f?-1.998f:2.598f;
+  float t=x<0.f?1.40f:1.312f;
+  float dz=(.5f-fract((z-t)/2.851f+.5f))*2.851f;
+  float3 ray=float3(radius-x,3.949f-p.y,dz);
+  float3 v=normalize(ray+float3(0,.0001f,.0001f));
+  float spot=exp(-.492f*dot(ray.xz,ray.xz));
+  float facing=saturate(.253f+dot(n,v));
+  float front=(1.f-smoothstep(0.f,6.041f,z))*(1.f-.885f*f.mood.x);
+  float panel=smoothstep(3.29f,3.933f,x)*(1.f-smoothstep(5.527f,5.954f,z));
+  float dy=3.011f-p.y;
+  float step=(.5f-fract((z-.747f)/1.276f+.5f))*1.276f;
+  float cone=exp(-sqr(step/max(.096f,.204f+.249f*dy))-sqr((dy-.379f)*1.73f));
+  float pools=panel*cone*smoothstep(-.023f,.166f,dy);
+  float3 warm=float3(.915f,.794f,.648f)*(.086f+.371f*spot*facing+.124f*height);
+  float3 light=warm+float3(1.26f,1.f,.762f)*pools+front*float3(.137f,.155f,.194f)*saturate(.46f-n.z);
+  float spec=pow(saturate(dot(n,normalize(v+eye))),31.f);
+  float glass=smoothstep(2.82f,3.3f,p.y)*smoothstep(2.18f,3.7f,x);
+  float specular=(m==17||m==19?.476f+.97f*glass:m==14||m==18?.203f:.029f)*spec;
+  ambient+=ao*room*(light+float3(1.f,.904f,.794f)*specular);
+ }
  // The recessed light strip and the row of downlights above 170.
  if(p.x> -38.448f&&p.x< -32.294f&&p.y>.128f&&p.y<3.048f&&p.z>11.735f&&p.z<33.257f){
   float x=p.x+35.76f;
