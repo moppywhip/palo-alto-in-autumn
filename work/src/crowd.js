@@ -546,7 +546,10 @@ export class Crowd{
    else at(q,x,z,a,[seated,dining,talk,looking,browsing,stool][p],k,s)
   }
   this.r=rng(110855)
-  wildGuests(guest420)
+  wildGuests((q,x,z,a,p,k,s,support)=>{
+   guest420(q,x,z,a,p,k,s)
+   if(support)this.patrons[this.patrons.length-1].support=support
+  })
   this.r=rng(4201995)
   evviaGuests(guest420)
   deckGuests(guest420)

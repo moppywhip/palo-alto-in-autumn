@@ -47,14 +47,18 @@ wildLayout(null,null,(q,s,t)=>{
  }
 })
 assert.deepEqual([inside,out],[96,50])
-wildGuests((q,u,v,a,p)=>{
+wildGuests((q,u,v,a,p,k,s,support)=>{
  const [x,y,z]=q.p(u,0,v)
  const guest=world.life.crowd.patrons.find(t=>short(x,z,t))
  assert(guest)
  near(guest.y,y)
  near(Math.cos(guest.a-a-q.a),1)
  assert(!clear(x,z,.185))
- if(p===15)served++
+ if(p===15){
+  assert.deepEqual(guest.support?.course,support.course)
+  assert.equal(guest.s,1)
+  served++
+ }
  customers++
 })
 

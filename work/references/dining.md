@@ -33,7 +33,11 @@ The [entrance and reverse views in the design feature](https://rddmag.com/design
 
 The [Palo Alto menu](https://www.wildseedsf.com/palo-alto-menus/) was used for both selections. The bao enclose crisp maitake, cucumber and sesame slaw under a folded steamed bun. The Green Forest pizza has an uneven blistered edge around the mushroom and broccolini filling, finished with arugula, lemon and coconut parmesan.
 
+The drinks list has gold chevrons on a navy cover. Small plates hold a folded cream napkin and a fork and knife, with fluted tumblers beside them. Other diners have kale Caesar, neatball masala, veggie burgers or Green Forest pizza. The bar drinks, their garnishes and the proportions of the servings are interpretations of the [guest photographs](https://www.restaurantji.com/ca/palo-alto/wildseed-/photos/) and the [current menu](https://www.wildseedsf.com/palo-alto-menus/). Only the two dishes above are player orders.
+
 ## Model and tests
+
+Run `node test/wildCovers.mjs` to check the placement of other diners’ place settings, fork targets, clearance around the bun and grip on both utensils.
 
 All four dishes are original 3D meshes. The table layout supplies the chair, eye height, plate position and clear spot to stand up. A server approaches from the open side of each table, lowers the plate and steps away. At the patio tables the server reaches around the chair. Uniforms, service paths and gestures are interpretations. The camera can follow the plate, turn to the room or switch to a third-person view with **E**. The journal remembers where you sat and which dish you framed. Press **J** and choose a photo to see the caption or save a clean JPEG. Older photos keep their original captions.
 

@@ -1,7 +1,7 @@
 // Tabletop objects are made in millimetres. Keep the actor local until
 // upload so a fork tine carries the same precision in both dining rooms.
 import {M,TAU,sin,cos,tint} from './palette.js'
-import {sub,normal} from './mesh.js'
+import {Frame,sub,normal} from './mesh.js'
 import {tumbler} from './waterGlass.js'
 // Baked bread, toasted crumb, fruit, greenery, glaze and griddle marks.
 // The Metal surface pass reads these signed bytes as unsigned values.
@@ -44,7 +44,18 @@ export function dish(f,r,green,l){
  if(green&&l>0)lathe(f,[[r-7.91,22.24],[r-8.92,22.03]],0x5d8271,china,l===2?96:48)
  return f.sub(0,0,0,10.2)
 }
-function cutlery(f,knife,gold,l){
+// Bake a millimetre-scale piece into a table in the city batch. Apply
+// rotation before translation to preserve fork tips and narrow rims.
+export function atTable(f,draw,scale=.001){
+ const b=f.b,first=b.vi
+ draw(new Frame(b,0,0,f.a))
+ for(let j=first;j<b.vi;j++){
+  const i=5*j,x=b.v[i]*scale,y=b.v[i+1]*scale,z=b.v[i+2]*scale
+  b.v[i]=f.x+x;b.v[i+1]=f.y+y;b.v[i+2]=f.z+z
+  b.v[i+3]=x+.541*y;b.v[i+4]=z+.317*y
+ }
+}
+export function cutlery(f,knife,gold,l){
  const silver=gold?0xc4a472:0xc2c6c5,steel=gold?0xe3c28b:0xe8e6de
  const shaft=knife?[[99,1,2.55],[98,6,3],[96,8,3.25],[74,8.81,4.52],[39,7.3,4.84],[1,6.42,5.24],[-17,6.8,4.86]]:
   [[96,1,2.51],[94,6,2.81],[89,8.16,3.12],[64,7.65,3.82],[33,5.67,4.49],[-5,3.84,6.14],[-38,3.91,9.28],[-52,10.8,9.65],[-61,11.4,8.15]]

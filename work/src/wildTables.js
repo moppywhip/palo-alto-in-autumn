@@ -77,6 +77,11 @@ for(let [x,left,right]of [
  [179.383,[35,0],[0,26]],
  [180.516,[-27],[31]]
 ])add('garden',x,87.911,.662,[left,right],['cane','cedar'])
+// Drinks lists on the last small tops and in the lounge.
+for(const t of twoTops){
+ if(t.x===187.458||t.x===170.933)t.seats[0].list=true
+ if(t.x===187.549||t.x===177.036)t.seats.at(-1).list=true
+}
 for(const [i,k]of [0,33,-25,0,23,0,0,-29,30,24].entries())
  stools.push({x:175.894+.807*i,z:70.694,a:pi,k:Math.abs(k),style:'oak'})
 for(const [i,k]of [0,27].entries())stools.push({x:174.389,z:69.236+i*.768,a:-pi/2,k,style:'oak'})
@@ -92,6 +97,28 @@ export function wildLayout(b,top,seat){
  }
  for(const s of stools)seat?.(inside.sub(s.x,s.z,s.a),s)
 }
+// These targets are in the diner's frame with x forward and z right.
+// Match the fork to the bowl, the fries or the greens over pizza. Park
+// the knife clear of the wooden pick on the opposite side of the plate.
+const bites=[
+ {name:'kale',height:.064,reach:.443,side:.018,blade:.058,offset:.024},
+ {name:'masala',height:.058,reach:.432,side:.051,blade:.049,offset:.048},
+ {name:'burger',height:.036,reach:.438,side:.061,blade:.025,offset:.136},
+ {name:'pizza',height:.043,reach:.443,side:.02,blade:.029,offset:.024}
+]
+export function courseFor(t,s){
+ if(!t||!(s.k>0))return -1
+ const first=Math.abs(Math.round(t.x*757+t.z*81))%4
+ const index=t.seats.filter(v=>v.k>0).indexOf(s)
+ return (first+index)%4
+}
+export function diningSupport(t,s){
+ const course=courseFor(t,s)
+ if(course<0)return
+ const bite=bites[course]
+ return {raise:0,foot:0,course:{...bite,top:t.y}}
+}
+
 export const distance=.462
 export function wildTables(b){
  const list=[]
@@ -104,10 +131,11 @@ export function wildTables(b){
  return list
 }
 export function wildGuests(at){
- wildLayout(null,null,(seat,{k},table)=>{
+ wildLayout(null,null,(seat,s,table)=>{
+  const {k}=s
   if(!k||typeof k!=='number')return
   const q=table?seat:seat.sub(0,0,0,.295)
-  at(q,0,0,pi/2,!table?5:k<0?0:15,Math.abs(k),.984)
+  at(q,0,0,pi/2,!table?5:k<0?0:15,Math.abs(k),.984,diningSupport(table,s))
  })
  const f=stepIn(null)
  // Host, two bartenders and the staff at the pass through to the kitchen.

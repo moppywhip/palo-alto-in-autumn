@@ -415,14 +415,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    hand=1.514
   }
   if(meal){
+   const course=support?.course
    // Arm lengths in the sagittal plane vary with the lateral reach.
    // Keep the hand wrapped around the handle when the tips touch the mouth.
    if(d>0){
     const [mx,my,mz]=point(out,start+12,.122,1.558,0)
     const t=time*3.668+phase
-    const tipX=mix(fork?.443+.009*sin(t):.424+.022*sin(t),mx,bite)
-    const tipY=mix(fork?.838+.004*(1+cos(t)):.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
-    const tipZ=mix(fork?.018+.006*cos(t):.024*cos(t),mz,bite)
+    const tipX=mix(fork?(course?.reach??.443)+.009*sin(t):.424+.022*sin(t),mx,bite)
+    const food=course?course.top+course.height:.838
+    const tipY=mix(fork?food+.004*(1+cos(t)):.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
+    const tipZ=mix(fork?(course?.side??.018)+.006*cos(t):.024*cos(t),mz,bite)
     const pitch=mix(fork?.939:1.011,.098,bite)+.024*sin(t)
     const az=mix(fork?2.246:2.152,1.061,bite)+.008*cos(t)
     put(out,start+180,[0,0,0],tipX,tipY,tipZ,pitch,az)
@@ -436,8 +438,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     const rest=smooth(.202,.385,cycleFood)*(1-smooth(.774,.931,cycleFood))
     hand=handAngle
     wristX=leftReach[0]+mix(.439+.032*sin(stroke),.411,rest)
-    wristY=leftReach[1]+.839+.004*(1+cos(stroke))+.037*rest
-    wristZ=leftReach[2]-.024-.064*rest
+    wristY=leftReach[1]+(course?course.top+course.blade:.839)+.004*(1+cos(stroke))+.037*rest
+    wristZ=leftReach[2]-(course?.offset??.024)-(course?.offset>.1?.014:.064)*rest
    }else{
     // Rest the free hand beside the bowl.
     hand=1.285

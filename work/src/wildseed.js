@@ -155,7 +155,7 @@ export function wildRoom(b,l){
  banquet(f,l)
  wildLayout(b,(q,t)=>pedestal(q,t,l,r),(q,s,t)=>{
   wildChair(q,s,l)
-  placeSetting(q,s,t,l,r)
+  placeSetting(q,s,t,l)
  })
  botanical(f,l)
  wildBar(f,l)
