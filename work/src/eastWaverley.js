@@ -3,10 +3,12 @@
 import {M,pi,TAU,sin,cos,rng,tint,cream} from './palette.js'
 import {Frame} from './mesh.js'
 import {pic,sign,textFit} from './atlas.js'
-import {shell,shade,tiles,barnLamp,pane,door,bronze,iron,silver,paper,reveal,course,smallPrint} from './millwork.js'
+import {shade,pane,door,bronze,iron,paper,reveal,course,smallPrint} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {canopy,strand} from './props.js'
-import {bush} from './garden.js'
+import {venetia} from './venetiaRooms.js'
+import {northShell} from './plymire.js'
+import {venetiaSeats,venetiaWalls} from './venetiaPlan.js'
+import {canopy} from './props.js'
 import {espresso,lead,ivory,sides,side,wall,openings,vault,letters,crown,grille,ceilingLamp,twoTop,planter} from './eastMasonry.js'
 
 // The wide dining windows and narrow entry belong to different addresses.
@@ -131,7 +133,6 @@ function optical(f,l){
  let [left,right]=openings(f,w,4.553,6.916,stone,M.STUCCO,[[.831,1.975,4.725,6.286],[2.966,4.104,4.721,6.281]])
  for(let q of [left,right])pane(q,0,q.w,q.s,q.h,2,bronzeFrame,23,l,0,5.796)
  wall(f,0,w,6.915,7.268,stone)
- tiles(f,w/2,6.903,-.47,w+.109,1.251,.539,0x543328,l)
  if(l)for(let i=0;i<8;i++)f.box(.226+.635*i,6.726,.304,.106,.162,.845,0x746455,M.PLANK)
  wall(f,0,w,3.594,4.556,stone)
  f.box(w/2,3.943,.122,w-.237,.47,.211,0x383939,M.METAL)
@@ -174,80 +175,6 @@ export function spectacles(q,x,y,z,c){
   q.box(u+s*.034,y+.009,z-.053,.007,.007,.109,c,M.METAL,7)
  }
  q.box(x,y+.008,z,.019,.006,.008,c,M.METAL,17)
-}
-
-// Café Venetia retains its two striped retractable awnings, five tall
-// red casements, flower boxes and rows of goose-neck lamps.
-function venetia(f,l){
- const finish=0xf3d589,red=0x99332b,blood=0x6b291f,w=10.452
- let [a,b]=openings(f,w,0,4.207,finish,M.STUCCO,[
-  [.174,5.629,.155,3.054,.265],[6.265,10.262,.158,3.057,.29]
- ])
- const casements=[1.165,2.488,3.806,7.53,9.046]
- const sashes=openings(f,w,4.2,7.07,finish,M.STUCCO,casements.map(u=>[u-.434,u+.434,4.537,6.246,.099]))
- for(let [j,q] of sashes.entries()){
-  const u=casements[j]
-  pane(q,0,q.w,4.541,6.25,2,red,23,l,.012,5.657,.073,0x928886)
-  f.box(u,4.436,.04,1.108,.111,.215,blood,M.STONE)
-  f.ring(u,6.191,.035,.421,.099,.08,red,M.STUCCO,11)
-  if(j>=3&&l){
-   f.box(u,4.404,.197,1.081,.217,.342,0x664332,M.PLANK)
-   let R=rng(u)
-   for(let i=-2;i<=2;i++)bush(f,u+i*.179,4.423,.276,.168,.256,0x596830,R,l,0xb92838)
-   if(l===2)for(let s of sides)f.beam([u+.311*s,4.22,.012],[u+.311*s,4.395,.41],.022,.032,iron,M.METAL)
-  }
- }
- course(f,w/2,6.73,.033,w,blood,[[0,.132,.587],[.123,.19,.637,1.163],[.251,.11,.723]])
- tiles(f,w/2,6.991,-.796,w+.115,1.674,.714,0x934e34,l)
- if(l)for(let j=0;j<23;j++)f.box(.152+j*.46,6.658,.322,.123,.176,.791,red,M.PLANK)
- for(let u of [.495,1.863,3.169,4.526,6.905,8.316,9.692])barnLamp(f,u,4.486,.044,l)
- letters(f,2.766,3.857,.048,3.294,.493,'VENETIA',0x4b2917,'Fraunces',474,6)
- for(let [x,d] of [[2.889,5.689],[8.247,4.213]]){
-  shade(f,x,3.486,d,.01,1.551,0xb34639,l,'','Sans',0xf1be91,.42,.195)
-  f.front(x,2.812,1.573,d,.051,0x844239,M.FABRIC)
- }
- if(!l){
-  for(let q of [a,b])q.front(0,1.514,.006,q.w,3.16,0x544035,M.GLASS)
-  return
- }
- room(f.sub(w/2,0),w,3.222,6.74,0xd6b374,0xaf895e,0x978b7e)
- for(let [q,count] of [[a,5],[b,3]]){
-  if(q===a){
-   glazing(q,-.593,q.w-1.186,.493,3.052,count,blood,l)
-   q.box(-.593,.301,.025,q.w-1.187,.392,.072,blood,M.PLANK)
-   entry(q,(q.w-1.173)*.5,0,1.174,3.069,blood,l,417,false)
-  }else{
-   glazing(q,0,q.w,.458,3.054,count,blood,l,0,2.538)
-   q.box(0,.267,.022,q.w,.401,.076,0x972f1e,M.PLANK)
-  }
- }
- for(let u of [1.232,3.216,6.711,8.858]){
-  ceilingLamp(f,u,3.205,-1.816,.391,.619,0xffdeb3)
-  twoTop(f.sub(u,-1.294,0,.16),l,0x963e2e,0xb88443)
- }
- const oak=0x7f4c32
- f.box(5.053,1.661,-6.55,8.069,2.971,.232,0x5a3831,M.PLANK)
- let R=rng(419)
- for(let j=0;j<3;j++){
-  const y=1.003+j*.523
-  f.box(5.006,y,-6.304,7.953,.071,.415,oak,M.PLANK)
-  if(l===2)for(let i=0;i<28;i++){
-   let u=1.593+.262*i,k=R.b(.185,.254)
-   f.pole(u,-6.212,y+.05,k,.061,R.pick([0x502b21,0x365239,0x473d2b,0x313533]),0,.053,6)
-   f.pole(u,-6.213,y+.05+k,.08,.02,0xb4804a,M.METAL,.022,6)
-   f.front(u,y+.151,-6.146,.083,.098,0xe5d3a3,M.FABRIC)
-  }
- }
- counter(f.sub(4.329,-4.281),6.811,1.168,.881,oak,0xe7c8a3)
- f.box(3.121,1.448,-4.451,1.109,.55,.461,iron,M.METAL)
- f.box(3.12,1.536,-4.217,1.156,.429,.122,0xba482a,M.METAL)
- f.box(3.116,1.741,-4.213,1.206,.133,.461,silver,M.CHROME)
- for(let s of sides){
-  f.pipe([3.13+s*.444,1.444,-4.175],[3.121+s*.472,1.271,-4.017],.013,silver,M.CHROME)
-  f.pole(3.127+s*.295,-4.128,1.182,.089,.038,paper,M.STUCCO,.05,7)
- }
- displayCase(f,7.744,-3.361,2.803,1.367,.912,.157,l)
- smallPrint(f,5.934,.084,.431,.642,1.537,'ESPRESSO',blood,[0x362e27,0xffedbd],l)
 }
 
 function taste(f,l){
@@ -304,8 +231,8 @@ function taste(f,l){
  }
 }
 
-const seating=[[362.265,.935,0xce5964],[367.74,0,0],[372.182,1.126,0xa18dad],[376.326,1.433,0xbb575a],[379.721,1.175,0x9587ad],[382.235,0,0]]
-const boxes=[[363.802,.747],[369.852,.862],[374.821,.804],[378.114,.908],[380.865,.623]]
+const seating=[[362.265,.935,0xce5964],[367.74,0,0],[382.235,0,0]]
+const boxes=[[363.802,.747],[369.852,.862]]
 export function northOutdoor(b,l,g=null){
  if(!l&&!g)return
  const f=new Frame(b,0,-8.484,0,.154)
@@ -317,23 +244,14 @@ export function northOutdoor(b,l,g=null){
  }
  for(let [x,w] of boxes){
   if(g){g.rect(f,x,-.063,w,.49,.047);continue}
-  planter(f.sub(x,-.063),l,w,.651,.45,0xa98258,x===378.114?0xf49b47:0)
+  planter(f.sub(x,-.063),l,w,.651,.45,0xa98258,0)
  }
- if(g)return
- for(let u of [371.055,381.909]){
-  f.pole(u,.444,0,3.347,.042,0x32382d,M.METAL,.035,7)
-  f.pipe([u,3.297,.442],[u,4.373,-2.775],.01,0x302c27,M.METAL,.009,5)
- }
- strand(f.sub(376.482,.429),10.856,l,.387,3.305)
+ if(g)venetiaWalls(g)
 }
 
 export function northWaverley(b,r,l){
  const f=side(b,r)
- // With the eastern service bay and dogleg retained, cap the lower ranges
- // separately to keep the parapets at their measured heights.
- let P=r[4].slice()
- P.splice(12,4,350.38,-12.36,388.76,-12.36)
- shell(b,[r[0],r[1],6.108,r[3],P],l,0xd9c8ad,M.STUCCO,'NW')
+ northShell(b,r,l)
  const v=side(b,r,5)
  const ret=10.997,V=v.sub(v.len-ret,0)
  wall(v,0,v.len-ret,0,6.214,0xe1d9be)
@@ -352,28 +270,25 @@ export function northWaverley(b,r,l){
   for(let u of [7.433,12.335])door(v,u,.052,1.169,2.509,0x8d826d,l,'',false,41,false,1.926)
   for(let u of [2.188,13.787,v.len-.178])v.pole(u,.082,.106,6.124,.073,0xb5aa91,M.METAL,.071,8)
  }
- const offsets=[0,9.997,15.372,20.364,30.816]
- for(let [j,fn] of [yayoi,banhMi,optical,venetia,taste].entries())fn(f.sub(offsets[j],0),l)
- for(let [x,w,y] of [[15.372,15.444,7.06],[30.816,7.564,7.68]]){
-  f.box(x+w/2,(6.112+y)/2,-12.018,w,y-6.112,22.916,0xc2aa8e,M.STUCCO,30)
-  f.flat(x+w/2,y+.006,-12.015,w,22.914,0x9d9085,M.GRAVEL)
- }
- f.box(38.734,2.812,-8.505,.703,5.634,16.842,0x4f4339,M.STUCCO)
+ yayoi(f,l)
+ banhMi(f.sub(9.997,0),l)
+ optical(f.sub(15.372,0),l)
+ venetia(b,l)
+ taste(f.sub(30.816,0),l)
  northOutdoor(b,l)
 }
 
 export function northGuests(dine){
+ venetiaSeats(null,null,(q,type,k)=>{if(type==='curb'&&k)dine(q,k)})
  function occupy(q,a,b){
   if(a)dine(q.sub(-.56,.027,-pi*.5),a)
   if(b)dine(q.sub(.56,.027,pi*.5),b)
  }
  const front=new Frame(null,350.38,-11.43)
  const patio=new Frame(null,0,-8.484,0,.154)
- const groups=[[24,29],[0,0],[33,25],[30,21],[0,0],[23,28]]
+ const groups=[[24,29],[0,0],[23,28]]
  for(let i=0;i<seating.length;i++)occupy(patio.sub(seating[i][0],0),...groups[i])
  occupy(front.sub(5.442,-1.627,0,.163),31,25)
  occupy(front.sub(13.122,-1.11,0,.162),0,27)
- occupy(front.sub(20.364+1.232,-1.294,0,.16),32,29)
- occupy(front.sub(20.364+6.711,-1.294,0,.16),21,0)
  occupy(front.sub(30.816+3.378,-1.79,0,.157),22,34)
 }
