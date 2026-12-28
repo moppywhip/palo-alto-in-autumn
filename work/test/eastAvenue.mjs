@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {graduateGuests,arrival,valetEntry,doorWidth as graduateW,sideW} from '../src/graduatePlan.js'
 import {finalShops} from '../src/university468Plan.js'
 import {westPair,shopDoor} from '../src/university460Plan.js'
 import {twoRestaurants,entryRestaurant} from '../src/university444Plan.js'
@@ -32,6 +33,7 @@ const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(
  ...twoRestaurants.map(t=>entryRestaurant(null,t).sub(t.hinge*t.dw/2,0))]
 const pairHinges=[...westPair,...finalShops].map(t=>shopDoor(null,t).sub((t.hinge||1)*t.dw/2,0))
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
+expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0)]
 expected[59406]=[-1,1].map(s=>door473().sub(s*roohW/2,0))
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
@@ -109,5 +111,11 @@ sweetGuests((f,x,z,a,p)=>{
  assert(g.inside(q.x,q.z),'unguarded guest '+[q.x,q.z])
  guests++
 })
-assert(seated>40&&guests>20)
+graduateGuests((f,x,z,a,p)=>{
+ const q=f.sub(x,z)
+ assert(g.inside(q.x,q.z)||g.occupied(q.x,q.z,.106),'unguarded guest '+[q.x,q.z])
+ if(p===0||p===5)seated++
+ else guests++
+})
+assert(seated>54&&guests>23)
 console.log(steps,'sidewalk steps,',seated,'seated visitors and',guests,'indoor standing guests')

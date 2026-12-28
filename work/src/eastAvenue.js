@@ -4,7 +4,7 @@ import {northWaverley,northOutdoor,northGuests} from './eastWaverley.js'
 import {bank,bankEast,bankNav,office428} from './eastBank.js'
 import {kiplingPost} from './eastKipling.js'
 import {westWing,eastWing} from './eastVarsity.js'
-import {president,hotelWalls} from './eastPresident.js'
+import {president} from './eastPresident.js'
 import {corner451,formerFootwear} from './eastKiplingEast.js'
 import {rooh,roohWalls,terraceGuests} from './eastRooh.js'
 import {boutiques} from './eastBoutiques.js'
@@ -66,7 +66,6 @@ export function eastWalls(g){
  clearPaving(g.city.shrub)
  northOutdoor(null,0,g)
  bankNav(g)
- hotelWalls(g)
  roohWalls(g)
  towerWall(g)
  courtWalls(g)
@@ -98,7 +97,7 @@ export function eastSeats(dine,stand){
  dinnerGuests(dine)
  dine(new Frame(null,781.659,-11.437,.055,.164),29)
  for(let [x,z,a,k] of [
-  [481.312,8.415,.123,31],[483.113,8.603,-3.04,26],
+  [478.236,8.434,1.548,31],[478.705,9.678,-2.152,26],
   [411.213,10.683,.102,28],[412.142,10.639,-3.043,21],
   // Move the conversation clear of O2's outgoing glass leaf, under
   // the western lights between the third arch and the fountain.
@@ -112,9 +111,7 @@ export function eastStrolls(add){
 
 export function eastInside(stand){
  const people=[
-  // The service counters under the western Varsity wings.
-  // Lou & Herbert's and two positions behind the Joe & the Juice bar.
-  [477.374,15.882,-1.51,27],[477.765,14.068,1.833,24],
+  // The service counters at Joe & the Juice.
   [553.658,17.346,-1.391,30],[549.686,17.343,-1.745,28],
   [554.007,15.362,1.744,21],[554.761,14.519,1.841,23],
   // Reception at the salon and the rear service pass at Tamarine.
@@ -122,8 +119,4 @@ export function eastInside(stand){
   [599.694,18.043,-1.281,28]
  ]
  for(let [x,z,a,k] of people)stand(new Frame(null,x,z,a,.158),k)
- // Lobby arrivals face the desk, one guest waiting by the doors.
- stand(new Frame(null,481.924,15.875,1.472,.157),24)
- stand(new Frame(null,482.631,15.379,.966,.157),30)
- stand(new Frame(null,481.874,17.791,-1.522,.158),27)
 }

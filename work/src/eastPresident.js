@@ -2,7 +2,9 @@
 // Varsity. Seven low glazed bays sit below six-storey stucco end pavilions,
 // tied together by the projecting dark timber gallery at the sixth floor.
 import {M,pi,TAU,sin,cos,max,abs,ceil,tint,rng} from './palette.js'
-import {Frame} from './mesh.js'
+import {glazedBays,west,east,front,back,frontLights,entryDesk} from './graduatePlan.js'
+import {graduateLetter} from './graduatePrint.js'
+import {lobby488} from './graduateLobby.js'
 import {pic,sign,textFit} from './atlas.js'
 import {paper,silver,bronze,pane,door,tiles} from './millwork.js'
 import {glazing,entry,room,counter,tracklights} from './display.js'
@@ -10,11 +12,11 @@ import {canopy} from './props.js'
 import {side,sides,openings,wall,crown,balcony,ceilingLamp} from './eastMasonry.js'
 
 const white=0xf5eee2,sand=0xdecfb9,clay=0xae6243,walnut=0x48332a,bronzed=0x785037,metal=0x282829
-const W=38.2,D=16.9,X=W*.5,wood=0x382827,gable=6.29,roof=21.75
+const W=east-west,D=back-front,X=W*.5,wood=0x29211f,gable=6.164,roof=21.75
 const roomBays=[[1.436,1.014],[3.118,1.014],[4.812,1.014],
- [8.197,1.952],[10.858,.955],[12.643,.955],[15.962,1.952],[19.1,1.404],
- [22.238,1.952],[25.557,.955],[27.342,.955],[30.003,1.952],
- [33.388,1.014],[35.082,1.014],[36.764,1.014]]
+ [8.141,1.934],[11.269,.986],[12.868,.986],[15.735,1.927],[18.732,1.426],
+ [21.73,1.927],[24.597,.986],[26.196,.986],[29.324,1.934],
+ [32.653,1.014],[34.347,1.014],[36.029,1.014]]
 
 // Steel sashes on painted plaster returns. Thin front planes for the
 // muntins keep the density of the upper floors independent of LOD.
@@ -83,7 +85,7 @@ function gallery(f,l){
    a.box(x+s*.153,19.778,1.231,.166,3.302,.186,wood,M.PLANK)
    if(l){
     a.box(x+s*.153,18.687,1.234,.228,1.041,.231,wood,M.PLANK)
-    a.box(x+s*.151,21.133,1.23,.367,.176,.267,walnut,M.PLANK)
+    a.box(x+s*.151,21.133,1.23,.296,.176,.267,walnut,M.PLANK)
     a.beam([x+s*.15,20.779,1.245],[x+s*.71,21.246,1.244],.129,.132,wood,M.PLANK)
    }
   }
@@ -268,49 +270,11 @@ function cigarRoom(q,l){
 }
 
 
-function graduate(q,l){
+function curtained(q,l,name){
  const w=q.w
- q.front(0,1.749,-.358,w+.007,2.305,0xebe0ce,M.FABRIC)
- if(l)for(let i=0,n=l===2?35:12;i<n;i++){
-  const x=w*((i+.5)/n-.5)
-  q.front(x,1.747,-.354,w/n*.454,2.301,i%2?0xd3c8ba:0xf1eadc,M.FABRIC)
- }
- glazing(q,0,w,.621,2.876,3,metal,l,0,0,.041,.332)
- tilesBelow(q,0,w,.611,l)
- let logo=pic('graduate488',454,207,(g,w,h)=>{
-  textFit(g,'Graduate',w/2,84,w*.91,112,'Fraunces',684,'#fff',0,true)
-  textFit(g,'PALO ALTO',w/2,162,w*.72,38,'Sans',824,'#fff',7)
- })
- sign(q,0,1.641,.056,w*.788,1.287,logo,0xc38c34)
-}
-
-function lou(q,l){
- let w=q.w
- room(q,w,2.887,4.785,0x9f7c5c,0x6f4939,0xdcc195)
- glazing(q,0,w,.608,2.868,3,metal,l,0,0,.041,.316)
- tilesBelow(q,0,w,.601,l)
- if(!l)return
- const logo=pic('lou488',352,133,(g,w,h)=>{
-  textFit(g,'Lou & Herbert’s',w/2,64,w-14,52,'Fraunces',676,'#fff4dd',1,true)
-  textFit(g,'CAFÉ   •   BAR',w/2,103,193,17,'Sans',742,'#ffeac9',5)
- })
- sign(q,0,1.756,.018,2.434,.807,logo,0xffedc5)
- counter(q.sub(0,-2.574),w-.421,1.167,.676,0x72472a,0xcfac79)
- for(let s of [-1,0,1]){
-  ceilingLamp(q,1.281*s,2.875,-1.723,.461,.388,0xffc27b)
-  let x=s*1.258
-  q.front(x,1.664,-4.744,1.109,1.733,0x4b2b21,M.PLANK)
-  for(let j=0;j<4;j++){
-   let b=1.107+j*.381
-   q.box(x,b,-4.56,1.103,.039,.317,0xb77943,M.MAPLE)
-   q.front(x,b-.02,-4.389,1.071,.033,0xffdb8f,M.GLOW)
-   if(l===2)for(let k=0;k<6;k++){
-    let u=x+(k-2.5)*.143
-    q.pole(u,-4.518,b+.02,k%2?.227:.199,.057,[0x638666,0x803a21,0x9a5833][k%3],M.GLASS,.038,6)
-    q.front(u,b+.13,-4.46,.081,.075,0xf1d7a8)
-   }
-  }
- }
+ glazing(q,0,w,.574,2.834,2,metal,l,0,0,.034,.249)
+ tilesBelow(q,0,w,.575,l)
+ if(name)sign(q,0,1.643,.043,w*.817,1.577,pic('488 window script',518,256,graduateLetter),0xffe6a7)
 }
 
 // Two screened bays at the Cowper corner. The temporary graphics describe
@@ -404,31 +368,6 @@ function blade(f,l){
  }
 }
 
-function lobby(q,l){
- let w=q.w
- room(q,w,3.589,5.689,0x9d8667,0xbcac8a,0xf4dfc4)
- if(!l){pane(q,0,q.w,.169,2.845,3,bronze,50,l);return}
- entry(q,0,-.462,1.876,2.917,0x684531,l,'488',true,2.426)
- q.front(0,3.231,-.496,1.912,.661,walnut,M.MAPLE)
- for(let s of sides){
-  let dx=(w-1.904)/2
-  let a=s*(.949+dx/2)
-  glazing(q,a,dx,.159,2.922,1,bronze,l,-.464,2.415,.068)
-  q.front(a,3.231,-.497,dx,.667,walnut,M.PLANK)
-  q.box(s*(w/2-.077),1.542,-.143,.214,2.784,.641,0x4f724b,M.TILE)
-  if(l===2)for(let j=0;j<17;j++){
-   const c=[0x58764d,0x99724c,0xc48d49,0x705f40,0x585846][j%5]
-   q.front(s*(w/2-.077),.25+j*.157,.182,.191,.146,c,M.STONE)
-  }
- }
- tracklights(q,0,-2.662,3.509,w-.326,4,l)
- counter(q.sub(.571,-4.629),w-.977,1.109,.846,walnut,0xc59059)
- q.front(.164,1.968,-5.618,w-.817,1.23,bronzed,M.PLANK)
- sign(q,.168,2.087,-5.602,w-1.286,.487,'Graduate',0xffcc61,'Fraunces',694,3,true)
- for(let x of [-.952,.946])ceilingLamp(q,x,3.543,-3.849,.478,.716)
-}
-
-
 function roofDeck(f,l){
  const w=W-gable*2
  f.flat(X,21.753,-D/2,w,D,0x9e8c72,M.PLANK)
@@ -456,43 +395,80 @@ function roofDeck(f,l){
 }
 
 function crossStreet(f,l){
- const bays=[[1.228,1.53],[4.727,1.073],[7.106,1.487],[10.322,1.882],[12.211,.733],[14.411,1.727]]
+ const bays=[[1.388,1.311],[4.779,1.202],[7.112,1.656],[10.186,1.706],[12.663,.903],[15.481,1.701],[17.924,1.013]]
  guestRooms(f,D,bays,l,true,5)
  wall(f,0,D,21.151,roof,white)
  f.box(D/2,21.615,.024,D+.167,.288,.356,sand,M.STONE)
  f.box(D/2,21.804,.052,D+.26,.079,.413,clay,M.TILE)
- if(l)for(let i of [5.572,8.199,10.826]){
-  let x=i===10.826?10.31:i
-  balcony(f,l,x,5.767,i===10.826?2.711:1.949,.407,metal,.874)
- }
+ if(l)for(let [x,w]of [[5.614,1.836],[10.234,2.622],[15.429,3.134]])
+  balcony(f,l,x,5.767,w,.407,metal,.874)
  crown(f,D,5.223,sand,.142)
- const [s,r,v]=openings(f,D,0,5.351,white,M.STUCCO,[
-  [1.211,3.632,.157,2.716,.146],[7.802,8.873,.158,2.527,.182],
-  [11.741,16.271,.158,3.598,.184]
+ const [s,,v]=openings(f,D,0,5.351,white,M.STUCCO,[
+  [.518,3.893,.157,2.822,.146],[7.266,8.655,.157,2.527,.182],
+  [12.403,18.147,.158,3.598,.184]
  ])
- door(s,0,0,s.w,s.h,0x625348,l,'',true,41,false,1.831)
- door(r,0,0,r.w,r.h,walnut,l,'',false,23,false,1.963)
+ // Valet's underground garage. The glazed upper part of the shutter
+ // returns the reflection of Cowper behind a protective dark grille.
+ s.front(0,1.515,-.029,s.w,2.724,0x362f2c,M.PLANK)
+ for(let i=0;i<18;i++){
+  const y=.238+.143*i
+  s.box(0,y,.024,s.w,.137,.054,i>=9&&i<=12?0x4c4543:0x645b54,i>=9&&i<=12?M.GLASS:M.METAL)
+ }
+ for(let i=-3;i<=3;i++)s.box(i*.537,1.606,.06,.047,2.347,.041,walnut,M.METAL)
+ f.box(2.169,3.061,.039,1.218,.391,.13,metal,M.METAL)
+ sign(f,2.169,3.075,.108,1.042,.166,'VALET ONLY',paper,'Sans',700,3)
  covered(v,l,2)
- screen(f,v,14.006,l)
+ screen(f,v,15.275,l)
  f.box(9.938,1.678,.023,1.345,.781,.119,metal,M.METAL)
- sign(f,9.938,1.813,.094,1.089,.248,'Graduate',0xf4dfb1,'Fraunces',652,1,true)
+ sign(f,9.938,1.813,.094,1.089,.248,'Graduate',0xf4dfb1,'Script',400,1,true)
  sign(f,9.938,1.544,.094,.926,.129,'PALO ALTO',0xf4dfb1,'Sans',638,4,true)
  f.box(5.889,1.128,.112,.476,1.313,.267,0x8b877f,M.METAL)
  if(l)for(let i=0;i<5;i++)f.front(5.881,1.536-.051*i,.247,.323,.023,0x4f4b43)
+ for(let x of [6.968,8.923])lantern(f.sub(x,0),l)
 }
-
-function rear(f,w,l){
+function rear(f,w,l,ground=true){
  const bays=Array.from({length:Math.floor(w/3)},(_,j)=>[(j+.5)*w/Math.floor(w/3),1.61])
- wall(f,0,w,0,roof,0xe5d8c1)
- f.box(w/2,21.71,0,w,.226,.203,sand,M.STONE)
+ wall(f,0,w,ground?0:4,roof,0xe5d8c1)
+ f.box(w/2,ground?21.702:21.71,0,w,.226,.203,sand,M.STONE)
  if(l)for(let i=0;i<5;i++)for(let [x] of bays){
   const y=6.221+i*3.16
   f.front(x,y+.713,.017,1.662,1.469,0x7c7266,M.WINDOW,[0,0,1,1])
   f.front(x,y+.713,.032,.058,1.467,metal,M.METAL)
   f.front(x,y-.048,.028,1.722,.079,white,M.STONE)
  }
- if(l)for(let x of [2.78,w-2.04])door(f,x,.034,1.431,2.737,0x746557,l,'',false,41,false,1.891)
+ if(ground)return
+ openings(f,w,0,4,0xe5d8c1,M.STUCCO,[
+  [13.065,15.179,.904,3.132,.113],[16.52,18.637,.904,3.132,.113],
+  [22.533,23.733,.904,2.41,.116]
+ ])
+ for(let x of [1.027,3.026,8.792,12.114,w-1.813])door(f,x,.034,1.293,2.737,0x746557,l,'',false,41,false,1.891)
+ for(let x of [3.448,6.751,10.602,24.907,28.949,31.156,34.914]){
+  const q=f.sub(x,.049)
+  q.box(0,1.615,0,.741,1.592,.147,0x958578,M.METAL)
+  if(l)for(let i=0;i<18;i++)q.box(0,.973+.077*i,.091,.608,.017,.052,metal,M.METAL)
+ }
+ if(l)for(let x of [5.927,27.095,32.076]){
+  f.pole(x,.173,.1,20.95,.051,0x8b7c66,M.METAL,.056,9)
+  for(let j=0;j<7;j++)f.pole(x,.173,.492+j*3.127,.051,.076,metal,M.METAL,.076,9)
+ }
+ // The rescue balconies project three and a half feet over the service strip.
+ for(let j=0;j<5;j++){
+  const y=5.791+j*3.16,x=18.72
+  balcony(f,l,x,y,4.562,.957,metal,.974)
+  if(j===4)continue
+  const r=j%2?1:-1
+  for(let z of [.364,.938]){
+   f.beam([x+r*1.596,y,z],[x-r*1.596,y+3.169,z],.083,.059,ironColor,M.METAL)
+   f.beam([x+r*1.596,y+.86,z],[x-r*1.596,y+4.018,z],.037,.04,metal,M.METAL)
+  }
+  if(l)for(let k=1;k<=15;k++){
+   const u=x+r*1.596*(1-k/8),Y=y+.1975*k
+   f.box(u,Y,.647,.239,.035,.566,ironColor,M.METAL)
+   f.box(u,Y+.466,.94,.021,.865,.037,metal,M.METAL)
+  }
+ }
 }
+const ironColor=0x313231
 
 function checkIn(l,f){
  if(!l)return
@@ -508,26 +484,21 @@ function checkIn(l,f){
  }
 }
 
-export function hotelWalls(g){
- g.rect(new Frame(null,482.141,8.423),0,0,.879,.665,.039)
-}
-
 export function president(b,r,l){
  const f=side(b,r)
- const widths=[[1.008,5.574],[6.439,11.061],[11.908,16.337],[17.196,21.004],[21.863,26.292],[27.139,31.761],[32.626,37.192]]
+ const widths=glazedBays
  const bays=openings(f,W,0,5.351,white,M.STUCCO,widths.map(([x,X])=>[x,X,.157,3.612,.177]))
  for(let [i,q] of bays.entries()){
   let x=(widths[i][0]+widths[i][1])/2
   if(i!==3)screen(f,q,x,l)
   if(i<2)covered(q,l,i)
   else if(i===2)barbers(q,l)
-  else if(i===3)lobby(q,l)
-  else if(i===4)lou(q,l)
-  else if(i===5)graduate(q,l)
+  else if(i===3)lobby488(b,l)
+  else if(i===4||i===5)curtained(q,l,i===4)
   else cigarRoom(q,l)
  }
- barbersPole(f.sub(11.695,0),l)
- for(let x of [6.007,16.736,26.746,32.181])lantern(f.sub(x,0),l)
+ barbersPole(f.sub(11.902,0),l)
+ for(let x of frontLights)lantern(f.sub(x,0),l)
  marquee(f,l)
  blade(f,l)
  crown(f,W,5.223,0xe4d5bf,.163)
@@ -537,7 +508,8 @@ export function president(b,r,l){
  pavilion(f.sub(W-gable,0),l)
  crossStreet(side(b,r,3),l)
  rear(side(b,r,1),D,l)
- rear(side(b,r,2),W,l)
+ rear(side(b,r,2),W,l,false)
+ f.box(W+.22,4.652,-D*.5,.451,9.201,D,white,M.STUCCO)
  roofDeck(f,l)
- checkIn(l,new Frame(b,482.141,8.423,pi,.154))
+ checkIn(l,entryDesk(b))
 }

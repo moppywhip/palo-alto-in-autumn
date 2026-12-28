@@ -39,6 +39,8 @@ A little farther along, look for seven carved shields above **O2 Valley**, then 
 
 The next three shops share the iron balcony. Look for the suit in the window at **Elite Cleaners & Tailors**, the pink coat and little shoes at **G.V.**, and the microscope on the workbench at **CaliPhonia**.
 
+Before the hotel, stop for a look at the pressing station at **Elite Cleaners & Tailors**, the shoes climbing the wall at **G.V.** and the repair bench at **CaliPhonia**. Enter **Graduate Palo Alto** at 488 University under the lighted canopy. Turn right in the lobby for the reading room, or continue past the stair to **Lou & Herbert’s** and the café fireplace. You can come out on Cowper.
+
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
@@ -134,6 +136,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The east wing of the Varsity](work/references/university460.md) and [ROOH](work/references/university473.md) document the salon, optician and restaurant across the street.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
+* [468 to 476 University](work/references/university468.md) and [Graduate Palo Alto](work/references/university488.md) cover the last few shops and hotel at Cowper.
 * [Paly’s Tower Building](work/references/tower.md) covers the lawn, corridor, restored reading room and exit to the quad. See also [the stadium and field](work/references/stadium.md) and [Lincoln Avenue](work/references/lincoln.md).
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
