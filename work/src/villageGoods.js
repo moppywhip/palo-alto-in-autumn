@@ -1,6 +1,10 @@
 // Street-facing displays. Dimensions are relative to the interior floor.
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {printView} from './peninsulaPrints.js'
+import {sportsStock} from './villageCards.js'
+import {rowanStock} from './villageRowan.js'
+import {briggsStock} from './villageBags.js'
+import {parcelStock} from './villageParcel.js'
 import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
@@ -275,6 +279,10 @@ export function arrangeGoods(f,v,l){
  if(v.text==='GreenRow')return rowStock(f,l)
  if(s==='cookie')return cookieStock(f,l)
  if(s==='poke')return pokeStock(f,l)
+ if(s==='cards')return sportsStock(f,l)
+ if(s==='glam')return rowanStock(f,l)
+ if(s==='bag')return briggsStock(f,l)
+ if(s==='parcel')return parcelStock(f,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)

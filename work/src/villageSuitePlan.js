@@ -63,7 +63,67 @@ export const frameShop={
   ['studio',.633,-11.601,2.921,.504]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop]
+export const cardVault={
+ name:'CARDVAULT',building:4,lo:185.1,hi:194.4,depth:16.943,offset:0,opening:1.951,recess:.255,
+ pieces:[
+  ['intro',-2.665,-.944,3.281,.978],
+  ['glass',-4.258,-4.583,.779,5.923],
+  ['counter',-2.185,-5.338,1.042,3.302],
+  ['packs',4.319,-3.388,.634,5.72],
+  ['feature',2.173,-2.419,1.286,1.179],
+  ['west',-2.685,-8.43,3.949,.738],
+  ['east',2.685,-8.43,3.949,.738],
+  ['wheel',2.509,-7.685,2.993,.821],
+  ['locker',-4.287,-12.938,.691,7.901],
+  ['jerseys',-1.456,-10.954,.406,4.287],
+  ['cases',4.201,-10.947,.902,4.292],
+  ['display',1.286,-11.362,1.204,2.927],
+  ['seat',-.682,-16.451,3.2,.972],
+  ['coffee',-.697,-14.531,2.035,.615],
+  ['pay',3.532,-15.578,1.073,2.706]
+ ]
+}
+export const rowan={
+ name:'Rowan',building:1,lo:90.9,hi:96.5,depth:10.644,offset:-1.1368,opening:1.132,recess:.294,hinge:-1,
+ pieces:[
+  ['letter',1.046,-.417,2.329,.529],
+  ['left',-2.494,-3.716,.587,1.646],['right',2.47,-2.394,.644,4.073],
+  ['studs',.249,-2.501,1.229,1.291],
+  ['desk',.071,-4.51,2.072,.861],
+  ['mirror',-2.699,-7.272,.185,5.104],
+  ['chair',-1.103,-7.035,1.233,1.353],['tray',-1.431,-8.32,.751,.686],
+  ['chair',1.704,-8.988,1.239,1.344],['tray',1.907,-7.826,.718,.712],
+  ['wash',-.068,-10.291,5.313,.698]
+ ]
+}
+export const briggs={
+ name:'BRIGGS & RILEY',building:3,lo:205.6,hi:210.3,depth:16.832,offset:1.034,opening:1.17,recess:.412,hinge:1,
+ pieces:[
+  ['window',-.927,-.736,2.283,.954],
+  ['flight',-2,-4.226,.686,5.787],
+  ['flight',2,-3.145,.684,5.594],
+  ['carry',-.313,-5.286,.791,1.413],
+  ['fig',-1.807,-7.642,.982,.993],
+  ['flight',-1.997,-12.323,.696,8.105],
+  ['flight',1.991,-7.371,.706,2.751],
+  ['register',1.457,-10.223,1.76,2.876],
+  ['flight',1.988,-14.073,.694,4.748],
+  ['carry',-.431,-13.014,.68,1.244],
+  ['repair',0,-16.456,3.259,.721]
+ ]
+}
+export const parcel={
+ name:'The UPS Store',building:1,lo:53.4,hi:57.8,depth:9.496,offset:-1.0032,opening:1.146,recess:.365,hinge:-1,
+ pieces:[
+  ['window',.98,-.443,1.979,.39],
+  ['mail',-1.98,-2.794,.427,4.591],
+  ['supplies',1.956,-1.558,.481,1.736],
+  ['copy',1.792,-3.142,.821,1.307],
+  ['service',.468,-5.203,3.409,1.327],
+  ['bins',0,-7.636,4.384,3.701]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Frontages parallel to El Palo Alto. The Kohler end faces the other way.
 const orientation=k=>k===4?-1:1

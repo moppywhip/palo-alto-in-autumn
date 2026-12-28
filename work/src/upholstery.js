@@ -45,9 +45,9 @@ const intervals=(d,r,l)=>l===2?[-d,-d+r*.485,-d+r,0,d-r,d-r*.485,d]:[-d,-d+r,d-r
 const spans=[1.531,1.353,1.13,1.385,1.47]
 // Map a rounded cuboid onto six patches. Coincident edge samples have
 // identical positions and normals, even with the slight crown on a seat.
-export function cushion(f,l,x,y,z,w,h,d,c,fabric=-1,pitch=0,roll=0,r=.061,puff=.008){
+export function cushion(f,l,x,y,z,w,h,d,c,fabric=-1,pitch=0,roll=0,r=.061,puff=.008,material=M.FABRIC){
  if(!l){
-  f.box(x,y,z,w,h,d,c,M.FABRIC)
+  f.box(x,y,z,w,h,d,c,material)
   return
  }
  r=min(r,min(w,h,d)*.462)
@@ -75,7 +75,7 @@ export function cushion(f,l,x,y,z,w,h,d,c,fabric=-1,pitch=0,roll=0,r=.061,puff=.
    }
    const [dx,dy,dz]=spin(...p),normal=spin(...norm.map(q=>q/scale))
    const s=k===0?a[2]:a[0],t=k===1?a[2]:a[1]
-   const ix=b.vert([X+dx,Y+dy,Z+dz],normal,c,tex?M.SIGN:M.FABRIC,
+   const ix=b.vert([X+dx,Y+dy,Z+dz],normal,c,tex?M.SIGN:material,
     uv[0]+(.5+s/span)*(uv[2]-uv[0]),uv[1]+(.5+t/span)*(uv[3]-uv[1]),.936+.087*p[1]/half[1])
    if(u&&v){b.idx(ix-n-1,ix-n,ix);b.idx(ix-n-1,ix,ix-1)}
   }

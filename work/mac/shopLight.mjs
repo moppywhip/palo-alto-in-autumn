@@ -5,7 +5,7 @@ import {units} from '../src/villageDirectory.js'
 import {suiteByName} from '../src/villageSuitePlan.js'
 
 const values={
-  frame:.66,bag:.51,parcel:.57,cards:.49,glam:.63,cookie:.371,poke:.272,
+  frame:.66,bag:.51,parcel:.57,cards:.468,glam:.391,cookie:.371,poke:.272,
   fragrance:.263,beauty:.35,bank:.491,kitchen:.412,bath:.55,stanford:.381,
   linen:.542,books:.431,juice:.428,howie:.315,horse:.242,tapas:.278
 }

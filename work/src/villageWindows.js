@@ -3,6 +3,10 @@
 import {Frame} from './mesh.js'
 import {M,pi,min,max,round,tint,blend,hex,clamp} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
+import {sportsFront} from './villageCards.js'
+import {rowanFront,rowanLogo} from './villageRowan.js'
+import {briggsFront} from './villageBags.js'
+import {parcelFront,parcelHeader} from './villageParcel.js'
 import {framesFront} from './villageFrames.js'
 import {pokeFront,pokeBeam} from './villagePoke.js'
 import {cookieBeam,cookieFront} from './villageCookie.js'
@@ -17,6 +21,8 @@ import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
 function tenantArt(v,hanging){
+ if(v.scene==='glam')return rowanLogo()
+ if(v.scene==='parcel')return parcelHeader()
  let {text,face,sp,sub,ink,field,scene}=v
  const [font,weight]=faces[face],script=face==='W'
  const w=hanging?248:round(clamp(text.length*27+37,172,412)),h=hanging?64:54
@@ -161,6 +167,10 @@ function shop(b,v,l){
  if(v.text==='GreenRow')rowFront(f,v,l)
  else if(scene==='cookie')cookieFront(f,v,l)
  else if(scene==='poke')pokeFront(f,v,l)
+ else if(scene==='cards')sportsFront(f,v,l)
+ else if(scene==='glam')rowanFront(f,v,l)
+ else if(scene==='bag')briggsFront(f,v,l)
+ else if(scene==='parcel')parcelFront(f,v,l)
  else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{

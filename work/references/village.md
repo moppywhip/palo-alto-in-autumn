@@ -30,3 +30,16 @@ The [Framebridge opening photos](https://tandcvillage.com/event-promotion/frameb
 The display rooms along all 73 frontage sections now have modeled rear walls and local light pools. No window in this directory uses one of the eight stock shop backgrounds. Most of the shops still have only a display area behind the glass. The exterior leasing plan does not specify their interior layouts.
 
 Run `node test/village.mjs`, `node test/villageSuites.mjs` and `node test/villageLens.mjs` from the work directory to check every frontage, verify exit routes and test the camera under the eaves.
+
+
+## Four more specialty stores
+
+The [Palo Alto CardVault photos](https://cardvaultbytombrady.com/pages/cardvault-palo-alto-town-and-country-village) show the recessed shop sign, silver sill, white vinyl logos, bright cabinets, sports mural, round vault passage, shirt frames and dark lounge. The vault leaf stays open to the side of a walkable circular reveal. The card art and mural are original designs, including invented trading cards.
+
+The [Rowan studio photographs](https://heyrowan.com/pages/about-town-country-village-california-studio) show 20B above the door, the large yellow and blue R, tiled illustrations, rounded mirror, chrome and tan chairs, trays and ceiling strips. The mix of poster designs and the placements of the counters are interpretations.
+
+The [Briggs & Riley Palo Alto showroom](https://www.briggs-riley.com/pages/palo-alto-store) informed the long runs of light oak shelves, dark cases, plant, lower beam, display tables and sign above the rear part of the room. The doorway, case designs, fixtures, wall pictures and checkout area are inferred.
+
+The [local UPS Store listing](https://locations.theupsstore.com/ca/palo-alto/855-el-camino-real) confirms store 6105 and its services. I used those services and the suite location in the center plan to stage the mailboxes, packing supplies, two scales, copier and shipping counter. Neither the door offset nor the arrangement of that interior is verified. Labels are drawings with no customer data.
+
+For all four shops, depth and exact fixture positions are estimates. Each includes collision walls, a tested path back outside and separate lighting. Only original illustrations and geometry are distributed.

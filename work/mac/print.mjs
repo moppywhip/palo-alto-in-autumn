@@ -67,7 +67,7 @@ const lighting=Promise.all(Array.from({length:4},async()=>{
  }
 }))
 let A=[...arts.values()].sort((a,b)=>b.h-a.h||b.w-a.w)
-const size=6144,rows=[]
+const size=8192,rows=[]
 let cursor=0
 for(let q of A){
  let row=rows.find(e=>e.h>=q.h&&e.x+q.w+12<size)
@@ -77,7 +77,7 @@ for(let q of A){
 let atlas=Object.create(null),height=Math.ceil(cursor/64)*64
 // Fit on the 2D Metal texture without halving every letter if one row
 // tips us over the budget. Both dimensions are multiples of 64 here.
-const factor=Math.min(2,Math.floor(16*Math.min(12600/size,15872/height,Math.sqrt(106e6/(size*height))))/16)
+const factor=Math.min(2,Math.floor(16*Math.min(12600/size,15872/height,Math.sqrt(149e6/(size*height))))/16)
 if(factor<1)throw Error('Divide sign atlas before adding more labels')
 let canvas=createCanvas(size*factor,height*factor),c=canvas.getContext('2d')
 c.scale(factor,factor)

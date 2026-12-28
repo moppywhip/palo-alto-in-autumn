@@ -39,7 +39,7 @@ row(0,1.93,[
  [75,'MARIGOLD ROW','silk',white,milk,0xa96321,'R',11,0],
  [83.7,'MARINE LAYER','stripe',sea,0x345260,white,'H',3,.14],
  [90.9,'bluemercury','beauty',blue,0x1e354c,white,'L',2,-.18],
- [96.5,'rowan','glam',white,0xead0cf,0x923956,'B',-5,.176],
+ [96.5,'Rowan','glam',0xc0bdb7,0xffeee1,0xeb2260,'H',-6,-.203],
  [101.39,'ASIAN BOX','box',white,0x3d4a40,white,'H',-1,.3423]
 ])
 // The entire north arcade turns the corner through LuLu’s and Kara’s.
@@ -98,7 +98,7 @@ row(9,120.21,[
 row(12,171.56,[
  [178.9,'The Penny|ICE CREAMERY','penny',white,0xf1cdcd,0x623c38,'W',2,.21],
  [185.1,'SWEET55|SWISS CHOCOLATES','swiss',black,black,milk,'L',4,-.216],
- [194.4,'CARDVAULT|BY TOM BRADY','cards',black,black,white,'C',3,.112],
+ [194.4,'CARDVAULT|BY TOM BRADY','cards',0xb6b2a9,0x141b20,white,'C',3,0],
  [202.5,'LAGREE|FITNESS CLUB','gym',coal,coal,milk,'L',8,0],
  [223.82,'KOHLER|SIGNATURE STORE','bath',black,black,white,'H',-4,-.068]
 ],true)
@@ -131,7 +131,7 @@ row(18,0,[
 
 // Suite plates that appear over the parking bays. Leave missing numbers blank.
 const addresses={
- 0:[1,3,4,0,9,10,'13A','13B',0,15,16,18,20,0,21],
+ 0:[1,3,4,0,9,10,'13A','13B',0,15,16,18,20,'20B',21],
  3:[45,43,40,37,36,35,33],4:[49,50],5:[50,57,60,63,65],
  6:[65,67,74,75,82,77],7:[77,82],8:[34,33],9:[85,88,95,98,99,102,103,104,105,0,108,109],
  12:[121,123,125,126,127],13:[121,120,116,115,110],14:[110,138,135,130],
