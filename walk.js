@@ -4,10 +4,13 @@ const shots=[
  ['university','University Avenue',79],
  ['union','Local Union 271',59],
  ['lincoln','Lincoln Avenue',68],
+ ['hawthorne','Hawthorne Avenue',70],
  ['village','Town & Country Village',81],
  ['boichik','Boichik Bagels',79],
  ['wildseed','Wildseed',66],
+ ['parklet','University Parklet',39],
  ['manresa','Manresa Bread',77],
+ ['counter','At the Bar',60],
  ['paly','Palo Alto High School',64],
  ['willow','Willow Place Bridge',75]
 ]
@@ -17,6 +20,7 @@ function fullView(){
  still.src=shown.src
  still.alt=shots[at][1]+' in Palo Alto in Autumn'
  byId('place').textContent=shots[at][1]
+ byId('lunch').hidden=!['union','counter','parklet'].includes(shots[at][0])
 }
 let [shown,next]=document.querySelectorAll('.scene')
 const thin=matchMedia('(max-width:750px)')
@@ -30,7 +34,7 @@ async function show(delta){
  pending=(pending+delta+shots.length)%shots.length
  const [file,label]=shots[pending]
  const preview=new Image()
- preview.src=file+'.webp'+(file==='union'?'?v=43':'')
+ preview.src=file+'.webp'+(file==='union'?'?v=44':'')
  try{await preview.decode()}catch(e){
   if(request===id){
    pending=at
@@ -59,6 +63,32 @@ document.addEventListener('keydown',event=>{
  }
 })
 const film=byId('film'),video=film.querySelector('video')
+const title=film.querySelector('p>span'),saveFilm=film.querySelector('p>a')
+const trailer={
+ src:video.getAttribute('src'),poster:video.getAttribute('poster'),label:video.getAttribute('aria-label'),
+ captions:'sounds.vtt',file:saveFilm.download,about:title.textContent,action:'Save trailer'
+}
+const walk={
+ src:'local-union.mp4',poster:'union.webp?v=44',captions:'lunch.vtt',
+ label:'Walk inside Local Union 271 from University Avenue, with ambient sound',
+ file:'Local Union 271.mp4',about:'Local Union 271 · Preview 44',action:'Save walk'
+}
+function showFilm(lunch){
+ const info=lunch?walk:trailer
+ if(video.getAttribute('src')!==info.src){
+  video.pause()
+  video.poster=info.poster
+  video.setAttribute('aria-label',info.label)
+  video.querySelector('track').src=info.captions
+  video.src=saveFilm.href=info.src
+  saveFilm.download=info.file
+  saveFilm.lastChild.nodeValue=info.action
+  title.textContent=info.about
+  film.classList.toggle('inside',lunch)
+  film.setAttribute('aria-label',lunch?'Restaurant walkthrough':'Game trailer')
+  film.querySelector('.close').setAttribute('aria-label',lunch?'Close walk':'Close trailer')
+ }
+}
 for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'credits',share:'sharing',enlarge:'gallery'})){
  const trigger=byId(source),dialog=byId(target)
  if(typeof dialog.showModal!=='function')continue
@@ -66,6 +96,7 @@ for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'cr
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
   e.preventDefault()
   if(dialog===gallery)fullView()
+  if(dialog===film)showFilm(false)
   dialog.showModal()
   dialog.scrollTop=0
   if(dialog===film)video.play().catch(()=>{})
@@ -76,6 +107,16 @@ for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'cr
   if(e.target!==dialog)return
   const box=dialog.getBoundingClientRect()
   if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()
+ })
+}
+for(const link of document.querySelectorAll('a[href="local-union.mp4"]')){
+ if(!film.showModal)break
+ link.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  e.preventDefault()
+  showFilm(true)
+  film.showModal()
+  video.play().catch(()=>{})
  })
 }
 film.addEventListener('close',()=>video.pause())

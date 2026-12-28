@@ -167,3 +167,15 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
  .controls{gap:7px;margin-top:9px}
  .controls .circle{width:40px;height:40px}
 }
+
+.print-frame{position:relative}
+#lunch:not([hidden]){position:absolute;bottom:14px;left:14px;background:#1f120bd9;border:1px solid #fff3d755;border-radius:100px;padding:12px 17px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:620}
+#lunch:hover{background:#2d1d12;color:var(--gold)}
+#lunch span{opacity:.7;font-variant-numeric:tabular-nums}
+#lunch svg{width:14px;height:14px}
+#film.inside{width:min(92vw,calc((100svh - 125px) * 1.6),1728px)}
+#film.inside video{aspect-ratio:8/5}
+@media(max-height:532px) and (orientation:landscape){
+ #film.inside{width:min(84vw,calc((100svh - 68px) * 1.6))}
+}
+@media(max-width:480px){#lunch:not([hidden]){font-size:12px;bottom:10px;left:10px}}

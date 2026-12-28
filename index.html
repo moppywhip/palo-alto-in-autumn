@@ -17,8 +17,8 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css?v=43">
-<script src="walk.js?v=43" defer></script>
+<link rel="stylesheet" href="autumn.css?v=44">
+<script src="walk.js?v=44" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -64,7 +64,7 @@
  </div>
  <section class="tour" aria-label="Game screenshots">
   <button class="print" id="enlarge" aria-haspopup="dialog" title="View full screenshot">
-   <span class="frame"><span class="number">01</span> <small>/</small> 09 <svg aria-hidden="true"><use href="#expand"/></svg></span>
+   <span class="frame"><span class="number">01</span> <small>/</small> 12 <svg aria-hidden="true"><use href="#expand"/></svg></span>
    <span id="caption" aria-live="polite">University Avenue</span>
   </button>
   <button class="circle" aria-label="Previous screenshot" id="previous"><svg><use href="#arrow"/></svg></button>
@@ -73,7 +73,10 @@
 </footer>
 </div>
 <dialog id="gallery" aria-label="Game screenshots">
- <img id="still" width="2560" height="1600" alt="">
+ <div class="print-frame">
+  <img id="still" width="2560" height="1600" alt="">
+  <a href="local-union.mp4" id="lunch" hidden><svg aria-hidden="true"><use href="#play"/></svg>Walk inside <span>0:36</span></a>
+ </div>
  <div class="controls">
   <button class="circle" aria-label="Previous screenshot" id="back"><svg><use href="#arrow"/></svg></button>
   <span id="place" aria-live="polite"></span>
@@ -99,7 +102,8 @@
   <div><dt>Open the map</dt><dd><kbd>M</kbd></dd></div>
   <div><dt>Take a photo</dt><dd><kbd>Space</kbd></dd></div>
  </dl>
- <div class="copy"><p>On the map, choose <kbd>Q</kbd> for Local Union 271 or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. At a free table press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>
+ <div class="copy"><p>On the map, choose <kbd>Q</kbd> for Local Union 271 or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. When the seat prompt appears, press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>
+ <a class="more" href="local-union.mp4" id="walkInside"><svg aria-hidden="true"><use href="#play"/></svg> Inside Local Union 271 · Preview 44</a>
  <a class="more" href="https://github.com/moppywhip/palo-alto-in-autumn#play-on-a-mac">All controls and destinations <svg><use href="#external"/></svg></a>
 </dialog>
 <dialog id="credits" class="paper" aria-labelledby="creditTitle">
