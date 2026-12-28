@@ -14,7 +14,32 @@ pixels=4 # samples per metre, before interpolating the classification surface
 low,high=-614,-392
 X,Z=954,1496
 span=112
-def rasterize():
+def samples(north):
+    if not north:
+        for f in sorted(Path('build/cloud').glob('*.npy')):
+            yield np.load(f)
+        return
+    # A bridge spans two distinct levels. Work with the raw northern
+    # returns and their own grade grid, then retain only the level yards
+    # at settlement. Never project the upper gardens onto the creek bed.
+    from northscan import domain,north as bank
+    from scan import pitch
+    ox,oz,_,edge=domain
+    grid=np.load(bank/'surface.npy')
+    for f in sorted((bank/'lidar').glob('*.npy')):
+        a=np.load(f)
+        a=a[a['z']<edge]
+        if not len(a):continue
+        a['y']-=nd.map_coordinates(grid,[(a['z']-oz)/pitch-.5,(a['x']-ox)/pitch-.5],order=1,mode='nearest')
+        yield a
+    # Complete the final metre to the original survey and provide a
+    # small overlap for the smoothing kernel without doubling any hits.
+    for f in sorted(Path('build/cloud').glob('*.npy')):
+        a=np.load(f,mmap_mode='r')
+        if not len(a) or a['z'].min()>=Z or a['z'].max()<edge:continue
+        yield a[(a['z']>=edge)&(a['z']<Z)]
+
+def rasterize(north=False):
     folder.mkdir(exist_ok=True)
     W,H=(X-low)*pixels,(Z-high)*pixels
     shape=(H,W)
@@ -26,8 +51,7 @@ def rasterize():
     stems=twigs.copy();upper=twigs.copy()
     # Use classified low vegetation as support, including low shrubs from
     # unclassified returns. Do not use upper crown returns to fill in holes.
-    for f in sorted(Path('build/cloud').glob('*.npy')):
-        ar=np.load(f)
+    for ar in samples(north):
         x,z,y,c,V=[ar[k] for k in ar.dtype.names]
         a=(x>=low)&(x<X)&(z>=high)&(z<Z)
         g=a&(abs(y)<.237)&((c==1)|(c==2))
@@ -56,7 +80,7 @@ def ring(p):
     return np.reshape(p,(-1,2))
 def poly(p):
     return Polygon(ring(p)).buffer(0)
-def layers(d):
+def layers(d,north=False):
     # The GIS lots at corners frequently touch the surveyed curb. Do not
     # assume that all of the area inside one parcel is unpaved or open.
     plantable=[];obstacles=[];rails=[];fronts=[]
@@ -65,7 +89,7 @@ def layers(d):
         if p[0] in [0,7]:
             plantable.append(Polygon(ring(p[1]),[ring(q) for q in p[2:]]).buffer(0))
     for r in d['r']:
-        if r[4]==1:fronts.append(LineString(ring(r[-1])).buffer(r[1]+r[2]+r[3]+32,quad_segs=4))
+        if r[4]==1 or (north and min(r[-1][1::2])<Z):fronts.append(LineString(ring(r[-1])).buffer(r[1]+r[2]+r[3]+32,quad_segs=4))
     for b in d['b']:
         key,k=b[:2];p=poly(b[4])
         obstacles.append(p.buffer(.531,quad_segs=2))
@@ -97,7 +121,11 @@ def mask(trees,x,z,width,height,spacing):
     e=local(trees[0],x,z,width,height)
     if e.is_empty:return None
     area=e.intersection(local(trees[1],x,z,width,height)).difference(local(trees[2],x,z,width,height))
-    if area.is_empty:return None
+    # A shared lot boundary can leave zero-width linework in a mixed
+    # collection. Extract the polygonal surface before preparing it.
+    # GEOS would otherwise re-node every line for every sampling point.
+    if area.geom_type=='GeometryCollection':area=area.buffer(0)
+    if area.is_empty or area.area==0:return None
     sh.prepare(area)
     ux=x+(.5+np.arange(int(width*spacing)))/spacing
     uz=z+(.5+np.arange(int(height*spacing)))/spacing
@@ -162,11 +190,11 @@ def plants(tops,hits,grass,isleaf,stems,upper,free,x,z,spacing):
     return out
 
 
-def analyze(region=None):
+def analyze(region=None,north=False):
     start=time.time()
     d=get('world')
     a=[np.load(folder/(key+'.npy'),mmap_mode='r') for key in ('tops','hits','grass','isleaf','stems','upper')]
-    trees=layers(d)
+    trees=layers(d,north)
     print('Masks ready',round(time.time()-start,2),flush=True)
     all=[]
     def sample(u,v,w,h):
@@ -186,8 +214,11 @@ def analyze(region=None):
     return all
 if __name__=='__main__':
     import sys
-    if '--refresh' in sys.argv or not (folder/'upper.npy').exists():rasterize()
+    north='--north' in sys.argv
+    if north:
+        folder=Path('build/gardens-north')
+        low,high,X,Z=-716,-1025,1100,-337
+    if '--refresh' in sys.argv or not (folder/'upper.npy').exists():rasterize(north)
     region=None if '--check' not in sys.argv else (202,562,232,286)
-    q=analyze(region)
-    Path('build/bushes'+('Sample' if region else '')+'.json').write_text(json.dumps(q,separators=(',',':')))
-
+    q=analyze(region,north)
+    Path(('build/bushes-north' if north else 'build/bushes')+('Sample' if region else '')+'.json').write_text(json.dumps(q,separators=(',',':')))
