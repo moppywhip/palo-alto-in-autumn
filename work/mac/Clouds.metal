@@ -73,8 +73,12 @@ inline float4 cumulus(float3 v,float3 origin,texture3d<half> clouds,constant Fra
  float2 wind=float2(5.84f,1.468f)*f.breeze.x;
  float2 base=(origin.xz-wind+(1430.f-origin.y)*dist*v.xz)/cloudSpan+float2(.361f,.618f);
  float2 stretch=dist*v.xz*(cloudDepth/cloudSpan);
- int count=mirror?13:f.film.w>2.5f?28:16;
- float step=1.f/float(count);
+ // At grazing angles a fixed height interval can span several cloud
+ // cells. Shorten it gradually so the lower surface has no contour lines.
+ float samples=mirror?clamp(6.85f*dist,13.f,38.f):
+               f.film.w>2.5f?clamp(15.f*dist,28.f,97.f):clamp(8.742f*dist,16.f,61.f);
+ int count=int(ceil(samples));
+ float step=1.f/samples;
  float extinction=-.0117f*cloudDepth*step*dist;
  float trans=1,lit=0,openSky=0;
  for(int i=0;i<count;i++){

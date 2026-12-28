@@ -1,9 +1,6 @@
 #pragma once
 #include "Support.hh"
 
-// The marine layer is well above our playable elevation range. Prepare a
-// small repeating slab in world coordinates and integrate the sun path once
-// per lighting preset. A reflection and a direct view sample the same slab.
 // Pausing motion freezes the current gust. Traffic, crossings, fountains
 // and the rest of the simulation retain their independent clock.
 inline float breeze(float now,bool wind,const Frame& previous,bool initialized){
@@ -11,6 +8,8 @@ inline float breeze(float now,bool wind,const Frame& previous,bool initialized){
  return previous.breeze.x+(wind?now-previous.eyeTime.w:0.f);
 }
 
+// Prepare the cloud field in world coordinates and integrate the solar
+// path once per lighting preset. Direct views and reflections share it.
 struct Clouds {
  static constexpr int across=256,high=48;
  Compute vapor,scatter;

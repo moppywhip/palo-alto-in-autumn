@@ -25,7 +25,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  texture2d_array<half> maps [[texture(4)]],texture2d<half> signs [[texture(5)]],
  texture2d<half> scatter [[texture(6)]],texture3d<half> volume [[texture(7)]],
  texture2d<half,access::write> spec [[texture(8)]],texture2d<uint,access::read> windows [[texture(9)]],
- texture3d<half> clouds [[texture(10)]],uint2 cell [[thread_position_in_grid]]){
+ texture3d<half> clouds [[texture(10)]],texture2d<half> ridges [[texture(11)]],uint2 cell [[thread_position_in_grid]]){
  uint2 k=min(uint2(f.viewRect.xy)-1,cell*2+rayPhase(f));
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv);
@@ -37,7 +37,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  float3 ray=viewRay(uv,f),dir=normalize(ray),n=glass?paneNormal(pane.y):normalize(info.xyz);
  float3 p=f.eyeTime.xyz+ray*z;
  float3 face=dot(dir,n)>0?-n:n;
- float3 radiance=reflected(p,face,reflect(dir,face),length(ray)*z,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds);
+ float3 radiance=reflected(p,face,reflect(dir,face),length(ray)*z,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds,ridges);
  spec.write(half4(half3(radiance),half(glass?-z:z)),cell);
 }
 inline float4 matchSpecular(uint2 pixel,int m,float z,float3 n,

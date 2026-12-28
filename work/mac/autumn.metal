@@ -985,6 +985,8 @@ inline float3 air(float3 v,constant Frame& f){
  return base+float3(1,.625,.29)*focus*f.day.r*(.25f+.16f*f.mood.y);
 }
 #include "Clouds.metal"
+#include "Horizon.metal"
+#include "Vista.metal"
 float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
  float sun=saturate(dot(ray,f.sun.xyz));
  float3 sky=cirrus(air(ray,f),ray,f.eyeTime.xyz,f);
@@ -993,23 +995,18 @@ float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
  float spread=pow(sun,41.f)*.48f+pow(sun,366.f)*1.12f+pow(sun,2301.f)*4.84f+smoothstep(.999977f,.999995f,sun)*27.f;
  sky+=float3(1,.792,.544)*spread*(1-f.mood.x*.937f)*(1.f-fog.a*.954f);
  sky=mix(f.horizon.rgb,sky,smoothstep(-.092f,.035f,ray.y));
- // Low tree-covered foothills on the Peninsula side of the valley.
- float west=smoothstep(-.46f,.78f,-ray.x);
- float r=ray.z*14.f+ray.x*2.f;
- float ridge=.008f+west*(.021f+.048f*noise(float2(r*.62f,1))+.019f*noise(float2(r*2.55f,6))+.009f*noise(float2(15*r,2)));
- sky=mix(sky,f.fog.rgb*.784f,(1-smoothstep(ridge-.0017f,ridge+.002f,ray.y))*.555f);
  return sky;
 }
 float3 atmosphere(float3 color,float3 ray,float d,constant Frame& f){
  float alignment=saturate(dot(ray,f.sun.xyz));
  float against=pow(alignment,8.f);
  float dist=max(0.f,d-2.f);
- bool cinematic=f.film.w>2.5f;
- float haze=1-exp(-dist*(cinematic?.00191f+.000715f*f.mood.y:.00341f+.00134f*f.mood.y)*(1+.91f*against));
- float far=cinematic?smoothstep(146.f,322.f,d):smoothstep(116.f,238.f,d);
- float3 fog=mix(f.fog.rgb,air(ray,f)*.95f,far);
- fog+=float3(.84,.504,.204)*against*(cinematic?.393f:.94f)*f.day.r;
- return mix(color,fog,saturate(haze*.773f+far*.65f));
+ float density=.00124f+.000489f*f.mood.y;
+ float extinction=density*(min(dist,341.f)+max(0.f,dist-341.f)*.45f);
+ float haze=1.f-exp(-extinction*(1.f+.72f*against));
+ float3 fog=mix(f.fog.rgb*.884f,air(ray,f)*.509f,smoothstep(72.f,1620.f,dist));
+ fog+=float3(.84,.504,.204)*against*.267f*f.day.r;
+ return mix(color,fog,haze);
 }
 #include "Daylight.metal"
 // Tent filtering on stabilized cascades, rotated with the sample pattern.
@@ -1436,14 +1433,14 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
 }
 
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
- texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds){
+ texture2d_array<half> maps,texture2d<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
  auto hit=trace(origin,v,99.f,bvh,tris,f,maps,signs);
  if(hit.k<0){
   float horizon=smoothstep(-.114f,.182f,v.y);
-  float3 sky=mix(f.fog.rgb*.517f,clouded(v,p,f,clouds),horizon);
+  float3 sky=mix(f.fog.rgb*.517f,landscape(clouded(v,p,f,clouds),v,f,ridges),horizon);
   return mix(sky,back,smoothstep(58.f,96.f,dist));
  }
  device const Vertex *a=tris+hit.k;
@@ -1519,7 +1516,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
  texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],
- texture3d<half> clouds [[texture(19)]],uint2 k [[thread_position_in_grid]]){
+ texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -1528,8 +1525,10 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  uint2 surfaceGlass=windows.read(k).rg;
  uint pane=surfaceGlass.x;
  if(d<.0000001f){
-  shade=skyColor(dir,f,clouds);
+  shade=landscape(skyColor(dir,f,clouds),dir,f,ridges);
   p=f.pastEye.xyz+un*z;
+ }else if(shape.read(k).w>=127.h){
+  shade=atmosphere(sqr(float3(dye.read(k).rgb)/.7f),dir,length(un)*z,f);
  }else{
   float4 c=float4(dye.read(k)),info=float4(shape.read(k));
   float3 n=normalize(info.xyz);
@@ -1606,7 +1605,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 r=reflect(dir,face);
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
-   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds,ridges);
    if(m==16&&fract(info.w)>.25f){
     float cosTheta=saturate(dot(face,-dir));
     float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
@@ -1635,7 +1634,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 bounce=reflect(dir,face);
   float4 reused=0;
   if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
-  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,maps,signs,A,B,scatter,volume,clouds,ridges);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);

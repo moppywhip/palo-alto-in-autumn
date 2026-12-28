@@ -33,14 +33,15 @@ def read_tile(name,folder):
     tmp.replace(dest)
     return dest
 
-def selected():
+def selected(*,area=None,max_level=20,top=115):
+    extent=bounds if area is None else area
     a,b,c,A,B,C=json.loads(read_tile('ept.json','').read_text())['bounds']
     def intersects(key):
         depth,x,y,z=map(int,key.split('-'))
         r=(A-a)/2**depth
-        if c+r*z>115 or c+r*(z+1)<-18:return False
+        if depth>max_level or c+r*z>top or c+r*(z+1)<-18:return False
         corners=[lidar_xy(*project.transform(a+(x+i)*r,b+(y+j)*r))for i,j in [(0,0),(0,1),(1,1),(1,0)]]
-        return bounds.intersects(Polygon(corners))
+        return extent.intersects(Polygon(corners))
     levels=Counter()
     todo=['0-0-0-0']
     tiles={}
@@ -58,7 +59,7 @@ def selected():
             if n<0:todo.append(k)
             elif n:tiles[k]=n
     for k,v in tiles.items():levels[int(k.split('-')[0])]+=v
-    print('Region',bounds.bounds,'points by level',sorted(levels.items()))
+    print('Region',extent.bounds,'points by level',sorted(levels.items()))
     print('Tiles',len(tiles),'returns before clipping',sum(tiles.values()),flush=True)
     return tiles
 

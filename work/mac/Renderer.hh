@@ -3,6 +3,8 @@
 #include "Footfall.hh"
 #include "Meadow.hh"
 #include "Clouds.hh"
+#include "Horizon.hh"
+#include "Vista.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -19,6 +21,8 @@ struct Renderer {
  Footfall contacts;
  Meadow lawns;
  Clouds clouds;
+ Horizon horizon;
+ Vista vista;
  Art art;id<MTLLibrary> library;
  Pipeline geometry,shadows,glazing;Compute sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
@@ -64,8 +68,11 @@ struct Renderer {
   contacts.setup(dev);
   lawns.setup(dev,library);
   clouds.setup(dev,library);
+  horizon.setup(dev,library,city.base);
+  vista.setup(dev,library,city.base);
   art.setup(dev,queue,city.base);
   if(city.arboretum.empty())city.treeModels();
+  vista.makeCrowns(queue,library,city,art.maps,writeNear);
  }
  void invalidate(){
   history=false;shadowsDirty=true;refreshing=-1;lawns.dirty=true;
@@ -158,7 +165,7 @@ struct Renderer {
  Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
   auto& sky=timesOfDay[mode];const auto& p=city.lens();
   Frame f={};
-  float w=width,h=height,near=.053f,far=quality>2?437.f:365.f;
+  float w=width,h=height,near=.053f,far=quality>2?2790.f:quality==2?1845.f:1300.f;
   int j=frames%16+1;
   float2 offset=jitter?float2{(halton(j,2)-.5f)/w,(halton(j,3)-.5f)/h}:float2{0,0};
   float tx=tanf(radians(p.fov)*.5f)*w/h,ty=tx*h/w;
@@ -321,6 +328,7 @@ struct Renderer {
   // The opaque products, mullions, street furniture and people have already
   // written depth. Keep the closest exposed glass interface for each ray.
   if(!cast){
+   triangles+=vista.draw(e,f,frustum,draws);
    [e setRenderPipelineState:glazing];
    [e setDepthStencilState:readNear];
    [e setVertexBufferOffset:0 atIndex:2];
@@ -389,6 +397,7 @@ struct Renderer {
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};
   clouds.prepare(e,mode);
+  horizon.prepare(e,f,mode);
   int frame=frames%2;
   if(quality>2){
    textures({depth,shadow[0],shadow[1],airLight});
@@ -408,10 +417,10 @@ struct Renderer {
   }
   Texture localField=art.volume;
   if(f.field.y>.5f){
-   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light});
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

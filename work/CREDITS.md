@@ -11,7 +11,11 @@ The school and residential scenes are for virtual exploration.
   supplied street and building geometry, street tree records and parcel context.
 * [USGS 3D Elevation Program](https://www.usgs.gov/3d-elevation-program)
   lidar for Santa Clara County, California, 2020, informed roof planes,
-  the canopy and heights.
+  the canopy and heights. The [USGS one arc-second elevation grids](https://data.usgs.gov/datacatalog/data/USGS%3A35f9c4d4-b113-4c8d-8691-47c428c29a5b)
+  supply the distant ridges across the Peninsula and East Bay.
+* Stanford's public [Hoover Tower survey](https://architectplanning.stanford.edu/hoover-tower)
+  and [stadium entry photograph](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=09-505)
+  helped identify features visible across El Camino.
 * Streets, paths and features include © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
   The game database is included as `world.json` in the app’s
   `Contents/Resources` folder and shared under the
@@ -76,4 +80,3 @@ Apple's Metal, AppKit, JavaScriptCore and AVFoundation are provided by macOS.
 The experimental browser renderer uses Three.js. Fraunces, DM Sans, Oswald,
 Yellowtail and UnifrakturMaguntia are used in the artwork. The distribution
 includes their licenses.
-
