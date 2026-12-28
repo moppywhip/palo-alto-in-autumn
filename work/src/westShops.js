@@ -1,4 +1,6 @@
 // Public-facing buildings west of Ramona, organized by street in references/emerson.md.
+import {nobuGuests} from './eastNobuDining.js'
+import {nobuGrade,nobuFoot} from './eastNobuSite.js'
 import {nobu,gallery,meze,meyhouse,restaurantWalls,rowSeats} from './westEmerson.js'
 import {eastTrio,houseWalls} from './westEast.js'
 import {delfinaCorner,delfinaWalls,office644,courtSeats} from './westForest.js'
@@ -72,7 +74,6 @@ export function westWalls(g){
  delfinaWalls(g)
  houseWalls(g)
  restaurantWalls(g)
- g.wall(-11.01,172.24,-10.92,176.02,.08)
 }
 
 export function westSeats(dine,stand){
@@ -110,11 +111,13 @@ export function westSeats(dine,stand){
  homerPatrons(dine,stand)
  rowSeats(dine)
  courtSeats(dine,stand)
+ nobuGuests(dine)
 }
 
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
+ if(nobuFoot(g,r))return true
  if(sheratonFoot(g,r))return true
  if(westinFoot(g,r))return true
  if(clementFoot(g,r))return true
@@ -144,10 +147,9 @@ export function westCars(){
 
 
 export function westHeight(x,z){
- return Rgrade(x,z)??sheratonHeight(x,z)??westinHeight(x,z)??clementHeight(x,z)??clarkHeight(x,z)??drukerGrade(x,z)??amesHeight(x,z)??gaulkeHeight(x,z)??urbanDeckHeight(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
+ return nobuGrade(x,z)??Rgrade(x,z)??sheratonHeight(x,z)??westinHeight(x,z)??clementHeight(x,z)??clarkHeight(x,z)??drukerGrade(x,z)??amesHeight(x,z)??gaulkeHeight(x,z)??urbanDeckHeight(x,z)??levettGrade(x,z)??studioGrade(x,z)??urbanGrade(x,z)??greerGrade(x,z)??centerGrade(x,z)??officeGrade(x,z)??washGrade(x,z)??gatewayGrade(x,z)??lyttonGrade(x,z)??heightQ(x,z)??stairGrade(x,z)
 }
 
 
 import {encinaPaved} from './westEncPlan.js'
 export function westPaved(x,z){return sheratonPaved(x,z)||encinaPaved(x,z)}
-

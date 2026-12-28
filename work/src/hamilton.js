@@ -2,9 +2,9 @@
 // with the correct parcels regardless of which direction the walker faces.
 import {Frame,edge,segment} from './mesh.js'
 import {pi,TAU,cos,sin,hypot,atan2,max,min,abs,round,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
-import {pic,sign,textFit} from './atlas.js'
+import {sign} from './atlas.js'
 import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,smallPrint,canopy,silver,iron,paper,bronze} from './millwork.js'
-import {bush,pots,bed} from './garden.js'
+import {hotel} from './eastNobu.js'
 import {creamery} from './fountain.js'
 import {sephora} from './eastClockTower.js'
 const light=0xffefd5
@@ -135,95 +135,3 @@ function downing(b,rec,l){
  corner.box(0,4.967,.425,3.802,.343,.531,sand,M.STONE)
  sign(corner,0,4.967,.706,1.663,.251,'1909',bronze,'Fraunces',707,8)
 }
-function hotel(b,rec,l){
- const q=new Frame(b,-26.915,151.29,pi)
- const ash=0x9c6b47,soffit=0xd29a69,walnut=0x654634,metal=0x343e3d,glass=0x829592,chalk=0xe6dfce
- const w=30.799
- // The broad face and wrap-around horizontal balcony slabs are set behind
- // the Hamilton property line. A mosaic of El Palo Alto faces Emerson.
- q.box(0,13.645,-10.725,w,19.299,19.57,0x928d82,M.STUCCO)
- q.box(0,23.653,-9.617,32.868,.568,25.409,walnut,M.PLANK)
- q.box(0,23.819,-9.62,33.261,.157,25.569,0x664938,M.METAL)
- if(l)for(let j=-17;j<=17;j++)q.box(j*.93,23.312,-9.126,.868,.145,24.345,j%7?soffit:ash,M.PLANK)
- for(let k=0;k<7;k++){
-  const y=4.022+k*2.742,d=k===6
-  let f=q.sub(0,-1.915,0,y),width=w-(d?.474:1.951)
-  let N=8,pitch=width/N
-  f.box(0,0,1.049,width+.332,.212,2.979,chalk,M.STONE)
-  f.box(0,-.105,1.166,width+.144,.056,2.549,copperDark,M.PLANK)
-  for(let i=0;i<N;i++){
-   let x=(i-(N-1)*.5)*pitch
-   let c=f.sub(x,.091)
-   pane(c,0,pitch-.279,.114,2.637,d?2:3,metal,23,l,.037,2.183,.043,glass)
-   c.box(pitch*.5-.012,1.381,.072,.244,2.627,.201,walnut,M.PLANK)
-   if(l>1){
-    c.box(-pitch*.435,1.328,.103,.127,2.423,.062,0xbdb4a5,M.FABRIC)
-    if(i%4!==1)c.front(.384,1.151,.133,.141,.048,metal)
-    if((i+k)%3===0){
-     c.pole(.678,1.069,.113,.421,.221,0x55483a,M.METAL,.278,8)
-     bush(c,.678,.494,1.069,.326,.389,0x627143,rng(k*7+i),1)
-    }
-   }
-  }
-  let ends=width/2
-  const balcony=(v,len,n)=>{
-   v.box(0,1.144,0,len,.061,.066,metal,M.METAL)
-   v.box(0,.214,0,len,.035,.042,metal,M.METAL)
-   for(let j=0;j<=n;j++)v.box(len*(j/n-.5),.649,0,.049,1.095,.052,metal,M.METAL,29)
-   if(l===2)for(let j=-1;j<2;j++)v.box(0,.642+.247*j,0,len,.012,.031,metal,M.METAL,29)
-  }
-  balcony(f.sub(0,2.465),width,26)
-  for(let d of [-1,1])balcony(f.sub(ends*d,1.218,-pi*.5*d),2.512,3)
- }
- const east=q.sub(-w/2,-10.019,pi/2)
- east.front(0,13.571,.014,16.044,19.277,0x96b0a3,M.STONE)
- east.front(-4.147,13.527,.069,8.617,18.261,0x97ae9d,M.SIGN,pic('redwood-mosaic',257,486,(g,w,h)=>{
-  const R=rng(68)
-  g.fillStyle='#c8d5cc';g.fillRect(0,0,w,h)
-  for(let y=0;y<h;y+=4){
-   let taper=(y/h)**.786
-   let l=23*taper+(1-taper)*.91
-   let spread=y>438?l*.39:taper*R.b(49,110)
-   for(let x=0;x<w;x+=4){
-    let k=Math.abs(x-124+6*sin(y*.012))
-    g.fillStyle=k<l*.38?R.pick(['#796555','#7b6a59','#5b5645']):k<spread&&R()>.117?R.pick(['#42624e','#56684f','#477265','#819175','#a1a88b']):R.pick(['#d4ddd2','#c5d3ce','#c8d5cd','#c4d1c8'])
-    g.fillRect(x,y,3.94,3.94)
-   }
-  }
- }))
- for(let [x,w] of [[2.272,4.551],[8.259,2.978]]){
-  east.box(x,13.537,.064,w,19.02,.314,chalk,M.STUCCO)
-  if(x<4)for(let i=0;i<7;i++){
-   east.box(x,4.049+i*2.741,.469,w-.218,.188,1.247,chalk,M.STONE)
-   pane(east,x,w-.697,4.233+i*2.741,6.704+i*2.741,2,metal,23,l,.251,0,.06,0x7b8580)
-  }
- }
- east.box(5.913,13.54,.306,2.707,18.987,.693,ash,M.PLANK)
- // A dark timber screen and copper band above the glazed lobby.
- q.box(.086,2.102,-10.522,30.901,4.11,20.283,0x574536,M.STONE)
- q.box(0,3.786,-9.809,31.515,1.041,21.375,copperDark,M.PLANK)
- const e=new Frame(b,-11.132,161.24,-pi/2)
- const h=new Frame(b,-26.976,150.138,pi)
- for(let [a,W,n] of [[h,31.319,8],[e,22.258,6]]){
-  let D=W/n
-  for(let j=0;j<n;j++){
-   let f=a.sub((j-(n-1)/2)*D,0)
-   let front=a===h?j===1:j===3
-   if(!front){
-    pane(f,0,D-.111,.259,3.249,3,metal,a===h?57:56,l,.128,2.773,.049,0xa49984)
-    if(l)for(let k=0;k<15;k++)f.box((k/15-.463)*D,1.806,.266,.068,2.912,.091,walnut,M.PLANK,29)
-    if(j%3===0&&l)bed(f,0,.139,.498,D-.311,.668,l,rng(j+12))
-   }else{
-    f.front(0,1.766,.063,D,3.268,0x322b29,M.STONE)
-    door(f,0,.118,2.053,3.223,walnut,l,a===h?180:'',true,16,true)
-    canopy(f,0,3.316,4.139,.121,1.365,metal,l,.162)
-    sign(f,0,3.944,.318,3.073,.466,'N O B U',0xffd28c,'Fraunces',543,4,true,true)
-   }
-   f.box(-D*.5,1.91,.091,.227,3.837,.318,0x524638,M.STONE)
-   if(!front)for(let j=-2;j<=2;j++)f.box(D*j/5,3.812,.179,D*.195,1.103,.231,j%2?0x9c6548:ash,M.PLANK,29)
-  }
- }
- east.box(-7.714,2.001,.435,4.225,3.649,.732,0x8d7055,M.STONE)
- sign(east,-7.599,2.326,.823,2.949,.446,'N O B U',paper,'Fraunces',438,8,true)
-}
-const copperDark=0x865138

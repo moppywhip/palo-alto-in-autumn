@@ -4,63 +4,12 @@ import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,canopy,silver,iron,paper,bronze} from './millwork.js'
-import {bush,pots,bed,tuft,gardenTree} from './garden.js'
+import {bush} from './garden.js'
 
 import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
 const lit=0xffedc1,black=0x272929
-// Nobu garden. A deep screen of stone courses, steel and cedar on the former
-// retail site. Keep sightlines right through the front grille to the garden.
-export function nobu(b,r,l){
- const ivory=0xe0d6c2,ash=0x453e37,cedar=0x996b49,glow=0xffdfa8
- const f=segment(b,-9.2,190.53,-8.82,175.93)
- const R=rng(620)
- shell(b,r,0,ivory,M.SPLITFACE,'E')
- f.box(0,4.847,-1.77,14.61,1.51,3.5,ivory,M.SPLITFACE)
- f.box(0,4.69,-.419,14.66,.952,1.221,black,M.METAL)
- f.box(0,5.162,.182,14.64,.044,.037,lit,M.GLOW)
- f.box(0,5.695,-.26,14.609,.204,.516,ivory,M.SPLITFACE)
- f.box(0,4.139,-1.912,14.656,.183,4.113,ash,M.PLANK)
- f.box(.26,1.849,-7.49,14.183,3.708,.21,0x675745,M.PLANK)
- pane(f,.074,12.64,.35,3.728,7,black,57,l,-7.36,3.015,.064)
- f.box(0,4.331,-6.59,14.5,1.659,1.835,ivory,M.SPLITFACE)
- f.flat(0,.167,-4.31,14.66,8.77,ivory,M.TRAVERTINE)
- // Stone wing toward the hotel, which sits back behind the lot line.
- const wing=f.sub(8.987,-2.024)
- wing.box(0,2.165,-1.04,3.965,4.226,2.109,ivory,M.SPLITFACE)
- wing.box(0,4.348,-1.026,3.97,.217,2.151,ash,M.METAL)
- if(l){
-  for(let i=0;i<6;i++)wing.box(-1.541+i*.601,2.668,.024,.035,2.741,.065,cedar,M.PLANK)
-  for(let i=0;i<39;i++)f.box((i-19)*.364,4.032,-1.934,.357,.044,4.165,cedar,M.PLANK,61)
-  for(let i=-3;i<=3;i++)f.pole(i*1.972,-1.197,3.994,.048,.085,glow,M.GLOW,.083,9)
- }
- for(let [x,w] of [[-6.884,.859],[-3.722,.926],[6.826,1.018]]){
-  f.box(x,2.13,-.854,w,4.101,1.817,ivory,M.SPLITFACE)
-  if(l)for(let i=0;i<5;i++)f.box(x,.612+i*.82,-.495,w+.031,.012,1.131,0x998878,M.METAL)
- }
- f.box(1.454,.408,-.374,9.631,.521,.849,ivory,M.TRAVERTINE)
- f.box(1.472,.706,-.353,9.638,.091,.903,ivory,M.STONE)
- f.front(1.476,.644,.064,9.64,.023,glow,M.GLOW)
- // The folding gate is a pair of leaves. The main screen uses the same rhythm.
- for(let [x,w,n] of [[-5.897,1.103,3],[-4.804,1.063,3],[1.492,9.678,26]]){
-  const base=x<0?.231:.727
-  for(let y of [base,2.925,3.244])f.box(x,y,-.639,w,.054,.062,black,M.METAL,61)
-  if(l)for(let j=0;j<=n;j++)f.box(x+(j/n-.5)*w,(base+3.259)/2,-.642,j%5?.021:.036,3.263-base,.036,black,M.METAL,29)
- }
- // The low name in brass is the only sign on the street.
- f.box(-3.718,2.068,.089,.678,.225,.091,glow,M.GLOW)
- sign(f,-3.718,2.068,.147,.621,.221,'NOBU',0x493f31,'Fraunces',440,7)
- if(!l)return
- for(let i=0;i<31;i++)tuft(f,-3.071+i*.301,.731,-.264,.566,R.b(.271,.521),R.pick([0xb1ad54,0x768145,0x828741]),R)
- for(let i=0;i<12;i++)bush(f,-3+i*.806,.162,R.b(-3.293,-1.327),.624,R.b(.928,1.553),R.pick([0x657343,0x3d512e,0x657743]),R,1)
- for(let [i,x,z] of [[9,-5.392,-3.077],[24,-2.344,-4.221],[15,1.103,-2.042],[28,4.578,-2.8]]){
-  gardenTree(f,x,z,R.b(2.69,3.483),1.155,0x6a8748,i,l)
- }
- for(let i=0;i<9;i++){
-  f.pole(4.16+i*.215,-1.338,.195,R.b(1.773,3.444),.026,0x837546,M.PLANK,.013,6)
- }
-}
-
+export {nobu} from './eastNobuGarden.js'
 
 // The 1922 arcade is one continuous building in the inventory. The survey
 // divides its frontage at the two interior terra cotta piers.
@@ -436,4 +385,3 @@ export function rowSeats(dine){
   }
  }
 }
-

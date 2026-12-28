@@ -243,6 +243,8 @@ export function furniturePlan(world,insert){
   if(name==='bench'&&abs(x+476.1)<.723&&abs(z-32.5)<.717){
    x=-478.878;z=33.601;q=new Frame(null,x,z,-.4)
   }
+  // The Nobu valet curb is clear between the ramp and the four low bike rings.
+  if(name==='waste_basket'&&x> -32&&x< -9&&z>148&&z<150.5)return false
   // The basket above the curved stairs belongs on the landing.
   if(name==='waste_basket'&&abs(x+216.4)<.1&&abs(z-410.3)<.1){q=new Frame(null,-222.164,409.995,a);x=q.x;z=q.z}
   if(name==='street_lamp'&&x>79.54&&x<81.06&&z>460.12&&z<478.241&&abs(z-472.953)>.029)return false

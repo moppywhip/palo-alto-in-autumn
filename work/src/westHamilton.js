@@ -10,77 +10,8 @@ import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
 
-// 164's stair tower, perforated steel canopy and narrow third-floor gallery
-// use the existing elevation on sheet A3.01, before the proposed renovation.
-const zinc=0xa5adb0,silverBlue=0x91a7af,delph=0x739b98,coral=0xd9aba1,dust=0xc69b89,stone=0xdac8ad,warm=0xe4d6ba,white=0xe9e5da,ironwood=0x453f37,teak=0x896045,oak=0xb28d61,ironGray=0x5a5d5a
-function cantilever(q,w,l){
- q.box(0,11.47,1.242,w,.487,.134,zinc,M.METAL)
- q.box(0,11.147,1.324,w,.183,.132,silverBlue,M.METAL)
- q.box(0,11.672,.412,w,.113,1.712,zinc,M.METAL)
- if(l)for(let j=0;j<=6;j++){
-  const x=w*(j/6-.5)
-  q.box(x,11.142,.504,.049,.122,1.87,zinc,M.METAL)
-  if(l===2)q.box(x,11.417,1.321,.017,.459,.016,0x626d6e,M.METAL)
- }
-}
-function ham164(b,r,l){
- const h=11.709
- b.poly([r[4]],h-.253,0x999794,M.GRAVEL)
- perimeter(b,r,(q,w,i)=>{
-  if(i===1||i===2)return
-  if(i===3){
-   let main=q.sub(.391,0)
-   main.box(0,3.922,-.052,9.263,7.847,.172,coral,M.STUCCO)
-   main.box(0,9.778,-.967,9.32,3.921,.207,0xcfcdc2,M.STUCCO)
-   main.box(0,7.703,-.138,9.534,.188,2.183,white,M.STONE)
-   main.box(0,7.431,.062,9.341,.66,.099,coral,M.STUCCO)
-   for(let [x,width,n] of [[-2.836,1.599,2],[1.524,5.778,3]]){
-    if(x<0)door(main,x,.092,width,3.098,zinc,l,'',true,23)
-    else pane(main,x,width,.195,3.121,n,zinc,23,l,.064,2.739,.063,delph)
-    main.box(x,3.251,.72,width+.671,.124,1.641,zinc,M.METAL)
-    if(l)for(let d of [-1,1])main.beam([x+d*width*.434,3.647,.074],[x+d*width*.434,3.327,1.348],.019,.019,ironGray,M.METAL)
-   }
-   for(let i=-1;i<=1;i++){
-    let x=i*2.851
-    pane(main,x,1.968,4.323,6.239,2,white,23,l,.065,5.784,.061,0x9bbbb2)
-    pane(main,x,1.71,7.736,10.883,2,zinc,23,l,-.787,10.312,.062,0x83aaa4)
-   }
-   if(l)for(let j=-4;j<=4;j++){
-    const x=j*1.134
-    main.box(x,8.266,.879,.042,1.085,.056,zinc,M.METAL)
-    if(j>=-3&&j<=3)main.box(x+.571,3.631,.047,.015,7.131,.021,dust,M.STONE)
-   }
-   for(let j=0;j<4;j++)main.box(0,7.875+j*.298,.885,9.207,.049,.054,white,M.METAL)
-   sign(main,-4.149,1.746,.057,.521,.221,'164',ironwood,'Sans',530,4)
-   for(let y of [3.615,6.637])main.box(0,y,.052,9.349,.026,.028,dust,M.STONE)
-   cantilever(main,9.706,l)
-   main.box(4.581,9.718,-1.023,.261,3.928,2.596,coral,M.STUCCO)
-   main.box(4.241,10.116,-.063,.527,1.094,.129,0x96ada4,M.GLASS)
-  }else{
-   q.front(0,h*.5,-.047,w+.109,h,i===4||i===5?coral:0xd8bbb0,M.STUCCO)
-   cap(q,w,h,zinc,M.METAL)
-   if(i===4||i===0){
-    for(let j=0;j<3;j++){
-     let y=1.174+j*3.597
-     pane(q,-3.713,4.131,y,y+1.79,3,zinc,23,l,.049,y+1.328,.054,delph)
-     pane(q,3.736,3.47,y,y+1.79,2,zinc,23,l,.048,y+1.328,.053,delph)
-    }
-   }else if(i===5){
-    pane(q,1.417,7.659,4.41,6.217,4,zinc,23,l,.043,5.884,.061,delph)
-    pane(q,1.58,7.219,7.929,10.886,4,zinc,23,l,.026,10.469,.071,delph)
-    q.box(1.397,11.018,.643,8.027,.201,1.474,silverBlue,M.METAL)
-    q.box(-1.283,1.493,.037,4.818,2.772,.149,ironGray,M.TIN)
-    door(q,3.371,.085,1.316,2.748,bronze,l)
-   }
-  }
- })
- const stair=new Frame(b,-43.976,149.249,pi)
- stair.box(0,7.148,-1.525,1.919,13.659,3.038,0xacb7bc,M.CLAP)
- stair.box(0,1.74,-1.417,1.936,3.516,3.184,coral,M.STUCCO)
- for(let y of [4.53,7.932,9.687,11.421])grating(stair,0,.928,y,y+1.026,2,white,23,l,.068,2,.041,0x87aaa4)
- stair.box(0,13.989,-1.523,1.963,.097,3.083,zinc,M.METAL)
- stair.box(1.021,12.568,-8.786,3.944,1.834,9.147,0xb9b8ab,M.TIN)
-}
+import {ham164} from './eastNobu164.js'
+const zinc=0xa5adb0,stone=0xdac8ad,warm=0xe4d6ba,white=0xe9e5da,ironwood=0x453f37,teak=0x896045,oak=0xb28d61,ironGray=0x5a5d5a
 function roomStrip(q,w,l,c=0xe6d4b4){
  room(q,w,2.841,7.597,c,0xac8a62,white)
  for(let z of [-1.162,-4.827])tracklights(q,0,z,2.774,w-.731,4,l,0x574737)
@@ -498,4 +429,3 @@ export function salonWalls(g){
  for(let d of [-1,1])g.post(f,d*1.461,.348,.167)
  for(let z of [160.038,156.285])g.post(new Frame(null,-93.838,z),0,0,.198)
 }
-
