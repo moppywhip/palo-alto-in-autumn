@@ -86,3 +86,23 @@ inline float3 shootNormal(float3 n,float3 p,float2 uv,float3 tex,float3 camera){
  if(dot(N,camera-p)<0)N=-N;
  return N;
 }
+
+// The negative band on V carries a one-based index within this block.
+// Decode it before sampling the botanical color and thickness maps. The
+// shadow and surface passes rotate the same folded mesh about its midrib.
+inline float3 bladeRotation(float3 p,float4 q){
+ return p+2.f*cross(q.xyz,cross(q.xyz,p)+q.w*p);
+}
+inline float3 sweepBlade(thread Vertex& a,thread float3& p,thread float3& n,
+ device const Instance& ob,device const LeafPose* loose,device const uint* links){
+ uint id=uint(.5f-.5f*a.uv.y);
+ a.uv.y+=2.f*float(id);
+ if(ob.last.x==0.f)return float3(0);
+ uint at=links[uint(ob.last.x)+id-2u];
+ if(at==0u)return float3(0);
+ device const LeafPose& m=loose[at-1u];
+ float3 rel=p-m.origin.xyz;
+ p=m.center.xyz+bladeRotation(rel,m.rotation);
+ n=bladeRotation(n,m.rotation);
+ return p-(m.past.xyz+bladeRotation(rel,m.prior));
+}

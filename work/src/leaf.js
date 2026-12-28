@@ -27,12 +27,15 @@ export function fallen(b,x,y,z,species,r,hue,size,heap){
   tint(blend(hue,r.pick(russet),r.b(.214,.826)),r.b(.764,1.109))
  const curl=r.b(.018,.157),rise=r.b(.019,.166),ridge=r.b(-.078,.078)
  const shade=r.b(.69,.986)*(heap?.939:1)
+ // During native scene compilation the negative V band identifies a
+ // loose nine-vertex blade. Garden foliage shares the same materials.
+ const base=b.looseLeaves?-2:0
  b.space(9,24)
  for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
   let u=k*.5*w,v=j*.5*size,h=curl*k*k+rise*j*j+ridge*j*k
   let du=-2*curl*k-ridge*j,dv=-2*rise*j-ridge*k
   let n=unit(c*du-s*dv,1,s*du+c*dv)
-  let q=b.vert([x+c*u-s*v,y+h*size,z+s*u+c*v],n,col,bladeId(i),bank+.5+k*.5,.5+j*.5,shade*(.846+h))
+  let q=b.vert([x+c*u-s*v,y+h*size,z+s*u+c*v],n,col,bladeId(i),bank+.5+k*.5,base+.5+j*.5,shade*(.846+h))
   if(j>-1&&k>-1){b.idx(q-4,q-3,q);b.idx(q-4,q,q-1)}
  }
 }
@@ -84,4 +87,3 @@ export function carpet(b,t,{random:r,hue},grade){
   fallen(b,x+X,Y+r.b(.0002,heap?.012:.0041),z+Z,species,r,hue,size,heap)
  }
 }
-

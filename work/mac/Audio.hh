@@ -3,11 +3,13 @@
 #include "City.hh"
 #include <random>
 #include <cstring>
-// Short, non-musical effects built from filtered noise in memory. All players
-// are prepared on launch. A step never has to fetch an asset from disk.
+// Prepare the sound bed, filtered noise effects, and eight short dry-leaf
+// recordings on launch. A step never has to fetch an asset from disk.
 struct Audio {
  AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil;
- AVAudioPlayer *steps[12]={};
+ AVAudioPlayer *steps[12]={},*rustle[8]={};
+ double lastLeaf=-1;
+ unsigned light=0,heavy=0;
  bool muted=false,paused=false,silent=false,ready=false;
  float volume=.72f;
  double lastStep=0,lastUpdate=-1;
@@ -81,23 +83,49 @@ struct Audio {
   shutter=player(effect(1));
   crossing=player(effect(6),true);
   for(int i=0;i<12;i++)steps[i]=player(effect(0,i));
+  for(int i=0;i<8;i++)rustle[i]=player([NSData dataWithContentsOfFile:path(folder,[NSString stringWithFormat:@"leaf%d.aif",i])]);
   ready=true;
  }
  void reset(){
   for(auto a:{bed,water,road,wheels,rail,crossing})[a setVolume:0 fadeDuration:.128];
+  if(paused||muted){
+   for(auto a:rustle)[a stop];
+   for(auto a:steps)[a stop];
+   [shutter stop];
+  }
   lastUpdate=-1;
  }
  ~Audio(){
   for(auto a:{bed,water,road,wheels,rail,crossing,shutter})[a stop];
   for(auto a:steps)[a stop];
+  for(auto a:rustle)[a stop];
  }
  void click(){
   if(silent||muted||paused)return;
   shutter.volume=volume*.375f;shutter.currentTime=0;[shutter play];
  }
+ // The contact can cover several blades and several frames. Choose one
+ // scuff per sweep. Reserve the longer tails for piles and rolling tyres.
+ int soundFor(float energy,bool bike,double now){
+  if(energy<=0||now-lastLeaf<(bike?.174:.135))return -1;
+  lastLeaf=now;
+  if(energy>1.24f||(bike&&energy>.51f))return 5+int(heavy++%3);
+  static constexpr int shortTakes[]={0,4,2,1,3,4,0,1,2,3};
+  return shortTakes[light++%10];
+ }
  void update(City& city,bool bike,bool menu,float time){
+  float energy=city.dryLeaves;
+  city.dryLeaves=0;
   if(muted||paused||silent||!ready)return;
   double now=seconds();
+  if(!menu){
+   int n=soundFor(energy,bike,now);
+   if(n>=0){
+    AVAudioPlayer *a=rustle[n];
+    a.volume=volume*(.084f+.331f*sat(energy*.58f));
+    a.pan=city.leafSide;a.currentTime=0;[a play];
+   }
+  }
   auto& p=city.p;
   if(!menu&&city.foot&&now-lastStep>.142){
    lastStep=now;

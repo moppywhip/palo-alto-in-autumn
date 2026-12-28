@@ -49,11 +49,15 @@ export class Breeze{
    this.trees.get(k).push(t)
   }
   this.active=[]
+  this.crowns=new Map()
+  this.down=[]
+  this.clock=-1
   this.x=this.z=1e4
  }
  nearby(px,pz){
   this.x=px;this.z=pz
-  const list=this.active=[]
+  const list=this.active=[],old=this.crowns
+  this.crowns=new Map()
   for(let i=floor((px-47)/24);i<=floor((px+47)/24);i++)
    for(let j=floor((pz-47)/24);j<=floor((pz+47)/24);j++){
     let rec=this.trees.get(i*10000+j)
@@ -61,6 +65,11 @@ export class Breeze{
     for(let tree of rec){
      let [x,z,kind,h,r,diam,side]=tree
      if(hypot(x-px,z-pz)>52)continue
+     // Keep the previous poses of trees shared by both neighborhoods.
+     const cached=old.get(tree)
+     if(cached){this.crowns.set(tree,cached);list.push(...cached);continue}
+     const shoots=[]
+     this.crowns.set(tree,shoots)
      const species=identity(tree)
      let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5||species===16||species===17||species===11
      let n=oak?1:species===8?12:side===2?12:side===1||side===4?7:5
@@ -78,45 +87,92 @@ export class Breeze{
        u=x+dx*.01;v=z+dz*.01;height=dy*.01
        fall=height*a.b(1.1,1.775);cycle=fall*a.b(1.188,2.183)
       }
-      list.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
+      shoots.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
        width:lengthOf(species)*a.b(.723,1.126),shape:fallingShape(species,a),color,bias:a.b(-.454,.72)})
      }
+     list.push(...shoots)
     }
    }
  }
  update(out,px,pz,time){
   if(abs(this.x-px)>6||abs(this.z-pz)>6)this.nearby(px,pz)
+  const last=this.clock
+  this.clock=time
+  const reset=time<last||time-last>.18
+  if(reset)this.down.length=0
   let speed=.844+.192*cos(time*.46)+.177*sin(.817*time)
   for(let e of this.active){
    let age=(time+e.offset)%e.cycle
+   const cycle=floor((time+e.offset)/e.cycle)
+   if(reset)e.landed=-1
+   if(e.landed===cycle)continue
    let t=age/e.fall
-   if(t>1.16)continue
+   if(t>1.16&&e.z> -436)continue
    let x=e.x+.415*age+e.bias*age*.38,z=e.z+e.bias*age*.34
    const phase=time*.874+e.phase+e.z*.041
    let s=sin(phase),wave=sin(e.curve*age+e.phase),h=cos(e.curve*age+e.phase)
    x+=.423*wave+.706*s+.286*sin(phase*2.41)
    z+=.617*h+.317*cos(phase)-.149*cos(phase*1.93)
    let t2=(x-px)**2+(z-pz)**2
-   if(t2>42*42||t2<.104)continue
+   if(t2>42*42)continue
    // Oscillatory lift opposes the descent at the edges of the drift.
    let y=e.height*(1-t)+.176*(1-h*h)+.094*speed*sin(phase*2.097)
-   let floorY=y<.41?this.nav.height(x,z):.086
-   if(y<floorY-.099)continue
-   let settle=smooth(floorY-.078,floorY+.412,y)
+   const floorY=y<.63?this.nav.height(x,z):.086
+   const base=floorY+(abs(floorY)<.015?.015:.007)
    let az=e.phase+time*.686+.533*wave
+   let seen=!reset&&e.time===last&&age>=e.age
+   if(y<=base){
+    // Only deposit a leaf we actually watched land. Keep its model,
+    // pigment, scale, and complete final pose after the next one falls.
+    e.landed=cycle
+    if(!seen||t2>24*24||time===last||e.Y<base-.055||this.down.length>=320)continue
+    const d=1/(time-last)
+    const u=(x-e.X)*d,v=(z-e.Z)*d,k=min(1,1.36/max(.01,hypot(u,v)))
+    this.down.push({...e,x,z,bearing:az,y:base,ground:floorY,u:u*k,v:v*k,at:time,until:time+19+2.9*e.phase})
+    continue
+   }
+   let settle=smooth(base,base+.366,y)
    let tilt=(1.21*sin(age*e.skew+phase)+.642*h)*settle,bend=(wave*.646+cos(age*5)*.262)*settle
-   let size=e.width*smooth(0,.074,t)*smooth(42*42,31*31,t2)*smooth(.111,.65,t2)*smooth(floorY-.086,floorY+.023,y)
+   const fade=y<.38?1:smooth(.111,.65,t2)
+   const size=e.width*smooth(0,.074,t)*smooth(42*42,31*31,t2)*fade
    if(size<.005)continue
-   // Retain the last visible *pose*. Integrating a guessed velocity
-   // misses the lift, the second wind harmonic, and the settling turn.
-   // Both tilt axes fit into an exact 24-bit integer in the actor stream.
-   const axes=round((tilt+2)*1023.75)+round((bend+2)*1023.75)*4096
-   const Y=max(y,floorY+.022)
-   const seen=time>=e.time&&time-e.time<=.166&&age>=e.age
-   if(seen)out.push(e.shape,x,Y,z,az,e.color,size,3,tilt,bend,e.axes,e.size,e.X,e.Y,e.Z,e.az)
-   else out.push(e.shape,x,Y,z,az,e.color,size,3,tilt,bend,axes,size,x,Y,z,az)
-   e.X=x;e.Y=Y;e.Z=z;e.az=az;e.size=size;e.axes=axes;e.time=time;e.age=age
+   this.emit(out,e,x,y,z,az,tilt,bend,size,time,seen)
+   e.age=age
   }
+  let kept=0
+  for(let e of this.down){
+   let t=time-e.at,dist=(px-e.x)**2+(pz-e.z)**2
+   if(dist>31*31)continue
+   // Let nearby blades lie until the walker passes. Ageing only removes
+   // old leaves behind or well away from the walker. Bound long idle shots.
+   if(dist<8*8&&this.down.length<232)e.until=max(e.until,time+4)
+   if(time>e.until)continue
+   const size=e.width*smooth(31*31,22*22,dist)*smooth(0,3.5,e.until-time)
+   if(size<.004)continue
+   this.down[kept++]=e
+   // The tip rebounds once, then slides a few centimetres. Never glide
+   // unsupported over a kerb or climb onto a higher piece of paving.
+   let hop=max(0,1-t/.293),x=e.x,z=e.z
+   if(hop||!e.done){
+    const drift=(1-Math.exp(-min(t,.293)*11.63))*.084
+    x+=e.u*drift;z+=e.v*drift
+    const grade=this.nav.height(x,z)
+    if(abs(grade-e.ground)>.021){x=e.X;z=e.Z;e.u=e.v=0;e.x=x;e.z=z}
+    else e.y=grade+(abs(grade)<.015?.015:.007)
+    if(!hop){e.x=x;e.z=z;e.done=true}
+   }
+   const bounce=hop?max(.000001,hop*sin((1-hop)*pi)):0
+   this.emit(out,e,x,e.y+bounce*.022,z,e.bearing+(.221+.07*e.bias)*(1-hop*hop),
+    bounce*.261,bounce*.136,size,time,e.time===last||t===0)
+  }
+  this.down.length=kept
+ }
+ emit(out,e,x,y,z,az,tilt,bend,size,time,seen){
+  // Both tilt axes fit into an exact 24-bit integer in the actor stream.
+  const axes=round((tilt+2)*1023.75)+round((bend+2)*1023.75)*4096
+  if(seen)out.push(e.shape,x,y,z,az,e.color,size,3,tilt,bend,e.axes,e.size,e.X,e.Y,e.Z,e.az)
+  else out.push(e.shape,x,y,z,az,e.color,size,3,tilt,bend,axes,size,x,y,z,az)
+  e.X=x;e.Y=y;e.Z=z;e.az=az;e.size=size;e.axes=axes;e.time=time
  }
 }
 // Match the procedural centre-line of the London plane trunks in forest.js,

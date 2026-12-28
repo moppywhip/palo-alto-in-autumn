@@ -9,6 +9,11 @@ struct Frame {
  float4 pastEye,shake,probe,probeGrid,walker;
  float4 breeze; // current and previous wind clocks, seconds
 };
+// A displaced ground leaf stays with its original block. Only leaves
+// a traveller has touched need a pose. Both rotations are unit quaternions.
+struct LeafPose {
+ float4 origin,center,rotation,past,prior;
+};
 struct Instance {
  float4 center; // position, width
  float4 spin;   // cos, sin, height, category

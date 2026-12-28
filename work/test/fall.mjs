@@ -82,3 +82,34 @@ for(const [x,z,start] of [[43.8,-8.36,41],[43.8,-8.36,7.41],[51.613,851.683,7.41
 assert(checked>17000&&reset>170)
 console.log(checked,'leaf poses reprojected,',reset,'new or reset')
 
+
+// Keep the ground contact through a rebuild of the local tree list.
+// A new generation can begin while the older blade lies on the ground.
+const street=new Breeze({data:{t},nav:{height:()=>.154}})
+const stable=new Map()
+let deposited=0,resting=0,multiple=0,peak=0
+for(let frame=0;frame<1560;frame++){
+ const time=81+frame/24
+ let count=0
+ street.update({push(...row){
+  assert(row.every(Number.isFinite))
+  assert(row[2]>=.16)
+  count++
+ }},43.8+7.1*Math.sin(frame/93),-8.26,time)
+ peak=Math.max(peak,count)
+ assert(street.down.length<=320)
+ for(const e of street.down){
+  if(time-e.at<1.e-5)deposited++
+  if(time-e.at<.32)continue
+  const key=[e.x,e.z,e.y,e.az,e.axes]
+  const old=stable.get(e)
+  if(old)assert.deepEqual(key,old)
+  if(time-e.at>e.cycle)multiple++
+  stable.set(e,key)
+  resting++
+ }
+}
+assert(deposited>65&&resting>1500&&multiple>90&&peak<700)
+street.update({push(){}},43.8,-8.26,1)
+assert.equal(street.down.length,0)
+console.log(deposited,'landings,',resting,'resting poses,',multiple,'after another cycle,',peak,'leaves at peak')

@@ -58,6 +58,7 @@ struct CanopySteps{
 };
 #include "MeshArchive.hh"
 #include "MeadowPatch.hh"
+#include "LeafPatch.hh"
 #include "Sweep.hh"
 struct Shrub {
  float x,y,z,r,h,color,model,a,flower;
@@ -69,6 +70,7 @@ struct Mesh{
  SightLines sight;
  vector<Shrub> bushes;
  vector<MeadowPatch> meadow;
+ LeafPatch litter;
  id<MTLBuffer> v=nil,i=nil;
  uint32_t count=0,num=0,panes=0;
  shared_ptr<CanopySteps> detail;
@@ -142,7 +144,8 @@ struct City{
  const Player& lens()const{return (third||seated)?observer:p;}
  NSString *where=@"University Avenue",*district=@"Downtown Palo Alto",*notice=@"";
  int terrain=0,subject=-1,goal=-1,arrival=-1;
- bool guiding=false,foot=false,lower=false;
+ bool guiding=false,foot=false,lower=false,cycling=false;
+ float dryLeaves=0,leafSide=0;
  float left=0,total=0;
  City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
   if(dev)archive.open(base);
@@ -266,8 +269,10 @@ struct City{
      if(!(plant.model>=0&&plant.model<varieties&&plant.model==int(plant.model)))throw std::runtime_error("Unknown garden model.");
     }
    }
-   if(geo->count)
-    MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count);
+   if(geo->count){
+    geo->litter.collect(geo->verts(),geo->num,geo->index(),geo->count);
+    MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count-geo->litter.indices);
+   }
    if(!staged&&builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
    std::lock_guard lock(bakeLock);
    cells[key].geo[lod]=geo;
@@ -457,10 +462,12 @@ struct City{
   if(synchronous)finish();
  }
  void go(int i){
+  dryLeaves=0;
   [game invokeMethod:@"go" withArguments:@[@(i)]];tick(.001);
   route=nil;
  }
  void view(float x,float z,float a,float b,bool low=false){
+  dryLeaves=0;
   [game invokeMethod:@"view" withArguments:@[@(x),@(z),@(a),@(b),@(low)]];tick(.001);
  }
  int guide(int i){
@@ -474,6 +481,7 @@ struct City{
  }
  void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001);}
  void tick(float dt,float x=0,float z=0,float da=0,float db=0,int flags=0,int pace=1){
+  cycling=flags&1;
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
   if(a.count<28)throw std::runtime_error("Character simulation failed.");

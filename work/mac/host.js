@@ -28,6 +28,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  const world=new World(data,null,compiled||baking)
  if(compiled)delete data.pedestrianPaths
  world.batch.growth=[]
+ world.batch.looseLeaves=true
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]

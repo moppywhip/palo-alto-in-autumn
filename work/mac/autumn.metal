@@ -296,7 +296,7 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  a.color.rgb=uchar3(round(saturate(c.rgb)*255.f));
  dst[k]=a;
 }
-vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
  device const Instance& ob=objects[idx];
@@ -308,6 +308,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
  if(ob.spin.w!=6.f&&ob.spin.w!=1.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
+ if(blade(m)&&a.uv.y<0.f&&ob.spin.w==0.f)flutter=sweepBlade(a,p,n,ob,loose,links);
  if(ob.spin.w==1.f){
   float3 rest=p;
   float flex=flexibility(p-ob.center.xyz);
@@ -325,7 +326,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  o.drift=half2(0);
- if((ob.spin.w==1.f||ob.spin.w==6.f)&&f.shake.w>0.f){
+ if((ob.spin.w==1.f||ob.spin.w==6.f||(ob.spin.w==0.f&&ob.last.x>0.f&&blade(m)))&&f.shake.w>0.f){
   // Reproject the previous vertex with w=1. Only the displacement is
   // a direction, so it enters the matrix with w=0.
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(flutter,0);
@@ -374,12 +375,13 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
 }
-vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=0;float4 c=0;
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
+ if(blade(m)&&a.uv.y<0.f&&objects[idx].spin.w==0.f)sweepBlade(a,p,n,objects[idx],loose,links);
  if(objects[idx].spin.w==1.f&&objects[idx].pigment.w>0.f){
   // Reach still air before the edge of the refresh rectangle. Use
   // continuous light coordinates even when a smaller scissor is active.
@@ -1895,9 +1897,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un));
  float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
- if(d>.0000001f)delta+=float2(flow.read(k).xy);
+ float2 local=d>.0000001f?float2(flow.read(k).xy):float2(0);
+ delta+=local;
  velocity.write(half4(half2(delta),0,0),k);
- hdr.write(half4(half3(min(shade,float3(48))),half(z)),k);
+ // Use the sign bit of the stored depth to remember independent motion.
+ // A panning camera never sets this flag on walls or overhead wires.
+ bool moving=length(local*f.viewRect.xy)>.407f;
+ hdr.write(half4(half3(min(shade,float3(48))),half(moving?-z:z)),k);
 }
 
 // The temporal resolve works in a luminance-compressed color space. It rejects
@@ -1932,7 +1938,9 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  float3 present=compress(c.rgb),prior=compress(h.rgb);
  float speed=length(motion*f.viewRect.xy);
  float movement=smoothstep(.031f,.964f,speed);
- float err=abs(h.w-c.w)/(.086f+.055f*c.w);
+ float previousZ=float(past.sample(pointClamp,sample).w);
+ bool crossing=(previousZ<0.f)!=(c.w<0.f);
+ float err=abs(abs(h.w)-abs(c.w))/(.086f+.055f*abs(c.w));
  // A sub-pixel stem against the sky has two legitimate depths. Avoid
  // throwing away the whole history on every alternating coverage sample.
  float margin=mix(2.432f,1.467f,movement);
@@ -1941,6 +1949,15 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  float3 clamped=clamp(prior,lower,upper);
  float factor=mix(.939f,.858f,movement)-.079f*smoothstep(1.f,15.f,speed)
   -movement*.418f*smoothstep(.45f,2.61f,err);
+ // When a wheel leaves a pixel, the newly visible background has
+ // zero velocity. Reject the moving foreground at its *old* location
+ // even for a perfectly stationary camera. Test point depth, since a
+ // filtered value can straddle both sides of a spoke.
+ if(crossing){
+  float gap=abs(abs(previousZ)-abs(c.w));
+  float reveal=smoothstep(.007f,.051f,gap/(.181f+min(abs(previousZ),abs(c.w))));
+  factor*=1.f-.994f*reveal;
+ }
  present=mix(present,reconstructed/total,.71f+.23f*movement);
  float3 o=uncompress(mix(present,clamped,factor));
  out.write(half4(half3(o),half(c.w)),k);

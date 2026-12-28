@@ -79,6 +79,8 @@ For a neighborhood walk, start at **M**, **S**, **Space** and look up at the fol
 
 To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 
+Watch the leaves along the brick strip between University Avenue’s tree wells. Try walking through a drift and riding back through it. The two wheels push the leaves apart. On foot, a light brush will often turn just one or two. Their new positions last while the block is loaded.
+
 **Cinema** in Options turns on ray-traced indirect light and soft contact shadows. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source

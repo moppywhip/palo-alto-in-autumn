@@ -5,6 +5,7 @@ struct MeadowPatch {
  float2 a,b,c;
  float left,right,top,bottom;
  uint8_t type;
+ float ya,yb,yc; // height of each corner, for leaves settling on pavement
  static void collect(vector<MeadowPatch>& result,const Vertex* v,const uint32_t* indices,size_t count){
   for(size_t k=0;k+2<count;k+=3){
    auto& a=v[indices[k]];
@@ -22,7 +23,7 @@ struct MeadowPatch {
     if(fabsf(a.y-.105f)<.0001f)kind=a.red<120?3:1;
     else if(fabsf(a.y-.128f)<.0001f)kind=2;
    }
-   result.push_back({u,w,z,lo.x,hi.x,lo.y,hi.y,kind});
+   result.push_back({u,w,z,lo.x,hi.x,lo.y,hi.y,kind,a.y,b.y,c.y});
   }
  }
 };

@@ -1,6 +1,7 @@
 #pragma once
 #include "MovingReflections.hh"
 #include "Footfall.hh"
+#include "Leaves.hh"
 #include "Meadow.hh"
 #include "Clouds.hh"
 #include "Horizon.hh"
@@ -21,6 +22,7 @@ struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
  MovingReflections moving;
  Footfall contacts;
+ Leaves leaves;
  Meadow lawns;
  Clouds clouds;
  Horizon horizon;
@@ -77,6 +79,7 @@ struct Renderer {
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
   moving.setup(dev,library);
   contacts.setup(dev);
+  leaves.setup(dev);
   lawns.setup(dev,library);
   clouds.setup(dev,library);
   horizon.setup(dev,library,city.base);
@@ -209,6 +212,11 @@ struct Renderer {
  void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::bins){
   if(!m||!m->count||amount<1)return;
   uint32_t offset=0,count=m->count;
+  if(cast&&m->litter.indices){
+   if(detail<0){count=m->litter.indices;offset=(m->count-count)*4;}
+   else count-=m->litter.indices;
+   if(!count)return;
+  }
   if(m->detail){
    offset=4*m->detail->start[detail];
    count=m->detail->size[detail];
@@ -245,6 +253,7 @@ struct Renderer {
   [e setVertexBytes:&f length:sizeof(f) atIndex:1];
   [e setVertexBuffer:inst[slot] offset:0 atIndex:2];
   [e setVertexBuffer:joints[slot] offset:0 atIndex:4];
+  leaves.bind(e,slot);
   [e setFragmentTexture:art.maps atIndex:0];
   if(tile>=0)[e setVertexBytes:&pendingLight length:sizeof(float4x4) atIndex:3];
   else if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
@@ -270,7 +279,12 @@ struct Renderer {
   Frustum frustum(bounds);
   float3 p=tile>=0?pendingCenter:pass==0?cascadeCenter[0]:city.p.pos();
   if(!foliage&&pass!=2)for(auto& g:blocks){
-   if(frustum.sees(g->center,g->radius))submit(e,g,0,1,cast);
+   if(frustum.sees(g->center,g->radius))submit(e,g,cast?0:g->litter.instance,1,cast);
+  }
+  // Reusing the cached shadow of a shifted leaf would leave a dark
+  // silhouette on bare pavement. Include it with shoes and wheels.
+  if(pass==2)for(auto& g:blocks){
+   if(g->litter.near(p.xz,46.f))submit(e,g,g->litter.instance,1,true,-1);
   }
   std::map<int,vector<Instance>> groups;
   float range=cast?(pass==0?117.f:258.f):quality>2?344.f:quality==2?261.f:quality==1?211.f:163.f;
@@ -388,6 +402,7 @@ struct Renderer {
   auto f=uniforms(time,rt);
   triangles=draws=shadowTriangles=0;
   slot=frames%3;cursor=1;
+  leaves.update(city,blocks,time,wind,slot,inst[slot],cursor,maxInst);
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};
   if(!city.joints.empty())memcpy(joints[slot].contents,city.joints.data(),city.joints.size()*sizeof(float));
