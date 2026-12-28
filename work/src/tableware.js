@@ -1,7 +1,8 @@
 // Tabletop objects are made in millimetres. Keep the actor local until
 // upload so a fork tine carries the same precision in both dining rooms.
-import {M,pi,TAU,sin,cos,rng,tint,mix,hypot,smooth} from './palette.js'
-import {Frame,sub,normal} from './mesh.js'
+import {M,TAU,sin,cos,tint} from './palette.js'
+import {sub,normal} from './mesh.js'
+import {tumbler} from './waterGlass.js'
 // Baked bread, toasted crumb, fruit, greenery, glaze and griddle marks.
 // The Metal surface pass reads these signed bytes as unsigned values.
 export const brioche=-126,toast=-125,gloss=-124,herb=-123,china=-122,char=-121,dough=-120,linen=-119,sugared=-118
@@ -68,27 +69,6 @@ function cutlery(f,knife,gold,l){
   }
  }
 }
-function glass(f,wild,l){
- const n=wild?14:l===2?44:l?22:10
- // Thick-footed water tumbler. Keep highlights on the two turned rings
- // and a thin meniscus, rather than enclosing two layers of glass.
- lathe(f,[[23,.49],[28,1],[29,2.86],[28,5],[26,9.33]],0x3a4d00,78,n)
- lathe(f,[[29,4.6],[32,44],[34.3,87],[35,91]],0x1c4d00,78,n)
- lathe(f,[[34.55,89],[35.18,90.5],[34.43,91.75],[32.55,91.87],[32.29,90.57]],0xe2f7f4,M.CHROME,n)
- const tone=wild?0x394d04:0x394d00
- lathe(f,[[27,6],[30,50],[31.48,63.54],[29,62.85],[.15,62.9]],tone,78,n)
- if(l===2){
-  for(let a of wild?Array.from({length:14},(_,i)=>TAU*i/14):[.645,2.367,3.023,4.375]){
-   const g=f.sub(0,0,a)
-   g.pipe([29.5,6,0],wild?[32,46,0]:[34.81,88.3,0],wild?.657:.36,0xbbdce0,M.CHROME,.67,5)
-  }
-  const R=rng(419)
-  for(let k=0;k<34;k++){
-   const y=R.b(18,63),s=R.b(.312,1.073)
-   f.sub(0,0,R()*TAU).ball(29.778+y*.073,y,0,s,0x0c4d00,78,s*1.47,s,5)
-  }
- }
-}
 export function setting(f,wild,l){
  const cloth=wild?0xfffcf0:0xf7eee0
  const q=f.sub(-208,21,-.049)
@@ -105,5 +85,5 @@ export function setting(f,wild,l){
  },linen,false)
  cutlery(q.sub(5,-3,-.024,6.94),false,false,l)
  cutlery(f.sub(193,19,.013),true,false,l)
- glass(f.sub(223,-136),wild,l)
+ tumbler(f.sub(223,-136),l,wild,1)
 }

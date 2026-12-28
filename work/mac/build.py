@@ -25,7 +25,7 @@ def stage(rebake):
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures']:
+   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    grid=subprocess.check_output(['node','--input-type=module','-e','import {fixtureGrid} from "./mac/fixtures.mjs";process.stdout.write(fixtureGrid())'])
    (ready/'fixtures.bin').write_bytes(grid)

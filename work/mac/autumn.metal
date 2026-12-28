@@ -380,6 +380,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
+ if(m==78&&a.color.g==77&&a.color.b==255)o.uv=turn(a.uv,ob.spin.xy);
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&m==129)
   o.uv=float2(a.p.x+.294f*a.p.z,a.p.y+.821f*a.p.z-.288f*a.p.x);
@@ -1097,7 +1098,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
  if(m>=130&&m<=138)tableSurface(i.uv,m,base,n);
- if(m==139)walnutSurface(p,base,n);
+ if(m==139)walnutSurface(p,base,n,max(.00002f,length(fwidth(p.xz))));
  if(m==142&&abs(n.y)<.17f)subwayTile(p,base,n);
  if(m==140&&abs(n.y)<.15f)paintedBrick(p,base,n);
  if(m==143&&abs(n.y)<.15f)castConcrete(p,base,n);
@@ -1158,6 +1159,15 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  // On a moving door the sign stores the direction of motion. It must
  // not change the optical treatment on only one half of the opening.
  bool tinted=i.uv.x< -1.5f&&!hinged(i.uv);
+ if(curved&&i.color.b>.999h){
+  // A submerged wall needs the direction to its axis and the height
+  // above the heel. On the horizontal surface encode radius instead.
+  float2 radius=i.uv;
+  float a=dot(radius,radius)>.000001f?atan2(radius.y,radius.x):0.f;
+  coating=uint(clamp(round(127.5f+a*40.58451f),0.f,255.f));
+  frit=uint(round(127.f*saturate(abs(n.y)>.969f?length(radius):float(i.color.r))));
+  tinted=true;
+ }
  return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(tinted?0x40000000u:0u)|(curved?0x80000000u:0u))};
 }
 
@@ -1294,6 +1304,7 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 #include "Gallery.metal"
 #include "Aquarius.metal"
 #include "Fixtures.metal"
+#include "Tumbler.metal"
 float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,float blocked,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
@@ -1523,6 +1534,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  ambient*=1.f-.384f*blocked;
  fixtureLight(p,n,eye,ao*visibility,m,ambient,localReflection,fixtures);
  unionWindows(p,n,eye,ao*(1.f-.235f*blocked),m,f,ambient,localReflection);
+ wildWindows(p,n,eye,ao*(1.f-.234f*blocked),m,f,ambient,localReflection);
  if(m==139||m==141){
   float rim=pow(1.f-saturate(dot(eye,n)),4.f);
   float3 key=normalize(float3(-.22f,.84f,.53f));
@@ -1766,6 +1778,14 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
  float3 pos=origin+v*hit.dist;
  float z=length(pos-f.eyeTime.xyz);
  float lod=clamp(log2(.24f*(dist+hit.dist)),.5f,5.f);
+ // Include the timber grain on the other side of a water glass. This
+ // query runs from compute, so estimate the footprint from the ray cone.
+ if(m==139){
+  float px=(dist+hit.dist)*1.34f/max(800.f,f.viewRect.y);
+  float3 colorAtHit=color.rgb;
+  walnutSurface(pos,colorAtHit,N,px);
+  color.rgb=colorAtHit;
+ }
  if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
  else if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
  else if(label(m))color.rgb*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(lod)));
@@ -1780,6 +1800,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
  float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),0.f,f,scatter,volume,fixtures);
  if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
+ second=wildView(second,p,v,hit.dist,f);
  return mix(second,back,smoothstep(58.f,96.f,dist));
 }
 
@@ -1981,14 +2002,36 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    // using Snell's law. The two walls of an empty bowl largely cancel
    // each other's angular deviation. Its heavy foot bends the ray more.
    float wall=float((pane>>16)&255u)*.0001f;
+   if(distance<14.f)ref+=lampGlint(at,bounce,distance,fixtures)*(1.f-smoothstep(10.f,14.f,distance));
    float cosI=saturate(dot(-dir,face));
    float3 inside=refract(dir,face,.657895f);
    float path=wall/max(.3f,-dot(face,inside));
    float R=.0426f+.9574f*pow(1.f-cosI,5.f);
    factor=min(.98f,2.f*R/(1.f+R)+.033f);
-   float cordial=float(pane>>25)*(1.f/127.f);
+   bool full=(normal&0x40000000u)!=0;
+   float cordial=full?0.f:float(pane>>25)*(1.f/127.f);
    float3 absorption=float3(9.f,3.f,5.f)+cordial*float3(15.f,453.f,282.f);
-   if(distance<9.f&&f.field.z>.5f&&z-distance>.028f){
+   if(full){
+    // A filled glass is a thick lens. Trace the scene from the other
+    // side, even when the table is closer than the normal ray offset.
+    float3 offset,through;
+    float pathInWater=waterPath(dir,face,pane,offset,through);
+    factor=abs(face.y)>.969f?.021f+.979f*pow(1.f-cosI,5.f):R+.022f;
+    if(distance<8.f&&f.field.z>.5f){
+     float3 exit=at+offset-.021f*through;
+     float3 behind=reflected(exit,float3(0),through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+     float clarity=1.f-smoothstep(4.f,8.f,distance);
+     shade=mix(shade,behind,clarity*.957f);
+     // The high-index wall also returns a little of the opening from
+     // the inner face. Its image is displaced from the outer reflection.
+     float3 inner=reflect(through,face);
+     float2 gap=wildAperture(wildLocal(at),wildAxes(inner));
+     if(gap.x>0.f&&inWildseed(wildLocal(at)))
+      shade+=clarity*(1.f-f.mood.x)*gap.y*(f.sky.rgb+f.horizon.rgb*.167f)*.145f;
+    }
+    path=.0024f;
+    shade*=exp(-float3(4.891f,2.489f,1.815f)*pathInWater);
+   }else if(distance<9.f&&f.field.z>.5f&&z-distance>.028f){
     float spread=min(.323f,wall*25.f);
     float3 through=normalize(mix(dir,inside,spread));
     float3 exit=at+path*inside;
@@ -2016,6 +2059,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  }
  if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un));
  shade=throughUniversity(shade,dir,d<.0000001f?1000.f:z*length(un),f);
+ shade=wildView(shade,f.eyeTime.xyz,dir,d<.0000001f?1000.f:z*length(un),f);
  float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
  float2 local=d>.0000001f?float2(flow.read(k).xy):float2(0);

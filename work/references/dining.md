@@ -69,4 +69,11 @@ sh mac/compile test/cameraLens.mm -o build/lens
 ./build/lens
 ```
 
+The water glasses have a clear wall, heel, meniscus and a filled section that refracts light through the sides and base. Wildseed uses a pressed glass with ten fluted panels. The daylight pass maps the openings on both sides of the corner. It uses the same window positions to light the room and to expose the view out onto the terrace. The Metal check moves past both types of glass, reads the transparent surface buffer and checks the light through the water before exposure.
+
+```sh
+sh mac/compile test/tumbler.mm -o build/tumbler
+./build/tumbler
+```
+
 [Walkthrough capture instructions](../test/film/README.md) describe how to render the film.

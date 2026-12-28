@@ -137,3 +137,109 @@ inline float3 throughUniversity(float3 rgb,float3 dir,float depth,constant Frame
  float scatter=smoothstep(1.279f,11.25f,depth-t);
  return rgb*(1.f+day*(2.27f+high*3.28f))+light*day*scatter*(.238f+.752f*high);
 }
+
+
+// The open side of Building 4 faces the oaks. Measure from the outside
+// corner, x into the restaurant, z away from the low bank of windows.
+// Keep this in the same frame as wildPlan and the Village storefronts.
+inline float3 wildAxes(float3 v){
+ float2 u=turn(v.xz,float2(.83315947f,.55303282f));
+ return float3(u.x,v.y,-u.y);
+}
+inline float3 wildLocal(float3 p){
+ return wildAxes(p-float3(-349.334425f,.29f,729.100974f));
+}
+inline bool inWildseed(float3 p){
+ return all(abs(p-float3(9.22f,2.02f,8.12f))<float3(9.16f,2.04f,8.01f));
+}
+// Integrate each run of glazing separately. The header over the planter
+// cuts off most of the borrowed light on the kitchen side.
+inline void wildWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Frame& f,
+                        thread float3& ambient,thread float3& shine){
+ if(abs(p.x+337.f)>13.f||abs(p.z-728.f)>13.f||p.y>4.35f)return;
+ float3 q=wildLocal(p);
+ if(!inWildseed(q))return;
+ float edge=smoothstep(.067f,.31f,min(q.x,q.z))*(1.f-smoothstep(18.13f,18.39f,q.x));
+ float room=1.f-smoothstep(5.14f,5.94f,q.z);
+ float3 r=wildAxes(reflect(-eye,n)),a=wildAxes(n);
+ bool cut=m==17||m==19||m==128||m==142;
+ bool polished=m==139||m==80||m==141;
+ float width=cut?.035f:polished?.062f:.171f;
+ float reflectance=cut?.282f:polished?.144f:m==76?.016f:.007f;
+ float rim=pow(1.f-saturate(dot(n,eye)),4.f);
+ float2 terrace=0;
+ for(int i=0;i<5;i++){
+  float x=i?4.135f+4.054f*(i-1):1.05f;
+  terrace+=windowEnergy(float3(x-q.x,1.452f-q.y,q.z-.102f),a*float3(1,1,-1),
+           r*float3(1,1,-1),float2(i?1.846f:.886f,.649f),width);
+ }
+ float2 entrance=windowEnergy(float3(2.82f-q.z,1.241f-q.y,q.x-.125f),a.zyx*float3(1,1,-1),
+                  r.zyx*float3(1,1,-1),float2(1.91f,1.132f),width);
+ float2 arcade=windowEnergy(float3(10.462f-q.z,1.473f-q.y,q.x-.092f),a.zyx*float3(1,1,-1),
+                r.zyx*float3(1,1,-1),float2(5.102f,.69f),width);
+ float2 key=(terrace+entrance*.82f)*(.125f+.875f*room)+arcade*(.81f-.714f*room);
+ float3 cool=f.sky.rgb*1.698f+f.horizon.rgb*float3(.315f,.451f,.639f);
+ float3 light=cool+f.day.rgb*.213f;
+ // Preserve the glaze on the plates and the pale maple at the sill.
+ float top=smoothstep(.49f,.96f,n.y);
+ float3 fill=light*key.x*(1.62f-.555f*top);
+ // A second, broad bounce off the white painted rafters. Include a
+ // little of the canopy colour at the window seats.
+ float canopy=room*(1.f-smoothstep(.24f,2.79f,q.z));
+ float reflected=(.062f+.193f*room+.119f*canopy)*(.62f+.38f*saturate(a.y));
+ fill+=reflected*(cool+f.day.rgb*float3(.119f,.14f,.098f));
+ float3 spec=light*key.y*reflectance*(.424f+1.819f*rim);
+ if(q.y<.022f)spec*=.57f;
+ ambient+=fill*ao*edge;
+ shine+=spec*edge*ao;
+}
+
+// Return the first opening crossed by a ray. The sill, header and doorway
+// heights differ between the arcade and terrace. Stay clear of the jambs.
+inline float2 wildAperture(float3 q,float3 d){
+ float t=(q.z-.097f)/max(.0001f,-d.z);
+ float u=(q.x-.097f)/max(.0001f,-d.x);
+ bool longSide=t<u;
+ float v=min(t,u);
+ float s=longSide?q.x+v*d.x:q.z+v*d.z;
+ float y=q.y+v*d.y;
+ if(s<.13f||s>(longSide?18.237f:15.337f)||v<=0.f||v>41.f)return float2(0);
+ bool entry=!longSide&&abs(s-2.82f)<.956f;
+ if(y<(entry?.054f:.742f)||y>(longSide?2.18f:entry?2.421f:2.253f))return float2(0);
+ float b=longSide?abs(s-2.108f-4.054f*round((s-2.108f)/4.054f)):
+                  min(abs(s-7.729f),abs(s-12.116f));
+ float beam=smoothstep(.09f,.174f,b);
+ return float2(v,beam);
+}
+inline float3 wildView(float3 rgb,float3 from,float3 dir,float depth,constant Frame& f){
+ if(abs(from.x+337.f)>13.f||abs(from.z-728.f)>13.f||from.y>4.35f)return rgb;
+ float3 q=wildLocal(from);
+ if(!inWildseed(q))return rgb;
+ float2 gap=wildAperture(q,wildAxes(dir));
+ if(gap.x<=0.f||gap.x>=depth)return rgb;
+ float day=(1.f-f.mood.x)*smoothstep(.15f,2.37f,min(q.x,q.z));
+ float fade=gap.y*day*smoothstep(.188f,1.68f,depth-gap.x);
+ float3 light=f.sky.rgb*float3(.751f,1.037f,1.397f)+.289f*f.horizon.rgb;
+ return rgb*(1.f+fade*1.47f)+light*fade*.321f*smoothstep(.68f,8.67f,depth-gap.x);
+}
+
+// Small lights seen through a curved patch cover only a fraction of a
+// pixel. Integrate a core and a wider lobe over that patch. Broad glass
+// panels continue to use the resolved reflection of the actual fixture.
+inline float3 lampGlint(float3 p,float3 ray,float distance,device const uint* grid){
+ float edge=0;
+ uint2 span=localLamps(p,edge,grid);
+ float3 sum=0;
+ for(uint i=span.x;i<span.x+span.y;i++){
+  device const uint* lamp=grid+grid[10]+grid[i]*8;
+  float4 point=as_type<float4>(uint4(lamp[0],lamp[1],lamp[2],lamp[3]));
+  float3 d=point.xyz-p;
+  float r2=dot(d,d),along=dot(d,ray);
+  if(r2*point.w>1.f||along<=0.f)continue;
+  float blur=.0036f+min(.007f,.00019f*distance*distance);
+  float err=max(0.f,r2-along*along)/(.0054f+blur*r2);
+  float flare=5.6f/((1.f+err)*(1.f+err))+.48f/(1.f+.326f*err);
+  sum+=as_type<float3>(uint3(lamp[4],lamp[5],lamp[6]))*flare*(1.f-r2*point.w);
+ }
+ return sum*edge;
+}

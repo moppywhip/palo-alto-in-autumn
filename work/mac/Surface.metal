@@ -224,7 +224,7 @@ inline void tableSurface(float2 uv,int m,thread float3& pigment,thread float3& n
 
 // A slab sawn lengthwise. Use metres throughout so the winding pores
 // run continuously around the edge. Fade tiny grooves past the aisle.
-inline void walnutSurface(float3 p,thread float3 &base,thread float3 &n){
+inline void walnutSurface(float3 p,thread float3 &base,thread float3 &n,float px){
  float2 wood=p.xz;
  if(p.x< -300.f&&p.z>700.f){
   // In the Village, the short window tables turn ninety degrees
@@ -234,7 +234,6 @@ inline void walnutSurface(float3 p,thread float3 &base,thread float3 &n){
   if(wood.y>78.6f)wood=wood.yx;
  }
  float2 q=wood+float2(.54f,.17f)*p.y;
- float px=max(.00002f,length(fwidth(q)));
  float warp=2.18f*noise(q*float2(1.82f,4.96f))+.391f*noise(q*float2(5.72f,29.7f));
  float2 grain=float2(q.x*5.1f,q.y*96.f+warp);
  float wave=noise(grain)-.5f;
