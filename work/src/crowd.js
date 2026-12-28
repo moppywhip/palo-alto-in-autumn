@@ -46,7 +46,8 @@ import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper} from './pose.js'
 import {storeFrame} from './university340.js'
-import {shoulders,palette} from './person.js'
+import {conversations} from './conversation.js'
+import {shoulders,palette,whenSeated} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
@@ -110,6 +111,7 @@ export class Crowd{
   this.riders=trailGroup(this)
   this.r=rng(74085)
   villageReaders(this)
+  this.pairs=conversations([...this.static,...this.patrons])
  }
  design(act,choice=0){
   const r=this.r
@@ -759,18 +761,19 @@ export class Crowd{
  // nearby actors. Pair by identity, since draw order changes at cell
  // edges. Invalid history is replaced on entry and after a time jump.
  emitPose(scene,a,x,y,z,yaw,speed,time,near){
+  const key=a.act===seated||a.act===stool?whenSeated(a.k):a.k
   const j=this.used,l=this.joints,flag=near&&j+4*Stride<=l.length
   if(flag){
    const ok=a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.212&&
-    a.priorModel===a.k&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
+    a.priorModel===key&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
    if(ok)l.set(this.lastJoints.subarray(a.prior,a.prior+Stride),j+Stride)
    else l.copyWithin(j+Stride,j,j+Stride)
-   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,2,1,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
-   a.prior=j;a.priorModel=a.k;a.priorFrame=this.frameNo;a.priorTime=time
+   scene.push(key,x,y,z,yaw,a.c,a.s,5,2,1,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
+   a.prior=j;a.priorModel=key;a.priorFrame=this.frameNo;a.priorTime=time
    a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
    this.used+=2*Stride
   }else{
-   scene.push(a.k,x,y,z,yaw,a.c,a.s,5,0,0,speed,j/4)
+   scene.push(key,x,y,z,yaw,a.c,a.s,5,0,0,speed,j/4)
    this.used+=Stride
   }
  }
@@ -786,7 +789,7 @@ export class Crowd{
    if(d>116||d<.395)return
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support)
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair)
    const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)

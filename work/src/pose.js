@@ -104,11 +104,30 @@ export function eyelid(time,phase){
  let u=fract((time+phase*2.977+.19*sin(.791*time+phase))/seconds)*seconds
  return smooth(.011,.083,u)*(1-smooth(.106,.244,u))
 }
-function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
+// A turn has a short hold, two phrases, then a beat before the reply.
+// Anticipate the end of a sentence with a small nod and breathe between
+// phrases. The ears, neck and hands all get the same envelope.
+export function exchange(t,p,phase){
+ const x=t*p.rate+p.offset,cycle=x-Math.floor(x)
+ const q=p.reply?(cycle-p.split)/(1-p.split):cycle/p.split
+ const reply=p.reply?cycle/p.split:(cycle-p.split)/(1-p.split)
+ const syllable=.837+.163*sin(t*14.68+phase)
+ const speaking=smooth(.052,.119,q)*(1-smooth(.83,.956,q))*(1-.811*smooth(.398,.476,q)*(1-smooth(.503,.582,q)))
+ const beat=smooth(.522,.779,reply)*(1-smooth(.845,.995,reply))
+ const nod=beat*(.057*cos(7.93*t+phase)-.064)
+ const glance=smooth(.826,.988,sin(t*.917+p.offset+phase))
+ const angle=p.angle*(1-.451*glance)+sin(t*.687+phase)*.086
+ const hand=phase<3.218?1:-1
+ const gesture=speaking*(.564+.288*sin(4.667*t+phase)+.147*cos(t*7.315+phase))
+ return {speaking:speaking*syllable,nod,glance,angle,hand,gesture}
+}
+
+function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
  const shut=eyelid(time,phase),h=start+12
  const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
  const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
- const open=action===talk?.00485*speech:(action===dining||action===supper)?.00421*bite+.00148*(1-bite)*speech:0
+ const voice=dialog?.speaking??(action===talk?.769:(action===dining||action===supper)?.235*(1-bite):0)
+ const open=.00421*bite+.00631*max(0,speech)*voice
  const swing=run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
  // A tied tail hangs under the knot as the wearer looks down.
  const flap=clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
@@ -128,7 +147,8 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
   q[k+3]=p-.096*(x-q[k])+1.65*(y-q[k+1])
  }
 }
-export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null){
+export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
+export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -153,7 +173,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  const tap=.5+.5*sin(time*1.146+phase)
  // A complete dining gesture independently timed to each guest. The
  // utensil moves from the dish to the mouth and the palm follows.
- const cycleFood=meal?fract((time+phase*1.36)/(6.619+sin(phase)*1.342)):0
+ const cycleFood=meal?fract(foodClock(time,phase)):0
  const bite=meal?smooth(.203,.394,cycleFood)*(1-smooth(.496,.713,cycleFood)):0
  if(meal){
   const talking=smooth(.736,.812,cycleFood)*(1-smooth(.915,1,cycleFood))
@@ -218,13 +238,26 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    side+=.018*sin(time*1.212+phase*.547)
   }
  }
+ const dialog=pair?exchange(time,pair,phase):null
+ if(dialog&&meal){
+  const attend=1-smooth(.123,.21,cycleFood)*(1-smooth(.734,.822,cycleFood))
+  nod=mix(nod,pair.pitch-.025+dialog.nod,attend)
+  hturn=mix(hturn,dialog.angle,attend)
+ }else if(dialog){
+  const {speaking,nod:response,glance,angle}=dialog
+  hturn=angle*.899+.029*sin(time*2.558+phase)
+  yaw=.201*angle+.032*sin(time*1.252+phase)
+  tilt= (sit?-.113:-.016)-.046*speaking-.043*glance+.022*cos(1.748*time+phase)
+  nod=pair.pitch-.026+response+.046*speaking*sin(time*4.913+phase)-glance*(sit?.292:.148)
+  side=side*.476+.049*cos(.816*time+phase)
+ }
  // Keep the origin on the floor for contact shadows. A stool's foot
  // rail can have a different height from its seat, for each body size.
  if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
- if(!bike)features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611)
+ if(!bike)features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611,dialog)
  put(out,start+24,leg,hx,hy,hz,tilt*.548,-yaw*.47,lean)
  for(let j=0;j<2;j++){
   let d=j*2-1,k=start+(3+6*j)*12
@@ -283,6 +316,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lower=1.715-.642*tap+.073*sin(time*5.7)
   }
   if(sit){upper=.202+.095*d;lower=1.476+.281*sin(time*.92+phase+d)}
+  if(dialog&&!meal)lift=dialog.hand===d?dialog.gesture:dialog.speaking*.176
   if(reach){upper=action===phone?.17:-.192;lower=action===phone?2.122:1.541}
   if(action===talk){
    upper+=.412*lift*lift
@@ -380,8 +414,18 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     wristX=dishCenter-.107;wristY=workHeight+.171;wristZ=-.201
    }
   }
-  if(knead||mixing||meal||receipt&&d>0){
-   elbowZ=knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
+  if(sit&&!meal){
+   // Rest by the edge of the table. The active hand rises with the
+   // phrase and moves back toward the body, clear of the place setting.
+   const weight=lift*lift
+   const level=support?support.raise:0
+   wristX=.259+.008*s-.039*weight
+   wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
+   wristZ=d*(.153+.061*lift+.008*sin(phase+time))
+   hand=1.537+.068*cos(phase+time)+.756*lift
+  }
+  if(knead||mixing||sit||receipt&&d>0){
+   elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
    let first=.289*cos(spread),second=.27*cos(roll)
@@ -401,6 +445,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
   if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
+  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(.318-.391*lift))
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
