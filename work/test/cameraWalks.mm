@@ -12,9 +12,9 @@ int main(int argc,char **argv){
   if(rate<24||rate>240)return 2;
   const int frames=6*rate;
   const float dt=1.f/rate;
-  int tests=0,clips=0,jumps=0,large=0;
+  int tests=0,clips=0,jumps=0,large=0,bikeJumps=0;
   double distance=0,start=seconds(),tick=0;
-  float peak=0;
+  float peak=0,bikePeak=0;
   for(int i=0;i<city.places.count;i++)for(int k=0;k<8;k++){@autoreleasepool{
    city.go(i);city.load(58,3,true);
    for(int j=0;j<16;j++)city.tick(dt,0,0,0,0,16);
@@ -41,6 +41,10 @@ int main(int argc,char **argv){
     if(!std::isfinite(step))throw std::runtime_error("Nonfinite camera position");
     peak=std::max(peak,step);
     if(step>.5f)large++;
+    if(bike){
+     bikePeak=std::max(bikePeak,step);
+     if(step>.5f)bikeJumps++;
+    }
     bool crossed=length(eye-anchor)>.37f&&city.clearance(anchor,eye-anchor)<.995f;
     bool jumped=step>1.f;
     if((crossed||jumped)&&clips+jumps<12)
@@ -51,8 +55,9 @@ int main(int argc,char **argv){
   }}
   printf("%d walks and rides, %d frames, %.1f m at %d fps, %.3f ms/tick in %.2f s\n",tests,tests*frames,distance,rate,1e3*tick/(tests*frames),seconds()-start);
   printf("Over 0.5 m %d, over 1 m %d, peak step %.4f m, crossings %d\n",large,jumps,peak,clips);
+  printf("Bicycle peak %.4f m, over 0.5 m %d\n",bikePeak,bikeJumps);
   // A different sample rate can place more of a fast turn in one frame.
-  if(clips||(rate==60&&jumps))return 1;
+  if(clips||(rate==60&&jumps)||(rate>=60&&rate<=144&&bikeJumps))return 1;
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}}
 }

@@ -17,6 +17,7 @@ export class Follow{
  reset(){
   const p=this.w.p
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
+  this.lastRide=false
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
   this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
@@ -58,7 +59,7 @@ export class Follow{
   this.lowTime=rail<desired?min(.17,this.lowTime+dt):0
   if(this.lowTime>.052)desired=min(desired,rail)
   // Briefly retain the nearest predicted obstruction between probes.
-  if(desired<limit-.072&&(this.held<=0||desired<this.lastHit)){
+  if(desired<limit-.072&&(this.held<=0||desired<this.lastHit||this.w.bike&&desired===this.lastHit)){
    this.lastHit=desired;this.held=.087
   }
   if(this.held>0){
@@ -68,7 +69,8 @@ export class Follow{
   // Critically damped approach for predicted contacts. The final clamp
   // gives the current geometry priority over every smoothing term.
   if(desired<this.arm){
-   const rate=21,u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
+   const rate=this.w.bike?mix(27,17,smooth(.6,6.53,this.speed)):21
+   const u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
   }else{
@@ -86,6 +88,7 @@ export class Follow{
    this.speed=this.motion=0
   }
   if(!enabled){
+   this.lastRide=false
    this.active=false;this.fresh=true;this.previous=null;this.visibility=0
    const {x,y,z,a,b,fov}=p
    Object.assign(cam,{x,y,z,a,b,fov});return cam
@@ -239,13 +242,17 @@ export class Follow{
    }
   }
   if(solid>=0&&!rest&&!p.terrace&&(this.speed>.15||abs(this.omega)>.04)&&limit>.5){
-   const h=clamp(1.87/max(.1,this.speed),.16,.222)/2
+   // At cycling speed a tree trunk can fit between two walking
+   // probes. Look farther ahead with shorter steps and taper distant
+   // hits so a change of direction can cancel the retreat.
+   const steps=ride?5:2
+   const h=ride?.065:clamp(1.87/max(.1,this.speed),.16,.222)/2
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut}
    const side=slide*(1-max(this.tuck,tuck))
    const u=w.guiding?this.ux:w.dx,v=w.guiding?this.uz:w.dz
-   for(let i=1;i<=2;i++){
+   for(let i=1;i<=steps;i++){
     const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
     nav.move(eye,(C*u-S*v)*h,(S*u+C*v)*h)
     const {x,z}=eye
@@ -253,7 +260,10 @@ export class Follow{
     const X=c*dir-s*side,Z=s*dir+c*side
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
     const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
-    if(hit>=0&&hit<.982)desired=min(desired,max(.325,hit*reach))
+    if(hit>=0&&hit<.982){
+     const contact=ride?mix(max(.05,hit*reach-this.speed*.099),reach,smooth(.216,.369,i*h)):max(.325,hit*reach)
+     desired=min(desired,contact)
+    }
     if(hit>=0&&!packed&&desired>1.72){
      const drop=ride?.47:.681
      const low=globalThis.cameraLimit(x,y-drop,z,X,dy+drop,Z)
@@ -272,17 +282,59 @@ export class Follow{
   const free=smooth(.424,2.112,this.arm)
   // At a table a raised lens can just clear the booth screen.
   // Retract on that same swept segment to keep clear of its top.
-  const y=table?anchor+dy*f:mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
+  let y=table?anchor+dy*f:mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
   // Near an obstruction the lens rises to eye height. This describes a
   // second segment. Its swept volume can differ from the original arm.
-  const safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
+  // When the forecast passes through an obstacle, the raised eye can
+  // lose all clearance at once. Reel it in with the shoulder segment.
+  if(ride&&!rest)y=mix(anchor,y,smooth(.073,.87,this.arm))
+  let safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
+  if(ride&&solid>=0&&safeFraction>=0&&safeFraction<.99){
+   for(let i of [.75,.5,.25,0]){
+    const h=mix(anchor+dy*f,y,i)
+    if(globalThis.cameraLimit(p.x,anchor,p.z,dx*f,h-anchor,dz*f)>.9999){
+     y=h;safeFraction=1;break
+    }
+   }
+  }
   const u=safeFraction<0?1:safeFraction
-  this.visibility=smooth(ride?.837:.66,ride?1.413:1.127,this.arm*u)
   cam.x=p.x+dx*f*u;cam.z=p.z+dz*f*u
   cam.y=mix(anchor,y,u)
+  if(ride&&solid>=0&&!rest&&!p.terrace&&this.lastRide){
+   // The bike can pass a post between forecasts. Keep the old eye for
+   // one short arc, but only if the line from the new shoulder is clear.
+   // Check alternate heights as a roof or parked car grazes that line.
+   const vx=this.rideX-cam.x,vy=this.rideY-cam.y,vz=this.rideZ-cam.z
+   const l=hypot(vx,vy,vz)
+   const budget=max(.071,dt*(18.5+.55*this.speed+1.42*abs(this.omega)))
+   if(l>budget){
+    const t=1-budget/l,x=cam.x+vx*t,y=cam.y+vy*t,z=cam.z+vz*t
+    let found=false
+    for(let off of [0,.063,-.063,.142,-.142,.228,-.228]){
+     if(globalThis.cameraLimit(p.x,anchor,p.z,x-p.x,y+off-anchor,z-p.z)>=.9999){
+      cam.x=x;cam.y=y+off;cam.z=z;found=true;break
+     }
+    }
+    if(!found){
+     // A doorway can divide the two angles. Pull toward the pivot on
+     // the previous line until there is room to finish turning.
+     const dx=this.rideX-p.x,dy=this.rideY-anchor,dz=this.rideZ-p.z
+     const previous=hypot(dx,dy,dz),k=1-budget/max(.0001,previous)
+     if(k>0&&previous>this.arm+budget&&globalThis.cameraLimit(p.x,anchor,p.z,dx*k,dy*k,dz*k)>=.9999){
+      cam.x=p.x+dx*k;cam.y=anchor+dy*k;cam.z=p.z+dz*k
+     }
+    }
+   }
+  }
+  this.lastRide=!rest&&solid>=0
+  this.rideX=cam.x;this.rideY=cam.y;this.rideZ=cam.z
   // At the ground and ceiling stops keep following pitch instead of
   // clipping through the pavement or a low roof.
   const actual=atan2(-dy,max(.018,-dir))
+  // A deflected viewpoint can still be several feet from the rider
+  // even though the direct sweep has stopped at a post.
+  const distance=ride&&!rest?hypot(cam.x-p.x,cam.y-anchor,cam.z-p.z):this.arm*u
+  this.visibility=smooth(ride?.837:.66,ride?1.413:1.127,distance)
   cam.a=heading
   const tilt=actual+(elevated?-.046:.065)+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm))
   cam.b=clamp(mix(p.b,tilt,table?smooth(.485,1.282,this.arm):free),-1.43,1.43)
