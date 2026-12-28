@@ -1,5 +1,7 @@
 import {willowsWalls,marketGrade} from './willowsPlan.js'
 import {byronGrade} from './byronGarage.js'
+import {tassoCurb} from './universityCurb.js'
+import {universityGrade} from './university530Plan.js'
 import {courtHeight} from './hamiltonCourt.js'
 import {websterGrade} from './websterPorches.js'
 import {websterHomes,websterWalls} from './websterHomes.js'
@@ -158,7 +160,7 @@ export class Grounds{
    if(commerceWalls(this,rec))continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue
-   if((id===51737||id===1019||id===1020||id===57592||id===58032)&&eastAvenue[id])continue
+   if((id===51737||id===1019||id===1020||id===57592||id===59707||id===59718||id===58032)&&eastAvenue[id])continue
    if(skillsArea(id)){serviceArea(id,null,0,this);continue}
    if(id===63583){eightHundred(null,0,this);continue}
    if(id===59276){science(null,0,this);continue}
@@ -314,6 +316,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
   const group=this.layers.get(hash(x,z))||empty
@@ -346,7 +349,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
+  const court=universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){

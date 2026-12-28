@@ -12,7 +12,9 @@ import {solidcore} from './eastCowper.js'
 import {tower525,towerWall} from './eastTower.js'
 import {wings525,courtWalls,courtLife,courtStrolls} from './eastPlaza.js'
 import {accel,accelWalls,arcadeGuests} from './east500.js'
-import {salon530,salonWall,eyes540} from './eastSalon.js'
+import {salon530} from './eastSalon.js'
+import {universityWalls} from './university530Plan.js'
+import {court540} from './universityCourt.js'
 import {tamarine,dinnerWalls,dinnerGuests} from './eastTamarine.js'
 import {partners550,forbes,forbesWall,partnersWall} from './eastForbes.js'
 import {compass,compassWall,venture,ventureWall,formerBranch,branchWall,westOffice,realtor,realtorWall} from './eastWebster.js'
@@ -29,7 +31,7 @@ export const eastAvenue={
  57866:websterHouse,57923:lytton,
  57874:compass,59715:venture,59717:formerBranch,59716:westOffice,57884:realtor,
  57586:partners550,57875:forbes,
- 59707:salon530,59718:eyes540,59719:tamarine,
+ 59707:salon530,59718:court540,59719:tamarine,
  57592:accel,
  1019:wings525,1020:tower525,
  59482:solidcore,
@@ -70,7 +72,7 @@ export function eastWalls(g){
  towerWall(g)
  courtWalls(g)
  accelWalls(g)
- salonWall(g)
+ universityWalls(g)
  dinnerWalls(g)
  partnersWall(g)
  forbesWall(g)
@@ -111,8 +113,7 @@ export function eastStrolls(add){
 
 export function eastInside(stand){
  const people=[
-  // Reception at the salon and the rear service pass at Tamarine.
-  [574.476,16.202,-1.425,29],[574.777,14.508,1.684,25],
+  // Rear service pass at Tamarine.
   [599.694,18.043,-1.281,28]
  ]
  for(let [x,z,a,k] of people)stand(new Frame(null,x,z,a,.158),k)

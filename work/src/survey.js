@@ -1,3 +1,4 @@
+import {tassoSurvey} from './universityCurb.js'
 import {survey500} from './accelPlan.js'
 import {survey400} from './university400Plan.js'
 import {surveyPresident} from './graduatePlan.js'
@@ -79,6 +80,7 @@ export function installSurveys(data){
  survey428(data)
  survey460(data)
  survey500(data)
+ tassoSurvey(data)
  surveyPresident(data)
  survey400(data)
  replace(data,'s','cutwalk','omit')

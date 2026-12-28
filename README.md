@@ -145,6 +145,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
 * [468 to 476 University](work/references/university468.md), [Graduate Palo Alto](work/references/university488.md) and [President Barber Shop](work/references/university490.md) cover the last few shops and hotel at Cowper.
+* [The notes on 530 and 540 University](work/references/university530.md) cover Le Salon Doré and the brick entrance to University Court. Walk through the office corridor to the rear stairs and follow the path back toward the alley.
 * [Paly’s Tower Building](work/references/tower.md) covers the lawn, corridor, restored reading room and exit to the quad. See also [the stadium and field](work/references/stadium.md) and [Lincoln Avenue](work/references/lincoln.md).
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.

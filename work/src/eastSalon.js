@@ -1,302 +1,178 @@
-// South of the Tasso intersection before the proposed replacement of
-// 530 and 540. The city property lines and the 3DEP step in the roof
-// establish the tenancies here more closely than the massing polygons.
-import {M,pi,TAU,sin,cos,tint,rng,round} from './palette.js'
+// The spa and the separate 530B office corridor, aligned to the public
+// alley west of the salon and the brick party wall of University Court.
+import {M,pi,rng} from './palette.js'
 import {Frame} from './mesh.js'
-import {paper,iron,pane,door} from './millwork.js'
+import {glass,glazing,entry} from './display.js'
+import {swingPair} from './doors.js'
 import {sign} from './atlas.js'
-import {glass,glazing,entry,room,counter,tracklights,tablet} from './display.js'
-import {openings,sides,letters,crown} from './eastMasonry.js'
-import {pots} from './garden.js'
-import {chair} from './props.js'
+import {pane,iron,silver} from './millwork.js'
+import {at530,salonDoor,salonW,salonH} from './university530Plan.js'
+import {salonInterior} from './salonStyling.js'
+import {rearSalon} from './universityService.js'
 
-const x530=567.084,x540=582.279,x546=597.491
-const width=x540-x530,z=11.519
-const honey=0xc8a574,stucco=0xd0ad7f,ivory=0xf0dbc1,gold=0xb88b4f,hardwood=0x85533b
-const espresso=0x422e25,sash=0xcfc9bb,nickel=0x9c9990,cream=0xefe4d3,fawn=0xceae91
-const polished=0xebd5b6,poppy=0x993e35
-
-function stylingChair(f,l){
- // Continuous wrap-around back and two upholstered arms mounted on a
- // single hydraulic cylinder above the footrest.
- f.pole(0,0,.158,.048,.326,0x958776,M.CHROME,.281,10)
- f.pole(0,0,.181,.332,.062,nickel,M.CHROME,.061,8)
- f.box(0,.617,0,.617,.189,.609,0xe2ccaf,M.FABRIC)
- f.box(0,.971,-.255,.646,.704,.143,0xc5ad92,M.FABRIC)
- f.box(0,1.304,-.231,.584,.081,.198,polished,M.FABRIC)
+const ivory=0xf5e1bc,white=0xf7f4e8,gold=0xc09a62,sand=0xc8a377,putty=0x937867
+const aluminum=0xc5c3bc,oak=0x955e3c,night=0x332725,blue=0x80919b
+const Mtl=M.METAL,W=15.195,D=28.071,sides=[-1,1]
+function fascia(f,l){
+ // The measured canopy projects six feet over the sidewalk. Let the
+ // heavy shelf cast shade across the lid and the full double door.
+ const v=f.sub(.052,1.82)
+ v.box(0,2.931,-1.028,14.617,.181,2.052,ivory,M.STUCCO)
+ v.box(0,3.083,-.057,14.629,.536,.124,0xe3c79d,M.LIMESTONE)
+ v.box(0,3.342,-.113,14.673,.057,.279,0xead4ae,Mtl)
+ v.box(0,2.826,.005,14.694,.049,.079,0xceb690,Mtl)
+ v.box(0,2.943,-1.201,14.519,.151,1.966,0x7a736c,M.ROOF,16)
  for(let s of sides){
-  f.box(.329*s,.766,0,.089,.326,.653,fawn,M.FABRIC)
-  f.box(.329*s,.961,.012,.094,.073,.624,0xe2ccae,M.FABRIC)
-  if(l===2){
-   f.beam([s*.193,.524,.184],[s*.193,.263,.449],.027,.032,gold,M.CHROME)
-   f.front(s*.281,.98,-.177,.012,.554,ivory,M.FABRIC)
-  }
+  v.box(s*7.247,3.124,-.989,.073,.384,1.749,0xdec393,M.STUCCO)
+  v.box(s*7.266,3.347,-1.001,.121,.038,1.711,putty,Mtl)
  }
- if(l===2)f.box(0,.253,.493,.516,.053,.159,nickel,M.CHROME)
-}
-function polishBar(q,l){
- const R=rng(530)
- q.box(0,1.644,-.143,4.391,2.332,.274,0xdbb894,M.MAPLE)
- q.front(0,1.644,.016,4.209,2.152,paper,M.STUCCO)
- for(let i=0;i<5;i++){
-  let y=.677+i*.392
-  q.box(0,y,.127,4.177,.041,.194,gold,M.CHROME)
-  q.front(0,y-.029,.142,4.023,.022,0xffe8b2,M.GLOW)
-  if(!l)continue
-  for(let j=0;j<19;j++){
-   let x=(j-9)*.208
-   const c=R.pick([0xf0baaa,0x944338,0xaa2c42,0xcc4151,0xf0ab94,0x7a3455,0xb16c72,0xac808b])
-   q.box(x,y+.081,.139,.102,.143,.094,c,M.GLASS)
-   if(l===2)q.box(x,y+.176,.139,.058,.087,.065,espresso,M.METAL)
-  }
- }
- letters(q,0,2.588,.116,1.961,.176,'LE SALON DORÉ',espresso,'Sans',477,6)
- q.box(0,.714,1.953,3.883,.144,.669,polished,M.TRAVERTINE)
- for(let s of sides){
-  q.box(s*1.722,.489,1.953,.081,.721,.577,gold,M.CHROME)
-  if(l)for(let j=0;j<2;j++){
-   chair(q.sub(s*(1.397-.973*j),2.558,pi,.148),l,ivory,gold)
-   q.pole(s*(1.397-.973*j),1.979,.771,.192,.043,poppy,M.GLASS,.036,8)
-  }
- }
-}
-function interior530(f,l){
- const q=f.sub(width/2,-.187)
- room(q,width-.629,3.213,6.939,0xe5d5bf,0xdad0bd,cream)
- const R=rng(53.1)
- counter(q.sub(.221,-3.582),3.118,1.149,.829,0xd6c7af,0xf3e1c9,M.TRAVERTINE)
- q.box(.221,.967,-3.155,3.108,.028,.018,gold,M.CHROME)
- q.box(.22,1.933,-6.812,3.361,2.96,.167,0xd4aa7e,M.MAPLE)
- letters(q,.22,2.266,-6.699,2.685,.304,'Le Salon Doré',paper,'Fraunces',528,2,true)
- polishBar(q.sub(-4.309,-5.273),l)
+ v.box(0,3.087,.058,1.911,.488,.087,night,Mtl)
+ v.front(0,3.087,.104,1.856,.445,0x493126,Mtl)
+ sign(v,0,3.098,.106,1.653,.291,'Le Salon Doré',0xffefcc,'Fraunces',521,1,true)
  if(!l)return
- for(let x of [2.427,4.397,6.227]){
-  let v=q.sub(x,-4.017)
-  v.box(0,1.426,-1.804,1.747,2.372,.131,ivory,M.LIMESTONE)
-  v.box(0,1.716,-1.665,1.212,1.598,.049,0x94887a,M.CHROME)
-  v.disk(0,2.485,-1.645,.601,.5,0x908478,M.CHROME,19)
-  v.ring(0,2.477,-1.611,.603,.489,.057,gold,M.CHROME,l===2?22:11)
-  for(let s of sides)v.box(s*.638,1.656,-1.592,.036,1.641,.037,0xffdbb1,M.GLOW)
-  v.box(0,.904,-1.438,1.632,.132,.445,hardwood,M.PLANK)
-  stylingChair(v.sub(0,-.124,pi),l)
+ for(let s of sides)for(let j of [-1,1])v.disk(s*.892,3.088+j*.188,.109,.014,.014,gold,M.CHROME,7)
+ for(let x of [-5.686,-2.92,0,2.92,5.686]){
+  v.pole(x,-.814,2.819,.028,.104,silver,Mtl,.102,12)
+  v.pole(x,-.814,2.811,.019,.086,0xffe7c3,M.GLOW,.085,12)
  }
- for(let x of [-5.717,-3.591,-1.468,1.355,3.383,5.416]){
-  q.pole(x,-2.286,2.387,.906,.021,gold,M.CHROME,.021,6)
-  q.ball(x,2.272,-2.286,.155,0xffdda8,M.GLOW,.165,.155,9)
- }
- tracklights(q,0,-.977,3.098,width-1.083,12,l,gold)
- for(let s of sides){
-  pots(q,s*6.557,-1.179,R,l,.962)
-  q.box(s*4.548,.417,-1.074,2.482,.476,.665,0xc2a28e,M.FABRIC)
-  q.box(s*4.548,.728,-.831,2.493,.583,.146,0xe8c8b6,M.FABRIC)
- }
- tablet(q,-.477,-3.601,1.158,l)
+ v.box(0,2.805,-.114,14.461,.029,.041,aluminum,Mtl)
 }
-function salonEnvelope(f,l){
- const depth=30.774,h=5.72
- f.box(width*.5,5.609,-depth/2,width,.174,depth,0xa29886,M.GRAVEL)
- f.box(width*.5,6.054,-15.477,4.761,.857,19.146,0x939797,M.METAL)
- for(let i=0;i<=9;i++)f.box(width/2+(i-4.5)*.601,6.553,-12.273,.291,.128,18.572,0x767a77,M.METAL)
- for(let s of sides){
-  let v=f.sub((s+1)*width/2,0,-s*pi/2)
-  v.front(s*depth/2,h/2,-.012,depth,h,0xc0a37d,M.STUCCO)
-  if(s>0){
-   v.box(depth/2,5.748,0,depth,.181,.221,0xbaa080,M.METAL)
+function street(f,l){
+ fascia(f,l)
+ for(let [x,w,i]of [[-5.979,2.816,1],[-2.949,2.692,0],[2.981,2.68,0],[6.045,2.722,0]]){
+  const t=f.sub(x,-.154)
+  if(i){
+   const q=t.sub(-.795,-.166)
+   entry(q,0,0,1.118,2.979,aluminum,l,'',false,2.209,.002,true)
+   glazing(t,.598,1.479,.073,2.971,1,aluminum,l,-.196,0,.046,.367)
+   t.box(.608,.123,-.179,1.564,.225,.123,white,Mtl)
+   t.box(-.41,1.46,-.112,1.984,2.977,.124,aluminum,Mtl,4|8)
+   t.box(-.188,1.387,.004,.089,3.161,.422,aluminum,Mtl)
+   sign(t,-.839,2.587,-.101,.743,.26,'530B',white,'Sans',601,1)
+   t.box(0,-.015,-3.911,2.923,.036,7.928,0xa08d77,M.PLANK)
+   t.box(0,2.931,-3.86,2.832,.141,7.933,ivory,M.STUCCO)
+   for(let s of sides){
+    t.sub(s*1.418,-3.866,s*pi/2).front(0,1.511,0,8.057,3.028,0xece8d9,M.STUCCO)
+   }
+   t.front(0,1.442,-7.831,2.857,3.004,0xb9b5a9,M.STUCCO)
    if(l){
-    v.pole(7.374,.098,.158,5.686,.064,0x8b7864,M.METAL,.06,7)
-    v.pole(12.771,.084,.158,5.682,.065,0x8b7864,M.METAL,.061,7)
-    door(v,16.28,.024,1.161,2.412,0x574b3e,l,'',false,23,false,1.78)
-    v.front(11.052,2.864,.021,6.662,.492,0x887e6f,M.AGGREGATE)
+    const w=t.sub(.711,-2.686)
+    w.box(0,.407,0,.991,.826,.593,0xbdb7ad,M.STUCCO)
+    w.box(0,.831,0,1.028,.042,.665,ivory,M.STONE)
+    w.box(0,.961,-.063,.032,.282,.087,iron,Mtl)
+    w.box(.059,1.193,0,.621,.373,.044,0x999992,Mtl)
+    w.disk(.059,1.193,.027,.034,.037,iron,Mtl)
+    t.box(-1.181,1.488,.138,.184,.376,.098,0x284564,Mtl)
+    t.disk(-1.178,1.547,.189,.052,.054,white,Mtl)
+    t.disk(-1.178,1.542,.192,.035,.036,0x183768,Mtl)
+    t.box(-1.211,1.151,.137,.086,.166,.064,iron,Mtl)
+    for(let j=0;j<8;j++)t.box(-.552,.068+j*.136,-6.384-.179*j,1.181,.139,.178,oak,M.PLANK)
+    for(let j=0;j<4;j++)t.pole(0,-1.369-j*1.598,2.801,.093,.14,0xffdeae,M.GLOW,.12,9)
+   }
+  }else{
+   glazing(t,0,w,.055,2.91,2,aluminum,l,-.011,0,.039,.349)
+   t.box(0,.073,-.01,w+.019,.148,.128,0xcac9c1,Mtl)
+   t.front(0,.77,-.027,w-.036,.543,0x321eb5,78,[0,0,1,1])
+   if(l)for(let s of sides){
+    t.box(.631*s,2.874,-.11,1.212,.081,.117,aluminum,Mtl)
+    t.front(.646*s,2.749,-.119,1.247,.261,0xeae5d7,M.FABRIC)
    }
   }
  }
- f.sub(width/2,-depth,pi).front(0,h/2,0,width,h,0xb49c79,M.STUCCO)
+ for(let [x,w]of [[-7.489,.217],[-4.483,.224],[-1.523,.313],[1.52,.296],[4.513,.37],[7.485,.224]]){
+  f.box(x,1.526,-.121,w,3.102,.243,0xcda97f,M.STUCCO)
+  if(l)for(let s of sides)f.box(x+(w/2-.023)*s,1.466,.001,.041,2.953,.066,0xd7bd96,M.LIMESTONE)
+ }
+ f.box(0,3.321,-.164,W,.838,.343,sand,M.STUCCO)
+ f.box(0,3.244,-.338,W-.317,.626,.034,ivory,M.STUCCO)
+ const q=salonDoor(f.b)
+ for(let s of sides){
+  glazing(q,s*1.186,.347,.032,2.914,1,aluminum,l,-.006,2.323,.036,.38)
+  glazing(q.sub(s*1.347,.19,s*pi/2),0,.351,.038,2.919,1,aluminum,l,-.006,2.322,.04,.34)
+ }
+ swingPair(q,l,null,salonW,salonH,aluminum,0xafb4b2)
+ q.box(0,2.672,.004,1.971,.564,.101,aluminum,Mtl,12)
+ glass(q,0,1.937,2.369,2.906,.006,.389)
+ sign(q,0,2.598,.018,.681,.241,'530A',white,'Sans',563,6)
+ if(!l)return
+ q.flat(0,.005,-.678,1.778,.931,0x58453b,M.FABRIC)
+ q.front(-1.196,1.561,.008,.231,.154,0x644b35,Mtl)
+ sign(q,-1.196,1.558,.013,.195,.066,'OPEN',ivory,'Sans',610,2)
+}
+function clerestory(f,l){
+ f.box(0,4.367,-.175,W,1.759,.351,0xb89169,M.STUCCO)
+ for(let j=-2;j<=2;j++){
+  const m=f.sub(j*3.038,.056)
+  const y=4.336,w=1.956
+  m.box(0,y,0,w+.317,1.217,.19,ivory,M.STUCCO)
+  m.front(0,y,.102,w+.031,.948,0x695645,Mtl)
+  for(let i of [-1,0,1]){
+   const p=m.sub(i*.635,.112)
+   pane(p,0,.62,y-.427,y+.424,1,white,M.GLASS,l,0,y+.068,.039,j%2?blue:0x82949c)
+   if(l) p.box(.042,y,.061,.016,.823,.031,aluminum,Mtl)
+  }
+  m.box(0,y-.484,.086,w+.142,.101,.153,ivory,M.LIMESTONE)
+ }
+ f.box(0,5.341,-.025,W,.291,.443,0xd4b689,M.LIMESTONE)
+ f.box(0,5.517,.022,W+.038,.063,.467,0xe2c9a2,Mtl)
+ for(let s of sides)f.box(7.441*s,4.333,.09,.311,1.751,.287,0xd3b486,M.STUCCO)
+}
+function steppedRoof(f,l){
+ const z=-14.109,h=5.441
+ f.box(0,h,z,W-.187,.121,D-.361,0xbbb5ab,M.GRAVEL)
+ const v=f.sub(0,-14.453)
+ for(let s of sides){
+  const g=v.sub(s*3.77,0,s*pi/2)
+  g.beam([-12.952,5.426,0],[0,5.441,3.77],.092,.145,0x938d83,Mtl)
+  v.b.quad(v.p(0,6.651,12.973),v.p(0,6.651,-12.899),
+    v.p(s*7.494,5.462,-12.899),v.p(s*7.494,5.462,12.973),0xbab2a8,M.GRAVEL,[s*.156,.988,0])
+ }
+ v.box(0,6.635,-.142,.156,.137,26.378,0xc1b6a4,Mtl)
+ // A tilted row of rectangular roof modules stands above the paired sashes.
+ for(let j=0;j<10;j++){
+  const p=f.sub((j-4.5)*.584,-1.984)
+  const k=0x47525a
+  p.beam([0,5.991,.671],[0,6.419,-.786],.053,.493,k,M.GLASS)
+  if(l)for(let s of sides){
+   p.beam([s*.237,5.986,.685],[s*.237,6.415,-.79],.079,.031,iron,Mtl)
+   p.pole(s*.18,-.61,5.435,.886,.027,iron,Mtl,.027,6)
+  }
+  if(l)for(let i=0;i<5;i++)p.box(0,6.044+.081*i,.608-.259*i,.454,.028,.043,blue,Mtl)
+ }
+ if(l)for(let i=-3;i<=3;i++){
+  const q=f.sub(i*1.189,-3.847)
+  q.box(0,6.462,0,.673,.188,.696,aluminum,Mtl)
+  q.box(0,6.579,0,.566,.051,.591,white,M.GLASS)
+ }
+ for(let i=0;i<3;i++){
+  const v=f.sub(-2.117+i*2.126,-12.017+(i===2?.893:0))
+  v.box(0,6.583,0,1.317,.929,1.412,0xa29b8f,Mtl)
+  v.box(0,7.056,0,1.401,.115,1.484,aluminum,Mtl)
+  v.pole(0,0,7.112,.039,.458,iron,Mtl,.451,12)
+  if(l)for(let j=0;j<7;j++)v.box(0,7.156,(j-3)*.102,.72,.019,.019,silver,Mtl)
+ }
+}
+function west(b,l){
+ const p=new Frame(b,567.084,11.519,pi/2,.162)
+ p.front(D/2,2.726,0,D,5.587,0xc1a17e,M.STUCCO)
+ p.box(D/2,5.444,.033,D,.125,.211,0xb28e71,Mtl)
+ if(!l)return
+ for(let x of [5.502,17.744,24.106]){
+  p.pole(x,.067,0,5.398,.052,0xa88a70,Mtl,.054,8)
+  for(let i=0;i<4;i++)p.pole(x,.067,.356+1.341*i,.059,.069,iron,Mtl)
+ }
+ const r=rng(530234)
+ for(let i=0;i<10;i++){
+  const a=r.b(2.3,24.31)
+  p.front(a,1.415,.005,.013,2.688,0xaa9071,Mtl)
+ }
 }
 export function salon530(b,r,l){
- const f=new Frame(b,x540,z,pi)
- salonEnvelope(f,l)
- interior530(f,l)
- let d=width/5
- const topCuts=[]
- for(let j=0;j<5;j++){
-  let x=(.5+j)*d
-  topCuts.push([x-.991,x+.991,4.142,5.159,.132])
- }
- const below=openings(f,width,0,3.856,stucco,M.STUCCO,[
-  [.237,3.131,.169,3.272],[3.389,6.212,.169,3.272],
-  [6.49,8.723,.172,3.272,.581],
-  [9.031,11.829,.169,3.272],[12.067,width-.224,.169,3.272]
- ],.191)
- below.forEach((q,i)=>{
-  if(i===2)entry(q,0,0,q.w,q.h,nickel,l,'530',true,2.461,.159,true)
-  else{
-   glazing(q,0,q.w,q.s,q.h,2,nickel,l,0,2.692,.055,.395)
-   if(l===2){
-    glass(q,0,q.w,.407,1.153,-.041,.172)
-    q.front(0,.777,-.057,q.w-.041,.721,0xaa9386,M.FABRIC)
-   }
-  }
-  for(let s of sides){
-   q.box(s*q.w*.5,1.723,.109,.063,3.167,.179,ivory,M.STUCCO)
-   if(l===2)q.front(s*q.w*.5,1.733,.204,.018,3.15,gold,M.CHROME)
-  }
- })
- const top=openings(f,width,3.856,5.979,0xd2b489,M.STUCCO,topCuts)
- for(let q of top){
-  pane(q,0,q.w,q.s,q.h,2,sash,23,l,0,4.883,.067,0xb2b3a8)
-  q.box(0,4.084,.132,q.w+.234,.126,.271,0xddc9a6,M.LIMESTONE)
-  for(let s of sides)q.front(s*(q.w/2+.041),4.641,.151,.082,1.159,ivory,M.STUCCO)
- }
- f.box(width/2,3.543,.072,width+.038,.548,.204,0xf1d7ae,M.LIMESTONE)
- f.box(width/2,3.295,.172,width+.027,.083,.093,ivory,M.LIMESTONE)
- f.box(width/2,3.818,.099,width+.027,.052,.121,0xb99b78,M.METAL)
- f.box(width/2,3.56,.253,2.312,.517,.128,0x4a3325,M.METAL)
- sign(f,width/2,3.577,.322,2.023,.283,'Le Salon Doré',0xffe8bb,'Fraunces',573,2,true)
- crown(f,width,5.994,0xead5b2,.189)
- if(l===2){
-  sign(f,width/2-.67,1.581,-.427,.349,.09,'WELCOME',paper,'Sans',551,3)
-  for(let x of [6.033,9.197])f.disk(x,3.487,.236,.057,.055,0xffe8bc,M.GLOW)
- }
-}
-export function salonWall(g){
- // The city parcel begins west of the older footprint. Retain the
- // breezeway to 500, and close the exposed sliver at the side wall.
- g.rect(new Frame(null,x530,z),.921,15.078,1.84,30.148,.105)
-}
-
-
-const redBrick=0x924637,charcoal=0x3c3334,screen=0x585049
-const redWidth=x546-x540,bronzePane=0x312e30
-function roundBrick(f,u,s,r,l){
- // A quarter cylinder in plan, the visible stretcher bond carrying round
- // the corner instead of starting a new texture every few degrees.
- let n=l===2?18:l?11:7,h=12.175
- const p=(a,y,extra=0)=>f.p(u+s*(r+extra)*sin(a),y,(r+extra)*cos(a)-r)
- for(let i=0;i<n;i++){
-  let a=i*pi/2/n,b=(i+1)*pi/2/n
-  const A=s>0?a:b,B=s>0?b:a
-  const normal=[f.u*s*sin((a+b)/2)-f.v*cos((a+b)/2),0,f.v*s*sin((a+b)/2)+f.u*cos((a+b)/2)]
-  f.b.quad(p(A,.011),p(B,.011),p(B,h),p(A,h),redBrick,M.BRICK,normal,[u+s*r*A/2.1,0,u+s*r*B/2.1,h/2.1])
-  f.b.quad(p(A,h-.011,.026),p(B,h-.011,.026),p(B,h+.093,.026),p(A,h+.093,.026),0x552b26,M.METAL,normal)
-  f.b.tri(p(A,h),p(B,h),f.p(u,h,-r),redBrick,M.BRICK,[0,1,0])
- }
- f.sub(u,-r/2,s*pi/2).front(0,h/2,0,r+.013,h,tint(redBrick,.874),M.BRICK)
- f.sub(u+s*r,-(2.206+r)/2,-s*pi/2).front(0,h/2,0,2.21-r,h,tint(redBrick,.913),M.BRICK)
- f.box(u+s*r/2,11.609,-1.848,r,.34,1.059,redBrick,M.BRICK)
-}
-
-function spectacles(f,x,y,z,k,c){
- let v=f.sub(x,z)
- for(let s of sides){
-  const p=s*.041*k
-  v.ring(p,y,0,.034*k,.023*k,.0051*k,c,M.METAL,10,0,TAU)
-  v.beam([s*.075*k,y+.009,0],[s*.069*k,y+.005,-.086*k],.006*k,.006*k,c,M.METAL)
- }
- v.front(0,y+.006,.005,.017*k,.005*k,c,M.METAL)
-}
-function opticians(f,l,w){
- room(f,w-.031,3.038,5.049,0xddd9cc,0xaca195,paper)
- f.box(0,1.574,-4.893,w-.437,2.121,.191,0x886449,M.PLANK)
- f.front(0,1.491,-4.776,w-.682,1.726,0xcecbba,M.FABRIC)
- sign(f,0,2.437,-4.739,w*.661,.187,'PALO ALTO EYES',iron,'Sans',621,4)
- if(!l)return
- let R=rng(540),v=f.sub(.622,-1.044)
- v.box(0,1.176,0,1.794,.319,.469,0xbaa986,M.MAPLE)
- for(let s of sides){
-  v.box(s*.822,.695,0,.073,.944,.47,0x876b51,M.PLANK)
-  v.box(s*.818,1.761,0,.055,1.224,.183,nickel,M.CHROME)
- }
- v.box(0,2.428,0,1.937,.134,.381,0x9f794c,M.PLANK)
- v.box(0,2.359,.16,1.801,.018,.028,0xffefc8,M.GLOW)
- for(let j=0;j<4;j++){
-  let y=1.39+j*.229
-  v.box(0,y,0,1.717,.024,.273,0x98a6a2,M.GLASS)
-  for(let i=0;i<5;i++)spectacles(v,(i-2)*.321,y+.046,.116,1.13,R.pick([0x302524,0x2e4c57,0x7b4124,0x233337]))
- }
- for(let j=0;j<6;j++){
-  let y=.789+j*.228
-  f.box(0,y,-4.666,w-.681,.031,.159,0x9b8e7a,M.METAL)
-  if(l===2)for(let i=0;i<11;i++)spectacles(f,(i-5)*.269,y+.041,-4.541,1.07,R.pick([0x433335,0x282c34,0x794122]))
- }
- counter(f.sub(-.635,-2.995),1.771,1.053,.698,0x83674b,paper,M.PLANK)
- tablet(f,-.671,-2.982,1.063,l)
- tracklights(f,0,-1.331,2.971,w-.462,5,l,nickel)
-}
-
-function tintedBay(q,l,w,optical){
- let lo=.537
- q.box(0,.311,-.363,w,.622,.378,redBrick,M.BRICK)
- if(optical){
-  opticians(q.sub(0,-.691),l,w)
-  glazing(q,0,w,lo,3.13,2,bronzePane,l,-.611,2.449,.073,.424)
-  q.box(-.742,2.791,-.357,2.935,.681,.408,0xe5e2d9,M.METAL)
-  sign(q,-.414,2.883,-.141,1.919,.218,'Palo Alto Eyes',0x375477,'Fraunces',549,2)
-  sign(q,-.392,2.643,-.141,1.641,.12,'OPTOMETRY',0x325981,'Sans',565,4)
-  spectacles(q,-1.695,2.776,-.13,3.14,0x5b7487)
-  if(l)sign(q,1.484,1.881,-.501,.571,.134,'540',paper,'Fraunces',523,3)
- }else{
-  pane(q,0,w,lo,3.13,3,bronzePane,23,l,-.578,2.419,.07,0x838089)
-  sign(q,0,2.787,-.468,1.022,.329,'540',0xf0d2a0,'Fraunces',481,6)
- }
- for(let j=0;j<3;j++){
-  let y=3.584+j*3.794
-  q.box(0,y,-.561,w,.928,.099,0x302d31,M.METAL)
-  q.box(0,y-.408,-.493,w,.042,.149,0x594f45,M.METAL)
-  if(l)q.box(0,y+.457,-.497,w,.028,.137,0x695f58,M.CHROME)
- }
- for(let j=0;j<2;j++){
-  let b=4.036+j*3.787,t=b+2.889
-  if(j===0&&!optical&&l){
-   let v=q.sub(0,-.602)
-   room(v,w,t,5.25,0xaca292,0x61574f,0xc4bfae,b)
-   for(let x of [-1.073,1.073])for(let i=0;i<3;i++){
-    v.box(x,t-.144,-.617-i*1.732,.091,.073,1.049,0xffe8c9,M.GLOW)
-   }
-   glazing(q,0,w,b,t,2,bronzePane,l,-.497,0,.057,.752)
-  }else{
-   pane(q,0,w,b,t,2,bronzePane,23,l,-.542,0,.072,0x695753)
-   if(l){
-    const d=optical?w*.419:w*.371
-    let u=optical?w*.226:-w*.286
-    for(let i=0;i<13;i++)q.box(u+(i-6)*d/13,(b+t)/2,-.506,.107,t-b-.118,.047,0x897b68,M.FABRIC,13)
-   }
-  }
- }
- q.box(0,11.697,-.367,w,.128,.516,bronzePane,M.METAL)
-}
-
-export function eyes540(b,r,l){
- const f=new Frame(b,x546,11.492,pi),w=redWidth
- const depth=30.43
- f.box(w/2,11.568,-depth/2-.663,w,.215,depth-1.337,0xa3917f,M.GRAVEL)
- f.box(w/2,.089,-depth/2,w,.14,depth,0x794438,M.BRICKWALK)
- // Straight party walls remain exposed above each lower neighbor.
- for(let s of sides){
-  const q=f.sub(w*(s+1)/2,-depth/2-.526,-s*pi/2)
-  q.front(0,5.824,0,depth-1.052,11.653,redBrick,M.BRICK)
-  if(l)for(let j=0;j<3;j++)q.box((j-1)*8,8.669,.038,.286,5.92,.114,0x783627,M.BRICK)
- }
- f.sub(w/2,-depth,pi).front(0,5.817,0,w,11.629,redBrick,M.BRICK)
- f.box(6.941,11.877,-15.581,3.835,.581,5.184,0x897c6f,M.METAL)
- let a=.959,bay=4.274,turn=1.255
- for(let s of sides){
-  const u=s<0?a:w-a
-  roundBrick(f,u,s,a,l)
-  roundBrick(f,u-s*bay,-s,turn,l)
-  tintedBay(f.sub(u-s*bay/2,0),l,bay,s>0)
- }
- const q=f.sub(w/2,-turn)
- let center=w-2*(a+bay+turn)
- for(let s of sides)q.box(s*center/2,1.641,-.873,.101,3.282,1.744,tint(redBrick,.736),M.BRICK)
- q.box(0,3.247,-.886,center,.142,1.84,charcoal,M.METAL)
- door(q,0,-1.614,center-.092,3.157,bronzePane,l,'',true,23,false,.163)
- sign(q,0,2.597,-1.5,.608,.185,'540',paper,'Sans',540,13)
- pane(q,0,center,3.293,11.534,2,screen,23,l,-.498,7.262,.081,0x564f4a)
- q.box(0,7.368,-.401,center,1.045,.163,bronzePane,M.METAL)
- q.box(0,11.461,-.46,center,.37,.336,bronzePane,M.METAL)
- if(l){
-  for(let j=0;j<4;j++)q.box(0,3.219+j*.084,-.354,center,.054,.578,nickel,M.METAL)
-  q.pole(0,-.813,3.117,.041,.119,0xffd294,M.GLOW,.126,9)
-  q.flat(0,.177,-.622,center-.231,1.361,0x443732,M.FABRIC)
- }
+ const f=at530(b)
+ street(f,l)
+ clerestory(f,l)
+ steppedRoof(f,l)
+ west(b,l)
+ salonInterior(b,l)
+ rearSalon(b,l)
 }

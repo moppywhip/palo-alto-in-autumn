@@ -11,7 +11,7 @@ import {pots} from './garden.js'
 
 const sx=611.471,sz=11.55,w=sx-597.491,d=30.226,wall=0x716651
 const clear=0.152,wood=0x633723,midnight=0x211d20,velvet=0x33201e
-const tables=[3.548,5.481,7.414,9.347,11.28,13.213,15.146]
+const tables=[3.548,5.481,7.414,9.347,11.28,13.213]
 const frame=b=>new Frame(b,sx,sz,pi)
 
 function valance(){

@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {salonDoor,salonW,salonGuests,northDoor,southDoor,courtW} from '../src/university530Plan.js'
 import {juiceDoor,width508,guests508} from '../src/university508Plan.js'
 import {at490,width490} from '../src/presidentRetailPlan.js'
 import {graduateGuests,arrival,valetEntry,doorWidth as graduateW,sideW} from '../src/graduatePlan.js'
@@ -37,6 +38,8 @@ const pairHinges=[...westPair,...finalShops].map(t=>shopDoor(null,t).sub((t.hing
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
 expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0),at490().sub(width490/2,0)]
 expected[57592]=[-1,1].map(s=>juiceDoor().sub(s*width508/2,0))
+expected[59707]=[-1,1].map(s=>salonDoor().sub(s*salonW/2,0))
+expected[59718]=[northDoor(),southDoor()].flatMap(q=>[-1,1].map(s=>q.sub(s*courtW/2,0)))
 expected[59406]=[-1,1].map(s=>door473().sub(s*roohW/2,0))
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
@@ -114,7 +117,7 @@ sweetGuests((f,x,z,a,p)=>{
  assert(g.inside(q.x,q.z),'unguarded guest '+[q.x,q.z])
  guests++
 })
-for(let callback of [graduateGuests,guests508])callback((f,x,z,a,p)=>{
+for(let callback of [graduateGuests,guests508,salonGuests])callback((f,x,z,a,p)=>{
  const q=f.sub(x,z)
  assert(g.inside(q.x,q.z)||g.occupied(q.x,q.z,.106),'unguarded guest '+[q.x,q.z])
  if(p===0||p===5)seated++
