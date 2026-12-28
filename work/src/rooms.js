@@ -2,6 +2,8 @@
 // snapshot, street label, floor height and route all use the same test.
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
+import {studyGrid,centerName,withinTower} from './towerStudyPlan.js'
+import {doorsill} from './schoolFrame.js'
 import {suites,withinSuite,suiteGrid,showFloor} from './villageSuitePlan.js'
 import {inCassis,shopFloor,cashX} from './homerCassisPlan.js'
 import {inThai} from './thaiphoon.js'
@@ -102,6 +104,7 @@ export const rooms=[
  room('Landmark Aquarius Theatre',inAquarius,...aq.grid),
  room('Bell’s Books',inBell,...bookGrid),
  room('The Willows Market',inWillows,...marketGrid,threshold),
+ room(centerName,withinTower,...studyGrid,doorsill),
  ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor))
 ]
 export function roomAt(x,z){

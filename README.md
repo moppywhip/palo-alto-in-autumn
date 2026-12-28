@@ -18,7 +18,7 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Take a seat in either Aquarius auditorium or get back up | Q, or start walking to stand |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
-| Switch between landmarks and walk-in businesses | Tab on the map |
+| Switch between landmarks and walk-in destinations | Tab on the map |
 | Choose a destination on the map | Arrow keys, 1–9, 0 or the letter shown next to a destination |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Change the time of day | T |
@@ -50,6 +50,8 @@ Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lob
 At Town & Country, enter **Sur La Table** and follow the middle aisle to the glass-walled kitchen. You can watch the cooks whisk eggs and roll pasta. In **Paper Source**, look for the low teal postcard rack on your left just past the seasonal display. The six designs include the Paly tower and El Palo Alto. You can also browse **Books Inc.** and **Kohler**, or visit **CorePower** and **Lagree**. The studios have working mirrors on High and Cinema.
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
+
+At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
 
 Facing the house, turn left toward Emerson. Turn left again and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
 
@@ -132,6 +134,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The east wing of the Varsity](work/references/university460.md) and [ROOH](work/references/university473.md) document the salon, optician and restaurant across the street.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
+* [Paly’s Tower Building](work/references/tower.md) covers the lawn, corridor, restored reading room and exit to the quad. See also [the stadium and field](work/references/stadium.md) and [Lincoln Avenue](work/references/lincoln.md).
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
 * `work/geo/world.json` uses metres from University and Emerson. Positive X points toward the bay along University and positive Z toward Paly along Emerson.

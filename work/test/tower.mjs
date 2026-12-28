@@ -25,11 +25,11 @@ function cross(u,v,x,z,d,up=false){
 }
 cross(3.16,29.71,2.069,17.01,.328)
 cross(2.069,17.01,mainDoor,9.19,.334)
-cross(mainDoor,9.19,mainDoor,1.71,.355,true)
+cross(mainDoor,9.19,mainDoor,-3.889,.355,true)
 cross(3.942,-30.02,3.942,-18.877,.312,true)
 cross(-61,-1.27,-39.15,hallDoor,.315)
 cross(-39.15,hallDoor,-33.49,hallDoor,.304,true)
-for(let p of [[-7,1.8],[0,8.51],[8,8.54],[3.707,25.86],[4.146,19.607],[4,0],[3.1,-10.7]])test(...p,false)
+for(let p of [[-7,1.8],[0,8.51],[8,8.54],[3.707,25.86],[4.146,19.607],[5.73,0],[3.1,-10.7]])test(...p,false)
 for(let [x,z] of scenicStops){
  assert(!g.occupied(x,z,.334,true)&&!g.inside(x,z),'blocked scenic stop '+[x,z])
 }
@@ -51,4 +51,3 @@ for(let s=110;s>0;s-=.082){
 }
 assert(w.towerLot.count>=150&&w.towerLot.spots>240)
 console.log(samples,'points from Tower Drive and along three landings.',Math.round(tr.total),'m scenic walk.',w.towerLot)
-

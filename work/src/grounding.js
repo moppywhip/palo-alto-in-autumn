@@ -88,6 +88,7 @@ import {subwayBarriers} from './subway.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
 import {prepareSchool} from './quadPlan.js'
 import {emersonDisplayWalls} from './emersonMarket.js'
+import {indoorWalls} from './towerStudyPlan.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
@@ -208,7 +209,7 @@ export class Grounds{
    if(id===59389)this.wall(311.854,10.96,314.324,10.96,.351)
    if(id===51474){depotWalls(this);continue}
    if(id===900004)continue
-   if(tag==='tower'){towerFootprint(this);schoolFurniture(this);continue}
+   if(tag==='tower'){towerFootprint(this);schoolFurniture(this);indoorWalls(this);continue}
    if(id===59643){unionWalls(this);continue}
    if(id===51643){store281Walls(this);continue}
    if(tag==='glass'){storeWalls(this);continue}

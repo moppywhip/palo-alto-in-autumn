@@ -1,6 +1,7 @@
 // Store the authored lamp coordinates and the lookup together in a
 // binary resource. Coordinates come from the same plans as the lamp geometry.
 // Each floor cell sees only lights whose radius intersects its footprint.
+import {towerZones} from '../src/towerStudyPlan.js'
 import {finalShops} from '../src/university468Plan.js'
 import {westPair} from '../src/university460Plan.js'
 import {twoRestaurants} from '../src/university444Plan.js'
@@ -30,7 +31,7 @@ for(let j=0;j<5;j++)for(let s of [-1,1])put(s*1.002,4.551,3.292+j*1.462,4.341,.3
 export const venues=[
  {plan:evvia,lights:evviaLights,top:3.612,width:evvia.half,depth:evvia.depth},
  {plan:steam,lights:steamLights,top:4.81,width:steam.half,depth:18.006},
- ...[...patioZones,...mealZones,optician,...venetiaZones,taste,roohPlan,showroom,...sweetZones,...twoRestaurants,valley,...westPair,...finalShops,willows].map(plan=>({plan,lights:plan.lights,top:plan.ceiling,width:plan.half,depth:plan.depth}))
+ ...[...patioZones,...mealZones,optician,...venetiaZones,taste,roohPlan,showroom,...sweetZones,...twoRestaurants,valley,...westPair,...finalShops,willows,...towerZones].map(plan=>({plan,lights:plan.lights,top:plan.ceiling,width:plan.half,depth:plan.depth}))
 ]
 // Local x increases along the storefront, d toward the rear. Keep the
 // bottom plane at floor level and soften the drop at the outer walls.

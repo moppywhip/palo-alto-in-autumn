@@ -56,7 +56,7 @@ function campusMarks(b,_,l){
 }
 function lotPost(b,[x,z,a,t],l){
  let q=new Frame(b,x,z,a,.121)
- q.pole(0,0,0,2.449,.032,metal,M.METAL)
+ q.pole(0,-.057,0,2.449,.03,metal,M.METAL)
  q.box(0,2.106,0,.573,.845,.052,0x928d81,M.METAL)
  const plate=pic('paly drive '+t,180,255,(c,w,h)=>{
   c.fillStyle='#f8f5eb';c.fillRect(0,0,w,h)
@@ -131,11 +131,10 @@ export function schoolParking(w,insert){
  for(let [x,z,t] of [[-44.156,27.852,9],[-37.068,27.686,2],[-22.786,27.592,0],[-9.07,27.452,6]]){
   car(f.sub(x,z,-.013),t,0)
  }
- for(let [x,z,a,t] of [[-2.264,25.111,0,0],[-45.776,25.263,0,1],[17.151,26.778,.266,0],[-77.151,30.771,-.147,2],[-173.543,28.076,.271,3],[-117.444,-22.085,0,2]]){
+ for(let [x,z,a,t] of [[-45.776,25.263,0,1],[-77.151,30.771,-.147,2],[-173.543,28.076,.271,3],[-117.444,-22.085,0,2]]){
   let v=f.sub(x,z,a)
   insert(v.x,v.z,lotPost,[v.x,v.z,v.a,t]);nav.post(f,x,z,.054)
  }
  insert(...schoolPoint(1,29.211),campusMarks,null,178)
  w.towerLot={count,spots}
 }
-

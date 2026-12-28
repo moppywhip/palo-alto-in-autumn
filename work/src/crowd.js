@@ -69,6 +69,7 @@ import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
 import {laneSeats,laneStrolls} from './lanes.js'
 import {practice,practiceFrame} from './stadiumPractice.js'
+import {studyGuests} from './towerStudyPlan.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
@@ -111,6 +112,7 @@ export class Crowd{
   this.riders=trailGroup(this)
   this.r=rng(74085)
   villageReaders(this)
+  studyGuests((q,act,k,c,s)=>this.patrons.push({...this.design(act,k),x:q.x,y:q.y,z:q.z,a:q.a,c,s}))
   this.pairs=conversations([...this.static,...this.patrons])
  }
  design(act,choice=0){

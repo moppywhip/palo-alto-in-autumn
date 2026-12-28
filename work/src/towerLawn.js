@@ -1,6 +1,6 @@
 import {pi,TAU,cos,sin,abs,hypot,min,max,tint,round,rng,M} from './palette.js'
 import {bush,tuft,greens} from './garden.js'
-import {campus,schoolPoint,mainDoor,doorsill,stairOffset,frontFences,frontSeats,gateLight,flagPoint,bollardPoint,chairs,terraceL,terraceR,terraceEdge} from './schoolFrame.js'
+import {campus,schoolPoint,mainDoor,doorsill,stairOffset,frontFences,frontSeats,gateLight,flagPoint,bollardPoint,driveHydrant,welcomeBoard,chairs,terraceL,terraceR,terraceEdge} from './schoolFrame.js'
 import {ironwork} from './mission.js'
 import {strapLeaves} from './straps.js'
 import {sign,pic,textFit} from './atlas.js'
@@ -47,6 +47,61 @@ function electric(q,s,l){
   q.box(s*.447,2.807,0,.683,1.188,.021,palyGreen,M.FABRIC)
   for(let j of [1,-1])sign(q.sub(0,0,j===1?0:pi),j*s*.447,2.807,.013,.683,1.188,banner())
  }
+}
+function drivePlate(q,l){
+ const f=q.sub(0,.091,-.142)
+ f.box(0,1.995,0,.428,.569,.039,0x746f65,M.METAL)
+ if(!l)return
+ const lettering=pic('tower parking',154,211,(c,w,h)=>{
+  c.fillStyle='#eeeae0';c.fillRect(0,0,w,h)
+  c.strokeStyle='#2d3836';c.lineWidth=3;c.strokeRect(5,5,w-10,h-10)
+  for(let [i,a]of ['NO','OVERNIGHT','PARKING','2 AM – 5 AM','POLICE','ENFORCED'].entries())
+   textFit(c,a,77,25+i*32,130,i===1?19:22,'Narrow',790,'#282b2d',1)
+ })
+ sign(f,0,1.995,.022,.42,.563,lettering)
+ for(let y of [1.738,2.243])f.disk(0,y,.025,.009,.009,metal,M.METAL,6)
+}
+function walkIn(f,l){
+ // Folded plastic A-frame with two angled faces, an open carrying
+ // handle and a pair of loose folding links about the middle pins.
+ const q=f.sub(...welcomeBoard,.155),c=0xede9df
+ for(let d of [-1,1]){
+  let a=q.sub(0,0,d>0?0:pi)
+  for(let x of [-.318,.318])a.beam([x,0,.274],[x,1.178,0],.076,.067,c,M.VINYL)
+  a.beam([0,.104,.257],[0,1.051,.026],.047,.606,c,M.VINYL)
+  a.box(0,1.168,.024,.645,.051,.059,c,M.VINYL)
+  if(!l)continue
+  const art=pic('tower board',201,319,(g,w,h)=>{
+   g.fillStyle='#faf7ec';g.fillRect(0,0,w,h)
+   g.fillStyle='#19503c';g.fillRect(13,13,w-26,72)
+   textFit(g,'PALY',w/2,49,150,43,'Serif',690,'#fff9dc',6)
+   for(let [i,s]of ['WELCOME','TO THE','TOWER','BUILDING'].entries())textFit(g,s,100,122+i*43,165,29,'Narrow',715,'#243e38')
+   g.fillRect(19,285,w-38,7)
+  })
+  a.b.quad(a.p(-.279,.159,.274),a.p(.279,.159,.274),a.p(.279,1.022,.063),a.p(-.279,1.022,.063),c,M.SIGN,null,art)
+  for(let x of [-.321,.321]){
+   a.beam([x,.392,.173],[x,.407,-.031],.018,.022,0x988870,M.METAL)
+   a.disk(x,1.127,.059,.016,.016,metal,M.METAL,7)
+  }
+ }
+}
+function hydrant(f,l){
+ const v=f.sub(...driveHydrant,.166,.124),c=0xd28852,metal=0xb3744d,rim=0xeaac75
+ for(let [y,h,r,R,m]of [[0,.102,.169,.158,metal],[.078,.326,.117,.114,c],[.378,.051,.147,.146,rim],[.425,.296,.138,.139,c],[.707,.041,.164,.169,metal],[.746,.043,.166,.143,rim],[.787,.085,.141,.081,c],[.873,.042,.039,.039,metal]]){
+  v.pole(0,0,y,h,r,m,M.METAL,R,l?13:7)
+ }
+ for(let d of [-1,0,1]){
+  const q=v.sub(0,0,d*1.378),r=d?.061:.095,h=d?.598:.486
+  q.pipe([0,h,.058],[0,h,.228],r,c,M.METAL)
+  q.pipe([0,h,.183],[0,h,.245],r+.009,metal,M.METAL,r+.027,11)
+  q.pipe([0,h,.243],[0,h,.277],r+.021,rim,M.METAL,r*.7,11)
+  q.pipe([0,h,.276],[0,h,.311],.028,metal,M.METAL,.025,5)
+  if(l>1)for(let j=0;j<14;j++){
+   const t=j/14,p=a=>[.103*a,h-.046-.176*sin(a*pi),.246*(1-a)+a*.11]
+   q.pipe(p(t),p(t+.064),.006,0x704533,M.METAL,.009,4)
+  }
+ }
+ if(l)for(let j=0;j<9;j++)v.pole(.142*sin(j*TAU/9),.142*cos(j*TAU/9),.783,.021,.011,metal,M.METAL,.011,5)
 }
 function flagstaff(f,l){
  let q=f.sub(...flagPoint,-.41),b=q.b
@@ -183,6 +238,16 @@ function mulch(f,l){
    else tuft(f,x+j*.746,.142,z,.82,.512,greens[0],r)
   }
  }
+ // A low mass of foliage fills the bend at the side of the library.
+ // The top is clipped between 1.8 and 2.05 m in the laser survey.
+ for(let i=0;i<9;i++){
+  const x=-22.241+.411*i
+  for(let d of [-1,1])bush(f,x,.154,21.762+.748*d,.658,r.b(1.371,1.968),r.pick([0x506333,0x617040,0x5a6d2a]),r,l)
+ }
+ for(let i=0;i<14;i++){
+  let x=-8.153+2.281*i
+  if(x<1.681||x>6.824)bush(f,x,.154,8.918,.398,r.b(.318,.714),r.pick(greens),r,l)
+ }
  // Paired in-ground uplights and short clipped spruces.
  if(l)for(let x of [7.503,15.497,20.946]){
   f.pole(x,10.44,.113,.641,.034,0x4d402b,M.PLANK)
@@ -192,12 +257,15 @@ function mulch(f,l){
 export function towerLawn(w,insert){
  insert(...schoolPoint(0,12),(b,_,l)=>{
   let q=campus(b)
-  path(q,l);plinths(q,l);mulch(q,l);flagstaff(q,l)
+  path(q,l);plinths(q,l);mulch(q,l);flagstaff(q,l);hydrant(q,l);walkIn(q,l)
  },null,46)
  for(let [x,z,s] of gateLight){
   let [u,v]=schoolPoint(x,z)
   w.light.add(u,v,5.28,.893)
-  insert(u,v,(b,k,l)=>electric(campus(b).sub(x,z),s,l),null)
+  insert(u,v,(b,k,l)=>{
+   const q=campus(b).sub(x,z)
+   electric(q,s,l)
+   if(x===14.074)drivePlate(q,l)
+  },null)
  }
 }
-

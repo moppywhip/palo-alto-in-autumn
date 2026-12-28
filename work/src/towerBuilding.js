@@ -3,7 +3,11 @@ import {pi,TAU,cos,sin,abs,hypot,max,min,round,tint,rng,M} from './palette.js'
 import {plaster,cream,wall,cap,pitched,slope} from './clay.js'
 import {vault,archedMoulding,castStone,schoolPane,ironwork,crest,adobe,timber,darkWood,iron,stone} from './mission.js'
 import {bellTower} from './campanile.js'
-import {mainDoor,hallDoor,campus,frontFences} from './schoolFrame.js'
+import {mainDoor,hallDoor,campus,doorsill} from './schoolFrame.js'
+import {hallFront,hallBack,hallLeft,hallRight,studyHalf,studyX,frontGate,quadGate,backDoor,entryWidth,exitWidth} from './towerStudyPlan.js'
+import {swingPair,swing} from './doors.js'
+import {readingWing} from './towerLibrary.js'
+import {towerHall} from './towerHall.js'
 import {sign,pic,textFit} from './atlas.js'
 const honey=0xd19e63,rust=0x9e613b
 
@@ -43,7 +47,15 @@ function pediment(q,y,w,h,l,c,accent){
 }
 function plateresque(q,l){
  // Deep sandstone portal with an arched transom and moulded foot blocks.
- entryDoors(q,l)
+ const door=frontGate(q.b)
+ swingPair(door,l,null,entryWidth,2.868,0x552d1d,0xbc9553)
+ door.box(0,2.937,0,2.437,.091,.235,darkWood,M.MAPLE)
+ for(let s of [-1,1])door.box(1.209*s,1.472,-.037,.113,2.979,.275,darkWood,M.MAPLE)
+ door.arch(0,2.939,.011,2.353,1.151,0x523a2e,M.MAPLE)
+ if(l){
+  for(let i=-3;i<=3;i++)door.beam([0,2.957,.073],[1.092*sin(.452*i),2.954+1.087*cos(.452*i),.073],.042,.068,0x96613b,M.MAPLE)
+  for(let r of [.416,.528,1.074])door.ring(0,2.958,.111,r,r,.051,0xb8875a,M.MAPLE,28)
+ }
  let a=q.sub(0,.61)
  const col=0xd3ab79
  for(let k of [-1,1]){
@@ -74,7 +86,12 @@ function plateresque(q,l){
  a.box(0,5.469,-.172,4.127,.088,.963,col,M.STUCCO)
 }
 function mainEntrance(q,l){
- q.box(0,5.159,-.92,4.158,8.431,1.84,plaster,M.STUCCO,31)
+ q.box(0,6.8715,-.4965,4.158,5.006,.993,plaster,M.STUCCO)
+ for(let s of [-1,1]){
+  q.box(1.8335*s,2.654,-.4965,.491,3.428,.993,plaster,M.STUCCO,31)
+  q.box(1.376*s,2.669,-.146,.424,3.399,.292,plaster,M.STUCCO)
+ }
+ q.box(0,4.111,-.141,2.347,.515,.282,plaster,M.STUCCO)
  q.box(0,5.44,-.958,4.025,.199,2.241,0xe8d5b5,M.STUCCO,31)
  pediment(q,9.32,3.989,1.173,l,plaster,0xc5a176)
  crest(q,0,10.057,.064,.173,l)
@@ -194,20 +211,6 @@ function endWing(q,l){
  }
  if(l)archedMoulding(t,0,5.515,.174,2.727,.281,.169,cream,l)
 }
-function frontWing(q,l){
- q.box(0,2.481,0,10.19,4.947,25.461,plaster,M.STUCCO,31)
- pitched(q,10.19,25.461,4.947,12.456,l,0xa8563c,plaster,.113,.216)
- for(let k of [1,-1]){
-  const h=q.sub(k*5.095,0,k<0?pi/2:-pi/2)
-  h.box(0,4.788,.016,25.47,.164,.184,cream,M.STUCCO)
-  for(let i=0;i<6;i++){
-   let v=(1.685+i*3.53)*-k
-   if(Math.abs(v)<12.273&&(k>0||v>1.234))schoolPane(h,v,2.678,1.364,2.325,l,timber,2,6)
-  }
- }
- let g=q.sub(0,12.73)
- for(let x of [-3.531,-1.176,1.176,3.531])schoolPane(g,x,2.676,1.49,2.266,l,timber,2,6)
-}
 function southWindows(q,l){
  // Elevation from the central quad, facing the long stair. The two
  // projecting gables have different widths, vents and window rhythms.
@@ -226,12 +229,13 @@ function southWindows(q,l){
  row(-3.993,4,1.473,true,false)
  row(-.563,3,1.038,false,true,.832)
  row(12.61,4,1.448)
- let s=f.sub(-2.014,.012)
- s.box(0,2.456,.055,1.314,3.249,.166,0x4a352b,M.PLANK)
- s.front(0,2.777,.146,1.09,2.235,0x445354,M.GLASS)
- s.box(0,1.32,.127,1.133,.703,.08,0x344942,M.METAL)
- s.box(0,3.426,.143,1.167,.115,.109,0x412922,M.PLANK)
- s.box(-.181,1.849,.221,.682,.067,.097,0xc59f71,M.METAL)
+ const s=quadGate(f.b)
+ swing(s,l,null,exitWidth,2.436,0x284033,0xb79761,-1)
+ for(let k of [-1,1])s.box(.735*k,1.711,-.168,.232,3.454,.223,plaster,M.STUCCO)
+ s.box(0,2.952,-.167,1.246,.932,.221,plaster,M.STUCCO)
+ s.box(0,2.729,0,1.309,.507,.136,0x523426,M.MAPLE)
+ s.front(0,2.738,.075,1.173,.354,0x404843,M.GLASS)
+ for(let x of [-.372,-.176,0,.176,.372])s.box(x,2.737,.079,.024,.354,.036,0x53392f,M.MAPLE)
  for(let x of [-12.375,-5.391,2.167]){
   f.pipe([x,.676,.146],[x,8.432,.146],.056,0xdfc8a5,M.METAL)
  }
@@ -263,19 +267,33 @@ function southWindows(q,l){
 
 export function tower(b,l){
  const f=campus(b)
- f.box(.046,4.255,-6.815,65.638,8.504,12.35,plaster,M.STUCCO,31)
+ const lintel=4.368
+ // Leave the ground floor routes open across the full width of each jamb.
+ const block=(u,v,U,V,col=plaster,y=0,h=lintel)=>f.box((u+U)/2,(y+h)/2,(v+V)/2,U-u,h-y,V-v,col,M.STUCCO,31)
+ f.box(.046,6.4375,-6.815,65.638,4.139,12.35,plaster,M.STUCCO)
+ block(-32.773,hallBack,hallLeft,hallFront)
+ block(hallRight,hallBack,32.865,hallFront)
+ block(-32.773,-12.99,backDoor-.851,hallBack)
+ block(backDoor+.851,-12.99,32.865,hallBack)
+ block(-32.773,hallFront,studyX-studyHalf,-.64)
+ block(studyX+studyHalf,hallFront,mainDoor-1.588,-.64)
+ block(mainDoor+1.588,hallFront,32.865,-.64)
  pitched(f.sub(3.103,-6.815,pi/2),12.35,59.546,8.462,12.923,l,0xae5d41,plaster,.491,.172)
  // Cross hip and separate 12/8 wing rising over the entrance at the north.
- f.box(-26.218,4.341,-3.01,13.126,8.678,19.96,plaster,M.STUCCO,31)
+ block(-32.781,-12.983,-19.655,6.97,plaster,lintel,8.68)
+ block(-32.781,-12.983,-19.655,hallBack)
+ block(-32.781,hallFront,-19.655,6.97)
  pitched(f.sub(-26.218,-3.01),13.126,19.96,8.686,13.774,l,0xaa5334,plaster,.315,.079)
  let left=f.sub(-26.218,6.97)
  for(let x of [-4.629,-3.113,-1.599,1.599,3.113,4.629])for(let y of [2.826,6.568])schoolPane(left,x,y,1.192,2.202,l)
  for(let v of [1.13,2.981,4.859])for(let h of [2.894,6.416])schoolPane(f.sub(-19.655,v,-pi/2),0,h,1.09,2.175,l)
- let n=f.sub(-19.282,-6.546)
- n.box(0,3.738,0,1.16,7.442,26.934,wall,M.STUCCO)
+ block(-19.862,-20.013,-18.967,6.921,wall,lintel,7.459)
+ block(-19.862,-20.013,-18.967,hallBack,wall)
+ block(-19.862,hallFront,-18.967,6.921,wall)
  // Continuous roof above the old assembly wing. It extends down to the
  // first storey at the front, where it meets the bell tower.
- frontWing(f.sub(-14.03,6.459),l)
+ readingWing(f,l)
+ towerHall(f.sub(0,0,0,doorsill),l)
  endWing(f.sub(29.115,1.257),l)
  bellTower(f,l)
  const main=f.sub(0,-.638)
@@ -289,4 +307,3 @@ export function tower(b,l){
  northPorch(f,l)
  southWindows(f,l)
 }
-

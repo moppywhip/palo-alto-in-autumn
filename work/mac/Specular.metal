@@ -7,7 +7,7 @@ inline bool reuseRay(int m,float z){
  // painted lines. A changing 2x2 sample can alternate between a bright
  // band and a dark one under a pan. Use a full-rate ray for the sash.
  if((m==23||m==41)&&z<16.f)return false;
- return m==58||m==59||m==79||m==92||(m>=94&&m<=97)||m==16||window(m);
+ return m==58||m==59||m==79||m==92||m==162||(m>=94&&m<=97)||m==16||window(m);
 }
 inline uint2 rayPhase(constant Frame& f){
  uint i=uint(f.field.x)&3u;

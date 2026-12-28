@@ -27,10 +27,9 @@ export function towerFootprint(g){
  // There is a setback at the south gallery and another along the
  // low north wing. Front and rear porches have independent landings.
  for(let q of [
-  [-32.81,-12.99,32.95,-.639],[-36.645,-10.958,-32.72,-3.198],[-36.645,-.748,-32.72,7.061],
-  [-32.828,-.53,-19.446,6.97],[-19.215,-1,-9.001,19.19],
+  [-36.645,-10.958,-32.72,-3.198],[-36.645,-.748,-32.72,7.061],
+  [-32.828,-.756,-19.446,6.97],[-19.713,-.767,-18.871,6.97],
   [25.312,-3,32.91,8.74],[-9.71,-1,-4.67,4.33],
-  [2.088,-.649,6.272,.417],[2.224,.411,6.114,.989],
   [-11.666,-14.277,-2.406,-12.788],[19.509,-14.525,23.982,-12.77]
  ])schoolRect(g,...q)
  for(let [a,b] of frontFences){
@@ -50,6 +49,8 @@ export const frontSeats=[19.607,22.722,24.64]
 export const gateLight=[[-.32,24.01,1],[14.074,24.36,-1],[-28.236,22.26,1],[-57.697,15.03,1],[-51.3,1.049,1],[-17.87,-27.237,1],[30.274,-24.292,-1],[51.418,-22.347,1]]
 export const flagPoint=[18.552,9.98]
 export const bollardPoint=[3.707,25.861]
+export const driveHydrant=[10.302,22.893]
+export const welcomeBoard=[5.467,23.521,-.307]
 // The patio and the entrance landings are raised. Match stair nosings
 // and concrete ramps, including positions between the handrails.
 export const doorsill=.948
@@ -57,7 +58,7 @@ export const stairOffset=5.221
 export const terraceEdge=-20.344
 export const terraceL=-15.019,terraceR=31.112
 export const chairs=[[-12.631,-16.047,.061],[-9.973,-16.427,.07],[-7.746,-16.429,.033],[-6.059,-16.223,-.067],
- [-4.592,-16.417,.052],[-.596,-15.87,.021],[1.923,-15.972,.085],[5.578,-15.821,-.202],[7.337,-16.02,.045],
+ [-4.592,-16.417,.052],[-.596,-15.87,.021],[.933,-15.972,.085],[5.578,-15.821,-.202],[7.337,-16.02,.045],
  [10.189,-15.996,-.002],[11.864,-15.671,-.123],[14.836,-15.828,.068],[16.342,-16.08,.021],[18.851,-16.622,-.023]]
 export const quadSeats=[2,5,8,9,10,13]
 export function stairsAt(x,z){
@@ -86,6 +87,9 @@ export function schoolFurniture(g){
  for(let [x,z] of gateLight)g.post(f,x,z,.172)
  g.post(f,...flagPoint,.126)
  g.post(f,...bollardPoint,.073)
+ g.post(f,...driveHydrant,.224)
+ g.rect(f.sub(...welcomeBoard),0,0,.706,.581,.03)
+ g.rect(f,-20.637,21.656,3.373,2.497,.096)
  for(let z of frontSeats)g.rect(f,4.146,z,.465,1.596,.034)
  g.rect(f,5.864,24.748,.714,1.67,.03)
  for(let [x,z] of chairs)g.rect(f,x,z,.609,.618,.048)
@@ -100,4 +104,3 @@ export function schoolFurniture(g){
   g.wall(...schoolPoint(-38.748,z),...schoolPoint(-36.627,z),.044)
  }
 }
-

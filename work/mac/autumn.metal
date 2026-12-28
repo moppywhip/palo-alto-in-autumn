@@ -75,7 +75,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -1062,7 +1062,10 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
- o.shape=half4(half3(n),half(float(m)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
+ // Only a finished floor receives the clear coat. Dark sashes,
+ // tables and structural members share the same maple base material.
+ int surface=m==80&&i.uv.y>=99.f&&i.uv.y<150.f&&n.y>.976f&&p.x< -140.f&&p.z>480.f?162:m;
+ o.shape=half4(half3(n),half(float(surface)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
  return o;
 }
 
@@ -1720,6 +1723,12 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
+ if(m==162){
+  // A thin, worn finish shows the long highlights of high windows and
+  // polished patches under the tables. Keep the wood visible at grazing.
+  float layer=noise(p.xz*2.431f)*.014f+.029f;
+  return mix(rgb,reflection,layer+.193f*fresnel)+sun*.119f;
+ }
  if(m==97)return mix(rgb,reflection,.033f+.112f*fresnel)+sun*.282f;
  if(m==95)return mix(rgb,reflection,.043f+.08f*fresnel)+sun*.074f;
  if(m==94)return mix(rgb,reflection,.039f+.107f*fresnel)+sun*.059f;
@@ -1813,7 +1822,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    gi=lightAt(uv,z,n,incoming,localShape);
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
-  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m,shadow,contactTerm,d2,gi,f,scatter,volume,fixtures);
+  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,f,scatter,volume,fixtures);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);
