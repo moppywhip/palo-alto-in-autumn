@@ -71,14 +71,17 @@ for(let r of data.b){
    [0x0d4d00,{count:l===2?40*12*6*2:0,low:3.02,high:3.94}], // filament bulbs
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
-   [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}] // tumblers
+   [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}], // tumblers
+   ['sidewalk',{count:4*(l===2?14:7)*3*2,low:.917,high:1.011}]
   ]):null
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
     if(shells){
      const color=k=>b.c[k*4]*65536+b.c[k*4+1]*256+b.c[k*4+2]
-     const shell=shells.get(color(j))
+     // Sidewalk cafe tables sit 32 mm below the interior settings.
+     const outdoor=color(j)===0x204d00&&b.v[j*5+2]> -11.43
+     const shell=shells.get(outdoor?'sidewalk':color(j))
      if(shell){
       const y=b.v[j*5+1],lift=shell.tall&&y>1.16?.252:0
       shell.count--
