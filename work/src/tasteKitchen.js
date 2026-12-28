@@ -1,7 +1,7 @@
 // The view at the far end of 423 ends in the open kitchen.
 // The left wall in dry-stacked stone, right-hand bar, wine rack and
 // the row of hood panels are visible right from the street.
-import {M,pi,tint,rng} from './palette.js'
+import {M,pi,tint,rng,cos,sin} from './palette.js'
 import {tablet} from './display.js'
 import {sign,pic,textFit} from './atlas.js'
 import {redLamp} from './tasteFront.js'
