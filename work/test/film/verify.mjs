@@ -3,9 +3,9 @@
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
-const lunch=process.argv[2]==='--lunch'
-const frames=lunch?2160:3600
-const [mix,...files]=process.argv.slice(lunch?3:2)
+const tour=process.argv[2]
+const frames=tour==='--lunch'?2160:tour==='--wildseed'?1800:3600
+const [mix,...files]=process.argv.slice(frames===3600?2:3)
 assert(mix&&files.length,'Pass the reference mix, then one or more exports')
 function packets(file,stream){
  const table=execFileSync(process.env.FFMPEG||'ffmpeg',['-v','error','-xerror','-i',file,'-map',stream,

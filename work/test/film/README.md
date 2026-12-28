@@ -32,13 +32,15 @@ node test/film/verify.mjs "$MIX" build/film/master.mp4 build/film/web.mp4
 
 The 3,720 source frames include 120 frames of overlap between two passes down the same stretch of University at different times of day. The edit dissolves from one pass to the other and adds the closing titles. Both the 3840 × 1920 master and 1920 × 960 web copy should have exactly 3,600 frames, one every 1/60 second. The check also compares the timing and bytes of the audio packets. Use a fresh filename for each encode.
 
-## Local Union 271
+## Restaurant walks
 
-The [36-second walk](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4) starts on University Avenue. The second shot moves continuously through the open doors to the bar. It then follows two simulated orders and looks back at the entrance from the high tables. The street and restaurant ambience, footsteps and sound of setting down the plate all come from the game.
+From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=46), follow the central aisle at Local Union 271 to the bar. Watch a cocktail being mixed, order a burger and try French toast by the folding doors. The [Local Union camera path](../lunchFilm.mjs) lasts 36 seconds.
 
-[The nine shots](../lunchFilm.mjs) use the world in `preview-44`. For the closest match, use the app resources from that tag with the current camera. Later versions of the game change the shot composition, lighting and details in the dining room. The recording uses the same seats, orders, gestures, camera and food as the Mac game. Tables are checked before each take. Positions and angles in the dolly shots use meters and radians.
+At [Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46), enter through the teal doors and follow the oak tables toward the mural. Visit the bar and kitchen, sit by the banquette for mushroom bao and head out to the patio for pizza. The [Wildseed camera path](../wildFilm.mjs) lasts 30 seconds.
 
-Run these commands from `work` on a Mac after building the game. They use Node, FFmpeg with libx264, and Python with NumPy and SciPy. The raw frames go directly to the encoder. Use an empty output directory or rename any previous exports first.
+Both walks use the city in `preview-46`, with nine shots each. Use the current capture scripts with that version’s app resources for the closest match. The game seats the character, places each order, moves the servers and sets down the dishes. Each camera path checks the seat and order before capture. The two stereo mixes use the same wind, voices, street sounds, footsteps and plate sounds as the game.
+
+Run the commands from `work` on a Mac after building the game. They use Node, FFmpeg with libx264, and Python with NumPy and SciPy. Start with an empty output directory. The raw frames go directly to the encoder.
 
 ```sh
 set -eo pipefail
@@ -46,19 +48,28 @@ mkdir -p build/lunch
 sh mac/compile test/lunchFoley.mm -o build/lunch/foley
 build/lunch/foley
 python3 test/lunchMix.py
-ffmpeg -n -i build/lunch/street.wav -c:a aac -b:a 256k -ar 48000 -movflags +faststart build/lunch/street.m4a
+python3 test/lunchMix.py --wildseed
 sh mac/compile test/film.mm -o build/lunch/camera
-node test/lunchFilm.mjs --print > build/lunch/shots.json
-build/lunch/camera 2560 1600 60 build/lunch/shots.json "$(node test/lunchFilm.mjs --samples)" |
-  ffmpeg -n -f rawvideo -video_size 2560x1600 -pix_fmt bgra -framerate 60 -i - \
-    -vf 'scale=out_color_matrix=bt709:out_range=limited:flags=accurate_rnd+full_chroma_inp,format=yuv420p' \
-    -color_primaries bt709 -color_trc bt709 -colorspace bt709 -an -threads 5 -c:v libx264 \
-    -preset fast -crf 14 -g 60 -video_track_timescale 60000 -fps_mode passthrough \
-    -movflags +faststart build/lunch/takes.mp4
-ffmpeg -n -i build/lunch/takes.mp4 -i build/lunch/street.m4a -map 0:v:0 -map 1:a \
-  -c copy -movflags +faststart build/lunch/master.mp4
-ffmpeg -n -i build/lunch/master.mp4 -vf scale=1920:-2:flags=lanczos+accurate_rnd \
-  -crf 18 -preset medium -c:v libx264 -threads 6 -g 60 -c:a copy -video_track_timescale 60000 \
-  -movflags +faststart -fps_mode passthrough build/lunch/web.mp4
-node test/film/verify.mjs --lunch build/lunch/street.m4a build/lunch/master.mp4 build/lunch/web.mp4
+
+capture_restaurant_walk() {
+  local tour="$1" camera="$2" mix="$3" dest="build/lunch/$1"
+  mkdir -p "$dest"
+  ffmpeg -n -i "build/lunch/$mix.wav" -c:a aac -b:a 256k -ar 48000 -movflags +faststart "$dest/mix.m4a"
+  node "$camera" --print > "$dest/shots.json"
+  build/lunch/camera 2560 1600 60 "$dest/shots.json" "$(node "$camera" --samples)" |
+    ffmpeg -n -f rawvideo -video_size 2560x1600 -pix_fmt bgra -framerate 60 -i - \
+      -vf 'scale=out_color_matrix=bt709:out_range=limited:flags=accurate_rnd+full_chroma_inp,format=yuv420p' \
+      -color_primaries bt709 -color_trc bt709 -colorspace bt709 -an -threads 5 -c:v libx264 \
+      -preset fast -crf 14 -g 60 -video_track_timescale 60000 -fps_mode passthrough \
+      -movflags +faststart "$dest/takes.mp4"
+  ffmpeg -n -i "$dest/takes.mp4" -i "$dest/mix.m4a" -map 0:v:0 -map 1:a:0 \
+    -c copy -movflags +faststart "$dest/master.mp4"
+  ffmpeg -n -i "$dest/master.mp4" -vf scale=1920:-2:flags=lanczos+accurate_rnd \
+    -crf 18 -preset medium -c:v libx264 -threads 6 -g 60 -c:a copy -video_track_timescale 60000 \
+    -movflags +faststart -fps_mode passthrough "$dest/web.mp4"
+  node test/film/verify.mjs "--$tour" "$dest/mix.m4a" "$dest/master.mp4" "$dest/web.mp4"
+}
+
+capture_restaurant_walk lunch test/lunchFilm.mjs street
+capture_restaurant_walk wildseed test/wildFilm.mjs terrace
 ```
