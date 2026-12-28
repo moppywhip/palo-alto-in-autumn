@@ -1,3 +1,6 @@
+import {taneRoom,officeLobby} from './emersonTane.js'
+import {tastyPot} from './emersonHotPot.js'
+import {rangoonRuby,rubyTables,rubyWalls,shadePanels} from './emersonRuby.js'
 import {barker} from './barkerHotel.js'
 import {stellato} from './stellato.js'
 import {pho} from './pho185.js'
@@ -130,6 +133,7 @@ function aquarius(b,rec,l){
 const nut=0x895035, alder=0xae7546, linen=0xf7f0da, clay=0xd19362, cement=0xa39682
 const tables=[-90.181,-92.202,-94.121,-98.435]
 export function diningWalls(nav){
+ rubyWalls(nav)
  nav.rect(new Frame(null,5.107,-49.079),0,0,1.742,11.226)
  for(let z of tables)nav.wall(-7.317,z-.809,-7.317,z+.812,.38)
 }
@@ -318,12 +322,11 @@ function baker(b,rec,l){
 }
 function ruby(b,rec,l){
  const q=new Frame(b,9.15,-49.545,pi/2)
- const wheat=0xd2b67f,sand=0xe1ca98,wood=0x8f5835,r=rng(445),red=0xb43121
- shell(b,rec,l,wheat,M.STUCCO,'W')
+ const wheat=0xd2b67f,sand=0xe1ca98,wood=0x8f5835,r=rng(445)
+ shell(b,rec,l,wheat,M.STUCCO,'W','NS')
  const w=15.31
  q.box(0,5.317,-.126,w,2.824,.274,sand,M.STUCCO)
  q.box(0,3.859,.193,w,.319,.563,0xd8bd83,M.STUCCO)
- q.front(0,2.302,-.533,w,4.412,0x4c3b2b,M.STUCCO)
  course(q,0,6.667,.019,w,wheat,[[.143,.183,.244],[-.042,.173,.124],[-.37,.423,.109,.851]])
  for(let x of [-7.479,0,7.479]){
   q.box(x,3.434,-.029,.386,6.78,.368,wheat,M.STUCCO)
@@ -331,65 +334,14 @@ function ruby(b,rec,l){
    q.box(x+.128*i,5.215,.197,.087,2.579-abs(i)*.351,.12,0xdcbd80,M.STONE)
   }
  }
- let f=q.sub(-3.852,0)
- f.box(0,2.159,-.312,7.268,4.081,.169,0xb35129,M.STUCCO)
- for(let d of [-1,1]){
-  f.box(d*2.433,.426,-.057,2.456,.66,.199,0x573733,M.STONE)
-  pane(f,d*2.37,2.351,.771,3.374,2,iron,57,l,-.061,2.889,.051)
-  f.front(d*2.382,1.389,.026,1.018,1.072,0x79241d,M.PLANK)
-  for(let j=0;j<4;j++){
-   let a=f.sub(d*2.382+(j%2-.5)*.487,.036,0,1.128+.486*(j>>1))
-   a.front(0,0,.002,.452,.458,0xeecdae)
-   a.disk(0,.04,.006,.176,.167,r.pick([0x694835,0xb56934,0x784730]),M.FABRIC,16)
-   if(l===2)for(let k=0;k<15;k++)a.disk(r.b(-.112,.112),.04+r.b(-.107,.114),.009,.028,.032,r.pick([0xd98549,0xe9ce8e,0x778642,0xb34629]),M.FABRIC,6)
-  }
- }
- door(f,0,-.107,2.18,3.411,iron,l,443,true,57)
- f.box(0,3.496,.123,7.089,.743,.392,0x352e29,M.PLANK)
- sign(f,0,3.443,.331,3.553,.549,'TASTY POT',0xffeac5,'Sans',820,4,true,true)
- f.disk(-2.037,3.486,.352,.287,.287,red,M.STONE,22)
- f.disk(-2.036,3.508,.361,.168,.138,paper,M.GLOW)
- for(let x of [-2.893,2.897]){
-  f.pole(x,.368,2.496,.729,.214,red,M.FABRIC,.186,16)
-  f.pole(x,.368,3.192,.078,.129,0xeeba66,M.METAL)
-  f.pole(x,.368,2.434,.069,.126,gold,M.METAL)
-  for(let j=0;j<5;j++)f.pole(x,.368,2.607+j*.12,.012,.207,0xcb5131,M.METAL)
- }
- // The Burmese restaurant has a timber frame and a narrow projecting sign.
- let t=q.sub(3.799,0)
- t.box(0,2.381,-.338,7.321,4.582,.371,0xd4cca6,M.STUCCO)
- t.box(0,4.371,1.197,7.71,.143,2.574,0xe2cea3,M.STONE)
- t.box(0,4.419,2.421,7.79,.238,.152,0xb78a5a,M.STONE)
- for(let i=0;i<4;i++){
-  t.pole(-2.739+i*1.824,1.66,4.279,.031,.094,0xffdfac,M.GLOW)
- }
- let bay=t.sub(-.994,0)
- pane(bay,0,4.511,.597,3.051,4,wood,53,l,.023,0,.103)
- pane(bay,0,4.593,3.071,4.198,5,wood,M.GLASS,l,.021,3.622,.093,0x908477)
- bay.box(0,.328,.018,4.584,.563,.139,wood,M.PLANK)
- for(let i=0;i<4;i++){
-  bay.ring((i-1.5)*1.127,2.418,.111,.465,.538,.09,wood,M.PLANK,14)
- }
- let doorframe=t.sub(2.381,0)
- door(doorframe,0,-.127,1.837,3.183,nut,l,445,true,53,true,.486)
- doorframe.box(0,3.537,-.009,2.016,.741,.207,0xd4cca6,M.STUCCO)
- sign(doorframe,0,3.371,.101,.721,.205,'445',iron,'Sans',420,14)
- let hanging=pic('ruby',191,64,(g,w,h)=>{
-  g.fillStyle='#252a2d';g.fillRect(0,0,w,h)
-  g.strokeStyle='#e7dbc3';g.lineWidth=1.3;g.strokeRect(3,3,w-6,h-6)
-  textFit(g,'R',27,32,28,39,'Script',400,'#efebe3')
-  textFit(g,'Rangoon Ruby',113,24,134,20,'Fraunces',590,'#fffaf1')
-  textFit(g,'BURMESE CUISINE',111,45,109,11,'Narrow',475,'#fffaf2',7)
- })
- blade(t,3.219,3.031,.071,1.333,1.007,.376,silver,hanging,paper,l)
- t.box(3.246,1.736,.095,.501,.735,.151,stainless,M.METAL)
- t.front(3.246,1.742,.176,.44,.671,paper)
- if(l===2)for(let j=0;j<16;j++)t.front(3.25,2.025-.038*j,.186,.369*r.b(.6,1),.01,iron)
+ tastyPot(q,l)
+ rangoonRuby(q,l)
+ rubyTables(b,t=>evviaTable(t,l,r))
  // Parklet in the two end parking spaces. Keep the walking line open.
  const y=new Frame(b,5.107,-49.079,pi/2,.141)
  const L=11.218
  y.box(0,-.061,0,L,.179,1.864,wood,M.PLANK)
- y.box(0,.544,.853,L,.953,.07,0x74502d,M.PLANK)
+ shadePanels(y,L,l)
  y.box(0,1.024,.849,L+.026,.064,.148,nut,M.PLANK)
  for(let i=0;i<=4;i++){
   let x=L*(i/4-.5)
@@ -420,9 +372,9 @@ function arcRoof(f,x,w,y,h,d,l){
 }
 function tane(b,rec,l){
  const q=new Frame(b,9.15,-34.115,pi/2),stone=0xe4dfd0,white=0xeeeae0,al=0x9b9d97
- shell(b,rec,l,stone,M.STUCCO,'W')
+ shell(b,rec,l,stone,M.STUCCO,'W','NSE')
  let width=15.566
- q.front(0,4.211,-1.067,width,8.443,0x524847,M.STUCCO)
+ q.front(0,5.932,-1.067,width,5.006,0x524847,M.STUCCO)
  q.box(0,7.868,-.511,width,1.376,1.025,stone,M.STUCCO)
  q.box(0,4.315,-.511,width,1.771,1.025,stone,M.STUCCO)
  let stop=-width/2
@@ -447,34 +399,13 @@ function tane(b,rec,l){
   q.box(x,.364,-.129,w,.676,.334,0x73685b,M.STONE)
  }
  let e=q.sub(.289,0)
- let lobby=reveal(e,0,2.938,.151,3.506,.961,stone)
- door(lobby,0,.035,2.871,3.469,0x474b4c,l,471,true,M.GLASS,false,.164)
+ officeLobby(q,l)
  arcRoof(e,0,3.929,4.029,.428,1.105,l)
  l&&e.box(-1.691,1.183,.247,.381,2.256,.513,0xb9b7aa,M.METAL)
  e.box(3.793,.924,.052,.351,.166,.053,0xa1341c,M.METAL)
  e.box(4.031,.383,.106,.063,.447,.179,0x815b47,M.METAL)
  e.box(4.019,.642,.126,.232,.085,.259,0xad3927,M.METAL)
- // Small Japanese dining room. Matte charcoal boards, warm timber in the
- // reveal and a split curtain contrast with the adjacent pale office entrance.
- let t=q.sub(-4.448,0)
- const cedar=0x98673b
- t.box(0,1.754,-.539,6.013,3.489,.208,iron,M.STUCCO)
- let p=reveal(t,0,5.986,.155,3.428,.298,cedar,M.PLANK)
- door(p,1.684,.009,1.537,2.995,nut,l,461,false,57,true,.37)
- pane(p,-1.025,3.697,.658,3.223,3,iron,57,l,.133,2.693,.057,0xdacaad)
- t.box(-1.017,.368,-.034,3.975,.597,.123,0x3a3933,M.STONE)
- t.box(0,3.453,.098,6.028,.883,.369,0x32342f,M.PLANK)
- sign(t,-.145,3.481,.301,1.723,.429,'TANE',0xffefd0,'Sans',510,16,true,true)
- t.front(.135,3.686,.313,.186,.017,0xffddb3,M.GLOW)
- sign(t,1.742,3.456,.301,1.942,.193,'VEGAN IZAKAYA',paper,'Narrow',530,13)
- for(let j=0;j<5;j++)t.box(1.112+j*.282,2.691,.065,.273,.604,.025,0x43443b,M.FABRIC)
- for(let i=0;i<8;i++)t.box(-2.907+i*.097,1.603,-.045,.056,2.906,.166,cedar,M.PLANK,29)
- for(let z of [-.04,.097])t.pole(2.619,z,.665,2.291,.119,cedar,M.PLANK)
- if(l){
-  t.pole(.584,.22,2.209,.699,.194,0xf7d798,M.GLOW,.183,13)
-  for(let j=0;j<=6;j++)t.pole(.584,.22,2.209+.116*j,.016,.195,bronze,M.METAL,.195,13)
-  pots(t,-2.465,.388,rng(461),l,.84,0x516342,.139)
- }
+ taneRoom(q,l)
 }
 function bank(b,rec,l){
  // Approximate bays on the original Lytton/Emerson footprint. Laser returns

@@ -52,6 +52,9 @@ import {practice,practiceFrame} from './stadiumPractice.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
+import {potGuests} from './emersonHotPot.js'
+import {rubyGuests,rubyTables} from './emersonRuby.js'
+import {taneGuests} from './emersonTane.js'
 import {stellatoGuests} from './stellatoPlan.js'
 import {emersonDisplayGuests} from './emersonMarket.js'
 import {emersonTables,diningChairs} from './aquarius.js'
@@ -235,6 +238,9 @@ export class Crowd{
   emersonDisplayGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
   this.r=rng(435)
   stellatoGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
+  this.r=rng(443)
+  for(let group of [potGuests,rubyGuests,taneGuests])group((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing,stool][p],k))
+  rubyTables(null,q=>{if(q.z<-46)for(let s of [-1,1])at(diningChairs(q,s),0,0,0,seated,s<0?26:23)})
   this.r=rng(541)
   sovereignGuests((p,k)=>at(p,0,0,pi/2,stool,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(543)
