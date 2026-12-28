@@ -5,6 +5,7 @@ import {promenade,promenadeSeats,promenadeStrolls} from './laneTerraces.js'
 import {ramonaEast,eastWalls} from './laneEast.js'
 import {cardinal,cardinalWalls} from './laneCardinal.js'
 import {bryantWest,bryantWestWalls} from './laneBryant.js'
+import {loadingWalls} from './universityLoading.js'
 import {telephoneBlocks} from './laneTelephone.js'
 import {bryantEast,noodleWalls} from './laneNagi.js'
 import {bryantPatrons} from './laneDining.js'
@@ -151,6 +152,7 @@ export const lanes={
  51648(b,r,l){ramonaWest(b,r,l);promenade(b,l)},
 }
 export function laneWalls(g,r){
+ if(r[0]===64451)loadingWalls(g)
  if(r[0]===64432)return mozartBarriers(g,r)
  if(r[0]===57575)return courtBarriers(g)
  if(r[0]===63901)return lowensteinWalls(g)

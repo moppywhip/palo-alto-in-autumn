@@ -3,20 +3,14 @@
 import {Frame} from './mesh.js'
 import {M,pi,TAU,sin,cos,min,max,abs,rng,tint,gold} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
-import {iron,silver,paper,archBand,shell,reveal,shade} from './millwork.js'
+import {iron,silver,paper,archBand,reveal,shade} from './millwork.js'
 import {glazing,entry,room,tracklights,tablet,counter} from './display.js'
 import {chair} from './props.js'
 
 const butter=0xeeb456,plaster=0xe6d1be,grey=0x9a9b9c,indigo=0x303e8e,ink=0x253977
 const jamb=0x41342f,stone=0xf1e4d3
 const base=(b)=>new Frame(b,249.38,11.47,pi)
-export function rear(b,rec,l,c,m){
- // Recesses in the ground survey shouldn't appear in the roof outline.
- const R=rec[4][0],[L,Z]=rec[4].slice(-4,-2)
- const r=[...rec]
- r[4]=[R,11.47,L,11.47,L,Z,R,Z]
- shell(b,r,l,c,m,'S')
-}
+import {shopBack} from './universityLoading.js'
 
 // A segmental arch cut from the stucco. Return the opening plane for
 // clerestory framing, without a straight lintel through the glass.
@@ -279,7 +273,7 @@ function miishien(f,l){
 }
 export function yunnan(b,rec,l){
  const f=base(b)
- rear(b,rec,l,0xaea091,M.STUCCO)
+ shopBack(b,rec,l)
  diamonds(f,l)
  highGrid(f,l)
  tea(f,l)

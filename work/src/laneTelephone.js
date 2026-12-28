@@ -1,4 +1,5 @@
 import {Frame} from './mesh.js'
+import {telephoneRear} from './laneTelephoneRear.js'
 import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
@@ -162,11 +163,8 @@ function telephone(b,r,l){
  }
  tiles(f,0,h,-4.23,w+.212,5.035,3.357,0x9f563b,l)
  let g=new Frame(b)
- let steps=[[193.474,217.61,49.223,64.71,14.793],[217.61,248.967,46.95,64.282,16.194],[219.674,238.59,49.015,63.432,18.051]]
- for(let [x,X,z,Z,H] of steps){
-  g.box((x+X)/2,H/2,(z+Z)/2,X-x,H,Z-z,0xd9cfb8,M.STUCCO)
-  g.box((x+X)/2,H-.055,(z+Z)/2,X-x+.154,.147,Z-z+.164,0x969389,M.METAL)
-  if(!l||x>219)continue
+ telephoneRear(b,l)
+ if(l)for(let [x,X,Z,H]of [[193.474,217.61,64.71,14.793],[217.61,248.967,64.282,16.194]]){
   let n=round((X-x)/2.585)
   for(let j=0;j<n;j++){
    let u=x+(j+.5)*(X-x)/n
@@ -176,11 +174,6 @@ function telephone(b,r,l){
  }
  if(l){
   f.sub(w/2,-8.428,-pi/2).box(0,8.454,.047,3.021,5.15,.095,tint(travertine,.92),M.STONE)
-  for(let i=0;i<4;i++){
-   let u=199.31+4.314*i
-   g.box(u,15.291,55.233,3.692,1.135,5.022,0x918e85,M.METAL)
-  }
  }
 }
 export const telephoneBlocks={64451:telephone}
-

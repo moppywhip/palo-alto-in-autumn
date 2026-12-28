@@ -5,7 +5,7 @@ import {M,pi,TAU,sin,cos,min,max,abs,rng,tint,gold} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
 import {iron,silver,paper,bronze,barnLamp,blade,shell,reveal,shade} from './millwork.js'
 import {glazing,entry,room,tracklights,tablet,counter} from './display.js'
-import {rear} from './university326.js'
+import {shopBack} from './universityLoading.js'
 import {chair} from './props.js'
 const red=0xa65339,pine=0x174132,ink=0x26262c,ivory=0xfff5df
 const trim=0x433c37,denim=0x363a69,jas=0x867452,rose=0xd6988a
@@ -338,7 +338,7 @@ function molly(q,w,l){
  }
 }
 export function lunch(b,rec,l){
- rear(b,rec,l,0xac694d,M.BRICK)
+ shopBack(b,rec,l)
  const f=arch(b)
  outside(f,l)
  for(let [i,[a,b,d,h,n,c,wall,floor]]of units.entries()){

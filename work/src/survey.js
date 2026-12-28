@@ -1,3 +1,4 @@
+import {loadingSurvey} from './universityLoading.js'
 import {roadAxis} from './caminoCut.js'
 import {palmRoutes} from './palmDrive.js'
 import {northboundArc} from './almaBridge.js'
@@ -145,6 +146,7 @@ export function installSurveys(data){
   ramonaBank[4]=[117.55,46.71,100.625,46.71,100.625,49.803,99.288,49.803,99.288,53.575,
    94.52,53.575,94.52,71.59,125.06,71.59,125.06,51.66,121.94,51.66]
  }
+ loadingSurvey(data)
  const downing=data.b.find(t=>t[0]===59402)
  // The 3DEP eave and wall returns put the side wall on the far side
  // of the alley about 1.6 m beyond the published roof polygon.

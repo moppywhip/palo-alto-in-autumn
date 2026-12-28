@@ -148,7 +148,15 @@ const websterSenior=[
  [741.632,-98.392,pi-.012,2,0xf1efea,.16],
 ]
 export function websterSeniorCars(g){garageCarWalls(g,websterSenior)}
+// 318–338 University. The fifth vehicle in the survey occupies the
+// end of the lane. Keep that space open for turning and deliveries.
+const byLoading=[
+ [217.521,48.111,-.041,11,0x767e84,.134],
+ [228.372,48.127,pi-.022,1,0xe3e1d7,.134],
+ [231.662,43.919,.037,8,0x4d626b,.134],
+ [244.761,48.064,pi+.041,3,0x70716f,.134],
+]
+export function loadingCars(g){garageCarWalls(g,byLoading)}
 export function laneCars(){
- return [...atBryant,...atWebster,...floristRow,...storeBays,...officeBays,...byKipling,...angled,...grelli,...websterSenior]
+ return [...atBryant,...atWebster,...floristRow,...storeBays,...officeBays,...byKipling,...angled,...grelli,...websterSenior,...byLoading]
 }
-
