@@ -7,6 +7,48 @@
 // walker position after the cut. Yaw and pitch are total deltas.
 #include "../mac/Renderer.hh"
 #include <cstdlib>
+
+// Optional fifth argument is either a sample count or a comma-separated
+// count per take. The camera, traffic, actors and wind all move during
+// the exposure. Integrate light in linear space before the video encode.
+// The actual frame duration stays 1/fps for every sample count.
+struct Exposure{
+ Texture sum,output;
+ Compute add;
+ Exposure(GPU dev,int w,int h){
+  static const char* src=R"(
+#include <metal_stdlib>
+using namespace metal;
+kernel void expose(texture2d<float,access::read> image [[texture(0)]],
+                   texture2d<half,access::read_write> sum [[texture(1)]],
+                   texture2d<float,access::write> output [[texture(2)]],
+                   constant uint2& position [[buffer(0)]],uint2 p [[thread_position_in_grid]]){
+ float3 c=image.read(p).rgb;
+ float3 light=select(c/12.92f,pow((c+.055f)/1.055f,2.4f),c>.04045f);
+ if(position.x>0)light+=float3(sum.read(p).rgb);
+ if(position.x+1==position.y){
+  light/=float(position.y);
+  float3 resolved=select(light*12.92f,1.055f*pow(light,1.f/2.4f)-.055f,light>.0031308f);
+  output.write(float4(resolved,1),p);
+ }else sum.write(half4(half3(light),1),p);
+})";
+  NSError* err=nil;
+  auto library=[dev newLibraryWithSource:[NSString stringWithUTF8String:src] options:nil error:&err];
+  if(!library)fail(err.localizedDescription);
+  add=program(dev,library,@"expose");
+  sum=texture(dev,@"Open shutter",w,h);
+  output=texture(dev,@"Closed shutter",w,h,Screen);
+ }
+ Buffer integrate(Cmd cmd,Texture target,unsigned step,unsigned count){
+  unsigned info[2]={step,count};
+  auto enc=[cmd computeCommandEncoder];
+  [enc setTexture:target atIndex:0];[enc setTexture:sum atIndex:1];[enc setTexture:output atIndex:2];
+  [enc setBytes:info length:sizeof(info) atIndex:0];
+  dispatch(enc,add,(int)target.width,(int)target.height);
+  [enc endEncoding];
+  return step+1==count?Renderer::readPixels(cmd,output):nil;
+ }
+};
 static float sample(NSArray* shot,int s,int c){
  s=std::max(3,std::min(int(shot.count)-1,s));
  return [shot[s][c] floatValue];
@@ -21,7 +63,7 @@ static float channel(NSArray* shot,float u,int c){
 }
 int main(int argc,char** argv){
  @autoreleasepool{try{
-  if(argc!=5)return 2;
+  if(argc<5||argc>6)return 2;
   auto start=seconds();
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City city(d,@"build/ready");Renderer r(d,city);
@@ -29,6 +71,11 @@ int main(int argc,char** argv){
   int w=atoi(argv[1]),h=atoi(argv[2]),fps=atoi(argv[3]),n=0;
   NSArray* plan=parseJSON([NSString stringWithContentsOfFile:[NSString stringWithUTF8String:argv[4]] encoding:NSUTF8StringEncoding error:nil]);
   if(![plan isKindOfClass:NSArray.class])return 3;
+  if(w<=0||h<=0||fps<=0)return 2;
+  NSArray *counts=argc==6?[[NSString stringWithUTF8String:argv[5]] componentsSeparatedByString:@","]:@[@"1"];
+  if(counts.count!=1&&counts.count!=plan.count)return 2;
+  for(NSString* value in counts)if(value.intValue<1||value.intValue>32)return 2;
+  Exposure exposure(d,w,h);
   Texture target=texture(d,@"Film frame",w,h,Screen);
   int shotNumber=0;
   for(NSArray *shot in plan){
@@ -58,8 +105,17 @@ int main(int argc,char** argv){
     city.p.fov=setup[@"fov"]?[setup[@"fov"] floatValue]:60.f;
     keys=setup[@"flags"]?[setup[@"flags"] intValue]:16;
    }
-   for(int i=-10;i<frames;i++){@autoreleasepool{
-    float u=std::max(0.f,float(i)/frames);
+   int count=[counts[counts.count==1?0:shotNumber] intValue];
+   // A 198-degree shutter. Every warm-up frame belongs to this take.
+   // Discard the sensor history from the preceding cut, and never
+   // integrate across a cut, including the two sides of the dissolve.
+   double last=0;
+   auto position=[&](int index,int sub){
+    return count==1?double(index):index+.5+.55*((sub+.5)/count-.5);
+   };
+   for(int i=-12;i<frames;i++)for(int j=0;j<(i<0?1:count);j++){@autoreleasepool{
+    double now=i<0?0.:position(i,j);
+    float u=float(now/frames);
     auto val=[&](int index){return channel(shot,u,index);};
     if(input){
      if(i<0)city.tick(1.f/fps,0,0,0,0,keys);
@@ -74,17 +130,23 @@ int main(int argc,char** argv){
        if(row.count>=7)city.guide([row[6] intValue]);
       }
       NSArray* row=shot[current];
-      float f=1.f/(endFrame-beginFrame),a=(i-beginFrame)*f,b=a+f;
-      float d=b*b*(3-2*b)-a*a*(3-2*a);
-      city.tick(1.f/fps,[row[1] floatValue],[row[2] floatValue],[row[3] floatValue]*d,[row[4] floatValue]*d,keys);
+      // Integrate the same eased input curve at subframe times, including
+      // the longer interval while the shutter is closed. Finish a command
+      // before switching to the next one so no fraction of a turn is lost.
+      double stop=count==1?i+1:beginFrame+(now-beginFrame)*(endFrame-beginFrame)/(position(endFrame-1,count-1)-beginFrame);
+      double a=(last-beginFrame)/(endFrame-beginFrame),b=(stop-beginFrame)/(endFrame-beginFrame);
+      float d=float(b*b*(3-2*b)-a*a*(3-2*a));
+      city.tick(float((stop-last)/fps),[row[1] floatValue],[row[2] floatValue],[row[3] floatValue]*d,[row[4] floatValue]*d,keys);
+      last=stop;
      }
     }else{
      city.p.x=val(0);city.p.z=val(1);city.p.a=val(2);city.p.b=val(3);
      city.p.y=val(4);city.p.fov=val(5);
     }
     Cmd cmd=[r.queue commandBuffer];
-    r.render(cmd,target,t+std::max(0,i)/float(fps));
-    Buffer data=i>=0?Renderer::readPixels(cmd,target):nil;
+    r.render(cmd,target,t+float(now/fps));
+    Buffer data=nil;
+    if(i>=0)data=count==1?Renderer::readPixels(cmd,target):exposure.integrate(cmd,target,j,count);
     [cmd commit];[cmd waitUntilCompleted];
     if(cmd.error)fail(cmd.error.localizedDescription);
     if(data){

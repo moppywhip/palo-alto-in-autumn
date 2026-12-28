@@ -27,6 +27,10 @@ work/test/*
 !work/test/*.mjs
 !work/test/*.py
 !work/test/*.mm
+!work/test/film/
+work/test/film/*
+!work/test/film/*.mjs
+!work/test/film/README.md
 !work/test/wallScan.js
 node_modules/
 __pycache__/

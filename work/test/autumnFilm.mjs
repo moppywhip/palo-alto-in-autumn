@@ -1,10 +1,10 @@
-// The 21 in-game shots in the Preview 40 trailer, including the two
+// The 21 in-game shots in the revised Preview 40 trailer, including the two
 // overlapping seconds between sunset and the theatre lights coming on.
 // In a build of the game, run
 //   sh mac/compile test/film.mm -o build/film
 //   node test/autumnFilm.mjs --print > build/takes.json
-//   build/film 3840 1920 30 build/takes.json > build/takes.bgra
-// This last command writes about 55 GB of uncompressed video. Pipe
+//   build/film 3840 1920 60 build/takes.json $(node test/autumnFilm.mjs --samples) > build/takes.bgra
+// This last command writes about 110 GB of uncompressed video. Pipe
 // stdout to an encoder for normal use. Screen titles, credits, the
 // original score, ambience and the dissolve are part of the edit.
 import assert from 'node:assert/strict'
@@ -16,8 +16,8 @@ const shots=[
  [2.5,1,31.8,[26.81,11.21,-2.99,-0.099,0.317,40],[24.91,11.184,-2.93,-0.067,0.515,44]],
  // University Avenue
  [5,1,78,[15.429,-1.63,-0.031,0.053,5.54,53],[21.227,-2.57,-0.097,0.086,4.04,50],[27.823,-3.38,-0.173,0.106,3.28,48]],
- // Approach on foot
- [5,1,76,{"position":[33.018,-9.585,0.098,0.231],"flags":16,"fov":59},[5,0,1,-0.123,0.025]],
+ // Approach on foot. Leave the camera a clear path past the green lamp.
+ [5,1,76,{"position":[33.018,-10.165,0.098,0.231],"flags":16,"fov":59},[5,0,1,-0.123,0.025]],
  // Outside Steam
  [2.5,1,34.13,[28.331,-10.907,0.224,-0.128,1.529,54],[25.835,-11.024,0.311,-0.104,1.214,52],[23.49,-10.99,0.36,-0.071,1.052,49]],
  // Emerson Street
@@ -53,19 +53,25 @@ const shots=[
  // Dusk
  [8.5,3,72.5,[30.73,-4.5455000000000005,0.07655,0.14082,2.7995,48.385],[33.620000000000005,-5.1617500000000005,0.024275000000000005,0.15731,2.77825,46.6425],[36.510000000000005,-5.7780000000000005,-0.027999999999999997,0.1738,2.757,44.9]]
 ]
+const samples=[4,9,5,7,8,4,4,6,5,7,9,4,7,4,4,8,4,9,4,4,4]
+assert.equal(samples.length,shots.length)
+const fps=60
+assert(samples.every(n=>Number.isInteger(n)&&n>=1&&n<=16))
 const lengths=shots.map(([length,,,stage,...commands])=>{
- const frames=Math.round(length*30)
- if(!Array.isArray(stage))assert.equal(commands.reduce((s,p)=>s+Math.round(p[0]*30),0),frames)
+ const frames=Math.round(length*fps)
+ if(!Array.isArray(stage))assert.equal(commands.reduce((s,p)=>s+Math.round(p[0]*fps),0),frames)
  return frames
 })
-assert.equal(lengths.reduce((a,b)=>a+b)-60,60*30)
+assert.equal(lengths.reduce((a,b)=>a+b)-2*fps,60*fps)
 // Verify that both captures pass through the same point at each
 // instant of the transition. Each camera has a constant velocity.
 function dolly(shot,time){
  const [length,,,a,,b]=shot
- return a.map((x,i)=>+(x+(b[i]-x)*time/length).toFixed(4))
+ return a.map((x,i)=>x+(b[i]-x)*time/length)
 }
-for(let frame=0;frame<=60;frame++){
- assert.deepEqual(dolly(shots.at(-2),1.5+frame/30),dolly(shots.at(-1),frame/30))
+for(let frame=0;frame<=2*fps;frame++){
+ const a=dolly(shots.at(-2),1.5+frame/fps),b=dolly(shots.at(-1),frame/fps)
+ assert(a.every((v,i)=>Math.abs(v-b[i])<1e-10),'Dissolve cameras disagree at frame '+frame)
 }
+if(process.argv.includes('--samples'))console.log(samples.join(','))
 if(process.argv.includes('--print'))process.stdout.write(JSON.stringify(shots)+'\n')
