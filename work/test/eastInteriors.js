@@ -23,7 +23,7 @@ export function checkShop(id,bounds,hinges,labels){
    if(x<left||x>right||z<back||z>front)continue
    count++
    if(abs(u)>2048||abs(v)>2048){
-    const i=hinges.findIndex(q=>hypot(q.x-u+4096,q.z-v+4096)<.001)
+    const i=hinges.findIndex(q=>hypot(q.x-abs(u)+4096,q.z-v+4096)<.001)
     assert(i>=0,'unexpected hinge '+[x,y,z,u,v])
     moving[i]++
     continue
