@@ -81,4 +81,13 @@ for(const d of [2.16,5.23,8.754,12.03,15.112])
 lights271.lights.push([134.93,2.899,-29.977,3.526,.746,0xffe3b6],
  [134.851,1.969,-31.66,2.778,.572,0xffdfb3],
  [137.58,3.397,-13.119,3.225,1.09,0xffecb9],
- [134.93,3.95,-12.68,4.827,1.42,0xfff9e8])
+ [134.93,3.95,-12.68,4.827,.46,0xfff9e8])
+for(const x of [-1.911,-.637,.637,1.911])
+ lights271.lights.push([134.93+x,4.007,-11.998,.83,.78,0xffb055])
+
+// Warm pin lights catch the bottles and the rims of the glasses. The
+// low rail and the pierced panel above the register stay in shadow.
+for(const x of [-3.602,-2.451,-1.335,.278,1.591,2.782]){
+ lights271.lights.push([137.574,1.956,-24.083+x,1.529,.274,0xffe0ac])
+}
+lights271.lights.push([137.282,1.317,-26.677,1.341,.246,0xffedbb])

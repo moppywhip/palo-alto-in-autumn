@@ -4,6 +4,7 @@ import {M,pi,TAU,cos,sin,rng,tint} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
 import {trough,leaf,trail} from './unionCraft.js'
+import {cellar,wrapPaper} from './unionCellar.js'
 import {lathe} from './tableware.js'
 
 const walnut=0x71452a,oak=0x956242,edge=0xbb8d5c,copper=0xc47e4f,ebony=0x201e1c,glass=0x547c11
@@ -113,24 +114,23 @@ export function monitor(f,x,y,z,w,l,ice=false){
 export function bottle(q,x,y,z,R,l,k){
  const shape=k%6
  const c=R.pick([0x46351e,0x214644,0xa35626,0x717f56,0x763121,0xd8c489,0x2c4025,0x45291e,0x7c4325,0x9dabb1])
- let r=R.b(.032,.049),h=R.b(.132,.209),n=l===2?8:6
- const p=q.sub(x,z,0,y)
+ let r=R.b(.032,.049),h=R.b(.132,.209),n=l===2?12:8
+ const p=q.sub(x,z,l===2?R.b(-.409,.508):0,y)
  const neck=h+(shape===3?.071:.041)
- p.pole(0,0,0,h,r,c,M.METAL,r,n)
- p.pole(0,0,h,neck-h,r,c,M.METAL,.014,n,false)
- p.pole(0,0,neck,.059,.014,c,M.METAL,.014,n)
+ const shoulder=shape===2?.008:.022
+ lathe(p,[[.001,0],[r-.006,0],[r,.007],[r,h-shoulder],[r*.953,h],
+  [.017,neck-.008],[.014,neck],[.014,neck+.061],[.003,neck+.064]],c,M.GLAZE,n)
  if(l<2)return
- const label=shape===0?0xc74826:shape===3?0x414a4b:shape===4?0xe6cab1:k%7?paper:0x292b35
- const ink=shape===0||shape===3?paper:ebony
- p.pole(0,0,.031,h*.542,r+.0019,label,M.MATTE,r+.0019,n,false)
- p.pole(0,0,neck+.041,.025,.0167,k%3?ebony:edge,M.METAL,.017,n)
- const a=p.sub(0,0,R.b(-.43,.43))
- const center=.031+h*.271
- const crest=shape===0?0xe7bf86:k%2?0xa33625:0x996c3c
- a.disk(0,center+h*.11,r+.0027,.012,.012,crest,M.MATTE,7)
- a.front(0,center-h*.043,r+.0028,r*1.18,.008,ink,M.MATTE)
- a.front(0,center-h*.126,r+.0027,r*.72,.0034,ink,M.MATTE)
- a.front(r*.274,h-.009,r+.0004,.0034,.036,0xc0c5b8,M.METAL)
+ const style=shape+6
+ const trim=shape===1||shape===3?0x8b2521:shape===2?0x262629:shape===5?0xc4601a:shape?ebony:edge
+ wrapPaper(p,r,.034,h*(shape===3?.573:.608),style,n)
+ p.pole(0,0,neck+.035,.033,.0165,trim,M.METAL,.017,n)
+ p.pole(0,0,.008,.005,r+.0008,0x493729,M.GLAZE,r+.0008,n,false)
+ p.pole(0,0,neck+.052,.004,.0177,edge,M.CHROME,.0177,n,false)
+ if(shape===0||shape===3){
+  p.pole(0,0,neck-.009,.024,.018,shape===0?paper:trim,M.MATTE,.016,n,false)
+  p.pole(0,0,neck-.007,.005,.0187,bronze,M.METAL,.0187,n,false)
+ }
 }
 function cooperage(f,x,l){
  const p=f.sub(x,.271)
@@ -144,28 +144,38 @@ function cooperage(f,x,l){
   p.pole(0,.19,1.543,.058,.008,silver,M.CHROME)
  }
 }
-// On the stiles, four rose copper mugs hang one below another. Glasses
-// slide into brass runners just below the shelf. There are refrigerators
-// under the left television, so only the side bays have glass racks there.
+// Hang by the loop. Rotate the copper profile and its rolled rim about
+// the same point as the handle so the curved base faces the room.
+function hungMug(q,angle,l){
+ const u=cos(angle),v=sin(angle)
+ const tilt=(x,y,z)=>[x,u*y-v*z,v*y+u*z]
+ const profile=[[.002,-.048],[.037,-.048],[.043,-.045,edge],[.048,-.029],[.051,.008],
+   [.046,.039],[.049,.042,0xf1b47d],[.049,.047,0xe8a063],[.044,.047,copper],
+   [.043,.042],[.044,.013,0x773823],[.04,-.038,0x833620],[.003,-.04,0x6b3622]]
+ lathe(q,profile,copper,M.METAL,l===2?13:7,(a,r,y,c,o)=>[...tilt(cos(a)*r,y,sin(a)*r),c,o])
+ const points=[[0,-.032,-.044],[0,-.035,-.068],[0,-.017,-.079],[0,.027,-.076],[0,.035,-.045]]
+ for(let j=1;j<points.length;j++)q.pipe(tilt(...points[j-1]),tilt(...points[j]),.006,edge,M.CHROME,.006,6)
+}
 function mugs(q,x,l){
- const f=q.sub(x,.498,0,1.642)
- f.pipe([0,-.381,0],[0,.259,0],.007,bronze,M.METAL,.007,7)
+ const f=q.sub(x,.482,0,1.649)
+ f.pipe([0,-.33,0],[0,.244,0],.006,bronze,M.METAL,.006,7)
  for(let j=0;j<4;j++){
-  const y=.185-j*.14,d=x<0?1:-1
-  let p=f.sub(.038*d,.025,.16*sin(j),y)
-  lathe(p,[[.003,0],[.041,0],[.045,.012],[.048,.087],[.05,.089],[.05,.096],[.046,.096],[.045,.087],[.041,.009],[.002,.008]],copper,M.METAL,l===2?11:7)
-  if(l===2){
-   p.pole(0,0,.003,.007,.044,0xefae71,M.METAL,.045,10,false)
-   p.pole(0,0,.085,.007,.05,0xe8bb8c,M.METAL,.05,10,false)
-   p.pipe([-.042*d,.02,0],[-.072*d,.026,0],.006,edge,M.METAL)
-   p.pipe([-.072*d,.026,0],[-.074*d,.067,0],.006,edge,M.METAL)
-   p.pipe([-.074*d,.067,0],[-.042*d,.079,0],.006,edge,M.METAL)
-   f.pipe([0,y+.047,0],[-.024*d,y+.047,.048],.0039,iron,M.CHROME)
-  }
+  const y=.165-j*.134
+  const p=f.sub(0,.079,.469*sin(j+x),y)
+  hungMug(p,1.059+.152*sin(j+2*x),l)
+  p.pipe([0,.063,-.108],[0,.062,-.007],.005,bronze,M.METAL,.005,7)
+ }
+}
+function shelfCups(p,l){
+ for(let j=0;j<8;j++){
+  const x=.326+j*.137
+  const f=p.sub(x,.543,1.023*sin(j*5),1.285)
+  p.pole(x,.509,1.333,.073,.004,bronze,M.METAL,.005,6)
+  hungMug(f,1.227+.393*sin(j*23),l)
  }
 }
 function glassRack(q,x,count,l){
- const p=q.sub(x,.424,0,1.359)
+ const p=q.sub(x,.312,0,1.359)
  const n=l===2?13:7
  for(let j=0;j<count;j++){
   const t=p.sub((j-(count-1)/2)*.128,-.013*(j%2))
@@ -214,23 +224,23 @@ function cabinet(p,l,R,end){
   p.box(0,y+.043,.479,y<1.5||y>4?3.897:2.027,.021,.026,edge,M.PLANK)
  }
  for(let i=-2;i<=2;i++){
-  if(i%2===0&&end)cooperage(p,i*.356,l)
-  else for(let k=-1;k<=1;k++)bottle(p,i*.356+k*.107,1.49,.312,R,l,i+k+4)
+  if(i%2===0&&end)cooperage(p.sub(i*.323,0,0,1.896),0,l)
+  for(let k=-1;k<=1;k++)bottle(p,i*.356+k*.107,1.49,.312,R,l,i+k+4)
  }
  monitor(p,0,2.628,.365,1.684,l,end)
  // Reflected upper clerestory divided into four slender panes.
  for(let i of [-.75,-.25,.25,.75]){
   p.front(i,3.923,.219,.46,1.067,0x788d8d,M.CHROME)
   p.box(i,3.954,.249,.465,.039,.046,bronze,M.METAL)
-  if(l===2)for(let y of [3.397,3.993])bottle(p,i,y,.317,R,1,4)
+  if(l===2)for(let y of end?[3.993]:[3.397,3.993])bottle(p,i,y,.317,R,1,4)
  }
  for(let x of [-.5,0,.5])p.box(x,3.935,.244,.041,1.076,.129,oak,M.MAPLE)
  if(l){
   for(let d of [-1,1]){
    mugs(p,d*.987,l)
-   glassRack(p,1.426*d,5,l)
+   if(d<0)glassRack(p,1.426*d,5,l)
   }
-  if(end)glassRack(p,0,14,l)
+  if(end)glassRack(p,-.666,4,l)
  }
 }
 function espresso(p,l){
@@ -379,7 +389,14 @@ function millwork(f,l,R){
   f.pipe([x,3.627,.023],[x,3.39,.616],.014,ebony,M.METAL)
  }
  for(let d of [-1,1]){
-  f.pipe([-4.253+d*.211,.052,1.129],[-4.253+d*.211,3.41,.766],.019,iron,M.METAL)
+  const x=-4.253+d*.211
+  f.pipe([x,.04,1.129],[x,3.458,.762],.018,iron,M.METAL)
+  f.pipe([x,.093,.972],[x,3.446,.59],.013,iron,M.METAL)
+  f.pipe([x-.016,.064,1.129],[x+.016,.064,1.129],.063,ebony,M.MATTE,.063,14)
+  f.pipe([x-.018,.064,1.129],[x+.018,.064,1.129],.026,silver,M.CHROME,.026,12)
+  f.pipe([x,3.452,.575],[x,3.459,.768],.017,iron,M.METAL)
+  f.pipe([x-.032,3.441,.758],[x+.032,3.441,.758],.037,iron,M.METAL,.037,11)
+  for(let y of [.331,1.189,2.229,3.119])f.pipe([x,y,1.121-y*.107],[x,y,.986-y*.115],.011,iron,M.METAL)
  }
  for(let i=0;i<11;i++){
   let y=.246+i*.297
@@ -473,7 +490,7 @@ export function barTop(f,l){
   p.ball(.046,0,0,.008,0xd59718,M.MATTE,.011,.01,6)
  }
  // Order slip rail and polished shakers on the rear worktop.
- for(let x of [-3.864,1.723,3.585]){
+ for(let x of [-4.236,1.019,3.137]){
   const p=f.sub(x,-.915,0,.886)
   for(let k of [-1,0,1]){
    const q=p.sub(.103*k,0,R.b(-.169,.121))
@@ -487,15 +504,8 @@ export function backBar(f,l){
  millwork(p,l,R)
  carving(p.sub(4.319,.149,.27,2.498),l)
  espresso(p.sub(4.629,.022),l)
- for(let k=-1;k<=1;k++){
-  const g=p.sub(-2.127+k*.613,.285)
-  g.box(0,1.186,.12,.588,.543,.307,ebony,M.METAL)
-  g.front(0,1.187,.277,.56,.501,0x4c5451,M.GLASS)
-  for(let t of [-.177,-.059,.059,.177]){
-   bottle(g,t,.946,.316,R,1,k+3)
-   g.box(t,1.29,.312,.05,.103,.168,silver,M.METAL)
-   g.front(t,1.399,.314,.067,.035,0x9ec3cd,M.GLOW)
-  }
-  g.box(0,.923,.259,.589,.054,.408,silver,M.CHROME)
+ cellar(f,l)
+ if(l){
+  shelfCups(p,l)
  }
 }

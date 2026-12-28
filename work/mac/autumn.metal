@@ -969,6 +969,19 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   fiber.y+=noise(u*2.f)*2.f;
   float stone=noise(fiber)*.07f+noise(fiber*5.f)*.046f;
   base*=.931f+stone+.026f*noise(u*165.f);
+  if(abs(p.z+24.083f)<4.664f&&abs(p.x-136.632f)<.459f&&abs(p.y-1.204f)<.056f){
+   // Dark soapstone at the bar. Veins cross the rounded edge and
+   // reappear on the apron under the stools.
+   float2 slab=float2(p.z+24.083f,p.x-p.y*.87f);
+   float f=slab.y*2.39f+slab.x*.837f;
+   f+=noise(slab*2.7f)*.417f+noise(slab*17.f)*.084f;
+   float width=max(.001f,fwidth(f));
+   float line=1.f-smoothstep(.0007f,.004f+width*.5f,abs(fract(f+.5f)-.5f));
+   float crossing=1.f-smoothstep(.0f,.006f+width*.65f,abs(fract(f*.751f+slab.x*.391f)-.5f));
+   float chalk=(line+.33f*crossing)*min(1.f,.006f/width)*smoothstep(.29f,.83f,noise(1.97f*slab));
+   base+=float3(.286f,.254f,.214f)*chalk;
+   base+=.018f*(noise(slab*43.f)-.42f);
+  }
   if(i.uv.x< -68.f){
    bool buff=i.uv.x< -72.f;
    float2 module=buff?float2(.834f,.654f):float2(1.269f,.652f);
@@ -1001,6 +1014,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    float shift=panel*(1.f-smoothstep(.249f,1.116f,fw.x));
    base*=float3(1.01f+shift*.201f,.972f+shift*.328f,.94f+shift*.315f)*(1.f-.318f*max(seams.x,seams.y));
    wood=i.uv+shift*.84f;
+  }
+  if(abs(p.x-134.93f)<3.596f&&abs(p.z+12.16f)<.159f&&p.y>3.171f&&p.y<3.87f){
+   wood=p.yx+float2(.444f*floor((p.y-3.194f)/.148f),0);
   }
   float grain=noise(wood*float2(77,2.18)+float2(noise(wood*2.f)*2.3f,0))*.143f;
   base*=.903f+grain+.047f*noise(wood*float2(239,7));
@@ -1504,6 +1520,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // actual bulb radius, even where the small flames share a probe cell.
  float3 localReflection=0;
  fixtureLight(p,n,eye,ao,m,ambient,localReflection,fixtures);
+ unionWindows(p,n,eye,ao,m,f,ambient,localReflection);
  if(m==139||m==141){
   float rim=pow(1.f-saturate(dot(eye,n)),4.f);
   float3 key=normalize(float3(-.22f,.84f,.53f));
@@ -1994,6 +2011,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }
  if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un));
+ shade=throughUniversity(shade,dir,d<.0000001f?1000.f:z*length(un),f);
  float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
  float2 local=d>.0000001f?float2(flow.read(k).xy):float2(0);

@@ -61,3 +61,79 @@ inline void fixtureLight(float3 p,float3 n,float3 eye,float ao,int m,
  ambient+=edge*ao*fill;
  specular+=edge*glossy*ao*shine;
 }
+
+// Project a rectangular opening onto a diffuse surface, and convolve
+// the reflection with a soft edge that widens with travel distance.
+// In this frame the opening is parallel to xy, in front of the point.
+inline float2 windowEnergy(float3 d,float3 n,float3 ray,float2 size,float width){
+ float r2=max(.04f,dot(d,d));
+ float a=4.f*size.x*size.y;
+ float fill=a/(a+3.141593f*r2)*saturate(d.z*rsqrt(r2));
+ float diffuse=fill*(.11f+.89f*saturate(dot(d,n)*rsqrt(r2)));
+ float z=max(.01f,ray.z);
+ float2 edge=abs(ray.xy*d.z-d.xy*z)-size*z;
+ float w=.048f+width*length(d);
+ float sheen=(1.f-smoothstep(-w,w,max(edge.x,edge.y)))*smoothstep(.015f,.171f,ray.z);
+ return float2(diffuse,sheen);
+}
+
+// University Avenue enters through the low folding doors and the five
+// steel casements. The three skylights read separately on the oak floor,
+// even when the lamp grid and low resolution bounce share a cell.
+inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Frame& f,
+                         thread float3& ambient,thread float3& shine){
+ float3 room=float3(p.x-134.93f,p.y,-11.43f-p.z);
+ if(abs(room.x)>3.58f||room.z<.33f||room.z>19.5f||room.y<.14f||room.y>5.95f)return;
+ float fade=smoothstep(.33f,1.09f,room.z)*(1.f-smoothstep(18.31f,19.5f,room.z));
+ float3 ray=reflect(-eye,n);
+ bool hardware=m==17||m==19||m==128;
+ bool wood=m==80||m==12;
+ float spread=hardware?.043f:m==79?.086f:wood?.063f:.156f;
+ float response=hardware?.232f:wood?.103f:m==79?.121f:m==76?.011f:.004f;
+ float grazing=pow(1-saturate(dot(eye,n)),4.f);
+ float2 doors=windowEnergy(float3(-room.x,1.67f-room.y,room.z-.24f),n,ray,float2(3.051f,1.428f),spread);
+ float2 upper=windowEnergy(float3(-room.x,4.68f-room.y,room.z-.16f),n,ray,float2(2.918f,.91f),spread);
+ float2 top=0;
+ for(int i=0;i<3;i++){
+  float z=i==0?6.879f:i==1?10.312f:18.699f;
+  top+=windowEnergy(float3(-room.x,room.z-z,5.927f-room.y),n.xzy,ray.xzy,float2(1.734f,1.146f),spread);
+ }
+ float3 sky=f.sky.rgb*1.76f+f.day.rgb*.104f;
+ float3 street=f.horizon.rgb*.439f+f.sky.rgb*.209f;
+ float3 diffuse=street*doors.x*1.78f+sky*(upper.x*2.526f+top.x*1.206f);
+ diffuse+=f.sky.rgb*float3(.371f,.786f,1.39f)*upper.x*4.34f;
+ float3 spec=street*doors.y*.452f+sky*(upper.y*.946f+top.y*.619f);
+ float floor=smoothstep(.93f,1.f,n.y)*(1.f-smoothstep(.169f,.21f,p.y));
+ float3 blue=float3(.256f,.947f,1.807f)*sky;
+ // The five casements streak individually across the finish.
+ float pane=ray.x*(room.z-.163f)/max(.041f,ray.z)+room.x;
+ float mullion=abs(pane-clamp(round(pane/1.274f),-2.f,2.f)*1.274f);
+ float gloss=.21f+.79f*(1.f-smoothstep(.293f,.678f,mullion));
+ spec+=blue*floor*(upper.y*2.774f*gloss+doors.y*.526f);
+ // Below the skylights, leave some contrast between the plaster
+ // at the entrance and the woodwork at the back.
+ float crown=smoothstep(3.7f,5.84f,room.y)*smoothstep(1.6f,5.1f,room.z);
+ ambient*=1.f-(.26f+.142f*crown)*fade*(1.f-.766f*f.mood.x);
+ ambient+=diffuse*fade*ao;
+ shine+=spec*(fade*response*(.52f+1.22f*grazing)*ao);
+}
+
+
+// Meter a street view for the interior as the camera walks inside.
+// Work on scene luminance before exposure and bloom. Test the aperture
+// in world space so the effect stops at the window jambs, people and
+// furniture. At dusk the room is brighter than the street.
+inline float3 throughUniversity(float3 rgb,float3 dir,float depth,constant Frame& f){
+ float3 from=f.eyeTime.xyz-float3(134.93f,0,-11.43f);
+ if(dir.z<.01f||abs(from.x)>3.57f||from.z>-.58f||from.z< -19.5f||from.y>5.9f)return rgb;
+ float exposure=smoothstep(.68f,4.8f,-from.z)*(1-smoothstep(3.31f,3.56f,abs(from.x)));
+ float t=(-.31f-from.z)/dir.z;
+ if(depth<t||t<=0.f)return rgb;
+ float2 at=from.xy+dir.xy*t;
+ if(abs(at.x)>3.22f||at.y>5.7f||at.y<.12f)return rgb;
+ float day=exposure*(1.f-f.mood.x)*smoothstep(.31f,2.418f,depth-t);
+ float high=smoothstep(3.4f,4.247f,at.y);
+ float3 light=f.sky.rgb*float3(.823f,1.06f,1.323f)*(.519f+high*.741f)+.196f*f.horizon.rgb;
+ float scatter=smoothstep(1.279f,11.25f,depth-t);
+ return rgb*(1.f+day*(2.27f+high*3.28f))+light*day*scatter*(.238f+.752f*high);
+}

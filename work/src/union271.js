@@ -10,9 +10,10 @@ import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
 import {tablet} from './display.js'
 import {pass} from './unionPass.js'
+import {garnish} from './unionCellar.js'
 import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
 import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track} from './unionCraft.js'
-import {walls,welcome} from './unionEntry.js'
+import {walls,welcome,header} from './unionEntry.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
 import {lathe} from './tableware.js'
 
@@ -298,10 +299,18 @@ function envelope(b,l){
   for(let d of [.492,...archLine])rib(f,-d,l)
   for(let z of [-2.422,-5.447,-12.065,-16.367])fan(f,z,l)
   for(let z of [-2.657,-6.622,-10.312,-12.326,-15.632])track(f.sub(0,z),l)
-  for(let s of [-1,1])for(let k=0;k<5;k++){
-   let y=5.88,z=-2.624-k*4.264
-   f.pole(2.711*s,z,y,.103,.167,iron,M.METAL,.177,8)
-   f.pole(2.711*s,z,y-.004,.006,.122,alabaster,M.GLOW)
+  // Recessed circular diffusers beside the paired lighting tracks.
+  // The concentric vanes cast a dark ring under the plaster ceiling.
+  for(let s of [-1,1])for(let d of [2.917,7.405,11.132,15.258]){
+   const vent=f.sub(1.985*s,-d)
+   vent.pole(0,0,5.922,.036,.218,stucco,M.STUCCO,.223,20)
+   vent.pole(0,0,5.916,.007,.187,coal,M.MATTE,.189,20)
+   if(l===2){
+    for(let r of [.075,.111,.148,.181]){
+     lathe(vent,[[r-.033,5.917],[r-.009,5.896],[r,5.896],[r-.012,5.913]],0x988d85,M.METAL,20)
+    }
+    vent.pole(0,0,5.879,.038,.044,iron,M.METAL,.027,12)
+   }
   }
  }
  for(let [x,z,h]of [[2.152,-24.233,.951],[-1.109,-26.315,1.209],[1.012,-27.194,.851]]){
@@ -377,28 +386,8 @@ function bar(f,l){
   if(j%3===2||j===1||j===9)barList(q.sub(x,.545,.029*sin(j),1.0975),l)
   else spritz(q,x,.522,1.0975,j,l)
  }
- for(let i of [2.811]){
-  let p=q.sub(i,-.751)
-  p.pipe([0,.878,0],[0,1.463,0],.036,silver,M.CHROME)
-  p.pipe([-.389,1.459,0],[.389,1.459,0],.052,silver,M.CHROME)
-  for(let j=-2;j<=2;j++){
-   p.pipe([j*.156,1.451,0],[j*.156,1.451,.157],.021,brass,M.CHROME)
-   p.pole(j*.156,.149,1.447,.212,.017,j%3?walnut:alabaster,M.PLANK,.033)
-  }
- }
- const R=rng(3814)
- for(let j=0;j<17;j++){
-  // Leave the service lane between the register and the beer tower clear.
-  const x=-4.323+.499*j
-  if(x>-.682&&x<2.215)continue
-  let p=q.sub(x,.096)
-  if(!(j%4)){
-   p.pole(0,0,1.099,.111,.103,silver,M.METAL,.129)
-   if(l)for(let k=0;k<12;k++)p.ball(R.b(-.083,.083),R.b(1.212,1.263),R.b(-.071,.079),.033,k%2?0xe59422:0xc9be48,M.MATTE,.031,.039,5)
-  }
-  else if(j%4===1)for(let k=0;k<3;k++)bottle(p,-.126+k*.126,1.098,0,R,l,k)
-  else p.pole(0,0,1.098,.201,.064,bronze,M.METAL,.096)
- }
+ // Keep the handoff lane clear opposite the fifth stool.
+ garnish(q,l)
  tablet(f,1.794,-8.356,1.109,l)
 }
 
@@ -493,10 +482,7 @@ function dining(q,l){
    for(let j=0;j<6;j++)bottle(f,(j-2.5)*.244,3.019,.072,R,1,j)
   }
  }
- const entry=q.sub(0,-.599,pi)
- for(let i=0;i<4;i++)entry.box(0,3.092+i*.123,.009,7.104,.123,.192,i%2?oak:walnut,M.MAPLE)
- entry.box(0,2.855,.04,.403,.184,.087,iron,M.METAL)
- sign(entry,0,2.853,.087,.353,.116,'EXIT',0x9bffc1,'Sans',743,5,true)
+ header(q,l)
  for(let d of pendants271){
   for(let x of [-2.041,2.041]){
    if(x>0&&d>8)continue

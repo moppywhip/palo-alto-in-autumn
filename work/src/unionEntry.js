@@ -315,3 +315,37 @@ export function welcome(q,l){
   for(let i=0;i<4;i++)c.box(0,.704+i*.018,.044,.257,.017,.429,0x3c322c,M.PLANK)
  }
 }
+
+// View from the dining room. A continuous plank header over the folded
+// leaves, with the exit light above the woodwork, at the sill of the
+// centre casement. The door mechanisms themselves are on the street side.
+export function header(q,l){
+ const f=q.sub(0,-.696,pi),R=rng(271012)
+ const colors=[0x593924,0x623d28,0x543829,0x674731]
+ f.box(0,3.329,-.111,7.017,.603,.183,0x352822,M.MAPLE)
+ f.box(0,3.018,.011,6.432,.043,.085,bronze,M.METAL)
+ f.box(0,3.636,-.084,7.082,.067,.44,0x4d382c,M.MAPLE)
+ for(let k=0;k<4;k++){
+  const y=3.104+k*.148,split=k%2?1.71:-1.033
+  for(let [left,right]of [[-3.514,split-.004],[split+.003,3.514]]){
+   const w=right-left
+   f.box((left+right)*.5,y,.002,w,.14,.081,tint(colors[k],R.b(.91,1.071)),M.MAPLE)
+   if(l===2)for(let j=0;j<3;j++){
+    const x=R.b(left+.109,right-.109),yy=y+R.b(-.049,.042)
+    f.disk(x,yy,.044,R.b(.023,.058),R.b(.006,.012),0x463126,M.MAPLE,9)
+    f.disk(x-.004,yy,.045,.016,.005,0x332318,M.MAPLE,8)
+   }
+  }
+  if(l)for(let x of [-3.175,-1.914,-.638,.638,1.914,3.175]){
+   f.pipe([x,y+.011,.041],[x,y+.011,.049],.013,bronze,M.METAL,.013,6)
+  }
+ }
+ f.box(0,3.739,.037,.356,.179,.104,iron,M.METAL)
+ f.box(0,3.739,.092,.339,.163,.015,0x036139,M.GLOW)
+ sign(f,0,3.738,.103,.309,.117,'EXIT',0xeaffd6,'Sans',743,5,true)
+ if(l)for(let i of [-1,1])for(let j=0;j<2;j++){
+  let x=(.637+j*1.274)*i
+  f.pole(x,-.039,3.651,.097,.046,bronze,M.METAL,.041,10)
+  f.pole(x,-.039,3.748,.048,.036,0xffd587,M.GLOW,.051,10)
+ }
+}
