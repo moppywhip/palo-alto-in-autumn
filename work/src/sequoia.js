@@ -78,16 +78,66 @@ function sentinel(b,lod,core,rad,bark,seed){
   }
  }
 }
-export function sequoia(seed,lod,elder=false){
+// At the Village a single straight stem occupies the cut-out beside the
+// entrance. A ring of old branch collars shows below the open skirt.
+// Build the cambium and ridges together so their shadows survive a pan.
+function flutedStem(b,lod,core,rad,bark,seed){
+ const r=rng(seed+87),n=[17,57,132][lod]
+ const rings=[-.13,.018,.068,.16,.31,.496,.83,1.24,1.73,2.27,2.94,3.865,4.872,5.957,7.21,8.42,10.28,11.67,12.47,13.36,13.94,14]
+ const axis=(a,h)=>a+.026*sin(h*1.47+a*6)+.013*cos(h*.536+4*a)
+ const groove=(a,h)=>.028*sin(a*8+.053*h)+.063*sin(a*6)+.012*cos(a*23+h*.621)-.043*Math.pow(.5+.5*cos(27*a),5)
+ const skin=(a,h,y=0)=>add(core(h),circle(a,rad(h)*(1+groove(axis(a,h),h))+y,0))
+ b.space((n+1)*rings.length,n*6*(rings.length-1))
+ for(const h of rings)for(let i=0;i<=n;i++){
+  const a=TAU*i/n,A=axis(a,h)
+  const s=skin(a,h),g=normal(sub(skin(a,h+.003),skin(a,h-.003)),sub(skin(a+.004,h),skin(a-.004,h)))
+  const c=tint(bark,.954+.111*sin(A*17)+.058*cos(27*A+.32*h)+.065*sin(A*11+h*.743))
+  const j=b.vert(s,g,c,M.BARK,3*i/n+.093*(A-a),.587*h+.023*cos(a*6),clamp(.801+.097*h-.157*Math.pow(.5+.5*cos(A*27),5),.493,1))
+  if(h!==rings[0]&&i){b.idx(j-n-2,j-1,j);b.idx(j-n-2,j,j-n-1)}
+ }
+ if(!lod)return
+ for(let j=0;j<12;j++){
+  const a=TAU*j/12+r.b(-.08,.08),q=r.b(.75,1.61)
+  const p=[skin(a,-.083,r.b(.061,.292)),skin(a,.058,.034),skin(a,.25,-.019),skin(a+.027,.43*q,-.033),skin(a+.013,q,-.063)]
+  limb(b,p,[.132,.103,.086,.065,.035],tint(bark,r.b(.818,1.102)),M.BARK,lod===2?8:5,r,.08)
+ }
+ for(let i=0;i<19;i++){
+  const a=i*2.399+.802,h=r.b(1.829,5.352),R=r.b(.038,.087)
+  const P=skin(a,h+.031,r.b(.018,.121))
+  b.tube(skin(a,h,-R*1.7),P,R*1.27,R*.79,tint(bark,.737),M.BARK,8,true)
+  if(lod===2)b.tube(P,add(P,circle(a,.008,.004)),R*.618,R*.622,tint(0xaa7956,r.b(.69,1.026)),M.PLANK,8,true)
+ }
+}
+// Smoothed 3DEP outer returns at eight bearings in arcade coordinates.
+// The low western skirt spreads wide, the cut-back south face sits
+// over the footpath, and the top is rounder than a new planting.
+const station=[
+ [4.1,4.82,4.22,4.34,3.94,4.32,5.26,5.1,5.19],
+ [7.7,4.96,4.43,4.04,4.22,4.83,5.35,5.39,5.17],
+ [10.1,4.19,3.63,2.77,3.11,3.94,4.04,4.86,4.21],
+ [11.4,4.26,3.76,3.01,3.81,3.77,3.79,4.51,4.22],
+ [13.2,3.48,3.26,2.29,2.52,2.42,3.12,3.63,3.38],
+ [14.4,1.91,2.06,1.71,1.69,1.84,2.47,2.1,2.21],
+ [15.3,.35,.29,.27,.23,.21,.38,.37,.32]
+]
+function villageReach(h,a){
+ let i=1
+ while(i<station.length-1&&station[i][0]<h)i++
+ const p=station[i-1],q=station[i],u=(a/TAU%1+1)%1*8,j=Math.floor(u)
+ const sample=row=>mix(row[j%8+1],row[(j+1)%8+1],u-j)
+ return mix(sample(p),sample(q),clamp((h-p[0])/(q[0]-p[0])))
+}
+export function sequoia(seed,lod,elder=false,village=false){
  const b=new Batch(9216),r=rng(239*seed)
  const phi=r()*TAU,sway=r.b(.12,.62),W=r.b(.34,.416)
- const core=h=>circle(phi+.16*sin(.69*h),sway*h/14+.074*sin(.717*h),h)
- const radius=elder?h=>.029+1.105*Math.pow(clamp(1-Math.pow(max(h,0)/14,1.37)),.825)+.225*Math.exp(-5*max(h,0)):h=>W*(1.053-.0687*h+.618*Math.exp(-2.803*h)+.117*Math.exp(-h*.431))
+ const core=village?h=>[.294*h/14+.061*sin(.733*h),h,-.708*h/14+.068*sin(.49*h)]:h=>circle(phi+.16*sin(.69*h),sway*h/14+.074*sin(.717*h),h)
+ const radius=village?h=>.038+.497*Math.pow(clamp(1-Math.pow(max(h,0)/14,1.36)),.774)+.243*Math.exp(-4.828*max(h,0)):elder?h=>.029+1.105*Math.pow(clamp(1-Math.pow(max(h,0)/14,1.37)),.825)+.225*Math.exp(-5*max(h,0)):h=>W*(1.053-.0687*h+.618*Math.exp(-2.803*h)+.117*Math.exp(-h*.431))
  const path=[.016,.121,.298,.537,.943,1.766,2.552,3.882,5.36,7.63,9.218,11.534,13.012,13.772,14]
- const bark=elder?0x734635:r.pick([0x7c503a,0x80553e,0x77513c,0x8d5c41])
- if(elder)sentinel(b,lod,core,radius,bark,seed)
+ const bark=village?0x854d32:elder?0x734635:r.pick([0x7c503a,0x80553e,0x77513c,0x8d5c41])
+ if(village)flutedStem(b,lod,core,radius,bark,seed)
+ else if(elder)sentinel(b,lod,core,radius,bark,seed)
  else limb(b,path.map(core),path.map(radius),bark,M.BARK,[7,11,19][lod],rng(seed+14),.111)
- if(!elder&&lod){
+ if(!elder&&!village&&lod){
   // Tapered buttress flutes and the scars of shed branches.
   for(let k=0;k<13;k++){
    const s=rng(seed+k*113),a=TAU*(k+s()*.619)/13
@@ -103,27 +153,37 @@ export function sequoia(seed,lod,elder=false){
   }
  }
  let tips=[]
- const high=elder?3.751:r.b(4.262,5.391)
- const count=(elder?91:56)+round(r.b(0,14))
+ const high=village?4.273:elder?3.751:r.b(4.262,5.391)
+ const count=(village?108:elder?91:56)+round(r.b(0,14))
  for(let k=0;k<count;k++){
   const s=rng(seed*7654+137*k)
   const m=(k+.667)/count
   let y=mix(high,13.841,m)+.174*sin(m*57.891),a=phi+k*2.3999+s.b(-.209,.314)
   let split=.79+.21*cos(m*36.73+sin(11*m)+phi)
   let pitch=m*.516+s.b(-.167,.147),len=(5.99*Math.pow(1-m,.719)*s.b(.605,1.095)+.216)*mix(split,1,.546)
+  if(village){
+   // Leave space for the nodding ends of branchlets and their sprays.
+   len=max(.23,villageReach(y*1.069+.25,a)*.888-.497)*s.b(.786,1.117)
+   pitch=s.b(-.121,.053)+.196*m
+  }
   if(elder)len*=.769+.36*m+.219*sin(13*m)
   if(k%9===1||k%11===3)len*=.61
+  // At this scale the tips are about a metre inside the outer
+  // returns on each side. Carry the same sprays farther along the
+  // scaffold limbs, tapering in at the rounded top.
+  const buds=round(5+len*2.23)
+  if(village)len*=1.159+.079*Math.exp(-((y-7.44)**2)/2.074)-.302*clamp((y-11.795)/1.779)
   let sag=s.b(.051,.199),arch=s.b(.014,.11),bend=s.b(-.137,.119)
   let radius=(.032+len*.0116)*s.b(.795,1.247)
   const trunk=core(y)
   function branch(t){
    let v=len*t
    const y1=(pitch-sag*(1-t)+arch*t*t*t)*v
-   return add(trunk,circle(a+bend*t,v,max(3.703-y,y1)))
+   return add(trunk,circle(a+bend*t,v,max((village?4.281:3.703)-y,y1)))
   }
   const woody=[trunk,branch(.264),branch(.527),branch(.754),branch(1)]
   if(lod||k%2===0)limb(b,woody,[radius,radius*.731,radius*.492,radius*.293,.008],bark,M.BARK,lod===2?6:3,s,.097)
-  let n=round(5+len*2.23)
+  const n=buds
   const accent=s.b(.809,1.093)
   if(lod===0){
    // Compact at range. Keep greenery on the outer portion of the limbs.
@@ -160,6 +220,16 @@ export function sequoia(seed,lod,elder=false){
     shoot(b,p,to,w,lean+j*1.456,col,ao,j%2?21:22,lod===2)
    }
   }
+ }
+ if(village){
+  // Pruning follows the tile pitch over the rear half of the crown.
+  // Apply the same clearance to needle joints and their fallback fans.
+  const clearance=z=>4.083+clamp((-z-1.6)/4)*.694
+  for(let i=0;i<b.vi;i++)if(b.n[i*4+3]===M.PINE){
+   const j=i*5+1
+   b.v[j]=max(b.v[j],clearance(b.v[j+1]))
+  }
+  for(let i=0;i<tips.length;i+=7)for(let j of [i+1,i+4])tips[j]=max(tips[j],clearance(tips[j+1]))
  }
  if(lod===2)b.terminals=new Float32Array(tips)
  return b

@@ -1,6 +1,8 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
 import {onWall} from './villageSuitePlan.js'
+import {gotts,endPaper,screenLine} from './villageRoadsidePlan.js'
+import {roadsideCover,arcadePosts} from './villageRoadsideRoof.js'
 import {upperStore,pharmacySetup} from './villagePharmacy.js'
 import {encinaPlacement,shopReturn} from './villageEnds.js'
 import {designApproach,designWall,designScreen} from './villageDesign.js'
@@ -58,13 +60,18 @@ export function underEaves(x,z){
 }
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
 const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
-const gap=(id,i)=>clearPosts.some(([k,j])=>k===id&&i===j)
+// One continuous clay apron turns across both sides of Gott's.
+const plainLimits=(k,L)=>k===5?[ends[k][0],endPaper-L]:k===6?[62.65-gotts.hi,ends[k][1]]:ends[k]
+const gap=(id,i)=>id===5&&i>11||id===6&&i<7||clearPosts.some(([k,j])=>k===id&&i===j)
 const joint=(l,i,n)=>l*i/n
 export function villageStructure(world,insert){
  const q=village(null),g=world.nav
  serviceYards(world,insert)
  designApproach(world)
  encinaPlacement(world,insert)
+ for(const [x,z,r]of arcadePosts)g.post(q,x,z,r)
+ const t=q.sub(73.36,81.185)
+ insert(t.x,t.z,roadsideCover,0,23)
  pharmacySetup(world,insert)
  for(let k=1;k<=6;k++){
   let p=villageWalls[k],x=0,z=0
@@ -121,7 +128,7 @@ function clayCap(q,L,R,z,y,s,h,l,weather=0){
  if(l===2)for(let k=.362;k<s;k+=.374)q.box((L+R)/2,y+h*k/s+.014,z-k,R-L,.047,.038,tint(clay,.717),M.TILE,31)
 }
 function covered(b,k,l){
- const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=ends[k],w=L+left+right,u=(L+right-left)*.5
+ const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
  const r=rng(x*211+z),y=t+extra[k],s=d+.315,h=y-.293
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
@@ -156,7 +163,7 @@ function covered(b,k,l){
   const nn=2*N
   for(let j=0;j<=nn;j++){
    let p=L*j/nn
-   if(p>L+right)continue
+   if(p>L+right||p< -left)continue
    q.beam([p,y-.176,s+.037],[p,y-.176+(s+.415)*H/S,-.415],.221,j%2?.126:.205,beam,M.PLANK)
    if(l===2){
     q.box(p,y-.193,s+.046,j%2?.127:.206,.142,.016,0x776352,M.PLANK)
@@ -243,7 +250,7 @@ function mainRoof(b,k,l){
  if(k===6)return marketHall(b,l)
  const q=village(b),p=villageWalls[k],v=villagePolygon(p)
  const H=[0,3.221,3.311,3.241,3.628,3.382,4.693][k]
- b.poly([v],H,0xa9947e,M.ROOF)
+ b.poly([k===2?villagePolygon([...p.slice(0,2),...screenLine,...p.slice(4)]):v],H,0xa9947e,M.ROOF)
  for(let i=0;i<p.length/2;i++){
   const e=edge(p,i),f=q.sub(e.cx,e.cz,e.a)
   const storefront=[null,[0],[0,1,2,6,7,8],[0],[0,1,9],[0,1,4,5],[]][k].includes(i)
@@ -251,12 +258,15 @@ function mainRoof(b,k,l){
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
    let last=0
-   for(const {a,b} of [...onWall(k,i),{a:e.w,b:e.w}]){
+   const start=k===2&&i===1?gotts.hi-62.65:0
+   const end=k===2&&i===0?endPaper:e.w
+   for(const {a,b} of [...onWall(k,i),{a:end,b:end}]){
     if(a-last>.0001)f.front((last+a-e.w)/2,(H+.132)*.5,-3.975,a-last,H-.132,0x75604f,M.PLANK)
     last=b
    }
-   f.front(0,H-.259,-.145,e.w,.518,0x755b42,M.PLANK)
-   f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
+   const mid=(start+end-e.w)/2
+   f.front(mid,H-.259,-.145,end-start,.518,0x755b42,M.PLANK)
+   f.box(mid,.196,-1.9,end-start,.127,4.055,tan,M.PLANK)
   }else if(k===1&&i===11)designWall(f,e.w,l)
   else if(k===1&&i===1||k===3&&(i===1||i===9))shopReturn(f,100*k+i,e.w,l)
   else serviceWall(f,k,i,e.w,H,l)
@@ -291,13 +301,11 @@ function mainRoof(b,k,l){
   ridge(q,37.29,57.014,-27.86,-9.57,5.996,6.974,l)
  }else if(k===2){
   returnPitch(q,48.1,126.88,23.613,4.178,28.21,3.188)
-  returnPitch(q,62.16,125.802,77.946,4.01,73.42,3.211)
+  returnPitch(q,89.9,125.802,77.946,4.01,73.42,3.211)
   yard(q,89.08,35.31,74.34,14.5,3.301,l)
-  yard(q,95.49,63.54,60.131,17.62,3.282,l)
+  yard(q,95.49,62.051,60.131,14.34,3.282,l)
   clerestory(q,77.48,117.18,54.039,68.39,3.265,4.72,l,24)
   yard(q,97.313,61.337,40.22,15.33,4.692,l)
-  clerestory(q,61.6,86.18,64.68,78.83,3.261,4.528,l,13)
-  ridge(q,60.81,86.65,64.11,79.333,4.518,5.256,l)
   courtRoof(q,l)
  }else if(k===3){
   returnPitch(q,117.158,222.11,-11.559,3.973,-16.519,3.205)

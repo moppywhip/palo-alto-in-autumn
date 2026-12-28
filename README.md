@@ -55,6 +55,8 @@ To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try
 
 Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lobby into either auditorium. When the seat prompt appears, press **Q** to sit down for one of two original silent shorts. Press **Q** again or walk to return to the aisle. On the same block, walk in through the doors of **Evvia** or follow the passage at **The Patio** to the two open-air courts. On University, look for **Steam** and **Oklava** near the corner with Emerson.
 
+From the **Town & Country** lantern, walk between the palms and follow the brick crossing to **Gott’s Roadside**. Pass under the wooden gate, walk between the picnic tables and go around the right side of the redwood. The double doors lead to the bar, the order counter and the red EAT sign.
+
 At Town & Country, enter **Sur La Table** and follow the middle aisle to the glass-walled kitchen. You can watch the cooks whisk eggs and roll pasta. In **Paper Source**, look for the low teal postcard rack on your left just past the seasonal display. The six designs include the Paly tower and El Palo Alto. You can also browse **Books Inc.** and **Kohler**, or visit **CorePower** and **Lagree**. The studios have working mirrors on High and Cinema.
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
@@ -120,6 +122,8 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
 | `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
+| `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
+| `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |

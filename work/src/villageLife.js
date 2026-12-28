@@ -31,7 +31,6 @@ const cafes=[
  ['poke',0,[36.974],[36.623]],
  ['cookie',0,[],[72.636]],
  ['juice',9,[],[2.239]],
- ['gotts',6,[3.68,5.96,8.02,12.26,14.35,22.97,25.48],[6.153,10.301,14.466,22.841,26.953]],
  ['huhu',6,[],[51.941]],
  ['penny',13,[2.73,4.84],[2.109,6.179]],
  ['boba',13,[],[10.536,14.841]],
@@ -59,7 +58,7 @@ for(let [style,k,A,B] of cafes){
   if(!available(q,.887))continue
   let i=tables.length,seats=[]
   for(let a of [0,1]){
-   let seat=chairAt(q,a,i),person=guest()<(['douce','peet','gotts','howie'].includes(style)?.765:.492)
+   let seat=chairAt(q,a,i),person=guest()<(['douce','peet','howie'].includes(style)?.765:.492)
    seats.push({seat,model:person?guest.pick(diners):0})
   }
   tables.push({q,style,i,seats,k})
@@ -78,7 +77,7 @@ for(let [k,u,label,a] of [
  [4,9.521,'Tacos',-.642],[14,43.357,'Tapas',.848],[17,12.623,'Sushi',-.736]
 ])accessory(k,u,.529,'menu:'+label,a,.392)
 for(let v of units){
- if(!v.text||v.d<2.94)continue
+ if(!v.text||v.d<2.94||v.scene==='gotts')continue
  for(let j of [-1,1]){
   let t=v.at+j*(v.w/2-guest.b(.387,.824))
   if(t<.57||t>runs[v.run][3]-.55)continue
@@ -93,6 +92,7 @@ for(let j of [0,3,5,6,7,8,9,12,13,14,17]){
  let [,,,L,d,,,,,N]=runs[j]
  for(let i=2;i<N;i+=6){
   const t=L*i/N+.794
+  if(j===6&&t<27.25)continue
   accessory(j,t,d-.409,'bin',0,.361)
  }
 }
@@ -139,7 +139,7 @@ function cup(q,x,z,c,l){
 }
 function terrace(b,t,l){
  const {q,style,i,seats}=t,f=new Frame(b,q.x,q.z,q.a,q.y)
- const french=style==='douce',americana=style==='gotts'||style==='howie',peet=style==='peet'
+ const french=style==='douce',americana=style==='howie',peet=style==='peet'
  const c=french?linen:americana?0x945133:peet?0x886344:style==='wild'?0xaf915e:0x8d7b6c
  f.pole(0,0,.006,.046,.285,iron,M.METAL,.18,9)
  f.pole(0,0,.052,.657,.041,iron,M.METAL,.044,8)

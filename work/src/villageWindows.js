@@ -11,6 +11,7 @@ import {bookBeam,booksFront} from './villageBooks.js'
 import {coreType,clubType} from './studioPrint.js'
 import {yogaFront} from './villageYoga.js'
 import {lagreeFront} from './villageLagree.js'
+import {roadsideFront} from './villageRoadside.js'
 import {chaseFront,bankMark} from './villageBank.js'
 import {kohlerFront} from './villageBath.js'
 import {surFront} from './villageKitchen.js'
@@ -164,6 +165,10 @@ function display(f,v,a,b,l){
 function shop(b,v,l){
  const {q,w,trim,entry:t,scene,unit}=v
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
+ if(scene==='gotts'){
+  roadsideFront(b,l)
+  return arrangeGoods(f,v,l)
+ }
  // A low strip hides the joint between the two roof heights, and the top
  // of the frames sits inside it. Larger timber posts separate lease lines.
  f.box(0,2.67,-.061,w-.009,.522,.346,trim,M.PLANK,15)
@@ -197,7 +202,7 @@ function shop(b,v,l){
  else{
   let x=t*w,wide=w>6.82||scene==='boba'
   let door=wide?1.869:1.067,r=door/2+.097
-  let inset=scene==='gotts'||scene==='douce'||scene==='books'?.426:wide?.308:.228
+  let inset=scene==='douce'||scene==='books'?.426:wide?.308:.228
   display(f,v,-w*.5+.092,x-r,l)
   display(f,v,x+r,w*.5-.092,l)
   for(let s of [-1,1]){
@@ -227,7 +232,15 @@ function shop(b,v,l){
 }
 export function villageWindows(world,insert){
  for(let v of units){
-  insert(v.q.x,v.q.z,shop,v,v.w*.5+4)
+  // Both returns of suite 65 are drawn and furnished as one room.
+  if(v.scene==='gotts'){
+   if(v.run===5)continue
+   insert(v.q.x,v.q.z,shop,v,25)
+   for(let i=-3;i<=2;i++){
+    let [x,,z]=v.q.p(4.227*i,0,-5.863)
+    world.light.add(x,z,4.426,.517)
+   }
+  }else insert(v.q.x,v.q.z,shop,v,v.w*.5+4)
   if(!v.text||v.scene==='forthcoming')continue
   let [x,,z]=v.q.p(0,0,-.886)
   world.light.add(x,z,min(6,v.w*.451+1.43),.645)

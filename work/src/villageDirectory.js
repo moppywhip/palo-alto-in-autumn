@@ -2,6 +2,7 @@
 // The public suite number and doorway are independent of the lease outline.
 // Corners can have display windows on a second elevation.
 import {village} from './villagePlan.js'
+import {gotts} from './villageRoadsidePlan.js'
 import {runs} from './villageRoofs.js'
 // end position, lettering, business, framing, paint, sign, type, spacing, entry
 export const units=[]
@@ -11,7 +12,7 @@ function row(run,first,A,reverse=false){
  for(let [end,text,scene,trim,field,ink,face,sp,entry,unit] of A){
   const t=(start+end)*.5-first
   let at=reverse?L-t:t
-  const q=village(null).sub(x,z,a).sub(at,0)
+  const q=village(null).sub(x,z,a).sub(at,scene==='gotts'&&run===6?-gotts.setback:0)
   const sign=text.split('|')
   units.push({run,scene,q,text:sign[0],sub:sign[1],at,w:end-start,d,trim,field,ink,face,sp,entry,unit})
   start=end
@@ -64,7 +65,7 @@ row(5,0,[
  [runs[5][3],'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,null]
 ])
 row(6,62.65,[
- [89.9,'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,.197],
+ [89.9,'GOTT’S|ROADSIDE','gotts',white,white,red,'H',3,gotts.offset/(gotts.hi-gotts.lo)],
  [99.1,'CHASE','bank',0x53616a,blue,white,'S',7,0],
  [111.9,'BOOKS INC.|THE WEST’S OLDEST INDEPENDENT BOOKSELLER','books',0x285249,teal,white,'B',-1,.045],
  [116.2,'MAMAHUHU','huhu',0x396649,0xffcb45,0xa23727,'H',1,.23],

@@ -3,6 +3,7 @@
 import {village,arcadeGrade,villageWalls,villagePolygon} from './villagePlan.js'
 import {Frame,edge} from './mesh.js'
 import {swing} from './doors.js'
+import {gotts,screenLine,bend,join,flank,face,middle,leftLimit} from './villageRoadsidePlan.js'
 
 export const showFloor=arcadeGrade+.012
 export const greenRow={
@@ -271,7 +272,7 @@ export const paperSource={
   ['consult',-2.919,-19.965,1.124,.59],['consult',1.707,-19.945,1.184,.587]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource]
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse
@@ -289,7 +290,7 @@ const doorways=new Map()
 for(const s of suites){
  const k=s.building,i=frontage(s),e=edge(villageWalls[k],i)
  const {a,b}=onWall(k,i).find(q=>q.s===s)
- doorways.set(s,village(null,showFloor).sub(e.x,e.z,e.a).sub((a+b)/2,0))
+ doorways.set(s,village(null,showFloor).sub(e.x,e.z,e.a).sub((a+b)/2,-(s.setback||0)))
 }
 export function suiteFront(b,s){
  const f=doorways.get(s)
@@ -314,7 +315,7 @@ function perimeter(s,mid){
 }
 export function suiteGrid(s){
  const f=doorways.get(s),{x,z}=f.sub(s.offset,1.499)
- const [_,l=0,r=0]=s.step||[],left=Math.max(0,l),right=Math.max(0,r)
+ const [_,l=0,r=0]=s.step||[],left=s===gotts?s.lo-bend:Math.max(0,l),right=Math.max(0,r)
  const h=(s.hi-s.lo+left+right)*.5,mid=f.sub((right-left)/2,(1.499-s.depth)/2)
  const size=(d,v)=>Math.ceil((Math.abs(d)*h+Math.abs(v)*(s.depth+1.499)/2)*8)+4
  const u=size(f.u,f.v),v=size(f.v,f.u)
@@ -326,6 +327,7 @@ export function withinSuite(s,x,z){
  const t=u*f.v-v*f.u
  if(t<=0||t>=s.depth)return false
  const along=u*f.u+v*f.v,a=(s.hi-s.lo)/2
+ if(s===gotts)return along+middle>leftLimit(face-t)&&along<a
  if(s.step&&t>=s.step[0])return along> -a-s.step[1]&&along<a+s.step[2]
  return Math.abs(along)<a
 }
@@ -333,18 +335,27 @@ export function shopWalls(g,k){
  const outline=villageWalls[k],p=[]
  for(let i=0;i<outline.length/2;i++){
   const e=edge(outline,i),q=new Frame(null,e.x,e.z,e.a)
-  p.push(e.x,e.z)
+  if(k!==2||i!==1)p.push(e.x,e.z)
   // Leave a slim partition between adjoining suites. Coincident return
   // edges would cancel in a point-in-polygon test.
   for(const {s,a,b} of onWall(k,i)){
-   for(const [u,t] of perimeter(s,(a+b)/2)){
+   if(s===gotts){
+    // One room crosses the old corner. Walk from the last reveal at
+    // Paper Source to its rear wall and return at the side of Chase.
+    p.push(...screenLine)
+    const side=village(null)
+    const q=side.sub(bend,flank(bend),Math.atan2(face-flank(bend),join-bend))
+    const length=Math.hypot(face-flank(bend),join-bend)
+    g.rect(q,length/2,-.051,length+.086,.195,.052)
+   }else for(const [u,t] of perimeter(s,(a+b)/2)){
     const [x,,z]=q.p(u,0,t)
     p.push(x,z)
    }
    const f=doorways.get(s),r=s.opening/2,h=(b-a)/2
    for(const side of [-1,1]){
     const edge=s.offset+side*r
-    g.rect(f,(side*h+edge)*.5,-.092,h-side*edge,.318,.033)
+    const stop=s===gotts&&side<0?join-middle:side*h
+    g.rect(f,(stop+edge)*.5,-.092,Math.abs(stop-edge),.318,.033)
     g.rect(f,edge,-s.recess*.5,.14,s.recess+.054,.045)
    }
    swing(f.sub(s.offset,-s.recess),0,g,s.opening,0,0,0,s.hinge)

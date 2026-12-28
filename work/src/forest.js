@@ -9,7 +9,7 @@ export {plant,treeHue}
 export function sprout(typ,variant,lod){
  if(variant>=firstMeasured)return avenueTree(variant,lod)
  const seed=11027+variant*219+typ*7
- return typ===4?sequoia(seed,lod,variant===3):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
+ return typ===4?sequoia(seed,lod,variant===3,variant===4):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
 }
 export class Grove{
  constructor(view,trees,nav){

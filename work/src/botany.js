@@ -62,6 +62,9 @@ export function plant(t,y){
  // The near measured meshes are already in metres. Retain actual height
  // and span in the instance for visibility tests and the far atlas.
  if(t[10])return [x,z,kind,t[10],0,h/14,r/6,treeHue(t),d,sw,0,0,1,avenueRoot(t,y),0,0,0,0]
+ // A fitted crown in a roof opening needs a fixed azimuth and
+ // no second change to its trunk width after growth.
+ if(t[11])return [x,z,kind,t[11].variant,t[11].angle,h/14,r/6,0x405240,d,sw,0,0,1,(y??.278)-.041,0,0,0,0]
  const elder=kind===4&&x===-181.24&&z===-687.64
  if(elder)variant=3
  if(kind===7)variant=t[9]?.startsWith('Phoenix')?2:t[9]?.startsWith('Trachycarpus')?1:0

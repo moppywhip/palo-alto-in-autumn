@@ -163,7 +163,7 @@ struct City{
      t.count<22?float4{}:float4{[t[18] floatValue],[t[19] floatValue],[t[20] floatValue],[t[21] floatValue]},
      t.count<26?float4{}:float4{[t[22] floatValue],[t[23] floatValue],[t[24] floatValue],[t[25] floatValue]}});
   }
-  for(int k=0;k<=18;k++)for(int j=0;j<(k==0?6:k==4?4:3);j++)treeKeys.emplace_back(k,j);
+  for(int k=0;k<=18;k++)for(int j=0;j<(k==0?6:k==4?5:3);j++)treeKeys.emplace_back(k,j);
   for(const auto& t:trees)if(t.v>=Tree::measured){
    int i=t.v-Tree::measured;
    if(i>=128||(t.kind!=0&&t.kind!=5)||t.w<=0.f||t.h<=0.f)throw std::runtime_error("Invalid registered tree");

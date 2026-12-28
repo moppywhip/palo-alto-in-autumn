@@ -3,6 +3,7 @@
 import {pi,sin,cos,rng,round,tint,M} from './palette.js'
 import {Frame} from './mesh.js'
 import {village,arcadeGrade,valleySide} from './villagePlan.js'
+import {picnic,picnicGuests} from './villageRoadsidePatio.js'
 import {fieldstone} from './villageLots.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush,tuft,greens,pots} from './garden.js'
@@ -67,11 +68,8 @@ function beacon(q,l){
 // Two layers of late-season perennials, with drifts of color and a
 // dense band of ground cover around the stacked-stone retaining walls.
 const beds=[
- [44.968,111.261,1.114,4.771,1.823,.21,0],[46.967,114.402,.428,4.636,1.448,.17,1],
- [52.649,113.845,-.097,4.761,2.066,.182,1],[48.992,116.978,.489,3.85,1.571,.21,1],
- [64.583,94.082,-1.303,5.462,1.092,.519,1],[60.297,97.504,.097,5.701,1.134,.417,1],
- [55.032,95.347,.788,5.207,.981,.467,1],[53.832,90.922,-.931,3.796,1.258,.398,0],
- [58.116,86.03,-.638,4.54,1.561,.192,0],[60.194,85.315,1.111,2.16,1.002,.297,0],
+ [44.483,110.978,1.114,4.094,1.514,.21,0],[48.342,113.624,.428,4.793,1.933,.17,1],
+ [54.684,115.54,.376,4.391,2.066,.182,1],[49.913,117.07,.456,4.136,1.672,.21,1],
  [41.637,56.686,1.138,9.977,.976,.497,1],[45.734,64.778,1.121,6.672,.898,.338,1]
 ]
 function border(f,w,d,h,bright,l){
@@ -123,11 +121,6 @@ function canopy(f,w,h,yellow,l){
   }
  }
 }
-const picnic=[
- // Centroids and rotation of the four square parasols off Los Trancos.
- [57.742,89.442,-.741,3.664],[62.059,91.044,.357,3.503],
- [56.607,92.856,.626,3.586],[60.472,95.215,.231,3.071]
-]
 const yellow=[[38.93,5.767,3.127],[42.208,5.592,3.142]]
 const pergola=[[24.269,5.936],[26.67,6.242],[29.169,6.231],[31.692,6.301],[34.156,5.999]]
 const pizza=(b)=>village(b,arcadeGrade).sub(valleySide.x,valleySide.z,valleySide.a)
@@ -141,7 +134,6 @@ function service(q,style){
  }
  dinners.push({q,style,seats})
 }
-for(let [x,z,a]of picnic)service(village(null,arcadeGrade).sub(x,z,a),1)
 for(let [x,z]of yellow)service(pizza(null).sub(x,z),2)
 for(let [x,z]of pergola)service(pizza(null).sub(x,z),0)
 
@@ -149,7 +141,7 @@ for(let [x,z]of pergola)service(pizza(null).sub(x,z),0)
 function table(b,{q,seats,style},l){
  const f=new Frame(b,q.x,q.z,q.a,q.y)
  if(style){
-  const C=style===2?melon:iron
+  const C=melon
   for(let side of [-1,1])for(let j of [-1,1]){
    const x=side*.689
    f.beam([x,.061,.426*j],[x,.727,.287*j],.073,.061,C,M.METAL)
@@ -239,7 +231,6 @@ function corner(b,id,l){
  const shop=pizza(b)
  shelter(shop,l)
  for(let [x,z,w]of yellow)canopy(shop.sub(x,z),w,2.497,true,l)
- for(let [x,z,a,w]of picnic)canopy(f.sub(x,z,a,arcadeGrade),w,2.476,false,l)
  if(!l)return
  // Narrow stone slabs staggered across the first two court expansions.
  for(let j=0;j<7;j++){
@@ -248,14 +239,12 @@ function corner(b,id,l){
    shop.flat(x,.005,z,.819,.541,tint(0xa89583,.916+.077*sin(i*13+23*j)),M.AGGREGATE)
   }
  }
- const letters=f.sub(62.551,87.336)
- letters.box(0,2.539,0,4.21,.541,.119,iron,M.METAL)
- sign(letters,0,2.531,.064,3.989,.274,'GOTT’S ROADSIDE',cream,'Sans',820,10,true,true)
 }
 export function roadside(world,insert){
  const f=village(null),q=f.sub(...pylon),nav=world.nav,p=pizza(null)
  const v=f.sub(50.271,86.32)
  insert(v.x,v.z,corner,0,39)
+ picnic(world,insert,canopy)
  nav.rect(q,0,0,2.511,1.17,.064)
  for(let [x,z,a,w,d]of beds)nav.rect(f.sub(x,z,a),0,0,w,d,.04)
  for(let z of [4.047,8.009])for(let x of [23.677,27.991,32.711,35.037])nav.post(p,x,z,.181)
@@ -266,5 +255,6 @@ export function roadside(world,insert){
  }
 }
 export function roadsideGuests(dine){
+ picnicGuests(dine)
  for(let t of dinners)for(let {seat,model}of t.seats)if(model)dine(seat,model)
 }

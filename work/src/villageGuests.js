@@ -1,11 +1,13 @@
 // Coordinates in the same frame as the displays. Each row gives x,z,
 // facing, pose, outfit, height scale, optional color and a flag for
 // places already blocked off for a desk or machine, and height of the pad.
+import {sitters} from './villageRoadsidePlan.js'
 import {lesson} from './cooking.js'
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
-import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling} from './pose.js'
-const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling]
+import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
+const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
 export const townspeople={
+ 'GOTT’S':sitters,
  'PAPER SOURCE':[
   [-5.509,-4.932,-3.075,0,48,.986],
   [4.794,-3.132,-2.999,2,31,1.037,0x477166],

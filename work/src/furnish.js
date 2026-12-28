@@ -9,6 +9,7 @@ import {pots,bush,tuft,blooms,greens} from './garden.js'
 import {protectedSite} from './junctions.js'
 import {railZone,platformGrade} from './track.js'
 import {passageAt} from './under.js'
+import {patio} from './villagePlan.js'
 const black=0x26322d,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,silver=0xbabcc0,paint=0x0d4c40
 const letters=0xfffae9
 function hydrant(f,l,variant){
@@ -355,6 +356,12 @@ export function furniturePlan(world,insert){
    seen.add(key)
    let q=adjacent(x,z)
    let a=q?q.a:0
+   // Turn the rack beside Gott's along the outside of the bench.
+   // Without a named road to snap to it crosses both seats.
+   if(type==='bicycle_parking'&&x===-443.3&&z===677.1){
+    reserve(type,patio(null).sub(4.766,-5.312,pi/2),43)
+    continue
+   }
    if(type==='bench'&&x===-174.5&&z===-658.7){x=-173.98;a=1.682-pi}
    if(type==='bus_stop')a+=pi/2
    let angle=type==='bench'?a+pi:a,k=abs(round(x*18+z*8))

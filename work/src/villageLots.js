@@ -4,7 +4,7 @@
 import {ribbon} from './pathPaving.js'
 import {inset} from './macArthurPaving.js'
 import {Frame,edge} from './mesh.js'
-import {village,villageAprons,villageLocal,villagePos,lotGrade} from './villagePlan.js'
+import {village,villageAprons,villageLocal,villagePos,lotGrade,rampEdge,patioPoint} from './villagePlan.js'
 import {parkingBay} from './parking.js'
 import {paint,specs} from './motors.js'
 import {M,pi,cos,sin,hypot,rng,abs,ceil,round,max,min,tint} from './palette.js'
@@ -124,12 +124,14 @@ export function villageLots(world,insert){
  const put=(obj,fn,opts,r=4)=>insert(obj.x,obj.z,fn,[obj.x,obj.z,obj.a,...opts],r)
  for(let p of villageAprons)for(let i=0;i<p.length/2;i++){
   const e=edge(p,i),c=q.sub(e.cx,e.cz,e.a)
-  put(c,apronEdge,[e.w,e.w>39&&e.cz< -17],e.w*.51)
+  if(rampEdge(e))continue
+  const red=p===villageAprons[1]&&e.x<56&&e.cz>93
+  put(c,apronEdge,[e.w,red||e.w>39&&e.cz< -17],e.w*.51)
  }
  for(let [x,z,a,street,twin] of [
   [18.96,-.156,0,'El Palo Alto Ave',1],[103.877,-.781,0,'Encina Drive',1],[116.939,-3.219,pi/2,'El Palo Alto Ave',1],
   [129.97,14.341,pi/2,'Coastal Oak Ave',1],[166.6,14.2,pi/2,'El Palo Alto Ave',1],[222.85,12.219,0,'Hummingbird Way',1],
-  [34,22.94,1.14,'Valley Way',1],[38.835,49.434,1.14],[55.667,86.975,-.31],[46.444,110.135,0,'Los Trancos Ln',1],
+  [34,22.94,1.14,'Valley Way',1],[38.835,49.434,1.14],[...patioPoint(-4.673,4.201),.413],[46.444,110.135,0,'Los Trancos Ln',1],
   [91.42,86.48,0],[131.13,85.34,pi/2,'Coastal Oak Ave',1],[168.44,84,pi,'Los Trancos Ln',1],
   [194,85.17,0],[226.4,85.31,0],[252.11,66.05,0,'Hummingbird Way',1],[249.71,94.427,pi,'Hummingbird Way',0],
   [149.37,23.67,pi/2],[150.04,57.11,pi/2],[136.08,108.77,0],[89.06,99.77,0],
@@ -248,4 +250,3 @@ export function villageLots(world,insert){
  }
  world.village={placed,cars}
 }
-
