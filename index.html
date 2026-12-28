@@ -17,7 +17,7 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css">
+<link rel="stylesheet" href="autumn.css?v=60fps">
 <script src="walk.js" defer></script>
 </head>
 <body>
@@ -50,7 +50,7 @@
   <p>Walk University Avenue, bike to Paly, or wander the banks of San Francisquito Creek.</p>
   <div class="actions">
    <a class="download" id="save" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip"><svg><use href="#down"/></svg>Download for Mac</a>
-   <a class="watch" href="autumn.mp4" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
+   <a class="watch" href="autumn.mp4?v=60fps" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
   </div>
   <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> 1.2 GB</p>
  </div>
@@ -70,8 +70,8 @@
 </div>
 <dialog id="film" aria-label="Game trailer">
  <button aria-label="Close trailer" class="close circle"><svg><use href="#cross"/></svg></button>
- <video controls playsinline preload="none" aria-label="Palo Alto in Autumn, one minute of in-game footage with music and ambient sounds" poster="avenue.jpg" src="autumn.mp4"><track label="English" kind="captions" srclang="en" src="sounds.vtt"></video>
- <p><span>Captured in the Mac game</span><a href="autumn.mp4" download="Palo Alto in Autumn.mp4"><svg><use href="#down"/></svg>Save trailer</a></p>
+ <video controls playsinline preload="none" aria-label="Palo Alto in Autumn, one minute of in-game footage with music and ambient sounds" poster="avenue.jpg" src="autumn.mp4?v=60fps"><track label="English" kind="captions" srclang="en" src="sounds.vtt"></video>
+ <p><span>Captured in the Mac game <span aria-hidden="true">·</span> 60 fps</span><a href="autumn.mp4?v=60fps" download="Palo Alto in Autumn.mp4"><svg><use href="#down"/></svg>Save trailer</a></p>
 </dialog>
 <dialog id="help" class="paper" aria-labelledby="helpTitle">
  <button class="close circle" aria-label="Close guide"><svg><use href="#cross"/></svg></button>

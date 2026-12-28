@@ -69,7 +69,10 @@ dialog[open]{animation:reveal .23s ease-out}
 @keyframes reveal{from{opacity:.05;transform:translateY(8px)}}
 .close{position:absolute}
 #film{width:min(92vw,158vh,1800px);max-width:none;margin:auto}
-#film::backdrop{background:#0f0806f0}
+body:has(#film[open]) .breeze img{animation-play-state:paused}
+#film[open]{animation:cinema .17s ease-out}
+@keyframes cinema{from{opacity:0}}
+#film::backdrop{background:#0f0806f0;backdrop-filter:none;-webkit-backdrop-filter:none}
 #film .close{right:0;bottom:calc(100% + 14px)}
 video{width:100%;height:auto;aspect-ratio:2;display:block;object-fit:contain;background:black;outline-offset:4px}
 #film p{font-size:14px;margin-top:15px;gap:16px}
