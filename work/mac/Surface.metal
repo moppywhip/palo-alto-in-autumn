@@ -282,10 +282,27 @@ inline void castConcrete(float3 p,thread float3 &base,thread float3 &n){
  float d=(.5f-abs(e))*.286f;
  float joint=1.f-smoothstep(.0001f,.0049f+fw*.53f,d);
  float rise=(1.f-smoothstep(.002f,.018f+fw,d))*sign(e);
- float pore=smoothstep(.338f,.487f,chip)*(.13f+abs(rise)*.289f);
- base*=1.f+.039f*(hash(float2(.471f,floor(y/.286f)))-.5f)+.049f*(noise(q*4.f)-.5f)
-       +detail*(grain*.143f+grit*.068f+chip*.061f-.146f*joint-pore);
- n=normalize(n+detail*(side*(.136f*chip)+float3(0,.188f*grain+rise*(.207f+chip*.253f),0)));
+ // Whitewash flakes first along the lower arris of the beam over
+ // the menu rail, then in small patches across the form joints.
+ float fleck=noise(q*float2(36.7f,82.f))-.5f;
+ float streak=noise(q*float2(2.31f,26.17f))-.5f;
+ float edge=1.f-smoothstep(.012f,.118f,abs(q.y-2.91f));
+ float line=1.f-smoothstep(.001f,.043f+fw,d);
+ float wear=.29f+.71f*noise(float2(q.x*1.9f,floor(y/.286f)));
+ float exposure=(.077f+.11f*grit+.238f*line*wear+.48f*edge)
+               *(.946f+.768f*streak+.246f*fleck);
+ float pores=smoothstep(.313f,.467f,chip+.286f*fleck)*(.31f+abs(rise)*.273f);
+ float stone=smoothstep(.271f,.535f,exposure+.353f*fleck+.457f*grain+.211f*grit);
+ float spall=stone*(.53f+.33f*chip+.11f*fleck);
+ float scatter=1.f-smoothstep(.019f,.097f,fw);
+ float grainFade=1.f-smoothstep(.001f,.018f,fw);
+ float value=1.f+.044f*(hash(float2(.471f,floor(y/.286f)))-.5f)+.054f*(noise(q*4.f)-.5f)
+       +scatter*(.074f*streak+.072f*grit-.105f*joint-.032f*line)
+       +detail*(grain*.141f+chip*.07f-grainFade*pores);
+ base*=value;
+ base*=1.f-float3(.73f,.76f,.82f)*mix(.264f*exposure,spall,detail);
+ n=normalize(n+detail*(side*(.113f*chip+spall*fleck)+
+     float3(0,.178f*grain+rise*(.239f+chip*.246f)+spall*grit,0)));
 }
 
 // Short, staggered oak strips laid across the dining room. Use metre

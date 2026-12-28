@@ -68,6 +68,7 @@ for(let r of data.b){
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
   const shells=id===59643?new Map([
+   [0x374d00,{count:2*16,low:1.235,high:1.339}], // open glass of wrapped picks
    [0x0d4d00,{count:l===2?40*12*6*2:0,low:3.02,high:3.94}], // filament bulbs
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers

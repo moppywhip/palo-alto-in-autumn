@@ -81,6 +81,7 @@ static void load(){
   read(p,vi);read(c,vi);read(n,vi);read(ix,ii);
   for(size_t i=0;i<ii;i+=3){
    int k=ix[i];int m=static_cast<uint8_t>(n[k].m);
+   if(m==145)continue; // Sky transmission through opal glass is evaluated per frame.
    bool lit=m==20||m==22||m==73||m==81;
    if(!lit&&((m>=99&&m<=126)||(m>=21&&m<=35)||(m>=39&&m<=43)||m==45||m==46||m==48||m==49||m==16||(m>=50&&m<=78)))continue;
    if(std::abs(p[k].s)>2048&&p[k].t>2048)continue;

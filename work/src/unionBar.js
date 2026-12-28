@@ -5,7 +5,7 @@ import {pic,textFit,sign} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
 import {trough,leaf,trail} from './unionCraft.js'
 import {cellar,wrapPaper} from './unionCellar.js'
-import {lathe} from './tableware.js'
+import {lathe,surface} from './tableware.js'
 
 const walnut=0x71452a,oak=0x956242,edge=0xbb8d5c,copper=0xc47e4f,ebony=0x201e1c,glass=0x547c11
 // Original diagram of a game seen from the upper sideline for the bar TVs.
@@ -304,10 +304,10 @@ export function cooler(f,l){
  stem.pole(0,0,.965,.266,.066,0x657573,M.GLAZE,.043,12)
  const R=rng(87361)
  if(l)for(let k=0;k<9;k++){
-  const x=R.b(-.374,.372),y=R.b(1.559,2.192),z=R.b(-.239,.178)
+  const x=R.b(-.428,.412),y=R.b(1.654,2.224),z=R.b(-.239,.178)
   stem.pipe([.005,1.17,0],[x,y,z],.005,0x857339,M.MATTE,.0021,5)
-  for(let j=1;j<=9;j++){
-   const t=.511+j*.054,a=R.b(0,TAU),h=1.16+(y-1.16)*t
+  for(let j=1;j<=14;j++){
+   const t=.526+j*.034,a=R.b(0,TAU),h=1.16+(y-1.16)*t
    const u=R.b(.023,.083)*cos(a),v=R.b(.018,.061)*sin(a)
    const X=x*t+u,Z=z*t+v
    stem.pipe([x*t,h,z*t],[X,h+.037,Z],.002,0x918135,M.MATTE,.0011,4,false)
@@ -315,7 +315,7 @@ export function cooler(f,l){
    if(l===2){
     for(let i=0;i<4;i++){
      const A=i*TAU*.25
-     m.ball(.011*cos(A),.004*sin(2*A),.011*sin(A),.0093,i%3?0xffce18:0xffe249,M.FABRIC,.017,.009,4)
+     m.ball(.014*cos(A),.004*sin(2*A),.014*sin(A),.0136,i%3?0xffd032:0xffe675,M.FABRIC,.018,.012,4)
     }
     m.ball(u*.09,.004,v*.09,.008,0xe19417,M.FABRIC,.009,.008,4)
    }else m.ball(0,0,0,.014,0xffd522,M.FABRIC,.016,.017,5)
@@ -444,16 +444,37 @@ function millwork(f,l,R){
  }
 }
 function carving(p,l){
- // Horse head above the till, in carved walnut.
- p.box(0,0,0,.18,.228,.084,walnut,M.MAPLE)
- p.pipe([0,-.024,.041],[0,.117,.203],.091,oak,M.PLANK,.068,10)
- p.ball(0,.102,.218,.083,oak,M.PLANK,.081,.097,11)
- p.pipe([0,.104,.23],[0,-.007,.357],.066,oak,M.PLANK,.043,11)
- p.ball(0,-.007,.357,.052,walnut,M.PLANK,.054,.053,11)
+ // The walnut head sits directly on the white pier. Each section
+ // narrows from the cheekbone to the bridge of the nose.
+ const sections=[
+  [-.061,-.005,.089,.143,0],[.019,.002,.087,.159,0],
+  [.105,.047,.078,.143,.119],[.165,.076,.079,.112,.241],
+  [.209,.069,.089,.109,.363],[.238,.063,.075,.091,.487],
+  [.267,.044,.059,.071,.617],[.325,-.003,.045,.061,.551],
+  [.368,-.042,.052,.058,.376],[.394,-.054,.046,.047,.254],
+  [.413,-.059,.028,.037,.228],[.421,-.063,.003,.004,0]
+ ]
+ const n=l===2?16:10
+ surface(p,n,sections.length-1,(s,t,j,k)=>{
+  const [z,y,w,h,slope]=sections[j],a=s*TAU
+  const v=h*sin(a),c=j>7?0x714129:0x966042
+  return [w*cos(a),y-v,z+slope*v,tint(c,.896+.113*cos(k*5.6))]
+ },M.PLANK)
  for(let d of [-1,1]){
-  p.pipe([d*.049,.137,.181],[d*.059,.225,.209],.026,oak,M.PLANK,.005,6)
-  p.ball(d*.064,.103,.261,.012,ebony,M.GLASS,.012,.012,6)
-  if(l===2)p.ball(d*.034,.009,.387,.009,ebony,M.MATTE,.012,.008,6)
+  p.ball(d*.057,.055,.193,.039,oak,M.PLANK,.066,.071,9)
+  p.ball(d*.071,.101,.248,.011,0x211410,M.GLAZE,.013,.012,7)
+  p.pipe([d*.069,.121,.222],[d*.063,.115,.272],.016,walnut,M.PLANK,.006,8)
+  p.pipe([d*.038,.147,.173],[d*.059,.245,.178],.028,oak,M.PLANK,.003,7)
+  if(l<2)continue
+  p.pipe([d*.039,.164,.193],[d*.058,.225,.185],.012,walnut,M.PLANK,.003,6)
+  p.ball(d*.041,-.036,.392,.012,0x452719,M.PLANK,.014,.011,7)
+  p.ball(d*.037,-.038,.398,.009,ebony,M.MATTE,.008,.007,6)
+  p.pipe([d*.048,-.066,.373],[d*.011,-.081,.419],.004,ebony,M.MATTE,.002,5)
+  for(let j=0;j<7;j++){
+   const z=.009+.024*j,h=.165+.027*sin(j*.472)
+   p.pipe([0,h,z],[d*.062,h-.027,z-.035],.014,walnut,M.PLANK,.011,6)
+   p.pipe([d*.062,h-.027,z-.035],[d*.081,h-.082,z-.072],.011,walnut,M.PLANK,.002,6)
+  }
  }
 }
 function tulips(q,l){
@@ -542,7 +563,7 @@ export function backBar(f,l){
  const p=f.sub(-.479,-1.494)
  const R=rng(7044)
  millwork(p,l,R)
- carving(p.sub(4.319,.149,.27,2.498),l)
+ carving(p.sub(4.306,.097,-.095,2.659),l)
  espresso(p.sub(4.629,.022),l)
  cellar(f,l)
  if(l){

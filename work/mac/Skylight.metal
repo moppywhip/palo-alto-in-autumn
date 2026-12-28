@@ -42,6 +42,7 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  // Transmit light under a leaf and show the colour of a lit brick wall.
  if(foliage)secondary+=albedo*(.142f+.104f*saturate(dot(v,f.sun.xyz)))+.079f*f.sky.rgb;
  if(window(m)||m==16)secondary=secondary*.416f+f.sky.rgb*.096f;
+ if(m==145)secondary=albedo*roofRadiance(f);
  if(m==20||m==22||m==42||m==73||m==81)secondary=albedo*(1.32f+1.56f*f.mood.z);
  float maxLum=.786f+.129f*f.mood.z;
  secondary*=min(1.f,maxLum/max(luma(secondary),.0001f));

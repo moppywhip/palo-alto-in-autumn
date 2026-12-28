@@ -6,14 +6,14 @@ import {Frame} from './mesh.js'
 import {pull,awning} from './unionPavilion.js'
 import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
 import {linen,shaker} from './barWork.js'
-import {archLine,counter,kitchen,stools,barDepth,barIndex,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
+import {archLine,counter,kitchen,stools,barDepth,barIndex,tall,tables,unoccupied,available,pendants271,wells271,fans271} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
 import {tablet} from './display.js'
 import {pass} from './unionPass.js'
 import {garnish} from './unionCellar.js'
 import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
-import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track} from './unionCraft.js'
+import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track,formwork} from './unionCraft.js'
 import {walls,welcome,header} from './unionEntry.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
 import {lathe} from './tableware.js'
@@ -24,7 +24,7 @@ const stucco=0xf7f5eb,fawn=0xe6e1d8,oak=0x9e6034,maple=0xba8352,walnut=0x67442d,
 const brass=0xc49e5d,brushed=0x896340,coal=0x27252a,alabaster=0xfff1d8,glow=0xffbc57
 const life=0xbd3c29,ash=0x8f857b,green=0x39503c,source=0xffdda6
 // Signed material bytes 143 and 144 for the board impressions and oak strips.
-const formwork=-113,parquet=-112
+const parquet=-112,skyDiffuser=-111
 const frame=(b,y=0)=>new Frame(b,X,Z,0,y)
 export const in271=(x,z)=>Math.abs(x-X)<W*.5&&z<=Z&&z>Z-kitchen
 const floral=()=>pic('271 relief',142,142,(c,w,h)=>{
@@ -218,13 +218,13 @@ function frontage(q,l){
 function fan(q,z,l){
  const f=q.sub(0,z,0,.404)
  f.pole(0,0,4.071,1.559,.026,coal,M.METAL)
- f.pole(0,0,4.01,.241,.174,iron,M.METAL,.111,13)
- f.pole(0,0,3.938,.102,.114,bronze,M.METAL,.177,14)
+ f.pole(0,0,4.036,.214,.111,iron,M.METAL,.088,13)
+ f.pole(0,0,3.969,.081,.086,bronze,M.METAL,.109,14)
  for(let j=0;j<5;j++){
   const r=f.sub(0,0,j*TAU/5)
   const idx=q.b.vi
-  r.box(.629,4.076,0,.8,.039,.163,coffee,M.PLANK)
-  r.box(.232,4.072,0,.19,.028,.082,iron,M.METAL)
+  r.box(.422,4.076,0,.501,.033,.129,coffee,M.PLANK)
+  r.box(.179,4.072,0,.133,.028,.062,iron,M.METAL)
   for(let i=idx;i<q.b.vi;i++){
    q.b.v[i*5+3]=8192+f.x
    q.b.v[i*5+4]=8192+f.z
@@ -237,30 +237,31 @@ function fan(q,z,l){
 }
 function rib(q,z,l){
  let v=q.sub(0,z)
- const curve=x=>5.725-.0475*x*x
+ const curve=x=>5.725-.056125*x*x-.00318*x**4
  // Swept arc of the truss, with a matching plaster return on both faces.
- for(let j=-8;j<8;j++){
-  let x=3.598*j/8,u=x+3.598/8
+ for(let j=-12;j<12;j++){
+  let x=3.073*j/12,u=x+3.073/12
   let y=curve(x),h=curve(u)
-  v.beam([x,y,0],[u,h,0],.094,.267,fawn,M.STUCCO)
+  v.beam([x,y,0],[u,h,0],.088,.422,0xeae5dd,M.STUCCO)
   for(let d of [-1,1]){
-   let f=v.sub(0,.103*d,d===1?0:pi)
+   let f=v.sub(0,.196*d,d===1?0:pi)
    f.b.quad(f.p(x,y,0),f.p(u,h,0),f.p(u,6.037,0),f.p(x,6.037,0),stucco,M.STUCCO)
   }
  }
  for(let d of [-1,1]){
+  v.box(3.323*d,5.453,0,.501,1.103,.427,stucco,M.STUCCO)
   corbel(v.sub(3.544*d,0,d*pi/2),l)
  }
 }
-function rooflight(q,z,l){
- const f=q.sub(0,z),d=1.146,w=1.734
+function rooflight(f,w,d,panes){
  for(let s of [-1,1]){
   f.box(s*(w+.094),6.292,0,.202,.787,2*d+.279,fawn,M.STUCCO)
   f.box(0,6.292,s*(d+.078),2*w+.331,.787,.179,fawn,M.STUCCO)
   f.box(s*w,6.725,0,.082,.104,2*d+.093,iron,M.METAL)
   f.box(0,6.726,s*d,w*2,.099,.096,bronze,M.METAL)
-  for(let i=-2;i<=2;i++){
-   let a=[i*w/2,6.741,s*d],u=[i*w/2,7.178,0]
+  for(let i=0;i<=panes;i++){
+   const x=w*(2*i/panes-1)
+   let a=[x,6.741,s*d],u=[x,7.178,0]
    f.beam(a,u,.052,.053,iron,M.METAL)
   }
   for(let k=0;k<3;k++)f.box(0,6.741+.437*k/3,s*d*(1-k/3),2*w,.037,.043,silver,M.METAL)
@@ -270,36 +271,43 @@ function rooflight(q,z,l){
   f.b.tri(f.p(w*s,6.702,d*s),f.p(w*s,6.702,-d*s),f.p(w*s,7.191,0),silver,M.METAL)
  }
  f.box(0,7.185,0,w*2+.11,.061,.071,silver,M.METAL)
- f.box(0,5.94,0,w*2,.019,d*2,0xf0f8fa,M.GLOW)
- f.box(0,5.895,0,w*2,.072,.064,bronze,M.METAL)
- for(let i=-2;i<=2;i++)f.box(w*i/2,5.904,0,.038,.064,2*d,bronze,M.METAL)
+ f.box(0,5.994,0,w*2,.019,d*2,0xf0f8fa,skyDiffuser)
+ // The front diffuser is continuous when viewed from the floor.
+ if(panes>2){
+  f.box(0,5.951,0,w*2,.063,.061,bronze,M.METAL)
+  for(let i=1;i<panes;i++)f.box(w*(2*i/panes-1),5.95,0,.048,.064,2*d,bronze,M.METAL)
+ }
 }
 function envelope(b,l){
  const f=frame(b)
- f.box(0,F-.081,-D/2,W,F,D,0xb08665,parquet)
+ f.box(0,F-.081,-D/2,W,F,D,0xc69e88,parquet)
  // Whitewashed board-formed concrete between the heavy plaster piers.
  for(let s of [-1,1]){
   f.box(s*3.687,3.291,-D/2-.077,.238,6.527,D-.154,fawn,M.STUCCO)
   f.box(s*3.664,2.814,-9.851,.261,5.364,19.402,0xf7f6ef,formwork)
-  f.box(s*3.53,4.534,-9.858,.166,.113,19.431,stucco,M.STUCCO)
+  f.box(s*3.53,5.501,-9.858,.208,.147,19.431,stucco,M.STUCCO)
+  f.box(s*3.52,5.403,-9.858,.161,.054,19.411,fawn,M.STUCCO)
   f.box(s*3.521,.267,-9.832,.086,.178,19.233,walnut,M.PLANK)
   f.box(s*3.686,6.569,-D/2,.263,.138,D,ash,M.STONE)
   f.box(s*3.566,7.062,-.68,.089,1.611,1.268,stucco,M.STUCCO)
  }
- let tail=-.129
- for(let nz of [-6.879,-10.312,-18.699]){
-  f.box(0,6.102,(tail+nz+1.146)/2,W-.096,.309,tail-nz-1.146,stucco,M.STUCCO)
-  for(let s of [-1,1])f.box(s*2.76,6.102,nz,2.047,.309,2.31,stucco,M.STUCCO)
-  rooflight(f,nz,l)
-  tail=nz-1.146
+ let tail=.129
+ for(let [x,z,w,d,panes] of wells271){
+  f.box(0,6.102,-(tail+z-d)/2,W-.096,.309,z-d-tail,stucco,M.STUCCO)
+  for(let s of [-1,1]){
+   const inner=x+s*w,outer=s*(W/2-.048)
+   f.box((inner+outer)/2,6.102,-z,s*(outer-inner),.309,2*d,stucco,M.STUCCO)
+  }
+  rooflight(f.sub(x,-z),w,d,panes)
+  tail=z+d
  }
- f.box(0,6.102,(tail-D)/2,W-.016,.309,tail+D,stucco,M.STUCCO)
+ f.box(0,6.102,-(tail+D)/2,W-.016,.309,D-tail,stucco,M.STUCCO)
  f.box(0,6.796,-.671,W-.103,1.489,.137,fawn,M.STUCCO)
  f.box(0,3.142,-23.892,W-.235,5.874,.233,stucco,M.STUCCO)
  if(l){
   for(let d of [.492,...archLine])rib(f,-d,l)
-  for(let z of [-2.422,-5.447,-12.065,-16.367])fan(f,z,l)
-  for(let z of [-2.657,-6.622,-10.312,-12.326,-15.632])track(f.sub(0,z),l)
+  for(let z of fans271)fan(f,-z,l)
+  for(let z of [-2.657,-6.203,-10.333,-14.381,-16.174])track(f.sub(0,z),l)
   // Recessed circular diffusers beside the paired lighting tracks.
   // The concentric vanes cast a dark ring under the plaster ceiling.
   for(let s of [-1,1])for(let d of [2.917,7.405,11.132,15.258]){
@@ -411,7 +419,7 @@ export function unionGuests(sit,bartend){
  for(const [x,z,a,key]of [[3.409,-.377,pi,linen],[-.325,-.424,0,50],[-2.848,-.458,pi,shaker]]){
   bartend(f,2.013-z,x-12.653,a,key,true)
  }
- for(const [x,z,a,n]of [[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
+ for(const [x,z,a,n]of [[.305,-kitchen-.883,1.87,47],[1.943,-2.837,2.289,48]]){
   bartend(f,x,z,a,n)
  }
 }
@@ -561,9 +569,9 @@ export function unionWalls(g){
  g.rect(q,-.63,-.639,.146,.215,.054)
  // Podium, cart and freestanding sign. Leave the line of the
  // central aisle clear even with the right door folded back.
- g.rect(q,1.975,-1.943,2.106,.684,.053)
+ g.rect(q,1.815,-2.147,2.106,.684,.053)
  g.rect(q,1.557,-2.704,1.417,1.108,.069)
- g.rect(q,.801,-2.968,.448,.349,.047)
+ g.rect(q,.646,-3.147,.409,.345,.047)
  g.rect(q,2.046,-12.823,2.983,9.362,.047)
  g.rect(q,1.949,-7.815,3.054,.838,.061)
  tables(null,p=>g.rect(p,0,0,1.688,1.364,.052))

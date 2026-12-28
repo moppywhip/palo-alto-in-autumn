@@ -9,7 +9,7 @@ import {setPrinter} from '../src/atlas.js'
 import {union271,unionGuests} from '../src/union271.js'
 import {windowTables} from '../src/unionSidewalk.js'
 import {tour} from './sidewalkTour.mjs'
-import {settings,unionTables,tables,archLine,counter,kitchen,tall,room,stools,barDepth,barIndex,counterSeat} from '../src/unionTables.js'
+import {settings,unionTables,tables,archLine,fans271,wells271,lights271,counter,kitchen,tall,room,stools,barDepth,barIndex,counterSeat} from '../src/unionTables.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data,null),g=world.nav
@@ -18,6 +18,29 @@ const b=new Batch(10000),r=data.b.find(k=>k[0]===59643)
 setPrinter(()=>[0,0,1,1])
 union271(b,r,2)
 const center=room(null)
+// Confirm that the luminous rectangles, ceiling fixtures and fan hubs
+// land in the same structural bays on the built mesh. The arch over
+// the end of the front skylight covers the last few centimetres.
+const glow=[],motors=[]
+for(let j=0;j<b.vi;j++){
+ const i=j*5,k=j*4
+ const x=b.v[i]-center.x,y=b.v[i+1],z=center.z-b.v[i+2]
+ if(b.n[k+3]===-111&&Math.abs(y-5.9845)<.001)glow.push([x,z])
+ if(b.v[i+3]>8100&&Math.abs(y-4.48)<.021)motors.push([x,z])
+}
+assert.equal(wells271.length,3)
+for(const [x,z,w,d] of wells271){
+ for(const s of [-1,1])for(const t of [-1,1])
+  assert(glow.some(([u,v])=>Math.hypot(x+s*w-u,z+t*d-v)<.001),'skylight edge '+z)
+ assert(!lights271.lights.some(([u,h,v])=>h>5&&Math.hypot(center.x+x-u,center.z-z-v)<.001),
+  'daylight must not be baked as a fixed ceiling lamp')
+}
+for(let i=0;i<fans271.length;i++){
+ const d=fans271[i]
+ assert(d>=(archLine[i-1]||0)+.9&&d<=archLine[i]-.9)
+ assert(wells271.every(([,z,,r])=>Math.abs(z-d)>r+.114),'mount below solid ceiling')
+ assert(motors.some(([x,z])=>Math.hypot(x,z-d)<.272),'fan missing')
+}
 const playable=unionTables(null),patrons=[]
 unionGuests(p=>patrons.push(p),()=>{})
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.001

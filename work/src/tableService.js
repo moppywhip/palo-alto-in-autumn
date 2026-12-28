@@ -8,6 +8,8 @@ import {shoulders} from './person.js'
 // Two patio covers are reached from behind the chairs. The bar and
 // window tables have space to serve across the end of the tabletop.
 const run={
+ // At the entrance the first pair sits farther back against the wall.
+ '271-2b':[1,.916,.12,.116,pi/2,.823,.185],
  '271-bar':[1,.171,-.936,-1.537,0,.647,-1.542],
  '271-window':[-1,.714,.407,.432,pi/2,.791,.527],
  '271-curb':[1,.789,.101,.094,0,.742,.087],

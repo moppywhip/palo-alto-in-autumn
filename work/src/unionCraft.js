@@ -3,16 +3,17 @@ import {M,pi,TAU,cos,sin,rng,tint,abs,sqrt,mix} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
 import {surface,lathe} from './tableware.js'
+import {menuCard} from './unionCard.js'
 
 const brass=0xb48a55,copper=0xaf612f,oak=0x92623b,walnut=0x623d29
 const ink=0x281f1b,butter=0xffebbe,bulb=0xffd890
-// Signed packed material bytes 139, 140 and 141.
-export const block=-117,painted=-116,hide=-115
+// Signed packed material bytes 139, 140, 141 and 143.
+export const block=-117,painted=-116,hide=-115,formwork=-113
 const pad=0x302c27
 // Stamped bistro chairs. The back hoop rounds onto the shoulders of
 // the fan-shaped steel splat, leaving two windows on either side.
 export function chair(p,l,j){
- const skin=[0xa1262d,0x98b2b5,0x9b212b,0x901928,0xa32730,0x8fa8ac,0x94adb1,0x9ab4b8][j%8]
+ const skin=[0x8f2028,0x90182b,0x9b212b,0x7d1823,0x96212b,0x88162b,0x94adb1,0x9ab4b8][j%8]
  const n=l===2?8:5
  const foot=(x,d,u)=>[x*(.213-.054*u),.009+.407*u,d*(.213-.047*u)]
  for(let x of [-1,1])for(let d of [-1,1]){
@@ -70,12 +71,14 @@ export function stool(p,l,top=.716){
 }
 export function slab(p,j,l){
  const R=rng(371+j)
+ // Keep the joint dark between pushed pairs, even under the skylights.
+ p.box(0,.761,0,.82,.019,.052,0x30201b,M.PLANK)
  // Each pushed pair has its own bookmatched pieces and a narrow joint.
  for(let d of [-1,1]){
   const t=p.sub(0,d*.342)
   for(let k=-1;k<=1;k++){
    let h=k===0?.286:.276,x=k*.282
-   const c=tint(j%2?0xb67b46:0xaa703f,R.b(.942,1.056))
+   const c=tint(j<2?0x85503b:j%2?0xa37152:0xa06b4f,R.b(.942,1.056))
    t.box(x,.75,0,h,.067,.68,c,block)
    t.box(x,.7847,0,h-.0021,.0036,.678,c,block)
    if(l===2){
@@ -119,6 +122,17 @@ export function cruet(p,j,l){
     g.pipe([-.017,-.037,0],[.023,-.006,.007],.011,0x5f843b,M.MATTE,.002,6)
    }else v.ball(x,y,z,.02,c,M.FABRIC,.016,.022,6)
   }
+  return
+ }
+ if(j<6){
+  const g=f.sub(0,-.082,-pi/2+.063*j)
+  g.box(0,.006,0,.131,.012,.054,0x946a48,M.MAPLE)
+  g.box(0,.079,0,.103,.148,.004,paper,M.FABRIC)
+  if(l===2)for(let a of [0,pi])g.sub(0,0,a).front(0,.081,.0028,.101,.141,0xffffff,M.SIGN,menuCard())
+  const v=f.sub(.015,.091)
+  lathe(v,[[.035,.001],[.041,.007],[.042,.107],[.039,.111],[.036,.108],[.034,.074]],0x7d1930,M.GLAZE,12)
+  v.pole(0,0,.069,.012,.036,0xebe0c9,M.MATTE,.035,12)
+  v.pole(0,0,.081,.008,.0014,ink,M.MATTE)
   return
  }
  let g=f.sub(0,-.035)
@@ -305,24 +319,48 @@ export function sconce(f,l){
 
 
 export function corbel(f,l){
- // Quarter-cut plaster scroll beneath each spring point. Recesses
- // narrow into the lower roll and the moulding has a dentil return.
- const arr=[[0,.063],[.072,.079],[.152,.119],[.229,.192],[.359,.328],[.502,.407],[.754,.481],[.916,.515]]
- const q=f.sub(0,0,0,4.217)
- for(let j=1;j<arr.length;j++){
-  const [y,d]=arr[j-1],[h,e]=arr[j]
-  const A=q.p(-.187,y,d),B=q.p(.187,y,d),C=q.p(.187,h,e),D=q.p(-.187,h,e)
-  q.b.quad(A,B,C,D,paper,M.STUCCO)
-  q.b.quad(q.p(-.187,y,0),A,D,q.p(-.187,h,0),paper,M.STUCCO)
-  q.b.quad(B,q.p(.187,y,0),q.p(.187,h,0),C,paper,M.STUCCO)
-  if(l===2)for(let x of [-.147,-.109,0,.109,.147])
-   q.pipe([x,y,d],[x,h,e],.014,paper,M.STUCCO,.015,6,false)
+ // A plaster bracket rolls out from a short dentil course to the
+ // spring of the arch. Lay the low diamond relief on the curved face.
+ const q=f.sub(0,0,0,3.823)
+ const depth=t=>.156+.371*(1-(1-t)**3.1)
+ const pos=(x,t,h=0)=>[x,.057+.903*t,depth(t)+h]
+ const N=l===2?14:8
+ for(let j=0;j<N;j++){
+  const t=j/N,u=(j+1)/N
+  const A=q.p(...pos(-.217,t)),B=q.p(...pos(.217,t))
+  const C=q.p(...pos(.217,u)),D=q.p(...pos(-.217,u))
+  q.b.quad(A,B,C,D,boneColor,M.STUCCO)
+  q.b.quad(q.p(-.217,pos(0,t)[1],0),A,D,q.p(-.217,pos(0,u)[1],0),paper,M.STUCCO)
+  q.b.quad(B,q.p(.217,pos(0,t)[1],0),q.p(.217,pos(0,u)[1],0),C,paper,M.STUCCO)
+  if(l===2)for(let s of [-1,1])for(let x of [.157,.205])
+   q.pipe(pos(x*s,t),pos(x*s,u),.013,paper,M.STUCCO,.013,6,false)
  }
- q.box(0,-.002,.045,.412,.061,.128,paper,M.STUCCO)
- q.box(0,.077,.045,.374,.024,.119,boneColor,M.STUCCO)
- if(l===2){
-  for(let k=-3;k<=3;k++)q.box(k*.052,-.063,.049,.034,.063,.089,paper,M.STUCCO)
-  for(let h of [.659,.774,.879])q.ball(0,h,.489,.053,boneColor,M.STUCCO,.061,.045,7)
+ q.box(0,.028,.101,.472,.064,.212,paper,M.STUCCO)
+ q.box(0,.014,.082,.49,.024,.185,boneColor,M.STUCCO)
+ q.box(0,.994,.251,.462,.069,.583,paper,M.STUCCO)
+ q.box(0,1.055,.228,.471,.061,.636,paper,M.STUCCO)
+ if(l!==2)return
+ for(let k=-4;k<=4;k++)q.box(k*.052,-.021,.098,.034,.061,.112,paper,M.STUCCO)
+ const rod=(x,t,v,u,h,r)=>q.pipe(pos(x,t,h),pos(v,u,h),r,paper,M.STUCCO,r,5,false)
+ for(let t of [.092,.912])rod(-.21,t,.21,t,.006,.011)
+ for(let j=0;j<10;j++){
+  const t=.092+.082*j,u=t+.082
+  for(let i=0;i<3;i++){
+   const x=-.147+.098*i,w=x+.098
+   // Alternating diagonal ribs and rosettes framed by two narrow vines.
+   rod(x,t,w,u,.008,.0078)
+   rod(x,u,w,t,.007,.0078)
+   if((j+i)%2===0){
+    const a=pos(x+.049,t+.041,.014)
+    q.ball(...a,.023,0xe8e4dc,M.STUCCO,.029,.014,6)
+    q.ball(a[0],a[1],a[2]+.012,.012,paper,M.STUCCO,.014,.008,5)
+   }
+  }
+  for(let d of [-1,1]){
+   const x=d*.181,dx=(j%2?1:-1)*.017
+   rod(x+dx,t,x-dx,u,.006,.008)
+   q.ball(...pos(x,t+.043,.009),.012,paper,M.STUCCO,.022,.009,5)
+  }
  }
 }
 const boneColor=0xede9df

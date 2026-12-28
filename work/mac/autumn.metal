@@ -1676,6 +1676,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  }
  if(p.x< -11.89f&&p.x> -40.94f&&abs(p.z+79.62f)<7.095f&&p.y<4.399f)
   rgb=aqLight(p,n,eye,m,ao,base,rgb,f);
+ if(m==145)rgb=base*roofRadiance(f);
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
  if(m>=63&&m<=68){
   float u=fmod(f.eyeTime.w+(m>=66?18.f:0.f),36.f);

@@ -3,6 +3,14 @@
 import {Frame} from './mesh.js'
 import {pi} from './palette.js'
 export const archLine=[4.595,8.867,13.133,17.404]
+// Interior edges of the three skylight wells on A2.03. Each tuple
+// gives the offset, depth to the center, half spans and pane count.
+export const wells271=[
+ [-.091,7.887,2.134,.986,2],
+ [-.145,10.333,1.913,.884,3],
+ [-.145,18.555,1.913,.884,3]
+]
+export const fans271=[2.422,6.574,11.86,16.367]
 export const kitchen=19.401
 export const room=(b,y=.162)=>new Frame(b,134.93,-11.43,0,y)
 export const counter=(b,y)=>room(b,y).sub(2.013,-12.653,pi/2)
@@ -24,7 +32,7 @@ export function counterSeat(b){
 // Bits 1 and 2 face opposite directions on the aisle, 4 and 8 by the wall.
 export const settings=[
  // Window and chalkboard wall
- [-2.674,2.546,0,0,0b1011],[-1.253,2.546,0,1,0],
+ [-2.779,2.637,0,0,0b1011],[-1.358,2.637,0,1,0],
  [-2.597,4.425,0,0,0b1110],[-1.183,4.425,0,0,0b0011],
  [-2.676,6.482,0,0,0b1011],[-1.189,6.482,0,2,0b0001],
  // Across the aisle, in front of the planters
@@ -60,8 +68,8 @@ export function unionTables(b){
  return out
 }
 
-// Each bundle of filaments is a single diffuse emitter. The white
-// skylight wells and the strip behind the bottles give cooler fill.
+// Each bundle of filaments is a single diffuse emitter. Daylight from
+// the three wells is evaluated separately at render time.
 export const pendants271=[2.354,6.737,10.996,14.497,16.484,18.592]
 export const lights271={x:134.93,z:-11.43,y:.162,depth:22.74,half:3.58,ceiling:5.94,lights:[]}
 for(const d of pendants271){
@@ -69,10 +77,6 @@ for(const d of pendants271){
  lights271.lights.push([136.63,3.321,-11.43-d,4.391,.621,0xffe1b4])
  lights271.lights.push([138,2.155,-11.43-d,2.954,.396,0xffdeb1])
 }
-for(const d of [1.818,6.879,10.331,18.611])
- lights271.lights.push([134.55,5.366,-11.43-d,7.663,d>17?1.281:1.893,0xeaf3ff])
-
-
 for(const d of archLine){
  for(const s of [-1,1])if(d<9||s<0)lights271.lights.push([134.93+s*3.045,2.195,-11.43-d,1.637,.592,0xffaa5c])
 }

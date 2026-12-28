@@ -77,44 +77,88 @@ inline float2 windowEnergy(float3 d,float3 n,float3 ray,float2 size,float width)
  return float2(diffuse,sheen);
 }
 
+// Opal diffusers transmit skylight plus sunlight on the horizontal
+// collector. The same incident radiance reaches the camera, a mirror
+// ray or a diffuse ray. Electric lights keep their own dimmer.
+inline float3 roofRadiance(constant Frame& f){
+ float3 light=f.sky.rgb*2.13f+f.day.rgb*(.361f+1.046f*saturate(f.sun.y));
+ return light*(1.f-.544f*f.mood.x);
+}
+
+// Project the window or the roof opening through the first plaster
+// arch in its direction. Near the crown the reveal hides a portion of
+// the sky. The half-depth of the opening softens the cut on the wall.
+inline float archLight(float3 p,float z,float y,float rib,float radius){
+ float t=(rib-p.z)/((z-p.z)+copysign(.0001f,z-p.z));
+ float x=p.x*(1.f-saturate(t));
+ float soffit=5.681f-x*x*(.056125f+.00318f*x*x);
+ float width=.058f+radius*saturate(t);
+ float hit=smoothstep(.001f,.034f,t)*(1.f-smoothstep(.949f,1.f,t));
+ return 1.f-hit*.914f*smoothstep(-width,width,mix(p.y,y,saturate(t))-soffit);
+}
+
 // University Avenue enters through the low folding doors and the five
 // steel casements. The three skylights read separately on the oak floor,
 // even when the lamp grid and low resolution bounce share a cell.
 inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Frame& f,
                          thread float3& ambient,thread float3& shine){
  float3 room=float3(p.x-134.93f,p.y,-11.43f-p.z);
- if(abs(room.x)>3.58f||room.z<.33f||room.z>19.5f||room.y<.14f||room.y>5.95f)return;
- float fade=smoothstep(.33f,1.09f,room.z)*(1.f-smoothstep(18.31f,19.5f,room.z));
+ if(abs(room.x)>3.58f||room.z<.33f||room.z>20.535f||room.y<.14f||room.y>5.95f)return;
+ float fade=smoothstep(.33f,1.09f,room.z)*(1.f-smoothstep(19.975f,20.535f,room.z));
  float3 ray=reflect(-eye,n);
  bool hardware=m==17||m==19||m==128;
- bool wood=m==80||m==12;
+ bool wood=m==80||m==12||m==139;
  float spread=hardware?.043f:m==79?.086f:wood?.063f:.156f;
  float response=hardware?.232f:wood?.103f:m==79?.121f:m==76?.011f:.004f;
  float grazing=pow(1-saturate(dot(eye,n)),4.f);
+ // These are the spring lines of the plaster ribs in unionTables.js.
+ float2 bay=room.z<4.595f?float2(.492f,4.595f):
+            room.z<8.867f?float2(4.595f,8.867f):
+            room.z<13.133f?float2(8.867f,13.133f):
+            room.z<17.404f?float2(13.133f,17.404f):float2(17.404f,24.f);
+ float a=bay.x,b=bay.y;
+ float bayDistance=min(abs(a-room.z),abs(b-room.z));
+ float cornice=1.f-smoothstep(.15f,1.135f,bayDistance);
+ float pier=smoothstep(2.603f,3.521f,abs(room.x));
+ float under=smoothstep(3.045f,5.253f,room.y);
  float2 doors=windowEnergy(float3(-room.x,1.67f-room.y,room.z-.24f),n,ray,float2(3.051f,1.428f),spread);
  float2 upper=windowEnergy(float3(-room.x,4.68f-room.y,room.z-.16f),n,ray,float2(2.918f,.91f),spread);
+ upper*=archLight(room,.16f,4.68f,a,.91f);
+ // Inside edges from wells271, in the same frame as the fixtures.
  float2 top=0;
  for(int i=0;i<3;i++){
-  float z=i==0?6.879f:i==1?10.312f:18.699f;
-  top+=windowEnergy(float3(-room.x,room.z-z,5.927f-room.y),n.xzy,ray.xzy,float2(1.734f,1.146f),spread);
+  float z=i==0?7.887f:i==1?10.333f:18.555f;
+  float x=i==0?-.091f:-.145f;
+  float2 opening=i==0?float2(2.134f,.986f):float2(1.913f,.884f);
+  float gate=archLight(room,z,5.947f,z>room.z?b:a,opening.y);
+  top+=windowEnergy(float3(x-room.x,room.z-z,5.947f-room.y),n.xzy,ray.xzy,opening,spread)*gate;
  }
- float3 sky=f.sky.rgb*1.76f+f.day.rgb*.104f;
- float3 street=f.horizon.rgb*.439f+f.sky.rgb*.209f;
- float3 diffuse=street*doors.x*1.78f+sky*(upper.x*2.526f+top.x*1.206f);
- diffuse+=f.sky.rgb*float3(.371f,.786f,1.39f)*upper.x*4.34f;
- float3 spec=street*doors.y*.452f+sky*(upper.y*.946f+top.y*.619f);
- float floor=smoothstep(.93f,1.f,n.y)*(1.f-smoothstep(.169f,.21f,p.y));
- float3 blue=float3(.256f,.947f,1.807f)*sky;
- // The five casements streak individually across the finish.
+ // Cool direct skylight, warmer reflected light from the sidewalk
+ // and the oak floor. The waxed boards spread each window at grazing angles.
+ float3 sky=f.sky.rgb*1.491f+f.day.rgb*.132f;
+ float3 street=f.horizon.rgb*.534f+f.sky.rgb*.173f;
+ float3 paneLight=roofRadiance(f);
+ float3 diffuse=street*doors.x*1.089f+sky*upper.x*1.88f+paneLight*top.x*.666f;
+ float3 spec=street*doors.y*.477f+sky*upper.y*.986f+paneLight*top.y*.33f;
+ float deck=m==80?smoothstep(.93f,1.f,n.y)*(1.f-smoothstep(.169f,.21f,p.y)):0.f;
  float pane=ray.x*(room.z-.163f)/max(.041f,ray.z)+room.x;
  float mullion=abs(pane-clamp(round(pane/1.274f),-2.f,2.f)*1.274f);
  float gloss=.21f+.79f*(1.f-smoothstep(.293f,.678f,mullion));
- spec+=blue*floor*(upper.y*2.774f*gloss+doors.y*.526f);
- // Below the skylights, leave some contrast between the plaster
- // at the entrance and the woodwork at the back.
- float crown=smoothstep(3.7f,5.84f,room.y)*smoothstep(1.6f,5.1f,room.z);
- ambient*=1.f-(.26f+.142f*crown)*fade*(1.f-.766f*f.mood.x);
- ambient+=diffuse*fade*ao;
+ spec+=sky*deck*(upper.y*2.933f*gloss+doors.y*.819f+top.y*1.366f);
+ float daylight=1.f-.348f*f.mood.x;
+ float cove=under*(.49f+.51f*pier);
+ float shade=1.f-cornice*(.162f*pier+.293f*cove);
+ float plaster=m==1||m==143?1.f:0.f;
+ float back=smoothstep(12.966f,19.269f,room.z);
+ float3 bounce=float3(.765f,.717f,.692f)*(1.f-.22f*cove);
+ bounce*=1.f-plaster*(.142f+.419f*back);
+ bounce=mix(bounce,float3(1.437f,1.533f,1.646f),deck);
+ float3 indirect=mix(float3(1),bounce,daylight)*shade;
+ float3 spill=float3(1.f,.995f,.989f)*(.804f-.21f*plaster+deck*1.324f);
+ // Wide reflected component reaches the back and the ceiling
+ // beside each well, and fades to blue with the sky.
+ float scatter=.049f+.031f*under-.025f*back;
+ ambient=mix(ambient,ambient*indirect+(diffuse+paneLight*scatter)*ao*spill*shade,fade);
  shine+=spec*(fade*response*(.52f+1.22f*grazing)*ao);
 }
 
