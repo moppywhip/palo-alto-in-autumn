@@ -1,6 +1,7 @@
 import {roadAxis} from './caminoCut.js'
 import {palmRoutes} from './palmDrive.js'
 import {northboundArc} from './almaBridge.js'
+import {waverleySurvey} from './eastWaverley646.js'
 import {nobuSite} from './eastNobuSite.js'
 import {eastGardens} from './eastHomes.js'
 // Independent districts reference the same public street polygons.
@@ -64,6 +65,7 @@ export function installSurveys(data){
   if(r)r[6].splice(2,0,...northboundArc.flat())
  }
  nobuSite(data)
+ waverleySurvey(data)
  eastGardens(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')

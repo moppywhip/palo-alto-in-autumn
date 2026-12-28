@@ -1,4 +1,6 @@
 import {Frame} from './mesh.js'
+import {gallery640} from './eastWaverley640.js'
+import {courtNav,waverleyCourtGrade,studio646} from './eastWaverley646.js'
 import {pi,min,max,abs,round,ceil,floor,tint,rng,M} from './palette.js'
 import {sign} from './atlas.js'
 import {shell,pane,door,shade,blade} from './millwork.js'
@@ -62,42 +64,6 @@ function dormer(q,l,y,w,h,d){
  q.box(0,y+h/2,-d/2,w,h,d,0xd5cba9,M.CLAP)
  window(q,l,w*.878,y+.149,y+h-.141,3,0,white,0x747263)
  hipped(q.sub(0,-d/2),0,w+.471,d+.474,y+h+.087,.644)
-}
-function bungalow(b,r,l){
- const rear=r[0]===64477,x=rear?309.648:325.786,z=rear?237.216:233.207
- const w=rear?9.214:8.115,d=rear?11.056:14.01,y=rear?3.296:3.713
- let f=east(b,x,z),R=rng(x)
- f.box(0,y*.5,-d/2,w,y,d,rear?0xd1c6a4:0xe2ded1,M.CLAP)
- hipped(f.sub(0,-d/2),l,w+.879,d+.963,y,.481*w/2)
- f.box(0,.313,-d/2,w+.088,.624,d+.083,stone,M.STONE)
- if(!rear){
-  // Lower porch with tapered uprights and a small dormer behind it.
-  f.box(0,.359,1.216,w+.042,.651,2.601,putty,M.CLAP)
-  hipped(f.sub(0,.672),l,w+.821,4.965,3.318,1.066)
-  dormer(f.sub(.814,-.563),l,3.679,2.241,.842,2.572)
-  for(let s of [-1,1]){
-   f.box(s*3.859,.907,2.2,.512,1.619,.504,putty,M.BRICK)
-   f.box(s*3.859,1.703,2.2,.66,.111,.671,white,M.PLANK)
-   f.box(s*3.859,2.47,2.2,.243,1.484,.218,white,M.PLANK)
-   f.box(s*3.859,3.033,2.2,.343,.193,.344,lintel,M.PLANK)
-   balustrade(f.sub(2.479*s,2.187),l,2.417,.67,.851)
-   window(f.sub(s*2.384,.031),l,1.912,1.148,2.741,3,.837,white)
-   balustrade(f.sub(s*3.871,1.126,-s*pi/2),l,2.187,.694,.886)
-  }
-  verandaSteps(f.sub(0,2.509),l,2.254,.911,.704,3,stone)
-  f.flat(0,.149,3.963,2.129,1.919,0xc5b598,M.CONCRETE)
-  lantern(f,-.922,2.418,.329,l)
-  door(f.sub(0,.044,0,.544),0,.012,1.197,2.294,0x534537,l,'640',false,23,true,.551)
-  for(let s of [-1,1])for(let j=0;j<3;j++)bush(f,s*(1.878+j*.783),.135,3.097,.616,R.b(.526,1.086),0x5b692e,R,min(l,1))
- }else{
-  f.box(0,.322,.455,3.044,.617,1.002,stone,M.STONE)
-  for(let s of [-1,1])window(f.sub(2.838*s,0),l,1.96,.982,2.477,3)
-  door(f.sub(0,.079,0,.409),0,0,1.173,2.335,wood,l,'646',false,23)
- }
- for(let s of [-1,1]){
-  let q=f.sub(s*w/2,-d/2,-s*pi/2)
-  for(let i=-1;i<=1;i++)window(q.sub(i*d*.288,0),max(0,l-1),1.267,1.071,2.517)
- }
 }
 function yellow(b,r,l){
  let q=east(b,323.889,248.302),w=10.639,d=12.104,y=7.019,R=rng(650)
@@ -253,21 +219,7 @@ function waveNav(g,r){
   g.rect(f,4.979,-5.356,1.331,10.618)
   return true
  }
- if(id===64477||id===64476){
-  let rear=id===64477,f=rear?east(null,309.648,237.216):east(null,325.786,233.207)
-  if(rear){
-   g.rect(f,0,-5.542,9.231,11.087)
-   g.rect(f,0,.459,3.049,1.042)
-  }else{
-   g.rect(f,0,-7.021,8.124,14.042)
-   for(let s of [-1,1]){
-    g.rect(f,s*2.531,2.588,2.823,1.048)
-    g.wall(325.818,233.207-s*3.918,328.211,233.207-s*3.918,.127)
-    g.wall(328.127,233.207-s*1.131,329.208,233.207-s*1.131,.086)
-   }
-  }
-  return true
- }
+ if(id===64477||id===64476)return courtNav(g,r)
  if(id===64478){
   let f=east(null,323.889,248.302)
   g.rect(f,0,-6.052,10.639,12.111)
@@ -282,18 +234,15 @@ function waveNav(g,r){
  }
 }
 export function forestGrade(x,z){
+ if(x>=298.2&&x<=330.574&&z>=227.721&&z<=242.733)return waverleyCourtGrade(x,z)
  if(x<323.758||x>329.297||z<228.98||z>253.827)return null
  if(z>=242.979&&z<253.644){
   if(x<=326.296)return 1.081
   if(abs(z-248.302)<1.171&&x<=328.127)return mix(1.081,.143,clamp((x-326.273)/1.839))
  }
- if(z>229.181&&z<237.233&&x>325.797){
-  if(x<=328.325)return .704
-  if(abs(z-233.207)<1.197&&x<=329.256)return mix(.704,.141,clamp((x-328.318)/.927))
- }
  return null
 }
-export const forestWave={51755:apartments,66780:wil,64476:bungalow,64477:bungalow,64478:yellow,64479:forestCourt}
+export const forestWave={51755:apartments,66780:wil,64476:gallery640,64477:studio646,64478:yellow,64479:forestCourt}
 export function forestBlocks(g,r){return waveNav(g,r)||forestWalls(g,r)}
 
 // The Forest Avenue condominium block. The west wing turns 45 degrees
@@ -521,4 +470,3 @@ function forestWalls(g,r){
  for(let x of [282.125,290.939,299.844,307.173,316.772,322.346])for(let s of [-1,1])g.disc(x+s*(x<286?1.834:1.017),x<286||x>315?271.562:273.004,.419)
  return true
 }
-
