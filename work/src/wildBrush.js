@@ -213,16 +213,24 @@ export const tiger=()=>pic('wildseed • tiger and greens',352,493,(g,w,h)=>{
 
 export function shibori(i){
  return pic('wildseed • shibori '+i,388,106,(g,w,h)=>{
-  const r=rng(10*i+7561),navy=[0x183651,0x0c192d,0x396279,0x284860][i]
-  for(let y=0;y<h;y++){
-   const v=y/h
-   for(let x=0;x<w;x++){
-    const u=x/w,f=7*u+.06*sin(41*u)+.065*cos(8*v)+.024*sin(52*v+4*u)+r.b(-.05,.05)
-    const t=i===0?Math.abs(sin(2*pi*v+.63*cos(14*pi*u))):Math.abs(sin(pi*f))
-    const k=i===0?Math.min(1,t*t+r.b(-.323,.116)+.271):Math.pow(1-t,.56)+r.b(-.302,.064)
-    g.fillStyle=hex(blend(navy,0xf8f6ea,Math.max(0,Math.min(1,(k-.148)*1.619))))
-    g.fillRect(x,y,1.27,1.27)
-   }
+  // Bound indigo folds, alternating with a pale horizontal resist.
+  // Keep the white ridges irregular along the grain rather than painting
+  // repeated bars all the way along the bench.
+  const r=rng(10*i+7561),navy=[0x183451,0x0f2233,0x335a70,0x183e58][i]
+  const sample=(x,y)=>{
+   const u=x/w,v=y/h,fold=i===0
+   const a=fold?3.36*v:6.2*u,b=fold?12*u:3.59*v
+   const drift=.041*sin(3*b+.611*a)+.034*cos(9.61*b+2*a)+.048*sin(2.81*a)
+   const edge=.014*sin(37*b+a)+.031*cos(12*b+17*a)+r.b(-.024,.023)
+   const t=Math.abs(sin(pi*(a+drift+edge)))
+   const cloud=sin(12*u+7*v)*.042+cos(24*v+2*u)*.063+sin(72*u+31*v)*.022
+   const dye=fold?1-Math.pow(1-t,2.519):Math.pow(1-t,2.295)
+   const thread=(x%3-1)*.012+(y%2-.5)*.035
+   return hex(blend(navy,0xfff8e7,Math.max(0,Math.min(1,.045+1.186*dye+cloud+thread+r.b(-.087,.049)))))
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   g.fillStyle=sample(x,y)
+   g.fillRect(x,y,1,1)
   }
  })
 }

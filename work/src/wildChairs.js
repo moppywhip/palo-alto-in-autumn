@@ -158,6 +158,28 @@ export function pedestal(q,{w,d,y,round,kind},l,r){
 
 // Cane, mirror and the plant trough return around the end of the bench.
 // On the lounge side the oak panelling continues down to the floor.
+// Continuous cloth around the soft top and bottom rolls. Loft the
+// central cushion a little and tighten the fabric beside each seam.
+function bolster(q,l,w,pattern){
+ const tex=shibori(pattern)
+ if(l<2){q.front(0,.786,.252,w,.582,paper,M.SIGN,tex);return}
+ const [u,v,U,V]=tex
+ const xs=[0,.007,.025,.073,.238,.5,.762,.927,.975,.993,1]
+ const ys=[0,.017,.066,.161,.28,.471,.646,.825,.943,.988,1]
+ const point=(x,y)=>{
+  const body=Math.pow(sin(pi*x)*sin(pi*y),.443)
+  const tension=.003*sin(32*y+cos(12*x))+.0018*sin(x*37+2*y)
+  return q.p(w*(x-.5),.495+.582*y,.248+body*(.025+tension))
+ }
+ for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+  const x=xs[i-1],X=xs[i],y=ys[j-1],Y=ys[j]
+  const shade=h=>.807+.193*Math.pow(Math.abs(sin(h*pi)),.299)
+  q.b.quad(point(x,y),point(X,y),point(X,Y),point(x,Y),paper,M.SIGN,null,
+   [u+x*(U-u),v+y*(V-v),u+X*(U-u),v+Y*(V-v)],
+   [shade(y),shade(y),shade(Y),shade(Y)])
+ }
+}
+
 export function banquet(f,l){
  const [a,b]=divider,m=(a+b)/2,w=b-a
  const z=boothZ
@@ -186,12 +208,13 @@ export function banquet(f,l){
   p.box(-step/2,1.241,.004,.037,.246,.359,c,wood,15)
   p.box(0,.776,.194,step-.009,.587,.105,0x1e2a40,fabric)
   p.box(0,.42,.451,step-.012,.089,.612,tint(0xefe2c8,.982+.022*sin(i)),fabric)
-  p.front(0,.786,.252,step-.011,.582,paper,M.SIGN,shibori([0,0,1,1,2,2,0,0,3,3,1][i]))
+  bolster(p,l,step-.011,[0,0,1,1,3,2,0,0,2,2,1][i])
   if(l){
    p.front(0,1.243,.156,step-.012,.212,paper,M.SIGN,rattan())
    p.sub(0,0,pi).front(0,1.243,.156,step-.012,.212,paper,M.SIGN,rattan())
    p.pipe([-step/2,.499,.25],[step/2,.499,.25],.009,canvas,fabric,.009,5)
    p.pipe([-step/2,1.067,.25],[step/2,1.067,.25],.009,canvas,fabric,.009,5)
+   if(l===2)p.pipe([-step/2,.405,.757],[step/2,.405,.757],.0045,0xf7f4e1,fabric,.0045,6,false)
    p.pipe([-step/2,.436,.757],[step/2,.436,.757],.006,0xd5b995,fabric,.006,5)
    p.pipe([-step/2,.509,.254],[-step/2,1.065,.254],.006,0xe7dfcb,fabric,.006,5)
   }

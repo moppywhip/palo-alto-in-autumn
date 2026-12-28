@@ -38,7 +38,10 @@ function side(f,l,r){
  hexagons(q.sub(0,.295),1.288,l,r)
  for(const d of pair)hexagons(q.sub(.661*d,-.016,-d*pi/2),.598,l,r)
  q.box(0,.91,.088,1.509,.073,.998,stone,M.TERRAZZO)
- if(l)sprigs(q.sub(.521,-.025,0,.947),l,r,1.239)
+ if(l){
+  sprigs(q.sub(.521,-.025,0,.947),l,r,1.239)
+  planter(q.sub(-.388,.037,0,.947),white,l,r,.692)
+ }
 }
 function tigerWall(f,l){
  const q=f.sub(175.142,67.32)
@@ -49,6 +52,20 @@ function tigerWall(f,l){
  q.box(-.033,1.956,.256,.823,1.152,.026,white,wood)
  q.front(-.033,1.956,.274,.793,1.12,0xffffff,M.SIGN,tiger())
  if(l){
+  // Seen from the bar, the arcade light filters through the tall
+  // pierced screen beside the tiger. Leave the centres open.
+  const mat=f.sub(174.626,68.117,pi/2)
+  for(let x of [-.556,.556])mat.box(x,1.399,0,.039,2.79,.07,0x765232,wood)
+  for(let y of [.062,2.754])mat.box(0,y,0,1.086,.066,.056,0x765232,wood)
+  for(let i=0;i<6;i++){
+   const x=.178*(i-2.5)
+   for(let j=0;j<15;j++){
+    const y=.184+j*.175
+    const n=l===2?12:8
+    const oval=k=>[x+.085*cos(2*pi*k/n),y+.084*sin(2*pi*k/n),0]
+    for(let k=0;k<n;k++)mat.beam(oval(k),oval(k+1),.013,.036,0x997659,wood)
+   }
+  }
   q.box(-.05,.194,.263,1.015,.298,.058,teak,wood)
   q.box(-.004,.326,.28,.942,.053,.084,teak,wood)
   for(let i=0;i<5;i++)q.box(-.394+i*.182,.826,.239,.002,1.023,.016,0x92521f,wood)

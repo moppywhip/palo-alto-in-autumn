@@ -66,6 +66,18 @@ function ceiling(f,l){
    f.box(x+a,y,boothZ+.121,.021,.021,.018,0x998470,metal)
  }
  f.box(180.779,2.731,80.257,18.298,.297,.282,birch,wood)
+ if(l){
+  f.box(180.781,2.635,80.074,18.297,.047,.106,0xe6ddc8,wood)
+  f.box(180.781,2.857,80.069,18.298,.079,.112,0xebe3d0,wood)
+  for(let x of louvers){
+   f.box(x,2.724,80.048,.235,.287,.052,0xefe5ca,wood)
+   for(let u of [-.067,.067])for(let y of [2.639,2.814]){
+    const p=f.sub(x+u,80.019,pi,y)
+    p.disk(0,0,0,.022,.022,0xaea28e,metal,10)
+    p.pipe([0,0,0],[0,0,.011],.013,0x685943,metal,.013,6)
+   }
+  }
+ }
  f.box(171.692,2.719,78.041,.217,.371,4.563,white,wood)
  const a=f.p(L,vault(Z),Z),b=f.p(R,vault(Z),Z),c=f.p(R,vault(z),z),d=f.p(L,vault(z),z)
  f.b.quad(a,d,c,b,0x958882,wood)
@@ -85,6 +97,16 @@ function ceiling(f,l){
   f.beam([x,vault(z)-.07,z],[x,vault(Z)-.07,Z],.181,.115,white,wood)
   if(!l)continue
   f.box(x,3.563,75.212,.119,.441,.15,birch,wood)
+  f.box(x,2.844,79.988,.097,.089,.226,0x8e877f,metal)
+  for(let s of [-1,1]){
+   const u=x+s*.063
+   f.beam([u,2.876,79.808],[u,2.64,80.018],.033,.014,0x979386,metal)
+   f.beam([u,2.956,79.195],[u,2.786,80.016],.062,.014,0xc5bdaf,metal)
+   if(l===2)for(let j=0;j<3;j++){
+    const z=79.309+j*.258,h=2.932-.053*j
+    f.pipe([u,h,z],[u+.012*s,h,z],.012,0x514b43,metal,.011,6)
+   }
+  }
   f.box(x,2.594,80.121,.167,.11,.073,0xaaa292,metal)
   f.box(x,2.593,80.07,.137,.086,.043,birch,metal)
   if(l===2)for(let u of [-1,1]){
@@ -110,8 +132,16 @@ function sputnik(q,l){
   }
  }
  if(l===2){
-  const p=t=>[.234*cos(t),y+.163+.507*sin(t),.027]
-  for(let i=0;i<22;i++)q.pipe(p(i*pi/11),p((i+1)*pi/11),.005,tint(brass,1.293),metal,.006,4)
+  // Fine exposed flex curves from the centre down to the arms.
+  for(let j=0;j<3;j++){
+   const f=q.sub(0,0,-.331+j*1.906)
+   for(let s of [-1,1]){
+    const h=.129*j
+    const p=t=>[s*(.007+.435*t+.232*sin(t*pi)),y+h+.312*(1-t)+.172*sin(2*t*pi),.126*s*sin(t*pi)]
+    for(let i=0;i<16;i++)f.pipe(p(i/16),p((i+1)/16),.0036,0x806437,metal,.0036,5,false)
+    f.pipe([s*.409,y+h,0],[s*.453,y+h,0],.013,0xb98235,metal,.013,9)
+   }
+  }
   q.ball(0,y-.127,0,.026,brass,metal)
  }
 }
