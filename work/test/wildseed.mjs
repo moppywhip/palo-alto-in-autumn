@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {Batch} from '../src/mesh.js'
+import {Batch,Frame} from '../src/mesh.js'
+import {wildChair} from '../src/wildChairs.js'
 import {setPrinter} from '../src/atlas.js'
 import {roomAt,rooms} from '../src/rooms.js'
 import {Walker} from '../src/walker.js'
@@ -60,6 +61,24 @@ wildGuests((q,u,v,a,p)=>{
 const labels=new Set()
 setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 for(let level=0;level<=2;level++){
+ // Two discs on the same plane used to shimmer when the camera panned
+ // past an empty oak stool. Check the actual triangles under the diner.
+ const stool=new Batch()
+ wildChair(new Frame(stool),{style:'oak'},level)
+ for(const r of [.008,.048,.082,.114,.145]){
+  const x=.811*r,z=-.585*r
+  let layers=0
+  for(let j=0;j<stool.ii;j+=3){
+   let inside=true
+   for(let k=0;k<3;k++){
+    const a=5*stool.i[j+k],b=5*stool.i[j+(k+1)%3],p=stool.v
+    const up=(x-p[a])*(p[b+2]-p[a+2])-(z-p[a+2])*(p[b]-p[a])
+    if(p[a+1]<.75||up<=0)inside=false
+   }
+   if(inside)layers++
+  }
+  assert.equal(layers,1,'stool seat at radius '+r+' level '+level)
+ }
  const b=new Batch()
  wildRoom(b,level)
  for(let i=0;i<b.vi;i++){

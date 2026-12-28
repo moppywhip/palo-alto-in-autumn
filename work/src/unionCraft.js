@@ -93,7 +93,7 @@ export function filaments(p,l,R){
   const angle=TAU*j/5,dist=j===0?.031:.23
   const f=p.sub(cos(angle)*dist,sin(angle)*dist,angle)
   const y=2.327+.163*j+R.b(-.149,.107)
-  f.pipe([0,y,0],[-.79*dist,5.77,0],.0055,0x211d1a,M.METAL,.005,5)
+  f.pipe([0,y,0],[-.79*dist,5.77,0],.0055,0x342e26,M.MATTE,.005,7)
   f.pole(0,0,y-.039,.067,.03,bronze,M.METAL,.019,8)
   f.pole(0,0,y-.063,.033,.031,brass,M.METAL,.03,8)
   if(l===2){

@@ -2037,12 +2037,19 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  float err=abs(abs(h.w)-abs(c.w))/(.086f+.055f*abs(c.w));
  // A sub-pixel stem against the sky has two legitimate depths. Avoid
  // throwing away the whole history on every alternating coverage sample.
- float margin=mix(2.432f,1.467f,movement);
+ // A stationary detail and the gap behind it project together on a
+ // pure pan. Treat the depth jump as coverage until the two depths
+ // separate on the previous frame, even on a small arc round the player.
+ float footprint=f.up.w*length(f.eyeTime.xyz-f.pastEye.xyz);
+ float separation=footprint*abs(1.f/max(.055f,abs(previousZ))-1.f/max(.055f,abs(c.w)));
+ float coverage=movement*(1.f-smoothstep(.043f,.47f,separation));
+ if(previousZ<0.f||c.w<0.f)coverage=0.f;
+ float margin=mix(2.432f,1.467f,movement)+.446f*coverage;
  float envelope=mix(.026f,.002f,movement);
  float3 lower=max(lo,m-margin*dev)-envelope,upper=min(hi,m+margin*dev)+envelope;
  float3 clamped=clamp(prior,lower,upper);
- float factor=mix(.939f,.858f,movement)-.079f*smoothstep(1.f,15.f,speed)
-  -movement*.418f*smoothstep(.45f,2.61f,err);
+ float factor=mix(.939f,.858f,movement)-.079f*smoothstep(1.f,15.f,speed)+.061f*coverage
+  -(movement-.958f*coverage)*.418f*smoothstep(.45f,2.61f,err);
  // When a wheel leaves a pixel, the newly visible background has
  // zero velocity. Reject the moving foreground at its *old* location
  // even for a perfectly stationary camera. Test point depth, since a

@@ -127,7 +127,16 @@ function upper(f,l,r){
   }
   for(let j of [65.181,84.756]){
    f.box(j,4.725,high+.092,1.68,.759,.086,oxide,M.METAL)
-   for(let k=0;k<12;k++)f.box(j,4.428+.053*k,high+.158,1.537,.021,.086,ash,M.METAL)
+   // Fold the louvres down over one another. Flat, spaced bars expose
+   // the back panel and turn into moving stripes from El Camino.
+   for(const s of [-1,1])f.box(j+s*.781,4.722,high+.168,.036,.686,.105,umber,M.METAL)
+   for(let k=0;k<12;k++){
+    const y=4.403+.053*k,t=high+.15,z=high+.218
+    f.b.quad(f.p(j-.767,y,z),f.p(j+.767,y,z),f.p(j+.767,y+.062,t),f.p(j-.767,y+.062,t),
+      0x968a76,M.METAL)
+    if(l===2)f.front(j,y+.002,z,1.534,.005,0x726956,M.METAL)
+   }
+   f.box(j,4.722,high+.224,.022,.678,.016,oxide,M.METAL)
   }
  }
 }

@@ -1,5 +1,6 @@
 import {M,pi,sin,cos,tint} from './palette.js'
 import {pic} from './atlas.js'
+import {lathe} from './tableware.js'
 import {rattan,shibori} from './wildBrush.js'
 import {boothZ,divider} from './wildPlan.js'
 
@@ -41,8 +42,12 @@ function windsor(q,l,c){
  }
 }
 function high(q,l,c,black){
- q.pole(0,0,.689,.071,.174,c,wood,.173,12)
- q.pole(0,0,.758,.002,.169,tint(c,1.075),M.MAPLE,.164,13)
+ // One turned oak seat. Bring the rim up above the shallow bowl while
+ // keeping the point of contact of the sitter at 760 mm.
+ const cut=tint(c,1.078)
+ if(l===2)lathe(q,[[.0004,.689],[.159,.689],[.171,.693],[.175,.705],
+  [.175,.752],[.172,.761,cut],[.162,.766],[.142,.765],[.108,.761,cut],[.0004,.76,cut]],c,M.MAPLE,22)
+ else q.pole(0,0,.689,.071,.174,c,M.MAPLE,.173,12)
  for(const d of [-1,1])for(const s of [-1,1])
   q.beam([d*.153,.004,s*.148],[d*.086,.701,s*.09],.037,.04,c,wood)
  if(!l)return
