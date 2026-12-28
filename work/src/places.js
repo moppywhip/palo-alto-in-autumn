@@ -11,7 +11,7 @@ export const places=[
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
  stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
- stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',16.671,850.681,-.963,.156,24.932,830.822,4.15,57,'Find the lower gable between the magnolias. Follow the sidewalk to Ramona Street.'),
+ stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',22.784,835.411,-1.553,.242,23.031,828.879,3.398,57,'Look through the break in the hedge at the lower gable. Follow the sidewalk toward Ramona Street.'),
  stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1228.71,-.226,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.'),
  stop('homer','Homer Avenue','Homer Avenue','Emerson to Ramona',22.464,429.966,2.48,.056,19.961,432.62,2.81,35,'Step through the green doors at Cassis or follow the hanging lights into the bakery courtyard.'),
  stop('alma','El Palo Alto Park','El Palo Alto','Alma footbridge',-174.31,-681.24,-1.355,.062,-181.24,-687.64,9.23,55,'Find the namesake redwood beside the railway, then cross the footbridge.'),
@@ -23,7 +23,10 @@ export const places=[
  {...stop('tunnel','Homer Tunnel','Homer Tunnel','Below the railroad',-205.21,415.094,.201,.033,-191.285,417.81,.466,29,'Look up at the daylight coming through the glass, then follow either ramp back to the street.'),under:true},
  stop('gates','Palm Drive Gates','Palm Drive','Stanford entrance',-464.204,33.106,2.848,.256,-474.618,36.643,4.525,65,'Pass through the sandstone arch for a view down the rows of palms.'),
  stop('bells','Bell’s Books','Bell’s Books','536 Emerson Street',-6.871,83.32,3.141,.078,-11.628,83.32,2.462,24,'Step inside and take the center staircase to the gallery and map cabinet.'),
- stop('macarthur','MacArthur Park','MacArthur Park','27 University Avenue',-292.658,-56.779,-1.623,.179,-293.625,-69.884,4.592,41,'Cross the veranda of Julia Morgan’s former Hostess House and walk through to the terrace.')
+ stop('macarthur','MacArthur Park','MacArthur Park','27 University Avenue',-292.658,-56.779,-1.623,.179,-293.625,-69.884,4.592,41,'Cross the veranda of Julia Morgan’s former Hostess House and walk through to the terrace.'),
+ stop('webster','Webster Street','Webster','South of Hamilton',690.738,194.513,-.475,.181,700.572,188.626,3.217,45,'Look for the paired porches under one dormer. Follow the curved walk next door to see the diamond panes.'),
+ stop('methodist','First Methodist Church','First Methodist','625 Hamilton Avenue',691.768,150.357,-1.042,.372,700.971,127.139,11.623,56,'Follow the folds of the sanctuary roof around to the stained glass on Webster. The garden court opens off Hamilton.'),
+ stop('inn','The Cowper Inn','Cowper Inn','705 and 711 Cowper Street',519.802,312.951,.332,.264,527.642,316.079,4.049,44,'Find the tower between the redwoods. The brick path beside the sign leads to the guest court.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

@@ -21,7 +21,7 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 | Toggle the interface, sound or fullscreen | H, U or F |
 | Return from a menu | Escape |
 
-To start across from 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
+To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 
 To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
@@ -41,6 +41,11 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | P | Palm Drive gates |
 | B | Bell’s Books on Emerson Street |
 | R | MacArthur Park at University Circle |
+| D | Webster Street by the pair of porches at 621 |
+| S | First Methodist Church at Webster and Hamilton |
+| I | The Cowper Inn between Forest and Homer |
+
+For a neighborhood walk, start at **M**, **S**, **Space** and look up at the folded roof. Open **M**, choose **D** and press **Return**. After the two porches, follow the curved path behind the hedge to see the diamond windows. Continue south along Webster or use **M**, **I**, **Return** to walk to Cowper Inn.
 
 To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 

@@ -21,8 +21,11 @@ int main(){
   Game g(d,@"build/ready",@"build/temporary",true);
   draw(g,1440,900,@"hud");
   g.action(Action::map);draw(g,1440,900,@"hudMap");
+  g.action(Action::select,23);draw(g,890,566,@"hudSmallMap");
+  draw(g,1760,1100,@"hudTallMap");
   g.action(Action::book);draw(g,1100,692,@"hudBook");
   g.action(Action::places);draw(g,931,600,@"hudPlaces");
+  draw(g,890,566,@"hudSmallPlaces");draw(g,1880,1130,@"hudTallPlaces");
   g.action(Action::options);draw(g,1120,700,@"hudGuide");
   g.action(Action::back);g.action(Action::camera);draw(g,1280,800,@"hudCamera");
  }

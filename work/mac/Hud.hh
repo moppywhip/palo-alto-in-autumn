@@ -385,7 +385,7 @@ struct Hud {
    NSDictionary* place=city.places[i];double cy=start+(i-startAt+.5)*lh;
    Rect row=box(left-9,cy-lh*.5+1,usable+18,lh-2);
    bool selected=i==game.destination;
-   bool on=hit(row,A::select,i);
+   bool on=hit(row,A::select,i,lh<49?place[@"street"]:nil);
    if(selected||on)fill(row,9,ink(selected?0xf6e4cf:0xf0ecdf));
    circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
    label(mapKey(i),box(left,cy-12,26,24),bold(11.6),cream);
@@ -420,15 +420,18 @@ struct Hud {
     int c=i/rows,r=i%rows;
     double x=X+c*(W+18)*.5,y=top+r*dh,width=(W-18)*.5;
     NSDictionary* spot=city.places[i];bool unlocked=[journal.seen containsIndex:i];
-    Rect a=box(x,y,width,dh-6);
-    bool on=hit(a,A::viewSpot,i,dh<53?spot[@"note"]:@"Show on map");
-    fill(a,11,on?ink(0xe6e0d2):ink(0xf3eee2));
-    circle(x+25,my(a),13,unlocked?moss:ink(0xe4dbcc));
-    if(unlocked)icon(@"checkmark",x+25,my(a),11.6,cream);
-    else label([NSString stringWithFormat:@"%d",i+1],box(x+12,my(a)-12,26,24),bold(12),moss);
-    const bool notes=dh>=53;
-    label(spot[@"name"],box(x+48,my(a)-(notes?22:11),width-64,notes?17:22),bold(13.5),dark,-1);
-    if(notes)paragraph(spot[@"note"],box(x+48,my(a)-4,width-63,28),sans(11.3),dim,.68);
+    double gap=dh>=37?5:3;
+    Rect a=box(x,y,width,dh-gap);
+    bool on=hit(a,A::viewSpot,i,spot[@"note"]);
+    fill(a,9,on?ink(0xe6e0d2):ink(0xf3eee2));
+    const bool street=dh>=40;
+    double rad=std::min(12.,a.size.height*.408);
+    circle(x+22,my(a),rad,unlocked?moss:ink(0xe4dbcc));
+    label(mapKey(i),box(x+9,my(a)-11,26,22),bold(rad>11?12:10.8),unlocked?cream:moss);
+    label(spot[@"name"],box(x+44,my(a)-(street?17:10),width-78,street?18:20),bold(dh<29?12.6:13.5),dark,-1);
+    if(street)label(spot[@"street"],box(x+44,my(a)+1,width-78,15),sans(11.4),dim,-1);
+    if(unlocked)icon(@"checkmark.circle.fill",nx(a)-17,my(a),14,moss);
+    else if(on)icon(@"map",nx(a)-17,my(a),13,moss);
    }
    return;
   }
@@ -567,8 +570,8 @@ struct Hud {
    if(game.flashUntil>now)fill(screen,0,ink(0xfffcf7,(game.flashUntil-now)*3.14));
   }
   if(hover!=A::none){
-   for(auto i=game.controls.rbegin();i!=game.controls.rend();++i)if(i->key==hover&&i->tag==numberOver&&i->tip){
-    double tw=length(i->tip,bold(11.7))+21;
+   for(auto i=game.controls.rbegin();i!=game.controls.rend();++i)if(i->key==hover&&i->tag==numberOver&&i->tip&&over(i->rect)){
+    double tw=std::min(w-28.,length(i->tip,bold(11.7))+21);
     auto b=box(std::clamp(mx(i->rect)-tw/2,14.,w-14-tw),my(i->rect)>h/2?i->rect.origin.y-36:ny(i->rect)+9,tw,27);
     fill(b,8,ink(0x161c19,.921));label(i->tip,b,bold(11.7),cream);break;
    }

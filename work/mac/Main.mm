@@ -477,17 +477,18 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(0);advance(1);require(g.destination==13,"Alma footbridge shortcut");
  tap(13);advance(1);require(g.destination==15,"Willow Place map shortcut");
  tap(3);advance(1);require(g.destination==16,"Grocery map shortcut");
- for(int k=17;k<=22;k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"New destination shortcut");}
+ require(c.places.count==10+std::size(shortcuts),"Every map row has a shortcut");
+ for(int k=17;k<int(c.places.count);k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"New destination shortcut");}
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
  tap(36);advance(7);
  require(c.guiding&&c.goal==10&&g.page==P::street,"Return starts a guided walk to Lincoln");
  tap(7);advance(1);require(!c.guiding&&c.goal<0,"Cancel Lincoln walk");
  tap(46);advance(1);tap(37);advance(1);tap(49);advance(12);
- require(fabs(c.p.x-16.671)<.23&&fabs(c.p.z-850.681)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
+ require(fabs(c.p.x-22.784)<.23&&fabs(c.p.z-835.411)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
  [self capture:@"Lincoln"];
  printf("At Lincoln  player %d  lens [%.3f %.3f %.3f]  separation %.3f\n",int(player(64)),c.lens().x,c.lens().y,c.lens().z,length(c.lens().pos()-c.p.pos()));
- require(player(64)&&length(c.lens().pos()-c.p.pos())>1.85f&&c.lens().pos().z<852.89f,"Arrival camera in front of south fence");
+ require(player(64)&&length(c.lens().pos()-c.p.pos())>1.85f&&c.lens().pos().z<839.61f,"Camera behind the walker at the garden gate");
  tap(46);advance(2);
  // AppKit cannot service deferred drawing in this synchronous test loop.
  // Paint the map to populate its hit regions before sending mouse clicks.
@@ -519,7 +520,8 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(fabs(c.p.x+28.561)<.12&&fabs(c.p.z-430.278)<.12,"Whole Foods crossing");
  [self capture:@"Grocery"];tap(46);advance(2);[self capture:@"MapAtGrocery"];
  for(auto item:std::initializer_list<std::pair<int,NSString*>>{{17,@"Station"},{18,@"BikePath"},{19,@"HomerTunnel"},
-    {20,@"PalmDrive"},{21,@"BookShop"},{22,@"HostessHouse"}}){
+    {20,@"PalmDrive"},{21,@"BookShop"},{22,@"HostessHouse"},{23,@"Webster"},
+    {24,@"Methodist"},{25,@"Inn"}}){
   int stop=item.first;
   tap(shortcuts[stop-10].code);advance(1);tap(49);advance(13);
   require(c.subject==stop,"Photo subject at the new map stop");
@@ -559,7 +561,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end
