@@ -1143,6 +1143,7 @@ inline float2 closeRelief(float2 uv,float3 p,float z,float3 n,float theta,consta
  float fade=1-smoothstep(4.6f,9.f,z);
  return float2(1-.919f*fade*shadow,1-fade*min(.526f,.139f*occ));
 }
+#include "Contact.metal"
 // Near-field obscurance. The sampling spiral changes phase per jittered frame.
 float contact(float2 uv,float3 ray,float z,float3 n,float theta,constant Frame& f,depth2d<float> depth){
  if(z>74)return 1;
@@ -1681,7 +1682,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
  texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],
- texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],uint2 k [[thread_position_in_grid]]){
+ texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],texture2d<half,access::read> detail [[texture(21)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -1710,7 +1711,12 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float blockers=pcf(activeShadow,f.lightMotion,p+offset,.00051f,.000097f,theta);
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
-  float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);
+  float contactTerm=1.f;
+  if(!leaf(m)&&m!=47&&f.film.w>.5f){
+   float2 local=f.film.w>2.5f&&z<36.f?contactAt(k,un,z,n,f,detail):float2(1.f,0.f);
+   float broad=local.y<1.f?contact(uv,un,z,n,theta,f,depth):1.f;
+   contactTerm=mix(broad,local.x,local.y);
+  }
   if(f.film.w>2.5f&&d2<9.f&&p.y<.46f&&n.y>.39f){
    float2 relief=closeRelief(uv,p,z,n,theta,f,depth);
    contactTerm*=relief.y;

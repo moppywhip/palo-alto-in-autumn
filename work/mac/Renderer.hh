@@ -25,7 +25,7 @@ struct Renderer {
  Horizon horizon;
  Vista vista;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows,glazing;Compute sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
+ Pipeline geometry,shadows,glazing;Compute sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
  // Recenter a single shadow cascade a quadrant at a time while walking.
  // The visible cascade stays intact until all four quadrants are ready.
@@ -33,7 +33,7 @@ struct Renderer {
  int refreshing=-1,quadrant=0;
  float4x4 pendingLight;
  float3 pendingCenter;
- Texture airLight,specular,incoming[2],localShape[2],filtered[2];
+ Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3];
  int width=0,height=0,frames=0,mode=1,quality=2;
@@ -55,6 +55,7 @@ struct Renderer {
   geometry=pipeline(d,library,@"surface",@"material",false);
   glazing=pipeline(d,library,@"surface",@"shopGlass",false);
   shadows=pipeline(d,library,@"shadowMap",@"cutout",true);
+  sampleContact=program(d,library,@"sampleContact");
   sunlight=program(d,library,@"sunlight");
   sampleSpecular=program(d,library,@"sampleSpecular");
   sampleLight=program(d,library,@"sampleLight");filterLight=program(d,library,@"filterLight");
@@ -94,6 +95,7 @@ struct Renderer {
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
   windows=texture(dev,@"Display glass",w,h,MTLPixelFormatRG32Uint,Target);
+  contactField=texture(dev,@"Local contact",quality>2?(w+1)/2:1,quality>2?(h+1)/2:1);
   specular=texture(dev,@"Reflected radiance",quality>2?(w+1)/2:1,quality>2?(h+1)/2:1);
   airLight=texture(dev,@"Atmosphere",quality>2?(w+3)/4:1,quality>2?(h+3)/4:1);
   int live=quality>2?3072:quality==2?2048:1280;
@@ -404,6 +406,8 @@ struct Renderer {
   horizon.prepare(e,f,mode);
   int frame=frames%2;
   if(quality>2){
+   textures({shape,depth,contactField});
+   dispatch(e,sampleContact,(int)contactField.width,(int)contactField.height);
    textures({depth,shadow[0],shadow[1],airLight});
    dispatch(e,sunlight,(int)airLight.width,(int)airLight.height);
   }
@@ -425,7 +429,7 @@ struct Renderer {
    textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);
