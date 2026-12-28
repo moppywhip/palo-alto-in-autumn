@@ -1,10 +1,11 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {leftReach,forkGrip,handAngle,leftRoll} from './silverware.js'
 import {workHeight,reach as dishCenter} from './cooking.js'
 import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=1024
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14,supper=15
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -107,7 +108,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
  const shut=eyelid(time,phase),h=start+12
  const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
  const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
- const open=action===talk?.00485*speech:action===dining?.00421*bite+.00148*(1-bite)*speech:0
+ const open=action===talk?.00485*speech:(action===dining||action===supper)?.00421*bite+.00148*(1-bite)*speech:0
  const swing=run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
  // A tied tail hangs under the knot as the wearer looks down.
  const flap=clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
@@ -128,7 +129,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
  }
 }
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null){
- let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal||action===stool
+ let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
  let yaw=bike?.042*q:run*.119*q+.039*sin(phase+time*.707)*(1-run)
@@ -151,7 +152,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  if(player)nod+=clamp(player.pitch,-.761,.816)*.374-.043*jog
  const tap=.5+.5*sin(time*1.146+phase)
  // A complete dining gesture independently timed to each guest. The
- // chopstick tips move from the bowl to the mouth and the palm follows.
+ // utensil moves from the dish to the mouth and the palm follows.
  const cycleFood=meal?fract((time+phase*1.36)/(6.619+sin(phase)*1.342)):0
  const bite=meal?smooth(.203,.394,cycleFood)*(1-smooth(.496,.713,cycleFood)):0
  if(meal){
@@ -323,15 +324,24 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    if(d>0){
     const [mx,my,mz]=point(out,start+12,.122,1.558,0)
     const t=time*3.668+phase
-    const tipX=mix(.424+.022*sin(t),mx,bite)
-    const tipY=mix(.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
-    const tipZ=mix(.024*cos(t),mz,bite)
-    const pitch=mix(1.011,.098,bite)+.024*sin(t)
-    const az=mix(2.152,1.061,bite)+.008*cos(t)
+    const tipX=mix(fork?.443+.009*sin(t):.424+.022*sin(t),mx,bite)
+    const tipY=mix(fork?.838+.004*(1+cos(t)):.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
+    const tipZ=mix(fork?.018+.006*cos(t):.024*cos(t),mz,bite)
+    const pitch=mix(fork?.939:1.011,.098,bite)+.024*sin(t)
+    const az=mix(fork?2.246:2.152,1.061,bite)+.008*cos(t)
     put(out,start+180,[0,0,0],tipX,tipY,tipZ,pitch,az)
-    const [gx,gy,gz]=point(out,start+180,.173,0,0)
+    const [gx,gy,gz]=point(out,start+180,fork?forkGrip:.173,0,0)
     hand=1.411+.23*bite
     wristX=gx-.063*sin(hand);wristY=gy+.063*cos(hand);wristZ=gz+.028
+   }else if(fork){
+    // Draw the blade back and forth to the left of the fork. Relax the
+    // cutting hand once the morsel has lifted clear of the plate.
+    const stroke=time*6.317+phase
+    const rest=smooth(.202,.385,cycleFood)*(1-smooth(.774,.931,cycleFood))
+    hand=handAngle
+    wristX=leftReach[0]+mix(.439+.032*sin(stroke),.411,rest)
+    wristY=leftReach[1]+.839+.004*(1+cos(stroke))+.037*rest
+    wristZ=leftReach[2]-.024-.064*rest
    }else{
     // Rest the free hand beside the bowl.
     hand=1.285
@@ -384,7 +394,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
   if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:mixing&&d<0?-.177:d*.419)
+  else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
  if(bike){

@@ -1,5 +1,6 @@
 import {curve,patch,bell} from './tailor.js'
 import {bodice,clothLimb,fingers,scarf as woolScarf} from './wardrobe.js'
+import {dinnerKnife,dinnerFork} from './silverware.js'
 import {streetFace} from './faces.js'
 import {Frame,Batch,unit} from './mesh.js'
 import {M,pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng,blend,tint} from './palette.js'
@@ -84,8 +85,9 @@ const cooks=[
  [.919,0xa56c48,0x201713,'bun','knit',0x53424a,'apron'],
  [1.043,0xad7653,0x221716,'crop','polo',0x3a3530,'apron']
 ]
-const outfit=k=>k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94)]
+// Variants 102..113 share their street clothes with the chopstick diners.
+const outfit=k=>k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i)]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -467,7 +469,15 @@ export function person(id,l){
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
  for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94)
- if(id>=99)rollingPin(b,l)
+ if(id>=102){
+  const start=b.vi
+  dinnerKnife(b,l,w)
+  bind(b,start,8)
+  const fork=b.vi
+  dinnerFork(new Frame(b),l)
+  bind(b,fork,15)
+ }
+ else if(id>=99)rollingPin(b,l)
  else if(id>=94)wireWhisk(b,l)
  if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
