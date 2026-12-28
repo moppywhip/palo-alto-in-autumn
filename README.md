@@ -2,7 +2,7 @@
 
 Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. Head north to the redwood at El Palo Alto Park, cross the footbridge or follow the creek bed. The native game runs offline in third person on Apple silicon.
 
-[Download the latest Mac build](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip) · [Release notes and ZIP checksum](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest)
+[Watch the trailer and explore screenshots](https://moppywhip.github.io/palo-alto-in-autumn/) · [Download the latest Mac build](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip) · [Release notes and ZIP checksum](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest)
 
 ## Play on a Mac
 
@@ -113,6 +113,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
+* [The trailer shot list](work/test/autumnFilm.mjs) and [camera tool](work/test/film.mm) reproduce the gameplay inputs and camera moves. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.

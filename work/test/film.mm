@@ -39,6 +39,9 @@ int main(int argc,char** argv){
    bool input=[shot[3] isKindOfClass:NSDictionary.class];
    NSDictionary* setup=input?shot[3]:nil;
    int current=4,endFrame=0,beginFrame=0,keys=16;
+   // Return the lens to the dolly after a third-person take. Reset
+   // the actor, too, so a cut cannot carry the rider into another scene.
+   if(!input)city.view(sample(shot,3,0),sample(shot,3,1),sample(shot,3,2),sample(shot,3,3));
    if(input){
     // Round commands individually, as in the interactive playback.
     // Summing fractional seconds first can ask for one frame too many.
