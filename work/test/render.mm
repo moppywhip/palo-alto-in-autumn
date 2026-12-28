@@ -33,6 +33,14 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-focus")){float x=number(),y=number();r.lens.lock({x,y});}
    else if(!strcmp(opt,"-auto"))r.lens.automatic();
    else if(!strcmp(opt,"-fov"))city.p.fov=number();
+   // Rotate the lens in place. A full sphere must share a single
+   // simulation instant across all faces, even at the poles.
+   else if(!strcmp(opt,"-look")){
+    Player& p=(city.seated||city.third)?city.observer:city.p;
+    p.a=number();p.b=number();p.fov=number();
+    if(!(fabsf(p.b)<M_PI_2&&p.fov>=1&&p.fov<179))return 3;
+    r.invalidate();
+   }
    else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
    else if(!strcmp(opt,"-y"))city.p.y=number();
    else if(!strcmp(opt,"-portrait")||!strcmp(opt,"-pose")){

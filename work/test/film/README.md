@@ -34,11 +34,11 @@ The 3,720 source frames include 120 frames of overlap between two passes down th
 
 ## Restaurant walks
 
-From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=46), follow the central aisle at Local Union 271 to the bar. Watch a cocktail being mixed, order a burger and try French toast by the folding doors. The [Local Union camera path](../lunchFilm.mjs) lasts 36 seconds.
+From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=47), follow the central aisle at Local Union 271 to the bar. Watch a cocktail being mixed, order a burger and try French toast by the folding doors. The [Local Union camera path](../lunchFilm.mjs) lasts 36 seconds.
 
 At [Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46), enter through the teal doors and follow the oak tables toward the mural. Visit the bar and kitchen, sit by the banquette for mushroom bao and head out to the patio for pizza. The [Wildseed camera path](../wildFilm.mjs) lasts 30 seconds.
 
-Both walks use the city in `preview-46`, with nine shots each. Use the current capture scripts with that version’s app resources for the closest match. The game seats the character, places each order, moves the servers and sets down the dishes. Each camera path checks the seat and order before capture. The two stereo mixes use the same wind, voices, street sounds, footsteps and plate sounds as the game.
+The nine shots at Local Union use `preview-47`. Wildseed uses `preview-46`. Use the current capture scripts with that version’s app resources for the closest match. The game seats the character, places each order, moves the servers and sets down the dishes. Each camera path checks the seat and order before capture. The two stereo mixes use the same wind, voices, street sounds, footsteps and plate sounds as the game.
 
 Run the commands from `work` on a Mac after building the game. They use Node, FFmpeg with libx264, and Python with NumPy and SciPy. Start with an empty output directory. The raw frames go directly to the encoder.
 
@@ -73,3 +73,16 @@ capture_restaurant_walk() {
 capture_restaurant_walk lunch test/lunchFilm.mjs street
 capture_restaurant_walk wildseed test/wildFilm.mjs terrace
 ```
+
+## Panoramas
+
+[Look around](https://moppywhip.github.io/palo-alto-in-autumn/look/) uses eight first-person views from `preview-47`. The camera stays at one point in the simulation while it captures each set of six overlapping square views. The [WebGL viewer](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages/look) projects those views onto the lens as you drag or zoom. It loads a small preview first and shares the location, direction and field of view in the link.
+
+To capture all eight from a built game, run these commands from `work`.
+
+```sh
+sh mac/compile test/render.mm -o build/cubeRender
+node test/film/look.mjs
+```
+
+Pass names to rebuild a selection, for example `node test/film/look.mjs local-union bar`. The output in `build/look` contains 2048, 1160 and 272 pixel WebP files for each face. Keep the same dimensions for all six faces in a set. To check the viewer locally, serve the Pages branch over HTTP and visit `/look/#local-union`.
