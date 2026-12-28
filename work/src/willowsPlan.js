@@ -120,7 +120,7 @@ export function willowsWalls(g){
  wall(-42.958,-2.186,4.126,.786)
  wall(-33.119,-14.17,25.189,21.52)
 }
-export function customers60(at){
+export function customers60(at,patio=at){
  const q=hall(null)
  for(let [x,d,a,p,k,c]of [
   [-3.548,4.284,-.076,2,44,0x385d42],[-1.77,3.855,3.075,1,31],[-5.021,2.173,-.919,3,24],
@@ -132,9 +132,10 @@ export function customers60(at){
   [5.837,14.661,.324,3,21],[.665,16.325,-2.924,3,23],
   [-2.347,16.869,.28,3,25],[-5.42,19.017,3.12,3,28],[-8.614,21.614,-.595,1,38],
   [4.886,22.942,-1.578,3,32],[-.45,22.646,-1.373,1,22],[7.066,17.29,-.134,1,32]
- ])at(q,x,-d,a,p,k,1,c)
+ ])at?.(q,x,-d,a,p,k,1,c)
+ if(!patio)return
  for(let [i,x]of breaks.entries())if(i!==3)for(let s of [-1,1]){
   if(i===4&&s===1||i===1&&s<0)continue
-  at(q,x+s*.894,1.664,s>0?pi:0,0,21+i*3+(s+1)*.5,1)
+  patio(q,x+s*.894,1.664,s>0?pi:0,0,21+i*3+(s+1)*.5,1)
  }
 }

@@ -42,7 +42,9 @@ for(let [x,y,z]of willows.lights)assert.equal(roomAt(x,z),room)
 let visitors=0
 customers60((q,x,z,a,pose,k)=>{
  const s=q.sub(x,z,a)
- const c=w.life.crowd.patrons.find(t=>hypot(s.x-t.x,s.z-t.z)<.002)
+ const group=pose===0?w.life.crowd.static:w.life.crowd.patrons
+ assert.equal(roomAt(s.x,s.z),pose===0?-1:room)
+ const c=group.find(t=>hypot(s.x-t.x,s.z-t.z)<.002)
  assert(c&&(k<40||k>43))
  assert(g.occupied(s.x,s.z,.137),'floating shopper '+[x,z])
  assert(!g.inside(s.x,s.z),'shopper inside wall '+[x,z])

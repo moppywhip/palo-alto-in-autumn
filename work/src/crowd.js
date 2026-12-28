@@ -244,6 +244,11 @@ export class Crowd{
     dine(q,k[(i*7+2*(s+1)+(d+1)/2)%k.length])
    }
   })
+  this.r=rng(601952)
+  customers60(null,(q,x,z,a,p,k)=>{
+   const spot=q.sub(x,z,a)
+   at(spot.x,spot.z,spot.a,seated,k,spot.y)
+  })
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
@@ -529,7 +534,7 @@ export class Crowd{
    const guest=this.patrons[this.patrons.length-1]
    if(c)guest.c=c
    if(p!==0)this.nav.disc(guest.x,guest.z,.211)
-  })
+  },null)
   this.r=people326
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)
   at(desk,0,-.832,pi/2,talk,23,.984)
