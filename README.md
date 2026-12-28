@@ -44,6 +44,10 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | D | Webster Street by the pair of porches at 621 |
 | S | First Methodist Church at Webster and Hamilton |
 | I | The Cowper Inn between Forest and Homer |
+| N | GreenRow, Town & Country Village, suite 10 |
+| K | CardVault, Town & Country Village, suite 125 |
+
+For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow. Facing the store, turn left for Poké House or right for The UPS Store, Antoine’s and Rowan. To reach the next arcade open **M**, choose **K** and press **Return**. Walk through the round vault to find the lounge. The other side of the drive has Briggs & Riley and Framebridge. Press **E** to examine the display cases up close.
 
 For a neighborhood walk, start at **M**, **S**, **Space** and look up at the folded roof. Open **M**, choose **D** and press **Return**. After the two porches, follow the curved path behind the hedge to see the diamond windows. Continue south along Webster or use **M**, **I**, **Return** to walk to Cowper Inn.
 
@@ -80,6 +84,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
+* [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.
 * `work/geo/world.json` uses metres from University and Emerson. Positive X points toward the bay along University and positive Z toward Paly along Emerson.
 * [Block notes](work/references/) describe what comes from photographs or measurements and what was inferred. Survey dates vary. The shops, plantings and buildings can differ from the present street. Residents and traffic are simulated.

@@ -26,7 +26,9 @@ export const places=[
  stop('macarthur','MacArthur Park','MacArthur Park','27 University Avenue',-292.658,-56.779,-1.623,.179,-293.625,-69.884,4.592,41,'Cross the veranda of Julia Morgan’s former Hostess House and walk through to the terrace.'),
  stop('webster','Webster Street','Webster','South of Hamilton',690.738,194.513,-.475,.181,700.572,188.626,3.217,45,'Look for the paired porches under one dormer. Follow the curved walk next door to see the diamond panes.'),
  stop('methodist','First Methodist Church','First Methodist','625 Hamilton Avenue',691.768,150.357,-1.042,.372,700.971,127.139,11.623,56,'Follow the folds of the sanctuary roof around to the stained glass on Webster. The garden court opens off Hamilton.'),
- stop('inn','The Cowper Inn','Cowper Inn','705 and 711 Cowper Street',519.802,312.951,.332,.264,527.642,316.079,4.049,44,'Find the tower between the redwoods. The brick path beside the sign leads to the guest court.')
+ stop('inn','The Cowper Inn','Cowper Inn','705 and 711 Cowper Street',519.802,312.951,.332,.264,527.642,316.079,4.049,44,'Find the tower between the redwoods. The brick path beside the sign leads to the guest court.'),
+ stop('greenrow','GreenRow','GreenRow','Town & Country · Suite 10',-407.48,590.993,-.89,-.041,-405.861,589.12,1.619,23,'Go inside for the fabric wall. Turn right along the walk for The UPS Store, Antoine’s and Rowan, or left for Poké House.'),
+ stop('cardvault','CardVault','CardVault','Town & Country · Suite 125',-297.947,684.576,2.157,-.052,-303.407,692.801,1.575,27,'Look through the round vault into the lounge. Cross the drive for Briggs & Riley and Framebridge.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

@@ -14,7 +14,7 @@ enum class Action {
 // Preserve the original journal indices as new places are added.
 struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
- {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'}};
+ {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'}};
 static NSString* mapKey(int i){
  if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
  if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];

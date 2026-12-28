@@ -521,7 +521,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  [self capture:@"Grocery"];tap(46);advance(2);[self capture:@"MapAtGrocery"];
  for(auto item:std::initializer_list<std::pair<int,NSString*>>{{17,@"Station"},{18,@"BikePath"},{19,@"HomerTunnel"},
     {20,@"PalmDrive"},{21,@"BookShop"},{22,@"HostessHouse"},{23,@"Webster"},
-    {24,@"Methodist"},{25,@"Inn"}}){
+    {24,@"Methodist"},{25,@"Inn"},{26,@"GreenRow"},{27,@"CardVault"}}){
   int stop=item.first;
   tap(shortcuts[stop-10].code);advance(1);tap(49);advance(13);
   require(c.subject==stop,"Photo subject at the new map stop");
