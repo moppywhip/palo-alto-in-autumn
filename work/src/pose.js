@@ -95,6 +95,36 @@ function limb(out,k,H,A,d,rot){
  put(out,k+12,[0,.484,tz],px,py,(z+w)*.5,low,0,-dz*1.28)
  put(out,k+24,[0,.083,tz],u,v,w,rot,d*.037)
 }
+// Fast close and slower opening. Derive timing from each actor's phase
+// instead of sampling a new random value during a frame or a time jump.
+export function eyelid(time,phase){
+ const seconds=3.684+.873*sin(phase*4.16)
+ let u=fract((time+phase*2.977+.19*sin(.791*time+phase))/seconds)*seconds
+ return smooth(.011,.083,u)*(1-smooth(.106,.244,u))
+}
+function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
+ const shut=eyelid(time,phase),h=start+12
+ const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
+ const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
+ const open=action===talk?.00485*speech:action===dining?.00421*bite+.00148*(1-bite)*speech:0
+ const swing=run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
+ const flap=min(.21,nod*.58)-.082+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
+ for(let i=0;i<12;i+=4){
+  const x=q[h+i],y=q[h+i+1],z=q[h+i+2],p=q[h+i+3],v=start+i
+  // The lids, cornea and lash line compress together. The 1.3 mm
+  // forward shift keeps the crease just ahead of the cheek.
+  const l=v+16*12,j=v+17*12,k=v+18*12
+  q[l]=x;q[l+1]=y*(1-.973*shut);q[l+2]=z
+  q[l+3]=p+shut*((.973*eyeY-.00154)*y+.0013*x)
+  // A separate lash line retains thickness when the cornea closes.
+  const lash=v+19*12
+  q[lash]=x;q[lash+1]=y*(1-.614*shut);q[lash+2]=z
+  q[lash+3]=p+shut*((.614*eyeY-.00315)*y+.0027*x)
+  q[j]=x;q[j+1]=y;q[j+2]=z;q[j+3]=p-open*(y+.263*x)
+  q[k]=a*x+b*y;q[k+1]=c*(a*y-b*x)+d*z;q[k+2]=d*(b*x-a*y)+c*z
+  q[k+3]=p-.096*(x-q[k])+1.65*(y-q[k+1])
+ }
+}
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
@@ -154,9 +184,24 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   yaw=.012*s;side=.013*s;hturn=.081*sin(.4*time+phase)
   nod=split?-.197-.159*pulse:.034-.102*pulse+.062*reachUp
  }
+ // Glance briefly away and return. Keep the face steady while reaching
+ // for an object, at the studio or matching the player's view direction.
+ if(!bike&&!player&&!meal&&!receipt&&!practice&&!split){
+  const t=fract(time*(.137+.026*sin(phase))+phase*.311)
+  const look=smooth(.227,.281,t)*(1-smooth(.412,.528,t))
+  const idle=action===talk||action===seated||action===stool
+  const wide=action===phone?.088:idle?.155:.339
+  hturn+=wide*look*sin(time*.449+phase*1.7)
+  if(idle){
+   const beat=smooth(.1,.78,sin(time*1.074+phase*1.61))
+   nod+=beat*.048*sin(time*5.661+phase)+.024*cos(time*.947+phase)
+   side+=.018*sin(time*1.212+phase*.547)
+  }
+ }
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
+ if(!bike)features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611)
  put(out,start+24,leg,hx,hy,hz,tilt*.548,-yaw*.47,lean)
  for(let j=0;j<2;j++){
   let d=j*2-1,k=start+(3+6*j)*12

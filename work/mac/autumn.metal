@@ -1077,12 +1077,15 @@ float pcf(depth2d<float> map,float4x4 light,float3 wp,float size,float bias,floa
  k+=map.sample_compare(depthTest,uv-w,z);
  return k/6.f;
 }
-float shadowAt(float3 p,float3 n,float d,float incidence,bool canopy,float theta,constant Frame& f,depth2d<float> A,depth2d<float> B){
+float shadowAt(float3 p,float3 n,float d,float incidence,bool canopy,bool skin,float theta,constant Frame& f,depth2d<float> A,depth2d<float> B){
  float slope=1-abs(incidence);
  float3 off=canopy?f.sun.xyz*.048f:n*sign(incidence)*(.009f+.032f*slope);
+ // The wrapped skin diffuse term stays lit slightly past the terminator.
+ // Reversing normal bias there used to cut a sharp stripe across a cheek.
+ if(skin)off=n*.011f+f.sun.xyz*(.014f+.007f*slope);
  float factor=smoothstep(33.f,44.f,d);
  float a=1,b=1;
- bool soft=f.film.w>2.5f&&!canopy&&incidence>.085f;
+ bool soft=f.film.w>2.5f&&!canopy&&(skin||incidence>.085f);
  if(soft&&factor<1)a=penumbra(A,f.lightA*float4(p+off,1),theta,.000021f+.000027f*slope,false);
  else if(factor<1)a=pcf(A,f.lightA,p+off,f.texels.x,.000019f+.000015f*slope,theta);
  if(soft&&factor>0&&d<72.f)b=penumbra(B,f.lightB*float4(p+off*3.8f,1),theta,.000075f+.000113f*slope,true);
@@ -1186,9 +1189,12 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   base*=1.f+.18f*trans;
  }
  if(m==76){
-  float wrap=saturate((incidence+.36f)/1.36f);
-  direct=f.day.rgb*wrap*shade*min(1.f,1.18f*ao);
-  ambient+=float3(.174f,.13f,.108f)*(.184f+.813f*height)*ao;
+  float3 scatter=float3(.428f,.316f,.244f);
+  float3 wrap=saturate((incidence+scatter)/(1.f+scatter));
+  direct=f.day.rgb*wrap*shade*min(1.f,1.121f*ao);
+  ambient+=float3(.172f,.136f,.117f)*(.162f+.823f*height)*ao;
+  float edge=pow(1-saturate(dot(eye,n)),3.12f);
+  ambient+=float3(.157f,.091f,.05f)*edge*ao;
  }
  if(m==75||m==77){
   float fuzz=pow(1-saturate(dot(eye,n)),2.73f);
@@ -1359,8 +1365,19 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    if(t>.0f&&t<6.5f)localReflection+=flame*shiny*exp(-5.65f*sqr(halo-.74f))*saturate(1.f-t*.134f);
   }
  }
+ if(m==76){
+  // Roll off the diffuse floor of shop lights before combining it with
+  // the sun and specular response. Keep the cheek contours under LEDs.
+  float peak=max(ambient.r,max(ambient.g,ambient.b));
+  ambient/=1.f+.441f*max(0.f,peak-.582f);
+ }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
- if(m==17||m==15||m==39){
+ if(m==76){
+  // Broad primary highlight and a much softer contribution from the sky.
+  float sheen=pow(saturate(dot(n,normalize(eye+f.sun.xyz))),26.f)*shade;
+  float high=pow(saturate(dot(n,normalize(eye+float3(.11,.963,.154)))),9.f);
+  rgb+=(f.day.rgb*sheen*.033f+f.sky.rgb*high*.039f)*ao;
+ }else if(m==17||m==15||m==39){
   float3 h=normalize(f.sun.xyz+eye);
   float spec=pow(saturate(dot(h,n)),m==17?94.f:56.f);
   rgb+=f.day.rgb*(spec*.34f*shade);
@@ -1640,9 +1657,10 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float d2=length(un)*z;
   float ao=c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
-  float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),theta,f,A,B);
+  float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),m==76,theta,f,A,B);
   if(d2<72.f&&p.y<7.6f){
-   float blockers=pcf(activeShadow,f.lightMotion,p+n*.043f*sign(dot(f.sun.xyz,n)),.00051f,.000097f,theta);
+   float3 offset=m==76?n*.017f+f.sun.xyz*.013f:n*.043f*sign(dot(f.sun.xyz,n));
+   float blockers=pcf(activeShadow,f.lightMotion,p+offset,.00051f,.000097f,theta);
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
   }
   float contactTerm=leaf(m)||m==47||f.film.w<.5f?1.f:contact(uv,un,z,n,theta,f,depth);

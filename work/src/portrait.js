@@ -34,6 +34,7 @@ const skin=76,warm=0xc97855
 export function portrait(b,l,tone,dark,onBike){
  if(l===0)return face(b,l,tone,dark,onBike?'helmet':'crop','',1)
  const top=b.vi,rich=l===2
+ const lids=[]
  let sample
  patch(b,rich?176:76,rich?124:62,(s,v,i)=>{
   const y=v*211
@@ -78,6 +79,7 @@ export function portrait(b,l,tone,dark,onBike){
    Y[0]+=.00173;Y[1]+=.0021-.0022*p
    b.tube(x,Y,.000466,.000081,dark,77,4,false)
   }
+  const eyeStart=b.vi
   const eye=(t,v)=>{
    const z=31.65+t*14.35,y=97.8+.737*t+(v>0?3.84:3.12)*v*(1-.127*t)*Math.pow(max(0,1-t*t),.89)
    return world(front(y,z)+1.491+(1-t*t)*3.71*(1-.384*v*v),y,d*z)
@@ -93,7 +95,9 @@ export function portrait(b,l,tone,dark,onBike){
   ball([eyeball[0]+.001815,eyeball[1]+.001538,eyeball[2]+.00167],.516,.803,.702,0xfffee8,0,7)
   const rim=blend(tone,0x7c443b,.44)
   stitch(lineOf(15,t=>eye(2*t-1,-1)),.63,rim)
+  const lashStart=b.vi
   stitch(lineOf(19,t=>eye(2*t-1,1)),lineOf(19,t=>.521+.598*sin(pi*t)),0x42302a,77)
+  lids.push([eyeStart,lashStart,16],[lashStart,b.vi,19])
   stitch(lineOf(15,t=>{
    let p=eye(t*1.914-.964,1.728)
    p[0]+=.000341;p[1]+=.00247
@@ -116,6 +120,7 @@ export function portrait(b,l,tone,dark,onBike){
  }),lineOf(25,t=>.262+.503*sin(t*pi)),0x62342c)
  hair(b,dark,rich,onBike)
  bind(b,top,1)
+ if(!onBike)for(let [first,end,k] of lids)for(let i=first;i<end;i++)b.v[i*5+3]=b.v[i*5+4]=k
 }
 
 // Locks are swept over the scalp with a separate fringe. Their tapered
@@ -183,4 +188,3 @@ function hair(b,dark,rich,onBike){
   }
  }
 }
-

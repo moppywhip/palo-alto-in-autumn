@@ -1,3 +1,4 @@
+import {fingers} from './wardrobe.js'
 import {Frame} from './mesh.js'
 import {M,pi,TAU,cos,sin,abs,min,max,floor,smooth,mix,clamp,tint,blend,rng} from './palette.js'
 import {patch,thread,lineOf,curve,bell} from './tailor.js'
@@ -93,17 +94,9 @@ function fleece(b,l,tone){
 const armpiece=[[.842,.002,.033,.035],[.861,.003,.035,.036],[.899,0,.043,.04],[.912,.002,.049,.05],
  [.954,.001,.051,.052],[1.009,.002,.061,.058],[1.082,.003,.061,.058],[1.112,.003,.058,.056],[1.213,.003,.071,.068],
  [1.323,.005,.068,.07],[1.359,.004,.066,.072],[1.389,.005,.061,.064],[1.411,0,.049,.054],[1.43,0,.012,.017]]
-function fingers(b,l,tone,d,z,grip){
- const base=blend(tone,0x8a583a,.11)
+function hand(b,tone,d,z,grip){
  loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,76,17,z,.79)
- for(let j=0;j<4;j++){
-  const x=.027-.018*j,len=[.068,.074,.068,.05][j]*(grip?.57:1)
-  const points=[[x,.763,z-.002*d],[x,.744,z-.006*d],[x+.002,.761-len*.74,z-.018*d],[x+.006,.765-len,z-(grip?.043:.032)*d]]
-  thread(b,points,[.0097,.0093,.0086,.0069],base,76,8)
-  for(let i=0;i<4;i++)b.ball(points[i],.009-i*.00044,.0086-i*.00032,.00871-i*.0003,tone,76,7,5)
- }
- thread(b,[[.021,.804,z],[.039,.784,z-.012*d],[.048,.764,z-.021*d],[.045,.745,z-.032*d]],[.015,.014,.011,.008],tone,76,10)
- b.ball([.045,.745,z-.032*d],.008,.008,.008,tone,76,9,6)
+ fingers(b,tone,d,z,grip,true)
 }
 function sleeve(b,l,tone,j,bike){
  const h=6+6*j,d=j*2-1,z=.194*d
@@ -130,7 +123,7 @@ function sleeve(b,l,tone,j,bike){
   b.ball([.002,.844,z-.036],.017,.017,.005,0x0f1416,18,14,6)
  }
  bind(b,k,h,h+1,y=>smooth(1.169,1.063,y))
- k=b.vi;fingers(b,l,tone,d,z,bike);bind(b,k,h+2)
+ k=b.vi;hand(b,tone,d,z,bike);bind(b,k,h+2)
 }
 const denim=[[.107,.003,.051,.052],[.122,.001,.058,.054],[.163,-.001,.058,.055],
  [.197,.002,.059,.051],[.255,-.006,.056,.054],[.374,-.017,.068,.061],[.422,-.007,.068,.063],
@@ -208,4 +201,3 @@ export function outerwear(b,l,tone,bike){
   jeans(b,l,i)
  }
 }
-

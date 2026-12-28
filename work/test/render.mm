@@ -32,6 +32,23 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-fov"))city.p.fov=number();
    else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
    else if(!strcmp(opt,"-y"))city.p.y=number();
+   else if(!strcmp(opt,"-portrait")||!strcmp(opt,"-pose")){
+    // Inspect one model in neutral bind pose at the same distance,
+    // camera angle and light for every outfit. No simulation time drift.
+    int key=value();float x=number(),y=number(),z=number(),a=number();
+    auto color=(uint32_t)strtoul(argv[++i],nullptr,16);
+    NSArray* values=@[];
+    if(!strcmp(opt,"-pose")){
+     values=parseJSON(readFile(@"build",[NSString stringWithUTF8String:argv[++i]]));
+     if(values.count!=240)throw std::runtime_error("Pose size");
+    }
+    auto pose=[city.logic evaluateScript:
+     @"((args,joints) => { const actor = new Float32Array(args), pose = new Float32Array(240);"
+     @" for(let i=0;i<pose.length;i+=12)pose[i]=pose[i+5]=pose[i+10]=1;"
+     @" pose.set(joints);return () => [1,actor,pose,pose.length] })"];
+    city.game[@"actors"]=[pose callWithArguments:@[@[@(key),@(x),@(y),@(z),@(a),@(color),@1,@5,@0,@0,@0,@0,@0,@0,@0,@0],values]];
+    r.invalidate();
+   }
    else if(!strcmp(opt,"-car")){
     int key=value();float x=number(),z=number(),a=number();
     auto color=(uint32_t)strtoul(argv[++i],nullptr,16);
