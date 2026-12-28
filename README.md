@@ -56,7 +56,7 @@ To visit **The Willows Market**, follow Middlefield over San Francisquito Creek 
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
-For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Indoors, walk past the host stand to sit near the front windows, beside the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
+For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Inside, look for the red compass over the three chalkboards on the left. The little printed cards next to the host’s flowers and on the front tables contain a plain-text lunch menu. Walk past the host stand to sit near the front windows, beside the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
 [Walk from University to the bar at Local Union](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=46) or [step through the teal doors at Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46). A server brings your order to the table. Both menus are short selections. All orders stay in the game.
 
@@ -75,6 +75,8 @@ At Town & Country, enter **Sur La Table** and follow the middle aisle to the gla
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 
 Facing 225 Lincoln, turn left toward Emerson. Turn right on Emerson to see the blue shingled house at 1085, the diamond attic windows at 1035 and the raised beds at 1027. Across the street, look under the arched porch of the bungalow at 1040 for the swing.
+
+From Lincoln, turn onto [Ramona Street](work/references/lincoln.md#ramona-north-and-south-of-lincoln) for the porches at 1047 and 1048. Cross back over Lincoln to look for the steep, double-sloped roof over the yellow door at 1115 and the two shingled houses across the street.
 
 For the south side of Lincoln, return to 225 and head toward Emerson. Turn left and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
 
