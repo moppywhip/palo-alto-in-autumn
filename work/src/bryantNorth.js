@@ -1,5 +1,6 @@
 // Bryant, from the creek to Hawthorne. Eave breaks, cross gables and
 // dormers are fitted to local survey returns in geo/bryantNorth.py.
+import {bryantCourt,courtWalks} from './bryantCourt.js'
 import {bryantRoofs} from '../geo/bryantRoofs.js'
 import {Frame,edge} from './mesh.js'
 import {M,pi,rng,tint,min,abs,round} from './palette.js'
@@ -14,8 +15,9 @@ import {bush,fence,pots,tuft} from './garden.js'
 const white=0xeee9d9,sage=0x9da791
 const brown=0x563a2c,moss=0x585d4d,slate=0x48474a,bark=0x3f332b
 const glass=0x93968c,smoke=0x5d6159
-export const bryantNorth={57476:revival,57674:craftsman,57518:bungalow,57520:yellowHouse}
+export const bryantNorth={...bryantCourt,57476:revival,57674:craftsman,57518:bungalow,57520:yellowHouse}
 const walks={
+ ...courtWalks,
  // door u, width, distance to foot of steps, footprint base
  57476:[-1.863,1.827,1.232,.869],
  57674:[2.705,1.711,.547,.559],
@@ -25,12 +27,21 @@ const walks={
 export function bryantFronts(city){
  if(city.bryantNorth)return
  city.bryantNorth=true
+ // The older synthetic garden layer put a large tree in the small
+ // forecourt at 203. Keep the London plane in the street planting.
+ if(city.t){
+  city.t=city.t.filter(p=>p[6]!==0||p[0]!==182.5||p[1]!==-401.5)
+  // Shift the inferred garden tree out of the tiled entry canopy.
+  for(let p of city.t)if(p[6]===3&&p[0]===190.75&&p[1]===-409.25){p[0]=191.683;p[1]=-411.12}
+ }
  for(let row of city.b){
   const id=row[0],spec=walks[id]
   if(!spec)continue
   const [x,width,reach,base]=spec,lot=row[11]
   lot[3]=[width,[x,.06,x,lot[2][0]+.338]]
   lot[6]=[reach,base]
+  if(id===57508)lot[3][1]=[x,.141,x,2.516,-3.535,3.715,-3.253,6.939]
+  if(id===57512)lot[2][3]=null
   // Keep back lot lines and the lane. Model the street fences, plants
   // and gate openings with their corresponding front walks below.
   for(let pair of lot[4])if(pair[0]<5||pair[0]>6)pair[0]=0

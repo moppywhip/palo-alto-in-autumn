@@ -1,4 +1,4 @@
-"""Resolve four roof stacks in the 100 and 200 blocks of Bryant.
+"""Resolve roof stacks in the 100 and 200 blocks of Bryant.
 
 Use the local house frames from streetside.py. A short, near vertical
 transition is a wall above a lower roof, not a shingled slope.
@@ -74,5 +74,28 @@ include(57520,[
     xridge(-.531,7.049,.371)+[(0,-.856,5.147),(0,.318,8.643)]+ends(1.545,5.435)+sides(-1.753,.772),
     [(0,0,6.948)]+ends(8.8,14.87)+sides(-1.56,2.659)
 ],[-5.071,-.305,5.041,-.305,5.045,-16.126,-5.024,-16.122],.379)
+
+# The 203 parapet has a band of little red tiles hiding a flat centre.
+include(57508,[
+    [(0,0,7.313),(0,-.426,6.826),(0,.421,13.143),(.396,0,8.498),(-.418,0,8.503)],
+    [(0,0,5.872)]
+],[-4.175,-.122,4.135,-.122,3.441,-14.771,-1.618,-14.844,-2.752,-15.741,-4.35,-15.502,-5.074,-14.602,-7.137,-14.415,-6.907,-9.769,-5.551,-9.277,-5.519,-8.422,-4.371,-7.011],.204)
+
+# 216. The first hipped roof rises to a thin stucco wall, followed by
+# another hip with the same pitch. One-storey entrance behind the trees.
+include(57512,[
+    xridge(-.073,4.538,.348)+[(0,-.357,2.985)],
+    xridge(-.277,6.981,.332)+[(0,-.363,4.471),(0,.358,14.212)]+ends(2.938,27.1),
+    [(0,-.33,.087),(0,.355,14.196),(.327,0,8.329),(-.332,0,6.887)]+ends(15.743,26)
+],[-3.996,-.594,3.836,-.594,3.836,-24.062,-9.241,-24.062,-9.241,-16.298,-5.02,-16.298,-5.02,-6.934,-3.996,-6.934],.537)
+
+# 222. An upper bay projecting over a pair of car doors. Both gables
+# appear at the ends of one transverse ridge.
+include(57525,[
+    xridge(-.065,7.247,.532)+ends(-1.143,5.565),
+    [(0,-.56,4.958),(0,.551,9.386)],
+    xridge(-6.175,7.296,.554)+ends(-1,13.897),
+    [(0,0,5.349)]
+],[-2.97,-.205,2.931,-.205,2.93,-13.298,-8.951,-13.289,-8.951,-1.773,-2.97,-1.773],.337)
 
 export('bryantRoofs',geometry,'Bryant Street. Frame angle, wall outline, measured roof facets.')
