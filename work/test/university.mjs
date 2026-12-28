@@ -62,10 +62,23 @@ for(let r of data.b){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
-  let glass=0,canopy=0
+  let glass=0,canopy=0,tumblers=0
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
+    // Oklava has six open tumblers on its tables. Each section has a
+    // foot, a water surface and seven pairs of sloped wall triangles.
+    if(id===1001&&l===2&&b.c[4*j]===170&&b.c[4*j+1]===255&&b.c[4*j+2]===0){
+     for(let r=0;r<3;r++){
+      const v=b.i[i+r],x=b.v[5*v],y=b.v[5*v+1],z=b.v[5*v+2]
+      assert.equal(b.n[4*v+3],78)
+      assert(y>.908&&y<1.136)
+      assert(Math.hypot(x-b.v[5*j],z-b.v[5*j+2])<.027)
+      assert(Math.abs(b.n[4*v+1])>0)
+     }
+     tumblers++
+     continue
+    }
     if(id===66862&&b.n[j*4+1]){
      assert.equal(Math.abs(b.n[j*4+1]),126)
      let h=b.v[j*5+1]
@@ -84,6 +97,7 @@ for(let r of data.b){
     glass++
    }
   }
+  if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
   if(id===59672||id===66862||id===59643)assert.equal(canopy,8)
   assert(glass>0&&glass%2===0)
   if(l===2)panes+=glass/2
