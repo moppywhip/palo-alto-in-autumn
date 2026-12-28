@@ -1,3 +1,4 @@
+import {linen,shaker} from './barWork.js'
 import {garments,handlers,handlerKey} from './canineRig.js'
 import {curve,patch,bell} from './tailor.js'
 import {bodice,clothLimb,fingers,scarf as woolScarf} from './wardrobe.js'
@@ -102,8 +103,9 @@ export function whenSeated(k){
  const i=casual.findIndex(a=>a[0]===k)
  return i<0?k:seatedKey+i
 }
-const outfit=k=>k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i)]
+const workLook=k=>k===linen?44:k===shaker?49:k
+const outfit=k=>k===linen||k===shaker?designs[workLook(k)-20]:k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -487,7 +489,49 @@ export function bicycle(b,l,color){
   bind(b,start,15,18+i,y=>y<.158?1:0)
  }
 }
+// The two metal tins meet at the wider rim. The hand pose presses on
+// the flat ends and the whole assembly turns around the same center.
+function barTool(b,l,id){
+ const v=b.vi,q=new Frame(b)
+ if(id===shaker){
+  const n=l===2?24:l?13:8
+  const tin=(a,c,r,s,col,m=M.METAL)=>q.pipe([0,0,a],[0,0,c],r,col,m,s,n)
+  tin(-.119,.033,.033,.044,0xb9bdbe,M.CHROME)
+  tin(.033,.125,.04,.0315,0x87898a,M.CHROME)
+  tin(-.127,-.119,.032,.033,0x989697)
+  tin(.124,.129,.031,.03,0x969493)
+  tin(.031,.038,.045,.045,0xd1cdca)
+  if(l){
+   tin(-.117,-.113,.0335,.034,0xd9dcda)
+   tin(-.111,-.109,.034,.034,0x6d6b6c)
+   tin(.11,.113,.0332,.033,0x454442)
+   tin(.114,.117,.033,.0329,0xc7b997)
+  }
+ }else{
+  // Two layers, rounded selvages and a shallow crease under the palm.
+  // The stripes follow the folded fabric, including its rolled ends.
+  const steps=l===2?36:l?20:10
+  for(const fold of [0,1]){
+   patch(b,l===2?32:l?20:12,steps,(u,v,i,j)=>{
+    const square=x=>Math.sign(x)*abs(x)**.404
+    const t=u*TAU
+    const edge=smooth(.39,.509,abs(v-.5)),a=1-.958*edge
+    const z=(v-.5)*.117+.002*fold
+    const x=square(cos(t))*(.083-.006*fold)*(1-.112*edge)+.005*sin(v*7.94)+.002*fold
+    const wave=fold*(.0022*cos(v*13+.71)+.0014*sin(88*x+9*v))
+    const crease=.0027*smooth(.038,.079,abs(x))*(1+.54*cos(v*21))
+    const y=.006+.0095*fold+.0048*square(sin(t))*a+wave+crease
+    const band=Math.min(j,steps-j)
+    const col=band===3||l===2&&band===5?0x275675:fold?0xf4eee3:0xd9d5c7
+    return [[x,y,z],tint(col,.962+.036*cos(17*v+i*.45)),M.FABRIC]
+   },true,true)
+  }
+ }
+ bind(b,v,15)
+}
 export function person(id,l){
+ const task=id
+ id=workLook(id)
  const b=new Batch(l===2?9600:l?2860:1110)
  const lead=handlers.includes(id)
  if(lead)id=garments[id-handlerKey]
@@ -507,6 +551,7 @@ export function person(id,l){
  }
  else if(id>=99)rollingPin(b,l)
  else if(id>=94)wireWhisk(b,l)
+ if(task===linen||task===shaker)barTool(b,l,task)
  if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b

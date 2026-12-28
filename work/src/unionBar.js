@@ -167,15 +167,16 @@ function mugs(q,x,l){
  }
 }
 function shelfCups(p,l){
- for(let j=0;j<8;j++){
-  const x=.326+j*.137
+ p.box(3.308,1.368,.485,.818,.022,.107,walnut,M.MAPLE)
+ for(let j=0;j<6;j++){
+  const x=2.962+j*.137
   const f=p.sub(x,.543,1.023*sin(j*5),1.285)
   p.pole(x,.509,1.333,.073,.004,bronze,M.METAL,.005,6)
   hungMug(f,1.227+.393*sin(j*23),l)
  }
 }
-function glassRack(q,x,count,l){
- const p=q.sub(x,.312,0,1.359)
+function glassRack(q,x,count,l,depth=.312){
+ const p=q.sub(x,depth,0,1.359)
  const n=l===2?13:7
  for(let j=0;j<count;j++){
   const t=p.sub((j-(count-1)/2)*.128,-.013*(j%2))
@@ -240,7 +241,14 @@ function cabinet(p,l,R,end){
    mugs(p,d*.987,l)
    if(d<0)glassRack(p,1.426*d,5,l)
   }
-  if(end)glassRack(p,-.666,4,l)
+  if(end){
+   glassRack(p,-.666,4,l)
+   // A second row hangs in front of the dark space by the taps.
+   // Each stem slides back between two parallel brass guides.
+   glassRack(p,-1.089,9,l,.463)
+   p.box(-1.091,1.366,.501,1.197,.026,.043,bronze,M.METAL)
+   for(let x of [-1.624,-.583])p.box(x,1.38,.504,.044,.074,.056,iron,M.METAL)
+  }
  }
 }
 function espresso(p,l){
@@ -317,6 +325,26 @@ export function cooler(f,l){
 
 // Three floating shelves with clipped tickets and succulents occupy
 // the plaster pier. A narrow lamp lights the register below.
+const till=()=>pic('271 till',304,172,(g,w,h)=>{
+ g.fillStyle='#eff3f0';g.fillRect(0,0,w,h)
+ g.fillStyle='#314859';g.fillRect(0,0,w,21)
+ textFit(g,'LU 271',34,11,46,12,'Serif',740,'#ffdfac')
+ textFit(g,'BAR',255,11,48,10,'Narrow',680,'#ffffff')
+ const labels=['TOAST','BURGER','SIDES','COFFEE','WINE','DRAFT','JUICE','WATER']
+ for(let k=0;k<8;k++){
+  const x=9+(k%2)*88,y=29+Math.floor(k/2)*34
+  g.fillStyle=['#d3e2df','#fae4c6','#d8dfef','#e5ded7'][k>>1]
+  g.fillRect(x,y,83,29)
+  textFit(g,labels[k],x+41,y+15,68,11,'Narrow',630,'#2f383e')
+ }
+ g.fillStyle='#ccd8d9';g.fillRect(188,21,2,h)
+ for(let i=0;i<5;i++){
+  g.fillStyle='#a1abb2';g.fillRect(199,37+16*i,51+i%2*21,3)
+  g.fillRect(280,37+16*i,9,3)
+ }
+ g.fillStyle='#43735b';g.fillRect(199,131,96,29)
+ textFit(g,'SEND',247,146,71,12,'Narrow',700,'#ffffff')
+})
 function register(p,l){
  const R=rng(27148)
  p.box(0,2.819,.197,.398,3.827,.358,0xf1ebdb,M.STUCCO)
@@ -357,8 +385,20 @@ function register(p,l){
  pos.box(0,.194,.019,.255,.151,.022,ebony,M.METAL)
  pos.front(0,.194,.031,.24,.137,0xd4e3df,M.MATTE)
  if(l===2){
-  for(let d of [-1,1])for(let j=0;j<4;j++)pos.front(.055*d,.219-.022*j,.032,.096,.016,0xc3d4cf,M.MATTE)
-  pos.front(0,.248,.032,.212,.011,0x668890,M.MATTE)
+  pos.front(0,.194,.032,.238,.135,0xffffff,M.LIT,till())
+  const printer=pos.sub(.202,-.038,-.024)
+  printer.box(0,.057,0,.125,.114,.148,0x373633,M.MATTE)
+  printer.front(0,.079,.075,.089,.013,0x111719,M.MATTE)
+  printer.front(.036,.039,.076,.013,.005,0x8bba84,M.GLOW)
+  printer.box(0,.114,.033,.083,.003,.044,0x252523,M.MATTE)
+  printer.box(0,.138,.039,.072,.043,.002,paper,M.FABRIC)
+  for(let i=0;i<4;i++)printer.front(-.006,.151-i*.006,.0407,.049-i%2*.008,.0015,0x5b5d56,M.MATTE)
+  const cord=[[0,.084,-.026],[.084,.023,-.059],[.124,.013,-.071],[.134,.026,-.054]]
+  for(let i=1;i<cord.length;i++)pos.pipe(cord[i-1],cord[i],.004,ebony,M.MATTE,.004,5)
+  const reader=pos.sub(-.232,.011,-.126)
+  reader.box(0,.014,0,.092,.026,.128,ebony,M.METAL)
+  reader.flat(0,.028,-.024,.074,.04,0x7da8aa,M.MATTE)
+  for(let j=-1;j<=1;j++)for(let k=0;k<3;k++)reader.box(j*.022,.029,.017*k,.015,.006,.011,k===2?j<0?0xa33c33:0x5e9479:0x615e59,M.MATTE)
  }
  for(let d of [-1,1]){
   const f=p.sub(.103*d,.442,d*.098,1.057)
@@ -506,6 +546,6 @@ export function backBar(f,l){
  espresso(p.sub(4.629,.022),l)
  cellar(f,l)
  if(l){
-  shelfCups(p,l)
+  shelfCups(f.sub(0,-1.494),l)
  }
 }

@@ -25,7 +25,11 @@ export function conversations(cast){
     const d=hypot(b.x-a.x,b.z-a.z)
     if(d<.698||d>1.725)continue
     const A=bearing(a,b),B=bearing(b,a)
-    if(abs(A)>.792||abs(B)>.792||roomAt(a.x,a.z)!==roomAt(b.x,b.z))continue
+    // At a long counter the nearest partner sits alongside, facing the
+    // same way. Only match consecutive occupied stools turning inward.
+    const neighbors=a.support?.counterSeat!=null&&b.support?.counterSeat===a.support.counterSeat+1
+    if(neighbors?(A>=0||B<=0||abs(A)>1.52||abs(B)>1.52):(abs(A)>.792||abs(B)>.792))continue
+    if(roomAt(a.x,a.z)!==roomAt(b.x,b.z))continue
     const rank=.36*d+abs(A)+abs(B)
     const pitch=atan2(eyeHeight(b)-eyeHeight(a),d)
     matches.push({a,b,A,B,pitch,rank})

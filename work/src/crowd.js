@@ -377,10 +377,13 @@ export class Crowd{
    if(c)this.patrons[this.patrons.length-1].c=c
   })
   this.r=seed
-  unionGuests((q,k,eating)=>at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+this.sequence*7)%12:k),
-   (f,x,z,a,k)=>{
+  unionGuests((q,k,eating,seat)=>{
+   at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+this.sequence*7)%12:k)
+   if(seat!=null)this.patrons[this.patrons.length-1].support={raise:0,foot:0,counterSeat:seat}
+  },(f,x,z,a,k,station)=>{
     at(f,x,z,a,k===47||k===50?browsing:k===48||k===49?talk:looking,k)
     const staff=this.patrons[this.patrons.length-1]
+    if(station)staff.support={raise:0,foot:0,station:k}
     staff.c=k===47||k===50?0xe1ddd3:k===48?0x9f623e:0x24343c
    })
   lunch261(null,null,(q,j,s)=>{if(j!==2&&!(j===4&&s===-1)&&j!==6)at(q,0,0,pi/2,seated,[[25,31],[32,30],[],[21,27],[26,24],[29,33]][j][s>0?1:0])})

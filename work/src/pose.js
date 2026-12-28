@@ -1,5 +1,6 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {barShift} from './barWork.js'
 import {leftReach,forkGrip,handAngle,leftRoll} from './silverware.js'
 import {workHeight,reach as dishCenter} from './cooking.js'
 import {handoff,server} from './coffee.js'
@@ -286,6 +287,26 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   hturn=-tray.d*(.141-.089*r)
   nod=-.249-.482*r+.099*tray.open+.008*s
  }
+ const task=support?.station?barShift(support.station,time):null
+ const rail=support?.counterSeat!=null
+ if(task){
+  hx=hz=0
+  tilt=task.tilt;nod=task.nod;yaw=task.yaw;hturn=task.turn
+  if(task.prop)put(out,start+180,[0,0,0],...task.prop)
+ }
+ if(rail){
+  const wait=smooth(.19,.938,cos(time*.853+phase))
+  const forward=.163+.009*cos(time*1.552+phase)
+  tilt=-forward-.051*wait
+  if(dialog){
+   yaw=.222*dialog.angle
+   tilt+=.048
+   hturn=.871*dialog.angle
+  }else{
+   hturn=.238*sin(time*.843+phase)
+   nod=mix(.131,-.277,wait)+.022*s
+  }
+ }
  if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
@@ -478,27 +499,43 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     pronation=rest*d*1.26
    }
   }
+  if(rail){
+   // The bar edge is 382 mm from the stool center. Rest fingertips
+   // over the edge with room for the menus, tumblers and spritzes.
+   const r=dialog?lift:0
+   wristX=.331+.017*s-.075*r
+   wristY=.904+(support.counterSeat%3===2?.007:0)+.004*sin(time*2.913+phase)+.138*r
+   wristZ=d*(.194+.024*sin(phase+time*.732)+.02*r)
+   hand=1.523+.526*r
+   pronation=d*(1.354-.83*r)
+  }
   const serving=tray&&tray.d===d
   if(serving){
    wristX=tray.wrist[0];wristY=tray.wrist[1];wristZ=tray.wrist[2]
    pronation=-d*(pi/2-.962*tray.open)
    hand=pi/2-.913*tray.open
   }
-  if(knead||mixing||sit||receipt&&d>0||serving){
+  const grip=task&&(d<0?task.left:task.right)
+  if(grip){
+   wristX=grip.x;wristY=grip.y;wristZ=grip.z;hand=grip.angle
+   pronation=grip.twist
+  }
+  if(knead||mixing||sit||receipt&&d>0||serving||task){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
+   if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
-   if(serving&&tray.over>0){
+   if(serving&&tray.over>0||task?.over&&d>0){
     // The elbow can swivel around the shoulder-to-wrist line without
     // changing either bone length. Project a sideways pole onto its
     // perpendicular plane when reaching over the high bar.
     const dx=wristX-X,dy=wristY-Y,dz=wristZ-Z
     const l2=dx*dx+dy*dy+dz*dz
     const t=(.289**2-.27**2+l2)/(.00000001+2*l2)
-    const a=tray.over*1.512,b=-cos(a),c=d*sin(a)
+    const a=task?.over||tray.over*1.512,b=-cos(a),c=d*sin(a)
     const proj=(dy*b+dz*c)/max(l2,.00001)
     const u=-dx*proj,v=b-dy*proj,w=c-dz*proj
     const r=Math.sqrt(max(0,.289**2-l2*t*t))/max(.0001,hypot(u,v,w))
-    elbowZ=mix(elbowZ,Z+dz*t+w*r,smooth(.016,.564,tray.over))
+    elbowZ=mix(elbowZ,Z+dz*t+w*r,task?1:smooth(.016,.564,tray.over))
    }
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
@@ -518,7 +555,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
-  if(serving)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,mix(tray.turn,.061*d,tray.open),pronation)
+  if(grip)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,grip.roll,pronation)
+  else if(rail)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.058,pronation)
+  else if(serving)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,mix(tray.turn,.061*d,tray.open),pronation)
   else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
   else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)

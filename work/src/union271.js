@@ -5,6 +5,7 @@ import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
 import {pull,awning} from './unionPavilion.js'
 import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
+import {linen,shaker} from './barWork.js'
 import {archLine,counter,kitchen,stools,barDepth,barIndex,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
@@ -400,10 +401,17 @@ export function unionGuests(sit,bartend){
  })
  const bar=counter(null)
  for(let j of [0,2,3,5,7,8,10]){
-  sit(bar.sub(stools[j],1.15,pi+(j%3-.5)*.069,tall),seatedWardrobe[(j*3+3)%16])
+  const side=j===2||j===7?-1:j===3||j===8?1:0
+  const a=side?side*.149:(j%3-.5)*.069
+  sit(bar.sub(stools[j],barDepth(j),pi+a,tall),seatedWardrobe[(j*3+3)%16],false,j)
  }
  const f=frame(null,F)
- for(let [x,z,a,n]of [[2.441,-9.337,3.512,44],[2.479,-12.485,.146,50],[2.471,-15.501,2.812,49],[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
+ // Stand over the clear section of the rail, the left edge of the
+ // register, and the mixing station. Keep the service path at stool 5.
+ for(const [x,z,a,key]of [[3.409,-.377,pi,linen],[-.325,-.424,0,50],[-2.848,-.458,pi,shaker]]){
+  bartend(f,2.013-z,x-12.653,a,key,true)
+ }
+ for(const [x,z,a,n]of [[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
   bartend(f,x,z,a,n)
  }
 }

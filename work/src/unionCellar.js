@@ -386,10 +386,21 @@ export function garnish(f,l){
   p.pole(0,0,.317,.008,.031,silver,M.CHROME,.032,12,false)
  }
  for(let j=0;j<4;j++){
-  const u=f.sub(3.366+.108*j,.113,0,1.098)
-  u.pole(0,0,.004,.031,.032,iron,M.METAL,.03,8)
-  lathe(u,[[.026,0],[.043,.019],[.041,.077],[.023,.118],[.014,.123],[.012,.168]],j%2?0x733625:0x935427,M.GLAZE,11)
-  u.pole(0,0,.16,.043,.014,nickel,M.CHROME,.005,8)
-  u.pole(0,0,.031,.037,.044,paper,M.MATTE,.043,12,false)
+  const u=f.sub(3.366+.108*j,.113,.145*cos(2.3*j),1.098)
+  const tone=[0x93411b,0x54151d,0xad6820,0x643323][j]
+  const neck=.154+.008*(j%2)
+  lathe(u,[[.002,.001],[.038,.001],[.043,.009],[.043,.073],[.04,.085],
+   [.023,.109],[.014,.117],[.014,neck],[.016,neck+.004]],tone,M.GLAZE,l===2?16:9)
+  u.pole(0,0,neck,.014,.015,nickel,M.METAL,.011,12,false)
+  u.pole(0,0,.023,.047,.0435,paper,M.FABRIC,.0435,16,false)
+  if(l===2){
+   wrapPaper(u,.0435,.022,.049,11,16)
+   const metal=j%2?bronze:silver
+   u.pole(0,0,neck+.014,.011,.009,metal,M.CHROME,.006,8)
+   u.pipe([0,neck+.025,0],[.004,neck+.037,.012],.006,metal,M.CHROME,.004,8)
+   u.pole(0,0,.133,.013,.0145,metal,M.METAL,.0145,10,false)
+   u.pole(0,0,.073,.002,.0436,metal,M.METAL,.0436,12,false)
+   u.pole(0,0,.016,.002,.0436,metal,M.METAL,.0436,12,false)
+  }
  }
 }

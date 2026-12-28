@@ -72,7 +72,7 @@ for(let r of data.b){
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
    [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}], // tumblers
-   [0x314d00,{count:14*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
+   [0x314d00,{count:23*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
    [0x224d00,{count:43*(l===2?19:10)*12*2,low:.917,high:1.46}], // stemmed glasses
    ['drying',{count:l===2?15*11*3*2+6*10*6*2:0,low:1.048,high:1.194}],
    ['garnish',{count:(4*9+5*10)*(l===2?15:9)*2+2*(14*2+15*4),low:1.259,high:1.594}],
