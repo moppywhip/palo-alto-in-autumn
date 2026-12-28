@@ -38,6 +38,7 @@ import {bellGuests} from './bellsPlan.js'
 import {macGuests} from './macArthur.js'
 import {wholeGuests,wholeStrolls} from './wholeFoodsStock.js'
 import {marketGuests} from './groceries.js'
+import {villageReaders} from './villageGuests.js'
 import {marketPatrons,marketStrolls} from './villageLife.js'
 import {depotGuests} from './depotHall.js'
 import {shelterGuests} from './depotShelter.js'
@@ -85,6 +86,8 @@ export class Crowd{
   this.team=practice(this)
   this.club=this.nav.stream?trainingGroup(this):[]
   this.riders=trailGroup(this)
+  this.r=rng(74085)
+  villageReaders(this)
  }
  design(act,choice=0){
   const r=this.r

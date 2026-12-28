@@ -9,8 +9,8 @@ import {glazing,glass} from './display.js'
 const steel=0xaaa69d,stone=0xb3a794
 export function envelope(f,s,floor,wall,back,ceiling=0xece6dd,plinth=0xac9b87){
  const w=s.hi-s.lo-.013,D=s.depth,H=2.756
- const wood=s.name!=='POKÉ HOUSE'
- f.flat(0,0,-D*.5,w,D,floor,wood?M.MAPLE:M.STONE,wood?[0,100,w,100+D]:null)
+ const wood=!s.tile&&!s.carpet
+ f.flat(0,0,-D*.5,w,D,floor,wood?M.MAPLE:s.carpet?M.FABRIC:M.STONE,s.carpet?[512,0,512+w,D]:wood?[0,100,w,100+D]:null)
  f.box(0,H+.025,-D*.5,w,.05,D,ceiling,M.PLANK,32)
  f.front(0,H*.5,-D,w,H,back,M.MATTE)
  for(const a of [-1,1]){

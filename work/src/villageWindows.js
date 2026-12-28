@@ -7,6 +7,7 @@ import {sportsFront} from './villageCards.js'
 import {rowanFront,rowanLogo} from './villageRowan.js'
 import {briggsFront} from './villageBags.js'
 import {parcelFront,parcelHeader} from './villageParcel.js'
+import {bookBeam,booksFront} from './villageBooks.js'
 import {framesFront} from './villageFrames.js'
 import {pokeFront,pokeBeam} from './villagePoke.js'
 import {cookieBeam,cookieFront} from './villageCookie.js'
@@ -59,6 +60,7 @@ function fascia(f,v,l){
  const z=d+.193,h=runs[run][5]-arcadeGrade-.284
  const width=min(w-.933,clamp(text.length*.162+.414,1.236,3.556)),x=clamp((t||0)*w*.51,-w/2+width/2+.121,w/2-width/2-.69)
  let signY=h-.151
+ if(v.scene==='books')return bookBeam(f,v,l,signY)
  if(v.scene==='cookie')return cookieBeam(f,v,l,signY)
  if(v.scene==='poke')return pokeBeam(f,v,l,signY)
  f.box(x,signY,z,width+.059,.328,.082,0x533b2e,M.PLANK)
@@ -171,6 +173,7 @@ function shop(b,v,l){
  else if(scene==='glam')rowanFront(f,v,l)
  else if(scene==='bag')briggsFront(f,v,l)
  else if(scene==='parcel')parcelFront(f,v,l)
+ else if(scene==='books')booksFront(f,v,l)
  else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{

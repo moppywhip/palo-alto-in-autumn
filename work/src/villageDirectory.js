@@ -61,7 +61,7 @@ row(5,0,[
  [24.07,'Sur La Table','kitchen',coal,black,white,'W',0,0],
  [34.46,'Howie’s Artisan Pizza','howie',black,white,coffee,'B',-4,.15],
  [47.83,'PAPER SOURCE','gift',teal,0xd7e7df,teal,'B',5,0],
- [62.255,'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,null]
+ [runs[5][3],'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,null]
 ])
 row(6,62.65,[
  [89.9,'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,.197],

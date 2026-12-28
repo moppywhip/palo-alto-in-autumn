@@ -43,3 +43,12 @@ The [Briggs & Riley Palo Alto showroom](https://www.briggs-riley.com/pages/palo-
 The [local UPS Store listing](https://locations.theupsstore.com/ca/palo-alto/855-el-camino-real) confirms store 6105 and its services. I used those services and the suite location in the center plan to stage the mailboxes, packing supplies, two scales, copier and shipping counter. Neither the door offset nor the arrangement of that interior is verified. Labels are drawings with no customer data.
 
 For all four shops, depth and exact fixture positions are estimates. Each includes collision walls, a tested path back outside and separate lighting. Only original illustrations and geometry are distributed.
+
+
+## Books Inc. on Los Trancos Lane
+
+The [shop directory](https://tandcvillage.com/tenant/books-inc/) and [Books Inc. locations](https://www.booksinc.com/pages/locations) identify suite 74. Both show the inset doors and the sign with the small planet and sun. The original type and badge drawings here follow the relative proportions of the sign, cream three-light bays and dark rails. An older [walk through the Palo Alto store](https://theindiebobspot.blogspot.com/2015/08/books-inc-palo-alto-ca.html?m=0) shows a red wire cart, notes outside, the periodicals and greeting cards to the right, a duct and beams, the clock, the pennant over the front tables and the bright lettering on the way to children's books. [Midpen Post's article](https://midpenpost.org/2021/06/13/passion-and-resilience-keeps-books-inc-thriving-for-more-than-a-century/) distinguishes this room in Palo Alto from the shops in other towns. The older interior photographs predate this walk. The interior dimensions, aisles, desk, carpet, selection and people are interpretations.
+
+The trade covers are new graphic designs, as are the magazine layouts. The titles, recurring authors and local books are meant to convey the mix of shelves. No book pages, cover scans or photographs are used in the store. At close range the shelves show raised individual bindings, page blocks, piles and staff notes.
+
+The display rooms are cut into the building shell by wall and distance along the wall. This also handles the sloping Valley Way frontage. The walking and guide grids use the same shop coordinates as the geometry. Tests check the walk back out from each open sample, including obstacles for browsing customers and staff outside the service zones.

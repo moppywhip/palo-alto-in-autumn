@@ -9,6 +9,7 @@ import {roomAt,rooms} from '../src/rooms.js'
 import {villageWindows} from '../src/villageWindows.js'
 import {units} from '../src/villageDirectory.js'
 import {suites,showFloor,suiteFront,withinSuite} from '../src/villageSuitePlan.js'
+import {townspeople} from '../src/villageGuests.js'
 import {tour} from './sidewalkTour.mjs'
 
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null),g=w.nav
@@ -17,6 +18,12 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ 'BOOKS INC.':[
+  [[.576,1.918],[.577,-6.334],[.272,-9.675],[.427,-15.048],[.456,-16.729],[.415,-19.84],[-.851,-20.703],[-1.225,-22.754],[-5.479,-22.854]],
+  [[.46,-1.796],[2.235,-1.663],[4.986,-1.646],[5.023,-6.218],[3.71,-6.293],[3.349,-9.607],[3.24,-10.736],[3.29,-14.311]],
+  [[.285,-2.206],[-2.481,-2.009],[-2.461,-5.886],[-5.037,-5.625],[-5.18,-9.701],[-3.291,-9.714],[-3.289,-14.453],[-1.634,-14.465],[-1.632,-9.693]],
+  [[.702,-16.35],[3.696,-16.476],[3.753,-20.903],[3.753,-22.894],[1.519,-22.917]],
+  [[.4,-16.478],[-1.46,-16.453],[-1.479,-18.845],[-5.382,-18.786],[-5.367,-20.632],[-1.536,-20.643]]],
  Rowan:[
   [[-1.137,1.84],[-1.176,-2.895],[-1.538,-3.425],[-1.526,-4.935],[-1.426,-5.678],[.417,-5.951],[.32,-9.426]],
   [[-1.137,-1.251],[1.553,-1.214],[1.545,-6.031],[1.224,-7.07]],
@@ -48,6 +55,14 @@ for(const s of suites){
  const f=suiteFront(null,s)
  assert(Math.hypot(v.q.x-f.x,v.q.z-f.z)<.001)
  const point=([u,t])=>{let [x,,z]=f.p(u,0,t);return [x,z]}
+ for(const [x,z,,,role,,color,staff]of townspeople[s.name]||[]){
+  const [X,Z]=point([x,z])
+  assert(w.life.crowd.patrons.some(a=>a.k===role&&a.x===X&&a.z===Z&&a.y===showFloor&&(!color||color===a.c)))
+  assert(!clear(X,Z,.185),'Missing shopper collision')
+  if(staff)continue
+  for(const [name,u,v,width,depth] of s.pieces)
+   assert(Math.hypot(Math.max(0,Math.abs(x-u)-width/2),Math.max(0,Math.abs(z-v)-depth/2))>.346,'Shopper inside '+s.name+' '+name)
+ }
  const hinges=[]
  for(let l=0;l<=2;l++){
   const b=new Batch()
@@ -112,7 +127,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['upholstery-0','woven-fret','poke-house-red','poke-menu-1','cookie-house-front','fresh-cookie-sheet','gallery-no30','frame-contact',
+for(const design of ['inc-village-planets','inc-children','inc-magazine-4','inc-reading-clock',
+ 'upholstery-0','woven-fret','poke-house-red','poke-menu-1','cookie-house-front','fresh-cookie-sheet','gallery-no30','frame-contact',
  'card-vault-monogram','held-game-shirt-2','peninsula-sport-3','sport-trading-card-5',
  'rowan-illustration-9','rowan-candy','the-ups-store-13','parcel-coded-label'])
  assert(labels.has(design),'Missing shop detail '+design)

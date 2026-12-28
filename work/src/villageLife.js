@@ -8,7 +8,7 @@ import {runs} from './villageRoofs.js'
 import {sign,pic,textFit} from './atlas.js'
 import {pots,tuft,greens} from './garden.js'
 import {chair} from './props.js'
-import {bookcase} from './villageGoods.js'
+import {bookCart} from './villageBooks.js'
 
 const iron=0x302d27,wheat=0xe1bd75,linen=0xf5edd9,red=0xb33822,wood=0x955834,teal=0x22483a
 const tables=[],things=[],lookers=[]
@@ -67,9 +67,10 @@ for(let [style,k,A,B] of cafes){
 }
 function accessory(k,u,z,kind,a=0,r=.329){
  let q=at(k,u,z,a)
- if(available(q,r)&&!occupiedAt(k,u,z,r))things.push({q,k,kind,r})
+ if(available(q,r)&&!occupiedAt(k,u,z,r))things.push({q,k,kind,r,u})
 }
-for(let u of [37.951,40.002,42.031,46.69,48.347])accessory(6,u,.28,'books',0,.716)
+const bookCarts=[37.951,40.002,42.031,46.69,48.347]
+for(let u of bookCarts)accessory(6,u,.28,'books',0,.716)
 for(let [k,u,label,a] of [
  [9,67.426,'Pâtisserie',.579],[7,6.54,'Coffee',-.785],[6,53.966,'Lunch',.963],
  [13,43.739,'Bagels',-.647],[13,12.174,'Boba',.812],[6,36.412,'Books',-.393],
@@ -171,17 +172,14 @@ function terrace(b,t,l){
 const paperColor=0xf2ebd6
 
 
-function detail(b,{q,kind},l){
+function detail(b,{q,kind,u},l){
  const f=new Frame(b,q.x,q.z,q.a,q.y)
  if(kind==='pot'){
   let r=rng(f.z)
   pots(f,0,0,r,l,r.b(.797,1.097),r.pick([0xd2502d,0xcca358,0xdcc5b1,0,0]),0)
   if(l===2)for(let j=0;j<8;j++)tuft(f,.164*cos(j),.533,.164*sin(j),r.b(.11,.22),r.b(.19,.527),r.pick(greens),r)
  }else if(kind==='books'){
-  if(!l)return
-  bookcase(f,.981,l,rng(q.x))
-  f.box(0,2.157,.15,.999,.066,.453,wood,M.PLANK)
-  for(let s of [-1,1])f.disk(s*.341,.061,.414,.059,.059,iron,M.METAL,7)
+  bookCart(f,bookCarts.indexOf(u),l)
  }else if(kind==='bin'){
   f.pole(0,0,0,.774,.236,iron,M.METAL,.247,10)
   f.pole(0,0,.775,.069,.269,0x564b37,M.METAL,.251,12)

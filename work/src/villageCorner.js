@@ -2,7 +2,7 @@
 // The joint layout changes direction where the arcade turns the corner.
 import {pi,sin,cos,rng,round,tint,M} from './palette.js'
 import {Frame} from './mesh.js'
-import {village,arcadeGrade} from './villagePlan.js'
+import {village,arcadeGrade,valleySide} from './villagePlan.js'
 import {fieldstone} from './villageLots.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush,tuft,greens,pots} from './garden.js'
@@ -130,7 +130,7 @@ const picnic=[
 ]
 const yellow=[[38.93,5.767,3.127],[42.208,5.592,3.142]]
 const pergola=[[24.269,5.936],[26.67,6.242],[29.169,6.231],[31.692,6.301],[34.156,5.999]]
-const pizza=(b)=>village(b,arcadeGrade).sub(36.59,27.29,1.139)
+const pizza=(b)=>village(b,arcadeGrade).sub(valleySide.x,valleySide.z,valleySide.a)
 const dinners=[]
 function service(q,style){
  let r=rng(519+q.x*93.744),seats=[]
@@ -268,4 +268,3 @@ export function roadside(world,insert){
 export function roadsideGuests(dine){
  for(let t of dinners)for(let {seat,model}of t.seats)if(model)dine(seat,model)
 }
-

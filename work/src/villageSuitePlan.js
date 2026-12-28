@@ -1,6 +1,7 @@
 // Door locations and navigable parts of the Encina shops, measured along
 // the face of each arcade. Local z is negative past the front window.
-import {village,arcadeGrade,villageLocal,villageWalls,villagePolygon} from './villagePlan.js'
+import {village,arcadeGrade,villageWalls,villagePolygon} from './villagePlan.js'
+import {Frame,edge} from './mesh.js'
 import {swing} from './doors.js'
 
 export const showFloor=arcadeGrade+.012
@@ -31,7 +32,7 @@ export const greenRow={
  ]
 }
 export const poke={
- name:'POKÉ HOUSE',building:1,lo:34.7,hi:40.7,depth:7.84,offset:-1.452,opening:1.154,recess:.408,hinge:-1,
+ name:'POKÉ HOUSE',tile:true,building:1,lo:34.7,hi:40.7,depth:7.84,offset:-1.452,opening:1.154,recess:.408,hinge:-1,
  pieces:[
   ['left',-2.558,-.678,.814,1.243],
   ['bar',1.235,-.578,3.392,1.137],
@@ -123,44 +124,98 @@ export const parcel={
   ['bins',0,-7.636,4.384,3.701]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel]
-export const suiteByName=new Map(suites.map(s=>[s.name,s]))
-// Frontages parallel to El Palo Alto. The Kohler end faces the other way.
-const orientation=k=>k===4?-1:1
-const base=k=>villageWalls[k][1]
-export function onWall(k,i){
- return i===(k===4?9:0)?suites.filter(s=>s.building===k).sort((a,b)=>a.lo-b.lo):[]
+export const booksInc={
+ name:'BOOKS INC.',building:2,wall:1,lo:99.1,hi:111.9,depth:23.862,carpet:true,offset:.576,opening:1.858,recess:.932,
+ pieces:[
+  ['display',-3.742,-.476,5.199,.906],['display',4.609,-.476,3.461,.906],
+  ['sidelight',-.889,-.487,1.049,.946],['sidelight',2.135,-.487,1.246,.946],
+  ['register',-4.656,-4.114,3.461,1.076],
+  ['staff',-5.953,-3.518,.838,4.821],
+  ['wall',-6.143,-10.436,.491,8.768],
+  ['periodicals',5.939,-3.821,.867,5.633],
+  ['wall',6.143,-10.882,.491,7.787],
+  ['picks',-1.079,-3.855,1.909,1.197],
+  ['spinner',2.132,-3.279,.888,.932],['spinner',3.836,-2.946,.926,.939],
+  ['paper',3.113,-5.399,2.858,.811],
+  ['new',-3.699,-7.985,1.693,2.264],
+  ['picks',-1.256,-7.773,1.116,2.676],
+  ['paperbacks',2.233,-7.863,1.342,2.209],
+  ['cook',4.633,-8.061,.684,2.678],
+  ['fiction',-4.244,-12.064,.725,3.683],
+  ['fiction',-2.443,-12.064,.725,3.683],
+  ['fiction',-.737,-12.064,.725,3.683],
+  ['travel',2.248,-12.064,.915,3.683],
+  ['nature',4.272,-12.064,.788,3.683],
+  ['pass',-3.531,-15.342,5.738,.752],['pass',4.034,-15.342,4.732,.752],
+  ['ya',-6.141,-19.72,.484,7.819],['young',6.141,-19.72,.484,7.819],
+  ['kids',0,-23.618,11.746,.463],
+  ['award',-3.534,-17.742,2.883,.993],
+  ['graphic',-3.576,-19.697,2.719,.752],
+  ['school',-3.576,-21.629,2.719,.743],
+  ['animal',2.518,-18.263,1.419,2.161],
+  ['gifts',4.582,-18.584,.756,3.004],
+  ['table',1.879,-21.528,2.899,1.569],
+  ['picture',4.582,-21.701,.749,1.939]
+ ]
 }
-export const suiteCenter=s=>(s.lo+s.hi)*.5
-export const suiteFront=(b,s)=>village(b,showFloor).sub(suiteCenter(s),base(s.building),s.building===4?Math.PI:0)
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc]
+export const suiteByName=new Map(suites.map(s=>[s.name,s]))
+// Horizontal shop rows use local eastings, including those running back
+// toward El Camino. The other rows use distance from the corner. Traverse
+// every cut in wall order, as seen in a clockwise walk around the block.
+const frontage=s=>s.wall??(s.building===4?9:0)
+export const suiteCenter=s=>(s.lo+s.hi)/2
+export function onWall(k,i){
+ const e=edge(villageWalls[k],i)
+ return suites.filter(s=>s.building===k&&frontage(s)===i).map(s=>{
+  const a=e.dz!==0?s.lo:e.dx>0?s.lo-e.x:e.x-s.hi
+  return {s,a,b:a+s.hi-s.lo}
+ }).sort((u,v)=>u.a-v.a)
+}
+const doorways=new Map()
+for(const s of suites){
+ const k=s.building,i=frontage(s),e=edge(villageWalls[k],i)
+ const {a,b}=onWall(k,i).find(q=>q.s===s)
+ doorways.set(s,village(null,showFloor).sub(e.x,e.z,e.a).sub((a+b)/2,0))
+}
+export function suiteFront(b,s){
+ const f=doorways.get(s)
+ return new Frame(b,f.x,f.z,f.a,f.y)
+}
 export function suiteGrid(s){
- const f=suiteFront(null,s)
- const {x,z}=f.sub(s.offset,1.499)
- const n=Math.ceil(Math.hypot((s.hi-s.lo)/2+Math.abs(s.offset),s.depth+1.499)*8)+4
- return [x-n/8,z-n/8,2*n+1,2*n+1,n,n]
+ const f=doorways.get(s),{x,z}=f.sub(s.offset,1.499)
+ const h=(s.hi-s.lo)*.5,mid=f.sub(0,(1.499-s.depth)/2)
+ const size=(d,v)=>Math.ceil((Math.abs(d)*h+Math.abs(v)*(s.depth+1.499)/2)*8)+4
+ const u=size(f.u,f.v),v=size(f.v,f.u)
+ const col=u+Math.round((x-mid.x)*8),row=v+Math.round((z-mid.z)*8)
+ return [x-col/8,z-row/8,2*u+1,2*v+1,col,row]
 }
 export function withinSuite(s,x,z){
- const [u,v]=villageLocal(x,z)
- const t=(base(s.building)-v)*orientation(s.building)
- return u>s.lo&&u<s.hi&&t>0&&t<s.depth
+ const f=doorways.get(s),u=x-f.x,v=z-f.z
+ const t=u*f.v-v*f.u
+ return t>0&&t<s.depth&&Math.abs(u*f.u+v*f.v)<(s.hi-s.lo)/2
 }
 export function shopWalls(g,k){
- const outline=villageWalls[k],i=k===4?9:0,z=base(k),sign=orientation(k)
- const p=outline.slice(0,i*2+2),fronts=onWall(k,i)
- // Going around the footprint keep a slim partition between adjoining
- // suites. Coincident return edges would cancel in a point-in-polygon test.
- if(sign<0)fronts.reverse()
- for(const s of fronts){
-  const a=sign===1?s.lo+.01:s.hi-.01,b=sign===1?s.hi-.01:s.lo+.01
-  p.push(a,z,a,z-sign*s.depth,b,z-sign*s.depth,b,z)
-  const f=suiteFront(null,s),r=s.opening/2,h=(s.hi-s.lo)/2
-  for(const k of [-1,1]){
-   const edge=s.offset+k*r
-   g.rect(f,(k*h+edge)*.5,-.092,h-k*edge,.318,.033)
-   g.rect(f,edge,-s.recess*.5,.14,s.recess+.054,.045)
+ const outline=villageWalls[k],p=[]
+ for(let i=0;i<outline.length/2;i++){
+  const e=edge(outline,i),q=new Frame(null,e.x,e.z,e.a)
+  p.push(e.x,e.z)
+  // Leave a slim partition between adjoining suites. Coincident return
+  // edges would cancel in a point-in-polygon test.
+  for(const {s,a,b} of onWall(k,i)){
+   for(const [u,t] of [[a+.01,0],[a+.01,-s.depth],[b-.01,-s.depth],[b-.01,0]]){
+    const [x,,z]=q.p(u,0,t)
+    p.push(x,z)
+   }
+   const f=doorways.get(s),r=s.opening/2,h=(b-a)/2
+   for(const side of [-1,1]){
+    const edge=s.offset+side*r
+    g.rect(f,(side*h+edge)*.5,-.092,h-side*edge,.318,.033)
+    g.rect(f,edge,-s.recess*.5,.14,s.recess+.054,.045)
+   }
+   swing(f.sub(s.offset,-s.recess),0,g,s.opening,0,0,0,s.hinge)
+   for(let [,x,z,w,d]of s.pieces)g.rect(f,x,z,w,d,.047)
   }
-  swing(f.sub(s.offset,-s.recess),0,g,s.opening,0,0,0,s.hinge)
-  for(let [,a,b,w,d]of s.pieces)g.rect(f,a,b,w,d,.047)
  }
- g.poly(villagePolygon([...p,...outline.slice(i*2+2)]),.106)
+ g.poly(villagePolygon(p),.106)
 }

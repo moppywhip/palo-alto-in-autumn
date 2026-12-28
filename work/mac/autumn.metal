@@ -771,6 +771,25 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float whorl=noise(q*float2(35,5));
   float fine=hash(floor(q*303.f));
   base*=.965f+whorl*.065f+.079f*(fine-.5f)*saturate(.0026f/max(fw.x,fw.y));
+ }else if(m==15&&i.uv.x>=511.99f&&i.uv.x<610.f){
+  // Heathered loop-pile carpet. The two tones follow the nap of each
+  // 24 inch square, with a quarter turn at every other seam. Filter
+  // the yarn detail separately from the broad changes of direction.
+  float2 st=i.uv-float2(512.f,0);
+  float2 dp=max(float2(.0001f),fwidth(st));
+  float foot=max(dp.x,dp.y);
+  float2 cell=floor(st/.6096f);
+  float2 axis=fmod(cell.x+cell.y,2.f)<1.f?st:st.yx;
+  float2 edge=.6096f*(.5f-abs(fract(st/.6096f)-.5f));
+  float2 seam=1.f-smoothstep(.0003f-dp*.58f,.001f+dp*.58f,edge);
+  float small=1.f-smoothstep(.0016f,.0083f,foot);
+  float mid=1.f-smoothstep(.006f,.038f,foot);
+  float tuft=noise(axis*float2(335,159))-.5f;
+  float fibers=noise(axis*float2(96,14.2))-.5f;
+  float tone=(hash(cell)-.5f)*.075f+(noise(st*2.854f)-.5f)*.061f;
+  tone+=.08f*noise(st*22.f)-.04f;
+  base*=1.f+tone+.421f*tuft*small+(.189f*fibers-.09f*max(seam.x,seam.y))*mid;
+  n=normalize(n+float3(fibers,0,tuft)*.184f*small);
  }else if(m==98){
   // Pressed tin ceiling divided into two-foot coffers.
   float2 uv=p.xz/.6096f;

@@ -8,7 +8,7 @@ import {serviceWall,courtRoof,serviceYards} from './villageService.js'
 import {marketHall} from './marketHall.js'
 import {edge,down} from './mesh.js'
 import {M,pi,round,ceil,max,min,cos,tint,rng,smooth} from './palette.js'
-import {village,villageWalls,villagePolygon,villagePos} from './villagePlan.js'
+import {village,valleySide,villageWalls,villagePolygon,villagePos} from './villagePlan.js'
 import {pane} from './millwork.js'
 const clay=0xc26e49,wood=0x604634,tan=0xa68b69,cypress=0x6f5643
 export const runs=[
@@ -19,7 +19,7 @@ export const runs=[
  [-7.87,-25.32,1.142,23.59,2.116,3.01,4.17,.37,2,6],
  [129.13,18.58,pi,74.36,3.437,3.02,8.92,1.133,0,18],
  [54.77,18.58,2.695,20.16,3.139,3.02,5.93,.797,2,5],
- [36.59,27.29,1.139,62.255,3.326,3.014,7.62,1.402,0,15],
+ [valleySide.x,valleySide.z,valleySide.a,valleySide.w,3.326,3.014,7.62,1.402,0,15],
  [62.65,83.83,0,66.48,3.419,2.958,9.616,1.047,0,16],
  [129.13,83.83,-pi/2,30.66,3.39,3,7.11,.94,1,8],
  [129.13,45.36,-pi/2,26.78,3.257,3,7.11,.94,1,7],
@@ -250,16 +250,11 @@ function mainRoof(b,k,l){
   // Whole window bays, transoms and recessed doors occupy these edges.
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
-   const shops=onWall(k,i)
-   if(shops.length){
-    const z=p[1]+(k===4?1:-1)*3.975
-    let a=Math.min(p[2*i],p[(2*i+2)%p.length])
-    const end=Math.max(p[2*i],p[(2*i+2)%p.length])
-    for(const s of [...shops,{lo:end}]){
-     if(s.lo>a)q.front((a+s.lo)/2,(H+.132)*.5,z,s.lo-a,H-.132,0x75604f,M.PLANK)
-     a=s.hi
-    }
-   }else f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)
+   let last=0
+   for(const {a,b} of [...onWall(k,i),{a:e.w,b:e.w}]){
+    if(a-last>.0001)f.front((last+a-e.w)/2,(H+.132)*.5,-3.975,a-last,H-.132,0x75604f,M.PLANK)
+    last=b
+   }
    f.front(0,H-.259,-.145,e.w,.518,0x755b42,M.PLANK)
    f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
   }else if(k===1&&i===11)designWall(f,e.w,l)
