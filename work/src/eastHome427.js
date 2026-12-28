@@ -3,8 +3,8 @@
 // both ends. Three narrow stair voids interrupt the long wall lines.
 import {Frame} from './mesh.js'
 import {M,pi,rng,tint} from './palette.js'
-import {sign} from './atlas.js'
-import {cart,pair,border,pave,skin} from './eastHomeParts.js'
+import {front427,west427} from './eastForest427Front.js'
+import {cart,pair,pave,skin} from './eastHomeParts.js'
 import {slider,rail} from './eastHomeModern.js'
 import {downspout} from './woodwork.js'
 import {grille} from './eastMasonry.js'
@@ -104,45 +104,26 @@ function gallery(q,l,w,depth,base,t,k){
   }
  }
 }
-function mail(q,l){
- const post=0x5f6556
- q.box(0,.779,.829,.071,1.219,.082,post,M.METAL)
- q.box(0,1.263,.921,1.263,.967,.536,0xa5a698,M.METAL)
- q.box(0,1.765,.954,1.329,.074,.591,teal,M.METAL)
- q.front(0,1.272,1.204,1.197,.866,bronze)
- if(l){
-  for(let i=0;i<2;i++)for(let j=0;j<7;j++){
-   let u=(i-.5)*.59,y=.906+j*.121
-   q.box(u,y,1.221,.56,.111,.043,0xaaaa99,M.METAL)
-   q.front(u-.038,y+.011,1.245,.323,.024,bronze)
-   q.box(u+.215,y,1.254,.021,.043,.027,bronze,M.METAL)
-  }
-  q.box(0,1.988,.985,1.14,.388,.074,cream,M.STUCCO)
-  sign(q,0,1.991,1.031,1.041,.181,'427 – 453',teal,'Sans',644,2)
- }
-}
 export function forest427(b,r,l,nav){
  const f=new Frame(b)
- if(nav){
-  nav.rect(f,430.574,272.38,1.249,.568,.021)
-  return
- }
+ front427(f,l,nav)
+ if(nav)return
  for(let i=0;i<ranges.length;i++){
   const [A,B,a,z,t,base]=ranges[i],w=B-A,d=z-a,x=(A+B)*.5
-  skin(f,x,(a+z)*.5,w,d,.112,t-.171,i===2?0xd8c8ae:wash,M.STUCCO)
+  if(i!==4)skin(f,x,(a+z)*.5,w,d,.112,t-.171,i===2?0xe7dfd0:0xf1ede4,M.STUCCO)
   slab(f.sub(x,(a+z)*.5),l,w,d,t)
   for(let s of pair){
    const q=f.sub(s<0?A:B,(a+z)*.5,s<0?h:-h)
    const n=d>9.5?3:2
-   frames(q,l,d,n,t,base,i*71+2982+s*5)
+   if(s<0)west427(q,l,d,base>1)
+   else frames(q,l,d,n,t,base,i*71+2982+s*5)
    downspout(q,-d*.5+.155,.123,t-.218,cream,l,.243)
   }
-  if(i===0||i===4){
-   let q=f.sub(x,i?z:a,i?0:pi)
-   frames(q,l,w,3,t,base,4271+i,true)
+  if(i===0){
+   const q=f.sub(x,a,pi)
+   frames(q,l,w,3,t,base,4271,true)
    for(let j=0;j<4;j++)q.box(w*(j/3-.5),4.407,.101,.156,5.671,.199,cream,M.STUCCO,29)
    q.box(0,base-.114,.249,w+.241,.226,.491,cream,M.STUCCO,31)
-   if(i===4)mail(q.sub(-4.801,0))
   }
  }
  // Three full-depth cuts. The thin block between the opposite
@@ -153,10 +134,8 @@ export function forest427(b,r,l,nav){
   gallery(f.sub(430.04,z,h),l,w,x-W*.5-430.039,1.477,7.151,z)
   gallery(f.sub(z>250?440.696:439.392,z,-h),l,w,(z>250?440.696:439.392)-x-W*.5,1.477,7.165,z+2)
  }
- pave(f.sub(428.171,216.27),3.348,59.411,.144,0xb4ac98,M.CONCRETE,19)
- pave(f.sub(435.853,271.61),9.877,3.416,.138,0xc3b7a4,M.CONCRETE,2)
+ pave(f.sub(428.171,216.27),3.348,56.487,.144,0xb4ac98,M.CONCRETE,19)
  f.flat(433.673,.138,218.458,14.293,9.395,0x8a8270,M.ROAD)
- border(f.sub(431.912,272.227),l,1.158,.851,.732,leaf,0,4337)
  if(l){
   const R=rng(42719)
   for(let j=0;j<5;j++)cart(f.sub(440.424,222.257-j*.804,h),l,[0x314259,0x233e57,0x3f5531,0x5c6754,0x47463c][j])

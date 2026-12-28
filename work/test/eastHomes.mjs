@@ -44,7 +44,8 @@ for(let [id,fn] of Object.entries(eastHomes)){
  // 55906 covers the pool and path from Channing to the back of 837.
  // The Inn's shared lane and the Forest lot each span two parcels.
  // 635 Waverley includes the gate, both curbs and parking at the rear.
- const margin=+id===57594?39.096:[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746,51727].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
+ // 411–425 Forest includes the fences behind both apartment buildings.
+ const margin=+id===57594?39.096:[55840,55864].includes(+id)?30.88:[56074,56078,56166,56104,56059,56179,55906,51753,51732,51733].includes(+id)?19.591:[56103,56176].includes(+id)?48.68:[51759,55910,51746,51727].includes(+id)?22.6:+id===55865?23.414:+id===51725?16.1:15
  let close=0,far=0
  for(let l=0;l<3;l++){
   const b=new Batch()

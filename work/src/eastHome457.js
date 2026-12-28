@@ -2,6 +2,7 @@
 // Forest. Two different hip profiles meet across the narrow drive.
 import {Frame} from './mesh.js'
 import {M,pi,sin,cos,rng,tint} from './palette.js'
+import {surveyAprons} from './surveyAprons.js'
 import {sign} from './atlas.js'
 import {hipped,downspout} from './woodwork.js'
 import {slider,rail} from './eastHomeModern.js'
@@ -25,6 +26,9 @@ for(let [,x,z,a,w,,n] of garage){
   const q=f.sub((j+.499)*w/n+R.b(-.124,.138),-3.208+R.b(-.149,.163),R.b(-.028,.031)+h+(R()<.251?pi:0))
   courtCars.push([q.x,q.z,q.a,k,R.pick([0xd5d7d3,0x415b69,0x78574e,0x473637,0x9dacab,0x333832,0xc4b9a2,0xeceadf]),.149])
  }
+}
+export function survey457(data){
+ if(data.k&&data.s&&data.b.some(a=>a[0]===51725))surveyAprons(data,[[469.432,277.242,pi-.002439,2.197,1.439,.377]],51725)
 }
 function blade(q,l,x,b,c){
  q.box(x,b+.731,.073,.061,1.504,.078,c,M.METAL,31)
@@ -125,36 +129,69 @@ function wallFace(q,w,t){
  q.front(w*.5,(t+.096)*.5,0,w,t-.096,peach,M.STUCCO)
  q.box(w*.5,.248,.023,w,.274,.073,shoe,M.STUCCO,17)
 }
+function streetLight(q,l,x,y,w,n,seed){
+ // Three separate lights on the left at 473. The central shade
+ // hangs far down on the ground floor and higher upstairs.
+ const R=rng(seed),W=w/n
+ for(let i=0;i<n;i++){
+  const a=x+(i-(n-1)*.5)*W
+  const shade=n===3&&i===1?(y<3?.995:.641):R.b(.131,.462)
+  slider(q,l,a,y,.052,W-.029,1.487,1,ivory,shade,n===3&&i===1?0xaaa99e:0x677675)
+  if(l){
+   q.box(a,y-.033,.148,W-.071,.058,.034,shoe,M.METAL)
+   q.box(a,y-.006,.164,W-.078,.041,.031,ivory,M.METAL)
+  }
+ }
+ q.box(x,y-.79,.109,w+.088,.081,.205,ivory,M.PLANK)
+}
 function street(q,l,w,t,large){
  wallFace(q,w,t)
- let span=large?2.89:2.317
- for(let s of pair){
-  const x=w*(.5+s*.26)
-  for(let k=0;k<2;k++){
-   lights(q,l,x,.03,1.627+k*2.519,span,450+x+263*k,large?3:2)
+ for(let k=0;k<2;k++){
+  const y=1.627+k*2.519
+  if(large){
+   streetLight(q,l,2.497,y,3.293,3,473+k)
+   streetLight(q,l,6.527,y,1.989,2,480+k)
+  }else{
+   streetLight(q,l,1.403,y,1.231,1,457+k)
+   streetLight(q,l,4.973,y,2.603,2,464+k)
   }
-  downspout(q,s<0?.177:w-.155,.086,t,shoe,l,.173)
-  grille(q,x,.465,.048,1.101,.208,shoe,l===2?1:0)
  }
- const address=large?'473 – 481':'457 – 471'
- q.box(w*.501,2.258,.076,1.303,.293,.111,0xede0c5,M.STUCCO,31)
- sign(q,w*.501,2.266,.138,1.166,.183,address,0x554a3d,'Sans',576,2.5)
- if(large){
-  border(q.sub(w*.5,1.045),l,w-1.241,1.107,.418,0x5f7e39,0,4734)
-  for(let j=1;j<5;j++){
-   let x=w*j/5
-   q.pole(x,.532,.161,.567,.021,iron,M.METAL,.018,6)
-   q.pole(x,.532,.71,.115,.059,0xffe9bc,M.GLOW,.072,6)
-   q.pole(x,.532,.81,.037,.121,iron,M.METAL,.019,6)
+ for(let x of [.117,w-.118])downspout(q,x,.086,t,shoe,l,.173)
+ if(l){
+  const x=large?1.004:6.346
+  sign(q,x,2.779,.022,1.014,.161,large?'473 – 481':'457 – 471',0x674d36,'Sans',574,2.5)
+  for(let x of [1.229,w-2.129])grille(q,x,.455,.059,.613,.213,shoe,l===2?1:0)
+ }
+ const bed=q.sub(w*.5,.632),R=rng(large?473:457)
+ bed.flat(0,.152,0,w-.128,1.013,soil,M.SOIL)
+ bed.box(0,.184,.498,w-.073,.111,.123,clay,M.BRICK,29)
+ if(!l)return
+ for(let j=0;j<14;j++){
+  let x=R.b(-w*.462,w*.467)
+  tuft(bed,x,.143,R.b(-.295,.296),.527,R.b(.257,.583),R.pick([0x77833d,0x456e57,0x537650]),R)
+ }
+ // Low clusters of blue-green rosettes on both sides of the drive.
+ for(let j=0;j<12;j++){
+  let x=(w*.367+R.b(-.683,.612))*(large?-1:1)
+  bush(bed,x,.173,R.b(.061,.459),R.b(.26,.424),R.b(.194,.359),R.pick([0x47756a,0x749684,0x577766]),R,l,0)
+ }
+ if(!large){
+  const p=q.sub(w,0,-h)
+  p.box(.846,1.251,.083,.792,.551,.14,0x928f88,M.METAL)
+  p.box(.846,1.261,.162,.687,.453,.051,0xa39d92,M.METAL)
+  for(let x of [1.128,3.552]){
+   p.box(x,2.433,.141,.142,.233,.184,iron,M.METAL)
+   p.pole(x,.258,2.374,.184,.069,0xffe0ab,M.GLOW,.084,6)
+   p.pole(x,.258,2.553,.116,.121,iron,M.METAL,.034,6)
   }
- }else border(q.sub(w*.5,.708),l,w-.951,1.018,.697,0x725937,0xcd7a46,4578)
+ }
 }
 function driveCourt(f,l){
  // The alley opens into the parking area beyond the shorter east wing.
- const lot=[467.344,277.272,467.261,238.151,459.92,238.128,459.901,233.078,464.492,233.088,464.482,228.338,477.496,228.378,477.588,246.821,481.619,246.839,481.672,253.149,472.766,253.081,471.531,254.313,471.49,277.254]
+ const lot=[467.344,275.736,467.261,238.151,459.92,238.128,459.901,233.078,464.492,233.088,464.482,228.338,477.496,228.378,477.588,246.821,481.619,246.839,481.672,253.149,472.766,253.081,471.531,254.313,471.49,275.718]
  f.b.poly([lot],.147,0x6b6b68,M.ROAD)
- f.flat(469.432,.152,275.129,4.447,4.266,0xbcb5a5,M.CONCRETE)
- for(let x of [467.352,471.465])f.flat(x,.157,274.988,.046,4.13,0x796c55,M.CONCRETE)
+ f.flat(469.432,.152,274.337,4.447,2.789,0xbcb5a5,M.CONCRETE)
+ for(let x of [467.352,471.465])f.flat(x,.157,274.33,.046,2.732,0x796c55,M.CONCRETE)
  f.flat(470.231,.153,239.914,11.875,.051,0x4e4d48,M.ROAD)
  f.flat(469.446,.165,275.174,4.212,.035,0x8d887e,M.CONCRETE)
  f.box(476.917,.225,253.302,10.774,.224,.151,shoe,M.CONCRETE,31)

@@ -8,6 +8,7 @@ import {Batch,Frame,inside} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {specs} from '../src/motors.js'
+import {carsForest411} from '../src/eastForestGardens.js'
 import {courtGuestCars} from '../src/eastWaverleyGarden.js'
 import {forest400Cars,soffit,parkingGrade} from '../src/eastForest400Drive.js'
 import {cars635} from '../src/eastWaverley635.js'
@@ -28,6 +29,7 @@ function buildingCheck(id,low,high){
    headroom(b,362.103,301.044,326.754)
    headroom(b,378.423,296.016,326.754)
   }
+  if(id===51734)for(let x of [432.977,437.92])headroom(b,x,271.942,274.726)
   let h=-99
   for(let n=0;n<b.vi;n++){
    const x=b.v[5*n],y=b.v[5*n+1],z=b.v[5*n+2]
@@ -190,5 +192,33 @@ walk([[378.423,326.754],[378.423,296.016]])
 walk([[362.116,314.53],[361.43,314.53]])
 walk([[362.116,321.164],[378.423,321.164]])
 assert(height(360.77,297.829)>2&&height(361.43,314.53)<-.4)
+// Stoop, service aisle and rear cottage of the Victorian.
+for(let [i,a,b] of [[51753,8.59,8.83],[59646,4.07,4.31],[63906,2.79,3.084],[51732,6.784,7.033],[51733,5.82,6.29]])buildingCheck(i,a,b)
+checkParking(carsForest411)
+checkLabels(['411','419','421','423','425A','425B'])
+checkCuts(51753,1)
+checkCuts(51732,1)
+walk([[397.987,277.315],[397.987,240.332]])
+walk([[397.987,248.829],[403.079,248.829],[403.079,246.573]])
+walk([[397.987,248.829],[406.732,248.829]])
+walk([[405.689,274.918],[405.689,265.149]])
+assert(height(405.689,265.108)>.65)
+walk([[413.69,274.425],[413.69,245.544],[424.823,245.544]])
+walk([[420.957,245.544],[420.957,241.943]])
+walk([[424.823,277.361],[424.823,227.23],[414.25,227.23]])
+walk([[397.713,274.442],[432.478,274.442]])
+buildingCheck(51734,7.97,8.242)
+checkCuts(51734,2)
+checkCuts(51725,1)
+for(let x of [432.977,437.92]){
+ walk([[x,277.319],[x,271.934]])
+ assert(height(x,272)<-.19&&height(x,274.661)>.121)
+ for(let [i,[k,p]] of d.s.entries())if((!k||k===2)&&inside(x,273.18,p)){
+  assert(d.cutwalk[i]&&!d.cutwalk[i].some(([,ring,...holes])=>inside(x,273.18,ring)&&!holes.some(a=>inside(x,273.18,a))))
+ }
+}
+walk([[428.167,277.256],[428.167,219.392]])
+walk([[469.395,277.161],[469.395,231.558]])
+walk([[432.478,274.442],[481.334,274.442]])
 assert(visible>frames*.904)
 console.log({samples,frames,visible})
