@@ -11,7 +11,7 @@ import {boutiques} from './eastBoutiques.js'
 import {solidcore} from './eastCowper.js'
 import {tower525,towerWall} from './eastTower.js'
 import {wings525,courtWalls,courtLife,courtStrolls} from './eastPlaza.js'
-import {accel,accelWalls,juiceGuests} from './east500.js'
+import {accel,accelWalls,arcadeGuests} from './east500.js'
 import {salon530,salonWall,eyes540} from './eastSalon.js'
 import {tamarine,dinnerWalls,dinnerGuests} from './eastTamarine.js'
 import {partners550,forbes,forbesWall,partnersWall} from './eastForbes.js'
@@ -93,7 +93,7 @@ export function eastSeats(dine,stand){
  northGuests(dine)
  terraceGuests(dine,stand)
  courtLife(dine,stand)
- juiceGuests(dine,stand)
+ arcadeGuests(stand)
  dinnerGuests(dine)
  dine(new Frame(null,781.659,-11.437,.055,.164),29)
  for(let [x,z,a,k] of [
@@ -111,9 +111,6 @@ export function eastStrolls(add){
 
 export function eastInside(stand){
  const people=[
-  // The service counters at Joe & the Juice.
-  [553.658,17.346,-1.391,30],[549.686,17.343,-1.745,28],
-  [554.007,15.362,1.744,21],[554.761,14.519,1.841,23],
   // Reception at the salon and the rear service pass at Tamarine.
   [574.476,16.202,-1.425,29],[574.777,14.508,1.684,25],
   [599.694,18.043,-1.281,28]

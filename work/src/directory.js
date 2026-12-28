@@ -65,6 +65,7 @@ export const walkIns=[
  university('ROOH',473,rooh.x,rooh.z,N+rooh.a),
  university('Graduate Palo Alto',488,482.14,9.891,S),
  university('President Barber Shop',490,484.897,9.858,S),
+ university('JOE & THE JUICE',508,545.4785,9.998,S),
  emerson('The Patio',412,-7.859,-108.767,W),
  emerson('Evvia Estiatorio',420,-8.146,-101.672,W),
  emerson('Landmark Aquarius Theatre',430,-7.792,-80.704,W),

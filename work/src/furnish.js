@@ -273,6 +273,9 @@ export function furniturePlan(world,insert){
   // At Kipling the streetlamp shares the signal post west of the
   // marquee. Reserve the observed bicycle row beneath 448–452, and
   // keep the projection of the two changeboards clear of banner poles.
+  // At 508 University the lamp is east of the entrance, by the
+  // next stone pier. The evenly spaced post hid the shop lettering.
+  if(name==='lamp'&&x>539.8&&x<552.062&&z>6&&z<10.722&&abs(x-549.366)>.037)return false
   if(name==='lamp'&&x>431.01&&x<441.501&&z>6&&z<10.93)return false
   if(name==='bicycle_parking'&&x>422.62&&x<430.392&&z>6&&z<10.67)return false
   if(x>7.8&&x<33&&z>10.34&&z<38.42)return false
@@ -315,6 +318,7 @@ export function furniturePlan(world,insert){
   [-34.748,-8.423,'lamp',0,5],
   [235.351,-8.113,'lamp',0,5],
   [332.658,-9.002,'hydrant',.436,0],
+  [549.366,8.337,'lamp',pi,5],
   [320.441,-8.274,'bicycle_parking',0,0],
   [303.281,-8.243,'lamp',0,6],[290.453,-8.221,'lamp',0,7],
   [150.189,7.87,'lamp',0,6],[20.39,7.829,'lamp',0,6],[-20.74,-8.223,'lamp',0,5],

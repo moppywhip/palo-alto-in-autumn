@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {juiceDoor,width508,guests508} from '../src/university508Plan.js'
 import {at490,width490} from '../src/presidentRetailPlan.js'
 import {graduateGuests,arrival,valetEntry,doorWidth as graduateW,sideW} from '../src/graduatePlan.js'
 import {finalShops} from '../src/university468Plan.js'
@@ -35,6 +36,7 @@ const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(
 const pairHinges=[...westPair,...finalShops].map(t=>shopDoor(null,t).sub((t.hinge||1)*t.dw/2,0))
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
 expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0),at490().sub(width490/2,0)]
+expected[57592]=[-1,1].map(s=>juiceDoor().sub(s*width508/2,0))
 expected[59406]=[-1,1].map(s=>door473().sub(s*roohW/2,0))
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
@@ -66,10 +68,10 @@ console.log(Object.keys(eastAvenue).length,'buildings at three detail levels,',f
 
 // These covered passages lie inside the original survey polygons. They
 // must remain open, while the adjacent shop, office and tower stay solid.
-for(let [x,z] of [[871,-28.63],[542.301,-38.981],[571.837,-14.21],[521.297,18.514]]){
+for(let [x,z] of [[871,-28.63],[542.301,-38.981],[571.837,-14.21],[521.297,18.514],[523.33,15.53],[545.011,14.905]]){
  assert(!g.inside(x,z)&&!g.occupied(x,z,.317),'closed passage '+[x,z])
 }
-for(let [x,z] of [[872,-21],[556.142,-34.71],[545.011,14.905],[523.33,15.53]]){
+for(let [x,z] of [[872,-21],[556.142,-34.71],[545.011,18.904],[523.33,24.681]]){
  assert(g.inside(x,z),'missing wall '+[x,z])
 }
 
@@ -112,7 +114,7 @@ sweetGuests((f,x,z,a,p)=>{
  assert(g.inside(q.x,q.z),'unguarded guest '+[q.x,q.z])
  guests++
 })
-graduateGuests((f,x,z,a,p)=>{
+for(let callback of [graduateGuests,guests508])callback((f,x,z,a,p)=>{
  const q=f.sub(x,z)
  assert(g.inside(q.x,q.z)||g.occupied(q.x,q.z,.106),'unguarded guest '+[q.x,q.z])
  if(p===0||p===5)seated++
