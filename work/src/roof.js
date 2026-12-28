@@ -1,6 +1,7 @@
 // Piecewise planar roofs, clipped offline to the building outline in
 // geo/roofmodel.py. Each knot stores a measured or interpolated eave height.
 // All LODs share the same roof contours, even in the far field.
+import {upperRoom} from './dormers.js'
 import {T,Frame,unit,scales} from './mesh.js'
 import {M,abs,hypot,min,max,mix,tint,clamp,rng} from './palette.js'
 
@@ -55,6 +56,7 @@ export function roof(b,row,l,palette){
   let rings=loops.map(c=>c.map(i=>new T.Vector2(local[i][0],local[i][2])))
   let tris=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1)),count=b.vi
   if(!tris.length)continue
+  if(height&&palette.type&&row[1]!==5)upperRoom(q,local,[D,E,...loops],palette,l)
   const f=height?side:k<.027?M.GRAVEL:finish
   const shade=height?color:k<.027?tint(shingles,1.092):shingles
   const sz=height?scales[f]:isTile?2.124:2.737,rise=hypot(1,k)
