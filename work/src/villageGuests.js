@@ -1,10 +1,31 @@
 // Coordinates in the same frame as the displays. Each row gives x,z,
 // facing, pose, outfit, height scale, optional color and a flag for
-// the space already blocked off for staff behind the service counter.
+// places already blocked off for a desk or machine, and height of the pad.
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
-import {browsing,looking,talk,seated,phone} from './pose.js'
-const actions=[browsing,looking,talk,seated,phone]
+import {browsing,looking,talk,seated,phone,salute,lunge} from './pose.js'
+const actions=[browsing,looking,talk,seated,phone,salute,lunge]
 export const townspeople={
+ COREPOWER:[
+  [1.262,-3.584,1.229,2,89,.959,0x2a2c34,true],
+  [1.899,-1.974,-1.904,2,93,.986,0x425954],
+  [-1.142,-7.249,3.049,0,31,.98],
+  [-4.123,-15.079,-1.57,5,88,.952,0x555a74,false,.014],
+  [-1.485,-15.115,-1.57,5,92,1.015,0x383f46,false,.014],
+  [1.15,-17.743,-1.57,5,91,.916,0x6a3a3d,false,.014],
+  [-2.805,-17.709,-1.57,5,93,.973,0xc1a784,false,.014],
+  [-4.113,-20.219,-1.57,5,89,.936,0x28343a,false,.014],
+  [-.179,-22.818,-1.57,5,90,1.035,0x7b766e,false,.014],
+  [-2.088,-25.053,1.57,5,91,.987,0x161f26,false,.014]
+ ],
+ LAGREE:[
+  [1.405,-2.967,1.307,2,22,1.019,0x2f3936,true],
+  [-1.412,-5.679,0,6,91,.982,0x3a354a,true,.375],
+  [-1.412,-8.113,0,6,88,.935,0x352833,true,.375],
+  [1.412,-6.896,3.14159,6,90,1.041,0x1e2632,true,.375],
+  [1.412,-9.33,3.14159,6,89,1.027,0x8c676f,true,.375],
+  [-1.412,-10.547,0,6,92,1.009,0x293133,true,.375],
+  [1.412,-11.764,3.14159,6,93,.976,0x272424,true,.375]
+ ],
  'BOOKS INC.':[
   [-3.702,-3.053,-1.595,2,22,1.022,0x496169],
   [-3.851,-5.118,1.588,2,33,0.998],
@@ -40,9 +61,9 @@ export const townspeople={
 export function villageReaders(c){
  for(const [name,list]of Object.entries(townspeople)){
   const f=suiteFront(null,suiteByName.get(name))
-  for(const [x,z,theta,act,key,scale,color,staff]of list){
+  for(const [x,z,theta,act,key,scale,color,staff,lift=0]of list){
    const p=f.sub(x,z,theta)
-   const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y,a:p.a,s:scale}
+   const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y+lift,a:p.a,s:scale}
    if(color)v.c=color
    if(!staff)c.nav.disc(v.x,v.z,.212)
    c.patrons.push(v)

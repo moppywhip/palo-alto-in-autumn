@@ -3,7 +3,7 @@
 import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=1024
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -139,6 +139,21 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt=-.174-.103*tap;nod=-.368-.083*tap
   hturn*=.474
  }
+ // A slow chair pose and reach, and a held split squat on a Mega Pro.
+ // The hips lead the shoulders. Both ankles stay on their supports.
+ const practice=action===salute,split=action===lunge
+ let reachUp=0,pulse=0
+ if(practice||split){
+  const lag=.247*sin(phase)
+  pulse=.5+.5*cos(time*(split?1.689:.754)+lag)
+  reachUp=.5+.5*cos(time*.754+lag-.352)
+  hx=split?.024*pulse:-.137*pulse
+  hy=split?.726-.105*pulse:.907-.144*pulse
+  hz=.006*s
+  tilt=split?-.276-.263*pulse:-.034-.377*pulse
+  yaw=.012*s;side=.013*s;hturn=.081*sin(.4*time+phase)
+  nod=split?-.197-.159*pulse:.034-.102*pulse+.062*reachUp
+ }
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
@@ -154,6 +169,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let idle=d*.113*sin(phase)
   x=mix(idle,x,run);y=mix(.083,y,run);r*=run
   let z=az+d*(.041-.061*run)
+  if(split){x=d*.434;y=.083;z=.102*d}
+  if(practice){x=.004;y=.083;z=d*.119}
   if(sit){x=.427+d*.072*cos(phase);y=.085;z=az*1.477}
   if(action===stool){x=.314+d*.068*sin(phase);y=-.004;z=az*1.233}
   if(bike){
@@ -200,15 +217,28 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lower+=1.073*lift+.239*lift*lift
   }
   let spread=(.074+lift*.216+(player?.047+.019*jog:0))*-d
+  if(practice){
+   upper=.374+2.427*reachUp
+   lower=.759+2.267*reachUp
+   spread=-d*(.125+.226*sin(pi*reachUp))
+  }
+  if(split){
+   upper=.083+.129*pulse;lower=2.346+.063*pulse
+   spread=-d*.077
+  }
   // Bring the hand inward on the forward swing, clear the hip on
   // the way back. The lengths include the lateral swing component.
-  let armSpan=.289*(jog>0?cos(spread):1)
+  let armSpan=.289*(jog>0||split||practice?cos(spread):1)
   let elbowX=X+armSpan*sin(upper),elbowY=Y-armSpan*cos(upper),elbowZ=Z-.289*sin(spread)
   let roll=d*(sit?.264:reach?.362:.039+jog*(.012+.263*smooth(.881,1.49,lower)))
   if(action===browsing&&d>0)roll=.671-.186*tap
-  let forearm=.27*(jog>0?cos(roll):1)
+  if(practice)roll=d*(.008+.151*reachUp)
+  if(split)roll=d*Math.asin(clamp((d*elbowZ-.052)/.27,.21,.89))
+  let forearm=.27*(jog>0||split||practice?cos(roll):1)
   let wristX=elbowX+forearm*sin(lower),wristY=elbowY-forearm*cos(lower),wristZ=elbowZ-.27*sin(roll)
   let hand=bike?.84:reach?1.541:lower*.903
+  if(split)hand=3.051
+  if(practice)hand=lower+.036
   if(receipt&&d>0){
    const u=receipt.reach
    wristX=mix(.238+.052*q,receipt.z-server[1]-.089,u)
@@ -257,7 +287,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
-  if(meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:d*.419)
+  if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
+  else if(meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
  if(bike){

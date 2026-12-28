@@ -89,7 +89,7 @@ row(9,120.21,[
  [183.4,'JOHNNY WAS','silk',coffee,0x593531,white,'R',7,-.076],
  [187.9,'Alexander Daas|OPTICIANS','optical',iron,black,white,'R',3,-.185],
  [196.47,'Douce France|CAFÉ & BAKERY','douce',0x1e433c,0x203732,0xfbd477,'W',1,.178],
- [201.2,'COREPOWER|YOGA','yoga',iron,black,honey,'S',3,0],
+ [201.2,'COREPOWER|YOGA','yoga',iron,black,honey,'S',3,0,'105'],
  [205.6,'FASHIONPHILE|COMING SOON','forthcoming',black,coal,white,'H',6,0],
  [210.3,'BRIGGS & RILEY','bag',black,coffee,white,'S',3,.22],
  [218.86,'The Stanford Shop','stanford',black,0x91222a,white,'B',0,-.128]
@@ -99,7 +99,7 @@ row(12,171.56,[
  [178.9,'The Penny|ICE CREAMERY','penny',white,0xf1cdcd,0x623c38,'W',2,.21],
  [185.1,'SWEET55|SWISS CHOCOLATES','swiss',black,black,milk,'L',4,-.216],
  [194.4,'CARDVAULT|BY TOM BRADY','cards',0xb6b2a9,0x141b20,white,'C',3,0],
- [202.5,'LAGREE|FITNESS CLUB','gym',coal,coal,milk,'L',8,0],
+ [202.5,'LAGREE|FITNESS CLUB','lagree',milk,milk,coal,'L',8,-.652/8.1,'126'],
  [223.82,'KOHLER|SIGNATURE STORE','bath',black,black,white,'H',-4,-.068]
 ],true)
 row(13,17.19,[

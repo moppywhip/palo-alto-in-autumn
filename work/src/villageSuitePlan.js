@@ -158,7 +158,34 @@ export const booksInc={
   ['picture',4.582,-21.701,.749,1.939]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc]
+export const yoga={
+ name:'COREPOWER',building:3,lo:196.47,hi:201.2,depth:26.61,step:[11.959,4.204,0],offset:0,opening:1.876,recess:.824,
+ pieces:[
+  ['practice',-2.054,-1.899,.578,2.927],
+  ['display',1.734,-.649,1.122,.719],
+  ['check',1.069,-3.303,2.517,1.276],
+  ['towels',1.041,-4.296,2.578,.646],
+  ['locker',-2.082,-6.686,.531,5.642],
+  ['change',1.505,-7.645,1.662,5.644],
+  ['seat',-2.091,-10.737,.491,2.017],
+  ['a',-1.35,-11.969,1.944,.138],['b',1.723,-11.969,1.223,.138],
+  ['props',-4.842,-12.221,2.928,.498],['blocks',-6.223,-13.567,.599,1.547],
+  ['speaker',1.966,-26.206,.651,.698]
+ ]
+}
+export const lagree={
+ name:'LAGREE',building:4,lo:194.4,hi:202.5,depth:13.739,offset:-.652,opening:1.858,recess:.718,
+ pieces:[
+  ['shoes',-3.764,-1.932,.547,3.328],
+  ['tonic',-2.385,-.455,1.307,.557],
+  ['desk',2.238,-2.672,3.423,1.445],
+  ['socks',3.759,-.676,.496,1.267],
+  ['weights',-3.684,-13.098,.611,1.078],
+  ['bands',3.681,-13.07,.611,1.082],
+  ['left',-2.228,-8.722,3.185,7.078],['right',2.228,-8.722,3.185,7.078]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse
@@ -182,9 +209,27 @@ export function suiteFront(b,s){
  const f=doorways.get(s)
  return new Frame(b,f.x,f.z,f.a,f.y)
 }
+// Distances from the front glazing, followed by left and right bounds
+// in the storefront frame. The yoga room turns behind Douce France.
+export function suiteBands(s){
+ const a=(s.hi-s.lo)/2
+ if(!s.step)return [[0,s.depth,-a,a]]
+ const [z,l,r]=s.step
+ return [[0,z,-a,a],[z,s.depth,-a-l,a+r]]
+}
+function perimeter(s,mid){
+ const bands=suiteBands(s)
+ const left=[],right=[]
+ for(const [z,d,a,b]of bands){
+  left.push([mid+a+.01,-z],[mid+a+.01,-d])
+  right.push([mid+b-.01,-z],[mid+b-.01,-d])
+ }
+ return left.concat(right.reverse())
+}
 export function suiteGrid(s){
  const f=doorways.get(s),{x,z}=f.sub(s.offset,1.499)
- const h=(s.hi-s.lo)*.5,mid=f.sub(0,(1.499-s.depth)/2)
+ const [_,l=0,r=0]=s.step||[],left=Math.max(0,l),right=Math.max(0,r)
+ const h=(s.hi-s.lo+left+right)*.5,mid=f.sub((right-left)/2,(1.499-s.depth)/2)
  const size=(d,v)=>Math.ceil((Math.abs(d)*h+Math.abs(v)*(s.depth+1.499)/2)*8)+4
  const u=size(f.u,f.v),v=size(f.v,f.u)
  const col=u+Math.round((x-mid.x)*8),row=v+Math.round((z-mid.z)*8)
@@ -193,7 +238,10 @@ export function suiteGrid(s){
 export function withinSuite(s,x,z){
  const f=doorways.get(s),u=x-f.x,v=z-f.z
  const t=u*f.v-v*f.u
- return t>0&&t<s.depth&&Math.abs(u*f.u+v*f.v)<(s.hi-s.lo)/2
+ if(t<=0||t>=s.depth)return false
+ const along=u*f.u+v*f.v,a=(s.hi-s.lo)/2
+ if(s.step&&t>=s.step[0])return along> -a-s.step[1]&&along<a+s.step[2]
+ return Math.abs(along)<a
 }
 export function shopWalls(g,k){
  const outline=villageWalls[k],p=[]
@@ -203,7 +251,7 @@ export function shopWalls(g,k){
   // Leave a slim partition between adjoining suites. Coincident return
   // edges would cancel in a point-in-polygon test.
   for(const {s,a,b} of onWall(k,i)){
-   for(const [u,t] of [[a+.01,0],[a+.01,-s.depth],[b-.01,-s.depth],[b-.01,0]]){
+   for(const [u,t] of perimeter(s,(a+b)/2)){
     const [x,,z]=q.p(u,0,t)
     p.push(x,z)
    }

@@ -6,6 +6,8 @@ import {rowanStock} from './villageRowan.js'
 import {briggsStock} from './villageBags.js'
 import {parcelStock} from './villageParcel.js'
 import {booksStock} from './villageBooks.js'
+import {yogaStock} from './villageYoga.js'
+import {lagreeStock} from './villageLagree.js'
 import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
@@ -285,6 +287,8 @@ export function arrangeGoods(f,v,l){
  if(s==='bag')return briggsStock(f,l)
  if(s==='parcel')return parcelStock(f,l)
  if(s==='books')return booksStock(f,l)
+ if(s==='yoga')return yogaStock(f,l)
+ if(s==='lagree')return lagreeStock(f,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)

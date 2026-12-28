@@ -52,3 +52,11 @@ The [shop directory](https://tandcvillage.com/tenant/books-inc/) and [Books Inc.
 The trade covers are new graphic designs, as are the magazine layouts. The titles, recurring authors and local books are meant to convey the mix of shelves. No book pages, cover scans or photographs are used in the store. At close range the shelves show raised individual bindings, page blocks, piles and staff notes.
 
 The display rooms are cut into the building shell by wall and distance along the wall. This also handles the sloping Valley Way frontage. The walking and guide grids use the same shop coordinates as the geometry. Tests check the walk back out from each open sample, including obstacles for browsing customers and staff outside the service zones.
+
+## Studios on El Palo Alto Avenue
+
+In the [tenant map](https://tandcvillage.com/wp-content/uploads/mapsvg/tcvillage-map-261209c.svg), B3009 wraps behind Douce France. B4011, across the street, is narrower at the very back. The game follows the widening in 105 and ends the workout room in 126 before the narrowing. The walking grid and light spill follow those walls.
+
+I used the [Palo Alto CorePower page](https://www.corepoweryoga.com/yoga-studios/ca/peninsula/palo-alto-town-and-country) for the towel pyramid, cubbies, clock, reception counter and orange rings. The small changing rooms and keyed lockers were described in a [former student's account of this studio](https://bendiyogi.wordpress.com/2020/02/22/palo-alto-yoga-studios/). The practice room, equipment positions and mats are my interpretation.
+
+The [village listing](https://tandcvillage.com/tenant/lagree-fitness-club/) and [Lagree Fitness Club](https://www.lagreefitnessclub.com/) provided the check-in and equipment references for 126. The white relief, brass pendants, reflected rows of black equipment and light wood floor come from studio photos. The company may show multiple locations. The Mega Pro frame dimensions, grip height and sliding pad follow the [manufacturer's comparison drawings](https://www.lagreefitness.com/brochures/Machines-Configurations-Comparison.pdf#page=6). The exact machine count, layout, classes and sequences of movement are illustrative.

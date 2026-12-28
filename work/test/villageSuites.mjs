@@ -18,6 +18,13 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ LAGREE:[
+  [[-.652,2.348],[-.652,-3.413],[.012,-4.279],[0,-13.014],[-2.629,-13.046]],
+  [[-.611,-1.487],[-2.526,-1.9],[-2.635,-4.27],[2.997,-4.282]],
+  [[.312,-13.005],[2.768,-13.03]]],
+ COREPOWER:[
+  [[0,1.66],[0,-1.846],[-.99,-2.285],[-1.014,-4.557],[-.599,-5.244],[-.489,-10.516],[.338,-11.278],[.366,-14.644],[.524,-25.896],[-5.377,-25.931]],
+  [[.119,-13.286],[-4.974,-13.346],[-5.687,-16.424],[-5.387,-19.067],[-3.481,-19.014],[-3.369,-21.489],[-.97,-21.572],[-.99,-24.02]]],
  'BOOKS INC.':[
   [[.576,1.918],[.577,-6.334],[.272,-9.675],[.427,-15.048],[.456,-16.729],[.415,-19.84],[-.851,-20.703],[-1.225,-22.754],[-5.479,-22.854]],
   [[.46,-1.796],[2.235,-1.663],[4.986,-1.646],[5.023,-6.218],[3.71,-6.293],[3.349,-9.607],[3.24,-10.736],[3.29,-14.311]],
@@ -55,9 +62,9 @@ for(const s of suites){
  const f=suiteFront(null,s)
  assert(Math.hypot(v.q.x-f.x,v.q.z-f.z)<.001)
  const point=([u,t])=>{let [x,,z]=f.p(u,0,t);return [x,z]}
- for(const [x,z,,,role,,color,staff]of townspeople[s.name]||[]){
+ for(const [x,z,,,role,,color,staff,lift=0]of townspeople[s.name]||[]){
   const [X,Z]=point([x,z])
-  assert(w.life.crowd.patrons.some(a=>a.k===role&&a.x===X&&a.z===Z&&a.y===showFloor&&(!color||color===a.c)))
+  assert(w.life.crowd.patrons.some(a=>a.k===role&&a.x===X&&a.z===Z&&a.y===showFloor+lift&&(!color||color===a.c)))
   assert(!clear(X,Z,.185),'Missing shopper collision')
   if(staff)continue
   for(const [name,u,v,width,depth] of s.pieces)
@@ -127,7 +134,9 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['inc-village-planets','inc-children','inc-magazine-4','inc-reading-clock',
+for(const design of ['l-f-c-serif','megapro-side','lagree-schedule',
+ 'corepower-yoga-sign','cp-keyed','corepower-hours',
+ 'inc-village-planets','inc-children','inc-magazine-4','inc-reading-clock',
  'upholstery-0','woven-fret','poke-house-red','poke-menu-1','cookie-house-front','fresh-cookie-sheet','gallery-no30','frame-contact',
  'card-vault-monogram','held-game-shirt-2','peninsula-sport-3','sport-trading-card-5',
  'rowan-illustration-9','rowan-candy','the-ups-store-13','parcel-coded-label'])

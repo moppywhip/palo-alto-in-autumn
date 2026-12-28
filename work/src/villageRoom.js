@@ -2,23 +2,34 @@
 // Frontage coordinates are measured from the pavement. Furniture, walls
 // and lights are measured from the finished floor.
 import {M,pi,round,max,tint} from './palette.js'
+import {suiteBands} from './villageSuitePlan.js'
 import {swing} from './doors.js'
 import {sign} from './atlas.js'
 import {glazing,glass} from './display.js'
 
 const steel=0xaaa69d,stone=0xb3a794
 export function envelope(f,s,floor,wall,back,ceiling=0xece6dd,plinth=0xac9b87){
- const w=s.hi-s.lo-.013,D=s.depth,H=2.756
- const wood=!s.tile&&!s.carpet
- f.flat(0,0,-D*.5,w,D,floor,wood?M.MAPLE:s.carpet?M.FABRIC:M.STONE,s.carpet?[512,0,512+w,D]:wood?[0,100,w,100+D]:null)
- f.box(0,H+.025,-D*.5,w,.05,D,ceiling,M.PLANK,32)
- f.front(0,H*.5,-D,w,H,back,M.MATTE)
- for(const a of [-1,1]){
-  const q=f.sub(a*w*.5,-D*.5,a*pi*.5)
-  q.front(0,H*.5,0,D,H,wall,M.MATTE)
-  q.box(0,.062,.021,D-.006,.123,.034,plinth,M.PLANK)
+ const H=2.756,wood=!s.tile&&!s.carpet
+ const bands=suiteBands(s),origin=Math.min(...bands.map(b=>b[2]))+.0065
+ const trim=(q,w,col,side)=>{
+  q.front(0,H*.5,0,w,H,col,M.MATTE)
+  q.box(0,.062,.021,w-(side?.006:.082),.123,.034,plinth,M.PLANK)
  }
- f.box(0,.062,-D+.021,w-.082,.123,.034,plinth,M.PLANK)
+ for(let i=0;i<bands.length;i++){
+  const [u,v,a,b]=bands[i],x=(a+b)*.5,z=-(u+v)*.5,w=b-a-.013,D=v-u
+  const start=a+.0065-origin
+  const uv=s.carpet?[512+start,u,512+start+w,v]:wood?[start,100+u,start+w,100+v]:null
+  f.flat(x,0,z,w,D,floor,wood?M.MAPLE:s.carpet?M.FABRIC:M.STONE,uv)
+  f.box(x,H+.025,z,w,.05,D,ceiling,M.PLANK,32)
+  for(const k of [-1,1]){
+   const edge=x+k*w*.5
+   trim(f.sub(edge,z,k*pi*.5),D,wall,true)
+   if(i===0)continue
+   const offset=k<0?bands[i-1][2]-a:b-bands[i-1][3]
+   if(Math.abs(offset)>.09)trim(f.sub(edge-k*offset*.5,-u,offset>0?pi:0),Math.abs(offset),wall,true)
+  }
+  if(i===bands.length-1)trim(f.sub(x,-v),w,back,false)
+ }
 }
 // Trim the opening and both flanks to an individual width and kick height.
 // No part of the sweep projects into the walking lane under the eaves.

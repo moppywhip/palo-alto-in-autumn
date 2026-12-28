@@ -59,8 +59,19 @@ const runners=[
  [1.047,0xdea97a,0x231916,'crop','tee',0x1b262a,'track'],
  [.914,0xb17156,0x211c1c,'bun','tee',0x244436,'track']
 ]
-const outfit=k=>k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66)]
+// Separate studio outfits have soft leggings and grip socks. The public
+// model IDs between the distance runners and these guests belong to
+// leaves and to the Marguerite buses.
+const studio=[
+ [.913,0xdfa986,0x382823,'ponytail','tee',0x242832,'studio'],
+ [.964,0x975f3e,0x211d1c,'bun','tee',0x423441,'studio'],
+ [1.021,0xe8b99c,0x3f241c,'crop','tee',0x222930,'studio'],
+ [.902,0xb97551,0x231c17,'ponytail','tee',0x292c37,'studio'],
+ [1.046,0x996044,0x191818,'curls','tee',0x243434,'studio'],
+ [.916,0xf0bc9b,0xad7546,'bun','tee',0x504651,'studio']
+]
+const outfit=k=>k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88)]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -371,7 +382,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
  const pants=style==='coat'?tint(trousers,.77):trousers
- const track=extra==='track'
+ const track=extra==='track',sock=extra==='studio'
  const boot=style==='coat'||extra==='beard'||style==='denim',shoe=track?(w<1?0xe9bd80:0x47656d):boot?0x4d372b:style==='hoodie'?0xe1dccc:0x34383e
  const band=boot?0x252626:toeShade
  const ball=(p,x,y,z,c,m=leather)=>b.ball(p,x,y,z,c,m,l===2?8:6,l===2?5:4)
@@ -387,17 +398,22 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
   loft(b,[[.087,0,.046,.044],[.153,0,.043,.041],[.186,.003,.04,.037]],wool,knit,n,z)
   if(l)loft(b,[[.164,.002,.043,.04],[.173,.003,.042,.039]],pants,knit,n,z)
  }else loft(b,[[.111,0,.052,.051,0,.851],[.179,0,.054,.052],[.228,-.005,.054,.046],[.344,-.015,.066*slim,.062*slim],[.452,0,.071*slim,.067*slim],[.507,.006,.072*slim,.069*slim]],pants,knit,n,z)
- if(l&&!track){
+ if(l&&!track&&!sock){
   loft(b,[[.104,0,.057,.053],[.145,0,.056,.054]],tint(pants,1.152),knit,n,z)
-  
+
  }
  bind(b,start,k+1,k,y=>.521*smooth(.437,.517,y))
  start=b.vi
+ if(sock){
+  loft(b,[[.001,.052,.114,.042],[.013,.054,.119,.047],[.041,.052,.109,.046],[.064,.022,.088,.041],[.089,.005,.052,.044],[.138,0,.049,.048]],wool,knit,n,z,.757)
+  if(l===2)for(let k=0;k<3;k++)b.tube([.095+.018*k,.011,z-.035],[.095+.018*k,.011,z+.035],.004,.004,ink,knit,5)
+ }else{
  loft(b,[[.002,.061,.126,.046],[.013,.061,.132,.05],[.029,.061,.133,.051]],band,leather,n,z,.669)
  loft(b,[[.025,.061,.131,.052],[.058,.061,.132,.052],[.078,.035,.101,.049],[.106,.004,.066,.048],[boot?.152:.111,0,.058,.05]],shoe,leather,n,z,.706)
  if(l===2){
   for(let u=0;u<4;u++)b.tube([.067+.014*u,.107-.0063*u,z-.03],[.067+.014*u,.107-.0063*u,z+.03],.0027,.0027,boot?ink:wool,knit,5)
   b.tube([-.011,.052,z+.049*d],[.068,.057,z+.051*d],.006,.003,band,leather,5)
+ }
  }
  bind(b,start,k+2)
  let h=k+3;z=d*.194*w
