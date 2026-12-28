@@ -1,3 +1,4 @@
+import {patioHouse} from './patioHouse.js'
 import {estiatorio} from './evvia.js'
 import {windowTables,twoChairs} from './parkletPlan.js'
 import {theatreFront} from './aquariusExterior.js'
@@ -85,48 +86,7 @@ function evviaTable(q,l,r){
 }
 function dining(b,rec,l){
  estiatorio(b,rec,l)
- const r=rng(412)
- const north=[...rec]
- north[4]=[-31.314,-103.313,...rec[4].slice(6),...rec[4].slice(0,2)]
- shell(b,north,l,0xc9b393,M.STUCCO,'E','SN')
- // The Patio has broader reveals, masonry piers and a recessed indoor bar.
- const f=segment(b,-9.17,-103.051,-9.17,-114.51),W=f.len
- f.box(0,4.106,-.403,W,1.647,.876,0xd9c4a0,M.STUCCO)
- f.front(0,1.746,-.73,W,3.464,0x584439,M.BRICK)
- course(f,0,4.774,.021,W+.092,cement,[[-.051,.156,.22],[.138,.101,.32],[.228,.079,.372]])
- for(let i=0;i<4;i++){
-  let x=W*(i/3-.5)
-  f.box(x,1.744,-.093,.431,3.322,.563,0x97836b,M.STONE)
-  f.box(x,.751,.062,.479,1.353,.455,0x827264,M.STONE)
-  f.box(x,1.459,.112,.573,.091,.483,0xc3b191,M.STONE)
-  f.box(x,3.227,.058,.645,.202,.622,0x998b75,M.STONE)
-  if(l)for(let k=0;k<7;k++)f.front(x,.322+.437*k,.202,.418,.014,0x746152)
-  if(i===3)break
-  let a=f.sub(x+W/6,0)
-  if(i!==1){
-   let t=reveal(a,0,W/3-.413,.677,3.29,.326,slate)
-   pane(t,0,W/3-.425,.689,3.316,4,iron,53,l,0,2.698,.076,0xb2a392)
-   a.box(0,.409,-.034,W/3-.38,.522,.273,0x948472,M.STONE)
-   a.box(0,.674,.098,W/3-.331,.098,.228,0xc5ae87,M.STONE)
-  }else{
-   let t=reveal(a,0,3.101,.15,3.29,.691,slate)
-   door(t,0,.013,2.224,3.288,iron,l,412,true,53,true,.472)
-   a.flat(0,.155,.175,2.221,.896,0x392f2b,M.FABRIC)
-  }
- }
- f.box(0,4.141,.134,5.783,1.128,.201,0x382d29,M.PLANK)
- sign(f,0,4.139,.252,5.323,.769,'THE PATIO',0xfce9c2,'Narrow',730,13,true,true)
- for(let i of [-2,0,2])barnLamp(f,i,4.751,.097,l)
- for(let d of [-1,1])if(l)bed(f,d*2.244,.139,.573,.829,.821,l,r)
- if(l){
-  let base=f.sub(2.39,.216)
-  base.pipe([0,3.388,0],[0,5.611,2.139],.039,silver,M.METAL)
-  let k=12,d=1.192
-  for(let j=0;j<13;j++)for(let t=0;t<k;t++){
-   const p=(x,y)=>base.p(x*1.686,5.582-y*d-.266*x+sin(7*x)*.081,2.134+sin(13*x+y*.464)*.104)
-   b.quad(p(t/k,(j+1)/13),p((t+1)/k,(j+1)/13),p((t+1)/k,j/13),p(t/k,j/13),t<5&&j<7?blue:j%2===0?0xa7352a:0xe7e3d8,M.FABRIC)
-  }
- }
+ patioHouse(b,rec,l)
 }
 function baker(b,rec,l){
  // Birge Clark's 435–439 building. Recessed ten-light sash bays over a

@@ -2,6 +2,7 @@
 // negative z toward the kitchen and the two backlit bottle cabinets.
 import {Frame} from './mesh.js'
 import {pi,cos,sin} from './palette.js'
+import {patioWalls} from './patioPlan.js'
 import {swing} from './doors.js'
 
 export const evvia={
@@ -89,7 +90,7 @@ export function evviaGuests(at){
 }
 export function evviaWalls(g,r){
  const f=diningRoom(null),e=evvia,v=e.door,w=e.opening/2,d=e.recess
- g.poly([-31.312,-103.332,-9.58,-102.89,...r[4].slice(8),...r[4].slice(0,2)],.067)
+ patioWalls(g)
  const pt=(x,z)=>{const [a,,b]=f.p(x,0,z);return [a,b]}
  // The 1951 restaurant and its 1958 neighbour share a city outline.
  g.poly([...r[4].slice(2,6),...pt(v-w-.14,0),...pt(v-w-.14,-d),...pt(v-w,-d),

@@ -1,3 +1,5 @@
+import {courtyardWalls} from './patioPlan.js'
+import {patioGarden as patio} from './patioGarden.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -410,45 +412,6 @@ function hall429(b,r,l){
  cap(back,w,6.859,limest,M.STONE)
  door(back,.91,.032,2.212,2.466,black,l,'',true,M.BLINDS)
 }
-function patio(b,r,l){
- // Service court behind The Patio. Its north canopy and the open west
- // end are visible through the narrow lane alongside 411 High.
- const f=new Frame(b,-37.04,-100.16),v=new Frame(b)
- v.box(-36.895,1.709,-93.362,10.417,3.42,8.743,0xb0a18b,M.STUCCO)
- v.box(-36.888,3.456,-93.41,10.587,.124,8.931,0xacaaa0,M.METAL)
- v.box(-36.843,1.873,-105.331,10.813,3.731,5.175,0xa5927f,M.STUCCO)
- v.box(-36.809,3.761,-105.304,10.891,.159,5.226,0xd3d0c3,M.TIN)
- v.box(-42.384,1.993,-100.664,2.114,3.982,7.081,0xaf9c86,M.STUCCO)
- v.box(-41.18,2.103,-109.711,.291,4.091,4.002,0x776147,M.PLANK)
- let R=rng(412)
- for(let x of [-39.443,-37.211,-34.882]){
-  v.pole(x,-104.281,3.78,.715,.315,zinc,M.METAL,.453)
-  v.pole(x,-104.281,4.414,.136,.547,0xc3c1b0,M.TIN)
- }
- const wall=f.sub(0,-2.501)
- wall.front(0,1.848,0,9.91,3.699,0x7b4731,M.BRICK)
- if(!l)return
- counter(f.sub(0,-1.741),6.944,1.134,.608,0x6e4c37,0xae885c)
- for(let j=0;j<3;j++){
-  const q=f.sub((j-1)*2.939,-2.351)
-  q.box(0,2.426,0,1.272,.817,.183,black,M.METAL)
-  q.front(0,2.427,.109,1.211,.741,0x3b5842,M.GLASS)
-  for(let k=0;k<6;k++)q.front((k-2.5)*.193,2.417,.112,.013,.697,cream,M.METAL)
- }
- for(let j=0;j<8;j++){
-  const x=(j-3.5)*.874
-  f.pole(x,-.917,.116,.675,.057,black,M.METAL)
-  f.pole(x,-.917,.791,.069,.228,0xa87a55,M.PLANK)
- }
- f.box(0,3.618,.514,9.826,.127,3.428,cream,M.FABRIC)
- for(let j=0;j<=5;j++){
-  const x=9.614*(j/5-.5)
-  f.box(x,3.446,.22,.072,.157,4.334,0x624530,M.PLANK)
-  f.pole(x,-1.713,3.124,.216,.054,black,M.METAL)
-  f.ball(x,3.094,-1.713,.087,0xffdb9c,M.GLOW)
- }
- for(let j=0;j<5;j++)bush(f,(j-2)*1.897,.44,1.918,.396,.687,R.pick([0x739053,0x637444]),R,l)
-}
 export const highRow={59629:ly180,51473:high411,51471:hotelKeen,59630:hall429,64442:patio}
 export function measureHigh(g,r){
  const w=new Frame(null)
@@ -458,9 +421,7 @@ export function measureHigh(g,r){
  else if(i===51471){z=third;Z=fourth;x=-43.508;for(let [z]of approachTrees)g.post(w,-79.493,z,.132)}
  else if(i===59630){z=fourth;Z=last;x=-43.525}
  else if(i===64442){
-  g.rect(w,-36.939,-98.496,10.679,18.784)
-  g.rect(w,-42.384,-100.664,2.114,7.081)
-  g.rect(w,-41.18,-109.711,.291,4.002)
+  courtyardWalls(g)
   return true
  }else return false
  g.rect(w,(front+x)/2,(Z+z)/2,x-front,Z-z)
@@ -470,4 +431,3 @@ export function highGuests(dine,stand){
  stand(new Frame(null,-78.584,-88.982,.294),24)
  stand(new Frame(null,-78.69,-113.722,1.282),33)
 }
-

@@ -26,6 +26,7 @@ import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
+import {patioGuests} from './patioPlan.js'
 import {evviaGuests} from './evviaPlan.js'
 import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
@@ -506,6 +507,8 @@ export class Crowd{
   }
   evviaGuests(guest420)
   deckGuests(guest420)
+  this.r=rng(4121990)
+  patioGuests(guest420)
   this.r=rng(4301969)
   moviegoers((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)
