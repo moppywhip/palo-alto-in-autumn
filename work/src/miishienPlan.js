@@ -57,7 +57,8 @@ export function diningPlan(b,table,chair){
 }
 export function noodleGuests(at){
  diningPlan(null,null,(q,c,k,i,s)=>{
-  if(c)at(q,0,0,pi/2,c<0?0:1,Math.abs(c),c>0?1:.973)
+  // Only diners with utensils have the chopstick joint in their mesh.
+  if(c)at(q,0,0,pi/2,c<0?0:1,c<0?-c:52+(c-20)%12,c>0?1:.973)
  })
  const f=noodles(null)
  at(host(f),-.114,-.455,1.931,3,32,.972)

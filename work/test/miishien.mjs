@@ -63,6 +63,7 @@ diningPlan(null,null,(q,c)=>{
  const p=patrons.find(a=>hypot(a.x-q.x,a.z-q.z)<.001)
  assert(p)
  if(c>0){
+  assert(p.k>=52&&p.k<=63,'diner is missing chopsticks')
   const [x,,z]=q.p(0,.912,.424)
   assert(hypot(x-p.x-.424*cos(p.a),z-p.z-.424*sin(p.a))<.001)
   soups++
