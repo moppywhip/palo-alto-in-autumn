@@ -54,13 +54,21 @@ export function pic(id,w,h,draw){
 export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tracking=0,italic=false){
  ctx.save()
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color
- // Use the same Vietnamese-capable typeface on the Mac and for browser
- // clients when available. The bundled condensed subset is Latin only.
- if(/[\u1e00-\u1eff]/i.test(label))font='"Helvetica Neue","Arial",sans-serif'
- // The native Canvas font parser only recognizes hundred-step weights.
- // An intermediate weight such as 641 would be parsed as the font size,
- // losing both the intended face and its tracking. Browsers use variable faces.
- const face=host?Math.round(weight/100)*100:weight
+ // The Mac renderer resolves the CSS generic serif to a sans face on
+ // some builds, even dropping accents such as the é on the wine labels.
+ if(host&&font==='Serif')font='"Georgia","Times New Roman",serif'
+ // The bundled typefaces are Latin subsets. Native Canvas accepts the
+ // missing characters and advances the pen, but leaves their boxes empty.
+ // Supply fallbacks for the whole run before measuring it. Keep Latin
+ // lettering in the requested face on mixed signs (e.g. station arrows).
+ if(/[\u0102\u0103\u0110\u0111\u01a0\u01a1\u01af\u01b0\u1ea0-\u1ef9]/.test(label))font='"Helvetica Neue","Arial",sans-serif'
+ if(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/.test(label))font+=',"Apple SD Gothic Neo","Noto Sans KR"'
+ if(/[\u3040-\u30ff]/.test(label))font+=',"Hiragino Sans","Noto Sans JP"'
+ if(/[\u3400-\u9fff\u2190-\u21ff]/.test(label))font+=',"Heiti TC","Noto Sans TC"'
+ if(/[\u2000-\u2bff\u3000-\u9fff\uac00-\ud7af]/.test(label))font+=',"Apple Symbols","Arial Unicode MS",sans-serif'
+ // The Mac parser treats both 641 and 1000 as a point size. It only
+ // recognizes weights 100 through 900 in steps of 100.
+ const face=host?Math.max(1,Math.min(9,Math.round(weight/100)))*100:weight
  ctx.font=(italic?'italic ':'')+face+' 96px '+font
  if('letterSpacing' in ctx)ctx.letterSpacing=tracking+'px'
  let metrics=ctx.measureText(label),H=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent

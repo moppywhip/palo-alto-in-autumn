@@ -98,7 +98,7 @@ export const teaAd=i=>pic('436 poster '+i,224,307,(g,w,h)=>{
  mustache(g,110,41,.6,cream)
  title(g,cream,['Black Tea','Jasmine','Fresh Fruit','Milk Tea'][i],112,89,187,26)
  title(g,cream,['紅  茶','茉  莉','鮮  果','奶  茶'][i],112,123,112,16,500,'Sans',13)
- cup(g,110,211,1.61,[3,5,2,0][i],.147)
+ cup(g,110,219,1.49,[3,5,2,0][i],.147)
 })
 export const tileMotif=()=>pic('436 glaze',89,89,(g,w,h)=>{
  card(g,'#492c23',0,0,w,h)
