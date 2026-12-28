@@ -50,6 +50,21 @@ walker.stepFrame(1/60,0,0,false)
 assert.equal(closest(walker.p,true),places[stadium])
 assert.equal(g.here(walker.p),'Viking Stadium')
 assert(walker.follow.arm>3.31)
+// An uninterrupted W input after fast travel should pass through a gate,
+// even though the central latch below the crest is closed.
+const opening=xz(gate,3.348,0)
+for(let follow of [false,true])for(let run of [false,true])for(let fps of [30,60,120]){
+ const test=new Walker(world)
+ test.follow.enabled=follow
+ test.go(stadium)
+ let closestStep=Infinity,through=false
+ for(let i=0;i<fps*8;i++){
+  test.stepFrame(1/fps,0,1,run)
+  closestStep=Math.min(closestStep,Math.hypot(test.p.x-opening[0],test.p.z-opening[1]))
+  if(test.p.x>gate.x+5.5){through=true;break}
+ }
+ assert(closestStep<.398&&through,'stadium entrance from map, '+[follow,run,fps,closestStep])
+}
 const [x,z]=xz(tower,0,9)
 assert.equal(closest({x,z,a:tower.a-Math.PI/2,y:1.782,b:.255,fov:62},true),places[stadium])
 let walked=0,routes=[]
@@ -78,4 +93,3 @@ for(let l=0;l<=2;l++){
  triangles+=b.ii/3
 }
 console.log(n,'gate and walkway checks,',walked,'steps on five guides',routes,triangles,'triangles across three detail levels')
-

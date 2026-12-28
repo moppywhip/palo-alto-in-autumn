@@ -570,7 +570,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(9);advance(1);require(g.destination==11,"Viking Stadium map shortcut");
  [self capture:@"StadiumMap"];
  tap(49);advance(14);
- require(fabs(c.p.x+324.733)<.12&&fabs(c.p.z-1228.71)<.12&&c.subject==11,"Arrival at the longship gate");
+ require(fabs(c.p.x+324.733)<.12&&fabs(c.p.z-1229.322)<.12&&c.subject==11,"Arrival at the longship gate");
  [self capture:@"Stadium"];
  tap(46);advance(2);[self capture:@"MapAtStadium"];
  tap(4);advance(1);require(g.destination==12,"Homer map shortcut");[self capture:@"HomerMap"];

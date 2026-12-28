@@ -12,7 +12,7 @@ export const places=[
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.077,.296,-444.815,948.2,11.912,82,'Take in the tower and tile roofs from across the lawn.'),
  stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.645,.246,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
  stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',22.784,835.411,-1.553,.242,23.031,828.879,3.398,57,'Look through the break in the hedge at the lower gable. Follow the sidewalk toward Ramona Street.'),
- stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1228.71,-.226,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.'),
+ stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1229.322,-.043,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.'),
  stop('homer','Homer Avenue','Homer Avenue','Emerson to Ramona',22.464,429.966,2.48,.056,19.961,432.62,2.81,35,'Step through the green doors at Cassis or follow the hanging lights into the bakery courtyard.'),
  stop('alma','El Palo Alto Park','El Palo Alto','Alma footbridge',-174.31,-681.24,-1.355,.062,-181.24,-687.64,9.23,55,'Find the namesake redwood beside the railway, then cross the footbridge.'),
  {...stop('creek','San Francisquito Creek','Creek bed','Below the footbridges',-155.02,-692,-2.691,.192,-170.56,-699.96,.276,69,'Look up for the two bridges. Dotted paths are descents in the game only.'),lower:true},
