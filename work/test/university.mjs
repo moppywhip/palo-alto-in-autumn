@@ -63,22 +63,33 @@ for(let r of data.b){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
-  let glass=0,canopy=0,tumblers=0,bulbs=0,shakers=0
+  let glass=0,canopy=0,tumblers=0
+  // Local Union uses the pane material for four kinds of curved glass.
+  // Keep them separate so the normal checks still cover every skylight,
+  // clerestory window and folding door. Count triangles at both grades.
+  const shells=id===59643?new Map([
+   [0x0d4d00,{count:l===2?40*12*6*2:0,low:3.02,high:3.94}], // filament bulbs
+   [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
+   [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
+   [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}] // tumblers
+  ]):null
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
-    if(id===59643&&l===2&&b.c[j*4+1]===77&&b.c[j*4+2]===0){
-     // Forty pendant bulbs and fourteen salt and pepper shakers.
-     // Their shells are curved glass, separate from the flat skylights.
-     const shade=b.c[j*4]===13
-     if(shade)bulbs++
-     else {assert.equal(b.c[j*4],22);shakers++}
-     for(let k=0;k<3;k++){
-      const index=b.i[i+k],height=b.v[index*5+1]
-      assert.equal(b.n[index*4+3],78)
-      assert(shade?height>2.14&&height<3.15:height>.94&&height<1.07)
+    if(shells){
+     const color=k=>b.c[k*4]*65536+b.c[k*4+1]*256+b.c[k*4+2]
+     const shell=shells.get(color(j))
+     if(shell){
+      const y=b.v[j*5+1],lift=shell.tall&&y>1.16?.252:0
+      shell.count--
+      for(let k=0;k<3;k++){
+       const index=b.i[i+k],height=b.v[index*5+1]-lift
+       assert.equal(b.n[index*4+3],78)
+       assert.equal(color(index),color(j))
+       assert(height>shell.low&&height<shell.high)
+      }
+      continue
      }
-     continue
     }
     // Oklava has six open tumblers on its tables. Each section has a
     // foot, a water surface and seven pairs of sloped wall triangles.
@@ -111,12 +122,13 @@ for(let r of data.b){
     glass++
    }
   }
-  if(id===59643&&l===2){
-   assert.equal(bulbs,40*12*6*2)
-   assert.equal(shakers,14*10*4*2)
+  if(shells){
+   for(let [key,shell]of shells)assert.equal(shell.count,0,'glass '+key.toString(16))
+   assert.equal(canopy,3*4)
+   assert.equal(glass-canopy,(5+8+1)*2)
   }
   if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
-  if(id===59672||id===66862||id===59643)assert.equal(canopy,8)
+  if(id===59672||id===66862)assert.equal(canopy,8)
   assert(glass>0&&glass%2===0)
   if(l===2)panes+=glass/2
  }

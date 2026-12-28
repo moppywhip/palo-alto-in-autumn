@@ -178,7 +178,7 @@ export function filaments(p,l,R){
 // A folded pothos leaf follows a curved midrib. The two rounded lobes
 // sit above the stem. Small leaves along the vine hang down by the tip.
 function leaf(p,R,l,length,rise){
- const hanging=rise<0,bend=length*R.b(.106,.421),w=length*R.b(.242,.376)
+ const bend=length*R.b(.106,.421),w=length*R.b(.242,.376)
  const c=R.pick([0x67903f,0x4d7e49,0x839f48,0x437244,0x507943,0x75853c,0x365f31,0x385f27])
  const stripe=R()<.248,twist=R.b(-.831,.793)
  const rows=l===2?7:4,b=p.b

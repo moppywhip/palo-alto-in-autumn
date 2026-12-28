@@ -55,12 +55,12 @@ export function unionTables(b){
 export const pendants271=[2.354,6.737,10.996,14.497,16.484,18.592]
 export const lights271={x:134.93,z:-11.43,y:.162,depth:22.74,half:3.58,ceiling:5.94,lights:[]}
 for(const d of pendants271){
- lights271.lights.push([132.889,3.549,-11.43-d,4.651,d<12?1.184:.799,0xffe2b1])
+ lights271.lights.push([132.889,3.549,-11.43-d,4.651,d<12?1.069:.728,0xffe2b1])
  lights271.lights.push([136.63,3.321,-11.43-d,4.391,.621,0xffe1b4])
  lights271.lights.push([138,2.155,-11.43-d,2.954,.396,0xffdeb1])
 }
 for(const d of [1.818,6.879,10.331,18.611])
- lights271.lights.push([134.55,5.366,-11.43-d,7.663,2.288,0xeaf3ff])
+ lights271.lights.push([134.55,5.366,-11.43-d,7.663,d>17?1.281:1.893,0xeaf3ff])
 
 
 for(const d of archLine){
@@ -68,7 +68,7 @@ for(const d of archLine){
 }
 for(const d of [2.16,5.23,8.754,12.03,15.112])
  lights271.lights.push([132.37,3.416,-11.43-d,3.497,.996,0xfff8e8])
-lights271.lights.push([134.93,2.899,-29.977,3.526,.96,0xffe3b6],
- [134.851,1.969,-31.66,2.778,.69,0xffdfb3],
+lights271.lights.push([134.93,2.899,-29.977,3.526,.746,0xffe3b6],
+ [134.851,1.969,-31.66,2.778,.572,0xffdfb3],
  [137.58,3.397,-13.119,3.225,1.09,0xffecb9],
  [134.93,3.95,-12.68,4.827,1.42,0xfff9e8])

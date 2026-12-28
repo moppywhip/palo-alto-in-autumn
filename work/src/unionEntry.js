@@ -283,6 +283,21 @@ export function welcome(q,l){
  t.box(0,1.249,0,.431,.692,.053,coal,M.MATTE)
  t.front(0,1.25,.029,.416,.662,paper,M.SIGN,writing(3))
  if(l){
+  // The back of the chalkboard is just above eye level from the
+  // tables by the door. A short folded bracket joins it to the post.
+  const back=t.sub(0,0,pi)
+  back.box(0,1.247,.028,.397,.657,.011,0x493c34,M.PLANK)
+  back.box(0,1.112,.048,.044,.359,.029,iron,M.METAL)
+  back.pipe([0,.801,0],[0,1.041,.058],.014,iron,M.METAL,.017,9)
+  for(let d of [-1,1]){
+   back.box(d*.205,1.249,.031,.017,.689,.022,0x312b26,M.PLANK)
+   back.box(0,1.249+d*.333,.031,.401,.019,.022,0x312b26,M.PLANK)
+   back.box(0,1.124+d*.109,.038,.189,.043,.008,iron,M.METAL)
+   for(let s of [-1,1]){
+    const p=back.sub(.074*s,.042,0,1.124+d*.109)
+    p.pipe([0,0,0],[0,0,.008],.007,bronze,M.CHROME,.006,7)
+   }
+  }
   const c=q.sub(1.085,-2.591)
   for(let d of [-1,1]){
    for(let s of [-1,1]){
