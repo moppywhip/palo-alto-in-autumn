@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {at490,width490} from '../src/presidentRetailPlan.js'
 import {graduateGuests,arrival,valetEntry,doorWidth as graduateW,sideW} from '../src/graduatePlan.js'
 import {finalShops} from '../src/university468Plan.js'
 import {westPair,shopDoor} from '../src/university460Plan.js'
@@ -33,7 +34,7 @@ const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(
  ...twoRestaurants.map(t=>entryRestaurant(null,t).sub(t.hinge*t.dw/2,0))]
 const pairHinges=[...westPair,...finalShops].map(t=>shopDoor(null,t).sub((t.hinge||1)*t.dw/2,0))
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
-expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0)]
+expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0),at490().sub(width490/2,0)]
 expected[59406]=[-1,1].map(s=>door473().sub(s*roohW/2,0))
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){

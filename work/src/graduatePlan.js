@@ -4,6 +4,7 @@
 import {pi} from './palette.js'
 import {Frame} from './mesh.js'
 import {shaftWalls,lowerY} from './graduateLift.js'
+import {barberWalls} from './presidentRetailPlan.js'
 import {swing} from './doors.js'
 
 export const west=463.407,east=500.872,front=11.527,back=30.577
@@ -111,7 +112,9 @@ export function hotelWalls(g){
  const rect=(x,z,X,Z,r=.018)=>g.rect(f,(x+X)*.5,(z+Z)*.5,X-x,Z-z,r)
  // The old row ended 44 cm short of the western party wall.
  rect(462.951,front,469.852,back)
- rect(483.959,front,east,20.138)
+ rect(483.959,front,484.238,20.138)
+ rect(488.53,front,east,20.138)
+ barberWalls(g)
  rect(488.409,20.075,east,21.688)
  rect(488.029,23.548,east,back)
  rect(469.717,front,480.461,11.892)

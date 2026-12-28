@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict'
 import {g,report} from './eastWalks.js'
 import {checkShop,checkGuests,checkExits} from './eastInteriors.js'
+import {at490,width490} from '../src/presidentRetailPlan.js'
 import {graduate,graduateGuests,seatGraduate,arrival,valetEntry,doorWidth,sideW} from '../src/graduatePlan.js'
 
 const guests=checkGuests(graduateGuests,q=>seatGraduate(null,q))
 const hinge=arrival(null),hinges=[...[-1,1].map(s=>hinge.sub(s*doorWidth*.5,0)),
- valetEntry(null).sub(-sideW*.5,0)]
+ valetEntry(null).sub(-sideW*.5,0),at490(null).sub(width490*.5,0)]
 const first=[[482.14,9.891],[482.14,14.571],[481.535,16.264],[481.367,19.685]]
 const corridor=[[482.257,21.749],[482.793,22.581]]
 const lobby=checkExits(graduate,[

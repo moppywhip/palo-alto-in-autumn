@@ -41,6 +41,8 @@ The next three shops share the iron balcony. Look for the suit in the window at 
 
 Enter **Graduate Palo Alto** at 488 University under the lighted canopy. Turn right in the lobby for the reading room, or continue past the stair to **Lou & Herbert’s** and the café fireplace. You can come out on Cowper.
 
+Back on University, the entry at **490** leads into **President Barber Shop**. The toy trucks sit just behind the painted window. Follow them past the waiting chairs to the row of black hydraulic chairs and mirrors.
+
 For **President’s Terrace**, step into the open elevator on the west side of the hotel lobby. It goes straight to the seventh floor. Turn right through the double doors, then right again for the bar or left for the hanging chairs. Try **T** at the outdoor fireplace to see downtown at dusk. Walk back into the elevator to return to the lobby. Only the two public floors are open in the game.
 
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
@@ -142,7 +144,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The east wing of the Varsity](work/references/university460.md) and [ROOH](work/references/university473.md) document the salon, optician and restaurant across the street.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
-* [468 to 476 University](work/references/university468.md) and [Graduate Palo Alto](work/references/university488.md) cover the last few shops and hotel at Cowper.
+* [468 to 476 University](work/references/university468.md), [Graduate Palo Alto](work/references/university488.md) and [President Barber Shop](work/references/university490.md) cover the last few shops and hotel at Cowper.
 * [Paly’s Tower Building](work/references/tower.md) covers the lawn, corridor, restored reading room and exit to the quad. See also [the stadium and field](work/references/stadium.md) and [Lincoln Avenue](work/references/lincoln.md).
 * [Village references](work/references/village.md) describe the arcades, tenant plan, shop interiors and details inferred from storefront photos.
 * [Survey notes for the creek, bridges and parks](work/references/creek.md) describe the terrain and the reconstructed parts of the northern neighborhoods.

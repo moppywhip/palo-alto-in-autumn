@@ -8,9 +8,10 @@ import {presidentRoof} from './presidentRoof.js'
 import {lobby488} from './graduateLobby.js'
 import {pic,sign,textFit} from './atlas.js'
 import {paper,silver,bronze,pane,door,tiles} from './millwork.js'
-import {glazing,entry,room,counter,tracklights} from './display.js'
+import {barber490,paper480,covered} from './presidentRetail.js'
+import {glazing} from './display.js'
 import {canopy} from './props.js'
-import {side,sides,openings,wall,crown,balcony,ceilingLamp} from './eastMasonry.js'
+import {side,sides,openings,wall,crown,balcony} from './eastMasonry.js'
 
 const white=0xf5eee2,sand=0xdecfb9,clay=0xae6243,walnut=0x48332a,bronzed=0x785037,metal=0x282829
 const W=east-west,D=back-front,X=W*.5,wood=0x29211f,gable=6.164,roof=21.75
@@ -202,110 +203,11 @@ function barbersPole(f,l){
  for(let s of sides)p.ball(0,2.067+s*.425,0,.109,metal,M.CHROME,.088,.109,8)
 }
 
-function barbers(q,l){
- const d=q.w*.5
- if(!l){
-  pane(q,0,q.w,.16,2.87,3,walnut,56,l)
-  return
- }
- room(q,q.w,2.895,3.951,0xc2bbae,0xc8c6b6,white)
- entry(q,d-.583,0,1.134,2.87,bronzed,l,'490',false,2.433)
- glazing(q,-.563,q.w-1.152,.361,2.871,1,metal,l,0,2.58)
- tilesBelow(q,-.569,q.w-1.137,.351,l)
- tracklights(q,-.056,-1.046,2.848,q.w-.344,4,l,0x776b52)
- const seal=pic('presidentBarber',319,121,(g,w,h)=>{
-  g.strokeStyle='#fff9db';g.lineWidth=2
-  g.beginPath();g.ellipse(w/2,h/2,w/2-4,h/2-4,0,0,TAU);g.stroke()
-  textFit(g,'PRESIDENT',w/2,44,235,37,'Fraunces',800,'#fff3d3',5)
-  textFit(g,'BARBER SHOP',w/2,81,190,24,'Sans',640,'#fff7dd',6)
- })
- sign(q,-.544,1.781,.029,1.752,.634,seal,0xeae2cb)
- if(l!==2)return
- for(let i=0;i<3;i++){
-  let a=(i-1)*1.294
-  q.front(a,1.976,-3.93,1.107,1.586,bronzed,M.PLANK)
-  q.front(a,1.965,-3.921,1.013,1.497,0x97adab,M.GLASS)
-  counter(q.sub(a,-3.594),1.164,1.063,.582,walnut,0xefe3cc)
-  for(let j of [-1,1])q.pole(a+j*.327,-3.471,1.064,.244,.047,j>0?0x588679:0xbb5c42,M.METAL,.052,7)
-  const v=q.sub(a,-2.313,i*.1-.12)
-  v.pole(0,0,.165,.086,.306,metal,M.METAL,.265,12)
-  v.pole(0,0,.244,.354,.102,silver,M.CHROME,.098,8)
-  v.box(0,.645,0,.592,.156,.591,0x7f2f28,M.FABRIC)
-  v.box(0,.945,-.251,.576,.521,.151,0x7f3026,M.FABRIC)
-  v.box(0,1.276,-.29,.322,.178,.123,0x652c24,M.FABRIC)
-  v.box(0,.434,.44,.49,.053,.227,metal,M.METAL)
-  for(let s of sides){
-   v.box(s*.322,.731,.015,.056,.251,.061,silver,M.CHROME)
-   v.box(s*.327,.89,0,.096,.075,.433,0x3d3230)
-   v.beam([s*.215,.637,.131],[s*.215,.43,.435],.035,.041,silver,M.CHROME)
-  }
- }
-}
-
-function cigarRoom(q,l){
- if(!l){pane(q,0,q.w,.16,2.876,3,walnut,52,l);return}
- const u=(q.w-1.242)/2
- room(q,q.w,2.897,3.885,0x836348,0x91816b,0xaf9271)
- entry(q,0,.029,1.236,2.878,bronzed,l,'480',false,2.359)
- for(let s of sides){
-  let x=s*(.621+u/2)
-  glazing(q,x,u,.507,2.87,1,metal,l,0,2.58)
-  tilesBelow(q,x,u,.5,l)
-  q.front(x,2.147,-.381,u-.043,1.185,0xdbcdb9,M.FABRIC)
-  q.box(x,1.561,-.369,u-.065,.043,.042,bronzed,M.METAL)
-  ceilingLamp(q,x,2.836,-1.146,.398,.418,0xf9ca81)
-  counter(q.sub(x,-1.123),u-.096,.812,.964,0x865232,0x462c1f)
-  if(l!==2)continue
-  for(let j=0;j<3;j++)q.box(x-.381+j*.414,.859,-.828,.356,.095,.289,j%2?0xb37a3a:0xbb9055,M.MAPLE)
-  const v=q.sub(s*(q.w/2-.115),-2.51,s*pi/2)
-  for(let j=0;j<6;j++){
-   const h=.657+j*.325
-   v.box(0,h,.128,2.298,.047,.279,0x9a5a36,M.PLANK)
-   for(let k=0;k<7;k++){
-    v.box(-.972+k*.321,h+.103,.13,.265,.162,.214,[0x854623,0xb5825a,0xbc8851,0x8b602f][(j*3+k)%4],M.PLANK)
-    v.front(-.972+k*.321,h+.104,.239,.174,.074,0xd7b579)
-   }
-  }
- }
- sign(q,-(u+.971)/2,1.984,.028,u-.067,.341,'Hemingway',0x664627,'Fraunces',676,1)
-}
-
-
 function curtained(q,l,name){
  const w=q.w
  glazing(q,0,w,.574,2.834,2,metal,l,0,0,.034,.249)
  tilesBelow(q,0,w,.575,l)
  if(name)sign(q,0,1.643,.043,w*.817,1.577,pic('488 window script',518,256,graduateLetter),0xffe6a7)
-}
-
-// Two screened bays at the Cowper corner. The temporary graphics describe
-// the café in the adjacent hotel. The exact lettering has changed.
-function covered(q,l,j){
- let w=q.w,a=j===2?2.231:1.177,d=(w-a)/2
- q.front(0,1.532,-.084,w,2.738,0x423332,M.FABRIC)
- for(let s of sides){
-  let u=s*(a+d)*.5
-  q.front(u,1.513,-.059,d,2.687,s<0?0x473533:0xa2312e,M.FABRIC)
-  if(l){
-   for(let y of [.302,2.731])q.front(u,y,-.041,d-.159,.015,0xf1bf7a)
-   for(let i of sides)q.front(u+i*(d/2-.093),1.514,-.041,.013,2.418,0xf1bf7a)
-   if(s<0){
-    sign(q,u,1.741,-.033,d-.162,.359,'Lou &',0xedd7b1,'Fraunces',577,1)
-    sign(q,u,1.426,-.033,d-.169,.286,'Herbert’s',0xedd7b1,'Fraunces',577,1)
-   }else{
-    sign(q,u,1.916,-.033,d-.218,.362,j===1?'DAY':'CAFÉ',0xffdebf,'Fraunces',626,3)
-    sign(q,u,1.564,-.033,.323,.247,'&',0xedb47f,'Fraunces',544)
-    sign(q,u,1.26,-.033,d-.228,.345,j===1?'NIGHT':'BAR',0xffdcba,'Fraunces',626,4)
-   }
-  }
- }
- q.front(0,1.516,-.037,a,2.708,0x9f362c,M.FABRIC)
- entry(q,0,0,a,2.836,bronzed,l,'',j===2,2.384)
- for(let s of sides)glazing(q,s*(a+d)/2,d,.163,2.834,1,bronzed,l,-.023,2.379,.034,.315)
- if(l){
-  sign(q,0,1.715,.036,a*.783,.269,'GRADUATE',0xffdbb0,'Sans',720,3)
-  sign(q,0,1.534,.036,a*.516,.112,'PALO ALTO',0xffdbb0,'Sans',653,6)
- }
 }
 
 function marquee(f,l){
@@ -467,10 +369,10 @@ export function president(b,r,l){
   let x=(widths[i][0]+widths[i][1])/2
   if(i!==3)screen(f,q,x,l)
   if(i<2)covered(q,l,i)
-  else if(i===2)barbers(q,l)
+  else if(i===2)barber490(q,l,tilesBelow)
   else if(i===3)lobby488(b,l)
   else if(i===4||i===5)curtained(q,l,i===4)
-  else cigarRoom(q,l)
+  else paper480(q,l,tilesBelow)
  }
  barbersPole(f.sub(11.902,0),l)
  for(let x of frontLights)lantern(f.sub(x,0),l)
