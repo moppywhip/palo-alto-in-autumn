@@ -4,7 +4,7 @@
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
-import {awayAt,deliveryAngle} from './tableService.js'
+import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {underEaves} from './villageRoofs.js'
@@ -19,7 +19,7 @@ export class Follow{
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
-  this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a
+  this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
   this.ground=this.w.g.floor(p)
   Object.assign(this.camera,p)
  }
@@ -72,7 +72,7 @@ export class Follow{
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
   }else{
-   this.reel=0;this.arm=approach(this.arm,desired,4.638,dt)
+   this.reel=0;this.arm=approach(this.arm,desired,this.w.seat?.table?3.037:4.638,dt)
   }
   if(this.arm>=limit)this.reel=0
   this.arm=clamp(this.arm,0,limit)
@@ -92,7 +92,11 @@ export class Follow{
   }
   this.active=true
   const indoors=p.terrace||roomAt(p.x,p.z)>=0
-  const angle=clamp(p.b-.241,-1.135,.99)
+  // Clear the tulips on the bar and the wood-and-glass booth divider.
+  const table=!!rest?.table
+  const booth=table&&rest.table.id==='teal'
+  const elevated=booth||table&&rest.table.bar
+  const angle=clamp(p.b-(elevated?.364:.241),-1.135,.99)
   const ride=w.bike,packed=indoors||!!p.cut
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
@@ -102,14 +106,16 @@ export class Follow{
   this.interior=this.fresh||rest?+packed:approach(this.interior,+packed,11.6,dt)
   const inset=smooth(0,1,this.interior)
   const narrow=mix(cover,1,inset)
-  const table=!!rest?.table
   // At a table, keep the guest and the place setting together. Read
   // the approach side from the chair so opposing seats get the same shot.
   const base=table?1.464:rest?3.136:mix(mix(ride?4.485:3.791,ride?3.175:2.802,cover),2.802,inset)+min(.325,this.speed*.051)
-  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
+  // The banquette is hard against a high screen. A shorter lens
+  // keeps the screen clear of a guest’s shoulders.
+  const fov=p.fov+(booth?13:elevated?4:0)
+  const full=clamp(base*.57735/Math.tan(fov*pi/360),booth?1.576:table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
   const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)
-  const pivot=table?1.014+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
-  const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
+  const pivot=table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
+  const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
   // Some backrests sit against masonry. Pick the first open shoulder
@@ -121,7 +127,7 @@ export class Follow{
    let best=room(p.center)
    if(table){
     const serving=w.service?.placed(rest)&&w.service.bill.t<awayAt
-    const portrait=serving?deliveryAngle(rest):p.table.id==='teal'?-2.522:1.997*p.side
+    const portrait=serving?deliveryAngle(rest):portraitAngle(rest)
     const side=Math.sign(portrait)
     rest.orbit=portrait
     // An adjacent column or lamp can block a particular place setting.
@@ -211,6 +217,23 @@ export class Follow{
   // While moving, try the likely future line of sight. Start bringing
   // the lens forward before a post passes through the camera arm.
   let desired=min(limit,soft),rail=limit
+  // A seated body is stationary even as the lens moves past doors,
+  // lamps and planters. Forecast the same orbit at the next few angles.
+  if(table&&solid>=0){
+   const turn=this.seatYaw==null?0:delta(heading-this.seatYaw)
+   const tilt=this.seatPitch==null?0:angle-this.seatPitch
+   this.seatYaw=heading;this.seatPitch=angle
+   if((abs(turn)+abs(tilt))>.0001){
+    const h=min(.55/max(dt,.001),.52/max(.0001,hypot(turn,tilt)))
+    for(let i=1;i<=7;i++){
+     const s=i/7,a=heading+turn*h*s,b=angle+tilt*h*s
+     const u=cos(a),v=sin(a),r=-cos(b)*full
+     const y=clamp(anchor-sin(b)*full,floorLimit,high)-anchor
+     const hit=globalThis.cameraLimit(p.x,anchor,p.z,u*r-v*slide,y,v*r+u*slide)
+     if(hit>=0&&hit<.999)desired=min(desired,reach*mix(hit,1,smooth(.295,1.077,s)))
+    }
+   }
+  }
   if(solid>=0&&!rest&&!p.terrace&&(this.speed>.15||abs(this.omega)>.04)&&limit>.5){
    const h=clamp(1.87/max(.1,this.speed),.16,.222)/2
    // Step a copy through the same walls as the walker. Projecting a
@@ -237,10 +260,12 @@ export class Follow{
   this.adjustArm(dt,limit,desired,rail)
   const f=this.arm/reach
   const free=smooth(.424,2.112,this.arm)
-  const y=mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
+  // At a table a raised lens can just clear the booth screen.
+  // Retract on that same swept segment to keep clear of its top.
+  const y=table?anchor+dy*f:mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
   // Near an obstruction the lens rises to eye height. This describes a
   // second segment. Its swept volume can differ from the original arm.
-  const safeFraction=solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
+  const safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
   const u=safeFraction<0?1:safeFraction
   this.visibility=smooth(ride?.837:.66,ride?1.413:1.127,this.arm*u)
   cam.x=p.x+dx*f*u;cam.z=p.z+dz*f*u
@@ -249,8 +274,9 @@ export class Follow{
   // clipping through the pavement or a low roof.
   const actual=atan2(-dy,max(.018,-dir))
   cam.a=heading
-  cam.b=clamp(mix(p.b,actual+.065+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm)),free),-1.43,1.43)
-  cam.fov=p.fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,this.arm))
+  const tilt=actual+(elevated?-.046:.065)+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm))
+  cam.b=clamp(mix(p.b,tilt,table?smooth(.485,1.282,this.arm):free),-1.43,1.43)
+  cam.fov=fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,this.arm))
   this.key=ride?65:64
   return cam
  }

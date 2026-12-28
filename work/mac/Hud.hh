@@ -556,7 +556,7 @@ struct Hud {
   auto item=journal.selection();double y=h-53;
   pill(box(49,y-20,121,40),@"Journal",A::back,@"arrow.left");
   label(item[@"title"],box(193,y-27,w-497,31),title(22),cream,-1);
-  label(item[@"time"],box(194,y+5,w-500,21),sans(12),cream,-1);
+  label(Journal::caption(item),box(194,y+5,w-500,21),sans(12),cream,-1);
   disk(w-240,y,@"trash",A::trash,0,false,39);
   pill(box(w-205,y-20,154,40),@"Save a copy",A::share,@"square.and.arrow.down");
  }

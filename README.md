@@ -56,6 +56,8 @@ For the shops at University and Ramona, search for **250 University**. Step into
 
 For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Indoors, walk past the host stand to sit near the front windows, beside the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
+[Watch the walk from University to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4). To take a photo, press **E** to look back at your table and drag to compose it, or press **C** for a close-up of the plate. **Space** saves it. Open **J** to find the seat and time beneath the picture or save a copy without captions.
+
 Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union and Wildseed.
 
 At either restaurant, a server brings your order to your seat. Once the plate is down, press **E** for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.

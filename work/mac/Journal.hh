@@ -54,8 +54,18 @@ struct Journal {
   NSString* where=c.subject>=0?c.places[c.subject][@"name"]:c.where;
   if(c.dishInFrame)where=[NSString stringWithFormat:@"%@ · %@",mealName(c.restaurant,c.dish).name,diningRoom(c.restaurant)];
   NSString* name=[NSString stringWithFormat:@"Palo Alto %.0f.jpg",NSDate.date.timeIntervalSince1970*1000];
-  return @{@"name":name,@"id":@(c.subject),@"title":where,@"time":time,@"date":NSDate.date,
-           @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.lens().a),@"b":@(c.lens().b),@"fov":@(c.lens().fov)};
+  NSMutableDictionary *item=[@{@"name":name,@"id":@(c.subject),@"title":where,@"time":time,@"date":NSDate.date,
+    @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.lens().a),@"b":@(c.lens().b),@"fov":@(c.lens().fov)} mutableCopy];
+  // A nearby chair can offer a seat from the sidewalk. Only mark
+  // prints made at the table. Leave the saved JPEG free of captions.
+  if(c.atTable()&&c.tableLocation.length)item[@"seat"]=c.tableLocation;
+  return item;
+ }
+ static NSString* caption(NSDictionary* item){
+  NSString *seat=item[@"seat"];
+  if(!seat.length)return item[@"time"];
+  NSString *heading=[[[seat substringToIndex:1] uppercaseString] stringByAppendingString:[seat substringFromIndex:1]];
+  return [NSString stringWithFormat:@"%@   ·   %@",heading,item[@"time"]];
  }
  bool add(NSDictionary* entry){
   NSString* name=entry[@"name"];
@@ -65,7 +75,7 @@ struct Journal {
  void saveAs(){
   if(!selected)return;
   auto dialog=[NSSavePanel savePanel];dialog.allowedContentTypes=@[UTTypeJPEG];
-  dialog.nameFieldStringValue=[NSString stringWithFormat:@"%@ · %@.jpg",selection()[@"title"],selection()[@"time"]];
+  dialog.nameFieldStringValue=[NSString stringWithFormat:@"%@ · %@.jpg",selection()[@"title"],caption(selection())];
   if([dialog runModal]==NSModalResponseOK){
    auto data=[NSData dataWithContentsOfFile:file(selected)];NSError* err=nil;
    if(![data writeToURL:dialog.URL options:NSDataWritingAtomic error:&err])[NSApp presentError:err];

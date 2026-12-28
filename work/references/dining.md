@@ -1,5 +1,7 @@
 # A table for lunch
 
+[Watch the 36-second walk from University Avenue to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4).
+
 The Mac game has ten selectable seats at Local Union 271 and five at Wildseed. From the map, choose **Q** for Local Union or **Z** for Wildseed. Press **Space** to go to the door, or **Return** to walk there. Press **Q** at a seat prompt, then use **1** or **2** or click the dish.
 
 The menus are small selections for the game. Availability, timing, portions and garnishes vary in the real restaurants. All orders and photos stay on the Mac. Nothing in the ordering interaction contacts a restaurant or charges the player.
@@ -29,6 +31,16 @@ The [Palo Alto menu](https://www.wildseedsf.com/palo-alto-menus/) was used for b
 
 ## Model and tests
 
-All four dishes are original 3D meshes. The table layout supplies the chair, eye height, plate position and clear spot to stand up. A server approaches from the open side of each table, lowers the plate and steps away. At the patio tables the server reaches around the chair. Uniforms, service paths and gestures are interpretations. The camera can follow the plate, turn to the room or switch to a third-person view with **E**. A photo focused on a served dish records its name in the journal without adding text to the image.
+All four dishes are original 3D meshes. The table layout supplies the chair, eye height, plate position and clear spot to stand up. A server approaches from the open side of each table, lowers the plate and steps away. At the patio tables the server reaches around the chair. Uniforms, service paths and gestures are interpretations. The camera can follow the plate, turn to the room or switch to a third-person view with **E**. The journal remembers where you sat and which dish you framed. Press **J** and choose a photo to see the caption or save a clean JPEG. Older photos keep their original captions.
 
 Run `node test/restaurantOrders.mjs` in the work directory to check the two entrances, fifteen seats, all thirty combinations of dish and seat, and the tableware models at three viewing distances. Run `node test/tableService.mjs` to check the server’s grip, reach, clearance around the glass and distance to seated diners. The Mac self-test also enters both restaurants, orders by keyboard and mouse, stands, returns, switches view, and checks the saved pictures. At Local Union, `Bar`, `FoldingDoors` and `Parklet` each have their own prompt, first-person service view, plated meal and third-person photo in the native test captures.
+
+The seated camera test uses the native collision data, including the flowers on the bar, the glass partition at Wildseed, and the screens outdoors. From `work` with a built Mac game, run
+
+```sh
+node test/diningCameras.mjs --print >build/seats.json
+sh mac/compile test/diningRide.mm -o build/diningRide
+./build/diningRide
+```
+
+It checks portraits at three fields of view before, during and after service, then makes a full turn at every seat. [Walkthrough capture instructions](../test/film/README.md) describe how to render the film.

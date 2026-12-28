@@ -68,7 +68,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    if(s.orbiting&&walker.service.served(s)){
     walker.service.frameDish(s)
    }else{
-    s.orbiting=!s.orbiting;s.a=s.center;s.b=s.orbiting?-.131:-.12;s.focus=null
+    s.orbiting=!s.orbiting;s.orbit=null;s.a=s.center;s.b=s.orbiting?-.131:-.12;s.focus=null
     s.view=59
    }
    walker.follow.reset()
