@@ -25,8 +25,10 @@ def stage(rebake):
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact']:
+   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
+   grid=subprocess.check_output(['node','--input-type=module','-e','import {source} from "./mac/fixtures.mjs";process.stdout.write(source())'],text=True)
+   shader=shader.replace('#include "LampGrid.inc"',grid)
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)
  # Keep incremental developer builds honest. The game checks this input

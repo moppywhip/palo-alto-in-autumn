@@ -1172,6 +1172,7 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 }
 #include "Gallery.metal"
 #include "Aquarius.metal"
+#include "Fixtures.metal"
 float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,constant Frame& f,texture2d<half> scatter,texture3d<half> volume){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
@@ -1391,6 +1392,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // Two brass hoops over the long walnut counter. Resolve glints at the
  // actual bulb radius, even where the small flames share a probe cell.
  float3 localReflection=0;
+ fixtureLight(p,n,eye,ao,m,ambient,localReflection);
  if(p.x>9.95f&&p.x<22.964f&&p.z>87.729f&&p.z<91.248f&&p.y<3.605f){
   float3 flame=float3(1.0f,.749f,.465f);
   float2 site=float2(p.x-14.799f,p.z-89.374f);
