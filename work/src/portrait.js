@@ -139,6 +139,15 @@ function hair(b,dark,rich,onBike){
   const x=4+(96+crown*6.9+q)*C*c-18.75*max(0,-s)*(1-front)
   const y=116+(103+off+crown*15+deep)*s
   const z=5.4*crown+(79+q+3.86*crown)*S*c
+  // Where the forehead flattens, a spherical cap dips through the
+  // temples. Fit the hair to the same changing sections as the face.
+  if(y<201){
+   const [l,r,w]=curve(cranium,y),mid=(l+r)*.5
+   const u=(x-mid)/((r-l)*.5),v=z/w
+   const radius=abs(u)**(u>0?2/.694:2)+v*v
+   const lift=max(1,Math.pow(max(.55,radius),-.451)*(1.036+.006*off))
+   return world(mid+(x-mid)*lift,y,z*lift)
+  }
   return world(x,y,z)
  }
  patch(b,rich?118:38,rich?39:15,(s,v)=>{

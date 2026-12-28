@@ -3,6 +3,7 @@
 // Survey elevations run along lines perpendicular to that seat.
 import {Frame,up,unit} from './mesh.js'
 import {pi,TAU,abs,sin,cos,min,max,mix,rng,tint,M} from './palette.js'
+import {seatRow} from './benches.js'
 import {sign} from './atlas.js'
 import {cafePlan,hoop,bin} from './props.js'
 import {tuft,bush} from './garden.js'
@@ -283,6 +284,7 @@ export function lytton(world,insert){
  insert(21.526,25.922,square,world.data.t.filter(t=>t[7]===3),22)
  g.poly([x0-.156,z0-.156,x0-.156,z0+width+.761,x0+width+.761,z0-.156],.068)
  g.rect(new Frame(null,fx,fz,theta),0,-.065,10.393,.674)
+ for(const [x,z,a] of seats)seatRow(g,new Frame(null,x,z,a,.156),'Lytton Plaza',3,.892,.501)
  for(let a of endpoints)g.rect(new Frame(null,...a),0,0,1.751,1.127)
  for(let [x,z]of tables)g.disc(x,z,.977)
  for(let x of rack)g.rect(new Frame(null,x,38.443,1.554),0,0,1.924,.553)
@@ -290,4 +292,3 @@ export function lytton(world,insert){
  for(let j=0;j<4;j++)g.disc(33.992,12.992+j*7.968,.487)
  for(let [x,z,r] of [[13,15,6],[19,12,4.68],[25,13,4.962],[30,13,4.898],[22,28,7],[10.58,26,5.49],[10.73,32,5.549]])l.add(x,z,r,.936)
 }
-

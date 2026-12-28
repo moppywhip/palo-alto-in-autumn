@@ -11,10 +11,10 @@ export function player(id,l){
  portrait(b,l,tone,hair,onBike)
  outerwear(b,l,tone,onBike)
  if(onBike)bicycle(b,l,0x872f23)
- pack(b,l)
+ pack(b,l,onBike?0:15)
  return b
 }
-function pack(b,l){
+function pack(b,l,bone){
  const start=b.vi,q=new Frame(b,0,0,pi*.5)
  const seam=(a,h,r,c=leather,m=77)=>b.tube(a,h,r,r,c,m,l===2?9:5,true)
  const n=l===2?36:16
@@ -59,7 +59,7 @@ function pack(b,l){
   }
  }
  if(l===2)trimmings(q)
- bind(b,start,0)
+ bind(b,start,bone)
 }
 function trimmings(q){
  // Rolled front pocket, contrasting leather binding and a brass zipper.
@@ -112,4 +112,3 @@ function trimmings(q){
   q.pipe([d*.138,1.265,.254],[d*.142,1.035,.246],.004,0x76432c,77)
  }
 }
-

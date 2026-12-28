@@ -3,6 +3,7 @@
 import {campus,schoolPoint,schoolPoly,schoolRect} from './schoolFrame.js'
 import {Frame,segment} from './mesh.js'
 import {M,pi,TAU,cos,sin,abs,hypot,rng,min,max,tint,round} from './palette.js'
+import {seatRow} from './benches.js'
 import {sign,pic,textFit} from './atlas.js'
 import {greens,bush,tuft,bed} from './garden.js'
 import {strapLeaves} from './straps.js'
@@ -127,6 +128,7 @@ export function schoolLife(world,insert){
  for(let [x,z,a] of shortBenches){
   let q=at(x,z,a)
   g.rect(q,0,0,1.914,.672,.043)
+  seatRow(g,q,'Paly')
   add(q,(q,l)=>bench(q,1.93,l,0x875538,0x3f4941))
  }
  for(let [x,z,a,n] of cycleBanks){
@@ -205,4 +207,3 @@ export function schoolStrolls(add){
   [157.757,-130.634,158.176,-34.132],[225.323,-134.563,225.719,-89.482],[170.015,-2.184,219.763,-2.14],[186.283,-53.315,218.821,-53.818],[226.053,-39.721,237.519,-40.06],[151.614,8.254,152.684,42.705],[156.332,-24.657,157.732,-75.805],[103.772,-9.574,140.617,-12.377],[189.511,.144,216.756,.171],[243.652,44.715,299.154,45.461]
  ])add(...schoolPoint(x,z),...schoolPoint(X,Z),.826,16.723,'tower')
 }
-

@@ -15,7 +15,7 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
-| Take a seat in either Aquarius auditorium or get back up | Q, or start walking to stand |
+| Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
 | Switch between landmarks and walk-in destinations | Tab on the map |
@@ -41,13 +41,15 @@ The next three shops share the iron balcony. Look for the suit in the window at 
 
 Enter **Graduate Palo Alto** at 488 University under the lighted canopy. Turn right in the lobby for the reading room, or continue past the stair to **Lou & Herbert’s** and the café fireplace. You can come out on Cowper.
 
-For **President’s Terrace**, step into the open elevator on the west side of the hotel lobby. It goes straight to the seventh floor. Turn right through the double doors, then left for the bar. Try **T** at the outdoor fireplace to see downtown at dusk. Walk back into the elevator to return to the lobby. Only the two public floors are open in the game.
+For **President’s Terrace**, step into the open elevator on the west side of the hotel lobby. It goes straight to the seventh floor. Turn right through the double doors, then right again for the bar or left for the hanging chairs. Try **T** at the outdoor fireplace to see downtown at dusk. Walk back into the elevator to return to the lobby. Only the two public floors are open in the game.
 
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
+
+To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
 Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lobby into either auditorium. When the seat prompt appears, press **Q** to sit down for one of two original silent shorts. Press **Q** again or walk to return to the aisle. On the same block, walk in through the doors of **Evvia** or follow the passage at **The Patio** to the two open-air courts. On University, look for **Steam** and **Oklava** near the corner with Emerson.
 

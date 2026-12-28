@@ -2,6 +2,7 @@
 import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
+import {nearBench} from './benches.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
@@ -22,7 +23,7 @@ export class Walker{
   this.dx=0;this.dz=0;this.speed=0
  }
  stop(){
-  this.seat=null;this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
+  this.stand();this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
  }
  go(idx){
   const goal=typeof idx==='number'?targets[idx]:idx
@@ -37,7 +38,7 @@ export class Walker{
   this.follow?.reset()
  }
  guide(idx=places.indexOf(paly)){
-  this.seat=null
+  this.stand()
   const goal=targets[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
    this.trail.active=false;this.guiding=false
@@ -54,12 +55,23 @@ export class Walker{
   return 1
  }
  get auditorium(){return auditorium(this.p.x,this.p.z)}
+ get bench(){return this.seat?.site?this.seat:nearBench(this.world,this.p)}
+ stand(){
+  if(!this.seat)return
+  this.seat=null
+  this.follow.reset()
+ }
  sit(){
-  if(this.seat){this.seat=null;return false}
-  const seat=filmSeat(this.p.x,this.p.z)
-  if(!seat)return false
-  // The walker stays in the aisle. No ghost route across solid chair
-  // backs, even if the player opens the map or starts walking mid-film.
+  if(this.seat){this.stand();return false}
+  let seat=filmSeat(this.p.x,this.p.z)
+  if(!seat){
+   const q=this.bench
+   if(!q)return false
+   seat={...q,a:q.center,b:-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
+   this.bike=false
+  }
+  // Stay in the aisle or on the pavement. Don't route through a solid
+  // backrest when the player opens the map or joins a walk directly.
   this.stop();this.seat=seat;this.endLook=0;this.velocity=0
   this.follow.reset()
   return true
@@ -67,7 +79,8 @@ export class Walker{
  aim(da,db){
   if(this.seat){
    let v=this.seat
-   v.a=v.center+clamp(delta(v.a-v.center+da),-1.12,1.12)
+   const limit=v.site?(this.follow.enabled?pi:1.493):1.12
+   v.a=v.center+clamp(delta(v.a-v.center+da),-limit,limit)
    v.b=clamp(v.b+db,-1.08,1.34)
    return
   }
@@ -82,11 +95,15 @@ export class Walker{
   this.t+=dt
   const oldX=p.x,oldZ=p.z
   this.arrival=null;this.footfall=false;this.notice=''
-  if(x||z)this.seat=null
+  if(x||z)this.stand()
   if(this.seat){
-   this.follow.solve(dt,false)
-   Object.assign(this.follow.camera,this.seat)
-   if(photo)this.follow.camera.fov=p.fov
+   const v=this.seat
+   if(v.site)v.fov=p.fov
+   this.follow.solve(dt,!!v.site&&this.follow.enabled&&!photo)
+   if(!v.site){
+    Object.assign(this.follow.camera,v)
+    if(photo)this.follow.camera.fov=p.fov
+   }
    return
   }
   if((x||z)&&this.trail)this.stop()

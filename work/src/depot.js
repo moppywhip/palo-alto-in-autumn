@@ -2,6 +2,7 @@
 // Measurements follow the roof and the two passenger platform outlines.
 import {Frame} from './mesh.js'
 import {M,pi} from './palette.js'
+import {seatRow} from './benches.js'
 import {bench,bin,hoop,lantern} from './props.js'
 import {sign,textFit,pic} from './atlas.js'
 import {waitingRoom} from './depotShelter.js'
@@ -84,6 +85,7 @@ export function station(world,insert){
    let span=n>19?4:2
    for(let j=0;j<=span;j++)g.post(f,(n-1.202)*(j/span-.5),-.521,.149)
    for(let j of [0,1])g.rect(f,(n-1.202)*((j+.5)/span-.5),.03,2.943,.591)
+   for(let j of [0,1])seatRow(g,f.sub((n-1.202)*((j+.5)/span-.5),.051,0,.459),'Caltrain',3,.894)
    world.light.add(x,z,7,.66)
   }
   if(t===2)g.rect(f,0,0,1.04,.612)

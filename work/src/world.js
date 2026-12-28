@@ -52,6 +52,7 @@ import {parks,heritageTrees} from './parks.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
+import {openSeats} from './benches.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
@@ -182,6 +183,7 @@ export class World{
   marketStock(this,insert)
   wholeStock(this,insert)
   this.life=new StreetLife(this)
+  this.benches=openSeats(this)
   // Benches, bicycle racks and other surveyed fixtures are installed
   // after the plant obstacles. Leave their footprints free of low
   // (non-blocking) shrubs even where a patch of soil continues beneath.

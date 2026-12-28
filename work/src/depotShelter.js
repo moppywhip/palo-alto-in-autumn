@@ -2,6 +2,7 @@
 // strips so their depth and shadows are visible from the side.
 import {Frame} from './mesh.js'
 import {M,pi,cos,sin,abs,max,min,ceil,mix,rng,tint} from './palette.js'
+import {seatRow} from './benches.js'
 import {bench,bin} from './props.js'
 import {pic,textFit,sign} from './atlas.js'
 import {platformY} from './stationPlan.js'
@@ -166,6 +167,7 @@ export function waitingRoom(world,insert){
   g.rect(f,s*(length/2-.118),0,.217,width,.051)
   for(const [u,r] of [[2.058,.411],[6.481,.222]])g.post(f,u*s,z-.398,r)
   g.rect(f,s*3.009,-z+.817,panelW,.671,.086)
+  seatRow(g,f.sub(s*3.009,-z+.817),'Northbound',4,.836)
   g.post(f,s*6.473,-z+.928,.381)
   world.light.add(f.x,middle+s*3.195,5.094,.574)
  }

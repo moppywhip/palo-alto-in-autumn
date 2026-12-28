@@ -3,6 +3,7 @@
 // This is a street scene, with no guessed timetable or live ETA.
 import {Frame} from './mesh.js'
 import {M,pi,sin,cos,abs,rng,tint} from './palette.js'
+import {seatRow} from './benches.js'
 import {pic,sign,textFit} from './atlas.js'
 import {walk} from './macArthurPaving.js'
 import {busRoof,transitCentre,shellSpan} from './macArthurCanopy.js'
@@ -244,6 +245,7 @@ export function stopGrounds(world,insert){
   const f=seatedFrame(null,d,z)
   insert(f.x,z,(b,_,l)=>bench(seatedFrame(b,d,z),l),null,2)
   g.rect(f,0,.038,2.124,.606,.044)
+  seatRow(g,f,'Transit Center',3,.668,.45)
  }
  for(let [x,z]of info){
   insert(x,z,(b,_,l)=>schedulePanel(new Frame(b,x,z,0,walk),l),null,3)
@@ -259,4 +261,3 @@ export function stopGrounds(world,insert){
   g.rect(new Frame(null,x,z,a),0,0,.441,.288,.044)
  }
 }
-

@@ -3,6 +3,7 @@
 // above the city datum. Both rows of arches run back from the tower.
 import {Frame} from './mesh.js'
 import {pi} from './palette.js'
+import {seatRow} from './benches.js'
 
 export const portalX=435.996,portalZ=11.828
 export const stageZ=38.27,entryZ=17.307
@@ -45,6 +46,7 @@ export function portalWalls(g){
  section(half-.121,36.048-portalZ,7.062,D)
  section(-4.71,31.049-portalZ,-4.364,D)
  for(const [s,j]of benches)g.rect(atSeat(null,s,j),0,0,1.634,.475,.042)
+ for(const [s,j]of benches)seatRow(g,atSeat(null,s,j),'Varsity',2,.795,.469)
  const a=atFountain()
  g.rect(a,0,0,1.323,2.184,.028)
  g.post(a,0,0,.701)

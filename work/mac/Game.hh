@@ -202,11 +202,11 @@ struct Game {
    case A::credits:panel(P::about);break;
    case A::guide:walk(city.goal>=0?city.goal:8);break;
    case A::seat:
-    if(!menu()&&city.auditorium){
+    if(!menu()&&(city.seated||city.auditorium||city.bench)){
      bike=false;
      if(camera)cameraMode(false);
      releaseKeys();renderer.history=false;
-     if(city.sit())notice(@"Q or walk to stand up",2.38);
+     if(city.sit())notice(city.bench?@"E to change view     ·     Q or walk to stand up":@"Q or walk to stand up",2.91);
      else toastUntil=0;
     }
     break;
@@ -219,7 +219,7 @@ struct Game {
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
    case A::perspective:
     if(!menu()){
-     if(city.seated)city.sit();else if(camera)cameraMode(false);else third=!third;
+     if(city.seated&&!city.bench)city.sit();else if(camera)cameraMode(false);else third=!third;
      renderer.history=false;
      notice(third?@"Third person":@"First person",1.376);
      save();
@@ -303,7 +303,7 @@ struct Game {
   };
   one(controller.buttonMenu.isPressed,Action::map);
   one(controller.buttonB.isPressed,Action::back);
-  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:city.auditorium?Action::seat:Action::guide);
+  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:(city.seated||city.auditorium||city.bench)?Action::seat:Action::guide);
   one(controller.buttonX.isPressed,page==Page::map?Action::route:Action::bike);
   one(controller.buttonY.isPressed,Action::camera);
   one(controller.rightThumbstickButton.isPressed,Action::perspective);
@@ -330,10 +330,10 @@ struct Game {
   auto& p=city.p;
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;
-  bool sitting=city.seated;
+  bool sitting=city.seated,bench=city.bench;
   int room=city.auditorium;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
-  if(room!=city.auditorium)refresh=true;
+  if(room!=city.auditorium||bench!=city.bench)refresh=true;
   if(sitting!=city.seated){refresh=true;renderer.history=false;toastUntil=0;}
   if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.targets[city.arrival][@"name"]],4.4);
   if(city.notice.length)notice(city.notice);

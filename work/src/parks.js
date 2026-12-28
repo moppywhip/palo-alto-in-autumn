@@ -1,5 +1,6 @@
 import {Frame,segment,unit,add,mul,up} from './mesh.js'
 import {pi,TAU,cos,sin,hypot,atan2,abs,clamp,min,max,floor,round,ceil,rng,tint,M,rail,cream,brick,coal,gold,blend} from './palette.js'
+import {seatRow} from './benches.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush,blooms,greens,bed,tuft} from './garden.js'
 import {bench} from './props.js'
@@ -158,6 +159,10 @@ export function parks(world,insert){
   g.rect(a,s*1.066,0,.724,.317)
  }
  const q=new Frame(null,256.313,470.432)
- for(let a of [-.34,.64,2.344,3.29,4.18])g.rect(q.sub(5.68*cos(a),5.68*sin(a),a-pi*.5),0,0,1.94,.588)
+ for(let a of [-.34,.64,2.344,3.29,4.18]){
+  const bench=q.sub(5.68*cos(a),5.68*sin(a),a-pi*.5,.129)
+  g.rect(bench,0,0,1.94,.588)
+  seatRow(g,bench,'Heritage Park')
+ }
  for(let [x,z,w] of [[266.86,432.84,3.91],[287.9,432.954,4.647],[211.132,490.614,9.776],[226.41,490.491,2.82],[310.144,490.339,8.72],[322.727,490.339,5.656]])g.rect(new Frame(null,x,z),0,0,w,1.06)
 }

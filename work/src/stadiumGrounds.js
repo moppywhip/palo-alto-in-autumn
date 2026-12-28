@@ -2,6 +2,7 @@
 // this strip all use the site datum from schoolFrame. The slight offset
 // from the playing surface keeps the fence away from the outer lanes.
 import {M,pi,TAU,cos,sin,atan2,hypot,rng,tint,ceil} from './palette.js'
+import {seatRow} from './benches.js'
 import {entryTower,hansenGate,palings} from './stadiumEntry.js'
 import {sign} from './atlas.js'
 import {hoop} from './props.js'
@@ -123,7 +124,11 @@ function bed(q,l,r){
  }
 }
 function seat(q,l,g){
- if(g){g.rect(q,0,0,2.853,.521);return}
+ if(g){
+  g.rect(q,0,0,2.853,.521)
+  seatRow(g,q.sub(0,0,0,.146),'Stadium',3,.894,.487)
+  return
+ }
  for(let x of [-.98,.98]){
   q.box(x,.356,0,.128,.447,.147,iron,M.METAL)
   q.box(x,.188,0,.242,.086,.326,rail,M.METAL)
@@ -279,4 +284,3 @@ export function dropoff(f,l){
   if(i)stripe(a,.863,0,1.661,-.963,.317,white)
  }
 }
-

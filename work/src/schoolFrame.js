@@ -1,5 +1,6 @@
 import {Frame} from './mesh.js'
 import {sin,cos} from './palette.js'
+import {seatRow} from './benches.js'
 
 // Campus axes: positive u toward Churchill, v toward El Camino Real.
 // The origin lies on the face of the long administration wing.
@@ -91,6 +92,7 @@ export function schoolFurniture(g){
  g.rect(f.sub(...welcomeBoard),0,0,.706,.581,.03)
  g.rect(f,-20.637,21.656,3.373,2.497,.096)
  for(let z of frontSeats)g.rect(f,4.146,z,.465,1.596,.034)
+ for(let z of frontSeats)seatRow(g,f.sub(4.146,z,Math.PI/2,.146),'Tower',2,.824,.466)
  g.rect(f,5.864,24.748,.714,1.67,.03)
  for(let [x,z] of chairs)g.rect(f,x,z,.609,.618,.048)
  for(let x of [-12.631,-.596,5.578,11.864,16.342])g.rect(f,x-.119,-17.547,1.296,.697,.049)

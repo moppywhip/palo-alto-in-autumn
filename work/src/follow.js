@@ -3,7 +3,7 @@
 // Actors, directions, Street View and the map stay tied to the walker.
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {delta,approach} from './walk.js'
-import {pose,walk,riding,Stride} from './pose.js'
+import {pose,walk,riding,seated,Stride} from './pose.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {underEaves} from './villageRoofs.js'
@@ -45,10 +45,16 @@ export class Follow{
  }
  solve(dt,enabled){
   this.motionStep(dt)
-  const w=this.w,p=w.p,nav=p.terrace?w.g.terrace:w.g,cam=this.camera
+  const w=this.w,rest=w.seat?.site?w.seat:null,p=rest||w.p,nav=p.terrace?w.g.terrace:w.g,cam=this.camera
+  const baseY=rest?rest.base:w.height
+  if(rest){
+   this.ground=rest.base;this.yaw=rest.center
+   this.speed=this.motion=0
+  }
   if(!enabled){
    this.active=false;this.fresh=true;this.previous=null;this.visibility=0
-   Object.assign(cam,p);return cam
+   const {x,y,z,a,b,fov}=p
+   Object.assign(cam,{x,y,z,a,b,fov});return cam
   }
   this.active=true
   const indoors=p.terrace||roomAt(p.x,p.z)>=0
@@ -57,22 +63,40 @@ export class Follow{
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
   const cover=underEaves(p.x,p.z)||underFlats(p.x,p.z)
-  const base=(packed?2.802:mix(ride?4.485:3.791,ride?3.175:2.802,cover))+min(.325,this.speed*.051)
-  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),packed?2.56:mix(3.317,2.56,cover),5.036)
+  const base=rest?3.136:(packed?2.802:mix(ride?4.485:3.791,ride?3.175:2.802,cover))+min(.325,this.speed*.051)
+  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),rest?2.51:packed?2.56:mix(3.317,2.56,cover),5.036)
   const slide=packed?.184:mix(ride?.289:.364,.184,cover)
-  const ca=cos(p.a),sa=sin(p.a)
-  const pivot=ride?1.453:1.372,anchor=w.height+pivot
-  const floorLimit=w.height+.287,high=w.height+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
+  const pivot=rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
+  const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
-  const dx=ca*dir-sa*slide,dz=sa*dir+ca*slide
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
+  // Some backrests sit against masonry. Pick the first open shoulder
+  // on arrival, then keep that orbit relative to the player's input.
+  // Rechecking every frame would yank the lens as traffic goes by.
+  if(rest&&rest.orbit==null&&typeof globalThis.cameraLimit==='function'){
+   const room=a=>globalThis.cameraLimit(p.x,anchor,p.z,
+     cos(a)*dir-sin(a)*slide,dy,sin(a)*dir+cos(a)*slide)
+   let best=room(p.center)
+   if(best>=0){
+    rest.orbit=0
+    if(best<.622)for(let t of [.588,-.588,1.044,-1.044,1.367,-1.367,1.731,-1.731,2.13,-2.13,2.471,-2.471]){
+     const reach=room(p.center+t)
+     const score=reach-.092*abs(t)
+     if(score>best){best=score;rest.orbit=t}
+     if(reach>.961)break
+    }
+   }
+  }
+  const heading=p.a+(rest?.orbit||0)
+  const ca=cos(heading),sa=sin(heading)
+  const dx=ca*dir-sa*slide,dz=sa*dir+ca*slide
   const reach=hypot(dx,dy,dz)
   const lower=!!p.cut||!!p.below
   // Sweep a small ball rather than testing only where the eye would end
   // up. This also catches thin storefront glass and fence segments.
   const safe=u=>{
    const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
-   if(nav.occupied(x,z,.192,lower))return false
+   if((!rest||reach*u>.91)&&nav.occupied(x,z,.192,lower))return false
    if(!p.cut&&y<nav.height(x,z)+.246)return false
    if(p.below&&nav.stream?.hitsSlab(x,z,y,.235))return false
    for(let car of w.world.life?.nearby||[]){
@@ -87,7 +111,7 @@ export class Follow{
   // A ray through the shoulders can clear a picket fence while the
   // lower half of the player disappears. Track the line from the belt
   // towards the same lens, and leave space to turn near short railings.
-  if(solid>=0&&limit>1.72&&!packed){
+  if(solid>=0&&limit>1.72&&!packed&&!rest){
    const drop=ride?.47:.681
    const low=globalThis.cameraLimit(p.x,anchor-drop,p.z,dx,dy+drop,dz)
    if(low>=0&&low<solid)limit=min(limit,max(1.67,low*reach))
@@ -107,7 +131,7 @@ export class Follow{
   this.arm=min(limit,approach(this.arm,limit,4.638,dt))
   const f=this.arm/reach
   const free=smooth(.424,2.112,this.arm)
-  const y=mix(w.height+(ride?1.76:1.633),anchor+dy*f,free)
+  const y=mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
   // Near an obstruction the lens rises to eye height. This describes a
   // second segment. Its swept volume can differ from the original arm.
   const safeFraction=solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
@@ -118,7 +142,7 @@ export class Follow{
   // At the ground and ceiling stops keep following pitch instead of
   // clipping through the pavement or a low roof.
   const actual=atan2(-dy,max(.018,-dir))
-  cam.a=p.a
+  cam.a=heading
   cam.b=clamp(mix(p.b,actual+.065+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm)),free),-1.43,1.43)
   cam.fov=p.fov+(packed?3.5:3.5*cover)+3.83*(1-smooth(1.862,3.712,this.arm))
   this.key=ride?65:64
@@ -129,7 +153,7 @@ export class Follow{
   if(!this.active||this.visibility<.001||start+Stride*2>c.joints.length||scene.count>=2048){
    this.previous=null;return
   }
-  const w=this.w,p=w.p
+  const w=this.w,rest=w.seat?.site?w.seat:null,p=rest||w.p
   // Passers-by between the lens and the player's shoulders should not
   // replace the whole view with the back of a jacket. Keep their shadow
   // and fade the skin only over the short obstructed part of the walk.
@@ -149,8 +173,11 @@ export class Follow{
   }
   const cA=cos(this.yaw),sA=sin(this.yaw)
   const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace})-this.ground,-.107,.18)
-  pose(c.joints,start,w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
-       this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,head:clamp(delta(p.a-this.yaw),-.83,.83)*.433*this.motion,pitch:p.b})
+  const head=delta(p.a-this.yaw)
+  pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
+       this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
+        head:rest?.57*sin(head):clamp(head,-.83,.83)*.433*this.motion,pitch:p.b},
+       rest?{foot:0,raise:rest.raise,side:rest.side}:null)
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)
   c.joints.set(old?this.cache:now,start+Stride)

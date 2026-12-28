@@ -1,5 +1,6 @@
 import {Frame,segment} from './mesh.js'
 import {M,abs,cos,sin,pi,TAU,rng,tint,min,max,round,floor} from './palette.js'
+import {seatRow} from './benches.js'
 import {bush,greens,tuft} from './garden.js'
 import {strapLeaves} from './straps.js'
 import {bench} from './props.js'
@@ -193,6 +194,7 @@ export function avenue(world,insert){
  for(let [x,z] of beds){
   const f=new Frame(null,x,z,z<0?pi:0)
   nav.rect(f,0,-.312,7.754,.995,.072)
+  for(let i of [-1,1])if(i<0||twoSeats(x,z))seatRow(nav,f.sub(i*1.105,-.214,0,.154),'University',2,1.02,.474)
   for(let s of [-1,1])nav.rect(f,3.01*s,.216,1.591,1.192,.068)
   insert(x,z,corner,{x,z,second:twoSeats(x,z)},5)
  }

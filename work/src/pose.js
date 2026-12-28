@@ -21,12 +21,23 @@ export function put(a,k,p,x,y,z,r,w=0,b=0){
 }
 // Build in the arm's own swing plane. The tangent is stable even when
 // the wrist rises past the elbow and the forearm points straight up.
-function armJoint(a,k,y0,z0,x,y,z,pitch,reach){
+function armJoint(a,k,y0,z0,x,y,z,pitch,reach,twist=0){
  const s=sin(pitch),c=cos(pitch),u=cos(reach),v=sin(reach)
  const h=-s*u,g=s*v,e=c*u,f=-c*v
  a[k]=c;a[k+1]=h;a[k+2]=g;a[k+3]=x-(y0*h+z0*g)
  a[k+4]=s;a[k+5]=e;a[k+6]=f;a[k+7]=y-(y0*e+z0*f)
  a[k+8]=0;a[k+9]=v;a[k+10]=u;a[k+11]=z-(y0*v+z0*u)
+ if(twist){
+  // Pronation around the bone's long axis. The elbow and wrist
+  // endpoints must not move when the palm rolls onto the denim.
+  const co=cos(twist),si=sin(twist)
+  for(let j=k;j<k+12;j+=4){
+   let h=a[j],v=a[j+2]
+   a[j]=co*h-si*v
+   a[j+2]=si*h+co*v
+   a[j+3]+=(v-a[j+2])*z0
+  }
+ }
 }
 function point(a,k,x,y,z){
  return [a[k]*x+a[k+1]*y+a[k+2]*z+a[k+3],a[k+4]*x+a[k+5]*y+a[k+6]*z+a[k+7],a[k+8]*x+a[k+9]*y+a[k+10]*z+a[k+11]]
@@ -161,6 +172,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let turn=bike?.278:run?.195:.318
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
  const jog=player&&!bike?player.jog*run:0
+ if(player&&sit)tilt=-.126+.017*s
  if(player){
   tilt-=.155*jog
   hy=mix(hy,.861-.059*cos((cycle-.105)*2*TAU)+.0033*s,jog)
@@ -302,6 +314,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let arm=k+36
   let [X,Y,Z]=point(out,start,0,1.383,d*.194*wide)
   let sw=d*(.318*q+.077*b)*run
+  let pronation=0
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
   let reach=d>0&&(action===phone||action===coffee)
   let upper=sw-.15+.064*s*d,lower=.227+sw*.877+.031*run+.102*sin(time*1.06+phase)*d
@@ -423,6 +436,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
    wristZ=d*(.153+.061*lift+.008*sin(phase+time))
    hand=1.537+.068*cos(phase+time)+.756*lift
+   if(player||support?.bench){
+    // Match the hands to the two different leg angles. At the end of
+    // a phrase a gesturing hand comes gently back down onto its thigh.
+    const [x,y,z]=point(out,k,.084,.593+d*.016,.089*d)
+    const rest=1-smooth(.024,.806,lift)
+    wristX=mix(wristX,x-.093+.003*s,rest)
+    wristY=mix(wristY,y+.053+.002*sin(.528*time+phase+d),rest)
+    wristZ=mix(wristZ,z+.034*d,rest)
+    hand=mix(hand,1.272-.047*d+.022*s,rest)
+    pronation=rest*d*1.26
+   }
   }
   if(knead||mixing||sit||receipt&&d>0){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
@@ -443,11 +467,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
-  armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
+  armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
   if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(.318-.391*lift))
+  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
+ }
+ // Off the bicycle the backpack has its own joint. Put it down by a
+ // sneaker on the actual paving, with its buckles facing away from us.
+ if(player&&!bike){
+  if(sit){
+   let d=support?.side||1
+   put(out,start+180,[-.18,.949,0],.586,.003+player.floor(.586,.383*d),.383*d,0,-d*2.613)
+  }else out.copyWithin(start+180,start,start+12)
  }
  if(bike){
   put(out,start+15*12,[0,0,0],0,0,0,0)

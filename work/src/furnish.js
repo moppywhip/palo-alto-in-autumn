@@ -2,6 +2,7 @@
 // routine keeps separate geometry, ground contacts and clear walking space.
 import {Frame,segment,up,unit,projectToSegment} from './mesh.js'
 import {M,pi,TAU,cos,sin,atan2,floor,hypot,max,min,round,mix,clamp,abs,rng,tint,blend,coal,cream,gold,rail} from './palette.js'
+import {seatRow} from './benches.js'
 import {pic,sign,textFit} from './atlas.js'
 import {lantern,bench,cafe,bin,hoop,cycle,iron,amber} from './props.js'
 import {pots,bush,tuft,blooms,greens} from './garden.js'
@@ -292,6 +293,7 @@ export function furniturePlan(world,insert){
   if(w>1.2)nav.rect(q,0,0,w,d,.06)
   else nav.disc(x,z,.526*max(w,d))
   insert(x,z,fixture,[x,y,z,a,name,abs(round(variant))%72])
+  if(name==='bench')seatRow(nav,new Frame(null,x,z,a,y),'Street')
   if(name==='lamp')light.add(x,z,5.165,.911)
   if(name==='street_lamp'){
    const [u,,v]=q.p(0,0,3.355)

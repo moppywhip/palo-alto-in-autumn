@@ -1,6 +1,7 @@
 // The tall waiting room, lower baggage wing and open arcade at 95
 // University. Local x goes north along the tracks. Front faces east.
 import {M,pi,cos,sin,abs,rng,tint,round} from './palette.js'
+import {seatRow} from './benches.js'
 import {Frame} from './mesh.js'
 import {sign,pic,textFit} from './atlas.js'
 import {glass,glazing} from './display.js'
@@ -27,6 +28,7 @@ export function depotWalls(g){
  g.rect(f,(lo+end)/2,-4.941,lo-end,7.926,.071)
  g.rect(f,(shut+finish)/2,-5.679,finish-shut,8.426,.066)
  for(const [x,z,w] of slats)g.rect(f,x,z,w,.624,.07)
+ for(const [x,z,w] of slats)seatRow(g,f.sub(x,z),'Depot',Math.floor(w/.8),.811)
  for(const x of bins)g.post(f,x,x>20?-1.638:.668,.342)
  for(const [x,z]of stands)g.post(f,x,z,.117)
  // A passenger waiting for the kiosk can step out of the through line.

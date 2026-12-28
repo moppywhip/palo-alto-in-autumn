@@ -1,0 +1,128 @@
+import {readFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import {World} from '../src/world.js'
+import {Walker} from '../src/walker.js'
+import {nearBench} from '../src/benches.js'
+import {Stride,transform} from '../src/pose.js'
+import {abs,cos,sin,hypot,pi} from '../src/palette.js'
+
+const w=new World(JSON.parse(readFileSync('geo/world.json')),null)
+const g=w.nav,c=w.life.crowd,p=new Walker(w),f=p.follow
+const all=new Set([...w.benches.values()].flat())
+const sites={},stationary=[...c.static,...c.patrons]
+function standAt(s,d=.93){
+ p.go({x:s.x+s.u*d,z:s.z+s.v*d,a:s.center+pi,b:-.08})
+}
+let stances=0,guests=0,northernParks=0,backs=0
+assert(all.size>=390)
+assert(c.static.filter(a=>a.support?.bench).length>=49)
+for(const s of g.seatRows){
+ if(!all.has(s))continue
+ const {x,z,u,v,base,site}=s
+ sites[site]=(sites[site]||0)+1
+ if(z< -580)northernParks++
+ for(const a of stationary){
+  if(abs(a.y-base)>1.57)continue
+  assert(hypot(x-a.x,z-a.z)>=.68)
+  assert(hypot(x+u*.515-a.x,z+v*.515-a.z)>=.644)
+ }
+ standAt(s)
+ const before={...p.p}
+ assert.equal(p.bench,s)
+ assert(!p.auditorium)
+ assert(!g.inside(p.p.x,p.p.z)&&!g.occupied(p.p.x,p.p.z,.281))
+ for(const tag of ['cut','terrace','below','lift'])assert(!nearBench(w,{...p.p,[tag]:true}))
+ const back=nearBench(w,{x:x-u*.94,z:z-v*.94})
+ assert.notEqual(back,s)
+ if(!back)backs++
+ else{
+  // At paired rows the back of one seat can be in front of another.
+  const dx=x-u*.94-back.x,dz=z-v*.94-back.z
+  assert(dx*back.u+dz*back.v>.41&&hypot(dx,dz)<1.62)
+ }
+ f.enabled=true
+ assert(p.sit())
+ assert.deepEqual(p.p,before)
+ assert.deepEqual(p.seat.site,site)
+ assert(!p.trail&&!p.bike)
+ for(let j=0;j<12;j++){
+  p.aim(j?pi/6:0,.211*cos(2*pi*j/12))
+  p.stepFrame(1/60,0,0)
+  const cam=f.camera
+  assert(f.active&&Number.isFinite(cam.x+cam.y+cam.z+cam.a+cam.b))
+  assert(hypot(cam.x-x,cam.y-base-1.162,cam.z-z)<5.19)
+  assert(p.seat&&p.velocity===0&&!p.footfall)
+  stances++
+ }
+ // Sample actual player joints in each location. The pack must leave
+ // the shoulders and sit squarely on the pavement beside the shoes.
+ const framing=globalThis.cameraLimit
+ globalThis.cameraLimit=()=>1
+ p.aim(0,-p.seat.b)
+ for(let t=0;t<24;t++)p.stepFrame(1/60,0,0)
+ const draws=[]
+ c.used=0
+ f.emit({count:0,stream:[],crowd:c,push(...args){draws.push(args)}},53.913)
+ assert.equal(draws.length,1)
+ assert.deepEqual(draws[0].slice(0,5),[64,s.x,s.base+.001,s.z,s.center])
+ assert.equal(c.used,2*Stride)
+ const bag=transform(c.joints,15,[-.18,.949,0])
+ assert(abs(bag[0]-.586)<.001&&abs(abs(bag[2])-.383)<.001)
+ const floor=(X,Z)=>g.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
+ assert(abs(bag[1]-floor(bag[0],bag[2]))<.008)
+ for(const j of [0,1]){
+  let d=j*2-1,a=6*j,z=.194*d
+  let hand=transform(c.joints,a+8,[0,.843,z])
+  let cuff=transform(c.joints,a+7,[0,.843,z])
+  assert(hypot(...hand.map((v,i)=>v-cuff[i]))<.002)
+  let knee=transform(c.joints,a+3,[.084,.593+d*.016,.089*d])
+  let palm=transform(c.joints,a+8,[0,.751,z])
+  assert(hypot(...palm.map((v,i)=>v-knee[i]))<.054)
+ }
+ globalThis.cameraLimit=framing
+ if(sites[site]===1){
+  const [n,stream,joints,size]=w.life.frame(p.p.x,p.p.z,56.21,f)
+  const off=(n-1)*16
+  assert.equal(stream[off],64)
+  assert(joints.subarray(0,size).every(Number.isFinite))
+  guests+=n
+ }
+ p.p.fov=27
+ p.stepFrame(.015,0,0,false,1,true)
+ assert(!f.active&&f.camera.fov===27)
+ assert(abs(f.camera.y-base-1.236-s.raise)<.001)
+ assert(f.camera.x===x&&f.camera.z===z)
+ p.p.fov=before.fov
+ p.sit();p.stepFrame(.015,0,0)
+ assert(!p.seat&&f.active&&abs(p.p.x-before.x)<.001&&abs(p.p.z-before.z)<.001)
+ f.enabled=false
+ p.sit();p.stepFrame(.015,0,0)
+ assert(p.seat&&!f.active)
+ p.stepFrame(.015,0,1)
+ assert(!p.seat&&hypot(p.p.x-before.x,p.p.z-before.z)<.02)
+}
+assert(sites.University>=33&&sites['Lytton Plaza']>=4&&sites.Varsity===8)
+assert(sites.Paly>=12&&sites.Tower&&sites.Stadium&&northernParks>=9)
+assert(sites.Depot>=5&&sites.Northbound&&sites.Caltrain>=8)
+assert([...all].some(s=>abs(s.x+174)<.5&&abs(s.z+659.1)<.4))
+// A short clearance behind the seat should switch shoulder just once,
+// and switching to eye level should still face the original view.
+let s=all.values().next().value
+standAt(s)
+let calls=0
+globalThis.cameraLimit=(x,y,z,dx,dy,dz)=>{
+ calls++
+ return dx*s.u+dz*s.v< -1?.22:1
+}
+f.enabled=true
+p.sit();p.stepFrame(.016,0,0)
+assert(abs(p.seat.orbit)>1.1&&calls>2)
+let initial=calls
+p.stepFrame(.016,0,0)
+assert.equal(calls,initial+1)
+f.enabled=false;p.stepFrame(.016,0,0)
+assert.equal(f.camera.a,s.center)
+p.go(0)
+assert(!p.seat)
+delete globalThis.cameraLimit
+console.log({sites,count:all.size,stances,backs,northernParks,guests})
