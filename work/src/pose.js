@@ -273,6 +273,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  }
  // Keep the origin on the floor for contact shadows. A stool's foot
  // rail can have a different height from its seat, for each body size.
+ const tray=support?.tray
+ if(tray){
+  const r=tray.bend
+  // Lower through both knees before leaning over the table. Follow
+  // the plate with the eyes as the serving hand slips out.
+  tilt=-.117-.456*r
+  hy-=.086*r
+  hx-=.019*r
+  yaw=-tray.d*.083*r
+  side=tray.d*.046*r
+  hturn=-tray.d*(.141-.089*r)
+  nod=-.249-.482*r+.099*tray.open+.008*s
+ }
  if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
@@ -465,8 +478,15 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     pronation=rest*d*1.26
    }
   }
-  if(knead||mixing||sit||receipt&&d>0){
+  const serving=tray&&tray.d===d
+  if(serving){
+   wristX=tray.wrist[0];wristY=tray.wrist[1];wristZ=tray.wrist[2]
+   pronation=-d*(pi/2-.962*tray.open)
+   hand=pi/2-.913*tray.open
+  }
+  if(knead||mixing||sit||receipt&&d>0||serving){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
+   if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
    let first=.289*cos(spread),second=.27*cos(roll)
@@ -485,7 +505,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
-  if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
+  if(serving)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,mix(tray.turn,.061*d,tray.open),pronation)
+  else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
   else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)

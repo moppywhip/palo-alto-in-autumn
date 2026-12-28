@@ -76,7 +76,7 @@
    save();soften(5,2,.86);
    NSString *place=diningRoom(city.restaurant);
    NSString *titleText=city.dish?mealName(city.restaurant,city.dish).name:place;
-   NSString *tag=kitchen?@"In the kitchen":city.served?place:@"At the table";
+   NSString *tag=kitchen?@"On the way":city.served?place:@"At the table";
    eyebrow(tag,box(X+2,X-4,w-235,18),gold);
    label(titleText,box(X,X+12,w-222,33),title(25),white,-1,-.27);
    restore();

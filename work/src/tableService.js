@@ -1,0 +1,78 @@
+// Metres in the setting's frame. +Z runs back towards the seated diner.
+// X is mirrored to pass on the aisle side of each place setting.
+import {sin,cos,pi,mix,smooth,hypot,max,min} from './palette.js'
+import {pose,Stride,walk} from './pose.js'
+import {shoulders} from './person.js'
+
+// Hip mark, stance, approach direction, step length, presentation angle.
+// Two patio covers are reached from behind the chairs. The bar and
+// window tables have space to serve across the end of the tabletop.
+const run={
+ shibori:[1,.626,.174,.478,pi/2,.822,.163],
+ poppies:[-1,.712,.141,.168,.407,.657,.099],
+ teal:[1,.688,.145,.39,pi/2,.783,.143],
+ oak:[-1,.442,.605,1.287,pi/2,.697,.795],
+ sun:[-1,.394,.672,1.217,pi/2,.71,.884]
+}
+export const aisle=q=>run[q.table.id]?.[0]??-q.side
+export const setDown=1.97,awayAt=3.24
+// Look across the setting and leave room for the approaching shoulder.
+// Opposite seats in the long room are mirrors across the same tabletop.
+const angles={shibori:2.715,teal:-2.884,poppies:-2.61,oak:3.033,sun:-2.894}
+export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
+export function handoff(q,b){
+ const t=b.t,f=q.table.plate,away=smooth(2.11,awayAt,t)
+ if(t>=awayAt)return {position:[f.x,f.y,f.z,f.a]}
+ const [s,x,z,turn,path,length,angle]=run[q.table.id]||[-q.side,.72,.137,.096,.073,.831,.096]
+ const stride=1.064
+ const stop=smooth(.018,1.123,t)
+ const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.812,2.423,t))
+ const release=smooth(1.527,1.715,t),out=smooth(1.868,2.58,t)
+ const shoulder=mix(path,turn,smooth(.421,1.161,t)*(1-smooth(2.067,2.769,t)))
+ const v=(s>0?pi:0)+s*shoulder
+ const ax=x+cos(path)*distance,az=z+sin(path)*distance
+ const root=f.p(s*ax,0,az)
+ const long=path>1.4
+ const u=1-smooth(.789,1.726,t)
+ const early=1-smooth(.12,.83,t)
+ const sideX=long?x-(q.table.id==='shibori'?.15:.118)+.14*early:.233
+ const sideZ=long?z-.51:-.024
+ const X=(sideX+cos(path)*length*(1-stop))*u
+ const Z=(sideZ+sin(path)*length*(1-stop))*u
+ // Move the rim clear of the water glass while the plate is high.
+ const lift=.245*(1-smooth(1.146,1.914,t))
+ const rotation=.125*u
+ const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
+ // Support the china underneath. The pizza pan sits on a wire trivet.
+ const radius=[.156,.151,.145,.159][b.item]
+ const alpha=mix(angle,path,smooth(.064,.836,1-stop))
+ const reach=radius+.108+.138*release
+ const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
+ const dx=ax-gripX,dz=az-gripZ
+ const k=q.venue===1?45:44,scale=q.venue===1?1:.973
+ const handHeight=f.y-q.base+lift+(b.item===3?.055:-.036)
+ const wrist=[
+  mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
+  mix(max(f.y-q.base+.046,handHeight)+.016*release,.984,out)/scale,
+  s*mix(dz*cos(shoulder)-dx*sin(shoulder),.232,out)/scale
+ ]
+ const swing=min(1,smooth(.001,.323,distance)*smooth(.017,.28,length-distance))
+ const joint={d:s,wrist,bend,open:out,turn:s*(shoulder-alpha)}
+ return {position,root,yaw:f.a+v,scale,k,joint,cycle:-distance/stride,swing,stride,
+  fade:smooth(0,.178,t)*(1-smooth(2.95,awayAt,t))}
+}
+
+export function serverPose(out,j,d,t){
+ const {swing,cycle,stride,k,scale,joint}=d
+ pose(out,j,walk,t,cycle,swing,0,k,2.18,0,stride/scale,shoulders(k),null,{raise:0,foot:0,tray:joint})
+}
+export function bringOrder(scene,q,b,d){
+ const c=scene.crowd
+ // Reserve space for the player and the preceding animation samples.
+ if(!d.root||!c||c.used+4*Stride>c.joints.length||scene.count>=2045)return
+ const a=b.runner??={act:walk,k:d.k,c:q.venue===1?0x202632:0x36534c,s:d.scale}
+ const [x,,z]=d.root
+ serverPose(c.joints,c.used,d,b.t)
+ scene.attendant=scene.count
+ c.emitPose(scene,a,x,q.base,z,d.yaw,0,b.t,true,d.fade)
+}

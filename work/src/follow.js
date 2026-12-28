@@ -4,6 +4,7 @@
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
+import {awayAt,deliveryAngle} from './tableService.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {underEaves} from './villageRoofs.js'
@@ -119,15 +120,18 @@ export class Follow{
      cos(a)*dir-sin(a)*slide,dy,sin(a)*dir+cos(a)*slide)
    let best=room(p.center)
    if(table){
-    const portrait=1.997*p.side
+    const serving=w.service?.placed(rest)&&w.service.bill.t<awayAt
+    const portrait=serving?deliveryAngle(rest):p.table.id==='teal'?-2.522:1.997*p.side
+    const side=Math.sign(portrait)
     rest.orbit=portrait
     // An adjacent column or lamp can block a particular place setting.
     // Prefer the near side and keep this initial direction when dragging.
-    if(room(p.center+portrait)<.88){
+    if(room(p.center+portrait)<(serving?.697:.88)){
      let maxReach=-1
-     for(let t of [1.997,1.64,1.317,2.39,1.052,-1.93,-1.312,2.75,0]){
-      const reach=room(p.center+p.side*t)
-      if(reach>maxReach){maxReach=reach;rest.orbit=p.side*t}
+     const angles=serving?[2.78,3.09,2.461,2.164,1.831,1.565,1.25,0]:[1.997,1.64,1.317,2.39,1.052,-1.93,-1.312,2.75,0]
+     for(let t of angles){
+      const reach=room(p.center+side*t)
+      if(reach>maxReach){maxReach=reach;rest.orbit=side*t}
       if(reach>.951)break
      }
     }
@@ -262,7 +266,7 @@ export class Follow{
   const lens=this.camera,rx=lens.x-p.x,rz=lens.z-p.z,r2=rx*rx+rz*rz
   const data=scene.stream
   if(r2>.186)for(let i=0;i<16*scene.count;i+=16){
-   if(data[i+7]!==5)continue
+   if(data[i+7]!==5||i===scene.attendant*16)continue
    const x=data[i+1]-p.x,z=data[i+3]-p.z
    if(x*x+z*z>r2+5)continue
    const u=clamp((x*rx+z*rz)/r2,.025,1)

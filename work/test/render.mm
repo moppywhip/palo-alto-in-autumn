@@ -62,9 +62,10 @@ int main(int argc,char** argv){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
    }else if(!strcmp(opt,"-sit")){if(!city.sit())throw std::runtime_error("No available seat here");r.invalidate();}
-   else if(!strcmp(opt,"-order")){
+   else if(!strcmp(opt,"-order")||!strcmp(opt,"-orderAt")){
     if(!city.order(value()))throw std::runtime_error("Select a table and dish first");
-    for(int k=0;k<135;k++)city.tick(1.f/60);
+    int ticks=!strcmp(opt,"-orderAt")?value():135;
+    for(int k=0;k<ticks;k++)city.tick(1.f/60);
     r.invalidate();
    }
    else if(!strcmp(opt,"-detail")){

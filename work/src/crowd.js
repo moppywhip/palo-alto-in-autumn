@@ -787,7 +787,7 @@ export class Crowd{
  // Store the previous bone transforms next to the current pose for
  // nearby actors. Pair by identity, since draw order changes at cell
  // edges. Invalid history is replaced on entry and after a time jump.
- emitPose(scene,a,x,y,z,yaw,speed,time,near){
+ emitPose(scene,a,x,y,z,yaw,speed,time,near,fade=1){
   const key=a.act===seated||a.act===stool?whenSeated(a.k):a.k
   const j=this.used,l=this.joints,flag=near&&j+4*Stride<=l.length
   if(flag){
@@ -795,7 +795,7 @@ export class Crowd{
     a.priorModel===key&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
    if(ok)l.set(this.lastJoints.subarray(a.prior,a.prior+Stride),j+Stride)
    else l.copyWithin(j+Stride,j,j+Stride)
-   scene.push(key,x,y,z,yaw,a.c,a.s,5,2,1,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
+   scene.push(key,x,y,z,yaw,a.c,a.s,5,2,fade,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
    a.prior=j;a.priorModel=key;a.priorFrame=this.frameNo;a.priorTime=time
    a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
    this.used+=2*Stride

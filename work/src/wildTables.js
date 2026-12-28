@@ -44,7 +44,9 @@ for(const [x,ks]of [
  [174.827,[27,21,31,0]], [177.036,[0,0,0,0]], [179.204,[33,22,0,25]],
  [181.442,[31,21,0,28]], [183.642,[-23,-34,0,0]], [185.829,[29,32,28,33]]
 ])roundTop('lounge',x,73.701,1.223,.811,ks)
-roundTop('lounge',187.717,73.865,1.057,.676,[0,'teal'])
+// A small two-top just inside the return panel. Enter from the
+// bar aisle, as there is a full-height screen across the east end.
+roundTop('lounge',187.549,73.865,1.023,.676,['teal',0])
 roundTop('arcade',170.939,69.148,.842,.636,[0,31])
 roundTop('arcade',170.933,71.794,.837,.644,[0,0])
 for(let [x,near,far]of [
@@ -96,7 +98,7 @@ export function wildTables(b){
  wildLayout(b,null,(chair,{k},t)=>{
   if(typeof k!=='string')return
   const plate=chair.sub(0,distance,pi,t.y)
-  const p=k==='teal'?chair.sub(-.995,.084):k==='poppies'?chair.sub(.868,-.092):chair.sub(0,-.829)
+  const p=k==='poppies'?chair.sub(.868,-.092):chair.sub(0,-.829)
   list.push({id:k,chair,plate,approach:[p.x,p.z],top:.465})
  })
  return list

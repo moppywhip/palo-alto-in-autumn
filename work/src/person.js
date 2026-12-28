@@ -173,6 +173,14 @@ export function upper(b,l,tone,style,extra,w,id=0){
   [1.165,.002,.113*V,.151*trunk],[1.275,.012,.128*V,.164*trunk],
   [1.342,.008,.12*V,.177*trunk],[1.398,0,.098*V,.204*w],
   [1.417,0,.086*V,.182*w],[1.447,0,.069,.105*w,0,.891],[1.453,0,.069,.063,0,.763]]
+ if(l&&extra==='apron'){
+  // Tuck the shirt through the waist tie, including the broad cap
+  // uniform. The hem must stay inside the apron when leaning in.
+  for(let j=0;j<3;j++){
+   rings[j][2]*=.911
+   rings[j][3]=Math.min(rings[j][3],.18-j*.006)
+  }
+ }
  if(!l)rings=rings.filter((_,i)=>[0,3,5,7,10].includes(i))
  if(l===2)bodice(b,rings,style,extra,jacket,id)
  else loft(b,rings,jacket,dye,n)

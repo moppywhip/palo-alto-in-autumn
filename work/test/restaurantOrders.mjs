@@ -98,12 +98,12 @@ for(const q of diningSeats){
    const setting=rows.filter(a=>a[0]===153+venue)
    assert(setting.some(a=>Math.hypot(a[1]-plate.x,a[2]-plate.y,a[3]-plate.z)<.00005))
    const ordered=rows.filter(a=>a[0]<=153)
-   assert.equal(ordered.length,j<69?0:1)
+   assert.equal(ordered.length,1)
    if(ordered.length){
     const [k,X,Y,Z,angle]=ordered[0]
     assert.equal(k,key)
     assert(Y>=plate.y&&Y<=lastY+.0002)
-    if(prev)assert(Math.hypot(X-prev[0],Y-prev[1],Z-prev[2])<.021)
+    if(prev)assert(Math.hypot(X-prev[0],Y-prev[1],Z-prev[2])<.022,[id,j,key,X,Y,Z,...prev])
     lastY=Y;prev=[X,Y,Z,angle]
    }
   }

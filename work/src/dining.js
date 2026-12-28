@@ -1,5 +1,6 @@
 // Table coordinates belong to the room builders. A guest's standing
 // position remains free in the aisle while the seated camera leans in.
+import {awayAt,setDown as readyAt,handoff,bringOrder,aisle} from './tableService.js'
 import {unionTables} from './unionTables.js'
 import {wildTables} from './wildTables.js'
 import {villageLocal} from './villagePlan.js'
@@ -30,7 +31,6 @@ export function nearbyTable(p){
 // The plate is an independent actor. Keeping the ticket on the table
 // after standing also lets the player take a picture from the aisle.
 export const mealKeys=[150,151,152,153,154,155]
-const plateAt=1.16,readyAt=1.97
 const heights=[.032,.023,.029,.125]
 function target(v,item){
  const {x,y,z}=v.table.plate
@@ -81,7 +81,8 @@ export class Service{
   if(this.placed(v)&&this.bill.t<readyAt)return false
   const item=(v.venue-1)*2+choice-1
   this.bill={table:v.table,choice,item,t:0}
-  focus(v,-1,.47)
+  v.orbit=null
+  focus(v,-1,.74)
   return true
  }
  frameDish(v){
@@ -93,16 +94,17 @@ export class Service{
   const t=b.table.plate
   if(abs(p.x-t.x)>18||abs(p.z-t.z)>18){this.bill=null;return}
   const before=b.t
-  b.t=min(readyAt,b.t+dt)
-  if(this.placed(v)&&before<.916&&b.t>=.916&&!v.orbiting)focus(v,b.item,.933)
+  b.t=min(awayAt,b.t+dt)
+  if(this.placed(v)&&before<.784&&b.t>=.784&&!v.orbiting)focus(v,b.item,1.133)
  }
  camera(v,dt,photo,fov){
   const s=v.focus
   if(s){
    const t=smooth(0,s.until,s.t+=dt)
-   v.a=mix(s.from,v.center,t)
-   v.b=mix(s.down,s.item<0?-.192:target(v,s.item),t)
-   v.view=mix(s.fov,s.item<0?56:s.item===2?34:38,t)
+   const greeting=s.item<0
+   v.a=mix(s.from,v.center+(greeting?aisle(v)*.738:0),t)
+   v.b=mix(s.down,greeting?.019:target(v,s.item),t)
+   v.view=mix(s.fov,greeting?63:s.item===2?34:38,greeting?t:smooth(.381,1,t))
    if(t===1)v.focus=null
   }
   v.fov=photo?fov:v.orbiting?clamp(fov*.701,39,48):v.view
@@ -110,18 +112,15 @@ export class Service{
 }
 export function serve(scene,px,pz,service){
  const b=service?.bill
+ scene.attendant=-1
  for(const q of diningSeats){
   const f=q.table.plate
   if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
   const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
   push(153+q.venue,[f.x,f.y,f.z],f.a)
-  if(q.table!==b?.table||b.t<plateAt)continue
-  // Slide in from the open side and lower the base onto the table.
-  const t=smooth(plateAt,readyAt,b.t),u=1-t
-  const lift=.139*u+.033*sin(pi*t)
-  const guestSide=q.side
-  const pos=f.p(-guestSide*.358*u,lift,.044*u)
-  const a=f.a+guestSide*.158*u
+  if(q.table!==b?.table)continue
+  const d=handoff(q,b),[x,y,z,a]=d.position,pos=[x,y,z]
+  bringOrder(scene,q,b,d)
   const prev=b.last??[...pos,a]
   scene.push(150+b.item,...pos,a,0xffffff,1,8,1,0,0,0,...prev)
   b.last=[...pos,a]
