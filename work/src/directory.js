@@ -13,7 +13,7 @@ const emerson=(room,no,x,z,a=0)=>stop(room,no+' Emerson Street',x,z,a)
 const labels={
  'POKÉ HOUSE':'Poké House','Antoine’s':'Antoine’s Cookie Shop',FRAMEBRIDGE:'Framebridge',
  CARDVAULT:'CardVault','BRIGGS & RILEY':'Briggs & Riley','BOOKS INC.':'Books Inc.',
- CHASE:'Chase Bank',COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
+ KOHLER:'Kohler Signature Store',CHASE:'Chase Bank',COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
 }
 export const walkIns=[
  university('MacArthur Park',27,-293.105,-65.411,N),
@@ -52,7 +52,7 @@ export const walkIns=[
  ...suites.map(s=>{
   // Avoid the arcade posts behind the third-person camera.
   const [side,reach]=({
-   'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
+   KOHLER:[.192,2.249],'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
    'Antoine’s':[0,1.679],'BRIGGS & RILEY':[0,1.679]
   })[s.name]||[0,2.249]
   const f=suiteFront(null,s).sub(s.offset+side,reach)

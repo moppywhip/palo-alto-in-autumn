@@ -65,3 +65,10 @@ The [village listing](https://tandcvillage.com/tenant/lagree-fitness-club/) and 
 ## Town and Country Palo Alto branch
 
 The [Chase locator](https://www.chase.com/locator/banking/us/ca/palo-alto/855-el-camino-real-bldg-2-ste-67) and [Village directory](https://tandcvillage.com/tenant/chase-bank/) place the branch in suite 67. The [lease map](https://tandcvillage.com/wp-content/uploads/mapsvg/tcvillage-map-261209c.svg) places B2006 between Gott’s and Books Inc. Only the forward part of the lease is open to the player. The layout of the lobby, teller windows, advisory rooms and equipment is estimated. The Hoover Tower panorama in the waiting area is an original illustration.
+
+
+## Hummingbird Way end of Building 4
+
+[The Village listing](https://tandcvillage.com/tenant/kohler-signature-store/) and [Kohler's local page](https://www.kohler.com/en/locations/california/palo-alto/kohler-store-by-whci) put the showroom in 127. The [directory drawing](https://tandcvillage.com/wp-content/uploads/mapsvg/tcvillage-map-261209c.svg) shows the end bay B4012 facing the arcade, alongside Lagree and backed by CVS. I used the length of the game frontage and the drawing proportions for the 16.39 m depth. The game simplifies the two small angled ends of the window wall.
+
+The arrangement inside is inferred. I used [NORR's examples of Signature Stores](https://norr.com/projects/kohler-signature-stores/) for the charcoal ceiling, timber sample tables, arrays of taps, freestanding baths, wet walls, vanities and the navy kitchen. I laid out the finishes, interior lighting, people and furniture to fit the bay. Local fixtures and their positions may differ. The game has original drawings in the card stands.

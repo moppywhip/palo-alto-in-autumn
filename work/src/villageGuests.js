@@ -5,6 +5,15 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge]
 export const townspeople={
+ KOHLER:[
+  [-4.966,-5.198,-.273,0,34,.964,0x925840],
+  [-5.235,-12.095,1.552,3,27,.946,0x3e4041,true,.193],
+  [-5.224,-10.092,-1.601,3,30,1.017,0xc5824e,true,.161],
+  [2.41,-5.467,3.214,3,63,.971,0x385062,true,.181],
+  [.528,-5.572,.062,3,23,.963,0xd2a365,true,.184],
+  [7.675,-12.472,-1.897,1,31,1.03,0x727c5a],
+  [9.008,-5.375,.284,1,50,.96]
+ ],
  CHASE:[
   [-3.05,-3.769,.367,2,51,.971,0x214c86,true],
   [-3.389,-6.142,.251,3,34,.942,0xb5957a,true],
@@ -72,7 +81,11 @@ export function villageReaders(c){
   const f=suiteFront(null,suiteByName.get(name))
   for(const [x,z,theta,act,key,scale,color,staff,lift=0]of list){
    const p=f.sub(x,z,theta)
-   const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y+lift,a:p.a,s:scale}
+   const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y,a:p.a,s:scale}
+   if(lift){
+    const rail=actions[act]===seated
+    v.support={raise:lift/scale,foot:(rail?.191:lift)/scale,rail:rail?.405/scale:0}
+   }
    if(color)v.c=color
    if(!staff)c.nav.disc(v.x,v.z,.212)
    c.patrons.push(v)

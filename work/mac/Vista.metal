@@ -99,7 +99,7 @@ fragment GPixel citySilhouette(Skyline i [[stage_in]],constant Frame& f [[buffer
  float occlusion=mix(.67f,1.f,saturate((i.delta.y+f.eyeTime.y)*.125f))*(crown?.964f:i.color.a);
  float3 shade=toLinear(c)*(f.sky.rgb*(.52f+.348f*saturate(n.y))+f.day.rgb*(.06f+diffuse))*occlusion;
  GPixel o;
- o.shape=half4(half3(n),127.h);
+ o.shape=half4(half3(n),255.h);
  // Squared on read to preserve precision in blue hour.
  o.dye=half4(half3(sqrt(max(shade,0.f))*.7f),1.h);o.motion=0.h;
  return o;

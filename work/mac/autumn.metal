@@ -9,7 +9,7 @@ struct Vertex {
  packed_float3 p;
  packed_float2 uv;
  uchar4 color;
- char4 info;
+ char4 info; // signed normal xyz, unsigned material in byte four
 };
 struct Draw {
  float4 position [[position]];
@@ -75,7 +75,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -260,7 +260,7 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  device const uint* indices [[buffer(1)]],device const float4* joints [[buffer(2)]],
  device const Instance& actor [[buffer(3)]],constant Frame& f [[buffer(4)]],
  device Vertex* dst [[buffer(5)]],uint k [[thread_position_in_grid]]){
- Vertex a=mesh[indices[k]];int m=a.info.w;
+ Vertex a=mesh[indices[k]];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;
  float4 c=float4(a.color)/float4(255,255,255,222);
  if(actor.spin.w==2.f)carPose(p,n,a.uv,m,actor);
@@ -272,7 +272,7 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  dst[k]=a;
 }
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],uint k [[vertex_id]],uint idx [[instance_id]]){
- Vertex a=v[k];int m=a.info.w;
+ Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
  device const Instance& ob=objects[idx];
  if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
@@ -347,7 +347,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  return o;
 }
 vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],uint k [[vertex_id]],uint idx [[instance_id]]){
- Vertex a=v[k];int m=a.info.w;
+ Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=0;float4 c=0;
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
@@ -833,19 +833,34 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=float3(.726f,.721f,.684f)+grain*float3(.576f,.642f,.706f);
   n=normalize(n+float3(noise(v*3.4f)-.5f,0,noise(v*4.3f)-.5f)*.015f);
  }else if(m==94){
-  // Chips of dark serpentine, gold and pale limestone in polished concrete.
-  float2 u=p.xz+.271f;
-  float2 fp=fwidth(u);
-  float a=1.f-smoothstep(.004f,.015f,length(fp));
-  float2 t=u*95.f;
-  float2 q=floor(t);
-  float seed=hash(q);
-  float2 edge=abs(fract(t)-float2(.337f+.271f*seed,.284f+.363f*hash(q+118.f)));
-  float d=max(edge.x,edge.y)+(edge.x+edge.y)*.426f;
-  float w=.03f+length(fp)*72.f;
-  float chip=1.f-smoothstep(.221f+.22f*seed-w,.287f+.22f*seed+w,d);
-  float3 color=seed<.41f?float3(1.26f,1.5f,1.69f):seed<.618f?float3(.645f,.333f,.246f):float3(.193f,.153f,.143f);
-  base*=mix(float3(.862f),mix(float3(.995f),color,chip),a)*(.912f+noise(216.f*u)*.146f);
+  // Ground aggregate in polished concrete. Vary the orientation, grade
+  // and tint of the stone. Fade each grade to its mean at pixel scale.
+  float2 u=p.xz+p.y*float2(.373f,.926f);
+  float fp=length(fwidth(u));
+  float2 fg=float2(.844f*u.x-.536f*u.y,.536f*u.x+.844f*u.y);
+  float grain=noise(fg*226.f)-.5f;
+  float dust=noise(fg*74.f)-.5f;
+  base*=.933f+grain*.144f*(1-smoothstep(.001f,.0073f,fp))
+    +dust*.068f*(1-smoothstep(.0035f,.017f,fp))+.026f*(noise(u*2.739f)-.5f);
+  for(int i=0;i<2;i++){
+   float scale=i?44.f:105.f;
+   float aa=scale*fp;
+   float weight=1-smoothstep(.184f,.686f,aa);
+   if(weight<=0)continue;
+   float2 v=(i?u:fg)*scale+7.41f;
+   float2 id=floor(v);
+   float s=hash(id+18.3f),t=hash(id-37.8f);
+   float2 off=fract(v)-.224f-.552f*float2(s,t);
+   float r=hash(id+64.1f);
+   float2 n0=normalize(float2(r-.5f,hash(id-.712f)-.5f)+.00013f);
+   float2 e=float2(dot(off,n0),dot(off,n0.yx*float2(-1,1)));
+   e.y*=1.153f+.877f*t;
+   float dist=max(max(abs(e.y+.261f*e.x),abs(e.x-.327f*e.y)),.787f*abs(e.x+e.y));
+   float size=.035f+.186f*hash(id-4.3f);
+   float k=weight*(1-smoothstep(size-.013f-aa*.59f,size+.014f+aa*.59f,dist));
+   float3 stone=r<.38f?float3(1.346f,1.346f,1.251f):r<.513f?float3(1.135f,.771f,.586f):float3(.538f,.524f,.551f);
+   base*=mix(float3(1),stone+.218f*(s-.5f),k);
+  }
  }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
   // Cloth fibres in the unposed mesh. Keeping the coordinates independent
   // of the moving skin prevents a distracting crawl on the backpack.
@@ -1176,7 +1191,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float head=1.f-smoothstep(3.005f,3.16f,p.y);
    float pool=spot.b*head*(1.f-.819f*ambientShadow);
    float sheen=pow(saturate(dot(n,normalize(eye+float3(.03f,1,-.07f)))),24.f);
-   ambient+=float3(.989f,.945f,.865f)*ao*pool*(.413f+.667f*height+.273f*spot.b+sheen*(m==17||m==19?.642f:.057f));
+   ambient+=float3(.989f,.945f,.865f)*ao*pool*(.413f+.667f*height+.273f*spot.b+sheen*(m==17||m==19?.642f:m==128?.371f:.057f));
   }
  }
  if(leaf(m)||m==33||m==34){
@@ -1521,7 +1536,7 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
  while(q.next()){
   int prim=first+int(q.get_candidate_primitive_id());
   device const Vertex* a=tris+prim*3;
-  int m=a[0].info.w;
+  int m=uchar(a[0].info.w);
   float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
   half alpha=label(m)?signs.sample(linearClamp,pageUV(uv),pageIndex(uv),level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
   if(m==47&&uv.x>=63.f){
@@ -1559,7 +1574,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
   return mix(sky,back,smoothstep(58.f,96.f,dist));
  }
  device const Vertex *a=(actor?posed:tris)+hit.k;
- int m=a->info.w;
+ int m=uchar(a->info.w);
  float2 st=impactUV(a,hit.bary);
  float4 color=float4(a->color)/float4(255,255,255,222);
  float3 N=normalize(float3(a->info.xyz)+.0001f);
@@ -1605,6 +1620,9 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  }
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
+ // Clear glaze above a diffuse ceramic body. Preserve the dark inner
+ // return under a lip and pick up the showroom lights at grazing angles.
+ if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
  if(m==97)return mix(rgb,reflection,.033f+.112f*fresnel)+sun*.282f;
@@ -1647,7 +1665,9 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  if(d<.0000001f){
   shade=landscape(skyColor(dir,f,clouds),dir,f,ridges);
   p=f.pastEye.xyz+un*z;
- }else if(shape.read(k).w>=127.h){
+ // Only the distant skyline carries pre-lit color. The tile and
+ // porcelain shaders use 127 and 128 and still need the sun and shadows.
+ }else if(shape.read(k).w==255.h){
   shade=atmosphere(sqr(float3(dye.read(k).rgb)/.7f),dir,length(un)*z,f);
  }else{
   float4 c=float4(dye.read(k)),info=float4(shape.read(k));

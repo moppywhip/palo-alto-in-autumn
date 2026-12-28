@@ -197,7 +197,33 @@ export const chase={
   ['slips',.994,-7.538,1.109,2.219]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase]
+// The outer showroom on the Hummingbird Way corner. The public
+// directory puts CVS behind this bay, nearly level with Lagree's return.
+export const kohler={
+ name:'KOHLER',building:4,lo:202.5,hi:223.82,depth:16.388,offset:-1.44976,
+ opening:1.872,recess:.764,tile:true,terrazzo:true,pieces:[
+  ['soak',-8.351,-1.272,4.141,1.775],
+  ['powder',-4.425,-1.163,2.324,1.689],
+  ['brass',1.547,-1.202,2.694,1.78],
+  ['oval',5.138,-1.234,3.148,1.803],
+  ['tile',8.84,-1.175,3.344,1.817],
+  ['wall',-10.066,-8.676,1.192,12.221],
+  ['wall',10.066,-8.676,1.192,12.221],
+  ['sink',-6.962,-5.496,1.492,3.978],
+  ['taps',-3.878,-5.674,1.237,4.122],
+  ['oak',1.467,-5.71,2.571,4.369],
+  ['bath',5.874,-5.111,3.696,3.054],
+  ['mix',5.874,-8.394,3.635,1.452],
+  ['table',-4.133,-11.079,5.749,2.663],
+  ['kitchen',-3.738,-15.333,6.639,2.112],
+  ['sample',2.268,-11.231,3.13,1.385],
+  ['soak',6.594,-11.231,3.211,1.691],
+  ['wet',5.079,-15.02,10.942,2.739],
+  ['vanity',-8.954,-15.56,3.414,1.661],
+  ['tile rack',-8.264,-9.131,2.407,1.019]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

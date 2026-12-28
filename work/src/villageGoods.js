@@ -9,6 +9,7 @@ import {booksStock} from './villageBooks.js'
 import {yogaStock} from './villageYoga.js'
 import {lagreeStock} from './villageLagree.js'
 import {chaseStock} from './villageBank.js'
+import {kohlerStock} from './villageBath.js'
 import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
@@ -152,25 +153,15 @@ export function tableLamp(q,y,l){
  q.pole(0,0,y+.31,.012,.196,0xffc683,M.GLOW,.196,10)
 }
 export function shopHome(q,v,w,r,l){
- if(v.scene==='bath'){
-  q.box(0,.409,0,w,.816,.597,0x75604a,M.PLANK)
-  q.box(0,.832,0,w+.057,.071,.633,paper,M.TRAVERTINE)
-  q.pole(0,0,.85,.148,.18,paper,M.STONE,.244,16)
-  q.pipe([0,.87,-.203],[0,1.174,-.203],.034,brass,M.CHROME)
-  q.pipe([0,1.174,-.203],[0,1.148,-.011],.022,brass,M.CHROME)
-  q.disk(0,1.831,-.267,.456,.51,0x9e9275,M.METAL)
-  q.disk(0,1.831,-.259,.429,.484,0x9caba6,M.GLASS)
- }else{
-  const c=r.pick([0xe6dbcc,0xc2ba9d,0xe5ceaf,0xaec2b8])
-  q.box(0,.326,0,w-.22,.39,.833,c,M.FABRIC)
-  q.box(0,.691,-.33,w-.16,.608,.238,tint(c,.919),M.FABRIC)
-  for(let s of [-1,1]){
-   q.box((w*.5-.111)*s,.474,0,.192,.557,.859,c,M.FABRIC)
-   q.box((w*.5-.187)*s,.103,0,.076,.206,.066,woodColor,M.PLANK)
-   q.sub(w*.189*s,-.066,s*.187).box(0,.752,0,.418,.45,.176,r.pick(swatches),M.FABRIC)
-  }
-  q.box(0,.537,.071,w-.397,.14,.641,tint(c,1.067),M.FABRIC)
+ const c=r.pick([0xe6dbcc,0xc2ba9d,0xe5ceaf,0xaec2b8])
+ q.box(0,.326,0,w-.22,.39,.833,c,M.FABRIC)
+ q.box(0,.691,-.33,w-.16,.608,.238,tint(c,.919),M.FABRIC)
+ for(let s of [-1,1]){
+  q.box((w*.5-.111)*s,.474,0,.192,.557,.859,c,M.FABRIC)
+  q.box((w*.5-.187)*s,.103,0,.076,.206,.066,woodColor,M.PLANK)
+  q.sub(w*.189*s,-.066,s*.187).box(0,.752,0,.418,.45,.176,r.pick(swatches),M.FABRIC)
  }
+ q.box(0,.537,.071,w-.397,.14,.641,tint(c,1.067),M.FABRIC)
 }
 const woodColor=0x885832
 
@@ -291,6 +282,7 @@ export function arrangeGoods(f,v,l){
  if(s==='yoga')return yogaStock(f,l)
  if(s==='lagree')return lagreeStock(f,l)
  if(s==='bank')return chaseStock(f,l)
+ if(s==='bath')return kohlerStock(f,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
@@ -364,7 +356,7 @@ export function arrangeGoods(f,v,l){
     book(wp,x,.75,.162,(i*7+j)%7)
     if(l===2)for(let a=0;a<j%4+2;a++)wp.box(x,.771+a*.041,.321,.189,.041,.184,r.pick(swatches),M.MATTE)
    }
-  }else if(['bath','home','linen'].includes(s)){
+  }else if(['home','linen'].includes(s)){
    shopHome(wp,v,min(a,2.35),r,l)
    if(s==='home'||s==='linen'){
     let z=wp.sub(.182,.539)

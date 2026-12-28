@@ -16,7 +16,7 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  auto hit=trace(origin,v,36.f,bvh,tris,f,maps,signs);
  if(hit.k<0)return sky;
  device const Vertex* a=tris+hit.k;
- int m=a->info.w;
+ int m=uchar(a->info.w);
  float2 st=impactUV(a,hit.bary);
  float3 q=origin+v*hit.dist;
  float3 weights=float3(1-hit.bary.x-hit.bary.y,hit.bary);

@@ -1,4 +1,5 @@
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
+import {vessel} from './ceramic.js'
 import {pic} from './atlas.js'
 import {cushion,cloth} from './upholstery.js'
 
@@ -62,18 +63,67 @@ export function crock(f,x,y,z,r,h,c,l){
  f.pole(x,z,y+h*.986,.002,r*.498,tint(c,.319),M.MATTE,r*.498,n)
  f.pole(x,z,y+h,.003,r*.512,c,M.MATTE,r*.391,n,false)
 }
+// Cut foliage for the shop windows. The vase has a hollow neck and a
+// foot ring. Each blade twists independently along a raised midrib.
+const jar=[[.63,0,.62],[.647,.026,.76],[.636,.043,.79],[.801,.162,.89],
+ [.956,.323],[1,.503],[.969,.629],[.849,.721],[.593,.807],
+ [.432,.882],[.399,.938],[.421,.969],[.461,.987],[.447,1],[.361,.996],
+ [.349,.953,.76],[.363,.85,.51],[.308,.828,.32],[.078,.825,.31]]
+const branches=[
+ [0x526e4d,0x718962,0x517663,0x415b40,0x3e5748],
+ [0x8e4046,0x5f2431,0x613337,0x934438,0x9d6237],
+ [0x718174,0x8c9b81,0x768b7b,0x466a70,0x799485]
+]
+function blade(q,h,m,L,W,tilt,phi,l,col){
+ const b=q.b,n=l===2?7:3,k=b.vi
+ b.space((n+1)*3,n*12)
+ let last
+ for(let i=0;i<=n;i++){
+  const s=i/n,A=s*pi,R=.016+.984*Math.pow(Math.max(0,sin(A)),m===2?.496:.7)
+  const X=s*L,Y=h+L*(tilt*s+.174*sin(A)-.143*s*s)
+  const angle=phi+.504*s,dy=tilt+.547*cos(A)-.286*s
+  for(let j=-1;j<=1;j++){
+   const a=angle-j*.271,side=sin(a)*W*R*j,S=sin(a),C=cos(a),N=1/Math.hypot(dy*C,S,C)
+   const normal=[(-dy*C*q.u+q.v*S)*N,C*N,(-dy*C*q.v-q.u*S)*N]
+   b.vert(q.p(X,Y+side,cos(a)*W*R*j),normal,tint(col,j?.887+.152*s:1.097),M.MATTE,s,.5+j*.5,.791+.216*s)
+   if(i&&j<1){
+    const p=k+3*i+j+1
+    b.idx(p-3,p-2,p);b.idx(p,p-2,p+1)
+   }
+  }
+  if(l===2&&L>.079){
+   const next=[X,Y+.0006,0]
+   if(last&&s<.841)q.pipe(last,next,.00063,tint(col,1.38),M.MATTE,.00052,3,false)
+   last=next
+  }
+ }
+}
 export function sprig(f,x,y,z,l,t=1){
- const r=rng(1307)
- crock(f,x,y,z,.154*t,.292*t,0xb86f52,l)
- if(!l)return
- for(let i=0;i<(l===2?11:5);i++){
-  const a=i*2.395,R=r.b(.079,.273)*t,h=r.b(.494,.968)*t-.83*R
-  const u=R*cos(a),v=R*sin(a)
-  f.pipe([x,y+.263*t,z],[x+u,y+h,z+v],.005*t,0x654125,M.PLANK,.003*t,4)
-  for(let j=0;j<4;j++){
-   const q=f.sub(x+u*(1-.12*j),z+v*(1-.12*j),a+j*2.627)
-   const H=y+.27*t+(h-.27*t)*(1-.12*j),C=r.pick([0x6b232e,0x8a3f32,0x703040,0x983345,0x72522a])
-   q.b.quad(q.p(0,H,0),q.p(.058*t,H+.016,-.029*t),q.p(.104*t,H-.012,0),q.p(.053*t,H+.022,.035*t),C,M.FABRIC)
+ const q=f.sub(x,z,0,y),r=rng(q.x*3607+q.z*719),m=Math.floor(3*r())
+ const color=r.pick([0x976c52,0x486366,0x9d755f,0xe3dac8,0x9c907c,0x7a8159,0x51433c])
+ if(!l){crock(f,x,y,z,.154*t,.292*t,color,l);return}
+ vessel(q,0,.002,0,.308*t,.292*t,.308*t,color,M.GLAZE,jar,l===2?26:12)
+ const st=branches[m],n=l===2?11:6
+ for(let i=0;i<n;i++){
+  const a=i*2.395+r.b(-.08,.08),R=r.b(.078,.261)*t,H=r.b(.457,.924)*t-.493*R
+  const lane=q.sub(0,0,a),bend=r.b(-.047,.048)*t
+  const twig=s=>[R*(.092+.911*s*s),.255*t+(H-.255*t)*s,bend*sin(s*pi)]
+  const bark=r.pick([0x775f34,0x514127,0x6f6840])
+  let A=twig(0)
+  for(let j=1;j<=4;j++){
+   const B=twig(j/4)
+   lane.pipe(A,B,(.0047-.0005*j)*t,bark,M.PLANK,(.0042-.0005*j)*t,5,false)
+   A=B
+  }
+  const N=l===2?8:4
+  for(let j=0;j<N;j++){
+   const s=1-j*.693/N,[u,h,v]=twig(s)
+   const L=t*r.b(.074,.136)*(.7+.51*(1-s))
+   const p=lane.sub(u,v,(j%2?1:-1)*(j?r.b(.638,1.879):.179))
+   blade(p,h,m,L,L*(m===2?.419:m?.318:.258),r.b(-.393,.866),r.b(-.734,.339),l,r.pick(st))
+   if(l===2&&m===1&&j<2)for(let k=0;k<3;k++){
+    p.ball(.009*(k-1)*t,h+.013*t*(k%2),-.012*t,.008*t,0xbb5032,M.GLAZE)
+   }
   }
  }
 }

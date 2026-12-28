@@ -125,7 +125,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
   q[k+3]=p-.096*(x-q[k])+1.65*(y-q[k+1])
  }
 }
-export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null){
+export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,meal=action===dining,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -198,6 +198,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    side+=.018*sin(time*1.212+phase*.547)
   }
  }
+ // Keep the origin on the floor for contact shadows. A stool's foot
+ // rail can have a different height from its seat, for each body size.
+ if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
@@ -226,6 +229,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    y=v+.094*cos(r)-.081*sin(r)
    z=.139*d
    put(out,start+(18+j)*12,[0,0,0],u,v,z,0)
+  }
+  if(support){
+   y+=support.foot
+   if(support.rail)x=support.rail+.026*d*cos(phase)-.05
   }
   if(player&&!bike){
    const sole=player.floor(x+.063,z)

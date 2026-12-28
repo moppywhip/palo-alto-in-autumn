@@ -18,6 +18,11 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ KOHLER:[
+  [[-1.45,1.77],[-1.45,-3.007],[-1.916,-7.64],[-1.34,-8.645],[-.351,-9.263],[-.465,-12.692],[-3.615,-13.355],[-7.584,-13.365]],
+  [[-1.45,-2.795],[-8.177,-2.795],[-8.666,-4.102],[-8.542,-7.783],[-5.623,-8.232],[-5.643,-4.25]],
+  [[-1.573,-2.847],[8.289,-2.857],[8.339,-9.457],[6.652,-9.695],[3.392,-9.554],[3.441,-4.302]],
+  [[-.476,-13.018],[8.812,-13.067],[8.811,-9.114]]],
  CHASE:[
   [[0,1.862],[0,-2.186],[-.776,-3.562],[-.859,-4.846],[-1.633,-5.234],[-1.214,-8.893],[-.321,-9.818]],
   [[0,-1.187],[1.836,-1.287],[2.105,-2.634],[1.238,-3.968],[.158,-5.182]],
@@ -69,7 +74,7 @@ for(const s of suites){
  const point=([u,t])=>{let [x,,z]=f.p(u,0,t);return [x,z]}
  for(const [x,z,,,role,,color,staff,lift=0]of townspeople[s.name]||[]){
   const [X,Z]=point([x,z])
-  assert(w.life.crowd.patrons.some(a=>a.k===role&&a.x===X&&a.z===Z&&a.y===showFloor+lift&&(!color||color===a.c)))
+  assert(w.life.crowd.patrons.some(a=>a.k===role&&a.x===X&&a.z===Z&&a.y===showFloor&&Math.abs((a.support?.raise||0)*a.s-lift)<.0001&&(!color||color===a.c)))
   assert(!clear(X,Z,.185),'Missing shopper collision')
   if(staff)continue
   for(const [name,u,v,width,depth] of s.pieces)
@@ -139,7 +144,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['chase-banner','chase-contact','chase-foothills',
+for(const design of ['kohler-design','kohler-finish','kohler-bath',
+ 'chase-banner','chase-contact','chase-foothills',
  'l-f-c-serif','megapro-side','lagree-schedule',
  'corepower-yoga-sign','cp-keyed','corepower-hours',
  'inc-village-planets','inc-children','inc-magazine-4','inc-reading-clock',

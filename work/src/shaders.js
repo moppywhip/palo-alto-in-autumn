@@ -19,6 +19,7 @@ out vec2 coord;
 flat out int mat;
 void main(){
  mat=int(info.w);
+ if(mat==-128)mat=18;
  if(mat==127){mat=8;}
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
  coord=uv;if((mat==33||mat==34)&&coord.x>1.5)coord.x-=floor(coord.x*.5+.18)*2.;dye=pigment;

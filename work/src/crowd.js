@@ -716,7 +716,7 @@ export class Crowd{
    if(d>116||d<.395)return
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form)
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support)
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
   }
   const nearby=[]
