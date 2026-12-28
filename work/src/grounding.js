@@ -50,6 +50,7 @@ import {aprons} from './aprons.js'
 import {onRamp} from './crosswalk.js'
 import {rooms,roomAt} from './rooms.js'
 import {walls201} from './university201.js'
+import {clockWalls} from './eastSephora.js'
 import {stepHeight,steps251} from './firstnational.js'
 import {patioGround} from './terrace.js'
 import {cafeBarriers} from './crepevine.js'
@@ -142,6 +143,7 @@ export class Grounds{
    if(id===59403){schmidtWalls(this);thaiWalls(this);continue}
    if(id===59624){walls165(this);continue}
    if(id===59677){creameryWalls(this);continue}
+   if(id===59270){clockWalls(this);continue}
    if(id===51644){walls150(this);continue}
    if(id===62649)hallWalls(this)
    if(id===62649||id===67642||id===67643){circleSouthWalls(this,id);continue}

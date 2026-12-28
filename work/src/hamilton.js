@@ -6,6 +6,7 @@ import {pic,sign,textFit} from './atlas.js'
 import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,smallPrint,canopy,silver,iron,paper,bronze} from './millwork.js'
 import {bush,pots,bed} from './garden.js'
 import {creamery} from './fountain.js'
+import {sephora} from './eastClockTower.js'
 const light=0xffefd5
 export const hamilton={59268:hotel,59402:downing,59270:sephora,59677:creamery}
 // The rounded 1909 Downing Block. Each order has its own pilaster profile.
@@ -133,82 +134,6 @@ function downing(b,rec,l){
  sign(corner,0,4.194,.561,3.699,.225,'201   HAMILTON   AVENUE',light,'Sans',535,5)
  corner.box(0,4.967,.425,3.802,.343,.531,sand,M.STONE)
  sign(corner,0,4.967,.706,1.663,.251,'1909',bronze,'Fraunces',707,8)
-}
-function clockFace(){
- return pic('hamiltonClock',256,256,(g,w,h)=>{
-  g.fillStyle='#45443a';g.beginPath();g.arc(128,128,127,0,TAU);g.fill()
-  g.fillStyle='#fbeac6';g.beginPath();g.arc(128,128,119,0,TAU);g.fill()
-  g.save();g.translate(128,128)
-  for(let j=0;j<60;j++){
-   g.fillStyle=j%5?'#ae9a74':'#37332b'
-   g.fillRect(j%5?-1:-3,-110,j%5?2:6,j%5?5:16)
-   g.rotate(pi/30)
-  }
-  g.fillStyle='#302d29'
-  g.save();g.rotate(2.035);g.fillRect(-5,-61,10,76);g.restore()
-  g.rotate(3.87);g.fillRect(-3,-94,6,106)
-  g.beginPath();g.arc(0,0,9,0,TAU);g.fill()
-  g.restore()
- })
-}
-function sephora(b,rec,l){
- const stone=0xc2b8a5,trim=0xdfd4bc,metal=0x596167,ink=0x1e1d20
- shell(b,rec,l,stone,M.STONE,'SW')
- const f=new Frame(b,9.205,151.717,pi),e=f.sub(0,0,-pi/2),r=6.372
- // The transparent clock stage is open on four sides.
- let center=f.sub(-r/2,-r/2)
- for(let j=0;j<4;j++){
-  const q=center.sub(0,0,j*pi/2).sub(0,r/2)
-  if(j===0||j===3){
-   q.box(0,4.098,-.109,r,.783,.514,0x958c7c,M.STONE)
-   pane(q,0,r-1.311,4.544,13.422,5,metal,16,l,-.441,0,.08,0x758c98)
-   for(let y of [5.839,7.326,8.014,10.32,11.036,12.691])q.box(0,y,-.377,5.281,.106,.151,metal,M.METAL)
-   if(l)for(let x of [-2.097,-1.042,0,1.042,2.097])q.box(x,8.934,-.307,.029,8.858,.167,0x828781,M.METAL)
-  }
-  q.box(0,13.577,0,r,.628,.581,stone,M.STONE)
-  q.box(0,16.435,0,r+.054,.421,.68,stone,M.STONE)
-  q.box(0,16.753,0,r+.148,.18,.773,trim,M.STONE)
-  q.box(0,16.937,0,r+.318,.224,.984,0xa09a8e,M.STONE)
-  if(j===0||j===3){
-   q.front(0,15.039,.101,2.25,2.25,0xffffff,M.LIT,clockFace())
-   q.box(0,15.032,-.162,5.438,.141,.142,metal,M.METAL)
-  }
-  q.box(-2.864,8.182,-.259,.673,16.514,.708,stone,M.STONE)
-  if(j===0||j===3)q.box(2.867,8.182,-.248,.677,16.504,.722,stone,M.STONE)
- }
- for(let [a,N,W,d]of [[f,7,31.841,-1],[e,4,16.45,1]]){
-  let pitch=W/N
-  let h=a.sub(d*(r+W/2),0)
-  h.front(0,9.088,-.159,W,10.27,stone,M.STONE)
-  course(h,0,13.83,-.092,W,trim,[[0,.621,.412],[.424,.142,1.127,.851],[.563,.16,1.395],[.764,.231,1.57,.78],[-4.65,.336,.384],[-4.423,.118,.582]],M.STONE)
-  for(let j=0;j<N;j++){
-   let q=a.sub((r+pitch*(j+.5))*d,0),retail=(a===f?j<4:j<3)
-   if(l)for(let k=-1;k<=1;k++)q.box(k*pitch/3,13.885,.417,.286,.678,1.32,stone,M.STONE)
-   let recess=reveal(q,0,pitch-.63,.148,4.283,.768,stone,M.STONE)
-   if(a===f&&(j===4||j===6))door(recess,0,.011,2.486,4.077,metal,l,j===4?220:228,true,23)
-   else pane(recess,0,pitch-.656,.239,4.063,3,metal,retail?55:56,l,.003,2.878)
-   q.box(0,4.21,-.182,pitch,.433,.407,stone,M.STONE)
-   for(let h of [6.875,11.462]){
-    let w=pitch*.749
-    pane(q,0,w,h-1.31,h+1.211,3,metal,23,l,-.069,h+.521,.072,0x83959e)
-    q.box(0,h-1.4,.015,w+.23,.163,.226,trim,M.STONE)
-    q.box(0,h+1.288,.005,w+.234,.136,.235,trim,M.STONE)
-   }
-   q.box(pitch*d/2,4.396,-.059,.617,8.761,.963,stone,M.STONE)
-   q.box(pitch*d/2,.539,.082,.764,.864,.971,0x81776a,M.STONE)
-   if(retail){
-    q.box(0,3.612,-.021,pitch-.689,1.013,.239,ink,M.METAL)
-    if(j%3===1)sign(q,0,3.629,.108,pitch-.86,.487,'SEPHORA',paper,'Sans',492,12,true)
-    else for(let k=-3;k<=3;k++)q.front(k*.458,3.617,.113,.213,1.003,paper)
-   }
-  }
-  let g=a.sub(d*r/2,-1.64)
-  g.front(0,1.951,-.116,r-.546,3.821,ink,M.METAL)
-  door(g,0,.042,2.838,3.344,iron,l,200,true,55)
-  for(let s of [-1,1])pane(g,s*1.964,1.047,.211,3.406,1,iron,55,l,.031)
-  a.box(r*d/2,4.052,.026,r-.569,.974,.211,ink,M.METAL)
-  sign(a,r*d/2,4.069,.143,4.746,.608,'SEPHORA',paper,'Sans',478,18,true,true)
- }
 }
 function hotel(b,rec,l){
  const q=new Frame(b,-26.915,151.29,pi)
