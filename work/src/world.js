@@ -3,6 +3,9 @@ import {stationCircle} from './stationCircle.js'
 import {stationAccess} from './stationRamp.js'
 import {bikePath} from './bikePath.js'
 import {pave} from './pathPaving.js'
+import {willowsStock} from './willowsStock.js'
+import {middlefieldSite} from './willowsSite.js'
+import {marketSite} from './willowsPlan.js'
 import {creekScenery} from './channel.js'
 import {caminoSurvey,caminoBuildings,elCaminoPark} from './elCamino.js'
 import {diamondEvents} from './diamonds.js'
@@ -77,6 +80,7 @@ export function prepareWorld(data){
   methodistSite(data)
   byronSite(data)
   websterSite(data)
+  marketSite(data)
   prepareGround(data)
 }
 export class World{
@@ -146,6 +150,8 @@ export class World{
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
+  middlefieldSite(this,insert)
+  willowsStock(this,insert)
   forecourt(this,insert)
   macGrounds(this,insert)
   terminalGrounds(this,insert)

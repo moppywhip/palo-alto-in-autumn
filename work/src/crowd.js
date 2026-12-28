@@ -26,6 +26,7 @@ import {rappFrame} from './rapp.js'
 import {galleryFrame} from './university355.js'
 import {noodleBar} from './university370.js'
 import {lunchRoom} from './university318.js'
+import {customers60} from './willowsPlan.js'
 import {venetiaGuests} from './venetiaPlan.js'
 import {patioGuests} from './patioPlan.js'
 import {evviaGuests} from './evviaPlan.js'
@@ -518,6 +519,13 @@ export class Crowd{
   moviegoers((q,x,z,a,p,k,s,c)=>{
    at(q,x,z,a,[seated,looking,talk,browsing,seated][p],k,s)
    if(c)this.patrons[this.patrons.length-1].c=c
+  })
+  this.r=rng(601951)
+  customers60((q,x,z,a,p,k,s,c)=>{
+   at(q,x,z,a,[seated,looking,talk,browsing][p],k,s)
+   const guest=this.patrons[this.patrons.length-1]
+   if(c)guest.c=c
+   if(p!==0)this.nav.disc(guest.x,guest.z,.211)
   })
   this.r=people326
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)

@@ -1,6 +1,7 @@
 // The photo journal uses permanent place IDs. Walk-in businesses share the
 // walking planner but can change without renumbering someone's photographs.
 // Each pose is a sidewalk approach. Walking forward leads through the door.
+import {willowsDoor} from './willowsPlan.js'
 import {places} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
 import {units} from './villageDirectory.js'
@@ -55,6 +56,7 @@ export const walkIns=[
  stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
  stop('Cassis','206–210 Homer Avenue',19.9615,430.375,S),
  emerson('Whole Foods Market',774,-28.625,415.825,N),
+ stop('The Willows Market','60 Middlefield Road, Menlo Park',...willowsDoor),
  stop('Trader Joe’s','Town & Country Village',-278.875,770.75,W/4,undefined,true),
  ...suites.map(s=>{
   // Avoid the arcade posts behind the third-person camera.

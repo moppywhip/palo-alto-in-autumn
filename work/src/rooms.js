@@ -9,6 +9,7 @@ import {inRose} from './rose.js'
 import {inSovereign} from './sovereign.js'
 import {inStellato,cafeGrid} from './stellatoPlan.js'
 import {plazaShops} from './ramonaPlan.js'
+import {inWillows,marketGrid,threshold} from './willowsPlan.js'
 import {venetiaShops} from './venetiaPlan.js'
 import {inPatio,patio} from './patioPlan.js'
 import {inEvvia,evvia} from './evviaPlan.js'
@@ -80,6 +81,7 @@ export const rooms=[
  room('Evvia Estiatorio',inEvvia,...evvia.grid),
  room('Landmark Aquarius Theatre',inAquarius,...aq.grid),
  room('Bell’s Books',inBell,...bookGrid),
+ room('The Willows Market',inWillows,...marketGrid,threshold),
  ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor))
 ]
 export function roomAt(x,z){

@@ -1,3 +1,4 @@
+import {willowsWalls,marketGrade} from './willowsPlan.js'
 import {byronGrade} from './byronGarage.js'
 import {courtHeight} from './hamiltonCourt.js'
 import {websterGrade} from './websterPorches.js'
@@ -134,6 +135,8 @@ export class Grounds{
    if(websterHomes[id]){websterWalls(this,id);continue}
    if(id===62553){byronWalls(this);continue}
    if(id===57628){churchWalls(this);continue}
+   if(id===58082){willowsWalls(this);continue}
+   if(id===2200633)continue
    if(id===51476){officeWalls(this);continue}
    if(busRoof[id]){transferShelter(id,null,0,this);continue}
    if(id===51468){macWalls(this);continue}
@@ -321,7 +324,7 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
-  const shop=onDeck(x,z)??cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
+  const shop=(z< -640?marketGrade(x,z):null)??onDeck(x,z)??cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
