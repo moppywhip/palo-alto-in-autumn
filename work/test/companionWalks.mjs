@@ -19,22 +19,28 @@ for(const [i,{a,way}]of c.outings.entries()){
  }
  let prev
  const period=2*(a.length/a.speed+a.hold+.573)
- for(let t=0;t<period;t+=.055){
-  const [x,y,z,yaw,v]=point(t),target=position(g,x,y,z,yaw,t,a)
-  assert(target)
-  const p=followLead(g,a,x,y,z,target,t,v,0)
-  for(const f of [-.306,0,.354]){
-   const u=p.x+Math.cos(p.yaw)*f*size,b=p.z+Math.sin(p.yaw)*f*size
-   assert(!g.occupied(u,b,.137*size)&&!g.inside(u,b))
-   assert(Math.abs(p.y-upperPavement(g,{x:u,z:b}))<.14)
-   samples++
+ // A handler can pause next to an arcade column. Test short and
+ // long animation steps over the same complete out-and-back.
+ for(const dt of [.055,1/30,1/60]){
+  prev=null
+  a.dog.follow=null
+  for(let t=0;t<period;t+=dt){
+   const [x,y,z,yaw,v]=point(t),target=position(g,x,y,z,yaw,t,a)
+   assert(target)
+   const p=followLead(g,a,x,y,z,target,t,v,0)
+   for(const f of [-.306,0,.354]){
+    const u=p.x+Math.cos(p.yaw)*f*size,b=p.z+Math.sin(p.yaw)*f*size
+    assert(!g.occupied(u,b,.137*size)&&!g.inside(u,b))
+    assert(Math.abs(p.y-upperPavement(g,{x:u,z:b}))<.14)
+    samples++
+   }
+   const gap=Math.hypot(x-p.x,z-p.z)
+   assert(gap<1.17&&gap>.367)
+   if(prev)assert(Math.hypot(p.x-prev.x,p.z-prev.z)<2.57*dt)
+   if(p.motion<.1)slow++
+   prev=p
+   frames++
   }
-  const gap=Math.hypot(x-p.x,z-p.z)
-  assert(gap<1.17&&gap>.367)
-  if(prev)assert(Math.hypot(p.x-prev.x,p.z-prev.z)<.145)
-  if(p.motion<.1)slow++
-  prev=p
-  frames++
  }
  // Drive the actual crowd at a walking pace, including the allowance
  // for a player and passing pedestrians in the same stretch of sidewalk.

@@ -1,4 +1,4 @@
-import {abs,sin,cos,atan2,min,max,hypot,clamp,smooth} from './palette.js'
+import {pi,abs,sin,cos,atan2,min,max,hypot,clamp,smooth} from './palette.js'
 import {rigs,handlers,leadKey} from './canineRig.js'
 import {dogPose,leadPose} from './caninePose.js'
 import {shoulders} from './person.js'
@@ -58,8 +58,8 @@ export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=nu
  const c=cos(yaw),s=sin(yaw),q=a.dog,seed=a.phase
  const ahead=.369+.117*cos(time*.914+seed),side=.693+.093*sin(time*.667+seed)
  const yawDog=yaw+.046*cos(time*.667+seed)
- const size=rigs[q.index].size*q.s
- let candidate=null,best=-Infinity
+ const size=rigs[q.index].size*q.s,dx=cos(yawDog),dz=sin(yawDog)
+ let candidate=null,best=-1
  for(let j=0;j<12;j++){
   const [u,v]=j===0?[ahead,side]:j===1?[ahead+.207,side*.797]:j===2?[.689,.401]:j===3?[.792,.22]:
    j===4?[.889,.051]:j===5?[.729,-.256]:j===6?[.352,-.543]:j===7?[.108,-.683]:
@@ -68,9 +68,9 @@ export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=nu
   const y=upperPavement(g,{x,z})
   if(abs(y-Y)>.152||g.inside(x,z)||g.occupied(x,z,.182*size))continue
   let clearance=1
-  for(const h of [-.308*size,.383*size]){
-   const t=x+c*h,w=z+s*h
-   if(g.inside(t,w)||g.occupied(t,w,.14*size)||abs(upperPavement(g,{x:t,z:w})-y)>.146){clearance=-1;break}
+  for(const h of [-.31*size,.372*size]){
+   const t=x+dx*h,w=z+dz*h
+   if(g.inside(t,w)||g.occupied(t,w,.157*size)||abs(upperPavement(g,{x:t,z:w})-y)>.146){clearance=-1;break}
    if((px-t)**2+(pz-w)**2<.308)clearance=0
    if(neighbors)for(let k of neighbors){
     if(k.a!==a&&abs(t-k.x)<1.4&&abs(w-k.z)<1.4){
@@ -99,21 +99,25 @@ export function followLead(g,a,X,Y,Z,goal,time,motion,distance){
  const a0=atan2(dz,dx),dyaw=atan2(sin(goal.yaw-p.yaw),cos(goal.yaw-p.yaw))
  const yaw=p.yaw+clamp(dyaw*(1-Math.exp(-dt*23)),-dt*6,dt*6),c=cos(yaw),s=sin(yaw)
  let choice
- for(const d of [0,.58,-.58,1.14,-1.14,1.55,-1.55,2.15,-2.15,3.14]){
-  const x=p.x+cos(a0+d)*step,z=p.z+sin(a0+d)*step
-  if(g.inside(x,z)||g.occupied(x,z,.174*size))continue
-  const y=upperPavement(g,{x,z})
-  if(abs(y-Y)>.151)continue
-  let safe=true
-  for(const h of [-.31*size,.387*size]){
-   const w=x+c*h,t=z+s*h
-   if(g.inside(w,t)||g.occupied(w,t,.14*size)||abs(upperPavement(g,{x:w,z:t})-y)>.143){safe=false;break}
+ // A full step can be too long at an arcade post. Score a shortened
+ // step and standing still too, so a resting dog needn't oscillate
+ // between two points when a path around the post is too narrow.
+ search:for(const fraction of [1,.49,0]){
+  searchStep:for(const d of fraction?[0,.52,-.52,.97,-.97,1.38,-1.38,1.87,-1.87,2.39,-2.39,pi]:[0]){
+   const x=p.x+cos(a0+d)*step*fraction,z=p.z+sin(a0+d)*step*fraction
+   const gap=hypot(X-x,Z-z)
+   const score=abs(d)+(1-fraction)*1.753+max(0,.49-gap)*16+max(0,.425-gap)*84+max(0,gap-1.08)*27
+   if(choice&&choice.score<=score)continue
+   if(g.inside(x,z)||g.occupied(x,z,.174*size))continue
+   const y=upperPavement(g,{x,z})
+   if(abs(y-Y)>.151)continue
+   for(const h of [-.31*size,.372*size]){
+    const w=x+c*h,t=z+s*h
+    if(g.inside(w,t)||g.occupied(w,t,.157*size)||abs(upperPavement(g,{x:w,z:t})-y)>.143)continue searchStep
+   }
+   choice={x,y,z,yaw,score}
+   if(score===0)break search
   }
-  if(!safe)continue
-  const gap=hypot(X-x,Z-z)
-  const score=abs(d)+max(0,.497-gap)*17+max(0,gap-1.11)*10
-  if(!choice||score<choice.score)choice={x,y,z,yaw,score}
-  if(score===0)break
  }
  const b=choice||p
  const walk=hypot(b.x-p.x,b.z-p.z)
