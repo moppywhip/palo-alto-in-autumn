@@ -101,10 +101,13 @@ export class Follow{
   this.interior=this.fresh||rest?+packed:approach(this.interior,+packed,11.6,dt)
   const inset=smooth(0,1,this.interior)
   const narrow=mix(cover,1,inset)
-  const base=rest?3.136:mix(mix(ride?4.485:3.791,ride?3.175:2.802,cover),2.802,inset)+min(.325,this.speed*.051)
-  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),rest?2.51:mix(3.317,2.56,narrow),5.036)
-  const slide=mix(ride?.289:.364,.184,narrow)
-  const pivot=rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
+  const table=!!rest?.table
+  // At a table, keep the guest and the place setting together. Read
+  // the approach side from the chair so opposing seats get the same shot.
+  const base=table?1.464:rest?3.136:mix(mix(ride?4.485:3.791,ride?3.175:2.802,cover),2.802,inset)+min(.325,this.speed*.051)
+  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
+  const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)
+  const pivot=table?1.014+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
@@ -115,7 +118,20 @@ export class Follow{
    const room=a=>globalThis.cameraLimit(p.x,anchor,p.z,
      cos(a)*dir-sin(a)*slide,dy,sin(a)*dir+cos(a)*slide)
    let best=room(p.center)
-   if(best>=0){
+   if(table){
+    const portrait=1.997*p.side
+    rest.orbit=portrait
+    // An adjacent column or lamp can block a particular place setting.
+    // Prefer the near side and keep this initial direction when dragging.
+    if(room(p.center+portrait)<.88){
+     let maxReach=-1
+     for(let t of [1.997,1.64,1.317,2.39,1.052,-1.93,-1.312,2.75,0]){
+      const reach=room(p.center+p.side*t)
+      if(reach>maxReach){maxReach=reach;rest.orbit=p.side*t}
+      if(reach>.951)break
+     }
+    }
+   }else if(best>=0){
     rest.orbit=0
     if(best<.622)for(let t of [.588,-.588,1.044,-1.044,1.367,-1.367,1.731,-1.731,2.13,-2.13,2.471,-2.471]){
      const reach=room(p.center+t)
@@ -263,7 +279,8 @@ export class Follow{
   pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
         head:rest?.57*sin(head):clamp(head,-.83,.83)*.433*this.motion,pitch:p.b},
-       rest?{foot:0,raise:rest.raise,side:rest.side}:null)
+       rest?{foot:0,raise:rest.raise,side:rest.side,table:rest.table,base:rest.base,
+        distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)
   c.joints.set(old?this.cache:now,start+Stride)

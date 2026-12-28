@@ -3,6 +3,7 @@ import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
 import {nearBench} from './benches.js'
+import {Service,nearbyTable} from './dining.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
@@ -12,7 +13,7 @@ import {clamp,cos,sin,min,max,hypot,abs,pi} from './palette.js'
 export class Walker{
  constructor(world){
   this.world=world;this.g=world.nav
-  this.planner=new Paths(this.g)
+  this.planner=new Paths(this.g);this.service=new Service()
   this.p={x:0,z:0,a:0,b:0,y:0,cut:null,fov:62}
   this.trail=null;this.guiding=false;this.bike=false;this.steady=false
   this.t=0;this.dist=0;this.traveled=0;this.step=0;this.lookWait=0;this.speed=0
@@ -55,7 +56,8 @@ export class Walker{
   return 1
  }
  get auditorium(){return auditorium(this.p.x,this.p.z)}
- get bench(){return this.seat?.site?this.seat:nearBench(this.world,this.p)}
+ get table(){return this.seat?(this.seat.table?this.seat:null):nearbyTable(this.p)}
+ get bench(){return this.seat?.site&&!this.seat.table?this.seat:nearBench(this.world,this.p)}
  stand(){
   if(!this.seat)return
   this.seat=null
@@ -65,9 +67,9 @@ export class Walker{
   if(this.seat){this.stand();return false}
   let seat=filmSeat(this.p.x,this.p.z)
   if(!seat){
-   const q=this.bench
+   const q=this.table||this.bench
    if(!q)return false
-   seat={...q,a:q.center,b:-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
+   seat=q.table?this.service.sit(q,this.p.fov):{...q,a:q.center,b:-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
    this.bike=false
   }
   // Stay in the aisle or on the pavement. Don't route through a solid
@@ -79,9 +81,10 @@ export class Walker{
  aim(da,db){
   if(this.seat){
    let v=this.seat
-   const limit=v.site?(this.follow.enabled?pi:1.493):1.12
+   if(v.table&&(da||db))v.focus=null
+   const limit=v.site?((v.table?v.orbiting:this.follow.enabled)?pi:1.493):1.12
    v.a=v.center+clamp(delta(v.a-v.center+da),-limit,limit)
-   v.b=clamp(v.b+db,-1.08,1.34)
+   v.b=clamp(v.b+db,v.table?-1.49:-1.08,1.34)
    return
   }
   const p=this.p
@@ -96,10 +99,12 @@ export class Walker{
   const oldX=p.x,oldZ=p.z
   this.arrival=null;this.footfall=false;this.notice=''
   if(x||z)this.stand()
+  this.service.advance(dt,p,this.seat)
   if(this.seat){
    const v=this.seat
-   if(v.site)v.fov=p.fov
-   this.follow.solve(dt,!!v.site&&this.follow.enabled&&!photo)
+   if(v.table)this.service.camera(v,dt,photo,p.fov)
+   else if(v.site)v.fov=p.fov
+   this.follow.solve(dt,!!v.site&&(v.table?v.orbiting:this.follow.enabled)&&!photo)
    if(!v.site){
     Object.assign(this.follow.camera,v)
     if(photo)this.follow.camera.fov=p.fov
@@ -166,5 +171,5 @@ export class Walker{
  }
  get place(){return this.g.here(this.p)}
  get district(){return district(this.p.x,this.p.z)}
- get shot(){return closest(this.p,true)}
+ get shot(){return this.seat?.table?places.find(p=>p.id===this.seat.site):closest(this.p,true)}
 }

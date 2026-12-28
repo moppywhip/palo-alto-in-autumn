@@ -1,6 +1,7 @@
 // The platforms sit on the street side of the gutter. The continuous
 // pedestrian strip between their plant pots and the two dining rooms
 // runs right past the entrances on the original sidewalk.
+import {villageLocal} from './villagePlan.js'
 import {Frame} from './mesh.js'
 import {pi,rng} from './palette.js'
 export const decks=[
@@ -10,6 +11,13 @@ export const decks=[
 // A 75 cm routing cell can land entirely within the line of chair backs
 // or planters. Return through the nearest gap in the row by the trees.
 export function deckExit(x,z){
+ // Wildseed's two lines of chairs leave a continuous aisle under the
+ // oak. Rejoin the larger grid at its gate by the corner of the arcade.
+ if(x>-356.875&&x< -341.75&&z>729.25&&z<743.125){
+  const [u,v]=villageLocal(x,z)
+  if(u>170.31&&u<181.42&&v>83.266&&v<89.313)
+   return {name:'wildseed-garden',grid:[-356.875,729.25,121,111,31*121+26]}
+ }
  if(x< -6.803||x> -3.91||z> -88.686||z< -113.44)return null
  if(z< -103.303)return {name:'412deck',grid:[-8.735,-114.12,43,96,46*43+7]}
  if(z> -102.96)return {name:'420deck',grid:[-8.735,-103.52,43,126,59*43+6]}

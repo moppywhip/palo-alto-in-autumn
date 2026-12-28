@@ -138,6 +138,7 @@ struct Hud {
   label(title,r,f,c);
  }
  void eyebrow(NSString* s,Rect r,C c,int alignment=-1){label(s.uppercaseString,r,bold(10.5),c,alignment,1.68);}
+ #include "DiningHud.hh"
  void walkHud(){
   if(game.hide||city.seated)return;
   double pad=w>1000?30:21,head=pad+19;
@@ -174,8 +175,8 @@ struct Hud {
   }else roundButton(X,head,lamp,A::light,@"Change the light   T");
   double y=h-pad-21;
   bool trail=city.goal>=0;
-  bool movie=city.auditorium&&!trail,bench=city.bench&&!trail;
-  NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):bench?@"Take a seat":@"Walk to Paly";
+  bool movie=city.auditorium&&!trail,table=city.restaurant&&!trail,bench=(city.bench||table)&&!trail;
+  NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?@"Sit down and order":bench?@"Take a seat":@"Walk to Paly";
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];
    msg=city.guiding?[NSString stringWithFormat:@"%@    %@",destination,meters(city.left)]:[NSString stringWithFormat:@"Resume to %@",destination];
@@ -185,7 +186,7 @@ struct Hud {
   Rect guide=box(pad,y-21.5,ww,43);
   glass(guide,22,true,over(guide));
   hit(guide,(bench||movie)?A::seat:A::guide,0,(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
-  icon(movie?@"film":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
+  icon(movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
   label(msg,box(pad+42,y-17,ww-46,34),f,dark,-1);
   key((bench||movie)?@"Q":@"G",nx(guide)-(trail?55:26),y,true);
   if(trail){
@@ -638,10 +639,10 @@ struct Hud {
   else if(game.page==P::about)credits();
   else if(game.page==P::photo)printPage();
   else{
-   if(game.camera)cameraHud();else walkHud();
+   if(game.camera)cameraHud();else if(city.atTable())dinner();else walkHud();
    if(!game.hide&&now<game.toastUntil&&game.toastText.length){
     double width=length(game.toastText,bold(13.2))+38;
-    Rect b=box(mx(screen)-width*.5,city.seated?h-73:game.camera?92:101,width,37.5);
+    Rect b=box(mx(screen)-width*.5,city.atTable()?h-128:city.seated?h-73:game.camera?92:101,width,37.5);
     glass(b,19);label(game.toastText,b,bold(13.2),cream);
    }
    if(game.diagnostics&&!game.hide){

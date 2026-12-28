@@ -54,7 +54,7 @@ The following textures are dedicated to the public domain under
 The remaining botanical maps, ground patterns, architectural details, signs
 and models use geometry and painting code in the source. The interior
 illustrations in `shops.webp` were made with ImageGen. The outdoor ambience
-in `trees.mp3` and the [trailer’s original score](https://moppywhip.github.io/palo-alto-in-autumn/) were made with Sound. The trailer mixes the score with that outdoor recording and the footsteps, railway and bicycle sounds produced by `mac/Audio.hh`. Business names and marks identify the
+in `trees.mp3`, the dining room loop in `restaurant.aif` and the [trailer’s original score](https://moppywhip.github.io/palo-alto-in-autumn/) were made with Sound. The trailer mixes the score with that outdoor recording and the footsteps, railway and bicycle sounds produced by `mac/Audio.hh`. Business names and marks identify the
 places depicted. This project has no affiliation with those businesses,
 the City, Stanford, the school or the school district.
 

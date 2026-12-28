@@ -3,6 +3,7 @@
 import {village,arcadeGrade,villageWalls,villagePolygon} from './villagePlan.js'
 import {Frame,edge} from './mesh.js'
 import {swing} from './doors.js'
+import {wildseed} from './wildPlan.js'
 import {gotts,screenLine,bend,join,flank,face,middle,leftLimit} from './villageRoadsidePlan.js'
 
 export const showFloor=arcadeGrade+.012
@@ -272,7 +273,7 @@ export const paperSource={
   ['consult',-2.919,-19.965,1.124,.59],['consult',1.707,-19.945,1.184,.587]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts]
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts,wildseed]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

@@ -1,5 +1,6 @@
 #pragma once
 #include "Support.hh"
+#include "Plates.hh"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 // Each print and metadata file are independent. Clearing a journal item moves
 // just that print to the Trash. The journal never contacts an online service.
@@ -51,9 +52,10 @@ struct Journal {
  }
  NSDictionary* metadata(City& c,NSString* time){
   NSString* where=c.subject>=0?c.places[c.subject][@"name"]:c.where;
+  if(c.dishInFrame)where=[NSString stringWithFormat:@"%@ · %@",mealName(c.restaurant,c.dish).name,diningRoom(c.restaurant)];
   NSString* name=[NSString stringWithFormat:@"Palo Alto %.0f.jpg",NSDate.date.timeIntervalSince1970*1000];
   return @{@"name":name,@"id":@(c.subject),@"title":where,@"time":time,@"date":NSDate.date,
-           @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.p.a),@"b":@(c.p.b),@"fov":@(c.p.fov)};
+           @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.lens().a),@"b":@(c.lens().b),@"fov":@(c.lens().fov)};
  }
  bool add(NSDictionary* entry){
   NSString* name=entry[@"name"];

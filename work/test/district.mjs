@@ -18,11 +18,11 @@ function neighborhood(area,ids){
   expected.set(id,area)
  }
 }
-neighborhood('Downtown Palo Alto','theatre plaza ramona university varsity bells webster methodist')
+neighborhood('Downtown Palo Alto','theatre plaza ramona university varsity bells webster methodist local271')
 neighborhood('University South','park garage inn')
 neighborhood('Professorville','prof lincoln')
 neighborhood('Paly','paly stadium')
-neighborhood('Town & Country','village greenrow cardvault')
+neighborhood('Town & Country','village greenrow cardvault wildseed')
 neighborhood('El Palo Alto Park','alma')
 neighborhood('Downtown North','eyerly')
 neighborhood('San Francisquito Creek','creek willow')

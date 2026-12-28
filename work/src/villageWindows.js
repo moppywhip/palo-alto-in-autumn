@@ -165,6 +165,7 @@ function display(f,v,a,b,l){
 function shop(b,v,l){
  const {q,w,trim,entry:t,scene,unit}=v
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
+ if(scene==='wild')return arrangeGoods(f,v,l)
  if(scene==='gotts'){
   roadsideFront(b,l)
   return arrangeGoods(f,v,l)
@@ -232,7 +233,17 @@ function shop(b,v,l){
 }
 export function villageWindows(world,insert){
  for(let v of units){
-  // Both returns of suite 65 are drawn and furnished as one room.
+  // Each corner restaurant uses one room across both elevations.
+  if(v.scene==='wild'){
+   if(v.run===14)continue
+   const p=v.q.sub(0,-7.8)
+   insert(p.x,p.z,shop,v,25)
+   for(let i=0;i<4;i++)for(let z of [-5.83,-13.694]){
+    let [x,,Z]=v.q.p(3.651*i-5.106,0,z)
+    world.light.add(x,Z,4.771,.437)
+   }
+   continue
+  }
   if(v.scene==='gotts'){
    if(v.run===5)continue
    insert(v.q.x,v.q.z,shop,v,25)

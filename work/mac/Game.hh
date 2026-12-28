@@ -8,13 +8,13 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
 struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
- {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'}};
+ {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'}};
 static NSString* mapKey(int i){
  if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
  if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];
@@ -35,7 +35,7 @@ struct Game {
  bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
  int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
  int zoomLevel=1;
- bool directory=false;
+ bool directory=false,foodMenu=false;
  NSString* search=@"";
  int landmark=8,pageSize=9;
  float wheelTravel=0;
@@ -111,7 +111,10 @@ struct Game {
  }
  void cameraMode(bool value){
   camera=value;lessonUntil=0;lockRequested=false;renderer.history=false;
-  if(value)zoomLevel=1;
+  if(value){
+   zoomLevel=city.atTable()&&city.served?2:1;
+   if(city.atTable()){foodMenu=false;city.plate();}
+  }
   refresh=true;
  }
  // The directory is a second map layer. Its stops come after the fixed
@@ -192,7 +195,8 @@ struct Game {
     else if(menu())panel(P::street);
     else if(locked||lockRequested)lockRequested=false;
     else if(camera)cameraMode(false);
-    else if(city.seated){city.sit();renderer.history=false;}
+    else if(city.atTable()&&foodMenu)foodMenu=false;
+    else if(city.seated){city.sit();foodMenu=false;renderer.history=false;}
     else if(hide)hide=false;
     else panel(P::guide);
     break;
@@ -201,13 +205,28 @@ struct Game {
    case A::options:panel(page==P::guide||page==P::about?P::street:P::guide);break;
    case A::credits:panel(P::about);break;
    case A::guide:walk(city.goal>=0?city.goal:8);break;
+   case A::foodMenu:
+    if(!menu()&&city.atTable()&&(!city.dish||city.served)){
+     if(camera)cameraMode(false);
+     foodMenu=!foodMenu;lockRequested=false;toastUntil=0;hide=false;
+    }
+    break;
+   case A::orderMeal:
+    if(!menu()&&city.atTable()&&foodMenu&&city.order(tag)){
+     foodMenu=false;toastUntil=0;releaseKeys();renderer.history=false;
+    }
+    break;
    case A::seat:
-    if(!menu()&&(city.seated||city.auditorium||city.bench)){
+    if(!menu()&&(city.seated||city.auditorium||city.bench||city.restaurant)){
      bike=false;
      if(camera)cameraMode(false);
      releaseKeys();renderer.history=false;
-     if(city.sit())notice(city.bench?@"E to change view     ·     Q or walk to stand up":@"Q or walk to stand up",2.91);
-     else toastUntil=0;
+     foodMenu=false;toastUntil=0;
+     if(city.sit()){
+      if(city.atTable()){
+       lockRequested=false;hide=false;foodMenu=!city.dish;
+      }else notice(city.bench?@"E to change view     ·     Q or walk to stand up":@"Q or walk to stand up",2.91);
+     }
     }
     break;
    case A::cancel:city.stop();notice(@"Free walk");break;
@@ -219,6 +238,10 @@ struct Game {
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
    case A::perspective:
     if(!menu()){
+     if(city.atTable()){
+      if(camera)cameraMode(false);
+      city.tableView();foodMenu=false;renderer.history=false;break;
+     }
      if(city.seated&&!city.bench)city.sit();else if(camera)cameraMode(false);else third=!third;
      renderer.history=false;
      notice(third?@"Third person":@"First person",1.376);
@@ -303,8 +326,10 @@ struct Game {
   };
   one(controller.buttonMenu.isPressed,Action::map);
   one(controller.buttonB.isPressed,Action::back);
-  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:(city.seated||city.auditorium||city.bench)?Action::seat:Action::guide);
-  one(controller.buttonX.isPressed,page==Page::map?Action::route:Action::bike);
+  bool dining=!menu()&&city.atTable();
+  bool pick=dining&&foodMenu;
+  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:pick?Action::orderMeal:(city.seated||city.auditorium||city.bench||city.restaurant)?Action::seat:Action::guide,1);
+  one(controller.buttonX.isPressed,page==Page::map?Action::route:pick?Action::orderMeal:dining?Action::foodMenu:Action::bike,2);
   one(controller.buttonY.isPressed,Action::camera);
   one(controller.rightThumbstickButton.isPressed,Action::perspective);
   one(controller.rightTrigger.isPressed,Action::shutter);
@@ -331,9 +356,12 @@ struct Game {
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;
   bool sitting=city.seated,bench=city.bench;
-  int room=city.auditorium;
+  int room=city.auditorium,venue=city.restaurant;
+  bool served=city.served;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
-  if(room!=city.auditorium||bench!=city.bench)refresh=true;
+  if(room!=city.auditorium||bench!=city.bench||venue!=city.restaurant||served!=city.served)refresh=true;
+  if(city.served&&!served)audio.serve();
+  if(!city.atTable())foodMenu=false;
   if(sitting!=city.seated){refresh=true;renderer.history=false;toastUntil=0;}
   if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.targets[city.arrival][@"name"]],4.4);
   if(city.notice.length)notice(city.notice);

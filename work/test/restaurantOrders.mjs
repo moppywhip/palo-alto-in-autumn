@@ -1,0 +1,182 @@
+// Cross-check the playable seats against the two dining rooms, real
+// navigation and each food model. No GPU or local save state required.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {Walker} from '../src/walker.js'
+import {Stride,transform} from '../src/pose.js'
+import {places} from '../src/places.js'
+import {diningSeats,serve,mealKeys,nearbyTable,diningGain} from '../src/dining.js'
+import {mealMesh} from '../src/meals.js'
+import {unionGuests} from '../src/union271.js'
+import {wildGuests} from '../src/wildTables.js'
+import {villagePos} from '../src/villagePlan.js'
+
+const world=new World(JSON.parse(readFileSync('geo/world.json')),null),nav=world.nav
+const w=new Walker(world),{p,service,follow}=w
+follow.enabled=true
+const index=id=>places.findIndex(q=>q.id===id)
+const dt=1/60
+let frames=0,images=0
+const step=(n=1,forward=0,photo=false)=>{
+ for(let i=0;i<n;i++){w.stepFrame(dt,0,forward,false,1,photo);frames++}
+}
+const guests=[]
+unionGuests(chair=>guests.push(chair),()=>{})
+wildGuests((f,x,z)=>guests.push(f.sub(x,z)))
+const view=()=>{
+ const rows=[]
+ serve({count:0,push:(...a)=>rows.push(a)},p.x,p.z,service)
+ return rows
+}
+for(const site of ['local271','wildseed']){
+ const i=index(site)
+ assert(i>=0)
+ w.go(i)
+ step(60)
+ assert.equal(w.shot?.id,site)
+ assert(!w.table&&follow.active)
+ // Walk in a straight line from the map pin at normal walking speed.
+ let start=0,stop=0
+ for(let j=1;j<360;j++){
+  step(1,1)
+  if(!start&&w.table)start=j
+  if(start&&!w.table){stop=j;break}
+ }
+ assert(start&&stop-start>=33,site+' table prompt flashed by too fast')
+}
+// The doorway, arcade, garden and adjacent shops have different sound
+// levels. Sample a full crossing in 15 mm increments, including both walls.
+for(const [length,route] of [
+ [28,d=>[134.43,-4-d]],
+ [33,d=>villagePos(163+d,78.409)],
+ [36,d=>villagePos(175.966,60+d)]
+]){
+ let last=0,peak=0
+ for(let d=0;d<length;d+=.015){
+  const [x,z]=route(d),level=diningGain({x,z})
+  assert(level>=0&&level<=1)
+  assert(Math.abs(level-last)<.031,'Abrupt change of dining ambience')
+  last=level;peak=Math.max(peak,level)
+ }
+ assert(last===0&&peak===1)
+}
+const byId=new Set()
+for(const q of diningSeats){
+ const {table,site,venue}=q,{id,plate,approach:[x,z]}=table
+ assert(!byId.has(id));byId.add(id)
+ assert(!guests.some(k=>Math.hypot(q.x-k.x,q.z-k.z)<.44),'Two diners on '+id)
+ assert(!nav.occupied(x,z,.269)&&!nav.inside(x,z),id+' blocked stand-up')
+ assert.equal(nearbyTable({x,z,below:true}),null)
+ w.go({x,z,a:0,b:0})
+ step(7)
+ assert.equal(w.table?.table.id,id)
+ assert.equal(w.seat==null,true)
+ assert(!service.order(null,1))
+ assert(w.sit())
+ step(2)
+ let v=w.seat
+ assert(!follow.active&&v.table===table)
+ const level=diningGain(v)
+ if(id==='oak'||id==='sun')assert(level>=.29&&level<=.51)
+ else assert(level>=.9&&level<=1,id+' room volume '+level)
+ assert.equal(w.shot?.id,site)
+ assert(Math.abs(q.base-w.height)<.015)
+ const dx=plate.x-q.x,dz=plate.z-q.z
+ assert(Math.hypot(dx,dz)>.35&&Math.hypot(dx,dz)<.52)
+ assert(Math.abs(dx*q.v-dz*q.u)<1e-8&&dx*q.u+dz*q.v>.35)
+ assert(plate.y-q.base>.73&&plate.y-q.base<.8)
+ assert(!service.order(v,0)&&!service.order(v,3))
+ for(const choice of [1,2]){
+  const key=150+(venue-1)*2+choice-1
+  assert(service.order(v,choice))
+  assert(!service.order(v,choice===1?2:1))
+  let prev=null,lastY=Infinity
+  for(let j=0;j<130;j++){
+   step()
+   const rows=view()
+   const setting=rows.filter(a=>a[0]===153+venue)
+   assert(setting.some(a=>Math.hypot(a[1]-plate.x,a[2]-plate.y,a[3]-plate.z)<.00005))
+   const ordered=rows.filter(a=>a[0]<=153)
+   assert.equal(ordered.length,j<69?0:1)
+   if(ordered.length){
+    const [k,X,Y,Z,angle]=ordered[0]
+    assert.equal(k,key)
+    assert(Y>=plate.y&&Y<=lastY+.0002)
+    if(prev)assert(Math.hypot(X-prev[0],Y-prev[1],Z-prev[2])<.021)
+    lastY=Y;prev=[X,Y,Z,angle]
+   }
+  }
+  assert(service.served(v))
+  assert.deepEqual(prev,[plate.x,plate.y,plate.z,plate.a])
+  const cam=follow.camera
+  assert(cam.fov>=30&&cam.fov<=42)
+  assert(Math.abs(cam.a-q.center)<1e-5)
+  assert(service.framed(v,cam))
+  // Check both sides of the plate and the top of a raised serving tray.
+  const radius=[.156,.151,.145,.16][key-150]
+  const top=key===153?.101:.016
+  for(const d of [-radius,radius]){
+   const pitch=Math.atan2(plate.y+top-cam.y,Math.hypot(dx,dz)+d)
+   assert(Math.abs(cam.b-pitch)<cam.fov*Math.PI/360,id+' rim cropped at '+key)
+  }
+  images++
+  w.aim(.79,.51)
+  step(3)
+  assert(Math.abs(cam.a-q.center)>.21)
+  assert(!service.framed(v,cam))
+  service.frameDish(v);step(34)
+  assert(Math.abs(cam.a-q.center)<1e-5)
+  const previous=globalThis.cameraLimit
+  globalThis.cameraLimit=()=>1
+  v.orbiting=true;v.b=-.131;step(8)
+  assert(follow.active&&!service.framed(v,cam))
+  assert(Math.abs(cam.a-q.center)>1.78,'Third-person picture hides the plate')
+  const crowd=world.life.crowd
+  for(let t=0;t<40;t++){
+   crowd.used=0
+   follow.emit({count:0,stream:[],crowd,push(){}},t*.28)
+   assert.equal(crowd.used,2*Stride)
+   assert(crowd.joints.subarray(0,crowd.used).every(Number.isFinite))
+   for(let j of [0,1]){
+    const wrist=[0,.843,.194*(2*j-1)]
+    const hand=transform(crowd.joints,6*j+8,wrist)
+    const cuff=transform(crowd.joints,6*j+7,wrist)
+    assert(Math.hypot(...hand.map((n,k)=>n-cuff[k]))<.002,'Detached wrist')
+    const tip=transform(crowd.joints,6*j+8,[0,.681,wrist[2]])
+    assert(Math.abs(tip[2])>.174&&tip[1]>plate.y-q.base,'Fingers inside plate')
+   }
+  }
+  globalThis.cameraLimit=previous
+  step(5,0,true);assert(!follow.active)
+  v.orbiting=false
+  w.stand();step(4)
+  assert(follow.active&&Math.hypot(p.x-x,p.z-z)<.001)
+  assert(view().some(a=>a[0]===key))
+  assert(w.sit()&&service.served(w.seat))
+  v=w.seat;step(42)
+ }
+ step(1,1)
+ assert(!w.seat&&follow.active)
+ assert.equal(w.guide(index('paly')),1,'No guided exit '+id)
+ w.go(index('theatre'));step()
+ assert(!service.bill&&!view().length&&diningGain(p)===0)
+}
+assert.equal(byId.size,10)
+let faces=0
+for(const key of mealKeys)for(let l=0;l<=2;l++){
+ const b=mealMesh(key,l)
+ assert(b.vi>0&&b.ii>0&&b.ii%3===0)
+ let base=1,highest=0
+ for(let i=0;i<b.vi;i++){
+  const k=i*5
+  for(let j=0;j<5;j++)assert(Number.isFinite(b.v[k+j]))
+  assert(Math.abs(b.v[k])<.263&&Math.abs(b.v[k+2])<.182)
+  base=Math.min(base,b.v[k+1])
+  highest=Math.max(highest,b.v[k+1])
+ }
+ assert(Math.abs(base)<.001&&highest<.20&&highest>.05,key+' meal height')
+ assert(b.i.subarray(0,b.ii).every(v=>v<b.vi))
+ faces+=b.ii/3
+}
+console.log({seats:byId.size,images,frames,faces})

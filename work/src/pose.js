@@ -187,6 +187,14 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  // utensil moves from the dish to the mouth and the palm follows.
  const cycleFood=meal?fract(foodClock(time,phase)):0
  const bite=meal?smooth(.203,.394,cycleFood)*(1-smooth(.496,.713,cycleFood)):0
+ if(support?.table){
+  // A seated guest looks down at the place setting, then briefly up
+  // into the room. Keep the pose independent of the orbiting camera.
+  const glance=smooth(.58,.99,cos(.776*time+phase))
+  nod=-.347+.297*glance+.013*sin(time*2.73)
+  tilt=-.19+.081*glance+.012*s
+  hturn+=.244*glance*support.side
+ }
  if(meal){
   const talking=smooth(.736,.812,cycleFood)*(1-smooth(.915,1,cycleFood))
   tilt=-.184-.141*bite+.044*talking+.01*s
@@ -436,7 +444,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
    wristZ=d*(.153+.061*lift+.008*sin(phase+time))
    hand=1.537+.068*cos(phase+time)+.756*lift
-   if(player||support?.bench){
+   if(support?.table){
+    // Leave the fingers just short of the knife and fork. The round
+    // marble tops and the maple ones differ in both height and reach.
+    const plate=support.table.plate
+    wristX=support.distance-.232+.009*s*d
+    wristY=plate.y-support.base+.044+.004*sin(time*1.54+phase+d)
+    wristZ=d*(.223+.004*sin(phase+time))
+    hand=1.477+.024*s
+    pronation=d*1.25
+   }else if(player||support?.bench){
     // Match the hands to the two different leg angles. At the end of
     // a phrase a gesturing hand comes gently back down onto its thigh.
     const [x,y,z]=point(out,k,.084,.593+d*.016,.089*d)
@@ -469,7 +486,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
   if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(.318-.391*lift),pronation)
+  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }

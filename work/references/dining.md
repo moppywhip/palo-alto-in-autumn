@@ -1,0 +1,24 @@
+# A table for lunch
+
+The Mac game has five selectable chairs at Local Union 271 and five at Wildseed. From the map, choose **Q** for Local Union or **Z** for Wildseed. Press **Space** to go to the door, or **Return** to walk there. Enter and press **Q** when the seat prompt appears.
+
+The menus are small selections for the game. Availability, timing, portions and garnishes vary in the real restaurants. All orders and photos stay on the Mac. Nothing in the ordering interaction contacts a restaurant or charges the player.
+
+## Local Union 271
+
+The [City’s historic building report](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/agendas-minutes/historic-resources-board/2024/hrb-4.11-271-university.pdf#page=22) and the elevation survey set the front, roof and skylights. The [restaurant’s photographs](https://www.localunion271.com/) and [views from the dining room](https://www.restaurantji.com/ca/palo-alto/local-union-271-/photos/) informed the wood-framed back bar, hanging copper mugs, mirrors, living wall, chandeliers, plaster corbels and arched opening into the kitchen. The patio, dining area and long bar are drawn to the building. Individual chair positions and the kitchen behind the opening are interpretations.
+
+* The [food menu](https://www.localunion271.com/palo-alto-local-union-271-food-menu) describes the 271 burger with beef, Gruyère, greens, aioli and bread-and-butter pickles. The game pairs it with crisp potatoes.
+* The brunch plate draws on the [berry French toast photograph](https://www.localunion271.com/). It uses griddled brioche, strawberries, blueberries, powdered sugar and a small cup of syrup. It represents a brunch variation.
+
+## Wildseed
+
+The [design studio’s photographs](https://www.thisisroy.com/projects/wildseed), [design coverage](https://rddmag.com/design/3960-a-vegan-restaurant-designed-to-feel-restorative-inside-and-out) and [Palo Alto dining photos](https://www.restaurantji.com/ca/palo-alto/wildseed-/photos/) informed the timber ceiling, plantings, striped upholstery, mural, table settings and pizza stand.
+
+The [Palo Alto menu](https://www.wildseedsf.com/palo-alto-menus/) was used for both selections. The bao enclose crisp maitake, cucumber and sesame slaw under a folded steamed bun. The Green Forest pizza has an uneven blistered edge around the mushroom and broccolini filling, finished with arugula, lemon and coconut parmesan.
+
+## Model and tests
+
+All four dishes are original 3D meshes. The table layout supplies the chair, eye height, plate position and clear spot to stand up. The serving animation uses the open side of the table. The camera can follow the plate, turn to the room or switch to a third-person view with **E**. A photo focused on a served dish records its name in the journal without adding text to the image.
+
+Run `node test/restaurantOrders.mjs` in the work directory to check the two entrances, ten chairs, all twenty combinations of dish and seat, and the tableware models at three viewing distances. The Mac self-test also enters both restaurants, orders by keyboard and mouse, stands, returns, switches view, and checks the saved pictures.

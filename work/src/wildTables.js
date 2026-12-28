@@ -1,0 +1,117 @@
+// Wildseed, Suite 110. Position settings and seats off the actual pedestal
+// centres. Village x increases from the teal doors towards the floral mural.
+import {pi} from './palette.js'
+import {village,arcadeGrade} from './villagePlan.js'
+
+export const oakFloor=arcadeGrade+.012
+export const stepIn=b=>village(b,oakFloor)
+export const twoTops=[],stools=[]
+const add=(kind,x,z,r,sides,chairs,turn=0)=>{
+ const n=sides[0].length
+ const w=kind==='windows'?1.394:kind==='garden'?n*.728-.013:n===1?.803:1.541
+ const table={kind,x,z,w,d:.869,y:.754,a:turn,seats:[]}
+ for(let [i,row]of sides.entries())for(let [j,k]of row.entries()){
+  const dir=i?-1:1,u=(j-(n-1)/2)*w/n
+  table.seats.push({u,v:-dir*r,a:i*pi,k,style:chairs[i]})
+ }
+ twoTops.push(table)
+}
+// The white chairs along the blue bench alternate between shared and single tops.
+const oak=['banquette','ash']
+for(let [x,left,right]of [
+ [174.941,[22,32],[35,28]],
+ [176.334,[0],[0]],
+ [177.511,[-29],[30]],
+ [178.881,[34,0],[21,23]],
+ [180.424,[0],['shibori']],
+ [181.708,[25],[35]],
+ [183.143,[26,28],[-27,22]],
+ [184.638,[0],[0]],
+ [186.034,[-30,-24],[23,0]],
+ [187.458,[0],[0]]
+])add('hall',x,76.103,.675,[left,right],oak)
+// On the other side of the rattan screen the tables are circular and
+// the chairs gilded wire. Two small tables face the arcade windows.
+function roundTop(kind,x,z,diameter,r,group){
+ const t={kind,x,z,d:diameter,w:diameter,a:0,y:.754,seats:[],round:true}
+ for(const [i,k]of group.entries()){
+  const a=group.length===2?i*pi:(i+.5)*pi/2
+  t.seats.push({u:r*Math.sin(a),v:-r*Math.cos(a),a,k,style:'wire'})
+ }
+ twoTops.push(t)
+}
+for(const [x,ks]of [
+ [174.827,[27,21,31,0]], [177.036,[0,0,0,0]], [179.204,[33,22,0,25]],
+ [181.442,[31,21,0,28]], [183.642,[-23,-34,0,0]], [185.829,[29,32,28,33]]
+])roundTop('lounge',x,73.701,1.223,.811,ks)
+roundTop('lounge',187.717,73.865,1.057,.676,[0,'teal'])
+roundTop('arcade',170.939,69.148,.842,.636,[0,31])
+roundTop('arcade',170.933,71.794,.837,.644,[0,0])
+for(let [x,near,far]of [
+ [173.513,[-31,24],[25,28]],
+ [176.231,[0,'poppies'],[0,0]],
+ [178.856,[0,-22],[34,23]],
+ [181.568,[35,0],[31,27]],
+ [184.286,[0,0],[0,0]],
+ [187.149,[32,21],[-25,34]]
+])add('windows',x,79.437,.681,[near,far],['navy','navy'],-pi/2)
+
+// The west end of the stone terrace opens to the station-side walk.
+// The double benches break at the heaters and the end of the arcade.
+for(let [x,left,right]of [
+ [172.899,[31,32],[24,0]],
+ [174.497,[0,0],['oak',0]],
+ [176.147,[-29,0],[0,31]],
+ [177.751,[0,28],[25,32]],
+ [178.919,[21],[-29]],
+ [180.579,[0],[0]]
+])add('garden',x,84.424,.666,[left,right],['cedar','cane'])
+for(let [x,left,right]of [
+ [171.852,[0,'sun'],[0,0]],
+ [173.343,[34,25],[27,24]],
+ [174.853,[0,0],[30,33]],
+ [176.363,[0,0],[0,0]],
+ [177.873,[31,29],[-23,25]],
+ [179.383,[35,0],[0,26]],
+ [180.516,[-27],[31]]
+])add('garden',x,87.911,.662,[left,right],['cane','cedar'])
+for(const [i,k]of [0,33,-25,0,23,0,0,-29,30,24].entries())
+ stools.push({x:175.894+.807*i,z:70.694,a:pi,k:Math.abs(k),style:'oak'})
+for(const [i,k]of [0,27].entries())stools.push({x:174.389,z:69.236+i*.768,a:-pi/2,k,style:'oak'})
+for(const [i,k]of [21,27,0,0,22,0].entries())
+ stools.push({x:172.404,z:67.911+i*.724,a:pi/2,k,style:'brass'})
+
+export function wildLayout(b,top,seat){
+ const inside=stepIn(b),patio=village(b,arcadeGrade)
+ for(const t of twoTops){
+  const f=(t.kind==='garden'||t.kind==='arcade'?patio:inside).sub(t.x,t.z,t.a)
+  top?.(f,t)
+  for(const s of t.seats)seat?.(f.sub(s.u,s.v,s.a),s,t)
+ }
+ for(const s of stools)seat?.(inside.sub(s.x,s.z,s.a),s)
+}
+export const distance=.462
+export function wildTables(b){
+ const list=[]
+ wildLayout(b,null,(chair,{k},t)=>{
+  if(typeof k!=='string')return
+  const plate=chair.sub(0,distance,pi,t.y)
+  const p=k==='teal'?chair.sub(-.995,.084):k==='poppies'?chair.sub(.868,-.092):chair.sub(0,-.829)
+  list.push({id:k,chair,plate,approach:[p.x,p.z],top:.465})
+ })
+ return list
+}
+export function wildGuests(at){
+ wildLayout(null,null,(seat,{k},table)=>{
+  if(!k||typeof k!=='number')return
+  const q=table?seat:seat.sub(0,0,0,.295)
+  at(q,0,0,pi/2,!table?5:k<0?0:15,Math.abs(k),.984)
+ })
+ const f=stepIn(null)
+ // Host, two bartenders and the staff at the pass through to the kitchen.
+ at(f,172.914,74.643,2.389,2,44,.986)
+ at(f,177.867,68.748,1.643,4,47,.991)
+ at(f,181.774,68.675,1.173,3,46,.97)
+ at(f,184.748,68.318,.947,2,45)
+ at(f,186.914,67.929,1.826,4,47,.975)
+}

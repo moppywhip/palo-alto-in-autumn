@@ -11,7 +11,7 @@ const boards={
  bagel:['#1f4552',white,'#eed592','BAGELS','Plain|Everything|Sesame|Poppy seed','SPREADS','Plain|Scallion|Herb|Lox','SANDWICHES','Egg & cheese|Smoked salmon|Whitefish|Tuna salad'],
  huhu:['#205340',chalk,warm,'CLASSICS','Orange chicken|Beef & broccoli|Mapo tofu|Eggplant','RICE & NOODLES','Fried rice|Chow mein|Steamed rice|Brown rice','SMALL BITES','Cucumbers|Egg rolls|Wontons|Broccoli'],
  taco:['#97281b',chalk,warm,'TACOS','Carnitas|Asada|Pollo|Vegetariano','BURRITOS','Bean & cheese|California|Pollo asado|Guacamole','SIDES','Chips & salsa|Rice|Beans|Quesadilla'],
- wild:['#3f4635',white,'#eaba81','AT THE TABLE','Hummus|Flatbread|Seasonal soup|Chopped salad','BOWLS','Roasted greens|Harvest|Curry|Quinoa','BOTTLED','Sparkling water|Kombucha|Juice|Cold brew'],
+
  bread:['#363734',white,'#d6b488','BREAD','Levain|Baguette|Country loaf|Whole wheat','PASTRY','Croissant|Kouign amann|Morning bun|Pain au chocolat','COFFEE','Drip|Espresso|Iced coffee|Latte'],
  penny:['#eee1c4',dark,'#a23427','SCOOPS','Single|Double|Triple|Flight','FAVORITES','Vanilla|Chocolate|Strawberry|Coffee','TOPPINGS','Hot fudge|Marshmallow|Caramel|Nuts'],
  juice:['#635780',white,'#d9f051','SMOOTHIES','Strawberry|Banana|Mango|Peach','JUICE','Orange|Carrot|Apple|Greens','EXTRAS','Chia|Peanut butter|Protein|Granola'],
@@ -52,4 +52,3 @@ export function menu(v,i){
   }
  })
 }
-

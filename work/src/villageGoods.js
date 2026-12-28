@@ -11,6 +11,7 @@ import {lagreeStock} from './villageLagree.js'
 import {chaseStock} from './villageBank.js'
 import {kohlerStock} from './villageBath.js'
 import {surStock} from './villageKitchen.js'
+import {wildRoom} from './wildseed.js'
 import {roadsideRoom} from './villageRoadside.js'
 import {paperStock} from './villagePaper.js'
 import {frameStock} from './villageFrames.js'
@@ -28,7 +29,7 @@ const paper=0xf3eee4,copper=0xbc8750,chalk=0xfff4d8,bronze=0x584a3d,silver=0xa7a
  iron=0x34312e,brass=0xcb9e4e,sage=0x658c77,crimson=0xbe3628,butter=0xdca366,navy=0x223441
 const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0xe3d4c0,0xa95949,0xc58d7b]
 export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
-const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','bagel','penny','swiss','wild','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
+const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','bagel','penny','swiss','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
 export function pendant(q,x,z,h,r,c,l){
  q.pole(x,z,h,2.744-h,.008,bronze,M.METAL,.009,5)
@@ -252,6 +253,7 @@ export function arrangeGoods(f,v,l){
  if(s==='kitchen')return surStock(f,l)
  if(s==='gift')return paperStock(f,l)
  if(s==='gotts')return roadsideRoom(f.b,l)
+ if(s==='wild')return wildRoom(f.b,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
@@ -310,8 +312,8 @@ export function arrangeGoods(f,v,l){
     chair(wp,l,walnut)
    }else glints(wp,s,min(1.631,a),l,r)
   }else if(eat){
-   if(['peet','howie','douce','wild','tapas','oren','horse','sushi','penny'].includes(s)){
-    if(x>-w/2+1.069&&x<w/2-1.069)bistro(wp,l,s==='peet'?walnut:v.trim,s==='peet'||s==='wild',r()<.583)
+   if(['peet','howie','douce','tapas','oren','horse','sushi','penny'].includes(s)){
+    if(x>-w/2+1.069&&x<w/2-1.069)bistro(wp,l,s==='peet'?walnut:v.trim,s==='peet',r()<.583)
    }else if(i%2===0)pots(wp,0,0,r,l,1.219,0,0)
    else{
     counter(wp,a*.754,.962,.603,walnut,walnut,M.PLANK,0)

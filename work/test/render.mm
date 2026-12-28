@@ -62,6 +62,17 @@ int main(int argc,char** argv){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
    }else if(!strcmp(opt,"-sit")){if(!city.sit())throw std::runtime_error("No available seat here");r.invalidate();}
+   else if(!strcmp(opt,"-order")){
+    if(!city.order(value()))throw std::runtime_error("Select a table and dish first");
+    for(int k=0;k<135;k++)city.tick(1.f/60);
+    r.invalidate();
+   }
+   else if(!strcmp(opt,"-detail")){
+    city.p.fov=number();float yaw=number(),pitch=number();
+    city.tick(1.f/60,0,0,yaw,pitch,8);
+    r.invalidate();
+   }
+   else if(!strcmp(opt,"-tableView")){city.tableView();r.invalidate();}
    else if(!strcmp(opt,"-walk")){city.guide(8);pace=1;}
    else if(!strcmp(opt,"-move"))pace=2;
    else if(!strcmp(opt,"-stop")){pace=0;city.stop();}

@@ -26,7 +26,8 @@ struct MovingReflections {
   vector<Item> nearby;
   const bool high=f.film.w>2.5f;
   for(auto& a:city.traffic){
-   if(a.kind!=2&&a.kind!=4&&a.kind!=5)continue;
+   if(a.kind!=2&&a.kind!=4&&a.kind!=5&&a.kind!=8)continue;
+   if(a.kind==8&&hypotf(f.eyeTime.x-a.x,f.eyeTime.z-a.z)>3.41f)continue;
    float d=hypotf(f.eyeTime.x-a.x,f.eyeTime.z-a.z);
    if(d>(a.kind==5?(high?29:18):a.kind==4?46:(high?34:22)))continue;
    if(a.kind==5&&fabsf(a.data[0])>.5f&&a.data[1]<.29f)continue;

@@ -4,6 +4,7 @@ import {shrubModel,gardenModels} from '../src/understory.js'
 import {carTrim} from '../src/motors.js'
 import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {diningGain} from '../src/dining.js'
 import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
 import {sprout,plant} from '../src/forest.js'
@@ -59,13 +60,27 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   go(idx){walker.go(idx)},guide(idx){return walker.guide(idx)},
   route(){return JSON.stringify(walker.trail?.line||[])},
   stop(){walker.stop()},sit(){return walker.sit()},
+  order(item){return walker.service.order(walker.seat,item)},
+  plate(){walker.service.frameDish(walker.seat)},
+  tableView(){
+   const s=walker.seat
+   if(!s?.table)return
+   if(s.orbiting&&walker.service.served(s)){
+    walker.service.frameDish(s)
+   }else{
+    s.orbiting=!s.orbiting;s.a=s.center;s.b=s.orbiting?-.131:-.12;s.focus=null
+    s.view=59
+   }
+   walker.follow.reset()
+  },
   view(x,z,a,b,lower){walker.go({x,z,a,b,lower})},
   tick(dt,x,z,da,db,flags,pace,fov){
    walker.follow.enabled=!!(flags&16)
    walker.bike=!!(flags&1);walker.steady=!!(flags&2);walker.p.fov=fov
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
    const p=walker.p,T=walker.trail,L=walker.shot,q=walker.follow.camera
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench]
+   const meal=walker.service,v=walker.seat,active=meal.placed(v)
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench,walker.table?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q)]
   }
  }
  return obj

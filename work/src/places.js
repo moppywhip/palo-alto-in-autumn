@@ -29,7 +29,9 @@ export const places=[
  stop('inn','The Cowper Inn','Cowper Inn','705 and 711 Cowper Street',519.802,312.951,.332,.264,527.642,316.079,4.049,44,'Find the tower between the redwoods. The brick path beside the sign leads to the guest court.'),
  stop('greenrow','GreenRow','GreenRow','Town & Country · Suite 10',-407.48,590.993,-.89,-.041,-405.861,589.12,1.619,23,'Go inside for the fabric wall. Turn right along the walk for The UPS Store, Antoine’s and Rowan, or left for Poké House.'),
  stop('cardvault','CardVault','CardVault','Town & Country · Suite 125',-297.947,684.576,2.157,-.052,-303.407,692.801,1.575,27,'Look through the round vault into the lounge. Cross the drive for Briggs & Riley and Framebridge.'),
- stop('eyerly','Fred Eyerly Tower Well Park','Tower Well Park','201 Alma Street',-160,-406.15,.031,.448,-135,-402.294,9.431,47,'Follow the granite path to the two benches. Look for the iron hand wheel and the water tower behind it.')
+ stop('eyerly','Fred Eyerly Tower Well Park','Tower Well Park','201 Alma Street',-160,-406.15,.031,.448,-135,-402.294,9.431,47,'Follow the granite path to the two benches. Look for the iron hand wheel and the water tower behind it.'),
+ stop('local271','Local Union 271','Local Union 271','271 University Avenue',134.93,-9.225,-1.571,.013,134.93,-12.423,2.242,14,'Walk into the dining room and keep left. Press Q at an open table to sit down and order.'),
+ stop('wildseed','Wildseed','Wildseed','Town & Country · Suite 110',-350.6887,725.6587,.586,-.032,-348.16,727.336,1.828,19,'Walk through the teal doors. Look for a seat by the blue banquette or out on the patio. Press Q to sit.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

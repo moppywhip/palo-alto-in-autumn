@@ -6,7 +6,7 @@
 // Prepare the sound bed, filtered noise effects, and eight short dry-leaf
 // recordings on launch. A step never has to fetch an asset from disk.
 struct Audio {
- AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil;
+ AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil,*china=nil,*dining=nil;
  AVAudioPlayer *steps[12]={},*rustle[8]={};
  double lastLeaf=-1;
  unsigned light=0,heavy=0;
@@ -18,7 +18,7 @@ struct Audio {
   constexpr uint32_t rate=24000;
   std::mt19937 random(49291+type*117+seed*3);
   std::uniform_real_distribution<float> noise(-1,1);
-  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:3.5f;
+  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:type==7?.57f:3.5f;
   uint32_t n=rate*duration;
   NSMutableData *d=[NSMutableData dataWithLength:44+n*2];
   uint8_t* b=(uint8_t*)d.mutableBytes;
@@ -62,6 +62,17 @@ struct Audio {
               +.127f*sinf(15749.f*age)+.068f*sinf(19517.f*age);
     s=ring*expf(-age*8.72f)*sat(age*442.f)+.37f*(N-low)*expf(-age*111.f);
    }
+   if(type==7){
+    // Ceramic foot on the table, then the shorter ring of the cutlery.
+    s=.464f*(mid+low)*expf(-92.f*t)+.286f*sinf(1069.f*t)*expf(-72.f*t);
+    for(float start:{0.f,.0423f,.0581f}){
+     float u=t-start;
+     if(u<0)continue;
+     float tap=start==0?.283f:.143f;
+     float ring=.61f*sinf(9527.f*u)+.321f*sinf(17437.f*u)+.26f*sinf(24584.f*u);
+     s+=tap*sat(u*1356.f)*expf(-18.4f*u)*(ring+.841f*N*expf(-261.f*u));
+    }
+   }
    s*=sat(t*910.f)*sat((duration-t)*660.f);
    dst[i]=(int16_t)std::clamp(s*32244.f,-32767.f,32767.f);
   }
@@ -80,25 +91,30 @@ struct Audio {
   if(silent)return;
   bed=player([NSData dataWithContentsOfFile:path(folder,@"trees.mp3")],true);
   water=player(effect(2),true);road=player(effect(3),true);wheels=player(effect(4),true);rail=player(effect(5),true);
-  shutter=player(effect(1));
+  shutter=player(effect(1));china=player(effect(7));
+  dining=player([NSData dataWithContentsOfFile:path(folder,@"restaurant.aif")],true);
   crossing=player(effect(6),true);
   for(int i=0;i<12;i++)steps[i]=player(effect(0,i));
   for(int i=0;i<8;i++)rustle[i]=player([NSData dataWithContentsOfFile:path(folder,[NSString stringWithFormat:@"leaf%d.aif",i])]);
   ready=true;
  }
  void reset(){
-  for(auto a:{bed,water,road,wheels,rail,crossing})[a setVolume:0 fadeDuration:.128];
+  for(auto a:{bed,water,road,wheels,rail,crossing,dining})[a setVolume:0 fadeDuration:.128];
   if(paused||muted){
    for(auto a:rustle)[a stop];
    for(auto a:steps)[a stop];
-   [shutter stop];
+   [shutter stop];[china stop];
   }
   lastUpdate=-1;
  }
  ~Audio(){
-  for(auto a:{bed,water,road,wheels,rail,crossing,shutter})[a stop];
+  for(auto a:{bed,water,road,wheels,rail,crossing,shutter,china,dining})[a stop];
   for(auto a:steps)[a stop];
   for(auto a:rustle)[a stop];
+ }
+ void serve(){
+  if(silent||muted||paused||!ready)return;
+  china.volume=volume*.433f;china.currentTime=0;[china play];
  }
  void click(){
   if(silent||muted||paused)return;
@@ -149,6 +165,9 @@ struct Audio {
    heavy=std::max(sat(1-fabsf(x+304)/41),sat(1-fabsf(x-819)/33))*(1-.58f*bank);
    sub*=.168f;
   }
+  float room=city.diningGain;
+  set(dining,.402f*room);
+  spill*=1-.873f*room;
   set(bed,(.681f-.204f*center)*(1-.716f*sub));
   set(water,.169f*sq(sat(1-d/20)));
   set(road,.047f*center+.097f*heavy+.062f*sub);

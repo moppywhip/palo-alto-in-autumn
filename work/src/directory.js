@@ -16,7 +16,7 @@ const emerson=(room,no,x,z,a=0)=>stop(room,no+' Emerson Street',x,z,a)
 const labels={
  'POKÉ HOUSE':'Poké House','Antoine’s':'Antoine’s Cookie Shop',FRAMEBRIDGE:'Framebridge',
  CARDVAULT:'CardVault','BRIGGS & RILEY':'Briggs & Riley','BOOKS INC.':'Books Inc.',
- 'GOTT’S':'Gott’s Roadside','PAPER SOURCE':'Paper Source',KOHLER:'Kohler Signature Store',CHASE:'Chase Bank',COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
+ WILDSEED:'Wildseed','GOTT’S':'Gott’s Roadside','PAPER SOURCE':'Paper Source',KOHLER:'Kohler Signature Store',CHASE:'Chase Bank',COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
 }
 export const walkIns=[
  university('MacArthur Park',27,-293.105,-65.411,N),
@@ -87,7 +87,7 @@ export const walkIns=[
  ...suites.map(s=>{
   // Avoid the arcade posts behind the third-person camera.
   const [side,reach]=({
-   'GOTT’S':[0,2.726],'PAPER SOURCE':[0,2.021],KOHLER:[.192,2.249],'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
+   WILDSEED:[0,3.032],'GOTT’S':[0,2.726],'PAPER SOURCE':[0,2.021],KOHLER:[.192,2.249],'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
    'Antoine’s':[0,1.679],'BRIGGS & RILEY':[0,1.679]
   })[s.name]||[0,2.249]
   const f=suiteFront(null,s).sub(s.offset+side,reach)

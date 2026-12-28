@@ -16,6 +16,9 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
 | Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
+| Sit down at Local Union 271 or Wildseed | Q at a table, Q or movement to stand |
+| Order from the menu | 1, 2 or click a dish. Return opens the menu again |
+| Take a photo at the table | E for a view from the aisle, C to frame the dish, Space to save |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
 | Switch between landmarks and walk-in destinations | Tab on the map |
@@ -50,6 +53,10 @@ Cross University and walk into **ROOH** at 473. Take the aisle beside the bar fo
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
+
+For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Walk straight in past the host stand. When you see a seat prompt, press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
+
+Try **E** once the food arrives for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.
 
 To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
@@ -91,6 +98,8 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | N | GreenRow, Town & Country Village, suite 10 |
 | K | CardVault, Town & Country Village, suite 125 |
 | Y | Fred Eyerly Tower Well Park, 201 Alma Street |
+| Q | Local Union 271, 271 University Avenue |
+| Z | Wildseed, Town & Country Village |
 
 For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow. Facing the store, turn left for Poké House or right for The UPS Store, Antoine’s and Rowan. To reach the next arcade open **M**, choose **K** and press **Return**. Walk through the round vault to find the lounge. The other side of the drive has Briggs & Riley and Framebridge. Press **E** to examine the display cases up close.
 
@@ -142,6 +151,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
+* [Dining at Local Union 271 and Wildseed](work/references/dining.md) covers both interiors, menu references, the four dishes and the camera.
 * [Fred Eyerly Tower Well Park](work/references/well.md) describes the taper of the water tower on Alma, the valve display and the park exhibits.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
 * [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.

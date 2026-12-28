@@ -1,0 +1,129 @@
+// Table coordinates belong to the room builders. A guest's standing
+// position remains free in the aisle while the seated camera leans in.
+import {unionTables} from './unionTables.js'
+import {wildTables} from './wildTables.js'
+import {villageLocal} from './villagePlan.js'
+import {atan2,sin,cos,pi,smooth,mix,hypot,abs,min,clamp} from './palette.js'
+const seats=(list,venue,landmark)=>list.map(t=>{
+ const {x,z,y:base,a}=t.chair,center=a+pi*.5,u=cos(center),v=sin(center)
+ const raise=t.top-.465,y=base+1.236+raise
+ const side=(t.approach[1]-z)*u-(t.approach[0]-x)*v<0?1:-1
+ return {site:landmark,venue,table:t,x,y,z,u,v,base,center,side,raise}
+})
+export const diningSeats=seats(unionTables(null),1,'local271').concat(seats(wildTables(null),2,'wildseed'))
+export function nearbyTable(p){
+ if(p.cut||p.terrace||p.lift||p.below)return null
+ let found=null,best=1.18**2
+ for(const seat of diningSeats){
+  const [x,z]=seat.table.approach
+  const dx=p.x-x,dz=p.z-z
+  // The middle of the University Avenue aisle runs parallel to
+  // several tables. Leave time to read the prompt on a normal walk.
+  const union=seat.venue===1
+  if(abs(dx)>(union?1.53:1.18)||abs(dz)>1.18)continue
+  const d=dx*dx*(union?.589:1)+dz*dz
+  if(d>=best||hypot(p.x-seat.x,p.z-seat.z)>(union?2.584:2.176))continue
+  best=d;found=seat
+ }
+ return found
+}
+// The plate is an independent actor. Keeping the ticket on the table
+// after standing also lets the player take a picture from the aisle.
+export const mealKeys=[150,151,152,153,154,155]
+const plateAt=1.16,readyAt=1.97
+const heights=[.032,.023,.029,.125]
+function target(v,item){
+ const {x,y,z}=v.table.plate
+ const d=hypot(x-v.x,z-v.z)
+ return atan2(y+heights[item]-v.y,d)
+}
+function focus(v,item,seconds){
+ v.orbiting=false
+ v.focus={from:v.a,down:v.b,fov:v.view,until:seconds,t:0,item}
+}
+// Blend through the open doors. The arcade and garden tables share
+// some of the dining-room sound while retaining the outside ambience.
+export function diningGain(p){
+ const {x,z}=p
+ if(x>130.9&&x<138.9&&z> -29.4&&z< -8.1){
+  const doors=smooth(-8.1,-14.62,z)*smooth(-29.4,-28.2,z)
+  return doors*smooth(3.97,3.126,abs(x-134.93))
+ }
+ if(x> -364&&x< -310&&z>703&&z<759){
+  const [u,v]=villageLocal(x,z)
+  if(u<167||u>190||v<64.32||v>91.01)return 0
+  const indoor=smooth(167,174.4,u)*smooth(64.32,65.21,v)*smooth(190,189.23,u)*smooth(81.18,79.88,v)
+  const garden=.47*smooth(168.51,172.66,u)*smooth(182.46,179.82,u)*smooth(78.831,82.762,v)*smooth(91,88.214,v)
+  return Math.max(indoor,garden)
+ }
+ return 0
+}
+export class Service{
+ constructor(){this.bill=null}
+ sit(q,fov){
+  const v={...q,a:q.center,b:-.132,view:clamp(fov,56,72),fov,orbiting:false}
+  if(this.served(v))focus(v,this.bill.item,.62)
+  return v
+ }
+ placed(v){return !!(v?.table&&v.table===this.bill?.table)}
+ served(v){return this.placed(v)&&this.bill.t>=readyAt}
+ framed(v,camera){
+  if(!this.served(v)||v.orbiting)return false
+  const half=camera.fov*pi/360
+  const pitch=target(v,this.bill.item),yaw=v.center-camera.a
+  // Project the centre of the plate onto the camera's right and up axes.
+  const y=sin(pitch),z=cos(pitch)*cos(yaw)
+  const h=(sin(camera.b)*y+cos(camera.b)*z)*Math.tan(half)
+  return abs(cos(pitch)*sin(yaw))<h*1.41&&abs(cos(camera.b)*y-sin(camera.b)*z)<h*.96
+ }
+ order(v,choice){
+  if(!v?.table||choice!==1&&choice!==2)return false
+  if(this.placed(v)&&this.bill.t<readyAt)return false
+  const item=(v.venue-1)*2+choice-1
+  this.bill={table:v.table,choice,item,t:0}
+  focus(v,-1,.47)
+  return true
+ }
+ frameDish(v){
+  if(this.served(v))focus(v,this.bill.item,.52)
+ }
+ advance(dt,p,v){
+  const b=this.bill
+  if(!b)return
+  const t=b.table.plate
+  if(abs(p.x-t.x)>18||abs(p.z-t.z)>18){this.bill=null;return}
+  const before=b.t
+  b.t=min(readyAt,b.t+dt)
+  if(this.placed(v)&&before<.916&&b.t>=.916&&!v.orbiting)focus(v,b.item,.933)
+ }
+ camera(v,dt,photo,fov){
+  const s=v.focus
+  if(s){
+   const t=smooth(0,s.until,s.t+=dt)
+   v.a=mix(s.from,v.center,t)
+   v.b=mix(s.down,s.item<0?-.192:target(v,s.item),t)
+   v.view=mix(s.fov,s.item<0?56:s.item===2?34:38,t)
+   if(t===1)v.focus=null
+  }
+  v.fov=photo?fov:v.orbiting?clamp(fov*.701,39,48):v.view
+ }
+}
+export function serve(scene,px,pz,service){
+ const b=service?.bill
+ for(const q of diningSeats){
+  const f=q.table.plate
+  if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
+  const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
+  push(153+q.venue,[f.x,f.y,f.z],f.a)
+  if(q.table!==b?.table||b.t<plateAt)continue
+  // Slide in from the open side and lower the base onto the table.
+  const t=smooth(plateAt,readyAt,b.t),u=1-t
+  const lift=.139*u+.033*sin(pi*t)
+  const guestSide=q.side
+  const pos=f.p(-guestSide*.358*u,lift,.044*u)
+  const a=f.a+guestSide*.158*u
+  const prev=b.last??[...pos,a]
+  scene.push(150+b.item,...pos,a,0xffffff,1,8,1,0,0,0,...prev)
+  b.last=[...pos,a]
+ }
+}

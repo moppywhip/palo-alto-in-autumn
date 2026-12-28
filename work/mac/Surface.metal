@@ -175,3 +175,111 @@ inline void cedarSiding(float3 p,thread float3& base,thread float3& n){
  n=normalize(n+tangent*(.591f*grain+sign(gap)*.179f*bevel*show)
                 +float3(0,relief-.287f*show*ledge,0));
 }
+
+// Sub-centimetre materials for table service. Work in plate space, fading
+// out the fine crumb, sugar crystals and cloth fibres below pixel scale.
+inline void tableSurface(float2 uv,int m,thread float3& pigment,thread float3& n){
+ float2 q=uv*1000.f;
+ float footprint=max(length(dfdx(q)),length(dfdy(q)));
+ float small=1.f-smoothstep(.52f,2.5f,footprint);
+ float crisp=1.f-smoothstep(.21f,.991f,footprint);
+ float a=noise(q*.067f);
+ float2 bend=float2(noise(q*.13f),noise(q.yx*.119f+34.2f))-.5f;
+ float2 p=q+bend*1.78f;
+ float s=noise(p*.271f);
+ float v=(noise(p*.968f)-.5f)*small;
+ float r=(hash(floor(p*2.4f))-.5f)*crisp;
+ float fill=.6f*a+.4f*s;
+ float strength=.032f;
+ if(m==130||m==131||m==135||m==138){
+  bool soft=m==130;
+  float c=(a-.51f)*.42f+(s-.5f)*.356f+.447f*v+.215f*r;
+  float pores=smoothstep(.152f,.401f,v+.5f*r+.12f*s)*small;
+  float scorch=smoothstep(.608f,.853f,fill+.237f*v+.115f*r);
+  float weight=soft?.38f:m==131?.993f:m==138?1.174f:1.236f;
+  pigment*=1.f+weight*(c*float3(.735f,1.183f,1.262f)-pores*.248f-scorch*float3(.406f,.593f,.473f));
+  if(soft)pigment+=float3(.097f,.072f,.014f)*saturate(n.y)*(.53f+.46f*a);
+  if(m==138){
+   float sugar=smoothstep(.195f,.469f,r+.34f*v+.093f*s+.249f*a-.158f);
+   pigment=mix(pigment,float3(.992f,.962f,.901f),sugar*smoothstep(.21f,.79f,n.y));
+  }
+  strength=soft?.092f:m==135?.469f:.309f;
+ }else if(m==137){
+  float2 weave=sin(q*float2(7.6f,9.47f));
+  pigment*=1.f+(weave.x+weave.y)*.052f*small+.176f*r+.108f*v;
+  strength=.11f;
+ }else if(m==134){
+  float freckles=smoothstep(.3f,.45f,v+.344f*r);
+  pigment*=1.f-.163f*freckles+.037f*r+.022f*(a-.5f);
+  strength=.015f;
+ }else{
+  pigment*=1.f+.136f*(fill-.5f)+.139f*v+.083f*r;
+  strength=m==132?.101f:.176f;
+ }
+ float3 grain=float3(v+r*.632f,bend.x*.603f,bend.y*.731f-r);
+ n=normalize(n+strength*(grain-n*dot(grain,n)));
+ pigment=clamp(pigment,.001f,1.096f);
+}
+
+
+// A slab sawn lengthwise. Use metres throughout so the winding pores
+// run continuously around the edge. Fade tiny grooves past the aisle.
+inline void walnutSurface(float3 p,thread float3 &base,thread float3 &n){
+ float2 wood=p.xz;
+ if(p.x< -300.f&&p.z>700.f){
+  // In the Village, the short window tables turn ninety degrees
+  // across the aisle from the banquette.
+  float2 d=wood-float2(-447.73f,567.12f);
+  wood=float2(.83315947f*d.x+.55303282f*d.y,.83315947f*d.y-.55303282f*d.x);
+  if(wood.y>78.6f)wood=wood.yx;
+ }
+ float2 q=wood+float2(.54f,.17f)*p.y;
+ float px=max(.00002f,length(fwidth(q)));
+ float warp=2.18f*noise(q*float2(1.82f,4.96f))+.391f*noise(q*float2(5.72f,29.7f));
+ float2 grain=float2(q.x*5.1f,q.y*96.f+warp);
+ float wave=noise(grain)-.5f;
+ float ring=grain.y*.347f+noise(grain*.31f)*.187f;
+ float bands=1.f-smoothstep(.014f,.154f+px*12.f,abs(fract(ring)-.5f));
+ float curl=noise(grain*float2(1.3f,2.91f))-.5f;
+ float pores=noise(grain*float2(13,8.4f))-.5f;
+ float detail=1.f-smoothstep(.00028f,.0036f,px);
+ float shade=(.151f*wave+.116f*curl-.129f*bands+.032f)*(1.f-smoothstep(.005f,.021f,px));
+ shade+=detail*(.152f*pores-.14f*smoothstep(.31f,.44f,-pores));
+ base*=1.f+float3(.895f,1.125f,1.31f)*shade;
+ float3 dn=float3(.013f*pores,0,.028f*curl+.015f*wave);
+ n=normalize(n+(dn-dot(n,dn)*n)*detail);
+}
+// Broad limewashed headers and lightly tooled mortar. Paint softens the
+// edge of every course but the low relief still catches the skylights.
+inline void paintedBrick(float3 p,thread float3 &base,thread float3 &n){
+ float3 side=float3(n.z,0,-n.x);
+ float2 q=float2(dot(side,p),p.y);
+ float fw=max(.0001f,length(fwidth(q)));
+ float detail=1.f-smoothstep(.004f,.03f,fw);
+ float grain=noise(q*94.f)-.5f,chip=noise(q*232.f)-.5f;
+ float2 u=(q+.003f*grain+.002f*chip)/float2(.215f,.077f);
+ u.x+=.5f*floor(u.y);
+ float2 e=fract(u+.0001f)-.5f;
+ float2 d=(.5f-abs(e))*float2(.215f,.077f);
+ float2 edge=1.f-smoothstep(float2(.0007f),float2(.0061f+fw*.43f),d);
+ float bed=max(edge.x,edge.y);
+ float2 lip=edge*(1.f-edge)*sign(e);
+ base*=1.f+.052f*(hash(floor(u))-.5f)+.034f*(noise(q*4.f)-.5f)+detail*(grain*.096f+chip*.049f-.145f*bed);
+ n=normalize(n+detail*(side*(lip.x*.639f+chip*.117f)+float3(0,lip.y*.803f+.147f*grain,0)));
+}
+
+
+inline void subwayTile(float3 p,thread float3 &base,thread float3 &n){
+ float3 axis=float3(n.z,0,-n.x);
+ float2 q=float2(dot(p,axis)+.033f,p.y-.016f)/float2(.224f,.091f);
+ float2 fw=fwidth(q);
+ q.x+=.5f*floor(q.y);
+ float2 cell=fract(q)-.5f;
+ float2 edge=.5f-abs(cell);
+ float2 d=1.f-smoothstep(float2(.0003f),float2(.013f,.031f)+fw*.58f,edge);
+ float2 roll=1.f-smoothstep(float2(.001f),float2(.056f,.143f)+fw*.58f,edge);
+ float fade=1.f-smoothstep(.06f,.47f,max(fw.x,fw.y));
+ float2 bevel=(roll-d)*sign(cell)*fade;
+ n=normalize(n+.239f*(axis*bevel.x+float3(0,bevel.y,0)));
+ base*=1.f+fade*(.083f*(hash(floor(q))-.5f)-.238f*max(d.x,d.y));
+}

@@ -40,7 +40,7 @@ const ends=[
  [1.97,-4.938],[.262,.1],[.12,1.86],
  [3.288,.824],[.795,1.046],[1.22,2.334],[2.319,3.321],[3.47,.1],[.07,3.412],
  [3.052,3.25],[3.194,.022],[.04,3.17],
- [.96,3.683],[3.75,3.747],[3.581,2.997],[3.23,.467],[.33,2.918],[.24,2.245],[2.934,.448]
+ [.96,3.683],[3.75,-4.222],[-6.144,2.997],[3.23,.467],[.33,2.918],[.24,2.245],[2.934,.448]
 ]
 // Blend between the open street camera and the low ceiling of the gallery.
 // Use the same beam offsets and overhangs as the built roof. Leave the far
@@ -59,7 +59,7 @@ export function underEaves(x,z){
  return 1-smooth(0,3.55,gap)
 }
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
-const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
+const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[13,15],[14,0],[14,1],[17,1]]
 // One continuous clay apron turns across both sides of Gott's.
 const plainLimits=(k,L)=>k===5?[ends[k][0],endPaper-L]:k===6?[62.65-gotts.hi,ends[k][1]]:ends[k]
 const gap=(id,i)=>id===5&&i>11||id===6&&i<7||clearPosts.some(([k,j])=>k===id&&i===j)
@@ -133,7 +133,7 @@ function covered(b,k,l){
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
- for(let x of [-left,L+right])rake(q,x,s,y,s-S,y+H)
+ for(let x of [-left,L+right])if(k!==13&&k!==14||k===13&&x<0||k===14&&x>L*.5)rake(q,x,s,y,s-S,y+H)
  q.box(u,h,d,w,.299,.259,beam,M.PLANK)
  q.box(u,h+.127,d+.068,w,.083,.357,tint(beam,.79),M.PLANK)
  q.box(u,h-.077,d,w,.11,.198,beam,M.PLANK)
@@ -250,17 +250,20 @@ function mainRoof(b,k,l){
  if(k===6)return marketHall(b,l)
  const q=village(b),p=villageWalls[k],v=villagePolygon(p)
  const H=[0,3.221,3.311,3.241,3.628,3.382,4.693][k]
- b.poly([k===2?villagePolygon([...p.slice(0,2),...screenLine,...p.slice(4)]):v],H,0xa9947e,M.ROOF)
+ const cap=k===2?[...p.slice(0,2),...screenLine,...p.slice(4)]
+  :k===4?[...p.slice(0,2),171.56,64.314,189.972,64.314,189.972,80.54,...p.slice(4)]:null
+ b.poly([cap?villagePolygon(cap):v],H,0xa9947e,M.ROOF)
  for(let i=0;i<p.length/2;i++){
   const e=edge(p,i),f=q.sub(e.cx,e.cz,e.a)
   const storefront=[null,[0],[0,1,2,6,7,8],[0],[0,1,9],[0,1,4,5],[]][k].includes(i)
   // Whole window bays, transoms and recessed doors occupy these edges.
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
-   let last=0
-   const start=k===2&&i===1?gotts.hi-62.65:0
-   const end=k===2&&i===0?endPaper:e.w
+   const start=k===2&&i===1?gotts.hi-62.65:k===4&&i===1?18.44:0
+   const end=k===2&&i===0?endPaper:k===4&&i===0?47.11:e.w
+   let last=k===4?start:0
    for(const {a,b} of [...onWall(k,i),{a:end,b:end}]){
+    if(a>end+.0001)continue
     if(a-last>.0001)f.front((last+a-e.w)/2,(H+.132)*.5,-3.975,a-last,H-.132,0x75604f,M.PLANK)
     last=b
    }
@@ -317,7 +320,11 @@ function mainRoof(b,k,l){
   const c=0x76573e
   clerestory(q,174.24,224.59,20.816,34.043,3.425,5.715,l,32)
   ridge(q,173.91,225.131,20.183,34.683,5.711,7.577,l)
-  clerestory(q,174.161,227.9,64.443,76.983,3.386,5.711,l,32)
+  // The lower beams turn inward over Suite 110. Keep the clerestory
+  // skirt above the exposed sloping rafters inside that room.
+  clerestory(q,174.161,227.9,64.443,76.983,4.118,5.711,l,32)
+  q.box(201.039,3.741,67.317,53.711,.824,5.688,0x806451,M.PLANK,15)
+  q.box(208.866,3.747,73.526,37.997,.824,6.88,0x806451,M.PLANK,15)
   ridge(q,173.845,228.69,63.847,77.61,5.684,7.561,l)
   const half=14.91,zc=48.616,ry=3.144,rb=5.741
   upperStore(q,l)

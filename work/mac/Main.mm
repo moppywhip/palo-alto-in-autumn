@@ -119,6 +119,13 @@ static NSString* appName=@"Palo Alto in Autumn";
   }
   if(!(code==53||code==46||code==38||code==31||code==44||code==27||code==24||code==3||code==32))return;
  }
+ if(!g->menu()&&g->city.atTable()){
+  if(code==36||code==76){[self press:A::foodMenu value:0];return;}
+  if(g->foodMenu){
+   if(code==18||code==83){[self press:A::orderMeal value:1];return;}
+   if(code==19||code==84){[self press:A::orderMeal value:2];return;}
+  }
+ }
  if(!g->menu())g->keyboard.set(code);
  A a=A::none;
  switch(code){
@@ -566,6 +573,56 @@ static NSString* appName=@"Palo Alto in Autumn";
   tap(12);advance(2);key(13,true);advance(6);key(13,false);
   require(!c.seated&&c.p.x<aisle.x,"Walk out of a screening");
  }
+ AVAudioFile* ambience=[[AVAudioFile alloc] initForReading:[NSURL fileURLWithPath:path(c.base,@"restaurant.aif")] error:nullptr];
+ require(ambience&&ambience.length==960000&&ambience.processingFormat.sampleRate==32000&&
+  ambience.processingFormat.channelCount==2,"Stereo dining room loop");
+ auto dine=[&](int venue,int id,NSString* label){
+  tap(46);advance(1);tap(venue==1?12:6);advance(1);
+  require(g.page==P::map&&g.destination==id,"Dining room map key");
+  tap(49);advance(8);
+  require(c.subject==id&&!c.seated,"Arrive at the restaurant");
+  [self capture:[label stringByAppendingString:@"Door"]];
+  key(13);
+  for(int i=0;i<244&&!c.restaurant;i++)advance(1);
+  key(13,false);advance(8);
+  require(c.restaurant==venue&&!c.seated,"Seat prompt in the restaurant aisle");
+  auto aisle=c.p;
+  [self capture:[label stringByAppendingString:@"Aisle"]];
+  if(venue==1)tap(12);else press(A::seat);
+  advance(6);
+  require(c.atTable()&&c.subject==id&&g.foodMenu&&!c.dish&&!c.third&&c.diningGain>.91f,"Menu at the selected table");
+  [self capture:[label stringByAppendingString:@"Menu"]];
+  tap(18);advance(19);
+  require(c.dish==1&&!c.served&&!g.foodMenu,"First dish sent to kitchen");
+  int initial=(int)g.journal.entries.count;
+  advance(105);
+  require(c.served&&player(150+(venue-1)*2)&&c.lens().b<-.48,"First plate and eye line");
+  [self capture:[label stringByAppendingString:@"Lunch"]];
+  press(A::shutter);advance(3);
+  auto first=g.journal.entries.firstObject;
+  require((int)g.journal.entries.count==initial+1&&[first[@"id"] intValue]==id&&
+    [first[@"title"] containsString:mealName(venue,1).name]&&[first[@"title"] containsString:diningRoom(venue)],"Named meal print");
+  tap(14);advance(6);require(c.third&&player(64)&&!c.dishInFrame,"Third person at table");
+  g.toastUntil=0;[self capture:[label stringByAppendingString:@"Guest"]];
+  tap(12);advance(3);
+  require(!c.seated&&hypotf(c.p.x-aisle.x,c.p.z-aisle.z)<.01f&&player(150+(venue-1)*2),"Keep the plated meal when standing");
+  tap(12);advance(4);require(c.served&&!g.foodMenu,"Return to a served table");
+  tap(36);advance(3);
+  require(g.foodMenu,"Reopen the menu from the served plate");
+  [self capture:[label stringByAppendingString:@"OrderAgain"]];
+  press(A::orderMeal,2);advance(126);
+  require(c.served&&player(151+(venue-1)*2)&&!player(150+(venue-1)*2),"Replacement plate");
+  [self capture:[label stringByAppendingString:@"Second"]];
+  tap(8);advance(35);
+  require(g.camera&&!c.third&&c.served,"Frame dish in photo mode");
+  tap(49);advance(3);tap(38);advance(2);
+  require(g.page==P::journal&&[g.journal.entries.firstObject[@"title"] containsString:mealName(venue,2).name],"Second journal print");
+  [self capture:[label stringByAppendingString:@"Journal"]];
+  tap(53);tap(8);key(13);advance(3);key(13,false);
+  require(!c.seated&&c.third&&!g.camera,"Walk away from the table");
+ };
+ dine(1,29,@"Union");
+ dine(2,30,@"Seed");
  g.go(shop);advance(2);tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
  require(!g.directory,"Return to landmarks");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
@@ -653,7 +710,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Local Union 271, Wildseed, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

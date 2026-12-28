@@ -35,6 +35,13 @@ inline void fixtureLight(float3 p,float3 n,float3 eye,float ao,int m,
  bool metal=m==17||m==19;
  float glossy=metal?.39f:m==128?.348f:m==76?.034f:m==80||m==95||m==96?.09f:.013f;
  float exponent=metal?41.f:m==128?59.f:m==76?15.f:21.f;
+ if(m==142){glossy=.284f;exponent=51.f;}
+ if(m==139){glossy=.229f;exponent=37.f;}
+ if(m==141){glossy=.121f;exponent=21.f;}
+ if(m>=130&&m<=138){
+  glossy=m==130?.349f:m==132?.568f:m==134?.281f:m==133?.139f:m==135?.253f:.038f;
+  exponent=m==130?29.f:m==132?62.f:m==134?104.f:26.f;
+ }
  float3 fill=0,shine=0;
  for(uint i=span.x;i<uint(span.x)+span.y;i++){
   device const uint* lamp=grid+grid[10]+grid[i]*8;

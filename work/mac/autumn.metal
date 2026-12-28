@@ -341,6 +341,13 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   then=then*ob.center.w+ob.flex.xyz;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }else if(ob.spin.w==8.f&&ob.last.x>.5f&&f.shake.w>.00001f){
+  // The server approaches the near edge of the table. Stabilize each
+  // ingredient against its own previous position during that movement.
+  float3 then=a.p;
+  then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
+  float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then+ob.flex.xyz-f.pastEye.xyz,f);
+  if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w==7.f&&f.shake.w>.00001f){
   // Elevator car, sliding leaves and indicator translate independently.
   float3 then=a.p+ob.flex.xyz;
@@ -1069,6 +1076,15 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   n=normalize(n+float3(ripple.x,0,ripple.y));
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
+ if(m>=130&&m<=138)tableSurface(i.uv,m,base,n);
+ if(m==139)walnutSurface(p,base,n);
+ if(m==142&&abs(n.y)<.17f)subwayTile(p,base,n);
+ if(m==140&&abs(n.y)<.15f)paintedBrick(p,base,n);
+ if(m==141){
+  float2 q=float2(p.x+p.y*.43f,p.z+p.y);
+  float amount=1.f-smoothstep(.00042f,.004f,length(fwidth(q)));
+  base*=.967f+.067f*noise(q*24.f)+.098f*amount*(noise(q*496.f)-.5f);
+ }
  float roughness=0.f;
  if(f.film.w>2.5f)roughness=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
  // Irregular thickness in old leaded glazing. The optical slope is
@@ -1483,6 +1499,12 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  // actual bulb radius, even where the small flames share a probe cell.
  float3 localReflection=0;
  fixtureLight(p,n,eye,ao,m,ambient,localReflection,fixtures);
+ if(m==139||m==141){
+  float rim=pow(1.f-saturate(dot(eye,n)),4.f);
+  float3 key=normalize(float3(-.22f,.84f,.53f));
+  float sheen=pow(saturate(dot(n,normalize(eye+key))),23.f);
+  localReflection+=float3(1.16f,1.01f,.883f)*ao*(m==139?.082f:.041f)*(.51f*rim+sheen);
+ }
  if(p.x>9.95f&&p.x<22.964f&&p.z>87.729f&&p.z<91.248f&&p.y<3.605f){
   float3 flame=float3(1.0f,.749f,.465f);
   float2 site=float2(p.x-14.799f,p.z-89.374f);
@@ -1507,6 +1529,17 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   // the sun and specular response. Keep the cheek contours under LEDs.
   float peak=max(ambient.r,max(ambient.g,ambient.b));
   ambient/=1.f+.441f*max(0.f,peak-.582f);
+ }
+ if(m>=130&&m<=138){
+  // Broad window fill and a grazing rim on the glazed bun and fruit.
+  float3 card=normalize(float3(-.491f,.838f,.533f));
+  float skew=.5f+.5f*dot(n,card);
+  float rim=pow(1.f-saturate(dot(n,eye)),4.f);
+  float3 lamp=float3(1.05f,.983f,.887f);
+  ambient+=lamp*ao*(.084f+.291f*skew+.17f*rim);
+  float spot=pow(saturate(dot(n,normalize(eye+card))),m==132?57.f:27.f);
+  localReflection+=lamp*(m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
+  localReflection*=.35f+.65f*caustic;
  }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
  if(m==76){
@@ -1825,6 +1858,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    contactTerm*=relief.y;
    shadow=min(shadow,relief.x);
   }
+  if(m>=130&&m<=138&&d2<1.423f&&f.film.w>1.5f)
+   contactTerm*=.179f+.821f*contactTerm;
   float3 carLight=0;
   if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
    float2 q=(p.xz*16.f-floor(f.walker.xz*16.f))/768.f+.5f;
