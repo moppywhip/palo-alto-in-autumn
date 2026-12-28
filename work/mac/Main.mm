@@ -573,10 +573,14 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(c.guiding&&c.goal==10&&g.page==P::street,"Return starts a guided walk to Lincoln");
  tap(7);advance(1);require(!c.guiding&&c.goal<0,"Cancel Lincoln walk");
  tap(46);advance(1);tap(37);advance(1);tap(49);advance(12);
- require(fabs(c.p.x-22.784)<.23&&fabs(c.p.z-835.411)<.23&&c.subject==10,"Lincoln Avenue and Emerson arrival");
+ require(fabs(c.p.x-22.087)<.12&&fabs(c.p.z-835.984)<.12&&c.subject==10,"Lincoln Avenue and Emerson arrival");
  [self capture:@"Lincoln"];
  printf("At Lincoln  player %d  lens [%.3f %.3f %.3f]  separation %.3f\n",int(player(64)),c.lens().x,c.lens().y,c.lens().z,length(c.lens().pos()-c.p.pos()));
- require(player(64)&&length(c.lens().pos()-c.p.pos())>1.85f&&c.lens().pos().z<839.61f,"Camera behind the walker at the garden gate");
+ // The selected view puts the garden walk beside the player, clear of
+ // the pole to the left. Check the camera offset in both axes.
+ const auto gate=c.lens();
+ require(player(64)&&length(gate.pos()-c.p.pos())>3.5f&&
+   fabs((gate.x-c.p.x)-.93)<.16&&fabs((gate.z-c.p.z)-3.69)<.16,"Camera behind the walker at the garden gate");
  tap(46);advance(2);
  // AppKit cannot service deferred drawing in this synchronous test loop.
  // Paint the map to populate its hit regions before sending mouse clicks.
