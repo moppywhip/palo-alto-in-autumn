@@ -20,7 +20,36 @@ int main(int argc,char** argv){
   Sweep clear(float3{0,1.4f,0},float3{4,.315f,0},.16f);
   clear.face(a,b,c);
   require(clear.best==clear.length,"Retracted over low furniture");
-  printf("PASS geometry\n");
+  // The 1.17 m luggage shop entry lets the following lens cross the
+  // open leaf while clearing the frame. Aim across the swept part of
+  // each door where the closed-pane bounding box is out of the ray.
+  auto crossing=[](float3 from,float3 delta,float x,float z,float width,float u,float v){
+   Vertex leaf[4]={};
+   for(int k=0;k<4;k++){
+    Vertex& a=leaf[k];a.u=u;a.v=v;a.mat=78;
+    a.x=x+(k&1?width:0);a.z=z;a.y=(k&2?2.17f:.06f);
+   }
+   uint32_t idx[6]={0,1,2,1,3,2};
+   SightLines sight;
+   Sweep ray(from,delta);
+   sight.scan(ray,leaf,idx,6);
+   return ray.best;
+  };
+  for(float side:{-1.f,1.f}){
+   const float u=side*(4096.f+side*.585f);
+   auto cross=crossing(float3{0,1.63f,.91f},float3{1.726f*side,0,0},-.585f,0,1.17f,u,4096.f);
+   require(cross>.42f&&cross<.457f,"Lens through the rotated door");
+   auto through=crossing(float3{0,1.63f,-1.275f},float3{0,0,2.601f},-.585f,0,1.17f,u,4096.f);
+   require(through>2.6f,"Closed door left its original collision surface");
+   const float tag=14336.f;
+   const float x=side>0?0.f:-1.029f;
+   float slide=crossing(float3{1.314f*side,1.373f,.623f},float3{0,0,-1.39f},x,0,1.029f,tag*side,tag+.001f);
+   require(slide>.481f&&slide<.49f,"Lens through a retracted sliding door");
+   float gap=crossing(float3{0,1.33f,.832f},float3{0,0,-1.198f},x,0,1.029f,tag*side,tag+.001f);
+   require(gap>1.197f,"Clear sliding doorway obstructed");
+  }
+  require(crossing(float3{0,1.278f,3.77f},float3{0,0,-4.5f},-.585f,0,1.17f,8192,8192)>4.49f,"Ceiling fan grabbed the camera");
+  printf("PASS geometry and moving panels\n");
   auto dev=MTLCreateSystemDefaultDevice();
   if(!dev||argc==1)return argc==1?0:2;
   City city(dev,@"build/ready");

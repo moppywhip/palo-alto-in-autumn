@@ -11,14 +11,30 @@ function stop(x,z,name){
  assert.equal(district(x,z),name,'Wrong neighborhood at '+[x,z]+' · expected '+name)
  n++
 }
-for(let [i,{x,z}]of places.entries())stop(x,z,[
- 'Downtown Palo Alto','Downtown Palo Alto','Downtown Palo Alto',
- 'Downtown Palo Alto','Downtown Palo Alto','University South',
- 'Professorville','University South','Paly','Town & Country','Professorville','Paly','South of Forest',
- 'El Palo Alto Park','San Francisquito Creek','San Francisquito Creek','South of Forest',
- 'Caltrain','Caltrain','Caltrain','Stanford','Downtown Palo Alto','University Circle',
- 'Downtown Palo Alto','Downtown Palo Alto','University South'
-][i])
+const expected=new Map()
+function neighborhood(area,ids){
+ for(const id of ids.split(' ')){
+  assert(!expected.has(id),'Duplicate place '+id)
+  expected.set(id,area)
+ }
+}
+neighborhood('Downtown Palo Alto','theatre plaza ramona university varsity bells webster methodist')
+neighborhood('University South','park garage inn')
+neighborhood('Professorville','prof lincoln')
+neighborhood('Paly','paly stadium')
+neighborhood('Town & Country','village greenrow cardvault')
+neighborhood('El Palo Alto Park','alma')
+neighborhood('San Francisquito Creek','creek willow')
+neighborhood('South of Forest','homer whole')
+neighborhood('Caltrain','station path tunnel')
+neighborhood('Stanford','gates')
+neighborhood('University Circle','macarthur')
+for(const {x,z,id}of places){
+ assert(expected.has(id),'Missing district test for '+id)
+ stop(x,z,expected.get(id))
+ expected.delete(id)
+}
+assert.equal(expected.size,0)
 for(let x=-96;x<854;x+=.874)for(let z of [-4.61,5.34,-135.25,140.82])
  stop(x,z,'Downtown Palo Alto')
 for(let p of villageWalls.slice(1)){

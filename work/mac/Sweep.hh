@@ -47,6 +47,52 @@ struct Sweep{
   edge(a,b,r);edge(b,c,r);edge(c,a,r);
  }
 };
+// Use the same motion as swing() in autumn.metal. Camera casts start
+// at the player's shoulder, which has the same x,z as f.walker. Preserve
+// the old cell bounds for static faces, expanding a group if it can move.
+struct MovingPanel{
+ float u=0,v=0;
+ float2 pivot={},direction={},offset={};
+ static bool encoded(const Vertex& a){return a.v>2048.f&&fabsf(a.u)>2048.f;}
+ static bool fan(const Vertex& a){return a.v>6144.f&&a.v<=10240.f;}
+ static void include(const Vertex& a,float3& lo,float3& hi){
+  if(!encoded(a)||fan(a))return;
+  if(a.v>10240.f){
+   float3 radius={1.068f,0,1.068f};
+   lo=simd::min(lo,a.pos()-radius);hi=simd::max(hi,a.pos()+radius);
+   return;
+  }
+  float3 hinge={fabsf(a.u)-4096.f,a.y,a.v-4096.f};
+  float r=length(a.pos()-hinge)+.002f;
+  lo=simd::min(lo,hinge-float3{r,0,r});
+  hi=simd::max(hi,hinge+float3{r,0,r});
+ }
+ void update(const Vertex& a,float3 walker){
+  if(a.u==u&&a.v==v)return;
+  u=a.u;v=a.v;
+  float sign=u<0?-1.f:1.f;
+  if(v>10240.f){
+   float tag=v>18432.f?18432.f:v>14336.f?14336.f:10240.f;
+   float2 rail=tag==18432.f?float2{0,1}:tag==14336.f?float2{1,0}:float2{-.55303282f,.83315947f};
+   float2 d=float2{fabsf(u)-tag,v-tag}-walker.xz;
+   float t=sat((length(d+rail*dot(rail,d)*.317f)-1.328f)/2.056f);
+   offset=sign*(1.f-t*t*(3.f-2.f*t))*1.067f*rail;
+   return;
+  }
+  pivot=float2{fabsf(u)-4096.f,v-4096.f};
+  float m=sat((length(walker.xz-pivot)-2.775f)/2.249f);
+  float angle=sign*(1.f-m*m*(3.f-2.f*m))*1.559f;
+  direction=float2{cosf(angle),sinf(angle)};
+ }
+ float3 moved(float3 p)const{
+  if(v>10240.f)p.xz+=offset;
+  else{
+   float2 r=p.xz-pivot;
+   p.xz=pivot+float2{r.x*direction.x+r.y*direction.y,r.y*direction.x-r.x*direction.y};
+  }
+  return p;
+ }
+};
 struct SightLines{
  static constexpr unsigned int group=96;
  struct Bounds{float3 lo,hi;};
@@ -60,19 +106,25 @@ struct SightLines{
     for(unsigned int k=start;k<end;k++){
      float3 p=v[triangles[k]].pos();
      lo=simd::min(lo,p);hi=simd::max(hi,p);
+     MovingPanel::include(v[triangles[k]],lo,hi);
     }
     groups.push_back({lo,hi});
    }
   }
+  MovingPanel panel;
   for(size_t j=0;j<groups.size();j++){
    auto& box=groups[j];
    if(path.excludes(box.lo,box.hi))continue;
    unsigned int start=j*group,end=std::min(count,start+group);
    for(unsigned int k=start;k<end;k+=3){
     auto& a=v[triangles[k]];
-    // Foliage flecks and moving door panels should not push the camera.
-    if((a.mat>=25&&a.mat<=35)||a.mat==42||a.mat==43||a.mat==49||(a.v>2048&&fabsf(a.u)>2048))continue;
-    path.face(a.pos(),v[triangles[k+1]].pos(),v[triangles[k+2]].pos());
+    if((a.mat>=25&&a.mat<=35)||a.mat==42||a.mat==43||a.mat==49)continue;
+    float3 b=v[triangles[k+1]].pos(),c=v[triangles[k+2]].pos();
+    if(MovingPanel::encoded(a)){
+     if(MovingPanel::fan(a))continue;
+     panel.update(a,path.start);
+     path.face(panel.moved(a.pos()),panel.moved(b),panel.moved(c));
+    }else path.face(a.pos(),b,c);
    }
   }
  }
