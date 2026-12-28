@@ -24,7 +24,9 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 
 To find a shop, press **M**, then **Tab**. Type part of its name or address. For instance, type **books** to pick between Bell’s Books and Books Inc. Use **↑** or **↓** to select a result. **Return** starts a walk from where you are. **Space** takes you straight to the entrance. Hold **W** from there to step inside. The directory describes the shops you can enter in the game. It does not track real-world opening hours.
 
-For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. In Town & Country, look for **Books Inc.**, **CorePower** or **Lagree**. The studios have working mirrors on High and Cinema.
+For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
+
+At Town & Country, enter **Sur La Table** and follow the middle aisle to the glass-walled kitchen. You can watch the cooks whisk eggs and roll pasta. In **Paper Source**, look for the low teal postcard rack on your left just past the seasonal display. The six designs include the Paly tower and El Palo Alto. You can also browse **Books Inc.** and **Kohler**, or visit **CorePower** and **Lagree**. The studios have working mirrors on High and Cinema.
 
 To start by the garden walk at 225 Lincoln, press **M**, **L**, then **Space**. Use **9** for the Paly tower lawn or **0** for Town & Country on the map.
 
