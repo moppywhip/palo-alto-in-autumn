@@ -1,3 +1,4 @@
+import {printView} from './peninsulaPrints.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -249,7 +250,7 @@ function salesFloor(f,l){
   for(let j=0;j<4;j++)for(let i=0;i<4-j%2;i++)shelf.box(j*.422-.616,.997+i*.092,.015,.357,.089,.477,colors[(i+j+(s>0?2:0))%7],M.FABRIC)
   if(s===1)pack(shelf.sub(-.355,-.039,0,1.336),navy,l)
   f.box(s===1?4.44:-4.822,2.236,-3.081,s===1?2.513:3.533,1.931,.068,0x604a34,M.PLANK)
-  f.front(s===1?4.44:-4.817,2.284,-3.041,s===1?2.461:3.289,1.729,0xd4cdbf,M.HILLS,[0,0,1,1])
+  f.front(s===1?4.44:-4.817,2.284,-3.041,s===1?2.461:3.289,1.729,0xf7efe2,M.SIGN,printView(s===1?4:7,'peak'))
   f.box(s*4.574,1.124,-6.621,4.339,.804,.872,0x754d35,M.PLANK)
   f.box(s*4.577,1.56,-6.618,4.456,.103,.94,0x926f51,M.PLANK)
   if(l===2)for(let i=-3;i<=3;i++)pack(f.sub(s*4.606+i*.564,-6.58,.07,1.581),colors[i+3],1)
@@ -304,7 +305,7 @@ function salesFloor(f,l){
  // The mountain poster in the south window is inside the glass.
  let v=f.sub(4.593,-.501)
  v.box(0,2.763,0,1.616,.449,.043,0x437ca5,M.FABRIC)
- v.front(0,2.376,.027,1.616,.341,0x8da8b1,M.HILLS,[0,0,1,1])
+ v.front(0,2.376,.027,1.616,.341,0xf7f5f3,M.SIGN,printView(3,'strip'))
  sign(v,.022,2.739,.048,1.359,.417,'SALE',0xe1d6b8,'Narrow',894,3)
  for(let x of [-.647,.647])v.pole(x,0,2.97,.783,.007,ironwork,M.METAL)
 }
@@ -536,4 +537,3 @@ export function footprintV(g,r){
  return true
 }
 export const vandervoort={59274:patagonia,59694:formerRestaurant,59273:factory}
-

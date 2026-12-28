@@ -1,5 +1,7 @@
 // Street-facing displays. Dimensions are relative to the interior floor.
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
+import {printView} from './peninsulaPrints.js'
+import {rowStock} from './greenRow.js'
 import {sign,pic,textFit} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
 import {pharmacyGoods} from './villagePharmacy.js'
@@ -163,7 +165,7 @@ export function shopHome(q,v,w,r,l){
    const f=q.sub((i-.5)*w*.49,0)
    f.box(0,.52+j*.465,0,w*.438,.413,.041,walnut,M.PLANK,31)
    f.front(0,.52+j*.465,.021,w*.422,.38,paper)
-   f.front(0,.52+j*.465,.024,w*.334,.314,r.pick(swatches),87+j,[0,0,1,1])
+   f.front(0,.52+j*.465,.024,w*.334,.314,0xfef5e2,M.SIGN,printView(2*j+i))
   }
  }else{
   const c=r.pick([0xe6dbcc,0xc2ba9d,0xe5ceaf,0xaec2b8])
@@ -286,6 +288,7 @@ export function arrangeGoods(f,v,l){
  // The arcade slab extends under the retail bays. Lay 12 mm of
  // finished floor above it and sit the stock on the same surface.
  f=f.sub(0,0,0,.012)
+ if(v.text==='GreenRow')return rowStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
  if(s==='unlisted'||s==='forthcoming')return
@@ -320,7 +323,7 @@ export function arrangeGoods(f,v,l){
     if(i%2===0){
      fp.box(0,1.71,-.411,a*.766,1.159,.049,0xb88757,M.PLANK)
      fp.front(0,1.71,-.383,a*.717,1.088,paper)
-     fp.front(0,1.71,-.374,a*.648,.981,0xf7efe6,87+i%4,[.032,.074,.932,.964])
+     fp.front(0,1.71,-.374,a*.648,.981,0xf7efe6,M.SIGN,printView((v.run+v.text.length+i)%8,'tall'))
      for(let j of [-1,1])tableLamp(fp.sub(j*a*.341,-.137),.86,l)
     }else{
      fp.disk(0,1.713,-.399,.605,.605,brass,M.METAL,26)
@@ -374,4 +377,3 @@ export function arrangeGoods(f,v,l){
   }else pots(wp,0,0,r,l,1.349,0,0)
  }
 }
-

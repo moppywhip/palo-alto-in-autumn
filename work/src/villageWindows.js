@@ -3,6 +3,7 @@
 import {Frame} from './mesh.js'
 import {M,pi,min,max,round,tint,blend,hex,clamp} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
+import {rowFront} from './greenRow.js'
 import {entry,glazing} from './display.js'
 import {arcadeGrade} from './villagePlan.js'
 import {units,faces} from './villageDirectory.js'
@@ -152,7 +153,8 @@ function shop(b,v,l){
   return arrangeGoods(f,v,l)
  }
  fascia(f,v,l)
- if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
+ if(v.text==='GreenRow')rowFront(f,v,l)
+ else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{
   let x=t*w,wide=w>6.82||scene==='boba'
   let door=wide?1.869:1.067,r=door/2+.097

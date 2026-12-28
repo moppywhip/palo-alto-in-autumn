@@ -1,12 +1,13 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
+import {suites} from './villageSuitePlan.js'
 import {upperStore,pharmacySetup} from './villagePharmacy.js'
 import {encinaPlacement,shopReturn} from './villageEnds.js'
 import {designApproach,designWall,designScreen} from './villageDesign.js'
 import {serviceWall,courtRoof,serviceYards} from './villageService.js'
 import {marketHall} from './marketHall.js'
 import {edge,down} from './mesh.js'
-import {M,pi,round,ceil,max,min,cos,tint,rng} from './palette.js'
+import {M,pi,round,ceil,max,min,cos,tint,rng,smooth} from './palette.js'
 import {village,villageWalls,villagePolygon,villagePos} from './villagePlan.js'
 import {pane} from './millwork.js'
 const clay=0xc26e49,wood=0x604634,tan=0xa68b69,cypress=0x6f5643
@@ -39,6 +40,22 @@ const ends=[
  [3.052,3.25],[3.194,.022],[.04,3.17],
  [.96,3.683],[3.75,3.747],[3.581,2.997],[3.23,.467],[.33,2.918],[.24,2.245],[2.934,.448]
 ]
+// Blend between the open street camera and the low ceiling of the gallery.
+// Use the same beam offsets and overhangs as the built roof. Leave the far
+// ends gradually so walking diagonally through a corner never snaps the lens.
+const covers=runs.map(([x,z,a,L,d],k)=>{
+ const [l,r]=ends[k],q=village(null).sub(x,z,a)
+ return {...q,low:-l,high:L+r,drive:d+.444}
+})
+export function underEaves(x,z){
+ if(x< -520||x> -141||z<488||z>851)return 0
+ let gap=3.55
+ for(const e of covers){
+  const dx=x-e.x,dz=z-e.z,u=e.u*dx+e.v*dz,v=e.u*dz-e.v*dx
+  gap=min(gap,max(e.low-u,u-e.high,v-e.drive,-1.335-v))
+ }
+ return 1-smooth(0,3.55,gap)
+}
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
 const clearPosts=[[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
 const gap=(id,i)=>clearPosts.some(([k,j])=>k===id&&i===j)
@@ -233,7 +250,13 @@ function mainRoof(b,k,l){
   // Whole window bays, transoms and recessed doors occupy these edges.
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
-   f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)
+   if(k===1){
+    let a=p[0]
+    for(const s of [...suites,{lo:p[2]}]){
+     if(s.lo>a)q.front((a+s.lo)/2,(H+.132)*.5,p[1]-3.975,s.lo-a,H-.132,0x75604f,M.PLANK)
+     a=s.hi
+    }
+   }else f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)
    f.front(0,H-.259,-.145,e.w,.518,0x755b42,M.PLANK)
    f.box(0,.196,-1.9,e.w,.127,4.055,tan,M.PLANK)
   }else if(k===1&&i===11)designWall(f,e.w,l)

@@ -24,6 +24,7 @@ import {mediaWalls} from './mediaArts.js'
 import {oneHundred,academic,academics} from './palyClass.js'
 import {campus,onCampus} from './schoolFrame.js'
 import {wholeWalls} from './wholeFoodsPlan.js'
+import {encinaSuiteWalls} from './villageSuitePlan.js'
 import {marketWalls} from './groceryPlan.js'
 import {mallBuildings,villageWalls,villagePolygon,prepareVillage,inVillage} from './villagePlan.js'
 import {walls165} from './high165.js'
@@ -137,6 +138,7 @@ export class Grounds{
    if(academic.has(id)){academics(id,null,0,this);continue}
    if(id===59415){hayWalls(this);continue}
    if(id===65284){pacWalls(this);oneHundred(campus(null),0,this);continue}
+   if(id===51585){encinaSuiteWalls(this);continue}
    if(id===63581){marketWalls(this);continue}
    if(mallBuildings.has(id)){this.poly(villagePolygon(villageWalls[mallBuildings.get(id)]),.106);continue}
    if(id===51635){roseWalls(this);continue}

@@ -1,3 +1,4 @@
+import {printView} from './peninsulaPrints.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -434,7 +435,7 @@ function bar(q,l){
   back.box(x,2.339,.241,.033,1.527,.155,0x524431,M.METAL)
  }
  back.box(0,2.55,.467,1.477,.838,.093,0x322c29,M.METAL)
- back.front(0,2.539,.519,1.381,.771,0x8aabc3,M.HILLS,[0,0,1,1])
+ back.front(0,2.539,.519,1.381,.771,0xdddbe1,M.LIT,printView(4))
  for(let x of [-2.851,-2.041,-1.217,1.283,2.635]){
   back.pole(x,.713,3.057,.058,.079,0xffeba6,M.GLOW)
   bottle(back,x,1.121,.524,R,l)
@@ -506,7 +507,7 @@ function cantina(q,l,dine){
  // silhouettes only, as the actual painting is not used as an asset.
  let wall=q.sub(-5.117,-3.492,-pi/2)
  wall.box(0,1.931,0,5.913,3.301,.084,0xbd7b49,M.STUCCO)
- wall.front(0,2.122,.048,5.84,2.165,0x86adb1,M.HILLS,[0,0,1,1])
+ wall.front(0,2.122,.048,5.84,2.165,0xe8dac4,M.SIGN,printView(2,'sky'))
  for(let i=-7;i<=7;i++){
   const x=i*.36,h=.418+.743*abs(sin(i*.719))
   wall.front(x,.932+h*.5,.058,.362,h,[0x96523c,0x354d52,0x698168][(i+9)%3],M.STUCCO)
@@ -641,4 +642,3 @@ export function patrons115(dine,stand){
  stand(q.sub(1.329,-4.938,pi*.704),23)
 }
 export const alongHamilton={67640:corner,59693:east}
-

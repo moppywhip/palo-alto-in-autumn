@@ -5,6 +5,7 @@ import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,Stride} from './pose.js'
 import {roomAt} from './rooms.js'
+import {underEaves} from './villageRoofs.js'
 const color=0x255352
 export class Follow{
  constructor(w){
@@ -52,12 +53,15 @@ export class Follow{
   const indoors=roomAt(p.x,p.z)>=0
   const angle=clamp(p.b-.241,-1.135,.99)
   const ride=w.bike,packed=indoors||!!p.cut
-  const base=(packed?2.802:ride?4.485:3.791)+min(.325,this.speed*.051)
-  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),packed?2.56:3.317,5.036)
-  const slide=packed?.184:ride?.289:.364
+  // Keep the line to the walker beneath the tiled arcade as the camera
+  // passes its outer posts. A ray can clear the eave but crop the screen.
+  const cover=underEaves(p.x,p.z)
+  const base=(packed?2.802:mix(ride?4.485:3.791,ride?3.175:2.802,cover))+min(.325,this.speed*.051)
+  const full=clamp(base*.57735/Math.tan(p.fov*pi/360),packed?2.56:mix(3.317,2.56,cover),5.036)
+  const slide=packed?.184:mix(ride?.289:.364,.184,cover)
   const ca=cos(p.a),sa=sin(p.a)
   const pivot=ride?1.453:1.372,anchor=w.height+pivot
-  const floorLimit=w.height+.287,high=w.height+(packed?(p.cut?2.477:2.359):5.316)
+  const floorLimit=w.height+.287,high=w.height+mix(packed?(p.cut?2.477:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
   const dx=ca*dir-sa*slide,dz=sa*dir+ca*slide
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
@@ -115,7 +119,7 @@ export class Follow{
   const actual=atan2(-dy,max(.018,-dir))
   cam.a=p.a
   cam.b=clamp(mix(p.b,actual+.065+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm)),free),-1.43,1.43)
-  cam.fov=p.fov+(packed?3.5:0)+3.83*(1-smooth(1.862,3.712,this.arm))
+  cam.fov=p.fov+(packed?3.5:3.5*cover)+3.83*(1-smooth(1.862,3.712,this.arm))
   this.key=ride?65:64
   return cam
  }
@@ -157,4 +161,3 @@ export class Follow{
   this.previous={x:p.x,y,z:p.z,yaw,key:this.key}
  }
 }
-

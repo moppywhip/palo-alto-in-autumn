@@ -1184,6 +1184,30 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    ambient+=source*(gain*taper*ao+.72f*shine);
   }
  }
+ // Shop windows along El Palo Alto Avenue. The coordinate frame follows
+ // the shopfront, including the brass heads under GreenRow's ceiling tracks.
+ if(p.x> -420.f&&p.x< -382.f&&p.z>570.f&&p.z<610.f&&p.y>.26f&&p.y<3.09f){
+  const float2 frame=float2(.83315947f,.55303282f);
+  float2 uv=turn(p.xz+float2(406.4615f,-590.0242f),frame);
+  if(abs(uv.x)<6.35f&&uv.y<.015f&&uv.y> -13.63f){
+   float2 step=float2(2.05067f,2.47636f);
+   float2 cell=float2(1.02533f,-1.385f);
+   float2 offset=(.5f-fract((uv-cell)/step+.5f))*step;
+   float2 ray=turn(offset,float2(frame.x,-frame.y));
+   float3 dir=normalize(float3(ray.x,max(.17f,2.751f-p.y),ray.y));
+   float cone=exp(-1.51f*dot(offset,offset));
+   float3 track=float3(.826f,.793f,.747f)*(.265f+.63f*cone)*saturate(.28f+dot(n,dir));
+   float window=(1.f-smoothstep(0.f,7.19f,-uv.y))*(1.f-.743f*f.mood.z);
+   float tint=saturate(.619f+.51f*dot(n,float3(-frame.y,.116f,frame.x)));
+   float head=smoothstep(2.241f,3.02f,p.y);
+   float edge=smoothstep(-.041f,.411f,-uv.y);
+   float3 windowLight=float3(.581f,.611f,.658f)*window*(.316f+.623f*tint);
+   float3 wash=float3(.267f,.23f,.182f)*(.57f+.543f*height+.447f*head);
+   float edgeLight=smoothstep(4.11f,6.321f,abs(uv.x));
+   float gloss=(m==17||m==19?.373f:m==14||m==18?.084f:.019f)*pow(saturate(dot(n,normalize(dir+eye))),34.f);
+   ambient+=edge*((track+windowLight+wash+float3(.193f,.164f,.127f)*edgeLight)*ao+gloss);
+  }
+ }
  // The recessed light strip and the row of downlights above 170.
  if(p.x> -38.448f&&p.x< -32.294f&&p.y>.128f&&p.y<3.048f&&p.z>11.735f&&p.z<33.257f){
   float x=p.x+35.76f;
