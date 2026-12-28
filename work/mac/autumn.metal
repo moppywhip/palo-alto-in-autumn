@@ -121,6 +121,16 @@ inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device con
   n.y+=dot(lean,n.xz);n.xz-=n.y*lean;
  }
 }
+// Turn low limbs away from glass while leaving sky-facing boughs free
+// above the parapet. The bend starts with zero slope, approaches the
+// measured wall clearance smoothly, and never cuts off a branch or leaf.
+inline float2 clearEaves(float2 offset,float y,float4 wall){
+ if(wall.w<=0.f)return offset;
+ float up=max(0.f,y-wall.w);
+ float span=min(1.429f,.437f*wall.z);
+ float flex=max(0.f,dot(offset,wall.xy)-wall.z+span-.71f*up*up);
+ return offset-wall.xy*(flex*flex/(flex+span));
+}
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f||s.spin.w==4.f){
@@ -158,6 +168,21 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   // clearance, a 4 m sapling folds its upper branches into its skirt.
   float trim=min(4.04f*max(-.644f,1.f-s.spin.z),3.48f*s.spin.z-.239f);
   p.y+=trim*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
+  if(s.wallA.w>0.f){
+   p.xz=clearEaves(p.xz,p.y+s.center.y,s.wallA);
+   if(s.wallB.w>0.f){
+    // At an acute corner continue along the wall, never back into the
+    // other face. The tangent removes no part of the second clearance.
+    float2 A=s.wallA.xy,B=s.wallB.xy;
+    float up=max(0.f,p.y+s.center.y-s.wallA.w);
+    float limit=s.wallA.z+.71f*up*up;
+    float before=dot(p.xz,A);
+    float2 bent=clearEaves(p.xz,p.y+s.center.y,s.wallB);
+    float past=max(0.f,dot(bent,A)-(.84f*limit+.16f*before));
+    float d=dot(A,B);
+    p.xz=bent-(A-d*B)*(past/max(.00001f,1.f-d*d));
+   }
+  }
   n.y*=clamp(radius*s.center.w/s.spin.z,.47f,1.961f);
   if(leaf(m))c.rgb*=s.pigment.rgb;
  }else if(s.spin.w==6.f){

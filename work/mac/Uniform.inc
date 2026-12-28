@@ -15,4 +15,5 @@ struct Instance {
  float4 pigment;
  float4 last;
  float4 flex;
+ float4 wallA,wallB; // normals toward façades, clearance, parapet height
 };

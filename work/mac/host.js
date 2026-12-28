@@ -5,6 +5,7 @@ import {carTrim} from '../src/motors.js'
 import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {setPrinter} from '../src/atlas.js'
+import {clearancePlanes} from '../src/wallTrees.js'
 import {sprout,plant} from '../src/forest.js'
 import {panorama} from '../src/panorama.js'
 import {walkIns,targets} from '../src/directory.js'
@@ -21,6 +22,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  let raw=null
  if(baking){
   prepareWorld(data)
+  data.treeWalls=clearancePlanes(data)
   raw=JSON.stringify(data)
   data.pedestrianPaths=[]
  }else if(compiled)data.pedestrianPaths=input[1]
@@ -30,7 +32,12 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
  let cells=[...world.blocks.values()]
- const trees=data.t.map(t=>plant(t,world.nav.height(t[0],t[1])))
+ const limits=data.treeWalls||clearancePlanes(data)
+ const trees=data.t.map((t,i)=>{
+  const row=plant(t,world.nav.height(t[0],t[1]))
+  if(limits[i])row.push(...limits[i])
+  return row
+ })
  const obj={
   surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+']'},
   info(){

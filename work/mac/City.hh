@@ -83,7 +83,7 @@ using Geom=shared_ptr<Mesh>;
 #include "CanopyLight.hh"
 struct Tree{
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
- float4 crown,shape;
+ float4 crown,shape,wallA,wallB;
 };
 struct Cell{
  float x,z,extra;
@@ -152,7 +152,9 @@ struct City{
   for(NSArray* t in info[@"trees"]){
    trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue],
      {[t[10] floatValue],[t[11] floatValue],[t[12] floatValue],[t[13] floatValue]},
-     {[t[14] floatValue],[t[15] floatValue],[t[16] floatValue],[t[17] floatValue]}});
+     {[t[14] floatValue],[t[15] floatValue],[t[16] floatValue],[t[17] floatValue]},
+     t.count<22?float4{}:float4{[t[18] floatValue],[t[19] floatValue],[t[20] floatValue],[t[21] floatValue]},
+     t.count<26?float4{}:float4{[t[22] floatValue],[t[23] floatValue],[t[24] floatValue],[t[25] floatValue]}});
   }
   catalog=info[@"catalog"];
   if(info[@"gardenModels"])varieties=[info[@"gardenModels"] intValue];

@@ -19,6 +19,36 @@ int main(){
     prev=v.y;
    }
   }
+  // Sweep the actual trees, with the detailed asset in its measured
+  // orientation. A rest vertex at or below the roof may never touch the
+  // wall, regardless of which way that limb points in the shared model.
+  int count=0,pairs=0,turned=0,cleared=0,leaks=0,inspected=0;
+  float excess=0;
+  for(auto& t:c.trees){
+   if(!t.wallA.w)continue;
+   ++count;if(t.wallB.w)++pairs;
+   auto g=c.arboretum.at(t.kind*10+t.v+3000);
+   Instance ob=asTree(t),free=ob;
+   free.wallA=free.wallB=float4{};
+   bool moved=false;
+   for(int j=0;j<g->num;j+=std::max(1,int(g->num)/160)){
+    const auto& src=g->verts()[j];
+    auto p=transformVertex(src,ob),u=transformVertex(src,free);
+    inspected++;
+    if(!std::isfinite(p.x+p.y+p.z)||p.y!=u.y)return 21;
+    if(length_squared(p.pos()-u.pos())>.0001f)moved=true;
+    for(auto wall:{ob.wallA,ob.wallB}){
+     if(wall.w<=0||p.y>wall.w)continue;
+     auto across=[&](Vertex v){return (v.x-t.x)*wall.x+(v.z-t.z)*wall.y-wall.z;};
+     if(across(u)>.01f&&across(p)<0)cleared++;
+     if(across(p)>.001f){leaks++;excess=std::max(excess,across(p));}
+    }
+   }
+   if(moved)turned++;
+  }
+  printf("Facade checks on %d trees, %d double, %d adjusted, %d samples, %d cleared, %d beyond limit by up to %.3f m\n",count,pairs,turned,inspected,cleared,leaks,excess);
+  if(count<5000||pairs<1500||turned<1000||!cleared||leaks)return 22;
+
   int models=0,steps=0;uint64_t leaves=0,tri=0;
   for(auto& [key,g]:c.arboretum){
    if(key<3000||!g->detail)continue;
@@ -45,7 +75,9 @@ int main(){
    }
    tri+=g->count/3;models++;
   }
-  if(models!=57)return 10;
+  // Three variants per species, three extra plane trees and El Palo
+  // Alto's mature redwood. Three palms use their own frond geometry.
+  if(models!=19*3+3+1-3)return 23;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);
@@ -72,4 +104,3 @@ int main(){
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"Test failed: %s\n",e.what());return 1;}}
 }
-

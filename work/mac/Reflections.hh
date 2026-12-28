@@ -6,13 +6,23 @@ static Instance asShrub(const Shrub& s){
   {0,0,0,s.flower>0?1.f:0.f},vec4(rgb((uint32_t)s.flower))};
 }
 static Instance asTree(const Tree& tr){
- return Instance{{tr.x,tr.crown.w,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape};
+ return Instance{{tr.x,tr.crown.w,tr.z,tr.w},{cosf(tr.angle),sinf(tr.angle),tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape,tr.wallA,tr.wallB};
 }
 static Instance asActor(const Actor& a){
  return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
   {a.data[0],a.data[1],a.data[2],a.data[3]},{a.data[4],a.data[5],a.data[6],a.data[7]}};
 }
 static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
+// Keep reflected foliage and the ray-traced shadows on the same side
+// of the facade as the raster canopy. See clearEaves in autumn.metal.
+static inline void bendCrown(float& x,float& z,float y,float4 wall){
+ if(wall.w<=0)return;
+ float up=std::max(0.f,y-wall.w);
+ float span=std::min(1.429f,wall.z*.437f);
+ float flex=std::max(0.f,x*wall.x+z*wall.y-wall.z+span-.71f*up*up);
+ float bow=flex*flex/(flex+span);
+ x-=bow*wall.x;z-=bow*wall.y;
+}
 static Vertex transformVertex(Vertex v,const Instance& obj){
  float x=v.x,z=v.z;
  v.x=obj.center.x+(x*obj.spin.x+z*obj.spin.y)*obj.center.w;
@@ -27,9 +37,27 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
   float breadth=curve(1.68f,4.469f,y);
   float radius=obj.last.z*(1-breadth)+(1.f+outline)*breadth;
   float sway=curve(2.18f,8.34f,y);
-  v.x=obj.center.x+u*radius+sway*obj.last.x;
-  v.z=obj.center.z+w*radius+sway*obj.last.y;
+  u=u*radius+sway*obj.last.x;
+  w=w*radius+sway*obj.last.y;
   v.y+=std::min(4.04f*std::max(-.644f,1-obj.spin.z),3.48f*obj.spin.z-.239f)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+  bendCrown(u,w,v.y,obj.wallA);
+  if(obj.wallB.w>0){
+   // At an acute corner a bend away from B can return through A.
+   // Steer along the tangent of B to preserve the first clearance.
+   auto A=obj.wallA,B=obj.wallB;
+   float up=std::max(0.f,v.y-A.w);
+   float limit=A.z+.71f*up*up;
+   float before=u*A.x+w*A.y;
+   bendCrown(u,w,v.y,B);
+   float past=u*A.x+w*A.y-(.84f*limit+.16f*before);
+   if(past>0){
+    float d=A.x*B.x+A.y*B.y;
+    float k=past/std::max(.00001f,1.f-d*d);
+    u-=k*(A.x-d*B.x);w-=k*(A.y-d*B.y);
+   }
+  }
+  v.x=obj.center.x+u;
+  v.z=obj.center.z+w;
  }
  float nx=v.nx,nz=v.nz;
  v.nx=lrintf(nx*obj.spin.x+nz*obj.spin.y);
