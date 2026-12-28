@@ -1,3 +1,4 @@
+import {kiplingSurvey} from './university429Plan.js'
 import {foyerSurvey} from './miishienPlan.js'
 import {loadingSurvey} from './universityLoading.js'
 import {roadAxis} from './caminoCut.js'
@@ -69,6 +70,7 @@ export function installSurveys(data){
  nobuSite(data)
  waverleySurvey(data)
  eastGardens(data)
+ kiplingSurvey(data)
  replace(data,'s','cutwalk','omit')
  replace(data,'k','cutcurb','drop')
  // An early street inventory includes a maple inside the marked

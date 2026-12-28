@@ -107,25 +107,11 @@ function mechanical(f,l){
  exhaust(f.sub(384.482,-4.32,0,7.494),l,3.735,1.976,.745)
  for(let [x,d]of [[382.826,7.261],[383.919,19.434],[387.617,22.216]])vent(f.sub(x,-d,0,7.517))
 }
-function ends(b,r,l){
+function ends(b,r){
+ // The finished 425 is attached along this wall.
  const v=side(b,r,7)
  wall(v,0,v.len,0,7.767,0xb5a79a)
  v.box(v.len/2,7.724,0,v.len,.178,.228,0xb3ab9f,M.STONE)
- for(let s of [-1,1]){
-  let f=v.sub(2.495+s*1.973,0)
-  f.pole(0,.088,.124,7.535,.067,0x866952,M.METAL)
-  if(l)for(let y of [1.022,4.311,7.576])f.box(0,y,.124,.166,.042,.125,0xa48569,M.METAL)
- }
- if(l){
-  grille(v,3.019,4.704,.019,2.301,.683,0x9b9a93,l)
-  for(let u of [6.721,12.897,20.114]){
-   const q=v.sub(u,0)
-   q.box(0,1.843,.084,.666,.893,.184,0x939189,M.METAL)
-   q.ring(0,1.942,.198,.106,.106,.023,silver,M.METAL,10,0,2*pi)
-   q.disk(0,1.944,.202,.109,.109,0x5a5a57,M.METAL,10)
-   for(let s of [-.16,.16])q.pole(s,.125,.125,1.297,.026,0x78776a,M.METAL)
-  }
- }
 }
 function service(f,l,x,w,h,c,ventX){
  wall(f,0,w,0,h,c)
@@ -172,7 +158,7 @@ export function northShell(b,r,l){
  const west=side(b,r,5)
  wall(west,0,west.len,6.187,7.17,0xeee3ce)
  west.box(west.len*.5,7.167,.017,west.len,.112,.254,0xb4a695,M.STONE)
- ends(b,r,l)
+ ends(b,r)
  // Local x decreases from Kipling to Waverley on the back wall.
  const bays=[
   [389.12,381.196,7.74,1.718,4.616,0xb8b0a2],[381.196,376.52,7.548,1.276,3.315,0xe8d2ae],
