@@ -52,6 +52,7 @@ import {practice,practiceFrame} from './stadiumPractice.js'
 import {schoolStrolls,schoolPeople} from './courts.js'
 import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
+import {stellatoGuests} from './stellatoPlan.js'
 import {emersonDisplayGuests} from './emersonMarket.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
@@ -232,6 +233,8 @@ export class Crowd{
   bellGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[browsing,looking,talk][p],k,s))
   this.r=rng(534)
   emersonDisplayGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
+  this.r=rng(435)
+  stellatoGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
   this.r=rng(541)
   sovereignGuests((p,k)=>at(p,0,0,pi/2,stool,k),(p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(543)

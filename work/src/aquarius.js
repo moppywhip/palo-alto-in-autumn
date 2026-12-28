@@ -1,3 +1,5 @@
+import {barker} from './barkerHotel.js'
+import {stellato} from './stellato.js'
 import {pho} from './pho185.js'
 // The blocks between Lytton Ave and University Ave. Distances are local
 // survey metres. At the cinema, +x of a Frame points north up Emerson.
@@ -273,8 +275,8 @@ function baker(b,rec,l){
  // Birge Clark's 435–439 building. Recessed ten-light sash bays over a
  // band of translucent square lights. Both retail bays share the cornice.
  let q=new Frame(b,9.155,-64.8,pi/2)
- const w=15.21,p=w/5,sand=0xdfd5bf,trim=0xddd4c4,coffee=0x363733,sash=0x595140
- shell(b,rec,l,sand,M.STUCCO,'W')
+ const w=15.21,p=w/5,sand=0xdfd5bf,trim=0xddd4c4,sash=0x595140
+ shell(b,rec,l,sand,M.STUCCO,'W','S')
  q.box(0,6.591,-.512,w,6.956,.404,sand,M.STUCCO)
  q.box(0,6.564,-.156,w,1.284,.297,trim,M.STUCCO)
  q.box(0,9.748,-.17,w,1.067,.364,sand,M.STUCCO)
@@ -311,42 +313,8 @@ function baker(b,rec,l){
   q.box(x,3.047,-.137,.357,5.992,.481,sand,M.STUCCO)
   q.box(x,.485,-.114,.41,.747,.547,0xa79f8e,M.STONE)
  }
- let f=q.sub(-4.818,0)
- f.front(0,1.813,-.736,5.082,3.389,coffee,M.STONE)
- pane(f,-1.525,1.719,.384,3.412,2,stainless,54,l,-.272,2.749)
- pane(f,1.531,1.724,.384,3.412,2,stainless,54,l,-.273,2.749)
- door(reveal(f,0,1.447,.154,3.386,.503,coffee),0,0,1.402,3.385,stainless,l,435,false,54)
- f.box(0,3.813,.507,5.069,.783,1.25,coffee,M.FABRIC)
- f.b.quad(f.p(-2.534,4.202,1.142),f.p(2.534,4.202,1.142),f.p(2.534,5.059,.026),f.p(-2.534,5.059,.026),0x343432,M.FABRIC)
- sign(f,0,3.895,1.139,4.372,.686,'Caffè Stellato',paper,'Script',400,2,false,true)
- sign(f,0,3.58,1.151,2.29,.136,'GELATO   •   ESPRESSO',paper,'Narrow',460,9)
- for(let d of [-1,1]){
-  let g=f.sub(d*2.508,.542,-pi/2*d)
-  g.front(0,4.122,.032,1.154,1.427,coffee,M.FABRIC)
-  sign(g,0,4.008,.041,1.04,.282,'Stellato',paper,'Script',400)
- }
- // Stair to the hotel and the former pizza space at 441.
- let stair=reveal(q,-1.179,1.712,.155,3.425,.686,sand)
- door(stair,0,.036,1.507,3.413,0x685345,l,439,false,M.GLASS,true,.729)
- sign(q,-1.216,3.684,.083,1.409,.263,'BAKER',bronze,'Fraunces',580,14)
- let v=q.sub(3.534,0)
- v.box(0,.376,-.067,7.661,.631,.341,0xa04531,M.TILE)
- v.front(0,2.142,-1.067,7.683,3.078,0x393c38,M.STUCCO)
- pane(v,-2.626,2.373,.697,3.471,2,iron,M.GLASS,l,-.142,2.894,.086,0x8e8476)
- pane(v,2.479,2.483,.697,3.471,2,iron,M.GLASS,l,-.141,2.894,.086,0x93897a)
- v.box(0,.437,-.093,2.683,.658,.464,0x564638,M.STONE)
- door(reveal(v,0,2.772,.158,3.458,.91,iron,M.METAL,.167),0,.031,2.705,3.409,iron,l,441,true,M.GLASS)
- if(l){
-  for(let i=0;i<39;i++)v.front(-3.796+i*.199,.393,.109,.009,.569,0x78402d)
-  for(let j=0;j<3;j++)v.front(0,.165+j*.193,.11,7.628,.012,0x76422f)
- }
- shade(v,0,3.622,7.53,.041,.853,0x25272c,l,'','Narrow',0,.406,.181)
- for(let j of [-1,1]){
-  v.front(j*2.478,1.786,-.12,.937,1.078,0xeddebf,M.FABRIC)
-  sign(v,j*2.478,1.989,-.113,.824,.221,'FOR LEASE',0x293d54,'Narrow',710)
-  sign(v,j*2.478,1.745,-.108,.781,.124,'441 EMERSON',0x854436,'Narrow',590)
-  v.front(j*2.478,1.531,-.099,.626,.024,0x383e4f)
- }
+ stellato(b,l)
+ barker(q,l)
 }
 function ruby(b,rec,l){
  const q=new Frame(b,9.15,-49.545,pi/2)

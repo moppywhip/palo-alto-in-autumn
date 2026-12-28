@@ -7,6 +7,7 @@ import {inCassis,shopFloor,cashX} from './homerCassisPlan.js'
 import {inThai} from './thaiphoon.js'
 import {inRose} from './rose.js'
 import {inSovereign} from './sovereign.js'
+import {inStellato,cafeGrid} from './stellatoPlan.js'
 import {inBell,bookGrid} from './bellsPlan.js'
 import {inMac,macGrid,macFloor} from './macArthurPlan.js'
 import {inWhole,wholeGrid,wholeLevel} from './wholeFoodsPlan.js'
@@ -58,6 +59,7 @@ export const rooms=[
  room('Cassis',inCassis,cashX-3.5,430,57,148,28,3,shopFloor),
  room('Whole Foods Market',inWhole,...wholeGrid,wholeLevel),
  room('MacArthur Park',inMac,...macGrid,macFloor),
+ room('Caffè Stellato',inStellato,...cafeGrid),
  room('Bell’s Books',inBell,...bookGrid),
  ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor))
 ]
