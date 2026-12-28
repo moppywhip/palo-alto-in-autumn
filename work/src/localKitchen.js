@@ -1,6 +1,7 @@
 // Local Union 271. The burger is plated with a side leaf, tomato and
 // crinkle-cut pickles. The brunch plate follows the berry toast photo.
 import {M,TAU,pi,sin,cos,rng,smooth,blend,tint,abs,min,max,sqrt,mix} from './palette.js'
+import {Frame} from './mesh.js'
 import {dish,lathe,surface,brioche,toast,gloss,char,herb,china,sugared} from './tableware.js'
 import {rocket,crag,seed} from './garnish.js'
 function potato(f,R,l){
@@ -202,4 +203,18 @@ export function frenchToast(root,l){
  lathe(q,[[.1,.32],[25,.32],[27.14,1.41],[32.63,35.67],[34.26,37],[34.61,38.52],[33.35,39.42],
    [31.63,38.13],[29.33,27.41],[24.7,3.52],[1,2.34]],0xe8e1d8,M.CHROME,n)
  lathe(q,[[30.43,31.02],[29,30.18],[26,29.67],[24,29.43,0x752311],[11,29.28],[.12,29.21]],0x591808,gloss,n)
+}
+
+
+// Use the same dishes on the tables within arm’s reach. The kitchen
+// works in millimetres in a dish-local frame. Rotate before converting
+// so that the packed normals are also correct in the static room batch.
+export function cover(p,food,angle){
+ const b=p.b,begin=b.vi
+ food(new Frame(b,0,0,p.a+angle),0)
+ for(let i=5*begin;i<b.vi*5;i+=5){
+  const x=b.v[i]*.000874,y=b.v[i+1]*.000874,z=b.v[i+2]*.000874
+  b.v[i]=p.x+x;b.v[i+1]=p.y+y;b.v[i+2]=p.z+z
+  b.v[i+3]=x+.541*y;b.v[i+4]=z+.317*y
+ }
 }

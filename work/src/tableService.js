@@ -8,6 +8,9 @@ import {shoulders} from './person.js'
 // Two patio covers are reached from behind the chairs. The bar and
 // window tables have space to serve across the end of the tabletop.
 const run={
+ '271-bar':[1,.171,-.958,-1.537,0,.647,-1.542],
+ '271-window':[-1,.714,.407,.432,pi/2,.791,.527],
+ '271-curb':[1,.789,.101,.094,0,.742,.087],
  shibori:[1,.626,.174,.478,pi/2,.822,.163],
  poppies:[-1,.712,.141,.168,.407,.657,.099],
  teal:[1,.688,.145,.39,pi/2,.783,.143],
@@ -28,15 +31,16 @@ export function handoff(q,b){
  const stop=smooth(.018,1.123,t)
  const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.812,2.423,t))
  const release=smooth(1.527,1.715,t),out=smooth(1.868,2.58,t)
- const shoulder=mix(path,turn,smooth(.421,1.161,t)*(1-smooth(2.067,2.769,t)))
+ const bar=!!q.table.bar
+ const shoulder=bar?turn:mix(path,turn,smooth(.421,1.161,t)*(1-smooth(2.067,2.769,t)))
  const v=(s>0?pi:0)+s*shoulder
  const ax=x+cos(path)*distance,az=z+sin(path)*distance
  const root=f.p(s*ax,0,az)
  const long=path>1.4
  const u=1-smooth(q.venue===1?.645:.789,1.726,t)
  const early=1-smooth(.12,.83,t)
- const sideX=long?x-(q.table.id==='shibori'?.15:.118)+.14*early:.233
- const sideZ=long?z-.51:-.024
+ const sideX=bar?.015:long?x-(q.table.id==='shibori'?.15:.118)+.14*early:.233
+ const sideZ=bar?-.329:long?z-.51:-.024
  const X=(sideX+cos(path)*length*(1-stop))*u
  const Z=(sideZ+sin(path)*length*(1-stop))*u
  // Move the rim clear of the water glass while the plate is high.
@@ -45,7 +49,7 @@ export function handoff(q,b){
  const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
  // Support the china underneath. The pizza pan sits on a wire trivet.
  const radius=[.156,.151,.145,.159][b.item]
- const alpha=mix(angle,path,smooth(.064,.836,1-stop))
+ const alpha=bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
  const reach=radius+.108+.138*release
  const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
  const dx=ax-gripX,dz=az-gripZ

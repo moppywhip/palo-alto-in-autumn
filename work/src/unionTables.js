@@ -8,6 +8,16 @@ export const room=(b,y=.162)=>new Frame(b,134.93,-11.43,0,y)
 export const counter=(b,y)=>room(b,y).sub(2.013,-12.653,pi/2)
 export const stools=Array.from({length:11},(_,i)=>4.153-i*.78)
 export const tall=.252
+// Pull the fifth stool up to the polished edge. The plate, foot ring
+// and camera use the same position even with a diner on either side.
+export const barIndex=4
+export const barDepth=j=>j===barIndex?.974:1.15
+export function counterSeat(b){
+ const f=counter(b)
+ const chair=f.sub(stools[barIndex],barDepth(barIndex),pi)
+ return {id:'271-bar',bar:true,chair,plate:f.sub(stools[barIndex],.525,0,1.098),
+  top:.464+tall,foot:.233,rail:.219,approach:[134.93,chair.z]}
+}
 
 // Each line is one pair of small tables, or half a transverse high top.
 // The last two columns are masks for playable and occupied chairs.

@@ -7,7 +7,7 @@ import {setPrinter} from '../src/atlas.js'
 import {union271,unionGuests} from '../src/union271.js'
 import {windowTables} from '../src/unionSidewalk.js'
 import {tour} from './sidewalkTour.mjs'
-import {settings,unionTables,tables,archLine,counter,kitchen,tall,room,stools} from '../src/unionTables.js'
+import {settings,unionTables,tables,archLine,counter,kitchen,tall,room,stools,barDepth,barIndex,counterSeat} from '../src/unionTables.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data,null),g=world.nav
@@ -25,8 +25,15 @@ assert.equal(bases.length,settings.length)
 assert.equal(playable.filter(t=>t.top>.68).length,3)
 assert.equal(playable.filter(t=>t.chair.x>center.x).length,2)
 assert.equal(stools.length,11)
+const bar=counterSeat(null)
+assert.equal(barIndex,4)
+assert(!patrons.some(f=>near(f,bar.chair)))
+assert(near(bar.chair.sub(0,.449),bar.plate))
+assert(!g.occupied(...bar.approach,.31))
+assert(barDepth(barIndex)-.449+.156 < .311+.914/2,'Whole burger plate on counter')
 for(const [i,k] of stools.entries()){
- const p=counter(null).sub(k,1.15)
+ const p=counter(null).sub(k,barDepth(i))
+ if(i===barIndex)assert(near(p,bar.chair))
  const d=center.z-p.z
  assert(d>archLine[1]-.5&&d<archLine[3])
  assert(p.x>center.x+.73&&p.x<center.x+1.09)

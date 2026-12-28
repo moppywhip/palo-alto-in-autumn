@@ -54,7 +54,7 @@ To visit **The Willows Market**, follow Middlefield over San Francisquito Creek 
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
-For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Walk in past the host stand. You can sit by the front windows, beside the wall planters or at a high-top across from the bar. When you see a seat prompt, press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
+For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Indoors, walk past the host stand to sit near the front windows, beside the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
 Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union and Wildseed.
 
@@ -151,6 +151,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [The trailer guide](work/test/film/README.md) covers the [21 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
+* [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
 * [Dining at Local Union 271 and Wildseed](work/references/dining.md) covers both interiors, menu references, the four dishes and the camera.

@@ -177,7 +177,7 @@ export function filaments(p,l,R){
 
 // A folded pothos leaf follows a curved midrib. The two rounded lobes
 // sit above the stem. Small leaves along the vine hang down by the tip.
-function leaf(p,R,l,length,rise){
+export function leaf(p,R,l,length,rise){
  const bend=length*R.b(.106,.421),w=length*R.b(.242,.376)
  const c=R.pick([0x67903f,0x4d7e49,0x839f48,0x437244,0x507943,0x75853c,0x365f31,0x385f27])
  const stripe=R()<.248,twist=R.b(-.831,.793)
@@ -209,7 +209,7 @@ function leaf(p,R,l,length,rise){
 }
 // Narrow, cream-striped leaves arch out of a rosette. Keep a separate
 // bend for every ribbon so that the tips curl below the planter.
-function ribbon(f,R,l){
+export function ribbon(f,R,l){
  const angle=R.b(-.286,3.411),length=R.b(.152,.396)
  const q=f.sub(0,0,angle)
  const height=R.b(.096,.298),bend=R.b(.085,.277),scale=R.b(.009,.021)
@@ -230,7 +230,7 @@ function ribbon(f,R,l){
   }
  }
 }
-function trail(p,R,l,count){
+export function trail(p,R,l,count){
  let a=R.b(0,6.28),x=0,z=0,y=0
  for(let i=0;i<count;i++){
   a+=.41

@@ -3,7 +3,7 @@
 import {M,pi,TAU,cos,sin,rng,tint} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
-import {trough} from './unionCraft.js'
+import {trough,leaf,trail} from './unionCraft.js'
 import {lathe} from './tableware.js'
 
 const walnut=0x71452a,oak=0x956242,edge=0xbb8d5c,copper=0xc47e4f,ebony=0x201e1c,glass=0x547c11
@@ -110,7 +110,7 @@ export function monitor(f,x,y,z,w,l,ice=false){
   f.front(x+w*.42,y-h/2-.021,z+.062,.012,.006,0x87db8b,M.GLOW)
  }
 }
-function bottle(q,x,y,z,R,l,k){
+export function bottle(q,x,y,z,R,l,k){
  const shape=k%6
  const c=R.pick([0x46351e,0x214644,0xa35626,0x717f56,0x763121,0xd8c489,0x2c4025,0x45291e,0x7c4325,0x9dabb1])
  let r=R.b(.032,.049),h=R.b(.132,.209),n=l===2?8:6
@@ -144,24 +144,45 @@ function cooperage(f,x,l){
   p.pole(0,.19,1.543,.058,.008,silver,M.CHROME)
  }
 }
+// On the stiles, four rose copper mugs hang one below another. Glasses
+// slide into brass runners just below the shelf. There are refrigerators
+// under the left television, so only the side bays have glass racks there.
 function mugs(q,x,l){
- const f=q.sub(x,.457,0,1.453)
- f.pipe([-.935,0,0],[.935,0,0],.013,silver,M.CHROME)
- for(let j=-6;j<=6;j++){
-  let p=f.sub(j*.143,-.021,j%2?.221:-.056)
-  p.pole(0,0,-.123,.091,.042,copper,M.METAL,.048,10)
-  p.pole(0,0,-.036,.007,.051,0xe5ad72,M.METAL,.051,10)
+ const f=q.sub(x,.498,0,1.642)
+ f.pipe([0,-.381,0],[0,.259,0],.007,bronze,M.METAL,.007,7)
+ for(let j=0;j<4;j++){
+  const y=.185-j*.14,d=x<0?1:-1
+  let p=f.sub(.038*d,.025,.16*sin(j),y)
+  lathe(p,[[.003,0],[.041,0],[.045,.012],[.048,.087],[.05,.089],[.05,.096],[.046,.096],[.045,.087],[.041,.009],[.002,.008]],copper,M.METAL,l===2?11:7)
   if(l===2){
-   p.pole(0,0,-.122,.007,.044,0xffbd80,M.METAL,.045,10)
-   p.pipe([.03,-.101,0],[.07,-.083,0],.005,copper,M.METAL)
-   p.pipe([.069,-.084,0],[.067,-.018,0],.006,copper,M.METAL)
-   p.pipe([.067,-.018,0],[.037,-.048,0],.005,copper,M.METAL)
-   p.pipe([.053,-.026,0],[.053,.004,.021],.004,silver,M.CHROME)
+   p.pole(0,0,.003,.007,.044,0xefae71,M.METAL,.045,10,false)
+   p.pole(0,0,.085,.007,.05,0xe8bb8c,M.METAL,.05,10,false)
+   p.pipe([-.042*d,.02,0],[-.072*d,.026,0],.006,edge,M.METAL)
+   p.pipe([-.072*d,.026,0],[-.074*d,.067,0],.006,edge,M.METAL)
+   p.pipe([-.074*d,.067,0],[-.042*d,.079,0],.006,edge,M.METAL)
+   f.pipe([0,y+.047,0],[-.024*d,y+.047,.048],.0039,iron,M.CHROME)
   }
  }
 }
-
-
+function glassRack(q,x,count,l){
+ const p=q.sub(x,.424,0,1.359)
+ const n=l===2?13:7
+ for(let j=0;j<count;j++){
+  const t=p.sub((j-(count-1)/2)*.128,-.013*(j%2))
+  for(let d of [-1,1]){
+   t.box(.016*d,.01,-.078,.014,.008,.243,bronze,M.METAL)
+   t.box(.024*d,.021,-.078,.004,.021,.245,bronze,M.METAL)
+  }
+  // Profile starts at the mouth of each inverted glass.
+  lathe(t,[[.042,-.194],[.046,-.159],[.053,-.104],[.041,-.077],[.007,-.063],
+   [.003,-.057],[.003,.008],[.01,.013],[.036,.014],[.036,.018],[.001,.018]],0x314d00,78,n)
+  lathe(t,[[.042,-.195],[.041,-.194],[.043,-.187]],0xdce8e0,M.CHROME,n)
+  if(l===2)for(let a of [0,1.4,3.331]){
+   const g=t.sub(0,0,a)
+   g.pipe([.046,-.16,0],[.054,-.105,0],.0014,silver,M.CHROME,.0011,4)
+  }
+ }
+}
 function cabinet(p,l,R,end){
  p.box(0,2.942,.06,3.917,3.347,.137,walnut,M.MAPLE)
  p.front(0,2.965,.141,3.864,3.269,0x8f9e9e,M.CHROME)
@@ -204,7 +225,13 @@ function cabinet(p,l,R,end){
   if(l===2)for(let y of [3.397,3.993])bottle(p,i,y,.317,R,1,4)
  }
  for(let x of [-.5,0,.5])p.box(x,3.935,.244,.041,1.076,.129,oak,M.MAPLE)
- mugs(p,0,l)
+ if(l){
+  for(let d of [-1,1]){
+   mugs(p,d*.987,l)
+   glassRack(p,1.426*d,5,l)
+  }
+  if(end)glassRack(p,0,14,l)
+ }
 }
 function espresso(p,l){
  p.box(0,1.12,.256,.762,.436,.425,ebony,M.METAL)
@@ -278,6 +305,62 @@ export function cooler(f,l){
  }
 }
 
+// Three floating shelves with clipped tickets and succulents occupy
+// the plaster pier. A narrow lamp lights the register below.
+function register(p,l){
+ const R=rng(27148)
+ p.box(0,2.819,.197,.398,3.827,.358,0xf1ebdb,M.STUCCO)
+ for(let [j,y] of [1.973,2.461,2.946].entries()){
+  const f=p.sub(0,.469,0,y)
+  f.box(0,0,0,.334,.047,.203,oak,M.MAPLE)
+  if(!l)continue
+  const x=j===1?.09:-.082
+  if(j===0)bottle(f,.072,.025,.007,R,l,5)
+  else{
+   const t=f.sub(-x,0,j*.21,.026)
+   t.pole(0,0,0,.086,.042,0x9bab89,M.GLAZE,.053,11)
+   for(let u=0;u<10;u++)leaf(t.sub(0,0,2.411*u,.087),R,1,R.b(.026,.061),R.b(.015,.079))
+  }
+  const g=f.sub(x,0,0,.024)
+  g.pole(0,0,.001,.076,.043,0x826440,M.METAL,.049,11)
+  g.pole(0,0,.068,.011,.052,edge,M.METAL,.053,11)
+  for(let u=0;u<14;u++)leaf(g.sub(0,0,u*2.403,.076),R,1,R.b(.044,.094),R.b(-.034,.088))
+ }
+ // Fluted plaster panel between the high shelves, below the spring.
+ p.box(0,3.81,.393,.411,.82,.037,0xf8efdb,M.STUCCO)
+ if(l===2){
+  for(let d of [-1,1])for(let k of [0,1])p.box(d*(.156+.038*k),3.81,.412,.022,.806,.027,paper,M.STUCCO)
+  for(let j=0;j<8;j++)for(let i=0;i<3;i++){
+   const f=p.sub((i-1)*.092,.413,0,3.478+j*.094)
+   for(let d of [-1,1])for(let s of [-1,1])f.pipe([0,s*.042,0],[d*.042,0,0],.009,0xe8dcc6,M.STUCCO,.008,5)
+   f.ball(0,0,.003,.016,paper,M.STUCCO,.016,.009,6)
+  }
+ }
+ p.box(0,1.674,.403,.082,.119,.053,bronze,M.METAL)
+ p.pipe([0,1.68,.406],[0,1.68,.541],.016,iron,M.METAL)
+ p.pole(0,.541,1.565,.119,.083,copper,M.METAL,.019,12)
+ p.ball(0,1.541,.541,.041,0xffd79b,M.GLOW,.051,.041,9)
+ if(!l)return
+ const pos=p.sub(-.011,.565,0,.886)
+ pos.box(0,.022,.009,.176,.041,.142,ebony,M.METAL)
+ pos.box(0,.086,-.007,.061,.15,.043,iron,M.METAL)
+ pos.box(0,.194,.019,.255,.151,.022,ebony,M.METAL)
+ pos.front(0,.194,.031,.24,.137,0xd4e3df,M.MATTE)
+ if(l===2){
+  for(let d of [-1,1])for(let j=0;j<4;j++)pos.front(.055*d,.219-.022*j,.032,.096,.016,0xc3d4cf,M.MATTE)
+  pos.front(0,.248,.032,.212,.011,0x668890,M.MATTE)
+ }
+ for(let d of [-1,1]){
+  const f=p.sub(.103*d,.442,d*.098,1.057)
+  f.box(0,.178,0,.174,.283,.014,walnut,M.MAPLE)
+  f.front(0,.166,.008,.153,.247,paper,M.FABRIC)
+  f.box(0,.301,.013,.068,.036,.014,silver,M.CHROME)
+  for(let i=0;i<13;i++)f.box(-.013,.266-i*.015,.01,R.b(.052,.119),.002,.002,0x998875,M.MATTE)
+  const q=p.sub(d*.514,.483,0,3.471)
+  trail(q,R,l,6+d)
+  for(let j=0;j<4;j++)q.box(d*j*.042,0,.01,.037,R.b(.171,.244),.138,R.pick([0x443434,0x885942,0x727242]),M.FABRIC)
+ }
+}
 function millwork(f,l,R){
  // High glass shelves across two adjoining bays, with a planting
  // near the top of every other vertical stile.
@@ -289,9 +372,7 @@ function millwork(f,l,R){
    trough(g,.646,l,R,11)
   }
  }
- for(let x of [-.061,.061]){
-  f.pole(x,.318,.918,3.69,.027,oak,M.MAPLE)
- }
+ register(f,l)
  f.pipe([-4.377,3.389,.758],[4.367,3.389,.758],.022,ebony,M.METAL)
  for(let x of [-4.031,0,4.031]){
   f.pipe([x,3.387,.021],[x,3.387,.784],.021,ebony,M.METAL)
@@ -316,6 +397,88 @@ function carving(p,l){
   p.pipe([d*.049,.137,.181],[d*.059,.225,.209],.026,oak,M.PLANK,.005,6)
   p.ball(d*.064,.103,.261,.012,ebony,M.GLASS,.012,.012,6)
   if(l===2)p.ball(d*.034,.009,.387,.009,ebony,M.MATTE,.012,.008,6)
+ }
+}
+function tulips(q,l){
+ // Yellow tulips in the white bottle on the service ledge.
+ const r=rng(3683)
+ lathe(q,[[.007,.001],[.061,.001],[.069,.012],[.069,.196],[.056,.231],[.028,.25],[.027,.284],[.032,.289],[.031,.301],[.024,.297]],0xf6f0e0,M.GLAZE,l===2?15:9)
+ q.pole(0,0,.26,.019,.03,edge,M.FABRIC,.03,9)
+ q.pipe([-.017,.264,.021],[-.042,.145,.056],.0028,edge,M.FABRIC,.0031,4)
+ q.pipe([.009,.269,.029],[.026,.161,.058],.0026,edge,M.FABRIC,.0032,4)
+ for(let j=0;j<8;j++){
+  const f=q.sub(0,0,j*2.4),x=r.b(.046,.109),y=r.b(.421,.509)
+  f.pipe([.009,.278,0],[x,y,0],.004,0x628439,M.MATTE,.003,6)
+  for(let d of [-1,1])leaf(f.sub(.009,.002,d*r.b(.04,.979),.31),r,l,.072,r.b(.076,.126))
+  const p=f.sub(x,0,r.b(-1.17,.528),y)
+  p.ball(0,.015,0,.024,0xea991b,M.MATTE,.032,.022,8)
+  if(l===2)for(let n=0;n<6;n++){
+   const t=p.sub(0,0,n*TAU/6)
+   t.pipe([.007,-.012,.001],[.019,.034,.003],.011,r.pick([0xf9c32b,0xf2b339,0xfbd053]),M.GLAZE,.015,7)
+   t.ball(.022,.035,0,.013,0xffd147,M.MATTE,.014,.014,7)
+  }
+ }
+}
+const print=()=>pic('271 drink list',198,268,(c,w,h)=>{
+ c.fillStyle='#faf6ed';c.fillRect(0,0,w,h)
+ const R=rng(7241)
+ c.strokeStyle='#57422e';c.lineWidth=1.4;c.strokeRect(7,7,w-14,h-14)
+ textFit(c,'LOCAL UNION',99,28,139,17,'Serif',700,'#363939')
+ textFit(c,'2 7 1',99,44,59,14,'Serif',640,'#363939')
+ for(let j=0;j<3;j++){
+  let y=72+j*62
+  textFit(c,['FROM THE BAR','WINE','DRAFT'][j],99,y-4,118,10,'Serif',670,'#8b562c')
+  c.fillStyle='#72675d'
+  for(let i=0;i<4;i++)for(let x of [17,106]){
+   c.fillRect(x,y+7+10*i,R.b(27,54),2.7)
+   c.fillRect(x+59,y+7+10*i,5,2.7)
+   c.fillRect(x,y+11+10*i,R.b(42,54),1)
+  }
+ }
+})
+export function barList(p,l){
+ p.box(0,.002,0,.232,.004,.314,walnut,M.MAPLE)
+ p.box(.001,.0047,.001,.223,.002,.306,paper,M.FABRIC)
+ if(l===2){
+  p.flat(0,.0062,0,.219,.298,0xffffff,M.POSTER,print())
+  p.box(0,.007,-.148,.052,.004,.014,bronze,M.METAL)
+ }
+}
+function tableCard(p,l){
+ p.box(0,.005,0,.134,.009,.074,ebony,M.METAL)
+ p.box(0,.088,0,.114,.168,.014,ebony,M.METAL)
+ for(let a of [0,pi]){
+  const t=p.sub(0,0,a)
+  t.front(0,.09,.008,.108,.159,0xd5e8dd,M.MATTE)
+  t.disk(0,.132,.0086,.029,.029,0xb89c6a,M.MATTE,8)
+  t.disk(0,.132,.0092,.024,.024,0xb25a45,M.MATTE,8)
+  if(l===2){
+   sign(t,0,.132,.0099,.036,.02,'271',paper,'Serif',740)
+   for(let k=0;k<6;k++)t.front(0,.085-.009*k,.009,k===0?.079:k===5?.041:.073,k===0?.004:.002,ebony,M.MATTE)
+  }
+ }
+}
+export function barTop(f,l){
+ const R=rng(13851)
+ tableCard(f.sub(-.481,.094,0,1.097),l)
+ tulips(f.sub(.513,.166,.265,1.097),l)
+ // Steel drainboard, brass fasteners and a few freshly cut lemons.
+ f.box(0,1.098,-.062,8.962,.008,.134,0x908d84,M.METAL)
+ if(l===2)for(let j=-95;j<=95;j++)for(let d of [-1,1]){
+  f.box(j*.046,1.1025,-.057+.031*d,.027,.0013,.009,0x3f4441,M.MATTE,16)
+ }
+ for(let j=0;j<3;j++){
+  const p=f.sub(.084+.079*j,.103+R.b(-.027,.026),R()*pi,1.133)
+  p.ball(0,0,0,.048,0xe3b028,M.MATTE,.035,.036,9)
+  p.ball(.046,0,0,.008,0xd59718,M.MATTE,.011,.01,6)
+ }
+ // Order slip rail and polished shakers on the rear worktop.
+ for(let x of [-3.864,1.723,3.585]){
+  const p=f.sub(x,-.915,0,.886)
+  for(let k of [-1,0,1]){
+   const q=p.sub(.103*k,0,R.b(-.169,.121))
+   lathe(q,[[.039,.001],[.041,.015],[.027,.122],[.013,.142],[.013,.151],[.029,.176],[.037,.223],[.029,.237]],silver,M.CHROME,l===2?10:6)
+  }
  }
 }
 export function backBar(f,l){

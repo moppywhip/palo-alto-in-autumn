@@ -141,6 +141,7 @@ struct City{
  Player p,observer;
  bool third=false,seated=false,bench=false;
  int auditorium=0,restaurant=0,dish=0;
+ NSString* tableLocation=nil;
  bool served=false,dishInFrame=false;
  float diningGain=0;
  bool atTable()const{return seated&&restaurant;}
@@ -497,12 +498,12 @@ struct City{
   cycling=flags&1;
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
-  if(a.count<34)throw std::runtime_error("Character simulation failed.");
+  if(a.count<35)throw std::runtime_error("Character simulation failed.");
   p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
   p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
   third=[a[25] boolValue];auditorium=[a[26] intValue];seated=[a[27] boolValue];bench=[a[28] boolValue];
   restaurant=[a[29] intValue];dish=[a[30] intValue];served=[a[31] boolValue];
-  diningGain=[a[32] floatValue];dishInFrame=[a[33] boolValue];
+  diningGain=[a[32] floatValue];dishInFrame=[a[33] boolValue];tableLocation=a[34];
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];

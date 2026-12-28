@@ -5,17 +5,21 @@ import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
 import {Stride,transform} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
-import {counter,room,stools,tables} from '../src/unionTables.js'
+import {counter,room,stools,tables,barDepth} from '../src/unionTables.js'
+import {curbSeats,windowTables} from '../src/unionOutside.js'
 import {unionGuests} from '../src/union271.js'
 import {wildGuests} from '../src/wildTables.js'
 
 const {hypot,abs,sin,cos}=Math
-const seats=[],J=new Float32Array(Stride)
-unionGuests(seat=>seats.push(seat),()=>{})
+const seats=[],staff=[],J=new Float32Array(Stride)
+unionGuests(seat=>seats.push(seat),(f,x,z)=>staff.push(f.sub(x,z)))
 wildGuests((f,x,z)=>seats.push(f.sub(x,z)))
 const aisle=room(null)
-const chairs=stools.map(x=>counter(null).sub(x,1.15))
+const chairs=stools.map((x,j)=>counter(null).sub(x,barDepth(j)))
 tables(null,null,p=>chairs.push(p))
+const street=[]
+curbSeats(null,null,(f,i)=>{if(i>=5)street.push(f)})
+windowTables(null,null,f=>street.push(f))
 const digits=[[.033,.697],[.015,.691],[-.003,.697],[-.021,.715],[.045,.745]]
 let frames=0
 for(const q of diningSeats)for(let choice=0;choice<2;choice++){
@@ -34,7 +38,16 @@ for(const q of diningSeats)for(let choice=0;choice<2;choice++){
   assert(J.every(Number.isFinite),id+' missing joint')
   const [x,,z]=root
   for(const a of seats.concat(q))assert(hypot(x-a.x,z-a.z)>.424,id+' occupied chair')
-  if(q.venue===1){
+  if(q.table.outside){
+   for(const f of street)assert(hypot(x-f.x,z-f.z)>.423,id+' server hit outdoor chair')
+   assert(z> -10.64&&z< -7.082,id+' service outside the brick walk')
+   if(id==='271-window')assert(x>134.933&&x<135.746)
+   if(id==='271-curb')assert(x>134.617&&x<135.337)
+  }else if(q.table.bar){
+   // The service path stays on the work side, between two bartenders.
+   assert(x>137.328&&x<137.5&&z> -23.037&&z< -21.944,'server left the bar')
+   for(const a of staff)assert(hypot(x-a.x,z-a.z)>.485,'bartenders share a mark')
+  }else if(q.venue===1){
    assert(abs(x-aisle.x)<.12,id+' server left the central aisle')
    for(const a of chairs)assert(hypot(x-a.x,z-a.z)>.78,id+' chair or stool in service path')
   }

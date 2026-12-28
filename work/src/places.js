@@ -30,7 +30,7 @@ export const places=[
  stop('greenrow','GreenRow','GreenRow','Town & Country · Suite 10',-407.48,590.993,-.89,-.041,-405.861,589.12,1.619,23,'Go inside for the fabric wall. Turn right along the walk for The UPS Store, Antoine’s and Rowan, or left for Poké House.'),
  stop('cardvault','CardVault','CardVault','Town & Country · Suite 125',-297.947,684.576,2.157,-.052,-303.407,692.801,1.575,27,'Look through the round vault into the lounge. Cross the drive for Briggs & Riley and Framebridge.'),
  stop('eyerly','Fred Eyerly Tower Well Park','Tower Well Park','201 Alma Street',-160,-406.15,.031,.448,-135,-402.294,9.431,47,'Follow the granite path to the two benches. Look for the iron hand wheel and the water tower behind it.'),
- stop('local271','Local Union 271','Local Union 271','271 University Avenue',134.93,-10.178,-1.571,.013,134.93,-12.423,2.242,14,'Walk down the center aisle. Press Q beside a table or a high-top to sit down and order.'),
+ stop('local271','Local Union 271','Local Union 271','271 University Avenue',134.93,-10.178,-1.571,.013,134.93,-12.423,2.242,14,'Press Q near a table to order. Try the open doors, the parklet or a high-top by the bar.'),
  stop('wildseed','Wildseed','Wildseed','Town & Country · Suite 110',-350.52665,725.4146,.586,-.032,-347.77487,726.75146,1.828,19,'Walk through the teal doors. Look for a seat by the blue banquette or out on the patio. Press Q to sit.')
 ]
 export const start=places[0],paly=places.find(p=>p.id==='paly')

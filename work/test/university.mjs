@@ -64,7 +64,7 @@ for(let r of data.b){
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
   let glass=0,canopy=0,tumblers=0
-  // Local Union uses the pane material for four kinds of curved glass.
+  // Local Union uses the pane material for curved glass.
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
   const shells=id===59643?new Map([
@@ -72,7 +72,9 @@ for(let r of data.b){
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
    [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}], // tumblers
-   ['sidewalk',{count:4*(l===2?14:7)*3*2,low:.917,high:1.011}]
+   [0x314d00,{count:34*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
+   [0x224d00,{count:43*(l===2?19:10)*12*2,low:.917,high:1.46}], // stemmed glasses
+   ['sidewalk',{count:3*(l===2?14:7)*3*2,low:.917,high:1.011}]
   ]):null
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]

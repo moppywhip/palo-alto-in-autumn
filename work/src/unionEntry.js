@@ -276,8 +276,12 @@ export function welcome(q,l){
  flowers(f.sub(-.474,0,0,1.074),l,rng(341))
  // Free-standing sign on a black post by the host's little brass cart.
  const t=q.sub(.785,-2.968,-.13)
- q.box(0,.007,-1.064,1.467,.014,.731,0x363336,M.FABRIC)
- if(l===2)for(let j=-9;j<=9;j++)q.box(0,.014,-1.064+j*.036,1.422,.0015,.021,0x44403f,M.FABRIC)
+ // Two ribbed entry mats lead onto the boards between the tables.
+ for(let [z,w,d]of [[-.582,1.087,1.419],[-2.087,1.211,1.475]]){
+  q.box(0,.006,z,w,.012,d,0x211f20,M.FABRIC)
+  q.box(0,.012,z,w-.043,.005,d-.041,0x343031,M.FABRIC)
+  if(l===2)for(let j=-19;j<=19;j++)q.box(0,.015,z+j*.034,w-.064,.002,.017,0x393638,M.FABRIC,16)
+ }
  t.pole(0,0,.014,1.007,.018,iron,M.METAL)
  t.pole(0,0,.002,.038,.154,iron,M.METAL,.146,12)
  t.box(0,1.249,0,.431,.692,.053,coal,M.MATTE)

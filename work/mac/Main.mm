@@ -622,6 +622,33 @@ static NSString* appName=@"Palo Alto in Autumn";
   require(!c.seated&&c.third&&!g.camera,"Walk away from the table");
  };
  dine(1,29,@"Union");
+ // The window and parklet are just a few paces apart. Verify the
+ // actual selected chair, not only the restaurant and its menu.
+ auto atUnion=[&](float x,float z,float a,NSString* tag,NSString* place,float seatX,float seatZ,int choice){
+  c.view(x,z,a,0);g.renderer.history=false;advance(5);
+  require(c.restaurant==1&&!c.seated&&[c.tableLocation isEqual:place],"Correct seat offer at 271");
+  [self capture:[tag stringByAppendingString:@"Prompt"]];
+  tap(12);advance(7);
+  require(g.foodMenu&&c.atTable()&&[c.tableLocation isEqual:place]&&
+    hypotf(c.lens().x-seatX,c.lens().z-seatZ)<.014,"Menu at the chosen seat");
+  [self capture:[tag stringByAppendingString:@"Menu"]];
+  press(A::orderMeal,choice);advance(50);
+  require(!c.served&&player(45)&&c.dish==choice,"Service at the bar or outside");
+  [self capture:[tag stringByAppendingString:@"Service"]];
+  advance(79);
+  require(c.served&&c.dishInFrame&&player(149+choice),"Dish in frame at the bar or outside");
+  [self capture:[tag stringByAppendingString:@"Plate"]];
+  tap(49);advance(3);
+  auto item=g.journal.entries.firstObject;
+  require([item[@"id"] intValue]==29&&[item[@"title"] containsString:mealName(1,choice).name],"Photo belongs to Local Union");
+  tap(14);advance(7);require(player(64)&&c.third,"Third person at 271");
+  g.toastUntil=0;[self capture:[tag stringByAppendingString:@"Guest"]];
+  tap(12);advance(3);
+  require(!c.seated&&hypotf(c.p.x-x,c.p.z-z)<.014,"Stand in the same spot at 271");
+ };
+ atUnion(134.93,-23.05,0,@"Bar",@"at the bar",135.969,-23.05,1);
+ atUnion(136.215,-9.641,-1.571,@"FoldingDoors",@"by the doors",136.215,-10.388,2);
+ atUnion(135.09,-8.228,1.571,@"Parklet",@"in the parklet",135.279,-6.526,1);
  dine(2,30,@"Seed");
  g.go(shop);advance(2);tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
  require(!g.directory,"Return to landmarks");

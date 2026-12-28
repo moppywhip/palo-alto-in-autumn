@@ -1,17 +1,32 @@
 // Table coordinates belong to the room builders. A guest's standing
 // position remains free in the aisle while the seated camera leans in.
 import {awayAt,setDown as readyAt,handoff,bringOrder,aisle} from './tableService.js'
-import {unionTables} from './unionTables.js'
+import {unionTables,counterSeat} from './unionTables.js'
+import {outsideSeats} from './unionOutside.js'
 import {wildTables} from './wildTables.js'
 import {villageLocal} from './villagePlan.js'
 import {atan2,sin,cos,pi,smooth,mix,hypot,abs,min,clamp} from './palette.js'
+// The street and indoor prompts name the actual table being offered.
+// In particular there is room to walk between the two outdoor prompts.
+function location(t){
+ if(t.bar)return 'at the bar'
+ if(t.id==='271-window')return 'by the doors'
+ if(t.id==='271-curb')return 'in the parklet'
+ if(t.id==='sun'||t.id==='oak')return 'on the patio'
+ if(t.id==='shibori')return 'by the banquette'
+ if(t.id==='teal')return 'in the lounge'
+ if(t.id==='poppies')return 'by the windows'
+ if(t.top>.68)return 'at a high-top'
+ if(t.chair.z> -14.83)return 'by the windows'
+ return t.chair.x>134.93?'by the planters':'by the chalkboards'
+}
 const seats=(list,venue,landmark)=>list.map(t=>{
  const {x,z,y:base,a}=t.chair,center=a+pi*.5,u=cos(center),v=sin(center)
  const raise=t.top-.465,y=base+1.236+raise
  const side=(t.approach[1]-z)*u-(t.approach[0]-x)*v<0?1:-1
- return {site:landmark,venue,table:t,x,y,z,u,v,base,center,side,raise}
+ return {site:landmark,venue,table:t,location:location(t),x,y,z,u,v,base,center,side,raise}
 })
-export const diningSeats=seats(unionTables(null),1,'local271').concat(seats(wildTables(null),2,'wildseed'))
+export const diningSeats=seats([...unionTables(null),counterSeat(null),...outsideSeats()],1,'local271').concat(seats(wildTables(null),2,'wildseed'))
 export function nearbyTable(p){
  if(p.cut||p.terrace||p.lift||p.below)return null
  let found=null,best=1.18**2
@@ -21,7 +36,10 @@ export function nearbyTable(p){
   // The middle of the University Avenue aisle runs parallel to
   // several tables. Leave time to read the prompt on a normal walk.
   const union=seat.venue===1
-  if(union&&p.z> -12.612)continue
+  if(seat.table.outside){
+   // Leave the midpoint of the sidewalk, map arrival and entrance open.
+   if(abs(dx)>.794||abs(dz)>.523)continue
+  }else if(union&&p.z> -12.612)continue
   if(abs(dx)>(union?1.53:1.18)||abs(dz)>1.18)continue
   const d=dx*dx*(union?.589:1)+dz*dz
   if(d>=best||hypot(p.x-seat.x,p.z-seat.z)>(union?2.584:2.176))continue
@@ -44,11 +62,15 @@ function focus(v,item,seconds){
 }
 // Blend through the open doors. The arcade and garden tables share
 // some of the dining-room sound while retaining the outside ambience.
+function terraceGain(x,z){
+ const edge=smooth(5.923,3.064,abs(x-134.93))
+ return edge*.443*smooth(-3.937,-6.191,z)*smooth(-11.61,-9.42,z)
+}
 export function diningGain(p){
  const {x,z}=p
- if(x>130.9&&x<138.9&&z> -31.065&&z< -8.1){
+ if(x>128.94&&x<140.88&&z> -31.065&&z< -3.937){
   const doors=smooth(-8.1,-13.134,z)*smooth(-31.065,-29.653,z)
-  return doors*smooth(3.97,3.126,abs(x-134.93))
+  return Math.max(doors*smooth(3.97,3.126,abs(x-134.93)),terraceGain(x,z))
  }
  if(x> -364&&x< -310&&z>703&&z<759){
   const [u,v]=villageLocal(x,z)
@@ -103,7 +125,7 @@ export class Service{
   if(s){
    const t=smooth(0,s.until,s.t+=dt)
    const greeting=s.item<0
-   v.a=mix(s.from,v.center+(greeting?aisle(v)*.738:0),t)
+   v.a=mix(s.from,v.center+(greeting?aisle(v)*(v.table.bar?.221:.738):0),t)
    v.b=mix(s.down,greeting?.019:target(v,s.item),t)
    v.view=mix(s.fov,greeting?63:s.item===2?34:38,greeting?t:smooth(.381,1,t))
    if(t===1)v.focus=null

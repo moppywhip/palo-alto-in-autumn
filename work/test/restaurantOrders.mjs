@@ -61,7 +61,20 @@ for(const [length,route] of [
  }
  assert(last===0&&peak===1)
 }
+// Check the two outside approaches from the sidewalk as well as from
+// the seat. A through walker and a visitor arriving at the pin must
+// both be able to reach the doorway without taking an outside place.
+for(let z=-11.89;z< -8.793;z+=.031)assert(!nearbyTable({x:134.93,z}))
+for(let x=131.31;x<=138.52;x+=.053)assert(!nearbyTable({x,z:-9.054}))
 const byId=new Set()
+const hints={
+ '271-window':'by the doors','271-curb':'in the parklet','271-bar':'at the bar',
+ '271-2b':'by the windows','271-6a':'by the chalkboards','271-8a':'by the planters',
+ '271-16a':'at a high-top','oak':'on the patio','teal':'in the lounge',
+ 'shibori':'by the banquette','poppies':'by the windows'
+}
+assert.equal(diningSeats.filter(x=>x.venue===1).length,10)
+assert.equal(diningSeats.filter(x=>x.venue===2).length,5)
 for(const q of diningSeats){
  const {table,site,venue}=q,{id,plate,approach:[x,z]}=table
  assert(!byId.has(id));byId.add(id)
@@ -71,6 +84,8 @@ for(const q of diningSeats){
  w.go({x,z,a:0,b:0})
  step(7)
  assert.equal(w.table?.table.id,id)
+ assert(w.table.location)
+ if(hints[id])assert.equal(w.table.location,hints[id])
  assert.equal(w.seat==null,true)
  assert(!service.order(null,1))
  assert(w.sit())
@@ -78,14 +93,23 @@ for(const q of diningSeats){
  let v=w.seat
  assert(!follow.active&&v.table===table)
  const level=diningGain(v)
- if(id==='oak'||id==='sun')assert(level>=.29&&level<=.51)
+ if(table.outside){
+  assert(nav.inside(q.x,q.z)&&!nav.inside(x,z))
+  assert(!world.life.crowd.static.some(g=>Math.hypot(g.x-q.x,g.z-q.z)<.432),'occupied outside seat')
+ }
+ if(id==='oak'||id==='sun'||table.outside)assert(level>=.29&&level<=.51)
  else assert(level>=.9&&level<=1,id+' room volume '+level)
  assert.equal(w.shot?.id,site)
  assert(Math.abs(q.base-w.height)<.015)
  const dx=plate.x-q.x,dz=plate.z-q.z
  assert(Math.hypot(dx,dz)>.35&&Math.hypot(dx,dz)<.52)
  assert(Math.abs(dx*q.v-dz*q.u)<1e-8&&dx*q.u+dz*q.v>.35)
- assert(plate.y-q.base-q.raise>.73&&plate.y-q.base-q.raise<.8)
+ if(table.bar){
+  assert.equal(id,'271-bar')
+  assert(Math.abs(plate.y-q.base-1.098)<.0001)
+  assert(Math.abs(q.raise-.251)<.0001)
+  assert(Math.abs(dx-.449)<.0001&&Math.abs(dz)<.0001)
+ }else assert(plate.y-q.base-q.raise>.73&&plate.y-q.base-q.raise<.8)
  assert(!service.order(v,0)&&!service.order(v,3))
  for(const choice of [1,2]){
   const key=150+(venue-1)*2+choice-1
@@ -162,8 +186,8 @@ for(const q of diningSeats){
  w.go(index('theatre'));step()
  assert(!service.bill&&!view().length&&diningGain(p)===0)
 }
-assert.equal([...byId].filter(id=>id.startsWith('271-')).length,7)
-assert.equal(byId.size,12)
+assert.equal([...byId].filter(id=>id.startsWith('271-')).length,10)
+assert.equal(byId.size,15)
 let faces=0
 for(const key of mealKeys)for(let l=0;l<=2;l++){
  const b=mealMesh(key,l)

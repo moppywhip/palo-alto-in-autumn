@@ -1,13 +1,14 @@
 // University side of 271. The cafe tables tuck through the open folds.
 // Their backs, feet, guests and the route out all use this row of centres.
 import {M,pi,sin,cos,rng,tint} from './palette.js'
+import {sidewalk,windowTables,windowIndex,occupiedWindow} from './unionOutside.js'
+import {pedestal,planks,pump} from './unionPavilion.js'
 import {room} from './unionTables.js'
-import {chair,linenRoll} from './unionCraft.js'
+import {chair,linenRoll,ribbon} from './unionCraft.js'
 import {bush,greens} from './garden.js'
 
 const ink=0x272426,steel=0x363032,porcelain=0xefeae2
 const wood=0xceb18a,caramel=0x996446
-const sidewalk=.148
 // Pale wood, a joint low on the sign and the heavy metal typewriter letters.
 // Short lengths of rod give the letters sides, highlights and cast shadows.
 const type={
@@ -67,22 +68,7 @@ export function bladeSign(q,l){
   }
  }
 }
-const rowX=[-2.679,-1.981,-1.146,1.285,2.076,2.772]
-const guests=[[0,0],[0,0],[28,23],[0,0],[24,31],[0,0]]
-export function windowTables(b,table,seat){
- const q=room(b,sidewalk)
- for(const [i,x]of rowX.entries()){
-  let p=q.sub(x,i===2?.476:i===3?.484:.412)
-  table?.(p,i)
-  if(!seat)continue
-  for(const s of [-1,1]){
-   let k=guests[i][s>0?1:0],t=s<0?-.487:k?.588:.496
-   const offset=s<0&&(i===0||i===5)?-Math.sign(x)*.156:0
-   const a=(s>0?pi:0)+.068*sin(i*5.18+s)
-   seat(p.sub(offset,t,a),i,s,k)
-  }
- }
-}
+export {windowTables} from './unionOutside.js'
 function basket(p,l){
  const q=p.sub(.027,.061,-.044,.768)
  q.box(0,.056,0,.327,.112,.228,0xc99864,M.PLANK)
@@ -100,20 +86,15 @@ function basket(p,l){
 }
 function cafetop(p,i,l,food){
  const white=i>2?0xf1ece5:porcelain
- p.box(0,.74,0,.684,.056,.742,white,M.PLANK)
- p.box(0,.701,0,.622,.026,.656,0x85736a,M.METAL)
- if(l===2){
-  for(let j of [-1,0,1])p.box(j*.182,.768,0,.0023,.002,.729,0xc8b9ac,M.MATTE)
- }
- if(!l)p.pole(0,0,.001,.69,.042,steel,M.METAL)
+ planks(p,l,.768,.684,.742,white,5)
+ pedestal(p,l,.768)
  if(l){
-  for(let d of [-1,1])for(let s of [-1,1]){
-   p.beam([s*.292,.009,d*.317],[s*.239,.698,d*.24],.039,.04,0x434343,M.METAL)
-  }
+  if(i===0||i===1)pump(p.sub(-.021,.035,.151,.769),l)
   if(i===5)basket(p,l)
   else if(i>0)for(const d of [-1,1]){
+   if(i===windowIndex&&d>0)continue
    const t=p.sub(.012*d,.193*d,d>0?0:pi,.769)
-   if(guests[i][d>0?1:0])food(t,i,d)
+   if(occupiedWindow(i,d))food(t,i,d)
    else linenRoll(t,l)
   }
  }
@@ -131,7 +112,8 @@ export function sidewalkService(b,l,food){
   q.pole(0,0,.298,.059,.266,0x7fa8a4,M.GLAZE,.262,12)
   if(!l)continue
   const r=rng(196+s)
-  for(let i=0;i<5;i++)bush(q,.124*cos(i*1.78),.441+.074*sin(i*2.18),.125*sin(i*1.78),.177,.204,r.pick(greens),r,l)
+  for(let i=0;i<3;i++)bush(q,.097*cos(i*1.78),.429+.039*sin(i*2.18),.106*sin(i*1.78),.162,.172,r.pick(greens),r,l)
+  if(l===2)for(let i=0;i<34;i++)ribbon(q.sub(.125*cos(i*2.77),.131*sin(i*2.77),2.77*i-.976,.42),r,l)
  }
 }
 export function windowWalls(g){

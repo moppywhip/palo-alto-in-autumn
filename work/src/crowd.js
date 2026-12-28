@@ -12,8 +12,7 @@ import {hanoiPeople} from './hanoi.js'
 import {galleryPeople} from './nodegallery.js'
 import {guests209} from './steamPlan.js'
 import {guests201} from './university201.js'
-import {curbSeats} from './patios271.js'
-import {windowTables} from './unionSidewalk.js'
+import {curbSeats,curbDiner,windowTables} from './unionOutside.js'
 import {unionGuests} from './union271.js'
 import {lunch261,oren} from './university261.js'
 import {shoppers281} from './university281.js'
@@ -261,7 +260,7 @@ export class Crowd{
    if(!(id===4||id===2&&s<0||id===3&&s>0&&d<0))dine(q)
   })
   curbSeats(null,null,(q,i,s,d)=>{
-   if(i!==2&&i!==7&&i!==9&&(i%4!==1||d>0)&&(i%4!==3||s>0)){
+   if(curbDiner(i,s,d)){
     const k=[20,25,30,26,31,27,21,33,22,35,29,32,24]
     dine(q,k[(i*7+2*(s+1)+(d+1)/2)%k.length])
    }
@@ -378,8 +377,12 @@ export class Crowd{
    if(c)this.patrons[this.patrons.length-1].c=c
   })
   this.r=seed
-  unionGuests((q,k,eating)=>at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+k%12:k),
-   (f,x,z,a,k)=>at(f,x,z,a,k===47?browsing:k===48?talk:looking,k))
+  unionGuests((q,k,eating)=>at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+this.sequence*7)%12:k),
+   (f,x,z,a,k)=>{
+    at(f,x,z,a,k===47||k===50?browsing:k===48||k===49?talk:looking,k)
+    const staff=this.patrons[this.patrons.length-1]
+    staff.c=k===47||k===50?0xe1ddd3:k===48?0x9f623e:0x24343c
+   })
   lunch261(null,null,(q,j,s)=>{if(j!==2&&!(j===4&&s===-1)&&j!==6)at(q,0,0,pi/2,seated,[[25,31],[32,30],[],[21,27],[26,24],[29,33]][j][s>0?1:0])})
   at(oren(null,.16),3.022,-4.981,-1.76,talk,30)
   at(oren(null,.16),2.312,-6.816,1.439,looking,31)

@@ -176,7 +176,7 @@ struct Hud {
   double y=h-pad-21;
   bool trail=city.goal>=0;
   bool movie=city.auditorium&&!trail,table=city.restaurant&&!trail,bench=(city.bench||table)&&!trail;
-  NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?@"Sit down and order":bench?@"Take a seat":@"Walk to Paly";
+  NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?[@"Order " stringByAppendingString:city.tableLocation]:bench?@"Take a seat":@"Walk to Paly";
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];
    msg=city.guiding?[NSString stringWithFormat:@"%@    %@",destination,meters(city.left)]:[NSString stringWithFormat:@"Resume to %@",destination];

@@ -3,20 +3,21 @@
 // The raised skylights and the service run follow sections of the 3DEP scan.
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
+import {pull,awning} from './unionPavilion.js'
 import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
-import {archLine,counter,kitchen,stools,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
+import {archLine,counter,kitchen,stools,barDepth,barIndex,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
 import {tablet} from './display.js'
 import {pass} from './unionPass.js'
-import {backBar,cooler,monitor} from './unionBar.js'
+import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
 import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track} from './unionCraft.js'
 import {walls,welcome} from './unionEntry.js'
-import {burger,frenchToast} from './localKitchen.js'
+import {burger,frenchToast,cover} from './localKitchen.js'
 import {lathe} from './tableware.js'
 
 const X=134.93,Z=-11.43,W=7.62,H=7.935,D=30.464,F=.162
-const enamel=0x537284,teal=0x719d9b,slate=0x394e61,turquoise=0xbad2d0
+const enamel=0x537284,teal=0x86b3b2,slate=0x394e61,turquoise=0xbad2d0
 const stucco=0xf7f5eb,fawn=0xe6e1d8,oak=0x9e6034,maple=0xba8352,walnut=0x67442d,coffee=0x48372f
 const brass=0xc49e5d,brushed=0x896340,coal=0x27252a,alabaster=0xfff1d8,glow=0xffbc57
 const life=0xbd3c29,ash=0x8f857b,green=0x39503c,source=0xffdda6
@@ -49,14 +50,38 @@ const floral=()=>pic('271 relief',142,142,(c,w,h)=>{
  disk(0,0,12,'#4a6874');disk(0,0,9,'#9eb7c6');disk(0,0,5,'#5e8597')
  c.restore()
 })
-const stamp=()=>pic('271 window',136,136,(g,w,h)=>{
- g.strokeStyle='#fff';g.lineWidth=3
- for(let r of [60,64,48]){
-  g.beginPath();g.arc(68,68,r,0,TAU);g.stroke()
+// Scalloped white decal on the outward-opening door. Match the type on
+// the hanging boards and keep the centre of the glass transparent.
+const stamp=()=>pic('271 window',284,284,(g,w,h)=>{
+ const c=w*.5
+ g.strokeStyle=g.fillStyle='#fff'
+ for(let [rad,thick,wave] of [[131,9,2.7],[122,2.7,.8],[106,2,0]]){
+  g.lineWidth=thick
+  g.beginPath()
+  for(let j=0;j<=360;j++){
+   const t=TAU*j/360,r=rad+wave*cos(12*t)
+   g.lineTo(c+r*cos(t),c+r*sin(t))
+  }
+  g.closePath();g.stroke()
  }
- textFit(g,'LOCAL',68,33,56,13,'Narrow',700,'#fff',11)
- textFit(g,'271',68,68,93,49,'Narrow',638,'#fff',3)
- textFit(g,'UNION',68,103,59,13,'Narrow',700,'#fff',11)
+ const line=(a,b,x,y,d)=>{
+  g.lineWidth=d
+  g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()
+ }
+ for(let d of [-1,1]){
+  for(let r of [74,82,90]){
+   g.beginPath();g.arc(c+d*r,158,1.83,0,TAU);g.fill()
+  }
+  line(c+d*31,158,c+d*68,158,2.9)
+  line(c+d*8,96,c+d*61,96,1.89)
+  line(c+d*4,211,c+d*12,190,3.38)
+  line(c+d*12,190,c+d*4,181,3.38)
+ }
+ for(let r of [21,24]){
+  g.beginPath();g.arc(c,202,r,0,TAU);g.stroke()
+ }
+ textFit(g,'local union',c,119,194,28,'"Courier New",monospace',700,'#fff',-5)
+ textFit(g,'271',c,155,51,28,'"Courier New",monospace',700,'#fff',-3)
 })
 const menu=()=>pic('271 host',153,205,(c,w,h)=>{
  let r=rng(271)
@@ -132,13 +157,19 @@ function panel(q,w,l,central=false){
   for(let y of [.28,1.486,2.675])q.pole(d*w/2,0,y,.113,.016,brushed,M.CHROME)
  }
  if(central){
-  sign(q,0,1.59,.047,.519,.519,stamp(),paper)
-  for(let d of [-1,1])for(let j=0;j<2;j++){
-   let y=1.064+j*.178
-   q.pipe([-.492,y,.036*d],[-.346,y,.134*d],.024,brass,M.CHROME)
-   q.pipe([-.346,y,.134*d],[.307,y,.134*d],.027,brass,M.CHROME)
-   q.pipe([.307,y,.134*d],[.409,y,.038*d],.024,brass,M.CHROME)
+  sign(q,0,1.623,.047,.432,.432,stamp(),paper)
+  // Posted sheet, tape corners, brass cylinder and an access decal.
+  q.box(-.167,2.03,.042,.225,.247,.006,0xf4f0dd,M.FABRIC)
+  for(let s of [-1,1])q.box(-.167+s*.102,2.151,.048,.055,.019,.005,0xcac594,M.FABRIC)
+  for(let i=0;i<4;i++)q.box(-.167,2.097-i*.022,.046,.169-.014*(i%2),.003,.001,0xb0a798,M.MATTE)
+  for(let d of [-1,1]){
+   q.pipe([.47,.795,.027*d],[.47,.795,.061*d],.034,brass,M.METAL,.035,12)
+   q.pipe([.47,.795,.061*d],[.47,.795,.065*d],.018,brushed,M.METAL,.017,9)
+   q.box(.47,.795,.066*d,.004,.015,.002,iron,M.METAL)
   }
+  q.box(.312,.824,.042,.178,.053,.003,0x344581,M.MATTE)
+  sign(q,.312,.824,.045,.159,.041,'ACCESS',paper,'Sans',700,2)
+  pull(q,l,brass)
  }
 }
 function frontage(q,l){
@@ -163,15 +194,19 @@ function frontage(q,l){
  // The entrance leaf pivots outwards from the recessed glass line.
  panel(q.sub(.587,-.062,pi*.5),1.124,l,true)
  q.box(0,2.941,-.632,1.363,.152,.203,teal,M.MATTE)
- q.box(0,3.057,.319,6.876,.168,.677,coal,M.FABRIC)
- q.box(0,2.987,.689,6.934,.077,.071,iron,M.METAL)
  if(l){
-  for(let i=-2;i<=2;i++){
-   const t=q.sub(i*1.311,0)
-   t.pipe([0,3.013,0],[0,2.961,.701],.022,iron,M.METAL)
-   t.box(0,2.867,.391,.642,.061,.132,bronze,M.METAL)
-   t.box(0,2.833,.373,.563,.016,.082,glow,M.GLOW)
-  }
+  // Early latch, links of the overhead closer and the track for the
+  // accordion panes, tucked below the row of heaters.
+  q.box(.117,2.826,-.563,.341,.077,.092,iron,M.METAL)
+  q.beam([.211,2.871,-.533],[.272,2.87,-.198],.029,.037,bronze,M.METAL)
+  q.beam([.272,2.865,-.198],[.591,2.899,.031],.032,.031,iron,M.METAL)
+  q.pole(.27,-.198,2.844,.054,.031,iron,M.METAL)
+  q.box(0,3.033,-.411,6.441,.06,.042,0x595855,M.METAL)
+  q.box(0,3.119,-.378,6.469,.144,.031,teal,M.MATTE)
+  for(let x of [-2.497,-1.099,1.099,2.497])q.box(x,3.099,-.425,.247,.106,.132,iron,M.METAL)
+ }
+ awning(q,l)
+ if(l){
   bladeSign(q,l)
   sign(q,0,2.942,.038,.366,.1,'271',paper,'Sans',650,9)
  }
@@ -277,22 +312,37 @@ function envelope(b,l){
 }
 
 
-function spritz(f,x,z,y,k){
- f.pole(x,z,y,.014,.043,silver,M.CHROME,.037)
- f.pole(x,z,y+.014,.086,.007,silver,M.CHROME)
- f.pole(x,z,y+.094,.069,.03,k%3===0?0xa23418:k%3===1?0xdc8b29:0xe0bb6c,M.METAL,.051)
- f.pole(x,z,y+.163,.046,.051,silver,M.CHROME,.055)
- f.pipe([x-.034,y+.172,z],[x-.039,y+.23,z-.022],.013,0xe8b745,M.MATTE,.023,5)
-}
-function bottle(f,x,y,z,R,l,k){
- const c=R.pick([0x59611f,0x9e6028,0x788056,0x922c15,0xa68027,0x283f24,0x58211a,0x523d2c])
- let r=R.b(.032,.055),h=R.b(.142,.217)
- f.pole(x,z,y,h,r,c,M.METAL,r,7)
- f.pole(x,z,y+h,r*.89,r,c,M.METAL,.016,7)
- f.pole(x,z,y+h+r*.89,.059,.016,c,M.METAL,.018,7)
- if(!l)return
- f.pole(x,z,y+.038,h*.51,r+.0015,k%7===0?life:k%11===0?teal:k%4===0?coal:fawn,M.STONE,r+.0015,7)
- if(l===2&&k%3===0)f.pole(x,z,y+h+r*.89+.043,.04,.019,k%2?bronze:brass,M.METAL,.019,7)
+function spritz(f,x,z,y,k,l){
+ const p=f.sub(x,z,1.273*k,y),n=l===2?19:10
+ // A narrow rim, hollow bowl and turned foot catch the two rows
+ // of pendant lights. Keep the level of the drink inside the bowl.
+ const tone=k%3===0?0x982d19:k%3===1?0xe39532:0xf1bc57
+ lathe(p,[[.002,.001],[.039,.001],[.039,.004],[.009,.007],[.004,.012],
+  [.003,.071],[.008,.077],[.036,.089],[.051,.114],[.053,.159],[.048,.19],[.046,.191],[.046,.188]],0x224d00,78,n)
+ lathe(p,[[.005,.079],[.033,.092],[.048,.115],[.049,.139],[.048,.141],[.045,.139],[.001,.139]],tone,M.GLAZE,n)
+ lathe(p,[[.048,.19],[.047,.191],[.046,.19]],0xfff4e9,M.CHROME,n)
+ if(l<2)return
+ for(let a of [.25,.773,2.611,4.659]){
+  const q=p.sub(0,0,a)
+  q.pipe([.052,.121,0],[.053,.159,0],.0009,0xd8cbb9,M.CHROME,.0006,4)
+  q.pipe([.053,.159,0],[.049,.183,0],.0006,0xd8cbb9,M.CHROME,.0005,4)
+ }
+ if(k%3!==0){
+  const q=p.sub(.046,0,.229,.184)
+  q.disk(0,0,0,.024,.024,0xd28422,M.MATTE,12)
+  for(let d of [0,pi]){
+   const t=q.sub(0,0,d)
+   t.disk(0,0,.001,.023,.023,0xffebba,M.MATTE,12)
+   t.disk(0,0,.002,.021,.021,0xf9a234,M.GLAZE,12)
+   for(let j=0;j<8;j++){
+    const a=j*pi/4
+    t.pipe([0,0,.0023],[.021*cos(a),.021*sin(a),.0023],.0007,0xf9d492,M.MATTE,.0004,4)
+   }
+  }
+ }else{
+  p.sub(.018,.005,.617).ball(.002,.145,0,.013,0xb52f30,M.GLAZE,.011,.012,7)
+  p.sub(-.019,.01,1.24).ball(0,.142,0,.01,0x752937,M.GLAZE,.013,.012,7)
+ }
 }
 function bar(f,l){
  const q=counter(f.b)
@@ -308,7 +358,8 @@ function bar(f,l){
   basket.box(.003*cos(j),.103+j*.007,-.125,.214,.008,.153,0x342f2c,M.PLANK)
  }
  q.box(0,.526,.272,9.166,1.047,.594,coffee,M.PLANK)
- q.box(0,1.042,.311,9.327,.11,.914,coal,M.LIMESTONE)
+ q.box(0,1.042,.311,9.327,.11,.914,0x393536,M.LIMESTONE)
+ if(l)barTop(q,l)
  q.box(0,.98,.703,9.232,.051,.107,brushed,M.METAL)
  q.pipe([-4.52,.184,.761],[4.526,.184,.761],.028,brass,M.CHROME)
  q.box(0,.412,-1.245,9.728,.822,.558,walnut,M.PLANK)
@@ -320,11 +371,13 @@ function bar(f,l){
  }
  backBar(q,l)
  for(let [j,x]of stools.entries()){
-  stool(q.sub(x,1.15),l)
-  if(j%3===2)q.box(x,1.113,.551,.231,.011,.31,fawn,M.FABRIC)
-  else spritz(q,x,.522,1.102,j)
+  stool(q.sub(x,barDepth(j)),l)
+  if(j===barIndex)continue
+  if(j===6)continue
+  if(j%3===2||j===1||j===9)barList(q.sub(x,.545,.029*sin(j),1.0975),l)
+  else spritz(q,x,.522,1.0975,j,l)
  }
- for(let i of [2.422]){
+ for(let i of [2.811]){
   let p=q.sub(i,-.751)
   p.pipe([0,.878,0],[0,1.463,0],.036,silver,M.CHROME)
   p.pipe([-.389,1.459,0],[.389,1.459,0],.052,silver,M.CHROME)
@@ -335,42 +388,34 @@ function bar(f,l){
  }
  const R=rng(3814)
  for(let j=0;j<17;j++){
-  let p=q.sub(-4.323+.499*j,.096)
+  // Leave the service lane between the register and the beer tower clear.
+  const x=-4.323+.499*j
+  if(x>-.682&&x<2.215)continue
+  let p=q.sub(x,.096)
   if(!(j%4)){
-   p.pole(0,0,1.107,.108,.103,silver,M.METAL,.129)
+   p.pole(0,0,1.099,.111,.103,silver,M.METAL,.129)
    if(l)for(let k=0;k<12;k++)p.ball(R.b(-.083,.083),R.b(1.212,1.263),R.b(-.071,.079),.033,k%2?0xe59422:0xc9be48,M.MATTE,.031,.039,5)
   }
   else if(j%4===1)for(let k=0;k<3;k++)bottle(p,-.126+k*.126,1.098,0,R,l,k)
-  else p.pole(0,0,1.108,.201,.064,bronze,M.METAL,.096)
+  else p.pole(0,0,1.098,.201,.064,bronze,M.METAL,.096)
  }
  tablet(f,1.794,-8.356,1.109,l)
 }
 
 
+const seatedWardrobe=[20,48,25,49,24,51,26,50,28,33,30,51,32,49,34,23]
 export function unionGuests(sit,bartend){
  tables(null,null,(p,j,s,d,lift)=>{
   if(unoccupied(j,s,d))return
-  sit(p.sub(0,0,0,lift),(j*7+3*s+d+19)%16+20,!lift&&(j+s+2*d+9)%3!==1)
+  sit(p.sub(0,0,0,lift),seatedWardrobe[(j*7+3*s+d+19)%16],!lift&&(j+s+2*d+9)%3!==1)
  })
  const bar=counter(null)
  for(let j of [0,2,3,5,7,8,10]){
-  sit(bar.sub(stools[j],1.15,pi+(j%3-.5)*.069,tall),20+(j*3+3)%16)
+  sit(bar.sub(stools[j],1.15,pi+(j%3-.5)*.069,tall),seatedWardrobe[(j*3+3)%16])
  }
  const f=frame(null,F)
- for(let [x,z,a,n]of [[2.441,-9.601,2.912,31],[2.479,-12.024,3.372,27],[2.471,-15.812,3.112,25],[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
+ for(let [x,z,a,n]of [[2.441,-9.337,3.512,44],[2.479,-12.485,.146,50],[2.471,-15.501,2.812,49],[.305,-kitchen-.883,1.87,47],[2.048,-2.732,2.289,48]]){
   bartend(f,x,z,a,n)
- }
-}
-// Use the same dishes on the tables within arm’s reach. The kitchen
-// works in millimetres in a dish-local frame. Rotate before converting
-// so that the packed normals are also correct in the static room batch.
-function cover(p,food,angle){
- const b=p.b,begin=b.vi
- food(new Frame(b,0,0,p.a+angle),0)
- for(let i=5*begin;i<b.vi*5;i+=5){
-  const x=b.v[i]*.000874,y=b.v[i+1]*.000874,z=b.v[i+2]*.000874
-  b.v[i]=p.x+x;b.v[i+1]=p.y+y;b.v[i+2]=p.z+z
-  b.v[i+3]=x+.541*y;b.v[i+4]=z+.317*y
  }
 }
 function brunch(p,j,l){
@@ -426,7 +471,7 @@ function meal(tbase,j,l,lift){
     p.box(.144,.006,.015,.016,.012,.182,silver,M.CHROME)
     p.box(-.151,.005,.016,.014,.01,.179,silver,M.CHROME)
    }
-   spritz(p,.142,-.133,.001,j+s+d+9)
+   spritz(p,.142,-.133,.001,j+s+d+9,l)
   }
  }
  cruet(v,j,l)
@@ -541,7 +586,7 @@ export function union271(b,r,l){
  sidewalkService(b,l,(p,i,d)=>{
   if(l===2&&i===2)cover(p,d<0?burger:frenchToast,d*.179)
   else brunch(p,i+3+d,l)
-  spritz(p,.17,-.114,.002,i+d+6)
+  spritz(p,.17,-.114,.002,i+d+6,l)
   for(let s of [-1,1])p.box(.148*s,.007,.028,.016,.012,.163,silver,M.CHROME)
  })
  dining(q,l)
