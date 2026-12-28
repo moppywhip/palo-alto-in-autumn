@@ -3,6 +3,11 @@
 import {survey427,garageGrade} from './eastForest427Front.js'
 import {weatherly315} from './eastWeatherly.js'
 import {installWeatherly,weatherlyGrade} from './eastWeatherlyDrive.js'
+import {install535,grade535} from './eastEverett535Plan.js'
+import {everett535} from './eastEverett535.js'
+import {miaPavilion} from './eastEverett535Yard.js'
+import {install360,grade360} from './eastEverett360Plan.js'
+import {everett360} from './eastEverett360.js'
 import {everett330} from './eastEverett330.js'
 import {install330,grade330} from './eastEverettYard.js'
 import {forest421} from './eastForest421.js'
@@ -86,12 +91,12 @@ import {downing} from './eastHomeDowning.js'
 import {installForestCourt,eastHeight as forestHeight} from './eastHomeForestCourt.js'
 import {office630,carriage630,survey630,cowperDepth} from './eastCowper630.js'
 export function eastHeight(x,z){
- return weatherlyGrade(x,z)??grade330(x,z)??garageGrade(x,z)??forestGrade(x,z)??level400(x,z)??gradeCourt(x,z)??grade635(x,z)??height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
+ return weatherlyGrade(x,z)??grade330(x,z)??grade360(x,z)??grade535(x,z)??garageGrade(x,z)??forestGrade(x,z)??level400(x,z)??gradeCourt(x,z)??grade635(x,z)??height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
 }
 export const eastHomes={
  ...oldHamilton,57626:hayes524,
  59633:weatherly315,
- 59147:everett330,
+ 59147:everett330,57596:everett360,65480:everett535,57839:miaPavilion,
  51748:forest400,...forest411,...forest421,
  51727:office635,51728:waverleyCourt,51729:waverleyTown,
  57594:sullivan550,57627:backyard550,900550:whiteGarage550,
@@ -147,6 +152,8 @@ export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
  install330(data)
+ install360(data)
+ install535(data)
  installWeatherly(data)
  surveyForest411(data)
  surveyCourt(data)
@@ -258,6 +265,8 @@ export function eastGardens(data){
  }
  // Tall walls of new growth are modeled explicitly at these porches.
  const planted=[
+ [257.113,-273.971,286.761,-215.176],
+ [567.036,-352.68,612.61,-291.693],
  [536.831,151.46,562.58,182.5],[567.465,151.399,582.307,196.619],
  [518.04,182.434,559.984,212.521],[519.842,152.603,536.852,182.502],
  [439.347,334.942,457.729,413.769],[429.11,335.617,439.41,351.692],[437.056,401.829,440.842,413.73],

@@ -1,5 +1,6 @@
 // The parking rows turn with the tower wings on the Webster side.
 // Each car, marking and wheel stop uses the same measured parking bay.
+import {sedan as everettCar} from './eastEverett360Plan.js'
 import {everettParking} from './eastEverettYard.js'
 import {carsForest411} from './eastForestGardens.js'
 import {forest400Cars} from './eastForest400Drive.js'
@@ -67,7 +68,7 @@ for(let [x,z,a,p,n,s,empty] of bays){
  }
 }
 export function eastCars(){
- return cars.concat(everettParking,carsForest411,forest400Cars,courtGuestCars,courtCar,cars635,sullivanCars,parking524,clinicCars,forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,clarkCars,cars521,condoCars,lowCars,laneCars,homerPairCars,flatsCars,courtyardCars,guestCars,rankinCar)
+ return cars.concat(everettParking,[everettCar],carsForest411,forest400Cars,courtGuestCars,courtCar,cars635,sullivanCars,parking524,clinicCars,forestCars,courtCars,downingCars,klayCars,surgeryCars,websterCars,patioCars,addisonCars,woodsCars,woodHouseCar,kipCars,kipTandem,charlesCars,emmaCar,porchCars,triplexCars,courtCars944,car471,cedarCars,porch935Cars,clarkCars,cars521,condoCars,lowCars,laneCars,homerPairCars,flatsCars,courtyardCars,guestCars,rankinCar)
 }
 function outline(f,A,B,w,t,c,y=.142){
  const len=Math.hypot(A[0]-B[0],A[1]-B[1])
