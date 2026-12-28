@@ -1,6 +1,8 @@
 // Forest, Cowper, Homer and adjoining residential blocks. Building keys
 // retain their parcel type so trees and paths can follow the same survey.
 import {survey427,garageGrade} from './eastForest427Front.js'
+import {weatherly315} from './eastWeatherly.js'
+import {installWeatherly,weatherlyGrade} from './eastWeatherlyDrive.js'
 import {everett330} from './eastEverett330.js'
 import {install330,grade330} from './eastEverettYard.js'
 import {forest421} from './eastForest421.js'
@@ -84,10 +86,11 @@ import {downing} from './eastHomeDowning.js'
 import {installForestCourt,eastHeight as forestHeight} from './eastHomeForestCourt.js'
 import {office630,carriage630,survey630,cowperDepth} from './eastCowper630.js'
 export function eastHeight(x,z){
- return grade330(x,z)??garageGrade(x,z)??forestGrade(x,z)??level400(x,z)??gradeCourt(x,z)??grade635(x,z)??height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
+ return weatherlyGrade(x,z)??grade330(x,z)??garageGrade(x,z)??forestGrade(x,z)??level400(x,z)??gradeCourt(x,z)??grade635(x,z)??height550(x,z)??height524(x,z)??officeLevel(x,z)??cowperDepth(x,z)??height605(x,z)??forestHeight(x,z)
 }
 export const eastHomes={
  ...oldHamilton,57626:hayes524,
+ 59633:weatherly315,
  59147:everett330,
  51748:forest400,...forest411,...forest421,
  51727:office635,51728:waverleyCourt,51729:waverleyTown,
@@ -144,6 +147,7 @@ export function eastGardens(data){
  if(data.eastGardens)return
  data.eastGardens=true
  install330(data)
+ installWeatherly(data)
  surveyForest411(data)
  surveyCourt(data)
  survey427(data)
