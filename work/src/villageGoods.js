@@ -10,6 +10,7 @@ import {yogaStock} from './villageYoga.js'
 import {lagreeStock} from './villageLagree.js'
 import {chaseStock} from './villageBank.js'
 import {kohlerStock} from './villageBath.js'
+import {surStock} from './villageKitchen.js'
 import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
@@ -283,6 +284,7 @@ export function arrangeGoods(f,v,l){
  if(s==='lagree')return lagreeStock(f,l)
  if(s==='bank')return chaseStock(f,l)
  if(s==='bath')return kohlerStock(f,l)
+ if(s==='kitchen')return surStock(f,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
@@ -364,7 +366,6 @@ export function arrangeGoods(f,v,l){
     z.pole(0,0,.43,.038,.227,walnut,M.PLANK,.228,10)
     tableLamp(z,.469,l)
    }
-  }else if(['kitchen','bag','parcel'].includes(s))stock(wp,a*.759,.546,i+seed,l,0)
-  else pots(wp,0,0,r,l,1.349,0,0)
+  }else pots(wp,0,0,r,l,1.349,0,0)
  }
 }

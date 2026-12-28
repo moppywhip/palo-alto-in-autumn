@@ -73,8 +73,19 @@ const studio=[
  [1.046,0x996044,0x191818,'curls','tee',0x243434,'studio'],
  [.916,0xf0bc9b,0xad7546,'bun','tee',0x504651,'studio']
 ]
-const outfit=k=>k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88)]
+// Keep hands and wire tools specific to the cooking school.
+const cooks=[
+ [1.003,0xd69d76,0x3b281e,'crop','chef',0x282b31,'beard'],
+ [.901,0xe9ac7e,0x2b1b14,'bun','tee',0x272735,'apron'],
+ [1.062,0xae744e,0x211915,'curls','polo',0x4b575f,'apron'],
+ [.932,0x89573d,0x221714,'ponytail','tee',0x433b45,'apron'],
+ [.986,0xf2bd93,0x975f36,'cap','oxford',0x344049,'apron'],
+ [.966,0xeab489,0x392014,'ponytail','tee',0x586471,'apron'],
+ [.919,0xa56c48,0x201713,'bun','knit',0x53424a,'apron'],
+ [1.043,0xad7653,0x221716,'crop','polo',0x3a3530,'apron']
+]
+const outfit=k=>k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94)]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -350,7 +361,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
  bind(b,start,h+1,h,y=>.593*smooth(1.068,1.138,y))
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
- const hand=track||grip||hair==='helmet'||meal&&d>0
+ const hand=track||grip||hair==='helmet'||meal&&(d>0||meal===2)
  if(l===2){
   loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,skin,11,z,.79)
   fingers(b,tone,d,z,hand,false)
@@ -368,6 +379,36 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal){
   }
  }
  bind(b,start,h+2)
+}
+// Bone 15 starts at the bottom of the whisk. Its handle is grasped
+// 206 mm from the tip. Bend each wire over a different meridian.
+function wireWhisk(b,l){
+ const start=b.vi,q=new Frame(b)
+ const N=l===2?6:l?4:2,K=l===2?14:7
+ q.pipe([.115,0,0],[.269,0,0],.012,ink,leather,.014,l?10:6)
+ q.pipe([.104,0,0],[.137,0,0],.012,silver,M.METAL,.013,l?10:6)
+ q.pipe([.267,0,0],[.278,0,0],.014,silver,M.METAL,.012,8)
+ for(let j=0;j<N;j++){
+  const a=pi*j/N
+  let p
+  for(let i=0;i<=K;i++){
+   const t=i*TAU/K,r=.029*sin(t)*(.872-.293*cos(t))
+   const next=[.056+.056*cos(t),r*cos(a),r*sin(a)]
+   if(p)q.pipe(p,next,.00154,0xe1e1df,M.METAL,.00154,l===2?5:3,false)
+   p=next
+  }
+ }
+ bind(b,start,15)
+}
+function rollingPin(b,l){
+ const start=b.vi,f=new Frame(b)
+ f.pipe([0,0,-.147],[0,0,.147],.032,0xd9a873,M.PLANK,.032,l===2?16:8)
+ for(let s of [-1,1]){
+  f.pipe([0,0,s*.147],[0,0,s*.167],.008,silver,M.METAL,.012,6)
+  f.pipe([0,0,s*.159],[0,0,s*.249],.015,0x855121,M.PLANK,.019,l?9:6)
+  f.ball(0,0,s*.249,.019,0x875535,M.PLANK,.019,.011,7)
+ }
+ bind(b,start,15)
 }
 function utensils(b,l){
  const start=b.vi
@@ -425,7 +466,9 @@ export function person(id,l){
  let [w,tone,hair,cut,style,pants,extra]=outfit(id),meal=id>=52&&id<=63
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,meal)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94)
+ if(id>=99)rollingPin(b,l)
+ else if(id>=94)wireWhisk(b,l)
  if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b

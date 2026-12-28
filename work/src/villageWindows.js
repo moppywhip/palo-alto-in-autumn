@@ -13,6 +13,7 @@ import {yogaFront} from './villageYoga.js'
 import {lagreeFront} from './villageLagree.js'
 import {chaseFront,bankMark} from './villageBank.js'
 import {kohlerFront} from './villageBath.js'
+import {surFront} from './villageKitchen.js'
 import {framesFront} from './villageFrames.js'
 import {pokeFront,pokeBeam} from './villagePoke.js'
 import {cookieBeam,cookieFront} from './villageCookie.js'
@@ -186,6 +187,7 @@ function shop(b,v,l){
  else if(scene==='lagree')lagreeFront(f,v,l)
  else if(scene==='bank')chaseFront(f,v,l)
  else if(scene==='bath')kohlerFront(f,v,l)
+ else if(scene==='kitchen')surFront(f,v,l)
  else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{

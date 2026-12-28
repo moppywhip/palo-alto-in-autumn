@@ -1,9 +1,10 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {workHeight,reach as dishCenter} from './cooking.js'
 import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=1024
-export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12
+export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
 function put(a,k,p,x,y,z,r,w=0,b=0){
@@ -108,7 +109,8 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY){
  const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
  const open=action===talk?.00485*speech:action===dining?.00421*bite+.00148*(1-bite)*speech:0
  const swing=run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
- const flap=min(.21,nod*.58)-.082+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
+ // A tied tail hangs under the knot as the wearer looks down.
+ const flap=clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
  for(let i=0;i<12;i+=4){
   const x=q[h+i],y=q[h+i+1],z=q[h+i+2],p=q[h+i+3],v=start+i
   // The lids, cornea and lash line compress together. The 1.3 mm
@@ -172,6 +174,23 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  // A slow chair pose and reach, and a held split squat on a Mega Pro.
  // The hips lead the shoulders. Both ankles stay on their supports.
  const practice=action===salute,split=action===lunge
+ const mixing=action===whisk,knead=action===rolling
+ const beat=mixing?(7.63+.755*sin(phase))*time+phase+.61*sin(time*3.154+phase):0
+ const slide=knead?.091*sin((3.131+.303*sin(phase))*time+phase):0
+ if(knead){
+  tilt=-.371-1.196*slide
+  yaw=.079*slide
+  hturn*=.374
+  nod=-.557-.41*slide
+ }
+ const pause=mixing?smooth(.541,.918,sin(.853*time+phase)):0
+ if(mixing){
+  tilt=-.229-.021*sin(beat)+pause*.104
+  hturn*=.376
+  yaw=-.026-.027*cos(beat)
+  nod=-.494+.241*pause-.033*sin(.44*time+phase)
+  side*=.43
+ }
  let reachUp=0,pulse=0
  if(practice||split){
   const lag=.247*sin(phase)
@@ -186,7 +205,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  }
  // Glance briefly away and return. Keep the face steady while reaching
  // for an object, at the studio or matching the player's view direction.
- if(!bike&&!player&&!meal&&!receipt&&!practice&&!split){
+ if(!bike&&!player&&!meal&&!receipt&&!practice&&!split&&!mixing&&!knead){
   const t=fract(time*(.137+.026*sin(phase))+phase*.311)
   const look=smooth(.227,.281,t)*(1-smooth(.412,.528,t))
   const idle=action===talk||action===seated||action===stool
@@ -319,8 +338,33 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     wristX=.312+.012*s;wristY=.859+.014*s;wristZ=-.193+.009*sin(s*4)
    }
   }
-  if(meal||receipt&&d>0){
-   elbowZ=receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
+  if(knead){
+   const x=.509+slide,y=workHeight+.075
+   put(out,start+180,[0,0,0],x,y,0,-slide/.032)
+   hand=1.083-.13*slide
+   wristX=x-.063*sin(hand)
+   wristY=y+.063*cos(hand)
+   wristZ=d*.226
+  }
+  if(mixing){
+   // Ease up, lift clear of the batter and fold back in. The tool
+   // drives the grip through the same two-link solve as the chopsticks.
+   if(d>0){
+    const radius=.046-.019*pause
+    const tipX=dishCenter+radius*cos(beat),tipZ=radius*sin(beat)
+    const tipY=workHeight+.046+.006*sin(beat*2)+pause*.093
+    const pitch=1.179+.171*sin(beat+.72)+.091*pause
+    put(out,start+180,[0,0,0],tipX,tipY,tipZ,pitch,2.049+.211*cos(beat))
+    const [gx,gy,gz]=point(out,start+180,.206,0,0)
+    hand=1.545+.115*sin(beat+.64)
+    wristX=gx-.063*sin(hand);wristY=gy+.063*cos(hand);wristZ=gz+.029
+   }else{
+    hand=1.284
+    wristX=dishCenter-.107;wristY=workHeight+.171;wristZ=-.201
+   }
+  }
+  if(knead||mixing||meal||receipt&&d>0){
+   elbowZ=knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
    let first=.289*cos(spread),second=.27*cos(roll)
@@ -340,7 +384,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll)
   if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:d*.419)
+  else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }
  if(bike){

@@ -1,15 +1,28 @@
 // Coordinates in the same frame as the displays. Each row gives x,z,
 // facing, pose, outfit, height scale, optional color and a flag for
 // places already blocked off for a desk or machine, and height of the pad.
+import {lesson} from './cooking.js'
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
-import {browsing,looking,talk,seated,phone,salute,lunge} from './pose.js'
-const actions=[browsing,looking,talk,seated,phone,salute,lunge]
+import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling} from './pose.js'
+const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling]
 export const townspeople={
+ 'Sur La Table':[
+  ...lesson,
+  [-7.572,-3.438,.541,0,29,1.012,0x9f5c3c],
+  [-1.311,-6.63,3.11,0,35,.956],
+  [-5.307,-8.445,-1.896,1,48,.948],
+  [.951,-5.617,.016,0,23,.973,0x998654],
+  [7.253,-4.967,-3.08,2,45,1.016,0xf7f2e5],
+  [4.995,-5.131,.201,1,26,.914],
+  [5.107,-13.377,.115,1,28,.994],
+  [8.204,-16.202,-.073,0,50,.981,0x985651],
+  [5.827,-18.142,-1.601,1,31,1.016]
+ ],
  KOHLER:[
   [-4.966,-5.198,-.273,0,34,.964,0x925840],
   [-5.235,-12.095,1.552,3,27,.946,0x3e4041,true,.193],
   [-5.224,-10.092,-1.601,3,30,1.017,0xc5824e,true,.161],
-  [2.41,-5.467,3.214,3,63,.971,0x385062,true,.181],
+  [2.41,-5.467,3.214,3,50,.971,0x385062,true,.181],
   [.528,-5.572,.062,3,23,.963,0xd2a365,true,.184],
   [7.675,-12.472,-1.897,1,31,1.03,0x727c5a],
   [9.008,-5.375,.284,1,50,.96]
@@ -18,8 +31,8 @@ export const townspeople={
   [-3.05,-3.769,.367,2,51,.971,0x214c86,true],
   [-3.389,-6.142,.251,3,34,.942,0xb5957a,true],
   [-3.455,-9.035,-.217,3,31,.988,0x544542,true],
-  [-3.176,-11.817,1.278,2,63,.976,0x143c75,true],
-  [-1.284,-11.868,1.651,1,56,1.011,0x424859,true],
+  [-3.176,-11.817,1.278,2,48,.976,0x143c75,true],
+  [-1.284,-11.868,1.651,1,32,1.011,0x424859,true],
   [-2.485,-9.797,-1.879,2,24,.947],
   [3.151,-6.509,-1.724,3,50,.985,0x3b4652,true]
  ],

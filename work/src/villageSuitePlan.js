@@ -223,7 +223,28 @@ export const kohler={
   ['tile rack',-8.264,-9.131,2.407,1.019]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler]
+// Suite 57 runs along the diagonal Valley Way arcade. The gap between
+// the two classroom windows lines up with the aisle between worktables.
+export const sur={
+ name:'Sur La Table',building:2,lo:4.864,hi:24.07,depth:20.938,offset:0,
+ opening:1.847,recess:.771,tile:true,terrazzo:true,pieces:[
+  ['pots',-7.341,-1.041,3.127,1.243],['spoons',-3.127,-1.107,2.577,1.279],
+  ['oven',3.028,-1.152,2.819,1.43],['dinner',6.978,-1.051,3.818,1.253],
+  ['cookware',-9.178,-6.883,.891,8.867],['copper',-5.983,-5.193,2.391,3.127],
+  ['cutlery',-2.587,-5.448,1.747,3.496],
+  ['bakers',-6.524,-9.62,3.213,1.466],['ceramics',-2.624,-9.608,1.919,1.461],
+  ['supper',2.714,-5.371,1.836,3.946],['register',6.177,-5.366,1.223,4.678],
+  ['wrap',9.19,-6.284,.86,7.843],['enamel',2.666,-9.783,2.234,1.511],
+  ['herbs',6.245,-9.742,2.058,1.526],
+  ['glass',-6.395,-12.127,6.41,.556],['glass',1.327,-12.127,5.165,.556],
+  ['partition',3.326,-16.61,1.157,8.366],
+  ['sink',-9.131,-16.43,.981,7.811],['oven wall',-2.849,-20.479,11.721,.977],
+  ['lesson',-5.662,-16.322,3.311,1.556],['lesson',-.643,-16.322,3.311,1.556],
+  ['china',9.181,-15.856,.857,9.797],
+  ['machines',6.357,-15.071,1.626,4.889],['espresso',6.566,-20.364,5.932,1.327]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

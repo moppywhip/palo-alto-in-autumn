@@ -18,6 +18,11 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ 'Sur La Table':[
+  [[0,1.815],[0,-2.717],[0,-8.656],[-.072,-11.043],[-2.196,-11.062],[-2.196,-13.201],[-3.286,-14.113],[-3.287,-18.61],[1.496,-18.984]],
+  [[-.032,-2.681],[-8.277,-2.683],[-8.196,-7.64],[-4.113,-8.022],[-4.139,-3.087]],
+  [[0,-2.625],[7.919,-2.639],[7.674,-11.569],[7.657,-18.898],[4.473,-18.842],[4.462,-11.083]],
+  [[-2.25,-13.665],[-7.777,-13.786],[-7.938,-18.883],[-3.28,-18.874]]],
  KOHLER:[
   [[-1.45,1.77],[-1.45,-3.007],[-1.916,-7.64],[-1.34,-8.645],[-.351,-9.263],[-.465,-12.692],[-3.615,-13.355],[-7.584,-13.365]],
   [[-1.45,-2.795],[-8.177,-2.795],[-8.666,-4.102],[-8.542,-7.783],[-5.623,-8.232],[-5.643,-4.25]],
@@ -144,7 +149,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['kohler-design','kohler-finish','kohler-bath',
+for(const design of ['sur-pasta','sur-coffee','sur-braise','sur-blade',
+ 'kohler-design','kohler-finish','kohler-bath',
  'chase-banner','chase-contact','chase-foothills',
  'l-f-c-serif','megapro-side','lagree-schedule',
  'corepower-yoga-sign','cp-keyed','corepower-hours',
