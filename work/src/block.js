@@ -1,3 +1,4 @@
+import {firstPresbyterian} from './firstPresbyterian.js'
 import {well} from './well.js'
 import {hawthorneFronts} from './hawthorneCourt.js'
 import {commerce} from './commerce.js'
@@ -60,6 +61,7 @@ export function building(b,record,level){
  if(record[0]===58082)return marketShell(b,record,level)
  if(record[0]===2200633)return office90(b,record,level)
  if(record[0]===62553)return byron555(b,record,level)
+ if(record[0]===51065)return firstPresbyterian(b,record,level)
  if(record[0]===57628)return firstMethodist(b,record,level)
  const [id,kind,h,rise,p,iz,setback,visible,tag]=record
  const surveyed=hawthorneFronts[id]||commerce[id]||eastAvenue[id]||lanes[id]||westShops[id]

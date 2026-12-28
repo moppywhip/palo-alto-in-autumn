@@ -153,6 +153,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [The trailer guide](work/test/film/README.md) covers the [21 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
+* [Cowper between Lincoln and Kingsley](work/references/cowper1140.md) shows how the paths under the sanctuary roof connect to the courtyard, the benches and Westminster House.
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.

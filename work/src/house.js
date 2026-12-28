@@ -3,6 +3,8 @@ import {bryantNorth} from './bryantNorth.js'
 import {alma235} from './alma235.js'
 import {bryant215} from './bryant215.js'
 import {websterHomes,websterWalls} from './websterHomes.js'
+import {youthHouse} from './youthHouse.js'
+import {westminsterHouse} from './westminsterHouse.js'
 import {lincolnHomes} from './lincoln.js'
 import {eastHomes} from './eastHomes.js'
 import {waverleyHouses} from './waverley.js'
@@ -111,6 +113,8 @@ export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
  if(emersonNorth[id])return emersonNorth[id](b,record,level,nav)
  if(bryantNorth[id])return bryantNorth[id](b,record,level,nav)
+ if(id===50998)return youthHouse(b,record,level,nav)
+ if(id===50999)return westminsterHouse(b,record,level,nav)
  if(id===59469)return alma235(b,record,level,nav)
  if(id===57509)return bryant215(b,record,level,nav)
  if(websterHomes[id])return nav?websterWalls(nav,id):websterHomes[id](b,level)

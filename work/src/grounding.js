@@ -1,3 +1,4 @@
+import {firstWalls} from './firstPresbyterian.js'
 import {willowsWalls,marketGrade} from './willowsPlan.js'
 import {byronGrade} from './byronGarage.js'
 import {tassoCurb} from './universityCurb.js'
@@ -148,6 +149,7 @@ export class Grounds{
    if(id===900001||id===65282)continue
    if(websterHomes[id]){websterWalls(this,id);continue}
    if(id===62553){byronWalls(this);continue}
+   if(id===51065){firstWalls(this);continue}
    if(id===57628){churchWalls(this);continue}
    if(id===58082){willowsWalls(this);continue}
    if(id===2200633)continue
