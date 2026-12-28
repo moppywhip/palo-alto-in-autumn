@@ -44,6 +44,8 @@ import {officeWalls} from './macArthurMitchell.js'
 import {busRoof,transferShelter} from './macArthurCanopy.js'
 import {stellatoWalls} from './stellatoPlan.js'
 import {plazaWalls} from './ramonaPlan.js'
+import {plazaHeight} from './ramonaSteps.js'
+import {plazaBankWalls} from './ramonaSidePlan.js'
 import {twinWalls} from './plazaTwinPlan.js'
 import {bellWalls,bellHeight} from './bellsPlan.js'
 import {macWalls,macHeight} from './macArthur.js'
@@ -163,6 +165,7 @@ export class Grounds{
    if(id===1006){stellatoWalls(this);continue}
    if(id===59635){twinWalls(this);continue}
    if(id===1012){plazaWalls(this);continue}
+   if(id===1013){plazaBankWalls(this);continue}
    if(id===59680){bellWalls(this);continue}
    if(id===59681){walls180(this);continue}
    if(id===1001){walls201(this);continue}
@@ -308,7 +311,7 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
-  const shop=bellHeight(x,z)
+  const shop=bellHeight(x,z)??plazaHeight(x,z)
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace

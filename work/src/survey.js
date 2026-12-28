@@ -138,6 +138,13 @@ export function installSurveys(data){
    p.splice(2,0,114.67,11.96,114.67,11.47)
   }
  }
+ // The shop on the opposite corner faces into the court. Its wall
+ // sits 2.17 m south of the outline of the arcade in the city data.
+ const ramonaBank=data.b.find(t=>t[0]===1013)
+ if(ramonaBank){
+  ramonaBank[4]=[117.55,46.71,100.625,46.71,100.625,49.803,99.288,49.803,99.288,53.575,
+   94.52,53.575,94.52,71.59,125.06,71.59,125.06,51.66,121.94,51.66]
+ }
  const downing=data.b.find(t=>t[0]===59402)
  // The 3DEP eave and wall returns put the side wall on the far side
  // of the alley about 1.6 m beyond the published roof polygon.

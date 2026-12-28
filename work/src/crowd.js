@@ -55,6 +55,7 @@ import {towerPos,frontSeats,chairs,quadSeats,doorsill} from './schoolFrame.js'
 import {plazaTables,plazaBenches} from './lytton.js'
 import {twinGuests} from './plazaTwinPlan.js'
 import {plazaGuests} from './ramonaPlan.js'
+import {sideGuests} from './ramonaSidePlan.js'
 import {potGuests} from './emersonHotPot.js'
 import {rubyGuests,rubyTables} from './emersonRuby.js'
 import {taneGuests} from './emersonTane.js'
@@ -117,6 +118,8 @@ export class Crowd{
    const q=f.sub(x,z,a)
    at(q.x,q.z,q.a,[looking,phone,talk,browsing,coffee][p],k)
   })
+  this.r=rng(250107)
+  sideGuests((q,x,z,a,p,k)=>dine(q,k),true)
   this.r=rng(150)
   people150((q,x,z,a,p,k)=>{const v=q.sub(x,z);at(v.x,v.z,q.a+a,seated,k,v.y)},true)
   this.r=rng(165)
@@ -247,6 +250,8 @@ export class Crowd{
   bellGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[browsing,looking,talk][p],k,s))
   this.r=rng(534)
   emersonDisplayGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
+  this.r=rng(250106)
+  sideGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[seated,talk,browsing,looking,coffee][p],k,s))
   this.r=rng(435)
   stellatoGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
   this.r=rng(443)
@@ -419,11 +424,6 @@ export class Crowd{
   at(z,.238,-10.254,1.59,talk,35)
   twinGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[looking,phone,talk,browsing][p],k,s))
   plazaGuests((f,x,z,a,p,k,s)=>{if(z<0)at(f,x,z,a,[looking,phone,talk,browsing,coffee][p],k,s)})
-  let bakery=new Frame(null,94.52,53.58,pi/2,.161)
-  at(bakery,.127,-2.017,-1.613,looking,25,.949)
-  at(bakery,1.471,-3.487,1.534,seated,29)
-  at(bakery,1.478,-6.093,1.553,seated,32)
-  at(bakery,-1.595,-8.041,.382,talk,26)
   const lens=new Frame(null,135.655,11.47,pi,.161)
   at(lens,-6.274,-3.201,pi-.092,looking,31)
   at(lens,-4.142,-3.071,-.488,talk,26)

@@ -7,6 +7,7 @@ import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
+import {galleryGrid,plazaHeight} from './ramonaSteps.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
 export const delta=a=>atan2(sin(a),cos(a))
 export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
@@ -320,8 +321,8 @@ export class Paths{
  // City cells are 75 cm across. A narrow indoor aisle may have ample
  // clearance for the walker yet be wiped out by that raster. Flood from
  // the exit at 12.5 cm spacing, preferring open space around the tables.
- fromStore(start,room=0){
-  const [X,Z,W,H,exit]=rooms[room].grid
+ fromStore(start,room=0,grid=rooms[room].grid){
+  const [X,Z,W,H,exit]=grid
   const step=roomStep,size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
   this.exits??=[]
@@ -438,7 +439,8 @@ export class Paths{
   }
   nodes.push(end)
   const room=roomAt(...start)
-  let line=room<0?[start]:this.fromStore(start,room)
+  const gallery=room<0&&plazaHeight(...start)!==null
+  let line=gallery?this.fromStore(start,'gallery',galleryGrid):room<0?[start]:this.fromStore(start,room)
   if(!line)return null
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]

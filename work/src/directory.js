@@ -33,6 +33,7 @@ export const walkIns=[
  university('Fjällräven',230,62.5,10,S),
  stop('Maruwu Seicha','250 University Avenue #101',97.304,10.019,1.436),
  stop('The Shade Store','250 University Avenue #109',110.687,9.375,S),
+ stop('Marvel Cake','250 University Avenue #107',96.75,51.074,S),
  stop('Salt & Straw','250 University Avenue #110',116.935,9.188,S),
  university('Local Union 271',271,134.93,-9.225,N),
  university('MINISO',281,150.17,-10.224,N),
