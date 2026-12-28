@@ -22,7 +22,9 @@ const ice=checkExits(somi,paths(somi,[
 ]),1300)
 walk([[399.228,9.77],[422.973,9.792]])
 assert(!g.inside(sun.x,sun.z+.584))
-assert(g.inside(417.65,14.178))
+// The former solid next-door bay is now the 444 entry aisle.
+assert(g.inside(416.834,14.178))
+assert(!g.inside(417.65,14.178))
 assert(g.inside(sun.x+.276,28.569))
 console.log({triangles,people,tea,ice})
 report()

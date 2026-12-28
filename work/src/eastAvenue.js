@@ -113,8 +113,6 @@ export function eastStrolls(add){
 export function eastInside(stand){
  const people=[
   // The service counters under the western Varsity wings.
-  [418.49,15.869,-1.461,26],
-  [422.939,15.935,-1.803,25],[422.481,14.234,1.421,20],
   [451.299,15.251,-1.629,25],[460.442,15.958,-1.598,31],
   // Lou & Herbert's and two positions behind the Joe & the Juice bar.
   [477.374,15.882,-1.51,27],[477.765,14.068,1.833,24],

@@ -1,10 +1,10 @@
 // The Varsity's two attached ranges. The separate theatre landmark owns
 // both towers, marquee, cloister, fountain and central passage.
-import {M,TAU,abs,cos,sin,tint,max,rng,ceil,round} from './palette.js'
+import {M,TAU,abs,tint,max,rng,ceil,round} from './palette.js'
 import {sign} from './atlas.js'
 import {iron,silver,bronze,paper,shell,pane,tiles,smallPrint,barnLamp,door} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {side,sides,ivory,openings,wall,letters,balcony,ceilingLamp} from './eastMasonry.js'
+import {side,sides,ivory,openings,wall,balcony} from './eastMasonry.js'
 import {teaCounter} from './mrSunCounter.js'
 import {loft436} from './mrSunLoft.js'
 import {somiCounter} from './somiKitchen.js'
@@ -12,6 +12,10 @@ import {iceRoom} from './somiRoom.js'
 import {sunStreet} from './mrSunStreet.js'
 import {somiStreet} from './somiStreet.js'
 import {lunchRoom} from './valleyRoom.js'
+import {twinStreet} from './varsityTwins.js'
+import {momoKitchen} from './momoKitchen.js'
+import {simmerBar} from './simmerBar.js'
+import {diningRooms} from './varsityTwinRooms.js'
 import {valleyStreet} from './valleyStreet.js'
 import {westService} from './varsityLoading.js'
 import {spectacles} from './eastWaverley.js'
@@ -74,70 +78,15 @@ function ironJuliet(f,x,w,y,l){
  for(let s of sides)f.ball(x+s*w/2,y+.884,.359,.056,c,M.METAL,.093,.057,5)
 }
 
-function pointed(f,l,u){
- // Upper lights here end in a Gothic point, unlike the two side ranges.
- const q=f.sub(u,.018),k=0x563c2d
- q.front(0,4.545,0,.89,1.052,0x526063,M.GLASS)
- for(let s of sides){
-  q.box(.451*s,4.566,.033,.059,1.14,.107,k,M.PLANK)
-  let last=[s*.447,5.062,.018]
-  for(let i=1;i<=5;i++){
-   const a=(i/5)*1.141
-   const next=[s*(.451-.771*(1-cos(a))),5.062+.551*sin(a),.018]
-   q.b.tri(q.p(0,5.034,0),q.p(last[0],last[1],0),q.p(next[0],next[1],0),0x576166,M.GLASS,[ -q.v,0,q.u ])
-   q.beam(last,next,.052,.083,k,M.PLANK)
-   last=next
-  }
- }
- q.box(0,4.019,.044,.981,.068,.13,0x8e5f47,M.STONE)
- if(l)q.box(0,4.742,.032,.041,1.559,.076,k,M.PLANK)
-}
-
-function counters(q,l,west){
- const w=q.w
- const bg=west?0xe5d8c9:0xc86f48,accent=west?0x7e3919:0x481f21
- if(!l){q.front(0,1.517,0,w,2.761,0x49423b,M.GLASS);return}
- room(q,w+.135,3.008,6.107,bg,0x8e7765,0xc6b597)
- entry(q,-.817,0,1.059,2.846,dark,l,west?444:448,false)
- glazing(q,(w/2-.277)/2,w/2+.277,.31,2.865,2,dark,l)
- glazing(q,(-w/2-1.363)/2,w/2-1.363,.317,2.867,1,dark,l)
- let v=q.sub(.42,-2.968)
- counter(v,2.344,1.182,.767,accent,0xe4c8ab)
- tablet(v,-.493,.162,1.192,l)
- for(let j=0;j<3;j++){
-  const u=-1.128+j*1.158
-  ceilingLamp(q,u,2.978,-1.289,.279,.547,west?0xffdc93:0xfba85b)
-  q.box(u,1.95,-5.983,1.044,.766,.101,0x352b23)
-  q.front(u,1.962,-5.921,.974,.679,0xf0d4ae,M.GLOW)
-  if(l===2)for(let i=0;i<7;i++)q.front(u,2.174-i*.077,-5.904,.727,.018,0x713426)
- }
- for(let i=0;i<5;i++){
-  const r=west?.109:.158,u=.307+i*(west?.236:.32)
-  v.pole(u-.605,.18,1.184,.076,r,west?ivory:0xc78843,M.PLANK,r*1.09,10)
-  v.pole(u-.605,.18,1.257,.014,r,west?0x9b623e:0xd4af77,M.STUCCO,r,10)
- }
- smallPrint(q,.97,.072,.61,.808,1.527,west?'SIMMER':'MOMO',dark,[bg,accent],l)
-}
-
-function restaurants(f,w,l){
- const bays=openings(f,w,0,6.045,0xe6c99d,M.STUCCO,[[.26,w*.5-.193,.155,2.873,.377],[w*.5+.218,w-.359,.155,2.874,.316]])
- eaves(f,l,w/2,w,6.062,0xab6542)
- for(let i=0;i<6;i++)pointed(f,l,w*(i+.5)/6)
- for(let [j,q] of bays.entries()){
-  const x=w*(j+.5)/2
-  const name=j?'SIMMER & STEAMER':'URBAN MOMO'
-  letters(f,x,3.376,.067,q.w+.016,j?.355:.458,name,j?0x622f1d:0x8c2519,j?'Sans':'Fraunces',749,j?2:3)
-  counters(q,l,j===1)
- }
-}
-
 export function westWing(b,r,l){
- const f=side(b,r)
  westService(b,l)
  // LiDAR roof breaks and the corner of 428 University set these joins.
  valleyStreet(b,l,eaves)
  lunchRoom(b,l)
- restaurants(f.sub(5.811,0),8.449,l)
+ twinStreet(b,l,eaves)
+ diningRooms(b,l)
+ simmerBar(b,l)
+ momoKitchen(b,l)
  somiStreet(b,l,eaves)
  sunStreet(b,l,gable)
  iceRoom(b,l)

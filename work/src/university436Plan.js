@@ -118,7 +118,6 @@ export function sweetWalls(g){
   if(mode===0||mode===5)return
   rect(p,x,-z,.444,.426,.021)
  })
- section(q,somi.x-425.28,0,-somiW/2,rear,.136)
 }
 function illuminate(zone,x,h,d,range,power,tone){
  zone.lights.push([zone.x-x,base+h,street+d,range,power,tone])

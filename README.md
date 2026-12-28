@@ -33,7 +33,9 @@ On University, search for **Peninsula Optical**, **Café Venetia**, **Enoteca Ve
 
 Across University, walk into **Indoorra** under the stepped gable. At **Mr. Sun Tea**, go past the tables to the boba machine under the menu board. Next door, follow the tiled counter at **SomiSomi** to the taiyaki irons. Look up from the sidewalk for the balcony beside the Varsity.
 
-On the way to the Varsity, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed.
+Under the six pointed windows east of SomiSomi, **Simmer & Steamer** has a row of rice cookers behind glass. Next door at **Urban Momo**, follow the timber beams to the dining tables with trays of dumplings.
+
+A little farther along, look for seven carved shields above **O2 Valley**, then follow the line of pendant lights into the dining room. Just east, step between the columns along the Varsity courtyard for a closer look at the fountain. The former theater lobby doors are closed.
 
 To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
@@ -119,6 +121,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
 * [Mr. Sun Tea and SomiSomi](work/references/university436.md) covers the two dessert counters and their storefronts at 436 and 440 University.
+* [Simmer & Steamer and Urban Momo](work/references/university444.md) covers the two restaurants at 444 and 448 University, including what was inferred about the interiors.
 * [O2 Valley and the Varsity](work/references/university452.md) covers the restaurant at 452 University and the twin towers, marquee and courtyard at 456.
 * [The Willows Market](work/references/willows.md), [Peninsula Optical](work/references/university415.md), [Taste](work/references/university423.md) and [the Kipling corner](work/references/university429.md) include photo and site references.
 * [Station and path references](work/references/station.md) cover the depot, both University Avenue bridges, Homer Tunnel and the walk to Town & Country.
