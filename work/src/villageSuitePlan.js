@@ -185,7 +185,19 @@ export const lagree={
   ['left',-2.228,-8.722,3.185,7.078],['right',2.228,-8.722,3.185,7.078]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree]
+export const chase={
+ name:'CHASE',tile:true,building:2,wall:1,lo:89.9,hi:99.1,depth:13.286,offset:0,opening:1.876,recess:.626,
+ pieces:[
+  ['cash',3.806,-2.376,1.592,4.792],['jamb',2.062,-.335,1.614,.654],
+  ['screen',-2.883,-.333,3.296,.667],['planter',-4.112,-1.135,.807,.813],
+  ['welcome',-2.479,-3.444,2.173,1.687],
+  ['suite',3.069,-9.048,3.041,8.479],['planter',2.766,-4.218,.742,.878],
+  ['lounge',-3.76,-7.616,1.702,4.718],
+  ['partition',-1.52,-11.91,6.132,2.736],
+  ['slips',.994,-7.538,1.109,2.219]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

@@ -5,6 +5,15 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge]
 export const townspeople={
+ CHASE:[
+  [-3.05,-3.769,.367,2,51,.971,0x214c86,true],
+  [-3.389,-6.142,.251,3,34,.942,0xb5957a,true],
+  [-3.455,-9.035,-.217,3,31,.988,0x544542,true],
+  [-3.176,-11.817,1.278,2,63,.976,0x143c75,true],
+  [-1.284,-11.868,1.651,1,56,1.011,0x424859,true],
+  [-2.485,-9.797,-1.879,2,24,.947],
+  [3.151,-6.509,-1.724,3,50,.985,0x3b4652,true]
+ ],
  COREPOWER:[
   [1.262,-3.584,1.229,2,89,.959,0x2a2c34,true],
   [1.899,-1.974,-1.904,2,93,.986,0x425954],

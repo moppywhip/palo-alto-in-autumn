@@ -11,6 +11,7 @@ import {bookBeam,booksFront} from './villageBooks.js'
 import {coreType,clubType} from './studioPrint.js'
 import {yogaFront} from './villageYoga.js'
 import {lagreeFront} from './villageLagree.js'
+import {chaseFront,bankMark} from './villageBank.js'
 import {framesFront} from './villageFrames.js'
 import {pokeFront,pokeBeam} from './villagePoke.js'
 import {cookieBeam,cookieFront} from './villageCookie.js'
@@ -25,6 +26,7 @@ import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
 function tenantArt(v,hanging){
+ if(v.scene==='bank')return bankMark()
  if(v.scene==='yoga')return coreType(true)
  if(v.scene==='lagree')return clubType()
  if(v.scene==='glam')return rowanLogo()
@@ -181,6 +183,7 @@ function shop(b,v,l){
  else if(scene==='books')booksFront(f,v,l)
  else if(scene==='yoga')yogaFront(f,v,l)
  else if(scene==='lagree')lagreeFront(f,v,l)
+ else if(scene==='bank')chaseFront(f,v,l)
  else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{

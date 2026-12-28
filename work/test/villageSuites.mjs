@@ -18,6 +18,11 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ CHASE:[
+  [[0,1.862],[0,-2.186],[-.776,-3.562],[-.859,-4.846],[-1.633,-5.234],[-1.214,-8.893],[-.321,-9.818]],
+  [[0,-1.187],[1.836,-1.287],[2.105,-2.634],[1.238,-3.968],[.158,-5.182]],
+  [[-1.147,-8.622],[-2.094,-6.264],[-2.271,-4.814],[-3.546,-4.775]],
+  [[.022,-5.353],[-.433,-6.698],[-.559,-8.996],[.915,-9.088]]],
  LAGREE:[
   [[-.652,2.348],[-.652,-3.413],[.012,-4.279],[0,-13.014],[-2.629,-13.046]],
   [[-.611,-1.487],[-2.526,-1.9],[-2.635,-4.27],[2.997,-4.282]],
@@ -134,7 +139,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['l-f-c-serif','megapro-side','lagree-schedule',
+for(const design of ['chase-banner','chase-contact','chase-foothills',
+ 'l-f-c-serif','megapro-side','lagree-schedule',
  'corepower-yoga-sign','cp-keyed','corepower-hours',
  'inc-village-planets','inc-children','inc-magazine-4','inc-reading-clock',
  'upholstery-0','woven-fret','poke-house-red','poke-menu-1','cookie-house-front','fresh-cookie-sheet','gallery-no30','frame-contact',

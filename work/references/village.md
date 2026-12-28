@@ -60,3 +60,8 @@ In the [tenant map](https://tandcvillage.com/wp-content/uploads/mapsvg/tcvillage
 I used the [Palo Alto CorePower page](https://www.corepoweryoga.com/yoga-studios/ca/peninsula/palo-alto-town-and-country) for the towel pyramid, cubbies, clock, reception counter and orange rings. The small changing rooms and keyed lockers were described in a [former student's account of this studio](https://bendiyogi.wordpress.com/2020/02/22/palo-alto-yoga-studios/). The practice room, equipment positions and mats are my interpretation.
 
 The [village listing](https://tandcvillage.com/tenant/lagree-fitness-club/) and [Lagree Fitness Club](https://www.lagreefitnessclub.com/) provided the check-in and equipment references for 126. The white relief, brass pendants, reflected rows of black equipment and light wood floor come from studio photos. The company may show multiple locations. The Mega Pro frame dimensions, grip height and sliding pad follow the [manufacturer's comparison drawings](https://www.lagreefitness.com/brochures/Machines-Configurations-Comparison.pdf#page=6). The exact machine count, layout, classes and sequences of movement are illustrative.
+
+
+## Town and Country Palo Alto branch
+
+The [Chase locator](https://www.chase.com/locator/banking/us/ca/palo-alto/855-el-camino-real-bldg-2-ste-67) and [Village directory](https://tandcvillage.com/tenant/chase-bank/) place the branch in suite 67. The [lease map](https://tandcvillage.com/wp-content/uploads/mapsvg/tcvillage-map-261209c.svg) places B2006 between Gott’s and Books Inc. Only the forward part of the lease is open to the player. The layout of the lobby, teller windows, advisory rooms and equipment is estimated. The Hoover Tower panorama in the waiting area is an original illustration.
