@@ -16,7 +16,9 @@ export function swing(f,l,g,w,h,trim,handles=silver,hinge=0){
  if(hinge)f.box(-hinge*w*.5,h/2,0,.087,h+.013,.168,trim,M.METAL)
  for(let s of sides){
   let a=f.sub(s*w*.5,0),q=a.sub(-s*r*.5,0),first=f.b.vi
-  glazing(q,0,r-.044,.049,h-.076,1,trim,l,0,0,.049,.285)
+  // The outer stiles on each pane are 60.76 mm wide. Leave a
+  // 5.24 mm center gap between closed leaves to avoid coplanar faces.
+  glazing(q,0,r-.066,.049,h-.076,1,trim,l,0,0,.049,.285)
   q.box(0,.089,0,r-.036,.114,.091,trim,17)
   q.box(0,h-.126,.006,r-.091,.079,.113,trim,17)
   if(l){
