@@ -17,3 +17,16 @@ The [photo of CVS on El Camino](https://www.loc8nearme.com/california/palo-alto/
 The [Palo Alto opening photograph](https://www.paloaltoonline.com/real-estate/2026/11/23/greenrow-brings-vintage-inspired-home-goods-to-palo-alto/) was the reference for GreenRow's window-side seating, red checked chaise, lamp, fabric rack with spindle trim, oval mirrors, patterned chairs, pale walls and ceiling tracks. The door pair, internal dimensions and deeper displays are reconstructions using the frontage in the village plan and the [store’s description of its assortment](https://www.greenrow.com/pages/our-stores/). The floor is continuous from the arcade. Two leaves swing out from the recessed entrance. The room map excludes the stock area.
 
 The cloth, rugs, floral prints, dishes, furniture and hardware are generated from geometry and original patterns. The small landscape prints in the village and on Alma are original drawings. A picture reference guides the arrangement, but does not get packaged in the game. The follow camera uses the depth of each gallery to lower the lens as the player comes under its tiled eaves.
+
+
+## Three more doors on El Palo Alto
+
+At suite 15 the [Antoine’s shop photo](https://www.antoinescookieshop.com/locations) and [opening story](https://midpenpost.org/2021/02/12/antoines-cooke-shop-serves-up-nostalgia-by-the-dozen/) show the broad window to the left, the bitten round sign, rolling racks, stacked trays, orange ceiling and rear preparation window. The game lets you walk up to the glass case and turn back to the window. The prep area is scenery, with an inferred appliance layout.
+
+For [Poké House](https://poke.house/locations/ca/palo-alto/855-el-camino-real-9) I used the entrance on the left of the two-bay front, including the house fish, brick sill and café seating. [Counter and sign photographs](https://www.restaurantji.com/ca/palo-alto/poke-house-palo-alto-/) show illuminated black-framed boards and scallop tile. Selections are illustrative. The work line and the precise locations of fixtures are estimates.
+
+The [Framebridge opening photos](https://tandcvillage.com/event-promotion/framebridge-is-coming-soon/) and [reverse view](https://www.framebridge.com/pages/palo-alto) show the different finishes on the long walls. The jersey, degree of overlap, mouldings, gift shelf and cabinetry follow those views. The framed artwork and memorabilia are original illustrations. Aisle widths, room depths and hidden areas are approximations. Photographs are references only.
+
+The display rooms along all 73 frontage sections now have modeled rear walls and local light pools. No window in this directory uses one of the eight stock shop backgrounds. Most of the shops still have only a display area behind the glass. The exterior leasing plan does not specify their interior layouts.
+
+Run `node test/village.mjs`, `node test/villageSuites.mjs` and `node test/villageLens.mjs` from the work directory to check every frontage, verify exit routes and test the camera under the eaves.

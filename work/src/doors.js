@@ -1,19 +1,21 @@
 // Structural glass doors. Positive local z is the outside of the
-// doorway and the side swept by the leaves. The two clearances share
-// the same widths, hinge axes and head height as the rendered pairs.
+// doorway and the side swept by the leaves. The clearance is built
+// from the same hinge and leaf dimensions as the glass.
 import {M} from './palette.js'
 import {silver} from './millwork.js'
 import {glazing} from './display.js'
-export function swingPair(f,l,g,w,h,trim,handles=silver){
- let r=w*.5
+export const swingPair=(f,l,g,w,h,trim,handles)=>swing(f,l,g,w,h,trim,handles,0)
+export function swing(f,l,g,w,h,trim,handles=silver,hinge=0){
+ const r=hinge?w:w*.5,sides=hinge?[hinge]:[-1,1]
  if(g){
-  for(let s of [-1,1])g.rect(f,s*r,r*.45,.167,r+.172,.062)
+  for(let s of sides)g.rect(f,s*w*.5,r*.45,.167,r+.172,.062)
   return
  }
  f.box(0,.013,0,w+.108,.035,.216,silver,17)
  f.box(0,h,0,w+.102,.098,.156,trim,17)
- for(let s of [-1,1]){
-  let a=f.sub(s*r,0),q=a.sub(-s*r*.5,0),first=f.b.vi
+ if(hinge)f.box(-hinge*w*.5,h/2,0,.087,h+.013,.168,trim,M.METAL)
+ for(let s of sides){
+  let a=f.sub(s*w*.5,0),q=a.sub(-s*r*.5,0),first=f.b.vi
   glazing(q,0,r-.044,.049,h-.076,1,trim,l,0,0,.049,.285)
   q.box(0,.089,0,r-.036,.114,.091,trim,17)
   q.box(0,h-.126,.006,r-.091,.079,.113,trim,17)
@@ -31,4 +33,3 @@ export function swingPair(f,l,g,w,h,trim,handles=silver){
   a.box(0,h/2,0,.087,h+.013,.168,trim,17)
  }
 }
-

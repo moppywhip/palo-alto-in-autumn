@@ -1,6 +1,6 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
-import {suites} from './villageSuitePlan.js'
+import {onWall} from './villageSuitePlan.js'
 import {upperStore,pharmacySetup} from './villagePharmacy.js'
 import {encinaPlacement,shopReturn} from './villageEnds.js'
 import {designApproach,designWall,designScreen} from './villageDesign.js'
@@ -57,7 +57,7 @@ export function underEaves(x,z){
  return 1-smooth(0,3.55,gap)
 }
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
-const clearPosts=[[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
+const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[17,1]]
 const gap=(id,i)=>clearPosts.some(([k,j])=>k===id&&i===j)
 const joint=(l,i,n)=>l*i/n
 export function villageStructure(world,insert){
@@ -250,10 +250,13 @@ function mainRoof(b,k,l){
   // Whole window bays, transoms and recessed doors occupy these edges.
   // Leave the shell closed behind them for unloaded cells on the skyline.
   if(storefront){
-   if(k===1){
-    let a=p[0]
-    for(const s of [...suites,{lo:p[2]}]){
-     if(s.lo>a)q.front((a+s.lo)/2,(H+.132)*.5,p[1]-3.975,s.lo-a,H-.132,0x75604f,M.PLANK)
+   const shops=onWall(k,i)
+   if(shops.length){
+    const z=p[1]+(k===4?1:-1)*3.975
+    let a=Math.min(p[2*i],p[(2*i+2)%p.length])
+    const end=Math.max(p[2*i],p[(2*i+2)%p.length])
+    for(const s of [...shops,{lo:end}]){
+     if(s.lo>a)q.front((a+s.lo)/2,(H+.132)*.5,z,s.lo-a,H-.132,0x75604f,M.PLANK)
      a=s.hi
     }
    }else f.front(0,(H+.132)*.5,-3.975,e.w,H-.132,0x75604f,M.PLANK)

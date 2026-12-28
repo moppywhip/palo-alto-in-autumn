@@ -17,6 +17,9 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ 'Antoine’s':[[[1.24,1.882],[1.24,-2.211],[-.973,-2.268],[-.812,-2.639]],[[1.24,-1.612],[.106,-1.629],[-.194,-.736]]],
+ 'POKÉ HOUSE':[[[-1.452,1.924],[-1.452,-3.638],[1.981,-3.569]],[[1.912,-3.592],[.562,-2.375],[.655,-1.697]]],
+ FRAMEBRIDGE:[[[1.056,1.776],[1.056,-2.014],[1.131,-7.82],[-1.118,-7.778],[-1.119,-10.637]],[[1.058,-1.737],[-1.416,-1.76],[-1.421,-7.938]]],
  GreenRow:[[[0,2.346],[0,-5.364],[.863,-6.528],[.896,-9.704],[.731,-12.306]],[[0,-5.354],[-2.438,-5.339],[-4.791,-5.312]],[[-1.87,-6.312],[-1.87,-9.33],[-4.828,-9.236]],[[1.051,-8.342],[4.799,-8.482],[4.966,-6.234],[4.996,-2.555]]]
 }
 let roomsChecked=0,exits=0,minimum=1,frames=0
@@ -92,5 +95,6 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-assert(labels.has('upholstery-0')&&labels.has('woven-fret'))
+for(const design of ['upholstery-0','woven-fret','poke-house-red','poke-menu-1','cookie-house-front','fresh-cookie-sheet','gallery-no30','frame-contact'])
+ assert(labels.has(design),'Missing shop detail '+design)
 console.log({roomsChecked,exits,frames,minimum})

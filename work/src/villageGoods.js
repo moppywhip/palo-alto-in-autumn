@@ -1,6 +1,9 @@
 // Street-facing displays. Dimensions are relative to the interior floor.
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {printView} from './peninsulaPrints.js'
+import {frameStock} from './villageFrames.js'
+import {pokeStock} from './villagePoke.js'
+import {cookieStock} from './villageCookie.js'
 import {rowStock} from './greenRow.js'
 import {sign,pic,textFit} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
@@ -13,20 +16,9 @@ const paper=0xf3eee4,copper=0xbc8750,chalk=0xfff4d8,bronze=0x584a3d,silver=0xa7a
  iron=0x34312e,brass=0xcb9e4e,sage=0x658c77,crimson=0xbe3628,butter=0xdca366,navy=0x223441
 const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0xe3d4c0,0xa95949,0xc58d7b]
 export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
-const dining=['poke','box','cookie','taco','cake','howie','gotts','huhu','peet','juice','douce','boba','bagel','penny','swiss','wild','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
+const dining=['box','taco','cake','howie','gotts','huhu','peet','juice','douce','boba','bagel','penny','swiss','wild','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
 const paperGoods=['books','gift','cards']
-export function shopArt(scene){
- if(clothing.includes(scene))return 55
- if(paperGoods.includes(scene))return 52
- if(boutiques.includes(scene))return 56
- if(['cvs','parcel','bank','home','linen','bath','kitchen','frame','bag'].includes(scene))return 56
- if(['box','sushi','huhu','poke','roast'].includes(scene))return 57
- if(['penny','boba','juice','bowl'].includes(scene))return 54
- if(['bagel','cookie','cake','swiss','bread','douce'].includes(scene))return 51
- if(['peet','horse','tapas','wild'].includes(scene))return 50
- return 53
-}
 export function pendant(q,x,z,h,r,c,l){
  q.pole(x,z,h,2.744-h,.008,bronze,M.METAL,.009,5)
  q.pole(x,z,h-.125,.146,r,c,M.METAL,.074,12)
@@ -160,13 +152,6 @@ export function shopHome(q,v,w,r,l){
   q.pipe([0,1.174,-.203],[0,1.148,-.011],.022,brass,M.CHROME)
   q.disk(0,1.831,-.267,.456,.51,0x9e9275,M.METAL)
   q.disk(0,1.831,-.259,.429,.484,0x9caba6,M.GLASS)
- }else if(v.scene==='frame'){
-  for(let j=0;j<4;j++)for(let i=0;i<2;i++){
-   const f=q.sub((i-.5)*w*.49,0)
-   f.box(0,.52+j*.465,0,w*.438,.413,.041,walnut,M.PLANK,31)
-   f.front(0,.52+j*.465,.021,w*.422,.38,paper)
-   f.front(0,.52+j*.465,.024,w*.334,.314,0xfef5e2,M.SIGN,printView(2*j+i))
-  }
  }else{
   const c=r.pick([0xe6dbcc,0xc2ba9d,0xe5ceaf,0xaec2b8])
   q.box(0,.326,0,w-.22,.39,.833,c,M.FABRIC)
@@ -182,10 +167,9 @@ export function shopHome(q,v,w,r,l){
 const woodColor=0x885832
 
 
-const deli=['cookie','cake','bagel','douce','swiss','bread','penny']
+const deli=['cake','bagel','douce','swiss','bread','penny']
 const coffee=['peet','juice','boba','penny','bowl']
-// Add real trays, glazed cases and bistro seating in the first few metres
-// of the window. The very back of the room opens onto a parallax image.
+// Trays and glazed cases are visible from both directions down the arcade.
 function sandwich(f,x,z,y,i,scene,l){
  const cup=scene==='cake'||scene==='douce'&&i%3===1
  const color=scene==='swiss'?0x673a27:scene==='penny'?swatches[i%6]:i%4===2?0x97572b:0xd99747
@@ -289,6 +273,9 @@ export function arrangeGoods(f,v,l){
  // finished floor above it and sit the stock on the same surface.
  f=f.sub(0,0,0,.012)
  if(v.text==='GreenRow')return rowStock(f,l)
+ if(s==='cookie')return cookieStock(f,l)
+ if(s==='poke')return pokeStock(f,l)
+ if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
  if(s==='unlisted'||s==='forthcoming')return
@@ -296,7 +283,6 @@ export function arrangeGoods(f,v,l){
  const N=max(1,round(span/5.473))
  for(let i=0;i<N;i++){
   const x=shift*back+span*((i+.5)/N-.5),sep=span/N
-  f.front(x,1.33,-back+.021,sep-.079,2.532,0xecd8c5,shopArt(s),[.066,.014,.939,.962])
   if(!l)continue
   tracklights(f,x,-1.932,2.649,sep-.34,max(2,round(sep/1.191)),l,bronze)
   for(let j of [-1,1])pendant(f,x+j*sep*.263,-1.31,r.b(2.123,2.385),s==='douce'?.221:.159,r.pick([brass,bronze,v.trim,chalk]),l)
@@ -362,7 +348,7 @@ export function arrangeGoods(f,v,l){
     book(wp,x,.75,.162,(i*7+j)%7)
     if(l===2)for(let a=0;a<j%4+2;a++)wp.box(x,.771+a*.041,.321,.189,.041,.184,r.pick(swatches),M.MATTE)
    }
-  }else if(['bath','home','linen','frame'].includes(s)){
+  }else if(['bath','home','linen'].includes(s)){
    shopHome(wp,v,min(a,2.35),r,l)
    if(s==='home'||s==='linen'){
     let z=wp.sub(.182,.539)

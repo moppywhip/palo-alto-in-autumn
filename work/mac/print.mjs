@@ -8,6 +8,7 @@ import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
+import {paintShopLight} from './shopLight.mjs'
 import {printFaces} from './fonts.mjs'
 const {createCanvas}=require('@napi-rs/canvas')
 printFaces()
@@ -116,6 +117,7 @@ for(let e of dots)halo(e.x,e.z,1+e.r*2.44,.59,'#000000')
 for(let [x,z,,,r] of world.data.t)halo(x,z,r*1.27,.222,'#000000')
 pen.globalCompositeOperation='lighter'
 for(let [x,z,r,k]of world.light.lamps)halo(x,z,r,k,'#00ff00')
+paintShopLight(pen)
 writeFileSync(base+'ambient.png',await ambient.encode('png'))
 console.log(lines.length,'ground contacts',world.light.lamps.length,'lamps')
 await lighting

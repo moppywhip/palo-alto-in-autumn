@@ -845,6 +845,18 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   }
  }else if(m==80){
   float2 wood=float2(p.x+p.y*.13f,p.z+p.y*.4f);
+  // Install maple along the room's own axis. Board widths are in metres.
+  if(i.uv.y>=99.f&&i.uv.y<150.f&&n.y>.976f&&p.x< -140.f&&p.z>480.f){
+   float2 q=(i.uv-float2(0,100))*float2(5.826f,.54f);
+   float2 fw=max(.0001f,fwidth(q));
+   q.y+=hash(float2(floor(q.x),.57f))*2.79f;
+   float2 lines=1.f-smoothstep(float2(0),float2(.012f,.0012f)+fw*.48f,abs(fract(q+.5f)-.5f));
+   float2 seams=lines*min(1.f,float2(.035f,.0047f)/fw);
+   float panel=hash(floor(q))-.5f;
+   float shift=panel*(1.f-smoothstep(.249f,1.116f,fw.x));
+   base*=float3(1.01f+shift*.201f,.972f+shift*.328f,.94f+shift*.315f)*(1.f-.318f*max(seams.x,seams.y));
+   wood=i.uv+shift*.84f;
+  }
   float grain=noise(wood*float2(77,2.18)+float2(noise(wood*2.f)*2.3f,0))*.143f;
   base*=.903f+grain+.047f*noise(wood*float2(239,7));
  }else if(window(m)){
@@ -1109,11 +1121,19 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float3 ambient=mix(hemi,bounced.rgb+hemi*.106f,bounced.w*.844f)*sqr(ao);
  float3 direct=f.day.rgb*ndotl*shade*min(1.f,1.18f*ao);
  if(p.y<5.f&&p.y>-.25f){
-  float2 spot=float2(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).rg);
+  float3 spot=float3(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).rgb);
   float ambientShadow=(1-spot.r)*(1-smoothstep(.072f,1.716f,p.y));
   ambient*=1-ambientShadow*(.862f-.451f*bounced.w);
   direct*=1-ambientShadow*.431f;
   ambient+=spot.g*float3(1.5,.68,.179)*sqr(f.mood.z)*(1-smoothstep(2.55f,4.79f,p.y));
+  // Extra light on merchandise beneath the gallery roof. Contact and
+  // normal terms keep the undersides of the fittings and shelves dark.
+  if(spot.b>.001f&&p.y>.267f&&p.y<3.16f){
+   float head=1.f-smoothstep(3.005f,3.16f,p.y);
+   float pool=spot.b*head*(1.f-.819f*ambientShadow);
+   float sheen=pow(saturate(dot(n,normalize(eye+float3(.03f,1,-.07f)))),24.f);
+   ambient+=float3(.989f,.945f,.865f)*ao*pool*(.413f+.667f*height+.273f*spot.b+sheen*(m==17||m==19?.642f:.057f));
+  }
  }
  if(leaf(m)||m==33||m==34){
   float trans=pow(saturate(dot(-eye,f.sun.xyz)),4.45f);

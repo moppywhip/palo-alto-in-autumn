@@ -1,6 +1,7 @@
 // Suite 1. The public walk turns past the open-air room on El Camino.
 // Distances follow the diagonal wall towards El Palo Alto Avenue.
 import {M,pi,TAU,max,min,cos,sin,round,rng,tint} from './palette.js'
+import {printView} from './peninsulaPrints.js'
 import {sign} from './atlas.js'
 import {glazing,entry} from './display.js'
 import {village,arcadeGrade} from './villagePlan.js'
@@ -110,7 +111,20 @@ function wall(f,w,l){
  for(let x of [a,b])v.box(x,1.313,-.989,.148,2.647,2.286,cream,M.PLANK)
  for(let [u,V,n,door] of [[a,8.471,4],[8.471,10.311,2,true],[10.311,14.69,4],[14.69,16.47,2,true],[16.47,b,3]]){
   const x=(u+V)/2,w=V-u
-  v.front(x,1.244,-2.064,w-.079,2.427,0xf3dcbe,56,[.061,.028,.948,.974])
+  v.box(x,.443,-1.971,w-.092,.81,.188,cream,M.PLANK)
+  if(l){
+   const m=round(w/1.692)
+   for(let j=0;j<m;j++){
+    const b=x+w*((j+.5)/m-.5),k=w/m
+    // Pale rattan pendants and framed studies over white cabinetry.
+    v.box(b,.47,-1.869,k-.142,.637,.05,0xd5bb94,M.PLANK)
+    v.box(b,.474,-1.839,k-.216,.545,.024,cream,M.FABRIC)
+    v.box(b,1.629,-2.034,k*.698,1.085,.072,birch,M.PLANK)
+    v.front(b,1.629,-1.996,k*.631,.982,cream)
+    v.front(b,1.629,-1.989,k*.567,.871,cream,M.SIGN,printView((round(u)+j)%8))
+    woven(v.sub(b+.229,-1.325),l)
+   }
+  }
   if(door)entry(v,x,-.028,w-.091,2.371,cream,l,null,true,2.112,.017,true)
   else{
    v.box(x,.155,-.049,w,.319,.187,cream,M.PLANK)

@@ -3,6 +3,9 @@
 import {Frame} from './mesh.js'
 import {M,pi,min,max,round,tint,blend,hex,clamp} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
+import {framesFront} from './villageFrames.js'
+import {pokeFront,pokeBeam} from './villagePoke.js'
+import {cookieBeam,cookieFront} from './villageCookie.js'
 import {rowFront} from './greenRow.js'
 import {entry,glazing} from './display.js'
 import {arcadeGrade} from './villagePlan.js'
@@ -49,7 +52,9 @@ function fascia(f,v,l){
  let {text,w,d,run,entry:t,unit}=v
  const z=d+.193,h=runs[run][5]-arcadeGrade-.284
  const width=min(w-.933,clamp(text.length*.162+.414,1.236,3.556)),x=clamp((t||0)*w*.51,-w/2+width/2+.121,w/2-width/2-.69)
- let signY=h-.017
+ let signY=h-.151
+ if(v.scene==='cookie')return cookieBeam(f,v,l,signY)
+ if(v.scene==='poke')return pokeBeam(f,v,l,signY)
  f.box(x,signY,z,width+.059,.328,.082,0x533b2e,M.PLANK)
  f.front(x,signY,z+.042,width,.286,0xffffff,M.SIGN,tenantArt(v,false))
  if(!l)return
@@ -64,10 +69,10 @@ function fascia(f,v,l){
    f.disk(x+s*(width*.5-.025),signY,z+.048,.011,.011,copper,M.METAL,6)
    if(width>2.03){
     let c=x+s*width*.336
-    f.box(c,h+.141,z+.058,.024,.053,.132,black,M.METAL)
-    f.pipe([c,h+.167,z+.109],[c,h+.152,z+.266],.014,black,M.METAL,.014,5)
-    f.pole(c,z+.259,h+.095,.072,.057,black,M.METAL,.032,7)
-    f.pole(c,z+.259,h+.091,.009,.038,0xffebb8,M.GLOW,.044,7)
+    f.box(c,signY+.141,z+.058,.024,.053,.132,black,M.METAL)
+    f.pipe([c,signY+.167,z+.109],[c,signY+.152,z+.266],.014,black,M.METAL,.014,5)
+    f.pole(c,z+.259,signY+.095,.072,.057,black,M.METAL,.032,7)
+    f.pole(c,z+.259,signY+.091,.009,.038,0xffebb8,M.GLOW,.044,7)
    }
   }
  }
@@ -154,6 +159,9 @@ function shop(b,v,l){
  }
  fascia(f,v,l)
  if(v.text==='GreenRow')rowFront(f,v,l)
+ else if(scene==='cookie')cookieFront(f,v,l)
+ else if(scene==='poke')pokeFront(f,v,l)
+ else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{
   let x=t*w,wide=w>6.82||scene==='boba'

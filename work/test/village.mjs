@@ -25,15 +25,21 @@ assert.equal(units.length,73)
 assert.equal(units.filter(v=>!v.text).length,1)
 assert.equal(units.find(v=>v.scene==='forthcoming').text,'FASHIONPHILE')
 setPrinter(()=>[0,0,1,1])
-for(let v of units){
+for(let v of units)for(let l=0;l<=2;l++){
  const b=new Batch(),f=village(b).sub(0,0,0,arcadeGrade)
- arrangeGoods(f,v,2)
+ arrangeGoods(f,v,l)
+ for(let i=0;i<b.vi;i++){
+  const m=b.n[4*i+3]
+  const [x,y,z,u,t]=b.v.subarray(5*i,5*i+5)
+  assert(Number.isFinite(x+y+z+u+t),v.scene+' invalid display vertex')
+  assert(m<50||m>57,v.scene+' fell back to the storefront photo atlas')
+ }
  // The first quad is the interior floor. It used to flicker against the
  // continuous arcade slab under the windows while panning.
- assert.equal(b.n[3],M.STONE)
+ assert([M.MAPLE,M.STONE].includes(b.n[3]))
  for(let i=0;i<4;i++)assert(b.v[i*5+1]>arcadeGrade+.01)
  if(['forthcoming','unlisted'].includes(v.scene))assert(b.vi<=20)
- else assert(b.vi>20)
+ else if(l)assert(b.vi>20,v.scene+' empty at '+l)
 }
 for(let [k,[x,z,a,L,d]] of runs.entries()){
  const f=village(null).sub(x,z,a)
