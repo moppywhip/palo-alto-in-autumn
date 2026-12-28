@@ -1,9 +1,15 @@
-// The two street openings share a single beveled entrance. The shop
-// behind is a display interior, with the doors shut to pedestrians.
-import {M,pi,cos,sin,tint,rng} from './palette.js'
+// The two signs beneath the clock lead to a single beveled entrance.
+// The next door is the optical gallery, part of the same building.
+import {M,pi,cos,sin,rng} from './palette.js'
 import {sign} from './atlas.js'
+import {beauty} from './hamilton200.js'
+import {campaign} from './hamilton200Print.js'
+import {swingPair} from './doors.js'
+import {walls200,front200,width,height} from './hamilton200Plan.js'
+import {clinic,clinicPortal} from './hamilton220.js'
+import {eyeWalls} from './hamilton220Plan.js'
 import {Frame} from './mesh.js'
-import {glass,entry,glazing,tracklights,room,counter,tablet} from './display.js'
+import {glass,entry,glazing,room} from './display.js'
 import {paper,reveal} from './millwork.js'
 import {zinc,satin,dark,buff,pale,gray,pair,h,blocks,wallLight,greenGlass} from './eastClock.js'
 const black=0x211f21,red=0xe34342,pink=0xf7baa8,rose=0xbc766b,ruby=0x973536,champagne=0xd8bca6
@@ -64,13 +70,11 @@ function towerBase(f,l){
  const e=f.sub(12.8725,155.8345,pi*.75),W=3.664
  e.flat(0,.171,.592,2.159,1.067,0x292526,M.FABRIC)
  e.box(0,3.103,0,W,.559,.117,0x312d28,M.METAL,59)
- if(!l){
-  e.front(0,1.498,0,W,2.86,0x433936,M.GLASS)
-  return
- }
- entry(e,0,0,1.974,2.863,rail,l,200,true,2.384,.165,true)
+ swingPair(front200(f.b),l,null,width,height,rail)
+ glass(e,0,width,2.469,2.844,.001,.361)
+ sign(e,0,2.618,.057,.635,.195,'200',paper,'Sans',605,9)
  for(let s of pair){
-  glass(e,s*1.413,.849,.182,2.854,-.008,.462)
+  glass(e,s*1.388,.88,.182,2.854,-.008,.462)
   e.box(s*1.807,1.519,0,.053,2.669,.132,rail,M.METAL)
   e.box(s*1.394,2.369,.004,.772,.059,.104,rail,M.METAL)
   if(l){
@@ -85,7 +89,6 @@ function towerBase(f,l){
   v.front(0,1.652,0,.414,.471,0x3d3536,M.METAL)
   sign(v,0,1.742,.002,.353,.062,'SEPHORA',paper,'Sans',550,8)
   for(let j=0;j<4;j++)v.front(0,1.659-j*.044,.003,.293-j*.016,.012,paper)
-  sign(e,.11,1.781,.05,.124,.034,'PULL',paper)
  }
  // Two faces of the inner spandrel meet above the portal.
  e.box(0,3.193,-.025,W+.207,.662,.191,black,M.METAL,14)
@@ -104,87 +107,6 @@ function bottle(v,x,y,z,h,r,c,style=0){
  v.pole(x,z,y+h*.734,h*.268,r*.871,style?champagne:black,M.METAL,r*.855,7)
  if(style===1)v.pole(x,z,y+h*.968,h*.339,r*.599,c,M.MATTE,r*.361,7)
 }
-// Freestanding retail gondolas, interleaved sample cards and
-// actual merchandise rows behind the Hamilton windows.
-function island(q,l,w,seed,scheme=0){
- const R=rng(seed),ink=scheme?0x51343a:black
- q.box(0,.817,0,w,1.321,.674,ink,M.METAL)
- q.box(0,1.459,0,w+.014,.074,.72,paper,M.STONE)
- q.box(0,1.731,-.051,w,.473,.198,ink,M.METAL)
- q.front(0,1.739,.051,w-.037,.401,scheme?0xe2aea1:0x292629,M.FABRIC)
- sign(q,0,1.744,.057,w*.777,.146,scheme?'CHARLOTTE TILBURY':'SEPHORA COLLECTION',scheme?0x512e31:paper,'Sans',590,4,!scheme)
- if(!l)return
- for(let j=0;j<4;j++){
-  const y=.446+.276*j
-  q.box(0,y,.401,w+.029,.054,.221,tint(paper,.826),M.METAL,61)
-  q.front(0,y-.008,.514,w,.027,0xffe4ce,M.GLOW)
-  const n=Math.round(w/(scheme?.141:.191))
-  for(let k=0;k<n;k++){
-   const x=w*((k+.5)/n-.5),c=tint(palette[(k+j*2+seed)%palette.length],R.b(.8,1.198))
-   const H=R.b(.119,.206)
-   if(l>1&&j===3&&k%2===1)bottle(q,x,y+.035,.412,H,.049,c,1)
-   else{
-    const b=w/n*R.b(.61,.864),T=y+.026+H,key=scheme?champagne:black
-    q.box(x,T-H*.5,.407,b,H,.113,c,M.MATTE,29)
-    if(l===2&&j>=1){
-     q.box(x,T-.01,.414,b+.004,.033,.114,key,M.METAL,17)
-     q.front(x,T-H*.51,.468,b*.515,.044,paper)
-    }
-   }
-  }
- }
- if(l>1)for(let j=0;j<9;j++){
-  const x=(j-4)*w*.098
-  bottle(q,x,1.501,.218,R.b(.137,.25),R.b(.038,.071),R.pick(palette),j%3)
- }
-}
-function shop(f,l){
- if(!l)return
- // Floors and walls are shared by the corner and the three windows.
- f.b.poly([[9.741,158.2895,15.312,158.2895,15.312,152.757,28.59,152.757,28.59,168.631,9.741,168.631]],.151,0xb8aa9d,M.TERRAZZO)
- f.box(19.218,3.658,160.634,18.677,.151,15.935,0x403d39,M.METAL,48)
- f.sub(19.327,168.514,pi).front(0,1.908,0,18.979,3.683,0x655148,M.STUCCO)
- f.sub(28.589,160.593,h).front(0,1.89,0,15.927,3.635,0x827265,M.STUCCO)
- f.sub(11.662,166.221,-h).front(0,1.89,0,4.677,3.653,0x39342f,M.PLANK)
- // Lined side walls close the opaque backs of the street piers.
- for(let [a,b] of [[14.145,16.831],[19.66,21.069],[23.894,25.189],[28.027,28.681]])f.front((a+b)*.5,1.893,152.831,b-a,3.56,0x4d453e,M.PLANK)
- for(let [a,b] of [[157.108,159.68],[162.688,163.877]])f.sub(9.851,(a+b)*.5,-h).front(0,1.951,0,b-a,3.639,0x433935,M.METAL)
- f.sub(11.575,157.182).front(-.94,1.813,0,1.876,3.35,0x3d3830,M.METAL)
- f.sub(14.214,153.577,-h).front(0,1.827,0,2.052,3.341,0x3d3830,M.METAL)
- for(let [x,z,a,w,i,k]of [[16.162,157.248,pi,1.955,67,0],[20.364,156.987,pi,2.144,73,1],[24.719,157.736,pi,2.405,43,0],[14.642,161.269,h,2.195,92,0]]){
-  island(f.sub(x,z,a),l,w,i,k)
- }
- if(l===2){
-  for(let [x,z,a]of [[20.692,162.342,pi],[17.898,163.083,pi*.768]])island(f.sub(x,z,a),1,1.872,x===20.692?21:57,0)
-  const r=f.sub(25.471,164.193,pi)
-  counter(r,3.478,1.185,1.006,black,paper)
-  for(let x of [-.721,.832])tablet(r,x,-.096,1.218,2)
-  r.front(0,1.019,.509,3.431,.054,paper)
-  sign(r,0,.651,.509,2.074,.279,'SEPHORA',paper,'Sans',500,18,true)
- }
- for(let z of [155.22,158.078,161.097,165.086]){
-  const q=f.sub(20.87,z,pi)
-  tracklights(q,0,0,3.51,14.427,l===2?8:4,l)
-  q.box(0,3.481,.479,13.763,.042,.056,0xffecd8,M.GLOW,61)
- }
- if(l===2){
-  const v=f.sub(22.385,168.132,pi),R=rng(2291),colors=[...palette,champagne,paper,black,0xbf775c,0xcca387]
-  v.box(0,1.935,0,11.201,3.419,.443,black,M.METAL)
-  for(let i=-5;i<=5;i++){
-   v.box(i*.966,1.793,.264,.767,2.887,.137,i%2?0xb58570:0xd7b3a0,M.MATTE)
-   for(let r=0;r<6;r++){
-    const y=.519+.371*r
-    v.box(i*.966,y,.43,.864,.064,.24,paper,M.METAL,49)
-    for(let j=0;j<4;j++){
-     const H=R.b(.155,.325),C=R.pick(colors)
-     v.box(i*.966+(j-1.5)*.199,y+.033+H/2,.426,.179,H,.163,C,M.MATTE,17)
-    }
-   }
-   v.front(i*.966,2.915,.409,.772,.198,0xffddbb,M.GLOW)
-  }
- }
-}
-
 // Physical vitrines occupy only part of each aperture, leaving
 // angled views into the room through the uncovered glass.
 function stand(q,l,j){
@@ -193,11 +115,17 @@ function stand(q,l,j){
  const c=[0xe4a77c,0xe4a8a4,0xc5435a,0xcb8a73][j]
  v.box(0,H/2+B,0,w+.063,H+.061,.126,black,M.METAL)
  v.front(0,H/2+B,.067,w,H,c,M.MATTE)
+ const t=v.sub(0,0,pi)
+ t.front(0,H/2+B,.067,w-.027,H-.044,paper,M.LIT,campaign([2,5,0,4][j]))
+ for(let s of pair){
+  t.front(s*(w/2+.013),H*.5+B,.071,.009,H-.028,0xffefd4,M.GLOW)
+  t.box(s*(w*.5-.136),2.83,.034,.047,.242,.053,dark,M.METAL)
+ }
  v.box(0,B-.151,.119,w+.072,.319,.441,black,M.METAL)
  v.box(0,B+.008,.206,w+.078,.056,.335,paper,M.METAL)
  v.front(0,B+.044,.331,w+.032,.024,0xffe2bc,M.GLOW)
  if(l){
-  v.front(0,2.622,.073,w,.029,0xffecd0,M.GLOW)
+  v.front(0,2.683,.073,w,.029,0xffecd0,M.GLOW)
   if(j===0){
    v.disk(.043,1.665,.073,.529,.546,0xeecaab,M.MATTE,26)
    for(let [x,h,c]of [[-.249,.553,0xb97c5f],[.071,.913,ruby],[.396,.334,0xb25346]]){
@@ -207,18 +135,13 @@ function stand(q,l,j){
    }
    sign(v,0,2.388,.081,w*.823,.108,'SEPHORA',0x572528,'Sans',536,15)
   }else if(j===1){
-   for(let [x,y,r,c]of [[-.154,2.118,.26,rose],[.083,1.611,.298,0xe05763],[-.083,1.064,.262,0xb44b52]]){
-    v.disk(x,y,.075,r,r,tint(c,1.189),M.MATTE,21)
-    v.ring(x,y,.084,r,r,.013,0xaa7463,M.METAL,24,0,pi*2)
-    v.disk(x,y,.096,r*.843,r*.843,c,M.MATTE,21)
+   v.front(0,H/2+B,.072,w,H,paper,M.SIGN,campaign(1))
+   for(let [x,y,r]of [[.211,2.118,.26],[-.223,1.534,.274],[.211,.964,.262]]){
+    v.ring(x,y,.084,r*.866,r*.857,.006,0xfae2bd,M.METAL,24,0,pi*2)
    }
   }else{
-   const R=rng(j+4494)
-   for(let k=0;k<7;k++){
-    const y=.601+.209*k,x=.113*cos(k)
-    v.beam([x-.335,y,.083],[x+.312,y+.188,.081],.171,.04,R.pick(palette),M.FABRIC)
-   }
-   sign(v,0,2.384,.087,w*.906,.112,'SEPHORA',paper,'Sans',577,11,true)
+   v.front(0,H/2+B,.072,w,H,paper,M.SIGN,campaign(j))
+   for(let k=0;k<3;k++)v.front(0,.918+.249*k,.077,w*.608,.008,0xe9bd93,M.METAL)
   }
   if(l>1)for(let i=0;i<5;i++){
    bottle(v,(i-2)*.159,.392,.294,.166+.047*cos(i),.044,palette[(i+j*2)%7],j%3)
@@ -229,7 +152,7 @@ function stand(q,l,j){
  if(j!==0){
   const a=q.sub(.979,-.297)
   a.box(0,1.542,0,.567,2.777,.196,paper,M.MATTE)
-  for(let i=0;i<6;i++)a.front(0,.401+.436*i,.101,.563,.223,black,M.METAL)
+  for(let side of [0,pi])for(let i=0;i<6;i++)a.sub(0,0,side).front(0,.401+.436*i,.101,.563,.223,black,M.METAL)
  }
 }
 function plinthPanel(q,l,w,b,y,top,c){
@@ -242,12 +165,12 @@ function plinthPanel(q,l,w,b,y,top,c){
 function window(q,l,w,d,stage,office=false){
  const revealPlane=reveal(q,0,w,.162,3.651,d,buff,M.LIMESTONE)
  const v=revealPlane.sub(0,.066)
- if(!l){
-  v.front(0,1.893,.012,w,3.556,office?0x524e45:0x634a3f,M.GLASS)
+ if(!l&&!office){
+  v.front(0,1.893,.012,w,3.556,0x634a3f,M.GLASS)
   v.front(0,2.905,.031,w,.084,zinc,M.METAL)
   return
  }
- const c=office?0x747a76:satin,door=stage===5
+ const c=office?0x747a76:satin
  greenGlass(q,l,w)
  // Independent trim jambs, fitted transom and shallow opaque strip.
  v.box(0,3.268,0,w,.716,.101,0x9faca1,M.GLASS,29)
@@ -260,36 +183,8 @@ function window(q,l,w,d,stage,office=false){
   if(l)stand(v,l,stage)
   v.box(0,.191,.052,w-.107,.095,.127,rail,M.METAL,29)
  }else{
-  // The gallery at 220 moved to Waverley in 2026. Preserve its
-  // high display windows and dark trim without the former lettering.
-  if(stage===3||stage===5)v.box(0,3.311,.088,w-.184,.436,.067,0x4d4944,M.METAL,29)
-  if(door){
-   entry(v,0,.011,1.787,2.864,c,l,'220',true,2.383,.162)
-   for(let s of pair)glass(v,s*(w+1.785)*.25,w*.5-.915,.181,2.849,.017,.695)
-  }else{
-   glass(v,0,w-.097,.157,2.89,.007,.635)
-   for(let s of pair)v.box(s*(w*.5-.421),1.521,.028,.049,2.769,.093,c,M.METAL,29)
-   v.box(0,.195,.011,w,.063,.133,c,M.METAL,29)
-   if(l){
-    v.box(0,.213,-.197,w-.033,.127,.483,0x40372f,M.PLANK,29)
-    for(let k of [-1,1])v.pole(k*w*.366,-.741,.154,2.813,.016,rail,M.METAL)
-    v.box(0,2.995,-.734,w*.765,.083,.112,0xafa79d,M.METAL)
-   }
-  }
+  clinicPortal(v,l,stage,w)
  }
-}
-function gallery(f,l){
- const v=f.sub(34.791,152.748,pi)
- room(v,12.472,3.649,7.201,0x9d9a90,0x7e7567,0x6e675a,.147)
- if(!l)return
- for(let x of [-5.121,-1.39,2.747,5.571]){
-  v.box(x,1.876,-6.101,.204,3.532,.517,0x998c7f,M.STUCCO)
-  v.box(x,3.438,-3.166,.063,.087,6.164,0x413c36,M.METAL)
-  for(let z of [-5.211,-3.712,-2.071,-1.289])v.pole(x,z,3.194,.246,.054,0x4f4a41,M.METAL,.055,7)
- }
- v.box(-3.894,1.398,-7.111,1.285,2.496,.231,0x574e41,M.PLANK)
- v.box(-3.894,1.358,-6.979,1.082,2.364,.052,0x796754,M.PLANK)
- v.box(-4.315,1.166,-6.922,.151,.035,.051,satin,M.METAL)
 }
 // The office entry is centered on its own taller, slightly proud pier
 // rather than on the grid of storefronts to its west.
@@ -336,15 +231,16 @@ function lobby(f,l){
 export function clockWalls(g){
  // Keep the outside corner column separate. It is possible to enter
  // beneath the clock on Hamilton and continue south on Emerson.
- const p=[14.168,152.188]
- for(let [a,b]of openings)p.push(a,152.188,a,152.711,b,152.711,b,152.188)
- p.push(41.175,152.188,41.175,151.717,42.434,151.717,42.434,152.641,46.043,152.641,46.043,151.717,47.46,151.717,47.493,174.465,9.21,174.465)
- for(let j=sides.length-1;j>=0;j--){
-  const [a,b]=sides[j]
-  p.push(9.21,b,9.711,b,9.711,a,9.21,a)
- }
- p.push(9.21,157.13,11.577,157.13,14.168,154.539)
- g.poly(p,.177)
+ walls200(g)
+ eyeWalls(g)
+ // The ground floor divides behind the Hamilton facade. The office
+ // lobby and the lane still share a single inaccessible envelope.
+ const p=[9.21,167.151,20.372,167.151,20.372,168.601,28.82,168.601,
+  28.82,165.224,40.454,165.224,40.454,152.188,41.175,152.188,41.175,151.717,
+  42.434,151.717,42.434,152.641,46.043,152.641,46.043,151.717,47.46,151.717,
+  47.493,174.465,9.21,174.465,9.21,173.404,9.711,173.404,9.711,172.025,
+  9.21,172.025,9.21,171.017,9.711,171.017,9.711,168.024,9.21,168.024]
+ g.poly(p,.153)
  g.disc(6.393,153.596,.213)
  g.rect(new Frame(null,6.46,157.539,h),0,0,.908,.524,.062)
  g.poly([9.21,152.188,10.391,152.188,10.391,153.331,9.21,153.331],.154)
@@ -352,8 +248,8 @@ export function clockWalls(g){
 export function sephoraBase(f,l){
  cabinet(f,l)
  towerBase(f,l)
- shop(f,l)
- gallery(f,l)
+ beauty(f.b,l)
+ clinic(f.b,l)
  lobby(f,l)
  const north=(a,b)=>f.sub((a+b)/2,152.188,pi),west=(a,b)=>f.sub(9.21,(a+b)/2,h)
  for(let i=0;i<openings.length;i++){
@@ -384,7 +280,7 @@ export function sephoraBase(f,l){
     glass(v,0,w-.041,1.171,3.643,.029,.41)
     for(let k=0;k<5;k++)v.front(0,1.317+.512*k,-.022,w,.231,black,M.METAL)
    }else{
-    room(v,w,3.698,1.526,0x6f665e,0x655850,0x826f60,.168)
+    if(i===2)room(v,w,3.698,1.526,0x6f665e,0x655850,0x826f60,.168)
     glazing(v,0,w-.085,.211,3.623,2,zinc,l,.013,2.822,.073,.374)
     if(l){
      if(i===1)stand(v,l,1)

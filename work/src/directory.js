@@ -77,6 +77,8 @@ export const walkIns=[
  emerson('Thaiphoon',543,7.3,99.625),
  emerson('The Rose & Crown',547,28.45,88.805),
  stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
+ stop('Sephora','200 Hamilton Avenue',11.714,154.676,W/4),
+ stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),
  stop('Cassis','206–210 Homer Avenue',19.9615,430.375,S),
  emerson('Whole Foods Market',774,-28.625,415.825,N),
  stop('The Willows Market','60 Middlefield Road, Menlo Park',...willowsDoor),
