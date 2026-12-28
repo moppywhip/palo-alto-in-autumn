@@ -18,6 +18,12 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ 'PAPER SOURCE':[
+  [[0,1.91],[0,-1.972],[-1.784,-2.912],[-1.828,-8.326],[-1.921,-15.928],[1.007,-15.914],[1.029,-18.907]],
+  [[0,-2.179],[1.927,-2.124],[1.972,-6.56],[-4.91,-6.32],[-4.895,-10.321],[-3.58,-10.796]],
+  [[1.921,-7.762],[1.747,-10.791],[4.787,-10.846],[4.806,-16.293]],
+  [[-1.714,-15.958],[-3.912,-15.678],[-5.32,-15.704],[-5.496,-16.498],[-5.492,-19.234],[-4.424,-20.01]],
+  [[-1.741,-10.864],[-.097,-10.835],[1.672,-10.982],[1.176,-15.458]]],
  'Sur La Table':[
   [[0,1.815],[0,-2.717],[0,-8.656],[-.072,-11.043],[-2.196,-11.062],[-2.196,-13.201],[-3.286,-14.113],[-3.287,-18.61],[1.496,-18.984]],
   [[-.032,-2.681],[-8.277,-2.683],[-8.196,-7.64],[-4.113,-8.022],[-4.139,-3.087]],
@@ -149,7 +155,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['sur-pasta','sur-coffee','sur-braise','sur-blade',
+for(const design of ['ps-teal','ps-local-0','ps-local-5','ps-occasion-8','ps-wrap-3','ps-autumn',
+ 'sur-pasta','sur-coffee','sur-braise','sur-blade',
  'kohler-design','kohler-finish','kohler-bath',
  'chase-banner','chase-contact','chase-foothills',
  'l-f-c-serif','megapro-side','lagree-schedule',

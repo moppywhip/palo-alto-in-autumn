@@ -244,7 +244,34 @@ export const sur={
   ['machines',6.357,-15.071,1.626,4.889],['espresso',6.566,-20.364,5.932,1.327]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur]
+// B2009 sits between Howie’s and the side windows at Gott’s. The last
+// two metres of the public room turn into the service bay.
+export const paperSource={
+ name:'PAPER SOURCE',building:2,lo:34.46,hi:47.83,depth:21.97,step:[19.524,.81,-2.07],
+ offset:0,opening:1.91,recess:.774,pieces:[
+  ['paper flowers',-3.929,-.812,4.486,1.175],['stars',3.91,-.844,4.331,1.204],
+  ['stationery',-6.331,-5.82,.715,8.054],['wall cards',6.312,-6.714,.731,9.918],
+  ['window books',-3.401,-4.178,1.337,2.625],
+  ['feature',0,-4.336,2.098,1.975],
+  ['counter',3.697,-4.401,1.009,3.893],
+  ['register end',4.45,-5.949,1.386,.799],
+  ['postcards',-3.26,-8.391,1.204,2.729],
+  ['island',.031,-8.374,2.241,2.539],
+  ['occasions',3.363,-8.575,1.283,2.758],
+  ['fine paper',-6.295,-14.574,.768,8.927],
+  ['ribbons',6.285,-15.596,.805,6.575],
+  ['ribbons',-3.26,-13.361,1.158,3.415],
+  ['gift wrap',.044,-13.271,1.126,3.215],
+  ['desk sets',3.363,-13.348,1.327,3.343],
+  ['returns',5.441,-19.127,1.847,.733],
+  ['wrapping table',-2.881,-17.651,4.428,1.474],
+  ['work',2.998,-17.558,1.409,2.216],
+  ['paper',-6.89,-20.756,1.206,2.429],
+  ['invites',-1.021,-21.651,10.267,.645],
+  ['consult',-2.919,-19.965,1.124,.59],['consult',1.707,-19.945,1.184,.587]
+ ]
+}
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

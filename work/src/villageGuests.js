@@ -6,6 +6,18 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling]
 export const townspeople={
+ 'PAPER SOURCE':[
+  [-5.509,-4.932,-3.075,0,48,.986],
+  [4.794,-3.132,-2.999,2,31,1.037,0x477166],
+  [2.747,-3.01,.224,2,27,.946],
+  [-4.274,-7.803,.04,1,51,.951],
+  [5.505,-9.344,.073,0,46,1.009],
+  [-4.611,-13.116,.083,0,23,.94],
+  [-1.057,-18.817,1.835,0,29,1.043,0x789470],
+  [-3.801,-16.477,-1.16,0,47,.961],
+  [5.415,-15.071,.165,1,33,.917],
+  [.032,-20.766,-1.626,0,20,1.014]
+ ],
  'Sur La Table':[
   ...lesson,
   [-7.572,-3.438,.541,0,29,1.012,0x9f5c3c],

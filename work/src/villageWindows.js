@@ -14,6 +14,8 @@ import {lagreeFront} from './villageLagree.js'
 import {chaseFront,bankMark} from './villageBank.js'
 import {kohlerFront} from './villageBath.js'
 import {surFront} from './villageKitchen.js'
+import {paperMark} from './paperArt.js'
+import {paperFront} from './villagePaper.js'
 import {framesFront} from './villageFrames.js'
 import {pokeFront,pokeBeam} from './villagePoke.js'
 import {cookieBeam,cookieFront} from './villageCookie.js'
@@ -28,6 +30,7 @@ import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
 function tenantArt(v,hanging){
+ if(v.scene==='gift')return paperMark()
  if(v.scene==='bank')return bankMark()
  if(v.scene==='yoga')return coreType(true)
  if(v.scene==='lagree')return clubType()
@@ -188,6 +191,7 @@ function shop(b,v,l){
  else if(scene==='bank')chaseFront(f,v,l)
  else if(scene==='bath')kohlerFront(f,v,l)
  else if(scene==='kitchen')surFront(f,v,l)
+ else if(scene==='gift')paperFront(f,v,l)
  else if(scene==='frame')framesFront(f,v,l)
  else if(t==null)display(f,v,-w/2+.091,w/2-.091,l)
  else{

@@ -11,11 +11,12 @@ import {lagreeStock} from './villageLagree.js'
 import {chaseStock} from './villageBank.js'
 import {kohlerStock} from './villageBath.js'
 import {surStock} from './villageKitchen.js'
+import {paperStock} from './villagePaper.js'
 import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
 import {rowStock} from './greenRow.js'
-import {sign,pic,textFit} from './atlas.js'
+import {sign} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
 import {pharmacyGoods} from './villagePharmacy.js'
 import {menu} from './villageMenus.js'
@@ -28,7 +29,6 @@ const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0
 export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
 const dining=['box','taco','cake','howie','gotts','huhu','peet','juice','douce','boba','bagel','penny','swiss','wild','bread','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
-const paperGoods=['books','gift','cards']
 export function pendant(q,x,z,h,r,c,l){
  q.pole(x,z,h,2.744-h,.008,bronze,M.METAL,.009,5)
  q.pole(x,z,h-.125,.146,r,c,M.METAL,.074,12)
@@ -81,42 +81,6 @@ export function dress(q,v,r,l){
  if(l===2){
   q.pole(0,0,1.706,.039,.064,brass,M.METAL,.07,8)
   q.ring(0,1.605,.213,.107,.105,.015,brass,M.METAL,14,pi,TAU)
- }
-}
-const covers=[
- ['CALIFORNIA','A FIELD GUIDE',0xb85836],['Under the Oaks','STORIES',0x496a45],['OUT WEST','MAPS & TRAILS',0x41607b],
- ['Palo Alto','A PHOTO HISTORY',0x966741],['COOKBOOK','THE BAY',0xab3035],['THE PACIFIC','ESSAYS',0x275754],['A Walk','POEMS',0x7a5165]
-]
-function book(q,x,y,z,idx){
- const [name,sub,c]=covers[idx%covers.length]
- q.box(x,y+.132,z,.189,.264,.041,c,M.MATTE,31)
- q.front(x,y+.132,z+.021,.187,.262,paper,M.SIGN,pic('village-book'+idx%covers.length,73,98,(g,w,h)=>{
-  g.fillStyle=['#ac472e','#324e35','#294869','#8d6038','#ad3137','#265157','#6f4260'][idx%covers.length]
-  g.fillRect(0,0,w,h)
-  textFit(g,name,w/2,25,w*.865,28,'Fraunces',600,'#fff6e1',0)
-  textFit(g,sub,w/2,84,w*.848,13,'Sans',500,'#ffe5ba',3)
-  g.fillStyle='#ebba66';g.beginPath();g.arc(48,50,12,0,TAU);g.fill()
-  g.fillStyle='#f8e1b1';g.beginPath();g.moveTo(5,69);g.lineTo(24,40);g.lineTo(48,69);g.fill()
- }))
-}
-export function bookcase(q,w,l,r=rng(q.x)){
- const oak=0x925a34,W=w-.09
- q.box(0,1.076,0,w,2.152,.076,0x664933,M.PLANK,31)
- for(let j=0;j<=6;j++)q.box(0,.081+j*.34,.181,w,.044,.409,oak,M.PLANK,31)
- for(let s of [-1,1])q.box(s*W/2,1.089,.16,.055,2.066,.391,oak,M.PLANK)
- for(let j=0;j<6;j++){
-  let x=-W/2+.062,y=.106+j*.34
-  while(x<W/2-.17){
-   const t=l===2?r.b(.044,.099):.212
-   if(l===2&&r()<.126&&x<W/2-.312){
-    book(q,x+.107,y,.346,Math.floor(r()*7));x+=.221
-   }else{
-    let c=r.pick([...swatches,crimson,navy,paper]),h=r.b(.216,.299)
-    q.box(x+t*.5,y+h*.5,.221,t-.003,h,.241,c,M.MATTE,31)
-    if(l===2&&r()>.27)q.front(x+t*.5,y+.141,.342,t*.59,.098,r()<.5?paper:iron,M.MATTE)
-    x+=t
-   }
-  }
  }
 }
 function glints(q,scene,w,l,r){
@@ -285,6 +249,7 @@ export function arrangeGoods(f,v,l){
  if(s==='bank')return chaseStock(f,l)
  if(s==='bath')return kohlerStock(f,l)
  if(s==='kitchen')return surStock(f,l)
+ if(s==='gift')return paperStock(f,l)
  if(s==='frame')return frameStock(f,l)
  displayRoom(f,v,wall,floorColor,back)
  if(s==='cvs')return pharmacyGoods(f,v,l)
@@ -306,7 +271,6 @@ export function arrangeGoods(f,v,l){
   if(x>=-w*.5+left*3.188+a*.5&&x<=w*.5-right*3.188-a*.5){
    if(garments)rack(fp,v,min(1.723,a),r,l)
    else if(cosmetics)glints(fp,s,min(a,1.806),l,r)
-   else if(paperGoods.includes(s))bookcase(fp,a,l,r)
    else if(s==='linen'||s==='home'){
     fp.box(0,.412,-.142,a,.814,.416,0xc39972,M.PLANK)
     fp.box(0,.832,-.142,a+.014,.058,.463,0xe9dfd2,M.TRAVERTINE)
@@ -350,13 +314,6 @@ export function arrangeGoods(f,v,l){
    else{
     counter(wp,a*.754,.962,.603,walnut,walnut,M.PLANK,0)
     for(let j=0;j<3;j++)wp.pole((j-1)*.276,.056,.958,.152,.044,chalk,M.MATTE,.057,6)
-   }
-  }else if(s==='books'||s==='cards'||s==='gift'){
-   counter(wp,a,.75,.839,walnut,walnut,M.PLANK,0)
-   for(let j=0;j<round(a/.256);j++){
-    const x=-a/2+.118+j*.246
-    book(wp,x,.75,.162,(i*7+j)%7)
-    if(l===2)for(let a=0;a<j%4+2;a++)wp.box(x,.771+a*.041,.321,.189,.041,.184,r.pick(swatches),M.MATTE)
    }
   }else if(['home','linen'].includes(s)){
    shopHome(wp,v,min(a,2.35),r,l)
