@@ -1,132 +1,17 @@
 // University Avenue, Waverley to Kipling. The north side is one city
 // footprint with five distinct building faces. All dimensions in metres.
-import {M,pi,TAU,sin,cos,rng,tint,cream} from './palette.js'
+import {M,pi,TAU,sin,cos,tint} from './palette.js'
 import {Frame} from './mesh.js'
-import {pic,sign,textFit} from './atlas.js'
-import {shade,pane,door,bronze,iron,paper,reveal,course,smallPrint} from './millwork.js'
-import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
+import {shade,pane,iron,reveal,course,smallPrint} from './millwork.js'
+import {glazing,entry,room,tracklights,displayCase} from './display.js'
+import {mealWalls} from './university403Plan.js'
 import {venetia} from './venetiaRooms.js'
 import {northShell} from './plymire.js'
 import {venetiaSeats,venetiaWalls} from './venetiaPlan.js'
 import {canopy} from './props.js'
-import {espresso,lead,ivory,sides,side,wall,openings,vault,letters,crown,grille,ceilingLamp,twoTop,planter} from './eastMasonry.js'
-
-// The wide dining windows and narrow entry belong to different addresses.
-// The charcoal ventilation screen covers only the first suite.
-function yayoi(f,l){
- const w=9.997,trim=0xd9bf94,paint=0xf1e3c8,chair=0x713416
- let [a,b,c]=openings(f,w,0,6.215,paint,M.STUCCO,[
-  [.462,4.123,.157,4.013,1.04],[4.313,7.494,.659,4.011,.274],[7.827,w-.127,.659,4.014,.251]
- ])
- f.front(w/2,5.09,.018,w-.44,1.95,0x333337,M.METAL)
- for(let y of [4.13,6.08])f.box(w/2,y,.036,w-.388,.06,.103,lead,M.METAL)
- if(l)for(let i=0,n=l===2?108:38;i<n;i++){
-  const u=.215+(w-.43)*(i+.5)/n
-  f.box(u,5.113,.046,.031,1.917,.062,i%2?0x4b4845:0x3d3a36,M.METAL,13)
- }
- crown(f,w,6.225,0xb3a58f,.061)
- f.box(3.007,3.238,.182,5.672,.679,.36,trim,M.MAPLE)
- f.box(4.129,1.488,.061,.593,2.91,.35,0xb88a57,M.MAPLE,29)
- f.front(4.121,1.491,.241,.445,2.864,0xc79764,M.MAPLE)
- letters(f,3.312,3.234,.379,2.296,.481,'YAYOI',0x422018,'Fraunces',730,7)
- for(let [i,t] of ['JAPANESE TEISHOKU','RESTAURANT'].entries())
-  sign(f,1.165,3.317-i*.15,.367,1.58,.122,t,0x5c3924,'Sans',700,6)
- for(let i=0;i<3;i++){
-  let x=4.754+i*.224
-  f.disk(x,3.23,.373,.105,.105,0x522919)
-  f.front(x,3.235,.376,.052,.115,0xd2a36d)
- }
- if(!l){
-  for(let q of [a,b,c])q.front(0,(q.h+q.s)/2,0,q.w,q.h-q.s,0x48362a,M.GLASS)
-  return
- }
- room(f.sub(5,0),9.94,4.04,6.379,0x936340,0x50423a,0x77563a)
- const q=a.sub(-.075,0,-.136)
- entry(q,0,0,1.977,3.026,bronze,l,403,true)
- for(let s of sides)glazing(q,s*1.496,1.007,.16,3.032,1,bronze,l)
- glazing(q,0,3.955,3.032,4.021,2,bronze,l)
- a.flat(0,.164,.394,2.533,.785,0x412920,M.FABRIC)
- smallPrint(a,-1.134,.856,.476,.749,1.238,'TEISHOKU',espresso,[0xf4e7d9,0x782121],l)
- for(let s of sides)a.box(-1.134+s*.185,.55,.857,.033,.781,.035,espresso)
- for(let p of [b,c]){
-  glazing(p,0,p.w,.661,4.012,p===c?1:2,bronze,l,0,2.895,.069,.68)
-  for(let j=0,n=l===2?35:13;j<n;j++){
-   const y=2.824-1.674*j/n
-   p.box(0,y,-.086,p.w-.021,1.15/n,.069,0x5c3e2d,M.PLANK,17)
-  }
-  p.box(0,.652,.214,p.w+.102,.098,.313,0xc1ae94,M.STONE)
- }
- counter(f.sub(4.97,-4.673),5.732,1.217,.817,0x794328,0x352119)
- for(let u of [2.145,4.466,6.536,8.483])ceilingLamp(f,u,4.065,-2.915,.554,1.16,0xffd9ab)
- for(let u of [5.442,8.138])twoTop(f.sub(u,-1.627,0,.163),l,chair,trim)
- for(let u of [3.057,5.047,7.028]){
-  f.box(u,2.394,-6.302,1.389,1.742,.102,chair,M.PLANK)
-  f.front(u,2.397,-6.241,1.25,1.619,0xeee0c9,M.FABRIC)
-  f.disk(u,2.511,-6.236,.251,.251,0x912718)
-  for(let i=0;i<5;i++)f.front(u,1.754+i*.054,-6.229,.802,.028,0x412620)
- }
-}
-
-function menuPoster(){
- return pic('east405-specials',118,290,(g,w,h)=>{
-  const R=rng(405)
-  g.fillStyle='#2c211d'
-  g.fillRect(0,0,w,h)
-  const words=['PHỞ','BÁNH MÌ','BÚN','CƠM']
-  for(let i=0;i<4;i++){
-   let y=i*72
-   g.fillStyle=i%2?'#943329':'#604042'
-   g.fillRect(0,y,w,18)
-   textFit(g,words[i],59,y+9,99,12,'Sans',700,'#ffe4b5',5)
-   g.fillStyle='#fcf1d6';g.beginPath();g.ellipse(32,y+44,24,20,0,0,TAU);g.fill()
-   g.fillStyle='#b96731';g.beginPath();g.ellipse(32,y+44,21,16,0,0,TAU);g.fill()
-   for(let j=0;j<36;j++){
-    let a=R()*TAU,d=R()*18
-    g.fillStyle=R.pick(['#699644','#f4db7d','#f5e4c7','#bf2429','#6a3620'])
-    g.beginPath();g.ellipse(32+cos(a)*d,y+44+sin(a)*d*.72,R.b(1,5),1.9,a,0,TAU);g.fill()
-   }
-   for(let j=0;j<9;j++){
-    g.fillStyle=j===0?'#f6cf67':'#f8e9dd'
-    g.fillRect(63,y+24+4.7*j,R.b(27,44),j?1.6:3)
-   }
-  }
- })
-}
-
-function banhMi(f,l){
- const w=5.375,c=0xf5e5c6,v=0x4c3532
- let [a,b]=openings(f,w,0,6.209,c,M.STUCCO,[[.134,1.678,.156,3.141,.606],[1.914,4.462,.655,3.14,.203]])
- crown(f,w,6.221,0xb4a891,.064)
- f.disk(.747,3.96,.096,.364,.362,v,0,22)
- f.disk(.747,3.96,.107,.318,.317,0xecd7ad,0,22)
- f.disk(.747,3.96,.111,.288,.286,v,0,22)
- sign(f,.747,4.034,.128,.463,.149,'PHỞ',paper,'Sans',810)
- sign(f,.747,3.9,.128,.468,.111,'BÁNH MÌ',cream,'Sans',650)
- letters(f,3.035,3.949,.071,3.84,.591,'PHỞ BÁNH MÌ',paper,'Narrow',760,1,true)
- if(!l){
-  for(let q of [a,b])q.front(0,(q.h+q.s)/2,0,q.w,q.h-q.s,0x745550,M.GLASS)
-  return
- }
- room(f.sub(w/2,0),w,3.211,5.182,0xd4ab82,0x8d7162,0xcda78c)
- f.box(w/2,4.469,-.916,w,2.784,1.421,c,M.STUCCO,61)
- entry(a,-.123,0,1.133,3.133,espresso,l,405,false)
- glazing(a,.601,.304,.158,3.135,1,espresso,l)
- glazing(a,-.7,.201,.159,3.141,1,espresso,l)
- glazing(b,0,b.w,.643,3.143,2,v,l)
- b.box(0,.639,.202,b.w+.09,.093,.38,0xa77d6e,M.STONE)
- f.box(4.894,1.951,.026,.747,2.173,.067,v,M.METAL)
- sign(f,4.899,1.951,.065,.702,2.036,menuPoster())
- f.box(.131,.571,.015,.16,.877,.159,0xb58243,M.METAL)
- f.box(.131,1.051,.019,.215,.119,.203,0xc38b41,M.METAL)
- counter(f.sub(3.32,-3.591),3.314,1.29,.702,0x9f623d,0x886555)
- tablet(f,2.354,-3.565,1.292,l)
- for(let x of [1.134,2.442,3.75]){
-  ceilingLamp(f,x,3.152,-1.919,.323,.613)
-  f.box(x,2.081,-5.131,1.123,.937,.072,v)
-  if(l===2)sign(f,x,2.09,-5.086,.542,.832,menuPoster())
- }
- twoTop(f.sub(3.125,-1.11,0,.162),l,0xa9684c,0x7b513b)
-}
+import {espresso,ivory,sides,side,wall,openings,vault,letters,crown,twoTop,planter} from './eastMasonry.js'
+import {yayoi403} from './yayoiDining.js'
+import {pho405} from './pho405.js'
 
 function optical(f,l){
  const w=4.992,stone=0xa59c90,bronzeFrame=0x494845
@@ -231,7 +116,7 @@ function taste(f,l){
  }
 }
 
-const seating=[[362.265,.935,0xce5964],[367.74,0,0],[382.235,0,0]]
+const seating=[[362.334,0,0xce5964],[367.74,0,0],[382.235,0,0]]
 const boxes=[[363.802,.747],[369.852,.862]]
 export function northOutdoor(b,l,g=null){
  if(!l&&!g)return
@@ -246,32 +131,14 @@ export function northOutdoor(b,l,g=null){
   if(g){g.rect(f,x,-.063,w,.49,.047);continue}
   planter(f.sub(x,-.063),l,w,.651,.45,0xa98258,0)
  }
- if(g)venetiaWalls(g)
+ if(g){mealWalls(g);venetiaWalls(g)}
 }
 
 export function northWaverley(b,r,l){
  const f=side(b,r)
  northShell(b,r,l)
- const v=side(b,r,5)
- const ret=10.997,V=v.sub(v.len-ret,0)
- wall(v,0,v.len-ret,0,6.214,0xe1d9be)
- wall(V,0,ret,0,6.213,0xe1d9be)
- V.front(ret*.5,5.085,.017,ret,1.926,0x383534,M.METAL)
- V.box(ret/2,6.226,.024,ret,.135,.206,0x62615d,M.METAL)
- V.box(8.116,3.234,.119,4.339,.661,.24,0xcfa879,M.MAPLE)
- letters(V,8.087,3.236,.249,2.207,.497,'YAYOI',0x421e18,'Fraunces',746,7)
- for(let [u,w] of [[1.735,1.745],[4.199,2.365],[8.266,3.533]]){
-  pane(V,u,w,.586,3.861,2,espresso,53,l,.045,2.801,.085)
-  V.box(u,.526,.07,w+.163,.148,.309,0xb89f81,M.STONE)
- }
- if(l){
-  for(let j=0,n=l===2?96:38;j<n;j++)V.box(ret*(j+.5)/n,5.114,.044,.027,1.894,.052,lead,M.METAL,13)
-  for(let u of [3.18,6.475,14.374])grille(v,u,4.411,.013,1.763,.746,0xd2bfa4,l)
-  for(let u of [7.433,12.335])door(v,u,.052,1.169,2.509,0x8d826d,l,'',false,41,false,1.926)
-  for(let u of [2.188,13.787,v.len-.178])v.pole(u,.082,.106,6.124,.073,0xb5aa91,M.METAL,.071,8)
- }
- yayoi(f,l)
- banhMi(f.sub(9.997,0),l)
+ yayoi403(b,l)
+ pho405(b,l)
  optical(f.sub(15.372,0),l)
  venetia(b,l)
  taste(f.sub(30.816,0),l)
@@ -288,7 +155,5 @@ export function northGuests(dine){
  const patio=new Frame(null,0,-8.484,0,.154)
  const groups=[[24,29],[0,0],[23,28]]
  for(let i=0;i<seating.length;i++)occupy(patio.sub(seating[i][0],0),...groups[i])
- occupy(front.sub(5.442,-1.627,0,.163),31,25)
- occupy(front.sub(13.122,-1.11,0,.162),0,27)
  occupy(front.sub(30.816+3.378,-1.79,0,.157),22,34)
 }

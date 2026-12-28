@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
+import {corner,phoFrame,woodenDoor,woodenWidth,phoDoor,phoW} from '../src/university403Plan.js'
 import {eastAvenue,eastInside,eastSeats} from '../src/eastAvenue.js'
 import {World} from '../src/world.js'
 
@@ -15,6 +16,7 @@ setPrinter((id,width,height)=>{
  return [0,0,1,1]
 })
 
+const hinges=[woodenDoor(corner(null)).sub(woodenWidth/2,0),phoDoor(phoFrame(null)).sub(phoW/2,0)]
 let faces=0
 for(let [id,fn] of Object.entries(eastAvenue)){
  let row=data.b.find(r=>r[0]===+id)
@@ -30,7 +32,11 @@ for(let [id,fn] of Object.entries(eastAvenue)){
   for(let j=0;j<b.vi*5;j+=5){
    const u=b.v[j],y=b.v[j+1],v=b.v[j+2]
    if(u<x-12||u>X+12||v<z-12||v>Z+12||y< -3||y>82)assert.fail([id,'outside bounds',u,y,v])
-   if(Math.abs(b.v[j+3])>2048||Math.abs(b.v[j+4])>2048)assert.fail([id,'extreme UV',u,y,v])
+   if(Math.abs(b.v[j+3])>2048||Math.abs(b.v[j+4])>2048){
+    const hx=b.v[j+3]-4096,hz=b.v[j+4]-4096
+    assert(id==='51737'&&hinges.some(q=>Math.hypot(hx-q.x,hz-q.z)<.001)&&Math.hypot(u-hx,v-hz)<1.341,
+     'unexpected hinge '+[id,u,y,v,hx,hz])
+   }
   }
   if(l===2)faces+=b.ii/3
  }

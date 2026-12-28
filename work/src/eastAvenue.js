@@ -110,9 +110,7 @@ export function eastStrolls(add){
 
 export function eastInside(stand){
  const people=[
-  // YAYOI, Bánh Mì and Taste.
-  [355.431,-16.963,1.516,26],[355.379,-15.338,-1.492,30],
-  [363.447,-15.781,1.416,34],[363.677,-14.248,-1.459,25],
+  // Taste.
   [385.734,-15.452,1.371,29],[386.225,-14.674,-2.063,32],
   // The service counters under the western Varsity wings.
   [409.37,15.137,-1.311,28],[410.035,13.749,1.853,24],
