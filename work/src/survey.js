@@ -52,7 +52,9 @@ function replace(data,k,key,drop){
  for(let v of edits)for(let row of v[k]){
   const replacements=k==='s'?data.pathGrades:data.pathKerbs
   if(replacements?.[n])out.push(...replacements[n])
-  else out.push(row)
+  // Each scene reshapes curb strokes and pavement at its junctions.
+  // The imported tiles must survive another scene in the same process.
+  else out.push(k==='s'?[row[0],row[1].slice(),...row.slice(2)]:row.slice())
   n++
  }
  data[k]=out
