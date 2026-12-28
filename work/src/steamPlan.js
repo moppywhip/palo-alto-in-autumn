@@ -58,7 +58,9 @@ export function guests209(at){
 }
 export function steamWalls(g){
  const f=steamFrame(null),rect=(x,d,w,h,p=.04)=>g.rect(f,x,-d,w,h,p)
- rect(11.44,15.21,16.54,30.42) // 219
+ // 219's doors are recessed 1.24 m between the glass returns.
+ rect(11.44,15.831,16.54,29.178)
+ for(let s of [-1,1])rect(11.44+s*4.843,.621,6.854,1.242)
  for(let s of [-1,1]){
   rect(3.068*s,8.04,.203,16.08)
   rect(3.012*s,1.014,.306,2.372)

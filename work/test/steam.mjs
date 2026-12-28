@@ -32,6 +32,13 @@ for(let l=0;l<3;l++){
  assert.equal(hinges.size,1,'west entrance hinge')
 }
 assert(names.has('steam209.menu'))
+// Approach the central pair of locked doors at 219. The flanking panes
+// and both glass returns should stop the walker on each side.
+for(let z of [-11.42,-11.79,-12.12]){
+ assert(!g.occupied(39.01,z,.25)&&!g.inside(39.01,z))
+ for(let s of [-1,1])assert(g.occupied(39.01+s*1.48,z,.24)||g.inside(39.01+s*1.48,z))
+}
+assert(g.occupied(39.01,-12.667,.205)||g.inside(39.01,-12.667))
 const patrons=[]
 guests209((q,x,z,a,p,k)=>{
  const v=q.sub(x,z,a)

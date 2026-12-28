@@ -1,3 +1,4 @@
+import {showroom219} from './showroom219.js'
 import {buildSteam} from './steam.js'
 import {araki201} from './university201.js'
 // Individual elevations of the first block east of Emerson. The 2018
@@ -151,71 +152,7 @@ export const theatreRow={1001:araki201,1002:storefront219,1004:archive,1005:mill
 // The long frameless window at 219 and the much narrower restaurant at
 // 209 share a single 75-foot parcel. 219 is between tenancies in this scene.
 function storefront219(b,rec,l){
- const concrete=0xdfd6c7,slate=0x58514b
- shell(b,rec,l,concrete,M.STUCCO,'N')
- let q=new Frame(b,39.01,-11.47),w=16.54
- const rw=14.785
- for(let s of [-1,1]){
-  let x=s*7.833
-  q.box(x,2.993,-.082,.874,6.169,.311,concrete,M.STUCCO)
-  q.box(x,.427,.008,.899,.574,.232,slate,M.STONE)
- }
- q.box(0,5.052,-.084,w,2.187,.321,concrete,M.STUCCO)
- q.box(0,6.151,.005,w+.014,.104,.211,tint(concrete,.807),M.METAL)
- let a=reveal(q,0,rw,.155,3.977,.455,0xc6baa9,M.STONE,.034)
- q.box(0,3.884,-.021,14.913,.181,.058,0x383736,M.METAL)
- q.front(0,4.996,.079,7.92,1.889,0xe5ddcf,M.STUCCO)
- q.box(0,4.033,.099,14.982,.108,.168,0xbaafa0,M.METAL)
- sign(q,0,4.352,.132,1.045,.266,'219',0x443d35,'Sans',452,12,false,true)
- // The showroom is real depth. Panels on the flanks have partly frosted
- // lower panes. Clear bays in the middle give a view past the counters.
- let dark=0x423d37,stone=0xb2a38e
- let u=q.sub(0,-.49)
- u.box(0,1.907,-6.34,15.244,4,.27,dark,M.PLANK)
- u.box(0,3.799,-3.129,14.923,.095,6.402,0x494743,M.METAL)
- u.flat(0,.17,-2.929,rw,6.613,0x998e7e,M.SLATE)
- for(let s of [-1,1]){
-  u.box(s*7.383,1.923,-3.12,.125,3.89,6.331,0xbcb7ab,M.STUCCO)
-  u.box(s*3.599,.587,-3.721,3.307,.864,.964,0xe2d7c3,M.PLANK)
-  u.box(s*3.599,1.054,-3.721,3.476,.119,1.056,paper,M.STONE)
-  if(l)for(let k=0;k<3;k++){
-   u.box(s*(2+k*1.605),3.701,-3.43,.054,.035,5.475,0xb3a9a1,M.METAL)
-   u.box(s*(2+k*1.605),3.67,-3.43,.024,.042,4.868,0xfff2d9,M.GLOW)
-  }
-  if(l)for(let j=0;j<4;j++)u.box(s*3.675,1.101+.515*j,-5.983,5.263,.089,.393,0xa79e94,M.STONE)
-  u.box(s*5.711,.907,-1.239,1.976,1.436,.334,0xc4b7a1,M.STONE)
-  let p=q.sub(s*4.318,-.24)
-  p.box(0,.358,-.163,6.063,.386,.508,slate,M.STONE)
-  p.front(0,1.197,.084,6.043,1.287,0x757774,M.GLASS)
-  p.front(0,3.436,.085,6.043,.756,0x767169,M.GLASS)
-  for(let j=-2;j<=2;j++){
-   let x=1.5*j
-   p.box(x,2.172,.075,.019,3.391,.034,iron,M.METAL)
-   p.box(x,2.172,.097,.008,3.391,.014,0xbebcbc,M.CHROME)
-   for(let y of [.599,3.766])p.box(x,y,.106,.143,.076,.045,0x9a9e9b,M.CHROME)
-  }
-  p.front(0,1.843,.106,6.043,.021,0xaea9a4)
-  // Printed cut vinyl with the muted diagonal pattern of the vacant bays.
-  p.front(0,1.125,.124,5.925,.978,0xeae3d4,M.SIGN,pic('vinyl',494,86,(g,w,h)=>{
-   g.fillStyle='#7c817d';g.fillRect(0,0,w,h);g.fillStyle='#898e8b'
-   for(let x=-62;x<w+12;x+=19){
-    g.beginPath();g.moveTo(x,0);g.lineTo(x+12,0);g.lineTo(x+61,h);g.lineTo(x+49,h);g.closePath();g.fill()
-   }
-  }))
-  for(let k=0;k<4;k++)p.box(1.51*(k-1.5),.33,.113,1.499,.345,.083,0x675f59,M.STONE)
-  if(l)p.box(0,.537,.141,6.073,.039,.167,0x96958f,M.CHROME)
- }
- door(q,0,-.166,2.513,3.789,silver,l,219,true,16)
- q.front(0,3.146,-.114,2.387,1.282,0x66645c,M.GLASS)
- for(let i=-1;i<=1;i+=2)q.box(i*1.248,2.095,-.045,.037,3.606,.054,silver,M.CHROME)
- for(let x of [-4.327,5.639]){
-  let f=q.sub(x,-.087)
-  f.box(0,2.41,0,1.077,.825,.04,paper,M.MATTE)
-  f.box(0,2.637,.022,1.079,.386,.012,0x275356,M.METAL)
-  sign(f,0,2.647,.042,.922,.218,'FOR LEASE',paper,'Narrow',673,4)
-  sign(f,0,2.276,.042,.847,.136,'RETAIL SPACE',0x284847,'Sans',681,5)
-  f.front(0,2.104,.046,.664,.035,0x768582)
-  if(l)for(let i of [-1,1])f.pole(.421*i,0,2.789,1,.006,silver)
- }
+ shell(b,rec,l,0xdfd6c7,M.STUCCO,'N')
+ showroom219(b,l)
  buildSteam(b,l)
 }

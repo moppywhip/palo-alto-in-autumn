@@ -11,3 +11,12 @@ The service counter runs across the end of the public dining room beneath the pr
 ## Sidewalk boards
 
 The four chalkboards draw from [Oklava](https://www.paloaltoonline.com/peninsula-foodist/2023/07/06/turkish-pastries-coffee-offerings-and-20-varieties-of-baklava-oklava-and-kenz-coffee-bar-debut-in-palo-alto/), Steam, [Phở Bánh Mì](https://www.phoandbanhmi.com/), and [Café Venetia](https://www.cafevenetia.com/). These are illustrated menus. Board designs and placement are estimates. No photos are embedded.
+
+
+## 219 University
+
+The 2010 architectural review above describes the flat stucco parapet, smoke-gray base, broad white projecting lip, frameless glazing, low granite sills, recessed entry and three downlights as proposed. The [leasing description](https://myelisting.com/listing/316523/219-university-avenue-palo-alto-ca-94301/) describes the glass frontage, rear offices and storage and a 1,500-square-foot mezzanine. This is the former Verizon location. A [December 2026 secondary account of an Economic Development Committee meeting](https://citizenportal.ai/source/13089235/economic-development-committee-meeting-december-16-2026) mentions a lease. We have no verified new storefront, opening or sign. This scene represents an interval between occupants. The door positions, stair and arrangement of the empty shop, cartons and floor protection are inferred. The recess is walkable up to the locked doors.
+
+## 205 University
+
+Oklava's service is based on [its menu](https://oklavacafe.com/menu) and the café photographs in the local review linked above. The two sizes of table, decorated coffee cups, tulip tea glasses, layered pastries and individual serving arrangements are artistic interpretations. The display trays represent different varieties, with cut pistachio rolls, syrup pastry, nests and lokum. The flavors available and their exact arrangement vary.

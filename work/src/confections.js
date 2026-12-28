@@ -1,6 +1,7 @@
 // 203 and 205. Black and white tile and steel mixing line at Scoop.
 // Oklava has a railed seating platform on the right of the entry and a
 // clear aisle on the left, pendant lights and a glazed pastry counter.
+import {service205,tray205} from './oklava.js'
 import {Frame} from './mesh.js'
 import {pi,TAU,cos,sin,rng,tint,M} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
@@ -192,15 +193,7 @@ function bentwood(b,l){
    const p=q.sub(n*.227,n*.491,n===1?pi:0)
    seat(p,l)
    if(!l)continue
-   const cup=p.sub(.094,.536)
-   cup.pole(0,0,.885,.016,.091,paper,0,.095,11)
-   cup.pole(0,0,.899,.068,.041,0xe3debb,0,.047,10)
-   cup.pole(0,0,.967,.004,.041,0x673414,0,.04,9)
-   cup.ring(.043,.941,.016,.022,.018,.006,0xf7eecd,0,11,-pi/2,pi/2)
-   const dish=p.sub(-.157,.451)
-   dish.pole(0,0,.884,.017,.104,almond,0,.121,14)
-   if(i!==2)dish.box(.003,.936,.012,.084,.065,.102,honey)
-   if(l===2&&i!==2)for(let j=0;j<3;j++)dish.box(0,.942+j*.011,0,.087,.004,.096,j===0?olive:cone)
+   service205(p.sub(0,.434,0,.882),l,2*i+(n>0),true)
   }
  })
 }
@@ -219,19 +212,21 @@ function baklava(q,l){
   for(let j=0;j<7;j++){
    let p=q.sub((j-3)*.468,.124)
    p.box(0,y-.031,.017,.445,.032,.78,white,M.AGGREGATE)
-   for(let k=0;k<(l===2?5:2);k++)for(let m=-1;m<=1;m++){
-    let t=p.sub(m*.133,.293-.146*k,(m%2?1:-1)*.116)
-    let c=[malt,0xcc8c3b,olive,honey,cone,0xb7722c,almond][(j+n*2)%7]
-    if((j+n)%3===2)t.pole(0,0,y-.016,.091,.063,c,M.MATTE,.051,7)
-    else t.box(0,y+.019,.004,.113,.071,.101,tint(c,r.b(.917,1.066)))
-    if(l===2){
-     t.box(0,y+.063,0,.101,.017,.092,tint(c,1.16))
-     for(let a of [-.02,.012])t.box(a,y+.081,r.b(-.04,.04),.022,.019,.032,j%2?olive:0x719135)
-    }
+   const type=(j+n*2)%7
+   for(let s of [-1,1]){
+    p.box(.221*s,y-.006,.017,.005,.018,.777,steel,M.METAL)
+    p.box(0,y-.006,.017+.387*s,.441,.018,.005,steel,M.METAL)
+   }
+   const N=type===6?8:type===1||type===2?7:5
+   const rows=l===2?9:2
+   for(let k=0;k<rows;k++)for(let m=0;m<N;m++){
+    if(l===2&&k>4&&r()<.109)continue
+    let t=p.sub((m-(N-1)/2)*(.414/N),.338-.079*k,r.b(-.047,.047),y-.015)
+    tray205(t,l,type,r)
    }
    if(l){
     p.box(0,y+.01,.431,.289,.074,.014,chalk)
-    sign(p,0,y+.01,.44,.266,.046,['Walnut','Fıstık','Pistachio','Börek','Kadayif','Rose','Lokum'][(j+n*2)%7],paper,'Sans',620)
+    sign(p,0,y+.01,.44,.266,.046,['Walnut','Fıstık','Pistachio','Börek','Kadayif','Rose','Lokum'][type],paper,'Sans',620)
    }
   }
  }
@@ -380,12 +375,7 @@ export function cafe205(b,l){
    c.ring(0,.853,.016,.18,.124,.014,frame,M.METAL,12)
    if(l===2)for(let j=-2;j<=2;j++)t.box(j*.062,.779,-.186,.007,.173,.012,0xbfbcb4,M.METAL)
    if(i===0&&d<0)continue
-   const mug=t.sub(-.034,.431)
-   mug.pole(0,0,.758,.016,.092,frame,M.METAL,.095,10)
-   mug.pole(0,0,.774,.097,.034,teal,M.METAL,.046,10)
-   mug.pole(0,0,.871,.005,.043,syrup,M.METAL,.041,9)
-   t.box(.135,.762,.473,.089,.013,.108,paper)
+   service205(t.sub(0,.464,0,.756),l,2*i+(d>0))
   }
  })
 }
-
