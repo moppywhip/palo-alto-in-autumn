@@ -370,7 +370,7 @@ function marker(b,l,g){
   sign(v,.637,.102,.172,2.221,.186,'250 HAMILTON',0x4a4940,'Sans',534,9)
   v.disk(-2.026,.68,.247,.349,.349,paper,M.MATTE,18)
   v.disk(-2.026,.68,.251,.296,.296,0x54765c,M.MATTE,17)
-  for(let j=0;j<3;j++)v.b.tri(v.p(-2.21,.552+.064*j,.263),v.p(-1.847,.552+.064*j,.263),v.p(-2.026,.932+.021*j,.263),paper,M.SIGN)
+  for(let j=0;j<3;j++)v.b.tri(v.p(-2.21+j*.024,.532+.084*j,.263+j*.002),v.p(-1.847-j*.024,.532+.084*j,.263+j*.002),v.p(-2.026,.849+.049*j,.263+j*.002),paper,M.MATTE)
  }
 }
 export function plazaSeats(dine,stand){
@@ -401,4 +401,3 @@ export function kingPlaza(b,l,g=null){
   }
  }
 }
-

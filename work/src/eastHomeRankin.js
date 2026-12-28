@@ -93,7 +93,7 @@ function shade471(q,l){
  if(l===2){
   q.pole(3.11,-.886,2.733,.581,.021,iron,M.METAL)
   q.ball(3.11,2.675,-.886,.155,0xc39e57,M.METAL,.143,.134,8)
-  q.pole(3.109,-.889,2.49,.105,.099,0xd9b667,M.LIT,.109,9)
+  q.pole(3.109,-.889,2.49,.105,.099,0xd9b667,M.GLOW,.109,9)
  }
 }
 export const rankinCar=[[466.516,543.444,h+.015,0,0xbdbdb4,.144]]
@@ -279,7 +279,7 @@ function porch483(q,l){
  if(l){
   for(let x of [-.97,.97])stuccoLight(d,l,x,1.233,.432,1.661,1)
   p.pole(0,-.938,3.724,.406,.021,iron,M.METAL)
-  p.pole(0,-.936,3.415,.321,.112,0xead49a,M.LIT,.171,7)
+  p.pole(0,-.936,3.415,.321,.112,0xead49a,M.GLOW,.171,7)
   p.pole(0,-.936,3.723,.087,.188,iron,M.METAL,.064,7)
   p.box(1.511,3.242,.101,.374,.166,.064,sage,M.PLANK)
   sign(p,1.511,3.25,.139,.306,.104,'483',cream,'Fraunces',702,4)
@@ -368,4 +368,3 @@ function corner483(b,r,l,nav){
  }
 }
 export const channingEast={50675:rankin471,55909:corner483}
-

@@ -83,7 +83,7 @@ function grille(f,l,w,t,z=.11){
 function lantern(f,x,y,z,l){
  const q=f.sub(x,z,0,y)
  q.box(0,.106,.094,.032,.074,.18,iron,M.METAL)
- q.pole(0,.123,-.124,.233,.084,warm,M.LIT,.103,5)
+ q.pole(0,.123,-.124,.233,.084,warm,M.GLOW,.103,5)
  q.pole(0,.123,.112,.087,.142,iron,M.METAL,.024,5)
  q.pole(0,.123,-.172,.049,.029,iron,M.METAL,.101,5)
  if(l===2)for(let s of pair)q.box(.069*s,0,.179,.014,.227,.023,iron,M.METAL)
@@ -460,7 +460,7 @@ function court(b,r,l,nav){
  border(f.sub(-4.663,-4.73,h),l,1.073,7.171,.879,moss,pink,94827)
  if(l){
   const R=rng(90485)
-  f.disk(0,2.389,.201,.068,.068,warm,M.LIT,7)
+  f.disk(0,2.389,.201,.068,.068,warm,M.GLOW,7)
   for(let s of pair)pots(q,1.423*s,4.736,R,l,1.007,pink)
   gardenTree(f,8.33,.687,3.342,2.004,0x819032,94817,l)
   f.flat(8.331,.149,.581,3.455,3.177,0x6c533a,M.SOIL)
@@ -468,4 +468,3 @@ function court(b,r,l,nav){
  }
 }
 export const addisonCourt={50715:northPair,50750:southPair,50748:storage,64564:court}
-

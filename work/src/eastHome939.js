@@ -156,7 +156,7 @@ function porch939(q,l){
  if(l){
   for(let x of [-2.144,1.221]){
    p.pole(x,-.978,2.932,.071,.114,iron,M.METAL,.121,8)
-   p.pole(x,-.978,2.902,.028,.102,0xebb76d,M.LIT,.102,8)
+   p.pole(x,-.978,2.902,.028,.102,0xebb76d,M.GLOW,.102,8)
   }
   let v=p.sub(3.114,-.14)
   v.pipe([0,.169,0],[0,2.772,0],.051,drain,M.METAL,.049,8)
@@ -378,4 +378,3 @@ function cedarBack(b,r,l,nav){
 }
 const stone=0x9f9382,paper=0xece8dc,shingles=0x52514c
 export const cedarResidences={50756:cedarFront,50755:cedarBack}
-

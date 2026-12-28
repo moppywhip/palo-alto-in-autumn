@@ -326,7 +326,7 @@ function porch918(q,l){
   const R=rng(9181)
   pots(f,1.493,-.658,R,l,.872,0xd7a079,1.138)
   pots(f,-2.731,-.414,R,l,.747,rose,1.142)
-  f.ball(-1.26,3.324,-1.178,.112,0xeddba4,M.LIT,.128,.112,8)
+  f.ball(-1.26,3.324,-1.178,.112,0xeddba4,M.GLOW,.128,.112,8)
   f.pole(-1.26,-1.178,3.424,.31,.024,brass,M.METAL)
  }
 }
@@ -447,4 +447,3 @@ function garage918(b,r,l,nav){
  }
 }
 export const channingPorches={50720:flagstone912,50719:cowper918,50751:garage918}
-

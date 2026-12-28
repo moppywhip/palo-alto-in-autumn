@@ -11,6 +11,24 @@ import {faceBook,bindings,stack,trade} from './villageJackets.js'
 const white=0xeee9dc,ivory=0xfff1ca,storm=0x636764,dark=0x2a2726,pewter=0x858278,ash=0xc69364,
  oak=0xb57a4b,walnut=0x61402e,stain=0x8d522e,trim=0xfff6e3,ruby=0xb33041,brass=0xba9442
 const paint=[0x8cbd59,0x45397f,0xfac34d,0x99bb5b,0x453171,0xedc04e,0xaec64e,0x5167a6,0xd44258,0xe64938]
+// The cashier faces the screen. The customer sees a separate tablet.
+function register(side){
+ return pic('inc-counter-'+side,226,156,(p,w,h)=>{
+  p.fillStyle='#f5edda';p.fillRect(0,0,w,h)
+  p.fillStyle='#353938';p.fillRect(0,0,w,25)
+  textFit(p,'BOOKS INC.',49,13,78,14,'Fraunces',660,'#fcf4dd',1)
+  textFit(p,side>0?'REGISTER   2':'REGISTER   1',169,13,82,10,'Sans',556,'#ede4d2',1)
+  const list=side>0?['PAPERBACK','BOOKMARK','TOTE']:['FICTION','GREETING CARD']
+  for(let j=0;j<list.length;j++){
+   const y=43+j*24
+   textFit(p,list[j],53,y,81,10,'Sans',560,'#44463b',1)
+   textFit(p,'1',187,y,10,10,'Sans',670,'#44463b')
+   p.fillStyle='#bcb7a3';p.fillRect(13,y+10,198,1)
+  }
+  p.fillStyle='#994739';p.fillRect(115,118,97,25)
+  textFit(p,'CHECKOUT',163,131,70,11,'Sans',590,'#f7ead7',1)
+ })
+}
 function planets(){
  return pic('inc-village-planets',860,99,(c,w,h)=>{
   const ink='#362d2a'
@@ -287,7 +305,7 @@ function service(f,w,d,l){
   t.box(-.012,1.078,-.204,.338,.093,.249,dark,M.PLANK)
   t.box(0,1.269,-.219,.054,.321,.053,storm,M.METAL)
   t.box(0,1.423,-.215,.427,.302,.029,dark,M.PLANK)
-  t.front(0,1.419,-.199,.387,.267,0xe4dad0,M.LIT)
+  t.front(0,1.419,-.199,.387,.267,0xb4af9b,M.LIT,register(s))
   t.sub(.04,-.23,pi).front(0,1.434,.009,.145,.098,ivory,M.MATTE)
   if(l)stack(t.sub(-.436,.136,0,1.035),71,.213,.295,17,l)
  }

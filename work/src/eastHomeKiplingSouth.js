@@ -120,7 +120,7 @@ function garageRows(f,l){
  for(let i=-1;i<=1;i++){
   const p=f.sub(pitch*i-.183,.025)
   p.box(0,2.634,-.978,.844,.078,.225,0xafa890,M.METAL)
-  p.flat(0,2.587,-.978,.744,.224,0xffe6aa,M.LIT)
+  p.flat(0,2.587,-.978,.744,.224,0xffe6aa,M.GLOW)
   const w=i===1?1.851:i===0?1.422:2.256
   slider(p,l,0,4.046,.026,w,i===0?.951:1.253,i===0?2:3,white,i===1?.586:.281,lens)
   p.box(0,4.74,.068,w+.22,.073,.134,bronze,M.PLANK)
@@ -363,4 +363,3 @@ function gardenRoom(b,r,l,nav){
  }
 }
 export const southKipling={50576:triplex,55870:doubleWing,55817:lucyGarage,64558:cottage819,55846:gardenRoom}
-

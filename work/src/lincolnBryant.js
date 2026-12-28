@@ -32,7 +32,7 @@ function lamp(q,x,y,z,l){
  q.box(x,y+.111,z+.183,.129,.136,.146,shadow,M.IRON)
  q.pole(x,z+.221,y+.107,.067,.119,shadow,M.METAL,.076,8)
  if(l){
-  q.ball(x,y+.235,z+.222,.083,0xe6cf97,M.LIT)
+  q.ball(x,y+.235,z+.222,.083,0xe6cf97,M.GLOW)
   q.pole(x,z+.221,y+.161,.12,.066,0xcdab7c,M.GLASS,.059,7)
   q.box(x,y-.136,z+.171,.069,.055,.068,copper,M.METAL)
  }

@@ -237,7 +237,7 @@ function register(q){
  q.front(0,1.35,.029,.364,.216,0x21373a,M.GLOW)
  sign(q,0,1.357,.034,.274,.054,'LANDMARK',0xffefd2,'Narrow',659,6,true)
  q.box(0,1.216,.157,.134,.091,.16,black,metal)
- q.front(0,1.212,.246,.084,.051,0x69a092,M.LIT)
+ q.front(0,1.212,.246,.084,.051,0x69a092,M.GLOW)
 }
 function concessions(f,l){
  const q=f.sub(0,0,0,aq.y)

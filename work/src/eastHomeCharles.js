@@ -314,7 +314,7 @@ function kassonEntry(q,l){
   door.box(-.945,1.576,.091,.31,.186,.092,brass,M.PLANK)
   sign(door,-.945,1.578,.145,.271,.107,'1896',wet,'Fraunces',653,5)
   f.pole(0,-1.748,3.332,.388,.026,iron,M.METAL,.029,7)
-  f.pole(0,-1.748,3.198,.224,.079,0xfbe5b7,M.LIT,.129,7)
+  f.pole(0,-1.748,3.198,.224,.079,0xfbe5b7,M.GLOW,.129,7)
   f.pole(0,-1.748,3.424,.069,.131,iron,M.METAL,.083,7)
  }
  landing(f.sub(0,.108),l,1.924,1.888,1.288,7,0xc3a372,white)
@@ -481,4 +481,3 @@ function utilityWing(b,r,l,nav){
  transomDoor(f.sub(-3.486,-1.158),0,.205,0x60594d,linen,l,2)
 }
 export const channingWest={50691:charles451,50690:kasson459,50692:charlesGarage,50676:kassonGarage,67241:utilityWing}
-

@@ -230,7 +230,7 @@ function carport(q,l){
   q.box(4.825,2.487,v,.254,.167,.219,bronze,M.METAL)
   if(l){
    q.box(2.888,2.612,v,4.012,.151,.243,bronze,M.PLANK)
-   q.box(2.873,2.52,v,.154,.069,1.403,ivory,M.LIT)
+   q.box(2.873,2.52,v,.154,.069,1.403,ivory,M.GLOW)
   }
  }
  const front=q.sub(-1.887,-.057)
@@ -312,4 +312,3 @@ function triplex938(b,r,l,nav){
  }
 }
 export const cowperTriplex={50717:modern926,50716:triplex938}
-

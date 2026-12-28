@@ -138,7 +138,7 @@ function gallery(f,l){
    if(j>0)spindles(f,x0+(u+posts[j-1])/2,2.016,3.641,u-posts[j-1]-.077,.993,ivory,l,false)
   }
   f.pole(-.499,1.189,3.369,.076,.127,ink,M.METAL,.148,8)
-  f.pole(-.499,1.189,3.311,.059,.093,0xe8d6b8,M.LIT,.127,8)
+  f.pole(-.499,1.189,3.311,.059,.093,0xe8d6b8,M.GLOW,.127,8)
   const q=f.sub(.312,.807,0,1.26)
   q.pole(0,0,.639,.038,.377,ink,M.METAL,.376,14)
   for(let s of pair){

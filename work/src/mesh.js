@@ -29,6 +29,11 @@ export const edge=(p,i)=>{
 }
 // Geometry is authored in local metres, batched by block, and packed only once.
 // Seven floats per vertex including two 4-byte color + normal/material attributes.
+// Sign materials sample the shared lettering pages. Metre-scaled
+// coordinates on a plain light would pick up arbitrary printed text.
+function missingPrint(m){
+ throw Error((m===M.LIT?'Backlit':'Printed')+' sign needs artwork coordinates. Use M.GLOW for a lamp.')
+}
 export class Batch{
  constructor(n=1024){this.vi=0;this.ii=0;this.v=new Float32Array(n*5);this.c=new Uint8Array(n*4);this.n=new Int8Array(n*4);this.i=new Uint32Array(n*2)}
  space(num,indices){
@@ -50,6 +55,7 @@ export class Batch{
  }
  idx(a,b,c){let j=this.ii;this.i[j]=a;this.i[j+1]=b;this.i[j+2]=c;this.ii=j+3}
  tri(a,b,c,col,m=0,n,uv,o=1){
+  if(!uv&&(m===M.LIT||m===M.SIGN))missingPrint(m)
   this.space(3,3);let j=this.vi
   n=n||normal(sub(b,a),sub(c,a))
   if(!uv){let s=scales[m]||1;uv=[0,0,dist(a,b)/s,0,0,dist(a,c)/s]}
@@ -60,6 +66,7 @@ export class Batch{
  }
  // Points in lower-left, lower-right, upper-right, upper-left order.
  quad(a,b,c,d,col,m=0,n,uv,o=1){
+  if(!uv&&(m===M.LIT||m===M.SIGN))missingPrint(m)
   this.space(4,6);let j=this.vi
   n=n||normal(sub(b,a),sub(d,a))
   const s=scales[m]||1,U=uv?uv[0]:0,V=uv?uv[1]:0,X=uv?uv[2]:dist(a,b)/s,Y=uv?uv[3]:dist(a,d)/s
@@ -82,6 +89,7 @@ export class Batch{
   for(let tr of tris)this.idx(j+tr[2],j+tr[1],j+tr[0])
  }
  tube(a,b,r,R,c,m=0,N=8,caps=true,shade=1){
+  if(m===M.LIT||m===M.SIGN)missingPrint(m)
   const h=dist(a,b)
   if(h<.0001)return
   const w=mul(sub(b,a),1/h)
@@ -108,6 +116,7 @@ export class Batch{
   }
  }
  ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1,u=1,v=0){
+  if(m===M.LIT||m===M.SIGN)missingPrint(m)
   this.space((N+1)*(V+1),N*V*6)
   // Both the point and the ellipsoid gradient are expressed in
   // local axes. Apply the inverse radii to the normal before yaw.
