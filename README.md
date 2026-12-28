@@ -56,7 +56,7 @@ For the shops at University and Ramona, search for **250 University**. Step into
 
 For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Walk straight in past the host stand. When you see a seat prompt, press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
-Try **E** once the food arrives for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.
+At either restaurant, a server brings your order to your seat. Once the plate is down, press **E** for a photo of your character at the table. Drag to change the angle, then press **Space**. For a close-up, press **C** and use the scroll wheel to frame the plate. Open **J** to save a copy of a picture. The menus are short, simulated selections. All orders stay in the game.
 
 To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
