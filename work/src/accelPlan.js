@@ -21,12 +21,14 @@ export function survey500(data){
  // The plane on the small curb island survives the two-canopy merge
  // in the orthophoto. A second grid is visible south of the building
  // in the 3DEP vegetation returns, over an otherwise flat court.
+ // Soil type 5 is a site-built planter, separate from the standard
+ // University Avenue grates in the parking survey (type 1).
  const [x,z]=streetTree
  if(!data.t.some(p=>Math.abs(p[0]-x)<1.16&&Math.abs(p[1]-z)<1.16))
-  data.t.push([x,z,0,9.637,4.389,.388,2,1,[0,54,-27,83,42,-62,-11]])
+  data.t.push([x,z,0,9.637,4.389,.388,2,5,[0,54,-27,83,42,-62,-11]])
  for(let [j,[u,v,h,r]]of planted.entries()){
   if(!data.t.some(p=>Math.abs(p[0]-u)<.457&&Math.abs(p[1]-v)<.517))
-   data.t.push([u,v,1,h,r,.147,3,1,[10,j%2?-13:11,4,-5,j*11-28,22,31]])
+   data.t.push([u,v,1,h,r,.147,3,5,[10,j%2?-13:11,4,-5,j*11-28,22,31]])
  }
 }
 export const treePlanters=planted.map(p=>p.slice(0,2))

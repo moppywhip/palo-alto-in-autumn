@@ -1,3 +1,4 @@
+import {villagePos} from '../src/villagePlan.js'
 import {roomAt} from '../src/rooms.js'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -62,10 +63,23 @@ for(let r of data.b){
   assert(b.v.subarray(0,b.vi*5).every(Number.isFinite))
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
-  let glass=0,canopy=0,tumblers=0
+  let glass=0,canopy=0,tumblers=0,bulbs=0,shakers=0
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
+    if(id===59643&&l===2&&b.c[j*4+1]===77&&b.c[j*4+2]===0){
+     // Forty pendant bulbs and fourteen salt and pepper shakers.
+     // Their shells are curved glass, separate from the flat skylights.
+     const shade=b.c[j*4]===13
+     if(shade)bulbs++
+     else {assert.equal(b.c[j*4],22);shakers++}
+     for(let k=0;k<3;k++){
+      const index=b.i[i+k],height=b.v[index*5+1]
+      assert.equal(b.n[index*4+3],78)
+      assert(shade?height>2.14&&height<3.15:height>.94&&height<1.07)
+     }
+     continue
+    }
     // Oklava has six open tumblers on its tables. Each section has a
     // foot, a water surface and seven pairs of sloped wall triangles.
     if(id===1001&&l===2&&b.c[4*j]===170&&b.c[4*j+1]===255&&b.c[4*j+2]===0){
@@ -97,6 +111,10 @@ for(let r of data.b){
     glass++
    }
   }
+  if(id===59643&&l===2){
+   assert.equal(bulbs,40*12*6*2)
+   assert.equal(shakers,14*10*4*2)
+  }
   if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
   if(id===59672||id===66862||id===59643)assert.equal(canopy,8)
   assert(glass>0&&glass%2===0)
@@ -106,7 +124,16 @@ for(let r of data.b){
 }
 console.log(tested,'buildings at three detail levels with',panes,'distinct shop panes')
 assert(tested>=8&&panes>=20)
+// Gott's soft-serve pickup is on the outer face of the building.
+const queue=[[83.436,82.864],[84.376,82.799]].map(p=>villagePos(...p))
 for(let person of w.life.crowd.patrons){
+ const outside=queue.findIndex(([x,z])=>Math.hypot(x-person.x,z-person.z)<.01)
+ if(outside>=0){
+  assert(!g.inside(person.x,person.z))
+  queue.splice(outside,1)
+  continue
+ }
  assert(roomAt(person.x,person.z)>=0||g.inside(person.x,person.z),'standing outside shop at '+[person.x,person.z])
 }
-console.log(w.life.crowd.patrons.length,'indoor placements verified')
+assert.equal(queue.length,0)
+console.log(w.life.crowd.patrons.length,'indoor and pickup placements verified')

@@ -4,6 +4,7 @@ import {seatRow} from './benches.js'
 import {bush,greens,tuft} from './garden.js'
 import {strapLeaves} from './straps.js'
 import {bench} from './props.js'
+import {tassoStripEnd} from './universityCurb.js'
 import {pic} from './atlas.js'
 
 // Fit whole groups of parking spaces between the surveyed curb projections.
@@ -18,8 +19,10 @@ export function stalls(road,guides){
  for(let side of [-1,1]){
   let angled=side*((slot&1)?-1:1)<0
   const strip=(start,end)=>{
-   let space=end-start
-   const n=floor(angled?(space-2.43)/3.31:space/5.94)
+   const tasso=side>0&&start<tassoStripEnd&&end>tassoStripEnd
+   if(tasso)end=tassoStripEnd
+   const space=end-start
+   const n=floor(angled?(space-2.43)/3.31:space/(tasso?5.82:5.94))
    if(n<1)return
    const stride=min(angled?3.889:6.69,(space-(angled?2.43:0))/n)
    const mid=(start+end)/2

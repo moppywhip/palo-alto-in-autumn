@@ -8,6 +8,8 @@ import {strapLeaves} from './straps.js'
 
 export const curbCuts=[590.5749,604.3]
 const a=583.348,b=610.92,A=5.625,B=7.637,L=1.389,half=1.132,D=.158
+// Parallel parking ends before the rounded extension and its gutter.
+export const tassoStripEnd=a-.146
 const rack=(b,x,i)=>new Frame(b,x,6.917,pi*.708-i*.027,.159)
 const hoops=[586.612,587.931]
 export function tassoSurvey(data){

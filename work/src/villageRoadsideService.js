@@ -4,7 +4,7 @@ import {sign,pic,textFit} from './atlas.js'
 import {boarding} from './villageRoom.js'
 import {paperCup,tray,ketchup} from './villageRoadsideTables.js'
 import {rocks} from './stemware.js'
-import {face,divider} from './villageRoadsidePlan.js'
+import {face,divider,counterRail} from './villageRoadsidePlan.js'
 const chalk=0xfffbf0,lamp=0xffecd1,berry=0xb21719,neon=0xff4835,black=0x1f1a1b,iron=0x3a3635,gunmetal=0x595753,
       nickel=0x9a9995,silver=0xbac0c0,clay=0x795037,oak=0xb57848,birch=0xd8b17c,butter=0xf4d398
 const soft=()=>pic('gott-window-cream',888,208,(c,w,h)=>{
@@ -181,7 +181,7 @@ function bar(f,l){
  const r=rng(25382)
  // Continuous oak top with a mitered return. The leg of the L tucks
  // under the corner of the weatherboard wall toward Paper Source.
- const q=f.sub(61.836,74.303,-pi/2)
+ const q=f.sub(counterRail.long,74.303,-pi/2)
  const back=f.sub(59.608,73.345,-pi/2)
  back.box(0,.478,0,5.505,.953,.947,silver,M.METAL)
  back.box(0,1.648,-.191,5.531,1.394,.133,iron,M.METAL)
@@ -211,7 +211,8 @@ function bar(f,l){
   t.box(0,.933,-.067,w-.049,.093,.611,lamp,M.GLOW)
   t.box(0,1.003,0,w,.078,.857,butter,M.PLANK)
   if(!l)return
-  t.pipe([-.472*w,.244,.427],[.472*w,.244,.427],.024,iron,M.METAL,.024,8)
+  const {top,z}=counterRail
+  t.pipe([-.472*w,top-.024,z],[.472*w,top-.024,z],.024,iron,M.METAL,.024,8)
   for(let i=0;i<4;i++){
    let x=w*(i-1.5)*.27
    t.pipe([x,.243,.176],[x,.243,.43],.019,iron,M.METAL,.019,7)
@@ -219,7 +220,7 @@ function bar(f,l){
   }
  }
  counter(q,5.694)
- counter(f.sub(61.052,77.581),2.438)
+ counter(f.sub(61.052,counterRail.short),2.438)
  f.box(60.445,.927,77.159,1.167,.136,.18,nickel,M.METAL)
  if(l)for(let i=0;i<3;i++){
   let u=q.sub(-1.308+1.321*i,-.218,0,1.043)

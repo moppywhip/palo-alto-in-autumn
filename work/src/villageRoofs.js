@@ -47,7 +47,10 @@ const ends=[
 // ends gradually so walking diagonally through a corner never snaps the lens.
 const covers=runs.map(([x,z,a,L,d],k)=>{
  const [l,r]=ends[k],q=village(null).sub(x,z,a)
- return {...q,low:-l,high:L+r,drive:d+.444}
+ // The custom clay roof at Wildseed takes over where the regular
+ // beams stop. Stay under the eaves through the turn around the patio.
+ const low=k===14?-3.472:-l,high=k===13?L+3.574:L+r
+ return {...q,low,high,drive:d+.444}
 })
 export function underEaves(x,z){
  if(x< -520||x> -141||z<488||z>851)return 0

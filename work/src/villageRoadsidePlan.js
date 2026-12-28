@@ -18,6 +18,16 @@ export const gotts={
  setback:83.83-face,pieces:plan
 }
 export const screenLine=[rearCorner,flank(rearCorner),rearCorner,back,hi-.01,back,hi-.01,83.83]
+// Indoor shoes rest on the pipe around the L-shaped counter. At the
+// pickup window they rest on the stool's own square crosspiece.
+export const counterRail={top:.268,z:.427,seat:.724,long:61.836,short:77.581}
+export const sillRail={top:.2645,z:.168,seat:.698}
+export function stoolSupport(x,z,scale){
+ const outer=z>face
+ const rail=outer?sillRail:counterRail
+ const reach=outer?rail.z:z>78?z-rail.short-rail.z:x-rail.long-rail.z
+ return {raise:rail.seat/scale-.445,foot:rail.top/scale,rail:reach/scale}
+}
 export const sitters=[],publicBar=[],dining=[]
 function solid(name,x,z,w,d){plan.push([name,x-middle,z-face,w,d])}
 function guest(x,z,a,key,s=.988,raise=0,pose=3,staff=true,c){
@@ -41,9 +51,10 @@ solid('tree well',...redwoodWell,1.563,1.55)
 
 const outfits=[25,20,22,27,32,31,26,24,35,28,33,29,23]
 let step=0
-function sit(x,z,yaw,taken,raise=0,eating=false){
+function sit(x,z,yaw,taken,high=false,eating=false){
  const i=step++,k=outfits[(i*5+Math.floor(i/11))%outfits.length]
- if(taken)guest(x,z,yaw,k,.975+.038*((i*3)%7)/6,raise,eating?9:3)
+ const scale=.975+.038*((i*3)%7)/6
+ if(taken)guest(x,z,yaw,k,scale,high?stoolSupport(x,z,scale).raise*scale:0,eating?9:3)
  return {x,z,yaw,taken,eating:taken&&eating}
 }
 
@@ -75,15 +86,15 @@ for(let j=0;j<22;j++){
  windows.push(sit(x,80.497,pi/2,[1,2,5,8,9,13,14,15,20].includes(j),0,j%3===2))
 }
 solid('window rail',77.83,80.823,16.98,1.345)
-for(let i=0;i<7;i++)stools.push(sit(62.586,72.027+.797*i,pi,[0,2,3,6].includes(i),.258))
+for(let i=0;i<7;i++)stools.push(sit(62.586,72.027+.797*i,pi,[0,2,3,6].includes(i),true))
 solid('high stools',62.625,74.39,.681,5.707)
-for(let i=0;i<2;i++)stools.push(sit(60.543+i*.738,78.389,-pi/2,i===0,.258))
+for(let i=0;i<2;i++)stools.push(sit(60.543+i*.738,78.389,-pi/2,i===0,true))
 solid('high stools',60.982,78.397,1.463,.62)
 // The long outdoor counter follows the service window. Its patrons
 // face into the room along the north side of the public walk.
 for(let i=0;i<16;i++){
  const x=68.114+.813*i
- publicBar.push(sit(x,82.584,-pi/2,[1,2,6,10,12,13].includes(i),.228))
+ publicBar.push(sit(x,82.584,-pi/2,[1,2,6,10,12,13].includes(i),true))
 }
 solid('roadside counter',74.17,82.128,13.04,1.599)
 solid('soft serve shelf',84.077,81.779,4.429,.663)

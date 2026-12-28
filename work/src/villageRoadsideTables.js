@@ -3,7 +3,7 @@
 import {pi,cos,sin,TAU,tint,rng,M} from './palette.js'
 import {sign} from './atlas.js'
 import {rocks} from './stemware.js'
-import {windows,stools,dining,booths,publicBar} from './villageRoadsidePlan.js'
+import {windows,stools,dining,booths,publicBar,counterRail,sillRail} from './villageRoadsidePlan.js'
 const pepper=0xb2141b,scarlet=0xd42023,paper=0xfff7e5,birch=0xd8ab6c,light=0xe4c18a,straw=0xd59b50,
  cream=0xffedb7,iron=0x2f3030,chrome=0xbfc0bb,ash=0x9e9e96,pale=0xe9e8df,oak=0xa87140,umber=0x674327
 const toward=(f,p)=>f.sub(p.x,p.z,p.yaw-pi/2)
@@ -37,7 +37,7 @@ export function navyChair(q,l,c){
  }else q.box(0,.826,-.248,.404,.093,.031,c,m)
 }
 export function steelStool(q,l,outer=false){
- const c=outer?0xc1c1bb:pale,h=outer?.698:.724
+ const c=outer?0xc1c1bb:pale,h=(outer?sillRail:counterRail).seat
  q.box(0,h-.026,0,.385,.049,.356,c,M.METAL)
  if(l===2){
   q.box(0,h+.001,.025,.094,.002,.023,ash,M.METAL)
@@ -47,7 +47,7 @@ export function steelStool(q,l,outer=false){
   for(let j of [-1,1])q.beam([k*.189,.012,j*.176],[k*.151,h-.03,j*.138],.031,.033,c,M.METAL)
   if(l){
    q.box(.173*k,.247,0,.028,.031,.338,c,M.METAL)
-   q.box(0,.249,.168*k,.338,.031,.027,c,M.METAL)
+   q.box(0,sillRail.top-.0155,sillRail.z*k,.338,.031,.027,c,M.METAL)
   }
  }
 }

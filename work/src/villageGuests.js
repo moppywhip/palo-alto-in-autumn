@@ -1,7 +1,7 @@
 // Coordinates in the same frame as the displays. Each row gives x,z,
 // facing, pose, outfit, height scale, optional color and a flag for
 // places already blocked off for a desk or machine, and height of the pad.
-import {sitters} from './villageRoadsidePlan.js'
+import {sitters,stoolSupport,middle,face} from './villageRoadsidePlan.js'
 import {lesson} from './cooking.js'
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
@@ -109,7 +109,9 @@ export function villageReaders(c){
   for(const [x,z,theta,act,key,scale,color,staff,lift=0]of list){
    const p=f.sub(x,z,theta)
    const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y,a:p.a,s:scale}
-   if(lift){
+   if(lift&&list===sitters){
+    v.support=stoolSupport(x+middle,z+face,scale)
+   }else if(lift){
     const rail=actions[act]===seated
     v.support={raise:lift/scale,foot:(rail?.191:lift)/scale,rail:rail?.405/scale:0}
    }
