@@ -6,6 +6,7 @@ import {rocks,goblet} from './stemware.js'
 import {sprigs,planter} from './wildGreens.js'
 import {tiger} from './wildBrush.js'
 import {carafe} from './wildService.js'
+import {welcome,pantry} from './wildPlan.js'
 
 const maple=M.MAPLE,wood=M.PLANK,wash=M.STUCCO
 const metal=M.METAL,chrome=M.CHROME,clay=M.GLAZE
@@ -298,9 +299,25 @@ function scullery(q,l){
  if(l===2)for(let i=0;i<5;i++)rocks(q.sub(-.027,.046*(i-2),0,1.028),1,.118,.022,.023)
 }
 function host(f,l,r){
- const p=f.sub(173.454,75.418,pi/2)
- scullery(p,l)
- const s=p.sub(.392,0,0,1.026)
+ const p=f.sub(welcome.x,welcome.z,pi/2)
+ const h=welcome.w
+ p.box(0,.457,0,h-.064,.908,.617,oak,wood)
+ p.box(0,.994,.007,h,.067,welcome.d,stone,M.TERRAZZO)
+ p.box(0,.942,.002,h-.051,.063,.669,teak,maple)
+ p.box(0,.089,.299,h-.104,.109,.068,0x6e4829,wood)
+ for(let i=-1;i<=1;i++){
+  p.box(i*.473,.509,.313,.464,.763,.046,teak,maple)
+  p.box(i*.473+.131,.792,.351,.098,.02,.045,gold,metal)
+ }
+ if(l){
+  const t=p.sub(.406,.083,.011,1.029)
+  for(let i=0;i<7;i++){
+   const a=t.sub(.011*cos(7*i),.004*cos(3*i),.039*cos(i),.017*i)
+   a.box(0,.007,0,.224,.015,.292,i%3===1?0x777c5c:0x164747,wood)
+   a.front(0,.007,.148,.216,.008,white,M.FABRIC)
+  }
+ }
+ const s=p.sub(-.154,.003,0,1.028)
  s.box(0,.009,0,.238,.016,.251,iron,metal)
  s.box(0,.166,-.092,.05,.287,.059,iron,metal)
  s.box(0,.241,-.062,.386,.258,.027,0x212223,metal)
@@ -310,10 +327,72 @@ function host(f,l,r){
   s.front(.069,.175+.021*i,-.045,.076+.04*cos(i),.009,0x7b8472)
  }
  s.front(0,.312,-.045,.317,.04,0x2d6262)
- p.box(.912,.47,0,.052,.925,.723,teak,wood)
- p.box(1.012,.486,0,.241,.952,.746,oak,wood)
- p.box(1.019,.984,0,.257,.053,.79,stone,M.TERRAZZO)
- planter(p.sub(.975,0,0,1.013),0xe4cfaf,l,r,1.207,true)
+ planter(p.sub(-.601,-.035,0,1.03),0xe4cfaf,l,r,1.171,true)
+ station(f.sub(pantry.x,pantry.z,pi/2),l,r)
+}
+// The sideboard facing the double doors has an open bay with two low
+// shelves, a short tile upstand, drinking glasses and a planted ledge.
+function station(p,l,r){
+ const W=pantry.w,D=pantry.d
+ const birch=0xd6a368,beech=0xbd8045
+ p.box(0,.049,0,W-.089,.096,D-.147,beech,maple)
+ p.box(0,.467,-.218,W-.034,.746,.184,birch,wood)
+ p.box(0,.921,-.016,W-.048,.159,D-.064,beech,maple)
+ p.box(0,1.031,0,W,.062,D,stone,M.TERRAZZO)
+ p.box(0,1.149,-.202,W-.021,.179,.115,stone,M.TERRAZZO)
+ p.box(0,1.236,-.194,W-.018,.049,.223,birch,maple)
+ for(const s of pair){
+  p.box(s*.486,.501,0,.513,.804,D-.096,birch,maple)
+  p.box(s*.495,.47,.293,.498,.712,.059,tint(birch,s<0?.914:.975),maple)
+  p.box(s*.241,.469,.086,.026,.744,D-.273,beech,maple)
+  p.box(s*.734,.487,.003,.031,.797,D-.074,birch,wood)
+ }
+ p.box(0,.123,.069,.49,.041,D-.18,birch,maple)
+ p.box(0,.468,.071,.486,.032,D-.184,birch,maple)
+ if(!l)return
+ for(let i=-1;i<=1;i++){
+  const a=p.sub(i*.489,0)
+  a.box(0,.915,.305,.483,.155,.052,tint(birch,i===0?.963:1.016),maple)
+  for(const s of pair)a.box(s*.061,.922,.354,.01,.011,.056,0x916b44,M.METAL)
+  a.pipe([-.067,.923,.378],[.067,.923,.378],.006,0xe2bd89,chrome,.006,7)
+ }
+ // Handholds on the end cupboards, low translucent bin and dish towels.
+ for(let s of pair){
+  p.pole(s*.313,.371,.601,.159,.006,gold,metal,.006,6)
+  for(let y of [.618,.742])p.box(s*.313,y,.343,.013,.014,.061,gold,metal)
+ }
+ p.box(0,.227,.091,.391,.151,.329,0xc5c8c3,M.GLAZE)
+ p.box(0,.305,.092,.405,.021,.341,0x8d96a0,M.METAL)
+ p.box(0,.273,.267,.102,.032,.024,iron,metal)
+ for(let j=0;j<5;j++){
+  p.box(.014*cos(j),.336+.015*j,.083,.261,.016,.277,j===3?0xb9c3bd:white,M.FABRIC)
+ }
+ for(let i of [-1,1]){
+  const count=i===1?6:10
+  for(let j=0;j<count;j++){
+   let t=p.sub(.109*i+.002*sin(j*4.73),.158+.002*sin(j),0,.483+.022*j)
+   t.pole(0,0,0,.03,.066,china,clay,.089,l===2?16:8)
+   t.pole(0,0,.026,.007,.094,white,clay,.093,l===2?16:8)
+  }
+ }
+ const top=p.sub(0,.117,0,1.064)
+ for(let j=0;j<4;j++)for(let i=0;i<3;i++){
+  const cup=top.sub(.234+j*.104,.117-i*.093)
+  rocks(cup,l,.107,.033,.039)
+  if(j>0&&l===2)rocks(cup.sub(0,0,0,.107),l,.081,.034,.039)
+ }
+ for(let j=-1;j<=1;j++){
+  const t=top.sub(-.246+.197*j,.049,0)
+  t.box(0,.016,0,.179,.028,.199,0x48473f,metal)
+  if(l===2)for(let i=0;i<7;i++){
+   t.pipe([i*.019-.064,.034,-.067],[i*.019-.071,.039,.099],.005,i%3?gold:steel,chrome,.008,6)
+  }
+ }
+ for(let j=-2;j<=2;j++){
+  const stem=p.sub(j*.277,-.161,0,1.261)
+  if(j===2)planter(stem,0xbc633e,l,r,1.061,false)
+  else planter(stem,j%2?0x96775b:0x51412a,l,r,.722+(j+2)*.055,true)
+ }
 }
 function rail(f,l){
  const q=f.sub(171.893,69.549,-pi/2)

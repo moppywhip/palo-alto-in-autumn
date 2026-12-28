@@ -6,7 +6,7 @@ import {pic,textFit,sign} from './atlas.js'
 import {wildseed,entryFrame,louvers} from './wildPlan.js'
 
 const white=0xf8f3e6,snow=0xfffbf4,teal=0x07655f,brass=0xac804f
-const plank=M.PLANK,metal=M.METAL,iron=0x262525
+const plank=M.PLANK,paint=M.MATTE,metal=M.METAL,iron=0x262525
 const logotype=()=>pic('wildseed • transom',592,74,(g,w,h)=>{
  g.fillStyle='#faf3e8';g.fillRect(0,0,w,h)
  g.lineWidth=1.84;g.strokeStyle='#b98958';g.strokeRect(2,2,w-4,h-4)
@@ -25,8 +25,29 @@ const logotype=()=>pic('wildseed • transom',592,74,(g,w,h)=>{
   }
   g.restore()
  }
- g.fillStyle='#b99569';g.fillRect(w*.5-155,12,1.7,47)
- textFit(g,'wildseed',w*.5,h*.492,319,44,'Sans',314,'#a57540',6.85)
+ // Fine ochre strokes. The three ascenders meet the top border.
+ g.strokeStyle='#bf8553';g.lineWidth=3.68
+ function stroke(points){
+  g.beginPath();g.moveTo(points[0],points[1])
+  for(let j=2;j<points.length;j+=2)g.lineTo(points[j],points[j+1])
+  g.stroke()
+ }
+ function ring(x,d=false){
+  g.beginPath();g.arc(x,48,14.3,d?.13*pi:0,2*pi);g.stroke()
+ }
+ stroke([133,33,145,62,157,34,169,62,181,33])
+ stroke([194,33,194,63])
+ g.fillStyle=g.strokeStyle;g.beginPath();g.arc(194,23,2.59,0,pi*2);g.fill()
+ stroke([212,3,212,62,226,62])
+ for(const x of [246,411]){
+  ring(x);stroke([x+14,3,x+14,63])
+ }
+ g.beginPath()
+ g.moveTo(297,38);g.bezierCurveTo(295,30,275,32,275,41)
+ g.bezierCurveTo(275,50,297,45,297,55);g.bezierCurveTo(297,65,277,65,273,57)
+ g.stroke()
+ ring(325,true);stroke([311,48,339,48])
+ ring(368,true);stroke([354,48,382,48])
 })
 const bill=()=>pic('wildseed • reception',181,246,(g,w,h)=>{
  g.fillStyle='#f8f5ed';g.fillRect(0,0,w,h)
@@ -43,7 +64,7 @@ const bill=()=>pic('wildseed • reception',181,246,(g,w,h)=>{
  }
 })
 function slab(f,u,b,h,w,d,z,c,l){
- f.box(u,(b+h)/2,z,w,h-b,d,c,plank)
+ f.box(u,(b+h)/2,z,w,h-b,d,c,c===teal?paint:plank)
  if(!l)return
  for(const s of [-1,1]){
   const q=f.sub(u,z,s<0?pi:0),t=d*.5+.017
@@ -59,18 +80,18 @@ function doors(f,l){
  const R=wildseed.opening/2,h=2.348
  const q=f.sub(0,-wildseed.recess)
  q.box(0,.012,0,1.989,.026,.279,0xb4996b,M.STONE)
- q.box(0,h+.052,-.01,1.915,.114,.161,teal,plank)
+ q.box(0,h+.052,-.01,1.915,.114,.161,teal,paint)
  for(const side of [-1,1]){
   const pivot=q.sub(side*R,0),leaf=pivot.sub(-side*R*.5,0)
-  q.box(side*(R+.048),h*.5,-.007,.104,h+.014,.19,teal,plank)
+  q.box(side*(R+.048),h*.5,-.007,.104,h+.014,.19,teal,paint)
   const first=f.b.vi
-  glass(leaf,0,R-.161,.643,h-.122,0,.219)
+  glass(leaf,0,R-.161,.643,h-.122,0,.452)
   for(const s of [-1,1]){
-   leaf.box(s*(R*.5-.052),1.177,0,.092,2.312,.085,teal,plank)
+   leaf.box(s*(R*.5-.052),1.177,0,.092,2.312,.085,teal,paint)
    if(l===2)leaf.box(s*(R*.5-.101),1.44,.023,.013,1.624,.041,0x558978,plank)
   }
   slab(leaf,0,.028,.648,R-.049,.053,0,teal,l)
-  leaf.box(0,h-.078,.001,R-.068,.124,.105,teal,plank)
+  leaf.box(0,h-.078,.001,R-.068,.124,.105,teal,paint)
   if(l){
    const x=-side*(R*.5-.071)
    for(const y of [.197,1.26,2.114])leaf.pole(side*(R*.5-.029),.048,y,.087,.017,brass,metal,.017,6)
@@ -82,10 +103,9 @@ function doors(f,l){
    leaf.box(.145*side,h-.157,-.096,.369,.094,.084,0xad9671,metal)
    leaf.pipe([.291*side,h-.107,-.107],[.13*side,h+.061,-.162],.012,0xa49d86,metal)
    if(side<0){
-    leaf.box(0,1.823,-.017,.561,.324,.012,0xf5f2e7,M.FABRIC)
-    leaf.pole(0,.003,1.654,.336,.006,0xb3b3af,metal)
-    leaf.front(0,1.869,.023,.179,.026,teal)
-    for(let i=0;i<4;i++)leaf.front(0,1.816-i*.028,.026,.298+.058*cos(i),.011,0x969079)
+    leaf.box(0,1.905,-.028,.72,.526,.012,0xf5f2e7,M.FABRIC)
+    leaf.pipe([-.362,2.163,-.062],[.362,2.163,-.062],.021,white,M.FABRIC)
+    leaf.box(0,1.647,-.029,.731,.015,.027,0xc9c2ac,metal)
    }
   }
   for(let j=first;j<f.b.vi;j++){
@@ -98,30 +118,43 @@ function porch(f,l){
  const q=entryFrame(f.b)
  doors(q,l)
  for(let s of [-1,1]){
-  const w=s===1?.614:.822,x=s*(1.016+w*.5)
+  const w=s===1?.891:.822,x=s*(1.016+w*.5)
   slab(q,x,.002,.643,w,.108,-.12,teal,l)
-  glass(q,x,w,.643,2.204,-.141,.157)
-  q.box(x,2.287,-.119,w+.065,.193,.142,teal,plank)
-  q.box(s*(1.021+w),1.177,-.117,.087,2.357,.177,teal,plank)
+  glass(q,x,w,.643,2.204,-.141,.704)
+  q.box(x,2.287,-.119,w+.065,.193,.142,teal,paint)
+  q.box(s*(1.021+w),1.177,-.117,.087,2.357,.177,teal,paint)
  }
  const top=0x146f66
- q.box(-.061,2.424,-.114,3.826,.088,.165,top,plank)
- q.box(-.139,2.66,-.091,4.362,.451,.234,white,plank)
- q.box(-1.986,1.25,-.084,.201,2.497,.226,snow,plank)
- q.box(1.842,1.241,-.069,.309,2.482,.274,snow,plank)
- q.box(2.061,1.248,-.086,.071,2.492,.154,white,plank)
- q.box(1.992,2.27,-.069,.164,.498,.204,white,plank)
- glass(q,2.011,.091,.564,2.118,-.113,.21)
- slab(q,1.984,.003,.585,.195,.108,-.072,snow,l)
+ q.box(.043,2.424,-.114,3.971,.088,.165,top,paint)
+ q.box(.34,2.66,-.091,4.947,.451,.234,white,plank)
+ if(l){
+  // Rolled shade on the fixed panel and a small access decal on the
+  // opposite jamb. Neither one moves with the opening leaves.
+  q.box(-1.427,1.932,-.184,.732,.492,.013,white,M.FABRIC)
+  q.box(-1.427,1.687,-.18,.731,.019,.035,0xb7b19e,metal)
+  q.pipe([-1.791,2.16,-.198],[-1.067,2.16,-.198],.027,white,M.FABRIC)
+  q.front(1.116,1.457,-.126,.114,.127,0xece6cf,M.MATTE)
+  q.disk(1.116,1.458,-.122,.048,.052,0x558e9f,M.MATTE,16)
+  q.disk(1.106,1.488,-.119,.008,.008,snow,M.MATTE,9)
+  q.front(1.107,1.467,-.119,.009,.028,snow,M.MATTE)
+  q.front(1.117,1.452,-.117,.031,.008,snow,M.MATTE)
+ }
+ q.box(-1.992,1.25,-.084,.249,2.497,.226,snow,plank)
+ // One tall, narrow sidelight between the menu and the corner.
+ q.box(2.135,1.231,-.069,.374,2.461,.274,snow,plank)
+ q.box(2.739,1.248,-.082,.145,2.491,.172,white,plank)
+ q.box(2.498,2.291,-.085,.393,.436,.216,white,plank)
+ glass(q,2.495,.344,.571,2.112,-.113,.207)
+ slab(q,2.493,.003,.663,.364,.117,-.108,snow,l)
  const fz=.328
- q.box(-.064,2.686,fz,2.912,.38,.112,brass,metal)
- q.front(-.064,2.686,fz+.06,2.891,.363,snow,M.SIGN,logotype())
- q.box(1.827,1.412,.116,.262,.356,.073,white,plank)
- q.front(1.827,1.418,.157,.228,.309,snow,M.SIGN,bill())
+ q.box(.747,2.671,fz,2.902,.358,.112,brass,metal)
+ q.front(.747,2.671,fz+.06,2.881,.347,snow,M.SIGN,logotype())
+ q.box(2.128,1.322,.103,.293,.441,.078,white,plank)
+ q.front(2.128,1.327,.146,.246,.349,snow,M.SIGN,bill())
  q.box(.014,2.563,-.296,.439,.172,.117,white,metal)
  sign(q.sub(0,0,pi),0,2.559,.358,.299,.137,'EXIT',0x0b864e,'Sans',771,0)
  if(!l)return
- for(const x of [-1.888,1.743]){
+ for(const x of [-1.429,2.326]){
   q.box(x,2.863,.228,.22,.137,.18,iron,metal)
   q.box(x,2.801,.26,.184,.059,.146,0xffeabe,M.GLOW)
   q.box(x,2.739,.367,.113,.041,.081,0x988576,metal)
@@ -179,18 +212,19 @@ export function wildFront(f,l){
  q.box(180.756,2.432,-.321,18.311,.416,.095,snow,plank)
  q.box(180.756,2.192,-.316,18.317,.085,.133,tint(white,.963),plank)
  const z=171.56,Q=f.sub(z,0,pi/2)
- for(let [i,[a,b,n]]of [[65.203,68.231,2],[68.569,72.632,3],[72.984,76.319,3]].entries()){
+ for(let [i,[a,b,n]]of [[65.203,68.231,2],[68.569,72.632,3],[72.984,75.591,3]].entries()){
   panes(Q,a,b,n,2.258,l,i)
   beamEnd(Q,a-.167,2.804,l)
  }
  Q.box(64.82,1.377,-.093,.967,2.756,.197,white,plank)
- Q.box(70.297,2.597,-.151,11.984,.676,.292,white,plank)
- Q.box(70.285,2.365,-.309,11.988,.276,.09,snow,plank)
+ Q.box(69.95,2.597,-.151,11.29,.676,.292,white,plank)
+ Q.box(69.938,2.365,-.309,11.294,.276,.09,snow,plank)
  if(l){
   speaker(q,172.248,.074)
   speaker(q,179.714,.136)
   speaker(Q,70.511,.117)
-  speaker(Q,75.974,.116)
+  speaker(Q,75.314,.116)
+  speaker(Q,80.326,.116)
  }
 }
 

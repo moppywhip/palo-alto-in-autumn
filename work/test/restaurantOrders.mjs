@@ -49,7 +49,7 @@ for(const site of ['local271','wildseed']){
 // levels. Sample a full crossing in 15 mm increments, including both walls.
 for(const [length,route] of [
  [28,d=>[134.43,-4-d]],
- [33,d=>villagePos(163+d,78.409)],
+ [33,d=>villagePos(163+d,78.128)],
  [36,d=>villagePos(175.966,60+d)]
 ]){
  let last=0,peak=0

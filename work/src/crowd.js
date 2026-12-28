@@ -13,6 +13,7 @@ import {galleryPeople} from './nodegallery.js'
 import {guests209} from './steamPlan.js'
 import {guests201} from './university201.js'
 import {curbSeats} from './patios271.js'
+import {windowTables} from './unionSidewalk.js'
 import {unionGuests} from './union271.js'
 import {lunch261,oren} from './university261.js'
 import {shoppers281} from './university281.js'
@@ -265,6 +266,8 @@ export class Crowd{
     dine(q,k[(i*7+2*(s+1)+(d+1)/2)%k.length])
    }
   })
+  this.r=rng(271064)
+  windowTables(null,null,(q,i,s,k)=>{if(k)dine(q,k)})
   this.r=rng(601952)
   customers60(null,(q,x,z,a,p,k)=>{
    const spot=q.sub(x,z,a)

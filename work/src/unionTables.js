@@ -14,7 +14,7 @@ export const tall=.252
 // Bits 1 and 2 face opposite directions on the aisle, 4 and 8 by the wall.
 export const settings=[
  // Window and chalkboard wall
- [-2.674,2.321,0,0,0b1011],[-1.253,2.321,0,1,0],
+ [-2.674,2.546,0,0,0b1011],[-1.253,2.546,0,1,0],
  [-2.597,4.425,0,0,0b1110],[-1.183,4.425,0,0,0b0011],
  [-2.676,6.482,0,0,0b1011],[-1.189,6.482,0,2,0b0001],
  // Across the aisle, in front of the planters

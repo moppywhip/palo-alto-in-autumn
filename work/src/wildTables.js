@@ -111,7 +111,7 @@ export function wildGuests(at){
  })
  const f=stepIn(null)
  // Host, two bartenders and the staff at the pass through to the kitchen.
- at(f,172.914,74.643,2.389,2,44,.986)
+ at(f,173.029,74.153,1.927,2,44,.986)
  at(f,177.867,68.748,1.643,4,47,.991)
  at(f,181.774,68.675,1.173,3,46,.97)
  at(f,184.748,68.318,.947,2,45)

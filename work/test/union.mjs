@@ -5,6 +5,8 @@ import {Walker} from '../src/walker.js'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {union271,unionGuests} from '../src/union271.js'
+import {windowTables} from '../src/unionSidewalk.js'
+import {tour} from './sidewalkTour.mjs'
 import {settings,unionTables,tables,archLine,counter,kitchen,tall,room,stools} from '../src/unionTables.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
@@ -53,6 +55,29 @@ tables(null,null,(p,j,s,d,lift)=>{
  usable++
 })
 assert.equal(usable,7)
+// Keep the sidewalk open to through traffic and to visitors coming off
+// the brick walk. Both sides of the folded glass line have seated guests.
+let fronts=0,chairs=0,terrace=0
+windowTables(null,p=>{
+ assert(g.inside(p.x,p.z))
+ fronts++
+},(p,i,s,k)=>{
+ const guests=world.life.crowd.static.filter(t=>near(t,p))
+ assert.equal(guests.length,k?1:0)
+ assert(g.inside(p.x,p.z))
+ if(k){
+  assert.equal(guests[0].k,k)
+  assert(Math.abs(Math.sin(guests[0].a-p.a)-1)<.001)
+  terrace++
+ }
+ chairs++
+})
+assert.deepEqual([fronts,chairs,terrace],[6,12,4])
+tour(world,{
+ sidewalk:[[131.24,-9.392],[134.911,-9.367],[138.712,-9.354]],
+ toDoor:[[131.742,-9.403],[134.716,-9.409],[134.864,-10.129],[134.904,-12.319],[134.94,-16.322]],
+ fromBryant:[[138.412,-9.342],[134.908,-9.342],[134.916,-10.612],[134.911,-12.626]]
+},{threshold:.74})
 // Walk all the way up the center aisle, out past the podium and
 // through the outward-swinging leaf. The bar rail must stay clear.
 for(let d=-1;d<kitchen-.83;d+=.021){

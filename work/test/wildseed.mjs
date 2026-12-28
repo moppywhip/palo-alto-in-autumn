@@ -24,7 +24,7 @@ assert(room>=0)
 const clear=(x,z,r)=>!g.occupied(x,z,r)&&!g.inside(x,z)
 const near=(a,b,t=.001)=>assert(Math.abs(a-b)<t,[a,b])
 const short=(x,z,q)=>Math.hypot(q.x-x,q.z-z)<.001
-assert(short(...villagePos(168.528,78.421),door))
+assert(short(...villagePos(168.528,78.128),door))
 const seats=wildTables(null),reserved=new Map(seats.map(t=>[t.id,t]))
 assert.deepEqual([...reserved.keys()].sort(),['oak','poppies','shibori','sun','teal'])
 let inside=0,out=0,served=0,customers=0
@@ -107,10 +107,10 @@ const local=(...p)=>villagePos(...p)
 const path=arr=>arr.map(p=>local(...p))
 const end=id=>reserved.get(id).approach
 const walk=tour(world,{
- toBanquette:[...path([[168.528,78.421],[172.101,78.421],[173.123,77.939],[179.374,77.911]]),end('shibori')],
- toWindow:[...path([[172.319,77.932],[174.877,77.897]]),end('poppies')],
+ toBanquette:[...path([[168.528,78.128],[172.101,78.128],[173.123,78.082],[179.374,77.911]]),end('shibori')],
+ toWindow:[...path([[172.319,78.082],[174.877,77.969]]),end('poppies')],
  toLounge:[...path([[182.449,77.81],[188.956,77.829],[188.89,75.559],[188.544,72.364],[188.421,72.181]]),end('teal')],
- toPatio:[...path([[168.528,78.421],[168.897,82.113],[169.298,83.078],[169.361,84.216],[169.644,85.26],[170.742,86.171]]),end('sun')],
+ toPatio:[...path([[168.528,78.128],[168.897,82.113],[169.298,83.078],[169.361,84.216],[169.644,85.26],[170.742,86.171]]),end('sun')],
  toOak:[end('sun'),...path([[173.356,86.16]]),end('oak'),...path([[175.762,86.193],[180.428,86.192]])],
  underSlats:path([[169.531,81.946],[181.656,81.919],[190.384,81.817]]),
  toOtherGuests:path([[169.745,78.861],[169.727,71.717],[169.775,66.346]])
@@ -122,7 +122,7 @@ walker.follow.enabled=true
 walker.go(door)
 for(let i=0;i<618;i++)walker.stepFrame(1/60,0,1,false,1,false)
 const [endX,endZ]=villageLocal(walker.p.x,walker.p.z)
-assert(endX>189&&Math.abs(endZ-78.421)<.14)
+assert(endX>189&&Math.abs(endZ-78.128)<.14)
 
 for(const {id,approach:[x,z]} of seats){
  near(g.floor({x,z}),reserved.get(id).chair.y)

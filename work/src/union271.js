@@ -3,6 +3,7 @@
 // The raised skylights and the service run follow sections of the 3DEP scan.
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
+import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
 import {archLine,counter,kitchen,stools,tall,tables,unoccupied,available,pendants271} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
@@ -15,7 +16,7 @@ import {burger,frenchToast} from './localKitchen.js'
 import {lathe} from './tableware.js'
 
 const X=134.93,Z=-11.43,W=7.62,H=7.935,D=30.464,F=.162
-const enamel=0x537284,teal=0x7ea2a0,slate=0x394e61,turquoise=0xbad2d0
+const enamel=0x537284,teal=0x719d9b,slate=0x394e61,turquoise=0xbad2d0
 const stucco=0xf7f5eb,fawn=0xe6e1d8,oak=0x9e6034,maple=0xba8352,walnut=0x67442d,coffee=0x48372f
 const brass=0xc49e5d,brushed=0x896340,coal=0x27252a,alabaster=0xfff1d8,glow=0xffbc57
 const life=0xbd3c29,ash=0x8f857b,green=0x39503c,source=0xffdda6
@@ -122,12 +123,12 @@ function panel(q,w,l,central=false){
  // A folded leaf, kept entirely behind its own brass pivot.
  q.front(0,1.556,0,w-.086,2.661,0x63ff00,78)
  for(let d of [-1,1]){
-  q.box((w/2-.052)*d,1.487,0,.103,2.926,.073,teal,M.PLANK)
-  q.box(0,d>0?2.907:.11,0,w,.195,.089,teal,M.PLANK)
+  q.box((w/2-.052)*d,1.487,0,.103,2.926,.073,teal,M.MATTE)
+  q.box(0,d>0?2.907:.11,0,w,.195,.089,teal,M.MATTE)
  }
  if(!l)return
  for(let d of [-1,1]){
-  q.box(d*(w/2-.101),1.533,0,.021,2.61,.089,turquoise,M.PLANK)
+  q.box(d*(w/2-.101),1.533,0,.021,2.61,.089,turquoise,M.MATTE)
   for(let y of [.28,1.486,2.675])q.pole(d*w/2,0,y,.113,.016,brushed,M.CHROME)
  }
  if(central){
@@ -145,8 +146,8 @@ function frontage(q,l){
  // the central door. This is the lunch arrangement with the door open.
  for(let d of [-1,1]){
   q.box(d*3.527,1.491,-.346,.612,3.387,.728,stucco,M.STUCCO)
-  q.box(d*3.231,1.483,-.632,.132,3.117,.132,teal,M.PLANK)
-  q.box(d*.629,1.49,-.638,.129,3.04,.196,teal,M.PLANK)
+  q.box(d*3.231,1.483,-.632,.132,3.117,.132,teal,M.MATTE)
+  q.box(d*.629,1.49,-.638,.129,3.04,.196,teal,M.MATTE)
   q.box(d*3.529,1.409,.092,.49,.822,.158,walnut,M.PLANK)
   q.box(d*3.529,1.401,.172,.444,.769,.017,bronze,M.METAL)
   q.front(d*3.529,1.402,.191,.392,.693,paper,M.SIGN,menu())
@@ -156,12 +157,12 @@ function frontage(q,l){
    let x=d*(3.102-.106*j)
    panel(q.sub(x,-.606,pi*.5+(j%2?.053:-.053)),.629,l)
   }
-  q.box(d*1.93,2.94,-.639,2.568,.135,.161,teal,M.PLANK)
+  q.box(d*1.93,2.94,-.639,2.568,.135,.161,teal,M.MATTE)
   q.box(d*1.93,0,-.606,2.568,.017,.124,brushed,M.METAL)
  }
  // The entrance leaf pivots outwards from the recessed glass line.
  panel(q.sub(.587,-.062,pi*.5),1.124,l,true)
- q.box(0,2.941,-.632,1.363,.152,.203,teal,M.PLANK)
+ q.box(0,2.941,-.632,1.363,.152,.203,teal,M.MATTE)
  q.box(0,3.057,.319,6.876,.168,.677,coal,M.FABRIC)
  q.box(0,2.987,.689,6.934,.077,.071,iron,M.METAL)
  if(l){
@@ -171,16 +172,7 @@ function frontage(q,l){
    t.box(0,2.867,.391,.642,.061,.132,bronze,M.METAL)
    t.box(0,2.833,.373,.563,.016,.082,glow,M.GLOW)
   }
-  const blade=q.sub(-3.605,.619)
-  blade.pipe([0,2.979,-.62],[0,2.979,.653],.027,iron,M.METAL)
-  for(let d of [-1,1]){
-   blade.pole(0,d*.362,2.743,.233,.014,iron,M.METAL)
-   let u=blade.sub(.058*d,0,-pi/2*d)
-   u.front(0,2.601,.017,.998,.344,0x634631,M.MAPLE)
-   sign(u,0,2.623,.028,.963,.189,'LOCAL UNION',paper,'Narrow',660,8)
-   sign(u,0,2.486,.028,.275,.074,'2 7 1',alabaster,'Sans',622)
-   u.box(0,2.571,-.043,1.07,.411,.103,walnut,M.PLANK)
-  }
+  bladeSign(q,l)
   sign(q,0,2.942,.038,.366,.1,'271',paper,'Sans',650,9)
  }
 }
@@ -518,6 +510,7 @@ function lane(q,l){
  }
 }
 export function unionWalls(g){
+ windowWalls(g)
  const q=frame(null)
  const limit=kitchen-.409
  g.rect(q,0,-(D+limit)*.5,W,D-limit,.063)
@@ -529,7 +522,7 @@ export function unionWalls(g){
  g.rect(q,-.63,-.639,.146,.215,.054)
  // Podium, cart and freestanding sign. Leave the line of the
  // central aisle clear even with the right door folded back.
- g.rect(q,1.975,-1.793,2.106,.789,.061)
+ g.rect(q,1.975,-1.943,2.106,.684,.053)
  g.rect(q,1.557,-2.704,1.417,1.108,.069)
  g.rect(q,.801,-2.968,.448,.349,.047)
  g.rect(q,2.046,-12.823,2.983,9.362,.047)
@@ -545,6 +538,12 @@ export function union271(b,r,l){
  envelope(b,l)
  blueband(b,f,l)
  frontage(q,l)
+ sidewalkService(b,l,(p,i,d)=>{
+  if(l===2&&i===2)cover(p,d<0?burger:frenchToast,d*.179)
+  else brunch(p,i+3+d,l)
+  spritz(p,.17,-.114,.002,i+d+6)
+  for(let s of [-1,1])p.box(.148*s,.007,.028,.016,.012,.163,silver,M.CHROME)
+ })
  dining(q,l)
  lane(f,l)
 }

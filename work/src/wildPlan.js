@@ -7,9 +7,13 @@ import {twoTops,stools} from './wildTables.js'
 const width=16.24,front=171.56,center=72.42
 export const wildseed={
  name:'WILDSEED',building:4,wall:0,lo:47.11,hi:63.35,
- depth:18.44,offset:6.001,opening:1.875,recess:.133,pieces:[]
+ depth:18.44,offset:5.3,opening:1.875,recess:.133,pieces:[]
 }
+// Leave the white wall and narrow glazed return on the terrace side of
+// the doors. The clear path follows the right leaf past the service station.
 export const doorZ=center+wildseed.offset
+export const pantry={x:173.308,z:76.827,w:1.514,d:.689}
+export const welcome={x:173.286,z:75.288,w:1.526,d:.741}
 export const entryFrame=b=>village(b,arcadeGrade+.012).sub(front,doorZ,pi/2)
 export const louvers=[173.668,177.722,181.776,185.83,189.884]
 export const divider=[173.622,188.205]
@@ -33,8 +37,9 @@ solid('front rail',171.831,69.549,.523,5.503)
 solid('tiger screen',174.681,67.717,.551,2.394)
 solid('far end',189.846,73.097,.341,13.651)
 solid('south windows',180.751,80.147,18.404,.777)
-solid('host',173.455,75.418,.892,2.146)
-solid('host aisle',172.899,74.633,.484,.535)
+solid('host',welcome.x,welcome.z,welcome.d,welcome.w)
+solid('pantry',pantry.x,pantry.z,pantry.d,pantry.w)
+solid('host aisle',173.029,74.153,.492,.529)
 solid('back to back',180.916,boothZ,14.579,1.396)
 solid('head panel',188.148,boothZ,.152,3.627)
 solid('sideboard',189.46,71.336,.71,1.935)
@@ -66,6 +71,7 @@ for(const x of [176.777,179.446,182.113])lamp(x,67.731,1.746,1.968,.376,0xffd5a2
 for(const x of [174.776,177.969,181.164,184.366,187.567])lamp(x,73.152,2.507,2.94,.418,0xffdcba)
 lamp(172.714,70.426,2.359,2.995,.409,0xffebd1)
 lamp(172.929,75.758,2.237,2.434,.415)
+lamp(172.515,77.337,2.396,2.027,.291,0xffd4a4)
 lamp(188.867,78.471,2.43,2.872,.306,0xffefd8)
 lamp(185.643,68.347,2.217,2.419,.369,0xffedcb)
 export const wildLights={

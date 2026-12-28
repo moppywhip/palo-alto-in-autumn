@@ -10,6 +10,8 @@ The [City’s historic building report](https://www.cityofpaloalto.org/files/ass
 
 From University the host podium, menu cart and planted wall are on the right. The framed chalkboards and metal star are on the left. The low tables give way to a refrigerated station with yellow flowers, a dark counter with round stools, and a wood-framed mirror across the aisle. Beyond the high-tops you can see the tiled pass, the arrow over it and the corridor on its left. Look back at the folding doors for a second illuminated arrow and the five tall windows.
 
+The [historic report, figures 4 and 5](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/agendas-minutes/historic-resources-board/2024/hrb-4.11-271-university.pdf#page=23) shows the storefront both closed and open. A sidewalk photograph from April 2023 on [the place listing](https://www.google.com/maps/search/?api=1&query=Local+Union+271+University+Avenue+Palo+Alto+CA) looks along the projecting sign. The model carries the lower-case metal lettering, horizontal joint between two boards and dark mounting arm. Six pale table tops, red and pale blue chairs, a basket of rolled napkins and red pavers frame the approach. These outdoor tables have background guests. Sit at any of the seven marked indoor places for service.
+
 The photographs show several seating arrangements. This model uses the crosswise high-tops, with seven usable seats in the central aisle. Table spacing, chalk lettering, colors, flowers, dish presentation and the partly hidden kitchen are interpretations. The game keeps the corridor and service side of the counter for staff.
 
 * The [food menu](https://www.localunion271.com/palo-alto-local-union-271-food-menu) describes the 271 burger with beef, Gruyère, greens, aioli and bread-and-butter pickles. The game pairs it with crisp potatoes.
@@ -18,6 +20,8 @@ The photographs show several seating arrangements. This model uses the crosswise
 ## Wildseed
 
 The [design studio’s photographs](https://www.thisisroy.com/projects/wildseed), [design coverage](https://rddmag.com/design/3960-a-vegan-restaurant-designed-to-feel-restorative-inside-and-out) and [Palo Alto dining photos](https://www.restaurantji.com/ca/palo-alto/wildseed-/photos/) informed the timber ceiling, plantings, striped upholstery, mural, table settings and pizza stand.
+
+The [entrance and reverse views in the design feature](https://rddmag.com/design/3960-a-vegan-restaurant-designed-to-feel-restorative-inside-and-out) and the front photograph on [the Palo Alto listing](https://www.google.com/maps/search/?api=1&query=Wildseed+855+El+Camino+Real+Palo+Alto+California) show the offset transom, the small glazed return and the service cabinet at the end of the planter. The approach now comes through the right leaf of the teal doors, with the open shelves on your left. The aisle beside the windows and the passage to the bar remain connected. Cabinet widths and aisle clearances are estimates from the photographs.
 
 The [Palo Alto menu](https://www.wildseedsf.com/palo-alto-menus/) was used for both selections. The bao enclose crisp maitake, cucumber and sesame slaw under a folded steamed bun. The Green Forest pizza has an uneven blistered edge around the mushroom and broccolini filling, finished with arugula, lemon and coconut parmesan.
 
