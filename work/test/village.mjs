@@ -37,6 +37,7 @@ for(let v of units)for(let l=0;l<=2;l++){
  // The first quad is the interior floor. It used to flicker against the
  // continuous arcade slab under the windows while panning.
  if(v.scene==='books')assert(b.n[3]===M.FABRIC&&b.v[3]>=512)
+ else if(v.scene==='bath'||v.scene==='kitchen')assert.equal(b.n[3],M.TERRAZZO)
  else assert([M.MAPLE,M.STONE].includes(b.n[3]))
  for(let i=0;i<4;i++)assert(b.v[i*5+1]>arcadeGrade+.01)
  if(['forthcoming','unlisted'].includes(v.scene))assert(b.vi<=20)

@@ -9,11 +9,13 @@ export function tintedPane(f,x,y,z,w,h,coating=.641){
  f.front(x,y,z,w,h,(Math.round(coating*255)<<16)|0xff00,pane,[-3,0,-3,1])
 }
 function seat(f,x,z,y,l,driver=false){
- f.box(x,y+.442,z,.414,.098,.424,tweed,M.MATTE,31)
+ // The pan ends inside the back. Run the pedestal all the way
+ // from floor to pan, omitting the buried end faces on each joint.
+ f.box(x,y+.442,z,.414,.098,.424,tweed,M.MATTE,29)
  f.box(x,y+.678,z-.214,.44,.666,.106,shell,M.MATTE)
  if(!l)return
- f.box(x,y+.174,z-.139,.065,.344,.102,grey,M.METAL)
- f.box(x,y+.703,z-.143,.394,.444,.059,driver?ink:0x743b40,M.MATTE,61)
+ f.box(x,y+.205,z-.139,.065,.41,.102,grey,M.METAL,15)
+ f.box(x,y+.703,z-.143,.394,.444,.059,driver?ink:0x743b40,M.MATTE,29)
  if(l===2&&!driver){
   f.box(x,y+1.029,z-.204,.308,.056,.07,rubber,M.METAL,31)
   f.front(x,y+1.023,z-.164,.218,.019,pin,M.METAL)
@@ -57,7 +59,7 @@ export function shuttleCabin(f,l,o){
   f.box(s*.684,2.521,-.26,.111,.058,8.377,0xf5e5bf,M.GLOW)
   f.pipe([s*.445,2.325,-4.897],[s*.445,2.325,3.756],.024,pin,M.METAL,.024,6)
   for(let z of [-4.51,-2.234,-.71,1.32,3.318]){
-   if(l)f.pole(s*.445,z,z< -2?.837:.349,z< -2?1.698:2.175,.023,pin,M.METAL,.024,6)
+   if(l)f.pole(s*.445,z,z< -2?.837:.339,z< -2?1.721:2.22,.023,pin,M.METAL,.024,8,false)
   }
   if(l)for(let z of [-4.36,-3.55,-2.741])for(let x of [.573,1.019])seat(f,s*x,z,.847,l)
   for(let z of [-.354,.453,1.256,2.096]){
@@ -67,7 +69,7 @@ export function shuttleCabin(f,l,o){
   if(l)seat(f,s*.927,3.13,1.127,l)
   if(l>1){
    for(let z of [-1.713,-.996,.018,.891,1.802,2.491]){
-    f.pole(s*.44,z,2.132,.189,.011,rubber,M.METAL,.012,5)
+    f.pole(s*.445,z,2.132,.193,.011,rubber,M.METAL,.012,6,false)
     f.box(s*.44,2.124,z,.036,.042,.125,pin,M.METAL)
    }
   }

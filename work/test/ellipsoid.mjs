@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {Frame,Batch,unit} from '../src/mesh.js'
+import {Frame,Batch,unit,sub} from '../src/mesh.js'
 let checked=0
 for(let [rx,ry,rz] of [[.192,.105,.018],[.034,.014,.19],[.34,.52,.38],[1,1,1]]){
  for(let t of [0,.615,Math.PI/2,Math.PI,3.562,5.685]){
@@ -21,4 +21,23 @@ for(let [rx,ry,rz] of [[.192,.105,.018],[.034,.014,.19],[.34,.52,.38],[1,1,1]]){
  }
 }
 console.log(checked,'ellipsoid positions and gradient normals')
+
+// The pole rows are texture seams. Keep the vertex normals for each
+// meridian, but emit just one triangle per meridian on each end cap.
+for(let n of [4,5,9,13,26]){
+ const b=new Batch(), f=new Frame(b,39,174,.721,1.66)
+ f.ball(0,0,0,.13,0x311414,0,.32,.24,n)
+ assert.equal(b.ii,6*n*(Math.max(4,Math.round(n*.58))-1))
+ const point=i=>Array.from(b.v.subarray(b.i[i]*5,b.i[i]*5+3))
+ let flags=0
+ for(let i=0;i<b.ii;i+=3){
+  const [p,q,r]=[point(i),point(i+1),point(i+2)]
+  const [a,c,d]=sub(q,p),[e,g,h]=sub(r,p)
+  const A=c*h-d*g,B=d*e-a*h,C=a*g-c*e
+  assert(Math.hypot(A,B,C)>.000001)
+  let dot=A*(p[0]-39)+B*(p[1]-1.66)+C*(p[2]-174)
+  flags|=dot>0?1:2
+ }
+ assert.equal(flags,1)
+}
 

@@ -118,7 +118,12 @@ export class Batch{
     const lon=i*TAU/N,X=r*cos(lon),Z=r*sin(lon)
     const n=unit(u*X*ix-v*Z*iz,Y*iy,v*X*ix+u*Z*iz)
     let k=this.vert([p[0]+u*X*xr-v*Z*zr,p[1]+Y*yr,p[2]+v*X*xr+u*Z*zr],n,c,m,i/N,y/V,o)
-    if(y&&i){this.idx(k-N-2,k-1,k);this.idx(k-N-2,k,k-N-1)}
+    // Each strip at a pole is a fan. The other half of each quad
+    // collapses to a line at the pole, including on small facial details.
+    if(y&&i){
+     if(y<V)this.idx(k-N-2,k-1,k)
+     if(y>1)this.idx(k-N-2,k,k-N-1)
+    }
    }
   }
  }
