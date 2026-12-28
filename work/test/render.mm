@@ -61,7 +61,8 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-view")||!strcmp(opt,"-tunnel")){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
-   }else if(!strcmp(opt,"-walk")){city.guide(8);pace=1;}
+   }else if(!strcmp(opt,"-sit")){if(!city.sit())throw std::runtime_error("No screening here");r.invalidate();}
+   else if(!strcmp(opt,"-walk")){city.guide(8);pace=1;}
    else if(!strcmp(opt,"-move"))pace=2;
    else if(!strcmp(opt,"-stop")){pace=0;city.stop();}
    else if(!strcmp(opt,"-steady"))r.jitter=false;

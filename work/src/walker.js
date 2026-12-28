@@ -1,5 +1,6 @@
 // Player motor shared by the Metal game and the portable edition.
 import {targets} from './directory.js'
+import {auditorium,filmSeat} from './aquariusPlan.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
@@ -20,7 +21,7 @@ export class Walker{
   this.dx=0;this.dz=0;this.speed=0
  }
  stop(){
-  this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
+  this.seat=null;this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
  }
  go(idx){
   const goal=typeof idx==='number'?targets[idx]:idx
@@ -34,6 +35,7 @@ export class Walker{
   this.follow?.reset()
  }
  guide(idx=places.indexOf(paly)){
+  this.seat=null
   const goal=targets[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
    this.trail.active=false;this.guiding=false
@@ -49,7 +51,24 @@ export class Walker{
   this.resetSpeed()
   return 1
  }
+ get auditorium(){return auditorium(this.p.x,this.p.z)}
+ sit(){
+  if(this.seat){this.seat=null;return false}
+  const seat=filmSeat(this.p.x,this.p.z)
+  if(!seat)return false
+  // The walker stays in the aisle. No ghost route across solid chair
+  // backs, even if the player opens the map or starts walking mid-film.
+  this.stop();this.seat=seat;this.endLook=0;this.velocity=0
+  this.follow.reset()
+  return true
+ }
  aim(da,db){
+  if(this.seat){
+   let v=this.seat
+   v.a=v.center+clamp(delta(v.a-v.center+da),-1.12,1.12)
+   v.b=clamp(v.b+db,-1.08,1.34)
+   return
+  }
   const p=this.p
   if(da||db){
    p.a=delta(p.a+da);p.b=clamp(p.b+db,-1.472,1.472)
@@ -61,6 +80,13 @@ export class Walker{
   this.t+=dt
   const oldX=p.x,oldZ=p.z
   this.arrival=null;this.footfall=false;this.notice=''
+  if(x||z)this.seat=null
+  if(this.seat){
+   this.follow.solve(dt,false)
+   Object.assign(this.follow.camera,this.seat)
+   if(photo)this.follow.camera.fov=p.fov
+   return
+  }
   if((x||z)&&this.trail)this.stop()
   this.lookWait-=dt
   const lerp=(host,target,speed)=>approach(host,target,speed,dt)

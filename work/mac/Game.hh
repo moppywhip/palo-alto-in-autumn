@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -192,6 +192,7 @@ struct Game {
     else if(menu())panel(P::street);
     else if(locked||lockRequested)lockRequested=false;
     else if(camera)cameraMode(false);
+    else if(city.seated){city.sit();renderer.history=false;}
     else if(hide)hide=false;
     else panel(P::guide);
     break;
@@ -200,8 +201,17 @@ struct Game {
    case A::options:panel(page==P::guide||page==P::about?P::street:P::guide);break;
    case A::credits:panel(P::about);break;
    case A::guide:walk(city.goal>=0?city.goal:8);break;
+   case A::seat:
+    if(!menu()&&city.auditorium){
+     bike=false;
+     if(camera)cameraMode(false);
+     releaseKeys();renderer.history=false;
+     if(city.sit())notice(@"Q or walk to stand up",2.38);
+     else toastUntil=0;
+    }
+    break;
    case A::cancel:city.stop();notice(@"Free walk");break;
-   case A::bike:bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
+   case A::bike:if(city.seated)city.sit();bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
    case A::zoomIn:case A::zoomOut:
     if(page==P::map){zoom(key==A::zoomIn?1.42f:1/1.42f);break;}
     if(menu())break;
@@ -209,7 +219,7 @@ struct Game {
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
    case A::perspective:
     if(!menu()){
-     if(camera)cameraMode(false);else third=!third;
+     if(city.seated)city.sit();else if(camera)cameraMode(false);else third=!third;
      renderer.history=false;
      notice(third?@"Third person":@"First person",1.376);
      save();
@@ -293,7 +303,7 @@ struct Game {
   };
   one(controller.buttonMenu.isPressed,Action::map);
   one(controller.buttonB.isPressed,Action::back);
-  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:Action::guide);
+  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:city.auditorium?Action::seat:Action::guide);
   one(controller.buttonX.isPressed,page==Page::map?Action::route:Action::bike);
   one(controller.buttonY.isPressed,Action::camera);
   one(controller.rightThumbstickButton.isPressed,Action::perspective);
@@ -320,7 +330,11 @@ struct Game {
   auto& p=city.p;
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;
+  bool sitting=city.seated;
+  int room=city.auditorium;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
+  if(room!=city.auditorium)refresh=true;
+  if(sitting!=city.seated){refresh=true;renderer.history=false;toastUntil=0;}
   if(city.arrival>=0)notice([@"Arrived at " stringByAppendingString:city.targets[city.arrival][@"name"]],4.4);
   if(city.notice.length)notice(city.notice);
   if(oldsubject!=city.subject||oldgoal!=city.goal||![where isEqualToString:city.where])refresh=true;

@@ -121,3 +121,42 @@ for(let [x,z]of [[-39.417,-83.35],[-27.695,-86.078],[-36.241,-73.173],[-38.56,-7
  assert(auto.trail.finished)
 }
 console.log({triangles,seats,watching,count,clear})
+
+// Test both perspectives and all candidate seats, from the back row to
+// the apron. A route or a jump must never leave the lens inside a chair.
+const visitor=new Walker(w)
+const openSeats=new Set()
+screenings(null,null,(q,s,i,j,c)=>{
+ if(c!=='m')openSeats.add([s,i,j].join('/'))
+})
+for(let side of [-1,1])for(let enabled of [false,true]){
+ visitor.follow.enabled=enabled
+ for(let depth=8;depth<=30;depth+=.5){
+  visitor.go({x:aq.x-depth,z:aq.z-side*6.26,a:Math.PI,b:0})
+  const {x,z}=visitor.p
+  assert.equal(visitor.auditorium,side)
+  assert(visitor.sit())
+  visitor.stepFrame(1/60,0,0,false)
+  const {camera:v}=visitor.follow
+  assert(!visitor.follow.active)
+  assert(openSeats.has([side,v.row,v.col].join('/')))
+  assert(v.fov>=28&&v.fov<=61)
+  assert(abs(v.y-cinemaHeight(v.x,v.z)-1.218)<.002)
+  const projection=v.z+sin(v.a)*(aq.x-aq.screen-v.x)/cos(v.a)
+  assert(abs(projection-aq.z+side*aq.centre)<.01)
+  visitor.aim(3.3,-1.4)
+  assert.equal(visitor.p.a,Math.PI)
+  visitor.stepFrame(1/60,0,0,false)
+  visitor.sit()
+  visitor.stepFrame(1/60,0,0,false)
+  assert.equal(visitor.follow.active,enabled)
+  assert.equal(visitor.p.x,x)
+  assert.equal(visitor.p.z,z)
+  visitor.sit()
+  visitor.stepFrame(.02,0,1,false)
+  assert(!visitor.seat)
+ }
+ visitor.sit()
+ visitor.go(0)
+ assert(!visitor.seat&&!visitor.sit())
+}

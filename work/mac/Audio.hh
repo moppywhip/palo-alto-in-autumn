@@ -112,7 +112,9 @@ struct Audio {
   float center=sat(1-fabsf(z)/119)*sat((x+161)/70)*sat((615-x)/70);
   float heavy=sat(1-std::min(fabsf(x+173),fabsf(z-1010-.64f*x))/44);
   float d=std::min(hypotf(x-14.2f,z-16.71f),hypotf(x-435.1f,z-25.43f)*1.28f);
-  auto set=[&](AVAudioPlayer *a,float v){[a setVolume:volume*(menu?.41f:1)*v fadeDuration:.186];};
+  // The two screens share a lobby but are set well back from Emerson.
+  float spill=city.auditorium?(city.seated?.043f:.165f):1;
+  auto set=[&](AVAudioPlayer *a,float v){[a setVolume:volume*spill*(menu?.41f:1)*v fadeDuration:.186];};
   if(z< -456){
    // Open creek bed. Only the bridge itself cuts the high frequencies.
    float bank=sat((.81f-p.y)*.25f);

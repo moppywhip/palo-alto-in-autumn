@@ -139,7 +139,7 @@ struct Hud {
  }
  void eyebrow(NSString* s,Rect r,C c,int alignment=-1){label(s.uppercaseString,r,bold(10.5),c,alignment,1.68);}
  void walkHud(){
-  if(game.hide)return;
+  if(game.hide||city.seated)return;
   double pad=w>1000?30:21,head=pad+19;
   bool full=w>1000;
   gradient(box(0,0,w,154),ink(0x0e130d,.554),ink(0x0c0f0e,0));
@@ -174,7 +174,8 @@ struct Hud {
   }else roundButton(X,head,lamp,A::light,@"Change the light   T");
   double y=h-pad-21;
   bool trail=city.goal>=0;
-  NSString* msg=@"Walk to Paly";
+  bool movie=city.auditorium&&!trail;
+  NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):@"Walk to Paly";
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];
    msg=city.guiding?[NSString stringWithFormat:@"%@    %@",destination,meters(city.left)]:[NSString stringWithFormat:@"Resume to %@",destination];
@@ -183,10 +184,10 @@ struct Hud {
   double ww=length(msg,f)+91+(trail?29:0);
   Rect guide=box(pad,y-21.5,ww,43);
   glass(guide,22,true,over(guide));
-  hit(guide,A::guide,0,city.guiding?@"Pause the walk":@"Follow the walking route");
-  icon(trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
+  hit(guide,movie?A::seat:A::guide,0,movie?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
+  icon(movie?@"film":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
   label(msg,box(pad+42,y-17,ww-46,34),f,dark,-1);
-  key(@"G",nx(guide)-(trail?55:26),y,true);
+  key(movie?@"Q":@"G",nx(guide)-(trail?55:26),y,true);
   if(trail){
    auto x=nx(guide)-21;
    line(pt(x-14,y-11),pt(x-14,y+11),ink(0x332810,.143));
@@ -640,7 +641,7 @@ struct Hud {
    if(game.camera)cameraHud();else walkHud();
    if(!game.hide&&now<game.toastUntil&&game.toastText.length){
     double width=length(game.toastText,bold(13.2))+38;
-    Rect b=box(mx(screen)-width*.5,game.camera?92:101,width,37.5);
+    Rect b=box(mx(screen)-width*.5,city.seated?h-73:game.camera?92:101,width,37.5);
     glass(b,19);label(game.toastText,b,bold(13.2),cream);
    }
    if(game.diagnostics&&!game.hide){

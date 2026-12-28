@@ -133,8 +133,9 @@ struct City{
  dispatch_queue_t worker;
  bool threaded=false;
  Player p,observer;
- bool third=false;
- const Player& lens()const{return third?observer:p;}
+ bool third=false,seated=false;
+ int auditorium=0;
+ const Player& lens()const{return (third||seated)?observer:p;}
  NSString *where=@"University Avenue",*district=@"Downtown Palo Alto",*notice=@"";
  int terrain=0,subject=-1,goal=-1,arrival=-1;
  bool guiding=false,foot=false,lower=false;
@@ -452,15 +453,19 @@ struct City{
   route=parseJSON([[game invokeMethod:@"route" withArguments:@[]] toString]);
   tick(.001);return code;
  }
+ bool sit(){
+  bool result=[[game invokeMethod:@"sit" withArguments:@[]] toBool];tick(.001);
+  return result;
+ }
  void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001);}
  void tick(float dt,float x=0,float z=0,float da=0,float db=0,int flags=0,int pace=1){
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
-  if(a.count<26)throw std::runtime_error("Character simulation failed.");
+  if(a.count<28)throw std::runtime_error("Character simulation failed.");
   p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
   p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
-  third=a.count>=26&&[a[25] boolValue];
-  if(third){
+  third=[a[25] boolValue];auditorium=[a[26] intValue];seated=[a[27] boolValue];
+  if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];
   }

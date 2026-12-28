@@ -120,3 +120,34 @@ export function cinemaWalls(g,r){
  })
  moviegoers((f,x,z,a,p)=>{if(p)g.post(f,x,z,.211)})
 }
+
+// Choose from the same unoccupied cushions that generated the chairs.
+// Start in the front half, where neither film is lost in the room. A
+// patron immediately ahead also rules a seat out for the viewing camera.
+export function auditorium(x,z){
+ if(!inAquarius(x,z)||aq.x-x<aq.cross+.18||abs(z-aq.z)<aq.divider)return 0
+ return z<aq.z?1:-1
+}
+export function filmSeat(x,z){
+ const side=auditorium(x,z)
+ if(!side)return null
+ const h=side<0?0:1
+ let lens=null,best=Infinity
+ screenings(null,null,(q,s,i,j,c,d)=>{
+  if(s!==side||c==='m'||audience[h][i+1]?.[j]==='m')return
+  const offset=aq.centre-cushions(s,j)
+  const distance=aq.screen-d
+  if(abs(offset)>.91||distance<4||distance>9.5)return
+  const cost=abs(x-q.x)+1.45*abs(offset)+.17*abs(distance-7)
+  if(cost>=best)return
+  best=cost
+  const [X,Y,Z]=q.p(0,1.218,-.036)
+  // A little air above the matte and the backs of the row ahead below.
+  const a=Math.atan2(aq.z-side*aq.centre-Z,aq.x-aq.screen-X)
+  const r=Math.hypot(aq.x-aq.screen-X,aq.z-side*aq.centre-Z)
+  const b=Math.atan2(2.621-Y,r)
+  const fov=2*Math.atan2(2.54,r)*180/pi
+  lens={x:X,y:Y,z:Z,a,b,fov,center:a,screen:side,row:i,col:j}
+ })
+ return lens
+}
