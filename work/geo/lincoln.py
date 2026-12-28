@@ -15,9 +15,32 @@ from shapely.geometry import Polygon
 from roofmodel import assembly,top
 
 models={}
+# Report a separate fit for the visible envelope where components overlap.
+# An isolated lower slope can otherwise be compared with returns from an
+# overlying dormer or the adjoining main roof.
+sections={}
+def combined(name,*parts):
+    if not Path('build/lincoln.npy').exists():
+        return
+    faces=[sections[part] for part in parts]
+    ring=sh.union_all([e for e,_ in faces])
+    pts=np.load('build/lincoln.npy',mmap_mode='r')
+    x,z,X,Z=ring.bounds
+    pts=pts[(pts[:,0]>x)&(pts[:,0]<X)&(pts[:,1]>z)&(pts[:,1]<Z)
+            &(pts[:,2]>2.1)&(pts[:,3]==6)].astype(float)
+    pts=pts[sh.contains_xy(ring,pts[:,0],pts[:,1])]
+    if not len(pts):
+        return
+    y=np.maximum.reduce([np.where(sh.contains_xy(e,pts[:,0],pts[:,1]),top(w,pts),-np.inf)
+                         for e,w in faces])
+    dif=y-pts[:,2]
+    print(name,'combined',len(pts),'returns',np.round(np.quantile(abs(dif),[.5,.8,.95]),3),'m')
+    np.save('build/fit'+str(name),np.column_stack([pts,dif]))
+
 def section(number,outline,slopes,base=None,offset=.789):
     def pts(a):return np.array(a).reshape((-1,2))
     eaves=Polygon(pts(outline))
+    sections[number]=(eaves,slopes)
     if base is None:
         hull=eaves.buffer(-offset,join_style=2)
         base=list(hull.exterior.coords)[:-1]
@@ -494,6 +517,160 @@ section(50544,[
  -40.109,798.107,-40.109,803.286,-30.321,803.286,-30.321,798.107],[
  along_x(-37.508,-32.977,800.701,3.652,.388)
  ],offset=.346)
+
+# The upper gable of 1048 faces Ramona. Each side of the through ridge
+# has a pair of intersections, with the back two ridges offset from one
+# another. The shallow roof over the porch carries a low railing.
+def pale(u,v,h):return planefit(66,803,u,v,h)
+section(50572,[
+ 73.271,805.862,73.271,797.594,58.443,797.594,58.443,805.862],[
+ [pale(.011,.96,10.084),pale(.014,-.975,7.561)],
+ [pale(.956,.012,6.83),pale(-.911,.004,9.882)],
+ [planefit(62,802,.944,.008,6.749),planefit(62,802,-.883,.011,9.77),
+  planefit(63,802,0,1.21,7.39)],
+ [planefit(62,802,.94,.018,7.344),planefit(62,802,-.815,.052,7.882),
+  planefit(62,801,0,-1.11,7.29)]
+ ],[72.848,805.479,72.848,797.941,58.883,797.941,58.883,805.479])
+section('1048porch',[
+ 75.402,805.332,75.402,798.049,72.693,798.049,72.693,805.332],[
+ [pale(-.359,.005,6.755),planefit(75.392,798.031,0,.312,3.289),
+  planefit(75.392,805.334,0,-.322,3.332)]
+ ],offset=.275)
+section('1048bay',[
+ 63.209,805.226,63.209,806.168,64.019,806.997,68.197,806.997,
+ 68.944,806.182,68.944,805.226],[
+ [planefit(66,806,.01,-.009,3.957)]
+ ],offset=.292)
+
+# The low eave of the Doric porch across the street is independent
+# of the upper hipped roof.
+def buff(u,v,h):return planefit(108,798,u,v,h)
+section(50609,[
+ 102.463,790.468,102.463,803.252,112.999,803.252,112.999,790.468],[
+ [buff(.581,0,9.032),buff(-.553,.003,8.688),buff(.001,.572,10.227),
+  planefit(108,803.252,0,-.549,5.913)]],
+ [103.144,791.218,103.144,802.607,112.302,802.607,112.302,791.218])
+section('1047porch',[
+ 100.467,793.732,100.467,801.489,103.506,801.489,103.506,793.732],[
+ [buff(.401,-.008,6.018),planefit(101,793.732,.048,.348,3.013),
+  planefit(101,801.489,.033,-.341,3.005)]
+ ],offset=.287)
+section('1047vent',[
+ 103.102,795.761,103.102,798.593,105.824,798.593,105.824,795.761],[
+ [planefit(104,797,.249,.009,7.343),planefit(104,797,.276,.236,7.396),
+  planefit(104,797,.244,-.228,7.448)]
+ ],[103.524,796.187,103.524,798.16,105.329,798.16,105.329,796.187])
+
+# The gambrel on the east side of Ramona and the two superimposed
+# shed dormers. Their eaves and wall lines are independent. The high
+# flat addition leaves both steep gable ends visible from the street.
+def gambrel(u,v,h):return planefit(106,880,u,v,h)
+section(50661,[
+ 99.424,873.556,99.424,886.62,109.635,886.62,109.635,882.33,
+ 113.027,882.33,113.027,878.915,115.231,878.915,115.231,873.714,
+ 109.627,873.714,109.627,873.556],[
+ [gambrel(1.112,.001,10.392),gambrel(.837,-.001,10.022),
+  gambrel(-.781,-.002,7.829),planefit(107.487,881,-1.456,.002,6.667)],
+ [planefit(100.628,880,1.694,.001,4.42),gambrel(.837,-.001,10.022),
+  gambrel(-.781,-.002,7.829),planefit(107.487,881,-1.456,.002,6.667)],
+ [gambrel(.011,.79,10.881),gambrel(0,-.771,5.656),
+  planefit(108,876.686,3.47,0,7.823)],
+ [gambrel(-.237,-.001,7.973),planefit(108.55,881,1.994,0,7.214),
+  planefit(110,877,0,1.723,6.183),planefit(110,882.18,0,-4.193,6.858)],
+ [gambrel(-.247,-.007,7.487),planefit(108.247,883,1.738,0,6.944)]
+ ],[100.018,873.962,100.018,886.119,109.183,886.119,109.183,881.901,
+ 112.601,881.901,112.601,878.526,114.776,878.526,114.776,874.111,
+ 109.21,874.111,109.21,873.962])
+section('1115shed',[
+ 99.851,874.257,99.851,885.899,102.467,885.899,102.467,874.257],[
+ [gambrel(.319,-.002,8.163)]
+ ],[100.573,874.755,100.573,885.388,102.11,885.388,102.11,874.755])
+section('1115attic',[
+ 101.459,875.015,101.459,885.321,109.347,885.321,109.347,875.015],[
+ [gambrel(.014,.001,9.176),planefit(101.602,879,.213,0,8.937),
+  planefit(109.263,879,-.265,0,8.963),planefit(106,885.213,.02,-.24,8.922),
+  planefit(106,875.073,.011,.245,8.963)]
+ ],[102.025,875.469,102.025,884.818,108.923,884.818,108.923,875.469])
+
+# The smaller building on Lane 59 East has an L-shaped ridge.
+section(50659,[
+ 116.084,869.097,116.084,874.517,119.021,874.517,119.021,878.849,
+ 123.781,878.849,123.781,874.483,123.917,874.483,123.917,869.097],[
+ [planefit(120,874,.004,-.558,2.66),planefit(120,874,.004,.57,5.094)],
+ [planefit(120,874,-.571,-.022,4.499),planefit(120,874,.587,-.036,2.867),
+  planefit(121,871.738,0,.94,3.671)]
+ ],[116.489,869.471,116.489,874.102,119.471,874.102,119.471,878.418,
+ 123.34,878.418,123.34,874.142,123.495,874.142,123.495,869.471])
+
+# West side of Ramona. The street gable is unbroken at the end, with
+# two shallow sheds and a taller transverse ridge set further back.
+def charcoal(u,v,h):return planefit(61,875,u,v,h)
+section(50618,[
+ 68.451,881.669,68.451,868.854,52.41,868.854,52.41,879.708,
+ 57.416,879.708,57.416,881.669],[
+ [charcoal(.001,.525,6.309),charcoal(.015,-.516,6.864),
+  charcoal(.809,.013,8.415),planefit(60,881,.558,-.484,3.552)],
+ [planefit(60,881,.219,-.028,3.482),charcoal(.015,-.516,6.864),
+  charcoal(.001,.525,6.309),planefit(60,881,.558,-.03,4.317)],
+ [charcoal(.001,.525,6.309),charcoal(.029,-.467,4.078)],
+ [charcoal(.03,.42,3.526),charcoal(.051,-.456,5.594),
+  planefit(56,878,-.685,.011,4.312)]
+ ],[67.878,881.029,67.878,869.487,53.034,869.487,53.034,879.174,57.867,879.174,57.867,881.029])
+section('1106cross',[
+ 62.624,879.579,62.624,870.827,55.151,870.827,55.151,879.579],[
+ [charcoal(.809,.013,8.415),charcoal(-.743,.004,6.151)]
+ ],[62.227,879.193,62.227,871.264,55.563,871.264,55.563,879.193])
+for signed,label in ((1,'s'),(-1,'n')):
+    far=875.595+signed*2.738
+    lower,upper=sorted((875.599,far))
+    section('1106shed'+label,[66.373,upper,66.373,lower,63.653,lower,63.653,upper],[
+      [planefit(65.125,875.594,.009,-.218*signed,6.616)]
+    ],offset=.259)
+
+# A low four-sided roof. Independent dormers face the street and yard
+# and project towards each of the side yards.
+def ramonaHip(u,v,h):return planefit(63,889,u,v,h)
+section(50670,[
+ 71.382,895.185,71.382,883.353,54.865,883.353,54.865,895.185],[
+ [ramonaHip(.015,.567,7.098),ramonaHip(.013,-.574,7.335),
+  ramonaHip(.571,-.005,8.516),ramonaHip(-.532,.007,8.47)]
+ ],[70.796,894.618,70.796,883.898,55.413,883.898,55.413,894.618])
+section('1112front',[
+ 69.33,891.132,69.33,887.355,65.964,887.355,65.964,891.132],[
+ [planefit(69,889,-.047,.379,6.548),planefit(69,889,-.042,-.471,6.737)]
+ ],offset=.286)
+section('1112rear',[
+ 59.907,891.064,59.907,887.346,55.446,887.346,55.446,891.064],[
+ [planefit(57,889,.049,.518,6.537),planefit(57,889,.056,-.455,6.699),
+  planefit(57,889,.437,.023,6.597)]
+ ],offset=.321)
+section('1112north',[
+ 64.658,888.271,64.658,884.731,61.293,884.731,61.293,888.271],[
+ [planefit(63,886,.492,.076,6.575),planefit(63,886,-.425,.109,6.54)]
+ ],offset=.307)
+section('1112south',[
+ 64.686,893.887,64.686,890.033,61.386,890.033,61.386,893.887],[
+ [planefit(63,892,.462,-.073,6.539),planefit(63,892,-.447,-.092,6.565),
+  planefit(63,892,-.006,-.21,6.224)]
+ ],offset=.329)
+
+# Two narrow service buildings at the back of the lots.
+section(50619,[
+ 43.731,877.746,43.731,883.144,50.446,883.144,50.446,877.746],[
+ [planefit(47,880,.002,-.335,3.323),planefit(47,880,.005,.322,2.949),
+  planefit(47,880,.286,.017,3.405)]
+ ],offset=.339)
+section(50633,[
+ 43.786,894.456,43.786,898.651,53.987,898.651,53.987,894.456],[
+ [planefit(49,897,.02,.41,3.362),planefit(49,897,.013,-.479,2.998)]
+ ],offset=.267)
+
+combined('ramona1048',50572,'1048porch','1048bay')
+combined('ramona1047',50609,'1047porch','1047vent')
+combined('ramona1115',50661,'1115shed','1115attic')
+
+combined('ramona1106',50618,'1106cross','1106sheds','1106shedn')
+combined('ramona1112',50670,'1112front','1112rear','1112north','1112south')
 
 if __name__=='__main__':
     Path('geo/lincoln.js').write_text('// Generated by geo/lincoln.py from selected roof sections.\nexport const lincolnRoofs='+json.dumps(models,separators=(',',':'))+'\n')

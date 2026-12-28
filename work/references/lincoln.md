@@ -93,3 +93,21 @@ No clear recent street photograph was available for either house. The county aer
 At 1080, two roof peaks face Emerson. The lower is over the steps to the north. The higher covers the room towards the open lawn. The two larger planes extend back to the very shallow upper addition. The spacing and outline come from the public 2020 USGS 3DEP scan. The actual trim, window layout, paint colors and planting at this address are uncertain. The detached garage is visible in the later county aerial but has no corresponding building returns in the scan. The height and doors are inferred. Both driveways have sloped curb crossings and the garage entrances are closed.
 
 For the main roofs the median absolute difference between the fitted surfaces and the 2020 returns was 31 mm for 3,928 returns at 1040 and 23 mm for 2,750 at 1080. The 95th percentiles were 443 and 171 mm. Several heights overlap at the upper and lower additions. Those differences compare the models to the same data used to fit them. They do not describe the accuracy of walls, yards or individual details.
+
+## Ramona north and south of Lincoln
+
+The city's [inventory sheets at 1047 and 1048](https://www.cityofpaloalto.org/files/assets/public/v/1/planning-amp-development-services/historic-preservation/historic-inventory/dpr-forms_n-s.pdf#page=60) and the [sheet at 1115](https://www.cityofpaloalto.org/files/assets/public/v/1/planning-amp-development-services/historic-preservation/historic-inventory/dpr-forms_n-s.pdf#page=68) show the roof types and older exterior details. The [Professorville district survey](https://www.cityofpaloalto.org/files/assets/public/v/1/planning-amp-development-services/historic-preservation/professorville-historic-district-nr-nomination.pdf#page=7) describes the recessed doors, bay windows, gables and dormers. Earlier photographs at [1047](https://www.pastheritage.org/inv/invR/Ramona1047.html), [1048](https://www.pastheritage.com/inv/invR/Ramona1048.html) and [1115](https://www.pastheritage.org/inv/invR/Ramona1115.html) help with portions obscured by trees.
+
+Street-level references are Mapillary views by pixelpete. The [front of 1048](https://www.mapillary.com/app/?pKey=7916021998517548&focus=photo), the [opposite porch](https://www.mapillary.com/app/?pKey=1102743717991377&focus=photo) and the [summer fence line](https://www.mapillary.com/app/?pKey=1607505856474709&focus=photo) informed the porch rails, planting, steps, columns and paint colors. The [corner](https://www.mapillary.com/app/?pKey=1288345902316029&focus=photo) shows the projecting street light at the shared utility pole. The model separates the crossarm from the canopy at the next pole.
+
+The [January view of 1115](https://www.mapillary.com/app/?pKey=631090475976268&focus=photo) shows staggered dormers, a yellow door, short brick steps, white trim and an open garden. [Another winter view](https://www.mapillary.com/app/?pKey=950975406966911&focus=photo) and [the summer street](https://www.mapillary.com/app/?pKey=7935622889847926&focus=photo) show the opposite sides of 1106 and 1112. The narrow outbuildings here face into the lots. Lane D ends at Lincoln.
+
+| Ramona Street | 2020 building returns | Median absolute height difference | 80th percentile | 95th percentile |
+|---|---:|---:|---:|---:|
+| 1047 | 1,466 | 25 mm | 86 mm | 2,066 mm |
+| 1048 | 2,401 | 41 mm | 95 mm | 1,007 mm |
+| 1106 | 5,686 | 32 mm | 72 mm | 522 mm |
+| 1112 | 5,008 | 28 mm | 69 mm | 452 mm |
+| 1115 | 3,916 | 33 mm | 126 mm | 2,037 mm |
+
+These are fitting residuals against the same 3DEP samples used to shape each roof. The comparison takes the highest surface over each return in the combined outlines. Lower structures, wall returns and partial overlaps can differ by metres. Window depths, porches, landscaping and rear elevations are visual approximations. The scene ships the authored geometry without any of the street photographs.

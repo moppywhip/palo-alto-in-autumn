@@ -1,4 +1,4 @@
-import {sin,cos,TAU,tint,blend} from './palette.js'
+import {M,sin,cos,TAU,tint,blend} from './palette.js'
 import {unit} from './mesh.js'
 
 // Individual arching strap leaves and dry flower stalks, as seen at the
@@ -52,3 +52,37 @@ export function strapLeaves(f,x,y,z,w,h,c,r){
  }
 }
 
+
+// Blue-green rosettes in exposed soil. The oldest leaves open out almost
+// horizontally, with a lighter rim and a stiff, pointed tip.
+export function agave(f,l,x,y,z,radius,c,r){
+ if(!l)return
+ const n=l===2?31:13
+ const phase=r.b(0,TAU),b=f.b
+ for(let i=0;i<n;i++){
+  const a=(i+r())/n
+  const q=f.sub(x,z,phase+i*2.39996+r.b(-.135,.135),y)
+  const w=radius*r.b(.089,.148)*(1-.25*a)
+  const length=radius*r.b(.831,1.147)*(1-.872*a)
+  const h=radius*r.b(.796,1.089)*(.226+1.013*a)
+  const t=blend(c,0xcd984a,a<.115?.328:.015)
+  const stem=tint(t,r.b(.81,1.084)+.096*a)
+  const shade=tint(stem,.627)
+  const curl=radius*r.b(-.13,.136),rim=blend(stem,0xe6d696,r.b(.296,.494))
+  const base=q.p(0,0,0),knee=q.p(.24*curl,h*.467,length*.37)
+  const crown=q.p(.64*curl,h*.693,length*.729),tip=q.p(curl,h,length)
+  for(let sign of [-1,1]){
+   const u=q.p(.24*curl+sign*w,h*.475+.452*w,length*.35)
+   const v=q.p(.64*curl+sign*w*.787,h*.724+.293*w,length*.71)
+   const half=sign===1?stem:tint(stem,.878)
+   b.tri(base,sign===1?knee:u,sign===1?u:knee,shade,M.MATTE)
+   if(sign===1)b.quad(knee,crown,v,u,half,M.MATTE)
+   else b.quad(knee,u,v,crown,half,M.MATTE)
+   b.tri(tip,sign===1?v:crown,sign===1?crown:v,tint(half,1.086),M.MATTE)
+   if(l<2)continue
+   const edge=q.p(.64*curl+sign*w*.854,h*.724+.317*w,length*.71)
+   b.tri(u,sign===1?v:edge,sign===1?edge:v,rim,M.MATTE)
+   b.tri(tip,sign===1?edge:v,sign===1?v:edge,rim,M.MATTE)
+  }
+ }
+}

@@ -105,6 +105,33 @@ for(let z of [851.072,851.386,851.714])open(92.01,z,126.75,z)
 for(let x of [126.781,127.689,128.589])open(x,843.492,x,867.41)
 assert(g.inside(100.29,862.513))
 assert(g.occupied(93.93,861.023,.11))
+// The shared mast at Lincoln is inside the planting strip. Ramona has
+// uninterrupted walks on both sides and room to reach the three stoops.
+for(let x of [78.3,78.6,78.914]){
+ open(x,773.11,x,790)
+ open(x,868.89,x,907.51)
+}
+for(let x of [91.736,92.051,92.413]){
+ open(x,773.11,x,811.621)
+ open(x,869.01,x,907.51)
+}
+for(let z of [800.62,800.84,801.06])open(78.33,z,76.615,z)
+for(let z of [797.34,797.582,797.814])open(92.183,z,99.1,z)
+for(let z of [879.64,880.044,880.449])open(92.183,z,96.43,z)
+for(let z of [869.51,870.318,871.11])open(92.051,z,115.21,z)
+for(let x of [126.781,127.689,128.589])open(x,867.41,x,895.52)
+assert(g.inside(98.54,880.046))
+assert(g.occupied(93.173,890.123,.124))
+// Check the paths from the west sidewalk and alongside the two
+// service buildings. Lincoln sits between these groups of houses.
+for(let z of [875.186,875.503,875.823])open(78.584,z,70.023,z)
+for(let z of [888.821,889.139,889.448])open(78.584,z,72.959,z)
+for(let z of [895.966,896.55,897.193])open(78.58,z,54.881,z)
+for(let z of [881.665,881.819,882.041])open(77.881,z,50.998,z)
+for(let x of [51.174,51.815,52.371])open(x,881.923,x,877.683)
+for(let [x,z] of [[68.886,875.544],[71.86,889.149],[46.741,880.011],[46.363,896.726]]){
+ assert(g.inside(x,z),'Missing Ramona collision at '+[x,z])
+}
 assert(g.inside(116.523,859.439))
 assert(g.inside(100.63,857.163))
 for(let [run] of postLines)for(let [x,z] of run){

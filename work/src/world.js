@@ -120,7 +120,7 @@ export class World{
    let [x,z,X,Z]=bounds(p)
    insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
   }
-  neighborhoodLines(this.nav,insert)
+  neighborhoodLines(this.nav,insert,this.light)
   insert(129,-6.372,patios271,null,18)
   data.s.forEach((p,i)=>{
    const cuts=this.nav.groundCuts[i]

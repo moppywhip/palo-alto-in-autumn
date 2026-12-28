@@ -56,6 +56,14 @@ function scan(level){
   let b
   try{b=w.emit(cell,level)}finally{cell.list=list}
   const {n,v,i,c}=b
+  // Catch out-of-scale parts before LOD fades turn them into phantom
+  // walls. A face can cover the whole block without any vertices in it.
+  const limit=cell.extra+512
+  for(let a=0;a<b.vi*5;a+=5){
+   if(abs(v[a]-cell.x)<=limit&&abs(v[a+2]-cell.z)<=limit&&abs(v[a+1])<=512)continue
+   const owner=starts.findLast(([begin])=>begin<=a/5)?.[1]
+   throw Error('Invalid world position for '+owner+' in '+cell.k+' at LOD '+level+': '+v.slice(a,a+3))
+  }
   let at=0
   for(let z=0;z+5<b.ii;z+=3){
    const k=i[z],a=k*5,s=k*4

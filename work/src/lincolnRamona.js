@@ -12,14 +12,23 @@ const linen=0xeee9db,putty=0xaea895,pearl=0xdcdcd3,lime=0xc3bfac,bronze=0x675a46
 import {northRamona,lincoln251} from './lincoln251.js'
 import {tuscanHomes,garden1057} from './lincoln1057.js'
 import {copeland,copelandGarden} from './lincoln1103.js'
-export const ramonaHomes={50660:copeland,50617:ramona,...northRamona,...tuscanHomes}
+import {gablePair,gableGardens} from './ramonaGables.js'
+import {gambrelHomes,gambrelYard} from './ramonaGambrel.js'
+import {craftsmanHomes,craftsmanYards} from './ramonaCraftsman.js'
+export const ramonaHomes={...gablePair,...gambrelHomes,...craftsmanHomes,50660:copeland,50617:ramona,...northRamona,...tuscanHomes}
 export function lincolnRamona(data){
+ gableGardens(data)
+ gambrelYard(data)
+ craftsmanYards(data)
  lincoln251(data)
  garden1057(data)
  copelandGarden(data)
  // Separating the conifers from the much smaller street crowns matters
  // here. In the survey the branches are joined high above the sidewalks.
  for(let t of data.t){
+  // The uppermost returns next to 1103 come from the crossarm,
+  // four metres above the ginkgo. Separate the two profiles.
+  if(t[0]===90.3&&t[1]===865)t.splice(3,2,11.526,4.356)
   if(t[0]===80.4&&t[1]===853.9)t.splice(2,7,2,10.226,3.123,.243,1,0,[8,43,-34,77,-17,6,-31])
   if(t[0]===80.4&&t[1]===864)t.splice(2,7,2,13.671,4.24,.47,1,0,[8,28,62,33,-59,43,87])
   if(t[1]===849.7){
@@ -262,4 +271,3 @@ function ramonaGarden(f,l,nav){
   tuft(f,x,.102,r.b(852.533,854.244),.581,.337,r.pick(greens),r)
  }
 }
-
