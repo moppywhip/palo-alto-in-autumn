@@ -1,6 +1,7 @@
 // East side of Webster between the University block and First Methodist.
 // The legacy split down the middle of the brick building is a unit line.
 // Keep both records in the lot index, with one exterior and two addresses.
+import {blockSite,blockHouses,blockWalls} from './websterBlock.js'
 import {Frame} from './mesh.js'
 import {pi} from './palette.js'
 import {surveyAprons} from './surveyAprons.js'
@@ -13,11 +14,12 @@ const front=[697.91,60.061,697.91,62.93,698.57,62.93,698.57,65.921,697.954,65.92
  699.25,66.854,699.25,67.574,698.36,68.119,698.36,70.421,699.25,70.941,699.25,71.57,714.986,71.57,714.986,60.061]
 const garage=rect(718.178,57.493,726.421,63.355)
 const footprints={65422:flat,57877:front,57926:garage}
-export const websterHomes={65422:brickHomes,65423:()=>{},57877:whiteHouse,57926:carriageHouse}
+export const websterHomes={...blockHouses,65422:brickHomes,65423:()=>{},57877:whiteHouse,57926:carriageHouse}
 
 export function websterSite(data){
  if(data.websterHomes||!data.b.some(r=>r[0]===65422))return
  data.websterHomes=true
+ blockSite(data)
  for(const r of data.b){
   if(!websterHomes[r[0]])continue
   if(footprints[r[0]])r[4]=footprints[r[0]].slice()
@@ -38,11 +40,13 @@ export function websterSite(data){
  for(let i=0;i<s.length;i+=3){
   const x=s[i]/8,z=s[i+1]/8
   if(x>691.867&&x<726.382&&z>42.49&&z<72.356)continue
+  if(x>691.865&&x<(z<182.166?725.482:737.566)&&z>151.744&&z<243.143)continue
   s[j++]=s[i];s[j++]=s[i+1];s[j++]=s[i+2]
  }
  s.length=j
 }
 export function websterWalls(g,id){
+ if(blockHouses[id])return blockWalls(g,id)
  const f=new Frame(null)
  if(footprints[id])g.poly(footprints[id])
  if(id===65422){
