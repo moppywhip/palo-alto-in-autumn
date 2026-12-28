@@ -44,7 +44,7 @@ struct Renderer {
  int refreshing=-1,quadrant=0;
  float4x4 pendingLight;
  float3 pendingCenter;
- Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2];
+ Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2],lampHistory[2],lampShade[2];
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
  Buffer inst[3],joints[3],fixtures;
  int width=0,height=0,frames=0,mode=1,quality=2;
@@ -123,6 +123,8 @@ struct Renderer {
    incoming[i]=texture(dev,@"Indirect light",gw,gh);
    localShape[i]=texture(dev,@"Indirect normals",gw,gh);
    filtered[i]=texture(dev,@"Denoised bounce",gw,gh);
+   lampHistory[i]=texture(dev,@"Lamp visibility",gw,gh,MTLPixelFormatR16Float);
+   lampShade[i]=texture(dev,@"Filtered lamp visibility",gw,gh,MTLPixelFormatR16Float);
    taa[i]=texture(dev,@"History",w,h);
    bloom[i]=texture(dev,@"Soft light",(w+3)/4,(h+3)/4);
    if(!shadow[i]){
@@ -476,26 +478,26 @@ struct Renderer {
    textures({depth,shadow[0],shadow[1],airLight});
    dispatch(e,sunlight,(int)airLight.width,(int)airLight.height);
   }
+  moving.bind(e,slot,*rt);
+  [e setBuffer:fixtures offset:0 atIndex:5];
   if(quality>2&&f.field.z>.5f){
    int gw=(int)incoming[frame].width,gh=(int)incoming[frame].height;
-   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,incoming[1-frame],localShape[1-frame],incoming[frame],localShape[frame],motion});
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,incoming[1-frame],localShape[1-frame],incoming[frame],localShape[frame],motion,lampHistory[1-frame],lampHistory[frame]});
    dispatch(e,sampleLight,gw,gh);
    for(int i=0;i<2;i++){
     int axis[2]={1-i,i};
     [e setBytes:axis length:sizeof(axis) atIndex:1];
-    textures({i?filtered[0]:incoming[frame],localShape[frame],filtered[i]});
+    textures({i?filtered[0]:incoming[frame],localShape[frame],filtered[i],i?lampShade[0]:lampHistory[frame],lampShade[i]});
     dispatch(e,filterLight,gw,gh);
    }
    [e setAccelerationStructure:rt->structure atBufferIndex:1];
   }
-  moving.bind(e,slot,*rt);
-  [e setBuffer:fixtures offset:0 atIndex:5];
   Texture localField=art.volume;
   if(f.field.y>.5f){
    textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
   Texture result=taa[frames%2];
   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);

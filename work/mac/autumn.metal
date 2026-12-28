@@ -1294,7 +1294,7 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 #include "Gallery.metal"
 #include "Aquarius.metal"
 #include "Fixtures.metal"
-float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
+float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,float blocked,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
  float3 base=toLinear(pigment);
@@ -1516,11 +1516,13 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    direct*=daylight;
   }
  }
- // Two brass hoops over the long walnut counter. Resolve glints at the
- // actual bulb radius, even where the small flames share a probe cell.
+ // Keep the bounced component in the shadow of a pendant. The broad
+ // ceiling term uses the same fixture field at a lower contrast.
  float3 localReflection=0;
- fixtureLight(p,n,eye,ao,m,ambient,localReflection,fixtures);
- unionWindows(p,n,eye,ao,m,f,ambient,localReflection);
+ float visibility=1.f-.936f*blocked;
+ ambient*=1.f-.384f*blocked;
+ fixtureLight(p,n,eye,ao*visibility,m,ambient,localReflection,fixtures);
+ unionWindows(p,n,eye,ao*(1.f-.235f*blocked),m,f,ambient,localReflection);
  if(m==139||m==141){
   float rim=pow(1.f-saturate(dot(eye,n)),4.f);
   float3 key=normalize(float3(-.22f,.84f,.53f));
@@ -1775,7 +1777,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
   float2 uv=pixelUV(clip);
   shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
  }else shadow=.67f;
- float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),f,scatter,volume,fixtures);
+ float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),0.f,f,scatter,volume,fixtures);
  if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
  return mix(second,back,smoothstep(58.f,96.f,dist));
@@ -1840,7 +1842,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
  texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],
- texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],texture2d<half,access::read> detail [[texture(21)]],uint2 k [[thread_position_in_grid]]){
+ texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],texture2d<half,access::read> detail [[texture(21)]],texture2d<half> lampShade [[texture(22)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -1898,14 +1900,16 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   const bool tuft=m==4&&info.w>4.75f;
   if(tuft)contactTerm=mix(contactTerm,1.f,.48f);
   float4 gi=0;
+  float blocked=0.f;
   // Chrome and tinted automotive glass have no diffuse term in glazing.
   // Spending a second ray on indirect diffuse here has no visible effect.
   const bool mirror=m==19||m==59;
   if(f.film.w>2.5f&&f.field.z>.5f&&!leaf(m)&&!mirror){
    gi=lightAt(uv,z,n,incoming,localShape);
+   if(z<28.f)blocked=float(lampShade.sample(linearClamp,uv).r)*gi.w*(1.f-smoothstep(19.f,28.f,z));
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
-  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,f,scatter,volume,fixtures);
+  shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,blocked,f,scatter,volume,fixtures);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);

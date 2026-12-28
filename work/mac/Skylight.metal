@@ -48,14 +48,76 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  return mix(secondary,sky,smoothstep(23.f,36.f,hit.dist));
 }
 
+
+// Choose a fixture in proportion to its unoccluded contribution. Trace
+// through static furniture and the current, skinned actor poses. A small
+// disk perpendicular to the ray turns a pendant into a finite light source.
+inline float lampWeight(device const uint* lamp,float3 p,float3 n){
+ float4 pt=as_type<float4>(uint4(lamp[0],lamp[1],lamp[2],lamp[3]));
+ float3 v=pt.xyz-p;
+ float r2=dot(v,v),a=saturate(1.f-r2*pt.w);
+ if(a<=0.f)return 0.f;
+ float3 power=as_type<float3>(uint3(lamp[4],lamp[5],lamp[6]));
+ float y=dot(power,float3(.263f,.661f,.076f));
+ float cosine=saturate(dot(n,v)*rsqrt(max(.0001f,r2)));
+ return y*(.17f+.96f*cosine)*a*a/(1.f+.924f*r2);
+}
+inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
+  constant Frame& f,primitive_acceleration_structure bvh,primitive_acceleration_structure live){
+ float edge=0.f;
+ uint2 list=localLamps(p,edge,grid);
+ if(list.y==0||edge<.001f)return 0.f;
+ float total=0.f;
+ for(uint i=list.x;i<list.x+list.y;i++){
+  total+=lampWeight(grid+grid[10]+8*grid[i],p,n);
+ }
+ if(total<.0001f)return 0.f;
+ float t=seed.x*total;
+ device const uint* lamp=nullptr;
+ for(uint i=list.x;i<list.x+list.y;i++){
+  lamp=grid+grid[10]+8*grid[i];
+  t-=lampWeight(lamp,p,n);
+  if(t<0.f)break;
+ }
+ float4 pt=as_type<float4>(uint4(lamp[0],lamp[1],lamp[2],lamp[3]));
+ float3 d=pt.xyz-p;
+ float r=length(d);
+ if(r<.157f)return 0.f;
+ float3 v=d/r;
+ float3 u=normalize(abs(v.y)<.92f?cross(v,float3(0,1,0)):cross(v,float3(1,0,0)));
+ float angle=seed.y*2.f*pi;
+ float radius=clamp(.076f*rsqrt(pt.w),.043f,.52f);
+ float3 offset=(u*cos(angle)+cross(v,u)*sin(angle))*radius*sqrt(seed.z);
+ float3 from=p+n*.013f;
+ d=pt.xyz+offset-from;
+ float len=length(d);
+ if(len<.17f)return 0.f;
+ // Leave the glowing shade and mounting hardware out of the query.
+ float end=len-clamp(radius*.75f,.117f,.25f);
+ if(end<=.031f)return 0.f;
+ ray lightRay(from,d/len,.009f,end);
+ intersector<triangle_data> shadow;
+ shadow.assume_geometry_type(geometry_type::triangle);
+ shadow.accept_any_intersection(true);
+ auto hit=shadow.intersect(lightRay,bvh);
+ if(hit.type!=intersection_type::none)return edge;
+ if(f.field.z>1.5f){
+  auto other=shadow.intersect(lightRay,live);
+  if(other.type!=intersection_type::none)return edge;
+ }
+ return 0.f;
+}
+
 kernel void sampleLight(constant Frame& f [[buffer(0)]],
+ primitive_acceleration_structure live [[buffer(3)]],device const uint* fixtures [[buffer(5)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> normals [[texture(0)]],depth2d<float> depth [[texture(1)]],
  depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
  texture2d_array<half> maps [[texture(4)]],texture2d_array<half> signs [[texture(5)]],
  texture2d<half,access::read> lastLight [[texture(6)]],texture2d<half,access::read> lastShape [[texture(7)]],
  texture2d<half,access::write> incoming [[texture(8)]],texture2d<half,access::write> current [[texture(9)]],
- texture2d<half,access::read> flow [[texture(10)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<half,access::read> flow [[texture(10)]],
+ texture2d<half,access::read> oldShade [[texture(11)]],texture2d<half,access::write> shade [[texture(12)]],uint2 k [[thread_position_in_grid]]){
  uint2 dims=uint2(incoming.get_width(),incoming.get_height());
  float2 center=(float2(k)+.5f)/float2(dims);
  uint2 xy=min(uint2(center*f.viewRect.xy),uint2(f.viewRect.xy)-1);
@@ -65,7 +127,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  float4 shape=float4(normals.read(xy));
  int m=int(shape.w);
  if(z>52.f||d<=.000001f||leaf(m)||m==19||m==59||m==20||m==22||m==42||m==45||m==73){
-  incoming.write(half4(0),k);current.write(half4(0),k);return;
+  incoming.write(half4(0),k);current.write(half4(0),k);shade.write(half4(0),k);return;
  }
  float3 n=normalize(shape.xyz+.000001f);
  float3 un=viewRay(uv,f);
@@ -75,7 +137,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  // R2 frame sequence with a different shift at each ray launch site.
  float2 seed=fract(float2(hash(float2(k)),dither(float2(k)))+f.field.x*float2(.754877666,.569840296));
  float2 prior=pixelUV(last)+float2(flow.read(xy).xy);
- float total=0.f;
+ float total=0.f,prevBlock=0.f;
  float3 prev=0;
  if(f.film.z>.5f&&last.w>.001f&&all(abs(prior-.5f)<.498f)){
   float2 q=prior*float2(dims)-.5f;
@@ -91,10 +153,12 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
    float confidence=saturate(1.f-delta/(.053f+.018f*last.w))*smoothstep(.641f,.961f,dot(n,history.xyz));
    float b=(i?blend.x:1.f-blend.x)*(j?blend.y:1.f-blend.y)*confidence;
    weighted+=radiance.rgb*b;
+   prevBlock+=float(oldShade.read(ij).r)*b;
    weight+=b;
    total+=b*history.w;
   }
   prev=weighted/max(weight,.0001f);
+  prevBlock/=max(weight,.0001f);
   total=min(total/max(.399f,weight),35.f);
  }
  // Shade alternating patches of stable diffuse irradiance. Always launch a
@@ -108,6 +172,16 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
   float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B);
   light=(answer+prev*total)/(total+1.f);
  }
+ // The lamp history can respond sooner than the sky when someone
+ // crosses a pool of light. Reproject with the same surface rejection.
+ float block=0.f;
+ if(z<28.f){
+  float3 rng=float3(fract(hash(float2(k)+17.97f)+f.field.x*.438447187f),seed);
+  float trial=occludedLamp(p,n,rng,fixtures,f,bvh,live);
+  float h=min(total,9.f);
+  block=(trial+prevBlock*h)/(1.f+h);
+ }
+ shade.write(half4(half(block)),k);
  incoming.write(half4(half3(light),half(z)),k);
  current.write(half4(half3(n),half(reuse?total:total+1.f)),k);
 }
@@ -116,11 +190,13 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
 // on the first few frames after a jump than on a resolved, stationary view.
 kernel void filterLight(constant Frame& f [[buffer(0)]],constant int2& axis [[buffer(1)]],
  texture2d<half,access::read> src [[texture(0)]],texture2d<half,access::read> geometry [[texture(1)]],
- texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<half,access::write> out [[texture(2)]],
+ texture2d<half,access::read> shade [[texture(3)]],texture2d<half,access::write> filtered [[texture(4)]],uint2 k [[thread_position_in_grid]]){
  int2 hi=int2(out.get_width()-1,out.get_height()-1);
  float4 at=float4(src.read(k));
  float4 normal=float4(geometry.read(k));
- if(at.w<.001f){out.write(half4(0),k);return;}
+ if(at.w<.001f){out.write(half4(0),k);filtered.write(half4(0),k);return;}
+ float block=float(shade.read(k).r);
  float3 radiance=at.rgb;
  float weight=1.f;
  float denoise=1.f-smoothstep(1.f,23.f,normal.w);
@@ -137,8 +213,10 @@ kernel void filterLight(constant Frame& f [[buffer(0)]],constant int2& axis [[bu
   float reject=abs(dot(normal.xyz,diff))/(.018f+.0021f*at.w)+abs(diff.z)/(.347f+.044f*at.w);
   float amount=exp2(falloff*i*i-reject*2.6f)*smoothstep(.579f,.92f,dot(normal.xyz,n));
   radiance+=other.rgb*amount;
+  block+=float(shade.read(j).r)*amount;
   weight+=amount;
  }
+ filtered.write(half4(half(block/weight)),k);
  out.write(half4(half3(radiance/weight),half(at.w)),k);
 }
 inline float4 lightAt(float2 uv,float z,float3 n,texture2d<half> gi,texture2d<half> normal){
