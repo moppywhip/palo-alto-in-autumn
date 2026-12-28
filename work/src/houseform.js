@@ -101,6 +101,12 @@ export function entry(b,row,o){
  if(d<.731)cover=false
  let ceiling=top+clamp(H-top-.25,2.285,3.008)
  let gable=cover&&(o.type==='queen'||o.type==='tudor'||(!wide&&o.classical)||(o.craft&&r()<.395))
+ // Preserve the exact endpoint when an observed threshold has replaced
+ // the initial estimate used to lay out the walk.
+ if(row[11]?.[6]&&row[11]?.[3]?.[1]?.length){
+  dx=row[11][3][1][0]
+  ;[d,top]=row[11][6]
+ }
  let door=kind!==5&&w>1.676
  return {id,site:row[11],front,f,w,dx,px,cover,width,d,ceiling,top,gable,wide,depth,left,right,drive,ds,door,attached:!!plan}
 }

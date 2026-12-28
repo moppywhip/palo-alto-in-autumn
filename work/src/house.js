@@ -1,3 +1,5 @@
+import {bryantNorth} from './bryantNorth.js'
+import {bryant215} from './bryant215.js'
 import {websterHomes,websterWalls} from './websterHomes.js'
 import {lincolnHomes} from './lincoln.js'
 import {eastHomes} from './eastHomes.js'
@@ -105,6 +107,8 @@ function estimate(b,row,l,o){
 }
 export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(bryantNorth[id])return bryantNorth[id](b,record,level,nav)
+ if(id===57509)return bryant215(b,record,level,nav)
  if(websterHomes[id])return nav?websterWalls(nav,id):websterHomes[id](b,level)
  if(lincolnHomes[id])return lincolnHomes[id](b,record,level,nav)
  if(eastHomes[id])return eastHomes[id](b,record,level,nav)

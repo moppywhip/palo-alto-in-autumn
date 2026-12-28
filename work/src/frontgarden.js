@@ -1,25 +1,56 @@
 // Planting and boundary lines are clipped against setbacks, paths, drives,
 // trees and adjacent buildings in geo/yards.py.
+import {gardenEdges} from '../geo/gardenEdges.js'
 import {connection} from './aprons.js'
 import {unit,up} from './mesh.js'
 import {M,atan2,cos,sin,min,max,round,ceil,hypot,rng,tint} from './palette.js'
 import {bush,tuft,greens,blooms,fence,gardenTree} from './garden.js'
 const redwood=[0x75523c,0x87694b,0x845339,0x775b46,0x926e53,0x66503b,0x907259]
 const foliage=[0x425036,0x365537,0x425532,0x53733e,0x527141,0x3a5638,0x61703f,0x61773c,0x50693c]
-function rail(f,w,h,color,l){
- let n=ceil(w/1.94),dx=w/n
- if(l===2)for(let k=0;k<=n;k++){
-  let x=(k/n-.5)*w
-  f.box(x,h*.5+.182,0,.127,h+.116,.125,color,M.PLANK,31)
-  f.box(x,h+.273,0,.175,.081,.155,tint(color,1.155),M.PLANK,31)
+// Height and the presence of a continuous barrier come from the scan.
+// Thin rails and pickets are modeled on both faces so the garden also
+// reads correctly looking out from the steps.
+function rail(f,w,h,l,o,id){
+ const n=ceil(w/1.97),dx=w/n,slats=o.low||o.type==='new'||o.craft&&id%2
+ const wood=redwood[id%redwood.length],iron=id%3?0x363b39:0x34433d
+ let body=slats?wood:iron,pillar=slats?tint(wood,.84):iron
+ let a=slats?.115:.063,b=slats?.135:.086
+ for(let i=0;i<=n;i++){
+  const x=dx*i-w*.5
+  f.box(x,.149+h*.5,0,a,h+.051,a,pillar,slats?M.PLANK:M.METAL)
+  if(l===2)f.box(x,.201+h,0,b,.054,b,tint(pillar,1.168),slats?M.PLANK:M.METAL)
  }
- f.box(0,.238,0,w,.111,.105,color,M.PLANK,31)
- f.box(0,h+.107,0,w,.112,.14,color,M.PLANK,31)
- f.front(0,h*.5+.176,.012,w,h-.189,tint(color,.921),M.FENCE,[0,0,w/2.32,h/1.161])
- if(l===2&&dx>1.38)for(let j=0;j<n;j++){
-  let q=f.sub((j+.5)*dx-w*.5,.021)
-  for(let s of [-1,1])q.beam([s*(dx*.5-.097),.284,0],[-s*(dx*.5-.097),h+.046,0],.062,.041,color,M.PLANK)
+ if(slats){
+  let boards=max(4,round(h/.149))
+  for(let i=0;i<boards;i++){
+   let y=.169+(h-.052)*(i+.5)/boards
+   f.box(0,y,.029,w,(h-.052)/boards-.025,.052,tint(body,i%2?.917:1.069),M.PLANK)
+  }
+  f.box(0,h+.152,0,w+.03,.051,.135,tint(body,1.16),M.PLANK)
+ }else{
+  for(let y of [.253,h+.084])f.box(0,y,.002,w,.049,.053,body,M.METAL)
+  let pickets=round(dx/(l===2?.133:.202))
+  for(let j=0;j<n;j++)for(let k=1;k<pickets;k++){
+   let x=(j+k/pickets)*dx-w*.5
+   f.box(x,.18+h*.5,0,.023,h-.107,.023,body,M.METAL)
+   if(l===2&&k%2===0)f.pole(x,0,h+.131,.076,.034,body,M.METAL,.006,4,false)
+  }
  }
+}
+
+export function frontEdge(id,index,edge){
+ if(!edge[0])return [0,0]
+ const record=gardenEdges[id]?.[index]
+ if(record===0)return [0,0]
+ if(record>0)return [Math.floor(record/1000),record%1000*.01]
+ return [edge[0],null]
+}
+function lowCoping(f,w,h,o,l){
+ const brick=o.classical||o.craft,c=brick?0x965949:o.mission?o.color:0x998d7c
+ f.box(0,.085+h*.5,0,w,h,.206,c,brick?M.BRICK:M.STONE)
+ f.box(0,.112+h,0,w+.066,.077,.279,brick?tint(c,1.291):0xc2b699,brick?M.BRICK:M.STONE)
+ if(l===2)for(let j=1,n=ceil(w/1.152);j<n;j++)
+  f.box((j/n-.5)*w,.148+h,0,.011,.009,.28,tint(c,.679),M.STONE)
 }
 function masonry(f,w,h,o,l,r){
  let c=o.mission?o.color:r.pick([0x985542,0x96604b,0x817363,0xa39984,0x997965])
@@ -195,9 +226,9 @@ export function frontGarden(a,o,l,nav){
  let r=rng(311.784*id+73)
  if(nav){
   if(drive&&a.ds+drive[1]>2.46)nav.drives?.push(a)
-  if(edges)for(let edge of edges){
-   const [kind,x,z,X,Z]=edge
-   if(kind>=7)continue
+  if(edges)for(let [i,edge] of edges.entries()){
+   const [,x,z,X,Z]=edge,[kind]=frontEdge(id,i,edge)
+   if(!kind||kind>=7)continue
    let [u,,v]=f.p(x,0,z),[h,,k]=f.p(X,0,Z)
    if(kind===5)(nav.cedarRuns??=[]).push({edge,x:u,z:v,X:h,Z:k,w:hypot(x-X,z-Z)})
    nav.wall(u,v,h,k,kind===2||kind===6?.263:kind===3?.194:.066)
@@ -212,8 +243,9 @@ export function frontGarden(a,o,l,nav){
  if(!edges)return
  const boards=r.pick(redwood),wood=r.pick([boards,0xdac9aa,0xe5dfd0,0xece5d3]),green=r.pick(foliage),flowers=r.pick([0,0,0,...blooms])
  let tall=r.b(1.62,1.939),short=r.b(.747,1.087)
- for(let edge of edges){
-  const [kind,x,z,X,Z]=edge
+ for(let [i,edge] of edges.entries()){
+  const [,x,z,X,Z]=edge,[kind,height]=frontEdge(id,i,edge)
+  if(!kind)continue
   if(f.b.surveyed&&kind>=7)continue
   if(kind===5&&f.b.fenceParts?.get(edge)===null)continue
   let q=f.sub((x+X)*.5,(z+Z)*.5,atan2(Z-z,X-x)),w=hypot(X-x,Z-z)
@@ -223,11 +255,14 @@ export function frontGarden(a,o,l,nav){
    continue
   }
   if(kind===1){
-   if(l===2)fence(q,w,0,wood,random,l,short)
-   else q.front(0,.167+short*.5,0,w,short,wood,M.FENCE,[0,0,w/2,1])
-  }else if(kind===2)greenWall(q,w,short*1.27,green,l,random,0)
-  else if(kind===3)masonry(q,w,short*1.07,o,l,random)
-  else if(kind===4)rail(q,w,short,wood,l)
+   let h=height??short
+   if(l===2)fence(q,w,0,wood,random,l,h)
+   else q.front(0,.167+h*.5,0,w,h,wood,M.FENCE,[0,0,w/2,1])
+  }else if(kind===2)greenWall(q,w,height??short*1.27,green,l,random,0)
+  else if(kind===3){
+   if(height)lowCoping(q,w,height,o,l)
+   else masonry(q,w,short*1.07,o,l,random)
+  }else if(kind===4)rail(q,w,height??short,l,o,id)
   else if(kind===5)cedar(q,w,tall,boards,l,random,edge)
   else if(kind===6)greenWall(q,w,tall*1.05,green,l,random,0)
   else if(kind===7)greenWall(q,w,short*1.33,random.pick(foliage),l,random,0)

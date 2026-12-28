@@ -56,6 +56,8 @@ import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
 import {Bounce} from './light.js'
 import {neighborhoodLines} from './lines.js'
+import {bryantFronts} from './bryantNorth.js'
+import {studioSite,studioCar} from './bryant215.js'
 import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
@@ -71,6 +73,8 @@ const cellSize=45
 export function prepareWorld(data){
   caminoSurvey(data)
   heritageTrees(data)
+  bryantFronts(data)
+  studioSite(data)
   waverleyCorner(data)
   lincolnBlock(data)
   prepareWhole(data)
@@ -149,6 +153,7 @@ export class World{
   junctions(this,insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  if(data.bryant215)this.lotCars.push(studioCar)
   this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
   middlefieldSite(this,insert)
   willowsStock(this,insert)

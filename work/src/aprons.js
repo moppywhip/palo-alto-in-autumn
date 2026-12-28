@@ -120,6 +120,9 @@ export function aprons(nav,publish){
   publish(X,Z,w+dist+.26,k)
   return k
  }
+ // Double garage in the split stucco front at 215 Bryant. Keep the
+ // independently surveyed side drive and the plane tree on the north.
+ if(city.bryant215)curb(57509,176.146,-394.539,0,-1,1.73,.31)
  // The main double bay opening onto Lincoln from the Ramona property.
  curb(50616,47.609,848.981,1,0,2.45,.431)
  // The gabled garage at 1052 Bryant faces Lincoln beside the alley.
