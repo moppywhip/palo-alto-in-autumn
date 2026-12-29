@@ -205,7 +205,7 @@ struct Renderer {
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
   f.viewRect={w,h,1/w,1/h};f.proj={a,b,near,far};f.shake={offset.x,offset.y,float(j),history?std::clamp(time-previous.eyeTime.w,0.f,.12f):0.f};
   float gust=breeze(time,wind,previous,frames!=0);
-  f.breeze={gust,history?previous.breeze.x:gust,0,0};
+  f.breeze={gust,history?previous.breeze.x:gust,float(CanopySteps::overlap),.5f*shadow[0].width};
   f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
   f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
   f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,offset.x-previous.shake.x,offset.y-previous.shake.y};
@@ -215,7 +215,7 @@ struct Renderer {
   f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
   return f;
  }
- void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::bins){
+ void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::full){
   if(!m||!m->count||amount<1)return;
   uint32_t offset=0,count=m->count;
   if(cast&&m->litter.indices){
@@ -224,8 +224,10 @@ struct Renderer {
    if(!count)return;
   }
   if(m->detail){
-   offset=4*m->detail->start[detail];
-   count=m->detail->size[detail];
+   auto range=m->detail->window(detail);
+   offset=4*range.begin;
+   count=range.count;
+   if(detail>0&&detail<CanopySteps::full)[e setVertexBuffer:m->detail->ranks offset:0 atIndex:7];
   }
   size_t tris=size_t(count/3)*amount;
   if(cast)shadowTriangles+=tris;else{draws++;triangles+=tris;}
@@ -234,8 +236,8 @@ struct Renderer {
   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:offset instanceCount:amount];
  }
  // A tree is either in the complete static cascade or in the live layer.
- // Membership and silhouette resolution remain fixed until an entire
- // replacement cascade is ready. Look toward the sun since a tree above
+ // Membership remains fixed until an entire replacement cascade is
+ // ready. Look toward the sun since a tree above
  // the opposite sidewalk can cast a long shadow across the street.
  static float canopyDistance(const Tree& t,float3 center,float4 sun){
   float lateral=std::min(9.f,5.7f/sun.y);
@@ -259,6 +261,8 @@ struct Renderer {
   [e setVertexBytes:&f length:sizeof(f) atIndex:1];
   [e setVertexBuffer:inst[slot] offset:0 atIndex:2];
   [e setVertexBuffer:joints[slot] offset:0 atIndex:4];
+  // Bind a valid buffer even in a view without any near trees.
+  const int zero=0;[e setVertexBytes:&zero length:sizeof(zero) atIndex:7];
   leaves.bind(e,slot);
   [e setFragmentTexture:art.maps atIndex:0];
   if(tile>=0)[e setVertexBytes:&pendingLight length:sizeof(float4x4) atIndex:3];
@@ -304,15 +308,21 @@ struct Renderer {
    const float d=sqrtf(d2),limit=t.h<.52f?std::min(range,158.f):range;
    if(d>limit)continue;
    Greenery choice=cast?Greenery{d<near?2:d<mid?1:0}:Greenery::tree(d,near,mid,limit);
+   auto ob=asTree(t);
+   ob.last.w=0;
+   const float live=foliage?1-curve(10.f,18.f,sqrtf(canopyDistance(t,city.p.pos(),f.sun))):0;
    int lod=choice.level;
    if(pass==1)lod=std::min(lod,1);
    else if(quality>2&&lod==2&&!choice.split&&t.kind!=7){
-    float amount=sat((31.f+t.w*4.74f-d)/20.f);
-    lod+=int(amount*CanopySteps::bins+.5f);
+    // For dappled light use the current walker, never the stepped
+    // shadow-map origin. Reach the static silhouette before a tree
+    // leaves the live layer. The visible surface has a longer range.
+    const float progress=cast?live*(CanopySteps::full-1):CanopySteps::progress(d,t.w);
+    const int step=CanopySteps::windowFor(progress);
+    lod+=step;
+    if(step>0&&step<CanopySteps::full)ob.last.w=progress;
    }
-   auto ob=asTree(t);
-   if(cast)ob.pigment.w=foliage?1-curve(10.f,18.f,sqrtf(canopyDistance(t,city.p.pos(),f.sun))):0;
-   else ob.pigment.w=choice.coverage;
+   ob.pigment.w=cast?live:choice.coverage;
    int key=1000*lod+t.kind*10+t.v;
    groups[key].push_back(ob);
    if(choice.split){

@@ -6,6 +6,15 @@ import {Batch,sub,mul,unit,add,normal,up,dist} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix,smooth} from './palette.js'
 export const forms=['plane','sweetgum','ash','oak','redwood','magnolia','maple','palm','ginkgo','elm','pear','eucalyptus','pine','birch','crape myrtle','Chinese pistache','live oak','camphor','red oak']
 export const boleWidths=[.241,.223,.245,.322,.364,.275,.204,.364,.205,.279,.206,.274,.263,.168,.154,.262,.314,.267,.253]
+// Match the projected area of the folded leaves on the same branch.
+// At distance a pixel spans more of a spray, so preserve a wider border.
+// Keep the shoot positions and the surveyed spread independent of this.
+export function sprayScale(kind,lod){
+ if(kind===4||kind===7||kind===12)return 1
+ const span=kind===15?.875:kind===8||kind===9||kind===5||kind===18?.795:
+            kind===11||kind===17?.722:.773
+ return 1-(1-span)*[.32,.68,1][lod]
+}
 const colors=[
  [0xd9a24d,0xffbe5e,0xd69c3e,0xc69351,0xcf8442,0xc08a39,0xa59a43,0xb1a54c],
  [0xc33319,0xd68225,0xcb4022,0xa63423,0xba541d,0xd66e20,0xd8a137,0xaa3826,0xafa032],
@@ -165,6 +174,7 @@ export function broadleaf(typ,seed,lod){
  const wide=live||elm||typ===11||pine||typ===15||typ===17
  const frond=pine?M.PINE:live||magnolia||elm||birch||myrtle||typ===11||ginkgo||typ===17||typ===18?M.OAK:gum||typ===6||typ===15||pear?M.ORANGE:M.LEAF
  const bark=plane||birch||myrtle||typ===11?M.PLANE:M.BARK
+ const cover=sprayScale(typ,lod)
  const c=r.pick(barkColors[typ])
  let [first,lower,branches,belt,bend]=habit[typ]
  const width=boleWidths[typ]
@@ -303,6 +313,7 @@ export function broadleaf(typ,seed,lod){
    let width=sz*m.b(.954,1.543)*[1.92,1.353,near?.722:1.132][lod]
    let center=add(p,mul(q,sz*m.b(.143,.826)))
    center[1]=clamp(center[1],2.717+width*.558,14.28-.353*width)
+   width*=cover
    let N=unit(...add(mul(hdir,.88),mul(q,.824)))
    let bright=interior*hue*m.b(.843,1.129)
    let dye=blend(col,0xfffdec,m()*.67)

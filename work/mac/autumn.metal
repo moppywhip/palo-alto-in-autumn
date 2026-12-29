@@ -26,6 +26,8 @@ struct Cast {
  float4 position [[position]];
  float2 uv;
  int mat [[flat]];
+ half fade [[flat]];
+ float phase [[flat]];
 };
 struct GPixel {
  half4 dye [[color(0)]];
@@ -66,7 +68,19 @@ inline float hash(float2 v){
  t+=dot(t,t.yzx+33.33f);
  return fract((t.x+t.y)*t.z);
 }
-inline float dither(float2 v){return fract(52.982f*fract(dot(v,float2(.06711056f,.00583715f))));}
+constant float2 ditherAxis=float2(.06711056f,.00583715f);
+inline float dither(float2 v){return fract(52.982f*fract(dot(v,ditherAxis)));}
+// Fine shoots and their matching sprays occupy opposite sides of the
+// same coverage threshold. The skeleton (rank zero) is always solid.
+inline half shootCoverage(int rank,float progress,float span){
+ if(!rank)return 1.h;
+ half a=half(smoothstep(0.f,span,progress+1.f-float(abs(rank))));
+ if(rank>0)return a;
+ return a>0.h?-a:1.h;
+}
+inline bool absent(half fade,float threshold){
+ return fade<0.h?threshold< -float(fade):threshold>=float(fade);
+}
 float noise(float2 p){
  float2 x=floor(p),f=fract(p);f=f*f*(3-2*f);
  return mix(mix(hash(x),hash(x+float2(1,0)),f.x),mix(hash(x+float2(0,1)),hash(x+1),f.x),f.y);
@@ -314,7 +328,7 @@ inline float3 corneaUV(float3 rest,uchar span,float forwardY,float compression,f
  p-=float2(.49f*turn-side*(.11f+.319f*down),.877f-1.91f*down+.17f*sin(.947f*t));
  return float3(p,shade);
 }
-vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],device const char* ranks [[buffer(7)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
  device const Instance& ob=objects[idx];
@@ -351,6 +365,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  if(ob.spin.w==1.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
+ if(ob.spin.w==1.f&&ob.last.w>0.f)o.fade=shootCoverage(int(ranks[k]),ob.last.w,f.breeze.z);
  o.loose=ob.spin.w==3.f;
  // Only a blade about to cross the actual near plane loses coverage.
  // Keep the curl, its shadow and its velocity at full physical scale.
@@ -431,7 +446,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
 }
-vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],uint k [[vertex_id]],uint idx [[instance_id]]){
+vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],constant float4x4& proj [[buffer(3)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],device const char* ranks [[buffer(7)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=0;float4 c=0;
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
@@ -448,6 +463,14 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  }
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
+ o.fade=1.h;o.phase=0.f;
+ if(objects[idx].spin.w==1.f&&objects[idx].last.w>0.f){
+  o.fade=shootCoverage(int(ranks[k]),objects[idx].last.w,f.breeze.z);
+  // orthoLight snaps the origin to texels. Subtract that translation
+  // so a refreshed shadow map keeps the pattern attached to the street.
+  float2 shift=round(proj[3].xy*float2(1,-1)*f.breeze.w);
+  o.phase=fract(-dot(shift,ditherAxis));
+ }
  return o;
 }
 // Stadium chain link has 70 x 83 mm diamonds. Integrate both sets
@@ -468,6 +491,7 @@ inline float wireCover(float2 s){
 }
 fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)]]){
  int m=i.mat;
+ if(i.fade<1.h&&absent(i.fade,fract(52.982f*fract(dot(i.position.xy,ditherAxis)+i.phase))))discard_fragment();
  if(label(m)||m==73||m==74||m==62||m==35||m==42||m==43||m==49||hinged(i.uv))discard_fragment();
  if(blade(m)){
   int bank=bladeOffset(m,i.uv);
@@ -540,11 +564,11 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    }
   }
  }
- if(i.fade<.999h){
-  float stipple=fract(52.982f*fract(dot(i.position.xy,float2(.06711056,.00583715))+.631f*f.field.x));
+ if(i.fade<1.h){
+  float stipple=fract(dither(i.position.xy)+f.shake.z*(7.f/16.f));
   // Both tree or garden meshes use the same noise value at a pixel.
   // Keep exactly one representation, even where their leaves overlap.
-  if(i.fade<0.h?stipple< -float(i.fade):stipple>=float(i.fade))discard_fragment();
+  if(absent(i.fade,stipple))discard_fragment();
  }
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
  float3 geometric=n;
@@ -594,7 +618,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   int bank=bladeOffset(m,uv),layer=bladeLayer(m,bank);
   uv=bladeUV(uv,bank);
   half4 paint=maps.sample(botanic,uv,layer);
-  float cut=.367f+.244f*(dither(i.position.xy+f.shake.z*11.f)-.5f);
+  float cut=.341f+.182f*(dither(i.position.xy+f.shake.z*11.f)-.5f);
   if(float(paint.a)<cut)discard_fragment();
   base=leafSkin(maps,layer,uv,p,f.eyeTime.xyz,n,base,unpremul(paint),scatter);
  }else if(m==47&&uv.x>=63.f){

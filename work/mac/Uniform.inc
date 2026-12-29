@@ -7,7 +7,7 @@ struct Frame {
  float4 viewRect,proj,texels,mood;
  float4 sunXY,film,field;
  float4 pastEye,shake,probe,probeGrid,walker;
- float4 breeze; // current and previous wind clocks, seconds
+ float4 breeze; // wind time, previous time, canopy blend span, half shadow width in texels
 };
 // A displaced ground leaf stays with its original block. Only leaves
 // a traveller has touched need a pose. Both rotations are unit quaternions.
@@ -18,7 +18,7 @@ struct Instance {
  float4 center; // position, width
  float4 spin;   // cos, sin, height, category
  float4 pigment;
- float4 last;
+ float4 last; // on raster trees: crown offset XZ, stem scale, shoot transition
  float4 flex;
  float4 wallA,wallB; // normals toward façades, clearance, parapet height
 };

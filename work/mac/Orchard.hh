@@ -15,7 +15,7 @@ struct Orchard {
  static constexpr float tau=6.283185307f;
  Orchard(int k,int variant,const Geom& tree,int count):seed(160761+37*k+variant*1441),kind(k),metres(variant>=200){
   auto old=tree->verts();auto index=tree->index();
-  v.reserve(tree->num+count*995);ix.reserve(tree->count+count*2097);
+  v.reserve(tree->num+count*1416);ix.reserve(tree->count+count*2736);
   v.assign(old,old+tree->num);
   for(int i=0;i<tree->count;i+=3){
    int mat=old[index[i]].mat;
@@ -131,7 +131,11 @@ struct Orchard {
   const float lift=droop?-.214f:upright?.319f:wide?.063f:.121f;
   const float bend=droop?.366f:upright?.026f:.131f;
   const float turn=rand(-.262f,.284f);
-  const float size=std::clamp(t.scale*.181f,.156f,.235f);
+  // Scans with different margins expose different amounts of sky.
+  // Match area rather than stretching the entire branch silhouette.
+  const float fill=kind==15?1.038f:kind==5?1.115f:kind==0&&metres?1.214f:
+    kind==6||kind==10||kind==11||kind==14||kind==16||kind==17?1.175f:1.119f;
+  const float size=std::clamp(t.scale*.181f,.156f,.235f)*fill;
   const float base=metres?2.984f:2.767f,ceiling=metres?22.f:14.07f;
   auto limit=[&](float3 a){a.y=std::clamp(a.y,base,ceiling);return a;};
   const float side=unit()<.5f?-1.f:1.f;
@@ -140,7 +144,7 @@ struct Orchard {
    const float bearing=lean+side*(i==0?0.f:i==1?1.392f:i==2?-1.276f:2.949f)+rand(-.356f,.352f);
    const float3 right=radial(bearing+tau*.25f,1,0);
    const float3 normal=radial(bearing,1,0);
-   const float reach=t.scale*(i==3?rand(.564f,.938f):rand(.797f,1.114f));
+   const float reach=(metres?1.114f:1.079f)*t.scale*(i==3?rand(.564f,.938f):rand(.797f,1.114f));
    float tilt=(i==0?rand(.221f,.867f):i==3?rand(-.914f,.506f):rand(-.872f,.751f))+lift;
    float3 axis=direction(normal+up*tilt);
    float curl=turn+rand(-.244f,.218f),arch=bend+rand(-.083f,.128f);
@@ -178,12 +182,18 @@ struct Orchard {
    leaves(p,a,right,n/3,shade*.835f,size*.83f,false);
    leaves(a,b,right,n/2,shade*.954f,size*.956f,false);
    leaves(b,c,right,n-1,shade*1.067f,size,true);
-   for(int k=0;k<3;k++){
+   // Grow extra laterals on a separate random stream so the original
+   // forks, orientation and leaf age on the next shoot stay unchanged.
+   uint32_t next=0;
+   const int forks=metres&&kind==0?6:kind==15||kind==5?4:5;
+   for(int k=0;k<forks;k++){
+    if(k==3){next=seed;seed^=0x5ad137b9u;}
     float sign=k%2?-first:first;
-    float3 fork=k==0?a:k==1?a+(b-a)*rand(.193f,.811f):b;
+    float3 fork=k==0?a:k==1?a+(b-a)*rand(.193f,.811f):k==2?b:
+                k==3?p+(a-p)*rand(.435f,.907f):k==4?b+(c-b)*rand(.108f,.446f):a+(b-a)*rand(.09f,.94f);
     float3 grow=direction(axis*rand(.026f,.755f)+right*sign*rand(.753f,1.165f)+up*rand(-.991f,.951f));
     float3 across=direction(cross(grow,up));
-    float len=t.scale*rand(.358f,.692f)*(k==2?.838f:1.f);
+    float len=t.scale*rand(.453f,.796f)*(k==2?.838f:1.f);
     auto elbow=limit(fork+len*(grow*.467f+up*rand(.009f,.193f)-across*rand(-.143f,.136f)));
     auto tip=limit(fork+len*(grow-up*bend+across*rand(-.254f,.223f)));
     twig(fork,elbow,across,stem*.429f);twig(elbow,tip,across,stem*.283f);
@@ -192,6 +202,7 @@ struct Orchard {
     leaves(fork,elbow,across,count/2,light*.901f,size*.934f,false);
     leaves(elbow,tip,across,count-count/2,light,size,true);
    }
+   seed=next;
    offsets.push_back(uint32_t(ix.size()));
   }
  }
@@ -230,6 +241,25 @@ struct Orchard {
  }
  Geom finish(id<MTLDevice> gpu,const Geom& tree){
   const auto g=make_shared<Mesh>();
+  // Fine geometry is at the front of the index buffer, followed by the
+  // permanent skeleton and the matching sprays in reverse order of use.
+  // A signed byte per vertex lets the shader fade just those shoots which
+  // are changing. The trunk never has to be drawn a second time.
+  cuts->ranks=[gpu newBufferWithLength:v.size() options:MTLResourceStorageModeShared];
+  if(!cuts->ranks)throw std::runtime_error("Canopy rank allocation failed.");
+  auto ranks=static_cast<int8_t*>(cuts->ranks.contents);
+  std::fill_n(ranks,v.size(),int8_t(0));
+  auto mark=[&](uint32_t first,uint32_t stop,int rank){
+   for(auto i=first;i<stop;i++){
+    auto& value=ranks[ix[i]];
+    if(value&&value!=rank)throw std::runtime_error("Overlapping canopy shoots.");
+    value=int8_t(rank);
+   }
+  };
+  for(int i=1;i<=CanopySteps::bins;i++){
+   mark(cuts->start[i],cuts->start[i-1],i);
+   mark(cuts->end(i),cuts->end(i-1),-i);
+  }
   g->num=uint32_t(v.size());g->count=cuts->size[CanopySteps::bins];g->detail=cuts;
   g->v=[gpu newBufferWithBytes:v.data() length:v.size()*sizeof(Vertex) options:MTLResourceStorageModeShared];
   g->i=[gpu newBufferWithBytes:ix.data() length:ix.size()*sizeof(uint32_t) options:MTLResourceStorageModeShared];

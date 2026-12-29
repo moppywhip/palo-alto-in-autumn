@@ -54,7 +54,27 @@ static_assert(sizeof(Vertex)==28);
 // silhouettes, changing only a small number of shoots in each interval.
 struct CanopySteps{
  static constexpr int bins=64;
+ // A cohort of shoots gets several metres in which to replace its
+ // matching sprays. The index window includes both during that interval.
+ static constexpr int overlap=16;
+ static constexpr int full=bins+overlap;
+ static_assert(bins<=127);
  uint32_t start[bins+1],size[bins+1];
+ id<MTLBuffer> ranks=nil;
+ uint32_t end(int i)const{return start[i]+size[i];}
+ struct Window{uint32_t begin,count;};
+ Window window(int step)const{
+  const uint32_t first=start[std::min(step,bins)];
+  return {first,end(std::max(0,step-overlap))-first};
+ }
+ static float progress(float distance,float size){
+  const float radius=std::clamp(size,.12f,1.6f);
+  const float near=20.5f+5.4f*radius,far=45.5f+7.2f*radius;
+  return sat((far-distance)/(far-near))*(full-1);
+ }
+ static int windowFor(float progress){
+  return progress>=full-1?full:int(ceilf(progress));
+ }
 };
 #include "MeshArchive.hh"
 #include "MeadowPatch.hh"
@@ -425,7 +445,7 @@ struct City{
      auto detailed=arboretum[k+3000]=canopy.finish(dev,tree);
      light.bake(tree,kind);
      light.bake(detailed,kind);
-     totalBytes+=detailed->v.length+detailed->i.length;
+     totalBytes+=detailed->v.length+detailed->i.length+detailed->detail->ranks.length;
     }
    }
   }

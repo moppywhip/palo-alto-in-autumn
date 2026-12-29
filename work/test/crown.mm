@@ -29,8 +29,51 @@ static bool detailBands(){
  }
  return true;
 }
+// At each distance a draw must contain every contributing shoot,
+// every spray that is still visible, and exactly one copy of the wood.
+static bool checkWindow(const Geom& mesh){
+ const auto& cuts=*mesh->detail;
+ const auto ranks=static_cast<const int8_t*>(cuts.ranks.contents);
+ if(!ranks||cuts.ranks.length!=mesh->num)return false;
+ auto band=[&](uint32_t first,uint32_t end,int expected){
+  if(first>=end||end>mesh->i.length/4||first%3||end%3)return false;
+  for(auto i=first;i<end;i++)if(ranks[mesh->index()[i]]!=expected)return false;
+  return true;
+ };
+ if(!band(cuts.start[0],cuts.end(cuts.bins),0))return false;
+ for(int i=1;i<=cuts.bins;i++)
+  if(!band(cuts.start[i],cuts.start[i-1],i)||!band(cuts.end(i),cuts.end(i-1),-i))return false;
+ for(int step=0;step<=cuts.full;step++){
+  auto range=cuts.window(step);
+  if(!range.count||range.begin>cuts.start[0]||range.begin+range.count<cuts.end(cuts.bins))return false;
+  for(int i=1;i<=cuts.bins;i++){
+   bool shoot=range.begin<=cuts.start[i];
+   bool spray=range.begin+range.count>=cuts.end(i-1);
+   if(shoot!=(i<=step)||spray!=(i+cuts.overlap>step))return false;
+  }
+ }
+ return true;
+}
+static bool shootBlend(){
+ for(float radius:{.18f,.65f,1.f,1.78f}){
+  int last=CanopySteps::full;
+  for(int cm=0;cm<=6800;cm++){
+   float progress=CanopySteps::progress(.01f*cm,radius);
+   int step=CanopySteps::windowFor(progress);
+   if(step>last||step<last-1)return false;
+   for(int rank=1;rank<=CanopySteps::bins;rank++){
+    float t=curve(0,CanopySteps::overlap,progress+1-rank);
+    if((t>0&&rank>step)||(t<1&&rank+CanopySteps::overlap<=step))return false;
+   }
+   last=step;
+  }
+  if(last)return false;
+ }
+ return true;
+}
 int main(){
  if(!detailBands())return 24;
+ if(!shootBlend())return 26;
  @autoreleasepool{try{
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City c(d,@"build/ready");Renderer r(d,c);
@@ -84,6 +127,7 @@ int main(){
    auto coarse=c.arboretum.at(key-1000);
    if(g->detail->size[0]!=coarse->count||g->detail->start[CanopySteps::bins]!=0)return 5;
    for(size_t j=0;j<g->i.length/4;j++)if(g->index()[j]>=g->num)return 6;
+   if(!checkWindow(g))return 27;
    for(int j=0;j<g->num;j++){
     auto& p=g->verts()[j];
     if(!isfinite(p.x+p.y+p.z+p.u+p.v)||length(p.norm())<.75f){

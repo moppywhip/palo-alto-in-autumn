@@ -146,6 +146,8 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
 | `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
+| `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
+| `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |

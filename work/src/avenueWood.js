@@ -3,7 +3,7 @@
 // Coordinates on this page are already in metres on the University grid.
 import {Batch,add,mul,sub,unit,dist} from './mesh.js'
 import {M,TAU,atan2,cos,sin,min,max,floor,rng,sqrt,hypot,blend,mix,tint,clamp} from './palette.js'
-import {circle,limb} from './botany.js'
+import {circle,limb,sprayScale} from './botany.js'
 import {avenueRecords,firstMeasured,trunkProfile,alongProfile} from './avenueSurvey.js'
 const lerp=(a,b,u)=>add(a,mul(sub(b,a),u))
 function centroid(points){
@@ -185,6 +185,7 @@ export function avenueTree(id,lod){
   step(start,g,0,w,bark,hue+r.b(-.145,.145))
  }
  if(lod===2)b.terminals=new Float32Array(shoots.flatMap(t=>[...t.p,t.w,t.bright,t.temp,t.ori]))
+ const cover=sprayScale(magnolia?5:0,lod)
  for(const {p,w,bright,temp,ori,i} of shoots){
   const rand=rng(seed+i*170.394)
   const h=p[1]/height
@@ -198,7 +199,7 @@ export function avenueTree(id,lod){
    const radial=circle(a,u,v)
    const pt=add(p,mul(radial,w*rand.b(.155,.691)))
    const k=lod===2?j>5?.812:1.289:lod===1?1.621:2.047
-   const width=k*w*rand.b(.914,1.431)
+   const width=cover*k*w*rand.b(.914,1.431)
    let norm=unit(...add(mul(normalOut,.774),mul(radial,.857)))
    const color=magnolia?blend(0xc0c4b6,0xfffdf1,rand.b(.56,.94)):blend(dyestuff,0xfffaed,rand.b(.031,.712))
    const shade=bright*rand.b(.857,1.156)*(.749+.336*h)
