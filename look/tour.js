@@ -5,8 +5,13 @@ const stops=[
  ['university','University Avenue','Stanford Theatre',89,10,54,'right','Late sun on the marquee and the row of plane trees'],
  ['local-union','Local Union 271','At the entrance',-2.8,3.6,55,'front','Host stand, chalkboards and an open aisle to the bar'],
  ['bar','Local Union 271','By the bar',49,2,60,'right','Bottle shelves on the right and the kitchen pass ahead'],
+ ['burger','Local Union 271','Burger by the windows',180,-37,69,'back','A Duck Fat 271 Burger facing the folding windows on University Avenue'],
+ ['brunch','Local Union 271','French toast at a high-top',0,-37,70,'front','Berries and brioche at a high table across from the bar'],
  ['wildseed','Wildseed','Town & Country',120,2,57,'right','From the entry, past the pantry and oak tables'],
  ['mural','Wildseed','By the mural',117,2,62,'right','The poppy mural at the end of the blue banquette'],
+ ['pizza','Wildseed','Pizza by the windows',123.58,-34.8,67,'right','The Green Forest pizza in front of the painted poppies'],
+ ['bao','Wildseed','Bao by the banquette',33.58,-34,67,'front','Crispy mushroom bao beside the blue banquette'],
+ ['emerson','Emerson Street','South of Lincoln Avenue',-92.7,7.6,56,'left','Low bungalow porch and a columned entry on opposite sides of the street'],
  ['ramona','Ramona Street','Near Lincoln Avenue',-91,10,55,'left','A front porch between the trees, near Lincoln Avenue'],
  ['paly','Palo Alto High School','Embarcadero Road',86,9,60,'right','Afternoon sun across the tower and arched doorway'],
  ['willow','Willow Place Bridge','San Francisquito Creek',77,-2,61,'right','The pedestrian bridge looking toward the far bank']
@@ -166,7 +171,7 @@ function loadFaces(dir,prefix,id){
  return Promise.all(faces.map(async face=>{
   const asset=new Image()
   pending.push(asset)
-  asset.src=dir+'/'+prefix+face+'.webp'
+  asset.src=dir+'/'+prefix+face+'.webp?v=49'
   await asset.decode()
   if(id!==generation)throw Error('Stale view')
   if(prefix!=='p-')$('stage').querySelector('.meter').style.transform='scaleX('+(.18+.82*(++done)/6)+')'
@@ -199,7 +204,7 @@ async function openStop(index,params=[]){
  meter.style.transform='scaleX(.04)'
  const glAvailable=!!gl&&!!program&&!gl.isContextLost()
  still.alt=description
- still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp'
+ still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp?v=49'
  if(!glAvailable){
   canvas.hidden=$('hint').hidden=$('reset').hidden=true
   still.style.opacity=1
@@ -238,7 +243,7 @@ async function openStop(index,params=[]){
    }
   }else{
    canvas.hidden=$('hint').hidden=$('reset').hidden=true
-   still.src=key+'/s-'+face+'.webp'
+   still.src=key+'/s-'+face+'.webp?v=49'
    still.style.opacity=1
    notice(broken)
   }
@@ -254,7 +259,7 @@ for(const [j,[key,name,where,,,,face]] of stops.entries()){
  link.href='#'+key
  link.setAttribute('aria-label',name+', '+where)
  link.title=name+' · '+where
- img.src=key+'/p-'+face+'.webp'
+ img.src=key+($('tables').querySelector('[href="#'+key+'"]')?'/table.webp':'/p-'+face+'.webp')+'?v=49'
  img.alt=''
  img.draggable=false
  link.appendChild(img)
@@ -371,7 +376,7 @@ $('link').onclick=async()=>{
  }
 }
 document.addEventListener('keydown',e=>{
- if(e.ctrlKey||e.altKey||e.metaKey)return
+ if(e.ctrlKey||e.altKey||e.metaKey||$('tables').open)return
  const d=(e.shiftKey?14:5.2)*fov/55
  switch(e.key){
   case 'ArrowRight':pan(-d,0);break
@@ -395,3 +400,23 @@ window.addEventListener('resize',resize)
 if(!setup())program=null
 resize()
 changeLocation()
+
+const choices=$('tables')
+$('seats').hidden=typeof choices.showModal!=='function'
+$('seats').onclick=()=>{
+ quiet()
+ choices.showModal()
+ choices.scrollTop=0
+}
+$('dismiss').onclick=()=>choices.close()
+choices.addEventListener('click',e=>{
+ const link=e.target.closest('a')
+ if(link){
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+  choices.close()
+  if(link.getAttribute('href')===location.hash)reset()
+ }else if(e.target===choices){
+  const b=choices.getBoundingClientRect()
+  if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)choices.close()
+ }
+})
