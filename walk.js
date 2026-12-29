@@ -8,7 +8,7 @@ const shots=[
  ['village','Town & Country Village',81],
  ['boichik','Boichik Bagels',79],
  ['wildseed','Wildseed',66],
- ['parklet','University Parklet',39],
+ ['parklet','University Parklet',35],
  ['manresa','Manresa Bread',77],
  ['counter','At the Bar',60],
  ['paly','Palo Alto High School',64],
@@ -46,7 +46,7 @@ async function show(delta){
  pending=(pending+delta+shots.length)%shots.length
  const [file,label]=shots[pending]
  const preview=new Image()
- preview.src=file+'.webp'+(['union','counter'].includes(file)?'?v=47':file==='wildseed'?'?v=46':'')
+ preview.src=file+'.webp'+(['union','counter','parklet'].includes(file)?'?v=50':file==='wildseed'?'?v=46':'')
  try{await preview.decode()}catch(e){
   if(request===id){
    pending=at
@@ -77,26 +77,31 @@ document.addEventListener('keydown',event=>{
 const film=byId('film'),video=film.querySelector('video')
 const title=film.querySelector('p>span'),saveFilm=film.querySelector('p>a')
 const trailer={
- src:video.getAttribute('src'),poster:video.getAttribute('poster'),label:video.getAttribute('aria-label'),
+ key:'theatre',name:'the trailer',duration:'1:00',
+ src:video.getAttribute('src'),poster:video.dataset.poster,label:video.getAttribute('aria-label'),
  captions:'sounds.vtt',file:saveFilm.download,about:title.textContent,action:'Save trailer'
 }
 const visits={
  union:{
-  src:'local-union.mp4?v=47',poster:'union.webp?v=47',captions:'lunch.vtt',duration:'0:36',
+  key:'local-union',name:'Local Union 271',
+  src:'local-union.mp4?v=50',poster:'union.webp?v=50',captions:'lunch.vtt',duration:'0:36',
   label:'Walk inside Local Union 271 from University Avenue, with ambient sound',
-  file:'Local Union 271.mp4',about:'Local Union 271 · Preview 47',action:'Save walk'
+  file:'Local Union 271.mp4',about:'Local Union 271 · Preview 50',action:'Save walk'
  },
  wildseed:{
+  key:'wildseed',name:'Wildseed',
   src:'wildseed.mp4?v=46',poster:'wildseed.webp?v=46',captions:'terrace.vtt',duration:'0:30',
   label:'Walk through Wildseed at Town & Country, with ambient sound',
   file:'Wildseed.mp4',about:'Wildseed · Preview 46',action:'Save walk'
  }
 }
+let currentFilm=trailer
 function showFilm(info){
+ currentFilm=info
+ video.poster=info.poster
  const lunch=info!==trailer
  if(video.getAttribute('src')!==info.src){
   video.pause()
-  video.poster=info.poster
   video.setAttribute('aria-label',info.label)
   video.querySelector('track').src=info.captions
   video.src=saveFilm.href=info.src
@@ -119,7 +124,7 @@ for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'cr
   dialog.showModal()
   dialog.scrollTop=0
   if(dialog===film)video.play().catch(()=>{})
-  if(target==='sharing')byId('status').textContent=''
+  if(target==='sharing')prepareShare()
  })
  dialog.querySelector('.close').onclick=()=>dialog.close()
  dialog.addEventListener('click',e=>{
@@ -138,7 +143,51 @@ for(const link of document.querySelectorAll('a[data-take]')){
   video.play().catch(()=>{})
  })
 }
-film.addEventListener('close',()=>video.pause())
+const sharing=byId('sharing'),linkInput=byId('url')
+function prepareShare(info){
+ byId('status').textContent=''
+ byId('sharingTitle').textContent=info?'Share '+info.name:'Share the walk'
+ sharing.querySelector('p').textContent=info?'This link opens the video. Close it to explore the game.':'One link for the trailer and the Mac game.'
+ sharing.querySelector('label').textContent=info?'Video link':'Game link'
+ linkInput.value=linkInput.defaultValue+(info?'?watch='+info.key:'')
+}
+byId('shareFilm').onclick=()=>{
+ video.pause()
+ prepareShare(currentFilm)
+ sharing.showModal()
+}
+// Let a shared link lead straight to the right player. Sound starts on Play.
+const requested=new URLSearchParams(location.search).get('watch')
+const linkedFilm=[trailer,...Object.values(visits)].find(f=>f.key===requested)
+const startFilm=byId('startFilm')
+function playerControls(){
+ startFilm.hidden=true
+ video.controls=true
+}
+startFilm.onclick=()=>{
+ playerControls()
+ video.play().catch(()=>{})
+}
+video.addEventListener('click',()=>{if(!startFilm.hidden)startFilm.click()})
+video.addEventListener('play',playerControls)
+if(linkedFilm&&film.showModal){
+ video.controls=false
+ showFilm(linkedFilm)
+ startFilm.hidden=false
+ startFilm.querySelector('span').textContent=linkedFilm.duration
+ startFilm.setAttribute('aria-label','Play '+linkedFilm.name+', '+linkedFilm.duration)
+ film.showModal()
+ startFilm.focus({preventScroll:true})
+}
+film.addEventListener('close',()=>{
+ video.pause()
+ playerControls()
+ if(linkedFilm&&location.protocol!=='file:'){
+  const url=new URL(location.href)
+  url.searchParams.delete('watch')
+  history.replaceState(history.state,'',url)
+ }
+})
 byId('url').onclick=e=>e.target.select()
 byId('copy').onclick=async()=>{
  const input=byId('url')

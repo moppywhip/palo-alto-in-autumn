@@ -68,17 +68,29 @@ dialog::backdrop{background:#180e0bcd;backdrop-filter:blur(10px);-webkit-backdro
 dialog[open]{animation:reveal .23s ease-out}
 @keyframes reveal{from{opacity:.05;transform:translateY(8px)}}
 .close{position:absolute}
-#film{width:min(92vw,158vh,1800px);max-width:none;margin:auto}
+#film{width:min(92vw,calc((100svh - 146px) * 2),1800px);max-width:none;max-height:none;margin:auto;padding-top:70px}
 body:has(#film[open]) .breeze img{animation-play-state:paused}
 #film[open]{animation:cinema .17s ease-out}
 @keyframes cinema{from{opacity:0}}
 #film::backdrop{background:#0f0806f0;backdrop-filter:none;-webkit-backdrop-filter:none}
-#film .close{right:0;bottom:calc(100% + 14px)}
+#film .close{right:0;top:0}
+.screen{position:relative}
+#startFilm:not([hidden]){
+ position:absolute;inset:0;margin:auto;display:flex;align-items:center;gap:.5em;
+ width:fit-content;height:fit-content;padding:.8em 1.4em .8em 1.15em;border-radius:40px;
+ color:#291c17;background:var(--ivory);font-size:clamp(14px,1.24vw,20px);font-weight:650;
+ box-shadow:0 3px 18px #1d0e0a59;outline-color:white;outline-width:2px;outline-offset:4px
+}
+.screen:has(#startFilm:not([hidden])) video{cursor:pointer}
+#startFilm span{font-size:.85em;font-weight:520;opacity:.7;margin-left:.1em;font-variant-numeric:tabular-nums}
+#startFilm:hover{background:var(--gold)}
+#startFilm svg{height:1.15em;width:1.15em}
 video{width:100%;height:auto;aspect-ratio:2;display:block;object-fit:contain;background:black;outline-offset:4px}
-#film p{font-size:14px;margin-top:15px;gap:16px}
-#film p>span{opacity:.76}
-#film a{font-weight:600;gap:7px}
-#film a svg{width:17px}
+#film p{font-size:14px;margin-top:4px;gap:22px}
+#film p>span{opacity:.76;margin-right:auto}
+#film a,#shareFilm{display:flex;align-items:center;min-height:44px;font-weight:600;gap:7px;white-space:nowrap}
+#film a svg,#shareFilm svg{width:17px}
+@media(max-width:520px),(max-height:410px){#film p>span{display:none}}
 .paper{color:#38271c;background:var(--paper);border-radius:20px;width:min(93vw,544px);max-height:91vh;max-height:91dvh;padding:clamp(25px,4vw,43px);overflow:auto;overscroll-behavior:contain;line-height:1.55;font-size:15px}
 .paper .close{right:20px;top:20px;width:40px;height:40px;background:transparent;border-color:#66340936}
 h2{font:500 37px/1.1 Fraunces,Georgia,serif;letter-spacing:-.04em;margin:0 34px 19px 0}
@@ -94,7 +106,7 @@ dl>div:last-child{border-bottom:1px solid #a2725030}
 #copy{display:inline-flex;background:#35231b;font-weight:600;color:var(--paper);min-height:44px;margin:16px 10px 0 0}
 #status{font-size:14px}
 @media(hover:hover){
- nav a:hover,.about a:hover,#film a:hover{color:var(--gold)}
+ nav a:hover,.about a:hover,#film a:hover,#shareFilm:hover{color:var(--gold)}
  .download:hover,#copy:hover{background:#ffce78;color:#302015;transform:translateY(-2px)}
  .watch:hover,.circle:hover{background:var(--ivory);color:#372116;transform:translateY(-2px)}
  .paper .circle:hover{background:#f3dfba}
@@ -148,7 +160,11 @@ dl>div:last-child{border-bottom:1px solid #a2725030}
  .actions{margin-top:16px}
  .bill>p:not(.details){font-size:15px;margin-top:18px}
 }
-@media(max-height:532px) and (orientation:landscape){#film{width:min(84vw,134dvh)}#film .close{left:calc(100% + 12px);top:0}}
+@media(max-height:532px) and (orientation:landscape){
+ #film{padding-top:0;width:min(calc(100vw - 136px),134dvh)}
+ #film .close{left:calc(100% + 12px)}
+ #film p>span{display:none}
+}
 @media(prefers-reduced-motion:reduce){.breeze{display:none}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .frame svg{display:inline-block;width:15px;height:15px;vertical-align:-3px;margin-left:6px}
@@ -173,10 +189,10 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
 #lunch:hover{background:#2d1d12;color:var(--gold)}
 #lunch span{opacity:.7;font-variant-numeric:tabular-nums}
 #lunch svg{width:14px;height:14px}
-#film.inside{width:min(92vw,calc((100svh - 125px) * 1.6),1728px)}
+#film.inside{width:min(92vw,calc((100svh - 146px) * 1.6),1728px)}
 #film.inside video{aspect-ratio:8/5}
 @media(max-height:532px) and (orientation:landscape){
- #film.inside{width:min(84vw,calc((100svh - 68px) * 1.6))}
+ #film.inside{width:min(calc(100vw - 136px),calc((100svh - 68px) * 1.6))}
 }
 @media(max-width:480px){#lunch:not([hidden]){font-size:12px;bottom:10px;left:10px}}
 

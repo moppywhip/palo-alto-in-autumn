@@ -179,7 +179,7 @@ function loadFaces(dir,prefix,id){
  return Promise.all(faces.map(async face=>{
   const asset=new Image()
   pending.push(asset)
-  asset.src=dir+'/'+prefix+face+'.webp?v=49'
+  asset.src=dir+'/'+prefix+face+'.webp?v=50'
   await asset.decode()
   if(id!==generation)throw Error('Stale view')
   if(prefix!=='p-')$('stage').querySelector('.meter').style.transform='scaleX('+(.18+.82*(++done)/6)+')'
@@ -212,7 +212,7 @@ async function openStop(index,params=[]){
  meter.style.transform='scaleX(.04)'
  const glAvailable=!!gl&&!!program&&!gl.isContextLost()
  still.alt=description
- still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp?v=49'
+ still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp?v=50'
  if(!glAvailable){
   canvas.hidden=$('hint').hidden=$('reset').hidden=true
   still.style.opacity=1
@@ -251,7 +251,7 @@ async function openStop(index,params=[]){
    }
   }else{
    canvas.hidden=$('hint').hidden=$('reset').hidden=true
-   still.src=key+'/s-'+face+'.webp?v=49'
+   still.src=key+'/s-'+face+'.webp?v=50'
    still.style.opacity=1
    notice(broken)
   }
@@ -267,7 +267,7 @@ for(const [j,[key,name,where,,,,face]] of stops.entries()){
  link.href='#'+key
  link.setAttribute('aria-label',name+', '+where)
  link.title=name+' · '+where
- img.src=key+($('tables').querySelector('[href="#'+key+'"]')?'/table.webp':'/p-'+face+'.webp')+'?v=49'
+ img.src=key+($('tables').querySelector('[href="#'+key+'"]')?'/table.webp':'/p-'+face+'.webp')+'?v=50'
  img.alt=''
  img.draggable=false
  link.appendChild(img)
