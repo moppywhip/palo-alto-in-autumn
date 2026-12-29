@@ -9,6 +9,13 @@ import {hermesShop} from './hermes.js'
 import {shreveShop} from './shreve.js'
 import {buildingN} from './nShell.js'
 import {cartierShop} from './cartier.js'
+import {arboretum} from './arboretum.js'
+import {farmersMarket} from './sigona.js'
+import {butcher} from './schaub.js'
+import {cupcakes} from './sprinkles.js'
+import {salon} from './drybar.js'
+import {showroomCars} from './motors.js'
+import {soundShop} from './sound.js'
 import {showroom} from './showroom.js'
 import {teaShop} from './wanpo.js'
 import {noodleShop} from './udon.js'
@@ -56,6 +63,13 @@ export function fitCenter(plan){
  noodleShop(plan)
  teaShop(plan)
  showroom(plan)
+ soundShop(plan)
+ showroomCars(plan)
+ salon(plan)
+ cupcakes(plan)
+ butcher(plan)
+ farmersMarket(plan)
+ arboretum(plan)
  buildingN(plan)
  cartierShop(plan)
  chanelShop(plan)

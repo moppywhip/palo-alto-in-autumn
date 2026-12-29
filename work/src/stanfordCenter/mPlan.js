@@ -38,3 +38,35 @@ export const lv=boutique('Louis Vuitton','353',[
  [-257.75,-13.38],[-257.75,-12.35],[-259.03,-12.35],[-259.03,-13.38],clarion
 ],1.973,2.382,6.436,-2.287)
 firstM.push(sephora,lv)
+
+// The space labelled vacant on the Ralph Lauren plan has become the
+// B&O flagship. Both shops share the back of the forward display bay.
+// Along this facade positive x in each room points toward Ralph Lauren.
+const inside=points=>points.map(p=>inM(...p))
+export const sound=boutique('Bang & Olufsen','383B',inside([
+ [14.971,-52.893],[.791,-52.893],[.791,-38.777],[10.111,-38.777],
+ [10.111,-31.333],[22.521,-31.333],[22.521,-32.256],[23.433,-32.256],
+ [23.433,-36.221],[17.987,-36.221],[17.987,-45.164],[14.971,-45.164]
+]),6.602,2.247,4.453,-1.657)
+export const blowout=boutique('Drybar','385A',inside([
+ [37.562,-52.176],[25.143,-52.176],[25.143,-40.561],[30.482,-40.561],
+ [30.482,-39.311],[32.476,-39.311],[32.476,-38.002],[37.562,-38.002]
+]),6.669,1.86,4.812,-1.676)
+export const motors=boutique('Tesla','359B',inside([
+ [49.951,-52.176],[37.562,-52.176],[37.562,-38.002],[39.223,-38.002],
+ [39.223,-35.625],[49.951,-35.625]
+]),6.183,10.75,4.843,-1.423)
+export const cakes=boutique('Sprinkles','393',[
+ inM(69.802,-52.176),inM(58.25,-52.176),[-287.649,-9],[-282.067,-14.666],[-282.067,-19.395]
+],9.879,1.753,3.832,-1.196)
+// Both grocers look toward Street Market Plaza on the other side of the
+// mitre. The canopies step around the corner of the outdoor display.
+export const schaub=boutique('Schaub’s Meat, Fish & Poultry','395',[
+ [-271.037,-35.996],[-285.645,-35.996],inM(69.802,-52.176),
+ [-282.067,-19.395],[-282.067,-14.666],[-278.292,-14.666],[-278.292,-17.276],[-271.037,-17.276]
+],6.2,2.443,5.429,-1.724)
+export const farmers=boutique('Sigona’s Farmers Market','399',[
+ [-252.018,-35.996],[-271.037,-35.996],[-271.037,-17.276],[-270.841,-17.276],
+ [-270.841,-14.666],[-256.331,-14.666],[-256.331,-19.838],[-252.018,-19.838]
+],7.182,2.92,5.946,-1.626)
+export const mShops=[sound,blowout,motors,cakes,schaub,farmers]
