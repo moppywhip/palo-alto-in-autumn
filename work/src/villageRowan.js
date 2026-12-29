@@ -246,7 +246,7 @@ function lookingGlass(q,l){
  for(const j of [-1,1]){
   const x=j*1.205
   q.arch(x,.131,.025,2.009,2.361,pearl,M.METAL,28)
-  q.arch(x,.163,.04,1.933,2.285,silver,M.CHROME,28)
+  q.arch(x,.163,.04,1.933,2.285,silver,M.MIRROR,28)
   if(l)q.ring(x,1.479,.053,.978,.98,.013,white,M.GLOW,28)
  }
 }

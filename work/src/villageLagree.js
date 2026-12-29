@@ -161,12 +161,12 @@ function lobby(f,l){
 }
 function floorSpace(f,l){
  const rear=f.sub(0,-13.669)
- rear.front(0,1.377,.012,7.887,2.422,0x555456,M.CHROME)
+ rear.front(0,1.377,.012,7.887,2.422,0x555456,M.MIRROR)
  for(let j=0;j<6;j++)rear.box((j-2.5)*1.31,1.382,.02,.012,2.437,.012,nickel,M.METAL)
  for(const s of [-1,1]){
   const q=f.sub(s*3.978,-8.739,s*pi/2)
   if(s===1){
-   q.front(0,1.366,.006,9.412,2.422,0x545456,M.CHROME)
+   q.front(0,1.366,.006,9.412,2.422,0x545456,M.MIRROR)
    for(let j=-3;j<=3;j++)q.box(1.344*j,1.366,.013,.013,2.453,.026,nickel,M.METAL)
   }else{
    q.front(.281,1.721,.005,2.348,.897,0xfffbf0,M.SIGN,clubType(true))

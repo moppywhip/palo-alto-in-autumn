@@ -185,7 +185,7 @@ export function walls(q,l,R){
  extinguisher.front(0,1.132,.188,.086,.168,paper,M.FABRIC)
  const t=left(10.978)
  t.box(0,2.116,.093,2.86,1.821,.181,oak,M.MAPLE)
- t.front(0,2.111,.188,2.638,1.589,0xabb4b8,M.CHROME)
+ t.front(0,2.111,.188,2.638,1.589,0xabb4b8,M.MIRROR)
  for(let d of [-1,1]){
   t.box(1.33*d,2.107,.196,.042,1.66,.033,maple,M.MAPLE)
   t.box(0,2.102+.812*d,.196,2.622,.038,.034,maple,M.MAPLE)

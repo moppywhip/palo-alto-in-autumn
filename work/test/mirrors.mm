@@ -25,7 +25,7 @@ static int mirrorDifference(MirrorPixels a,MirrorPixels b){
  auto A=(__fp16*)a.geometry.contents,B=(__fp16*)b.geometry.contents;
  int mirrors=0,changed=0;
  for(int i=3;i<W*H*4;i+=4){
-  if(int(A[i])!=19||int(B[i])!=19)continue;
+  if(int(A[i])!=168||int(B[i])!=168)continue;
   mirrors++;
   int delta=0;
   for(int j=1;j<=3;j++)delta+=std::abs(int(p[i-j])-int(q[i-j]));

@@ -267,7 +267,7 @@ function cabinet(q,w,l,n,depth=.66,top=1.024){
 }
 function arc(q,l,w,h=2.992){
  q.arch(0,1.089,.033,w,h-1.089,oakDark,M.PLANK,26)
- q.arch(0,1.171,.044,w-.112,h-1.214,0xa8997c,M.CHROME,22)
+ q.arch(0,1.171,.044,w-.112,h-1.214,0xa8997c,M.MIRROR,22)
  if(!l)return
  q.ring(0,h-w*.5,.089,w*.5,w*.5,.066,oak,M.PLANK,23)
  q.ring(0,h-w*.5,.094,w*.5-.048,w*.5-.049,.016,brass,M.METAL,23)

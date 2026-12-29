@@ -122,7 +122,7 @@ function hall(f,l){
 
 function yogaSpace(f,l){
  const q=f.sub(-2.101,-19.279)
- q.front(0,1.386,-7.292,8.609,2.324,0x5b5552,M.CHROME)
+ q.front(0,1.386,-7.292,8.609,2.324,0x5b5552,M.MIRROR)
  for(let k=-3;k<=3;k++)q.box(k*1.441,1.388,-7.285,.012,2.338,.021,zinc,M.METAL)
  for(const y of [.209,2.551])q.box(0,y,-7.269,8.693,.032,.071,walnut,M.PLANK)
  const blocks=f.sub(-4.842,-12.251,pi)

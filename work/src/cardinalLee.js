@@ -113,7 +113,7 @@ function displays(f,l){
   if(!j)continue
   let m=t.sub(-j*.993,.014)
   m.box(0,1.551,.059,.539,1.671,.076,oak,M.PLANK)
-  m.front(0,1.553,.099,.451,1.574,0xb7b8b0,M.CHROME)
+  m.front(0,1.553,.099,.451,1.574,0xb7b8b0,M.MIRROR)
   m.box(0,.605,.219,.536,.061,.493,walnut,M.PLANK)
   m.box(0,.309,.201,.361,.563,.396,oak,M.PLANK)
   for(let k of [-1,0,1])m.pole(.107*k,.214,.641,.117+k*.023,.036,k?cream:leaf,M.GLAZE,.037,8)

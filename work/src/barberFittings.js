@@ -116,7 +116,7 @@ function news490(f,l){
  // Waiting wall, mirror over the low rail, and framed clippings.
  const v=f.sub(2.106,-4.344,pi/2)
  v.box(0,.768,.016,7.313,1.517,.035,walnut,M.PLANK)
- v.front(0,1.759,.042,5.102,1.509,0x8b8c84,M.CHROME)
+ v.front(0,1.759,.042,5.102,1.509,0x8b8c84,M.MIRROR)
  for(let y of [.966,2.539])v.box(0,y,.067,5.312,.084,.087,sable,M.PLANK)
  for(let x of [-2.622,-.225,2.622])v.box(x,1.749,.059,.067,1.53,.069,sable,M.PLANK)
  v.box(0,.915,.102,6.981,.056,.135,walnut,M.MAPLE)
@@ -286,7 +286,7 @@ function mirror(f,l){
  const q=f.sub(-2.114,-4.251,-pi/2)
  q.box(.073,1.832,.027,7.119,1.771,.051,sable,M.PLANK)
  // Silvered wall panels reflect the other customers and the street.
- q.front(.062,1.863,.057,6.994,1.517,0x99a49e,M.CHROME)
+ q.front(.062,1.863,.057,6.994,1.517,0x99a49e,M.MIRROR)
  for(let i of [-3.418,-1.297,1.006,3.548]){
   q.box(i,1.867,.079,.04,1.573,.038,oak,M.METAL)
   if(l===2)q.front(i,1.869,.101,.021,1.535,brass,M.CHROME)

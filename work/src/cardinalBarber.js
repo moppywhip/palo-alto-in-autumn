@@ -118,7 +118,7 @@ function station(q,l,k){
  q.box(0,.489,.263,2.13,.941,.531,oak,M.PLANK)
  q.box(0,.961,.336,2.143,.073,.671,0xe9dacf,M.TRAVERTINE)
  q.box(0,1.866,.052,2.143,1.795,.11,wood,M.PLANK)
- q.front(0,1.827,.111,1.851,1.493,0xb5b8b8,M.CHROME)
+ q.front(0,1.827,.111,1.851,1.493,0xb5b8b8,M.MIRROR)
  q.box(0,2.622,.148,1.716,.076,.15,ivory,M.METAL)
  if(!l)return
  for(let s of [-1,1]){

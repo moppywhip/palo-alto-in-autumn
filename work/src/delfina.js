@@ -161,7 +161,7 @@ function sideWall(p,l){
 function displayArch(p,l,r,k){
  const w=2.327
  p.box(0,1.911,0,w,3.269,.135,oak,M.PLANK)
- p.arch(0,1.032,.071,w-.118,2.286,0x514944,M.CHROME,l===2?24:11)
+ p.arch(0,1.032,.071,w-.118,2.286,0x514944,M.MIRROR,l===2?24:11)
  archBand(p,0,2.213,.212,w-.116,1.105,.068,honey,M.PLANK,l,21)
  for(let s of [-1,1]){
   p.box(s*1.182,1.731,.176,.205,3.53,.394,oak,M.PLANK)

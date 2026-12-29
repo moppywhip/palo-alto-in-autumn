@@ -197,7 +197,7 @@ function glassRack(q,x,count,l,depth=.312){
 }
 function cabinet(p,l,R,end){
  p.box(0,2.942,.06,3.917,3.347,.137,walnut,M.MAPLE)
- p.front(0,2.965,.141,3.864,3.269,0x8f9e9e,M.CHROME)
+ p.front(0,2.965,.141,3.864,3.269,0x8f9e9e,M.MIRROR)
  p.box(0,2.989,.176,1.981,3.117,.063,0x958475,M.PLANK)
  for(let d of [-1,1]){
   for(let x of [.999,1.878]){
@@ -232,7 +232,7 @@ function cabinet(p,l,R,end){
  monitor(p,0,2.628,.365,1.684,l,end)
  // Reflected upper clerestory divided into four slender panes.
  for(let i of [-.75,-.25,.25,.75]){
-  p.front(i,3.923,.219,.46,1.067,0x788d8d,M.CHROME)
+  p.front(i,3.923,.219,.46,1.067,0x788d8d,M.MIRROR)
   p.box(i,3.954,.249,.465,.039,.046,bronze,M.METAL)
   if(l===2)for(let y of end?[3.993]:[3.397,3.993])bottle(p,i,y,.317,R,1,4)
  }

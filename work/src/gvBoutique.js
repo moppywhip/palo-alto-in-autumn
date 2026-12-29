@@ -268,7 +268,7 @@ function table(p,l){
 function mirror(f,l){
  const q=f.sub(-1.469,-11.857,-pi/2-.073)
  q.box(0,1.088,-.016,.82,1.933,.139,cafe,wood)
- q.front(0,1.102,.056,.721,1.827,0x7f7564,M.GLASS)
+ q.front(0,1.102,.056,.721,1.827,0x7f7564,M.MIRROR)
  for(let i of sides){
   q.box(i*.381,1.066,.059,.043,1.887,.059,brass,metal)
   q.box(i*.377,.114,.047,.076,.217,.152,bronze,wood)

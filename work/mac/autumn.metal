@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167;}
+inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -2069,7 +2069,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primiti
   shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
  }else shadow=.67f;
  float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),0.f,f,scatter,volume,fixtures);
- if(window(m)||m==16||m==19)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
+ if(window(m)||m==16||m==19||m==168)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
  second=wildView(second,p,v,hit.dist,f);
  return mix(second,back,smoothstep(58.f,96.f,dist));
@@ -2092,6 +2092,10 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
   return mix(rgb,reflection*coat,.176f+fresnel*.602f)+sun*.767f;
  }
  if(m==59)return reflection*(.248f+.417f*fresnel)*float3(.812,.89,.98)+base*.31f+sun;
+ // Silvered wall glass has a much smaller diffuse return than fittings.
+ // A second pass through the glass gives the reflected scene a mild
+ // green cast. The front surface flares slightly at grazing angles.
+ if(m==168)return mix(base,reflection*float3(.964f,.994f,.976f),.967f+fresnel*.027f)+sun;
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  // Clear glaze above a diffuse ceramic body. Preserve the dark inner
  // return under a lip and pick up the showroom lights at grazing angles.
@@ -2197,7 +2201,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float blocked=0.f;
   // Chrome and tinted automotive glass have no diffuse term in glazing.
   // Spending a second ray on indirect diffuse here has no visible effect.
-  const bool mirror=m==19||m==59;
+  const bool mirror=m==19||m==168||m==59;
   if(f.film.w>2.5f&&f.field.z>.5f&&!leaf(m)&&!mirror){
    gi=lightAt(uv,z,n,incoming,localShape);
    if(z<28.f)blocked=float(lampShade.sample(linearClamp,uv).r)*gi.w*(1.f-smoothstep(19.f,28.f,z));

@@ -161,7 +161,7 @@ function counter(q,l){
  for(let d of mirrorCenters){
   const u=wall.sub(d-C,.081)
   u.arch(0,1.031,0,2.339,2.101,0x754028,M.PLANK,16)
-  u.arch(0,1.059,.016,2.113,1.969,0x716052,M.GLASS,16)
+  u.arch(0,1.059,.016,2.113,1.969,0x716052,M.MIRROR,16)
   u.ring(0,1.963,.032,1.072,1.083,.098,walnut,M.PLANK,18)
   u.ring(0,1.963,.039,1.047,1.061,.021,aged,M.METAL,18)
   for(let s of [-1,1])u.box(s*1.122,1.527,.014,.097,.945,.092,walnut,12)

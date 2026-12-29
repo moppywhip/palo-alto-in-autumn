@@ -154,10 +154,10 @@ function mirror(f,x,y,z,w,h,shape,l,m=brass){
   if(l)q.ring(0,0,.022,r-.015,h*.5-.015,.007,white,M.GLOW,42,0,pi*2)
  }else if(shape===1){
   q.arch(0,-h*.5-.027,.002,w+.049,h+.051,m,M.METAL,24)
-  q.arch(0,-h*.5,.012,w,h,silver,M.CHROME,24)
+  q.arch(0,-h*.5,.012,w,h,silver,M.MIRROR,24)
  }else{
   q.box(0,0,-.013,w+.04,h+.043,.057,m,M.METAL)
-  q.front(0,0,.024,w,h,silver,M.CHROME)
+  q.front(0,0,.024,w,h,silver,M.MIRROR)
   if(l)for(let s of [-1,1])q.front(s*(w*.5-.025),0,.029,.011,h-.052,snow,M.GLOW)
  }
 }

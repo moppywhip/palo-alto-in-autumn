@@ -268,7 +268,7 @@ function gilding(f,l){
    if((s===1&&i===0)||(s===-1&&i===1)){
     v.box(0,2.133,0,1.589,1.505,.075,wood,M.PLANK)
     v.box(0,2.133,.044,1.496,1.412,.039,gilt,M.METAL)
-    v.front(0,2.132,.068,1.459,1.369,0xc0af99,M.CHROME)
+    v.front(0,2.132,.068,1.459,1.369,0xc0af99,M.MIRROR)
    }else artwork(v,l,0,2.089,1.239,1.008,53+3*s+i)
    v.pipe([0,2.886,0],[0,2.889,.271],.022,gilt,M.METAL,.021,8)
    v.box(0,2.881,.232,.597,.101,.137,gilt,M.METAL)

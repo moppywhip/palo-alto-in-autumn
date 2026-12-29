@@ -183,7 +183,7 @@ export function displays(f,l){
  {
   const q=f.sub(28.916,5.254,-pi/2)
   q.box(0,1.372,.016,.857,1.843,.139,walnut,M.MAPLE)
-  q.front(0,1.371,.089,.803,1.796,0xced4d4,M.CHROME)
+  q.front(0,1.371,.089,.803,1.796,0xced4d4,M.MIRROR)
   for(let x of sides)q.front(x*.387,1.397,.106,.009,1.66,lamp,M.GLOW)
  }
 }
