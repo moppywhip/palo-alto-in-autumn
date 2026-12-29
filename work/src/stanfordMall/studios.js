@@ -29,7 +29,7 @@ function bottles(q,l,w,n=5){
  q.box(0,2.142,.167,w-.074,.029,.064,glow,M.GLOW)
 }
 const white=0xf5eee4
-function styling(p,l,rinse=false){
+export function styling(p,l,rinse=false){
  p.pole(0,0,.009,.051,.341,chrome,M.CHROME,.318,12)
  p.pole(0,0,.061,.419,.08,chrome,M.CHROME,.076,9)
  p.box(0,.534,0,.572,.154,.499,black,M.FABRIC)

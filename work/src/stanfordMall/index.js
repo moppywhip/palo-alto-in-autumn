@@ -15,6 +15,18 @@ import {atelierRow} from './atelierRow.js'
 import {orchard} from './orchard.js'
 import {ell} from './ell.js'
 import {westGarden} from './westGarden.js'
+import {courtShell} from './court.js'
+import {tailorShops} from './tailor.js'
+import {jewellers} from './jewellers.js'
+import {shelves} from './shelves.js'
+import {palantine} from './palantine.js'
+import {nursery,mattress} from './nursery.js'
+import {pavilion} from './pavilion.js'
+import {delarosa} from './delarosa.js'
+import {azmoor} from './azmoor.js'
+import {ergonomics} from './ergonomics.js'
+import {sandCoffee} from './sandCoffee.js'
+import {sandHill} from './sandHill.js'
 import {varley} from './varley.js'
 import {skims} from './skims.js'
 import {aaChange} from './aaChange.js'
@@ -113,6 +125,19 @@ atelierRow(plan)
 orchard(plan)
 ell(plan)
 westGarden(plan)
+courtShell(plan)
+tailorShops(plan)
+jewellers(plan)
+shelves(plan)
+palantine(plan)
+nursery(plan)
+mattress(plan)
+pavilion(plan)
+delarosa(plan)
+azmoor(plan)
+ergonomics(plan)
+sandCoffee(plan)
+sandHill(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())

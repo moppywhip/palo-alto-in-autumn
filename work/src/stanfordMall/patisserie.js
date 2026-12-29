@@ -37,7 +37,7 @@ export function roundCake(p,l,c,k=1,layers=false){
   if(layers)p.disk(0,.194*k,0,.033*k,.031*k,0x362f2a,M.MATTE,9)
  }
 }
-function baked(p,l,w,d,layered=false){
+export function baked(p,l,w,d,layered=false){
  const c=layered?metal:brown,N=Math.max(2,Math.floor(w/.391))
  casework(p,w,.568,d,layered?eggshell:wine,layered?M.LIMESTONE:M.MAPLE,milk)
  for(let j=0;j<3;j++){

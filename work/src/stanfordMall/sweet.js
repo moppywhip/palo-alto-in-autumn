@@ -107,7 +107,7 @@ function bark(p,l,w,d){
  p.box(0,1.491,.009,w-.054,.043,.174,glow,M.GLOW)
  glass(p,0,w-.011,.776,1.515,d*.527,.173)
 }
-function ribbons(p,l,w,d,c=oak,m=4){
+export function ribbons(p,l,w,d,c=oak,m=4){
  const R=rng(78*p.x+p.z),n=Math.round(w/.269)
  casework(p,w,.601,d,c,M.MAPLE,white)
  p.box(0,1.286,-d*.5+.056,w,1.994,.112,tint(c,.721),M.MAPLE)
