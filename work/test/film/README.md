@@ -4,7 +4,7 @@ The [one-minute film](https://moppywhip.github.io/palo-alto-in-autumn/) uses 21 
 
 ## Capture
 
-Use a Mac with the game [built from source](../../../README.md), Node.js and FFmpeg with libx264rgb and libx264. The published film uses the world from `0076a6c` with the current capture and editing tools. Rebuilding with newer game assets will show newer streets. Run these commands from `work`. The lossless intermediate needs about 30 GB of space.
+Use a Mac with the game [built from source](../../../README.md), Node.js and FFmpeg with libx264rgb and libx264. This version of the film uses the world and the renderer from `preview-51`. Rebuilding with newer game assets will show newer streets. Run these commands from `work`. The lossless intermediate needs about 30 GB of space.
 
 ```sh
 set -e -o pipefail
@@ -18,7 +18,13 @@ build/film/camera 3840 1920 60 build/film/shots.json "$(node test/autumnFilm.mjs
     -movflags +frag_keyframe+empty_moov+default_base_moof build/film/takes.mp4
 ```
 
-The [camera](../film.mm) integrates five to nine renders per frame across a 198° shutter interval. Each render advances the camera and the world. Metal averages the samples in linear light. The camera starts each take with 12 warm-up frames so a cut never blends in the prior shot.
+The [camera](../film.mm) integrates sixteen renders per frame across a 198° shutter interval. Each render advances the camera and the world. Metal averages the samples in linear light. The camera starts each take with 12 warm-up frames so a cut never blends in the prior shot.
+
+## Canopy motion
+
+The walk past the Stanford Theatre runs from 10 to 15 seconds. The ride beside Caltrain runs from 27.5 to 30 seconds. Each frame includes all 16 camera sampling positions in the game. A leaf silhouetted against the sky sees the same distribution of positions on successive frames.
+
+For a repeatable check on the geometry, build and run [canopyTravel.mm](../canopyTravel.mm) as described in the [test commands](../../../README.md). The camera, light, wind and sampling phase stay fixed. The test moves the point used for selecting detail by a centimetre at a time and counts pixels whose depth changes, including the busiest 32 × 32 pixel square. This isolates branches changing shape from branches moving in the wind or passing behind a pole. [crown.mm](../crown.mm) checks that the two versions of each shoot are available throughout the blend.
 
 ## Edit and check
 
@@ -38,7 +44,7 @@ From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-u
 
 At [Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46), enter through the teal doors and follow the oak tables toward the mural. Visit the bar and kitchen, sit by the banquette for mushroom bao and head out to the patio for pizza. The [Wildseed camera path](../wildFilm.mjs) lasts 30 seconds.
 
-The nine shots at Local Union use `preview-47`. Wildseed uses `preview-46`. Use the current capture scripts with that version’s app resources for the closest match. The game seats the character, places each order, moves the servers and sets down the dishes. Each camera path checks the seat and order before capture. The two stereo mixes use the same wind, voices, street sounds, footsteps and plate sounds as the game.
+The nine shots at Local Union use `preview-50`. Wildseed uses `preview-46`. Use the current capture scripts with that version’s app resources for the closest match. The game seats the character, places each order, moves the servers and sets down the dishes. Each camera path checks the seat and order before capture. The two stereo mixes use the same wind, voices, street sounds, footsteps and plate sounds as the game.
 
 Run the commands from `work` on a Mac after building the game. They use Node, FFmpeg with libx264, and Python with NumPy and SciPy. Start with an empty output directory. The raw frames go directly to the encoder.
 

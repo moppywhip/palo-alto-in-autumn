@@ -1,4 +1,4 @@
-// The 21 in-game shots in the revised Preview 50 trailer, including the two
+// The 21 in-game shots in the Preview 51 trailer, including the two
 // overlapping seconds between sunset and the theatre lights coming on.
 // In a build of the game, run
 //   sh mac/compile test/film.mm -o build/film
@@ -53,8 +53,10 @@ const shots=[
  // Dusk
  [8.5,3,72.5,[30.73,-4.5455000000000005,0.07655,0.14082,2.7995,48.385],[33.620000000000005,-5.1617500000000005,0.024275000000000005,0.15731,2.77825,46.6425],[36.510000000000005,-5.7780000000000005,-0.027999999999999997,0.1738,2.757,44.9]]
 ]
-const samples=[6,9,6,8,8,6,5,6,5,7,9,5,7,6,6,9,5,9,5,5,5]
-assert.equal(samples.length,shots.length)
+// Integrate a complete cycle of the renderer's 16 subpixel offsets on
+// every video frame. Partial cycles alternate the coverage of fine twigs
+// and wires, particularly when they are silhouetted against the sky.
+const samples=shots.map(()=>16)
 const fps=60
 assert(samples.every(n=>Number.isInteger(n)&&n>=1&&n<=16))
 const lengths=shots.map(([length,,,stage,...commands])=>{
