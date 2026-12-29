@@ -65,7 +65,7 @@ for(let r of data.b){
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
   let glass=0,canopy=0,tumblers=0,coolers=0,dispensers=0
-  const menuPanes=[0,0]
+  const menuPanes=[0,0],lenses=new Map()
   // Local Union uses the pane material for curved glass.
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
@@ -163,6 +163,20 @@ for(let r of data.b){
       continue
      }
     }
+    // LensCrafters uses the refraction pass for each prescription lens.
+    // Distinguish its fan of fourteen triangles from true shop windows.
+    if(id===59401&&l===2&&b.c[4*j]===79&&b.c[4*j+1]===0&&b.c[4*j+2]===0){
+     const center=b.i[i+2]*5,[x,y,z]=b.v.subarray(center,center+3)
+     assert(x>128.4&&x<138.5&&y>.94&&y<2.34&&z>11.68&&z<25.32)
+     const key=[x,y,z].join(',')
+     lenses.set(key,(lenses.get(key)||0)+1)
+     for(let k=0;k<3;k++){
+      const v=b.i[i+k]
+      assert.equal(b.n[4*v+3],78)
+      assert(Math.hypot(x-b.v[5*v],y-b.v[5*v+1],z-b.v[5*v+2])<.042)
+     }
+     continue
+    }
     // Oklava has six open tumblers on its tables. Each section has a
     // foot, a water surface and seven pairs of sloped wall triangles.
     if(id===1001&&l===2&&b.c[4*j]===170&&b.c[4*j+1]===255&&b.c[4*j+2]===0){
@@ -205,6 +219,10 @@ for(let r of data.b){
   }
   if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
   if(id===59672||id===66862)assert.equal(canopy,8)
+  if(id===59401&&l===2){
+   assert.equal(lenses.size,454*2)
+   assert([...lenses.values()].every(n=>n===14))
+  }
   assert(glass>0&&glass%2===0)
   if(l===2)panes+=glass/2
  }
