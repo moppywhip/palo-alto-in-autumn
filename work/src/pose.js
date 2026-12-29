@@ -472,7 +472,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     wristX=gx-.063*sin(hand);wristY=gy+.063*cos(hand);wristZ=gz+.029
    }else{
     hand=1.284
-    wristX=dishCenter-.107;wristY=workHeight+.171;wristZ=-.201
+    wristX=dishCenter-.107;wristY=workHeight+.171;wristZ=-.1974
    }
   }
   if(sit&&!meal){
@@ -488,11 +488,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     // Leave the fingers just short of the knife and fork. The round
     // marble tops and the maple ones differ in both height and reach.
     const plate=support.table.plate
-    wristX=support.distance-.232+.009*s*d
-    wristY=plate.y-support.base+.044+.004*sin(time*1.54+phase+d)
-    wristZ=d*(.223+.004*sin(phase+time))
-    hand=1.477+.024*s
-    pronation=d*1.25
+    wristX=support.distance-.303+.005*s*d
+    wristY=plate.y-support.base+.04568+.00032*sin(time*1.54+phase+d)
+    wristZ=d*(.224+.003*sin(phase+time))
+    hand=1.536+.0016*s
+    pronation=d*1.531
    }else if(player||support?.bench){
     // Match the hands to the two different leg angles. At the end of
     // a phrase a gesturing hand comes gently back down onto its thigh.
@@ -510,7 +510,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    // over the edge with room for the menus, tumblers and spritzes.
    const r=dialog?lift:0
    wristX=(support.edge??.382)-.051+.017*s-.075*r
-   const rest=support.top?support.top+.054:.904+(support.counterSeat%3===2?.007:0)
+   const rest=support.top?support.top+.0554:.904+(support.counterSeat%3===2?.00845:0)
    wristY=rest+.004*sin(time*2.913+phase)+.138*r
    wristZ=d*(.194+.024*sin(phase+time*.732)+.02*r)
    hand=1.523+.526*r

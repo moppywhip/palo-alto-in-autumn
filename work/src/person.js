@@ -1,5 +1,6 @@
 import {linen,shaker,tins,swizzle} from './barWork.js'
 import {garments,handlers,handlerKey} from './canineRig.js'
+import {restingHand} from './hands.js'
 import {curve,patch,bell} from './tailor.js'
 import {bodice,clothLimb,fingers,scarf as woolScarf} from './wardrobe.js'
 import {dinnerKnife,dinnerFork} from './silverware.js'
@@ -390,7 +391,8 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false){
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
  const hand=(lead&&d>0)||track||grip||hair==='helmet'||meal&&(d>0||meal===2)
- if(l===2){
+ if(l===2&&!hand)restingHand(b,tone,d,z,false)
+ else if(l===2){
   loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,skin,11,z,.79)
   fingers(b,tone,d,z,hand,false)
  }else loft(b,[[hand?.749:.703,.003,.025,.012],[.754,-.001,.042,.017],[.784,.005,.043,.023],[.828,.002,.035,.022],[.862,0,.028,.021]],tone,skin,n,z)

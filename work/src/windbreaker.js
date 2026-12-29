@@ -1,3 +1,4 @@
+import {restingHand} from './hands.js'
 import {fingers} from './wardrobe.js'
 import {Frame} from './mesh.js'
 import {M,pi,TAU,cos,sin,abs,min,max,floor,smooth,mix,clamp,tint,blend,rng} from './palette.js'
@@ -95,6 +96,7 @@ const armpiece=[[.842,.002,.033,.035],[.861,.003,.035,.036],[.899,0,.043,.04],[.
  [.954,.001,.051,.052],[1.009,.002,.061,.058],[1.082,.003,.061,.058],[1.112,.003,.058,.056],[1.213,.003,.071,.068],
  [1.323,.005,.068,.07],[1.359,.004,.066,.072],[1.389,.005,.061,.064],[1.411,0,.049,.054],[1.43,0,.012,.017]]
 function hand(b,tone,d,z,grip){
+ if(!grip)return restingHand(b,tone,d,z,true)
  loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,76,17,z,.79)
  fingers(b,tone,d,z,grip,true)
 }

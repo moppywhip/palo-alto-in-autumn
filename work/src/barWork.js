@@ -39,7 +39,7 @@ function mixDrink(t){
  // Roll about the forearm. Both palms stay flat against the ends
  // even at the top of a stroke, where the tins are at an angle.
  const hand=d=>{
-  const grip=d*(d>0?.1522:.151)
+  const grip=d*(d>0?.15132:.14933)
   return wrist(x-.073,y-grip*sin(roll),z+grip*cos(roll),TAU/4,0,-roll)
  }
  return {
@@ -63,7 +63,7 @@ function ringUp(t){
  return {
   tilt:-.168-.091*reach+.105*check,nod:-.402-.139*reach+.341*check+.023*cos(t*2.43),
   yaw:-.102+.076*reach+.39*check,turn:-.297+.131*reach+.954*check+.052*cos(t*.88),
-  left:wrist(mix(.171,.259,reach)+.05652*tap,1.113+.046*(1-reach)+dy,-.168+dx,1.408,-.036,-.39),
+  left:wrist(mix(.171,.259,reach)+.05819*tap,1.113+.046*(1-reach)+dy,-.168+dx,1.408,-.036,-.39),
   right:wrist(.223+.011*sin(2*t),1.026+.029*cos(t*.847),.192+.032*sin(1.16*t),1.398,.152,1.014)
  }
 }
