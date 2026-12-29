@@ -15,10 +15,10 @@ struct Weather {
  float gold,dusk,glow,warmth,ev;
 };
 static const Weather timesOfDay[]={
- {@"Clear morning",{.63f,.83f,.52f},{1.17f,1.022f,.771f},{.465f,.581f,.76f},{1.34f,1.36f,1.21f},{.056f,.252f,.647f},{.529f,.655f,.769f},.08f,0,.081f,.12f,.975f},
- {@"Late afternoon",{-.754f,.574f,.608f},{1.477f,1.037f,.581f},{.429f,.511f,.685f},{1.45f,1.207f,.844f},{.064f,.29f,.673f},{.753f,.697f,.615f},.49f,0,.108f,.218f,1.f},
- {@"Golden hour",{-.914f,.324f,.314f},{1.83f,.893f,.343f},{.403f,.397f,.511f},{1.765f,.916f,.502f},{.093f,.218f,.508f},{.891f,.568f,.389f},1,0,.154f,.516f,1.056f},
- {@"Blue hour",{-.81f,.112f,.31f},{.185f,.077f,.04f},{.117f,.161f,.301f},{.912f,.291f,.196f},{.01f,.028f,.118f},{.253f,.261f,.356f},.75f,1,.204f,1,1.18f}
+ {@"Clear morning",{.63f,.83f,.52f},{1.344f,1.138f,.854f},{.412f,.557f,.757f},{1.34f,1.36f,1.21f},{.056f,.252f,.647f},{.529f,.655f,.769f},.08f,0,.081f,.12f,.975f},
+ {@"Late afternoon",{-.754f,.574f,.608f},{1.788f,1.151f,.557f},{.377f,.466f,.644f},{1.553f,1.253f,.927f},{.037f,.235f,.544f},{.74f,.707f,.688f},.49f,0,.108f,.218f,1.f},
+ {@"Golden hour",{-.914f,.324f,.314f},{2.186f,1.045f,.364f},{.34f,.37f,.544f},{1.901f,.954f,.552f},{.059f,.16f,.445f},{.96f,.615f,.49f},1,0,.154f,.516f,1.056f},
+ {@"Blue hour",{-.81f,.112f,.31f},{.224f,.108f,.054f},{.101f,.157f,.313f},{.782f,.311f,.214f},{.007f,.037f,.189f},{.203f,.243f,.392f},.75f,1,.204f,1,1.18f}
 };
 struct Renderer {
  GPU dev;Queue queue;City& city;Reflections rays;
@@ -31,7 +31,7 @@ struct Renderer {
  Vista vista;
  CameraLens lens;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows,glazing;Compute sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,diffuse,present;
+ Pipeline geometry,shadows,glazing;Compute sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,spread,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
  // Recenter a single shadow cascade a quadrant at a time while walking.
  // The visible cascade stays intact until all four quadrants are ready.
@@ -46,7 +46,9 @@ struct Renderer {
  float4x4 pendingLight;
  float3 pendingCenter;
  Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2],lampHistory[2],lampShade[2];
- Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],bloom[2],velocity;
+ Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],velocity;
+ static constexpr int glowLevels=6;
+ Texture bloom[glowLevels],veil[glowLevels-1];
  Buffer inst[3],joints[3],fixtures;
  int width=0,height=0,frames=0,mode=1,quality=2;
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
@@ -73,7 +75,8 @@ struct Renderer {
   sampleSpecular=program(d,library,@"sampleSpecular");
   sampleLight=program(d,library,@"sampleLight");filterLight=program(d,library,@"filterLight");
   illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
-  glow=program(d,library,@"glow");diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
+  glow=program(d,library,@"glow");spread=program(d,library,@"spread");
+  diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
   auto ds=[MTLDepthStencilDescriptor new];ds.depthWriteEnabled=YES;
   ds.depthCompareFunction=MTLCompareFunctionGreater;writeNear=[dev newDepthStencilStateWithDescriptor:ds];
   ds.depthCompareFunction=MTLCompareFunctionLess;writeFar=[dev newDepthStencilStateWithDescriptor:ds];
@@ -118,6 +121,12 @@ struct Renderer {
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
   hdr=texture(dev,@"Radiance",w,h);
+  for(int i=0;i<glowLevels;i++){
+   const int scale=(quality>1?2:4)<<i;
+   int x=(w+scale-1)/scale,y=(h+scale-1)/scale;
+   bloom[i]=texture(dev,@"Light footprint",x,y);
+   if(i<glowLevels-1)veil[i]=texture(dev,@"Optical diffusion",x,y);
+  }
   for(int i=0;i<2;i++){
    int scale=3;
    int gw=quality>2?(w+scale-1)/scale:1,gh=quality>2?(h+scale-1)/scale:1;
@@ -127,7 +136,6 @@ struct Renderer {
    lampHistory[i]=texture(dev,@"Lamp visibility",gw,gh,MTLPixelFormatR16Float);
    lampShade[i]=texture(dev,@"Filtered lamp visibility",gw,gh,MTLPixelFormatR16Float);
    taa[i]=texture(dev,@"History",w,h);
-   bloom[i]=texture(dev,@"Soft light",(w+3)/4,(h+3)/4);
    if(!shadow[i]){
     int s=quality>2?(i?4096:6144):quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
     shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
@@ -501,7 +509,7 @@ struct Renderer {
   if(quality>2){
    textures({shape,depth,contactField});
    dispatch(e,sampleContact,(int)contactField.width,(int)contactField.height);
-   textures({depth,shadow[0],shadow[1],airLight});
+   textures({shadow[0],shadow[1],airLight});
    dispatch(e,sunlight,(int)airLight.width,(int)airLight.height);
   }
   moving.bind(e,slot,*rt);
@@ -531,14 +539,19 @@ struct Renderer {
    if(!lens.held)lens.point=CameraLens::portrait(city,f).xy;
    lens.develop(e,result,hdr);result=hdr;
   }
-  int bw=(int)bloom[0].width,bh=(int)bloom[0].height;
-  textures({result,depth,bloom[0]});dispatch(e,glow,bw,bh);
-  for(int i=0;i<2;i++){
-   float2 dir=i?float2{0,1.75f}:float2{1.75f,0};
-   [e setBytes:&dir length:sizeof(dir) atIndex:1];
-   textures({bloom[i],bloom[1-i]});dispatch(e,diffuse,bw,bh);
+  auto pass=[&](Compute pipeline,Texture t){
+   dispatch(e,pipeline,(int)t.width,(int)t.height);
+  };
+  textures({result,bloom[0]});pass(glow,bloom[0]);
+  for(int i=1;i<glowLevels;i++){
+   textures({bloom[i-1],bloom[i]});pass(spread,bloom[i]);
   }
-  textures({result,bloom[0],target});dispatch(e,present,(int)target.width,(int)target.height);
+  Texture soft=bloom[glowLevels-1];
+  for(int i=glowLevels-2;i>=0;i--){
+   textures({bloom[i],soft,veil[i]});pass(diffuse,veil[i]);
+   soft=veil[i];
+  }
+  textures({result,soft,target});dispatch(e,present,(int)target.width,(int)target.height);
   [e endEncoding];
   previous=f;history=true;frames++;
  }

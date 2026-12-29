@@ -98,10 +98,21 @@ inline float4 cumulus(float3 v,float3 origin,texture3d<half> clouds,constant Fra
   if(trans<.013f)break;
  }
  float weight=1.f-trans;
- float3 bounce=f.sky.rgb*(.49f*weight+.537f*openSky)+f.horizon.rgb*(.064f*weight+.119f*openSky);
- float scatter=.801f+.134f*sqr(facing)+1.281f*pow(facing,15.f);
- float3 direct=f.day.rgb*(.098f*weight+scatter*lit);
- float3 shade=bounce+direct;
+ float3 ambient=f.sky.rgb*(.445f*weight+.421f*openSky);
+ // Silver lining and a peach underside. Thin edges stay bright. In
+ // thicker lobes the blue light from above cools the shadows.
+ float side=pow(facing,5.5f);
+ float grazing=weight*(1.f-weight);
+ float glow=.158f*weight+.195f*openSky+.218f*grazing;
+ float3 light=f.day.rgb*(.794f+.216f*sqr(facing)+.892f*side);
+ float3 shade=ambient+f.horizon.rgb*(.063f*weight+.052f*openSky)+light*(lit+.106f*glow);
+ shade+=float3(1.f,.884f,.66f)*grazing*(.078f+.394f*side)*f.mood.y;
+ if(f.mood.x>.5f){
+  float3 blue=float3(.021f,.042f,.099f)*weight+f.sky.rgb*.538f*openSky;
+  float3 rose=mix(float3(.163f,.076f,.067f),float3(.679f,.221f,.137f),side);
+  float warmth=lit*.861f+grazing*.471f+.107f*weight;
+  shade=blue+rose*warmth;
+ }
  return float4(shade,weight)*haze;
 }
 inline float3 cirrus(float3 color,float3 v,float3 origin,constant Frame& f){

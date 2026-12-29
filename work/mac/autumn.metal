@@ -584,7 +584,6 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  float3 p=i.fromEye+f.eyeTime.xyz;
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
- float4 pigment=float4(1);
  float scatter=0.f;
  if(m>=69&&m<=72){
   float u=fmod(f.eyeTime.w+(m>=71?18.f:0.f),36.f);
@@ -1510,11 +1509,30 @@ inline float3 viewRay(float2 uv,constant Frame& f){
  return f.forward.xyz+t.x*f.right.xyz+t.y*f.up.xyz;
 }
 inline float eyeZ(float depth,constant Frame& f){return f.proj.y/(depth+f.proj.x);}
+// Low sun and high sky are separate light sources. A deep scattering
+// column just above the ridge warms the west while east-facing streets
+// see a thinner peach band above the blue-grey shadow of the earth.
 inline float3 air(float3 v,constant Frame& f){
- float h=smoothstep(-.158f,.914f,v.y);
- float focus=pow(saturate(dot(f.sun.xyz,v)),5.f);
- float3 base=mix(f.horizon.rgb,f.zenith.rgb,pow(h,.38f));
- return base+float3(1,.625,.29)*focus*f.day.r*(.25f+.16f*f.mood.y);
+ float elevation=max(0.f,v.y+.023f);
+ float mu=saturate(dot(v,f.sun.xyz));
+ float west=sqr(saturate(.5f+.5f*dot(v.xz,f.sun.xz)));
+ float toward=west*west;
+ float amber=smoothstep(.12f,1.f,f.mood.y);
+ float bank=exp2(-68.f*sqr(elevation-.135f));
+ float3 band=float3(.209f,.081f,.073f)*bank*(1.f-toward);
+ if(f.mood.x>.5f){
+  float3 cold=float3(.013f,.046f,.148f);
+  float3 glow=mix(float3(.109f,.187f,.371f),float3(1.153f,.446f,.179f),toward);
+  float3 twilight=mix(cold,glow,exp2(-8.35f*elevation));
+  twilight+=float3(.18f,.054f,.097f)*bank*west;
+  return twilight+.57f*band;
+ }
+ float3 rim=mix(mix(float3(.893f,1.116f,1.31f),float3(1.049f,.796f,.798f),amber),f.horizon.rgb,toward);
+ float optical=exp2(-(4.63f+1.665f*amber-1.173f*west)*elevation);
+ float3 sky=mix(f.zenith.rgb,rim,optical);
+ float3 glow=mix(float3(1,.892,.778),float3(1,.579,.262),amber);
+ sky+=glow*f.day.r*(.108f*pow(mu,2.6f)+.177f*pow(mu,10.f));
+ return sky+band*amber;
 }
 #include "Clouds.metal"
 #include "Horizon.metal"
@@ -1525,18 +1543,19 @@ float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
  float4 fog=cumulus(ray,f.eyeTime.xyz,clouds,f,false);
  sky=sky*(1-fog.a)+fog.rgb;
  float spread=pow(sun,41.f)*.48f+pow(sun,366.f)*1.12f+pow(sun,2301.f)*4.84f+smoothstep(.999977f,.999995f,sun)*27.f;
- sky+=float3(1,.792,.544)*spread*(1-f.mood.x*.937f)*(1.f-fog.a*.954f);
- sky=mix(f.horizon.rgb,sky,smoothstep(-.092f,.035f,ray.y));
+ sky+=float3(1,.792,.544)*spread*(1.f-f.mood.x)*(1.f-fog.a*.954f);
+ sky=mix(air(float3(ray.x,-.025f,ray.z),f),sky,smoothstep(-.092f,.028f,ray.y));
  return sky;
 }
 float3 atmosphere(float3 color,float3 ray,float d,constant Frame& f){
  float alignment=saturate(dot(ray,f.sun.xyz));
  float against=pow(alignment,8.f);
  float dist=max(0.f,d-2.f);
- float density=.00124f+.000489f*f.mood.y;
+ // Keep the shadowed air a little cooler and clearer between trees.
+ float density=(.000824f+.000324f*f.mood.y)*mix(1.f,1.48f,smoothstep(52.f,276.f,dist));
  float extinction=density*(min(dist,341.f)+max(0.f,dist-341.f)*.45f);
  float haze=1.f-exp(-extinction*(1.f+.72f*against));
- float3 fog=mix(f.fog.rgb*.884f,air(ray,f)*.509f,smoothstep(72.f,1620.f,dist));
+ float3 fog=mix(f.fog.rgb*float3(.85f,.896f,.975f),air(ray,f)*.509f,smoothstep(72.f,1620.f,dist));
  fog+=float3(.84,.504,.204)*against*.267f*f.day.r;
  return mix(color,fog,haze);
 }
@@ -2409,7 +2428,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   }
   shade=mix(shade*float3(.956,.987,.968),ref*float3(.975,1.025,1.05),factor)+sun*f.day.rgb*.279f;
  }
- if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un));
+ if(f.film.w>2.5f)shade+=lightShafts(airLight,uv,pane?min(z,float(pane&65535u)/160.f)*length(un):z*length(un),dir,f);
  shade=throughUniversity(shade,dir,d<.0000001f?1000.f:z*length(un),f);
  shade=wildView(shade,f.eyeTime.xyz,dir,d<.0000001f?1000.f:z*length(un),f);
  float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
@@ -2488,53 +2507,49 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  out.write(half4(half3(o),half(c.w)),k);
 }
 
-// Soft bloom plus a low-resolution radial integration of light through leaves.
-kernel void glow(constant Frame& f [[buffer(0)]],texture2d<half> scene [[texture(0)]],depth2d<float> depth [[texture(1)]],
- texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
- float2 sz=float2(out.get_width(),out.get_height());
- float2 uv=(float2(k)+.5f)/sz;
- float3 c=0;
- for(int y=0;y<2;y++)for(int x=0;x<2;x++){
-  float3 lum=float3(scene.sample(linearClamp,uv+(float2(x,y)-.5f)*.5f/sz).rgb);
-  c+=min(lum,float3(6.67))*smoothstep(.604f,1.61f,max(lum.x,max(lum.y,lum.z)));
- }
- c*=.25f;
- float rays=0;
- if(f.sunXY.z>.0001f){
-  float2 v=f.sunXY.xy-uv;
-  float2 stepD=v*.021f;
-  float2 pos=uv+stepD*dither(float2(k));
-  float total=0;
-  for(int i=0;i<32;i++){
-   float z=eyeZ(depth.sample(pointClamp,pos),f);
-   total+=smoothstep(21.f,128.f,z);
-   pos+=stepD;
-  }
-  rays=total/32.f*f.sunXY.z*exp(-length(v*float2(f.right.w,1))*4.9f);
- }
- out.write(half4(half3(c),half(rays)),k);
+// Wet glass, illuminated signs, the sun through a leaf. Use the same
+// optical response to a bright source at every distance. Begin *after*
+// temporal integration so a subpixel filament has a stable footprint.
+kernel void glow(constant Frame& f [[buffer(0)]],texture2d<half> scene [[texture(0)]],
+ texture2d<half,access::write> out [[texture(1)]],uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)/float2(out.get_width(),out.get_height());
+ float3 c=max(0.f,float3(scene.sample(linearClamp,uv).rgb));
+ float peak=max(c.r,max(c.g,c.b));
+ // A soft knee begins below diffuse white. Roll off rare very hot
+ // samples by uniformly scaling all channels to retain the emitter hue.
+ float shoulder=smoothstep(.188f,1.613f,peak*f.film.x);
+ float energy=(.063f+.937f*shoulder)/(1.f+.096f*peak);
+ out.write(half4(half3(c*energy),half(sqrt(min(2.f,luma(c))))),k);
 }
-kernel void diffuse(constant Frame& f [[buffer(0)]],constant float2& dir [[buffer(1)]],texture2d<half> src [[texture(0)]],texture2d<half,access::write> out [[texture(1)]],uint2 k [[thread_position_in_grid]]){
- float2 sz=float2(out.get_width(),out.get_height());
- float2 uv=(float2(k)+.5f)/sz,dx=dir/sz;
- float4 c=float4(src.sample(linearClamp,uv))*.1757f;
- for(int i=1;i<=7;i++){
-  float d=float(i);
-  float w=.1757f*exp(-d*d*.097f);
-  c+=(float4(src.sample(linearClamp,uv+dx*d))+float4(src.sample(linearClamp,uv-dx*d)))*w;
+kernel void spread(texture2d<half> src [[texture(0)]],texture2d<half,access::write> out [[texture(1)]],
+ uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)/float2(out.get_width(),out.get_height());
+ float2 d=1.f/float2(src.get_width(),src.get_height());
+ // Filter before reducing. The four inner squares overlap the outer
+ // taps so high contrast points do not hop as the camera moves.
+ half4 v=src.sample(linearClamp,uv)*.125h;
+ for(int a=0;a<4;a++){
+  float2 s=d*float2(a&1?1.f:-1.f,a&2?1.f:-1.f);
+  v+=src.sample(linearClamp,uv+s)*.125h;
+  v+=src.sample(linearClamp,uv+2.f*s)*.03125h;
+  v+=src.sample(linearClamp,uv+float2(2.f*s.x,0.f))*.03125h;
+  v+=src.sample(linearClamp,uv+float2(0.f,2.f*s.y))*.03125h;
  }
- out.write(half4(c),k);
+ out.write(v,k);
+}
+kernel void diffuse(constant Frame& f [[buffer(0)]],texture2d<half> local [[texture(0)]],
+ texture2d<half> wider [[texture(1)]],texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
+ float2 uv=(float2(k)+.5f)/float2(out.get_width(),out.get_height());
+ float2 d=.724f/float2(wider.get_width(),wider.get_height());
+ half4 a=local.sample(linearClamp,uv);
+ half4 b=(wider.sample(linearClamp,uv+d)+wider.sample(linearClamp,uv-d)
+       +wider.sample(linearClamp,uv+float2(-d.x,d.y))+wider.sample(linearClamp,uv+float2(d.x,-d.y)))*.25h;
+ // Red scatters a little farther. The alpha channel carries only
+ // the broad meter reading, so a sharp edge cannot draw an outline.
+ const half3 band=half3(.816h,.771h,.728h);
+ out.write(half4(mix(a.rgb,b.rgb,band),b.a),k);
 }
 
-float3 grade(float3 rgb,constant Frame& f){
- float3 x=sqrt(max(rgb*float3(1.04,1.018,1)*f.film.x,0.f));
- x=(x-.32f)*1.086f+.32f;
- x+=float3(.018,.027,.043)*(1-smoothstep(float3(.015),float3(.39),x));
- x=mix(float3(luma(x)),x,1.052f);
- float3 s=max(x-.706f,0.f);
- x=min(x,.706f)+.294f*(1-exp(-s*3.40136f));
- return x;
-}
 kernel void present(constant Frame& f [[buffer(0)]],texture2d<half> hdr [[texture(0)]],texture2d<half> soft [[texture(1)]],
  texture2d<half,access::write> out [[texture(2)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)/float2(out.get_width(),out.get_height());
@@ -2545,11 +2560,16 @@ kernel void present(constant Frame& f [[buffer(0)]],texture2d<half> hdr [[textur
  float3 left=float3(hdr.sample(linearClamp,uv+float2(0,px.y)).rgb);
  float3 right=float3(hdr.sample(linearClamp,uv-float2(0,px.y)).rgb);
  float3 blurred=(a+b+left+right)*.25f;
- c+=clamp(c-blurred,-.24f*c,.31f*c)*f.film.y;
+ // Keep micro-contrast on masonry and type while softening the edges
+ // of bright apertures, where a hard sharpening kernel makes a halo.
+ float contrast=abs(luma(c-blurred))/(.044f+luma(c)+luma(blurred));
+ c+=clamp(c-blurred,-.17f*c,.24f*c)*f.film.y*(.84f-1.216f*smoothstep(.036f,.409f,contrast));
  float4 bloom=float4(soft.sample(linearClamp,uv));
- c+=bloom.rgb*f.sunXY.w+bloom.a*float3(.336,.216,.082)*(1-f.mood.x);
- c*=1-.382f*dot(uv-.5f,uv-.5f);
- c=f.film.w>2.5f?printFilm(c,f):grade(c,f);
+ float adapt=1.054f-.155f*smoothstep(.165f,.811f,bloom.a);
+ float3 glowTint=mix(float3(1.05f,1.f,.979f),float3(1.115f,.991f,.883f),f.mood.z);
+ c+=bloom.rgb*glowTint*(f.sunXY.w*1.713f);
+ c*=adapt*(1-.448f*dot(uv-.5f,uv-.5f));
+ c=printFilm(c,f);
  c+=(dither(float2(k))-.5f)*.0071f;
  out.write(half4(half3(saturate(c)),1),k);
 }

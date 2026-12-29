@@ -18,19 +18,29 @@ inline float3 historySample(texture2d<half> past,float2 uv,constant Frame& f){
  return max(0.f,sum/(mid.x+(w0.x+w3.x)*mid.y));
 }
 
+// Shape density in perceptual space. A shared toe keeps low-chroma
+// detail in clothing and bark. Compress the three highlight channels
+// gently into ivory while preserving the hue of a painted sign.
 inline float3 printFilm(float3 linear,constant Frame& f){
- // Soft film shoulder and a dark toe with slightly cool open shadows.
- float3 x=max(linear,0.f)*float3(1.012,1.017,1.042)*f.film.x;
+ float dusk=f.mood.x,gold=f.mood.y*(1.f-dusk);
+ float3 light=max(0.f,linear*f.film.x);
+ float3 x=sqrt(light+float3(.000002f));
  float Y=luma(x);
- float shoulder=smoothstep(.31f,4.2f,Y);
- x=mix(x,float3(Y),.221f*shoulder);
- float3 c=sqrt(x+.000006f);
- c=c*(1.107f-.123f*f.mood.x)-.043f+.041f*f.mood.x;
- float3 toe=1-smoothstep(float3(.006),float3(.267),c);
- c+=toe*float3(.026,.031,.038);
- float3 over=max(c-.68f,0.f);
- c=min(c,.68f)+.32f*(1-exp(-over*3.125f));
- float tone=luma(c);
- c=mix(float3(tone),c,1.043f-.13f*smoothstep(.714f,.994f,tone));
- return c;
+ float foot=1.f-smoothstep(.036f,.425f,Y);
+ float body=smoothstep(.076f,.416f,Y)*(1.f-smoothstep(.634f,1.12f,Y));
+ float top=smoothstep(.439f,1.41f,Y);
+ // Slightly cool skylit shadows with a warm bounce in the mid tones.
+ float3 low=float3(.027f,.037f,.054f)+float3(.004f,.003f,.011f)*dusk;
+ float3 high=float3(1.022f,1.004f,.974f);
+ float3 gain=mix(float3(.938f,1.001f,1.08f),high,smoothstep(.081f,.633f,Y));
+ x*=gain;
+ x=x*(1.113f+.088f*body-.048f*dusk)-(.056f-.013f*dusk);
+ x+=low*(1.f-smoothstep(float3(.001f),float3(.32f),x))+.018f*foot;
+ float tone=luma(x);
+ x=mix(float3(tone),x,1.083f+.036f*body-.12f*top-.096f*foot-.043f*gold);
+ // The halation is already in linear light. Do not clip isolated lamps.
+ float3 knee=float3(.652f,.634f,.616f);
+ float3 d=max(x-knee,0.f);
+ float3 span=1.f-knee;
+ return min(x,knee)+span*(1.f-exp(-d/span));
 }
