@@ -1,3 +1,4 @@
+import {garage} from './garagePlan.js'
 import {ramona530} from './ramona530Plan.js'
 import {wineRoom} from './ramona520Plan.js'
 // Guided walks start on a finer grid inside the public interiors. A
@@ -90,6 +91,7 @@ export const rooms=[
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
  ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  ...forestRooms.map(t=>room(t.name,t.contains,...t.grid)),
+ room(garage.name,garage.contains,...garage.grid),
  room(wineRoom.name,wineRoom.contains,...wineRoom.grid),
  ...ramona530.map(t=>room(t.name,t.contains,...t.grid)),
  room(osteria.name,osteria.contains,...osteria.grid),

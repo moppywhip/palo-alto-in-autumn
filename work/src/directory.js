@@ -1,3 +1,4 @@
+import {garage} from './garagePlan.js'
 import {mansoor,forestSpa} from './ramona530Plan.js'
 import {wineRoom} from './ramona520Plan.js'
 // The photo journal uses permanent place IDs. Walk-in businesses share the
@@ -50,6 +51,7 @@ export const walkIns=[
  stop('Marvel Cake','250 University Avenue #107',96.75,51.074,S),
  stop('Salt & Straw','250 University Avenue #110',116.935,9.188,S),
  university('Local Union 271',271,134.93,-9.225,N),
+ university(garage.name,278,garage.stop.x,garage.stop.z,S),
  university('MINISO',281,150.17,-10.224,N),
  university('575 Miishien',326,236.1375,10.28,S),
  university('Bevri',335,227.53,-9.2,N),

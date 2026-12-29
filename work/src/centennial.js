@@ -1,14 +1,15 @@
 // The south side of University, between Centennial Walk and Bryant.
 // Local measurements follow the street grid. Building heights and terraces
 // use the first-return roof survey and the elevations of 270 and 278.
+import {garageRoom} from './garageFloor.js'
+import {side278,rear278} from './garageBryant.js'
+import {keenMark} from './keenFootwear.js'
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,hypot,min,max,abs,round,ceil,floor,mix,clamp,tint,blend,rng,M} from './palette.js'
+import {pi,TAU,max,round,ceil,floor,tint,rng,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,course,reveal,pane,door,shade,blade,canopy} from './millwork.js'
+import {paper,silver,pane,door,shade,blade,canopy} from './millwork.js'
 import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {chair} from './props.js'
-import {pots,bush,tuft} from './garden.js'
-import {arcade} from './ramona.js'
 import {ettan} from './ettan.js'
 const graphite=0x393d40,steel=0x6b7479,plaster=0xe6e1d5,serena=0xb2aca5,base=0x514c48
 const uni=(b,x,z=11.47)=>new Frame(b,x,z,pi)
@@ -204,11 +205,6 @@ function lenses(b,r,l){
 }
 export const centennial={59401:lenses,59404:keen,59687:ettan}
 
-const keenMark=()=>pic('keenSign',304,94,(g,w,h)=>{
- g.strokeStyle='#f4b828';g.lineWidth=6
- g.beginPath();g.ellipse(w/2,h/2,146,42,0,0,TAU);g.stroke()
- textFit(g,'KEEN',w/2,h/2,218,47,'Sans',810,'#ffc035',3)
-})
 function ashlar(f,x,b,w,h,l,c=serena,foot=false){
  let q=f.sub(x,0)
  q.box(0,b+h*.5,-.194,w,h,.388,c,M.STONE)
@@ -270,109 +266,6 @@ function clerestory(q,w,l){
  q.box(0,5.248,-.077,w,.086,.144,graphite,M.METAL)
  q.box(0,7.902,-.068,w,.107,.197,graphite,M.METAL)
 }
-function boot(q,c,l,sport=false){
- // Low and high cut hiking shoes. Local origin is the sole.
- const tag=0xeab044,sole=sport?0xe4dbc8:0x2e2f2d
- q.box(0,.021,0,.247,.039,.103,sole,M.MATTE)
- q.ball(.119,.035,0,.057,sport?sole:0x282829,M.MATTE,.035,.054,6)
- q.ball(0,.073,0,.143,c,M.FABRIC,.055,.058,7)
- q.box(-.072,.115,0,.108,sport?.036:.096,.105,c,M.FABRIC)
- if(l===2){
-  q.box(-.073,sport?.135:.164,0,.064,.009,.067,0x36281b)
-  q.box(-.102,.068,.056,.046,.022,.012,tag,M.FABRIC)
-  for(let j=0;j<3;j++){
-   let x=.008+j*.022
-   q.beam([x,.093,.051],[x-.017,.132-j*.009,0],.008,.016,0xffdc9b,M.FABRIC)
-  }
-  q.beam([-.047,.048,.057],[.005,.117,.045],.012,.014,0x332f28)
-  q.beam([.071,.05,.058],[.042,.104,.045],.013,.014,0x332f28)
- }
-}
-function gearRack(f,w,l,R,aisle=false){
- let wood=0xa76738
- f.box(0,1.721,0,w,3.176,.149,0x75432a,M.PLANK)
- f.box(0,.369,.19,w,.402,.436,wood,M.PLANK)
- const tones=[0xcb8c46,0xcd9837,0xad5b3b,0x53483e,0x434443,0x9e6b39,0xcb7756,0x949a8d,0x496965]
- let n=round(w/.486)
- for(let i=0;i<5;i++){
-  const y=.622+i*.442
-  f.box(0,y,.205,w,.064,.421,wood,M.PLANK)
-  f.box(0,y+.352,.156,w-.102,.036,.053,0xffdfa3,M.GLOW)
-  if(i===4||!l)continue
-  for(let k=0;k<n;k++){
-   const c=R.pick(tones),x=w*((k+.5)/n-.5)
-   let q=f.sub(x,.266,R.b(-.341,.432),y+.034)
-   if(aisle&&l===2)boot(q,c,1,i===1)
-   else{
-    q.box(-.012,.079,0,.233,.104,.164,c,M.FABRIC)
-    q.box(.117,.053,0,.077,.069,.161,0x332e29,M.MATTE)
-    q.box(-.071,.119,0,.118,.102,.163,c,M.FABRIC)
-   }
-   if(l===2)f.front(x,y,.421,.111,.044,paper,M.MATTE)
-  }
- }
- for(let x of [-.5,0,.5])f.box(x*w,1.594,.288,.05,2.919,.084,graphite,M.METAL)
- f.box(0,2.792,.257,w,.459,.103,tint(wood,.625),M.PLANK)
- sign(f,0,2.785,.319,1.221,.384,keenMark(),0xffffff,'Sans',700,0,true)
-}
-function goods(f,l){
- // Entrance on the right, to the west of the first group of trees.
- let g=f.sub(.37,-.152)
- glazing(g,0,4.977,.276,3.646,1,graphite,l,0,0,.066,.425)
- g=f.sub(-5.213,-.146)
- entry(g,0,0,2.049,3.65,0x443b32,l,'278',true,2.646,.16,true)
- for(let s of [-1,1])glazing(g,s*1.394,.744,.209,3.659,1,0x403e38,l,0,2.649,.054)
- // Open retail corner. Walls stop behind both banks of windows.
- f.box(-2.145,.127,-5.991,12.101,.077,11.994,0xae7047,M.PLANK)
- f.box(-2.145,3.931,-5.991,12.113,.231,11.994,0x463d33,stone)
- f.front(-2.15,2.008,-11.892,12.087,3.912,0x977354,M.PLANK)
- f.sub(3.876,-5.986,pi/2).front(0,2,0,11.953,3.888,0xc3a375,M.STONE)
- if(!l)return
- const c=0xa4653d,R=rng(278)
- for(let i=0;i<4;i++){
-  tracklights(f,-2.172,-.676-i*2.974,3.623,11.42,9,l)
-  f.box(-2.172,3.639,-1.226-i*2.951,12.028,.24,.177,0x74472c,M.PLANK)
- }
- for(let x of [-5.996,-1.813,1.969])gearRack(f.sub(x,-11.794),3.684,l,R)
- gearRack(f.sub(3.802,-3.812,pi/2),5.011,l,R,true)
- let v=f.sub(-.529,-6.116)
- counter(v,4.181,1.089,1.083,c,0xd4b797)
- sign(v,0,.652,.574,1.927,.599,keenMark())
- tablet(v,-1.327,.105,1.089,l)
- tablet(v,1.368,.105,1.089,l)
- for(let i=0;i<3;i++){
-  let a=f.sub(-1.208+1.525*i,-1.224,.051*i-.103)
-  let h=[.619,.852,.525][i]
-  counter(a,1.242,h,.837,i===1?0x614537:0x80401c,c)
-  a.box(0,h+.073,-.147,1.023,.144,.346,0xb98646,M.PLANK)
-  if(l===2){
-   for(let j=0;j<6;j++){
-    const u=a.sub((j%3-1)*.374,j<3?.167:-.156,.33*(j%3-1),h+(j<3?0:.152))
-    boot(u,R.pick([0xe18628,0x566346,0x724c2a,0xe5d28e,0xc4a076,0x425259]),l,j>=3)
-   }
-   let q=a.sub(0,-.223,0,h+.15)
-   q.pole(0,0,0,.393,.017,graphite,M.METAL)
-   q.box(0,.467,0,.463,.179,.033,graphite)
-   sign(q,0,.466,.02,.417,.115,['TRAIL','HIKE','EVERYDAY'][i],paper,'Narrow',590,9)
-  }
- }
- for(let k=0;k<7;k++){
-  let v=f.sub(-7.141,-2.14-.574*k)
-  v.box(0,.652,0,.697,.091,.078,0x855330,M.PLANK)
-  v.box(0,1.432,0,.564,2.046,.086,0x855330,M.PLANK)
-  let c=[0x853927,0x835424,0x235449,0xbd933a][k%4]
-  v.box(.142,1.443,0,.381,.545,.412,c,M.FABRIC)
-  v.box(.341,1.402,0,.067,.311,.292,tint(c,.89),M.FABRIC)
-  v.box(.381,1.422,0,.024,.053,.151,0xe0aa54,M.FABRIC)
- }
- for(let j=0;j<3;j++){
-  let p=f.sub(.224-j*1.432,-3.867)
-  p.pole(0,0,2.762,1.212,.018,iron,M.METAL)
-  p.pole(0,0,2.614,.234,.251,0xcf8437,M.METAL,.039,12)
-  p.pole(0,0,2.592,.025,.211,0xffd8a7,M.GLOW,.21,11)
- }
-}
-
 function lobby(f,l){
  const q=f.sub(5.886,0)
  room(q,3.435,7.962,6.726,0xeee3ca,0xb5aba0,0xf2eadc)
@@ -403,7 +296,7 @@ function lobby(f,l){
 const jitter=k=>k%2?1:-1
 function keen(b,r,l){
  let f=uni(b,151.34),w=16.54
- goods(f,l)
+ garageRoom(b,l)
  lobby(f,l)
  let bands=[[-8.27,-6.981],[-3.445,-2.119],[2.859,4.543],[7.229,8.27]]
  for(let [a,c]of bands)ashlar(f,(a+c)/2,0,c-a,7.846,l,serena,true)
@@ -427,35 +320,23 @@ function keen(b,r,l){
  for(let j=0;j<5;j++){
   let a=k.sub((j-2)*step,0)
   clerestory(a,open,l)
-  signBand(a,open,l,j===4)
-  if(j>=3){
-   glazing(a,0,open,.177,3.683,2,graphite,l,-.181,0,.05)
-   a.box(0,.293,-.09,open,.271,.222,base,M.STONE)
-   if(l){
-    let q=a.sub(0,-.97)
-    counter(q,3.755,.748,.881,0x8b522e,0xab7e56)
-    for(let i=-3;i<=3;i++){
-     let x=i*.488,y=.788+.123*(i%2?1:0)
-     q.box(x,(y+.748)/2,0,.408,y-.747,.446,0xd9a059,M.PLANK)
-     boot(q.sub(x,.076,.632,y),[0x553c25,0x874b36,0xd39135,0x455c57][(i+3)%4],l)
-    }
-   }
-  }else pane(a,0,open,.315,3.656,3,graphite,j===1?56:55,l,-.15,2.767,.064)
-  if(j===1)door(a,0,-.037,2.376,3.508,graphite,l,'',true,56)
-  shade(a,0,3.974,open+.065,.19,.982,0x463e39,l,'','Sans',0,.27,.213)
+  signBand(a,open,l,j===3)
+  side278(a,j,open,l)
+  shade(a,0,3.662,open+.065,.177,.97,0x463e39,l,'','Sans',0,.243,.105)
   if(l){
-   for(let s of [-1,1])a.pipe([s*(open/2-.218),3.738,1.12],[s*(open/2-.218),4.891,-.059],.019,steel,M.METAL)
+   for(let s of [-1,1])a.pipe([s*(open/2-.218),3.433,1.098],[s*(open/2-.218),4.769,-.059],.019,steel,M.METAL)
   }
  }
  loft(k,d,l,true);thirdFloor(k,d,l)
  let rear=N(b,151.34,41.51)
  for(let i=-2;i<=2;i++){
   let q=rear.sub(3.308*i,0)
-  ashlar(q,0,0,3.313,8.959,l,serena,true)
-  let v=q.sub(0,.205)
-  clerestory(v,2.437,l)
-  pane(q,0,2.426,.477,3.693,2,graphite,55,l,.044,2.641)
-  if(i===-2)door(q,0,.118,1.264,3.268,graphite,l,'',false,23)
+  if(i===-2)ashlar(q,-1.431,0,.447,7.886,l,serena,true)
+  ashlar(q,i===2?1.432:1.654,0,i===2?.447:.899,7.886,l,serena,true)
+  ashlar(q,0,7.892,3.308,1.067,l)
+  clerestory(q,2.437,l)
+  rear278(q,i,l)
+  q.box(0,4.135,-.037,2.458,.938,.401,graphite,M.METAL)
   if(l){
    q.box(0,4.716,.071,2.476,1.286,.11,graphite,M.METAL)
    shade(q,0,3.997,2.576,.103,.893,0x433e3b,l,'','Sans',0,.33,.184)

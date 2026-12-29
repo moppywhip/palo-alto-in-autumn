@@ -1,3 +1,4 @@
+import {garageWalls} from './garagePlan.js'
 import {ramonaGrade} from './ramona520Plan.js'
 import {firstWalls} from './firstPresbyterian.js'
 import {willowsWalls,marketGrade} from './willowsPlan.js'
@@ -160,6 +161,7 @@ export class Grounds{
    if(id===59393){wholeWalls(this);continue}
    if(id===51748&&eastHomes[id]){house(null,rec,0,this);continue} // Parking below the surgery center.
    if(id===51709)continue // Covered tables in the same site plan.
+   if(id===59404){garageWalls(this);continue}
    if(commerceWalls(this,rec))continue
    if(laneWalls(this,rec))continue
    if(westFootprint(this,rec))continue

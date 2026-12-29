@@ -325,6 +325,14 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt+=.066*sin(phase*2.136)-.04*engage
   if(!dialog)nod+=-.149+.145*cos(.745*time+phase)
  }
+ // The customer on the fitting floor extends a foot with the heel
+ // planted, briefly checking the toe before sliding it back.
+ const fitting=support?.fitting?smooth(-.46,.741,sin(.708*time+phase)):0
+ if(fitting){
+  tilt-=.173*fitting
+  nod-=.286*fitting
+  hturn=mix(hturn,.099,fitting)
+ }
  if(support?.haircut){
   hx=hz=yaw=side=0
   tilt=-.038
@@ -363,6 +371,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   if(support){
    y+=support.foot
+   if(fitting&&d>0){
+    x=mix(x,.629,fitting)
+    r=.103*fitting
+    y+=.008*fitting
+   }
    if(support.haircut)x=.629+.01*d
    if(support.rail)x=support.rail+.026*d*cos(phase)-.05
   }
@@ -513,7 +526,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    wristZ=d*(.153+.061*lift+.008*sin(phase+time))
    hand=1.537+.068*cos(phase+time)+.756*lift
    if(support?.lap!=null){
-    const lap=support.lap===d
+    const lap=support.lap==='both'||support.lap===d
     const v=lap?0:dialog&&support.lap?dialog.gesture:lift
     lift=v
     if(lap){
@@ -581,7 +594,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   if(knead||mixing||sit||receipt&&d>0||serving||task){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
-   if(support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
+   if(support?.lap==='both'||support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
    if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
    if(serving&&tray.over>0||task?.over&&d>0){

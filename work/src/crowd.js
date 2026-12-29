@@ -1,3 +1,4 @@
+import {garageGuests} from './garagePlan.js'
 import {guests530} from './ramona530Plan.js'
 import {wineGuests} from './ramona520Plan.js'
 import {hamiltonGuests} from './cardinalHamiltonPlan.js'
@@ -290,10 +291,11 @@ export class Crowd{
  // Interior patrons are placed only after outdoor navigation is built. A
  // chair behind glass cannot change where people pass on the sidewalk.
  indoors(){
-  const at=(f,x,z,a,act,k,scale=1,shirt=0)=>{
+  const at=(f,x,z,a,act,k,scale=1,shirt=0,support)=>{
    const q=f.sub(x,z,a)
    const p=this.design(act,k)
    if(shirt)p.c=shirt
+   if(support)p.support=support
    this.patrons.push({...p,s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
@@ -303,8 +305,10 @@ export class Crowd{
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(520926)
   wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(27848)
+  garageGuests((q,k,s)=>at(q,0,0,pi/2,seated,k,1,0,s),(q,k,c,p)=>at(q,0,0,0,p?browsing:looking,k,1,c))
   this.r=rng(530021)
-  guests530((q,x,z,a,p,k,c)=>at(q,x,z,a,[talk,browsing,looking,seated][p],k,1,c))
+  guests530((q,x,z,a,p,k,c)=>at(q,x,z,a,[talk,browsing,looking,seated][p],k,1,c,p===3?{lap:'both',foot:0,raise:0}:null))
   this.r=rng(548552)
   ramonaGuests((q,k)=>at(q,0,0,pi/2,seated,k),(q,k)=>at(q,0,0,0,talk,k),(q,k,staff)=>{
    at(q,0,0,0,staff?looking:seated,k)
@@ -522,13 +526,6 @@ export class Crowd{
   at(lens,3.691,-4.318,pi,seated,25)
   at(lens,6.223,-4.184,3.025,talk,21)
   at(lens,-1.987,-6.021,1.19,phone,36,.965)
-  const ke=new Frame(null,151.34,11.47,pi,.166)
-  at(ke,.893,-2.616,1.629,looking,28)
-  at(ke,.172,-2.58,1.341,looking,30,.953)
-  at(ke,-1.693,-7.324,1.545,talk,29)
-  at(ke,-1.537,-4.973,-1.648,looking,24)
-  at(ke,-6.314,-3.813,2.896,looking,34,.992)
-  at(ke,-3.176,-7.949,-2.388,phone,37)
   const bay=new Frame(null,159.79,54.95,-pi/2,.165)
   at(bay,5.391,-1.827,-1.293,looking,21)
   at(bay,4.931,-3.37,.025,looking,28,.963)
