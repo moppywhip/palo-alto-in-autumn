@@ -24,9 +24,14 @@ const sites=[
  ['mural',-338.144,733.312,1.658,1,46.028],
  table('pizza','poppies',2,58.337),
  table('bao','shibori',1,58.337),
+ // The bicycle passes this point in the Caltrain shot. Stand at walking
+ // height under the same branch while the train passes the fence.
+ ['caltrain',-230.969,82.039,1.724,1,25.78],
  ['emerson',-4.018,888.033,1.683,2,66.51],
  ['ramona',85.74,801.248,1.673,1,119.44],
  ['paly',-475.772,952.044,1.832,2,83.1],
+ ['stadium',-326.164,1225.366,1.732,2,72.08],
+ ['creek',-155.02,-692,-6.16,2,59.25],
  ['willow',323.44,-726.074,2.624,1,34.8]
 ]
 const dir='build/look',width=2048,faces=['front','right','back','left','up','down']

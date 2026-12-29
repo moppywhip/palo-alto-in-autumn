@@ -82,9 +82,11 @@ capture_restaurant_walk wildseed test/wildFilm.mjs terrace
 
 ## Panoramas
 
-[Look around](https://moppywhip.github.io/palo-alto-in-autumn/look/) uses thirteen views from `preview-50`. Four start at the table with an order already served. Choose **Tables** to go straight to one of these seats. The camera stays at one point in the simulation while it captures each set of six overlapping square views. The [WebGL viewer](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages/look) projects those views onto the lens as you drag or zoom. It loads a small preview first and shares the location, direction and field of view in the link.
+[Look around](https://moppywhip.github.io/palo-alto-in-autumn/look/) uses sixteen views captured in `preview-51`. The [bike path](https://moppywhip.github.io/palo-alto-in-autumn/look/#caltrain) is at the same tree as the Caltrain shot, seen at walking height. Look up at the [longship over the stadium gate](https://moppywhip.github.io/palo-alto-in-autumn/look/#stadium) or turn around [under the bridges](https://moppywhip.github.io/palo-alto-in-autumn/look/#creek) to follow the creek. Choose **Tables** for four seats with food already served.
 
-To capture all thirteen from a built game, run these commands from `work`.
+The camera stays at one point in the simulation while it captures each set of six overlapping square views. The [WebGL viewer](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages/look) projects those views onto the lens as you drag or zoom. It loads a small preview first and shares the location, direction and field of view in the link.
+
+To capture all sixteen from a built game, run these commands from `work`.
 
 ```sh
 sh mac/compile test/render.mm -o build/cubeRender

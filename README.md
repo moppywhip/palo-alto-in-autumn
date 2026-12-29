@@ -83,13 +83,13 @@ For the south side of Lincoln, return to 225 and head toward Emerson. Turn left 
 
 At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
 
-To see Earl Hansen Viking Stadium, press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
+To see [Earl Hansen Viking Stadium](https://moppywhip.github.io/palo-alto-in-autumn/look/#stadium), press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
 For the Homer Avenue shops, press **M**, **H**, then **Space**. Step inside Cassis or take the passage next door into the bakery court. Use **T** to cycle to dusk and see light from the shop windows, strings of bulbs and wall lamps.
 
 For Whole Foods, open the map and choose **F**. Cross Homer and walk through the sliding doors. There are two entrances, a coffee bar, produce, counters and grocery aisles. The checkout lanes are scenery.
 
-To follow the tracks from University Avenue to Town & Country, press **M**, **0**, then **Return** near Stanford Theatre. The route takes the platform ramp at the University underpass, follows the Embarcadero Bike Path past Homer and turns in through the service court at Encina. **X** stops the guide. **B** toggles the bicycle.
+To follow the tracks from University Avenue to Town & Country, press **M**, **0**, then **Return** near Stanford Theatre. The route takes the platform ramp at the University underpass, follows the [Embarcadero Bike Path](https://moppywhip.github.io/palo-alto-in-autumn/look/#caltrain) past Homer and turns in through the service court at Encina. **X** stops the guide. **B** toggles the bicycle.
 
 You can jump to any of these places with **M**, the letter below, then **Space**. Use **Return** in place of Space to walk there.
 
@@ -114,7 +114,7 @@ For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow
 
 For a neighborhood walk, start at **M**, **S**, **Space** and look up at the folded roof. Open **M**, choose **D** and press **Return**. After the two porches, follow the curved path behind the hedge to see the diamond windows. Continue south along Webster or use **M**, **I**, **Return** to walk to Cowper Inn.
 
-To walk down to the creek, press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects Willow Place Bridge. The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
+To walk down to the [creek bed](https://moppywhip.github.io/palo-alto-in-autumn/look/#creek), press **M**, **A**, then **Space** to start at the Alma footbridge. Open **M** again, select **C**, then press **Return**. The guide will take you down the bank. Press **X** to explore on your own. **W** on the map selects [Willow Place Bridge](https://moppywhip.github.io/palo-alto-in-autumn/look/#willow). The six dotted descents are paths created for the game. The map and water levels are unsuitable for real-world navigation.
 
 Watch the leaves along the brick strip between University Avenue’s tree wells. Try walking through a drift and riding back through it. The two wheels push the leaves apart. On foot, a light brush will often turn just one or two. Their new positions last while the block is loaded.
 
