@@ -11,3 +11,11 @@ The campus boundary and surface sampling use [Stanford Open Campus Map 1.0](http
 ### Regression checks
 
 `node test/stanfordCenter.mjs` walks the urban side of each seam, checks the width of active traffic lanes and verifies the signals against the new sidewalks. `test/stanfordWalk.mm` also exercises both sides of each seam in the native game. Its scripted journeys use the same third-person controls, controller timestep, guide and grade tests as players. `test/stanfordMall.mjs` covers the private rooms, parking spaces, pedestrian doors and internal walkways.
+
+## Garages and pedestrian crossings
+
+The [center's visitor information](https://www.simon.com/mall/stanford-shopping-center/about), 2025 survey and 2020 point cloud distinguish the taller garage with the long straight ramp south of Macy’s from the two-level deck at Neiman Marcus. The latter has a tree court with an asymmetric opening and a curved ramp that emerges on the diagonal side.
+
+The [older staircase](https://www.mapillary.com/app/?pKey=184350676888707&focus=photo), [parking entrance](https://www.mapillary.com/app/?pKey=560614561595606&focus=photo), [Sweet Olive corner](https://www.mapillary.com/app/?pKey=862791081317330&focus=photo), [steel stairs](https://www.mapillary.com/app/?pKey=319578432858557&focus=photo), [ivy](https://www.mapillary.com/app/?pKey=523441192356677&focus=photo) and [vertical sign](https://www.mapillary.com/app/?pKey=314618150065519&focus=photo) guide the original geometry and drawn details. No street photographs are shipped. The exact bay spacing, obscured piers, sign text, deck elevations, lighting and occupancy are reconstructed. Players can walk the ground floor. The upper parking levels and connecting ramps are scenery.
+
+`node test/stanfordDecks.mjs` checks support across each parked vehicle against the actual upper floor polygons, checks oriented vehicle overlap per level, and walks the four raised crossings with third-person camera input in both directions. The collision and grade checks in `test/stanfordMall.mjs` cover the ground story.
