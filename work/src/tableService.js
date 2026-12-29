@@ -24,7 +24,9 @@ export const setDown=1.97,awayAt=3.24
 // Angles from the diner’s forward direction. Leave space for a server
 // during delivery and turn back toward the face for the portrait.
 const angles={'271-window':-2.996,'271-curb':3.023,shibori:2.038,teal:3.013,poppies:-3.034,oak:-2.972,sun:3.125}
-const portraits={'271-2b':-2.565,'271-bar':-2.293,'271-window':1.548,teal:-2.142,oak:1.398}
+// At the first high table, frame the plate over the open corner. A
+// tighter arc towards the aisle catches the yellow sprays on the cooler.
+const portraits={'271-2b':-2.565,'271-12b':-2.407,'271-bar':-2.293,'271-window':1.548,teal:-2.142,oak:1.398}
 export const portraitAngle=q=>portraits[q.table.id]??1.997*q.side
 export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
 // Wrist rise in millimetres as the hand passes from the foot to the

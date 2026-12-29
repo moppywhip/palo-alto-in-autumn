@@ -76,7 +76,7 @@ capture_restaurant_walk wildseed test/wildFilm.mjs terrace
 
 ## Panoramas
 
-[Look around](https://moppywhip.github.io/palo-alto-in-autumn/look/) uses thirteen views from `preview-49`. Four start at the table with an order already served. Choose **Tables** to go straight to one of these seats. The camera stays at one point in the simulation while it captures each set of six overlapping square views. The [WebGL viewer](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages/look) projects those views onto the lens as you drag or zoom. It loads a small preview first and shares the location, direction and field of view in the link.
+[Look around](https://moppywhip.github.io/palo-alto-in-autumn/look/) uses thirteen views from `preview-50`. Four start at the table with an order already served. Choose **Tables** to go straight to one of these seats. The camera stays at one point in the simulation while it captures each set of six overlapping square views. The [WebGL viewer](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages/look) projects those views onto the lens as you drag or zoom. It loads a small preview first and shares the location, direction and field of view in the link.
 
 To capture all thirteen from a built game, run these commands from `work`.
 
