@@ -1064,6 +1064,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float w=.409f*(line.x+line.y)+.182f*line.x*line.y;
   float fiber=(noise(u*19.f)-.5f)*(1.f-smoothstep(.01f,.062f,max(fw.x,fw.y)));
   base*=mix(float3(.969f,.928f,.814f),float3(.657f,.043f,.037f),w)*(1.f+.124f*fiber);
+ }else if(m==176){
+  // Small green and ivory mosaic squares. Integrate each stripe across
+  // the pixel footprint before multiplying them, including at glancing
+  // angles through the window. A binary checker flashes as the eye turns.
+  float2 u=float2(.698605f*i.uv.x+.715507f*i.uv.y,-.715507f*i.uv.x+.698605f*i.uv.y);
+  float2 du=max(fwidth(u),float2(.0001f));
+  float2 lo=u-.5f*du,hi=u+.5f*du;
+  float2 odd=(abs(fract(hi*.5f)*2.f-1.f)-abs(fract(lo*.5f)*2.f-1.f))/du;
+  odd*=1.f-smoothstep(1.f,2.f,du);
+  float k=.5f+.5f*odd.x*odd.y;
+  float grout=max(1.f-smoothstep(.024f-.5f*du.x,.024f+.5f*du.x,abs(fract(u.x+.5f)-.5f)),
+                  1.f-smoothstep(.024f-.5f*du.y,.024f+.5f*du.y,abs(fract(u.y+.5f)-.5f)));
+  float3 tile=mix(float3(.024f,.161f,.091f),float3(.961f,.927f,.813f),k);
+  base*=mix(tile,float3(.427f,.441f,.346f),mix(grout,.091f,smoothstep(.14f,.62f,max(du.x,du.y))));
  }else if(m==96){
   // Twelve-inch linoleum squares, razor-thin seams and scuffed wax.
   float2 u=p.xz/.3048f;
@@ -1802,7 +1816,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float3 cove=float3(1.21f,.96f,.617f)*wash;
   float3 down=float3(.972f,.88f,.781f)*(.136f+.417f*spot)*saturate(.227f+dot(source,n));
   float3 bar=float3(.29f,.314f,.371f)*smoothstep(.44f,1.49f,x)*saturate(.41f+n.y*.56f-n.x*.72f);
-  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==97||m==163||m==164||m==80?.149f:.036f);
+  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==176||m==97||m==163||m==164||m==80?.149f:.036f);
   float spec=pow(saturate(dot(n,normalize(source+eye))),38.f);
   ambient+=ao*(cove+down+bar+float3(.059f,.044f,.042f))+float3(1.f,.94f,.87f)*gloss*spec;
  }
@@ -1845,7 +1859,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float apron=max(smoothstep(14.97f,15.331f,-p.x),smoothstep(16.029f,16.424f,-p.z));
    float room=max(apron,1.f-smoothstep(2.46f,2.673f,rad));
    ambient+=(diffuse+down*(.706f+.323f*soffit)+float3(.303,.219,.126)*smoothstep(13.871f,16.103f,-p.x)*k)*ao*(.704f*room);
-   float gloss=(m==94||m==96||m==97||m==163||m==164||m==80||m==17||m==19)?.225f:.011f;
+   float gloss=(m==94||m==96||m==176||m==97||m==163||m==164||m==80||m==17||m==19)?.225f:.011f;
    ambient+=float3(1.31f,.96f,.689f)*pow(saturate(dot(n,normalize(toLight+eye))),39.f)*gloss;
   }
  }

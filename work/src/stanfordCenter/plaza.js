@@ -21,7 +21,7 @@ function lawn(plan,p,grass=L){
 function courtSurface(plan){
  // Adjacent surfaces share rim coordinates. Give each crossing a
  // continuous step-free strip, right through to Clarion Court.
- const outline=[[-354.557,28.202],[-289.273,-37.432],[-250.443,-37.432],[-250.443,10.88],[-270.21,10.88],[-269.875,60.921],[-263.761,61.147],[-262.251,116.673],[-261.964,120.66],[-314.173,120.66],[-320.514,114.668],[-327.024,119.322],[-350.187,119.322],[-350.187,47.831],[-354.557,39.693]]
+ const outline=[pt(-25.847,-57.736),pt(-24.705,-58.846),pt(-22.884,-59.244),pt(46.324,-59.244),pt(47.317,-58.454),[-289.273,-37.432],[-250.443,-37.432],[-250.443,10.88],[-270.21,10.88],[-269.875,60.921],[-263.761,61.147],[-262.251,116.673],[-261.964,120.66],[-314.173,120.66],[-320.514,114.668],[-327.024,119.322],[-350.187,119.322],[-350.187,47.831],pt(-25.851,-44.078)]
  pavement(plan,outline,0xcac1b0,.146,M.AGGREGATE)
  // Free-standing quadrangle of green opposite the pavilion. Paths
  // cut through diagonally, with a narrow east-west crossing near the tip.

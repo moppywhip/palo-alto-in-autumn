@@ -1,3 +1,5 @@
+import {ralphsCoffee} from './ralphsCoffee.js'
+import {polo} from './ralph.js'
 import {quarryGarage} from './quarryDeck.js'
 import {orchardGarage} from './orchardDeck.js'
 import {chanelShop} from './chanel.js'
@@ -27,6 +29,8 @@ export function fitCenter(plan){
  chanelShop(plan)
  hermesShop(plan)
  shreveShop(plan)
+ polo(plan)
+ ralphsCoffee(plan)
  for(const [x,z,k,h,r,d,sp,shape] of wood){
   plan.tree(x,z,k,h,r,d,sp)
   plan.trees.at(-1)[8]=[k,...shape]

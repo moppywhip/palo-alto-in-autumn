@@ -2,6 +2,8 @@
 // approaches. These frames are also used to construct the door masks,
 // map destinations and bounded interior probes in the native renderer.
 import {site,range,footprint,room,point,local} from '../stanfordMall/axis.js'
+import {rShops} from './mPlan.js'
+import {appleFrame} from './leases.js'
 import {nShops} from './nPlan.js'
 import {pi} from '../palette.js'
 
@@ -24,10 +26,10 @@ macysRoom.address='300 Stanford Shopping Center'
 macysRoom.arrival=[...point(west,westDoor,6.954),west.a-pi*.5]
 // Three glass faces open onto The Plaza. The rear room is broader
 // than the glass sales floor and the west and east doors face across it.
-export const appleFrame=(b,y=.162)=>site(b,y).sub(-303.302,57.456,-.79735)
+export {appleFrame}
 export const applePerimeter=[[-18.288,-22.625],[18.288,-22.625],[18.288,-9.144],[16.002,-9.144],[16.002,0],[-16.002,0],[-16.002,-9.144],[-18.288,-9.144]]
 const A=appleFrame(null)
 export const appleRoom=room('Apple Stanford Shopping Center',footprint(A,applePerimeter),point(A,0,-1.517))
 appleRoom.arrival=[...point(A,1.316,11.275),A.a-pi*.5-.113]
 appleRoom.address='379 Stanford Shopping Center'
-export const anchors=[macysRoom,appleRoom,...nShops.map(u=>u.r)]
+export const anchors=[macysRoom,appleRoom,...[...nShops,...rShops].map(u=>u.r)]

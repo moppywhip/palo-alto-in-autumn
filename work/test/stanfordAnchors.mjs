@@ -5,6 +5,7 @@ import {roomAt,rooms} from '../src/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
 import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
+import {ralph} from '../src/stanfordCenter/mPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
@@ -72,4 +73,11 @@ for(const [i,walks]of plazaShops.entries()){
  assert(!g.occupied(x,z,.353),'arrival at '+u.name)
  for(const [key,row]of Object.entries(walks))routes[key]=row.map(t=>point(u.q,...t))
 }
+const ralphWalks={
+ poloEnter:[[19.924,.383],[16.192,-3.31],[13.115,-6.217],[11.018,-6.185],[11.031,-9.456],[15.854,-9.775],[17.481,-9.775],[17.481,-12.352],[17.449,-14.322],[19.641,-14.339],[24.423,-14.339]],
+ poloAisle:[[13.366,-6.155],[10.972,-4.218],[8.064,-4.12],[7.501,-8.522],[7.699,-10.355],[7.739,-16.683],[2.298,-16.676],[2.295,-10.227],[7.388,-10.253]],
+ coffeeExit:[[17.482,-14.331],[18.063,-14.146],[18.111,-12.073],[17.463,-11.916],[17.471,-9.729],[16.11,-9.613],[10.997,-9.658],[11.184,-6.675],[13.416,-6.636],[15.102,-4.571],[17.853,-1.731],[19.967,.352]],
+ coffeeNook:[[22.814,-14.339],[18.983,-14.352],[17.663,-14.31],[17.62,-14.518],[17.639,-15.141],[17.662,-16.521],[17.682,-17.107],[16.911,-17.37],[16.913,-18.577]]
+}
+for(const [key,row]of Object.entries(ralphWalks))routes[key]=row.map(t=>point(ralph.q,...t))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

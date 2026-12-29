@@ -5,6 +5,7 @@ import {M,ceil,hypot,tint,sin,cos,min,max} from '../palette.js'
 import {point,along,site,local,footprint} from '../stanfordMall/axis.js'
 import {soffitLamp,span,slab,wall,glow} from '../stanfordMall/shopfront.js'
 import {lamp,fill,rounded,box} from '../stanfordMall/retail.js'
+import {edge} from './leases.js'
 import {entryPair} from '../stanfordMall/lease.js'
 import {install,block} from './structures.js'
 import {handbag,shoe,bottle,necklace,folded} from '../stanfordMall/merch.js'
@@ -41,13 +42,20 @@ export function openRoof(frame,b,p,well,y,h,c,mat){
   const a=b.i[i];b.i[i]=b.i[i+2];b.i[i+2]=a
  }
 }
-export function shell(plan,u,{front=1,skip=[],height=4.595,well=null,ceiling=chalk,paving=M.TERRAZZO,finish=0xe1d2bc,scale=4.42,wallColor=paper,wallMat=M.STUCCO,rear,door=0}={}){
- const {q,p,path,entry,width,w}=u
+export function shell(plan,u,{front=1,skip=[],height=4.595,well=null,ceiling=chalk,paving=M.TERRAZZO,finish=0xe1d2bc,scale=4.42,wallColor=paper,wallMat=M.STUCCO,rear,door=0,more={}}={}){
+ const {q,p,path,entry,width}=u
  fill(plan,q,p,finish,paving,scale)
  plan.nav.push(g=>{
-  span(g,q,0,entry-width/2,door,.17)
-  span(g,q,entry+width/2,w,door,.17)
-  for(let k=1;k<p.length;k++)g.wall(...point(q,...p[k]),...point(q,...p[(k+1)%p.length]),.124)
+  for(let k=0;k<p.length;k++){
+   const opening=k===u.main?[entry,width,door]:more[k]
+   if(!opening){
+    g.wall(...point(q,...p[k]),...point(q,...p[(k+1)%p.length]),.124)
+    continue
+   }
+   const [x,d,z=0]=opening,e=edge(q,p,k)
+   if(x>d/2)span(g,e,0,x-d/2,z,.17)
+   if(x+d/2<e.len)span(g,e,x+d/2,e.len,z,.17)
+  }
  })
  if(height){
   const xs=p.map(v=>v[0]),zs=p.map(v=>v[1])
