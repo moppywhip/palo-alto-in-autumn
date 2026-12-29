@@ -1,3 +1,4 @@
+import {ramona530} from './ramona530Plan.js'
 import {wineRoom} from './ramona520Plan.js'
 // Guided walks start on a finer grid inside the public interiors. A
 // snapshot, street label, floor height and route all use the same test.
@@ -90,6 +91,7 @@ export const rooms=[
  ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  ...forestRooms.map(t=>room(t.name,t.contains,...t.grid)),
  room(wineRoom.name,wineRoom.contains,...wineRoom.grid),
+ ...ramona530.map(t=>room(t.name,t.contains,...t.grid)),
  room(osteria.name,osteria.contains,...osteria.grid),
  ...ramonaWing.map(t=>room(t.name,t.contains,...t.grid)),
  ...hamiltonWing.map(t=>room(t.name,t.contains,...t.grid)),

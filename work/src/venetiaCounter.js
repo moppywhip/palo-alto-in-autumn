@@ -8,7 +8,7 @@ import {sign} from './atlas.js'
 const oak=0x965332,walnut=0x67351d,espressoBrown=0x493022,cedar=0x945331,brass=0xbd905d,aluminum=0xb9b4a8
 const red=0x95302d,mustard=0xd88e34,black=0x272523,ivory=0xf3e7d4
 const steel=M.METAL,chrome=M.CHROME,wood=M.MAPLE,china=M.GLAZE
-export function orchid(q,l){
+export function orchid(q,l,petal=0){
  const moss=0x3f5320,green=0x3b6836
  q.pole(0,0,0,.144,.109,0x494735,steel,.121,9)
  q.pole(0,0,.105,.173,.114,0x768878,china,.142,12)
@@ -34,7 +34,7 @@ export function orchid(q,l){
     t.ball(0,.012,0,.021,0xf6ad45,china,.028,.022,5)
     if(l===2)for(let k=0;k<5;k++){
      const a=TAU*k/5
-     t.ball(.028*cos(a),.03*sin(a),-.014,.028,k%2?0xb31288:0x92198b,0,.021,.018,5)
+     t.ball(.028*cos(a),.03*sin(a),-.014,.028,petal?tint(petal,1-k*.025):k%2?0xb31288:0x92198b,0,.021,.018,5)
     }
    }
    p=n

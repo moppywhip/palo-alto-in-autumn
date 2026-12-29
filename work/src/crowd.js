@@ -1,3 +1,4 @@
+import {guests530} from './ramona530Plan.js'
 import {wineGuests} from './ramona520Plan.js'
 import {hamiltonGuests} from './cardinalHamiltonPlan.js'
 import {outdoor205} from './confections.js'
@@ -289,9 +290,11 @@ export class Crowd{
  // Interior patrons are placed only after outdoor navigation is built. A
  // chair behind glass cannot change where people pass on the sidewalk.
  indoors(){
-  const at=(f,x,z,a,act,k,scale=1)=>{
+  const at=(f,x,z,a,act,k,scale=1,shirt=0)=>{
    const q=f.sub(x,z,a)
-   this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
+   const p=this.design(act,k)
+   if(shirt)p.c=shirt
+   this.patrons.push({...p,s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
   this.r=rng(229231)
@@ -300,6 +303,8 @@ export class Crowd{
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(520926)
   wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(530021)
+  guests530((q,x,z,a,p,k,c)=>at(q,x,z,a,[talk,browsing,looking,seated][p],k,1,c))
   this.r=rng(548552)
   ramonaGuests((q,k)=>at(q,0,0,pi/2,seated,k),(q,k)=>at(q,0,0,0,talk,k),(q,k,staff)=>{
    at(q,0,0,0,staff?looking:seated,k)

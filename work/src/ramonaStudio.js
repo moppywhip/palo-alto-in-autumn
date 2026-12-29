@@ -171,9 +171,12 @@ export function deLemos(b,l){
  for(let j=0;j<3;j++)chimney.front(0,9.592+.33*j,.417,.327,.328,white,M.SIGN,relief())
  courtSteps(b,l)
  const B=new Frame(b,66.164,58.587,pi)
- B.box(0,3.116,-.188,11.761,6.042,.367,white,M.STUCCO)
+ // The floor below the two east windows belongs to the jeweller.
+ // Leave the view from the court through both of its arched lights.
+ B.box(0,4.998,-.188,11.761,2.278,.367,white,M.STUCCO)
+ B.box(3.041,1.974,-.188,5.679,3.772,.367,white,M.STUCCO)
  let r=rng(526525)
- for(let [u,y,w,h]of [[4.921,4.766,.759,1.29],[.571,4.68,.671,1.307],[-3.547,4.71,.927,1.531],[-3.491,1.641,1.218,1.171]]){
+ for(let [u,y,w,h]of [[4.921,4.766,.759,1.29],[.571,4.68,.671,1.307],[-3.547,4.71,.927,1.531]]){
   gridded(B,l,u,y,w,h)
   if(l)B.front(u,y-.344,.024,.266,.266,white,M.SIGN,relief())
  }

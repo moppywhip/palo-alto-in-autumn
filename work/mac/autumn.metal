@@ -881,6 +881,19 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.939f+aging+(grain+wear*.094f-.091f*wetting)*detail;
   float fade=.048f*detail;
   n=normalize(n+fade*float3(grain+chips-.54f,0,wear*1.73f));
+ }else if(m==170){
+  // Fine eggshell finish on painted interior plaster. Lock roller
+  // stipple to world space and integrate it out at subpixel scale.
+  float2 q=abs(n.y)>.7f?p.xz:float2(dot(p.xz,n.zx*float2(1,-1)),p.y);
+  float px=max(length(dfdx(q)),length(dfdy(q)));
+  float layer=noise(q*float2(4.2f,.574f))-.5f;
+  float fine=1.f-smoothstep(.0007f,.0048f,px);
+  float grain=noise(213.f*q)-.5f;
+  float coat=noise(29.7f*q)-.5f;
+  float wall=1.f-smoothstep(.04f,.58f,p.y-.156f);
+  base*=.989f+.038f*layer+.036f*coat*(1.f-smoothstep(.007f,.039f,px))
+        +.082f*grain*fine-.067f*wall*(1.f+layer);
+  n=normalize(n+.024f*fine*float3(coat,grain,grain-coat));
  }else if(m==169){
   // Courtyard spolia. The joints belong to the individual blocks.
   // Continue the sandstone bedding across every facet of a broken

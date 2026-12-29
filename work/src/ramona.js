@@ -21,9 +21,9 @@ const ram=(b,z,x=94.52)=>new Frame(b,x,z,pi/2)
 const gap=(f,a,b,y,t,c=lime,m=stone)=>{if(b>a)f.front((a+b)/2,(t+y)/2,0,b-a,t-y,c,m)}
 // A true cutout, with a curved intrados. The parametric arc works for
 // flattened shop windows, half-circles and the bridge at the same time.
-export function arcade(f,w,b,y,r,t,d,l,c=lime,back=false){
+export function arcade(f,w,b,y,r,t,d,l,c=lime,back=false,sides=true){
  const a=w*.5,n=l===2?21:l?13:7
- for(let s of [-1,1]){
+ if(sides)for(let s of [-1,1]){
   let u=f.sub(s*a,-d*.5,s*pi/2)
   u.front(0,(b+y)*.5,0,d,y-b,tint(c,.88),stone)
  }

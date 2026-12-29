@@ -1,3 +1,7 @@
+import {sharedEntry,shopGlass,side530} from './ramona530.js'
+import {mansoorRoom} from './mansoor.js'
+import {boutiqueRoom} from './forestSpa.js'
+import {arcade530,walls530} from './ramona530Plan.js'
 import {alFresco520} from './wineLanterns.js'
 import {tastingRoom} from './wineRoom.js'
 import {deLemos} from './ramonaStudio.js'
@@ -5,14 +9,14 @@ import {wineWalls,stairWalls} from './ramona520Plan.js'
 // The west side of the pedestrian section. The parcel polygon covers four
 // buildings. Preserve their separate roof ridges, courts and shop thresholds.
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,abs,round,floor,tint,rng,M} from './palette.js'
+import {pi,cos,sin,round,floor,tint,rng,M} from './palette.js'
 import {sign} from './atlas.js'
 import {iron,bronze,paper,silver,course,reveal,pane,door,tiles} from './millwork.js'
 import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {chair} from './props.js'
 import {pots,bush} from './garden.js'
 import {arcade} from './ramona.js'
-import {oak,aged,gild,walls,sash,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {oak,aged,gild,walls,sash,redTile,balcony,lantern,emblem,menu,cups,pendants,bottleRack} from './laneDetails.js'
 
 const ram=(b,z,x=76.665)=>new Frame(b,x,z,-pi/2)
 const clay=0xa45739,soot=0x4c423b,flower=0xf06d65,wall=0xf4e6ce,terra=0xb4775a
@@ -54,63 +58,6 @@ function ironBalcony(f,w,y,h,d,c,l){
 }
 // Concealed retail interiors behind the three arched bays of the first
 // Monterey balcony. The middle arch is the deeply shaded shared doorway.
-function fineGoods(f,w,l,j){
- let g=f.sub(0,-.184)
- let c=j?0x746248:0x704f32
- if(l){
-  room(g,w,3.535,4.214,j?0xc8bb9e:0x9b8c74,0xa18361,0xe2d5bc)
-  tracklights(g,0,-.53,3.346,w*.81,4,l)
-  glazing(g,0,w,.411,3.572,1,c,l,0,2.875,.061,.418)
-  counter(g.sub(0,-.553),w-.219,.827,.668,j?0xbdad8d:0x543b2e,0xe3d2b4)
-  if(j){
-   // Apothecary shelving and rows of little white and amber dispensers.
-   let v=g.sub(-.33,-2.713)
-   let R=rng(5302019)
-   for(let H of [1.134,1.513,1.892,2.271]){
-    v.box(0,H,0,1.762,.071,.294,c,M.PLANK)
-    if(l===2)for(let k=-5;k<=5;k++)if(R()>.197){
-     let t=R.b(.096,.207),x=k*.125
-     v.pole(x,.063,H+.036,t,.044,R.pick([paper,paper,0xa97046]),M.MATTE,.042,6)
-     v.pole(x,.063,H+.036+t,.034,.03,c,M.METAL,.03,6)
-    }
-   }
-   for(let s of [-1,1]){
-    g.box(s*.842,1.008,-.629,.406,.36,.278,paper)
-    if(l===2)for(let k=-1;k<=1;k++)bottle(g,l,s*.842+k*.126,1.188,-.574,0x76513f,.04,.187,0xeee7d5)
-   }
-   pots(g,.207,-.416,rng(44),l,.635,0xf4e7b2,.828)
-  }else{
-   counter(g.sub(.111,-2.85),w-.451,.936,.543,c,0x95836c)
-   for(let k=-2;k<=2;k++){
-    let v=g.sub(k*.565,-.471-.091*abs(k),-.095*k)
-    let velvet=k%2?0x413435:0xddd1bc,h=.857+(.08*sin(k*2))
-    v.box(0,h,0,.416,.079,.319,c,M.PLANK)
-    v.box(0,h+.067,0,.344,.063,.271,velvet,M.FABRIC)
-    v.ball(0,h+.246,0,.152,velvet,M.FABRIC,.198,.092,7)
-    if(l===2){
-     v.ring(0,h+.369,.078,.097,.174,.012,gild,M.METAL,15,pi,TAU)
-     v.disk(0,h+.193,.089,.025,.035,0x8faebc,M.CHROME,8)
-     v.front(.079,h+.103,.149,.077,.034,paper)
-    }
-   }
-  }
- }else pane(g,0,w,.431,3.54,1,c,56,0)
- f.box(0,.27,-.092,w,.322,.184,wall,M.STUCCO)
- f.box(0,.436,-.074,w+.082,.064,.218,tint(c,1.116),M.STONE)
- f.ring(0,2.182,-.048,w/2-.073,1.118,.074,c,M.PLANK,l?22:9)
- for(let s of [-1,1]){
-  f.box(s*(w/2-.03),1.31,-.067,.081,1.797,.138,c,M.PLANK)
-  g.box(s*(w/2-.383),1.747,.024,.032,2.411,.069,c,M.METAL)
-  g.box(s*(w/2-.213),1.731,.024,.409,.034,.062,c,M.METAL)
- }
- if(j){
-  sign(g,0,2.392,.046,1.693,.221,'FOREST SPA',paper,'Fraunces',480,7)
-  sign(g,0,2.213,.047,.986,.116,'BOUTIQUE',paper,'Sans',500,16)
- }else{
-  sign(g,0,2.345,.053,1.756,.226,'MANSOOR',paper,'Fraunces',600,7)
-  sign(g,0,2.172,.054,1.11,.102,'FINE JEWELERS',paper,'Sans',500,11)
- }
-}
 function monterey(b,l){
  let f=ram(b,65.006),w=12.787,big=4.365,top=7.425
  let opens=bays.map(([z,W])=>[f.z-z,W,.092,big])
@@ -118,20 +65,16 @@ function monterey(b,l){
  for(let [i,[x,W]] of opens.entries()){
   let v=f.sub(x,0)
   if(i===1){
-   let d=1.774,q=arcade(v,W,.092,2.225,1.062,big,d,l,wall)
-   q.box(0,.109,d/2,W,.092,d,terra,M.TILE)
-   q.front(0,2.307,0,W,4.34,wall,M.STUCCO)
-   lantern(q,0,2.931,.596,l,1.222)
-   for(let s of [-1,1]){
-    let t=q.sub(s*W/2,d*.5,s*pi/2)
-    door(t,0,.016,1.078,2.705,oak,l,'530',false,s===1?55:56,true,.33)
-    menu(t,-.696,1.558,.059,.225,.318,s===1?'Forest Spa':'Mansoor',l)
-   }
+   const d=arcade530.d,q=arcade(v,W,.092,2.266,1.112,big,d,l,wall,false,false)
+   sharedEntry(q,l)
   }else{
-   arcade(v,W,.465,2.182,1.192,big,.184,l,wall)
-   fineGoods(v,W,l,i===2)
+   arcade(v,W,.465,2.182,1.192,big,.184,l,wall,true)
+   shopGlass(v,W,l,i===2)
   }
  }
+ side530(b,l)
+ mansoorRoom(b,l)
+ boutiqueRoom(b,l)
  let up=4.515,holes=[-4.228,0,4.228].map(x=>[x,1.24,up,6.849])
  walls(f,-w/2,w/2,big,top,holes,wall)
  for(let [x,W,y,t] of holes){
@@ -445,7 +388,13 @@ function shopRoofs(b,l){
  for(let [j,[x,z,X,Z,H]] of pieces.entries()){
   let W=X-x,D=Z-z
   let f=ram(b,(z+Z)/2,X)
-  f.box(0,H*.5,-W*.5,D,H,W,wall,M.STUCCO,14)
+  // Leave the courtyard elevation open for Mansoor’s two side windows.
+  f.box(0,H*.5,-W*.5,D,H,W,wall,M.STUCCO,j===2?10:14)
+  if(j===2){
+   const face=new Frame(b,x,z,0)
+   face.front((arcade530.start-x)/2,H/2,0,arcade530.start-x,H,wall,M.STUCCO)
+   face.front((W+arcade530.start-x)/2,(H+3.858)/2,0,X-arcade530.start,H-3.858,wall,M.STUCCO)
+  }
   f.flat(0,H,-W*.5,D,W,0x9b8573,M.GRAVEL)
   let g=new Frame(b,x,(z+Z)/2,pi/2)
   let n=round(D/3.3)
@@ -488,8 +437,8 @@ export function westWalls(g,r){
   76.64,86.23,76.64,80.037,
   74.86,80.037,74.86,76.444,76.64,76.444,
   76.64,75.608,74.828,75.608,74.828,72.052,76.649,72.052,
-  76.649,66.724,74.909,66.724,74.909,63.327,76.649,63.327,
-  76.649,58.614)
+  76.649,arcade530.south,arcade530.start,arcade530.south,
+  arcade530.start,58.614)
  // Keep the old back building and the rest of the block solid, except
  // where the stair comes down into the L-shaped court.
  const elbow=path.findIndex((x,i)=>!(i%2)&&x===60.01&&path[i+1]===53.55)
@@ -497,6 +446,7 @@ export function westWalls(g,r){
  path.splice(0,6)
  g.poly(path,.067)
  wineWalls(g)
+ walls530(g)
  stairWalls(g)
  alFresco520(null,0,g)
  for(let [x,z,R] of [[76.78,55.434,.359],[76.697,48.55,.341],[77.045,62.812,.387],
