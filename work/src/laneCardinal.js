@@ -1,21 +1,21 @@
 // Cardinal Hotel, 1924. The side facing Ramona has an extra bay and
 // a second entrance. The projecting Hamilton marquee is centered on #235.
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
+import {pi,TAU,cos,sin,round,tint,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
-import {pots,bush,tuft} from './garden.js'
+import {iron,paper,course,reveal,pane,door} from './millwork.js'
+import {glass,glazing} from './display.js'
 import {barberRoom} from './cardinalBarber.js'
 import {bistro} from './cardinalBistro.js'
+import {osteriaRoom} from './osteria247.js'
+import {osteriaFoot} from './osteriaPlan.js'
 import {ramonaWing,ramonaFoot} from './cardinalRamonaPlan.js'
 import {hamiltonFoot} from './cardinalHamiltonPlan.js'
 import {gallery} from './cardinalGallery.js'
 import {optician} from './cardinalLee.js'
 import {cardinalRoof,cardinalLobby} from './cardinalLobby.js'
 import {entrances235,hotelDoors,lobbyFoot} from './cardinalPlan.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {gild,walls,sash} from './laneDetails.js'
 
 const plaster=0xf4f1e9,pink=0xd8c5b6,ornament=0xece5d8,sill=0x927e6c
 const sashColor=0x3e3733,wine=0x863334,red=0x923733,vermilion=0xb73b32,grey=0x786d62
@@ -274,67 +274,6 @@ function hotelEntrance(q,w,l,main){
   q.pole(s*W*.217,ext*.65,3.621,.031,.069,0xffdb99,M.GLOW,.077,8)
  }
 }
-function osteria(q,w,l,end){
- let cloth=0x7d2f31,c=0x45372b,W=(w-4.078)*.5,D=3.22
- // Corner is recessed on both streets. Each adjoining canopy wraps
- // to the stone pier, where the checker band changes direction.
- let flip=end?1:-1
- let center=flip*(-w/2+.37+D*.5)
- let side=q.sub(center,0)
- let v=side.sub(0,-2.193)
- if(end){
-  door(v,0,.087,D,3.13,c,l,'247',true,50,true,.467)
-  side.box(0,.13,-1.072,D,.1,2.295,0x937460,M.STONE)
- }else{
-  pane(v,0,D,.735,3.271,2,c,50,l)
-  v.box(0,.438,-.091,D,.652,.194,plaster,M.STONE)
- }
- let a=side.sub(flip*(D*.5-.015),-1.111,flip*pi/2)
- pane(a,0,2.221,.778,3.235,2,c,50,l)
- a.box(0,.44,-.08,2.218,.682,.195,plaster,M.STONE)
- side.box(0,3.217,-.996,D,.181,2.231,aged,M.PLANK)
- let n=end?2:3
- let span=2*W-.289
- for(let j=0;j<n;j++){
-  let x=flip*(-w/2+.531+D+(j+.5)*span/n),g=q.sub(x,0),L=span/n
-  g.box(0,.369,-.097,L,.539,.22,ornament,M.STONE)
-  g.box(0,.649,.012,L,.114,.211,c,M.PLANK)
-  if(l){
-   room(g,L,3.45,4.123,0xad7854,0x7a583e,0xb88562)
-   glazing(g,0,L,.687,3.213,2,c,l,-.084)
-   for(let s of [-1,1])g.box(s*(L*.5-.017),1.929,-.019,.081,2.581,.142,c,M.PLANK)
-   let bottom=1.126+.166*sin(j+2)
-   g.front(0,(3.253+bottom)*.5,-.122,L-.084,3.253-bottom,end?0xd6c9ab:0xbea88c,M.FABRIC)
-   g.box(0,bottom,-.102,L-.086,.035,.029,sill,M.METAL)
-   pendants(g,l,0,-1.995,2.214,3.172,L*.622,2,0x8e5736)
-   for(let k of [-1,1]){
-    let p=g.sub(k*.836,-.872,0,.163)
-    p.box(0,.723,0,.88,.079,.64,paper,M.FABRIC)
-    p.pole(0,0,0,.699,.044,c,M.METAL)
-    bottle(p,l,.211,.769,0,0x442a22)
-    chair(p.sub(0,-.612),l,aged)
-   }
-  }else pane(g,0,L,.716,3.151,2,c,50,0)
- }
- let x0=flip*(w/2-.406)
- breakPier(q.sub(x0,0),.812,l)
- q.box(0,3.74,-.101,w,1.781,.164,c,M.PLANK)
- let B=4.606,E=1.172,H=3.114
- // Deep red fascia and checked cloth trim.
- q.box(0,(B+H)/2,E,w,B-H,.061,cloth,M.FABRIC)
- q.box(0,B-.057,E/2,w,.107,E+.011,cloth,M.FABRIC)
- for(let s of [-1,1])q.box(s*(w/2-.019),(B+H)/2,E/2,.047,B-H,E,cloth,M.FABRIC)
- let line=pic('cardinal-checker',128,25,(g,W,H)=>{
-  g.fillStyle='#f0ded0';g.fillRect(0,0,W,H)
-  g.fillStyle='#43362f'
-  for(let k=0;k<12;k++)g.fillRect(k*W/12,2+k%2*10.5,W/12+.019,10.5)
- })
- for(let j=0,n=round(w/1.067);j<n;j++)q.front(w*((j+.5)/n-.5),3.244,E+.035,w/n,.189,paper,M.SIGN,line)
- let logo=emblem('osteria',214,78,[['O S T E R I A',107,29,202,33,'Fraunces',520,0],['T O S C A N A',107,59,159,13,'Sans',570,10]])
- sign(q,flip*(-w/2+2.822),3.853,E+.047,3.217,.752,logo,paper)
- sign(q,flip*.9,1.83,.031,1.721,.601,logo,paper)
- if(l)menu(q,flip*(D-w/2+.68),1.377,.024,.34,.559,'Osteria',l,aged)
-}
 function hotelCorner(b,l){
  let f=new Frame(b,east,south)
  f.box(-.379,1.643,-.373,.763,3.233,.748,pink,M.STONE)
@@ -342,7 +281,6 @@ function hotelCorner(b,l){
   for(let j=0;j<3;j++)plaque(q,0,.667+j*.967,.69,.864,l)
   q.box(0,.172,.049,.801,.203,.108,sill,M.STONE)
  }
- f.box(.578,3.868,.58,1.239,1.491,1.223,0x7b292b,M.FABRIC)
 }
 
 
@@ -354,9 +292,10 @@ function stores(b,l){
  gallery(b,l)
  optician(b,l)
  hotelEntrance(f.sub(wH/2,0),middle,l,true)
- osteria(f.sub(wH-left/2,0),left,l,false)
+ osteriaRoom(b,l)
  let widthR=14.019,sideEntry=4.416
- osteria(R.sub(widthR*.5,0),widthR,l,true)
+ breakPier(R.sub(widthR-.406,0),.812,l)
+ breakPier(f.sub(wH-left+.406,0),.812,l)
  hotelEntrance(R.sub(widthR+sideEntry*.5,0),sideEntry,l,false)
  for(let t of ramonaWing)transom(R.sub(south-t.z,0),t.width,l)
  barberRoom(b,l)
@@ -413,7 +352,7 @@ export function cardinalWalls(g){
  lobbyFoot(g)
  hamiltonFoot(g)
  ramonaFoot(g)
- g.poly([62.082,south,62.082,121.756,66.849,121.756,66.849,118.283,east,118.283,east,south],.081)
+ osteriaFoot(g)
  return true
 }
 

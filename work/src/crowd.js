@@ -77,6 +77,7 @@ import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
+import {osteriaGuests} from './osteriaPlan.js'
 import {ramonaGuests} from './cardinalRamonaPlan.js'
 import {lobbyGuests} from './cardinalPlan.js'
 import {laneSeats,laneStrolls} from './lanes.js'
@@ -294,6 +295,8 @@ export class Crowd{
   const seed=this.r
   this.r=rng(229231)
   hamiltonGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing,coffee,looking][p],k))
+  this.r=rng(247939)
+  osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(548552)
   ramonaGuests((q,k)=>at(q,0,0,pi/2,seated,k),(q,k)=>at(q,0,0,0,talk,k),(q,k,staff)=>{
    at(q,0,0,0,staff?looking:seated,k)

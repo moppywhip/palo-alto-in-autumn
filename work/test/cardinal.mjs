@@ -1,3 +1,4 @@
+import {osteria} from '../src/osteriaPlan.js'
 import {maxine548,barber552} from '../src/cardinalRamonaPlan.js'
 import {qualia,lee} from '../src/cardinalHamiltonPlan.js'
 import {visit} from './shopVisit.js'
@@ -22,5 +23,9 @@ visit(cardinal,59638,maxine548,[
 ])
 visit(cardinal,59638,barber552,[
  [[-.079,-1.293],[-.079,1.026],[-.839,1.2],[-.839,7.4]]
+])
+visit(cardinal,59638,osteria,[
+ [[-3.336,-1.316],[-3.336,2.737],[-3.692,4.471],[-3.552,6.735],[.311,6.521],[4.024,6.569],[4.012,9.744],[4.273,11.967]],
+ [[-3.315,2.537],[.365,2.673],[3.891,3.251],[4.055,6.457],[.931,6.503],[.917,9.024],[-.95,9.069]]
 ])
 report()

@@ -2,6 +2,7 @@
 // snapshot, street label, floor height and route all use the same test.
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
+import {osteria} from './osteriaPlan.js'
 import {ramonaWing} from './cardinalRamonaPlan.js'
 import {hamiltonWing} from './cardinalHamiltonPlan.js'
 import {lobby235} from './cardinalPlan.js'
@@ -87,6 +88,7 @@ export const rooms=[
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
  ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  ...forestRooms.map(t=>room(t.name,t.contains,...t.grid)),
+ room(osteria.name,osteria.contains,...osteria.grid),
  ...ramonaWing.map(t=>room(t.name,t.contains,...t.grid)),
  ...hamiltonWing.map(t=>room(t.name,t.contains,...t.grid)),
  room(lobby235.name,lobby235.contains,...lobby235.grid),
