@@ -89,7 +89,7 @@ export class Follow{
   // Critically damped approach for predicted contacts. The final clamp
   // gives the current geometry priority over every smoothing term.
   if(desired<this.arm){
-   const walkRate=this.w.seat?21:mix(24,16,smooth(.39,2.1,this.arm-desired))
+   const walkRate=this.w.seat?21:mix(26,20,smooth(.39,2.1,this.arm-desired))
    const rate=this.w.bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
    const u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
@@ -296,9 +296,17 @@ export class Follow{
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut}
    const tucked=slide*(1-max(this.tuck,tuck))
    const u=w.guiding?this.ux:w.dx,v=w.guiding?this.uz:w.dz
+   // The walker steers around posts and tree wells before contact.
+   // Forecast that steering as well as sliding along a solid wall.
+   // Otherwise a turn can place a post between the lens and shoulder
+   // one frame after the straight-line forecast saw an empty sidewalk.
+   const intent=hypot(u,v),steer=intent>.32&&!w.guiding&&nav.deflection
    for(let i=1;i<=steps;i++){
     const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
-    nav.move(eye,(C*u-S*v)*h,(S*u+C*v)*h)
+    const vx=C*u-S*v,vz=S*u+C*v
+    const correction=steer?nav.deflection(eye,vx/intent,vz/intent,intent):0
+    const cu=cos(correction)*h,su=sin(correction)*h
+    nav.move(eye,cu*vx-su*vz,su*vx+cu*vz)
     const {x,z}=eye
     const a=p.a+this.omega*i*h,c=cos(a),s=sin(a)
     const side=close?mix(live,tucked,smooth(0,.384,i*h)):tucked
@@ -353,7 +361,18 @@ export class Follow{
    // return from a raised eye to the usual over-shoulder position.
    const vx=this.eyeX-cam.x,vy=this.eyeY-cam.y,vz=this.eyeZ-cam.z
    const l=hypot(vx,vy,vz)
-   const budget=max(.058,dt*((ride?16.61+.248*this.speed:12.77)+.55*this.speed+1.42*abs(this.omega)))
+   // Limit corrections from an obstructed line of sight. The eye also
+   // travels an arc under a deliberate drag. Budget that arc at the
+   // current radius, including pitch and turns through ±π. Using the
+   // predicted angular speed here used to pull the lens through the
+   // player on a fast orbit, then keep panning after mouse-up.
+   const turn=hypot(delta(heading-this.eyeHeading),angle-this.eyeAngle)
+   const arc=2*hypot(full,live)*f*u*sin(.5*min(pi,turn))
+   // A post crossing within arm's reach needs a faster retreat than
+   // a long approach to a wall. Clear the post before the pivot passes it.
+   const retreat=ride?16.61+.248*this.speed:mix(16.61,12.77,smooth(.38,1.66,desired))
+   const travel=dt*(retreat+.55*this.speed+1.42*abs(this.omega))
+   const budget=max(.058,travel,arc+dt*(this.speed+1.54))
    if(l>budget){
     const sx=this.eyeX-p.x,sy=this.eyeY-anchor,sz=this.eyeZ-p.z
     const sweep=(x,y,z)=>{
@@ -367,16 +386,21 @@ export class Follow{
     const t=budget/l,x=sx-vx*t,y=sy-vy*t,z=sz-vz*t
     if(!sweep(x,y,z)){
      const previous=hypot(sx,sy,sz),k=1-budget/max(.0001,previous)
-     let found=false
-     for(let off of [.04,-.04,.094,-.094,.158,-.158]){
-      if(sweep(x-sa*off,y,z+ca*off)||sweep(x,y+off,z)){found=true;break}
+     // At a grazing angle the direct line back to the intended
+     // position can hit the post again. Retreat along the last
+     // clear ray first. A succession of sideways steps can otherwise
+     // leave the eye stranded on the far side of the corner.
+     if(k<=0||previous<=this.arm+budget||!sweep(sx*k,sy*k,sz*k)){
+      for(let off of [.04,-.04,.094,-.094,.158,-.158]){
+       if(sweep(x-sa*off,y,z+ca*off)||sweep(x,y+off,z))break
+      }
      }
-     if(!found&&k>0&&previous>this.arm+budget)sweep(sx*k,sy*k,sz*k)
     }
    }
   }
   this.trackEye=!rest&&solid>=0
   this.eyeX=cam.x;this.eyeY=cam.y;this.eyeZ=cam.z
+  this.eyeHeading=heading;this.eyeAngle=angle
   // At the ground and ceiling stops keep following pitch instead of
   // clipping through the pavement or a low roof.
   const actual=atan2(-dy,max(.018,-dir))
