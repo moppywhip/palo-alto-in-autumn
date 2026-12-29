@@ -1,11 +1,11 @@
+import {cafe450} from './redwoodCafe.js'
+import {lobby,standards} from './avenidasLobby.js'
+import {protectCenter} from './avenidasPlan.js'
 import {Frame} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,hypot,abs,ceil,tint,rng,M} from './palette.js'
 import {sign} from './atlas.js'
 import {iron,bronze,pane,door} from './millwork.js'
-import {glazing,room,counter} from './display.js'
-import {cups,pendants,menu} from './laneDetails.js'
-import {chair} from './props.js'
-import {pots,bush,tuft} from './garden.js'
+import {bush,tuft} from './garden.js'
 import {arcade} from './ramona.js'
 import {oak,aged,panel,bracket,lantern,emblem} from './laneDetails.js'
 
@@ -100,17 +100,7 @@ const mission=b=>new Frame(b,159.671,-62.686,-pi/2)
 function gallery(q,x,l){
  let k=q.sub(x,0)
  arcade(k,vault,.133,2.296,.961,3.981,.412,l,pale,true)
- if(x>0){
-  let v=k.sub(0,-1.987)
-  if(x<5){door(v,0,.052,1.802,2.854,green,l,'450',true,23,true)
-   sign(v,.43,1.796,.166,.624,.162,'Avenidas',0xffffff,'Fraunces',650,1)}
-  else{
-   pane(v,0,2.909,.576,2.892,4,green,56,l,.048,2.177,.066)
-   v.box(0,.553,.082,3.012,.114,.187,0xa39074,M.STONE)
-  }
-  for(let s of [-1,1])v.box(s*1.641,1.67,.049,.096,3.074,.142,pale,M.STONE)
-  return
- }
+ if(x>0)return
  let u=k.sub(0,-.249)
  u.arch(0,.164,0,vault,3.088,0x5b5049,M.GLASS,18)
  pane(u,0,vault,.616,2.299,4,fenestration,23,l,.024,1.883,.066)
@@ -126,12 +116,16 @@ function gallery(q,x,l){
 }
 function birgeClark(b,l){
  let q=mission(b),h=8.425,w=28.592
- q.box(0,4.18,-11.417,w,8.36,18.658,pale,M.STUCCO)
+ q.box(0,6.124,-11.417,w,4.472,18.658,pale,M.STUCCO)
+ q.box(0,1.955,-17.219,w,3.912,7.054,pale,M.STUCCO)
+ q.box(-6.846,1.971,-7.826,14.897,3.954,11.695,pale,M.STUCCO)
+ standards(q,l)
+ lobby(b,l)
  q.box(0,6.196,-1.103,w,4.536,2.111,pale,M.STUCCO)
  q.box(-6.954,1.976,-1.312,14.689,3.944,1.547,pale,M.STUCCO)
  q.box(6.824,3.845,-1.196,14.551,.224,1.931,0xd2b185,M.PLANK)
  for(let i=0;i<8;i++)q.box(.734+1.772*i,3.692,-1.183,.146,.197,1.897,0x533024,M.PLANK)
- q.box(7.42,.123,-.994,13.768,.068,2.122,0xc17e59,M.TILE)
+ q.box(7.395,.123,-.994,13.799,.068,2.122,0xc17e59,M.TILE)
  for(let x of bayX)gallery(q,x,l)
  let start=-w/2
  for(let [x,W] of [...bayX.map(x=>[x,vault]),[0,1.252]].sort((a,b)=>a[0]-b[0])){
@@ -175,56 +169,6 @@ function birgeClark(b,l){
  q.box(0,10.901,-10.683,5.712,2.872,5.889,apricot,M.STUCCO)
  q.box(0,12.391,-10.683,5.871,.143,6.024,0x9f5441,M.STONE)
 }
-const coffee=b=>new Frame(b,157.696,-81.676,-pi/2)
-function redwood(b,l){
- let q=coffee(b)
- q.box(0,1.94,-9.047,9.604,3.936,18.094,pale,M.STUCCO,59)
- missionHip(q.sub(0,-9.018),l,10.748,19.762,4.031,1.766)
- for(let [a,x] of [[-1,-2.096],[1,1.906]]){
-  let v=q.sub(x,.083)
-  pane(v,0,a<0?3.229:2.529,.294,3.063,2,0x322f2b,a<0?50:23,l,0,2.266,.091)
-  if(a<0){
-   v.disk(0,1.82,.096,.521,.521,0xf1e7d5,M.MATTE,27)
-   sign(v,0,1.82,.102,.881,.238,'Redwood',green,'Fraunces',550)
-  }else{
-   sign(v,0,1.95,.117,2.233,.483,'Redwood',0x5ae872,'Script',432,1,true)
-   sign(v,.584,1.549,.118,.981,.424,'Café',0x78f988,'Script',436,1,true)
-  }
- }
- let v=q.sub(4.856,-8.84,-pi/2)
- let t=v.sub(.022,-.236)
- room(t,17.919,3.437,8.643,0xebdcbd,0xbb9569,pale,.145)
- v.box(0,3.473,-.018,17.982,1.002,.192,pale,M.STUCCO)
- v.box(0,.37,-.018,17.982,.586,.192,pale,M.STUCCO)
- for(let i=0;i<5;i++){
-  let x=-6.913+i*3.419
-  glazing(v,x,2.691,.637,2.978,2,aged,l,-.068,2.385,.056,.448)
-  v.box(x,.631,.014,2.941,.062,.307,stone,M.STONE)
-  if(i<4)v.box(x+1.706,1.813,-.022,.739,2.411,.159,pale,M.STUCCO)
- }
- for(let x of [-8.59,8.505])v.box(x,1.883,-.014,x<0?.648:1.046,2.27,.181,pale,M.STUCCO)
- counter(t.sub(-2.572,-4.301),8.981,1.162,.831,0x754327,stone)
- if(l)for(let i=0;i<4;i++){
-  let p=t.sub(7.044-i*3.342,-1.799,0,.15)
-  p.box(0,.724,0,1.663,.076,.808,0xb47444,M.PLANK)
-  for(let s of [-1,1]){
-   p.box(s*.513,.341,0,.062,.682,.416,green,M.METAL)
-   chair(p.sub(s*.425,-.631),l,oak,green)
-   chair(p.sub(s*.425,.631,pi),l,oak,green)
-   cups(p,l,s*.58,.771,.109)
-  }
-  pendants(t,l,7.044-i*3.342,-1.799,2.46,3.517,.872,2,0xc58459)
-  menu(t,-5.679+i*2.127,2.297,-8.473,1.638,.896,'Redwood',l,oak,pale,green)
- }
- for(let x of [-4.185,-.043,3.938])lantern(q,x,2.752,.21,l)
- if(l)for(let x of [-3.872,-.214,3.616])pots(q,x,.536,rng(x*63),l,1.184)
- for(let x of [-3.876,-1.986]){
-  let v=q.sub(x,1.297,0,.15)
-  v.pole(0,0,0,.738,.064,bronze,M.METAL)
-  v.pole(0,0,.693,.051,.414,0xb36d44,M.PLANK,.411,12)
-  for(let s of [-1,1])chair(v.sub(s*.641,0,s*pi/2),l,0xb86a36,oak)
- }
-}
 function addition(b,l){
  let f=new Frame(b),trim=0x534c40,c=0xe8ddc6
  f.box(130.994,5.362,-74.494,14.193,10.724,24.214,c,M.STUCCO)
@@ -257,18 +201,19 @@ function addition(b,l){
 export function avenidas(b,r,l){
  circle(b,l)
  birgeClark(b,l)
- redwood(b,l)
+ cafe450(b,l)
+ missionHip(new Frame(b,157.696,-81.73,-pi/2).sub(0,-9.018),l,10.748,19.762,4.031,1.766)
  addition(b,l)
 }
 export function avenidaWalls(g){
  let f=new Frame(null),q=mission(null)
- g.rect(q,0,-11.37,28.592,18.661)
+ g.rect(q,-6.848,-11.37,14.902,18.661)
+ g.rect(q,7.437,-17.158,13.694,6.949)
+ protectCenter(g)
  g.rect(q,-6.793,-.982,15.021,2.059)
  for(let x of [1.505,5.941,9.921,13.904])g.rect(q,x,-.205,x<3?1.586:.792,.423)
  for(let x of bayX)if(x<0)g.rect(q,x,.408,3.217,1.161)
- g.rect(f,148.644,-81.695,18.093,9.604)
- g.rect(coffee(null),-2.945,1.207,3.737,1.286)
- for(let x of [-.214,3.616])g.post(coffee(null),x,.536,.384)
+ g.rect(f,143.518,-81.73,7.924,9.496)
  g.rect(f,130.994,-74.494,14.394,24.331)
  g.rect(f,129.703,-56.46,12.944,13.08)
  g.rect(f,134.22,-54.798,7.232,7.457)
