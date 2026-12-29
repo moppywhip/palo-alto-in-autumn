@@ -63,6 +63,7 @@ import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
+import {passingGlance} from './glance.js'
 import {passingSpace,yieldStep} from './passing.js'
 import {conversations} from './conversation.js'
 import {shoulders,palette,whenSeated} from './person.js'
@@ -885,7 +886,7 @@ export class Crowd{
    this.used+=Stride
   }
  }
- update(scene,px,pz,time,dt){
+ update(scene,px,pz,time,dt,follow=null){
   const past=this.lastJoints
   this.lastJoints=this.joints;this.joints=past
   this.frameNo++
@@ -900,7 +901,12 @@ export class Crowd{
    }
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair)
+   let notice=null
+   if(d<7.48&&a.act===walk&&!a.span&&!a.pair&&!a.dog&&a.k<36&&a.phase<2.774&&
+      follow?.active&&!follow.w.bike&&!follow.w.seat&&
+      ((run>.44&&follow.speed<3.147)||time-a.greeted?.time<1.197))
+    notice=passingGlance(follow,a,time,x,y,z,yaw)
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice)
    const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)

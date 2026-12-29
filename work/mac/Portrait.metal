@@ -1,18 +1,22 @@
 // Short gazes and blinks in the local plane of the painted eyes.
 // The top eyelid is a separate brush stroke. Its ink keeps the same
 // width as the coloured eye closes up beneath it.
-inline float3 corneaUV(float3 rest,uchar span,float forwardY,float compression,float t){
+inline float3 corneaUV(float3 rest,uchar span,float2 forwardYZ,float compression,float t){
  float side=sign(rest.z);
  float2 origin=float2((30.f+.05f*float(span&127))*side,(span&128)?1590.f:1611.f);
  float2 p=1000.f*rest.zy-origin;
- float down=smoothstep(.051f,.37f,-forwardY);
+ float down=smoothstep(.051f,.37f,-forwardYZ.x);
+ float up=smoothstep(.018f,.304f,forwardYZ.x);
+ // Look through a turn. Leave room for both corners of each eye when
+ // someone looks up toward a sign or glances over a shoulder.
+ float sideward=2.187f*clamp(forwardYZ.y*1.281f,-1.f,1.f);
  float ramp=smoothstep(.054f,.35f,compression);
  t+=float(span)*.371f;
  float scan=t*.49f+.101f*sin(1.495f*t);
  float step=floor(scan);
  float2 angles=float2(1.837f,3.156f)*step+float2(.95f,1.187f);
  float2 target=mix(sin(angles),sin(angles+float2(1.837f,3.156f)),smoothstep(.93f,.985f,fract(scan)));
- p-=float2(1.094f*target.x-side*(.465f+.45f*down),1.912f-2.816f*down+.411f*target.y);
+ p-=float2(.782f*target.x+sideward-side*(.465f+.45f*down),1.787f-2.816f*down+1.191f*up+.386f*target.y);
  return float3(p,ramp);
 }
 

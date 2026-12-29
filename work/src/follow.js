@@ -3,6 +3,7 @@
 // Actors, directions, Street View and the map stay tied to the walker.
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
 import {clearPortrait} from './diningSight.js'
+import {Glance} from './glance.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
@@ -21,6 +22,7 @@ export class Follow{
   const p=this.w.p
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.trackEye=false
+  this.glance=new Glance()
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
   this.turnRate=this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
@@ -114,6 +116,7 @@ export class Follow{
   }
   this.active=true
   const indoors=p.terrace||roomAt(p.x,p.z)>=0
+  if(!rest)this.glance.step(dt,this,indoors)
   // Clear the tulips on the bar and the wood-and-glass booth divider.
   const table=!!rest?.table
   const booth=table&&rest.table.id==='teal'
@@ -416,7 +419,8 @@ export class Follow{
   const head=delta(p.a-this.yaw)
   pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
-        head:rest?.57*sin(head):clamp(head,-.83,.83)*.433*this.motion,pitch:p.b},
+        head:rest?.57*sin(head):this.glance.yaw,pitch:p.b,
+        gaze:rest?null:this.glance},
        rest?{foot:rest.table?.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   if(rest?.table)clearPortrait(scene,lens,rest,w.service,start)

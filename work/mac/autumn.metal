@@ -435,7 +435,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   int first=int(ob.last.w);
   int row=first+3*int(a.uv.x);
   float scale=length(float3(joints[row].y,joints[row+1].y,joints[row+2].y));
-  float3 aperture=corneaUV(float3(a.p),a.color.a,joints[first+4].x,scale,f.eyeTime.w);
+  float3 aperture=corneaUV(float3(a.p),a.color.a,float2(joints[first+4].x,joints[first+5].x),scale,f.eyeTime.w);
   o.uv=aperture.xy;
   o.color.a=half(aperture.z);
  }

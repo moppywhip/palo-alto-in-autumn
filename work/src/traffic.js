@@ -528,7 +528,7 @@ export class StreetLife{
   drawShuttles(this,px,pz,below)
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)
-  this.crowd.update(this,px,pz,time,dt)
+  this.crowd.update(this,px,pz,time,dt,follow)
   liftActors(this,follow?.w,px,pz,time)
   serve(this,px,pz,follow?.w?.service)
   if(follow)follow.emit(this,time)

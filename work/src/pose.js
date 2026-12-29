@@ -136,12 +136,12 @@ export function exchange(t,p,phase){
  return {speaking:speaking*syllable,nod,glance,angle,hand,gesture}
 }
 
-function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
- const shut=eyelid(time,phase),h=start+12
+function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warmth){
+ const shut=mix(.103*warmth,1,eyelid(time,phase)),h=start+12
  const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
  const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
  const voice=dialog?.speaking??(action===talk?.769:(action===dining||action===supper)?.235*(1-bite):0)
- const open=.00421*bite+.00631*max(0,speech)*voice
+ const open=.00421*bite+.00631*max(0,speech)*voice+.00149*warmth
  // A ponytail hangs from the knot. The player's short hair moves about
  // the crown instead, with a slight lag behind each footfall.
  const lead=eyeY===1.590
@@ -169,7 +169,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
  }
 }
 export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
-export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null){
+export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -187,11 +187,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt-=.155*jog
   hy=mix(hy,.861-.059*cos((cycle-.105)*2*TAU)+.0033*s,jog)
   yaw+=jog*.079*cos(t-.63)
-  hturn=player.head+hturn*.223
+  const gaze=player.gaze
+  if(gaze&&!bike){
+   yaw+=.157*gaze.yaw
+   // Let the shoulders ease in a beat after the eyes. Keep the feet
+   // planted and the chest moving slightly in a still portrait.
+   tilt+=.012*cos(1.771*time+.08)*(1-run)+.019*gaze.attend
+   side-=.031*gaze.yaw
+  }
+  hturn=player.head+hturn*(gaze?.353-.284*gaze.attend:.223)
  }
  const receipt=action===collect?handoff(fract(time/42)*42):null
  let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
- if(player)nod+=clamp(player.pitch,-.761,.816)*.374-.043*jog
+ if(player)nod+=(player.gaze?.pitch??clamp(player.pitch,-.761,.816)*.374)-.043*jog
  const tap=.5+.5*sin(time*1.146+phase)
  // A complete dining gesture independently timed to each guest. The
  // utensil moves from the dish to the mouth and the palm follows.
@@ -267,6 +275,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    nod+=beat*.048*sin(time*5.661+phase)+.024*cos(time*.947+phase)
    side+=.018*sin(time*1.212+phase*.547)
   }
+ }
+ if(notice){
+  const {focus,turn,pitch}=notice
+  hturn=mix(hturn,turn,focus)
+  nod=mix(nod,pitch,focus)
+  yaw+=.108*turn*focus
  }
  const dialog=pair?exchange(time,pair,phase):null
  if(dialog&&meal){
@@ -351,7 +365,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
- if(!bike)features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611,dialog)
+ if(!bike){
+  const warmth=notice?.focus??player?.gaze?.welcome??0
+  features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611,dialog,warmth)
+ }
  put(out,start+24,leg,hx,hy,hz,tilt*.548,-yaw*.47,lean)
  for(let j=0;j<2;j++){
   let d=j*2-1,k=start+(3+6*j)*12
