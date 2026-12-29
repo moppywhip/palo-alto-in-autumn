@@ -26,10 +26,10 @@ import {arcadeGrade} from './villagePlan.js'
 import {units,faces} from './villageDirectory.js'
 import {runs} from './villageRoofs.js'
 import {pharmacyFront} from './villagePharmacy.js'
-import {boxFront} from './villageEnds.js'
+import {boxFront} from './asianBox.js'
 import {stanfordFront} from './villageStanford.js'
 import {jambaFront,jambaBeam} from './villageJamba.js'
-import {stanfordShop,jamba} from './villageCorners.js'
+import {stanfordShop,jamba,asianBox} from './villageCorners.js'
 import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
@@ -246,6 +246,15 @@ export function villageWindows(world,insert){
    for(let z of [-1.819,-5.269]){
     const p=v.q.sub(0,z)
     world.light.add(p.x,p.z,4.629,.436)
+   }
+   continue
+  }
+  if(v.scene==='box'){
+   const p=v.q.sub(0,-asianBox.depth*.5)
+   insert(p.x,p.z,shop,v,16)
+   for(const [x,d,k] of [[0,1.397,.399],[0,3.52,.376],[-1.153,5.581,.559],[1.153,5.581,.544],[.11,8.209,.72],[.422,10.637,.63]]){
+    const t=v.q.sub(x,-d)
+    world.light.add(t.x,t.z,3.141,k)
    }
    continue
   }

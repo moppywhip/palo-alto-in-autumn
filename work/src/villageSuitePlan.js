@@ -3,7 +3,7 @@
 import {village,arcadeGrade,villageWalls,villagePolygon} from './villagePlan.js'
 import {Frame,edge} from './mesh.js'
 import {swing} from './doors.js'
-import {stanfordShop,jamba} from './villageCorners.js'
+import {stanfordShop,jamba,asianBox} from './villageCorners.js'
 import {boichik,manresa} from './bakeryPlan.js'
 import {wildseed} from './wildPlan.js'
 import {gotts,screenLine,bend,join,flank,face,middle,leftLimit} from './villageRoadsidePlan.js'
@@ -275,7 +275,7 @@ export const paperSource={
   ['consult',-2.919,-19.965,1.124,.59],['consult',1.707,-19.945,1.184,.587]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts,wildseed,boichik,manresa,stanfordShop,jamba]
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts,wildseed,boichik,manresa,stanfordShop,jamba,asianBox]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse
@@ -354,14 +354,22 @@ export function shopWalls(g,k){
     const [x,,z]=q.p(u,0,t)
     p.push(x,z)
    }
-   const f=doorways.get(s),r=s.opening/2,h=(b-a)/2
-   for(const side of [-1,1]){
-    const edge=s.offset+side*r
-    const stop=s===gotts&&side<0?join-middle:side*h
-    g.rect(f,(stop+edge)*.5,-.092,Math.abs(stop-edge),.318,.033)
-    g.rect(f,edge,-s.recess*.5,.14,s.recess+.054,.045)
+   const f=doorways.get(s),h=(b-a)/2
+   // Both single leaves at Asian Box lead to the same room. A run
+   // between two doors needs its own sill instead of a full-width bar.
+   const doors=s.extraDoors?[s,...s.extraDoors].sort((a,b)=>a.offset-b.offset):[s]
+   let start=s===gotts?join-middle:-h
+   function wall(end){
+    if(end>start)g.rect(f,(start+end)*.5,-.092,end-start,.318,.033)
    }
-   swing(f.sub(s.offset,-s.recess),0,g,s.opening,0,0,0,s.hinge)
+   for(const door of doors){
+    const {offset:x,recess:d,opening:w,hinge}=door
+    wall(x-w*.5)
+    for(const side of [-1,1])g.rect(f,x+side*w*.5,-d*.5,.14,d+.054,.045)
+    swing(f.sub(x,-d),0,g,w,0,0,0,hinge)
+    start=x+w*.5
+   }
+   wall(h)
    for(let [,x,z,w,d]of s.pieces)g.rect(f,x,z,w,d,.047)
   }
  }

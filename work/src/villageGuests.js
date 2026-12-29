@@ -7,6 +7,13 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
 export const townspeople={
+ 'ASIAN BOX':[
+  [-1.133,-6.861,1.641,2,44,1.016,0x22292b,true],
+  [1.214,-6.884,1.598,0,45,.976,0x242626,true],
+  [-.579,-8.301,3.072,0,51,.987,0x212222,true],
+  [-1.335,-5.273,-1.512,2,25,.963,0x99776a],
+  [.789,-2.764,3.069,4,36,1.01,0x4e7351]
+ ],
  jamba:[
   [1.477,-3.192,2.307,2,44,.968,0x428c84,true],
   [1.371,-6.417,3.052,0,45,1.018,0x458f81,true],

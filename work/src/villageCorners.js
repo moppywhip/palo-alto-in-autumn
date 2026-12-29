@@ -40,3 +40,19 @@ export const jamba={
 }
 // A pair of the square tables sit close together below the large vinyl.
 export const juiceTables=[[-1.077,.018],[-2.624,-.045],[-5.719,.054],[-7.165,-.051]]
+
+export const asianBox={
+ name:'ASIAN BOX',building:1,lo:96.5,hi:101.39,depth:12.417,
+ offset:1.673847,opening:1.124,recess:.176,hinge:1,
+ extraDoors:[{offset:-1.68,opening:1.124,recess:.176,hinge:-1}],
+ corner:1,returnLength:11.96,tile:true,terrazzo:true,
+ pieces:[
+  ['water',.006,-.305,1.922,.584],
+  ['communal',0,-2.386,.742,2.992],
+  ['case',0,-5.697,1.008,1.203],
+  ['kitchen',.004,-9.024,4.871,6.612],
+  ['paper',-2.185,-5.128,.434,.821],
+  ['handoff',1.951,-5.38,.846,.741],
+  ['prints',-2.394,-2.161,.096,3.202]
+ ]
+}

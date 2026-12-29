@@ -43,7 +43,7 @@ row(0,1.93,[
  [83.7,'MARINE LAYER','stripe',sea,0x345260,white,'H',3,.14],
  [90.9,'bluemercury','beauty',blue,0x1e354c,white,'L',2,-.18],
  [96.5,'Rowan','glam',0xc0bdb7,0xffeee1,0xeb2260,'H',-6,-.203],
- [101.39,'ASIAN BOX','box',white,0x3d4a40,white,'H',-1,.3423]
+ [101.39,'ASIAN BOX','box',0x39393c,0x3d4a40,white,'H',-1,.3423]
 ])
 // The entire north arcade turns the corner through LuLu’s and Kara’s.
 row(3,54.77,[

@@ -18,6 +18,11 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ 'ASIAN BOX':[
+  [[1.674,1.413],[1.674,-1.87],[1.58,-3.636],[1.008,-4.631]],
+  [[-1.681,1.418],[-1.681,-1.297],[-1.22,-3.357],[-1.717,-4.149]],
+  [[1.685,1.712],[1.685,-3.948],[.34,-4.505],[-.618,-4.364],[-1.63,-3.773],[-1.68,-1.011],[-1.68,1.441]]
+ ],
  jamba:[
   [[-1.266,1.587],[-1.266,-1.246],[-.596,-2.34]],
   [[-1.266,1.587],[-1.266,-2.913],[-1.771,-5.749],[-1.179,-8.961]]
@@ -138,7 +143,8 @@ for(const s of suites){
   }
  }
  assert(hinges.length>0)
- for(let a=s.offset-s.opening;a<s.offset+s.opening;a+=.057)for(let t=-2.1;t<.751;t+=.042){
+ for(const door of [s,...(s.extraDoors||[])])
+ for(let a=door.offset-door.opening;a<door.offset+door.opening;a+=.057)for(let t=-2.1;t<.751;t+=.042){
   const [x,z]=point([a,t])
   if(!clear(x,z,.287))continue
   for(const [X,Z,u,h,sign]of hinges){
@@ -171,6 +177,10 @@ for(const s of suites){
  assert(clearArea>100)
  for(const [i,line] of paths.entries()){
   let [x,z]=line.at(-1)
+  if(s.extraDoors&&i===2){
+   assert.equal(roomAt(x,z),-1,'Second entrance should reach the patio')
+   ;[x,z]=line.at(-2)
+  }
   walker.go({x,z,a:f.a+Math.PI/2,b:0})
   assert.equal(walker.place,s.name)
   const goal=[8,0,9,10][i%4]
@@ -189,6 +199,7 @@ for(const design of ['109 • cup 0','109 • jersey 1','109 • sequoia','85 �
  'ps-teal','ps-local-0','ps-local-5','ps-occasion-8','ps-wrap-3','ps-autumn',
  'sur-pasta','sur-coffee','sur-braise','sur-blade',
  'kohler-design','kohler-finish','kohler-bath',
+ '21 • circle 1','21 • signatures 0','21 • signatures 1','21 • glass','21 • steps','21 • cart 2',
  'chase-banner','chase-contact','chase-foothills',
  'l-f-c-serif','megapro-side','lagree-schedule',
  'corepower-yoga-sign','cp-keyed','corepower-hours',

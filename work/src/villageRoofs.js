@@ -5,7 +5,7 @@ import {gotts,endPaper,screenLine} from './villageRoadsidePlan.js'
 import {roadsideCover,arcadePosts} from './villageRoadsideRoof.js'
 import {openTimbers,bakeryPost} from './bakeryStreet.js'
 import {upperStore,pharmacySetup} from './villagePharmacy.js'
-import {encinaPlacement,shopReturn} from './villageEnds.js'
+import {encinaPlacement} from './villageEnds.js'
 import {designApproach,designWall,designScreen} from './villageDesign.js'
 import {serviceWall,courtRoof,serviceYards} from './villageService.js'
 import {marketHall} from './marketHall.js'
@@ -293,8 +293,7 @@ function mainRoof(b,k,l){
    f.front(mid,H-.259,-.145,end-start,.518,0x755b42,M.PLANK)
    f.box(mid,.196,-1.9,end-start,.127,4.055,tan,M.PLANK)
   }else if(k===1&&i===11)designWall(f,e.w,l)
-  else if(k===3&&(i===1||i===9))continue // Glass returns are part of the shops
-  else if(k===1&&i===1)shopReturn(f,e.w,l)
+  else if((k===3&&(i===1||i===9))||(k===1&&i===1))continue // Glass returns are part of the shops
   else serviceWall(f,k,i,e.w,H,l)
  }
  if(k===1){

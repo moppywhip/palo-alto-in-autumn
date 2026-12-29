@@ -19,7 +19,6 @@ const boards={
  tapas:['#471f22',white,warm,'TAPAS','Patatas bravas|Croquetas|Gambas|Jamón','PAELLAS','Marisco|Arroz negro|Verduras|Mixta','POSTRES','Churros|Flan|Chocolate|Helado'],
  sushi:['#363530',chalk,'#f98a60','SASHIMI','Tuna|Yellowtail|Salmon|Albacore','ROLLS','California|Avocado|Dragon|Rainbow','BENTO','Salmon|Chicken|Tofu|Teriyaki'],
  chicken:['#f0b436',dark,'#792a1a','SANDWICHES','Original|Hot chicken|Honey|Grilled','SIDES','Fries|Coleslaw|Mac & cheese|Salad','DRINKS','Iced tea|Soda|Coffee|Lemonade'],
- box:['#343d2b',white,'#e9c678','BUILD A BOX','Chicken|Beef|Tofu|Shrimp','BASE','Rice|Brown rice|Noodles|Salad','EXTRAS','Herbs|Pickles|Egg|Chili'],
  cookie:['#96442d',white,'#ffdd97','COOKIES','Chocolate chip|Oatmeal|Toffee|Peanut butter','WITH CHOCOLATE','Dark chocolate|White chocolate|Walnut|Double chocolate','BOXES','Half dozen|Dozen|Party tray|Gift box'],
  swiss:['#30261d',white,'#e4b467','CHOCOLATE','Dark|Milk|White|Single origin','CONFECTIONS','Praline|Truffle|Caramel|Hazelnut','SELECTIONS','Collection|Assortment|Bark|Gift box'],
  horse:['#293c38',chalk,'#e3bb73','STARTERS','Salad|Soup|Wings|Fries','LUNCH','Sandwich|Burger|Chicken|Fish','BRUNCH','Eggs|French toast|Potatoes|Coffee'],
