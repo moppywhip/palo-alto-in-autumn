@@ -1,3 +1,4 @@
+import {chairLook,chairModels,implements552,cape552,clientA} from './barberRig.js'
 import {linen,shaker,tins,swizzle} from './barWork.js'
 import {garments,handlers,handlerKey} from './canineRig.js'
 import {restingHand} from './hands.js'
@@ -104,9 +105,10 @@ export function whenSeated(k){
  const i=casual.findIndex(a=>a[0]===k)
  return i<0?k:seatedKey+i
 }
-const workLook=k=>k===linen||k===swizzle?44:k===shaker?49:k===tins?45:k
+const workLook=k=>chairLook(k)??barLook(k)
+const barLook=k=>k===linen||k===swizzle?44:k===shaker?49:k===tins?45:k
 const outfit=k=>workLook(k)!==k?designs[workLook(k)-20]:k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker,tins,swizzle]
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker,tins,swizzle,...chairModels]
 export function shoulders(k){return outfit(k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
@@ -312,7 +314,7 @@ export function upper(b,l,tone,style,extra,w,id=0){
  }
  bind(b,first,0,2,y=>smooth(1.053,.901,y)*.804)
 }
-export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false){
+export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false,chair=0){
  let d=i*2-1,z=.089*d,k=3+i*6,n=l===2?11:l?8:5,slim=w<1? .905:1.02
  let start=b.vi
  const cuff=style==='hoodie'||style==='puffer'
@@ -358,6 +360,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false){
  }
  }
  bind(b,start,k+2)
+ if(chair===2)return // sleeves and hands lie completely under the cut cape
  let h=k+3;z=d*.194*w
  let wide=cuff?1.145:1
  start=b.vi
@@ -391,7 +394,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false){
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
  const hand=(lead&&d>0)||track||grip||hair==='helmet'||meal&&(d>0||meal===2)
- if(l===2&&!hand)restingHand(b,tone,d,z,false)
+ if(l===2&&(!hand||chair===1))restingHand(b,tone,d,z,false,chair===1)
  else if(l===2){
   loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,skin,11,z,.79)
   fingers(b,tone,d,z,hand,false)
@@ -538,17 +541,18 @@ function barTool(b,l,id){
  bind(b,v,15)
 }
 export function person(id,l){
- const task=id
+ const task=id,barber=chairModels.includes(task),staff=barber&&task<clientA
  id=workLook(id)
  const b=new Batch(l===2?9600:l?2860:1110)
  const lead=handlers.includes(id)
  if(lead)id=garments[id-handlerKey]
- const [w,tone,hair,cut,style,pants,extra]=outfit(id)
+ const [w,tone,hair,cut,style,pants,detail]=outfit(id)
+ const extra=staff?'apron':barber?'':detail
  if(id>=seatedKey)id=casual[id-seatedKey][0]
  const meal=id>=52&&id<=63
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99?2:meal||id>=94||task===swizzle,lead)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99||staff?2:meal||id>=94||task===swizzle,lead,staff?1:barber?2:0)
  if(id>=102){
   const start=b.vi
   dinnerKnife(b,l,w)
@@ -559,7 +563,9 @@ export function person(id,l){
  }
  else if(id>=99)rollingPin(b,l)
  else if(id>=94)wireWhisk(b,l)
- if(workLook(task)!==task)barTool(b,l,task)
+ if(staff)implements552(b,l,w,bind)
+ else if(barber)cape552(b,l,w,task,bind)
+ else if(workLook(task)!==task)barTool(b,l,task)
  if(meal)utensils(b,l)
  if(id>=40&&id<=43)bicycle(b,l,[0x504337,0x288489,0x272f36,0xa1422c][id-40])
  return b

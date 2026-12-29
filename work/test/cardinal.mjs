@@ -1,3 +1,4 @@
+import {maxine548,barber552} from '../src/cardinalRamonaPlan.js'
 import {qualia,lee} from '../src/cardinalHamiltonPlan.js'
 import {visit} from './shopVisit.js'
 import {report} from './eastWalks.js'
@@ -14,5 +15,12 @@ visit(cardinal,59638,qualia,[
 ])
 visit(cardinal,59638,lee,[
  [[-1.974,-1.197],[-1.974,1.678],[-1.54,2.519],[-1.543,7.881],[-.645,8.516],[1.568,8.415],[1.542,7.847],[1.542,2.974]]
+])
+visit(cardinal,59638,maxine548,[
+ [[-1.186,-1.367],[-1.186,1.61],[-1.634,2.692],[-1.643,7.733]],
+ [[-1.545,2.675],[1.678,2.675],[1.691,7.616]]
+])
+visit(cardinal,59638,barber552,[
+ [[-.079,-1.293],[-.079,1.026],[-.839,1.2],[-.839,7.4]]
 ])
 report()

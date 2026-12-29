@@ -14,7 +14,7 @@ const courts=[
  // style, street X, first table, spacing, count, canopy indices, seat color, table, umbrella
  ['coffee',81.518,74.14,2.397,8,[1,4,7],red,0x4c443a,brick],
  ['tea',81.641,95.529,2.476,3,[0,1,2],0x35332f,0x72513c,purple],
- ['bistro',81.699,103.94,2.497,4,[0,1,2,3],0x67493a,0x9e7b62,red],
+ ['bistro',81.699,103.94,2.497,4,[0,1,2,3],0x67493a,0x9e7b62,purple],
  ['osteria',81.664,116.83,2.593,6,[0,1,2,3,4,5],0x744738,0xb76b58,0xcd4d49],
  ['nola',88.849,73.752,2.51,4,[1,3],0x4e4640,0x574139,0xf3ebd7],
  ['salad',88.91,116.96,2.422,6,[0,2,4],0x959383,0xe0d9c6,0xf1ecdc]
@@ -174,7 +174,7 @@ export function promenade(b,l,g=null){
    for(let v of list)g.disc(v.x,v.z,.252)
    return
   }
-  if(h)parasol(f,l,style==='coffee'?1.482:1.221,2.712+.055*sin(j),h,style==='tea',style==='nola'||style==='coffee'&&j===1)
+  if(h)parasol(f,l,style==='coffee'?1.482:1.221,2.712+.055*sin(j),h,style==='tea'||style==='bistro',style==='nola'||style==='coffee'&&j===1)
   placeSetting(f,j,style,l,t)
   for(let v of list){
    if(style==='coffee')cafeChair(v,l,c)

@@ -24,7 +24,7 @@ function willow(p,r,x,y,a,t,n,c){
  stroke(p,x,y,X,Y,c,max(.31,.055*t))
  for(let j=0;j<2;j++)willow(p,r,X,Y,a+r.b(-.4,.141)+.6*j-.12,t*r.b(.46,.862),n-1,c)
 }
-function creek(i,w,h){
+export function creek(i,w,h){
  return pic('peninsula-watercolor-'+i,w,h,(p,W,H)=>{
   const r=rng(2286+i),glow=i%2?['#b5b0a4','#5d665f','#214043']:['#bd957b','#7e5a43','#372c2b']
   field(p,r,W,H,i%2?'#d3d1c0':'#f2dcb6')

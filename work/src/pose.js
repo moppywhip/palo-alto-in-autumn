@@ -1,5 +1,6 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {trimming} from './barberRig.js'
 import {barShift} from './barWork.js'
 import {leftReach,forkGrip,handAngle,leftRoll} from './silverware.js'
 import {workHeight,reach as dishCenter} from './cooking.js'
@@ -287,7 +288,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   hturn=-tray.d*(.141-.089*r)
   nod=-.249-.482*r+.099*tray.open+.008*s
  }
- const task=support?.station?barShift(support.station,time):null
+ const task=support?.cutting?trimming(support.cutting,time):support?.station?barShift(support.station,time):null
  const rail=support?.counterSeat!=null
  if(task){
   hx=hz=0
@@ -324,6 +325,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt+=.066*sin(phase*2.136)-.04*engage
   if(!dialog)nod+=-.149+.145*cos(.745*time+phase)
  }
+ if(support?.haircut){
+  hx=hz=yaw=side=0
+  tilt=-.038
+  nod=-.127+.018*s
+  hturn=.026*sin(.93*time+phase)
+ }
  if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
@@ -356,6 +363,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   if(support){
    y+=support.foot
+   if(support.haircut)x=.629+.01*d
    if(support.rail)x=support.rail+.026*d*cos(phase)-.05
   }
   if(player&&!bike){
@@ -561,6 +569,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    wristX=tray.wrist[0];wristY=tray.wrist[1];wristZ=tray.wrist[2]
    pronation=-d*(pi/2-.962*tray.open)
    hand=pi/2-mix(tray.tilt,.913,tray.open)
+  }
+  if(support?.haircut){
+   lift=0
+   wristX=.237;wristY=.721;wristZ=d*.195;hand=1.349
   }
   const grip=task&&(d<0?task.left:task.right)
   if(grip){

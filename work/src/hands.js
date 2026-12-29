@@ -53,7 +53,7 @@ function digit(b,tone,side,Z,path,index,fine){
 
 // Non-gripping hands retain the same wrist pivot as the sleeve and
 // held-prop poses. Use finer rings on the player at photo distance.
-export function restingHand(b,tone,d,z,fine){
+export function restingHand(b,tone,d,z,fine,tool=false){
  const palm=[
   [744,1,-7.5,29,5],[751,.5,-6,34,10.4],[757,.1,-4.3,36,12.85],
   [764,-.5,-1.4,38.7,15.83],[775,-.4,.1,38.44,17.58],
@@ -94,7 +94,25 @@ export function restingHand(b,tone,d,z,fine){
    [.928,x+splay,y+.181,depth,r*.765,r*.775],
    [.973,x+splay,y-3.98,depth-2.13,r*.484,r*.546],
    [1,x+splay,y-5.706,depth-2.97,.17,.21]]
+  if(tool){
+   // Curve the middle and distal phalanges around the two bows or
+   // the comb spine. Keep each radius continuous across the joints.
+   const pinch=d<0?.27:.067
+   for(let p of path){
+    const a=p[0],u=smooth(.211,1,a)
+    p[1]+=((d<0?11:7)-x)*u*pinch
+    p[2]+=u*(25+8.2*sin(j)-3*j)
+    p[3]-=(7.71+4.23*sin(j*2.19))*sin(u*pi*.81)
+   }
+  }
   digit(b,tone,d,z,path,j,fine)
+ }
+ if(tool){
+  digit(b,tone,d,z,[[0,17,817,-.69,11.2,12.6],[.281,29,794,-8.816,14.3,13.6],
+   [.51,36,771,-21.5,11.42,10.314],[.724,29,751,-29.2,10.06,10.69],
+   [.88,19,744,-29.6,8.839,8.3],[.961,14,741,-30,5.617,5.863],
+   [1,12.35,739,-30,.327,.39]],4,fine)
+  return
  }
  digit(b,tone,d,z,[
   [0,17,817,-.69,11.2,12.6],[.213,28,799,-4.358,14.4,14.1],

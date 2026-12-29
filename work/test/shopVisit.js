@@ -39,7 +39,8 @@ export function visit(make,id,t,path){
   }
   assert(hinges.size>=(t.hinges??2),'Missing moving door for '+name+' at LOD '+l)
  }
- for(let u=-half+.067;u<half;u+=.125)for(let d=.083;d<depth;d+=.125){
+ const step=half*2*depth<65?.09:.125
+ for(let u=-half+.067;u<half;u+=step)for(let d=.083;d<depth;d+=step){
   const {x:X,z:Z}=f.sub(u,-d)
   if(!t.contains(X,Z)||g.occupied(X,Z,.287)||g.inside(X,Z))continue
   count++

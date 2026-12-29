@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -930,6 +930,31 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==167){
+  // Quarter-turn borders, a central quatrefoil and a smaller flower in
+  // the corners of the ochre and blue tiles in the Ramona creperie.
+  float2 q=p.xz/.309f;
+  float2 uv=abs(fract(q)-.5f);
+  float2 v=float2(max(uv.x,uv.y),min(uv.x,uv.y));
+  float w=clamp(length(fwidth(q))*.492f,.002f,.114f);
+  float a=length(uv);
+  float r=length(v-float2(.149f,0));
+  float d=length(v-float2(.5f));
+  float petals=1.f-smoothstep(.123f-w,.123f+w,r);
+  float ink=abs(r-.121f);
+  ink=min(ink,min(abs(d-.179f),abs(d-.229f)*.66f));
+  ink=min(ink,abs(a-.054f));
+  ink=min(ink,abs(v.x+v.y-.489f)*.591f);
+  ink=min(ink,abs(v.x-.449f));
+  float edge=(1.f-smoothstep(.009f-w,.009f+w,ink));
+  float3 paper=float3(.867f,.733f,.539f);
+  float3 gold=float3(.633f,.357f,.135f);
+  float3 coat=mix(paper,gold,petals*.624f+.328f*(1.f-smoothstep(.222f-w,.222f+w,d)));
+  coat=mix(coat,float3(.079f,.142f,.181f),edge);
+  float gap=smoothstep(.494f-w,.494f+w,v.x);
+  float coarse=smoothstep(.029f,.093f,w);
+  base*=mix(mix(coat,float3(.139f,.116f,.087f),gap),float3(.64f,.487f,.366f),coarse)*(.949f+.098f*hash(floor(q)));
+  m=94;
  }else if(m==166){
   // The Cardinal's floor is built from small square tesserae. Pale
   // crosses are laid on the diagonal. Filter the pattern and the
@@ -1334,7 +1359,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
- if(i.mat==166)roughness=.36f;
+ if(i.mat==166||i.mat==167)roughness=.36f;
  // Only a finished floor receives the clear coat. Dark sashes,
  // tables and structural members share the same maple base material.
  bool oak=i.mat==144;
@@ -2072,7 +2097,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  // return under a lip and pick up the showroom lights at grazing angles.
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
- if(m==166)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;
+ if(m==166||m==167)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;
  if(m==163||m==164)return mix(rgb,reflection,.031f+.092f*fresnel)+sun*.077f;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
  if(m==162){

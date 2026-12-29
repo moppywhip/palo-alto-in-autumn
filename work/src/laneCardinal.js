@@ -7,6 +7,9 @@ import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,sh
 import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {chair,hoop} from './props.js'
 import {pots,bush,tuft} from './garden.js'
+import {barberRoom} from './cardinalBarber.js'
+import {bistro} from './cardinalBistro.js'
+import {ramonaWing,ramonaFoot} from './cardinalRamonaPlan.js'
 import {hamiltonFoot} from './cardinalHamiltonPlan.js'
 import {gallery} from './cardinalGallery.js'
 import {optician} from './cardinalLee.js'
@@ -343,82 +346,6 @@ function hotelCorner(b,l){
 }
 
 
-function barberPole(q,x,l){
- let v=q.sub(x,.557),c=0xb4ada1
- v.box(0,3.203,-.29,.114,.11,.633,iron,M.METAL)
- v.pole(0,0,2.984,.282,.041,c,M.CHROME)
- v.ball(0,2.939,0,.136,paper,M.GLOW,.153,.14,9)
- v.pole(0,0,2.038,.783,.125,paper,M.MATTE,.124,11)
- if(l){
-  for(let s of [-1,1]){
-   for(let j=0;j<26;j++){
-    let P=(k,v0)=>v.p(.127*cos(s*pi*.5+k*.537+v0),2.049+.029*k,.127*sin(s*pi*.5+k*.537+v0))
-    v.b.quad(P(j,0),P(j,.983),P(j+1,.983),P(j+1,0),s===1?0xb53634:0x31577b,M.METAL)
-   }
-  }
- }
- for(let y of [1.963,2.771])v.pole(0,0,y,.095,.153,c,M.CHROME,.159,12)
-}
-function barber(q,w,l){
- let c=0x4d3931
- transom(q,w,l)
- shade(q,0,3.403,w,.009,1.272,wine,l,'CARDINAL BARBER SHOP','Narrow',0,.424,.276)
- let D=1.569,X=-w/2+D/2+.16,W=w-D-.342,x=(D-.018)*.5
- let v=reveal(q,X,D,.148,3.253,.747,c,M.PLANK)
- door(v,0,.041,D-.076,3.266,c,l,'552',false,56,true,.342)
- q.box(x,.381,-.009,W,.481,.161,ornament,M.STONE)
- q.box(x,.631,.013,W,.099,.207,c,M.PLANK)
- if(l){
-  let g=q.sub(x,-.087)
-  room(g,W,3.278,5.32,0xc6ac8d,0x6d5747,0xd5c2ab)
-  glazing(g,0,W,.671,3.249,3,c,l)
-  for(let k=-1;k<=1;k++){
-   let t=g.sub(k*W*.32,-1.583,.171*k)
-   t.pole(0,0,.179,.111,.322,silver,M.CHROME,.281,10)
-   t.pole(0,0,.241,.392,.089,silver,M.CHROME)
-   t.box(0,.747,0,.534,.112,.581,0x5f342a,M.FABRIC)
-   t.box(0,1.068,-.271,.522,.554,.171,0x61362c,M.FABRIC)
-   t.box(0,1.441,-.283,.221,.18,.145,0x4e322f,M.FABRIC)
-   for(let s of [-1,1])t.box(s*.299,.932,0,.074,.147,.596,silver,M.CHROME)
-   g.box(k*W*.318,1.832,-2.667,.776,1.407,.227,c,M.PLANK)
-   g.front(k*W*.318,1.835,-2.547,.663,1.261,0x97acb7,M.CHROME)
-   g.box(k*W*.318,1.038,-2.604,.996,.165,.546,c,M.PLANK)
-   for(let j=-1;j<=1;j++)bottle(g,l,k*W*.318+j*.144,1.144,-2.437,0x759384,.039,.186)
-  }
-  tracklights(g,0,-1.366,3.057,W-.495,4,l)
-  sign(g,0,2.168,.064,W*.781,.279,'CARDINAL BARBER SHOP',paper,'Fraunces',560,5)
-  sign(g,0,1.891,.065,1.092,.132,'PALO ALTO',paper,'Sans',580,11)
- }else pane(q,x,W,.671,3.249,3,c,56,0)
- barberPole(q,X,l)
- for(let x of [-w/2+.076,w/2-.076])q.box(x,1.711,0,.154,3.161,.166,c,M.PLANK)
-}
-function maxine(q,w,l){
- let c=0x513324,D=1.353,W=(w-D)*.5-.176
- transom(q,w,l)
- shade(q,0,3.406,w,.01,1.272,0x9b3e36,l,'BISTRO MAXINE','Fraunces',0,.425,.276)
- if(l){
-  room(q,w-.188,3.262,5.794,0xc79764,0x8e6744,0xd6b18b)
-  entry(q,0,-.113,D,3.239,c,l,'548',false,2.46)
-  pendants(q,l,.015,-1.214,2.309,3.254,w*.799,5,0x924433)
-  for(let s of [-1,1]){
-   let x=s*(D+W)/2
-   glazing(q,x,W,.637,3.234,2,c,l,-.056,2.518)
-   q.box(x,.364,0,W,.514,.151,plaster,M.STONE)
-   q.box(x,.627,.042,W,.09,.197,aged,M.PLANK)
-   let v=q.sub(x,-.819,0,.156)
-   v.pole(0,0,.648,.063,.377,paper,M.STONE,.384,13)
-   v.pole(0,0,0,.647,.073,aged,M.METAL)
-   for(let k of [-1,1])chair(v.sub(k*.578,0,k*pi/2),l,oak,aged)
-   cups(v,l,-.131,.711,.127)
-   bottle(v,l,.08,.723,-.044,0x403e2f,.038,.285)
-   sign(q,x,1.785,.023,W*.751,.311,'Bistro Maxine',paper,'Script',540,3)
-  }
-  bottleRack(q,l,-1.439,-4.841,1.655,1.004,4,c)
-  counter(q.sub(1.055,-4.127),2.113,1.143,.646,oak,0xd5c09b)
-  menu(q,-.826,1.511,.141,.324,.426,'Crêpes',l,c)
- }else pane(q,0,w-.156,.63,3.25,3,c,50,0)
- for(let x of [-w/2+.076,w/2-.076])q.box(x,1.711,0,.154,3.161,.166,c,M.PLANK)
-}
 function stores(b,l){
  let f=ham(b),R=ram(b)
  let middle=6.038,left=(wH-middle)/2
@@ -428,12 +355,12 @@ function stores(b,l){
  optician(b,l)
  hotelEntrance(f.sub(wH/2,0),middle,l,true)
  osteria(f.sub(wH-left/2,0),left,l,false)
- let widthR=14.019,sideEntry=4.416,northR=wR-widthR-sideEntry
+ let widthR=14.019,sideEntry=4.416
  osteria(R.sub(widthR*.5,0),widthR,l,true)
  hotelEntrance(R.sub(widthR+sideEntry*.5,0),sideEntry,l,false)
- barber(R.sub(widthR+sideEntry+3.264,0),6.528,l)
- let rest=northR-6.528-.694
- maxine(R.sub(wR-.694-rest*.5,0),rest,l)
+ for(let t of ramonaWing)transom(R.sub(south-t.z,0),t.width,l)
+ barberRoom(b,l)
+ bistro(b,l)
  breakPier(R.sub(wR-.347,0),.694,l)
 }
 function back(b,l){
@@ -485,7 +412,7 @@ export function cardinal(b,r,l){
 export function cardinalWalls(g){
  lobbyFoot(g)
  hamiltonFoot(g)
- g.poly([59.861,north,east,north,east,115.521,66.849,115.521,66.849,107.255,59.861,107.255],.081)
+ ramonaFoot(g)
  g.poly([62.082,south,62.082,121.756,66.849,121.756,66.849,118.283,east,118.283,east,south],.081)
  return true
 }
