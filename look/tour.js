@@ -162,6 +162,14 @@ function reset(){
 }
 function changeLocation(){
  const [key,...p]=location.hash.slice(1).split('/')
+ if(key==='tables'){
+  if(at<0)openStop(stopIndex('burger'))
+  // Keep browser Back useful after picking a table or dismissing the menu.
+  history.replaceState(null,'','#'+stops[at][0])
+  if(!$('seats').hidden&&!choices.open)$('seats').click()
+  return
+ }
+ if(choices.open)choices.close()
  const index=stopIndex(key)
  if(at===index)setView(p.map(Number))
  else openStop(index,p.map(Number))
@@ -399,7 +407,6 @@ window.addEventListener('hashchange',changeLocation)
 window.addEventListener('resize',resize)
 if(!setup())program=null
 resize()
-changeLocation()
 
 const choices=$('tables')
 $('seats').hidden=typeof choices.showModal!=='function'
@@ -420,3 +427,4 @@ choices.addEventListener('click',e=>{
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)choices.close()
  }
 })
+changeLocation()

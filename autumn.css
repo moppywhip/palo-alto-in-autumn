@@ -222,3 +222,5 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
  #guide svg{display:none}
  #share{width:32px}
 }
+#atTable{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-color:#ffdea2aa;white-space:nowrap}
+#atTable:hover,#atTable:focus-visible{color:var(--gold);text-decoration-color:currentColor}
