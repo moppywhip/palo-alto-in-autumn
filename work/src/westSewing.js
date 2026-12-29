@@ -6,6 +6,7 @@ import {bush,pots,bed,tuft,gardenTree} from './garden.js'
 
 import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
+import {entrance839} from './emersonOffices.js'
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
 
@@ -124,15 +125,13 @@ function willow(b,r,l){
  const h=4.322
  b.poly([r[4]],h-.121,0x6a7068,M.GRAVEL)
  perimeter(b,r,(q,w,i)=>{
-  q.box(0,h/2,-.11,w+.011,h,.207,green,M.SPLITFACE)
+  if(i!==3)q.box(0,h/2,-.11,w+.011,h,.207,green,M.SPLITFACE)
   cap(q,w,h,0x425044,M.METAL)
   if(i===3){
    q.flat(0,.142,.879,w+.081,1.947,0xb7aea2,M.CONCRETE)
    q.box(0,h-.582,.505,w+.072,.137,1.17,0x596458,M.METAL)
    q.box(0,h-.483,1.055,w+.079,.235,.109,0xa8b09c,M.METAL)
-   pane(q,-.976,3.694,1.481,2.923,4,0x423934,23,l,.016,0,.058,0xaab1af)
-   q.box(-.976,1.464,.065,3.813,.123,.211,0x5d6b5e,M.METAL)
-   door(q,2.136,.035,1.784,2.795,0x52362a,l,'',true,56,true,.474)
+   entrance839(q,w,l,green)
    raised(q,2.129,3.104,.011,.763,.217,'839',ink,l)
    if(l){
     // Compact kinetic artwork on a rust-colored plinth beside the entrance.

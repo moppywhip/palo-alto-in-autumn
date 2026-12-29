@@ -49,12 +49,13 @@ export function tracklights(f,x,z,y,w,n,l,c=iron){
 }
 // Back and sides of a shop viewed through its display. Distances measured
 // inward from the facade. Leave the front wall to the storefront model.
-export function room(f,w,t,d,wall,floor,ceiling,b=.16,from=0){
+export function room(f,w,t,d,wall,floor,ceiling,b=.16,from=0,openSide=0){
  let r=f.sub(0,-from),m=(t+b)*.5
  r.box(0,b-.047,-d/2,w,.094,d,floor,M.STONE)
  r.box(0,t+.066,-d/2,w,.132,d,ceiling,M.STUCCO)
  r.front(0,m,-d,w+.01,t-b,wall,M.STUCCO,null,[.59,.62,.794,.79])
  for(let s of [-1,1]){
+  if(s===openSide)continue
   let q=r.sub(s*w/2,-d/2,s*pi/2)
   q.front(0,m,0,d+.01,t-b,wall,M.STUCCO,null,[.612,.623,.799,.817])
   q.box(0,b+.068,.016,d,.136,.033,tint(wall,.614))

@@ -121,9 +121,9 @@ function counter(q,l){
  a.box(0,1.033,-.057,L,.128,.913,mahogany,M.PLANK)
  a.box(0,1.093,-.057,L-.022,.018,.893,0x60301f,M.STAINED)
  a.box(0,.101,.286,L-.324,.181,.112,burgundy,M.PLANK)
+ a.box(0,.994,.356,L+.004,.084,.109,walnut,M.PLANK)
  for(let s of [-1,1]){
   a.box(0,1.103,s*.134-.083,L-.074,.004,.037,0xe2bf83,M.STAINED)
-  a.box(0,.994,.356,L+.004,.084,.109,walnut,M.PLANK)
   const p=a.sub(s*(L/2-.369),-.647)
   p.box(0,.533,0,.639,1.026,1.348,walnut,M.PLANK)
   p.box(0,1.052,-.171,.733,.102,1.21,lacquer,M.STAINED)

@@ -8,7 +8,7 @@ import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
-import {restaurant,coveredPatio,michaelWalls,michaelPeople,cornerRoom,sideWindow} from './westMichael.js'
+import {restaurant,coveredPatio,michaelWalls,michaelPeople,cornerRoom,sideWindow,alleyWindows} from './westMichael.js'
 
 const pearl=0xeee7d9,fog=0xb6b5a1,charcoal=0x374043,ash=0x858a8a,lichen=0xb9b459
 const plaster=0xd8cbb3,rose=0x956b63,tea=0x806d54,olive=0x808855,ivory=0xebe1ca
@@ -210,9 +210,8 @@ function highCourt(b,r,l){
    return
   }
   if(i===21){
-   q.front(0,(h-story)/2,-.025,w+.05,h-story,0xaba28e,M.STUCCO)
+   alleyWindows(q,w,l)
    homerUpper(q,w,h-story,l,false)
-   for(let j=0;j<3;j++)grating(q,(j-1)*3.223,2.508,.46,2.946,2,charcoal,50,l,.027,2)
    return
   }
   if(i===19||i===18||i===16||i===17){

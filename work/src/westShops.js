@@ -1,4 +1,5 @@
 // Public-facing buildings west of Ramona, organized by street in references/emerson.md.
+import {tavernFoot} from './tavernaPlan.js'
 import {nobuGuests} from './eastNobuDining.js'
 import {nobuGrade,nobuFoot} from './eastNobuSite.js'
 import {nobu,gallery,meze,meyhouse,restaurantWalls,rowSeats} from './westEmerson.js'
@@ -117,6 +118,7 @@ export function westSeats(dine,stand){
 // The county outline here includes the restaurant's fabric awning.
 // Keep the full sidewalk passable under it.
 export function westFootprint(g,r){
+ if(r[0]===51675){tavernFoot(g);return true}
  if(nobuFoot(g,r))return true
  if(sheratonFoot(g,r))return true
  if(westinFoot(g,r))return true

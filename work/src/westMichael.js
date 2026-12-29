@@ -6,6 +6,7 @@ import {bush,pots,bed,tuft,gardenTree} from './garden.js'
 
 import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
+import {fieldPrint} from './restaurantPrints.js'
 import {goblet} from './stemware.js'
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
@@ -74,11 +75,7 @@ function diningPair(q,l,indoor,occupied){
 function artprint(v,l,i){
  v.box(0,0,0,.923,.745,.058,ebony,M.PLANK)
  v.front(0,0,.032,.854,.684,milk,M.MATTE)
- v.front(0,0,.035,.594,.452,i%2?0x84674a:0x849296,M.MATTE)
- if(l>1){
-  for(let j=-2;j<=2;j++)v.front(j*.104,.054*j,.039,.099,.18,[0xcf996c,0x64746e,0x605547,0xb16245,0xd2b477][j+2],M.MATTE)
-  v.disk(.146,.113,.043,.068,.054,0xf7d584,M.MATTE,7)
- }
+ if(l)v.front(0,0,.035,.638,.483,0xffffff,M.SIGN,fieldPrint(i))
 }
 function lantern(q,x,y,z,l){
  q.box(x,y,z,.126,.235,.215,0x393630,M.METAL)
@@ -90,7 +87,7 @@ function lantern(q,x,y,z,l){
 function michaelRoom(q,l,index){
  const entrance=index===2
  let u=span-.036
- room(q,u,3.276,6.394,terracotta,0x775132,0xb58469,.156)
+ room(q,u,3.276,6.394,terracotta,0x775132,0xb58469,.156,0,index===3?1:0)
  let inner=q.sub(0,0,0,.156)
  let rear=inner.sub(0,-5.975)
  rear.box(0,.904,-.122,u,.551,.36,ebony,M.PLANK)
@@ -284,7 +281,7 @@ export function cornerRoom(b,l){
   p.box(0,.867,.061,8.799,.719,.152,0x633a29,M.PLANK)
   p.box(0,.579,.436,8.611,.149,.672,0x7c4135,M.FABRIC)
   p.box(0,.339,.351,8.481,.431,.58,ebony,M.PLANK)
-  for(let j=-2;j<=2;j++)artprint(p.sub(j*1.656,.096,0,2.083),l,j)
+  for(let j=-2;j<=2;j++)artprint(p.sub(j*1.656,.096,0,2.083),l,j+(p===rear?16:21))
  }
  const island=q.sub(-.316,-.085,.27)
  island.box(0,.657,0,.566,1.096,.74,ebony,M.PLANK)
@@ -334,3 +331,62 @@ export function sideWindow(q,w,l,patio=false){
  if(l)sign(q,0,3.117,1.191,min(W-.021,2.273),.211,'Saint Michael’s Alley',0x39332b,'Script',553,1)
 }
 const tea=0x806d54,pearl=0xeee7d9
+
+// Two west-facing windows look into the last Homer bay. The third
+// lights a separate room beyond the rear banquette.
+export function alleyWindows(f,w,l){
+ const sides=[-3.838,-.941,3.193],widths=[2.297,2.264,3.032],chalk=0xebe5d5
+ let end=-w/2-.02
+ f.box(0,3.441,-.104,w+.024,1.041,.224,plaster,M.STUCCO)
+ f.box(0,.318,-.107,w+.021,.636,.232,0x887462,M.STONE)
+ for(const [i,x] of sides.entries()){
+  const a=widths[i],left=x-a*.5
+  f.box((left+end)*.5,1.779,-.118,left-end,2.306,.253,plaster,M.STUCCO)
+  glazing(f,x,a,.628,2.946,i===2?4:3,ebony,l,-.07,2.406,.054,.379)
+  f.box(x,.609,.002,a+.178,.083,.391,0x64574b,M.STONE)
+  end=x+a*.5
+ }
+ f.box((w/2+end)*.5,1.779,-.118,w/2-end+.039,2.307,.253,plaster,M.STUCCO)
+ const q=f.sub(3.183,0)
+ room(q,4.732,3.245,8.663,0x445356,0x82583c,chalk,.156)
+ const inside=q.sub(0,0,0,.156)
+ for(let s of [-1,1]){
+  const t=inside.sub(2.361*s,-4.352,s*pi/2)
+  t.box(0,.553,.032,8.653,1.105,.085,chalk,M.PLANK)
+  t.box(0,1.114,.075,8.676,.064,.152,0xd3cab9,M.PLANK)
+  if(l)for(let j=-5;j<=5;j++){
+   t.box(j*.733,.551,.086,.664,.876,.041,0xdcd4c5,M.PLANK)
+   t.box(j*.733,.56,.111,.576,.759,.028,chalk,M.PLANK)
+   if(j%2===0)artprint(t.sub(.733*j,.128,0,1.928),l,j/2+9+3*s)
+  }
+  const curtain=inside.sub(s*1.51,-.192)
+  if(l)for(let j=0;j<7;j++)curtain.pole((j-3)*.071,-.026*cos(j*2.84),.019,2.917,.055,0xd7be98,M.FABRIC,.056,6)
+ }
+ for(let j=-9;j<=9;j++)inside.pole(j*.227,-8.468,.016,2.981,.136,j%2?0xae7344:0xad8051,M.FABRIC,.129,7)
+ inside.box(0,.588,-4.166,1.196,.362,5.692,chalk,M.FABRIC)
+ inside.box(0,.757,-4.166,1.215,.052,5.734,milk,M.FABRIC)
+ for(let j=-3;j<=3;j++){
+  let z=-4.166+j*.823
+  if(l){
+   inside.pole(0,z,.781,.167,.06,j%3===0?0x4f6742:0xf9f1d9,M.GLAZE,.079)
+   inside.ball(0,.961,z,.053,0xffd786,M.GLOW,.071,.049,6)
+  }
+  for(let s of [-1,1]){
+   walnutSeat(inside.sub(.91*s,z,s*pi/2),l,true)
+   if(!l)continue
+   inside.pole(.421*s,z,.786,.012,.131,milk,M.GLAZE,.148,10)
+   if(l===2)goblet(inside.sub(.297*s,z+.159,0,.786),l)
+   inside.box(.392*s,.805,z,.141,.016,.074,chalk,M.FABRIC)
+  }
+ }
+ for(let j of [-1,1]){
+  const t=inside.sub(0,-4.166+j*1.491)
+  t.pole(0,0,2.131,.988,.014,bronze,M.METAL)
+  t.pole(0,0,2.112,.031,.224,bronze,M.CHROME,.226,10)
+  for(let i=0;i<6;i++){
+   let a=i*pi/3,x=cos(a),z=sin(a)
+   t.pipe([0,2.144,0],[x*.353,2.174,z*.353],.019,bronze,M.METAL)
+   t.pole(x*.353,z*.353,2.168,.147,.067,0xffdfaf,M.GLOW,.057,7)
+  }
+ }
+}

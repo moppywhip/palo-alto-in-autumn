@@ -4,8 +4,8 @@
 import {M} from './palette.js'
 import {silver} from './millwork.js'
 import {glazing} from './display.js'
-export const swingPair=(f,l,g,w,h,trim,handles)=>swing(f,l,g,w,h,trim,handles,0)
-export function swing(f,l,g,w,h,trim,handles=silver,hinge=0){
+export const swingPair=(f,l,g,w,h,trim,handles,panel)=>swing(f,l,g,w,h,trim,handles,0,panel)
+export function swing(f,l,g,w,h,trim,handles=silver,hinge=0,panel){
  const r=hinge?w:w*.5,sides=hinge?[hinge]:[-1,1]
  if(g){
   for(let s of sides)g.rect(f,s*w*.5,r*.45,.167,r+.172,.062)
@@ -29,6 +29,7 @@ export function swing(f,l,g,w,h,trim,handles=silver,hinge=0){
    q.box(s*.217,h-.165,-.093,.397,.075,.109,trim,17)
    if(l===2)for(let y of [.201,h-.331,1.287])q.pole(s*r*.467,.056,y,.093,.016,handles,19,.013,7)
   }
+  if(panel)panel(q,l,s,r,h)
   for(let j=first;j<f.b.vi;j++){
    f.b.v[j*5+3]=s*(4096+a.x);f.b.v[j*5+4]=4096+a.z
   }
