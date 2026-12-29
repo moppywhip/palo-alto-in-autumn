@@ -1,0 +1,112 @@
+// Geometry begins in campus survey coordinates, already registered to the
+// shared street grid by geo/stanford/bake.py. The G-buffer and light pass
+// are the same ones used by the downtown storefronts and their reflections.
+struct SchoolFinish {
+ int4 record;
+ float4 detail;
+};
+vertex Draw campusVertex(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],uint k [[vertex_id]]){
+ Vertex a=v[k];
+ Draw o;
+ o.fromEye=float3(a.p)-f.eyeTime.xyz;
+ o.position=projectEye(o.fromEye,f);
+ o.norm=half3(a.info.xyz)/126.h;
+ o.uv=a.uv;
+ o.color=half4(half3(a.color.rgb)/255.h,1.h);
+ o.mat=ushort((int(a.info.w)+64)*256+int(a.color.a));
+ o.drift=0;o.fade=1;o.loose=0;
+ return o;
+}
+
+inline half4 campusPaint(int id,float2 uv,float mip,
+ texture2d_array<half> small,texture2d_array<half> regular,
+ texture2d_array<half> large,texture2d_array<half> fine){
+ uint j=uint(id)&2047u;
+ switch(id>>11){
+  case 0:return small.sample(tile,uv,j,bias(mip));
+  case 1:return regular.sample(tile,uv,j,bias(mip));
+  case 2:return large.sample(tile,uv,j,bias(mip));
+  default:return fine.sample(tile,uv,j,bias(mip));
+ }
+}
+
+// Registration from the ornamental relief chart to LC-DIG-highsm-25336.
+// The pediment, the row of seven arched windows and the three portals
+// have distinct scales. Work in the plane of each one, preserving reveals.
+inline float2 memorialInlay(float2 uv){
+ float2 g=660.f*uv;
+ float x=g.x,y=g.y;
+ float upper=clamp((x-335.f)/332.f,-1.f,1.f);
+ float side=abs(upper);
+ float windowY=363.f+1.265f*(y-219.f);
+ windowY+=.142f*min(0.f,y-219.f)-.131f*max(0.f,y-270.f);
+ windowY-=.080f*max(0.f,y-396.f);
+ float eaves=mix(138.f,404.f,side);
+ float rise=saturate((y-side*240.f)/max(12.f,273.f-240.f*side));
+ float v=mix(eaves+1.046f*(y-side*240.f),windowY,rise);
+ float sill=saturate((y-391.f)/72.f);
+ float lower=633.f+(y-455.f)*1.229f;
+ v=mix(v,lower,sill);
+ float edges=mix(377.f,401.f,saturate(y*.00218f));
+ float u=490.f+upper*edges;
+ float windows=1.f-smoothstep(181.f,311.f,abs(x-335.f));
+ float pane=491.f+1.192f*(x-336.f);
+ u=mix(u,pane,windows*smoothstep(191.f,253.f,y)*(1.f-smoothstep(397.f,436.f,y)));
+ float portal=x<177.f?282.f+(x-177.f)*1.087f:x<334.f?282.f+(x-177.f)*1.322f:
+              x<499.f?489.554f+(x-334.f)*1.261f:697.619f+(x-499.f)*1.164f;
+ u=mix(u,portal,smoothstep(447.f,556.f,y));
+ float roof=143.f+abs(u-492.f)*.668f;
+ return float2(clamp(u,92.f,885.f)/960.f,clamp(max(roof,v),132.f,881.f)/884.5f);
+}
+
+fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
+ device const SchoolFinish* finishes [[buffer(5)]],
+ texture2d_array<half> maps [[texture(0)]],texture2d_array<half> small [[texture(5)]],
+ texture2d_array<half> regular [[texture(6)]],texture2d_array<half> large [[texture(7)]],
+ texture2d_array<half> fine [[texture(8)]]){
+ SchoolFinish look=finishes[i.mat];
+ float3 p=f.eyeTime.xyz+i.fromEye;
+ float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
+ int m=look.record.z;
+ float3 base=float3(i.color.rgb);
+ float2 uv=i.uv;
+ float rough=clamp(look.detail.x,.04f,.96f);
+ if(look.record.x>=0){
+  int art=look.record.w;
+  bool inlay=art!=0&&!(uv.y<.14f&&(uv.x<.096f||uv.x>.902f));
+  half4 image=campusPaint(inlay?art:look.record.x,inlay?memorialInlay(uv):uv,f.display.w,small,regular,large,fine);
+  if(inlay){
+   // The front faced open shade in the survey photograph.
+   base*=float3(1.24f,1.20f,1.11f);
+   rough=.54f;
+  }
+  if(look.detail.z>0.f&&image.a<half(look.detail.z))discard_fragment();
+  base*=unpremul(image);
+ }else if(m==1||m==3||m==4||m==14||m==44||m==5||m==8||m==12||m==2){
+  float2 st=abs(n.y)>.7f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
+  float r=m==3||m==2?6.f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;
+  float3 ink=float3(maps.sample(tile,st/r,m).rgb);
+  base*=mix(1.f,ink*1.27f,m==4?.93f:m==2?.81f:m==12?.52f:.39f);
+  float3 a=dfdx(i.fromEye),b=dfdy(i.fromEye),r1=cross(b,n),r2=cross(n,a);
+  float det=dot(a,r1),grad=luma(ink);
+  float strength=m==1?.0022f:m==4?.0085f:.0041f;
+  float3 dn=(dfdx(grad)*r1+dfdy(grad)*r2)*(sign(det)*strength/max(1.e-8f,abs(det)));
+  n=normalize(n-clamp(dn,-.31f,.31f));
+ }
+ if(look.record.y>=0){
+  float3 mapped=float3(campusPaint(look.record.y,uv,f.display.w,small,regular,large,fine).rgb)*2.f-1.f;
+  // Derive the cotangent frame from screen-space gradients. UV orientation
+  // is retained across mirrored pieces and narrow window reveals.
+  float3 a=dfdx(i.fromEye),b=dfdy(i.fromEye),s=cross(b,n),t=cross(n,a);
+  float2 da=dfdx(uv),db=dfdy(uv);
+  float3 tangent=s*da.x+t*db.x,binormal=s*da.y+t*db.y;
+  float scale=sign(dot(a,s))*rsqrt(max(1.e-17f,max(dot(tangent,tangent),dot(binormal,binormal))));
+  n=normalize(n*max(.18f,mapped.z)+(tangent*mapped.x-binormal*mapped.y)*scale*look.detail.y);
+ }
+ if(m==16)rough=.48f;
+ GPixel o;
+ o.dye=half4(half3(.82f*base),.842h);
+ o.shape=half4(half3(n),half(float(m)+rough*.5f));
+ o.motion=i.drift;
+ return o;
+}

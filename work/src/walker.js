@@ -173,7 +173,7 @@ export class Walker{
   let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
   p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
   this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p))
-  if(p.x<limits[0]+.34||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
+  if(p.x<limits[0]+.34&&p.x> -720||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'
     this.lastBoundary=this.t+4.5

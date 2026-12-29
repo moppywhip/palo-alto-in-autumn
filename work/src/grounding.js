@@ -105,6 +105,15 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 export const limits=[-584,-863,884,1453]
+const atStanford=(x,z)=>x< -720&&typeof globalThis.stanfordGrade==='function'
+function campusArea(x,z){
+ if(x> -1390&&z<510)return 'Palm Drive'
+ if(x> -1771&&z>710&&z<955)return 'Hoover Tower'
+ if(x> -1757&&x< -1460&&z>417&&z<663)return 'The Oval'
+ if(x< -1837&&x> -2018&&z>555&&z<776)return 'Main Quad'
+ if(x< -1750&&x> -1844&&z>545&&z<676)return 'Memorial Court'
+ return 'Stanford University'
+}
 export const walker=.286
 const hash=(x,z)=>floor(x/12)*1000+floor(z/12)
 const empty=[]
@@ -328,6 +337,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(atStanford(x,z))return 2
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
@@ -351,6 +361,7 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(atStanford(x,z))return globalThis.stanfordGrade(x,z,-1000)
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
@@ -371,6 +382,7 @@ export class Grounds{
   return heights[this.skin(x,z)]
  }
  floor(p){
+  if(atStanford(p.x,p.z))return p.campusGround??this.height(p.x,p.z)
   if(p.lift)return p.lift.y
   if(p.terrace)return upperY
   if(p.z< -456&&this.stream){
@@ -404,6 +416,7 @@ export class Grounds{
   return this.height(p.x,p.z)
  }
  here(p){
+  if(atStanford(p.x,p.z))return campusArea(p.x,p.z)
   if(p.lift)return carName
   if(p.terrace)return terraceName
   const {x,z}=p
@@ -505,6 +518,7 @@ export class Grounds{
   return angle
  }
  occupied(x,z,pad=walker,lower=false){
+  if(atStanford(x,z))return globalThis.stanfordBlocked(x,z,this.height(x,z),pad)
   const list=this.caps.get(hash(x,z))||empty
   for(let a of list){
    if(a.level===(lower?1:-1))continue
@@ -517,6 +531,18 @@ export class Grounds{
  shift(p,dx,dz,radius=walker){
   if(p.terrace&&this.terrace)return this.terrace.shift(p,dx,dz,radius)
   let x=p.x+dx,z=p.z+dz
+  if(atStanford(p.x,p.z)){
+   if(!dx&&!dz){p.campusGround=this.height(x,z);return}
+   const walk=(X,Z)=>{
+    if(X> -735||X< -2590||Z<100||Z>1560)return false
+    const y=globalThis.stanfordGrade(X,Z,p.campusGround??-1000)
+    if(y< -100||y>p.campusGround+.31||y<p.campusGround-.47||globalThis.stanfordBlocked(X,Z,y,radius))return false
+    p.x=X;p.z=Z;p.campusGround=y
+    return true
+   }
+   if(!walk(x,z)&&(!dx||!walk(x,p.z))&&dz)walk(p.x,z)
+   return
+  }
   const [left,top,right,bottom]=limits
   x=clamp(x,left,right);z=clamp(z,top,bottom)
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
@@ -546,6 +572,7 @@ export class Grounds{
  }
 }
 export function district(x,z){
+ if(atStanford(x,z))return 'Stanford'
  // Neighborhood names are wayfinding cues. Follow the cross streets
  // rather than cutting straight through the shopping center and its lots.
  const embarcadero=x<-302?1019+.627*x:x<-78?1023+.64*x:x<10?1008.5+.454*x:1006.8+.623*x

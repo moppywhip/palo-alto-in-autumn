@@ -1,0 +1,270 @@
+"""Bake the Stanford public exterior survey for the Mac renderer.
+
+A single, shared transformation is used for surfaces, hit testing and trees.
+Triangles stay intact at cell boundaries. Sorting uses the centroid and the
+runtime culls against the full extents, including corners on the next block.
+"""
+import argparse
+import hashlib
+import io
+import json
+import os
+import struct
+import time
+from collections import defaultdict, Counter
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from gltf import Model, turn, origin, rotation, streets
+from source import inputs, cache, correct, work
+import memorial
+
+# Preserve the measured climb across the Oval to the gallery of the Quad.
+# The gate at Palm Drive is at about 20.8 m NAVD88. Stanford's local zero
+# is 27.4607 m. Existing Palo Alto pavements are 0–25 cm above city zero.
+datum = 6.80
+pitch = 52
+V = np.dtype([('p','<3f4'),('uv','<2f4'),('c','4u1'),('n','4i1')])
+assert V.itemsize == 28
+u32 = np.dtype('<u4')
+
+
+def convert(raw):
+    points = np.einsum('ij,jk->ik',raw,turn)+origin
+    points[:,1] += datum
+    return points
+
+
+def gamma(linear):
+    return np.uint8(np.rint(np.clip(linear,0.,1.)**(1/2.2)*255))
+
+
+def finish(name, material, category):
+    """Surface code in the game's deferred lighting pass."""
+    pbr = material.get('pbrMetallicRoughness',{})
+    if any(a in name for a in ('stained','art_glass','lamp_glass')):
+        return 22
+    if 'glass' in name or 'glazing' in name or 'pane_blue' in name:
+        return 16
+    if 'grass' in name or 'lawn' in name or 'turf' in name:
+        return 4
+    if any(a in name for a in ('leaf','foliage','flower','palm_frond')):
+        return 25
+    if 'bark' in name:
+        return 10
+    if any(a in name for a in ('metal','steel','iron','bronze','copper')) or pbr.get('metallicFactor',0)>.46:
+        return 17
+    if any(a in name for a in ('sandstone','stone','granite','masonry','mortar')):
+        return 14
+    if any(a in name for a in ('clay','barrel','roof_tile','terracotta')):
+        return 8
+    if any(a in name for a in ('wood','timber','beam','oak_')):
+        return 12
+    if 'brick' in name:
+        return 5
+    if 'earth' in name:
+        return 44
+    if 'asphalt' in name or 'road' in name:
+        return 2
+    return 3 if category=='ground' else 1
+
+
+class Library:
+    """Coalesce reused maps, including between buildings with different tints."""
+    def __init__(self):
+        self.pictures = {}
+        self.planes = [[], [], [], []]
+        self.lines = {}
+        self.codes = Counter()
+
+    def layer(self, model, texture, normal=False):
+        if texture is None:
+            return -1
+        index = texture['index']
+        item = model.doc['textures'][index]
+        view = model.doc['images'][item['source']]['bufferView']
+        encoded = model.view(view)
+        digest = hashlib.sha256(encoded).digest()
+        if digest in self.pictures:
+            return self.pictures[digest]
+        picture = Image.open(io.BytesIO(encoded))
+        w,h = picture.size
+        bank = 0 if max(w,h)<=320 else 1 if max(w,h)<=700 else 2 if max(w,h)<=1300 else 3
+        if normal:
+            bank = min(bank,2)
+        index = len(self.planes[bank])
+        assert index < 2048
+        code = bank*2048+index
+        self.pictures[digest] = code
+        # Only image bytes need to outlive the memory map for this model.
+        self.planes[bank].append(bytes(encoded))
+        return code
+
+    def add(self,model,mat,category):
+        name = mat.get('name','').lower()
+        pbr = mat.get('pbrMetallicRoughness',{})
+        diffuse = self.layer(model,pbr.get('baseColorTexture'))
+        tangent = self.layer(model,mat.get('normalTexture'),True)
+        kind = finish(name,mat,category)
+        threshold = mat.get('alphaCutoff',.5) if mat.get('alphaMode')=='MASK' else 0.
+        rough = pbr.get('roughnessFactor',.85)
+        amount = mat.get('normalTexture',{}).get('scale',1.)
+        inlay = 0
+        if name in ('sol_church_art', 'sol_church_sculpture'):
+            # Keep the little doors and relief normals in the source UV chart.
+            # Layer 0 in the fourth slot is reserved for ordinary surfaces.
+            if not hasattr(self,'memorial'):
+                art = work/'assets/stanford/Highsmith-25336.jpg'
+                if not correct(art,'818e7699d049092dfdab145b2c2e6478c7bb826b8175097d9cf270041c8273db'):
+                    raise OSError('Missing memorial church mosaic')
+                self.memorial = 3*2048+len(self.planes[3])
+                self.planes[3].append(art.read_bytes())
+            inlay = self.memorial
+            amount *= .54
+        surface = 0
+        if category=='ground':
+            surface = 1 if 'terrain' in model.name else 2
+        entry = struct.pack('<4i4f',diffuse,tangent,kind,inlay,rough,amount,threshold,surface)
+        if entry not in self.lines:
+            self.lines[entry] = len(self.lines)
+            self.codes[kind] += 1
+        return self.lines[entry]
+
+    def emit(self,f):
+        f.write(struct.pack('<5I',len(self.lines),*map(len,self.planes)))
+        for line in self.lines:
+            f.write(line)
+        for bank in self.planes:
+            for data in bank:
+                f.write(struct.pack('<I',len(data)))
+                f.write(data)
+
+class District:
+    def __init__(self,rectangle):
+        self.library = Library()
+        self.bounds = rectangle
+        self.cells = defaultdict(list)
+        self.triangles = Counter()
+        self.files = []
+        self.large = []
+        self.hmax = []
+
+    def in_bounds(self,x,z):
+        xmin,zmin,xmax,zmax = self.bounds
+        return (x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)
+
+    def place(self,name,row):
+        if name.startswith('buildings/'):
+            x,_,z = row['center']
+            if not self.in_bounds(*streets(x,z)):
+                return
+        path = cache / name
+        if not correct(path,row['sha256']):
+            raise OSError('Missing or mismatched model '+name)
+        self.files.append(name)
+        source = Model(name)
+        category = name.split('/')[0]
+        for ni,part,material in source.parts():
+            a,ix = source.arrays(part)
+            if not len(ix):
+                continue
+            coords = convert(a['POSITION'])
+            if name=='ground/sol-land-memorial-court-terrain-00.glb':
+                memorial.undercourt(coords)
+            mid = coords[ix].mean(axis=1)
+            pick = self.in_bounds(mid[:,0],mid[:,2])
+            if category=='ground':
+                ix = ix[pick]
+                mid = mid[pick]
+            if not len(ix):
+                continue
+            self.triangles[category]+=len(ix)
+            codes = self.library.add(source,material,category)
+            assert codes < 16384
+            v = np.zeros(len(coords),V)
+            v['p']=coords
+            if 'TEXCOORD_0' in a:
+                v['uv']=a['TEXCOORD_0']
+            base = material.get('pbrMetallicRoughness',{}).get('baseColorFactor',[1,1,1,1])[:3]
+            if 'COLOR_0' in a:
+                base = np.multiply(base,a['COLOR_0'][:,:3])
+            v['c'][:,:3] = gamma(base)
+            v['c'][:,3] = codes%256
+            normal = np.einsum('ij,jk->ik',a['NORMAL'],rotation)
+            v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
+            v['n'][:,3] = codes//256-64
+            assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
+            self.partition(v,ix,mid)
+        if name=='buildings/w836474103-memorial-church.glb':
+            for pos,normal,ix,rgb,mat in memorial.Portico().complete():
+                code=self.library.add(source,mat,'buildings')
+                v=np.zeros(len(pos),V)
+                v['p']=pos
+                v['c'][:,:3]=rgb
+                v['c'][:,3]=code%256
+                v['n'][:,:3]=np.rint(normal.clip(-1,1)*126)
+                v['n'][:,3]=code//256-64
+                self.triangles['bronze doors']+=len(ix)
+                self.partition(v,ix,pos[ix].mean(axis=1))
+
+    def partition(self,v,ix,mid):
+        tag = np.floor(mid[:,0]/pitch).astype('i4')*2048+np.floor(mid[:,2]/pitch).astype('i4')
+        order = np.argsort(tag,kind='stable')
+        bins = tag[order]
+        splits = np.r_[0,np.flatnonzero(np.diff(bins))+1,len(bins)]
+        for begin,end in zip(splits,splits[1:]):
+            indexes = ix[order[begin:end]].ravel()
+            selected, indices = np.unique(indexes,return_inverse=True)
+            self.cells[int(bins[begin])].append((v[selected],indices.astype(u32)))
+
+    def write(self,name):
+        totals = Counter()
+        tmp = name.with_suffix('.partial')
+        with tmp.open('wb') as f:
+            f.write(struct.pack('<8sII',b'OVAL0001',len(self.cells),pitch))
+            self.library.emit(f)
+            print('Texture and material data',round(f.tell()/1e6,1),'MB',list(map(len,self.library.planes)),
+                  len(self.library.lines),'finishes')
+            for key,pieces in sorted(self.cells.items()):
+                vertices = np.concatenate([v for v,_ in pieces])
+                end = np.cumsum([0]+[len(v)for v,_ in pieces])
+                indices = np.concatenate([i+int(first)for first,(_,i)in zip(end,pieces)])
+                assert indices.dtype==u32 and indices.max()<len(vertices)
+                totals['vertices']+=len(vertices)
+                totals['triangles']+=len(indices)//3
+                lower = vertices['p'].min(0)
+                upper = vertices['p'].max(0)
+                f.write(struct.pack('<iII6f',key,len(vertices),len(indices),*lower,*upper))
+                f.write(vertices.tobytes())
+                f.write(indices.tobytes())
+        print(len(self.files),'models',len(self.cells),'tiles',dict(totals),round(tmp.stat().st_size/1e6,1),'MB',flush=True)
+        tmp.replace(name)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--rectangle',nargs=4,type=int,default=[-2270,156,-1260,1180])
+    parser.add_argument('--dest',type=Path,default=work/'build/ready')
+    parser.add_argument('--focus',action='store_true',help='Only principal campus buildings for render tests.')
+    args = parser.parse_args()
+    start = time.time()
+    scene = District(args.rectangle)
+    args.dest.mkdir(exist_ok=True,parents=True)
+    for row in inputs():
+        name = row['file']
+        if name.startswith('vegetation/'):
+            continue
+        if args.focus and name.startswith('buildings/') and not row['id'].startswith(
+            ('w836474103-','w232805688-','r35820-','r18564360-')):
+            continue
+        scene.place(name,row)
+    print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
+    scene.write(args.dest/'campus.bin')
+    for name in ('ATTRIBUTION.txt', 'LICENCE.txt', 'NOTICE.txt', 'sources/sources.tsv'):
+        (args.dest/('Stanford-'+Path(name).name)).write_bytes((cache/name).read_bytes())
+
+
+if __name__=='__main__':
+    main()

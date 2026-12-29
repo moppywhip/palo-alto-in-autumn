@@ -459,7 +459,7 @@ struct Hud {
    disk(nx(r)-31,r.origin.y+33+ii++*41,item[0],A([item[1] intValue]),0,false,34);
   }
   fill(box(r.origin.x,ny(r)-24,r.size.width,24),0,ink(0xfff9ed,.813));
-  label(@"© OpenStreetMap contributors   ·   City of Palo Alto",box(r.origin.x+13,ny(r)-24,r.size.width-90,24),sans(10),dim,-1);
+  label(@"Stanford Open Campus Map   ·   © OpenStreetMap contributors   ·   City of Palo Alto",box(r.origin.x+13,ny(r)-24,r.size.width-90,24),sans(10),dim,-1);
   double metersPer=zoom>2?20:zoom>1?50:100;
   if(metersPer*zoom>103)metersPer*=.5;
   x=nx(r)-14-metersPer*zoom;y=ny(r)-9;
@@ -674,7 +674,7 @@ struct Hud {
   label(@"Palo Alto in Autumn",box(x,y+27,W,39),title(30),dark,-1);
   paragraph(@"From the Stanford Theatre, follow the guide down tree-lined streets, along the brick paths of Heritage Park and past the HP Garage. Take the Embarcadero underpass to the Paly tower.",box(x,y+89,W,84),sans(14.4),dark,4.3);
   paragraph(@"This model combines city streets, building footprints, a public tree inventory and aerial elevation data from different years. Architectural details, shop interiors, planting and activity are artistic reconstructions. The route is designed for the game.",box(x,y+176,W,112),sans(14.4),dark,4.3);
-  paragraph(@"Palo Alto Open GIS   ·   USGS 3DEP   ·   Poly Haven   ·   ambientCG\n© OpenStreetMap contributors, licensed under ODbL.\nopenstreetmap.org/copyright",box(x,y+301,W,73),sans(12.6),dim,4.1);
+  paragraph(@"Palo Alto Open GIS   ·   USGS 3DEP   ·   Poly Haven   ·   ambientCG\nContains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.   https://www.openstreetmap.org/copyright\nChurch mosaic photograph by Carol M. Highsmith, Library of Congress.",box(x,y+288,W,101),sans(12.3),dim,3.5);
   pill(box(x,ny(b)-68,171,40),@"Field guide",A::back,@"arrow.left",true);
  }
  void draw(){

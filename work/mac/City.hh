@@ -103,6 +103,7 @@ struct Mesh{
  uint32_t* index()const{return (uint32_t*)i.contents;}
 };
 using Geom=shared_ptr<Mesh>;
+#include "CampusWalk.hh"
 #include "Vehicles.hh"
 #include "Orchard.hh"
 #include "CanopyLight.hh"
@@ -133,6 +134,7 @@ struct Player{
 struct City{
  id<MTLDevice> dev;
  NSString* base;
+ CampusWalk campus;
  JSContext *logic;
  JSValue *game;
  NSArray *places,*targets,*lamps,*scenic,*route;
@@ -235,6 +237,15 @@ struct City{
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
   ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
   if(ctx==logic){
+   if([NSFileManager.defaultManager fileExistsAtPath:path(base,@"campus.bin")]){
+    ctx[@"stanfordGrade"]=^double(double x,double z,double last){
+     return this->campus.grade(x,z,last);
+    };
+    ctx[@"stanfordBlocked"]=^bool(double x,double z,double y,double radius){
+     this->campus.nearby(x,z);
+     return this->campus.solid(x,z,y,radius);
+    };
+   }
    ctx[@"cameraLimit"]=^double(double x,double y,double z,double dx,double dy,double dz){
     return this->clearance({float(x),float(y),float(z)},{float(dx),float(dy),float(dz)});
    };
@@ -329,6 +340,7 @@ struct City{
   }
  }
  float clearance(float3 origin,float3 delta){
+  if(origin.x< -700&&!campus.tiles.empty())return campus.camera(origin,delta);
   Sweep ray(origin,delta);
   bool found=false;
   {

@@ -12,6 +12,7 @@
 #include "Steam.hh"
 #include "Retina.hh"
 #include "CanopyVisibility.hh"
+#include "Grove.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -32,6 +33,8 @@ struct Renderer {
  Clouds clouds;
  Horizon horizon;
  Vista vista;
+ Stanford stanford;
+ Grove grove;
  CameraLens lens;
  Steam steam;
  Art art;id<MTLLibrary> library;
@@ -103,6 +106,13 @@ struct Renderer {
   horizon.setup(dev,library,city.base);
   vista.setup(dev,library,city.base);
   art.setup(dev,queue,city.base);
+  stanford.load(dev,queue,library,city.base,art);
+  grove.load(dev,library,city.base);
+  if(!stanford.tiles.empty()){
+   city.campus.tiles=stanford.tiles;
+   auto table=(const CampusWalk::Surface*)stanford.surfaces.contents;
+   city.campus.surfaces.assign(table,table+stanford.surfaces.length/sizeof(CampusWalk::Surface));
+  }
   if(city.arboretum.empty())city.treeModels();
   vista.makeCrowns(queue,library,city,art.maps,writeNear);
  }
@@ -179,7 +189,8 @@ struct Renderer {
     if(g&&g->count)blocks.push_back(g);
    }
   }
-  meshCount=blocks.size();
+  stanford.prepare(p,City::radiusFor(quality)+155.f);
+  meshCount=blocks.size()+stanford.nearby.size();
   if(quality>2)lawns.refresh(blocks,p);
   bool needsRays=reflect&&quality>0;
   if(cut||(needsRays&&length(p-rays.last)>15.f&&!rays.inFlight)){
@@ -187,6 +198,7 @@ struct Renderer {
    if(needsRays){
     float range=quality>=2?100.f:74.f;
     for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
+    for(auto& g:stanford.nearby)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
     for(auto& a:city.parked){
      float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
      stuff.push_back({city.models.at(10*a.key+(d<25?1:0)),asActor(a)});
@@ -342,6 +354,7 @@ struct Renderer {
     for(auto& w:g->parts.walls)visibility.paint(w);
    }
   }
+  if(!foliage&&pass!=2)stanford.paint(e,frustum,cast,geometry,cast?shadowTriangles:triangles,draws);
   if(!foliage&&pass!=2)for(auto& g:blocks){
    if(!frustum.sees(g->center,g->radius))continue;
    if(cast)submit(e,g,0,1,true);
@@ -408,6 +421,7 @@ struct Renderer {
    }
   }
   if(foliage){[e endEncoding];return;}
+  if(pass!=2)grove.paint(e,slot,cast?shadows:geometry,frustum,cast?p:vec3(f.eyeTime),pass,quality,cast?shadowTriangles:triangles,draws);
   groups.clear();
   if(pass!=2){
    float maximum=quality==3?138:quality==2?106:quality?78:53;
@@ -478,7 +492,7 @@ struct Renderer {
   // The opaque products, mullions, street furniture and people have already
   // written depth. Keep the closest exposed glass interface for each ray.
   if(!cast){
-   triangles+=vista.draw(e,f,frustum,draws);
+   if(stanford.tiles.empty()||p.x> -1060.f)triangles+=vista.draw(e,f,frustum,draws);
    [e setRenderPipelineState:glazing];
    [e setDepthStencilState:readNear];
    [e setVertexBufferOffset:0 atIndex:2];
@@ -507,7 +521,7 @@ struct Renderer {
   if(!rt)throw std::runtime_error("Reflection structure unavailable.");
   auto f=uniforms(time,rt);
   triangles=draws=shadowTriangles=0;
-  slot=frames%3;cursor=1;
+  slot=frames%3;cursor=1;grove.begin();
   leaves.update(city,blocks,time,wind,slot,inst[slot],cursor,maxInst);
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};

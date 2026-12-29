@@ -1,0 +1,147 @@
+"""Stanford trees and flower beds for Metal, in the campus coordinate frame."""
+import argparse
+import json
+import struct
+import subprocess
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from source import work, cache, correct, inputs, prepare_basis
+from gltf import Model, streets, E, S
+from bake import V, gamma, datum, pitch
+
+geometry = 'vegetation/trees-forest.glb'
+instances = 'vegetation/trees-instances.csv'
+tool = Path(__file__).with_name('leaves.cjs')
+
+# Pigments correspond to deciduous species in the planting inventory.
+# They are applied after sampling the original leaf, leaving its veins
+# and luminance and the appearance of the trunk intact.
+pigments = {
+    'london_plane':1, 'valley_oak':2, 'chinese_pistache':3, 'ginkgo':4,
+    'sweetgum':5, 'tulip_tree':4, 'chinese_elm':6, 'ash':4, 'birch':4,
+    'purple_plum':7, 'flowering_round':5, 'crape_myrtle':3,
+    'buckeye':2, 'dawn_redwood':1, 'columnar_deciduous':1,
+    'weeping_willow':6
+}
+
+
+def atlas():
+    lib=prepare_basis(download=False)
+    filename=lib/'grove.astc'
+    code=filename.with_suffix('.astc.json')
+    if (not filename.exists() or not code.exists() or
+        filename.stat().st_size!=122950872 or filename.stat().st_mtime<tool.stat().st_mtime):
+        subprocess.run(['node',tool,cache/geometry,filename,lib],check=True)
+    return filename.read_bytes(),json.loads(code.read_text())
+
+
+def models(m,codes):
+    parts=defaultdict(list)
+    for j,part,mat in m.parts():
+        label=m.doc['nodes'][j]['name']
+        if label.endswith('impostor_source'):
+            continue
+        item=mat['pbrMetallicRoughness']
+        texture=m.doc['textures'][item['baseColorTexture']['index']]
+        group,layer=codes[texture['extensions']['KHR_texture_basisu']['source']]
+        assert group<6 and layer<256
+        tint=pigments.get(label.rsplit('_',2)[0],0)
+        flags=group
+        if mat.get('alphaMode')=='MASK':
+            flags+=8+tint*16
+        b,ix=m.arrays(part)
+        v=np.zeros(len(b['POSITION']),V)
+        v['p']=b['POSITION']
+        v['uv']=b['TEXCOORD_0']
+        v['n'][:,:3]=np.rint(b['NORMAL'].clip(-1,1)*126)
+        v['n'][:,3]=flags
+        v['c'][:,:3]=gamma(b['COLOR_0'][:,:3]) if 'COLOR_0' in b else 255
+        v['c'][:,3]=layer
+        assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all()
+        parts[label].append((v,ix))
+    entries=[]
+    for k in parts:
+        if not k.endswith('_near'):
+            continue
+        key=k[:-5]
+        meshes=[]
+        radius=height=0.
+        for which in ('_near','_mid'):
+            offset=0
+            vs=[]
+            index=[]
+            for v,ix in parts[key+which]:
+                vs.append(v)
+                index.append(ix.astype('u4')+offset)
+                offset+=len(v)
+            assert 0<offset<65536
+            points=np.concatenate(vs)
+            it=np.concatenate(index).astype('<u2')
+            meshes.append((points,it))
+            p=points['p']
+            height=max(height,float(p[:,1].max()))
+            radius=max(radius,float(np.sqrt(p[:,0]**2+p[:,2]**2).max()))
+        entries.append((key,height,radius,meshes))
+    return entries
+
+
+def locations(keys,bounds):
+    # One transform per specimen, common to both levels of detail and both
+    # shadow maps. The CSV uses a right-handed, Y-up glTF yaw.
+    with (cache/instances).open() as f:
+        header=next(f).strip()
+        assert header=='prototype,x,y,z,yaw_rad,scale_xz,scale_y,tint'
+        rows=[line.strip().split(',') for line in f]
+    tags=np.array([keys[r[0]] for r in rows])
+    X,Y,Z,R,W,H,T=np.array([r[1:] for r in rows],np.float64).T
+    x,z=streets(X,Z)
+    y=Y+datum
+    xmin,zmin,xmax,zmax=bounds
+    # 125 zero-scale records have no volume. Exclude before transforming
+    # normals or computing crown extents.
+    keep=(x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)&(W>0)&(H>0)
+    heading=np.arctan2(S,E)-R
+    # Record cos/sin scaled to the width of each crown.
+    plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')
+    plant=plant[keep]
+    assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
+    cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
+    order=np.lexsort((plant[:,7],cells))
+    return plant[order]
+
+
+def generate(dest,bounds):
+    for row in inputs():
+        path=row['file']
+        if path in (geometry,instances) and not correct(cache/path,row['sha256']):
+            raise OSError('Missing or mismatched plant data '+path)
+    started=time.time()
+    images,codes=atlas()
+    samples=models(Model(geometry),codes)
+    plant=locations({v[0]:i for i,v in enumerate(samples)},bounds)
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    tmp=dest.with_suffix('.partial')
+    with tmp.open('wb') as out:
+        out.write(struct.pack('<8sIII',b'GROVE001',len(samples),len(plant),len(images)))
+        out.write(images)
+        for label,height,radius,levels in samples:
+            out.write(struct.pack('<ff',height,radius))
+            for vertices,indices in levels:
+                out.write(struct.pack('<II',len(vertices),indices.size))
+                out.write(vertices.tobytes())
+                out.write(indices.tobytes())
+        out.write(plant.tobytes())
+    tmp.replace(dest)
+    print(len(plant),'plants',len(samples),'pairs of meshes',round(dest.stat().st_size/1e6,1),'MB',round(time.time()-started,1),'s')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--rectangle',nargs=4,type=int,default=[-2270,156,-1260,1180])
+    parser.add_argument('--dest',type=Path,default=work/'build/ready')
+    args=parser.parse_args()
+    generate(args.dest/'grove.bin',args.rectangle)

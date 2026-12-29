@@ -25,7 +25,7 @@ def stage(rebake):
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait','Steam']:
+   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait','Steam','Stanford','Grove']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    grid=subprocess.check_output(['node','--input-type=module','-e','import {fixtureGrid} from "./mac/fixtures.mjs";process.stdout.write(fixtureGrid())'])
    (ready/'fixtures.bin').write_bytes(grid)
@@ -60,7 +60,7 @@ def package(directory,ready,compile=True):
   CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.52.0',CFBundleVersion='5200',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
-  NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')
+  NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  Stanford Open Campus Map  •  © OpenStreetMap contributors')
  (root/'Info.plist').write_bytes(plistlib.dumps(plist))
  # Older developer builds have a single atlas. Only copy active pages.
  pages=int((ready/'sign-pages.txt').read_text())
@@ -71,7 +71,7 @@ def package(directory,ready,compile=True):
     if stream.read(40)[8:]!=(ready/'mesh-key').read_bytes():continue
   if f.name.endswith('.partial'):continue
   if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
- notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP · © OpenStreetMap contributors (ODbL)\nhttps://www.openstreetmap.org/copyright\n'
+ notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP\nContains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
  for folder in ('package','fraunces','yellowtail','unifrakturmaguntia','dm-sans','oswald'):
   notices+='\n\n'+(Path('vendor')/folder/'LICENSE').read_text()

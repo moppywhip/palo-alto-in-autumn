@@ -5,6 +5,25 @@ combines survey years. A shopfront, sign, garden or lighting choice can
 differ from what is there today. The people and traffic are simulated.
 The school and residential scenes are for virtual exploration.
 
+## Stanford
+
+Contains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+
+* [Stanford Open Campus Map 1.0](https://huggingface.co/datasets/Alexanderyue/stanford-open-campus-map/tree/436aedfdac84ad1a3b6ef06c12fac89e17221985) is an independent model. The campus data in `campus.bin` has been
+  reprojected, divided into streaming cells, matched to the street elevations
+  and adapted for autumn lighting. The modified data is available under
+  [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) with individual
+  model contents under [DbCL 1.0](https://opendatacommons.org/licenses/dbcl/1-0/).
+  The source notices, licence, attribution and source table accompany it
+  in `Contents/Resources` with the prefix `Stanford-`. The source files and
+  steps in `work/geo/stanford` reproduce the changes.
+* The Memorial Church mosaic uses [LC-DIG-highsm-25336](https://www.loc.gov/item/2013634782/),
+  photographed by Carol M. Highsmith. The Jon B. Lovelace Collection of
+  California Photographs in Carol M. Highsmith's America Project, Library
+  of Congress, Prints and Photographs Division. The [3,840-pixel version](https://commons.wikimedia.org/wiki/File:Memorial_Church_on_the_Stanford_University_campus_in_Palo_Alto,_California_LCCN2013634782.tif)
+  supplies the color image registered to the modeled stonework.
+
 ## City and landscape
 
 * The [City of Palo Alto Open GIS](https://opengis.cityofpaloalto.org/OpenGisData/)

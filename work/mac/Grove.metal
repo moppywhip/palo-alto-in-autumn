@@ -1,0 +1,117 @@
+struct Specimen {float4 root,form;};
+inline float3 plantPosition(float3 local,Specimen ob){
+ return ob.root.xyz+float3(local.x*ob.form.x-local.z*ob.form.y,
+                           local.y*ob.root.w,local.x*ob.form.y+local.z*ob.form.x);
+}
+inline float3 plantNormal(float3 n,Specimen ob){
+ return normalize(float3(n.x*ob.form.x-n.z*ob.form.y,n.y*dot(ob.form.xy,ob.form.xy)/ob.root.w,
+                         n.x*ob.form.y+n.z*ob.form.x)+float3(0,1.e-6f,0));
+}
+inline float3 arborGust(float3 p,float strength,float t){
+ float a=dot(p.xz,float2(.337f,-.571f))+p.y*.16f;
+ float b=sin(a+t*1.33f)*.71f+sin(a*.826f+t*1.93f)*.29f;
+ return strength*float3(b,.105f*cos(1.83f*a+t*2.3f),b*.37f);
+}
+vertex Draw groveVertex(device const Vertex* vertices [[buffer(0)]],constant Frame& f [[buffer(1)]],
+ device const Specimen* poses [[buffer(10)]],device const uint* group [[buffer(11)]],
+ uint k [[vertex_id]],uint j [[instance_id]]){
+ Vertex v=vertices[k];
+ uint key=group[j];
+ Specimen ob=poses[key&1048575u];
+ float3 p=plantPosition(v.p,ob);
+ Draw o;
+ o.color=half4(half3(v.color.rgb)*half(ob.form.z/255.f),.95h);
+ o.mat=ushort(uchar(v.info.w))*256u+ushort(v.color.a);
+ o.norm=half3(plantNormal(float3(v.info.xyz),ob));
+ o.uv=v.uv;
+ o.fade=half(int(key)>>20)/2047.h;
+ o.loose=ushort((key*228719u)&1023u);
+ o.drift=0;
+ if(v.info.w&8){
+  float amount=clamp((p.y-ob.root.y)*.005f,0.f,.066f);
+  amount*=1.f-smoothstep(17.f,47.f,length(f.eyeTime.xyz-ob.root.xyz));
+  if(amount>0.f){
+   float3 delta=arborGust(p,amount,f.breeze.x);
+   float3 m=delta-arborGust(p,amount,f.breeze.y);
+   p+=delta;
+   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(m,0);
+   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+  }
+ }
+ o.fromEye=p-f.eyeTime.xyz;
+ o.position=projectEye(o.fromEye,f);
+ return o;
+}
+vertex Cast groveShadow(device const Vertex* vertices [[buffer(0)]],constant float4x4& proj [[buffer(3)]],
+ device const Specimen* poses [[buffer(10)]],device const uint* group [[buffer(11)]],
+ uint k [[vertex_id]],uint j [[instance_id]]){
+ Vertex v=vertices[k];uint key=group[j];
+ float3 p=plantPosition(v.p,poses[key&1048575u]);
+ Cast c;
+ c.uv=v.uv;c.mat=int(uchar(v.info.w))*256+int(v.color.a);
+ c.position=proj*float4(p,1.f);c.fade=half(int(key)>>20)/2047.h;c.phase=0;
+ return c;
+}
+
+#define PLANT_TEXTURES texture2d_array<half> small [[texture(9)]], texture2d_array<half> regular [[texture(10)]], texture2d_array<half> large [[texture(11)]], texture2d_array<half> strip [[texture(12)]], texture2d_array<half> fan [[texture(13)]], texture2d_array<half> tall [[texture(14)]]
+inline half4 groveMap(int slot,float2 uv,float mip,texture2d_array<half> small,texture2d_array<half> regular,
+ texture2d_array<half> large,texture2d_array<half> strip,texture2d_array<half> fan,texture2d_array<half> tall){
+ const uint j=slot&255;
+ switch((slot>>8)&7){
+  case 0:return small.sample(tile,uv,j,bias(mip));
+  case 1:return regular.sample(tile,uv,j,bias(mip));
+  case 2:return large.sample(tile,uv,j,bias(mip));
+  case 3:return strip.sample(tile,uv,j,bias(mip));
+  case 4:return fan.sample(tile,uv,j,bias(mip));
+  default:return tall.sample(tile,uv,j,bias(mip));
+ }
+}
+fragment void groveCut(Cast i [[stage_in]],PLANT_TEXTURES){
+ if(i.fade<1.h&&absent(i.fade,dither(i.position.xy)))discard_fragment();
+ if((i.mat&2048)&&groveMap(i.mat,i.uv,-.22f,small,regular,large,strip,fan,tall).a<.335h)discard_fragment();
+}
+
+inline float3 pigmentFor(int kind,float season){
+ switch(kind){
+  case 1:return mix(float3(.62f,.39f,.16f),float3(.92f,.72f,.21f),season);
+  case 2:return mix(float3(.42f,.342f,.112f),float3(.62f,.523f,.149f),season);
+  case 3:return mix(float3(.78f,.166f,.068f),float3(.953f,.573f,.086f),season);
+  case 4:return mix(float3(.762f,.51f,.107f),float3(.999f,.87f,.177f),season);
+  case 5:return mix(float3(.627f,.114f,.052f),float3(.942f,.324f,.072f),season);
+  case 6:return mix(float3(.44f,.41f,.131f),float3(.83f,.659f,.155f),season);
+  default:return mix(float3(.399f,.125f,.089f),float3(.657f,.212f,.158f),season);
+ }
+}
+
+fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],PLANT_TEXTURES){
+ const int slot=i.mat;
+ const bool foliage=(slot&2048)!=0;
+ float threshold=dither(i.position.xy+f.shake.z*8.97f);
+ half4 sample=groveMap(slot,i.uv,f.display.w-.22f,small,regular,large,strip,fan,tall);
+ if(i.fade<1.h&&absent(i.fade,threshold))discard_fragment();
+ float3 n=normalize(float3(i.norm)),ink=float3(sample.rgb),tone=float3(i.color.rgb);
+ float d=length(i.fromEye);
+ float3 p=f.eyeTime.xyz+i.fromEye;
+ float3 dye=ink*tone;
+ if(foliage){
+  if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
+  if(dot(n,i.fromEye)>0.f)n=-n;
+  int kind=slot>>12;
+  float paint=max(ink.r,max(ink.g,ink.b));
+  if(kind>0){
+   float turn=float(i.loose)/1023.f;
+   float change=sin(dot(p,float3(.324f,.573f,-.681f)))*.144f;
+   float3 autumnColor=pigmentFor(kind,saturate(turn+change));
+   float green=kind==2?.39f:kind==6?.27f:.086f;
+   dye=mix(autumnColor*(.194f+paint*1.61f)*tone,ink*1.35f*tone,green);
+  }else{
+   dye*=1.335f;
+  }
+ }
+ GPixel o;
+ o.dye=half4(half3(.82f*dye),.849h);
+ o.shape=half4(half3(n),foliage?25.34h:10.455h);
+ o.motion=i.drift;
+ return o;
+}
+#undef PLANT_TEXTURES

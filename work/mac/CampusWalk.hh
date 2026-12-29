@@ -1,0 +1,100 @@
+#pragma once
+// Walk on the exact triangles submitted for the courtyards, sidewalks and
+// stairs. A small local index follows the visitor, leaving distant geometry
+// on the rendering side. Coordinates are always in the street frame.
+struct CampusWalk {
+ struct Face {float3 a,b,c;float3 lo,hi;int type,finish;};
+ struct Surface {int d,n,finish,detail;float rough,normal,opacity,grade;};
+ vector<Geom> tiles;
+ vector<Surface> surfaces;
+ vector<Face> subset;
+ float2 focus={10000,10000};
+ void nearby(float x,float z){
+  const float2 here={x,z};
+  if(length_squared(focus-here)<sq(6.f))return;
+  focus=here;
+  subset.clear();
+  float2 low=here-16.f,high=here+16.f;
+  for(auto& g:tiles){
+   if(length_squared(g->center.xz-here)>sq(g->radius+23.f))continue;
+   const auto* indices=g->index();const auto* vertices=g->verts();
+   for(uint32_t j=0;j<g->count;j+=3){
+    const Vertex& v=vertices[indices[j]];
+    auto a=v.pos(),b=vertices[indices[j+1]].pos(),c=vertices[indices[j+2]].pos();
+    auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
+    if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
+    const auto& m=surfaces[(v.mat+64)*256+v.ao];
+    subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish});
+   }
+  }
+  const auto first=std::partition(subset.begin(),subset.end(),[](const Face& f){return f.type==1;});
+  std::partition(first,subset.end(),[](const Face& f){return f.type==2;});
+ }
+ static float det(float2 a,float2 b){return a.x*b.y-a.y*b.x;}
+ static constexpr float missing=-1000.f;
+ float grade(float x,float z,float old=missing,int* finish=nullptr){
+  nearby(x,z);
+  float2 p={x,z};
+  float bare=missing,site=missing,stone=missing;
+  int skin=4,hard=3;
+  for(const auto& f:subset){
+   if(simd_any(p<f.lo.xz)||simd_any(p>f.hi.xz))continue;
+   float2 r=f.b.xz-f.a.xz,s=f.c.xz-f.a.xz,q=p-f.a.xz;
+   float a=det(r,s);
+   if(fabsf(a)<.000002f)continue;
+   float u=det(q,s)/a,v=det(r,q)/a;
+   if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
+   float y=f.a.y+u*(f.b.y-f.a.y)+v*(f.c.y-f.a.y);
+   if(f.type==1){bare=std::max(bare,y);continue;}
+   float target=old>missing+1?old+.29f:std::max(bare,site)+.48f;
+   if(f.type==2){
+    if((bare==missing||y<=bare+.66f)&&y>site){site=y;skin=f.finish;}
+   }else if(y<=target&&y>stone&&length_squared(cross(f.b-f.a,f.c-f.a))<2.2f*a*a){
+    stone=y;hard=f.finish;
+   }
+  }
+  if(site<bare){site=bare;skin=4;}
+  if(stone>site){site=stone;skin=hard;}
+  if(finish)*finish=skin;
+  return site;
+ }
+ bool solid(float x,float z,float y,float radius){
+  const auto p=float2{x,z};
+  for(auto& f:subset){
+   if(f.type==1||f.hi.y<y+.29f||f.lo.y>y+1.79f||
+      simd_any(f.hi.xz<p-radius)||simd_any(f.lo.xz>p+radius))continue;
+   auto edge=[&](float3 a,float3 b){
+    if(a.y>b.y)std::swap(a,b);
+    if(b.y<y+.29f||a.y>y+1.79f)return false;
+    float3 e=b-a;
+    float v=1.f/std::max(.00001f,e.y);
+    float2 x0=a.xz+e.xz*sat((y+.29f-a.y)*v);
+    float2 x1=b.xz-e.xz*sat((b.y-y-1.79f)*v);
+    float2 d=x1-x0;
+    return length_squared(p-x0-d*sat(dot(p-x0,d)/std::max(1.e-10f,dot(d,d))))<sq(radius);
+   };
+   if(edge(f.a,f.b)||edge(f.b,f.c)||edge(f.c,f.a))return true;
+   // Clip a wall by two horizontal slices. This catches the interior of
+   // broad triangles even when their edges are several metres away.
+   for(float height:{y+.33f,y+.99f,y+1.58f}){
+    if(height<f.lo.y||height>f.hi.y)continue;
+    float2 hit={};bool first=true;
+    auto cut=[&](float3 a,float3 b){
+     if((a.y>height)==(b.y>height))return false;
+     float2 v=a.xz+(b.xz-a.xz)*((height-a.y)/(b.y-a.y));
+     if(first){hit=v;first=false;return false;}
+     float2 d=v-hit;
+     return length_squared(p-hit-d*sat(dot(p-hit,d)/std::max(1.e-10f,dot(d,d))))<sq(radius);
+    };
+    if(cut(f.a,f.b)||cut(f.b,f.c)||cut(f.c,f.a))return true;
+   }
+  }
+  return false;
+ }
+ float camera(float3 p,float3 delta){
+  nearby(p.x,p.z);
+  Sweep path(p,delta);
+  for(auto& f:subset)if(!path.excludes(f.lo,f.hi))path.face(f.a,f.b,f.c);
+  return sat((path.best<path.length?path.best-.022f:path.length)/std::max(path.length,.001f));
+ }
+};
