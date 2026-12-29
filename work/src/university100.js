@@ -124,10 +124,23 @@ function clarke(b,l){
   winch(q,o,i===1?3.46:3.275,l)
   if(i<2)continue
   let v=q.sub(x,-.139)
-  pane(v,0,3.225,.244,3.327,3,smoke,56,l,0,2.39,.047)
+  // The east half of the Clarke façade is shaded behind the glass.
+  // Keep the vertical shade tapes behind the mullions and the transom clear.
+  glazing(v,0,3.225,.244,3.327,3,smoke,l,0,2.39,.047,.473)
   v.box(0,.298,.029,3.192,.307,.165,smoke,17)
-  v.front(0,1.291,.014,3.212,1.736,0x909b99,M.BLINDS)
-  v.front(0,2.773,.011,3.24,.831,0xb4af9e,M.WINDOW,[0,0,1,1])
+  v.box(0,1.657,-.843,3.563,3.306,.074,0x57493e,M.PLANK)
+  for(let s of [-1,1])v.box(s*1.627,1.788,-.425,.097,3.32,.816,0xaa9b87,14)
+  v.box(0,3.119,-.574,3.214,.041,.158,0xffebce,M.GLOW)
+  v.box(0,2.393,-.15,3.211,.115,.184,smoke,M.METAL)
+  for(let t=-1;t<=1;t++){
+   const x=1.073*t,b=.437+.02*(t+1)+.038*(i-2)
+   v.front(x,(2.356+b)/2,-.159,1.078,2.356-b,0x9e998a,M.FABRIC)
+   v.box(x,b,-.161,1.065,.051,.054,0x806f5e,M.METAL)
+   if(l===2)for(let j=0;j<30;j++){
+    const u=x+(j-14.5)*.035
+    v.front(u,(2.332+b)/2,-.155,.008,2.332-b,0x847c70,M.FABRIC)
+   }
+  }
   if(l){
    v.box(0,.185,.087,3.229,.096,.261,bisque,14)
    for(let j of [-1,1])v.box(j*1.546,1.708,.123,.072,3.212,.245,brownFrame,17)

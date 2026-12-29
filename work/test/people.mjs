@@ -12,6 +12,11 @@ function clear(x,z){
  if(g.occupied(x,z,.242)||g.inside(x,z))assert.fail('Placement in obstacle at '+x+','+z)
  tests++
 }
+// Models 40–43 carry a bike. Its front and rear hubs have no frame
+// transform in a non-riding pose, leaving loose wheels inside the shop.
+for(const a of [...c.static,...c.patrons,...c.shoppers,...c.crossings,...c.ways.flatMap(v=>v.walkers),...c.bikes]){
+ assert.equal(a.k>=40&&a.k<=43,a.act===riding,'bicycle rig at '+[a.x,a.z,a.k,a.act])
+}
 // Test every indoor character even if their stream cell isn't on a sample walk.
 for(let a of [...c.static,...c.patrons]){
  assert(people.includes(a.k),'Invalid person '+a.k+' at '+a.x+', '+a.z)

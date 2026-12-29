@@ -6,6 +6,7 @@ import {willowsDoor} from './willowsPlan.js'
 import {centerName,towerArrival} from './towerStudyPlan.js'
 import {places} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
+import {shops548} from './emerson548Plan.js'
 import {units} from './villageDirectory.js'
 const N=-Math.PI/2,S=-N,W=Math.PI,corner=-3*W/4
 const stop=(room,street,x,z,a,name=room,village=false)=>({
@@ -77,6 +78,7 @@ export const walkIns=[
  emerson('Sovereign',541,7.6,89.5),
  emerson('Thaiphoon',543,7.3,99.625),
  emerson('The Rose & Crown',547,28.45,88.805),
+ ...shops548.map((t,i)=>emerson(t.name,i?552:548,i?-8.375:-7.625,t.z-t.door,W)),
  stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
  stop('Sephora','200 Hamilton Avenue',11.714,154.676,W/4),
  stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),

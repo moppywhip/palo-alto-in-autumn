@@ -1,0 +1,15 @@
+# Along Emerson in autumn
+
+Checked December 29, 2026. The addresses and street walls come from the [city footprint and street survey](emerson.md). The following sources guide the original model. No storefront or room photograph is included. Camera viewpoints, small objects, distances within each room and the number of people are interpretations. Where an old sign survives in the model it dates the view and does not imply that a business still trades there.
+
+## The 1924 building at Hamilton
+
+Compare the [Emerson side from the Creamery](https://www.mapillary.com/app/?pKey=478897918651441&focus=photo&x=0.703&y=0.503&zoom=1.66) with [the next bays](https://www.mapillary.com/app/?pKey=478897918651441&focus=photo&x=0.724&y=0.501&zoom=2.25) in pixelpete’s January 17, 2025 Mapillary panorama. The papered display between the diner and the blue door remains closed. All three public interiors have separate doors. The party walls stay in place.
+
+* **548 Emerson**. [Scotty’s](https://www.scottysbarpa.com/) and [the Palo Alto restaurant photo gallery](https://www.restaurantji.com/ca/palo-alto/scottys-bar-/photos/) informed the long polished counter with two pale stripes, the high dark chairs, mirrors and warm lights over the bottles. Views in each direction show low tables against the opposite wall, rectangular frames, small votives, and a curved ceiling between low soffits. The back edge of the public space, the distances between tables and the rear exit are estimated. The sports screens show an invented game.
+* **552 Emerson**. The [chapter’s gift shop photographs](https://www.unamidpen.org/gift-shop) show the blue doors, red planter boxes, spiral baskets, metal chime and small knitted zebras. The June 2025 [Midpeninsula Post photograph](https://midpenpost.org/2025/06/12/behind-blue-doors-palo-alto-gift-shop-donates-thousands-to-unicef/) shows clothing rails, woven bags, wood boards, a change in level beside a black railing and the high glazing of the interior door. The card display, jewelry case and shelving are fitted to the available width. The game stops at the register.
+
+## University Avenue
+
+* **125 University**. See the [building plans and office photographs](https://paoffices.com/125-university/) and [older references](gateway.md). There is glazing and an individual shade in each bay under the canopy on the office side. The lobby and workspaces are private.
+* **233–235 University**. The white divided lights, paper coverage, dark panes, white door and lettering under two brick arches follow [pixelpete’s September 11, 2024 detail](https://www.mapillary.com/app/?pKey=878792704120452&focus=photo&x=0.594&y=0.489&zoom=1.04) and [the entire pair seen from the theatre](https://www.mapillary.com/app/?pKey=878792704120452&focus=photo&x=0.551&y=0.503&zoom=0). Compare the [city’s 2019 architectural review](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/agendas-minutes/architectural-review-board/2019/233-university-id-9879.pdf#page=51). Both openings stay closed.

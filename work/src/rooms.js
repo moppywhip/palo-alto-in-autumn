@@ -41,6 +41,7 @@ import {inWhole,wholeGrid,wholeLevel} from './wholeFoodsPlan.js'
 import {inMarket,shopLevel} from './groceryPlan.js'
 import {atArya} from './banquet.js'
 import {inDeli} from './deli125.js'
+import {shops548} from './emerson548Plan.js'
 import {inDiner} from './fountain.js'
 import {inside151} from './rotunda.js'
 import {inTea} from './tea165.js'
@@ -79,6 +80,7 @@ export const rooms=[
  room('T4',inTea,-44.625,-23.5,41,112,20,109),
  room('Verve Coffee Roasters',inVerve,-66,9.75,90,147,75,2),
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
+ ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  room('Trader Joe’s',inMarket,-288,760,452,432,73,86,shopLevel),
  room('New York New York',inDeli,-115.625,-16.5,45,61,28,57),
  room('Arya Steakhouse',atArya,-108.5,11,139,88,134,27),

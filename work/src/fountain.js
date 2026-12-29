@@ -3,10 +3,13 @@
 import {Frame} from './mesh.js'
 import {pi,TAU,cos,sin,max,tint,rng,M,cream} from './palette.js'
 import {sign,textFit,pic} from './atlas.js'
-import {shell,pane,door,course,shade,blade,tiles,reveal,silver,iron,paper,bronze} from './millwork.js'
+import {shell,door,course,shade,blade,tiles,reveal,silver,iron,paper,bronze} from './millwork.js'
 import {glass,glazing} from './display.js'
 import {swingPair} from './doors.js'
 import {peninsula,decal,mosaic} from './peninsula.js'
+import {giftShop} from './unaCenter.js'
+import {bar548} from './scottys.js'
+import {walls548,customers548,una as gift,sports} from './emerson548Plan.js'
 import {diner,diners,dinerWalls} from './soda.js'
 
 const X=-9.164,Z=133.295,F=.162,cut=2.46,front=Math.SQRT2*cut
@@ -205,7 +208,9 @@ function exterior(f,l){
  // awnings and doors. The closest one had covered windows at survey.
  blind(em.sub(16.287,0),3.646,l)
  column(em.sub(18.333,0),.474,l)
- una(em.sub(20.824,0),4.538,l)
+ const gifts=em.sub(20.824,0)
+ clerestory(gifts,2*gift.half,7,l,true)
+ giftShop(gifts,l)
  column(em.sub(23.334,0),.51,l,false)
  scotty(em.sub(26.894,0),6.669,l)
  column(em.sub(30.278,0),.336,l,false)
@@ -219,7 +224,7 @@ export function creamery(b,rec,l){
 }
 export function creameryWalls(g){
  const f=room(null),q=entrance(f)
- g.rect(f,9.157,22.328,18.28,16.201)
+ walls548(g,f)
  g.rect(f,16.289,7.182,4.022,14.448)
  g.rect(f,22.907,3.078,9.232,6.267)
  g.rect(f,.157,8.443,.368,12.101)
@@ -230,62 +235,18 @@ export function creameryWalls(g){
  swingPair(q.sub(0,-.327),0,g,1.583)
  dinerWalls(g,f)
 }
-export function fountainPeople(at){diners(room(null),at)}
+export function fountainPeople(at){diners(room(null),at);customers548(at)}
 
-
-function una(q,w,l){
- // Blue fascia, a mullioned transom, flags, woven baskets and shelves of
- // low display stands seen through the two sides of the shop window.
- const navy=0x273f76,glassCol=0x7d8480
- clerestory(q,w,7,l,true)
- q.box(0,2.438,-.022,w,.352,.24,navy,17)
- sign(q,0,2.417,.114,w-.144,.242,'United Nations Association Center',paper,'Sans',582,0,false,true)
- q.box(0,.131,-.118,w,.421,.258,0x3e5e80,14)
- q.box(0,1.237,-1.853,w+.07,2.733,.095,0xefdfbd,1)
- for(let s of [-1,1]){
-  q.box((w*.5-.037)*s,1.24,-.976,.115,2.765,1.995,bone,1)
-  q.box(.587*s,1.111,-.087,.116,2.326,.278,navy,17)
-  let a=q.sub(s*1.421,0)
-  glazing(a,0,1.636,.279,2.275,1,navy,l,-.041,0,.064,.438)
-  a.box(0,.266,-.601,1.665,.279,1.122,wood,12)
-  if(!l)continue
-  a.box(0,2.11,-.555,1.599,.087,.234,0xffe9b8,20)
-  for(let i=0;i<4;i++){
-   a.box(0,.457+i*.41,-.988,1.643,.045,.415,tan,12)
-   for(let j=0;j<4;j++){
-    let c=[red,0xdaac42,0x759750,0x965541,0x528597,0x89aaa8][(j+4*i+(s>0?1:0))%6]
-    let x=(j-1.5)*.371,y=.475+.41*i
-    if((j+i)%3){
-     a.pole(x,-.929,y,.192,.069,c,14,.124,9)
-     a.pole(x,-.929,y+.183,.046,.129,cream,14,.102,9)
-     a.pole(x,-.929,y+.221,.087,.091,c,14,.066,9)
-    }else{
-     a.box(x,y+.118,-.861,.28,.236,.23,c,15)
-     for(let k=0;k<3;k++)a.front(x,y+.059+.052*k,-.742,.279,.013,cream)
-    }
-   }
-  }
-  for(let i=0;i<6;i++){
-   let x=(i-2.5)*.266,y=2.017-.117*cos(x*3)
-   let c=[blue,green,red,0xd79f23,0x347280][(i+(s===1?0:2))%5]
-   a.box(x,y,-.162,.235,.162,.006,c)
-   a.box(x,y+.028*s,-.162,.236,.048,.011,paper)
-  }
- }
- q.box(0,2.299,-.333,w,.097,.905,glassCol,17)
- door(q,0,-.163,1.096,2.279,navy,l,552,false,56,true,.213)
- sign(q,0,1.567,-.084,.337,.333,'UNA',paper,'Sans',780,1)
-}
 function scotty(q,w,l){
  const trim=0x181f20
  clerestory(q,w,8,l)
  q.box(0,2.448,-.053,w,.345,.244,trim,17)
  q.box(-.719,.278,-.182,4.846,.716,.352,0x234438,12)
- pane(q,-.72,4.832,.606,2.271,4,trim,53,l,-.132,1.845,.068,0xe7bf92)
- q.box(2.425,1.22,-.954,1.813,2.64,.134,trim,1)
+ glazing(q,-.72,4.832,.606,2.271,4,trim,l,-.132,1.845,.068,.371)
  for(let s of [-1,1])q.box(2.425+.827*s,1.18,-.483,.135,2.698,.915,trim,1)
- q.box(2.424,2.282,-.478,1.899,.183,.897,trim,1)
- door(q,2.425,-.836,1.549,2.312,green,l,548,true,53)
+ q.box(2.424,2.342,-.436,1.899,.272,.937,trim,1)
+ sports.entrance(q,l)
+ bar548(q,l)
  q.box(0,2.464,.03,w-.089,.338,.112,0x1b3e33,17)
  sign(q,-.71,2.452,.095,3.728,.207,'SCOTTY’S  BAR  &  GRILL',paper,'Sans',740,12)
  if(!l)return

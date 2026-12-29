@@ -6,12 +6,61 @@ import {araki201} from './university201.js'
 import {Frame,segment} from './mesh.js'
 import {pi,TAU,cos,sin,max,min,abs,round,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,smallPrint,canopy,silver,iron,paper,bronze} from './millwork.js'
+import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,canopy,silver,iron,paper,bronze} from './millwork.js'
+import {glazing} from './display.js'
 import {poster} from './theatre.js'
 import {bush,pots,bed} from './garden.js'
 import {upperWindow} from './shop.js'
 const plaster=0xefe7dc,jamb=0x3c3936,oak=0x9e653d,copper=0xbe7545,brick=0xa45740,moss=0x878135
-const shades=[0x97ad88,0xce6e51,0x765667,0xbb4b4d,0x477574,0xdba552,0x986977,0x487795]
+// 233 University, as seen from the other side of the avenue. The name is
+// painted on the beam. Paper covers most of the divided lights behind it.
+function tapRoom(v,l){
+ const sash=0xf4f0e8,putty=0xd4ccc0,blue=0x23302d
+ sign(v,0,3.161,.307,2.678,.264,'THE TAP ROOM',0x292828,'Sans',550,5,false,true)
+ const a=reveal(v,0,1.543,.161,2.743,.516,putty,M.PLANK)
+ a.box(0,1.461,-.326,1.638,2.746,.223,blue,M.PLANK)
+ a.front(0,1.472,-.185,1.52,2.6,0x2d261e,M.GLASS)
+ for(let s of [-1,1]){
+  a.box(.666*s,1.439,.032,.259,2.62,.164,sash,M.PLANK)
+  a.box(.481*s,1.246,.034,.124,2.097,.076,plaster,M.PLANK)
+ }
+ a.box(0,2.482,.032,1.282,.411,.124,sash,M.PLANK)
+ a.box(0,.673,.024,1.052,1.025,.106,sash,M.PLANK)
+ a.box(0,1.664,.03,1.043,.087,.104,sash,M.PLANK)
+ glazing(a,0,.878,1.149,2.262,1,plaster,l,.036,1.685,.043,.35)
+ sign(a,0,2.474,.097,.6,.208,'233',jamb,'Serif',610,19)
+ if(l){
+  a.front(0,.654,.08,.807,.714,putty,M.PLANK)
+  a.front(0,.655,.084,.757,.666,sash,M.PLANK)
+  a.box(.472,1.098,.138,.069,.239,.14,bronze,M.METAL)
+  a.ball(.469,1.158,.219,.045,0xae9968,M.CHROME)
+  a.box(-.134,1.913,.003,.173,.207,.004,0xd6cdbb,M.FABRIC)
+  for(let x of [-.902,0,.902]){
+   v.pipe([x,3.672,.017],[x,3.703,.448],.019,jamb,M.METAL)
+   v.pole(x,.441,3.544,.153,.153,jamb,M.METAL,.047,12)
+   v.pole(x,.441,3.536,.011,.139,0xe3d4b2,M.METAL)
+  }
+ }
+ for(const d of [-1,1]){
+  const q=v.sub(d*1.952,0)
+  q.box(0,.626,-.145,2.359,1.251,.299,brick,M.BRICK)
+  q.box(0,1.227,.022,2.442,.107,.234,0xbca999,M.STONE)
+  q.front(0,2.001,-.455,2.452,1.603,0x342b24)
+  q.box(0,2.011,-.319,2.374,1.469,.036,0x393227,M.GLASS)
+  q.box(0,1.271,-.207,2.359,.063,.47,putty,M.PLANK)
+  glazing(q,0,2.36,1.286,2.756,5,sash,l,-.086,2,.063,.577)
+  if(!l)continue
+  for(let j=-2;j<=2;j++)for(let high of [0,1]){
+   const x=j*.472,y=high?2.37:1.649
+   if(!high&&j===(d>0?-1:1))continue
+   // Paper is slightly bowed between the pieces of tape at its corners.
+   const shade=tint(0xe6e1d8,.885+.064*Math.cos(13*j+d+high))
+   const u=q.sub(x,-.119,.018*Math.sin(j*3+d))
+   for(const s of [-1,1])u.sub(s*.103,0,.079*s).front(0,y,0,.208,.674,shade,M.FABRIC)
+   if(l===2)for(const s of [-1,1])u.front(s*.152,y+.276,.006,.072,.029,0xd5c5a7,M.FABRIC)
+  }
+ }
+}
 function archive(b,rec,l){
  shell(b,rec,l,plaster,M.STUCCO,'N')
  const w=7.62,q=new Frame(b,58.69,-11.49)
@@ -69,28 +118,8 @@ function mills(b,rec,l){
   v.box(0,3.16,.123,6.599,.499,.353,0xefe9db,M.PLANK)
   for(let y of [2.884,3.419])v.box(0,y,.185,6.664,.064,.348,paper,M.PLANK)
   v.box(0,2.797,.145,6.313,.128,.265,tint(paper,.864),M.PLANK)
-  if(s<0){
-   sign(v,0,3.665,.076,3.929,.447,'THE TAP ROOM',paper,'Fraunces',740,9,false,true)
-   sign(v,0,3.147,.307,3.694,.238,'PALO ALTO BREWING CO.',0x332820,'Narrow',620,9,false,true)
-   let a=reveal(v,0,1.543,.161,2.743,.838,brick,M.BRICK)
-   a.front(0,1.444,0,1.562,2.617,0x766352,M.PLANK)
-   door(a,0,.012,1.142,2.7,0xe8dfc9,l,233,false,53,true,.789)
-   for(let d of [-1,1]){
-    let v1=v.sub(d*1.952,0)
-    v1.box(0,.626,-.145,2.359,1.251,.299,brick,M.BRICK)
-    v1.box(0,1.227,.022,2.442,.107,.234,paper,M.STONE)
-    pane(v1,0,2.362,1.283,2.751,6,plaster,53,l,-.083,1.969,.081)
-    if(l){
-     for(let i=-2;i<=2;i++)for(let j=0;j<2;j++){
-      let c=shades[(j*3+i+(d>0?3:6))%8]
-      v1.front((-i+.5)*.393*d,1.618+j*.732,-.069,.304,.603,tint(c,.828),M.GLASS)
-      v1.front((-i+.5)*.393*d,1.618+j*.732,-.057,.229,.481,c,M.GLASS)
-     }
-     for(let j=-3;j<4;j++)v1.box(j*.394,2.012,.005,.047,1.456,.09,plaster,M.PLANK,29)
-     smallPrint(v1,-d*.761,.113,.422,.591,1.835,'On Tap',jamb,[0x2a342f,0xf3dec2],l)
-    }
-   }
-  }else{
+  if(s<0)tapRoom(v,l)
+  else{
    sign(v,0,3.169,.307,3.11,.346,'MILLS FLORIST',iron,'Sans',680,1,false,true)
    let a=reveal(v,0,5.955,.15,2.793,.269,paper,M.PLANK,.026)
    const yellow=0x938632
