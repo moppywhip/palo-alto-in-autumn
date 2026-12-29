@@ -40,9 +40,9 @@ export function relief(){
 function gridded(q,l,x,b,w,h,arched=true){
  let f=q.sub(x,.026,0,b)
  const straight=arched?h-w*.5:h
- f.front(0,straight*.5,.013,w,straight,0x514a42,M.WINDOW)
- if(arched){
-  f.arch(0,.016,.021,w,h-.018,0x584639,M.WINDOW,16)
+ if(!arched)f.front(0,straight*.5,.013,w,straight,0x514a42,M.WINDOW)
+ else{
+  f.arch(0,0,.021,w,h-.002,0x584639,M.WINDOW,16)
   f.ring(0,straight,.047,w*.5,w*.5,.061,wood,M.PLANK,16)
   f.ring(0,straight,.018,w*.5+.062,w*.5+.062,.068,wash,M.STONE,16)
  }

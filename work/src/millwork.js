@@ -59,7 +59,8 @@ export function reveal(f,x,w,b,t,d,color,m=M.STUCCO,z=0){
 export function pane(q,x,w,b,t,n,trim,room,lv,z=0,transom=0,beam=.051,glow=0xece6da){
  let h=t-b,y=(t+b)/2
  if(w<.05)return
- q.front(x,y,z,w,h,lv?glow:0x676662,lv?room:M.GLASS,[0,0,1,1])
+ const sash=room===M.WINDOW||room===M.BLINDS
+ q.front(x,y,z,w,h,lv||sash?glow:0x676662,lv||sash?room:M.GLASS,[0,0,1,1])
  for(let sy of [b,t])q.box(x,sy,z+.029,w+.047,beam*1.457,.092,trim,M.METAL,29)
  if(!lv)return
  for(let i=0;i<=n;i++){

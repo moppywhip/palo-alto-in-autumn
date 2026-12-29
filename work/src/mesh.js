@@ -1,5 +1,6 @@
 import * as T from '../vendor/package/build/three.module.min.js'
 import {M,cos,sin,TAU,pi,hypot,atan2,max,min,clamp,round,sqrt,tint} from './palette.js'
+import {paneCorners,sashOffset} from './sashLight.js'
 export {T}
 export const scales=[1,2.4,6.2,6,5.5,2.1,2.34,2.22,2.38,3.05,1.86,2.2,2.3,3.6,3.2,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2.9,2.5,1,1,1,1,1,3.4,1,1,1.75]
 export const add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], mul=(p,s)=>[p[0]*s,p[1]*s,p[2]*s]
@@ -69,6 +70,10 @@ export class Batch{
   if(!uv&&(m===M.LIT||m===M.SIGN))missingPrint(m)
   this.space(4,6);let j=this.vi
   n=n||normal(sub(b,a),sub(d,a))
+  if((m===M.WINDOW||m===M.BLINDS)&&(!uv||uv[0]>=0)&&Math.abs(n[1])<.01&&d[1]>a[1]){
+   const center=[(a[0]+c[0])*.5,(a[1]+c[1])*.5,(a[2]+c[2])*.5]
+   uv=paneCorners(center,dist(a,b),d[1]-a[1],uv)
+  }
   const s=scales[m]||1,U=uv?uv[0]:0,V=uv?uv[1]:0,X=uv?uv[2]:dist(a,b)/s,Y=uv?uv[3]:dist(a,d)/s
   const multi=typeof o!=='number'
   this.vert(a,n,col,m,U,V,multi?o[0]:o)
@@ -194,13 +199,26 @@ export class Frame{
  ball(x,y,z,r,c,m=0,h=r,d=r,n=8){this.b.ball(this.p(x,y,z),r,h,d,c,m,n,Math.max(4,Math.round(n*.58)),1,this.u,this.v)}
  disk(x,y,z,w,h,c,m=0,n=16){
   let p=this.p(x,y,z),v=this.p(x+w,y,z)
-  for(let i=1;i<=n;i++){let q=this.p(x+cos(i*TAU/n)*w,y+sin(i*TAU/n)*h,z);this.b.tri(p,v,q,c,m);v=q}
+  const pane=m===M.WINDOW||m===M.BLINDS
+  let [u,t]=pane?sashOffset(p,w*2,h*2):[0,0]
+  for(let i=1;i<=n;i++){
+   const a=i*TAU/n,b=(i-1)*TAU/n,q=this.p(x+cos(a)*w,y+sin(a)*h,z)
+   const uv=pane?[u+.5,t+.5,u+.5+.5*cos(b),t+.5+.5*sin(b),u+.5+.5*cos(a),t+.5+.5*sin(a)]:null
+   this.b.tri(p,v,q,c,m,null,uv);v=q
+  }
  }
  arch(x,y,z,w,h,c,m=0,seg=12){
   const r=min(w*.5,h*.95),Y=y+h-r
-  this.front(x,y+(h-r)/2,z,w,h-r,c,m)
+  const pane=m===M.WINDOW||m===M.BLINDS
+  let [u,t]=pane?sashOffset(this.p(x,y+h/2,z),w,h):[0,0]
+  const top=pane?t+1-r/h:0
+  this.front(x,y+(h-r)/2,z,w,h-r,c,m,pane?[u,t,u+1,top]:null)
   let p=this.p(x,Y,z),v=this.p(x+w/2,Y,z)
-  for(let k=1;k<=seg;k++){let q=this.p(x+w/2*cos(k*pi/seg),Y+r*sin(k*pi/seg),z);this.b.tri(p,v,q,c,m);v=q}
+  for(let k=1;k<=seg;k++){
+   const a=k*pi/seg,b=(k-1)*pi/seg,q=this.p(x+w/2*cos(a),Y+r*sin(a),z)
+   const uv=pane?[u+.5,top,u+.5+.5*cos(b),top+r/h*sin(b),u+.5+.5*cos(a),top+r/h*sin(a)]:null
+   this.b.tri(p,v,q,c,m,null,uv);v=q
+  }
  }
  ring(x,y,z,w,r,d,c,m=0,seg=12,start=0,end=pi){
   const p=(i,o=0)=>this.p(x+(w+o)*cos(i),y+(r+o)*sin(i),z)

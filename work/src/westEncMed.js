@@ -44,7 +44,7 @@ export function casement(p,x,b,w,h,l,k=0,pair=false,c=chalk){
   p.box(x,b+h+.05,.049,w+.108,.089,.216,tint(c,1.046),M.STUCCO)
   for(let s of [-1,1])p.box(x+s*(w*.5+.091),y,.044,.113,h+.161,.181,c,M.STUCCO)
   if(l>1&&lit>=8)p.front(x,y+h*.379,.107,w-.097,h*.128,0xacafa4,M.BLINDS)
- }else p.front(x,y,.062,w,h,0x85939a,glass)
+ }else p.front(x,y,.076,w,h,0x85939a,glass)
 }
 export function clinicEaves(q,w,y,l,step=4.741,depth=.788,color=lime,brackets=true){
  const n=max(1,round(w/step))

@@ -517,19 +517,7 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
-float3 curtainedWindow(float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth){
- float face=max(.24f,abs(dot(eye,n)));
- float2 shift=float2(dot(eye,float3(n.z,0,-n.x)),eye.y)/face;
- float2 q=st-shift*.16f;
- float seed=hash(floor(p.xz*.15f)+floor(p.y*.245f));
- float stripe=smoothstep(.22f,.48f,fract(17*q.y));
- float curtain=smoothstep(.26f,.48f,abs(q.x-.5f)+.053f*sin(q.y*9+seed*2))*mix(.49f,1.f,.5f+.5f*sin(q.x*62));
- float lit=smoothstep(.52f,.64f,seed);
- float3 room=mix(float3(.056,.069,.084),float3(.53,.285,.119)*(1+warmth),lit*(.38f+.63f*warmth));
- room+=stripe*.041f+curtain*float3(.245,.186,.153);
- float edge=smoothstep(.413f,.539f,max(abs(st.x-.5f),abs(st.y-.5f)));
- return room*base*(1-.39f*edge);
-}
+#include "Drapery.metal"
 #include "Surface.metal"
 #include "Ramona.metal"
 inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
@@ -1323,7 +1311,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.903f+grain+.047f*noise(wood*float2(239,7));
  }else if(window(m)){
   float3 eye=normalize(f.eyeTime.xyz-p);
-  base=curtainedWindow(i.uv,p,n,eye,base,f.mood.z);
+  base=curtainedWindow(i.uv,n,eye,base,m,f.mood.z);
  }else if(m==46){
   float2 st=p.xz;
   float aggregate=float(maps.sample(tile,st*.35f,2).r);
@@ -1884,6 +1872,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float3 localReflection=0;
  float visibility=1.f-.936f*blocked;
  ambient*=1.f-.384f*blocked;
+ ambient+=frontLight(p,n,dist,f.mood.z,fixtures+fixtures[1])*(ao*(1.f-.519f*blocked));
  fixtureLight(p,n,eye,ao*visibility,m,ambient,localReflection,fixtures);
  cardinalLight(p,n,eye,ao*(1.f-.28f*blocked),m,f,ambient,localReflection);
  unionWindows(p,n,eye,ao*(1.f-.235f*blocked),m,f,ambient,localReflection);
@@ -2208,7 +2197,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
   float3 mixColor=rgb*.937f+base*(.108f+.016f*f.mood.z);
   return mix(mixColor,reflection,.154f+.635f*fresnel)+sun*.728f;
  }
- if(m==41)room*=1.141f+f.mood.z*.785f;
+ room*=1.06f+f.mood.z*.618f;
  return mix(room,reflection*float3(.761,.876,.91),.277f+.53f*fresnel)*ao+sun*.571f;
 }
 #include "Skylight.metal"

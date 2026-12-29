@@ -8,6 +8,7 @@ import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
 import {hang,setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
+import {FrontLight,frontGrid} from './frontLight.mjs'
 import {paintShopLight} from './shopLight.mjs'
 import {plates,sheetSize} from './letterpress.mjs'
 import {printFaces} from './fonts.mjs'
@@ -26,6 +27,7 @@ console.time('Compile signs')
 for(let key of world.life.catalog)world.life.model(key,2)
 // Stream the highest-detail blocks in each region to the indirect light
 // pass. Wait for each batch before letting World reuse the typed arrays.
+const openings=new FrontLight()
 let tot=0
 const [cols,bands,width,heightPx,step,x0,z0]=execFileSync('build/bounce',{encoding:'utf8'}).trim().split(/\s+/).map(Number)
 const regions=Array.from({length:cols*bands},(_,i)=>{
@@ -47,6 +49,7 @@ for(let cell of world.blocks.values()){
  for(let lev of [2,1,0]){
   let b=world.emit(cell,lev)
   checkCell(cell,b)
+  if(lev===2&&b.vi)openings.gather(b)
   tot+=b.vi*28+b.ii*4
   if(lev===2&&b.vi)for(let {send,x,z}of regions){
    // Include sources from both sides of the region boundary.
@@ -57,6 +60,9 @@ for(let cell of world.blocks.values()){
   }
  }
 }
+const sources=openings.sources()
+writeFileSync('build/ready/windows.bin',frontGrid(sources))
+console.log(sources.length,'illuminated openings, including',sources.length-openings.panes.length,'on the street')
 // Close a few pipes at a time. Once the geometry is complete, each
 // process expands its grid into several hundred MB of temporary data.
 const queue=[...regions].sort((a,b)=>b.bake.stdin.bytesWritten-a.bake.stdin.bytesWritten)

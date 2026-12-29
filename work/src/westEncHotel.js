@@ -84,7 +84,7 @@ export function french(p,x,w,b,h,l,j,{bar=true,sh=true,arc=false,n=2}={}){
  q.box(0,b+h*.5,.027,w+.102,h+.09,.126,0x806957,M.STUCCO,31)
  // At the far end of Wells the bowed ironwork reads as a single rhythm.
  if(!l){
-  q.front(0,b+h*.5,.096,w,h,paneTint,shade?M.BLINDS:M.WINDOW)
+  q.front(0,b+h*.5,.105,w,h,paneTint,shade?M.BLINDS:M.WINDOW)
   if(sh)for(let s of [-1,1])q.front(s*(w*.5+.291),b+h*.5,.108,.526,h,shutter,M.PLANK)
   if(bar){
    q.box(0,b-.055,.137,w+.221,.117,.454,honey,M.STONE,31)
@@ -166,4 +166,3 @@ export function boutique(p,w,l,i,full=true){
  }
  for(let x of [-w*.325,0,w*.325])french(p,x,1.853,3.846,2.247,l,263+i+round(x*3),{arc:true})
 }
-

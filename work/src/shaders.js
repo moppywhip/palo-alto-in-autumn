@@ -29,6 +29,7 @@ void main(){
  if(mat==127){mat=8;}
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
  coord=uv;if((mat==33||mat==34)&&coord.x>1.5)coord.x-=floor(coord.x*.5+.18)*2.;dye=pigment;
+ if((mat==23||mat==41)&&all(lessThan(coord,vec2(-.5))))coord+=2.*floor(-.5*coord+.75);
  dye.a*=1.14865;
  if((mat==21||mat==22)&&uv.y>2048.&&abs(uv.x)>2048.){
   uvec4 code=uvec4(round(pigment*255.));

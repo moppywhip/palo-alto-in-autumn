@@ -316,3 +316,45 @@ inline float3 lampGlint(float3 p,float3 ray,float distance,device const uint* gr
  }
  return sum*edge;
 }
+
+// One-sided diffuse light from lit rooms and open doors. Sum solid angle
+// and cosine terms at the receiving surface, so the same pool reaches a
+// moving coat, a paving slab or the underside of an awning. A broader
+// penumbra at a distance keeps the light soft across the sidewalk.
+inline float3 frontLight(float3 p,float3 n,float dist,float warmth,device const uint* grid){
+ if(warmth<.239f||dist>68.f||p.y<-.38f||p.y>12.f)return 0;
+ uint2 q=uint2(int2(floor(p.xz*.25f))-int2(int(grid[2]),int(grid[3])));
+ if(q.x>=grid[4]||q.y>=grid[5])return 0;
+ uint at=12+2*(q.x+q.y*grid[4]);
+ uint start=grid[6]+grid[at],end=start+grid[at+1];
+ float sum=0;
+ for(uint i=start;i<end;i++){
+  device const uint* lamp=grid+grid[7]+8*grid[i];
+  float3 d=as_type<float3>(uint3(lamp[0],lamp[1],lamp[2]))-p;
+  float2 axis=as_type<float2>(uint2(lamp[3],lamp[4]));
+  float power=as_type<float>(lamp[7]);
+  float reach=2.625f+min(1.f,power)*1.933f;
+  float z=-dot(d.xz,axis);
+  if(z<=0.f||z>=reach)continue;
+  float2 size=as_type<float2>(uint2(lamp[5],lamp[6]));
+  float x=d.x*axis.y-d.z*axis.x;
+  float2 off=abs(float2(x,d.y))-size;
+  float spread=.287f+z*.437f;
+  if(off.x>spread||off.y>reach*.612f)continue;
+  float edge=(1.f-smoothstep(-.245f*spread,spread,off.x))*
+             (1.f-smoothstep(.337f,reach*.612f,off.y));
+  float range=(1.f-smoothstep(reach*.426f,reach,z))*smoothstep(.006f,.206f,z);
+  // A wide shop window spans several receivers. Integrate with a
+  // representative point near each one, limiting effective breadth.
+  float a=min(size.x,1.19f+z*.425f);
+  d.xz-=float2(axis.y,-axis.x)*clamp(x,a-size.x,size.x-a);
+  float r2=max(.183f,length_squared(d)),inv=rsqrt(r2);
+  float area=4.f*a*size.y;
+  float fraction=area/(area+2.49f*r2);
+  float facing=.118f+.882f*saturate(dot(n,d)*inv);
+  sum+=power*edge*range*facing*fraction*(.416f+.584f*z*inv);
+ }
+ float dimmer=smoothstep(.214f,.954f,warmth)*(1.f-smoothstep(44.f,68.f,dist));
+ dimmer*=smoothstep(-.38f,.061f,p.y)*(1.f-smoothstep(10.f,12.f,p.y));
+ return float3(1.34f,.684f,.296f)*dimmer*sum/(.65f+.47f*sum);
+}

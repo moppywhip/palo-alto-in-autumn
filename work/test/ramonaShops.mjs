@@ -24,9 +24,10 @@ for(let l=0;l<=2;l++){
   if(x>117.96&&x<123.012&&z>12&&z<19.5)gable=max(gable,y)
   if(x>94&&x<99.31&&z>11&&z<16.37)tower=max(tower,y)
   if(x>104.4&&x<111.73&&z>35&&z<40.02)bridge=max(bridge,y)
-  if(x>100&&x<114.58&&z<11.96&&m===(l?23:16)&&y>5.24&&y<7.66)upper[0]++
-  if(x>114.85&&x<122.79&&z<12.352&&m===(l?23:16)&&y>5.267&&y<7.521)upper[1]++
-  if(x<95.06&&z>16.533&&z<31.422&&m===(l?23:16)&&y>5.267&&y<7.521)upper[2]++
+  // Keep the same addressed window glass at all viewing distances.
+  if(x>100&&x<114.58&&z<11.96&&m===23&&u<0&&v<0&&y>5.24&&y<7.66)upper[0]++
+  if(x>114.85&&x<122.79&&z<12.352&&m===23&&u<0&&v<0&&y>5.267&&y<7.521)upper[1]++
+  if(x<95.06&&z>16.533&&z<31.422&&m===23&&u<0&&v<0&&y>5.267&&y<7.521)upper[2]++
   if(z>24.855||x<96.297)continue
   assert(m<50||m>57,'stock shop image')
   if(y<.305||y>2.139||m===30||m===31||m===36)continue

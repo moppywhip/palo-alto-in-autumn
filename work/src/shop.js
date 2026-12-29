@@ -3,14 +3,17 @@ import {sign} from './atlas.js'
 export function upperWindow(f,x,y,w,h,frame,style,level,color=0xaabad0){
  const a=style===2&&w>.83&&h>1.3,k=level===2
  const glass=style===3?0x82949b:color
- if(level<1){f.front(x,y,.034,w,h,glass,M.WINDOW,[0,0,1,1]);return}
+ if(level<1){
+  if(a)f.arch(x,y-h/2,.069,w,h,glass,M.WINDOW,6)
+  else f.front(x,y,.071,w,h,glass,M.WINDOW,[0,0,1,1])
+  return
+ }
  if(a){
   f.arch(x,y-h/2-.09,.052,w+.16,h+.16,frame)
-  f.arch(x,y-h/2,.069,w,h,0x40545c,M.GLASS)
+  f.arch(x,y-h/2,.069,w,h,glass,M.WINDOW)
   f.ring(x,y+h/2-w/2,.082,w/2,w/2,.107,frame)
   f.front(x,y-w*.234,.096,w,.048,0x4e4230)
   if(k)for(let j=1;j<6;j++)f.pipe([x,y+h/2-w/2,.098],[x+.487*w*cos(j*pi/6),y+h/2-w/2+.487*w*sin(j*pi/6),.098],.018,frame,0,.018,4,false)
-  f.front(x,y-w*.25,.083,w,h-w*.5,glass,M.WINDOW,[0,0,1,1])
  }else{
   f.front(x,y,.039,w+.18,h+.19,frame)
   f.front(x,y,.063,w+.057,h+.072,0x383330)

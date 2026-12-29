@@ -1,5 +1,6 @@
 // Domestic joinery, with dimensions in metres. Adjacent sash share a casing.
 // Level 2 builds the glazing bars, sill, stops and projecting drip cap.
+import {paneCorners} from './sashLight.js'
 import {Frame,unit} from './mesh.js'
 import {M,pi,TAU,cos,sin,hypot,atan2,abs,max,min,clamp,floor,round,rng,tint,blend,cream,coal,gold} from './palette.js'
 export const ivory=0xeee9d9
@@ -9,7 +10,9 @@ export function sash(f,x,y,z,w,h,count,trim,l,panes=1,glaze=0x9babae,sill=true){
  const edge=min(.087,w*.073,h*.091),xs=w/2,ys=h/2
  if(!l){
   q.front(0,0,.046,w+.14,h+.14,trim)
-  q.front(0,0,.059,w,h,glaze,M.WINDOW,[0,0,1,1])
+  // The distant glass clears a simplified casing. Keep the lamp
+  // anchored to the same room as the recessed pane at both closer levels.
+  q.front(0,0,.059,w,h,glaze,M.WINDOW,paneCorners(q.p(0,0,.019),w,h))
   return
  }
  const pitch=w/count
