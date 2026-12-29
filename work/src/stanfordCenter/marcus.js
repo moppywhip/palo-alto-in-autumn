@@ -141,25 +141,26 @@ function outerCourt(plan){
  // The curved sidewalk meets the apple court on the east and the
  // parking islands on the northwest. Cut two ramps into the long kerb.
  const walk=[[-350.187,47.831],[-350.187,119.322],[-327.024,119.322],[-332.14,120.271],
-  [-342.166,122.516],[-349.889,123.725],[-355.723,125.023],[-365.981,127.998],[-368.247,127.819],
+  // Leave the full 8.863 m opening at the Orchard speed table.
+  [-338.606565,120.743994],[-347.469435,120.696006],[-349.889,123.725],[-355.723,125.023],[-365.981,127.998],[-368.247,127.819],
   [-371.632,126.634],[-376.658,123.354],[-380.938,120.558],[-392.401,115.634],
   [-401.021,106.431],[-404.313,103.1],[-405.79,98.593],[-406.363,93.062],
   [-406.382,77.186],[-405.818,73.651],[-404.472,70.778],[-380.183,46.551],[-377.541,45.079],[-373.932,44.034],
-  [-363.59,42.661],[-354.434,43.323],[-351.885,45.853]]
+  [-363.59,42.661],[-354.807,43.296],[-352.8998,45.1595]]
  pavement(plan,walk,0xbeb39f,.146,M.AGGREGATE)
  // Leave the curb faces visible, with the red fire lane under the palms.
- for(let i=4;i<21;i++){
+ for(let i=4;i<22;i++){
   const q=along(site(null),walk[i-1],walk[i])
-  if(i===9||i===18)continue
+  if(i===5||i===10||i===19)continue
   install(plan,q,(f,w,l)=>{
    f.box(0,.085,-.019,w,.125,.098,0xb64637,M.WHITELINE)
    f.box(0,.151,.014,w,.009,.166,0xcf4536,M.WHITELINE)
    if(l&&w>5)f.flat(0,.157,.015,.862,.092,0xe2ccb1,M.WHITELINE)
   },q.len,q.len*.5+.059)
  }
- for(let i of [9,18]){
+ for(let i of [10,19]){
   const q=along(site(null),walk[i-1],walk[i])
-  plan.incline(q.sub(0,-1.031),i===9?2.91:2.544,2.066,0,.146,0xbcb3a6,M.CONCRETE,2)
+  plan.incline(q.sub(0,-1.031),i===10?2.91:2.544,2.066,0,.146,0xbcb3a6,M.CONCRETE,2)
  }
  // The planting is carried on a low continuous plinth. Raised stone
  // returns at each end are kept clear of the tucked-in entry side bays.
@@ -175,9 +176,9 @@ function outerCourt(plan){
   const ptr=(x,z)=>{let t=q.sub(x,z);return local(t.x,t.z)}
   hedge(plan,ptr(-4.151,.447),ptr(4.141,.447),.82,.915,.334,0x55643c)
   border(plan,ptr(-3.843,-.426),ptr(3.832,-.426),.883,1,.336,.557)
-  plan.tree(...ptr(-s*2.03,.177),10,k===2?9.84:10.735,2.357,.207)
-  if(k===2&&s===1)plan.tree(...ptr(2.226,-.09),10,9.157,2.374,.195)
-  if(k===1)plan.tree(...ptr(1.051*s,.248),14,5.984,1.831,.152)
+  plan.tree(...ptr(-s*2.03,.177),k===0?10:7,k===2?9.84:10.735,2.357,.207)
+  if(k===2&&s===1)plan.tree(...ptr(2.226,-.09),7,9.157,2.374,.195)
+  if(k===1)plan.tree(...ptr(1.051*s,.248),7,5.984,1.831,.152)
  }
  for(let [x,z,h]of [[-403.023,79.239,5.914],[-369.13,125.113,6.391],[-375.379,43.015,10.222]]){
   const q=site(null,.146).sub(x,z)

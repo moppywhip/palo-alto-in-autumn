@@ -198,7 +198,7 @@ function stairs(plan,x,z,a,flip=false){
   const w=i?1.673:total-5.546,y=half*(i+1)
   const p=q.sub(i*(total/2+w/2),0,0,y)
   install(plan,p,(f,_,l)=>{
-   f.box(0,-.113,0,w,.226,width,0xcbb897,M.CONCRETE)
+   f.box(0,i===-1?-.104:-.113,0,w,.226,width,0xcbb897,M.CONCRETE)
    for(let s of [-1,1])if(!(i>0&&s===-dir)){
     guard(f.sub(0,s*(width-.064)/2),w,oldIvory,l,.98)
     f.pipe([-w/2,.969,s*(width-.064)/2],[w/2,.969,s*(width-.064)/2],.078,oldIvory,M.METAL)

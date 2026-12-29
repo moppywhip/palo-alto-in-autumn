@@ -171,7 +171,7 @@ function portal(f,l,i){
   for(let u=x+.475;u<X-.123;u+=1.611)soffitLamp(f,u,2.762,.617,l,ink,.057)
   for(let u=x+.013;u<X;u+=1.813)f.front(u,2.858,1.007,.012,.139,metal,M.METAL)
   q.box(0,2.569,-.539,.188,.073,.089,0x424644,M.METAL)
-  q.flat(0,.008,-1.412,3.251,1.629,0x524e4c,M.FABRIC)
+  q.flat(0,.017,-1.412,3.251,1.629,0x524e4c,M.FABRIC)
  }
  if(i===1||i===3)word(f,f.mid-4.783,2.359,-.266,3.962,true)
  if(i===2)word(f,f.mid+4.78,2.353,-.266,3.964,true)
