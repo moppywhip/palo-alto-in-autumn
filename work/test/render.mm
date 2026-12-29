@@ -11,7 +11,7 @@ int main(int argc,char** argv){
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City city(d,@"build/ready");Renderer r(d,city);
   int w=1480,h=880,count=13,pace=0,follow=0;
-  float time=3.11f,turn=0;
+  float time=3.11f,turn=0,pan=0;
   for(int i=1;i<argc;i++){
    const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
    if(!strcmp(opt,"-size")){w=value();h=value();}
@@ -21,6 +21,7 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-first"))follow=0;
    else if(!strcmp(opt,"-jog"))follow=20;
    else if(!strcmp(opt,"-turn"))turn=number();
+   else if(!strcmp(opt,"-pan"))pan=number();
    else if(!strcmp(opt,"-time"))time=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
    else if(!strcmp(opt,"-mode"))r.light(value());
@@ -103,17 +104,27 @@ int main(int argc,char** argv){
      r.history=false;
      for(int j=0;j<count;j++){@autoreleasepool{
       if(pace||follow){time+=1.f/60;city.tick(1.f/60,0,pace==2,j==0?turn:0,0,follow?follow:1);}
+      // Warm the actual history, then capture an evenly spaced yaw
+      // sweep. Fixed simulation time isolates camera-dependent artefacts.
+      const bool film=pan!=0&&j>=12;
+      if(film){
+       Player& p=(city.seated||city.third)?city.observer:city.p;
+       p.a+=pan;
+      }
       Cmd cmd=[r.queue commandBuffer];auto t=seconds();
       r.render(cmd,target,time);
       double dt=(seconds()-t)*1000.;
       Buffer data=nil;
-      if(j==count-1)data=Renderer::readPixels(cmd,target);
+      if(j==count-1||film)data=Renderer::readPixels(cmd,target);
       [cmd commit];[cmd waitUntilCompleted];
       if(cmd.error)fail(cmd.error.localizedDescription);
       auto took=(cmd.GPUEndTime-cmd.GPUStartTime)*1000;
       if(j>=std::min(2,count-1)){total+=took;maxTime=std::max(took,maxTime);cpu+=dt;samples++;}
       if(j==0&&r.frames==1){report(r,start);city.async();}
-      if(data)writePixels(path(@"test",[name stringByAppendingString:@".png"]),w,h,data.contents,4*w);
+      if(data){
+       NSString* file=film?[NSString stringWithFormat:@"%@-%03d.png",name,j-12]:[name stringByAppendingString:@".png"];
+       writePixels(path(@"test",file),w,h,data.contents,4*w);
+      }
      }}
      if(r.lens.aperture){
       auto focus=CameraLens::portrait(city,r.previous);

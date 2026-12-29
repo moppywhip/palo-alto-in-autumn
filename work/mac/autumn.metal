@@ -1064,6 +1064,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float w=.409f*(line.x+line.y)+.182f*line.x*line.y;
   float fiber=(noise(u*19.f)-.5f)*(1.f-smoothstep(.01f,.062f,max(fw.x,fw.y)));
   base*=mix(float3(.969f,.928f,.814f),float3(.657f,.043f,.037f),w)*(1.f+.124f*fiber);
+ }else if(m==177){
+  // Narrow standing ribs on the black storefront cladding. Average
+  // each of the two frequencies independently over the pixel footprint
+  // so the louvres stay quiet as the camera pans across the windows.
+  float t=i.uv.x*6.2831853f;
+  float footprint=length(float2(dfdx(i.uv.x),dfdy(i.uv.x)));
+  float w=exp(-2.484f*footprint*footprint);
+  float a=w*(1.f-smoothstep(.61f,1.05f,footprint));
+  float b=a*a*a*a;
+  float slope=-.407f*a*sin(t)-.052f*b*sin(2.f*t);
+  float3 across=float3(n.z,0,-n.x);
+  base*=.811f+.169f*a*cos(t)+.064f*b*cos(2.f*t);
+  n=normalize(n+across*slope);
+  m=17;
  }else if(m==176){
   // Small green and ivory mosaic squares. Integrate each stripe across
   // the pixel footprint before multiplying them, including at glancing
