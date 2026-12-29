@@ -2,6 +2,8 @@
 
 The [one-minute film](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre) and its [4K download](https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-51/Palo-Alto-in-Autumn-4K.mp4) use 21 shots from the Mac game. The location and lens angles for each shot live in [autumnFilm.mjs](../autumnFilm.mjs). In the third-person shots the capture tool sends movement and steering to the same walker used in play. On University Avenue the walker passes between the lamp and the people by the window. Run `node test/passing.mjs` to replay this approach and check the clearances around both the walker and the camera. `node test/fall.mjs` checks that stepping under a falling leaf does not change its size or stop its descent.
 
+If the film pauses to load, switch on **Data saver** in the player. It keeps your place and plays a 35 MB copy at 1280 × 640 with the same 60 fps timing and audio. The player selects this version automatically if your browser requests reduced data usage. **Save HD** and **Save 4K** always download the full versions. To send someone a particular moment, pause, choose **Share** and tick **Start at**.
+
 ## Capture
 
 Use a Mac with the game [built from source](../../../README.md), Node.js and FFmpeg with libx264rgb and libx264. This version of the film uses the world and the renderer from `preview-51`. Rebuilding with newer game assets will show newer streets. Run these commands from `work`. The lossless intermediate needs about 30 GB of space.
@@ -28,12 +30,12 @@ For a repeatable check on the geometry, build and run [canopyTravel.mm](../canop
 
 The [film check](canopy.mjs) runs on the encoded files. It measures how abruptly the average brightness in a 32 × 32 pixel patch changes from one frame to the next. It uses three consecutive frames so a gradual change as the camera passes a branch has little effect. The test follows the orange leaves across from the theatre and the tree ahead of the bicycle. It skips the part of the first shot where the lamp and trunk obscure the tree. Revisit these rectangles if the camera paths change.
 
-Both editions are measured at 1920 × 960. The values below give the largest absolute second difference in mean brightness, using an 8-bit grayscale image. Smaller values indicate a smoother change in the sampled patches. The limits apply to these two camera paths.
+All editions are measured at 1920 × 960. The values below give the largest absolute second difference in mean brightness, using an 8-bit grayscale image. Smaller values indicate a smoother change in the sampled patches. The limits apply to these two camera paths.
 
-| Shot | Preview 50 HD | Preview 51 HD | Preview 50 4K | Preview 51 4K | Limit |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Stanford Theatre | 27.27 | 6.57 | 27.42 | 5.88 | 10 |
-| Caltrain | 19.70 | 5.77 | 18.34 | 5.40 | 8 |
+| Shot | Preview 50 HD | Preview 51 HD | Preview 50 4K | Preview 51 4K | Preview 51 Data saver | Limit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stanford Theatre | 27.27 | 6.57 | 27.42 | 5.88 | 6.86 | 10 |
+| Caltrain | 19.70 | 5.77 | 18.34 | 5.40 | 5.57 | 8 |
 
 ## Edit and check
 
@@ -42,11 +44,12 @@ Set `MIX` to the path of a local file containing the finished one-minute AAC mix
 ```sh
 node test/film/finish.mjs build/film/takes.mp4 "$MIX" build/film/master.mp4 master build/film/web-source.mp4
 node test/film/web.mjs build/film/web-source.mp4 build/film/web.mp4
-node test/film/verify.mjs "$MIX" build/film/master.mp4 build/film/web.mp4
-node test/film/canopy.mjs build/film/master.mp4 build/film/web.mp4
+node test/film/web.mjs build/film/web-source.mp4 build/film/web-small.mp4 --small
+node test/film/verify.mjs "$MIX" build/film/master.mp4 build/film/web.mp4 build/film/web-small.mp4
+node test/film/canopy.mjs build/film/master.mp4 build/film/web.mp4 build/film/web-small.mp4
 ```
 
-The 3,720 source frames include 120 frames of overlap between two passes down the same stretch of University at different times of day. The edit dissolves from one pass to the other and adds the closing titles. Both the 3840 × 1920 master and 1920 × 960 web copy should have exactly 3,600 frames, one every 1/60 second. The check also compares the timing and bytes of the audio packets. Use a fresh filename for each encode.
+The 3,720 source frames include 120 frames of overlap between two passes down the same stretch of University at different times of day. The edit dissolves from one pass to the other and adds the closing titles. The 3840 × 1920 master and both web copies should each have exactly 3,600 frames, one every 1/60 second. The check also compares the timing and bytes of the audio packets. Use a fresh filename for each encode.
 
 The optional `web-source.mp4` holds a lossless HD copy of the edit before compression for the 4K release. Allow about 4 GB for this intermediate. If you have only the finished 4K file, `web.mjs` can also downsample it directly.
 
