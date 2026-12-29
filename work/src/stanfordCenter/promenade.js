@@ -47,14 +47,21 @@ export function shell(plan,u,{front=1,skip=[],height=4.595,well=null,ceiling=cha
  fill(plan,q,p,finish,paving,scale)
  plan.nav.push(g=>{
   for(let k=0;k<p.length;k++){
-   const opening=k===u.main?[entry,width,door]:more[k]
-   if(!opening){
+   const openings=k===u.main?[[entry,width,door]]:[]
+   if(more[k])openings.push(...(Array.isArray(more[k][0])?more[k]:[more[k]]))
+   if(!openings.length){
     g.wall(...point(q,...p[k]),...point(q,...p[(k+1)%p.length]),.124)
     continue
    }
-   const [x,d,z=0]=opening,e=edge(q,p,k)
-   if(x>d/2)span(g,e,0,x-d/2,z,.17)
-   if(x+d/2<e.len)span(g,e,x+d/2,e.len,z,.17)
+   const e=edge(q,p,k)
+   // The same facade can have a main door and several open garage bays.
+   let start=0,recess=0
+   for(let [x,d,z=0]of openings.sort((a,b)=>a[0]-b[0])){
+    if(x-d/2>start)span(g,e,start,x-d/2,z,.17)
+    start=max(start,x+d/2)
+    recess=z
+   }
+   if(start<e.len)span(g,e,start,e.len,recess,.17)
   }
  })
  if(height){

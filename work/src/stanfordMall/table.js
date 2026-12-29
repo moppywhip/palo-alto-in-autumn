@@ -60,14 +60,14 @@ export function bench(q,w,l,c=0xc99665,base=black){
  }
  if(l===2)for(let x of [-w*.5+.192,w*.5-.192])for(let j=0;j<5;j++)q.disk(x,.534+.104*j,-.161-.023*j,.007,.007,chrome,M.CHROME,6)
 }
-function fries(q,R){
+export function fries(q,R){
  q.box(.102,.017,.036,.122,.031,.101,white,M.PLA)
  for(let j=0;j<9;j++){
   const x=R.b(.076,.138),z=R.b(.015,.068)
   q.beam([x,.032,z],[x+R.b(-.049,.046),R.b(.073,.109),z+R.b(-.021,.032)],.012,.012,R.pick([0xf4c460,0xd48830,0xffda72]),M.MATTE)
  }
 }
-function burger(q,R){
+export function burger(q,R){
  q.pole(0,0,0,.024,.061,0xd99246,M.MATTE,.069,10)
  q.pole(0,0,.022,.024,.067,0x70331d,M.MATTE,.068,11)
  q.sub(0,0,.47).box(0,.047,0,.115,.008,.116,0xf6b833,M.MATTE)

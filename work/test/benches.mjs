@@ -24,7 +24,7 @@ for(const s of g.seatRows){
  if(!all.has(s))continue
  const {x,z,u,v,base,site}=s
  sites[site]=(sites[site]||0)+1
- if(z< -580)northernParks++
+ if(!s.aisle&&z< -580)northernParks++
  for(const a of stationary){
   if(abs(a.y-base)>1.57)continue
   assert(hypot(x-a.x,z-a.z)>=.68)
@@ -107,6 +107,7 @@ for(const s of g.seatRows){
  p.stepFrame(.015,0,1)
  assert(!p.seat&&hypot(p.p.x-before.x,p.p.z-before.z)<.02)
 }
+assert(sites['The Melt']>=17,'pergola and dining chairs')
 assert(sites['Sushi Roku']>=23,'free aisle seats at both patios and inside')
 assert(sites.University>=33&&sites['Lytton Plaza']>=4&&sites.Varsity===8)
 assert(sites.Paly>=12&&sites.Tower&&sites.Stadium&&northernParks>=9)
