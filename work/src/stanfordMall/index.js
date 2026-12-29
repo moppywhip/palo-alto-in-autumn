@@ -1,3 +1,4 @@
+import {landing,slabHeight} from './storeys.js'
 import {fitCenter} from '../stanfordCenter/index.js'
 import {barrys} from './barrys.js'
 import {juice} from './juice.js'
@@ -162,6 +163,8 @@ export function mallWorld(world,insert){
  for(let lamp of plan.lights)world.light.add(...lamp)
  world.lotCars.push(...plan.cars)
 }
+export const mallLanding=(x,z,last)=>landing(plan,x,z,last)
+export const upperFloor=(x,z,layer)=>slabHeight(plan,x,z,layer)
 export function mallHeight(x,z){return plan.level(x,z)?.y??null}
 export function mallSkin(x,z){return plan.level(x,z)?.skin??null}
 export function mallHere(x,z){
@@ -172,6 +175,6 @@ export function mallHere(x,z){
 }
 export function mallMap(ctx){plan.fill(ctx)}
 export function mallPeople(dine,stand){
- for(let [sit,q,k,c,station]of plan.guests)if(sit)dine(q,k,c);else stand(q,k,c,station)
+ for(let [sit,q,k,c,station,layer]of plan.guests)if(sit)dine(q,k,c);else stand(q,k,c,station,layer)
 }
 export function mallStrolls(add){for(let row of plan.walks)add(...row)}

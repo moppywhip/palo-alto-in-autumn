@@ -32,7 +32,7 @@ export class Walker{
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
   resetLift(this,goal.terrace)
-  Object.assign(p,{x,z,a,b,campusGround:null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
+  Object.assign(p,{x,z,a,b,campusGround:null,deck:goal.deck??null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
   this.g.stream?.spawn(p,goal.lower)
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636

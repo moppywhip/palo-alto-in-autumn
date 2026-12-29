@@ -1,4 +1,4 @@
-import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere} from './stanfordMall/index.js'
+import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere,mallLanding,upperFloor} from './stanfordMall/index.js'
 import {opticsWalls} from './flagshipPlan.js'
 import {garageWalls} from './garagePlan.js'
 import {ramonaGrade} from './ramona520Plan.js'
@@ -323,6 +323,23 @@ export class Grounds{
   }
   s.length=n
  }
+ // A separate collision grid on each upper sales floor keeps stacked
+ // railings, aisles and furniture out of the street navigation graph.
+ above(layer){
+  if(!layer)return this
+  const levels=this.decks??=new Map()
+  if(!levels.has(layer)){
+   const q=Object.create(Grounds.prototype)
+   q.layer=layer
+   q.caps=new Map()
+   q.solids=new Map()
+   q.barriers=[]
+   q.footprints=[]
+   q.seatRows=this.seatRows??=[]
+   levels.set(layer,q)
+  }
+  return levels.get(layer)
+ }
  // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
  wall(x,z,X,Z,r=.06,level=0){
   const dx=X-x,dz=Z-z,inv=1/(dx*dx+dz*dz||1)
@@ -410,6 +427,8 @@ export class Grounds{
   return heights[this.skin(x,z)]
  }
  floor(p){
+  if(p.deck)return mallLanding(p.x,p.z,p.deck)?.y??p.deck.y
+  if(this.layer)return upperFloor(p.x,p.z,this.layer)??0
   if(atStanford(p.x,p.z))return p.campusGround??this.height(p.x,p.z)
   if(p.lift)return p.lift.y
   if(p.terrace)return upperY
@@ -516,7 +535,7 @@ export class Grounds{
  // fixtures and trunks. A door, patio, rail gate or a ledge must still
  // stop the player. The final step goes through normal collision checks.
  deflection(p,ux,uz,speed){
-  if(p.cut||p.below||p.terrace||speed<.32)return 0
+  if(p.cut||p.below||p.terrace||p.deck||speed<.32)return 0
   const horizon=clamp(1.507+speed*.231,1.826,3.675)
   const mid=horizon*.5
   let first=horizon,angle=0
@@ -584,9 +603,10 @@ export class Grounds{
   const [,top,right,bottom]=limits
   x=clamp(x,streetLeft(z),right);z=clamp(z,top,bottom)
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
+  const scope=p.deck?.layer?this.above(p.deck.layer):this
   for(let k=0;k<4;k++){
    let pushed=false
-   for(let a of this.caps.get(hash(x,z))||empty){
+   for(let a of scope.caps.get(hash(x,z))||empty){
     if(a.level===(lower?1:-1))continue
     const u=clamp(((x-a.x)*a.dx+(z-a.z)*a.dz)*a.inv)
     const X=x-(a.x+u*a.dx),Z=z-(a.z+u*a.dz),d=X*X+Z*Z,r=radius+a.r
@@ -600,6 +620,11 @@ export class Grounds{
   }
   if(hypot(x-p.x,z-p.z)>.7)return
   if(this.gatesDown&&holdRail(p,x,z))return
+  if(p.deck||x< -260&&z< -100){
+   const next=mallLanding(x,z,p.deck)
+   if(next===false)return
+   p.deck=next
+  }
   if(this.stream&&(z< -456||p.below||p.bridge)&&!this.stream.move(p,x,z))return
   p.cut=lower&&!p.below?passageAt(x,z):null
   p.x=x;p.z=z

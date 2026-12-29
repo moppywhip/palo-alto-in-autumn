@@ -167,9 +167,9 @@ export class Crowd{
  }
  streetScenes(){
   const r=this.r,g=this.nav
-  const at=(x,z,a,act,k,y=g.floor({x,z}),shirt=0)=>{
-   if(act!==seated&&(g.occupied(x,z,.321)||g.inside(x,z)))return
-   if(this.static.some(t=>abs(t.x-x)<.7&&hypot(t.x-x,t.z-z)<.606))return
+  const at=(x,z,a,act,k,y=g.floor({x,z}),shirt=0,plane=g)=>{
+   if(act!==seated&&(plane.occupied(x,z,.321)||plane.inside(x,z)))return
+   if(this.static.some(t=>abs(t.x-x)<.7&&abs(t.y-y)<1.85&&hypot(t.x-x,t.z-z)<.606))return
    const outfit=this.design(act,k)
    if(shirt)outfit.c=shirt
    const actor={...outfit,x,y,z,a}
@@ -316,9 +316,9 @@ export class Crowd{
    at(spot.x,spot.z,spot.a,seated,k,spot.y)
   })
   this.r=rng(20181215)
-  mallPeople(dine,(p,k,shirt,station)=>{
+  mallPeople(dine,(p,k,shirt,station,layer)=>{
    const action=station?browsing:k===38||k===39?coffee:k===36||k===37?phone:talk
-   const actor=at(p.x,p.z,p.a,action,k,undefined,shirt)
+   const actor=at(p.x,p.z,p.a,action,k,layer?p.y:undefined,shirt,layer?g.above(layer):g)
    if(actor&&station)actor.support={raise:0,foot:0,station:k}
   })
   this.r=r

@@ -80,7 +80,7 @@ export class Parcel{
   this.walks.push([...pos(x,z),...pos(X,Z),w,pitch,'stanford',y])
  }
  seat(q,k,support){this.guests.push([true,q,k,support])}
- stand(q,k,shirt,station=false){this.guests.push([false,q,k,shirt,station])}
+ stand(q,k,shirt,station=false){this.guests.push([false,q,k,shirt,station,this.layer])}
  bench(q,count=2,spacing=.833,top=.465){
   this.nav.push(g=>seatRow(g,q,'Stanford Shopping Center',count,spacing,top))
  }

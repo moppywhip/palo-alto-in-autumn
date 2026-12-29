@@ -207,11 +207,12 @@ export class Follow{
   // up. This also catches thin storefront glass and fence segments.
   // Reserve room at the bottom of the frame when descending a flight.
   // Sweep and fallback must use the same margin on the upper treads.
+  const plane=w.p.deck?.layer?nav.above(w.p.deck.layer):nav
   const clearance=grade=>grade+.246+.457*smooth(.27,1.063,grade-baseY)
   const safe=u=>{
    const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
-   if((!rest||reach*u>.91)&&nav.occupied(x,z,.192,lower))return false
-   if(!p.cut&&y<clearance(nav.height(x,z)))return false
+   if((!rest||reach*u>.91)&&plane.occupied(x,z,.192,lower))return false
+   if(!p.cut&&y<clearance(plane===nav?nav.height(x,z):plane.floor({x,z})))return false
    if(p.below&&nav.stream?.hitsSlab(x,z,y,.235))return false
    for(let car of w.world.life?.nearby||[]){
     if(car.lower!==lower||y>car.y+1.897)continue
@@ -293,7 +294,7 @@ export class Follow{
    const h=ride?.065:clamp(1.79/max(.1,this.speed),.209,.301)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
-   const eye={x:p.x,z:p.z,below:p.below,cut:p.cut}
+   const eye={x:p.x,z:p.z,below:p.below,cut:p.cut,deck:p.deck}
    const tucked=slide*(1-max(this.tuck,tuck))
    const u=w.guiding?this.ux:w.dx,v=w.guiding?this.uz:w.dz
    // The walker steers around posts and tree wells before contact.
@@ -439,7 +440,7 @@ export class Follow{
    data[i+9]=smooth(.267,.682,d)
   }
   const cA=cos(this.yaw),sA=sin(this.yaw)
-  const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace})-this.ground,-.107,.18)
+  const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace,deck:w.p.deck})-this.ground,-.107,.18)
   const head=delta(p.a-this.yaw)
   pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,

@@ -95,14 +95,14 @@ export function passPeople(nav,p,a,b,list,ride=false){
 // let the second constraint erase the first. Starting inside a circle
 // (e.g. after a jump) must still allow the player to step away.
 export function walkClear(nav,p,a,b,list){
- const {x,z,cut,bridge,below}=p,y=nav.floor(p)
+ const {x,z,cut,bridge,below,deck}=p,y=nav.floor(p)
  nav.move(p,a,b)
  for(const q of list){
   if(abs(q.x-p.x)>1||abs(q.z-p.z)>1||abs(q.y-y)>.686)continue
   const before=(x-q.x)**2+(z-q.z)**2
   const after=(p.x-q.x)**2+(p.z-q.z)**2
   if(after+.0000001>=min((.311+q.r)**2,before))continue
-  p.x=x;p.z=z;p.cut=cut;p.bridge=bridge;p.below=below
+  p.x=x;p.z=z;p.cut=cut;p.bridge=bridge;p.below=below;p.deck=deck
   break
  }
 }

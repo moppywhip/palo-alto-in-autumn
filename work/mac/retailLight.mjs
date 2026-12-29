@@ -8,6 +8,7 @@ import {plan as site} from '../src/stanfordMall/index.js'
 import {mallRooms} from '../src/stanfordMall/rooms.js'
 import {anthropologieRoom,L1} from '../src/stanfordMall/ddPlan.js'
 import {anchors,macysRoom} from '../src/stanfordCenter/anchors.js'
+import {nmRoom,heights} from '../src/stanfordCenter/nmPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {fixtureGrid,venues} from './fixtures.mjs'
 import {writeFileSync,existsSync} from 'node:fs'
@@ -34,6 +35,7 @@ function bin(rooms){
   const floors=[shop.grid[6]]
   if(shop===anthropologieRoom)floors.push(L1)
   if(shop===macysRoom)floors.push(shop.grid[6]+atrium.rise)
+  if(shop===nmRoom)floors.push(...heights.slice(1))
   for(let [j,y]of floors.entries()){
    const top=(floors[j+1]??y+7.6)-.081
    out.push({plan:{...box,y},top,width:box.half,depth:box.depth,shop,lights:[],sources:[],fallback:[]})
@@ -55,7 +57,7 @@ export function gather(rooms,{ii,v,c,n,i}){
   if(n[k+3]!==M.GLOW||c[k+1]<123||c[k]<142)continue
   const a=i[j]*5,b=i[j+1]*5,d=i[j+2]*5
   const y=(v[a+1]+v[b+1]+v[d+1])/3
-  if(y<1.712||y>13.511)continue
+  if(y<1.712||y>17.856)continue
   // Horizontal projected area. Only keep the bottom of a luminaire.
   const area=.5*((v[b]-v[a])*(v[d+2]-v[a+2])-(v[b+2]-v[a+2])*(v[d]-v[a]))
   if(area<.000004||area>1.41)continue

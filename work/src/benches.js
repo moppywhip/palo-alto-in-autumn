@@ -12,7 +12,7 @@ export function seatRow(g,f,site,count=2,spacing=.862,top=.465){
   const inset=spacing*(i-(count-1)/2)
   const [x,base,z]=f.p(inset,0,.038)
   // Set the pack down clear of the legs toward the middle of the row.
-  rows.push({site,x,z,base,center,u,v,side:inset<0?-1:1,raise:top-.465})
+  rows.push({site,x,z,base,layer:g.layer,center,u,v,side:inset<0?-1:1,raise:top-.465})
  }
 }
 // At a cafe the approach is parallel to the edge of the table.
@@ -27,10 +27,11 @@ export function diningSeat(g,f,site,side,top=.465){
 const cell=(x,z)=>Math.floor(x/4)*10000+Math.floor(z/4)
 const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)
 export function openSeats(world){
- const g=world.nav,{static:fixed,patrons}=world.life.crowd
+ const {static:fixed,patrons}=world.life.crowd
  const guests=fixed.concat(patrons)
  const places=new Map()
- for(const s of g.seatRows||[]){
+ for(const s of world.nav.seatRows||[]){
+  const g=s.layer?world.nav.above(s.layer):world.nav
   const {x,z,u,v,base}=s
   for(let a of fixed){
    if(a.act!==seated||a.support||abs(a.x-x)>.64||abs(a.z-z)>.64)continue
@@ -67,7 +68,7 @@ export function nearBench(world,p){
  if(p.cut||p.terrace||p.lift||p.below)return null
  const choices=world.benches?.get(cell(p.x,p.z))
  if(!choices)return null
- const g=world.nav
+ const g=p.deck?.layer?world.nav.above(p.deck.layer):world.nav
  let found=null,best=Infinity
  for(const s of choices){
   const dx=p.x-s.x,dz=p.z-s.z

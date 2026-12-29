@@ -11,18 +11,19 @@ const g=w.nav,c=w.life.crowd,p=new Walker(w),f=p.follow
 const all=new Set([...w.benches.values()].flat())
 const sites={},stationary=[...c.static,...c.patrons]
 function standAt(s,d=.93){
+ const deck=s.layer?{layer:s.layer,y:s.base}:null
  if(s.aisle){
-  p.go({x:s.x-s.v*s.side*.631,z:s.z+s.u*s.side*.631,a:s.center+pi,b:-.08})
+  p.go({deck,x:s.x-s.v*s.side*.631,z:s.z+s.u*s.side*.631,a:s.center+pi,b:-.08})
   return
  }
- p.go({x:s.x+s.u*d,z:s.z+s.v*d,a:s.center+pi,b:-.08})
+ p.go({deck,x:s.x+s.u*d,z:s.z+s.v*d,a:s.center+pi,b:-.08})
 }
 let stances=0,guests=0,northernParks=0,backs=0
 assert(all.size>=390)
 assert(c.static.filter(a=>a.support?.bench).length>=49)
 for(const s of g.seatRows){
  if(!all.has(s))continue
- const {x,z,u,v,base,site}=s
+ const {x,z,u,v,base,site}=s,plane=g.above(s.layer)
  sites[site]=(sites[site]||0)+1
  if(!s.aisle&&z< -580)northernParks++
  for(const a of stationary){
@@ -34,9 +35,10 @@ for(const s of g.seatRows){
  const before={...p.p}
  assert.equal(p.bench,s)
  assert(!p.auditorium)
- assert(!g.inside(p.p.x,p.p.z)&&!g.occupied(p.p.x,p.p.z,.281))
+ assert(!plane.inside(p.p.x,p.p.z)&&!plane.occupied(p.p.x,p.p.z,.281))
+ if(s.layer)assert.notEqual(nearBench(w,{...p.p,deck:null}),s,'seat on another floor')
  for(const tag of ['cut','terrace','below','lift'])assert(!nearBench(w,{...p.p,[tag]:true}))
- const back=nearBench(w,{x:x-u*.94,z:z-v*.94})
+ const back=nearBench(w,{x:x-u*.94,z:z-v*.94,deck:before.deck})
  assert.notEqual(back,s)
  if(!back)backs++
  else{
@@ -73,8 +75,8 @@ for(const s of g.seatRows){
  assert.equal(c.used,2*Stride)
  const bag=transform(c.joints,15,[-.18,.949,0])
  assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-(s.aisle?.467:.383))<.001)
- if(s.aisle)assert(!g.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))
- const floor=(X,Z)=>g.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
+ if(s.aisle)assert(!plane.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))
+ const floor=(X,Z)=>plane.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
  assert(abs(bag[1]-floor(bag[0],bag[2]))<.008)
  for(const j of [0,1]){
   let d=j*2-1,a=6*j,z=.194*d
@@ -110,6 +112,7 @@ for(const s of g.seatRows){
 assert(sites['Taro San Japanese Noodle Bar']>=12,'tables inside and on Clarion Court')
 assert(sites['Hummus Mediterranean Kitchen']>=14,'olive banquettes and patio')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
+assert(sites['NM Café']>=11,'third floor café')
 assert(sites['The Melt']>=17,'pergola and dining chairs')
 assert(sites['Sushi Roku']>=23,'free aisle seats at both patios and inside')
 assert(sites.University>=33&&sites['Lytton Plaza']>=4&&sites.Varsity===8)

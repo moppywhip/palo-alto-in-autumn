@@ -8,6 +8,7 @@ import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
+import {descend} from './stanfordMall/descent.js'
 import {plan as center} from './stanfordMall/index.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {crossCampus} from './stanfordWalk.js'
@@ -352,9 +353,9 @@ export class Paths{
  // City cells are 75 cm across. A narrow indoor aisle may have ample
  // clearance for the walker yet be wiped out by that raster. Flood from
  // the exit at 12.5 cm spacing, preferring open space around the tables.
- fromStore(start,room=0,grid=rooms[room].grid){
+ fromStore(start,room=0,grid=rooms[room].grid,step=roomStep){
   const [X,Z,W,H,exit]=grid
-  const step=roomStep,size=W*H
+  const size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
   this.exits??=[]
   if(!this.exits[room]){
@@ -407,6 +408,13 @@ export class Paths{
   return result
  }
  build(position,to,scenic=false){
+  if(position.deck){
+   const line=descend(this,center,position)
+   if(!line)return null
+   const [x,z]=line.at(-1),ground=this.build({x,z},to,scenic)
+   if(!ground)return null
+   return new Trail([...line,...ground.line.slice(1)],to)
+  }
   if(position.terrace){
    // Each end of the lift has its own occupancy. Keep a single line
    // and destination for the map and walk both legs without skipping
