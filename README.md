@@ -150,7 +150,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
 | `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
-| `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop |
+| `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop. Use `build/cameraWalks 60 --visits` to cover all searchable addresses or `build/cameraWalks 120 --visits University` to filter by address. |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |

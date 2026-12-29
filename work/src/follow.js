@@ -20,7 +20,7 @@ export class Follow{
  reset(){
   const p=this.w.p
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
-  this.lastRide=false
+  this.trackEye=false
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
   this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
@@ -75,8 +75,8 @@ export class Follow{
   // Critically damped approach for predicted contacts. The final clamp
   // gives the current geometry priority over every smoothing term.
   if(desired<this.arm){
-   const walkRate=this.w.seat?21:mix(21,13,smooth(.49,2.4,this.arm-desired))
-   const rate=this.w.bike?mix(27,17,smooth(.6,6.53,this.speed)):walkRate
+   const walkRate=this.w.seat?21:mix(24,16,smooth(.39,2.1,this.arm-desired))
+   const rate=this.w.bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
    const u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
@@ -95,7 +95,7 @@ export class Follow{
    this.speed=this.motion=0
   }
   if(!enabled){
-   this.lastRide=false
+   this.trackEye=false
    this.active=false;this.fresh=true;this.previous=null;this.visibility=0
    const {x,y,z,a,b,fov}=p
    Object.assign(cam,{x,y,z,a,b,fov});return cam
@@ -262,12 +262,19 @@ export class Follow{
     }
    }
   }
-  if(solid>=0&&!rest&&!p.terrace&&(this.speed>.15||abs(this.omega)>.04)&&limit>.5){
+  // Pushing against a wall can still move the shoulder sideways by a
+  // few millimetres per tick. Include the input when the measured speed
+  // approaches zero. A tiny drift can change which side of a post we see.
+  const moving=this.speed>.004||abs(this.omega)>.008||abs(w.dx)+abs(w.dz)>.004
+  if(solid>=0&&!rest&&!p.terrace&&moving&&limit>.205){
    // Near a post, shorten the interval and follow the shoulder as it
    // tucks in. Jumping straight to the final offset can miss the last
    // instant of contact while the camera is still moving out of the way.
    const close=!ride&&(this.tuck>0||tuck>0||this.arm<reach-.08||this.held>0)
-   const steps=ride?5:close?7:3
+   // The fastest rides travel over three metres while the lens
+   // retracts. Look one sample farther down the route at that speed.
+   const fast=ride?smooth(5.8,8.07,this.speed):0
+   const steps=ride?(fast>0?6:5):close?7:3
    const h=ride?.065:clamp(1.79/max(.1,this.speed),.209,.301)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
@@ -284,8 +291,8 @@ export class Follow{
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
     const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
     if(hit>=0&&hit<.982){
-     const gap=ride?max(.05,hit*reach-this.speed*.099):max(.285,hit*reach-.041)
-     const contact=mix(gap,reach,smooth(ride?.216:.246,.369,i*h))
+     const gap=ride?max(.008,hit*reach-this.speed*.112):max(.039,hit*reach-.072)
+     const contact=mix(gap,reach,smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h))
      desired=min(desired,contact)
     }
     if(hit>=0&&!packed&&desired>1.72){
@@ -313,7 +320,7 @@ export class Follow{
   // lose all clearance at once. Reel it in with the shoulder segment.
   if(ride&&!rest)y=mix(anchor,y,smooth(.073,.87,this.arm))
   let safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
-  if(ride&&solid>=0&&safeFraction>=0&&safeFraction<.99){
+  if(!rest&&solid>=0&&safeFraction>=0&&safeFraction<.9999){
    for(let i of [.75,.5,.25,0]){
     const h=mix(anchor+dy*f,y,i)
     if(globalThis.cameraLimit(p.x,anchor,p.z,dx*f,h-anchor,dz*f)>.9999){
@@ -324,45 +331,48 @@ export class Follow{
   const u=safeFraction<0?1:safeFraction
   cam.x=p.x+dx*f*u;cam.z=p.z+dz*f*u
   cam.y=mix(anchor,y,u)
-  if(ride&&solid>=0&&!rest&&!p.terrace&&this.lastRide){
-   // The bike can pass a post between forecasts. Keep the old eye for
-   // one short arc, but only if the line from the new shoulder is clear.
-   // Check alternate heights as a roof or parked car grazes that line.
-   const vx=this.rideX-cam.x,vy=this.rideY-cam.y,vz=this.rideZ-cam.z
+  if(solid>=0&&!rest&&!p.terrace&&this.trackEye){
+   // A sight line can meet a new obstacle in a single frame. Reproject
+   // the previous lens from the new pivot. Only keep an intermediate eye
+   // if the entire near-plane sweep remains open. This also protects the
+   // return from a raised eye to the usual over-shoulder position.
+   const vx=this.eyeX-cam.x,vy=this.eyeY-cam.y,vz=this.eyeZ-cam.z
    const l=hypot(vx,vy,vz)
-   const budget=max(.071,dt*(18.5+.55*this.speed+1.42*abs(this.omega)))
+   const budget=max(.058,dt*((ride?16.61+.248*this.speed:12.77)+.55*this.speed+1.42*abs(this.omega)))
    if(l>budget){
-    const t=1-budget/l,x=cam.x+vx*t,y=cam.y+vy*t,z=cam.z+vz*t
-    let found=false
-    for(let off of [0,.063,-.063,.142,-.142,.228,-.228]){
-     if(globalThis.cameraLimit(p.x,anchor,p.z,x-p.x,y+off-anchor,z-p.z)>=.9999){
-      cam.x=x;cam.y=y+off;cam.z=z;found=true;break
-     }
+    const sx=this.eyeX-p.x,sy=this.eyeY-anchor,sz=this.eyeZ-p.z
+    const sweep=(x,y,z)=>{
+     if(y+anchor<floorLimit||y+anchor>high+.08||globalThis.cameraLimit(p.x,anchor,p.z,x,y,z)<.9999)return false
+     cam.x=p.x+x;cam.y=anchor+y;cam.z=p.z+z
+     return true
     }
-    if(!found){
-     // A doorway can divide the two angles. Pull toward the pivot on
-     // the previous line until there is room to finish turning.
-     const dx=this.rideX-p.x,dy=this.rideY-anchor,dz=this.rideZ-p.z
-     const previous=hypot(dx,dy,dz),k=1-budget/max(.0001,previous)
-     if(k>0&&previous>this.arm+budget&&globalThis.cameraLimit(p.x,anchor,p.z,dx*k,dy*k,dz*k)>=.9999){
-      cam.x=p.x+dx*k;cam.y=anchor+dy*k;cam.z=p.z+dz*k
+    // Short lateral or vertical slides let the lens stay on the same
+    // side of a post as the player changes direction. Keep the previous
+    // view vector as a final option while drawing in around the corner.
+    const t=budget/l,x=sx-vx*t,y=sy-vy*t,z=sz-vz*t
+    if(!sweep(x,y,z)){
+     const previous=hypot(sx,sy,sz),k=1-budget/max(.0001,previous)
+     let found=false
+     for(let off of [.04,-.04,.094,-.094,.158,-.158]){
+      if(sweep(x-sa*off,y,z+ca*off)||sweep(x,y+off,z)){found=true;break}
      }
+     if(!found&&k>0&&previous>this.arm+budget)sweep(sx*k,sy*k,sz*k)
     }
    }
   }
-  this.lastRide=!rest&&solid>=0
-  this.rideX=cam.x;this.rideY=cam.y;this.rideZ=cam.z
+  this.trackEye=!rest&&solid>=0
+  this.eyeX=cam.x;this.eyeY=cam.y;this.eyeZ=cam.z
   // At the ground and ceiling stops keep following pitch instead of
   // clipping through the pavement or a low roof.
   const actual=atan2(-dy,max(.018,-dir))
-  // A deflected viewpoint can still be several feet from the rider
-  // even though the direct sweep has stopped at a post.
-  const distance=ride&&!rest?hypot(cam.x-p.x,cam.y-anchor,cam.z-p.z):this.arm*u
+  // Fade the avatar according to where the eye actually ended up.
+  const distance=!rest?hypot(cam.x-p.x,cam.y-anchor,cam.z-p.z):this.arm*u
   this.visibility=smooth(ride?.837:.66,ride?1.413:1.127,distance)
   cam.a=heading
-  const tilt=actual+(elevated?-.046:.065)+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,this.arm))
-  cam.b=clamp(mix(p.b,tilt,table?smooth(.485,1.282,this.arm):free),-1.43,1.43)
-  cam.fov=fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,this.arm))
+  const lensArm=rest?this.arm:distance
+  const tilt=actual+(elevated?-.046:.065)+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,lensArm))
+  cam.b=clamp(mix(p.b,tilt,table?smooth(.485,1.282,this.arm):rest?free:smooth(.424,2.112,lensArm)),-1.43,1.43)
+  cam.fov=fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,lensArm))
   this.key=ride?65:64
   return cam
  }

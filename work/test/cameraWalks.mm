@@ -54,15 +54,28 @@ int main(int argc,char **argv){
     last=eye;
    }}
   }};
+  // Default to the map stops. For the storefront edition of the same
+  // test use e.g. 60 --visits or 120 --visits University. Map positions
+  // and the folder order can change as new locations are added.
+  const bool visits=argc>2&&strcmp(argv[2],"--visits")==0;
+  if(argc>2&&!visits)return 2;
+  NSString *street=argc>3?[NSString stringWithUTF8String:argv[3]]:nil;
   int ramona=-1;
-  for(int i=0;i<city.places.count;i++){
-   if([city.places[i][@"id"] isEqual:@"ramona"])ramona=i;
+  const int first=visits?(int)city.places.count:0;
+  const int end=visits?(int)city.targets.count:(int)city.places.count;
+  for(int i=first;i<end;i++){
+   if(visits){
+    NSDictionary *p=city.targets[i];
+    if(street&&![p[@"street"] localizedCaseInsensitiveContainsString:street])continue;
+    printf("Checking %d %s\n",i,[p[@"name"] UTF8String]);fflush(stdout);
+   }else if([city.places[i][@"id"] isEqual:@"ramona"])ramona=i;
    for(int k=0;k<8;k++)travel(i,k,rate,6);
   }
   printf("%d walks and rides, %d frames, %.1f m at %d fps, %.3f ms/tick in %.2f s\n",tests,tests*frames,distance,rate,1e3*tick/(tests*frames),seconds()-start);
   printf("Over 0.5 m %d, over 1 m %d, peak step %.4f m, crossings %d\n",large,jumps,peak,clips);
   printf("Bicycle peak %.4f m, over 0.5 m %d\n",bikePeak,bikeJumps);
-  if(clips||(rate>=60&&rate<=144&&large))return 1;
+  if(!tests||clips||(rate>=60&&rate<=144&&large))return 1;
+  if(visits)return 0;
   // Turning into the Ramona passage grazes a post at different points
   // in the shoulder movement depending on the display's refresh rate.
   if(ramona<0)return 1;
