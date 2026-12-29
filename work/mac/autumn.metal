@@ -2286,6 +2286,21 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
 }
 #include "Skylight.metal"
 #include "Specular.metal"
+// Footfall.hh writes pavement and lamps in the first half of the
+// texture. In the second half evaluate height *before* interpolation.
+// Filtering height with empty texels creates dark rings around shoes.
+inline float levelContact(texture2d<half> field,uint2 cell,float h){
+ float4 p=float4(field.read(cell));
+ float2 layer=1.f-smoothstep(.114f,.33f,abs((p.yw*255.f-128.f)*.125f-h));
+ return dot(p.xz,layer);
+}
+inline float shoeContact(texture2d<half> field,float2 q,float h){
+ float2 st=clamp(q*768.f-.5f,0.f,766.998f);
+ uint2 cell=uint2(st)+uint2(0,768);
+ float2 f=fract(st);
+ return mix(mix(levelContact(field,cell,h),levelContact(field,cell+uint2(1,0),h),f.x),
+            mix(levelContact(field,cell+uint2(0,1),h),levelContact(field,cell+1u,h),f.x),f.y);
+}
 kernel void illuminate(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
@@ -2342,11 +2357,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   if(((m>=130&&m<=138)||m==174||m==175)&&d2<1.423f&&f.film.w>1.5f)
    contactTerm*=.179f+.821f*contactTerm;
   float3 carLight=0;
-  if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){
+  if(n.y>.75f&&d2<28.f&&(m<50||m==79||(m>=84&&m<=86)||(m>=92&&m<=97)||m==144||m==164||m==166||m==169||m==173||m==176)){
    float2 q=(p.xz*16.f-floor(f.walker.xz*16.f))/768.f+.5f;
    float fade=1-smoothstep(.44f,.5f,max(abs(q.x-.5f),abs(q.y-.5f)));
-   float4 street=float4(footprints.sample(linearClamp,q));
-   contactTerm*=1-street.r*fade;
+   float4 street=float4(footprints.sample(linearClamp,float2(q.x,min(q.y*.5f,.49966f))));
+   float shade=street.r*(1.f-smoothstep(.482f,.663f,abs(p.y)));
+   if(fade>0.f&&abs(p.y)>.159f)shade+=shoeContact(footprints,q,p.y-floor(f.walker.y));
+   contactTerm*=1.f-saturate(shade)*fade;
    if(m==2||m==3||m==46||m==38||m==0){
     float layer=1.f-smoothstep(.196f,1.12f,abs(p.y-(street.a*255.f-220.f)*.05f));
     float3 bulbs=float3(.872f,.933f,1.f)*street.g*(1.481f*f.mood.x+.087f*f.mood.y)

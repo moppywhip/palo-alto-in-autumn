@@ -8,9 +8,20 @@ struct Footfall {
  struct Pixel {uint8_t contact,head,tail,layer;};
  vector<Pixel> coverage;
  int ox,oz;
+ float baseY=0;
+ uint8_t level=0;
+ // Reserve the ordinary pavement band for the common street case. For
+ // stairs, bridges, galleries and underpasses record height in 12.5 cm
+ // bins relative to the camera. A second pair can occupy the same x,z.
+ bool elevation(float y){
+  if(fabsf(y)<.49f){level=0;return true;}
+  int h=int(roundf((y-baseY)*8.f))+128;
+  if(h<1||h>255)return false;
+  level=uint8_t(h);return true;
+ }
  void setup(GPU d){
-  coverage.resize(size*size);
-  for(auto& tex:fields)tex=texture(d,@"Ground contact",size,size,MTLPixelFormatRGBA8Unorm,MTLTextureUsageShaderRead,MTLStorageModeShared);
+  coverage.resize(2*size*size);
+  for(auto& tex:fields)tex=texture(d,@"Ground contact",size,2*size,MTLPixelFormatRGBA8Unorm,MTLTextureUsageShaderRead,MTLStorageModeShared);
  }
  void stamp(float x,float z,float u,float v,float w,float h,float weight,int lamp=0,uint8_t layer=0){
   if(weight<=.001f)return;
@@ -21,6 +32,26 @@ struct Footfall {
   for(int j=z0;j<z1;j++)for(int i=x0;i<x1;i++){
    float a=((i-x)*u+(j-z)*v)/w,b=((j-z)*u-(i-x)*v)/h;
    float f=std::max(0.f,1-a*a-b*b);
+   if(!lamp&&level){
+    if(f<=0.f)continue;
+    auto& p=coverage[(j+size)*size+i];
+    // The second half of the texture holds contact/height twice.
+    // Merge the heel and broad body shadows at the same elevation.
+    bool first=!p.head||abs(int(p.head)-level)<=3;
+    if(!first&&p.layer&&abs(int(p.layer)-level)>3){
+     int d=abs(int(level)-128),a=abs(int(p.head)-128),b=abs(int(p.layer)-128);
+     if(d>=std::max(a,b))continue;
+     first=a>b;
+     (first?p.contact:p.tail)=0;
+    }
+    auto& value=first?p.contact:p.tail;
+    uint8_t delta=uint8_t(weight*f*f*(255-value));
+    if(delta){
+     (first?p.head:p.layer)=level;
+     value+=delta;
+    }
+    continue;
+   }
    auto& pixel=coverage[j*size+i];
    if(lamp&&f>0.f)pixel.layer=layer;
    auto& p=lamp==1?pixel.head:lamp==2?pixel.tail:pixel.contact;
@@ -28,6 +59,7 @@ struct Footfall {
   }
  }
  void place(const Actor& a,const float* palette){
+  if(!elevation(a.y))return;
   float x=a.x,z=a.z,u=cosf(a.angle),v=sinf(a.angle);
   const auto s=a.scale;
   if(a.key==65||(a.key>=40&&a.key<=43)){
@@ -69,7 +101,7 @@ struct Footfall {
  void vehicle(const City& city,const Actor& a){
   if(a.key<0||a.key>=city.fleet.size()||fabsf(a.x-city.p.x)>27||fabsf(a.z-city.p.z)>27||fabsf(a.y-city.p.y)>6.5f)return;
   const auto& b=city.fleet[a.key];
-  if(!b.length)return;
+  if(!b.length||!elevation(a.y))return;
   float u=cosf(a.angle),v=sinf(a.angle);
   stamp(a.x,a.z,u,v,b.length*.698f,b.track+1.045f,.812f);
   if(a.data[5]>0.f){
@@ -101,6 +133,7 @@ struct Footfall {
   }
  }
  void update(const City& city,int slot){
+  baseY=floorf(city.p.y);
   ox=floorf(city.p.x*scale)-size/2;oz=floorf(city.p.z*scale)-size/2;
   std::fill(coverage.begin(),coverage.end(),Pixel{});
   for(const auto& a:city.parked)vehicle(city,a);
@@ -109,6 +142,6 @@ struct Footfall {
    if(a.kind==5&&fabsf(a.x-city.p.x)<24&&fabsf(a.z-city.p.z)<24)
     place(a,city.joints.data()+int(a.data[3])*4);
   }
-  [fields[slot] replaceRegion:MTLRegionMake2D(0,0,size,size) mipmapLevel:0 withBytes:coverage.data() bytesPerRow:size*sizeof(Pixel)];
+  [fields[slot] replaceRegion:MTLRegionMake2D(0,0,size,2*size) mipmapLevel:0 withBytes:coverage.data() bytesPerRow:size*sizeof(Pixel)];
  }
 };
