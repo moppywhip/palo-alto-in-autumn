@@ -111,3 +111,11 @@ The [January view of 1115](https://www.mapillary.com/app/?pKey=631090475976268&f
 | 1115 | 3,916 | 33 mm | 126 mm | 2,037 mm |
 
 These are fitting residuals against the same 3DEP samples used to shape each roof. The comparison takes the highest surface over each return in the combined outlines. Lower structures, wall returns and partial overlaps can differ by metres. Window depths, porches, landscaping and rear elevations are visual approximations. The scene ships the authored geometry without any of the street photographs.
+
+## The two porches south of 1111 Emerson
+
+The [1118 inventory photographs](https://www.pastheritage.org/inv/invE/Emerson1118.html) show the very shallow pediment, round front columns, narrow glazed sidelights, four lower windows, dark belt course, and the open deck above the extension. The workshop at the far end of the drive has two intersecting gables. It is missing from the outline set, but 918 classified roof returns put the median height difference for those slopes at 0.023 m.
+
+The [street photograph of 1121](https://www.pastheritage.org/Images/HousesByStreet/Emerson/Emerson1121_5731.jpg) shows the porch between two banks of sash. A white cap sits above a short shingled skirt. The low walls, square posts, stepped brick planters and freestanding lamp belong to this entrance. The narrow covered strip along the south elevation reads as an open drive to the garage in the [2025 county aerial](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) and roof sections.
+
+Median absolute differences from the 3DEP roof returns within the combined outlines are 0.035 m at 1118 and 0.022 m at 1121. At the 80th percentile they are 0.083 and 0.055 m. These are residuals on the fitting samples. Mixed returns at overlapping eaves and the front porch make local errors much larger. The photographs predate the aerial. Paint, planting, trunk positions under overlapping crowns, the workshop doors and less visible windows and garden walls are estimates. The geometry is for street views. The houses and garages are closed.

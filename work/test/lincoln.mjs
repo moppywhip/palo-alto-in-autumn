@@ -62,6 +62,17 @@ for(let z of [792.119,792.427,792.74])open(-7.897,z,-11.792,z)
 for(let z of [800.377,800.712,801.025])open(-7.926,z,-29.998,z)
 for(let x of [-42.857,-43.221,-43.6])open(x,773.537,x,802.261)
 for(let p of [[-12.919,778.922],[-14.851,780.197],[-14.972,792.821],[-13.184,792.795],[-35.779,800.26],[-39.117,785.5]])assert(g.inside(...p),'Missing porch or garage at '+p)
+// Both faces of Emerson south of the Laumeister house. One approach
+// passes under a side roof, the other continues past the side entrance.
+for(let x of [-7.59,-7.87,-8.17,7.61,7.91,8.2])open(x,868.01,x,904.013)
+for(let z of [885.922,886.217,886.551])open(-7.935,z,-13.487,z)
+for(let z of [875.877,876.532,877.25])open(-7.852,z,-28.106,z)
+for(let z of [893.269,893.624,893.889])open(7.942,z,15.285,z)
+for(let z of [900.838,901.207,901.605])open(7.874,z,31.348,z)
+for(let [x,z]of [[-14.603,886.246],[-17.719,894.077],[-29.181,876.676],
+ [-35.197,881.508],[16.298,893.683],[18.109,891.102],[34.703,891.661],[32.388,901.213]])
+ assert(g.inside(x,z),'Missing steps, wing or outbuilding at '+[x,z])
+for(let x of [20.676,25.346,29.58])assert(g.occupied(x,902.307,.126))
 let upperSashes=0
 
 for(let x of [7.783,7.993,8.217])open(x,867.74,x,888.838)
