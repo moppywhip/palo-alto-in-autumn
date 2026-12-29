@@ -10,10 +10,10 @@ import {slat,streetItem} from './walk.js'
 import {crossing} from './parking.js'
 
 const tone=0xd3c9ba,khaki=0xb7ab96,brick=0xad836b,iron=0x323739
-const westEdge=-52.186
+const westEdge=-52.177
 const strip=10.012
 const edges=[
- [westEdge,120.626],[-7.136,120.915],[-7.164,115.283],[-3.785,112.012],[-1.441,100.023],
+ [westEdge,120.66],[-7.136,120.66],[-7.164,115.283],[-3.785,112.012],[-1.441,100.023],
  [-3.221,80.119],[-4.107,71.983],[-3.551,65.21],[3.631,35.76],[4.328,30.279],
  [9.007,27.267],[11.094,27.298],[10.497,25.211],[10.008,24.67],[strip,10.062],
  [strip,6.417],[strip,-5.239],[strip,-8.272],[strip,-14.618],[westEdge,-14.618]

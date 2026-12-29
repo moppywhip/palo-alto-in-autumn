@@ -1,10 +1,24 @@
 import {fitCenter} from '../stanfordCenter/index.js'
+import {barrys} from './barrys.js'
+import {juice} from './juice.js'
+import {sweet} from './sweet.js'
+import {charms} from './charms.js'
+import {shirt} from './shirt.js'
+import {studios} from './studios.js'
+import {arches} from './arches.js'
+import {goFish} from './wrapps.js'
+import {ladyEllen} from './ladyEllen.js'
 import {varley} from './varley.js'
 import {skims} from './skims.js'
 import {aaChange} from './aaChange.js'
 import {denim} from './denim.js'
 import {tommy} from './tommy.js'
 import {tenderGreens} from './greens.js'
+import {jcrew} from './jcrew.js'
+import {electioneer} from './electioneer.js'
+import {ladyShell} from './ladyShell.js'
+import {ccShell} from './ccShell.js'
+import {victoria} from './victoria.js'
 import {aaShell} from './aaShell.js'
 import {aritzia} from './aritzia.js'
 import {pearWalk} from './pearWalk.js'
@@ -71,6 +85,20 @@ skims(plan)
 denim(plan)
 tommy(plan)
 tenderGreens(plan)
+ccShell(plan)
+victoria(plan)
+jcrew(plan)
+electioneer(plan)
+ladyShell(plan)
+barrys(plan)
+juice(plan)
+sweet(plan)
+charms(plan)
+shirt(plan)
+studios(plan)
+arches(plan)
+goFish(plan)
+ladyEllen(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())
