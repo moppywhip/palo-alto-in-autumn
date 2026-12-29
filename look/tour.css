@@ -121,13 +121,20 @@ nav img{width:clamp(68px,4.85vw,109px)}
 @media(max-width:2520px){footer>small{display:none}}
 #seats{gap:8px;font-size:15px;font-weight:560;padding-inline:18px}
 #seats svg{width:18px}
-#tables{color:#372315;background:var(--paper);border:0;border-radius:23px;width:min(92vw,720px);margin:auto;max-height:91dvh;overscroll-behavior:contain;padding:clamp(22px,4vw,36px);box-shadow:0 10px 64px #23120755}
+#tables{color:#372315;background:var(--paper);border:0;border-radius:23px;width:min(94vw,1020px);margin:auto;max-height:91dvh;overscroll-behavior:contain;padding:clamp(22px,4vw,36px);box-shadow:0 10px 64px #23120755}
 #tables::backdrop{background:#1b100bbb;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 #tables :focus-visible{outline-color:#944010}
 #tables .kicker{font-size:11px;font-weight:740;letter-spacing:.16em;color:#994112;text-transform:uppercase}
 #tables h2{font:500 clamp(32px,5vw,44px)/1.2 Fraunces,Georgia,serif;letter-spacing:-.05em;margin:6px 0 20px}
 #dismiss{position:absolute;right:20px;top:20px;background:none;min-width:37px;height:37px;border-color:#64371952}
-#tables .plates{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#tables .plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+@media(min-width:716px) and (max-width:940px){
+ #tables{padding:24px}
+ #tables .plates{gap:16px}
+ #tables .plates a{gap:8px}
+ #tables .plates img{width:30%}
+ #tables .plates span{font-size:14px}
+}
 #tables h3{font:500 22px/1.2 Fraunces,Georgia,serif;letter-spacing:-.04em;padding-bottom:10px;border-bottom:1px solid #7a370636;margin:0 0 7px}
 .plates a{justify-content:flex-start;border-radius:12px;gap:14px;padding:8px;margin-inline:-8px;line-height:1.25}
 .plates a:hover,#dismiss:hover{background-color:#bc58151a}
