@@ -141,7 +141,7 @@ export function burger(root,l){
 }
 
 
-function berry(f,R,l){
+export function berry(f,R,l){
  const r=R.b(6.2,9.34)
  const crop=R.pick([0x373351,0x312e43,0x475174,0x3b425f,0x34354d,0x292738])
  const q=f.sub(0,0,R()*TAU,r*.83)
@@ -156,7 +156,7 @@ function berry(f,R,l){
   q.ball(x*r*cos(a),r*(sqrt(1-x*x)+.16*x*cos(a)-.05),x*r*sin(a),.491,0xf3ebe3,china,.364,.423,4)
  }
 }
-function strawberry(f,R,l){
+export function strawberry(f,R,l){
  const w=R.b(12.16,17.292),d=R.b(17.87,22.29),angle=R.b(-.15,.179)
  const p=(a,r)=>[r*w*cos(a)*(1-.379*sin(a)),r*d*sin(a)]
  const profile=[[.03,0],[.82,.01],[.984,1.8],[1,3.21],[.981,5.55],[.877,6.44],[.797,6.639],[.518,6.86],[.283,6.92],[.037,7.054]]

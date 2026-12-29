@@ -9,6 +9,7 @@ const black=0x211e1d,slate=0x555558,wood=0xd7ac77,rim=0xbab29f,on=0x9bff9a
 const A=.252,B=.192,G=.138,reach=.537,service=-1.328
 export const coffeeX=-35.76,coffeeZ=11.445,coffeeFloor=.162
 const X=coffeeX+1.731,Z=coffeeZ+12.813,Y=coffeeFloor+1.023,rail=.053,depth=1.704
+export const spout170=[X+A+B+G,Y+.17,Z]
 const stations=[1.171,.487,-.192,-1.094]
 export const marker=12288,cartJoints=11
 const clampAngle=x=>Math.acos(clamp(x,-1,1))
@@ -231,4 +232,3 @@ export function machine(q,l){
  }
  arm(f,l)
 }
-

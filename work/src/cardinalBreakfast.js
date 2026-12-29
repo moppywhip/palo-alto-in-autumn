@@ -1,83 +1,181 @@
 // Crêpes, coffee and table settings at Bistro Maxine. The folds lift
 // off the blue plate and retain a thin irregular rim at the outside.
-import {M,pi,TAU,sin,cos,rng} from './palette.js'
-import {lathe} from './tableware.js'
-import {rocks} from './stemware.js'
-const white=0xfff7e1,blue=0x284386,tan=0x954721,silver=0xbcb8aa,syrup=0x63260f,plum=0x62172a
+import {steaming} from './kettle.js'
+import {budVase} from './budVase.js'
+import {M,pi,TAU,sin,cos,rng,tint,blend,smooth,sqrt} from './palette.js'
+import {berry,strawberry} from './localKitchen.js'
+import {lathe,surface,toast,sugared,atTable,cutlery} from './tableware.js'
+import {glassWall} from './stemware.js'
+import {tumbler} from './waterGlass.js'
+const white=0xfff7e1,blue=0x1a2874,tan=0x923b23,silver=0xbcb8aa,syrup=0x63260f
 function china(q,l,r,c){
- lathe(q,[[r*.045,.003],[r*.52,.002],[r*.86,.012],[r*.992,.023],[r,.027],[r*.975,.027],[r*.83,.019],[r*.54,.013],[r*.03,.013]],c,M.GLAZE,l===2?28:13)
- for(let i of [0,1])q.pole(0,0,.022+i*.003,.0018,r*(.879+i*.038),i?c:0x8d8a90,M.GLAZE,r*(.886+i*.038),l===2?25:13,false)
+ const w=r*.014
+ const rim=[[.019,.0019],[.303,0],[.408,.002],[.474,.009],[.896,.019],
+  [.976,.021],[1,.024,white],[.981,.026,white],[.961,.026,c],[.907,.024],[.84,.021]]
+ if(l===2)for(let j=0;j<6;j++){
+  const u=.818-.053*j,h=.012+.01*(u-.45)/.42
+  rim.push([u,h-w*.49],[u-.024,h+w*.13])
+ }
+ rim.push([.452,.012],[.334,.012],[.022,.012])
+ lathe(q,rim.map(([s,h,t])=>[s*r,h,t]),c,M.GLAZE,l===2?34:13)
+}
+function spoon(f){
+ const q=f.sub(0,0,.086)
+ for(let i=0;i<2;i++){
+  surface(q,6,9,(s,t)=>{
+   let x=s*2-1,w=.013*sqrt(.022+sin(pi*t))
+   let y=.0052*((1-(1-x*x)*sin(pi*t))-.21)+i*.00091
+   return [x*w,y,.036*t,silver]
+  },M.CHROME,false,i===0)
+ }
+ surface(q,5,7,(s,t)=>{
+  const a=TAU*s,b=.0036+.0032*smooth(.46,.99,t)
+  return [cos(a)*b,.00134*sin(a)+.004+.012*t-.0032*sin(pi*t),.032+.111*t,silver]
+ },M.CHROME)
 }
 function cappuccino(f,l,k){
  const c=k%3===0?tan:blue
- china(f,l,.084,c)
- const q=f.sub(0,0,k%2?-.428:.48,.012)
- lathe(q,[[.019,0],[.026,.003],[.029,.016],[.043,.038],[.05,.072],[.05,.081],[.047,.083,white],[.046,.076,white],[.041,.056,white]],c,M.GLAZE,l===2?21:11)
- q.ring(.051,.05,0,.018,.021,.007,c,M.GLAZE,11,-pi*.61,pi*.67)
- q.pole(0,0,.074,.002,.046,0xa95d2d,M.GLAZE,.046,20)
- if(l===2){
-  for(let j=0;j<5;j++){
-   q.ball(.004*sin(j),.076,-.023+j*.01,.013+.008*sin(j*.851),0xf6deb5,M.GLAZE,.001,.009,8)
+ china(f,l,.081,c)
+ const q=f.sub(0,0,(k%2?-.428:.48)+k*.049,.012)
+ lathe(q,[[.006,0],[.024,0],[.027,.006],[.029,.016],[.036,.024],[.042,.038],
+  [.048,.056],[.049,.069],[.0481,.072],[.046,.0723,white],[.0448,.071,white],[.042,.043,white]],c,M.GLAZE,l===2?32:12)
+ q.ring(.053,.038,0,.018,.021,.006,c,M.GLAZE,l===2?19:10,-pi*.61,pi*.67)
+ const coffee=k%4===1?0x583017:0xb57337
+ q.pole(0,0,.064,.002,.0454,coffee,M.GLAZE,.0454,l===2?30:12)
+ if(l!==2)return
+ steaming(q,0,.069,0,k%4===1?.784:.937)
+ const R=rng(77+k),hot=k===7||k===10
+ const h=(x,z)=>{
+  const r=Math.hypot(x,z),swirl=sin(148*r+.92*sin(71*x))
+  return .068+(.0071+.00147*swirl+.0026*cos(105*z-63*x))*(1-smooth(.014,.042,r))
+ }
+ surface(q,28,10,(u,t)=>{
+  const a=u*TAU,r=.00027+t*(.043+.00127*sin(5*a+k))
+  const x=r*cos(a),z=r*sin(a),rise=h(x,z)
+  const edge=smooth(k%4===1?.21:.672,.97,t+.048*sin(a*5)+.027*sin(a*8))
+  return [x,rise,z,blend(0xfff5dc,coffee,edge)]
+ },M.MATTE)
+ for(let j=0;j<87;j++){
+  const a=R.b(0,TAU),r=j<53?R.b(.038,.044):R.b(.007,.028)
+  const x=r*cos(a),z=r*sin(a),u=R.b(.00024,.00128)
+  q.ball(x,h(x,z)+.00021,z,u,r>.031?0xe8b77f:hot||k%2?0x865329:0xf4e2cb,M.MATTE,u*.391,u,4)
+ }
+ if(hot){
+  for(let i=-3;i<=3;i++){
+   const x=.0094*i,b=sqrt(.00142-x*x)
+   const p=t=>{
+    const z=t*b,u=x+.00181*sin(z*278+i)
+    return [u,h(u,z)+.00126,z]
+   }
+   for(let j=-6;j<6;j++)q.pipe(p(j/6),p((j+1)/6),.00149,syrup,M.GLAZE,.00158,4)
   }
-  q.pipe([-.047,.02,.044],[-.063,.025,-.073],.003,silver,M.CHROME,.003,5)
-  q.ball(-.047,.02,.043,.012,silver,M.CHROME,.004,.021,6)
+ }
+ spoon(f.sub(.011,-.061,-1.584,.02))
+}
+function cream(f,l){
+ // Pipe a fluted rosette from the outside in. The last few millimetres
+ // curl over as the tip lifts. The folds share one closed outer surface.
+ const profile=[[.3,-2],[21,-2],[29,1],[32,5],[31,9],[26,14],[24,18],[23,21],
+  [19,25],[15,27],[12,30],[10,33],[6,36],[3.6,38],[1.6,40],[.1,40.5]]
+ lathe(f,profile,0xfff9eb,M.MATTE,l===2?42:21,(a,r,y,c,o,j)=>{
+  const t=j/(profile.length-1),tip=smooth(.67,1,t)
+  const fold=cos(7*a-9.2*t+sin(t*5.19)*.58)
+  const radius=r*(.927+.135*fold-.029*cos(7*a*2-18.4*t)+.022*sin(a*3+.8*t))
+  const edge=sin(7*a-9.2*t)*r*.037+sin(a*2+4*t)*1.18
+  const value=.94+.06*fold+.05*tip
+  return [radius*cos(a)+3*sin(6*t)+10*tip,y+edge*(1-tip),radius*sin(a)-5*t,
+   tint(c,value),.796+.173*t+.056*fold]
+ })
+ if(l===2){
+  const R=rng(293)
+  berry(f.sub(29,-13,.2,-2.5),R,1)
+  berry(f.sub(34,5,1,-1.1),R,1)
+  strawberry(f.sub(20,27,-.83,-2.68),R,2)
  }
 }
 function crepe(q,l,k){
- const r=rng(548+k),honey=k%3===0
+ const R=rng(548+k),honey=k%3===0
  china(q,l,.157,blue)
- const f=q.sub(-.065,.067,.099*sin(k),.023)
- for(let j=0;j<3;j++){
-  let h=.006*j,n=l===2?22:9
-  const u=f.sub(.004*j,-.003*j,.064*j)
-  const a=(v,i)=>u.p(.102*v*cos(i),.008+h+.003*sin(27*i)*v,-.102*v*sin(i))
-  for(let t=0;t<n;t++){
-   let start=t*1.456/n,end=(t+1)*1.456/n,pa=a(0,0),p=a(1.746,start),b=a(1.746,end)
-   f.b.tri(pa,p,b,r.pick([0xd5964e,0xe3aa63,0xeac381,0xd99e5b]),-125)
-   f.b.quad(p,b,[b[0],b[1]-.003,b[2]],[p[0],p[1]-.003,p[2]],0xd58c41,M.MATTE)
+ // As the two rolled edges overlap, the tip is thicker and the lace
+ // edge curls up off the plate. Use the same height for the chocolate.
+ atTable(q,g=>{
+  const f=g.sub(-76,64,.066*sin(k)),N=l===2?29:13,H=l===2?18:6
+  const wrap=(u,t,j)=>{
+   const a=.043*j-.039+u*1.509
+   const r=2.4+t*(181-3.86*j+2.41*sin(16*u+j)+1.7*sin(38*u-2*j))
+   const x=r*cos(a),z=-r*sin(a)
+   const turn=smooth(.836,1,t)
+   const y=16.7+j*(6.66-.85*t)+3.3*(1-t)+2.22*cos(.061*x-.34*j)*sin(.061*z)
+    +2.27*sin(4.76*u+1.21*j)+turn*(1.42*sin(53*u+j)+1.22*cos(35*u-3.51*j)+3)
+   return [x,y,z]
   }
- }
- if(!l)return
- if(!honey)for(let i=0;i<4;i++){
-  let p=f.sub(.033+.027*i,0)
-  for(let j=0;j<7;j++){
-   let pt=t=>[.009*sin(t*1.389),.0265,-.016*t]
-   p.pipe(pt(j),pt(j+1),.002,syrup,M.GLAZE,.002,4)
+  for(let j=0;j<3;j++){
+   const c=[0xc37a39,0xd4974b,0xedb962][j],top=j===2
+   const n=top?N:Math.round(N*.71),m=top?H:Math.round(H*.66)
+   surface(f,n,m,(u,t)=>{
+    const [x,y,z]=wrap(u,t,j),lace=smooth(.917,1,t)
+    const shade=.94+.071*cos(x*.471+z*.19)+.145*cos(x*.2-z*.195)*sin(x*.076)+.213*(1-t)
+    return [x,y,z,tint(c,shade*(1-.33*lace)),.917+.081*t]
+   },top?sugared:toast,false)
+   const rim=(q,m)=>{
+    surface(f,m,4,(u,v)=>{
+     const a=q(u),p=wrap(a[0],a[1],j)
+     const dx=p[0],dz=p[2],s=1+.027*sin(pi*v)
+     return [dx*s,p[1]-v*(4.5+.767*sin(14*u)),dz*s,blend(0xe3a858,0x965028,.13+.69*v)]
+    },toast,false)
+   }
+   rim(u=>[u,1],n)
+   for(let i of [0,1])rim(u=>[i,u],m)
   }
- }
- for(let j=0;j<11;j++){
-  let x=.052+.017*(j%4),z=-.084+.017*Math.floor(j/4)
-  q.ball(x,.036+.007*sin(j*1.8),z,.013,j%3===2?plum:j%2?0xa02b27:0x353347,M.GLAZE,.013,.012,6)
- }
- if(l===2)for(let j=0;j<39;j++){
-  let x=r.b(.009,.126),z=r.b(-.089,-.014)
-  f.ball(x,.0257,z,.0018,white,M.MATTE,.001,.002,4)
- }
+  if(!honey){
+   for(let i=0;i<6;i++){
+    let u0=.102+.154*i
+    const point=t=>{
+     const u=u0+.0217*sin(22*t+i)+.016*cos(41*t-i)
+     const [x,y,z]=wrap(u,t,2)
+     return [x,y+.917,z]
+    }
+    for(let j=0;j<13;j++)f.pipe(point(.23+j*.056),point(.23+(j+1)*.056),1.858,syrup,M.GLAZE,1.754,6)
+   }
+  }
+  if(k===0||k===5||k===10)cream(g.sub(74,58,1,15),l)
+  else{
+   for(let j=0;j<3;j++)strawberry(g.sub(53+15.67*j,79-j*17,.75,15+5.7*j),R,1)
+   for(let j=0;j<6;j++){
+    berry(g.sub(45+12*j,99-12*j,R.b(-.16,.351),20+4*sin(j)),R,1)
+    berry(g.sub(83+12*j,-56+10*j,-2.83,16+1.5*j),R,1)
+   }
+  }
+  if(l===2)for(let j=0;j<119;j++){
+   const t=sqrt(R.b(.01,.997)),u=R.b(.027,.963)
+   const [x,y,z]=wrap(u,t,2)
+   f.ball(x,y+.31,z,R.b(.41,1.471),white,M.MATTE,.586,.972,4)
+  }
+ })
 }
 export function bistroService(f,l,k,meal=false){
  if(!l)return
  if(meal)crepe(f.sub(.011,.018,-.174),l,k)
- cappuccino(f.sub(meal?.174:-.043,meal?-.13:0),l,k)
- rocks(f.sub(-.214,-.109),l,.104,.032,.042)
+ if(meal||k===6||k===9)cappuccino(f.sub(meal?.167:-.043,meal?-.164:0),l,k)
+ if(meal)tumbler(f.sub(-.214,-.109),l,false)
+ else for(let j of [-1,1]){
+  const q=f.sub(.167*j,.034*j)
+  q.pole(0,0,.002,.092,.035,glassWall(2.4),78,.026,l===2?18:9,false)
+  q.pole(0,0,.094,.008,.026,glassWall(8.5),78,.025,14)
+  q.pole(0,0,.001,.0018,.035,0xbdd0c7,M.CHROME,.035,15,false)
+ }
  if(l===2){
   f.box(-.197,.004,.076,.076,.007,.198,white,M.FABRIC)
-  for(let s of [-1,1]){
-   const t=f.sub(-.198+s*.013,.079,0,.012)
-   t.box(0,0,0,.008,.005,.139,silver,M.CHROME)
-   if(s===-1)for(let j=-1;j<=1;j++)t.box(.006*j,0,-.079,.003,.004,.047,silver,M.CHROME)
-   else t.box(0,0,-.058,.013,.004,.073,silver,M.CHROME)
-  }
+  for(let s of [-1,1])atTable(f.sub(-.198+s*.013,.079,0,.009),q=>cutlery(q,s===1,false,2))
  }
- let a=f.sub(.254,-.023)
+ const a=f.sub(.252,-.018,.06*sin(k))
  for(let s of [-1,1]){
-  let z=.024*s
-  a.pole(0,z,0,.072,.022,s>0?white:0x77452b,M.GLAZE,.019,8)
-  a.pole(0,z,.073,.017,.021,silver,M.CHROME,.015,9)
+  const u=a.sub(0,.024*s)
+  const n=l===2?16:9
+  u.pole(0,0,.004,.044,.0154,s>0?white:0x70401c,M.MATTE,.0154,n)
+  lathe(u,[[.003,.001],[.016,.001],[.019,.004],[.018,.048],[.015,.055],[.014,.059]],glassWall(2.81),78,n)
+  lathe(u,[[.015,.055],[.016,.056],[.016,.06],[.014,.064],[.008,.068],[.001,.069]],silver,M.CHROME,n)
+  if(l===2)for(let j=0;j<6;j++)u.pole(.006*cos(j*TAU/6),.006*sin(j*TAU/6),.0683,.00076,.00089,0x382c1e,M.MATTE,.00088,5)
  }
- a.pole(0,.088,0,.114,.027,0xb89369,M.GLAZE,.022,11)
- for(let i=0;i<5;i++){
-  let x=.038*cos(i*2.15),z=.088+.024*sin(i*2.15)
-  a.pipe([0,.063,.088],[x,.182,z],.002,0x4e672e,M.MATTE,.002,4)
-  a.ball(x,.176,z,.021,i%2?0xe28732:0xc75723,M.FABRIC,.021,.017,5)
- }
+ budVase(a.sub(k%2?-.026:.003,.107,.956*k),l,k)
 }

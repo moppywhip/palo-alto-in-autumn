@@ -1,3 +1,4 @@
+import {steaming} from './kettle.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -336,6 +337,7 @@ function westFace(b,l){
 function latte(q,l,k){
  q.pole(0,0,.779,.126,.036,k?0xe1d5ba:paper,M.MATTE,.051,8)
  q.pole(0,0,.911,.013,.051,k?0x74764a:0x68402d,M.MATTE,.051,8)
+ if(l===2)steaming(q,0,.925,0,.727)
  if(l===2){
   q.pole(0,0,.919,.006,.037,k?0x9bc260:0xd5b08b,M.MATTE,.037,8)
   q.box(.053,.853,0,.026,.056,.023,paper,M.MATTE)
@@ -667,4 +669,3 @@ export function gatewaySeats(dine,stand){
  stand(new Frame(null,teaX+2.096,south-.629,1.271),24)
  stand(new Frame(null,west-.377,door365-.117,1.401),29)
 }
-

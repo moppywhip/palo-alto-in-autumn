@@ -1,6 +1,7 @@
 // The west corner of 160 University, café at 162. Local x runs towards
 // High St, z towards University. Depth and furniture estimated from
 // the 2019 fit-out and 2024–25 street photographs.
+import {steaming} from './kettle.js'
 import {M,pi,TAU,cos,sin,tint,abs,rng} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {glazing,glass,tracklights,tablet} from './display.js'
@@ -137,6 +138,7 @@ function latte(q,y,l,c=white){
  q.pole(0,0,y,.013,.096,white,0,.095,11)
  q.pole(0,0,y+.017,.066,.048,c,0,.068,13)
  q.pole(0,0,y+.084,.004,.061,0xab6c43,0,.061,13)
+ if(l===2)steaming(q,0,y+.088,0)
  if(l===2){
   q.pipe([.054,y+.042,.004],[.087,y+.042,.004],.012,c)
   q.pipe([.086,y+.042,.004],[.066,y+.076,.004],.011,c)
@@ -246,4 +248,3 @@ export function vervePeople(at,f,out){
  layout(f,0,null,at)
  barTeam(f,at)
 }
-

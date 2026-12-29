@@ -21,7 +21,11 @@ export function surface(f,N,H,fn,m,closed=true,reverse=false){
   const a=rows[j],left=k===0?(closed?N-1:0):k-1,right=(k+1===width?(closed?0:k):k+1)
   const u=sub(a[right][0],a[left][0]),v=sub(rows[j===H?j:j+1][k][0],rows[j?j-1:0][k][0])
   const n=reverse?normal(u,v):normal(v,u)
-  const [p,c,o]=a[k],i=b.vert(p,n,c,m,0,0,o)
+  // A shared projection in metres carries pores and glaze continuously
+  // across each ring, including the angular seam. The food surface pass
+  // can then filter its sub-millimetre grain using screen derivatives.
+  const [p,c,o]=a[k],food=(m>=brioche&&m<=sugared)||m===-82||m===-81
+  const i=b.vert(p,n,c,m,food?p[0]+.423*p[1]:0,food?p[2]+.677*p[1]:0,o)
   if(k===N||j===H)continue
   const l=at+j*width+(k+1)%width
   if(reverse){b.idx(i,l,i+width);b.idx(l,l+width,i+width)}

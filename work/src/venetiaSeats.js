@@ -1,4 +1,5 @@
 // Curved canework bistro chairs, terracotta vinyl seats and coffee service.
+import {steaming} from './kettle.js'
 import {M,pi,sin,cos,tint,rng} from './palette.js'
 import {venetiaSeats,top,shelf} from './venetiaPlan.js'
 import {sign} from './atlas.js'
@@ -101,6 +102,7 @@ export function espresso(q,l,id=0){
  q.pole(0,0,.02,.031,.037,ivory,cup,.047,10)
  q.pole(0,0,.05,.052,.047,0xfaf0df,cup,.051,11)
  q.pole(0,0,.099,.006,.046,id%3?0x9a632e:0x5e371e,cup,.048,11)
+ if(l===2)steaming(q,0,.106,0,.782)
  if(l!==2)return
  q.ring(.049,.065,0,.017,.017,.008,ivory,cup,8,-pi*.64,pi*.61)
  q.front(0,.077,.053,.029,.004,0x95291e,M.FABRIC)

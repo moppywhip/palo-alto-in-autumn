@@ -1,3 +1,4 @@
+import {steaming} from './kettle.js'
 import {Frame} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -97,6 +98,7 @@ export function cups(f,l,x,y,z,c=0xf8f7e9,coffee=0x422916){
  f.pole(x,z,y,.014,.092,c,M.MATTE,.092,9)
  f.pole(x,z,y+.013,.096,.034,c,M.MATTE,.049,9)
  f.pole(x,z,y+.109,.002,.043,coffee,M.MATTE,.043,9)
+ if(y<1)steaming(f,x,y+.112,z,.806)
  f.ring(x+.05,y+.069,z,.013,.017,.008,c,M.MATTE,8,-2,2)
 }
 // Repeated pendant shades with recessed warm bulbs.
@@ -127,4 +129,3 @@ export function bottleRack(q,l,x,z,w,y,n,wood=oak,colors=[0x242823,0x3e3426,0x34
   if(l===2)for(let j=0;j<(w-.25)/.137;j++)if(R()>.11)bottle(f,l,.134-w/2+j*.137,Y+.02,.045,R.pick(colors),R.b(.032,.046),R.b(.286,.348),R.pick([0xffedca,0x9c6c44,0xb79a7b]))
  }
 }
-

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {Frame,Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {transform,pose,Stride,collect} from '../src/pose.js'
-import {machine,server,barista,brewState,marker,cartJoints} from '../src/coffee.js'
+import {machine,server,barista,brewState,marker,cartJoints,spout170} from '../src/coffee.js'
 
 setPrinter(()=>[0,0,1,1])
 const b=new Batch()
@@ -20,6 +20,8 @@ for(let j=0;j<=42*90;j++){
  assert.equal(barista(mat,t),mat.length)
  assert(mat.every(Number.isFinite))
  const {grip,cup,spin,e,w,fill}=brewState(t)
+ const mist=transform(mat,6,spout170)
+ assert(Math.hypot(mist[0]-cup[0],mist[2]-cup[1],mist[1]-1.355-cup[2])<.00001)
  for(let k=1;k<4;k++){
   const p=[-34.029+[0,.252,.444,.582][k],1.482,24.258]
   const [x,,z]=transform(mat,k,p),[X,Z]=[null,e,w,grip][k]
@@ -49,4 +51,3 @@ for(let j=0;j<=42*90;j++){
 }
 assert(min>1.199&&max<2.01)
 console.log('42 s on the rail',seq.map(v=>v.length).reduce((x,y)=>x+y,0),'animated vertices. Height',min,max)
-
