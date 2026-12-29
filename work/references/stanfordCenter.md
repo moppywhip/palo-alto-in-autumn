@@ -94,3 +94,9 @@ USGS laser returns distinguish **five** raised lights over Pavilion 3 and a sing
 ### Azmoor Place, 701
 
 [The Williams Sonoma kitchen store](https://www.williams-sonoma.com/stores/us-ca-palo-alto-stanford-shopping-center/) advertises cooking classes at this Palo Alto location. [Simon’s shopping center photograph](https://www.simon.com/mall/stanford-shopping-center/about) and [the opposite view](https://www.stanfordtravelstore.com/stanford-shopping-center) show the stepped white elevations, large green awnings, individual sign lights, open timber-framed entrance, chalkboards and how the windows meet the planters. The classroom and merchandise are a reconstruction inside the recorded footprint. Several of the exterior views predate the present boutiques opposite.
+
+### Sushi Roku, 700B
+
+The city’s [architectural review plans](https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/new-development-projects/project-plans-only/c4_180-el-camino-real-700b_plans.pdf#page=16) show two seating terraces, the circular opening, host stand, service passage, separate bar and sushi counter, central partition, three curved booths and both doorways. [The restaurant’s Palo Alto photographs](https://www.sushiroku.com/location/palo-alto/) inform the pale lattice, dark patio rails, urns, pendant baskets, ceiling, ceramics, shelving and flying cranes. The dishes are suggested by the [dinner menu](https://www.sushiroku.com/menu/dinner-menu/).
+
+The application is a proposal. Artwork, exact fittings, table positions, numbers of seats, and kitchen details are interpreted for the game. Some furniture was moved to give the player space in the aisles. The open chairs work for sitting and taking pictures. Ordering remains specific to restaurants with interactive menus.

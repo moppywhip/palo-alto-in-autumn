@@ -15,6 +15,15 @@ export function seatRow(g,f,site,count=2,spacing=.862,top=.465){
   rows.push({site,x,z,base,center,u,v,side:inset<0?-1:1,raise:top-.465})
  }
 }
+// At a cafe the approach is parallel to the edge of the table.
+// Only opt in free chairs with a side aisle. A seated player faces
+// the table, and standing up restores the point in that same aisle.
+export function diningSeat(g,f,site,side,top=.465){
+ seatRow(g,f,site,1,.862,top)
+ const s=g.seatRows.at(-1)
+ s.aisle=true
+ s.side=side
+}
 const cell=(x,z)=>Math.floor(x/4)*10000+Math.floor(z/4)
 const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)
 export function openSeats(world){
@@ -30,16 +39,20 @@ export function openSeats(world){
   const crowded=(X,Z,reach)=>guests.some(a=>abs(a.x-X)<reach&&abs(a.z-Z)<reach&&abs(a.y-base)<1.58&&
    (a.x-X)**2+(a.z-Z)**2<reach*reach)
   if(crowded(x,z,.683)||crowded(x+.515*u,z+.515*v,.646))continue
-  const d=.781,X=x+u*d,Z=z+v*d
-  if(close(g,X,Z)||abs(g.floor({x:X,z:Z})-base)>.183)continue
   const room=side=>{
-   const X=x+.586*u-.383*side*v,Z=z+.586*v+.383*side*u
-   return !crowded(X,Z,.404)&&!g.occupied(X,Z,.083)&&abs(g.floor({x:X,z:Z})-base)<.1
+   const a=s.aisle?.091:.586,b=(s.aisle?.467:.383)*side
+   const X=x+a*u-b*v,Z=z+a*v+b*u
+   return !crowded(X,Z,.404)&&!g.occupied(X,Z,s.aisle?.142:.083)&&abs(g.floor({x:X,z:Z})-base)<.1
   }
   if(!room(s.side)){
+   if(s.aisle)continue
    s.side*=-1
    if(!room(s.side))continue
   }
+  const d=s.aisle?.631:.781,du=s.aisle?-v*s.side:u,dv=s.aisle?u*s.side:v
+  const X=x+du*d,Z=z+dv*d
+  if(close(g,X,Z)||abs(g.floor({x:X,z:Z})-base)>.183)continue
+  if(s.aisle&&crowded(X,Z,.551))continue
   // Cache the short list of seats within reach, including across a
   // bucket boundary. No city-wide distance search per displayed frame.
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
@@ -59,12 +72,14 @@ export function nearBench(world,p){
  for(const s of choices){
   const dx=p.x-s.x,dz=p.z-s.z
   if(abs(dx)>1.58||abs(dz)>1.58)continue
-  const dist=dx*s.u+dz*s.v,off=dz*s.u-dx*s.v
-  if(dist<.41||dist>1.421||abs(off)>.758)continue
+  const u=s.aisle?-s.v*s.side:s.u,v=s.aisle?s.u*s.side:s.v
+  const dist=dx*u+dz*v,off=dz*u-dx*v
+  if(dist<.41||dist>1.421||abs(off)>(s.aisle?.527:.758))continue
   const cost=dist*dist+off*off*1.841
   if(cost>=best||abs(g.floor(p)-s.base)>.189)continue
   // Don't offer Q across a planter, handrail or a platform divider.
-  const x=s.x+s.u*.781,z=s.z+s.v*.781,n=Math.ceil(hypot(x-p.x,z-p.z)/.116)
+  const reach=s.aisle?.631:.781
+  const x=s.x+u*reach,z=s.z+v*reach,n=Math.ceil(hypot(x-p.x,z-p.z)/.116)
   let blocked=false
   for(let i=1;i<n;i++){
    let a=p.x+(x-p.x)*i/n,b=p.z+(z-p.z)*i/n

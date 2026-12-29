@@ -11,6 +11,10 @@ const g=w.nav,c=w.life.crowd,p=new Walker(w),f=p.follow
 const all=new Set([...w.benches.values()].flat())
 const sites={},stationary=[...c.static,...c.patrons]
 function standAt(s,d=.93){
+ if(s.aisle){
+  p.go({x:s.x-s.v*s.side*.631,z:s.z+s.u*s.side*.631,a:s.center+pi,b:-.08})
+  return
+ }
  p.go({x:s.x+s.u*d,z:s.z+s.v*d,a:s.center+pi,b:-.08})
 }
 let stances=0,guests=0,northernParks=0,backs=0
@@ -38,7 +42,8 @@ for(const s of g.seatRows){
  else{
   // At paired rows the back of one seat can be in front of another.
   const dx=x-u*.94-back.x,dz=z-v*.94-back.z
-  assert(dx*back.u+dz*back.v>.41&&hypot(dx,dz)<1.62)
+  const approach=back.aisle?back.side*(dz*back.u-dx*back.v):dx*back.u+dz*back.v
+  assert(approach>.41&&hypot(dx,dz)<1.62)
  }
  f.enabled=true
  assert(p.sit())
@@ -67,7 +72,8 @@ for(const s of g.seatRows){
  assert.deepEqual(draws[0].slice(0,5),[64,s.x,s.base+.001,s.z,s.center])
  assert.equal(c.used,2*Stride)
  const bag=transform(c.joints,15,[-.18,.949,0])
- assert(abs(bag[0]-.586)<.001&&abs(abs(bag[2])-.383)<.001)
+ assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-(s.aisle?.467:.383))<.001)
+ if(s.aisle)assert(!g.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))
  const floor=(X,Z)=>g.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
  assert(abs(bag[1]-floor(bag[0],bag[2]))<.008)
  for(const j of [0,1]){
@@ -101,6 +107,7 @@ for(const s of g.seatRows){
  p.stepFrame(.015,0,1)
  assert(!p.seat&&hypot(p.p.x-before.x,p.p.z-before.z)<.02)
 }
+assert(sites['Sushi Roku']>=23,'free aisle seats at both patios and inside')
 assert(sites.University>=33&&sites['Lytton Plaza']>=4&&sites.Varsity===8)
 assert(sites.Paly>=12&&sites.Tower&&sites.Stadium&&northernParks>=9)
 assert(sites.Depot>=5&&sites.Northbound&&sites.Caltrain>=8)

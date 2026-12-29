@@ -726,7 +726,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   if(sit){
    let d=support?.side||1
    // Face slightly inward so the loop of webbing clears the shin.
-   put(out,start+180,[-.18,.949,0],.586,.003+player.floor(.586,.383*d),.383*d,0,-d*3.247)
+   const reach=support?.aisle?.091:.586,offset=(support?.aisle?.467:.383)*d
+   put(out,start+180,[-.18,.949,0],reach,.003+player.floor(reach,offset),offset,0,-d*3.247)
   }else if(id===5302&&run>.0001){
    // The shoulder pads carry the load. The base of the pack lags the
    // chest as the arms swing, then lifts just clear on the next step.

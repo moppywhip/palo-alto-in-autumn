@@ -5,10 +5,10 @@ import {black,charcoal,chrome,milk} from './shopfront.js'
 // each display level. Chairs face +Z. The seat is 46.5 cm from the floor.
 const brown=0x5a362a,white=0xe8e6dc,aluminium=0xb8b6ac
 const ash=0xc89a64,snow=0xf6eee0,broth=0xd48332,celery=0x539545
-export const outdoor=0,beech=1,bistro=2,terrace=3
+export const outdoor=0,beech=1,bistro=2,terrace=3,patio=4
 export function chair(q,l,style,c){
- const dining=style===bistro,weave=style===terrace,outside=style===outdoor
- const leg=dining?0x392521:weave?white:charcoal
+ const dining=style===bistro,weave=style===terrace||style===patio,outside=style===outdoor
+ const leg=dining?0x392521:style===patio?0x443632:weave?white:charcoal
  const finish=dining?0x312420:weave?0x414042:outside?0x483930:c||0xb57949
  const base=dining?M.MAPLE:M.METAL
  q.box(0,.431,0,.445,.065,.427,dining?c||0x8d694b:finish,dining||weave?M.FABRIC:M.MAPLE)

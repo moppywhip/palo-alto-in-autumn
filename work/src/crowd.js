@@ -172,9 +172,14 @@ export class Crowd{
    if(this.static.some(t=>abs(t.x-x)<.7&&hypot(t.x-x,t.z-z)<.606))return
    const outfit=this.design(act,k)
    if(shirt)outfit.c=shirt
-   this.static.push({...outfit,x,y,z,a})
+   const actor={...outfit,x,y,z,a}
+   this.static.push(actor)
+   return actor
   }
-  const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
+  const dine=(q,k,support)=>{
+   const actor=at(q.x,q.z,q.a+pi/2,seated,k,q.y)
+   if(actor&&support)actor.support=support
+  }
   const seed205=this.r
   this.r=rng(54031)
   shelterGuests(dine)
@@ -311,7 +316,11 @@ export class Crowd{
    at(spot.x,spot.z,spot.a,seated,k,spot.y)
   })
   this.r=rng(20181215)
-  mallPeople(dine,(p,k,shirt)=>at(p.x,p.z,p.a,k===38||k===39?coffee:k===36||k===37?phone:talk,k,undefined,shirt))
+  mallPeople(dine,(p,k,shirt,station)=>{
+   const action=station?browsing:k===38||k===39?coffee:k===36||k===37?phone:talk
+   const actor=at(p.x,p.z,p.a,action,k,undefined,shirt)
+   if(actor&&station)actor.support={raise:0,foot:0,station:k}
+  })
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A

@@ -172,6 +172,6 @@ export function mallHere(x,z){
 }
 export function mallMap(ctx){plan.fill(ctx)}
 export function mallPeople(dine,stand){
- for(let [sit,q,k,c]of plan.guests)if(sit)dine(q,k);else stand(q,k,c)
+ for(let [sit,q,k,c,station]of plan.guests)if(sit)dine(q,k,c);else stand(q,k,c,station)
 }
 export function mallStrolls(add){for(let row of plan.walks)add(...row)}

@@ -40,10 +40,14 @@ for(const {u,x,z,a,w,d}of plan.fittings){
 // Test the axes of *both* pieces. A corner can pass through another
 // fitting even if neither contains the centre of its neighbour.
 // Two centimetres of trim are allowed where built-ins meet.
-for(let i=0;i<plan.fittings.length;i++){
- const a=plan.fittings[i]
- for(let b of plan.fittings.slice(0,i)){
-  if(a.u!==b.u)continue
+// Fixed restaurant components join together at banquettes, railings
+// and counter returns. Check every loose chair and table against both
+// the built-ins and other loose pieces.
+const fittings=plan.fittings.concat(plan.tables)
+for(let i=0;i<fittings.length;i++){
+ const a=fittings[i]
+ for(let b of fittings.slice(0,i)){
+  if(a.u!==b.u||a.movable===false&&b.movable===false)continue
   const t=a.a-b.a,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t))
   const separate=(p,q)=>{
    let dx=q.x-p.x,dz=q.z-p.z,u=Math.cos(p.a),v=Math.sin(p.a)
@@ -177,6 +181,13 @@ const gFronts={
  grandeCuisine:[[4.953,3.401],[4.961,-2.269],[7.845,-3.941],[9.827,-5.837],[9.346,-9.162],[9.53,-13.714],[9.441,-14.443],[6.527,-14.745],[5.771,-17.443],[7.826,-18.815],[8.118,-22.737],[12.193,-22.778],[15.384,-23.566]],
  hearth:[[5.124,-2.787],[2.029,-4.808],[2.025,-11.528],[9.42,-11.901],[13.671,-12.536],[14.032,-16.443],[13.871,-18.229],[10.157,-18.336],[7.547,-18.727],[2.342,-18.521],[2.54,-26.377],[8.538,-26.477]],
  cookware:[[9.738,-4.662],[12.106,-5.332],[19.966,-5.259],[21.772,-6.517],[21.761,-7.443],[20.928,-7.931],[20.921,-6.176],[20.617,-5.657],[16.623,-5.487],[16.615,-9.431],[13.746,-9.679],[11.271,-9.351],[9.343,-9.151]]
+},
+ 1:{
+ northRoku:[[1.695,8.116],[2.107,3.128],[2.102,-.911],[2.571,-2.958],[6.719,-2.944],[9.882,-2.817],[10.096,-6.865],[10.125,-10.455],[6.917,-10.381],[1.017,-10.487],[.891,-11.911],[-1.956,-11.901],[-5.773,-11.778]],
+ sakeCup:[[10.291,-6.976],[7.928,-6.755],[7.914,-6.364]],
+ patio:[[2.243,2.434],[6.887,2.451],[13.841,2.473]],
+ eastRoku:[[-1.565,-11.97],[-1.889,-10.126],[-1.893,-4.008],[-1.088,-3.795],[-1.184,-.476]],
+ diningRoom:[[2.154,-3.041],[2.144,-5.694],[2.154,-8.096],[2.143,-10.46]]
 }
 }
 for(let [i,rows]of Object.entries(gFronts))for(let [key,row]of Object.entries(rows))
