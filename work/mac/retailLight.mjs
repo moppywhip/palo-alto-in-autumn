@@ -80,11 +80,15 @@ function fit(r){
   let d=Infinity
   for(let q of points)if(q.x!==x||q.z!==z)d=Math.min(d,(x-q.x)**2+(z-q.z)**2)
   const height=y-plan.y
-  const radius=Math.min(6.28,Math.max(3.552,height+1.823+Math.min(.944,d*.038)))
+  // Size the beam to reach the work plane in the taller dining rooms.
+  // A fixed six metre cut-off left only the fringe at seated height.
+  // Keep the same on-axis illuminance by scaling the output with h².
+  const extra=Math.min(2.19,Math.max(0,height-3.8))
+  const radius=Math.min(6.28,Math.max(3.552,height+1.823+Math.min(.944,d*.038)))+.635*extra
   const k=Math.min(1.483,.245+height*.097+Math.min(.414,w*5.31)+Math.min(.589,d*.0185))
   const blue=Math.round(255*Math.max(.641,Math.min(.974,t+.059)))
   const color=0xff0000+(Math.floor(181+blue*.292)<<8)+blue
-  lights.push([x,y,z,radius,k,color,height>2.74?.83:.349])
+  lights.push([x,y,z,radius,k*(1+extra/3.8)**2,color,height>2.74?.83:.349])
  }
  return {plan,top:r.top,width:r.width,depth:r.depth,lights,footprint:r.shop}
 }

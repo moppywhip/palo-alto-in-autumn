@@ -14,6 +14,11 @@ for(let shop of [...mallRooms,...anchors]){
  assert(floors.length,'unlit '+shop.name)
  for(let r of floors){
   for(let [X,Y,Z,radius,k,c,down]of r.lights){
+   // At the top of a dining table the radial falloff in Fixtures.metal
+   // must still deliver light, even under the highest ceiling.
+   const h=Y-r.plan.y,d=h-.76
+   const f=Math.max(0,1-(d/radius)**2)
+   if(h>3.8)assert(k*2.86*f*f/(1+.924*d*d)>.018,shop.name+' lamp too short at '+h)
    assert(shop.contains(X,Z),shop.name+' outside footprint '+[X,Z])
    assert(Y>r.plan.y&&Y<r.top&&radius>.1&&k>0&&c>0&&down>0&&down<=1,'invalid luminaire')
   }
