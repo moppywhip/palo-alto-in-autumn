@@ -198,7 +198,7 @@ function screens(plan){
   },0,1.845)
  }
 }
-function host(p,l){
+function host(p,_,l){
  p.box(0,.523,0,1.369,1.042,.612,cedar,M.MAPLE)
  p.box(0,1.044,0,1.437,.076,.649,stone,M.TRAVERTINE)
  if(!l)return

@@ -161,7 +161,7 @@ function service(plan){
  block(plan,t.sub(3.069,-6.762),5.874,13.456)
  install(plan,t,(p,_,l)=>{
   slab(p,outline,8.532,.265,0x958a7b,M.ROOF)
-  p.box(w/2,4.191,-.928,w,8.407,1.843,0xdaced0,M.STUCCO)
+  p.box(w/2,4.248,-6.137,w-.068,8.496,12.26,0xdaced0,M.STUCCO)
   halfRoof(p,l,w,8.354,1.56)
   p.box(3.265,2.417,.006,4.136,4.811,.257,0xc5b89e,M.TRAVERTINE)
   p.box(3.265,1.609,.138,3.256,3.216,.14,0x78746a,M.METAL)

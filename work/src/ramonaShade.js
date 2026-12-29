@@ -104,7 +104,7 @@ function roller(q,w,h,b,c,l,woven){
   for(let k=0;k<15;k++)q.front(w*((k+.5)/15-.5),(h+b)/2,.23,.009,h-b,tint(c,.753),M.FABRIC)
  }
 }
-function sample(q,l,w,kind,c,y,label){
+export function shadeSample(q,l,w,kind,c,y,label){
  const t=2.895
  q.box(0,1.565,.042,w,2.846,.129,0xe2d7c5,M.STUCCO)
  q.box(0,1.679,.119,w-.122,2.474,.038,0xfff3df,M.MATTE)
@@ -127,7 +127,7 @@ function gallery(f,l,k){
  let v=f.sub(3.487*k,-5.804,k*pi/2)
  const sets=k>0?[[1,3,1.261,'ROMAN SHADES'],[0,1,.46,'DRAPERY'],[4,8,1.727,'SOLAR SHADES'],[2,4,.633,'WOOD BLINDS'],[1,2,.691,'RELAXED ROMAN']]:
    [[0,7,.719,'LINEN'],[3,5,.596,'WOVEN WOOD'],[1,0,1.185,'FLAT ROMAN'],[0,9,.17,'VELVET'],[4,10,.956,'ROLLER SHADES']]
- for(let [i,[kind,n,b,label]]of sets.entries())sample(v.sub(1.744*(i-2),0),l,1.711,kind,fabrics[n],b,label)
+ for(let [i,[kind,n,b,label]]of sets.entries())shadeSample(v.sub(1.744*(i-2),0),l,1.711,kind,fabrics[n],b,label)
  let p=v.sub(-k*5.059,0)
  p.box(0,1.422,.068,1.359,2.861,.161,0xb6a48d,M.STUCCO)
  if(l){

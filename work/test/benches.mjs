@@ -107,6 +107,8 @@ for(const s of g.seatRows){
  p.stepFrame(.015,0,1)
  assert(!p.seat&&hypot(p.p.x-before.x,p.p.z-before.z)<.02)
 }
+assert(sites['Taro San Japanese Noodle Bar']>=12,'tables inside and on Clarion Court')
+assert(sites['Hummus Mediterranean Kitchen']>=14,'olive banquettes and patio')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['The Melt']>=17,'pergola and dining chairs')
 assert(sites['Sushi Roku']>=23,'free aisle seats at both patios and inside')
