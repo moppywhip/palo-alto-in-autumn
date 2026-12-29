@@ -8,6 +8,8 @@ import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
+import {connected} from './campusBoundary.js'
+import {crossCampus} from './stanfordWalk.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
 import {deckExit} from './parkletPlan.js'
 import {galleryGrid,plazaHeight} from './ramonaSteps.js'
@@ -410,6 +412,10 @@ export class Paths{
    const trip=new Trail([...top,...ground.line.slice(1)],to)
    trip.transfer=top.length-1
    return trip
+  }
+  if(connected){
+   const route=crossCampus(this,position,to,scenic,Trail)
+   if(route!==undefined)return route
   }
   let start=[position.x,position.z],end=[to.x,to.z],nodes=[]
   let before=null,after=null

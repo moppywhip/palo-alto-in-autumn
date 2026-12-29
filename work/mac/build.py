@@ -9,9 +9,30 @@ def find_tool(name):
  binary=os.environ.get('ESBUILD_BINARY_PATH') or next((p for p in (Path('vendor/package/bin')/name,Path('node_modules/.bin')/name) if p.is_file()),None) or shutil.which(name)
  if not binary:raise SystemExit('Run npm install first.')
  return binary
+def campus(ready,rebake):
+ # Source files are pinned and verified before reading the model. The
+ # compiled app only carries the local geometry and notices it needs.
+ source=Path('geo/stanford')
+ outputs=[ready/n for n in ('campus.bin','grove.bin','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
+ inputs=[*source.glob('*.py'),*source.glob('*.cjs'),Path('src/campusBoundary.js'),Path('assets/stanford/Highsmith-25336.jpg')]
+ def stale(products,files):
+  return not all(q.is_file() for q in products) or min(q.stat().st_mtime_ns for q in products)<max(q.stat().st_mtime_ns for q in files)
+ refresh=rebake or stale(outputs,inputs)
+ if refresh:
+  run(sys.executable,source/'source.py')
+  run(sys.executable,source/'bake.py','--dest',ready)
+  run(sys.executable,source/'grove.py','--dest',ready)
+ tool=Path('build/paths')
+ if stale([tool],[Path('mac/paths.mm'),*Path('mac').glob('*.hh')]):
+  run('sh','mac/compile','mac/paths.mm','-o',tool)
+ if refresh or stale([ready/'paths.bin',ready.parent/'campus.ink'],[tool,*outputs]):
+  run(tool,ready,ready.parent)
+  return True
+ return False
 def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
+ atlas=campus(ready,rebake)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
  if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
   light=Path('build/bounce')
@@ -19,7 +40,7 @@ def stage(rebake):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
   run('node','mac/print.mjs')
  if rebake or not (ready/'vista.mesh').exists():run('node','mac/vista.mjs')
- if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
+ if rebake or atlas or not (ready/'paper.png').exists():run('node','mac/media.mjs')
  for file in [Path(s) for s in ['geo/world.json','assets/peninsula.dem','assets/trees.mp3','assets/restaurant.aif','mac/Uniform.inc','mac/autumn.metal']]+[Path(f'assets/rustle/leaf{i}.aif') for i in range(8)]+list(Path('assets').glob('m??.webp'))+[Path(f'assets/cars/{k:02d}.car') for k in range(12)]+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
   if file.suffix=='.metal':
    # Metal is built by the driver on first launch. Inline the companion
@@ -34,7 +55,7 @@ def stage(rebake):
  # Keep incremental developer builds honest. The game checks this input
  # digest before using any precompiled scene pages, including in --quick.
  key=hashlib.sha256()
- for name in ['scene.js','signs.json','world.json','tabletops.json']:
+ for name in ['scene.js','signs.json','world.json','tabletops.json','paths.bin']:
   key.update((ready/name).read_bytes())
  for name in ['City.hh','MeshArchive.hh','district.mm']:
   key.update((Path('mac')/name).read_bytes())
@@ -57,7 +78,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.52.0',CFBundleVersion='5200',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.53.0',CFBundleVersion='5300',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  Stanford Open Campus Map  •  © OpenStreetMap contributors')

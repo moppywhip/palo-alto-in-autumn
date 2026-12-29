@@ -1,4 +1,5 @@
 import {atan2,abs,cos,sin,hypot,pi} from './palette.js'
+import {connected} from './campusBoundary.js'
 const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,street,x,z,a,b,fx,fz,h,range,note})
 export const places=[
  stop('theatre','Stanford Theatre','Stanford Theatre','University Avenue',36.22,-10.21,.114,.161,51.08,-9.094,4.84,40,'Catch the glow of the marquee beneath the plane trees.'),
@@ -34,6 +35,17 @@ export const places=[
  stop('wildseed','Wildseed','Wildseed','Town & Country · Suite 110',-350.52665,725.4146,.586,-.032,-347.77487,726.75146,1.828,19,'Walk through the teal doors. Look for a seat by the blue banquette or out on the patio. Press Q to sit.'),
  stop('zola','Zola + BarZola','Zola','585 Bryant Street',179.84,126.301,-.438,.043,183.881,124.621,1.656,16,'Walk past the window lounge. Turn left through the curtains for the dining room, or take a seat by the bar. Press Q to sit.')
 ]
+if(connected)places.push(
+ stop('quad','Main Quad','Main Quad','Memorial Church',-1887,657,2.713,.121,-1950,684,17.34,118,'Walk into the court through the sandstone gallery. Look up at the mosaic over the three bronze doors.'),
+ stop('stanford-oval','The Oval','The Oval','End of Palm Drive',-1643,565.1,2.75,.034,-1659,559,2.57,114,'Follow the path beside the lawn up toward the arches of Memorial Court.'),
+ stop('palm','Palm Drive','Palm Drive','Stanford Arboretum',-1073,290.77,2.745,.031,-1108,307.32,5.62,112,'The shared paths on both sides lead back through the gates to University Avenue. Press B to ride.'),
+ stop('hoover','Hoover Tower','Hoover Tower','Serra Mall',-1649,834,2.507,.487,-1715,882,57.8,220,'Follow the path around the fountain, then look up at the red tile roof above the bells.'),
+ stop('court','Memorial Court','Memorial Court','Main entrance to the Quad',-1804,620,2.723,.068,-1835,635,12.34,51,'Stand between the two arcades and turn back to see the line of palms beyond the Oval.'),
+ stop('stanford-stadium','Stanford Stadium','Stanford Stadium','Galvez Street',-954,789,.258,.115,-790,820,26,199,'Circle the stadium through the grove and look for the openings between the stands.'),
+ stop('cantor','Cantor Arts Center','Cantor','Lomita Drive',-1429.9,286.95,-1.971,.18,-1442,257,14,77,'Find the colonnade facing Lomita Drive. The Anderson Collection is a short walk along the street.'),
+ stop('bookstore','Stanford Bookstore','Bookstore','White Plaza',-2064,921,1.28,.11,-2054,956,16.5,57,'Walk through White Plaza and along the arcades toward Old Union.'),
+ stop('bing','Bing Concert Hall','Bing Concert Hall','Lasuen Street',-1310,577.9,1.098,.194,-1281,630,13.7,95,'Look for the curving glass along the front of the hall and the eucalyptus trees above the amphitheater.')
+)
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){
  let found=null,best=Infinity

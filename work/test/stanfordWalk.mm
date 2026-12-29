@@ -14,7 +14,9 @@ static int trip(City& city,const std::string& input){
  city.view(a.x,a.y,2.768f,.075f);city.load(50,3,true);
  for(int i=0;i<12;i++)city.tick(dt,0,0,0,0,flags,1);
  if(goal>=0){
+  double time=seconds();
   if(city.guide(goal)!=1){printf("%s %d could not plan trip to %d\n",name.c_str(),bike,goal);return 1;}
+  printf("  %s guide %.1fms %zu waypoints, %.1fm\n",name.c_str(),(seconds()-time)*1e3,city.route.count,city.total);
   a={[city.targets[goal][@"x"] floatValue],[city.targets[goal][@"z"] floatValue]};
   route.push_back(a);
  }

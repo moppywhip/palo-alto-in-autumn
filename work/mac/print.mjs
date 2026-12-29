@@ -1,5 +1,6 @@
 // Pre-press: collect every storefront, map plaque and traffic sign at build time.
 // Packing the atlas once keeps glyph rasterization off the player's critical path.
+import './useCampus.mjs'
 import {readFileSync,writeFileSync,mkdirSync,openSync,closeSync,renameSync} from 'node:fs'
 import {spawn,execFileSync} from 'node:child_process'
 import {once} from 'node:events'

@@ -15,7 +15,10 @@ enum class Action {
 struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
+static constexpr int campusKeys[]={18,19,20,21,23,22,26,28,25,29};
+static constexpr int campusIndex=10+int(std::size(shortcuts));
 static NSString* mapKey(int i){
+ if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))return [NSString stringWithFormat:@"⇧%d",(i-campusIndex+1)%10];
  if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
  if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];
  return @"·";
@@ -28,6 +31,10 @@ struct Game {
  City city;Renderer renderer;Audio audio;Journal journal;
  NSImage* paper=nil;
  NSArray *labels,*walkLine;
+ NSRect mapSheet={};
+ bool extended()const{return city.places.count>campusIndex;}
+ float west()const{return extended()?-3184.f:-584.f;}
+ float south()const{return extended()?2406.f:1453.f;}
  NSWindow* window=nil;
  Page page=Page::street;
  std::bitset<128> keyboard;
@@ -60,6 +67,9 @@ struct Game {
   audio.silent=testing;
   NSDictionary* guide=parseJSON(readFile(folder,@"guide.json"));
   labels=guide[@"lines"];walkLine=guide[@"walk"];
+  NSArray* paperSize=guide[@"mapSheet"];
+  mapSheet=NSMakeRect([paperSize[0] doubleValue],[paperSize[1] doubleValue],
+                     [paperSize[2] doubleValue],[paperSize[3] doubleValue]);
   if([device.name containsString:@"M5 Pro"]||[device.name containsString:@"M5 Max"])renderer.setQuality(3);
   if(!testing)readSettings();
   city.p.fov=fov;
@@ -101,7 +111,14 @@ struct Game {
   if(scale>=.96)return {w,h};
   return {int(ceil(w*scale)),int(ceil(h*scale))};
  }
- void resetMap(){mapZoom=1;centerX=150;centerZ=295;}
+ void resetMap(bool all=false){
+  if(!extended()){mapZoom=1;centerX=150;centerZ=295;return;}
+  if(all){mapZoom=1;centerX=-1150;centerZ=771;return;}
+  bool school=city.p.x< -440.f||city.goal>=campusIndex&&city.goal<city.places.count;
+  mapZoom=school?1.31f:1.54f;
+  centerX=school?-944:-442;
+  centerZ=school?577:291;
+ }
  void notice(NSString* s,double duration=2.67){
   toastText=s;toastUntil=seconds()+duration;refresh=true;
  }
@@ -137,7 +154,7 @@ struct Game {
   page=next;controls.clear();refresh=true;resetInput=true;releaseKeys();
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
-   destination=city.goal>=0?city.goal:8;resetMap();
+   destination=city.goal>=0?city.goal:(extended()&&city.p.x< -440.f?campusIndex:8);resetMap();
    directory=destination>=city.places.count;
    if(directory)filter(@"",destination);else landmark=destination;
   }
@@ -177,10 +194,14 @@ struct Game {
   if(!jumping&&page==Page::map&&city.compact)prepareAt=seconds()+.212;
   destination=i;refresh=true;
   directory=i>=city.places.count;
-  if(!directory)landmark=i;
+  if(!directory){
+   bool entering=landmark<campusIndex&&i>=campusIndex;
+   landmark=i;
+   if(entering&&mapZoom<=1.65f){centerX=-1175;centerZ=520;mapZoom=1.55f;}
+  }
   NSDictionary* t=city.targets[i];
   float px=[t[@"x"] floatValue],pz=[t[@"z"] floatValue];
-  if(directory&&mapZoom<3.5f){mapZoom=5.6f;centerX=px;centerZ=pz;}
+  if(directory&&scale()<.86f){mapZoom=1.41f/std::max(fitScale(),.043f);centerX=px;centerZ=pz;}
   else if(fabsf(px-centerX)*scale()>mapFrame.size.width*.41f||fabsf(pz-centerZ)*scale()>mapFrame.size.height*.39f){
    centerX=px;centerZ=pz;
   }
@@ -236,12 +257,14 @@ struct Game {
   float fit=fitScale();
   if(fit<.001f)return;
   float s=1/(fit*mapZoom);
-  mapZoom=std::clamp(mapZoom*factor,.962f,26.f);
+  mapZoom=std::clamp(mapZoom*factor,.962f,extended()?64.f:26.f);
   float next=1/(fit*mapZoom);
-  centerX=std::clamp(centerX+dx*(s-next),-584.f,884.f);centerZ=std::clamp(centerZ+dz*(s-next),-863.f,1453.f);
+  centerX=std::clamp(centerX+dx*(s-next),west(),884.f);centerZ=std::clamp(centerZ+dz*(s-next),-863.f,south());
   refresh=true;
  }
- float fitScale()const{return std::min(((float)mapFrame.size.width-42)/1468,((float)mapFrame.size.height-40)/2316);}
+ float fitScale()const{
+  return std::min(((float)mapFrame.size.width-42)/(884.f-west()),((float)mapFrame.size.height-40)/(south()+863.f));
+ }
  float scale()const{return mapZoom*fitScale();}
  void action(Action key,int tag=0){
   using A=Action;using P=Page;
@@ -357,8 +380,8 @@ struct Game {
    case A::select:select(tag);break;
    case A::viewSpot:panel(P::map);select(tag);
     centerX=[city.places[tag][@"x"] floatValue];centerZ=[city.places[tag][@"z"] floatValue];mapZoom=4.f;break;
-   case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=6.4;break;
-   case A::fit:resetMap();break;
+   case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=1.6f/std::max(fitScale(),.043f);break;
+   case A::fit:resetMap(true);break;
    case A::mapIn:zoom(1.442f);break;
    case A::mapOut:zoom(1/1.442f);break;
    case A::open:

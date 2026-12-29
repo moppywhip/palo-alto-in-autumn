@@ -131,10 +131,15 @@ The **Resolution** row changes the cost of shading the scene. **Smooth** reconst
 
 ## Build from source
 
-Use Xcode Command Line Tools on an Apple silicon Mac, Python 3, and a regular installation of Node.js 22.12 or newer with npm. The map and finished artwork are in the repository. Building from a checkout does not require GIS software, a map API key or access to the original surveys.
+Use Xcode Command Line Tools on an Apple silicon Mac, Python 3.9 or newer, and a regular installation of Node.js 22.12 or newer with npm. The first Mac build downloads and verifies the [Stanford Open Campus Map 1.0](https://huggingface.co/datasets/Alexanderyue/stanford-open-campus-map/tree/436aedfdac84ad1a3b6ef06c12fac89e17221985). Subsequent builds reuse those files. Set `STANFORD_SOURCE` to reuse an existing copy outside `work/build/stanford/source`. The installed game works offline.
+
+Contains data from the Stanford Open Campus Map and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [credits](work/CREDITS.md) for the dataset, individual works and photography.
 
 ```sh
 cd work
+python3 -m venv build/venv
+source build/venv/bin/activate
+python3 -m pip install -r geo/stanford/requirements.txt
 npm ci
 npm run build
 open "build/Palo Alto in Autumn.app"

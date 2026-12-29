@@ -104,6 +104,7 @@ struct Mesh{
 };
 using Geom=shared_ptr<Mesh>;
 #include "CampusWalk.hh"
+#include "CampusRoute.hh"
 #include "Vehicles.hh"
 #include "Orchard.hh"
 #include "CanopyLight.hh"
@@ -135,6 +136,7 @@ struct City{
  id<MTLDevice> dev;
  NSString* base;
  CampusWalk campus;
+ CampusRoute campusRoute;
  JSContext *logic;
  JSValue *game;
  NSArray *places,*targets,*lamps,*scenic,*route;
@@ -184,7 +186,7 @@ struct City{
  float dryLeaves=0,leafSide=0;
  float left=0,total=0;
  City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
-  if(dev)archive.open(base);
+  if(dev){archive.open(base);campusRoute.open(base);}
   script=readFile(base,@"scene.js");marks=readFile(base,@"signs.json");
   world=archive.survey();surveyed=world!=nil;
   if(!surveyed)world=readFile(base,@"world.json");
@@ -240,6 +242,9 @@ struct City{
   ctx[@"stanfordDistrict"]=@(hasCampus);
   if(ctx==logic){
    if(hasCampus){
+    ctx[@"stanfordPath"]=^NSArray*(double x,double z,double X,double Z){
+     return this->campusRoute.directions(this->campus,float2{float(x),float(z)},float2{float(X),float(Z)});
+    };
     ctx[@"stanfordGrade"]=^double(double x,double z,double last){
      return this->campus.grade(x,z,last);
     };

@@ -7,7 +7,10 @@ import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {trackCenter} from './track.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
-export const mapSheet=[-704,-960,1792,2560]
+import {connected} from './campusBoundary.js'
+import {inbound,ovalWalk} from './stanfordWalk.js'
+
+export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
  ['Palo Alto Ave',-44,-581.99,-.043,.58],['Palo Alto Ave',493,-658.58,-.45,.54],
  ['Middlefield Rd',836,-542,1.235,.58],['Sand Hill Rd',-422,-698.5,.142,.54],
@@ -26,9 +29,19 @@ export const streetNames=[
  ['Embarcadero Bike Path',-220,676,-1.571,.88],['Alma St',-176,253,-1.571,1.55],
  ['CALTRAIN',trackCenter(314),314,-1.571,.3],['DOWNTOWN',250,209,0,0,1],
  ['PROFESSORVILLE',359,898,0,0,1],['PALY',-447,1061,0,0,1],
- ['STANFORD',-516,343,0,.34,1],['HERITAGE PARK',262,489,0,.97,1]
+ ...(connected?[
+  ['STANFORD',-1753,347,0,0,1],['MEDICAL CENTER',-1685,-243,0,.27,1],
+  ['ARBORETUM',-974,104,-.399,.28,1],['ATHLETICS',-1114,1036,0,.38,1],
+  ['LAKE LAGUNITA',-2576,398,-.22,.37,1],['WHITE PLAZA',-2074,896,-.408,.74,1],
+  ['MAIN QUAD',-1904,667,-.401,1.42,1],['THE OVAL',-1641,549,-.403,1.37,1],
+  ['Escondido Mall',-1832,941,1.16,1.1],['Campus Drive',-1150,378,1.105,1.02],
+  ['Arboretum Road',-834,48,1.37,.56],['Galvez Street',-1030,863,1.156,.73],
+  ['Palm Drive',-1170,346,-.404,.355],['Serra Mall',-1795,784,1.164,.84],
+  ['Lomita Drive',-1409,285,-.407,1.1],['Museum Way',-1382,424,1.16,1.42],
+  ['El Camino Real',-504,823,-1.421,.72],['Quarry Road',-639,-263,.043,.68]
+ ]:[['STANFORD',-516,343,0,.34,1]]),['HERITAGE PARK',262,489,0,.97,1]
 ]
-export function baseMap(ctx,data){
+export function baseMap(ctx,data,drawCampus){
  const [x,z,w,h]=mapSheet
  const scale=ctx.canvas.width/w
  ctx.save()
@@ -74,7 +87,7 @@ export function baseMap(ctx,data){
  }
  ctx.beginPath();ctx.fillStyle='#d8b995';ctx.arc(-60.229,-16.722,4.215,0,TAU);ctx.fill()
  const line=[]
- for(let t=z;t<z+h+24;t+=24)line.push(trackCenter(t),t)
+ for(let t=z;t<Math.min(z+h+24,1610);t+=24)line.push(trackCenter(t),t)
  path(line,'#c8bdb2',13)
  path(line,'#9c8f7d',5)
  ctx.setLineDash([5,5]);path(line,'#fbf4e1',2.7);ctx.setLineDash([])
@@ -119,8 +132,20 @@ export function baseMap(ctx,data){
   tunnel([-247,from,-188,from])
  }
  ctx.restore()
- ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);ctx.rect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1]);ctx.fill('evenodd')
- ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.strokeRect(limits[0],limits[1],limits[2]-limits[0],limits[3]-limits[1])
+ if(drawCampus){
+  drawCampus(ctx)
+  ctx.save()
+  ctx.lineJoin='round';ctx.lineCap='round'
+  const palm=[...inbound,...ovalWalk].flat()
+  path(palm,'#fff9e6',7.5);path(palm,'#497967',3.48)
+  ctx.restore()
+ }
+ const area=connected?[-584,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
+  -662,1596,-728,1832,-847,2285,-857,2406,-3184,2406,-3184,-822,-1083,-822,-1065,-644,
+  -993,-503,-951,-323,-921,-219,-886,-206,-768,-247,-742,-251,-695,-249,-584,-242]:
+  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],limits[0],limits[3]]
+ ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
+ ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()
  ctx.restore()
 }
 // Pins separate at small scales and drift back to their street coordinates when zoomed.

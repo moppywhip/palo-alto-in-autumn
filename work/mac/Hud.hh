@@ -352,8 +352,9 @@ struct Hud {
   auto project=[&](double x,double z){return pt(mx(r)+(x-cx)*zoom,my(r)+(z-cz)*zoom);};
   save();[roundBox(outer,23) addClip];NSRectClip(r);
   fill(r,0,ink(0xdcd5c4));
-  auto origin=project(-704,-960);
-  [game.paper drawInRect:box(origin.x,origin.y,1792*zoom,2560*zoom) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:@{NSImageHintInterpolation:@(NSImageInterpolationHigh)}];
+  auto sheet=game.mapSheet;
+  auto origin=project(sheet.origin.x,sheet.origin.y);
+  [game.paper drawInRect:box(origin.x,origin.y,sheet.size.width*zoom,sheet.size.height*zoom) fromRect:NSZeroRect operation:NSCompositingOperationSourceOver fraction:1 respectFlipped:YES hints:@{NSImageHintInterpolation:@(NSImageInterpolationHigh)}];
   for(NSArray* road in game.labels){
    bool district=road.count>=6;
    if(zoom<[road[4] doubleValue])continue;
@@ -418,7 +419,7 @@ struct Hud {
     continue;
    }
    save();soften(4,1.68,.32);circle(p.x,p.y,m+(on||selected?2.16:0),selected?toast:(on?ink(0x527364):moss),paper,2.3);restore();
-   label(mapKey(j),box(p.x-m,p.y-m,2*m,2*m),bold(12),white);
+   label(mapKey(j),box(p.x-m,p.y-m,2*m,2*m),bold(j>=campusIndex?10.4:12),white);
   }
   if(shops&&stops){
    int current=game.resultIndex();
@@ -470,7 +471,7 @@ struct Hud {
   auto closeX=nx(outer)-30;
   disk(closeX,top+30,@"xmark",A::back,0,true,31);
   eyebrow(game.jumping?@"Preparing streets":@"Walking map",box(left,top+20,usable-40,14),toast);
-  label(shops?@"Walk-ins":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
+  label(shops?@"Walk-ins":game.destination>=campusIndex?@"Stanford":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
   Rect swap=box(left+usable-104,top+44,106,29);
   bool toggle=hit(swap,A::directory,0,@"Switch between landmarks and walk-ins   Tab");
   fill(swap,15,toggle?ink(0xd9e0cc):ink(0xe4e9d9));
@@ -484,16 +485,17 @@ struct Hud {
    if(!stops)return;
   }else{
   int startAt=0,last=stops;
-  if((end-start)/stops<23.5){
-   int split=(stops+1)/2;
-   bool next=game.destination>=split;
-   if(next)startAt=split;else last=split;
-   for(int j=0;j<2;j++){
-    int first=j?split:0;
-    Rect tab=box(left-5+j*(usable+14)*.5,start,usable*.5+2,26);
+  if(game.extended()||(end-start)/stops<23.5){
+   int next=game.destination>=campusIndex?2:game.destination>=16?1:0;
+   startAt=next*16;last=std::min(startAt+16,stops);
+   int pages=game.extended()?3:2;
+   for(int j=0;j<pages;j++){
+    int first=j*16;
+    double width=(usable+14)/pages;
+    Rect tab=box(left-5+j*width,start,width-4,26);
     bool on=hit(tab,A::select,first,@"Select the first place in this group");
     fill(tab,8,j==next?moss:ink(on?0xe7dfcf:0xefe8d9));
-    NSString* range=j?@"Page 2":@"Page 1";
+    NSString* range=j==2?@"Stanford":j==1?@"Town II":@"Town I";
     label(range,tab,bold(12),j==next?white:dark);
    }
    start+=33;
@@ -506,7 +508,7 @@ struct Hud {
    bool on=hit(row,A::select,i,lh<49?place[@"street"]:nil);
    if(selected||on)fill(row,9,ink(selected?0xf6e4cf:0xf0ecdf));
    circle(left+13,cy,std::min(11.5,lh*.402),selected?toast:moss);
-   label(mapKey(i),box(left,cy-12,26,24),bold(11.6),cream);
+   label(mapKey(i),box(left,cy-12,26,24),bold(i>=campusIndex?10:11.6),cream);
    bool sub=lh>=49;
    label(place[@"name"],box(left+37,cy-(sub?18:12),usable-54,24),bold(lh<24?12.:13.5),dark,-1);
    if(sub)label(place[@"street"],box(left+37,cy+2,usable-53,18),sans(11.5),dim,-1);

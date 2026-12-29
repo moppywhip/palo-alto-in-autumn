@@ -109,6 +109,9 @@ static NSString* appName=@"Palo Alto in Autumn";
     self.needsDisplay=YES;return;
    }
    const int stops=int(g->city.places.count);
+   if(g->shift)for(int i=0;i<(int)std::size(campusKeys)&&i+campusIndex<stops;i++){
+    if(code==campusKeys[i]){[self press:A::select value:i+campusIndex];return;}
+   }
    for(int i=0;i<(int)std::size(shortcuts)&&i+10<stops;i++){
     if(code==shortcuts[i].code){[self press:A::select value:i+10];return;}
    }
@@ -202,8 +205,8 @@ static NSString* appName=@"Palo Alto in Autumn";
  cursor=next;
  if(panning&&g->page==P::map){
   double s=g->scale();
-  g->centerX=std::clamp(g->centerX-float(dx/s),-584.f,884.f);
-  g->centerZ=std::clamp(g->centerZ-float(dy/s),-863.f,1453.f);self.needsDisplay=YES;
+  g->centerX=std::clamp(g->centerX-float(dx/s),g->west(),884.f);
+  g->centerZ=std::clamp(g->centerZ-float(dy/s),-863.f,g->south());self.needsDisplay=YES;
  }else if(dragging&&!g->menu()){
   g->lookX+=dx*.00455;g->lookY-=dy*.00455;
  }
@@ -603,8 +606,13 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(0);advance(1);require(g.destination==13,"Alma footbridge shortcut");
  tap(13);advance(1);require(g.destination==15,"Willow Place map shortcut");
  tap(3);advance(1);require(g.destination==16,"Grocery map shortcut");
- require(c.places.count==10+std::size(shortcuts),"Every map row has a shortcut");
- for(int k=17;k<int(c.places.count);k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"New destination shortcut");}
+ require(c.places.count>=campusIndex&&c.places.count<=campusIndex+std::size(campusKeys),"Every map row has a shortcut");
+ for(int k=17;k<campusIndex;k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"Town destination shortcut");}
+ for(int k=campusIndex;k<int(c.places.count);k++){
+  auto key=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[k-campusIndex]];
+  [overlay keyDown:key];advance(1);require(g.destination==k,"Campus destination shortcut");
+  if(k==campusIndex)[self capture:@"CampusMap"];
+ }
  tap(125);advance(1);require(g.destination==0,"Map selection wrap");
  tap(48);advance(1);require(g.directory&&g.matches.size()>=40,"Directory from map");
  auto type=[&](NSString* name){
@@ -833,6 +841,27 @@ static NSString* appName=@"Palo Alto in Autumn";
    tap(14);advance(1);tap(36);advance(6);require(c.guiding&&c.goal==18,"Guide from lower level to bike path");tap(7);
    tap(46);advance(1);
   }
+ }
+ if(g.extended()){
+  [self capture:@"TownMap"];
+  press(A::select,campusIndex);advance(1);[self capture:@"ToStanford"];
+  for(int id=campusIndex;id<int(c.places.count);id++){
+   if(id==campusIndex)press(A::jump);
+   else{
+    auto e=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[id-campusIndex]];
+    [overlay keyDown:e];advance(1);tap(49);
+   }
+   advance(16);
+   NSDictionary* target=c.places[id];
+   if(c.subject!=id)fprintf(stderr,"At %d photo subject %d\n",id,c.subject);
+   require(fabsf(c.p.x-[target[@"x"] floatValue])<.28f&&fabsf(c.p.z-[target[@"z"] floatValue])<.28f&&
+      c.p.y>-50.f&&c.subject==id,"Campus destination and camera subject");
+   [self capture:[@"Visit-" stringByAppendingString:target[@"id"]]];
+   tap(46);advance(1);
+  }
+  key(18,true,@"1");key(18,false);advance(1);tap(36);advance(6);
+  require(c.guiding&&c.goal==0&&c.total>1250.f,"Continuous directions to University Avenue");
+  tap(7);tap(46);advance(1);
  }
  tap(17);advance(1);[self capture:@"StationList"];
  press(A::select,9);advance(1);press(A::jump);advance(12);

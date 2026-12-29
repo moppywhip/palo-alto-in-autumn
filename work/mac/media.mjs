@@ -1,4 +1,7 @@
 // Make one paper map, the route preview and artwork for Finder.
+import './useCampus.mjs'
+import {connected} from '../src/campusBoundary.js'
+import {campusPaper} from './campusPaper.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createRequire} from 'node:module'
 import {baseMap,mapSheet,streetNames} from '../src/mapping.js'
@@ -8,13 +11,14 @@ import {start,paly} from '../src/places.js'
 import {setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
 const {createCanvas}=require('@napi-rs/canvas')
-const dir='build/ready/'
+const dir=(process.env.AUTUMN_READY||'build/ready')+'/'
 mkdirSync(dir,{recursive:true})
 let data=JSON.parse(readFileSync('geo/world.json'))
 setPrinter(()=>[0,0,1,1])
 let world=new World(data,null),guide=new Paths(world.nav)
-let sheet=createCanvas(mapSheet[2]*2,mapSheet[3]*2)
-baseMap(sheet.getContext('2d'),data)
+const resolution=connected?1.75:2
+let sheet=createCanvas(mapSheet[2]*resolution,mapSheet[3]*resolution)
+baseMap(sheet.getContext('2d'),data,connected?campusPaper(dir+'../campus.ink'):null)
 writeFileSync(dir+'paper.png',sheet.toBuffer('image/png'))
 let trail=guide.build(start,paly,true)
 if(!trail)throw new Error('Cannot reach Paly from University Avenue.')
