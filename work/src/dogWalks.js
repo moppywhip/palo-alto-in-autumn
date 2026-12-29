@@ -88,13 +88,21 @@ export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=nu
 // Approach a gap over several footsteps. Sweeping the body and nose makes
 // it possible to tuck behind the same railing the handler is following.
 // Keep travel independent of the handler's gait, especially through a turn.
-export function followLead(g,a,X,Y,Z,goal,time,motion,distance){
+export function followLead(g,a,X,Y,Z,goal,time,motion,distance,neighbors=null){
  const q=a.dog,p=q.follow,dt=time-p?.time
  if(!p||dt<0||dt>.21||hypot(p.x-X,p.z-Z)>1.96){
   return q.follow={...goal,time,motion,distance}
  }
  if(dt<.00001)return p
  const gain=1-Math.exp(-dt*14),size=rigs[q.index].size*q.s
+ // A clear destination doesn't guarantee a clear step. A pedestrian
+ // finishing a turn can cross the lead while the dog changes sides.
+ let passing=null
+ if(neighbors)for(const t of neighbors){
+  if(t.a===a||abs(t.x-p.x)>.926||abs(t.z-p.z)>.926||abs(t.y-p.y)>.46)continue
+  if(!passing)passing=[]
+  passing.push(t)
+ }
  const dx=goal.x-p.x,dz=goal.z-p.z,range=hypot(dx,dz)
  const step=min(2.56*dt,gain*range)
  const a0=atan2(dz,dx),dyaw=atan2(sin(goal.yaw-p.yaw),cos(goal.yaw-p.yaw))
@@ -107,7 +115,11 @@ export function followLead(g,a,X,Y,Z,goal,time,motion,distance){
   searchStep:for(const d of fraction?[0,.52,-.52,.97,-.97,1.38,-1.38,1.87,-1.87,2.39,-2.39,pi]:[0]){
    const x=p.x+cos(a0+d)*step*fraction,z=p.z+sin(a0+d)*step*fraction
    const gap=hypot(X-x,Z-z)
-   const score=abs(d)+(1-fraction)*1.753+max(0,.49-gap)*16+max(0,.425-gap)*84+max(0,gap-1.08)*27
+   let score=abs(d)+(1-fraction)*1.753+max(0,.49-gap)*16+max(0,.425-gap)*84+max(0,gap-1.08)*27
+   if(passing)for(const t of passing){
+    const clearance=hypot(x-t.x,z-t.z)
+    score+=max(0,.516-clearance)*24+max(0,.402-clearance)*68
+   }
    if(choice&&choice.score<=score)continue
    if(g.inside(x,z)||g.occupied(x,z,.174*size))continue
    const y=upperPavement(g,{x,z})
@@ -133,7 +145,7 @@ export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,
  if(c.used+Stride*4>c.joints.length||scene.count>2045)return
  const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others)
  if(!P)return
- const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance)
+ const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance,others)
  if(hypot(X-px,Z-pz)<7.3)passingSpace(scene,X,Y,Z,A,.236*q.s,.256*q.s)
  const u=cos(A),v=sin(A)
  const foot=(i,j)=>{

@@ -8,7 +8,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus,resolution
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -33,7 +33,7 @@ struct Game {
  std::bitset<128> keyboard;
  bool third=true,bike=false,steady=false,hide=false,camera=false,shift=false,locked=false,shutter=false;
  bool diagnostics=false,mark=false,active=true,test=false,refresh=true,lockRequested=false,resetInput=false;
- int pace=1,destination=8,photoPage=0,prevCount=0,cap=60;
+ int pace=1,destination=8,photoPage=0,prevCount=0,cap=60,resolution=0;
  int zoomLevel=1;
  double focusMarkUntil=0;
  bool directory=false,foodMenu=false;
@@ -83,12 +83,23 @@ struct Game {
   audio.muted=[p[@"muted"] boolValue];
   if(p[@"vol"])audio.volume=sat([p[@"vol"] floatValue]);
   if(p[@"pace"])pace=std::clamp([p[@"pace"] intValue],0,2);
+  if(p[@"resolution"])resolution=std::clamp([p[@"resolution"] intValue],0,2);
   if(p[@"hz"])cap=[p[@"hz"] intValue]==120?120:60;
  }
  void save(){
   if(test)return;
   [@{@"light":@(renderer.mode),@"quality":@(renderer.quality),@"graphicsVersion":@2,@"fov":@(fov),@"steady":@(steady),@"third":@(third),@"muted":@(audio.muted),
-     @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
+     @"vol":@(audio.volume),@"pace":@(pace),@"hz":@(cap),@"resolution":@(resolution)} writeToFile:path(root,@"Preferences.plist") atomically:YES];
+ }
+ // Keep the display, HUD and photo journal at full backing resolution.
+ // Use a pixel budget so changing the aspect ratio has a predictable cost.
+ std::pair<int,int> renderSize(int w,int h)const{
+  if(camera||shutter||resolution==2||w<640||h<480)return {w,h};
+  const int q=renderer.quality;
+  const double pixels=resolution==1?2140000.:q>=3?1470000.:q==2?2070000.:q==1?1780000.:1140000.;
+  double scale=std::clamp(sqrt(pixels/(w*double(h))),.5,1.);
+  if(scale>=.96)return {w,h};
+  return {int(ceil(w*scale)),int(ceil(h*scale))};
  }
  void resetMap(){mapZoom=1;centerX=150;centerZ=295;}
  void notice(NSString* s,double duration=2.67){
@@ -362,6 +373,7 @@ struct Game {
    case A::pace:pace=tag;save();break;
    case A::graphics:renderer.setQuality(tag);save();break;
    case A::framerate:cap=tag;save();break;
+   case A::resolution:resolution=std::clamp(tag,0,2);save();break;
    case A::performance:diagnostics=tag;break;
    case A::angle:fov=std::clamp(fov+tag,46.f,86.f);save();break;
    case A::vol:audio.volume=sat(audio.volume+.1f*tag);audio.muted=audio.volume<.02f;audio.reset();save();break;

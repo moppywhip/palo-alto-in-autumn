@@ -60,6 +60,7 @@ struct CanopySteps{
  static constexpr int full=bins+overlap;
  static_assert(bins<=127);
  uint32_t start[bins+1],size[bins+1];
+ vector<uint32_t> sprigs;
  id<MTLBuffer> ranks=nil;
  uint32_t end(int i)const{return start[i]+size[i];}
  struct Window{uint32_t begin,count;};
@@ -79,6 +80,7 @@ struct CanopySteps{
 #include "MeshArchive.hh"
 #include "MeadowPatch.hh"
 #include "LeafPatch.hh"
+#include "StreetVisibility.hh"
 #include "Sweep.hh"
 struct Shrub {
  float x,y,z,r,h,color,model,a,flower;
@@ -91,6 +93,7 @@ struct Mesh{
  vector<Shrub> bushes;
  vector<MeadowPatch> meadow;
  LeafPatch litter;
+ StreetParts parts;
  id<MTLBuffer> v=nil,i=nil;
  uint32_t count=0,num=0,panes=0;
  shared_ptr<CanopySteps> detail;
@@ -139,7 +142,7 @@ struct City{
  vector<Actor> parked,traffic;
  array<VehicleFootprint,88> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
- vector<float> joints;
+ vector<float> joints,blends;
  NSArray* catalog;
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
@@ -184,6 +187,7 @@ struct City{
   world=archive.survey();surveyed=world!=nil;
   if(!surveyed)world=readFile(base,@"world.json");
   logic=[JSContext new];game=make(logic);
+  [game invokeMethod:@"tabletops" withArguments:@[readFile(base,@"tabletops.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];
@@ -240,7 +244,7 @@ struct City{
   if(ctx.exception||!api||api.isUndefined)throw std::runtime_error("Cannot initialise city generator.");
   return api;
  }
- static const void* raw(JSValue* obj){
+ static void* raw(JSValue* obj){
   JSValueRef err=nullptr;
   JSObjectRef a=JSValueToObject(obj.context.JSGlobalContextRef,obj.JSValueRef,&err);
   if(err)return nullptr;
@@ -313,6 +317,7 @@ struct City{
    }
    if(geo->count){
     geo->litter.collect(geo->verts(),geo->num,geo->index(),geo->count);
+    geo->parts.collect(geo->verts(),geo->index(),geo->count-geo->litter.indices);
     MeadowPatch::collect(geo->meadow,geo->verts(),geo->index(),geo->count-geo->litter.indices);
    }
    if(!staged&&builder.exception){NSLog(@"Geometry error %@",builder.exception);builder.exception=nil;}
@@ -392,8 +397,29 @@ struct City{
   int count=[batch[3] toInt32];
   joints.clear();
   if(count>0&&size_t(count)<=poseFloats){
-   auto source=(const float*)raw(batch[2]);
+   constexpr int stride=20*12,record=stride+2;
+   int len=[batch[5] toInt32];
+   if(len<0||len%record||len/record>count/stride)
+    throw std::runtime_error("Invalid pose blend list.");
+   // A pointer into JavaScriptCore is valid only until the next JS
+   // call. Copy the smaller side first, then finish the current pose
+   // in its own array so the JS history swap sees the blended rig.
+   if(len){
+    auto b=(const float*)raw(batch[4]);
+    if(!b)throw std::runtime_error("Missing pose blends.");
+    blends.assign(b,b+len);
+   }
+   auto source=static_cast<float*>(raw(batch[2]));
    if(!source)throw std::runtime_error("Missing pose palette");
+   for(int i=0;i<len;i+=record){
+    const int key=int(blends[i]),j=key<0?-key-1:key;
+    if(j<0||j%12||j>count-(key<0?2:1)*stride)
+     throw std::runtime_error("Invalid pose offset.");
+    const float t=blends[i+1],*b=blends.data()+i+2;
+    float* a=source+j;
+    for(int k=0;k<stride;k++)a[k]+=t*(b[k]-a[k]);
+    if(key<0)memcpy(a+stride,a,stride*sizeof(float));
+   }
    joints.assign(source,source+count);
   }
   if(n>2048||count>poseFloats)throw std::runtime_error("Actor buffer overflow.");

@@ -102,15 +102,21 @@ const seatedLooks=casual.map(([id,style,detail])=>{
  const row=designs[id-20].slice();row[4]=style;row[6]=detail
  return row
 })
+// Empty hands at the table use the same outfit and face as during
+// service. The fork, knife and chopsticks only exist in eating poses.
+const freeHands=[55,56,58,59,60,61,62,63,66,68,69,104,106,108,109,111,112,113]
+const freeKey=180
 export function whenSeated(k){
+ const j=freeHands.indexOf(k)
+ if(j>=0)return freeKey+j
  const i=casual.findIndex(a=>a[0]===k)
  return i<0?k:seatedKey+i
 }
 const workLook=k=>chairLook(k)??barLook(k)
 const barLook=k=>k===linen||k===swizzle?44:k===shaker?49:k===tins?45:k
 const outfit=k=>workLook(k)!==k?designs[workLook(k)-20]:k>=seatedKey?seatedLooks[k-seatedKey]:k>=handlerKey?designs[garments[k-handlerKey]-20]:k>=102?designs[k-102+32]:k>=94?cooks[k-94]:k>=88?studio[k-88]:k>=66?runners[k-66]:designs[k-20]
-export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker,tins,swizzle,...chairModels]
-export function shoulders(k){return outfit(k)[0]}
+export const people=[...designs.map((_,i)=>i+20),...runners.map((_,i)=>i+66),...studio.map((_,i)=>i+88),...cooks.map((_,i)=>i+94),...Array.from({length:12},(_,i)=>102+i),...seatedLooks.map((_,i)=>seatedKey+i),linen,shaker,tins,swizzle,...chairModels,...freeHands.map((_,i)=>freeKey+i)]
+export function shoulders(k){return outfit(freeHands[k-freeKey]??k)[0]}
 export const palette=[0x344552,0x265766,0x2b393b,0x9b5640,0xd0a474,0xb34631,0x5d6c53,0x526d75,0x586376,0x435232,0x303135,0x292d3a,0x272c37,0x677579,0x406683,0x8e403e,0xddd3b9,0x52343e,0xaa7453,0xe9d4b8,0x2c5551,0xbe7c3c,0x334946]
 const ink=0x242225,wool=0xe3dbc9,denim=0x3b556c,silver=0x8b908e
 const dye=75,skin=76,knit=77,leather=M.MATTE
@@ -391,7 +397,7 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false,cha
  bind(b,start,h+1,h,y=>.593*smooth(1.068,1.138,y))
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
- const hand=(lead&&d>0)||track||grip||hair==='helmet'||meal&&(d>0||meal===2)
+ const hand=(lead&&d>0)||track&&chair!==3||grip||hair==='helmet'||meal&&(d>0||meal===2)
  if(grip&&extra==='cup')takeaway(b,l,z,tone,style==='puffer')
  else if(l===2&&(!hand||chair===1))restingHand(b,tone,d,z,false,chair===1)
  else if(l===2){
@@ -533,6 +539,8 @@ function barTool(b,l,id){
  bind(b,v,15)
 }
 export function person(id,l){
+ const empty=freeHands[id-freeKey]
+ if(empty)id=empty
  const task=id,barber=chairModels.includes(task),staff=barber&&task<clientA
  id=workLook(id)
  const b=new Batch(l===2?9600:l?2860:1110)
@@ -541,10 +549,11 @@ export function person(id,l){
  const [w,tone,hair,cut,style,pants,detail]=outfit(id)
  const extra=staff?'apron':barber?'':detail
  if(id>=seatedKey)id=casual[id-seatedKey][0]
- const meal=id>=52&&id<=63
+ const meal=!empty&&id>=52&&id<=63
  streetFace(b,l,tone,hair,cut,extra,w,id)
  upper(b,l,tone,style,extra,w,id)
- for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,id>=99||staff?2:meal||id>=94||task===swizzle,lead,staff?1:barber?2:0)
+ for(let j=0;j<2;j++)limbs(b,l,tone,cut,style,pants,extra,w,j,empty?false:id>=99||staff?2:meal||id>=94||task===swizzle,lead,staff?1:barber?2:empty?3:0)
+ if(empty)return b
  if(id>=102){
   const start=b.vi
   dinnerKnife(b,l,w)

@@ -60,7 +60,7 @@ static NSString* appName=@"Palo Alto in Autumn";
 }
 - (void)updateCapture{
  if(!g)return;
- if(g->resetInput){dragging=panning=false;g->resetInput=false;}
+ if(g->resetInput||!g->active){dragging=panning=focusing=false;g->resetInput=false;}
  bool want=g->lockRequested&&g->active&&!g->menu()&&!g->test;
  if(g->locked==want)return;
  if(want){
@@ -162,11 +162,15 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(g&&event.keyCode<128)g->keyboard.reset(event.keyCode);
 }
 - (void)mouseExited:(NSEvent*)event{
+ // A drag keeps its last window coordinate even beyond the tracking area.
+ // Replacing it with the hover sentinel adds a spurious jump on reentry.
+ if(dragging||panning)return;
  cursor=NSMakePoint(-100,-100);self.needsDisplay=YES;
 }
 - (void)mouseMoved:(NSEvent*)event{
  if(!g)return;
  if(g->locked){g->lookX+=event.deltaX*.00279;g->lookY-=event.deltaY*.00279;return;}
+ if(dragging||panning)return;
  cursor=[self convertPoint:event.locationInWindow fromView:nil];
  bool over=false;
  for(auto& b:g->controls)if(NSPointInRect(cursor,b.rect)){over=true;break;}
@@ -256,10 +260,11 @@ static NSString* appName=@"Palo Alto in Autumn";
  GPU dev;Texture screenTexture;
  shared_ptr<Game> game;
  NSTimer* loading;
- dispatch_semaphore_t slots;
+ std::atomic<int> queued;
  std::atomic<double> gpuSample;
  bool testing,started,closing;
- int fpsFrames,savedFrames,frameNumber;
+ std::atomic<int> fpsFrames;
+ int savedFrames,frameNumber;
  double fpsStamp,lastTime,lastHud;
  NSString *testRoot,*support;
 }
@@ -349,7 +354,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   [window center];
   if(testing){window.alphaValue=.01;[window orderBack:nil];}
   else{[window makeKeyAndOrderFront:nil];[NSApp activateIgnoringOtherApps:YES];}
-  slots=dispatch_semaphore_create(3);
+  queued=0;
   // Build the scene, pipelines and opening cells away from AppKit. Only
   // the main queue touches the window or publishes the completed game.
   const auto device=dev;
@@ -398,7 +403,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!game||testing||closing)return;
  game->active=active;game->audio.paused=!active;
  if(!active){game->releaseKeys();game->lockRequested=false;[overlay updateCapture];game->audio.reset();}
- lastTime=seconds();view.paused=!active;
+ lastTime=fpsStamp=seconds();fpsFrames=0;view.paused=!active;
 }
 - (void)windowDidBecomeKey:(NSNotification*)note{[self state:true];}
 - (void)windowDidResignKey:(NSNotification*)note{[self state:false];}
@@ -430,11 +435,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!testing&&view.preferredFramesPerSecond!=g.cap)view.preferredFramesPerSecond=g.cap;
  g.step(dt);
  if(g.lockRequested!=g.locked||g.resetInput)[overlay updateCapture];
- fpsFrames++;
  if(now-fpsStamp>.48){
-  double speed=fpsFrames/(now-fpsStamp);
+  double speed=fpsFrames.exchange(0)/(now-fpsStamp);
   g.fps=g.fps>0?(g.fps*.4+speed*.6):speed;
-  fpsFrames=0;fpsStamp=now;
+  fpsStamp=now;
   g.gpuMs=gpuSample.load();
  }
  double interval=g.flashUntil>now-.13?.015:g.city.guiding||g.diagnostics?.141:.36;
@@ -442,6 +446,12 @@ static NSString* appName=@"Palo Alto in Autumn";
   overlay.needsDisplay=YES;g.refresh=false;lastHud=now;
  }
  if(g.menu()&&!testing&&now-g.graphicTime<.083)return;
+ // Drop a render request if the queue is full. Input, walking and
+ // camera prediction already advanced. Never block the event thread
+ // for a GPU timeout or reserve a drawable while waiting for a slot.
+ // At 60 Hz the third set of instance buffers covers an occasional
+ // long frame. At 120 Hz keep only one pending to reduce input delay.
+ if(queued.load()>=(g.cap==60?3:2)){g.skipped++;return;}
  auto drawable=view.currentDrawable;
  if(!drawable){
   if(testing)throw std::runtime_error("No device drawable for the app test.");
@@ -450,29 +460,39 @@ static NSString* appName=@"Palo Alto in Autumn";
  auto target=drawable.texture;
  int w=(int)target.width,h=(int)target.height;
  if(!w||!h)return;
- if(dispatch_semaphore_wait(slots,dispatch_time(DISPATCH_TIME_NOW,100*NSEC_PER_MSEC))!=0){g.skipped++;return;}
  auto& r=g.renderer;
  g.graphicTime=now;
- if(!screenTexture||screenTexture.width!=w||screenTexture.height!=h)screenTexture=texture(dev,@"Game view",w,h,Screen);
- int maxW=r.quality>2?3840:r.quality==2?3456:r.quality==1?2432:1680;
- float ratio=std::min(1.f,maxW/float(w));
- int rw=std::max(1,int(std::round(w*ratio))),rh=std::max(1,int(std::round(h*ratio)));
+ auto [rw,rh]=g.renderSize(w,h);
+ r.systemScaler=g.resolution==1;
+ // A writable drawable can receive the final film pass directly.
+ // Keep a separate texture for readback, including the app checks.
+ bool direct=!testing&&!g.shutter&&(target.usage&MTLTextureUsageShaderWrite);
+ if(!direct&&(!screenTexture||screenTexture.width!=w||screenTexture.height!=h))
+  screenTexture=texture(dev,@"Game view",w,h,Screen);
  Cmd cmd=[r.queue commandBuffer];
  cmd.label=@"Palo Alto";
- r.render(cmd,screenTexture,g.clock,rw,rh);
- auto blit=[cmd blitCommandEncoder];
- [blit copyFromTexture:screenTexture toTexture:target];
- [blit endEncoding];
+ r.render(cmd,direct?target:screenTexture,g.clock,rw,rh);
+ if(!direct){
+  auto blit=[cmd blitCommandEncoder];
+  [blit copyFromTexture:screenTexture toTexture:target];
+  [blit endEncoding];
+ }
  NSDictionary *item=nil;Buffer shot=nil;NSString* file=nil;
  if(g.shutter){
   g.shutter=false;item=g.journal.metadata(g.city,timesOfDay[r.mode].name);
   shot=Renderer::readPixels(cmd,screenTexture);file=g.journal.file(item[@"name"]);
  }
- auto signal=slots;
- [cmd presentDrawable:drawable];
+ queued++;
+ if(!testing)[drawable addPresentedHandler:^(id<MTLDrawable> shown){
+  if(shown.presentedTime>0)self->fpsFrames++;
+ }];
+ // Ask the compositor to keep a 60 Hz frame through both 120 Hz
+ // refreshes. Leave a small tolerance for the display clock.
+ if(g.cap==60&&!testing&&!g.menu())[cmd presentDrawable:drawable afterMinimumDuration:.016];
+ else [cmd presentDrawable:drawable];
  [cmd addCompletedHandler:^(Cmd done){
   self->gpuSample=(done.GPUEndTime-done.GPUStartTime)*1000;
-  dispatch_semaphore_signal(signal);
+  self->queued--;
   if(done.error)NSLog(@"Rendering diagnostic %@",done.error);
   if(shot&&!self->testing){
    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{@autoreleasepool{
@@ -526,7 +546,12 @@ static NSString* appName=@"Palo Alto in Autumn";
    return [NSEvent mouseEventWithType:type location:p modifierFlags:0 timestamp:seconds() windowNumber:window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:.8];
   };
   [overlay mouseDown:event(NSEventTypeLeftMouseDown,0)];
-  if(dx)[overlay mouseDragged:event(NSEventTypeLeftMouseDragged,dx)];
+  if(dx){
+   [overlay mouseDragged:event(NSEventTypeLeftMouseDragged,dx*.5)];
+   [overlay mouseExited:event(NSEventTypeMouseMoved,dx*.5)];
+   [overlay mouseMoved:event(NSEventTypeMouseMoved,-29)];
+   [overlay mouseDragged:event(NSEventTypeLeftMouseDragged,dx)];
+  }
   [overlay mouseUp:event(NSEventTypeLeftMouseUp,dx)];
  };
  auto advance=[&](int count){
@@ -550,6 +575,11 @@ static NSString* appName=@"Palo Alto in Autumn";
   [overlay mouseDown:e];[overlay mouseUp:e];
  };
  advance(15);[self capture:@"Launch"];
+ const float startDrag=g.lookX;
+ focusPoint(.45,.52,86);
+ require(fabsf(g.lookX-startDrag-.00455f*86)<.00005f,"Mouse exit changed the orbit during a drag");
+ focusPoint(.56,.52,-86);
+ require(fabsf(g.lookX-startDrag)<.00005f,"Unexpected input after reversing the drag");
  auto player=[&](int id){for(auto& a:c.traffic)if(a.key==id)return true;return false;};
  require(c.third&&g.third&&player(64)&&length(c.lens().pos()-c.p.pos())>1.1f,"Follow camera and walker on launch");
  tap(14);advance(3);
@@ -808,6 +838,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  press(A::jump);advance(15);
  require(fabs(c.p.x+472.882)<.25&&fabs(c.p.z-953.237)<.25&&c.subject==8,"Arrival on Paly tower lawn");[self capture:@"Tower"];
  tap(8);advance(2);tap(24);advance(8);require(g.camera&&g.zoomLevel==2&&!c.third&&!player(64),"Camera zoom and unobstructed lens");
+ require(g.renderSize(3024,1896)==std::pair{3024,1896},"Save photographs at full display resolution");
  [self capture:@"Camera"];press(A::streetView);
  require([g.testViewLink containsString:@"37.436026"]&&[g.testViewLink containsString:@"-122.157662"]&&[g.testViewLink containsString:@"&heading="],"Street View link at Paly");
  int count=(int)g.journal.entries.count;tap(49);advance(2);
@@ -820,6 +851,14 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(53);tap(53);if(g.camera)tap(8);
  tap(44);advance(1);[self capture:@"Guide"];
  press(A::graphics,3);advance(1);require(g.renderer.quality==3,"Cinema setting");
+ press(A::resolution,0);advance(2);
+ auto smooth=g.renderSize(3024,1896);
+ require(smooth.first>=1512&&smooth.first<1900&&smooth.second>=948,"Smooth display sizing");
+ press(A::resolution,1);advance(2);
+ require(g.resolution==1&&g.renderSize(3024,1896).first>smooth.first,"MetalFX selection");
+ press(A::resolution,2);advance(2);
+ require(g.renderSize(3024,1896)==std::pair{3024,1896},"Native display selection");
+ press(A::resolution,0);advance(1);
  press(A::graphics,1);advance(1);require(g.renderer.quality==1,"Graphics selector");
  [self capture:@"Options"];press(A::reset);advance(4);
  tap(5);require(c.guiding,"Guide did not start on G.");

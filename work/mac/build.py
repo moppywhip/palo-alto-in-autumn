@@ -13,7 +13,7 @@ def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
+ if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
   light=Path('build/bounce')
   if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
@@ -25,7 +25,7 @@ def stage(rebake):
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.
    shader=file.read_text()
-   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait']:
+   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait','Steam']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
    grid=subprocess.check_output(['node','--input-type=module','-e','import {fixtureGrid} from "./mac/fixtures.mjs";process.stdout.write(fixtureGrid())'])
    (ready/'fixtures.bin').write_bytes(grid)
@@ -34,7 +34,7 @@ def stage(rebake):
  # Keep incremental developer builds honest. The game checks this input
  # digest before using any precompiled scene pages, including in --quick.
  key=hashlib.sha256()
- for name in ['scene.js','signs.json','world.json']:
+ for name in ['scene.js','signs.json','world.json','tabletops.json']:
   key.update((ready/name).read_bytes())
  for name in ['City.hh','MeshArchive.hh','district.mm']:
   key.update((Path('mac')/name).read_bytes())
@@ -57,7 +57,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.51.0',CFBundleVersion='5100',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.52.0',CFBundleVersion='5200',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  © OpenStreetMap contributors')

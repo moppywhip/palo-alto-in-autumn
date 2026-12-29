@@ -8,6 +8,8 @@ import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
 import {hang,setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
+import {TableSurvey} from './tableSurvey.mjs'
+import {hotSurfaces} from './hot.mjs'
 import {FrontLight,frontGrid} from './frontLight.mjs'
 import {paintShopLight} from './shopLight.mjs'
 import {plates,sheetSize} from './letterpress.mjs'
@@ -27,7 +29,8 @@ console.time('Compile signs')
 for(let key of world.life.catalog)world.life.model(key,2)
 // Stream the highest-detail blocks in each region to the indirect light
 // pass. Wait for each batch before letting World reuse the typed arrays.
-const openings=new FrontLight()
+const openings=new FrontLight(),kettles=hotSurfaces()
+const tableSurvey=new TableSurvey(world.life.crowd)
 let tot=0
 const [cols,bands,width,heightPx,step,x0,z0]=execFileSync('build/bounce',{encoding:'utf8'}).trim().split(/\s+/).map(Number)
 const regions=Array.from({length:cols*bands},(_,i)=>{
@@ -49,7 +52,10 @@ for(let cell of world.blocks.values()){
  for(let lev of [2,1,0]){
   let b=world.emit(cell,lev)
   checkCell(cell,b)
-  if(lev===2&&b.vi)openings.gather(b)
+  if(lev===2&&b.vi){
+   openings.gather(b)
+   tableSurvey.gather(cell,b)
+  }
   tot+=b.vi*28+b.ii*4
   if(lev===2&&b.vi)for(let {send,x,z}of regions){
    // Include sources from both sides of the region boundary.
@@ -60,6 +66,8 @@ for(let cell of world.blocks.values()){
   }
  }
 }
+writeFileSync('build/ready/hot.bin',kettles())
+writeFileSync('build/ready/tabletops.json',JSON.stringify(tableSurvey.result()))
 const sources=openings.sources()
 writeFileSync('build/ready/windows.bin',frontGrid(sources))
 console.log(sources.length,'illuminated openings, including',sources.length-openings.panes.length,'on the street')

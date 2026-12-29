@@ -61,6 +61,7 @@ import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
+import {distantPose} from './distantPose.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
 import {passingGlance} from './glance.js'
@@ -140,6 +141,22 @@ export class Crowd{
   studyGuests((q,act,k,c,s)=>this.patrons.push({...this.design(act,k),x:q.x,y:q.y,z:q.z,a:q.a,c,s}))
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
+ }
+ // Full-detail table and place-setting survey. Keep any custom
+ // poses or props, and ignore unmatched rows in incremental builds.
+ tabletops(rows){
+  const ids=new Map()
+  for(let a of [...this.static,...this.patrons])if(!a.support&&(a.act===seated||a.act===stool))ids.set(a.index,a)
+  for(const [id,x,z,left,right] of rows){
+   const a=ids.get(id)
+   if(!a||Math.abs(a.x*1000-x)>.51||Math.abs(a.z*1000-z)>.51)continue
+   // Several diners relax the free hand on the knee even with ample
+   // space on both sides of the table.
+   const both=left&&right&&a.phase>2.322
+   const lead=left&&(!right||a.phase<1.17)?-1:1
+   a.support={raise:0,foot:0,rests:[left,right],leadHand:lead,
+    lap:!left&&!right?'both':both?0:-lead}
+  }
  }
  design(act,choice=0){
   const r=this.r
@@ -876,7 +893,11 @@ export class Crowd{
    const ok=a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.212&&
     a.priorModel===key&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
    if(ok)l.set(this.lastJoints.subarray(a.prior,a.prior+Stride),j+Stride)
-   else l.copyWithin(j+Stride,j,j+Stride)
+   else if(this.blends?.count&&this.blends.data[this.blends.count-Stride-2]===j){
+    // On entry the native mixer must fill both slots with the *same*
+    // interpolated rig, or a stationary actor gets a false velocity.
+    this.blends.data[this.blends.count-Stride-2]=-j-1
+   }else l.copyWithin(j+Stride,j,j+Stride)
    scene.push(key,x,y,z,yaw,a.c,a.s,5,2,fade,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
    a.prior=j;a.priorModel=key;a.priorFrame=this.frameNo;a.priorTime=time
    a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
@@ -891,6 +912,7 @@ export class Crowd{
   this.lastJoints=this.joints;this.joints=past
   this.frameNo++
   this.used=barista(this.joints,time)
+  if(this.blends)this.blends.count=0
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
@@ -906,7 +928,9 @@ export class Crowd{
       follow?.active&&!follow.w.bike&&!follow.w.seat&&
       ((run>.44&&follow.speed<3.147)||time-a.greeted?.time<1.197))
     notice=passingGlance(follow,a,time,x,y,z,yaw)
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
+   if(d>12.5&&!a.form&&!a.dog&&!speed&&!local&&!run&&a.act!==walk&&a.act!==riding&&a.act!==collect)
+    distantPose(this.joints,this.used,a,time,d,this.blends)
+   else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)
@@ -971,6 +995,16 @@ export class Crowd{
    const z=mix(nodes[i],nodes[i+1],phase-i),x=170.814-a.d*a.offset
    if(!active(x,z))continue
    add(a,x,.017,z,a.d*pi/2,(nodes[i+1]-nodes[i])/36,1,a.d*z,1.5)
+  }
+  // The leash is solved after its handler takes a step. Reserve space
+  // for the dog's actual approach as well as its handler. The pair can
+  // be walking on opposite sides of a street tree for several steps.
+  const pets=[]
+  for(const {a} of nearby){
+   const p=a.dog?.follow
+   if(!p||p.time>time||time-p.time>.18)continue
+   const reach=Math.min(.246,(time-p.time+.098)*a.speed*p.motion)
+   pets.push({a,x:p.x+cos(p.yaw)*reach,z:p.z+sin(p.yaw)*reach})
   }
   // Resolve passing close to the camera after everyone has a pose target.
   // Fixed seats and people on a crosswalk have priority over through traffic.
@@ -1041,6 +1075,13 @@ export class Crowd{
     }else giveWay(t,u,v,d)
    }
   }
+  for(const pet of pets)for(const t of nearby){
+   if(t.a===pet.a||t.a.act!==walk||t.a.span||abs(t.x-pet.x)>.57||abs(t.z-pet.z)>.57)continue
+   const dx=t.x-pet.x,dz=t.z-pet.z,gap=hypot(dx,dz)
+   if(gap>.57)continue
+   const u=gap<.001?-sin(t.yaw):dx/gap,v=gap<.001?cos(t.yaw):dz/gap
+   giveWay(t,u,v,.57-gap)
+  }
   // Resolve changes of passing lane at walking speed, using the same
   // person as the previous skinning pose even when nearby order changes.
   for(const t of nearby){
@@ -1056,7 +1097,9 @@ export class Crowd{
     }
     if(d<2.48)yieldStep(this.nav,t,px,pz)
    }
-   place(a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
   }
+  // All feet are now placed for this tick, including neighbors emitted
+  // later in the draw order. Use those same positions for leashed dogs.
+  for(const t of nearby)place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
  }
 }

@@ -227,6 +227,7 @@ struct Orchard {
   }
   if(fine.size()!=coarse.size()||fine.size()<=bins||coarse.back()!=sprays.size())
    throw std::runtime_error("Canopy cuts do not cover all the shoots.");
+  cuts->sprigs=fine;
   ix.insert(ix.end(),wood.begin(),wood.end());
   auto middle=uint32_t(ix.size());
   for(int i:order){

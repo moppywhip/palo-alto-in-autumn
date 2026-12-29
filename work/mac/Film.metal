@@ -1,7 +1,7 @@
 // Cubic reprojection using paired centre taps. Preserve fine stationary
 // edges such as the theatre's reader board and the overhead wires.
-inline float3 historySample(texture2d<half> past,float2 uv,constant Frame& f){
- float2 grid=uv*f.viewRect.xy-.5f;
+inline float3 historySample(texture2d<half> past,float2 uv,float2 size){
+ float2 grid=uv*size-.5f;
  float2 t=fract(grid);
  float2 w0=t*(-.5f+t*(1.f-.5f*t));
  float2 w1=1.f+t*t*(-2.5f+1.5f*t);
@@ -9,7 +9,7 @@ inline float3 historySample(texture2d<half> past,float2 uv,constant Frame& f){
  float2 w3=t*t*(-.5f+.5f*t);
  float2 mid=w1+w2;
  float2 s=floor(grid)+.5f;
- float2 a=(s-1.f)*f.viewRect.zw,b=(s+w2/mid)*f.viewRect.zw,c=(s+2.f)*f.viewRect.zw;
+ float2 a=(s-1.f)/size,b=(s+w2/mid)/size,c=(s+2.f)/size;
  float3 sum=float3(past.sample(linearClamp,b).rgb)*(mid.x*mid.y);
  sum+=float3(past.sample(linearClamp,float2(a.x,b.y)).rgb)*(w0.x*mid.y);
  sum+=float3(past.sample(linearClamp,float2(c.x,b.y)).rgb)*(w3.x*mid.y);

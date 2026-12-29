@@ -5,6 +5,7 @@ import {carTrim} from '../src/motors.js'
 import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {diningGain} from '../src/dining.js'
+import {Stride,Capacity} from '../src/pose.js'
 import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
 import {sprout,plant} from '../src/forest.js'
@@ -49,7 +50,14 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod,vehicle=false){return record(vehicle?carTrim(id,lod):world.life.model(id,lod))},
-  actors(x,z,time){return world.life.frame(x,z,time,walker.follow)},
+  tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},
+  actors(x,z,time){
+   const crowd=world.life.crowd
+   const blends=crowd.blends??={data:new Float32Array(Capacity*(Stride+2)),count:0}
+   const result=world.life.frame(x,z,time,walker.follow)
+   result.push(blends.data,blends.count)
+   return result
+  },
   make(index,lod){
    const b=world.emit(cells[index],lod)
    return [...record(b),b.growth.length/9,new Float32Array(b.growth)]

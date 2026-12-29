@@ -642,24 +642,25 @@ struct Hud {
    label(key[1],box(x+split-140,k-12,114,24),bold(12.1),dim,1);
    i++;
   }
-  double left=x+split+25,R=x+W,row=(bottom-a)/8;
-  NSArray* names=@[@"Light",@"Graphics",@"Frame limit",@"Field of view",@"Sound",@"Motion",@"Guided pace",@"Frame times"];
-  for(int i=0;i<8;i++){
+  double left=x+split+25,R=x+W,row=(bottom-a)/9;
+  NSArray* names=@[@"Light",@"Graphics",@"Resolution",@"Frame limit",@"Field of view",@"Sound",@"Motion",@"Guided pace",@"Frame times"];
+  for(int i=0;i<9;i++){
    double cy=a+(i+.5)*row;
    label(names[i],box(left,cy-14,109,28),bold(13.2),dark,-1);
    auto r=box(left+110,cy-16.8,R-left-110,33.6);
    if(i==0)segment(r,@[@"Morning",@"Late",@"Golden",@"Blue"],A::time,game.renderer.mode);
    if(i==1)segment(r,@[@"Fast",@"High",@"Ultra",@"Cinema"],A::graphics,game.renderer.quality);
-   if(i==2){int v[]={60,120};segment(r,@[@"60 fps",@"120 fps"],A::framerate,game.cap==120,v);}
-   if(i==3)adjust(r,A::angle,[NSString stringWithFormat:@"%.0f°",game.fov],2);
-   if(i==4){
+   if(i==2)segment(r,@[@"Smooth",@"MetalFX",@"Native"],A::resolution,game.resolution);
+   if(i==3){int v[]={60,120};segment(r,@[@"60 fps",@"120 fps"],A::framerate,game.cap==120,v);}
+   if(i==4)adjust(r,A::angle,[NSString stringWithFormat:@"%.0f°",game.fov],2);
+   if(i==5){
     disk(r.origin.x+14,cy,game.audio.muted?@"speaker.slash":@"speaker.wave.2",A::mute,0,true,30);
     r.origin.x+=41;r.size.width-=41;
     adjust(r,A::vol,game.audio.muted?@"Muted":[NSString stringWithFormat:@"%.0f%%",game.audio.volume*100],1);
    }
-   if(i==5)segment(r,@[@"Natural",@"Reduced"],A::steady,game.steady);
-   if(i==6)segment(r,@[@"Walk",@"Brisk",@"Jog"],A::pace,game.pace);
-   if(i==7)segment(r,@[@"Hidden",@"Visible"],A::performance,game.diagnostics);
+   if(i==6)segment(r,@[@"Natural",@"Reduced"],A::steady,game.steady);
+   if(i==7)segment(r,@[@"Walk",@"Brisk",@"Jog"],A::pace,game.pace);
+   if(i==8)segment(r,@[@"Hidden",@"Visible"],A::performance,game.diagnostics);
   }
   line(pt(x,y+H-51),pt(R,y+H-51),ink(0x272710,.132));
   pill(box(x,y+H-37,165,38),@"About the model",A::credits,@"info.circle");
@@ -691,8 +692,10 @@ struct Hud {
    }
    if(game.diagnostics&&!game.hide){
     auto& r=game.renderer;
-    NSString* stats=[NSString stringWithFormat:@"%.0f fps   ·   GPU %.1f ms   ·   %d × %d   ·   %.2f M triangles   ·   %@",
-     game.fps,game.gpuMs,r.width,r.height,r.triangles*.000001,r.quality>2?@"Cinema · RT + GI":r.quality>0?@"RT":@"Raster"];
+    NSString* pixels=r.width==r.resolveW?[NSString stringWithFormat:@"%d × %d",r.width,r.height]:
+      [NSString stringWithFormat:@"%d × %d → %d × %d",r.width,r.height,r.resolveW,r.resolveH];
+    NSString* stats=[NSString stringWithFormat:@"%.0f fps   ·   GPU %.1f ms   ·   %@   ·   %.2f M triangles   ·   %@",
+     game.fps,game.gpuMs,pixels,r.triangles*.000001,r.quality>2?@"Cinema · RT + GI":r.quality>0?@"RT":@"Raster"];
     auto b=box(24,h-123,length(stats,number(11.7))+24,26);
     glass(b,8);label(stats,b,number(11.7),cream);
    }

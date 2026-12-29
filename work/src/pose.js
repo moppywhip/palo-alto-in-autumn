@@ -559,17 +559,32 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    hand=1.537+.068*cos(phase+time)+.756*lift
    if(support?.lap!=null){
     const lap=support.lap==='both'||support.lap===d
-    const v=lap?0:dialog&&support.lap?dialog.gesture:lift
+    const rest=support.rests?.[j]
+    let v=lap?0:dialog&&support.lap?dialog.gesture:lift
+    if(!lap&&rest){
+     // Conversational beats lift one hand away from its actual place
+     // on the table. Start the lift vertically, then turn the palm.
+     const active=support.lap?support.leadHand:dialog?.hand??support.leadHand
+     const fidget=smooth(.876,1,cos(.829*time+phase*3.616))
+     v=d===active?(dialog?.gesture??(.218*fidget)):0
+    }
     lift=v
     if(lap){
      // Orient the palm with the thigh, accounting for the lower
      // knee on the stools and the cut of the trousers.
-     const [x,y,z]=point(out,k,wide<1?.1105:.1193,.719,.121*d)
+     const [x,y,z]=point(out,k,wide<1?.11168:.12048,.719,.121*d)
      wristX=x+.0002*s
      wristY=y+.0004*sin(.528*time+phase+d)
      wristZ=z
      hand=atan2(out[k+4],out[k])+.037+.005*s
      pronation=d*1.407
+    }else if(rest){
+     const [x,y,z]=rest
+     wristX=mix(x,max(.285,X+.138),v)
+     wristY=y+.04568+.00026*sin(time*1.588+phase+d)+.188*v
+     wristZ=mix(z,d*.182,v)-d*.0034*sin(phase+time)
+     hand=1.536+.0014*s+.732*v
+     pronation=d*(1.531-1.267*v)
     }else{
      wristX=(support.edge??.172)-.057+.01*cos(phase+d)+.078*v
      wristY=(support.tabletop??.7865)+.0509+.00025*sin(phase+time*1.41+d)+.105*v
@@ -603,7 +618,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    // over the edge with room for the menus, tumblers and spritzes.
    const r=dialog?lift:0
    wristX=(support.edge??.382)-.051+.017*s-.075*r
-   const rest=support.top?support.top+.0554:.904+(support.counterSeat%3===2?.00845:0)
+   const rest=support.top?support.top+.0561:.904+(support.counterSeat%3===2?.00845:0)
    wristY=rest+.004*sin(time*2.913+phase)+.138*r
    wristZ=d*(.194+.024*sin(phase+time*.732)+.02*r)
    hand=1.523+.526*r
@@ -622,6 +637,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const cup=sip&&d>0?cupWrist(sip,point(out,start+12,...lips(model)),sin(.771*time+phase),sit):null
   if(cup){
    wristX=cup.x;wristY=cup.y;wristZ=cup.z
+   if(sit)wristY=max(wristY,(support?.rests?.[1]?.[1]??.817)+.093)
    hand=cup.hand
    pronation=.312*sip.near
   }
@@ -700,7 +716,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    }
   }
   else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:support?.lap!=null?.137-.185*lift:.318-.391*lift),pronation)
+  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:support?.rests?.[j]&&support.lap!==d?.117-.221*lift:support?.lap!=null?.137-.185*lift:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }

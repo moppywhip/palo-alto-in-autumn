@@ -31,8 +31,10 @@ function digit(b,tone,side,Z,path,index,fine){
   }
  }
  let section
- const rows=fine?23:14,base=b.vi
- patch(b,n,rows,(u,t,i)=>{
+ const rows=fine?25:17,base=b.vi
+ patch(b,n,rows,(u,v,i)=>{
+  // Spend three rings on the pad and the rounded end of the nail.
+  const t=v<1-3/rows?.913*v/(1-3/rows):1-.087*((1-v)*rows/3)**1.54
   if(!i)section=station(t)
   const a=u*TAU
   const fold=bell(t-.438,.042)+bell(t-.705,.029)
@@ -93,7 +95,7 @@ export function restingHand(b,tone,d,z,fine,tool=false){
    [.869,x+.871*splay,y+4.66,depth+4.09,r*.824,r*.88],
    [.928,x+splay,y+.181,depth,r*.765,r*.775],
    [.973,x+splay,y-3.98,depth-2.13,r*.484,r*.546],
-   [1,x+splay,y-5.706,depth-2.97,.17,.21]]
+   [1,x+splay,y-5.706,depth-2.97,1.014,1.078]]
   if(tool){
    // Curve the middle and distal phalanges around the two bows or
    // the comb spine. Keep each radius continuous across the joints.
@@ -119,5 +121,5 @@ export function restingHand(b,tone,d,z,fine,tool=false){
   [.36,36,790,-10.239,13.81,12.4],[.47,41,782,-14.818,12.5,11.2],
   [.611,46.2,769,-21.1,10.24,9.7],[.697,47,763,-23.31,10.92,10.46],
   [.825,46.62,753,-27.67,9.536,9.914],[.918,45.35,746,-30.943,8.39,8.982],
-  [.973,44,741,-32.43,5.77,6.14],[1,43,738,-33.37,.39,.373]],4,fine)
+  [.973,44,741,-32.43,5.77,6.14],[1,43,738,-33.37,1.21,1.376]],4,fine)
 }

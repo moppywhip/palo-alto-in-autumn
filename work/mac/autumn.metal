@@ -607,7 +607,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   }else base*=unpremul(paint)*1.257f;
   if(m==35)base*=.846f;
  }else if(label(m)){
-  half4 ink=signs.sample(card,pageUV(uv),pageIndex(uv));
+  // Temporal reconstruction supplies subpixel samples over successive
+  // frames. Preserve the ink needed for narrow letter strokes.
+  half4 ink=signs.sample(card,pageUV(uv),pageIndex(uv),bias(f.display.w));
   if(ink.a<.33h)discard_fragment();
   base*=unpremul(ink);
  }else if(m==7&&abs(n.y)<.684f){
@@ -2416,7 +2418,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
  float2 local=d>.0000001f?float2(flow.read(k).xy):float2(0);
  delta+=local;
- velocity.write(half4(half2(delta),0,0),k);
+ // Both temporal resolves use UV displacement free of projection jitter.
+ velocity.write(half4(half2(delta+f.texels.zw),0,0),k);
  // Use the sign bit of the stored depth to remember independent motion.
  // A panning camera never sets this flag on walls or overhead wires.
  bool moving=length(local*f.viewRect.xy)>.407f;
@@ -2427,29 +2430,39 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
 // stale samples at depth discontinuities and clamps the rest to the new shading.
 #include "Film.metal"
 #include "CameraLens.metal"
+#include "Steam.metal"
 inline float3 compress(float3 x){return x/(1+luma(x));}
 inline float3 uncompress(float3 x){return x/max(.002f,1-luma(x));}
 kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[texture(0)]],
  texture2d<half> past [[texture(1)]],texture2d<half,access::read> velocity [[texture(2)]],
  texture2d<half,access::write> out [[texture(3)]],uint2 k [[thread_position_in_grid]]){
- float2 uv=(float2(k)+.5f)*f.viewRect.zw;
- // The history is on a stable pixel grid. A subpixel jitter is a
- // sample offset, not motion of the tree, a telephone wire or a sign.
- float2 motion=float2(velocity.read(k).xy)+f.texels.zw;
+ float2 size=float2(out.get_width(),out.get_height());
+ float2 uv=(float2(k)+.5f)/size;
+ bool scale=size.x>f.viewRect.x;
+ // Resolve on the display grid. A shaded sample has the opposite
+ // offset to the displacement of the scene in the projection.
+ float2 at=(uv+f.shake.xy)*f.viewRect.xy;
+ float2 center=clamp(floor(at),0.f,f.viewRect.xy-1.f);
+ float2 shift=scale?at-center-.5f:f.shake.xy*f.viewRect.xy;
+ uint2 key=scale?uint2(center):k;
+ float2 source=(float2(key)+.5f)*f.viewRect.zw;
+ float2 motion=float2(velocity.read(key).xy);
  float2 sample=uv+motion;
- float4 c=float4(now.sample(pointClamp,uv));
- if(f.film.z<.5f||any(abs(sample-.5f)>.5f)){out.write(half4(c),k);return;}
+ float4 c=float4(now.sample(pointClamp,source));
+ if(f.film.z<.5f||any(abs(sample-.5f)>.5f)){
+  out.write(scale?half4(now.sample(linearClamp,uv+f.shake.xy).xyz,half(c.w)):half4(c),k);return;
+ }
  float4 h=float4(past.sample(linearClamp,sample));
- if(f.film.w>2.5f)h.xyz=historySample(past,sample,f);
+ if(f.film.w>2.5f||scale)h.xyz=historySample(past,sample,size);
  float3 m=0,dev=0;
  float3 hi=0,lo=10;
  float3 reconstructed=0;
  float total=0;
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
-  float3 v=compress(float3(now.sample(pointClamp,uv+float2(i,j)*f.viewRect.zw).rgb));
+  float3 v=compress(float3(now.sample(pointClamp,source+float2(i,j)*f.viewRect.zw).rgb));
   m+=v;dev+=v*v;hi=max(hi,v);lo=min(lo,v);
-  float2 delta=float2(i,j)-f.shake.xy*f.viewRect.xy;
-  float weight=exp2(-4.838f*dot(delta,delta));
+  float2 delta=float2(i,j)-shift;
+  float weight=exp2((scale?-7.72f:-4.838f)*dot(delta,delta));
   reconstructed+=v*weight;total+=weight;
  }
  m*=1.f/9.f;dev=sqrt(max(dev*(1.f/9.f)-m*m,0.f)+.00001f);
@@ -2466,7 +2479,13 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
  // separate on the previous frame, even on a small arc round the player.
  float footprint=f.up.w*length(f.eyeTime.xyz-f.pastEye.xyz);
  float separation=footprint*abs(1.f/max(.055f,abs(previousZ))-1.f/max(.055f,abs(c.w)));
- float coverage=movement*(1.f-smoothstep(.043f,.47f,separation));
+ float coverage=movement*(1.f-smoothstep(.043f,scale?.962f:.47f,separation));
+ // A linear sample spans two surfaces at a silhouette. A matching
+ // point depth is still a useful subpixel observation of this surface.
+ if(scale){
+  float error=abs(abs(previousZ)-abs(c.w))/(.086f+.055f*abs(c.w));
+  err=min(err,error);
+ }
  if(previousZ<0.f||c.w<0.f)coverage=0.f;
  float margin=mix(2.432f,1.467f,movement)+.446f*coverage;
  float envelope=mix(.026f,.002f,movement);
@@ -2483,7 +2502,12 @@ kernel void accumulate(constant Frame& f [[buffer(0)]],texture2d<half> now [[tex
   float reveal=smoothstep(.007f,.051f,gap/(.181f+min(abs(previousZ),abs(c.w))));
   factor*=1.f-.994f*reveal;
  }
- present=mix(present,reconstructed/total,.71f+.23f*movement);
+ if(scale){
+  float confident=exp2(-12.76f*dot(shift,shift));
+  float update=mix(.026f,.194f,confident)+movement*.023f;
+  factor=min(1.f-update,factor+.096f*(1.f-confident));
+  present=reconstructed/max(.001f,total);
+ }else present=mix(present,reconstructed/total,.71f+.23f*movement);
  float3 o=uncompress(mix(present,clamped,factor));
  out.write(half4(half3(o),half(c.w)),k);
 }

@@ -77,10 +77,12 @@ export function handoff(q,b){
  const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
  const dx=ax-gripX,dz=az-gripZ
  const k=q.venue===2?44:45,scale=q.venue===2?.973:1
- const handHeight=f.y-q.base+lift+(pizza?.05721:rise(slide,bao))
+ // Include the fingertip pads under the rolled rim. The wire stand
+ // under the pizza tray contacts the palm farther back.
+ const handHeight=f.y-q.base+lift+(pizza?.05627:rise(slide,bao)-.00188-.00065*smooth(.74,.93,slide))
  const wrist=[
   mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
-  mix(handHeight+(pizza?.028*smooth(.41,.91,release):.012*smooth(.016,.132,release)+.017*release)+(bar?.047*out:0),.984,drop)/scale,
+  mix(handHeight+(pizza?.028*smooth(.41,.91,release):.012*smooth(.002,.111,release)+.017*release)+(bar?.047*out:0),.984,drop)/scale,
   s*mix(dz*cos(shoulder)-dx*sin(shoulder),.232,out)/scale
  ]
  const swing=min(1,smooth(.001,.323,distance)*smooth(.017,.28,length-distance))

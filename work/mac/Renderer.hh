@@ -9,6 +9,9 @@
 #include "Vista.hh"
 #include "FixtureGrid.hh"
 #include "CameraLens.hh"
+#include "Steam.hh"
+#include "Retina.hh"
+#include "CanopyVisibility.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -30,8 +33,9 @@ struct Renderer {
  Horizon horizon;
  Vista vista;
  CameraLens lens;
+ Steam steam;
  Art art;id<MTLLibrary> library;
- Pipeline geometry,shadows,glazing;Compute sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,spread,diffuse,present;
+ Pipeline geometry,shadows,glazing;Compute mist,sampleContact,sunlight,sampleSpecular,sampleLight,filterLight,illuminate,accumulate,glow,spread,diffuse,present;
  id<MTLDepthStencilState> writeNear,writeFar,readNear;
  // Recenter a single shadow cascade a quadrant at a time while walking.
  // The visible cascade stays intact until all four quadrants are ready.
@@ -46,6 +50,11 @@ struct Renderer {
  float4x4 pendingLight;
  float3 pendingCenter;
  Texture contactField,airLight,specular,incoming[2],localShape[2],filtered[2],lampHistory[2],lampShade[2];
+ Retina retina;
+ StreetVisibility visibility;
+ CanopyVisibility branches;
+ bool reconstruct=true,systemScaler=false;
+ int resolveW=0,resolveH=0;
  Texture color,shape,depth,motion,windows,mobileDepth,shadow[2],hdr,taa[2],velocity;
  static constexpr int glowLevels=6;
  Texture bloom[glowLevels],veil[glowLevels-1];
@@ -74,6 +83,7 @@ struct Renderer {
   sunlight=program(d,library,@"sunlight");
   sampleSpecular=program(d,library,@"sampleSpecular");
   sampleLight=program(d,library,@"sampleLight");filterLight=program(d,library,@"filterLight");
+  mist=program(d,library,@"mist");
   illuminate=program(d,library,@"illuminate");accumulate=program(d,library,@"accumulate");
   glow=program(d,library,@"glow");spread=program(d,library,@"spread");
   diffuse=program(d,library,@"diffuse");present=program(d,library,@"present");
@@ -83,6 +93,7 @@ struct Renderer {
   ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  steam.load(city.base);
   lens.setup(dev,library);
   moving.setup(dev,library);
   contacts.setup(dev);
@@ -106,10 +117,11 @@ struct Renderer {
   quality=q;width=height=0;shadow[0]=shadow[1]=staging[0]=staging[1]=nil;
   invalidate();
  }
- void size(int w,int h){
-  if(width==w&&height==h)return;
-  width=w;height=h;
-  depth=texture(dev,@"Reversed depth",w,h,Depth,Target);
+ void size(int w,int h,int outW,int outH){
+  bool scaleChanged=retina.prepare(dev,w,h,systemScaler?outW:w,systemScaler?outH:h);
+  if(width==w&&height==h&&!scaleChanged&&outW==resolveW&&outH==resolveH)return;
+  width=w;height=h;resolveW=outW;resolveH=outH;
+  depth=texture(dev,@"Reversed depth",w,h,Depth,Target|retina.scaler.depthTextureUsage);
   color=texture(dev,@"Surface pigments",w,h,Color,Target);
   shape=texture(dev,@"Normals",w,h,HDR,Target);
   motion=texture(dev,@"Material flow",w,h,MTLPixelFormatRG16Float,Target);
@@ -119,8 +131,8 @@ struct Renderer {
   airLight=texture(dev,@"Atmosphere",quality>2?(w+3)/4:1,quality>2?(h+3)/4:1);
   int live=quality>2?3072:quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
-  velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float);
-  hdr=texture(dev,@"Radiance",w,h);
+  velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float,RW|retina.scaler.motionTextureUsage);
+  hdr=texture(dev,@"Radiance",w,h,HDR,RW|retina.scaler.colorTextureUsage);
   for(int i=0;i<glowLevels;i++){
    const int scale=(quality>1?2:4)<<i;
    int x=(w+scale-1)/scale,y=(h+scale-1)/scale;
@@ -135,7 +147,7 @@ struct Renderer {
    filtered[i]=texture(dev,@"Denoised bounce",gw,gh);
    lampHistory[i]=texture(dev,@"Lamp visibility",gw,gh,MTLPixelFormatR16Float);
    lampShade[i]=texture(dev,@"Filtered lamp visibility",gw,gh,MTLPixelFormatR16Float);
-   taa[i]=texture(dev,@"History",w,h);
+   taa[i]=retina.scaler?nil:texture(dev,@"History",resolveW,resolveH);
    if(!shadow[i]){
     int s=quality>2?(i?4096:6144):quality==2?(i?3072:4096):quality==1?(i?2304:3072):(i?1536:2048);
     shadow[i]=texture(dev,@"Sun shadow",s,s,Depth,Target);shadowsDirty=true;
@@ -197,7 +209,7 @@ struct Renderer {
   auto& sky=timesOfDay[mode];const auto& p=city.lens();
   Frame f={};
   float w=width,h=height,near=.053f,far=quality>2?2790.f:quality==2?1845.f:1300.f;
-  int j=frames%16+1;
+  int j=frames%(resolveW>width?32:16)+1;
   float2 offset=jitter?float2{(halton(j,2)-.5f)/w,(halton(j,3)-.5f)/h}:float2{0,0};
   float tx=tanf(radians(p.fov)*.5f)*w/h,ty=tx*h/w;
   float a=near/(far-near),b=near*far/(far-near);
@@ -216,7 +228,10 @@ struct Renderer {
   float gust=breeze(time,wind,previous,frames!=0);
   f.breeze={gust,history?previous.breeze.x:gust,float(CanopySteps::overlap),.5f*shadow[0].width};
   f.mood={sky.dusk,sky.gold,sky.warmth,wind?1.f:0.f};
-  f.film={sky.ev*exposure,.291f,history?1.f:0.f,float(quality)};
+  const float scale=std::max(1.f,resolveW/w);
+  const float detail=std::min(1.f,log2f(scale));
+  f.display={float(resolveW),float(resolveH),scale,-.897f*detail};
+  f.film={sky.ev*exposure,.291f+.184f*detail,history?1.f:0.f,float(quality)};
   f.texels={1.293f/shadow[0].width,1.031f/shadow[1].width,offset.x-previous.shake.x,offset.y-previous.shake.y};
   float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
   float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
@@ -243,6 +258,29 @@ struct Renderer {
   [e setVertexBuffer:m->v offset:0 atIndex:0];
   [e setVertexBufferOffset:first*sizeof(Instance) atIndex:2];
   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:count indexType:MTLIndexTypeUInt32 indexBuffer:m->i indexBufferOffset:offset instanceCount:amount];
+ }
+ void street(Encoder e,const Geom& g){
+  if(!visibility.enabled||g->parts.groups.size()<2){submit(e,g,g->litter.instance);return;}
+  uint32_t begin=0;
+  bool bound=false;
+  auto flush=[&](uint32_t end){
+   if(end<=begin)return;
+   if(!bound){
+    [e setVertexBuffer:g->v offset:0 atIndex:0];
+    [e setVertexBufferOffset:g->litter.instance*sizeof(Instance) atIndex:2];
+    bound=true;
+   }
+   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:end-begin indexType:MTLIndexTypeUInt32 indexBuffer:g->i indexBufferOffset:size_t(begin)*4];
+   ++draws;triangles+=(end-begin)/3;
+  };
+  for(auto& part:g->parts.groups){
+   if(visibility.sees(part.center,part.extent))continue;
+   flush(part.first);
+   begin=part.first+part.count;
+  }
+  // Kicked leaves are the tail of the index buffer and may have
+  // left their original bounds since this cell was prepared.
+  flush(g->count);
  }
  // A tree is either in the complete static cascade or in the live layer.
  // Membership remains fixed until an entire replacement cascade is
@@ -297,8 +335,17 @@ struct Renderer {
   }
   Frustum frustum(bounds);
   float3 p=tile>=0?pendingCenter:pass==0?cascadeCenter[0]:city.p.pos();
+  if(!cast){
+   visibility.reset(f.clip);
+   if(visibility.enabled)for(auto& g:blocks){
+    if(!frustum.sees(g->center,g->radius))continue;
+    for(auto& w:g->parts.walls)visibility.paint(w);
+   }
+  }
   if(!foliage&&pass!=2)for(auto& g:blocks){
-   if(frustum.sees(g->center,g->radius))submit(e,g,cast?0:g->litter.instance,1,cast);
+   if(!frustum.sees(g->center,g->radius))continue;
+   if(cast)submit(e,g,0,1,true);
+   else street(e,g);
   }
   // Reusing the cached shadow of a shifted leaf would leave a dark
   // silhouette on bare pavement. Include it with shoes and wheels.
@@ -306,6 +353,7 @@ struct Renderer {
    if(g->litter.near(p.xz,46.f))submit(e,g,g->litter.instance,1,true,-1);
   }
   std::map<int,vector<Instance>> groups;
+  std::map<int,vector<const Tree*>> nearbyTrees;
   float range=cast?(pass==0?117.f:258.f):quality>2?344.f:quality==2?261.f:quality==1?211.f:163.f;
   float near=quality>2?74.f:quality==2?60.f:quality==1?48.f:30.f,mid=quality>2?151.f:quality==2?116.f:quality==1?93.f:64.f;
   if(pass!=2)for(auto& t:city.trees){
@@ -314,6 +362,10 @@ struct Renderer {
    if(pass==0&&quality>2&&(canopyDistance(t,p,f.sun)<sq(26.f))!=foliage)continue;
    float y=t.h*7.f;
    if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
+   if(!cast){
+    float spread=t.w*10.7f+2.2f+simd_length(t.crown.xy);
+    if(!visibility.sees({t.x,y,t.z},{spread,y+2.2f+fabsf(t.crown.w),spread}))continue;
+   }
    const float d=sqrtf(d2),limit=t.h<.52f?std::min(range,158.f):range;
    if(d>limit)continue;
    Greenery choice=cast?Greenery{d<near?2:d<mid?1:0}:Greenery::tree(d,near,mid,limit);
@@ -334,6 +386,7 @@ struct Renderer {
    ob.pigment.w=cast?live:choice.coverage;
    int key=1000*lod+t.kind*10+t.v;
    groups[key].push_back(ob);
+   if(!cast&&lod>2)nearbyTrees[key].push_back(&t);
    if(choice.split){
     ob.pigment.w=-choice.coverage;
     groups[key-1000].push_back(ob);
@@ -343,7 +396,16 @@ struct Renderer {
    if(list.size()+cursor>=maxInst)break;
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    int steps=std::max(0,k/1000-2);
-   submit(e,city.arboretum.at(k-1000*std::max(0,steps-1)),cursor,(int)list.size(),cast,steps);cursor+=list.size();
+   auto& mesh=city.arboretum.at(k-1000*std::max(0,steps-1));
+   if(!cast&&mesh->detail&&visibility.enabled&&branches.enabled){
+    for(auto* tree:nearbyTrees.at(k)){
+     if(!branches.draw(e,mesh,steps,tree,cursor,visibility,triangles,draws))submit(e,mesh,cursor,1,false,steps);
+     cursor++;
+    }
+   }else{
+    submit(e,mesh,cursor,(int)list.size(),cast,steps);
+    cursor+=list.size();
+   }
   }
   if(foliage){[e endEncoding];return;}
   groups.clear();
@@ -355,6 +417,7 @@ struct Renderer {
     if(d2>sq(maximum)||d2>sq(43+102*b.r))continue;
     float radius=1.571f*b.r+.611f*b.h;
     if(!frustum.sees({b.x,b.y+.55f*b.h,b.z},radius))continue;
+    if(!cast&&!visibility.sees({b.x,b.y+.55f*b.h,b.z},float3{radius,radius,radius}+.62f))continue;
     float d=sqrtf(d2)/std::clamp(.422f+.47f*b.r+.22f*b.h,.136f,1.338f);
     d+=b.a*.293f;
     Greenery choice=cast?Greenery{pass==1?0:d<14&&quality>2?2:d<51?1:0}:Greenery::shrub(d,quality);
@@ -385,6 +448,8 @@ struct Renderer {
    if(d>range+extent||d>(a.kind==4?270.f:quality==0?115.f:192.f))return;
    if(moving&&cast&&pass!=2)return;
    if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
+   if(!cast&&(a.kind==5||a.kind==2)&&
+      !visibility.sees({a.x,a.y+.99f,a.z},float3{extent,extent,extent}+.41f))return;
    int l=d<near*.695f?2:d<mid*.795f?1:0;
    if(a.kind==2){
     if(a.key<86)l=d<near*.308f?2:d<mid*.431f?1:0;
@@ -435,7 +500,9 @@ struct Renderer {
  }
  void render(Cmd command,Texture target,float time,int w=0,int h=0,bool force=false){
   if(w<=0||h<=0){w=(int)target.width;h=(int)target.height;}
-  size(w,h);prepare(force);city.actors(time);
+  bool scale=reconstruct&&!lens.aperture;
+  size(w,h,scale?(int)target.width:w,scale?(int)target.height:h);
+  prepare(force);city.actors(time);
   auto rt=rays.snapshot();
   if(!rt)throw std::runtime_error("Reflection structure unavailable.");
   auto f=uniforms(time,rt);
@@ -497,7 +564,7 @@ struct Renderer {
   f.lightMotion=cascade[2]=orthoLight(city.p.pos(),vec3(f.sun),68.f,(int)mobileDepth.width);
   draw(command,f,2);
   draw(command,f,-1);
-  f.field.y=quality>2&&f.field.z>.5f&&width>=1728?1.f:0.f;
+  f.field.y=quality>2&&f.field.z>.5f&&resolveW>=1728?1.f:0.f;
   Coder e=[command computeCommandEncoder];e.label=@"Autumn light and lens";
   [e setBytes:&f length:sizeof(f) atIndex:0];
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
@@ -533,8 +600,16 @@ struct Renderer {
   }
   textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
+  if(quality>=1)steam.draw(e,mist,city,f,hdr,windows,shadow[0]);
   Texture result=taa[frames%2];
-  textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,width,height);
+  if(retina.scaler){
+   [e endEncoding];
+   result=retina.resolve(command,hdr,depth,velocity,f);
+   e=[command computeCommandEncoder];e.label=@"Print and display";
+   [e setBytes:&f length:sizeof(f) atIndex:0];
+  }else{
+   textures({hdr,taa[1-frames%2],velocity,result});dispatch(e,accumulate,resolveW,resolveH);
+  }
   if(lens.aperture){
    if(!lens.held)lens.point=CameraLens::portrait(city,f).xy;
    lens.develop(e,result,hdr);result=hdr;
