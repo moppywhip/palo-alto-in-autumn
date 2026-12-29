@@ -202,6 +202,7 @@ export class Grounds{
    if(id===1016){wallsPair(this);wallsShops(this);continue}
    if(id===1018){hotelWalls(this);continue}
    if(id===1015){sweetWalls(this);walls444(this);valleyWalls(this);continue}
+   if(id===59482)continue // Cowper and studio partitions are installed together by eastWalls
    if(id===59406){diningWalls(this);continue}
    if(id===59385){noodleWalls(this,rec);continue}
    if(id===59680){bellWalls(this);continue}

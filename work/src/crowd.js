@@ -1,3 +1,4 @@
+import {crew499} from './university499Plan.js'
 import {readers} from './avenidasPlan.js'
 import {proGuests} from './proPlan.js'
 import {opticsGuests} from './flagshipPlan.js'
@@ -308,6 +309,8 @@ export class Crowd{
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(520926)
   wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(499846)
+  crew499((q,k,c)=>at(q,0,0,0,talk,k,1,c))
   this.r=rng(450941)
   readers((q,k,c,s)=>at(q,0,0,pi/2,seated,k,1,c,s),(q,k,c)=>at(q,0,0,0,talk,k,1,c))
   this.r=rng(541623)

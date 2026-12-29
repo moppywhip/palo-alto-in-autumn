@@ -1,3 +1,4 @@
+import {studio} from './university499Plan.js'
 import {center,redwood} from './avenidasPlan.js'
 import {pro} from './proPlan.js'
 import {glasses} from './flagshipPlan.js'
@@ -131,6 +132,7 @@ export const rooms=[
  room(graduate.name,graduate.contains,...graduate.grid),
  room(barber.name,barber.contains,...barber.grid),
  room(juice.name,juice.contains,...juice.grid),
+ room(studio.name,studio.contains,...studio.grid),
  room(salon.name,salon.contains,...salon.grid),
  room(lobby.name,lobby.contains,...lobby.grid),
  room(room200.name,room200.contains,...room200.grid),

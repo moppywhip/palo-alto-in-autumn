@@ -17,6 +17,7 @@ import {corner,phoFrame,woodenDoor,woodenWidth,phoDoor,phoW} from '../src/univer
 import {at423,doorway,entryW} from '../src/university423Plan.js'
 import {door473,doorW as roohW} from '../src/university473Plan.js'
 import {at415,entry415,doorW} from '../src/university415Plan.js'
+import {studio} from '../src/university499Plan.js'
 import {eastAvenue,eastInside,eastSeats} from '../src/eastAvenue.js'
 import {World} from '../src/world.js'
 
@@ -36,6 +37,7 @@ const sweetHinges=[entryTea(sunAt()).sub(-sunDoorW/2,0),entrySomi(somiAt()).sub(
  ...twoRestaurants.map(t=>entryRestaurant(null,t).sub(t.hinge*t.dw/2,0))]
 const pairHinges=[...westPair,...finalShops].map(t=>shopDoor(null,t).sub((t.hinge||1)*t.dw/2,0))
 const expected={1015:sweetHinges,1016:pairHinges,51737:northHinges,59697:southHinges}
+expected[59482]=[-1,1].map(s=>studio.frame(null).sub(studio.door+s*studio.opening/2,-studio.offset))
 expected[1018]=[...[-1,1].map(s=>arrival().sub(s*graduateW/2,0)),valetEntry().sub(-sideW/2,0),at490().sub(width490/2,0)]
 expected[57592]=[-1,1].map(s=>juiceDoor().sub(s*width508/2,0))
 expected[59707]=[-1,1].map(s=>salonDoor().sub(s*salonW/2,0))
@@ -78,6 +80,14 @@ for(let [x,z] of [[872,-21],[556.142,-34.71],[545.011,18.904],[523.33,24.681]]){
  assert(g.inside(x,z),'missing wall '+[x,z])
 }
 
+// Surveyed projecting piers on Cowper and a continuous clear sidewalk
+// from the start of the curve to the other side of the service drive.
+for(let i=0;i<=850;i++){
+ const z=-11.5-i*.05
+ for(let x of [503.86,504.46,505.07])
+  assert(g.skin(x,z)===2&&!g.inside(x,z)&&!g.occupied(x,z,.331),'Cowper sidewalk '+[x,z])
+ if(z< -17.3&&z> -47.91)assert(g.inside(502.954,z),'missing Cowper wall at '+z)
+}
 let steps=0
 // The general University test stops at Webster. Check sidewalk continuity
 // from Webster to Byron and from Byron to Middlefield in each direction.

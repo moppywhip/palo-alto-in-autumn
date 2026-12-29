@@ -8,6 +8,8 @@ import {president} from './eastPresident.js'
 import {corner451,formerFootwear} from './eastKiplingEast.js'
 import {rooh,roohWalls,terraceGuests} from './eastRooh.js'
 import {boutiques} from './eastBoutiques.js'
+import {studioWalls} from './university499Plan.js'
+import {cowperLimits} from './cowperPortal.js'
 import {solidcore} from './eastCowper.js'
 import {tower525,towerWall} from './eastTower.js'
 import {wings525,courtWalls,courtLife,courtStrolls} from './eastPlaza.js'
@@ -69,6 +71,8 @@ export function eastWalls(g){
  northOutdoor(null,0,g)
  bankNav(g)
  roohWalls(g)
+ cowperLimits(g)
+ studioWalls(g)
  towerWall(g)
  courtWalls(g)
  accelWalls(g)

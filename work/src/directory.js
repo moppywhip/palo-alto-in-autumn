@@ -81,6 +81,7 @@ export const walkIns=[
  university('ROOH',473,rooh.x,rooh.z,N+rooh.a),
  university('Graduate Palo Alto',488,482.14,9.891,S),
  university('President Barber Shop',490,484.897,9.858,S),
+ university('[solidcore]',499,495.848,-10.398,N),
  university('JOE & THE JUICE',508,545.4785,9.998,S),
  university('Le Salon Doré','530A',574.682,9.961,S),
  university('University Court',540,589.885,13.217,S),
