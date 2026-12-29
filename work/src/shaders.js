@@ -278,6 +278,19 @@ void main(){
   rgb=mix(rgb,rgb*vec3(.56,.54,.58)+color*vec3(.34,.232,.117)*tubeLight,roof*down);
   rgb*=1.-down*.094;
  }
+ if(mat==-85||mat==-84){
+  bool turf=mat==-85;
+  vec2 q=(coord-.5)*vec2(30.,21.);
+  float b=mod(clockT,6.);
+  q.x+=turf?smoothstep(1.,5.,b)*12.:0.;
+  float line=turf?abs(fract(q.x*.2)-.5)*5.:min(abs(length(q-vec2(11,0))-7.),abs(q.x));
+  rgb=mix(turf?vec3(.19,.43,.17):vec3(.87,.68,.47),vec3(1.),1.-smoothstep(.05,.18,line));
+  for(int n=0;n<12;n++){
+   float j=float(n);
+   vec2 a=vec2((mod(j,2.)-.5)*2.+(turf?(b-2.)*2.54:5.+3.*sin(.54*j+b)),(floor(j*.5)-2.5)*2.26+sin(5.*j+b));
+   rgb=mix(rgb,n%2==0?vec3(.92,.84,.82):vec3(.63,.12,.09),1.-smoothstep(.24,.56,length((q-a)*vec2(1.,.61))));
+  }
+ }
  if(mat==20||mat==22||mat==42)rgb=color*(1.03+.42*warmWindows);
  if(mat==40)rgb=color*(.81+.3*warmWindows);
  if(mat==46)rgb=color*sqrt(light)*(.91+.13*texture(tex,vec3(wp.xz*.32,2.)).r);

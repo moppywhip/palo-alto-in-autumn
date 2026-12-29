@@ -1,3 +1,4 @@
+import {pro} from './proPlan.js'
 import {glasses} from './flagshipPlan.js'
 import {garage} from './garagePlan.js'
 import {mansoor,forestSpa} from './ramona530Plan.js'
@@ -98,6 +99,7 @@ export const walkIns=[
  stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),
  stop(wineRoom.name,'520 Ramona Street',77.761,wineRoom.stop.z,W),
  stop(mansoor.name,'530 Ramona Street',mansoor.stop.x,mansoor.stop.z,N),
+ stop(pro.name,'541 Ramona Street',pro.stop.x,pro.stop.z,0),
  stop(forestSpa.name,'530 Ramona Street',forestSpa.stop.x,forestSpa.stop.z,S),
  stop(osteria.name,'247 Hamilton Avenue',osteria.stop.x,134.625,N),
  ...ramonaWing.map((t,i)=>stop(t.name,(i?'552':'548')+' Ramona Street',77.704,t.stop.z,W)),

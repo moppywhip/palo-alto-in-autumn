@@ -1,16 +1,17 @@
+import {thePro} from './pro541.js'
+import {proWalls} from './proPlan.js'
 // East side of the historic district from the south wall of Plaza Ramona
 // to Hamilton. Each building keeps its own opening and tile profiles.
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
+import {pi,TAU,cos,sin,abs,round,floor,tint,rng,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
+import {iron,paper,silver,shell,course,reveal,pane,door,shade} from './millwork.js'
+import {glazing,entry,room,tracklights,counter} from './display.js'
+import {chair} from './props.js'
 import {pots,bush,tuft} from './garden.js'
 import {arcade} from './ramona.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {oak,aged,walls,sash,redTile,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
 
-import {parasol} from './laneTerraces.js'
 const ram=(b,z,x=94.521)=>new Frame(b,x,z,pi/2)
 const clay=0xa86244,casa=0xeddabb,grille=0x373530
 function guard(f,w,b,l,d=.276,c=iron){
@@ -160,161 +161,6 @@ function tilePlinth(f,l,w,y,h,c=0x547165){
  }
  f.box(0,y+h+.023,.024,w+.039,.051,.187,tint(c,.815),M.STONE)
 }
-function tv(q,l,w,variant){
- let h=w*.563,screen=pic('ramona-tv'+variant,157,89,(g,W,H)=>{
-  let r=rng(718+variant),wide=variant===1
-  g.fillStyle=wide?'#57843d':'#73914a';g.fillRect(0,0,W,H)
-  g.fillStyle='#b2ca8b'
-  for(let i=0;i<8;i++){
-   let x=21*i-8
-   g.fillRect(x,0,1.3,H)
-   for(let j=0;j<5;j++){g.fillRect(x+j*4.2,29,1,3);g.fillRect(x+j*4.2,59,1,3)}
-  }
-  for(let j=0;j<18;j++){
-   g.fillStyle=j%2?'#c24445':'#eaece1'
-   let x=r.b(13,145),y=r.b(14,65)
-   g.fillRect(x,y,3,7)
-   g.fillStyle='#262c34';g.fillRect(x,y+5,3.5,4.8)
-  }
-  g.fillStyle='#2d3949';g.fillRect(0,H-16,W,16)
-  textFit(g,wide?'  17      10     4th     4:17':'   7     13     3rd     0:37',78,H-8,142,10,'Narrow',760,'#eaece2',7)
- })
- q.box(0,2.322,0,w+.077,h+.072,.134,0x232627,M.METAL)
- q.front(0,2.322,.071,w,h,paper,M.LIT,screen)
-}
-
-
-function proTile(f,l,w){
- f.box(0,.39,0,w,.473,.165,0x507765,M.STONE)
- if(!l)return
- let pattern=pic('ramona-glaze',186,58,(g,W,H)=>{
-  g.fillStyle='#cdbe91';g.fillRect(0,0,W,H)
-  function tile(c,...p){
-   g.fillStyle=c;g.beginPath()
-   for(let j=0;j<p.length;j+=2)g.lineTo(p[j],p[j+1])
-   g.closePath();g.fill()
-  }
-  for(let k=0;k<=4;k++){
-   g.save();g.translate(k*46,0)
-   for(let y of [1,50]){
-    g.fillStyle='#a26440';g.fillRect(1,y,22,7)
-    g.fillStyle='#3b4f54';g.fillRect(24,y,21,7)
-   }
-   tile('#47675c',-7,8,7,8,2,14,-2,14)
-   tile('#47675c',-7,50,7,50,2,44,-2,44)
-   tile('#667957',-4,17,0,15,4,17,4,40,0,43,-4,40)
-   tile('#6c8956',7,17,13,10,31,10,39,17,32,21,14,21)
-   tile('#6c8956',7,42,13,48,31,48,39,42,32,37,14,37)
-   tile('#849853',6,19,12,23,12,35,6,39)
-   tile('#849853',40,19,34,23,34,35,40,39)
-   tile('#7a925d',14,23,32,23,32,35,14,35)
-   g.restore()
-  }
- })
- for(let j=0,n=round(w/1.377);j<n;j++)f.front(w*((j+.5)/n-.5),.386,.084,w/n+.003,.471,paper,M.SIGN,pattern)
- f.box(0,.661,.037,w,.076,.198,0x785849,M.PLANK)
-}
-function proInk(left){
- return pic('pro-paper-'+left,269,174,(g,W,H)=>{
-  g.fillStyle=left?'#9ec5bb':'#a9cbc0';g.fillRect(0,0,W,H)
-  let r=rng(left?544:254)
-  for(let i=0;i<81;i++){
-   g.fillStyle=i%2?'#b8d1bf':'#a9d0bf'
-   g.fillRect(r.b(0,W),r.b(0,H),r.b(6,38),.74)
-  }
-  if(left){
-   for(let [j,label] of ['BREWS','SPIRITS','CHEERS'].entries()){
-    textFit(g,label,134,38+j*55,229,40,'Narrow',790,'#365956',28)
- 
-   }
-  }else{
-   for(let [j,label] of ['REVIVAL','FOR    THE','WIN'].entries())textFit(g,label,[66,134,196][j],43+j*22,159,17,'Sans',760,'#fffce5',7)
-  }
-  let x=left?66:65,y=left?107:134
-  textFit(g,'The Pro',x,y,81,26,'Script',740,'#c35857',1,true)
-  g.fillStyle='#c35857';g.beginPath();g.moveTo(x-37,y+11);g.lineTo(x-33,y+16);g.lineTo(x+29,y+6);g.closePath();g.fill()
-  textFit(g,'1964',x+17,y+16,26,6,'Sans',660,'#c35857',9)
- })
-}
-function thePro(b,r,l){
- shell(b,[r[0],2,6.01,0,r[4]],l,wall,M.STUCCO,['W'])
- let f=ram(b,91.791),w=10.646,W=9.447,D=2.863,glassW=(W-D)/2,c=0x544337,T=3.308
- walls(f,-w/2,w/2,.097,3.803,[[0,W,.146,T]],wall)
- for(let s of [-1,1]){
-  let x=s*(D+glassW)*.5
-  proTile(f.sub(x,0),l,glassW)
-  let q=f.sub(x,0)
-  glazing(q,0,glassW,.707,T,2,c,l,0,0,.067,.307)
-  if(l)q.front(0,2,-.037,glassW-.037,2.61,paper,M.SIGN,proInk(s===-1))
-  else q.front(0,2,-.034,glassW,2.623,0x7daba0)
-  q.box(0,3.345,.077,glassW+.051,.118,.164,c,M.PLANK)
-  q.box(0,3.434,.185,glassW+.055,.13,.324,0x393633,M.FABRIC)
-  let X=.475,d=1.288,u=hypot(X,d),a=-s*atan2(d,X)
-  let t=f.sub(s*(D*.5-X*.5),-d*.5,-a)
-  proTile(t,l,u)
-  glazing(t,0,u,.707,T,1,c,l,0,2.848,.058)
- }
- f.box(0,.073,-.687,W,.152,1.475,0x946a50,M.TILE)
- f.box(0,3.372,-.617,D,.133,1.447,c,M.STUCCO)
- shade(f,0,3.494,D,.019,1.342,0x302e2e,l,'','Sans',0,.268,.134)
- let v=f.sub(0,-1.298)
- if(l){
-  room(v,W-.224,3.597,6.166,0x94654d,0xb48262,0x5e4f40)
-  v.box(0,2.929,0,D-.876,.786,.087,c,M.PLANK)
-  for(let s of [-1,1]){
-   let q=v.sub(s*.624,.362,-s*.881)
-   entry(q,0,0,.965,2.534,oak,l,'',false,2.271)
-   q.box(0,.422,0,.946,.428,.105,oak,M.PLANK)
-   q.box(0,1.089,.082,.867,.052,.072,gild,M.METAL)
-  }
-  sign(v,0,2.787,.051,.623,.183,'541',paper,'Sans',610,5)
-  let mark=emblem('thepro',185,63,[['The Pro',92,26,174,42,'Script',790,2,'#9bf887',true]])
-  f.flat(.022,.154,-.536,1.294,.561,0x91dd76,M.LIT,mark)
-  counter(v.sub(.732,-3.059),5.267,1.207,.701,0x674331,0xd5b386)
-  bottleRack(v,l,.195,-5.672,4.669,1.179,2,aged)
-  for(let k=-2;k<=2;k++){
-   let x=k*1.567
-   let t=v.sub(x,-4.339,-.08*k)
-   tv(t,l,1.456,k%2===0?0:1)
-   let r=v.sub(x,-1.937)
-   r.pole(0,0,.149,.767,.052,aged,M.METAL)
-   r.pole(0,0,.913,.114,.219,oak,M.PLANK,.218,10)
-   r.box(0,1.117,.176,.418,.331,.047,0x3f372f,M.PLANK)
-  }
-  for(let k of [-1,1])pendants(v,l,k*2,-2.181,2.392,3.387,1.559,2,0x85674b)
-  for(let k=0;k<7;k++)bottle(v,l,1.569+.182*k,1.213,-3.015,k%2?0x60302c:0x343723)
- }else pane(v,0,D-.764,.156,T,2,c,50,0)
- // Timber screen of the second story. Tall individual rails bridge the
- // corbel course and the underside of the projecting rafters.
- let win=[-4.116,-2.057,0,2.057,4.116].map(x=>[x,1.201,4.158,5.889])
- walls(f,-w/2,w/2,3.803,6.391,win,wall)
- let post=0x395448
- for(let [x,W,y,t] of win)french(f,l,x,W,y,t,wall,post)
- for(let j=0;j<=5;j++){
-  let x=(j-2.5)*2.057
-  f.box(x,5.191,.087,.187,2.495,.211,post,M.PLANK)
-  f.box(x,3.823,.168,.195,.191,.352,oak,M.PLANK)
-  f.box(x,6.127,.178,.341,.151,.3,aged,M.PLANK)
- }
- f.box(0,4.003,.062,w,.202,.226,post,M.PLANK)
- redTile(f,l,w+.167,6.191,-3.911,4.517,1.378,clay,.81)
- // Former savings and loan arch to the south of the timber facade.
- let a=ram(b,99.721),A=5.307
- walls(a,-A/2,A/2,.052,5.335,[[0,4.195,.102,5.335]],wall)
- let q=arcade(a,4.195,.101,2.219,2.066,5.335,.711,l,wall)
- q.box(0,.109,.341,4.195,.114,.701,0xa97151,M.TILE)
- pane(q,0,4.195,.153,4.301,3,aged,50,l,0,2.479,.073)
- q.box(0,.358,.027,4.161,.383,.132,0x483129,M.PLANK)
- for(let s of [-1,1])a.ring(0,2.219,.04+s*.012,2.137+s*.091,2.131+s*.091,.069,wall,M.STONE,24)
- if(l)for(let j=-11;j<=11;j++){
-  let y=2.219+2.065*Math.sqrt(1-(j/12)**2)
-  q.box(j*.168,(2.484+y)/2,.084,.024,y-2.484,.031,iron,M.METAL)
-  if(l===2)q.ring(j*.168,2.816,.093,.071,.182,.016,iron,M.METAL,12,0,TAU)
- }
- redTile(a,l,A+.013,5.296,-3.62,4.128,1.131,clay,.584)
-}
-
-
 const medic=0xf0dfc4,bronzed=0x4a3833
 // The narrow rectangular sash and the runs of arched top-floor windows
 // belong to a single building with two street elevations.
@@ -651,12 +497,7 @@ export function eastWalls(g,r){
   }
   return true
  }
- if(id===59397){
-  let p=r[4].slice()
-  p.splice(2,0,94.53,90.383,95.787,90.845,95.787,92.731,94.53,93.224)
-  g.poly(p,.112)
-  return true
- }
+ if(id===59397){proWalls(g);return true}
  if(id===59398){
   g.poly(r[4],.079)
   for(let z of [113,117.792,122.384,126.825,131.168])g.disc(94.056,z,.361)

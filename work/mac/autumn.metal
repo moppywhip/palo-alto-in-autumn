@@ -523,6 +523,7 @@ float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float w
  return room*base*(1-.39f*edge);
 }
 #include "Surface.metal"
+#include "Ramona.metal"
 inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
  float r=length(p);
  float2 delta=fwidth(p);
@@ -881,6 +882,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.939f+aging+(grain+wear*.094f-.091f*wetting)*detail;
   float fade=.048f*detail;
   n=normalize(n+fade*float3(grain+chips-.54f,0,wear*1.73f));
+ }else if(m==171||m==172){
+  base=live541(i.uv,f.eyeTime.w,m==171);
  }else if(m==170){
   // Fine eggshell finish on painted interior plaster. Lock roller
   // stipple to world space and integrate it out at subpixel scale.
@@ -1979,6 +1982,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float v=f.eyeTime.w*6.43f+10.f*sin(p.x*35.f+p.z*29.f);
   rgb=toLinear(base)*(3.358f+.36f*sin(v)*cos(v*.663f)+1.13f*f.mood.z);
  }
+ if(m==171||m==172)rgb=base*(1.077f+.56f*f.mood.z);
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
  if(m>=63&&m<=68){
   float u=fmod(f.eyeTime.w+(m>=66?18.f:0.f),36.f);

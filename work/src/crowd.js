@@ -1,3 +1,4 @@
+import {proGuests} from './proPlan.js'
 import {opticsGuests} from './flagshipPlan.js'
 import {garageGuests} from './garagePlan.js'
 import {guests530} from './ramona530Plan.js'
@@ -306,6 +307,8 @@ export class Crowd{
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(520926)
   wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(541623)
+  proGuests((q,k,c,s,h)=>at(q,0,0,pi/2,h?stool:seated,k,1,c,s),(q,k,c)=>at(q,0,0,0,talk,k,1,c))
   this.r=rng(270722)
   opticsGuests((q,k,c,s)=>at(q,0,0,pi/2,seated,k,1,c,s),(q,k,c)=>at(q,0,0,0,k===30?browsing:talk,k,1,c))
   this.r=rng(27848)
