@@ -6,7 +6,8 @@ import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
 import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
 import {firstM,ralph} from '../src/stanfordCenter/mPlan.js'
-import {jShops} from '../src/stanfordCenter/jPlan.js'
+import {nearBench} from '../src/benches.js'
+import {lovesac,jShops} from '../src/stanfordCenter/jPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
@@ -20,6 +21,14 @@ for(const {name,grid,arrival}of anchors){
  const u=x+(i+.5)*.125,v=z+(j+.5)*.125
  assert(rooms[roomAt(u,v)]?.name===name&&!g.occupied(u,v,.314),'door to '+name)
 }
+// A seat is usable only if the sitter, bag and approach are clear.
+const sofas=new Set()
+for(const s of new Set([...world.benches.values()].flat())){
+ if(!lovesac.r.contains(s.x,s.z))continue
+ const seat=nearBench(world,{x:s.x+.781*s.u,z:s.z+.781*s.v})
+ if(seat)sofas.add(seat)
+}
+assert(sofas.size>=7,'open seats on the three sectionals')
 // Check full furniture footprints, including cases abutting oblique
 // walls. A center-point check misses the part poking out of the glass.
 for(const {u,x,z,a,w,d}of plan.fittings){
@@ -138,6 +147,13 @@ const jFronts={
  1:{
  boutique:[[2.62,3.775],[2.62,-1.142],[3.294,-2.974],[3.473,-5.22],[3.657,-8.008],[3.646,-9.765],[2.48,-9.941]],
  display:[[3.391,-5.344],[1.809,-5.354],[.781,-5.741],[.776,-6.773],[2.107,-6.8],[1.822,-7.755]]
+},
+ 2:{
+ sofaStudio:[[3.168,2.665],[3.172,-1.04],[2.892,-4.631],[3.021,-7.913],[3.008,-10.462],[3.739,-11.994],[3.72,-15.429],[3.294,-17.866],[3.147,-19.729],[4.217,-20.223]],
+ swatches:[[3.032,-4.846],[4.403,-4.981],[5.016,-4.653],[4.833,-3.6],[4.382,-2.82]]
+},
+ 3:{
+ linenRoom:[[2.493,2.085],[2.507,-1.424],[1.826,-3.218],[1.859,-5.562],[2.453,-6.812],[2.626,-9.65],[1.719,-11.024],[.861,-12.726],[.746,-14.422]]
 }
 }
 for(let [i,rows]of Object.entries(jFronts))for(let [key,row]of Object.entries(rows))
