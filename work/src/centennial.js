@@ -1,25 +1,20 @@
 // The south side of University, between Centennial Walk and Bryant.
 // Local measurements follow the street grid. Building heights and terraces
 // use the first-return roof survey and the elevations of 270 and 278.
+import {lenses} from './flagship270.js'
 import {garageRoom} from './garageFloor.js'
 import {side278,rear278} from './garageBryant.js'
 import {keenMark} from './keenFootwear.js'
 import {Frame} from './mesh.js'
-import {pi,TAU,max,round,ceil,floor,tint,rng,M} from './palette.js'
-import {pic,sign,textFit} from './atlas.js'
-import {paper,silver,pane,door,shade,blade,canopy} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair} from './props.js'
+import {pi,max,round,ceil,floor,tint,M} from './palette.js'
+import {sign} from './atlas.js'
+import {paper,pane,shade,blade} from './millwork.js'
+import {glazing,entry,room} from './display.js'
 import {ettan} from './ettan.js'
 const graphite=0x393d40,steel=0x6b7479,plaster=0xe6e1d5,serena=0xb2aca5,base=0x514c48
 const uni=(b,x,z=11.47)=>new Frame(b,x,z,pi)
 const N=(b,x,z)=>new Frame(b,x,z,0)
 const E=(b,x,z)=>new Frame(b,x,z,-pi/2)
-const W=(b,x,z)=>new Frame(b,x,z,pi/2)
-function fixture(f,x,z,l,c=0xe9dac8){
- f.box(x,3.72,z,1.179,.061,.147,graphite,M.METAL)
- f.box(x,3.689,z,1.054,.014,.102,c,M.GLOW)
-}
 function midrail(f,x,y,w,l,z=0){
  f.box(x,y+.984,z,w,.064,.084,steel,M.METAL)
  f.box(x,y+.119,z,w,.053,.078,graphite,M.METAL)
@@ -29,179 +24,6 @@ function midrail(f,x,y,w,l,z=0){
  if(l===2)for(let i=0;i<n;i++){
   for(let j=1;j<=5;j++)f.box(x+w*((i+j/6)/n-.5),y+.552,z,.014,.835,.029,steel,M.METAL)
  }
-}
-const frames=(k)=>pic('optics'+k,252,169,(g,w,h)=>{
- let r=rng(97+k)
- g.fillStyle=k===2?'#cfaa83':'#efd9c1';g.fillRect(0,0,w,h)
- for(let y=0;y<5;y++){
-  g.fillStyle='#432e28';g.fillRect(0,28+y*34,w,5)
-  g.fillStyle='#fff5d6';g.fillRect(0,33+y*34,w,1)
-  for(let x=0;x<4;x++){
-   let c=r.pick(['#503326','#271b13','#393333','#4e3433','#714729','#996040'])
-   let rx=r.b(7,11),ry=r.b(5,8),a=r.b(-.207,.041),shape=r()>.53
-   let X=31+x*63,Y=19+y*34
-   g.save();g.translate(X,Y)
-   g.fillStyle=k===2?r.pick(['#6c5652','#7a6047','#4b5349','#784b46']):'#adcad22f'
-   g.strokeStyle=c;g.lineWidth=r.b(1.3,2.8)
-   g.beginPath();g.moveTo(-6,-1);g.quadraticCurveTo(0,-6,6,-1);g.stroke()
-   for(let s of [-1,1]){
-    g.beginPath()
-    if(shape)g.ellipse(s*(rx+3),0,rx,ry,s*a,0,TAU)
-    else g.roundRect(s*(rx+3)-rx,-ry,2*rx,ry*2,3)
-    g.fill();g.stroke()
-    g.fillRect((2*rx+4)*s-2,-4,4,3)
-   }
-   g.restore()
-  }
- }
-})
-const chart=()=>pic('chart',167,222,(g,w,h)=>{
- g.fillStyle='#efeee7';g.fillRect(0,0,w,h)
- let y=9
- for(let [i,s]of ['E','F P','T O Z','L P E D','P E C F D','E D F C Z P','F E L O P Z D','D E F P O T E C','L E F O D P C T'].entries()){
-  let a=42/(1+i*.632)
-  textFit(g,s,w/2,y+a*.56,w*.822,a,'Sans',800,'#211d1b',6)
-  y+=a+6
-  if(i===5||i===7){
-   g.fillStyle=i===5?'#708568':'#b34238'
-   g.fillRect(11,y-2,w-22,2)
-  }
- }
-})
-function opticalRack(q,w,l,N=4,glow=true){
- let u=w/N
- q.box(0,1.841,-.107,w,3.241,.302,0x28282c,M.PLANK)
- q.box(0,.477,.096,w,.628,.576,0x684738,M.PLANK)
- q.box(0,.816,.122,w+.06,.063,.616,0xc5a987,M.PLANK)
- for(let i=0;i<N;i++){
-  let f=q.sub(u*(i+.5-N/2),.053)
-  const wood=0x373235
-  for(let j=0;j<=1;j++)f.front(0,1.26+j*.906,.006,u-.121,.802,0xffffff,glow?M.LIT:M.SIGN,frames((i+j)%3))
-  f.box(u*.5,1.884,.043,.073,2.961,.228,wood,M.METAL)
-  f.box(0,2.789,.046,u,.084,.296,wood,M.PLANK)
-  if(l===2){
-   f.box(0,2.78,.094,u-.131,.027,.068,0xffdeb6,M.GLOW)
-   for(let j=0;j<11;j++)f.box(0,.861+j*.171,.036,u-.111,.017,.129,steel,M.METAL)
-   f.box(0,.622,.333,.401,.022,.067,silver,M.CHROME)
-  }
- }
-}
-function optical(f,l){
- let c=0x3b4046
- room(f,14.694,3.958,12.21,0xc9baab,0xbb8356,0xdbc5ac,.161,.099)
- f.front(0,1.992,-12.266,14.646,3.588,0x3f3a34,M.STONE)
- f.front(0,2.14,-12.243,1.309,1.749,paper,M.LIT,chart())
- if(!l)return
- for(let s of [-1,1]){
-  let q=f.sub(s*7.218,-6.146,s*pi/2)
-  opticalRack(q.sub(0,.064),11.709,l,8)
-  sign(q,0,3.066,.293,4.232,.274,s<0?'OPTICAL':'SUNGLASSES',paper,'Sans',550,14,true)
-  let v=f.sub(s*3.785,-7.569)
-  opticalRack(v.sub(0,.044),5.096,l,4)
-  sign(v,0,3.118,.186,3.711,.397,s>0?'EYE EXAMS':'LENSCRAFTERS',paper,'Sans',478,7,true)
-  v=f.sub(s*4.601,-4.318,-pi/2)
-  counter(v,3.695,.972,1.112,0x45322c,paper)
-  displayCase(v,-.474,.023,2.164,.341,.83,.979,l,graphite)
-  tablet(v,1.211,.197,.973,l)
-  for(let j=-1;j<=1;j++){
-   let x=j*1.377
-   chair(v.sub(x,s*.917,s>0?pi:0,.152),l,0x353636,steel)
-  }
-  // Suspended rectangular light boxes, set back from the glass.
-  for(let j=0;j<2;j++){
-   let v=f.sub(s*(j*2.8+1.687),-5.94)
-   v.box(0,3.855,0,2.292,.131,10.05,0x483b30,M.METAL)
-   v.box(0,3.782,0,2.167,.019,9.866,j?0xffd8ac:0xffedd4,M.GLOW)
-  }
-  let v2=f.sub(s*.613,-.991)
-  v2.box(0,1.296,0,.251,2.3,.184,steel,M.METAL)
-  v2.box(0,1.443,.112,.331,.543,.067,graphite,M.METAL)
-  v2.front(0,1.44,.148,.233,.379,paper,M.LIT,chart())
-  // Window displays sit in front of the main product walls.
-  let v3=f.sub(s*2.658,-1.293)
-  counter(v3,1.796,1.008,.728,0x5c3b2c,paper)
-  displayCase(v3,0,.021,1.667,.813,.579,1.006,l,graphite)
-  if(l===2)for(let x of [-.571,0,.571]){
-   v3.pole(x,0,1.021,.417,.019,steel,M.CHROME)
-   for(let i=0;i<3;i++){
-    let y=1.135+i*.155
-    v3.box(x,y,0,.231,.012,.015,0x3d3129,M.METAL)
-    for(let k of [-1,1]){
-     v3.disk(x+.055*k,y-.013,.017,.047,.034,0x483c35,M.METAL,11)
-     v3.disk(x+.055*k,y-.013,.018,.039,.027,i?0x514a40:0x96918b,M.GLASS,11)
-     v3.box(x+.095*k,y,-.057,.009,.01,.161,0x603922,M.PLANK)
-    }
-   }
-  }
- }
- tracklights(f,0,-.596,3.626,13.67,18,l,graphite)
- f.box(-3.31,1.942,-1.551,.021,3.315,1.603,c,M.METAL)
-}
-function lenses(b,r,l){
- const f=uni(b,135.655),w=14.83
- optical(f,l)
- // Full width glass with a frameless pair of doors, backed by narrow fins.
- let u=w/5
- entry(f,0,-.123,2.187,3.89,steel,l,'270',true,2.542,.161,true)
- for(let s of [-1,1]){
-  glazing(f,s*4.194,6.201,.183,3.941,3,graphite,l,-.117,0,.019,.508)
-  f.box(s*7.34,4.593,-.067,.151,9.209,.359,graphite,M.METAL)
-  for(let j=1;j<=3;j++)f.box(s*(1.071+2.073*j),2.032,-.222,.064,3.674,.24,steel,M.METAL)
- }
- f.box(0,4.18,.049,w,.791,.628,0x555b63,M.METAL)
- sign(f,.008,4.201,.381,5.172,.634,'LENSCRAFTERS',0xffffff,'Sans',488,10,true,true)
- if(l)sign(f,2.848,3.312,-.09,1.611,.316,'EYE EXAMS',paper,'Sans',468,1,true)
- if(l===2)for(let j=-6;j<=6;j++)f.pole(j*1.106,.198,3.746,.047,.064,0xffe4bc,M.GLOW)
- for(let j=-2;j<=2;j++){
-  let q=f.sub(j*u,-.043)
-  pane(q,0,u-.058,4.56,9.283,2,graphite,23,l,-.113,6.216,.068,0xabb3bd)
-  q.front(0,4.978,-.031,u-.043,.805,0x6c757c,M.GLASS)
-  for(let y of [5.376,6.673,8.024,9.164])q.box(0,y,.057,u,.084,.222,steel,M.METAL)
-  for(let s of [-1,1])q.box(s*(u/2-.027),6.871,.114,.071,4.81,.282,steel,M.METAL)
- }
- f.box(0,9.271,.078,w,.197,.444,graphite,M.METAL)
- let g=f.sub(0,-2.173)
- g.front(0,9.929,0,w,1.733,steel,M.METAL)
- g.box(0,9.273,.948,w,.204,2.063,graphite,M.METAL)
- g.box(0,10.899,-12.94,w,.22,26.014,steel,M.GRAVEL)
- // West elevation facing Centennial Walk, with a louvred steel pergola.
- let q=W(b,128.24,26.49)
- q.front(0,4.661,0,30.04,9.324,0x96897b,M.CONCRETE)
- q.box(0,9.872,-2.016,25.941,2.026,3.757,0x8e8b81,M.STONE)
- q.box(0,9.203,.021,30.04,.187,.243,graphite,M.METAL)
- q.box(-13.519,4.614,1.449,2.986,.193,3.861,0x4e4642,M.METAL)
- for(let i=0;i<8;i++){
-  q.box(-13.646,4.793+i*.171,3.329,2.864,.079,.069,graphite,M.METAL)
-  q.box(-15.033,4.793+i*.171,1.652,.066,.078,3.311,graphite,M.METAL)
- }
- for(let x of [-15.047,-13.58,-12.138]){
-  q.box(x,5.257,3.294,.076,1.428,.079,graphite,M.METAL)
-  q.box(x,4.384,1.682,.113,.125,3.318,graphite,M.METAL)
- }
- sign(q,-13.467,3.603,.021,2.072,.328,'LENSCRAFTERS',0xe9e6dd,'Sans',510,6)
- if(l)blade(q,-11.728,3.542,0,1.201,.977,.518,graphite,'EYE EXAMS',paper,l,'Sans',true)
- for(let j=0;j<7;j++){
-  const v=q.sub(-9.146+3.668*j,.011)
-  for(let y of [5.019,7.044])pane(v,0,2.794,y,y+1.651,2,graphite,23,l,.027,0,.064,0x84939a)
-  if(j===3||j===0)door(v,0,.041,1.865,3.047,graphite,l,j?'':'270',true,23)
-  else pane(v,0,2.582,.603,3.412,2,steel,23,l,.029,2.691,.064)
-  if(j%2===0)canopy(v,0,3.703,3.396,.028,.652,graphite,l)
-  if(!l)continue
-  v.box(-1.718,1.49,.209,.078,2.981,.367,0x877869,M.CONCRETE)
-  v.box(-1.718,3.029,.206,.226,.203,.457,steel,M.METAL)
-  v.front(-1.717,3.042,.441,.135,.097,0xffd09c,M.GLOW)
- }
- let v=N(b,135.655,41.51)
- v.front(0,5.43,0,w,10.86,steel,M.METAL)
- for(let j=-2;j<=2;j++){
-  pane(v,j*u,u-.141,4.317,9.042,2,steel,23,l,.051,6.622,.082)
-  pane(v,j*u,u-.156,.423,3.961,2,steel,56,l,.057,3.036,.089)
- }
- v.box(0,4.247,.317,w,.372,1.015,graphite,M.METAL)
- v.box(0,9.13,.601,w,.217,1.536,graphite,M.METAL)
- midrail(v,0,9.265,14.723,l,1.249)
- v.box(0,9.226,.721,w,.14,1.628,steel,M.METAL)
- door(v,1.369,.108,2.302,3.21,steel,l,'270',true,56)
 }
 export const centennial={59401:lenses,59404:keen,59687:ettan}
 

@@ -4,7 +4,7 @@
 import {abs,clamp,min,max,sin,cos,floor,ceil,rng,smooth} from './palette.js'
 import {person} from './person.js'
 const subjects=[20,26,27,29,30,32,34,35,44,46,47,48,49,50,51,53,54,55,56,57,59,60,61,62,63]
-function portrait(data,depth,w,h,x0,y0,a,zoom,id,r){
+export function portrait(data,depth,w,h,x0,y0,a,zoom,id,r){
  const b=person(id,2),N=b.n,C=b.c,V=b.v
  const X=new Float32Array(b.vi),Y=new Float32Array(b.vi),Z=new Float32Array(b.vi),L=new Float32Array(b.vi)
  const U=cos(a),S=sin(a),shirt=r.b(.19,.79)

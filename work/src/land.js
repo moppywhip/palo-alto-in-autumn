@@ -1,7 +1,8 @@
+import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
 import {parkingPaint} from './avenue.js'
-import {T,Frame,segment,Batch,edge,up,bounds} from './mesh.js'
+import {T,Frame,segment,Batch,edge,inside,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
 import {stringLights} from './breeze.js'
 import {carpet} from './leaf.js'
@@ -11,6 +12,10 @@ const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x7
 const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE,M.GRASS,M.GRASS,M.ROAD,M.ROAD,M.ROAD,M.FIELD,M.SOIL]
 export function ground(b,p){
  let [kind,...rings]=p
+ // The two large polygons carrying the alley at 270 both extend
+ // across its basement. Cut each exactly once even after apron splits.
+ if((kind===0||kind===3)&&inside(129,30,rings[0])&&
+    !rings.slice(1).some(r=>inside(129,30,r)))rings.push(courtWell)
  const start=b.vi
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
  // The Village concrete is laid parallel to the gallery and parking

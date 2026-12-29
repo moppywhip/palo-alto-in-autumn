@@ -1,3 +1,4 @@
+import {opticsGuests} from './flagshipPlan.js'
 import {garageGuests} from './garagePlan.js'
 import {guests530} from './ramona530Plan.js'
 import {wineGuests} from './ramona520Plan.js'
@@ -305,6 +306,8 @@ export class Crowd{
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(520926)
   wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(270722)
+  opticsGuests((q,k,c,s)=>at(q,0,0,pi/2,seated,k,1,c,s),(q,k,c)=>at(q,0,0,0,k===30?browsing:talk,k,1,c))
   this.r=rng(27848)
   garageGuests((q,k,s)=>at(q,0,0,pi/2,seated,k,1,0,s),(q,k,c,p)=>at(q,0,0,0,p?browsing:looking,k,1,c))
   this.r=rng(530021)
@@ -519,13 +522,6 @@ export class Crowd{
   at(z,.238,-10.254,1.59,talk,35)
   twinGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[looking,phone,talk,browsing][p],k,s))
   plazaGuests((f,x,z,a,p,k,s)=>{if(z<0)at(f,x,z,a,[looking,phone,talk,browsing,coffee][p],k,s)})
-  const lens=new Frame(null,135.655,11.47,pi,.161)
-  at(lens,-6.274,-3.201,pi-.092,looking,31)
-  at(lens,-4.142,-3.071,-.488,talk,26)
-  at(lens,4.584,-2.263,-1.839,talk,27,.952)
-  at(lens,3.691,-4.318,pi,seated,25)
-  at(lens,6.223,-4.184,3.025,talk,21)
-  at(lens,-1.987,-6.021,1.19,phone,36,.965)
   const bay=new Frame(null,159.79,54.95,-pi/2,.165)
   at(bay,5.391,-1.827,-1.293,looking,21)
   at(bay,4.931,-3.37,.025,looking,28,.963)
