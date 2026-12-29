@@ -6,6 +6,7 @@ import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
 import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
 import {firstM,ralph} from '../src/stanfordCenter/mPlan.js'
+import {jShops} from '../src/stanfordCenter/jPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
@@ -128,4 +129,13 @@ const gardens={
  arcade:[[-258.156,15.476],[-265.356,17.168],[-267.925,28.317],[-267.884,44.676]]
 }
 for(const [id,line]of Object.entries(gardens))routes[id]=line.map(v=>pos(...v))
+const jFronts={
+ 0:{
+ tiffanyDoor:[[23.182,-4.251],[20.424,-7.093],[16.007,-11.534],[14.332,-9.392],[13.724,-7.957],[10.677,-6.665],[6.388,-6.656],[6.398,-11.265],[5.439,-15.538],[5.472,-19.348],[9.85,-19.637],[10.537,-17.027]],
+ tiffanyCorner:[[16.044,-11.552],[18.657,-12.411],[20.087,-13.551],[20.492,-17.201],[20.467,-23.794],[18.666,-23.109],[13.576,-22.918],[10.168,-23.485],[9.836,-26.355],[15.797,-26.981],[19.339,-29.237]],
+ tiffanySouth:[[6.388,-6.656],[5.051,-5.711],[5.051,-2.26],[1.959,-2.233],[1.996,-17.621],[2.211,-27.352],[11.893,-27.352]]
+}
+}
+for(let [i,rows]of Object.entries(jFronts))for(let [key,row]of Object.entries(rows))
+ routes[key]=row.map(t=>point(jShops[i].q,...t))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

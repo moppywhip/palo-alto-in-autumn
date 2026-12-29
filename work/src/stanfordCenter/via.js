@@ -286,7 +286,7 @@ function weathered(p,l,w,d){
 }
 export function viaCucinelli(plan){
  const u=brunello,{q}=u
- sale(plan,u,0xd5b894,M.HERRINGBONE,0xd2c4b6,M.EGGSHELL)
+ sale(plan,u,0xd5b894,M.PARQUET,0xd2c4b6,M.EGGSHELL)
  install(plan,q.sub(u.w*.5,0),(f,_,l)=>solomeo(f.sub(-u.w*.5,0),_,l),null,u.w*.5+.298)
  const put=(...a)=>furnishing(plan,u,...a)
  for(let s of sides){
