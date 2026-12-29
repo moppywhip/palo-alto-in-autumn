@@ -13,7 +13,7 @@ import {targets,walkIns} from '../src/directory.js'
 import {paly} from '../src/places.js'
 import {wildRoom} from '../src/wildseed.js'
 import {wildTables,wildGuests,wildLayout,oakFloor} from '../src/wildTables.js'
-import {wildLights,gardenLights} from '../src/wildPlan.js'
+import {wildLights,gardenLights,boothZ,divider} from '../src/wildPlan.js'
 import {deckExit} from '../src/parkletPlan.js'
 import {tour} from './sidewalkTour.mjs'
 
@@ -78,6 +78,24 @@ wildGuests((q,u,v,a,p,k,s,support)=>{
 const labels=new Set()
 setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 for(let level=0;level<=2;level++){
+ // Check the actual swept brass edge on all seven round tops. The back
+ // curves beyond the feet, including on the chair facing the bar.
+ const wire=new Batch()
+ let chairs=0
+ wildLayout(wire,null,(q,s,t)=>{
+  if(t?.kind!=='lounge')return
+  wildChair(q,s,level)
+  chairs++
+ })
+ assert.equal(chairs,26)
+ let gap=Infinity
+ for(let i=0;i<wire.vi;i++){
+  const [x,z]=villageLocal(wire.v[5*i],wire.v[5*i+2])
+  // Both the plinth and the return project beyond the face of the panel.
+  const face=boothZ-(wire.v[5*i+1]-oakFloor<.2?.206:.186)
+  gap=Math.min(gap,face-z,divider[1]-.051-x)
+ }
+ assert(gap>.065,'wire chair clearance at level '+level+' is '+gap.toFixed(3)+' m')
  // Two discs on the same plane used to shimmer when the camera panned
  // past an empty oak stool. Check the actual triangles under the diner.
  const stool=new Batch()
