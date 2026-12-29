@@ -1211,14 +1211,12 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   // of the moving skin prevents a distracting crawl on the backpack.
   float2 st=i.uv,dp=max(.00008f,fwidth(st));
   float cutoff=1-smoothstep(.004f,.013f,max(dp.x,dp.y));
-  float high=1-smoothstep(.001f,.004f,max(dp.x,dp.y));
-  float twill=sin(1586.f*st.x+1721.f*st.y+noise(41.f*st)*2.f);
-  float fine=hash(floor(st*497.f))-.5f;
   float cloud=noise(st*float2(26,65))-.5f;
   float wrinkle=noise(st*float2(93,159))-.5f;
   if(m==76){
    // Colour variation and pores stay in the unposed surface, including
    // when the head turns and a camera pan covers several pixels per frame.
+   float fine=hash(floor(st*497.f))-.5f;
    float2 skin=st*float2(237.f,284.f);
    float grain=noise(skin)-.5f;
    float pore=noise(float2(st.x*1067.f-st.y*421.f,st.y*952.f+st.x*347.f))-.5f;
@@ -1227,8 +1225,20 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    base+=float3(.009f,-.006f,-.008f)*wrinkle*cutoff;
    n=normalize(n+float3(fine,pore,grain)*(.032f*detail));
   }else{
-   base*=1.f+cloud*.101f+cutoff*(wrinkle*.172f+fine*.157f)+high*twill*.067f;
-   n=normalize(n+float3(fine,twill*.21f,wrinkle)*cutoff*.079f);
+   // Fade each weave before its repeats fall between pixels. In a long
+   // walking shot only the irregular dye and the stitching should read.
+   float span=max(dp.x,dp.y);
+   float warp=dot(st,float2(2433.f,913.f));
+   float weft=dot(st,float2(-1266.f,2011.f));
+   float phase=noise(st*76.f)*4.6f;
+   float a=sin(warp+phase)*(1.f-smoothstep(1.23f,3.31f,fwidth(warp)));
+   float b=sin(weft-phase)*(1.f-smoothstep(1.23f,3.31f,fwidth(weft)));
+   float weave=(a+b+.74f*a*b)*(m==75?.042f:.026f);
+   float nap=(noise(st*644.f)-.5f)*(1.f-smoothstep(.00083f,.00244f,span));
+   float slub=wrinkle*(1.f-smoothstep(.0021f,.00647f,span));
+   cloud*=1.f-smoothstep(.0066f,.0174f,span);
+   base*=1.f+cloud*.111f+slub*.097f+nap*.153f+weave;
+   n=normalize(n+float3(nap+weave,weave,slub)*.098f);
   }
  }else if(m==79){
   // Honed limestone. Negative U selects a continuous coursed veneer.

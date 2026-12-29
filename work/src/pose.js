@@ -693,7 +693,18 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  if(player&&!bike){
   if(sit){
    let d=support?.side||1
-   put(out,start+180,[-.18,.949,0],.586,.003+player.floor(.586,.383*d),.383*d,0,-d*2.613)
+   // Face slightly inward so the loop of webbing clears the shin.
+   put(out,start+180,[-.18,.949,0],.586,.003+player.floor(.586,.383*d),.383*d,0,-d*3.247)
+  }else if(id===5302&&run>.0001){
+   // The shoulder pads carry the load. The base of the pack lags the
+   // chest as the arms swing, then lifts just clear on the next step.
+   const anchor=[-.138,1.353,0],pin=point(out,start,...anchor)
+   const sway=run*(.017+.021*jog),stride=t-.366*jog
+   const lift=sway*.146*(1+cos(stride*2-.893))
+   pin[1]+=lift
+   put(out,start+180,anchor,...pin,
+       tilt-sway*(.436+.422*sin(2*stride-.64)),
+       yaw-sway*cos(t+.783),side+sway*sin(stride-.417))
   }else out.copyWithin(start+180,start,start+12)
  }
  if(bike){

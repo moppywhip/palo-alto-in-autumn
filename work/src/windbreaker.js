@@ -81,13 +81,24 @@ function fleece(b,l,tone){
  thread(b,lineOf(69,t=>shape(t*TAU,1)),.0096,0xd9e1db,75)
  for(let d of [-1,1]){
   const a=.372*d,p=shape(a,.949),end=1.244+d*.027
-  b.ball(p,.009,.0069,.009,hardware,17,10,6)
+  b.ball(p,.009,.0069,.009,hardware,17,12,7)
+  b.ball([p[0]+.0051,p[1],p[2]],.0056,.0046,.0056,0x463829,77,10,5)
   const cord=lineOf(21,t=>{
-   let y=mix(p[1],end,t),x=jacket(.289*d,y,.014)
-   return [mix(p[0],x[0],smooth(0,.245,t)),y,mix(p[2],d*(.034+.009*sin(4.6*t)),t)]
+   const y=mix(p[1],end,t),x=jacket((.228+.05*cos(5.911*t+d*.689))*d,y,.0077)
+   const along=smooth(0,.263,t)
+   return [mix(p[0]+.005,x[0],along)+.0089*bell(t-.154,.14),y,mix(p[2],x[2],along)]
   })
   thread(b,cord,.0033,ecru,77,6)
-  thread(b,cord.slice(-3),.00394,hardware,17,6)
+  const cap=cord.at(-1),shoulder=cord.at(-3)
+  b.tube(shoulder,cap,.00426,.00371,0xc19953,17,9,true)
+  b.ball(cap,.00371,.0024,.00371,0xc9a369,17,8,5)
+  if(l===2){
+   const stem=cord.at(-2)
+   for(const f of [.163,.422]){
+    const k=stem.map((n,i)=>mix(shoulder[i],n,f))
+    b.tube(k,[k[0],k[1]-.00131,k[2]],.00464,.00444,0x89693e,17,8,false)
+   }
+  }
  }
  bind(b,k,0)
 }
@@ -116,8 +127,21 @@ function sleeve(b,l,tone,j,bike){
  for(let y of [.853,.879])thread(b,lineOf(29,u=>coat(TAU*u,y,.001)),.00231,0xb6c4c1,75)
  thread(b,lineOf(48,t=>coat(pi+d*(.162+.48*t),.893+.484*t,.0003)),.00157,0xb5c5c0,75)
  if(d===1&&l===2){
-  patch(b,10,8,(s,t)=>[coat(pi*.5+(s-.5)*.436,1.192+t*.072,.001),0x314343,77],false)
-  thread(b,lineOf(10,t=>coat(pi*.5-.14+.28*t,1.251,.003)),.0022,0xcecebc)
+  // Inset upper-arm pocket and a cord loop on the zipper slider.
+  const edge=(s,t,h=.0024)=>{
+   const a=pi*.5+(s-.5)*(.804-.134*Math.pow(2*t-1,6))
+   return coat(a,1.181+t*.102,h)
+  }
+  patch(b,16,21,(s,t)=>[edge(s,t),0xb0cccb,75,.883+.046*t],false)
+  for(let u of [0,1]){
+   thread(b,lineOf(22,t=>edge(u,t,.0028)),.00186,0x81aaa9,75)
+   thread(b,lineOf(14,t=>edge(t,u,.0028)),.00157,0xa6c8c6,75)
+  }
+  thread(b,lineOf(14,t=>edge(.14+.72*t,.817,.0034)),.00311,0x172d32)
+  thread(b,lineOf(14,t=>edge(.14+.72*t,.856,.0036)),.00118,0xabbdaf)
+  const ring=edge(.724,.821,.0058)
+  b.ball(ring,.0038,.0044,.00294,hardware,17,9,6)
+  thread(b,lineOf(17,t=>edge(.724+.038*sin(t*TAU),.716+.092*cos(t*TAU),.0074)),.00116,0xbe7438)
  }
  if(d===-1){
   loft(b,[[.833,.002,.035,.03],[.855,.001,.037,.034]],0x242725,77,20,z)
