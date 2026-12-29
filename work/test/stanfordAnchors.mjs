@@ -255,4 +255,12 @@ const mFronts={
 }
 for(let [i,rows]of Object.entries(mFronts))for(let [key,row]of Object.entries(rows))
  routes[key]=row.map(t=>point(mShops[i].q,...t))
+routes.plumLane=[
+ [50.87,-128.07],[54.484,-127.291],[55.298,-122.925],[56.313,-119.915],[58.158,-116.156],
+ [57.748,-80.136],[56.196,-77.491],[54.426,-75.406],[54.426,-54.568],[59.416,-54.101]
+].map(p=>point(appleFrame(null),...p))
+routes.sandHill=[
+ [-106.092,-156.42],[-101.273,-145.276],[-97.619,-137.174],[-96.28,-134.391],[-96.28,-74.176],
+ [-94.702,-72.891],[-92.499,-72.142],[-91.125,-70.187],[-85.858,-62.693],[-84.67,-61.005],[-82.195,-58.044]
+].map(p=>point(appleFrame(null),...p))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

@@ -23,7 +23,7 @@ export const specs=[
 export const paint=[0xf4f0e7,0xecebe4,0xf5f7fa,0xe6e4db,0x23252b,0x272c34,0x2e333a,0x444348,0x63666b,0x71797c,0xaeb5b8,0xb2b4b6,0xc6c6c3,0x9ca9ae,0x37516c,0x1d3656,0x263f70,0x8b2326,0xb33128,0x466059,0x707951,0x907057,0xc2b3a3]
 const white=0xffffff,black=0x191d21,shadow=0x15171a,chrome=0xd4d5d3,silver=0x9fa5a9
 const body=58,glazing=59,steel=M.METAL,trim=M.CHROME,red=0x9b1013
-function plate(id){
+export function plate(id){
  return pic('state'+id,137,66,(g,w,h)=>{
   g.fillStyle='#eeeae5';g.fillRect(0,0,w,h)
   g.lineWidth=2;g.strokeStyle='#969b97';g.strokeRect(1,1,w-2,h-2)

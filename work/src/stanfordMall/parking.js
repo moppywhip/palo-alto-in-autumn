@@ -93,7 +93,9 @@ export function bays(plan,x,z,a,sequence,options={}){
   let type=k==='s'?r.pick([11,1,6]):k==='V'?9:k==='E'?0:r.pick(pick)
   if(specs[type][0]>d-.221)type=1
   let turn=r()<(k==='e'?.661:.221)
-  const lift=blocks?.158:.033
+  // Leave room at the head of longer cars for the concrete curb
+  // that surrounds each tree well in a pair of parking rows.
+  const lift=blocks?.158:specs[type][0]>4.8?.139:.033
   const F=q.sub(u+r.b(-.107,.109),(reverse?-1:1)*(r.b(-.133,.164)+lift),pi*.5+(reverse?0:pi)+(turn?pi:0)+r.b(-.038,.038))
   const [X,Z]=local(F.x,F.z)
   plan.car(X,Z,F.a-angle,type,r.pick(colors),y+.003)

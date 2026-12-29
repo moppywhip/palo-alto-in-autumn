@@ -3,16 +3,15 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {Frame,Batch} from '../src/mesh.js'
-import {specs} from '../src/motors.js'
+import {Batch} from '../src/mesh.js'
+import {box,overlaps} from './parkedCars.mjs'
 import {setPrinter} from '../src/atlas.js'
 import {checkCell} from '../src/verify.js'
 import {rooms,roomAt} from '../src/rooms.js'
 import {mallRooms} from '../src/stanfordMall/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {panorama} from '../src/stanfordMall/courtArt.js'
-import {mallWalks,mallDrives} from '../src/stanfordMall/plan.js'
-import {pos,local,point,site} from '../src/stanfordMall/axis.js'
+import {pos,local,point} from '../src/stanfordMall/axis.js'
 import * as Q from '../src/stanfordMall/buildingWPlan.js'
 import {tour} from './sidewalkTour.mjs'
 
@@ -45,16 +44,14 @@ for(let i=0;i<4;i++){
 }
 setPrinter(id=>{signs.add(id);return [0,0,1,1]})
 const from=(q,x,z)=>[(x-q.x)*q.u+(z-q.z)*q.v,(z-q.z)*q.u-(x-q.x)*q.v]
-for(let [idx,[x,z,a,i,c,y]]of plan.cars.entries()){
- const [l,t]=specs[i],q=new Frame(null,x,z,a),label='parked car '+idx+' at '+where(x,z)
+const cars=plan.cars.map(box)
+for(let [idx,{x,z,y,f:q,l,w:t}]of cars.entries()){
+ const c=plan.cars[idx][4],label='parked car '+idx+' at '+where(x,z)
  assert(Number.isFinite(c),label)
  assert(g.inside(x,z),label+' missing from collision')
- for(let [u,v,k]of plan.cars.slice(0,idx)){
-  const [left,back]=from(q,u,v)
-  assert(Math.abs(left)>=l*.98||Math.abs(back)>=t*1.019,label+' touches car '+where(u,v))
- }
- for(let i of [0,1,-1])for(let j of [0,1,-1]){
-  const [u,,v]=q.p(i*(l*.487),0,j*(t*.463))
+ for(let j=0;j<idx;j++)assert(!overlaps(cars[idx],cars[j],.016),label+' touches car '+where(cars[j].x,cars[j].z))
+ for(let i of [0,1,-1,.5,-.5])for(let j of [0,1,-1,.5,-.5]){
+  const [u,,v]=q.p(i*l*.5,0,j*t*.5)
   const h=plan.level(u,v)?.y
   assert(h<=y+.053,label+' overlaps curb '+where(u,v))
  }

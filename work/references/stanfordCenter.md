@@ -149,3 +149,8 @@ Staff positions, products, seasonal displays, fixture dimensions and the areas b
 
 * The Shade Store lists separate showrooms on [University Avenue](https://www.theshadestore.com/showrooms/california/palo-alto) and at [Stanford Shopping Center](https://www.theshadestore.com/showrooms/california/stanford). Their directory entries identify each location independently.
 * The park trail opposite the shopping center continues through the ballpark entrance. The [2025 county aerial](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) sets the drive throat, striping and the pedestrian link to the bleachers. The surveyed rail at the edge of the softball field uses the 3DEP points above. Small gaps near the gates and the last stretch of fence beside the tracks are interpolated.
+
+## Sand Hill and Plum Lane
+
+* The [2025 county orthophoto](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) locates the taper between the public road and the storefronts, the double tree walk, its two offset ends, the left and right traffic islands along Plum Lane and the pair of cab-over delivery vehicles at the service doors. Crowns and portions of the curb line also use 2020 USGS point cloud heights. The trucks are original models. Their finishes and details are illustrative, as are the car colors, exact occupancy, planting and individual cross slopes.
+* `test/stanfordAnchors.mjs` walks the two approaches with a third-person camera and follows the sidewalk across the new ramps. `test/stanfordMall.mjs` and `test/stanfordDecks.mjs` check car footprints along all four local axes. The ground-level pass checks each corner, interior samples, curbs and trunk clearances.

@@ -46,7 +46,7 @@ function joints(b,[from,to],l){
    paint(b,[arr[i],arr[i+1]],0x94846c,.052,.148,M.MATTE)
    for(let j=0;j<n;j++){
     const [p,q]=cut(arr[i],arr[i+1],(j+R())/n)
-    if(side===1&&(q< -504||q> -476)||side===-1&&q< -569)continue
+    if(side===1&&(q< -504||q> -476)||side===-1&&(q< -569||q> -491.38&&q< -485.972))continue
     if(R()>.573)continue
     const blade=R()>.81?bush:tuft
     blade(f,p+R.b(.387,1.044)*side,.109,q,R.b(.25,.603),R.b(.117,.346),R.pick([0x9a913b,0x86854b,0x656a39,0x928449]),R,l)

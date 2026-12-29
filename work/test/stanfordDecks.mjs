@@ -5,25 +5,12 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {pos,local} from '../src/stanfordMall/axis.js'
-import {inside,Frame} from '../src/mesh.js'
-import {specs} from '../src/motors.js'
+import {inside} from '../src/mesh.js'
+import {box,overlaps} from './parkedCars.mjs'
 import {tour} from './sidewalkTour.mjs'
 const where=(x,z)=>local(x,z).map(t=>t.toFixed(2)).join(', ')
 const parked=plan.deckCars,issues=[]
-const {abs,hypot}=Math
-function box([x,z,a,t,color,y]){
- const f=new Frame(null,x,z,a),[l,w]=specs[t]
- function limits(u,v){return [u*x+v*z,(abs(f.u*u+f.v*v)*l+abs(f.u*v-f.v*u)*w)/2]}
- return {x,z,y,f,l,w,limits,axes:[[f.u,f.v],[-f.v,f.u]]}
-}
-function overlaps(a,b){
- if(abs(a.y-b.y)>.1||hypot(a.x-b.x,a.z-b.z)>6)return false
- for(const [u,v]of [...a.axes,...b.axes]){
-  const [m,r]=a.limits(u,v),[n,s]=b.limits(u,v)
-  if(abs(m-n)>=r+s-.027)return false
- }
- return true
-}
+const {abs}=Math
 const list=[]
 for(const car of parked){
  const a=box(car),{x,z,y,f,l,w}=a

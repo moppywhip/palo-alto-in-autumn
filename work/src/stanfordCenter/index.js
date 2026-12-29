@@ -33,6 +33,7 @@ import {paneraiShop} from './nautical.js'
 import {blueBox} from './blueBox.js'
 import {gardenWest} from './gardenWest.js'
 import {plaza} from './plaza.js'
+import {westLot} from './westLot.js'
 import {appleStanford} from './apple.js'
 import {womensExterior} from './macys.js'
 import {macysHall} from './kHall.js'
@@ -50,6 +51,7 @@ export function fitCenter(plan){
  appleStanford(plan)
  plaza(plan)
  marcus(plan)
+ westLot(plan)
  gardenWest(plan)
  blueBox(plan)
  paneraiShop(plan)
