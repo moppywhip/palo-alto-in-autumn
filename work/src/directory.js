@@ -1,6 +1,7 @@
 // The photo journal uses permanent place IDs. Walk-in businesses share the
 // walking planner but can change without renumbering someone's photographs.
 // Each pose is a sidewalk approach. Walking forward leads through the door.
+import {bucaPlan,pizzaPlan} from './emersonForestPlan.js'
 import {tavPlan,tavVisit} from './tavernaPlan.js'
 import {entrance473 as rooh} from './university473Plan.js'
 import {willowsDoor} from './willowsPlan.js'
@@ -81,6 +82,8 @@ export const walkIns=[
  emerson('The Rose & Crown',547,28.45,88.805),
  ...shops548.map((t,i)=>emerson(t.name,i?552:548,i?-8.375:-7.625,t.z-t.door,W)),
  stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
+ emerson(bucaPlan.name,643,7.85,235.381),
+ emerson(pizzaPlan.name,651,7.77,254.974),
  stop('Sephora','200 Hamilton Avenue',11.714,154.676,W/4),
  stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),
  stop('Cassis','206–210 Homer Avenue',19.9615,430.375,S),

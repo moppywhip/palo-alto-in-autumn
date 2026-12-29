@@ -1,5 +1,8 @@
 // Forest at Emerson. The public path from the sidewalk into Delfina's courtyard
 // follows the gap between the surveyed walls at 643 and 651.
+import {bucaPlan,pizzaPlan,courtFrame as patio} from './emersonForestPlan.js'
+import {pizzeria,pizzaCourt} from './delfina.js'
+import {familyStyle} from './buca.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -91,7 +94,6 @@ export function office644(b,r,l){
  door(back,1.519,.185,1.173,2.64,bronze,l)
  if(l)for(let j=0;j<2;j++)pots(q,.937+j*1.102,-.49,rng(644+j),l,1.333)
 }
-const patio=b=>new Frame(b,9.237,247.249,pi/2)
 function cypress(f,x,z,l){
  const red=0xac3929
  f.pole(x,z,.152,.756,.196,red,M.STUCCO,.283,13)
@@ -117,28 +119,43 @@ function hostMenu(f,x,z,l){
 function buca(b,l){
  const f=new Frame(b,9.293,236.879,pi/2)
  const w=11.933,rosso=0x81372a,ivory=0xe9dbbe,black=0x2b3032
- f.box(0,2.851,-15.488,w,5.701,30.908,0x8f8169,M.STUCCO)
- f.box(0,2.815,-.227,w,5.56,.527,rosso,M.STUCCO)
+ // The facade stops at its transoms. The old box filled both rooms.
+ f.box(0,4.757,-15.488,w,1.88,30.908,0x8f8169,M.STUCCO)
+ f.box(0,2.009,-24.281,w,3.998,13.383,0x8f8169,M.STUCCO)
+ for(let s of [-1,1])f.box(s*5.851,1.951,-8.866,.214,3.873,17.856,0x9c6e3a,M.STUCCO)
+ f.box(0,4.348,-.161,w,2.724,.382,rosso,M.STUCCO)
+ familyStyle(b,l)
  for(let s of [-1,1])f.box(s*(w/2-.178),2.793,.054,.394,5.351,.254,s===-1?0xbd8e43:0x596e36,M.STUCCO)
  if(!l)f.box(0,4.571,.087,w,2.079,.145,0x586337,M.MOSS)
  else{
   ivy(f,.157,.148,11.529,3.511,5.623,l)
   ivy(f,5.753,.193,.38,.206,4.326,l)
  }
- const doorX=-1.498
- for(let [a,v] of [[-5.511,doorX-.597],[doorX+.597,5.447]]){
-  const x=(a+v)/2,u=v-a,n=round(u/1.035)
-  f.box(x,.469,.204,u,.765,.287,a>0?0xb38f6d:black,a>0?M.BRICK:M.METAL)
-  pane(f,x,u,.859,2.973,n,black,53,l,.169,2.504,.079)
+ const {door:doorX,opening}=bucaPlan
+ for(let [a,v] of [[-5.591,doorX-opening/2],[doorX+opening/2,5.606]]){
+  const x=(a+v)/2,u=v-a,n=round(u/1.036)
+  f.box(x,.432,-.002,u,.839,.311,a>0?0xb38f6d:black,a>0?M.BRICK:M.METAL)
+  glazing(f,x,u,.857,3.016,n,black,l,-.001,2.571,.068,.345)
   if(l)for(let i=0;i<n;i++){
-   const g=f.sub(x+u*((i+.5)/n-.5),.211)
-   g.front(0,1.642,0,u/n-.106,1.47,ivory,M.BLINDS)
-   g.front(0,1.642,.024,u/n-.114,1.461,0x460000,78)
-   if((i===1||i===n-2)&&n>4)sign(g,0,1.708,.043,.843,.326,i===1?'BUCA':'ITALIAN',0xeb543b,'Narrow',750,4,true)
+   const g=f.sub(x+u*((i+.5)/n-.5),-.106)
+   // Gathered cafe curtains above a low brick base. Leave a band of
+   // exposed glass below the rail and the original upper lights clear.
+   const low=1.135+.073*sin(i*1.62)
+   g.pipe([-.489*u/n,2.341,0],[.489*u/n,2.341,0],.016,bronze,M.METAL)
+   g.box(0,(low+2.338)/2,0,u/n-.098,2.338-low,.043,ivory,M.BLINDS)
+   if(l===2)for(let j=-5;j<=5;j++)g.box(j*u/n*.079,(low+2.305)*.5,.021,.018,2.309-low,.017,0xdbcdb6,M.FABRIC)
+   g.box(0,low,0,u/n-.079,.046,.052,0xbf9964,M.FABRIC)
+   if(i===1||i===n-2){
+    const t=i===1
+    g.box(0,1.783,.195,.809,.428,.048,t?0xb93821:0xe0c991,M.METAL)
+    sign(g,0,1.798,.226,.737,t?.337:.246,t?'Buca':'ITALIAN',t?0xffd9a4:0xfc5828,t?'Script':'Narrow',736,1,true)
+   }
   }
  }
- door(f,doorX,.184,1.24,2.983,black,l,'',false,53)
- sign(f,doorX,2.779,.327,.576,.181,'643',cream,'Sans',533,8)
+ bucaPlan.entrance(b,l)
+ glazing(f,doorX,opening,2.561,3.003,1,black,l,-.094)
+ sign(f,doorX,2.789,.036,.551,.158,'643',cream,'Sans',533,8)
+ for(let s of [-1,1])f.box(doorX+s*opening*.5,1.433,.031,.102,2.638,.342,black,M.METAL)
  const deck=f.sub(0,.191)
  deck.box(0,3.531,.821,w-.293,.193,1.872,0x8b462e,M.METAL)
  deck.box(0,3.621,1.752,w-.268,.388,.111,0x974e32,M.METAL)
@@ -157,10 +174,22 @@ function buca(b,l){
   sign(q,0,2.983,.051,.924,.372,'Buca',0xff5734,'Script',519,0,true)
  }
  if(l){
-  f.box(2.687,.696,.517,5.596,.947,.562,0xb08b68,M.BRICK)
-  f.box(2.687,1.149,.517,5.681,.068,.579,0xe2cba6,M.STONE)
-  for(let i=0;i<10;i++)bush(f,.118+i*.546,1.152,.523,.317,.219,0x5b763c,rng(61+i),1,i%2?0xba4a56:0xffe0a1)
-  hostMenu(f,-.548,.911,l)
+  // Separate slatted benches with curled armrests in the colours of
+  // the painted steel seats along the brick plinth.
+  for(let [x,c]of [[1.239,0x27543a],[3.795,0x9e3525]]){
+   const a=f.sub(x,.551)
+   for(let s of [-1,1]){
+    a.pipe([.829*s,.16,.198],[.829*s,.599,.179],.041,c,M.METAL)
+    a.pipe([.829*s,.16,-.18],[.829*s,.994,-.202],.039,c,M.METAL)
+    a.beam([.833*s,.589,.224],[.833*s,.589,-.22],.046,.064,c,M.METAL)
+    a.pipe([.837*s,.574,.148],[.837*s,.778,.117],.024,c,M.METAL)
+    a.pipe([.837*s,.778,.117],[.837*s,.768,-.196],.023,c,M.METAL)
+   }
+   for(let j=-2;j<=2;j++)a.box(0,.624,j*.093,1.866,.044,.084,c,M.METAL)
+   for(let y of [.742,.966])a.box(0,y,-.205,1.813,.064,.061,c,M.METAL)
+   for(let j=-10;j<=10;j++)a.beam([j*.077-.027,.747,-.205],[j*.077+.027,.95,-.205],.021,.041,c,M.METAL)
+  }
+  hostMenu(f,-.184,.846,l)
  }
 }
 const litColor=0xffe4b7
@@ -190,17 +219,42 @@ function diningTable(f,l){
 function patioArea(b,l){
  const q=patio(b),metal=0x585d58
  pavers(q.sub(0,-7.057),8.613,14.29)
- q.box(0,2.278,-14.054,8.654,4.482,.181,0x666157,M.STUCCO)
- pane(q,0,6.674,.28,3.68,6,cream,53,l,-13.931,2.818,.057)
+ pizzaCourt(b,l)
  for(let s of [-1,1]){
   let wall=q.sub(4.207*s,-7.081,s*pi/2)
-  wall.box(0,2.127,-.106,14.294,4.238,.229,0x6d8050,M.STUCCO)
-  if(s===-1)ivy(wall,0,.155,14.211,.274,4.128,l)
-  else{
-   pane(wall,0,13.488,.463,3.541,12,paper,53,l,.094,2.819,.048)
-   ivy(wall,0,.153,14.224,3.621,4.339,l)
-  }
+  if(s===-1){
+   wall.box(0,2.127,-.106,14.294,4.238,.229,0x6d8050,M.STUCCO)
+   ivy(wall,0,.155,14.211,.274,4.128,l)
+  }else ivy(wall,0,.059,14.224,3.622,4.389,l)
   q.box(2.992*s,.537,-.201,2.257,.803,.629,metal,M.METAL)
+  const gate=q.sub(s*2.536,.166)
+  for(let y of [.243,1.038])gate.box(0,y,0,2.989,.042,.08,metal,M.METAL)
+  if(l){
+   for(let j=-11;j<=11;j++)gate.box(j*.13,.647,0,.024,.784,.036,metal,M.METAL)
+   for(let k of [-1,1])gate.box(1.49*k,.588,0,.067,1.062,.092,metal,M.METAL)
+   const hedge=q.sub(3.425*s,-.068)
+   hedge.box(0,.832,0,.931,1.421,.688,0x556537,M.MOSS)
+   for(let i=0;i<11;i++)bush(hedge,.353*cos(i*2.4),.937+.134*(i%4),.213*sin(2.37*i),.259,.402,0x4c632c,rng(s*726+i),1)
+   for(let j=0;j<4;j++){
+    let u=q.sub(s*3.627,-.957-j*4.095)
+    u.pole(0,0,.169,3.247,.052,0x68513b,M.BARK,.072,8)
+    const r=rng(324+j*s)
+    for(let i=0;i<8;i++){
+     const z=.194*sin(2.37*i)
+     u.pipe([.033,.891,0],[.248*cos(i*2.18),2.89+.078*i,z],.022,0x523d28,M.BARK,.012,5)
+     bush(u,.102*cos(i*2.4),2.746+.136*(i%4),z,.21,.491,0x53733b,r,1)
+    }
+   }
+   for(let j=0;j<3;j++){
+    let u=q.sub(s*3.255,-3.014-j*4.198)
+    u.pole(0,0,.16,2.622,.031,0x51493a,M.METAL,.028,8)
+    for(let k=0;k<10;k++){
+     const a=k*.62831853,c=k%2?0x96261c:0xa23425
+     u.pipe([.029*cos(a),2.65,.029*sin(a)],[.139*cos(a),1.258,.139*sin(a)],.017,c,M.FABRIC,.062,6)
+    }
+    u.pole(0,0,1.929,.067,.136,0x852a22,M.FABRIC,.138,10)
+   }
+  }
   if(l)for(let i=-1;i<=1;i++)bush(q,2.994*s+.603*i,.911,-.166,.472,.732,0x667d46,rng(554+i),1,i===1?0xf0e6cb:0)
   for(let j=0;j<6;j++){
    let z=-1.976-j*2.123
@@ -222,18 +276,30 @@ function patioArea(b,l){
  if(l)for(let s of [-1,1])b.quad(q.p(0,4.179,-.824),q.p(s*4.186,3.619,-.824),q.p(s*4.186,3.619,-13.797),q.p(0,4.179,-13.797),0x410000,78)
 }
 function delfina(b,l){
- const f=new Frame(b,9.118,254.974,pi/2),w=6.698,g=0x635f54,lead=0x474741
- f.box(0,2.431,-14.84,w,4.86,29.136,0x6e695e,M.STUCCO)
+ const f=new Frame(b,9.118,254.974,pi/2),w=6.698,g=0x575855,lead=0x454547
+ pizzeria(b,l)
+ f.box(0,4.28,-14.84,w,1.139,29.136,0x6e695e,M.STUCCO)
+ f.box(0,1.816,-23.764,w,3.791,11.207,0x6e695e,M.STUCCO)
+ f.box(0,3.509,-.053,w,.401,.326,lead,M.STUCCO)
  f.box(0,4.361,-.171,w,1.298,.535,g,M.STUCCO)
  f.box(0,3.632,.059,w,.238,.453,lead,M.STUCCO)
  course(f,0,3.383,.11,w,g,[[-.078,.13,.222],[.076,.108,.254],[.182,.057,.294]])
  course(f,0,4.916,.057,w,lead,[[0,.143,.116],[.135,.158,.235],[.228,.051,.281]])
  for(let s of [-1,1]){
   const q=f.sub(s*2.537,0)
-  q.box(0,1.852,-.113,1.534,3.68,.39,g,M.STUCCO)
-  pane(q,0,1.097,1.138,2.592,1,lead,53,l,.119)
-  pane(q,0,1.166,2.743,3.239,1,lead,53,l,.108)
-  q.box(0,.668,.138,1.257,.817,.091,lead,M.STUCCO)
+  for(let k of [-1,1])q.box(k*.651,1.849,-.087,.237,3.539,.342,g,M.STUCCO)
+  q.box(0,.546,-.086,1.143,1.1,.301,g,M.STUCCO)
+  q.box(0,2.673,-.086,1.143,.17,.301,g,M.STUCCO)
+  q.box(0,3.292,-.086,1.143,.128,.301,g,M.STUCCO)
+  glazing(q,0,1.112,1.096,2.605,1,lead,l,.008,0,.049,.336)
+  glazing(q,0,1.112,2.741,3.265,1,lead,l,.009,0,.045,.322)
+  q.box(0,.668,.099,1.053,.693,.089,lead,M.STUCCO)
+  if(l){
+   q.box(0,.668,.151,.899,.496,.034,g,M.PLANK)
+   const red=s===-1
+   sign(q,0,1.843,.04,.963,.295,red?'Gelato':'Pizzeria',red?0xff5438:0x7288ff,'Script',600,0,true)
+   for(let y of [1.641,2.047])q.box(0,y,.039,.731,.01,.021,red?0xff562b:0x665df5,M.GLOW)
+  }
   for(let x of [1.567,3.174]){
    let tower=f.sub(x*s,.168),h=x>3?5.262:3.314
    tower.box(0,h/2,0,.31,h,.257,lead,M.STONE)
@@ -242,16 +308,25 @@ function delfina(b,l){
   }
   cypress(f,s*1.353,.483,l)
  }
- f.box(0,1.852,-.134,3.112,3.39,.358,lead,M.METAL)
+ pizzaPlan.entrance(b,l,undefined,(q,lv,s,w)=>{
+  const saffron=0xf7c61e
+  for(let k of [-1,1])q.box(k*(w/2-.099),1.224,0,.122,2.284,.102,saffron,M.PLANK)
+  q.box(0,.574,0,w-.055,1.072,.13,saffron,M.PLANK)
+  q.box(0,2.243,0,w-.079,.143,.135,saffron,M.PLANK)
+  for(let j of [-1,1]){
+   q.box(0,.596,j*.076,w-.249,.764,.031,0xd7a216,M.PLANK)
+   q.box(0,.596,j*.09,w-.304,.713,.034,0xedb81b,M.PLANK)
+   q.box(0,1.108,j*.041,w-.091,.037,.089,0xe5af18,M.PLANK)
+  }
+ })
  for(let s of [-1,1]){
-  let x=s*.468
-  f.box(x,1.434,.102,.908,2.528,.164,0xe7bd26,M.PLANK)
-  pane(f,x,.634,1.321,2.527,1,0xcfa31c,53,l,.195,0,.046)
-  f.box(x,.804,.197,.681,.744,.062,0xd8ad25,M.PLANK)
-  f.box(s*.111,1.178,.279,.039,.378,.067,bronze,M.CHROME)
+  glazing(f,s*1.182,.517,.58,2.568,1,lead,l,-.208,0,.075)
+  f.box(s*1.183,.344,-.193,.547,.541,.178,g,M.STONE)
+  f.box(s*1.432,1.484,-.047,.114,2.604,.49,lead,M.METAL)
  }
- for(let s of [-1,1])pane(f,s*1.182,.411,.597,2.71,1,lead,53,l,.117)
- sign(f,0,3.009,.137,.79,.211,'651',cream,'Sans',525,13)
+ f.box(0,2.644,-.079,2.888,.192,.445,lead,M.STONE)
+ glazing(f,0,2.829,2.772,3.278,1,lead,l,.025)
+ sign(f,0,3.009,.112,.574,.195,'651',cream,'Sans',567,9)
  if(l){
   for(let j=-13;j<=13;j++)f.box(j*.221,3.314,.315,.093,.099,.122,0xaca18c,M.STONE)
   for(let j=-2;j<=2;j++)bracket(f,j*1.002,4.926,l)
@@ -273,7 +348,7 @@ function corner203(b,l){
  // The top of the boundary along Delfina stops at its parapet.
  for(let i=1;i<p.length/2;i++){
   let e=edge(p,i),f=new Frame(b,e.cx,e.cz,e.a)
-  f.front(0,2.49,0,e.w+.006,4.98,chalk,M.STUCCO)
+  if(i<15)f.front(0,2.49,0,e.w+.006,4.98,chalk,M.STUCCO)
   f.box(0,4.992,-.031,e.w+.034,.075,.182,0xe6e6df,M.METAL,61)
   if(i>4)continue
   if(l){
@@ -365,12 +440,14 @@ export function delfinaWalls(g){
  for(let s of [-1,1]){
   g.rect(q,s*2.504,-7.169,1.913,13.096)
   g.rect(q,2.992*s,-.201,2.257,.629)
+  g.rect(q,s*2.536,.166,2.989,.093,.043)
+  for(let j=0;j<4;j++)g.post(q,s*3.627,-.957-j*4.095,.139)
   g.post(new Frame(null,9.118,254.974,pi/2),s*1.353,.483,.281)
  }
  g.rect(q,0,-14.054,8.654,.181)
  const f=new Frame(null,9.293,236.879,pi/2)
- g.rect(f,2.687,.517,5.596,.562)
- g.post(f,-.548,.911,.289)
+ for(let x of [1.239,3.795])g.rect(f,x,.551,1.849,.521)
+ g.post(f,-.184,.846,.318)
  g.rect(planter221(null),-1.857,.502,7.991,.701)
 }
 

@@ -136,10 +136,12 @@ export class Crowd{
  }
  streetScenes(){
   const r=this.r,g=this.nav
-  const at=(x,z,a,act,k,y=g.floor({x,z}))=>{
+  const at=(x,z,a,act,k,y=g.floor({x,z}),shirt=0)=>{
    if(act!==seated&&(g.occupied(x,z,.321)||g.inside(x,z)))return
    if(this.static.some(t=>abs(t.x-x)<.7&&hypot(t.x-x,t.z-z)<.606))return
-   this.static.push({...this.design(act,k),x,y,z,a})
+   const outfit=this.design(act,k)
+   if(shirt)outfit.c=shirt
+   this.static.push({...outfit,x,y,z,a})
   }
   const dine=(q,k)=>at(q.x,q.z,q.a+pi/2,seated,k,q.y)
   const seed205=this.r
@@ -218,7 +220,7 @@ export class Crowd{
   this.r=rng(19847)
   eastSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
   this.r=rng(22934)
-  westSeats(dine,(p,k)=>at(p.x,p.z,p.a,talk,k))
+  westSeats(dine,(p,k,shirt)=>at(p.x,p.z,p.a,talk,k,undefined,shirt))
   this.r=rng(212)
   patioChairs(null,(q,first,s)=>{
    if(first||s>0)dine(q,first?s>0?22:30:27)

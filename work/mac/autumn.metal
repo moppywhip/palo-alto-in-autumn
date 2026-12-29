@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -930,6 +930,66 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==163){
+  // Round tiles on a staggered bed of grout. Test both candidate rows,
+  // then make diagonals that turn every four courses. Filter the broad
+  // stripe separately from the much smaller gaps between the rounds.
+  float2 u=p.xz/.0254f;
+  float2 pitch=float2(1.f,1.7320508f);
+  float2 a0=(fract(u/pitch+.5f)-.5f)*pitch;
+  float2 a1=(fract(u/pitch)-.5f)*pitch;
+  float2 v=dot(a0,a0)<dot(a1,a1)?a0:a1;
+  float2 cell=u-v;
+  float band=abs(fract(cell.y/6.928203f)-.5f)*4.f;
+  float white=step(.5f,fract((cell.x-band+.75f)/3.f));
+  float fp=max(.0001f,length(fwidth(u)));
+  float r=length(v);
+  float disk=1.f-smoothstep(.456f-fp*.43f,.456f+fp*.43f,r);
+  float pattern=(white-.5f)*(1.f-smoothstep(.54f,2.24f,fp));
+  float strength=.5f+pattern;
+  float3 tile=mix(float3(.126f,.129f,.139f),float3(.902f,.906f,.895f),strength);
+  float fine=1.f-smoothstep(.18f,.732f,fp);
+  tile*=1.f+.142f*(hash(cell)-.5f)*fine;
+  base*=mix(float3(.079f,.071f,.067f),tile,mix(.754f,disk,fine));
+  float rim=smoothstep(.332f,.449f,r)*disk*fine;
+  n=normalize(n+float3(v.x,0,v.y)*(.209f*rim));
+ }else if(m==164){
+  // White, grey and bottle-green chips in polished black terrazzo.
+  float2 u=p.xz;
+  float fp=length(fwidth(u));
+  float speck=(noise(u*192.f)-.5f)*(1.f-smoothstep(.0014f,.008f,fp));
+  float3 stone=float3(.119f,.119f,.113f)+speck*.091f;
+  for(int j=0;j<2;j++){
+   float2 v=(j?u:float2(dot(u,float2(.61f,.7924f)),dot(u,float2(-.7924f,.61f))))*(j?39.f:103.f);
+   float span=(j?39.f:103.f)*fp;
+   float fine=1.f-smoothstep(.149f,.837f,span);
+   float3 chipMean=(j?.192f:.151f)*float3(1.f,.999f,.977f);
+   if(fine<=0.f){stone+=chipMean;continue;}
+   v+=float2(.72f,.98f)*noise(v*.319f);
+   float2 id=floor(v),p0=fract(v)-.5f;
+   float s=hash(id+13.23f),t=hash(id-49.7f);
+   float2 e=p0-.278f*float2(t-.5f,s-.5f);
+   float2 ax=normalize(float2(hash(id+8.214f),hash(id-12.639f))-.49997f);
+   float2 q=float2(dot(e,ax),dot(e,ax.yx*float2(-1,1)));
+   q.y*=1.07f+.614f*t;
+   float d=max(max(abs(q.x-.21f*q.y),abs(q.y+.113f*q.x)),.778f*abs(q.x+q.y));
+   float width=.182f+s*(j?.297f:.237f);
+   float mask=1.f-smoothstep(width-span*.51f,width+span*.51f+.012f,d);
+   float3 chip=t>.584f?float3(.852f,.839f,.792f):t>.226f?float3(.497f,.527f,.539f):float3(.091f,.182f,.158f);
+   stone+=mix(chipMean,chip*mask,fine);
+  }
+  base*=min(1.f,stone);
+  n=normalize(n+float3(speck,.0f,noise(u*18.f)-.5f)*.006f);
+ }else if(m==165){
+  // Red threads crossing in two directions on off-white linen. Average
+  // the two thread families separately for foreshortened table skirts.
+  float2 u=(abs(n.y)>.65f?p.xz:float2(dot(p.xz,n.zx*float2(1,-1)),p.y))/.072f;
+  float2 fw=max(float2(.001f),fwidth(u));
+  float2 c=abs(fract(u)-.5f);
+  float2 line=mix(1.f-smoothstep(.25f-fw*.45f,.25f+fw*.45f,c),float2(.5f),smoothstep(.36f,1.08f,fw));
+  float w=.409f*(line.x+line.y)+.182f*line.x*line.y;
+  float fiber=(noise(u*19.f)-.5f)*(1.f-smoothstep(.01f,.062f,max(fw.x,fw.y)));
+  base*=mix(float3(.969f,.928f,.814f),float3(.657f,.043f,.037f),w)*(1.f+.124f*fiber);
  }else if(m==96){
   // Twelve-inch linoleum squares, razor-thin seams and scuffed wax.
   float2 u=p.xz/.3048f;
@@ -1624,7 +1684,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float3 cove=float3(1.21f,.96f,.617f)*wash;
   float3 down=float3(.972f,.88f,.781f)*(.136f+.417f*spot)*saturate(.227f+dot(source,n));
   float3 bar=float3(.29f,.314f,.371f)*smoothstep(.44f,1.49f,x)*saturate(.41f+n.y*.56f-n.x*.72f);
-  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==97||m==80?.149f:.036f);
+  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==97||m==163||m==164||m==80?.149f:.036f);
   float spec=pow(saturate(dot(n,normalize(source+eye))),38.f);
   ambient+=ao*(cove+down+bar+float3(.059f,.044f,.042f))+float3(1.f,.94f,.87f)*gloss*spec;
  }
@@ -1667,7 +1727,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float apron=max(smoothstep(14.97f,15.331f,-p.x),smoothstep(16.029f,16.424f,-p.z));
    float room=max(apron,1.f-smoothstep(2.46f,2.673f,rad));
    ambient+=(diffuse+down*(.706f+.323f*soffit)+float3(.303,.219,.126)*smoothstep(13.871f,16.103f,-p.x)*k)*ao*(.704f*room);
-   float gloss=(m==94||m==96||m==97||m==80||m==17||m==19)?.225f:.011f;
+   float gloss=(m==94||m==96||m==97||m==163||m==164||m==80||m==17||m==19)?.225f:.011f;
    ambient+=float3(1.31f,.96f,.689f)*pow(saturate(dot(n,normalize(toLight+eye))),39.f)*gloss;
   }
  }
@@ -1986,6 +2046,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  // return under a lip and pick up the showroom lights at grazing angles.
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
+ if(m==163||m==164)return mix(rgb,reflection,.031f+.092f*fresnel)+sun*.077f;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
  if(m==162){
   // A thin, worn finish shows the long highlights of high windows and

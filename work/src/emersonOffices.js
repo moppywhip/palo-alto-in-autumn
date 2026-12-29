@@ -165,6 +165,7 @@ export function entrance839(q,w,l,green){
   rug.box(1.453*s,.011,0,.062,.005,3.317,0xc09269,M.FABRIC)
  }
  rug.box(0,.423,-.418,.688,.058,1.188,walnut,M.PLANK)
+ for(let i of [-1,1])for(let j of [-1,1])rug.box(.27*i,.203,-.418+.521*j,.046,.39,.046,walnut,M.PLANK)
  documents(rug.sub(.039,-.352,0,.458),l,839)
  for(let i=0;i<18;i++){
   const t=p.sub(2.066+.063*i,-6.742)

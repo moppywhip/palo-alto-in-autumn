@@ -19,6 +19,8 @@ out vec2 coord;
 flat out int mat;
 void main(){
  mat=int(info.w);
+ if(mat==-93||mat==-92)mat=14;
+ if(mat==-91)mat=15;
  if(mat==-128)mat=18;
  if(mat==127){mat=8;}
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
