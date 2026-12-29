@@ -137,6 +137,7 @@ open "build/Palo Alto in Autumn.app"
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
 | `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at eight stops |
+| `python3 mac/edition.py build/distribution` | After a clean `--pack` build, make a ZIP and the content files used by the site in a new directory. Verify the reassembled ZIP against the original. |
 | `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
 | `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
