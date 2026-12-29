@@ -11,10 +11,22 @@ export const wells271=[
  [-.145,18.555,1.913,.884,3]
 ]
 export const fans271=[2.422,6.574,11.86,16.367]
+// Blade planes above the dining floor. The motor above the first
+// bank of high tables hangs lower than the ones beyond the well.
+export const fanDrops=[4.291,3.988,4.352,4.352]
+export const ventLine=[2.917,5.482,11.913,15.258]
 export const kitchen=19.401
 export const room=(b,y=.162)=>new Frame(b,134.93,-11.43,0,y)
 export const counter=(b,y)=>room(b,y).sub(2.013,-12.653,pi/2)
-export const stools=Array.from({length:11},(_,i)=>4.153-i*.78)
+// The cooler stands across the foot of the bar, with the tiled return
+// and cold drink machine across the service gap. Depth is measured from
+// the façade. The stone starts beyond the back lip of the cooler.
+export const serviceEnd={x:1.157,depth:8.159,width:1.507,length:.748}
+export const seatSign={x:.531,depth:3.407,yaw:.179}
+export const railStart=12.653-(serviceEnd.depth+serviceEnd.length/2+.014)
+// Three stools are tucked closer together by the fridge. The long
+// middle run lines up with the tills, glasses and handoff at seat five.
+export const stools=Array.from({length:11},(_,i)=>i<3?3.829-i*.651:4.153-i*.78)
 export const tall=.252
 // Pull the fifth stool up to the polished edge. The plate, foot ring
 // and camera use the same position even with a diner on either side.
@@ -33,11 +45,11 @@ export function counterSeat(b){
 export const settings=[
  // Window and chalkboard wall
  [-2.779,2.637,0,0,0b1011],[-1.358,2.637,0,1,0],
- [-2.597,4.425,0,0,0b1110],[-1.183,4.425,0,0,0b0011],
- [-2.676,6.482,0,0,0b1011],[-1.189,6.482,0,2,0b0001],
+ [-2.597,4.425,0,0,0b1110],[-1.183,4.425,0,0,0b0000],
+ [-2.676,6.482,0,0,0b1011],[-1.189,6.482,0,2,0b0101],
  // Across the aisle, in front of the planters
- [2.654,4.181,0,0,0b1101],[1.228,4.181,0,3,0],
- [2.621,6.394,1,0,0b1110],[1.249,6.394,1,0,0b0100],
+ [2.677,4.438,0,0,0b1101],[1.244,4.438,0,3,0],
+ [2.754,6.457,1,0,0b1110],[1.382,6.457,1,0,0b1001],
  // Each run of eight stools faces the street or the kitchen.
  [-2.622,8.624,1,0,0b0111],[-1.253,8.624,1,1,0b1000],
  [-2.628,11.183,1,0,0b1011],[-1.259,11.183,1,0,0b0011],
@@ -81,8 +93,8 @@ for(const d of archLine){
  for(const s of [-1,1])if(d<9||s<0)lights271.lights.push([134.93+s*3.045,2.195,-11.43-d,1.637,.592,0xffaa5c])
 }
 for(const d of [2.16,5.23,8.754,12.03,15.112])
- lights271.lights.push([132.37,3.416,-11.43-d,3.497,.996,0xfff8e8])
-lights271.lights.push([134.93,2.899,-29.977,3.526,.746,0xffe3b6],
+ lights271.lights.push([132.37,3.416,-11.43-d,3.527,.737,0xfff8e8])
+lights271.lights.push([134.93,2.899,-29.977,3.537,.43,0xffe3b6],
  [134.851,1.969,-31.66,2.778,.572,0xffdfb3],
  [137.58,3.397,-13.119,3.225,1.09,0xffecb9],
  [134.93,3.95,-12.68,4.827,.46,0xfff9e8])

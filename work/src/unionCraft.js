@@ -16,7 +16,7 @@ const pad=0x302c27
 // Stamped bistro chairs. The back hoop rounds onto the shoulders of
 // the fan-shaped steel splat, leaving two windows on either side.
 export function chair(p,l,j){
- const skin=[0x8f2028,0x90182b,0x9b212b,0x7d1823,0x96212b,0x88162b,0x94adb1,0x9ab4b8][j%8]
+ const skin=[0x8f2028,0x90182b,0x9b212b,0xa6202e,0x96212b,0x88162b,0x748f96,0x809da3][j%8]
  const n=l===2?8:5
  const foot=(x,d,u)=>[x*(.213-.054*u),.009+.407*u,d*(.213-.047*u)]
  for(let x of [-1,1])for(let d of [-1,1]){
@@ -112,7 +112,7 @@ export function cruet(p,j,l){
    for(let i=0;i<6;i++)q.pole(cos(i*pi/3)*.008,sin(i*pi/3)*.008,.083,.002,.0013,ink,M.MATTE,.001,4)
   }
  }
- if(j===4||j===0||j===7||j===10||j===13||j===16){
+ if(j===3||j===4||j===0||j===7||j===10||j===13||j===16){
   // Low arrangements of pale pinks between the two sets of tumblers.
   const R=rng(5919+j),v=f.sub(0,-.039,0,.008)
   lathe(v,[[.019,0],[.029,.004],[.033,.055],[.022,.076],[.019,.094],[.022,.1]],0x92b6aa,M.GLAZE,l===2?14:7)
@@ -158,7 +158,7 @@ export function filaments(p,l,R){
   const f=p.sub(cos(angle)*dist,sin(angle)*dist,angle)
   const y=3.173+.139*j+R.b(-.118,.092)
   f.pipe([0,y,0],[-.83*dist,5.77,0],.0041,0x342e26,M.MATTE,.0036,6)
-  f.pole(0,0,y-.039,.067,.03,bronze,M.METAL,.019,8)
+  f.pole(0,0,y-.039,.083,.035,0x4b3928,M.METAL,.022,8)
   f.pole(0,0,y-.063,.033,.031,brass,M.METAL,.03,8)
   if(l===2){
    for(let h of [.028,.039,.061])f.pole(0,0,y-h,.004,.0317,ink,M.METAL,.032,8)
@@ -168,7 +168,7 @@ export function filaments(p,l,R){
     q.pipe([x*.33,-.063,0],[x,-.149,0],.0031,butter,M.GLOW,.0031,5)
     q.pipe([x,-.149,0],[0,-.101,0],.0026,bulb,M.GLOW,.0026,4)
    }
-   q.ball(0,-.126,0,.0197,0xffb243,M.GLOW,.036,.018,6)
+   q.ball(0,-.126,0,.0235,0xff9935,M.GLOW,.044,.021,8)
    q.pipe([-.028,-.086,.016],[-.041,-.138,.02],.0025,0xfff5de,M.CHROME,.0016,5)
   }else f.ball(0,y-.127,0,.033,bulb,M.GLOW,.057,.033,6)
  }
@@ -268,20 +268,20 @@ export function trough(f,w,l,R,drop){
 // The small arrow is over the kitchen pass, between the square grilles.
 const arrow=()=>pic('271 kitchen arrow',397,152,(c,w,h)=>{
  const R=rng(1561)
- c.fillStyle='#d69030';c.fillRect(0,0,w,h)
+ c.fillStyle='#d39b48';c.fillRect(0,0,w,h)
  for(let i=0;i<147;i++){
   c.fillStyle=i%3?'#8b531f48':'#82452383'
   c.fillRect(R()*w-76,R()*h,R.b(16,167),R.b(.46,1.67))
  }
  c.strokeStyle='#5b2c19';c.lineWidth=5;c.strokeRect(4,4,w-8,h-8)
  for(let [ink,k] of [['#4e2113',5],['#fff1a5',-2],['#bd3316',0]]){
-  textFit(c,'EAT!',w*.5+k,h*.433+k,w*.866,h*.736,'Narrow',893,ink,13,true)
+  textFit(c,'EAT',w*.5+k,h*.414+k,w*.805,h*.706,'Narrow',893,ink,13,true)
  }
  c.fillStyle='#862311'
  c.fillRect(57,122,293,9);c.beginPath();c.moveTo(33,127);c.lineTo(78,109);c.lineTo(78,142);c.closePath();c.fill()
 })
 export function marquee(p){
- const w=1.346,h=.546
+ const w=1.221,h=.493
  p.box(0,0,0,w+.068,h+.079,.14,0x825439,M.MAPLE)
  p.front(0,0,.075,w,h,0xf0d49d,M.LIT,arrow())
  for(let s of [-1,1]){
@@ -307,9 +307,9 @@ export function sconce(f,l){
 export function corbel(f,l){
  // A plaster bracket rolls out from a short dentil course to the
  // spring of the arch. Lay the low diamond relief on the curved face.
- const q=f.sub(0,0,0,3.823)
+ const q=f.sub(0,0,0,3.676)
  const depth=t=>.156+.371*(1-(1-t)**3.1)
- const pos=(x,t,h=0)=>[x,.057+.903*t,depth(t)+h]
+ const pos=(x,t,h=0)=>[x,.057+.802*t,depth(t)+h]
  const N=l===2?14:8
  for(let j=0;j<N;j++){
   const t=j/N,u=(j+1)/N
@@ -323,8 +323,8 @@ export function corbel(f,l){
  }
  q.box(0,.028,.101,.472,.064,.212,paper,M.STUCCO)
  q.box(0,.014,.082,.49,.024,.185,boneColor,M.STUCCO)
- q.box(0,.994,.251,.462,.069,.583,paper,M.STUCCO)
- q.box(0,1.055,.228,.471,.061,.636,paper,M.STUCCO)
+ q.box(0,.893,.251,.462,.069,.583,paper,M.STUCCO)
+ q.box(0,.954,.228,.471,.061,.636,paper,M.STUCCO)
  if(l!==2)return
  for(let k=-4;k<=4;k++)q.box(k*.052,-.021,.098,.034,.061,.112,paper,M.STUCCO)
  const rod=(x,t,v,u,h,r)=>q.pipe(pos(x,t,h),pos(v,u,h),r,paper,M.STUCCO,r,5,false)

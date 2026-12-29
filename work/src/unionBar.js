@@ -6,6 +6,7 @@ import {iron,paper,bronze,silver} from './millwork.js'
 import {trough,leaf,trail} from './unionCraft.js'
 import {cellar,wrapPaper} from './unionCellar.js'
 import {lathe,surface} from './tableware.js'
+import {railStart} from './unionTables.js'
 
 const walnut=0x71452a,oak=0x956242,edge=0xbb8d5c,copper=0xc47e4f,ebony=0x201e1c,glass=0x547c11
 // Original diagram of a game seen from the upper sideline for the bar TVs.
@@ -264,65 +265,9 @@ function espresso(p,l){
    p.disk(d*.184-.071+i*.044,1.291,.55,.013,.013,i===2?0x67ca9a:iron,i===2?M.GLOW:M.METAL,8)
   }
  }
- for(let i=-3;i<=3;i++)for(let j=0;j<(i%3?2:3);j++)
-  p.pole(i*.106,.27,1.38+j*.071,.072,.046,paper,M.GLAZE,.033,9)
+ for(let i=-3;i<=3;i++)for(let j=0;j<(i%3?1:2);j++)
+  p.pole(i*.106,.47,1.369+j*.061,.062,.042,paper,M.GLAZE,.032,9)
 }
-// Low glass-front cooler and stacks of side plates face the front door.
-// There is a service station between the first stool and the high top.
-export function cooler(f,l){
- f.box(0,.455,0,1.449,.875,.699,silver,M.METAL)
- f.box(0,.061,0,1.377,.099,.665,ebony,M.METAL)
- f.box(0,.929,0,1.507,.073,.748,0x959b9c,M.CHROME)
- f.front(.153,.478,.352,1.072,.779,0x242622,M.METAL)
- f.box(-.565,.482,.355,.269,.756,.028,0x333e42,M.MATTE)
- for(let x of [-.113,.415]){
-  f.box(x,.492,.364,.493,.687,.022,0x355454,M.GLASS)
-  f.box(x,.479,.381,.497,.033,.016,silver,M.METAL)
-  if(!l)continue
-  for(let y of [.189,.524])for(let i=-2;i<=2;i++){
-   const j=i*.089
-   f.front(x+j,y+.092,.389,.074,.183,0x80928e,M.GLASS)
-   f.front(x+j,y+.213,.391,.047,.062,0x94a5a4,M.GLASS)
-   f.front(x+j+.022,y+.089,.39,.012,.151,0x9eb2b8,M.CHROME)
-  }
- }
- if(l){
-  for(let j=-16;j<=16;j++)f.box(-.565,.477+j*.021,.374,.269,.008,.018,silver,M.METAL)
-  f.box(-.55,.307,.382,.083,.066,.023,iron,M.METAL)
-  f.front(-.55,.306,.396,.036,.027,0x7fc6f2,M.GLOW)
- }
- for(let [i,x]of [-.548,-.309,.126,.385].entries()){
-  if(i<2){
-   for(let k=0;k<9-i*2;k++)f.pole(x,.164,.966+.024*k,.022,.081,paper,M.GLAZE,.116,l===2?16:9)
-  }else{
-   f.pole(x,-.071,.964,.423,.123,silver,M.CHROME,.122,16)
-   for(let y of [.987,1.371])f.pole(x,-.071,y,.021,.13,bronze,M.METAL,.13,16)
-   f.pipe([x+.116,1.301,-.062],[x+.157,1.282,-.062],.011,ebony,M.METAL)
-  }
- }
- const stem=f.sub(-.058,-.046)
- stem.pole(0,0,.965,.266,.066,0x657573,M.GLAZE,.043,12)
- const R=rng(87361)
- if(l)for(let k=0;k<9;k++){
-  const x=R.b(-.428,.412),y=R.b(1.654,2.224),z=R.b(-.239,.178)
-  stem.pipe([.005,1.17,0],[x,y,z],.005,0x857339,M.MATTE,.0021,5)
-  for(let j=1;j<=14;j++){
-   const t=.526+j*.034,a=R.b(0,TAU),h=1.16+(y-1.16)*t
-   const u=R.b(.023,.083)*cos(a),v=R.b(.018,.061)*sin(a)
-   const X=x*t+u,Z=z*t+v
-   stem.pipe([x*t,h,z*t],[X,h+.037,Z],.002,0x918135,M.MATTE,.0011,4,false)
-   const m=stem.sub(X,Z,a,h+.04)
-   if(l===2){
-    for(let i=0;i<4;i++){
-     const A=i*TAU*.25
-     m.ball(.014*cos(A),.004*sin(2*A),.014*sin(A),.0136,i%3?0xffd032:0xffe675,M.FABRIC,.018,.012,4)
-    }
-    m.ball(u*.09,.004,v*.09,.008,0xe19417,M.FABRIC,.009,.008,4)
-   }else m.ball(0,0,0,.014,0xffd522,M.FABRIC,.016,.017,5)
-  }
- }
-}
-
 // Three floating shelves with clipped tickets and succulents occupy
 // the plaster pier. A narrow lamp lights the register below.
 const till=()=>pic('271 till',304,172,(g,w,h)=>{
@@ -541,8 +486,9 @@ export function barTop(f,l){
  tableCard(f.sub(-.481,.094,0,1.097),l)
  tulips(f.sub(.513,.166,.265,1.097),l)
  // Steel drainboard, brass fasteners and a few freshly cut lemons.
- f.box(0,1.098,-.062,8.962,.008,.134,0x908d84,M.METAL)
- if(l===2)for(let j=-95;j<=95;j++)for(let d of [-1,1]){
+ const end=railStart-.086
+ f.box((end-4.481)/2,1.098,-.062,end+4.481,.008,.134,0x908d84,M.METAL)
+ if(l===2)for(let j=-95;j*.046<end-.039;j++)for(let d of [-1,1]){
   f.box(j*.046,1.1025,-.057+.031*d,.027,.0013,.009,0x3f4441,M.MATTE,16)
  }
  for(let j=0;j<3;j++){
@@ -564,7 +510,7 @@ export function backBar(f,l){
  const R=rng(7044)
  millwork(p,l,R)
  carving(p.sub(4.306,.097,-.095,2.659),l)
- espresso(p.sub(4.629,.022),l)
+ espresso(p.sub(3.816,.056,0,-.016),l)
  cellar(f,l)
  if(l){
   shelfCups(f.sub(0,-1.494),l)

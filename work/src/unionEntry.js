@@ -2,89 +2,35 @@
 // three suspended boards on one wall and planted shelves opposite.
 import {pi,TAU,cos,sin,rng,M,tint} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
+import {writing} from './unionChalk.js'
 import {menuCard} from './unionCard.js'
 import {iron,bronze,silver,paper} from './millwork.js'
 import {sconce,trough,leaf,trail,formwork} from './unionCraft.js'
 import {bouquet} from './unionFlowers.js'
-import {archLine,settings} from './unionTables.js'
+import {archLine,settings,seatSign} from './unionTables.js'
 
 const oak=0x804d32,maple=0x97664c,stem=0x667338,coal=0x29262a
 const pearl=0xf4efe1,tile=0xeae5d9,red=0x490f1a
-const boards=[
- ['LOCAL UNION','Working with','Farms & Ranches','to create great','FOOD & DRINK'],
- ['LIFE','IS SO','endlessly','Delicious','✳'],
- ['If you love','GOOD FOOD','support your','LOCAL','farmers'],
- ['Please','WAIT','TO BE','Seated','']
-]
-function writing(id){
- return pic('271 handboard '+id,384,534,(c,w,h)=>{
-  const R=rng(id+4735)
-  c.fillStyle='#1c242a';c.fillRect(0,0,w,h)
-  c.strokeStyle='#bbb6a417';c.lineWidth=3
-  for(let j=0;j<147;j++){
-   const x=R()*w,y=R()*h
-   c.beginPath();c.moveTo(x,y);c.lineTo(x+R.b(14,91),y+R.b(-15,21));c.stroke()
-  }
-  const colour='#fffcfb'
-  const blit=(j,y,H,W=321)=>{
-   const label=boards[id][j]
-   if(!label||label==='✳')return
-   const script=/[a-z]/.test(label)
-   textFit(c,label,192,y,W,H,script?'Script':'Narrow',script?529:723,colour,script?0:3)
-  }
-  if(id===3){
-   blit(0,89,133,331);blit(1,211,109,310);blit(2,321,71,275);blit(3,415,129,334)
-  }else if(id===1){
-   blit(0,94,124);blit(1,206,77,224);blit(2,303,117);blit(3,416,124)
-  }else{
-   blit(0,76,85);blit(1,181,97);blit(2,269,82);blit(3,365,91);blit(4,453,77)
-  }
-  c.strokeStyle='#e3dcca';c.lineWidth=3.8
-  for(let z of [1,-1]){
-   c.save();c.translate(w*.5,h-21);c.scale(z,1)
-   c.beginPath();c.moveTo(1,-480);c.bezierCurveTo(46,-503,136,-465,160,-491)
-   c.bezierCurveTo(187,-526,104,-509,149,-487);c.stroke()
-   c.lineWidth=2.77
-   for(let i=0;i<3;i++){
-    c.beginPath();c.arc(135-i*14,-503+i*3,2.67,0,TAU);c.stroke()
-   }
-   if(id===1||id===3){
-    c.save();c.translate(137,-327)
-    c.beginPath();c.moveTo(-29,0);c.bezierCurveTo(63,-27,23,-62,0,-43)
-    c.bezierCurveTo(-13,-33,1,-20,9,-30)
-    c.moveTo(-30,6);c.bezierCurveTo(63,-5,36,42,18,43)
-    c.bezierCurveTo(-7,40,6,15,17,24);c.stroke()
-    c.restore()
-   }
-   c.beginPath();c.moveTo(0,0);c.bezierCurveTo(65,-32,96,28,147,-23)
-   c.bezierCurveTo(174,-55,129,-61,139,-38);c.stroke()
-   for(let i=0;i<4;i++){
-    const x=100+i*12
-    c.beginPath();c.ellipse(x,-13-i*2,8,3.5,-.8,0,TAU);c.stroke()
-   }
-   c.restore()
-  }
-  c.fillStyle='#1c181e80'
-  for(let k=0;k<2400;k++)c.fillRect(R()*w,R()*h,R.b(.43,2.6),R.b(.47,2.024))
- })
-}
-
 function chalkboards(f,l){
- f.pipe([-1.618,2.727,.106],[1.618,2.727,.106],.026,0x654131,M.METAL)
+ f.pipe([-1.409,2.62,.108],[1.409,2.62,.108],.023,0x654131,M.METAL)
  for(let j=-1;j<=1;j++){
-  let p=f.sub(j*1.061,.085,.013*j)
+  const p=f.sub(j*.889,.082,.013*j,1.864+(j===1?.007:0))
+  p.box(0,0,.028,.791,1.039,.064,0x2d2928,M.MATTE)
   for(let d of [-1,1]){
-   p.box(.486*d,1.909,.051,.054,1.268,.093,maple,M.MAPLE)
-   p.box(0,1.909+.606*d,.05,.923,.054,.093,oak,M.MAPLE)
-   p.pipe([d*.381,2.547,.071],[d*.381,2.734,.024],.011,iron,M.METAL)
-   if(l===2)p.ball(d*.379,2.714,.034,.036,bronze,M.METAL,.035,.035,7)
+   p.box(.4*d,0,.051,.049,1.126,.092,maple,M.MAPLE)
+   p.box(0,.538*d,.051,.754,.049,.09,oak,M.MAPLE)
+   p.pipe([d*.297,.558,.061],[d*.297,.751,.027],.008,iron,M.METAL)
+   const hook=p.sub(d*.297,.026,0,.755)
+   if(l===2)for(let k=0;k<10;k++){
+    let a=TAU*k/10,b=TAU*(k+1)/10
+    hook.pipe([0,cos(a)*.033,sin(a)*.033],[0,cos(b)*.033,sin(b)*.033],.005,bronze,M.METAL,.005,5)
+   }
   }
-  p.box(0,1.909,.028,.926,1.17,.064,0x2d2928,M.MATTE)
-  p.front(0,1.909,.064,.921,1.158,paper,M.SIGN,writing(j+1))
+  p.front(0,0,.064,.753,1.029,paper,M.SIGN,writing(j+1))
  }
  // The iron compass above the menus. Its long points run to the inner
  // hoop, with short intermediate points and wire letters between rings.
- const p=f.sub(-.187,.081,0,4.248),point=(a,r,h)=>[sin(a)*r,cos(a)*r,h]
+ const p=f.sub(-.215,.081,0,3.988),point=(a,r,h)=>[sin(a)*r,cos(a)*r,h]
  const n=l===2?64:32
  for(let r of [.439,.603])for(let k=0;k<n;k++)
   p.pipe(point(k*TAU/n,r,.048),point((k+1)*TAU/n,r,.048),.012,red,M.METAL,.012,6,false)
@@ -168,11 +114,12 @@ export function walls(q,l,R){
    f.pipe([-9.438,y,.012],[9.438,y,.012],.006,0xb9b3a8,M.METAL,.006,5)
   }
  }
- for(let d of [2.555,6.742]){
-  const f=right(d)
-  for(let [x,h,w]of [[-.462,2.576,1.936],[.376,1.919,1.398],[-.209,1.224,2.641]])
-   trough(f.sub(x,.011,0,h),w,l,R,9)
- }
+ // The planters step down towards the front door. Leave a stretch
+ // of bare wall for the register and dispensers behind the high table.
+ for(const [d,h,w,spill] of [
+  [3.169,2.493,1.684,10],[2.457,1.901,1.181,9],[2.055,1.201,1.981,5],
+  [7.239,2.493,1.65,11],[6.698,1.913,.947,9],[6.101,1.201,1.662,6]
+ ])trough(right(d).sub(0,.011,0,h),w,l,R,spill)
  // Wall details on the chalkboard side go from artwork to the
  // large gold-brown mirror just opposite the espresso machine.
  const p=left(2.677)
@@ -196,7 +143,7 @@ export function walls(q,l,R){
  p.box(0,1.937,.056,1.853,1.224,.097,oak,M.MAPLE)
  p.front(0,1.938,.106,1.771,1.138,paper,M.MATTE)
  p.front(0,1.937,.11,1.567,.935,paper,M.SIGN,art)
- chalkboards(left(6.716).sub(0,0,0,.074),l)
+ chalkboards(left(6.819),l)
  const rail=left(5.304)
  rail.box(0,.971,.085,1.011,.158,.052,pearl,M.METAL)
  sign(rail,0,.973,.115,.953,.126,'FARMERS MARKET',0x332f29,'Narrow',727,-3)
@@ -341,30 +288,36 @@ export function welcome(q,l){
  }
  bouquet(f.sub(-.412,-.126,0,1.074),l)
  // Free-standing sign on a black post by the host's little brass cart.
- const t=q.sub(.646,-3.147,.254)
+ const t=q.sub(seatSign.x,-seatSign.depth,seatSign.yaw)
  // Two ribbed entry mats lead onto the boards between the tables.
  for(let [z,w,d]of [[-.582,1.087,1.419],[-2.087,1.211,1.475]]){
   q.box(0,.006,z,w,.012,d,0x211f20,M.FABRIC)
   q.box(0,.012,z,w-.043,.005,d-.041,0x343031,M.FABRIC)
   if(l===2)for(let j=-19;j<=19;j++)q.box(0,.015,z+j*.034,w-.064,.002,.017,0x393638,M.FABRIC,16)
  }
- t.pole(0,0,.014,1.15,.018,iron,M.METAL)
+ t.pole(0,0,.014,.985,.018,iron,M.METAL)
  t.pole(0,0,.002,.038,.154,iron,M.METAL,.146,12)
- t.box(0,1.377,0,.365,.617,.053,coal,M.MATTE)
- t.front(0,1.378,.029,.351,.583,paper,M.SIGN,writing(3))
+ const panel=t.sub(0,0,0,1.184),walnutSign=0x443023
+ panel.box(0,0,0,.337,.569,.053,walnutSign,M.PLANK)
+ for(let s of [-1,1]){
+  panel.box(.164*s,0,.029,.011,.569,.011,walnutSign,M.MAPLE)
+  panel.box(0,.279*s,.029,.328,.012,.011,walnutSign,M.MAPLE)
+  if(l===2)for(let d of [-1,1])
+   panel.ball(.164*s,.252*d,.035,.0038,bronze,M.METAL,.0038,.0027,5)
+ }
+ panel.front(0,.001,.029,.323,.541,paper,M.SIGN,writing(3))
  if(l){
-  // The back of the chalkboard is just above eye level from the
-  // tables by the door. A short folded bracket joins it to the post.
-  const back=t.sub(0,0,pi)
-  back.box(0,1.374,.028,.339,.591,.011,0x493c34,M.PLANK)
-  back.box(0,1.249,.048,.044,.359,.029,iron,M.METAL)
-  back.pipe([0,.937,0],[0,1.178,.058],.014,iron,M.METAL,.017,9)
+  // The folded bracket and rows of fasteners face the front tables.
+  const back=panel.sub(0,0,pi)
+  back.box(0,-.003,.028,.311,.543,.011,0x493c34,M.PLANK)
+  back.box(0,-.128,.048,.044,.359,.029,iron,M.METAL)
+  back.pipe([0,-.44,0],[0,-.199,.058],.014,iron,M.METAL,.017,9)
   for(let d of [-1,1]){
-   back.box(d*.176,1.377,.031,.017,.617,.022,0x312b26,M.PLANK)
-   back.box(0,1.377+d*.292,.031,.334,.019,.022,0x312b26,M.PLANK)
-   back.box(0,1.261+d*.109,.038,.189,.043,.008,iron,M.METAL)
+   back.box(d*.162,0,.031,.017,.569,.022,0x312b26,M.PLANK)
+   back.box(0,d*.268,.031,.306,.019,.022,0x312b26,M.PLANK)
+   back.box(0,-.116+d*.109,.038,.189,.043,.008,iron,M.METAL)
    for(let s of [-1,1]){
-    const p=back.sub(.074*s,.042,0,1.261+d*.109)
+    const p=back.sub(.074*s,.042,0,-.116+d*.109)
     p.pipe([0,0,0],[0,0,.008],.007,bronze,M.CHROME,.006,7)
    }
   }

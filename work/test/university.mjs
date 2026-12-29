@@ -1,5 +1,5 @@
 import {villagePos} from '../src/villagePlan.js'
-import {tables,tableCandle,tableBottle} from '../src/unionTables.js'
+import {tables,tableCandle,tableBottle,serviceEnd,room} from '../src/unionTables.js'
 import {roomAt} from '../src/rooms.js'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -70,6 +70,7 @@ for(let r of data.b){
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
   const shells=id===59643?new Map([
+   [0x2b4d00,{count:3*(l===2?20:10)*6*2,low:1.472,high:1.719}], // clear hoppers
    [0x374d00,{count:2*16,low:1.235,high:1.339}], // open glass of wrapped picks
    [0x0d4d00,{count:l===2?40*12*6*2:0,low:3.02,high:3.94}], // filament bulbs
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
@@ -94,6 +95,9 @@ for(let r of data.b){
     if(bottle)vessels.push({at:bottle,r:.0461,h:.265,left:(l===2?32:14)*67})
    })
    assert.equal(vessels.length,18)
+   // Sliding panes separated in depth by the two door tracks.
+   for(let j=0;j<2;j++)vessels.push({at:room(null).sub(serviceEnd.x-.11+j*.519,-serviceEnd.depth+.332+j*.019,0,.152),
+    r:.245,h:.652,left:2,flat:true})
   }
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
@@ -102,10 +106,14 @@ for(let r of data.b){
      const vessel=vessels.find(({at,r,h})=>Math.abs(b.v[5*j]-at.x)<r&&
       Math.abs(b.v[5*j+2]-at.z)<r&&b.v[5*j+1]>at.y&&b.v[5*j+1]<at.y+h)
      if(vessel){
-      const {at,r,h}=vessel
+      const {at,r,h,flat}=vessel
       for(let k=0;k<3;k++){
        const m=b.i[i+k],v=m*5
        assert.equal(b.n[m*4+3],78)
+       if(flat){
+        assert(Math.abs(b.v[v+2]-at.z)<.0001&&b.n[m*4+2]===126)
+        assert.equal(b.c[4*m]*65536+b.c[4*m+1]*256+b.c[4*m+2],0x0c3206)
+       }
        assert(Math.hypot(b.v[v]-at.x,b.v[v+2]-at.z)<r)
        assert(b.v[v+1]>at.y&&b.v[v+1]<at.y+h)
       }

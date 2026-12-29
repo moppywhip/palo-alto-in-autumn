@@ -100,10 +100,10 @@ export function pass(q,l){
  p.box(0,1.438,-3.559,7.471,2.875,.247,soft,painted)
  p.box(0,2.813,-1.747,7.412,.176,3.472,soft,M.STUCCO)
  for(let d of [-1,1]){
-  vent(p.sub(d*1.259,-.393,0,3.582))
+  vent(p.sub(d*1.343,-.423,0,4.001))
   p.box(1.073*d,1.272,-1.462,.178,2.527,2.786,apron,M.METAL)
  }
- marquee(p.sub(.05,-.322,0,3.512))
+ marquee(p.sub(-.024,-.363,0,3.925))
  sill(p,l)
  prep(p,l)
  // Dark timber corridor on the left of the pass, with light spilling

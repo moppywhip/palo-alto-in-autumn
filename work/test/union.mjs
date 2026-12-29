@@ -9,7 +9,7 @@ import {setPrinter} from '../src/atlas.js'
 import {union271,unionGuests} from '../src/union271.js'
 import {windowTables} from '../src/unionSidewalk.js'
 import {tour} from './sidewalkTour.mjs'
-import {settings,unionTables,tables,archLine,fans271,wells271,lights271,counter,kitchen,tall,room,stools,barDepth,barIndex,counterSeat} from '../src/unionTables.js'
+import {settings,unionTables,tables,archLine,fans271,fanDrops,ventLine,seatSign,serviceEnd,wells271,lights271,counter,kitchen,tall,room,stools,barDepth,barIndex,counterSeat} from '../src/unionTables.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data,null),g=world.nav
@@ -69,7 +69,7 @@ for(let j=0;j<b.vi;j++){
  const i=j*5,k=j*4
  const x=b.v[i]-center.x,y=b.v[i+1],z=center.z-b.v[i+2]
  if(b.n[k+3]===-111&&Math.abs(y-5.9845)<.001)glow.push([x,z])
- if(b.v[i+3]>8100&&Math.abs(y-4.48)<.021)motors.push([x,z])
+ if(b.v[i+3]>8100)motors.push([x,z,y-.162])
 }
 assert.equal(wells271.length,3)
 for(const [x,z,w,d] of wells271){
@@ -82,8 +82,63 @@ for(let i=0;i<fans271.length;i++){
  const d=fans271[i]
  assert(d>=(archLine[i-1]||0)+.9&&d<=archLine[i]-.9)
  assert(wells271.every(([,z,,r])=>Math.abs(z-d)>r+.114),'mount below solid ceiling')
- assert(motors.some(([x,z])=>Math.hypot(x,z-d)<.272),'fan missing')
+ assert(motors.some(([x,z,y])=>Math.hypot(x,z-d)<.272&&Math.abs(fanDrops[i]-y)<.021),'fan missing')
 }
+assert(fanDrops[1]<4.05&&fanDrops[2]>4.22)
+for(const d of ventLine){
+ assert(wells271.every(([,z,,r])=>Math.abs(z-d)>r+.225),'vent over glass at '+d)
+ assert(archLine.every(z=>Math.abs(z-d)>.443),'vent crosses plaster at '+d)
+}
+// Reproject built points into two doorway views and a higher view from
+// beside the desk. Measurements are pixels in 1280x720 and 1256x945 crops.
+// Distances and heights start at the dining floor below the storefront.
+const doorwayPoses=[
+ [-.0125,1.3682,1.5837,-.048,.0931,725.44,.012,640,360],
+ [-.0469,1.3729,2.7726,-.0404,.0864,725.95,.0107,640,360],
+ [.0523,1.7096,1.3849,.2449,-.082,871.15,.0188,628,472.5]
+]
+function projectRoom([x,y,d],[cx,cy,cd,yaw,pitch,f,roll,x0,y0]){
+ const {sin,cos}=Math
+ x-=cx;y-=cy;d-=cd
+ const h=x*cos(yaw)-d*sin(yaw),z=d*cos(yaw)+x*sin(yaw)
+ const v=y*cos(pitch)-z*sin(pitch),u=z*cos(pitch)+y*sin(pitch)
+ return [x0+f*(h*cos(roll)+v*sin(roll))/u,y0-f*(v*cos(roll)-h*sin(roll))/u]
+}
+const cabinetX=serviceEnd.x-serviceEnd.width/2,cabinetD=serviceEnd.depth-serviceEnd.length/2
+const anchors=[
+ ['cooler lip',[cabinetX,.9655,cabinetD],[[717,468],[729,475],[443,492]],22],
+ ['arch crown',[0,5.237,archLine[1]-.211],[[683,43],null,null],12],
+ ['well vent',[1.81,5.779,ventLine[2]],[[803,149],[814,113],[565,88]],37],
+ ['middle motor',[0,fanDrops[2],fans271[2]],[[680,221],[676,188],[411,164]],11],
+ ['kitchen sign',[-.024,3.925,19.689],[[675,327],[671,313],[410,285]],9],
+ ['grille',[1.343,4.001,19.79],[[734,324],[731,312],[480,285]],9],
+ ['chalkboards',[-3.369,2.427,8.132],[[318,314],[231,285],null],12],
+ ['post',[seatSign.x,1.184,seatSign.depth],[[867,507],null,null],37]
+]
+// Check the surfaces as well as the projected dimensions. Refer to
+// the perimeter for an object whose centre is inside a single quad.
+function hasCorner(x,y,d,r){
+ for(let i=0;i<b.vi*5;i+=5){
+  const dx=b.v[i]-center.x-x,dy=b.v[i+1]-center.y-y,dz=center.z-b.v[i+2]-d
+  if(dx*dx+dy*dy+dz*dz<r*r)return true
+ }
+ return false
+}
+for(const [name,point,marks,limit] of anchors){
+ for(const [j,mark] of marks.entries()){
+  if(!mark)continue
+  const [x,y]=projectRoom(point,doorwayPoses[j])
+  assert(Math.hypot(x-mark[0],y-mark[1])<limit,name+' in view '+j+' at '+[x,y])
+ }
+}
+assert(hasCorner(cabinetX,.9655,cabinetD,.007),'steel worktop')
+assert(hasCorner(0,5.237,archLine[1]-.211,.021),'underside of arch')
+assert(hasCorner(-.024+.6105,3.925+.2465,19.689,.013),'kitchen arrow')
+assert(hasCorner(-3.369,2.427,8.132,.06),'frame on third board')
+assert(hasCorner(seatSign.x,0,seatSign.depth,.048),'sign foot')
+assert(cabinetX>.342&&cabinetX<.49&&cabinetD>7.64&&cabinetD<8.18)
+assert(settings[8][2]&&settings[9][2]&&!settings[7][2]&&!settings[6][2])
+
 const playable=unionTables(null),patrons=[]
 unionGuests(p=>patrons.push(p),()=>{})
 const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.001

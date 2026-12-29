@@ -91,7 +91,7 @@ inline float3 roofRadiance(constant Frame& f){
 inline float archLight(float3 p,float z,float y,float rib,float radius){
  float t=(rib-p.z)/((z-p.z)+copysign(.0001f,z-p.z));
  float x=p.x*(1.f-saturate(t));
- float soffit=5.681f-x*x*(.056125f+.00318f*x*x);
+ float soffit=5.399f-x*x*(.0538f+.00268f*x*x);
  float width=.058f+radius*saturate(t);
  float hit=smoothstep(.001f,.034f,t)*(1.f-smoothstep(.949f,1.f,t));
  return 1.f-hit*.914f*smoothstep(-width,width,mix(p.y,y,saturate(t))-soffit);
@@ -138,7 +138,7 @@ inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Fr
  float3 sky=f.sky.rgb*1.491f+f.day.rgb*.132f;
  float3 street=f.horizon.rgb*.534f+f.sky.rgb*.173f;
  float3 paneLight=roofRadiance(f);
- float3 diffuse=street*doors.x*1.089f+sky*upper.x*1.88f+paneLight*top.x*.666f;
+ float3 diffuse=street*doors.x*1.089f+sky*upper.x*1.88f+paneLight*top.x*.833f;
  float3 spec=street*doors.y*.477f+sky*upper.y*.986f+paneLight*top.y*.33f;
  float deck=m==80?smoothstep(.93f,1.f,n.y)*(1.f-smoothstep(.169f,.21f,p.y)):0.f;
  float pane=ray.x*(room.z-.163f)/max(.041f,ray.z)+room.x;
@@ -147,17 +147,22 @@ inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Fr
  spec+=sky*deck*(upper.y*1.55f*gloss+doors.y*.316f+top.y*.31f);
  float daylight=1.f-.348f*f.mood.x;
  float cove=under*(.49f+.51f*pier);
- float shade=1.f-cornice*(.162f*pier+.293f*cove);
+ float shade=1.f-cornice*(.248f*pier+.395f*cove);
  float plaster=m==1||m==143?1.f:0.f;
  float back=smoothstep(12.966f,19.269f,room.z);
- float3 bounce=float3(.765f,.717f,.692f)*(1.f-.22f*cove);
- bounce*=1.f-plaster*(.142f+.419f*back);
- bounce=mix(bounce,float3(.598f,.669f,.759f),deck);
+ float3 bounce=float3(.779f,.769f,.756f)*(1.f-.223f*cove);
+ bounce*=1.f-plaster*(.105f+.277f*back);
+ bounce=mix(bounce,float3(.532f,.588f,.671f),deck);
  float3 indirect=mix(float3(1),bounce,daylight)*shade;
- float3 spill=float3(1.f,.995f,.989f)*(.804f-.21f*plaster+deck*.323f);
+ float3 spill=float3(1.f,.995f,.989f)*(.804f-.21f*plaster+deck*.575f);
  // Wide reflected component reaches the back and the ceiling
  // beside each well, and fades to blue with the sky.
- float scatter=.049f+.031f*under-.025f*back;
+ float scatter=.058f+.056f*under-.017f*back;
+ float reveal=plaster*(1.f-.71f*cornice)*smoothstep(3.11f,4.6f,room.y);
+ scatter+=reveal*(.066f+.068f*back);
+ // Light under the upper windows and on the board-formed wall as
+ // the sun clears the roof. Keep warm pools around the sconces.
+ scatter+=.057f*plaster*pier*smoothstep(1.52f,3.28f,room.y);
  // At the polished hardwood the clear coat resolves the reflected
  // street separately. Let some cool light through along the glass.
  float3 undercoat=ambient*indirect+(diffuse+paneLight*scatter)*ao*spill*shade;

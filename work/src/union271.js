@@ -7,13 +7,13 @@ import {displayCase} from './unionNotices.js'
 import {pull,awning} from './unionPavilion.js'
 import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
 import {linen,shaker} from './barWork.js'
-import {archLine,counter,kitchen,stools,barDepth,barIndex,tall,tables,unoccupied,available,pendants271,wells271,fans271} from './unionTables.js'
+import {archLine,counter,kitchen,stools,serviceEnd,railStart,seatSign,barDepth,barIndex,tall,tables,unoccupied,available,pendants271,wells271,fans271,fanDrops,ventLine} from './unionTables.js'
 import {pic,textFit,sign} from './atlas.js'
 import {silver,iron,bronze,paper} from './millwork.js'
-import {tablet} from './display.js'
+import {cooler,pantry} from './unionStation.js'
 import {pass} from './unionPass.js'
 import {garnish} from './unionCellar.js'
-import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
+import {backBar,barTop,bottle,monitor,barList} from './unionBar.js'
 import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track,formwork} from './unionCraft.js'
 import {walls,welcome,header} from './unionEntry.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
@@ -244,9 +244,10 @@ function casements(f,l){
  }
 }
 
-function fan(q,z,l){
- const f=q.sub(0,z,0,.404)
- f.pole(0,0,4.071,1.559,.026,coal,M.METAL)
+function fan(q,z,aboveFloor,l){
+ const height=aboveFloor+F
+ const f=q.sub(0,z,0,height-4.076)
+ f.pole(0,0,4.071,5.942-height,.017,coal,M.METAL)
  f.pole(0,0,4.036,.214,.111,iron,M.METAL,.088,13)
  f.pole(0,0,3.969,.081,.086,bronze,M.METAL,.109,14)
  for(let j=0;j<5;j++){
@@ -260,13 +261,15 @@ function fan(q,z,l){
   }
  }
  if(l){
-  f.pole(0,0,5.511,.063,.127,stucco,M.METAL,.15)
+  q.pole(0,z,5.889,.064,.117,stucco,M.METAL,.142)
   f.pole(0,0,4.02,.051,.185,brushed,M.METAL)
  }
 }
 function rib(q,z,l){
  let v=q.sub(0,z)
- const curve=x=>5.725-.056125*x*x-.00318*x**4
+ // The visible edge is 44 mm below this beam centre line. Keep in
+ // step with archLight, so the shadow of the arch meets its return.
+ const curve=x=>5.443-.0538*x*x-.00268*x**4
  // Swept arc of the truss, with a matching plaster return on both faces.
  for(let j=-12;j<12;j++){
   let x=3.073*j/12,u=x+3.073/12
@@ -278,11 +281,12 @@ function rib(q,z,l){
   }
  }
  for(let d of [-1,1]){
-  v.box(3.323*d,5.453,0,.501,1.103,.427,stucco,M.STUCCO)
+  v.box(3.323*d,5.331,0,.501,1.347,.427,stucco,M.STUCCO)
   corbel(v.sub(3.544*d,0,d*pi/2),l)
  }
 }
 function rooflight(f,w,d,panes){
+ const trimFrame=0x675f59
  for(let s of [-1,1]){
   f.box(s*(w+.094),6.292,0,.202,.787,2*d+.279,fawn,M.STUCCO)
   f.box(0,6.292,s*(d+.078),2*w+.331,.787,.179,fawn,M.STUCCO)
@@ -303,13 +307,25 @@ function rooflight(f,w,d,panes){
  f.box(0,5.994,0,w*2,.019,d*2,0xf0f8fa,skyDiffuser)
  // The front diffuser is continuous when viewed from the floor.
  if(panes>2){
-  f.box(0,5.951,0,w*2,.063,.061,bronze,M.METAL)
-  for(let i=1;i<panes;i++)f.box(w*(2*i/panes-1),5.95,0,.048,.064,2*d,bronze,M.METAL)
+  for(const s of [-1,1]){
+   f.box(0,5.937,s*d/3,w*2,.072,.053,bronze,M.METAL)
+   f.box(s*(w-.028),5.938,0,.054,.094,2*d,trimFrame,M.METAL)
+   f.box(0,5.943,s*(d-.031),w*2,.092,.062,trimFrame,M.METAL)
+  }
+  for(let i=1;i<panes;i++)f.box(w*(2*i/panes-1),5.934,0,.051,.087,2*d,bronze,M.METAL)
+  // Light-duty track down each side of the opening. Each spotlight
+  // swivels on its own little bracket at the end of a narrow stem.
+  for(let s of [-1,1])for(let i of [-1,1]){
+   const p=f.sub(s*(w+.49),i*d*.528)
+   p.pole(0,0,5.788,.127,.009,iron,M.METAL,.012,6)
+   p.pipe([0,5.822,0],[-.077*s,5.719,-.043*i],.039,stucco,M.METAL,.046,8)
+   p.pipe([-.077*s,5.719,-.043*i],[-.081*s,5.713,-.046*i],.035,0xfff0de,M.GLOW,.035,8)
+  }
  }
 }
 function envelope(b,l){
  const f=frame(b)
- f.box(0,F-.081,-D/2,W,F,D,0xc69e88,parquet)
+ f.box(0,F-.081,-D/2,W,F,D,0xcba882,parquet)
  // Whitewashed board-formed concrete between the heavy plaster piers.
  for(let s of [-1,1]){
   f.box(s*3.687,3.291,-D/2-.077,.238,6.527,D-.154,fawn,M.STUCCO)
@@ -336,12 +352,12 @@ function envelope(b,l){
  casements(f,l)
  if(l){
   for(let d of archLine)rib(f,-d,l)
-  for(let z of fans271)fan(f,-z,l)
+  fans271.forEach((d,i)=>fan(f,-d,fanDrops[i],l))
   for(let z of [-2.657,-6.203,-10.333,-14.381,-16.174])track(f.sub(0,z),l)
   // Recessed circular diffusers beside the paired lighting tracks.
   // The concentric vanes cast a dark ring under the plaster ceiling.
-  for(let s of [-1,1])for(let d of [2.917,5.482,11.132,15.258]){
-   const vent=f.sub(1.839*s,-d)
+  for(let s of [-1,1])for(let d of ventLine){
+   const vent=f.sub(1.81*s,-d)
    vent.pole(0,0,5.922,.036,.218,stucco,M.STUCCO,.223,20)
    vent.pole(0,0,5.916,.007,.187,coal,M.MATTE,.189,20)
    if(l===2){
@@ -394,25 +410,22 @@ function spritz(f,x,z,y,k,l){
 }
 function bar(f,l){
  const q=counter(f.b)
- cooler(f.sub(1.188,-7.809),l)
- // Rubber mat at the end of the bar and a shallow woven basket of menus.
- const station=f.sub(1.199,-7.503)
- station.box(0,.007,.103,1.539,.014,.493,0x26262a,M.FABRIC)
- if(l===2)for(let i=-26;i<=26;i++)station.box(i*.028,.014,.103,.013,.002,.467,0x36363a,M.MATTE)
- const basket=station.sub(-.092,0,0,.965)
- basket.box(0,.048,-.122,.236,.095,.178,0x865835,M.PLANK)
- for(let j=0;j<7;j++){
-  basket.box(0,.008+j*.014,-.121,.245,.007,.185,0xc8975c,M.PLANK)
-  basket.box(.003*cos(j),.103+j*.007,-.125,.214,.008,.153,0x342f2c,M.PLANK)
- }
- q.box(0,.526,.272,9.166,1.047,.594,coffee,M.PLANK)
- q.box(0,1.042,.311,9.327,.11,.914,0x393536,M.LIMESTONE)
+ const end=f.sub(serviceEnd.x,-serviceEnd.depth)
+ cooler(end,l)
+ // Rubber mat under the opening of the sliding doors.
+ const mat=end.sub(.124,.756)
+ mat.box(0,.007,0,1.536,.014,.793,0x27282c,M.FABRIC)
+ mat.box(0,.016,0,1.493,.006,.751,0x36363c,M.FABRIC)
+ if(l===2)for(let i=-26;i<=26;i++)mat.box(i*.028,.02,0,.012,.002,.744,0x232429,M.MATTE,16)
+ const front=railStart-.084
+ q.box((front-4.583)/2,.526,.272,front+4.583,1.047,.594,coffee,M.PLANK)
+ q.box((railStart-4.664)/2,1.042,.311,railStart+4.664,.11,.914,0x393536,M.LIMESTONE)
  if(l)barTop(q,l)
- q.box(0,.98,.703,9.232,.051,.107,brushed,M.METAL)
- q.pipe([-4.52,.184,.761],[4.526,.184,.761],.028,brass,M.CHROME)
+ q.box((front-4.616)/2,.98,.703,front+4.616,.051,.107,brushed,M.METAL)
+ q.pipe([-4.52,.184,.761],[front-.049,.184,.761],.028,brass,M.CHROME)
  q.box(0,.412,-1.245,9.728,.822,.558,walnut,M.PLANK)
  q.box(0,.851,-1.149,9.761,.068,.745,bronze,M.STONE)
- if(l)for(let i=0;i<21;i++){
+ if(l)for(let i=0;i<19;i++){
   let x=(i-10)*.447
   q.box(x,.55,.571,.058,.824,.027,oak,M.PLANK)
   if(i%2===0)q.pipe([x,.201,.576],[x,.18,.766],.015,brushed,M.CHROME)
@@ -427,7 +440,7 @@ function bar(f,l){
  }
  // Keep the handoff lane clear opposite the fifth stool.
  garnish(q,l)
- tablet(f,1.794,-8.356,1.109,l)
+ pantry(f,l)
 }
 
 
@@ -439,13 +452,13 @@ const parties=[
  [,[106,0x3b414d,3],[48,0xe8d7c0,4,1],[107,0x456983,2]],
  [],
  [[113,0x804433,1],[23,0x693651,3],,[105,0x23282d,2]],
- [,,[32,0x582043,0],[110,0x383e4b,3]],
+ [],
  [,[111,0x5d5654,2],[103,0x9c533e,3],[51,0x262231,4,-1]],
- [,,[108,0xd3a883,1]],
+ [[32,0x582043,0],,[108,0x51647a,1]],
  [[112,0x7e8473,1],,[51,0x2c414a,0,-1],[109,0x2e4656,2]],
  [],
  [,[25,0x395761,0],[33,0x923c36,4,1],[26,0xa28c75,3]],
- [,,[20,0x2e3e54,2,-1]],
+ [[110,0x383e4b,3],,,[20,0x2e3e54,2,-1]],
  [[50,0x69849f,2],,[28,0x594e4a,1,-1],[24,0x3e5554,3]],
  [,[34,0x27262b,0,1]],
  [,[29,0x797b71,1,-1],[20,0x702e46,0],[48,0xe1d9c9,4]],
@@ -637,9 +650,12 @@ export function unionWalls(g){
  // central aisle clear even with the right door folded back.
  g.rect(q,1.815,-2.147,2.106,.684,.053)
  g.rect(q,1.557,-2.704,1.417,1.108,.069)
- g.rect(q,.646,-3.147,.409,.345,.047)
- g.rect(q,2.046,-12.823,2.983,9.362,.047)
- g.rect(q,1.949,-7.815,3.054,.838,.061)
+ // The round foot and corners of the panel fit inside a 17.5 cm radius.
+ g.post(q,seatSign.x,-seatSign.depth,.175)
+ const from=serviceEnd.depth-serviceEnd.length/2
+ g.rect(q,2.046,-(serviceEnd.depth+17.504)/2,2.983,17.504-serviceEnd.depth,.047)
+ g.rect(q,1.949,-serviceEnd.depth,3.054,serviceEnd.length,.061)
+ g.rect(q,2.893,-(from+7.344)/2,1.236,from-7.344,.056)
  tables(null,p=>g.rect(p,0,0,1.688,1.364,.052))
  // Keep the service gaps behind the diners out of walking routes.
  g.rect(q,-3.257,-9.148,.604,15.854,.066)
