@@ -1,5 +1,7 @@
 // Public street furniture. All dimensions in metres; signal timing also drives
 // the simulated queues in traffic.js. Local +Z points toward approaching cars.
+import {standards} from './stanfordCenter/paving.js'
+import {site} from './stanfordMall/axis.js'
 import {Frame,up,segment,projectToSegment,unit} from './mesh.js'
 import {M,pi,TAU,cos,sin,abs,hypot,max,min,rng,round,floor,cream,gold,mix} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
@@ -236,6 +238,13 @@ export function junctions(world,insert){
  const {data,nav}=world
  function draw(fn,q,extra,rad=.1){
   insert(q.x,q.z,(b,v,lv)=>{let t=new Frame(b,q.x,q.z,q.a,q.y);extra?fn(t,extra,lv):fn(t,lv)},null,rad)
+ }
+ for(let [x,z,a,arm,main,cross]of standards){
+  const q=site(null).sub(x,z,a)
+  const y=nav.height(q.x,q.z)
+  draw(campusMast,new Frame(null,q.x,q.z,q.a,y),{arm,main,cross},Math.abs(arm)+.75)
+  nav.disc(q.x,q.z,.203,1)
+  world.light.add(q.x+q.u*arm*.54,q.z+q.v*arm*.54,11.863,.677)
  }
  if(data.bikeway)for(let [x,z,a,arm,main,cross] of [
   [-423.937,27.184,-1.947,6.661,true,'Palm Drive'],

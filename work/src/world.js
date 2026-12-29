@@ -1,5 +1,6 @@
 import {firstSite} from './firstPresbyterian.js'
 import {homerTunnel} from './homerTunnel.js'
+import {oldPaint} from './stanfordCenter/avenues.js'
 import {mallWorld} from './stanfordMall/index.js'
 import {stationCircle} from './stationCircle.js'
 import {stationAccess} from './stationRamp.js'
@@ -153,7 +154,7 @@ export class World{
     let x=pts[i],z=pts[i+1],dx=pts[i+2]-x,dz=pts[i+3]-z,n=Math.ceil(hypot(dx,dz)/158)
     for(let j=0;j<n;j++){
      let v=[x+dx*j/n,z+dz*j/n,x+dx*(j+1)/n,z+dz*(j+1)/n]
-     byLine(v,paint,[...p.slice(0,6),v])
+     for(const visible of oldPaint(v))byLine(visible,paint,[...p.slice(0,6),visible])
     }
    }
   }

@@ -5,9 +5,8 @@ import {Frame,inside,bounds,segment,up} from '../mesh.js'
 import {M,cos,sin,abs,pi,rng,min,max,round,floor,hypot} from '../palette.js'
 import {specs,paint} from '../motors.js'
 import {seatRow} from '../benches.js'
-import {mallBoundary} from './plan.js'
-import {pos,local,grade,site,angle,toWorld,perimeter,point} from './axis.js'
-import {inMall} from './trim.js'
+import {pos,local,grade,site,angle,toWorld,point} from './axis.js'
+import {boundary} from '../stanfordCenter/avenues.js'
 
 function half(p,i,t,m){
  const result=[]
@@ -70,7 +69,7 @@ export class Parcel{
   this.guests=[]
   this.walks=[]
   this.halls=[]
-  this.surface(perimeter,0,M.ROAD,0x535358,1)
+  this.surface(boundary,0,M.ROAD,0x535358,1)
  }
  // Builder signature is (batch, record, level). x,z are survey coordinates.
  add(x,z,r,fn,p){

@@ -211,7 +211,7 @@ class District:
                 if not len(ix):
                     continue
                 mid=v['p'][ix].mean(axis=1)
-            elif category=='buildings' and v['p'][:,0].max()>-1160.:
+            elif category=='buildings' and v['p'][:,0].max()>-1260.:
                 # A building placed on a slope moves rigidly with its foundation.
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)

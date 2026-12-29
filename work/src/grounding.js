@@ -107,7 +107,7 @@ import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 // Preserve the town navigation lattice (a whole number of .75 m cells).
 export const limits=[-1112,-863,884,1453]
-const streetLeft=z=>z< -205?limits[0]:-584
+const streetLeft=z=>z< -158?limits[0]:-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
 export const withinMap=(x,z)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
@@ -361,7 +361,7 @@ export class Grounds{
  }
  skin(x,z){
   if(atStanford(x,z))return stanfordSurface(x,z)
-  if(x< -328&&z< -240){const a=mallSkin(x,z);if(a!==null)return a}
+  if(x< -260&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
@@ -389,7 +389,7 @@ export class Grounds{
    const grade=globalThis.stanfordGrade(x,z,-1000)
    return grade> -100?grade:.105
   }
-  if(x< -328&&z< -240){const a=mallHeight(x,z);if(a!==null)return a}
+  if(x< -260&&z< -100){const a=mallHeight(x,z);if(a!==null)return a}
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
@@ -433,7 +433,7 @@ export class Grounds{
   if(patio!==null)return patio
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
-  if(p.x< -328&&p.z< -240){
+  if(p.x< -260&&p.z< -100){
    const y=mallHeight(p.x,p.z)
    if(y!==null&&y>.162)return y
   }
@@ -461,7 +461,7 @@ export class Grounds{
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
-  if(x< -328&&z< -240){const a=mallHere(x,z);if(a)return a}
+  if(x< -260&&z< -100){const a=mallHere(x,z);if(a)return a}
   if(x>777.76&&x<786.11&&z>73.17&&z<116.141)return 'The Hamilton'
   if(x>710.86&&x<737.38&&z>106.12&&z<133.86)return 'First United Methodist Church'
   if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'

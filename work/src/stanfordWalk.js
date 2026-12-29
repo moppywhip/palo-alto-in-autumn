@@ -2,6 +2,8 @@
 // Arboretum Road, then curves onto the walk on the north rim of the Oval.
 // Shared coordinates in metres, drawn from the OpenStreetMap cycleways.
 // Do not re-route this scenic approach through the traffic lanes.
+import {exits} from './stanfordCenter/avenues.js'
+import {pos} from './stanfordMall/axis.js'
 import {atStanford} from './grounding.js'
 export const inbound=[[-464.204,33.106],
  [-474.618,36.643],
@@ -58,6 +60,37 @@ function gateTrip(end,returning){
  const entry=inbound.slice(0,5)
  return returning?join(link(end,entry[4]),entry.reverse()):join(entry,link(entry[4],end))
 }
+// Each approach starts on the side of the road opposite the shopping
+// district and finishes inside the terrain grid. Both ends must be usable
+// in reverse: walking back to the same door is as important as arriving.
+export const northWalks=Object.fromEntries(Object.entries(exits).map(([k,p])=>[k,p.map(q=>pos(...q))]))
+function townTrip(plan,position,to,scenic,here,entry){
+ const a=here?[to.x,to.z]:[position.x,position.z]
+ if(norm(a,[entry.x,entry.z])<.02)return {line:[a]}
+ return here?plan.build(entry,to,scenic):plan.build(position,entry)
+}
+function enter(plan,position,to,scenic,here,start,end){
+ const town=here?end:start,campus=here?start:end
+ // Leaving University on the shared path stays scenic. From the creek,
+ // the shopping district and the hospital select the nearer crossing.
+ if(town[1]< -179||town[0]< -722){
+  const metric=p=>norm(town,p[0])+norm(campus,p.at(-1))+norm(p[0],p.at(-1))
+  const viaGate=norm(town,inbound[0])+norm(campus,inbound[0])
+  const choices=Object.values(northWalks).filter(p=>metric(p)<viaGate+18)
+  choices.sort((a,b)=>metric(a)-metric(b))
+  for(const p of choices){
+   const [x,z]=p[0],last=p.at(-1)
+   const walk=here?link(campus,last):link(last,campus)
+   if(!walk)continue
+   const streets=townTrip(plan,position,to,scenic,here,{x,z})
+   if(streets)return here?join(walk,join([...p].reverse(),streets.line)):join(streets.line,join(p,walk))
+  }
+ }
+ const shared=gateTrip(campus,here)
+ if(!shared)return null
+ const streets=townTrip(plan,position,to,scenic,here,gate)
+ return streets?(here?join(shared,streets.line):join(streets.line,shared)):null
+}
 export function crossCampus(plan,position,to,scenic,Trail){
  const start=[position.x,position.z],end=[to.x,to.z]
  const here=atStanford(...start),there=atStanford(...end)
@@ -67,13 +100,7 @@ export function crossCampus(plan,position,to,scenic,Trail){
  if(here&&there){
   route=link(start,end)
  }else{
-  const campus=gateTrip(here?start:end,here)
-  if(!campus)return null
-  let town
-  if(norm(here?end:start,inbound[0])<.02)town={line:[inbound[0]]}
-  else town=here?plan.build(gate,to,scenic):plan.build(position,gate)
-  if(!town)return null
-  route=here?join(campus,town.line):join(town.line,campus)
+  route=enter(plan,position,to,scenic,here,start,end)
  }
  return route?new Trail(route.length>1?route:[start,end],to):null
 }

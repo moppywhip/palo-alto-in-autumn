@@ -21,11 +21,13 @@ import {quarry} from './quarry.js'
 import {bistroW} from './bistro.js'
 import {footprintW} from './buildingWPlan.js'
 import {shake} from './shake.js'
+import {fitCenter} from '../stanfordCenter/index.js'
 import {Parcel} from './parcel.js'
 import {trimOldSurvey,inMall} from './trim.js'
 import {local} from './axis.js'
 
 export const plan=new Parcel()
+fitCenter(plan)
 plan.envelope(footprintW)
 shake(plan)
 bistroW(plan)

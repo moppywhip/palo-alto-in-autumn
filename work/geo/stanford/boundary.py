@@ -47,18 +47,58 @@ def fade(value):
     return t*t*(3.-2.*t)
 
 
+# Heights sampled from the bare campus surface at the actual sidewalk
+# boundary, including both bends of Quarry Road and both sides of the
+# Arboretum / Quarry junction. The hospital and mall have different datums.
+quarry_profile=np.array([
+ (-1106,-1050,3.5),(-1085,-839,4.2),(-1065,-644,4.44),
+ (-1060,-619,4.54),(-1056,-594,4.59),(-1051,-569,4.65),
+ (-1047,-544,2.94),(-1042,-519,2.81),(-1037,-494,2.79),
+ (-1027,-479,2.84),(-1016,-463,2.86),(-1005,-448,2.82),
+ (-994,-432,2.80),(-983,-417,2.58),(-979,-399,2.52),
+ (-975,-380,2.72),(-972,-361,2.71),(-968,-343,3.04),
+ (-964,-324,2.71),(-959,-295,3.01),(-955,-266,3.1),
+ (-950,-237,3.25),(-945,-208,3.37),(-940,-180,3.51),(-922,-187,3.09),
+ (-904,-194,3.13),(-886,-202,3.07),(-862,-211,2.94),
+ (-839,-220,2.92),(-815,-229,2.83),(-792,-238,2.87),(-768,-247,2.64),
+ (-742,-251,2.53),(-695,-249,2.04),(-658,-247,1.69),
+ (-620,-245,1.72),(-583,-242,1.36),(-545,-240,.9),
+ (-508,-238,1.13),(-470,-235,.86),(-431,-232,.55),
+ (-393,-229,.06),(-376,-206,-.14)
+])
+
+
+def quarry_offset(x,z):
+    # Use the nearest point *on the survey line*. The level difference
+    # tapers off under the groves over roughly a hundred metres.
+    x,z=np.broadcast_arrays(x,z)
+    idx=np.flatnonzero((x> -1260)&(x< -335)&(z< -88))
+    result=np.zeros(x.shape)
+    if not idx.size:
+        return result
+    u,v=x.flat[idx],z.flat[idx]
+    best=np.full(idx.size,147.**2)
+    height=np.zeros(idx.size)
+    for a,b in zip(quarry_profile,quarry_profile[1:]):
+        X,Z,Y=a
+        dx,dz,dy=b-a
+        t=np.clip(((u-X)*dx+(v-Z)*dz)/(dx*dx+dz*dz),0,1)
+        r=(u-X-t*dx)**2+(v-Z-t*dz)**2
+        keep=r<best
+        height[keep]=Y+dy*t[keep]
+        best[keep]=r[keep]
+    result.flat[idx]=(.105-height)*(1.-fade((np.sqrt(best)-7.)/137.))
+    return result
+
+
 def offset(x,z):
     x=np.asarray(x)
     z=np.asarray(z)
     verge=-410.-.157*z-x
     road=np.interp(z,*datum_line.T)
     rise=(.105-road)*(1.-fade((verge-16)/113))*fade((z+250.)/52)*(1.-fade((z-1614)/210.))
-    # Quarry extends between the main corner and the medical campus.
-    # Bring the south side of the crosswalks to the same height as the mall.
-    north=np.interp(x,[-996,-920,-751,-683,-650,-580,-409,-381],
-                    [-.47,-.02,.49,.48,.62,.86,.33,.02])
-    quarry=(.105-north)*fade((x+1098)/168)*fade((-z-124)/110)
-    rise+=quarry*(1.-fade((-z-390.)/190.))
+    north=fade((-z-17.)/143.)
+    rise=rise*(1.-north)+north*quarry_offset(x,z)
     # Keep the center of Palm Drive level through the two masonry portals.
     lane=z-46.817+.423*(x+470.195)
     palm=(.119-.091)*fade((x+610)/74.)
@@ -136,7 +176,7 @@ def pieces(geometry):
 def cut(v,ix,name):
     """Retain inside faces. Split crossings with original interpolated UVs."""
     x,y,z=v['p'].T
-    probe=(x> -1160)&(z>-1150)&(z<2900)
+    probe=(x> -1260)&(z>-1150)&(z<2900)
     if not probe.any():
         return v,ix
     y[probe]+=offset(x[probe],z[probe])

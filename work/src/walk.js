@@ -8,7 +8,8 @@ import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
-import {connected} from './campusBoundary.js'
+import {plan as center} from './stanfordMall/index.js'
+import {connected,campusOutline} from './campusBoundary.js'
 import {crossCampus} from './stanfordWalk.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
 import {deckExit} from './parkletPlan.js'
@@ -110,6 +111,11 @@ export class Paths{
     else scan(map,[path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
    }
   }
+  // The public crossings and raised walks now supersede the former
+  // parking survey. Keep the urban planner out of the separate terrain grid.
+  for(let q of center.plane)scan(map,[q.p],q.weight||weights[q.skin]||10)
+  for(let p of center.crossings||[])scan(map,[p],10)
+  if(connected)scan(map,[campusOutline],0)
   for(let foot of g.footprints)scan(map,[foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
   for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)

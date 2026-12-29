@@ -5,6 +5,9 @@ import {liftMesh} from './graduateCab.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
 import {circleY} from './stationCircle.js'
 import {embarcaderoLights} from './losTrancosPlan.js'
+import {shopCircuit,loopStops} from './stanfordCenter/drive.js'
+import {pos as districtPoint} from './stanfordMall/axis.js'
+import {trafficStops,lightAxis} from './stanfordCenter/avenues.js'
 import {palmLateral,driveAxis} from './palmDrive.js'
 import {medianDrift} from './almaBridge.js'
 import {player,playerModels} from './player.js'
@@ -265,8 +268,8 @@ function hillRoad(data,end){
  const across=data.r.find(r=>r[0]==='Sand Hill Road'&&r[6][0]> -324)[6]
  const pts=p=>Array.from({length:p.length/2},(_,i)=>p.slice(i*2,i*2+2))
  return roadCurve('Alma Street',roundBends([
-  ...pts(across).reverse().slice(0,-1),[-326.96,-686.753],[-316.32,-688.28],
-  [-307.75,-694.35],[-301.94,-699.55],...pts(drive).slice(1,-1),...path.spans.map(k=>[k.x,k.z]),path.pos(path.len,0)
+  ...pts(across).reverse().slice(0,-1),districtPoint(137.2,-210.07),
+  districtPoint(155.18,-228.659),districtPoint(162.3,-228.09),...pts(drive).slice(2,-1),...path.spans.map(k=>[k.x,k.z]),path.pos(path.len,0)
  ]))
 }
 function trafficLanes(world){
@@ -275,12 +278,13 @@ function trafficLanes(world){
  const state=new Map()
  function avenue(name,start,end,hw,traffic,pace,along=false,other=null){
   const rail=!!nav.stream&&name==='Alma Street'
-  let street=rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
+  const loop=name==='Stanford Shopping Center'
+  let street=loop?roadCurve(name,shopCircuit()):rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
   const uni=name==='University Avenue'
   if(uni&&data.bikeway)street=roadCurve(name,[...driveAxis.filter(p=>p[0]< -413),...street.spans.map(p=>[p.x,p.z]),street.pos(street.len,0)])
   const len=street.len
-  const stops=[]
-  for(let jun of data.i){
+  const stops=loop?loopStops(street):[]
+  if(!loop)for(let jun of data.i){
    const [ax,az,arms,signal,signs]=jun
    let [t,,dist]=street.project(ax,az)
    if(dist>3.6||t<6||t>len-6)continue
@@ -301,23 +305,32 @@ function trafficLanes(world){
    }
    stops.push({t,d:cross[2]+6.4,signal,signs:b,margins,gates:state.get(jun)})
   }
+  for(const gate of trafficStops){
+   const [first,second,x,z,rx,rz]=gate
+   if(first!==name&&second!==name&&!(rail&&first==='Sand Hill Road'))continue
+   const [t,,dist]=street.project(x,z)
+   if(dist>(rail?11.8:5))continue
+   if(!state.has(gate))state.set(gate,{clear:-1e5,heading:-1})
+   stops.push({t,axis:rail||lightAxis(name),d:(first===name||rail?rx:rz)+3.56,signal:true,signs:[],margins:{},gates:state.get(gate)})
+  }
   if(name==='Embarcadero Road')for(let [x,z,L,R]of embarcaderoLights){
    stops.push({t:street.project(x,z)[0],d:9,signal:true,signs:[],margins:{1:L+3.202,[-1]:R+3.202},gates:{clear:0}})
   }
   if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,15.909,14.518]]){
    stops.push({t:street.project(x,z)[0],d:11,signal:true,signs:[],margins:{1:L,[-1]:R},gates:{clear:0}})
   }
-  for(let d of [-1,1]){
+  for(let d of loop?[1]:[-1,1]){
    let vehicles=[]
    for(let j=0;j<traffic;j++){
     let i=pickCar(r)
     vehicles.push({at:(j+r.b(.16,.87))*len/traffic,model:i,color:choice(r,i),v:pace*.64,pace:r.b(.788,1.036)*pace})
    }
-   const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
+   const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail||loop,loop,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    lane.center=t=>{
     let off=d*hw
     if(name==='Alma Street'){
      const a=street.from(t)
+     if(rail&&a.z< -485)off+=d*1.233*smooth(-313,-375,a.x+(t-a.lo)*a.u)
      if(abs(a.z)<102)off+=d*medianDrift(a.z+(t-a.lo)*a.v,d)
     }
     if(uni){
@@ -354,6 +367,7 @@ function trafficLanes(world){
  avenue('Middlefield Road',-1050,1830,1.817,18,12.23)
  avenue('Alma Street',-610,1860,1.836,24,14.67)
  avenue('El Camino Real',-1070,1810,5.348,28,15.029)
+ if(nav.stream)avenue('Stanford Shopping Center',0,0,0,26,10.971)
  return lines
 }
 export class StreetLife{
@@ -405,7 +419,8 @@ export class StreetLife{
      const {t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
      if(delta<-.32||delta>47)continue
      if(signal){
-      if(green===0||green===1&&delta>car.v*1.058)space=min(space,delta)
+      const light=stop.axis===undefined?green:signalPhase(time,stop.axis)
+      if(light===0||light===1&&delta>car.v*1.058)space=min(space,delta)
      }else if(signs.includes(side)){
       if(delta<.12&&car.v<.23){
        if(car.junction!==stop){car.junction=stop;car.pause=time+.564}
@@ -432,7 +447,7 @@ export class StreetLife{
      }
     }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
-    if(lane.turning&&street.from(pos).z< -507){
+    if(lane.turning&&(lane.loop||street.from(pos).z< -507)){
      const a=street.from(pos),b=street.from(pos+side*9.5)
      const curvature=abs(a.u*b.v-b.u*a.v)/9.5
      target=min(target,Math.sqrt(2.36/max(.002,curvature)))
