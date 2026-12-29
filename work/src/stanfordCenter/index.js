@@ -9,6 +9,8 @@ import {hermesShop} from './hermes.js'
 import {shreveShop} from './shreve.js'
 import {buildingN} from './nShell.js'
 import {cartierShop} from './cartier.js'
+import {mensTailoring,knitwear} from './tailors.js'
+import {crystal} from './diamonds.js'
 import {modular,bedding} from './linens.js'
 import {paneraiShop} from './nautical.js'
 import {blueBox} from './blueBox.js'
@@ -35,6 +37,9 @@ export function fitCenter(plan){
  paneraiShop(plan)
  modular(plan)
  bedding(plan)
+ crystal(plan)
+ mensTailoring(plan)
+ knitwear(plan)
  buildingN(plan)
  cartierShop(plan)
  chanelShop(plan)

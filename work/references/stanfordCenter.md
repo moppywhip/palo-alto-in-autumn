@@ -80,3 +80,13 @@ The [contractor’s gallery](https://www.jrmcm.com/project/panerai/) shows the p
 ### Home shops on Azmoor Place and Garden Walk
 
 [Simon](https://www.simon.com/mall/stanford-shopping-center/stores/lovesac) places [Lovesac](https://stores.lovesac.com/ca/palo-alta/145-stanford-shopping-center) between Panerai and Williams Sonoma. The deep foam chairs, modular seat bases, removable covers and fabric samples were drawn from the product photos. The seat backs, cushions, throw pillows and piping use separate curved surfaces. [Frette](https://www.simon.com/mall/stanford-shopping-center/stores/frette) faces Garden Walk. [Frette’s store guide](https://www.frette.com/en-us/stores) and [Rofer Construction’s photographs](https://www.roferconstruction.com/projects/frette) informed the glazing, illuminated lintel, tall stacks of linen and the treatment of the beds. The two shop outlines follow plan 145 and 159. Interior display positions, door widths and stockroom partitions are estimates.
+
+### Across from Macy’s
+
+[CH Premier’s Stanford photograph](https://chpremier.com/pages/ch-premier-stanford-shopping-center) provides the view from outside unit 155. It shows paired oval counters below suspended crystal, brass-edged cases with geometric fans, Longines on the left, TAG Heuer and Hublot on the right, and the watch panels at the far end. The visible arrangement is the basis for the showroom. The exact curvatures, distances and the other display positions are estimates.
+
+[Zegna](https://www.zegna.com/sg-en/store-locator/store-detail/united-states/palo-alto/180-el-camino-real-ste-157a.422/) is on the west side of that door. [Peserico](https://us.peserico.com/pages/store-locator) is to the east. The lease outlines and the higher projection over the two centre bays use the plan and laser survey. The entrance and interiors are interpretations of the brands’ retail work, including [Ginza](https://prtimes.jp/main/html/rd/p/000000005.000091331.html), [Manhattan](https://mr-mag.com/ermenegildo-zegna-opens-new-manhattan-flagship/) and [Peserico’s Madison Avenue photographs](https://eu.peserico.com/blogs/notizie/peserico-opens-on-madison-avenue). The small gap next to Tiffany is drawn as a service entrance. Its door hardware and setback are inferred.
+
+### The two canopies beside Macy’s
+
+USGS laser returns distinguish **five** raised lights over Pavilion 3 and a single row of **three** smaller ones over Pavilion 4. The roofs, including the clipped corner and raised rim on the east canopy, follow those returns. Garden Walk continues below them. The blackened steel, underside bracing, pendants and clusters of supports are estimates informed by photographs of the adjacent storefronts.

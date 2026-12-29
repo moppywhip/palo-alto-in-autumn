@@ -1,7 +1,7 @@
 // Building K. The two produce-side arcades and the three arches on the
 // lawn are thin, projecting shells. Their shape is also visible underneath.
 import {pi,cos,sin,hypot,ceil,min,max,sqrt,abs,rng,tint,M} from '../palette.js'
-import {site,point,local,range} from '../stanfordMall/axis.js'
+import {site,point,local,range,footprint} from '../stanfordMall/axis.js'
 import {pic,sign,textFit} from '../atlas.js'
 import {glass,glazing} from '../display.js'
 import {ivy} from '../eastBank.js'
@@ -330,46 +330,81 @@ function glassRow(plan,q,a,b,n,seed=0){
   block(plan,p.sub(0,-.853),w,1.739)
  }
 }
-// Two canopies terminate Clarion and the parallel walk. Each has its
-// own skylight pattern. The eastern truss carries four sails over the
-// open court. Baffle depth is retained at a distance.
-function canopy(q,[w,d,sails],l){
- const beam=0x775345,roof=0xe2d6be,lo=8.717
- const U=w*.5,V=d*.5
- const n=sails?4:3,m=sails?5:3
- for(let i=0;i<=n;i++){
-  const x=w*i/n-U
-  q.box(x,lo,0,.284,.561,d+.273,beam,M.METAL)
-  if(l)q.box(x,lo-.321,0,.377,.094,d+.254,0x593d32,M.METAL)
+// Independent roof outlines from 3DEP. One corner is cut off along
+// Tiffany's angled wall. Treat the skylights as holes all the way
+// through the soffit so the sky, reflections and sun agree.
+function canopy(q,east,l){
+ const beam=0x745542,lo=east?8.834:8.623,hi=lo+.361
+ const outline=east?[[-11.92,-3.661],[-1.366,-14.123],[11.894,-14.123],[11.894,14.319],[-11.92,14.319]]:range(-11.125,-7.377,11.206,7.362)
+ const lights=east?[[3.919,-7.424],[-3.914,.552],[3.919,.552],[-3.914,8.392],[3.919,8.392]]:[[-5.822,.426],[0,.426],[5.822,.426]]
+ const a=east?3.017:2.132,d=east?3.093:2.173,h=east?2.347:1.04
+ const apertures=lights.map(([x,z])=>range(x-a,z-d,x+a,z+d))
+ const b=q.b,rings=[outline,...apertures].map(t=>footprint(q,t))
+ b.poly(rings,q.y+hi,0xd6d0be,M.STUCCO)
+ const I=b.ii,V=b.vi
+ b.poly(rings,q.y+lo,0xe6daca,M.STUCCO)
+ for(let i=4*V;i<4*b.vi;i+=4)b.n[i+1]=-126
+ for(let i=I;i<b.ii;i+=3){const v=b.i[i];b.i[i]=b.i[i+2];b.i[i+2]=v}
+ const truss=(p,Q,y,c=beam,w=.244,t=.422)=>{
+  const [x,z]=p,[X,Z]=Q,s=hypot(X-x,Z-z)
+  const f=q.sub((x+X)*.5,(z+Z)*.5,Math.atan2(Z-z,X-x))
+  f.box(0,y,0,s+.144,t,w,c,M.METAL)
+  if(l)f.box(0,y-.5*t,0,s+.146,.062,w+.089,sill,M.METAL)
  }
- for(let i=0;i<=m;i++)q.box(0,lo-.012,d*i/m-V,w+.234,.441,.227,beam,M.METAL)
- for(let s of [-1,1]){
-  q.box(s*U,lo+.325,0,.212,.633,d+.187,cream,M.STUCCO)
-  q.box(0,lo+.325,s*V,w+.204,.633,.225,cream,M.STUCCO)
+ for(let j=0;j<outline.length;j++){
+  const p=outline[j],t=outline[(j+1)%outline.length]
+  truss(p,t,lo+.117,cream,.289,.703)
+  truss(p,t,lo-.321,beam,.23,.205)
  }
- const X=w/n,Z=d/m
- for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-  const p=q.sub(X*(i+.5)-U,Z*(j+.5)-V,0,lo+.248)
-  if(!sails&&(i===0||j===0)||sails&&((i+j)%4===0)){
-   p.box(0,.122,0,X-.018,.234,Z-.011,roof,M.STUCCO)
-   if(l)for(let k=-1;k<=1;k++)p.box(X*k/3,.019,0,.03,.04,Z-.078,sand,M.METAL)
-   continue
+ if(east){
+  // The raised rim on the older five-lantern structure.
+  const ring=[[-9.571,-2.59],[-.655,-11.434],[9.351,-11.434],[9.351,12.456],[-9.571,12.456]]
+  for(let i=0;i<ring.length;i++){
+   const u=ring[i],v=ring[(i+1)%ring.length]
+   truss(u,v,hi+.879,0xe6decb,.241,1.821)
+   truss(u,v,hi+1.81,steel,.353,.096)
   }
-  const a=X*.487,b=Z*.487,h=sails?1.902:1.028
-  const c=p.p(0,h,0),v=[[-a,-b],[a,-b],[a,b],[-a,b]]
-  for(let k=0;k<4;k++){
-   const A=v[k],B=v[(k+1)%4]
-   const e=p.p(A[0],.072,A[1]),f=p.p(B[0],.072,B[1])
-   p.b.tri(e,c,f,0xa6b7b9,M.GLASS)
-   p.b.tri(f,c,e,0xa6b7b9,M.GLASS)
-   p.pipe([A[0],.071,A[1]],[0,h,0],.047,cream,M.METAL)
-   if(l)p.pipe([A[0],.073,A[1]],[B[0],.073,B[1]],.083,sand,M.METAL)
+  for(let x of [-9.848,0,9.902])truss([x,x<0?-5.714:-14.058],[x,14.201],lo-.15)
+  for(let z of [-3.457,4.495,12.416])truss([-11.89,z],[11.88,z],lo-.13)
+ }else{
+  for(let x of [-10.178,-2.933,2.933,10.156])truss([x,-7.277],[x,7.317],lo-.211)
+  for(let z of [-6.517,-2.407,3.391,6.396])truss([-11.08,z],[11.11,z],lo-.164)
+ }
+ for(let [x,z]of lights){
+  const t=q.sub(x,z,0,hi)
+  const v=[[-a,-d],[a,-d],[a,d],[-a,d]]
+  const top=t.p(0,h,0)
+  for(let j=0;j<4;j++){
+   const A=v[j],B=v[(j+1)%4]
+   const e=t.p(A[0],.073,A[1]),f=t.p(B[0],.073,B[1])
+   b.tri(e,top,f,0xa4c3cf,M.GLASS)
+   b.tri(f,top,e,0xa4c3cf,M.GLASS)
+   t.pipe([A[0],.063,A[1]],[0,h,0],.068,cream,M.METAL)
+   if(l)for(let k of [1/3,2/3]){
+    t.pipe([A[0]+(B[0]-A[0])*k,.079,A[1]+(B[1]-A[1])*k],[0,h,0],.025,sand,M.METAL)
+   }
+   truss([x+A[0],z+A[1]],[x+B[0],z+B[1]],lo+.011,cream,.199,.872)
   }
-  if(l&&j%2===0){
-   p.pole(0,0,-1.317,1.436,.028,sill,M.METAL)
-   p.pole(0,0,-1.418,.147,.254,sill,M.METAL,.091,9)
-   p.pole(0,0,-1.477,.063,.202,0xfff0bd,M.GLOW,.221,9)
+  if(l){
+   t.pole(0,0,-1.844,h+1.846,.032,sill,M.METAL)
+   t.pole(0,0,-1.997,.16,.268,sill,M.METAL,.098,13)
+   t.pole(0,0,-2.066,.071,.226,0xfff0bd,M.GLOW,.25,13)
   }
+ }
+}
+function columns(plan,p){
+ for(const [x,z]of [[-10.151,-6.551],[10.164,-6.547],[-10.152,6.434],[10.165,6.431]]){
+  const g=p.sub(x,z,0,.146)
+  block(plan,g,.684,.684)
+  install(plan,g,(f,_,l)=>{
+   for(let a of [-.17,.17])for(let b of [-.17,.17]){
+    f.pole(a,b,0,8.225,.138,0xbdbbae,M.METAL,.146,l?13:7)
+    f.pole(a,b,0,.199,.149,steel,M.METAL,.159,9)
+    f.pole(a,b,7.421,.784,.172,cream,M.METAL,.17,9)
+   }
+   f.box(0,8.162,0,.866,.306,.914,sill,M.METAL)
+   if(l)for(let y of [1.107,6.885])f.box(0,y,0,.649,.082,.647,steel,M.METAL)
+  },null,1.583)
  }
 }
 function north(plan){
@@ -409,8 +444,10 @@ function north(plan){
   ivy(f.sub(-3.445,0),l,6.891,4.089+xPhase(j),x=>.875+.356*sin(x),j)
  },null,3.524)
  function xPhase(j){return cos(j*1.256)*1.13}
- install(plan,site(null).sub(-188.87,10.04,-.00928),canopy,[23.352,29.232,true],19.172)
- install(plan,site(null).sub(-255.081,18.096,-.00928),canopy,[20.257,14.809,false],13.515)
+ const west=site(null).sub(-254.752,18.468,-.00928)
+ install(plan,site(null).sub(-188.81,10.041,-.00928),canopy,true,19.482)
+ install(plan,west,canopy,false,13.872)
+ columns(plan,west)
 }
 function east(plan){
  const q=macysWall(null,3)
