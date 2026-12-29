@@ -611,15 +611,24 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(ambience&&ambience.length==960000&&ambience.processingFormat.sampleRate==32000&&
   ambience.processingFormat.channelCount==2,"Stereo dining room loop");
  auto dine=[&](int venue,int id,NSString* label){
-  tap(46);advance(1);tap(venue==1?12:6);advance(1);
+  tap(46);advance(1);tap(shortcuts[id-10].code);advance(1);
   require(g.page==P::map&&g.destination==id,"Dining room map key");
   tap(49);advance(8);
   require(c.subject==id&&!c.seated,"Arrive at the restaurant");
   [self capture:[label stringByAppendingString:@"Door"]];
+  if(venue==3){
+   // Pass the window lounge, then turn through the curtain between
+   // the bar and the dining room. Use the same keys as a normal visit.
+   key(13);for(int i=0;i<240&&c.p.x<185.49;i++)advance(1);key(13,false);
+   require(c.p.x>=185.49,"Walk through BarZola's front door");
+   key(0);for(int i=0;i<260&&c.p.z>117.91;i++)advance(1);key(0,false);
+   require(c.p.z<117.94,"Cross into Zola's dining room");
+  }
   key(13);
   for(int i=0;i<244&&!c.restaurant;i++)advance(1);
   key(13,false);advance(8);
   require(c.restaurant==venue&&!c.seated,"Seat prompt in the restaurant aisle");
+  if(venue==3)require([c.tableLocation isEqual:@"in the dining room"],"Bryant dining room prompt");
   auto aisle=c.p;
   [self capture:[label stringByAppendingString:@"Aisle"]];
   if(venue==1)tap(12);else press(A::seat);
@@ -729,6 +738,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  atUnion(136.215,-9.641,-1.571,@"FoldingDoors",@"by the doors",136.215,-10.388,2);
  atUnion(135.09,-8.228,1.571,@"Parklet",@"in the parklet",135.279,-6.526,1);
  dine(2,30,@"Seed");
+ dine(3,31,@"Zola");
  g.go(shop);advance(2);tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
  require(!g.directory,"Return to landmarks");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
@@ -817,7 +827,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Local Union 271, Wildseed, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Local Union 271, Wildseed, Zola, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

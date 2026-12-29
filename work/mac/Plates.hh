@@ -4,9 +4,14 @@ struct PlateName {
  NSString *name,*first,*second;
 };
 static NSString *diningRoom(int venue){
+ if(venue==3)return @"Zola + BarZola";
  return venue==1?@"Local Union 271":@"Wildseed";
 }
 static PlateName mealName(int venue,int item){
+ if(venue==3){
+  if(item==1)return {@"French Onion Soup",@"Mushroom broth, slow-cooked onions,",@"croutons and gratinéed Gruyère."};
+  return {@"Hanger Steak Frites",@"Creekstone hanger steak with chimichurri",@"and house-cut French fries."};
+ }
  if(venue==1){
   if(item==1)return {@"Duck Fat 271 Burger",@"Beef, Gruyère, caramelized onions, arugula",@"and garlic aioli on brioche, with LU potatoes."};
   return {@"Berry French Toast",@"Griddled brioche with strawberries, blueberries,",@"powdered sugar and maple syrup."};

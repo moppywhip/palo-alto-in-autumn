@@ -17,7 +17,7 @@ for(let i=0;i<body.vi;i++){
  arms.push({u:body.v[k],v:body.v[k+1],w:body.v[k+2],k:m*12,h:(w|0)*12,weight:w%1,hand:m===8||m===14,left:m<10})
 }
 const spread=new Map()
-for(let i=150;i<=155;i++){
+for(let i=150;i<=158;i++){
  const b=mealMesh(i,2),v=b.v
  let far=0,near=0
  for(let j=0;j<5*b.vi;j+=5){
@@ -28,7 +28,7 @@ for(let i=150;i<=155;i++){
 }
 // From the centre of each setting to the near edge, along the player's
 // forward axis. The circular table in the lounge needs the full arc.
-const lips={'271-window':.21,'271-curb':.194,'271-bar':.243,shibori:.2215,poppies:.2155,oak:.2305,sun:.2345}
+const lips={'585-bar':.2125,'585-dining':.2125,'271-window':.21,'271-curb':.194,'271-bar':.243,shibori:.2215,poppies:.2155,oak:.2305,sun:.2345}
 let frames=0,visits=0,lowest=1,highest=0,linen=1,rim=1,sleeve=1
 for(const q of diningSeats){
  const {table,raise,side,base}=q,{plate,id}=table
@@ -36,7 +36,7 @@ for(const q of diningSeats){
  const height=plate.y-base
  const dir=plate.a-q.center
  assert(Math.sin(dir)>.9999999)
- const setting=spread.get(153+q.venue)
+ const setting=spread.get(155+q.venue)
  const plateRadius=max(spread.get(148+2*q.venue).far,spread.get(149+2*q.venue).far)
  const edge=lips[id]??.216
  const place={foot:table.foot||0,rail:table.rail||0,raise,side,table,base,distance:reach}

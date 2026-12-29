@@ -191,7 +191,29 @@ inline void tableSurface(float2 uv,int m,thread float3& pigment,thread float3& n
  float r=(hash(floor(p*2.4f))-.5f)*crisp;
  float fill=.6f*a+.4f*s;
  float strength=.032f;
- if(m==130||m==131||m==135||m==138){
+ if(m==174){
+  // Blistered Gruyère. The broad brown areas follow the high spots
+  // over the croutons. Small collapsed bubbles have darker edges.
+  float patches=.57f*a+.33f*s+.1f*noise(q*.45f)+.12f*v;
+  float bead=length(fract((q+bend*2.37f)/3.791f)-.5f);
+  float burst=(1.f-smoothstep(.015f,.126f,abs(bead-.272f)))*small;
+  float toasted=smoothstep(.532f,.737f,patches+.115f*burst);
+  float blister=smoothstep(.732f,.84f,patches+.136f*burst);
+  pigment=mix(pigment*float3(1.08f,1.113f,1.271f),float3(.393f,.142f,.028f),toasted);
+  pigment=mix(pigment,float3(.052f,.015f,.007f),blister);
+  pigment*=1.f+.134f*v+.186f*(s-.5f)+.059f*r;
+  strength=.242f;
+ }else if(m==175){
+  // Short fibres across the pink cut. Only the cut face sees
+  // marbling. The seared outside has its own much rougher response.
+  float2 t=float2(p.x-.327f*p.y,p.y+.327f*p.x);
+  float fibers=noise(t*float2(1.14f,.33f))-.5f;
+  float seam=smoothstep(.622f,.83f,.64f*noise(t*float2(.21f,.082f))+.39f*a+fibers*.171f);
+  float juicy=smoothstep(.091f,.235f,pigment.r);
+  pigment*=1.f+(.305f*fibers+.219f*v)*small+.298f*(fill-.5f);
+  pigment=mix(pigment,float3(.837f,.502f,.293f),.326f*seam*juicy);
+  strength=.258f;
+ }else if(m==130||m==131||m==135||m==138){
   bool soft=m==130;
   float c=(a-.51f)*.42f+(s-.5f)*.356f+.447f*v+.215f*r;
   float pores=smoothstep(.152f,.401f,v+.5f*r+.12f*s)*small;

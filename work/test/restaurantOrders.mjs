@@ -1,4 +1,4 @@
-// Cross-check the playable seats against the two dining rooms, real
+// Cross-check the playable seats against the dining rooms, real
 // navigation and each food model. No GPU or local save state required.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -8,6 +8,7 @@ import {Stride,transform} from '../src/pose.js'
 import {places} from '../src/places.js'
 import {diningSeats,serve,mealKeys,nearbyTable,diningGain} from '../src/dining.js'
 import {mealMesh} from '../src/meals.js'
+import {zolaGuests} from '../src/zolaPlan.js'
 import {unionGuests} from '../src/union271.js'
 import {wildGuests} from '../src/wildTables.js'
 import {villagePos} from '../src/villagePlan.js'
@@ -24,6 +25,7 @@ const step=(n=1,forward=0,photo=false)=>{
 const guests=[]
 unionGuests(chair=>guests.push(chair),()=>{})
 wildGuests((f,x,z)=>guests.push(f.sub(x,z)))
+zolaGuests(q=>guests.push(q),()=>{})
 const view=()=>{
  const rows=[]
  serve({count:0,push:(...a)=>rows.push(a)},p.x,p.z,service)
@@ -49,6 +51,9 @@ for(const site of ['local271','wildseed']){
 // levels. Sample a full crossing in 15 mm increments, including both walls.
 for(const [length,route] of [
  [28,d=>[134.43,-4-d]],
+ [21,d=>[180+d,125.093]],
+ [24,d=>[180+d,117.647]],
+ [25,d=>[188.184,112+d]],
  [33,d=>villagePos(163+d,78.128)],
  [36,d=>villagePos(175.966,60+d)]
 ]){
@@ -68,6 +73,7 @@ for(let z=-11.89;z< -8.793;z+=.031)assert(!nearbyTable({x:134.93,z}))
 for(let x=131.31;x<=138.52;x+=.053)assert(!nearbyTable({x,z:-9.054}))
 const byId=new Set()
 const hints={
+ '585-dining':'in the dining room','585-bar':'across from the bar',
  '271-window':'by the doors','271-curb':'in the parklet','271-bar':'at the bar',
  '271-2b':'by the windows','271-6a':'by the chalkboards','271-8a':'by the planters',
  '271-16a':'at a high-top','oak':'on the patio','teal':'in the lounge',
@@ -75,6 +81,7 @@ const hints={
 }
 assert.equal(diningSeats.filter(x=>x.venue===1).length,10)
 assert.equal(diningSeats.filter(x=>x.venue===2).length,5)
+assert.equal(diningSeats.filter(x=>x.venue===3).length,2)
 for(const q of diningSeats){
  const {table,site,venue}=q,{id,plate,approach:[x,z]}=table
  assert(!byId.has(id));byId.add(id)
@@ -119,9 +126,9 @@ for(const q of diningSeats){
   for(let j=0;j<130;j++){
    step()
    const rows=view()
-   const setting=rows.filter(a=>a[0]===153+venue)
+   const setting=rows.filter(a=>a[0]===155+venue)
    assert(setting.some(a=>Math.hypot(a[1]-plate.x,a[2]-plate.y,a[3]-plate.z)<.00005))
-   const ordered=rows.filter(a=>a[0]<=153)
+   const ordered=rows.filter(a=>a[0]<=155)
    assert.equal(ordered.length,1)
    if(ordered.length){
     const [k,X,Y,Z,angle]=ordered[0]
@@ -138,7 +145,7 @@ for(const q of diningSeats){
   assert(Math.abs(cam.a-q.center)<1e-5)
   assert(service.framed(v,cam))
   // Check both sides of the plate and the top of a raised serving tray.
-  const radius=[.156,.151,.145,.16][key-150]
+  const radius=[.156,.151,.145,.16,.15,.156][key-150]
   const top=key===153?.101:.016
   for(const d of [-radius,radius]){
    const pitch=Math.atan2(plate.y+top-cam.y,Math.hypot(dx,dz)+d)
@@ -197,7 +204,8 @@ for(const q of diningSeats){
  assert(!service.bill&&!view().length&&diningGain(p)===0)
 }
 assert.equal([...byId].filter(id=>id.startsWith('271-')).length,10)
-assert.equal(byId.size,15)
+assert.equal(byId.size,17)
+assert.equal(new Set(world.life.catalog).size,world.life.catalog.length)
 let faces=0
 for(const key of mealKeys)for(let l=0;l<=2;l++){
  const b=mealMesh(key,l)

@@ -1,14 +1,16 @@
+import {zolaLimits} from './zolaPlan.js'
+import {streetGlass} from './zolaExterior.js'
+import {restaurant} from './zolaRooms.js'
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
+import {pi,TAU,cos,sin,tint,rng,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
-import {pots,bush,tuft} from './garden.js'
-import {arcade} from './ramona.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {iron,paper,silver,shell,reveal} from './millwork.js'
+import {glazing,tracklights,counter,tablet,displayCase} from './display.js'
+import {chair} from './props.js'
+import {pots} from './garden.js'
+import {gild,panel,walls,menu,pendants} from './laneDetails.js'
 
-import {display,rake,suspended,ribbon} from './laneGlass.js'
+import {display} from './laneGlass.js'
 import {bryantPatio,patioLimits} from './laneDining.js'
 const cream=0xe8e1cf,black=0x272b29,canvas=0x706c62,clay=0xb66849,green=0x30634e,seat=0x80513c
 // Rounded awnings over the Hamilton and Bryant storefronts. The higher
@@ -88,69 +90,6 @@ function parcel(q,l){
   }
  }
 }
-function placeSetting(v,l,x,y,z){
- if(l!==2)return
- v.pole(x,z,y,.014,.128,0xe5d8c5,M.STONE,.118,11)
- v.pole(x,z+.193,y,.016,.049,silver,M.CHROME,.044,8)
- v.pole(x,z+.193,y+.013,.104,.009,silver,M.CHROME,.009,6)
- v.pole(x,z+.193,y+.115,.091,.046,0xbeaa9c,M.GLASS,.057,9)
- v.box(x,y+.02,z,.166,.019,.083,paper,M.FABRIC)
-}
-function bistro(f,l,index){
- let v=display(f,l,0,5.012,3.175,index===1?1.147:0,index===1?1.282:0,index===1?585:0,{trim:black,sill:.264,lower:0x46392e,wall:0x584532,frame:cream,depth:.386,spacing:1.285})
- barrel(f,5.59,index===1,l)
- if(index===1){
-  bottleRack(v,l,-.02,-4.881,4.242,.836,4,0x533426)
-  counter(v.sub(-.569,-2.226),3.612,1.263,.691,0x734d32,0xd3bb85)
-  pendants(v,l,-.411,-2.013,2.118,3.12,2.919,4,0xb17e44)
-  for(let i=0;i<3;i++){
-   let x=-1.735+i*1.132
-   v.pole(x,-1.441,.153,.776,.047,iron,M.METAL)
-   v.pole(x,-1.441,.917,.086,.209,0x754a36,M.FABRIC,.226,9)
-   placeSetting(v,l,x,1.268,-2.072)
-  }
-  menu(v,1.249,1.578,.084,.379,.517,'Zola',l)
- }else{
-  pendants(v,l,0,-1.087,2.201,3.113,2.547,2,gild)
-  for(let s of [-1,1]){
-   let x=1.196*s
-   v.pole(x,-1.414,.16,.68,.044,iron,M.METAL)
-   v.box(x,.884,-1.414,.91,.069,.733,0xac815e,M.PLANK)
-   for(let j of [-1,1]){
-    chair(v.sub(x+j*.707,-1.412,j*pi/2,.164),l,seat)
-    placeSetting(v,l,x+.222*j,.914,-1.457)
-   }
-  }
-  v.box(0,.665,-3.411,4.578,.577,.576,0x5f745a,M.FABRIC)
-  v.box(0,1.153,-3.695,4.578,.471,.178,0x567057,M.FABRIC)
-  if(l)sign(v,0,1.948,.025,1.914,.683,'Zola',0xfcdfae,'Script',440)
- }
-}
-function zolaCorner(w,h,l){
- let q=w.sub(19.954,0),p=h.sub(2.747,0)
- barrel(q,5.431,1,l)
- barrel(p,5.266,1,l)
- // A single room shared by the two elevations.
- let f=h.sub(2.767,-2.867)
- f.box(0,.118,0,5.493,.089,5.733,0x58412f,M.PLANK)
- f.box(0,3.242,0,5.506,.132,5.737,0x736149,M.STUCCO)
- for(let [v,W,dx] of [[q,4.988,-.158],[p,4.922,-1.484]]){
-  let a=reveal(v,0,W,.157,3.188,.261,cream)
-  entry(a,dx,0,1.772,3.171,black,l,v===q?585:0)
-  for(let [x,X] of [[-W/2,dx-.886],[dx+.886,W/2]])if(X-x>.11)glazing(a,(x+X)/2,X-x,.211,3.166,1,black,l,.004,2.421)
-  if(v===p)sign(a,1.001,1.672,.096,2.275,.791,'barZola',0xc2ce90,'Script',430)
-  else sign(a,0,2.773,.09,1.716,.437,'ZOLA',paper,'Fraunces',610,9)
- }
- f.front(0,1.558,-2.778,5.503,3.264,0x694936,M.PLANK)
- f.sub(2.72,0,pi/2).front(0,1.559,0,5.799,3.238,0x854f37,M.PLANK)
- bottleRack(f,l,.73,-2.576,3.538,.874,5)
- counter(f.sub(.823,-1.066),3.354,1.228,.702,0x334e49,0xae8152)
- pendants(f,l,.483,-1.083,2.356,3.172,2.811,4,0xb7905d)
- for(let x of [-.242,.788,1.816]){
-  f.pole(x,-.385,.155,.723,.038,iron,M.METAL)
-  f.pole(x,-.385,.866,.114,.21,0x8b503d,M.FABRIC,.197,11)
- }
-}
 function beauty(f,l){
  let q=display(f,l,0,5.277,3.088,-1.868,1.123,315,{trim:iron,lower:0x49463d,frame:cream,depth:.257,wall:0xe0d6c9,spacing:2.031,sill:.276})
  barrel(f.sub(-.774,0),7.196,0,l,canvas,'BELLA BEAUTY SALON')
@@ -218,9 +157,7 @@ function corner(b,r,l){
  shell(b,[r[0],2,5.522,0,r[4]],l,clay,M.BRICK,['N','W'])
  bays(west,l,22.798,[.122,5.789,11.476,17.172,22.619],[[8.64,5.542],[19.954,5.403]],[[2.946,5.191,.161,3.031],[8.64,5.012,.161,3.175],[14.321,5.012,.161,3.175],[19.954,4.988,.157,3.188]])
  parcel(west.sub(2.946,0),l)
- bistro(west.sub(8.64,0),l,1)
- bistro(west.sub(14.321,0),l,2)
- zolaCorner(west,south,l)
+ streetGlass(b,l,west,south,barrel)
  const trim=0xb66748
  let storefronts=[[2.747,4.922,.157,3.188],[9.344,2.026,.627,2.971],[14.377,2.05,.627,2.971],
   [23.114,5.277,.161,3.088],[28.989,5.29,.161,3.121],[34.607,4.96,.161,3.048]]
@@ -228,9 +165,10 @@ function corner(b,r,l){
  walls(south.sub(0,.062),5.728,20.081,0,3.046,storefronts.slice(1,3),trim,M.BRICK)
  for(let [u,W] of storefronts.slice(1,3)){
   let q=reveal(south,u,W,.628,2.97,.127,clay,M.BRICK)
-  pane(q,0,W,.63,2.972,2,black,50,l,.022,0,.061,0x9a8066)
+  glazing(q,0,W,.63,2.972,2,black,l,.012,2.419,.049,.38)
   barrel(south.sub(u,.041),3.475,0,l,canvas,'','Sans',true)
  }
+ restaurant(b,l)
  beauty(south.sub(23.114,0),l)
  curry(south.sub(28.989,0),l)
  pizza(south.sub(34.607,0),l)
@@ -240,10 +178,9 @@ function corner(b,r,l){
 export const zola={51739:corner}
 export function zolaWalls(g,r){
  if(r[0]!==51739)return false
- g.poly(r[4],.149)
+ zolaLimits(g)
  patioLimits(g,1)
  g.rect(new Frame(null,181.991,131.729),24.53,.745,1.937,.684)
  for(let x of [.338,2.633,4.875])g.disc(181.991+x,132.357,.311)
  return true
 }
-

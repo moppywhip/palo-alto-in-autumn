@@ -38,6 +38,10 @@ inline void fixtureLight(float3 p,float3 n,float3 eye,float ao,int m,
  if(m==142){glossy=.284f;exponent=51.f;}
  if(m==139){glossy=.229f;exponent=37.f;}
  if(m==141){glossy=.121f;exponent=21.f;}
+ if(m==174||m==175){
+  glossy=m==174?.378f:.232f;
+  exponent=m==174?51.f:34.f;
+ }
  if(m>=130&&m<=138){
   glossy=m==130?.349f:m==132?.568f:m==134?.281f:m==133?.139f:m==135?.253f:.038f;
   exponent=m==130?29.f:m==132?62.f:m==134?104.f:26.f;

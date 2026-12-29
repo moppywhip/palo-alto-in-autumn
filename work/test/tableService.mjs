@@ -1,6 +1,7 @@
 // Check skeleton endpoints in world space while walking, leaning in with
 // a plate and withdrawing from each of the accessible chairs.
 import assert from 'node:assert/strict'
+import {Z,chairPositions} from '../src/zolaPlan.js'
 import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
 import {Stride,transform} from '../src/pose.js'
@@ -18,6 +19,8 @@ wildGuests((f,x,z)=>seats.push(f.sub(x,z)))
 const aisle=room(null)
 const chairs=stools.map((x,j)=>counter(null).sub(x,barDepth(j)))
 tables(null,null,p=>chairs.push(p))
+const zolaChairs=[]
+chairPositions(null,q=>zolaChairs.push(q))
 const street=[]
 curbSeats(null,null,(f,i)=>{if(i>=5)street.push(f)})
 windowTables(null,null,f=>street.push(f))
@@ -63,7 +66,7 @@ function underside(b,pizza){
  }
  return {R,height}
 }
-const serving=[0,1,2,3].map(i=>underside(mealMesh(150+i,2),i===3))
+const serving=[0,1,2,3,4,5].map(i=>underside(mealMesh(150+i,2),i===3))
 const limbs=new Map()
 function arm(k,h){
  const key=100*k+h
@@ -106,6 +109,9 @@ for(const q of diningSeats)for(let choice=0;choice<2;choice++){
    // The service path stays on the work side, between two bartenders.
    assert(x>137.328&&x<137.5&&z> -23.037&&z< -21.944,'server left the bar')
    for(const a of staff)assert(hypot(x-a.x,z-a.z)>.485,'bartenders share a mark')
+  }else if(q.venue===3){
+   assert(Z.contains(x,z),'server left the room')
+   for(let chair of zolaChairs)assert(hypot(x-chair.x,z-chair.z)>.48,id+' chair in service path')
   }else if(q.venue===1){
    assert(abs(x-aisle.x)<.12,id+' server left the central aisle')
    for(const a of chairs)assert(hypot(x-a.x,z-a.z)>.78,id+' chair or stool in service path')

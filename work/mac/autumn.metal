@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167;}
+inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -882,6 +882,31 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.939f+aging+(grain+wear*.094f-.091f*wetting)*detail;
   float fade=.048f*detail;
   n=normalize(n+fade*float3(grain+chips-.54f,0,wear*1.73f));
+ }else if(m==173){
+  // End-grain meets the next five-inch run at a right angle. Index
+  // both the seams and the grain by the starting cell of each board.
+  float2 q=float2(p.x+p.z,p.z-p.x)*(.70710678f/.127f);
+  float fp=max(length(dfdx(q)),length(dfdy(q)));
+  float2 cell=floor(q);
+  float s=cell.x+cell.y;
+  float j=s-floor(s*.1f)*10.f;
+  bool vertical=j>=5.f;
+  float2 start=vertical?cell-float2(0,j-5.f):cell-float2(j,0);
+  float2 local=vertical?(q-start).yx:q-start;
+  float2 edge=min(local,float2(5,1)-local);
+  float distanceToEdge=min(edge.x,edge.y);
+  float fleck=hash(start+float2(277.5f,134.8f));
+  float bend=noise(local*float2(.754f,2)+fleck*45.f);
+  float curl=local.y+.139f*bend+.065f*sin(1.594f*local.x+fleck*5.848f);
+  float grain=noise(float2(local.x*.803f,curl*24.f)+fleck*55.f);
+  float pore=noise(float2(local.x*3.83f,curl*67.f)+fleck*91.f);
+  float seal=(1.f-smoothstep(.0063f,.012f+fp*.668f,distanceToEdge))*(1.f-smoothstep(.011f,.178f,fp));
+  float close=1.f-smoothstep(.009f,.221f,fp);
+  float tint=.957f+.231f*(fleck-.5f)+(vertical?.026f:-.026f)+bend*.077f;
+  tint+=close*(.161f*grain+.092f*pore-.131f);
+  base*=mix(1.f,tint-.28f*seal,1.f-smoothstep(.246f,.778f,fp));
+  float tilt=.084f*seal*(edge.x<edge.y?sign(local.x-2.5f):sign(local.y-.5f))+.026f*close*(pore-.5f);
+  n=normalize(n+float3(tilt,0,(vertical?1.f:-1.f)*tilt));
  }else if(m==171||m==172){
   base=live541(i.uv,f.eyeTime.w,m==171);
  }else if(m==170){
@@ -1365,7 +1390,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   n=normalize(n+float3(ripple.x,0,ripple.y));
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
- if(m>=130&&m<=138)tableSurface(i.uv,m,base,n);
+ if(((m>=130&&m<=138)||m==174||m==175))tableSurface(i.uv,m,base,n);
  if(m==139)walnutSurface(p,base,n,max(.00002f,length(fwidth(p.xz))));
  if(m==142&&abs(n.y)<.17f)subwayTile(p,base,n);
  if(m==140&&abs(n.y)<.15f)paintedBrick(p,base,n);
@@ -1867,7 +1892,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float peak=max(ambient.r,max(ambient.g,ambient.b));
   ambient/=1.f+.441f*max(0.f,peak-.582f);
  }
- if(m>=130&&m<=138){
+ if(((m>=130&&m<=138)||m==174||m==175)){
   // Broad window fill and a grazing rim on the glazed bun and fruit.
   float3 card=normalize(float3(-.491f,.838f,.533f));
   float skew=.5f+.5f*dot(n,card);
@@ -1875,7 +1900,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float3 lamp=float3(1.05f,.983f,.887f);
   ambient+=lamp*ao*(.084f+.291f*skew+.17f*rim);
   float spot=pow(saturate(dot(n,normalize(eye+card))),m==132?57.f:27.f);
-  localReflection+=lamp*(m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
+  localReflection+=lamp*(m==174?.149f:m==175?.094f:m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
   localReflection*=.35f+.65f*caustic;
  }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
@@ -2138,6 +2163,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==166||m==167)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;
+ if(m==173)return mix(rgb,reflection,.027f+.084f*fresnel)+sun*.057f;
  if(m==163||m==164)return mix(rgb,reflection,.031f+.092f*fresnel)+sun*.077f;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
  if(m==162){
@@ -2216,7 +2242,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    contactTerm*=relief.y;
    shadow=min(shadow,relief.x);
   }
-  if(m>=130&&m<=138&&d2<1.423f&&f.film.w>1.5f)
+  if(((m>=130&&m<=138)||m==174||m==175)&&d2<1.423f&&f.film.w>1.5f)
    contactTerm*=.179f+.821f*contactTerm;
   float3 carLight=0;
   if(p.y<.68f&&n.y>.75f&&d2<28.f&&(m<50||m==79||m==92||m==93||m==94||m==95||m==96||m==97)){

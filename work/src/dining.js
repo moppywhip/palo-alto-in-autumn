@@ -1,6 +1,7 @@
 // Table coordinates belong to the room builders. A guest's standing
 // position remains free in the aisle while the seated camera leans in.
 import {awayAt,setDown as readyAt,handoff,bringOrder,aisle} from './tableService.js'
+import {zolaTables,Z} from './zolaPlan.js'
 import {unionTables,counterSeat} from './unionTables.js'
 import {outsideSeats} from './unionOutside.js'
 import {wildTables} from './wildTables.js'
@@ -9,6 +10,8 @@ import {atan2,sin,cos,pi,smooth,mix,hypot,abs,min,clamp} from './palette.js'
 // The street and indoor prompts name the actual table being offered.
 // In particular there is room to walk between the two outdoor prompts.
 function location(t){
+ if(t.id==='585-bar')return 'across from the bar'
+ if(t.id==='585-dining')return 'in the dining room'
  if(t.bar)return 'at the bar'
  if(t.id==='271-window')return 'by the doors'
  if(t.id==='271-curb')return 'in the parklet'
@@ -26,7 +29,8 @@ const seats=(list,venue,landmark)=>list.map(t=>{
  const side=(t.approach[1]-z)*u-(t.approach[0]-x)*v<0?1:-1
  return {site:landmark,venue,table:t,location:location(t),x,y,z,u,v,base,center,side,raise}
 })
-export const diningSeats=seats([...unionTables(null),counterSeat(null),...outsideSeats()],1,'local271').concat(seats(wildTables(null),2,'wildseed'))
+export const diningSeats=seats([...unionTables(null),counterSeat(null),...outsideSeats()],1,'local271')
+ .concat(seats(wildTables(null),2,'wildseed'),seats(zolaTables(null),3,'zola'))
 export function nearbyTable(p){
  if(p.cut||p.terrace||p.lift||p.below)return null
  let found=null,best=1.18**2
@@ -49,8 +53,8 @@ export function nearbyTable(p){
 }
 // The plate is an independent actor. Keeping the ticket on the table
 // after standing also lets the player take a picture from the aisle.
-export const mealKeys=[150,151,152,153,154,155]
-const heights=[.032,.023,.029,.125]
+export const mealKeys=[150,151,152,153,154,155,156,157,158]
+const heights=[.032,.023,.029,.125,.065,.031]
 function target(v,item){
  const {x,y,z}=v.table.plate
  const d=hypot(x-v.x,z-v.z)
@@ -68,6 +72,11 @@ function terraceGain(x,z){
 }
 export function diningGain(p){
  const {x,z}=p
+ if(x>181.63&&x<198.77&&z>114.85&&z<131.64){
+  const d=x-Z.x,u=z-Z.z
+  const back=u< -2.864?12.947:u<2.864?15.611:16.608
+  return smooth(-.36,1.616,d)*smooth(back,back-1.13,d)*smooth(8.379,7.39,abs(u))
+ }
  if(x>128.94&&x<140.88&&z> -31.065&&z< -3.937){
   const doors=smooth(-8.1,-13.134,z)*smooth(-31.065,-29.653,z)
   return Math.max(doors*smooth(3.97,3.126,abs(x-134.93)),terraceGain(x,z))
@@ -145,7 +154,7 @@ export function serve(scene,px,pz,service){
   const f=q.table.plate
   if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
   const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
-  push(153+q.venue,[f.x,f.y,f.z],f.a)
+  push(155+q.venue,[f.x,f.y,f.z],f.a)
   if(q.table!==b?.table)continue
   const d=handoff(q,b),[x,y,z,a]=d.position,pos=[x,y,z]
   bringOrder(scene,q,b,d)

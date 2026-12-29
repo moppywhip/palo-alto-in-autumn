@@ -10,6 +10,8 @@ import {shoulders} from './person.js'
 const run={
  // At the entrance the first pair sits farther back against the wall.
  '271-2b':[1,.916,.12,.116,pi/2,.823,.185],
+ '585-dining':[1,.678,.143,.391,pi/2,.832,.158],
+ '585-bar':[-1,.704,.175,.286,pi/2,.766,.173],
  '271-bar':[1,.171,-.936,-1.537,0,.647,-1.542],
  '271-window':[-1,.714,.407,.432,pi/2,.791,.527],
  '271-curb':[1,.789,.101,.094,0,.742,.087],
@@ -67,14 +69,14 @@ export function handoff(q,b){
  const rotation=.125*u
  const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
  // Support the china underneath. The pizza pan sits on a wire trivet.
- const radius=[.156,.151,.145,.159][b.item]
+ const radius=[.156,.151,.145,.159,.15,.156][b.item]
  const alpha=bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
  const tilt=.61*slide*(1-smooth(1.977,2.41,t))
  const edge=.108+slide*(.0555-.016*slide)
  const reach=radius+(pizza?.115:bao?.973*edge:edge)+.097*release
  const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
  const dx=ax-gripX,dz=az-gripZ
- const k=q.venue===1?45:44,scale=q.venue===1?1:.973
+ const k=q.venue===2?44:45,scale=q.venue===2?.973:1
  const handHeight=f.y-q.base+lift+(pizza?.05721:rise(slide,bao))
  const wrist=[
   mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
@@ -95,7 +97,7 @@ export function bringOrder(scene,q,b,d){
  const c=scene.crowd
  // Reserve space for the player and the preceding animation samples.
  if(!d.root||!c||c.used+4*Stride>c.joints.length||scene.count>=2045)return
- const a=b.runner??={act:walk,k:d.k,c:q.venue===1?0x202632:0x36534c,s:d.scale}
+ const a=b.runner??={act:walk,k:d.k,c:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
  const [x,,z]=d.root
  serverPose(c.joints,c.used,d,b.t)
  scene.attendant=scene.count

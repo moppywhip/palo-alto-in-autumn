@@ -61,6 +61,11 @@ export function laneTrees(){
  // All Saints. The tall evergreen shading the labyrinth has a broad
  // partially flat crown whose upper returns extend right over the hall.
  out.push([385.641,101.372,4,13.109,4.991,.515,3,0,[12,-7,9,62,-35,52,-24]])
+ // At Zola, two more pollarded evergreens are visible beside
+ // the 2025 parklet. 3DEP returns above both are sparse. Heights
+ // and the crown lift follow the trees along this block of Bryant.
+ out.push([178.171,117.088,5,7.193,2.924,.331,1,0,[5,-12,18,-55,-43,14,-36]])
+ out.push([178.169,125.628,5,7.772,3.052,.378,1,0,[5,23,-15,44,-19,-22,-41]])
  return out
 }
 

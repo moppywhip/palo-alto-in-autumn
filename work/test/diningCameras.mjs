@@ -45,5 +45,5 @@ try{
   }
  }
 }finally{delete globalThis.cameraLimit}
-assert.equal(all.length,15)
+assert.equal(all.length,17)
 if(process.argv.includes('--print'))console.log(JSON.stringify(all))

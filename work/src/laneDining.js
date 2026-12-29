@@ -1,14 +1,10 @@
+import {coverDeck,patioPair,sidewalk585} from './zolaPatio.js'
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
-import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
-import {pots,bush,tuft} from './garden.js'
-import {arcade} from './ramona.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
-
-import {display,rake,suspended,ribbon} from './laneGlass.js'
+import {pi,sin,tint,rng,M} from './palette.js'
+import {iron,paper} from './millwork.js'
+import {chair} from './props.js'
+import {pots,bush} from './garden.js'
+import {cups} from './laneDetails.js'
 
 // Two parklets fit between the curb and the travel lane. The chair
 // coordinates here also position the diners on the raised platforms.
@@ -26,24 +22,22 @@ function pair(q,visit){
 }
 function tables(b,key,fn){
  let {f,w,d,n}=deck(b,key)
- for(let i=0;i<n;i++)fn(f.sub(((i+.5)/n-.5)*w,.064,.02*sin(i*2.44)),i)
+ if(key){
+  // Bryant-facing bench runs under the flags. Two leaves of the
+  // long party table separate to leave room around the roof posts.
+  const offsets=[-3.204,-2.291,-1.383,-.475,.68,1.724,2.765]
+  offsets.forEach((x,i)=>fn(f.sub(x,.055,pi/2),i))
+ }else for(let i=0;i<n;i++)fn(f.sub(((i+.5)/n-.5)*w,.064,.02*sin(i*2.44)),i)
 }
 function fixtures(q,i,key,l){
+ if(key)return patioPair(q,i,l)
  q.pole(0,0,.009,.667,.047,iron,M.METAL)
  q.pole(0,0,.003,.041,.224,iron,M.METAL,.213,8)
- if(key===0)q.pole(0,0,.692,.06,.419,0x7d523b,M.PLANK,.42,12)
- else q.box(0,.718,0,.736,.077,.729,0x78513b,M.PLANK)
+ q.pole(0,0,.692,.06,.419,0x7d523b,M.PLANK,.42,12)
  pair(q,(a,s)=>{
-  chair(a,l,!key?0x96563e:0x534638,rail)
-  if(l<2)return
-  if(!key)cups(q,l,s*.177,.763,.016)
-  else{
-   q.pole(s*.203,.015,.767,.033,.111,paper,M.STONE,.121,10)
-   q.pole(s*.201,.24,.771,.125,.039,0x887964,M.CHROME,.055,8)
-   q.box(s*.188,.781,-.147,.181,.017,.073,paper,M.FABRIC)
-  }
+  chair(a,l,0x96563e,rail)
+  if(l===2)cups(q,l,s*.177,.763,.016)
  })
- if(l===2&&key&&i%2)bottle(q,l,.013,.761,-.201,0x443d34,.041,.308,paper)
 }
 function garden(f,w,d,l){
  let stone=0xa37859
@@ -104,18 +98,22 @@ function louver(f,w,d,l){
  f.box(0,2.197,-d/2,w+.125,.157,.164,cedar,M.PLANK)
  for(let i=0;i<=7;i++){
   let x=w*(i/7-.5)
-  if(i%2===0||i===7)f.box(x,1.112,-d/2,.129,2.224,.129,cedar,M.PLANK)
+  if(i===0||i===7||i===2||i===4){
+   const u=i===2?-3.976:i===4?3.725:x
+   f.box(u,1.112,-d/2,.119,2.224,.133,cedar,M.PLANK)
+   f.box(u,2.126,-.174,.121,.132,d-.145,cedar,M.PLANK)
+  }
   if(l){
    f.box(x,2.125,0,.166,.136,d+.095,cedar,M.PLANK)
-   f.pole(x,0,2.014,.11,.079,0xffdda2,M.GLOW,.073,6)
   }
  }
- if(l===2)for(let i=0;i<30;i++)f.box(-w/2+i*(w/29),2.311,0,.035,.052,d+.26,0xb8af97,M.METAL)
+ coverDeck(f,l,w,d)
 }
 export function bryantPatio(b,l,key){
  let {f,w,d}=deck(b,key)
  f.box(0,-.091,0,w,.181,d,0x674c3a,M.PLANK)
- ;(key?louver:garden)(f,w,d,l)
+ if(key){louver(f,w,d,l);sidewalk585(b,l)}
+ else garden(f,w,d,l)
  if(l){
   tables(b,key,(q,i)=>fixtures(q,i,key,l))
   for(let i=0;i<5;i++){
@@ -129,6 +127,7 @@ export function bryantPatio(b,l,key){
 export function patioLimits(g,key){
  let {f,w,d}=deck(null,key)
  g.rect(f,0,0,w,d,.098)
+ if(key)sidewalk585(null,0,g)
  if(!key)for(let s of [-1,1])g.rect(f,s*(w/2+.54),.024,1.141,1.879,.094)
 }
 export function bryantPatrons(dine,stand){
@@ -136,6 +135,5 @@ export function bryantPatrons(dine,stand){
  tables(null,1,(q,i)=>pair(q,(v,d)=>{if(i!==4&&i!==5&&!(i===0&&d<0))dine(v)}))
  // The line at Nagi forms around the red crowd-control belts.
  for(let [x,z,a] of [[180.669,91.85,.28],[180.685,92.686,-1.64],[180.751,93.452,-1.489],[180.597,94.286,-2.72],[180.724,95.094,-1.63],
-  [181.182,86.546,.27],[181.347,87.376,-1.86],[160.844,66.239,2.91],[161.66,66.629,3.66],[180.804,129.205,1.015],[180.658,130.116,-1.416]])stand(new Frame(null,x,z,a))
+  [181.182,86.546,.27],[181.347,87.376,-1.86],[160.844,66.239,2.91],[161.66,66.629,3.66],[180.844,130.612,1.374],[180.887,131.416,-1.417]])stand(new Frame(null,x,z,a))
 }
-

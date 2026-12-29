@@ -1,3 +1,4 @@
+import {Z} from './zolaPlan.js'
 import {center,redwood} from './avenidasPlan.js'
 import {pro} from './proPlan.js'
 import {glasses} from './flagshipPlan.js'
@@ -101,6 +102,7 @@ export const walkIns=[
  stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),
  stop(wineRoom.name,'520 Ramona Street',77.761,wineRoom.stop.z,W),
  stop(mansoor.name,'530 Ramona Street',mansoor.stop.x,mansoor.stop.z,N),
+ stop(Z.name,'585 Bryant Street',179.772,Z.stop.z,0),
  stop(center.name,'450 Bryant Street',161.2,center.stop.z,W,'Avenidas · former City Hall'),
  stop(redwood.name,'450 Bryant Street',161.2,redwood.stop.z,W,'The Redwood by Chef Julien'),
  stop(pro.name,'541 Ramona Street',pro.stop.x,pro.stop.z,0),

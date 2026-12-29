@@ -27,9 +27,10 @@
   sprig(x-.5,y-9,17,1);
  }
  void diningCard(){
-  const bool seed=city.restaurant==2;
+  const bool seed=city.restaurant==2,zola=city.restaurant==3;
   C stock=ink(seed?0xf7f2dc:0xfff9ed),dye=ink(seed?0x265b49:0x253f40);
   C accent=ink(seed?0x9a4f25:0x874525),hair=ink(seed?0x878d64:0xb59d78,.58);
+  if(zola){stock=ink(0xf3ebd9);dye=ink(0x24433c);accent=ink(0x76522d);hair=ink(0xae8452,.7);}
   const double W=369,H=410,x=w<980?20:34,y=std::max(16.,(h-H)*.409);
   Rect card=box(x,y,W,H);
   save();soften(28,9,.388);fill(card,seed?19:6,stock);restore();
@@ -39,10 +40,19 @@
   auto corner=box(nx(card)-52,y+16,37,37);
   if(hit(corner,A::foodMenu,0,@"Put down the menu   Return"))circle(mx(corner),my(corner),14.3,pale);
   icon(@"xmark",mx(corner),my(corner),11.75,dye);
-  restaurantMark(mx(card),y+48,dye,stock,seed);
+  if(zola){
+   // Restrained house lettering between two fine brass rules.
+   auto hand=[NSFont fontWithName:@"SnellRoundhand-Bold" size:49]?:title(43,true);
+   label(@"Zola",box(x+32,y+17,W-64,60),hand,dye);
+   for(int s:{-1,1}){
+    line(pt(mx(card)+s*77,y+54),pt(mx(card)+s*132,y+54),hair,.85);
+    circle(mx(card)+s*69,y+54,1.804,accent);
+   }
+  }else restaurantMark(mx(card),y+48,dye,stock,seed);
   auto face=seed?title(30):[NSFont fontWithName:@"AvenirNextCondensed-DemiBold" size:25]?:bold(23);
-  label(seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
-  label(seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
+  if(zola)face=title(23,true);
+  label(zola?@"Dîner":seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
+  label(zola?@"585 BRYANT STREET":seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
   auto divider=[&](double Y){
    line(pt(x+24,Y),pt(mx(card)-9,Y),hair,.76);line(pt(mx(card)+9,Y),pt(nx(card)-24,Y),hair,.76);
    circle(mx(card),Y,1.898,accent);
@@ -58,7 +68,8 @@
    NSString *mark=game.usingPad?(k==1?@"A":@"X"):(k==1?@"1":@"2");
    label(mark,box(X,L+9,22,22),bold(12),stock);
    label(dish.name,box(X+34,L+4,W-121,31),title(19.383),dye,-1,-.231);
-   icon(@"arrow.up.right",nx(choice)-22,L+20,12,hovering?accent:dye);
+   if(zola)label(k==1?@"16":@"44",box(nx(choice)-55,L+5,39,29),title(17.55),accent,1);
+   else icon(@"arrow.up.right",nx(choice)-22,L+20,12,hovering?accent:dye);
    label(dish.first,box(X,L+37,W-52,20),sans(13.365),ink(0x494536),-1);
    label(dish.second,box(X,L+56,W-52,20),sans(13.365),ink(0x494536),-1);
   }

@@ -59,11 +59,13 @@ For the shops at University and Ramona, search for **250 University**. Step into
 
 For lunch, press **M**, **Q**, then **Space** for **Local Union 271**. Try the table just to the right of the open door or the parklet across the sidewalk. Inside, look for the red compass over the three chalkboards on the left. The little printed cards next to the host’s flowers and on the front tables contain a plain-text lunch menu. Look for the high table and yellow flowers by the cooler, just before the start of the bar. Sit by the front windows, near the planters or at a high-top. Keep going until the prompt says **Order at the bar** for a seat facing the tap handles and hanging glasses. Press **Q** and pick the 271 burger or berry French toast. At **Wildseed**, press **M**, **Z**, then **Space** to start by the teal doors at Town & Country. You can order the mushroom bao or the Green Forest pizza indoors or on the patio.
 
-[Choose a table](https://moppywhip.github.io/palo-alto-in-autumn/look/#tables), [look around the room at Local Union](https://moppywhip.github.io/palo-alto-in-autumn/look/#local-union), [walk from University to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=50) or [step through the teal doors at Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46). A server brings your order to the table. Both menus are short selections. All orders stay in the game.
+For dinner, press **M**, **X**, then **Space** for [**Zola + BarZola**](work/references/zola.md) at 585 Bryant. Walk past the red window seats and turn left through the curtains, or continue to the tables opposite the bar. Press **Q** at the prompt to sit. You can order French onion soup and hanger steak frites. The other door, at 595, leads through the library to the Gallery.
+
+[Choose a table](https://moppywhip.github.io/palo-alto-in-autumn/look/#tables), [look around the room at Local Union](https://moppywhip.github.io/palo-alto-in-autumn/look/#local-union), [walk from University to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=50) or [step through the teal doors at Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46). A server brings your order to the table. Each menu is a short selection. All orders stay in the game.
 
 Press **C** for a close-up of the dish. Press **E** to put yourself in the picture, then drag to change the angle. Try **3** for a soft background. Click the strawberries or the tap handles to hold focus on them while you reframe. **0** returns to autofocus. **Space** saves the photo. Open **J** to see the seat and time beneath the picture or save a copy without captions.
 
-Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union and Wildseed.
+Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on Coastal Oak Avenue for a look at the wire bagel racks, or follow the slatted roof around to **Manresa Bread** on Los Trancos Lane. Both are [walkable shops](work/references/bakeries.md). Table service is available at Local Union, Wildseed and Zola.
 
 To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
@@ -109,6 +111,7 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Y | Fred Eyerly Tower Well Park, 201 Alma Street |
 | Q | Local Union 271, 271 University Avenue |
 | Z | Wildseed, Town & Country Village |
+| X | Zola + BarZola, 585 Bryant Street |
 
 For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow. Facing the store, turn left for Poké House or right for The UPS Store, Antoine’s and Rowan. To reach the next arcade open **M**, choose **K** and press **Return**. Walk through the round vault to find the lounge. The other side of the drive has Briggs & Riley and Framebridge. Press **E** to examine the display cases up close.
 
@@ -173,6 +176,7 @@ The WebGL prototype shares the town model but has its own controls and rendering
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.
+* [Zola + BarZola](work/references/zola.md) covers the Bryant dining room, bar, library, Gallery, parklet and dinner service.
 * [Dining at Local Union 271 and Wildseed](work/references/dining.md) covers both interiors, menu references, the four dishes and the camera.
 * [Fred Eyerly Tower Well Park](work/references/well.md) describes the taper of the water tower on Alma, the valve display and the park exhibits.
 * [428 and 432 University Avenue](work/references/university432.md) documents the office entrance, the stepped roofs by the Varsity, and the walkable interpretation of Indoorra’s kitchen showroom.
