@@ -127,7 +127,9 @@ export function burner(q,l){
 export function roller(q,w,top,i,l){
  // Only the traffic side carries roller shades. Thin cords hang clear
  // of the folding edge and are tied off beside each timber upright.
- const drop=[1.764,1.788,1.751,1.714,.274,.191,.303][i]
+ // Farther along the curb the screens are rolled up. Leave the
+ // two bays across from the folding doors open to University.
+ const drop=[1.764,1.788,.291,.349,.274,.191,.303][i]
  const W=w-.159,h=top-.245
  const n=l===2?23:l?12:3,m=l===2?9:3
  const point=(u,t)=>{

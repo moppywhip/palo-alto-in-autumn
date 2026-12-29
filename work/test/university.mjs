@@ -65,6 +65,7 @@ for(let r of data.b){
   assert(b.i.subarray(0,b.ii).every(i=>i<b.vi))
   if(!d||!l)continue
   let glass=0,canopy=0,tumblers=0,coolers=0,dispensers=0
+  const menuPanes=[0,0]
   // Local Union uses the pane material for curved glass.
   // Keep them separate so the normal checks still cover every skylight,
   // clerestory window and folding door. Count triangles at both grades.
@@ -115,6 +116,18 @@ for(let r of data.b){
      // Sidewalk cafe tables sit 32 mm below the interior settings.
      const outdoor=b.v[j*5+2]> -11.43&&(color(j)===0x184d00?'sidewalk':color(j)===0x534d00?'heels':null)
      const x=b.v[j*5],cellar=color(j)===0x2e5300
+     if(color(j)===0x210000){
+      const side=x>134.93?1:-1
+      menuPanes[side===1?1:0]++
+      for(let k=0;k<3;k++){
+       const v=b.i[i+k]
+       assert.equal(color(v),color(j))
+       assert(Math.abs(Math.abs(b.v[5*v]-134.93-3.529*side)-.218)<.001)
+       assert(Math.abs(Math.abs(b.v[5*v+1]-1.568)-.3705)<.001)
+       assert(Math.abs(b.v[5*v+2]+11.269)<.001)
+       assert.equal(b.n[4*v+2],126)
+      }
+     }
      const cooler=color(j)===0x425e00
      // The five cooler doors and three wine dispensers carry flat,
      // vertical panes. Check every vertex before counting them as such.
@@ -179,7 +192,8 @@ for(let r of data.b){
    assert.equal(canopy,3*4)
    assert.equal(coolers,5*2)
    assert.equal(dispensers,3*2)
-   assert.equal(glass-canopy-coolers-dispensers,(5+8+1)*2)
+   assert.deepEqual(menuPanes,[2,2])
+   assert.equal(glass-canopy-coolers-dispensers-menuPanes[0]-menuPanes[1],(5+8+1)*2)
   }
   if(id===1001)assert.equal(tumblers,l===2?6*20*16:0)
   if(id===59672||id===66862)assert.equal(canopy,8)

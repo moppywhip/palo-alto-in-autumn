@@ -5,7 +5,8 @@ import {sidewalk,windowTables,windowIndex,occupiedWindow} from './unionOutside.j
 import {pedestal,planks,pump} from './unionPavilion.js'
 import {room} from './unionTables.js'
 import {chair,linenRoll,ribbon} from './unionCraft.js'
-import {bush,greens} from './garden.js'
+import {bush} from './garden.js'
+import {lathe} from './tableware.js'
 
 const ink=0x272426,steel=0x363032,porcelain=0xefeae2
 const wood=0xceb18a,caramel=0x996446
@@ -69,6 +70,46 @@ export function bladeSign(q,l){
  }
 }
 export {windowTables} from './unionOutside.js'
+// Tapered ceramic lip with a recessed bed of soil. The long striped
+// blades droop past shorter shoots at the front of the two doorway pots.
+function urn(f,l,side){
+ const R=rng(196+side)
+ lathe(f,[[.164,.006],[.174,.006],[.177,.032],[.194,.038],[.245,.283],[.247,.301],
+  [.26,.309],[.264,.347,0x83aaa2],[.257,.358],[.236,.358],[.233,.351],[.232,.304,0x385657]],
+  0x577675,M.GLAZE,[12,19,39][l])
+ f.pole(0,0,.298,.028,.234,0x44332a,M.MOSS,.234,19)
+ if(!l)return
+ const r=[0x739336,0x8ba743,0x68862e,0x96a848,0x9eaa4a]
+ for(let j=0;j<9;j++){
+  let u=f.sub(0,0,j*2.4).sub(.12,0)
+  bush(u,0,.344,0,.141,R.b(.259,.389),r[j%5],R,l)
+ }
+ for(let j=0;j<(l===2?31:14);j++){
+  const a=j*2.40,u=f.sub(0,0,a).sub(R.b(.044,.154),0,0,.319)
+  const wide=R.b(.034,.164),H=R.b(.264,.535),m=R.pick(r)
+  const stem=t=>[t*t*wide,t*H,t*wide*.296]
+  for(let k=0;k<4;k++){
+   const t=.25*k
+   u.pipe(stem(t),stem(t+.25),.0053-.004*t,0x5c6c2d,M.MATTE,.0043-.004*t,4,false)
+  }
+  const n=l===2?12:6
+  for(let k=0;k<n;k++){
+   const t=.234+.747*(k/n),[x,y,z]=stem(t),s=k%2?1:-1
+   const q=u.sub(x,z,s*1.185+R.b(-.77,.577),y)
+   const c=tint(m,R.b(.91,1.299)*(.743+.28*t))
+   let w=R.b(.009,.023),a=R.b(.064,.106)*(1-.462*t),h=R.b(.024,.071),tilt=R.b(-.01,.01)
+   const A=q.p(0,0,0),B=q.p(.623*a,h*.524+.007,0),D=q.p(a,h,0)
+   for(let t of [-1,1]){
+    const rim=q.p(.591*a,h*.582+tilt*t,w*t)
+    if(t<0){q.b.tri(A,B,rim,c,M.MATTE);q.b.tri(B,D,rim,c,M.MATTE)}
+    else {q.b.tri(A,rim,B,c,M.MATTE);q.b.tri(B,rim,D,c,M.MATTE)}
+   }
+  }
+ }
+ for(let i=0;i<(l===2?29:13);i++)
+  ribbon(f.sub(.125*cos(i*2.77),.131*sin(i*2.77),2.77*i-.976,.391),R,l)
+}
+
 function basket(p,l){
  const q=p.sub(.027,.061,-.044,.768)
  q.box(0,.056,0,.327,.112,.228,0xc99864,M.PLANK)
@@ -106,15 +147,7 @@ export function sidewalkService(b,l,food){
  windowTables(b,(p,i)=>cafetop(p,i,l,food),(q,i,s)=>{
   if(l)chair(q,l,i>2||i===2&&s===1||i===0&&s===1?2:5)
  })
- for(const s of [-1,1]){
-  let q=f.sub(s*3.539,.416)
-  q.pole(0,0,.011,.334,.185,0x588481,M.GLAZE,.252,11)
-  q.pole(0,0,.298,.059,.266,0x7fa8a4,M.GLAZE,.262,12)
-  if(!l)continue
-  const r=rng(196+s)
-  for(let i=0;i<3;i++)bush(q,.097*cos(i*1.78),.429+.039*sin(i*2.18),.106*sin(i*1.78),.162,.172,r.pick(greens),r,l)
-  if(l===2)for(let i=0;i<34;i++)ribbon(q.sub(.125*cos(i*2.77),.131*sin(i*2.77),2.77*i-.976,.42),r,l)
- }
+ for(const s of [-1,1])urn(f.sub(s*3.539,.416),l,s)
 }
 export function windowWalls(g){
  windowTables(null,p=>g.rect(p,0,.031,.691,1.511,.023))

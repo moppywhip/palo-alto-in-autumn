@@ -112,7 +112,7 @@ inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Fr
  float response=hardware?.232f:wood?.103f:m==79?.121f:m==76?.011f:.004f;
  float grazing=pow(1-saturate(dot(eye,n)),4.f);
  // These are the spring lines of the plaster ribs in unionTables.js.
- float2 bay=room.z<4.595f?float2(.492f,4.595f):
+ float2 bay=room.z<4.595f?float2(.0f,4.595f):
             room.z<8.867f?float2(4.595f,8.867f):
             room.z<13.133f?float2(8.867f,13.133f):
             room.z<17.404f?float2(13.133f,17.404f):float2(17.404f,24.f);
@@ -144,7 +144,7 @@ inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Fr
  float pane=ray.x*(room.z-.163f)/max(.041f,ray.z)+room.x;
  float mullion=abs(pane-clamp(round(pane/1.274f),-2.f,2.f)*1.274f);
  float gloss=.21f+.79f*(1.f-smoothstep(.293f,.678f,mullion));
- spec+=sky*deck*(upper.y*2.933f*gloss+doors.y*.819f+top.y*1.366f);
+ spec+=sky*deck*(upper.y*1.55f*gloss+doors.y*.316f+top.y*.31f);
  float daylight=1.f-.348f*f.mood.x;
  float cove=under*(.49f+.51f*pier);
  float shade=1.f-cornice*(.162f*pier+.293f*cove);
@@ -152,13 +152,16 @@ inline void unionWindows(float3 p,float3 n,float3 eye,float ao,int m,constant Fr
  float back=smoothstep(12.966f,19.269f,room.z);
  float3 bounce=float3(.765f,.717f,.692f)*(1.f-.22f*cove);
  bounce*=1.f-plaster*(.142f+.419f*back);
- bounce=mix(bounce,float3(1.437f,1.533f,1.646f),deck);
+ bounce=mix(bounce,float3(.598f,.669f,.759f),deck);
  float3 indirect=mix(float3(1),bounce,daylight)*shade;
- float3 spill=float3(1.f,.995f,.989f)*(.804f-.21f*plaster+deck*1.324f);
+ float3 spill=float3(1.f,.995f,.989f)*(.804f-.21f*plaster+deck*.323f);
  // Wide reflected component reaches the back and the ceiling
  // beside each well, and fades to blue with the sky.
  float scatter=.049f+.031f*under-.025f*back;
- ambient=mix(ambient,ambient*indirect+(diffuse+paneLight*scatter)*ao*spill*shade,fade);
+ // At the polished hardwood the clear coat resolves the reflected
+ // street separately. Let some cool light through along the glass.
+ float3 undercoat=ambient*indirect+(diffuse+paneLight*scatter)*ao*spill*shade;
+ ambient=mix(ambient,undercoat,fade);
  shine+=spec*(fade*response*(.52f+1.22f*grazing)*ao);
 }
 

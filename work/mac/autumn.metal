@@ -1220,7 +1220,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
  // Only a finished floor receives the clear coat. Dark sashes,
  // tables and structural members share the same maple base material.
- int surface=m==80&&i.uv.y>=99.f&&i.uv.y<150.f&&n.y>.976f&&p.x< -140.f&&p.z>480.f?162:m;
+ bool oak=i.mat==144;
+ bool maple=i.uv.y>=99.f&&i.uv.y<150.f&&p.x< -140.f&&p.z>480.f;
+ int surface=m==80&&(oak||maple)&&n.y>.976f?162:m;
  o.shape=half4(half3(n),half(float(surface)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
  return o;
 }

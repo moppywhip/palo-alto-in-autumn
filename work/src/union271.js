@@ -3,6 +3,7 @@
 // The raised skylights and the service run follow sections of the 3DEP scan.
 import {M,pi,TAU,sin,cos,rng,tint} from './palette.js'
 import {Frame} from './mesh.js'
+import {displayCase} from './unionNotices.js'
 import {pull,awning} from './unionPavilion.js'
 import {bladeSign,windowWalls,sidewalkService} from './unionSidewalk.js'
 import {linen,shaker} from './barWork.js'
@@ -86,21 +87,6 @@ const stamp=()=>pic('271 window',284,284,(g,w,h)=>{
  textFit(g,'local union',c,119,194,28,'"Courier New",monospace',700,'#fff',-5)
  textFit(g,'271',c,155,51,28,'"Courier New",monospace',700,'#fff',-3)
 })
-const menu=()=>pic('271 host',153,205,(c,w,h)=>{
- let r=rng(271)
- c.fillStyle='#fff6e8';c.fillRect(0,0,w,h)
- textFit(c,'LOCAL UNION 271',76,17,126,14,'Narrow',830,'#352624',6)
- for(let j=0;j<4;j++){
-  let x=39+j%2*73,y=38+79*(j>>1)
-  textFit(c,['TO SHARE','GARDEN','FARM','DRINKS'][j],x,y,61,9,'Sans',652,'#6d392d')
-  for(let i=0;i<8;i++){
-   c.fillStyle=i%2?'#a39685':'#453c37'
-   c.fillRect(x-28,y+8+i*8.23,r.b(31,47),1.29)
-   c.fillRect(x+21,y+8+i*8.23,6.1,1.29)
-   c.fillStyle='#908678';c.fillRect(x-28,y+11+i*8.23,r.b(28,37),.96)
-  }
- }
-})
 function blueband(b,q,l){
  q.box(0,6.874,-.159,W,2.051,.307,stucco,M.STUCCO)
  q.box(0,7.874,-.071,W+.077,.16,.278,enamel,M.STONE)
@@ -182,11 +168,7 @@ function frontage(q,l){
   q.box(d*3.527,1.491,-.346,.612,3.387,.728,stucco,M.STUCCO)
   q.box(d*3.231,1.483,-.632,.132,3.117,.132,teal,M.MATTE)
   q.box(d*.629,1.49,-.638,.129,3.04,.196,teal,M.MATTE)
-  q.box(d*3.529,1.409,.092,.49,.822,.158,walnut,M.PLANK)
-  q.box(d*3.529,1.401,.172,.444,.769,.017,bronze,M.METAL)
-  q.front(d*3.529,1.402,.191,.392,.693,paper,M.SIGN,menu())
-  q.box(d*3.529,1.809,.15,.528,.058,.267,oak,M.PLANK)
-  q.box(d*3.529,1.774,.209,.408,.018,.067,glow,M.GLOW)
+  displayCase(q.sub(d*3.529,0,0,1.402),l,d>0)
   for(let j=0;j<4;j++){
    let x=d*(3.102-.106*j)
    panel(q.sub(x,-.606,pi*.5+(j%2?.053:-.053)),.629,l)
@@ -215,6 +197,52 @@ function frontage(q,l){
  }
 }
 
+
+// The street end has a shallow straight lintel. The plaster arches
+// start *behind* the first ceiling fan. From the bar the outer panes
+// are visible up to all four square corners.
+function casements(f,l){
+ const chalk=0xf1eee5,trim=0xd1cabb
+ f.box(0,5.81,-.471,7.109,.282,.341,chalk,M.STUCCO)
+ f.box(0,5.886,-.671,7.047,.124,.122,stucco,M.STUCCO)
+ for(let d of [-1,1]){
+  f.box(d*3.229,4.744,-.398,.444,1.917,.184,stucco,M.STUCCO)
+  f.box(d*3.446,4.774,-.524,.159,1.909,.435,stucco,M.STUCCO)
+ }
+ for(let i=-2;i<=2;i++){
+  const p=f.sub(i*1.274,-.312,pi)
+  if(i<2)p.box(-.637,4.732,.087,.364,1.907,.179,stucco,M.STUCCO)
+  if(!l)continue
+  // The wood sill carries the four warm uplights. Small steel
+  // channels carry the sash above it, behind the plaster reveals.
+  for(let s of [-1,1]){
+   p.box(.461*s,4.726,.024,.038,1.894,.06,trim,M.METAL)
+   p.box(.468*s,4.728,.174,.031,1.903,.034,chalk,M.STUCCO)
+  }
+  p.box(0,5.649,.086,1.042,.037,.228,trim,M.METAL)
+  p.box(0,5.613,.148,1.027,.028,.088,0x968f84,M.METAL)
+  p.box(0,5.596,.184,1.025,.019,.041,iron,M.METAL)
+  if(l!==2)continue
+  for(let j=-1;j<=1;j++){
+   p.box(.304*j,5.609,.15,.041,.044,.093,brushed,M.METAL)
+   p.ball(j*.304,5.609,.198,.009,silver,M.METAL,.009,.006,6)
+  }
+  for(let s of [-1,1]){
+   p.pole(s*.443,-.047,4.601,.146,.011,iron,M.METAL,.011,7)
+   p.pole(s*.443,-.047,5.307,.138,.011,iron,M.METAL,.011,7)
+  }
+  const lever=p.sub(-.151,-.077,0,4.138)
+  lever.box(0,0,0,.037,.094,.058,0x867665,M.METAL)
+  lever.pipe([0,0,0],[.071,-.017,.067],.011,bronze,M.METAL,.012,7)
+  lever.pipe([.064,-.017,.062],[.08,-.117,.074],.014,0x594034,M.METAL,.017,7)
+ }
+ if(l){
+  // Thin highlight along the return below the ceiling.
+  f.box(0,5.745,-.657,6.896,.046,.056,trim,M.STONE)
+  f.box(0,5.849,-.635,6.904,.021,.022,0xffe9c8,M.GLOW)
+  f.box(0,5.765,-.696,6.918,.031,.061,chalk,M.STUCCO)
+ }
+}
 
 function fan(q,z,l){
  const f=q.sub(0,z,0,.404)
@@ -305,14 +333,15 @@ function envelope(b,l){
  f.box(0,6.102,-(tail+D)/2,W-.016,.309,D-tail,stucco,M.STUCCO)
  f.box(0,6.796,-.671,W-.103,1.489,.137,fawn,M.STUCCO)
  f.box(0,3.142,-23.892,W-.235,5.874,.233,stucco,M.STUCCO)
+ casements(f,l)
  if(l){
-  for(let d of [.492,...archLine])rib(f,-d,l)
+  for(let d of archLine)rib(f,-d,l)
   for(let z of fans271)fan(f,-z,l)
   for(let z of [-2.657,-6.203,-10.333,-14.381,-16.174])track(f.sub(0,z),l)
   // Recessed circular diffusers beside the paired lighting tracks.
   // The concentric vanes cast a dark ring under the plaster ceiling.
-  for(let s of [-1,1])for(let d of [2.917,7.405,11.132,15.258]){
-   const vent=f.sub(1.985*s,-d)
+  for(let s of [-1,1])for(let d of [2.917,5.482,11.132,15.258]){
+   const vent=f.sub(1.839*s,-d)
    vent.pole(0,0,5.922,.036,.218,stucco,M.STUCCO,.223,20)
    vent.pole(0,0,5.916,.007,.187,coal,M.MATTE,.189,20)
    if(l===2){

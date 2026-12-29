@@ -18,6 +18,49 @@ const b=new Batch(10000),r=data.b.find(k=>k[0]===59643)
 setPrinter(()=>[0,0,1,1])
 union271(b,r,2)
 const center=room(null)
+// Test the upper part of each corner pane from two points in the aisle.
+// A fifth arch at the façade would mask parts of both end windows.
+function frontTriangles(b){
+ const triangles=[]
+ for(let j=0;j<b.ii;j+=3){
+  const k=b.i[j]
+  if(b.n[k*4+3]===78)continue
+  const i=5*k,r=5*b.i[j+1],s=5*b.i[j+2]
+  if(Math.max(b.v[i+1],b.v[r+1],b.v[s+1])<3.7)continue
+  if(center.z-Math.max(b.v[i+2],b.v[r+2],b.v[s+2])>1)continue
+  const points=[]
+  for(const v of [i,r,s]){
+   points.push([b.v[v]-center.x,b.v[v+1],center.z-b.v[v+2]])
+  }
+  triangles.push(points)
+ }
+ return triangles
+}
+const front=frontTriangles(b)
+function reveal(eye,h,d){
+ // Shear along the ray to the glass, then interpolate the depth at
+ // the origin. Only consider the final metre of the wall.
+ function covered(x,y){
+  const u=(eye-x)/(d-.204),v=(h-y)/(d-.204)
+  const project=([a,b,z])=>[a-x-u*(z-.204),b-y-v*(z-.204)]
+  const cross=([a,b],[c,d])=>a*d-b*c
+  return front.some(t=>{
+   const [a,b,c]=t.map(project)
+   const A=cross(b,c),B=cross(c,a),C=cross(a,b),s=A+B+C
+   if(Math.abs(s)<1e-9||Math.min(A/s,B/s,C/s)<-1e-7)return false
+   const z=(A*t[0][2]+B*t[1][2]+C*t[2][2])/s
+   return z>=.204&&z<=1
+  })
+ }
+ for(let i=-2;i<=2;i++){
+  for(let s of [-1,1])for(let y of [4.06,5.468])
+   assert(!covered(1.274*i+.302*s,y),'Clipped casement '+i+' from '+d)
+  if(i<2)assert(covered(1.274*i+.637,5.41),'Daylight through plaster')
+ }
+}
+reveal(-.394,1.788,14.345)
+reveal(.12,1.452,7.871)
+
 // Confirm that the luminous rectangles, ceiling fixtures and fan hubs
 // land in the same structural bays on the built mesh. The arch over
 // the end of the front skylight covers the last few centimetres.
