@@ -17,8 +17,8 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css?v=50">
-<script src="walk.js?v=51tour" defer></script>
+<link rel="stylesheet" href="autumn.css?v=51">
+<script src="walk.js?v=51" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -52,7 +52,7 @@
   <p>Walk University Avenue, <a href="look/#tables" id="atTable">stop for lunch</a>, bike to Paly, or follow San Francisquito Creek.</p>
   <div class="actions" id="download">
    <a class="download" id="save" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip"><svg><use href="#down"/></svg>Download for Mac</a>
-   <a class="watch" href="autumn.mp4?v=walk50" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
+   <a class="watch" href="autumn.mp4?v=walk51" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
   </div>
   <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> 1.19 GB</p>
  </div>
@@ -89,13 +89,14 @@
 <dialog id="film" aria-label="Game trailer">
  <button aria-label="Close trailer" class="close circle"><svg><use href="#cross"/></svg></button>
  <div class="screen">
-  <video controls playsinline preload="none" aria-label="Palo Alto in Autumn, one minute of in-game footage with music and ambient sounds" data-poster="theatre.webp" src="autumn.mp4?v=walk50"><track label="English" kind="captions" srclang="en" src="sounds.vtt"></video>
+  <video controls playsinline preload="none" aria-label="Palo Alto in Autumn, one minute of in-game footage with music and ambient sounds" data-poster="theatre.webp?v=51" src="autumn.mp4?v=walk51"><track label="English" kind="captions" srclang="en" src="sounds.vtt"></video>
   <button id="startFilm" type="button" hidden><svg aria-hidden="true"><use href="#play"/></svg>Play <span></span></button>
  </div>
  <p>
   <span>Captured in the Mac game <span aria-hidden="true">·</span> 60 fps</span>
   <button type="button" id="shareFilm" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#shareIcon"/></svg>Share</button>
-  <a href="autumn.mp4?v=walk50" download="Palo Alto in Autumn.mp4"><svg><use href="#down"/></svg>Save trailer</a>
+  <a id="filmHD" href="autumn.mp4?v=walk51" download="Palo Alto in Autumn.mp4"><svg><use href="#down"/></svg>Save HD</a>
+  <a id="film4K" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-51/Palo-Alto-in-Autumn-4K.mp4" download="Palo Alto in Autumn - 4K.mp4" aria-label="Save the 4K trailer" title="3840 × 1920 · 60 fps"><svg><use href="#down"/></svg>Save 4K</a>
  </p>
 </dialog>
 <dialog id="help" class="paper" aria-labelledby="helpTitle">
@@ -139,6 +140,7 @@
  <button class="close circle" aria-label="Close share dialog"><svg><use href="#cross"/></svg></button>
  <h2 id="sharingTitle">Share the walk</h2><p>One link for the trailer and the Mac game.</p>
  <label for="url">Game link</label><input id="url" value="https://moppywhip.github.io/palo-alto-in-autumn/" readonly>
+ <label id="cue" hidden><input type="checkbox" id="includeTime">Start at <span id="cueTime"></span></label>
  <button class="download" id="copy">Copy link</button><span role="status" id="status"></span>
 </dialog>
 </body>

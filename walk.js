@@ -78,11 +78,11 @@ document.addEventListener('keydown',event=>{
  }
 })
 const film=byId('film'),video=film.querySelector('video')
-const title=film.querySelector('p>span'),saveFilm=film.querySelector('p>a')
+const title=film.querySelector('p>span'),saveFilm=byId('filmHD')
 const trailer={
  key:'theatre',name:'the trailer',duration:'1:00',
  src:video.getAttribute('src'),poster:video.dataset.poster,label:video.getAttribute('aria-label'),
- captions:'sounds.vtt',file:saveFilm.download,about:title.textContent,action:'Save trailer'
+ captions:'sounds.vtt',file:saveFilm.download,about:title.textContent,action:'Save HD'
 }
 const visits={
  union:{
@@ -147,12 +147,34 @@ for(const link of document.querySelectorAll('a[data-take]')){
  })
 }
 const sharing=byId('sharing'),linkInput=byId('url')
+// Keep subsecond cues for short shots. The copied link always names the
+// film, so the same time can be shared in any of the three walks.
+function cueTime(info,t){
+ if(!info||!Number.isFinite(t)||t<=0)return 0
+ const [m,s]=info.duration.split(':').map(Number)
+ const seconds=Math.floor(t*1000)/1000
+ return seconds<m*60+s?seconds:0
+}
+function timeLabel(t){
+ const [s,part]=String(t).split('.')
+ return Math.floor(+s/60)+':'+String(+s%60).padStart(2,'0')+(part?'.'+part:'')
+}
 function prepareShare(info){
- byId('status').textContent=''
  byId('sharingTitle').textContent=info?'Share '+info.name:'Share the walk'
  sharing.querySelector('p').textContent=info?'This link opens the video. Close it to explore the game.':'One link for the trailer and the Mac game.'
- sharing.querySelector('label').textContent=info?'Video link':'Game link'
- linkInput.value=linkInput.defaultValue+(info?'?watch='+info.key:'')
+ sharing.querySelector('label[for=url]').textContent=info?'Video link':'Game link'
+ const t=cueTime(info,video.currentTime),toggle=byId('includeTime')
+ byId('cue').hidden=!t
+ byId('cueTime').textContent=timeLabel(t)
+ toggle.checked=!!t&&!startFilm.hidden
+ const base=linkInput.defaultValue+(info?'?watch='+info.key:'')
+ function updateLink(){
+  byId('status').textContent=''
+  linkInput.value=base+(toggle.checked&&t?'&t='+t:'')
+  linkInput.scrollLeft=0
+ }
+ toggle.onchange=updateLink
+ updateLink()
 }
 byId('shareFilm').onclick=()=>{
  video.pause()
@@ -160,7 +182,7 @@ byId('shareFilm').onclick=()=>{
  sharing.showModal()
 }
 // Let a shared link lead straight to the right player. Sound starts on Play.
-const requested=new URLSearchParams(location.search).get('watch')
+const query=new URLSearchParams(location.search),requested=query.get('watch')
 const linkedFilm=[trailer,...Object.values(visits)].find(f=>f.key===requested)
 const startFilm=byId('startFilm')
 function playerControls(){
@@ -176,9 +198,15 @@ video.addEventListener('play',playerControls)
 if(linkedFilm&&film.showModal){
  video.controls=false
  showFilm(linkedFilm)
+ const offset=cueTime(linkedFilm,Number(query.get('t')))
+ if(offset){
+  video.preload='metadata'
+  video.currentTime=offset
+ }
  startFilm.hidden=false
- startFilm.querySelector('span').textContent=linkedFilm.duration
- startFilm.setAttribute('aria-label','Play '+linkedFilm.name+', '+linkedFilm.duration)
+ const label=offset?'from '+timeLabel(offset):linkedFilm.duration
+ startFilm.querySelector('span').textContent=label
+ startFilm.setAttribute('aria-label','Play '+linkedFilm.name+', '+label)
  film.showModal()
  startFilm.focus({preventScroll:true})
 }
@@ -188,6 +216,7 @@ film.addEventListener('close',()=>{
  if(linkedFilm&&location.protocol!=='file:'){
   const url=new URL(location.href)
   url.searchParams.delete('watch')
+  url.searchParams.delete('t')
   history.replaceState(history.state,'',url)
  }
 })
