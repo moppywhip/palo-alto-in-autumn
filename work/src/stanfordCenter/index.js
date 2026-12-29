@@ -1,6 +1,12 @@
 import {ralphsCoffee} from './ralphsCoffee.js'
 import {viaLoro,viaCucinelli} from './via.js'
 import {viaLouis,viaSephora} from './clarion.js'
+import {travelStores} from './travel.js'
+import {innerWindows} from './innerWindows.js'
+import {jillFit} from './jill.js'
+import {innerCircle} from './innerCircle.js'
+import {backcountry} from './backcountry.js'
+import {blueBottle} from './coffeePortal.js'
 import {polo} from './ralph.js'
 import {quarryGarage} from './quarryDeck.js'
 import {orchardGarage} from './orchardDeck.js'
@@ -58,6 +64,12 @@ export function fitCenter(plan){
  orchardWalk(plan)
  space(plan)
  haberdashery(plan)
+ innerCircle(plan)
+ jillFit(plan)
+ innerWindows(plan)
+ travelStores(plan)
+ blueBottle(plan)
+ backcountry(plan)
  gardenWest(plan)
  blueBox(plan)
  paneraiShop(plan)

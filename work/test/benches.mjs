@@ -111,6 +111,7 @@ for(const s of g.seatRows){
 }
 assert(sites['Taro San Japanese Noodle Bar']>=12,'tables inside and on Clarion Court')
 assert(sites['Hummus Mediterranean Kitchen']>=14,'olive banquettes and patio')
+assert(sites['Blue Bottle Coffee']>=3,'reach the window tables from the inside aisle')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['NM Café']>=11,'third floor café')
 assert(sites['The Melt']>=17,'pergola and dining chairs')

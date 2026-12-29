@@ -45,15 +45,22 @@ export function openSeats(world){
    const X=x+a*u-b*v,Z=z+a*v+b*u
    return !crowded(X,Z,.404)&&!g.occupied(X,Z,s.aisle?.142:.083)&&abs(g.floor({x:X,z:Z})-base)<.1
   }
-  if(!room(s.side)){
-   if(s.aisle)continue
-   s.side*=-1
-   if(!room(s.side))continue
+  // Single chairs along a wall can face either way. Check the whole
+  // approach on each side, including the player's standing position.
+  // Paired chairs reject the inside approach against their neighbour.
+  let X,Z
+  const reachable=side=>{
+   if(!room(side))return false
+   const d=s.aisle?.631:.781
+   X=x+(s.aisle?-v*side:u)*d
+   Z=z+(s.aisle?u*side:v)*d
+   return !close(g,X,Z)&&abs(g.floor({x:X,z:Z})-base)<=.183&&
+    !(s.aisle&&crowded(X,Z,.551))
   }
-  const d=s.aisle?.631:.781,du=s.aisle?-v*s.side:u,dv=s.aisle?u*s.side:v
-  const X=x+du*d,Z=z+dv*d
-  if(close(g,X,Z)||abs(g.floor({x:X,z:Z})-base)>.183)continue
-  if(s.aisle&&crowded(X,Z,.551))continue
+  if(!reachable(s.side)){
+   if(!reachable(-s.side))continue
+   s.side*=-1
+  }
   // Cache the short list of seats within reach, including across a
   // bucket boundary. No city-wide distance search per displayed frame.
   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
