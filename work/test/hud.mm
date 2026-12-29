@@ -24,6 +24,14 @@ int main(){
   g.action(Action::map);draw(g,1440,900,@"hudMap");
   g.action(Action::select,23);draw(g,890,566,@"hudSmallMap");
   draw(g,1760,1100,@"hudTallMap");
+  if(g.city.compact){
+   g.city.async();
+   g.action(Action::jump);
+   if(g.jumping){
+    draw(g,890,566,@"hudBuilding");
+    g.action(Action::jump);
+   }
+  }
   g.action(Action::directory);draw(g,1440,900,@"hudShops");
   g.filter(@"books");draw(g,890,566,@"hudClosest");
   g.filter(@"Town");draw(g,1440,900,@"hudVillage");

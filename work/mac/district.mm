@@ -109,18 +109,27 @@ int main(int argc,char** argv){
   }
   printf("Compiled models in %.2f s\n",seconds()-t);fflush(stdout);
   const bool all=argc>1&&!strcmp(argv[1],"--all");
-  city.go(0);
+  // The smaller download contains the distant city and the most common
+  // arrival views. Include each view on every graphics setting. For all
+  // other blocks, compile the same geometry on the player's Mac.
+  vector<float2> stops;
+  if(!all){
+   NSSet* entries=[NSSet setWithArray:@[@"theatre",@"local271",@"wildseed",@"whole",@"paly",@"lincoln",@"village",@"creek"]];
+   for(NSDictionary* spot in city.places)if([entries containsObject:spot[@"id"]]){
+    stops.push_back(float2{[spot[@"x"] floatValue],[spot[@"z"] floatValue]});
+   }
+   if(stops.size()!=entries.count)throw std::runtime_error("An arrival view is missing.");
+  }
   for(size_t i=0;i<city.cells.size();i++)@autoreleasepool{
    auto& c=city.cells[i];
-   if(all&&i%500==0){printf("%zu blocks at %.1f s\n",i,seconds()-t);fflush(stdout);}
-   auto d=hypotf(c.x-city.p.x,c.z-city.p.z)-c.extra;
-   int done=0;
-   for(int q=all?2:3;q>=0;q--){
-    if(!all&&d>City::radiusFor(q))continue;
-    int l=all?q:City::levelFor(d,q);if(done&(1<<l))continue;
-    done|=1<<l;
-    writer.add(MeshArchive::Block,int(i),l,[city.game invokeMethod:@"make" withArguments:@[@(i),@(l)]]);
+   if(i%500==0){printf("%zu blocks at %.1f s\n",i,seconds()-t);fflush(stdout);}
+   int needed=all?7:1;
+   for(auto spot:stops){
+    float d=hypotf(c.x-spot.x,c.z-spot.y)-c.extra;
+    for(int q=0;q<=3;q++)if(d<=City::radiusFor(q))needed|=1<<City::levelFor(d,q);
    }
+   for(int l=2;l>=0;l--)if(needed&(1<<l))
+    writer.add(MeshArchive::Block,int(i),l,[city.game invokeMethod:@"make" withArguments:@[@(i),@(l)]]);
   }
   writer.save(folder);
   printf("Compiled geometry in %.2f s\n",seconds()-t);

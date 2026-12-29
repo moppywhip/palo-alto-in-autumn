@@ -469,7 +469,7 @@ struct Hud {
   double left=nx(r)+23,top=outer.origin.y,usable=half-46;
   auto closeX=nx(outer)-30;
   disk(closeX,top+30,@"xmark",A::back,0,true,31);
-  eyebrow(@"Walking map",box(left,top+20,usable-40,14),toast);
+  eyebrow(game.jumping?@"Preparing streets":@"Walking map",box(left,top+20,usable-40,14),toast);
   label(shops?@"Walk-ins":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
   Rect swap=box(left+usable-104,top+44,106,29);
   bool toggle=hit(swap,A::directory,0,@"Switch between landmarks and walk-ins   Tab");
@@ -517,7 +517,15 @@ struct Hud {
   NSString* primary=game.destination==8?@"Walk to Paly":@"Walk here";
   if(game.destination==city.goal)primary=city.guiding?@"Pause the walk":@"Resume the walk";
   pill(box(left,bottom-2*bh-8,usable,bh),primary,A::route,@"figure.walk",true);
-  pill(box(left,bottom-bh,usable,bh),@"Go there now",A::jump,@"mappin.and.ellipse");
+  auto jump=box(left,bottom-bh,usable,bh);
+  if(game.jumping&&city.next){
+   auto& visit=*city.next;
+   double progress=double(visit.complete.load())/std::max(size_t(1),visit.missing.size());
+   pill(jump,[NSString stringWithFormat:@"Cancel  ·  %.0f%%",100*progress],A::jump,@"xmark.circle");
+   save();[roundBox(jump,bh*.5) addClip];
+   fill(box(left,bottom-4,usable*progress,4),0,toast);
+   restore();
+  }else pill(jump,@"Go there now",A::jump,@"mappin.and.ellipse");
   key(@"↵",left+usable-26,bottom-1.5*bh-8);
   if(usable>=237)key(@"space",left+usable-33,bottom-.5*bh,true,39);
  }

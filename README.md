@@ -24,6 +24,7 @@ The preview is ad hoc signed and has no Apple notarization. If macOS warns on fi
 | Switch between landmarks and walk-in destinations | Tab on the map |
 | Choose a destination on the map | Arrow keys, 1–9, 0 or the letter shown next to a destination |
 | Go straight there or follow a route on foot | Space or Return on the map |
+| Cancel while the map prepares a street | Space again, choose another destination, or close the map |
 | Change the time of day | T |
 | Enter photo mode, change zoom, take a picture | C, scroll or + and −, Space |
 | Focus in photo mode | Click a detail to lock focus, 0 for autofocus, drag to reframe |
@@ -135,11 +136,14 @@ open "build/Palo Alto in Autumn.app"
 | Command from work/ | Result |
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
-| `python3 mac/build.py --pack` | Build the smaller edition, precompiling the opening view and shared models, then building other blocks during play |
+| `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at eight stops |
 | `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
 | `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
+| `sh mac/compile test/mapJump.mm -o build/mapJump && build/mapJump` | Test twelve arrivals and switching destinations on a Mac |
+| `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
+| `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
@@ -148,6 +152,8 @@ open "build/Palo Alto in Autumn.app"
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |
 
 The standard Mac build compiles three levels of detail for each street block. This takes several extra minutes at build time. The app reads nearby blocks from `streets.pack` and drops distant blocks from GPU memory. It checks a digest of the inputs so changing scene code disables stale data on a quick build. Run a standard build after changing signs, lighting, or the map.
+
+The smaller Mac build includes the same three levels of detail. It compiles nearby blocks on the Mac as you travel. The entire game works offline. Stanford Theatre, Local Union, Wildseed, Whole Foods, Town & Country, Lincoln, Paly and the creek have their arrival views ready at all four quality settings. For other destinations the map can show progress for a few seconds. You can switch destinations while the street loads.
 
 The WebGL prototype shares the town model but has its own controls and rendering. Use the Mac app for the guided walk, journal and full lighting. Build products, saved previews, downloaded reference photos and raw survey files stay outside Git.
 

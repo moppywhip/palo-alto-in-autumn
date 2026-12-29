@@ -125,7 +125,7 @@ struct City{
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
  MeshArchive archive;
- bool surveyed=false;
+ bool surveyed=false,compact=false;
  static constexpr int grades=5;
  int varieties=20;
  vector<Geom> shrubs;
@@ -136,7 +136,8 @@ struct City{
  std::atomic_size_t totalBytes{0};
  std::mutex bakeLock;
  std::atomic_int64_t waiting{0};
- dispatch_queue_t worker;
+ dispatch_queue_t worker,reader;
+ std::exception_ptr sceneError;
  bool threaded=false;
  Player p,observer;
  bool third=false,seated=false,bench=false;
@@ -190,11 +191,22 @@ struct City{
    parked.push_back({[a[3] intValue],[a[0] floatValue],[a[5] floatValue],[a[1] floatValue],[a[2] floatValue],[a[4] unsignedIntValue],1,2});
   }
   for(NSArray* c in info[@"cells"])cells.push_back(Cell{[c[0] floatValue],[c[1] floatValue],[c[2] floatValue]});
-  worker=dispatch_queue_create("garden.paloalto.scene",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
+  if(surveyed){
+   size_t staged=0;
+   for(auto &entry:archive.directory)staged+=entry.second.family==MeshArchive::Block;
+   compact=staged<3*cells.size();
+  }
+  auto order=dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0);
+  worker=dispatch_queue_create("garden.paloalto.scene",order);
+  if(compact)reader=dispatch_queue_create("garden.paloalto.reader",order);
   tick(0.001);
  }
- ~City(){finish();}
- void finish(){if(worker&&threaded)dispatch_sync(worker,^{});}
+ ~City(){discardDestination(true);finish();}
+ void finish(){
+  if(!threaded)return;
+  if(reader)dispatch_sync(reader,^{});
+  if(worker)dispatch_sync(worker,^{});
+ }
  JSValue* make(JSContext* ctx){
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
   ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
@@ -267,7 +279,7 @@ struct City{
    bool staged=archive.read(MeshArchive::Block,key,lod,src)&&src.item.extra%9==0;
    if(!staged){
     if(packedOnly)return false;
-    if(!builder){builder=[JSContext new];generator=make(builder);}
+    if(!generator){builder=[JSContext new];generator=make(builder);}
    }
    auto batch=staged?nil:[generator invokeMethod:@"make" withArguments:@[@(key),@(lod)]];
    auto geo=mesh(batch,staged?&src:nullptr);
@@ -418,21 +430,140 @@ struct City{
    }
   }
  }
+ // The compact Mac package includes the opening streets, reusable models
+ // and the survey. Build missing streets on the same serial queue used
+ // while walking. Leave the current world visible until the jump commits.
+ struct Destination {
+  vector<std::pair<size_t,int>> missing;
+  std::atomic_bool cancelled{false};
+  std::atomic_size_t complete{0};
+  std::exception_ptr failure;
+  int id=-1,quality=-1;
+ };
+ std::shared_ptr<Destination> next;
+ void discardDestination(bool keep=false){
+  if(!next)return;
+  next->cancelled=true;
+  if(!keep){
+   // Scrolling around the shop directory should release distant geometry.
+   std::lock_guard lock(bakeLock);
+   for(auto [i,l]:next->missing){
+    auto &c=cells[i];auto &g=c.geo[l];
+    if(g&&c.preferred<0&&hypotf(c.x-p.x,c.z-p.z)-c.extra>radiusFor(next->quality)+114){
+     totalBytes-=g->v.length+g->i.length;g.reset();
+    }
+   }
+  }
+  next.reset();
+ }
+ void stageDestination(int id,int quality){
+  if(!compact||!threaded||id<0||id>=targets.count)return;
+  if(next&&next->id==id&&next->quality==quality)return;
+  discardDestination();
+  sceneEpoch++;
+  auto task=next=std::make_shared<Destination>();
+  task->id=id;task->quality=quality;
+  NSDictionary* spot=targets[id];float x=[spot[@"x"] floatValue],z=[spot[@"z"] floatValue];
+  {
+   std::lock_guard lock(bakeLock);
+   for(size_t i=0;i<cells.size();i++){
+    auto &c=cells[i];
+    auto d=hypotf(c.x-x,c.z-z)-c.extra;
+    if(d>radiusFor(quality))continue;
+    int l=levelFor(d,quality);
+    MeshArchive::Item key={MeshArchive::Block,uint32_t(i),uint32_t(l)};
+    if(c.geo[l]||archive.directory.count(key.index()))continue;
+    task->missing.emplace_back(i,l);
+   }
+  }
+  if(task->missing.empty())return;
+  dispatch_async(worker,^{
+   size_t block=0;
+   try{
+    for(auto [i,l]:task->missing){
+     if(task->cancelled)return;
+     bool build=false;
+     {
+      std::lock_guard lock(this->bakeLock);
+      auto &c=this->cells[i];
+      if(!c.geo[l]&&!c.pending[l])build=c.pending[l]=true;
+     }
+     if(build)this->bake(i,l);
+     task->complete=++block;
+    }
+   }catch(...){
+    auto [i,l]=task->missing[block];
+    std::lock_guard lock(this->bakeLock);
+    this->cells[i].pending[l]=false;
+    task->failure=std::current_exception();
+    task->complete=task->missing.size();
+   }
+  });
+ }
+ bool destinationReady()const{
+  if(!next)return true;
+  if(next->complete!=next->missing.size())return false;
+  if(next->failure)std::rethrow_exception(next->failure);
+  return true;
+ }
  void async(){
   if(threaded)return;
   threaded=true;
   builder=nil;generator=nil;
-  if(archive.active())return;
+  if(archive.active()&&!compact)return;
   dispatch_async(worker,^{@autoreleasepool{
-   this->builder=[JSContext new];this->generator=this->make(this->builder);
+   // A failed speculative warmup must not escape the dispatch block.
+   // Retry on demand, so the map can report a normal load error.
+   try{this->builder=[JSContext new];this->generator=this->make(this->builder);}
+   catch(const std::exception& e){this->builder=nil;NSLog(@"Street warmup: %s",e.what());}
   }});
  }
+ // Packed geometry can load even while the JavaScript worker starts up
+ // or builds a complex block. Only that worker may use the generator.
+ void backgroundBlock(size_t i,int level,bool speculative,unsigned epoch,bool packed){
+  try{
+   if(speculative&&epoch!=sceneEpoch){
+    std::lock_guard lock(bakeLock);
+    auto& c=cells[i];
+    if(c.preferred!=level){c.pending[level]=false;waiting--;return;}
+   }
+   if(!bake(i,level,packed)){
+    // A bad page falls back to the normal source, on the right queue.
+    dispatch_async(worker,^{this->backgroundBlock(i,level,speculative,epoch,false);});
+    return;
+   }
+  }catch(...){
+   std::lock_guard lock(bakeLock);
+   cells[i].pending[level]=false;
+   if(!sceneError)sceneError=std::current_exception();
+  }
+  waiting--;
+ }
+ float2 lastCenter={};
+ std::atomic_uint sceneEpoch{0};
  void load(float distance=325,int quality=2,bool synchronous=false){
+  // On a continuous ride, compile the next band before it comes into
+  // view. Nothing in the renderer changes LOD until the actual boundary.
+  // Queue these after the current view and skip speculative work on cuts.
+  float2 center={p.x,p.z},motion=center-lastCenter;
+  lastCenter=center;
+  const float travel=length(motion);
+  const bool riding=compact&&threaded&&!synchronous&&!next&&travel>1&&travel<25;
+  const auto ahead=center+motion*(riding?42.f/travel:0.f);
+  const auto epoch=synchronous?++sceneEpoch:sceneEpoch.load();
   vector<std::pair<float,std::pair<size_t,int>>> needs;
   {
    std::lock_guard lock(bakeLock);
+   if(sceneError)std::rethrow_exception(sceneError);
    for(size_t i=0;i<cells.size();i++){
     auto& c=cells[i];float d=hypotf(c.x-p.x,c.z-p.z)-c.extra;
+    if(riding&&d<=distance+43){
+     float future=hypotf(c.x-ahead.x,c.z-ahead.y)-c.extra;
+     int lod=levelFor(future,quality);
+     if(future<=distance&&(d>distance||lod>levelFor(d,quality))&&!c.geo[lod]&&!c.pending[lod]){
+      c.pending[lod]=true;needs.push_back({distance+1+future,{i,lod}});
+     }
+    }
     if(d>distance){
      c.preferred=-1;
      // Keep a margin when circling a block, but let the GPU release
@@ -451,8 +582,8 @@ struct City{
   std::sort(needs.begin(),needs.end());
   // On a jump, decode independent pages in parallel. No worker here ever
   // enters a JSContext. Missing pages stay on the serial generator below.
-  if(synchronous&&needs.size()>=12&&archive.active()){
-   finish();
+  if(synchronous&&archive.active()&&!needs.empty()&&(compact||needs.size()>=12)){
+   if(!compact||waiting)finish();
    const auto count=needs.size(),lanes=std::min(count,size_t(6));
    auto* list=needs.data();
    array<std::exception_ptr,6> errors{};
@@ -471,9 +602,15 @@ struct City{
    size_t i=t.second.first;int level=t.second.second;
    if(level<0)continue;
    if(!threaded)bake(i,level);
-   else{waiting++;dispatch_async(worker,^{this->bake(i,level);this->waiting--;});}
+   else{
+    bool speculative=t.first>distance;
+    MeshArchive::Item key={MeshArchive::Block,uint32_t(i),uint32_t(level)};
+    bool packed=reader&&archive.directory.count(key.index());
+    waiting++;
+    dispatch_async(packed?reader:worker,^{this->backgroundBlock(i,level,speculative,epoch,packed);});
+   }
   }
-  if(synchronous)finish();
+  if(synchronous&&(!compact||waiting))finish();
  }
  void go(int i){
   dryLeaves=0;

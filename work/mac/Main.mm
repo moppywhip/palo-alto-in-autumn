@@ -529,7 +529,15 @@ static NSString* appName=@"Palo Alto in Autumn";
   if(dx)[overlay mouseDragged:event(NSEventTypeLeftMouseDragged,dx)];
   [overlay mouseUp:event(NSEventTypeLeftMouseUp,dx)];
  };
- auto advance=[&](int count){for(int i=0;i<count;i++){@autoreleasepool{[self frame];}}};
+ auto advance=[&](int count){
+  if(g.jumping){
+   // Simulated input can arrive faster than a background block can be
+   // built. Exercise the same completion path as the on-screen map.
+   c.finish();[self frame];
+   require(!g.jumping,"Map jump still pending after compilation");
+  }
+  for(int i=0;i<count;i++){@autoreleasepool{[self frame];}}
+ };
  auto press=[&](A action,int i=0){
   if(g.controls.empty())throw std::runtime_error("No controls.");
   auto find=[&]()->Button{

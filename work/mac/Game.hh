@@ -95,7 +95,34 @@ struct Game {
   toastText=s;toastUntil=seconds()+duration;refresh=true;
  }
  void releaseKeys(){keyboard.reset();shift=false;lookX=lookY=0;movePadX=movePadZ=lookPadX=lookPadY=0;}
+ // The map stays interactive while a compact installation draws streets
+ // away from the opening view. Delay speculative work while typing.
+ bool jumping=false;
+ double prepareAt=0,nextProgress=0;
+ void cancelJump(){
+  jumping=false;
+  prepareAt=0;
+  city.discardDestination();
+ }
+ void jump(){
+  if(jumping){cancelJump();return;}
+  if(directory&&matches.empty())return;
+  city.stageDestination(destination,renderer.quality);
+  if(city.destinationReady()){go(destination);return;}
+  jumping=true;prepareAt=0;nextProgress=0;
+ }
+ void mapStep(){
+  double now=seconds();
+  if(jumping){
+   if(city.destinationReady()){go(destination);return;}
+   if(now>nextProgress){nextProgress=now+.082;refresh=true;}
+  }else if(prepareAt&&now>prepareAt){
+   prepareAt=0;
+   city.stageDestination(destination,renderer.quality);
+  }
+ }
  void panel(Page next){
+  cancelJump();
   page=next;controls.clear();refresh=true;resetInput=true;releaseKeys();
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
@@ -135,6 +162,8 @@ struct Game {
  // journal entries in City so reordering shops never moves a photo.
  void select(int i){
   if(i<0||i>=city.targets.count)return;
+  if(i!=destination)cancelJump();
+  if(!jumping&&page==Page::map&&city.compact)prepareAt=seconds()+.212;
   destination=i;refresh=true;
   directory=i>=city.places.count;
   if(!directory)landmark=i;
@@ -150,6 +179,7 @@ struct Game {
   return [[plain componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet] componentsJoinedByString:@""];
  }
  void filter(NSString* query,int preferred=-1){
+  cancelJump();
   directory=true;search=query;matches.clear();wheelTravel=0;refresh=true;
   NSString* needle=simplified(query);
   bool found=false;
@@ -177,6 +207,7 @@ struct Game {
  void go(int i){
   if(i<0||i>=city.targets.count)return;
   if(camera)cameraMode(false);
+  city.discardDestination(true);
   city.go(i);renderer.invalidate();
   city.p.fov=fov;
   destination=i;panel(Page::street);hide=false;
@@ -311,7 +342,7 @@ struct Game {
     break;
    case A::clearFilter:filter(@"",destination);break;
    case A::route:if(!directory||!matches.empty())walk(destination);break;
-   case A::jump:if(!directory||!matches.empty())go(destination);break;
+   case A::jump:jump();break;
    case A::select:select(tag);break;
    case A::viewSpot:panel(P::map);select(tag);
     centerX=[city.places[tag][@"x"] floatValue];centerZ=[city.places[tag][@"z"] floatValue];mapZoom=4.f;break;
@@ -374,6 +405,7 @@ struct Game {
  void step(float dt){
   if(!active&&!test)return;
   pad(dt);
+  if(page==Page::map)mapStep();
   if(menu()){audio.update(city,bike,true,clock);return;}
   auto key=[&](int v){return float(keyboard[v]);};
   float x=key(2)-key(0)+movePadX,z=key(13)+key(126)-key(1)-key(125)+movePadZ;

@@ -32,7 +32,7 @@ int main(int argc,char** argv){
     printf("%-22s  %5.1f ms map  %5.1f ms frame  %7.1f MB Metal\n",
        [[city.places[j] objectForKey:@"name"] UTF8String],(ready-stamp)*1000,(seconds()-ready)*1000,dev.currentAllocatedSize/1e6);
     if(city.waiting||!r.meshCount)throw std::runtime_error("Unfinished city move.");
-    if(city.surveyed&&city.generator)throw std::runtime_error("Full map missing a block.");
+    if(city.surveyed&&!city.compact&&city.generator)throw std::runtime_error("Full map missing a block.");
    }
   }
   return 0;
