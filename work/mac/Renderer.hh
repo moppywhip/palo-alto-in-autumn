@@ -197,6 +197,7 @@ struct Renderer {
   float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.walker=vec4(city.p.pos(),time);
+  f.pastWalker=history?previous.walker:f.walker;
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
   f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
   f.probeGrid=float4{ProbeColumns*ProbeAcross,ProbeBands*ProbeDown,ProbeSpan,ProbeHeight};

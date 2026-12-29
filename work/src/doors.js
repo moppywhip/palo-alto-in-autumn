@@ -4,6 +4,18 @@
 import {M} from './palette.js'
 import {silver} from './millwork.js'
 import {glazing} from './display.js'
+// A hinged decal needs the pivot AND its rectangle on a sign page.
+// Printed door panels carry their color in the artwork. Reuse the four
+// pigment bytes for 13+13 bits (half pixels on 4096²) and six page bits.
+// Keep the ordinary hinge encoding for collision, sweep and culling.
+function packPrint(b,j){
+ const u=b.v[j*5+3],v=b.v[j*5+4],page=Math.floor(u*.5+.25)
+ if(!(page>=0&&page<64&&u>=page*2&&u<=page*2+1&&v>=0&&v<=1))
+  throw Error('Invalid door print '+[u,v])
+ const x=Math.min(8191,Math.round((u-2*page)*8192)),y=Math.min(8191,Math.round(v*8192))
+ const code=x|(y<<13)|(page<<26),k=j*4
+ b.c[k]=code;b.c[k+1]=code>>>8;b.c[k+2]=code>>>16;b.c[k+3]=code>>>24
+}
 export const swingPair=(f,l,g,w,h,trim,handles,panel)=>swing(f,l,g,w,h,trim,handles,0,panel)
 export function swing(f,l,g,w,h,trim,handles=silver,hinge=0,panel){
  const r=hinge?w:w*.5,sides=hinge?[hinge]:[-1,1]
@@ -31,6 +43,8 @@ export function swing(f,l,g,w,h,trim,handles=silver,hinge=0,panel){
   }
   if(panel)panel(q,l,s,r,h)
   for(let j=first;j<f.b.vi;j++){
+   const m=f.b.n[j*4+3]
+   if(m===M.SIGN||m===M.LIT)packPrint(f.b,j)
    f.b.v[j*5+3]=s*(4096+a.x);f.b.v[j*5+4]=4096+a.z
   }
   a.box(0,h/2,0,.087,h+.013,.168,trim,17)

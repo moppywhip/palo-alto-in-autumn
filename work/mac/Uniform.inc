@@ -6,7 +6,7 @@ struct Frame {
  float4 forward,right,up;
  float4 viewRect,proj,texels,mood;
  float4 sunXY,film,field;
- float4 pastEye,shake,probe,probeGrid,walker;
+ float4 pastEye,shake,probe,probeGrid,walker,pastWalker;
  float4 breeze; // wind time, previous time, canopy blend span, half shadow width in texels
 };
 // A displaced ground leaf stays with its original block. Only leaves

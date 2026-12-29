@@ -30,6 +30,12 @@ void main(){
  if(mat>=99&&mat<=124)mat=mat>112?34:33;
  coord=uv;if((mat==33||mat==34)&&coord.x>1.5)coord.x-=floor(coord.x*.5+.18)*2.;dye=pigment;
  dye.a*=1.14865;
+ if((mat==21||mat==22)&&uv.y>2048.&&abs(uv.x)>2048.){
+  uvec4 code=uvec4(round(pigment*255.));
+  uint p=code.x|(code.y<<8u)|(code.z<<16u)|(code.w<<24u);
+  coord=vec2(p&8191u,(p>>13u)&8191u)/8192.;
+  dye=vec4(1.);
+ }
  vec4 P=vec4(position,1);
  vec3 N=info.xyz*(1./126.);
  #ifdef INSTANCE

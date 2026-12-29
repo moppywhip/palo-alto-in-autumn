@@ -377,6 +377,22 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(flutter,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
+ if(ob.spin.w==0.f&&hinged(a.uv)&&a.uv.y!=12288.f){
+  // The sensor follows the walker. The camera can be several metres
+  // behind. Reconstruct the actual old rotation for the whole doorway.
+  if(f.shake.w>.00001f){
+   float3 then=a.p,oldN=0;
+   swing(then,oldN,a.uv,f.pastWalker);
+   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+  }
+  if(m==21||m==22){
+   // src/doors.js stores the artwork coordinates in the pigment bytes.
+   uint pack=as_type<uint>(a.color);
+   a.uv=float2((pack>>26u)*2u,0u)+float2(pack&8191u,(pack>>13u)&8191u)/8192.f;
+   c=1.f;
+  }
+ }
  if(hasPriorPose&&f.shake.w>.00001f){
   // Reproject the deformed mesh from the previous rendered pose. A single
   // root velocity leaves trails around moving shoes, fingers and spokes.
