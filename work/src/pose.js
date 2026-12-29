@@ -153,8 +153,8 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
   q[l+3]=p+shut*((.973*eyeY-.00154)*y+.0013*x)
   // A separate lash line retains thickness when the cornea closes.
   const lash=v+19*12
-  q[lash]=x;q[lash+1]=y*(1-.614*shut);q[lash+2]=z
-  q[lash+3]=p+shut*((.614*eyeY-.00315)*y+.0027*x)
+  q[lash]=x;q[lash+1]=y*(1-.523*shut);q[lash+2]=z
+  q[lash+3]=p+shut*((.523*eyeY-.00301)*y+.00188*x)
   q[j]=x;q[j+1]=y;q[j+2]=z;q[j+3]=p-open*(y+.263*x)
   q[k]=a*x+b*y;q[k+1]=c*(a*y-b*x)+d*z;q[k+2]=d*(b*x-a*y)+c*z
   q[k+3]=p-.096*(x-q[k])+1.65*(y-q[k+1])

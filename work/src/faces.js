@@ -3,7 +3,8 @@
 // glasses, so changes in cheek depth and brow shape leave no daylight.
 import {M,TAU,pi,abs,sin,cos,max,min,sqrt,mix,smooth,tint,blend,rng} from './palette.js'
 import {curve,patch,bell,lineOf,thread} from './tailor.js'
-import {cornea,eyeSpace} from './cornea.js'
+import {cornea,eyeSpace,fitHead} from './cornea.js'
+import {ear} from './auricle.js'
 import {hairStyle} from './locks.js'
 
 const skin=76,fibre=77
@@ -27,16 +28,16 @@ function weight(b,i,k,p){
 function contours(seed,width){
  const r=rng(seed*3026+713),broad=smooth(.903,1.104,width)
  const age=seed===29||seed===56?1:r.b(.02,.63)
- const jaw=.853+.201*broad+r.b(-.094,.128),cheek=r.b(.656,1.364)
+ const jaw=.867+.167*broad+r.b(-.073,.104),cheek=r.b(.656,1.364)
  const nose=r.b(.606,1.141),bridge=r.b(.655,1.186),wing=r.b(9.32,14.61)
  const brow=r.b(.77,1.48),chin=r.b(.427,1.75),depth=r.b(.945,1.052)
  const eyes=r.b(29.08,33.012),orbital=r.b(.73,1.196),cheekbone=r.b(39.2,45.3)
  const span=.956+.06*broad+r.b(-.052,.073),height=r.b(.954,1.067)
  const lipWidth=r.b(20.802,26.615),lipSize=r.b(.75,1.311)
- const smile=r.b(-1.255,4.19),slant=r.b(-1.02,2.27)
- const lip=z=>40.68+.357*cos(.296*z)+smile*(z/lipWidth)**2+.017*z
- const eyeSize=r.b(13.053,15.625),eyeLift=r.b(.772,1.186),tilt=r.b(-.31,.385)
- const arch=r.b(2.029,5.821),browHeight=r.b(110.982,115.249),browWidth=r.b(1.377,2.719)
+ const smile=r.b(1.631,5.82),slant=r.b(-.59,1.55)
+ const lip=z=>40.93+.244*cos(.296*z)+smile*(z/lipWidth)**2+.023*z
+ const eyeSize=r.b(14.313,16.085),eyeLift=r.b(.883,1.061),tilt=r.b(-.31,.385)
+ const arch=r.b(2.029,5.821),browHeight=r.b(113.683,117.168),browWidth=r.b(1.377,2.719)
  const iris=r.pick([0x63412b,0x514829,0x644532,0x5a5442,0x71452b,0x49382a,0x466378,0x526b5a])
  const ear=r.b(.919,1.05),puff=r.b(-2.684,3.281),noseHeight=r.b(-1.732,2.644),nasalWidth=r.b(8.65,11.838)
  const outline=skull.map(([y,l,h,w])=>[
@@ -49,16 +50,16 @@ function contours(seed,width){
   const base=mix(rear,face,.5+.5*(c>0?c**.716:c))
   if(c<.01||y>166)return base
   const a=abs(z)
-  const malar=cheek*7.1*bell(a-cheekbone,19)*bell(y-78,15.5)
+  const malar=cheek*7.61*bell(a-cheekbone,21.15)*bell(y-76,18.2)
   const under=-2.07*bell(a-54,11)*bell(y-51,13)+puff*bell(a-32,21)*bell(y-52,23)
-  const orbit=-6.01*orbital*bell(a-eyes,17)*bell(y-97,8.7)
-  const supra=3.161*brow*bell(a-30,22)*bell(y-110-a*.099,8)
-  const ridge=11.36*bridge*bell(y-83,23)*bell(a,8.85)
-  const tip=15.39*nose*bell(y-68.79-noseHeight,8.24)*bell(a,nasalWidth)
-  const ala=7.807*bell(y-65.41,6.17)*bell(a-wing,6.16)
-  const crease=-(1.207+1.518*age)*bell(a-(16+(66-y)*.393),4.77)*bell(y-52,14)
-  const bow=3.91*bell(a,lipWidth)*bell(y-42.56,8)-1.31*bell(a,3.79)*bell(y-54,7)
-  const jaw=chin*3.47*bell(a,18)*bell(y-13,9)-2.407*bell(a,16)*bell(y-29,4.86)
+  const orbit=-4.51*orbital*bell(a-eyes,18.3)*bell(y-97,12.47)
+  const supra=2.897*brow*bell(a-30,22)*bell(y-113-a*.099,9.13)
+  const ridge=10.19*bridge*bell(y-83,24.5)*bell(a,9.38)
+  const tip=13.67*nose*bell(y-68.54-noseHeight,9.88)*bell(a,nasalWidth+.68)
+  const ala=7.16*bell(y-65.31,6.84)*bell(a-wing,6.67)
+  const crease=-(.877+1.153*age)*bell(a-(16+(66-y)*.393),4.77)*bell(y-52,14)
+  const bow=3.67*bell(a,lipWidth*1.09)*bell(y-42.56,9.612)-1.31*bell(a,3.79)*bell(y-54,7)
+  const jaw=chin*2.92*bell(a,19)*bell(y-13,11.3)-1.621*bell(a,18)*bell(y-29,7.14)
   const temple=-age*(1.167*bell(y-87,4.37)*bell(a-eyes-2,16)+1.03*bell(y-64,19)*bell(a-49,11))
   return base+(temple+malar+under+orbit+supra+ridge+tip+ala+crease+bow+jaw)*smooth(.05,.659,c)
  }
@@ -74,7 +75,7 @@ function faceSurface(s){
  const {b,level:c,tone,hair,extra,front,loc,outline,lip,lipWidth,world,eyes,age,cheekbone,wing}=s
  const sections=c===2?stations:c?middle:[0,24,65,88,123,162,195,215],cols=c===2?64:c?24:9
  let section,y
- const shadow=blend(tone,0x532820,.49),rouge=blend(tone,0xcf604b,.52)
+ const shadow=blend(tone,0x532820,.49),rouge=blend(tone,0xc85245,.637)
  const beard=extra==='beard',salt=age>.91
  // Concentrate more samples around the bridge and orbital rims.
  s.surface(cols,sections.length-1,17,(u,v,i,j)=>{
@@ -84,13 +85,13 @@ function faceSurface(s){
   let jaw=smooth(57,22,y)*smooth(-.003,.862,C)
   if(C>0){
    const socket=bell(y-99,9.56)*bell(A-eyes,18.71)
-   const cheek=bell(A-cheekbone,19.9)*bell(y-73.6,15.97)
+   const cheek=bell(A-cheekbone,22.841)*bell(y-74.567,16.927)
    const mouth=bell(y-lip(z),6.18)*bell(A,lipWidth*1.04)
    const m=bell(y-65,9)*bell(z,17)
-   base=blend(tone,rouge,.412*cheek+.311*m+.147*mouth)
-   base=blend(base,shadow,.29*socket+.12*bell(A-eyes,19)*bell(y-87,5.1))
-   ao*=1-.246*socket-.209*bell(y-60,4.61)*bell(z,16)-.14*bell(y-31,4.67)*bell(z,16)
-   ao*=1-.369*mouth-.104*bell(y-43,6.2)*bell(A-lipWidth,4.5)
+   base=blend(tone,rouge,.563*cheek+.347*m+.14*mouth)
+   base=blend(base,shadow,.211*socket+.09*bell(A-eyes,19)*bell(y-87,5.1))
+   ao*=1-.199*socket-.287*bell(y-61,5.434)*bell(z,17)-.104*bell(y-31,5.138)*bell(z,16)
+   ao*=1-.206*mouth-.104*bell(y-43,6.2)*bell(A-lipWidth,4.5)
    if(salt)ao*=1-.199*bell(y-89,3.4)*bell(A-eyes,16)-.131*bell(A-54,8)*bell(y-97,7)-.109*bell(y-27,6.7)*bell(A-25,8)
    if(A<lipWidth+1.7)jaw=mix(jaw,smooth(lip(z)+2.2,lip(z)-1.9,y)*.91,smooth(lipWidth+2,lipWidth*.85,A))
   }
@@ -103,17 +104,20 @@ function faceSurface(s){
   return [world(x,y,z),tint(base,.998+.008*sin(29*z+37*y)),skin,ao,jaw]
  })
  if(c){
-  const earTone=blend(tone,0x783126,.364)
   for(let d of [-1,1]){
    const at=s.span*72*d
-   s.ell(world(-2,82,at),13,26.9*s.ear,10.54,tone)
+   const start=b.vi
+   ear(b,world,d,at*d,s.ear,tone,c===2)
+   for(let i=start;i<b.vi;i++)weight(b,i,1,0)
    if(c===1)continue
-   s.ell(world(-1,83,at+7.73*d),9.403,17.25*s.ear,4.335,earTone)
-   const outline=lineOf(14,t=>world(12*cos(t*4.8-.824)-3,85+21.5*s.ear*sin(t*4.8-.824),at+d*(8.1+1.55*sin(t*4.8))))
-   s.sew(outline,2.274,blend(tone,0xe2a081,.2))
-   s.sew(lineOf(8,t=>world(5*cos(t*4.29-.135)-4,86+13*s.ear*sin(t*4.29-.135),at+d*11.58)),1.79,tone)
-   const z=d*(wing-1.792)
-   s.ell(world(front(62,z)+.11,62,z),1.738,1.204,3.232,tint(earTone,.591))
+   // Sweep a crescent along the underside of each nasal wing.
+   // Its edges sit tangent to the skin instead of standing proud.
+   s.surface(11,4,1,(u,v)=>{
+    const z=d*(wing-6.577+8.832*u),r=sin(pi*u)**.725
+    const y=60.946-.191*u+1.216*r+3.038*(v-.5)*r
+    const deep=r*(.155+.845*sin(pi*v))
+    return [world(front(y,z)+.398,y,z),blend(tone,0x752f23,.808*deep),skin,.842-.25*deep]
+   },false,d<0)
    if(salt){
     const fold=(z,y)=>world(front(y,z)+.376,y,z)
     for(let j=0;j<3;j++)s.sew(lineOf(11,t=>{
@@ -138,16 +142,16 @@ function expression(s){
  const {level,tone,hair,extra,age,iris,arch,eyeSize,eyeLift,eyes,slant,tilt,browHeight,browWidth,lipWidth,lipSize,front,world,lip}=s
  const fine=level===2,lash=blend(tone,tint(hair,.674),.836)
  const brow=blend(hair,0x382220,.38),eyelid=blend(tone,0xaa5740,.188)
- const lipTint=blend(tone,0xa53337,.478),smileLine=blend(tone,0x320e0c,.694)
+ const lipTint=blend(tone,0xad423e,.468),smileLine=blend(tone,0x320e0c,.887)
  for(const d of [-1,1]){
   const row=t=>98+slant*t+d*tilt
   const hood=(u,upper)=>{
    const t=2*u-1,z=d*(eyes+t*eyeSize)
-   const shape=max(0,1-t*t)**.713
-   let y=row(t)+shape*eyeLift*(upper?4.744-.675*t:-3.234+.35*t)
+   const shape=max(0,1-t*t)**.672
+   let y=row(t)+shape*eyeLift*(upper?5.943-1.062*t:-4.57+.452*t)
    return [z,y,shape,t]
   }
-  const lens=(z,y,t)=>front(98,z)+.347+(4.962+3.192*t)*(1-t*t)-.037*(y-row(t))**2
+  const lens=(z,y,t)=>front(98,z)+.467+(5.627+3.556*t)*(1-t*t)-.033*(y-row(t))**2
   const pts=fine?28:10
   // Trace the visible part of the cornea directly between the lid edges.
   // This lets the eyelids close without a white sphere coming through.
@@ -157,16 +161,17 @@ function expression(s){
   },false,d<0)
   if(fine){
    for(const up of [false,true]){
-    s.surface(pts,7,16,(u,v)=>{
+    s.surface(pts,10,16,(u,v)=>{
      const [z,edge,shape,t]=hood(u,up)
-     const y=edge+(up?10.62:-12.86)*v*(.389+.611*shape)
+     const y=edge+(up?10.62:-14.236)*v*(.389+.611*shape)
      const fade=1-smooth(.012,.93,v)
      const roll=bell(v-.174,.16)*shape,fold=bell(v-(up?.56:.682),up?.104:.139)*shape
      const x=front(y,z)+(lens(z,edge,t)+.148-front(edge,z))*fade
-      +.227*roll-(up?.423:.183)*fold-.32*smooth(.661,1,v)
-     const color=blend(eyelid,tone,.06+.84*v)
+      +.171*roll-(up?.412:.068)*fold-.121*smooth(.739,1,v)
+     const blush=bell(abs(z)-s.cheekbone,22.841)*bell(y-74.567,16.927)
+     const color=blend(eyelid,blend(tone,0xc85245,.359*blush),.186+.804*v)
      const shade=bell(y-99,9.6)*bell(abs(z)-eyes,19)
-     const ao=1-.214*shade-.046*fade+.093*roll-(up?.171:.077)*fold
+     const ao=1-.201*shade-.014*fade+.116*roll-(up?.188:.021)*fold
      return [world(x,y,z),color,skin,ao,fade]
     },false,(d<0)===up)
    }
@@ -175,11 +180,30 @@ function expression(s){
   s.joint(19,()=>s.sew(lineOf(lashPoints,t=>{
    const [z,y,height,q]=hood(t,true)
    return world(lens(z,y,q)+.538,y+.224,z)
-  }),lineOf(lashPoints,t=>.171+.64*sin(pi*t)**.489),lash,skin,5))
-  const archSpan=42.3*eyeSize/14
-  const archAt=u=>[d*(eyes-archSpan*.433+u*archSpan),browHeight+arch*sin(pi*u)-1.893*u+tilt*d*2.9]
+  }),lineOf(lashPoints,t=>.152+1.041*sin(pi*t)**.514*(.641+.789*t)),lash,skin,5))
+  if(fine){
+   // Tapered outside corner, a few lashes and a fine, warm waterline.
+   // Weight to the closed lid so the two edges still meet at a blink.
+   s.joint(16,()=>{
+    const line=(u,dy)=>{
+     const [z,y,,t]=hood(u,false)
+     return world(lens(z,y,t)+.397,y+dy,z)
+    }
+    s.sew(lineOf(17,u=>line(u,-.199)),lineOf(17,u=>.042+.31*sin(pi*u)**.49),blend(eyelid,0x9a4839,.31),skin,4)
+    s.sew(lineOf(9,u=>line(.614+.376*u,-.077)),lineOf(9,u=>.067+.224*sin(pi*u)**.53),blend(eyelid,lash,.557),skin,4)
+   })
+   s.joint(19,()=>{
+    for(let j=0;j<7;j++){
+     const u=.621+.0531*j,[z,y,,t]=hood(u,true),x=lens(z,y,t)+.524
+     s.sew(lineOf(4,r=>world(x+1.923*r-(1.823+.177*j)*r*r,y+.597*r+1.955*r*r,z+d*(.983+.213*j)*r)),
+      [.381,.329,.177,.036],lash,77,4)
+    }
+   })
+  }
+  const archSpan=42.61*eyeSize/15.17
+  const archAt=u=>[d*(eyes-archSpan*.433+u*archSpan),browHeight+arch*sin(pi*u)-2.486*u+tilt*d*3.68]
   s.surface(fine?12:6,fine?4:2,1,(u,v)=>{
-   const [z,c]=archAt(u),y=c+browWidth*(2*v-1)*(.41+.712*sin(pi*u)**.477)*(1.297-.549*u)
+   const [z,c]=archAt(u),y=c+browWidth*(2*v-1)*(.29+.761*sin(pi*u)**.561)*(1.297-.549*u)
    return [world(front(y,z)+1.02+.208*sin(v*pi),y,z),blend(brow,tone,.071+.194*(1-sin(pi*u))+.372*(1-sin(pi*v)**.58)),fibre,.88]
   },false,d<0)
   if(fine)for(let j=0;j<25;j++){
@@ -194,16 +218,20 @@ function expression(s){
   s.surface(fine?24:10,fine?5:2,17,(u,v)=>{
    const z=(2*u-1)*lipWidth,p=lip(z),edge=sin(pi*u)**.646
    const cupid=3.401+1.826*bell(abs(z)-6,4.51)
-   const y=p+side*(.566+lipSize*(h?5.97:cupid)*v)*edge
-   const plump=2.82*(1-v*v)+.714*sin(pi*v)
-   const color=blend(tint(lipTint,h?1.031:.902),tone,.371*v)
-   return [world(front(y,z)+.431+plump*edge,y,z),color,skin,.718+.264*sin(pi*v*.664),h?.99:0]
+   const y=p+side*(.367+lipSize*(h?5.436:cupid)*v)*edge
+   const plump=2.598*(1-v*v)+.697*sin(pi*v)
+   const color=blend(tint(lipTint,h?1.028:.937),tone,.028+.685*v*v)
+   return [world(front(y,z)+.314+plump*edge,y,z),color,skin,.801+.161*sin(pi*v*.733)+(h?.175:.045)*bell(v-.364,.195)*edge,h?mix(.17+.82*edge,.99,v):0]
   },false,h)
  }
- s.surface(fine?24:10,3,17,(u,v)=>{
+ // A narrow sliver of enamel under the upper lip is concealed at rest.
+ // Let the jaw open the centre more than the two anchored corners.
+ s.surface(fine?24:10,fine?10:3,17,(u,v)=>{
   const z=(2*u-1)*lipWidth,p=lip(z),edge=sin(pi*u)**.646
-  const y=p+(2*v-1)*1.746*edge
-  return [world(front(p,z)+.45+2.38*edge,y,z),smileLine,skin,.793,1-v]
+  const y=p+(2*v-1)*1.461*edge
+  const tooth=fine?bell(v-.725,.113)*smooth(.396,.92,edge):0
+  const color=blend(smileLine,0xe8d4c2,.824*tooth)
+  return [world(front(p,z)+.232+2.215*edge,y,z),color,skin,.736+.124*tooth,(1-v)*(.17+.82*edge)]
  },false)
 }
 
@@ -247,6 +275,7 @@ function fittings(s){
 }
 
 export function streetFace(b,level,tone,hair,cut,extra,width,id){
+ const start=b.vi
  const moving=level===2&&cut!=='helmet'
  const s={b,level,tone,hair,cut,extra,width,id,...contours(id,width)}
  const rigid=(i)=>{for(;i<b.vi;i++)weight(b,i,1,0)}
@@ -276,4 +305,5 @@ export function streetFace(b,level,tone,hair,cut,extra,width,id){
  if(level)expression(s)
  hairStyle(s)
  if(level)fittings(s)
+ fitHead(b,start,1.611)
 }

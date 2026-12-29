@@ -313,21 +313,7 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
 }
 // The pupil and iris never leave the aperture. Keep coordinates in
 // millimetres along the eyes, with the same pivot as the lid bone.
-inline float3 corneaUV(float3 rest,uchar span,float forwardY,float compression,float t){
- float side=sign(rest.z);
- float2 origin=span?float2((26.f+.04f*span)*side,1611.f):float2(31.65f*side,1590.f);
- float2 p=1000.f*rest.zy-origin;
- float shade=(.933f-.437f*smoothstep(.3f,5.37f,p.y)-.131f*smoothstep(2.f,4.2f,-p.y));
- // Bone 16 closes downwards. Recover the height on the sphere from
- // the compressed lid, so a half-blink leaves a round pupil.
- p.y=p.y*compression-(1.f-compression)*(1.54f/.973f);
- float down=smoothstep(.08f,.41f,-forwardY);
- // Shared between the eyes, offset between diners.
- t+=float(span)*.271f;
- float turn=smoothstep(.767f,.931f,sin(2.113f*t+.1f))-.69f*smoothstep(.63f,.739f,cos(1.611f*t));
- p-=float2(.49f*turn-side*(.11f+.319f*down),.877f-1.91f*down+.17f*sin(.947f*t));
- return float3(p,shade);
-}
+#include "Portrait.metal"
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],device const char* ranks [[buffer(7)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -520,29 +506,11 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
 #include "Drapery.metal"
 #include "Surface.metal"
 #include "Ramona.metal"
-inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
- float r=length(p);
- float2 delta=fwidth(p);
- float aa=clamp(.469f*max(delta.x,delta.y),.162f,3.75f);
- float fill=1-smoothstep(5.84f-aa,5.84f+aa,r);
- float light=.55f-.435f*saturate(p.y/5.49f+.461f);
- float angle=atan2(p.y,p.x);
- float fibre=(.42f*sin(34.f*angle+r*.52f)+.29f*cos(57.f*angle-.271f*r))*(1.f-smoothstep(.19f,.57f,aa));
- float3 sclera=mix(float3(.87f,.834f,.756f),float3(.622f,.417f,.351f),.231f+.664f*smoothstep(6.2f,15.44f,r));
- float3 iris=pigment*(.938f+light*.732f+fibre*.346f);
- iris=mix(iris,float3(.121f,.088f,.078f),smoothstep(4.41f-aa,5.41f+aa,r));
- float pupil=2.31f+.716f*f.mood.x;
- iris=mix(float3(.058f,.046f,.041f),iris,smoothstep(pupil-aa,pupil+.238f+aa,r));
- float3 color=mix(sclera,iris,fill);
- float streak=length((p-float2(1.697f,1.69f))*float2(.867f,1.14f));
- float point=length(p+float2(1.58f,1.37f));
- float reflection=.932f*(1-smoothstep(.688f-aa,.769f+aa,streak))+.276f*(1-smoothstep(.36f-aa,.368f+aa,point));
- return mix(color,float3(1.f,.99f,.962f),reflection/(1+aa*aa*.789f));
-}
 
 fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
+ float glint=0;
  // A high camera on a downhill slope can enter the low branches of a
  // tree rooted on the opposite bank. Narrow the cut as it approaches
  // the walker's shoulders. Leave the shadow and reflection passes intact.
@@ -1225,8 +1193,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base+=float3(.058f,.053f,.047f)*spec*(ribbon?1.f:.68f)*(1.f+sheen);
   m=77;
  }else if(m==146){
-  base=eyeColor(i.uv,base,f);
-  m=76;
+  float4 eye=eyeColor(i.uv,base,f);
+  base=eye.rgb*sqrt(float(i.color.a));
+  glint=eye.w;
  }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
   // Cloth fibres in the unposed mesh. Keeping the coordinates independent
   // of the moving skin prevents a distracting crawl on the backpack.
@@ -1413,7 +1382,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   roughness=.75f;
  }
  GPixel o;
- o.dye=half4(half3(base*.82f),i.color.a*.85h);
+ o.dye=half4(half3(base*.82f),m==146?half(glint):i.color.a*.85h);
  if(i.mat==166||i.mat==167)roughness=.36f;
  // Only a finished floor receives the clear coat. Dark sashes,
  // tables and structural members share the same maple base material.
@@ -1906,7 +1875,14 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   // Roll off the diffuse floor of shop lights before combining it with
   // the sun and specular response. Keep the cheek contours under LEDs.
   float peak=max(ambient.r,max(ambient.g,ambient.b));
-  ambient/=1.f+.441f*max(0.f,peak-.582f);
+  ambient/=1.f+.53f*max(0.f,peak-.542f);
+  // Skylight fills the cool side of a warm face under an awning.
+  // As the room lights take over, let the eye adapt to their colour.
+  float adapt=.118f+f.mood.z*.349f;
+  float grey=dot(ambient,float3(.303f,.592f,.105f));
+  ambient=mix(ambient,float3(grey),adapt);
+  ambient+=ao*float3(.046f,.071f,.109f)*(.319f+.681f*height);
+  direct=mix(direct,float3(dot(direct,float3(.32f,.58f,.10f))),.161f);
  }
  if(((m>=130&&m<=138)||m==174||m==175)){
   // Broad window fill and a grazing rim on the glazed bun and fruit.
@@ -2234,7 +2210,9 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 base=c.rgb/.82f;
   int m=int(info.w);
   float d2=length(un)*z;
-  float ao=c.a/.85f;
+  bool eye=m==146;
+  if(eye)m=76;
+  float ao=eye?.972f:c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
   float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),m==76,theta,f,A,B);
   if(d2<72.f&&p.y<7.6f){
@@ -2281,6 +2259,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,blocked,f,scatter,volume,fixtures);
+  if(eye)shade=corneaLight(shade,base,c.a,ao,d2,f);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);

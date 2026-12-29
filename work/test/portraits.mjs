@@ -27,10 +27,12 @@ for(let id of [...people,64,65]){
   const j=4*i+3
   if((mesh.n[j]&255)!==146)continue
   const k=i*5,z=mesh.v[k+2],span=mesh.c[j]
-  assert.equal(span===0,hero,'unexpected lid pivot '+id)
+  assert.equal(span>=128,hero,'unexpected lid pivot '+id)
   assert.equal(mesh.v[k+3],bike?1:16,'wrong cornea bone '+id)
-  const offset=span?26+.04*span:31.65
-  const x=Math.abs(z)*1000-offset,y=mesh.v[k+1]*1000-(span?1611:1590)
+  const offset=30+.04*(span&127)
+  assert(offset>=30.65&&offset<=34.9,'iris separation '+id)
+  if(hero)assert(Math.abs(offset-33.4224)<.026)
+  const x=Math.abs(z)*1000-offset,y=mesh.v[k+1]*1000-(hero?1590:1611)
   apertures[+(z>0)].push([x,y])
  }
  assert.equal(apertures[0].length,apertures[1].length)
@@ -38,7 +40,7 @@ for(let id of [...people,64,65]){
   assert(points.length>200,'missing iris '+id)
   const x=points.map(p=>p[0]),y=points.map(p=>p[1])
   assert(Math.abs(Math.min(...x)+Math.max(...x))<.047,'iris off centre '+id)
-  assert(Math.max(...x)>12&&Math.max(...x)<17,'eye width '+id)
+  assert(Math.max(...x)>15&&Math.max(...x)<17,'eye width '+id)
   assert(Math.min(...y)<-1.54&&Math.max(...y)>2.5,'lid pivot outside eye '+id)
  }
  if(bike)continue
