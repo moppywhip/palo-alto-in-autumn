@@ -8,6 +8,13 @@ import {studios} from './studios.js'
 import {arches} from './arches.js'
 import {goFish} from './wrapps.js'
 import {ladyEllen} from './ladyEllen.js'
+import {aisleShell} from './aisle.js'
+import {patisserie} from './patisserie.js'
+import {traveller} from './traveller.js'
+import {atelierRow} from './atelierRow.js'
+import {orchard} from './orchard.js'
+import {ell} from './ell.js'
+import {westGarden} from './westGarden.js'
 import {varley} from './varley.js'
 import {skims} from './skims.js'
 import {aaChange} from './aaChange.js'
@@ -99,6 +106,13 @@ studios(plan)
 arches(plan)
 goFish(plan)
 ladyEllen(plan)
+aisleShell(plan)
+patisserie(plan)
+traveller(plan)
+atelierRow(plan)
+orchard(plan)
+ell(plan)
+westGarden(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())
