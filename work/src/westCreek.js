@@ -185,7 +185,7 @@ function center(b,r,l){
  let v=new Frame(b,17.776,592.341)
  v.box(0,h+.592,1.978,10.235,1.517,17.193,0x737062,M.METAL)
  for(let z of [-3.527,.152,3.608,7.183])v.box(-.789,h+1.433,z,7.681,.227,2.042,0x9a998f,M.METAL)
- v.flat(-8.465,.139,-3.341,1.614,31.639,0xb6afa7,M.CONCRETE)
+ v.flat(-8.465,.144,-3.341,1.614,31.639,0xb6afa7,M.CONCRETE)
 }
 const inkColor=0x3f3530
 
@@ -349,4 +349,3 @@ export function serviceWalls(g){
  g.rect(t,-6.141,2.356,1.951,1.914)
  for(let d of [-1,1])g.wall(-29.417,629.36+d*5.471,-11.981,629.36+d*5.471,.063)
 }
-

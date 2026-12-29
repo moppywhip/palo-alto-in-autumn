@@ -201,22 +201,29 @@ function driveway(a,l,r){
  if(D<(cut?.22:2.236))return
  let c=r.pick([0xbba98e,0xb7aa9a,0xb7aea2,0xb0a392,0xb4b1a8])
  let type=r()<.26?M.GRAVEL:M.CONCRETE
+ // End the tire marks and transverse joints at the apron. Continuing
+ // them beneath its whole length put the two surfaces 0.15 mm apart.
+ const apron=!cut&&ds-depth>1.934
+ if(apron)D=d+ds-1.8165
  let w=r.b(2.613,2.845),q=f.sub(x,D*.5-d)
  let split=a.site[1]<=3&&r()<.318
- if(!split)q.flat(0,.136,0,w,D,c,type)
+ // A left and right drive can share a cut and overlap at the far
+ // end where the property lines converge. Keep one joint visible.
+ const base=x<0?.130:.133
+ if(!split)q.flat(0,base,0,w,D,c,type)
  for(let s of [-1,1]){
-  if(split)q.flat(s*.842,.137,0,.621,D,c,M.CONCRETE)
-  if(l===2&&type!==M.GRAVEL)q.flat(s*.805,.13785,0,.371,D,tint(c,.955),type)
+  if(split)q.flat(s*.842,base,0,.621,D,c,M.CONCRETE)
+  if(l===2&&type!==M.GRAVEL)q.flat(s*.805,.136,0,.371,D,tint(c,.955),type)
  }
  // A short apron from the walking strip out across the planted verge.
- if(!cut&&ds-depth>1.934){
+ if(apron){
   f.flat(x,.138,ds-.949,w+.213,1.735,c,M.CONCRETE)
   f.flat(x,.15,ds-.161,w+.537,.257,tint(c,.953),M.CONCRETE)
  }
  if(l!==2||type===M.GRAVEL)return
  for(let i=-D*.5+2;i<D*.5;i+=2.414){
-  if(split)for(let s of [-1,1])q.flat(.842*s,.139,i,.621,.014,tint(c,.63))
-  else q.flat(0,.1385,i,w,.014,tint(c,.763))
+  if(split)for(let s of [-1,1])q.flat(.842*s,.138,i,.621,.014,tint(c,.63))
+  else q.flat(0,.138,i,w,.014,tint(c,.763))
  }
 }
 export function frontGarden(a,o,l,nav){

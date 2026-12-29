@@ -108,14 +108,26 @@ export function treeBase(b,t,level,nav){
    if(l<.8)f.flat(i*.09,.182,-.73+l/2,.05,l,0x776d5e,M.METAL)
   }
  }else{
-  f.pole(0,0,soil-.023,.039,r*1.071,0x755539,M.SOIL,r,11)
+  // Feather the bed into the verge. A level cap could coincide with
+  // an adjacent path or garden, even across streamed block boundaries.
+  const crest=[x,soil+.019,z],N=13
+  const rim=i=>{
+   let a=i*TAU/N,d=r*(1.062+.079*sin(3*a+x)+.036*cos(5*a-z))
+   return [x+cos(a)*d,soil-.006+.003*cos(4*a+x),z+sin(a)*d]
+  }
+  let last=rim(0)
+  for(let i=1;i<=N;i++){
+   const p=rim(i%N)
+   b.tri(crest,p,last,0x755539,M.SOIL,null,[x,z,p[0],p[2],last[0],last[2]])
+   last=p
+  }
  }
  if(typ===7)return
  let gold=typ===5||typ===3||typ===4
  const grade=(dx,dz,a=0)=>{
   if(k===2&&!t[7]&&abs(dz)<.845&&abs(dx)<.91)return .184
   const y=nav.height(x+dx,z+dz)
-  if(k!==2&&dx*dx+dz*dz<r*r)return max(soil+.017,y)
+  if(k!==2&&!t[7]&&dx*dx+dz*dz<r*r)return max(soil+.02-.02*hypot(dx,dz)/r,y)
   return y
  }
  if(level===2){

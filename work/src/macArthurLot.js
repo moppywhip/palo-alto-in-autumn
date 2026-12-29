@@ -149,7 +149,7 @@ export function space(b,[x,z,a,w,d,access,start],l){
 }
 function entry(b,_,l){
  const q=new Frame(b,0,0)
- curb(b,returnCurb,concrete,.151,([x,z])=>z< -63&&x> -299.951&&x< -287.102?.124:top)
+ curb(b,returnCurb,concrete,.151,([x,z])=>z< -63&&x> -299.951&&x< -287.102?.129:top)
  // Interrupt the kerb at the foot of the approach, so there is no
  // painted stripe or concrete face across the head of the walk.
  for(let [x,z]of notices)accessible(new Frame(b,x,z,0,.109),l)
@@ -187,4 +187,3 @@ export function lotGrounds(world,insert){
  insert(-293,-122,overflow,null,35)
  for(let p of bays)insert(p[0],p[1],space,p,3.591)
 }
-

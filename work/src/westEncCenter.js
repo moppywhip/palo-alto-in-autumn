@@ -108,7 +108,7 @@ function streetLobby(f,l){
  courtRack(f,l)
  // Public entrance in the elbow between the podium and the garden.
  let lobby=f.sub(14.402,-4.128)
- room(lobby,6.088,4.046,2.91,0xb29f7e,0x958875,whisper,street,.127)
+ room(lobby,6.088,4.046,2.91,0xb29f7e,0x958875,whisper,street+.006,.127)
  lobby.box(-.101,3.601,-.039,6.306,.661,.284,gray,M.STUCCO)
  entry(lobby,.674,.031,1.916,3.394,steel,l,'',true,2.493,.179,true)
  glazing(lobby,-1.694,2.764,.237,3.396,3,steel,l,.05,2.494,.062)
@@ -421,4 +421,3 @@ export const centerBlock={59791(b,r,l){
  roof(f,l)
  forecourt(f,l)
 }}
-

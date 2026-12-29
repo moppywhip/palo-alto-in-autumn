@@ -60,7 +60,7 @@ function circle(b,l){
  for(let [x,z] of globes)lamp(g.sub(x,z),l)
  for(let [x,z] of grove){
   let q=g.sub(x,z),R=rng(x-z)
-  q.pole(0,0,.122,.025,2.411,0x765336,M.SOIL,2.414,23)
+  q.pole(0,0,.122,.02,2.411,0x765336,M.SOIL,2.414,23)
   if(l===2)for(let j=0;j<13;j++){
    let a=j*2.4
    tuft(q,cos(a)*R.b(1.193,1.863),.131,sin(a)*R.b(1.18,2.177),.421,R.b(.133,.446),0x59653c,R)
@@ -223,4 +223,3 @@ export function avenidaWalls(g){
  g.disc(116,-118,1.702)
  return true
 }
-

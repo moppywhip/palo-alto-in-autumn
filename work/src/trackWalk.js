@@ -69,7 +69,7 @@ for(let i=1;i<cross.length;i++){
   const crossway=s<0&&MZ>407&&MZ<418
   if(crossway)continue
   const u=s*(w+.077),v=s*outer
-  const Y=max(a-.029,.115),H=max(b-.029,.115)
+  const Y=max(a-.034,.115),H=max(b-.034,.115)
   span(u,v,Y,H,0x73563b,M.SOIL,24,'shoulder')
   if(a>.176||b>.176)plinth.push([[lo+v,z],[hi+v,Z],Y,H])
  }

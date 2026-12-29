@@ -309,7 +309,7 @@ function westArcade(f,l){
    for(let z of [-1.752,-2.317])p.box(0,3.733,z,e.w+.051,.105,.126,travel,M.STUCCO)
   }
   const sideShade=center?0xbeb0a5:0xcab897
-  room(q,u.w+.193,3.883,4.981,0xc9ac85,sideShade,chalk,.195)
+  room(q,u.w+.193,3.883,4.981,0xc9ac85,sideShade,chalk,.201)
   if(center||i===2||i===4){
    entry(q,0,.033,u.w-.227,3.273,bronzed,l,'',true,2.25,.194)
    q.front(0,1.277,.108,u.w-.283,.122,dove)

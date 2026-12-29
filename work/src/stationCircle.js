@@ -72,7 +72,8 @@ function fill(A,B,h,c,m,k,skin=2){
  for(let i=1;i<A.length;i++)piece(A[i-1],B[i-1],B[i],A[i],h,m,c,k,skin)
 }
 const roadbed=(A,B)=>fill(A,B,asphalt,road,M.ROAD,23,1)
-const sidewalk=(A,B)=>fill(A,B,walk,sand,M.CONCRETE,10)
+// The far returns continue over the public sidewalk polygon.
+const sidewalk=(A,B)=>fill(A,B,walk-.003,sand,M.CONCRETE,10)
 roadbed(inside,center)
 roadbed(center,outside)
 sidewalk(inside,innerWalk)

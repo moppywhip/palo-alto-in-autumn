@@ -85,7 +85,7 @@ export function landing(q,l,w,depth,t,n=6,c=soapstone,rail=0){
 }
 export function pave(q,w,d,y=.137,c=soapstone,m=M.CONCRETE,count=0){
  const k=count||max(1,round(d/1.557))
- q.flat(0,y-.006,d/2,w,d,0x675b4d,m)
+ q.flat(0,y-.0025,d/2,w,d,0x675b4d,m)
  for(let i=0;i<k;i++)q.flat(0,y,d*(i+.5)/k,w-.022,d/k-.016,tint(c,.966+(i*7)%4*.017),m)
 }
 export function border(q,l,w,d,h,c=willow,flower=0,seed=0,row=false){

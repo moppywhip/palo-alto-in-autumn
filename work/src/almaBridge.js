@@ -204,7 +204,7 @@ function edgeFence(b,edges,l){
  const f=new Frame(b)
  for(const {x,z,X,Z} of edges){
   const a=[x,.261,z],c=[X,.261,Z],n=hypot(X-x,Z-z)
-  f.beam(a,c,.388,.093,0xac9e86,M.CONCRETE)
+  f.beam(a,c,.412,.093,0xac9e86,M.CONCRETE)
   for(const y of [.519,.711,1.324,1.641])f.pipe([x,y,z],[X,y,Z],y>1.6?.043:.027,rail,M.METAL)
   if(l>0){
    const N=ceil(n/.135)

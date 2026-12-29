@@ -302,7 +302,7 @@ function shop(f,l){
  q.box(2.059,1.573,.046,1.438,2.962,.183,eave,M.STUCCO)
  q.box(-2.562,1.561,.045,.283,2.9,.204,biscuit,M.STUCCO)
  q.box(-.666,.238,.032,3.933,.262,.173,biscuit,M.STUCCO)
- room(q,5.369,2.876,3.804,0xb8a892,0x827565,snow,patioY,.088)
+ room(q,5.369,2.876,3.804,0xb8a892,0x827565,snow,patioY+.006,.088)
  glazing(q,-1.845,1.241,.388,2.682,1,turquoise,l,.033,2.286)
  entry(q,-.694,.032,1.065,2.684,turquoise,l,'',false,2.361,patioY,true)
  glazing(q,.599,1.512,.36,2.678,1,turquoise,l,.033,2.264)
@@ -395,7 +395,7 @@ function waitSeat(p,l){
 }
 function terrace(f,l){
  concrete.draw(f.b)
- curb(f,island,patioY,0xd2aa57,M.CONCRETE,.126)
+ curb(f,island,patioY+.009,0xd2aa57,M.CONCRETE,.126)
  for(let [x,z,a]of seats)waitSeat(f.sub(x,z,a,patioY),l)
  for(let [x,z]of parasols)shade(f.sub(x,z,0,patioY),l)
  waitSeat(f.sub(15.618,-54.035,-pi/2,floorY),l)
@@ -478,4 +478,3 @@ function wash(b,r,l){
  terrace(f,l)
 }
 export const washCorner={51563:wash,51565:fuel}
-

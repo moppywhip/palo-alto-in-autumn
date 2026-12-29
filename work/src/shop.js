@@ -86,7 +86,7 @@ export function facade(f,e,record,level,front){
  if(w<.65)return
  if(w>1.4&&h>3){
   f.box(0,h-.075,.016,w+.09,.218,.3,trim,M.STONE,61)
-  f.box(0,.36,.061,w-.024,.46,.104,tint(color,.677),M.STONE,29)
+  f.box(0,.35,.061,w-.024,.44,.104,tint(color,.677),M.STONE,29)
  }
  if(w<1.98)return
  if(mid||w>3.5){

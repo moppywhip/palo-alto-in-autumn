@@ -373,10 +373,9 @@ function studio(b,row,l,nav){
  end.front(0,2.916,.046,.671,.282,eave,M.IRON)
  // The parking pad opens sideways onto Lane D East.
  f.flat(122.356,.126,828.343,5.857,11.37,0x938376,M.GRAVEL)
- f.flat(122.201,.127,825.746,5.351,5.483,0xa19986,M.CONCRETE)
+ f.flat(122.201,.132,825.746,5.351,5.483,0xa19986,M.CONCRETE)
  if(!l)return
  sconce(end,-2.046,1.988,.064,l)
  f.box(122.144,.151,833.953,5.376,.087,.169,brick,M.BRICK)
  for(let j=0;j<2;j++)f.box(119.688,.193,829.747+j*2.733,.149,.149,1.536,0x978c7d,M.CONCRETE)
 }
-
