@@ -1,12 +1,13 @@
 // The smaller retail spaces within Birge Clark's former hardware building.
 // Bryant at right angles to University. The frame looks onto Bryant, with
 // local +X toward Centennial Walk and +Z out toward the sidewalk.
+import {lantern} from './laneDetails.js'
 import {Frame,segment} from './mesh.js'
-import {pi,TAU,cos,sin,rng,tint,round,abs,min,max,M} from './palette.js'
+import {pi,TAU,cos,sin,rng,tint,round,abs,max,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
 import {iron,silver,paper,course,pane,archBand,tiles} from './millwork.js'
 import {glazing,glass,entry,room,counter,tracklights,tablet} from './display.js'
-import {bush,pots,tuft} from './garden.js'
+import {bush,pots} from './garden.js'
 const white=0xede8df,clay=0xa9664c,ivory=0xf0e7d3,frame=0x272728,oxblood=0x64192a
 export const front=b=>new Frame(b,159.79,54.95,-pi/2)
 const yiaya=()=>pic('yiaya',226,104,(g,w,h)=>{
@@ -288,6 +289,65 @@ function spa(f,l){
   pots(f,.722,-.61,rng(422),l,.899)
  }
 }
+function office526(f,w,l){
+ // Narrow south light leads into an office foyer. The open reveal at
+ // the right shares its tiled stoop with Xanh. No sales fixtures here.
+ const cream=0xede0c7,wood=0x633c2a,honey=0xbb8c5e,brown=0x3b2f26
+ room(f,w,3.296,8.437,0xcfc2a8,0xab9278,ivory,.16,1.143)
+ f.flat(0,.168,-5.329,w,8.382,0xb99872,M.STRIP_OAK)
+ f.box(-1.752,1.767,-.614,.113,3.189,1.248,cream,M.EGGSHELL)
+ f.box(-.617,1.73,-5.746,2.253,3.105,.139,cream,M.EGGSHELL)
+ for(let x of [-1.731,.482]){
+  f.box(x,1.616,-5.612,.126,2.921,.216,wood,M.MAPLE)
+  f.box(x,2.692,-5.522,.205,.085,.236,honey,M.MAPLE)
+ }
+ glazing(f,-.629,1.976,.869,2.606,3,brown,l,-5.619,2.182,.047,.221)
+ entry(f,1.163,-5.655,1.162,2.976,brown,l,'',false,2.48)
+ f.box(0,3.064,-5.657,3.522,.442,.193,cream,M.STUCCO)
+ f.front(-.614,1.596,-5.589,1.909,1.404,0xb4b197,M.FABRIC)
+ f.box(-1.033,.313,-.728,1.213,.261,.602,wood,M.MAPLE)
+ f.box(-1.037,.481,-.728,1.288,.087,.688,0xc39053,M.MAPLE)
+ if(!l)return
+ f.flat(1.146,.179,-1.962,1.138,1.566,0x54443a,M.FABRIC)
+ const t=f.sub(-1.748,-3.226,-pi/2)
+ for(let d of [-1,1]){
+  let q=t.sub(d*.886,.381)
+  q.box(0,.449,0,.738,.196,.652,0x9b6e47,M.MAPLE)
+  q.box(0,.601,0,.721,.141,.651,0x726456,M.FABRIC)
+  q.box(0,.912,-.296,.727,.491,.128,0x796d5a,M.FABRIC)
+  for(let s of [-1,1]){
+   q.box(s*.316,.312,0,.052,.321,.537,brown,M.PLANK)
+   q.box(s*.338,.684,.013,.048,.157,.602,honey,M.MAPLE)
+  }
+  t.box(d*1.121,1.926,.047,.131,.55,.141,wood,M.PLANK)
+  for(let s of [-1,1])t.pole(d*1.121,.162,1.862+s*.101,.26,.057,0xffce8b,M.GLOW,.073,10)
+  t.pole(d*1.121,.162,1.962,.061,.077,0x96734c,M.METAL)
+ }
+ t.box(0,1.945,.047,1.379,1.006,.073,0x6f523f,M.MAPLE)
+ t.front(0,1.945,.086,1.261,.89,0xe8dcbd,M.STUCCO)
+ t.front(0,1.944,.089,1.046,.728,0x88957b,M.FABRIC)
+ // Table against the two chairs, with a folded newspaper.
+ t.pole(0,.479,.162,.55,.037,iron,M.METAL)
+ t.pole(0,.479,.164,.032,.207,brown,M.METAL,.172)
+ t.pole(0,.479,.707,.043,.343,wood,M.MAPLE,.343,16)
+ t.box(-.026,.76,.471,.282,.017,.397,ivory,M.FABRIC)
+ for(let j=0;j<11;j++)t.box(-.026,.77,.369+.023*j,.202,.003,.008,0x6a655c)
+ pots(f,-.913,-.733,rng(831),l,.883,0,.528)
+ const side=f.sub(w/2-.117,-3.282,pi/2)
+ side.box(0,1.611,0,1.316,1.046,.046,brown,M.METAL)
+ for(let i=0;i<6;i++)for(let j=0;j<3;j++){
+  let x=(j-1)*.422,y=1.216+.158*i
+  side.box(x,y,.033,.413,.148,.043,0x938475,M.METAL)
+  side.box(x-.092,y,.064,.157,.054,.018,cream,M.MATTE)
+  side.disk(x+.137,y,.057,.019,.019,brown,M.CHROME)
+ }
+ for(let j=0;j<4;j++){
+  const q=f.sub(.226,-1.687-1.98*j)
+  q.pole(0,0,2.935,.362,.013,brown,M.METAL)
+  q.pole(0,0,2.929,.071,.129,honey,M.METAL,.084,8)
+  q.ball(0,2.846,0,.151,0xffdcad,M.GLOW,.127,.149,8)
+ }
+}
 function streetBay(f,w,north,l){
  // The two storefronts share a tiled threshold. Party walls only
  // start behind the two doors, over a metre back from the street wall.
@@ -299,19 +359,24 @@ function streetBay(f,w,north,l){
   chocolate(f.sub(-w*.25,0),l)
  }else{
   spa(f.sub(w*.25,0),l)
-  const v=f.sub(-w*.25,0)
-  room(v,w/2,3.296,6.611,0xcec5ae,0xc5bfab,paper,.16,1.143)
-  if(l){
-   pane(v,0,2.579,.174,2.692,4,frame,56,l,-5.65,1.933)
-   pots(v,-.449,-1.142,rng(831),l,1.314)
-   counter(v.sub(-.175,-3.667),2.765,1.031,.692,0xa57d58,0xe0cbac)
-   tracklights(v,0,-3.467,3.215,3.26,3,l)
-  }
+  office526(f.sub(-w*.25,0),w*.5,l)
  }
  f.box(0,1.694,-4.321,.092,3.196,6.356,frame,M.STUCCO)
  for(let d of [-1,1]){
   display(f,w,d,l)
   entry(f,d*.625,-1.127,1.21,3.241,frame,l,north?(d<0?522:520):(d<0?526:524),false,2.456)
+  {
+   // Deep stained wood stiles and recessed panels beneath the glass.
+   const leaf=f.sub(d*.625,-1.127)
+   leaf.box(0,.487,0,1.162,.635,.104,0x53372b,M.MAPLE)
+   leaf.box(0,.477,.048,.984,.411,.036,0x77503b,M.MAPLE)
+   for(let s of [-1,1])leaf.box(.535*s,1.38,.013,.119,2.37,.125,0x553223,M.MAPLE)
+   leaf.box(0,2.502,.012,1.137,.126,.127,0x543328,M.MAPLE)
+  }
+  if(!north){
+   f.box(d*2.363,3.766,.052,.125,.369,.101,0x2d2520,M.METAL)
+   lantern(f,d*2.363,3.598,.255,l,false,0x36231b)
+  }
   if(l&&(north||d>0))hanging(f,d*1.859,north?(d===1?yiaya():alegio()):xanh(),l)
  }
  if(north&&l){

@@ -1,14 +1,15 @@
+import {hamiltonLobby} from './hamilton285.js'
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
+import {pi,floor,tint,rng,M} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
-import {pots,bush,tuft} from './garden.js'
+import {iron,paper,silver,shell,pane} from './millwork.js'
+import {glass,glazing,tracklights,counter,tablet,displayCase} from './display.js'
+import {chair} from './props.js'
+import {pots} from './garden.js'
 import {arcade} from './ramona.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {oak,panel,walls,emblem,pendants,bottle} from './laneDetails.js'
 
-import {display,rake,suspended,ribbon} from './laneGlass.js'
+import {display,rake,ribbon} from './laneGlass.js'
 
 const flax=0xe3dac7,coffee=0x382e27,steel=0x5b6865,umber=0x6a4639
 function galleryPiece(q,k,x,y,z,w,h){
@@ -235,32 +236,14 @@ function offices(b,r,l){
  supports(null,front,w,false,l)
  supports(null,side,d,true,l)
  supports(null,alley,d,true,l)
- let flats=[[front,w-2*porch,porch,0],[side,d-porch,porch,porch/2],[alley,d-porch,porch,-porch/2]]
- for(let [f,W,g,x] of flats){
-  let a=f.sub(x,-g)
-  a.box(0,2.375,-.038,W,3.792,.053,dark)
-  panel(a,-W/2,W/2,.121,.734,pale,M.STUCCO)
-  a.box(0,3.695,.035,W,.996,.088,0x524f47,M.METAL)
-  if(f!==front){
-   let v=f===side?-1:1
-   pane(a,v*3.135,W-6.276,.735,3.236,18,dark,23,l,.013,0,.063,0x73685a)
-   panel(a,v<0?W/2-6.3:-W/2,v<0?W/2:-W/2+6.3,.12,4.221,pale,M.STUCCO,.146)
-   door(a,(W/2-2.861)*(-v),.151,1.174,2.61,dark,l)
-  }else{
-   for(let s of [-1,1]){
-    let V=W*.5-3.374
-    pane(a,s*(W/2-V/2),V,.735,3.236,5,dark,23,l,.011,0,.068,0x847665)
-    a.box(s*3.413,2.121,-.011,.277,4.211,.489,pale,M.STUCCO)
-   }
-   door(a,0,.132,2.328,3.579,dark,l,0,true,56,false,.11)
-   for(let s of [-1,1])pane(a,2.19*s,2.019,.163,3.537,2,dark,23,l,.093,2.421)
-   a.box(0,.172,.902,3.799,.018,1.643,0x383737,M.FABRIC)
-  }
+ const flats=[[front,w-2*porch,0],[side,d-porch,porch/2],[alley,d-porch,-porch/2]]
+ hamiltonLobby(q,front,l,w,d,porch)
+ for(let [f,W,x] of flats){
   if(l)for(let j=0;j<Math.floor(W/1.803);j++)f.pole(x+(j+.5-Math.floor(W/1.803)/2)*1.778,-1.706,4.172,.062,.126,0xfff0ce,M.GLOW,.133,9)
  }
  q.sub(0,-d/2,pi).front(0,2.122,0,w,4.258,pale,M.STUCCO)
  // The front canopy is a single pane with exposed transverse bars and rods.
- front.box(0,3.608,-.23,10.783,.057,5.183,0x9da5a3,M.GLASS)
+ front.flat(0,3.608,-.23,10.783,5.183,0x550000,78,[0,0,1,1])
  front.box(0,3.577,2.417,10.833,.163,.129,silver,M.METAL)
  for(let i=-3;i<=3;i++){
   let x=i*1.782
