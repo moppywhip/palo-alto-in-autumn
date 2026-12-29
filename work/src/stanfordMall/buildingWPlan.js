@@ -34,5 +34,5 @@ function unit(name,no,outline,f,x,d){
 }
 export const wRooms=[
  unit('Shake Shack',950,shakesFront,north(null),driveDoor,2.563),
- unit('P.F. Chang’s',900,chinaFront,W(null),hostess,5.657)
+ unit('P.F. Chang’s',900,chinaFront,W(null),hostess,3.317)
 ]

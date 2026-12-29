@@ -22,7 +22,7 @@ export const weekend=upper(4,'Weekend Max Mara',183,21.641,3.036,1.996)
 export const coach=upper(5,'Coach',185,20.528,2.901,1.843)
 export const lulu=upper(6,'lululemon','186A',32.924,8.788,2.673,2.778)
 export const fNorth=[banana,madewell,tory,weekend,coach,lulu]
-export const lukfook=suite('Lukfook Jewellery','192A',aisle,W,F,-pi/2,7.979,20.836,4.018,2.032,2.391)
+export const lukfook=suite('Lukfook Jewellery','192A',aisle,W,F,-pi/2,7.979,20.836,4.018,2.032,1.991)
 export const freePeople=suite('Free People',196,aisle,N,D,0,E-N,18.469,11.684,2.714,2.197)
 export const gap=suite('Gap',165,aisle,0,D,0,G,24.323,11.376,3.047,2.286)
 export const patisDepth=bays[1]-lip,patisWidth=bistroBack-nose

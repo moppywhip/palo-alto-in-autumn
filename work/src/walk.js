@@ -499,6 +499,11 @@ export class Paths{
   let line=deck?this.fromStore(start,deck.name,deck.grid):
    gallery?this.fromStore(start,'gallery',galleryGrid):room<0?[start]:this.fromStore(start,room)
   if(!line)return null
+  // Passage through a narrow pair of doors may not survive the 75 cm
+  // street grid. Follow the measured doorway to the sidewalk before
+  // asking for a route across the city.
+  const apron=rooms[room]?.apron
+  if(apron&&!deck&&!gallery&&this.clear(line.at(-1),apron,.309))line.push(apron)
   for(let j=0;j<nodes.length;j++){
    const last=line[line.length-1],next=nodes[j]
    if(distance(last,next)<.025)continue

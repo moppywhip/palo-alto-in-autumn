@@ -20,7 +20,7 @@ for(let k=0;k<4;k++){
 export const nmOutline=outline.map(NMtoSite)
 export const nmRoom=room('Neiman Marcus',footprint(neiman(null),outline),point(side(0),0,-inset-2.02))
 nmRoom.address='400 Stanford Shopping Center'
-nmRoom.arrival=[...point(side(0),0,7.336),side(0).a-pi*.5]
+nmRoom.arrival=[...point(side(0),0,1.356),side(0).a-pi*.5]
 // The centre well is open all the way up to the skylight. Adjacent
 // narrow flights rise in opposite directions. Aisles wrap the well.
 export const well={w:4.116,run:9.268,dx:1.982,width:1.176}

@@ -26,13 +26,13 @@ const floor=range(.271,.271,K.w-.271,K.d-.271)
 export const macysOutline=range(0,0,K.w,K.d).map(v=>survey(macys(null),...v))
 export const macysRoom=room('Macy’s',footprint(macys(null),floor),point(west,westDoor,-1.472))
 macysRoom.address='300 Stanford Shopping Center'
-macysRoom.arrival=[...point(west,westDoor,6.954),west.a-pi*.5]
+macysRoom.arrival=[...point(west,westDoor,3.044),west.a-pi*.5]
 // Three glass faces open onto The Plaza. The rear room is broader
 // than the glass sales floor and the west and east doors face across it.
 export {appleFrame}
 export const applePerimeter=[[-18.288,-22.625],[18.288,-22.625],[18.288,-9.144],[16.002,-9.144],[16.002,0],[-16.002,0],[-16.002,-9.144],[-18.288,-9.144]]
 const A=appleFrame(null)
 export const appleRoom=room('Apple Stanford Shopping Center',footprint(A,applePerimeter),point(A,0,-1.517))
-appleRoom.arrival=[...point(A,1.316,11.275),A.a-pi*.5-.113]
+appleRoom.arrival=[...point(A,.411,3.296),A.a-pi*.5-.113]
 appleRoom.address='379 Stanford Shopping Center'
 export const anchors=[macysRoom,appleRoom,nmRoom,...[...nShops,...rShops,...mShops,...firstM,...jShops,...gShops].map(u=>u.r)]

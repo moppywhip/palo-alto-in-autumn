@@ -43,10 +43,10 @@ export const northPlaza=[
 export const plotN=ids=>ids.map(k=>northPlaza[k])
 export const outerN=plotN([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,18,15,16])
 export const eavesN=plotN([27,22,23,24,25,26,1,2,3,4])
-export const cartier=boutique('Cartier','305A',plotN([0,1,2,17,18,15,16]),9.119,2.474,5.248)
-export const chanel=boutique('Chanel','313',plotN([2,3,4,19,20,28,29,30,31,32,11,12,13,14,18,17]),7.563,2.426,5.264)
-export const hermes=boutique('Hermès','317B',plotN([4,5,21,9,10,19]),9.74,2.633,5.426)
-export const shreve=boutique('Rolex Boutique Shreve & Co.','329',plotN([5,6,7,8,9,21]),5.267,2.416,5.116)
+export const cartier=boutique('Cartier','305A',plotN([0,1,2,17,18,15,16]),9.119,2.474,3.32)
+export const chanel=boutique('Chanel','313',plotN([2,3,4,19,20,28,29,30,31,32,11,12,13,14,18,17]),7.563,2.426,3.32)
+export const hermes=boutique('Hermès','317B',plotN([4,5,21,9,10,19]),9.74,2.633,3.32)
+export const shreve=boutique('Rolex Boutique Shreve & Co.','329',plotN([5,6,7,8,9,21]),5.267,2.416,3.32)
 export const nShops=[cartier,chanel,hermes,shreve]
 
 export const wellH=[[6.047,-10.366],[13.621,-10.366],[13.621,-15.744],[6.047,-15.744]]

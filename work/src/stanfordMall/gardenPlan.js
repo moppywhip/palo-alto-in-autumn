@@ -45,4 +45,4 @@ export const vuoriInterior=unit('Vuori',1101,front(null,0),32.721,44.531,13.421,
 export const tfkD=19.571,tfkN=z=>tfkSpan+z*Math.tan(eastA)
 export const tfkFoot=[[0,0],[tfkSpan,0],[tfkN(-tfkD),-tfkD],[0,-tfkD]]
 export const tfk=(b,y=.162)=>east(b,y).sub(TFK,0)
-export const trueInterior=interior('True Food Kitchen','180 El Camino Real, Suite 1140',tfk(null),tfkFoot,tfkDoor-TFK,-1.429,4.911)
+export const trueInterior=interior('True Food Kitchen','180 El Camino Real, Suite 1140',tfk(null),tfkFoot,tfkDoor-TFK,-1.429,3.311)
