@@ -1,3 +1,4 @@
+import {wineGuests} from './ramona520Plan.js'
 import {hamiltonGuests} from './cardinalHamiltonPlan.js'
 import {outdoor205} from './confections.js'
 import {at165} from './high165.js'
@@ -297,6 +298,8 @@ export class Crowd{
   hamiltonGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing,coffee,looking][p],k))
   this.r=rng(247939)
   osteriaGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
+  this.r=rng(520926)
+  wineGuests((q,k,high)=>at(q,0,0,pi/2,high?stool:seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(548552)
   ramonaGuests((q,k)=>at(q,0,0,pi/2,seated,k),(q,k)=>at(q,0,0,0,talk,k),(q,k,staff)=>{
    at(q,0,0,0,staff?looking:seated,k)

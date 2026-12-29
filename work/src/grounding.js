@@ -1,3 +1,4 @@
+import {ramonaGrade} from './ramona520Plan.js'
 import {firstWalls} from './firstPresbyterian.js'
 import {willowsWalls,marketGrade} from './willowsPlan.js'
 import {byronGrade} from './byronGarage.js'
@@ -351,7 +352,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
+  const court=ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){

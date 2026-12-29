@@ -6,6 +6,7 @@ import {clearPortrait} from './diningSight.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
+import {ramonaGrade,nearStair520} from './ramona520Plan.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {acrossPatio} from './unionOutside.js'
@@ -189,10 +190,13 @@ export class Follow{
   const lower=!!p.cut||!!p.below
   // Sweep a small ball rather than testing only where the eye would end
   // up. This also catches thin storefront glass and fence segments.
+  // Reserve room at the bottom of the frame when descending a flight.
+  // Sweep and fallback must use the same margin on the upper treads.
+  const clearance=grade=>grade+.246+.457*smooth(.27,1.063,grade-baseY)
   const safe=u=>{
    const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
    if((!rest||reach*u>.91)&&nav.occupied(x,z,.192,lower))return false
-   if(!p.cut&&y<nav.height(x,z)+.246)return false
+   if(!p.cut&&y<clearance(nav.height(x,z)))return false
    if(p.below&&nav.stream?.hitsSlab(x,z,y,.235))return false
    for(let car of w.world.life?.nearby||[]){
     if(car.lower!==lower||y>car.y+1.897)continue
@@ -213,14 +217,23 @@ export class Follow{
    const low=globalThis.cameraLimit(p.x,anchor-drop,p.z,dx,dy+drop,dz)
    if(low>=0&&low<solid)soft=min(limit,max(1.67,low*reach))
   }
-  if(solid<0)for(let i=1;i<=n;i++){
-   if(safe(i/n))continue
-   let lo=(i-1)/n,hi=i/n
-   for(let j=0;j<5;j++){
-    let t=(lo+hi)*.5
-    if(safe(t))lo=t;else hi=t
+  // The mesh sweep in the native renderer already protects the lens
+  // against the risers. Reserve additional framing space above the
+  // outer turn even when the sweep returned a clear line of sight.
+  if(solid<0||!rest&&nearStair520(p.x,p.z,reach)){
+   const clear=solid<0?safe:u=>{
+    const y=ramonaGrade(p.x+dx*u,p.z+dz*u)
+    return y===null||anchor+dy*u>=clearance(y)
    }
-   limit=reach*lo;break
+   for(let i=1;i<=n&&reach*(i-1)/n<limit;i++){
+    if(clear(i/n))continue
+    let lo=(i-1)/n,hi=i/n
+    for(let j=0;j<5;j++){
+     let t=(lo+hi)*.5
+     if(clear(t))lo=t;else hi=t
+    }
+    limit=min(limit,reach*lo);break
+   }
   }
   if(this.fresh||this.preparing&&solid>=0){
    this.arm=limit;this.held=this.lowTime=this.reel=0

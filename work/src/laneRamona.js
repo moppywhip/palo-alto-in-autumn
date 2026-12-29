@@ -1,14 +1,18 @@
+import {alFresco520} from './wineLanterns.js'
+import {tastingRoom} from './wineRoom.js'
+import {deLemos} from './ramonaStudio.js'
+import {wineWalls,stairWalls} from './ramona520Plan.js'
 // The west side of the pedestrian section. The parcel polygon covers four
 // buildings. Preserve their separate roof ridges, courts and shop thresholds.
 import {Frame} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,hypot,min,max,abs,round,ceil,floor,tint,blend,rng,M,hex} from './palette.js'
-import {pic,sign,textFit} from './atlas.js'
-import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,shade,blade,smallPrint} from './millwork.js'
-import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
-import {chair,hoop} from './props.js'
-import {pots,bush,tuft} from './garden.js'
+import {pi,TAU,cos,sin,abs,round,floor,tint,rng,M} from './palette.js'
+import {sign} from './atlas.js'
+import {iron,bronze,paper,silver,course,reveal,pane,door,tiles} from './millwork.js'
+import {glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
+import {chair} from './props.js'
+import {pots,bush} from './garden.js'
 import {arcade} from './ramona.js'
-import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
+import {oak,aged,gild,walls,sash,redTile,balcony,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
 
 const ram=(b,z,x=76.665)=>new Frame(b,x,z,-pi/2)
 const clay=0xa45739,soot=0x4c423b,flower=0xf06d65,wall=0xf4e6ce,terra=0xb4775a
@@ -151,56 +155,6 @@ function monterey(b,l){
 }
 
 
-// 520. Two little divided lights flank a single entry below a very low hip.
-// The tiled bar is in front of the taller dormered building on the alley.
-function wine(b,l){
- let f=ram(b,51.994,76.237),w=7.569,x=2.229,W=2.051,top=2.974
- let holes=[[-x,W,1.057,2.51],[0,1.196,.15,2.558],[x,W,1.057,2.51]]
- walls(f,-w/2,w/2,.088,top,holes,wash)
- if(l){
-  room(f,w-.081,2.977,5.906,0x907459,0x74523e,0xae936e)
-  counter(f.sub(1.002,-2.204),4.507,1.261,.695,aged,0xd3bb98)
-  pendants(f,l,.895,-2.119,2.137,top,3.568,4,0x986634)
-  bottleRack(f,l,.268,-4.268,3.443,1.032,4)
-  for(let k=0;k<7;k++)bottle(f,l,.639+.173*k,1.275,-2.113,k%2?0x3e4a41:0x352725)
-  glazing(f,-x,W,1.057,2.51,4,aged,l,-.099,2.149,.044,.469)
-  glazing(f,x,W,1.057,2.51,4,aged,l,-.099,2.149,.044,.469)
-  entry(f,0,-.184,1.196,2.558,aged,l,'',false,2.079)
- }else for(let [x,W,y,Y] of holes)pane(f,x,W,y,Y,2,aged,50,0,-.099)
- for(let [x,W,y,t] of holes)reveal(f,x,W,y,t,x===0?.182:.099,aged,M.PLANK)
- f.ring(0,2.263,.024,.592,.296,.079,aged,M.PLANK,18)
- f.front(0,2.571,.018,1.181,.044,aged,M.PLANK)
- f.box(0,.377,-.071,1.161,.399,.074,aged,M.PLANK)
- f.box(0,1.772,-.066,1.15,.044,.071,aged,M.PLANK)
- f.box(0,2.271,-.112,.046,.501,.053,aged,M.PLANK)
- let label=emblem('wine',148,95,[['the',74,13,38,13,'Fraunces',500,4],['Wine',74,41,115,31,'Script',440,5],['ROOM',74,74,106,18,'Fraunces',510,14]])
- f.disk(1.013,2.542,.031,.268,.268,aged,M.PLANK,18)
- f.pipe([1.013,2.616,.034],[1.013,2.616,1.023],.028,aged,M.METAL)
- for(let s of [-1,1]){
-  for(let y of [1.057,2.509])f.box(x*s,y,.018,W+.135,.103,.104,aged,M.PLANK)
-  f.box(x*s,1.769,.02,W,.049,.095,aged,M.PLANK)
-  f.box(s*.829,.428,.239,.441,.556,.463,0x614c3b,M.PLANK)
-  if(l)bush(f,s*.83,.644,.239,.288,.534,0x667140,rng(52+s),l)
-  let v=f.sub(1.013,.783,s*pi/2)
-  v.disk(0,2.238,.017,.247,.278,aged,M.METAL,24)
-  sign(v,0,2.238,.023,.474,.319,label,paper)
-  for(let Y of [2.387,2.102])v.box(0,Y,.014,.432,.024,.081,aged,M.PLANK)
-  let g=f.sub(s*w/2,-4.931,-s*pi/2)
-  g.front(0,top*.5,0,9.871,top,wash,M.STUCCO)
-  redTile(g,l,9.908,2.953,-3.813,4.076,1.095,clay,.33)
-  if(s===-1){
-   door(g,2.102,.013,1.066,2.348,oak,l,'',false,50)
-   for(let x of [4.321,2.974])lantern(g,x,2.301,.235,l)
-  }
- }
- f.front(0,top*.5,-9.869,w,top,wash,M.STUCCO)
- sign(f,-.847,1.973,.021,.417,.153,'520',aged,'Fraunces',660,5)
- redTile(f,l,w+.18,2.928,-2.966,3.169,1.153,0x945137,.243)
- f.box(0,2.787,.072,w,.129,.203,aged,M.PLANK)
- if(l)for(let x of [-3.462,3.456]){
-  barrel(f.sub(x,.475),l)
- }
-}
 export function barrel(f,l,y=.153){
  let c=0x795035
  f.pole(0,0,y,.479,.288,c,M.PLANK,.355,14)
@@ -210,42 +164,6 @@ export function barrel(f,l,y=.153){
   f.pole(0,0,y+.079+j*.259,.048,r,0x544c40,M.METAL,r,14)
  }
 }
-function court(b,l){
- let f=ram(b,53.091,59.998),w=11.042
- let c=0xf1dfc7,window=0x62534a
- f.box(0,.079,7.966,w,.12,16.012,0xb69073,M.TILE,16)
- for(let [x,W,a] of [[-1.877,7.224,0], [3.588,3.891,6.79]]){
-  let v=f.sub(x,a)
-  v.box(0,3.348,-(a+14.238)/2,W,6.853,a+14.238,c,M.STUCCO,62)
-  let holes=[[-1.752,1.018,.133,2.514],[0,1.963,.153,2.78],[1.375,.605,.983,2.281]]
-  if(a)holes=[[-.39,1.195,.17,2.507]]
-  walls(v,-W/2,W/2,.094,3.289,holes,c)
-  for(let [X,W,B,T] of holes){
-   reveal(v,X,W,B,T,.155,c)
-   if(B<.198)door(v,X,-.154,W,T,aged,l,'',W>1.23,56)
-   else pane(v,X,W,B,T,1,aged,23,l,-.155)
-  }
-  let second=a?[[0,1.101,4.294,6.059]]:[[-2.071,.872,4.226,5.99],[0,1.955,3.979,5.993],[2.071,.872,4.226,5.99]]
-  walls(v,-W/2,W/2,3.289,6.795,second,c)
-  for(let [X,W,B,T] of second)sash(v,l,X,W,B,T,c,window,2,5.644)
-  redTile(v,l,W+.161,6.701,-4.543,4.939,1.549,clay)
-  if(!a)for(let j=-1;j<=1;j++){
-   let t=v.sub(j*2.377,-1.147)
-   t.box(0,7.549,-1.175,1.351,1.851,2.368,c,M.STUCCO)
-   for(let s of [-1,1])t.beam([0,9.119,.134],[s*.801,8.448,.134],.151,2.014,clay,M.TILE)
-   t.b.tri(t.p(-.679,8.365,.018),t.p(.679,8.365,.018),t.p(0,9.012,.018),c,M.STUCCO)
-   pane(t,0,.733,7.285,8.218,2,aged,23,l,.043,7.953)
-   t.disk(0,8.199,.043,.388,.385,aged,M.METAL,18)
-   t.box(0,7.253,.148,.839,.092,.26,c,M.STONE)
-  }
- }
- if(l){
-  for(let z of [2.074,7.526,10.514])pots(f,-4.909,z,rng(z),l,.88,z===2.074?0xecaf86:0xc2a4a3)
-  lantern(f,-.338,2.956,.231,l)
- }
-}
-
-
 function florist(b,l){
  // 536, low beam-and-stucco bay after the pair of pointed arches.
  let f=ram(b,83.553),w=5.354,C=0xffecd1
@@ -540,10 +458,9 @@ function shopRoofs(b,l){
    if(H>5.99)for(let i=0;i<n;i++)pane(g,(i+.5-n/2)*D/n,1.303,H-2.667,H-1.228,2,aged,23,l,.056,H-1.722)
   }
   if(j===0){
-   for(let s of [-1,1]){
-    let p=new Frame(b,x+W*.493-s*W*.5,z+D/2,s*pi/2)
-    tiles(p,0,H-.037,-W*.5,D+.138,W*.5+.193,2.877,clay,l===2?1:0)
-   }
+   // The east slope and three dormers are drawn with the studios.
+   let p=new Frame(b,x,z+D/2,pi/2)
+   tiles(p,0,H-.067,-W*.5,D+.138,W*.5+.174,2.72,clay,l)
   }else if(j>1){
    let X=W*.556
    f.box(0,H+.246,-X,1.45,.493,1.279,0xb6ac9f,M.METAL)
@@ -554,8 +471,10 @@ function shopRoofs(b,l){
 }
 export function ramonaWest(b,rec,l){
  shopRoofs(b,l)
- wine(b,l)
- court(b,l)
+ tastingRoom(b,l)
+ deLemos(b,l)
+ alFresco520(b,l)
+ for(let z of [48.534,55.451])barrel(ram(b,z,76.761),l)
  monterey(b,l)
  pairedLoggias(b,l)
  florist(b,l)
@@ -571,7 +490,15 @@ export function westWalls(g,r){
   76.64,75.608,74.828,75.608,74.828,72.052,76.649,72.052,
   76.649,66.724,74.909,66.724,74.909,63.327,76.649,63.327,
   76.649,58.614)
+ // Keep the old back building and the rest of the block solid, except
+ // where the stair comes down into the L-shaped court.
+ const elbow=path.findIndex((x,i)=>!(i%2)&&x===60.01&&path[i+1]===53.55)
+ path.splice(elbow+2,path.length,60.016,47.58)
+ path.splice(0,6)
  g.poly(path,.067)
+ wineWalls(g)
+ stairWalls(g)
+ alFresco520(null,0,g)
  for(let [x,z,R] of [[76.78,55.434,.359],[76.697,48.55,.341],[77.045,62.812,.387],
   [77.084,67.186,.387],[75.171,72.482,.311],[76.878,81.345,.297],[76.921,85.77,.322],
   [76.59,86.995,.305],[76.56,91.806,.304]])g.disc(x,z,R)

@@ -1,0 +1,15 @@
+# 520–526 Ramona
+
+The commercial block occupies part of the single city polygon 51648. The arcade at 530 and the front bar and rear lounge at 520 cut into this polygon independently. The passages between shops connect back to Ramona Street. The public stair terminates at the office doors.
+
+## Courtyard
+
+* [Historic American Buildings Survey CA-2067, written record](https://tile.loc.gov/storage-services/master/pnp/habshaer/ca/ca0900/ca0956/data/ca0956data.pdf) and [five drawings and detail photographs](https://commons.wikimedia.org/wiki/Category:Ramona_Street_Commercial_Building). Sheets 1–3 show the front elevation, relationship of the early showrooms, stair and tall rear block. Sections on sheets 4 and 5 show the gridded arch, wood brackets, sloping roof beside the stair, stone fragments, flowerpots, and the tile hood of the bell cote. The roof and stair are fitted to the modern outline. See also the [southwest patio view](https://commons.wikimedia.org/wiki/File:PATIO,_LOOKING_SOUTHWEST_-_520-526_Ramona_Street_%28Commercial_Building%29,_520-526_Ramona_Street,_Palo_Alto,_Santa_Clara_County,_CA_HABS_CAL,43-PALAL,4-2.tif).
+* [Ramona Street walk, pp. 7–10](https://static1.squarespace.com/static/521b820ce4b03a3ebe2c6ba8/t/5ee13d4be01e6229525ff5ac/1591819733666/Ramona%2BStreet%2BSelf-Guided%2BTour.pdf#page=7) for the missing old oak, paved court, present-day 522 entrance, dark iron railings curling around the carved pier, planters, small upper landing and 524/526 sign. The current street wing has a central door and two divided windows. The [Palo Alto Stanford Heritage inventory](https://pastheritage.org/inv/invR/Ramona520.html) describes the reconstruction. We retained the city footprint where it differs from the earlier plans.
+* Socket and planter locations, the precise run, number and uneven outlines of the stair treads, the tile motifs, and the window treatments at the closed office doors are interpretations. The bars, steps, paving stones and decorative ironwork have their own geometry. The rock shader supplies pores and bedding without introducing another set of joints across the cut faces.
+
+## The Wine Room
+
+* [Restaurant photographs and menu](https://thepawineroom.com/) and [two rooms](https://thepawineroom.com/private-parties) for the bar opposite the small fireplace, leather seating, high table, low hanging shades, wine cabinetry, heavy drapes, the taller room with a decorated fireplace, a multicoloured leaded arch, patterned upholstery and red club chairs. The placement of individual furniture and art is estimated.
+* [Street, side wall and interior views](https://www.restaurantji.com/ca/palo-alto/the-wine-room-/photos/) to compare the dark trim, string of outdoor lights, round heaters, barrels and casements. Outdoor furnishings change between visits.
+* The bottles refer to a selection of listed wines. The small labels, framed landscapes and rugs are original. The shared plate features goat cheese, pistachios, figs, jam and crackers. The food, wine and menu here are for the seated guests in the scene. Interactive ordering is at Local Union and Wildseed.

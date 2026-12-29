@@ -881,6 +881,25 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.939f+aging+(grain+wear*.094f-.091f*wetting)*detail;
   float fade=.048f*detail;
   n=normalize(n+fade*float3(grain+chips-.54f,0,wear*1.73f));
+ }else if(m==169){
+  // Courtyard spolia. The joints belong to the individual blocks.
+  // Continue the sandstone bedding across every facet of a broken
+  // face instead of repeating a square stone texture on each triangle.
+  float2 uv=abs(n.y)>.704f?p.xz:float2(p.x+p.z,p.y);
+  float footprint=max(length(dfdx(uv)),length(dfdy(uv)));
+  float near=1.f-smoothstep(.0025f,.014f,footprint);
+  float far=1.f-smoothstep(.018f,.068f,footprint);
+  float broad=noise(uv*2.14f);
+  float2 q=uv+float2(.04f*broad,.056f*broad+.009f*noise(uv*8.1f));
+  float band=noise(q*float2(5.13f,38.7f))-.5f;
+  float strata=noise(q*float2(15.8f,153.2f))-.5f;
+  float grit=noise(uv*193.f),pit=smoothstep(.736f,.963f,1.f-grit);
+  float dark=1.f-smoothstep(.067f,.63f,p.y);
+  float fine=float(maps.sample(tile,uv*.814f,3).r);
+  base*=1.042f+.147f*(broad-.51f)+far*(.104f*band+.126f*(fine-.579f))
+      +near*(.088f*strata+.133f*(grit-.5f)-.241f*pit)-.123f*dark*(1.42f-broad);
+  base*=mix(float3(.99f,1.f,1.07f),float3(1.025f,1.f,.96f),broad);
+  n=normalize(n+float3(.058f*near*strata,.053f*far*band,.084f*near*(grit-pit-.49f)));
  }else if(m==84){
   // Vein-cut travertine with a random saw origin per block and shallow
   // pores. The vein direction follows the horizontal bedding around
