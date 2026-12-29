@@ -4,8 +4,9 @@ import {spawnSync} from 'node:child_process'
 import {dirname,join} from 'node:path'
 import assert from 'node:assert/strict'
 
-const [take,mix,output,quality='master']=process.argv.slice(2)
+const [take,mix,output,quality='master',webSource]=process.argv.slice(2)
 assert(take&&mix&&output&&['master','draft'].includes(quality))
+assert(!webSource||quality==='master'&&webSource!==output,'Use a separate file for the lossless HD edit')
 const draft=quality==='draft',titleDir=dirname(output)
 const fps=60,n=60*fps,lap=2*fps
 const start=n-8.5*fps,tail=n-start
@@ -44,14 +45,21 @@ for(let [i,[name,x,t,d]]of graphics.entries()){
  graph.push(`[base${i}][g${i}]overlay=x=${x}:y=0:shortest=1[base${i+1}]`)
 }
 graph.push(`[before][base${graphics.length}]concat=n=2:v=1:a=0,${reset},fade=out:s=${n-89}:n=85[v]`)
+// Keep fine branches out of an extra compression pass. Scale the finished
+// picture before the master encoder and save those HD samples losslessly.
+if(webSource)graph.push('[v]split=2[release][hd]',
+ '[hd]scale=1920:960:flags=lanczos+accurate_rnd,format=yuv420p[web]')
+const timing=['-map','1:a:0','-fps_mode','cfr','-r','60','-video_track_timescale','60000','-c:a','copy']
+const tags=['-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',
+ '-metadata','title=Palo Alto in Autumn','-metadata','comment=Captured in the Mac game. Map data © OpenStreetMap contributors. Sources and vehicle credits at github.com/moppywhip/palo-alto-in-autumn']
 run(process.env.FFMPEG||'ffmpeg',[
  '-hide_banner','-nostdin','-n','-loglevel','warning','-stats','-stats_period','5','-filter_complex_threads','5',
- ...inputs,'-filter_complex',graph.join(';'),'-map','[v]','-map','1:a:0','-fps_mode','cfr','-r','60',
- '-video_track_timescale','60000','-c:a','copy','-c:v','libx264','-preset',draft?'veryfast':'medium',
+ ...inputs,'-filter_complex',graph.join(';'),'-map',webSource?'[release]':'[v]',...timing,
+ '-c:v','libx264','-preset',draft?'veryfast':'medium',
  '-threads','10','-crf',draft?'15':'16','-g','120','-keyint_min','12',
  '-x264-params','colorprim=bt709:transfer=bt709:colormatrix=bt709',
  '-profile:v','high','-level:v',draft?'4.2':'5.2','-maxrate',draft?'37M':'175M','-bufsize',draft?'48M':'190M',
- '-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',
- '-metadata','title=Palo Alto in Autumn','-metadata','comment=Captured in the Mac game. Map data © OpenStreetMap contributors. Sources and vehicle credits at github.com/moppywhip/palo-alto-in-autumn',
- output
+ ...tags,'-movflags','+faststart',output,
+ ...(webSource?['-map','[web]',...timing,'-c:v','libx264','-threads','4','-preset','ultrafast',
+  '-qp','0','-g','60',...tags,webSource]:[])
 ])

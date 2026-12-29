@@ -118,7 +118,9 @@ To walk down to the [creek bed](https://moppywhip.github.io/palo-alto-in-autumn/
 
 Watch the leaves along the brick strip between University Avenue’s tree wells. Try walking through a drift and riding back through it. The two wheels push the leaves apart. On foot, a light brush will often turn just one or two. Their new positions last while the block is loaded.
 
-**Cinema** in Options turns on ray-traced indirect light and soft contact shadows. **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
+Press **O** and choose **Cinema** for ray-traced indirect light, soft contact shadows and individual leaves on nearby branches. In this setting, fine shoots and the shadows they cast change gradually as you approach. Watch the orange canopy [across from the Stanford Theatre](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=10) or [ride beside Caltrain](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=27.5). The [4K trailer](https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-51/Palo-Alto-in-Autumn-4K.mp4) uses this setting with extra samples for motion blur.
+
+**Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source
 

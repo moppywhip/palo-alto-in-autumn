@@ -1,6 +1,6 @@
 # Palo Alto in Autumn at 60 fps
 
-The [one-minute film](https://moppywhip.github.io/palo-alto-in-autumn/) uses 21 shots from the Mac game. The location and lens angles for each shot live in [autumnFilm.mjs](../autumnFilm.mjs). In the third-person shots the capture tool sends movement and steering to the same walker used in play. On University Avenue the walker passes between the lamp and the people by the window. Run `node test/passing.mjs` to replay this approach and check the clearances around both the walker and the camera. `node test/fall.mjs` checks that stepping under a falling leaf does not change its size or stop its descent.
+The [one-minute film](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre) and its [4K download](https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-51/Palo-Alto-in-Autumn-4K.mp4) use 21 shots from the Mac game. The location and lens angles for each shot live in [autumnFilm.mjs](../autumnFilm.mjs). In the third-person shots the capture tool sends movement and steering to the same walker used in play. On University Avenue the walker passes between the lamp and the people by the window. Run `node test/passing.mjs` to replay this approach and check the clearances around both the walker and the camera. `node test/fall.mjs` checks that stepping under a falling leaf does not change its size or stop its descent.
 
 ## Capture
 
@@ -22,21 +22,33 @@ The [camera](../film.mm) integrates sixteen renders per frame across a 198° shu
 
 ## Canopy motion
 
-The walk past the Stanford Theatre runs from 10 to 15 seconds. The ride beside Caltrain runs from 27.5 to 30 seconds. Each frame includes all 16 camera sampling positions in the game. A leaf silhouetted against the sky sees the same distribution of positions on successive frames.
+The [walk past the Stanford Theatre](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=10) runs from 10 to 15 seconds. The [ride beside Caltrain](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=27.5) runs from 27.5 to 30 seconds. Choose **Cinema** in the game for the same fine branches and dappled shade. The film combines all 16 camera sampling positions in each output frame. A leaf silhouetted against the sky sees the same distribution of positions on successive frames.
 
 For a repeatable check on the geometry, build and run [canopyTravel.mm](../canopyTravel.mm) as described in the [test commands](../../../README.md). The camera, light, wind and sampling phase stay fixed. The test moves the point used for selecting detail by a centimetre at a time and counts pixels whose depth changes, including the busiest 32 × 32 pixel square. This isolates branches changing shape from branches moving in the wind or passing behind a pole. [crown.mm](../crown.mm) checks that the two versions of each shoot are available throughout the blend.
+
+The [film check](canopy.mjs) runs on the encoded files. It measures how abruptly the average brightness in a 32 × 32 pixel patch changes from one frame to the next. It uses three consecutive frames so a gradual change as the camera passes a branch has little effect. The test follows the orange leaves across from the theatre and the tree ahead of the bicycle. It skips the part of the first shot where the lamp and trunk obscure the tree. Revisit these rectangles if the camera paths change.
+
+Both editions are measured at 1920 × 960. The values below give the largest absolute second difference in mean brightness, using an 8-bit grayscale image. Smaller values indicate a smoother change in the sampled patches. The limits apply to these two camera paths.
+
+| Shot | Preview 50 HD | Preview 51 HD | Preview 50 4K | Preview 51 4K | Limit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stanford Theatre | 27.27 | 6.57 | 27.42 | 5.88 | 10 |
+| Caltrain | 19.70 | 5.77 | 18.34 | 5.40 | 8 |
 
 ## Edit and check
 
 Set `MIX` to the path of a local file containing the finished one-minute AAC mix, such as the existing trailer. The edit copies the first audio stream unchanged. For a silent timing test, first create an AAC file with `ffmpeg -f lavfi -i anullsrc=r=48000:cl=stereo -t 60 -c:a aac build/film/silence.m4a` and use that file for `MIX`.
 
 ```sh
-node test/film/finish.mjs build/film/takes.mp4 "$MIX" build/film/master.mp4
-node test/film/web.mjs build/film/master.mp4 build/film/web.mp4
+node test/film/finish.mjs build/film/takes.mp4 "$MIX" build/film/master.mp4 master build/film/web-source.mp4
+node test/film/web.mjs build/film/web-source.mp4 build/film/web.mp4
 node test/film/verify.mjs "$MIX" build/film/master.mp4 build/film/web.mp4
+node test/film/canopy.mjs build/film/master.mp4 build/film/web.mp4
 ```
 
 The 3,720 source frames include 120 frames of overlap between two passes down the same stretch of University at different times of day. The edit dissolves from one pass to the other and adds the closing titles. Both the 3840 × 1920 master and 1920 × 960 web copy should have exactly 3,600 frames, one every 1/60 second. The check also compares the timing and bytes of the audio packets. Use a fresh filename for each encode.
+
+The optional `web-source.mp4` holds a lossless HD copy of the edit before compression for the 4K release. Allow about 4 GB for this intermediate. If you have only the finished 4K file, `web.mjs` can also downsample it directly.
 
 ## Restaurant walks
 
