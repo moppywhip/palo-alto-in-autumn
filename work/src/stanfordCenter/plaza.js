@@ -7,6 +7,7 @@ import {slat,streetItem,border} from '../stanfordMall/walk.js'
 import {bed,dish,splines} from '../stanfordMall/pavers.js'
 import {outdoor,diningTable,cup} from '../stanfordMall/table.js'
 import {blades} from '../stanfordMall/flowers.js'
+import {cascade} from './spill.js'
 import {appleFrame,survey} from './anchors.js'
 import {pavement,install} from './structures.js'
 const ap=appleFrame(null,.146),facing=ap.a-angle
@@ -35,9 +36,7 @@ function courtSurface(plan){
  lawn(plan,[[-306.328,79.646],[-308.522,73.951],[-304.339,68.93],[-299.29,72.274]])
  lawn(plan,[pt(19.664,4.317),pt(24.499,4.317),pt(24.446,14.156),pt(19.664,14.156)],0x738044)
  lawn(plan,[pt(26.324,3.817),pt(30.205,13.998),pt(26.262,14.165)])
- lawn(plan,[pt(28.733,3.289),pt(32.39,3.289),pt(32.39,14.989)],0x627838)
- lawn(plan,[pt(32.588,3.289),pt(36.256,3.289),pt(36.256,11.482),pt(32.588,14.989)],0x637439)
- lawn(plan,[pt(38.335,3.186),pt(44.443,3.186),pt(38.335,9.472)],0x69783f)
+ cascade(plan)
  // Dark bands of aggregate either side of the open center line.
  for(let s of [-1,1]){
   slat(plan,pt(-17.554,12.827+s*1.211),pt(17.734,12.827+s*1.211),.097,.154,trim,M.STONE)
@@ -105,9 +104,7 @@ function beds(plan){
   [[-329.221,91.089],[-327.363,77.577],1.481,1],
   [[-332.863,103.77],[-338.615,110.263],1.717,2],
   [[-315.833,92.386],[-310.54,87.518],.952,3],
-  [pt(29.47,4.67),pt(32.131,11.763),.81,1],
   [pt(20.691,4.898),pt(23.443,4.898),.971,3],
-  [pt(32.978,3.915),pt(35.769,3.889),.816,2]
  ])border(plan,a,b,t,s,.161,.446)
  for(let [x,z,k,a,r]of [
   [-327.109,72.496,'bench',pi*.5,2.537],[-326.621,79.052,'bench',pi*.5,2.2],

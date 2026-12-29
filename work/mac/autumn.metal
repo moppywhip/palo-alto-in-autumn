@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==41;}
-inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173;}
+inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173||m==178||m==179;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -1339,6 +1339,67 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
                 smoothstep(.96f,1.31f,.781f*rough+.549f*fading);
   float broad=noise(st*2.45f);
   base*=(.68f+.261f*aggregate+.147f*broad)*(1.f-.571f*loss);
+ }else if(m==180){
+  // Mineral traces in the worn castings. Weight the patina by
+  // exposure to rainfall and leave bronze under overhanging forms.
+  float2 st=p.xz+float2(.37f,.91f)*p.y;
+  float fp=length(fwidth(st));
+  float a=noise(st*16.1f+noise(7.1f*st)*1.83f);
+  float b=noise(st*114.2f);
+  float worn=smoothstep(.116f,1.297f,a+.638f*b+.242f*n.y);
+  float h=(noise(st*379.17f)-.5f)*(1.f-smoothstep(.0009f,.004f,fp));
+  float3 bronze=base*float3(1.263f,.671f,.548f);
+  float3 aqua=base*float3(1.047f,1.317f,1.684f);
+  base=mix(bronze,aqua,worn)*(.841f+.317f*b+.428f*h);
+  n=normalize(n+float3(b-.5f,h,h*.73f-b+.5f)*(.179f*(1.f-smoothstep(.004f,.026f,fp))));
+ }else if(m==178){
+  // Shallow reflecting pool. The broad wind field, standing ripples
+  // and much finer capillaries travel at different speeds. Fade out
+  // unresolved slopes before tracing the ray against the scenery.
+  float t=f.eyeTime.w,fp=length(fwidth(p.xz));
+  float2 flow=float2(.136f,-.117f);
+  float2 a=p.xz+flow*t;
+  float r=noise(a*5.1f),s=noise(p.xz*10.3f-flow*.68f*t);
+  float m0=1.f-smoothstep(.032f,.14f,fp);
+  float m1=1.f-smoothstep(.007f,.054f,fp);
+  float2 tilt=float2(r-.5f,s-.5f)*(.097f*m0);
+  tilt+=float2(sin(p.z*9.51f+1.88f*t+7.f*s),cos(p.x*15.f-t*2.675f+4.f*r))*(.013f*m0);
+  float2 c=p.xz*47.f+float2(5.f*r-t*2.6f,4.f*s+t*3.1f);
+  tilt+=float2(noise(c)-.5f,noise(c.yx*.791f)-.5f)*(.112f*m1);
+  n=normalize(n+float3(tilt.x,0.f,tilt.y));
+  float d=noise((p.xz+tilt*.23f)*18.011f);
+  base*=.717f+.47f*d+.192f*s;
+  // The return trough carries air away from the impact line.
+  // Its v coordinate is distance from the wall, in metres.
+  if(i.uv.y>=0.f&&i.uv.y<.5f&&i.uv.x>=32.f&&i.uv.x<58.f){
+   float2 fuv=i.uv;
+   float travel=max(0.f,fuv.y-.121f);
+   float2 advect=float2(fuv.x,travel-.24f*t);
+   float billow=noise(12.f*advect+2.48f*r);
+   float fade=1.f-smoothstep(.041f,.332f,travel);
+   float mist=saturate((billow-.42f)*1.7f+(.597f+1.46f*(noise(103.f*advect)-.5f)*m1)*fade);
+   mist*=fade*smoothstep(.081f,.166f,fuv.y);
+   base=mix(base,float3(.863f,.893f,.911f),mist);
+   n=normalize(n+float3(billow-.5f,0.f,d-.5f)*mist*.48f);
+  }
+ }else if(m==179){
+  // u measures metres along the weir, v is flight time from its lip.
+  // The geometry is sampled in equal time steps under gravity, so
+  // streaks accelerate continuously as they travel down the sheet.
+  float2 uv=i.uv;
+  float t=f.eyeTime.w;
+  float2 st=float2(uv.x,uv.y-t);
+  float2 fp=fwidth(st);
+  float broad=noise(float2(st.x*6.82f,st.y*3.5f));
+  float striae=noise(float2(st.x*23.f+broad*1.76f,st.y*7.3f))-.5f;
+  float hi=1.f-smoothstep(.005f,.047f,max(fp.x,fp.y*1.42f));
+  float broken=noise(float2(st.x*87.f+striae,st.y*32.f))-.5f;
+  float impact=smoothstep(.213f,.294f,uv.y)*(1.f-smoothstep(.31f,.357f,uv.y))+smoothstep(.478f,.576f,uv.y);
+  float3 side=normalize(cross(float3(0,1,0),n)+float3(.00001f,0,0));
+  float3 under=cross(n,side);
+  n=normalize(n+side*(striae*.43f+.22f*broken*hi)+under*((broad-.5f)*.202f+broken*.55f*hi));
+  float aeration=saturate(.026f+.48f*uv.y+.481f*impact+.63f*striae+.598f*hi*broken);
+  base=mix(base,float3(.916f,.946f,.957f),aeration);
  }else if(m==48){
   float2 st=p.xz*4.4f;float t=f.eyeTime.w;
   float r=noise(st+t*.904f)+noise(st*2.9f+t*.77f)*.36f;
@@ -1830,7 +1891,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float3 cove=float3(1.21f,.96f,.617f)*wash;
   float3 down=float3(.972f,.88f,.781f)*(.136f+.417f*spot)*saturate(.227f+dot(source,n));
   float3 bar=float3(.29f,.314f,.371f)*smoothstep(.44f,1.49f,x)*saturate(.41f+n.y*.56f-n.x*.72f);
-  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==176||m==97||m==163||m==164||m==80?.149f:.036f);
+  float gloss=(m==19?.397f:m==17?.304f:m==94||m==96||m==176||m==180||m==97||m==163||m==164||m==80?.149f:.036f);
   float spec=pow(saturate(dot(n,normalize(source+eye))),38.f);
   ambient+=ao*(cove+down+bar+float3(.059f,.044f,.042f))+float3(1.f,.94f,.87f)*gloss*spec;
  }
@@ -1873,7 +1934,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float apron=max(smoothstep(14.97f,15.331f,-p.x),smoothstep(16.029f,16.424f,-p.z));
    float room=max(apron,1.f-smoothstep(2.46f,2.673f,rad));
    ambient+=(diffuse+down*(.706f+.323f*soffit)+float3(.303,.219,.126)*smoothstep(13.871f,16.103f,-p.x)*k)*ao*(.704f*room);
-   float gloss=(m==94||m==96||m==176||m==97||m==163||m==164||m==80||m==17||m==19)?.225f:.011f;
+   float gloss=(m==94||m==96||m==176||m==180||m==97||m==163||m==164||m==80||m==17||m==19)?.225f:.011f;
    ambient+=float3(1.31f,.96f,.689f)*pow(saturate(dot(n,normalize(toLight+eye))),39.f)*gloss;
   }
  }
@@ -2214,6 +2275,8 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==94)return mix(rgb,reflection,.039f+.107f*fresnel)+sun*.059f;
  if(m==79)return mix(rgb,reflection,.014f+.084f*fresnel)+sun*.083f;
  if(m==16)return mix(rgb*.614f,reflection,.294f+.526f*fresnel)+sun*.619f;
+ if(m==178)return mix(rgb*.834f+pigment*.053f,reflection,.201f+.734f*fresnel)+sun*.694f;
+ if(m==179)return mix(rgb+pigment*.093f,reflection,.293f+.388f*fresnel)+sun*.87f;
  if(m==48){
   float3 mixColor=rgb*.937f+base*(.108f+.016f*f.mood.z);
   return mix(mixColor,reflection,.154f+.635f*fresnel)+sun*.728f;

@@ -7,6 +7,7 @@ import {slab,glow,milk,brass,chrome,black} from './shopfront.js'
 import {drifts,blades} from './flowers.js'
 import {streetItem,border,slat,hedge} from './walk.js'
 import {cube,bed,dish,paving,lined} from './pavers.js'
+import {frogGarden} from './frog.js'
 import {directory} from './directory.js'
 import {box} from './retail.js'
 import {tables,terrace,bench} from './table.js'
@@ -123,24 +124,10 @@ function islands(plan){
 }
 
 
-function ovals(f,l,water){
- const r=water?1.123:.717,n=l?23:12
+function ovals(f,l){
+ const r=.717,n=l?23:12
  f.pole(0,0,.003,.305,r*.936,curb,M.LIMESTONE,r*.981,n)
  f.pole(0,0,.307,.116,r,rim,M.TRAVERTINE,r,n)
- if(water){
-  f.pole(0,0,.424,.025,r*.879,0x4a757c,M.GLASS,r*.867,n)
-  f.pole(0,0,.444,.34,.316,0x588588,M.TILE,.217,n)
-  f.pole(0,0,.764,.121,.271,curb,M.STONE,.593,n)
-  f.pole(0,0,.868,.047,.573,0x78a49e,M.GLASS,.555,n)
-  if(!l)return
-  for(let i=0;i<15;i++){
-   let t=f.sub(0,0,i*TAU/15)
-   t.pipe([0,.935,.424],[0,.843,.628],.022,0xa5c6be,M.GLASS,.021,5)
-   t.pipe([0,.843,.628],[0,.449,.716],.019,0xb1d2cf,M.GLASS,.012,5)
-   t.ball(.012,.456,.727,.049,0x96b8b2,M.GLASS,.014,.057,5)
-  }
-  return
- }
  // A small bronze group on a circular plinth. The 136B site key
  // identifies the art site but doesn't identify the sculpture.
  const bronze=0x6d6345,green=0x596354,gold=0x998555
@@ -170,9 +157,10 @@ function ovals(f,l,water){
 }
 function northEnd(plan){
  const q=site(null,y)
- for(let [x,z,c]of [[-72.521,-57.031,0],[-51.888,-61.112,1],[-47.649,-10.681,0]]){
-  plan.add(x,z,1.459,(b,k,l)=>ovals(site(b,y).sub(x,z,c?.112:-.218),l,c))
-  plan.nav.push(g=>g.post(q,x,z,c?1.13:.723))
+ frogGarden(plan)
+ for(let [x,z]of [[-72.521,-57.031],[-47.649,-10.681]]){
+  plan.add(x,z,1.459,(b,k,l)=>ovals(site(b,y).sub(x,z,-.218),l))
+  plan.nav.push(g=>g.post(q,x,z,.723))
  }
  directory(plan,-71.336,-61.75,-.031,y)
  bed(plan,-53.229,-64.711,8.721,1.175,0,-.016,1,y)
@@ -206,7 +194,7 @@ export function sandHill(plan){
   [-51.643,-55.174,-157.961,-54.776,.211],[-155.329,-60.286,-130.303,-60.652,.377],
   [-131.022,-61.916,-156.067,-61.397,.312],[-127.298,-62.966,-99.715,-63.191,.17],
   [-105.784,-61.789,-101.872,-53.435,.189],[-101.96,-61.89,-74.482,-62.092,.235],
-  [-97.633,-60.943,-83.543,-61.196,.251],[-68.701,-62.736,-46.381,-63.217,.221],
+  [-97.633,-60.943,-83.543,-61.196,.251],[-68.701,-62.736,-53.438,-62.797,.221],
   [-66.734,-66.979,-66.092,-53.572,.341],[-130.854,-66.949,-130.378,-53.667,.316],
   [-136.23,-53.231,-135.347,-66.877,.273]
  ])plan.stroll(x,z,X,Z,d,14.632)

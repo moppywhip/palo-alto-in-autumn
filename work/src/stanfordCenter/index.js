@@ -9,6 +9,7 @@ import {hermesShop} from './hermes.js'
 import {shreveShop} from './shreve.js'
 import {buildingN} from './nShell.js'
 import {cartierShop} from './cartier.js'
+import {gourmetAlley} from './gourmet.js'
 import {arboretum} from './arboretum.js'
 import {farmersMarket} from './sigona.js'
 import {butcher} from './schaub.js'
@@ -70,6 +71,7 @@ export function fitCenter(plan){
  butcher(plan)
  farmersMarket(plan)
  arboretum(plan)
+ gourmetAlley(plan)
  buildingN(plan)
  cartierShop(plan)
  chanelShop(plan)
