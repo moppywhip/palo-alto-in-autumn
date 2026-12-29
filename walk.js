@@ -98,16 +98,23 @@ const visits={
   file:'Wildseed.mp4',about:'Wildseed · Preview 46',action:'Save walk'
  }
 }
+const saver=byId('saver')
+const saveData=navigator.connection?.saveData===true
+saver.setAttribute('aria-checked',String(saveData))
+function stream(info){
+ return info===trailer&&saver.getAttribute('aria-checked')==='true'?'autumn-small.mp4?v=walk51':info.src
+}
 let currentFilm=trailer
 function showFilm(info){
  currentFilm=info
  video.poster=info.poster
  const lunch=info!==trailer
- if(video.getAttribute('src')!==info.src){
+ if(video.getAttribute('src')!==stream(info)){
   video.pause()
   video.setAttribute('aria-label',info.label)
   video.querySelector('track').src=info.captions
-  video.src=saveFilm.href=info.src
+  video.src=stream(info)
+  saveFilm.href=info.src
   saveFilm.download=info.file
   saveFilm.lastChild.nodeValue=info.action
   title.textContent=info.about
@@ -115,6 +122,19 @@ function showFilm(info){
   film.setAttribute('aria-label',lunch?'Restaurant walkthrough':'Game trailer')
   film.querySelector('.close').setAttribute('aria-label',lunch?'Close walk':'Close trailer')
  }
+}
+saver.onclick=()=>{
+ if(currentFilm!==trailer)return
+ const {currentTime,paused,ended,playbackRate}=video
+ const captions=video.textTracks[0]?.mode
+ saver.setAttribute('aria-checked',String(saver.getAttribute('aria-checked')!=='true'))
+ // Both files have identical timestamps. Keep the current shot and
+ // preserve the user gesture needed to resume with sound on mobile.
+ video.src=stream(trailer)
+ if(currentTime&&!ended)video.currentTime=currentTime
+ video.playbackRate=playbackRate
+ if(captions)video.textTracks[0].mode=captions
+ if(!paused&&!ended)video.play().catch(()=>{})
 }
 for(const [source,target] of Object.entries({guide:'help',watch:'film',about:'credits',share:'sharing',enlarge:'gallery'})){
  const trigger=byId(source),dialog=byId(target)
@@ -199,10 +219,8 @@ if(linkedFilm&&film.showModal){
  video.controls=false
  showFilm(linkedFilm)
  const offset=cueTime(linkedFilm,Number(query.get('t')))
- if(offset){
-  video.preload='metadata'
-  video.currentTime=offset
- }
+ if(offset||!saveData)video.preload='metadata'
+ if(offset)video.currentTime=offset
  startFilm.hidden=false
  const label=offset?'from '+timeLabel(offset):linkedFilm.duration
  startFilm.querySelector('span').textContent=label

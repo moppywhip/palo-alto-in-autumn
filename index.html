@@ -17,8 +17,8 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css?v=51">
-<script src="walk.js?v=51" defer></script>
+<link rel="stylesheet" href="autumn.css?v=51b">
+<script src="walk.js?v=51b" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -88,6 +88,7 @@
 </dialog>
 <dialog id="film" aria-label="Game trailer">
  <button aria-label="Close trailer" class="close circle"><svg><use href="#cross"/></svg></button>
+ <button type="button" id="saver" role="switch" aria-checked="false" title="Stream at 1280 × 640 and 60 fps. Downloads stay at full quality."><span aria-hidden="true"></span>Data saver</button>
  <div class="screen">
   <video controls playsinline preload="none" aria-label="Palo Alto in Autumn, one minute of in-game footage with music and ambient sounds" data-poster="theatre.webp?v=51" src="autumn.mp4?v=walk51"><track label="English" kind="captions" srclang="en" src="sounds.vtt"></video>
   <button id="startFilm" type="button" hidden><svg aria-hidden="true"><use href="#play"/></svg>Play <span></span></button>
