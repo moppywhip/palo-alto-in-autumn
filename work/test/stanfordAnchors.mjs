@@ -5,6 +5,7 @@ import {roomAt,rooms} from '../src/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
 import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
+import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
@@ -16,6 +17,13 @@ for(const {name,grid,arrival}of anchors){
  assert(!g.occupied(...arrival.slice(0,2),.32),'entrance to '+name)
  const u=x+(i+.5)*.125,v=z+(j+.5)*.125
  assert(rooms[roomAt(u,v)]?.name===name&&!g.occupied(u,v,.314),'door to '+name)
+}
+// Check full furniture footprints, including cases abutting oblique
+// walls. A center-point check misses the part poking out of the glass.
+for(const {u,x,z,a,w,d}of plan.fittings){
+ const f=u.q.sub(x,z,a)
+ for(let i of [-.5,0,.5])for(let j of [-.5,0,.5])
+  assert(u.r.contains(...point(f,i*w,j*d)),u.name+' cabinet at '+[x,z])
 }
 const {x,z,dx,rise,run}=atrium
 for(const s of [-1,1])for(let j=0;j<=200;j++){
@@ -43,4 +51,25 @@ const apple={
  appleGenius:[[0,-7.669],[13.699,-7.669],[13.699,-12.304],[0,-12.304],[-13.699,-12.304]]
 }
 for(let [key,row]of Object.entries(apple))routes[key]=row.map(t=>point(ap,...t))
+const plazaShops=[
+ {cartierDoor:[[9.119,6.229],[9.119,.23],[9.119,-3.6],[9.119,-7.656]],
+  cartierCases:[[9.119,-3.472],[5.888,-3.46],[5.899,-9.752],[10.981,-10.515],[12.471,-9.38],[12.533,-4.828],[9.119,-3.601]],
+  cartierSalon:[[2.383,-2.96],[2.073,-9.479],[2.073,-15.271],[4.253,-15.244],[6.564,-14.562],[7.113,-14.498],[7.176,-10.133],[10.652,-10.811]]},
+ {chanelDoor:[[7.563,5.773],[7.563,-2.397],[6.003,-3.991],[6.107,-5.132],[6.089,-10.291]],
+  chanelShoes:[[4.873,-10.193],[13.903,-10.127],[13.898,-17.401],[3.864,-17.564],[3.86,-10.077]],
+  chanelWest:[[5.121,-17.283],[4.65,-23.428],[12.412,-23.409],[13.928,-24.062]]},
+ {hermesEntrance:[[9.74,7.234],[9.74,-3.246],[9.74,-9.961],[6.401,-10.112],[6.361,-15.833],[10.558,-16.419],[18.482,-15.233]],
+  hermesSide:[[2.108,-4.122],[2.296,-17.242],[2.392,-20.472],[6.717,-20.874],[11.745,-20.278],[14.856,-19.816]],
+   hermesUnder:[[9.746,-9.91],[13.522,-10.292],[13.46,-16.238],[6.355,-16.511]],
+  hermesRear:[[10.759,-20.43],[10.825,-22.347],[11.63,-25.807],[9.398,-27.072]]},
+ {rolexDoor:[[5.267,6.52],[5.267,-1.712],[5.718,-3.261],[5.918,-4.933]],
+  rolexClock:[[10.851,-2.215],[6.813,-2.201],[3.096,-3.478],[2.661,-8.073],[6.142,-9.326],[9.811,-8.863]],
+  rolexService:[[5.267,-3.781],[8.862,-3.637],[8.886,-8.831],[7.267,-9.619],[6.789,-11.138]]}
+]
+for(const [i,walks]of plazaShops.entries()){
+ const u=nShops[i]
+ const [x,z]=u.r.arrival
+ assert(!g.occupied(x,z,.353),'arrival at '+u.name)
+ for(const [key,row]of Object.entries(walks))routes[key]=row.map(t=>point(u.q,...t))
+}
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

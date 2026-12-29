@@ -1,5 +1,10 @@
 import {quarryGarage} from './quarryDeck.js'
 import {orchardGarage} from './orchardDeck.js'
+import {chanelShop} from './chanel.js'
+import {hermesShop} from './hermes.js'
+import {shreveShop} from './shreve.js'
+import {buildingN} from './nShell.js'
+import {cartierShop} from './cartier.js'
 import {plaza} from './plaza.js'
 import {appleStanford} from './apple.js'
 import {womensExterior} from './macys.js'
@@ -17,6 +22,11 @@ export function fitCenter(plan){
  macysHall(plan)
  appleStanford(plan)
  plaza(plan)
+ buildingN(plan)
+ cartierShop(plan)
+ chanelShop(plan)
+ hermesShop(plan)
+ shreveShop(plan)
  for(const [x,z,k,h,r,d,sp,shape] of wood){
   plan.tree(x,z,k,h,r,d,sp)
   plan.trees.at(-1)[8]=[k,...shape]
