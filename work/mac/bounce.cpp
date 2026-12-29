@@ -241,6 +241,8 @@ static int writeField(unsigned region){
  RegionHeader hdr;
  hdr.region=region;
  hdr.count=uint32_t(blocks.size()/PageCells);
+ hdr.encoding=1;
+ transformLighting<true>(blocks.data(),hdr.count,table.data());
  const size_t bytes=blocks.size()*sizeof(SkyLamp);
  vector<uint8_t> tmp(bytes+65536);
  size_t len=bytes?compression_encode_buffer(tmp.data(),tmp.size(),(const uint8_t*)blocks.data(),bytes,nullptr,COMPRESSION_LZFSE):0;

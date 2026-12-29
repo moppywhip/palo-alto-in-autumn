@@ -51,6 +51,7 @@ static Texture skyAndLamps(GPU dev,NSString* base){
   decoded.resize(size_t(s.h.count)*PageCells);
   size_t got=compression_decode_buffer(reinterpret_cast<uint8_t*>(decoded.data()),bytes,p+headerBytes,s.data.length-headerBytes,nullptr,COMPRESSION_LZFSE);
   if(got!=bytes)fail(@"Incorrect lighting volume size");
+  if(s.h.encoding==1)transformLighting<false>(decoded.data(),s.h.count,pages);
   for(unsigned k=0;k<s.h.count;k++){
    auto d=address(k,1);
    MTLRegion area=MTLRegionMake3D(pitch*d[0],pitch*d[1],1+ProbeHeight*d[2],pitch,pitch,ProbeHeight);
