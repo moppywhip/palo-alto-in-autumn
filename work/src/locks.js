@@ -47,7 +47,7 @@ export function hairStyle(s){
   return [world(...z),tint(hair,highlight),fibre,.619+.36*smooth(-.064,.149,v)]
  })
  s.ell(world(6,211+lift,0),16,7,18,hair,fibre,8,3)
- if(!covered&&!curl&&level){
+ if(!covered&&!curl&&level&&!s.cabin){
   // The locks turn in families from one part. Keep the little flyaways
   // inside the outline of the broad locks along the forehead.
   const count=swept?32:36

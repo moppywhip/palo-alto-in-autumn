@@ -60,7 +60,7 @@ export function contours(id,width,player){
 
 export function headShape(s){
  const {tone,hair,extra,level,player,start,cheekbone,nose,eyes,age,outline,world,loc}=s
- const cols=level===2?player?132:62:level?34:15,rows=level===2?player?93:43:level?25:12
+ const cols=level===2?player?132:62:level?s.cabin?23:34:15,rows=level===2?player?93:43:level?s.cabin?16:25:12
  const red=blend(tone,0xdc6551,age?.227:player?.404:.337)
  let h,y
  s.surface(cols,rows,17,(u,v,i)=>{
@@ -154,11 +154,20 @@ export function expression(s){
   }
   // The eye and both tapered edges share the same outline. The palette
   // and gaze are added in Portrait.metal using the unposed coordinates.
-  s.surface(fine?29:13,fine?8:3,16,(u,v)=>{
+  if(s.cabin){
+   // The static vehicle mesh has no skeleton or eye shader. Draw the
+   // pupil directly into a small curved patch on the same lid outline.
+   s.surface(12,3,1,(u,v)=>{
+    const [z,top]=lid(u,true),y=mix(lid(u,false)[1],top,v)
+    const r=((z-d*eyes)/10.71)**2+((y-99.52)/10.315)**2
+    const color=blend(0x281a1b,0xebd5be,smooth(.774,1.498,r))
+    return [spot(z,y,1.644),color,ink]
+   },false)
+  }else s.surface(fine?29:13,fine?8:3,16,(u,v)=>{
    const [z,top]=lid(u,true),y=mix(lid(u,false)[1],top,v)
    return [spot(z,y,1.353),iris,cornea,encoded,1]
   },false)
-  s.surface(fine?29:13,3,19,(u,v)=>{
+  s.surface(fine?29:13,s.cabin?1:3,19,(u,v)=>{
    const [z,y]=lid(u,true),w=sin(pi*u)**.62
    const h=y+(.061+w*1.421*(1+.31*d*(2*u-1)))*(2*v-1)
    const row=(world(0,y,0)[1]-pivot)*scale

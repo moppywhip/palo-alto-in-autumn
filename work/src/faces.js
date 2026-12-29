@@ -51,8 +51,8 @@ function fittings(s){
     const [X,Y,Z]=section(u,p)
     return world(X,Y,d*Z)
    }
-   const n=fine?32:16
-   s.sew(lineOf(n,(_,i)=>at(i/n)),thick,color,m,6,true)
+   const n=fine?32:s.cabin?11:16
+   s.sew(lineOf(n,(_,i)=>at(i/n)),thick,color,m,s.cabin?4:6,true)
    if(shades)s.surface(n,4,1,(u,v)=>[at(u,v),blend(0x272632,0x5b4642,.5+.5*sin(u*TAU)*v),M.MATTE],true,d<0)
    const hinge=at(.054)
    s.sew([hinge,world(79,105,d*65.96*span),world(42,107,d*73.31*span),
@@ -66,10 +66,10 @@ function fittings(s){
  }
 }
 
-export function streetFace(b,level,tone,hair,cut,extra,width,id,player=false){
+export function streetFace(b,level,tone,hair,cut,extra,width,id,player=false,cabin=false){
  const start=b.vi
  const moving=level===2&&cut!=='helmet'
- const s={b,level,tone,hair,cut,extra,width,id,player,...contours(id,width,player)}
+ const s={b,level,tone,hair,cut,extra,width,id,player,cabin,...contours(id,width,player)}
  const rigid=(i)=>{for(;i<b.vi;i++)weight(b,i,1,0)}
  s.sew=(pts,r,c,m=skin,n=5,closed=false)=>{
   const i=b.vi

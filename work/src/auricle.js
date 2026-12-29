@@ -7,7 +7,7 @@ export function ears(s){
  const {level,tone,world,span,ear,extra}=s
  for(let d of [-1,1]){
   const at=span*71*d
-  s.surface(level===2?24:level?13:8,level===2?15:7,1,(u,v)=>{
+  s.surface(level===2?24:s.cabin?8:level?13:8,level===2?15:s.cabin?4:7,1,(u,v)=>{
    const r=sin(Math.PI*v)*.997+.003,a=u*TAU
    const x=cos(a)*r,y=sin(a)*r
    const h=smooth(.546,.295,v),rim=bell(r-.757,.203)

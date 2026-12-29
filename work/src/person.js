@@ -149,9 +149,6 @@ export function loft(b,rings,c,m,n=12,z=0,squareness=1){
 }
 // Drivers use the middle or distant portrait. They are posed in the car
 // mesh itself, with the same facial proportions as someone on foot.
-export function face(b,l,tone,hair,cut,extra,width){
- streetFace(b,l,tone,hair,cut,extra,width,cut==='helmet'?65:cut==='crop'&&l===0?64:(tone&255)+100)
-}
 export function upper(b,l,tone,style,extra,w,id=0){
  const n=l===2?16:l?11:6,bulky=style==='puffer',hood=style==='hoodie',coat=style==='coat',open=style==='jacket'||style==='denim'||coat
  const jacket=style==='denim'?0xc7deed:0xffffff

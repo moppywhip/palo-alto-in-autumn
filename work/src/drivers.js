@@ -1,4 +1,5 @@
-import {face,upper} from './person.js'
+import {upper} from './person.js'
+import {streetFace} from './faces.js'
 import {M} from './palette.js'
 // Local coordinates at eye height in the left seat. Only the transparent
 // cabins have an occupant. The dashboard hides the lower half of the pose.
@@ -18,7 +19,9 @@ export function driver(b,id,level){
 }
 export function seatedDriver(b,level,x,y,z,tone,hair,cut,extra,jacket){
  const start=b.vi
- face(b,level-1,tone,hair,cut,extra,1)
+ // Occupants use a fixed pose behind the glass and the same proportions
+ // on both sides of the distance threshold.
+ streetFace(b,level-1,tone,hair,cut,extra,1,(tone&255)+100,false,true)
  upper(b,0,tone,'sweater','',1)
  for(let d of [-1,1]){
   const elbow=[.135,1.163,d*.218],wrist=[.428,1.352,d*.148]
