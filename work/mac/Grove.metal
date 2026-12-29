@@ -107,6 +107,21 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   }else{
    dye*=1.335f;
   }
+ }else if((slot>>12)==1){
+  // Fibrous brown petiole bases below the crown of Phoenix canariensis.
+  // The source bark texture supplies the diamond pattern. Disturb its
+  // normals as well as the colour so scars catch low-angle sunlight.
+  float vein=dot(ink,float3(.34f,.54f,.12f));
+  float fleck=noise(float2(p.x*11.f+7.f*p.z,34.f*p.y));
+  float stains=noise(float2(dot(p.xz,float2(3.f,-2.f)),.8f*p.y));
+  float strong=1.f-smoothstep(11.f,41.f,d);
+  float groove=vein+.073f*fleck;
+  float3 a=dfdx(i.fromEye),b=dfdy(i.fromEye),r1=cross(b,n),r2=cross(n,a);
+  float det=dot(a,r1);
+  float3 dn=(dfdx(groove)*r1+dfdy(groove)*r2)*(sign(det)*.041f/max(1.e-8f,abs(det)));
+  n=normalize(n-strong*clamp(dn,-.37f,.37f));
+  float bark=.462f+.29f*stains+.09f*strong*(fleck-.5f);
+  dye=dye*float3(1.01f,.915f,.848f)*bark;
  }
  GPixel o;
  o.dye=half4(half3(.82f*dye),.849h);

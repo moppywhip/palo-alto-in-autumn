@@ -77,6 +77,9 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  // through the gate. Panel joints begin at the concrete paving inside.
  float verge=1.f-smoothstep(12.8f,24.5f,abs(p.z-46.817f+.423f*(p.x+470.195f)));
  verge*=smoothstep(-897.f,-873.f,p.x)*(1.f-smoothstep(-484.f,-459.f,p.x));
+ // Match the gate lawn on both sides of the survey boundary. Drier
+ // arboretum soil reappears gradually under the first oaks.
+ float entry=look.detail.w>0.f&&m==44?verge*smoothstep(-565.f,-537.4f,p.x):0.f;
  if(look.record.w==-1&&verge>.55f){
   m=2;
   base=float3(.451f,.427f,.396f)*(.911f+.13f*noise(p.xz*.24f));
@@ -129,6 +132,17 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=mix(float3(.902f,.819f,.731f),float3(1.29f,1.31f,.978f)*grass,tuft);
   }
   if(m==4)base*=mix(float3(1),float3(1.29,1.025,.933),sqr(noise(p.xz*.16f)));
+ }
+ if(entry>0.f){
+  float2 st=float2(p.x,-p.z);
+  float lane=abs(p.z-46.817f+.423f*(p.x+470.195f)+2.093f);
+  float side=smoothstep(13.76f,15.1f,lane);
+  float3 grass=mix(float3(.529f,.502f,.29f),float3(.525f,.596f,.29f),side);
+  grass*=float3(maps.sample(tile,st/3.216f,4).rgb)*1.257f;
+  grass*=.723f+.361f*float3(maps.sample(tile,p.xz*.021f,36).rgb);
+  grass*=mix(float3(1),float3(1.29,1.025,.933),sqr(noise(p.xz*.16f)));
+  base=mix(base,grass,entry);
+  if(entry>.68f)m=4;
  }
  if(f.film.w>2.5f){
   float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);

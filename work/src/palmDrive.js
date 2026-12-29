@@ -21,7 +21,7 @@ const west=[-728,-674,-632,-598,-563,-536,-505,-487,-476,-468,-463].map((x,i)=>{
  if(connected&&x< -487){
   const f=smooth(-487,westEnd,x)
   const a=z-f*max(-.51,2.093+.01267*(x-westEnd))
-  return [x,a-13.768,a-6.634-.685*f,a,a,a+6.824+.513*f,a+13.791]
+  return [x,a-13.768,a-6.634-.763*f,a,a,a+6.824+.403*f,a+13.791]
  }
  return [x,z-13.768,z-6.634,z,z,z+6.824,z+13.791]
 })
@@ -110,13 +110,14 @@ function deckGrid(){
     // The original base has a straight, constant-width cut. Back the
     // taper of each path with soil down to the intact lawn.
     const border=(x,side)=>[x,approach(x)+side*14.5]
-    plate([border(x,-1),border(x,1),border(X,1),border(X,-1)],0x87804a,M.GRASS,.096,0,0)
+    const under=plate([border(x,-1),border(x,1),border(X,1),border(X,-1)],0x86984a,M.GRASS,.102,0,0)
+    under.size=5.5
    }
    for(let d of [-1,1]){
     const k=d<0?2:5
     const offsets=row=>{
      const f=connected?smooth(-487,westEnd,row[0]):0
-     const lawn=mix(2.925,d<0?3.949:4.433,f),outside=mix(6.786,d<0?7.405:7.718,f)
+     const lawn=mix(2.925,d<0?4.269:4.391,f),outside=mix(6.786,d<0?7.52:7.665,f)
      return [0,d*lawn,d*outside].map(z=>[row[0],row[k]+z])
     }
     const [a,b,c]=offsets(p),[e,f,g]=offsets(q)

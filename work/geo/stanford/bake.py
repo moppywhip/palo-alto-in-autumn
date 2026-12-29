@@ -207,6 +207,7 @@ class District:
             assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
             if category=='ground':
                 v,ix=boundary.cut(v,ix,material.get('name',''))
+                boundary.palm_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
                 mid=v['p'][ix].mean(axis=1)
@@ -216,16 +217,19 @@ class District:
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
         if name=='buildings/w836474103-memorial-church.glb':
-            for pos,normal,ix,rgb,mat in memorial.Portico().complete():
-                code=self.library.add(source,mat,'buildings')
-                v=np.zeros(len(pos),V)
-                v['p']=pos
-                v['c'][:,:3]=rgb
-                v['c'][:,3]=code%256
-                v['n'][:,:3]=np.rint(normal.clip(-1,1)*126)
-                v['n'][:,3]=code//256-64
-                self.triangles['bronze doors']+=len(ix)
-                self.partition(v,ix,pos[ix].mean(axis=1))
+            self.overlay(source,memorial.Portico().complete(),'buildings','bronze doors')
+
+    def overlay(self,model,geometry,category,label):
+        for pos,normal,ix,rgb,mat in geometry:
+            code=self.library.add(model,mat,category)
+            v=np.zeros(len(pos),V)
+            v['p']=pos
+            v['c'][:,:3]=rgb
+            v['c'][:,3]=code%256
+            v['n'][:,:3]=np.rint(normal.clip(-1,1)*126)
+            v['n'][:,3]=code//256-64
+            self.triangles[label]+=len(ix)
+            self.partition(v,ix,pos[ix].mean(axis=1))
 
     def partition(self,v,ix,mid):
         tag = np.floor(mid[:,0]/pitch).astype('i4')*2048+np.floor(mid[:,2]/pitch).astype('i4')
@@ -278,6 +282,9 @@ def main():
             ('w836474103-','w232805688-','r35820-','r18564360-')):
             continue
         scene.place(name,row)
+    for patch in [boundary.palo]:
+        patch.draw()
+        scene.overlay(patch,patch.write(),'ground','pavement')
     print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
     scene.write(args.dest/'campus.bin')
     for name in ('ATTRIBUTION.txt', 'LICENCE.txt', 'NOTICE.txt', 'sources/sources.tsv'):

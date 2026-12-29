@@ -54,6 +54,8 @@ def models(m,codes):
         flags=group
         if mat.get('alphaMode')=='MASK':
             flags+=8+tint*16
+        elif label.startswith(('canary_island_date_palm_','date_palm_')):
+            flags+=16 # raised leaf scars and rings on the date palms
         b,ix=m.arrays(part)
         v=np.zeros(len(b['POSITION']),V)
         v['p']=b['POSITION']
@@ -107,6 +109,10 @@ def locations(keys,bounds):
     keep=(x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)&(W>0)&(H>0)
     keep &= belongs(x,z)
     y+=offset(x,z)
+    lane=z-46.817+.423*(x+470.195)
+    k=np.clip((x+599.)/29.,0.,1.)*np.clip((40.-np.abs(lane))/18.,0.,1.)
+    k*=x< -535.99
+    y=y*(1.-k)+.085*k
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')

@@ -149,7 +149,10 @@ struct Grove {
     const float size=std::max(item.root.w*kind.height,s.w*1.2f);
     const float limit=std::min(maxDistance,scale*(61.f+55.f*size));
     if(distance>limit)continue;
-    const float start=scale*std::min(72.f,13.f+3.83f*size);
+    // Reserve space for the complete transition even on the nearer
+    // shadow map. Large palms used to switch meshes in a single frame
+    // when the usual transition extended beyond the shadow frustum.
+    const float start=std::min(.5f*limit,scale*std::min(72.f,13.f+3.83f*size));
     const float far=start*1.50f;
     // A single signed coverage selects complementary pixels from the
     // two versions of a plant. Preserve the same sample on both draws.
@@ -162,14 +165,14 @@ struct Grove {
     if(!depth){plants++;close+=distance<start;}
     if(pass<=0){
      if(distance<=start){add(0,1.f);continue;}
-     if(distance<far&&far<.78f*limit){
+     if(distance<far){
       float blend=curve(start,far,distance);
       if(blend<1.f)add(0,blend>0.f?-blend:1.f);
       add(1,blend);
       continue;
      }
     }
-    add(1,depth?1.f:1.f-curve(.78f*limit,limit,distance));
+    add(1,1.f-curve(depth?.86f*limit:.78f*limit,limit,distance));
    }
   }
   if(!total)return;

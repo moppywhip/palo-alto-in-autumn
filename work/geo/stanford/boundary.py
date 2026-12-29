@@ -12,6 +12,7 @@ import shapely as sh
 from shapely.ops import triangulate
 
 from source import work
+from streetscape import palo
 
 outline = np.array(json.loads(subprocess.check_output(
     ['node','--input-type=module','-e',
@@ -22,6 +23,10 @@ if not campus.is_valid:
 walk=sh.LineString(outline[:-2])
 sh.prepare(campus)
 sh.prepare(walk)
+survey=campus.difference(palo.seam)
+seams=sh.MultiLineString([walk,palo.seam.exterior])
+sh.prepare(survey)
+sh.prepare(seams)
 
 
 def belongs(x,z):
@@ -69,6 +74,44 @@ def border_height(name):
             'ground_24d9db6a':.168}.get(name,.105)
 
 
+def palm_approach(v,name):
+    # The two portals and the Palo Road refuge lie on a gentle table.
+    # The source lawns, base terrain and thin asphalt overlays are not
+    # co-tessellated. Bring both banks to the correct layer throughout
+    # the transition instead of moving just the cut ends.
+    x,y,z=v['p'].T
+    cand=np.flatnonzero((x< -524)&(x> -599)&(z>20)&(z<138))
+    if not len(cand):
+        return
+    x,z=x[cand].astype(float),z[cand].astype(float)
+    lane=z-46.817+.423*(x+470.195)
+    k=fade((x+599)/29)*(1.-fade((np.abs(lane)-22)/18))
+    a=(x+551.38)*.9182-(z-69.13)*.3962
+    b=(x+551.38)*.3962+(z-69.13)*.9182
+    if name=='ground_a76e1f4d':
+        # Drop the bike path to street level at the driveway.
+        height=.127+.061*fade((np.abs(a)-8.8)/3.)
+    elif name in ('ground_d6dbdbbe','ground_3abfe81c'):
+        # The vertical inside and outside faces use repeated plan
+        # coordinates. Preserve the height of the lip outside the ramps.
+        coord=np.round(np.column_stack([x,z])*1000).astype('i4')
+        _,idx=np.unique(coord,axis=0,return_inverse=True)
+        base=np.full(len(cand),1000.)
+        idx=idx.reshape(-1)
+        np.minimum.at(base,idx,y[cand])
+        rise=np.minimum(.122,np.maximum(0,y[cand]-base[idx]))
+        height=.114+rise
+        drop=(1.-fade((np.abs(a)-9.2)/.65))*(1.-fade((np.abs(b)-2.2)/.6))
+        height=height*(1.-drop)+.115*drop
+    elif name=='grass':
+        height=.082
+    elif name=='earth':
+        height=.103
+    else:
+        height=border_height(name)
+    y[cand]=y[cand]*(1.-k)+height*k
+
+
 def pieces(geometry):
     if geometry.is_empty:
         return
@@ -98,7 +141,7 @@ def cut(v,ix,name):
         return v,ix
     y[probe]+=offset(x[probe],z[probe])
     in_zone=np.ones(len(v),bool)
-    in_zone[probe]=belongs(x[probe],z[probe])
+    in_zone[probe]=sh.contains_xy(survey,x[probe],z[probe])
     inside=in_zone[ix]
     keep=inside.all(axis=1)
     mixed=inside.any(axis=1)&~keep
@@ -110,7 +153,7 @@ def cut(v,ix,name):
         coords=v['p'][ix[candidates]][:,:,[0,2]]
         lo,hi=coords.min(1),coords.max(1)
         bounds=sh.box(lo[:,0],lo[:,1],hi[:,0],hi[:,1])
-        hits=sh.intersects(walk,bounds)
+        hits=sh.intersects(seams,bounds)
         mixed[candidates[hits]]=True
         keep[mixed]=False
     if not mixed.any():
@@ -121,11 +164,11 @@ def cut(v,ix,name):
         p=t['p'][:,[0,2]].astype('f8')
         basis=p[1:]-p[0]
         if abs(np.linalg.det(basis))<1.e-8:
-            if belongs(*p.mean(axis=0)):
+            if sh.contains_xy(survey,*p.mean(axis=0)):
                 edge.append(t)
             continue
         bary=np.linalg.inv(basis)
-        for q in pieces(campus.intersection(sh.Polygon(p))):
+        for q in pieces(survey.intersection(sh.Polygon(p))):
             uv=(q-p[0])@bary
             if np.linalg.det(uv[1:]-uv[0])<0:
                 uv=uv[::-1]
