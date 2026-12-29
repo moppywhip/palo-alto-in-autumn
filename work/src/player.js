@@ -1,14 +1,14 @@
-import {lineOf,thread} from './tailor.js'
+import {curve,lineOf,thread} from './tailor.js'
 import {Frame,Batch} from './mesh.js'
-import {M,pi} from './palette.js'
-import {streetFace} from './faces.js'
+import {M,pi,TAU,cos,sin,min,max,smooth,mix,rng,tint} from './palette.js'
+import {portrait} from './portrait.js'
 import {outerwear} from './windbreaker.js'
 import {bicycle,bind,loft} from './person.js'
 export const playerModels=[64,65]
 const canvas=0xb7683d,leather=0x744932,edge=0x7e3926,jute=0xe8be7f,brass=0xc69a52
 export function player(id,l){
- const b=new Batch(98200),onBike=id===65,tone=0xdda27b,hair=0x302026
- streetFace(b,l,tone,hair,onBike?'helmet':'crop','',1,64,true)
+ const b=new Batch(98200),onBike=id===65,tone=0xce9575,hair=0x281c18
+ portrait(b,l,tone,hair,onBike)
  outerwear(b,l,tone,onBike)
  if(onBike)bicycle(b,l,0x872f23)
  pack(b,l,onBike?0:15)

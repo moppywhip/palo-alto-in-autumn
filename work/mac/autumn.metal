@@ -435,7 +435,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   int first=int(ob.last.w);
   int row=first+3*int(a.uv.x);
   float scale=length(float3(joints[row].y,joints[row+1].y,joints[row+2].y));
-  float3 aperture=corneaUV(float3(a.p),a.color.a,float2(joints[first+4].x,joints[first+5].x),scale,f.eyeTime.w);
+  float3 aperture=corneaUV(float3(a.p),a.color.a,joints[first+4].x,scale,f.eyeTime.w);
   o.uv=aperture.xy;
   o.color.a=half(aperture.z);
  }
@@ -1204,7 +1204,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base+=float3(.092f,.089f,.086f)*mass*mix(.221f*front,silk,stable)*(1.f+sheen);
   m=147;
  }else if(m==146){
-  base=eyeColor(i.uv,base,float(i.color.a));
+  base=eyeColor(i.uv,base,f);
+  m=76;
  }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
   // Cloth fibres in the unposed mesh. Keeping the coordinates independent
   // of the moving skin prevents a distracting crawl on the backpack.
@@ -1884,14 +1885,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   // Roll off the diffuse floor of shop lights before combining it with
   // the sun and specular response. Keep the cheek contours under LEDs.
   float peak=max(ambient.r,max(ambient.g,ambient.b));
-  ambient/=1.f+.53f*max(0.f,peak-.542f);
-  // Skylight fills the cool side of a warm face under an awning.
-  // As the room lights take over, let the eye adapt to their colour.
-  float adapt=.118f+f.mood.z*.349f;
-  float grey=dot(ambient,float3(.303f,.592f,.105f));
-  ambient=mix(ambient,float3(grey),adapt);
-  ambient+=ao*float3(.046f,.071f,.109f)*(.319f+.681f*height);
-  direct=mix(direct,float3(dot(direct,float3(.32f,.58f,.10f))),.161f);
+  ambient/=1.f+.441f*max(0.f,peak-.582f);
  }
  if(((m>=130&&m<=138)||m==174||m==175)){
   // Broad window fill and a grazing rim on the glazed bun and fruit.
@@ -2219,11 +2213,9 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 base=c.rgb/.82f;
   int m=int(info.w);
   float d2=length(un)*z;
-  bool eye=m==146,hair=m==147;
-  bool pastel=m==176,ink=m==177||eye;
-  if(pastel||ink)m=76;
+  bool hair=m==147;
   if(hair)m=77;
-  float ao=eye?.972f:hair?.946f:c.a/.85f;
+  float ao=hair?.946f:c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
   float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),m==76,theta,f,A,B);
   if(d2<72.f&&p.y<7.6f){
@@ -2270,12 +2262,6 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,blocked,f,scatter,volume,fixtures);
-  if(pastel||ink){
-   float3 dye=toLinear(base);
-   float3 warmed=dye*ao*mix(float3(.567f,.493f,.477f),float3(.693f,.522f,.426f),f.mood.z);
-   shade=mix(max(float3(0),shade-.003f),warmed,ink?.652f:.243f);
-   if(ink)shade=min(shade,dye*1.137f);
-  }
   if(hair)shade+=hairLight(base,n,-dir,c.a,shadow,d2,f);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))

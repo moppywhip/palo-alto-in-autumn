@@ -1,4 +1,3 @@
-import {strokeDrop} from './cornea.js'
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
 import {trimming} from './barberRig.js'
@@ -158,11 +157,10 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warm
   const l=v+16*12,j=v+17*12,k=v+18*12
   q[l]=x;q[l+1]=y*(1-.973*shut);q[l+2]=z
   q[l+3]=p+shut*((.973*eyeY-.00154)*y+.0013*x)
-  // Each vertex of the ink stroke has an individual travel weight.
-  // Translate it without flattening the stroke itself.
+  // A separate lash line retains thickness when the cornea closes.
   const lash=v+19*12
-  q[lash]=x;q[lash+1]=y;q[lash+2]=z
-  q[lash+3]=p+shut*(.00195*x-strokeDrop*y)
+  q[lash]=x;q[lash+1]=y*(1-.614*shut);q[lash+2]=z
+  q[lash+3]=p+shut*((.614*eyeY-.00315)*y+.0027*x)
   q[j]=x;q[j+1]=y;q[j+2]=z;q[j+3]=p-open*(y+.263*x)
   q[k]=a*x+b*y;q[k+1]=c*(a*y-b*x)+d*z;q[k+2]=d*(b*x-a*y)+c*z
   q[k+3]=p+crownX*(x-q[k])+crownY*(y-q[k+1])

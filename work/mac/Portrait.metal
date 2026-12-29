@@ -1,43 +1,37 @@
-// Short gazes and blinks in the local plane of the painted eyes.
-// The top eyelid is a separate brush stroke. Its ink keeps the same
-// width as the coloured eye closes up beneath it.
-inline float3 corneaUV(float3 rest,uchar span,float2 forwardYZ,float compression,float t){
+inline float3 corneaUV(float3 rest,uchar span,float forwardY,float compression,float t){
  float side=sign(rest.z);
- float2 origin=float2((30.f+.05f*float(span&127))*side,(span&128)?1590.f:1611.f);
+ float2 origin=span?float2((26.f+.04f*span)*side,1611.f):float2(31.65f*side,1590.f);
  float2 p=1000.f*rest.zy-origin;
- float down=smoothstep(.051f,.37f,-forwardYZ.x);
- float up=smoothstep(.018f,.304f,forwardYZ.x);
- // Look through a turn. Leave room for both corners of each eye when
- // someone looks up toward a sign or glances over a shoulder.
- float sideward=2.187f*clamp(forwardYZ.y*1.281f,-1.f,1.f);
- float ramp=smoothstep(.054f,.35f,compression);
- t+=float(span)*.371f;
- float scan=t*.49f+.101f*sin(1.495f*t);
- float step=floor(scan);
- float2 angles=float2(1.837f,3.156f)*step+float2(.95f,1.187f);
- float2 target=mix(sin(angles),sin(angles+float2(1.837f,3.156f)),smoothstep(.93f,.985f,fract(scan)));
- p-=float2(.782f*target.x+sideward-side*(.465f+.45f*down),1.787f-2.816f*down+1.191f*up+.386f*target.y);
- return float3(p,ramp);
+ float shade=(.933f-.437f*smoothstep(.3f,5.37f,p.y)-.131f*smoothstep(2.f,4.2f,-p.y));
+ // Bone 16 closes downwards. Recover the height on the sphere from
+ // the compressed lid, so a half-blink leaves a round pupil.
+ p.y=p.y*compression-(1.f-compression)*(1.54f/.973f);
+ float down=smoothstep(.08f,.41f,-forwardY);
+ // Shared between the eyes, offset between diners.
+ t+=float(span)*.271f;
+ float turn=smoothstep(.767f,.931f,sin(2.113f*t+.1f))-.69f*smoothstep(.63f,.739f,cos(1.611f*t));
+ p-=float2(.49f*turn-side*(.11f+.319f*down),.877f-1.91f*down+.17f*sin(.947f*t));
+ return float3(p,shade);
 }
 
-// Two shapes, a warm lower arc and one painted catchlight. Vary the
-// shade between characters without adding a reflective wet surface.
-inline float3 eyeColor(float2 p,float3 pigment,float open){
- float2 dp=fwidth(p);
- float aa=clamp(.386f*max(dp.x,dp.y),.208f,4.682f);
- float2 u=p*float2(1.062f,.973f);
- float r=length(u);
- float3 ink=float3(.128f,.087f,.115f);
- float3 iris=mix(ink,pigment,smoothstep(-.38f,.92f,-u.y*.082f));
- float3 pupil=mix(float3(.141f,.094f,.113f),iris,smoothstep(5.56f-aa,6.618f+aa,r));
- pupil=mix(pupil,ink,smoothstep(10.291f-aa,11.862f+aa,r));
- float3 white=mix(float3(.963f,.878f,.764f),float3(.741f,.603f,.493f),smoothstep(.27f,9.319f,p.y));
- float3 eye=mix(pupil,white,smoothstep(12.427f-aa,12.746f+aa,r));
- float gleam=1.f-smoothstep(2.005f-aa,2.306f+aa,length(p-float2(-3.826f,2.929f)));
- float accent=1.f-smoothstep(.731f-aa,.976f+aa,length(p-float2(4.713f,-6.507f)));
- eye=mix(eye,float3(.977f,.612f,.327f),accent/(1.f+aa*aa*.947f));
- eye=mix(eye,float3(1.f,.938f,.779f),gleam/(1.f+aa*aa*.259f));
- return mix(ink,eye,open);
+inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
+ float r=length(p);
+ float2 delta=fwidth(p);
+ float aa=clamp(.469f*max(delta.x,delta.y),.162f,3.75f);
+ float fill=1-smoothstep(5.84f-aa,5.84f+aa,r);
+ float light=.55f-.435f*saturate(p.y/5.49f+.461f);
+ float angle=atan2(p.y,p.x);
+ float fibre=(.42f*sin(34.f*angle+r*.52f)+.29f*cos(57.f*angle-.271f*r))*(1.f-smoothstep(.19f,.57f,aa));
+ float3 sclera=mix(float3(.87f,.834f,.756f),float3(.622f,.417f,.351f),.231f+.664f*smoothstep(6.2f,15.44f,r));
+ float3 iris=pigment*(.938f+light*.732f+fibre*.346f);
+ iris=mix(iris,float3(.121f,.088f,.078f),smoothstep(4.41f-aa,5.41f+aa,r));
+ float pupil=2.31f+.716f*f.mood.x;
+ iris=mix(float3(.058f,.046f,.041f),iris,smoothstep(pupil-aa,pupil+.238f+aa,r));
+ float3 color=mix(sclera,iris,fill);
+ float streak=length((p-float2(1.697f,1.69f))*float2(.867f,1.14f));
+ float point=length(p+float2(1.58f,1.37f));
+ float reflection=.932f*(1-smoothstep(.688f-aa,.769f+aa,streak))+.276f*(1-smoothstep(.36f-aa,.368f+aa,point));
+ return mix(color,float3(1.f,.99f,.962f),reflection/(1+aa*aa*.789f));
 }
 
 inline float3 hairLight(float3 color,float3 n,float3 eye,float spec,float shadow,float dist,constant Frame& f){

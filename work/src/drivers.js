@@ -21,7 +21,7 @@ export function seatedDriver(b,level,x,y,z,tone,hair,cut,extra,jacket){
  const start=b.vi
  // Occupants use a fixed pose behind the glass and the same proportions
  // on both sides of the distance threshold.
- streetFace(b,level-1,tone,hair,cut,extra,1,(tone&255)+100,false,true)
+ streetFace(b,level-1,tone,hair,cut,extra,1,(tone&255)+100,true)
  upper(b,0,tone,'sweater','',1)
  for(let d of [-1,1]){
   const elbow=[.135,1.163,d*.218],wrist=[.428,1.352,d*.148]
