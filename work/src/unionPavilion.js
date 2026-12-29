@@ -3,6 +3,7 @@
 // of the folding windows. The neighbouring restaurant has its own set.
 import {M,pi,TAU,sin,cos,tint,mix,rng} from './palette.js'
 import {lathe} from './tableware.js'
+import {tumbler,waterBottle} from './waterGlass.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
 import {chair,leaf} from './unionCraft.js'
 import {servedCurb,curbDiner} from './unionOutside.js'
@@ -65,7 +66,7 @@ function breakfast(q,l,r,special){
  k.pole(.147,-.087,.002,.093,.031,0xbdbab2,M.GLAZE,.034,10)
 }
 // The parklet is set with milk-bottle carafes, water glasses and
-// white rolls with two narrow stripes. The glasses have a fluted base.
+// linen rolls with two narrow stripes. The glasses have a heavy heel.
 function foldedCloth(f,l){
  const g=f.sub(.016,.002,-.031,.021)
  g.pipe([-.113,.003,0],[.109,.003,0],.022,paper,M.FABRIC,.025,11)
@@ -73,23 +74,7 @@ function foldedCloth(f,l){
   g.pipe([.071*s,.003,0],[.075*s,.003,0],.0254,0x6d6258,M.FABRIC,.0254,10)
   g.pipe([.08*s,.003,0],[.082*s,.003,0],.0252,0xa79577,M.FABRIC,.0252,10)
  }
- const glass=f.sub(.144,-.084),n=l>1?14:8
- lathe(glass,[[.022,.002],[.027,.008],[.028,.04],[.036,.097]],0x205500,78,n)
- lathe(glass,[[.035,.095],[.037,.098],[.036,.1],[.034,.098]],0xc9d9d5,M.CHROME,n)
- if(l===2)for(let j=0;j<8;j++){
-  const t=glass.sub(0,0,j*pi/4)
-  t.pipe([.026,.009,0],[.029,.061,0],.0013,0xa9bcb6,M.CHROME,.0008,4,false)
- }
-}
-function carafe(f,l,r){
- const n=l===2?16:9,water=r.b(.105,.175)
- lathe(f,[[.032,.003],[.045,.006],[.046,.035],[.045,.171],[.043,.192],[.031,.209],[.022,.228],[.022,.254],[.025,.256]],0x236400,78,n)
- lathe(f,[[.044,.009],[.044,water],[.002,water+.002]],0x104901,78,n)
- lathe(f,[[.024,.254],[.026,.257],[.026,.264],[.021,.265],[.022,.259]],0xd2dcd6,M.CHROME,n)
- if(l===2)for(let x of [-.031,.005,.027]){
-  const z=Math.sqrt(.0463**2-x*x)
-  f.pipe([x,.02,z],[x+.0007,water+.01,z],.0013,0xc3cccb,M.CHROME,.00024,4,false)
- }
+ tumbler(f.sub(.144,-.084),l,false,.001,false)
 }
 export function curbTable(q,id,l){
  const r=rng(id*636)
@@ -108,7 +93,7 @@ export function curbTable(q,id,l){
  if(l){
   // Keep the served place free for the plate, hands and water glass.
   const f=q.sub(0,.096,.041*id,.773)
-  carafe(f,l,r)
+  waterBottle(f,l,Math.floor(r.b(0,7.999)))
   if(id%3===0)pump(q.sub(-.08,-.059,id*.753,.772),l)
   if(id===7||id===5||id===10){
    const p=q.sub(.106,.048,1.283,.772)

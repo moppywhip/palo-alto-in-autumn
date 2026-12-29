@@ -49,7 +49,7 @@ Run `node test/wildCovers.mjs` to check the placement of other diners’ place s
 
 All four dishes are original 3D meshes. The table layout supplies the chair, eye height, plate position and clear spot to stand up. A server approaches from the open side of each table, lowers the plate and steps away. At the patio tables the server reaches around the chair. Uniforms, service paths and gestures are interpretations. The camera can follow the plate, turn to the room or switch to a third-person view with **E**. The journal remembers where you sat and which dish you framed. Press **J** and choose a photo to see the caption or save a clean JPEG. Older photos keep their original captions.
 
-Run `node test/restaurantOrders.mjs` in the work directory to check the two entrances, fifteen seats, all thirty combinations of dish and seat, and the tableware models at three viewing distances. Run `node test/tableService.mjs` to check the server’s grip, reach, clearance around the glass and distance to seated diners. Run `node test/barMotion.mjs` to check the bartender’s animated mesh against the edge and drainboard of the tall counter. Run `node test/barShift.mjs` for the other three staff, including the till, folded cloth and shaker, and for conversations at adjacent stools. These actions are original animation. The tablet layout, printed labels and hand props are interpretations.
+Run `node test/restaurantOrders.mjs` in the work directory to check the two entrances, fifteen seats, all thirty combinations of dish and seat, and the tableware models at three viewing distances. Run `node test/restingHands.mjs` to check the fingertips, sleeves and watch against the tabletop and place setting at every seat. Run `node test/tableService.mjs` to check the server’s grip, reach, clearance around the glass and distance to seated diners. Run `node test/barMotion.mjs` to check the bartender’s animated mesh against the edge and drainboard of the tall counter. Run `node test/barShift.mjs` for the other three staff, including the till, folded cloth and shaker, and for conversations at adjacent stools. These actions are original animation. The tablet layout, printed labels and hand props are interpretations.
 
 The Mac self-test also enters both restaurants, orders by keyboard and mouse, stands, returns, switches view, and checks the saved pictures. At Local Union, `Bar`, `FoldingDoors` and `Parklet` each have their own prompt, first-person service view, plated meal and third-person photo in the native test captures.
 
@@ -81,9 +81,10 @@ sh mac/compile test/cameraLens.mm -o build/lens
 ./build/lens
 ```
 
-The water glasses have a clear wall, heel, meniscus and a filled section that refracts light through the sides and base. Wildseed uses a pressed glass with ten fluted panels. The daylight pass maps the openings on both sides of the corner. It uses the same window positions to light the room and to expose the view out onto the terrace. The Metal check moves past both types of glass, reads the transparent surface buffer and checks the light through the water before exposure.
+The water glasses have a clear wall, heel, meniscus and a filled section that refracts light through the sides and base. Wildseed uses a pressed glass with ten fluted panels. The daylight pass maps the openings on both sides of the corner. It uses the same window positions to light the room and to expose the view out onto the terrace. The [event photographs](https://www.zola.com/wedding-vendors/wedding-venues/local-union-271) also show a tall water bottle with rounded shoulders. The model uses eight possible water levels. Looking across the parklet, a ray can pass through the empty part of the bottle and meet the surface of the water below. The Metal check moves past the bottle and both types of glass, reads the transparent surface buffer and checks the light through the water before exposure.
 
 ```sh
+node test/bottle.mjs
 sh mac/compile test/tumbler.mm -o build/tumbler
 ./build/tumbler
 ```

@@ -1,14 +1,16 @@
-// Refraction in a filled tumbler. Use the real facets for the first
+// Refraction in a filled tumbler or bottle. Use the real facets for the first
 // interface, then solve a truncated cone for the far wall, waterline or
 // foot. Height is in metres and the two fitted radii follow waterGlass.js.
 // The entrance and exit through the thin glass wall are locally parallel.
-inline float waterPath(float3 direction,float3 face,uint pane,thread float3& offset,thread float3& through){
- constexpr float slope=.105f,heel=.0071f,top=.061f,base=.0274f;
+inline float waterPath(float3 direction,float3 face,uint pane,uint normal,thread float3& offset,thread float3& through){
+ bool bottle=!(pane&0x1000000u);
+ float slope=bottle?0.f:.105f,heel=bottle?.011f:.0071f,base=bottle?.046f:.0274f;
+ float top=bottle?.105f+.01f*float((normal>>10u)&7u):.061f;
  float angle=(float((pane>>16)&255u)-127.5f)*.02463994f;
  float u=float(pane>>25)*(1.f/127.f);
  bool surface=abs(face.y)>.969f;
- float y=surface?top:clamp(u*.06375f,heel,top);
- float r=surface?.034f*u:base+slope*(y-heel);
+ float y=surface?top:clamp(u*(bottle?.18f:.06375f),heel,top);
+ float r=surface?(bottle?.046f:.034f)*u:base+slope*(y-heel);
  float3 p=float3(cos(angle)*r,y,sin(angle)*r);
  float3 ray=refract(direction,face,.75019f);
  float3 start=p;

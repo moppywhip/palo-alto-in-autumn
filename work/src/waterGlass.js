@@ -88,3 +88,48 @@ export function tumbler(f,level,wild,unit=.001,filled=true){
   }
  }
 }
+
+// Local Union's outdoor water bottles have straight sides, a rolled rim
+// and a heavy glass heel. Fill to one of eight levels, 105–175 mm. The
+// submerged cylinder and the meniscus share their waterline with Metal.
+export function waterBottle(f,l,level){
+ const n=l===2?32:14,height=105+10*level
+ const turn=(profile,material,kind=78)=>vessel(f,0,0,0,.002,.001,.002,material,kind,profile,n,1,false)
+ turn([[32,.21],[40,.35],[43,1.52],[45.42,4.08],[46,7.2],[46,11]],glassWall(8.5))
+ turn([[40.2,.42],[42.67,1.54],[43.66,3.15]],cut,M.CHROME)
+ turn([[44.48,5.5],[45.81,7.74],[44.01,9.9],[42.17,10.42]],glassWall(4.75))
+ // Blue 240..247 is the fill index. Use separate vertices on the flat
+ // water surface to avoid smoothing its normal into the vertical walls.
+ const b=f.b,at=b.vi,water=glassWall(2.84,240+level)
+ turn([[46,11],[46,height]],water)
+ const r=.04324
+ for(let i=0;i<n;i++){
+  const point=j=>f.p(r*cos(TAU*j/n),height*.001,r*sin(TAU*j/n))
+  b.tri(f.p(0,height*.001,0),point(i+1),point(i),water,78)
+ }
+ for(let j=at;j<b.vi;j++){
+  const k=j*5
+  b.v[k+3]=(b.v[k]-f.x)/.046
+  b.v[k+4]=(b.v[k+2]-f.z)/.046
+  b.c[4*j]=Math.round(255*(b.v[k+1]-f.y)/.18)
+ }
+ turn([[43.22,height],[43.71,height+.215],[43.99,height+.875],[44.09,height+1.537]],glassWall(3.8))
+ turn([[43.67,height+.41],[43.98,height+.864]],rim,M.CHROME)
+ const shoulder=b.vi
+ turn([[46,height],[46,177],[45.74,184],[44.48,190],[42.36,195.61],
+       [38.73,201.68],[30.79,211.66],[26.73,216.92],[23.43,223.5],
+       [22.02,228.31],[21.6,232.29],[21.6,251],[22.29,253.78]],glassWall(2.85,232+level))
+ // From a seated eye the surface of the water is behind the dry wall.
+ // Record each point relative to the level, in metres, for that ray.
+ for(let j=shoulder;j<b.vi;j++){
+  const k=j*5
+  b.v[k+3]=(b.v[k]-f.x)/.046
+  b.v[k+4]=(b.v[k+2]-f.z)/.046
+  b.c[4*j]=Math.round(255*(b.v[k+1]-f.y-height*.001)/.16)
+ }
+ turn([[22.29,253.78],[24.59,254.32],[25.92,256.88],[26,261.38],[24.83,263.7],
+       [23.74,264.67],[21.45,264.65],[19.7,264.02],[19.14,262.46],[19.05,254.86]],glassWall(5.91))
+ turn([[24.82,254.74],[25.42,255.65]],cut,M.CHROME)
+ turn([[24.17,264.18],[23.4,264.81],[21.74,264.97],[20.51,264.5]],rim,M.CHROME)
+ turn([[19.1,259.21],[19.53,258.12]],cut,M.CHROME)
+}

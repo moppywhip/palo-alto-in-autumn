@@ -13,8 +13,11 @@ inline uint2 rayPhase(constant Frame& f){
  uint i=uint(f.field.x)&3u;
  return uint2((i^(i>>1))&1u,i&1u);
 }
-inline float3 paneNormal(uint bits){
- return normalize(float3(uint3(bits,bits>>10,bits>>20)&1023u)-511.f);
+inline float3 paneNormal(uint bits,uint pane){
+ float3 n=float3(uint3(bits,bits>>10,bits>>20)&1023u)-511.f;
+ if((bits&0xc0000000u)==0xc0000000u&&!(pane&0x1000000u))
+  n.y=n.y>500.f?sqrt(max(0.f,511.f*511.f-dot(n.xz,n.xz))):round(n.y/511.f)*511.f;
+ return normalize(n);
 }
 // Negative depth reserves the sample for the closest transparent layer.
 // The opaque material and its velocity behind that layer remain intact.
@@ -36,7 +39,7 @@ kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
  bool glass=pane.x!=0;
  float z=glass?float(pane.x&65535u)*(1.f/160.f):eyeZ(d,f);
  if(z>96.f||(!glass&&(d<=.0000001f||!reuseRay(int(info.w),z)))){spec.write(half4(0),cell);return;}
- float3 ray=viewRay(uv,f),dir=normalize(ray),n=glass?paneNormal(pane.y):normalize(info.xyz);
+ float3 ray=viewRay(uv,f),dir=normalize(ray),n=glass?paneNormal(pane.y,pane.x):normalize(info.xyz);
  float3 p=f.eyeTime.xyz+ray*z;
  float3 face=dot(dir,n)>0?-n:n;
  float3 radiance=reflected(p,face,reflect(dir,face),length(ray)*z,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);

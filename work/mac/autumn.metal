@@ -397,7 +397,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
  o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
- if(m==78&&a.color.g==77&&a.color.b==255)o.uv=turn(a.uv,ob.spin.xy);
+ if(m==78&&a.color.g==77&&a.color.b>=232)o.uv=turn(a.uv,ob.spin.xy);
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&m==129)
   o.uv=float2(a.p.x+.294f*a.p.z,a.p.y+.821f*a.p.z-.288f*a.p.x);
@@ -1244,7 +1244,29 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
  // On a moving door the sign stores the direction of motion. It must
  // not change the optical treatment on only one half of the opening.
  bool tinted=i.uv.x< -1.5f&&!hinged(i.uv);
- if(curved&&i.color.b>.999h){
+ uint blue=uint(round(255.f*float(i.color.b)));
+ if(curved&&blue>=232u&&blue<240u){
+  // Through the shoulder a ray can enter the water without passing
+  // through the mouth. Include the offset through 2.85 mm of glass.
+  float3 ray=normalize(v);
+  float3 wall=refract(ray,n,.657895f);
+  wall*=.00285f/max(.3f,-dot(wall,n));
+  float t=(float(i.color.r)*.16f+wall.y)/max(.00001f,-ray.y);
+  float2 hit=(i.uv*.046f+wall.xz+t*ray.xz)/.046f;
+  coating=29u;
+  frit=0u;
+  if(ray.y<0.f&&t>0.f&&length_squared(hit)<.884f){
+   float a=length_squared(hit)>.000001f?atan2(hit.y,hit.x):0.f;
+   coating=uint(clamp(round(127.5f+a*40.58451f),0.f,255.f));
+   frit=uint(round(127.f*length(hit)));
+   // Retain XZ of the first interface for reflections. Mark the
+   // horizontal waterline and use its depth in the transmission pass.
+   q.y=1016u|(blue-232u);
+   dist+=uint(round(160.f*dot(wall+t*ray,f.forward.xyz)));
+   structural=false;
+   tinted=true;
+  }
+ }else if(curved&&(blue==255u||(blue>=240u&&blue<248u))){
   // A submerged wall needs the direction to its axis and the height
   // above the heel. On the horizontal surface encode radius instead.
   float2 radius=i.uv;
@@ -1252,6 +1274,13 @@ fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint
   coating=uint(clamp(round(127.5f+a*40.58451f),0.f,255.f));
   frit=uint(round(127.f*saturate(abs(n.y)>.969f?length(radius):float(i.color.r))));
   tinted=true;
+  if(blue!=255u){
+   // The vertical cylinder and horizontal water have exact Y normals.
+   // This leaves three bits free for the bottle's fill level. Bit 24 is
+   // redundant on curved glass and distinguishes it from a tumbler.
+   structural=false;
+   q.y=(q.y&~7u)|(blue-240u);
+  }
  }
  return {uint2(dist|(coating<<16)|(uint(structural)<<24)|(frit<<25),q.x|(q.y<<10)|(q.z<<20)|(tinted?0x40000000u:0u)|(curved?0x80000000u:0u))};
 }
@@ -2039,7 +2068,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 shine=microfacet(n,-dir,base,roughness,shadow,incident,f,m);
    shade+=shine*ao*contactTerm*(m==2?.82f:m==3?.77f:m==4?.621f:.712f);
   }
-  if(pane&&!(pane&0x1000000u)&&!window(m)&&m!=20&&m!=22){
+  if(pane&&!(pane&0x1000000u)&&!(surfaceGlass.y&0x80000000u)&&!window(m)&&m!=20&&m!=22){
    // Downlight from the shop ceiling. Maintain contact shadows under the
    // merchandise and leave luminous signage and rear photographs alone.
    float lamp=.163f+.094f*f.mood.z+.044f*cos(p.x*2.63f)*cos(p.z*2.63f);
@@ -2073,7 +2102,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  }
  if(pane){
   uint normal=surfaceGlass.y;
-  float3 face=paneNormal(normal);
+  float3 face=paneNormal(normal,pane);
   float distance=float(pane&65535u)*(1.f/160.f);
   float3 at=f.eyeTime.xyz+distance*un;
   float3 bounce=reflect(dir,face);
@@ -2101,11 +2130,21 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
     // A filled glass is a thick lens. Trace the scene from the other
     // side, even when the table is closer than the normal ray offset.
     float3 offset,through;
-    float pathInWater=waterPath(dir,face,pane,offset,through);
-    factor=abs(face.y)>.969f?.021f+.979f*pow(1.f-cosI,5.f):R+.022f;
+    bool surface=!(pane&0x1000000u)&&((normal>>10)&1023u)>=1016u;
+    float3 first=surface?float3(0,1,0):face;
+    float pathInWater=waterPath(dir,first,pane,normal,offset,through);
+    // The inner reflection only receives the portion transmitted at
+    // the first wall. Adding it unconditionally exceeds 1 at a tangent.
+    factor=abs(face.y)>.969f?.021f+.979f*pow(1.f-cosI,5.f):R+(1.f-R)*.022f;
     if(distance<8.f&&f.field.z>.5f){
      float3 exit=at+offset-.021f*through;
      float3 behind=reflected(exit,float3(0),through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+     if(surface&&face.y<.969f&&distance<4.f){
+      float3 returnRay=reflect(dir,first);
+      float3 sky=reflected(at,first,returnRay,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+      float returned=.021f+.979f*pow(1.f-saturate(-dir.y),5.f);
+      behind=mix(behind,sky,returned*(1.f-smoothstep(2.5f,4.f,distance)));
+     }
      float clarity=1.f-smoothstep(4.f,8.f,distance);
      shade=mix(shade,behind,clarity*.957f);
      // The high-index wall also returns a little of the opening from
@@ -2115,7 +2154,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
      if(gap.x>0.f&&inWildseed(wildLocal(at)))
       shade+=clarity*(1.f-f.mood.x)*gap.y*(f.sky.rgb+f.horizon.rgb*.167f)*.145f;
     }
-    path=.0024f;
+    path=(pane&0x1000000u)?.0024f:.00285f;
     shade*=exp(-float3(4.891f,2.489f,1.815f)*pathInWater);
    }else if(distance<9.f&&f.field.z>.5f&&z-distance>.028f){
     float spread=min(.323f,wall*25.f);
