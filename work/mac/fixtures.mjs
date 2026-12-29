@@ -69,16 +69,22 @@ export function local({x,z,a=0},X,Z){
 }
 export function cells({plan,width,depth,lights},pitch=1.25){
  const w=Math.ceil(2*width/pitch),h=Math.ceil(depth/pitch)
- const refs=[],rows=[]
- const centers=lights.map(([x,,z])=>local(plan,x,z))
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-  const offset=refs.length
-  const x0=i*pitch-width,y0=j*pitch
-  for(const [k,[x,y]] of centers.entries()){
+ const refs=[],rows=[],bins=Array.from({length:w*h},()=>[])
+ // Large department stores have thousands of sources. Splat each
+ // fixture into its bounding cells, preserving authored light order.
+ for(const [k,[X,,Z,radius]] of lights.entries()){
+  const [x,y]=local(plan,X,Z),r=radius+.002
+  const a=Math.max(0,Math.ceil((x+width-r)/pitch)-1),b=Math.min(w-1,Math.floor((x+width+r)/pitch))
+  const c=Math.max(0,Math.ceil((y-r)/pitch)-1),d=Math.min(h-1,Math.floor((y+r)/pitch))
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){
+   const x0=i*pitch-width,y0=j*pitch
    const dx=Math.max(0,x0-x,x-x0-pitch),dy=Math.max(0,y0-y,y-y0-pitch)
-   if(Math.hypot(dx,dy)<=lights[k][3]+.002)refs.push(k)
+   if(dx*dx+dy*dy<=r*r)bins[j*w+i].push(k)
   }
-  rows.push([offset,refs.length-offset])
+ }
+ for(const bin of bins){
+  rows.push([refs.length,bin.length])
+  for(const i of bin)refs.push(i)
  }
  return {w,h,refs,rows,pitch}
 }
@@ -100,10 +106,10 @@ export function fixtureGrid(rooms=venues){
   roomData.push([x,z,c,s,width,depth,y-.072,top,1/pitch,w,h,spans.length/2])
   for(const [offset,len]of rows)spans.push(keys.length+offset,len)
   for(const k of refs)keys.push(lamps.length/8+k)
-  for(const [u,v,t,r,k,color]of lights){
-   if(![u,v,t,r,k,color].every(Number.isFinite)||r<=0||k<0||!Number.isInteger(color))
+  for(const [u,v,t,r,k,color,down=0]of lights){
+   if(![u,v,t,r,k,color,down].every(Number.isFinite)||down<0||down>1||r<=0||k<0||!Number.isInteger(color))
     throw Error('Invalid lamp in '+plan.name)
-   lamps.push(u,v,t,1/(r*r),...[16,8,0].map(j=>k*((color>>j&255)/255)**1.69),0)
+   lamps.push(u,v,t,1/(r*r),...[16,8,0].map(j=>k*((color>>j&255)/255)**1.69),down)
   }
   const X=x+.5*s*depth,Z=z-.5*c*depth
   const dx=Math.abs(c)*width+Math.abs(s)*depth*.5+.01,dz=Math.abs(s)*width+Math.abs(c)*depth*.5+.01

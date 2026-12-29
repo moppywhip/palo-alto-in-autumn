@@ -42,5 +42,5 @@ export function room(name,p,entry,y=.162){
  const [x,z,X,Z]=bounds(p)
  const width=ceil((X-x)*8)+3,height=ceil((Z-z)*8)+3
  const a=x-.173,b=z-.173
- return {name,contains:(u,v)=>inside(u,v,p),grid:[a,b,width,height,floor((entry[0]-a)*8),floor((entry[1]-b)*8),y]}
+ return {name,outline:p,contains:(u,v)=>inside(u,v,p),grid:[a,b,width,height,floor((entry[0]-a)*8),floor((entry[1]-b)*8),y]}
 }

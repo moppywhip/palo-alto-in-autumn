@@ -56,6 +56,10 @@ inline void fixtureLight(float3 p,float3 n,float3 eye,float ao,int m,
   float3 l=d*rsqrt(max(r2,.0001f));
   float facing=saturate(dot(l,n));
   float falloff=f*f*(2.86f/(1.f+.924f*r2));
+  // Opal shades emit in all directions. A recessed lamp has a broad
+  // downward lobe with only a low diffuse return onto the ceiling.
+  float down=as_type<float>(lamp[7]);
+  falloff*=mix(1.f,.224f+1.04f*smoothstep(-.231f,.753f,l.y),down);
   float3 energy=as_type<float3>(uint3(lamp[4],lamp[5],lamp[6]))*falloff;
   fill+=energy*(.17f+.96f*facing);
   float3 h=eye+l;

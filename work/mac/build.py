@@ -48,8 +48,7 @@ def stage(rebake):
    shader=file.read_text()
    for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait','Steam','Stanford','Grove']:
     shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
-   grid=subprocess.check_output(['node','--input-type=module','-e','import {fixtureGrid} from "./mac/fixtures.mjs";process.stdout.write(fixtureGrid())'])
-   (ready/'fixtures.bin').write_bytes(grid)
+   run('node','mac/retailLight.mjs')
    (ready/file.name).write_text(shader)
   else:shutil.copyfile(file,ready/file.name)
  # Keep incremental developer builds honest. The game checks this input
