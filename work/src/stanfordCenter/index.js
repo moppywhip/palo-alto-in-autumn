@@ -1,5 +1,7 @@
 import {quarryGarage} from './quarryDeck.js'
 import {orchardGarage} from './orchardDeck.js'
+import {plaza} from './plaza.js'
+import {appleStanford} from './apple.js'
 import {womensExterior} from './macys.js'
 import {macysHall} from './kHall.js'
 import {wood} from './canopy.js'
@@ -13,6 +15,8 @@ export function fitCenter(plan){
  orchardGarage(plan)
  womensExterior(plan)
  macysHall(plan)
+ appleStanford(plan)
+ plaza(plan)
  for(const [x,z,k,h,r,d,sp,shape] of wood){
   plan.tree(x,z,k,h,r,d,sp)
   plan.trees.at(-1)[8]=[k,...shape]

@@ -137,7 +137,7 @@ function vault(f,l){
   }
  }
 }
-function emblem(f,l){
+export function emblem(f,l,scale=.00751,height=5.185){
  // One light box has a continuous edge. It reads correctly from the
  // shop floor as well as from the street, even at an extreme angle.
  const draw=(x,y,...curves)=>{
@@ -146,7 +146,7 @@ function emblem(f,l){
   for(let k=0;k<curves.length;k+=6)path.bezierCurveTo(...curves.slice(k,k+6))
   let loop=path.getPoints(l?12:5)
   const tri=T.ShapeUtils.triangulateShape(loop,[])
-  const p=(i,z)=>f.p((loop[i].x-124)*.00751,5.185-(loop[i].y-143)*.00751,z)
+  const p=(i,z)=>f.p((loop[i].x-124)*scale,height-(loop[i].y-143)*scale,z)
   for(let [a,b,c]of tri){
    f.b.tri(p(a,.133),p(b,.133),p(c,.133),white,M.GLOW)
    f.b.tri(p(c,.021),p(b,.021),p(a,.021),white,M.GLOW)
@@ -163,13 +163,13 @@ function emblem(f,l){
 }
 // Store the hinge in the spare UV field of all vertices on the leaf.
 // Rotation uses the player's distance. Keep metal grips rigid with the glass.
-function doorkit(f,d,l){
- const b=f.b,N=b.vi,x=d*door
+export function doorkit(f,d,l,span=door){
+ const b=f.b,N=b.vi,x=d*span
  let bar=.129*d
- f.front(x*.5,1.534,.014,door-.019,3.026,clear(.32),78)
- f.box(x*.5,.034,.014,door-.012,.039,.036,rail,M.METAL)
- f.box(x*.5,3.039,.014,door-.012,.026,.036,rail,M.METAL)
- for(let y of [.093,2.934])f.box(d*(door-.112),y,.01,.211,.106,.092,steel,M.METAL)
+ f.front(x*.5,1.534,.014,span-.019,3.026,clear(.32),78)
+ f.box(x*.5,.034,.014,span-.012,.039,.036,rail,M.METAL)
+ f.box(x*.5,3.039,.014,span-.012,.026,.036,rail,M.METAL)
+ for(let y of [.093,2.934])f.box(d*(span-.112),y,.01,.211,.106,.092,steel,M.METAL)
  f.box(.013*d,1.533,.005,.015,2.933,.024,0x5e716f,M.METAL)
  for(let side of [-1,1]){
   f.pole(bar,.013+side*.106,.611,1.223,.02,rail,M.METAL,.019,7)
@@ -276,7 +276,7 @@ const showArt=()=>pic('local forum',577,245,(c,w,h)=>{
  }
  textFit(c,'Palo Alto',286,53,158,62,'Script',400,'#17333a')
 })
-const campaign=k=>pic('spotlight'+k,347,213,(c,w,h)=>{
+export const campaign=k=>pic('spotlight'+k,347,213,(c,w,h)=>{
  c.fillStyle=k===2?'#131e2d':'#f4f1e9';c.fillRect(0,0,w,h)
  if(k===0){
   for(let i=0;i<6;i++){
@@ -316,7 +316,7 @@ const campaign=k=>pic('spotlight'+k,347,213,(c,w,h)=>{
   }
  }
 })
-function cases(q,w,l,mode){
+export function cases(q,w,l,mode){
  // Narrow product boxes and silicone cases hung from maple slats.
  const colors=[0xb36152,0x324454,0x5b817c,0xa5bcc1,0x744d41,0x33333c,0xb09c7c,0xd6c492]
  for(let j=0;j<5;j++){
@@ -412,7 +412,7 @@ function tilt(q,x,z,w,h,y,a,d,uv,l,c=nickel){
  const px=(dx,t)=>on.p(x+dx*w*.5,y+t*h*cos(a)+.5*d*sin(a),z-t*h*sin(a))
  q.b.quad(px(-.929,.069),px(.929,.069),px(.929,.954),px(-.929,.954),0xc6bbc3,M.LIT,null,uv)
 }
-function device(q,l,product,s){
+export function device(q,l,product,s){
  if(!l)return
  let c=[0xaab1af,0x969797,0x393441,0x59647d,0xc4b489][s%5]
  if(product<=1){
@@ -504,4 +504,3 @@ function cubes(q,l){
  q.front(0,.221,.292,.221,.063,0xa9743f,M.MAPLE)
  q.box(0,.056,0,.514,.091,.515,0x624b3a,M.MAPLE)
 }
-

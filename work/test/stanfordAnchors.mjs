@@ -4,7 +4,7 @@ import {World} from '../src/world.js'
 import {roomAt,rooms} from '../src/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
-import {macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
+import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
@@ -31,4 +31,16 @@ const paths={
  counters:[[9.358,westDoor],[9.358,31.388],[16.994,31.388],[16.994,westDoor]]
 }
 const routes=Object.fromEntries(Object.entries(paths).map(([key,path])=>[key,path.map(p=>at(...p))]))
+const ap=appleFrame(null)
+const apple={
+ fromWest:[[-27,15.87],[-18.726,15.644],[-15.41,14.683],[10.183,14.62],[19.007,15.575],[23.374,15.663],[29.138,17.996],[39.367,28.123]],
+ star:[[0,-4.572],[0,9.491],[18.957,9.551],[18.997,15.53],[23.674,15.83],[29.138,17.996],[37.864,26.417]],
+ clarion:[[13.698,-15.762],[13.698,-7.668],[13.698,-4.572],[20.017,-4.572],[20.016,.649],[53.129,.561],[61.126,.182]],
+ appleArc:[[-19.939,-4.612],[-20.017,8.401],[-17.355,9.333],[-2.076,9.558],[-1.631,15.29]],
+ appleFront:[[0,9.771],[0,-1.856],[0,-4.572],[0,-7.659],[-13.699,-7.659],[-13.699,-12.867],[-13.699,-15.245]],
+ appleSides:[[-17.838,-4.572],[17.845,-4.572]],
+ appleSkylight:[[13.699,-7.663],[13.699,-15.246],[0,-15.246],[-13.699,-15.246]],
+ appleGenius:[[0,-7.669],[13.699,-7.669],[13.699,-12.304],[0,-12.304],[-13.699,-12.304]]
+}
+for(let [key,row]of Object.entries(apple))routes[key]=row.map(t=>point(ap,...t))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))
