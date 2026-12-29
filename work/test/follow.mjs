@@ -19,7 +19,10 @@ for(let id of playerModels)for(let l=0;l<3;l++){
  for(let i=0;i<b.vi;i++){
   const bone=b.v[5*i+3],alt=b.v[5*i+4]
   assert(bone>=0&&bone<Bones&&alt>=0&&alt<Bones)
-  assert(b.n[4*i+3]>=0)
+  // 146–148 mark the cornea, scalp and locks. Material ids use the unsigned
+  // interpretation of byte four beside the three signed normals.
+  const material=b.n[4*i+3]&255
+  assert(material<128||(material>=146&&material<=148))
  }
  animated+=b.vi
 }
@@ -136,4 +139,3 @@ assert(w.arrival===paly)
 assert(hypot(p.x-paly.x,p.z-paly.z)<.5)
 assert(visits>74&&shown>frames*.82)
 console.log({animated,visits,count,swept,meters:path,frames,shown})
-

@@ -19,6 +19,28 @@ for(let id of [...people,64,65]){
   points[j].push(mesh.v.slice(k,k+3))
  }
  assert(nx>500,'incomplete head '+id)
+ // The iris coordinates should still describe a complete, paired
+ // aperture after the actor has been packed into the vertex format.
+ const apertures=[[],[]]
+ const hero=id===64||id===65
+ for(let i=0;i<mesh.vi;i++){
+  const j=4*i+3
+  if((mesh.n[j]&255)!==146)continue
+  const k=i*5,z=mesh.v[k+2],span=mesh.c[j]
+  assert.equal(span===0,hero,'unexpected lid pivot '+id)
+  assert.equal(mesh.v[k+3],bike?1:16,'wrong cornea bone '+id)
+  const offset=span?26+.04*span:31.65
+  const x=Math.abs(z)*1000-offset,y=mesh.v[k+1]*1000-(span?1611:1590)
+  apertures[+(z>0)].push([x,y])
+ }
+ assert.equal(apertures[0].length,apertures[1].length)
+ for(const points of apertures){
+  assert(points.length>200,'missing iris '+id)
+  const x=points.map(p=>p[0]),y=points.map(p=>p[1])
+  assert(Math.abs(Math.min(...x)+Math.max(...x))<.047,'iris off centre '+id)
+  assert(Math.max(...x)>12&&Math.max(...x)<17,'eye width '+id)
+  assert(Math.min(...y)<-1.54&&Math.max(...y)>2.5,'lid pivot outside eye '+id)
+ }
  if(bike)continue
  const lead=id===64,eyeY=lead?1.590:1.611,wide=lead?1:shoulders(id)
  const [eyes,jaw,ties,lash]=points

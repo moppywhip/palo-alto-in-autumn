@@ -1,8 +1,9 @@
 // Street portraits. Cross sections and feature offsets are millimetres.
 // The same surface controls skin, lip margins, lids and the bridge of the
 // glasses, so changes in cheek depth and brow shape leave no daylight.
-import {M,TAU,pi,abs,sin,cos,max,min,sqrt,mix,smooth,tint,blend,clamp,rng,hypot} from './palette.js'
+import {M,TAU,pi,abs,sin,cos,max,min,sqrt,mix,smooth,tint,blend,rng} from './palette.js'
 import {curve,patch,bell,lineOf,thread} from './tailor.js'
+import {cornea,eyeSpace} from './cornea.js'
 import {hairStyle} from './locks.js'
 
 const skin=76,fibre=77
@@ -94,12 +95,12 @@ function faceSurface(s){
    if(A<lipWidth+1.7)jaw=mix(jaw,smooth(lip(z)+2.2,lip(z)-1.9,y)*.91,smooth(lipWidth+2,lipWidth*.85,A))
   }
   if(beard&&y<94&&C>-.28){
-   const rise=19.18+.0128*A*A+17*smooth(51,72,A)+3.64*sin(2.571*z+.465*y)
-   const mask=max(smooth(rise+3,rise-4,y),smooth(8.1,1,abs(y-51+14*(A/32)**2))*smooth(34,19,A))
-   base=blend(base,hair,.827*mask);x+=1.838*mask
+   const rise=20.91+.0128*A*A+16*smooth(49,72,A)+1.63*sin(.473*z+.342*y)
+   const mask=max(smooth(rise+7,rise-6,y),smooth(8.774,1.57,abs(y-51+14*(A/32)**2))*smooth(34,19,A))
+   base=blend(base,hair,(.746+.078*sin(41.28*y+13.4*z))*mask);x+=1.618*mask
   }
   ao*=1-.184*smooth(129,159,y)
-  return [world(x,y,z),tint(base,.991+.016*sin(29*z+37*y)),skin,ao,jaw]
+  return [world(x,y,z),tint(base,.998+.008*sin(29*z+37*y)),skin,ao,jaw]
  })
  if(c){
   const earTone=blend(tone,0x783126,.364)
@@ -135,7 +136,7 @@ function faceSurface(s){
 
 function expression(s){
  const {level,tone,hair,extra,age,iris,arch,eyeSize,eyeLift,eyes,slant,tilt,browHeight,browWidth,lipWidth,lipSize,front,world,lip}=s
- const fine=level===2,lash=tint(hair,.64),shade=blend(tone,0x461a1c,.356)
+ const fine=level===2,lash=blend(tone,tint(hair,.674),.836)
  const brow=blend(hair,0x382220,.38),eyelid=blend(tone,0xaa5740,.188)
  const lipTint=blend(tone,0xa53337,.478),smileLine=blend(tone,0x320e0c,.694)
  for(const d of [-1,1]){
@@ -146,31 +147,27 @@ function expression(s){
    let y=row(t)+shape*eyeLift*(upper?4.744-.675*t:-3.234+.35*t)
    return [z,y,shape,t]
   }
-  const lens=(z,y,t)=>front(98,z)+2.58+3.786*(1-t*t)-.036*(y-row(t))**2
+  const lens=(z,y,t)=>front(98,z)+.347+(4.962+3.192*t)*(1-t*t)-.037*(y-row(t))**2
   const pts=fine?28:10
   // Trace the visible part of the cornea directly between the lid edges.
   // This lets the eyelids close without a white sphere coming through.
   s.surface(pts,fine?9:3,16,(u,v)=>{
-   const [z,high,shape,t]=hood(u,true),y=mix(hood(u,false)[1],high,v)
-   const rho=hypot(z-d*(eyes-.72),y-98.836)
-   const sclera=blend(0xece4d8,0xa67561,.173+.476*(1-shape))
-   const ring=blend(iris,0x231918,smooth(3.758,5.167,rho))
-   let ink=blend(0x181516,ring,smooth(1.911,2.575,rho))
-   ink=blend(ink,sclera,smooth(5.05,5.72,rho))
-   const ao=(.563+.418*smooth(1,.242,v))*(.862+.138*shape)
-   return [world(lens(z,y,t),y,z),ink,skin,ao,1]
+   const [z,high,,t]=hood(u,true),y=mix(hood(u,false)[1],high,v)
+   return [world(lens(z,y,t),y,z),iris,cornea,eyeSpace(eyes),1]
   },false,d<0)
   if(fine){
-   const z=d*(eyes-.72)-1.691,y=100.28
-   s.joint(16,()=>s.ell(world(lens(z,y,(z*d-eyes)/eyeSize)+.21,y,z),.416,.903,.836,0xf7f6ed,skin,7,4))
    for(const up of [false,true]){
-    s.surface(18,5,16,(u,v)=>{
+    s.surface(pts,7,16,(u,v)=>{
      const [z,edge,shape,t]=hood(u,up)
-     const y=edge+(up?8.8:-6.64)*v*shape
-     const x=mix(lens(z,edge,t)+.195,front(y,z)-.009,v*v)+.641*sin(pi*v)
-     const color=blend(eyelid,tone,v)
-     const ao=up?.798+.196*v-.162*bell(v-.622,.185):.952-.15*bell(v-.63,.163)
-     return [world(x,y,z),color,skin,ao,1-smooth(.01,.993,v)]
+     const y=edge+(up?10.62:-12.86)*v*(.389+.611*shape)
+     const fade=1-smooth(.012,.93,v)
+     const roll=bell(v-.174,.16)*shape,fold=bell(v-(up?.56:.682),up?.104:.139)*shape
+     const x=front(y,z)+(lens(z,edge,t)+.148-front(edge,z))*fade
+      +.227*roll-(up?.423:.183)*fold-.32*smooth(.661,1,v)
+     const color=blend(eyelid,tone,.06+.84*v)
+     const shade=bell(y-99,9.6)*bell(abs(z)-eyes,19)
+     const ao=1-.214*shade-.046*fade+.093*roll-(up?.171:.077)*fold
+     return [world(x,y,z),color,skin,ao,fade]
     },false,(d<0)===up)
    }
   }
@@ -183,11 +180,11 @@ function expression(s){
   const archAt=u=>[d*(eyes-archSpan*.433+u*archSpan),browHeight+arch*sin(pi*u)-1.893*u+tilt*d*2.9]
   s.surface(fine?12:6,fine?4:2,1,(u,v)=>{
    const [z,c]=archAt(u),y=c+browWidth*(2*v-1)*(.41+.712*sin(pi*u)**.477)*(1.297-.549*u)
-   return [world(front(y,z)+1.02+.208*sin(v*pi),y,z),blend(brow,tone,.151*(1-sin(pi*u))),fibre,.909]
+   return [world(front(y,z)+1.02+.208*sin(v*pi),y,z),blend(brow,tone,.071+.194*(1-sin(pi*u))+.372*(1-sin(pi*v)**.58)),fibre,.88]
   },false,d<0)
-  if(fine)for(let j=0;j<12;j++){
-   const t=j/13,[z,y]=archAt(t),[w,r]=archAt(t+.078)
-   const h=y-browWidth*.913,k=r+browWidth*(1.069-.571*t)
+  if(fine)for(let j=0;j<25;j++){
+   const t=j/27,[z,y]=archAt(t),[w,r]=archAt(t+.058+.024*sin(21*j))
+   const h=y-browWidth*(.816+.321*cos(j*7)),k=r+browWidth*(1.081-.41*t+.292*sin(j*5.6))
    s.sew([world(front(h,z)+1.316,h,z),world(front(k,w)+1.35,k,w)],[.179,.048],tint(brow,.84),fibre,4)
   }
  }

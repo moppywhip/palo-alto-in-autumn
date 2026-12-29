@@ -296,6 +296,23 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  a.color.rgb=uchar3(round(saturate(c.rgb)*255.f));
  dst[k]=a;
 }
+// The pupil and iris never leave the aperture. Keep coordinates in
+// millimetres along the eyes, with the same pivot as the lid bone.
+inline float3 corneaUV(float3 rest,uchar span,float forwardY,float compression,float t){
+ float side=sign(rest.z);
+ float2 origin=span?float2((26.f+.04f*span)*side,1611.f):float2(31.65f*side,1590.f);
+ float2 p=1000.f*rest.zy-origin;
+ float shade=(.933f-.437f*smoothstep(.3f,5.37f,p.y)-.131f*smoothstep(2.f,4.2f,-p.y));
+ // Bone 16 closes downwards. Recover the height on the sphere from
+ // the compressed lid, so a half-blink leaves a round pupil.
+ p.y=p.y*compression-(1.f-compression)*(1.54f/.973f);
+ float down=smoothstep(.08f,.41f,-forwardY);
+ // Shared between the eyes, offset between diners.
+ t+=float(span)*.271f;
+ float turn=smoothstep(.767f,.931f,sin(2.113f*t+.1f))-.69f*smoothstep(.63f,.739f,cos(1.611f*t));
+ p-=float2(.49f*turn-side*(.11f+.319f*down),.877f-1.91f*down+.17f*sin(.947f*t));
+ return float3(p,shade);
+}
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -384,6 +401,19 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&m==129)
   o.uv=float2(a.p.x+.294f*a.p.z,a.p.y+.821f*a.p.z-.288f*a.p.x);
+ if(ob.spin.w==5.f&&m==146){
+  int first=int(ob.last.w);
+  int row=first+3*int(a.uv.x);
+  float scale=length(float3(joints[row].y,joints[row+1].y,joints[row+2].y));
+  float3 aperture=corneaUV(float3(a.p),a.color.a,joints[first+4].x,scale,f.eyeTime.w);
+  o.uv=aperture.xy;
+  o.color.a=half(aperture.z);
+ }
+ if(ob.spin.w==5.f&&(m==147||m==148)){
+  o.uv.y=a.p.y+a.p.x*.139f+a.p.z*.16f;
+  o.uv.x=m==147?a.p.z*.807f+.51f*a.p.x-.16f*a.p.y:c.a;
+  if(m==148)o.color.a=.925h;
+ }
  if(ob.spin.w==5.f&&(m==75||m==76||m==77))
   o.uv=float2(a.p.x*.713f+a.p.z*.781f,a.p.y+.082f*a.p.z-.046f*a.p.x);
  return o;
@@ -456,6 +486,26 @@ float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float w
  return room*base*(1-.39f*edge);
 }
 #include "Surface.metal"
+inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
+ float r=length(p);
+ float2 delta=fwidth(p);
+ float aa=clamp(.469f*max(delta.x,delta.y),.162f,3.75f);
+ float fill=1-smoothstep(5.84f-aa,5.84f+aa,r);
+ float light=.55f-.435f*saturate(p.y/5.49f+.461f);
+ float angle=atan2(p.y,p.x);
+ float fibre=(.42f*sin(34.f*angle+r*.52f)+.29f*cos(57.f*angle-.271f*r))*(1.f-smoothstep(.19f,.57f,aa));
+ float3 sclera=mix(float3(.87f,.834f,.756f),float3(.622f,.417f,.351f),.231f+.664f*smoothstep(6.2f,15.44f,r));
+ float3 iris=pigment*(.938f+light*.732f+fibre*.346f);
+ iris=mix(iris,float3(.121f,.088f,.078f),smoothstep(4.41f-aa,5.41f+aa,r));
+ float pupil=2.31f+.716f*f.mood.x;
+ iris=mix(float3(.058f,.046f,.041f),iris,smoothstep(pupil-aa,pupil+.238f+aa,r));
+ float3 color=mix(sclera,iris,fill);
+ float streak=length((p-float2(1.697f,1.69f))*float2(.867f,1.14f));
+ float point=length(p+float2(1.58f,1.37f));
+ float reflection=.932f*(1-smoothstep(.688f-aa,.769f+aa,streak))+.276f*(1-smoothstep(.36f-aa,.368f+aa,point));
+ return mix(color,float3(1.f,.99f,.962f),reflection/(1+aa*aa*.789f));
+}
+
 fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
@@ -947,6 +997,33 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
    float3 stone=r<.38f?float3(1.346f,1.346f,1.251f):r<.513f?float3(1.135f,.771f,.586f):float3(.538f,.524f,.551f);
    base*=mix(float3(1),stone+.218f*(s-.5f),k);
   }
+ }else if(m==147||m==148){
+  // The cross-ribbon coordinate follows the part through the turns in
+  // each lock. Use the same coordinate for the elongated highlight.
+  bool ribbon=m==148;
+  float along=i.uv.y*50.f;
+  float across=i.uv.x*(ribbon?4.7f:518.f);
+  float dt=fwidth(across);
+  float gate=1-smoothstep(.228f,1.01f,dt);
+  float h=across+.227f*sin(.831f*along+across*.42f);
+  float sheen=0;
+  if(dt<1.25f&&f.film.w>1.5f){
+   float strand=noise(float2(h*1.53f,along*.39f))-.5f;
+   float glint=sin(h*6.2832f+sin(h*2.18f+along*.516f));
+   sheen=gate*(.219f*strand+.116f*glint);
+  }
+  float3 du=dfdx(p)*dfdy(across)-dfdy(p)*dfdx(across);
+  float3 axis=du*rsqrt(max(dot(du,du),1.e-22f));
+  float3 eye=-normalize(i.fromEye);
+  float3 l=normalize(eye+float3(.396f,.88f,.281f));
+  float spec=pow(saturate(1-sqr(dot(l,axis))),17.f)*saturate(dot(n,l)+.1f);
+  n=normalize(n+cross(n,axis)*sheen*.391f);
+  base*=1.f+sheen;
+  base+=float3(.058f,.053f,.047f)*spec*(ribbon?1.f:.68f)*(1.f+sheen);
+  m=77;
+ }else if(m==146){
+  base=eyeColor(i.uv,base,f);
+  m=76;
  }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
   // Cloth fibres in the unposed mesh. Keeping the coordinates independent
   // of the moving skin prevents a distracting crawl on the backpack.
@@ -958,7 +1035,15 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float cloud=noise(st*float2(26,65))-.5f;
   float wrinkle=noise(st*float2(93,159))-.5f;
   if(m==76){
-   base*=1+cloud*.028f+fine*.028f*cutoff;
+   // Colour variation and pores stay in the unposed surface, including
+   // when the head turns and a camera pan covers several pixels per frame.
+   float2 skin=st*float2(237.f,284.f);
+   float grain=noise(skin)-.5f;
+   float pore=noise(float2(st.x*1067.f-st.y*421.f,st.y*952.f+st.x*347.f))-.5f;
+   float detail=1-smoothstep(.00046f,.0016f,max(dp.x,dp.y));
+   base*=1.f+cloud*.016f+cutoff*grain*.037f+detail*pore*.036f;
+   base+=float3(.009f,-.006f,-.008f)*wrinkle*cutoff;
+   n=normalize(n+float3(fine,pore,grain)*(.032f*detail));
   }else{
    base*=1.f+cloud*.101f+cutoff*(wrinkle*.172f+fine*.157f)+high*twill*.067f;
    n=normalize(n+float3(fine,twill*.21f,wrinkle)*cutoff*.079f);

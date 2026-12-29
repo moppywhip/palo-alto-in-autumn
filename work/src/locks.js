@@ -1,10 +1,14 @@
 // Hair follows the same sections as the underlying head. Tufts overlap
 // the continuous underlayer so the silhouette stays intact at a distance.
-import {M,TAU,pi,cos,sin,smooth,abs,clamp,tint,blend,max,min,sqrt,mix,rng} from './palette.js'
+import {TAU,pi,cos,sin,smooth,abs,clamp,tint,blend,max,min,sqrt,mix,rng} from './palette.js'
 import {lineOf,bell,curve} from './tailor.js'
-const fibre=77
+// Dedicated materials for the underlayer and individual ribbons. Along
+// a ribbon the fourth colour byte is the coordinate across its width,
+// independent of the two joint indices that move it with the head.
+export const roots=147-256,strands=148-256
 
 export function hairStyle(s){
+ const fibre=roots
  const {b,level,cut,extra,id,span,outline,hair,world}=s
  const r=rng(3426*id+89),near=level===2
  const tied=cut==='pony'||cut==='ponytail'||extra==='ponytail',twist=cut==='bun',wave=cut==='bob',curl=cut==='curls'
@@ -52,9 +56,9 @@ export function hairStyle(s){
     const c=sin(v*pi)**.65
     const k=mix(length,min(.96,root),v)
     const h=a+twirl*(v-.242)+(.258*part+.13*sweep)*c
-    const A=h+width*(u-.5)*(.173+.95*c)
-    const t=point(A,k,c*(rise+2.03*sin(pi*u))+.212)
-    return [t,tint(color,.83+.279*sin(pi*u)),fibre,.818+.169*c]
+    const A=h+width*(u-.5)*(.069+1.009*c)
+    const t=point(A,k,c*(rise+1.559*sin(pi*u))+.212)
+    return [t,tint(color,.799+.235*sin(pi*u)+.057*c),strands,u]
    },false)
   }
  }
@@ -69,11 +73,11 @@ export function hairStyle(s){
    const drop=fly.b(.018,.094)*(loose?1.57:.87),offset=fly.b(.758,3.33)
    const arc=fly.b(.008,.051),c=tint(hair,fly.b(.851,1.369))
    s.surface(2,6,1,(u,v)=>{
-    const w=.042+.971*sin(pi*v)**.751
+    const w=.027+.861*sin(pi*v)**.904
     const curve=(twist||tied?.73:-1)*d*tangle
     const ang=a+curve*(v*L*.692+arc*sin(pi*v))+span*(u-.5)*w
-    const p=point(ang,mix(-drop,L,v),.596+w*(offset+1.148*sin(pi*u)))
-    return [p,tint(c,.884+.139*sin(pi*u)),fibre,.976]
+    const p=point(ang,mix(-drop,L,v),.116+w*(offset+.946*sin(pi*u)))
+    return [p,tint(c,.874+.15*sin(pi*u)),strands,u]
    },false)
   }
  }
@@ -96,7 +100,7 @@ export function hairStyle(s){
       const w=(u-.5)*.389*p,r=sin(A)*.616+.421*bend+sin(6*v)*.27+w
       const l=p*(1.114+.277*cos(A)+.168*sin(pi*u))-.162
       const X=x+g*(l*C-r*S),Y=y+g*(v*2.138-1.206+.441*cos(A)+w*.7),Z=z+g*(l*S+r*C)
-      return [world(X,Y,Z),tint(color,.98+.268*sin(pi*u)),fibre,.85+.14*p]
+      return [world(X,Y,Z),tint(color,.894+.225*sin(pi*u)+.107*p),strands,u]
      },false)
     }
    }
@@ -128,7 +132,7 @@ export function hairStyle(s){
    },true,true)
    if(near)for(let i=0;i<12;i++){
     const a=r.b(0,TAU),w=r.b(.893,.997),d=r.b(-.51,.51),c=tint(hair,r.b(.89,1.328))
-    s.surface(2,10,18,(u,v)=>[tip(a+.445*(u-.5)+d*v,v*w,1.239+3.222*sin(pi*u)*sin(pi*v)),c,fibre,.975,taper(v)],false,true)
+    s.surface(2,10,18,(u,v)=>[tip(a+.445*(u-.5)+d*v,v*w,1.239+3.222*sin(pi*u)*sin(pi*v)),c,strands,u,taper(v)],false,true)
    }
   }
  }
@@ -155,7 +159,7 @@ export function hairStyle(s){
    const k=angle((j+r())/38),flow=r.b(-.196,.196),l=r.b(.895,1.078),c=tint(hair,r.b(.787,1.239))
    s.surface(2,10,1,(u,v)=>{
     let a=k+flow*sin(v*pi)+.184*(u-.5)*(1-v**4)
-    return [at(a,l*v,-10*(1-smooth(.001,.3,v))+5.59*sin(pi*u)*sin(pi*v)),c,fibre,.952]
+    return [at(a,l*v,-10*(1-smooth(.001,.3,v))+5.59*sin(pi*u)*sin(pi*v)),c,strands,u]
    },false,true)
   }
  }
@@ -164,6 +168,7 @@ export function hairStyle(s){
 
 
 function hat(s){
+ const fibre=77
  const {level,id,cut,world,span}=s,near=level===2
  const helmet=cut==='helmet',knit=cut==='knit',hat=!helmet&&!knit
  const c=helmet?[0x325967,0xc4c5bf,0x323743,0x9e342d][id===65?2:id-40]:knit?(id===27?0x613e2a:0x674042):id===38?0x415e5b:id===45?0x2c2828:0x243854

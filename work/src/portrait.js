@@ -1,36 +1,63 @@
-import {M,pi,TAU,cos,sin,abs,min,max,floor,smooth,mix,clamp,tint,blend,rng} from './palette.js'
+import {pi,TAU,cos,sin,abs,min,max,floor,smooth,mix,clamp,tint,blend,rng} from './palette.js'
 import {patch,thread,lineOf,curve,bell} from './tailor.js'
+import {roots,strands} from './locks.js'
+import {cornea} from './cornea.js'
 import {bind,face} from './person.js'
 // Original head, in millimetres above the chin. The whole face is a single
 // surface through the cheek, nostril, orbital rim and jaw.
 const cranium=[
- [0,56,74,13],[4,36,87,24],[10,19,94,36],[19,-1,95,49],[29,-14,96,56],
- [38,-22,97,59],[51,-33,95,64],[63,-52,95,66],[75,-65,94,69],
- [88,-75,94,72],[99,-83,94,72],[108,-88,95,72],[118,-90,96,73],
+ [0,51,77,12],[4,33,89,24],[10,12,94,36],[19,-6,93.5,47],[29,-18,92,52.1],
+ [38,-27,93,56.6],[51,-39,92,62],[63,-54,92,65],[75,-67,94,68],
+ [88,-76,92,70],[99,-83,91,70],[108,-88,94,71],[118,-90,96,72],
  [132,-88,94,74],[147,-84,90,74],[161,-76,84,71],[175,-65,75,66],
  [188,-48,66,56],[201,-30,51,39],[207,-15,33,26],[211,2,14,6]]
 const origin=1.492
 const world=(x,y,z)=>[x*.001,origin+y*.001,z*.001]
 const shift=(y,z)=>{
  const a=abs(z)
- const cheek=6.8*bell(a-42,19)*bell(y-77,14)
- const chin=3*bell(a,18)*bell(y-13,8)
- const socket=-6.1*bell(a-31,17)*bell(y-97,9)
- const brow=3.4*bell(a-28,23)*bell(y-110-.102*a,7)
- const nose=12.7*bell(y-83,21)*bell(a,8.7)+17.24*bell(y-68,7.77)*bell(a,9.64)
- const wing=8.61*bell(y-65,5.9)*bell(a-12,6.4)
- const fold=-2.13*bell(a-(14+(65-y)*.351),4.43)*bell(y-52,15)
- const trough=-1.38*bell(a,3.23)*bell(y-56,7)
- const mouth=3.14*bell(a,23)*bell(y-41.5,8)
- return cheek+chin+socket+brow+nose+wing+fold+trough+mouth
+ const cheek=5.54*bell(a-40,21.8)*bell(y-76,17.3)-1.97*bell(a-47,14)*bell(y-55,14)
+ const chin=5.43*bell(a,21)*bell(y-13,10)-2.38*bell(a,16.2)*bell(y-29,4.5)
+ const socket=-4.67*bell(a-31,18)*bell(y-97,11.23)-.496*bell(a-29,15)*bell(y-87,4.8)
+ const brow=3.52*bell(a-28,23)*bell(y-109-.132*a,7.38)
+ const ridge=13.31*bell(y-86,25)*bell(a,8.719+.052*(98-y))
+ const nose=13.97*bell(y-69.68,9.885)*bell(a,10.81)+4.21*bell(y-63.2,5.094)*bell(a,3.99)
+ const wing=8.33*bell(y-65.8,5.72)*bell(a-13.11,5.36)-1.748*bell(y-62.31,2.57)*bell(a-9.26,3.12)
+ const fold=-1.96*bell(a-(17+(65-y)*.377),4.79)*bell(y-53,13.2)
+ const trough=-1.67*bell(a,3.63)*bell(y-54.1,6.02)+1.06*bell(a-4.84,2.81)*bell(y-51.6,5.01)
+ const mouth=6.54*bell(a,21.8)*bell(y-42.5,11)-1.12*bell(a-24,3.91)*bell(y-41.92,3.76)
+ return cheek+chin+socket+brow+ridge+nose+wing+fold+trough+mouth
 }
 function front(y,z){
  const [l,r,w]=curve(cranium,y)
  const C=Math.sqrt(max(.0001,1-(z/w)**2))
  return mix(l,r,.5+.5*C**.694)+shift(y,z)*smooth(.15,.64,C)
 }
-const lipLine=z=>40.75+.293*cos(z*.246)+.0037*z*z
-const skin=76,warm=0xc97855
+const lipLine=z=>40.66+.394*cos(z*.293)+.006017*z*z+.022*z
+const skin=76
+function flesh(y,z,tone,C=1){
+ const A=abs(z)
+ let c=tone
+ let shadow=.63+.37*smooth(2,32,y)
+ if(C>0){
+  const cheek=bell(A-39,19)*bell(y-74,14)
+  const upperLip=bell(A,18)*bell(y-50,6.07)
+  const jaw=1-smooth(10,30,y-.0082*z*z-8.14*smooth(51,69,A))
+  const beard=min(1,jaw+.62*upperLip+.204*bell(y-31,7)*bell(z,11))
+  c=blend(c,0x63524b,beard*.211)
+  c=blend(c,0xd46353,.219*cheek+.228*bell(y-68,8.4)*bell(z,17.4))
+  const cavity=bell(y-100,11.09)*bell(A-32,20)
+  const bag=bell(y-88.16-.0043*z*z,6.19)*bell(A-29,15)
+  const septum=bell(y-60.78,4.119)*bell(z,17)
+  const corner=bell(y-42.16,3.46)*bell(A-21.8,4.924)
+  const groove=bell(A-(17+(65-y)*.377),2.67)*bell(y-54,16.92)
+  c=blend(c,0x733934,.188*bag+.188*cavity+.34*septum+.087*groove)
+  c=blend(c,0xaa514c,.318*corner+.194*bell(y-40.3,7.8)*bell(z,24.54))
+  shadow*=1-.196*cavity-.194*septum-.046*bag-.039*groove
+  shadow*=1-.21*bell(y-30,4.8)*bell(z,16.1)-.167*corner
+ }
+ shadow*=1-.295*smooth(129,165,y)
+ return [c,shadow]
+}
 export function portrait(b,l,tone,dark,onBike){
  if(l===0)return face(b,l,tone,dark,onBike?'helmet':'crop','',1)
  const top=b.vi,rich=l===2
@@ -40,23 +67,12 @@ export function portrait(b,l,tone,dark,onBike){
   const y=v*211
   if(i===0)sample=curve(cranium,y)
   const [l,r,w]=sample
-  const a=s*TAU-.681*sin(s*TAU),C=cos(a),S=sin(a),z=w*S,A=abs(z)
+  const a=s*TAU-.681*sin(s*TAU),C=cos(a),z=w*sin(a)
   const x=mix(l,r,.5+.5*(C>0?C**.694:C))+shift(y,z)*smooth(.15,.64,C)
-  const vline=39+z*z*.0034
-  let c=tone
-  let shadow=.7+.3*smooth(4,46,y)
-  if(C>0){
-   const h=bell(A-42,18)*bell(y-72,16)
-   const chin=(1-smooth(20,35,y)+.39*bell(y-vline,13)*bell(A,41))
-   c=blend(c,0x5f5650,min(1,chin)*.227)
-   c=blend(c,0xd87655,.246*h+.122*bell(y-67,6)*bell(z,17))
-   shadow*=1-.312*bell(y-99,10.2)*bell(A-33,17)-.183*bell(y-60,4.8)*bell(z,16)
-   shadow*=1-.126*bell(y-31,5.7)*bell(z,15)
-  }
-  shadow*=1-.224*smooth(132,176,y)
-  return [world(x,y,z),tint(c,.989+.018*sin(15*y+23*z)),skin,shadow]
+  const [c,shadow]=flesh(y,z,tone,C)
+  return [world(x,y,z),c,skin,shadow]
  })
- let browTone=blend(dark,tone,.078)
+ const browTone=blend(dark,tone,.078)
  const stitch=(pts,r,c,m=skin)=>thread(b,pts,Array.isArray(r)?r.map(x=>x*.001):r*.001,c,m,6)
  const ball=(p,x,y,z,c,m=skin,n=11)=>b.ball(p,x*.001,y*.001,z*.001,c,m,n,7)
  for(let d of [-1,1]){
@@ -65,62 +81,102 @@ export function portrait(b,l,tone,dark,onBike){
   ball(world(-.8,85,d*78),9.9,17.1,6.05,blend(tone,0x682e24,.44))
   stitch(lineOf(15,t=>world(12*cos(t*4.82-.821)-3,85+21.4*sin(t*4.82-.821),d*(80.2+1.55*sin(t*4.82)))),2.34,blend(tone,0xe7ab85,.43))
   stitch(lineOf(9,t=>world(5*cos(t*4.16-.124)-3,86+13.8*sin(t*4.16-.124),d*83.24)),1.92,tone)
-  // Tapered alar shadow, brow arch and lower lid.
-  const z0=d*9
-  ball(world(front(62,z0),62,z0),1.62,1.31,3.45,0x4c2a21)
-  const brow=t=>{
-   const z=d*(13+t*39),y=109.67+3.59*sin(t*pi*.98)-1.33*t+.46*d
-   return world(front(y,z)+.76,y,z)
-  }
-  stitch(lineOf(19,brow),lineOf(19,t=>.262+2.137*Math.pow(sin(t*pi),.354)*(1.16-.639*t)),browTone,77)
-  if(rich)for(let k=0;k<27;k++){
-   const p=k/28,x=brow(p),Y=brow(p+.076)
-   x[0]+=.0017;x[1]-=.001274
-   Y[0]+=.00173;Y[1]+=.0021-.0022*p
-   b.tube(x,Y,.000466,.000081,dark,77,4,false)
-  }
-  const eyeStart=b.vi
-  const eye=(t,v)=>{
-   const z=31.65+t*14.35,y=97.8+.737*t+(v>0?3.84:3.12)*v*(1-.127*t)*Math.pow(max(0,1-t*t),.89)
-   return world(front(y,z)+1.491+(1-t*t)*3.71*(1-.384*v*v),y,d*z)
-  }
-  patch(b,rich?22:10,7,(u,v)=>{
-   const t=u*2-1,h=2*v-1
-   return [eye(t,h),blend(0xdbcfc0,0x9b7566,min(1,.49*h*h+.57*t*t)),skin,.912]
+  // Taper the nostril to the outside of the wing. Carry tone onto the
+  // edges so the little hollow remains visible in side light.
+  patch(b,rich?21:11,6,(u,v)=>{
+   const z=d*(4.68+9.47*u),m=sin(pi*u)**.69
+   const y=61.29+.807*u+.793*sin(pi*u)+(v-.5)*3.829*m
+   const occlusion=m*(.196+.8*sin(pi*v))
+   return [world(front(y,z)+.207,y,z),blend(tone,0x522825,occlusion),skin,.844-.308*occlusion]
   },false,d<0)
-  let eyeball=eye(-.074,0)
-  ball(eyeball,1.06,4.074,4.432,0x312822,77,16)
-  ball([eyeball[0]+.00026,eyeball[1]-.00045,eyeball[2]],1.15,3.137,3.821,0x623928,77,16)
-  ball([eyeball[0]+.00067,eyeball[1]+.00034,eyeball[2]],1.091,2.76,2.526,0x191a18,77,12)
-  ball([eyeball[0]+.001815,eyeball[1]+.001538,eyeball[2]+.00167],.516,.803,.702,0xfffee8,0,7)
-  const rim=blend(tone,0x7c443b,.44)
-  stitch(lineOf(15,t=>eye(2*t-1,-1)),.63,rim)
-  const lashStart=b.vi
-  stitch(lineOf(19,t=>eye(2*t-1,1)),lineOf(19,t=>.521+.598*sin(pi*t)),0x42302a,77)
-  lids.push([eyeStart,lashStart,16],[lashStart,b.vi,19])
-  stitch(lineOf(15,t=>{
-   let p=eye(t*1.914-.964,1.728)
-   p[0]+=.000341;p[1]+=.00247
-   return p
-  }),.572,rim)
+  const brow=(t,v)=>{
+   const z=d*(12.71+t*41.1+.51*v),tail=1.24-.68*t
+   const height=.12+2.915*sin(pi*t)**.471*tail
+   const y=110.78+3.49*sin(t*pi*.961)-2.03*t+.525*d+height*v
+   return world(front(y,z)+.349+.361*(1-v*v),y,z)
+  }
+  patch(b,rich?21:10,6,(u,v)=>{
+   const ink=(.795+.147*sin(u*34.81))*(.52+.48*sin(pi*u)**.36)*(.284+.716*sin(pi*v)**.415)
+   return [brow(u,2*v-1),blend(tone,browTone,ink),77,.839]
+  },false,d<0)
+  if(rich){
+   const grain=rng(d*727+8182)
+   for(let k=0;k<74;k++){
+    const t=grain.b(.013,.941)
+    const p=brow(t,grain.b(-1.13,.089)),q=brow(min(.997,t+grain.b(.018,.137)),grain.b(.235,1.183))
+    p[0]+=.000537;q[0]+=.000522
+    b.tube(p,q,grain.b(.000096,.000215),.000043,tint(dark,grain.b(.871,1.265)),77,4,false)
+   }
+  }
+  // The iris is drawn inside a continuous corneal patch. Its rolled
+  // rims and eyelids share the exact top and bottom of this surface.
+  const eyeStart=b.vi,steps=rich?42:16
+  const rim=(t,high)=>{
+   const fullness=max(0,1-t*t)**.729
+   const line=97.686+t*.933+.131*d
+   return line+fullness*(high?4.609-1.164*t:-3.663+.447*t)
+  }
+  const orbit=(t,y)=>{
+   const z=d*(31.65+t*14.41)
+   // Rounder than the plane of the cheek. The local normal over the
+   // pupil is almost straight ahead, even on the far side of the nose.
+   const bulge=front(98,z)+.149+(1-t*t)*(4.971+3.56*t)-.039*(98-y)**2
+   return world(bulge,y,z)
+  }
+  patch(b,steps,rich?12:6,(u,v)=>{
+   const t=2*u-1,y=mix(rim(t,false),rim(t,true),v)
+   return [orbit(t,y),0x56351f,cornea,0]
+  },false,d<0)
+  lids.push([eyeStart,b.vi,16])
+  const inner=blend(tone,0xb36152,.51)
+  for(let up of [false,true]){
+   const first=b.vi,rows=rich?14:6
+   patch(b,steps,rows,(u,v)=>{
+    const t=2*u-1,h=rim(t,up),eye=orbit(t,h),z=eye[2]*1000
+    const stretch=1-t*t
+    const y=h+(up?11.11:-14.8)*v*(.434+.566*stretch)
+    const fade=1-smooth(.01,.941,v)
+    const fold=bell(v-(up?.49:.678),up?.081:.142)*stretch
+    const roll=bell(v-.144,.159)*stretch
+    // Match the cheek tangent and complexion at the edge of the lid.
+    const offset=(eye[0]*1000-front(h,z)+.096)*fade
+    const x=front(y,z)+offset+.262*roll-(up?.41:.236)*fold-.184*smooth(.724,1,v)
+    const [pigment,shadow]=flesh(y,z,tone)
+    const color=blend(pigment,inner,.484*fade*(1-v))
+    const ao=shadow*(1-.047*fade+.072*roll-(up?.18:.045)*fold)
+    return [world(x,y,z),color,skin,ao]
+   },false,up===(d<0))
+   lids.push([first,b.vi,16,i=>1-smooth(.001,.987,floor(i/(steps+1))/rows)])
+  }
+  const start=b.vi
+  stitch(lineOf(27,t=>orbit(2*t-1,rim(t*2-1,true))),
+   lineOf(27,t=>.056+.776*sin(pi*t)**.661*(.748+t*.66)),blend(dark,tone,.221),77)
+  lids.push([start,b.vi,19])
  }
- const lip=blend(tone,0xa04743,.496)
+ const lip=blend(tone,0xa24340,.535)
  for(let d of [-1,1]){
-  patch(b,36,8,(t,v)=>{
-   let z=46*(t-.5)
-   let fade=max(.004,sin(pi*t)**.827),a=abs(z)
-   let y=lipLine(z)+v*fade*(d<0?-4.991:3.75+1.287*bell(a-6,5.12))
-   let x=front(y,z)+.314+fade*(1.436+1.117*sin(v*pi))*(1-v*.859)
-   return [world(x,y,z),blend(lip,tone,.095+.465*v*v),skin,d>0?.901:1.045]
+  patch(b,42,8,(t,v)=>{
+   const z=(t-.5)*47.2,a=abs(z),border=max(.001,sin(pi*t)**.728)
+   const height=d<0?-5.641:3.421+1.799*bell(a-6,4.46)
+   const y=lipLine(z)+border*d*.478+v*border*height
+   const x=front(y,z)+.17+border*(2.32+1.236*sin(v*pi))*(1-v*.979)
+   const color=blend(lip,tone,.093+.657*v**2+.099*(1-border))
+   const sheen=bell(v-.384,.159)*border
+   return [world(x,y,z),tint(color,1+.015*cos(2.21*z)),skin,.768+.199*v+(d<0?.212:.084)*sheen]
   },false,d<0)
  }
- stitch(lineOf(25,t=>{
-  const z=45.7*(t-.5),y=lipLine(z)
-  return world(front(y,z)+.621+sin(t*pi)*1.481,y,z)
- }),lineOf(25,t=>.262+.503*sin(t*pi)),0x62342c)
+ patch(b,43,3,(u,v)=>{
+  const z=(u-.5)*47.4,y=lipLine(z)+(v-.5)*1.618*sin(pi*u)
+  const roll=sin(pi*u)**.752
+  return [world(front(y,z)+.254+2.198*roll,y,z),blend(tone,0x612a27,.649+roll*.283),skin,.6]
+ },false)
  hair(b,dark,rich,onBike)
  bind(b,top,1)
- if(!onBike)for(let [first,end,k] of lids)for(let i=first;i<end;i++)b.v[i*5+3]=b.v[i*5+4]=k
+ if(!onBike)for(const [first,end,k,weight] of lids)for(let i=first;i<end;i++){
+  const w=weight?weight(i-first):1
+  if(w>=.9999)b.v[i*5+3]=b.v[i*5+4]=k
+  else if(w>0)b.v[i*5+4]=k+w
+ }
 }
 
 // Locks are swept over the scalp with a separate fringe. Their tapered
@@ -152,7 +208,7 @@ function hair(b,dark,rich,onBike){
  }
  patch(b,rich?118:38,rich?39:15,(s,v)=>{
   let a=s*TAU
-  return [scalp(a,v),tint(dark,.987+.15*cos(21*a+v*14.11)+.05*sin(11*a)),77,.847+.153*v]
+  return [scalp(a,v),tint(dark,.987+.15*cos(21*a+v*14.11)+.05*sin(11*a)),roots,.847+.153*v]
  })
  if(rich){
   for(let j=0;j<(onBike?93:232);j++){
@@ -163,9 +219,9 @@ function hair(b,dark,rich,onBike){
    const color=tint(dark,r.b(.798,1.338))
    const width=r.b(.018,.087),thick=r.b(1.113,3.41)
    patch(b,4,7,(t,k)=>{
-    const f=sin(k*pi),ang=a+(.5-t)*width*(.13+f)+.153*k+.046*sin(k*7+a*4.19)
+    const f=sin(k*pi),ang=a+(.5-t)*width*(.043+f)+.153*k+.046*sin(k*7+a*4.19)
     const b=thick*f*(1.074+.774*sin(t*pi))+.361
-    return [scalp(ang,mix(v,u,k),b),tint(color,.836+.274*sin(t*pi)),77,.817+.182*f]
+    return [scalp(ang,mix(v,u,k),b),tint(color,.783+.239*sin(t*pi)+.074*f),strands,t]
    },false,true)
   }
   if(!onBike){
@@ -173,8 +229,8 @@ function hair(b,dark,rich,onBike){
     let a=r.b(-.878,.796)
     const crown=r.b(.322,.781),v=r.b(-.057,.012)-.155*bell(a+.434,.172)
     const points=lineOf(10,t=>scalp(a+.557*t+.111*sin(t*pi)*sin(j),mix(v,crown,t),.021+9.8*sin(pi*t)))
-    const sizes=lineOf(10,t=>.000372+.00367*sin(t*pi)**.741)
-    thread(b,points,sizes,tint(dark,r.b(.933,1.5)),77,5)
+    const sizes=lineOf(10,t=>.000114+.00338*sin(t*pi)**.994)
+    thread(b,points,sizes,tint(dark,r.b(.933,1.43)),roots,5)
    }
   }
  }
