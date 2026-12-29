@@ -11,7 +11,7 @@ import {along} from '../stanfordMall/axis.js'
 import {melt as u} from './gPlan.js'
 import {lamps,visit,shell,sides,paper,shopDoor,pane} from './promenade.js'
 import {cover} from './via.js'
-import {install,plinth} from './structures.js'
+import {install} from './structures.js'
 import {meals,tableBlock,pendants} from './dining.js'
 
 const P=pi/2,q=u.q,H=3.881,top=8.324,cream=0xdbcdba,brick=0xbc7760,iron=0x282828
@@ -254,7 +254,6 @@ function dining(plan){
  lamps(plan,u,[[1.244,-2.173,16.548,-2.173,9],[1.377,-5.465,15.951,-5.465,7],[1.328,-7.876,8.62,-7.876,4]],H,.076,coal)
 }
 export function theMelt(plan){
- plinth(plan,-221.135,-74.405,-203.39,-68,.146,0xd8cdbb,M.AGGREGATE)
  cover(plan,u,H,9.064,cream)
  shell(plan,u,{height:H,ceiling:0x433834,paving:M.TERRAZZO,finish:0xb2a597,wallColor:brick,wallMat:M.BRICK,
   more:{0:bays.slice(1).map(x=>[x,2*r-.197])}})

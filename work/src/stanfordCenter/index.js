@@ -9,6 +9,7 @@ import {hermesShop} from './hermes.js'
 import {shreveShop} from './shreve.js'
 import {buildingN} from './nShell.js'
 import {cartierShop} from './cartier.js'
+import {pacificCatch} from './catch.js'
 import {theMelt} from './melt.js'
 import {sushiRoku} from './roku.js'
 import {grandeCuisine} from './sonoma.js'
@@ -46,6 +47,7 @@ export function fitCenter(plan){
  grandeCuisine(plan)
  sushiRoku(plan)
  theMelt(plan)
+ pacificCatch(plan)
  buildingN(plan)
  cartierShop(plan)
  chanelShop(plan)

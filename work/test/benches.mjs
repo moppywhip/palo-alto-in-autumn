@@ -107,6 +107,7 @@ for(const s of g.seatRows){
  p.stepFrame(.015,0,1)
  assert(!p.seat&&hypot(p.p.x-before.x,p.p.z-before.z)<.02)
 }
+assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['The Melt']>=17,'pergola and dining chairs')
 assert(sites['Sushi Roku']>=23,'free aisle seats at both patios and inside')
 assert(sites.University>=33&&sites['Lytton Plaza']>=4&&sites.Varsity===8)

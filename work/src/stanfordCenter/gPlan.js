@@ -27,3 +27,11 @@ export const melt=boutique('The Melt','705A',[
  [-211.527,-50.232],[-203.831,-50.232],[-203.831,-62.991],[-203.39,-63.385]
 ],3.532,1.973,4.839,-1.376)
 gShops.push(melt)
+
+// The main entrance is in the chamfer looking back at Street Market
+// Plaza. The window run facing the car park has its own entry.
+export const pacific=boutique('Pacific Catch','711',[
+ [-227.165,-66.439],[-255.351,-66.439],[-264.077,-57.671],[-255.841,-49.395],
+ [-252.41,-52.892],[-229.91,-52.892],[-229.91,-52.794],[-229.027,-52.794],[-227.165,-54.124]
+],10.37,1.887,3.679,-1.312,1)
+gShops.push(pacific)

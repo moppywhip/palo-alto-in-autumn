@@ -104,3 +104,9 @@ The application is a proposal. Artwork, exact fittings, table positions, numbers
 ### The Melt, 705A
 
 The [2024 application for 705A](https://www.paloalto.gov/files/assets/public/v/2/planning-amp-development-services/new-development-projects/180-el-camino-real/c4_180-el-camino-real-e705a_plans-arb-hearing-copy-9.5.2024.pdf#page=6) includes photographs, elevations, proposed patio and construction plan. Three arched openings in the previous facade survive. The outer rail follows the angle indicated by the service entrance at the end of the pergola. Compare the [Stanford location](https://themelt.com/locations/palo-alto/stanford-shopping-center/), [sandwiches](https://www.themelt.com/menu/melted-classics), [burgers](https://www.themelt.com/menu/meltburgers) and [shakes](https://www.themelt.com/menu/shakes). The kitchen and service line, furniture, positions of the roll-up doors and individual plates are interpretations.
+
+### Pacific Catch, 711 and the north curb
+
+[Local restaurant photographs](https://www.pacificcatch.com/location/palo-alto/) show the two street faces, the angled corner with the screened patio and entrance, the wide Fish Bar, communal table, trellises, hanging planters, wall shelves, blue counter tiles, painted menus and ochre booths. The [main menu](https://www.pacificcatch.com/menu/main/) informed the ahi poke. The furnishings were triangulated by eye from those views within the measured perimeter. The interior and service areas are approximate.
+
+The two northern crossings use the 2025 orthoimage. Elevation and return intensity profiles from the 2020 USGS survey guide the curved pavement line, which widens around the racks and falls away at the loading area. New kerb cuts in the game carry the route across the grade change. Some positions and heights have been adjusted for walking.

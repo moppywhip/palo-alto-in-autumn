@@ -7,7 +7,7 @@ import {letters,soffitLamp,openPair} from '../stanfordMall/shopfront.js'
 import {patio} from '../stanfordMall/table.js'
 import {leafPot} from '../stanfordMall/salon.js'
 import {blades} from '../stanfordMall/flowers.js'
-import {install,plinth} from './structures.js'
+import {install} from './structures.js'
 import {cover} from './via.js'
 import {shopDoor,pane,bronze,shell} from './promenade.js'
 import {roku as u} from './gPlan.js'
@@ -170,8 +170,6 @@ function planting(plan){
 export function rokuExterior(plan,dish){
  cover(plan,u,H,T,stone,M.STUCCO,[10])
  shell(plan,u,{height:H,skip:[10],more:{10:[1.018,1.486]},ceiling:0x332927,paving:M.STRIP_OAK,finish:0x85573d,wallColor:0x96694a,wallMat:M.MAPLE})
- // Carry the same aggregate across the edge of the main walk.
- plinth(plan,-203.39,-74.405,-180,-68,.146,0xd8cdbb,M.AGGREGATE)
  install(plan,Q,(q,_,l)=>entry(q,l),0,18.628)
  install(plan,Q,(q,_,l)=>patioTop(q,l),0,18.665)
  rails(plan)
