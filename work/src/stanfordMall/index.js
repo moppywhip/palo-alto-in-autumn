@@ -27,6 +27,13 @@ import {azmoor} from './azmoor.js'
 import {ergonomics} from './ergonomics.js'
 import {sandCoffee} from './sandCoffee.js'
 import {sandHill} from './sandHill.js'
+import {cornerShell} from './cornerShell.js'
+import {cornerTrack} from './cornerTrack.js'
+import {cornerBoutique} from './cornerBoutique.js'
+import {cornerUrban} from './cornerUrban.js'
+import {cornerSport} from './cornerSport.js'
+import {cornerTaste} from './cornerTaste.js'
+import {cornerWalk} from './cornerWalk.js'
 import {varley} from './varley.js'
 import {skims} from './skims.js'
 import {aaChange} from './aaChange.js'
@@ -138,6 +145,13 @@ azmoor(plan)
 ergonomics(plan)
 sandCoffee(plan)
 sandHill(plan)
+cornerShell(plan)
+cornerTrack(plan)
+cornerBoutique(plan)
+cornerUrban(plan)
+cornerSport(plan)
+cornerTaste(plan)
+cornerWalk(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())

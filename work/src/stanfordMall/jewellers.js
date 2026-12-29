@@ -20,7 +20,7 @@ import {chair,beech} from './table.js'
 const P=pi*.5,cream=0xf1e7d4,gold=0xbe945b,ivory=0xe6dac8,bronze=0x82684e,iron=0x33312f,ink=0x262721
 const hunter=0x234339,pearl=0xecdfcb,cement=0xb1aba2,bronze2=0x765431,stone=0xaca091,coffee=0x694737
 const gray=0x70675c,leaf=0x405443,honey=0x986e4c,red=0xa34a38,slate=0x32414b
-function dial(q,l,r,c=brass,face=ivory,brand=''){
+export function dial(q,l,r,c=brass,face=ivory,brand=''){
  const night=face===ink||face===slate
  const a=night?cream:ink
  q.disk(0,0,0,r*1.041,r*1.041,c,M.CHROME,18)
@@ -43,7 +43,7 @@ function watch(q,l,k,c){
  dial(q.sub(0,.079,0,.127),l===2?1:0,.044,c,k%2?ink:pearl)
  if(l===2)for(let j=0;j<5;j++)q.box(0,.046+j*.034,.058,.059,.012,.016,brass,M.CHROME)
 }
-function exhibit(p,l,w,d,k,index,S){
+export function exhibit(p,l,w,d,k,index,S){
  const creamStock=k==='white',tall=k==='windowCase',jewel=k==='gem',clock=k==='dial'
  const {wood,trim,base,ink:dark,finish}=S
  let rise=tall?.793:.436

@@ -10,6 +10,7 @@ import {checkCell} from '../src/verify.js'
 import {rooms,roomAt} from '../src/rooms.js'
 import {mallRooms} from '../src/stanfordMall/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
+import {panorama} from '../src/stanfordMall/courtArt.js'
 import {mallWalks,mallDrives} from '../src/stanfordMall/plan.js'
 import {pos,local,point,site} from '../src/stanfordMall/axis.js'
 import * as Q from '../src/stanfordMall/buildingWPlan.js'
@@ -28,6 +29,21 @@ for(let [x,z,draw,record,r]of plan.blocks)for(let level=0;level<3;level++){
  assert(!batch.i.subarray(0,batch.ii).some(i=>i>=batch.vi),draw.name)
  tris[level]+=batch.ii/3
 }
+// The five sections of each print are displayed on separate panels.
+// A native atlas page can have U coordinates well above one. Exercise
+// the same clipping there so that every panel keeps its own slice.
+for(let i=0;i<8;i++)assert(signs.has('ssc:palantine:card:'+i))
+setPrinter(()=>[12.25,.125,12.75,.25])
+for(let i=0;i<4;i++){
+ assert(signs.has('ssc:palantine:view:'+i))
+ let last=12.25
+ for(let j=0;j<5;j++){
+  const [u,v,U,V]=panorama(i,j)
+  assert(u>last&&U>u&&U<12.75&&v===.125&&V===.25,'print '+i+' section '+j)
+  last=U
+ }
+}
+setPrinter(id=>{signs.add(id);return [0,0,1,1]})
 const from=(q,x,z)=>[(x-q.x)*q.u+(z-q.z)*q.v,(z-q.z)*q.u-(x-q.x)*q.v]
 for(let [idx,[x,z,a,i,c,y]]of plan.cars.entries()){
  const [l,t]=specs[i],q=new Frame(null,x,z,a),label='parked car '+idx+' at '+where(x,z)
@@ -62,6 +78,20 @@ const f=Q.W(null),n=Q.north(null),h=Q.street(null)
 import {bloom,bb} from '../src/stanfordMall/bloomPlan.js'
 const b=bloom(null)
 const routes={
+ ecrC:[[7.321,-4.886],[7.505,-9.407],[4.721,-13.003],[4.513,-30.726],[4.103,-59.383],[4.019,-67.811]].map(v=>pos(...v)),
+ palantineWalk:[[-47.411,-2.147],[-46.572,-10.722],[-47.146,-21.552],[-47.506,-46.273],[-47.641,-54.934],[-47.816,-60.517]].map(v=>pos(...v)),
+ galleryC:[[-48.328,-1.641],[-36.807,-3.686],[-28.744,-3.251],[-26.482,-1.818],[-22.023,-1.583],[-11.66,-1.772],[-2.296,-2.371],[3.318,-6.664],[5.297,-8.517]].map(v=>pos(...v)),
+ vinylShowroom:[[-32.41,-61.95],[-33.26,-62.37],[-32.76,-57.16],[-34.89,-53.46],[-35.44,-51.03],[-37.05,-49.18],[-41.19,-49.2],[-41.31,-40.79]].map(v=>pos(...v)),
+ outer:[[5.24,-16.36],[1.2,-16.32],[-2.85,-14.57],[-9.91,-14.71],[-11.21,-16.41]].map(v=>pos(...v)),
+ bacio:[[5.18,-22.79],[1.14,-22.75],[-4.85,-22.69]].map(v=>pos(...v)),
+ cycle:[[5.12,-29.25],[1.08,-29.21],[-6,-30.43],[-6.42,-29.57],[-11.55,-29.3]].map(v=>pos(...v)),
+ berry:[[5.08,-35.07],[1.02,-35.03],[-2.62,-35.21]].map(v=>pos(...v)),
+ chipotle:[[5,-41.19],[0.96,-41.16],[-9.52,-41.06]].map(v=>pos(...v)),
+ urban:[[5,-62.09],[0.76,-62.05],[-2.26,-64.59],[-3.97,-64.36],[-4.82,-63.71],[-8.88,-63.67],[-10.83,-65.37],[-30.73,-65.18],[-32.42,-63.23],[-32.41,-61.95]].map(v=>pos(...v)),
+ running:[[-36.47,-3.91],[-36.51,-7.82],[-33.35,-13.42],[-31.02,-15.8],[-31.52,-23.71],[-33.25,-25.4],[-36.28,-29.23]].map(v=>pos(...v)),
+ arcShop:[[-25.56,-4.11],[-25.6,-7.93],[-26.51,-14.13],[-26.18,-23.97],[-24.7,-25.7],[-22.8,-28.93]].map(v=>pos(...v)),
+ breitling:[[-12.74,-2.39],[-12.78,-6.21],[-11.29,-7.29],[-11.52,-8.79],[-13.24,-9.63],[-13.46,-10.69]].map(v=>pos(...v)),
+ occitane:[[-0.11,-6.15],[-2.84,-8.93],[-3.43,-10.75],[-4.17,-11.51],[-4.78,-11.52],[-5.22,-12.58]].map(v=>pos(...v)),
  northGarden:[[-179.11,-2.045],[-158.69,-2.397],[-108.21,-2.923],[-80.69,-2.818],[-48.724,-3.078]].map(v=>pos(...v)),
  crosscourt:[[-105.314,7.213],[-104.063,1.939],[-104.016,-3.647],[-104.477,-47.044],[-104.266,-55.447],[-104.341,-63.788]].map(v=>pos(...v)),
  sandHill:[[-158.236,-53.616],[-131.615,-54.218],[-110.231,-54.178],[-86.971,-54.393],[-51.68,-54.712],[-47.494,-55.673]].map(v=>pos(...v)),
