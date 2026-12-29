@@ -10,6 +10,8 @@ Open **Palo Alto in Autumn.app**. If you received a ZIP, expand it in Finder fir
 
 The preview is ad hoc signed and has no Apple notarization. If macOS warns on first launch, verify the ZIP checksum and consult [Apple’s guide](https://support.apple.com/en-us/102445). Only open the app if you trust the source. The source on main can include streets and shops added since the latest packaged release.
 
+On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while walking past the Stanford Theatre or riding up Emerson. The frame limit and resolution are separate settings. A previous choice of 120 fps carries over when you update.
+
 | Action | Controls |
 | --- | --- |
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
@@ -123,6 +125,8 @@ Watch the leaves along the brick strip between University Avenue’s tree wells.
 
 Press **O** and choose **Cinema** for ray-traced indirect light, soft contact shadows and individual leaves on nearby branches. In this setting, fine shoots and the shadows they cast change gradually as you approach. Watch the orange canopy [across from the Stanford Theatre](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=10) or [ride beside Caltrain](https://moppywhip.github.io/palo-alto-in-autumn/?watch=theatre&t=27.5). The [4K trailer](https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-51/Palo-Alto-in-Autumn-4K.mp4) uses this setting with extra samples for motion blur.
 
+The **Resolution** row changes the cost of shading the scene. **Smooth** reconstructs a display-sized view from smaller, slightly offset frames. **MetalFX** uses Apple’s temporal upscaler on supported displays and falls back to the game’s reconstruction. **Native** shades every display pixel. The photo camera always renders at full resolution. Turn on **Frame times** to see the presented frame rate and both rendering and display sizes.
+
 **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source
@@ -145,6 +149,7 @@ open "build/Palo Alto in Autumn.app"
 | `python3 mac/edition.py build/distribution` | After a clean `--pack` build, make a ZIP and the content files used by the site in a new directory. Verify the reassembled ZIP against the original. |
 | `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
+| `sh mac/compile test/visibility.mm -o build/visibility && build/visibility 1680 28` | Compare every depth sample with and without visibility checks in 224 views around town |
 | `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |
 | `sh mac/compile test/mapJump.mm -o build/mapJump && build/mapJump` | Test twelve arrivals and switching destinations on a Mac |

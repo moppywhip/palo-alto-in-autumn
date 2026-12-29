@@ -3,6 +3,8 @@ import {Z,chairPositions,zolaGuests} from '../src/zolaPlan.js'
 import {zola} from '../src/laneZola.js'
 import {visit} from './shopVisit.js'
 import {g,w} from './eastWalks.js'
+import {Walker} from '../src/walker.js'
+import {places} from '../src/places.js'
 
 const door=[[Z.door,-2.1],[Z.door,3.522]],pass=[[5.691,-2.117],[5.691,2.76]]
 const paths=[
@@ -12,6 +14,26 @@ const paths=[
  pass,
  pass.concat([[Z.door,2.638],[Z.door,-2.1]])
 ]
+// Start on the actual map pin with its oblique heading. Walk through
+// the front doors, turn parallel to the bar, then cross the curtain.
+const walker=new Walker(w)
+for(const hz of [30,35,60,90,120]){
+ walker.go(places.findIndex(p=>p.id==='zola'))
+ const move=(x,z,until=()=>false,seconds=4.5)=>{
+  for(let i=0;i<hz*seconds&&!until();i++)walker.stepFrame(1/hz,x,z,false)
+ }
+ move(0,1,()=>walker.p.x>=185.49)
+ assert(walker.p.x>=185.49)
+ walker.aim(-walker.p.a,0)
+ move(0,0,undefined,1/6)
+ move(-1,0,()=>walker.p.z<=117.91)
+ assert(walker.p.z<117.94)
+ move(0,0,undefined,8/60)
+ move(0,1,()=>walker.table)
+ move(0,0,undefined,8/60)
+ assert.equal(walker.table?.location,'in the dining room')
+ assert(walker.sit())
+}
 let chairs=0,seated=0
 chairPositions(null,(q,t,k)=>{
  assert(Z.contains(q.x,q.z))

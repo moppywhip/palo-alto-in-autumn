@@ -651,8 +651,13 @@ static NSString* appName=@"Palo Alto in Autumn";
    // the bar and the dining room. Use the same keys as a normal visit.
    key(13);for(int i=0;i<240&&c.p.x<185.49;i++)advance(1);key(13,false);
    require(c.p.x>=185.49,"Walk through BarZola's front door");
+   // The entrance faces diagonally toward the windows. Finish the turn
+   // before strafing or the walker runs into the end of the banquette.
+   focusPoint(.46,.51,-c.p.a/.00455f);advance(10);
+   require(fabsf(c.p.a)<.002f,"Align with the bar aisle after entering");
    key(0);for(int i=0;i<260&&c.p.z>117.91;i++)advance(1);key(0,false);
    require(c.p.z<117.94,"Cross into Zola's dining room");
+   advance(8);
   }
   key(13);
   for(int i=0;i<244&&!c.restaurant;i++)advance(1);
