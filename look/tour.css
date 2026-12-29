@@ -116,9 +116,9 @@ small{grid-column:1/-1;grid-row:2;justify-self:end;letter-spacing:.074em;color:#
 }
 
 /* The strip scrolls at narrow widths. Keep its end clear of the caption. */
-nav{--gap:clamp(8px,.78vw,17px);max-width:calc(100vw - max(env(safe-area-inset-left),var(--pad)) - max(env(safe-area-inset-right),var(--pad)) + 12px);justify-content:flex-start}
-nav img{width:clamp(68px,6.02vw,116px)}
-@media(max-width:2150px){footer>small{display:none}}
+nav{--gap:clamp(8px,.73vw,14px);max-width:calc(100vw - max(env(safe-area-inset-left),var(--pad)) - max(env(safe-area-inset-right),var(--pad)) + 12px);justify-content:flex-start}
+nav img{width:clamp(68px,4.85vw,109px)}
+@media(max-width:2520px){footer>small{display:none}}
 #seats{gap:8px;font-size:15px;font-weight:560;padding-inline:18px}
 #seats svg{width:18px}
 #tables{color:#372315;background:var(--paper);border:0;border-radius:23px;width:min(92vw,720px);margin:auto;max-height:91dvh;overscroll-behavior:contain;padding:clamp(22px,4vw,36px);box-shadow:0 10px 64px #23120755}

@@ -11,7 +11,10 @@ const shots=[
  ['parklet','University Parklet',35],
  ['manresa','Manresa Bread',77],
  ['counter','At the Bar',60],
+ ['caltrain','Embarcadero Bike Path',48],
  ['paly','Palo Alto High School',64],
+ ['stadium','Viking Stadium',46],
+ ['creek','San Francisquito Creek',48],
  ['willow','Willow Place Bridge',75]
 ]
 const gallery=byId('gallery'),still=byId('still')
@@ -21,7 +24,7 @@ function fullView(){
  still.alt=shots[at][1]+' in Palo Alto in Autumn'
  byId('place').textContent=shots[at][1]
  const take=byId('lunch'),name=shots[at][0]
- const sphere={university:'university',union:'local-union',counter:'bar',parklet:'local-union/180/-2/65',wildseed:'mural',paly:'paly',willow:'willow'}[name]
+ const sphere={university:'university',union:'local-union',counter:'bar',parklet:'local-union/180/-2/65',wildseed:'mural',caltrain:'caltrain',paly:'paly',stadium:'stadium',creek:'creek',willow:'willow'}[name]
  const link=byId('turn')
  link.hidden=!sphere
  if(sphere)link.href='look/#'+sphere

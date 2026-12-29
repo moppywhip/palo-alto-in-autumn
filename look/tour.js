@@ -11,9 +11,12 @@ const stops=[
  ['mural','Wildseed','By the mural',117,2,62,'right','The poppy mural at the end of the blue banquette'],
  ['pizza','Wildseed','Pizza by the windows',123.58,-34.8,67,'right','The Green Forest pizza in front of the painted poppies'],
  ['bao','Wildseed','Bao by the banquette',33.58,-34,67,'front','Crispy mushroom bao beside the blue banquette'],
+ ['caltrain','Caltrain','Embarcadero Bike Path',174.8,1.72,60,'back','A double-deck train beside the fence and a line of trees along the bike path'],
  ['emerson','Emerson Street','South of Lincoln Avenue',-92.7,7.6,56,'left','Low bungalow porch and a columned entry on opposite sides of the street'],
  ['ramona','Ramona Street','Near Lincoln Avenue',-91,10,55,'left','A front porch between the trees, near Lincoln Avenue'],
  ['paly','Palo Alto High School','Embarcadero Road',86,9,60,'right','Afternoon sun across the tower and arched doorway'],
+ ['stadium','Viking Stadium','Palo Alto High School',91.55,7.28,53,'right','The longship above the Earl Hansen Viking Stadium gate, with the track beyond'],
+ ['creek','San Francisquito Creek','Below the bridges',-64.18,11,60,'left','A pool on the creek bed at sunset, under the pedestrian and rail bridges'],
  ['willow','Willow Place Bridge','San Francisquito Creek',77,-2,61,'right','The pedestrian bridge looking toward the far bank']
 ]
 const faces=['front','right','back','left','up','down']
@@ -179,7 +182,7 @@ function loadFaces(dir,prefix,id){
  return Promise.all(faces.map(async face=>{
   const asset=new Image()
   pending.push(asset)
-  asset.src=dir+'/'+prefix+face+'.webp?v=50'
+  asset.src=dir+'/'+prefix+face+'.webp?v=51'
   await asset.decode()
   if(id!==generation)throw Error('Stale view')
   if(prefix!=='p-')$('stage').querySelector('.meter').style.transform='scaleX('+(.18+.82*(++done)/6)+')'
@@ -212,7 +215,7 @@ async function openStop(index,params=[]){
  meter.style.transform='scaleX(.04)'
  const glAvailable=!!gl&&!!program&&!gl.isContextLost()
  still.alt=description
- still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp?v=50'
+ still.src=key+'/'+(glAvailable?'p-':'s-')+face+'.webp?v=51'
  if(!glAvailable){
   canvas.hidden=$('hint').hidden=$('reset').hidden=true
   still.style.opacity=1
@@ -251,7 +254,7 @@ async function openStop(index,params=[]){
    }
   }else{
    canvas.hidden=$('hint').hidden=$('reset').hidden=true
-   still.src=key+'/s-'+face+'.webp?v=50'
+   still.src=key+'/s-'+face+'.webp?v=51'
    still.style.opacity=1
    notice(broken)
   }
@@ -267,7 +270,7 @@ for(const [j,[key,name,where,,,,face]] of stops.entries()){
  link.href='#'+key
  link.setAttribute('aria-label',name+', '+where)
  link.title=name+' · '+where
- img.src=key+($('tables').querySelector('[href="#'+key+'"]')?'/table.webp':'/p-'+face+'.webp')+'?v=50'
+ img.src=key+($('tables').querySelector('[href="#'+key+'"]')?'/table.webp':'/p-'+face+'.webp')+'?v=51'
  img.alt=''
  img.draggable=false
  link.appendChild(img)
