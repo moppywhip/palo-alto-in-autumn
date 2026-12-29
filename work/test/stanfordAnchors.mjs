@@ -106,4 +106,10 @@ const arboWalks=[
 ]
 for(let [i,rows]of arboWalks.entries())for(let [key,row]of Object.entries(rows))
  routes[key]=row.map(t=>point(firstM[i].q,...t))
+const gardens={
+ gardenWest:[[-271.265,18.568],[-260.503,16.218],[-244.755,15.761],[-205.698,15.787],[-188.659,14.836],[-179.85,6.372],[-166.251,6.455],[-143.179,6.488],[-108.428,6.301]],
+ bank:[[-247.196,7.393],[-248.219,17.732],[-238.638,16.245],[-224.503,16.311],[-224.396,24.507],[-204.778,24.121],[-202.153,18.982],[-197.26,16.426],[-194.917,17.347],[-194.918,27.56]],
+ arcade:[[-258.156,15.476],[-265.356,17.168],[-267.925,28.317],[-267.884,44.676]]
+}
+for(const [id,line]of Object.entries(gardens))routes[id]=line.map(v=>pos(...v))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))
