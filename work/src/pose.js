@@ -311,6 +311,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    nod=mix(.131,-.277,wait)+.022*s
   }
  }
+ if(fork&&support?.course){
+  tilt+=.157+.076*bite
+  nod-=.104*bite
+ }
+ if(support?.lap!=null){
+  // On a stool, shift weight to one hip. A diner turning to answer
+  // moves a little closer to the table, then settles back.
+  const engage=dialog?.speaking||0
+  side+=.042*sin(phase)+.012*sin(phase+.785*time)
+  yaw+=.061*cos(phase)
+  tilt+=.066*sin(phase*2.136)-.04*engage
+  if(!dialog)nod+=-.149+.145*cos(.745*time+phase)
+ }
  if(support)hy+=support.raise
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
@@ -360,7 +373,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let arm=k+36
   let [X,Y,Z]=point(out,start,0,1.383,d*.194*wide)
   let sw=d*(.318*q+.077*b)*run
-  let pronation=0
+  let pronation=0,bladeTurn=0
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
   let reach=d>0&&(action===phone||action===coffee)
   let upper=sw-.15+.064*s*d,lower=.227+sw*.877+.031*run+.102*sin(time*1.06+phase)*d
@@ -430,7 +443,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     const tipY=mix(fork?food+.004*(1+cos(t)):.912+.008*cos(t),my,bite)+.043*sin(pi*bite)
     const tipZ=mix(fork?(course?.side??.018)+.006*cos(t):.024*cos(t),mz,bite)
     const pitch=mix(fork?.939:1.011,.098,bite)+.024*sin(t)
-    const az=mix(fork?2.246:2.152,1.061,bite)+.008*cos(t)
+    const az=mix(fork?(course?2.694:2.246):2.152,1.061,bite)+.008*cos(t)
     put(out,start+180,[0,0,0],tipX,tipY,tipZ,pitch,az)
     const [gx,gy,gz]=point(out,start+180,fork?forkGrip:.173,0,0)
     hand=1.411+.23*bite
@@ -440,10 +453,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     // cutting hand once the morsel has lifted clear of the plate.
     const stroke=time*6.317+phase
     const rest=smooth(.202,.385,cycleFood)*(1-smooth(.774,.931,cycleFood))
-    hand=handAngle
-    wristX=leftReach[0]+mix(.439+.032*sin(stroke),.411,rest)
-    wristY=leftReach[1]+(course?course.top+course.blade:.839)+.004*(1+cos(stroke))+.037*rest
-    wristZ=leftReach[2]-(course?.offset??.024)-(course?.offset>.1?.014:.064)*rest
+    const angle=course?.342:0
+    bladeTurn=course?.439:0
+    hand=handAngle+angle
+    const [dx,dy]=leftReach
+    const shift=dx*cos(angle)-dy*sin(angle)
+    // Extend the knife slightly farther on the long burger plate.
+    const reach=course?(course.knife??.371):.439
+    const strokeX=mix(reach+(course?.015:.032)*sin(stroke),reach-(course?.024:.028),rest)
+    wristX=shift*cos(bladeTurn)+leftReach[2]*sin(bladeTurn)+strokeX
+    wristY=dx*sin(angle)+dy*cos(angle)+(course?course.top+course.blade:.839)+.004*(1+cos(stroke))+(course?.015:.037)*rest
+    wristZ=leftReach[2]*cos(bladeTurn)-shift*sin(bladeTurn)-(course?.offset??.024)-(course?.offset>.1?.014:course?.018:.064)*rest
    }else{
     // Rest the free hand beside the bowl.
     hand=1.285
@@ -484,7 +504,27 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
    wristZ=d*(.153+.061*lift+.008*sin(phase+time))
    hand=1.537+.068*cos(phase+time)+.756*lift
-   if(support?.table){
+   if(support?.lap!=null){
+    const lap=support.lap===d
+    const v=lap?0:dialog&&support.lap?dialog.gesture:lift
+    lift=v
+    if(lap){
+     // Orient the palm with the thigh, accounting for the lower
+     // knee on the stools and the cut of the trousers.
+     const [x,y,z]=point(out,k,wide<1?.1105:.1193,.719,.121*d)
+     wristX=x+.0002*s
+     wristY=y+.0004*sin(.528*time+phase+d)
+     wristZ=z
+     hand=atan2(out[k+4],out[k])+.037+.005*s
+     pronation=d*1.407
+    }else{
+     wristX=(support.edge??.172)-.057+.01*cos(phase+d)+.078*v
+     wristY=(support.tabletop??.7865)+.0509+.00025*sin(phase+time*1.41+d)+.105*v
+     wristZ=d*(.237+.004*sin(phase+time*.821)+.021*v)
+     hand=1.526+.0015*s+.714*v
+     pronation=d*(1.357-.858*v)
+    }
+   }else if(support?.table){
     // Leave the fingers just short of the knife and fork. The round
     // marble tops and the maple ones differ in both height and reach.
     const plate=support.table.plate
@@ -529,6 +569,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }
   if(knead||mixing||sit||receipt&&d>0||serving||task){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
+   if(support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
    if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
    if(serving&&tray.over>0||task?.over&&d>0){
@@ -551,6 +592,25 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    upper=atan2(dx,-dy)-Math.acos(clamp((first*first+L*L-second*second)/(2*first*L),-1,1))
    elbowX=X+first*sin(upper);elbowY=Y-first*cos(upper)
    lower=atan2(wristX-elbowX,elbowY-wristY)
+   if(fork&&support?.course&&d>0){
+    // The elbow traces a circle normal to the shoulder-to-wrist
+    // line. Intersect that circle with the height needed to clear
+    // the tabletop. Ease over the lowest point when raising the fork.
+    const u=wristX-X,v=wristY-Y,w=wristZ-Z
+    const h=max(.00001,hypot(u,w)),l=hypot(h,v)
+    const q=(.289**2-.27**2+l*l)/(2*l*l)
+    const radius=Math.sqrt(max(0,.289**2-l*l*q*q))
+    const y=support.course.top+.068+.056*bite
+    const a=clamp((Y+q*v-y)*l/max(1e-7,h*radius),-.964,.964)
+    const b=Math.sqrt(1-a*a)
+    elbowX=X+q*u+radius*(a*u*v/l-b*w)/h
+    elbowZ=Z+q*w+radius*(a*w*v/l+b*u)/h
+    elbowY=Y+q*v-radius*a*h/l
+    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
+    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
+    upper=atan2(elbowX-X,Y-elbowY)
+    lower=atan2(wristX-elbowX,elbowY-wristY)
+   }
   }
   if(bike){
    wristX=.168;wristY=1.057;wristZ=d*.193
@@ -564,11 +624,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
   if(grip)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,grip.roll,pronation)
   else if(rail)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.058,pronation)
-  else if(serving){
+  else if(serving||bladeTurn){
    // Pitch toward the rim in the plane of the plate. Apply the angle
    // of approach afterwards so a mirrored delivery has the same grip.
-   const k=arm+24,r=mix(tray.turn,.061*d,tray.open),u=cos(r),v=sin(r)
-   armJoint(out,k,.843,local,wristX,wristY,wristZ,hand,0,pronation)
+   const k=arm+24,r=bladeTurn||mix(tray.turn,.061*d,tray.open),u=cos(r),v=sin(r)
+   armJoint(out,k,.843,local,wristX,wristY,wristZ,hand,bladeTurn?leftRoll:0,pronation)
    for(let i=k;i<k+4;i++){
     const a=out[i]-(i===k+3?wristX:0),b=out[i+8]-(i===k+3?wristZ:0)
     out[i]=a*u+b*v+(i===k+3?wristX:0)
@@ -576,7 +636,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    }
   }
   else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
-  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:.318-.391*lift),pronation)
+  else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:support?.lap!=null?.137-.185*lift:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
  }

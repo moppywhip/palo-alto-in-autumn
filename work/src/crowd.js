@@ -379,11 +379,14 @@ export class Crowd{
   // Local casting and conversation starts are independent of how
   // many people found space on outdoor routes. Keep global actor IDs
   // unique for culling, pose history and conversation partners.
-  const firstUnion=this.sequence
   this.r=rng(2712026)
-  unionGuests((q,k,eating,seat)=>{
-   at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,eating?102+(k+1+(this.sequence-firstUnion)*7)%12:k)
-   if(seat!=null)this.patrons[this.patrons.length-1].support={raise:0,foot:0,counterSeat:seat}
+  unionGuests((q,k,eating,seat,cloth,lap,course)=>{
+   at(q,0,0,pi/2,eating?supper:q.y>.3?stool:seated,k)
+   const guest=this.patrons[this.patrons.length-1]
+   guest.c=cloth
+   if(seat!=null)guest.support={raise:0,foot:0,counterSeat:seat}
+   else if(eating)guest.support={raise:0,foot:0,course}
+   else guest.support={raise:0,foot:q.y>.3?.084:0,rail:q.y>.3?.201:0,lap}
   },(f,x,z,a,k,station)=>{
     at(f,x,z,a,k===47||k===50?browsing:k===48||k===49?talk:looking,k)
     const staff=this.patrons[this.patrons.length-1]
@@ -551,6 +554,7 @@ export class Crowd{
    if(p===supper)at(q,x,z,a,supper,102+(k+5*(this.sequence-firstDiner))%12,1)
    else at(q,x,z,a,[seated,dining,talk,looking,browsing,stool][p],k,s)
   }
+  const villageTables=[]
   this.r=rng(110855)
   wildGuests((q,x,z,a,p,k,s,support)=>{
    if(p===whisk||p===rolling)at(q,x,z,a,p,k,s)
@@ -558,6 +562,25 @@ export class Crowd{
    const actor=this.patrons[this.patrons.length-1]
    if(support)actor.support=support
    if(support?.shift)actor.c=support.shift
+   if(p===supper||p===0){
+    // Cast from the same set of fork-holding models. Avoid giving
+    // adjacent guests the same face, including across the aisle.
+    const unique=(field,value,n,step)=>{
+     let best=value,distance=-1
+     for(let j=0;j<n;j++){
+      let r=18
+      for(const a of villageTables)if(a[field]===value)
+       r=min(r,(actor.x-a.x)**2+(actor.z-a.z)**2)
+      if(r>distance){best=value;distance=r}
+      if(r===18)break
+      value=step(value)
+     }
+     return best
+    }
+    if(p===supper)actor.k=unique('k',actor.k,12,k=>102+(k-102+5)%12)
+    actor.c=unique('c',actor.c,palette.length,c=>palette[(palette.indexOf(c)+7)%palette.length])
+    villageTables.push(actor)
+   }
   })
   this.r=rng(4201995)
   evviaGuests(guest420)

@@ -16,6 +16,7 @@ import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
 import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track,formwork} from './unionCraft.js'
 import {walls,welcome,header} from './unionEntry.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
+import {avocado,beets,toscana} from './unionBrunch.js'
 import {lathe,atTable,cutlery} from './tableware.js'
 
 const X=134.93,Z=-11.43,W=7.62,H=7.935,D=30.464,F=.162
@@ -401,17 +402,54 @@ function bar(f,l){
 }
 
 
-const seatedWardrobe=[20,48,25,49,24,51,26,50,28,33,30,51,32,49,34,23]
+// Four places per table in the order (d-,s-), (d-,s+), (d+,s-),
+// (d+,s+). Distribute the faces and coats across the whole sightline
+// from the door. Entries give the face and clothing model, the colour,
+// the dish and optionally which hand rests on the lap.
+const parties=[
+ [,[106,0x3b414d,3],[48,0xe8d7c0,4,1],[107,0x456983,2]],
+ [],
+ [[113,0x804433,1],[23,0x693651,3],,[105,0x23282d,2]],
+ [,,[32,0x582043,0],[110,0x383e4b,3]],
+ [,[111,0x5d5654,2],[103,0x9c533e,3],[51,0x262231,4,-1]],
+ [,,[108,0xd3a883,1]],
+ [[112,0x7e8473,1],,[51,0x2c414a,0,-1],[109,0x2e4656,2]],
+ [],
+ [,[25,0x395761,0],[33,0x923c36,4,1],[26,0xa28c75,3]],
+ [,,[20,0x2e3e54,2,-1]],
+ [[50,0x69849f,2],,[28,0x594e4a,1,-1],[24,0x3e5554,3]],
+ [,[34,0x27262b,0,1]],
+ [,[29,0x797b71,1,-1],[20,0x702e46,0],[48,0xe1d9c9,4]],
+ [,,[23,0x31504d,3,1],[27,0xb8723a,0]],
+ [,[21,0x365066,3],,[32,0x4b3831,2,-1]],
+ [[26,0x734134,0]],
+ [[20,0x843e3a,4,-1],[34,0xccaa79,1],,[50,0xbec1bf,2]],
+ [,[24,0x2c3235,3,1]]
+]
+const place=(j,s,d)=>parties[j][(d>0?2:0)+(s>0?1:0)]
+const plates=[burger,frenchToast,avocado,beets,toscana]
+const courses=[
+ null,
+ {name:'berries',reach:.427,side:.022,height:.047,blade:.043,offset:.033},
+ {name:'avocado',reach:.425,side:.045,height:.059,blade:.051,offset:.044},
+ {name:'beets',reach:.421,side:.016,height:.039,blade:.035,offset:.034}
+]
+const counterLooks=[
+ [49,0x425e79],,[33,0xd1b17a],[32,0x293e47],,[25,0x365547],,
+ [28,0x89492b],[51,0x5e394a],,[48,0x4e6a81]
+]
 export function unionGuests(sit,bartend){
  tables(null,null,(p,j,s,d,lift)=>{
   if(unoccupied(j,s,d))return
-  sit(p.sub(0,0,0,lift),seatedWardrobe[(j*7+3*s+d+19)%16],!lift&&(j+s+2*d+9)%3!==1)
+  const [k,cloth,order,lap=0]=place(j,s,d)
+  sit(p.sub(0,0,0,lift),k,k>=102,null,cloth,lap,k>=102?{...courses[order],top:.787}:null)
  })
  const bar=counter(null)
  for(let j of [0,2,3,5,7,8,10]){
   const side=j===2||j===7?-1:j===3||j===8?1:0
   const a=side?side*.149:(j%3-.5)*.069
-  sit(bar.sub(stools[j],barDepth(j),pi+a,tall),seatedWardrobe[(j*3+3)%16],false,j)
+  const [k,cloth]=counterLooks[j]
+  sit(bar.sub(stools[j],barDepth(j),pi+a,tall),k,false,j,cloth)
  }
  const f=frame(null,F)
  // Stand over the clear section of the rail, the left edge of the
@@ -466,13 +504,12 @@ function meal(tbase,j,l,lift){
     linenRoll(p,l,!lift&&(s<0||j%3===1))
     continue
    }
-   const hasCutlery=!lift&&(j+s+2*d+9)%3!==1
-   // At the broad high-tops and window seats, vary the angle of
-   // dishes and leave room for hands on either side of the setting.
-   if(l===2&&d!==Math.sign(tbase.x-X)&&(j%2||s===-1)){
-    cover(p,hasCutlery||j%4===3?frenchToast:burger,.172*s*d)
-   }else brunch(p,j+s+2*d+17,l)
-   if(!hasCutlery){
+   const [k,,order]=place(j,s,d)
+   // Keep the knife hand and fork aligned with the target at this
+   // place. Other diners turn their plates a little between courses.
+   if(l===2)cover(p,plates[order],k>=102?.031*d:.227*s*d)
+   else brunch(p,j+s+2*d+17,l)
+   if(k<102){
     atTable(p.sub(.146,.026,.026),f=>cutlery(f,true,false,l>1?1:0),.000827)
     atTable(p.sub(-.149,.019,-.017),f=>cutlery(f,false,false,l>1?1:0),.000827)
    }

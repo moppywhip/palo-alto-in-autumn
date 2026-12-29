@@ -104,7 +104,7 @@ export function wildLayout(b,top,seat){
 const bites=[
  {name:'kale',height:.064,reach:.443,side:.018,blade:.058,offset:.024},
  {name:'masala',height:.058,reach:.432,side:.051,blade:.049,offset:.048},
- {name:'burger',height:.036,reach:.438,side:.061,blade:.025,offset:.136},
+ {name:'burger',height:.036,reach:.438,side:.061,blade:.028,offset:.136,knife:.408},
  {name:'pizza',height:.043,reach:.443,side:.02,blade:.029,offset:.024}
 ]
 export function courseFor(t,s){
@@ -115,7 +115,15 @@ export function courseFor(t,s){
 }
 export function diningSupport(t,s){
  const course=courseFor(t,s)
- if(course<0)return
+ if(course<0){
+  if(!(s.k<0))return
+  // Leave the hand beside the next place in the lap, especially on
+  // the double benches where companions sit shoulder to shoulder.
+  const next=!t.round&&t.seats.find(n=>n.v===s.v&&n.k>0)
+  const lap=next?Math.sign(s.v*(next.u-s.u)):s.k%2?1:-1
+  const edge=t.round?Math.hypot(s.u,s.v)-t.d/2:Math.abs(s.v)-t.d/2
+  return {raise:0,foot:0,lap,edge,tabletop:t.y}
+ }
  const bite=bites[course]
  return {raise:0,foot:0,course:{...bite,top:t.y}}
 }
@@ -143,7 +151,7 @@ export function wildGuests(at){
  wildLayout(null,null,(seat,s,table)=>{
   const {k}=s
   if(!k||typeof k!=='number')return
-  if(table)at(seat,0,0,pi/2,k<0?0:15,Math.abs(k),.984,diningSupport(table,s))
+  if(table)at(seat,0,0,pi/2,k<0?0:15,Math.abs(k),1,diningSupport(table,s))
   else{
    // Hold the root on the floor. Resolve hands against the countertop
    // and soles against the seat's own stretcher or the brass rail.
