@@ -193,7 +193,7 @@ function bend(b,k,l){
 }
 function roof(b,k,l){
  const q=dd(b)
- slab(q,ddOutline,11.912,.326,0xbba98d,M.ROOF,cream,cream)
+ slab(q,ddOutline,11.912,.326,0xbba98d,M.EGGSHELL,cream,cream)
  if(!l)return
  // Set-back cedar screens stop below the court canopy.
  const pts=[[-43.337,83.338],[-7.958,84.174],[-5.717,105.544],[-8.153,110.374],[-10.968,111.293],[-43.116,111.45]]

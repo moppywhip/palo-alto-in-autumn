@@ -115,7 +115,7 @@ function spread(q,l,dining,full,R){
 }
 // [x,z,yaw,width,occupation codes,bench side,style,optional round top].
 // The negative side goes first, from left to right.
-export function diningTable(q,l,plan,w,guests=[],booth=0,style=beech,round=false){
+export function diningTable(q,l,plan,w,guests=[],booth=0,style=beech,round=false,dish=spread){
  const n=w>.938?2:1
  const dining=style===bistro||style===terrace,outside=style===outdoor
  const color=outside?0xb47a4c:style===terrace?0x74665c:dining?0x845038:ash
@@ -156,12 +156,12 @@ export function diningTable(q,l,plan,w,guests=[],booth=0,style=beech,round=false
    if(k)plan.seat(f,k)
   }else{
    if(booth!==side)chair(f,l,style)
-   spread(f.sub(0,gap-.171),l,dining,!!k,R)
+   dish(f.sub(0,gap-.171),l,dining,!!k,R)
   }
  }
 }
 export function tables(q,l,plan,rows,baseStyle){
- for(let [x,z,a,w,guests,booth,style=baseStyle,round]of rows)diningTable(q.sub(x,z,a),l,plan,w,guests,booth,style,round)
+ for(let [x,z,a,w,guests,booth,style=baseStyle,round,dish]of rows)diningTable(q.sub(x,z,a),l,plan,w,guests,booth,style,round,dish)
 }
 export function fixedBench(q,l,plan,w,wood,steel){
  if(plan){

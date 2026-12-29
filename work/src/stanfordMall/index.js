@@ -1,3 +1,14 @@
+import {fitCenter} from '../stanfordCenter/index.js'
+import {varley} from './varley.js'
+import {skims} from './skims.js'
+import {aaChange} from './aaChange.js'
+import {denim} from './denim.js'
+import {tommy} from './tommy.js'
+import {tenderGreens} from './greens.js'
+import {aaShell} from './aaShell.js'
+import {aritzia} from './aritzia.js'
+import {pearWalk} from './pearWalk.js'
+import {cedar} from './cedar.js'
 import {ddFloor} from './ddFloor.js'
 import {terrainShop} from './terrainShop.js'
 import {ddHome} from './ddHome.js'
@@ -21,7 +32,6 @@ import {quarry} from './quarry.js'
 import {bistroW} from './bistro.js'
 import {footprintW} from './buildingWPlan.js'
 import {shake} from './shake.js'
-import {fitCenter} from '../stanfordCenter/index.js'
 import {Parcel} from './parcel.js'
 import {trimOldSurvey,inMall} from './trim.js'
 import {local} from './axis.js'
@@ -51,6 +61,16 @@ ddStair(plan)
 ddHome(plan)
 terrainShop(plan)
 ddFloor(plan)
+cedar(plan)
+pearWalk(plan)
+aaShell(plan)
+aaChange(plan)
+aritzia(plan)
+varley(plan)
+skims(plan)
+denim(plan)
+tommy(plan)
+tenderGreens(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())
