@@ -23,7 +23,8 @@ export function envelope(f,s,floor,wall,back,ceiling=0xece6dd,plinth=0xac9b87){
   f.box(x,H+.025,z,w,.05,D,ceiling,M.PLANK,32)
   for(const k of [-1,1]){
    const edge=x+k*w*.5
-   trim(f.sub(edge,z,k*pi*.5),D,wall,true)
+   const glass=k===s.corner&&i===0?s.returnLength:0
+   if(D>glass)trim(f.sub(edge,z-glass*.5,k*pi*.5),D-glass,wall,true)
    if(i===0)continue
    const offset=k<0?bands[i-1][2]-a:b-bands[i-1][3]
    if(Math.abs(offset)>.09)trim(f.sub(edge-k*offset*.5,-u,offset>0?pi:0),Math.abs(offset),wall,true)

@@ -95,7 +95,7 @@ row(9,120.21,[
  [201.2,'COREPOWER|YOGA','yoga',iron,black,honey,'S',3,0,'105'],
  [205.6,'FASHIONPHILE|COMING SOON','forthcoming',black,coal,white,'H',6,0],
  [210.3,'BRIGGS & RILEY','bag',black,coffee,white,'S',3,.22],
- [218.86,'The Stanford Shop','stanford',black,0x91222a,white,'B',0,-.128]
+ [218.86,'The Stanford Shop','stanford',white,0x9e6953,white,'B',0,-.128]
 ])
 // Building 4. Services around a high vaulted pharmacy.
 row(12,171.56,[

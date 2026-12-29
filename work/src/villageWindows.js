@@ -27,6 +27,8 @@ import {units,faces} from './villageDirectory.js'
 import {runs} from './villageRoofs.js'
 import {pharmacyFront} from './villagePharmacy.js'
 import {boxFront} from './villageEnds.js'
+import {stanfordFront} from './villageStanford.js'
+import {stanfordShop} from './villageCorners.js'
 import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
@@ -185,6 +187,7 @@ function shop(b,v,l){
  }
  fascia(f,v,l)
  if(v.text==='GreenRow')rowFront(f,v,l)
+ else if(scene==='stanford')stanfordFront(f,v,l)
  else if(scene==='cookie')cookieFront(f,v,l)
  else if(scene==='poke')pokeFront(f,v,l)
  else if(scene==='cards')sportsFront(f,v,l)
@@ -240,6 +243,15 @@ export function villageWindows(world,insert){
    for(let z of [-1.819,-5.269]){
     const p=v.q.sub(0,z)
     world.light.add(p.x,p.z,4.629,.436)
+   }
+   continue
+  }
+  if(v.scene==='stanford'){
+   const p=v.q.sub(0,-stanfordShop.depth/2)
+   insert(p.x,p.z,shop,v,19)
+   for(let d of [1.494,4.339,7.75,11.155,14.344])for(let s of [-1,1]){
+    const r=v.q.sub(s*2.212,-d)
+    world.light.add(r.x,r.z,3.692,.52)
    }
    continue
   }

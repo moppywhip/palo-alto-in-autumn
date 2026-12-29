@@ -7,7 +7,7 @@ import {glazing,entry,tablet,tracklights,counter} from './display.js'
 import {flowers} from './lotus.js'
 import {bush,tuft,pots} from './garden.js'
 import {sign} from './atlas.js'
-import {dress,rack,pendant,bistro} from './villageGoods.js'
+import {pendant,bistro} from './villageGoods.js'
 import {menu} from './villageMenus.js'
 
 const cream=0xf6f1e8,black=0x262524,iron=0x3c3b39,
@@ -96,30 +96,15 @@ function blendBar(q,l){
   q.ball(x+.027,1.211,z,.032,pear,M.MATTE,.011,.017,6)
  }
 }
-function cardinal(q,l){
- const r=rng(214),v={scene:'stanford',field:red,trim:iron}
- rack(q.sub(-.889,-1.842),v,1.92,r,l)
- dress(q.sub(-1.31,-.883,.167),v,r,l)
- dress(q.sub(-.65,-.741,-.254),v,r,l)
- counter(q.sub(.818,-.804),1.459,.697,.739,0x64372e,0xb58e71,M.PLANK,.017)
- // A stack of sweaters and two rows of curved-bill caps.
- for(let i=0;i<6;i++){
-  let x=.37+i%3*.447,z=-1.022+Math.floor(i/3)*.437,c=r.pick([cream,red,red,black])
-  for(let j=0;j<3;j++)q.box(x,.754+j*.068,z,.358,.066,.341,[red,0xa6a4a1,cream][j],M.FABRIC)
-  q.ball(x,.945,z,.117,c,M.FABRIC,.119,.126,9)
-  q.ball(x,.96,z+.116,.131,c,M.FABRIC,.012,.088,9)
-  if(l===2)sign(q,x,1.002,z+.121,.061,.064,'S',c===red?cream:red,'Fraunces',810)
- }
-}
 // A corner of the front room, a pier and the deeper display along the side.
 // The face toward Jamba runs the other way, so its corner is at the right.
 export function shopReturn(f,id,w,l){
- const q=f.sub(-w*.5,0,0,arcadeGrade),isBox=id===101,shop=id===301
- const trim=isBox?cream:shop?iron:0x9f6036,r=rng(id)
+ const q=f.sub(-w*.5,0,0,arcadeGrade),isBox=id===101
+ const trim=isBox?cream:0x9f6036,r=rng(id)
  q.box(w*.5,2.675,-.032,w,.548,.229,trim,M.PLANK,31)
  q.box(w*.5,2.432,.057,w+.017,.097,.156,tint(trim,1.109),M.PLANK)
  q.box(w*.5,-.071,-1.33,w,.123,2.865,stone,M.CONCRETE,31)
- const a=isBox||shop?4.004:.872,b=isBox?9.878:shop?8.543:5.486
+ const a=isBox?4.004:.872,b=isBox?9.878:5.486
  const x=(a+b)*.5,d=b-a
  const corner=3.343
  if(id===309){
@@ -135,7 +120,7 @@ export function shopReturn(f,id,w,l){
  q.box(x,2.644,-1.428,d,.165,2.844,cream,M.STUCCO)
  q.flat(x,.014,-1.424,d,2.938,0xbda185,M.TRAVERTINE)
  for(let u of [a,b])q.box(u,1.28,-1.343,.141,2.672,2.931,trim,M.PLANK)
- q.front(x,1.331,-2.799,d-.137,2.513,0xf3dec7,isBox?57:shop?55:54,[.035,.044,.913,.981])
+ q.front(x,1.331,-2.799,d-.137,2.513,0xf3dec7,isBox?57:54,[.035,.044,.913,.981])
  if(isBox){
   bay(q,a+.071,b-1.294,trim,l,3,.541)
   q.box(b-.652,1.212,-.112,1.274,2.417,.257,trim,M.PLANK,12)
@@ -145,7 +130,7 @@ export function shopReturn(f,id,w,l){
  if(!l)return
  const m=q.sub(x,0)
  tracklights(m,0,-1.259,2.469,d-.421,5,l,iron)
- for(let t of [-1,1])pendant(m,t*d*.27,-.917,2.031,.144,isBox?iron:shop?red:orange,l)
+ for(let t of [-1,1])pendant(m,t*d*.27,-.917,2.031,.144,isBox?iron:orange,l)
  if(isBox){
   q.pole(3.687,.009,.011,2.422,.034,0xbbb3a5,M.METAL)
   logo(q,.773,1.462,.054,.76,cream)
@@ -159,12 +144,6 @@ export function shopReturn(f,id,w,l){
   const v={scene:'box',text:'ASIAN BOX'}
   q.box(10.917,1.492,.099,1.572,.547,.085,iron,M.METAL)
   q.front(10.917,1.492,.145,1.532,.457,0xffffff,M.SIGN,menu(v,1))
- }else if(shop){
-  cardinal(m,l)
-  q.front(2.15,1.452,.036,1.27,.303,red,M.MATTE)
-  sign(q,2.15,1.454,.042,1.212,.218,'STANFORD',cream,'Fraunces',725,6)
-  q.box(3.699,1.504,.029,.366,.298,.036,red,M.METAL)
-  sign(q,3.699,1.507,.051,.296,.224,'109',cream,'Fraunces',550)
  }else{
   blendBar(m.sub(0,-1.831),l)
   // Stepped outline of the juice swirl and the burnt-orange side bench.

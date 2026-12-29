@@ -1,4 +1,5 @@
 // Street-facing displays. Dimensions are relative to the interior floor.
+import {stanfordStock} from './villageStanford.js'
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {printView} from './peninsulaPrints.js'
 import {sportsStock} from './villageCards.js'
@@ -20,7 +21,6 @@ import {frameStock} from './villageFrames.js'
 import {pokeStock} from './villagePoke.js'
 import {cookieStock} from './villageCookie.js'
 import {rowStock} from './greenRow.js'
-import {sign} from './atlas.js'
 import {tracklights,counter,tablet,displayCase,glass} from './display.js'
 import {pharmacyGoods} from './villagePharmacy.js'
 import {menu} from './villageMenus.js'
@@ -30,7 +30,7 @@ import {pots} from './garden.js'
 const paper=0xf3eee4,copper=0xbc8750,chalk=0xfff4d8,bronze=0x584a3d,silver=0xa7a399,walnut=0x6e4c33,
  iron=0x34312e,brass=0xcb9e4e,sage=0x658c77,crimson=0xbe3628,butter=0xdca366,navy=0x223441
 const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0xe3d4c0,0xa95949,0xc58d7b]
-export const clothing=['stripe','silk','coat','knit','swim','gym','stanford','tennis']
+export const clothing=['stripe','silk','coat','knit','swim','gym','tennis']
 const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','penny','swiss','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
 export function pendant(q,x,z,h,r,c,l){
@@ -56,7 +56,7 @@ function garment(q,x,z,y,c,long,l,athletic=false){
  }
 }
 export function rack(q,v,w,r,l){
- const dark=v.scene==='gym',colors=v.scene==='stanford'?[crimson,paper,0x9b241a,0x454341]:dark?[0x383b44,0x726878,0x302e36]:swatches
+ const dark=v.scene==='gym',colors=dark?[0x383b44,0x726878,0x302e36]:swatches
  let color=v.scene==='knit'||v.scene==='silk'?brass:iron
  const s=min(w,.728)
  for(let j of [-1,1]){
@@ -71,7 +71,7 @@ export function rack(q,v,w,r,l){
  }
 }
 export function dress(q,v,r,l){
- let color=r.pick(swatches),c=v.scene==='stanford'?0x9e1927:v.scene==='gym'?0x373a45:color
+ let color=r.pick(swatches),c=v.scene==='gym'?0x373a45:color
  q.pole(0,0,.008,.041,.24,0x907451,M.METAL,.251,11)
  q.pole(0,0,.041,1.151,.018,brass,M.METAL,.021,5)
  q.pole(0,0,.743,.469,.197,c,M.FABRIC,.136,10)
@@ -79,7 +79,6 @@ export function dress(q,v,r,l){
  q.ball(0,1.521,0,.23,c,M.FABRIC,.086,.154,8)
  q.pole(0,0,1.558,.15,.072,0xccad8d,M.PLANK,.069,8)
  for(let s of [-1,1])q.beam([s*.168,1.511,0],[s*.274,1.252,.022],.164,.211,c,M.FABRIC)
- if(v.scene==='stanford')sign(q,0,1.444,.21,.194,.087,'STANFORD',paper,'Narrow',750,1)
  if(v.scene==='stripe')for(let j=0;j<5;j++)q.pole(0,0,1.229+j*.049,.021,.146+j*.012,paper,M.FABRIC,.152+j*.012,10)
  if(v.scene==='silk')q.pole(0,0,.318,.793,.317,c,M.FABRIC,.17,11)
  if(l===2){
@@ -228,7 +227,7 @@ function displayRoom(f,v,wall,floor,back){
  const side=(a,b)=>f.b.quad(a,b,lift(b),lift(a),wall,M.STUCCO)
  side(d,c)
  if(!shareLeft&&v.scene!=='juice')side(a,d)
- if(!shareRight&&v.scene!=='box'&&v.scene!=='stanford')side(c,b)
+ if(!shareRight&&v.scene!=='box')side(c,b)
 }
 export function arrangeGoods(f,v,l){
  const {w,scene:s}=v,r=rng(v.run*241+v.at),seed=round(v.at*13)+v.run*27
@@ -238,6 +237,7 @@ export function arrangeGoods(f,v,l){
  // finished floor above it and sit the stock on the same surface.
  f=f.sub(0,0,0,.012)
  if(v.text==='GreenRow')return rowStock(f,l)
+ if(s==='stanford')return stanfordStock(f,l)
  if(s==='cookie')return cookieStock(f,l)
  if(s==='poke')return pokeStock(f,l)
  if(s==='cards')return sportsStock(f,l)

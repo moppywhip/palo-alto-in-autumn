@@ -7,6 +7,12 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
 export const townspeople={
+ 'The Stanford Shop':[
+  [3.393,-4.386,3.113,2,44,1.013,0x941d28,true],
+  [-2.858,-6.202,3.267,0,30,1.017,0xc6b39d],
+  [1.794,-6.134,-.109,4,26,1.003,0x273845],
+  [.851,-13.898,-1.48,1,21,.994,0x805155]
+ ],
  BOICHIK:[
   [-1.954,-4.947,1.682,2,44,.984,0x2b354d,true],
   [.279,-4.883,-1.076,0,45,1.017,0x272e46,true],

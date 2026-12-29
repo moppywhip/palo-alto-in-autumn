@@ -293,7 +293,8 @@ function mainRoof(b,k,l){
    f.front(mid,H-.259,-.145,end-start,.518,0x755b42,M.PLANK)
    f.box(mid,.196,-1.9,end-start,.127,4.055,tan,M.PLANK)
   }else if(k===1&&i===11)designWall(f,e.w,l)
-  else if(k===1&&i===1||k===3&&(i===1||i===9))shopReturn(f,100*k+i,e.w,l)
+  else if(k===3&&i===1)continue // Wrapped glass belongs to the Stanford Shop
+  else if(k===1&&i===1||k===3&&i===9)shopReturn(f,100*k+i,e.w,l)
   else serviceWall(f,k,i,e.w,H,l)
  }
  if(k===1){
