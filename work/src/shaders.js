@@ -123,7 +123,7 @@ in vec2 coord;
 in vec4 dye;
 flat in int mat;
 uniform sampler2DArray tex;
-uniform sampler2D printTex,interiorTx,bounceTx;
+uniform sampler2D printTex,bounceTx;
 uniform vec2 bounceCenter;
 uniform sampler2DShadow shadowA,shadowB;
 uniform mat4 toA,toB;
@@ -165,19 +165,6 @@ vec3 glazing(vec3 base,vec3 N,vec3 V,float sun,float shade,float dist){
  if(mat==16)return mix(base,env,.30+.45*F)+vec3(.74,.57,.33)*spec;
  float Vx=dot(V,vec3(N.z,0,-N.x))/max(.24,facing);
  vec2 st=coord-vec2(Vx,V.y/max(facing,.24))*.145;
- if(mat>=50){
-   vec2 tile=vec2(float((mat-50)%2),float(3-(mat-50)/2));
-   vec2 behindUV=(coord-.5)*.797+.5;
-   behindUV-=vec2(Vx,V.y/max(facing,.3))*.118;
-   float clipD=max(abs(behindUV.x-.5),abs(behindUV.y-.5));
-   vec2 uv=(tile+clamp(behindUV,.015,.985))*vec2(.5,.25);
-   vec3 interior=texture(interiorTx,uv).rgb;
-   interior*=.81+warmWindows*.44;
-   interior*=1.-.43*smoothstep(.46,.66,clipD);
-   float refl=.221+.489*F+.12*smoothstep(.35,1.,coord.y);
-   env*=1.-evening*.34;
-   return mix(interior*base,env,refl)+spec*vec3(.45,.29,.134)+vec3(.012,.023,.028);
- }
  float room=hash12(floor(wp.xz*.17)+floor(wp.y*.25));
  float lit=smoothstep(.52,.61,room);
  float stripe=smoothstep(.12,.43,fract(14.*st.y));
@@ -266,7 +253,7 @@ void main(){
   direct=sunLight*(q+rim)*(shadow*.85+.15);
   light=mix(shade*ao*ao+direct*ao,light,soil*.77);
   color*=1.+.074*trans;
- }else if(mat==16||mat==19||mat==23||mat==24||mat==41||mat>=50){
+ }else if(mat==16||mat==19||mat==23||mat==41){
   vec3 rgb=glazing(color,N,V,max(0.,sunDot),shadow,d);
   fragColor=vec4(landscape(rgb*ao,-V,d),1.);
   return;

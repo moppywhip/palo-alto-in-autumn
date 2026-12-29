@@ -52,8 +52,7 @@ The following textures are dedicated to the public domain under
 * [ambientCG](https://ambientcg.com/) leaf scans from [LeafSet007](https://ambientcg.com/view?id=LeafSet007), [LeafSet010](https://ambientcg.com/view?id=LeafSet010), [LeafSet015](https://ambientcg.com/view?id=LeafSet015), [LeafSet016](https://ambientcg.com/view?id=LeafSet016), [LeafSet021](https://ambientcg.com/view?id=LeafSet021), [LeafSet023](https://ambientcg.com/view?id=LeafSet023), [LeafSet027](https://ambientcg.com/view?id=LeafSet027), [LeafSet028](https://ambientcg.com/view?id=LeafSet028).
 
 The remaining botanical maps, ground patterns, architectural details, signs
-and models use geometry and painting code in the source. The interior
-illustrations in `shops.webp` were made with ImageGen. The outdoor ambience
+and models use geometry and painting code in the source. The outdoor ambience
 in `trees.mp3`, the dining room loop in `restaurant.aif` and the [trailer’s original score](https://moppywhip.github.io/palo-alto-in-autumn/) were made with Sound. The trailer mixes the score with that outdoor recording and the footsteps, railway and bicycle sounds produced by `mac/Audio.hh`. Business names and marks identify the
 places depicted. This project has no affiliation with those businesses,
 the City, Stanford, the school or the school district.

@@ -40,9 +40,7 @@ export async function loadAssets(source){
  texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter
  texture.anisotropy=4
  hang('Orchids',await img(__ORCHIDS__))
- const interior=new T.Texture(await img(__STORES__))
- interior.anisotropy=4;interior.needsUpdate=true
- return {diffuse,texture,interior}
+ return {diffuse,texture}
 }
 let host=null
 export function setPrinter(fn){host=fn}

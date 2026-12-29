@@ -20,7 +20,7 @@ def stage(rebake):
   run('node','mac/print.mjs')
  if rebake or not (ready/'vista.mesh').exists():run('node','mac/vista.mjs')
  if rebake or not (ready/'paper.png').exists():run('node','mac/media.mjs')
- for file in [Path(s) for s in ['geo/world.json','assets/shops.webp','assets/peninsula.dem','assets/trees.mp3','assets/restaurant.aif','mac/Uniform.inc','mac/autumn.metal']]+[Path(f'assets/rustle/leaf{i}.aif') for i in range(8)]+list(Path('assets').glob('m??.webp'))+[Path(f'assets/cars/{k:02d}.car') for k in range(12)]+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
+ for file in [Path(s) for s in ['geo/world.json','assets/peninsula.dem','assets/trees.mp3','assets/restaurant.aif','mac/Uniform.inc','mac/autumn.metal']]+[Path(f'assets/rustle/leaf{i}.aif') for i in range(8)]+list(Path('assets').glob('m??.webp'))+[Path(f'assets/cars/{k:02d}.car') for k in range(12)]+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
   if file.suffix=='.metal':
    # Metal is built by the driver on first launch. Inline the companion
    # module as there is no filesystem include search path at that point.

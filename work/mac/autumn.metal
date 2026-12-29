@@ -89,7 +89,7 @@ float noise(float2 p){
 inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
-inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
+inline bool window(int m){return m==23||m==41;}
 inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
@@ -517,17 +517,9 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
-float3 interior(int m,float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth,texture2d<half> stores){
+float3 curtainedWindow(float2 st,float3 p,float3 n,float3 eye,float3 base,float warmth){
  float face=max(.24f,abs(dot(eye,n)));
  float2 shift=float2(dot(eye,float3(n.z,0,-n.x)),eye.y)/face;
- if(m>=50&&m<=57){
-  float2 tileID=float2((m-50)%2,3-(m-50)/2);
-  float2 u=(st-.5f)*.803f+.5f-shift*.126f;
-  float edge=max(abs(u.x-.5f),abs(u.y-.5f));
-  float2 addr=imageUV((tileID+clamp(u,.014f,.986f))*float2(.5,.25));
-  float3 room=float3(stores.sample(card,addr).rgb)*base;
-  return room*(.89f+warmth*.36f)*(1-.42f*smoothstep(.467f,.66f,edge));
- }
  float2 q=st-shift*.16f;
  float seed=hash(floor(p.xz*.15f)+floor(p.y*.245f));
  float stripe=smoothstep(.22f,.48f,fract(17*q.y));
@@ -560,7 +552,7 @@ inline float3 eyeColor(float2 p,float3 pigment,constant Frame& f){
  return mix(color,float3(1.f,.99f,.962f),reflection/(1+aa*aa*.789f));
 }
 
-fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],texture2d<half> stores [[texture(2)]],
+fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
  // A high camera on a downhill slope can enter the low branches of a
@@ -1332,7 +1324,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.903f+grain+.047f*noise(wood*float2(239,7));
  }else if(window(m)){
   float3 eye=normalize(f.eyeTime.xyz-p);
-  base=interior(m,i.uv,p,n,eye,base,f.mood.z,stores);
+  base=curtainedWindow(i.uv,p,n,eye,base,f.mood.z);
  }else if(m==46){
   float2 st=p.xz;
   float aggregate=float(maps.sample(tile,st*.35f,2).r);
@@ -2196,11 +2188,6 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==48){
   float3 mixColor=rgb*.937f+base*(.108f+.016f*f.mood.z);
   return mix(mixColor,reflection,.154f+.635f*fresnel)+sun*.728f;
- }
- if(m>=50&&m<=57){
-  room*=1.164f+.545f*f.mood.z;
-  float fraction=.157f+.415f*fresnel;
-  return mix(room,reflection*float3(.906,.992,1.024),fraction)*ao+sun*.421f+float3(.001,.004,.006);
  }
  if(m==41)room*=1.141f+f.mood.z*.785f;
  return mix(room,reflection*float3(.761,.876,.91),.277f+.53f*fresnel)*ao+sun*.571f;

@@ -102,7 +102,7 @@ static void dispatch(Coder e,Compute shader,int w,int h){
 #include "Lighting.hh"
 struct Art{
  GPU dev;NSString* base;
- Texture maps,signs,rooms,ambient,volume,scans,reflectance;
+ Texture maps,signs,ambient,volume,scans,reflectance;
  static CGImageRef load(NSString* path){
   auto url=[NSURL fileURLWithPath:path];
   auto src=CGImageSourceCreateWithURL((__bridge CFURLRef)url,nullptr);
@@ -163,7 +163,6 @@ struct Art{
     else this->upload(load(src),this->scans,2*(j/3)+j%3);
    }
    else if(i==51)this->volume=skyAndLamps(this->dev,this->base);
-   else if(i==48)this->rooms=this->one(@"shops.webp");
    else if(i==50)this->ambient=this->one(@"ambient.png");
    else if(i<=38||i==44||i==47){
     auto src=path(this->base,[NSString stringWithFormat:@"m%02zu.webp",i]);
@@ -171,7 +170,7 @@ struct Art{
    }
   }});
   auto command=[q commandBuffer];auto blit=[command blitCommandEncoder];
-  for(auto tx:{maps,signs,rooms,scans,reflectance})[blit generateMipmapsForTexture:tx];
+  for(auto tx:{maps,signs,scans,reflectance})[blit generateMipmapsForTexture:tx];
   [blit endEncoding];[command commit];
  }
 };

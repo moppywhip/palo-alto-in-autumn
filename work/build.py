@@ -21,7 +21,7 @@ if not binary:raise SystemExit('Install esbuild with npm install --no-save esbui
 args=[binary,'src/play.js','--bundle','--target=es2021','--outfile=test/core.js','--legal-comments=none','--log-level=warning','--define:__DEV__='+('false' if release else 'true')]
 if release:args+=['--minify']
 subprocess.run(args,check=True)
-js=text('test/core.js').replace('__MAP__',json.dumps(compressed('geo/world.json'))).replace('__TILES__',json.dumps(tex,separators=(',',':'))).replace('__ORCHIDS__',json.dumps(b64('assets/orchids.webp'))).replace('__STORES__',json.dumps(b64('assets/shops.webp'))).replace('__AMBIENCE__',json.dumps(b64('assets/trees.mp3'))).replace('</script','<\\/script')
+js=text('test/core.js').replace('__MAP__',json.dumps(compressed('geo/world.json'))).replace('__TILES__',json.dumps(tex,separators=(',',':'))).replace('__ORCHIDS__',json.dumps(b64('assets/orchids.webp'))).replace('__AMBIENCE__',json.dumps(b64('assets/trees.mp3'))).replace('</script','<\\/script')
 html=html.replace('/*FONTS*/',fonts).replace('/*JS*/',js).replace('/*UI_CSS*/',embed('src/ui.css')).replace('<!--UI-->',embed('src/ui.html'))
 html+='\n<!--\n'+licenses.replace('--','—')+'\n-->\n'
 dest=Path('../outputs/Palo Alto in Autumn.html' if release else 'test/dev.html')

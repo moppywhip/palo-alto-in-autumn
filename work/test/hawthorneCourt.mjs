@@ -86,7 +86,7 @@ for(const [id,render] of [[59463,trolleyBarn],[59464,almaClinic],[59465,hawthorn
   const p=b.v.subarray(0,5*b.vi)
   assert(b.vi>96&&b.ii>189&&p.every(Number.isFinite),'geometry '+[id,l])
   let glazing=0
-  for(let j=0;j<b.vi;j++)if([M.GLASS,M.WINDOW,M.BLINDS,M.SHOP].includes(b.n[j*4+3]))glazing++
+  for(let j=0;j<b.vi;j++)if([M.GLASS,M.WINDOW,M.BLINDS].includes(b.n[j*4+3]))glazing++
   assert(glazing>3,'missing glazing '+[id,l])
   triangles+=b.ii/3
  }

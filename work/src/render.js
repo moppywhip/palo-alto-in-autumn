@@ -36,7 +36,7 @@ export class View{
   this.custom={wind:1}
   this.uniform={}
   for(const [key,value] of Object.entries({
-   sunDir:this.sun,bounceTx:null,bounceCenter:v2(),clockT:0,breeze:1,tex:null,printTex:null,interiorTx:null,shadowPass:false,texel:v2(),
+   sunDir:this.sun,bounceTx:null,bounceCenter:v2(),clockT:0,breeze:1,tex:null,printTex:null,shadowPass:false,texel:v2(),
    horizon:v3(),zenith:v3(),skyLight:v3(),sunLight:v3(),fogShade:v3(),goldHour:.5,evening:0,warmWindows:.3,
    toA:mat(),toB:mat(),shadowA:null,shadowB:null,rayView:mat(),glowTx:null,
    sceneTx:null,depthTx:null,clipAB:v2(),sunScreen:v2(),lens:v2(),pixel:v2(),contrast:1.113,softness:.12,glare:0,ssao:1,
@@ -56,8 +56,8 @@ export class View{
   this.setMode(1); this.setQuality(this.quality)
  }
  async init(tiles){
-  let {texture,diffuse,interior}=await loadAssets(tiles)
-  this.uniform.tex.value=diffuse;this.uniform.printTex.value=texture;this.uniform.interiorTx.value=interior
+  let {texture,diffuse}=await loadAssets(tiles)
+  this.uniform.tex.value=diffuse;this.uniform.printTex.value=texture
  }
  setMode(index){
   this.mode=index;const s=sunModes[index],U=this.uniform

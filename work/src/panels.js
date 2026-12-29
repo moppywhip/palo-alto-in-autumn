@@ -25,7 +25,7 @@ function overlaps(a,b,x,X){
 }
 function finish(m){
  if(m===21||m===22||m===45||m===73||m===74||m===81)return 2
- if(m===16||m===23||m===24||m===41||m>=50&&m<=57)return 1
+ if(m===16||m===23||m===41)return 1
  return 0
 }
 export function separatePanels(b){

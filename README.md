@@ -198,4 +198,4 @@ The WebGL prototype shares the town model but has its own controls and rendering
 
 The game database is shared under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Streets and paths include © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The model also draws on [City of Palo Alto Open GIS](https://opengis.cityofpaloalto.org/OpenGisData/) and [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) lidar from 2020.
 
-See [credits](work/CREDITS.md) for material and sound sources, [vendor](work/vendor/) for third-party licenses, and [interior artwork notes](work/assets/interior-art.txt) for the shop atlas.
+See [credits](work/CREDITS.md) for material and sound sources and [vendor](work/vendor/) for third-party licenses.

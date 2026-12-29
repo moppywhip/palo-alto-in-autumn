@@ -86,7 +86,7 @@ fragment GPixel citySilhouette(Skyline i [[stage_in]],constant Frame& f [[buffer
  if(!crown&&dot(n,i.delta)>0.f)n=-n;
  float3 c=float3(i.color.rgb);
  int m=i.surface&255;
- if(m==16||m==23||m==24||m==78||m==41||m==40)c=float3(.327,.396,.453);
+ if(m==16||m==23||m==78||m==41||m==40)c=float3(.327,.396,.453);
  if(crown){
   float4 tex=float4(crowns.sample(botanic,i.uv,i.layer));
   if(tex.a<.271f)discard_fragment();

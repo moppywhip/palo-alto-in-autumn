@@ -270,7 +270,7 @@ struct Renderer {
   else if(cast)[e setVertexBytes:&cascade[pass] length:sizeof(float4x4) atIndex:3];
   else{
    [e setFragmentBytes:&f length:sizeof(f) atIndex:1];
-   [e setFragmentTexture:art.signs atIndex:1];[e setFragmentTexture:art.rooms atIndex:2];
+   [e setFragmentTexture:art.signs atIndex:1];
    [e setFragmentTexture:art.scans atIndex:3];[e setFragmentTexture:art.reflectance atIndex:4];
   }
   float4x4 bounds=cast?cascade[pass]:f.clip;
