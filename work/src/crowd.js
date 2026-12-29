@@ -906,7 +906,7 @@ export class Crowd{
       follow?.active&&!follow.w.bike&&!follow.w.seat&&
       ((run>.44&&follow.speed<3.147)||time-a.greeted?.time<1.197))
     notice=passingGlance(follow,a,time,x,y,z,yaw)
-   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice)
+   pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)

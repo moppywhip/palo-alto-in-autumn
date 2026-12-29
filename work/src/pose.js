@@ -1,5 +1,6 @@
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
+import {sipAt,cupWrist,lips,hasCup} from './takeaway.js'
 import {trimming} from './barberRig.js'
 import {barShift} from './barWork.js'
 import {leftReach,forkGrip,handAngle,leftRoll} from './silverware.js'
@@ -167,7 +168,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warm
  }
 }
 export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
-export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null){
+export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null,model=0){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -360,6 +361,14 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   hturn=.026*sin(.93*time+phase)
  }
  if(support)hy+=support.raise
+ const sip=hasCup(model)?sipAt(time,phase,action===coffee):null
+ if(sip){
+  const {near,tip,glance,swallow}=sip
+  nod=mix(nod,-.044+.138*tip,near)-.157*glance-.045*swallow
+  hturn=mix(hturn,.074,near)
+  tilt-=.039*near+.024*glance
+  yaw+=.018*near
+ }
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
  let neck=point(out,start,...head)
  put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
@@ -610,28 +619,34 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lift=0
    wristX=.237;wristY=.721;wristZ=d*.195;hand=1.349
   }
+  const cup=sip&&d>0?cupWrist(sip,point(out,start+12,...lips(model)),sin(.771*time+phase),sit):null
+  if(cup){
+   wristX=cup.x;wristY=cup.y;wristZ=cup.z
+   hand=cup.hand
+   pronation=.312*sip.near
+  }
   const grip=task&&(d<0?task.left:task.right)
   if(grip){
    wristX=grip.x;wristY=grip.y;wristZ=grip.z;hand=grip.angle
    pronation=grip.twist
   }
-  if(knead||mixing||sit||receipt&&d>0||serving||task){
+  if(knead||mixing||sit||receipt&&d>0||serving||task||cup){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    if(support?.lap==='both'||support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
    if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
-   if(serving&&tray.over>0||task?.over&&d>0){
+   if(serving&&tray.over>0||task?.over&&d>0||cup){
     // The elbow can swivel around the shoulder-to-wrist line without
     // changing either bone length. Project a sideways pole onto its
     // perpendicular plane when reaching over the high bar.
     const dx=wristX-X,dy=wristY-Y,dz=wristZ-Z
     const l2=dx*dx+dy*dy+dz*dz
     const t=(.289**2-.27**2+l2)/(.00000001+2*l2)
-    const a=task?.over||tray.over*1.512,b=-cos(a),c=d*sin(a)
+    const a=cup?.368+.512*sip.near:task?.over||tray.over*1.512,b=-cos(a),c=d*sin(a)
     const proj=(dy*b+dz*c)/max(l2,.00001)
     const u=-dx*proj,v=b-dy*proj,w=c-dz*proj
     const r=Math.sqrt(max(0,.289**2-l2*t*t))/max(.0001,hypot(u,v,w))
-    elbowZ=mix(elbowZ,Z+dz*t+w*r,task?1:smooth(.016,.564,tray.over))
+    elbowZ=mix(elbowZ,Z+dz*t+w*r,task||cup?1:smooth(.016,.564,tray.over))
    }
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
@@ -670,7 +685,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
-  if(grip)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,grip.roll,pronation)
+  if(cup)put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,cup.az)
+  else if(grip)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,grip.roll,pronation)
   else if(rail)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.058,pronation)
   else if(serving||bladeTurn){
    // Pitch toward the rim in the plane of the plate. Apply the angle

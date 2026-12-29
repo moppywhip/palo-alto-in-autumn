@@ -1,3 +1,4 @@
+import {takeaway} from './takeaway.js'
 import {chairLook,chairModels,implements552,cape552,clientA} from './barberRig.js'
 import {linen,shaker,tins,swizzle} from './barWork.js'
 import {garments,handlers,handlerKey} from './canineRig.js'
@@ -391,22 +392,16 @@ export function limbs(b,l,tone,hair,style,trousers,extra,w,i,meal,lead=false,cha
  start=b.vi
  let handles=extra==='phone'||extra==='cup',grip=handles&&d>0
  const hand=(lead&&d>0)||track||grip||hair==='helmet'||meal&&(d>0||meal===2)
- if(l===2&&(!hand||chair===1))restingHand(b,tone,d,z,false,chair===1)
+ if(grip&&extra==='cup')takeaway(b,l,z,tone,style==='puffer')
+ else if(l===2&&(!hand||chair===1))restingHand(b,tone,d,z,false,chair===1)
  else if(l===2){
   loft(b,[[.751,.001,.036,.014,-d*.006,.924],[.768,.001,.039,.021],[.799,.001,.038,.023],[.832,0,.03,.02],[.868,0,.029,.026]],tone,skin,11,z,.79)
   fingers(b,tone,d,z,hand,false)
  }else loft(b,[[hand?.749:.703,.003,.025,.012],[.754,-.001,.042,.017],[.784,.005,.043,.023],[.828,.002,.035,.022],[.862,0,.028,.021]],tone,skin,n,z)
- if(grip){
-  let f=new Frame(b,0,z)
-  if(extra==='phone'){
-   f.box(-.007,.779,-.018,.168,.011,.081,ink,leather)
-   f.box(-.007,.786,-.018,.153,.005,.073,0x688295,leather)
-  }else{
-   // The raised forearm turns this cup upright, parallel to the street.
-   f.pipe([-.062,.754,-.045],[.064,.754,-.045],.034,0xf3eada,leather,.048,12)
-   f.pipe([-.025,.754,-.045],[.022,.754,-.045],.041,0xb08655,knit,.045,12)
-   f.pipe([.057,.754,-.045],[.077,.754,-.045],.051,ink,leather,.047,12)
-  }
+ if(grip&&extra==='phone'){
+  const f=new Frame(b,0,z)
+  f.box(-.007,.779,-.018,.168,.011,.081,ink,leather)
+  f.box(-.007,.786,-.018,.153,.005,.073,0x688295,leather)
  }
  bind(b,start,h+2)
 }
