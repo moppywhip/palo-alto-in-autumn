@@ -2,7 +2,10 @@
 // rendering, navigation and foot placement at all four edges of the mall.
 import {sin,cos,atan2,hypot,min,max,ceil,clamp,M} from '../palette.js'
 import {inside} from '../mesh.js'
-import {site,pos,angle,along,point,toWorld} from '../stanfordMall/axis.js'
+import {northTrail} from '../caminoGreenway.js'
+import {parkPaving,parkGate,parkApron} from '../macArthurParkTrail.js'
+import {inset,rev} from '../macArthurPaving.js'
+import {site,pos,angle,along,point,toWorld,local} from '../stanfordMall/axis.js'
 import {slat} from '../stanfordMall/walk.js'
 import {crossing} from '../stanfordMall/parking.js'
 import {ramps,walk,grass,island,lip,curb,lines,cross} from './paving.js'
@@ -65,10 +68,20 @@ function stripe(plan,p,w,dash,gap,color){
  }
 }
 export function publicGround(plan){
+ // The El Camino Park trail repeatedly enters and leaves the survey
+ // boundary. Lay it once, after trimming the former road reserve.
  for(let p of grass)plan.surface(p,.119,M.GRASS,0x838849,0)
  for(let p of island)plan.surface(p,.127,M.SOIL,clay,0)
  for(let p of walk)plan.surface(p,.147,M.CONCRETE,lime,2,6.048)
  for(let p of ramps)curbRamp(plan,p)
+ const apron=parkApron.map(p=>local(...p)),mouth=along(site(null),apron[3],apron[0])
+ plan.surface(apron,.121,M.ROAD,0x6a6a69,6)
+ plan.incline(mouth.sub(0,-1.284),mouth.len,2.568,.001,.121,0x6a6a69,M.ROAD,6)
+ plan.surface(parkPaving.map(p=>local(...p)),.127,M.ROAD,0x85817c,5).weight=10
+ const footway=parkGate.concat([[-234.819,-414.932]])
+ const gate=[...inset(footway,-.712),...rev(inset(footway,.712))]
+ plan.surface(gate.map(p=>local(...p)),.139,M.CONCRETE,0xc9c2b4,2)
+ northTrail(plan)
  for(let [paths,top,w]of [[curb,.151,.176],[lip,.166,.224]]){
   for(let p of paths){
    plan.rim(p,top,0,edge,M.CONCRETE,false)

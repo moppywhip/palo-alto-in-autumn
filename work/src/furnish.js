@@ -292,6 +292,9 @@ export function furniturePlan(world,insert){
   if(nav.acrossLanding(x,z,max(w,d)*.563))return false
   let skin=nav.skin(x,z),y=nav.height(x,z)
   if(skin===1&&(!allowStreet||name!=='bicycle_parking'))return false
+  // A park driveway or a paved bike path can be level with the sidewalk.
+  // Let the spacing search try the next station off the travelled strip.
+  if(name==='street_lamp'&&(skin===5||skin===6))return false
   if(protectedSite(x,z,max(w,d)*.55)||nav.occupied(x,z,max(w,d)*.531+.187))return false
   for(let dx of [-.5,.5])for(let dz of [-.5,.5]){
    let [u,,v]=q.p(dx*w,0,dz*d)

@@ -16,7 +16,7 @@ function bag(f,u,v,l){
   f.box(u,.214,v+.177*i,.361,.003,.009,0xb5ab93)
  }
 }
-export function diamond(f,l,soft,wire=soft?61.521:91.309){
+export function diamond(f,l,soft,wire=soft?61.521:91.309,third=wire){
  let length=soft?18.288:27.432
  bag(f,length-.215,.215,l)
  bag(f,.215,length-.215,l)
@@ -43,7 +43,7 @@ export function diamond(f,l,soft,wire=soft?61.521:91.309){
   }
  }
  f.flat(wire*.5,.168,0,wire-1.28,.108,chalk)
- f.flat(0,.168,wire*.5,.105,wire-1.28,chalk)
+ f.flat(0,.168,third*.5,.105,third-1.28,chalk)
  for(let a=0;a<=1;a++){
   let t=f.sub(0,0,a*pi/2)
   t.flat(length*.65,.169,(a?1:-1)*.91,length*.7,.077,chalk)
@@ -153,4 +153,3 @@ export function diamondEvents(world,insert){
   insert(...schoolPoint(x,z),(b,r,l)=>grounds(base(b),l,soft),null,89)
  }
 }
-

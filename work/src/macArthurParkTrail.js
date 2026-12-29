@@ -2,6 +2,7 @@
 // island and the path junction at Quarry. This is the pre-extension
 // layout, traced through the ground returns below the overlapping crowns.
 import {Frame} from './mesh.js'
+import {entrancePaint} from './caminoGreenway.js'
 import {M,pi,rng,hypot,mix} from './palette.js'
 import {bush,tuft} from './garden.js'
 import {curve,cut,rev,inset,surf,paint} from './macArthurPaving.js'
@@ -11,14 +12,36 @@ export const parkTrail=[
  ...curve([-316.883,-240.385],[-322.587,-244.116],[-324.891,-248.177],[-324.014,-254.223],12),
  [-322.486,-265.539],[-321.918,-269.362],[-320.556,-278.71],[-319.236,-287.531],
  ...curve([-318.29,-293.303],[-317.13,-298.239],[-314.534,-299.921],[-314.917,-305.088],9),
- // The surveyed bike lane converges with the existing sidewalk as the
- // road bends back past El Camino Park. End on the hard surface.
+ // The trail bends around the third light standard and continues
+ // between the foul pole and the line of utility poles.
  ...curve([-315.32,-309.08],[-315.802,-314.529],[-317.076,-316.114],[-316.604,-320.828],8),
- [-316.081,-326.061]
+ [-316.081,-326.061],[-316.084,-331.415],[-315.991,-339.995],
+ [-315.492,-346.327],[-315.261,-350.952],[-314.922,-356.225],[-314.286,-364.583],
+ [-313.498,-369.822],[-312.509,-376.061],[-311.266,-381.192],[-309.887,-386.36],
+ [-308.611,-391.858],[-308.027,-399.809],[-307.62,-403.216],
+ ...curve([-307.13,-405.136],[-306.279,-407.815],[-303.921,-410.182],[-303.866,-413.55],8),
+ [-304.003,-419.971],[-304.908,-434.976],[-305.263,-442.564],[-305.671,-447.317]
 ]
-const wide=(p,i)=>i===0?1.936:i<6?1.818-.095*i:i<11?1.326:i>38?1.488:1.259
+// A transverse sidewalk leads from the bend to the bleachers and press box.
+export const parkGate=[[-304.097,-413.261],[-298.114,-413.387],[-259.571,-414.265],[-241.009,-414.722],[-235.784,-414.896]]
+export const parkApron=[[-318.01,-434.124],[-293.021,-434.922],[-291.803,-420.716],[-319.182,-420.188]]
+const parkApronBars=17
+function wide([,z],i){
+ if(z< -434)return i===parkTrail.length-1?1.53:2.367
+ if(i===0)return 1.936
+ if(i<6)return 1.818-.095*i
+ if(i<11)return 1.326
+ return i>38?1.488:1.259
+}
 const side=s=>inset(parkTrail,(p,i)=>s*wide(p,i)+(s>0&&i>=24&&i<=32?.464:0)).map(([x,z],i)=>i?[x,z]:[-273.514+1.936*s,-202.063])
 const parkEdges=[side(-1),side(1)]
+// The northern tie-in includes the rounded approach beyond the survey
+// station, so the full width of the trail stays on hardscape.
+for(const edge of parkEdges){
+ const [x,z]=edge.at(-1)
+ edge.push([x-.109,z-1.272])
+}
+export const parkPaving=[...parkEdges[0],...rev(parkEdges[1])]
 const branch=[
  ...curve([-314.531,-198.701],[-315.512,-206.794],[-317.011,-227.705],[-311.923,-231.551],14),
  [-307.039,-234.075]
@@ -45,7 +68,6 @@ export function quarryPaving(data){
  // Keep the bike route in front of the existing bench. Its original
  // point lands half inside the lane once the asphalt has a width.
  for(let t of data.features.bench)if(t[0]===-319.2&&t[1]===-276.5)t[0]=-317.431
- surf(data,5,[...parkEdges[0],...rev(parkEdges[1])])
  surf(data,5,joinWalk(branch,2.182))
  surf(data,5,joinWalk(elCamino,2.734))
  surf(data,2,joinWalk(depotLink,2.061))
@@ -119,11 +141,11 @@ function span(b,j,l){
   }
  }
 }
-function shoulders(b,_,l){
+function shoulders(b,[left,right],l){
  const f=new Frame(b),R=rng(28012)
- paint(b,parkEdges[0],0x927e5f,.098,.129,M.SOIL)
- paint(b,parkEdges[1],0x94845f,.095,.129,M.SOIL)
- if(!l)return
+ paint(b,left,0x927e5f,.098,.129,M.SOIL)
+ paint(b,right,0x94845f,.095,.129,M.SOIL)
+ if(!l||left[0][1]< -300)return
  for(const s of [-1,1]){
   const grass=inset(parkTrail,(p,i)=>s*(wide(p,i)+.503))
   for(let i=1;i<grass.length;i++){
@@ -141,8 +163,33 @@ function shoulders(b,_,l){
   for(let s of [-1,1])q.flat(.771*s,.143,0,.021,1.866,0x9d947d,M.MATTE)
  }
 }
+function trailCrossing(b,_,l){
+ entrancePaint(b,_,l)
+ const R=rng(239721),f=new Frame(b,-304.474,-427.257,-.06)
+ // Short bars point along the driveway. Break in the middle is the
+ // worn strip kept clear by bikes crossing between the two fields.
+ for(const s of [-1,1])for(let i=0;i<parkApronBars;i++)
+  f.flat(.997*s,.138,(i-8)*.816,1.503,.322,l?R.pick([0xdcd8c6,0xe7e2cb,0xd8d4c3]):0xe0dcc8,M.WHITELINE)
+ for(const s of [-1,1]){
+  f.flat(s*1.879,.137,0,.085,13.962,0xe2dfc8,M.WHITELINE)
+  if(s>0)f.flat(0,.139,8.946,.101,1.922,0xeab34b,M.WHITELINE)
+  f.flat(0,.14,s*7.689,2.833,.263,0xe4dfcb,M.WHITELINE)
+ }
+ if(!l)return
+ for(const s of [-1,1]){
+  const q=f.sub(s*(s<0?1.269:.692),s*9.721,s<0?pi:0)
+  q.flat(0,.138,.006,.092,1.79,0xe2dfc8,M.WHITELINE)
+  for(let side of [-1,1]){
+   const wing=q.sub(.165*side,-.578,-side*.502)
+   wing.flat(0,.138,-.033,.104,.716,0xe2dfc8,M.WHITELINE)
+  }
+ }
+}
 export function quarryApproach(world,insert){
- insert(-303.623,-264.257,shoulders,null,72)
+ const first=parkTrail.findIndex(p=>p[1]< -325)
+ insert(-303.623,-264.257,shoulders,parkEdges.map(a=>a.slice(0,first+1)),72)
+ insert(-310.041,-387.13,shoulders,parkEdges.map(a=>a.slice(first)),64)
+ insert(-304.47,-427.25,trailCrossing,null,13)
  for(let [i,m]of masts.entries()){
   const [x,z]=m
   insert(x,z,mast,m,4)

@@ -14,7 +14,8 @@ import {checkCell} from '../src/verify.js'
 import {specs} from '../src/motors.js'
 import {mitchellHouse,mitchellFront,officeMitchell} from '../src/macArthurMitchell.js'
 import {mitchellSurvey,northBays,northCars} from '../src/macArthurMitchellLane.js'
-import {parkTrail} from '../src/macArthurParkTrail.js'
+import {soccerPath} from '../src/caminoGreenway.js'
+import {parkTrail,parkPaving,parkGate} from '../src/macArthurParkTrail.js'
 const {abs,ceil,hypot,atan2,PI,round}=Math
 const read=()=>JSON.parse(readFileSync('geo/world.json'))
 const d=read(),w=new World(d,null),g=w.nav
@@ -54,6 +55,8 @@ function checkOutlines(){
  const sample=read()
  const start=sample.s.length-1
  mitchellSurvey(sample)
+ // The public El Camino edge now owns the complete park trail.
+ sample.s.push([5,parkPaving.flat()])
  let checks=0
  function turn(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
  for(const [,p]of sample.s.slice(start)){
@@ -86,16 +89,20 @@ function walk(line,r=.333){
   }
  }
 }
+// The parks driveway is across the bike trail. Keep both lanes clear
+// of light standards as well as preserving the marked crosswalk itself.
+for(let z of [-431.1,-428.86,-424.214])
+ for(let x=-319.4;x< -300;x+=.126)assert(clear(x,z,.926),'blocked drive at '+[x,z])
 const front=[[-277.49,-108.817],[-277.49,-134.037],[-277.764,-156.266],at(2.283),at(.711)]
-const main=[[-273.272,-130.13],[-273.206,-172.77],[-273.464,-194.45],...parkTrail]
+const main=[[-273.272,-130.13],[-273.206,-172.77],[-273.464,-194.45],...parkTrail,...soccerPath]
 const terminal=[[-251.62,-210.863],[-257.066,-210.962],[-269.52,-212.391],[-274.523,-212.326]]
 const lot=[[-273.62,-179.056],[-284.039,-179.293],[-289.088,-182.315],[-291.55,-186.431],[-304.13,-188.245]]
 const branch=[[-307.008,-234.085],[-311.713,-231.699],[-314.105,-228.438],[-315.051,-220.487],[-315.006,-204.001],[-314.614,-199.151]]
-for(let p of [front,main,terminal,lot,branch])walk(p)
-for(let s of [-1,1])walk(inset(parkTrail,.571*s))
+for(let p of [front,main,terminal,lot,branch,parkGate])walk(p)
+for(let s of [-1,1])walk(inset(parkTrail.concat(soccerPath),.571*s))
 const routes=new Paths(g)
 let guides=0
-for(let [x,z]of [front.at(-1),main[3],parkTrail[16],parkTrail.at(-1),lot.at(-1)]){
+for(let [x,z]of [front.at(-1),main[3],parkTrail[16],parkTrail.at(-1),soccerPath.at(-1),lot.at(-1)]){
  for(let pin of ['paly','whole','creek','theatre']){
   const guide=routes.build({x,z},places.find(p=>p.id===pin))
   assert(guide&&guide.total>118&&guide.total<1928,'guide at '+[pin,x,z])

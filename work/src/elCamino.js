@@ -158,13 +158,26 @@ function pitch(b,unused,l){
   a.pole(0,0,.386,.021,.038,white,M.FABRIC)
  }
 }
+// The yellow outfield rail follows the trail for just over 25 m.
+// Survey stations in the home-plate frame. The return at first base
+// curves around the gate next to the rail-side path.
+const outfield=[
+ [6.57,78.411],[6.19,81.169],[4.694,82.808],[1.251,83.606],
+ [-6.005,84.456],[-13.1,84.736],[-19.54,84.56],[-24.79,83.53],[-30.95,81.33],
+ [-34.22,80.15],[-36.88,78.95],[-40.09,77.22],[-43.2,75.31],[-46.02,73.46],
+ [-49.13,71.4],[-51.54,70.01],[-55.21,66.99],[-58.46,64.11],[-61.51,60.98],
+ [-63.98,57.87],[-66.18,55.17],[-68.19,51.97],[-69.82,49.14],[-71.86,45.89],
+ [-73.02,43.98],[-74.15,41.98],[-74.84,40.12],[-76.58,36.83],[-76.99,36.02],
+ [-78.18,35.11],[-79.2,33.97],[-78.54,31.13],[-77.3,24.92],[-75.83,19.14],
+ [-74.54,13.06],[-73.78,9.99],[-72.74,7],[-70.55,4.12],[-69.63,2.73]
+]
 function softball(b,_,l,g=null){
  const q=base(b),c=0xb88461
  if(!g){
   // The brick dust infield is nearly square with a filleted corner.
   const p=[[3.606,-6.53],[6.34,-3.182],[6.084,28.689],[5.747,29.726],[-26.681,29.771],[-27.924,29.34],[-28.781,28.21],[-29.4,26.41],[-29.442,-4.99],[-28.55,-6.082]]
   b.poly([p.flatMap(([x,z])=>xz(q,x,z))],.147,c,M.GRAVEL)
-  diamond(q.sub(0,0,pi/2),l,true,77.94)
+  diamond(q.sub(0,0,pi/2),l,true,83.606,69.587)
  }
  const fence=(x,z,X,Z,h,cap=false)=>{
   fenceRun(q,g,x,z,X,Z,h,l,false,wire,.122)
@@ -180,15 +193,9 @@ function softball(b,_,l,g=null){
  fence(6.57,-2.23,6.57,5.15,6.586)
  fence(6.57,5.15,6.57,33.78,3.904)
  fence(6.57,36.44,6.57,78.411,2.762)
- let prev=[5.201,78.33]
- for(let i=0;i<=23;i++){
-  let a=(pi*.5+.048)*i/23
-  const pt=[5.201-82.227*sin(a),-4.509+82.839*cos(a)]
-  if(i)fence(...prev,...pt,1.68,true)
-  prev=pt
- }
+ for(let i=1;i<outfield.length;i++)fence(...outfield[i-1],...outfield[i],1.081,i<31)
  for(let s of [0,1]){
-  const r=s===0?q.sub(-3.63,77.97):q.sub(-76.578,0)
+  const r=s===0?q.sub(-.308,83.889):q.sub(-69.587,0)
   if(g)g.post(r,0,0,.084)
   else{
    r.pole(0,0,.108,7.365,.076,0xf6c83f,M.METAL)

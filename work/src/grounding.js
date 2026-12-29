@@ -378,7 +378,7 @@ export class Grounds{
  }
  skin(x,z){
   if(atStanford(x,z))return stanfordSurface(x,z)
-  if(x< -260&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
+  if(x< -234&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
@@ -406,7 +406,7 @@ export class Grounds{
    const grade=globalThis.stanfordGrade(x,z,-1000)
    return grade> -100?grade:.105
   }
-  if(x< -260&&z< -100){const a=mallHeight(x,z);if(a!==null)return a}
+  if(x< -234&&z< -100){const a=mallHeight(x,z);if(a!==null)return a}
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
