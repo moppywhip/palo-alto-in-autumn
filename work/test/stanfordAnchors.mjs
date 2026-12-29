@@ -5,7 +5,7 @@ import {roomAt,rooms} from '../src/rooms.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {pos,local,point} from '../src/stanfordMall/axis.js'
 import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '../src/stanfordCenter/anchors.js'
-import {ralph} from '../src/stanfordCenter/mPlan.js'
+import {firstM,ralph} from '../src/stanfordCenter/mPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
@@ -80,4 +80,18 @@ const ralphWalks={
  coffeeNook:[[22.814,-14.339],[18.983,-14.352],[17.663,-14.31],[17.62,-14.518],[17.639,-15.141],[17.662,-16.521],[17.682,-17.107],[16.911,-17.37],[16.913,-18.577]]
 }
 for(const [key,row]of Object.entries(ralphWalks))routes[key]=row.map(t=>point(ralph.q,...t))
+const arboWalks=[
+ {
+ viaLoro:[[-11.43,4.571],[-5.189,4.568],[-2.064,2.126],[7.894,2.104],[7.894,-1.846],[7.894,-7.661],[7.171,-9.314],[7.466,-14.243],[7.452,-19.769]],
+ viaLoroBack:[[6.412,10.354],[6.411,4.092],[7.894,2.338],[7.894,-2.339],[4.901,-2.452],[1.811,-2.499],[1.842,-8.309],[2.962,-8.969],[6.738,-8.965],[6.758,-11.329]],
+ viaLoroSalon:[[2.215,-10.954],[2.194,-17.685],[2.376,-20.013],[6.093,-20.099],[6.191,-23.054],[9.77,-23.134]]
+},
+ {
+ viaBC:[[6.147,10.376],[6.147,5.029],[6.147,-2.281],[3.008,-2.293],[2.327,-3.644],[2.326,-7.035],[6.178,-7.064],[6.183,-8.97],[6.196,-9.287]],
+ viaBCEast:[[6.147,-2.281],[9.668,-2.282],[10.283,-3.495],[10.413,-7.015],[6.221,-7.065],[6.159,-9.455],[6.426,-15.824],[7.061,-16.624],[7.08,-19.688],[4.427,-20.201],[4.409,-21.619]],
+ viaWindows:[[1.914,-3.383],[10.237,-3.382],[10.48,-6.916],[6.307,-7.07],[6.309,-13.229],[6.448,-15.349],[10.117,-16.552],[10.405,-20.47],[9.892,-22.815]]
+}
+]
+for(let [i,rows]of arboWalks.entries())for(let [key,row]of Object.entries(rows))
+ routes[key]=row.map(t=>point(firstM[i].q,...t))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

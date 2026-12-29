@@ -18,3 +18,10 @@ export const coffee=boutique('Ralph’s Coffee','383A',[
 ].map(p=>rl(...p)),3.367,2.043,4.752)
 export const rOutline=[[0,0],[12.864,0],[19.534,-6.663],[19.534,-21.56],[-9.32,-21.56],[-9.32,-14.116],[0,-14.116]]
 export const rShops=[ralph,coffee]
+
+const row=(x,X,Z)=>[[x,-9.144],[X,-9.144],[X,Z],[x,Z]].map(p=>inM(...p))
+export const loro=boutique('Loro Piana','367A',row(25.143,37.562,-36.846),7.894,2.087,7.626,-2.235)
+// Keep the initial camera clear of the tree behind the offset door.
+loro.r.arrival=[...point(loro.q,6.477,8.855),loro.q.a-1.412]
+export const brunello=boutique('Brunello Cucinelli','359A',row(37.562,49.951,-35.625),6.147,2.324,7.457,-1.873)
+export const firstM=[loro,brunello]
