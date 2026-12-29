@@ -1,4 +1,5 @@
 // Street-facing displays. Dimensions are relative to the interior floor.
+import {jambaStock} from './villageJamba.js'
 import {stanfordStock} from './villageStanford.js'
 import {M,pi,TAU,abs,max,min,round,tint,rng,blend} from './palette.js'
 import {printView} from './peninsulaPrints.js'
@@ -31,7 +32,7 @@ const paper=0xf3eee4,copper=0xbc8750,chalk=0xfff4d8,bronze=0x584a3d,silver=0xa7a
  iron=0x34312e,brass=0xcb9e4e,sage=0x658c77,crimson=0xbe3628,butter=0xdca366,navy=0x223441
 const swatches=[0xa95828,0xb5c8ac,0xdcbc99,0x5e393c,0x473637,0x597786,0xeab65d,0xe3d4c0,0xa95949,0xc58d7b]
 export const clothing=['stripe','silk','coat','knit','swim','gym','tennis']
-const dining=['box','taco','cake','howie','huhu','peet','juice','douce','boba','penny','swiss','tapas','horse','roast','sushi','bowl','chicken','oren']
+const dining=['box','taco','cake','howie','huhu','peet','douce','boba','penny','swiss','tapas','horse','roast','sushi','bowl','chicken','oren']
 const boutiques=['beauty','fragrance','glam','optical','spa','barber','hair']
 export function pendant(q,x,z,h,r,c,l){
  q.pole(x,z,h,2.744-h,.008,bronze,M.METAL,.009,5)
@@ -135,7 +136,7 @@ const woodColor=0x885832
 
 
 const deli=['cake','douce','swiss','penny']
-const coffee=['peet','juice','boba','penny','bowl']
+const coffee=['peet','boba','penny','bowl']
 // Trays and glazed cases are visible from both directions down the arcade.
 function sandwich(f,x,z,y,i,scene,l){
  const cup=scene==='cake'||scene==='douce'&&i%3===1
@@ -226,7 +227,7 @@ function displayRoom(f,v,wall,floor,back){
  f.b.quad(lift(a),lift(d),lift(c),lift(b),0xe4dbcf,M.STUCCO,[0,-1,0])
  const side=(a,b)=>f.b.quad(a,b,lift(b),lift(a),wall,M.STUCCO)
  side(d,c)
- if(!shareLeft&&v.scene!=='juice')side(a,d)
+ if(!shareLeft)side(a,d)
  if(!shareRight&&v.scene!=='box')side(c,b)
 }
 export function arrangeGoods(f,v,l){
@@ -237,6 +238,7 @@ export function arrangeGoods(f,v,l){
  // finished floor above it and sit the stock on the same surface.
  f=f.sub(0,0,0,.012)
  if(v.text==='GreenRow')return rowStock(f,l)
+ if(s==='juice')return jambaStock(f,l)
  if(s==='stanford')return stanfordStock(f,l)
  if(s==='cookie')return cookieStock(f,l)
  if(s==='poke')return pokeStock(f,l)

@@ -18,6 +18,10 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ jamba:[
+  [[-1.266,1.587],[-1.266,-1.246],[-.596,-2.34]],
+  [[-1.266,1.587],[-1.266,-2.913],[-1.771,-5.749],[-1.179,-8.961]]
+ ],
  'The Stanford Shop':[
   [[-1.091,1.657],[-1.094,-4.501],[-1.047,-6.316],[-.967,-10.88],[1.233,-10.984],[2.583,-11.36]],
   [[-1.063,-2.141],[1.661,-1.976],[1.681,-5.211]],
@@ -181,7 +185,8 @@ for(const s of suites){
  roomsChecked++
  exits+=clearArea
 }
-for(const design of ['109 • cup 0','109 • jersey 1','109 • sequoia','ps-teal','ps-local-0','ps-local-5','ps-occasion-8','ps-wrap-3','ps-autumn',
+for(const design of ['109 • cup 0','109 • jersey 1','109 • sequoia','85 • poster 0','85 • frost','85 • squeeze','85 • wall 1',
+ 'ps-teal','ps-local-0','ps-local-5','ps-occasion-8','ps-wrap-3','ps-autumn',
  'sur-pasta','sur-coffee','sur-braise','sur-blade',
  'kohler-design','kohler-finish','kohler-bath',
  'chase-banner','chase-contact','chase-foothills',

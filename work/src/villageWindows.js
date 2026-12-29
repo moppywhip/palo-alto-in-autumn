@@ -28,7 +28,8 @@ import {runs} from './villageRoofs.js'
 import {pharmacyFront} from './villagePharmacy.js'
 import {boxFront} from './villageEnds.js'
 import {stanfordFront} from './villageStanford.js'
-import {stanfordShop} from './villageCorners.js'
+import {jambaFront,jambaBeam} from './villageJamba.js'
+import {stanfordShop,jamba} from './villageCorners.js'
 import {arrangeGoods} from './villageGoods.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
@@ -75,6 +76,7 @@ function fascia(f,v,l){
  const z=d+.193,h=runs[run][5]-arcadeGrade-.284
  const width=min(w-.933,clamp(text.length*.162+.414,1.236,3.556)),x=clamp((t||0)*w*.51,-w/2+width/2+.121,w/2-width/2-.69)
  let signY=h-.151
+ if(v.scene==='juice')return jambaBeam(f,v,l,signY)
  if(v.scene==='books')return bookBeam(f,v,l,signY)
  if(v.scene==='cookie')return cookieBeam(f,v,l,signY)
  if(v.scene==='poke')return pokeBeam(f,v,l,signY)
@@ -156,7 +158,7 @@ function display(f,v,a,b,l){
   f.front(x,h*.5+.062,-.031,w-.042,h,shade,M.FABRIC)
   if(l===2)for(let j=0;j<12;j++)f.front(x,h*j/12+.12,-.025,w-.058,.008,tint(shade,.841))
  }
- if(scene==='stanford'||scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
+ if(scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
   if(w>1.157){
    const q=f.sub(x,0),t=min(w/N*.803,1.239)
    sign(q,0,1.567,.031,t,.231,v.text,paper,...faces[v.face],v.sp)
@@ -187,6 +189,7 @@ function shop(b,v,l){
  }
  fascia(f,v,l)
  if(v.text==='GreenRow')rowFront(f,v,l)
+ else if(scene==='juice')jambaFront(f,v,l)
  else if(scene==='stanford')stanfordFront(f,v,l)
  else if(scene==='cookie')cookieFront(f,v,l)
  else if(scene==='poke')pokeFront(f,v,l)
@@ -243,6 +246,15 @@ export function villageWindows(world,insert){
    for(let z of [-1.819,-5.269]){
     const p=v.q.sub(0,z)
     world.light.add(p.x,p.z,4.629,.436)
+   }
+   continue
+  }
+  if(v.scene==='juice'){
+   const p=v.q.sub(0,-jamba.depth/2)
+   insert(p.x,p.z,shop,v,15)
+   for(const d of [1.638,4.494,7.417,9.678]){
+    const r=v.q.sub(-.158,-d)
+    world.light.add(r.x,r.z,3.42,.571)
    }
    continue
   }

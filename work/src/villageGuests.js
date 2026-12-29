@@ -7,6 +7,12 @@ import {suiteByName,suiteFront} from './villageSuitePlan.js'
 import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
 const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
 export const townspeople={
+ jamba:[
+  [1.477,-3.192,2.307,2,44,.968,0x428c84,true],
+  [1.371,-6.417,3.052,0,45,1.018,0x458f81,true],
+  [-.389,-3.171,-.328,4,37,.99,0x3c4149],
+  [-.529,-7.713,-.241,1,26,1.034,0x71936f]
+ ],
  'The Stanford Shop':[
   [3.393,-4.386,3.113,2,44,1.013,0x941d28,true],
   [-2.858,-6.202,3.267,0,30,1.017,0xc6b39d],

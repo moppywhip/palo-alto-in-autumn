@@ -25,3 +25,18 @@ export const stanfordShop={
   ['rear',.872,-15.387,5.947,.707]
  ]
 }
+
+export const jamba={
+ name:'jamba',building:3,lo:120.21,hi:125.4,depth:10.362,offset:-1.26636,
+ opening:1.987,recess:.112,corner:-1,returnLength:9.47,tile:true,terrazzo:true,
+ pieces:[
+  ['service',1.39,-6.157,2.411,8.04],
+  ['till',1.441,-1.941,2.287,.521],
+  ['end cooler',1.391,-1.464,.832,.573],
+  ['chips',-1.267,-10.017,1.957,.67],
+  ['collection',-.008,-9.829,1.124,1.072],
+  ['recycling',2.137,-.587,.804,.732]
+ ]
+}
+// A pair of the square tables sit close together below the large vinyl.
+export const juiceTables=[[-1.077,.018],[-2.624,-.045],[-5.719,.054],[-7.165,-.051]]

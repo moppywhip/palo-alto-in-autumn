@@ -14,7 +14,6 @@ const boards={
 
  bread:['#363734',white,'#d6b488','BREAD','Levain|Baguette|Country loaf|Whole wheat','PASTRY','Croissant|Kouign amann|Morning bun|Pain au chocolat','COFFEE','Drip|Espresso|Iced coffee|Latte'],
  penny:['#eee1c4',dark,'#a23427','SCOOPS','Single|Double|Triple|Flight','FAVORITES','Vanilla|Chocolate|Strawberry|Coffee','TOPPINGS','Hot fudge|Marshmallow|Caramel|Nuts'],
- juice:['#635780',white,'#d9f051','SMOOTHIES','Strawberry|Banana|Mango|Peach','JUICE','Orange|Carrot|Apple|Greens','EXTRAS','Chia|Peanut butter|Protein|Granola'],
  cake:['#f7cfce','#4f2c21','#a31f41','CUPCAKES','Vanilla|Chocolate|Red velvet|Lemon','SEASONAL','Pumpkin|Carrot|Coconut|Salted caramel','SIZES','Mini|Regular|Box of four|Dozen'],
  poke:['#133f53',white,'#f2be79','POKÉ','Ahi tuna|Salmon|Shrimp|Tofu','BASE','White rice|Brown rice|Greens|Mixed','TOPPINGS','Avocado|Masago|Edamame|Wakame'],
  tapas:['#471f22',white,warm,'TAPAS','Patatas bravas|Croquetas|Gambas|Jamón','PAELLAS','Marisco|Arroz negro|Verduras|Mixta','POSTRES','Churros|Flan|Chocolate|Helado'],
