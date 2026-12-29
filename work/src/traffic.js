@@ -11,6 +11,7 @@ import {player,playerModels} from './player.js'
 import {companionMesh} from './companions.js'
 import {companions,handlers} from './canineRig.js'
 import {person,people} from './person.js'
+import {passPeople,walkClear} from './passing.js'
 import {Crowd} from './crowd.js'
 import {crossHeight,crossX,crossZ,gateClosed,crossingPhase} from './track.js'
 import {fleet,trainModel,railTraffic} from './train.js'
@@ -366,6 +367,7 @@ export class StreetLife{
   this.time=0;this.stream=new Float32Array(2048*16)
   this.count=0
   this.nearby=[]
+  this.passers=[]
   this.native=!world.view
   this.web=new Map()
   // Let vehicles settle into their first queues before the player arrives.
@@ -453,7 +455,7 @@ export class StreetLife{
  // Resolve a manual walking step against the oriented bodies of queued
  // or passing cars. Sliding along a door is allowed. A receding car must
  // never push the player, or block a step away from the roadway.
- pedestrianStep(nav,p,dx,dz){
+ pedestrianStep(nav,p,dx,dz,ride=false){
   const count=max(1,Math.ceil(hypot(dx,dz)/.15))
   for(let i=0;i<count;i++){
    let a=dx/count,b=dz/count
@@ -470,12 +472,16 @@ export class StreetLife{
     }
     a=du*c.U-dv*c.V;b=dv*c.U+du*c.V
    }
-   nav.move(p,a,b)
+   if(this.passers.length){
+    const [u,v]=passPeople(nav,p,a,b,this.passers,ride)
+    walkClear(nav,p,u,v,this.passers)
+   }else nav.move(p,a,b)
   }
  }
  frame(px,pz,time,follow=null){
   this.count=0
   this.nearby.length=0
+  this.passers.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
   this.world.nav.gatesDown=gateClosed(time)
   const below=!!follow?.w?.p?.cut&&follow.w.height< -1

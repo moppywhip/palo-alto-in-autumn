@@ -145,7 +145,9 @@ export class Walker{
    this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
    if(this.dx||this.dz){
-    if(!p.terrace&&!p.below&&this.world.life?.nearby?.length)this.world.life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt)
+    const life=this.world.life
+    if(!p.terrace&&!p.below&&(life?.nearby?.length||life?.passers?.length))
+     life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt,this.bike)
     else nav.move(p,this.dx*dt,this.dz*dt)
    }
    this.speed=hypot(this.dx,this.dz)

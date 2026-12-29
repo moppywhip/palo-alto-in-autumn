@@ -111,6 +111,22 @@ export class Paths{
   for(let foot of g.footprints)scan(map,[foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
   for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)
+  // Foot traffic can change. Bias the route away from people who
+  // linger, keeping narrow approaches open. Save the actual centres
+  // for the line-of-sight test between coarse path samples.
+  this.groups=new Map()
+  for(const q of g.standing||[]){
+   if(abs(q.y-g.height(q.x,q.z))>.744)continue
+   const i=round(ix(q.x)),j=round(iz(q.z))
+   for(let row=j-1;row<=j+1;row++)for(let col=i-1;col<=i+1;col++){
+    const k=row*W+col
+    if(!this.groups.has(k))this.groups.set(k,[])
+    this.groups.get(k).push(q)
+    if(!map[k])continue
+    const d=hypot(q.x-x0-col*h,q.z-z0-row*h)
+    map[k]=max(map[k],d<.677?86:d<.942?24:0)
+   }
+  }
   for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
   for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
   const {grid,alt,cells,links}=layerRoutes(g,map,coord,ix,iz,W,H,dirs)
@@ -213,6 +229,10 @@ export class Paths{
     const cut=passageAt(x,z)
     const low=!!cut&&(under||!isOver(x,z))
     if(this.g.occupied(x,z,pad,low))return false
+    if(!low&&pad>.32&&this.groups){
+     const bodies=this.groups.get(round(iz(z))*W+round(ix(x)))
+     if(bodies)for(const q of bodies)if((x-q.x)**2+(z-q.z)**2<.69*.69)return false
+    }
     if(under!==low){
      const p=under?passageAt(X,Z):null
      const last=p?pavementHeight(p,X,Z):this.g.floor({x:X,z:Z})

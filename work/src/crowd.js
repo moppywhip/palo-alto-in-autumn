@@ -54,6 +54,7 @@ import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
+import {passingSpace} from './passing.js'
 import {conversations} from './conversation.js'
 import {shoulders,palette,whenSeated} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -97,6 +98,9 @@ import {rosePeople,roseGuests} from './rose.js'
 import {sovereignGuests} from './sovereign.js'
 import {patioTables,insideTables} from './ettan.js'
 const mod=(x,p)=>x-p*floor(x/p)
+// A chair or booth already has a footprint. Standing groups and window
+// shoppers also need space in the walking directions drawn on the map.
+const standing=a=>a.act!==seated&&a.act!==stool&&a.act!==supper&&a.act!==dining
 // A street crowd uses the same measured footways, station platforms and chair
 // transforms as the world. Only people in the active district need a pose.
 export class Crowd{
@@ -122,6 +126,7 @@ export class Crowd{
   villageReaders(this)
   studyGuests((q,act,k,c,s)=>this.patrons.push({...this.design(act,k),x:q.x,y:q.y,z:q.z,a:q.a,c,s}))
   this.pairs=conversations([...this.static,...this.patrons])
+  this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }
  design(act,choice=0){
   const r=this.r
@@ -857,7 +862,10 @@ export class Crowd{
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
-   if(d>116||d<.395)return
+   if(d>116)return
+   if(d<7.3&&standing(a)){
+    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0)
+   }
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
    pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair)
@@ -885,9 +893,26 @@ export class Crowd{
     if(abs(here-t-path.start)>117)continue
     let lateral=d*a.lane*v
     let close=abs(here-path.start-t)
-    if(close<2.17&&abs(across-lateral)<.726){
-     let avoid=lateral>across?1:-1
-     lateral+=avoid*(.726-abs(across-lateral))*smooth(2.17,.519,close)
+    if(close<2.66){
+     // Use the actual bend of this sidewalk. On a narrow approach a
+     // small left/right movement of the player must not flip a walker
+     // a metre sideways across the path.
+     const [X,,Z]=location(path,t,lateral)
+     const offset=(Z-pz)*f.u-(X-px)*f.v
+     if(abs(offset)<1.13){
+      const same=a.passingAt===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.18
+      let side=same?a.passingSide:offset<0?-1:1
+      if(!same){
+       const [U,,V]=location(path,t,lateral+side*.812-offset)
+       const gap=((V-pz)*f.u-(U-px)*f.v)*side
+       if(gap<.554){
+        const [A,,B]=location(path,t,lateral-side*.812-offset)
+        if(((B-pz)*f.u-(A-px)*f.v)*-side>gap+.081)side=-side
+       }
+      }
+      a.passingSide=side;a.passingAt=this.frameNo
+      lateral+=side*clamp(.798-side*offset,0,1.162)*smooth(2.66,.68,close)
+     }
     }
     let [x,y,z,rot]=location(path,t,lateral)
     add(a,x,y,z,rot+pi*h,a.speed*v,v,dist,a.step)
@@ -978,6 +1003,21 @@ export class Crowd{
     }else giveWay(t,u,v,d)
    }
   }
-  for(let t of nearby)place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
+  // Resolve changes of passing lane at walking speed, using the same
+  // person as the previous skinning pose even when nearby order changes.
+  for(const t of nearby){
+   const a=t.a
+   if(a.act===walk&&!a.span&&a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.18){
+    const dx=t.x-a.lastX,dz=t.z-a.lastZ,d=hypot(dx,dz)
+    const budget=(time-a.priorTime)*max(2.396,t.speed+1.23)
+    if(d>budget&&d<2.48){
+     const x=a.lastX+dx*budget/d,z=a.lastZ+dz*budget/d
+     if(!this.nav.occupied(x,z,.25)&&!this.nav.inside(x,z)){
+      t.x=x;t.z=z
+     }
+    }
+   }
+   place(a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
+  }
  }
 }

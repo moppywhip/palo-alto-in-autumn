@@ -4,6 +4,7 @@ import {dogPose,leadPose} from './caninePose.js'
 import {shoulders} from './person.js'
 import {Stride,transform} from './pose.js'
 import {upperPavement} from './creekLife.js'
+import {passingSpace} from './passing.js'
 import {location} from './sidewalk.js'
 
 // Midpoints on existing pedestrian routes. Match by location instead
@@ -133,6 +134,7 @@ export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,
  const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others)
  if(!P)return
  const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance)
+ if(hypot(X-px,Z-pz)<7.3)passingSpace(scene,X,Y,Z,A,.236*q.s,.256*q.s)
  const u=cos(A),v=sin(A)
  const foot=(i,j)=>{
   const t=X+(u*i-v*j)*q.s,w=Z+(u*j+v*i)*q.s
