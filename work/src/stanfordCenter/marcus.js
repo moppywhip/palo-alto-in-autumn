@@ -151,7 +151,7 @@ function outerCourt(plan){
  // Leave the curb faces visible, with the red fire lane under the palms.
  for(let i=4;i<22;i++){
   const q=along(site(null),walk[i-1],walk[i])
-  if(i===5||i===10||i===19)continue
+  if(i===5||i===10||i===13||i===19)continue
   install(plan,q,(f,w,l)=>{
    f.box(0,.085,-.019,w,.125,.098,0xb64637,M.WHITELINE)
    f.box(0,.151,.014,w,.009,.166,0xcf4536,M.WHITELINE)

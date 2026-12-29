@@ -78,7 +78,7 @@ function wheels(f,x,R,W,lv,type,count){
 }
 // A smoothed skin through a set of open section curves. Compressing the corners
 // along each section gives the glazing a separate normal from the metal lip.
-function skin(b,lattice,side,mat,tint,orientation=1){
+export function skin(b,lattice,side,mat,tint,orientation=1){
  let n=lattice.length,m=lattice[0].length,start=b.vi
  b.space(n*m,(n-1)*(m-1)*6)
  for(let i=0;i<n;i++)for(let j=0;j<m;j++){

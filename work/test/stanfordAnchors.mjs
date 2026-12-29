@@ -10,6 +10,7 @@ import {nearBench} from '../src/benches.js'
 import {lovesac,jShops} from '../src/stanfordCenter/jPlan.js'
 import {gShops} from '../src/stanfordCenter/gPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
+import {orchardFrame} from '../src/stanfordCenter/orchardPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
@@ -255,6 +256,30 @@ const mFronts={
 }
 for(let [i,rows]of Object.entries(mFronts))for(let [key,row]of Object.entries(rows))
  routes[key]=row.map(t=>point(mShops[i].q,...t))
+routes.brooksThrough=[
+ [29.327,-1.527],[29.48,-6.234],[28.437,-10.294],[28.444,-16.423],[29.514,-20.161],
+ [29.48,-24.317]
+].map(p=>point(orchardFrame(null),...p))
+routes.shirts=[
+ [29.48,-6.234],[31.056,-6.502],[34.177,-7.394],[34.175,-10.117],[37.093,-10.251],
+ [37.658,-13.686],[38.712,-16.767],[42.412,-17.681],[44.202,-15.029]
+].map(p=>point(orchardFrame(null),...p))
+routes.orchardAcross=[
+ [73.527,-18.331],[70.613,-18.786],[69.432,-17.372],[68.04,-15.84],[59.213,-8.263],
+ [56.914,-6.449],[54.434,-3.989],[52.967,-2.684],[51.692,-2.315],[47.136,-2.531],
+ [44.036,-2.453],[42.162,-1.711],[39.46,-2.241],[34.364,-1.71],[31.593,-2.157],
+ [29.974,-1.764],[27.276,-1.664],[24.172,-2.011],[19.212,-2.08]
+].map(p=>point(orchardFrame(null),...p))
+routes.orchardDoors=[
+ [19.212,-2.08],[19.212,-6.514],[18.141,-9.543],[17.975,-13.143],[17.874,-15.602],
+ [19.139,-17.583],[19.211,-23.754],[21.145,-24.219],[23.666,-24.431],[23.133,-25.817],
+ [24.158,-26.981],[24.158,-34.138]
+].map(p=>point(orchardFrame(null),...p))
+routes.showroom=[
+ [19.212,-2.08],[19.212,-6.351],[18.116,-5.651],[15.25,-5.31],[12.294,-6.054],
+ [9.859,-6.511],[7.225,-7.333],[6.317,-10.731],[6.268,-14.17],[7.047,-15.774],
+ [9.6,-16.115],[11.477,-14.331],[11.591,-10.544],[10.603,-8.154],[9.859,-6.511]
+].map(p=>point(orchardFrame(null),...p))
 routes.plumLane=[
  [50.87,-128.07],[54.484,-127.291],[55.298,-122.925],[56.313,-119.915],[58.158,-116.156],
  [57.748,-80.136],[56.196,-77.491],[54.426,-75.406],[54.426,-54.568],[59.416,-54.101]
