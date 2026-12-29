@@ -86,7 +86,7 @@ function fit(r){
   const color=0xff0000+(Math.floor(181+blue*.292)<<8)+blue
   lights.push([x,y,z,radius,k,color,height>2.74?.83:.349])
  }
- return {plan,top:r.top,width:r.width,depth:r.depth,lights}
+ return {plan,top:r.top,width:r.width,depth:r.depth,lights,footprint:r.shop}
 }
 export function shoppingFixtures(){
  const rooms=bin([...mallRooms,...anchors])

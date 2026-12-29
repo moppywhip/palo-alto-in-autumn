@@ -3,6 +3,23 @@
 // direction to faces, tableware, reflective trim and the undersides of beams.
 // The grid lives in a read-only device buffer. Adding a room changes
 // the scene resource and leaves the compiled illumination kernels intact.
+inline bool inLightFootprint(float2 p,device const uint* ring,thread float& gap){
+ uint n=ring[0];
+ float2 a=as_type<float2>(uint2(ring[2*n-1],ring[2*n]));
+ float nearest=gap*gap;
+ bool inside=false;
+ for(uint i=0;i<n;i++){
+  float2 b=as_type<float2>(uint2(ring[2*i+1],ring[2*i+2]));
+  float2 d=b-a,q=p-a;
+  if((a.y>p.y)!=(b.y>p.y))
+   inside^=q.x<d.x*q.y/d.y;
+  float2 delta=q-d*saturate(dot(q,d)/max(dot(d,d),1.e-9f));
+  nearest=min(nearest,dot(delta,delta));
+  a=b;
+ }
+ gap=sqrt(nearest);
+ return inside;
+}
 inline uint2 localLamps(float3 p,thread float& edge,device const uint* grid){
  int2 tile=int2(floor(p.xz*(1.f/16.f)))-int2(int(grid[2]),int(grid[3]));
  uint2 q=uint2(tile);
@@ -21,8 +38,16 @@ inline uint2 localLamps(float3 p,thread float& edge,device const uint* grid){
   if(any(gap<=0.f))continue;
   uint2 dims=uint2(room[9],room[10]);
   uint2 cell=min(uint2(uv*as_type<float>(room[8])),dims-1u);
-  uint slot=grid[8]+2*(room[11]+cell.y*dims.x+cell.x);
-  edge=smoothstep(0.f,.161f,min(gap.x,gap.y))*smoothstep(low,low+.072f,p.y)*(1.f-smoothstep(high-.21f,high,p.y));
+  uint index=room[11]+cell.y*dims.x+cell.x;
+  uint slot=grid[8]+2*index;
+  float distance=min(gap.x,gap.y);
+  uint masks=grid[10]+8*grid[12];
+  if(masks<grid[1]){
+   uint ring=grid[masks+index];
+   if(ring==1u)continue;
+   if(ring>1u&&!inLightFootprint(p.xz,grid+ring,distance))continue;
+  }
+  edge=smoothstep(0.f,.161f,distance)*smoothstep(low,low+.072f,p.y)*(1.f-smoothstep(high-.21f,high,p.y));
   return uint2(grid[9]+grid[slot],grid[slot+1]);
  }
  return uint2(0);

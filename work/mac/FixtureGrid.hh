@@ -7,7 +7,7 @@ static bool validFixtureGrid(const uint32_t* p,size_t n){
  size_t tiles=size_t(p[4])*p[5],venues=p[11],lights=p[12],cells=p[13],keys=p[14],refs=p[15];
  if(tiles>1048576||!venues||!lights||!keys||!cells||!refs)return false;
  if(p[6]!=16+2*tiles||p[7]!=p[6]+refs||p[8]!=p[7]+12*venues||
-    p[9]!=p[8]+2*cells||p[10]!=p[9]+keys||n!=p[10]+8*lights)return false;
+    p[9]!=p[8]+2*cells||p[10]!=p[9]+keys||n<p[10]+8*lights)return false;
  auto spans=[&](size_t base,size_t count,size_t limit){
   for(size_t i=base;i<base+2*count;i+=2)if(size_t(p[i])+p[i+1]>limit)return false;
   return true;
@@ -19,6 +19,31 @@ static bool validFixtureGrid(const uint32_t* p,size_t n){
   if(!w||!h||start>=cells||w*h>cells-start)return false;
  }
  for(size_t i=p[9];i<p[10];i++)if(p[i]>=lights)return false;
+ // Optional footprint table after the lamp array. Zero means fully
+ // inside and one fully outside. Other cells point to a bounded ring.
+ const size_t masks=size_t(p[10])+8*lights;
+ if(n>masks){
+  const size_t rings=masks+cells;
+  if(rings>=n)return false;
+  size_t last=0,end=rings;
+  for(size_t k=masks;k<rings;k++){
+   const size_t offset=p[k];
+   if(offset<2||offset==last)continue;
+   if(offset!=end||offset>=n)return false;
+   const size_t count=p[offset];
+   end=offset+1+count*2;
+   if(count<3||count>256||end>n)return false;
+   for(size_t j=offset+1;j<end;j++){
+    // Reject infinities and NaNs even in fast-math release builds.
+    if((p[j]&0x7f800000u)==0x7f800000u)return false;
+    float value;
+    memcpy(&value,p+j,sizeof(value));
+    if(value< -4200.f||value>4200.f)return false;
+   }
+   last=offset;
+  }
+  if(end!=n)return false;
+ }
  return true;
 }
 static bool validFrontGrid(const uint32_t* p,size_t n){

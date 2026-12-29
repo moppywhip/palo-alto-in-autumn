@@ -42,5 +42,46 @@ assert.equal(u[11],venues.length+rooms.length)
 const old=venues.reduce((k,r)=>k+r.lights.length,0)
 assert.equal(u[12],count+old)
 for(let i=0;i<u[12];i++)assert.equal(f[u[10]+8*i+7]>0,i>=old)
+// Query the actual binary at every instrument. Verify priority across
+// neighbouring L-shaped leases as well as the room-local lamp index.
+const masks=u[10]+8*u[12]
+assert(masks<u.length)
+function matches(id,x,y,z){
+ const k=u[7]+12*id
+ if(y<=f[k+6]||y>=f[k+7])return false
+ const dx=x-f[k],dz=z-f[k+1]
+ const a=dx*f[k+2]+dz*f[k+3]+f[k+4],b=dx*f[k+3]-dz*f[k+2]
+ if(a<=0||a>=f[k+4]*2||b<=0||b>=f[k+5])return false
+ const cell=u[k+11]+Math.floor(a*f[k+8])+Math.floor(b*f[k+8])*u[k+9]
+ const off=u[masks+cell]
+ if(off<2)return off===0
+ let inside=false
+ for(let i=off+1,j=off+2*u[off]-1;i<off+2*u[off];j=i,i+=2){
+  if((f[i+1]>z)!==(f[j+1]>z)&&x<f[i]+(f[j]-f[i])*(z-f[i+1])/(f[j+1]-f[i+1]))inside=!inside
+ }
+ return inside
+}
+let checked=0
+for(const [id,r]of rooms.entries()){
+ const target=id+venues.length
+ for(const [x,y,z]of r.lights){
+  const i=Math.floor(x/16)-(u[2]|0),j=Math.floor(z/16)-(u[3]|0)
+  const k=16+2*(i+j*u[4]),start=u[6]+u[k]
+  const list=u.subarray(start,start+u[k+1])
+  const got=list.find(index=>matches(index,x,y,z))
+  assert.equal(got,target,r.plan.name+' lamp assigned to '+rooms[got-venues.length]?.plan.name+' at '+[x,y,z])
+ }
+ for(let i=0;i<400;i++){
+  const a=random.b(-r.width,r.width),b=random.b(0,r.depth),p=r.plan
+  const x=p.x+a*Math.cos(p.a)+b*Math.sin(p.a)
+  const z=p.z+a*Math.sin(p.a)-b*Math.cos(p.a)
+  const value=matches(target,x,r.plan.y+1,z)
+  if(value!==r.footprint.contains(x,z)){
+   assert([-.001,.001].some(dx=>[-.001,.001].some(dz=>r.footprint.contains(x+dx,z+dz)===value)),p.name+' binary wall disagreement at '+[x,z])
+  }
+  checked++
+ }
+}
+console.log('Verified',count,'lamp locations and',checked,'samples against lease outlines')
 assert(peak<28,'too many lamps per retail cell '+peak)
 console.log('Direct lighting',rooms.length,'floors',count,'lights',checks,'samples, peak',peak)

@@ -16,6 +16,11 @@ int main(int argc,char** argv){
   for(size_t i=0;i<16;i++)if(i!=2&&i!=3&&!bad(i))return 2;
   for(size_t i:{size_t(16),size_t(17),size_t(data[6]),size_t(data[7])+9,size_t(data[7])+11,
                size_t(data[8]),size_t(data[8])+1,size_t(data[9])})if(!bad(i))return 3;
+  const size_t masks=data[10]+size_t(8)*data[12];
+  if(masks<n){
+   size_t ring=masks+data[13];
+   if(!bad(masks)||!bad(ring)||!bad(ring+1)||!bad(n-1))return 7;
+  }
   NSString* front=[file.stringByDeletingLastPathComponent stringByAppendingPathComponent:@"windows.bin"];
   NSMutableData* glass=[NSMutableData dataWithContentsOfFile:front];
   auto grid=static_cast<uint32_t*>(glass.mutableBytes);
