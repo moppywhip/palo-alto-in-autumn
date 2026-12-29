@@ -18,7 +18,8 @@ struct Draw {
  half3 norm;
  half4 color;
  float2 uv;
- int mat [[flat]];
+ ushort mat [[flat]];
+ ushort loose [[flat]];
  half fade [[flat]];
 };
 struct Cast {
@@ -349,6 +350,10 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
+ o.loose=ob.spin.w==3.f;
+ // Only a blade about to cross the actual near plane loses coverage.
+ // Keep the curl, its shadow and its velocity at full physical scale.
+ if(o.loose)o.fade=half(smoothstep(.184f,.405f,length(ob.center.xyz-f.eyeTime.xyz)));
  o.drift=half2(0);
  if((ob.spin.w==1.f||ob.spin.w==6.f||(ob.spin.w==0.f&&ob.last.x>0.f&&blade(m)))&&f.shake.w>0.f){
   // Reproject the previous vertex with w=1. Only the displacement is
@@ -519,7 +524,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  // A high camera on a downhill slope can enter the low branches of a
  // tree rooted on the opposite bank. Narrow the cut as it approaches
  // the walker's shoulders. Leave the shadow and reflection passes intact.
- if((leaf(m)||m==125)&&dot(i.fromEye,i.fromEye)<36.f){
+ if(!i.loose&&(leaf(m)||m==125)&&dot(i.fromEye,i.fromEye)<36.f){
   float3 toWalker=f.walker.xyz-f.eyeTime.xyz;
   if(dot(toWalker,toWalker)>.16f){
    toWalker.y-=.549f;

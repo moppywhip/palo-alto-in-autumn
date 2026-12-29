@@ -58,19 +58,22 @@ export class Breeze{
   this.x=px;this.z=pz
   const list=this.active=[],old=this.crowns
   this.crowns=new Map()
-  for(let i=floor((px-47)/24);i<=floor((px+47)/24);i++)
-   for(let j=floor((pz-47)/24);j<=floor((pz+47)/24);j++){
+  // Search past the visible radius. A broad crown and a long descent
+  // can put a blade well downwind of its tree by the next refresh.
+  for(let i=floor((px-76)/24);i<=floor((px+76)/24);i++)
+   for(let j=floor((pz-76)/24);j<=floor((pz+76)/24);j++){
     let rec=this.trees.get(i*10000+j)
     if(!rec)continue
     for(let tree of rec){
      let [x,z,kind,h,r,diam,side]=tree
-     if(hypot(x-px,z-pz)>52)continue
+     if(hypot(x-px,z-pz)>67+min(9,r))continue
      // Keep the previous poses of trees shared by both neighborhoods.
      const cached=old.get(tree)
      if(cached){this.crowns.set(tree,cached);list.push(...cached);continue}
      const shoots=[]
      this.crowns.set(tree,shoots)
      const species=identity(tree)
+     const low=z< -436,root=low?min(0,this.nav.height(x,z)):0
      let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5||species===16||species===17||species===11
      let n=oak?1:species===8?12:side===2?12:side===1||side===4?7:5
      const tips=tree[10]&&avenueRecords[tree[10]-firstMeasured][8]
@@ -87,7 +90,10 @@ export class Breeze{
        u=x+dx*.01;v=z+dz*.01;height=dy*.01
        fall=height*a.b(1.1,1.775);cycle=fall*a.b(1.188,2.183)
       }
-      shoots.push({x:u,z:v,height,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
+      // Shoots over the creek need time to reach a bed below street
+      // level before the next generation starts at the branch.
+      if(low)cycle=max(cycle,fall*(1+9/height))
+      shoots.push({x:u,z:v,height,root,fall,cycle,offset:a()*cycle,curve:a.b(1.1,2.6),phase:a()*TAU,skew:a.b(1.65,4.3),
        width:lengthOf(species)*a.b(.723,1.126),shape:fallingShape(species,a),color,bias:a.b(-.454,.72)})
      }
      list.push(...shoots)
@@ -99,25 +105,28 @@ export class Breeze{
   const last=this.clock
   this.clock=time
   const reset=time<last||time-last>.18
-  if(reset)this.down.length=0
+  if(time<last||time-last>1.25)this.down.length=0
   let speed=.844+.192*cos(time*.46)+.177*sin(.817*time)
   for(let e of this.active){
+   if(abs(e.x-px)>45+.76*e.fall||abs(e.z-pz)>45+.27*e.fall)continue
    let age=(time+e.offset)%e.cycle
    const cycle=floor((time+e.offset)/e.cycle)
    if(reset)e.landed=-1
    if(e.landed===cycle)continue
    let t=age/e.fall
    if(t>1.16&&e.z> -436)continue
-   let x=e.x+.415*age+e.bias*age*.38,z=e.z+e.bias*age*.34
+   let x=e.x+(.415+e.bias*.38)*age,z=e.z+e.bias*age*.34
    const phase=time*.874+e.phase+e.z*.041
    let s=sin(phase),wave=sin(e.curve*age+e.phase),h=cos(e.curve*age+e.phase)
-   x+=.423*wave+.706*s+.286*sin(phase*2.41)
-   z+=.617*h+.317*cos(phase)-.149*cos(phase*1.93)
+   // Start attached to the shoot, then catch the travelling breeze.
+   const drift=smooth(0,1.36,age)
+   x+=drift*(.423*wave+.706*s+.286*sin(phase*2.41))
+   z+=drift*(.617*h+.317*cos(phase)-.149*cos(phase*1.93))
    let t2=(x-px)**2+(z-pz)**2
    if(t2>42*42)continue
    // Oscillatory lift opposes the descent at the edges of the drift.
-   let y=e.height*(1-t)+.176*(1-h*h)+.094*speed*sin(phase*2.097)
-   const floorY=y<.63?this.nav.height(x,z):.086
+   let y=e.root+e.height*(1-t)+drift*(.176*(1-h*h)+.094*speed*sin(phase*2.097))
+   const floorY=y<1.36?this.nav.height(x,z):.086
    const base=floorY+(abs(floorY)<.015?.015:.007)
    let az=e.phase+time*.686+.533*wave
    let seen=!reset&&e.time===last&&age>=e.age
@@ -125,29 +134,38 @@ export class Breeze{
     // Only deposit a leaf we actually watched land. Keep its model,
     // pigment, scale, and complete final pose after the next one falls.
     e.landed=cycle
-    if(!seen||t2>24*24||time===last||e.Y<base-.055||this.down.length>=320)continue
+    if(!seen||t2>34*34||time===last||e.Y<base-.055||this.down.length>=320)continue
     const d=1/(time-last)
     const u=(x-e.X)*d,v=(z-e.Z)*d,k=min(1,1.36/max(.01,hypot(u,v)))
-    this.down.push({...e,x,z,bearing:az,y:base,ground:floorY,u:u*k,v:v*k,at:time,until:time+19+2.9*e.phase})
+    // Reserve space for new arrivals in dense groves. Vary the lifetime
+    // on arrival, never by dropping an already visible leaf at the cap.
+    const duration=(19+2.9*e.phase)*mix(1,.414,smooth(171,277,this.down.length))
+    this.down.push({...e,x,z,bearing:az,y:base,ground:floorY,u:u*k,v:v*k,at:time,until:time+duration})
     continue
    }
    let settle=smooth(base,base+.366,y)
    let tilt=(1.21*sin(age*e.skew+phase)+.642*h)*settle,bend=(wave*.646+cos(age*5)*.262)*settle
-   const fade=y<.38?1:smooth(.111,.65,t2)
-   const size=e.width*smooth(0,.074,t)*smooth(42*42,31*31,t2)*fade
+   // The player's map position is not the lens. A leaf several metres
+   // overhead can pass through that column and still be in full view.
+   // Match the shorter litter draw distance over the last metre of fall.
+   const reach=mix(smooth(34*34,24*24,t2),smooth(42*42,31*31,t2),smooth(base+.023,base+.94,y))
+   const size=e.width*smooth(0,.355,age)*reach
    if(size<.005)continue
    this.emit(out,e,x,y,z,az,tilt,bend,size,time,seen)
    e.age=age
   }
   let kept=0
+  const pressure=4*smooth(206,280,this.down.length)*clamp(time-last,0,.18)
   for(let e of this.down){
    let t=time-e.at,dist=(px-e.x)**2+(pz-e.z)**2
-   if(dist>31*31)continue
+   if(dist>34*34)continue
    // Let nearby blades lie until the walker passes. Ageing only removes
    // old leaves behind or well away from the walker. Bound long idle shots.
-   if(dist<8*8&&this.down.length<232)e.until=max(e.until,time+4)
    if(time>e.until)continue
-   const size=e.width*smooth(31*31,22*22,dist)*smooth(0,3.5,e.until-time)
+   if(dist<9*9&&e.until-time>3.5&&this.down.length<247)e.until=max(e.until,time+4)
+   // Free distant spots first, giving every leaf its full fade.
+   if(pressure&&dist>12*12&&e.until-time>3.5)e.until=max(time+3.5,e.until-pressure)
+   const size=e.width*smooth(34*34,24*24,dist)*smooth(0,3.5,e.until-time)
    if(size<.004)continue
    this.down[kept++]=e
    // The tip rebounds once, then slides a few centimetres. Never glide

@@ -113,3 +113,47 @@ assert(deposited>65&&resting>1500&&multiple>90&&peak<700)
 street.update({push(){}},43.8,-8.26,1)
 assert.equal(street.down.length,0)
 console.log(deposited,'landings,',resting,'resting poses,',multiple,'after another cycle,',peak,'leaves at peak')
+
+// The opening tilt on University. The large yellow leaf used to collapse
+// above the camera between frames 40 and 60. Follow the same shoots with
+// a second observer several metres away. Both must see the same geometry,
+// including through a short frame stall and the last 38 cm above the walk.
+const observer=()=>new Breeze({data:{t},nav:{height:()=>.157}})
+const under=observer(),beside=observer()
+let overhead=0,approach=0,contact=0
+const rowKey=([k,x,y,z,,c])=>[k,x,y,z,c].join('/')
+for(let j=0;j<360;j++){
+ const time=47+j/60+(j>=121?.23:0)
+ const u=Math.min(j/150,1),x=17.21+.01*u,z=-5.179-.021*u
+ const rows=[],center=new Map()
+ beside.update({push(...row){rows.push(row)}},x-5,z+1.3,time)
+ // Move directly below a low leaf after the tilt to exercise the
+ // old height cutoff independently of the foliage survey at this stop.
+ const low=j<150?null:rows.find(q=>q[2]>.199&&q[2]<.45&&Math.hypot(q[1]-x,q[3]-z)<3.2)
+ const X=low?low[1]:x,Z=low?low[3]:z
+ under.update({push(...row){center.set(rowKey(row),row[6])}},X,Z,time)
+ for(const row of rows){
+  const d=Math.hypot(row[1]-X,row[3]-Z)
+  if(d>1.58)continue
+  const visible=center.get(rowKey(row))
+  assert.equal(visible,row[6],'Leaf size changed over the viewer at '+time)
+  if(d<.8&&row[2]>2.2)overhead++
+  if(d<.8&&row[2]<.45&&row[2]>.199)approach++
+  if(row[2]<.2)contact++
+ }
+}
+assert(overhead>60&&approach>0&&contact>0,[overhead,approach,contact].join(' '))
+console.log(overhead,'poses overhead,',approach,'low over the walk,',contact,'at the paving')
+
+
+// A long stop below two dense crowns used to exhaust the ground pool
+// and cut off a fall at the first bounce. Check the peak over 114 s.
+for(const [x,z] of [[17,-8],[90.3,785.3]]){
+ const canopy=new Breeze({data:{t},nav:{height:()=>.081}})
+ let high=0
+ for(let i=0;i<912;i++){
+  canopy.update({push(){}},x,z,i/8)
+  high=Math.max(high,canopy.down.length)
+ }
+ assert(high>180&&high<320,'Litter peak '+high+' at '+[x,z])
+}
