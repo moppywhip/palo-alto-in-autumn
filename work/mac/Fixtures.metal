@@ -85,6 +85,23 @@ inline float3 roofRadiance(constant Frame& f){
  return light*(1.f-.544f*f.mood.x);
 }
 
+// The lobby lies eight metres below the roof of the Cardinal. Diffuse
+// sunlight on the milk glass and its broad highlight on the tile are
+// integrated over the same 4.358 by 5.68 m rectangle. The room lights
+// stay warm as skylight falls away at dusk.
+inline void cardinalLight(float3 p,float3 n,float3 eye,float ao,int m,constant Frame& f,
+                          thread float3& ambient,thread float3& shine){
+ float3 offset=float3(59.89f,4.995f,114.812f)-p;
+ if(abs(offset.x)>6.961f||offset.z< -6.957f||offset.z>7.548f||abs(offset.y-2.494f)>2.47f)return;
+ float edge=smoothstep(0.f,.49f,min(6.957f-abs(offset.x),min(7.542f-offset.z,offset.z+6.952f)));
+ float3 ray=reflect(-eye,n);
+ bool lid=m==166;
+ float2 incoming=windowEnergy(offset.xzy,n.xzy,ray.xzy,float2(2.179f,2.84f),lid?.156f:.226f);
+ float3 day=roofRadiance(f)*edge*ao;
+ ambient+=day*(1.32f*incoming.x);
+ shine+=day*incoming.y*(lid?.134f:m==17||m==19?.152f:.007f);
+}
+
 // Project the window or the roof opening through the first plaster
 // arch in its direction. Near the crown the reveal hides a portion of
 // the sky. The half-depth of the opening softens the cut on the wall.

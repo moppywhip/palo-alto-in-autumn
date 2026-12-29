@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==24||m==41||(m>=50&&m<=57);}
-inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164;}
+inline bool reflectant(int m){return m==16||m==19||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -930,6 +930,30 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float k=grain*.155f+board*.173f+noise(q*1.52f)*.143f;
   base*=.721f+k-min(.26f,.235f*max(cut.x,cut.y));
   n=normalize(n+float3(grain-.5f,0,board-.5f)*.022f);
+ }else if(m==166){
+  // The Cardinal's floor is built from small square tesserae. Pale
+  // crosses are laid on the diagonal. Filter the pattern and the
+  // thin grout at different scales as they recede down the hallway.
+  float2 u=(p.xz-float2(59.89f,116.902f))/.023f;
+  float2 cell=floor(u),tile=fract(u)-.5f;
+  float2 q=abs(fract((cell+.5f)/8.f)-.5f)*8.f;
+  float diamond=min(q.x+q.y,8.f-q.x-q.y);
+  float blossom=1.f-step(2.98f,diamond);
+  float pin=1.f-step(1.48f,diamond);
+  float fp=max(.001f,length(fwidth(u)));
+  float fine=1.f-smoothstep(.24f,1.089f,fp);
+  float flower=1.f-smoothstep(.65f,2.79f,fp);
+  float3 cream=float3(.697f,.514f,.352f);
+  float3 sienna=float3(.467f,.27f,.201f);
+  float3 oxblood=float3(.328f,.168f,.129f);
+  float3 mosaic=mix(mix(sienna,cream,blossom),oxblood,pin);
+  mosaic=mix((sienna*20.f+cream*8.f+oxblood*4.f)/32.f,mosaic,flower);
+  float edge=max(abs(tile.x),abs(tile.y));
+  float joint=smoothstep(.466f-fp*.45f,.466f+fp*.45f,edge);
+  float rim=smoothstep(.35f,.488f,edge)*fine;
+  mosaic*=.887f+.19f*mix(.5f,hash(cell),fine)+.119f*(noise(p.xz*3.f)-.5f);
+  base*=mix(mosaic,float3(.27f,.204f,.164f),mix(.115f,joint,fine));
+  n=normalize(n+float3(tile.x,0,tile.y)*(.13f*rim));
  }else if(m==163){
   // Round tiles on a staggered bed of grout. Test both candidate rows,
   // then make diagonals that turn every four courses. Filter the broad
@@ -1310,6 +1334,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  GPixel o;
  o.dye=half4(half3(base*.82f),i.color.a*.85h);
+ if(i.mat==166)roughness=.36f;
  // Only a finished floor receives the clear coat. Dark sashes,
  // tables and structural members share the same maple base material.
  bool oak=i.mat==144;
@@ -1748,6 +1773,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float visibility=1.f-.936f*blocked;
  ambient*=1.f-.384f*blocked;
  fixtureLight(p,n,eye,ao*visibility,m,ambient,localReflection,fixtures);
+ cardinalLight(p,n,eye,ao*(1.f-.28f*blocked),m,f,ambient,localReflection);
  unionWindows(p,n,eye,ao*(1.f-.235f*blocked),m,f,ambient,localReflection);
  wildWindows(p,n,eye,ao*(1.f-.234f*blocked),m,f,ambient,localReflection);
  if(m==139||m==141){
@@ -2046,6 +2072,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  // return under a lip and pick up the showroom lights at grazing angles.
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
+ if(m==166)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;
  if(m==163||m==164)return mix(rgb,reflection,.031f+.092f*fresnel)+sun*.077f;
  if(m==96)return mix(rgb,reflection,.042f+.134f*fresnel)+sun*.107f;
  if(m==162){

@@ -34,6 +34,7 @@ work/test/film/*
 !work/test/film/README.md
 !work/test/wallScan.js
 !work/test/sharedFaces.js
+!work/test/shopVisit.js
 node_modules/
 __pycache__/
 *.log

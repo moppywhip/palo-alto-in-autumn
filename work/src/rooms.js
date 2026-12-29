@@ -2,6 +2,8 @@
 // snapshot, street label, floor height and route all use the same test.
 // Give each grid a margin outside the entrance. The last pair are the
 // column and row of the point where we join the city sidewalk network.
+import {hamiltonWing} from './cardinalHamiltonPlan.js'
+import {lobby235} from './cardinalPlan.js'
 import {forestRooms} from './emersonForestPlan.js'
 import {tavPlan} from './tavernaPlan.js'
 import {studyGrid,centerName,withinTower} from './towerStudyPlan.js'
@@ -84,6 +86,8 @@ export const rooms=[
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
  ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  ...forestRooms.map(t=>room(t.name,t.contains,...t.grid)),
+ ...hamiltonWing.map(t=>room(t.name,t.contains,...t.grid)),
+ room(lobby235.name,lobby235.contains,...lobby235.grid),
  room(tavPlan.name,tavPlan.contains,...tavPlan.grid),
  room('Trader Joe’s',inMarket,-288,760,452,432,73,86,shopLevel),
  room('New York New York',inDeli,-115.625,-16.5,45,61,28,57),

@@ -7,7 +7,11 @@ import {iron,bronze,paper,silver,shell,course,reveal,pane,door,barnLamp,tiles,sh
 import {glass,glazing,entry,room,tracklights,counter,tablet,displayCase} from './display.js'
 import {chair,hoop} from './props.js'
 import {pots,bush,tuft} from './garden.js'
-import {arcade} from './ramona.js'
+import {hamiltonFoot} from './cardinalHamiltonPlan.js'
+import {gallery} from './cardinalGallery.js'
+import {optician} from './cardinalLee.js'
+import {cardinalRoof,cardinalLobby} from './cardinalLobby.js'
+import {entrances235,hotelDoors,lobbyFoot} from './cardinalPlan.js'
 import {lime,wash,oak,aged,gild,panel,walls,sash,bracket,redTile,lantern,emblem,menu,cups,pendants,bottle,bottleRack} from './laneDetails.js'
 
 const plaster=0xf4f1e9,pink=0xd8c5b6,ornament=0xece5d8,sill=0x927e6c
@@ -198,7 +202,7 @@ function transom(q,w,l,c=0x554640){
     }
    })
    q.front(x,3.919,-.028,w/n,1.137,paper,M.SIGN,glass)
-  }else pane(q,x,w/n,3.387,4.448,1,c,23,l,-.055)
+  }else glazing(q,x,w/n,3.387,4.448,1,c,l,-.055,0,.044,.447)
   q.box(x-w/n*.5,3.912,.028,.056,1.096,.103,c,M.PLANK)
   if(l===2&&k%3===0)q.pole(x-w/n*.5,.071,3.399,1.038,.032,gild,M.METAL,.031,7)
  }
@@ -226,20 +230,24 @@ function hotelEntrance(q,w,l,main){
  q.flat(0,.165,-d*.5,inner,d,0x93755c,M.TILE)
  q.flat(0,.171,-d*.258,inner*.792,d*.478,0x4e473e,M.FABRIC)
  if(main)for(let s of [-1,1])spiral(q,s*(inner/2-.286),-.33,l)
- if(l){
-  room(v,inner+.129,3.81,4.139,0xb69873,0xbe9c70,0xe6ceab)
-  let W=main?1.975:1.818
-  entry(v,0,0,W,3.711,c,l,main?'235':'',true,2.629)
-  for(let s of [-1,1]){
-   let x=s*(inner+W)*.25
-   glazing(v,x,(inner-W)*.5,.169,3.71,1,c,l,0,2.617)
-   v.box(x,.731,.046,(inner-W)/2,.081,.088,c,M.PLANK)
+ let wide=entrances235[main?0:1].opening
+ hotelDoors(q.b,l,null,main,(p,k,s,r)=>{
+  p.box(0,.302,0,r-.06,.456,.117,0x6c3c23,M.PLANK)
+  if(k){
+   p.box(0,.305,.005,r-.191,.312,.132,0x794625,M.PLANK)
+   p.box(0,.109,.004,r-.102,.107,.153,0xc59051,M.METAL)
   }
-  counter(v.sub(.107,-2.15),inner-.367,1.234,.676,0x73442b,0xd4c0a6)
-  v.box(0,1.719,-2.219,.618,.327,.058,iron,M.METAL)
-  q.pole(0,-d/2,2.917,.267,.249,0xffd79e,M.GLOW,.326,13)
-  q.pole(0,-d/2,3.182,.552,.019,gild,M.METAL)
- }else pane(v,0,inner,.156,3.766,3,c,56,0)
+ })
+ if(main)sign(v,0,2.989,.048,.593,.232,'235',paper,'Fraunces',650,2)
+ glazing(v,0,wide,2.738,3.698,2,c,l,0)
+ for(let s of [-1,1]){
+  let x=s*(inner+wide)*.25
+  glazing(v,x,(inner-wide)*.5,.176,3.71,1,c,l,0,2.676)
+  v.box(x,.731,.046,(inner-wide)/2,.081,.088,c,M.PLANK)
+  v.box(x,.351,.01,(inner-wide)/2,.353,.136,0x6c3c23,M.PLANK)
+ }
+ q.pole(0,-d/2,2.917,.267,.249,0xffd79e,M.GLOW,.326,13)
+ q.pole(0,-d/2,3.182,.552,.019,gild,M.METAL)
  let ext=main?2.476:1.186,W=w-.34
  q.box(0,3.918,ext/2,W,.479,ext,0x7a664d,M.METAL)
  q.box(0,3.682,ext/2,W+.126,.071,ext+.109,0x80664b,M.METAL)
@@ -411,62 +419,13 @@ function maxine(q,w,l){
  }else pane(q,0,w-.156,.63,3.25,3,c,50,0)
  for(let x of [-w/2+.076,w/2-.076])q.box(x,1.711,0,.154,3.161,.166,c,M.PLANK)
 }
-function optometry(q,w,l){
- let c=0x574436
- transom(q,w,l)
- shade(q,0,3.31,w-.199,.01,1.261,0x965048,l,'','Sans',0,.451,.291)
- sign(q,-.597,2.596,1.296,w*.566,.229,'LEE OPTOMETRICS',paper,'Fraunces',570,4)
- let W=w-1.671,D=1.347
- let x=-(w-D)*.5+.182,r=reveal(q,x,D,.133,3.299,.712,aged,M.PLANK)
- door(r,0,.041,D-.05,3.289,c,l,'231',false,56,true,.821)
- let f=q.sub(.682,-.083)
- q.box(.682,.353,0,W,.443,.125,ornament,M.STONE)
- q.box(.682,.65,0,W,.119,.194,c,M.PLANK)
- if(l){
-  room(f,W,3.278,5.421,0xa99d82,0xbea88d,0xe6d1b7)
-  glazing(f,0,W,.631,3.235,1,c,l)
-  tracklights(f,0,-1.218,3.081,W-.523,3,l)
-  counter(f.sub(-.104,-1.084),W-.277,.974,.618,c,0xd5bf91)
-  f.ring(0,1.572,-.839,.692,.702,.127,gild,M.METAL,24,0,TAU)
-  for(let k=-3;k<=3;k++){
-   let t=f.sub(k*.391,-.966),y=1.164+.061*cos(k)
-   t.box(0,y-.094,0,.259,.179,.161,0xe5d7c0,M.STONE)
-   for(let s of [-1,1])t.ring(s*.063,y+.063,.052,.046,.046,.012,c,M.METAL,10,0,TAU)
-   t.box(0,y+.076,.051,.197,.015,.02,c,M.PLANK)
-  }
- }else pane(f,0,W,.626,3.248,1,c,56,0)
-}
-function qualia(q,w,l){
- let c=0x52483c,W=(w-1.668)/2
- transom(q,w,l)
- let v=reveal(q,0,1.576,.139,3.259,.634,aged,M.PLANK)
- door(v,0,.03,1.561,3.269,c,l,'229',false,56)
- let logo=emblem('qualia',188,65,[['QUALIA',94,21,156,31,'Fraunces',510,4],['C O N T E M P O R A R Y  A R T',94,52,183,13,'Sans',500,3]])
- for(let s of [-1,1]){
-  let g=q.sub(s*(W+1.561)/2,-.089)
-  g.box(0,.317,0,W,.337,.123,plaster,M.STONE)
-  g.box(0,.514,.012,W,.088,.175,c,M.PLANK)
-  if(l){
-   room(g,W,3.271,5.061,0xe8dfd1,0xa5907c,0xece2d3)
-   glazing(g,0,W,.552,3.261,1,c,l)
-   let a=g.sub(-.071,-2.32)
-   a.box(0,1.681,0,1.886,1.997,.086,c,M.PLANK)
-   a.front(0,1.683,.047,1.735,1.874,s===1?0xba8267:0xa1b9b8,M.FABRIC)
-   for(let k=-3;k<=3;k++){
-    let x=k*.202,y=1.552+.296*sin(k)
-    a.disk(x,y,.066+k*.002,.195,.402,k%2?0x895540:0xe7bda3,M.FABRIC,13)
-   }
-   tracklights(g,0,-1.536,3.041,W-.634,4,l)
-   g.front(0,2.678,-.034,W,1.136,0xaec4bd,M.FABRIC)
-   if(s===-1)sign(g,0,1.838,.026,W*.672,.571,logo,paper)
-  }else pane(g,0,W,.547,3.232,1,c,56,0)
- }
-}
 function stores(b,l){
  let f=ham(b),R=ram(b)
  let middle=6.038,left=(wH-middle)/2
- qualia(f.sub(3.844,0),7.688,l)
- optometry(f.sub((7.688+left)*.5,0),left-7.688,l)
+ transom(f.sub(3.844,0),7.688,l)
+ transom(f.sub((7.688+left)*.5,0),left-7.688,l)
+ gallery(b,l)
+ optician(b,l)
  hotelEntrance(f.sub(wH/2,0),middle,l,true)
  osteria(f.sub(wH-left/2,0),left,l,false)
  let widthR=14.019,sideEntry=4.416,northR=wR-widthR-sideEntry
@@ -514,7 +473,8 @@ function back(b,l){
  mid.box(4.685,roof+2.172,5.98,5.072,.234,4.456,sill,M.STONE)
 }
 export function cardinal(b,r,l){
- new Frame(b).flat((west+east)/2,roof,(north+south)/2,wH,wR,0xa3907f,M.GRAVEL)
+ cardinalRoof(b,roof)
+ cardinalLobby(b,l)
  rooms(ham(b),l,wH,false)
  rooms(ram(b),l,wR,true)
  back(b,l)
@@ -523,10 +483,10 @@ export function cardinal(b,r,l){
  bladeSign(b,l)
 }
 export function cardinalWalls(g){
- g.poly([east,north,west,north,west,south,56.477,south,56.477,132.361,57.767,132.361,57.767,130.936,
- 61.983,130.936,61.983,south,72.528,south,72.528,130.888,74.076,130.888,74.076,129.554,east,129.554,
- east,118.148,74.951,118.148,74.951,115.548,east,115.548],.086)
- g.rect(new Frame(null),75.873,132.758,.793,.791)
+ lobbyFoot(g)
+ hamiltonFoot(g)
+ g.poly([59.861,north,east,north,east,115.521,66.849,115.521,66.849,107.255,59.861,107.255],.081)
+ g.poly([62.082,south,62.082,121.756,66.849,121.756,66.849,118.283,east,118.283,east,south],.081)
  return true
 }
 

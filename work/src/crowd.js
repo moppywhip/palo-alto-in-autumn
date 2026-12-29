@@ -1,3 +1,4 @@
+import {hamiltonGuests} from './cardinalHamiltonPlan.js'
 import {outdoor205} from './confections.js'
 import {at165} from './high165.js'
 import {fountainPeople} from './fountain.js'
@@ -76,6 +77,7 @@ import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
+import {lobbyGuests} from './cardinalPlan.js'
 import {laneSeats,laneStrolls} from './lanes.js'
 import {practice,practiceFrame} from './stadiumPractice.js'
 import {studyGuests} from './towerStudyPlan.js'
@@ -289,6 +291,10 @@ export class Crowd{
    this.patrons.push({...this.design(act,k),s:scale,x:q.x,y:f.y,z:q.z,a:q.a})
   }
   const seed=this.r
+  this.r=rng(229231)
+  hamiltonGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing,coffee,looking][p],k))
+  this.r=rng(1924235)
+  lobbyGuests((q,k)=>at(q,0,0,pi/2,seated,k),(q,k)=>at(q,0,0,0,talk,k))
   this.r=rng(51210)
   eastInside((p,k)=>at(p,0,0,0,talk,k))
   this.r=rng(536)

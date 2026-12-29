@@ -1,0 +1,14 @@
+# Hamilton and Ramona at the Cardinal Hotel
+
+The street elevations, interior models and navigation are in metres. The two hotel doorways meet in one public space. The guest floors and service areas are outside the walk. The room drawings and fixtures are new models. The sources below are for checking proportions and details.
+
+## 235 Hamilton
+
+* See the [Page & Turnbull evaluation, especially figures 16 through 20](https://www.paloalto.gov/files/assets/public/v/1/planning-amp-development-services/historic-preservation/attachment-b-historic-resource-memorandum-oct-2019.pdf#page=15). Figure 16 reproduces the first floor drawing from the Birge Clark Architectural Papers. Scale it to the two frontages. Follow the axis of the Hamilton vestibule past reception to the fireplace. The Ramona hall runs from the east across the front of the lounge. The main stair and check-in desk are on opposite sides.
+* The [lobby photographs](https://www.kayak.com/Palo-Alto-Hotels-Cardinal-Hotel.61091.ksp) show the turns in the carpeted stairs, the small maroon and cream floor tiles, ivory club chairs, pendant lamps, hood over the fireplace, octagon relief and wrought metal floor lamps. The [Hamilton side from the street](https://www.mapillary.com/app/?pKey=958021985843072&focus=photo&x=0.146&y=0.504&zoom=1.149) shows the twisted shafts and reliefs under the marquee. Compare the [street looking toward Ramona](https://www.mapillary.com/app/?pKey=1271919000779941&focus=photo&x=0.903&y=0.471&zoom=0.272).
+* The registers of the tile pattern, the light well above the diffuser, the key shelving and items on the tables are interpretations. The octagonal crest and brass work are drawn and modelled for the game. The time of day controls illumination through the skylight along with the other daylight sources.
+
+## Hamilton shops
+
+* [Qualia Contemporary Art exterior](https://qualiagallery.com/custom_images/1200x630c/usr/images/pages/mainImage/items/52/529f7605c71c4dccbed87049de7638bb/gallery-exterior.jpg) at 229. The [Almanac’s photographs inside the gallery](https://www.almanacnews.com/ae/2023/11/22/a-look-at-qualia-contemporary-arts-first-show-in-its-new-home/) show the grouped hangings, spacing, frames, lights and pale floor. The works in the model form a fictional exhibition of original ink studies and folded metal sculpture. No attribution to an exhibiting artist is intended.
+* [Lee Optometrics](https://leeoptometrics.com/) at 231. The photograph faces the front window from the rear of the shop. The shelf brackets and hollow vessels run along the east wall. The fitting desk looks toward wooden drawers across the rug. The [entrance is set back on the left](https://www.mapillary.com/app/?pKey=958021985843072&focus=photo&x=0.943&y=0.499&zoom=0.94). The display arrangement, depth of the sales floor and the space behind the counter are estimated.
