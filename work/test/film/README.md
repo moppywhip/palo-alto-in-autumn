@@ -34,7 +34,7 @@ The 3,720 source frames include 120 frames of overlap between two passes down th
 
 ## Restaurant walks
 
-From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=47), follow the central aisle at Local Union 271 to the bar. Watch a cocktail being mixed, order a burger and try French toast by the folding doors. The [Local Union camera path](../lunchFilm.mjs) lasts 36 seconds.
+From [University Avenue](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=50), follow the central aisle at Local Union 271 to the bar. Watch a cocktail being mixed, order a burger and try French toast by the folding doors. The [Local Union camera path](../lunchFilm.mjs) lasts 36 seconds.
 
 At [Wildseed](https://moppywhip.github.io/palo-alto-in-autumn/wildseed.mp4?v=46), enter through the teal doors and follow the oak tables toward the mural. Visit the bar and kitchen, sit by the banquette for mushroom bao and head out to the patio for pizza. The [Wildseed camera path](../wildFilm.mjs) lasts 30 seconds.
 

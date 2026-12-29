@@ -1,6 +1,6 @@
 # A table for lunch
 
-[Watch the 36-second walk from University Avenue to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4).
+[Watch the 36-second walk from University Avenue to the bar](https://moppywhip.github.io/palo-alto-in-autumn/local-union.mp4?v=50).
 
 The Mac game has ten selectable seats at Local Union 271 and five at Wildseed. From the map, choose **Q** for Local Union or **Z** for Wildseed. Press **Space** to go to the door, or **Return** to walk there. Press **Q** at a seat prompt, then use **1** or **2** or click the dish.
 

@@ -1,4 +1,4 @@
-// The Local Union walk in Preview 47. The bar and the outside two-top
+// The Local Union walk in Preview 50. The bar and the outside two-top
 // are playable seats. The server and plate follow the normal game clock.
 import assert from 'node:assert/strict'
 import {diningSeats,nearbyTable} from '../src/dining.js'
