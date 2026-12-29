@@ -236,10 +236,17 @@ struct City{
  JSValue* make(JSContext* ctx){
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
   ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
+  const bool hasCampus=[NSFileManager.defaultManager fileExistsAtPath:path(base,@"campus.bin")];
+  ctx[@"stanfordDistrict"]=@(hasCampus);
   if(ctx==logic){
-   if([NSFileManager.defaultManager fileExistsAtPath:path(base,@"campus.bin")]){
+   if(hasCampus){
     ctx[@"stanfordGrade"]=^double(double x,double z,double last){
      return this->campus.grade(x,z,last);
+    };
+    ctx[@"stanfordFinish"]=^int(double x,double z){
+     int code=4;
+     this->campus.grade(x,z,CampusWalk::missing,&code);
+     return code;
     };
     ctx[@"stanfordBlocked"]=^bool(double x,double z,double y,double radius){
      this->campus.nearby(x,z);
@@ -340,7 +347,7 @@ struct City{
   }
  }
  float clearance(float3 origin,float3 delta){
-  if(origin.x< -700&&!campus.tiles.empty())return campus.camera(origin,delta);
+  const float campusLimit=origin.x< -368&&!campus.tiles.empty()?campus.camera(origin,delta):1.f;
   Sweep ray(origin,delta);
   bool found=false;
   {
@@ -379,7 +386,7 @@ struct City{
     }
    }
   }
-  if(!found)return -1;
+  if(!found)return origin.x< -368&&!campus.tiles.empty()?campusLimit:-1;
   for(auto& t:trees){
    if(sq(t.x-origin.x)+sq(t.z-origin.z)>sq(7.2f))continue;
    float3 p={t.x,t.crown.w,t.z};
@@ -400,7 +407,7 @@ struct City{
   };
   for(auto& a:parked)castCar(a);
   for(auto& a:traffic)castCar(a);
-  return sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f));
+  return std::min(campusLimit,sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f)));
  }
  void actors(float time){
   JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];

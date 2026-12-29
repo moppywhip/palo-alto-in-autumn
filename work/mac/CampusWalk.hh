@@ -5,31 +5,92 @@
 struct CampusWalk {
  struct Face {float3 a,b,c;float3 lo,hi;int type,finish;};
  struct Surface {int d,n,finish,detail;float rough,normal,opacity,grade;};
+ // References point into the immutable vertex streams. Subdivide each
+ // tile into small contiguous runs and hang their bounds on an 8 m grid.
+ // Walls do not disappear at tile boundaries. The renderer can cull
+ // distant buildings without changing the collision model.
+ struct MeshView {const Vertex* vertices;const uint32_t* triangles;};
+ struct Run {float3 lo,hi;uint32_t tile,first,stop,seen;};
+ struct Trunk {float3 origin;float h,r;uint32_t seen;};
+ struct Cell {vector<uint32_t> runs,trees;};
+ struct Region {
+  vector<Face> faces;
+  vector<Trunk> trees;
+  float2 center={10000,10000};
+ };
+ Region feet,lens;
  vector<Geom> tiles;
  vector<Surface> surfaces;
- vector<Face> subset;
- float2 focus={10000,10000};
- void nearby(float x,float z){
-  const float2 here={x,z};
-  if(length_squared(focus-here)<sq(6.f))return;
-  focus=here;
-  subset.clear();
-  float2 low=here-16.f,high=here+16.f;
-  for(auto& g:tiles){
-   if(length_squared(g->center.xz-here)>sq(g->radius+23.f))continue;
-   const auto* indices=g->index();const auto* vertices=g->verts();
-   for(uint32_t j=0;j<g->count;j+=3){
-    const Vertex& v=vertices[indices[j]];
-    auto a=v.pos(),b=vertices[indices[j+1]].pos(),c=vertices[indices[j+2]].pos();
-    auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
-    if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
-    const auto& m=surfaces[(v.mat+64)*256+v.ao];
-    subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish});
+ vector<MeshView> paths;
+ vector<Run> runs;
+ vector<Trunk> trunks;
+ std::unordered_map<int,Cell> cells;
+ uint32_t stamp=0;
+ static int cell(float v){return int(floorf(v*.125f));}
+ static int key(int u,int v){return u*32768+v;}
+ template<class F> static void cover(float2 lo,float2 hi,F&& visit){
+  for(int a=cell(lo.x);a<=cell(hi.x);a++)for(int b=cell(lo.y);b<=cell(hi.y);b++)visit(key(a,b));
+ }
+ void addTree(float3 pos,float h,float radius){
+  if(radius<.034f||h<.57f)return;
+  auto ix=uint32_t(trunks.size());
+  trunks.push_back({pos,h,radius,0});
+  cover(pos.xz-radius,pos.xz+radius,[&](int k){cells[k].trees.push_back(ix);});
+ }
+ void addFloor(const Vertex* v,const uint32_t* index,uint32_t count){
+  auto tile=uint32_t(paths.size());
+  paths.push_back({v,index});
+  for(uint32_t j=0;j<count;){
+   float3 lo={1.e7f,1.e7f,1.e7f},hi=-lo;
+   uint32_t stop=std::min(j+48,count);
+   for(uint32_t i=j;i<stop;i++){
+    auto q=v[index[i]].pos();
+    lo=simd_min(lo,q);hi=simd_max(hi,q);
    }
+   if(!simd_all((lo> -1.e4f)&(hi<1.e4f))||simd_any(hi.xz-lo.xz>260.f))throw std::runtime_error("Invalid walking surface");
+   auto ix=uint32_t(runs.size());
+   runs.push_back({lo,hi,tile,j,stop,0});
+   cover(lo.xz,hi.xz,[&](int k){cells[k].runs.push_back(ix);});
+   j=stop;
   }
+ }
+ void nearby(Region& cache,float2 here,float pad,float stride){
+  if(simd_all(simd_abs(cache.center-here)<stride))return;
+  cache.center=here;
+  auto& subset=cache.faces;
+  subset.clear();cache.trees.clear();
+  float2 low=here-pad,high=here+pad;
+  ++stamp;
+  cover(low,high,[&](int k){
+   auto it=cells.find(k);if(it==cells.end())return;
+   for(auto i:it->second.trees){
+    auto& t=trunks[i];
+    if(t.seen==stamp)continue;
+    t.seen=stamp;
+    if(simd_any(t.origin.xz>high+t.r)||simd_any(t.origin.xz<low-t.r))continue;
+    cache.trees.push_back(t);
+   }
+   for(auto i:it->second.runs){
+    auto& run=runs[i];
+    if(run.seen==stamp)continue;
+    run.seen=stamp;
+    if(simd_any(run.hi.xz<low)||simd_any(run.lo.xz>high))continue;
+    auto& src=paths[run.tile];
+    for(uint32_t j=run.first;j<run.stop;j+=3){
+     const auto* ix=src.triangles+j;
+     const Vertex& v=src.vertices[ix[0]];
+     auto a=v.pos(),b=src.vertices[ix[1]].pos(),c=src.vertices[ix[2]].pos();
+     auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
+     if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
+     const auto& m=surfaces[(v.mat+64)*256+v.ao];
+     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish});
+    }
+   }
+  });
   const auto first=std::partition(subset.begin(),subset.end(),[](const Face& f){return f.type==1;});
   std::partition(first,subset.end(),[](const Face& f){return f.type==2;});
  }
+ void nearby(float x,float z){nearby(feet,float2{x,z},2.7f,1.55f);}
  static float det(float2 a,float2 b){return a.x*b.y-a.y*b.x;}
  static constexpr float missing=-1000.f;
  float grade(float x,float z,float old=missing,int* finish=nullptr){
@@ -37,7 +98,7 @@ struct CampusWalk {
   float2 p={x,z};
   float bare=missing,site=missing,stone=missing;
   int skin=4,hard=3;
-  for(const auto& f:subset){
+  for(const auto& f:feet.faces){
    if(simd_any(p<f.lo.xz)||simd_any(p>f.hi.xz))continue;
    float2 r=f.b.xz-f.a.xz,s=f.c.xz-f.a.xz,q=p-f.a.xz;
    float a=det(r,s);
@@ -60,7 +121,9 @@ struct CampusWalk {
  }
  bool solid(float x,float z,float y,float radius){
   const auto p=float2{x,z};
-  for(auto& f:subset){
+  nearby(x,z);
+  for(auto& t:feet.trees)if(t.origin.y<y+1.7f&&t.origin.y+t.h>y+.23f&&length_squared(t.origin.xz-p)<sq(radius+t.r))return true;
+  for(auto& f:feet.faces){
    if(f.type==1||f.hi.y<y+.29f||f.lo.y>y+1.79f||
       simd_any(f.hi.xz<p-radius)||simd_any(f.lo.xz>p+radius))continue;
    auto edge=[&](float3 a,float3 b){
@@ -92,9 +155,15 @@ struct CampusWalk {
   return false;
  }
  float camera(float3 p,float3 delta){
-  nearby(p.x,p.z);
+  const float margin=std::max(6.2f,length(delta)+.19f);
+  nearby(lens,p.xz,margin+2.7f,2.5f);
   Sweep path(p,delta);
-  for(auto& f:subset)if(!path.excludes(f.lo,f.hi))path.face(f.a,f.b,f.c);
+  for(auto& t:lens.trees){
+   float3 top=t.origin+float3{0,t.h,0};
+   path.edge(t.origin,top,t.r+path.r);
+   path.cap(top,t.r+path.r);
+  }
+  for(auto& f:lens.faces)if(!path.excludes(f.lo,f.hi))path.face(f.a,f.b,f.c);
   return sat((path.best<path.length?path.best-.022f:path.length)/std::max(path.length,.001f));
  }
 };

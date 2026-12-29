@@ -71,6 +71,7 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
 struct Source {
  Geom mesh;
  Instance instance={};
+ const CampusWalk::Surface* finishes=nullptr;
 };
 struct ReflectionSet {
  Buffer triangles;
@@ -120,7 +121,7 @@ struct Reflections {
     if(ob.instance.spin.w==2.f&&a.u< -10.f)continue; // parked, no driver
     // Normals use signed bytes. Material is an unsigned byte. Skip
     // leaf cards here, but retain fired clay (127) and glaze (128).
-    int mat=static_cast<uint8_t>(a.mat);
+    int mat=ob.finishes?ob.finishes[(a.mat+64)*256+a.ao].finish:static_cast<uint8_t>(a.mat);
     if((mat>=99&&mat<=126)||mat==35||mat==74||(mat>=69&&mat<=72)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
     if(std::abs(a.x-center.x)>128&&std::abs(b.x-center.x)>128&&std::abs(c.x-center.x)>128)continue;
@@ -129,7 +130,19 @@ struct Reflections {
     auto cp=cross(u,v);
     if(dot(cp,cp)<.00000027f)continue;
     auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==81||mat==45||mat==47)?leaf:surface;
-    out.push_back(a);out.push_back(b);out.push_back(c);
+    if(ob.finishes){
+     // Ray hits use ordinary scene material codes. Repeated UVs on
+     // survey materials follow their physical plane like campusFinish.
+     auto append=[&](Vertex v){
+      v.mat=mat;v.ao=225;
+      const float ratio=mat==3||mat==2?6.f:mat==4?5.5f:mat==14?3.2f:2.4f;
+      auto n=v.norm();auto p=v.pos();
+      v.u=(fabsf(n.y)>.7f?p.x:p.x*n.z-p.z*n.x)/ratio;
+      v.v=(fabsf(n.y)>.7f?p.z:p.y)/ratio;
+      out.push_back(v);
+     };
+     append(a);append(b);append(c);
+    }else{out.push_back(a);out.push_back(b);out.push_back(c);}
    }
   }
   if(surface.empty()){

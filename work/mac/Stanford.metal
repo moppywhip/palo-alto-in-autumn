@@ -61,19 +61,32 @@ inline float2 memorialInlay(float2 uv){
 
 fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  device const SchoolFinish* finishes [[buffer(5)]],
- texture2d_array<half> maps [[texture(0)]],texture2d_array<half> small [[texture(5)]],
+ texture2d_array<half> maps [[texture(0)]],texture2d_array<half> scans [[texture(3)]],
+ texture2d_array<half> arm [[texture(4)]],texture2d_array<half> small [[texture(5)]],
  texture2d_array<half> regular [[texture(6)]],texture2d_array<half> large [[texture(7)]],
  texture2d_array<half> fine [[texture(8)]]){
  SchoolFinish look=finishes[i.mat];
  float3 p=f.eyeTime.xyz+i.fromEye;
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
+ float3 geometric=n;
  int m=look.record.z;
  float3 base=float3(i.color.rgb);
  float2 uv=i.uv;
  float rough=clamp(look.detail.x,.04f,.96f);
- if(look.record.x>=0){
+ // Asphalt on the two pedestrian and bicycle approaches continues
+ // through the gate. Panel joints begin at the concrete paving inside.
+ float verge=1.f-smoothstep(12.8f,24.5f,abs(p.z-46.817f+.423f*(p.x+470.195f)));
+ verge*=smoothstep(-897.f,-873.f,p.x)*(1.f-smoothstep(-484.f,-459.f,p.x));
+ if(look.record.w==-1&&verge>.55f){
+  m=2;
+  base=float3(.451f,.427f,.396f)*(.911f+.13f*noise(p.xz*.24f));
+ }
+ if(look.record.w==-2&&verge>.55f){
+  float3 grain=float3(maps.sample(tile,float2(p.x,-p.z)/5.49f,2).rgb);
+  base=float3(.443f,.435f,.424f)*grain*1.257f;
+ }else if(look.record.x>=0){
   int art=look.record.w;
-  bool inlay=art!=0&&!(uv.y<.14f&&(uv.x<.096f||uv.x>.902f));
+  bool inlay=art>0&&!(uv.y<.14f&&(uv.x<.096f||uv.x>.902f));
   half4 image=campusPaint(inlay?art:look.record.x,inlay?memorialInlay(uv):uv,f.display.w,small,regular,large,fine);
   if(inlay){
    // The front faced open shade in the survey photograph.
@@ -84,7 +97,8 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   base*=unpremul(image);
  }else if(m==1||m==3||m==4||m==14||m==44||m==5||m==8||m==12||m==2){
   float2 st=abs(n.y)>.7f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
-  float r=m==3||m==2?6.f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;
+  float r=m==3||m==2?5.49f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;
+  if(abs(n.y)>.7f)st.y=-st.y;
   float3 ink=float3(maps.sample(tile,st/r,m).rgb);
   base*=mix(1.f,ink*1.27f,m==4?.93f:m==2?.81f:m==12?.52f:.39f);
   float3 a=dfdx(i.fromEye),b=dfdy(i.fromEye),r1=cross(b,n),r2=cross(n,a);
@@ -102,6 +116,23 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float3 tangent=s*da.x+t*db.x,binormal=s*da.y+t*db.y;
   float scale=sign(dot(a,s))*rsqrt(max(1.e-17f,max(dot(tangent,tangent),dot(binormal,binormal))));
   n=normalize(n*max(.18f,mapped.z)+(tangent*mapped.x-binormal*mapped.y)*scale*look.detail.y);
+ }
+ if(look.detail.w>0.f&&(m==2||m==3||m==4||m==44)){
+  float3 mottling=float3(maps.sample(tile,p.xz*.021f,36).rgb);
+  base*=.735f+mottling*.367f;
+  if(m==44){
+   // Mostly dry annual grass under the arboretum trees, with large
+   // patches of bare soil. Darken the natural floor beneath each oak.
+   float dry=noise(p.xz*.157f+.73f*noise(p.xz*.828f));
+   float tuft=smoothstep(.34f,.76f,dry);
+   float3 grass=float3(maps.sample(tile,p.xz*.217f,4).rgb);
+   base*=mix(float3(.902f,.819f,.731f),float3(1.29f,1.31f,.978f)*grass,tuft);
+  }
+  if(m==4)base*=mix(float3(1),float3(1.29,1.025,.933),sqr(noise(p.xz*.16f)));
+ }
+ if(f.film.w>2.5f){
+  float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
+  if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
  }
  if(m==16)rough=.48f;
  GPixel o;

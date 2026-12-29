@@ -105,9 +105,19 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 export const limits=[-584,-863,884,1453]
-const atStanford=(x,z)=>x< -720&&typeof globalThis.stanfordGrade==='function'
+import {connected,campusOutline} from './campusBoundary.js'
+export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
+export const withinMap=(x,z)=>(x>=limits[0]&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
+  connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
+function stanfordSurface(x,z){
+ const code=globalThis.stanfordFinish(x,z)
+ return code===4?0:code===2?1:code===5?4:code===44?18:2
+}
 function campusArea(x,z){
- if(x> -1390&&z<510)return 'Palm Drive'
+ if(x> -1450&&abs(z-46.817+.423*(x+470.195))<30)return 'Palm Drive'
+ if(x> -1030&&z>595&&z<1020)return 'Stanford Stadium'
+ if(x< -1440&&x> -1740&&z>91&&z<294)return 'Cantor Arts Center'
+ if(x> -1450&&z> -250&&z<510)return 'Stanford Arboretum'
  if(x> -1771&&z>710&&z<955)return 'Hoover Tower'
  if(x> -1757&&x< -1460&&z>417&&z<663)return 'The Oval'
  if(x< -1837&&x> -2018&&z>555&&z<776)return 'Main Quad'
@@ -337,7 +347,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
-  if(atStanford(x,z))return 2
+  if(atStanford(x,z))return stanfordSurface(x,z)
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
@@ -361,7 +371,10 @@ export class Grounds{
   })
  }
  height(x,z){
-  if(atStanford(x,z))return globalThis.stanfordGrade(x,z,-1000)
+  if(atStanford(x,z)){
+   const grade=globalThis.stanfordGrade(x,z,-1000)
+   return grade> -100?grade:.105
+  }
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
@@ -531,17 +544,22 @@ export class Grounds{
  shift(p,dx,dz,radius=walker){
   if(p.terrace&&this.terrace)return this.terrace.shift(p,dx,dz,radius)
   let x=p.x+dx,z=p.z+dz
-  if(atStanford(p.x,p.z)){
+  if(atStanford(x,z)){
    if(!dx&&!dz){p.campusGround=this.height(x,z);return}
+   const grade=p.campusGround??this.height(p.x,p.z)
    const walk=(X,Z)=>{
-    if(X> -735||X< -2590||Z<100||Z>1560)return false
-    const y=globalThis.stanfordGrade(X,Z,p.campusGround??-1000)
-    if(y< -100||y>p.campusGround+.31||y<p.campusGround-.47||globalThis.stanfordBlocked(X,Z,y,radius))return false
-    p.x=X;p.z=Z;p.campusGround=y
+    if(!withinMap(X,Z)||!atStanford(X,Z))return false
+    const y=globalThis.stanfordGrade(X,Z,grade)
+    if(y< -100||y>grade+.304||y<grade-.47||globalThis.stanfordBlocked(X,Z,y,radius))return false
+    p.x=X;p.z=Z;p.campusGround=y;p.cut=null
     return true
    }
    if(!walk(x,z)&&(!dx||!walk(x,p.z))&&dz)walk(p.x,z)
    return
+  }
+  if(connected&&p.campusGround!=null){
+   if(!withinMap(x,z)||Math.abs(p.campusGround-this.height(x,z))>.34)return
+   p.campusGround=null
   }
   const [left,top,right,bottom]=limits
   x=clamp(x,left,right);z=clamp(z,top,bottom)

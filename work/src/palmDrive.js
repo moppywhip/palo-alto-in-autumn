@@ -1,6 +1,7 @@
 // Palm Drive splits east of the stone gates. Each edge and the
 // planted median follow their own bends, then meet University Circle
 // a little east of the bridge. z is positive toward the High School.
+import {connected,westEnd} from './campusBoundary.js'
 import {palmGates} from './palmGates.js'
 import {M,cos,sin,atan2,abs,pi,hypot,min,max,mix,ceil,round,rng,tint,smooth} from './palette.js'
 import {Frame,T,segment,up} from './mesh.js'
@@ -14,7 +15,14 @@ const median=16.724
 const approach= x=>46.817+gateSlope*(x+470.195)
 const deck=(x,v=median)=>v-.2327*(x+382)
 const west=[-728,-674,-632,-598,-563,-536,-505,-487,-476,-468,-463].map((x,i)=>{
+ // Broaden on the campus side. Match the center paint and the two
+ // shared paths at their surveyed joins before the Palo Road crossing.
  const z=approach(x)
+ if(connected&&x< -487){
+  const f=smooth(-487,westEnd,x)
+  const a=z-f*max(-.51,2.093+.01267*(x-westEnd))
+  return [x,a-13.768,a-6.634-.685*f,a,a,a+6.824+.513*f,a+13.791]
+ }
  return [x,z-13.768,z-6.634,z,z,z+6.824,z+13.791]
 })
 const split=[
@@ -43,7 +51,8 @@ const throat=[
  [-344,-8.975,-6.77,5.462,5.462,13.137,23.765]
 ]
 export const stations=[...west,...split,...bridge,...throat]
-const edge=(k,p=stations)=>p.map(row=>[row[0],row[k]])
+const paved=connected?stations.filter(r=>r[0]>=westEnd):stations
+const edge=(k,p=paved)=>p.map(row=>[row[0],row[k]])
 const seg=(p,a,z)=>p.filter(([x])=>x>=a&&x<=z)
 const centerline=stations.map(([x,n,a,r,t])=>[x,(r+t)*.5])
 export const driveAxis=[...centerline,[-339,4.507],[-332,3.354],[-324,2.087],[-316,1.003],[-310,.294],[-303,0]]
@@ -60,8 +69,21 @@ export function palmRoutes(data){
  // as the actual curve from OpenStreetMap. Replace both together.
  data.b=data.b.filter(r=>r[0]!==51466)
  data.r=data.r.filter(r=>!(r[0]==='Palm Drive'||r[0]==='University Avenue'&&r[6][0]===-485))
+ if(connected){
+  // Two canopy centroids from the laser returns fell on the shared
+  // path. Keep the mature trees on their respective soil verges.
+  for(const p of data.t){
+   if(p[0]===-525.25&&p[1]===53.75)p[1]=49.53
+   if(p[0]===-531.25&&p[1]===53.25)p[1]=51.56
+   if(p[2]!==7||p[0]> -478||p[0]<westEnd)continue
+   const x=p[0],s=p[1]<approach(x)?-1:1,k=s<0?2:5
+   const i=west.findIndex(q=>q[0]>=x),a=west[i-1],b=west[i]
+   const line=mix(a[k],b[k],(x-a[0])/(b[0]-a[0]))
+   p[1]=line+s*max(1.18,min(2.056,s*(p[1]-line)))
+  }
+ }
  const pivot=driveAxis.findIndex(v=>v[0]===-413)
- data.r.push(['Palm Drive',6.34,3.49,3.713,3,0,driveAxis.slice(0,pivot+1).flat()])
+ data.r.push(['Palm Drive',6.34,3.49,3.713,3,0,driveAxis.slice(0,pivot+1).filter(p=>!connected||p[0]>=westEnd).flat()])
  data.r.push(['University Avenue',8.63,1.737,4.376,3,0,driveAxis.slice(pivot).flat()])
 }
 function plate(p,c=tile,m=M.ROAD,y=asphalt,k=27,skin=1,label='Palm Drive'){
@@ -75,8 +97,8 @@ function deckGrid(){
  // Both gate paths stay centred on the arched openings.
  const N=edge(2),S=edge(5)
  rowBand(N,edge(3));rowBand(edge(4),S)
- for(let i=1;i<stations.length;i++){
-  const p=stations[i-1],q=stations[i],x=p[0],X=q[0]
+ for(let i=1;i<paved.length;i++){
+  const p=paved[i-1],q=paved[i],x=p[0],X=q[0]
   if(p[3]!==p[4]||q[3]!==q[4]){
    const a=[[x,p[3]],[x,p[4]],[X,q[4]],[X,q[3]]]
    const bridge=x>=-405.5
@@ -84,11 +106,26 @@ function deckGrid(){
   }
   const points=(k,s,t)=>[[x,p[k]+s],[x,p[k]+t],[X,q[k]+t],[X,q[k]+s]]
   if(x< -463){
+   if(connected&&x< -487){
+    // The original base has a straight, constant-width cut. Back the
+    // taper of each path with soil down to the intact lawn.
+    const border=(x,side)=>[x,approach(x)+side*14.5]
+    plate([border(x,-1),border(x,1),border(X,1),border(X,-1)],0x87804a,M.GRASS,.096,0,0)
+   }
    for(let d of [-1,1]){
     const k=d<0?2:5
-    const r=2.925*d,w=6.786*d
-    plate(points(k,0,r),mixBed,M.GRASS,.179,18,0)
-    plate(points(k,r,w),0x736d65,M.ROAD,.188,10,2)
+    const offsets=row=>{
+     const f=connected?smooth(-487,westEnd,row[0]):0
+     const lawn=mix(2.925,d<0?3.949:4.433,f),outside=mix(6.786,d<0?7.405:7.718,f)
+     return [0,d*lawn,d*outside].map(z=>[row[0],row[k]+z])
+    }
+    const [a,b,c]=offsets(p),[e,f,g]=offsets(q)
+    plate([a,b,f,e],mixBed,M.GRASS,.179,18,0)
+    plate([b,c,g,f],0x736d65,M.ROAD,.188,10,2)
+    if(connected){
+     const cap=[c,g].map(v=>position(v,.188))
+     buildPatch([cap[0],cap[1],position(g,.087),position(c,.087)],'Palm Drive',0x706753,M.CONCRETE,-1)
+    }
    }
   }else for(let side of [-1,1]){
    const a=side===1?5:2,b=a+side
@@ -200,7 +237,7 @@ function paintDeck(b,_,l){
    const n=round(f.len/10.17)
    for(let j=0;j<n;j++)f.flat(f.len*((j+.5)/n-.5),paintY,0,2.796,.099,cream,M.WHITELINE)
   }
-  paint(b,inset(seg(centerline,-728,-454),.113*side),yellow,.115)
+  paint(b,inset(seg(centerline,connected?westEnd:-728,-454),.113*side),yellow,.115)
   const stripe=seg(edge(k),-405.4,-353)
   for(let i=1;i<stripe.length;i++){
    const a=stripe[i-1][0],c=stripe[i][0],t=median+side*4.743

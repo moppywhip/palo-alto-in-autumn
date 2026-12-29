@@ -74,6 +74,9 @@ import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
 import {abs,hypot,floor,min,max} from './palette.js'
+import {connected,campusOutline} from './campusBoundary.js'
+import {cutRegion} from './regionCuts.js'
+const park=connected?cutRegion(campusOutline,new Set(['El Camino Real','University Avenue','Palm Drive','Quarry Road','Embarcadero Road','Sand Hill Road'])):null
 const cellSize=45
 // This stage applies survey corrections to plain data, before the spatial
 // index, bookings, lights and interactive scene objects are constructed.
@@ -97,6 +100,7 @@ export function prepareWorld(data){
   byronSite(data)
   websterSite(data)
   marketSite(data)
+  park?.trimOldSurvey(data)
   registerCrowns(data)
   prepareGround(data)
 }

@@ -1,0 +1,67 @@
+// Run third-person controls against the packaged survey with no window.
+// Accept an explicit sequence of waypoints or ask the in-game guide.
+#include "../mac/Renderer.hh"
+#include <sstream>
+#include <iostream>
+static int trip(City& city,const std::string& input){
+ std::istringstream in(input);
+ std::string name;int bike,hz,goal;float x,z;
+ if(!(in>>name>>bike>>hz>>goal>>x>>z))return 0;
+ vector<float2> route={float2{x,z}};
+ while(in>>x>>z)route.push_back(float2{x,z});
+ if(hz<10||hz>240||goal>=int(city.targets.count))return 1;
+ auto a=route.front();float dt=1.f/hz;int flags=16|(bike?1:0);
+ city.view(a.x,a.y,2.768f,.075f);city.load(50,3,true);
+ for(int i=0;i<12;i++)city.tick(dt,0,0,0,0,flags,1);
+ if(goal>=0){
+  if(city.guide(goal)!=1){printf("%s %d could not plan trip to %d\n",name.c_str(),bike,goal);return 1;}
+  a={[city.targets[goal][@"x"] floatValue],[city.targets[goal][@"z"] floatValue]};
+  route.push_back(a);
+ }
+ float distance=0,dy=0,eye=0,stall=0;float2 prev=city.p.pos().xz;
+ int n=0,step=1;auto start=seconds();
+ double worst=0;
+ float threshold=bike?.43f:.185f;
+ while(step<route.size()&&n<hz*2100){@autoreleasepool{
+  float3 p=city.p.pos();auto lens=city.lens().pos();
+  float2 d=route[step]-p.xz;
+  if(goal>=0){if(!city.guiding)break;}
+  else if(length_squared(d)<sq(threshold)){step++;continue;}
+  float turn=atan2f(d.y,d.x)-city.p.a;
+  turn=atan2f(sinf(turn),cosf(turn));
+  float da=goal>=0?0:turn;
+  auto t=seconds();
+  city.tick(dt,0,goal>=0?0:1,da,0,flags,1);n++;
+  auto next=city.p.pos();
+  worst=std::max(worst,seconds()-t);
+  float disp=length(next.xz-p.xz);
+  if(!simd_all(simd_abs(next)<1.e4f)||disp>std::max(1.f,14.f*dt)||fabsf(next.y-p.y)>.59f){
+   printf("%s position changed unexpectedly at %.3f %.3f, moved %.2f, height %.2f\n",name.c_str(),p.x,p.z,disp,next.y-p.y);return 1;
+  }
+  distance+=disp;
+  dy=std::max(dy,fabsf(p.y-next.y));
+  if(n>8&&fabsf(da)<.017f)eye=std::max(eye,length(lens-city.lens().pos()));
+  if(length_squared(next.xz-prev)<.16f)stall+=dt;
+  else{stall=0;prev=next.xz;}
+  if(stall>3.0f)break;
+  if(n%(hz*3)==0)city.load(50,3,true);
+ }}
+ bool done=goal>=0?!city.guiding&&length(city.p.pos().xz-route.back())<.7f:step==route.size();
+ printf("%s %s %dHz %s at %.2f %.2f y=%.2f %s. %.1fm, %d frames, peak step %.3fm vertical %.3fm camera, %.2fms tick peak, %.2fs\n",
+   name.c_str(),bike?"ride":"walk",hz,done?"OK":"BLOCKED",city.p.x,city.p.z,city.p.y,city.where.UTF8String,distance,n,dy,eye,worst*1e3,seconds()-start);
+ if(!done)printf("  leg %d to %.2f %.2f, %.2fm left, stall %.1fs\n",step,route[step].x,route[step].y,city.left,stall);
+ return !done;
+}
+int main(int argc,char**argv){
+ @autoreleasepool{try{
+  auto dev=MTLCreateSystemDefaultDevice();if(!dev)return 2;
+  City city(dev,argc<2?@"build/ready":[NSString stringWithUTF8String:argv[1]]);
+  Renderer renderer(dev,city);
+  int issues=0;
+  std::string text;
+  while(std::getline(std::cin,text)){
+   @autoreleasepool{issues+=trip(city,text);fflush(stdout);}
+  }
+  return issues>0;
+ }catch(const std::exception& e){fprintf(stderr,"Travel test failed: %s\n",e.what());return 1;}}
+}

@@ -107,11 +107,14 @@ struct Renderer {
   vista.setup(dev,library,city.base);
   art.setup(dev,queue,city.base);
   stanford.load(dev,queue,library,city.base,art);
-  grove.load(dev,library,city.base);
+  grove.load(dev,library,city.base,city.campus);
   if(!stanford.tiles.empty()){
    city.campus.tiles=stanford.tiles;
    auto table=(const CampusWalk::Surface*)stanford.surfaces.contents;
    city.campus.surfaces.assign(table,table+stanford.surfaces.length/sizeof(CampusWalk::Surface));
+   city.campus.runs.reserve(1070000);
+   city.campus.cells.reserve(204000);
+   for(auto& tile:city.campus.tiles)city.campus.addFloor(tile->verts(),tile->index(),tile->count);
   }
   if(city.arboretum.empty())city.treeModels();
   vista.makeCrowns(queue,library,city,art.maps,writeNear);
@@ -198,7 +201,7 @@ struct Renderer {
    if(needsRays){
     float range=quality>=2?100.f:74.f;
     for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
-    for(auto& g:stanford.nearby)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
+    for(auto& g:stanford.nearby)if(length(g->center-p)<range+g->radius)stuff.push_back({g,{},city.campus.surfaces.data()});
     for(auto& a:city.parked){
      float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
      stuff.push_back({city.models.at(10*a.key+(d<25?1:0)),asActor(a)});
@@ -492,7 +495,7 @@ struct Renderer {
   // The opaque products, mullions, street furniture and people have already
   // written depth. Keep the closest exposed glass interface for each ray.
   if(!cast){
-   if(stanford.tiles.empty()||p.x> -1060.f)triangles+=vista.draw(e,f,frustum,draws);
+   triangles+=vista.draw(e,f,frustum,draws);
    [e setRenderPipelineState:glazing];
    [e setDepthStencilState:readNear];
    [e setVertexBufferOffset:0 atIndex:2];

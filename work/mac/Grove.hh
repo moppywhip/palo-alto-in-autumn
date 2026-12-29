@@ -7,7 +7,33 @@
 struct Grove {
  struct Plant {float4 root,form;};
  struct Level {Buffer v,i;uint32_t count;vector<uint32_t> list;};
- struct PlantKind {Level pair[2];float height,radius;};
+ struct PlantKind {Level pair[2];float height,radius,trunk=0;};
+ // Use a cross section of the solid trunk. The palm's spreading fronds
+ // and a redwood's low branches do not set the footprint on the path.
+ static float section(const Vertex* v,const uint16_t* ix,uint32_t count,float h){
+  float cut=std::min(1.f,h*.081f);
+  vector<float> widths;
+  for(uint32_t i=0;i<count;i+=3){
+   if(v[ix[i]].mat&8)continue;
+   for(unsigned t=0;t<3;t++){
+    float3 a=v[ix[i+t]].pos(),b=v[ix[i+(t+1)%3]].pos();
+    if((a.y>cut)==(b.y>cut))continue;
+    widths.push_back(length(a.xz+(b.xz-a.xz)*((cut-a.y)/(b.y-a.y))));
+   }
+  }
+  if(widths.empty())return 0;
+  auto mid=widths.begin()+widths.size()/2;
+  std::nth_element(widths.begin(),mid,widths.end());
+  return std::min(*mid,std::max(.26f,.041f*h));
+ }
+ static void trunk(CampusWalk& path,const Plant& item,const PlantKind& kind){
+  float height=kind.height*item.root.w;
+  if(height<.92f)return;
+  float w=length(item.form.xy);
+  float radius=w*kind.trunk;
+  if(height<3.f&&kind.trunk>0.f)radius=std::max(radius,std::min(.437f,kind.radius*w*.49f));
+  if(radius>.029f)path.addTree(item.root.xyz,std::min(6.f,height*.74f),radius);
+ }
  struct Stand {float3 center;float radius;size_t begin,end;};
  vector<PlantKind> kinds;
  vector<Stand> stands;
@@ -17,7 +43,7 @@ struct Grove {
  array<Buffer,3> visible;
  Buffer poses;
  size_t cursor=0,plants=0,close=0;
- void load(GPU dev,id<MTLLibrary> library,NSString* base){
+ void load(GPU dev,id<MTLLibrary> library,NSString* base,CampusWalk& walk){
   auto filename=path(base,@"grove.bin");
   if(![NSFileManager.defaultManager fileExistsAtPath:filename])return;
   @autoreleasepool{
@@ -66,6 +92,8 @@ struct Grove {
       if(slot>=6||verts[k].ao>=sizes[slot])fail(@"Invalid grove texture index");
      }
     }
+    const auto& near=kind.pair[0];
+    kind.trunk=section((const Vertex*)near.v.contents,(const uint16_t*)near.i.contents,near.count,kind.height);
    }
    if(!count)return;
    poses=[dev newBufferWithBytes:src.take(count*sizeof(Plant)) length:count*sizeof(Plant) options:MTLResourceStorageModeShared];
@@ -82,6 +110,7 @@ struct Grove {
      const auto& plant=at[i];
      if(!std::isfinite(length_squared(plant.root)+length_squared(plant.form))||plant.form.w<0||plant.form.w>=models)fail(@"Invalid plant pose");
      auto& kind=kinds[int(plant.form.w)];
+     trunk(walk,plant,kind);
      const float h=plant.root.w*kind.height*.5f;
      const float r=length(plant.form.xy)*kind.radius;
      const auto p=plant.root.xyz+float3{0,h,0};

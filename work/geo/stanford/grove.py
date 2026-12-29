@@ -12,6 +12,7 @@ import numpy as np
 from source import work, cache, correct, inputs, prepare_basis
 from gltf import Model, streets, E, S
 from bake import V, gamma, datum, pitch
+from boundary import belongs, offset
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -104,6 +105,8 @@ def locations(keys,bounds):
     # 125 zero-scale records have no volume. Exclude before transforming
     # normals or computing crown extents.
     keep=(x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)&(W>0)&(H>0)
+    keep &= belongs(x,z)
+    y+=offset(x,z)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')
@@ -141,7 +144,7 @@ def generate(dest,bounds):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('--rectangle',nargs=4,type=int,default=[-2270,156,-1260,1180])
+    parser.add_argument('--rectangle',nargs=4,type=int,default=[-3780,-1170,-200,2860])
     parser.add_argument('--dest',type=Path,default=work/'build/ready')
     args=parser.parse_args()
     generate(args.dest/'grove.bin',args.rectangle)

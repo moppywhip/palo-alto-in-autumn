@@ -7,7 +7,7 @@ import {Service,nearbyTable} from './dining.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
 import {places,paly,start,closest} from './places.js'
-import {district,limits} from './grounding.js'
+import {district,withinMap} from './grounding.js'
 import {passageAt,isOver} from './under.js'
 import {clamp,cos,sin,min,max,hypot,abs,pi} from './palette.js'
 export class Walker{
@@ -32,7 +32,7 @@ export class Walker{
   const p=this.p;const psg=passageAt(x,z)
   this.stop();this.lookWait=0;this.endLook=0
   resetLift(this,goal.terrace)
-  Object.assign(p,{x,z,a,b,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
+  Object.assign(p,{x,z,a,b,campusGround:null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
   this.g.stream?.spawn(p,goal.lower)
   this.g.shift(p,0,0)
   this.height=this.g.floor(p);p.y=this.height+1.636
@@ -173,7 +173,7 @@ export class Walker{
   let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
   p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
   this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p))
-  if(p.x<limits[0]+.34&&p.x> -720||p.x>limits[2]-.34||p.z<limits[1]+.34||p.z>limits[3]-.34){
+  if(!withinMap(p.x-.34,p.z)||!withinMap(p.x+.34,p.z)||!withinMap(p.x,p.z-.34)||!withinMap(p.x,p.z+.34)){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'
     this.lastBoundary=this.t+4.5

@@ -20,6 +20,7 @@ from PIL import Image
 from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
+import boundary
 
 # Preserve the measured climb across the Oval to the gallery of the Quad.
 # The gate at Palm Drive is at about 20.8 m NAVD88. Stanford's local zero
@@ -44,6 +45,10 @@ def gamma(linear):
 def finish(name, material, category):
     """Surface code in the game's deferred lighting pass."""
     pbr = material.get('pbrMetallicRoughness',{})
+    if name in ('ground_ddfad42e','ground_c61548b2','ground_268dde80','ground_1e9f5329'):
+        return 2
+    if name=='ground_eb1b81ca':
+        return 46
     if any(a in name for a in ('stained','art_glass','lamp_glass')):
         return 22
     if 'glass' in name or 'glazing' in name or 'pane_blue' in name:
@@ -126,6 +131,11 @@ class Library:
         surface = 0
         if category=='ground':
             surface = 1 if 'terrain' in model.name else 2
+        if name=='ground_a76e1f4d':
+            # The foot and cycle path at the gate uses a dark seal coat.
+            inlay=-1
+        if name=='ground_ddfad42e':
+            inlay=-2
         entry = struct.pack('<4i4f',diffuse,tangent,kind,inlay,rough,amount,threshold,surface)
         if entry not in self.lines:
             self.lines[entry] = len(self.lines)
@@ -158,7 +168,7 @@ class District:
     def place(self,name,row):
         if name.startswith('buildings/'):
             x,_,z = row['center']
-            if not self.in_bounds(*streets(x,z)):
+            if not self.in_bounds(*streets(x,z)) or not boundary.belongs(*streets(x,z)):
                 return
         path = cache / name
         if not correct(path,row['sha256']):
@@ -180,7 +190,6 @@ class District:
                 mid = mid[pick]
             if not len(ix):
                 continue
-            self.triangles[category]+=len(ix)
             codes = self.library.add(source,material,category)
             assert codes < 16384
             v = np.zeros(len(coords),V)
@@ -196,6 +205,15 @@ class District:
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
             assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
+            if category=='ground':
+                v,ix=boundary.cut(v,ix,material.get('name',''))
+                if not len(ix):
+                    continue
+                mid=v['p'][ix].mean(axis=1)
+            elif category=='buildings' and v['p'][:,0].max()>-1160.:
+                # A building placed on a slope moves rigidly with its foundation.
+                v['p'][:,1]+=boundary.offset(*streets(x,z))
+            self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
         if name=='buildings/w836474103-memorial-church.glb':
             for pos,normal,ix,rgb,mat in memorial.Portico().complete():
@@ -245,7 +263,7 @@ class District:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--rectangle',nargs=4,type=int,default=[-2270,156,-1260,1180])
+    parser.add_argument('--rectangle',nargs=4,type=int,default=[-3780,-1170,-200,2860])
     parser.add_argument('--dest',type=Path,default=work/'build/ready')
     parser.add_argument('--focus',action='store_true',help='Only principal campus buildings for render tests.')
     args = parser.parse_args()

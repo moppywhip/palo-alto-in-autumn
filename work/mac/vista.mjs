@@ -2,10 +2,12 @@
 // walker streams. Preserve large wall and roof faces, taller roof trim,
 // road surfaces and window courses. Sub-pixel details need no texture atlas.
 // This mesh only draws behind the ordinary fully lit street for each preset.
+import './useCampus.mjs'
+import {connected,campusOutline} from '../src/campusBoundary.js'
 import {writeFileSync,readFileSync} from 'node:fs'
 import {setPrinter} from '../src/atlas.js'
 import {hoover,stanfordStadium} from './campusView.mjs'
-import {Batch} from '../src/mesh.js'
+import {Batch,inside} from '../src/mesh.js'
 import {World} from '../src/world.js'
 import {rng,M} from '../src/palette.js'
 import {firstMeasured} from '../src/avenueSurvey.js'
@@ -91,14 +93,18 @@ for(const t of world.data.t){
  else tree(x,z,root,h,w,color,k*6+j,Math.cos(angle)<0,u,v,knots)
 }
 outside=true
-mesh(hoover(),-1716,886)
-mesh(stanfordStadium(),-790,823)
+const surveyed=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)
+if(!connected){
+ mesh(hoover(),-1716,886)
+ mesh(stanfordStadium(),-790,823)
+}
 const {roofs,trees,ground}=JSON.parse(readFileSync('assets/outlook.json'))
 // Keep only surveyed footprints with laser returns inside them. The
 // precise exterior finish is unknown beyond the walking area.
 const batch=new Batch(192)
 for(const [id,y,H,p] of roofs){
  const x=p[0],z=p[1],r=rng(id)
+ if(surveyed(x,z))continue
  const tile=x< -1030&&z>120&&z<1560
  const color=r.pick(tile?[0xbf775b,0xc36d51,0xa86549]:[0x716960,0xa69887,0x918781,0x857265])
  batch.vi=batch.ii=0
@@ -116,7 +122,7 @@ for(const [id,y,H,p] of roofs){
 const [x0,z0,step,Y]=ground,margin=(x,z)=>Math.hypot(Math.max(0,x-884,-584-x),Math.max(0,z-1453,-863-z))
 for(let j=0;j+1<Y.length;j++)for(let i=0;i+1<Y[j].length;i++){
  const x=x0+i*step,z=z0+j*step
- if(margin(x+step/2,z+step/2)<72)continue
+ if(margin(x+step/2,z+step/2)<72||surveyed(x+step/2,z+step/2))continue
  const p=(a,b)=>[x+a*step,Y[j+b][i+a]-2.5,z+b*step]
  batch.vi=batch.ii=0
  batch.quad(p(0,0),p(0,1),p(1,1),p(1,0),0x837d5e,0,[0,1,0])
@@ -124,6 +130,7 @@ for(let j=0;j+1<Y.length;j++)for(let i=0;i+1<Y[j].length;i++){
 }
 for(let j=0;j<trees.length;j+=4){
  let x=trees[j]/10,z=trees[j+1]/10,y=trees[j+2]/10,H=trees[j+3]/10
+ if(surveyed(x,z))continue
  let r=rng(x-z*18.732),hue=r.pick([0x3b5839,0x5f713e,0x868243,0x48553c,0x445e3d,0x6d7735,0x9f7135,0x5e6d38])
  const R=Math.min(H*.435,9.33)*r.b(.72,1.21)
  const kind=(H>25&&r()>.37)?4:r.pick([3,5,8,11,12,16,17])
@@ -144,5 +151,5 @@ for(let i=0;i<tiles.length;i++){
 table.write('VIEW')
 table.writeUInt32LE(tiles.length,4);table.writeUInt32LE(count,8);table.writeUInt32LE(start,12)
 const scene=Buffer.concat([table,...records,...indices])
-writeFileSync('build/ready/vista.mesh',scene)
+writeFileSync((process.env.AUTUMN_READY||'build/ready')+'/vista.mesh',scene)
 console.log('Long view',{cells:tiles.length,buildingsAndGround:facets,crowns,triangles:start/3,vertices:count,bytes:scene.length})
