@@ -8,8 +8,9 @@ import {pose,transform,Stride,Bones,walk,riding,seated} from '../src/pose.js'
 import {signalPhase} from '../src/traffic.js'
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null),g=w.nav,c=w.life.crowd
 let tests=0
-function clear(x,z){
- if(g.occupied(x,z,.242)||g.inside(x,z))assert.fail('Placement in obstacle at '+x+','+z)
+function clear(x,z,layer){
+ const floor=g.above(layer)
+ if(floor.occupied(x,z,.242)||floor.inside(x,z))assert.fail('Placement in obstacle at '+x+','+z)
  tests++
 }
 // Models 40–43 carry a bike. Its front and rear hubs have no frame
@@ -22,7 +23,10 @@ for(let a of [...c.static,...c.patrons]){
  assert(people.includes(a.k),'Invalid person '+a.k+' at '+a.x+', '+a.z)
  assert([a.x,a.y,a.z,a.a,a.s].every(Number.isFinite),'Non-finite transform for '+a.k)
 }
-for(let a of c.static)if(a.act!==seated)clear(a.x,a.z)
+for(let a of c.static)if(a.act!==seated){
+  clear(a.x,a.z,a.layer)
+  if(a.layer)assert(Math.abs(g.above(a.layer).floor(a)-a.y)<.081,'missing storey beneath '+a.k)
+}
 for(let {path} of c.ways)for(let t=0;t<=path.len;t+=.121)for(let s of [-.49,0,.49]){
  let [x,y,z]=location(path,t,s)
  clear(x,z)

@@ -102,7 +102,8 @@ export function walkClear(nav,p,a,b,list){
   const before=(x-q.x)**2+(z-q.z)**2
   const after=(p.x-q.x)**2+(p.z-q.z)**2
   if(after+.0000001>=min((.311+q.r)**2,before))continue
-  p.x=x;p.z=z;p.cut=cut;p.bridge=bridge;p.below=below;p.deck=deck
+  p.x=x;p.z=z;p.cut=cut;p.bridge=bridge;p.below=below
+  if(p.deck!==deck)p.deck=deck
   break
  }
 }

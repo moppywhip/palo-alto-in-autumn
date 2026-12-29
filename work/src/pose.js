@@ -133,7 +133,12 @@ export function exchange(t,p,phase){
  const angle=p.angle*(1-.451*glance)+sin(t*.687+phase)*.086
  const hand=phase<3.218?1:-1
  const gesture=speaking*(.564+.288*sin(4.667*t+phase)+.147*cos(t*7.315+phase))
- return {speaking:speaking*syllable,nod,glance,angle,hand,gesture}
+ // A whole hand coming up from a lap takes longer than a syllable.
+ // Give it a full rise and fall over the speaker's turn. Lip motion,
+ // nods and small gestures at a table keep their faster timing.
+ const span=smooth(.039,.361,q)*(1-smooth(.664,.968,q))
+ const reach=span*(.746+.131*sin(2.73*t+phase))
+ return {speaking:speaking*syllable,nod,glance,angle,hand,gesture,reach}
 }
 
 function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warmth){
@@ -441,7 +446,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lower=1.715-.642*tap+.073*sin(time*5.7)
   }
   if(sit){upper=.202+.095*d;lower=1.476+.281*sin(time*.92+phase+d)}
-  if(dialog&&!meal)lift=dialog.hand===d?dialog.gesture:dialog.speaking*.176
+  if(dialog&&!meal)lift=support?.bench?dialog.reach*(dialog.hand===d?1:.184):dialog.hand===d?dialog.gesture:dialog.speaking*.176
   if(reach){upper=action===phone?.17:-.192;lower=action===phone?2.122:1.541}
   if(action===talk){
    upper+=.412*lift*lift

@@ -173,6 +173,7 @@ export class Crowd{
    const outfit=this.design(act,k)
    if(shirt)outfit.c=shirt
    const actor={...outfit,x,y,z,a}
+   if(plane.layer)actor.layer=plane.layer
    this.static.push(actor)
    return actor
   }
