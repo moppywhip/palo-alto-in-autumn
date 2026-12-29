@@ -520,7 +520,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   if(serving){
    wristX=tray.wrist[0];wristY=tray.wrist[1];wristZ=tray.wrist[2]
    pronation=-d*(pi/2-.962*tray.open)
-   hand=pi/2-.913*tray.open
+   hand=pi/2-mix(tray.tilt,.913,tray.open)
   }
   const grip=task&&(d<0?task.left:task.right)
   if(grip){
@@ -564,7 +564,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
   if(grip)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,grip.roll,pronation)
   else if(rail)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.058,pronation)
-  else if(serving)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,mix(tray.turn,.061*d,tray.open),pronation)
+  else if(serving){
+   // Pitch toward the rim in the plane of the plate. Apply the angle
+   // of approach afterwards so a mirrored delivery has the same grip.
+   const k=arm+24,r=mix(tray.turn,.061*d,tray.open),u=cos(r),v=sin(r)
+   armJoint(out,k,.843,local,wristX,wristY,wristZ,hand,0,pronation)
+   for(let i=k;i<k+4;i++){
+    const a=out[i]-(i===k+3?wristX:0),b=out[i+8]-(i===k+3?wristZ:0)
+    out[i]=a*u+b*v+(i===k+3?wristX:0)
+    out[i+8]=b*u-a*v+(i===k+3?wristZ:0)
+   }
+  }
   else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
   else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)

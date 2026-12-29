@@ -4,13 +4,14 @@ import assert from 'node:assert/strict'
 import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
 import {Stride,transform} from '../src/pose.js'
-import {shoulders} from '../src/person.js'
-import {counter,room,stools,tables,barDepth} from '../src/unionTables.js'
-import {curbSeats,windowTables} from '../src/unionOutside.js'
+import {mealMesh} from '../src/meals.js'
+import {person,shoulders} from '../src/person.js'
+import {counter,room,stools,tables,barDepth,tableCandle,tableBottle} from '../src/unionTables.js'
+import {curbSeats,windowTables,patioBottle,patioCandle} from '../src/unionOutside.js'
 import {unionGuests} from '../src/union271.js'
 import {wildGuests} from '../src/wildTables.js'
 
-const {hypot,abs,sin,cos}=Math
+const {hypot,abs,sin,cos,min,max}=Math
 const seats=[],staff=[],J=new Float32Array(Stride)
 unionGuests(seat=>seats.push(seat),(f,x,z)=>staff.push(f.sub(x,z)))
 wildGuests((f,x,z)=>seats.push(f.sub(x,z)))
@@ -20,13 +21,71 @@ tables(null,null,p=>chairs.push(p))
 const street=[]
 curbSeats(null,null,(f,i)=>{if(i>=5)street.push(f)})
 windowTables(null,null,f=>street.push(f))
-const digits=[[.033,.697],[.015,.691],[-.003,.697],[-.021,.715],[.045,.745]]
-let frames=0
+
+// Include the water bottle's full diameter even though the neck and
+// the shoulder narrow at the height of the serving arm.
+const objects=[]
+function obstacle(q,r,h,label){
+ objects.push({x:q.x,y:q.y+h,z:q.z,r,label})
+}
+tables(null,(p,j,h)=>{
+ const f=p.sub(0,0,0,h),c=tableCandle(f,j),v=tableBottle(f,j)
+ if(c)obstacle(c,.036,.071,'candle')
+ if(v)obstacle(v,.046,.265,'bottle')
+})
+curbSeats(null,(q,i)=>{
+ const t=patioCandle(q,i)
+ if(t)obstacle(t,.036,.071,'candle')
+ obstacle(patioBottle(q,i),.046,.265,'bottle')
+})
+assert.equal(objects.length,33)
+
+// Underside of the porcelain plate and aluminium pan, from the model.
+function underside(b,pizza){
+ const target=pizza?.094:.0027
+ const cur=[],used=new Set()
+ for(let i=0;i<b.vi;i++){
+  const [x,y,z]=b.v.subarray(i*5,i*5+3)
+  if(Math.abs(z)>1e-7||x<=0)continue
+  if(!cur.length&&(Math.abs(y-target)>.00002||x>.001))continue
+  if(used.has(x))continue
+  used.add(x)
+  if(cur.length&&x<cur.at(-1)[0])break
+  cur.push([x,y])
+ }
+ const R=cur.at(-1)[0]
+ assert(cur.length>=5&&R>.144&&R<.160)
+ const height=distance=>{
+  let i=cur.length-1
+  while(i>1&&distance<cur[i-1][0])i--
+  const [x,y]=cur[i],[a,b]=cur[i-1]
+  return b+(y-b)*(Math.min(distance,x)-a)/(x-a)
+ }
+ return {R,height}
+}
+const serving=[0,1,2,3].map(i=>underside(mealMesh(150+i,2),i===3))
+const limbs=new Map()
+function arm(k,h){
+ const key=100*k+h
+ if(!limbs.has(key)){
+  const b=person(k,2),list=[]
+  for(let i=0;i<b.vi;i++){
+   const j=i*5,m=b.v[j+3],s=b.v[j+4]
+   if(m!==h&&m!==h-1)continue
+   list.push({m,p:b.v.slice(j,j+3),next:s|0,w:s%1})
+  }
+  limbs.set(key,list)
+ }
+ return limbs.get(key)
+}
+let frames=0,nearest=Infinity,highest=0,utensil=Infinity,countertop=Infinity,props=Infinity
 for(const q of diningSeats)for(let choice=0;choice<2;choice++){
  const {plate:f,id}=q.table
  const item=(q.venue-1)*2+choice
- const radius=[.156,.151,.145,.159][item]
+ const {R,height}=serving[item]
  const water=f.p(.223,.092,-.136)
+ const close=objects.filter(v=>hypot(v.x-f.x,v.z-f.z)<1.26)
+ close.push({x:water[0],y:water[1]+.005,z:water[2],r:.036,label:'glass'})
  let before
  for(let i=0;i<=Math.ceil(awayAt*90);i++){
   const t=i/90,d=handoff(q,{t,item}),{position:p,root,k,yaw,scale,joint}=d
@@ -60,21 +119,50 @@ for(const q of diningSeats)for(let choice=0;choice<2;choice++){
   const side=joint.d,h=side>0?14:8,w=side*.194*shoulders(k)
   const wrist=point(h,0,.843,w),forearm=point(h-1,0,.843,w)
   assert(hypot(...wrist.map((n,j)=>n-forearm[j]))<.001,id+' separated wrist')
-  const clear=(a,r)=>a[1]>water[1]+.005||hypot(a[0]-water[0],a[2]-water[2])>.036+r
-  assert(clear(p,radius),id+' glass hit by plate')
-  let contact=0
-  for(const [u,y]of digits){
-   const tip=point(h,u,y,w-.032*side)
-   assert(clear(tip,.008),id+' glass hit by finger')
-   const dist=hypot(tip[0]-p[0],tip[2]-p[2])
-   if(dist>radius)continue
-   // The pizza pan is above the wire stand. Measure the raised rim
-   // that actually rests on the palm, with 8 mm fingertip pads.
-   const dy=tip[1]-p[1]-(item===3?.094:0)
-   assert(dy<.003,id+' fingers above plate')
-   if(abs(dy)<.009)contact++
+  for(const v of close){
+   const diff=max(p[1]-v.y,hypot(p[0]-v.x,p[2]-v.z)-R-v.r)
+   assert(diff>0,id+' plate touched '+v.label)
+   props=min(props,diff)
   }
-  if(t<1.524)assert(contact>=2,id+' unsupported dish at '+t)
+
+  let contact=0,gap=Infinity
+  const C=cos(f.a),S=sin(f.a)
+  for(const a of arm(k,h)){
+   const {m,p:vertex,next,w}=a
+   const U=transform(J,m,vertex)
+   if(w){
+    const V=transform(J,next,vertex)
+    for(let j=0;j<3;j++)U[j]+=w*(V[j]-U[j])
+   }
+   const X=x+scale*(U[0]*cos(yaw)-U[2]*sin(yaw))
+   const Y=q.base+scale*U[1]
+   const Z=z+scale*(U[0]*sin(yaw)+U[2]*cos(yaw))
+   for(const v of close){
+    if(Y>v.y+.04||abs(X-v.x)>.14||abs(Z-v.z)>.14)continue
+    props=min(props,max(Y-v.y,hypot(X-v.x,Z-v.z)-v.r))
+   }
+   const A=(X-f.x)*C+(Z-f.z)*S,B=(Z-f.z)*C-(X-f.x)*S,D=Y-f.y
+   // Bound the fork and knife, including the height of the cloth.
+   utensil=min(utensil,max(abs(A+.203)-.015,abs(B-.018)-.105,D-.019),
+    max(abs(A-.193)-.01,abs(B-.019)-.114,D-.01))
+   if(m!==h||t<.03||t>2.143)continue
+   if(t>=1.16&&t<=2.09)countertop=min(countertop,D)
+   const dist=hypot(p[0]-X,p[2]-Z)
+   if(dist>R+.017)continue
+   const dy=p[1]+height(dist)-Y
+   const sep=max(dist-R,dy)
+   gap=min(gap,sep)
+   if(dist<=R&&dy>=0&&dy<.009)contact++
+  }
+  nearest=min(nearest,gap)
+  if(t>=.03&&t<1.812){
+   highest=max(highest,gap)
+   assert(contact>=2&&gap<.003,id+' unsupported dish at '+t+' ('+contact+', '+gap+')')
+  }
  }
 }
-console.log({settings:diningSeats.length,frames})
+assert(nearest>.0001,'fingers in the plate '+nearest)
+assert(props>.002,'collision with glass or candle '+props)
+assert(utensil>.0005,'hand in the cutlery '+utensil)
+assert(countertop>.012,'fingers below the table '+countertop)
+console.log({settings:diningSeats.length,frames,nearest,highest,utensil,countertop,props})

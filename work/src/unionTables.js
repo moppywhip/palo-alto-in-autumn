@@ -95,3 +95,18 @@ for(const x of [-3.602,-2.451,-1.335,.278,1.591,2.782]){
  lights271.lights.push([137.574,1.956,-24.083+x,1.529,.274,0xffe0ac])
 }
 lights271.lights.push([137.282,1.317,-26.677,1.341,.246,0xffedbb])
+
+// Near the menu card on a low table, closer to the end of a high one.
+export const tableCandle=(p,j)=>{
+ if([1,2,3,5].includes(j))return p.sub(0,0,j%2?.037:-.021,.787).sub(.015,.091)
+ if([8,11,14,17].includes(j))return p.sub(0,.348,.31*j,.787)
+}
+tables(null,(p,j,h)=>{
+ const q=tableCandle(p.sub(0,0,0,h),j)
+ if(q)lights271.lights.push([...q.p(.0017,.058,0),.304,.231,0xff9e48])
+})
+
+// Place a bottle between the two plates on the opposite side from
+// the service route. At table 8 service is from the other end.
+const withBottle=new Set([0,4,7,8,10,11,13,14,16,17])
+export const tableBottle=(p,j)=>withBottle.has(j)?p.sub(0,j===7?.337:-.337,.28*j,.787):null

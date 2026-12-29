@@ -68,3 +68,14 @@ export function outsideSeats(){
  })
  return a
 }
+
+export const patioBottle=(q,id)=>q.sub(0,.096,.041*id,.773)
+
+// One votive on selected tables. The tiny lights in the parklet have
+// their own falloff so they don't illuminate the whole dining room.
+export const patioCandle=(q,id)=>[5,7,10].includes(id)?q.sub(.106,.048,1.283,.772):null
+export const pavilionLights={x:136.97,z:-5.22,y:.152,half:8.157,depth:2.416,ceiling:2.963,lights:[]}
+curbSeats(null,(q,id)=>{
+ const t=patioCandle(q,id)
+ if(t)pavilionLights.lights.push([...t.p(.0017,.058,0),.317,.248,0xff9941])
+})

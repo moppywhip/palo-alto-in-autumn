@@ -3,10 +3,11 @@
 // of the folding windows. The neighbouring restaurant has its own set.
 import {M,pi,TAU,sin,cos,tint,mix,rng} from './palette.js'
 import {lathe} from './tableware.js'
-import {tumbler,waterBottle} from './waterGlass.js'
+import {waterBottle} from './waterGlass.js'
+import {votive,patioLinen} from './unionLinens.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
 import {chair,leaf} from './unionCraft.js'
-import {servedCurb,curbDiner} from './unionOutside.js'
+import {servedCurb,curbDiner,patioCandle,patioBottle} from './unionOutside.js'
 
 const steel=M.METAL,iron=0x242526,wire=0x353130,ash=0x453731,paper=0xf4eee2
 const grey=0x949695,silver=0xc8cbc6,pale=0xe4dbcc,brass=0xaa794c
@@ -67,15 +68,6 @@ function breakfast(q,l,r,special){
 }
 // The parklet is set with milk-bottle carafes, water glasses and
 // linen rolls with two narrow stripes. The glasses have a heavy heel.
-function foldedCloth(f,l){
- const g=f.sub(.016,.002,-.031,.021)
- g.pipe([-.113,.003,0],[.109,.003,0],.022,paper,M.FABRIC,.025,11)
- for(let s of two){
-  g.pipe([.071*s,.003,0],[.075*s,.003,0],.0254,0x6d6258,M.FABRIC,.0254,10)
-  g.pipe([.08*s,.003,0],[.082*s,.003,0],.0252,0xa79577,M.FABRIC,.0252,10)
- }
- tumbler(f.sub(.144,-.084),l,false,.001,false)
-}
 export function curbTable(q,id,l){
  const r=rng(id*636)
  for(let k of two){
@@ -87,20 +79,16 @@ export function curbTable(q,id,l){
    if(servedCurb(id,s,k))continue
    const t=q.sub(s*.207,k*.321,pi+s*pi/2,.772)
    if(curbDiner(id,s,k))breakfast(t,l,r,k===-1&&s===1?id:0)
-   else foldedCloth(t,l)
+   else patioLinen(t,l)
   }
  }
  if(l){
   // Keep the served place free for the plate, hands and water glass.
-  const f=q.sub(0,.096,.041*id,.773)
+  const f=patioBottle(q,id)
   waterBottle(f,l,Math.floor(r.b(0,7.999)))
   if(id%3===0)pump(q.sub(-.08,-.059,id*.753,.772),l)
-  if(id===7||id===5||id===10){
-   const p=q.sub(.106,.048,1.283,.772)
-   p.pole(0,0,0,.056,.034,0x8f9b93,M.GLAZE,.039,10)
-   p.pole(0,0,.056,.008,.035,0xffe9a7,M.GLOW,.033,9)
-   p.ball(0,.074,0,.006,0xffb142,M.GLOW,.014,.008)
-  }
+  const candle=patioCandle(q,id)
+  if(candle)votive(candle,l)
  }
 }
 export function burner(q,l){

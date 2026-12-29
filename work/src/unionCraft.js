@@ -4,6 +4,9 @@ import {pic,sign,textFit} from './atlas.js'
 import {iron,paper,bronze,silver} from './millwork.js'
 import {surface,lathe} from './tableware.js'
 import {menuCard} from './unionCard.js'
+import {tableCandle,tableBottle} from './unionTables.js'
+import {waterBottle} from './waterGlass.js'
+import {votive} from './unionLinens.js'
 
 const brass=0xb48a55,copper=0xaf612f,oak=0x92623b,walnut=0x623d29
 const ink=0x281f1b,butter=0xffebbe,bulb=0xffd890
@@ -90,6 +93,12 @@ export function slab(p,j,l){
 }
 export function cruet(p,j,l){
  const f=p.sub(0,0,j%2?.037:-.021,.787)
+ const light=tableCandle(p,j)
+ if(light)votive(light,l)
+ // Between opposing place settings. The stemware sits on either
+ // side of this line, about 14 cm along the table from the water.
+ const water=tableBottle(p,j)
+ if(water)waterBottle(water,l,(j*7+3)%8)
  // A slim caddy at the joint, two small shakers and a rolled paper card.
  f.box(0,.0045,0,.148,.009,.091,walnut,M.PLANK)
  for(let d of [-1,1]){
@@ -129,10 +138,6 @@ export function cruet(p,j,l){
   g.box(0,.006,0,.131,.012,.054,0x946a48,M.MAPLE)
   g.box(0,.079,0,.103,.148,.004,paper,M.FABRIC)
   if(l===2)for(let a of [0,pi])g.sub(0,0,a).front(0,.081,.0028,.101,.141,0xffffff,M.SIGN,menuCard())
-  const v=f.sub(.015,.091)
-  lathe(v,[[.035,.001],[.041,.007],[.042,.107],[.039,.111],[.036,.108],[.034,.074]],0x7d1930,M.GLAZE,12)
-  v.pole(0,0,.069,.012,.036,0xebe0c9,M.MATTE,.035,12)
-  v.pole(0,0,.081,.008,.0014,ink,M.MATTE)
   return
  }
  let g=f.sub(0,-.035)
@@ -145,26 +150,7 @@ export function cruet(p,j,l){
   if(l===2)sign(a,0,.14,.0036,.079,.008,'LOCAL UNION 271',walnut,'Narrow',689)
  }
 }
-export function linenRoll(f,l){
- f.pole(0,0,0,.013,.087,paper,M.GLAZE,.105,l===2?16:9)
- const g=f.sub(-.014,.006,-1.412,.012)
- const glass=f.sub(.131,-.128)
- lathe(glass,[[.026,.002],[.028,.009],[.032,.077],[.034,.092]],0x204d00,78,l===2?14:7)
- lathe(glass,[[.032,.089],[.034,.091],[.033,.093],[.031,.091]],0xc6d7cd,M.CHROME,l===2?14:7)
- if(l===2){
-  for(let i=0;i<8;i++){
-   const t=glass.sub(0,0,TAU*i/8)
-   t.pipe([.029,.009,0],[.032,.074,0],.00072,0xcdd9cc,M.CHROME,.00041,4,false)
-  }
- }
- g.pipe([-.101,.021,0],[.098,.021,0],.023,0x302c33,M.FABRIC,.022,10)
- g.pipe([-.027,.021,0],[.019,.021,0],.024,0x564343,M.MATTE,.0235,12)
- if(l===2){
-  g.pipe([-.023,.021,0],[-.021,.021,0],.0243,ink,M.MATTE,.0243,12)
-  for(let j=0;j<4;j++)g.pipe([.071,.018,-.008+j*.004],[.128,.031,-.008+j*.004],.00186,silver,M.CHROME,.00061,5)
-  g.pipe([-.125,.016,0],[-.081,.021,0],.006,silver,M.CHROME,.004,7)
- }
-}
+export {linenPlace as linenRoll} from './unionLinens.js'
 export function filaments(p,l,R){
  p.pole(0,0,5.758,.061,.108,iron,M.METAL,.116,10)
  for(let j=0;j<5;j++){

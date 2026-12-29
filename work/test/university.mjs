@@ -1,4 +1,5 @@
 import {villagePos} from '../src/villagePlan.js'
+import {tables,tableCandle,tableBottle} from '../src/unionTables.js'
 import {roomAt} from '../src/rooms.js'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -72,21 +73,47 @@ for(let r of data.b){
    [0x0d4d00,{count:l===2?40*12*6*2:0,low:3.02,high:3.94}], // filament bulbs
    [0x2a6d00,{count:7*100,low:2.51,high:3.24}], // bar globes
    [0x164d00,{count:l===2?36*10*4*2:0,low:.957,high:1.02,tall:true}], // shakers
-   [0x204d00,{count:30*(l===2?14:7)*3*2,low:.948,high:1.043,tall:true}], // tumblers
+   [0x534d00,{count:30*(l===2?28:14)*4*2,low:.948,high:.957,tall:true}], // tumbler heels
+   [0x184d00,{count:30*(l===2?28:14)*2*2,low:.956,high:1.04,tall:true}], // tumbler walls
    [0x314d00,{count:23*(l===2?13:7)*10*2,low:1.322,high:1.546}], // inverted stemware
    [0x224d00,{count:43*(l===2?19:10)*12*2,low:.917,high:1.46}], // stemmed glasses
    ['drying',{count:l===2?15*11*3*2+6*10*6*2:0,low:1.048,high:1.194}],
    ['garnish',{count:(4*9+5*10)*(l===2?15:9)*2+2*(14*2+15*4),low:1.259,high:1.594}],
    [0x457d00,{count:5*4*(l===2?14:8),low:1.27,high:1.441}], // water in carafes
-   ['sidewalk',{count:3*(l===2?14:7)*3*2,low:.917,high:1.011}]
+   ['heels',{count:3*(l===2?28:14)*4*2,low:.916,high:.926}],
+   ['sidewalk',{count:3*(l===2?28:14)*2*2,low:.923,high:1.011}]
   ]):null
+  // These glasses have varying per-vertex colours for refraction. Match
+  // every triangle to the cylinder of one specific vessel on the table.
+  const vessels=[]
+  if(shells){
+   tables(null,(p,j,h)=>{
+    const f=p.sub(0,0,0,h),c=tableCandle(f,j),bottle=tableBottle(f,j)
+    if(c)vessels.push({at:c,r:.036,h:.057,left:(l===2?26:11)*9*2})
+    if(bottle)vessels.push({at:bottle,r:.0461,h:.265,left:(l===2?32:14)*67})
+   })
+   assert.equal(vessels.length,18)
+  }
   for(let i=0;i<b.ii;i+=3){
    let j=b.i[i]
    if(b.n[j*4+3]===78){
     if(shells){
+     const vessel=vessels.find(({at,r,h})=>Math.abs(b.v[5*j]-at.x)<r&&
+      Math.abs(b.v[5*j+2]-at.z)<r&&b.v[5*j+1]>at.y&&b.v[5*j+1]<at.y+h)
+     if(vessel){
+      const {at,r,h}=vessel
+      for(let k=0;k<3;k++){
+       const m=b.i[i+k],v=m*5
+       assert.equal(b.n[m*4+3],78)
+       assert(Math.hypot(b.v[v]-at.x,b.v[v+2]-at.z)<r)
+       assert(b.v[v+1]>at.y&&b.v[v+1]<at.y+h)
+      }
+      vessel.left--
+      continue
+     }
      const color=k=>b.c[k*4]*65536+b.c[k*4+1]*256+b.c[k*4+2]
      // Sidewalk cafe tables sit 32 mm below the interior settings.
-     const outdoor=color(j)===0x204d00&&b.v[j*5+2]> -11.43
+     const outdoor=b.v[j*5+2]> -11.43&&(color(j)===0x184d00?'sidewalk':color(j)===0x534d00?'heels':null)
      const x=b.v[j*5],cellar=color(j)===0x2e5300
      const cooler=color(j)===0x425e00
      // The five cooler doors and three wine dispensers carry flat,
@@ -102,7 +129,7 @@ for(let r of data.b){
        assert.equal(b.n[v*4+1],0)
       }
      }
-     const shell=shells.get(outdoor?'sidewalk':cellar&&x<137?'garnish':cellar&&x>137.88?'drying':color(j))
+     const shell=shells.get(outdoor|| (cellar&&x<137?'garnish':cellar&&x>137.88?'drying':color(j)))
      if(shell){
       const y=b.v[j*5+1],lift=shell.tall&&y>1.16?.252:0
       shell.count--
@@ -147,6 +174,7 @@ for(let r of data.b){
    }
   }
   if(shells){
+   for(const v of vessels)assert.equal(v.left,0,'table glass at '+v.at.x+', '+v.at.z)
    for(let [key,shell]of shells)assert.equal(shell.count,0,'glass '+key.toString(16))
    assert.equal(canopy,3*4)
    assert.equal(coolers,5*2)

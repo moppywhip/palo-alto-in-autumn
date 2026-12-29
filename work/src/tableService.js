@@ -27,17 +27,27 @@ const angles={'271-window':-2.996,'271-curb':3.023,shibori:2.038,teal:3.013,popp
 const portraits={'271-2b':-2.565,'271-bar':-2.293,'271-window':1.548,teal:-2.142,oak:1.398}
 export const portraitAngle=q=>portraits[q.table.id]??1.997*q.side
 export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
+// Wrist rise in millimetres as the hand passes from the foot to the
+// china rim. The final part is steeper as the tip crosses the bevel.
+const carry=[-33.58,-28.7,-23.8,-18.85,-13.86,-8.83,-3.81,1.26,6.67,12.59,18.51,
+  24.48,30.45,36.43,42.39,47.45,53.02,58.99,64.69,71.99,79.76]
+function rise(u,small){
+ const t=u*20,i=min(19,Math.floor(t)),h=mix(carry[i],carry[i+1],t-i)
+ return .001*(small?.98*h:h)
+}
 export function handoff(q,b){
  const t=b.t,f=q.table.plate,away=smooth(2.11,awayAt,t)
  if(t>=awayAt)return {position:[f.x,f.y,f.z,f.a]}
  const [s,x,z,turn,path,length,angle]=run[q.table.id]||[-q.side,.867,.12,.116,pi/2,.823,.185]
  const stride=1.064
  const stop=smooth(.018,1.123,t)
- const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.812,2.423,t))
- const release=smooth(1.527,1.715,t),bar=!!q.table.bar
+ const distance=length*(1-stop+away),bend=smooth(.938,1.685,t)*(1-smooth(1.843,2.467,t))
+ const pizza=b.item===3,bao=b.item===2,bar=!!q.table.bar
+ const release=smooth(1.803,2.029,t)
+ const slide=pizza?0:smooth(1.312,1.806,t)
  // At the tall counter, clear the steel drip tray before the hand
  // rotates and drops. The elbow swings out over the work top.
- const out=bar?smooth(1.73,2.422,t):smooth(1.868,2.58,t)
+ const out=bar?smooth(1.909,2.422,t):smooth(2.009,2.58,t)
  const drop=bar?smooth(2.266,2.786,t):out
  const shoulder=bar?turn:mix(path,turn,smooth(.421,1.161,t)*(1-smooth(2.067,2.769,t)))
  const v=(s>0?pi:0)+s*shoulder
@@ -57,18 +67,20 @@ export function handoff(q,b){
  // Support the china underneath. The pizza pan sits on a wire trivet.
  const radius=[.156,.151,.145,.159][b.item]
  const alpha=bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
- const reach=radius+.108+.138*release
+ const tilt=.61*slide*(1-smooth(1.977,2.41,t))
+ const edge=.108+slide*(.0555-.016*slide)
+ const reach=radius+(pizza?.115:bao?.973*edge:edge)+.097*release
  const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
  const dx=ax-gripX,dz=az-gripZ
  const k=q.venue===1?45:44,scale=q.venue===1?1:.973
- const handHeight=f.y-q.base+lift+(b.item===3?.055:-.036)
+ const handHeight=f.y-q.base+lift+(pizza?.05721:rise(slide,bao))
  const wrist=[
   mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
-  mix(max(f.y-q.base+.046,handHeight)+.016*release+(bar?.047*out:0),.984,drop)/scale,
+  mix(handHeight+(pizza?.028*smooth(.41,.91,release):.012*smooth(.016,.132,release)+.017*release)+(bar?.047*out:0),.984,drop)/scale,
   s*mix(dz*cos(shoulder)-dx*sin(shoulder),.232,out)/scale
  ]
  const swing=min(1,smooth(.001,.323,distance)*smooth(.017,.28,length-distance))
- const joint={d:s,wrist,bend:bar?.57*bend:bend,open:bar?smooth(2.04,2.563,t):out,turn:s*(shoulder-alpha),over:bar?smooth(.222,1.251,t)*(1-smooth(1.932,2.582,t)):0}
+ const joint={d:s,wrist,tilt,bend:bar?.57*bend:bend,open:bar?smooth(2.04,2.563,t):out,turn:s*(shoulder-alpha),over:bar?smooth(.222,1.251,t)*(1-smooth(1.932,2.582,t)):0}
  return {position,root,yaw:f.a+v,scale,k,joint,cycle:-distance/stride,swing,stride,
   fade:smooth(0,.178,t)*(1-smooth(2.95,awayAt,t))}
 }

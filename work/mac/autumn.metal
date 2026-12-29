@@ -323,6 +323,13 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
+ if(m==149){
+  float t=f.eyeTime.w*6.43f+a.uv.x;
+  float h=a.uv.y;
+  float sway=sin(t+.61f*sin(1.371f*t))+.35f*cos(2.117f*t-2.43f*h);
+  p.xz+=h*h*float2(.0027f*sway,.00156f*sin(.77f*t+.39f*sway));
+  p.y+=h*.00175f*sin(1.74f*t+.43f*cos(t*.481f));
+ }
  if(ob.spin.w!=6.f&&ob.spin.w!=1.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
  if(blade(m)&&a.uv.y<0.f&&ob.spin.w==0.f)flutter=sweepBlade(a,p,n,ob,loose,links);
@@ -1791,6 +1798,10 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  if(p.x< -11.89f&&p.x> -40.94f&&abs(p.z+79.62f)<7.095f&&p.y<4.399f)
   rgb=aqLight(p,n,eye,m,ao,base,rgb,f);
  if(m==145)rgb=base*roofRadiance(f);
+ if(m==149){
+  float v=f.eyeTime.w*6.43f+10.f*sin(p.x*35.f+p.z*29.f);
+  rgb=toLinear(base)*(3.358f+.36f*sin(v)*cos(v*.663f)+1.13f*f.mood.z);
+ }
  if(m==20||m==22||m==42)rgb=base*(1.44f+1.63f*f.mood.z);
  if(m>=63&&m<=68){
   float u=fmod(f.eyeTime.w+(m>=66?18.f:0.f),36.f);

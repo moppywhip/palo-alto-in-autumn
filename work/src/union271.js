@@ -16,7 +16,7 @@ import {backBar,barTop,bottle,cooler,monitor,barList} from './unionBar.js'
 import {chair,stool,slab,cruet,linenRoll,filaments,corbel,track,formwork} from './unionCraft.js'
 import {walls,welcome,header} from './unionEntry.js'
 import {burger,frenchToast,cover} from './localKitchen.js'
-import {lathe} from './tableware.js'
+import {lathe,atTable,cutlery} from './tableware.js'
 
 const X=134.93,Z=-11.43,W=7.62,H=7.935,D=30.464,F=.162
 const enamel=0x537284,teal=0x86b3b2,slate=0x394e61,turquoise=0xbad2d0
@@ -463,7 +463,7 @@ function meal(tbase,j,l,lift){
    let p=t.sub(s*.204,0,s*pi/2+pi,.787)
    if(unoccupied(j,s,d)){
     // Leave the paper band on the linen until the guest arrives.
-    linenRoll(p,l)
+    linenRoll(p,l,!lift&&(s<0||j%3===1))
     continue
    }
    const hasCutlery=!lift&&(j+s+2*d+9)%3!==1
@@ -473,8 +473,8 @@ function meal(tbase,j,l,lift){
     cover(p,hasCutlery||j%4===3?frenchToast:burger,.172*s*d)
    }else brunch(p,j+s+2*d+17,l)
    if(!hasCutlery){
-    p.box(.144,.006,.015,.016,.012,.182,silver,M.CHROME)
-    p.box(-.151,.005,.016,.014,.01,.179,silver,M.CHROME)
+    atTable(p.sub(.146,.026,.026),f=>cutlery(f,true,false,l>1?1:0),.000827)
+    atTable(p.sub(-.149,.019,-.017),f=>cutlery(f,false,false,l>1?1:0),.000827)
    }
    spritz(p,.142,-.133,.001,j+s+d+9,l)
   }
