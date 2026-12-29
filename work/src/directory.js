@@ -8,6 +8,7 @@ import {wineRoom} from './ramona520Plan.js'
 // The photo journal uses permanent place IDs. Walk-in businesses share the
 // walking planner but can change without renumbering someone's photographs.
 // Each pose is a sidewalk approach. Walking forward leads through the door.
+import {mallRooms} from './stanfordMall/rooms.js'
 import {osteria} from './osteriaPlan.js'
 import {ramonaWing} from './cardinalRamonaPlan.js'
 import {hamiltonWing} from './cardinalHamiltonPlan.js'
@@ -129,6 +130,7 @@ export const walkIns=[
   const f=suiteFront(null,s).sub(s.offset+side,reach)
   const unit=units.find(u=>u.text===s.name)?.unit
   return stop(s.name,'Town & Country  ·  Suite '+unit,f.x,f.z,f.a+N,labels[s.name],true)
- })
+ }),
+ ...mallRooms.map(s=>stop(s.name,s.address,...s.arrival))
 ]
 export const targets=places.concat(walkIns)

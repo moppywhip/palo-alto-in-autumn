@@ -1,3 +1,4 @@
+import {mallMap} from './stanfordMall/index.js'
 import {alongTrack,bankCrossings} from './trackWalk.js'
 import {point,ramps} from './homerPlan.js'
 import {stops,subwayStart} from './stationPlan.js'
@@ -58,6 +59,7 @@ export function baseMap(ctx,data,drawCampus){
   ctx.fillStyle=['#e6e6ce','#fffdf5','#f1ecdd','#f2e5ce','#edc5a6','#e4e0d5','#e9e4d9','#becfaa','#b9d2b9','#e9c0a2','#d6d3c3','#f0e3d2','#c8d8b6','#a0c18d','#cf997f','#b3baa7','#9cbda3','#82c2c5','#e3b494'][kind]
   ctx.beginPath();rings.forEach(poly);ctx.fill('evenodd')
  }
+ mallMap(ctx)
  ctx.fillStyle='#b3cba180';ctx.fillRect(179,429,155,65)
  for(let [a,b,t,,r] of data.t){
   ctx.beginPath();ctx.arc(a,b,r*.93,0,TAU)
@@ -140,10 +142,9 @@ export function baseMap(ctx,data,drawCampus){
   path(palm,'#fff9e6',7.5);path(palm,'#497967',3.48)
   ctx.restore()
  }
- const area=connected?[-584,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
-  -662,1596,-728,1832,-847,2285,-857,2406,-3184,2406,-3184,-822,-1083,-822,-1065,-644,
-  -993,-503,-951,-323,-921,-219,-886,-206,-768,-247,-742,-251,-695,-249,-584,-242]:
-  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],limits[0],limits[3]]
+ const area=connected?[-1112,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
+  -662,1596,-728,1832,-847,2285,-857,2406,-3184,2406,-3184,-822,-1112,-822]:
+  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],-584,limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()
  ctx.restore()

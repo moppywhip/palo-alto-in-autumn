@@ -85,6 +85,7 @@ import {trailGroup,trailFrame} from './trailLife.js'
 import {creekPeople,northernWalks,upperPavement,trainingGroup,trainingFrame} from './creekLife.js'
 import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
+import {mallPeople,mallStrolls} from './stanfordMall/index.js'
 import {westSeats} from './westShops.js'
 import {banquetSeats} from './banquet.js'
 import {osteriaGuests} from './osteriaPlan.js'
@@ -309,6 +310,8 @@ export class Crowd{
    const spot=q.sub(x,z,a)
    at(spot.x,spot.z,spot.a,seated,k,spot.y)
   })
+  this.r=rng(20181215)
+  mallPeople(dine,(p,k,shirt)=>at(p.x,p.z,p.a,k===38||k===39?coffee:k===36||k===37?phone:talk,k,undefined,shirt))
   this.r=r
  }
  // Interior patrons are placed only after outdoor navigation is built. A
@@ -835,6 +838,10 @@ export class Crowd{
    northernWalks(g,add)
    this.r=save
   }
+  const before=this.r
+  this.r=r=rng(20161111)
+  mallStrolls(add)
+  this.r=before
  }
  intersections(){
   const placed=new Set()

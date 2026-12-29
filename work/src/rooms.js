@@ -1,3 +1,4 @@
+import {mallRooms} from './stanfordMall/rooms.js'
 import {Z} from './zolaPlan.js'
 import {studio} from './university499Plan.js'
 import {center,redwood} from './avenidasPlan.js'
@@ -149,7 +150,8 @@ export const rooms=[
  room('Bell’s Books',inBell,...bookGrid),
  room('The Willows Market',inWillows,...marketGrid,threshold),
  room(centerName,withinTower,...studyGrid,doorsill),
- ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor))
+ ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor)),
+ ...mallRooms.map(s=>room(s.name,s.contains,...s.grid))
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

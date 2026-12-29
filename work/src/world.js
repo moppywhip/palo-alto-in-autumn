@@ -1,5 +1,6 @@
 import {firstSite} from './firstPresbyterian.js'
 import {homerTunnel} from './homerTunnel.js'
+import {mallWorld} from './stanfordMall/index.js'
 import {stationCircle} from './stationCircle.js'
 import {stationAccess} from './stationRamp.js'
 import {bikePath} from './bikePath.js'
@@ -197,6 +198,7 @@ export class World{
   marketApproach(this,insert)
   marketStock(this,insert)
   wholeStock(this,insert)
+  mallWorld(this,insert)
   this.life=new StreetLife(this)
   this.benches=openSeats(this)
   // Benches, bicycle racks and other surveyed fixtures are installed

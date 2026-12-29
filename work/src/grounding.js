@@ -1,3 +1,4 @@
+import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere} from './stanfordMall/index.js'
 import {opticsWalls} from './flagshipPlan.js'
 import {garageWalls} from './garagePlan.js'
 import {ramonaGrade} from './ramona520Plan.js'
@@ -104,10 +105,12 @@ import {house} from './house.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
-export const limits=[-584,-863,884,1453]
+// Preserve the town navigation lattice (a whole number of .75 m cells).
+export const limits=[-1112,-863,884,1453]
+const streetLeft=z=>z< -205?limits[0]:-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
-export const withinMap=(x,z)=>(x>=limits[0]&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
+export const withinMap=(x,z)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
   connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
 function stanfordSurface(x,z){
  const code=globalThis.stanfordFinish(x,z)
@@ -145,6 +148,7 @@ export function prepareGround(data){
  clearRail(data)
  prepareSchool(data)
  prepareVillage(data)
+ prepareMall(data)
 }
 
 export class Grounds{
@@ -269,6 +273,7 @@ export class Grounds{
   emersonDisplayWalls(this)
   eastWalls(this)
   westWalls(this)
+  mallWalls(this)
   for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)),0,true)
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
@@ -356,6 +361,7 @@ export class Grounds{
  }
  skin(x,z){
   if(atStanford(x,z))return stanfordSurface(x,z)
+  if(x< -328&&z< -240){const a=mallSkin(x,z);if(a!==null)return a}
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
@@ -383,6 +389,7 @@ export class Grounds{
    const grade=globalThis.stanfordGrade(x,z,-1000)
    return grade> -100?grade:.105
   }
+  if(x< -328&&z< -240){const a=mallHeight(x,z);if(a!==null)return a}
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
   if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
@@ -426,6 +433,10 @@ export class Grounds{
   if(patio!==null)return patio
   const landing=stepHeight(p.x,p.z)
   if(landing!==null)return landing
+  if(p.x< -328&&p.z< -240){
+   const y=mallHeight(p.x,p.z)
+   if(y!==null&&y>.162)return y
+  }
   const interior=roomAt(p.x,p.z)
   if(interior>=0)return cinemaHeight(p.x,p.z)??bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
@@ -450,6 +461,7 @@ export class Grounds{
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return rooms[room].name
+  if(x< -328&&z< -240){const a=mallHere(x,z);if(a)return a}
   if(x>777.76&&x<786.11&&z>73.17&&z<116.141)return 'The Hamilton'
   if(x>710.86&&x<737.38&&z>106.12&&z<133.86)return 'First United Methodist Church'
   if(x>559.95&&x<621.32&&z>48.726&&z<95.411)return 'Webster & Cowper Garage'
@@ -569,8 +581,8 @@ export class Grounds{
    if(!withinMap(x,z)||Math.abs(p.campusGround-this.height(x,z))>.34)return
    p.campusGround=null
   }
-  const [left,top,right,bottom]=limits
-  x=clamp(x,left,right);z=clamp(z,top,bottom)
+  const [,top,right,bottom]=limits
+  x=clamp(x,streetLeft(z),right);z=clamp(z,top,bottom)
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
   for(let k=0;k<4;k++){
    let pushed=false

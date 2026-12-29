@@ -114,7 +114,8 @@ int main(int argc,char** argv){
   // other blocks, compile the same geometry on the player's Mac.
   vector<float2> stops;
   if(!all){
-   NSSet* entries=[NSSet setWithArray:@[@"theatre",@"local271",@"wildseed",@"whole",@"paly",@"lincoln",@"village",@"creek"]];
+   NSMutableSet* entries=[NSMutableSet setWithArray:@[@"theatre",@"local271",@"wildseed",@"whole",@"paly",@"lincoln",@"village",@"creek"]];
+   for(NSDictionary* spot in city.places)if([spot[@"id"] isEqualToString:@"shopping-center"])[entries addObject:spot[@"id"]];
    for(NSDictionary* spot in city.places)if([entries containsObject:spot[@"id"]]){
     stops.push_back(float2{[spot[@"x"] floatValue],[spot[@"z"] floatValue]});
    }

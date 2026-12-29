@@ -1,0 +1,74 @@
+import {ddFloor} from './ddFloor.js'
+import {terrainShop} from './terrainShop.js'
+import {ddHome} from './ddHome.js'
+import {ddStair} from './ddStair.js'
+import {ddShell} from './ddShell.js'
+import {windows} from './ddWindows.js'
+import {portico} from './portico.js'
+import {trueFood} from './trueFood.js'
+import {gardenGate} from './gardenGate.js'
+import {markers} from './markers.js'
+import {gardenShell} from './gardenShell.js'
+import {alo} from './alo.js'
+import {activewear} from './activewear.js'
+import {elCamino} from './elCamino.js'
+import {bloomCourt} from './bloomCourt.js'
+import {bloomDepartments} from './bloomDepartments.js'
+import {bloomFacade} from './bloomExterior.js'
+import {bloomHall} from './bloomArcade.js'
+import {pearLot} from './pearLot.js'
+import {quarry} from './quarry.js'
+import {bistroW} from './bistro.js'
+import {footprintW} from './buildingWPlan.js'
+import {shake} from './shake.js'
+import {Parcel} from './parcel.js'
+import {trimOldSurvey,inMall} from './trim.js'
+import {local} from './axis.js'
+
+export const plan=new Parcel()
+plan.envelope(footprintW)
+shake(plan)
+bistroW(plan)
+quarry(plan)
+pearLot(plan)
+bloomFacade(plan)
+bloomHall(plan)
+bloomDepartments(plan)
+bloomCourt(plan)
+elCamino(plan)
+gardenShell(plan)
+markers(plan)
+gardenGate(plan)
+alo(plan)
+activewear(plan)
+trueFood(plan)
+portico(plan)
+ddShell(plan)
+windows(plan)
+ddStair(plan)
+ddHome(plan)
+terrainShop(plan)
+ddFloor(plan)
+export function prepareMall(data){
+ if(!trimOldSurvey(data))return
+ for(const t of plan.trees)data.t.push(t.slice())
+}
+export function mallWalls(g){for(const fn of plan.nav)fn(g)}
+export function mallWorld(world,insert){
+ for(let item of plan.blocks)insert(...item)
+ for(let lamp of plan.lights)world.light.add(...lamp)
+ world.lotCars.push(...plan.cars)
+}
+export function mallHeight(x,z){return plan.level(x,z)?.y??null}
+export function mallSkin(x,z){return plan.level(x,z)?.skin??null}
+export function mallHere(x,z){
+ if(!inMall(x,z))return null
+ const [u,v]=local(x,z)
+ if(u<3&&u> -199&&v> -8&&v<8)return 'Garden Walk'
+ return 'Stanford Shopping Center'
+}
+export function mallMap(ctx){plan.fill(ctx)}
+export function mallPeople(dine,stand){
+ for(let [sit,q,k,c]of plan.guests)if(sit)dine(q,k);else stand(q,k,c)
+}
+export function mallStrolls(add){for(let row of plan.walks)add(...row)}

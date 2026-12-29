@@ -18,7 +18,8 @@ import {printFaces} from './fonts.mjs'
 const {createCanvas,loadImage}=require('@napi-rs/canvas')
 hang('Orchids',await loadImage('assets/orchids.webp'))
 printFaces()
-mkdirSync('build/ready',{recursive:true})
+const base=(process.env.AUTUMN_READY||'build/ready')+'/'
+mkdirSync(base,{recursive:true})
 const arts=new Map()
 const empty=[0,0,1,1]
 setPrinter((id,w,h,draw)=>{
@@ -36,7 +37,7 @@ let tot=0
 const [cols,bands,width,heightPx,step,x0,z0]=execFileSync('build/bounce',{encoding:'utf8'}).trim().split(/\s+/).map(Number)
 const regions=Array.from({length:cols*bands},(_,i)=>{
  const x=x0+((i%cols)+.5)*width*step,z=z0+(Math.floor(i/cols)+.5)*heightPx*step
- const file='build/ready/field'+i+'.lzfse'
+ const file=base+'field'+i+'.lzfse'
  const fd=openSync(file+'.tmp','w')
  const bake=spawn('build/bounce',[String(i)],{stdio:['pipe',fd,'inherit']})
  closeSync(fd)
@@ -67,10 +68,10 @@ for(let cell of world.blocks.values()){
   }
  }
 }
-writeFileSync('build/ready/hot.bin',kettles())
-writeFileSync('build/ready/tabletops.json',JSON.stringify(tableSurvey.result()))
+writeFileSync(base+'hot.bin',kettles())
+writeFileSync(base+'tabletops.json',JSON.stringify(tableSurvey.result()))
 const sources=openings.sources()
-writeFileSync('build/ready/windows.bin',frontGrid(sources))
+writeFileSync(base+'windows.bin',frontGrid(sources))
 console.log(sources.length,'illuminated openings, including',sources.length-openings.panes.length,'on the street')
 // Close a few pipes at a time. Once the geometry is complete, each
 // process expands its grid into several hundred MB of temporary data.
@@ -83,7 +84,7 @@ const lighting=Promise.all(Array.from({length:4},async()=>{
   renameSync(file+'.tmp',file)
  }
 }))
-const base='build/ready/',atlas=Object.create(null)
+const atlas=Object.create(null)
 const sheets=plates(arts.values())
 async function renderSheet({index,blocks}){
  const canvas=createCanvas(sheetSize,sheetSize),c=canvas.getContext('2d')
