@@ -99,14 +99,14 @@ export function cartierShop(plan){
  put(18.522,-8.163,pi*.247,2.53,.647,deskTop)
  put(10.701,-15.974,-pi*.17,3.369,.88,jewelry,[ivory,gold,paper,2])
  put(8.39,-17.832,pi,6.931,.262,(q,l,w,d)=>q.box(0,2.029,0,w,4.055,d,ivory,M.TRAVERTINE))
- put(7.927,-18.249,pi,4.783,.858,salon)
+ put(7.927,-18.424,pi,4.783,.858,salon)
  put(4.621,-16.978,0,6.231,.873,salon)
- put(4.325,-16.227,0,1.731,.721,(q,l,w,d)=>desk(q,l,w,d,ivory,M.TRAVERTINE,gold,'Cartier',bronze))
+ put(4.325,-16.167,0,1.731,.721,(q,l,w,d)=>desk(q,l,w,d,ivory,M.TRAVERTINE,gold,'Cartier',bronze))
  put(4.832,-6.861,-pi*.5,2.179,.912,sofa,[green,gold])
  put(3.225,-10.088,pi*.068,.71,.806,sofa,[blush,gold])
  put(3.799,-8.987,0,.631,.61,sideTable,[marble,gold])
  put(1.923,-2.208,.2,.493,.493,(q,l)=>leafPot(q,l,1.193,ivory,true))
- for(let x of [8.975,12.723]){
+ for(let x of [8.975,12.498]){
   for(let z of [-11.998,-13.638])put(x,z,z<-13?0:pi,.763,.791,sofa,[green,bronze])
   put(x,-12.824,0,.976,.743,deskTop)
  }

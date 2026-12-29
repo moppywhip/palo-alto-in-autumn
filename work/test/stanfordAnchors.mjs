@@ -26,6 +26,22 @@ for(const {u,x,z,a,w,d}of plan.fittings){
  for(let i of [-.5,0,.5])for(let j of [-.5,0,.5])
   assert(u.r.contains(...point(f,i*w,j*d)),u.name+' cabinet at '+[x,z])
 }
+// Test the axes of *both* pieces. A corner can pass through another
+// fitting even if neither contains the centre of its neighbour.
+// Two centimetres of trim are allowed where built-ins meet.
+for(let i=0;i<plan.fittings.length;i++){
+ const a=plan.fittings[i]
+ for(let b of plan.fittings.slice(0,i)){
+  if(a.u!==b.u)continue
+  const t=a.a-b.a,c=Math.abs(Math.cos(t)),s=Math.abs(Math.sin(t))
+  const separate=(p,q)=>{
+   let dx=q.x-p.x,dz=q.z-p.z,u=Math.cos(p.a),v=Math.sin(p.a)
+   return Math.abs(dx*u+dz*v)>=(p.w+q.w*c+q.d*s)/2-.02||
+          Math.abs(dz*u-dx*v)>=(p.d+q.d*c+q.w*s)/2-.02
+  }
+  assert(separate(a,b)||separate(b,a),a.u.name+' fittings overlap '+[a.x,a.z]+' and '+[b.x,b.z])
+ }
+}
 const {x,z,dx,rise,run}=atrium
 for(const s of [-1,1])for(let j=0;j<=200;j++){
  const [X,Z]=at(x+s*dx,z+run*(.5-j/200))

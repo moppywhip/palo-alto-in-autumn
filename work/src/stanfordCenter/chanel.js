@@ -169,7 +169,7 @@ export function chanelShop(plan){
   q.box(0,1.932,.122,3.293,3.331,.072,paper,M.LIMESTONE)
   letters(q,0,2.113,.181,1.559,.263,'CHANEL',onyx,'Sans',690,6,false)
  })
- put(7.469,-27.037,.81,4.112,.39,cabinet,[plaster,onyx,looks,'perfume',5,2.836])
+ put(4.832,-26.339,-.113,3.647,.39,cabinet,[plaster,onyx,looks,'perfume',5,2.836])
  put(15.829,-26.412,0,2.726,.726,(p,l,w,d)=>desk(p,l,w,d,plaster,M.TRAVERTINE,onyx))
  // Continuous partition seals the service corridor.
  const b=[17.357,-28.328],c=[.251,-26.388]

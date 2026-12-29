@@ -177,7 +177,7 @@ function store(plan){
  block(plan,side.sub(side.len*.5,-.706),side.len,1.477)
  // Three rooms wrap the service counter. The opening through the north
  // partition leads directly into Ralph’s Coffee.
- for(let [x,z,w,d]of [[.135,-17.267,.269,6.39],[4.749,-18.965,9.475,.173],[-4.274,-14.276,9.676,.151]]){
+ for(let [x,z,w,d]of [[.135,-17.267,.269,6.39],[4.876,-18.965,9.217,.173],[-4.557,-14.276,9.116,.151]]){
   put(x,z,0,w,d,(p,l,w,d)=>p.box(0,ceiling/2,0,w,ceiling,d,cream,M.STUCCO))
  }
  for(let j=0;j<3;j++)put(.634,-3.593-3.057*j,-pi*.5,2.746,.737,library,0)

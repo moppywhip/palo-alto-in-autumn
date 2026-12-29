@@ -112,7 +112,7 @@ export function viaSephora(plan){
  for(let [j,id]of ids.entries())bay(.591,-1.772-2.019*j,-pi*.5,1.964,id,j)
  // The long diagonal is the back of the windows at Louis Vuitton.
  for(let j=0;j<9;j++)bay(8.687+1.881*j,.529-1.839*j,pi*.754,2.564,[10,9,5,12,6,8,7,11,13][j],11+j)
- for(let j=0;j<3;j++)bay(4.13+1.907*j,-23.768,0,1.796,[18,17,16][j],21+j)
+ for(let j=0;j<3;j++)bay(3.566+1.907*j,-23.768,0,1.796,[18,17,16][j],21+j)
  for(let [i,x,z,a,w,d,e]of [
   [0,2.173,-5.844,pi*.5,2.687,0,2],[1,5.974,-5.881,pi*.5,2.876,1,4],
   [2,2.182,-10.081,pi*.5,2.787,3,15],[3,5.926,-10.099,pi*.5,2.702,10,5],
