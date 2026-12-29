@@ -350,6 +350,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
+ if(ob.spin.w==1.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
  o.loose=ob.spin.w==3.f;
  // Only a blade about to cross the actual near plane loses coverage.
  // Keep the curl, its shadow and its velocity at full physical scale.
@@ -541,7 +542,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  }
  if(i.fade<.999h){
   float stipple=fract(52.982f*fract(dot(i.position.xy,float2(.06711056,.00583715))+.631f*f.field.x));
-  if(stipple>float(i.fade))discard_fragment();
+  // Both tree or garden meshes use the same noise value at a pixel.
+  // Keep exactly one representation, even where their leaves overlap.
+  if(i.fade<0.h?stipple< -float(i.fade):stipple>=float(i.fade))discard_fragment();
  }
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
  float3 geometric=n;

@@ -1,5 +1,6 @@
 #pragma once
 #include "MovingReflections.hh"
+#include "Greenery.hh"
 #include "Footfall.hh"
 #include "Leaves.hh"
 #include "Meadow.hh"
@@ -56,7 +57,7 @@ struct Renderer {
  size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0;
  vector<Geom> blocks;
  bool changed=false;
- static constexpr int maxInst=32768;
+ static constexpr int maxInst=49152;
  int slot=0,cursor=0;
  Renderer(GPU d,City& c):dev(d),queue([d newCommandQueue]),city(c),rays(d){
   fixtures=readFixtures(dev,city.base);
@@ -300,16 +301,24 @@ struct Renderer {
    if(pass==0&&quality>2&&(canopyDistance(t,p,f.sun)<sq(26.f))!=foliage)continue;
    float y=t.h*7.f;
    if(!frustum.sees(float3{t.x,y,t.z},sqrtf(y*y+sq(t.w*10.7f))+.9f+simd_length(t.crown.xy)))continue;
-   int lod=d2<near*near?2:d2<mid*mid?1:0;
+   const float d=sqrtf(d2),limit=t.h<.52f?std::min(range,158.f):range;
+   if(d>limit)continue;
+   Greenery choice=cast?Greenery{d<near?2:d<mid?1:0}:Greenery::tree(d,near,mid,limit);
+   int lod=choice.level;
    if(pass==1)lod=std::min(lod,1);
-   else if(quality>2&&lod==2&&t.kind!=7){
-    float amount=sat((31.f+t.w*4.74f-sqrtf(d2))/20.f);
+   else if(quality>2&&lod==2&&!choice.split&&t.kind!=7){
+    float amount=sat((31.f+t.w*4.74f-d)/20.f);
     lod+=int(amount*CanopySteps::bins+.5f);
    }
-   if(d2>sq(158.f)&&t.h<.52f)continue;
    auto ob=asTree(t);
    if(cast)ob.pigment.w=foliage?1-curve(10.f,18.f,sqrtf(canopyDistance(t,city.p.pos(),f.sun))):0;
-   groups[1000*lod+t.kind*10+t.v].push_back(ob);
+   else ob.pigment.w=choice.coverage;
+   int key=1000*lod+t.kind*10+t.v;
+   groups[key].push_back(ob);
+   if(choice.split){
+    ob.pigment.w=-choice.coverage;
+    groups[key-1000].push_back(ob);
+   }
   }
   for(auto& [k,list]:groups){
    if(list.size()+cursor>=maxInst)break;
@@ -329,12 +338,18 @@ struct Renderer {
     if(!frustum.sees({b.x,b.y+.55f*b.h,b.z},radius))continue;
     float d=sqrtf(d2)/std::clamp(.422f+.47f*b.r+.22f*b.h,.136f,1.338f);
     d+=b.a*.293f;
-    int level=0;
-    if(cast)level=pass==1?0:d<14&&quality>2?2:d<51?1:0;
-    else if(quality==3)level=d<7.831f?4:d<14.355f?3:d<25.861f?2:d<62.348f?1:0;
-    else if(quality==2)level=d<7.165f?3:d<14.831f?2:d<47.244f?1:0;
-    else level=d<24+quality*9?1:0;
-    groups[city.varieties*level+int(b.model)].push_back(asShrub(b));
+    Greenery choice=cast?Greenery{pass==1?0:d<14&&quality>2?2:d<51?1:0}:Greenery::shrub(d,quality);
+    int key=city.varieties*choice.level+int(b.model);
+    auto ob=asShrub(b);
+    if(choice.split){
+     ob.pigment.w=-choice.coverage;
+     groups[key-city.varieties].push_back(ob);
+    }else if(!cast){
+     const float edge=std::min(maximum,43.f+102*b.r);
+     choice.coverage=1-curve(.91f*edge,edge,sqrtf(d2));
+    }
+    ob.pigment.w=choice.coverage;
+    groups[key].push_back(ob);
    }
    for(auto& [k,list]:groups){
     if(list.size()+cursor>=maxInst)break;

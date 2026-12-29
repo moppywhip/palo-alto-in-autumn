@@ -1,7 +1,36 @@
 #include "../mac/Renderer.hh"
 // Validate the Metal index windows, including intermediate distances. Quantify
 // temporal variation from jitter and alpha cutouts without wind or camera motion.
+// Test the distribution of coverage over representation changes, including
+// the shorter range for small trees. A centimetre should never replace an
+// entire canopy, even at the boundary of two transition bands.
+static bool detailBands(){
+ for(int q=0;q<=3;q++){
+  const float near=q==3?74:q==2?60:q==1?48:30,mid=q==3?151:q==2?116:q==1?93:64;
+  const int range=q==3?344:q==2?261:q==1?211:163;
+  for(int limit:{0,158,range}){
+   const int start=limit?2:q==3?4:q==2?3:1;
+   float previous=start+1.f;
+   int seen=0;
+   for(int cm=0;cm<=(limit?limit:138)*100;cm++){
+    const float d=cm*.01f;
+    auto at=limit?Greenery::tree(d,near,mid,float(limit)):Greenery::shrub(d,q);
+    if(at.level<0||at.level>start||at.coverage<0||at.coverage>1)return false;
+    if(at.split){
+     if(!at.level||at.coverage==0||at.coverage==1)return false;
+     seen|=1<<(at.level-1);
+    }
+    const float lod=at.level+at.coverage;
+    if(lod>previous+.0001f||previous-lod>.01f)return false;
+    previous=lod;
+   }
+   if(seen!=(1<<start)-1||fabsf(previous-(limit?0.f:1.f))>.0001f)return false;
+  }
+ }
+ return true;
+}
 int main(){
+ if(!detailBands())return 24;
  @autoreleasepool{try{
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City c(d,@"build/ready");Renderer r(d,c);
@@ -75,9 +104,11 @@ int main(){
    }
    tri+=g->count/3;models++;
   }
-  // Three variants per species, three extra plane trees and El Palo
-  // Alto's mature redwood. Three palms use their own frond geometry.
-  if(c.measuredSizes.size()!=116||models!=19*3+3+1-3+c.measuredSizes.size())return 23;
+  // The inventory includes both special redwoods, the extra plane trees
+  // and the measured crowns. Only the palms use separate fronds.
+  if(c.measuredSizes.size()!=116||models+3!=c.treeKeys.size())return 23;
+  for(auto [kind,v]:c.treeKeys)
+   if(bool(c.arboretum.at(3000+kind*10+v)->detail)!=(kind!=7))return 25;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);
