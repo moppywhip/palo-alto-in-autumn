@@ -145,10 +145,13 @@ export class Walker{
    this.dx=lerp(this.dx,X,rate);this.dz=lerp(this.dz,Z,rate)
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
    if(this.dx||this.dz){
-    const life=this.world.life
+    const life=this.world.life,speed=hypot(this.dx,this.dz)
+    const turn=(x||z)&&!photo?nav.deflection(p,this.dx/speed,this.dz/speed,speed):0
+    const c=cos(turn)*dt,s=sin(turn)*dt
+    const u=this.dx*c-this.dz*s,v=this.dx*s+this.dz*c
     if(!p.terrace&&!p.below&&(life?.nearby?.length||life?.passers?.length))
-     life.pedestrianStep(nav,p,this.dx*dt,this.dz*dt,this.bike)
-    else nav.move(p,this.dx*dt,this.dz*dt)
+     life.pedestrianStep(nav,p,u,v,this.bike)
+    else nav.move(p,u,v)
    }
    this.speed=hypot(this.dx,this.dz)
    if(this.endLook>0&&!(x||z)&&this.lookWait<=0){

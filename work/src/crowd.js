@@ -63,7 +63,7 @@ import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
-import {passingSpace} from './passing.js'
+import {passingSpace,yieldStep} from './passing.js'
 import {conversations} from './conversation.js'
 import {shoulders,palette,whenSeated} from './person.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
@@ -896,7 +896,7 @@ export class Crowd{
    let d=hypot(x-px,z-pz)
    if(d>116)return
    if(d<7.3&&standing(a)){
-    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0)
+    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span?speed:0)
    }
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
@@ -1048,6 +1048,7 @@ export class Crowd{
       t.x=x;t.z=z
      }
     }
+    if(d<2.48)yieldStep(this.nav,t,px,pz)
    }
    place(a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
   }

@@ -5,10 +5,12 @@ import {abs,clamp,cos,sin,hypot,max,min,smooth} from './palette.js'
 
 // Circles along a bicycle frame or the back of a dog cover its length
 // without treating the whole thing as a disc as wide as the sidewalk.
-export function passingSpace(scene,x,y,z,heading,radius,reach=0){
+export function passingSpace(scene,x,y,z,heading,radius,reach=0,pace=0){
  const list=scene.passers
  if(!list)return
- list.push({x,y,z,r:radius})
+ const q={x,y,z,r:radius}
+ if(pace>0){q.u=cos(heading)*pace;q.v=sin(heading)*pace}
+ list.push(q)
  if(reach){
   const u=cos(heading)*reach,v=sin(heading)*reach
   list.push({x:x-u,y,z:z-v,r:radius*.813},{x:x+u,y,z:z+v,r:radius*.813})
@@ -23,14 +25,20 @@ function anticipate(nav,p,list,ux,uz,y,ride){
  let steer=0,nearest=ahead
  for(const q of list){
   const x=q.x-p.x,z=q.z-p.z
-  const f=x*ux+z*uz,b=z*ux-x*uz
+  const f=x*ux+z*uz
   if(f<.025||f>=nearest||abs(y-q.y)>.686)continue
+  // A pedestrian approaching the curb on the walk signal keeps their
+  // right-of-way. Aim behind them as they cross the player's path.
+  const crossing=q.u!==undefined
+  const lead=crossing?min(ride?.216:.813,f/max(.918,(ride?8.4:2.156)-ux*q.u-uz*q.v)):0
+  const X0=crossing?q.x+lead*q.u:q.x,Z0=crossing?q.z+lead*q.v:q.z
+  const b=(Z0-p.z)*ux-(X0-p.x)*uz
   const desired=q.r+(ride?.591:.521)
   if(abs(b)>=desired)continue
   const away=b>.028?-1:1
   const offset=away*desired+b
   const open=gap=>{
-   const X=q.x-uz*(gap-b),Z=q.z+ux*(gap-b)
+   const X=X0-uz*(gap-b),Z=Z0+ux*(gap-b)
    if(nav.occupied?.(X,Z,.311,!!p.cut)||abs((nav.height?.(X,Z)??y)-y)>.084)return false
    for(const r of list){
     if(q===r||abs(r.y-y)>.686)continue
@@ -96,5 +104,27 @@ export function walkClear(nav,p,a,b,list){
   if(after+.0000001>=min((.311+q.r)**2,before))continue
   p.x=x;p.z=z;p.cut=cut;p.bridge=bridge;p.below=below
   break
+ }
+}
+
+// After the player has passed the previous pose, a second walker can
+// still close the gap by moving into the same space. Clip just that
+// component of the new step against the tangent at their old position.
+// This cannot add speed or reverse the direction of travel.
+export function yieldStep(nav,t,x,z){
+ const a=t.a,dx=a.lastX-x,dz=a.lastZ-z
+ const r=.33+.309*a.s
+ if((t.x-x)**2+(t.z-z)**2>=r*r)return
+ const d=hypot(dx,dz)
+ if(d<.001||d>r+.615)return
+ const u=dx/d,v=dz/d
+ const gap=(t.x-x)*u+(t.z-z)*v
+ const push=min(d,r)-gap
+ if(push<=0)return
+ const X=t.x+u*push,Z=t.z+v*push
+ if(nav.occupied(X,Z,.257)||t.y>.111&&nav.height(X,Z)<.044){
+  t.x=a.lastX;t.z=a.lastZ
+ }else{
+  t.x=X;t.z=Z
  }
 }

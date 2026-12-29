@@ -7,6 +7,9 @@
 // walker position after the cut. Yaw and pitch are total deltas.
 // For a seated take use meal:[venue,choice,preRollSteps,orbit].
 // Pre-roll advances in 1/60 s steps. A location label checks the seat.
+// Optional boom samples [world azimuth, radius, eye offset, focus offset,
+// vertical fov] move the inspection lens relative to a live player's eyes.
+// The game still controls the player's movement, actions and animation.
 #include "../mac/Renderer.hh"
 #include <cstdlib>
 
@@ -87,6 +90,15 @@ int main(int argc,char** argv){
    float t=[shot[2] floatValue];
    bool input=[shot[3] isKindOfClass:NSDictionary.class];
    NSDictionary* setup=input?shot[3]:nil;
+   NSMutableArray* boom=nil;
+   if(NSArray* track=setup[@"boom"]){
+    if(track.count<2)return 12;
+    boom=[NSMutableArray arrayWithObjects:@0,@0,@0,nil];
+    for(NSArray* key in track){
+     if(key.count!=5||[key[1] floatValue]<=0)return 12;
+     [boom addObject:key];
+    }
+   }
    int current=4,endFrame=0,beginFrame=0,keys=16;
    // Each take has its own ticket, including when cutting back to
    // the same place for a reverse view of the diner.
@@ -160,6 +172,15 @@ int main(int argc,char** argv){
     }else{
      city.p.x=val(0);city.p.z=val(1);city.p.a=val(2);city.p.b=val(3);
      city.p.y=val(4);city.p.fov=val(5);
+    }
+    if(boom){
+     if(!city.third)return 13;
+     auto at=[&](int k){return channel(boom,u,k);};
+     auto& lens=city.observer;
+     float yaw=at(0),radius=at(1);
+     lens.x=city.p.x+radius*cosf(yaw);lens.z=city.p.z+radius*sinf(yaw);
+     lens.y=city.p.y+at(2);lens.a=yaw+float(M_PI);
+     lens.b=atan2f(at(3)-at(2),radius);lens.fov=at(4);
     }
     Cmd cmd=[r.queue commandBuffer];
     r.render(cmd,target,t+float(now/fps));

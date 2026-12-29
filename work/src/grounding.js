@@ -90,7 +90,7 @@ import {restaurantWalls} from './restaurants.js'
 import {storeWalls} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
-import {pi,floor,abs,hypot,clamp,min,max,cos,sin} from './palette.js'
+import {pi,floor,abs,hypot,clamp,min,max,cos,sin,smooth} from './palette.js'
 import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost} from './track.js'
 import {circleFurniture,approachGrade,flatStart} from './almacircle.js'
 import {subwayBarriers} from './subway.js'
@@ -242,7 +242,7 @@ export class Grounds{
   emersonDisplayWalls(this)
   eastWalls(this)
   westWalls(this)
-  for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)))
+  for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)),0,true)
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
   this.clearFurnitureBeds(data,true)
@@ -298,8 +298,12 @@ export class Grounds{
   const e=r+1.08
   index(this.caps,min(x,X)-e,min(z,Z)-e,max(x,X)+e,max(z,Z)+e,edge)
   this.barriers.push(edge)
+  return edge
  }
- disc(x,z,r,level=0){this.wall(x,z,x,z,r,level)}
+ disc(x,z,r,level=0,skirt=false){
+  const a=this.wall(x,z,x,z,r,level)
+  if(skirt&&r<=.637)a.skirt=true
+ }
  post(f,x,z,r){
   let [a,,b]=f.p(x,0,z);this.disc(a,b,r)
  }
@@ -461,6 +465,44 @@ export class Grounds{
    if(d<best){t=a.name;best=d}
   }
   return t||district(x,z)
+ }
+ // Preview the next step on the pavement. Only steer around small
+ // fixtures and trunks. A door, patio, rail gate or a ledge must still
+ // stop the player. The final step goes through normal collision checks.
+ deflection(p,ux,uz,speed){
+  if(p.cut||p.below||p.terrace||speed<.32)return 0
+  const horizon=clamp(1.507+speed*.231,1.826,3.675)
+  const mid=horizon*.5
+  let first=horizon,angle=0
+  for(let a of this.caps.get(hash(p.x+ux*mid,p.z+uz*mid))||empty){
+   if(!a.skirt)continue
+   const x=a.x-p.x,z=a.z-p.z
+   const along=x*ux+z*uz,across=z*ux-x*uz
+   const R=a.r+walker+.115
+   if(along<.014||along>=first||abs(across)>=R)continue
+   const y=this.height(p.x,p.z)
+   const side=across>.00001?-1:1
+   for(let sign of [side,-side]){
+    // Keep the step on the same level. When both the kerb and a
+    // shopfront are close, let the player choose how to squeeze through.
+    if(side!==sign&&abs(across)>.173)break
+    const gap=R*sign
+    const X=a.x-uz*gap,Z=a.z+ux*gap
+    if(this.occupied(X,Z,walker+.027)||abs(this.height(X,Z)-y)>.064)continue
+    if(abs(this.height(X-.258*sign*uz,Z+.258*sign*ux)-y)>.064)continue
+    const ex=X+ux*.37,ez=Z+uz*.37
+    if(this.occupied(ex,ez,walker)||abs(this.height(ex,ez)-y)>.083)continue
+    if(abs(this.height(ex-.21*sign*uz,ez+.21*sign*ux)-y)>.079)continue
+    const span=along/horizon
+    const ramp=smooth(1,.586,span)
+    // Tangent to the clearance circle, eased in well before contact.
+    const tangent=Math.asin(min(.998,R/hypot(along,across)))
+    const bend=sign*tangent+Math.atan2(across,along)
+    angle=clamp(bend,-.832,.832)*ramp*smooth(.012,.21,along)
+    first=along;break
+   }
+  }
+  return angle
  }
  occupied(x,z,pad=walker,lower=false){
   const list=this.caps.get(hash(x,z))||empty

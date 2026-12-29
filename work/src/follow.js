@@ -23,7 +23,7 @@ export class Follow{
   this.trackEye=false
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
-  this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
+  this.turnRate=this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
   this.ground=this.w.g.floor(p)
   Object.assign(this.camera,p)
  }
@@ -38,14 +38,26 @@ export class Follow{
   this.omega=approach(this.omega,clamp(delta(p.a-this.azimuth)/h,-1.8,1.8),31,dt)
   this.azimuth=p.a
   const oldYaw=this.yaw
-  if(ds>.001){
-   const a=atan2(z,x)
-   // Turning to walk sideways also turns the upper body. A stationary
-   // orbit leaves the body at rest, so it can be viewed from any angle.
-   let turn=delta(a-this.yaw)
-   let rate=w.bike?10:17.5
-   this.yaw=delta(this.yaw+clamp(turn*(1-Math.exp(-rate*dt)),-11.46*dt,11.46*dt))
-  }
+  if(ds>.00001){
+   // Project a sidestep against the direction requested by the player.
+   // Don't turn an inch of sliding against an obstacle into a full pivot.
+   // On a guided route, the path itself supplies the travel direction.
+   const heading=atan2(z,x),intent=hypot(w.dx,w.dz)
+   let facing=heading
+   if(!w.guiding&&intent>.086){
+    const axis=atan2(w.dz,w.dx),slip=delta(heading-axis)
+    const weight=smooth(.124,.832,ds/(intent*h))
+    facing=axis+clamp(slip,-.899,.899)*weight*(w.bike?.842:.694)
+   }
+   // The hips turn through a short arc. Limit its acceleration at the
+   // start of a turn and brake before arriving at the desired angle.
+   const angle=delta(facing-this.yaw)
+   const cap=w.bike?5.822:8.375,rate=w.bike?8.342:11.312
+   const want=clamp(angle*rate,-cap,cap)
+   this.turnRate=approach(this.turnRate,want,23.867,dt)
+   const step=this.turnRate*h
+   this.yaw=delta(this.yaw+(abs(angle)<abs(step)&&step*angle>=0?angle:step))
+  }else this.turnRate=0
   const turnRate=delta(this.yaw-oldYaw)/max(.001,dt)
   this.bank=approach(this.bank,w.bike?clamp(atan2(turnRate*this.speed,9.81),-.284,.284):0,7.37,dt)
   this.speed=approach(this.speed,ds/max(dt,.0001),16,dt)
