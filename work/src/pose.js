@@ -1,3 +1,4 @@
+import {strokeDrop} from './cornea.js'
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
 import {trimming} from './barberRig.js'
@@ -141,9 +142,15 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
  const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
  const voice=dialog?.speaking??(action===talk?.769:(action===dining||action===supper)?.235*(1-bite):0)
  const open=.00421*bite+.00631*max(0,speech)*voice
- const swing=run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
- // A tied tail hangs under the knot as the wearer looks down.
- const flap=clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512),a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
+ // A ponytail hangs from the knot. The player's short hair moves about
+ // the crown instead, with a slight lag behind each footfall.
+ const lead=eyeY===1.590
+ const swing=lead?.038*sin(2.195*time+phase)+.026*run*sin(stride-.762):
+  run*.181*sin(stride+.782)+.039*sin(time*2.274+phase)
+ const flap=lead?.014*sin(time*3.827+phase)+run*(.021+.039*cos(2*stride-.914)):
+  clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512)
+ const a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
+ const crownX=lead?.01:-.096,crownY=lead?1.698:1.65
  for(let i=0;i<12;i+=4){
   const x=q[h+i],y=q[h+i+1],z=q[h+i+2],p=q[h+i+3],v=start+i
   // The lids, cornea and lash line compress together. The 1.3 mm
@@ -151,13 +158,14 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog){
   const l=v+16*12,j=v+17*12,k=v+18*12
   q[l]=x;q[l+1]=y*(1-.973*shut);q[l+2]=z
   q[l+3]=p+shut*((.973*eyeY-.00154)*y+.0013*x)
-  // A separate lash line retains thickness when the cornea closes.
+  // Each vertex of the ink stroke has an individual travel weight.
+  // Translate it without flattening the stroke itself.
   const lash=v+19*12
-  q[lash]=x;q[lash+1]=y*(1-.523*shut);q[lash+2]=z
-  q[lash+3]=p+shut*((.523*eyeY-.00301)*y+.00188*x)
+  q[lash]=x;q[lash+1]=y;q[lash+2]=z
+  q[lash+3]=p+shut*(.00195*x-strokeDrop*y)
   q[j]=x;q[j+1]=y;q[j+2]=z;q[j+3]=p-open*(y+.263*x)
   q[k]=a*x+b*y;q[k+1]=c*(a*y-b*x)+d*z;q[k+2]=d*(b*x-a*y)+c*z
-  q[k+3]=p-.096*(x-q[k])+1.65*(y-q[k+1])
+  q[k+3]=p+crownX*(x-q[k])+crownY*(y-q[k+1])
  }
 }
 export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)

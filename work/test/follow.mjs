@@ -19,10 +19,10 @@ for(let id of playerModels)for(let l=0;l<3;l++){
  for(let i=0;i<b.vi;i++){
   const bone=b.v[5*i+3],alt=b.v[5*i+4]
   assert(bone>=0&&bone<Bones&&alt>=0&&alt<Bones)
-  // 146–148 mark the cornea, scalp and locks. Material ids use the unsigned
-  // interpretation of byte four beside the three signed normals.
+  // 146–148 mark eyes and hair. 176–177 are the painted face and
+  // line work. Read the material as an unsigned byte beside the normal.
   const material=b.n[4*i+3]&255
-  assert(material<128||(material>=146&&material<=148))
+  assert(material<128||(material>=146&&material<=148)||material===176||material===177)
  }
  animated+=b.vi
 }

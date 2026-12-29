@@ -1,6 +1,6 @@
 // Hair follows the same sections as the underlying head. Tufts overlap
 // the continuous underlayer so the silhouette stays intact at a distance.
-import {TAU,pi,cos,sin,smooth,abs,clamp,tint,blend,max,min,sqrt,mix,rng} from './palette.js'
+import {TAU,pi,cos,sin,smooth,tint,max,min,sqrt,mix,rng} from './palette.js'
 import {lineOf,bell,curve} from './tailor.js'
 // Dedicated materials for the underlayer and individual ribbons. Along
 // a ribbon the fourth colour byte is the coordinate across its width,
@@ -9,26 +9,31 @@ export const roots=147-256,strands=148-256
 
 export function hairStyle(s){
  const fibre=roots
- const {b,level,cut,extra,id,span,outline,hair,world}=s
+ const {level,cut,extra,id,outline,hair,world}=s
  const r=rng(3426*id+89),near=level===2
  const tied=cut==='pony'||cut==='ponytail'||extra==='ponytail',twist=cut==='bun',wave=cut==='bob',curl=cut==='curls'
  const covered=cut==='cap'||cut==='knit'||cut==='helmet'
- const part=r.b(-.551,.569),sweep=part<0?1:-1
- const lift=curl?r.b(12.5,20.65):wave?r.b(7,10.72):covered?1:twist||tied?3:r.b(3.43,8.95)
- const fringe=wave?11.28:r.b(2.44,16.22)
- const crop=cut==='crop',parted=crop&&id%4===0,loose=wave||parted
- const crown=r.b(143,163)+(id===29||id===56?8:0)
+ const swept=twist||tied,parted=cut==='crop'&&id%4===0
+ const partedBob=wave&&id%3!==0
+ const fringed=wave&&!partedBob||cut==='crop'&&!parted
+ const part=(r()<.5?1:-1)*(swept?r.b(.154,.463):r.b(.321,.639)),sweep=part<0?1:-1
+ const lift=curl?r.b(12,18):wave?r.b(9,12):covered?1:swept?4:r.b(4.31,10.562)
+ const fringe=wave?12.8:covered?3:swept?5:r.b(9.41,15.83)
+ const crown=fringed?r.b(137.2,145.9):r.b(150,162)+(id===29||id===56?8:0)
+ const tuft=parted||partedBob?r.b(9.43,17.16):swept?6.42:4.33
  function line(a){
-  const t=cos(a)
-  const side=bell(t-.19,.115)*(tied?8:19)+bell(t-.49,.195)*(loose?4:9)
-  const high=crown-(parted?17:7)*sin(3*a-3*part)-fringe*bell(sin(a)-part-.459*sweep,.52)+1.69*sin(a*11)+1.734*cos(a*23+part)
-  return mix(mix(wave?57:38,111,smooth(-.66,-.051,t)),high,smooth(.061,.734,t))-side
+  const t=cos(a),side=bell(t-.255,.154)*(swept?9:17)+bell(t-.496,.19)*(parted?3.81:7)
+  const across=(sin(a)-part)*sweep
+  const roll=tuft*bell(across-.716,.51)
+  const high=crown-roll-.31*tuft*bell(across+.321,.213)+2.345*cos(4*a+part)+1.103*sin(a*8)
+  return mix(mix(wave?57:41,113,smooth(-.666,-.03,t)),high,smooth(.074,.716,t))-side
  }
  function shell(a,u,add=0){
   const h=line(a),v=sin(u*pi*.4985),y=h+(214.816-h)*v
   const section=curve(outline,y),C=cos(a),S=sin(a)
   const fullness=lift*(.852+.544*C)+fringe*.431*smooth(.223,.847,C)
-  const push=(1.74+add+fullness*(.318+.716*smooth(.004,.312,u)))
+  const wavelet=covered?0:curl?4.72*cos(14*a+9*v)*cos(v*21+a*6):1.43*cos(9*a-3*v)+.648*sin(18*a+4*v)
+  const push=2.12+add+(fullness+wavelet)*(.418+.599*smooth(.004,.312,u))
   // Fade the radial offset into the top padding as the lines converge.
   const d=push*sqrt(max(0,1-v*v))+4.1*bell(y-197,16)*smooth(.22,.62,u)
   const X=s.loc(y,S*section[2],section,C)+d*C
@@ -42,66 +47,86 @@ export function hairStyle(s){
   return [world(...z),tint(hair,highlight),fibre,.619+.36*smooth(-.064,.149,v)]
  })
  s.ell(world(6,211+lift,0),16,7,18,hair,fibre,8,3)
- if(near&&!covered&&!curl){
-  // Curved, individually tapered ribbons. The fractional lengths give
-  // separate wisps around the temple, the part and the nape.
-  const count=wave?58:twist||tied?51:64
-  for(let i=0;i<count;i++){
-   const a=TAU*(i+r())/count,C=cos(a),d=sin(a-part)>0?1:-1
-   const width=r.b(.054,.153),twirl=twist||tied?r.b(.237,.463)*d:-r.b(.22,.681)*d
-   const rise=r.b(1.733,5.845),root=r.b(.416,1.04)
-   const length=r.b(-.042,.054)
-   const color=tint(hair,r.b(.764,1.235))
-   s.surface(3,7,1,(u,v)=>{
-    const c=sin(v*pi)**.65
-    const k=mix(length,min(.96,root),v)
-    const h=a+twirl*(v-.242)+(.258*part+.13*sweep)*c
-    const A=h+width*(u-.5)*(.069+1.009*c)
-    const t=point(A,k,c*(rise+1.559*sin(pi*u))+.212)
-    return [t,tint(color,.799+.235*sin(pi*u)+.057*c),strands,u]
+ if(!covered&&!curl&&level){
+  // The locks turn in families from one part. Keep the little flyaways
+  // inside the outline of the broad locks along the forehead.
+  const count=swept?32:36
+  function lock(a,drop,root,turn,bow,width,rise,shade,fine=false){
+   const color=tint(hair,shade)
+   s.surface(near?fine?2:4:2,near?fine?7:11:5,1,(u,v)=>{
+    const c=sin(v*pi)**.844,roll=sin(pi*u)**.677
+    const l=mix(drop,root,v)
+    const h=a+turn*v+bow*c+width*c*(u-.5)
+    const d=rise*(.331+.697*roll)*c+.714*roll-.368-1.47*v**4
+    return [point(h,l,d),tint(color,.836+.19*roll+.089*c),strands,u]
    },false)
   }
- }
- if(near&&!covered&&!curl){
-  const fly=rng(id*4427)
-  const k=loose?113:91
-  const tangle=parted?1.772:wave?.923:1
-  for(let j=0;j<k;j++){
-   const a=(j+fly())/k*3.57-1.785
-   const d=sin(a-part)>0?1:-1
-   const span=fly.b(.019,.078)*tangle,L=fly.b(.097,.468)
-   const drop=fly.b(.018,.094)*(loose?1.57:.87),offset=fly.b(.758,3.33)
-   const arc=fly.b(.008,.051),c=tint(hair,fly.b(.851,1.369))
-   s.surface(2,6,1,(u,v)=>{
-    const w=.027+.861*sin(pi*v)**.904
-    const curve=(twist||tied?.73:-1)*d*tangle
-    const ang=a+curve*(v*L*.692+arc*sin(pi*v))+span*(u-.5)*w
-    const p=point(ang,mix(-drop,L,v),.116+w*(offset+.946*sin(pi*u)))
-    return [p,tint(c,.874+.15*sin(pi*u)),strands,u]
-   },false)
+  for(let i=0;i<count;i++){
+   const a=TAU*(i+r.b(-.314,.318))/count,d=sin(a-part)>0?1:-1
+   const side=cos(a)<.351,reach=swept?1:-1
+   const turn=reach*r.b(.148,.488)*d+.08*sin(3*a)
+   const offset=r.b(-.078,.124)
+   const low=side?r.b(-.015,.045):r.b(.024,.124)
+   const h=r.b(.625,.961),rise=r.b(3.17,7.926)
+   if(wave&&cos(a)<.428)continue
+   lock(a,low,h,turn,offset,r.b(.243,.423),rise,r.b(.921,1.279))
+   if(!near)continue
+   for(let j=0;j<2;j++)lock(a+r.b(-.059,.059),low+r.b(.011,.074),
+    h+r.b(-.096,.016),turn+r.b(-.05,.065),offset+r.b(-.048,.05),
+    r.b(.034,.107),rise+r.b(1,3.3),r.b(1.062,1.439),true)
+  }
+  // Side-swept bangs, feathered cuts and hair pulled back into a tie
+  // have different arcs where the forehead meets the temples.
+  const n=swept?13:16
+  for(let j=0;j<n;j++){
+   const a=((j+r.b(.16,.836))/n-.5)*2.629
+   const side=sin(a)-part,d=side<0?-1:1
+   const length=bell(side-.813*sweep,.424)
+   const ear=bell(cos(a)-.377,.118)
+   const tip=swept?-.012-.047*ear:fringed?-.038-.042*length:-.034-.089*length
+   const drop=tip+r.b(-.026,.025)
+   const turn=swept?d*.557:fringed?-d*.152+.256*sweep:-.639*(a-part)
+   const bow=swept?-.039*d:-d*r.b(.031,.17)
+   const h=r.b(.537,.864),rise=r.b(5.61,9.77)
+   lock(a,drop,h,turn,bow,r.b(.241,.389),rise,r.b(.904,1.318))
+   if(near)for(let k=0;k<3;k++){
+    lock(a+r.b(-.066,.073),drop+r.b(-.008,.061),h+r.b(-.106,.066),
+     turn+r.b(-.073,.091),bow+r.b(-.054,.051),r.b(.017,.066),
+     rise+r.b(.867,2.78),r.b(1.041,1.458),true)
+   }
   }
  }
  if(curl){
-  const phase=r.b(0,TAU),radius=r.b(14.12,19.33)*(id===33?1.125:id===25?.952:.827)
-  const rows=near?4:level?3:1
+  const phase=r.b(0,TAU),radius=18*(id===33?1.144:id===25?1:.887)
+  // Match the whole silhouette at middle distance. Scatter each ring
+  // around a slightly tilted latitude, with every root below the surface.
+  const rows=level?5:2
   for(let j=0;j<rows;j++){
-   const v=.041+.797*j/rows,n=near?23-j*3:level?12-j*2:7
+   const t=(j+.52)/rows,n=level?[21,19,16,12,6][j]:j?6:11
    for(let i=0;i<n;i++){
-    const a=phase+TAU*(i+r.b(-.448,.436))/n+j*.511
-    let [x,y,z]=shell(a,v+r.b(-.091,.116),r.b(.441,4.76))
-    const g=radius*r.b(.656,1.172),color=tint(hair,r.b(.832,1.33))
-    s.ell(world(x,y,z),g,g*1.046,g*.979,color,fibre,near?7:5,near?4:3)
-    if(near){
-     // Winding wisps trace changing axes. All the roots enter the cap.
-     const q=r.b(0,TAU),ang=a+r.b(-.802,.812),C=cos(ang),S=sin(ang)
-     const turn=r.b(1.36,2.63),bend=r.b(-.73,.82)
-     s.surface(3,12,1,(u,v)=>{
-      const A=q+TAU*turn*v,p=sin(v*pi)
-      const w=(u-.5)*.389*p,r=sin(A)*.616+.421*bend+sin(6*v)*.27+w
-      const l=p*(1.114+.277*cos(A)+.168*sin(pi*u))-.162
-      const X=x+g*(l*C-r*S),Y=y+g*(v*2.138-1.206+.441*cos(A)+w*.7),Z=z+g*(l*S+r*C)
-      return [world(X,Y,Z),tint(color,.894+.225*sin(pi*u)+.107*p),strands,u]
-     },false)
+    const a=phase+TAU*(i+r.b(-.31,.313))/n+j*.744
+    const u=max(.052,t+r.b(-.091,.052)),v=min(.942,u)
+    const [x,y,z]=shell(a,v,r.b(-5.7,-1.412))
+    const g=radius*r.b(.795,1.284),color=tint(hair,r.b(.888,1.312))
+    const q=r.b(0,TAU),C=cos(a),S=sin(a)
+    // A folded, scalloped arc instead of a separate ball with a wisp
+    // hanging off it. Both ends of the spiral tuck into the same curl.
+    const curlPoint=(theta,h,d)=>{
+     const r=g*(d+.121*cos(4*theta+3.51*h+q))*cos(h)
+     const l=r*cos(theta),w=r*sin(theta)
+     return world(x+l*C-w*S,y+g*sin(h),z+l*S+w*C)
+    }
+    s.surface(near?11:level?6:4,near?6:3,1,(u,v)=>{
+     const k=TAU*u+q,h=pi*(v-.5)
+     return [curlPoint(k,h,1),tint(color,.926+.093*cos(4*k+3.51*h+q)+.101*v),fibre,.951]
+    })
+    if(near)for(let side of [-1,1]){
+     s.surface(3,13,1,(u,v)=>{
+      const t=side*(v-.5),p=sin(v*pi),w=(u-.5)*.518*p
+      const a=side*.474+1.691*t+.399*cos(q+TAU*v)+w
+      const h=t*2.221+.35*sin(q+TAU*v)-w*.372
+      return [curlPoint(a,h,.812+.459*p+.094*sin(pi*u)),tint(color,.899+.291*sin(pi*u)),strands,u]
+     },false,side<0)
     }
    }
   }
@@ -120,7 +145,7 @@ export function hairStyle(s){
     }),5.91,tint(hair,r.b(.79,1.27)),fibre,5)
    }
   }else{
-   const sweep=r.b(-16,16)
+   const sweep=rng(76142+id).b(-16,16)
    s.ell(world(pos,base-3,0),22.04,25.01,28.371,0x362829,fibre)
    const back=u=>pos-32*sin(u*.579*pi)-9*sin(5.173*u)
    const w=u=>(18+19*sin((u+.046)*pi)**2)*(1-u**5)
@@ -137,45 +162,76 @@ export function hairStyle(s){
   }
  }
  if(wave){
-  const length=id===34?38:r.b(61,142),width=r.b(6.2,19.8),wave=r.b(-2.2,2.2)
-  const at=(a,v,h=0)=>{
-   const o=sin(3.73*a+4.237*v+wave)
-   const twist=cos(a*19+v*3.74+wave)
-   const X=107+v*18+o*width*.667+h+twist*3.274
-   const Z=89+v*23.89+width*o*.517+h+twist*4.082
-   return world(cos(a)*X-12-32*v,152-v*(152+length+9*o+4*twist),sin(a)*Z)
+  // The crown turns into two side panels and a soft line at the nape.
+  // Match the cranium for several rows before the ends come free.
+  const lock=rng(47633+id),phase=lock.b(-pi,pi),angle=lock.b(.906,1.083)
+  const length=id===34?36:id===26?85:id===24?106:lock.b(44,129)
+  const wavy=id===34||id===26?1:id===24?.276:.659
+  const turn=a=>mix(angle,TAU-angle,a)
+  const at=(a,t,d)=>{
+   const temple=smooth(-.097,.629,cos(a))
+   a+=sin(a)*(.079*temple*sin(t*5.716+.384)+.129*sin(4*t+.268)*sin(2*a))
+   const C=cos(a),S=sin(a),side=smooth(-.707,.498,C)
+   const bias=sin(5*a+phase)*9.419+cos(13*a-3.51)*3.474
+   const cut=length+bias+side*9.732-11.01*cos(a*3)
+   const y=mix(217.8,-cut,t-.046*sin(pi*t)-.024*sin(2*pi*t))
+   const crown=curve(outline,y)
+   const curl=wavy*sin(3*a+9.23*t+phase+.667*sin(4*a))
+   const ridge=sin(11*a+2.411*cos(4.521*t+a))+.441*cos(22*a-2.877*t)
+   const coat=smooth(.164,.622,t),fall=smooth(.399,.985,t)
+   const volume=11.68+3.671*fall+1.779*ridge+d+7.648*curl*coat
+   const root=s.loc(y,S*crown[2],crown,C)
+   const base=mix(root,C*(85.13+7.451*fall)-2,coat)
+   const reach=mix(crown[2],79.16,coat)
+   const behind=smooth(.481,.961,t)*(1-side)
+   const x=base+C*(volume+4.263*fall)-behind*28.408-8.257*fall
+   const z=S*(reach+volume+(8.99-2.66*S)*fall)
+   if(t>=.481)return world(x,y,z)
+   const cap=shell(a,.995-1.69*t,2.854+.629*ridge+.781*d)
+   const w=smooth(.108,.467,t+.012*ridge)
+   return world(mix(cap[0],x,w),mix(cap[1],y,w),mix(cap[2],z,w))
   }
-  const begin=r.b(.627,1.093)
-  const angle=u=>mix(begin,TAU-begin,u)
-  s.surface(near?52:level?19:8,near?14:level?7:3,1,(u,v)=>{
-   const a=angle(u)
-   return [at(a,v,-13*(1-smooth(.037,.298,v))),tint(hair,.953+.17*sin(19*a+5*v)),fibre,.948]
-  },false,true)
-  for(let d of [0,1])s.surface(near?8:4,near?13:5,1,(u,v)=>{
-   const a=angle(d+(1-d*2)*u*.083)
-   return [at(a,v,-14*(1-smooth(.01,.297,v))-22*u-.3),tint(hair,.876),fibre,.928]
-  },false,d===0)
-  if(near)for(let j=0;j<38;j++){
-   const k=angle((j+r())/38),flow=r.b(-.196,.196),l=r.b(.895,1.078),c=tint(hair,r.b(.787,1.239))
-   s.surface(2,10,1,(u,v)=>{
-    let a=k+flow*sin(v*pi)+.184*(u-.5)*(1-v**4)
-    return [at(a,l*v,-10*(1-smooth(.001,.3,v))+5.59*sin(pi*u)*sin(pi*v)),c,strands,u]
+  const cols=near?68:level?28:11,rows=near?18:level?11:6
+  // Fold the ends and the inside wall back into the crown.
+  const weight=v=>.173*smooth(.401,.968,v)
+  for(let j=0;j<2;j++)s.surface(cols,j?level?8:4:rows,18,(u,v)=>{
+   const a=turn(u),shape=smooth(.832,1,v)
+   const d=j?-25.092+14.837*shape:-10.16*shape**3
+   const tinting=j?.733:.946+.076*sin(9*a+3*v)+.108*sin(v*pi)
+   return [at(a,v,d),tint(hair,tinting),fibre,.857+.135*v,weight(v)]
+  },false,!j)
+  for(let j=0;j<2;j++){
+   s.surface(near?6:3,rows,18,(u,v)=>{
+    const a=turn(j)+(j?1:-1)*.078*sin(pi*u)
+    const shape=smooth(.832,1,v),d=mix(-10.16*shape**3,-25.092+14.837*shape,u)
+    return [at(a,v,d),tint(hair,1.022-.323*u),fibre,.93,weight(v)]
+   },false,!!j)
+  }
+  if(near)for(let i=0;i<49;i++){
+   const a=turn((i+lock())/49),side=cos(a)>.047
+   const d=(side?-.72:.5)*lock.b(.094,.318)*sin(a),w=lock.b(.169,.318)
+   const arc=lock.b(-.127,.146),l=lock.b(.919,1.049)
+   const c=tint(hair,lock.b(.889,1.262)),rise=lock.b(2.17,7.11)
+   s.surface(4,17,18,(u,v)=>{
+    const f=sin(pi*v),o=sin(pi*u),flow=sin(2*pi*v)*arc*wavy
+    const t=.023+v*(l-.023),k=a+d*f+flow+w*(u-.5)*(.966*f**.616+.037)
+    const e=(.162+.869*o)*rise*f-8.751*smooth(.854,1,t)-.716*(1-o)
+    return [at(k,t,e),tint(c,.842+.199*o+.066*f),strands,u,weight(t)]
    },false,true)
   }
  }
- if(covered)hat(s)
+ if(cut==='knit'||cut==='cap')hat(s)
 }
 
 
 function hat(s){
  const fibre=77
  const {level,id,cut,world,span}=s,near=level===2
- const helmet=cut==='helmet',knit=cut==='knit',hat=!helmet&&!knit
- const c=helmet?[0x325967,0xc4c5bf,0x323743,0x9e342d][id===65?2:id-40]:knit?(id===27?0x613e2a:0x674042):id===38?0x415e5b:id===45?0x2c2828:0x243854
+ const knit=cut==='knit',hat=!knit
+ const c=knit?(id===27?0x613e2a:0x674042):id===38?0x415e5b:id===45?0x2c2828:0x243854
  const trim=tint(c,1.302)
  const at=(a,v,d=0)=>{
   const q=v*1.567,C=cos(a),S=sin(a),b=cos(q)
-  if(helmet)return world(-13+C*(124+d-9*C)*b,126+21*C+(126-19*C+d)*sin(q),S*(104+d)*span*b)
   const r=(knit?99:103)+d
   const k=knit?sin(q*1.43)*13.34:bell(v-.283,.301)*4.132
   return world(C*(r+k)*b,129+(knit?3:9)*C+(knit?119:102)*sin(q),S*(r-12+k)*b*span)
@@ -184,40 +240,25 @@ function hat(s){
   const a=u*TAU,o=knit?cos(a*21):cos(a*6)
   return [at(a,v,o*(knit?1:1.28)),tint(c,.949+.095*o),fibre,.922+.077*v]
  })
- if(hat||knit){
-  s.surface(near?42:level?18:10,near?6:2,1,(u,v)=>[at(TAU*u,v*(knit?.213:.047)-.017,knit?5+.653*cos(u*TAU*21):2),tint(c,.93+.092*sin(v*pi)),fibre])
-  if(knit&&near)for(let j=0;j<54;j++){
-   const a=TAU*j/54
-   s.sew([at(a,0,6.085),at(a,.188,6.208)],.97,tint(c,1.17),fibre,4)
+ s.surface(near?42:level?18:10,near?6:2,1,(u,v)=>[at(TAU*u,v*(knit?.213:.047)-.017,knit?5+.653*cos(u*TAU*21):2),tint(c,.93+.092*sin(v*pi)),fibre])
+ if(knit&&near)for(let j=0;j<54;j++){
+  const a=TAU*j/54
+  s.sew([at(a,0,6.085),at(a,.188,6.208)],.97,tint(c,1.17),fibre,4)
+ }
+ if(hat){
+  const bill=(u,v,d)=>{
+   const k=u*2-1
+   return world(56+v*(103-33*k*k),139-14*k*k-5*v+d,85.9*k*(1-.192*v*v))
   }
-  if(hat){
-   const bill=(u,v,d)=>{
-    const k=u*2-1
-    return world(56+v*(103-33*k*k),139-14*k*k-5*v+d,85.9*k*(1-.192*v*v))
-   }
-   for(let j=0;j<2;j++)s.surface(near?20:level?11:6,near?5:2,1,(u,v)=>[bill(u,v,3*j),j?c:tint(c,.658),fibre],false,!!j)
-   if(level){
-    s.sew(lineOf(near?18:9,u=>bill(u,1,1.53)),1.889,tint(c,1.091),fibre)
-    s.ell(world(0,231,0),7.1,4.3,7.3,c,fibre)
-    if(near){
-     for(let j=0;j<6;j++)s.sew(lineOf(10,t=>at(TAU*(j+.5)/6,t,0)),.86,trim,fibre,4)
-     s.sew(lineOf(18,u=>bill(u,.91,3.22)),.436,trim,fibre,4)
-     // Stitched diamond and inset baseball.
-     for(let t of [11,7])s.sew([[107,166-t,0],[107,166,t],[105,166+t,0],[107,166,-t]].map(p=>world(...p)),1.007,0xdac696,fibre,4,true)
-    }
-   }
-  }
- }else{
-  const edge=0x222428
-  for(let d of [-1,1]){
-   s.sew([world(44,132,83*d),world(2,22,59*d),world(47,1,28*d),world(53,2,0)],2.266,edge,fibre)
-   s.sew([world(-55,109,84*d),world(2,22,59*d)],2.427,edge,fibre)
-  }
+  for(let j=0;j<2;j++)s.surface(near?20:level?11:6,near?5:2,1,(u,v)=>[bill(u,v,3*j),j?c:tint(c,.658),fibre],false,!!j)
   if(level){
-   s.sew(lineOf(near?34:14,t=>at(TAU*t,0)),3.25,edge,fibre)
-   for(let j=0;j<10;j++){
-    const k=(j+.5)*TAU/10
-    s.surface(near?5:2,near?10:4,1,(u,v)=>[at(k+(u-.5)*.212*sin(v*pi)**.674,.12+v*.594,1.492),edge,fibre,.77],false)
+   s.sew(lineOf(near?18:9,u=>bill(u,1,1.53)),1.889,tint(c,1.091),fibre)
+   s.ell(world(0,231,0),7.1,4.3,7.3,c,fibre)
+   if(near){
+    for(let j=0;j<6;j++)s.sew(lineOf(10,t=>at(TAU*(j+.5)/6,t,0)),.86,trim,fibre,4)
+    s.sew(lineOf(18,u=>bill(u,.91,3.22)),.436,trim,fibre,4)
+    // Stitched diamond and inset baseball.
+    for(let t of [11,7])s.sew([[107,166-t,0],[107,166,t],[105,166+t,0],[107,166,-t]].map(p=>world(...p)),1.007,0xdac696,fibre,4,true)
    }
   }
  }

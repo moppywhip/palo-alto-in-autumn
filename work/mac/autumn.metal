@@ -1180,22 +1180,31 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float sheen=0;
   if(dt<1.25f&&f.film.w>1.5f){
    float strand=noise(float2(h*1.53f,along*.39f))-.5f;
-   float glint=sin(h*6.2832f+sin(h*2.18f+along*.516f));
-   sheen=gate*(.219f*strand+.116f*glint);
+   float threadLight=sin(h*6.2832f+sin(h*2.18f+along*.516f));
+   sheen=gate*(.287f*strand+.156f*threadLight);
   }
   float3 du=dfdx(p)*dfdy(across)-dfdy(p)*dfdx(across);
   float3 axis=du*rsqrt(max(dot(du,du),1.e-22f));
   float3 eye=-normalize(i.fromEye);
   float3 l=normalize(eye+float3(.396f,.88f,.281f));
-  float spec=pow(saturate(1-sqr(dot(l,axis))),17.f)*saturate(dot(n,l)+.1f);
-  n=normalize(n+cross(n,axis)*sheen*.391f);
-  base*=1.f+sheen;
-  base+=float3(.058f,.053f,.047f)*spec*(ribbon?1.f:.68f)*(1.f+sheen);
-  m=77;
+  float3 sun=normalize(eye+f.sun.xyz+float3(0,.001f,0));
+  float front=saturate(dot(n,l)+.24f);
+  float silk=pow(saturate(1.f-sqr(dot(l,axis))),11.8f)*front;
+  // The first highlight is cool and narrower. The second is displaced
+  // toward the pigment by the tilt of the scales along the shaft.
+  float tangent=abs(dot(sun,axis));
+  float white=exp(-119.f*sqr(tangent-.081f));
+  float warm=exp(-34.f*sqr(tangent-.257f));
+  float sunlit=saturate(.448f+.792f*dot(n,f.sun.xyz));
+  float mass=ribbon?1.f:.663f;
+  float stable=1.f-smoothstep(.983f,4.29f,dt);
+  glint=mass*sunlit*mix(.236f,.649f*white+.35f*warm,stable)*(.911f+sheen);
+  n=normalize(n+cross(n,axis)*sheen*.37f);
+  base*=sqrt(float(i.color.a))*(1.f+sheen);
+  base+=float3(.092f,.089f,.086f)*mass*mix(.221f*front,silk,stable)*(1.f+sheen);
+  m=147;
  }else if(m==146){
-  float4 eye=eyeColor(i.uv,base,f);
-  base=eye.rgb*sqrt(float(i.color.a));
-  glint=eye.w;
+  base=eyeColor(i.uv,base,float(i.color.a));
  }else if((m==75||m==76||m==77)&&f.film.w>1.5f){
   // Cloth fibres in the unposed mesh. Keeping the coordinates independent
   // of the moving skin prevents a distracting crawl on the backpack.
@@ -1382,7 +1391,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   roughness=.75f;
  }
  GPixel o;
- o.dye=half4(half3(base*.82f),m==146?half(glint):i.color.a*.85h);
+ o.dye=half4(half3(base*.82f),m==147?half(glint):i.color.a*.85h);
  if(i.mat==166||i.mat==167)roughness=.36f;
  // Only a finished floor receives the clear coat. Dark sashes,
  // tables and structural members share the same maple base material.
@@ -2210,9 +2219,11 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 base=c.rgb/.82f;
   int m=int(info.w);
   float d2=length(un)*z;
-  bool eye=m==146;
-  if(eye)m=76;
-  float ao=eye?.972f:c.a/.85f;
+  bool eye=m==146,hair=m==147;
+  bool pastel=m==176,ink=m==177||eye;
+  if(pastel||ink)m=76;
+  if(hair)m=77;
+  float ao=eye?.972f:hair?.946f:c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
   float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),m==76,theta,f,A,B);
   if(d2<72.f&&p.y<7.6f){
@@ -2259,7 +2270,13 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    if(m==75||m==76||m==77)gi.w*=.668f;
   }
   shade=mirror?float3(0.f):directLight(p,n,-dir,base,ao,m==162?80:m,shadow,contactTerm,d2,gi,blocked,f,scatter,volume,fixtures);
-  if(eye)shade=corneaLight(shade,base,c.a,ao,d2,f);
+  if(pastel||ink){
+   float3 dye=toLinear(base);
+   float3 warmed=dye*ao*mix(float3(.567f,.493f,.477f),float3(.693f,.522f,.426f),f.mood.z);
+   shade=mix(max(float3(0),shade-.003f),warmed,ink?.652f:.243f);
+   if(ink)shade=min(shade,dye*1.137f);
+  }
+  if(hair)shade+=hairLight(base,n,-dir,c.a,shadow,d2,f);
   if(tuft)shade+=toLinear(base)*(.092f*f.sky.rgb+.074f*f.day.rgb*shadow);
   if(f.film.w>2.5f&&d2<81.f&&p.y>1.17f&&((m>=25&&m<=29)||blade(m)||m==126))
    shade+=canopyLight(p,n,dir,base,d2,shadow,ao,m,f,A,B);

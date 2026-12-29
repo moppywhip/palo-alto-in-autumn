@@ -1,29 +1,23 @@
-import {TAU,cos,sin,max,min,blend,smooth} from './palette.js'
-import {patch,bell} from './tailor.js'
+import {TAU,cos,sin,smooth,blend} from './palette.js'
+import {bell} from './tailor.js'
+import {skin} from './cornea.js'
 
-// One rolled surface from the concha out over the helix and down behind
-// the ear. Tilt the high end back and let the folded rim sit off the skull.
-// Width, height and attachment are in the same coordinates as the cheeks.
-export function ear(b,world,side,base,scale,tone,fine){
- const red=blend(tone,0xa24738,.372)
- const recess=blend(tone,0x703326,.691)
- patch(b,fine?36:16,fine?29:9,(u,v)=>{
-  const a=u*TAU,c=cos(a),s=sin(a)
-  const r=sin(v*Math.PI)*.998+.002
-  const t=r*c,y=r*s
-  const x=-2.87+t*(13.52+2.27*y)-4.67*y+1.17*y*y
-  const up=83.5+26.47*scale*y
-  const rim=bell(r-.846,.161)*smooth(-1,-.56,y)
-  const bowl=bell(t-.248,.397)*bell(y+.042,.357)
-  const inner=bell(r-.468,.153)*smooth(.784,-.072,c)*smooth(-.633,-.195,y)
-  const stem=bell(t+.11-.68*y,.159)*bell(y-.325,.318)
-  const tragus=bell(t-.58,.25)*bell(y+.133,.215)
-  const lobe=bell(y+.615,.46)
-  const front=6.24+4.85*rim+3.31*inner+2.724*stem-3.35*bowl+4.57*tragus+2.378*lobe
-  const lip=1-smooth(.401,.595,v)
-  const z=base-2.07*t+.856*y+front*lip-10.38*(1-lip)
-  const n=max(0,min(1,1.148*bowl-.143*inner-.691*tragus-.262*rim))
-  const color=blend(blend(red,tone,min(1,.234+.674*rim+.524*lobe+.716*inner+.669*stem+.629*tragus)),recess,n)
-  return [world(x,up,side*z),color,76,.798+.193*rim+.152*inner+.146*stem+.139*tragus+.133*lobe-.141*n-.073*(1-lip)]
- },true,side<0)
+// The cheek runs into the ear with a single warm wash and a rolled edge.
+export function ears(s){
+ const {level,tone,world,span,ear,extra}=s
+ for(let d of [-1,1]){
+  const at=span*71*d
+  s.surface(level===2?24:level?13:8,level===2?15:7,1,(u,v)=>{
+   const r=sin(Math.PI*v)*.997+.003,a=u*TAU
+   const x=cos(a)*r,y=sin(a)*r
+   const h=smooth(.546,.295,v),rim=bell(r-.757,.203)
+   const color=blend(tone,0xb1543f,.124+.536*bell(r,.536))
+   const pos=at+d*(-.92*x-10.144*(1-h)+h*(6.553+3.19*rim))
+   return [world(-3.1+x*12.63-y*3,85+y*21.47*ear,pos),color,skin,.879+.123*rim]
+  },true,d<0)
+  if(extra==='earrings'&&level===2){
+   s.ell(world(1,66,at+d*6),3.8,4.1,4.2,0xc49445,17)
+   s.ell(world(1,58,at+d*6),4.3,5.2,4.28,0xeadbc6,14)
+  }
+ }
 }
