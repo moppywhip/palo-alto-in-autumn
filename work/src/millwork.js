@@ -69,15 +69,6 @@ export function pane(q,x,w,b,t,n,trim,room,lv,z=0,transom=0,beam=.051,glow=0xece
  }
  if(transom&&transom<t-.093&&transom>b+.087)q.box(x,transom,z+.036,w,beam*1.536,.097,trim,M.METAL,29)
 }
-const hours=()=>pic('glassHours',102,108,(g,w,h)=>{
- g.fillStyle='#34352f';g.fillRect(0,0,w,h)
- g.strokeStyle='#dad0ba';g.strokeRect(4,4,w-8,h-8)
- textFit(g,'HOURS',51,22,71,14,'Sans',650,'#eee6cd',8)
- textFit(g,'MON – FRI',51,44,66,12,'Sans',460,'#eae5dc',7)
- textFit(g,'10 am – 9 pm',51,57,73,13,'Sans',700,'#fff4de')
- textFit(g,'SAT & SUN',51,76,66,12,'Sans',460,'#eae5dc',7)
- textFit(g,'10 am – 8 pm',51,89,74,14,'Sans',700,'#fff4de')
-})
 export function door(f,x,z,w,t,trim,lv,num='',double=false,room=23,brass=false,panel=.235){
  let q=f.sub(x,z)
  let H=2.392,y1=.155
@@ -97,13 +88,9 @@ export function door(f,x,z,w,t,trim,lv,num='',double=false,room=23,brass=false,p
   let a=(double?(j===0?-.138:.138):w/2-.142)
   q.pole(a,.188,.929,.543,.018,c,M.CHROME,.018,8)
   for(let y of [1.433,.971])q.pipe([a,y,.083],[a,y,.185],.019,c,M.CHROME)
-  q.box(a,1.711,.089,.066,.165,.014,0xe6e3d6)
+  q.box(a,1.711,.089,.066,.165,.014,0xe6e3d6,M.METAL)
+  sign(q,a,1.709,.098,.056,.023,'PULL',iron,'Narrow',720)
   q.disk(a,.777,.11,.025,.025,0xbcbdb4,M.CHROME,8)
-  if(!j&&num&&Number.parseInt(num)%3!==1)q.front(u-.122,1.548,.061,.208,.226,0xffffff,M.SIGN,hours())
-  if(!j&&num&&Number.parseInt(num)%4===0){
-   q.box(-w/2+.174,.576,.08,.134,.147,.015,0x316696,M.METAL)
-   q.disk(-w/2+.174,.582,.091,.045,.042,0xecf1eb)
-  }
  }
  if(num)sign(q,0,t>2.65?min(t-.164,2.599):H,.106,.608,.185,String(num),paper,'Sans',540,13)
 }

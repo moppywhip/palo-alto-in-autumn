@@ -1,3 +1,4 @@
+import {fallen} from './leaf.js'
 import {Frame,edge} from './mesh.js'
 import {M,pi,cos,sin,atan2,hypot,abs,max,min,round,ceil,blend,tint,rng,cream,rail,coal,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -36,6 +37,49 @@ const jamplis=[...jFront,...arcWall.slice(0,-2)]
 const arcade=surface([13.228,-207.786,22.943,-210.41,25.609,-196.385,25.454,-183.815,18.419,-177.158,12.317,-179.608,14.771,-184.519,15.658,-192.854],.195,0xc48165,M.TERRAZZO)
 const easterly=surface([29.631,-164.722,29.626,-186.561,54.011,-186.472,54.128,-190.27,72.491,-190.07,77.434,-183.099,77.812,-163.281,54.782,-162.79],.185,0xc98576,M.TERRAZZO)
 const clockPath=surface([-3.927,-164.863,17.734,-164.663,17.741,-171.056,24.916,-171.047,24.891,-176.229,15.687,-180.042,7.693,-172.783,2.372,-169.12],.166,0xb87a66,M.TERRAZZO)
+// Swept walk from the Jamplis door into the red paving of Urban Lane
+// Plaza. Put the joints, planting and collision height on the same curve.
+const jamLine=[
+ [47.894,-220.427],[47.824,-222.161],[47.461,-224.008],[46.341,-225.571],[44.92,-226.736],[43.704,-226.95],
+ ...Array.from({length:14},(_,i)=>{
+  const a=1.2494+.0804*i
+  return [36.59+19.947*cos(a),-245.641+19.947*sin(a)]
+ }),
+ [21.92,-230.648],[20.248,-229.22]
+]
+const bayStrip=jamLine.map(([x,z],j,A)=>{
+ const [a,b]=A[max(j-1,0)],[u,v]=A[min(j+1,A.length-1)]
+ const angle=atan2(v-b,u-a),w=j<2?2.267-.337*j:1.438
+ return {a:angle,edge:s=>[x-sin(angle)*s*w,z+cos(angle)*s*w]}
+})
+const gardenWalk=surface([...bayStrip.flatMap(r=>r.edge(-1)),...bayStrip.slice().reverse().flatMap(r=>r.edge(1))],.147,0xc99377,M.CONCRETE)
+function jamplisWalk(f,l){
+ gardenWalk.draw(f.b)
+ const r=rng(5739)
+ for(let j=0;j<bayStrip.length-1;j++){
+  const A=bayStrip[j],B=bayStrip[j+1]
+  const [a,b]=A.edge(-1),[c,d]=A.edge(1)
+  f.sub((a+c)*.5,(b+d)*.5,A.a+pi*.5).flat(0,.151,0,hypot(c-a,d-b),.014,0x9d725d,M.CONCRETE)
+  for(let s of [-1,1]){
+   const [u,v]=A.edge(s),[x,z]=B.edge(s)
+   const at=(j,m)=>{const [a,b]=j.edge(m);return f.p(a,.15,b)}
+   const lo=s===1?.894:-1,hi=s===1?1:-.894
+   f.b.quad(at(A,lo),at(A,hi),at(B,hi),at(B,lo),0xb26651,M.TERRAZZO)
+   if(!l||j>=bayStrip.length-3)continue
+   if(s<0||j<4){
+    const [U,V]=A.edge(s*1.429)
+    const X=(U+x)*.5,Y=(V+z)*.5
+    bush(f,X,.019,Y,r.b(.31,.526),r.b(.289,.512),r.pick([0x777b3d,0x4e6238,0x68784a]),r,l,j%3===1?0xc15341:0)
+    if(l===2)tuft(f,U,.016,V,.331,.481,r.pick([0xa68d51,0xbd8c3e]),r)
+   }
+   if(l===2)for(let k=0;k<9;k++){
+    const t=r(),o=s*r.b(.088,k===0?.874:.226)
+    const [X,Y,Z]=f.p(u+t*(x-u)+sin(A.a)*o,.155,v+t*(z-v)-cos(A.a)*o)
+    fallen(f.b,X,Y,Z,0,r,0xd58923,r.b(.112,.193),false)
+   }
+  }
+ }
+}
 const publicWalk=surface([-36.841,-131.165,71.819,-132.854,71.494,-164.119,74.899,-164.274,75.126,-128.448,71.321,-127.308,-35.877,-125.349],.145,0xc7b9a7)
 const arborEast=[[66.527,-165.251,-pi/2],[67.902,-169.928,-1.297],[68.74,-174.21,-1.557],[68.346,-181.07,-1.776],[66.731,-186.736,-1.96],[65.454,-189.301,-1.882]]
 const eastSeats=[[51.511,-170.662,pi,-1],[44.362,-170.637,pi,-1],[37.392,-170.513,pi,-1],[51.29,-180.786,0,1],[44.335,-180.809,0,1],[37.215,-180.661,0,1],[71.003,-170.599,A,1],[71.998,-179.516,A,1]]
@@ -46,7 +90,7 @@ const springPosts=[[-4.278,.437],[-1.967,.591],[1.995,.599],[4.367,.479]]
 const portals=[[-31.964,-168.188],[-26.894,-168.34],[-21.924,-168.469],[-16.886,-168.563],[-11.849,-168.569],[-6.935,-168.665],[-1.813,-168.723],[3.027,-169.333],[7.044,-171.475],[10.823,-174.939],[14.146,-179.214]]
 export const gaulkeCars=arrivalCars
 export function gaulkeHeight(x,z){
- return clockPath.at(x,z)??arcade.at(x,z)??easterly.at(x,z)??publicWalk.at(x,z)??arrivalHeight(x,z)
+ return clockPath.at(x,z)??arcade.at(x,z)??easterly.at(x,z)??publicWalk.at(x,z)??gardenWalk.at(x,z)??arrivalHeight(x,z)
 }
 export function gaulkeFoot(g,r){
  const f=village(null)
@@ -96,7 +140,7 @@ function clinicService(p,l,doorName){
  }
 }
 function leeRear(p,w,l){
- clinicWall(p,w,l,{ground:false,n:33,base:0xd4bea2,ww:1.13})
+ clinicWall(p,w,l,{ground:false,n:33,base:0xd4bea2,ww:1.13,cuts:[0,5,8].map(j=>[(j-4)*11.721,3.189])})
  // Service side and marked entry of the long southern wing.
  for(let j=0;j<9;j++){
   let v=p.sub((j-4)*11.721,.147)
@@ -133,7 +177,7 @@ function leeRear(p,w,l){
 }
 const steelTone=0x7d8783
 function eastPortico(q,w,l,entry=false){
- clinicWall(q,w,l,{ground:false,base:travertine,n:7})
+ clinicWall(q,w,l,{ground:false,base:travertine,n:7,cuts:[[0,3.01]]})
  for(let x of [-8.798,-5.846,-2.927,2.927,5.846,8.798])casement(q,x,1.004,1.44,1.787,l,round(x)+7,true,travertine)
  clinicEntry(q,3.01,l,entry?'Jamplis Building':'Lee Building',.122)
  q.box(0,3.259,1.179,w+.149,.256,2.782,travertine,M.CONCRETE)
@@ -349,25 +393,51 @@ function westCorridor(p,w,j,l){
  if(j===15||j===16){clinicWall(p,w,l,{h:4.231,ground:true,n:2,eave:false,base:travertine});return}
  const n=max(1,round(w/3.131))
  if(j===21){
-  clinicWall(p,w,l,{h:leeTop,n,ground:false})
+  clinicWall(p,w,l,{h:leeTop,n,ground:false,cuts:[[-5.57,2.66],[3.277,2.66]]})
   for(let v of [-5.57,3.277]){
    clinicEntry(p.sub(v,.03),2.66,l,v<0?'Lee Building':'',.077)
   }
   for(let x of [-9.128,-1.62,7.624])casement(p,x,.821,1.665,1.867,l,j*2+x,true,travertine)
   return
  }
- clinicWall(p,w,l,{h:leeTop,n,ground:j!==17})
+ clinicWall(p,w,l,{h:leeTop,n,ground:j!==17,cuts:j===17?[[0,3.01]]:[]})
  if(j===17){
   for(let x of [-9.436,-6.227,-3.128,3.193,6.332,9.487])casement(p,x,.957,1.161,1.773,l,round(x)+12,false,travertine)
   clinicEntry(p,3.01,l,'Patient Services',.121)
  }
+}
+function atriumSeat(p,w,i,l){
+ const q=p.sub(0,.081),open=w-.108,d=i===11?1.326:1.779
+ q.box(0,.369,-.129,w,.643,.25,travertine,M.STUCCO)
+ q.box(0,.669,-.023,w+.071,.091,.254,lime,M.STONE)
+ room(q,open,2.904,d,0xe5d4b5,0xb2a992,chalk,.273)
+ glazing(q,0,w,.694,2.928,2,bronzed,l,0,2.22,.061,.407)
+ const back=q.sub(0,-d+.044)
+ back.box(0,1.89,.019,open*.624,.757,.047,umber,M.MAPLE)
+ back.front(0,1.89,.052,open*.584,.702,dove)
+ const c=[jade,0x4d7773,copper,0x865631,0x917950][i-7]
+ back.front(0,1.89,.058,open*.537,.611,c)
+ for(let j=0;j<6;j++)back.disk(.149*open*cos(j*.96+i),1.89+.16*sin(j*2.137+i),.061+.003*j,.086+.047*(j%2),.13,tint(c,.686+.185*j),M.MATTE,16)
+ for(let j of [-1,1]){
+  const a=back.sub(j*open*.241,.557,.111*j)
+  a.box(0,.756,0,open*.34,.121,.487,teal,M.FABRIC)
+  a.box(0,.996,-.244,open*.336,.494,.116,tint(teal,.801),M.FABRIC)
+  if(l){
+   for(let k of [-1,1]){
+    const t=a.sub(k*open*.166,0)
+    t.box(0,.831,0,.058,.371,.401,umber,M.MAPLE)
+    t.box(0,1.016,0,.069,.037,.477,travertine,M.MAPLE)
+   }
+  }
+ }
+ q.box(0,2.821,-d*.46,w*.55,.063,.307,light,M.GLOW)
 }
 function leeWing(f,l){
  roofArea(f,leeOutline,leeTop)
  visit(f,leeOutline,(p,w,i)=>{
   if(i===0){leeRear(p,w,l);return}
   if(i===1){
-   clinicWall(p,w,l,{h:leeTop,n:9,ground:false})
+   clinicWall(p,w,l,{h:leeTop,n:9,ground:false,cuts:[[0,3.189]]})
    for(let x of [-12.55,-9.45,-6.349,6.344,9.434,12.541])casement(p,x,1.032,1.119,1.607,l,round(x),false,travertine)
    clinicService(p,l,'Lee Building')
    return
@@ -387,9 +457,11 @@ function leeWing(f,l){
    for(let k=0;k<7;k++)casement(p,(-3+k)*3.431,1.009,1.197,1.699,l,k+6,false,travertine)
    return
   }
-  clinicWall(p,w,l,{h:leeTop,ground:false,n:w>3.411?2:1})
+  const atrium=i>=7&&i<=11
+  const cuts=atrium?[i===9?[0,1.93]:[0,w-.224,2.928]]:[]
+  clinicWall(p,w,l,{h:leeTop,ground:false,n:w>3.411?2:1,cuts})
   if(i===9)clinicEntry(p,1.93,l,'Atrium',.057)
-  if(i>=7&&i<=11&&i!==9)pane(p,0,w-.224,.684,2.928,2,bronzed,M.SHOP,l,.081,2.2)
+  else if(atrium)atriumSeat(p,w-.224,i,l)
  })
  turret(f.sub(-10.713,-161.759,-.0134),8.309,8.016,16.331,l,[0,1,2,3])
  turret(f.sub(21.371,-168.571,-.0134),9.731,8.214,16.422,l,[0,1,2,3],1,4.187)
@@ -402,6 +474,7 @@ function leeWing(f,l){
  publicWalk.draw(f.b)
 }
 function jamplisWing(f,l){
+ jamplisWalk(f,l)
  roofArea(f,jamplis,jamTop)
  visit(f,jFront,(p,w,i)=>{
   if(i===0)return
@@ -409,6 +482,7 @@ function jamplisWing(f,l){
   if(i>=3&&i<=5){clinicWall(p,w,l,{h:jamTop,eave:false,openings:false});return}
   const o={h:jamTop,n:w>17?14:max(1,round(w/3.286)),base:travertine}
   if(i===15||i===16)o.ground=false
+  if(i===15)o.cuts=[[0,3.189]]
   clinicWall(p,w,l,o)
   if(i===15){
    for(let x of [-18.033,-14.393,-10.668,-6.831,-3.373,3.77,7.384,12.808,17.017,21.109])casement(p,x,1.067,1.202,1.669,l,round(x),false,travertine)
@@ -429,4 +503,3 @@ export const gaulke={
  },
  59795(b,r,l){jamplisWing(village(b),l)}
 }
-

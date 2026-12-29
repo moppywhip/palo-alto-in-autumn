@@ -6,6 +6,7 @@ import {glazing,entry,room,counter,tablet} from './display.js'
 import {bush} from './garden.js'
 import {milk,white,ivory,basalt,wheat,linen,bronzeS,pale,ecru,gull} from './westEncRooms.js'
 import {topiary} from './westEncLobby.js'
+import {ballroom} from './sheratonTables.js'
 
 // Reconcile the bedroom survey and meeting-room plan. A visitor can
 // walk the entire south arcade under the beams of the open pergola.
@@ -75,7 +76,10 @@ function northLobby(f,l){
 
 function ballrooms(f,l){
  northLobby(f,l)
- f.box(-14.054,1.687,6.566,37.224,3.427,14.625,milk,M.STUCCO)
+ f.box(-14.054,1.687,.061,37.224,3.427,1.581,milk,M.STUCCO)
+ // The west landing sits in a shallow passage beside the Sequoia room.
+ f.box(2.937,1.687,7.329,3.241,3.427,13.073,milk,M.STUCCO)
+ f.box(-14.054,.094,6.566,37.224,.199,14.625,0xbcae99,M.STONE)
  f.box(-14.029,3.478,6.576,37.523,.18,14.812,0xafa69d,M.ROOF)
  gull(f.sub(-25.123,6.516),11.824,14.561,3.714,l,2.484,true)
  gull(f.sub(-2.118,6.518),11.176,14.534,3.716,l,2.524,true)
@@ -89,20 +93,37 @@ function ballrooms(f,l){
   }
  }
  let a=f.sub(-32.668,6.577,pi*.5)
- for(let [z,w]of [[2.002,4.823],[7.883,5.416],[12.391,2.327]])pane(a,z-6.577,w,.398,3.027,4,beam,M.WINDOW,l,.073,0,.072,0x687373)
- door(a,1.839,.178,2.027,2.527,beam,l,'',true,M.SHOP,false,.096)
+ const stair=a.sub(.06,0)
+ room(stair,14.521,3.327,2.945,linen,0xac9073,white,.211)
+ stair.box(0,2.919,0,14.53,.824,.103,white,M.STUCCO)
+ for(let [u,v]of [[-5.911,.827],[2.851,7.247]]){
+  const span=v-u
+  glazing(a,(v+u)*.5,span,.347,2.526,4,beam,l,.061,0,.059,.373)
+  a.box((v+u)*.5,.257,.023,span,.188,.188,milk,M.STUCCO)
+  const t=a.sub((u+v)*.5,-2.197)
+  const bench=span-.969
+  t.box(0,.468,0,bench,.492,.597,gate,M.MAPLE)
+  t.box(0,.697,0,bench+.048,.154,.67,0xae9583,M.FABRIC)
+  t.box(0,.961,-.326,bench,.559,.103,0xb49c91,M.FABRIC)
+  if(l)for(let s of [-1,1]){
+   const p=t.sub(s*(span-.424)*.5,.107)
+   p.pole(0,0,.218,.621,.188,bronzed,M.METAL,.196,11)
+   topiary(p.sub(0,0,0,.671),l,.338)
+  }
+ }
+ entry(a,1.839,.072,2.027,2.527,beam,l,'',true,2.383,.211)
+ for(let j=0;j<5;j++){
+  a.box(-4.564+j*2.491,3.257,-1.297,.957,.082,.433,light,M.GLOW)
+ }
+ a.box(1.839,1.326,-2.817,2.041,2.245,.087,beam,M.METAL)
+ for(let s of [-1,1])a.box(1.839+.483*s,1.332,-2.759,.945,2.171,.064,gate,M.MAPLE)
  for(let x of [4.106,12.756])for(let z of [33.316,36.513])a.box(x-6.577,1.625,z-32.668,.227,2.947,.227,beam,M.METAL)
  a.box(1.843,3.139,2.169,9.827,.177,4.542,0xa7a198,M.METAL)
  a.box(1.842,3.071,4.43,9.9,.299,.117,white,M.STUCCO)
- for(let [x,w,name]of [[-26.141,11.058,'Sequoia'],[-14.123,11.052,'Oak'],[-1.562,11.036,"Justine’s"]]){
-  let p=f.sub(x,13.892)
-  for(let t of [-1,1]){
-   pane(p,t*w*.307,w*.331,.309,2.563,3,gate,M.WINDOW,l,.04,0,.049,0xa5927b)
-   p.box(1.336*t,1.899,.117,.146,.434,.127,light,M.GLOW)
-  }
-  door(p,0,.029,1.892,2.431,gate,l,'',true,M.SHOP,true,.166)
-  p.box(1.672,1.513,.134,.751,.459,.063,bronzed,M.METAL)
-  sign(p,1.672,1.503,.184,.614,.113,name,milk,'Serif',510,6)
+ let left=-29.671
+ for(let [width,label]of [[8.317,'Sequoia'],[11.063,'Oak'],[11.614,'Justine’s']]){
+  ballroom(f,left+width/2,width,label,l)
+  left+=width
  }
  let b=f.sub(4.573,6.53,-pi*.5)
  pane(b,-1.723,6.348,.338,2.911,4,beam,M.WINDOW,l,.048,0,.056,0x687675)
@@ -217,21 +238,52 @@ function pergolaSign(p,w,label,l){
   for(let t of [-1,1])q.beam([tip,2.416,.031],[tip-.073*s,2.416+t*.055,.031],.023,.014,basalt,M.METAL)
  }
 }
+// Walnut doors with slim inset lights under the pergola. The lit menu
+// and the opening hours have separate cases in the November photographs.
+function grillLanding(q,l){
+ const W=1.968,c=0x6d4730,y=1.37
+ q.box(0,3.074,.001,W+.043,1.088,.36,white,M.STUCCO)
+ for(const [a,b] of [[-2.832,-.984],[.984,6.721]]){
+  const x=(a+b)/2,w=b-a
+  q.box(x,1.837,-.282,w,3.674,.604,white,M.STUCCO)
+ }
+ const roomW=3.831
+ room(q,roomW,3.356,3.835,silk,0x916a52,white,.202)
+ q.box(0,3.257,-1.651,1.213,.094,.669,light,M.GLOW)
+ q.flat(0,.216,-.703,1.849,1.266,0x3c332a,M.FABRIC)
+ q.box(.401,.694,-2.897,1.73,.988,.741,c,M.MAPLE)
+ q.box(.401,1.211,-2.901,1.828,.057,.797,ivory,M.TRAVERTINE)
+ if(l){
+  tablet(q,.547,-2.74,1.241,l)
+  for(let j=0;j<3;j++)q.box(.141,1.25+.031*j,-2.851,.311,.022,.471,ecru,M.MATTE)
+ }
+ for(let s of [-1,1]){
+  const p=q.sub(s*.481,.055)
+  glazing(p,0,.553,.693,2.351,1,iron,l,.004,0,.052,.3)
+  for(let j of [-1,1])p.box(.369*j,y,0,.218,2.308,.168,c,M.MAPLE)
+  p.box(0,.461,0,.546,.478,.169,c,M.MAPLE)
+  p.box(0,2.443,0,.544,.231,.17,c,M.MAPLE)
+  p.pole(-s*.376,.164,1.041,.481,.024,bronzed,M.CHROME,.024,9)
+  for(let h of [1.109,1.454])p.pipe([-s*.376,h,.065],[-s*.376,h,.167],.019,bronzed,M.CHROME)
+  p.box(s*.487,y,.009,.095,2.373,.231,beam,M.METAL)
+ }
+ q.box(0,2.601,0,2.098,.114,.278,beam,M.METAL)
+}
 function grill(f,l){
  const [x,z,X,Z]=bars[0],w=X-x,d=Z-z
  let q=f.sub((x+X)*.5,z,pi)
  diner(q,w-.653,l)
  glazing(q,0,w-.713,.263,2.911,10,gate,l,.029,2.404,.061,.268)
- for(let s of [-1,1])q.box(s*(w-.354)*.5,1.832,-d*.5,.357,3.659,d,silk,M.STUCCO)
+ for(let s of [-1,1])q.box(s*(w-.354)*.5,1.832,-3.154,.357,3.659,6.32,silk,M.STUCCO)
  q.box(0,3.188,0,w,.568,.341,white,M.STUCCO)
- q.box(0,1.837,-(d+6.324)*.5,w,3.677,d-6.299,white,M.STUCCO)
+ q.box(-1.931,1.837,-(d+6.324)*.5,w-3.862,3.677,d-6.299,white,M.STUCCO)
  q.box(0,3.673,-d*.5,w+.273,.183,d+.193,pale,M.ROOF)
  gull(f.sub(3.894,50.874,pi*.5),10.697,15.466,3.748,l,2.417,false)
  for(let s of [-1,1])q.box(s*(w-.219)*.5,3.124,.748,.403,.302,1.849,ivory,M.STUCCO)
  q.box(0,3.165,.871,w+.137,.398,1.853,white,M.STUCCO)
  for(let i=-5;i<=5;i++)q.box(i*1.277,2.95,.816,.142,.078,.192,light,M.GLOW)
  let west=f.sub(x,51.173,pi*.5)
- door(west,0,.061,1.968,2.602,0x60402a,l,'',true,M.SHOP,true,.174)
+ grillLanding(west,l)
  west.flat(0,.216,.794,1.986,1.243,0x302b28,M.FABRIC)
  for(let s of [-1,1]){
   west.box(s*1.583,1.657,.094,.676,1.026,.08,bronzeS,M.METAL)

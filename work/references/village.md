@@ -104,3 +104,7 @@ The [Palo Alto location](https://www.gotts.com/location/paloalto/) and [private 
 At suite 65 the shop front sits behind the long arcade and turns the corner. The soffit and clay roof surround a real opening for the tree. I used the county aerial photograph for the angle of the four canopies and the public 3DEP returns for the redwood's crown at seven elevations and eight compass bearings. The highest return is 15.34 metres above the local grade. The two broad, arching palms near the lantern follow the two clusters of returns across Los Trancos Lane. Their leaf shape comes from the view back through the gate.
 
 The front path runs from between the palms, down the ramp, across the brick walk and through the timber gate. I estimated the curb profiles, table lengths and bench spacing from the site photographs. The bike rack is shifted alongside the outside bench. The walking test follows the middle and both edges of the aisle, rounds the trunk and goes through the paired doors, then reverses the trip.
+
+### Service entrances
+
+The glass at the return of building 1 and the rear of suite 95 has physical depth. The file drawers, mail board and the spa linen shelves are interpretations of back-of-house functions. The two rooms are visible from the service courts.

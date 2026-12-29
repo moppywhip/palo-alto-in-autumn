@@ -6,7 +6,7 @@ import {fallen} from './leaf.js'
 import {M,cos,pi,max,round,ceil,tint,rng,blend} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {pane,reveal} from './millwork.js'
-import {entry} from './display.js'
+import {entry,room} from './display.js'
 import {village,arcadeGrade} from './villagePlan.js'
 
 const cream=0xeee3cb,timber=0x574a3d,warm=0x837765,metal=0x625e55,putty=0xb7b09f,
@@ -79,10 +79,59 @@ function caution(){
   textFit(g,'CLEAR',59,62,103,34,'Narrow',760,'#ad3024',1)
  })
 }
+// The west return leads to the office, and the north arcade has the
+// service door to 95. At the spa, linen rolls sit behind the push bars.
+function backOffice(q,w,b,t,l,spa){
+ const D=spa?2.512:1.883
+ room(q,w,t,D,spa?0xd7bda2:0xbbb099,0x867a6d,cream,b)
+ q.flat(0,b+.006,-.461,w*.754,.684,charcoal,M.FABRIC)
+ q.box(0,t-.05,-.927,.574,.039,.277,light,M.GLOW)
+ const a=q.sub(0,-D+.118,0,b)
+ if(spa){
+  a.box(0,.971,.029,w-.164,1.954,.241,0x5e432f,M.MAPLE)
+  for(let i=0;i<4;i++){
+   a.box(0,.641+i*.411,.242,w-.179,.041,.443,0xb8875d,M.MAPLE)
+   if(l&&i<3)for(let j=0;j<8;j++){
+    const p=a.sub((j-3.5)*.183,.251,0,.749+i*.411)
+    const c=(i+j)%5===1?0xcabb9e:cream
+    p.pipe([0,0,-.083],[0,0,.169],.089,c,M.FABRIC,.09,10)
+    if(l===2)p.disk(0,0,.174,.059,.062,tint(c,.819),M.FABRIC,10)
+    p.disk(0,0,.177,.047,.045,c,M.FABRIC,9)
+    if(j<7&&(i+j)%3!==0)p.pipe([.089,.15,-.087],[.089,.15,.14],.09,c,M.FABRIC,.089,10)
+   }
+  }
+  for(let i of [-1,1])a.box(.403*i,.348,.179,.779,.532,.091,timber,M.PLANK)
+  if(l===2){
+   for(let i=0;i<4;i++)q.box(-.632,b+.623+i*.081,-1.311,.418,.084,.317,cream,M.FABRIC)
+   q.box(-.637,b+.313,-1.317,.43,.618,.336,0xc49859,M.MAPLE)
+  }
+ }else{
+  a.box(-.48,.918,.182,.607,1.831,.471,warm,M.METAL)
+  for(let j=0;j<5;j++){
+   const p=a.sub(-.48,.43,0,j*.337+.221)
+   p.box(0,0,0,.581,.319,.054,putty,M.METAL)
+   if(l){
+    p.box(0,.012,.049,.184,.034,.064,silver,M.METAL)
+    p.front(0,.089,.029,.138,.049,cream)
+   }
+  }
+  a.box(.372,.792,.361,.908,.059,.644,timber,M.PLANK)
+  a.box(.375,1.438,.017,.697,.722,.068,warm,M.PLANK)
+  if(l){
+   for(let i=0;i<3;i++){
+    a.box(.183+i*.19,1.394+i*.069,.061,.176,.264,.009,i===2?0xe9d085:cream,M.MATTE)
+    a.disk(.183+i*.19,1.507+i*.069,.068,.015,.015,red,M.METAL)
+   }
+   a.box(.396,.939,.362,.612,.24,.347,metal,M.METAL)
+   a.box(.349,1.046,.478,.411,.013,.241,iron,M.MATTE)
+   a.box(.323,1.061,.487,.302,.016,.193,cream,M.MATTE)
+  }
+ }
+}
 function accessDoor(q,w,b,t,kind,num,c,l){
  const pair=kind==='pair',h=t-b,y=(t+b)/2
  if(kind==='office'){
-  q.front(0,y,-.12,w,h,0x493e37,M.SHOP,[.09,.008,.88,.99])
+  backOffice(q,w,b,t,l,num==='95')
   entry(q,0,0,w,t,timber,l,num,true,2.128,b,true)
   return
  }

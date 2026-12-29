@@ -7,7 +7,7 @@ import {bush,pots,tuft,bed} from './garden.js'
 import {perimeter,grating,strip,cap} from './westJoinery.js'
 import {village,villagePos,villageLocal,villagePolygon,villageAngle} from './villagePlan.js'
 import {surface,drive,driverFoot,visit,curb,trace,streetBay,pointSign} from './westEncPlan.js'
-import {chalk,sandstone,lime,quoin,travertine,umber,copper,pink,fall,darkClay,orangeTile,brick,sepia,dark,bronzed,dove,trim,shadow,green,teal,cool,gray,brass,black,sage,moss,olive,jade,soil,darkBlue,ocean,water,pool,plaster,light,pale,terrace,post,lead,creamTile,oliveDrab,westFacing,eastFacing,Y,roofArea,casement,clinicEaves,course,clinicWall,services,turret,archPass,clinicEntry,medicalCross} from './westEncMed.js'
+import {chalk,sandstone,lime,quoin,travertine,umber,copper,pink,fall,darkClay,orangeTile,brick,sepia,dark,bronzed,dove,trim,shadow,green,teal,cool,gray,brass,black,sage,moss,olive,jade,soil,darkBlue,ocean,water,pool,plaster,light,pale,terrace,post,lead,creamTile,oliveDrab,westFacing,eastFacing,Y,roofArea,casement,clinicEaves,course,clinicWall,services,turret,archPass,splitWall,clinicEntry,medicalCross} from './westEncMed.js'
 // At Clark the long wings rotate to follow the train tracks. The
 // covered route across the front and its barrel roof are separate
 // from the heavier curved atrium wall.
@@ -82,9 +82,11 @@ function sideBay(p,x,w,b,h,l,split=true,wh=0){
   for(let s of [-1,1])q.box((w*.5+.051)*s,b+h*.5,.134,.113,h+.099,.181,beige,M.STUCCO)
  }
 }
-function wall(p,w,h,l,{n=round(w/3.051),solid=false,c=creamPanel,first=true}={}){
- p.box(0,h*.5,-.149,w+.073,h,.277,c,M.STUCCO)
- p.box(0,.47,-.027,w+.081,.779,.164,brickBrown,M.SPLITFACE)
+function wall(p,w,h,l,{n=round(w/3.051),solid=false,c=creamPanel,first=true,portal=false}={}){
+ splitWall(p,w,0,h,portal?[[0,2.38]]:[],(q,W,b,t)=>{
+  q.box(0,(t+b)*.5,-.149,W+.073,t-b,.277,c,M.STUCCO)
+  if(!b)q.box(0,.47,-.027,W+.081,.779,.164,brickBrown,M.SPLITFACE)
+ })
  p.box(0,h-.068,.012,w+.156,.152,.167,lightPanel,M.STUCCO)
  p.box(0,h+.021,.014,w+.183,.108,.223,spandrel,M.METAL)
  for(let y of [3.257,6.916,10.825,h-.583])p.front(0,y,.021,w,.029,tawny)
@@ -92,7 +94,10 @@ function wall(p,w,h,l,{n=round(w/3.051),solid=false,c=creamPanel,first=true}={})
  let pitch=w/n
  for(let j=0;j<n;j++){
   let x=(j+.5-n*.5)*pitch,W=min(1.216,pitch*.599)
-  if(l)p.front(x+.5*pitch,h*.49,.019,.018,h*.957,0xc7ae94)
+  if(l){
+   const a=x+.5*pitch,b=portal&&abs(a)<1.19?2.858:h*.0115
+   p.front(a,(h*.9685+b)*.5,.019,.018,h*.9685-b,0xc7ae94)
+  }
   sideBay(p,x,W,8.865,1.503,l,true,j%6===0)
   sideBay(p,x,W,5.024,1.551,l,true,j%8===5)
   if(first)sideBay(p,x,W,.986,1.811,l,true,j%4===2)
@@ -295,7 +300,7 @@ function clarkHall(f,l){
   if(i>=2&&i<=9)return
   if(i===10){eastPanel(p,w,l);return}
   if(i===11||i===25){
-   wall(p,w,i===11?clarkB:clarkA,l,{n:i===11?2:5,first:false})
+   wall(p,w,i===11?clarkB:clarkA,l,{n:i===11?2:5,first:false,portal:w>7.649})
    if(w>7.649){
     clinicEntry(p,2.38,l,'',.112)
     p.box(0,3.027,.378,3.521,.179,1.449,metal,M.METAL)
@@ -327,4 +332,3 @@ export const clarkSite={
   pedestrian(house(b),l)
  }
 }
-

@@ -191,7 +191,7 @@ function amesWing(f,l){
  roofArea(f,aBase,hA,0xbab394)
  visit(f,aBase,(q,w,i)=>{
   if(i===0){
-   clinicWall(q,w,l,{h:hA,courseY:8.356,middle:5.026,top:9.639,start:4.012,n:9,base:0xc5ad91,wall:Q,ground:false})
+   clinicWall(q,w,l,{h:hA,courseY:8.356,middle:5.026,top:9.639,start:4.012,n:9,base:0xc5ad91,wall:Q,ground:false,cuts:[[12.842,3.433,2.966]]})
    for(let j=-4;j<=3;j++)casement(q,j*3.399+.208,.892,1.124,1.625,l,j+4,false,travertine)
    clinicEntry(q.sub(12.842,0),3.433,l,'Ames Building',.052,2.966)
    return
@@ -200,13 +200,13 @@ function amesWing(f,l){
   if(i===3){
    q=q.sub(4.274,0)
    w-=8.548
-   clinicWall(q,w,l,{h:hA,courseY:8.364,middle:5.012,top:9.612,start:4.012,n:7,wall:Q,ground:false})
+   clinicWall(q,w,l,{h:hA,courseY:8.364,middle:5.012,top:9.612,start:4.012,n:7,wall:Q,ground:false,cuts:[[-4.216,3.124,2.798]]})
    for(let j=0;j<4;j++)casement(q,j*3.224-.093,.941,1.226,1.743,l,j+4,false,travertine)
    clinicEntry(q.sub(-4.216,0),3.124,l,'Ames Building',.064,2.798)
    casement(q,-9.433,1.038,1.224,1.799,l,7,true,travertine)
    return
   }
-  clinicWall(q,w,l,{h:hA,courseY:8.289,middle:4.885,top:9.507,start:4.025,n:i===4?12:10,base:0xc1a68e,wall:Q,ground:false})
+  clinicWall(q,w,l,{h:hA,courseY:8.289,middle:4.885,top:9.507,start:4.025,n:i===4?12:10,base:0xc1a68e,wall:Q,ground:false,cuts:i===4?[[9.778,2.702]]:[[-10.246,2.474],[10.246,2.474]]})
   if(i===4){
    for(let j=-5;j<=5;j++)if(j!==3)casement(q,j*3.27,.879,1.094,1.584,l,j+6,false,travertine)
    clinicEntry(q.sub(9.778,0),2.702,l,'',.144)
@@ -279,4 +279,3 @@ export const amesSite={
   blossomBeds(f,l)
  }
 }
-

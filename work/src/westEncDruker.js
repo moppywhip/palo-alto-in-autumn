@@ -7,7 +7,7 @@ import {bush,pots,tuft,bed} from './garden.js'
 import {perimeter,grating,strip,cap} from './westJoinery.js'
 import {village,villagePos,villageLocal,villagePolygon,villageAngle} from './villagePlan.js'
 import {surface,drive,driverFoot,visit,curb,trace,streetBay,pointSign} from './westEncPlan.js'
-import {chalk,sandstone,lime,quoin,travertine,umber,copper,pink,fall,darkClay,orangeTile,brick,sepia,dark,bronzed,dove,trim,shadow,green,teal,cool,gray,brass,black,sage,moss,olive,jade,soil,darkBlue,ocean,water,pool,plaster,light,pale,terrace,post,lead,creamTile,oliveDrab,westFacing,eastFacing,Y,roofArea,casement,clinicEaves,course,clinicWall,services,turret,archPass,clinicEntry,medicalCross} from './westEncMed.js'
+import {chalk,sandstone,lime,quoin,travertine,umber,copper,pink,fall,darkClay,orangeTile,brick,sepia,dark,bronzed,dove,trim,shadow,green,teal,cool,gray,brass,black,sage,moss,olive,jade,soil,darkBlue,ocean,water,pool,plaster,light,pale,terrace,post,lead,creamTile,oliveDrab,westFacing,eastFacing,Y,roofArea,casement,clinicEaves,course,clinicWall,services,turret,archPass,splitWall,clinicEntry,medicalCross} from './westEncMed.js'
 import {paint} from './motors.js'
 
 // Druker Building at 49 Wells. The shallow wall on the north returns
@@ -80,11 +80,20 @@ function pier(q,x,w,h,l,seed,c=ashlar,y=.093){
  p.box(0,h,.011,w+.079,.103,.128,porcelain,M.METAL)
 }
 function wall(q,w,h,l,side=0){
- q.box(0,h*.5,-.176,w+.012,h,.342,stucco,M.STUCCO)
- q.box(0,1.262,-.073,w+.022,2.369,.198,stamped,M.STUCCO)
- for(let i of [2.373,6.103,9.861,h-.473])q.front(0,i,.032,w,.026,ochre)
+ const opening=w/2-8.471
+ splitWall(q,w,0,h,side===3?[[opening,2.827]]:[],(p,W,b,t)=>{
+  p.box(0,(t+b)/2,-.176,W+.012,t-b,.342,stucco,M.STUCCO)
+  if(!b){
+   p.box(0,1.262,-.073,W+.022,2.369,.198,stamped,M.STUCCO)
+   p.front(0,2.373,.032,W,.026,ochre)
+  }
+ })
+ for(let i of [6.103,9.861,h-.473])q.front(0,i,.032,w,.026,ochre)
  q.box(0,h,.036,w+.146,.16,.205,porcelain,M.METAL)
- if(l)for(let x=-w/2+1.33;x<w*.5;x+=1.313)q.front(x,h*.5,.032,.015,h,0xb99678)
+ if(l)for(let x=-w/2+1.33;x<w*.5;x+=1.313){
+  const b=side===3&&abs(x-opening)<1.434?2.851:0
+  q.front(x,(h+b)*.5,.032,.015,h-b,0xb99678)
+ }
  if(side===0)return
  const n=side===1?3:side===2?6:10
  for(let j=0;j<n;j++){
@@ -345,4 +354,3 @@ export const drukerSite={
   wellFurnishing(b,l)
  }
 }
-

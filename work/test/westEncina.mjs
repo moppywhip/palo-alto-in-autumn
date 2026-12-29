@@ -246,6 +246,7 @@ check(gaulke,gaulkeCars,[
  ['East Plaza centre arch',33.553,-175.552,76.364,-175.552],
  ['Southern arch',50.716,-172.412,65.224,-172.412],
  ['Northern arch',50.631,-178.719,65.234,-178.719],
+ ['Urban Lane Plaza to Jamplis',19.713,-229.383,21.921,-230.606,23.353,-230.621,27.314,-228.055,33.409,-225.951,36.586,-225.694,41.348,-226.269,43.698,-226.953,45.071,-226.581,46.341,-225.571,47.461,-224.008,47.852,-221.541],
  ['Jamplis inner plaza',42.146,-184.567,42.218,-167.123]
 ])
 check(amesSite,[],[
@@ -322,4 +323,3 @@ check(sheratonSite,sheratonCars.concat(guestBays),[
  ['Stanford Building west',-156.754,-464.484,-162.677,-470.586,-171.947,-465.597,-175.272,-459.233,-175.053,-453.3,-165.287,-433.907,-166.318,-425.106,-158.965,-410.409,-155.51,-401.789,-149.216,-392.976]
 ])
 console.log(facades+' buildings, '+cars+' parked vehicles supported, '+Math.round(metres)+' m walked in both directions, '+samples+' samples and '+triangles+' triangles checked')
-
