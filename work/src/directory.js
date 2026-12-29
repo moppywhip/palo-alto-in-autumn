@@ -33,6 +33,9 @@ const labels={
  CARDVAULT:'CardVault','BRIGGS & RILEY':'Briggs & Riley','BOOKS INC.':'Books Inc.',
  'ASIAN BOX':'Asian Box',jamba:'Jamba',WILDSEED:'Wildseed','GOTT’S':'Gott’s Roadside','PAPER SOURCE':'Paper Source',KOHLER:'Kohler Signature Store',CHASE:'Chase Bank',COREPOWER:'CorePower Yoga',LAGREE:'Lagree Fitness Club'
 }
+// Approach 585 on the bias so the camera clears the tree in front
+// of the bar. Keep the journal and business finder on the same path.
+const salon=places.find(p=>p.id==='zola')
 export const walkIns=[
  university('MacArthur Park',27,-293.105,-65.411,N),
  university('New York New York',125,-111.345,-10.275,N,'New York New York Deli'),
@@ -102,7 +105,7 @@ export const walkIns=[
  stop('Palo Alto Eyes Optometry','220 Hamilton Avenue',38.842,150.456,S),
  stop(wineRoom.name,'520 Ramona Street',77.761,wineRoom.stop.z,W),
  stop(mansoor.name,'530 Ramona Street',mansoor.stop.x,mansoor.stop.z,N),
- stop(Z.name,'585 Bryant Street',179.772,Z.stop.z,0),
+ {...stop(Z.name,salon.street,salon.x,salon.z,salon.a),b:salon.b},
  stop(center.name,'450 Bryant Street',161.2,center.stop.z,W,'Avenidas · former City Hall'),
  stop(redwood.name,'450 Bryant Street',161.2,redwood.stop.z,W,'The Redwood by Chef Julien'),
  stop(pro.name,'541 Ramona Street',pro.stop.x,pro.stop.z,0),
