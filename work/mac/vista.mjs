@@ -4,6 +4,7 @@
 // This mesh only draws behind the ordinary fully lit street for each preset.
 import './useCampus.mjs'
 import {connected,campusOutline} from '../src/campusBoundary.js'
+import {atAvenue} from '../src/stanfordCenter/avenues.js'
 import {writeFileSync,readFileSync} from 'node:fs'
 import {setPrinter} from '../src/atlas.js'
 import {hoover,stanfordStadium} from './campusView.mjs'
@@ -93,7 +94,10 @@ for(const t of world.data.t){
  else tree(x,z,root,h,w,color,k*6+j,Math.cos(angle)<0,u,v,knots)
 }
 outside=true
-const surveyed=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)
+// The old county horizon includes roofs and trees west of the original
+// playable rectangle. These fade in at only 28 m and would occlude the
+// glass pavilion, flowering courts and garage with a second silhouette.
+const surveyed=(x,z)=>atAvenue(x,z)||(connected&&x< -368&&inside(x,z,campusOutline))
 if(!connected){
  mesh(hoover(),-1716,886)
  mesh(stanfordStadium(),-790,823)
