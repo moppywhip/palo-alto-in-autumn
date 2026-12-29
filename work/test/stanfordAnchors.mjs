@@ -8,6 +8,7 @@ import {appleFrame,macys,K,westDoor,southDoor,northDoor,eastDoor,anchors} from '
 import {firstM,ralph} from '../src/stanfordCenter/mPlan.js'
 import {nearBench} from '../src/benches.js'
 import {lovesac,jShops} from '../src/stanfordCenter/jPlan.js'
+import {gShops} from '../src/stanfordCenter/gPlan.js'
 import {nShops} from '../src/stanfordCenter/nPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {tour} from './sidewalkTour.mjs'
@@ -171,4 +172,13 @@ const jFronts={
 }
 for(let [i,rows]of Object.entries(jFronts))for(let [key,row]of Object.entries(rows))
  routes[key]=row.map(t=>point(jShops[i].q,...t))
+const gFronts={
+ 0:{
+ grandeCuisine:[[4.953,3.401],[4.961,-2.269],[7.845,-3.941],[9.827,-5.837],[9.346,-9.162],[9.53,-13.714],[9.441,-14.443],[6.527,-14.745],[5.771,-17.443],[7.826,-18.815],[8.118,-22.737],[12.193,-22.778],[15.384,-23.566]],
+ hearth:[[5.124,-2.787],[2.029,-4.808],[2.025,-11.528],[9.42,-11.901],[13.671,-12.536],[14.032,-16.443],[13.871,-18.229],[10.157,-18.336],[7.547,-18.727],[2.342,-18.521],[2.54,-26.377],[8.538,-26.477]],
+ cookware:[[9.738,-4.662],[12.106,-5.332],[19.966,-5.259],[21.772,-6.517],[21.761,-7.443],[20.928,-7.931],[20.921,-6.176],[20.617,-5.657],[16.623,-5.487],[16.615,-9.431],[13.746,-9.679],[11.271,-9.351],[9.343,-9.151]]
+}
+}
+for(let [i,rows]of Object.entries(gFronts))for(let [key,row]of Object.entries(rows))
+ routes[key]=row.map(t=>point(gShops[i].q,...t))
 console.log('Department stores, gallery, and cross aisles',tour(world,routes))

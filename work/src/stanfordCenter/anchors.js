@@ -4,6 +4,7 @@
 import {site,range,footprint,room,point,local} from '../stanfordMall/axis.js'
 import {firstM,rShops} from './mPlan.js'
 import {appleFrame} from './leases.js'
+import {gShops} from './gPlan.js'
 import {jShops} from './jPlan.js'
 import {nShops} from './nPlan.js'
 import {pi} from '../palette.js'
@@ -33,4 +34,4 @@ const A=appleFrame(null)
 export const appleRoom=room('Apple Stanford Shopping Center',footprint(A,applePerimeter),point(A,0,-1.517))
 appleRoom.arrival=[...point(A,1.316,11.275),A.a-pi*.5-.113]
 appleRoom.address='379 Stanford Shopping Center'
-export const anchors=[macysRoom,appleRoom,...[...nShops,...rShops,...firstM,...jShops].map(u=>u.r)]
+export const anchors=[macysRoom,appleRoom,...[...nShops,...rShops,...firstM,...jShops,...gShops].map(u=>u.r)]

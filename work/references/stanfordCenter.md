@@ -90,3 +90,7 @@ The [contractor’s gallery](https://www.jrmcm.com/project/panerai/) shows the p
 ### The two canopies beside Macy’s
 
 USGS laser returns distinguish **five** raised lights over Pavilion 3 and a single row of **three** smaller ones over Pavilion 4. The roofs, including the clipped corner and raised rim on the east canopy, follow those returns. Garden Walk continues below them. The blackened steel, underside bracing, pendants and clusters of supports are estimates informed by photographs of the adjacent storefronts.
+
+### Azmoor Place, 701
+
+[The Williams Sonoma kitchen store](https://www.williams-sonoma.com/stores/us-ca-palo-alto-stanford-shopping-center/) advertises cooking classes at this Palo Alto location. [Simon’s shopping center photograph](https://www.simon.com/mall/stanford-shopping-center/about) and [the opposite view](https://www.stanfordtravelstore.com/stanford-shopping-center) show the stepped white elevations, large green awnings, individual sign lights, open timber-framed entrance, chalkboards and how the windows meet the planters. The classroom and merchandise are a reconstruction inside the recorded footprint. Several of the exterior views predate the present boutiques opposite.
