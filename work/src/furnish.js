@@ -1,3 +1,4 @@
+import {atGalvez} from './galvezPlan.js'
 // Small details with a pedestrian-scale point of view. The registration
 // routine keeps separate geometry, ground contacts and clear walking space.
 import {Frame,segment,up,unit,projectToSegment} from './mesh.js'
@@ -269,6 +270,7 @@ export function furniturePlan(world,insert){
   if(z<0&&z>-11.43&&x>280.1&&x<318.3){
    if(name==='cafe'||name==='lamp'&&abs(x-303.281)>.05&&abs(x-290.453)>.05)return false
   }
+  if(atGalvez(x,z))return false
   if(x<-602||x>915||z<-902||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.996)<4.924&&z>11.72&&z<38.28)return false
   // At Kipling the streetlamp shares the signal post west of the

@@ -11,7 +11,7 @@ export const places=[
  stop('prof','Professorville','Professorville','Bryant Street',173.913,762.894,.183,.117,187.63,763.14,3.31,42,'Frame a front porch in the autumn canopy.'),
  stop('garage','The HP Garage','HP Garage','Addison Avenue',294.751,696.543,-1.114,.146,295.91,669.85,1.83,46,'Spot the green doors up the driveway.'),
  stop('paly','Palo Alto High School','Paly','Tower Drive',-472.882,953.237,.074,.403,-444.815,948.2,11.912,82,'Cross the brick walk to the Tower Building. Turn left inside for the old library, or go through to the quad.'),
- stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-477.769,698.05,-.817,.313,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
+ stop('village','Town & Country Village','Town & Country','El Camino & Embarcadero',-472.984,698.819,-1.356,.313,-471.948,693.494,3.711,42,'Frame the lantern between the palms, then follow the arcade to the bookshop.'),
  stop('lincoln','Lincoln Avenue','Lincoln Avenue','Emerson to Ramona',22.087,835.984,-1.722,.278,23.031,828.879,3.398,57,'Look through the break in the hedge at the lower gable. Follow the sidewalk toward Ramona Street.'),
  stop('stadium','Earl Hansen Viking Stadium','Viking Stadium','Palo Alto High School',-324.733,1229.322,-.043,.137,-316.567,1225.627,4.524,72,'Frame the longship above the gate or walk under the clay-tiled tower.'),
  stop('homer','Homer Avenue','Homer Avenue','Emerson to Ramona',22.464,429.966,2.48,.056,19.961,432.62,2.81,35,'Step through the green doors at Cassis or follow the hanging lights into the bakery courtyard.'),

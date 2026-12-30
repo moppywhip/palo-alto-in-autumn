@@ -4,9 +4,8 @@
 import {southLots} from './losTrancos.js'
 import {schoolSignals} from './palySignal.js'
 import {ribbon} from './pathPaving.js'
-import {inset} from './macArthurPaving.js'
 import {Frame,edge} from './mesh.js'
-import {village,villageAprons,villageLocal,villagePos,lotGrade,rampEdge,patioPoint} from './villagePlan.js'
+import {gutter,drain,village,villageAprons,villageLocal,villagePos,lotGrade,rampEdge,patioPoint} from './villagePlan.js'
 import {parkingBay} from './parking.js'
 import {paint,specs} from './motors.js'
 import {M,pi,cos,sin,hypot,rng,abs,ceil,round,max,min,tint} from './palette.js'
@@ -15,8 +14,6 @@ import {bush,tuft,greens} from './garden.js'
 
 const ivory=0xfffaeb,iron=0x343432,beige=0xaba59b
 // The lantern island beside Valley Way has its own concrete pan.
-const gutter=[[46.671,119.149],[42.341,116.96],[39.771,113.41],[39.778,108.377],[42.59,108.308]].map(q=>villagePos(...q))
-const drain=inset(gutter,-.517)
 for(let i=1;i<gutter.length;i++){
  ribbon(gutter[i-1],gutter[i],drain[i],drain[i-1],.158,.119,'Valley Way',0xa99e87,M.CONCRETE,15,{skin:2})
 }

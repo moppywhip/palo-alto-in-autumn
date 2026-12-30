@@ -297,7 +297,10 @@ export class Follow{
   // few millimetres per tick. Include the input when the measured speed
   // approaches zero. A tiny drift can change which side of a post we see.
   const moving=this.speed>.004||abs(this.omega)>.008||abs(w.dx)+abs(w.dz)>.004
-  if(solid>=0&&!rest&&!p.terrace&&moving&&limit>.205){
+  const forecast=globalThis.cameraAhead??globalThis.cameraLimit
+  const vehicles=w.world?.life?.nearby
+  const traffic=!!vehicles?.length
+  if(solid>=0&&!rest&&!p.terrace&&(moving||traffic)&&limit>.205){
    // Near a post, shorten the interval and follow the shoulder as it
    // tucks in. Jumping straight to the final offset can miss the last
    // instant of contact while the camera is still moving out of the way.
@@ -340,7 +343,15 @@ export class Follow{
     const side=close?mix(live,tucked,smooth(0,.384,i*h)):tucked
     const X=c*dir-s*side,Z=s*dir+c*side
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
-    const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
+    // The motor stops at the side of a passing car. Extrapolating a
+    // free ride through it would drop the predicted pivot inside its
+    // roof and pull the lens into the rider even before they reach it.
+    if(traffic&&vehicles.some(car=>{
+     const vx=x-car.x,vz=z-car.z
+     return abs(car.y-baseY)<.91&&abs(vz*car.U-vx*car.V)<car.W+.04&&
+      abs(vx*car.U+vz*car.V-(car.speed||0)*i*h)<car.L+.09
+    }))break
+    const hit=forecast(x,y,z,X,dy,Z,i*h)
     if(hit>=0&&hit<.982){
      const gap=ride?max(.008,hit*reach-this.speed*.112):max(.039,hit*reach-.072)
      const blend=guidedRide?smooth(.112,.848,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
@@ -349,7 +360,7 @@ export class Follow{
     }
     if(hit>=0&&!packed&&desired>1.72){
      const drop=ride?.47:.681
-     const low=globalThis.cameraLimit(x,y-drop,z,X,dy+drop,Z)
+     const low=forecast(x,y-drop,z,X,dy+drop,Z,i*h)
      if(low>=0){
       const gap=max(1.67,low*reach)
       rail=min(rail,guidedRide?mix(gap,reach,smooth(.11,.781,i*h)):gap)

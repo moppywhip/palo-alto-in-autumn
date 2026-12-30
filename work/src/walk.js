@@ -13,6 +13,7 @@ import {descend} from './stanfordMall/descent.js'
 import {plan as center} from './stanfordMall/index.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {onBookSite,bookSide} from './whitePlaza/bookPlan.js'
+import {crossings as galvezWalks} from './galvezPlan.js'
 import {crossCampus} from './stanfordWalk.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
 import {gridKey,readExit} from './exitMap.js'
@@ -123,6 +124,10 @@ export class Paths{
   if(connected)scan(map,[campusOutline],0)
   for(let foot of g.footprints)scan(map,[foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
+  if(connected)for(let [[x,z],[X,Z]] of galvezWalks){
+   const f=new Frame(null,x,z,atan2(Z-z,X-x))
+   scan(map,[path(f,-.23,hypot(X-x,Z-z)+.23,1.39)],10)
+  }
   for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)
   this.neighbours(map)
   for(let i=0;i<W;i++)map[i]=map[N-i-1]=0

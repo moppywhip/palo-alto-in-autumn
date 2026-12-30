@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run with a prepared copy of the game. Keep the queues and the traffic
+# signal clock moving between runs, including during the turnarounds.
+set -eu
+sh mac/compile test/stanfordWalk.mm -o build/crossing
+export AUTUMN_CONTINUOUS_TRAFFIC=1 AUTUMN_TRAVEL_PEOPLE=1
+export AUTUMN_CAMERA_MPS=14 AUTUMN_CAMERA_TRACE=1
+for i in 1 2 3 4 5 6 7 8; do
+    cat test/galvez-cross.walk
+done | build/crossing "${AUTUMN_READY:-build/ready}"

@@ -2,6 +2,7 @@
 // Arboretum Road, then curves onto the walk on the north rim of the Oval.
 // Shared coordinates in metres, drawn from the OpenStreetMap cycleways.
 // Do not re-route this scenic approach through the traffic lanes.
+import {southWalks} from './galvezPlan.js'
 import {exits} from './stanfordCenter/avenues.js'
 import {pos} from './stanfordMall/axis.js'
 import {atStanford} from './grounding.js'
@@ -92,15 +93,29 @@ function enter(plan,position,to,scenic,here,start,end){
  const town=here?end:start,campus=here?start:end
  // Leaving University on the shared path stays scenic. From the creek,
  // the shopping district and the hospital select the nearer crossing.
- if(town[1]< -179||town[0]< -722){
+ const north=town[1]< -179||town[0]< -722
+ if(north||Math.max(town[1],campus[1])>510){
+  const onSchoolSide=town[1]>701.9+.6226*(town[0]+489)
+  const south=onSchoolSide?southWalks.school:southWalks.market
   const metric=p=>norm(town,p[0])+norm(campus,p.at(-1))+norm(p[0],p.at(-1))
   const viaGate=norm(town,inbound[0])+norm(campus,inbound[0])
-  const choices=Object.values(northWalks).filter(p=>metric(p)<viaGate+18)
+  const choices=north?Object.values(northWalks).filter(p=>metric(p)<viaGate+18):[]
+  if(town[1]>224&&metric(south)<viaGate-12)choices.push(south)
   choices.sort((a,b)=>metric(a)-metric(b))
   for(const p of choices){
    const [x,z]=p[0],last=p.at(-1)
    const walk=here?link(campus,last):link(last,campus)
    if(!walk)continue
+   if(p===south){
+    // Pick up an interrupted crossing at the next bend with clear
+    // pavement. Avoid sending a walker back across a turn island.
+    for(let j=p.length-2;j>0;j--){
+     const a=p[j-1],b=p[j]
+     if(norm(a,town)+norm(town,b)>norm(a,b)+.85||!plan.clear(town,b,.306))continue
+     const partial=[town,...p.slice(j)]
+     return here?join(walk,partial.reverse()):join(partial,walk)
+    }
+   }
    const streets=townTrip(plan,position,to,scenic,here,{x,z})
    if(streets)return here?join(walk,join([...p].reverse(),streets.line)):join(streets.line,join(p,walk))
   }

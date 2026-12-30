@@ -1,5 +1,8 @@
 import {firstSite} from './firstPresbyterian.js'
 import {homerTunnel} from './homerTunnel.js'
+import {galvez} from './galvez.js'
+import {caminoMedian,plantMedian} from './caminoMedian.js'
+import {replaceGalvez,streetPaint} from './galvezPlan.js'
 import {oldPaint} from './stanfordCenter/avenues.js'
 import {ovalStop} from './ovalStop.js'
 import {mallWorld,plan as center} from './stanfordMall/index.js'
@@ -102,6 +105,8 @@ export function prepareWorld(data){
   websterSite(data)
   marketSite(data)
   park?.trimOldSurvey(data)
+  replaceGalvez(data)
+  plantMedian(data)
   registerCrowns(data)
   prepareGround(data)
 }
@@ -153,7 +158,7 @@ export class World{
     let x=pts[i],z=pts[i+1],dx=pts[i+2]-x,dz=pts[i+3]-z,n=Math.ceil(hypot(dx,dz)/158)
     for(let j=0;j<n;j++){
      let v=[x+dx*j/n,z+dz*j/n,x+dx*(j+1)/n,z+dz*(j+1)/n]
-     for(const visible of oldPaint(v))byLine(visible,paint,[...p.slice(0,6),visible])
+     for(const visible of oldPaint(v).flatMap(streetPaint))byLine(visible,paint,[...p.slice(0,6),visible])
     }
    }
   }
@@ -170,6 +175,8 @@ export class World{
   stationCircle(this,insert)
   avenue(this,insert)
   junctions(this,insert)
+  galvez(this,insert)
+  caminoMedian(insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
   hawthorneParking(this,insert)

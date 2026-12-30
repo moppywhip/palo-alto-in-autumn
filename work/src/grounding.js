@@ -1,3 +1,4 @@
+import {byGalvez} from './galvezTraffic.js'
 import {atClaw} from './whitePlaza/fountain.js'
 import {bookstoreFloor,onBookSite,bookName} from './whitePlaza/bookPlan.js'
 import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere,mallLanding,upperFloor} from './stanfordMall/index.js'
@@ -120,6 +121,7 @@ function stanfordSurface(x,z){
 }
 function campusArea(x,z){
  if(atClaw(x,z))return 'White Plaza'
+ if(byGalvez(x,z))return 'Galvez Street'
  if(x> -1450&&abs(z-46.817+.423*(x+470.195))<30)return 'Palm Drive'
  if(x> -966&&x< -623&&z>655&&z<994)return 'Stanford Stadium'
  if(x< -1375&&x> -1520&&z>195&&z<307)return 'Cantor Arts Center'

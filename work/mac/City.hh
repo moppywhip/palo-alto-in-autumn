@@ -299,6 +299,9 @@ struct City{
      return this->campus.solid(x,z,y,radius);
     };
    }
+   ctx[@"cameraAhead"]=^double(double x,double y,double z,double dx,double dy,double dz,double lead){
+    return this->clearance({float(x),float(y),float(z)},{float(dx),float(dy),float(dz)},float(lead));
+   };
    ctx[@"cameraLimit"]=^double(double x,double y,double z,double dx,double dy,double dz){
     return this->clearance({float(x),float(y),float(z)},{float(dx),float(dy),float(dz)});
    };
@@ -392,7 +395,7 @@ struct City{
    return true;
   }
  }
- float clearance(float3 origin,float3 delta){
+ float clearance(float3 origin,float3 delta,float ahead=0){
   const float campusLimit=origin.x< -368&&!campus.tiles.empty()?campus.camera(origin,delta):1.f;
   Sweep ray(origin,delta);
   bool found=false;
@@ -432,15 +435,24 @@ struct City{
     }
    }
   }
-  if(!found)return origin.x< -368&&!campus.tiles.empty()?campusLimit:-1;
+  if(!found&&(origin.x>=-368||campus.tiles.empty()))return -1;
   for(auto& t:trees){
    if(sq(t.x-origin.x)+sq(t.z-origin.z)>sq(7.2f))continue;
    float3 p={t.x,t.crown.w,t.z};
    ray.edge(p,p+float3{0,std::max(3.9f,t.h*7.f),0},ray.r+t.d*.534f);
   }
-  auto castCar=[&](const Actor& a){
+  // For future sight lines, put vehicles at the same instant as the
+  // walker. The final check always uses their exact current meshes.
+  auto castCar=[&](const Actor& a,float lead){
+   if(a.kind!=2)return;
    float3 p={a.x,a.y,a.z};
-   if(a.kind!=2||length_squared(origin-p)>sq(ray.best+(a.key>=86?6.66f:3.8f)))return;
+   const float d=lead*std::max(0.f,a.data[2]-(a.data[1]>.5f?2.39f*lead:0.f));
+   const float bound=ray.best+(a.key>=86?6.66f:3.8f);
+   if(length_squared(origin-p)>sq(bound+d))return;
+   if(d>0){
+    p.x+=d*cosf(a.angle);p.z+=d*sinf(a.angle);
+    if(length_squared(origin-p)>sq(bound))return;
+   }
    auto it=models.find(10*a.key+1);
    if(it==models.end())return;
    auto& m=it->second;
@@ -451,8 +463,8 @@ struct City{
    m->sight.scan(car,m->verts(),m->index(),m->count+m->panes);
    ray.best=car.best;
   };
-  for(auto& a:parked)castCar(a);
-  for(auto& a:traffic)castCar(a);
+  for(auto& a:parked)castCar(a,0);
+  for(auto& a:traffic)castCar(a,std::min(.48f,ahead));
   return std::min(campusLimit,sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f)));
  }
  void actors(float time){

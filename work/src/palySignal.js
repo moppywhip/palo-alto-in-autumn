@@ -24,7 +24,7 @@ const pushbuttons=[
  [165.424,140.208,-half,true],[178.827,141.03,half,true]
 ]
 const bases=[[154.03,123.377],[184.011,124.37],[246.57,129.06]]
-function foot(q,l,h){
+export function signalBase(q,l,h){
  const taper=h>5?.142:.103
  q.pole(0,0,0,h,taper,steel,M.METAL,.07,l===2?12:7)
  q.pole(0,0,-.022,.153,taper+.115,0xaaa493,M.CONCRETE,taper+.106,8)
@@ -39,8 +39,11 @@ function foot(q,l,h){
  }
 }
 function mast(b,[x,z,a,L,main,light,button],l){
- const q=village(b,.139).sub(x,z,a),H=light?9.333:6.489
- foot(q,l,H)
+ signalMast(village(b,.139).sub(x,z,a),l,L,main,light,button)
+}
+export function signalMast(q,l,L,main,light,button){
+ const H=light?9.333:6.489
+ signalBase(q,l,H)
  const near=[0,5.283,0],end=[-L,6.137,0]
  q.pipe(near,end,.123,steel,M.METAL,.061,10)
  q.pipe([0,4.621,0],end,.065,bright,M.METAL,.039)
@@ -72,7 +75,7 @@ function mast(b,[x,z,a,L,main,light,button],l){
 }
 function pedestal(b,[x,z,a,axis],l){
  const q=village(b,.139).sub(x,z,a)
- foot(q,l,3.071)
+ signalBase(q,l,3.071)
  pedestrian(q,l,axis)
 }
 function stop(b,[x,z,a],l){

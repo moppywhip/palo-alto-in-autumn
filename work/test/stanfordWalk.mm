@@ -17,12 +17,22 @@ static int trip(City& city,const std::string& input){
   double time=seconds();
   if(city.guide(goal)!=1){printf("%s %d could not plan trip to %d\n",name.c_str(),bike,goal);return 1;}
   printf("  %s guide %.1fms %zu waypoints, %.1fm\n",name.c_str(),(seconds()-time)*1e3,city.route.count,city.total);
+  if(getenv("AUTUMN_PRINT_ROUTE")){
+   NSData* data=[NSJSONSerialization dataWithJSONObject:city.route options:0 error:nil];
+   printf("%s %.*s\n",name.c_str(),int(data.length),(const char*)data.bytes);
+   return 0;
+  }
   a={[city.targets[goal][@"x"] floatValue],[city.targets[goal][@"z"] floatValue]};
   route.push_back(a);
  }
  float distance=0,dy=0,eye=0,stall=0;float2 prev=city.p.pos().xz;
  int n=0,step=1;auto start=seconds();
  double worst=0;
+ // A continuous clock keeps the traffic light phase, passing cars and
+ // waiting times consistent through a sequence of short crossing tests.
+ static double trafficClock=81;
+ const bool continuous=getenv("AUTUMN_CONTINUOUS_TRAFFIC")!=nullptr;
+ const double initial=continuous?trafficClock:81;
  const bool populated=getenv("AUTUMN_TRAVEL_PEOPLE")!=nullptr;
  float gap=4,nearX=0,nearZ=0;
  int closest=-1;
@@ -43,8 +53,13 @@ static int trip(City& city,const std::string& input){
   if(!simd_all(simd_abs(next)<1.e4f)||disp>std::max(1.f,14.f*dt)||fabsf(next.y-p.y)>.59f){
    printf("%s position changed unexpectedly at %.3f %.3f, moved %.2f, height %.2f\n",name.c_str(),p.x,p.z,disp,next.y-p.y);return 1;
   }
+  if(getenv("AUTUMN_CAMERA_TRACE")&&n>8&&length(lens-city.lens().pos())>std::max(eye,.52f)){
+   for(auto a:city.traffic)if(a.kind==2&&length(p.xz-float2{a.x,a.z})<8.f)
+    printf("  close vehicle [%d] %d at %.3f %.3f %.3f heading %.3f speed %.3f\n",n,a.key,a.x,a.y,a.z,a.angle,a.data[2]);
+  }
   if(populated){
-   city.actors(81+n*dt);
+   if(continuous)trafficClock=initial+n*dt;
+   city.actors(initial+n*dt);
    // The player is actor 64 on foot and 65 while riding. Compare
    // against pedestrians' actual feet on the same floor.
    for(const auto& actor:city.traffic){
@@ -56,7 +71,15 @@ static int trip(City& city,const std::string& input){
   }
   distance+=disp;
   dy=std::max(dy,fabsf(p.y-next.y));
-  if(n>8&&fabsf(da)<.017f)eye=std::max(eye,length(lens-city.lens().pos()));
+  if(n>8&&fabsf(da)<.017f){
+   float delta=length(lens-city.lens().pos());
+   if(delta>std::max(eye,.52f)&&getenv("AUTUMN_CAMERA_TRACE")){
+    float3 end=city.lens().pos();
+    printf("  camera %s [%d] player %.2f %.2f yaw %.3f, %.2f m from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)\n",
+      name.c_str(),n,next.x,next.z,city.p.a,delta,lens.x,lens.y,lens.z,end.x,end.y,end.z);
+   }
+   eye=std::max(eye,delta);
+  }
   if(length_squared(next.xz-prev)<.16f)stall+=dt;
   else{stall=0;prev=next.xz;}
   if(stall>3.0f)break;
@@ -67,7 +90,12 @@ static int trip(City& city,const std::string& input){
    name.c_str(),bike?"ride":"walk",hz,done?"OK":"BLOCKED",city.p.x,city.p.z,city.p.y,city.where.UTF8String,distance,n,dy,eye,worst*1e3,seconds()-start);
  if(!done)printf("  leg %d to %.2f %.2f, %.2fm left, stall %.1fs\n",step,route[step].x,route[step].y,city.left,stall);
  if(populated&&closest>=0)printf("  closest encounter %.3fm near %.2f %.2f (actor %d)\n",gap,nearX,nearZ,closest);
- return !done||(populated&&gap<.54f);
+ // Use a speed budget only on straight runs. On a curved route a
+ // deliberate change of heading can move the lens through a large arc.
+ const char *limit=getenv("AUTUMN_CAMERA_MPS");
+ bool snap=limit&&eye*hz>atof(limit);
+ if(snap)printf("  camera exceeded %.2f m/s at %.2f m/s\n",atof(limit),eye*hz);
+ return !done||snap||(populated&&gap<.54f);
 }
 int main(int argc,char**argv){
  @autoreleasepool{try{

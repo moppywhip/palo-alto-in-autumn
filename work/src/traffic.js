@@ -3,6 +3,9 @@ import {mealMesh} from './meals.js'
 import {liftActors,liftKeys} from './graduateLift.js'
 import {liftMesh} from './graduateCab.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
+import {caminoLane} from './caminoMedian.js'
+import {campusLanes} from './galvezTraffic.js'
+import {connected} from './campusBoundary.js'
 import {circleY} from './stationCircle.js'
 import {embarcaderoLights} from './losTrancosPlan.js'
 import {shopCircuit,loopStops} from './stanfordCenter/drive.js'
@@ -22,8 +25,8 @@ import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './avenue.js'
 import {Frame,segment,edge} from './mesh.js'
 import {carTrim,specs,paint} from './motors.js'
-import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
-import {portals,pavementHeight,passageAt} from './under.js'
+import {pi,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
+import {pavementHeight,passageAt} from './under.js'
 import {places} from './places.js'
 import {scenicStops} from './walk.js'
 export const vehicleKinds=specs.map((_,i)=>i)
@@ -316,6 +319,10 @@ function trafficLanes(world){
   if(name==='Embarcadero Road')for(let [x,z,L,R]of embarcaderoLights){
    stops.push({t:street.project(x,z)[0],d:9,signal:true,signs:[],margins:{1:L+3.202,[-1]:R+3.202},gates:{clear:0}})
   }
+  if(name==='El Camino Real'&&connected){
+   const t=street.project(-493,698)[0]
+   stops.push({t,d:9,signal:true,signs:[],margins:{1:29.143,[-1]:26.844},gates:{clear:0}})
+  }
   if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,15.909,14.518]]){
    stops.push({t:street.project(x,z)[0],d:11,signal:true,signs:[],margins:{1:L,[-1]:R},gates:{clear:0}})
   }
@@ -328,6 +335,10 @@ function trafficLanes(world){
    const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail||loop,loop,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    lane.center=t=>{
     let off=d*hw
+    if(name==='El Camino Real'&&connected){
+     const a=street.from(t)
+     off=caminoLane(a.z+(t-a.lo)*a.v,d)
+    }
     if(name==='Alma Street'){
      const a=street.from(t)
      if(rail&&a.z< -485)off+=d*1.233*smooth(-313,-375,a.x+(t-a.lo)*a.u)
@@ -356,7 +367,12 @@ function trafficLanes(world){
  avenue('Lytton Avenue',-180,1028,1.783,7,10.21,true)
  avenue('Forest Avenue',-180,1200,1.721,5,8.46,true)
  avenue('Channing Avenue',-180,1028,1.73,6,9.73,true)
+ const embarcaderoStart=lines.length
  avenue('Embarcadero Road',-557,1026,1.717,16,13.71,true)
+ if(connected){
+  const pair=lines.splice(embarcaderoStart)
+  lines.push(campusLanes(...pair,roadCurve,roundBends,nav))
+ }
  if(nav.stream){
   avenue('Emerson Street',-692,1770,1.703,16,9.23,false,'Waverley Street')
   avenue('Cowper Street',-692,1770,1.699,18,9.53,false,'Webster Street')
@@ -382,8 +398,6 @@ export class StreetLife{
   this.count=0
   this.nearby=[]
   this.passers=[]
-  this.native=!world.view
-  this.web=new Map()
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
@@ -406,14 +420,16 @@ export class StreetLife{
   driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0)
   for(let lane of this.traffic){
    let {street,len,side,tracks,along,stops}=lane
-   let [player,playerSide,distance]=street.project(px,pz)
-   let green=signalPhase(time,along)
-   const axis=street.from(player)
-   const lateral=playerSide-lane.center(player)
-   const walkAcross=approaching?vz*axis.u-vx*axis.v:0
-   const walkAlong=approaching?(vx*axis.u+vz*axis.v)*side:0
+   const green=signalPhase(time,along)
+   const approaches=lane.projectBoth?lane.projectBoth(px,pz):[street.project(px,pz)]
+   for(const a of approaches){
+    const axis=street.from(a[0])
+    a[1]-=lane.center(a[0])
+    a.push(approaching?vz*axis.u-vx*axis.v:0,approaching?(vx*axis.u+vz*axis.v)*side:0)
+   }
    for(let i=0;i<tracks.length;i++){
     let car=tracks[i],pos=car.at,space=1000
+    const [player,lateral,distance,walkAcross,walkAlong]=approaches[lane.projectBoth&&pos>=lane.split?1:0]
     let next=tracks[(i+side+tracks.length)%tracks.length]
     let gap=mod((next.at-pos)*side,len)
     space=min(space,gap-5.948)
@@ -427,7 +443,10 @@ export class StreetLife{
     }
     for(let stop of stops){
      const {t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
-     if(delta<-.32||delta>47)continue
+     // Once past the limit line on amber, clear the intersection.
+     // The tolerance for a four-way stop otherwise catches a car
+     // just inside the box as the signal turns red.
+     if(delta<(signal?-.00001:-.32)||delta>47)continue
      if(signal){
       const light=stop.axis===undefined?green:signalPhase(time,stop.axis)
       if(light===0||light===1&&delta>car.v*1.058)space=min(space,delta)
@@ -449,20 +468,28 @@ export class StreetLife{
      // Only stop for an approaching pedestrian or an occupied lane.
      // A driver already alongside clears the crossing rather than
      // stopping directly on it. The player retains free movement.
-     const near=abs(lateral)<1.68
-     const t=clamp((diff-3.12)/max(1.8,car.v-walkAlong),.27,1.73)
-     const entering=abs(lateral+walkAcross*t)<1.99&&lateral*walkAcross<-.24
-     if((near||entering)&&diff>specs[car.model][0]*.5+1.02){
-      space=min(space,diff-4.65+min(0,walkAlong*.715))
+     // Compare the whole time spent across the lane with the approach
+     // of the bumper. A single predicted position can miss a fast bike.
+     const near=abs(lateral)<1.81
+     const t=clamp((diff-3.12)/max(1.8,car.v-walkAlong),.27,1.91)
+     const entering=lateral*walkAcross<-.24&&abs(lateral)/max(.01,abs(walkAcross))<2.52&&
+      abs(lateral+walkAcross*t)<2.23+.18*abs(walkAcross)
+     // A yielding driver releases the brake after the pedestrian has
+     // passed, leaving room for a bike and a trailing camera.
+     if(near||entering)car.hold=time+1.017
+     if((near||entering||time<car.hold)&&diff>specs[car.model][0]*.5+.6){
+      space=min(space,diff-5.398+min(0,walkAlong*.74))
      }
     }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
-    if(lane.turning&&(lane.loop||street.from(pos).z< -507)){
+    if(lane.turning&&(lane.loop||street.from(pos).z< -507||pos>=lane.first&&pos<=lane.last)){
+     if(lane.projectBoth)target=min(target,9.322)
      const a=street.from(pos),b=street.from(pos+side*9.5)
      const curvature=abs(a.u*b.v-b.u*a.v)/9.5
      target=min(target,Math.sqrt(2.36/max(.002,curvature)))
     }
     car.v=clamp(target,v0-4.78*dt,v0+1.677*dt)
+    if(dt>0&&space<car.v*dt)car.v=max(0,space/dt)
     if(dt>0){
      const acceleration=(car.v-v0)/dt
      car.braking=acceleration<-.39||car.v<.42
@@ -538,6 +565,11 @@ export class StreetLife{
     let y=on?pavementHeight(slope,X,Z):X< -303&&lane.name==='University Avenue'?circleY(X):0
     let pitch=on?(pavementHeight(slope,X+cos(a),Z+sin(a))-pavementHeight(slope,X-cos(a),Z-sin(a)))*.5:0
     if(lane.name==='University Avenue'&&X< -303&&X>-310.7)pitch=cos(a)*(circleY(X+.5)-circleY(X-.5))
+    if(lane.projectBoth&&X<-514){
+     const nav=this.world.nav
+     y=nav.height(X,Z)
+     pitch=clamp((nav.height(X+cos(a),Z+sin(a))-nav.height(X-cos(a),Z-sin(a)))*.5,-.082,.082)
+    }
     if(lane.rail!==null&&abs(t-lane.rail)<21){
      const at=u=>crossHeight(X+u*cos(a),Z+u*sin(a))??0
      const f=base*.5
@@ -545,7 +577,7 @@ export class StreetLife{
     }
     if(abs(dx)<7.5&&abs(dz)<7.5){
      const [L,W]=specs[car.model]
-     this.nearby.push({x:X,z:Z,y,U:cos(a),V:sin(a),L:L*.5+.324,W:W*.5+.333,lower:!!on})
+     this.nearby.push({x:X,z:Z,y,U:cos(a),V:sin(a),L:L*.5+.324,W:W*.5+.333,lower:!!on,speed:car.v})
     }
     this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,car.odometer,steer,width*.422,car.tilt||0,bank)
    }

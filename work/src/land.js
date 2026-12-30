@@ -1,3 +1,4 @@
+import {connected} from './campusBoundary.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
@@ -154,7 +155,7 @@ export function markings(b,r,lod,guides,intersections=[]){
  if(kind===4||!paint)return
  for(let k=0;k<pts.length-2;k+=2){
   const f=segment(b,...pts.slice(k,k+4)),len=f.len
-  if(name==='El Camino Real'&&f.z> -158&&f.z<182)continue
+  if(name==='El Camino Real'&&f.z> -158&&f.z<(connected?1404:182))continue
   // The two segments meeting Tower Drive have channelized approaches
   // and the yellow school crossing. palySignal handles their markings.
   if(name==='Embarcadero Road'&&(pts[k]===-377.7||pts[k+2]===-377.7))continue

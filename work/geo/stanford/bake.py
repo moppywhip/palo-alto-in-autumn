@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import io
 import json
+import underlay
 import os
 import struct
 import time
@@ -277,6 +278,7 @@ class District:
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
                     v,ix=south.exposed(v,ix,material['name'])
                 boundary.palm_approach(v,material.get('name',''))
+                boundary.galvez_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
                 ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
@@ -373,6 +375,7 @@ def main():
     for patch in [boundary.palo,scene.oval]:
         patch.draw()
         scene.overlay(patch,patch.write(),'ground','pavement')
+    underlay.fit(scene)
     print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
     scene.write(args.dest/'campus.bin')
     (args.dest/'oval.json').write_text(json.dumps(scene.oval.bays,separators=(',',':')))

@@ -1,6 +1,5 @@
 import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.js'
 import {planPass} from './guidePassing.js'
-// Player motor shared by the Metal game and the portable edition.
 import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
@@ -8,10 +7,10 @@ import {nearBench} from './benches.js'
 import {Service,nearbyTable} from './dining.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
-import {places,paly,start,closest} from './places.js'
+import {places,paly,closest} from './places.js'
 import {district,withinMap} from './grounding.js'
 import {passageAt,isOver} from './under.js'
-import {clamp,cos,sin,min,max,hypot,abs,pi} from './palette.js'
+import {clamp,cos,sin,min,hypot,abs,pi} from './palette.js'
 export class Walker{
  constructor(world){
   this.world=world;this.g=world.nav

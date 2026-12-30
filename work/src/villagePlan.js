@@ -2,6 +2,7 @@
 // (0,0) is the end of the low tiled roof by El Camino. Dimensions are in
 // metres. Footprint data traces eaves, including the public arcades. The
 // polygons here follow the inner shop walls and service courts instead.
+import {inset} from './macArthurPaving.js'
 import {Frame,inside,edge} from './mesh.js'
 import {hypot,rng} from './palette.js'
 export const villageAngle=.586
@@ -9,6 +10,9 @@ export const village=(b,y=0)=>new Frame(b,-447.73,567.12,villageAngle,y)
 const origin=village(null)
 export const villagePos=(x,z)=>[origin.x+origin.u*x-origin.v*z,origin.z+origin.v*x+origin.u*z]
 export const villageLocal=(x,z)=>[(x-origin.x)*origin.u+(z-origin.z)*origin.v,(z-origin.z)*origin.u-(x-origin.x)*origin.v]
+// Shared boundary of the lantern island and the public sidewalk.
+export const gutter=[[46.671,119.149],[42.341,116.96],[39.771,113.41],[39.778,108.377],[42.59,108.308]].map(q=>villagePos(...q))
+export const drain=inset(gutter,-.517)
 // Waypoints are on the public walk between Horsefeather and the book
 // and apparel wing. Leave room on either side of the long planters.
 export const railEntry=[[228.91,-79],[229.403,-72.835],[226.246,-66.127],[225.523,-59.816],

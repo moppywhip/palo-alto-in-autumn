@@ -120,6 +120,33 @@ def border_height(name):
             'ground_24d9db6a':.168}.get(name,.105)
 
 
+def galvez_approach(v,name):
+    """Align the two road decks, refuge and walks above the verge.
+
+    Independently sampled campus road, path and terrain triangles can
+    depart by more than 30 cm at this corner. Fit them to a common grade
+    through the two slip lanes, fading back into the surveyed hillside.
+    """
+    x,y,z=v['p'].T
+    pick=np.flatnonzero((x>-578)&(x< -513)&(z>614)&(z<764))
+    if not len(pick):
+        return
+    X,Z=x[pick],z[pick]
+    weight=fade((X+578)/40)*fade((Z-614)/36)*fade((764-Z)/25)
+    height={
+        'grass':.064, 'earth':.084, 'ground_fdd80779':.167,
+        'ground_24d9db6a':.121, 'ground_c61548b2':.121,
+        'ground_268dde80':.132, 'ground_1e9f5329':.133,
+        'ground_a76e1f4d':.149, 'ground_cf5abbcb':.165,
+    }.get(name)
+    if height is None:
+        return
+    y[pick]+=(height-y[pick])*weight
+    if name in ('ground_24d9db6a','ground_c61548b2','ground_268dde80','ground_1e9f5329'):
+        tint=np.array([.589,.605,.681])
+        v['c'][pick,:3]=np.rint(v['c'][pick,:3]*(1.+(tint-1.)*weight[:,None]))
+
+
 def palm_approach(v,name):
     # The two portals and the Palo Road refuge lie on a gentle table.
     # The source lawns, base terrain and thin asphalt overlays are not

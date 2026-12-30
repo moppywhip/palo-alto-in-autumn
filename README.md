@@ -134,6 +134,8 @@ From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided
 
 To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform South at University Circle. Press **Q** by the sign to board or wait for the next P. Drag to look around, press **E** for an outside view or **C** to take pictures. **Q** steps off at the stop. Underway, **Q** skips to the other end. You can catch the return at the Oval with **M**, **Shift O**, **Space**.
 
+From **Town & Country** or **Paly**, press **M**, **Shift 6**, then **Return**. The guide takes you across El Camino to the paths beside Galvez Street. Try **M**, **9**, **Return** from the stadium for the walk back to the high school. Walk signals change with the traffic lights. You can leave the route with **X** and explore the grove by the roundabout.
+
 For Stanford Stadium press **M**, **Shift 6**, then **Space**. Walk through an open arch at Gate 2. Follow the right turn behind the ticket office, descend the steps and turn left at the bottom. Round the corner and follow the globe lamps to the concrete tunnel. The player can walk onto the field. **M**, **Shift 6**, **Return** starts the guided trip back to the gate.
 
 On the map, **Shift 8** takes you to Stanford Bookstore. Enter through the front doors and head upstairs to the café, or walk across White Plaza to the fountain. **Shift 0** selects the Shopping Center. **Return** starts a route from your current location and **Space** goes straight there.
@@ -185,6 +187,9 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
 | `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && build/travel <test/stadium.walk` | Enter the stadium on foot, reverse the stair route, find the gate from the field and ride the sloped drive both ways. |
+| `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/galvez.walk` | Check both approaches to Stanford Stadium, including the ramps and islands at El Camino. |
+| `sh mac/testCrossing` | Cross four ways on foot and on a bike with a continuous traffic clock, checking camera speed and pedestrian clearance. |
+| `python3 test/terrainFit.py` | Check the fit between the street and the park, with the Python dependencies in `geo/stanford/requirements.txt` installed. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
 | `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
