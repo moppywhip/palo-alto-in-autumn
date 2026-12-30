@@ -71,6 +71,35 @@ static bool shootBlend(){
  }
  return true;
 }
+// The ornamental row outside Bloomingdale's used to brush both the
+// walker and the lens. Check actual leaves as well as the coarse sprays.
+// Compare to the grade at the trunk. Keep a handspan for wind motion.
+static bool checkPathCrowns(const City& city){
+ int count=0;
+ float lowest=100;
+ for(const auto& t:city.trees){
+  if(t.kind!=14||t.type!=5)continue;
+  if(t.h>=.64f)continue;
+  auto ob=asTree(t);
+  if(ob.last.z>=0)return false;
+  for(int lod=0;lod<=3;lod++){
+   const auto& g=city.arboretum.at(t.kind*10+t.v+1000*lod);
+   int tips=0;
+   for(int j=0;j<g->num;j++){
+    const auto& src=g->verts()[j];
+    if((src.mat<25||src.mat>32)&&(src.mat<99||src.mat>126))continue;
+    const auto p=transformVertex(src,ob);
+    if(sq(p.x-t.x)+sq(p.z-t.z)<sq(.62f))continue;
+    lowest=std::min(lowest,p.y-t.crown.w);
+    ++tips;
+   }
+   if(!tips)return false;
+  }
+  count++;
+ }
+ printf("Raised crape myrtles: %d trees, four detail levels, lowest tip %.3f m above root\n",count,lowest);
+ return count>=115&&lowest>2.3f;
+}
 int main(){
  if(!detailBands())return 24;
  if(!shootBlend())return 26;
@@ -80,9 +109,11 @@ int main(){
   r.setQuality(3);
   // Sample every cm in the reference tree. Branches must not cross
   // vertically as the species is rescaled to a small garden specimen.
-  for(int dm=39;dm<=468;dm++){
+  if(!checkPathCrowns(c))return 28;
+  for(int dm=39;dm<=468;dm++)for(int sign:{-1,1}){
+   if(sign<0&&dm>=90)continue;
    float sy=dm/140.f,prev=-.001f;
-   Instance o={};o.spin={1,0,sy,1};o.center.w=1;o.last.z=1;
+   Instance o={};o.spin={1,0,sy,1};o.center.w=1;o.last.z=sign;
    for(int cm=0;cm<=1500;cm++){
     Vertex p={};p.y=cm*.01f;
     auto v=transformVertex(p,o);

@@ -187,12 +187,12 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   float2 a=p.xz*rsqrt(max(.00001f,dot(p.xz,p.xz)));
   float2 b=float2(a.x*a.x-a.y*a.y,2.f*a.x*a.y);
   float2 h=float2(a.x*b.x-a.y*b.y,a.y*b.x+a.x*b.y);
-  float radius=mix(s.last.z,1.f+dot(s.flex,float4(b,h)),smoothstep(1.68f,4.469f,y));
+  float radius=mix(abs(s.last.z),1.f+dot(s.flex,float4(b,h)),smoothstep(1.68f,4.469f,y));
   p.xz=p.xz*radius+s.last.xy*smoothstep(2.18f,8.34f,y);
   // Preserve a monotone crown on short garden trees. With a fixed
   // clearance, a 4 m sapling folds its upper branches into its skirt.
   float trim=min(4.04f*max(-.644f,1.f-s.spin.z),3.48f*s.spin.z-.239f);
-  p.y+=trim*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
+  p.y+=s.last.z<0.f?pathCrownLift(y,s.spin.z):trim*smoothstep(.16f,3.8f,y)*(1.f-smoothstep(4.f,13.74f,y));
   if(s.wallA.w>0.f){
    p.xz=clearEaves(p.xz,p.y+s.center.y,s.wallA);
    if(s.wallB.w>0.f){

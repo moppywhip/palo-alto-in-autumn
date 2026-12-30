@@ -86,7 +86,8 @@ export class Parcel{
  }
  tree(x,z,k,h,r,diameter,genus){
   const [X,Z]=pos(x,z),rand=rng(x*2.987+z*5.231)
-  this.trees.push([X,Z,k,h,r,diameter,3,0,[k,round(rand.b(-36,52)),round(rand.b(-45,41)),round(rand.b(-44,62)),round(rand.b(-32,52)),32,-25],genus||null])
+  // Class 5 marks maintained courtyard trees beside the public walks.
+  this.trees.push([X,Z,k,h,r,diameter,5,0,[k,round(rand.b(-36,52)),round(rand.b(-45,41)),round(rand.b(-44,62)),round(rand.b(-32,52)),32,-25],genus||null])
  }
  car(x,z,a,i,c,y=.004){
   const [u,v]=pos(x,z),yaw=a+angle

@@ -12,7 +12,7 @@ import {Batch,inside} from '../src/mesh.js'
 import {World} from '../src/world.js'
 import {rng,M} from '../src/palette.js'
 import {firstMeasured} from '../src/avenueSurvey.js'
-import {plant} from '../src/forest.js'
+import {plantedModel} from '../src/forest.js'
 setPrinter(()=>[0,0,1,1])
 const world=new World(JSON.parse(readFileSync('geo/world.json')))
 const blocks=new Map()
@@ -68,14 +68,18 @@ for(let cell of world.blocks.values())mesh(world.emit(cell,0),cell.x,cell.z)
 // each root-relative height. The app photographs these same model variants
 // into a texture array at launch, before the first game frame.
 let crowns=0
-function tree(x,z,y,h,w,color,model,flip,u=0,v=0,knots=[0,0,0,0],measured=false){
+function tree(x,z,y,h,w,color,model,flip,u=0,v=0,knots=[0,0,0,0],measured=false,pruned=false){
  let g=section(x,z),n=outside?3:5
  const first=g.indices.length
  for(let i=0;i<=n;i++)for(let s of [-1,1]){
   let t=i/n,rise=16.5*t-.5
   let q=Math.max(0,Math.min(1,(rise-1.8)/6.6))
   let yy=y+rise*h
-  if(!measured)yy+=Math.min(4.04*Math.max(-.644,1-h),3.48*h-.239)*Math.min(1,t*4,(1-t)*2.21)
+  if(pruned){
+   // Match pathCrownLift in Uniform.inc along the distant silhouette.
+   const f=Math.max(0,Math.min(1,(rise-.075)/2.41))
+   yy+=(2.58+.82*(h-.3)-2.485*h)*(14-rise)/11.515*f*f*(3-2*f)
+  }else if(!measured)yy+=Math.min(4.04*Math.max(-.644,1-h),3.48*h-.239)*Math.min(1,t*4,(1-t)*2.21)
   let X=x+u*q,Z=z+v*q
   let k=point(g,X,yy,Z,flip?-1-model:model,s,Math.round(t*126),color>>16,(color>>8)&255,color&255,127,Math.max(1,Math.min(255,Math.round(w*82))))
   // Encode the low-frequency lobe harmonics in horizontal silhouette.
@@ -88,10 +92,10 @@ function tree(x,z,y,h,w,color,model,flip,u=0,v=0,knots=[0,0,0,0],measured=false)
  crowns++
 }
 for(const t of world.data.t){
- const [x,z,k,j,angle,h,w,color,,,u,v,,root,...knots]=plant(t,world.nav.height(t[0],t[1]))
+ const [x,z,k,j,angle,h,w,color,,,u,v,stem,root,...knots]=plantedModel(t,world.nav.height(t[0],t[1]))
  if(h*14<4.75)continue
  if(j>=firstMeasured)tree(x,z,root,h,w,color,j-firstMeasured,false,u,v,knots,true)
- else tree(x,z,root,h,w,color,k*6+j,Math.cos(angle)<0,u,v,knots)
+ else tree(x,z,root,h,w,color,k*6+j,Math.cos(angle)<0,u,v,knots,false,stem<0)
 }
 outside=true
 // The old county horizon includes roofs and trees west of the original

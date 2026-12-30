@@ -46,11 +46,11 @@ static Vertex transformVertex(Vertex v,const Instance& obj){
   float a=u*inv,b=w*inv,i=a*a-b*b,j=2.f*a*b;
   float outline=obj.flex.x*i+obj.flex.y*j+obj.flex.z*(a*i-b*j)+obj.flex.w*(b*i+a*j);
   float breadth=curve(1.68f,4.469f,y);
-  float radius=obj.last.z*(1-breadth)+(1.f+outline)*breadth;
+  float radius=fabsf(obj.last.z)*(1-breadth)+(1.f+outline)*breadth;
   float sway=curve(2.18f,8.34f,y);
   u=u*radius+sway*obj.last.x;
   w=w*radius+sway*obj.last.y;
-  v.y+=std::min(4.04f*std::max(-.644f,1-obj.spin.z),3.48f*obj.spin.z-.239f)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
+  v.y+=obj.last.z<0.f?pathCrownLift(y,obj.spin.z):std::min(4.04f*std::max(-.644f,1-obj.spin.z),3.48f*obj.spin.z-.239f)*curve(.16f,3.8f,y)*(1-curve(4.f,13.74f,y));
   bendCrown(u,w,v.y,obj.wallA);
   if(obj.wallB.w>0){
    // At an acute corner a bend away from B can return through A.

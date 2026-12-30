@@ -19,7 +19,18 @@ struct Instance {
  float4 center; // position, width
  float4 spin;   // cos, sin, height, category
  float4 pigment;
- float4 last; // on raster trees: crown offset XZ, stem scale, shoot transition
+ float4 last; // on raster trees: crown offset XZ, stem scale (negative for path crowns), shoot transition
  float4 flex;
  float4 wallA,wallB; // normals toward façades, clearance, parapet height
 };
+
+// Street and courtyard broadleaves are raised on a clear stem. The old
+// symmetric trim pushed the entire crown down to eye level below 5 m.
+// A linear taper above the fork keeps the top at its surveyed height.
+// Use this for geometry, shadows, reflections and branch visibility.
+inline float pathCrownLift(float y,float sy){
+ float f=(y-.075f)/2.41f;
+ f=f<0.f?0.f:f>1.f?1.f:f;
+ float fork=2.58f+.82f*(sy-.3f);
+ return (fork-2.485f*sy)*(14.f-y)*(1.f/11.515f)*f*f*(3.f-2.f*f);
+}

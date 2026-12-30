@@ -9,7 +9,7 @@ import {diningGain} from '../src/dining.js'
 import {Stride,Capacity} from '../src/pose.js'
 import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
-import {sprout,plant} from '../src/forest.js'
+import {sprout,plantedModel} from '../src/forest.js'
 import {panorama} from '../src/panorama.js'
 import {walkIns,targets} from '../src/directory.js'
 import {places} from '../src/places.js'
@@ -41,7 +41,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  const cached=compiled&&input[2]
  const limits=cached&&cached.length===data.t.length?cached:clearancePlanes(data)
  const trees=data.t.map((t,i)=>{
-  const row=plant(t,world.nav.height(t[0],t[1]))
+  const row=plantedModel(t,world.nav.height(t[0],t[1]))
   if(limits[i])row.push(...limits[i])
   return row
  })
