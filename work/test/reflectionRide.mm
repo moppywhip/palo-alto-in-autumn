@@ -10,10 +10,10 @@ static Compute checkProgram(Renderer& r){
 kernel void bearings(constant Frame& f [[buffer(0)]],instance_acceleration_structure world [[buffer(1)]],
  device const Vertex* tris [[buffer(2)]],device float4* results [[buffer(3)]],
  constant float4& camera [[buffer(4)]],texture2d_array<half> maps [[texture(0)]],
- texture2d_array<half> signs [[texture(1)]],uint2 p [[thread_position_in_grid]]){
+ texture2d_array<half> signs [[texture(1)]],CampusImages survey [[texture(surveySlot)]],uint2 p [[thread_position_in_grid]]){
  float az=(float(p.x)+.42f)*(6.2831853f/768.f),elevation=(float(p.y)+.5f)*.011f-.536f;
  float3 o=camera.xyz,v=normalize(float3(cos(az),elevation,sin(az)));
- auto hit=trace(o,v,99.f,world,tris,f,maps,signs);
+ auto hit=trace(o,v,glassRange(f),world,tris,f,maps,signs,survey);
  float error=0;
  if(hit.k>=0){
   error=1;
@@ -38,7 +38,8 @@ static vector<float4> capture(Renderer& r,Compute test,float3 pos){
  auto output=buffer(r.dev,sizeof(float4)*W*H,@"Ray checks");
  auto cmd=[r.queue commandBuffer];
  auto e=[cmd computeCommandEncoder];
- Frame f={};
+ Frame f={};f.eyeTime.xyz=pos;f.field.w=scene->onCampus&&r.quality>=2?1.f:0.f;
+ float limit=f.field.w>.5f?float(glassEnd):99.f;
  float4 eye={pos.x,pos.y,pos.z,float(scene->total)};
  [e setBytes:&f length:sizeof(f) atIndex:0];
  for(id<MTLAccelerationStructure> part in scene->parts)[e useResource:part usage:MTLResourceUsageRead];
@@ -48,6 +49,7 @@ static vector<float4> capture(Renderer& r,Compute test,float3 pos){
  [e setBytes:&eye length:sizeof(eye) atIndex:4];
  [e setTexture:r.art.maps atIndex:0];
  [e setTexture:r.art.signs atIndex:1];
+ r.bindSurvey(e);
  dispatch(e,test,W,H);
  [e endEncoding];[cmd commit];[cmd waitUntilCompleted];
  if(cmd.error)fail(cmd.error.localizedDescription);
@@ -57,8 +59,8 @@ static vector<float4> capture(Renderer& r,Compute test,float3 pos){
  int hits=0;
  for(int i=0;i<W*H;++i){
   auto q=result[i];
-  if(!std::isfinite(q.x)||!std::isfinite(q.y)||q.x<.022f||q.x>99.f)fail(@"Invalid ray result");
-  worst=std::max(worst,q.y);hits+=q.x<99.f;
+  if(!std::isfinite(q.x)||!std::isfinite(q.y)||q.x<.022f||q.x>limit)fail(@"Invalid ray result");
+  worst=std::max(worst,q.y);hits+=q.x<limit;
  }
  printf("%.2f %.2f   %d hits   %u of %u reused   %.4f m maximum error\n",pos.x,pos.z,hits,scene->reused,scene->total,worst);
  // At a few grazing intersections Metal's reported distance and the
@@ -66,6 +68,37 @@ static vector<float4> capture(Renderer& r,Compute test,float3 pos){
  // scene. Compare the exact triangle and the residual below, too.
  if(worst>.01f||hits<1000)fail(@"Triangle was shaded from a different surface");
  return bearings;
+}
+// Look out from the glazing at 550 Jane Stanford Way, across the
+// circular fountain. The tile roof and the entrance are beyond 99 m.
+static void checkTower(Renderer& r,Compute program){
+ auto& city=r.city;
+ city.view(-1694.113f,874.558f,2.5344f,.083f);
+ r.prepare(true);
+ auto scene=r.rays.snapshot();
+ auto rays=capture(r,program,city.p.pos());
+ const auto* data=(const Vertex*)scene->triangles.contents;
+ int canopy=0,wall=0,tile=0,lawn=0;
+ for(int j=0;j<H;j++)for(int i=620;i<W;i++){
+  auto q=rays[j*W+i];
+  if(q.z<0)continue;
+  auto v=data+int(q.z);
+  int code=uint8_t(v->mat);
+  if(code>=reflectedLeaf){++canopy;continue;}
+  if(code>=reflectedBark)continue;
+  if(code>=surveyPaint){
+   const int layer=int(v[0].ao)+((v[1].ao&7)<<8);
+   if(layer>=r.stanford.images[code-surveyPaint].arrayLength)fail(@"Bad survey image");
+   code=v[2].ao;
+   if(code==4&&q.x<75.f)++lawn;
+   // This roof has a tiled photograph on a sloping, generic finish.
+   // Match its pitch and bearing without depending on an atlas index.
+   if(q.x>99.f&&q.x<112.f&&abs(i-717)<21&&v->ny>100&&j>=58&&j<=63)++tile;
+  }
+  if(abs(i-717)<12&&q.x>99.f&&q.x<124.f&&j>49&&std::abs(int(v->ny))<16)++wall;
+ }
+ printf("Hoover reflection   %d canopy   %d lawn   %d auditorium   %d roof\n",canopy,lawn,wall,tile);
+ if(!scene->onCampus||canopy<90||lawn<80||wall<15||tile<4)fail(@"Missing detail in tower glass");
 }
 int main(){
  @autoreleasepool{try{
@@ -107,6 +140,7 @@ int main(){
   city.view(55,-10.21f,.114f,.161f);r.prepare();
   city.go(38);r.prepare(true);
   capture(r,program,city.p.pos());
+  checkTower(r,program);
   printf("%d matched rays, forward, reverse and map jump passed\n",matches);
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"Reflection test failed: %s\n",e.what());return 1;}}

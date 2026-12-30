@@ -83,6 +83,17 @@ inline float3 pigmentFor(int kind,float season){
  }
 }
 
+// A reflection looks up the same branches and seasonal pigments as the
+// forward pass. The instance tint is stored with the ray vertices, so
+// translating the ray neighbourhood never changes a particular tree.
+inline float3 plantDye(int kind,float turn,float3 ink,float3 tone,float3 p){
+ if(kind==0)return ink*tone*1.335f;
+ float paint=max(ink.r,max(ink.g,ink.b));
+ float change=sin(dot(p,float3(.324f,.573f,-.681f)))*.144f;
+ float3 autumnColor=pigmentFor(kind,saturate(turn+change));
+ float green=kind==2?.39f:kind==6?.27f:.086f;
+ return mix(autumnColor*(.194f+paint*1.61f)*tone,ink*1.35f*tone,green);
+}
 fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],PLANT_TEXTURES,
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  const int slot=i.mat;
@@ -99,17 +110,7 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   if(hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
   if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
   if(dot(n,i.fromEye)>0.f)n=-n;
-  int kind=slot>>12;
-  float paint=max(ink.r,max(ink.g,ink.b));
-  if(kind>0){
-   float turn=float(i.loose)/1023.f;
-   float change=sin(dot(p,float3(.324f,.573f,-.681f)))*.144f;
-   float3 autumnColor=pigmentFor(kind,saturate(turn+change));
-   float green=kind==2?.39f:kind==6?.27f:.086f;
-   dye=mix(autumnColor*(.194f+paint*1.61f)*tone,ink*1.35f*tone,green);
-  }else{
-   dye*=1.335f;
-  }
+  dye=plantDye(slot>>12,float(i.loose)/1023.f,ink,tone,p);
  }else if((slot>>12)==1){
   // Fibrous brown petiole bases below the crown of Phoenix canariensis.
   // The source bark texture supplies the diamond pattern. Disturb its

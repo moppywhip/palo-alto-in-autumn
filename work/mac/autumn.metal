@@ -2184,10 +2184,11 @@ using namespace raytracing;
 inline float2 impactUV(device const Vertex* a,float2 s){
  return imageUV(float2(a[0].uv)*(1-s.x-s.y)+float2(a[1].uv)*s.x+float2(a[2].uv)*s.y);
 }
+#include "SurveyRays.metal"
 struct Intersection{
  int k;float2 bary;float dist;
 };
-inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d_array<half> signs){
+inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d_array<half> signs,CampusImages survey){
  ray incoming(o,v,.022f,end);
  intersection_params params;
  params.assume_geometry_type(geometry_type::triangle);
@@ -2201,7 +2202,12 @@ inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_stru
   int prim=int(q.get_candidate_user_instance_id()+q.get_candidate_primitive_id());
   device const Vertex* a=tris+prim*3;
   int m=uchar(a[0].info.w);
-  float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
+  float2 bary=q.get_candidate_triangle_barycentric_coord();
+  float2 uv=impactUV(a,bary);
+  if(m>=surveyPaint){
+   if(surveyCutout(a,m,uv,bary,f,survey))q.commit_triangle_intersection();
+   continue;
+  }
   half alpha=label(m)?signs.sample(linearClamp,pageUV(uv),pageIndex(uv),level(1.f)).a:maps.sample(tile,uv,crownLayer(m,uv),level(1.8f)).a;
   if(m==47&&uv.x>=63.f){
    float2 w=abs(fract(wirePosition(float2(uv.x,1.f-uv.y))+.5f)-.5f);
@@ -2213,13 +2219,17 @@ inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_stru
  return {3*k,q.get_committed_triangle_barycentric_coord(),q.get_committed_distance()};
 }
 
+inline float glassRange(constant Frame& f){return f.field.w>.5f?float(glassEnd):99.f;}
+
 float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
  primitive_acceleration_structure live,device const Vertex* posed,
- texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges,device const uint* fixtures){
+ texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges,device const uint* fixtures,CampusImages survey){
  float3 back=distant(p,v,f);
  if(dist>96||f.field.z<.5f)return back;
  float3 origin=p+n*.014f;
- auto hit=trace(origin,v,99.f,bvh,tris,f,maps,signs);
+ // The windows across the fountain lawn sit over 100 m apart.
+ // The extra reach is confined to campus, inside the geometry margin.
+ auto hit=trace(origin,v,glassRange(f),bvh,tris,f,maps,signs,survey);
  // Stop at the first opaque facade. Intersect the moving objects only
  // up to that distance so a passenger never shows through a building.
  bool actor=false;
@@ -2257,21 +2267,37 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instanc
   walnutSurface(pos,colorAtHit,N,px);
   color.rgb=colorAtHit;
  }
- if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
+ if(m>=reflectedBark){
+  float3 w=float3(1.f-hit.bary.x-hit.bary.y,hit.bary);
+  color=float4(reflectedGrove(m,a,w,st,pos,lod,survey),.85f);
+  N=normalize(float3(a[0].info.xyz)*w.x+float3(a[1].info.xyz)*w.y+float3(a[2].info.xyz)*w.z+.0001f);
+  m=m>=reflectedLeaf?25:10;
+  if(dot(N,v)>0.f)N=-N;
+ }else if(m>=surveyPaint){
+  float3 w=float3(1.f-hit.bary.x-hit.bary.y,hit.bary);
+  color=float4(surveyColor(a,w,st,lod,survey),1.f);
+  m=int(a[2].color.a);
+ }else if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
  else if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
  else if(label(m))color.rgb*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(lod)));
  else if(m<16||m==36||m==37||m==38||m==44)color.rgb*=float3(maps.sample(tile,st,m,level(lod)).rgb)*1.257f;
  float shadow=1;
- float3 shift=N*sign(dot(f.sun.xyz,N));
+ // Use the forward pass's two-sided bias on cutout foliage.
+ bool crown=leaf(m);
+ float3 shift=crown?f.sun.xyz*1.6f:N*sign(dot(f.sun.xyz,N));
  float4 clip=(z<40?f.lightA:f.lightB)*float4(pos+shift*(z<40?.03f:.113f),1);
- if(z<118.f){
+ if(z<134.f){
   float2 uv=pixelUV(clip);
   shadow=z<40?A.sample_compare(depthTest,uv,clip.z-.00011f):B.sample_compare(depthTest,uv,clip.z-.00027f);
- }else shadow=.67f;
+  shadow=mix(shadow,.616f,smoothstep(90.f,134.f,z));
+ }else shadow=.616f;
  float3 second=directLight(pos,N,-v,color.rgb,color.a,m,shadow,.903f,z,float4(0),0.f,f,scatter,volume,fixtures);
+ if(crown&&f.film.w>2.5f&&z<81.f&&pos.y>1.17f)
+  second+=canopyLight(pos,N,v,color.rgb,z,shadow,color.a,m,f,A,B);
  if(window(m)||m==16||m==19||m==168)second=mix(second*.093f,distant(pos,reflect(v,N),f),.334f);
  second=atmosphere(second,v,hit.dist,f);
  second=wildView(second,p,v,hit.dist,f);
+ if(f.field.w>.5f&&z>113.f)second=mix(second,back,smoothstep(113.f,129.f,z));
  return mix(second,back,smoothstep(58.f,96.f,dist));
 }
 
@@ -2353,7 +2379,8 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  depth2d<float> activeShadow [[texture(10)]],texture2d<half,access::read> flow [[texture(11)]],texture2d<half> footprints [[texture(12)]],
  texture2d<uint,access::read> windows [[texture(13)]],texture3d<half> volume [[texture(14)]],
  texture2d<half> incoming [[texture(15)]],texture2d<half> localShape [[texture(16)]],texture2d<half> airLight [[texture(17)]],texture2d<half,access::read> spec [[texture(18)]],
- texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],texture2d<half,access::read> detail [[texture(21)]],texture2d<half> lampShade [[texture(22)]],uint2 k [[thread_position_in_grid]]){
+ texture3d<half> clouds [[texture(19)]],texture2d<half> ridges [[texture(20)]],texture2d<half,access::read> detail [[texture(21)]],texture2d<half> lampShade [[texture(22)]],
+ CampusImages survey [[texture(surveySlot)]],uint2 k [[thread_position_in_grid]]){
  float2 uv=(float2(k)+.5f)*f.viewRect.zw;
  float d=depth.sample(pointClamp,uv),z=eyeZ(d,f);
  float3 un=viewRay(uv,f),dir=normalize(un);
@@ -2459,7 +2486,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    float3 r=reflect(dir,face);
    float4 reused=0;
    if(f.field.y>.5f&&reuseRay(m,z))reused=matchSpecular(k,m,z,n,f,shape,spec);
-   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+   float3 ref=reused.w>.176f?reused.rgb:reflected(p,face,r,d2,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures,survey);
    if(m==16&&fract(info.w)>.25f){
     float cosTheta=saturate(dot(face,-dir));
     float fresnel=.091f+.62f*pow(1.f-cosTheta,4.57f);
@@ -2488,7 +2515,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float3 bounce=reflect(dir,face);
   float4 reused=0;
   if(f.field.y>.5f)reused=matchPane(k,normal,distance,f,windows,spec);
-  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+  float3 ref=reused.w>.176f?reused.rgb:reflected(at,face,bounce,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures,survey);
   float edge=pow(1-saturate(dot(-dir,face)),4.27f);
   float factor=mix(.045f+.155f*float((pane>>16)&255u)/255.f,.852f,edge);
   float sun=pow(saturate(dot(bounce,f.sun.xyz)),180.f);
@@ -2518,10 +2545,10 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
     factor=abs(face.y)>.969f?.021f+.979f*pow(1.f-cosI,5.f):R+(1.f-R)*.022f;
     if(distance<8.f&&f.field.z>.5f){
      float3 exit=at+offset-.021f*through;
-     float3 behind=reflected(exit,float3(0),through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+     float3 behind=reflected(exit,float3(0),through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures,survey);
      if(surface&&face.y<.969f&&distance<4.f){
       float3 returnRay=reflect(dir,first);
-      float3 sky=reflected(at,first,returnRay,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+      float3 sky=reflected(at,first,returnRay,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures,survey);
       float returned=.021f+.979f*pow(1.f-saturate(-dir.y),5.f);
       behind=mix(behind,sky,returned*(1.f-smoothstep(2.5f,4.f,distance)));
      }
@@ -2540,7 +2567,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
     float spread=min(.323f,wall*25.f);
     float3 through=normalize(mix(dir,inside,spread));
     float3 exit=at+path*inside;
-    float3 behind=reflected(exit,-face,through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures);
+    float3 behind=reflected(exit,-face,through,length(un)*distance,f,bvh,tris,live,posed,maps,signs,A,B,scatter,volume,clouds,ridges,fixtures,survey);
     float clarity=(1.f-smoothstep(5.f,9.f,distance))*smoothstep(.028f,.076f,z-distance);
     shade=mix(shade,behind,clarity*(.391f+min(.5f,55.f*wall)));
    }

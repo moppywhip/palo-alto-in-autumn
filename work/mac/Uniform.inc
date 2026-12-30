@@ -15,6 +15,11 @@ struct Frame {
 struct LeafPose {
  float4 origin,center,rotation,past,prior;
 };
+// See Reflections.hh and SurveyRays.metal. Reserve four surface codes
+// followed by six consecutive codes for bark and another six for leaves.
+enum CampusRayCode { surveyPaint=188, reflectedBark=192, reflectedLeaf=200 };
+enum CampusRayLayout { reflectedPlant=7, shrubFlag=128, surveySlot=23, groveBanks=6, campusBanks=4 };
+enum CampusRayRange { glassEnd=134, surveyReach=154 };
 struct Instance {
  float4 center; // position, width
  float4 spin;   // cos, sin, height, category

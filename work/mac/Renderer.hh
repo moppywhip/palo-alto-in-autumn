@@ -13,7 +13,7 @@
 #include "Steam.hh"
 #include "Retina.hh"
 #include "CanopyVisibility.hh"
-#include "Grove.hh"
+#include "GroveRays.hh"
 #include "Fountain.hh"
 #include "CampusParking.hh"
 struct Weather {
@@ -40,6 +40,7 @@ struct Renderer {
  Vista vista;
  Stanford stanford;
  Grove grove;
+ GroveRays groveRays;
  Fountain fountain;
  CameraLens lens;
  Steam steam;
@@ -114,6 +115,7 @@ struct Renderer {
   art.setup(dev,queue,city.base);
   stanford.load(dev,queue,library,city.base,art);
   grove.load(dev,library,city.base,city.campus);
+  groveRays.load(dev,grove);
   if(!stanford.tiles.empty()){
    fountain.make(d,library);
    city.campus.tiles=stanford.tiles;
@@ -217,7 +219,9 @@ struct Renderer {
    if(needsRays){
     float range=quality>=2?100.f:74.f;
     for(auto& g:blocks)if(length(g->center-p)<range+g->radius)stuff.push_back({g});
-    for(auto& g:stanford.nearby)if(length(g->center-p)<range+g->radius)stuff.push_back({g,{},city.campus.surfaces.data()});
+    float campusRange=quality>=2?float(surveyReach):range;
+    for(auto& g:stanford.nearby)if(length(g->center-p)<campusRange+g->radius)stuff.push_back({g,{},city.campus.surfaces.data()});
+    if(quality>=2)groveRays.collect(stuff,grove,p,campusRange);
     for(auto& a:city.parked){
      float d=hypotf(p.x-a.x,p.z-a.z);if(d>range)continue;
      stuff.push_back({city.models.at(10*a.key+(d<25?1:0)),asActor(a)});
@@ -269,7 +273,7 @@ struct Renderer {
   float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
   float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
   f.sunXY={.5f+sx*.5f,.5f-sy*.5f,weight,sky.glow};
-  f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,0.f};
+  f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt&&rt->onCampus&&quality>=2?1.f:0.f};
   return f;
  }
  void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::full){
@@ -534,6 +538,10 @@ struct Renderer {
   }
   [e endEncoding];
  }
+ void bindSurvey(Coder e)const{
+  for(int i=0;i<groveBanks;i++)[e setTexture:grove.images[i]?:art.maps atIndex:surveySlot+i];
+  for(int i=0;i<campusBanks;i++)[e setTexture:stanford.images[i]?:art.maps atIndex:surveySlot+groveBanks+i];
+ }
  void render(Cmd command,Texture target,float time,int w=0,int h=0,bool force=false){
   if(w<=0||h<=0){w=(int)target.width;h=(int)target.height;}
   bool scale=reconstruct&&!lens.aperture;
@@ -620,6 +628,7 @@ struct Renderer {
    dispatch(e,sunlight,(int)airLight.width,(int)airLight.height);
   }
   moving.bind(e,slot,*rt);
+  bindSurvey(e);
   [e setBuffer:fixtures offset:0 atIndex:5];
   if(quality>2&&f.field.z>.5f){
    int gw=(int)incoming[frame].width,gh=(int)incoming[frame].height;

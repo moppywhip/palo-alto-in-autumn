@@ -3,7 +3,7 @@
 // as the window glass. No synthetic lamps or environment captures required.
 inline float3 gatherSky(float3 p,float3 normal,float2 seed,
   constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
-  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B){
+  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,CampusImages survey){
  float3 u=normalize(abs(normal.y)<.93f?cross(float3(0,1,0),normal):cross(float3(1,0,0),normal));
  float3 w=cross(normal,u);
  float phi=2.f*pi*seed.x;
@@ -13,7 +13,7 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  float3 ground=f.sky.rgb*float3(.434,.381,.275)+.056f*f.day.rgb;
  float3 sky=mix(ground,env,smoothstep(-.14f,.086f,v.y));
  sky+=f.day.rgb*float3(.23,.175,.092)*sqr(saturate(dot(f.sun.xyz,v)))*max(.0f,v.y);
- auto hit=trace(origin,v,36.f,bvh,tris,f,maps,signs);
+ auto hit=trace(origin,v,36.f,bvh,tris,f,maps,signs,survey);
  if(hit.k<0)return sky;
  device const Vertex* a=tris+hit.k;
  int m=uchar(a->info.w);
@@ -23,9 +23,11 @@ inline float3 gatherSky(float3 p,float3 normal,float2 seed,
  float3 norm=float3(a[0].info.xyz)*weights.x+float3(a[1].info.xyz)*weights.y+float3(a[2].info.xyz)*weights.z;
  float3 N=normalize(norm+float3(.001,.002,.001));
  float3 albedo=float3(a->color.rgb)/255.f;
- bool foliage=leaf(m);
+ bool foliage=leaf(m)||m>=reflectedLeaf;
  if(!foliage&&dot(v,N)>0.f)N=-N;
- if(isBough(m,st))albedo=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(2.61f))),albedo);
+ if(m>=reflectedBark)albedo=reflectedGrove(m,a,weights,st,q,2.5f,survey);
+ else if(m>=surveyPaint)albedo=surveyColor(a,weights,st,2.5f,survey);
+ else if(isBough(m,st))albedo=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(2.61f))),albedo);
  else if(mask(m))albedo*=unpremul(maps.sample(tile,st,m,level(2.61f)))*1.24f;
  else if(label(m))albedo*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(2.72f)));
  else if(m<16||m==36||m==37||m==38||m==44)albedo*=float3(maps.sample(tile,st,m,level(3.33f)).rgb)*1.238f;
@@ -121,7 +123,8 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  texture2d<half,access::read> lastLight [[texture(6)]],texture2d<half,access::read> lastShape [[texture(7)]],
  texture2d<half,access::write> incoming [[texture(8)]],texture2d<half,access::write> current [[texture(9)]],
  texture2d<half,access::read> flow [[texture(10)]],
- texture2d<half,access::read> oldShade [[texture(11)]],texture2d<half,access::write> shade [[texture(12)]],uint2 k [[thread_position_in_grid]]){
+ texture2d<half,access::read> oldShade [[texture(11)]],texture2d<half,access::write> shade [[texture(12)]],
+ CampusImages survey [[texture(surveySlot)]],uint2 k [[thread_position_in_grid]]){
  uint2 dims=uint2(incoming.get_width(),incoming.get_height());
  float2 center=(float2(k)+.5f)/float2(dims);
  uint2 xy=min(uint2(center*f.viewRect.xy),uint2(f.viewRect.xy)-1);
@@ -173,7 +176,7 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  bool reuse=alternate&&settled;
  float3 light=prev;
  if(!reuse){
-  float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B);
+  float3 answer=gatherSky(p,n,seed,f,bvh,tris,maps,signs,A,B,survey);
   light=(answer+prev*total)/(total+1.f);
  }
  // The lamp history can respond sooner than the sky when someone

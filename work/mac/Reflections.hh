@@ -26,7 +26,27 @@ static inline void bendCrown(float& x,float& z,float y,float4 wall){
  float bow=flex*flex/(flex+span);
  x-=bow*wall.x;z-=bow*wall.y;
 }
+// See plantPosition and plantNormal in Grove.metal. Preserve the native
+// texture layer and the specimen's autumn colour through the ray stream.
+// The inventory stores a monochrome vertex tint, leaving two free bytes.
+static Vertex surveyVertex(Vertex v,const Instance& obj){
+ const auto root=obj.center,form=obj.spin;
+ const float u=form.x,w=form.y;
+ float x=v.x,z=v.z;
+ v.x=root.x+x*u-z*w;v.z=root.z+x*w+z*u;v.y=root.y+v.y*root.w;
+ float3 n={v.nx*u-v.nz*w,v.ny*(u*u+w*w)/root.w,v.nx*w+v.nz*u};
+ n=normalize(n+float3{0,1.e-6f,0})*126.f;
+ v.nx=lrintf(n.x);v.ny=lrintf(n.y);v.nz=lrintf(n.z);
+ uint8_t code=uint8_t(v.mat);
+ v.red=lrintf(std::min(255.f,v.red*form.z));
+ v.green=lrintf(obj.pigment.x*255.f);
+ v.blue=(code>>4)|(obj.pigment.y>0.f?shrubFlag:0);
+ v.mat=(code&8?reflectedLeaf:reflectedBark)+(code&7);
+ v.v=1.f-v.v; // compensate for imageUV on the street material path
+ return v;
+}
 static Vertex transformVertex(Vertex v,const Instance& obj){
+ if(obj.spin.w==float(reflectedPlant))return surveyVertex(v,obj);
  if(obj.spin.w==2.f&&obj.flex.y==0.f){
   float roll=obj.flex.w,pitch=obj.last.x;
   float y=v.y+v.z*roll;
@@ -93,6 +113,7 @@ struct ReflectionSet {
  using Key=std::weak_ptr<Mesh>;
  std::map<Key,Run,std::owner_less<Key>> runs;
  unsigned reused=0;
+ bool onCampus=false;
  float3 center={0,0,0};
  double buildMs=0;
 };
@@ -169,6 +190,8 @@ struct Reflections {
    auto m=ob.mesh;
    if(!m||m->count<3)continue;
    auto begin=uint32_t(surface.size()/3);
+   if(ob.finishes)rt->onCampus=true;
+   const float reach=ob.finishes||ob.instance.spin.w==float(reflectedPlant)?float(surveyReach):128.f;
    auto p=m->verts();auto ix=m->index();
    if(ob.instance.spin.w>.5f){
     transformed.resize(m->num);
@@ -181,15 +204,32 @@ struct Reflections {
     if(ob.instance.spin.w==2.f&&a.u< -10.f)continue; // parked, no driver
     // Normals use signed bytes. Material is an unsigned byte. Skip
     // leaf cards here, but retain fired clay (127) and glaze (128).
-    int mat=ob.finishes?ob.finishes[(a.mat+64)*256+a.ao].finish:static_cast<uint8_t>(a.mat);
+    const auto* look=ob.finishes?ob.finishes+(a.mat+64)*256+a.ao:nullptr;
+    int mat=look?look->finish:static_cast<uint8_t>(a.mat);
     if((mat>=99&&mat<=126)||mat==35||mat==74||(mat>=69&&mat<=72)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
-    if(std::abs(a.x-center.x)>128&&std::abs(b.x-center.x)>128&&std::abs(c.x-center.x)>128)continue;
-    if(std::abs(a.z-center.z)>128&&std::abs(b.z-center.z)>128&&std::abs(c.z-center.z)>128)continue;
+    if(std::abs(a.x-center.x)>reach&&std::abs(b.x-center.x)>reach&&std::abs(c.x-center.x)>reach)continue;
+    if(std::abs(a.z-center.z)>reach&&std::abs(b.z-center.z)>reach&&std::abs(c.z-center.z)>reach)continue;
     float3 u=b.pos()-a.pos(),v=c.pos()-a.pos();
     auto cp=cross(u,v);
     if(dot(cp,cp)<.00000027f)continue;
-    auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==81||mat==45||mat==47)?leaf:surface;
+    if(look&&look->d>=0&&look->d<8192){
+     // Three spare alpha bytes hold the 11-bit layer, five bits of
+     // cutout threshold and the original material. The material code
+     // selects one of four texture banks. See surveyTexel.
+     auto& run=look->opacity>0?leaf:surface;
+     auto paint=[&](Vertex v,int meta){
+      v.mat=surveyPaint+(look->d>>11);v.ao=meta;
+      v.v=1.f-v.v;
+      run.push_back(v);
+     };
+     paint(a,look->d&255);
+     paint(b,((look->d>>8)&7)|(lrintf(sat(look->opacity)*31.f)<<3));
+     paint(c,mat);
+     continue;
+    }
+    bool maskedPlant=mat>=reflectedLeaf||(mat>=reflectedBark&&(a.blue&shrubFlag));
+    auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==81||mat==45||mat==47||maskedPlant)?leaf:surface;
     if(ob.finishes){
      // Ray hits use ordinary scene material codes. Repeated UVs on
      // survey materials follow their physical plane like campusFinish.
