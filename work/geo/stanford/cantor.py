@@ -23,11 +23,7 @@ def local(pts):
     return np.einsum('...i,ji->...j',pts-origin,axis)
 
 
-def plaza():
-    # The detailed survey ends under the sculpture. The 2025 ortho
-    # continues this pavement all the way to the curb on Lomita Drive.
-    p=Pieces(origin,axis)
-    rng=np.random.default_rng(7415)
+def cast_panel(rng):
     w,h=768,512
     base=rng.normal(0,8.,(h,w)).astype('f')
     for n,v in [(12,3.2),(32,2.3),(96,2.8)]:
@@ -44,7 +40,15 @@ def plaza():
         a[-2:]-=46
         a[4]+=15
         a[-5]+=12
-    surf=Image.fromarray((base[:,:,None]+[205,198,186]).clip(0,255).astype('u1'))
+    return Image.fromarray((base[:,:,None]+[205,198,186]).clip(0,255).astype('u1'))
+
+
+def plaza():
+    # The detailed survey ends under the sculpture. The 2025 ortho
+    # continues this pavement all the way to the curb on Lomita Drive.
+    p=Pieces(origin,axis)
+    rng=np.random.default_rng(7415)
+    surf=cast_panel(rng)
     p.palette('paving',surf,'integral color concrete',.832)
     def at(u,v):
         # Low point just inside the walk. Overlap the bottom of the
@@ -103,12 +107,36 @@ def treads(pts,ix):
     return ix[keep]
 
 
-def planting(x,z,keep):
+def planting(x,z,keep,understory):
     u=(x-origin[0])*c+(z-origin[2])*s
     v=(z-origin[2])*c-(x-origin[0])*s
     # Exclude shrubs assigned to the footprint of the sculpture or
     # underneath the stone steps. Keep the beds on both sides.
     keep &= ~((np.abs(u)<8.44)&(v>-.3)&(v<14.))
+    # The two grass beds flank Museum Way, inside the outer walk.
+    # Center the western myrtle in the bed instead of the asphalt edge.
+    move=((u+3.516)**2+(v-40.503)**2<.003)
+    x[move]-=.975*c
+    z[move]-=.975*s
+    u[move]-=.975
+    # Leave breathing room for the walk and both lamp plinths.
+    inset=np.abs(u-.13)
+    strip=(v>32.0)&(v<45.94)&(inset<8.)
+    keep &= ~(strip&((inset<4.03)|(inset>5.16)|(v<34.21)))
+    for q,r in [(-4.298,34.33),(4.69,34.655)]:
+        keep &= (u-q)**2+(v-r)**2>.212
+    # The survey has grass in the two walks between the rows of
+    # parked cars and myrtles. Keep it on the street side of the walk.
+    bed=(v>40.7)&(v<147.)&(np.abs(u)<7.3)
+    outside=np.where(u<0,4.43+.00246*(v-53.5),5.204-.00055*(v-53.5))
+    keep &= ~(bed&understory&(np.abs(u)>outside))
+    keep &= ~(understory&(v>147.)&(v<162.2)&(np.abs(u)<7.31))
+    # Three stems close to a curb or walk. Preserve the surveyed crowns
+    # with at most half a metre of translation toward the planting bed.
+    for q,r,dx in [(5.479,61.585,-.478),(-3.301,116.414,-.42),(4.300,153.024,.475)]:
+        move=(u-q)**2+(v-r)**2<.009
+        x[move]+=dx*c
+        z[move]+=dx*s
 
 
 def letters(p):

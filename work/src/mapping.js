@@ -38,7 +38,7 @@ export const streetNames=[
   ['Escondido Mall',-1832,941,1.16,1.1],['Campus Drive',-1150,378,1.105,1.02],
   ['Arboretum Road',-834,48,1.37,.56],['Galvez Street',-1030,863,1.156,.73],
   ['Palm Drive',-1170,346,-.404,.355],['Serra Mall',-1795,784,1.164,.84],
-  ['Lomita Drive',-1409,285,-.407,1.1],['Museum Way',-1382,424,1.16,1.42],
+  ['Lomita Drive',-1409,285,-.407,1.1],['Museum Way',-1405,361,1.16,1.42],
   ['El Camino Real',-504,823,-1.421,.72],['Quarry Road',-639,-263,.043,.68]
  ]:[['STANFORD',-516,343,0,.34,1]]),['HERITAGE PARK',262,489,0,.97,1]
 ]

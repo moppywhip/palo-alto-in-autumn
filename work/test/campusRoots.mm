@@ -87,6 +87,24 @@ struct Visits {
    float h=w.grade(q.x,q.y);
    check(w.solid(q.x,q.y,h,.286f),"Missing museum fixture",q,h);
   }
+  // Both continuous Museum Way sidewalks, including the eight ramp
+  // lips, and both travel lanes from the Palm path through Lomita.
+  both({{-5.68,163.7},{-5.31,160.2},{-6.05,153},{-5.61,144.8},
+        {-5.76,134},{-5.54,53.38},{-5.55,45.88},{-6.32,41.5},
+        {-6.36,34.4},{-5.69,33.21},{-5.22,31.65},{-5.61,30.1},
+        {-6.95,28.87},{-8.97,28.22}},
+       cantor,facing,1.24,2.74,.067);
+  both({{5.67,163.56},{5.84,159.4},{6.09,153},{6.23,144.2},
+        {6.3,107},{6.26,52.6},{6.33,46.22},{6.46,40.24},
+        {6.59,34.17},{5.921,33},{5.48,31.688},{5.99,30.22},
+        {7.04,29.01},{8.96,28.27}},
+       cantor,facing,1.24,2.74,.067);
+  both({{2.21,168.1},{2.1,159.01},{2.46,112.1},{1.69,36.27},
+        {1.74,24.44},{4.43,22.17},{29.89,22.07}},
+       cantor,facing,1.24,2.74,.087);
+  both({{-35.64,24.24},{-6.41,24.23},{-2.64,25.5},{-1.7,27.96},
+        {-1.39,42},{-1,144.25},{-1.1,166.93}},
+       cantor,facing,1.24,2.74,.087);
   // Over the terraced lawn and the central aisle. The audience side
   // of each low retaining wall is a step. Check both stage stairways.
   const float2 frost={-1422.5845,771.0315};

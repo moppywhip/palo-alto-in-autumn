@@ -127,7 +127,14 @@ function campusArea(x,z){
  if(x< -1322&&x> -1465&&z>666&&z<807&&abs(.685*(x+1422.58)+.729*(z-771.03))<40)return 'Frost Amphitheater'
  if(x< -2118&&x> -2194&&z>417&&z<476)return 'Green Earth Sciences'
  if(x< -2413&&x> -2494&&z>878&&z<979)return 'Florence Moore Hall'
- if(x< -1375&&x> -1520&&z>195&&z<307)return 'Cantor Arts Center'
+ if(x> -1605&&x< -1300&&z>121&&z<435){
+  const u=.917716*(x+1443.273)-.39724*(z-273.151)
+  const v=.39724*(x+1443.273)+.917716*(z-273.151)
+  if(abs(u)<28&&v>26.6&&v<162)return 'Museum Way'
+  if(u>55&&u<106&&v> -87&&v<8)return 'Anderson Collection'
+  if(u> -111&&u< -28&&v> -124&&v< -69)return 'McMurtry Building'
+  if(abs(u)<56&&v> -76&&v<=26.6)return 'Cantor Arts Center'
+ }
  if(x< -1242&&x> -1349&&z>546&&z<693)return 'Bing Concert Hall'
  if(x< -2003&&x> -2120&&z>899&&z<1021)return 'Stanford Bookstore'
  if(x< -2100&&x> -2280&&z>730&&z<942)return 'Old Union & Tresidder'

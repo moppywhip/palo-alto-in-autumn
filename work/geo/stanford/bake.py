@@ -26,6 +26,7 @@ import bowl
 import courtyard
 import flomo
 import cantor
+import museum_way
 import frost
 import soundcheck
 import south
@@ -200,6 +201,7 @@ class District:
         self.large = []
         self.hmax = []
         self.oval = Oval()
+        self.museum = museum_way.MuseumWay()
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -369,6 +371,8 @@ class District:
                 boundary.galvez_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
+                if name=='ground/ground-bundle-png.glb':
+                    ix=self.museum.collect(ni,material.get('name',''),v,ix,source,material)
                 ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
                 if not len(ix):
                     continue
@@ -483,13 +487,15 @@ def main():
         scene.overlay(None,south.build(False),'buildings','portal')
     if scene.in_bounds(courtyard.origin[0],courtyard.origin[2]):
         scene.overlay(None,courtyard.lower_garden(),'ground','sunken garden')
-    for patch in [boundary.palo,scene.oval]:
+    if scene.museum.roads:
+        scene.overlay(None,museum_way.fixtures(),'buildings','Museum Way signs and lights')
+    for patch in [boundary.palo,scene.oval,scene.museum]:
         patch.draw()
-        scene.overlay(patch,patch.write(),'ground','pavement')
+        scene.overlay(getattr(patch,'source',patch),patch.write(),'ground','pavement')
     underlay.fit(scene)
     print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
     scene.write(args.dest/'campus.bin')
-    (args.dest/'oval.json').write_text(json.dumps(scene.oval.bays,separators=(',',':')))
+    (args.dest/'oval.json').write_text(json.dumps(scene.oval.bays+scene.museum.bays,separators=(',',':')))
     for name in ('ATTRIBUTION.txt', 'LICENCE.txt', 'NOTICE.txt', 'sources/sources.tsv'):
         (args.dest/('Stanford-'+Path(name).name)).write_bytes((cache/name).read_bytes())
 

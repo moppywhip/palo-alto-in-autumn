@@ -1,5 +1,5 @@
 #pragma once
-// Surveyed parking by the Oval. Use the same oriented vehicle, road
+// Parking at the Oval and Museum Way. Use the same oriented vehicle, road
 // contact points and bumper clearance for path building and live play.
 static void campusParking(NSString* folder,CampusWalk& surface,vector<Actor>* draw=nullptr){
  if(![[NSFileManager defaultManager] fileExistsAtPath:path(folder,@"oval.json")])return;
@@ -13,7 +13,7 @@ static void campusParking(NSString* folder,CampusWalk& surface,vector<Actor>* dr
  };
  for(NSArray* row in cars){
   int key=[row[3] intValue];
-  if(key<0||key>=12)fail(@"Invalid car in Oval parking");
+  if(key<0||key>=12)fail(@"Invalid car in campus parking");
   auto [l,w,h,axle]=spec[key];
   float2 p={[row[0] floatValue],[row[1] floatValue]};
   float a=[row[2] floatValue];

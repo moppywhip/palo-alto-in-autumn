@@ -139,7 +139,8 @@ def locations(keys,bounds):
     south.transplant(x,y,z,W)
     courtyard.plant(x,y,z,W)
     frost.landscape(x,y,z,keep)
-    cantor.planting(x,z,keep)
+    understory=np.isin(tags,[i for name,i in keys.items() if name.startswith(('bunchgrass_','shrub_'))])
+    cantor.planting(x,z,keep,understory)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')
