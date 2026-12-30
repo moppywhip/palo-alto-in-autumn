@@ -1,51 +1,14 @@
 #pragma once
 #include "Stanford.hh"
+#include "PlantData.hh"
 
 // Poses are immutable. Only the indices and the coverage of the visible
 // instances are written each frame. One bin holds a short length of hedge
 // or a stand of trees without an arbitrary limit on the number of plants.
 struct Grove {
- struct Plant {float4 root,form;};
+ using Plant=PlantData::Plant;
  struct Level {Buffer v,i;uint32_t count;vector<uint32_t> list;};
- struct PlantKind {Level pair[2];float height,radius,trunk=0;uint32_t family=0;};
- // The cutout images carry the autumn pigment code in the upper
- // nibble. For evergreens, identify litter by bark on the solid mesh.
- static uint32_t fallen(const Vertex* v,uint32_t n){
-  uint32_t bark=0;
-  for(uint32_t i=0;i<n;i++){
-   uint32_t m=uint8_t(v[i].mat);
-   if(m&8){if(m>>4)return m>>4;}
-   else if(m>>4)bark=m>>4;
-  }
-  return bark==2?8:bark==3?9:bark==4?10:0;
- }
- // Use a cross section of the solid trunk. The palm's spreading fronds
- // and a redwood's low branches do not set the footprint on the path.
- static float section(const Vertex* v,const uint16_t* ix,uint32_t count,float h){
-  float cut=std::min(1.f,h*.081f);
-  vector<float> widths;
-  for(uint32_t i=0;i<count;i+=3){
-   if(v[ix[i]].mat&8)continue;
-   for(unsigned t=0;t<3;t++){
-    float3 a=v[ix[i+t]].pos(),b=v[ix[i+(t+1)%3]].pos();
-    if((a.y>cut)==(b.y>cut))continue;
-    widths.push_back(length(a.xz+(b.xz-a.xz)*((cut-a.y)/(b.y-a.y))));
-   }
-  }
-  if(widths.empty())return 0;
-  auto mid=widths.begin()+widths.size()/2;
-  std::nth_element(widths.begin(),mid,widths.end());
-  return std::min(*mid,std::max(.26f,.041f*h));
- }
- static void trunk(CampusWalk& path,const Plant& item,const PlantKind& kind){
-  float height=kind.height*item.root.w;
-  if(height<.92f)return;
-  float w=length(item.form.xy);
-  float radius=w*kind.trunk;
-  if(height<3.f&&kind.trunk>0.f)radius=std::max(radius,std::min(.437f,kind.radius*w*.49f));
-  if(radius>.029f)path.addTree(item.root.xyz,std::min(6.f,height*.74f),radius,
-                              w*kind.radius,height>3.28f?kind.family:0);
- }
+ struct PlantKind:PlantData::Shape {Level pair[2];};
  struct Stand {float3 center;float radius;size_t begin,end;};
  vector<PlantKind> kinds;
  vector<Stand> stands;
@@ -60,18 +23,14 @@ struct Grove {
   if(![NSFileManager.defaultManager fileExistsAtPath:filename])return;
   @autoreleasepool{
    __attribute__((objc_precise_lifetime)) NSData* data=[NSData dataWithContentsOfFile:filename options:NSDataReadingMappedAlways error:nil];
-   auto ptr=(const unsigned char*)data.bytes;
-   if(!ptr)fail(@"Unable to read Stanford planting inventory");
-   Stanford::Reader src={ptr,ptr+data.length};
-   if(memcmp(src.take(8),"GROVE001",8))fail(@"Unexpected grove format");
-   const auto models=src.read<uint32_t>(),count=src.read<uint32_t>(),imageLength=src.read<uint32_t>();
-   if(!models||models>256||count>800000)fail(@"Corrupt grove index");
+   if(!data)fail(@"Unable to read Stanford planting inventory");
+   PlantData survey(data);
+   auto& src=survey.images;
+   auto count=survey.count;
    const int widths[]={256,512,1024,256,1024,512},heights[]={256,512,1024,1024,512,1024};
-   const auto end=src.begin;
-   auto sizes=src.read<array<uint32_t,6>>();
+   const auto& sizes=survey.layers;
    for(int t=0;t<6;t++){
     int w=widths[t],h=heights[t];
-    if(!sizes[t]||sizes[t]>256)fail(@"Corrupt foliage maps");
     auto descriptor=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatASTC_4x4_LDR width:w height:h mipmapped:true];
     descriptor.storageMode=Shared;descriptor.textureType=MTLTextureType2DArray;
     descriptor.arrayLength=sizes[t];descriptor.usage=MTLTextureUsageShaderRead;
@@ -86,31 +45,23 @@ struct Grove {
      }
     }
    }
-   if(size_t(src.begin-end)!=imageLength)fail(@"Bad foliage texture directory");
-   kinds.resize(models);
-   for(auto& kind:kinds){
-    kind.height=src.read<float>();kind.radius=src.read<float>();
-    for(auto& mesh:kind.pair){
-     auto n=src.read<uint32_t>();mesh.count=src.read<uint32_t>();
-     if(!n||n>65535||!mesh.count||mesh.count>360000||mesh.count%3)fail(@"Missing foliage geometry");
-     mesh.v=[dev newBufferWithBytes:src.take(n*sizeof(Vertex)) length:n*sizeof(Vertex) options:MTLResourceStorageModeShared];
-     mesh.i=[dev newBufferWithBytes:src.take(2*mesh.count) length:2*mesh.count options:MTLResourceStorageModeShared];
+   src.finish();
+   kinds.resize(survey.species.size());
+   for(size_t k=0;k<kinds.size();k++){
+    auto& kind=kinds[k];
+    static_cast<PlantData::Shape&>(kind)=survey.species[k].shape;
+    for(int j=0;j<2;j++){
+     auto& mesh=kind.pair[j];
+     const auto& model=survey.species[k].pair[j];
+     mesh.count=model.m;
+     mesh.v=[dev newBufferWithBytes:model.vertices length:model.n*sizeof(Vertex) options:MTLResourceStorageModeShared];
+     mesh.i=[dev newBufferWithBytes:model.indices length:2*model.m options:MTLResourceStorageModeShared];
      if(!mesh.v||!mesh.i)fail(@"Unable to allocate plants");
-     auto indices=(const uint16_t*)mesh.i.contents;
-     auto verts=(const Vertex*)mesh.v.contents;
-     for(uint32_t k=0;k<mesh.count;k++)if(indices[k]>=n)fail(@"Damaged grove triangle");
-     for(uint32_t k=0;k<n;k++){
-      int slot=verts[k].mat&7;
-      if(slot>=6||verts[k].ao>=sizes[slot])fail(@"Invalid grove texture index");
-     }
     }
-    const auto& near=kind.pair[0];
-    kind.family=fallen((const Vertex*)near.v.contents,uint32_t(near.v.length/sizeof(Vertex)));
-    kind.trunk=section((const Vertex*)near.v.contents,(const uint16_t*)near.i.contents,near.count,kind.height);
    }
    if(!count)return;
-   poses=[dev newBufferWithBytes:src.take(count*sizeof(Plant)) length:count*sizeof(Plant) options:MTLResourceStorageModeShared];
-   if(!poses||src.begin!=src.end)fail(@"Invalid plant inventory");
+   poses=[dev newBufferWithBytes:survey.poses length:count*sizeof(Plant) options:MTLResourceStorageModeShared];
+   if(!poses)fail(@"Invalid plant inventory");
    const auto at=(const Plant*)poses.contents;
    // Group consecutive roots on a 52 m grid. Fit each sphere to *all*
    // of the crowns so a tall tree never blinks out at a cell boundary.
@@ -121,9 +72,9 @@ struct Grove {
     float2 key=floor(at[i].root.xz/52.f);
     do{
      const auto& plant=at[i];
-     if(!std::isfinite(length_squared(plant.root)+length_squared(plant.form))||plant.form.w<0||plant.form.w>=models)fail(@"Invalid plant pose");
+     PlantData::validate(plant,kinds.size());
      auto& kind=kinds[int(plant.form.w)];
-     trunk(walk,plant,kind);
+     PlantData::trunk(walk,plant,kind);
      const float h=plant.root.w*kind.height*.5f;
      const float r=length(plant.form.xy)*kind.radius;
      const auto p=plant.root.xyz+float3{0,h,0};

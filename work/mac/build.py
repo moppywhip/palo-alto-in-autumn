@@ -208,7 +208,7 @@ def stage(steps, pack=None):
     # City checks this before accepting a precompiled geometry archive.
     key = READY / 'mesh-key'
     files = [READY / n for n in ('scene.js', 'signs.json', 'world.json', 'tabletops.json', 'paths.bin')]
-    files += [MAC / n for n in ('City.hh', 'MeshArchive.hh', 'district.mm')]
+    files += [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
 
     def mesh_key():
         state = hashlib.sha256()

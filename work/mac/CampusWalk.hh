@@ -1,4 +1,6 @@
 #pragma once
+#include "SceneTypes.hh"
+#include "Sweep.hh"
 // Walk on the exact triangles submitted for the courtyards, sidewalks and
 // stairs. A small local index follows the visitor, leaving distant geometry
 // on the rendering side. Coordinates are always in the street frame.
@@ -20,7 +22,9 @@ struct CampusWalk {
   float2 center={10000,10000};
  };
  Region feet,lens;
+ // Floor views borrow either the renderer’s tiles or the offline mapping.
  vector<Geom> tiles;
+ NSData* survey=nil;
  vector<Surface> surfaces;
  vector<MeshView> paths;
  vector<Run> runs;

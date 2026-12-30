@@ -1,4 +1,5 @@
 #pragma once
+#include "CampusWalk.hh"
 // Campus lawns follow the surveyed triangles. Coordinates within a
 // metre come from the world seed in Meadow.metal. Each soil sample
 // stores a height and a local tangent, so the foot of a blade stays

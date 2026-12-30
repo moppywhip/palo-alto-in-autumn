@@ -6,20 +6,15 @@ namespace {
 struct Stem{
  float low=0,thickness=0,height=0;
  bool woody=false;
- void read(Stanford::Reader& src){
-  height=src.read<float>();src.read<float>();
+ explicit Stem(const PlantData::Species& species){
+  height=species.shape.height;
+  thickness=species.shape.trunk;
   float trunk=1.e5f,leaf=1.e5f;
-  for(int level=0;level<2;level++){
-   auto n=src.read<uint32_t>(),m=src.read<uint32_t>();
-   auto v=(const Vertex*)src.take(n*sizeof(Vertex));
-   auto ix=(const uint16_t*)src.take(m*sizeof(uint16_t));
-   if(level==0){
-    thickness=Grove::section(v,ix,m,height);
-    for(uint32_t i=0;i<n;i++){
-     float& a=v[i].mat&8?leaf:trunk;
-     a=std::min(a,v[i].y);
-    }
-   }
+  auto& mesh=species.pair[0];
+  for(uint32_t i=0;i<mesh.n;i++){
+   auto& v=mesh.vertices[i];
+   float& a=v.mat&8?leaf:trunk;
+   a=std::min(a,v.y);
   }
   woody=trunk<1.e4f;
   low=woody?trunk:leaf;
@@ -56,16 +51,14 @@ int adjust(NSString* world,NSString* nursery,bool check){
  CampusWalk w;loadSurvey(data,w);
  NSMutableData* plants=[mapFile(nursery,@"grove.bin") mutableCopy];
  unsigned char* start=(unsigned char*)plants.mutableBytes;
- Stanford::Reader src={start,start+plants.length};
- if(memcmp(src.take(8),"GROVE001",8))fail(@"Missing vegetation inventory");
- auto kinds=src.read<uint32_t>(),count=src.read<uint32_t>();
- src.take(src.read<uint32_t>());
- vector<Stem> stems(kinds);
- for(auto& s:stems)s.read(src);
+ PlantData survey(plants);
+ const auto count=survey.count;
+ vector<Stem> stems;
+ for(auto& species:survey.species)stems.emplace_back(species);
  int trees=0,shrubs=0,unsupported=0;
  for(size_t j=0;j<count;j++){
-  size_t offset=src.begin-start;
-  auto plant=src.read<Grove::Plant>();
+  size_t offset=survey.poses-start+j*sizeof(PlantData::Plant);
+  auto plant=survey.plant(j);
   const Stem& s=stems.at(size_t(plant.form.w));
   float3 p=plant.root.xyz;
   float h=plant.root.w*s.height;
@@ -90,7 +83,6 @@ int adjust(NSString* world,NSString* nursery,bool check){
   plant.root.y=next;
   memcpy(start+offset,&plant,sizeof(plant));
  }
- if(src.begin!=src.end)fail(@"Bad vegetation inventory");
  printf("Plant bases checked %u, adjusted trees %d, smaller plants %d, uncovered stems %d\n",count,trees,shrubs,unsupported);
  if(check)return trees+shrubs>0?2:0;
  NSError* error=nil;

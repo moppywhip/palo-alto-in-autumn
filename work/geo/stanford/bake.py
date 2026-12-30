@@ -485,8 +485,10 @@ class District:
         totals = Counter()
         tmp = name.with_suffix('.partial')
         with tmp.open('wb') as f:
-            f.write(struct.pack('<8sII',b'OVAL0001',len(self.cells),pitch))
+            f.write(struct.pack('<8sII',b'OVAL0002',len(self.cells),pitch))
             self.library.emit(f)
+            # Variable-length images precede memory-mapped 32-bit tiles.
+            f.write(bytes(-f.tell() % 4))
             print('Texture and material data',round(f.tell()/1e6,1),'MB',list(map(len,self.library.planes)),
                   len(self.library.lines),'finishes')
             for key,pieces in sorted(self.cells.items()):

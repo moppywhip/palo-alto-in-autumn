@@ -1,4 +1,5 @@
 #pragma once
+#include "CampusWalk.hh"
 // Parking at the Oval and Museum Way. Use the same oriented vehicle, road
 // contact points and bumper clearance for path building and live play.
 static void campusParking(NSString* folder,CampusWalk& surface,vector<Actor>* draw=nullptr){

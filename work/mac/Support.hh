@@ -10,7 +10,6 @@
 #include <unordered_set>
 #include <limits>
 #include <string_view>
-static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
 using Texture=id<MTLTexture>;
 using GPU=id<MTLDevice>;
 using Cmd=id<MTLCommandBuffer>;
@@ -25,7 +24,6 @@ static constexpr auto Private=MTLStorageModePrivate;
 static constexpr MTLTextureUsage RW=MTLTextureUsageShaderRead|MTLTextureUsageShaderWrite;
 static constexpr MTLTextureUsage Target=MTLTextureUsageRenderTarget|MTLTextureUsageShaderRead;
 static constexpr auto Depth=MTLPixelFormatDepth32Float,HDR=MTLPixelFormatRGBA16Float,Color=MTLPixelFormatRGBA8Unorm,Screen=MTLPixelFormatBGRA8Unorm;
-static void fail(NSString* s){throw std::runtime_error(s.UTF8String);}
 static Texture texture(GPU dev,NSString* name,int w,int h,MTLPixelFormat f=HDR,MTLTextureUsage usage=RW,MTLStorageMode storage=Private){
  auto d=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:f width:w height:h mipmapped:false];
  d.storageMode=storage;d.usage=usage;

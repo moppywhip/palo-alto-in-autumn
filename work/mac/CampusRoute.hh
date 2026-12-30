@@ -1,4 +1,5 @@
 #pragma once
+#include "CampusWalk.hh"
 #include <queue>
 #include <unordered_set>
 

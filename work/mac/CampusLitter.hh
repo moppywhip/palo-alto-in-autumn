@@ -1,4 +1,5 @@
 #pragma once
+#include "Support.hh"
 #include "CampusField.hh"
 
 // Small patches stay in memory as the player walks through them. A
