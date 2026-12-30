@@ -33,6 +33,9 @@ def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)
  atlas=campus(ready,rebake)
+ # Bake the fine indoor routes even for a quick build. A moved chair
+ # changes its store's exits even when none of the signs changed.
+ run('node','mac/doors.mjs')
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
  if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(16)):
   light=Path('build/bounce')

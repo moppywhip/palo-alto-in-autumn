@@ -13,6 +13,7 @@ import {plan as center} from './stanfordMall/index.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {crossCampus} from './stanfordWalk.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
+import {gridKey,readExit} from './exitMap.js'
 import {deckExit} from './parkletPlan.js'
 import {galleryGrid,plazaHeight} from './ramonaSteps.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
@@ -93,8 +94,8 @@ class Queue{
  }
 }
 export class Paths{
- constructor(g){
-  this.g=g;this.q=new Queue()
+ constructor(g,doors=null){
+  this.g=g;this.q=new Queue();this.doors=doors
  }
  prepare(){
   if(this.map)return
@@ -358,6 +359,10 @@ export class Paths{
   const size=W*H
   const point=n=>[X+n%W*step,Z+floor(n/W)*step]
   this.exits??=[]
+  if(this.doors&&!this.exits[room]){
+   const key=gridKey(grid,step,this.g.layer)
+   this.exits[room]=readExit(this.doors[key],grid)
+  }
   if(!this.exits[room]){
    let link=this.exits[room]=new Int32Array(size),price=new Int32Array(size)
    let weight=new Uint8Array(size),heap=new Queue()
@@ -419,7 +424,7 @@ export class Paths{
    // Each end of the lift has its own occupancy. Keep a single line
    // and destination for the map and walk both legs without skipping
    // any of the path from the lobby to the street.
-   this.roof??=new Paths(this.g.terrace)
+   this.roof??=new Paths(this.g.terrace,this.doors)
    const top=this.roof.fromStore([position.x,position.z],0,terraceGrid)
    const ground=top&&this.build({x:liftX,z:liftZ},to,scenic)
    if(!ground)return null

@@ -192,6 +192,8 @@ struct City{
   if(!surveyed)world=readFile(base,@"world.json");
   logic=[JSContext new];game=make(logic);
   [game invokeMethod:@"tabletops" withArguments:@[readFile(base,@"tabletops.json")]];
+  if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"doors.json")])
+   [game invokeMethod:@"routesFromShops" withArguments:@[readFile(base,@"doors.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];

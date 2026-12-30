@@ -50,6 +50,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod,vehicle=false){return record(vehicle?carTrim(id,lod):world.life.model(id,lod))},
+  routesFromShops(data){walker.planner.doors=JSON.parse(data)},
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},
   actors(x,z,time){
    const crowd=world.life.crowd

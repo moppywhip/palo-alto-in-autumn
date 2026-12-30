@@ -15,7 +15,7 @@ function findFlight(hall,x,z,{layer,y}){
 }
 const top=f=>tread(f,f.run+(f.head??2.449))
 const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
-function exitPath(paths,hall,k,flight,start){
+export function landingPlanner(paths,hall,k,flight){
  const planners=paths.sales??=new Map()
  if(!planners.has(flight)){
   const floor=paths.g.above(k)
@@ -35,10 +35,9 @@ function exitPath(paths,hall,k,flight,start){
   const step=.2,[x,z]=top(flight)
   const i=ceil((x-hall.x)/step)+1,j=ceil((z-hall.z)/step)+1
   const width=i+ceil((hall.X-x)/step)+3,height=j+ceil((hall.Z-z)/step)+3
-  planners.set(flight,{plan:new paths.constructor(guard),grid:[x-i*step,z-j*step,width,height,j*width+i],step})
+  planners.set(flight,{plan:new paths.constructor(guard,paths.doors),grid:[x-i*step,z-j*step,width,height,j*width+i],step})
  }
- const {plan,grid,step}=planners.get(flight)
- return plan.fromStore(start,0,grid,step)
+ return planners.get(flight)
 }
 export function descend(paths,center,position){
  const {x,z,deck}=position,hall=center.halls.find(a=>(deck.layer?a.upper:a.room).contains(x,z))
@@ -57,7 +56,8 @@ export function descend(paths,center,position){
   options.sort((a,b)=>dist(start,top(a))-dist(start,top(b)))
   let found=false
   for(let stair of options){
-   const p=exitPath(paths,hall,k,stair,start)
+   const {plan,grid,step}=landingPlanner(paths,hall,k,stair)
+   const p=plan.fromStore(start,0,grid,step)
    if(!p)continue
    line.push(...p.slice(1))
    walkDown(line,stair)
