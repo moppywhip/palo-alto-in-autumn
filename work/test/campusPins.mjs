@@ -5,7 +5,14 @@ globalThis.stanfordDistrict=true
 globalThis.stanfordGrade=()=>{throw new Error('This test checks the map boundary only')}
 const {places,closest}=await import('../src/places.js')
 const {targets}=await import('../src/directory.js')
-const {atStanford}=await import('../src/grounding.js')
+const {atStanford,Grounds}=await import('../src/grounding.js')
+
+// The lawn with Jules Bastien-Lepage, The Three Shades at the entrance,
+// the cypress terrace and the sidewalk outside the garden.
+for(const [x,z,inside] of [[-1551.266,298.256,true],[-1506.864,310.637,true],
+                           [-1530.206,274.811,true],[-1503.119,321.21,false]]){
+ assert.equal(Grounds.prototype.here.call({}, {x,z})==='Rodin Sculpture Garden',inside)
+}
 
 const added=[['frost','F',.07],['earth-garden','G',13.39],['flomo','M',23.03],['rodin','R',4.26]]
 const raw=readFileSync('mac/Game.hh','utf8').split('campusKeys[]=')[1].split(';')[0]

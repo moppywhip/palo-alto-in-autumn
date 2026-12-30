@@ -113,6 +113,29 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=1.f+close*(.21f*pebble-.143f*joint);
    rough+=close*.29f*pebble;
   }
+ }else if(look.record.w==-15){
+  // Dark powder coat over expanded metal. Integrate the small openings
+  // as they pass below pixel size so the table does not sparkle.
+  float2 st=float2(dot(p.xz,float2(.918f,-.397f)),dot(p.xz,float2(.397f,.918f)))*78.f;
+  float mesh=length(fract(float2(st.x+st.y,st.x-st.y))-.5f);
+  float pixel=max(length(dfdx(st)),length(dfdy(st)));
+  float hole=1.f-smoothstep(.061f,.356f+min(pixel,.089f),mesh);
+  float pattern=mix(.174f,hole,1.f-smoothstep(.113f,.52f,pixel));
+  base*=1.f-.726f*pattern*smoothstep(.4f,.91f,abs(n.y));
+  rough=.568f;
+ }else if(look.record.w==-14){
+  // Each limestone pedestal has a single dressed face between the
+  // courses. Run a fine mineral grain through it without block joints.
+  float2 st=float2(p.z-.512f*p.x,p.y+.047f*p.x+.113f*p.z);
+  float d=max(length(dfdx(st)),length(dfdy(st)));
+  float visible=1.f-smoothstep(.0014f,.009f,d);
+  float pore=visible*(noise(st*136.f)-.5f);
+  float wash=noise(st*float2(3.751f,.941f)+.061f*noise(st*16.f));
+  float lines=noise(st*float2(4.128f,26.f)+.154f*wash);
+  float vein=smoothstep(.768f,.931f,.78f*wash+.22f*lines);
+  base*=.852f+.153f*wash+.048f*lines+.171f*pore;
+  base*=1.f-vein*float3(.097f,.124f,.162f);
+  rough=clamp(.814f+.189f*pore,.68f,.96f);
  }else if(m==1||m==3||m==4||m==14||m==44||m==5||m==8||m==12||m==2){
   float2 st=abs(n.y)>.7f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
   float r=m==3||m==2?5.49f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;

@@ -82,6 +82,62 @@ https://www.openstreetmap.org/copyright
     [right](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_right_side.JPG),
     [back](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_back_side.JPG)
     views for the outlines and modeled surface.
+  * *Fallen Caryatid Carrying Her Stone* (`Stone.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Stone%3B_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Stone%3B_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Stone%3B_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Stone%3B_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Fallen Caryatid Carrying an Urn* (`Urn.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Urn%3B_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Urn%3B_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Urn%3B_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Fallen_Caryatid_with_Urn%3B_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Orpheus* (`Orpheus.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Orpheus_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Orpheus_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Orpheus_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Orpheus_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Monument to Claude Lorrain* (`Claude.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Claude_Lorrain_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Claude_Lorrain_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Claude_Lorrain_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Claude_Lorrain_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Jules Bastien-Lepage* (`Jules.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Jules_Bastien-Lepage_sculpture_by_Rodin%3B_front_side.JPG),
+    [front and left](https://commons.wikimedia.org/wiki/File:Jules_Bastien-Lepage_sculpture_by_Rodin%3B_front_and_left_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Jules_Bastien-Lepage_sculpture_by_Rodin%3B_left_side.JPG)
+    views for the outlines and modeled surface.
+  * *Monumental Head of Jean d'Aire* (`JeanHead.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Head_of_Jean_D'Aire%2C_Burgher_of_Calais%3B_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Head_of_Jean_D'Aire%2C_Burgher_of_Calais%3B_sculpture_by_Rodin%3B_left_side.JPG)
+    views for the outlines and modeled surface.
+  * *Monumental Head of Pierre de Wissant* (`PierreHead.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Head_of_Pierre_De_Wissant%2C_Burgher_of_Calais%3B_sculpture_by_Rodin%3B_front_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Head_of_Pierre_de_Wissant%2C_Burgher_of_Calais%3B_sculpture_by_Rodin%3B_right_side.JPG)
+    views for the outlines and modeled surface.
+  * *Study for Jean d’Aire* (`Jean.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Jean_D'Aire%2C_Burgher_of_Calais%3B_nude_study_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Jean_D'Aire%2C_Burgher_of_Calais%3B_nude_study_sculpture_by_Rodin%3B_left_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Jean_D'Aire%2C_Burgher_of_Calais%3B_nude_study_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Spirit of Eternal Repose* (`Spirit.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Spirit_of_Eternal_Repose_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Spirit_of_Eternal_Repose_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Spirit_of_Eternal_Repose_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Spirit_of_Eternal_Repose_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+* Two additional Rodin models use Stanford photographs by David Monniaux.
+  [*The Walking Man*](https://commons.wikimedia.org/wiki/File:Rodin_p1070095.jpg)
+  (`Walking.glb`) and
+  [*Monumental Male Torso*](https://commons.wikimedia.org/wiki/File:Rodin_torso_p1070096.jpg)
+  (`Torso.glb`) have separately sculpted forms, reconstructed sides
+  and a new bronze finish. The photographs and the two models, including
+  their copies in the game, are licensed under
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 * *Adam* by Auguste Rodin (`Adam.glb`) is adapted from
   [ArtNerd3D's scan of the Paris bronze](https://commons.wikimedia.org/wiki/File:Adam_(Auguste_Rodin).stl),
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

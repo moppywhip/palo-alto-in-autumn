@@ -5,6 +5,7 @@ Positive x follows the front of the wall toward Eve. Positive z faces
 the gravel court. Dimensions and relative grades use USGS 3DEP returns.
 """
 from functools import lru_cache
+import json
 from math import sin,cos,tau
 import numpy as np
 import shapely as sh
@@ -239,7 +240,18 @@ garden_casts=(
     ('Muse','Meditation without Arms',-66.09,9.52,0,.372,.926,.938),
     ('Martyr','The Martyr',-73.36,-1.53,-1,.387,2.063,1.305),
     ('Prayer','The Prayer',-61.47,-25.62,0,.838,.944,.935),
-    ('Cybele','Seated Woman (Cybele)',-66.52,-32.88,2,1.129,1.22,1.239),
+    ('Cybele','Seated Woman (Cybele)',-66.52,-32.88,-1,1.129,1.22,1.239),
+    ('Stone','Fallen Caryatid Carrying Her Stone',-85.66,-2.52,1,.474,1.202,1.181),
+    ('Urn','Fallen Caryatid Carrying an Urn',-79.33,1.79,-1,.513,1.174,1.142),
+    ('Orpheus','Orpheus',-88.28,-9.1,0,.48,1.18,1.489),
+    ('Spirit','Spirit of Eternal Repose',-83.31,-16.72,-1,3.353,.849,.849),
+    ('Claude','Monument to Claude Lorrain',-97.86,-7.18,2,2.388,1.425,1.47),
+    ('Jules','Jules Bastien-Lepage',-109.08,-19.86,2,1.147,1.255,1.274),
+    ('Walking','The Walking Man',-73.23,-29.88,-.69,.422,1.038,1.827),
+    ('Torso','Monumental Male Torso',-79.86,-32.92,-1,1.209,1.209,.984),
+    ('Jean','Study for Jean d’Aire',-81.79,-25.41,1,.51,.909,.915),
+    ('PierreHead','Monumental Head of Pierre de Wissant',-92.09,-32.45,0,1.577,.794,.802),
+    ('JeanHead',"Monumental Head of Jean d'Aire",-92.25,-27.55,0,1.538,.756,.757),
 )
 
 
@@ -247,9 +259,17 @@ def pose(yaw):
     return np.array([[cos(yaw),0,sin(yaw)],[0,1,0],[-sin(yaw),0,cos(yaw)]])
 
 
+def ramp_level(u,v):
+    return (2.939+.246*np.clip((u+96.)/9.24,0.,1.)-
+            .071*np.clip((-u-105.35)/3.64,0.,1.))
+
+
 def outdoors():
     for file,title,u,v,turn,height,w,d in garden_casts:
-        level=3.185 if v< -21. else floor_level(u,v)
+        if v< -21.:
+            level=3.185 if u> -86.76 else ramp_level(u,v)
+        else:
+            level=2.803 if file=='Jules' else floor_level(u,v)
         base=np.array([v+11.297,level-3.246,-u-57.576])
         yield file,title,base,turn*tau/4,height,w,d
 
@@ -257,10 +277,25 @@ def outdoors():
 def display_bases():
     for file,title,base,angle,h,w,d in outdoors():
         p=Pieces(origin+base@basis,pose(angle)@basis)
-        if file=='Cybele':
+        if file=='Spirit':
+            # Tapered limestone shaft and flared capital below a square
+            # bronze tablet. The label is low enough to read from the path.
+            p.pole((0.,0.),-.19,h-.42,.287,limestone,36,.227,finish=stone)
+            p.pole((0.,0.),h-.24,.085,.228,limestone,36,.31,finish=stone)
+            p.pole((0.,0.),h-.158,.064,.313,limestone,36,.375,finish=stone)
+            p.box((0.,0.),w,d,h-.1,.102,(68,65,55),finish=bronze)
+            p.box((0.,.276),.207,.023,.578,.113,(60,58,51),finish=bronze)
+            plaque(p,title,0.,.591,.292,.192,.09)
+            yield from p.finish()
+            continue
+        if file in ('Cybele','Jules','JeanHead','PierreHead','Torso','Claude'):
             # Two courses, set back slightly from the broader foot.
-            p.box((0,0),w+.122,d+.122,-.165,.512,limestone,finish=stone)
-            p.box((0,0),w+.029,d+.029,.34,.02,(146,138,120),finish=stone)
+            step={'Claude':.612,'Torso':.414,'JeanHead':.445,'PierreHead':.434}.get(file,.347)
+            p.box((0,0),w+.122,d+.122,-.165,step+.165,limestone,finish=stone)
+            p.box((0,0),w+.029,d+.029,step-.007,.02,(146,138,120),finish=stone)
+            if file=='Claude':
+                p.box((0,0),w+.048,d+.048,h-.476,.029,(159,149,133),finish=stone)
+                p.box((0,0),w+.055,d+.055,h-.448,.01,limestone,finish=stone)
         plinth(p,title,(0,h,0),w,d)
         if file=='Martyr':
             # The figure is supported on a thin rectangular block
@@ -302,6 +337,75 @@ def seat(p,x,z):
         p.pole((x,z),y,h,r1,limestone,44,end_radius=r2,finish=stone)
 
 
+def bench(p):
+    # Slats under a curved top rail. Keep the gaps open so sunlight
+    # falls through the seat and across the gravel underneath.
+    teak='garden teak'
+    foot=(107,66,42)
+    def timber(x,z,w,d,y,h,color=foot):
+        p.box((x,z),w,d,y,h,color,finish=teak)
+    for left in (-.928,.928):
+        timber(left,.215,.072,.073,-.084,.696)
+        timber(left,-.219,.08,.079,-.084,.796)
+        timber(left,-.269,.073,.068,.681,.118)
+        timber(left,.016,.074,.606,.612,.054,(144,91,55))
+        timber(left,-.002,.068,.549,.333,.069)
+        for z in (-.217,.217):
+            p.tube((left,.367,z), (left+np.sign(left)*.044,.367,z),.008,(97,85,60))
+    for z in (-.217,.217):
+        timber(0,z,1.834,.047,.356,.072)
+    timber(0.,-.244,1.78,.053,.477,.067)
+    for i in range(8):
+        timber(0.,-.212+i*.061,1.779,.055,.427,.037,
+               ((169,111,71),(145,89,55),(158,99,56))[i%3])
+    for x in np.linspace(-.816,.816,19):
+        top=.928-.134*x*x
+        p.tube((x,.526,-.243),(x,top,-.302),.024,(133,82,51),8,finish=teak)
+    for x in np.linspace(-.962,.962,27)[:-1]:
+        z=x+1.924/26
+        p.tube((x,.941-.134*x*x,-.302),(z,.941-.134*z*z,-.302),
+               .037,(143,88,54),12,caps=False,finish=teak)
+    p.box((0.,-.199),.187,.014,.728,.043,(67,60,44),finish=bronze)
+
+
+def picnic(p):
+    # The seats share the bent tube undercarriage with the tabletop.
+    coat=(52,51,45)
+    for s in (-1.,1.):
+        for a in (-.746,.746):
+            points=[(.699,.408),(.699,.189)]
+            for i in range(10):
+                q=i*tau/36
+                points.append((.58+.119*cos(q),.149-.119*sin(q)))
+            points.append((.311,.03))
+            for i in range(10):
+                q=i*tau/36
+                points.append((.269-.119*sin(q),.149-.119*cos(q)))
+            points.append((.15,.7))
+            for (z,y),(v,h) in zip(points,points[1:]):
+                p.tube((a,y,s*z),(a,h,s*v),.027,coat,9,caps=False)
+            p.box((a,s*.739),.042,.252,.399,.028,coat)
+        p.box((0,s*.738),2.095,.309,.42,.041,(83,70,60),finish='perforated table')
+        p.box((0,s*.738),1.692,.078,.386,.036,coat)
+        p.box((0,s*.183),1.757,.047,.681,.03,coat)
+    p.box((0.,0.),2.154,.818,.708,.048,(89,76,64),finish='perforated table')
+
+
+def furniture():
+    for kind,u,v,level,bearing in json.loads((work/'geo/stanford/rodin-seats.json').read_text()):
+        axis=np.array([[sin(bearing),0,-cos(bearing)],[0.,1.,0.],[cos(bearing),0,sin(bearing)]])
+        p=Pieces(cantor.origin+np.array([u,level,v])@cantor.axis,axis@cantor.axis)
+        if kind=='round':
+            seat(p,0.,0.)
+        elif kind=='teak':
+            bench(p)
+        elif kind=='table':
+            picnic(p)
+        else:
+            raise ValueError(kind)
+        yield from p.finish()
+
+
 def rail(p,a):
     def point(distance,y):
         x,z=center+[sin(a)*distance,cos(a)*distance]
@@ -324,8 +428,7 @@ def sculpture_court():
     backing(p)
     for item in twins:
         plinth(p,*item)
-    for x,z in [(-3.16,6.023),(.192,8.084),(3.491,5.925)]:
-        seat(p,x,z)
+    yield from furniture()
     for a in [.849,1.156]:
         rail(p,a)
     yield from p.finish()
@@ -365,14 +468,15 @@ def upper():
     circle=sh.Point(-97.217,-30.315)
     pool=circle.buffer(5.326,quad_segs=28)
     outside=circle.buffer(8.133,quad_segs=28)
-    section=sh.box(-106.58,-33.84,-86.1,-26.776)
-    section=section.union(outside)
-    ramp=lambda u,v:np.minimum(y-.013,2.939+.024*np.maximum(0.,u+96.))
+    # Follow the existing narrow path from Roth. The round rim eases
+    # into the cypress walk on the side closest to the museum.
+    link=sh.box(-108.99,-32.569,-102.8,-30.865)
+    section=sh.box(-96.,-33.84,-86.76,-26.776).union(outside).union(link)
     flat=section.difference(pool)
-    for a,b in zip([-108.,-96.],[-96.,-86.1]):
+    for a,b in zip([-109.,-105.35,-96.],[-105.35,-96.,-86.76]):
         for piece,name,rgb in [(flat,walk,path),(pool,'rodin gravel',0xffffff)]:
-            bed.surface(piece.intersection(sh.box(a,-39.,b,-21.)),ramp,name,rgb)
-    bed.rise(np.asarray(section.exterior.coords),2.32,ramp,'rodin band',0x898579)
+            bed.surface(piece.intersection(sh.box(a,-39.,b,-21.)),ramp_level,name,rgb)
+    bed.rise(np.asarray(section.exterior.coords),2.32,ramp_level,'rodin band',0x898579)
     yield from paving(bed)
 
 

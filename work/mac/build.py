@@ -15,7 +15,7 @@ def campus(ready,rebake):
  source=Path('geo/stanford')
  outputs=[ready/n for n in ('campus.bin','grove.bin','oval.json','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
  inputs=[Path('mac/rooted.mm'),Path('mac/CampusWalk.hh'),Path('mac/CampusReader.hh'),Path('mac/Grove.hh'),
-         *source.glob('*.py'),*source.glob('*.cjs'),Path('src/campusBoundary.js'),*Path('assets/stanford').glob('*.jpg'),
+         *source.glob('*.py'),*source.glob('*.cjs'),source/'rodin-seats.json',Path('src/campusBoundary.js'),*Path('assets/stanford').glob('*.jpg'),
          *Path('assets/stanford').glob('*.glb')]
  def stale(products,files):
   return not all(q.is_file() for q in products) or min(q.stat().st_mtime_ns for q in products)<max(q.stat().st_mtime_ns for q in files)

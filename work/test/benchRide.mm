@@ -33,7 +33,15 @@ int main(){@autoreleasepool{
  // Lytton, the Varsity cloister, the depot wall, El Palo Alto and Paly.
  struct Spot {double x,y,z;};
  for(auto s:vector<Spot>{{16.505,7.314,4.712},{432.67,21.198,3.142},
-     {-232.526,-67.999,3.142},{-174.894,-659.236,.111},{-466.662,954.43,8.041}}){
+     {-232.526,-67.999,3.142},{-174.894,-659.236,.111},{-466.662,954.43,8.041},
+     // Three stone seats at the Gates, two wood benches and both sides
+     // of the picnic table. Test the two outward approaches per bench.
+     {-1506.0584,285.2462,-1.4963},{-1506.7367,288.4861,4.2799},
+     {-1503.8676,290.1402,3.7719},{-1499.4335,304.2012,1.1397},
+     {-1499.8422,303.3127,1.1397},{-1510.5942,306.2626,4.1649},
+     {-1510.0851,307.0977,4.1649},{-1526.4392,304.2986,2.7331},
+     {-1525.1697,307.2317,-.4085},{-1523.8133,306.6446,-.4085},
+     {-1525.0829,303.7115,2.7331}}){
   c.view(s.x,s.y,s.z,-.08);
   ticks(3);draw();draw();
   assert(c.bench&&!c.seated&&!c.auditorium);

@@ -158,6 +158,10 @@ class Library:
             inlay=-3
         if name=='rodin tread':
             inlay=-3
+        if name=='perforated table':
+            inlay=-15
+        if name=='rodin limestone':
+            inlay=-14
         if name=='rodin bronze frame':
             inlay=-13
         if name=='rodin bronze relief':
