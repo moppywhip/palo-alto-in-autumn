@@ -50,7 +50,10 @@ function gateTrip(end,returning){
  let n=4
  if(x< -1450&&z>420&&z<800)n=inbound.length-1
  else if(x< -1210&&z>180&&z<1040)n=12
- else if(x< -803&&z>112&&z<1170)n=10
+ // Approaching the stadium, turn before crossing Arboretum. Going
+ // across first sends the guide back to the same corner a few metres
+ // later. This also keeps the forward view on the path through the turn.
+ else if(x< -803&&z>112&&z<1170)n=z>375?9:10
  else if(x< -570&&z>81)n=7
  const outline=inbound.slice(0,n+1)
  if(n===inbound.length-1&&x< -1760&&z>535&&z<735)

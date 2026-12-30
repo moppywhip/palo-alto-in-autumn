@@ -634,8 +634,10 @@ export class Trail{
   if(x< -74&&x> -303&&passageAt(x,z)){
    tilt=.052+(x<-200?.059:x>-150?-.086:0)
   }
-  if(this.goal.id==='paly'&&x<-437&&z>895&&z<970){
-   const f=smooth(895,939,z)
+  // Only turn toward the Tower Building on the final school block.
+  // The stadium and the Arboretum span the same range of northings.
+  if(this.goal.id==='paly'&&x>-549&&x<-437&&z>895&&z<970){
+   const f=smooth(895,939,z)*smooth(-549,-509,x)*smooth(970,957,z)*smooth(-437,-462,x)
    heading+=delta(atan2(954-z,-446-x)-a)*f*.937;tilt=.093+.174*f
   }
   if(this.goal.id==='stadium'&&z>1142&&z<1183&&x< -299&&x> -332){

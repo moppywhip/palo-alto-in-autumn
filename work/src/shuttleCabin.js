@@ -33,11 +33,11 @@ function cab(f,l,oval){
  f.box(-.023,1.344,4.404,.146,.052,.045,0x62ced9,M.GLOW)
  f.box(.219,.743,5.129,1.902,.532,.292,0x20272a,M.MATTE)
  f.box(.565,1.044,5.059,1.284,.152,.594,ink,M.MATTE)
- f.pipe([x,1.027,4.925],[x,1.389,4.726],.038,ink,M.METAL,.042,7)
+ f.pipe([x,1.027,4.925],[x,1.389,4.726],.038,ink,M.METAL,.042,7,false)
  f.box(.772,1.173,4.986,.553,.226,.085,shell,M.MATTE)
  if(l){
   f.ring(x,1.406,4.721,.231,.171,.034,rubber,M.MATTE,16,0,2*pi)
-  for(const s of [-1,1])f.pipe([x,1.391,4.726],[x+s*.212,1.414,4.719],.026,ink,M.MATTE,.026,5)
+  for(const s of [-1,1])f.pipe([x,1.391,4.726],[x+s*.212,1.414,4.719],.026,ink,M.MATTE,.026,5,false)
   f.box(.347,1.211,4.882,.235,.202,.087,0x232831,M.MATTE)
   f.pole(.095,3.797,.434,2.053,.024,silver,M.METAL,.022,6)
   f.pole(.095,4.579,.434,2.053,.019,silver,M.METAL,.019,6)
@@ -73,7 +73,7 @@ export function shuttleCabin(f,l,o){
   if(l)seat(f,s*.927,3.13,1.127,l)
   if(l>1){
    for(let z of [-1.713,-.996,.018,.891,1.802,2.491]){
-    for(let d of [-1,1])f.pipe([s*.445,2.318,z+d*.021],[s*.445,2.113,z+d*.071],.011,rubber,M.METAL,.012,6,false)
+    for(let d of [-1,1])f.pipe([s*.445,2.318,z+d*.021],[s*.445,2.113,z+d*.071],.011,rubber,M.METAL,.012,4,false)
     f.box(s*.445,2.11,z,.036,.042,.168,pin,M.METAL)
    }
   }

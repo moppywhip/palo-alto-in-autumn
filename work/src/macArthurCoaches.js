@@ -24,24 +24,35 @@ function wheel(f,z,l,s,steer,move){
  // and from the bright rolled lip of the aluminium hub.
  const q=f.sub(s*(BW-.195),z,-s*pi/2),n=l>1?28:l?16:9
  const b=f.b,first=b.vi
- q.pipe([0,R,-.176],[0,R,.114],R,tyre,M.MATTE,R,n)
- q.pipe([0,R,.108],[0,R,.152],R,tyre,M.MATTE,R-.039,n)
- q.pipe([0,R,.152],[0,R,.172],R-.036,0x2c3032,M.MATTE,R-.095,n)
- q.disk(0,R,.174,.302,.302,0x787e7e,M.METAL,n)
+ // Flat, untextured discs share their rim vertices. A convex fan from
+ // one rim point keeps the circular outline and the same face normal.
+ const disk=(x,y,z,w,h,c,m,N)=>{
+  const start=b.vi,normal=[-q.v,0,q.u]
+  b.space(N,3*(N-2))
+  for(let k=0;k<N;k++){
+   const angle=k*TAU/N,dx=w*cos(angle),dy=h*sin(angle)
+   b.vert(q.p(x+dx,y+dy,z),normal,c,m,w+dx,h+dy,1)
+   if(k>1)b.idx(start,start+k-1,start+k)
+  }
+ }
+ q.pipe([0,R,-.176],[0,R,.108],R,tyre,M.MATTE,R,n,'start')
+ q.pipe([0,R,.108],[0,R,.152],R,tyre,M.MATTE,R-.036,n,false)
+ q.pipe([0,R,.152],[0,R,.172],R-.036,0x2c3032,M.MATTE,R-.095,n,'end')
+ disk(0,R,.174,.302,.302,0x787e7e,M.METAL,n)
  if(l){
   q.ring(0,R,.176,.319,.319,.037,0x1a1d1e,M.MATTE,n,0,TAU)
   q.ring(0,R,.181,.256,.256,.044,0xd5d8d3,M.CHROME,n,0,TAU)
-  q.disk(0,R,.185,.249,.249,steer?0xbec0bb:0x878b88,M.METAL,n)
+  disk(0,R,.185,.249,.249,steer?0xbec0bb:0x878b88,M.METAL,n)
   for(let j=0;j<10;j++){
    const a=(j+.27)*TAU/10
-   q.disk(.197*cos(a),R+.197*sin(a),.188,.043,.043,0x292f32,M.MATTE,l>1?8:5)
-   if(l>1)q.disk(.114*cos(a),R+.114*sin(a),.191,.013,.013,0xd1d2cb,M.CHROME,6)
+   disk(.197*cos(a),R+.197*sin(a),.188,.043,.043,0x292f32,M.MATTE,l>1?8:5)
+   if(l>1)disk(.114*cos(a),R+.114*sin(a),.191,.013,.013,0xd1d2cb,M.CHROME,6)
   }
-  q.pipe([0,R,.186],[0,R,steer?.241:.208],.099,0xa5aaa9,M.METAL,.093,12)
-  q.disk(0,R,steer?.243:.21,.069,.069,0x777b7a,M.CHROME,10)
+  q.pipe([0,R,.185],[0,R,steer?.241:.208],.099,0xa5aaa9,M.METAL,.093,12,'end')
+  disk(0,R,steer?.243:.21,.069,.069,0x777b7a,M.CHROME,10)
   if(l>1){
    for(let a of [.39,.415])q.ring(0,R,.17,a,a,.008,0x1a1c1c,M.MATTE,n,0,TAU)
-   q.disk(0,R,steer?.244:.214,.029,.029,silver,M.METAL,9)
+   disk(0,R,steer?.244:.214,.029,.029,silver,M.METAL,9)
   }
  }
  if(move)for(let i=first;i<b.vi;i++){
@@ -87,10 +98,12 @@ function glassBay(f,x,X,o,i,l){
  if(X-x<.023)return
  const w=X-x,u=(x+X)*.5
  if(o.cabin&&w>.197){
+  // Rail ends terminate inside the posts. The back and front of each
+  // sash remain visible from the aisle and the street respectively.
   f.box(x+.021,1.823,.003,.046,1.453,.059,black,M.METAL)
   f.box(X-.021,1.823,.003,.046,1.453,.059,black,M.METAL)
-  f.box(u,1.16,.007,w,.118,.046,black,M.METAL)
-  f.box(u,2.508,.007,w,.063,.046,black,M.METAL)
+  f.box(u,1.16,.007,w-.074,.118,.046,black,M.METAL,51)
+  f.box(u,2.508,.007,w-.074,.063,.046,black,M.METAL,51)
   tintedPane(f,u,1.846,.033,w-.076,1.272)
  }else{
   f.front(u,1.828,.029,w,1.461,black,M.METAL)

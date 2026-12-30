@@ -115,9 +115,14 @@ export class Batch{
    }
   }
   if(caps){
-   let center=this.vert(a,mul(w,-1),c,m,0,0,shade)
-   this.vert(b,w,c,m,0,0)
-   for(let i=0;i<N;i++){let p=j+i*2;this.idx(center,p+2,p);this.idx(center+1,p+1,p+3)}
+   // A chain of tapered sections only needs discs at its outer ends.
+   const start=caps==='end'?-1:this.vert(a,mul(w,-1),c,m,0,0,shade)
+   const end=caps==='start'?-1:this.vert(b,w,c,m,0,0)
+   for(let i=0;i<N;i++){
+    const p=j+i*2
+    if(start>=0)this.idx(start,p+2,p)
+    if(end>=0)this.idx(end,p+1,p+3)
+   }
   }
  }
  ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1,u=1,v=0){

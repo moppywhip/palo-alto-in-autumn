@@ -60,7 +60,7 @@ export function cabinRails(f,l,s){
  if(l){
   q.box(0,2.36,-.016,half*2,.306,.072,0xe3dbca,M.MATTE)
   for(let y of [2.211,2.512]){
-   q.box(0,y,.023,half*2,.026,.023,grey,M.METAL)
+   q.box(0,y,.023,half*2,.026,.023,grey,M.METAL,61)
    q.front(0,y+.006,.036,half*2,.009,silver,M.METAL)
   }
   for(let j=0;j<4;j++){
@@ -75,8 +75,8 @@ export function cabinRails(f,l,s){
  // The stop cable runs just above the lower window rail. Keep the
  // break at each door and return the fittings to the jambs.
  for(const [a,b] of s<0?[[-4.226,-2.12],[-.811,3.664]]:[[-4.322,3.416]]){
-  f.pipe([s*1.174,1.388,a],[s*1.174,1.388,b],.006,0xe4bb62,M.MATTE,.006,5)
-  for(let z of [a,b])f.box(s*1.209,1.388,z,.087,.063,.04,ink,M.METAL)
+  f.pipe([s*1.174,1.388,a],[s*1.174,1.388,b],.006,0xe4bb62,M.MATTE,.006,5,false)
+  for(let z of [a,b])f.box(s*1.209,1.388,z,.087,.063,.04,ink,M.METAL,s>0?59:55)
  }
 }
 export function cabinInfo(f,l,o){
