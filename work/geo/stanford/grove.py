@@ -17,6 +17,7 @@ import south
 import courtyard
 import frost
 import cantor
+import rodin
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -144,7 +145,7 @@ def locations(keys,bounds):
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')
-    plant=plant[keep]
+    plant=rodin.planting(plant[keep],keys)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))

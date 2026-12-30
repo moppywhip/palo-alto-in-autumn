@@ -27,6 +27,7 @@ import courtyard
 import flomo
 import cantor
 import museum_way
+import rodin
 import frost
 import soundcheck
 import south
@@ -154,6 +155,14 @@ class Library:
             # Foot contacts can straddle two narrow treads of a stair
             # or the bevel on a fountain landing.
             inlay=-3
+        if name=='rodin tread':
+            inlay=-3
+        if name=='rodin bronze frame':
+            inlay=-13
+        if name=='rodin bronze relief':
+            # Index the high-resolution surface as compact vertical
+            # sections for collision and third-person camera sweeps.
+            inlay=-12
         if name=='mosaic transom':
             inlay=-10
         if name=='salviati smalti':
@@ -251,6 +260,8 @@ class District:
                 ix=flomo.portals(material.get('name'),coords,ix)
             if category=='ground':
                 frost.apron(coords)
+                if name=='ground/sol-land-oval-terrain-00.glb':
+                    rodin.subgrade(coords)
             if name=='ground/sol-land-memorial-court-terrain-00.glb':
                 memorial.undercourt(coords)
             if name=='buildings/r18564360-stanford-stadium.glb':
@@ -372,6 +383,7 @@ class District:
                 if not len(ix):
                     continue
                 if name=='ground/ground-bundle-png.glb':
+                    ix=rodin.ground(ni,material.get('name',''),v,ix)
                     ix=self.museum.collect(ni,material.get('name',''),v,ix,source,material)
                 ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
                 if not len(ix):
@@ -487,6 +499,18 @@ def main():
         scene.overlay(None,south.build(False),'buildings','portal')
     if scene.in_bounds(courtyard.origin[0],courtyard.origin[2]):
         scene.overlay(None,courtyard.lower_garden(),'ground','sunken garden')
+    if scene.in_bounds(rodin.origin[0],rodin.origin[2]):
+        gate=rodin.asset('Gates.glb')
+        scene.overlay(gate,rodin.artifact(gate),'buildings','Gates of Hell')
+        for title,base,_,_ in rodin.twins:
+            casting=rodin.asset(title+'.glb')
+            scene.overlay(casting,rodin.artifact(casting,base),'buildings',title)
+        scene.overlay(None,rodin.garden(),'ground','Rodin gravel')
+        scene.overlay(None,rodin.upper(),'ground','Sculpture terrace')
+        scene.overlay(None,rodin.octagon(),'ground','Side steps')
+        scene.overlay(None,rodin.side_entry(),'buildings','Octagonal gallery')
+        scene.overlay(None,rodin.steps(),'ground','Rodin terrace')
+        scene.overlay(None,rodin.sculpture_court(),'buildings','Rodin court')
     if scene.museum.roads:
         scene.overlay(None,museum_way.fixtures(),'buildings','Museum Way signs and lights')
     for patch in [boundary.palo,scene.oval,scene.museum]:

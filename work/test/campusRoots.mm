@@ -105,6 +105,39 @@ struct Visits {
   both({{-35.64,24.24},{-6.41,24.23},{-2.64,25.5},{-1.7,27.96},
         {-1.39,42},{-1,144.25},{-1.1,166.93}},
        cantor,facing,1.24,2.74,.087);
+  // Follow the gravel path to the four concentric steps, pass between
+  // the round seats and cross the short bridge between the cypresses.
+  both({{-82.41,-12.84},{-64,-12.84},{-61.635,-13.18},{-61.49,-27.92}},
+       cantor,facing,2.52,3.27,.17);
+  both({{-62.13,-9.527},{-60.226,-9.527},{-59.482,-10.33},
+        {-59.514,-12.527},{-60.37,-12.733},{-61.28,-12.563}},
+       cantor,facing,3.238,3.255,.02);
+  both({{-61.49,-27.92},{-62.93,-31.89},{-51.2,-31.89}},
+       cantor,facing,3.165,4.72,.18);
+  both({{-107.5,-30.79},{-99,-30.79},{-91,-30.79},{-64,-30.79}},
+       cantor,facing,2.79,3.22,.15);
+  both({{-65.671,16.322},{-65.612,1.42},{-68.929,-3.323},
+        {-70.52,-7.526},{-72.52,-10.823},{-101.48,-11.02}},
+       cantor,facing,2.28,2.77,.09);
+  for(float2 p:{float2{-58.1,-11.29},float2{-59.93,-13.817},
+                float2{-59.93,-8.451},float2{-65.1,-11.13}}){
+   auto q=local(cantor.x,cantor.y,facing,p);
+   check(w.solid(q.x,q.y,3.246f,.286f),"Missing bronze or seat",q,3.246);
+  }
+  // The close camera must meet the narrow bronze figures above
+  // their bases. It should still swing freely in the middle opening.
+  auto sweep=[&](float v,float h){
+   auto p=local(cantor.x,cantor.y,facing,{-61.5f,v});
+   auto d=local(0,0,facing,{2.63f,0});
+   return w.camera({p.x,h,p.y},{d.x,0,d.y});
+  };
+  for(float v:{-13.817f,-8.451f}){
+   for(float y:{4.32f,4.573f,4.823f}){
+    float f=sweep(v,y);
+    check(f>.395f&&f<.883f,"Lens missed a cast",{-61.5f,v},f);
+   }
+  }
+  check(sweep(-11.4f,4.46f)>.969f,"Lens cut short in the open aisle",cantor,4.46f);
   // Over the terraced lawn and the central aisle. The audience side
   // of each low retaining wall is a step. Check both stage stairways.
   const float2 frost={-1422.5845,771.0315};

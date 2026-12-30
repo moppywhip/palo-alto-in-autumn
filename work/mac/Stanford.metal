@@ -211,6 +211,16 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   base*=.919f+.128f*tone-.366f*seam+.069f*(grain-.5f)*saturate(1.f-14.f*footprint);
   rough=.37f+.19f*tone;
  }
+ if(look.record.w==-12||look.record.w==-13){
+  // Brown-black cast bronze with a cooler residue in weathered patches.
+  // Keep the specular response on the raised and polished surfaces.
+  float2 stain=float2(p.y+.652f*p.x,.321f*p.x+p.z);
+  float patina=smoothstep(.42f,.83f,noise(stain*4.356f));
+  float wear=smoothstep(.082f,.742f,n.y);
+  base*=mix(float3(.865f,.977f,1.021f),float3(.703f,.998f,1.103f),patina);
+  base*=.854f+.208f*noise(stain*26.f)+.172f*wear;
+  rough=clamp(rough+.115f+.146f*patina-.085f*wear,.29f,.665f);
+ }
  if(look.record.w==-4){
   // The six fixture banks come on as the sun drops behind the press box.
   float lamp=smoothstep(.14f,.38f,f.mood.z);

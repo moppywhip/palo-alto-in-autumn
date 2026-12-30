@@ -26,6 +26,31 @@ https://www.openstreetmap.org/copyright
 * The yellow sculpture in front of the Cantor Arts Center depicts
   [Deborah Kass, *OY/YO*, 2019](https://museum.stanford.edu/exhibitions/deborah-kass-oyyo).
   The game uses a new mesh based on the dimensions of the Stanford installation.
+* Two models of Auguste Rodin's sculptures at Stanford use
+  photographs by [Emw](https://commons.wikimedia.org/wiki/User:Emw).
+  Those images and the resulting meshes and textures are licensed under
+  [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  The models in [assets/stanford](assets/stanford) derive shape, color
+  and surface detail from the images. The meshes include hand-modeled
+  areas and reconstructed depth. The same terms apply to their copies
+  in the packaged game.
+  * *The Gates of Hell* (`Gates.glb`) uses the
+    [installation](https://commons.wikimedia.org/wiki/File:Gates_of_Hell_sculpture_by_Rodin_surrounded_by_Adam_and_Eve.JPG),
+    [front](https://commons.wikimedia.org/wiki/File:Gates_of_Hell_sculpture_by_Rodin.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Gates_of_Hell_sculpture_by_Rodin%3B_angled_view_from_left.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Gates_of_Hell_sculpture_by_Rodin%3B_angled_view_from_right.JPG)
+    views.
+  * *Eve* (`Eve.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_front_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_back_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_right_side.JPG)
+    views for the proportions, silhouettes and surface relief.
+* *Adam* by Auguste Rodin (`Adam.glb`) is adapted from
+  [ArtNerd3D's scan of the Paris bronze](https://commons.wikimedia.org/wiki/File:Adam_(Auguste_Rodin).stl),
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  The mesh was simplified, rescaled and reoriented. The normals and bronze
+  finish are new. Stanford's casting and mounting may differ.
 * The Cantor mosaics were made by Salviati to designs by Antonio Paoletti.
   The wall textures use these Wikimedia Commons photographs, mapped to
   the individual recesses and lit in the game. The image files and any

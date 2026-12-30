@@ -41,9 +41,35 @@ struct CampusWalk {
  void addFloor(const Vertex* v,const uint32_t* index,uint32_t count){
   auto tile=uint32_t(paths.size());
   paths.push_back({v,index});
+  // Volumetric sculpture casts can have tens of thousands of sub-centimetre
+  // faces in one camera sweep. Reduce their dense surface samples to short
+  // vertical columns once, using the same geometry that is sent to Metal.
+  // Limit the conversion to complete runs. A run can straddle materials.
+  struct Post {float3 foot;float top;};
+  std::unordered_map<uint64_t,Post> bronze;
+  auto relief=[&](uint32_t i){
+   const auto& q=v[index[i]];
+   return surfaces[(q.mat+64)*256+q.ao].detail==-12;
+  };
+  auto sample=[&](float3 p){
+   constexpr float pitch=.154f;
+   int x=int(floorf(p.x/pitch)),z=int(floorf(p.z/pitch));
+   uint64_t cell=(uint64_t(uint32_t(x))<<32)|uint32_t(z);
+   auto& post=bronze.try_emplace(cell,Post{{(x+.5f)*pitch,p.y,(z+.5f)*pitch},p.y}).first->second;
+   post.foot.y=std::min(post.foot.y,p.y);
+   post.top=std::max(post.top,p.y);
+  };
   for(uint32_t j=0;j<count;){
    float3 lo={1.e7f,1.e7f,1.e7f},hi=-lo;
    uint32_t stop=std::min(j+48,count);
+   if(relief(j)){
+    bool fine=true;
+    for(auto i=j+3;i<stop;i+=3)if(!relief(i)){fine=false;break;}
+    if(fine){
+     for(auto i=j;i<stop;i+=3)sample(v[index[i]].pos());
+     j=stop;continue;
+    }
+   }
    for(uint32_t i=j;i<stop;i++){
     auto q=v[index[i]].pos();
     lo=simd_min(lo,q);hi=simd_max(hi,q);
@@ -53,6 +79,9 @@ struct CampusWalk {
    runs.push_back({lo,hi,tile,j,stop,0});
    cover(lo.xz,hi.xz,[&](int k){cells[k].runs.push_back(ix);});
    j=stop;
+  }
+  for(const auto& [key,post]:bronze){
+   addTree(post.foot,std::max(.061f,post.top-post.foot.y),.111f);
   }
  }
  void nearby(Region& cache,float2 here,float pad,float stride){
