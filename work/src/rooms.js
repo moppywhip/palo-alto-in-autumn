@@ -18,6 +18,7 @@ import {ramonaWing} from './cardinalRamonaPlan.js'
 import {hamiltonWing} from './cardinalHamiltonPlan.js'
 import {lobby235} from './cardinalPlan.js'
 import {forestRooms} from './emersonForestPlan.js'
+import {meyRooms} from './emersonMeyPlan.js'
 import {tavPlan} from './tavernaPlan.js'
 import {studyGrid,centerName,withinTower} from './towerStudyPlan.js'
 import {doorsill} from './schoolFrame.js'
@@ -99,6 +100,7 @@ export const rooms=[
  room('Palo Alto Creamery',inDiner,-24,118.25,129,132,122,124),
  ...shops548.map(t=>room(t.name,t.contains,...t.grid)),
  ...forestRooms.map(t=>room(t.name,t.contains,...t.grid)),
+ ...meyRooms.map(t=>room(t.name,t.contains,...t.grid)),
  room(center.name,center.contains,...center.grid),
  room(redwood.name,redwood.contains,...redwood.grid),
  room(pro.name,pro.contains,...pro.grid),

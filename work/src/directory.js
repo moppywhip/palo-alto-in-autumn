@@ -14,6 +14,7 @@ import {osteria} from './osteriaPlan.js'
 import {ramonaWing} from './cardinalRamonaPlan.js'
 import {hamiltonWing} from './cardinalHamiltonPlan.js'
 import {bucaPlan,pizzaPlan} from './emersonForestPlan.js'
+import {kebab,mey} from './emersonMeyPlan.js'
 import {lobby235} from './cardinalPlan.js'
 import {tavPlan,tavVisit} from './tavernaPlan.js'
 import {entrance473 as rooh} from './university473Plan.js'
@@ -101,6 +102,8 @@ export const walkIns=[
  emerson('The Rose & Crown',547,28.45,88.805),
  ...shops548.map((t,i)=>emerson(t.name,i?552:548,i?-8.375:-7.625,t.z-t.door,W)),
  stop('Palo Alto Creamery','566 Emerson Street',-9.542,132.958,corner),
+ emerson(kebab.name,632,-7.875,kebab.z-kebab.door,W),
+ emerson(mey.name,640,-8.25,mey.z-mey.door,W),
  emerson(bucaPlan.name,643,7.85,235.381),
  emerson(pizzaPlan.name,651,7.77,254.974),
  stop('Sephora','200 Hamilton Avenue',11.714,154.676,W/4),

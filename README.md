@@ -72,6 +72,8 @@ Two bakeries share the arcade around Wildseed. Walk into **Boichik Bagels** on C
 
 To rest outdoors, walk up to the **front** of an open bench and press **Q**. Try the seats facing Lytton Plaza, the depot platform, the alcove at the Varsity or the path leading to the redwood at El Palo Alto Park. Drag to orbit. **E** gives you the view at seated eye level, and **C** lets you take a photo. Press **Q** again or start walking to get back up.
 
+Search for **Meze Kebab** at 632 Emerson and go through the red door. Follow the patterned tile to the grill past the long communal table. Next door is **Meyhouse** at 640. Look up above its bar for the brass fish and cross the room to watch the open kitchen. These two rooms are for exploring. To sit down and order, choose **Local Union 271** or **Wildseed**.
+
 Search for **Aquarius** to visit the cinema at 430 Emerson. Walk through the lobby into either auditorium. When the seat prompt appears, press **Q** to sit down for one of two original silent shorts. Press **Q** again or walk to return to the aisle. On the same block, walk in through the doors of **Evvia** or follow the passage at **The Patio** to the two open-air courts. On University, look for **Steam** and **Oklava** near the corner with Emerson.
 
 From the **Town & Country** lantern, walk between the palms and follow the brick crossing to **Gott’s Roadside**. Pass under the wooden gate, walk between the picnic tables and go around the right side of the redwood. The double doors lead to the bar, the order counter and the red EAT sign.

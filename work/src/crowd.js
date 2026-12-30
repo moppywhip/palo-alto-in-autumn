@@ -110,6 +110,7 @@ import {rubyGuests,rubyTables} from './emersonRuby.js'
 import {taneGuests} from './emersonTane.js'
 import {stellatoGuests} from './stellatoPlan.js'
 import {emersonDisplayGuests} from './emersonMarket.js'
+import {meyGuests} from './emersonMeyPlan.js'
 import {emersonTables,diningChairs} from './aquarius.js'
 import {trackX,platformGrade} from './track.js'
 import {twoSeats} from './avenue.js'
@@ -382,6 +383,8 @@ export class Crowd{
   bellGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[browsing,looking,talk][p],k,s))
   this.r=rng(534)
   emersonDisplayGuests((q,x,z,a,p,k)=>at(q,x,z,a,[seated,talk,browsing][p],k))
+  this.r=rng(632640)
+  meyGuests((q,k,h)=>at(q,0,0,pi/2,h?stool:seated,k,1,0,h),(q,k,c)=>at(q,0,0,0,talk,k,1,c))
   this.r=rng(250106)
   sideGuests((f,x,z,a,p,k,s)=>at(f,x,z,a,[seated,talk,browsing,looking,coffee][p],k,s))
   this.r=rng(435)

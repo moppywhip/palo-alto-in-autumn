@@ -5,6 +5,10 @@ import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gol
 import {pic,sign,textFit} from './atlas.js'
 import {shell,pane,door,course,archBand,reveal,shade,blade,barnLamp,tiles,canopy,silver,iron,paper,bronze} from './millwork.js'
 import {bush} from './garden.js'
+import {kebab,mey} from './emersonMeyPlan.js'
+import {flameSign,fishMenu} from './emersonMeyArt.js'
+import {kebabRoom} from './emersonMeze.js'
+import {meyRoom} from './emersonMeyhouse.js'
 
 import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
@@ -47,11 +51,11 @@ function pier(f,x,l){
  q.box(0,6.401,.21,.14,.337,.059,faience,M.STONE)
  q.disk(0,6.251,.225,.145,.132,stoneHi,M.STONE)
 }
-function lintel(b,r,l,A,B){
+function lintel(b,r,l,A,B,shop){
  let part=r.slice()
  part[2]=6.83
  part[4]=[-9.363,B,-9.363,A,-39.2,A,-39.2,B]
- shell(b,part,l,0xd8c8b0,M.STUCCO,'E')
+ shell(b,part,l,0xd8c8b0,M.STUCCO,'E',shop?'NS':'S')
  const w=B-A,q=new Frame(b,-9.363,(A+B)*.5,-pi/2)
  q.box(0,6.339,-.202,w,1.646,.398,faience,M.LIMESTONE)
  q.front(0,6.523,.007,w,.884,peacock,M.METAL)
@@ -63,12 +67,13 @@ function lintel(b,r,l,A,B){
  pier(q,w/2,l)
  if(B>226)pier(q,-w/2,l)
  const clear=w-.519
- q.box(0,.212,-.021,clear,.302,.241,peacock,M.METAL)
+ if(!shop)q.box(0,.212,-.021,clear,.302,.241,peacock,M.METAL)
  q.box(0,3.101,-.025,clear,.201,.193,peacock,M.METAL)
  q.box(0,5.589,-.038,clear,.142,.163,peacock,M.METAL)
  for(let y of [3,3.196,5.512])q.box(0,y,.043,clear,.056,.138,tint(peacock,1.213),M.METAL)
  const n=B>226?8:6
- pane(q,0,clear,3.178,5.52,n,peacock,23,l,-.029,0,.091,0x6d7673)
+ if(shop)glazing(q,0,clear,3.178,5.52,n,peacock,l,-.035,0,.091,.41)
+ else pane(q,0,clear,3.178,5.52,n,peacock,23,l,-.029,0,.091,0x6d7673)
  return [q,clear]
 }
 function dressForm(q,hue,cut,l){
@@ -252,31 +257,6 @@ function supper(f,l,c=0x713f2c){
   f.ball(0,1.005,.04,.024,lit,M.GLOW,.048,.021,5)
  }
 }
-function dining(q,w,l,jazz){
- const c=jazz?0x5e4739:0x9eb2ad
- room(q,w,2.996,8.851,c,0x8c7760,0x4e4a47,.164,.057)
- if(!l)return
- const n=jazz?5:4,bar=q.sub(.1,-7.295)
- counter(bar,w-.934,1.204,.748,0x583d35,cream)
- for(let y of [1.278,1.83,2.425])q.box(0,y,-8.611,w-.684,.075,.442,0xbb8c58,M.PLANK)
- const R=rng(jazz?640:632)
- if(l===2)for(let j=0;j<51;j++){
-  let x=(j%17-8)*.523+.024,y=1.311+Math.floor(j/17)*.574,color=R.pick([0x334842,0x924b29,0x37262b,0x5f8373])
-  q.pole(x,-8.379,y,.189,.047,color,M.METAL,.048,7)
-  q.pole(x,-8.379,y+.183,.106,.027,color,M.METAL,.018,6)
-  q.front(x,y+.093,-8.331,.069,.086,j%3?paper:gold)
- }
- for(let j=0;j<n;j++){
-  let x=(j-(n-1)/2)*2.214
-  for(let k=0;k<2;k++){
-   let z=-1.677-k*2.534
-   if(!jazz||j!==n-1||k)supper(q.sub(x,z,(j+.5)*.26),l,jazz?0x654031:0xb7603b)
-   q.pole(x,z,2.305,.696,.011,iron,M.METAL)
-   q.pole(x,z,2.094,.246,jazz?.165:.229,jazz?0xb4733f:0xe2c3a0,M.METAL,.055,10)
-   q.ball(x,2.084,z,.087,lit,M.GLOW,.064,.087)
-  }
- }
-}
 const emCurb=b=>new Frame(b,-4.591,207.389,-pi/2)
 function pergola(b,l){
  const f=emCurb(b),pine=0x334444,w=11.473,d=1.815
@@ -306,82 +286,119 @@ function pergola(b,l){
   f.ball(j*2.185,2.61,0,.071,lit,M.GLOW,.055,.071)
  }
 }
-export function meze(b,r,l){
- const [q,w]=lintel(b,r,l,201.585,212.682)
- dining(q,w,l,false)
- const x=2.748
- for(let [a,u] of [[-w/2,x-.579],[x+.579,w/2]]){
-  if(l)glazing(q,(a+u)/2,u-a,.346,3.015,round((u-a)/1.258),peacock,l,-.071,2.486,.09)
-  else pane(q,(a+u)/2,u-a,.34,3,2,peacock,57,l)
- }
- entry(q,x,-.067,1.164,3,oxblood,l,632,false)
- sign(q,-.721,2.758,.035,3.047,.269,'MEZE KEBAB',cream,'Fraunces',535,8,true)
- for(let d of [-1,1]){
-  const u=d*3.298
-  q.box(u,5.322,.414,.046,.049,.938,iron,M.METAL)
-  q.box(u,3.545,.415,.046,.048,.938,iron,M.METAL)
-  q.box(u,4.446,.453,.037,1.771,.763,0x9b4233,M.FABRIC)
-  for(let k of [-1,1]){
-   let flag=q.sub(u+k*.024,.456,-k*pi/2)
-   sign(flag,0,4.561,0,.721,.416,'Meze',paper,'Fraunces',524,1)
-   sign(flag,0,4.319,0,.567,.172,'KEBAB',paper,'Sans',467,11)
+
+// Both old clerestories now light the dining rooms. The low timber sill
+// stops on either side of each door, as do the interior returns.
+function restaurantFront(b,r,l,t,bays,number){
+ const [q]=lintel(b,r,l,t.A,t.B,t)
+ for(let [a,z,n] of bays){
+  const x=(a+z)*.5,w=z-a
+  q.box(x,.212,-.021,w,.302,.241,peacock,M.METAL)
+  glazing(q,x,w,.346,3.013,n,peacock,l,-.071,0,.097,t===kebab?.319:.354)
+  if(l)for(let k=0;k<n;k++){
+   const u=a+(k+.5)*w/n
+   q.box(u,.356,.035,w/n-.061,.065,.071,0x315462,M.METAL)
+   q.box(u,2.949,.031,w/n-.079,.039,.074,0x284750,M.METAL)
   }
  }
+ t.entrance(b,l)
+ const y=t.leaf+t.y
+ glazing(q,t.door,t.opening,y+.027,3.01,1,peacock,l,-t.recess,0,.094)
+ sign(q,t.door,(y+3.012)/2,-t.recess+.005,.659,.313,number,paper,t===kebab?'Narrow':'Sans',595,7,false,true)
+ return q
+}
+const heaters=[.984,4.524]
+function pyramid(f,l){
+ const edge=0x928e85
+ f.box(0,.374,0,.498,.743,.503,0x575853,M.METAL)
+ f.pole(0,0,.786,1.181,.059,0x8b806e,M.CHROME,.054,8)
+ f.pole(0,0,1.931,.064,.157,iron,M.METAL,.151,8)
+ for(let i=0;i<4;i++){
+  let p=f.sub(0,0,i*pi/2)
+  p.beam([.245,.031,.245],[.119,1.982,.119],.028,.031,edge,M.CHROME)
+  p.beam([-.247,.738,.247],[.247,.738,.247],.038,.037,edge,M.METAL)
+  p.b.quad(p.p(-.288,1.984,.288),p.p(.288,1.984,.288),p.p(.122,2.041,.122),p.p(-.122,2.041,.122),silver,M.METAL)
+  p.box(0,.394,.253,.418,.606,.012,0x676761,M.METAL)
+  if(l>1)for(let j=0;j<25;j++){
+   const y=.795+j*.046,d=.239-j*.00439
+   p.box(0,y,d,d*2,.009,.009,tint(edge,j%2?.966:1.146),M.METAL)
+  }
+ }
+ f.box(0,2.041,0,.246,.009,.246,silver,M.METAL)
+}
+function mezeBlade(q,l){
+ const f=q.sub(kebab.door-.512,.728),frame=0x252322
+ f.pipe([0,3.698,-.738],[0,3.698,.498],.016,iron,M.METAL)
+ f.box(0,2.923,0,.081,.874,.763,frame,M.METAL)
+ for(let s of [-1,1]){
+  const side=f.sub(.043*s,0,-s*pi/2)
+  sign(side,0,2.924,0,.721,.848,flameSign(true),0xfff7ea,'Sans',700,0,true)
+  f.pole(0,.293*s,3.351,.356,.007,iron,M.METAL,.007,5)
+ }
+ if(!l)return
+ q.pipe([-4.993,3.078,.115],[5.016,3.078,.115],.015,0x475b58,M.METAL)
+ for(let x of [-3.831,-1.646,.536,2.232,3.493]){
+  q.box(x,3.115,.118,.139,.173,.09,iron,M.METAL)
+  for(let s of [-1,1]){
+   const p=q.sub(x,.174,-s*.912)
+   p.pipe([0,3.112,0],[0,3.183,.09],.022,iron,M.METAL)
+   p.pipe([0,3.181,.088],[0,3.239,.222],.038,0x333938,M.METAL,.057,9)
+   p.pipe([0,3.238,.221],[0,3.241,.224],.048,0xcdbea0,M.CHROME,.046,9)
+  }
+ }
+}
+export function meze(b,r,l){
+ const t=kebab,w=t.half,edge=t.door-t.opening/2
+ const q=restaurantFront(b,r,l,t,[[-w,edge,6],[t.door+t.opening/2,w,2]],'632')
+ mezeBlade(q,l)
+ const x=-w+(edge+w)*2.5/6
+ for(let u of [x,3.842])sign(q,u,1.689,-.066,.597,.705,flameSign(false),0xfff5e7)
+ if(l)for(let u of heaters)pyramid(q.sub(u,.484,0,.163),l)
+ kebabRoom(t.frame(b),l)
  pergola(b,l)
 }
-const jazzPlanter=b=>new Frame(b,-9.363,220.221,-pi/2)
+
 export function meyhouse(b,r,l){
- const [q,w]=lintel(b,r,l,212.682,227.76)
- dining(q,w,l,true)
+ const t=mey,w=t.half
+ const q=restaurantFront(b,r,l,t,[[-w,-.291,5],[.294,t.door-t.opening/2,1],[t.door+t.opening/2,w,3]],'640')
+ meyRoom(t.frame(b),l)
  pier(q,0,l)
- let x=2.767
- for(let [a,u] of [[-w/2,-.3],[.301,x-.906],[x+.906,w/2]]){
-  let n=round((u-a)/1.582)
-  if(l)glazing(q,(a+u)/2,u-a,.359,3.02,n,peacock,l,-.065,2.539,.102)
-  else pane(q,(a+u)/2,u-a,.35,3.019,n,peacock,53,l)
- }
- entry(q,x,-.139,1.812,3.028,peacock,l,640,true)
  for(let y of [3.099,3.245,3.341])q.box(0,y,.518,5.954,.139,.162,faience,M.LIMESTONE)
  q.box(0,3.273,.235,5.915,.251,.61,stoneHi,M.LIMESTONE)
  q.box(0,3.024,.522,6.113,.071,.208,faience,M.LIMESTONE)
  for(let s of [-1,1])rosette(q,s*.854,6.542,.029,.192,l)
+ // The lit face sits forward of the central pier. Put an unlit back
+ // on the individual letters where they reflect in the clerestory.
+ sign(q,0,4.231,.263,4.879,1.62,'Meyhouse',0x393328,'Script',418,0,false,true)
  sign(q,0,4.231,.297,4.879,1.62,'Meyhouse',0xd9bb79,'Script',418,0,true,true)
  if(!l)return
  const r0=rng(569)
  q.box(-1.268,.512,.497,3.352,.688,.493,0x3b3834,M.METAL)
  for(let i=-2;i<=2;i++)bush(q,-1.237+i*.636,.825,.48,.362,.29,0x678142,r0,1)
  for(let i=0;i<2;i++){
-  let f=q.sub(-.717-i*1.031,.586)
+  const f=q.sub(-.717-i*1.031,.586)
   f.pole(0,0,.843,1.377,.041,bronze,M.CHROME)
   f.pole(0,0,2.125,.271,.119,silver,M.CHROME,.123,9)
   f.pole(0,0,2.377,.134,.362,silver,M.CHROME,.064,13)
-  // Folded umbrellas flank the heaters.
   f.pole(-.395,0,.851,1.496,.157,0xa4532d,M.FABRIC,.05,9)
+  for(let s of [-1,1])f.beam([-.395+s*.094,.924,.123],[-.395+s*.014,2.307,.041],.034,.031,0xa65535,M.FABRIC)
+  f.pole(-.395,0,1.919,.051,.093,0x672d24,M.FABRIC,.091,12)
  }
- let menu=q.sub(1.581,.281)
+ const menu=q.sub(1.478,.323)
  menu.pole(0,0,.147,1.153,.025,iron,M.METAL)
  menu.pole(0,0,.155,.031,.229,iron,M.METAL)
- menu.box(0,1.257,0,.497,.623,.064,black,M.METAL)
- menu.front(0,1.257,.037,.438,.571,cream)
- sign(menu,0,1.453,.044,.389,.09,'MEYHOUSE',bronze,'Sans',544,4)
- for(let j=0;j<10;j++)menu.front(-.027,1.393-j*.041,.044,j%3?.304:.246,.007,0x6c594c)
+ menu.box(0,1.238,0,.511,.773,.064,black,M.METAL)
+ menu.front(0,1.238,.036,.46,.716,0xfff9ee,M.SIGN,fishMenu())
 }
 export function restaurantWalls(g){
  g.rect(emCurb(null),0,0,11.473,1.815)
- g.rect(jazzPlanter(null),-1.268,.497,3.352,.493)
- g.post(jazzPlanter(null),1.581,.281,.179)
+ const q=mey.frame(null)
+ g.rect(q,-1.268,.497,3.352,.493)
+ g.post(q,1.478,.323,.211)
+ for(let u of heaters)g.post(kebab.frame(null),u,.484,.321)
 }
-
 
 export function rowSeats(dine){
  const f=emCurb(null)
  for(let j of [-2,-1,1])for(let s of [-1,1])dine(f.sub(j*2.185+s*.558,0,s*pi/2,.167))
- // Seated visitors on the other side of the plate glass.
- for(let [center,n]of [[207.1335,4],[220.221,5]]){
-  const q=new Frame(null,-9.363,center,-pi/2,.167)
-  for(let i of n===4?[0,2]:[1,2,3]){
-   const v=q.sub((i-(n-1)/2)*2.214,-1.677,(i+.5)*.26)
-   for(let s of [-1,1])dine(v.sub(s*.547,0,s*pi/2))
-  }
- }
 }
