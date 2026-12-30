@@ -57,7 +57,14 @@ export function curvedApproach(plan,x,z,reach){
  const hall=at(plan,x,z)
  if(!hall)return reach
  let arm=reach
- for(let f of hall.flights)if(f.fold){
+ for(let f of hall.flights)if(f.fork){
+  const {leg,radius,turn}=f.fork
+  const u=(x-f.q.x)*f.q.u+(z-f.q.z)*f.q.v
+  const v=(z-f.q.z)*f.q.u-(x-f.q.x)*f.q.v
+  const d=hypot(Math.max(0,-u,u-leg-radius*2),Math.max(0,abs(v)-turn-2*radius))
+  const near=mix(1.68,1.087,smooth(leg-1.649,leg,u))
+  arm=Math.min(arm,mix(near,reach,smooth(.164,2.924,d)))
+ }else if(f.fold){
   // On both sides of a dogleg the camera must stay in the current
   // aisle as the player turns back through a half circle.
   const v=(z-f.q.z)*f.q.u-(x-f.q.x)*f.q.v

@@ -27,7 +27,7 @@ export function tableBlock(plan,u,f,w,d,r=.016,movable=false){
  ;(plan.tables??=[]).push({u,x,z,a,w,d,movable})
 }
 export function meals(plan,u,settings,options){
- const {style=bistro,wood=oak,dish,height=.763,seatColor=0xb69778,place=chair}=options
+ const {style=bistro,wood=oak,surface=M.MAPLE,dish,height=.763,seatColor=0xb69778,place=chair}=options
  for(let [x,z,a,w,guests=[],side=0,round=false,skip=0]of settings){
   const q=u.q.sub(x,z,a),n=w>.954?2:1,d=.734,gap=.695
   tableBlock(plan,u,q,w,round?w:d,.016,true)
@@ -49,8 +49,8 @@ export function meals(plan,u,settings,options){
   }
   install(plan,q,(p,_,l)=>{
    const base=style===terrace?0x5c483a:coal
-   if(round)p.pole(0,0,height-.055,.055,w*.5,wood,M.MAPLE,w*.5,l?24:12)
-   else p.box(0,height-.029,0,w,.058,d,wood,M.MAPLE)
+   if(round)p.pole(0,0,height-.055,.055,w*.5,wood,surface,w*.5,l?24:12)
+   else p.box(0,height-.029,0,w,.058,d,wood,surface)
    for(let j=0;j<n;j++){
     const X=(j-.5*(n-1))*w*.405
     p.pole(X,0,.004,.034,.223,base,M.METAL,.218,l?10:6)

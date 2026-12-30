@@ -115,6 +115,10 @@ assert(sites['Pottery Barn']>=16,'both floors of the sofa displays')
 assert(sites['Blue Bottle Coffee']>=3,'reach the window tables from the inside aisle')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['Dumpling Time']>=14,'main room and pergola')
+for(const [layer,min]of [38,12,28].entries()){
+ const seats=[...all].filter(s=>s.site==='RH Palo Alto'&&(s.layer||0)===layer)
+ assert(seats.length>=min,'RH open seating on level '+(layer+1))
+}
 assert(sites.Zaytinya>=22,'terrace, dining room and bar')
 assert(sites.Kappo>=1,'unoccupied stool at the glass end of the counter')
 assert(sites['NM Café']>=11,'third floor café')

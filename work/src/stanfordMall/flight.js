@@ -3,11 +3,25 @@
 import {abs,atan2,clamp,hypot,cos,sin,pi,ceil} from '../palette.js'
 import {point} from './axis.js'
 
-export function station({q,width,run,turn,fold},x,z,margin=0){
+export function station({q,width,run,turn,fold,fork},x,z,margin=0){
  const u=(x-q.x)*q.u+(z-q.z)*q.v
  const v=(z-q.z)*q.u-(x-q.x)*q.v
  let s
- if(fold){
+ if(fork){
+  // The side flights share the inner landing. An observer directly
+  // below the bridge occupies the same X,Z on the floor below, so
+  // only the height-matched candidate can take over in landing().
+  const {leg,radius:r,side,throat:h,turn:t}=fork
+  const z=v*side,corner=r*pi/2
+  if(z<-.00001||z>t+2*r||u>leg+2*r)return
+  if(u<leg){
+   if(z>=t)s=u
+   else if(z<=h)s=run-u
+   else return
+  }else if(z>=t)s=leg+r*atan2(u-leg,z-t)
+  else if(z>=h)s=leg+corner+t-z
+  else s=leg+corner+t-h+r*atan2(h-z,u-leg)
+ }else if(fold){
   const {leg,pitch,depth}=fold
   if(abs(v)>pitch+width*.5||u>leg+depth)return
   if(u<leg){
@@ -29,13 +43,33 @@ export function station({q,width,run,turn,fold},x,z,margin=0){
  }
  if(s>=-margin&&s<=run+margin)return clamp(s,0,run)
 }
-export function fraction({run,turn,fold},s){
+export function fraction({run,turn,fold,fork},s){
+ if(fork){
+  const {leg,radius,turn,throat}=fork,c=leg+pi*radius*.5
+  if(s<leg)return s/(3*leg)
+  if(s>run-leg)return 1-(run-s)/(3*leg)
+  return (1+clamp((s-c)/(turn-throat),0,1))/3
+ }
  const rest=fold?pi*fold.pitch:turn?.rest||0
  if(!rest)return s/run
  const half=(run-rest)*.5
  return (s-clamp(s-half,0,rest))/(run-rest)
 }
-export function tread({q,run,turn,fold},s,offset=0){
+export function tread({q,run,turn,fold,fork},s,offset=0){
+ if(fork){
+  const {leg,radius,side,throat,turn}=fork,r=radius+offset,corner=radius*pi*.5
+  if(s<=leg)return point(q,s,side*(turn+r))
+  if(s>=run-leg)return point(q,run-s,side*(throat-r))
+  if(s<=leg+corner){
+   const t=(s-leg)/radius
+   return point(q,leg+r*sin(t),side*(turn+r*cos(t)))
+  }
+  if(s>=run-leg-corner){
+   const t=(run-leg-s)/radius
+   return point(q,leg+r*sin(t),side*(throat-r*cos(t)))
+  }
+  return point(q,leg+r,side*(turn+leg+corner-s))
+ }
  if(fold){
   const {pitch,leg}=fold,r=pitch+offset
   if(s<=leg)return point(q,s,r)
@@ -52,12 +86,18 @@ export function tread({q,run,turn,fold},s,offset=0){
 // Only the one-floor search needs these caps. The real rails are
 // continuous through the landing, so normal walking remains open.
 export function closeFlight(g,f){
+ if(f.fork){
+  const {side,turn,throat,radius}=f.fork
+  for(const [a,b]of [[0,throat],[turn,turn+2*radius]])
+   g.wall(...point(f.q,.046,side*a),...point(f.q,.046,side*b),.055)
+  return
+ }
  if(!f.turn&&!f.fold){g.rect(f.q,0,0,f.width,f.run-.1);return}
  for(let s of [.04,f.run-.04])
   g.wall(...tread(f,s,-f.width/2),...tread(f,s,f.width/2),.054)
 }
 export function walkDown(line,f,start=f.run){
- if(f.turn||f.fold){
+ if(f.turn||f.fold||f.fork){
   const n=ceil(start/.432)
   for(let i=n;i>=0;i--)line.push(tread(f,i*start/(n||1)))
  }

@@ -10,6 +10,7 @@ import {travelStores} from './travel.js'
 import {innerWindows} from './innerWindows.js'
 import {jillFit} from './jill.js'
 import {paseo} from './paseo.js'
+import {restoration} from './restoration.js'
 import {zaytinya} from './zaytinya.js'
 import {dumplingTime} from './dumpling.js'
 import {chefsTable} from './kappo.js'
@@ -82,6 +83,7 @@ export function fitCenter(plan){
  chefsTable(plan)
  dumplingTime(plan)
  zaytinya(plan)
+ restoration(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)

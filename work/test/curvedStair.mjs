@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {pottery,barnBase,sweep,arhaus,designLevels,returnStair} from '../src/stanfordCenter/sandPlan.js'
+import {gallery,levels,flights,stairX,stairD} from '../src/stanfordCenter/rhPlan.js'
 import {point} from '../src/stanfordMall/axis.js'
 import {tread,station,fraction} from '../src/stanfordMall/flight.js'
 
@@ -11,8 +12,9 @@ const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const g=world.nav,player=new Walker(world),p=player.p,cam=player.follow
 cam.enabled=true
 p.fov=60
-function exercise(unit,f,heights,fromUpper){
- const start=(x,z,a,k,y=heights[k])=>player.go({x,z,a,b:-.137,deck:k||y>heights[0]?{layer:k,y}:null})
+function exercise(unit,f,allLevels,fromUpper){
+ const base=f.from||0,heights=allLevels.slice(base)
+ const start=(x,z,a,k,y=heights[k])=>player.go({x,z,a,b:-.137,deck:base+k||y>heights[0]?{layer:base+k,y}:null})
  let samples=0,maxStep=0,frames=0
  const rise=heights[1]-heights[0]
  // Cross the landing in each lane. Approaching from outside the turn
@@ -28,7 +30,7 @@ function exercise(unit,f,heights,fromUpper){
    assert(abs(floor-g.floor(p))<.002,'walking height '+[floor,g.floor(p)])
    samples++
   }
-  assert.equal(p.deck?.layer||0,dir>0?1:0)
+  assert.equal(p.deck?.layer||0,base+(dir>0?1:0))
  }
  // Use normal controller input and the conservative camera (before
  // the native mesh sweep is ready). This used to lose the walker in
@@ -81,7 +83,50 @@ function exercise(unit,f,heights,fromUpper){
   start(...point(f.q,...t),0,1)
   escape()
  }
- console.log('Walking line, landing and guided returns at '+unit.number,{samples,frames,maxStep,routes})
+ console.log('Walking line, landing and guided returns at '+(unit.number||unit.name),{samples,frames,maxStep,routes})
 }
 exercise(pottery,sweep,barnBase,[[-4.14,-5.995],[11.426,-7.55],[5.114,2.379]])
 exercise(arhaus,returnStair,designLevels,[[-15.893,-6.483],[-14.617,9.993],[8.391,7.192]])
+for(let f of flights){
+ const s=f.fork.side
+ const returnFrom=f.to===2?
+  [[15.548,18.422*s],[21.578,13.966*s],[21.71,8.052*s],[16.141,3.723*s],[9.271,.351*s],[12.73,3.763*s]]:
+  [[3.659,12.966*s],[14.048,5.156*s],[21.647,4.183*s]]
+ exercise(gallery,f,levels,returnFrom.map(([x,z])=>[x-stairX,z]))
+}
+// All three heights overlap here. Walking under the double flight
+// should never acquire a stair or switch the walker to the upper floor.
+for(let z of [-.718,0,.718]){
+ const f=gallery.q.sub(stairX,0)
+ const [x,b]=point(f,1.152,z)
+ player.go({x,z:b,a:f.a,b:-.083})
+ for(let u=1.152;u<stairD+1.139;u+=.033){
+  let [X,Z]=point(f,u,z)
+  g.move(p,X-p.x,Z-p.z)
+  assert(!p.deck&&abs(g.floor(p)-levels[0])<.003&&hypot(X-p.x,Z-p.z)<.003,'passage '+[u,z])
+ }
+}
+
+// A valid interaction/stand-up pose can still be an island. Walk the
+// complete route, via a stair where necessary, from *every* free seat.
+// This covers outside gates and the transitions between the fine grid
+// around the furniture and the coarser city route.
+{
+ const [x,z,a]=gallery.r.arrival
+ const seats=new Set([...world.benches.values()].flat())
+ const counts=[0,0,0]
+ for(const s of seats){
+  if(s.site!==gallery.name)continue
+  const i=s.layer||0
+  const X=s.x+(s.aisle?-s.v*s.side*.631:s.u*.781)
+  const Z=s.z+(s.aisle?s.u*s.side*.631:s.v*.781)
+  const at={x:X,z:Z,deck:i?{layer:i,y:levels[i]}:null}
+  const route=player.planner.build(at,{x,z,a,b:0})
+  assert(route,'cannot leave seat '+[i,X,Z])
+  for(let j=0;j<1500&&!route.finished&&route.stalled<.335;j++)route.advance(g,at,.129)
+  assert(route.finished&&!at.deck&&hypot(at.x-x,at.z-z)<.063,'cannot return from '+[i,X,Z])
+  counts[i]++
+ }
+ assert(counts[0]>=100&&counts[1]>=32&&counts[2]>=33)
+ console.log('Reached entry garden from seats by floor',counts)
+}
