@@ -395,13 +395,42 @@ struct City{
    return true;
   }
  }
+ // One frame can test several dozen predicted lines from the shoulder
+ // and belt. Gather static candidates around their common origin. Keep
+ // indices only, so a newly streamed block is visible on the very next
+ // sweep. Moving traffic is always tested in its current frame.
+ struct Vicinity{
+  float2 center={};
+  float radius=-1;
+  size_t cells=0,trees=0,parked=0;
+  vector<size_t> blocks,trunks,cars;
+ } vicinity;
+ void cameraArea(float2 center,float reach){
+  auto& v=vicinity;
+  if(v.cells==cells.size()&&v.trees==trees.size()&&v.parked==parked.size()&&
+     length(center-v.center)+reach<=v.radius)return;
+  v.center=center;v.radius=reach+12.f;
+  v.cells=cells.size();v.trees=trees.size();v.parked=parked.size();
+  v.blocks.clear();v.trunks.clear();v.cars.clear();
+  auto gather=[&](const auto& source,auto& out,auto margin){
+   for(size_t j=0;j<source.size();++j){
+    auto& obj=source[j];
+    if(sq(obj.x-center.x)+sq(obj.z-center.y)<=sq(v.radius+margin(obj)))out.push_back(j);
+   }
+  };
+  gather(cells,v.blocks,[](const Cell& c){return 45.01f+c.extra;});
+  gather(trees,v.trunks,[](const Tree&){return 7.21f;});
+  gather(parked,v.cars,[](const Actor& a){return a.key>=86?6.67f:3.81f;});
+ }
  float clearance(float3 origin,float3 delta,float ahead=0){
   const float campusLimit=origin.x< -368&&!campus.tiles.empty()?campus.camera(origin,delta):1.f;
   Sweep ray(origin,delta);
+  cameraArea(origin.xz,ray.length);
   bool found=false;
   {
    std::lock_guard lock(bakeLock);
-   for(auto& cell:cells){
+   for(size_t j:vicinity.blocks){
+    auto& cell=cells[j];
     float x=origin.x-cell.x,z=origin.z-cell.z;
     if(x*x+z*z>sq(45.f+cell.extra))continue;
     auto& g=cell.geo[2];
@@ -436,7 +465,8 @@ struct City{
    }
   }
   if(!found&&(origin.x>=-368||campus.tiles.empty()))return -1;
-  for(auto& t:trees){
+  for(size_t j:vicinity.trunks){
+   auto& t=trees[j];
    if(sq(t.x-origin.x)+sq(t.z-origin.z)>sq(7.2f))continue;
    float3 p={t.x,t.crown.w,t.z};
    ray.edge(p,p+float3{0,std::max(3.9f,t.h*7.f),0},ray.r+t.d*.534f);
@@ -463,7 +493,7 @@ struct City{
    m->sight.scan(car,m->verts(),m->index(),m->count+m->panes);
    ray.best=car.best;
   };
-  for(auto& a:parked)castCar(a,0);
+  for(size_t j:vicinity.cars)castCar(parked[j],0);
   for(auto& a:traffic)castCar(a,std::min(.48f,ahead));
   return std::min(campusLimit,sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f)));
  }

@@ -121,7 +121,11 @@ struct MovingPanel{
 struct SightLines{
  static constexpr unsigned int group=96;
  struct Bounds{float3 lo,hi;};
- vector<Bounds> groups;
+ // Coarse bounds keep a long row of shop interiors out of a
+ // sidewalk sweep without changing triangle order. Merge a fixed
+ // number of adjacent groups after expanding any operable doors.
+ static constexpr unsigned int span=16;
+ vector<Bounds> groups,chunks;
  void scan(Sweep& path,const Vertex* v,const uint32_t* triangles,unsigned int count){
   if(groups.empty()){
    groups.reserve((count+group-1)/group);
@@ -133,23 +137,33 @@ struct SightLines{
      lo=simd::min(lo,p);hi=simd::max(hi,p);
      MovingPanel::include(v[triangles[k]],lo,hi);
     }
+    if(groups.size()%span==0)chunks.push_back({lo,hi});
+    else{
+     auto& parent=chunks.back();
+     parent.lo=simd::min(parent.lo,lo);
+     parent.hi=simd::max(parent.hi,hi);
+    }
     groups.push_back({lo,hi});
    }
   }
   MovingPanel panel;
-  for(size_t j=0;j<groups.size();j++){
-   auto& box=groups[j];
-   if(path.excludes(box.lo,box.hi))continue;
-   unsigned int start=j*group,end=std::min(count,start+group);
-   for(unsigned int k=start;k<end;k+=3){
-    auto& a=v[triangles[k]];
-    if((a.mat>=25&&a.mat<=35)||a.mat==42||a.mat==43||a.mat==49)continue;
-    float3 b=v[triangles[k+1]].pos(),c=v[triangles[k+2]].pos();
-    if(MovingPanel::encoded(a)){
-     if(MovingPanel::fan(a))continue;
-     panel.update(a,path.start);
-     path.face(panel.moved(a.pos()),panel.moved(b),panel.moved(c));
-    }else path.face(a.pos(),b,c);
+  for(size_t i=0;i<chunks.size();i++){
+   if(path.excludes(chunks[i].lo,chunks[i].hi))continue;
+   size_t endGroup=std::min((i+1)*span,groups.size());
+   for(size_t j=i*span;j<endGroup;++j){
+    auto& box=groups[j];
+    if(path.excludes(box.lo,box.hi))continue;
+    unsigned int start=j*group,end=std::min(count,start+group);
+    for(unsigned int k=start;k<end;k+=3){
+     auto& a=v[triangles[k]];
+     if((a.mat>=25&&a.mat<=35)||a.mat==42||a.mat==43||a.mat==49)continue;
+     float3 b=v[triangles[k+1]].pos(),c=v[triangles[k+2]].pos();
+     if(MovingPanel::encoded(a)){
+      if(MovingPanel::fan(a))continue;
+      panel.update(a,path.start);
+      path.face(panel.moved(a.pos()),panel.moved(b),panel.moved(c));
+     }else path.face(a.pos(),b,c);
+    }
    }
   }
  }

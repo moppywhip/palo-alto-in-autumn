@@ -49,7 +49,7 @@ if(connected)places.push(
  stop('circle-p','Marguerite at Caltrain','University Circle','Platform South',-276.82,45.729,-2.494,.062,-278.338,44.512,2.64,17,'Press Q by the Stanford sign to take Line P up Palm Drive to the Oval. E changes your view.'),
  stop('oval-p','Marguerite at the Oval','Campus Oval','Shuttle to Caltrain',-1669.263,632.897,-2.88,.067,-1671.425,632.183,6.893,17,'Look for the red P beside the shelter. Press Q to ride down Palm Drive to University Circle.'),
  stop('frost','Frost Amphitheater','Frost','Across the lawn from the stage',-1372.84,743.239,2.69727,.109,-1412.32,761.37,1.24,91,'Walk down the terraces toward the stage. Take either set of stairs beside the stone wall and look back at the bowl.'),
- stop('earth-garden','The garden at Green Earth Sciences','Garden bridge','Green Earth Sciences Building',-2160.124,448.147,-.40621,-.247,-2146.34,442.22,10.57,36,'Walk across the bridge, then turn down the ramp. The garden path passes beneath the bridge.'),
+ stop('earth-garden','Green Earth Sciences garden','Garden bridge','Green Earth Sciences Building',-2160.124,448.147,-.40621,-.247,-2146.34,442.22,10.57,36,'Walk across the bridge, then turn down the ramp. The garden path passes beneath the bridge.'),
  stop('flomo','Florence Moore Hall','FloMo','Dining terrace',-2460.335,935.134,-.456,-.086,-2450.31,929.582,18.538,49,'Follow the brick terrace to the curved stairs. The path through the double doors leads back to the dorms.')
 )
 export const start=places[0],paly=places.find(p=>p.id==='paly')

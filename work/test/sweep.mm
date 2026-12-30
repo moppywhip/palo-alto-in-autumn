@@ -1,4 +1,4 @@
-#include "../mac/City.hh"
+#include "../mac/Renderer.hh"
 static void require(bool ok,const char* why){if(!ok)throw std::runtime_error(why);}
 int main(int argc,char** argv){
  @autoreleasepool{try{
@@ -62,10 +62,36 @@ int main(int argc,char** argv){
    require(gap>1.197f,"Clear sliding doorway obstructed");
   }
   require(crossing(float3{0,1.278f,3.77f},float3{0,0,-4.5f},-.585f,0,1.17f,8192,8192)>4.49f,"Ceiling fan grabbed the camera");
-  printf("PASS geometry and moving panels\n");
+  // Compare the layered bounds with a full sweep. Hit the first and
+  // last groups in each chunk, including the last unfilled chunk.
+  {
+   vector<Vertex> v;
+   vector<uint32_t> idx;
+   constexpr size_t faces=SightLines::span*SightLines::group/3*3+1;
+   for(size_t k=0;k<faces;k++){
+    const float x=2+float(k%7)*.43f,z=.875f*k;
+    for(float3 pt:{float3{x,-1,z-.36f},float3{x,1,z-.36f},float3{x,0,z+.36f}}){
+     Vertex a={};a.x=pt.x;a.y=pt.y;a.z=pt.z;a.mat=78;
+     idx.push_back(uint32_t(v.size()));v.push_back(a);
+    }
+   }
+   SightLines sight;
+   for(size_t k=0;k<faces;k++){
+    const float z=.875f*k;
+    for(float shift:{0.f,.34f,.43f}){
+     Sweep full(float3{0,.03f,z+shift},float3{6,0,0}),tree=full;
+     for(size_t j=0;j<idx.size();j+=3)full.face(v[j].pos(),v[j+1].pos(),v[j+2].pos());
+     sight.scan(tree,v.data(),idx.data(),unsigned(idx.size()));
+     require(fabsf(tree.best-full.best)<.00001f,"Layered bounds skipped a lens contact");
+    }
+   }
+   require(sight.chunks.size()==4,"Incomplete final group missing");
+  }
+  printf("PASS geometry, grouped lens sweep and moving panels\n");
   auto dev=MTLCreateSystemDefaultDevice();
   if(!dev||argc==1)return argc==1?0:2;
   City city(dev,@"build/ready");
+  Renderer renderer(dev,city);
   auto start=seconds();
   double sweep=0;
   const float dt=1.f/60;
@@ -79,6 +105,15 @@ int main(int argc,char** argv){
    auto base=city.p.pos()-float3{0,.264f,0},delta=q.pos()-base;
    if(street&&length(off)<2.06f)low++;
    auto fraction=city.clearance(base,delta);
+   if(count%31==0){
+    // Moving within the prediction radius must agree with a fresh
+    // search of the whole city, even after a jump between districts.
+    float3 pivot=base+float3{3.44f,-.246f,-2.79f};
+    float3 arm=delta*1.25f;
+    float local=city.clearance(pivot,arm);
+    city.vicinity.radius=-1;
+    require(fabsf(city.clearance(pivot,arm)-local)<.000001f,"Changed contact after camera recenter");
+   }
    if(fraction<.995f&&length(delta)>.37f){
     if(clipped<5)printf("Crosses %.3f of %.3f m at %s facing %.3f\n",fraction,length(delta),vecString(city.p.pos()).UTF8String,city.p.a);
     clipped++;
