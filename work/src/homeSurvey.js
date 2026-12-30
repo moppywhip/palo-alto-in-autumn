@@ -6,9 +6,10 @@ import {facing,cottage,yard} from './porchFrame.js'
 import {addisonPlans} from './addison.js'
 import {emersonPlans} from './emersonSouth.js'
 import {kingsleyPlans} from './emersonKingsley.js'
+import {lincolnHigh} from './lincolnHigh.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)

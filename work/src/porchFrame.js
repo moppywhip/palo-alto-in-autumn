@@ -68,7 +68,7 @@ function panel(f,x,w,B,H,o,l){
 export function porch(f,w,profile,o,l){
  const {inset:[a,b,D],base:B,ceiling:H,trim}=o
  const m=(a+b)/2,W=b-a
- wall(f,profile,H,o.color,o.side,null)
+ if(!o.openSky)wall(f,profile,H,o.color,o.side,null)
  panel(f,(a-w/2)/2,a+w/2,B,H,o,l)
  panel(f,(b+w/2)/2,w/2-b,B,H,o,l)
  const rear=f.sub(0,-D)
@@ -77,22 +77,24 @@ export function porch(f,w,profile,o,l){
  f.box(m,B*.5-.021,-D*.5,W-.006,B-.042,D-.016,o.foundation??rock,M.STONE)
  f.box(m,B-.039,.034-D*.5,W+.01,.096,D+.088,floor,M.PLANK)
  f.box(m,B-.107,.056,W+.033,.094,.081,o.sill??trim,M.PLANK)
- f.box(m,H-.038,.021-D*.5,W+.068,.087,D+.133,tint(trim,.86),M.PLANK)
- wood(f,m,H-.111,.034,W+.159,.174,.167,trim)
- if(l){
-  wood(f,m,H-.193,.034,W+.176,.044,.183,tint(trim,.843))
-  wood(f,m,H-.021,.105,W+.238,.053,.124,trim)
+ if(!o.openSky){
+  f.box(m,H-.038,.021-D*.5,W+.068,.087,D+.133,tint(trim,.86),M.PLANK)
+  wood(f,m,H-.111,.034,W+.159,.174,.167,trim)
+  if(l){
+   wood(f,m,H-.193,.034,W+.176,.044,.183,tint(trim,.843))
+   wood(f,m,H-.021,.105,W+.238,.053,.124,trim)
+  }
  }
  if(l===2){
   let n=round(W/.124)
   for(let i=1;i<n;i++)f.flat(a+W*i/n,B+.014,-D*.5+.056,.009,D+.037,tint(floor,.718),M.PLANK)
   const k=round(D/.12)
-  for(let j=1;j<k;j++)wood(f,m,H-.077,-j*D/k,W,.021,.017,tint(trim,.705))
+  if(!o.openSky)for(let j=1;j<k;j++)wood(f,m,H-.077,-j*D/k,W,.021,.017,tint(trim,.705))
  }
  const reveal=(side,x,closed)=>{
   const q=f.sub(x,-D/2,side*pi/2)
   if(closed)panel(q,0,D,B,H,o,l)
-  else wood(q,0,H-.113,0,D+.013,.193,.152,trim)
+  else if(!o.openSky)wood(q,0,H-.113,0,D+.013,.193,.152,trim)
   return q
  }
  const left=reveal(-1,a,a>-w/2+.02),right=reveal(1,b,b<w/2-.02)

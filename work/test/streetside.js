@@ -34,6 +34,13 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
    assert(connection(drive)>0,'missing curb cut at '+id)
    drives++
   }
+  // A repeated eave or face vertex can bridge an open courtyard when
+  // triangulated, even if both the elevation and the walk are clear.
+  const [,,vertices,faces,,drip]=row[10]
+  for(const ring of [drip,...faces.flatMap(face=>face.slice(2))]){
+   assert.equal(new Set(ring).size,ring.length,'repeated roof corner '+id)
+   assert(ring.length>=3&&ring.every(v=>v>=0&&v<vertices.length/3),'roof index '+id)
+  }
   // Walk from the public pavement through each gate as far as the step.
   if(turn)for(let z=depth+1.36;z>turn[4];z-=.067)
    for(let x of [turn[3]-.189,turn[3],turn[3]+.189]){
