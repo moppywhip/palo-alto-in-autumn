@@ -17,15 +17,25 @@ beds=((-11.37,-4.07),(1.79,8.49))
 sections=((-8.52,-.94),(.94,9.235))
 
 
-def plant(x,y,z):
+def plant(x,y,z,width):
     group=np.flatnonzero((abs(x-origin[0])<23)&(abs(z-origin[2])<23))
     u=c*(x[group]-origin[0])+s*(z[group]-origin[2])
     v=c*(z[group]-origin[2])-s*(x[group]-origin[0])
     lower=(abs(u)<15.97)&(abs(v)<11.97)
-    # Keep the sweetgum out of the path under the bridge. Two shrubs
-    # in the central aisle go inside the existing eastern border.
-    tree=lower&((u+.99)**2+(v+5.87)**2<.01)
-    u[tree],v[tree]=-9.14,2.37
+    # Keep the sweetgum out of the path below the deck. Trim these
+    # five crowns to fit the gap visible from above. Even the coarser
+    # branch mesh needs room for wind at the height of the handrails.
+    for a,b,m,n,ratio in (
+        (-.99,-5.87,-9.31,4.79,.56),
+        (-6.35,5.35,-6.10,5.88,.82),
+        (-6.29,-5.41,-6.29,-5.61,.61),
+        (6.18,6.42,6.18,6.42,.64),
+        (5.61,-3.76,5.61,-4.62,.73),
+    ):
+        specimen=lower&((u-a)**2+(v-b)**2<.01)
+        u[specimen],v[specimen]=m,n
+        width[group[specimen]]*=ratio
+    # Two shrubs in the central aisle go inside the existing eastern border.
     edge=lower&(u> -4.07)&(u<1.79)
     u[edge]=2.37+.28*u[edge]
     # The small cluster over the landing fits in the rear of the beds.

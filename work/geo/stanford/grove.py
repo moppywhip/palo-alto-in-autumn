@@ -136,7 +136,7 @@ def locations(keys,bounds):
     k*=x< -535.99
     y=y*(1.-k)+.085*k
     south.transplant(x,y,z,W)
-    courtyard.plant(x,y,z)
+    courtyard.plant(x,y,z,W)
     frost.landscape(x,y,z,keep)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.

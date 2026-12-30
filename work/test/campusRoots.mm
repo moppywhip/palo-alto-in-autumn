@@ -43,11 +43,22 @@ struct Visits {
   const float2 garden={-2146.345,442.22};
   float a=-.406213;
   both({{-21,0},{21,0}},garden,a,11.02,11.99);
+  int crowns=0;
+  for(auto& t:w.trunks){
+   float2 q=local(0,0,-a,t.origin.xz-garden);
+   if(fabsf(q.x)>11.5f||fabsf(q.y)>8.6f||t.crown<1.99f||!t.family)continue;
+   check(fabsf(q.y)-t.crown>1.94f,"Tree reaches the bridge",t.origin.xz,t.origin.y);
+   crowns++;
+  }
+  check(crowns==5,"Missing garden trees",garden,crowns);
   for(float x:{-12.33f,0.f,10.27f}){
    both({{x,-8.4},{x,7.05}},garden,a,6.89,6.929);
   }
   both({{20,-9.92},{.1,-9.92},{.1,-7.12}},garden,a,6.86,12.);
   both({{20,8.48},{-14.03,8.48},{-14.03,10.17},{15.44,10.17}},garden,a,6.86,12.);
+  // Follow the splayed end of the south tunnel out onto the field.
+  both({{43,94},{43,81},{38,70},{33,64},{26,55}},
+       float2{-792.72012,819.41048},atan2f(19.411539f,114.904349f),-10.32,-9.44);
   // From the public path through both doorways to the terrace.
   both({{32.18,34.89},{23.48,34.73},{16.89,22.93},{16.12,21.58},
         {9.12,17.39},{8.436,16.108},{7.22,14.03},{7.29,12.45},
