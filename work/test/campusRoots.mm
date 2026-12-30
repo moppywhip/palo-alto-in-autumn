@@ -107,7 +107,8 @@ struct Visits {
        cantor,facing,1.24,2.74,.087);
   // Follow the gravel path to the four concentric steps, pass between
   // the round seats and cross the short bridge between the cypresses.
-  both({{-82.41,-12.84},{-64,-12.84},{-61.635,-13.18},{-61.49,-27.92}},
+  both({{-82.41,-12.84},{-64,-12.84},{-61.635,-13.18},{-61.49,-21.478},
+        {-60.14,-23.41},{-60.25,-26.876},{-61.49,-27.92}},
        cantor,facing,2.52,3.27,.17);
   both({{-62.13,-9.527},{-60.226,-9.527},{-59.482,-10.33},
         {-59.514,-12.527},{-60.37,-12.733},{-61.28,-12.563}},
@@ -116,15 +117,31 @@ struct Visits {
        cantor,facing,3.165,4.72,.18);
   both({{-107.5,-30.79},{-99,-30.79},{-91,-30.79},{-64,-30.79}},
        cantor,facing,2.79,3.22,.15);
-  both({{-65.671,16.322},{-65.612,1.42},{-68.929,-3.323},
+  // Walk in from Lomita between the two versions of Meditation
+  // and The Three Shades, then circle the group on the low slab.
+  both({{-68.751,16.322},{-68.712,5.837},{-69.131,1.42},{-68.929,-3.323},
         {-70.52,-7.526},{-72.52,-10.823},{-101.48,-11.02}},
        cantor,facing,2.28,2.77,.09);
+  both({{-70.08,14.04},{-71.34,10.36},{-74.86,10.35},{-75.17,8.929},
+        {-74.86,7.49},{-71.34,7.51},{-70.32,10.08},{-70.08,14.04}},
+       cantor,facing,2.39,2.59,.041);
+  both({{-75.11,-3.09},{-71.656,-3.09},{-71.61,-.082},{-75.18,-.082},{-75.11,-3.09}},
+       cantor,facing,2.49,2.67,.04);
+  both({{-61.49,-19.706},{-61.42,-23.039},{-62.62,-24.402},{-62.62,-26.653},
+        {-61.49,-27.92},{-64.394,-33.174},{-66.18,-30.79},{-70.06,-30.79}},
+       cantor,facing,3.15,3.27,.08);
   // The gravel behind the Gates reaches the west window wall.
   both({{-51.5,-18},{-51.5,-6}},cantor,facing,2.34,2.79,.088);
   for(float2 p:{float2{-58.1,-11.29},float2{-59.93,-13.817},
                 float2{-59.93,-8.451},float2{-65.1,-11.13}}){
    auto q=local(cantor.x,cantor.y,facing,p);
    check(w.solid(q.x,q.y,3.246f,.286f),"Missing bronze or seat",q,3.246);
+  }
+  for(float2 p:{float2{-73.27,8.82},float2{-67.36,1.63},float2{-66.09,9.52},
+                float2{-73.36,-1.53},float2{-61.47,-25.62},float2{-66.52,-32.88}}){
+   auto q=local(cantor.x,cantor.y,facing,p);
+   float level=p.y< -21.f?3.185f:2.615f-.008f*fmaxf(p.y+7.f,0.f);
+   check(w.solid(q.x,q.y,level,.286f),"Missing plinth",q,level);
   }
   // The close camera must meet the narrow bronze figures above
   // their bases. It should still swing freely in the middle opening.

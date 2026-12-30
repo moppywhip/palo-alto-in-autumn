@@ -509,6 +509,10 @@ def main():
         for title,base,_,_ in rodin.twins:
             casting=rodin.asset(title+'.glb')
             scene.overlay(casting,rodin.artifact(casting,base),'buildings',title)
+        for file,title,base,yaw,h,_,_ in rodin.outdoors():
+            casting=rodin.asset(file+'.glb')
+            scene.overlay(casting,rodin.artifact(casting,base+[0,h,0],yaw),'buildings',title)
+        scene.overlay(None,rodin.display_bases(),'buildings','Garden plinths')
         scene.overlay(None,rodin.garden(),'ground','Rodin gravel')
         scene.overlay(None,rodin.upper(),'ground','Sculpture terrace')
         scene.overlay(None,rodin.octagon(),'ground','Side steps')

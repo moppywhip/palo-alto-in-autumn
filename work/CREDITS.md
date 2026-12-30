@@ -26,7 +26,7 @@ https://www.openstreetmap.org/copyright
 * The yellow sculpture in front of the Cantor Arts Center depicts
   [Deborah Kass, *OY/YO*, 2019](https://museum.stanford.edu/exhibitions/deborah-kass-oyyo).
   The game uses a new mesh based on the dimensions of the Stanford installation.
-* Two models of Auguste Rodin's sculptures at Stanford use
+* These models of Auguste Rodin's sculptures at Stanford use
   photographs by [Emw](https://commons.wikimedia.org/wiki/User:Emw).
   Those images and the resulting meshes and textures are licensed under
   [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
@@ -46,6 +46,42 @@ https://www.openstreetmap.org/copyright
     [left](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_left_side.JPG),
     [right](https://commons.wikimedia.org/wiki/File:Eve_sculpture_by_Rodin%3B_right_side.JPG)
     views for the proportions, silhouettes and surface relief.
+  * *The Three Shades* (`Shades.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:The_Three_Shades_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:The_Three_Shades_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:The_Three_Shades_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:The_Three_Shades_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Meditation with Arms* (`Meditation.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Meditation_with_Arms_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Meditation_with_Arms_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Meditation_with_Arms_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Meditation_with_Arms_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Meditation without Arms* (`Muse.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Meditation_without_Arms_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Meditation_without_Arms_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Meditation_without_Arms_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Meditation_without_Arms_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *The Martyr* (`Martyr.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Martyr_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Martyr_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Martyr_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Martyr_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *The Prayer* (`Prayer.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Prayer_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Prayer_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Prayer_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Prayer_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
+  * *Seated Woman (Cybele)* (`Cybele.glb`) uses
+    [front](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_front_side.JPG),
+    [left](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_left_side.JPG),
+    [right](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_right_side.JPG),
+    [back](https://commons.wikimedia.org/wiki/File:Seated_Woman_(Cybele)_sculpture_by_Rodin%3B_back_side.JPG)
+    views for the outlines and modeled surface.
 * *Adam* by Auguste Rodin (`Adam.glb`) is adapted from
   [ArtNerd3D's scan of the Paris bronze](https://commons.wikimedia.org/wiki/File:Adam_(Auguste_Rodin).stl),
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -2035,6 +2035,16 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float sheen=pow(saturate(dot(n,normalize(eye+f.sun.xyz))),26.f)*shade;
   float high=pow(saturate(dot(n,normalize(eye+float3(.11,.963,.154)))),9.f);
   rgb+=(f.day.rgb*sheen*.033f+f.sky.rgb*high*.039f)*ao;
+ }else if(m==181){
+  // The oxidized surface blurs the sky into a broad lobe. Keep the
+  // warm reflected gravel and the brighter sun separate from it.
+  float3 r=reflect(-eye,n);
+  float sky=smoothstep(-.22f,.51f,r.y);
+  float3 lobe=mix(soil, f.sky.rgb,sky);
+  float3 tint=float3(1.096f,.943f,.716f);
+  float rim=pow(1.f-saturate(dot(n,eye)),3.3f);
+  float glint=pow(saturate(dot(n,normalize(f.sun.xyz+eye))),81.f);
+  rgb+=ao*(mix(ambient,lobe,.83f)*(.073f+.167f*rim)+f.day.rgb*shade*glint*.447f)*tint;
  }else if(m==17||m==15||m==39){
   float3 h=normalize(f.sun.xyz+eye);
   float spec=pow(saturate(dot(h,n)),m==17?94.f:56.f);

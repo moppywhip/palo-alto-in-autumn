@@ -131,9 +131,13 @@ def garden():
           (-85.32,-.167),(-86.64,-.558),(-96.99,-.558),(-97.,-6.07),
           (-110.04,-6.07)])
     # Open approach between the large shade trees towards Lomita.
-    entry=sh.Polygon([(-71.25,15.322),(-71.12,10.332),(-71.532,7.66),
-          (-72.92,4.46),(-73.45,-.49),(-62.36,-3.59),(-62.54,.86),
-          (-62.69,5.635),(-62.35,8.122),(-62.218,14.977)])
+    # The gravel flares around The Three Shades. Ease the edge
+    # back into the lawn under the shade tree by the street.
+    entry=sh.Polygon([(-71.581,15.322),(-71.599,14.669),(-71.876,13.982),
+          (-72.61,13.144),(-73.5,12.748),(-74.853,12.373),(-75.874,11.719),
+          (-76.612,10.53),(-76.912,9.201),(-76.798,7.168),(-76.19,5.184),
+          (-75.773,3.391),(-76.23,1.59),(-77.02,-1.705),(-62.36,-3.59),
+          (-62.54,.86),(-62.69,5.635),(-62.35,8.122),(-62.218,14.977)])
     yard=yard.union(entry).difference(sh.Point(-61.383,-11.235).buffer(7.04,quad_segs=36))
     # Limit triangle extent along the sloped edges and guarantee that
     # both sides of each crossfall break have matching heights.
@@ -158,8 +162,7 @@ def asset(filename):
 
 
 def artifact(obj,anchor=(0.,0.,0.),yaw=0.):
-    turn=np.array([[cos(yaw),0,sin(yaw)],[0,1,0],[-sin(yaw),0,cos(yaw)]])
-    axis=turn@basis
+    axis=pose(yaw)@basis
     start=origin+np.asarray(anchor)@basis
     for i,part,mat in obj.parts():
         data,ix=obj.arrays(part)
@@ -214,7 +217,7 @@ def plaque(p,title,x,y,z,w,h,lines=(),dir_x=(1.,0.)):
 
 def plinth(p,name,base,width,depth):
     x,y,z=base
-    p.box((x,z),width,depth,-.032,y+.021,(195,185,164),finish=stone)
+    p.box((x,z),width,depth,-.152,y+.141,(195,185,164),finish=stone)
     p.box((x,z),width-.142,depth-.142,y-.015,.016,(168,160,144),finish=stone)
     for s in (-1.,1.):
         p.box((x+s*.5*(width-.06),z),.06,depth,y-.019,.031,limestone,finish=stone)
@@ -224,6 +227,46 @@ def plinth(p,name,base,width,depth):
     v=z+depth*.5+.003
     p.box((u,v),.154,.01,y-.104,.069,(74,69,59),finish=bronze)
     plaque(p,name,u,y-.101,v+.006,.15,.063)
+
+
+# Bronze name on disk, tablet text, center in the Cantor frame, clockwise
+# quarter turns from the Gates, plinth height, width and depth in metres.
+# A negative quarter-turn looks toward Lomita. The gallery is level above
+# the row of cypresses, while the lower court falls toward the road.
+garden_casts=(
+    ('Shades','The Three Shades',-73.27,8.82,-1,.191,2.394,1.162),
+    ('Meditation','Meditation with Arms',-67.36,1.63,0,.382,.974,.981),
+    ('Muse','Meditation without Arms',-66.09,9.52,0,.372,.926,.938),
+    ('Martyr','The Martyr',-73.36,-1.53,-1,.387,2.063,1.305),
+    ('Prayer','The Prayer',-61.47,-25.62,0,.838,.944,.935),
+    ('Cybele','Seated Woman (Cybele)',-66.52,-32.88,2,1.129,1.22,1.239),
+)
+
+
+def pose(yaw):
+    return np.array([[cos(yaw),0,sin(yaw)],[0,1,0],[-sin(yaw),0,cos(yaw)]])
+
+
+def outdoors():
+    for file,title,u,v,turn,height,w,d in garden_casts:
+        level=3.185 if v< -21. else floor_level(u,v)
+        base=np.array([v+11.297,level-3.246,-u-57.576])
+        yield file,title,base,turn*tau/4,height,w,d
+
+
+def display_bases():
+    for file,title,base,angle,h,w,d in outdoors():
+        p=Pieces(origin+base@basis,pose(angle)@basis)
+        if file=='Cybele':
+            # Two courses, set back slightly from the broader foot.
+            p.box((0,0),w+.122,d+.122,-.165,.512,limestone,finish=stone)
+            p.box((0,0),w+.029,d+.029,.34,.02,(146,138,120),finish=stone)
+        plinth(p,title,(0,h,0),w,d)
+        if file=='Martyr':
+            # The figure is supported on a thin rectangular block
+            # under the torso, with one hand below the top plane.
+            p.box((.008,.015),1.13,.494,h-.012,.123,(185,169,139),finish=stone)
+        yield from p.finish()
 
 
 def backing(p):

@@ -216,10 +216,18 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   // Keep the specular response on the raised and polished surfaces.
   float2 stain=float2(p.y+.652f*p.x,.321f*p.x+p.z);
   float patina=smoothstep(.42f,.83f,noise(stain*4.356f));
-  float wear=smoothstep(.082f,.742f,n.y);
-  base*=mix(float3(.865f,.977f,1.021f),float3(.703f,.998f,1.103f),patina);
-  base*=.854f+.208f*noise(stain*26.f)+.172f*wear;
-  rough=clamp(rough+.115f+.146f*patina-.085f*wear,.29f,.665f);
+  float wear=smoothstep(.042f,.715f,n.y);
+  m=181;
+  // Amber on the exposed ridges, dull blue-green in the recesses.
+  // Suppress the very fine pitting once it falls below a pixel.
+  float footprint=max(length(dfdx(stain)),length(dfdy(stain)));
+  float pores=(noise(stain*109.f)-.5f)*(1.f-smoothstep(.0015f,.009f,footprint));
+  if(look.record.x>=0||look.record.w==-13){
+   // The tablet texture already records the warmer worn edges.
+   base*=mix(float3(.886f,.935f,.921f),float3(.718f,.963f,1.018f),patina);
+  }else base*=mix(float3(1.244f,1.064f,.888f),float3(.871f,1.117f,1.056f),patina);
+  base*=.808f+.329f*noise(stain*23.f)+.202f*wear+.251f*pores;
+  rough=clamp(rough+.075f+.137f*patina-.091f*wear+.103f*pores,.295f,.626f);
  }
  if(look.record.w==-4){
   // The six fixture banks come on as the sun drops behind the press box.
