@@ -12,7 +12,7 @@ int main(){
    auto g=cell.geo[cell.preferred];if(!g||!g->count)continue;
    if(length(g->center-p)<94+g->radius)src.push_back({g});
   }
-  for(auto& tr:city.trees)if(hypotf(p.x-tr.x,p.z-tr.z)<90)src.push_back({city.arboretum.at(tr.kind*10+tr.v),asTree(tr)});
+  for(auto& tr:city.trees)if(hypotf(p.x-tr.x,p.z-tr.z)<90)src.push_back({city.arboretum.at(tr.model()),asTree(tr)});
   ray.refresh(p,src,true);
   auto r=ray.snapshot();
   if(!r)return 3;

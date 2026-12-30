@@ -256,7 +256,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | `sh mac/compile test/reflectionRide.mm -o build/reflectionRide && build/reflectionRide` | Trace reflections from both directions on University Avenue. Check the hit triangles against a fresh scene and interrupt a refresh by jumping to Cantor. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
-| `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
+| `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre, Caltrain, Bloomingdale’s and Emerson. Measure changes in the visible canopy at one-centimetre intervals |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop. Use `build/cameraWalks 60 --visits` to cover all searchable addresses or `build/cameraWalks 120 --visits University` to filter by address. |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
 | `node test/lineP.mjs` | Check coach spacing, doors and both stops during two 40-minute simulations. |
@@ -278,7 +278,7 @@ Build products, saved previews, downloaded reference photos and raw survey files
 * [Main](work/mac/Main.mm) handles the Mac window and input. [Game](work/mac/Game.hh) runs the game and menus. [Renderer](work/mac/Renderer.hh) renders frames using [Metal](work/mac/autumn.metal).
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [The trailer guide](work/test/film/README.md) covers the [21 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
-* [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.
+* [Street trees](work/references/avenueTrees.md) describes the 114 plane trees on University, the two magnolias near Alma, the smaller group in Lytton Plaza and 81 individual crowns along Emerson and Lincoln.
 * [Cowper between Lincoln and Kingsley](work/references/cowper1140.md) shows how the paths under the sanctuary roof connect to the courtyard, the benches and Westminster House.
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.

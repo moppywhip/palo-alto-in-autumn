@@ -63,8 +63,13 @@ struct Mesh{
 #include "Orchard.hh"
 #include "CanopyLight.hh"
 struct Tree{
- // The University survey supplies one independent mesh per station.
- static constexpr int measured=200;
+ // Shared forms use the low 200 slots. The remaining slots in a
+ // detail level identify individual measured trees, across all species.
+ static constexpr int measured=200,slots=1000;
+ static constexpr int model(int kind,int variant){
+  return variant>=measured?variant:kind*10+variant;
+ }
+ int model()const{return model(kind,v);}
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
  float4 crown,shape,wallA,wallB;
 };
@@ -168,7 +173,7 @@ struct City{
   for(int k=0;k<=18;k++)for(int j=0;j<(k==0?6:k==4?5:3);j++)treeKeys.emplace_back(k,j);
   for(const auto& t:trees)if(t.v>=Tree::measured){
    int i=t.v-Tree::measured;
-   if(i>=128||(t.kind!=0&&t.kind!=5)||t.w<=0.f||t.h<=0.f)throw std::runtime_error("Invalid registered tree");
+   if(t.v>=Tree::slots||t.kind<0||t.kind>18||t.kind==4||t.kind==7||t.kind==12||t.w<=0.f||t.h<=0.f)throw std::runtime_error("Invalid registered tree");
    if(i>=measuredSizes.size())measuredSizes.resize(i+1);
    if(measuredSizes[i].x>0)throw std::runtime_error("Duplicate registered tree");
    measuredSizes[i]={t.w,t.h};
@@ -512,7 +517,7 @@ struct City{
   }}
   for(auto [kind,j]:treeKeys)for(int level=0;level<3;level++){
    @autoreleasepool{
-    int k=kind*10+j;
+    int k=Tree::model(kind,j);
     MeshArchive::Record src;
     bool staged=archive.read(MeshArchive::Tree,k,level,src)&&src.item.extra%7==0;
     JSValue* data=staged?nil:[game invokeMethod:@"tree" withArguments:@[@(kind),@(j),@(level)]];

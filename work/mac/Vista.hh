@@ -26,7 +26,7 @@ struct Vista {
   for(auto [kind,v]:city.treeKeys){
    bool measured=v>=Tree::measured;
    float2 extent=measured?city.measuredSizes.at(v-Tree::measured):float2{1,1};
-   auto model=city.arboretum.at(2000+kind*10+v);
+   auto model=city.arboretum.at(2000+Tree::model(kind,v));
    auto pass=[MTLRenderPassDescriptor renderPassDescriptor];
    auto dst=pass.colorAttachments[0];
    dst.texture=crowns;dst.slice=measured?114+v-Tree::measured:kind*6+v;dst.loadAction=MTLLoadActionClear;

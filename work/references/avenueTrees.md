@@ -27,3 +27,20 @@ node test/circle.mjs
 ```
 
 The first test checks the three levels, wood-to-shoot contacts, all cable wraps and their bulbs, and the finished map. The second checks both sidewalks and the center island. On an Apple silicon Mac, after staging the current game assets, `test/crown.mm` checks the index ranges and facade clearances and `test/wind.mm` checks the motion vectors with wind active and paused.
+
+## Emerson Street and Lincoln Avenue
+
+[The municipal inventory](https://opengis.cityofpaloalto.org/OpenGisData/) and the corrected curb plan supply the anchor points. The [county lidar report](https://noaa-nos-coastal-lidar-pds.s3.amazonaws.com/laz/geoid18/9329/supplemental/312020310_SantaClara_County_CA_2020_LidarReport.pdf) describes leaf-off conditions in the 2020 flight. Returns through the outer crown are useful for the height and sweep of the large branches, but leave gaps underneath. The [2025 aerial](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) helps identify gaps that should remain, particularly near the alley along Lincoln.
+
+[side_street_trees.py](../geo/side_street_trees.py) reads the game's corrected plantings and lets nearby trees, including backyard trees, compete for each return. It keeps the existing planting when the returns are sparse or disagree substantially with its height or extent. In the 81 accepted crowns it fits 5,081 groups to the returns, then grows secondary branches within that footprint. The placement, age, amount of foliage and precise shape of individual limbs are estimates. [Western catalpa](https://trees.stanford.edu/ENCYC/CATbi.htm) shifts toward yellow while the fern pines stay green.
+
+The [records](../geo/sideStreetCrowns.js) include the additional shoots. The game builds the same fork structure for walking, shadows and reflections. Separate texture layers hold their distant silhouettes. The same shape also determines where the breeze lifts loose leaves.
+
+With the local 3DEP tiles prepared in `build/cloud`, regenerate from `work` and run the geometry checks.
+
+```sh
+python3 geo/side_street_trees.py
+node test/sideStreetTrees.mjs
+```
+
+The native `test/canopyTravel.mm` scene at Emerson holds the view and wind still, then changes the distance used to select detail in one-centimetre increments. This isolates abrupt transitions. Camera motion, video compression and wind require a separate visual check.

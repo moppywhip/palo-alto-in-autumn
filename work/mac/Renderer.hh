@@ -239,7 +239,7 @@ struct Renderer {
      float d=hypotf(p.x-tr.x,p.z-tr.z);
      if(d>range)continue;
      int lod=d<(quality>2?52:34)&&quality>=2?1:0;
-     stuff.push_back({city.arboretum.at(lod*1000+tr.kind*10+tr.v),asTree(tr)});
+     stuff.push_back({city.arboretum.at(lod*1000+tr.model()),asTree(tr)});
     }
    }
    rays.refresh(p,stuff,cut);
@@ -428,7 +428,7 @@ struct Renderer {
     if(step>0&&step<CanopySteps::full)ob.last.w=progress;
    }
    ob.pigment.w=cast?live:choice.coverage;
-   int key=1000*lod+t.kind*10+t.v;
+   int key=1000*lod+t.model();
    groups[key].push_back(ob);
    if(!cast&&lod>2)nearbyTrees[key].push_back(&t);
    if(choice.split){

@@ -3,7 +3,7 @@
 import {Batch,Frame,up,unit,add,mul,sub} from './mesh.js'
 import {M,pi,TAU,abs,cos,sin,hypot,rng,floor,round,min,max,clamp,smooth,mix,tint,blend} from './palette.js'
 import {treeHue} from './forest.js'
-import {avenueRecords,firstMeasured,avenueRoot,alongProfile,trunkProfile} from './avenueSurvey.js'
+import {measuredRecords,firstMeasured,avenueRoot,alongProfile,trunkProfile} from './avenueSurvey.js'
 import {identity} from './botany.js'
 import {bladeId,bladeBank,widthOf,lengthOf} from './leaf.js'
 // Own a small moving asset per outline. The asset IDs 14..63 are reserved
@@ -76,7 +76,7 @@ export class Breeze{
      const low=z< -436,root=low?min(0,this.nav.height(x,z)):0
      let a=rng(x*17.32-z*2.81),base=treeHue(tree),oak=kind===3||kind===5||species===16||species===17||species===11
      let n=oak?1:species===8?12:side===2?12:side===1||side===4?7:5
-     const tips=tree[10]&&avenueRecords[tree[10]-firstMeasured][8]
+     const tips=tree[10]&&measuredRecords[tree[10]-firstMeasured][8]
      for(let k=0;k<n;k++){
       let color=blend(base,a.pick(colors),oak?.765:a.b(.13,.606))
       let angle=a()*TAU,p=a.b(.22,.852)*r

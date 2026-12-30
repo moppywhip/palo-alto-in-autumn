@@ -51,7 +51,7 @@ int main(int argc,char** argv){
    page(A::Actor,k,l,@"asset",@[ident,@(l),@(car)],!preview);
   }
   for(auto [k,v]:w.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
-   page(A::Tree,k*10+v,l,@"tree",@[@(k),@(v),@(l)],true);
+   page(A::Tree,Tree::model(k,v),l,@"tree",@[@(k),@(v),@(l)],true);
   }
   if(preview){
    check(count==pack.directory.size(),"Unexpected street data in preview");

@@ -3,8 +3,8 @@
 // Coordinates on this page are already in metres on the University grid.
 import {Batch,add,mul,sub,unit,dist} from './mesh.js'
 import {M,TAU,atan2,cos,sin,min,max,floor,rng,sqrt,hypot,blend,mix,tint,clamp} from './palette.js'
-import {circle,limb,sprayScale} from './botany.js'
-import {avenueRecords,firstMeasured,trunkProfile,alongProfile} from './avenueSurvey.js'
+import {circle,limb,sprayScale,barkColors,materials} from './botany.js'
+import {measuredRecords,firstMeasured,trunkProfile,alongProfile} from './avenueSurvey.js'
 const lerp=(a,b,u)=>add(a,mul(sub(b,a),u))
 function centroid(points){
  let x=0,y=0,z=0
@@ -77,13 +77,16 @@ function base(b,profile,hue,lod,seed){
   b.tube(point(1.159),point(1.185),W*.728,W*.771,r.pick([0x8c7058,0x645144,0xa38061]),M.PLANK,11)
  }
 }
-export function avenueTree(id,lod){
+export function avenueTree(id,lod,kind){
  const b=new Batch(4096),pr=trunkProfile(id)
  const {x,z,line,fork,radius,height}=pr
- const row=avenueRecords[id-firstMeasured],records=row[8],magnolia=!!row[9]
+ const row=measuredRecords[id-firstMeasured],records=row[8]
+ const [frond,surface]=materials(kind)
+ const green=kind===5||kind===16||kind===17||kind===11
  const seed=4521.2+x*823.23+z*417.16
  const r=rng(seed),wood=rng(seed+273.2)
- const bark=magnolia?r.pick([0x69574b,0x756459,0x605b54]):r.pick([0x998e7a,0x9d917d,0x988b78,0x92806b,0x8f816e])
+ const bark=kind===5?r.pick([0x69574b,0x756459,0x605b54]):kind===0?
+  r.pick([0x998e7a,0x9d917d,0x988b78,0x92806b,0x8f816e]):r.pick(barkColors[kind])
  const head=line[line.length-1][0]
  base(b,pr,bark,lod,seed)
  const shoots=records.map(([x,y,z,w],i)=>({p:[x*.01,y*.01,z*.01],w:w*.01,i}))
@@ -185,7 +188,7 @@ export function avenueTree(id,lod){
   step(start,g,0,w,bark,hue+r.b(-.145,.145))
  }
  if(lod===2)b.terminals=new Float32Array(shoots.flatMap(t=>[...t.p,t.w,t.bright,t.temp,t.ori]))
- const cover=sprayScale(magnolia?5:0,lod)
+ const cover=sprayScale(kind,lod)
  for(const {p,w,bright,temp,ori,i} of shoots){
   const rand=rng(seed+i*170.394)
   const h=p[1]/height
@@ -201,18 +204,18 @@ export function avenueTree(id,lod){
    const k=lod===2?j>5?.812:1.289:lod===1?1.621:2.047
    const width=cover*k*w*rand.b(.914,1.431)
    let norm=unit(...add(mul(normalOut,.774),mul(radial,.857)))
-   const color=magnolia?blend(0xc0c4b6,0xfffdf1,rand.b(.56,.94)):blend(dyestuff,0xfffaed,rand.b(.031,.712))
+   const color=green?blend(0xc0c4b6,0xfffdf1,rand.b(.56,.94)):blend(dyestuff,0xfffaed,rand.b(.031,.712))
    const shade=bright*rand.b(.857,1.156)*(.749+.336*h)
    b.spray(pt,a+rand.b(-.947,.784),rand.b(-1.493,1.446),width,width*rand.b(.856,1.199),rand()*TAU,
-    color,magnolia?M.OAK:M.LEAF,norm,shade,rand()>.5)
+    color,frond,norm,shade,rand()>.5)
   }
  }
  // An integer tag on the local bark coordinate enables flaking plates
  // on this species alone without changing the material or draw groups.
  for(let j=0;j<b.vi;j++){
   if(b.n[4*j+3]!==M.PLANE)continue
-  if(magnolia)b.n[4*j+3]=M.BARK
-  else b.v[j*5+3]+=24
+  b.n[4*j+3]=surface
+  if(kind===0)b.v[j*5+3]+=24
  }
  return b
 }

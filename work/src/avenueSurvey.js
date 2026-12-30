@@ -1,12 +1,15 @@
 // t[10] identifies the measured crown even when a prepared map
 // is serialized and opened again.
 import {avenueRecords,smallRecords} from '../geo/avenueCrowns.js'
+import {sideStreetRecords} from '../geo/sideStreetCrowns.js'
 import {rng,clamp,cos,sin,mix} from './palette.js'
 export {avenueRecords}
+export const measuredRecords=avenueRecords.concat(sideStreetRecords)
 export const firstMeasured=200
 const key=(x,z)=>x+'|'+z
 const rowBySite=new Map(avenueRecords.map((v,i)=>[key(v[0],v[1]),i]))
 for(const [i,t] of avenueRecords.entries())if(t[9])rowBySite.set(key(...t[9]),i)
+const sideBySite=new Map(sideStreetRecords.map((v,i)=>[key(v[0],v[1]),i+avenueRecords.length]))
 const fillBySite=new Map(smallRecords.map(t=>[key(t[0],t[1]),t]))
 export function registerCrowns(data){
  for(const t of data.t){
@@ -37,10 +40,24 @@ export function registerCrowns(data){
   }
  }
 }
+// The side streets have a mix of species. Retain the recorded habit
+// and the existing root and well. The measured shape already includes
+// the lean and asymmetry previously applied to the shared form.
+export function registerSideStreets(data){
+ for(const t of data.t){
+  const i=sideBySite.get(key(t[0],t[1]))
+  if(i===undefined)continue
+  const [,,h,w]=measuredRecords[i]
+  t[3]=h*.01;t[4]=w*.01
+  t[8]=[t[8]?.[0]??t[2],0,0,0,0,0,0]
+  t[9]=t[9]||null
+  t[10]=firstMeasured+i
+ }
+}
 // The shaft and the string of small bulbs use the same centre line,
 // including the slight sweep above breast height and the fork swelling.
 export function trunkProfile(id){
- const [x,z,h,w,d,lower,dx,dz]=avenueRecords[id-firstMeasured]
+ const [x,z,h,w,d,lower,dx,dz]=measuredRecords[id-firstMeasured]
  const r=rng(x*3.731+z*107.1+6778),height=h*.01,width=w*.01
  const radius=d*.005,fork=lower*.01
  const lean=[dx*.01,dz*.01]

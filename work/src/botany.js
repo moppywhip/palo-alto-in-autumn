@@ -56,6 +56,10 @@ export function treeHue(t){
  let type=identity(t),a=rng(x*5.12+z*.36+603)
  if(!shape&&type<15)return a.pick(autumn[k])
  if(type===7)return a.pick(t[9]?.startsWith('Phoenix')?[0x5d7334,0x72783d,0x777f4c]:[0x647942,0x61754a,0x76864b])
+ // The inventory groups all three habits together. The catalpas
+ // along Emerson turn pale gold while the fern pines stay cool green.
+ if(type===5&&t[9]?.startsWith('Catalpa '))return a.pick([0xb7a836,0xc2ad38,0xb5ac41,0xd3b744,0x999138,0xcbaf3b])
+ if(type===5&&t[9]?.startsWith('Podocarpus '))return a.pick([0x465f3c,0x516940,0x4e6438,0x405639,0x485e38])
  if(type===5&&t[9]?.startsWith('Magnolia grandiflora'))return a.pick([0x4e602e,0x4f6539,0x556d3e,0x556230,0x506636,0x4e693a])
  if(type===3&&k===3)return a.pick([0x545e2e,0x656c34,0x757535,0x6b7137,0x536232,0x59652b])
  // Some private species are inferred only at the family level.
@@ -157,7 +161,7 @@ const habit=[
  [2.778,3.428,14,.444,.426], // camphor
  [3.067,4.483,12,.401,.291]  // northern red oak
 ]
-const barkColors=[
+export const barkColors=[
  [0x9a8973,0x867361,0x927c6d,0x948473],
  [0x655344,0x6e5547,0x685441], [0x696154,0x726858],
  [0x54473c,0x504337,0x5d4939], [], [0x746455,0x695948,0x694f3d],
@@ -167,13 +171,18 @@ const barkColors=[
  [0x786254,0x79705f,0x765f4a], [0x504537,0x584942,0x58453e],
  [0x685643,0x62543f,0x735f4b], [0x61584d,0x665243,0x706351]
 ]
+export function materials(typ){
+ const leaf=typ===12?M.PINE:typ===1||typ===6||typ===10||typ===15?M.ORANGE:
+  typ===2||typ===0?M.LEAF:M.OAK
+ const bark=typ===0||typ===13||typ===14||typ===11?M.PLANE:M.BARK
+ return [leaf,bark]
+}
 export function broadleaf(typ,seed,lod){
  const b=new Batch(4096),r=rng(seed+typ*71),rnd=rng(seed+501)
  const live=typ===3||typ===16,plane=typ===0,elm=typ===9,birch=typ===13,pine=typ===12
  const gum=typ===1,magnolia=typ===5,ginkgo=typ===8,pear=typ===10,myrtle=typ===14
  const wide=live||elm||typ===11||pine||typ===15||typ===17
- const frond=pine?M.PINE:live||magnolia||elm||birch||myrtle||typ===11||ginkgo||typ===17||typ===18?M.OAK:gum||typ===6||typ===15||pear?M.ORANGE:M.LEAF
- const bark=plane||birch||myrtle||typ===11?M.PLANE:M.BARK
+ const [frond,bark]=materials(typ)
  const cover=sprayScale(typ,lod)
  const c=r.pick(barkColors[typ])
  let [first,lower,branches,belt,bend]=habit[typ]

@@ -100,6 +100,6 @@ assert(count>9000&&lit>80&&lamps>100000)
 // after every other survey and street alignment has also run.
 const prepared=JSON.parse(readFileSync('geo/world.json'))
 prepareWorld(prepared)
-assert.deepEqual(prepared.t.filter(t=>t[10]).map(t=>t[10]).sort((a,b)=>a-b),trees.map(t=>t[10]))
+assert.deepEqual(prepared.t.filter(t=>t[10]&&t[10]<firstMeasured+avenueRecords.length).map(t=>t[10]).sort((a,b)=>a-b),trees.map(t=>t[10]))
 assert(avenueRecords.find(r=>r[0]===12.86)[8].every(a=>a[0]>-560))
 console.log(trees.length,'individual crowns,',count,'shoots,',welds,'close wood contacts,',lit,'strings of lights,',lamps/24,'bulbs.')

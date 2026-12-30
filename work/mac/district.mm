@@ -108,7 +108,7 @@ int main(int argc,char** argv){
    writer.add(MeshArchive::Actor,k,l,model);
   }
   for(auto [k,v]:city.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
-   writer.add(MeshArchive::Tree,k*10+v,l,[city.game invokeMethod:@"tree" withArguments:@[@(k),@(v),@(l)]]);
+   writer.add(MeshArchive::Tree,Tree::model(k,v),l,[city.game invokeMethod:@"tree" withArguments:@[@(k),@(v),@(l)]]);
   }
   printf("Compiled models in %.2f s\n",seconds()-t);fflush(stdout);
   if(early){

@@ -73,7 +73,7 @@ import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
-import {registerCrowns} from './avenueSurvey.js'
+import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
@@ -84,7 +84,7 @@ const park=connected?cutRegion(campusOutline,new Set(['El Camino Real','Universi
 const cellSize=45
 // This stage applies survey corrections to plain data, before the spatial
 // index, bookings, lights and interactive scene objects are constructed.
-export function prepareWorld(data){
+export function prepareSites(data){
   caminoSurvey(data)
   heritageTrees(data)
   bryantFronts(data)
@@ -108,6 +108,10 @@ export function prepareWorld(data){
   replaceGalvez(data)
   plantMedian(data)
   registerCrowns(data)
+}
+export function prepareWorld(data){
+  prepareSites(data)
+  registerSideStreets(data)
   prepareGround(data)
 }
 export class World{

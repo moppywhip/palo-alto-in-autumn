@@ -3,15 +3,18 @@
 // Run from work after packing the city. Requires a Metal device.
 #include "../mac/Renderer.hh"
 
-enum class Walk { Theatre, Caltrain, Bloomingdales };
+enum class Walk { Theatre, Caltrain, Bloomingdales, Emerson };
 static bool travel(City& city,Renderer& r,Texture target,Walk stop){
+ const bool emerson=stop==Walk::Emerson;
  const bool rail=stop==Walk::Caltrain,garden=stop==Walk::Bloomingdales;
  constexpr int w=1920,h=960,tile=32;
- if(garden)city.view(-418.41f,-400.72f,-1.44f,.041f);
+ if(emerson)city.view(-7.222f,713.544f,1.437f,.12f);
+ else if(garden)city.view(-418.41f,-400.72f,-1.44f,.041f);
  else if(rail)city.view(-230.412,86.76,1.514f,-.092f);
  else city.view(42.585,-9.443,.021f,.067f);
  city.third=true;
- city.observer=garden?Player{-418.944f,2.338f,-396.142f,-1.44f,.041f,60}:
+ city.observer=emerson?Player{-7.381f,2.296f,709.118f,1.437f,.12f,60}:
+                    garden?Player{-418.944f,2.338f,-396.142f,-1.44f,.041f,60}:
                     rail?Player{-230.969,2.374,82.039,1.514f,-.092f,60}:
                     Player{38.597,1.504,-9.162,.021f,.067f,59};
  r.invalidate();
@@ -26,7 +29,7 @@ static bool travel(City& city,Renderer& r,Texture target,Walk stop){
  vector<float> previous(w*h);
  int peak=0,patch=0,total=0;
  for(int cm=-160;cm<=160;cm++){@autoreleasepool{
-  if(rail||garden)city.p.z=start.z+cm*.01f;
+  if(rail||garden||emerson)city.p.z=start.z+cm*.01f;
   else city.p.x=start.x+cm*.01f;
   Cmd cmd=[r.queue commandBuffer];
   r.cursor=base;
@@ -50,7 +53,7 @@ static bool travel(City& city,Renderer& r,Texture target,Walk stop){
  }}
  city.p=start;
  printf("%s, 320 one-centimetre steps, peak %d pixels, busiest 32 px square %d, total %d\n",
-   rail?"Caltrain":garden?"Bloomingdale’s":"Stanford Theatre",peak,patch,total);
+   emerson?"Emerson":rail?"Caltrain":garden?"Bloomingdale’s":"Stanford Theatre",peak,patch,total);
  // Require the sweep to actually cross a transition. Allow for a different
  // dither phase or small variations in rasterization between Metal devices.
  return total>0&&peak<350&&patch<80;
@@ -64,6 +67,7 @@ int main(){
   if(!travel(c,r,target,Walk::Theatre))return 3;
   if(!travel(c,r,target,Walk::Caltrain))return 4;
   if(!travel(c,r,target,Walk::Bloomingdales))return 5;
+  if(!travel(c,r,target,Walk::Emerson))return 6;
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"Canopy distance test failed: %s\n",e.what());return 1;}}
 }

@@ -55,15 +55,17 @@ vertex Skyline longView(device const FarVertex* data [[buffer(0)]],constant Fram
  o.uv=0;o.layer=0;
  if((int(a.pos.w)&255)==127){
   float2 radial=normalize(f.eyeTime.xz-p.xz);
-  float side=float(a.n.y);
+  float side=sign(float(a.n.y));
   float r=float((int(a.pos.w)>>8)&255)/82.f;
   float u=side>0?1.f:0.f;
-  if(a.n.x<0)u=1.f-u;
-  // A registered tree has its own silhouette in the second bank.
+  // High bits ride in the magnitude of the signed side byte. Only
+  // shared tree forms can be mirrored. See tree() in vista.mjs.
   bool measured=int(a.n.w)==-128;
+  if(!measured&&a.n.x<0)u=1.f-u;
   p.xz+=float2(radial.y,-radial.x)*side*(8.74f*r)*(measured?1.f:1.f+float(a.n.w)/127.f);
   o.uv=float2(u,1.f-float(a.n.z)/126.f);
-  o.layer=measured?114+int(a.n.x):a.n.x<0?-1-int(a.n.x):int(a.n.x);
+  int index=(abs(int(a.n.y))-1)*256+(int(a.n.x)&255);
+  o.layer=measured?114+index:a.n.x<0?-1-int(a.n.x):int(a.n.x);
  }
  o.delta=p-f.eyeTime.xyz;
  o.position=projectEye(o.delta*(a.rgb.w==0?1.048f:1.f),f);

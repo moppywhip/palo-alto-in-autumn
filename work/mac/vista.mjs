@@ -81,7 +81,11 @@ function tree(x,z,y,h,w,color,model,flip,u=0,v=0,knots=[0,0,0,0],measured=false,
    yy+=(2.58+.82*(h-.3)-2.485*h)*(14-rise)/11.515*f*f*(3-2*f)
   }else if(!measured)yy+=Math.min(4.04*Math.max(-.644,1-h),3.48*h-.239)*Math.min(1,t*4,(1-t)*2.21)
   let X=x+u*q,Z=z+v*q
-  let k=point(g,X,yy,Z,flip?-1-model:model,s,Math.round(t*126),color>>16,(color>>8)&255,color&255,127,Math.max(1,Math.min(255,Math.round(w*82))))
+  // Ordinary silhouettes use signed x to mirror a shared texture. For
+  // registered trees use the whole byte and store high bits in |side|.
+  const code=measured?model&255:flip?-1-model:model
+  const side=measured?s*(1+(model>>8)):s
+  let k=point(g,X,yy,Z,code,side,Math.round(t*126),color>>16,(color>>8)&255,color&255,127,Math.max(1,Math.min(255,Math.round(w*82))))
   // Encode the low-frequency lobe harmonics in horizontal silhouette.
   if(measured)g.vertices[k*4+2]|=128<<24
   else g.vertices[k*4+2]|=(Math.round(Math.max(-.48,Math.min(.48,knots[0]+s*knots[2]))*127)&255)<<24

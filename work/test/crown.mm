@@ -83,7 +83,7 @@ static bool checkPathCrowns(const City& city){
   auto ob=asTree(t);
   if(ob.last.z>=0)return false;
   for(int lod=0;lod<=3;lod++){
-   const auto& g=city.arboretum.at(t.kind*10+t.v+1000*lod);
+   const auto& g=city.arboretum.at(t.model()+1000*lod);
    int tips=0;
    for(int j=0;j<g->num;j++){
     const auto& src=g->verts()[j];
@@ -130,7 +130,7 @@ int main(){
   for(auto& t:c.trees){
    if(!t.wallA.w)continue;
    ++count;if(t.wallB.w)++pairs;
-   auto g=c.arboretum.at(t.kind*10+t.v+3000);
+   auto g=c.arboretum.at(t.model()+3000);
    Instance ob=asTree(t),free=ob;
    free.wallA=free.wallB=float4{};
    bool moved=false;
@@ -181,9 +181,9 @@ int main(){
   }
   // The inventory includes both special redwoods, the extra plane trees
   // and the measured crowns. Only the palms use separate fronds.
-  if(c.measuredSizes.size()!=116||models+3!=c.treeKeys.size())return 23;
+  if(c.measuredSizes.size()!=197||models+3!=c.treeKeys.size())return 23;
   for(auto [kind,v]:c.treeKeys)
-   if(bool(c.arboretum.at(3000+kind*10+v)->detail)!=(kind!=7))return 25;
+   if(bool(c.arboretum.at(3000+Tree::model(kind,v))->detail)!=(kind!=7))return 25;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);

@@ -15,7 +15,7 @@ export function plantedModel(t,y){
  return row
 }
 export function sprout(typ,variant,lod){
- if(variant>=firstMeasured)return avenueTree(variant,lod)
+ if(variant>=firstMeasured)return avenueTree(variant,lod,typ)
  const seed=11027+variant*219+typ*7
  return typ===4?sequoia(seed,lod,variant===3,variant===4):typ===7?palm(variant,seed,lod):broadleaf(typ,seed,lod)
 }
