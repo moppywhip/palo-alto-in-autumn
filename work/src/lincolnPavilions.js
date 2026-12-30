@@ -1,10 +1,9 @@
 // Lincoln near Waverley. The broad porch of the one-storey bungalow
 // ends under a low gable between taller pavilions. Across the road the
 // brown shingle house has a long west veranda and projecting upper bow.
-import {M,pi,cos,sin,hypot,atan2,tint,round} from './palette.js'
-import {up} from './mesh.js'
+import {M,pi,hypot,atan2,tint,round} from './palette.js'
 import {sash,skirt} from './carpentry.js'
-import {doorLight,dividedLight as light,squarePost,wood,fascia} from './porchFrame.js'
+import {gardenWalk,doorLight,dividedLight as light,squarePost,wood,fascia} from './porchFrame.js'
 import {chimney} from './eastHomeParts.js'
 import {hipped,downspout,sconce,course} from './woodwork.js'
 import {bush,pots,tuft} from './garden.js'
@@ -14,7 +13,7 @@ import {ivy} from './emersonWest.js'
 
 const bay=0x465e34,cedar=0x907963,mahogany=0x723e30,tan=0xb49373,coal=0x423a35
 const chestnut=0x683f2d,trim=0x573e30,gravel=0xb9aa91,linen=0xc6bfad,slate=0x524c4b
-const spruce=0x416057,moss=0x556931,ochre=0xf6ce74,clay=0xa35e45
+const spruce=0x416057,moss=0x556931,ochre=0xf6ce74
 export const pavilions={
  50646:{color:cedar,side:M.SHAKE,trim,shingles:0x7f5949,casing:mahogany,
   base:.805,ceiling:3.092,inset:[-3.28,3.28,2.537],sill:trim,deck:0x78503a,skirt:0x6f5544,
@@ -44,32 +43,6 @@ export function lincolnPalms(data){
   t[2]=7;t[3]=height;t[4]=radius;t[5]=diameter
   t[8]=[7,3,-1,6,5,2,1]
   t[9]='Phoenix'
- }
-}
-
-// A sequence of smooth turns under the palms. Use path length for
-// the aggregate texture, so the grain carries across the brick bands.
-function gardenWalk(f,l,points,w,c,bands=false){
- if(!l)return
- let length=0,prev
- for(let j=1;j<points.length;j++){
-  const [a,b]=points[j-1],[u,v]=points[j],n=round(hypot(u-a,v-b)/.28)
-  for(let i=j===1?0:1;i<=n;i++){
-   const t=i/n,x=a+(u-a)*t*t*(3-2*t),z=b+(v-b)*t
-   const angle=atan2(6*t*(1-t)*(u-a),v-b)
-   const pt=s=>f.p(x+s*.5*w*cos(angle),.144,z-s*.5*w*sin(angle))
-   const L=pt(-1),R=pt(1)
-   if(prev){
-    let d=length+hypot(x-prev.x,z-prev.z)
-    f.b.quad(prev.R,prev.L,L,R,c,M.CONCRETE,up,[0,length/1.87,w/1.87,d/1.87])
-    if(bands&&l===2&&i===n&&j<points.length-1){
-     f.flat(x,.148,z,w,.134,clay,M.BRICKWALK)
-     for(let k=1;k<10;k++)f.flat(x+w*(k*.1-.5),.15,z,.012,.136,linen,M.CONCRETE)
-    }
-    length=d
-   }
-   prev={x,z,L,R}
-  }
  }
 }
 

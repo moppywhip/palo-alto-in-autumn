@@ -1,8 +1,8 @@
 // A measured opening lives on one surveyed edge, in local metres. Keep
 // the porch under the main roof, so that it reads in silhouette and casts
 // the same shadow from the other side of the road.
-import {Frame,edge} from './mesh.js'
-import {M,pi,min,max,ceil,round,rng,tint,hypot,atan2} from './palette.js'
+import {Frame,edge,up} from './mesh.js'
+import {M,pi,cos,sin,min,max,ceil,round,rng,tint,hypot,atan2} from './palette.js'
 import {clearance,roof,roofProfile,wall} from './roof.js'
 import {sash} from './carpentry.js'
 import {course,transomDoor} from './woodwork.js'
@@ -162,6 +162,14 @@ export function doorLight(f,x,B,paint,c,l,n=3,z=.018){
  transomDoor(f.sub(x,0),z,B,paint,c,l,n)
  if(l===2){
   const q=f.sub(x,z,0,B)
+  if(!n){
+   // Solid leaves have no transom hardware. Stand the plate proud of the
+   // raised panels and turn the knob out toward the street.
+   q.box(.42,1,.185,.089,.249,.078,0x594830,M.METAL)
+   q.box(.42,1,.226,.068,.206,.013,0xa6864c,M.METAL)
+   q.ball(.42,.962,.268,.047,0xc1a262,M.METAL)
+   q.front(.42,1.063,.235,.019,.032,shade)
+  }
   q.front(0,.008,.247,.924,.017,shade)
   q.flat(0,.031,.493,.891,.471,0x957453,M.FABRIC)
   for(let s of [-1,1])q.flat(0,.034,.496+.172*s,.872,.018,shade,M.FABRIC)
@@ -177,6 +185,32 @@ export function squarePost(f,x,z,b,h,w,c,l){
   wood(f,x,b+.251,z,w+.089,.039,w+.09,tint(c,.901))
   wood(f,x,h-.153,z,w+.11,.036,w+.108,tint(c,.948))
   wood(f,x,h-.197,z,w+.037,.043,w+.04,tint(c,.872))
+ }
+}
+
+// Use accumulated length through each turn so the grain of the walk
+// stays continuous across the optional brick bands.
+export function gardenWalk(f,l,points,w,c,bands=false,material=M.CONCRETE){
+ if(!l)return
+ let length=0,prev
+ for(let j=1;j<points.length;j++){
+  const [a,b]=points[j-1],[u,v]=points[j],n=round(hypot(u-a,v-b)/.28)
+  for(let i=j===1?0:1;i<=n;i++){
+   const t=i/n,x=a+(u-a)*t*t*(3-2*t),z=b+(v-b)*t
+   const angle=atan2(6*t*(1-t)*(u-a),v-b)
+   const pt=s=>f.p(x+s*.5*w*cos(angle),.144,z-s*.5*w*sin(angle))
+   const L=pt(-1),R=pt(1)
+   if(prev){
+    let d=length+hypot(x-prev.x,z-prev.z)
+    f.b.quad(prev.R,prev.L,L,R,c,material,up,[0,length/1.87,w/1.87,d/1.87])
+    if(bands&&l===2&&i===n&&j<points.length-1){
+     f.flat(x,.148,z,w,.134,0xa35e45,M.BRICKWALK)
+     for(let k=1;k<10;k++)f.flat(x+w*(k*.1-.5),.15,z,.012,.136,0xc6bfad,M.CONCRETE)
+    }
+    length=d
+   }
+   prev={x,z,L,R}
+  }
  }
 }
 

@@ -133,6 +133,78 @@ fit(64585, [
     [(0,0,3.754)]
 ])
 
+# Waverley. The two-storey mass stops short of a low rear extension.
+fit(50987, [
+    [(0,-.462,6.257),(0,.424,9.857),(.499,0,6.691),(-.361,0,11.274),*ends(-3.425,9.281)],
+    [(0,0,5.986),*ends(-3.425,9.281)],
+    [(0,0,3.685)]
+])
+
+# 405. The axes on the upper chamber run square to the parcel. The
+# original 0.53 m stagger belongs to the overhanging eave, not the wall.
+revised[64590] = [records[64590][4][0:20]+[
+    356.627,821.874, 361.824,821.874, 362.711,823.422, 365.55,823.422,
+    365.61,826.41, 371.81,826.41],14]
+fit(64590, [
+    [(.315,0,6.798),(-.365,0,6.36),*ends(1.705,8.014),(60,0,164),(-60,0,152)],
+    [(.329,0,8.662),(-.348,0,5.847),*ends(7.793,13.475),(-60,0,102)],
+    [(.329,0,8.662),(-.348,0,5.847),*ends(6.413,15.395),(60,0,408),(-60,0,102)],
+    [(.351,0,7.977),(0,-.311,2.792),*ends(-1,13.475),(-60,0,-136)],
+    [(.28,0,7.344),(-.489,0,5.506),*ends(13.482,20.136),(60,0,386),(-60,0,173)],
+    [(.427,0,7.741),(0,.455,11.33),(-60,0,-189),*ends(12,18.446)],
+    [(0,.338,10.203),(0,0,3.164)]
+])
+
+# 409. Half-round tiles at the gable of the deep projecting wing.
+fit(50714, [
+    [(0,-.508,5.406),(0,.599,10.091),(60,0,155)],
+    [(.481,0,2.929),(-.506,0,10.211),*ends(-7.579,7.769)],
+    [(0,0,4.351)]
+])
+
+# 427. The middle is flat. The tile skirt is only about two metres deep.
+fit(50774, [
+    [(.578,0,9.41),(-.509,0,9.322),(0,-.581,6.614),(0,0,7.68)]
+],.266)
+
+# 436. The short portico with two round columns stops below the
+# upper floor. Continue the roof plane behind its gabled canopy.
+revised[51006] = [records[51006][4][:10]+[410.76,861.49,410.77,870.68,415.24,870.68],4]
+fit(51006, [
+    [(0,-.525,6.308),(0,.519,11.322)],
+    [(.463,0,9.014),(-.478,0,7.598),*ends(5.42,17.16)],
+    [(0,0,3.246)]
+])
+
+# 439. Twin wings enclosing a diagonal door. Rear outbuildings are
+# one storey and sit well below the two long hipped slopes.
+fit(50761, [
+    [(.783,0,8.566),(-.84,0,8.448),(0,-.834,5.746),(0,.798,18.723),*ends(-2,16.533)],
+    [(0,-.797,-2.261),(0,.824,19.472),(.723,0,16.057),(-.653,0,8.435),*ends(7.512,16.538)],
+    [(0,0,3.481)]
+])
+
+# 451. The tiles rise and turn down towards a flat section in the centre.
+fit(50979, [
+    [(0,-.401,5.65),(0,.399,7.419),(.369,0,7.737),(-.351,0,7.7)],
+    [(0,-.372,3.549),(0,.491,11.045),(.376,0,7.866),(-.387,0,7.962),*ends(-.713,11.16)],
+    [(.387,0,7.814),(-.427,0,5.421),(0,-.408,5.681),(0,.406,10.223),*ends(-.713,11.16)],
+    [(-.408,0,8.015),(.364,0,5.466),(0,-.398,5.803),(0,.413,10.086),*ends(-.713,11.16)],
+    [(0,0,5.814),*ends(-.713,11.16)],
+    [(0,0,3.244)]
+])
+
+# 467. The stair gable is offset from the longer wing to the west.
+# The small bay on its left has a single-storey hipped roof.
+fit(51039, [
+    [(0,-.936,5.036),(0,.954,13.093),(60,0,267.163),*ends(-.394,13.458)],
+    [(0,-.87,5.132),(0,.849,10.728),*ends(-.538,10.798)],
+    [(.998,0,6.838),(-1.015,0,7.061),*ends(-.725,4.634)],
+    [(1.008,0,7.184),(-.907,0,7.336),*ends(5.83,13.333)],
+    [(.397,0,5.775),(-.386,0,1.059),(0,-.425,3.722),*ends(-2.721,3.216)],
+    [(0,0,2.746)]
+])
+
 export('lincolnPitches',models,'Lincoln Avenue. Roof intersections from geo/lincolnPitches.py.')
 with Path('geo/lincolnPitches.js').open('a') as out:
     out.write('export const lincolnOutlines='+json.dumps(revised,separators=(',',':'))+'\n')

@@ -142,3 +142,22 @@ The 2020 USGS 3DEP building returns were used to place and fit the planes below.
 | 365 | 7,450 | 61 mm | 477 mm | 3,135 mm |
 
 The figures describe the fit to the same returns above 2.4 m. The envelope uses a single height at each position. Under overlapping roofs and at vertical jumps, multiple heights occur in the scan. This is particularly visible at 365. The comparison excludes the separately built ornament and dormers. Rebuild the main slopes with `"$PY" geo/lincolnPitches.py`. Run `node test/roofJoins.mjs` for the revised intersections and `node test/lincolnBryantEast.mjs` for the gates, paving, doors, bays and sidewalks at all three detail levels.
+
+## Waverley to Cowper
+
+The [PAST Lincoln photo index](https://www.pastheritage.org/HousePixLists/PixListL.html) includes two very different versions of 405. The low wall, metal gate, three groups of doors and broken line of the upper roof follow the **replacement**. See the east and south elevations on [page 184 of the city's 2010 review](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/reports/city-manager-reports-cmrs/year-archive/2010/communityenv-info-item.pdf#page=184) and the later photograph in the index. The porch with the large round opening in the earlier photo was removed. The built house differs from the drawings. The roof follows the later scan, the glass and trellis follow the two elevations and the light plantings are inferred.
+
+The walk around the block also picks up the external flight at 409, the deep portals at 427, the white portico and red door facing them, and the diagonal entrance at 439. The [451 photographs](https://www.pastheritage.org/houses/L%20Houses/Lincoln451.html) informed the trained vine, scallops and arch above the centre bay. At [467](https://www.pastheritage.org/inv/invL/Lincoln467.html) the entrance goes under an overhanging timber gable. The smaller library bay, side windows and dormers are separate from that projecting room.
+
+| Street | Returns inside outline | Median | 80th percentile | 95th percentile |
+|---|---:|---:|---:|---:|
+| Waverley 1101 | 3,871 | 91 mm | 257 mm | 2,062 mm |
+| Lincoln 405 | 5,809 | 82 mm | 409 mm | 2,008 mm |
+| Lincoln 409 | 4,468 | 119 mm | 324 mm | 1,110 mm |
+| Lincoln 427 | 3,063 | 60 mm | 139 mm | 619 mm |
+| Lincoln 436 | 3,763 | 72 mm | 211 mm | 3,016 mm |
+| Lincoln 439 | 3,922 | 79 mm | 166 mm | 854 mm |
+| Lincoln 451 | 2,693 | 36 mm | 94 mm | 1,127 mm |
+| Lincoln 467 | 3,401 | 117 mm | 271 mm | 1,386 mm |
+
+These figures are absolute differences from the 2020 LiDAR building returns used to shape the principal slopes. Heights at dormers, vertical walls, under the eaves and over lower wings can diverge substantially, especially at 436. Surface finishes, small plants, garden furniture and the exact location of footpaths are interpretations. Run `node test/lincolnWaverley.mjs` for the public pavement, drives, gate approaches and door recesses.

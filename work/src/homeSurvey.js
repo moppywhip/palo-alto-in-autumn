@@ -11,10 +11,13 @@ import {lincolnHigh} from './lincolnHigh.js'
 import {lincolnPair} from './lincolnBryantEast.js'
 import {crossGables} from './lincolnCrossGables.js'
 import {pavilions,lincolnPalms} from './lincolnPavilions.js'
+import {lincolnArcade} from './lincolnArcade.js'
+import {lincolnCourt} from './lincolnCourt.js'
+import {waverleyStucco} from './lincolnStucco.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -30,6 +33,7 @@ export function prepareHomes(data){
   const o=surveyHomes.get(row[0])
   if(!o)continue
   const outline=lincolnOutlines[row[0]]
+  const original=outline&&facing(null,row)
   if(outline){
    row[4]=outline[0].slice()
    row[5]=outline[1]
@@ -49,7 +53,18 @@ export function prepareHomes(data){
   // the driveway array for the matching dropped curb. Some corner lots
   // have a side entrance and no break in the front planting strip.
   if(o.streetDrive!==undefined)site[2][3]=o.streetDrive?o.streetDrive.slice():null
-  const fences=(site[4]||[]).map(e=>e[0]===5&&e[2]<-.7&&e[4]<-.7?e:[0])
+  const fences=(site[4]||[]).map((e,i)=>{
+   if(o.fenceGaps?.includes(i))return [0]
+   if(e[0]!==5||e[2]>=-.7||e[4]>=-.7)return [0]
+   if(!original)return e
+   // Moving the centre of a facade must leave the property boundary
+   // in place. Reproject the two fence ends into the new local axes.
+   const remap=(x,z)=>{
+    const [X,,Z]=original.p(x,0,z)
+    return [(X-f.x)*f.u+(Z-f.z)*f.v,(Z-f.z)*f.u-(X-f.x)*f.v]
+   }
+   return [e[0],...remap(e[1],e[2]),...remap(e[3],e[4]),...e.slice(5)]
+  })
   row[11]=[...site.slice(0,3),null,fences]
   // Clip the old bed to the new yard. Trees use the independent survey.
   const [d,a,b]=site[2]
