@@ -2,9 +2,11 @@
 // Arboretum Road, then curves onto the walk on the north rim of the Oval.
 // Shared coordinates in metres, drawn from the OpenStreetMap cycleways.
 // Do not re-route this scenic approach through the traffic lanes.
+import {northWalk,platformWalk,bridgeWalk} from './palmJunction.js'
 import {southWalks} from './galvezPlan.js'
 import {exits} from './stanfordCenter/avenues.js'
 import {pos} from './stanfordMall/axis.js'
+import {isOver} from './under.js'
 import {atStanford} from './grounding.js'
 export const inbound=[[-464.204,33.106],
  [-474.618,36.643],
@@ -92,6 +94,45 @@ function approachFrom(plan,town,shared,returning){
  }
  return null
 }
+// The shortest line from town to the gates used to bisect a turning
+// lane. Join the nearest sidewalk and take the striped crossings. A
+// visitor on the highway below cannot join the bridge above them.
+function overBridge(plan,position,to,scenic,returning,town){
+ const [x,z]=town,origin=returning?to:position
+ if(x<gate.x-.1||z< -180||x< -318&&(origin.cut||origin.under))return null
+ const sidewalk=[...bridgeWalk,inbound[0]]
+ const fromPlatform=z>26&&(x< -209||z>258)
+ const downtown=x>=-116&&z>=-92
+ const approach=fromPlatform?platformWalk:downtown?northWalk:northWalk.slice(5)
+ // A guide can be restarted partway through either crossing. Match the
+ // exact segment instead of routing back to a platform or a corner.
+ if(x<=-134&&z>=-18&&z<=51){
+  const start=town.slice()
+  if(origin.cut||origin.under)start.under=true
+  let best=1.986,match=null
+  for(const route of [sidewalk,platformWalk,northWalk]){
+   for(let j=1;j<route.length;j++){
+    const a=route[j-1],b=route[j]
+    if(a===northWalk[0]&&!origin.cut&&!origin.under&&isOver(x,z))continue
+    const u=b[0]-a[0],v=b[1]-a[1]
+    const t=((x-a[0])*u+(z-a[1])*v)/(u*u+v*v)
+    if(t<-.001||t>1.001)continue
+    const d=Math.hypot(x-a[0]-t*u,z-a[1]-t*v)
+    if(d>=best||!plan.clear(start,b,.306))continue
+    best=d
+    match=join([town],route.slice(j))
+    if(route!==sidewalk)match=join(match,sidewalk)
+   }
+  }
+  if(match)return returning?match.reverse():match
+ }
+ if(x< -337)return null
+ const [u,v]=approach[0]
+ const streets=townTrip(plan,position,to,scenic,returning,{x:u,z:v})
+ if(!streets)return null
+ const stretch=join(approach,sidewalk)
+ return returning?join(stretch.reverse(),streets.line):join(streets.line,stretch)
+}
 function enter(plan,position,to,scenic,here,start,end){
  const town=here?end:start,campus=here?start:end
  // Leaving University on the shared path stays scenic. From the creek,
@@ -127,13 +168,21 @@ function enter(plan,position,to,scenic,here,start,end){
  if(!shared)return null
  const direct=approachFrom(plan,town,shared,here)
  if(direct)return direct
+ const deck=overBridge(plan,position,to,scenic,here,town)
+ if(deck)return here?join(shared,deck):join(deck,shared)
  const streets=townTrip(plan,position,to,scenic,here,gate)
  return streets?(here?join(shared,streets.line):join(streets.line,shared)):null
 }
 export function crossCampus(plan,position,to,scenic,Trail){
  const start=[position.x,position.z],end=[to.x,to.z]
  const here=atStanford(...start),there=atStanford(...end)
- if(!here&&!there)return undefined
+ if(!here&&!there){
+  // The map pin for the gates sits on the town side of the survey.
+  const back=norm(start,inbound[0])<.02
+  if(back===(norm(end,inbound[0])<.02))return undefined
+  const line=overBridge(plan,position,to,scenic,back,back?end:start)
+  return line?.length>1?new Trail(line,to):undefined
+ }
  if(!globalThis.stanfordPath)return null
  let route=null
  if(here&&there){

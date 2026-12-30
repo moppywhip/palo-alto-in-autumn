@@ -40,6 +40,18 @@ books 1 30 39 -493.28 45.96
 ROUTES
 ```
 
+### University Circle
+
+I traced both approaches to the El Camino bridge against [Santa Clara County’s 2025 aerial survey](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer). From the Stanford Theatre the guide takes the north sidewalk of the railway underpass and crosses the outbound shuttle lane. From Platform South it follows the curve of the bus loop and crosses University Avenue. Both routes follow the north parapet and cross the ramp by the gates. The stripes and the guide share the same coordinates.
+
+A guided crossing gives a vehicle already past the limit line room to leave. Other drivers wait before entering the crossing. This is a game approximation of yielding. Signal timing and individual driver behavior are simulated.
+
+`node test/palmJunction.mjs` checks both directions, interrupted trips, and the distance to the sides and ends of moving vehicles. The replay in `test/palmJunction.walk` starts with a full walk from the Theatre. This leaves a different shuttle queue for the next ride than a fresh start does.
+
+```sh
+AUTUMN_TRAVEL_PEOPLE=1 AUTUMN_CAMERA_MPS=19 build/stanfordWalk < test/palmJunction.walk
+```
+
 ## White Plaza and 519 Lasuen Mall
 
 The bookstore follows the configuration before the planned campus center renovation. [Stanford's visitor guide](https://visit.stanford.edu/explore-campus) shows the low stair, rails, arches, and white folding signs. The [access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-010) places the elevator on the right, confirms the doors and lists the upstairs café. [The Stanford Daily in May 2026](https://stanforddaily.com/2026/05/18/whats-next-for-the-stanford-bookstore/) shows the split stair, glass mezzanine, and arrangement of clothing below and books above.

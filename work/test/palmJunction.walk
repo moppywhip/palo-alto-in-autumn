@@ -1,0 +1,8 @@
+theatreToQuad 0 30 32 36.22 -10.21
+theatreBikeQuad 1 60 32 36.22 -10.21
+theatreGate 0 30 20 36.22 -10.21
+transitGate 1 60 20 -276.82 45.729
+gateTheatre 1 30 0 -464.204 33.106
+gateTrain 1 60 42 -464.204 33.106
+gateShift 0 30 20 -340.868 8.16
+bikeGate 1 60 20 -230.65 78.78

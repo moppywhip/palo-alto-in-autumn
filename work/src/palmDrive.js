@@ -2,6 +2,7 @@
 // planted median follow their own bends, then meet University Circle
 // a little east of the bridge. z is positive toward the High School.
 import {connected,westEnd} from './campusBoundary.js'
+import {deckCrossings} from './palmJunction.js'
 import {palmGates} from './palmGates.js'
 import {M,cos,sin,atan2,abs,pi,hypot,min,max,mix,ceil,round,rng,tint,smooth} from './palette.js'
 import {Frame,T,segment,up} from './mesh.js'
@@ -255,7 +256,7 @@ function paintDeck(b,_,l){
   for(let i=2;i<middle.length;i+=2)paint(b,[middle[i-1],cut(middle[i-1],middle[i],.605)],cream,.11)
  }
  // Crossings between the campus-side shared path and the loop.
- for(let [A,B,width]of [[[-419.27,9.764],[-411.963,8.795],2.944],[[-418.882,38.12],[-409.137,35.102],3.17],[[-354.296,21.929],[-345.336,21.313],3.083],[[-410.671,12.811],[-410.099,33.271],3.708],[[-342.111,-6.058],[-340.631,11.622],3.633]]){
+ for(let [A,B,width]of deckCrossings){
   const n=round(hypot(A[0]-B[0],A[1]-B[1])/1.126)
   zebra(b,A,B,width,n)
  }

@@ -2,6 +2,7 @@ import {mealKeys,serve} from './dining.js'
 import {mealMesh} from './meals.js'
 import {liftActors,liftKeys} from './graduateLift.js'
 import {liftMesh} from './graduateCab.js'
+import {railLane,circleCar} from './circleTraffic.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
 import {caminoLane} from './caminoMedian.js'
 import {campusLanes} from './galvezTraffic.js'
@@ -323,7 +324,7 @@ function trafficLanes(world){
    const t=street.project(-493,698)[0]
    stops.push({t,d:9,signal:true,signs:[],margins:{1:29.143,[-1]:26.844},gates:{clear:0}})
   }
-  if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,15.909,14.518]]){
+  if(uni&&data.bikeway)for(let [x,z,L,R]of [[-413,23.96,9.328,9.765],[-328,2.67,19.582,14.518]]){
    stops.push({t:street.project(x,z)[0],d:11,signal:true,signs:[],margins:{1:L,[-1]:R},gates:{clear:0}})
   }
   for(let d of loop?[1]:[-1,1]){
@@ -333,6 +334,7 @@ function trafficLanes(world){
     vehicles.push({at:(j+r.b(.16,.87))*len/traffic,model:i,color:choice(r,i),v:pace*.64,pace:r.b(.788,1.036)*pace})
    }
    const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail||loop,loop,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
+   if(uni&&data.bikeway)lane.circle=railLane(street)
    lane.center=t=>{
     let off=d*hw
     if(name==='El Camino Real'&&connected){
@@ -412,12 +414,12 @@ export class StreetLife{
   }
   return null
  }
- move(dt,time,px,pz,below=false){
+ move(dt,time,px,pz,below=false,crossing=0){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
   const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
   this.px=px;this.pz=pz
-  driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0)
+  driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0,crossing)
   for(let lane of this.traffic){
    let {street,len,side,tracks,along,stops}=lane
    const green=signalPhase(time,along)
@@ -464,7 +466,9 @@ export class StreetLife{
     }
     if(car.pass&&(car.pass.t-pos)*side<0){car.pass=null;car.junction=null}
     let diff=(player-pos)*side
-    if(diff>0&&diff<61&&distance<19){
+    const circle=lane.circle===undefined?Infinity:circleCar((lane.circle-pos)*side,space,crossing)
+    if(circle>=0)space=min(space,circle)
+    if(circle>=0&&diff>0&&diff<61&&distance<19){
      // Only stop for an approaching pedestrian or an occupied lane.
      // A driver already alongside clears the crossing rather than
      // stopping directly on it. The player retains free movement.
@@ -537,7 +541,7 @@ export class StreetLife{
   let dt=clamp(time-this.time,0,.18);this.time=time
   this.world.nav.gatesDown=gateClosed(time)
   const below=!!follow?.w?.p?.cut&&follow.w.height< -1
-  this.move(dt,time,px,pz,below)
+  this.move(dt,time,px,pz,below,follow?.w?.guiding?follow.w.trail?.crossing:0)
   for(let lane of this.traffic){
    let {len,side,tracks,street}=lane
    for(let car of tracks){

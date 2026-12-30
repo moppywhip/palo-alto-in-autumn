@@ -1,6 +1,7 @@
 // Marguerite stops and route directions from Stanford's public GTFS.
 // Campus runs share the Caltrain turning circle with the short station
 // service in the portable map.
+import {circleTurns,circleSpace} from './circleTraffic.js'
 import {crosswalks,giveWay} from './shuttleCrossings.js'
 import {connected} from './campusBoundary.js'
 import {palmLoop,palmPoint} from './palmLine.js'
@@ -106,6 +107,7 @@ export const shuttleLights=[
  [nearest(-327.509,-13.913)-6.209,false],
  [nearest(-405.625,14.66)-6.5,true]
 ]
+const turns=circleTurns(shuttlePath,shuttleLights)
 // The cap follows the front axle through curves. Work backwards from
 // each bend for braking, wrapping through the survey seam on a loop.
 function cruise(line,speed,loop){
@@ -121,9 +123,9 @@ function cruise(line,speed,loop){
  return pace
 }
 const stationSpeed=i=>i<278||i>849?10.63:i<401||i>=734?8.37:5.114
-const local={line:shuttlePath,pace:cruise(shuttlePath,stationSpeed,false),lights:shuttleLights}
+const local={line:shuttlePath,turns,pace:cruise(shuttlePath,stationSpeed,false),lights:shuttleLights}
 function through(line,speed,marks,lights){
- return {line,pace:cruise(line,speed,true),marks:marks.sort((a,b)=>a.at-b.at),lights}
+ return {line,turns,pace:cruise(line,speed,true),marks:marks.sort((a,b)=>a.at-b.at),lights}
 }
 const holdAt=(x,z,delay=1.486)=>({at:palmLine.nearest(...palmPoint(x,z))-6.218,delay})
 const signalAt=(x,z,shift)=>[palmLine.nearest(...palmPoint(x,z))-6.371,true,shift]
@@ -244,7 +246,7 @@ function platform(bus,dt,dwell){
  bus.atStop=false
  return false
 }
-export function driveShuttles(vehicles,signal,dt,time,x,z,vx,vz){
+export function driveShuttles(vehicles,signal,dt,time,x,z,vx,vz,crossing=0){
  for(let bus of vehicles){
   if(bus.hold>0){
    // The short station service rejoins Palm Drive at the east end of
@@ -274,11 +276,10 @@ export function driveShuttles(vehicles,signal,dt,time,x,z,vx,vz){
    const phase=signal(time+offset,along)
    if(!phase||phase===1&&ahead>v*1.14)space=min(space,ahead)
   }
-  for(let other of vehicles)if(other!==bus){
-   const ahead=leading(bus,other)
-   if(ahead<59)space=min(space,ahead-15.36)
-  }
-  space=max(0,min(space,distanceToCrossing(bus,x,z,vx,vz)))
+  let gap=Infinity
+  for(let other of vehicles)if(other!==bus)gap=min(gap,leading(bus,other)-15.36)
+  const foot=distanceToCrossing(bus,x,z,vx,vz)
+  space=max(0,min(space,gap,circleSpace(run.turns,s,gap,crossing,foot)))
   const i=floor(s)
   const target=min(mix(limit[i],limit[i+1],s-i),Math.sqrt(2.816*space))
   bus.v=clamp(target,v-3.294*dt,v+1.148*dt)

@@ -5,6 +5,7 @@
 import {M,pi,mix,abs,rng,hypot,min,max,ceil,atan2,sin,cos} from './palette.js'
 import {T,Frame,segment} from './mesh.js'
 import {buildPatch,ribbon,position,between,wall} from './pathPaving.js'
+import {loopCrossing} from './palmJunction.js'
 import {subwayWest,platformY} from './stationPlan.js'
 import {curve,join,cut,inset,curb,paint,slabJoints,zebra,warning,pavementWord,arrow,grate,asphalt,walk,paintY,top,fire,concrete,yellow,cream,steel} from './macArthurPaving.js'
 import {lightStandard} from './subway.js'
@@ -195,7 +196,7 @@ function loopPaint(b,v,l){
  }
  paint(b,[[-236.973,-23.456],[-240.449,-23.057]],0xdbb246,.183)
  for(let [x,z,a]of [[-236.311,-14.542,.017],[-235.871,5.25,-.06],[-246.632,28.952,-.841],[-265.215,37.736,-.281],[-281.316,44.125,-.312]])grate(new Frame(b,x,z,a),l)
- zebra(b,[-336.241,-9.755],[-317.128,-13.138],4.394,19)
+ zebra(b,...loopCrossing,19)
  paint(b,[[-330.841,-13.172],[-324.136,-14.368]],cream,.298)
  for(let [x,z,a]of [[-317.12,-13.865,1.41],[-336.589,-10.572,1.406]]){
   const q=new Frame(b,x,z,a);warning(q,l,1.792,.698)
