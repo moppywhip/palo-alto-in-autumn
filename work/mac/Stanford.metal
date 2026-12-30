@@ -133,9 +133,9 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float pattern=mix(.174f,hole,1.f-smoothstep(.113f,.52f,pixel));
   base*=1.f-.726f*pattern*smoothstep(.4f,.91f,abs(n.y));
   rough=.568f;
- }else if(look.record.w==-14){
-  // Each limestone pedestal has a single dressed face between the
-  // courses. Run a fine mineral grain through it without block joints.
+ }else if(look.record.w==-14||look.record.w==-17){
+  // Cut stone panels and the carved faces overhead carry their
+  // own joints. Use continuous mineral grain within each piece.
   float2 st=float2(p.z-.512f*p.x,p.y+.047f*p.x+.113f*p.z);
   float d=max(length(dfdx(st)),length(dfdy(st)));
   float visible=1.f-smoothstep(.0014f,.009f,d);

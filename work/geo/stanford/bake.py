@@ -28,6 +28,7 @@ import flomo
 import cantor
 import museum_way
 import hoover
+import hoover_portal
 import rodin
 import cantor_wing
 import frost
@@ -163,7 +164,9 @@ class Library:
             inlay=-16
         if name=='perforated table':
             inlay=-15
-        if name=='rodin limestone':
+        if name=='carved travertine':
+            inlay=-17
+        if name in ('rodin limestone','dressed travertine'):
             inlay=-14
         if name=='rodin bronze frame':
             inlay=-13
@@ -446,6 +449,7 @@ class District:
             self.partition(v,ix,mid)
         if name==hoover.hall:
             self.overlay(None,hoover.approach(),'ground','Hoover entrance walk')
+            self.overlay(None,hoover_portal.front(),'buildings','Hoover entrance')
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

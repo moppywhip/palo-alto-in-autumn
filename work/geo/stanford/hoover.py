@@ -24,18 +24,27 @@ def local(p):
 
 def entry(key,points,ix):
     u,y,z=local(points).T
+    # Replace only the entrance assembly. Keep the other doors, the
+    # rails at the side, the shaft trim and the arch over each bell.
+    if key in ('hoover_door','hoover_brass','hoover_entry_glass',
+               'hoover_arch_inset','hoover_portal_alt','hoover_portal_joint',
+               'hoover_lantern_metal','hoover_lantern_glass'):
+        return ix[:0]
+    if key in ('hoover_portal_stone','hoover_bronze','hoover_reveal','hoover_trim'):
+        arch=(np.abs(u)<3.91)&(z> -1.03)&(z<.83)&(y>6.74)&(y<15.4)
+        ix=ix[~arch[ix].all(axis=1)]
+    if key=='hoover_bronze':
+        rail=(np.abs(u)<1.51)&(z>1.)&(z<7.)&(y<10.)
+        ix=ix[~rail[ix].all(axis=1)]
+    if key=='hoover_plinth':
+        feet=(np.abs(u)<5.1)&(z>4.24)&(z<4.69)&(y<5.72)
+        ix=ix[~feet[ix].all(axis=1)]
     # Five and eight risers with a broad landing between them. Keep
-    # the treads, nosings, supporting walls and bronze rail together.
+    # the treads, nosings and supporting walls together. Leave the
+    # undersides below ground as the elevations change.
     side=(np.abs(u)<7.22)&(z> -2.64)&(y<20.)
     rise=np.interp(y[side],[4.745,6.825,14.88,20.],[base,landing,14.1,20.])
-    # Keep the undersides below ground and the rail 87 cm above
-    # its footings as the tread heights change.
     points[side,1]=rise+np.minimum(y[side]-4.745,0.)
-    if key=='hoover_bronze':
-        rail=side&(z>1.)&(np.abs(np.abs(u)-1.44)<.08)
-        foot=np.interp(z[rail],[1.30,1.67,3.89,5.17,5.472,6.372],
-                       [6.825,6.665,5.705,5.545,5.545,5.065])
-        points[rail,1]=y[rail]+base-4.745-(foot-4.745)*.1875
     return ix
 
 

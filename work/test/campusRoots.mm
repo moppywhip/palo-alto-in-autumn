@@ -75,7 +75,7 @@ struct Visits {
   // At the tower, the first riser must be climbable off centre. The
   // camera and a fresh spawn also need the correct tread without a
   // prior height from the preceding step.
-  for(float x:{-.98f,-.51f,.0f,.56f,1.f}){
+  for(float x:{-.98f,-.51f,-.361f,.355f,.56f,1.f}){
    both({{x,35.f},{x,-.262f}},hoover,towerYaw,3.94,6.06,.159);
    for(float z=-.29f;z<29.444f;z+=.043f){
     auto p=local(hoover.x,hoover.y,towerYaw,{x,z});
@@ -85,6 +85,11 @@ struct Visits {
     if(z<1.391f)check(fabsf(h-6.045f)<.012f,"Hoover landing",p,h);
     if(z>4.068f&&z<5.53f)check(fabsf(h-5.005f)<.012f,"Hoover intermediate landing",p,h);
    }
+  }
+  for(float z:{1.3f,2.32f,3.82f,4.95f,5.99f,6.68f}){
+   auto p=local(hoover.x,hoover.y,towerYaw,{0.f,z});
+   float h=w.grade(p.x,p.y);
+   check(w.solid(p.x,p.y,h,.286f),"Missing centre railing",p,h);
   }
   for(float d:{-1.f,1.f}){
    both({{d*2.55f,7.99f},{d*2.55f,4.837f}},hoover,towerYaw,4.30,5.04,.159);

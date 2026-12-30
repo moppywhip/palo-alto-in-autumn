@@ -113,6 +113,8 @@ struct CampusWalk {
      auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
      if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
      const auto& m=surfaces[(v.mat+64)*256+v.ao];
+     // Fine carving above the portal is backed by the solid arch.
+     if(m.detail==-17)continue;
      subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3||m.detail==-7,m.detail==-7});
     }
    }
