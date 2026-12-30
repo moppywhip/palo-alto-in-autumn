@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
+import {riding} from '../src/pose.js'
 import {Trail} from '../src/walk.js'
 import {planPass,walkingPace} from '../src/guidePassing.js'
 
@@ -58,6 +59,57 @@ function check(line,hz,delay,ride){
  minGap=Math.min(minGap,closest)
  return slow
 }
+// A faster rider joins Palm Drive as the lane curves left past a post.
+// Include the trailing wheel, and check for one-frame jumps on re-entry.
+function merge(hz,delay){
+ const dt=1/hz,pace=8.4
+ const line=[[-1533.281,483.545],[-1534.8,483.54],[-1540.4,488.8],[-1546.6,496.1],[-1652.8,542.1]]
+ const path=new Trail(line,{}),p={x:line[0][0],z:line[0][1]}
+ const grade=(x,z)=>2.27+.016*(x+1549)
+ const nav=Object.assign(Object.create(campus),{
+  height:grade,floor:p=>grade(p.x,p.z),
+  occupied:(x,z,r)=>Math.hypot(x+1549.89,z-496.43)<r+.29
+ })
+ const w={bike:true,p,guiding:true,trail:path,speed:pace,g:nav}
+ crowd.nav=nav;crowd.frameNo+=3
+ const emit=crowd.emitPose
+ let closest=8,slow=pace,steps=0,yaw=-Math.PI
+ crowd.emitPose=function(scene,a,x,y,z,angle,speed,...args){
+  if(a.campus&&a.act===riding&&Math.hypot(x-p.x,z-p.z)<8){
+   if(a.priorFrame===this.frameNo-1){
+    const jump=Math.hypot(x-a.lastX,z-a.lastZ)
+    assert(jump<(speed+2.2)*dt,JSON.stringify({jump,hz,delay,x,z}))
+    steps++
+   }
+   for(const i of [-.552,0,.552])for(const j of [-.552,0,.552]){
+    const dx=p.x+i*Math.cos(yaw)-x-j*a.s*Math.cos(angle)
+    const dz=p.z+i*Math.sin(yaw)-z-j*a.s*Math.sin(angle)
+    closest=Math.min(closest,Math.hypot(dx,dz))
+   }
+  }
+  emit.call(this,scene,a,x,y,z,angle,speed,...args)
+ }
+ try{
+  for(let n=0;path.at<31;n++){
+   assert(n<hz*7)
+   life.passers.length=0;life.count=0
+   crowd.update(life,p.x,p.z,283+delay+n*dt,dt,{active:true,w,speed:w.speed})
+   const last=w.speed,next=last+(1-Math.exp(-5.34*dt))*(pace-last)
+   planPass(path,nav,p,life.passers,next,true,dt)
+   w.speed=walkingPace(path,nav,p,life.passers,next,dt,last)
+   assert(w.speed>=last-9.61*dt&&w.speed<=last+3.73*dt)
+   slow=Math.min(slow,w.speed)
+   const x=p.x,z=p.z
+   path.advance(nav,p,dt*w.speed)
+   yaw=Math.atan2(p.z-z,p.x-x)
+   frames++
+  }
+ }finally{
+  crowd.emitPose=emit
+ }
+ assert(steps>hz&&slow<7.35&&closest>.45,JSON.stringify({hz,delay,steps,slow,closest}))
+ minGap=Math.min(minGap,closest)
+}
 for(const hz of [30,60,120]){
  assert(check(downtown,hz,-1.376,true)<7.9)
  check(downtown,hz,0,true)
@@ -70,6 +122,7 @@ if(existsSync(asset)){
  for(const hz of [30,60,120]){
   for(const delay of [0,-.774,-4.73,-10.234])check(oval,hz,delay,false)
   check(oval,hz,-.688,true)
+  for(const delay of [0,.145,-.087])merge(hz,delay)
  }
  assert(tires>120)
 }

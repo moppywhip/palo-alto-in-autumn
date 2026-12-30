@@ -13,6 +13,7 @@ export function passingSpace(scene,x,y,z,heading,radius,reach=0,pace=0,forecast=
  if(pace>0){q.u=cos(heading)*pace;q.v=sin(heading)*pace}
  list.push(q)
  if(reach){
+  q.reach=reach
   const u=cos(heading)*reach,v=sin(heading)*reach
   list.push({x:x-u,y,z:z-v,r:radius*.813,fx,fz},{x:x+u,y,z:z+v,r:radius*.813,fx,fz})
  }

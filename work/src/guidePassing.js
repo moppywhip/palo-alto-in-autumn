@@ -182,6 +182,22 @@ export function leaveRoom(nav,line,t,dt,bike){
   if(bike)t.y=min(a.lastY+dt*.95,max(a.lastY-dt*.95,Y+.005))
   return
  }
+ // Close to an obstruction, even the rolling point can land off the
+ // path. Steer towards the clear lane, limiting total distance instead.
+ if(bike){
+  const dx=t.x-a.lastX,dz=t.z-a.lastZ
+  const r=min(1,(speed+1.64)*dt/max(.0001,hypot(dx,dz)))
+  for(const s of [0,.53,-.53]){
+   const step=r/Math.sqrt(1+s*s)
+   const A=a.lastX+step*(dx-s*dz),B=a.lastZ+step*(dz+s*dx)
+   if(nav.occupied(A,B,.392))continue
+   const Y=nav.height(A,B)
+   if(abs(Y-y)>.232)continue
+   t.x=A;t.z=B
+   t.y=min(a.lastY+dt*.95,max(a.lastY-dt*.95,Y+.005))
+   return
+  }
+ }
 }
 
 // When the sidewalk narrows between a shop and a tree, the guide may
@@ -198,6 +214,17 @@ export function walkingPace(path,nav,p,list,speed,dt,last=speed){
   const X=q.x-p.x,Z=q.z-p.z
   const ahead=X*u+Z*v,lateral=Z*u-X*v
   const fx=q.fx||0,fz=q.fz||0,forward=fx*u+fz*v
+  // Follow the back wheel while both bikes are merging into one lane.
+  if(q.reach&&speed>1.5&&forward>2.1&&ahead>.35&&ahead<7.3){
+   const travel=hypot(fx,fz)
+   const along=(X*fx+Z*fz)/travel,across=(Z*fx-X*fz)/travel
+   if(along>0&&abs(across)<1.54&&abs(lateral)<1.74&&forward>travel*.51){
+    const buffer=1.41+.32*travel
+    const limit=travel+max(-3,(along-buffer)*1.42)
+    pace=min(pace,max(1.2,limit))
+    continue
+   }
+  }
   if(ahead<.05||ahead>speed*.85+.73||forward<.31||fx*fx+fz*fz>(speed-.02)**2)continue
   // Once our shoulders have passed, don't brake as the guide curves
   // back into the same lane. That strands us in front of the passer.
