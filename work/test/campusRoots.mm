@@ -1,0 +1,79 @@
+// Offline checks for stacked walks and the plant survey. Use the game
+// contact radius and keep the last step, including on switchbacks.
+#include "../mac/CampusReader.hh"
+
+struct Visits {
+ CampusWalk& w;
+ int steps=0,trips=0;
+ static float2 local(float x,float z,float a,float2 p){
+  return float2{x,z}+p.x*float2{cosf(a),sinf(a)}+p.y*float2{-sinf(a),cosf(a)};
+ }
+ static void check(bool ok,const char* msg,float2 at,float y){
+  if(ok)return;
+  fprintf(stderr,"%s at %.4f %.4f, height %.4f\n",msg,at.x,at.y,y);
+  throw std::runtime_error("Campus floor regression");
+ }
+ struct Waypoint {float x,z;};
+ void both(std::initializer_list<Waypoint> path,float2 base,float yaw,float low,float high){
+  vector<float2> points;
+  for(auto q:path)points.push_back(local(base.x,base.y,yaw,float2{q.x,q.z}));
+  for(int direction=0;direction<2;direction++){
+   // Alternate a 60 Hz walking pace and longer steps under load.
+   for(float pace:{.03f,.112f}){
+    float y=CampusWalk::missing;
+    for(size_t i=1;i<points.size();i++){
+     float2 a=points[i-1],b=points[i];
+     int n=std::max(1,int(ceilf(length(b-a)/pace)));
+     for(int k=0;k<=n;k++){
+      auto p=a+(b-a)*(float(k)/n);
+      float next=w.grade(p.x,p.y,y);
+      check(next>=low&&next<=high,"Wrong floor",p,next);
+      check(y==CampusWalk::missing||fabsf(next-y)<.288f,"Jump between levels",p,next);
+      check(!w.solid(p.x,p.y,next,.286f),"Walk obstructed",p,next);
+      y=next;
+      steps++;
+     }
+    }
+    trips++;
+   }
+   std::reverse(points.begin(),points.end());
+  }
+ }
+ void run(){
+  const float2 garden={-2146.345,442.22};
+  float a=-.406213;
+  both({{-21,0},{21,0}},garden,a,11.02,11.99);
+  for(float x:{-12.33f,0.f,10.27f}){
+   both({{x,-8.4},{x,7.05}},garden,a,6.89,6.929);
+  }
+  both({{20,-9.92},{.1,-9.92},{.1,-7.12}},garden,a,6.86,12.);
+  both({{20,8.48},{-14.03,8.48},{-14.03,10.17},{15.44,10.17}},garden,a,6.86,12.);
+  // From the public path through both doorways to the terrace.
+  both({{32.18,34.89},{23.48,34.73},{16.89,22.93},{16.12,21.58},
+        {9.12,17.39},{8.436,16.108},{7.22,14.03},{7.29,12.45},
+        {8.04,10.4},{9.41,7.81},{9.27,5.75},{7.699,5.384},
+        {7.029,5.289},{6.352,5.305},{5.686,5.43},{5.05,5.661},
+        {4.459,5.992},{3.93,6.415},{3.477,6.918},{3.111,7.488},
+        {2.843,8.11},{2.679,8.767},{2.624,9.442},{2.55,9.835},
+        {0.78,9.617},{-0.79,9.4},{-2.62,9.32},{-4.15,8.23},
+        {-3,4.12},{-11.65,4.75},{-18.6,4.81},{-18.45,-8.56},
+        {-8.66,-8.44}},
+       float2{-2453,925},-.552,16.4,21.9);
+  for(float2 q:{float2{-574,718},float2{-564,735}}){
+   int code=0;float h=w.grade(q.x,q.y,CampusWalk::missing,&code);
+   check(code==44,"Wrong surface in the event lot",q,h);
+  }
+  printf("%d walks, %d footsteps, ramps, bridge, ground level and parking checks passed\n",trips,steps);
+ }
+};
+int main(int argc,char** argv){
+ @autoreleasepool{try{
+  NSString* base=argc>1?[NSString stringWithUTF8String:argv[1]]:@"build/ready";
+  __attribute__((objc_precise_lifetime)) NSData* map=mapFile(base,@"campus.bin");
+  CampusWalk world;loadSurvey(map,world);
+  loadPlants(mapFile(base,@"grove.bin"),world);
+  Visits check{world};
+  check.run();
+  return 0;
+ }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}}
+}

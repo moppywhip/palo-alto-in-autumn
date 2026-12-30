@@ -3,7 +3,7 @@
 // stairs. A small local index follows the visitor, leaving distant geometry
 // on the rendering side. Coordinates are always in the street frame.
 struct CampusWalk {
- struct Face {float3 a,b,c;float3 lo,hi;int type,finish;bool landing;};
+ struct Face {float3 a,b,c;float3 lo,hi;int type,finish;bool landing,tier;};
  struct Surface {int d,n,finish,detail;float rough,normal,opacity,grade;};
  // References point into the immutable vertex streams. Subdivide each
  // tile into small contiguous runs and hang their bounds on an 8 m grid.
@@ -84,7 +84,7 @@ struct CampusWalk {
      auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
      if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
      const auto& m=surfaces[(v.mat+64)*256+v.ao];
-     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3});
+     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3||m.detail==-7,m.detail==-7});
     }
    }
   });
@@ -124,6 +124,10 @@ struct CampusWalk {
     // The bullnose has a short bevel. Spread a high riser over the
     // first two foot contacts, including at slower frame rates.
     if(f.landing&&old>missing+1&&y<=old+.399f)y=std::min(y,old+.287f);
+    // A visitor below a bridge stays on the garden path when its
+    // upper walk crosses the same point. On the bridge the approach
+    // fills a dip in the hillside. Keep the actual deck on top.
+    if(f.tier&&old>missing+1&&y>old+.404f)continue;
     if((bare==missing||f.landing||f.finish==178||y<=bare+.66f)&&y>site){site=y;skin=f.finish;}
    }else if(y<=target&&y>stone&&length_squared(cross(f.b-f.a,f.c-f.a))<2.2f*a*a){
     stone=y;hard=f.finish;

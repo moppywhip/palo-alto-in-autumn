@@ -188,6 +188,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/mapJump.mm -o build/mapJump && build/mapJump` | Test twelve arrivals and switching destinations on a Mac |
 | `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
 | `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
+| `sh mac/compile test/campusRoots.mm -o build/visits && build/visits` | Walk the sunken garden above and below the bridge and reach the FloMo dining terrace through the foyer and around the curved stair. |
 | `sh mac/compile test/campusField.mm -o build/soil && build/soil` | Compare overlapping samples of soil, path edges, grass, stadium paint and leaf positions on repeated visits. |
 | `sh mac/compile test/campusLeaves.mm -o build/leaves && build/leaves build/ready 2 1952` | Exercise shoes, bike tires, leaf motion and rustle cues in five locations. The last two arguments set the graphics level (2 for Ultra or 3 for Cinema) and render width. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && build/travel <test/stadium.walk` | Enter the stadium on foot, reverse the stair route, find the gate from the field and ride the sloped drive both ways. |

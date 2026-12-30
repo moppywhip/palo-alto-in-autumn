@@ -595,7 +595,9 @@ export class Grounds{
   // the terrain under its foundation. Resume the outdoor survey on exit.
   const books=onBookSite(x,z)
   if(!books&&atStanford(x,z)){
-   if(!dx&&!dz){p.campusGround=this.height(x,z);return}
+   // A stop under a bridge must not send the player up to the deck.
+   // Walker.go clears the saved level when arriving from the map.
+   if(!dx&&!dz){p.campusGround??=this.height(x,z);return}
    const grade=p.campusGround??this.height(p.x,p.z)
    const walk=(X,Z)=>{
     if(!withinMap(X,Z)||!atStanford(X,Z))return false

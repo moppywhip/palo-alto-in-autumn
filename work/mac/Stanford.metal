@@ -124,7 +124,15 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  if(look.detail.w>0.f&&(m==2||m==3||m==4||m==44)){
   float3 mottling=float3(maps.sample(tile,p.xz*.021f,36).rgb);
   base*=.735f+mottling*.367f;
-  if(m==44){
+  if(look.record.w==-6){
+   float tint=noise(p.xz*.435f+.35f*noise(p.xz*1.89f));
+   // Light ochre hardpan with windblown fines and occasional patches
+   // of dried grass. Use the same field as the individual seed heads.
+   float stones=noise(p.xz*8.69f);
+   base*=float3(1.077f,1.012f,.927f)*
+         (.849f+.197f*stones+.112f*noise(p.xz*1.762f));
+   base*=mix(float3(1.f),float3(.86f,.854f,.697f),smoothstep(.512f,.832f,tint));
+  }else if(m==44){
    // Mostly dry annual grass under the arboretum trees, with large
    // patches of bare soil. Darken the natural floor beneath each oak.
    float dry=noise(p.xz*.157f+.73f*noise(p.xz*.828f));

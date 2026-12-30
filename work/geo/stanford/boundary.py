@@ -134,7 +134,8 @@ def galvez_approach(v,name):
     X,Z=x[pick],z[pick]
     weight=fade((X+578)/40)*fade((Z-614)/36)*fade((764-Z)/25)
     height={
-        'grass':.064, 'earth':.084, 'ground_fdd80779':.167,
+        'grass':.064, 'earth':.084, 'compacted earth':.078,
+        'ground_fdd80779':.167,
         'ground_24d9db6a':.121, 'ground_c61548b2':.121,
         'ground_268dde80':.132, 'ground_1e9f5329':.133,
         'ground_a76e1f4d':.149, 'ground_cf5abbcb':.165,
@@ -259,6 +260,10 @@ def cut(v,ix,name):
     a,b,c=extra['p'].T
     ends=sh.distance(walk,sh.points(a,c))<.0003
     if name not in ('ground_d6dbdbbe','ground_4afa2c9e'):
-        b[ends]=border_height(name)
+        # The playable city ends at z=1453. Beyond Southgate there
+        # is no adjoining flat street to meet. Snapping the last row
+        # of hillside vertices to it creates a false six-metre bank.
+        weight=1.-fade((c[ends]-1614.)/210.)
+        b[ends]+=(border_height(name)-b[ends])*weight
     result=np.vstack((ix[keep],np.arange(len(v),len(v)+len(extra),dtype='<u4').reshape((-1,3))))
     return np.concatenate([v,extra]),result

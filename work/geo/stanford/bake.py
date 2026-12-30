@@ -23,6 +23,8 @@ from source import inputs, cache, correct, work
 import memorial
 import gridiron
 import bowl
+import courtyard
+import flomo
 import south
 from oval import Oval
 import boundary
@@ -150,6 +152,10 @@ class Library:
             inlay=-3
         if name=='stadium floodlight':
             inlay=-4
+        if name in ('garden walkway','timber landing'):
+            inlay=-7
+        if name=='compacted earth':
+            inlay=-6
         if name=='stadium_turf':
             # The white field markings and cut grass are a single mosaic.
             inlay=-5
@@ -204,6 +210,8 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name==flomo.hall:
+                ix=flomo.portals(material.get('name'),coords,ix)
             if name=='ground/sol-land-memorial-court-terrain-00.glb':
                 memorial.undercourt(coords)
             if name=='buildings/r18564360-stanford-stadium.glb':
@@ -236,6 +244,17 @@ class District:
                     ix = ix[keep]
                     mid = mid[keep]
             if category=='ground':
+                if ni==982 and material.get('name')=='ground_268dde80':
+                    # The event lots carry a second, elevated polygon
+                    # 45 mm over the fine survey. It spans the tree wells.
+                    # Retain the grey access roads which use the same slot.
+                    tint=a['COLOR_0'][ix[:,0]]
+                    pick &= tint[:,0]-tint[:,2]<.07
+                if (ni,material.get('name')) in ((69,'ground_5b066a23'),(1450,'ground_321f98b8')):
+                    # The finer grade preserves the gaps at individual
+                    # trunks and the curved dirt lanes behind the stadium.
+                    material={'name':'compacted earth','pbrMetallicRoughness':{
+                        'baseColorFactor':[.435,.372,.265,1.], 'roughnessFactor':.94}}
                 if ni in (306,307) and material.get('name')=='ground_e112303d':
                     pick &= gridiron.other_ground(ni,mid)
                 if ni in (1717,1718) and material.get('name')=='ground_1ca03ecf':
@@ -253,7 +272,17 @@ class District:
                 mid = mid[pick]
             if not len(ix):
                 continue
-            codes = self.library.add(source,material,category)
+            # The open-air terrace belongs to the residence mesh.
+            # It covers a cutout in the terrain. Allow entry from both
+            # paths, keeping the glazed dining hall walls solid.
+            if name==flomo.hall and material['name']=='flomo_setts':
+                self.overlay(None,flomo.terrace(coords,ix),'buildings','dining terrace')
+                self.overlay(None,flomo.access(),'ground','terrace walk')
+                self.overlay(None,flomo.stair(),'ground','garden stair')
+                self.overlay(None,flomo.vestibule(),'buildings','terrace foyer')
+            patio=(name==flomo.hall
+                   and material.get('name') in ('paving','flomo_setts','earth'))
+            codes = self.library.add(source,material,'ground' if patio else category)
             assert codes < 16384
             v = np.zeros(len(coords),V)
             v['p']=coords
@@ -281,6 +310,10 @@ class District:
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
                     v,ix=south.exposed(v,ix,material['name'])
                 boundary.palm_approach(v,material.get('name',''))
+                if material.get('name')=='compacted earth':
+                    # Thin the edge of the original asphalt layer so the
+                    # dry ground meets the verge without an exposed slab.
+                    v['p'][:,1]-=.019
                 boundary.galvez_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
@@ -289,6 +322,19 @@ class District:
                     continue
                 mid=v['p'][ix].mean(axis=1)
                 self.oval.collect(ni,v,ix,material.get('name',''))
+                if ni in (191,444,445,446,447,448) and name=='ground/ground-bundle-png.glb':
+                    # The bridge beams and railings are solid, but are
+                    # not floors. Isolate the garden chart from other
+                    # courts sharing the same material in the atlas.
+                    local=np.abs(mid[:,[0,2]]-courtyard.origin[[0,2]])
+                    hits=ix[(local[:,0]<27)&(local[:,1]<23)]
+                    if len(hits):
+                        if ni==448:
+                            code=self.library.add(source,{**material,'name':'garden walkway'},'ground')
+                        else:
+                            code=self.library.add(source,material,'buildings')
+                        v['c'][hits,3]=code%256
+                        v['n'][hits,3]=code//256-64
                 if ni in (1510,1514) and material.get('name')=='ground_e112303d':
                     # The Oval road and its light concrete walks share
                     # a material slot. Keep the asphalt out of the path
@@ -375,6 +421,8 @@ def main():
         scene.overlay(None,bowl.interior(),'buildings','sidelines')
         scene.overlay(None,south.build(True),'ground','approach')
         scene.overlay(None,south.build(False),'buildings','portal')
+    if scene.in_bounds(courtyard.origin[0],courtyard.origin[2]):
+        scene.overlay(None,courtyard.lower_garden(),'ground','sunken garden')
     for patch in [boundary.palo,scene.oval]:
         patch.draw()
         scene.overlay(patch,patch.write(),'ground','pavement')

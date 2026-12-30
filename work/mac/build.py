@@ -14,14 +14,18 @@ def campus(ready,rebake):
  # compiled app only carries the local geometry and notices it needs.
  source=Path('geo/stanford')
  outputs=[ready/n for n in ('campus.bin','grove.bin','oval.json','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
- inputs=[*source.glob('*.py'),*source.glob('*.cjs'),Path('src/campusBoundary.js'),Path('assets/stanford/Highsmith-25336.jpg')]
+ inputs=[Path('mac/rooted.mm'),Path('mac/CampusWalk.hh'),Path('mac/CampusReader.hh'),Path('mac/Grove.hh'),
+         *source.glob('*.py'),*source.glob('*.cjs'),Path('src/campusBoundary.js'),Path('assets/stanford/Highsmith-25336.jpg')]
  def stale(products,files):
   return not all(q.is_file() for q in products) or min(q.stat().st_mtime_ns for q in products)<max(q.stat().st_mtime_ns for q in files)
  refresh=rebake or stale(outputs,inputs)
  if refresh:
   run(sys.executable,source/'source.py')
   run(sys.executable,source/'bake.py','--dest',ready)
-  run(sys.executable,source/'grove.py','--dest',ready)
+  nursery=ready.parent/'nursery'
+  run(sys.executable,source/'grove.py','--dest',nursery)
+  run('sh','mac/compile','mac/rooted.mm','-o','build/rooted')
+  run('build/rooted',ready,nursery)
  fixtures=ready/'furnishing.json'
  if refresh or stale([fixtures],[Path('mac/furnish.mjs'),Path('src/palmLine.js'),Path('src/ovalStop.js')]):
   run('node','mac/furnish.mjs',fixtures)

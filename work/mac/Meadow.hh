@@ -84,7 +84,7 @@ struct Meadow {
      float h=.124f;
      if(!src[t]){
       const auto plane=camp[t/2],k=CampusField::kind(plane);
-      if(k!=CampusField::lawn&&k!=CampusField::rough)continue;
+      if(k<CampusField::lawn||k>CampusField::dirt)continue;
       h=CampusField::height(plane);
      }else if(src[t]>=5)continue;
      total++;

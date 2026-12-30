@@ -5,7 +5,7 @@
 // on the same plane even on the sloping edge of a walk.
 struct CampusField {
  static constexpr int pitch=16,span=32,size=span*pitch;
- enum Kind : uint32_t { lawn=4,rough=5,path=6,street=7,other=8 };
+ enum Kind : uint32_t { lawn=4,rough=5,dirt=6,path=7,street=8,other=9 };
  static uint32_t kind(uint32_t q){return (q>>10)&15;}
  static float height(uint32_t q){return float(q>>14)*(1.f/2048)-32.f;}
  static uint32_t slope(float x){return uint32_t(std::clamp(int(roundf(32.f*x))+16,0,31));}
@@ -126,7 +126,8 @@ struct CampusField {
      if(!live){cover.assign(size*size,0);live=true;}
      // The painted football pitch already has its mowing lines, chalk
      // and inlays baked into one sheet. Preserve its surface as drawn.
-     Kind use=s.detail==-5?other:s.finish==4?lawn:s.finish==44?rough:
+     Kind use=s.detail==-5?other:s.detail==-6?dirt:
+              s.finish==4?lawn:s.finish==44?rough:
               s.finish==2||s.finish==46?street:s.finish==3||s.finish==5?path:other;
      triangle(a,b,c,use);
     }

@@ -98,7 +98,7 @@ struct CampusLitter {
       if(fabsf(h-t.origin.y)>.827f)continue;
       // Walks are swept more frequently. Leaves collect in the lip
       // of the gutter, with only a few blown across the driving lane.
-      float chance=use==Ground::lawn?.636f:use==Ground::rough?.951f:.329f;
+      float chance=use==Ground::lawn?.636f:use==Ground::rough?.951f:use==Ground::dirt?.724f:.329f;
       if(use==Ground::street){
        chance=.023f;
        // Keep probes inside this four-metre tile. Otherwise a tile

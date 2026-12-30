@@ -43,7 +43,7 @@ vertex LawnOut grassVertex(uint id [[vertex_id]],uint tileIndex [[instance_id]],
  float l=distance(f.eyeTime.xyz,root);
  float fade=i>=354?1-smoothstep(i>900?1.34f:2.89f,i>900?3.87f:4.98f,l):i>=108?1-smoothstep(5.42f,8.276f,l):1-smoothstep(8.21f,12.54f,l);
  LawnOut o;
- if(patch==0||patch>5||fade<.016f){
+ if(patch==0||patch>6||fade<.016f){
   o.position=float4(0,0,-2,1);o.dye=0;o.normal=0;o.motion=0;return o;
  }
  float2 variation=seedPair(lawnBits(hash+1));
@@ -64,6 +64,11 @@ vertex LawnOut grassVertex(uint id [[vertex_id]],uint tileIndex [[instance_id]],
  if(patch==4u){
   tall*=(.8f+.51f*dry)*(1.f-.55f*under.x);
   straw=.13f+.17f*dry;
+ }else if(patch==6u){
+  // Occasional short seed heads in the hardpan between worn lanes.
+  const float islands=noise(coord*.435f+.35f*noise(coord*1.89f));
+  tall*=smoothstep(.587f,.879f,islands+.132f*dry-.223f*variation.x)*1.195f;
+  straw=.957f;
  }else if(patch==5u){
   const float detail=noise(coord*.157f+.73f*noise(coord*.828f));
   const float patchiness=smoothstep(.29f,.701f,detail);
