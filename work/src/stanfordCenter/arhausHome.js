@@ -132,8 +132,8 @@ function partition(q,l,w,d,[c,k,n=2,h=3.605]){
   }
  }
 }
-function lifts(q,l,w,d){
- q.box(0,2.623,0,w,5.245,d,basalt,M.STUCCO)
+function lifts(q,l,w,d,h){
+ q.box(0,h*.5,0,w,h,d,basalt,M.STUCCO)
  for(let s of sides){
   const f=q.sub(w*.283*s,d/2)
   f.box(0,1.261,.027,2.017,2.521,.115,dark,M.METAL)
@@ -174,7 +174,7 @@ export function roomSets(plan,u,level){
   hang(x,z,.594,3.283)
  }
  for(let x of [6.105,18.471])put(x,-12.336,0,.557,.549,pillar,h)
- put(17.411,-21.434,0,7.247,2.892,lifts)
+ put(17.411,-21.434,0,7.247,2.892,lifts,h)
  if(!level){
   // Detailing the photographed living room in the mock room bay.
   wall(2.767,-6.206,0,5.127,moss,null,1,4.426)

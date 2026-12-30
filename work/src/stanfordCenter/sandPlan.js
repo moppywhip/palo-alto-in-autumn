@@ -43,3 +43,12 @@ export const returnStair={
  q:base.sub(11.762,-14.682),width:1.722,run:2*leg+pi*pitch,from:0,to:1,
  head:1.546,foot:1.984,fold:{pitch,leg,depth:1.951}
 }
+
+// 840B. The second south opening faces the gap between the two
+// planting beds. The east wall steps back before it meets 840E.
+export const balance=boutique('New Balance','840B',[
+ [-92.557,-72.104],[-77.263,-72.104],[-77.263,-73.336],[-71.086,-73.336],
+ [-70.547,-79.493],[-69.322,-79.395],[-69.077,-82.203],[-69.42,-82.252],
+ [-68.978,-87.523],[-68.586,-87.523],[-68.488,-88.951],[-77.753,-88.951],
+ [-77.753,-83.877],[-92.557,-83.877]
+],10.995,2.146,2.549,-1.712)

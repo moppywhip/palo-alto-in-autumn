@@ -155,6 +155,10 @@ function elevations(plan){
  install(plan,q,(f,_,l)=>{
   const a=along(f,designOutline[5],designOutline[6])
   pane(a,-a.len/2-.076,a.len/2+.114,low,stone,.036,-.015,.178,M.STUCCO)
+  // The stockroom continues behind the sales floor downstairs. Above
+  // it the north wall returns over its roof, short of the lift shaft.
+  f.box(11.32,8.797,-24.627,22.257,5.687,.346,stone,M.STUCCO)
+  if(l)f.box(11.32,6.215,-24.417,22.26,.232,.092,wood,M.MAPLE)
   slab(f,designOutline,11.138,.329,0x988d7d,M.STUCCO,stone,wash)
   slab(f,range(7.342,-31.095,22.349,-24.83),5.329,.297,stone,M.STUCCO,stone,wash)
  },null,39.88)

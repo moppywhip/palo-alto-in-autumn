@@ -2,6 +2,8 @@ import {ralphsCoffee} from './ralphsCoffee.js'
 import {viaLoro,viaCucinelli} from './via.js'
 import {viaLouis,viaSephora} from './clarion.js'
 import {sandCourt} from './sandCourt.js'
+import {londonPlane} from './londonPlane.js'
+import {balanceStore} from './balance.js'
 import {arhaus} from './arhaus.js'
 import {potteryBarn} from './pottery.js'
 import {travelStores} from './travel.js'
@@ -70,6 +72,8 @@ export function fitCenter(plan){
  sandCourt(plan)
  potteryBarn(plan)
  arhaus(plan)
+ balanceStore(plan)
+ londonPlane(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)
