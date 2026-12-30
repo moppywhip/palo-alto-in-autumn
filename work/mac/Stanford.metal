@@ -149,6 +149,8 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
  }
  if(m==16)rough=.48f;
+ if(m==178)whiteBasin(p,f,base,n,rough);
+ if(m==180)wetBronze(p,f.eyeTime.w,base,n,rough);
  GPixel o;
  o.dye=half4(half3(.82f*base),.842h);
  o.shape=half4(half3(n),half(float(m)+rough*.5f));

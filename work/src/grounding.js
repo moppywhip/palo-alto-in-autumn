@@ -1,3 +1,4 @@
+import {atClaw} from './whitePlaza/fountain.js'
 import {bookstoreFloor,onBookSite,bookName} from './whitePlaza/bookPlan.js'
 import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere,mallLanding,upperFloor} from './stanfordMall/index.js'
 import {opticsWalls} from './flagshipPlan.js'
@@ -115,9 +116,10 @@ export const withinMap=(x,z)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=
   connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
 function stanfordSurface(x,z){
  const code=globalThis.stanfordFinish(x,z)
- return code===4?0:code===2?1:code===5?4:code===44?18:2
+ return code===4?0:code===2?1:code===5?4:code===44?18:code===178?178:2
 }
 function campusArea(x,z){
+ if(atClaw(x,z))return 'White Plaza'
  if(x> -1450&&abs(z-46.817+.423*(x+470.195))<30)return 'Palm Drive'
  if(x> -966&&x< -623&&z>655&&z<994)return 'Stanford Stadium'
  if(x< -1375&&x> -1520&&z>195&&z<307)return 'Cantor Arts Center'

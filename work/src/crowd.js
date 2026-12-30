@@ -62,6 +62,7 @@ import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
 import {onLeads,withDog,plannedOuting} from './dogWalks.js'
 import {distantPose} from './distantPose.js'
+import {fountainSeats} from './whitePlaza/fountain.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
 import {passingGlance} from './glance.js'
@@ -141,6 +142,7 @@ export class Crowd{
   this.r=rng(74085)
   villageReaders(this)
   studyGuests((q,act,k,c,s)=>this.patrons.push({...this.design(act,k),x:q.x,y:q.y,z:q.z,a:q.a,c,s}))
+  fountainSeats(this)
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }

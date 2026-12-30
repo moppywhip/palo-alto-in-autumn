@@ -7,7 +7,7 @@
 // recordings on launch. A step never has to fetch an asset from disk.
 struct Audio {
  AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil,*china=nil,*dining=nil;
- AVAudioPlayer *steps[12]={},*rustle[8]={};
+ AVAudioPlayer *steps[16]={},*rustle[8]={};
  double lastLeaf=-1;
  unsigned light=0,heavy=0;
  bool muted=false,paused=false,silent=false,ready=false;
@@ -18,7 +18,7 @@ struct Audio {
   constexpr uint32_t rate=24000;
   std::mt19937 random(49291+type*117+seed*3);
   std::uniform_real_distribution<float> noise(-1,1);
-  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:type==7?.57f:3.5f;
+  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:type==7?.57f:type==8?.397f:3.5f;
   uint32_t n=rate*duration;
   NSMutableData *d=[NSMutableData dataWithLength:44+n*2];
   uint8_t* b=(uint8_t*)d.mutableBytes;
@@ -73,6 +73,25 @@ struct Audio {
      s+=tap*sat(u*1356.f)*expf(-18.4f*u)*(ring+.841f*N*expf(-261.f*u));
     }
    }
+   if(type==8){
+    // A low push of water, a noisy impact, then air bubbles
+    // collapsing on the way back to the surface.
+    float hit=t-.009f;
+    if(hit>=0){
+     s=(low*1.67f+dull*1.22f)*expf(-17.8f*hit);
+     s+=(N-mid)*.312f*expf(-22.f*hit)*sat(hit*156.f);
+    }
+    if(random()%232u==0)rustle=1.f;
+    rustle*=.986f;
+    float left=std::max(0.f,t-.061f);
+    s+=(mid-dull)*.703f*rustle*expf(-8.34f*left);
+    for(int j=0;j<7;j++){
+     float u=t-.027f*float(j)-.022f-seed*.00351f;
+     if(u<0)continue;
+     float rate=float((j*127+seed*347)%919+250);
+     s+=.118f*sinf(6.283185f*rate*u*(1.f+u*4.6f))*sat(1821.f*u)*expf(-63.28f*u-7.f*t);
+    }
+   }
    s*=sat(t*910.f)*sat((duration-t)*660.f);
    dst[i]=(int16_t)std::clamp(s*32244.f,-32767.f,32767.f);
   }
@@ -95,6 +114,7 @@ struct Audio {
   dining=player([NSData dataWithContentsOfFile:path(folder,@"restaurant.aif")],true);
   crossing=player(effect(6),true);
   for(int i=0;i<12;i++)steps[i]=player(effect(0,i));
+  for(int i=0;i<4;i++)steps[12+i]=player(effect(8,i));
   for(int i=0;i<8;i++)rustle[i]=player([NSData dataWithContentsOfFile:path(folder,[NSString stringWithFormat:@"leaf%d.aif",i])]);
   ready=true;
  }
@@ -145,7 +165,7 @@ struct Audio {
   auto& p=city.p;
   if(!menu&&city.foot&&now-lastStep>.142){
    lastStep=now;
-   int n=(stepNumber++%4)+(p.z< -456&&p.y<.89f?8:(city.terrain==0||city.terrain==7)?4:0);
+   int n=(stepNumber++%4)+(city.terrain==178?12:p.z< -456&&p.y<.89f?8:(city.terrain==0||city.terrain==7)?4:0);
    AVAudioPlayer* fx=steps[n];fx.volume=volume*(.201f+sat(p.speed*.141f)*.239f);
    fx.pan=n%2?.127f:-.127f;fx.currentTime=0;[fx play];
   }
@@ -169,7 +189,10 @@ struct Audio {
   set(dining,.402f*room);
   spill*=1-.873f*room;
   set(bed,(.681f-.204f*center)*(1-.716f*sub));
-  set(water,.169f*sq(sat(1-d/20)));
+  float dx=-2079.081f-x,dz=901.078f-z;
+  float plaza=hypotf(dx,dz);
+  water.pan=plaza<45?(-sinf(p.a)*dx+cosf(p.a)*dz)*.76f/std::max(7.f,plaza):0;
+  set(water,.169f*sq(sat(1-d/20))+.268f*sq(sat(1-plaza/41.f)));
   set(road,.047f*center+.097f*heavy+.062f*sub);
   set(wheels,bike&&!menu?.123f*sat(p.speed*.131f):0);
   float train=0,pan=0;

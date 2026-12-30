@@ -11,7 +11,7 @@ int main(int argc,char** argv){
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
   City city(d,@"build/ready");Renderer r(d,city);
   int w=1480,h=880,count=13,pace=0,follow=0;
-  float time=3.11f,turn=0,pan=0;
+  float time=3.11f,turn=0,pan=0,rate=0;
   for(int i=1;i<argc;i++){
    const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
    if(!strcmp(opt,"-size")){w=value();h=value();}
@@ -23,6 +23,7 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-turn"))turn=number();
    else if(!strcmp(opt,"-pan"))pan=number();
    else if(!strcmp(opt,"-time"))time=number();
+   else if(!strcmp(opt,"-rate"))rate=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
    else if(!strcmp(opt,"-mode"))r.light(value());
    else if(!strcmp(opt,"-moving"))r.moving.enabled=value()!=0;
@@ -103,16 +104,21 @@ int main(int argc,char** argv){
      double total=0,maxTime=0,cpu=0;int samples=0;
      r.history=false;
      for(int j=0;j<count;j++){@autoreleasepool{
-      if(pace||follow){time+=1.f/60;city.tick(1.f/60,0,pace==2,j==0?turn:0,0,follow?follow:1);}
+      if(pace||follow){
+       float dt=rate>0?1.f/rate:1.f/60;
+       time+=dt;city.tick(dt,0,pace==2,j==0?turn:0,0,follow?follow:1);
+      }
       // Warm the actual history, then capture an evenly spaced yaw
       // sweep. Fixed simulation time isolates camera-dependent artefacts.
-      const bool film=pan!=0&&j>=12;
+      // A positive rate also advances weather, water and the actors.
+      const bool film=(pan!=0||rate>0)&&j>=12;
       if(film){
        Player& p=(city.seated||city.third)?city.observer:city.p;
        p.a+=pan;
       }
       Cmd cmd=[r.queue commandBuffer];auto t=seconds();
-      r.render(cmd,target,time);
+      float instant=rate>0&&!pace&&!follow?time+float(j)/rate:time;
+      r.render(cmd,target,instant);
       double dt=(seconds()-t)*1000.;
       Buffer data=nil;
       if(j==count-1||film)data=Renderer::readPixels(cmd,target);

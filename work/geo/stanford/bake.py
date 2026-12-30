@@ -47,6 +47,12 @@ def finish(name, material, category):
     pbr = material.get('pbrMetallicRoughness',{})
     if name in ('ground_ddfad42e','ground_c61548b2','ground_268dde80','ground_1e9f5329'):
         return 2
+    # Surveyed waterline of the White Memorial Fountain. Keep the
+    # fabricator's facets in the two meshes of the bronze sculpture.
+    if name=='ground_1f4915e7':
+        return 178
+    if name in ('ground_cf7f8282','ground_350bc592'):
+        return 180
     if name=='ground_eb1b81ca':
         return 46
     if any(a in name for a in ('stained','art_glass','lamp_glass')):
@@ -131,6 +137,10 @@ class Library:
         surface = 0
         if category=='ground':
             surface = 1 if 'terrain' in model.name else 2
+        if name in ('ground_277b3c05','ground_69afc8ba','ground_789ba5b1','ground_1b29214d'):
+            # The rim and two landings are built up above the sloping
+            # lawn in the survey. Keep their tread geometry continuous.
+            inlay=-3
         if name=='ground_a76e1f4d':
             # The foot and cycle path at the gate uses a dark seal coat.
             inlay=-1
@@ -200,6 +210,10 @@ class District:
                     ix = ix[keep]
                     mid = mid[keep]
             if category=='ground':
+                # Thirteen static water arcs are replaced by the live
+                # jets. Otherwise they also block walkers and cast shadows.
+                if material.get('name')=='ground_fe55743a':
+                    continue
                 ix = ix[pick]
                 mid = mid[pick]
             if not len(ix):

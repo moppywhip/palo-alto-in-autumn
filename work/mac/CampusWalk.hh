@@ -3,7 +3,7 @@
 // stairs. A small local index follows the visitor, leaving distant geometry
 // on the rendering side. Coordinates are always in the street frame.
 struct CampusWalk {
- struct Face {float3 a,b,c;float3 lo,hi;int type,finish;};
+ struct Face {float3 a,b,c;float3 lo,hi;int type,finish;bool landing;};
  struct Surface {int d,n,finish,detail;float rough,normal,opacity,grade;};
  // References point into the immutable vertex streams. Subdivide each
  // tile into small contiguous runs and hang their bounds on an 8 m grid.
@@ -83,7 +83,7 @@ struct CampusWalk {
      auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
      if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
      const auto& m=surfaces[(v.mat+64)*256+v.ao];
-     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish});
+     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3});
     }
    }
   });
@@ -99,17 +99,31 @@ struct CampusWalk {
   float bare=missing,site=missing,stone=missing;
   int skin=4,hard=3;
   for(const auto& f:feet.faces){
-   if(simd_any(p<f.lo.xz)||simd_any(p>f.hi.xz))continue;
+   // Matching edges of the paving and the fountain steps can
+   // differ by a millimetre when transformed to the city frame.
+   float seam=f.landing?.0027f:0.f;
+   if(simd_any(p<f.lo.xz-seam)||simd_any(p>f.hi.xz+seam))continue;
    float2 r=f.b.xz-f.a.xz,s=f.c.xz-f.a.xz,q=p-f.a.xz;
    float a=det(r,s);
    if(fabsf(a)<.000002f)continue;
    float u=det(q,s)/a,v=det(r,q)/a;
-   if(u<-.00001f||v<-.00001f||u+v>1.00001f)continue;
+   if(u<-.00001f||v<-.00001f||u+v>1.00001f){
+    if(!f.landing||f.hi.y-f.lo.y>.075f)continue;
+    float k=seam/fabsf(a);
+    if(u< -k*length(s)||v< -k*length(r)||u+v>1+k*length(s-r))continue;
+    u=sat(u);v=std::clamp(v,0.f,1.f-u);
+   }
    float y=f.a.y+u*(f.b.y-f.a.y)+v*(f.c.y-f.a.y);
    if(f.type==1){bare=std::max(bare,y);continue;}
    float target=old>missing+1?old+.29f:std::max(bare,site)+.48f;
    if(f.type==2){
-    if((bare==missing||y<=bare+.66f)&&y>site){site=y;skin=f.finish;}
+    // The raised landings and the basin span a dip in the terrain.
+    // Put feet on the shallow bed, keeping the water plane for shading.
+    if(f.finish==178)y-=.104f;
+    // The bullnose has a short bevel. Spread a high riser over the
+    // first two foot contacts, including at slower frame rates.
+    if(f.landing&&old>missing+1&&y<=old+.399f)y=std::min(y,old+.287f);
+    if((bare==missing||f.landing||f.finish==178||y<=bare+.66f)&&y>site){site=y;skin=f.finish;}
    }else if(y<=target&&y>stone&&length_squared(cross(f.b-f.a,f.c-f.a))<2.2f*a*a){
     stone=y;hard=f.finish;
    }
@@ -124,14 +138,15 @@ struct CampusWalk {
   nearby(x,z);
   for(auto& t:feet.trees)if(t.origin.y<y+1.7f&&t.origin.y+t.h>y+.23f&&length_squared(t.origin.xz-p)<sq(radius+t.r))return true;
   for(auto& f:feet.faces){
-   if(f.type==1||f.hi.y<y+.29f||f.lo.y>y+1.79f||
+   float step=f.landing?.399f:.29f;
+   if(f.type==1||f.hi.y<y+step||f.lo.y>y+1.79f||
       simd_any(f.hi.xz<p-radius)||simd_any(f.lo.xz>p+radius))continue;
    auto edge=[&](float3 a,float3 b){
     if(a.y>b.y)std::swap(a,b);
-    if(b.y<y+.29f||a.y>y+1.79f)return false;
+    if(b.y<y+step||a.y>y+1.79f)return false;
     float3 e=b-a;
     float v=1.f/std::max(.00001f,e.y);
-    float2 x0=a.xz+e.xz*sat((y+.29f-a.y)*v);
+    float2 x0=a.xz+e.xz*sat((y+step-a.y)*v);
     float2 x1=b.xz-e.xz*sat((b.y-y-1.79f)*v);
     float2 d=x1-x0;
     return length_squared(p-x0-d*sat(dot(p-x0,d)/std::max(1.e-10f,dot(d,d))))<sq(radius);

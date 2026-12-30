@@ -1504,6 +1504,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  return o;
 }
 
+#include "Fountain.metal"
 #include "Stanford.metal"
 #include "Grove.metal"
 #include "Meadow.metal"

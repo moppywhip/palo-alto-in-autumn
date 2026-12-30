@@ -41,10 +41,14 @@ export function openSeats(world){
   const crowded=(X,Z,reach)=>guests.some(a=>abs(a.x-X)<reach&&abs(a.z-Z)<reach&&abs(a.y-base)<1.58&&
    (a.x-X)**2+(a.z-Z)**2<reach*reach)
   if(crowded(x,z,.683)||crowded(x+.515*u,z+.515*v,.646))continue
+  // The survey mesh loads after the JS world. Its seat positions
+  // are sampled offline. Recheck the actual floor and approach in
+  // nearBench once the player is on the live walking mesh.
+  const level=(x,z,limit)=>s.survey||abs(g.floor({x,z})-base)<=limit
   const room=side=>{
    const a=s.aisle?.091:.586,b=(s.aisle?.467:.383)*side
    const X=x+a*u-b*v,Z=z+a*v+b*u
-   return !crowded(X,Z,.404)&&!g.occupied(X,Z,s.aisle?.142:.083)&&abs(g.floor({x:X,z:Z})-base)<.1
+   return !crowded(X,Z,.404)&&!g.occupied(X,Z,s.aisle?.142:.083)&&level(X,Z,.1)
   }
   // Single chairs along a wall can face either way. Check the whole
   // approach on each side, including the player's standing position.
@@ -55,7 +59,7 @@ export function openSeats(world){
    const d=s.aisle?.631:.781
    X=x+(s.aisle?-v*side:u)*d
    Z=z+(s.aisle?u*side:v)*d
-   return !close(g,X,Z)&&abs(g.floor({x:X,z:Z})-base)<=.183&&
+   return !close(g,X,Z)&&level(X,Z,.183)&&
     !(s.aisle&&crowded(X,Z,.551))
   }
   if(!reachable(s.side)){
@@ -83,7 +87,7 @@ export function nearBench(world,p){
   if(abs(dx)>1.58||abs(dz)>1.58)continue
   const u=s.aisle?-s.v*s.side:s.u,v=s.aisle?s.u*s.side:s.v
   const dist=dx*u+dz*v,off=dz*u-dx*v
-  if(dist<.41||dist>1.421||abs(off)>(s.aisle?.527:.758))continue
+  if(dist<.41||dist>1.421||abs(off)>(s.aisle||s.survey?.527:.758))continue
   const cost=dist*dist+off*off*1.841
   if(cost>=best||abs(g.floor(p)-s.base)>.189)continue
   // Don't offer Q across a planter, handrail or a platform divider.

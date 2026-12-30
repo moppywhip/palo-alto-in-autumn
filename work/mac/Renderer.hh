@@ -13,6 +13,7 @@
 #include "Retina.hh"
 #include "CanopyVisibility.hh"
 #include "Grove.hh"
+#include "Fountain.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -35,6 +36,7 @@ struct Renderer {
  Vista vista;
  Stanford stanford;
  Grove grove;
+ Fountain fountain;
  CameraLens lens;
  Steam steam;
  Art art;id<MTLLibrary> library;
@@ -109,6 +111,7 @@ struct Renderer {
   stanford.load(dev,queue,library,city.base,art);
   grove.load(dev,library,city.base,city.campus);
   if(!stanford.tiles.empty()){
+   fountain.make(d,library);
    city.campus.tiles=stanford.tiles;
    auto table=(const CampusWalk::Surface*)stanford.surfaces.contents;
    city.campus.surfaces.assign(table,table+stanford.surfaces.length/sizeof(CampusWalk::Surface));
@@ -145,7 +148,7 @@ struct Renderer {
   int live=quality>2?3072:quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
   velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float,RW|retina.scaler.motionTextureUsage);
-  hdr=texture(dev,@"Radiance",w,h,HDR,RW|retina.scaler.colorTextureUsage);
+  hdr=texture(dev,@"Radiance",w,h,HDR,RW|MTLTextureUsageRenderTarget|retina.scaler.colorTextureUsage);
   for(int i=0;i<glowLevels;i++){
    const int scale=(quality>1?2:4)<<i;
    int x=(w+scale-1)/scale,y=(h+scale-1)/scale;
@@ -618,6 +621,12 @@ struct Renderer {
   textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
   if(quality>=1)steam.draw(e,mist,city,f,hdr,windows,shadow[0]);
+  if(fountain.visible(f)){
+   [e endEncoding];
+   fountain.draw(command,f,hdr,depth,readNear);
+   e=[command computeCommandEncoder];e.label=@"Resolve spray";
+   [e setBytes:&f length:sizeof(f) atIndex:0];
+  }
   Texture result=taa[frames%2];
   if(retina.scaler){
    [e endEncoding];
