@@ -9,9 +9,11 @@
 // Pre-roll advances in 1/60 s steps. A location label checks the seat.
 // Optional boom samples [world azimuth, radius, eye offset, focus offset,
 // vertical fov] move the inspection lens relative to a live player's eyes.
+// The optional pan bias frames that player slightly off-centre.
 // The game still controls the player's movement, actions and animation.
 #include "../mac/Renderer.hh"
 #include <cstdlib>
+#include "film/Preflight.hh"
 
 // Optional fifth argument is either a sample count or a comma-separated
 // count per take. The camera, traffic, actors and wind all move during
@@ -54,28 +56,34 @@ kernel void expose(texture2d<float,access::read> image [[texture(0)]],
   return step+1==count?Renderer::readPixels(cmd,output):nil;
  }
 };
-static float sample(NSArray* shot,int s,int c){
+static double sample(NSArray* shot,int s,int c){
  s=std::max(3,std::min(int(shot.count)-1,s));
- return [shot[s][c] floatValue];
+ return [shot[s][c] doubleValue];
 }
-static float channel(NSArray* shot,float u,int c){
- float t=u*(shot.count-4);
+// Evaluate relative to the start of this interval before rounding the
+// final view to GPU precision. This matters on campus, 2 km from the
+// origin, and keeps the two matched exposures on exactly the same arc.
+static float channel(NSArray* shot,double u,int c){
+ double t=u*(shot.count-4);
  int i=3+int(t);
- float f=t-int(t);
- float A=sample(shot,i-1,c),B=sample(shot,i,c),C=sample(shot,i+1,c),D=sample(shot,i+2,c);
- float p=i==3?(C-B):.5f*(C-A),q=i+2>=int(shot.count)?C-B:.5f*(D-B);
- return (2*f*f*f-3*f*f+1)*B+(f*f*f-2*f*f+f)*p+(-2*f*f*f+3*f*f)*C+(f*f*f-f*f)*q;
+ double f=t-int(t);
+ double A=sample(shot,i-1,c),B=sample(shot,i,c),C=sample(shot,i+1,c),D=sample(shot,i+2,c);
+ double p=i==3?(C-B):.5*(C-A),q=i+2>=int(shot.count)?C-B:.5*(D-B);
+ return float(B+f*((1-f)*(1-f)*p+f*(3-2*f)*(C-B)+f*(f-1)*q));
 }
 int main(int argc,char** argv){
  @autoreleasepool{try{
   if(argc<5||argc>6)return 2;
   auto start=seconds();
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
-  City city(d,@"build/ready");Renderer r(d,city);
+  NSDictionary* env=NSProcessInfo.processInfo.environment;
+  FilmCheck check(env);
+  City city(d,env[@"AUTUMN_READY"]?:@"build/ready");Renderer r(d,city);
   r.setQuality(3);
   int w=atoi(argv[1]),h=atoi(argv[2]),fps=atoi(argv[3]),n=0;
   NSArray* plan=parseJSON([NSString stringWithContentsOfFile:[NSString stringWithUTF8String:argv[4]] encoding:NSUTF8StringEncoding error:nil]);
   if(![plan isKindOfClass:NSArray.class])return 3;
+  if(check.retakes&&check.retakes.lastIndex>plan.count)fail(@"Retake outside the shot list.");
   if(w<=0||h<=0||fps<=0)return 2;
   NSArray *counts=argc==6?[[NSString stringWithUTF8String:argv[5]] componentsSeparatedByString:@","]:@[@"1"];
   if(counts.count!=1&&counts.count!=plan.count)return 2;
@@ -85,12 +93,22 @@ int main(int argc,char** argv){
   int shotNumber=0;
   for(NSArray *shot in plan){
    if(shot.count<5)return 4;
+   // On a pickup replay all the earlier traffic, even the unrecorded
+   // shots. Restart frame history at each cut as for a complete roll.
+   bool record=!check.retakes||[check.retakes containsIndex:shotNumber+1];
    int frames=std::max(1,int(round([shot[0] doubleValue]*fps)));
-   r.light([shot[1] intValue]);r.invalidate();
+   r.light([shot[1] intValue]);r.invalidate();r.lens.stop();
    float t=[shot[2] floatValue];
    bool input=[shot[3] isKindOfClass:NSDictionary.class];
    NSDictionary* setup=input?shot[3]:nil;
    NSMutableArray* boom=nil;
+   // Optional in-game photograph aperture with a lock on the table
+   // surface. Reacquire it at each new shot, never between samples.
+   if(NSArray* focus=setup[@"focus"]){
+    if(focus.count!=3)return 14;
+    r.lens.select([focus[0] intValue]);
+    r.lens.lock({[focus[1] floatValue],[focus[2] floatValue]});
+   }
    if(NSArray* track=setup[@"boom"]){
     if(track.count<2)return 12;
     boom=[NSMutableArray arrayWithObjects:@0,@0,@0,nil];
@@ -136,19 +154,37 @@ int main(int argc,char** argv){
     }
    }
    int count=[counts[counts.count==1?0:shotNumber] intValue];
-   // A 198-degree shutter. Every warm-up frame belongs to this take.
+   // On a moving cut start the player a little earlier. Use the first
+   // walking or riding input at a fixed heading, keeping the on-screen
+   // portion of the turn independent of the number of lead-in frames.
+   int lead=[setup[@"lead"] intValue];
+   if(lead&&(lead<12||lead>300||setup[@"meal"]))return 15;
+   if(lead){
+    city.load(65,3,true);
+    for(int i=-lead;i< -12;i++){@autoreleasepool{
+     city.tick(1.f/fps,[shot[4][1] floatValue],[shot[4][2] floatValue],0,0,keys);
+     city.actors(t+(i+1.f)/fps);
+    }}
+   }
+   // Use a longer exposure where close foreground objects sweep
+   // past the bicycle. Still integrate every position in the jitter
+   // sequence and keep both ends of an exposure inside one frame.
+   const double shutter=setup[@"shutter"]?[setup[@"shutter"] doubleValue]:.55;
+   if(!(shutter>0&&shutter<=1))return 16;
+   // Every warm-up frame belongs to this take.
    // Discard the sensor history from the preceding cut, and never
    // integrate across a cut, including the two sides of the dissolve.
    double last=0;
    auto position=[&](int index,int sub){
-    return count==1?double(index):index+.5+.55*((sub+.5)/count-.5);
+    return count==1?double(index):index+.5+shutter*((sub+.5)/count-.5);
    };
    for(int i=-12;i<frames;i++)for(int j=0;j<(i<0?1:count);j++){@autoreleasepool{
     double now=i<0?0.:position(i,j);
-    float u=float(now/frames);
+    double u=now/frames;
     auto val=[&](int index){return channel(shot,u,index);};
     if(input){
-     if(i<0)city.tick(setup[@"meal"]?.0001f:1.f/fps,0,0,0,0,keys);
+     if(i<0&&lead)city.tick(1.f/fps,[shot[4][1] floatValue],[shot[4][2] floatValue],0,0,keys);
+     else if(i<0)city.tick(setup[@"meal"]?.0001f:1.f/fps,0,0,0,0,keys);
      else{
       if(i>=endFrame){
        if(endFrame)current++;
@@ -179,22 +215,32 @@ int main(int argc,char** argv){
      auto& lens=city.observer;
      float yaw=at(0),radius=at(1);
      lens.x=city.p.x+radius*cosf(yaw);lens.z=city.p.z+radius*sinf(yaw);
-     lens.y=city.p.y+at(2);lens.a=yaw+float(M_PI);
+     lens.y=city.p.y+at(2);lens.a=yaw+float(M_PI)+[setup[@"pan"] floatValue];
      lens.b=atan2f(at(3)-at(2),radius);lens.fov=at(4);
     }
-    Cmd cmd=[r.queue commandBuffer];
-    r.render(cmd,target,t+float(now/fps));
-    Buffer data=nil;
-    if(i>=0)data=count==1?Renderer::readPixels(cmd,target):exposure.integrate(cmd,target,j,count);
-    [cmd commit];[cmd waitUntilCompleted];
-    if(cmd.error)fail(cmd.error.localizedDescription);
-    if(data){
-     if(fwrite(data.contents,size_t(w)*h*4,1,stdout)!=1)return 5;
-     n++;
-    }
+    const float time=t+float((i<0&&lead?i+1.:now)/fps);
+    int frame=n+std::min(i,0);
+    if(record&&check.draw(i,frames,frame,j,count)){
+     if(check.skipped){r.invalidate();check.skipped=false;}
+     Cmd cmd=[r.queue commandBuffer];
+     r.render(cmd,target,time);
+     Buffer data=nil;
+     if(i>=0&&(!check.testing()||check.selected(i,frames,n)))
+      data=count==1?Renderer::readPixels(cmd,target):exposure.integrate(cmd,target,j,count);
+     [cmd commit];[cmd waitUntilCompleted];
+     if(cmd.error)fail(cmd.error.localizedDescription);
+     if(data){
+      if(check.testing())check.write(data,w,h,shotNumber,n);
+      else if(fwrite(data.contents,size_t(w)*h*4,1,stdout)!=1)return 5;
+     }
+    }else check.advance(city,time);
+    if(i>=0)check.inspect(city,shotNumber,n,j,count,input&&!setup[@"meal"]);
+    if(i>=0&&j+1==count)n++;
    }}
    if(input)fprintf(stderr,"Character at %s, %.3f  %.3f   ",vecString(city.p.pos()).UTF8String,city.p.a,city.p.b);
+   check.flush();
    fprintf(stderr,"Shot %d complete. %d frames in %.1fs\n",++shotNumber,n,seconds()-start);
+   if(check.retakes&&check.retakes.lastIndex==shotNumber)break;
   }
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"Capture failed: %s\n",e.what());return 1;}}

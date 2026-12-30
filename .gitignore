@@ -30,6 +30,9 @@ work/test/*
 !work/test/film/
 work/test/film/*
 !work/test/film/*.mjs
+!work/test/film/Preflight.hh
+!work/test/film/effects.mm
+!work/test/film/mix.py
 !work/test/film/README.md
 !work/test/wallScan.js
 !work/test/streetSearch.js
