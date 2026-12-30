@@ -12,6 +12,7 @@ import {limits} from './grounding.js'
 import {descend} from './stanfordMall/descent.js'
 import {plan as center} from './stanfordMall/index.js'
 import {connected,campusOutline} from './campusBoundary.js'
+import {onBookSite,bookSide} from './whitePlaza/bookPlan.js'
 import {crossCampus} from './stanfordWalk.js'
 import {rooms,roomStep,roomAt} from './rooms.js'
 import {gridKey,readExit} from './exitMap.js'
@@ -488,6 +489,14 @@ export class Paths{
    return trip
   }
   if(connected){
+   if(onBookSite(position.x,position.z)){
+    const {grid,id,join}=bookSide(position.x,position.z)
+    const aisle=this.fromStore([position.x,position.z],id,grid)
+    const [x,z]=join
+    const outside=crossCampus(this,{x,z},to,scenic,Trail)
+    if(!aisle||!outside)return null
+    return new Trail([...aisle,join,...outside.line.slice(1)],to)
+   }
    const route=crossCampus(this,position,to,scenic,Trail)
    if(route!==undefined)return route
   }

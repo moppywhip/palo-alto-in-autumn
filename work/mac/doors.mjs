@@ -1,6 +1,7 @@
 // Flood from each doorway during compilation while the print pass
 // prepares geometry. No walker's position or current route is saved.
 import './useCampus.mjs'
+import {bookExits} from '../src/whitePlaza/bookPlan.js'
 import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {rooms,roomStep} from '../src/rooms.js'
@@ -28,6 +29,7 @@ function save(paths,grid,step=roomStep){
 }
 console.time('Indoor paths')
 for(let room of rooms)save(new Paths(world.nav),room.grid)
+for(let {grid}of bookExits)save(new Paths(world.nav),grid)
 save(new Paths(world.nav),galleryGrid)
 save(new Paths(world.nav.terrace),terraceGrid)
 for(let hall of plan.halls)for(let flight of hall.flights){

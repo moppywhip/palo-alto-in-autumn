@@ -1956,6 +1956,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  ambient*=1.f-.384f*blocked;
  ambient+=frontLight(p,n,dist,f.mood.z,fixtures+fixtures[1])*(ao*(1.f-.519f*blocked));
  fixtureLight(p,n,eye,ao*visibility,m,ambient,localReflection,fixtures);
+ if(p.x< -2032.f&&p.x> -2093.f&&p.z>917.f&&p.z<977.f)
+  bookstoreDay(p,n,eye,ao*(1.f-.297f*blocked),m,f,ambient,localReflection);
  cardinalLight(p,n,eye,ao*(1.f-.28f*blocked),m,f,ambient,localReflection);
  unionWindows(p,n,eye,ao*(1.f-.235f*blocked),m,f,ambient,localReflection);
  wildWindows(p,n,eye,ao*(1.f-.234f*blocked),m,f,ambient,localReflection);

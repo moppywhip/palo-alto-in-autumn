@@ -185,6 +185,20 @@ class District:
                 memorial.undercourt(coords)
             mid = coords[ix].mean(axis=1)
             pick = self.in_bounds(mid[:,0],mid[:,2])
+            if name=='buildings/w232805686-stanford-bookstore.glb':
+                # Retain the seven stone arches and the rear loading wall.
+                # Rebuild the White Plaza glazing in the shop pass with
+                # actual transparent panels and a pair of working entrances.
+                if material['name'] in ('bookstore_frame','bookstore_vision_glazing',
+                                        'bookstore_glazing_header','bookstore_glazing_sky_reflection',
+                                        'bookstore_glazing_plaza_reflection','bookstore_satin_metal'):
+                    dist = (mid[:,0]+2066.196)**2+(mid[:,2]-933.353)**2
+                    keep = (dist>16.1**2)|(mid[:,1]>14.28)
+                    # Retain both of the handrails along the entry steps.
+                    normal = -.39783*(mid[:,0]+2066.196)-.91745*(mid[:,2]-933.353)
+                    keep |= np.abs(normal)>.27
+                    ix = ix[keep]
+                    mid = mid[keep]
             if category=='ground':
                 ix = ix[pick]
                 mid = mid[pick]

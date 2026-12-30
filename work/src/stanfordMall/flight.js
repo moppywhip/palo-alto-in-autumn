@@ -3,11 +3,20 @@
 import {abs,atan2,clamp,hypot,cos,sin,pi,ceil} from '../palette.js'
 import {point} from './axis.js'
 
-export function station({q,width,run,turn,fold,fork},x,z,margin=0){
+export function station({q,width,run,turn,fold,fork,tee},x,z,margin=0){
  const u=(x-q.x)*q.u+(z-q.z)*q.v
  const v=(z-q.z)*q.u-(x-q.x)*q.v
  let s
- if(fork){
+ if(tee){
+  // Both side flights share a square landing and the whole upper
+  // flight. Select the approach on this side of the landing.
+  const {side,leg,edge:r}=tee,t=u*side
+  if(v>r||v< -r&&abs(t)>r)return
+  if(v< -r)s=run-leg-r-v
+  else if(t>=r)s=leg+r-t
+  else if(t>=0)s=leg+r*atan2(r-t,v+r)
+  else return
+ }else if(fork){
   // The side flights share the inner landing. An observer directly
   // below the bridge occupies the same X,Z on the floor below, so
   // only the height-matched candidate can take over in landing().
@@ -43,19 +52,26 @@ export function station({q,width,run,turn,fold,fork},x,z,margin=0){
  }
  if(s>=-margin&&s<=run+margin)return clamp(s,0,run)
 }
-export function fraction({run,turn,fold,fork},s){
+export function fraction({run,turn,fold,fork,tee},s){
  if(fork){
   const {leg,radius,turn,throat}=fork,c=leg+pi*radius*.5
   if(s<leg)return s/(3*leg)
   if(s>run-leg)return 1-(run-s)/(3*leg)
   return (1+clamp((s-c)/(turn-throat),0,1))/3
  }
- const rest=fold?pi*fold.pitch:turn?.rest||0
+ const rest=tee?pi*.5*tee.edge:fold?pi*fold.pitch:turn?.rest||0
  if(!rest)return s/run
  const half=(run-rest)*.5
  return (s-clamp(s-half,0,rest))/(run-rest)
 }
-export function tread({q,run,turn,fold,fork},s,offset=0){
+export function tread({q,run,turn,fold,fork,tee},s,offset=0){
+ if(tee){
+  const {leg,edge:r,side}=tee
+  if(s<=leg)return point(q,side*(leg+r-s),offset)
+  if(s>=run-leg)return point(q,-side*offset,run-leg-r-s)
+  const a=(s-leg)/r
+  return point(q,side*(r-(r+offset)*sin(a)),(r+offset)*cos(a)-r)
+ }
  if(fork){
   const {leg,radius,side,throat,turn}=fork,r=radius+offset,corner=radius*pi*.5
   if(s<=leg)return point(q,s,side*(turn+r))
@@ -92,12 +108,12 @@ export function closeFlight(g,f){
    g.wall(...point(f.q,.046,side*a),...point(f.q,.046,side*b),.055)
   return
  }
- if(!f.turn&&!f.fold){g.rect(f.q,0,0,f.width,f.run-.1);return}
+ if(!f.turn&&!f.fold&&!f.tee){g.rect(f.q,0,0,f.width,f.run-.1);return}
  for(let s of [.04,f.run-.04])
   g.wall(...tread(f,s,-f.width/2),...tread(f,s,f.width/2),.054)
 }
 export function walkDown(line,f,start=f.run){
- if(f.turn||f.fold||f.fork){
+ if(f.turn||f.fold||f.fork||f.tee){
   const n=ceil(start/.432)
   for(let i=n;i>=0;i--)line.push(tread(f,i*start/(n||1)))
  }

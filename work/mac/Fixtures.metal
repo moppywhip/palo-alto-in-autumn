@@ -135,6 +135,53 @@ inline void cardinalLight(float3 p,float3 n,float3 eye,float ao,int m,constant F
  shine+=day*incoming.y*(lid?.134f:m==17||m==19?.152f:.007f);
 }
 
+// Central ridge at the Stanford Bookstore. The horizontal daylight
+// opening is long compared with its height above a shirt rack. Integrate
+// several strips of it separately, clipping the path to each through
+// the rectangular hole in the mezzanine. A chair under the gallery sees
+// less sky than one next to a rail. The arcade admits warmer light below.
+inline void bookstoreDay(float3 p,float3 n,float3 eye,float ao,int m,constant Frame& f,
+                         thread float3& ambient,thread float3& shine){
+ float3 a=p-float3(-2066.196f,11.23f,933.353f);
+ float2 u=float2(-.91745533f,.39783881f),v=float2(-u.y,u.x);
+ float3 b=float3(dot(a.xz,u),a.y,dot(a.xz,v));
+ if(abs(b.x)>22.97f||b.z>.017f||b.z< -27.63f||b.y< -.036f||b.y>8.24f)return;
+ n=float3(dot(n.xz,u),n.y,dot(n.xz,v));
+ eye=float3(dot(eye.xz,u),eye.y,dot(eye.xz,v));
+ float3 ray=reflect(-eye,n);
+ bool oak=m==80||m==144;
+ float gloss=m==17||m==19||m==128?.139f:oak?.057f:.004f;
+ float width=oak?.178f:.101f;
+ float2 roof=0;
+ float h=8.203f-b.y;
+ float t=saturate((3.511f-b.y)/max(h,.02f));
+ float2 center=float2(b.x,b.z+13.8f);
+ for(int i=-2;i<=2;i++){
+  float2 d=float2(5.81f*float(i),.292f)-center;
+  float2 outside=abs(center+t*d)-float2(12.393f,4.991f);
+  float gate=1.f-smoothstep(-1.51f,.405f,max(outside.x,outside.y));
+  float access=mix(gate,1.f,smoothstep(3.24f,3.61f,b.y));
+  // The pitched ceiling over the outer rooms hides the ridge.
+  access*=1.f-smoothstep(5.73f,6.26f,b.y)*smoothstep(3.68f,5.14f,abs(center.y));
+  roof+=access*windowEnergy(float3(d,h),n.xzy,ray.xzy,float2(2.836f,2.548f),width);
+ }
+ float2 door=0;
+ if(b.z> -12.7f&&b.y<3.21f){
+  float dx=clamp(round(b.x/4.4f),-3.f,3.f)*4.4f;
+  for(int i=-1;i<=1;i++){
+   float x=dx+float(i)*4.4f;
+   if(abs(x)<15.f)door+=windowEnergy(float3(x-b.x,1.288f-b.y,-b.z),n,ray,float2(1.979f,1.187f),width);
+  }
+  door*=1.f-smoothstep(2.86f,3.177f,b.y);
+ }
+ float edge=max(abs(b.x)-22.45f,max(b.z+.5f,-27.12f-b.z));
+ float inside=ao*(1.f-smoothstep(0.f,.521f,edge));
+ float3 sky=roofRadiance(f)*inside;
+ float3 street=(f.horizon.rgb*.547f+f.sky.rgb*.271f)*inside;
+ ambient+=sky*(1.246f*roof.x)+street*door.x;
+ shine+=gloss*(sky*roof.y+street*door.y*.691f);
+}
+
 // Project the window or the roof opening through the first plaster
 // arch in its direction. Near the crown the reveal hides a portion of
 // the sky. The half-depth of the opening softens the cut on the wall.

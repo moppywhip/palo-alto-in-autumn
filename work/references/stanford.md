@@ -39,3 +39,11 @@ mallBack 1 30 0 -471.9218 -487.8522
 books 1 30 39 -493.28 45.96
 ROUTES
 ```
+
+## White Plaza and 519 Lasuen Mall
+
+The bookstore follows the configuration before the planned campus center renovation. [Stanford's visitor guide](https://visit.stanford.edu/explore-campus) shows the low stair, rails, arches, and white folding signs. The [access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-010) places the elevator on the right, confirms the doors and lists the upstairs café. [The Stanford Daily in May 2026](https://stanforddaily.com/2026/05/18/whats-next-for-the-stanford-bookstore/) shows the split stair, glass mezzanine, and arrangement of clothing below and books above.
+
+I used [the view down the staircase](https://businessyab.com/explore/united_states/california/santa_clara_county/stanford/lasuen_mall/519/stanford-bookstore-cardinal-technology-center-650-329-1217.html), [shopper photos](https://www.yelp.com/biz/stanford-bookstore-stanford), [the book aisles](https://maps.apple.com/place?place-id=I51F6E20F689D25FF), and [a view across to Cardinal Tech](https://medium.com/offlinepal/offlinepal-visits-the-internet-b3786fc4af51) to place the registers, stacks and departments in relation to the stairs. See also the [Cardinal Tech contact page](https://web.stanford.edu/group/bookstore/contact.html), [café photos](https://restaurantguru.com/Stanford-Bookstore-Cafe-Palo-Alto) and [store hours and address](https://www.bkstr.com/stanfordstore/store-hours).
+
+The building outline, arcade and grade come from the Stanford Open Campus Map. I estimated shelf and counter positions, the floor heights, lighting, roof trusses, guest positions and seating using the available views. The two main selling floors are playable. The lift doors are architectural details. The basement, service areas, ordering, and shopping transactions are outside the modeled space. Some books are drawn from [student recommendations](https://stanfordmag.org/contents/what-to-read-this-summer-2026) and [Biblio File](https://stanfordmag.org/contents/biblio-file-what-to-read-now-summer-2026). The book selection and café offerings are illustrative. All dust jackets, graphics and screen images are drawn at build time. No reference photographs are included with this interior.

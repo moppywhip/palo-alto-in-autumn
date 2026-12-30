@@ -1,3 +1,4 @@
+import {bookstoreFloor,onBookSite,bookName} from './whitePlaza/bookPlan.js'
 import {prepareMall,mallWalls,mallHeight,mallSkin,mallHere,mallLanding,upperFloor} from './stanfordMall/index.js'
 import {opticsWalls} from './flagshipPlan.js'
 import {garageWalls} from './garagePlan.js'
@@ -377,6 +378,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(onBookSite(x,z))return 2
   if(atStanford(x,z))return stanfordSurface(x,z)
   if(x< -234&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
@@ -402,6 +404,7 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(onBookSite(x,z))return bookstoreFloor(x,z)
   if(atStanford(x,z)){
    const grade=globalThis.stanfordGrade(x,z,-1000)
    return grade> -100?grade:.105
@@ -467,6 +470,7 @@ export class Grounds{
   return this.height(p.x,p.z)
  }
  here(p){
+  if(onBookSite(p.x,p.z))return bookName
   if(atStanford(p.x,p.z))return campusArea(p.x,p.z)
   if(p.lift)return carName
   if(p.terrace)return terraceName
@@ -570,7 +574,7 @@ export class Grounds{
   return angle
  }
  occupied(x,z,pad=walker,lower=false){
-  if(atStanford(x,z))return globalThis.stanfordBlocked(x,z,this.height(x,z),pad)
+  if(!onBookSite(x,z)&&atStanford(x,z))return globalThis.stanfordBlocked(x,z,this.height(x,z),pad)
   const list=this.caps.get(hash(x,z))||empty
   for(let a of list){
    if(a.level===(lower?1:-1))continue
@@ -583,7 +587,10 @@ export class Grounds{
  shift(p,dx,dz,radius=walker){
   if(p.terrace&&this.terrace)return this.terrace.shift(p,dx,dz,radius)
   let x=p.x+dx,z=p.z+dz
-  if(atStanford(x,z)){
+  // In surveyed campus interiors, the shop's floor and rails replace
+  // the terrain under its foundation. Resume the outdoor survey on exit.
+  const books=onBookSite(x,z)
+  if(!books&&atStanford(x,z)){
    if(!dx&&!dz){p.campusGround=this.height(x,z);return}
    const grade=p.campusGround??this.height(p.x,p.z)
    const walk=(X,Z)=>{
@@ -601,7 +608,8 @@ export class Grounds{
    p.campusGround=null
   }
   const [,top,right,bottom]=limits
-  x=clamp(x,streetLeft(z),right);z=clamp(z,top,bottom)
+  if(!books)x=clamp(x,streetLeft(z),right)
+  z=clamp(z,top,bottom)
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
   const scope=p.deck?.layer?this.above(p.deck.layer):this
   for(let k=0;k<4;k++){
@@ -620,7 +628,7 @@ export class Grounds{
   }
   if(hypot(x-p.x,z-p.z)>.7)return
   if(this.gatesDown&&holdRail(p,x,z))return
-  if(p.deck||x< -260&&z< -100){
+  if(p.deck||books||x< -260&&z< -100){
    const next=mallLanding(x,z,p.deck)
    if(next===false)return
    p.deck=next

@@ -43,7 +43,7 @@ if(connected)places.push(
  stop('court','Memorial Court','Memorial Court','Main entrance to the Quad',-1804,620,2.723,.068,-1835,635,12.34,51,'Stand between the two arcades and turn back to see the line of palms beyond the Oval.'),
  stop('stanford-stadium','Stanford Stadium','Stanford Stadium','Galvez Street',-954,789,.258,.115,-790,820,26,199,'Circle the stadium through the grove and look for the openings between the stands.'),
  stop('cantor','Cantor Arts Center','Cantor','Lomita Drive',-1429.9,286.95,-1.971,.18,-1442,257,14,77,'Find the colonnade facing Lomita Drive. The Anderson Collection is a short walk along the street.'),
- stop('bookstore','Stanford Bookstore','Bookstore','White Plaza',-2064,921,1.28,.11,-2054,956,16.5,57,'Walk through White Plaza and along the arcades toward Old Union.'),
+ stop('bookstore','Stanford Bookstore','Bookstore','White Plaza',-2062.3514,920.0995,1.16164,.08,-2054,956,16.5,57,'Walk up the steps into the bookstore. Take either stair to the upstairs café and press Q at a free chair.'),
  stop('bing','Bing Concert Hall','Bing Concert Hall','Lasuen Street',-1310,577.9,1.098,.194,-1281,630,13.7,95,'Look for the curving glass along the front of the hall and the eucalyptus trees above the amphitheater.'),
  stop('shopping-center','Stanford Shopping Center','Garden Walk','Stanford Shopping Center',-471.9218,-487.8522,3.073,.079,-501.13,-494.451,3.41,90,'Follow Garden Walk past the windows and turn toward the outdoor tables. Find individual shops under Walk-ins.')
 )

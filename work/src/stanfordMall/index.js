@@ -1,3 +1,5 @@
+import {connected} from '../campusBoundary.js'
+import {bookstore} from '../whitePlaza/bookstore.js'
 import {landing,slabHeight,curvedApproach} from './storeys.js'
 import {fitCenter} from '../stanfordCenter/index.js'
 import {barrys} from './barrys.js'
@@ -153,6 +155,7 @@ cornerUrban(plan)
 cornerSport(plan)
 cornerTaste(plan)
 cornerWalk(plan)
+if(connected)bookstore(plan)
 export function prepareMall(data){
  if(!trimOldSurvey(data))return
  for(const t of plan.trees)data.t.push(t.slice())

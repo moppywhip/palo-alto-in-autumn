@@ -64,6 +64,14 @@ export function curvedApproach(plan,x,z,reach){
   const d=hypot(Math.max(0,-u,u-leg-radius*2),Math.max(0,abs(v)-turn-2*radius))
   const near=mix(1.68,1.087,smooth(leg-1.649,leg,u))
   arm=Math.min(arm,mix(near,reach,smooth(.164,2.924,d)))
+ }else if(f.tee){
+  const u=(x-f.q.x)*f.q.u+(z-f.q.z)*f.q.v
+  const v=(z-f.q.z)*f.q.u-(x-f.q.x)*f.q.v
+  const a=abs(u),b=abs(v),r=f.tee.edge,l=r+f.tee.leg
+  const d=Math.min(hypot(Math.max(a-l,0),Math.max(b-r,0)),
+                   hypot(Math.max(a-r,0),Math.max(v,-l-v,0)))
+  const landing=smooth(r+1.95,r,Math.max(a,b))
+  arm=Math.min(arm,mix(mix(1.839,1.283,landing),reach,smooth(.04,2.74,d)))
  }else if(f.fold){
   // On both sides of a dogleg the camera must stay in the current
   // aisle as the player turns back through a half circle.

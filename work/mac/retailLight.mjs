@@ -1,6 +1,8 @@
 // Recessed spots, hanging shades and lit counters. Measure the downward
 // emitting patches in the display model once. Stable point samples stay
 // at those locations across mesh, shadow and reflection detail changes.
+import './useCampus.mjs'
+import {campusRooms} from '../src/whitePlaza/bookPlan.js'
 import {Batch,bounds} from '../src/mesh.js'
 import {M} from '../src/palette.js'
 import {setPrinter} from '../src/atlas.js'
@@ -99,7 +101,7 @@ function fit(r){
  return {plan,top:r.top,width:r.width,depth:r.depth,lights,footprint:r.shop}
 }
 export function shoppingFixtures(){
- const rooms=bin([...mallRooms,...anchors])
+ const rooms=bin([...mallRooms,...anchors,...campusRooms])
  const b=new Batch()
  b.growth=[]
  setPrinter(()=>[0,0,1,1])

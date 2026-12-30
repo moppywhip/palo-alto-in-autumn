@@ -857,6 +857,19 @@ static NSString* appName=@"Palo Alto in Autumn";
    require(fabsf(c.p.x-[target[@"x"] floatValue])<.28f&&fabsf(c.p.z-[target[@"z"] floatValue])<.28f&&
       c.p.y>-50.f&&c.subject==id,"Campus destination and camera subject");
    [self capture:[@"Visit-" stringByAppendingString:target[@"id"]]];
+   if([target[@"id"] isEqual:@"bookstore"]){
+    // The arrival faces a walkway, five exterior treads, the
+    // arcade glass doors and the entrance gates. Hold W all the way
+    // to the racks and plan the return from inside the building.
+    const auto x=c.p.x,z=c.p.z;
+    auto travel=[&](){return hypotf(c.p.x-x,c.p.z-z);};
+    key(13);
+    for(int i=0;i<560&&travel()<15.69f;i++)advance(1);
+    key(13,false);advance(12);
+    require(travel()>15.44f&&fabsf(c.p.y-12.864f)<.263f,
+            "White Plaza to the Stanford Bookstore sales floor");
+    [self capture:@"Inside-Bookstore"];
+   }
    tap(46);advance(1);
    // Check each return independently. The Shopping Center is much
    // closer to downtown than Bing or the Quad.
