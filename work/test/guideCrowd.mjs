@@ -54,7 +54,7 @@ function check(line,hz,delay,ride){
   }
   const last=w.speed,next=last+(1-Math.exp(-5.34*dt))*(pace-last)
   planPass(path,nav,p,life.passers,next,ride,dt)
-  w.speed=walkingPace(path,nav,p,life.passers,next,dt,last)
+  w.speed=walkingPace(path,nav,p,life.passers,next,dt,last,ride)
   assert(w.speed>0&&w.speed<=pace&&w.speed>=last-9.61*dt)
   slow=Math.min(slow,w.speed)
   path.advance(nav,p,dt*w.speed)
@@ -101,7 +101,7 @@ function merge(hz,delay){
    crowd.update(life,p.x,p.z,283+delay+n*dt,dt,{active:true,w,speed:w.speed})
    const last=w.speed,next=last+(1-Math.exp(-5.34*dt))*(pace-last)
    planPass(path,nav,p,life.passers,next,true,dt)
-   w.speed=walkingPace(path,nav,p,life.passers,next,dt,last)
+   w.speed=walkingPace(path,nav,p,life.passers,next,dt,last,true)
    assert(w.speed>=last-9.61*dt&&w.speed<=last+3.73*dt)
    slow=Math.min(slow,w.speed)
    const x=p.x,z=p.z

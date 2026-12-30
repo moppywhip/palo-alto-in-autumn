@@ -156,7 +156,7 @@ export class Walker{
    this.speed=min(permitted,lerp(this.speed,Math.min(target,1.2+t.left*1.45),5.34))
    const passers=this.world.life?.passers
    planPass(t,nav,p,passers,this.speed,this.bike,dt)
-   this.speed=walkingPace(t,nav,p,passers,this.speed,dt,previous)
+   this.speed=walkingPace(t,nav,p,passers,this.speed,dt,previous,this.bike)
    t.advance(nav,p,this.speed*dt)
    if(this.lookWait<=0){
     let [a,b]=t.gaze(this.speed),rate=Math.min(4.4,1.27-this.lookWait*2)

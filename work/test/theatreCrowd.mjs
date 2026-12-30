@@ -40,7 +40,7 @@ function check(hz,time,bike){
   const last=w.speed,target=Math.min(pace,1.2+trail.left*1.45)
   const next=last+(1-Math.exp(-5.34*dt))*(target-last)
   planPass(trail,g,p,life.passers,next,bike,dt)
-  w.speed=walkingPace(trail,g,p,life.passers,next,dt,last)
+  w.speed=walkingPace(trail,g,p,life.passers,next,dt,last,bike)
   trail.advance(g,p,dt*w.speed)
   frames++
  }

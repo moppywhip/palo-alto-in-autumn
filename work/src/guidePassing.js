@@ -73,6 +73,7 @@ function clear(path,nav,list,arc,pace,margin,dt,under){
 }
 
 export function planPass(path,nav,p,list,speed,bike,dt){
+ path.approach=Infinity
  if(!list?.length||p.below||p.terrace||p.deck||p.lift||path.left<1.6)return
  const start=path.at,pace=max(1.73,speed),y=nav.floor(p)
  if(path.pass&&path.at>=path.pass.in)path.pass.previous=null
@@ -132,7 +133,30 @@ export function planPass(path,nav,p,list,speed,bike,dt){
    }
   }
  }
+ // In single file, a long pass would run into the slower person in
+ // front. Try a short sidestep around the oncoming walker. At riding
+ // speed allow less lateral movement and take longer to return.
+ if((hit.fx||0)*u+(hit.fz||0)*v<-.33){
+  for(const room of [.49,.367]){
+   for(const sign of [preferred,-preferred]){
+    const bias=side+sign*(hit.r+room)
+    if(abs(bias)>min(pace>3.6?.363:.763,best*.427))continue
+    const finish=min(path.total,at+(pace>3.6?2.153:1.113)+abs(bias)*1.12)
+    const arc={start,in:at-min(.377,duration),out:at+.384,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
+    if(clear(path,nav,list,arc,pace,.354,dt,p.cut)){
+     path.pass=arc
+     return
+    }
+   }
+  }
+ }
+ const prior=path.pass
  passPair(path,nav,p,list,hit,first,at,pace,bike,dt)
+ // The last few metres into a busy crossing may have no open line.
+ // Ease off before the pinch point and forecast again at the new speed.
+ if(bike&&hit.signal&&prior===path.pass){
+  path.approach=Math.sqrt(2.8**2+2*4.31*max(0,best-1.7))
+ }
 }
 
 // Two people waiting on opposite sides of a curb ramp can block
@@ -205,6 +229,18 @@ export function walkingLine(w){
  if(!w?.guiding||!w.trail||w.speed<.5)return
  const {p,trail,speed}=w,points=[[p.x,p.z]]
  for(let k=1;k<=10;k++)points.push(guidedPoint(trail,trail.at+k*speed*.1))
+ // A route stops at the crank. Let the person stepping past the
+ // destination see the front wheel beyond the last point as we slow.
+ const nose=w.bike?min(.552,max(0,3.3-trail.left)*.304):0
+ if(nose>0){
+  const [x,z]=trail.point(trail.total),[a,b]=trail.point(trail.total-.67)
+  const scale=nose/max(.01,hypot(x-a,z-b))
+  for(let k=1;k<points.length;k++){
+   const t=smooth(trail.left-nose,trail.left,k*speed*.1)
+   points[k][0]+=(x-a)*scale*t
+   points[k][1]+=(z-b)*scale*t
+  }
+ }
  return {points,y:w.g.floor(p),bike:w.bike}
 }
 
@@ -276,12 +312,12 @@ export function leaveRoom(nav,line,t,dt,bike){
 // When the sidewalk narrows between a shop and a tree, the guide may
 // have no room for a full passing arc. Match the person ahead until
 // there's space to overtake. A faster rider can then pull away again.
-export function walkingPace(path,nav,p,list,speed,dt,last=speed){
+export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false){
  if(speed<.82||(!list?.length&&!path.slow)||path.left<.36||p.lift||p.below||p.deck)return speed
  const d=min(.73,path.left),[x,z]=guidedPoint(path,path.at+d)
  const len=max(.01,hypot(x-p.x,z-p.z))
  const u=(x-p.x)/len,v=(z-p.z)/len,y=nav.floor(p)
- let pace=speed
+ let pace=min(speed,path.approach??Infinity)
  for(const q of list||[]){
   if(abs(q.y-y)>.686)continue
   const X=q.x-p.x,Z=q.z-p.z
@@ -298,14 +334,20 @@ export function walkingPace(path,nav,p,list,speed,dt,last=speed){
     continue
    }
   }
-  if(ahead<.05||ahead>speed*.85+.73||forward<.31||fx*fx+fz*fz>(speed-.02)**2)continue
+  if(ahead<.05||ahead>speed*.85+.73||forward<.31||forward>speed+.79)continue
   // Once our shoulders have passed, don't brake as the guide curves
   // back into the same lane. That strands us in front of the passer.
   if(X*fx+Z*fz<=0)continue
-  const gap=abs(lateral+(fz*u-fx*v)*min(.23,ahead/(speed-forward)))
+  const gap=abs(lateral+(fz*u-fx*v)*min(.23,ahead/max(.01,speed-forward)))
   if(gap>q.r+.416)continue
-  const room=max(0,ahead-.49-q.r)
-  pace=min(pace,Math.sqrt(forward*forward+2*5.1*room))
+  // Leave the same distance from the leading tyre to the pedestrian
+  // as from the toes of a walker. The rider is above the crank.
+  const room=ahead-(bike?1.042:.49)-q.r
+  // If the person in front changes lane into the gap, allow a small
+  // drop below their pace until the following distance has recovered.
+  if(room<0){
+   if(gap<q.r+.315)pace=min(pace,max(.79,forward+1.661*room))
+  }else pace=min(pace,Math.sqrt(forward*forward+2*5.1*room))
  }
  // Keep the change of speed continuous when a lane is opening and
  // closing in front of us. Braking for a crossing still takes priority.
