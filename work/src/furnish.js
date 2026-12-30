@@ -386,6 +386,9 @@ export function furniturePlan(world,insert){
     continue
    }
    if(type==='bench'&&x===-174.5&&z===-658.7){x=-173.98;a=1.682-pi}
+   // Addison at Emerson. Align the back of the box with the
+   // east edge of the walk, keeping the through lane clear.
+   if(type==='post_box'&&x===8.1&&z===713.5)x=8.428
    if(type==='bus_stop')a+=pi/2
    let angle=type==='bench'?a+pi:a,k=abs(round(x*18+z*8))
    if(!q||q.dist>q.w+.284){

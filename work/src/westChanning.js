@@ -1,3 +1,4 @@
+import {bamboo} from './straps.js'
 import {Frame,segment,edge} from './mesh.js'
 import {pi,cos,sin,atan2,hypot,min,max,abs,round,ceil,tint,blend,rng,M,cream,gold,coal,rail,hex} from './palette.js'
 import {pic,sign,textFit} from './atlas.js'
@@ -8,7 +9,6 @@ import {glazing,glass,entry,tracklights,room,counter,tablet} from './display.js'
 
 import {perimeter,cap,grating,strip} from './westJoinery.js'
 
-import {unit} from './mesh.js'
 import {dairy,dairyPeople,dairyWalls} from './westDairy.js'
 
 const russet=0xb77352,clay=0xbd7652,ironwood=0x4b3124,wood=0x734733,pale=0xe1cdb3
@@ -109,25 +109,6 @@ function frontage(q,w,h,l,windows){
  }
  blocks(q,(last+w/2)/2,w/2-last,.027,2.918)
  tiledTrim(q,w,h,l)
-}
-function bamboo(q,l,seed){
- const R=rng(seed)
- for(let k=0;k<(l?17:7);k++){
-  let h=R.b(2.722,4.431),p=q.sub(R.b(-.63,.631),R.b(-.341,.341),R.b(0,6.28)),shift=R.b(-.246,.217)
-  p.pipe([0,.164,0],[shift,h,0],.028,R.pick([0xaca55d,0x919049,0x72723f]),M.PLANK,.016,6)
-  if(!l)continue
-  for(let j=2;j<=6;j++){
-   let x=shift*j/6,y=h*j/6
-   p.pole(x,0,y-.029,.036,.032,0x787442,M.PLANK,.028,6)
-   if(j<3)continue
-   let d=j%2?1:-1
-   p.pipe([x,y,0],[x+d*.313,y+.191,0],.009,0x686830,M.PLANK,.006,5)
-   for(let e of [-1,1]){
-    let v=p.sub(x+d*.217,0,e*.563)
-    v.b.spray(v.p(0,y+.112,0),v.a,R.b(.031,.617),.491,.459,e*.72,R.pick([0x6d7735,0x788234,0x516538]),M.SHRUB,unit(-v.v,.717,v.u),.93)
-   }
-  }
- }
 }
 function watercourse(b,r,l){
  const h=4.337,upper=6.366,R=rng(165)

@@ -69,7 +69,7 @@ import {hawthorneFronts} from './hawthorneFronts.js'
 import {bryantFronts} from './bryantNorth.js'
 import {studioSite,studioCar} from './bryant215.js'
 import {cowperCourt,cowperParking} from './cowperCourt.js'
-import {addisonLots} from './addison.js'
+import {prepareHomes} from './homeSurvey.js'
 import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
@@ -93,7 +93,7 @@ export function prepareSites(data){
   studioSite(data)
   waverleyCorner(data)
   lincolnBlock(data)
-  addisonLots(data)
+  prepareHomes(data)
   firstSite(data)
   cowperCourt(data)
   prepareWhole(data)
