@@ -6,10 +6,11 @@ static void check(bool condition,const char* why){if(!condition)throw std::runti
 int main(int argc,char** argv){
  @autoreleasepool{try{
   bool full=false,compare=false;
+  const bool preview=argc==2&&!strcmp(argv[1],"--models");
   for(int j=1;j<argc;j++){full|=!strcmp(argv[j],"--full");compare|=!strcmp(argv[j],"--compare");}
   auto root=@"build/ready";
   MeshArchive pack;
-  pack.open(root);check(pack.active()&&pack.survey(),"Missing archive or survey.");
+  pack.open(preview?@"build/models":root);check(pack.active()&&pack.survey(),"Missing archive or survey.");
   City w(nil,root);
   check([pack.survey() isEqual:[[w.game invokeMethod:@"surveyed" withArguments:@[]] toString]],"Stale survey.");
   using A=MeshArchive;
@@ -47,10 +48,15 @@ int main(int argc,char** argv){
   for(NSNumber* ident in w.catalog)for(int l=0;l<3;l++)@autoreleasepool{
    int k=ident.intValue;
    bool car=k<12&&[NSFileManager.defaultManager fileExistsAtPath:path(root,[NSString stringWithFormat:@"%02d.car",k])];
-   page(A::Actor,k,l,@"asset",@[ident,@(l),@(car)],true);
+   page(A::Actor,k,l,@"asset",@[ident,@(l),@(car)],!preview);
   }
   for(auto [k,v]:w.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
    page(A::Tree,k*10+v,l,@"tree",@[@(k),@(v),@(l)],true);
+  }
+  if(preview){
+   check(count==pack.directory.size(),"Unexpected street data in preview");
+   printf("%llu preview pages match the fully printed scene\n",(unsigned long long)count);
+   return 0;
   }
   w.go(0);
   for(int i=0;i<w.cells.size();i++)@autoreleasepool{

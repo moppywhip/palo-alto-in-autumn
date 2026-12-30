@@ -136,13 +136,18 @@ struct City{
  bool guiding=false,foot=false,lower=false,cycling=false;
  float dryLeaves=0,leafSide=0;
  float left=0,total=0;
- City(id<MTLDevice> gpu,NSString* folder):dev(gpu),base(folder){
+ enum class Inputs {All,Unprinted};
+ City(id<MTLDevice> gpu,NSString* folder,Inputs mode=Inputs::All):dev(gpu),base(folder){
+  // The preview compiler can start the landscape while the lettering
+  // pass is still deciding where signs and table settings will be.
+  bool early=mode==Inputs::Unprinted;
+  if(early&&dev)throw std::runtime_error("Unprinted models are for staging only");
   if(dev){archive.open(base);campusRoute.open(base);}
-  script=readFile(base,@"scene.js");marks=readFile(base,@"signs.json");
+  script=readFile(base,@"scene.js");marks=early?@"null":readFile(base,@"signs.json");
   world=archive.survey();surveyed=world!=nil;
   if(!surveyed)world=readFile(base,@"world.json");
   logic=[JSContext new];game=make(logic);
-  [game invokeMethod:@"tabletops" withArguments:@[readFile(base,@"tabletops.json")]];
+  if(!early)[game invokeMethod:@"tabletops" withArguments:@[readFile(base,@"tabletops.json")]];
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"doors.json")])
    [game invokeMethod:@"routesFromShops" withArguments:@[readFile(base,@"doors.json")]];
   if(dev)installStreets();

@@ -21,7 +21,11 @@ function record(b){return [b.vi,b.ii,b.v,b.c,b.n,b.i]}
 function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  const input=JSON.parse(json),atlas=JSON.parse(marks)
  const data=compiled?input[0]:input
- setPrinter(id=>atlas[id]||zero)
+ // The development build can precompile the survey and independent
+ // models while the atlas is being printed. Defer anything that asks
+ // for artwork, even a single license plate, to the normal compiler.
+ const needsInk=new Error('Artwork requested before printing')
+ setPrinter(atlas?id=>atlas[id]||zero:()=>{throw needsInk})
  let raw=null
  if(baking){
   prepareWorld(data)
@@ -50,7 +54,10 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   info(){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
-  asset(id,lod){return record(world.life.model(id,lod))},
+  asset(id,lod){
+   try{return record(world.life.model(id,lod))}
+   catch(e){if(e===needsInk)return null;throw e}
+  },
   streetGrid(w,h,grid,lower,find){return walker.planner.useStreets(w,h,grid,lower,find)},
   routesFromShops(data){walker.planner.doors=JSON.parse(data)},
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},

@@ -232,6 +232,25 @@ class Incremental(unittest.TestCase):
         pack.write_bytes(blob)
         key.write_bytes(b'x' * 32)
         self.assertFalse(build.pack_matches(self.base))
+        key.unlink()
+        self.assertFalse(build.pack_matches(self.base))
+
+    def test_recopied_world_reuses_the_same_key(self):
+        world = self.out / 'world.json'
+        world.parent.mkdir(exist_ok=True)
+        world.write_bytes(b'[]')
+
+        def key():
+            steps = Steps(True, self.out)
+            return build.mesh_key(steps, 'mesh-key', self.out, [world])
+
+        file = key()
+        os.utime(file, ns=(1_000_000, 1_000_000))
+        before = file.stat().st_mtime_ns
+        world.write_bytes(b'[]')
+        self.assertEqual(key().stat().st_mtime_ns, before)
+        world.write_bytes(b'[1]')
+        self.assertNotEqual(key().stat().st_mtime_ns, before)
 
     @patch('build.credits', return_value='Credits')
     @patch('build.run')

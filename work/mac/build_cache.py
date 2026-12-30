@@ -116,7 +116,10 @@ class Steps:
 
         # All tasks finish before we leave the workspace lock, even on error.
         with ThreadPoolExecutor(max_workers=len(jobs)) as workers:
-            groups = list(workers.map(execute, jobs))
+            # map() cancels queued jobs when the first result raises.
+            # Finish every independent job so its receipts remain usable.
+            tasks = [workers.submit(execute, job) for job in jobs]
+            groups = [task.result() for task in tasks]
         for group in groups:
             self.resources.update(group.resources)
             self.ran.extend(group.ran)

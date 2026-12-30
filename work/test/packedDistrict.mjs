@@ -52,4 +52,11 @@ for(let [i,p] of info.places.entries()){
  meshes++
 }
 assert(actors>10000&&meshes>16)
+// Match the native development compiler. A preview may reuse the whole
+// survey and unlettered models. Anything using the atlas waits for it.
+const early=globalThis.makeScene(data,'null',true,false,true)
+assert.equal(early.surveyed()===saved,true,'early survey differs')
+assert.equal(early.asset(0,2),null,'license plates need the final atlas')
+assert(early.asset(64,2)[0]>0,'walker should be ready before printing')
+assert(early.tree(0,0,2)[0]>0,'canopy should be ready before printing')
 console.log({steps,actors,meshes,motion})

@@ -19,6 +19,7 @@ WORK = Path(__file__).resolve().parent.parent
 BUILD = Path('build')
 READY = BUILD / 'ready'
 MAC = Path('mac')
+MODELS = BUILD / 'models'
 ASSETS = Path('assets')
 WORLD = Path('geo/world.json')
 CAMPUS = Path('geo/stanford')
@@ -124,7 +125,7 @@ def atlas(ready=READY):
                                 *(f'field{i}.lzfse' for i in range(16)))]
 
 
-def scene(steps, js):
+def scene(steps, js, prepare=None):
     steps.step('scene', js['host'], [READY / 'scene.js'],
                [esbuild(), MAC / 'host.js', '--bundle', '--target=es2021', '--minify',
                 '--legal-comments=none', '--outfile=build/ready/scene.js', '--log-level=warning'])
@@ -148,7 +149,10 @@ def scene(steps, js):
 
     # Neither consumes the other's outputs. Keep the smaller tasks serial
     # since the light solver already uses several CPU cores at once.
-    steps.parallel(printing, navigation)
+    jobs = [printing, navigation]
+    if prepare and ('scene' in steps.ran or not pack_matches(READY)):
+        jobs.append(prepare)
+    steps.parallel(*jobs)
 
 
 def shader(file, chain=()):
@@ -172,7 +176,7 @@ def materials():
 
 def pack_matches(ready):
     file = ready / 'streets.pack'
-    if not file.is_file():
+    if not file.is_file() or not (ready / 'mesh-key').is_file():
         return False
     # MeshArchive::Header and Item. A truncated archive can have a valid
     # key but no final page. Inspect the directory without reading 360 MB.
@@ -190,10 +194,26 @@ def pack_matches(ready):
         return offset >= 40 + 40 * count and offset + length == size
 
 
-def stage(steps, pack=None):
+def mesh_key(steps, name, folder, files):
+    key = folder / 'mesh-key'
+
+    def identify():
+        state = hashlib.sha256()
+        for path in files:
+            state.update(path.read_bytes())
+        value = state.digest()
+        # A material change can recopy an identical world.json. Preserve
+        # the key's timestamp if the geometry inputs still match.
+        if not key.is_file() or key.read_bytes() != value:
+            key.write_bytes(value)
+
+    steps.step(name, files, [key], identify)
+    return key
+
+
+def stage(steps, pack=None, *, preview=False):
     js = javascript(steps)
     campus(steps, js)
-    scene(steps, js)
     sources = materials()
 
     def copy_materials():
@@ -205,18 +225,20 @@ def stage(steps, pack=None):
     steps.step('shader', list(MAC.rglob('*.metal')), [metal],
                lambda: metal.write_text(shader(MAC / 'autumn.metal')))
 
-    # City checks this before accepting a precompiled geometry archive.
-    key = READY / 'mesh-key'
-    files = [READY / n for n in ('scene.js', 'signs.json', 'world.json', 'tabletops.json', 'paths.bin')]
-    files += [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
+    # Only models independent of printed artwork can be compiled before
+    # layout is complete. The compiler defers every model that requests it.
+    base = [READY / n for n in ('scene.js', 'world.json', 'paths.bin')]
+    base += [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
 
-    def mesh_key():
-        state = hashlib.sha256()
-        for path in files:
-            state.update(path.read_bytes())
-        key.write_bytes(state.digest())
+    def prepare(group):
+        MODELS.mkdir(exist_ok=True)
+        key = mesh_key(group, 'model-key', MODELS, base)
+        tool = group.native('district', MAC / 'district.mm')
+        group.step('models', [key, tool], [MODELS / 'streets.pack'], [tool, '--models'])
 
-    steps.step('mesh-key', files, [key], mesh_key)
+    scene(steps, js, prepare if preview and not pack else None)
+    # Include the atlas and table layout when compiling actual streets.
+    key = mesh_key(steps, 'mesh-key', READY, base + [READY / 'signs.json', READY / 'tabletops.json'])
     if pack:
         tool = steps.native('district', MAC / 'district.mm')
         steps.step('streets', [key, tool], [READY / 'streets.pack'],
@@ -225,6 +247,15 @@ def stage(steps, pack=None):
             raise ValueError('Street archive does not match the scene')
     elif pack_matches(READY):
         steps.resources.add(READY / 'streets.pack')
+    elif preview:
+        if MODELS / 'streets.pack' not in steps.resources:
+            prepare(steps)
+        if not pack_matches(MODELS):
+            raise ValueError('Shared models do not match the preview')
+        # Select a single matching key and archive. Never overwrite a
+        # release archive while preparing a local preview.
+        files = [p for p in steps.resources if p.parent == READY and p != key]
+        return sorted([*files, MODELS / 'mesh-key', MODELS / 'streets.pack'])
     return sorted(p for p in steps.resources if p.parent == READY)
 
 
@@ -301,7 +332,7 @@ def main():
         pack = 'full'
     with workspace():
         steps = Steps(args.quick)
-        files = stage(steps, pack)
+        files = stage(steps, pack, preview=args.quick and not args.assets)
         if not args.assets:
             binary = BUILD / 'Autumn' if args.skip_compile else steps.native('Autumn', MAC / 'Main.mm')
             directory = args.output or (Path('../outputs') if args.release else BUILD)

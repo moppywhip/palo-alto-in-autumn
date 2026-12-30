@@ -31,7 +31,7 @@ def snapshot(programs, app=None, *, assets=True, packed=False):
                 run('cp', '-cR', resources, ready)
             elif assets:
                 ready.mkdir()
-                resources = stage(steps)
+                resources = stage(steps, preview='render' in programs and not packed)
                 # Keep an existing full archive when available.
                 if packed and not any(p.name == 'streets.pack' for p in resources):
                     resources = stage(steps, 'compact')

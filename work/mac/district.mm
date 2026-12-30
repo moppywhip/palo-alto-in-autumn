@@ -93,7 +93,9 @@ struct BlockWriter {
 int main(int argc,char** argv){
  @autoreleasepool{try{
   NSString* folder=@"build/ready";
-  double t=seconds();City city(nil,folder);
+  const bool early=argc==2&&!strcmp(argv[1],"--models");
+  double t=seconds();
+  City city(nil,folder,early?City::Inputs::Unprinted:City::Inputs::All);
   BlockWriter writer;
   writer.planned([[city.game invokeMethod:@"surveyed" withArguments:@[]]toString]);
   for(int i=0;i<city.varieties;i++)for(int l=0;l<City::grades;l++)@autoreleasepool{
@@ -101,12 +103,18 @@ int main(int argc,char** argv){
   }
   for(NSNumber* ident in city.catalog)for(int l=0;l<3;l++)@autoreleasepool{
    const int k=ident.intValue;
-   writer.add(MeshArchive::Actor,k,l,[city.game invokeMethod:@"asset" withArguments:@[ident,@(l)]]);
+   auto model=[city.game invokeMethod:@"asset" withArguments:@[ident,@(l)]];
+   if(early&&model.isNull&&!city.logic.exception)continue;
+   writer.add(MeshArchive::Actor,k,l,model);
   }
   for(auto [k,v]:city.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
    writer.add(MeshArchive::Tree,k*10+v,l,[city.game invokeMethod:@"tree" withArguments:@[@(k),@(v),@(l)]]);
   }
   printf("Compiled models in %.2f s\n",seconds()-t);fflush(stdout);
+  if(early){
+   writer.save(@"build/models");
+   return 0;
+  }
   const bool all=argc>1&&!strcmp(argv[1],"--all");
   // The smaller download contains the distant city and the most common
   // arrival views. Include each view on every graphics setting. For all

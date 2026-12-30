@@ -186,7 +186,7 @@ open "build/Palo Alto in Autumn.app"
 
 ### Comparing changes at street level
 
-From `work/`, use `npm run dev` or `python3 mac/build.py --quick` for a local app. The first run records dependencies in `build/.steps/`. Later runs check the source files and the outputs of each step. Editing a shader can reuse the scenery. Changing a shop can also change the atlas, indoor paths, lights and map. A quick build uses a matching street archive if available. Otherwise the game compiles street meshes on demand, so the first walk can take longer. Add `--pack` for precompiled arrivals. Use `npm run build` for a full rebuild.
+From `work/`, use `npm run dev` or `python3 mac/build.py --quick` for a local app. The first run records dependencies in `build/.steps/`. Later runs check the source files and the outputs of each step. Editing a shader can reuse the scenery. Changing a shop can also change the atlas, indoor paths, lights and map. A quick build uses a matching street archive if available. Otherwise it prepares the survey, trees and figures while the signs print. Models with lettering wait for the finished artwork. The app compiles nearby blocks on demand, so the first walk can take longer. Add `--pack` for precompiled arrivals. Use `npm run build` for a full rebuild.
 
 For example, capture the same entrance and the same block before and after an edit. The capture command updates the assets and runs the Mac renderer offscreen. It leaves the last playable app alone.
 
@@ -230,6 +230,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | `npm run dev` | Update the playable Mac app, rebuilding only the affected steps |
 | `npm run view -- --list` | List the camera groups and in-game map destinations available for native captures |
 | `npm run test:build` | Exercise the build cache, archive checks and app replacement with temporary files |
+| `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --models` | After a local preview without a street archive, check the shared models against the finished artwork and freshly generated geometry |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
 | `c++ -O3 -std=c++20 test/streetSearch.cpp -o build/checkStreet && node test/streetSearch.js` | Compare every visited step of the native and JavaScript routes, including approaches below the tracks |
 | `sh mac/compile test/visibility.mm -o build/visibility && build/visibility 1680 28` | Compare every depth sample with and without visibility checks in 224 views around town |
