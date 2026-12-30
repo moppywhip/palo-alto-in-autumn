@@ -10,6 +10,11 @@ import {travelStores} from './travel.js'
 import {innerWindows} from './innerWindows.js'
 import {jillFit} from './jill.js'
 import {paseo} from './paseo.js'
+import {wilkesWalk} from './wilkesWalk.js'
+import {wilkesWings} from './wilkes.js'
+import {privateSalon} from './wilkesSalon.js'
+import {wilkesHall} from './wilkesHall.js'
+import {wilkesEnvelope} from './wilkesFacade.js'
 import {restoration} from './restoration.js'
 import {zaytinya} from './zaytinya.js'
 import {dumplingTime} from './dumpling.js'
@@ -84,6 +89,11 @@ export function fitCenter(plan){
  dumplingTime(plan)
  zaytinya(plan)
  restoration(plan)
+ wilkesEnvelope(plan)
+ wilkesHall(plan)
+ privateSalon(plan)
+ wilkesWings(plan)
+ wilkesWalk(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)
