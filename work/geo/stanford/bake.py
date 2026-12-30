@@ -20,6 +20,9 @@ from PIL import Image
 from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
+import gridiron
+import bowl
+import south
 from oval import Oval
 import boundary
 
@@ -97,7 +100,9 @@ class Library:
         index = texture['index']
         item = model.doc['textures'][index]
         view = model.doc['images'][item['source']]['bufferView']
-        encoded = model.view(view)
+        return self.image(model.view(view),normal)
+
+    def image(self,encoded,normal=False):
         digest = hashlib.sha256(encoded).digest()
         if digest in self.pictures:
             return self.pictures[digest]
@@ -117,7 +122,7 @@ class Library:
     def add(self,model,mat,category):
         name = mat.get('name','').lower()
         pbr = mat.get('pbrMetallicRoughness',{})
-        diffuse = self.layer(model,pbr.get('baseColorTexture'))
+        diffuse = self.image(mat['sheet']) if 'sheet' in mat else self.layer(model,pbr.get('baseColorTexture'))
         tangent = self.layer(model,mat.get('normalTexture'),True)
         kind = finish(name,mat,category)
         threshold = mat.get('alphaCutoff',.5) if mat.get('alphaMode')=='MASK' else 0.
@@ -137,11 +142,13 @@ class Library:
             amount *= .54
         surface = 0
         if category=='ground':
-            surface = 1 if 'terrain' in model.name else 2
-        if name in ('ground_277b3c05','ground_69afc8ba','ground_789ba5b1','ground_1b29214d'):
-            # The rim and two landings are built up above the sloping
-            # lawn in the survey. Keep their tread geometry continuous.
+            surface = 1 if model and 'terrain' in model.name else 2
+        if name in ('stadium stair','ground_277b3c05','ground_69afc8ba','ground_789ba5b1','ground_1b29214d'):
+            # Foot contacts can straddle two narrow treads of a stair
+            # or the bevel on a fountain landing.
             inlay=-3
+        if name=='stadium floodlight':
+            inlay=-4
         if name=='ground_a76e1f4d':
             # The foot and cycle path at the gate uses a dark seal coat.
             inlay=-1
@@ -195,6 +202,19 @@ class District:
             coords = convert(a['POSITION'])
             if name=='ground/sol-land-memorial-court-terrain-00.glb':
                 memorial.undercourt(coords)
+            if name=='buildings/r18564360-stanford-stadium.glb':
+                item=material.get('name')
+                opening=south.opening(item,coords,ix)
+                if opening is not None:
+                    ix=ix[~opening]
+                if item=='stadium_cardinal_seat':
+                    self.overlay(None,bowl.seats(coords,ix),'buildings','seating')
+                    continue
+                if item=='riser':
+                    self.overlay(None,bowl.ribbon(coords,ix),'buildings','fascia')
+                if item=='lamp':
+                    self.overlay(None,bowl.lamps(coords,ix),'buildings','floodlights')
+                    continue
             mid = coords[ix].mean(axis=1)
             pick = self.in_bounds(mid[:,0],mid[:,2])
             if name=='buildings/w232805686-stanford-bookstore.glb':
@@ -212,6 +232,12 @@ class District:
                     ix = ix[keep]
                     mid = mid[keep]
             if category=='ground':
+                if ni in (306,307) and material.get('name')=='ground_e112303d':
+                    pick &= gridiron.other_ground(ni,mid)
+                if ni in (1717,1718) and material.get('name')=='ground_1ca03ecf':
+                    # Only the apron running alongside the locker room.
+                    u,y,r=south.relative(mid).T
+                    pick &= ~((u>24.)&(u<48.)&(r>105.)&(r<149.)&(y<-8.))
                 # Thirteen static water arcs are replaced by the live
                 # jets. Otherwise they also block walkers and cast shadows.
                 if material.get('name')=='ground_fe55743a':
@@ -237,9 +263,19 @@ class District:
             normal = np.einsum('ij,jk->ik',a['NORMAL'],rotation)
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name=='buildings/r18564360-stanford-stadium.glb' and material.get('name')=='concrete':
+                # All eight apron pieces meet the pitch and four tunnel
+                # mouths. The planner samples these with no prior height.
+                apron=ix[np.max(coords[ix,1],axis=1)<-10.27]
+                assert len(apron)==16 and np.max(np.abs(coords[apron,1]+10.288))<.001
+                hard=self.library.add(source,material,'ground')
+                v['c'][apron,3]=hard%256
+                v['n'][apron,3]=hard//256-64
             assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
             if category=='ground':
                 v,ix=boundary.cut(v,ix,material.get('name',''))
+                if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
+                    v,ix=south.exposed(v,ix,material['name'])
                 boundary.palm_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
@@ -269,6 +305,8 @@ class District:
             code=self.library.add(model,mat,category)
             v=np.zeros(len(pos),V)
             v['p']=pos
+            if 'uv' in mat:
+                v['uv']=mat['uv']
             v['c'][:,:3]=rgb
             v['c'][:,3]=code%256
             v['n'][:,:3]=np.rint(normal.clip(-1,1)*126)
@@ -327,6 +365,11 @@ def main():
             ('w836474103-','w232805688-','r35820-','r18564360-')):
             continue
         scene.place(name,row)
+    if any('r18564360-stanford-stadium' in f for f in scene.files):
+        scene.overlay(None,gridiron.Turf().paint().tiles(),'ground','stadium')
+        scene.overlay(None,bowl.interior(),'buildings','sidelines')
+        scene.overlay(None,south.build(True),'ground','approach')
+        scene.overlay(None,south.build(False),'buildings','portal')
     for patch in [boundary.palo,scene.oval]:
         patch.draw()
         scene.overlay(patch,patch.write(),'ground','pavement')

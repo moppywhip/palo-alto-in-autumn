@@ -13,6 +13,7 @@ from source import work, cache, correct, inputs, prepare_basis
 from gltf import Model, streets, E, S
 from bake import V, gamma, datum, pitch
 from boundary import belongs, offset
+import south
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -118,6 +119,7 @@ def locations(keys,bounds):
     k=np.clip((x+599.)/29.,0.,1.)*np.clip((40.-np.abs(lane))/18.,0.,1.)
     k*=x< -535.99
     y=y*(1.-k)+.085*k
+    south.transplant(x,y,z,W)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')

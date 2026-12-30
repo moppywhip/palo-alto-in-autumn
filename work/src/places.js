@@ -41,7 +41,7 @@ if(connected)places.push(
  stop('palm','Palm Drive','Palm Drive','Stanford Arboretum',-1073,290.77,2.745,.031,-1108,307.32,5.62,112,'The shared paths on both sides lead back through the gates to University Avenue. Press B to ride.'),
  stop('hoover','Hoover Tower','Hoover Tower','Serra Mall',-1649,834,2.507,.487,-1715,882,57.8,220,'Follow the path around the fountain, then look up at the red tile roof above the bells.'),
  stop('court','Memorial Court','Memorial Court','Main entrance to the Quad',-1804,620,2.723,.068,-1835,635,12.34,51,'Stand between the two arcades and turn back to see the line of palms beyond the Oval.'),
- stop('stanford-stadium','Stanford Stadium','Stanford Stadium','Galvez Street',-954,789,.258,.115,-790,820,26,199,'Circle the stadium through the grove and look for the openings between the stands.'),
+ stop('stanford-stadium','Stanford Stadium','Stanford Stadium','Gate 2 · Nelson Road',-878.365,982.257,-.763,.084,-790,820,26,199,'Walk through Gate 2. Turn right behind the ticket office and take the stairs down to the field tunnel.'),
  stop('cantor','Cantor Arts Center','Cantor','Lomita Drive',-1429.9,286.95,-1.971,.18,-1442,257,14,77,'Find the colonnade facing Lomita Drive. The Anderson Collection is a short walk along the street.'),
  stop('bookstore','Stanford Bookstore','Bookstore','White Plaza',-2062.3514,920.0995,1.16164,.08,-2054,956,16.5,57,'Take the stairs to the café or turn around for the Claw. Press Q at a free chair or a stone bench.'),
  stop('bing','Bing Concert Hall','Bing Concert Hall','Lasuen Street',-1310,577.9,1.098,.194,-1281,630,13.7,95,'Look for the curving glass along the front of the hall and the eucalyptus trees above the amphitheater.'),

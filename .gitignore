@@ -26,6 +26,7 @@ work/test/*
 !work/test/*.py
 !work/test/*.mm
 !work/test/*.cpp
+!work/test/*.walk
 !work/test/film/
 work/test/film/*
 !work/test/film/*.mjs

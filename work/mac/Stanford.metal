@@ -148,6 +148,14 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
   if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
  }
+ if(look.record.w==-4){
+  // The six fixture banks come on as the sun drops behind the press box.
+  float lamp=smoothstep(.14f,.38f,f.mood.z);
+  if(lamp>.001f){
+   m=22;
+   base*=.19f+lamp*1.54f;
+  }
+ }
  if(m==16)rough=.48f;
  if(m==178)whiteBasin(p,f,base,n,rough);
  if(m==180)wetBronze(p,f.eyeTime.w,base,n,rough);

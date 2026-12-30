@@ -128,17 +128,13 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Shift P | Marguerite Line P at University Circle, Caltrain |
 | Shift O | Marguerite Line P at the Oval |
 
-### From town to Stanford
-
-Starting at the theater, press **M**, **Shift 1**, then **Return** to follow the route under the tracks and up Palm Drive. Press **B** to pedal along the same route. The walk is just over two kilometres. At White Plaza you can stop by the fountain and take a seat in the café upstairs at Stanford Bookstore.
-
-For a ride, press **M**, **Shift P**, then **Space**. At the Stanford sign, **Q** boards the next shuttle, advancing the wait if necessary. Drag to look around and press **E** to switch between the window seat and a view above the coach. While the doors are open, **Q** gets you off at that stop. Once the bus is moving, **Q** takes you to the next stop. Use **M**, **Shift O**, **Space** for the return trip from the Oval.
-
 ### From town to Stanford in Preview 53
 
 From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided walk goes under the tracks at the station, up Palm Drive, past the Oval and into the Main Quad. Use **B** to ride a bike, or **X** to leave the guide and explore on your own.
 
 To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform South at University Circle. Press **Q** by the sign to board or wait for the next P. Drag to look around, press **E** for an outside view or **C** to take pictures. **Q** steps off at the stop. Underway, **Q** skips to the other end. You can catch the return at the Oval with **M**, **Shift O**, **Space**.
+
+For Stanford Stadium press **M**, **Shift 6**, then **Space**. Walk through an open arch at Gate 2. Follow the right turn behind the ticket office, descend the steps and turn left at the bottom. Round the corner and follow the globe lamps to the concrete tunnel. The player can walk onto the field. **M**, **Shift 6**, **Return** starts the guided trip back to the gate.
 
 On the map, **Shift 8** takes you to Stanford Bookstore. Enter through the front doors and head upstairs to the café, or walk across White Plaza to the fountain. **Shift 0** selects the Shopping Center. **Return** starts a route from your current location and **Space** goes straight there.
 
@@ -188,6 +184,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/mapJump.mm -o build/mapJump && build/mapJump` | Test twelve arrivals and switching destinations on a Mac |
 | `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
 | `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
+| `sh mac/compile test/stanfordWalk.mm -o build/travel && build/travel <test/stadium.walk` | Enter the stadium on foot, reverse the stair route, find the gate from the field and ride the sloped drive both ways. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
 | `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
