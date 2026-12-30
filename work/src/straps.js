@@ -86,3 +86,29 @@ export function agave(f,l,x,y,z,radius,c,r){
   }
  }
 }
+
+// Fountain grass. The curved axes continue out of the rosette in the
+// direction of each blade. Clusters of pale seed heads taper at the tip.
+export function fountainGrass(f,l,x,z,r,w=.94,h=1.12){
+ if(!l)return
+ if(l===2)strapLeaves(f,x,.153,z,w,h,0x879748,r)
+ else for(let i=0;i<3;i++)
+  f.b.spray(f.p(x,.153+h*.331,z),i*2.1,.157,w,h*.845,.048,0x8b9549,M.WEED,unit(.28,.784,.151))
+ const t=f.sub(x,z),phase=r()*TAU
+ for(let j=0;j<(l===2?21:9);j++){
+  const a=phase+j*2.39996,u=cos(a),v=sin(a),s=j/21
+  const dist=w*r.b(.125,.474)*(.613+.816*s),length=h*r.b(.761,1.076)*(1-.165*s)
+  const tip=[u*dist,.151+length,v*dist]
+  const joint=[tip[0]*.462,.151+length*.721,tip[2]*.462]
+  const color=r.pick([0xc4a772,0xe6c69c,0xefcca5,0xd2a17f,0xdabc8f])
+  t.pipe([u*dist*.147,.187,v*dist*.147],joint,.0051,0x958545,M.PLANK,.004,3,false)
+  t.pipe(joint,tip,l===2?.013:.022,color,M.PLANK,.006,4,false)
+  if(l<2)continue
+  for(let i=0;i<7;i++){
+   const h=(i+.43)/8,p=h*2.39996+a
+   const start=joint.map((a,k)=>a*(1-h)+tip[k]*h)
+   const width=(1-h*.692)*.043
+   t.pipe(start,[start[0]+cos(p)*width+dist*u*.15,start[1]+.068,start[2]+sin(p)*width+dist*v*.15],.009,tint(color,1.069),M.PLANK,.002,3,false)
+  }
+ }
+}

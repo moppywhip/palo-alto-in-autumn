@@ -10,7 +10,7 @@ const oak=0x8a633b,brass=0xa6824a,iron=0x383831
 
 // A pair of tapered arms, angled back and splayed supports. Keep
 // silhouettes at middle distance, add slats on the near model.
-function chair(f,c,l,r){
+export function chair(f,c,l,r){
  const shadows=tint(c,.72),w=.618
  const count=l===2?5:1
  for(let s of [-1,1]){

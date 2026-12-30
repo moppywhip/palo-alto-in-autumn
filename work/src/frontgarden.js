@@ -200,13 +200,13 @@ function driveway(a,l,r){
  let {f,drive,ds,depth}=a,[x,d]=drive,cut=connection(drive),D=d+ds-(cut||.183)
  if(D<(cut?.22:2.236))return
  let c=r.pick([0xbba98e,0xb7aa9a,0xb7aea2,0xb0a392,0xb4b1a8])
- let type=r()<.26?M.GRAVEL:M.CONCRETE
+ let type=a.driveMaterial??(r()<.26?M.GRAVEL:M.CONCRETE)
  // End the tire marks and transverse joints at the apron. Continuing
  // them beneath its whole length put the two surfaces 0.15 mm apart.
  const apron=!cut&&ds-depth>1.934
  if(apron)D=d+ds-1.8165
  let w=r.b(2.613,2.845),q=f.sub(x,D*.5-d)
- let split=a.site[1]<=3&&r()<.318
+ let split=a.twinStrips??(a.site[1]<=3&&r()<.318)
  // A left and right drive can share a cut and overlap at the far
  // end where the property lines converge. Keep one joint visible.
  const base=x<0?.130:.133
@@ -244,7 +244,7 @@ export function frontGarden(a,o,l,nav){
   return
  }
  if(l){
-  path(f,foot||[1.347,[dx,0,dx,d+.283]],o,r,l)
+  if(!a.customWalk)path(f,foot||[1.347,[dx,0,dx,d+.283]],o,r,l)
   if(drive)driveway(a,l,r)
  }
  if(!edges)return

@@ -106,7 +106,7 @@ export function roof(b,row,l,palette){
   }
  }
  // A short masonry chimney on larger ridges. This detail is inferred.
- if(best&&row[1]===0&&weight>5.09&&row[0]%5!==0){
+ if(palette.chimney!==false&&best&&row[1]===0&&weight>5.09&&row[0]%5!==0){
   let [x,y,z,X,Z]=best,r=rng(36*row[0]+347)
   let t=r.pick([.22,.697,.747])
   const u=mix(x,X,t),v=mix(z,Z,t)

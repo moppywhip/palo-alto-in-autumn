@@ -7,6 +7,7 @@ setPrinter(()=>[0,0,1,1])
 import {house} from '../src/house.js'
 import {edge,Frame} from '../src/mesh.js'
 import {websterHomes} from '../src/websterHomes.js'
+import {addisonHomes} from '../src/addison.js'
 import {lincolnHomes} from '../src/lincoln.js'
 import {eastHomes} from '../src/eastHomes.js'
 import {eastAvenue} from '../src/eastAvenue.js'
@@ -23,7 +24,7 @@ let custom=0
 // garden plan. Account for every removal and keep testing every remaining path.
 for(let r of d.b)if(gardens.has(r[0])&&!r[11]?.[3]){
  const id=r[0]
- assert(hawthorneFronts[id]||websterHomes[id]||lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id]||commerce[id],
+ assert(addisonHomes.has(id)||hawthorneFronts[id]||websterHomes[id]||lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id]||commerce[id],
   'Garden removed without a site model at '+id)
  custom++
 }

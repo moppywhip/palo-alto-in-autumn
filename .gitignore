@@ -35,6 +35,7 @@ work/test/film/*
 !work/test/film/mix.py
 !work/test/film/README.md
 !work/test/wallScan.js
+!work/test/surface.js
 !work/test/streetSearch.js
 !work/test/sharedFaces.js
 !work/test/shopVisit.js
