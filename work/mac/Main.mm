@@ -858,10 +858,20 @@ static NSString* appName=@"Palo Alto in Autumn";
       c.p.y>-50.f&&c.subject==id,"Campus destination and camera subject");
    [self capture:[@"Visit-" stringByAppendingString:target[@"id"]]];
    tap(46);advance(1);
+   // Check each return independently. The Shopping Center is much
+   // closer to downtown than Bing or the Quad.
+   key(18,true,@"1");key(18,false);advance(1);tap(36);advance(6);
+   NSDictionary* theatre=c.places[0];
+   float direct=hypotf([target[@"x"] floatValue]-[theatre[@"x"] floatValue],
+                       [target[@"z"] floatValue]-[theatre[@"z"] floatValue]);
+   printf("Return from %s  %d to %d  %.1fm for a %.1fm chord\n",
+          [target[@"name"] UTF8String],int(c.guiding),c.goal,c.total,direct);
+   require(c.guiding&&c.goal==0&&c.route.count>2&&c.total>=direct-.5f&&c.total<2.4f*direct,
+           "Continuous directions to University Avenue");
+   if([target[@"id"] isEqual:@"bing"])require(c.total>1250.f,"Bing to Stanford Theatre");
+   if([target[@"id"] isEqual:@"shopping-center"])require(c.total<1100.f,"Garden Walk to Stanford Theatre");
+   tap(7);tap(46);advance(1);
   }
-  key(18,true,@"1");key(18,false);advance(1);tap(36);advance(6);
-  require(c.guiding&&c.goal==0&&c.total>1250.f,"Continuous directions to University Avenue");
-  tap(7);tap(46);advance(1);
  }
  tap(17);advance(1);[self capture:@"StationList"];
  press(A::select,9);advance(1);press(A::jump);advance(12);

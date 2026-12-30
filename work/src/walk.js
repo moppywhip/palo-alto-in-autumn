@@ -602,8 +602,8 @@ export class Trail{
   let v=clamp((where-this.ends[i])/(this.ends[i+1]-this.ends[i]||1))
   return [mix(L[i][0],L[i+1][0],v),mix(L[i][1],L[i+1][1],v)]
  }
- gaze(speed){
-  const p=this.point(this.at-.61),q=this.point(this.at+max(5.61,speed*1.45))
+ gaze(speed,at=this.at){
+  const p=this.point(at-.61),q=this.point(at+max(5.61,speed*1.45))
   const a=atan2(q[1]-p[1],q[0]-p[0])
   let heading=a,tilt=.086
   let x=p[0],z=p[1]
@@ -629,7 +629,7 @@ export class Trail{
    heading+=delta(atan2(1177.157-z,-313.568-x)-a)*t*.9
    tilt+=.202*t
   }
-  let f=smooth(max(speed*2,8),.31,this.left)
+  let f=smooth(max(speed*2,8),.31,this.total-at)
   return [heading+delta(this.goal.a-heading)*f,mix(tilt,this.goal.b,f)]
  }
  advance(nav,p,meters){

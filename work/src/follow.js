@@ -130,7 +130,12 @@ export class Follow{
   const cover=patio||underEaves(p.x,p.z)||underFlats(p.x,p.z)
   // Carry the lens across a threshold before settling into the tighter
   // framing indoors. Door posts and ceilings still limit the actual arm.
-  this.interior=this.fresh||rest?+packed:approach(this.interior,+packed,11.6,dt)
+  // The cut begins in the open, long before the first bridge deck.
+  // Ease the arm over a few metres at a riding pace. Compressing the
+  // whole change at the first step looks like a shove from behind.
+  if(this.fresh||rest)this.interior=+packed
+  else if(ride&&!indoors)this.interior+=clamp(+packed-this.interior,-dt*1.863,dt*1.863)
+  else this.interior=approach(this.interior,+packed,11.6,dt)
   const inset=smooth(0,1,this.interior)
   const narrow=mix(cover,1,inset)
   // At a table, keep the guest and the place setting together. Read
@@ -295,10 +300,12 @@ export class Follow{
    // tucks in. Jumping straight to the final offset can miss the last
    // instant of contact while the camera is still moving out of the way.
    const close=!ride&&(this.tuck>0||tuck>0||this.arm<reach-.08||this.held>0)
-   // The fastest rides travel over three metres while the lens
-   // retracts. Look one sample farther down the route at that speed.
+   // A guided ride can see the path beyond a junction. Use the extra
+   // distance to draw the lens in gradually before a turn.
    const fast=ride?smooth(5.8,8.07,this.speed):0
-   const steps=ride?(fast>0?6:5):close?7:3
+   const trail=w.guiding&&!p.deck&&!p.below&&w.lookWait<=0?w.trail:null
+   const guidedRide=ride&&!!trail
+   const steps=guidedRide?13:ride?(fast>0?6:5):close?7:3
    const h=ride?.065:clamp(1.79/max(.1,this.speed),.209,.301)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
@@ -310,27 +317,41 @@ export class Follow{
    // Otherwise a turn can place a post between the lens and shoulder
    // one frame after the straight-line forecast saw an empty sidewalk.
    const intent=hypot(u,v),steer=intent>.32&&!w.guiding&&nav.deflection
+   // On a marked route we know the next few metres, including every
+   // corner. Extrapolating the current velocity through a bend can make
+   // the lens retract for a post the rider will never actually pass.
+   let predicted=p.a
    for(let i=1;i<=steps;i++){
     const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
     const vx=C*u-S*v,vz=S*u+C*v
     const correction=steer?nav.deflection(eye,vx/intent,vz/intent,intent):0
     const cu=cos(correction)*h,su=sin(correction)*h
-    nav.move(eye,cu*vx-su*vz,su*vx+cu*vz)
+    if(trail){
+     const at=min(trail.total,trail.at+i*h*w.speed)
+     const [X,Z]=trail.point(at)
+     nav.move(eye,X-eye.x,Z-eye.z)
+     const [yaw]=trail.gaze(w.speed,at)
+     predicted+=approach(0,delta(yaw-predicted),min(4.4,1.27-2*(w.lookWait-i*h)),h)
+    }else nav.move(eye,cu*vx-su*vz,su*vx+cu*vz)
     const {x,z}=eye
-    const a=p.a+this.omega*i*h,c=cos(a),s=sin(a)
+    const a=trail?predicted:p.a+this.omega*i*h,c=cos(a),s=sin(a)
     const side=close?mix(live,tucked,smooth(0,.384,i*h)):tucked
     const X=c*dir-s*side,Z=s*dir+c*side
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
     const hit=globalThis.cameraLimit(x,y,z,X,dy,Z)
     if(hit>=0&&hit<.982){
      const gap=ride?max(.008,hit*reach-this.speed*.112):max(.039,hit*reach-.072)
-     const contact=mix(gap,reach,smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h))
+     const blend=guidedRide?smooth(.112,.848,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
+     const contact=mix(gap,reach,blend)
      desired=min(desired,contact)
     }
     if(hit>=0&&!packed&&desired>1.72){
      const drop=ride?.47:.681
      const low=globalThis.cameraLimit(x,y-drop,z,X,dy+drop,Z)
-     if(low>=0)rail=min(rail,max(1.67,low*reach))
+     if(low>=0){
+      const gap=max(1.67,low*reach)
+      rail=min(rail,guidedRide?mix(gap,reach,smooth(.11,.781,i*h)):gap)
+     }
     }
    }
   }
@@ -379,7 +400,7 @@ export class Follow{
    const arc=2*hypot(full,live)*f*u*sin(.5*min(pi,turn))
    // A post crossing within arm's reach needs a faster retreat than
    // a long approach to a wall. Clear the post before the pivot passes it.
-   const retreat=ride?16.61+.248*this.speed:mix(16.61,12.77,smooth(.38,1.66,desired))
+   const retreat=ride?(w.guiding?10.06:16.61+.248*this.speed):mix(16.61,12.77,smooth(.38,1.66,desired))
    const travel=dt*(retreat+.55*this.speed+1.42*abs(this.omega))
    const budget=max(.058,travel,arc+dt*(this.speed+1.54))
    if(l>budget){

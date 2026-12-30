@@ -26,7 +26,7 @@ export const inbound=[[-464.204,33.106],
  [-1487.7,469.9],
  [-1498.8,475],
  [-1517.8,483.6],
- [-1534.8,482.2]]
+ [-1534.8,483.54]]
 export const ovalWalk=[[-1540.4,488.8],[-1546.6,496.1],[-1652.8,542.1],[-1662.3,542.5],
  [-1668.9,545.4],[-1675.5,551.7],[-1739.4,579],[-1749.6,582.9],[-1754.5,599.8],
  [-1804,620],[-1840,636],[-1890,658],[-1939,680.9]]
@@ -69,6 +69,25 @@ function townTrip(plan,position,to,scenic,here,entry){
  if(norm(a,[entry.x,entry.z])<.02)return {line:[a]}
  return here?plan.build(entry,to,scenic):plan.build(position,entry)
 }
+// A visitor already on the block between the underpass and the gate
+// shouldn't ride back to the beginning of the approach to join a tour.
+// Snap only to the shared side of the street, with a clear line to the
+// next bend. The crossing itself remains part of the authored route.
+function approachFrom(plan,town,shared,returning){
+ if(town[0]>=gate.x||town[0]<inbound[4][0]||town[1]<23||town[1]>66)return null
+ const path=returning?[...shared].reverse():shared
+ if(path.length<5||norm(path[0],inbound[0])>.01)return null
+ for(let i=4;i>0;i--){
+  const a=path[i-1],b=path[i],u=b[0]-a[0],v=b[1]-a[1]
+  const t=((town[0]-a[0])*u+(town[1]-a[1])*v)/(u*u+v*v)
+  if(t<-.004||t>1.004)continue
+  const foot=[a[0]+t*u,a[1]+t*v]
+  if(norm(foot,town)>3.61||!plan.clear(town,b,.306))continue
+  const route=join([town],path.slice(i))
+  return returning?route.reverse():route
+ }
+ return null
+}
 function enter(plan,position,to,scenic,here,start,end){
  const town=here?end:start,campus=here?start:end
  // Leaving University on the shared path stays scenic. From the creek,
@@ -88,6 +107,8 @@ function enter(plan,position,to,scenic,here,start,end){
  }
  const shared=gateTrip(campus,here)
  if(!shared)return null
+ const direct=approachFrom(plan,town,shared,here)
+ if(direct)return direct
  const streets=townTrip(plan,position,to,scenic,here,gate)
  return streets?(here?join(shared,streets.line):join(streets.line,shared)):null
 }
