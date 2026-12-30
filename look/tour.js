@@ -19,6 +19,10 @@ const stops=[
  ['ramona','Ramona Street','Near Lincoln Avenue',-91,10,55,'left','A front porch between the trees, near Lincoln Avenue'],
  ['paly','Palo Alto High School','Embarcadero Road',86,9,60,'right','Afternoon sun across the tower and arched doorway'],
  ['stadium','Viking Stadium','Palo Alto High School',91.55,7.28,53,'right','The longship above the Earl Hansen Viking Stadium gate, with the track beyond'],
+ ['quad','Main Quad','Stanford',-113.3,10,56,'left','Memorial Church and its mosaic above the sandstone arcade'],
+ ['bookstore','Stanford Bookstore','Lasuen Mall',158.36,3,48,'back','The steps and arched porch looking into the bookstore'],
+ ['frost','Frost Amphitheater','Stanford',-115.46,4,50,'left','Sunlight through the stage roof from the terraces of the amphitheater'],
+ ['field','Stanford Stadium','South end zone',11.22,4,53,'front','The goalposts and the scoreboard seen from the end of the field'],
  ['creek','San Francisquito Creek','Below the bridges',-64.18,11,60,'left','A pool on the creek bed at sunset, under the pedestrian and rail bridges'],
  ['willow','Willow Place Bridge','San Francisquito Creek',77,-2,61,'right','The pedestrian bridge looking toward the far bank']
 ]

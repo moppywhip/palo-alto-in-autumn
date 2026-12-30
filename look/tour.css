@@ -118,7 +118,13 @@ small{grid-column:1/-1;grid-row:2;justify-self:end;letter-spacing:.074em;color:#
 /* The strip scrolls at narrow widths. Keep its end clear of the caption. */
 nav{--gap:clamp(8px,.73vw,14px);max-width:calc(100vw - max(env(safe-area-inset-left),var(--pad)) - max(env(safe-area-inset-right),var(--pad)) + 12px);justify-content:flex-start}
 nav img{width:clamp(68px,4.85vw,109px)}
-@media(max-width:2520px){footer>small{display:none}}
+footer{bottom:calc(clamp(29px,4.5vh,55px) + env(safe-area-inset-bottom))}
+.map-credit{position:absolute;bottom:calc(4px + env(safe-area-inset-bottom));right:max(var(--pad),env(safe-area-inset-right));font-size:clamp(10px,.8vw,13px);line-height:1.4;font-weight:500;color:#fff6e7;text-shadow:0 1px 3px #170e0a,0 0 6px #170e0aaa}
+.map-credit a{display:inline;color:inherit;text-decoration:none}
+.map-credit a:hover,.map-credit a:focus-visible{text-decoration:underline}
+@media(max-width:540px){
+ .map-credit{left:5px;right:5px;text-align:center;font-size:clamp(9px,2.7vw,11px)}
+}
 #seats{gap:8px;font-size:15px;font-weight:560;padding-inline:18px}
 #seats svg{width:18px}
 #tables{color:#372315;background:var(--paper);border:0;border-radius:23px;width:min(94vw,1020px);margin:auto;max-height:91dvh;overscroll-behavior:contain;padding:clamp(22px,4vw,36px);box-shadow:0 10px 64px #23120755}

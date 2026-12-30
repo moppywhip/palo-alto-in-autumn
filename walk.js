@@ -3,6 +3,9 @@ const byId=id=>document.getElementById(id)
 const shots=[
  ['university','University Avenue',79],
  ['union','Local Union 271',59],
+ ['palm','Palm Drive',43],
+ ['quad','Main Quad',51],
+ ['frost','Frost Amphitheater',50],
  ['zola','Zola + BarZola',63],
  ['lincoln','Lincoln Avenue',68],
  ['hawthorne','Hawthorne Avenue',70],
@@ -17,6 +20,10 @@ const shots=[
  ['caltrain','Embarcadero Bike Path',48],
  ['paly','Palo Alto High School',64],
  ['stadium','Viking Stadium',46],
+ ['field','Stanford Stadium',49],
+ ['garden','Sunken Garden',50],
+ ['bookstore','Stanford Bookstore',48],
+ ['plaza','Stanford Shopping Center',64],
  ['creek','San Francisquito Creek',48],
  ['willow','Willow Place Bridge',75]
 ]
@@ -27,7 +34,7 @@ function fullView(){
  still.alt=shots[at][1]+' in Palo Alto in Autumn'
  byId('place').textContent=shots[at][1]
  const take=byId('lunch'),name=shots[at][0]
- const sphere={university:'university',union:'local-union',counter:'bar',zola:'zola',parklet:'local-union/180/-2/65',wildseed:'mural',caltrain:'caltrain',paly:'paly',stadium:'stadium',creek:'creek',willow:'willow'}[name]
+ const sphere={university:'university',union:'local-union',counter:'bar',zola:'zola',parklet:'local-union/180/-2/65',wildseed:'mural',caltrain:'caltrain',paly:'paly',stadium:'stadium',creek:'creek',willow:'willow',quad:'quad',bookstore:'bookstore',field:'field',frost:'frost'}[name]
  const link=byId('turn')
  link.hidden=!sphere
  if(sphere)link.href='look/#'+sphere

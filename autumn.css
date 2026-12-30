@@ -252,5 +252,41 @@ body:has(#gallery[open]) .breeze img{animation-play-state:paused}
  #guide svg{display:none}
  #share{width:32px}
 }
-#atTable{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-color:#ffdea2aa;white-space:nowrap}
-#atTable:hover,#atTable:focus-visible{color:var(--gold);text-decoration-color:currentColor}
+#atTable,#atStanford{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;text-decoration-color:#ffdea2aa;white-space:nowrap}
+#atTable:hover,#atTable:focus-visible,#atStanford:hover,#atStanford:focus-visible{color:var(--gold);text-decoration-color:currentColor}
+
+@media(max-width:380px){
+ :root{--inner:16px}
+ .actions{font-size:13px;gap:8px}
+ .actions a{padding-inline:.67em;gap:.36em}
+ .details{font-size:11px;letter-spacing:0}
+ .details b{margin-inline:.14em}
+}
+@media(orientation:landscape) and (min-width:550px) and (max-height:532px){
+ :root{--inner:clamp(21px,4.4vw,42px)}
+ .scene{height:100%;min-height:0}
+ .shade{background:linear-gradient(90deg,#190e0ce0,transparent 88%),linear-gradient(0deg,#170c0ce8,transparent 48%,#190f0b7f)}
+ main{align-items:center;padding:12px var(--inner)}
+ .bill{width:100%}
+ .bill h1{font-size:clamp(44px,14.4vh,66px)}
+ .bill>p:not(.details){font-size:14px;line-height:1.32;max-width:23em;margin-top:12px}
+ .actions{gap:10px;font-size:13px;margin-top:14px}
+ .actions a{min-height:3.15em;padding-inline:1.08em}
+ .details{font-size:11px;margin-top:10px}
+ header{padding-top:10px}
+ nav{gap:14px}
+ footer{flex-direction:row;align-items:center;padding-bottom:11px}
+ .about{gap:14px;font-size:12px}
+ .tour{gap:9px;padding:0;border:0}
+ .tour .circle{width:36px;height:36px}
+ .print{text-align:right;gap:3px;margin-right:5px}
+ .frame{font-size:10px}
+ #caption{font-size:16px}
+}
+@media(orientation:landscape) and (min-width:550px) and (max-height:345px){
+ header{padding-top:6px}
+ main{padding-block:6px}
+ .bill>p:not(.details){margin-top:8px}
+ .actions{margin-top:9px}
+ footer{padding-bottom:6px}
+}

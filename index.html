@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Palo Alto in Autumn</title>
-<meta name="description" content="A quiet third-person walk through Palo Alto for Mac. Watch the one-minute trailer and download the game.">
+<meta name="description" content="Walk University Avenue, bike through the Stanford gates and explore the Main Quad in autumn. Watch the trailer or download the game for Mac.">
 <meta name="theme-color" content="#291c17">
 <meta property="og:title" content="Palo Alto in Autumn">
-<meta property="og:description" content="Walk the avenue, ride to Paly, or spend a little time down by the creek. A free game for Mac.">
+<meta property="og:description" content="Walk University Avenue, ride to Paly or follow Palm Drive to Stanford. A free game for Mac.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://moppywhip.github.io/palo-alto-in-autumn/">
 <meta property="og:image" content="https://moppywhip.github.io/palo-alto-in-autumn/avenue.jpg">
@@ -17,8 +17,8 @@
 <link rel="preload" href="university.webp" as="image" fetchpriority="high">
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="autumn.css?v=52">
-<script src="walk.js?v=52" defer></script>
+<link rel="stylesheet" href="autumn.css?v=53">
+<script src="walk.js?v=53" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -49,23 +49,23 @@
 <main>
  <div class="bill">
   <h1>Palo Alto <em>in Autumn</em></h1>
-  <p>Walk University Avenue, <a href="look/#tables" id="atTable">stop for lunch</a>, bike to Paly, or follow San Francisquito Creek.</p>
+  <p>Walk University Avenue, <a href="look/#tables" id="atTable">stop for lunch</a>, or bike along Palm Drive to <a href="look/#quad" id="atStanford">Stanford</a>.</p>
   <div class="actions" id="download">
    <a class="download" id="save" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip"><svg><use href="#down"/></svg>Download for Mac</a>
    <a class="watch" href="autumn.mp4?v=walk51" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
   </div>
-  <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> Preview 52 <b>·</b> 1.26 GB</p>
+  <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> Preview 53.7 <b>·</b> 1.83&nbsp;GB</p>
  </div>
 </main>
 <footer>
  <div class="about">
-  <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-52">Release notes</a>
+  <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-53.7">Release notes</a>
   <a id="about" href="https://github.com/moppywhip/palo-alto-in-autumn/blob/main/work/CREDITS.md">Credits</a>
   <a href="https://github.com/moppywhip/palo-alto-in-autumn">Source <svg><use href="#external"/></svg></a>
  </div>
  <section class="tour" aria-label="Game screenshots">
   <button class="print" id="enlarge" aria-haspopup="dialog" title="View full screenshot">
-   <span class="frame"><span class="number">01</span> <small>/</small> 18 <svg aria-hidden="true"><use href="#expand"/></svg></span>
+   <span class="frame"><span class="number">01</span> <small>/</small> 25 <svg aria-hidden="true"><use href="#expand"/></svg></span>
    <span id="caption" aria-live="polite">University Avenue</span>
   </button>
   <button class="circle" aria-label="Previous screenshot" id="previous"><svg><use href="#arrow"/></svg></button>
@@ -104,7 +104,7 @@
  <button class="close circle" aria-label="Close guide"><svg><use href="#cross"/></svg></button>
  <h2 id="helpTitle">Your first walk</h2>
  <div class="copy"><p>Expand the ZIP in Finder. Move <strong>Palo Alto in Autumn</strong> to Applications and open it. The game works offline on Apple silicon with macOS 14 or later and Metal ray tracing.</p>
- <p>This preview isn’t notarized. If macOS warns you, check the file against the <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-52">release checksum</a> and read <a href="https://support.apple.com/en-us/102445">Apple’s instructions</a>. Only open the app if you trust the source.</p></div>
+ <p>This preview isn’t notarized. If macOS warns you, check the file against the <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-53.7">release checksum</a> and read <a href="https://support.apple.com/en-us/102445">Apple’s instructions</a>. Only open the app if you trust the source.</p></div>
  <dl>
   <div><dt>Walk and look around</dt><dd><kbd>WASD</kbd> + drag</dd></div>
   <div><dt>Take a bike or get off</dt><dd><kbd>B</kbd></dd></div>
@@ -114,7 +114,9 @@
   <div><dt>Open the map</dt><dd><kbd>M</kbd></dd></div>
   <div><dt>Take a photo</dt><dd><kbd>Space</kbd></dd></div>
  </dl>
- <div class="copy"><p><a href="look/#tables">Try a table in 360°</a> or go inside in the game. On the map, choose <kbd>Q</kbd> for Local Union 271, <kbd>X</kbd> for Zola or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. When the seat prompt appears, press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>
+ <div class="copy"><p>From the Stanford Theatre, press <kbd>M</kbd>, <kbd>Shift 1</kbd>, then <kbd>Return</kbd> to follow the sidewalks and bike paths to the <a href="look/#quad">Main Quad</a>. Press <kbd>B</kbd> to ride or <kbd>X</kbd> to leave the route.</p>
+ <p>For the Marguerite shuttle, press <kbd>M</kbd>, <kbd>Shift P</kbd>, then <kbd>Space</kbd> to start at Caltrain. Press <kbd>Q</kbd> by the Platform South sign to board, then again at the Oval to get off.</p>
+ <p><a href="look/#tables">Try a table in 360°</a> or go inside in the game. On the map, choose <kbd>Q</kbd> for Local Union 271, <kbd>X</kbd> for Zola or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. When the seat prompt appears, press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>
  <section class="inside-walks" aria-label="Restaurant walks in the game">
   <a href="local-union.mp4?v=50" id="walkInside" data-take="union">
    <img src="union-still.webp?v=50" decoding="async" alt="" width="96" height="60">
@@ -137,7 +139,8 @@
 <dialog id="credits" class="paper" aria-labelledby="creditTitle">
  <button class="close circle" aria-label="Close credits"><svg><use href="#cross"/></svg></button>
  <h2 id="creditTitle">About the town</h2>
- <div class="copy"><p>This is an independent, playable interpretation of Palo Alto. Tree surveys, building footprints and laser scans shaped the streets. The shop interiors, people and autumn colors are artistic interpretations. Some places are exterior only.</p>
+ <div class="copy"><p>This is an independent, playable interpretation of Palo Alto and Stanford. Tree surveys, building footprints and laser scans shaped the streets. The shop interiors, people and autumn colors are artistic interpretations. Some places are exterior only.</p>
+ <p>Contains data from the Stanford Open Campus Map and <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. The <a href="https://www.loc.gov/item/2013634782/">Memorial Church mosaic photograph</a> is by Carol M. Highsmith, Library of Congress.</p>
  <p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://opengis.cityofpaloalto.org/OpenGisData/">City of Palo Alto</a> and <a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a>. The game database is available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.</p>
  <p>The trailer combines gameplay and camera moves rendered in the game. The original score, outdoor ambience and dining room sounds were made with Sound. Vehicle models, artists, licenses and adaptations are listed in the <a href="https://github.com/moppywhip/palo-alto-in-autumn/blob/main/work/CREDITS.md#vehicles">vehicle credits</a>.</p>
  <p>Typeset in <a href="type/fraunces.txt">Fraunces</a>, <a href="type/yellowtail.txt">Yellowtail</a> and <a href="type/dm-sans.txt">DM Sans</a>.</p></div>
