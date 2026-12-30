@@ -42,4 +42,5 @@ const A=appleFrame(null)
 export const appleRoom=room('Apple Stanford Shopping Center',footprint(A,applePerimeter),point(A,0,-1.517))
 appleRoom.arrival=[...point(A,.411,3.296),A.a-pi*.5-.113]
 appleRoom.address='379 Stanford Shopping Center'
-export const anchors=[macysRoom,appleRoom,nmRoom,...[...nShops,...rShops,...mShops,...firstM,...jShops,...gShops,rivian,brooks,...circleShops,pottery,arhaus,balance,kappo,dumpling,mezze,gallery,wilkes,steak].map(u=>u.r)]
+import {northRoom} from './northPlan.js'
+export const anchors=[macysRoom,appleRoom,nmRoom,northRoom,...[...nShops,...rShops,...mShops,...firstM,...jShops,...gShops,rivian,brooks,...circleShops,pottery,arhaus,balance,kappo,dumpling,mezze,gallery,wilkes,steak].map(u=>u.r)]

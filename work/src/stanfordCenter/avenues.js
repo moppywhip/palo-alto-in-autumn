@@ -2,7 +2,7 @@
 // placed at the stop bars and changes in curvature, not every canopy edge.
 import {mallDrives,mallWalks} from '../stanfordMall/plan.js'
 import {angle,pos,local,perimeter,toWorld} from '../stanfordMall/axis.js'
-import {campusEdge} from '../campusBoundary.js'
+import {campusEdge,orchardEdge} from '../campusBoundary.js'
 import {cutRegion} from '../regionCuts.js'
 
 export const roads={
@@ -17,7 +17,12 @@ export const roads={
 const upper=[[-558.578,-38.054],[-534.292,-35.102],[-480.501,-35.118],[-383.137,-95.677],[-284.47,-161.999],[-234.06,-192.371],[-206.52,-207.069],[-174.92,-221.256],[-135.21,-234.022],[-101.472,-239.775],[-52.645,-242.176],[44.872,-235.261],[110.166,-230.469],[122.709,-237.554],[126.707,-256.74],[165.456,-256.74],[166.094,-239.17],[167.782,-215.582],[167.571,-194.32],[167.839,-137.56],[172.51,-108.972],[173.87,-7.378],[181.781,21.465],[178.112,117.196],[174.806,190.273],[172.775,238.673],[166.638,309.813],[130.629,309.313]]
 const south=campusEdge.slice(2,12).reverse().map(q=>local(...q))
 export const boundary=[...upper,local(...campusEdge[12]),...south,local(...campusEdge[1])]
-export const outline=toWorld(boundary)
+// Retain the kerbs along Arboretum as the extent of the public road
+// survey, but include both sides in the area replaced on the city map.
+const opposite=orchardEdge.map(p=>local(...p))
+export const orchardParcel=[...opposite,local(...campusEdge[3])]
+export const outline=toWorld([...upper,local(...campusEdge[12]),...south.slice(0,-2),
+ ...opposite.slice().reverse(),local(...campusEdge[2]),local(...campusEdge[1])])
 const preserve=new Set(['Palo Alto Avenue','Sand Hill Road','Quarry Road','Arboretum Road','El Camino Real'])
 const {contains,trimOldSurvey,outsideLengths}=cutRegion(outline,preserve)
 export const atAvenue=contains
@@ -63,7 +68,7 @@ export const exits={
  pear:[[-41.96,238.42],[-42.91,242.82],[-43.27,253.08],[-43.23,261.07]],
  sweet:[[-239.34,249.6],[-243.41,251.01],[-238.64,263.23],[-234.68,272.86]],
  quarry:[[-386.4,318.63],[-386.43,321.16],[-384.41,326.12],[-381.01,334.42]],
- orchard:[[-468.81,188.03],[-471.56,189.32],[-475.79,191.23],[-482.51,194.32],[-486.34,195.77]],
+ orchard:[[-474.71,195.224],[-476.041,199.983],[-475.791,205.212],[-475.183,209.385]],
  real:[[127.42,238.83],[121.03,246.3],[111.62,256.9],[103.08,264.78]],
  north:[[-521.71,30.01],[-534.76,34.56],[-554.41,41.42],[-564.142,45.417],[-573.21,48.76]]
 }

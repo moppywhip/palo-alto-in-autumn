@@ -14,7 +14,7 @@ const rise=heights[1]-heights[0],lid=rise-.481
 const brass=0xab9163,pewter=0xa19f95,stainless=0xcdc9c1,bronze=0x6c553b
 const ash=0x565550,onyx=0x282629,ivory=0xefede6,gilt=0xd9b478
 const rail=width*.5+.089
-function stair(q,_,l){
+export function movingStair(q,_,l){
  const n=30,tread=run/n,step=rise/n
  for(let j=0;j<n;j++){
   const h=(j+.51)*step,z=stop-(j+.5)*tread
@@ -70,15 +70,14 @@ function railFace(f,w,l){
   if(l)for(let s of [-1,1])f.box(x+s*w*.31/n,.147,0,.061,.097,.059,brass,M.METAL)
  }
 }
-function grille(plan,k,a,b){
- const f=along(neiman(null,heights[k]),a,b)
+function grille(plan,q,a,b){
+ const f=along(q,a,b)
  install(plan,f,railFace,f.len,f.len*.5+.236)
  block(plan,f,f.len,.142)
 }
-function rails(plan,k){
- const q=neiman(null,heights[k])
+export function rails(plan,k,q=neiman(null,heights[k])){
  for(let s of [-1,1]){
-  if(k>0)grille(plan,k,[w*s,-stop],[w*s,stop])
+  if(k>0)grille(plan,q,[w*s,-stop],[w*s,stop])
   for(let a of [-1,1])block(plan,q.sub(s*dx+a*rail,0),.167,run+3.28)
   // Glass at the open well. On the bottom floor, casework encloses
   // the head of the flight. On the top floor it encloses the foot.
@@ -97,10 +96,10 @@ function rails(plan,k){
    },null,1.313)
   }
   for(let [a,b]of [[-w,-dx-rail],[-dx+rail,dx-rail],[dx+rail,w]])
-   grille(plan,k,[a,s*stop],[b,s*stop])
+   grille(plan,q,[a,s*stop],[b,s*stop])
  }
  // Continuous rails separate the service openings from the steps.
- if(!k)for(let s of [-1,1])grille(plan,k,[w*s,-stop],[w*s,stop])
+ if(!k)for(let s of [-1,1])grille(plan,q,[w*s,-stop],[w*s,stop])
 }
 const silver=0xd9d7cd
 function soffit(plan,k,p){
@@ -154,7 +153,7 @@ export function storeFloors(plan){
    }
   }
  }
- for(let f of flights)install(decks[f.from],f.q,stair,null,7.248)
+ for(let f of flights)install(decks[f.from],f.q,movingStair,null,7.248)
  install(plan,neiman(null),ceiling,null,10.728)
  return decks
 }

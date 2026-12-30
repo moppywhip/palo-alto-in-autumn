@@ -16,6 +16,8 @@ import {orchardFrame} from '../src/stanfordCenter/orchardPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {rolling,whisk} from '../src/pose.js'
 import {dumpling} from '../src/stanfordCenter/eePlan.js'
+import {northRoom,north,attic} from '../src/stanfordCenter/northPlan.js'
+import {footprint,room} from '../src/stanfordMall/axis.js'
 import {tour} from './sidewalkTour.mjs'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const g=world.nav,q=macys(null)
@@ -45,10 +47,11 @@ for(const s of new Set([...world.benches.values()].flat())){
 assert(sofas.size>=7,'open seats on the three sectionals')
 // Check full furniture footprints, including cases abutting oblique
 // walls. A center-point check misses the part poking out of the glass.
+const top=room('Nordstrom',footprint(north(),attic),point(north(),1,1))
 for(const {u,x,z,a,w,d}of plan.fittings){
  const f=u.q.sub(x,z,a)
  for(let i of [-.5,0,.5])for(let j of [-.5,0,.5])
-  assert(u.r.contains(...point(f,i*w,j*d)),u.name+' cabinet at '+[x,z])
+  assert((u.r===northRoom&&u.q.y>10?top:u.r).contains(...point(f,i*w,j*d)),u.name+' cabinet at '+[x,z])
 }
 // Test the axes of *both* pieces. A corner can pass through another
 // fitting even if neither contains the centre of its neighbour.
@@ -56,7 +59,16 @@ for(const {u,x,z,a,w,d}of plan.fittings){
 // Fixed restaurant components join together at banquettes, railings
 // and counter returns. Check every loose chair and table against both
 // the built-ins and other loose pieces.
-const fittings=plan.fittings.concat(plan.tables)
+// A coffee bar and a restaurant have separate local coordinates from
+// the sales departments. Put them in the corresponding storey first.
+const floorIds=new Map()
+const fittings=plan.fittings.concat(plan.tables).map(t=>{
+ if(t.u.r!==northRoom)return t
+ const y=Math.round(t.u.q.y)
+ if(!floorIds.has(y))floorIds.set(y,{name:'Nordstrom '+y,q:north()})
+ const u=floorIds.get(y),q=u.q,p=t.u.q.sub(t.x,t.z,t.a),dx=p.x-q.x,dz=p.z-q.z
+ return {...t,u,x:dx*q.u+dz*q.v,z:dz*q.u-dx*q.v,a:p.a-q.a}
+})
 for(let i=0;i<fittings.length;i++){
  const a=fittings[i]
  for(let b of fittings.slice(0,i)){

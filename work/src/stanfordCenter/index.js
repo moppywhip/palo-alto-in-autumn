@@ -10,6 +10,11 @@ import {travelStores} from './travel.js'
 import {innerWindows} from './innerWindows.js'
 import {jillFit} from './jill.js'
 import {paseo} from './paseo.js'
+import {northSales} from './northSales.js'
+import {takeaway} from './ebar.js'
+import {bazille} from './bazille.js'
+import {northHouse} from './northHouse.js'
+import {northGround} from './northGround.js'
 import {vineyard} from './vineyard.js'
 import {wineBar} from './flemingBar.js'
 import {steakhouse} from './steakhouse.js'
@@ -102,6 +107,11 @@ export function fitCenter(plan){
  steakhouse(plan)
  wineBar(plan)
  vineyard(plan)
+ northGround(plan)
+ const department=northHouse(plan)
+ northSales(department)
+ bazille(department[2])
+ takeaway(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)

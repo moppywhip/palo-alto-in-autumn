@@ -12,7 +12,17 @@ export const campusEdge=[
  [-579,1050],[-634,1404],[-662,1596],[-728,1832],[-847,2285],
  [-882,2805]
 ]
-export const campusBoundary=[...campusEdge,[-3768,2805],[-3768,-1050]]
+// The parcel across Arboretum runs from the rear drive, around the
+// chamfered entrances and along the garden path to the garage. Keep the
+// original sidewalk line for the avenue mesh and the public crossings.
+export const orchardEdge=[
+ [-1015.674,-463.345],[-1036.534,-452.378],[-1059.138,-442.708],
+ [-1081.257,-434.743],[-1094.738,-429.304],[-1151.013,-407.338],
+ [-1164.305,-385.251],[-1161.044,-366.792],[-1133.859,-297.163],
+ [-1130.139,-288.871],[-1106.501,-296.008],[-1058.048,-311.939],
+ [-1022.208,-324.553],[-1001.023,-326.375],[-966.209,-335.195],
+]
+export const campusBoundary=[...campusEdge.slice(0,3),...orchardEdge,...campusEdge.slice(4),[-3768,2805],[-3768,-1050]]
 export const campusOutline=campusBoundary.flat()
 export const westEnd=-536
 export const connected=!!globalThis.stanfordDistrict

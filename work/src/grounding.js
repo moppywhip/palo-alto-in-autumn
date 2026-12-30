@@ -106,8 +106,8 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 // Preserve the town navigation lattice (a whole number of .75 m cells).
-export const limits=[-1112,-863,884,1453]
-const streetLeft=z=>z< -158?limits[0]:-584
+export const limits=[-1187,-863,884,1453]
+const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
 export const withinMap=(x,z)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
