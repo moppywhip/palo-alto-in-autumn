@@ -1,10 +1,9 @@
-import {seatedPassenger} from './shuttleSeats.js'
 import {guidedPoint} from './guidePassing.js'
 // The walker is the sole gameplay position. The camera orbits its own
 // target, retracts before clipping a barrier and eases back into free air.
 // Actors, directions, Street View and the map stay tied to the walker.
 import {cos,sin,atan2,hypot,min,max,smooth,mix,clamp,abs,pi} from './palette.js'
-import {clearPortrait} from './diningSight.js'
+import {clearPortrait,clearWalker} from './cameraSight.js'
 import {Glance} from './glance.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
@@ -27,6 +26,7 @@ export class Follow{
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.trackEye=false
   this.glance=new Glance()
+  this.blockers=new WeakMap()
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
   this.tuck=this.tuckRate=this.interior=0
   this.turnRate=this.ux=this.uz=this.omega=this.reel=this.lowTime=this.held=0;this.azimuth=p.a;this.seatYaw=this.seatPitch=null
@@ -472,23 +472,6 @@ export class Follow{
    this.previous=null;return
   }
   const w=this.w,rest=w.seat?.site?w.seat:null,p=rest||w.p
-  // Passers-by between the lens and the player's shoulders should not
-  // replace the whole view with the back of a jacket. Keep their shadow
-  // and fade the skin only over the short obstructed part of the walk.
-  const lens=this.camera,rx=lens.x-p.x,rz=lens.z-p.z,r2=rx*rx+rz*rz
-  const data=scene.stream
-  if(!rest?.table&&r2>.186)for(let i=0;i<16*scene.count;i+=16){
-   if(data[i+7]!==5||i===scene.attendant*16||data[i+8]===seatedPassenger)continue
-   const x=data[i+1]-p.x,z=data[i+3]-p.z
-   if(x*x+z*z>r2+5)continue
-   const u=clamp((x*rx+z*rz)/r2,.025,1)
-   const y=mix(this.ground+1.214,lens.y,u)
-   if(y>data[i+2]+data[i+6]*2.016||y<data[i+2]-.118)continue
-   const d=hypot(x-u*rx,z-u*rz)
-   if(d>.682)continue
-   if(data[i+8]===0)data[i+8]=-1
-   data[i+9]=smooth(.267,.682,d)
-  }
   const cA=cos(this.yaw),sA=sin(this.yaw)
   const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace,deck:w.p.deck})-this.ground,-.107,.18)
   const head=delta(p.a-this.yaw)
@@ -498,7 +481,8 @@ export class Follow{
         gaze:rest?null:this.glance},
        rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
-  if(rest?.table)clearPortrait(scene,lens,rest,w.service,start)
+  if(rest?.table)clearPortrait(scene,this.camera,rest,w.service,start)
+  else clearWalker(scene,this,p,start,time)
   const old=this.previous?.key===this.key?this.previous:null
   const now=c.joints.subarray(start,start+Stride)
   c.joints.set(old?this.cache:now,start+Stride)

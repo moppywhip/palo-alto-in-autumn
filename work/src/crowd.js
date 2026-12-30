@@ -129,6 +129,7 @@ export class Crowd{
   this.joints=new Float32Array(Stride*Capacity)
   this.lastJoints=new Float32Array(this.joints.length)
   this.frameNo=0
+  this.closeActors=new Map()
   this.used=0
   this.nav=w.nav
   this.static=[];this.ways=[];this.crossings=[];this.bikes=[]
@@ -943,6 +944,7 @@ export class Crowd{
   const past=this.lastJoints
   this.lastJoints=this.joints;this.joints=past
   this.frameNo++
+  this.closeActors.clear()
   this.used=barista(this.joints,time)
   if(this.blends)this.blends.count=0
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
@@ -969,6 +971,7 @@ export class Crowd{
     distantPose(this.joints,this.used,a,time,d,this.blends)
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
+   if(d<7.3&&!a.passenger&&follow?.active)this.closeActors.set(a,scene.count*16)
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41,a.fade)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null,course)
   }

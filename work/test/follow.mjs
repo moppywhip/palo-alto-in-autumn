@@ -9,7 +9,7 @@ import {smooth,pi,TAU,hypot,abs,max,min,cos,sin} from '../src/palette.js'
 import {rooms,roomAt,roomStep} from '../src/rooms.js'
 const d=JSON.parse(readFileSync('geo/world.json')),world=new World(d,null)
 const g=world.nav,w=new Walker(world),f=w.follow,p=w.p
-let animated=0,visits=0,swept=0,count=0
+let animated=0,visits=0,swept=0,passing=0,count=0
 const dt=1/60
 for(let id of playerModels)for(let l=0;l<3;l++){
  const b=player(id,l)
@@ -67,6 +67,13 @@ function tick(x=0,z=0,jog=false,photo=false,doRender=false){
   const [n,s,v,u]=world.life.frame(p.x,p.z,4+w.t,f)
   assert(n<2048&&n>0)
   assert(v.subarray(0,u).every(Number.isFinite))
+  for(const [actor,i] of world.life.crowd.closeActors){
+   assert(f.active&&!actor.passenger&&i%16===0&&i<n*16)
+   assert.equal(s[i+7],5)
+   assert(s[i+9]>=0&&s[i+9]<=1&&s[i+11]*4+Stride<=u)
+   assert(hypot(p.x-s[i+1],p.z-s[i+3])<7.301)
+   passing++
+  }
   const expected=f.active&&f.visibility>.001
   const key=s[16*(n-1)]
   assert.equal(key===64||key===65,expected)
@@ -138,4 +145,5 @@ while(w.guiding&&frames++<60000){
 assert(w.arrival===paly)
 assert(hypot(p.x-paly.x,p.z-paly.z)<.5)
 assert(visits>74&&shown>frames*.82)
-console.log({animated,visits,count,swept,meters:path,frames,shown})
+assert(passing>50)
+console.log({passing,animated,visits,count,swept,meters:path,frames,shown})
