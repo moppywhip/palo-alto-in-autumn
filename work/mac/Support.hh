@@ -10,6 +10,7 @@
 #include <unordered_set>
 #include <limits>
 #include <string_view>
+static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
 using Texture=id<MTLTexture>;
 using GPU=id<MTLDevice>;
 using Cmd=id<MTLCommandBuffer>;

@@ -7,9 +7,13 @@ static void report(const Renderer& r,double begin){
 }
 int main(int argc,char** argv){
  @autoreleasepool{try{
+  setvbuf(stdout,nullptr,_IOLBF,0);
   auto start=seconds();
   auto d=MTLCreateSystemDefaultDevice();if(!d)return 2;
-  City city(d,@"build/ready");Renderer r(d,city);
+  NSDictionary* env=NSProcessInfo.processInfo.environment;
+  NSString* resources=env[@"AUTUMN_READY"]?:@"build/ready";
+  NSString* output=env[@"AUTUMN_SCREENSHOTS"]?:@"test";
+  City city(d,resources);Renderer r(d,city);
   int w=1480,h=880,count=13,pace=0,follow=0;
   float time=3.11f,turn=0,pan=0,rate=0;
   for(int i=1;i<argc;i++){
@@ -140,7 +144,7 @@ int main(int argc,char** argv){
       if(j==0&&r.frames==1){report(r,start);city.async();}
       if(data){
        NSString* file=film?[NSString stringWithFormat:@"%@-%03d.png",name,j-12]:[name stringByAppendingString:@".png"];
-       writePixels(path(@"test",file),w,h,data.contents,4*w);
+       writePixels(path(output,file),w,h,data.contents,4*w);
       }
      }}
      if(r.lens.aperture){

@@ -16,7 +16,6 @@ static Instance asActor(const Actor& a){
  return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
   {a.data[0],a.data[1],a.data[2],a.data[3]},{a.data[4],a.data[5],a.data[6],a.data[7]}};
 }
-static inline float curve(float lo,float hi,float a){float y=sat((a-lo)/(hi-lo));return y*y*(3.f-2.f*y);}
 // Keep reflected foliage and the ray-traced shadows on the same side
 // of the facade as the raster canopy. See clearEaves in autumn.metal.
 static inline void bendCrown(float& x,float& z,float y,float4 wall){

@@ -1,0 +1,165 @@
+"""Exercise the incremental build with temporary files."""
+import contextlib
+import io
+import os
+from pathlib import Path
+import struct
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mac'))
+import build
+from build_cache import Steps, includes
+
+
+class Incremental(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.source = self.base / 'corner.js'
+        self.source.write_text('morning')
+        self.out = self.base / 'build'
+        self.product = self.out / 'lamps'
+        self.silence = contextlib.redirect_stdout(io.StringIO())
+        self.silence.__enter__()
+        self.addCleanup(self.silence.__exit__, None, None, None)
+
+    def compile(self, quick=True, action=None):
+        steps = Steps(quick, self.out)
+        steps.step('shop', [self.source], [self.product],
+                   action or (lambda: self.product.write_bytes(self.source.read_bytes())))
+        return steps.ran
+
+    def test_source_content_even_if_same_length_and_time(self):
+        self.assertEqual(self.compile(), ['shop'])
+        self.assertEqual(self.compile(), [])
+        old = self.source.stat().st_mtime_ns
+        self.source.write_text('evening')
+        os.utime(self.source, ns=(old, old))
+        self.assertEqual(self.compile(), ['shop'])
+        self.assertEqual(self.product.read_text(), 'evening')
+        self.source.touch()
+        self.assertEqual(self.compile(), [])
+        self.assertEqual(self.compile(quick=False), ['shop'])
+
+    def test_missing_truncated_and_corrupt_receipt(self):
+        self.compile()
+        self.product.unlink()
+        self.assertTrue(self.compile())
+        self.product.write_bytes(b'')
+        self.assertTrue(self.compile())
+        (self.out / '.steps/shop.json').write_text('{')
+        self.assertTrue(self.compile())
+
+    def test_failed_step_and_edit_during_build(self):
+        self.compile()
+
+        def fail():
+            self.product.write_bytes(b'partial')
+            raise RuntimeError('interrupted')
+
+        with self.assertRaises(RuntimeError):
+            self.compile(quick=False, action=fail)
+        self.assertTrue(self.compile())
+        self.source.write_text('before')
+
+        def edit():
+            self.product.write_bytes(self.source.read_bytes())
+            self.source.write_text('after')
+
+        self.compile(action=edit)
+        self.assertTrue(self.compile())
+        self.assertEqual(self.product.read_text(), 'after')
+
+    def test_dependencies_and_removing_a_file(self):
+        child = self.base / 'shared.js'
+        child.write_text('old')
+        finish = self.out / 'map'
+
+        def bake():
+            steps = Steps(True, self.out)
+            steps.step('scene', list(self.base.glob('*.js')), [self.product],
+                       lambda: self.product.write_text('scene'))
+            steps.step('map', [self.product], [finish], lambda: finish.write_text('map'))
+            return steps.ran
+
+        self.assertEqual(bake(), ['scene', 'map'])
+        self.assertEqual(bake(), [])
+        child.write_text('new')
+        self.assertEqual(bake(), ['scene', 'map'])
+        child.unlink()
+        self.assertEqual(bake(), ['scene', 'map'])
+
+    def test_missing_page_and_incomplete_light_data(self):
+        def print_all():
+            (self.out / 'sign-pages.txt').write_text('2')
+            for path in build.atlas(self.out):
+                if path.name != 'sign-pages.txt':
+                    path.write_bytes(b'x' * 40)
+
+        def bake():
+            steps = Steps(True, self.out)
+            steps.step('print', [self.source], lambda: build.atlas(self.out), print_all)
+            return steps.ran
+
+        self.assertTrue(bake())
+        self.assertFalse(bake())
+        (self.out / 'sign-1.png').unlink()
+        self.assertTrue(bake())
+        (self.out / 'field13.lzfse').write_bytes(b'x')
+        self.assertTrue(bake())
+        (self.out / 'sign-pages.txt').write_text('0')
+        self.assertTrue(bake())
+
+    def test_shader_modules_and_implicit_headers(self):
+        outer = self.base / 'a.metal'
+        inner = self.base / 'b.metal'
+        outer.write_text('#include <metal_stdlib>\n#include "b.metal"\n')
+        with self.assertRaises(FileNotFoundError):
+            build.shader(outer)
+        inner.write_text('ok')
+        self.assertEqual(build.shader(outer), '#include <metal_stdlib>\nok\n')
+        inner.write_text('#include "a.metal"')
+        with self.assertRaisesRegex(ValueError, 'Circular'):
+            build.shader(outer)
+        depfile = self.base / 'tool.d'
+        depfile.write_text('tool: source.mm \\\n sub/Shared\\ File.hh\n')
+        self.assertEqual(includes(depfile), [Path('source.mm'), Path('sub/Shared File.hh')])
+
+    def test_archive_must_match_key_and_final_size(self):
+        key = self.base / 'mesh-key'
+        key.write_bytes(b'k' * 32)
+        pack = self.base / 'streets.pack'
+        blob = struct.pack('<4sI32s24xQQ', b'PAG1', 1, key.read_bytes(), 80, 5) + b'pages'
+        pack.write_bytes(blob)
+        self.assertTrue(build.pack_matches(self.base))
+        for bad in (blob[:39], blob[:-1], blob + b'extra', b'NOPE' + blob[4:]):
+            pack.write_bytes(bad)
+            self.assertFalse(build.pack_matches(self.base))
+        pack.write_bytes(blob)
+        key.write_bytes(b'x' * 32)
+        self.assertFalse(build.pack_matches(self.base))
+
+    @patch('build.credits', return_value='Credits')
+    @patch('build.run')
+    def test_package_excludes_old_files_and_preserves_last_good_app(self, invoke, _):
+        old = self.base / 'streets.pack'
+        old.write_bytes(b'old')
+        app = build.package(self.out, [old], self.source)
+        resources = app / 'Contents/Resources'
+        self.assertTrue((resources / old.name).exists())
+        invoke.side_effect = RuntimeError('signing error')
+        with self.assertRaises(RuntimeError):
+            build.package(self.out, [self.source], self.source)
+        self.assertTrue((resources / old.name).exists())
+        invoke.side_effect = None
+        build.package(self.out, [self.source], self.source)
+        self.assertFalse((resources / old.name).exists())
+        self.assertTrue((resources / self.source.name).is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()

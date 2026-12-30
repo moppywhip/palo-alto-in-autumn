@@ -1,7 +1,8 @@
 #pragma once
 // Offline access to the shipped survey for cartography, route planning
 // and regression tests. Keep the mapped campus NSData alive for the walk.
-#include "Renderer.hh"
+#include "Grove.hh"
+#include "CampusParking.hh"
 static NSData* mapFile(NSString* base,NSString* key){
  auto data=[NSData dataWithContentsOfFile:path(base,key) options:NSDataReadingMappedAlways error:nil];
  if(!data)fail([@"Missing " stringByAppendingString:key]);

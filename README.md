@@ -182,12 +182,31 @@ open "build/Palo Alto in Autumn.app"
 
 `npm ci` installs esbuild and the canvas renderer used to draw the signs, map and icon. Use the Node executable from a normal Node distribution. An executable bundled inside another macOS app may restrict loading third-party native modules.
 
+### Comparing changes at street level
+
+From `work/`, use `npm run dev` or `python3 mac/build.py --quick` for a local app. The first run records dependencies in `build/.steps/`. Later runs check the source files and the outputs of each step. Editing a shader can reuse the scenery. Changing a shop can also change the atlas, indoor paths, lights and map. A quick build uses a matching street archive if available. Otherwise the game compiles street meshes on demand, so the first walk can take longer. Add `--pack` for precompiled arrivals. Use `npm run build` for a full rebuild.
+
+For example, capture the same entrance and the same block before and after an edit. The capture command updates the assets and runs the Mac renderer offscreen. It leaves the last playable app alone.
+
+```sh
+npm run view -- tower emerson --out build/views/before
+# Edit the project, then repeat with the same camera settings.
+npm run view -- tower emerson --out build/views/after
+npm run view -- theatre path --pan 32 --out build/views/pan
+```
+
+`python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. The log reports rendering times including capture work. To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
+
+### Development commands
+
 | Command from work/ | Result |
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
-| `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at eight stops |
+| `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at nine stops |
 | `python3 mac/edition.py build/distribution` | After a clean `--pack` build, make a ZIP and the content files used by the site in a new directory. Verify the reassembled ZIP against the original. |
-| `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
+| `npm run dev` | Update the playable Mac app, rebuilding only the affected steps |
+| `npm run view -- --list` | List the camera groups and in-game map destinations available for native captures |
+| `npm run test:build` | Exercise the build cache, archive checks and app replacement with temporary files |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
 | `c++ -O3 -std=c++20 test/streetSearch.cpp -o build/checkStreet && node test/streetSearch.js` | Compare every visited step of the native and JavaScript routes, including approaches below the tracks |
 | `sh mac/compile test/visibility.mm -o build/visibility && build/visibility 1680 28` | Compare every depth sample with and without visibility checks in 224 views around town |

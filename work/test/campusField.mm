@@ -1,6 +1,7 @@
 // Check the moving soil map without a window or a GPU. Compare the same
 // world points before and after moving the camera to a new metre cell.
 #include "../mac/CampusReader.hh"
+#include "../mac/CampusLitter.hh"
 struct Trial {
  using Soil=CampusField;
  Soil soil;

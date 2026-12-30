@@ -1,135 +1,307 @@
-"""Build a native, self-contained Apple Silicon application. Requires the command line
-tools for macOS, Python 3, Node, esbuild and @napi-rs/canvas for map/sign layout."""
+"""Build a native, self-contained Apple silicon application from work/."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
 from pathlib import Path
-import hashlib,os,sys,subprocess,shutil,plistlib
-os.chdir(Path(__file__).resolve().parent.parent)
-def run(*args):
- subprocess.run(list(map(str,args)),check=True)
-def find_tool(name):
- binary=os.environ.get('ESBUILD_BINARY_PATH') or next((p for p in (Path('vendor/package/bin')/name,Path('node_modules/.bin')/name) if p.is_file()),None) or shutil.which(name)
- if not binary:raise SystemExit('Run npm install first.')
- return binary
-def campus(ready,rebake):
- # Source files are pinned and verified before reading the model. The
- # compiled app only carries the local geometry and notices it needs.
- source=Path('geo/stanford')
- outputs=[ready/n for n in ('campus.bin','grove.bin','oval.json','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
- inputs=[Path('mac/rooted.mm'),Path('mac/CampusWalk.hh'),Path('mac/CampusReader.hh'),Path('mac/Grove.hh'),
-         *source.glob('*.py'),*source.glob('*.cjs'),source/'rodin-seats.json',Path('src/campusBoundary.js'),*Path('assets/stanford').glob('*.jpg'),
-         *Path('assets/stanford').glob('*.glb')]
- def stale(products,files):
-  return not all(q.is_file() for q in products) or min(q.stat().st_mtime_ns for q in products)<max(q.stat().st_mtime_ns for q in files)
- refresh=rebake or stale(outputs,inputs)
- if refresh:
-  run(sys.executable,source/'source.py')
-  run(sys.executable,source/'bake.py','--dest',ready)
-  nursery=ready.parent/'nursery'
-  run(sys.executable,source/'grove.py','--dest',nursery)
-  run('sh','mac/compile','mac/rooted.mm','-o','build/rooted')
-  run('build/rooted',ready,nursery)
- fixtures=ready/'furnishing.json'
- if refresh or stale([fixtures],[Path('mac/furnish.mjs'),Path('src/palmLine.js'),Path('src/ovalStop.js')]):
-  run('node','mac/furnish.mjs',fixtures)
- outputs.append(fixtures)
- tool=Path('build/paths')
- if stale([tool],[Path('mac/paths.mm'),*Path('mac').glob('*.hh')]):
-  run('sh','mac/compile','mac/paths.mm','-o',tool)
- if refresh or stale([ready/'paths.bin',ready.parent/'campus.ink'],[tool,*outputs]):
-  run(tool,ready,ready.parent)
-  refresh=True
- tool=Path('build/circulation')
- plan=source/'circuits.json'
- if stale([tool],[Path('mac/circulation.mm'),*Path('mac').glob('*.hh')]):
-  run('sh','mac/compile','mac/circulation.mm','-o',tool)
- if refresh or stale([ready/'circulation.json'],[tool,plan,*outputs]):
-  run(tool,ready,plan)
- tool=Path('build/coaches')
- if stale([tool],[Path('mac/coaches.mm'),*Path('mac').glob('*.hh')]):
-  run('sh','mac/compile','mac/coaches.mm','-o',tool)
- trace=Path('build/shuttles.json')
- if refresh or stale([ready/'grades.json'],[tool,Path('mac/coaches.mjs'),*Path('src').glob('*.js'),*outputs]):
-  run('node','mac/coaches.mjs',trace)
-  run(tool,ready,trace)
- return refresh
-def stage(rebake):
- ready=Path('build/ready')
- ready.mkdir(parents=True,exist_ok=True)
- atlas=campus(ready,rebake)
- # Bake the fine indoor routes even for a quick build. A moved chair
- # changes its store's exits even when none of the signs changed.
- run('node','mac/doors.mjs')
- run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(16)):
-  light=Path('build/bounce')
-  if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
-   run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)
-  run('node','mac/print.mjs')
- if rebake or not (ready/'vista.mesh').exists():run('node','mac/vista.mjs')
- if rebake or atlas or not (ready/'paper.png').exists():run('node','mac/media.mjs')
- for file in [Path(s) for s in ['geo/world.json','assets/peninsula.dem','assets/trees.mp3','assets/restaurant.aif','mac/Uniform.inc','mac/autumn.metal']]+[Path(f'assets/rustle/leaf{i}.aif') for i in range(8)]+list(Path('assets').glob('m??.webp'))+[Path(f'assets/cars/{k:02d}.car') for k in range(12)]+list(Path('assets/pbr').glob('ph??.jpg'))+list(Path('assets/blades').glob('ac??.webp')):
-  if file.suffix=='.metal':
-   # Metal is built by the driver on first launch. Inline the companion
-   # module as there is no filesystem include search path at that point.
-   shader=file.read_text()
-   for module in ['Gallery','Aquarius','Skylight','Surface','Daylight','Film','CameraLens','Foliage','Meadow','Specular','Clouds','Horizon','Vista','Contact','Fixtures','Tumbler','Ramona','Drapery','Portrait','Steam','Fountain','Stanford','Grove']:
-    shader=shader.replace('#include "'+module+'.metal"',Path('mac/'+module+'.metal').read_text())
-   run('node','mac/retailLight.mjs')
-   (ready/file.name).write_text(shader)
-  else:shutil.copyfile(file,ready/file.name)
- # Keep incremental developer builds honest. The game checks this input
- # digest before using any precompiled scene pages, including in --quick.
- key=hashlib.sha256()
- for name in ['scene.js','signs.json','world.json','tabletops.json','paths.bin']:
-  key.update((ready/name).read_bytes())
- for name in ['City.hh','MeshArchive.hh','district.mm']:
-  key.update((Path('mac')/name).read_bytes())
- (ready/'mesh-key').write_bytes(key.digest())
- if '--pack' in sys.argv or '--full' in sys.argv or (rebake and '--assets' not in sys.argv):
-  tool=Path('build/district')
-  if not tool.exists() or any(p.stat().st_mtime>tool.stat().st_mtime for p in [*Path('mac').glob('*.hh'),Path('mac/district.mm')]):
-   run('sh','mac/compile','mac/district.mm','-o',tool)
-  if '--full' in sys.argv or ('--pack' not in sys.argv and '--assets' not in sys.argv):
-   run(tool,'--all')
-  else:run(tool)
- return ready
-def package(directory,ready,compile=True):
- name='Palo Alto in Autumn'
- app=directory/(name+'.app')
- root=app/'Contents'
- resources=root/'Resources'
- mac=root/'MacOS'
- resources.mkdir(parents=True,exist_ok=True);mac.mkdir(exist_ok=True)
- plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
-  CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
-  CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.53.7',CFBundleVersion='5307',
-  LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
-  LSApplicationCategoryType='public.app-category.adventure-games',
-  NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  Stanford Open Campus Map  •  © OpenStreetMap contributors')
- (root/'Info.plist').write_bytes(plistlib.dumps(plist))
- # Older developer builds have a single atlas. Only copy active pages.
- pages=int((ready/'sign-pages.txt').read_text())
- for f in ready.iterdir():
-  if f.name=='signs.png' or (f.name.startswith('sign-') and f.suffix=='.png' and int(f.stem[5:])>=pages):continue
-  if f.name=='streets.pack':
-   with f.open('rb') as stream:
-    if stream.read(40)[8:]!=(ready/'mesh-key').read_bytes():continue
-  if f.name.endswith('.partial'):continue
-  if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
- notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP\nContains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.\nhttps://www.openstreetmap.org/copyright\n'
- if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
- for folder in ('package','press/fraunces','yellowtail','unifrakturmaguntia','press/dm-sans','press/oswald'):
-  notices+='\n\n'+(Path('vendor')/folder/'LICENSE').read_text()
- (resources/'Credits.txt').write_text(notices)
- if compile:run('sh','mac/compile','mac/Main.mm','-o','build/Autumn')
- shutil.copy('build/Autumn',mac/'Autumn.new')
- (mac/'Autumn.new').replace(mac/'Autumn')
- run('codesign','--sign','-','--force','--timestamp=none',app)
- run('codesign','--verify','--deep','--strict',app)
- print('Built',app.resolve(),flush=True)
- return app
-if __name__=='__main__':
- ready=stage('--quick' not in sys.argv)
- if '--assets' not in sys.argv:
-  app=package(Path('../outputs' if '--release' in sys.argv else 'build'),ready,'--skip-compile' not in sys.argv)
-  if '--zip' in sys.argv:run('ditto','-c','-k','--keepParent','--norsrc',app,app.with_suffix('.zip'))
+import plistlib
+import re
+import shutil
+import struct
+import sys
+import tempfile
+
+from build_cache import Steps, run
+
+WORK = Path(__file__).resolve().parent.parent
+BUILD = Path('build')
+READY = BUILD / 'ready'
+MAC = Path('mac')
+ASSETS = Path('assets')
+WORLD = Path('geo/world.json')
+CAMPUS = Path('geo/stanford')
+NAME = 'Palo Alto in Autumn'
+VERSION = '0.53.9'
+
+
+@contextmanager
+def workspace():
+    os.chdir(WORK)
+    READY.mkdir(parents=True, exist_ok=True)
+    # A preview must never pick up another process's half-written atlas.
+    with (BUILD / '.build.lock').open('w') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print('Waiting for the current asset build to finish', flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        os.environ['AUTUMN_READY'] = str(READY)
+        yield
+
+
+def esbuild():
+    binary = (os.environ.get('ESBUILD_BINARY_PATH') or
+              next((p for p in (Path('vendor/package/bin/esbuild'), Path('node_modules/.bin/esbuild'))
+                    if p.is_file()), None) or shutil.which('esbuild'))
+    if not binary:
+        raise SystemExit('Run npm ci first.')
+    return Path(binary)
+
+
+def javascript(steps):
+    # Use the same resolver as the game. A nested shop import can affect
+    # signs, lamps, the printed map, or all three. Track each root separately.
+    entries = ['print', 'doors', 'vista', 'media', 'furnish', 'coaches', 'retailLight']
+    roots = [MAC / 'host.js', *(MAC / (name + '.mjs') for name in entries)]
+    graph = steps.cache / 'modules.json'
+    inputs = [esbuild(), Path('package.json'), Path('package-lock.json'),
+              *Path('src').rglob('*.js'), *Path('src').rglob('*.mjs'),
+              *MAC.glob('*.mjs'), *MAC.glob('*.js')]
+    steps.step('imports', inputs, [graph],
+               [esbuild(), *roots, '--bundle', '--platform=node', '--packages=external',
+                '--format=esm', '--splitting', '--tree-shaking=false', '--log-level=error',
+                '--outdir=' + str(steps.cache / 'modules'), '--metafile=' + str(graph)])
+    edges = json.loads(graph.read_text())['inputs']
+
+    def sources(entry):
+        deps = {Path('package-lock.json'), esbuild()}
+        pending = [str(entry)]
+        while pending:
+            name = pending.pop()
+            if Path(name) in deps:
+                continue
+            deps.add(Path(name))
+            pending.extend(link['path'] for link in edges[name]['imports'] if not link.get('external'))
+        return list(deps)
+    return {entry.stem: sources(entry) for entry in roots}
+
+
+def campus(steps, js):
+    inputs = [*CAMPUS.glob('*.py'), *CAMPUS.glob('*.cjs'), CAMPUS / 'rodin-seats.json',
+              CAMPUS / 'requirements.txt', Path('src/campusBoundary.js'),
+              *(ASSETS / 'stanford').glob('*.jpg'), *(ASSETS / 'stanford').glob('*.glb')]
+    model = READY / 'campus.bin'
+    parking = READY / 'oval.json'
+    plants = READY / 'grove.bin'
+    nursery = BUILD / 'nursery'
+    fixtures = READY / 'furnishing.json'
+    notices = [READY / ('Stanford-' + n) for n in
+               ('NOTICE.txt', 'ATTRIBUTION.txt', 'LICENCE.txt', 'sources.tsv')]
+
+    def survey():
+        run(sys.executable, CAMPUS / 'source.py')
+        run(sys.executable, CAMPUS / 'bake.py', '--dest', READY)
+        run(sys.executable, CAMPUS / 'grove.py', '--dest', nursery)
+
+    steps.step('survey', inputs, [model, parking, *notices, nursery / 'grove.bin'], survey)
+    root = steps.native('rooted', MAC / 'rooted.mm')
+    steps.step('planting', [root, model, nursery / 'grove.bin'], [plants], [root, READY, nursery])
+    steps.step('furnishing', js['furnish'], [fixtures], ['node', MAC / 'furnish.mjs', fixtures])
+    ground = [model, plants, parking, fixtures]
+    paths = steps.native('paths', MAC / 'paths.mm')
+    steps.step('campus-paths', [paths, *ground], [READY / 'paths.bin', BUILD / 'campus.ink'],
+               [paths, READY, BUILD])
+    circulation = steps.native('circulation', MAC / 'circulation.mm')
+    plan = CAMPUS / 'circuits.json'
+    steps.step('pedestrians', [circulation, plan, *ground], [READY / 'circulation.json'],
+               [circulation, READY, plan])
+    coaches = steps.native('coaches', MAC / 'coaches.mm')
+    trace = BUILD / 'shuttles.json'
+    steps.step('shuttles', js['coaches'], [trace], ['node', MAC / 'coaches.mjs', trace])
+    steps.step('grades', [coaches, trace, *ground], [READY / 'grades.json'], [coaches, READY, trace])
+
+
+def atlas(ready=READY):
+    # The number of atlas pages changes as new storefronts are added.
+    pages = int((ready / 'sign-pages.txt').read_text())
+    if not 0 < pages <= 2048:
+        raise ValueError('Invalid atlas page count')
+    return [ready / p for p in ('sign-pages.txt', 'signs.json', 'ambient.png', 'windows.bin',
+                                'hot.bin', 'tabletops.json',
+                                *(f'sign-{i}.png' for i in range(pages)),
+                                *(f'field{i}.lzfse' for i in range(16)))]
+
+
+def scene(steps, js):
+    steps.step('walks', [*js['doors'], WORLD], [READY / 'doors.json', READY / 'walks.bin'],
+               ['node', MAC / 'doors.mjs'])
+    steps.step('scene', js['host'], [READY / 'scene.js'],
+               [esbuild(), MAC / 'host.js', '--bundle', '--target=es2021', '--minify',
+                '--legal-comments=none', '--outfile=build/ready/scene.js', '--log-level=warning'])
+    light = steps.native('bounce', MAC / 'bounce.cpp',
+                         ['xcrun', 'clang++', '-std=c++20', '-ffast-math', '-O3', '-fblocks', '-lcompression'])
+    fonts = list(Path('vendor').rglob('*.woff2'))
+    steps.step('print', [*js['print'], WORLD, light, *fonts, ASSETS / 'orchids.webp'],
+               atlas, ['node', MAC / 'print.mjs'])
+    steps.step('vista', [*js['vista'], WORLD, ASSETS / 'outlook.json'],
+               [READY / 'vista.mesh'], ['node', MAC / 'vista.mjs'])
+    steps.step('map', [*js['media'], WORLD, *fonts, BUILD / 'campus.ink'],
+               [READY / 'paper.png', READY / 'guide.json', READY / 'Autumn.icns', BUILD / 'icon.png'],
+               ['node', MAC / 'media.mjs'])
+    steps.step('lights', js['retailLight'], [READY / 'fixtures.bin'], ['node', MAC / 'retailLight.mjs'])
+
+
+def shader(file, chain=()):
+    # The driver compiles this source without an include search path.
+    file = file.resolve()
+    if file in chain:
+        raise ValueError(f'Circular shader include at {file}')
+
+    def inline(match):
+        return shader(file.parent / match[1], (*chain, file))
+    return re.sub(r'^[ \t]*#include\s+"([^"]+)"', inline, file.read_text(), flags=re.M)
+
+
+def materials():
+    return [WORLD, ASSETS / 'peninsula.dem', ASSETS / 'trees.mp3', ASSETS / 'restaurant.aif',
+            MAC / 'Uniform.inc', *(ASSETS / f'rustle/leaf{i}.aif' for i in range(8)),
+            *(ASSETS / f'cars/{k:02d}.car' for k in range(12)),
+            *ASSETS.glob('m??.webp'), *(ASSETS / 'pbr').glob('ph??.jpg'),
+            *(ASSETS / 'blades').glob('ac??.webp')]
+
+
+def pack_matches(ready):
+    file = ready / 'streets.pack'
+    if not file.is_file():
+        return False
+    # MeshArchive::Header and Item. A truncated archive can have a valid
+    # key but no final page. Inspect the directory without reading 360 MB.
+    size = file.stat().st_size
+    with file.open('rb') as data:
+        header = data.read(40)
+        if (len(header) != 40 or header[:4] != b'PAG1'
+                or header[8:] != (ready / 'mesh-key').read_bytes()):
+            return False
+        count = int.from_bytes(header[4:8], 'little')
+        if not count or size <= 40 + count * 40:
+            return False
+        data.seek(40 + (count - 1) * 40 + 24)
+        offset, length = struct.unpack('<QQ', data.read(16))
+        return offset >= 40 + 40 * count and offset + length == size
+
+
+def stage(steps, pack=None):
+    js = javascript(steps)
+    campus(steps, js)
+    scene(steps, js)
+    sources = materials()
+
+    def copy_materials():
+        for src in sources:
+            shutil.copyfile(src, READY / src.name)
+
+    steps.step('materials', sources, [READY / p.name for p in sources], copy_materials)
+    metal = READY / 'autumn.metal'
+    steps.step('shader', list(MAC.rglob('*.metal')), [metal],
+               lambda: metal.write_text(shader(MAC / 'autumn.metal')))
+
+    # City checks this before accepting a precompiled geometry archive.
+    key = READY / 'mesh-key'
+    files = [READY / n for n in ('scene.js', 'signs.json', 'world.json', 'tabletops.json', 'paths.bin')]
+    files += [MAC / n for n in ('City.hh', 'MeshArchive.hh', 'district.mm')]
+
+    def mesh_key():
+        state = hashlib.sha256()
+        for path in files:
+            state.update(path.read_bytes())
+        key.write_bytes(state.digest())
+
+    steps.step('mesh-key', files, [key], mesh_key)
+    if pack:
+        tool = steps.native('district', MAC / 'district.mm')
+        steps.step('streets', [key, tool], [READY / 'streets.pack'],
+                   [tool, *(['--all'] if pack == 'full' else [])])
+        if not pack_matches(READY):
+            raise ValueError('Street archive does not match the scene')
+    elif pack_matches(READY):
+        steps.resources.add(READY / 'streets.pack')
+    return sorted(p for p in steps.resources if p.parent == READY)
+
+
+def plist():
+    _, minor, point = map(int, VERSION.split('.'))
+    return dict(CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundleDevelopmentRegion='en',
+                CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
+                CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
+                CFBundleInfoDictionaryVersion='6.0', CFBundleShortVersionString=VERSION,
+                CFBundleVersion=str(minor * 100 + point), LSMinimumSystemVersion='14.0',
+                NSPrincipalClass='NSApplication', NSHighResolutionCapable=True,
+                LSApplicationCategoryType='public.app-category.adventure-games',
+                NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  '
+                                         'Stanford Open Campus Map  •  © OpenStreetMap contributors')
+
+
+def credits():
+    notices = ['Palo Alto in Autumn', 'City of Palo Alto Open GIS · USGS 3DEP\n'
+               'Contains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.\n'
+               'https://www.openstreetmap.org/copyright', Path('CREDITS.md').read_text()]
+    for folder in ('package', 'press/fraunces', 'yellowtail', 'unifrakturmaguntia', 'press/dm-sans', 'press/oswald'):
+        notices.append((Path('vendor') / folder / 'LICENSE').read_text())
+    return '\n\n'.join(notices)
+
+
+def package(directory, files, binary):
+    """Build in a fresh bundle. A failed build leaves the playable copy in place."""
+    directory.mkdir(parents=True, exist_ok=True)
+    app = directory / (NAME + '.app')
+    if app.is_symlink() or (app.exists() and not (app / 'Contents/MacOS/Autumn').is_file()):
+        raise ValueError(f'Unexpected app destination {app}')
+    with tempfile.TemporaryDirectory(dir=directory) as parent:
+        new = Path(parent) / app.name
+        root = new / 'Contents'
+        resources = root / 'Resources'
+        resources.mkdir(parents=True)
+        (root / 'MacOS').mkdir()
+        (root / 'Info.plist').write_bytes(plistlib.dumps(plist()))
+        # Only declared outputs belong in a build, even when the working
+        # directory has obsolete pages, an old street pack or test captures.
+        for path in files:
+            shutil.copyfile(path, resources / path.name)
+        (resources / 'Credits.txt').write_text(credits())
+        shutil.copy(binary, root / 'MacOS/Autumn')
+        run('codesign', '--sign', '-', '--force', '--timestamp=none', new)
+        run('codesign', '--verify', '--deep', '--strict', new)
+        previous = Path(parent) / 'previous.app'
+        if app.exists():
+            app.rename(previous)
+        try:
+            new.rename(app)
+        except OSError:
+            if previous.exists():
+                previous.rename(app)
+            raise
+    print('Built', app.resolve(), flush=True)
+    return app
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--quick', action='store_true', help='Reuse verified build steps')
+    parser.add_argument('--assets', action='store_true', help='Stop before building the Mac app')
+    packs = parser.add_mutually_exclusive_group()
+    packs.add_argument('--full', action='store_true', help='Precompile every street and detail level')
+    packs.add_argument('--pack', action='store_true', help='Precompile arrival areas and distant views')
+    parser.add_argument('--release', action='store_true', help='Write to ../outputs')
+    parser.add_argument('--output', type=Path, help='Parent folder for the app, relative to work/')
+    parser.add_argument('--skip-compile', action='store_true', help='Use the existing build/Autumn binary')
+    parser.add_argument('--zip', action='store_true', help='Also create a ZIP beside the app')
+    args = parser.parse_args()
+    pack = 'compact' if args.pack else None
+    if args.full or not (args.assets or args.pack or args.quick):
+        pack = 'full'
+    with workspace():
+        steps = Steps(args.quick)
+        files = stage(steps, pack)
+        if not args.assets:
+            binary = BUILD / 'Autumn' if args.skip_compile else steps.native('Autumn', MAC / 'Main.mm')
+            directory = args.output or (Path('../outputs') if args.release else BUILD)
+            app = package(directory, files, binary)
+            if args.zip:
+                run('ditto', '-c', '-k', '--keepParent', '--norsrc', app, app.with_suffix('.zip'))
+        steps.summary()
+
+
+if __name__ == '__main__':
+    main()
