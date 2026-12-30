@@ -197,6 +197,8 @@ struct City{
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"doors.json")])
    [game invokeMethod:@"routesFromShops" withArguments:@[readFile(base,@"doors.json")]];
   if(dev)installStreets();
+  if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"circulation.json")])
+   [game invokeMethod:@"circulation" withArguments:@[readFile(base,@"circulation.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];

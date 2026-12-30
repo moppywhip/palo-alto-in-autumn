@@ -53,6 +53,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   streetGrid(w,h,grid,lower,find){return walker.planner.useStreets(w,h,grid,lower,find)},
   routesFromShops(data){walker.planner.doors=JSON.parse(data)},
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},
+  circulation(data){world.life.crowd.campus(JSON.parse(data))},
   actors(x,z,time){
    const crowd=world.life.crowd
    const blends=crowd.blends??={data:new Float32Array(Capacity*(Stride+2)),count:0}

@@ -27,8 +27,14 @@ def campus(ready,rebake):
   run('sh','mac/compile','mac/paths.mm','-o',tool)
  if refresh or stale([ready/'paths.bin',ready.parent/'campus.ink'],[tool,*outputs]):
   run(tool,ready,ready.parent)
-  return True
- return False
+  refresh=True
+ tool=Path('build/circulation')
+ plan=source/'circuits.json'
+ if stale([tool],[Path('mac/circulation.mm'),*Path('mac').glob('*.hh')]):
+  run('sh','mac/compile','mac/circulation.mm','-o',tool)
+ if refresh or stale([ready/'circulation.json'],[tool,plan,*outputs]):
+  run(tool,ready,plan)
+ return refresh
 def stage(rebake):
  ready=Path('build/ready')
  ready.mkdir(parents=True,exist_ok=True)

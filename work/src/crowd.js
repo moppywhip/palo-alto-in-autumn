@@ -82,6 +82,7 @@ import {marketPatrons,marketStrolls} from './villageLife.js'
 import {depotGuests} from './depotHall.js'
 import {shelterGuests} from './depotShelter.js'
 import {trailGroup,trailFrame} from './trailLife.js'
+import {campusGroup,campusFrame,campusPassing} from './campusLife.js'
 import {creekPeople,northernWalks,upperPavement,trainingGroup,trainingFrame} from './creekLife.js'
 import {eastInside,eastSeats,eastStrolls} from './eastAvenue.js'
 import {patioChairs} from './homerRowPlan.js'
@@ -143,6 +144,7 @@ export class Crowd{
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }
+ campus(rows){this.school=campusGroup(this,rows)}
  // Full-detail table and place-setting survey. Keep any custom
  // poses or props, and ignore unmatched rows in incremental builds.
  tabletops(rows){
@@ -940,7 +942,7 @@ export class Crowd{
    let d=hypot(x-px,z-pz)
    if(d>116)return
    if(d<7.3&&standing(a)){
-    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span?speed:0)
+    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span||a.campus?speed:0)
    }
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta
@@ -1008,6 +1010,7 @@ export class Crowd{
   practiceFrame(this.team,px,pz,time,add)
   trainingFrame(this.club,px,pz,time,add)
   trailFrame(this.riders,px,pz,time,add)
+  if(this.school)campusFrame(this.school,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
@@ -1028,6 +1031,7 @@ export class Crowd{
    pets.push({a,x:p.x+cos(p.yaw)*reach,z:p.z+sin(p.yaw)*reach})
   }
   // Resolve passing close to the camera after everyone has a pose target.
+  if(this.school)campusPassing(this.nav,nearby,px,pz,time,this.frameNo)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
    let {a,x,y,z,yaw,speed,run,dist,step}=t
@@ -1121,6 +1125,12 @@ export class Crowd{
   }
   // All feet are now placed for this tick, including neighbors emitted
   // later in the draw order. Use those same positions for leashed dogs.
-  for(const t of nearby)place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
+  for(const t of nearby){
+   if(t.a.campus&&t.a.act===walk&&abs(t.x-px)<19&&abs(t.z-pz)<19){
+    const y=this.nav.height(t.x,t.z)
+    if(abs(y-t.y)<.259)t.y=y
+   }
+   place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
+  }
  }
 }
