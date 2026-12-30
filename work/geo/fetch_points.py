@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import re
 import sys
+import tempfile
 
 prefix='https://usgs-lidar-public.s3.amazonaws.com/CA_SantaClaraCounty_2020/'
 extra=Path('build/scan')
@@ -24,13 +25,22 @@ def read_tile(name,folder):
     dest=extra/name
     if dest.is_file():return dest
     if estimate:raise FileNotFoundError(name)
-    tmp=dest.with_suffix('.partial')
-    subprocess.run(['curl','-fsSL','--retry','3','--connect-timeout','20','--max-time','85',
-                    prefix+folder+name,'-o',str(tmp)],check=True)
-    if dest.suffix=='.laz':
-        with open(tmp,'rb')as f:assert f.read(4)==b'LASF',name
-    else:json.loads(tmp.read_text())
-    tmp.replace(dest)
+    # Two overlapping surveys can request the same tile concurrently. Only
+    # publish a closed, checked download. A second writer must never truncate
+    # a tile that another process has just opened with laspy.
+    with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=name+'.',
+                                     suffix='.partial', delete=False) as stage:
+        tmp=Path(stage.name)
+    try:
+        subprocess.run(['curl','-fsSL','--retry','3','--connect-timeout','20','--max-time','85',
+                        prefix+folder+name,'-o',str(tmp)],check=True)
+        if dest.suffix=='.laz':
+            with tmp.open('rb') as f:
+                if f.read(4)!=b'LASF':raise ValueError('Expected a LAZ tile: '+name)
+        else:json.loads(tmp.read_text())
+        tmp.replace(dest)
+    finally:
+        tmp.unlink(missing_ok=True)
     return dest
 
 def selected(*,area=None,max_level=20,top=115):
