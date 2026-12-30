@@ -53,9 +53,25 @@ export function onLeads(ways){
  }
  return pairs
 }
+// The visitor and a dog can be moving towards each other. Check the
+// guide's next steps against the length of the dog's body. Aim for
+// a wider gap on a bike. The lead solver still has to walk there.
+function foresight(line,x,z,u,v,speed,size){
+ let gap=4
+ for(let i=0;i<line.points.length;i++){
+  const [X,Z]=line.points[i]
+  const a=X-x,b=Z-z
+  const along=a*u+b*v-speed*i*.1
+  const side=b*u-a*v
+  const end=max(0,abs(along)-.32*size)
+  gap=min(gap,side*side+end*end)
+ }
+ return Math.sqrt(gap)
+}
+
 // Choose the outside of the handler's right leg. At a tree or railing,
 // bring the dog in and let it lead in single file before changing sides.
-export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=null){
+export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=null,line=null,speed=0){
  const c=cos(yaw),s=sin(yaw),q=a.dog,seed=a.phase
  const ahead=.369+.117*cos(time*.914+seed),side=.693+.093*sin(time*.667+seed)
  const yawDog=yaw+.046*cos(time*.667+seed)
@@ -80,15 +96,33 @@ export function position(g,X,Y,Z,yaw,time,a,px=Infinity,pz=Infinity,neighbors=nu
     }
    }
   }
+  if(line){
+   const gap=foresight(line,x,z,dx,dz,speed,size)
+   clearance=min(clearance,gap/(line.bike?.93:.815))
+  }
   if(clearance>best){candidate={x,y,z,yaw:yawDog};best=clearance}
   if(clearance===1)break
  }
  return candidate
 }
+// A clean target can be on the other side of the player. Keep a
+// short approach corridor clear while the dog follows its lead.
+function stepCost(line,x,z,c,s,size,dx,dz){
+ let penalty=0
+ for(let i=0;i<=2;i++){
+  const [X,Z]=line.points[i]
+  const a=X-x-dx*i,b=Z-z-dz*i,side=b*c-a*s
+  const along=max(0,abs(a*c+b*s)-.286*size)
+  const clearance=hypot(side,along)
+  penalty+=max(0,(line.bike?.91:.746)-clearance)*(i===0?74:i===1?29:11)
+ }
+ return penalty
+}
+
 // Approach a gap over several footsteps. Sweeping the body and nose makes
 // it possible to tuck behind the same railing the handler is following.
 // Keep travel independent of the handler's gait, especially through a turn.
-export function followLead(g,a,X,Y,Z,goal,time,motion,distance,neighbors=null){
+export function followLead(g,a,X,Y,Z,goal,time,motion,distance,neighbors=null,line=null){
  const q=a.dog,p=q.follow,dt=time-p?.time
  if(!p||dt<0||dt>.21||hypot(p.x-X,p.z-Z)>1.96){
   return q.follow={...goal,time,motion,distance}
@@ -120,6 +154,7 @@ export function followLead(g,a,X,Y,Z,goal,time,motion,distance,neighbors=null){
     const clearance=hypot(x-t.x,z-t.z)
     score+=max(0,.516-clearance)*24+max(0,.402-clearance)*68
    }
+   if(line)score+=stepCost(line,x,z,c,s,size,(x-p.x)*.1/dt,(z-p.z)*.1/dt)
    if(choice&&choice.score<=score)continue
    if(g.inside(x,z)||g.occupied(x,z,.174*size))continue
    const y=upperPavement(g,{x,z})
@@ -141,12 +176,13 @@ function boneWorld(b,k,x,y,z,a,s,p){
  const [X,Y,Z]=transform(b,k,p),c=cos(a),v=sin(a)
  return [x+s*(c*X-v*Z),y+s*Y,z+s*(v*X+c*Z)]
 }
-export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,px,pz,others){
+export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,px,pz,others,course=null){
  if(c.used+Stride*4>c.joints.length||scene.count>2045)return
- const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others)
+ const line=course&&abs(y-course.y)<.65&&hypot(x-px,z-pz)<(course.bike?12:7.5)?course:null
+ const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others,line,speed)
  if(!P)return
- const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance,others)
- if(hypot(X-px,Z-pz)<7.3)passingSpace(scene,X,Y,Z,A,.236*q.s,.256*q.s)
+ const {x:X,y:Y,z:Z,yaw:A,distance:travel,motion:pace}=followLead(c.nav,a,x,y,z,P,time,motion,distance,others,line)
+ if(hypot(X-px,Z-pz)<7.3)passingSpace(scene,X,Y,Z,A,.236*q.s,.256*q.s,0,speed)
  const u=cos(A),v=sin(A)
  const foot=(i,j)=>{
   const t=X+(u*i-v*j)*q.s,w=Z+(u*j+v*i)*q.s

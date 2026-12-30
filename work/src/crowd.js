@@ -943,11 +943,15 @@ export class Crowd{
   this.used=barista(this.joints,time)
   if(this.blends)this.blends.count=0
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
+  const course=walkingLine(follow?.w)
+  // A bike can start a turn six metres ahead, then need another nine
+  // to return to its lane. Include people waiting at the far end.
+  const ahead=course?(course.bike?16.33:12.54):7.3
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
    if(d>116)return
-   if(d<7.3&&standing(a)){
+   if((d<7.3||(!speed&&d<ahead))&&standing(a)){
     const q=passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span||a.campus?speed:0,speed)
     if(q&&a.span&&follow?.w?.guiding)q.signal=dt=>crossing(time+dt,a)
    }
@@ -963,7 +967,7 @@ export class Crowd{
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41,a.fade)
-   if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)
+   if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null,course)
   }
   const nearby=[]
   passengers(scene.shuttles,place,seated,palette)
@@ -1039,7 +1043,6 @@ export class Crowd{
    pets.push({a,x:p.x+cos(p.yaw)*reach,z:p.z+sin(p.yaw)*reach})
   }
   // Resolve passing close to the camera after everyone has a pose target.
-  const course=walkingLine(follow?.w)
   if(this.school)campusPassing(this.nav,nearby,px,pz,time,this.frameNo)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
