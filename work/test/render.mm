@@ -80,6 +80,10 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-view")||!strcmp(opt,"-tunnel")){
     float x=number(),z=number(),a=number(),b=number();
     city.view(x,z,a,b,!strcmp(opt,"-tunnel"));r.invalidate();
+   }else if(!strcmp(opt,"-key")){
+    int index=value(),depth=value();
+    if(index<0||index>88||depth<0||depth>255)throw std::runtime_error("Invalid piano action");
+    r.pianoAction[index]=depth;
    }else if(!strcmp(opt,"-sit")){
     // Resolve the first camera arm against the actual nearby geometry,
     // as it would be after walking to the table.

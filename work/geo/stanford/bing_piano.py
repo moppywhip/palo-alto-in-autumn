@@ -152,6 +152,17 @@ def lid(p,edge):
     p.tube(notch,notch+np.array([0.,-.023,0.]),.032,brass,9,finish=metal)
 
 
+def action(piece, index, pivot=.465, throw=.0226):
+    # These are untextured parts. The second coordinate holds vertical
+    # travel, different at the front and back of each key. The action
+    # number starts at A0. The sustain pedal is the 89th moving part.
+    for pts,n,faces,rgb,mat in piece.finish():
+        depth = (pts-piece.origin)@piece.axis[2]
+        travel = throw*(pivot-depth)
+        uv = np.stack((np.full(len(pts),-3072.-index),travel),axis=1)
+        yield pts,n,faces,rgb,dict(mat,uv=uv)
+
+
 def manuals(p):
     # 52 naturals and 36 accidentals from A0 to C8. Shallow gaps pick
     # up the dark key bed between the tapered black keys.
@@ -160,16 +171,18 @@ def manuals(p):
     pitch = .02353
     whites = 0
     for i in range(88):
+        key = Pieces(p.origin,p.axis)
         accidental = (i+9)%12 in (1,3,6,8,10)
         if accidental:
             x = (26-whites)*pitch
-            p.box((x,.148),.0131,.101,.741,.013,ebony,finish=matt)
-            p.box((x,.149),.0119,.097,.754,.006,(41,39,38),finish=black)
+            key.box((x,.148),.0131,.101,.739,.015,ebony,finish=matt)
+            key.box((x,.149),.0119,.097,.754,.006,(41,39,38),finish=black)
         else:
             x = (25.5-whites)*pitch
-            p.box((x,.107),.02273,.169,.709,.033,ivory,finish=matt)
-            p.box((x,.032),.02293,.024,.701,.008,(230,216,195),finish=matt)
+            key.box((x,.107),.02273,.169,.709,.033,ivory,finish=matt)
+            key.box((x,.032),.02293,.024,.701,.008,(230,216,195),finish=matt)
             whites += 1
+        yield from action(key,i)
     assert whites==52
     p.box((0.,.196),1.264,.018,.731,.015,felt,finish='plush')
     p.box((0.,.223),1.351,.044,.727,.172,ebony,finish=black)
@@ -229,8 +242,13 @@ def support(p):
         p.tube((x,.134,.293),(.182*s,.593,.717),.013,ebony,7,finish=black)
     for x in (-.063,0.,.063):
         p.pole((x,.247),.151,.411,.0048,gold,7,finish=metal)
-        p.tube((x,.101,.215),(x,.065,.074),.012,brass,8,end_radius=.016,finish=metal)
-        p.box((x,.041),.037,.067,.057,.015,gold,finish=metal)
+        lever = Pieces(p.origin,p.axis)
+        lever.tube((x,.101,.215),(x,.065,.074),.012,brass,8,end_radius=.016,finish=metal)
+        lever.box((x,.041),.037,.067,.057,.015,gold,finish=metal)
+        if x<0.:
+            yield from action(lever,88,.219,.091)
+        else:
+            yield from lever.finish()
 
 
 def bench(p):
@@ -260,7 +278,7 @@ def concert_grand():
     inside = ribs(p,rim)
     plate(p,inside)
     lid(p,rim)
-    manuals(p)
-    support(p)
+    yield from manuals(p)
+    yield from support(p)
     bench(p)
     yield from p.finish()

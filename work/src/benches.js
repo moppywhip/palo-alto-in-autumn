@@ -31,6 +31,7 @@ const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)
 // approach from the side. Step in diagonally from the space behind it.
 // Use this same clear spot for both the spatial index and the live test.
 export function seatApproach(s,side=s.side){
+ if(s.instrument)return [-s.u,-s.v,.766]
  if(s.corner){
   const x=-.66,z=Math.sqrt(1-x*x)*side
   return [x*s.u-z*s.v,x*s.v+z*s.u,.801]
@@ -97,7 +98,9 @@ export function nearBench(world,p){
   if(abs(dx)>1.58||abs(dz)>1.58)continue
   const [u,v,reach]=seatApproach(s)
   const dist=dx*u+dz*v,off=dz*u-dx*v
-  if(dist<.41||dist>1.421||abs(off)>(s.aisle||s.survey?.527:.758))continue
+  if(s.instrument){
+   if(dist<.013||dist>1.43||abs(off)>1.16)continue
+  }else if(dist<.41||dist>1.421||abs(off)>(s.aisle||s.survey?.527:.758))continue
   const cost=dist*dist+off*off*1.841
   if(cost>=best||abs(g.floor(p)-s.base)>.189)continue
   // Don't offer Q across a planter, handrail or a platform divider.

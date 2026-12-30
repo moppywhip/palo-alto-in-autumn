@@ -11,7 +11,7 @@ SUITES = {
     'formats': ('surveyData',),
     'campus': ('surveyData', 'campusRoots', 'campusField'),
     'tower': ('hooverTower',),
-    'recital': ('bingHall',),
+    'recital': ('bingHall', 'piano'),
     'glass': ('reflectionRide',),
     'trees': ('canopyTravel',),
     'skyline': ('skyline',),

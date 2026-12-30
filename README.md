@@ -140,6 +140,8 @@ From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided
 
 For a view back across campus, press **M**, **Shift 4**, then **Space**. Climb the steps of Hoover Tower and go through the bronze doors. The two rooms off the lobby have exhibits. Continue through the arch at the back and bear left. Walk into the elevator and watch the floor indicator above the doors. Step out on the observation deck to hear one of the bells. To come down, walk back into the elevator. You can also pick a stop on the map and press **Return** to follow the guide downstairs.
 
+To play the grand piano, press **M**, **Shift 9**, then **Space** for Bing Concert Hall. Walk straight in through the glass doors. Follow either bamboo garden round the bend, enter beside the posters and take the stairs to the stage. Press **Q** behind the bench. Click the keys or use the middle row of your keyboard for the white notes and the letters above the gaps for the black ones. The arrows change octaves, **Shift** softens the attack and **Space** holds the pedal. Press **Tab** for a view from the stage, **C** for a photograph or **Q** to stand. You can also sit on the terrace or at an open table in the lobby.
+
 To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform South at University Circle. Press **Q** by the sign to board or wait for the next P. Drag to look around, press **E** for an outside view or **C** to take pictures. **Q** steps off at the stop. Underway, **Q** skips to the other end. You can catch the return at the Oval with **M**, **Shift O**, **Space**.
 
 From **Town & Country** or **Paly**, press **M**, **Shift 6**, then **Return**. The guide takes you across El Camino to the paths beside Galvez Street. Try **M**, **9**, **Return** from the stadium for the walk back to the high school. Walk signals change with the traffic lights. You can leave the route with **X** and explore the grove by the roundabout.
@@ -218,6 +220,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
 | Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
+| Bing Concert Hall | `npm run check -- recital` | Walk both routes to the stage, take a seat, check the key positions and render the piano offline |
 | Hoover Tower | `npm run check -- tower` | Enter the galleries, ride the elevator, circle the bells and follow a route out |
 | Camera and map | `npm run check -- camera arrivals` | Walk, ride, focus the lens and change destinations |
 | A crossing | `npm run check -- --route galvez-cross` | Cross El Camino in both directions through successive light cycles |

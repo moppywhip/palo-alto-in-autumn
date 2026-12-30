@@ -2299,6 +2299,13 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instanc
   float3 w=float3(1.f-hit.bary.x-hit.bary.y,hit.bary);
   color=float4(surveyColor(a,w,st,lod,survey),1.f);
   m=int(a[2].color.a);
+ }else if(m==surveyTimber){
+  float2 q=bingXZ(pos);
+  float2 plane=abs(N.y)>.72f?q:float2(abs(dot(N.xz,bingU))<.711f?q.x:q.y,pos.y);
+  float3 c=color.rgb;
+  float pixel=(dist+hit.dist)*1.34f/max(800.f,f.viewRect.y);
+  bingWood(q,plane,a[0].color.a==29,pixel,c);
+  color=float4(c,1.f);m=12;
  }else if(isBough(m,st))color.rgb=needleSkin(unpremul(maps.sample(tile,st,crownLayer(m,st),level(lod))),color.rgb);
  else if(mask(m))color.rgb*=unpremul(maps.sample(tile,st,m,level(lod)))*1.257f;
  else if(label(m))color.rgb*=unpremul(signs.sample(card,pageUV(st),pageIndex(st),level(lod)));
@@ -2348,7 +2355,7 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  // Clear glaze above a diffuse ceramic body. Preserve the dark inner
  // return under a lip and pick up the showroom lights at grazing angles.
  // Buffed black casework catches the stage and the front rows.
- if(m==182)return mix(rgb,reflection,.062f+.65f*fresnel);
+ if(m==182)return mix(rgb,reflection,.035f+.475f*fresnel);
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==166||m==167)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;

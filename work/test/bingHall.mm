@@ -86,6 +86,15 @@ struct Recital {
   for(auto pt:path)walk(pt);
   for(int i=0;i<.52f/dt;i++)tick();
   check(fabsf(city.p.y+2.12f-1.636f)<.038f,"Wrong stage level");
+  check(city.recital==1&&city.sit(),"Piano seat unavailable");
+  for(int k=0;k<.6f/dt;k++)tick();
+  check(city.recital==2&&!city.third&&city.seated,"Keyboard view missing");
+  auto eye=city.lens();
+  check(length(local(eye.pos().xz)-float2{3.016f,-1.715f})<.01f&&fabsf(eye.b+.62f)<.01f,
+        "Piano eye position");
+  city.sit();tick();
+  check(!city.seated&&city.recital==1&&length(city.p.pos().xz-path.back())<.118f,
+        "Failed to get up from the piano");
   for(auto it=path.rbegin()+1;it!=path.rend();++it)walk(*it);
   printf("Bing %+.0f at %.0f Hz, %d frames, max height change %.3fm\n",sign,1/dt,frames,peak);
  }

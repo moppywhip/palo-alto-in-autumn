@@ -122,6 +122,14 @@ static NSString* appName=@"Palo Alto in Autumn";
   }
   if(!(code==53||code==46||code==38||code==31||code==44||code==27||code==24||code==3||code==32))return;
  }
+ if(g->playing()){
+  if(g->piano.key(code,true,g->shift)){self.needsDisplay=YES;return;}
+  if(code==123||code==124){[self press:A::octave value:code==123?-1:1];return;}
+  if(code==48){[self press:A::perspective value:0];return;}
+  // Keep Q, Esc, the map, photo mode, settings and bike dismount
+  // available. A missed black key must never become a movement.
+  if(code!=12&&code!=53&&code!=8&&code!=46&&code!=44&&code!=11)return;
+ }
  if(!g->menu()&&g->camera){
   if(code==29||code==82){[self press:A::autoFocus value:0];return;}
   if((code>=18&&code<=20)||(code>=83&&code<=85)){
@@ -162,7 +170,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(a!=A::none)[self press:a value:0];
 }
 - (void)keyUp:(NSEvent*)event{
- if(g&&event.keyCode<128)g->keyboard.reset(event.keyCode);
+ if(g&&event.keyCode<128){
+  if(g->playing()&&g->piano.key(event.keyCode,false))self.needsDisplay=YES;
+  g->keyboard.reset(event.keyCode);
+ }
 }
 - (void)mouseExited:(NSEvent*)event{
  // A drag keeps its last window coordinate even beyond the tracking area.
@@ -170,12 +181,19 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(dragging||panning)return;
  cursor=NSMakePoint(-100,-100);self.needsDisplay=YES;
 }
+- (int)pianoAt:(NSPoint)point{
+ if(!g->playing())return -1;
+ for(auto i=g->controls.rbegin();i!=g->controls.rend();++i)
+  if(NSPointInRect(point,i->rect))return i->key==A::pressKey?i->tag:-1;
+ NSSize s=self.bounds.size;
+ return g->city.third?-1:Piano::pick(g->city.lens(),point.x,point.y,s.width,s.height);
+}
 - (void)mouseMoved:(NSEvent*)event{
  if(!g)return;
  if(g->locked){g->lookX+=event.deltaX*.00279;g->lookY-=event.deltaY*.00279;return;}
  if(dragging||panning)return;
  cursor=[self convertPoint:event.locationInWindow fromView:nil];
- bool over=false;
+ bool over=g->playing()&&[self pianoAt:cursor]>=0;
  for(auto& b:g->controls)if(NSPointInRect(cursor,b.rect)){over=true;break;}
  [over?NSCursor.pointingHandCursor:(g->page==P::map&&NSPointInRect(cursor,g->mapFrame))?NSCursor.openHandCursor:NSCursor.arrowCursor set];
  if(over||g->menu()||cursor.y<135||cursor.y>self.bounds.size.height-130||g->camera)self.needsDisplay=YES;
@@ -185,6 +203,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!g)return;
  if(g->locked){if(g->camera)[self press:A::shutter value:0];return;}
  cursor=[self convertPoint:event.locationInWindow fromView:nil];downPos=cursor;
+ int note=[self pianoAt:cursor];
+ if(note>=0){
+  g->piano.dragging=true;g->piano.point(note,g->shift);self.needsDisplay=YES;return;
+ }
  for(auto i=g->controls.rbegin();i!=g->controls.rend();++i)if(NSPointInRect(cursor,i->rect)){
   [self press:i->key value:i->tag];return;
  }
@@ -192,7 +214,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   panning=true;[NSCursor.closedHandCursor set];return;
  }
  if(g->menu())return;
- if(event.clickCount>=2){[self press:A::lock value:0];return;}
+ if(!g->playing()&&event.clickCount>=2){[self press:A::lock value:0];return;}
  focusing=g->camera;
  dragging=true;[NSCursor.closedHandCursor set];
 }
@@ -200,6 +222,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!g)return;
  if(g->locked){[self mouseMoved:event];return;}
  NSPoint next=[self convertPoint:event.locationInWindow fromView:nil];
+ if(g->piano.dragging){
+  cursor=next;g->piano.point([self pianoAt:next],g->shift);self.needsDisplay=YES;return;
+ }
  double dx=next.x-cursor.x,dy=next.y-cursor.y;
  if(hypot(next.x-downPos.x,next.y-downPos.y)>3.5)focusing=false;
  cursor=next;
@@ -212,6 +237,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
 }
 - (void)mouseUp:(NSEvent*)event{
+ if(g&&g->piano.dragging){
+  g->piano.point(-1,false);g->piano.dragging=false;self.needsDisplay=YES;return;
+ }
  if(g&&dragging&&focusing){
   NSPoint next=[self convertPoint:event.locationInWindow fromView:nil];
   NSSize size=self.bounds.size;
@@ -640,6 +668,48 @@ static NSString* appName=@"Palo Alto in Autumn";
  [self capture:@"FirstPerson"];
  press(A::perspective);advance(5);
  require(g.third&&c.third&&player(64),"Third person button");
+ if(g.extended()){
+  c.view(-1277.87951, 641.89639, 2.52237, -0.125);advance(19);
+  require(c.recital==1&&c.bench&&!c.seated,"Bing piano invitation");
+  [self capture:@"Stage"];
+  auto approach=c.p.pos();
+  tap(12);advance(14);
+  require(g.playing()&&!c.third&&!player(64),"View of the keyboard");
+  [self capture:@"Keyboard"];
+  key(0);key(49);advance(5);
+  require(g.piano.pressed(39)&&g.renderer.pianoAction[39]==255&&g.piano.sustainDown()&&
+          !g.shutter&&length(c.p.pos()-approach)<.02f,"Piano input leaked to walking or photo mode");
+  [self capture:@"PianoKey"];
+  tap(123);key(0,false);advance(6);
+  require(!g.renderer.pianoAction[39]&&g.piano.octave==3&&g.piano.sustainDown(),"Key release after octave change");
+  key(49,false);press(A::octave,1);advance(3);
+  require(g.piano.octave==4,"Octave control");
+  key(13);advance(6);
+  require(g.piano.pressed(40)&&c.seated,"W dismounted");
+  key(13,false);
+  tap(48);key(0);key(49);advance(23);
+  require(c.third&&player(64)&&g.playing(),"Pianist in side view");
+  [self capture:@"Pianist"];
+  key(0,false);key(49,false);tap(48);advance(6);
+  press(A::pressKey,43);advance(1);
+  require(g.renderer.pianoAction[43]&&!g.piano.pressed(43),"HUD key missed a tap");
+  key(14);advance(1);
+  require(g.piano.pressed(42)&&!c.third,"E changed view at keyboard");
+  tap(8);advance(3);
+  require(g.camera&&!g.piano.pressed(42)&&!g.playing(),"Held key after taking out the camera");
+  key(14,false);tap(8);advance(4);
+  key(0);key(49);advance(2);tap(46);advance(2);
+  require(g.page==P::map&&!g.piano.gesture()&&!g.renderer.pianoAction[39],"Piano continued in the map");
+  key(0,false);key(49,false);tap(46);advance(4);
+  require(g.playing()&&c.seated,"Return to piano after the map");
+  tap(12);advance(3);
+  require(!c.seated&&!g.camera&&length(c.p.pos()-approach)<.02f,"Leaving piano");
+  if([NSProcessInfo.processInfo.arguments containsObject:@"--recital"]){
+   printf("PASS  Bing piano, mouse and keyboard, pedal, register, camera, standing.\n");
+   [NSApp terminate:self];return;
+  }
+  c.go(0);advance(10);
+ }
  double pos=c.p.x;key(13);advance(18);key(13,false);
  require(c.p.x>pos+.22,"W did not move forward.");
  tap(11);advance(9);require(g.bike&&player(65)&&!player(64),"Bike mesh and binding");[self capture:@"Bicycle"];tap(11);
@@ -983,7 +1053,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  tap(5);require(c.guiding,"Guide resume");tap(7);tap(17);tap(4);
  require(c.goal<0&&g.hide&&g.renderer.mode==2,"Lighting or HUD keys");
  advance(12);[self capture:@"NoHud"];
- printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Local Union 271, Wildseed, Zola, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
+ printf("PASS  %s   %d native frames, %.1f MB Metal, %.2f ms final GPU. Walk, bicycle, map, Bing, Lincoln, Viking Stadium, Homer, both footbridges, creek, Whole Foods, station, bike path, Homer Tunnel, Palm Drive, Bell’s Books, MacArthur Park, Webster, First Methodist, Cowper Inn, Town & Country, Local Union 271, Wildseed, Zola, Paly, camera, journal, settings and guide.\n",dev.name.UTF8String,frameNumber,dev.currentAllocatedSize/1e6,gpuSample.load());
  [NSApp terminate:self];
 }
 @end

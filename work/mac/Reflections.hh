@@ -228,6 +228,16 @@ struct Reflections {
      paint(c,mat);
      continue;
     }
+    if(look&&(look->detail==-29||look->detail==-34||look->detail==-36)){
+     // The ordinary campus fallback is a repeating masonry image. Keep
+     // Bing's wood type instead, so the piano reflects actual boards.
+     auto plank=[&](Vertex v){
+      v.mat=static_cast<int8_t>(surveyTimber);v.ao=uint8_t(-look->detail);
+      surface.push_back(v);
+     };
+     plank(a);plank(b);plank(c);
+     continue;
+    }
     bool maskedPlant=mat>=reflectedLeaf||(mat>=reflectedBark&&(a.blue&shrubFlag));
     auto& out=((mat>=25&&mat<=31)||mat==21||mat==22||mat==81||mat==45||mat==47||maskedPlant)?leaf:surface;
     if(ob.finishes){

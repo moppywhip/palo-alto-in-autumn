@@ -128,6 +128,14 @@ struct City{
  bool boarding=false;
  enum TowerLocation {outside,lobby,cabin,belfry};
  int tower=outside;
+ int recital=0; // 1 at piano bench, 2 seated at keyboard
+ int fingering=0;
+ void pianoKeys(int value){
+  if(value==fingering)return;
+  fingering=value;
+  [game invokeMethod:@"pianoKeys" withArguments:@[@(value)]];
+ }
+ void pianoView(){[game invokeMethod:@"pianoView" withArguments:@[]];tick(.001);}
  void coachView(){[game invokeMethod:@"coachView" withArguments:@[]];tick(.001);}
  int auditorium=0,restaurant=0,dish=0;
  NSString* tableLocation=nil;
@@ -760,6 +768,7 @@ struct City{
   diningGain=[a[32] floatValue];dishInFrame=[a[33] boolValue];tableLocation=a[34];
   platform=[a[35] intValue];boarding=[a[36] boolValue];shuttle=[a[37] intValue];atPlatform=[a[38] intValue];
   tower=a.count>39?[a[39] intValue]:outside;
+  recital=a.count>40?[a[40] intValue]:0;
   if(tower!=outside)cycling=false;
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];

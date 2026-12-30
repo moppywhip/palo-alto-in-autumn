@@ -155,8 +155,8 @@ export class Follow{
   // A narrow landing needs the lens directly behind the walker.
   // Ease off the shoulder before either outside railing reaches it.
   const shoulder=indoors&&!rest?smooth(1.13,1.581,full):1
-  const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)*shoulder
-  const pivot=table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
+  const slide=rest?.instrument?-1.015:table?-.187*p.side:mix(ride?.289:.364,.184,narrow)*shoulder
+  const pivot=rest?.instrument?.874:table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
   const dy=clamp(anchor-sin(angle)*full,floorLimit,high)-anchor
@@ -479,7 +479,7 @@ export class Follow{
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
         head:rest?.57*sin(head):this.glance.yaw,pitch:p.b,
         gaze:rest?null:this.glance},
-       rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
+       rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,piano:rest.hands,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   if(rest?.table)clearPortrait(scene,this.camera,rest,w.service,start)
   else clearWalker(scene,this,p,start,time)

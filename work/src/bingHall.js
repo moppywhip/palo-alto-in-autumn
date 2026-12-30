@@ -15,6 +15,10 @@ export function position(frame,x,z){
 export function concertGuests(crowd){
  if(!connected)return
  const seats=crowd.nav.seatRows??=[]
+ const center=hall.yaw+pi/2
+ // The bench is fixed, with an aisle along its back at stage level.
+ seats.push({...position(hall,3.016,-1.715),site:'Bing Concert Hall',instrument:true,
+  center,u:cos(center),v:sin(center),base:-2.12,raise:.021,layer:0,side:1,survey:true})
  const original=crowd.r
  crowd.r=rng(91997)
  for(const [set,seat] of [[tables.veranda,.443],[tables.lounge,.524]])for(const group of set){

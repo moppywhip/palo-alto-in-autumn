@@ -159,8 +159,81 @@ struct Hud {
   key(@"E",b.origin.x+161,y,true);
   label(city.third?@"Window":@"Outside",box(b.origin.x+181,y-14,70,28),bold(12.6),dark,-1);
  }
+ void keyboard(){
+  auto& piano=game.piano;
+  double step=std::clamp((w-292)/11.,20.,30.);
+  double wide=11*step,bar=wide+258;
+  double left=mx(screen)-bar*.5,y=h-105,x=left+116;
+  // Key legends follow the home row, with the five black-key gaps
+  // repeated at the octave. Draw sharps last for pointer hit testing.
+  glass(box(left,y,bar,84),21);
+  NSString* span=piano.octave==0?@"A0 – F1":piano.octave==7?@"C7 – C8":
+    [NSString stringWithFormat:@"C%d – F%d",piano.octave,piano.octave+1];
+  label(span,box(left+5,y+10,107,29),title(17),cream);
+  for(int sign:{-1,1}){
+   double dx=left+58+sign*20;
+   bool enabled=sign<0?piano.octave>0:piano.octave<7;
+   auto rect=box(dx-18,y+42,36,27);
+   if(enabled){
+    bool hover=hit(rect,A::octave,sign,sign<0?@"Down one octave":@"Up one octave");
+    fill(rect,9,ink(0xffffff,hover?.266:.107),ink(0xffffff,.18),.7);
+   }
+   icon(sign<0?@"arrow.left":@"arrow.right",dx,y+55.5,12,enabled?cream:ink(0xffffff,.24));
+  }
+  for(bool sharp:{false,true}){
+   int white=0;
+   for(int i=0;i<Piano::count;i++){
+    int index=piano.first()+i;
+    bool black=Piano::black(index);
+    double dx=x+step*white+(black?0:.5*step);
+    if(!black)++white;
+    if(black!=sharp)continue;
+    double ww=black?.708*step:step-1.27;
+    auto b=box(dx-ww*.5,y+12,ww,black?34:60);
+    bool valid=Piano::valid(index),down=piano.pressed(index);
+    bool ho=valid&&hit(b,A::pressKey,index);
+    C surface=black?ink(ho?0x595649:0x262824):ho?ink(0xffe1b4):cream;
+    if(!valid)surface=ink(black?0x242522:0xc9c5bb,.37);
+    if(down)surface=gold;
+    fill(b,black?3.3:4.2,surface,ink(0x231c15,.36),.93);
+    if(valid){
+     auto letter=[NSString stringWithFormat:@"%c",Piano::labels[i]];
+     label(letter,box(dx-10,y+(black?23:50),20,20),bold(11),black&&!down?cream:dark);
+    }
+   }
+  }
+  x+=wide+12;
+  bool muted=game.audio.muted;
+  auto sustain=box(x,y+11,115,30);
+  if(muted||piano.failed){
+   if(muted)hit(sustain,A::mute,0,@"Turn on sound");
+   fill(sustain,9,gold);
+   label(muted?@"Unmute":@"No audio output",sustain,bold(11),dark);
+  }else{
+   bool ho=hit(sustain,A::pressKey,Piano::sustain);
+   fill(sustain,9,piano.sustainDown()?gold:ink(0xffffff,ho?.21:.098),ink(0xffffff,.18),.7);
+   auto color=piano.sustainDown()?dark:cream;
+   label(@"Space   Pedal",sustain,bold(11.8),color);
+  }
+  auto up=box(x,y+45,115,29);
+  if(hit(up,A::seat,0,@"Stand up   Q"))fill(up,9,ink(0xffffff,.146));
+  label(@"Q   Stand up",up,bold(12),cream);
+  double pad=w>1000?30:21;
+  if(!game.hide){
+   auto mode=box(w-pad-216,pad,216,41);
+   glass(mode,21);
+   hit(box(mode.origin.x,pad,112,41),A::perspective,0,@"Switch view   Tab");
+   key(@"Tab",mode.origin.x+27,pad+21,false,32);
+   label(city.third?@"Keys":@"Stage",box(mode.origin.x+47,pad,59,41),bold(12.3),cream);
+   line(pt(w-pad-104,pad+10),pt(w-pad-104,pad+31),ink(0xffffff,.23));
+   hit(box(w-pad-104,pad,104,41),A::camera,0,@"Camera   C");
+   key(@"C",w-pad-82,pad+21);
+   label(@"Photo",box(w-pad-69,pad,60,41),bold(12.3),cream);
+  }
+ }
  void walkHud(){
   if(game.hide)return;
+  if(city.recital==2){keyboard();return;}
   if(city.shuttle){shuttleHud();return;}
   if(city.seated)return;
   double pad=w>1000?30:21,head=pad+19;
@@ -197,9 +270,10 @@ struct Hud {
   }else roundButton(X,head,lamp,A::light,@"Change the light   T");
   double y=h-pad-21;
   bool bus=city.platform!=0;
-  bool trail=city.goal>=0&&!bus;
+  bool trail=city.goal>=0&&!bus&&!city.recital;
   bool movie=city.auditorium&&!trail,table=city.restaurant&&!trail,bench=(city.bench||table||bus)&&!trail;
   NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?[@"Order " stringByAppendingString:city.tableLocation]:bench?@"Take a seat":@"Walk to Paly";
+  if(city.recital==1)msg=@"Play the grand piano";
   if(bus){
    auto dest=city.platform==1?@"Campus Oval":@"University Circle";
    msg=[NSString stringWithFormat:@"%@ P   ·   %@",city.boarding?@"Board":@"Wait for",dest];
@@ -212,8 +286,8 @@ struct Hud {
   double ww=length(msg,f)+91+(trail?29:0);
   Rect guide=box(pad,y-21.5,ww,43);
   glass(guide,22,true,over(guide));
-  hit(guide,(bench||movie)?A::seat:A::guide,0,bus?@"Ride Marguerite   Q":(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
-  icon(bus?@"bus.fill":movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
+  hit(guide,(bench||movie)?A::seat:A::guide,0,city.recital?@"Play the grand piano   Q":bus?@"Ride Marguerite   Q":(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
+  icon(city.recital?@"pianokeys":bus?@"bus.fill":movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
   label(msg,box(pad+42,y-17,ww-46,34),f,dark,-1);
   key((bench||movie)?@"Q":@"G",nx(guide)-(trail?55:26),y,true);
   if(trail){
@@ -716,7 +790,7 @@ struct Hud {
    if(game.camera)cameraHud();else if(city.atTable())dinner();else walkHud();
    if(!game.hide&&now<game.toastUntil&&game.toastText.length){
     double width=length(game.toastText,bold(13.2))+38;
-    Rect b=box(mx(screen)-width*.5,city.atTable()?h-128:city.seated?h-73:game.camera?92:101,width,37.5);
+    Rect b=box(mx(screen)-width*.5,(city.atTable()||city.recital==2)?h-148:city.seated?h-73:game.camera?92:101,width,37.5);
     glass(b,19);label(game.toastText,b,bold(13.2),cream);
    }
    if(game.diagnostics&&!game.hide){

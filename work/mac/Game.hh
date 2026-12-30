@@ -1,6 +1,7 @@
 #pragma once
 #include "Renderer.hh"
 #include "Audio.hh"
+#include "Piano.hh"
 #include "Journal.hh"
 #include <bitset>
 #import <GameController/GameController.h>
@@ -8,7 +9,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus,resolution
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus,resolution,pressKey,octave
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -30,7 +31,7 @@ struct Button {
 };
 struct Game {
  NSString* base,*root;
- City city;Renderer renderer;Audio audio;Journal journal;
+ City city;Renderer renderer;Audio audio;Piano piano;Journal journal;
  NSImage* paper=nil;
  NSArray *labels,*walkLine;
  NSRect mapSheet={};
@@ -124,7 +125,8 @@ struct Game {
  void notice(NSString* s,double duration=2.67){
   toastText=s;toastUntil=seconds()+duration;refresh=true;
  }
- void releaseKeys(){keyboard.reset();shift=false;lookX=lookY=0;movePadX=movePadZ=lookPadX=lookPadY=0;}
+ bool playing()const{return city.recital==2&&!camera&&!menu();}
+ void releaseKeys(){piano.stop();renderer.pianoAction.fill(0);keyboard.reset();shift=false;lookX=lookY=0;movePadX=movePadZ=lookPadX=lookPadY=0;}
  // The map stays interactive while a compact installation draws streets
  // away from the opening view. Delay speculative work while typing.
  bool jumping=false;
@@ -168,6 +170,7 @@ struct Game {
   return atan(tanf(radians(60)*.5f)/lens[zoomLevel])*114.59156f;
  }
  void cameraMode(bool value){
+  if(city.recital==2)releaseKeys();
   camera=value;lessonUntil=0;lockRequested=false;renderer.history=false;
   focusMarkUntil=toastUntil=0;
   if(value){
@@ -279,7 +282,7 @@ struct Game {
     else if(locked||lockRequested)lockRequested=false;
     else if(camera)cameraMode(false);
     else if(city.atTable()&&foodMenu)foodMenu=false;
-    else if(city.seated){city.sit();foodMenu=false;renderer.history=false;}
+    else if(city.seated){releaseKeys();city.sit();foodMenu=false;renderer.history=false;}
     else if(hide)hide=false;
     else panel(P::guide);
     break;
@@ -299,6 +302,9 @@ struct Game {
      foodMenu=false;toastUntil=0;releaseKeys();renderer.history=false;
     }
     break;
+   case A::octave:
+    if(playing())piano.transpose(tag);
+    break;
    case A::seat:
     if(!menu()&&(city.seated||city.auditorium||city.bench||city.restaurant||city.platform)){
      bike=false;
@@ -306,7 +312,9 @@ struct Game {
      releaseKeys();renderer.history=false;
      foodMenu=false;toastUntil=0;
      if(city.sit()){
-      if(city.shuttle){
+      if(city.recital==2){
+       lockRequested=false;hide=false;piano.octave=4;
+      }else if(city.shuttle){
        lockRequested=false;hide=false;
        notice(@"Drag to look around     ·     E for the outside view",3.63);
       }else if(city.atTable()){
@@ -318,6 +326,7 @@ struct Game {
    case A::cancel:city.stop();notice(@"Free walk");break;
    case A::bike:
     if(city.tower!=City::outside){notice(@"On foot  ·  Hoover Tower");break;}
+    if(city.recital==2)releaseKeys();
     if(camera&&city.atTable())cameraMode(false);
     if(city.seated){city.sit();foodMenu=false;}
     bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
@@ -331,6 +340,10 @@ struct Game {
      if(city.shuttle){
       if(camera)cameraMode(false);
       city.coachView();renderer.history=false;
+      break;
+     }
+     if(city.recital==2){
+      city.pianoView();renderer.history=false;lockRequested=false;
       break;
      }
      if(city.atTable()){
@@ -471,12 +484,19 @@ struct Game {
   bool sitting=city.seated,bench=city.bench;
   int platform=city.platform,ride=city.shuttle,stop=city.atPlatform;
   bool open=city.boarding;
-  int room=city.auditorium,venue=city.restaurant;
+  int room=city.auditorium,venue=city.restaurant,recital=city.recital;
   bool served=city.served;
+  if(recital==2||city.fingering)city.pianoKeys(playing()?piano.gesture():0);
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
   if(bike&&city.tower!=City::outside){bike=false;refresh=true;}
   if(platform!=city.platform||ride!=city.shuttle||stop!=city.atPlatform||open!=city.boarding)refresh=true;
-  if(room!=city.auditorium||bench!=city.bench||venue!=city.restaurant||served!=city.served)refresh=true;
+  if(recital==2||city.recital==2||piano.engine||piano.failed){
+   if(playing()&&active&&!test&&!audio.muted&&!audio.paused&&!audio.silent)piano.start(audio.volume);
+   else if(piano.engine||piano.failed)piano.stop();
+  }
+  if(city.recital==2)piano.move(dt,renderer.pianoAction);
+  if(recital!=city.recital&&city.recital!=2)renderer.pianoAction.fill(0);
+  if(recital!=city.recital||room!=city.auditorium||bench!=city.bench||venue!=city.restaurant||served!=city.served)refresh=true;
   if(city.served&&!served)audio.serve();
   if(!city.atTable())foodMenu=false;
   if(sitting!=city.seated){refresh=true;renderer.history=false;toastUntil=0;}

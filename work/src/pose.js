@@ -375,6 +375,13 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   nod=-.127+.018*s
   hturn=.026*sin(.93*time+phase)
  }
+ const piano=support?.piano
+ if(piano){
+  tilt=-.214+.017*s;side=piano.lean;yaw=.144*side
+  hturn=.086*sin(time*.931)+side*.841
+  nod=-.393+.025*s
+  hx=.019;hz=.318*piano.lean
+ }
  if(support)hy+=support.raise
  const sip=hasCup(model)?sipAt(time,phase,action===coffee):null
  if(sip){
@@ -422,6 +429,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     x=mix(x,.629,fitting)
     r=.103*fitting
     y+=.008*fitting
+   }
+   if(piano){
+    // The toe rests on the brass damper pedal, with the heel planted.
+    x=d>0?.436:.351
+    if(d>0){z=.072;y=.118-.008*piano.pedal;r=.349-.084*piano.pedal}
    }
    if(support.haircut)x=.629+.01*d
    if(support.rail)x=support.rail+.026*d*cos(phase)-.05
@@ -616,6 +628,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     wristZ=d*(.224+.003*sin(phase+time))
     hand=1.536+.0016*s
     pronation=d*1.531
+   }else if(piano){
+    const key=piano.hands[j]
+    wristX=.405+.065*key.black-.021*(1-key.weight)
+    wristY=.831+.018*key.black-.038*key.weight
+    // Balance between the two hands when reaching into the extreme
+    // register. A wide chord must never pull a cuff off the wrist.
+    const reach=Math.sqrt(max(0,.552**2-(wristX-X)**2-(wristY-Y)**2))
+    wristZ=clamp(key.z+d*.0277,Z-reach,Z+reach)
+    pronation=d*1.542
+    hand=1.474-.053*key.weight
    }else if(player||support?.bench){
     // Match the hands to the two different leg angles. At the end of
     // a phrase a gesturing hand comes gently back down onto its thigh.
@@ -665,6 +687,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    if(support?.lap==='both'||support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
    if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
+   if(piano){
+    const stretch=hypot(wristX-X,wristY-Y,wristZ-Z)
+    elbowZ=Z+.517*(wristZ-Z)+.051*d*(1-smooth(.439,.54,stretch))
+   }
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
    if(serving&&tray.over>0||task?.over&&d>0||cup){
     // The elbow can swivel around the shoulder-to-wrist line without
@@ -731,6 +757,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    }
   }
   else if(split)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.194)
+  else if(piano)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.078,pronation)
   else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:support?.rests?.[j]&&support.lap!==d?.117-.221*lift:support?.lap!=null?.137-.185*lift:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
   else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
@@ -741,7 +768,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   if(sit){
    let d=support?.side||1
    // Face slightly inward so the loop of webbing clears the shin.
-   const reach=support?.aisle?.091:.586,offset=(support?.aisle?.467:.383)*d
+   const reach=piano?-.037:support?.aisle?.091:.586,offset=piano?-.541:(support?.aisle?.467:.383)*d
    put(out,start+180,[-.18,.949,0],reach,.003+player.floor(reach,offset),offset,0,-d*3.247)
   }else if(id===5302&&run>.0001){
    // The shoulder pads carry the load. The base of the pack lags the

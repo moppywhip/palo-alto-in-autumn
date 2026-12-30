@@ -14,6 +14,19 @@ vertex Draw campusVertex(device const Vertex* v [[buffer(0)]],constant Frame& f 
   swing(p,n,a.uv,f.walker);
   o.drift=hingeMotion(p,a,f);
  }
+ else if(a.uv.x<=-3072.f&&a.uv.x>=-3160.f&&a.uv.y>0.f&&a.uv.y<.022f){
+  // The back of each key is closer to its fulcrum. Use actual
+  // displacement for motion vectors so a held chord stays sharp.
+  uint i=uint(-a.uv.x-3072.f);
+  float step=a.uv.y/255.f;
+  float3 then=p;
+  p.y-=float(f.action[i])*step;
+  then.y-=float(f.pastAction[i])*step;
+  if(f.shake.w>0.f&&p.y!=then.y){
+   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+   if(min(now.w,before.w)>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+  }
+ }
  o.fromEye=p-f.eyeTime.xyz;
  o.position=projectEye(o.fromEye,f);
  o.norm=half3(n);

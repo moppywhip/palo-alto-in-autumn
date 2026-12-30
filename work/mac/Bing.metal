@@ -18,6 +18,27 @@ inline float2 bingFoyer(float2 q){
                -.208521f*q.x+.978018f*q.y+.00038f);
 }
 
+
+inline float bingWood(float2 q,float2 st,bool stage,float pixel,thread float3& base){
+ float micro=1.f-smoothstep(.002f,.011f,pixel);
+ float fine=1.f-smoothstep(.014f,.056f,pixel);
+ float tone=noise(st*float2(8.18f,2.92f));
+ // The stage boards are Alaskan yellow cedar. Beech on the backs and
+ // pans is bent across the grain and has a coarser, warmer figure.
+ float2 w=stage?q.yx:st.yx;
+ float2 plank=w/float2(2.523f,stage?.125f:.207f);
+ plank.x+=floor(plank.y)*.372f;
+ float2 end=abs(fract(plank+.5f)-.5f)*float2(2.523f,.125f);
+ float joint=(1.f-smoothstep(.00031f,.0014f+pixel,min(end.x,end.y)))*min(1.f,.007f/max(.0001f,pixel));
+ float b=noise(w*float2(1.82f,12.64f));
+ float fibres=noise(w*float2(4.67f,119.f)+float2(0.f,2.484f*b));
+ float growth=noise(w*float2(2.31f,37.92f)+2.63f*float2(b,tone));
+ float board=stage?.087f*(hash(floor(plank))-.5f)-.206f*joint:0.f;
+ base*=1.f+board+.057f*(b-.53f)+fine*.118f*(growth-.5f)+micro*.2f*(fibres-.5f);
+
+ return (stage?.416f:.493f)+.078f*(b-.5f);
+}
+
 inline void bingFinish(float3 p,int art,thread float3& base,thread float3& n,
                        thread float& rough,thread int& material){
  float2 q=bingXZ(p);
@@ -129,20 +150,7 @@ inline void bingFinish(float3 p,int art,thread float3& base,thread float3& n,
   n=normalize(n+along*relief*factor*(.184f*indent+.049f*taper));
   rough=cast?.894f:.589f;
  }else if(art==-29||art==-34||art==-36){
-  // The stage boards are Alaskan yellow cedar. Beech on the backs and
-  // pans is bent across the grain and has a coarser, warmer figure.
-  bool stage=art==-29;
-  float2 w=stage?q.yx:st.yx;
-  float2 plank=w/float2(2.523f,stage?.125f:.207f);
-  plank.x+=floor(plank.y)*.372f;
-  float2 end=abs(fract(plank+.5f)-.5f)*float2(2.523f,.125f);
-  float joint=(1.f-smoothstep(.00031f,.0014f+pixel,min(end.x,end.y)))*min(1.f,.007f/max(.0001f,pixel));
-  float b=noise(w*float2(1.82f,12.64f));
-  float fibres=noise(w*float2(4.67f,119.f)+float2(0.f,2.484f*b));
-  float growth=noise(w*float2(2.31f,37.92f)+2.63f*float2(b,tone));
-  float board=stage?.071f*(hash(floor(plank))-.5f)-.206f*joint:0.f;
-  base*=1.f+board+.057f*(b-.53f)+fine*.118f*(growth-.5f)+micro*.2f*(fibres-.5f);
-  rough=(stage?.416f:.493f)+.078f*(b-.5f);
+  rough=bingWood(q,st,art==-29,pixel,base);
   material=12;
  }else if(art==-33){
   // Velvet changes value from the hollow of a seat to its rolled edge.
@@ -198,7 +206,10 @@ inline float3 bingLight(float3 p,float3 n,float3 eye,float3 base,float3 rgb,
   float3 ray=mix(warm,float3(.972f,.949f,.923f),stage);
   float apronGlow=exp(-sqr(.131f*x)-sqr(.113f*z));
   light+=ray*(circle*(.425f+.654f*spot)+.416f*apronGlow)*(.175f+incidence);
-  light*=1.f-.706f*obstruction;
+  // Balance the stage against the dark seating. Preserve the grain of
+  // the light floor and the ivory keys in the overlapping beams.
+  light*=1.f-.333f*circle*saturate(N.y);
+  light*=1.f-.736f*obstruction;
   float gallery=smoothstep(.42f,.74f,r);
   float under=1.f-smoothstep(-1.94f,-1.38f,y);
   float edge=1.f-smoothstep(.0f,.447f,y+2.245f);

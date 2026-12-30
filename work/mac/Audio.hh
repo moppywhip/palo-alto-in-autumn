@@ -195,6 +195,13 @@ struct Audio {
   float d=std::min(hypotf(x-14.2f,z-16.71f),hypotf(x-435.1f,z-25.43f)*1.28f);
   // The two screens share a lobby but are set well back from Emerson.
   float spill=city.auditorium?(city.seated?.043f:.165f):1;
+  if(city.recital==2)spill*=.037f;
+  else if(p.x< -1248.f&&p.x> -1314.f&&p.z>609.f&&p.z<672.f){
+   float2 d=float2{p.x+1281.64338f,p.z-640.88152f};
+   float u=dot(d,float2{.580403f,.814329f})/30.56f;
+   float v=dot(d,float2{-.814329f,.580403f})/20.399f;
+   spill*=.103f+.897f*sat((u*u+v*v-.878f)*2.37f);
+  }
   if(city.tower==City::cabin)spill*=.078f;
   if(city.tower==City::lobby)spill*=.311f;
   auto set=[&](AVAudioPlayer *a,float v){[a setVolume:volume*spill*(menu?.41f:1)*v fadeDuration:.186];};

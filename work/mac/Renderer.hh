@@ -75,6 +75,7 @@ struct Renderer {
  bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true,elevated=false;
  float exposure=1.f;
  Frame previous={};
+ std::array<unsigned char,89> pianoAction={};
  float3 cascadeCenter[2],loadCenter={1e6f,0,0};
  float4x4 cascade[3];
  size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0;
@@ -260,6 +261,8 @@ struct Renderer {
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.walker=vec4(city.p.pos(),time);
   f.pastWalker=history?previous.walker:f.walker;
+  std::copy(pianoAction.begin(),pianoAction.end(),f.action);
+  std::copy_n(history?previous.action:f.action,pianoAction.size(),f.pastAction);
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
   f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
   f.probeGrid=float4{ProbeColumns*ProbeAcross,ProbeBands*ProbeDown,ProbeSpan,ProbeHeight};

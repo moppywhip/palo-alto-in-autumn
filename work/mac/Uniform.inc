@@ -8,6 +8,7 @@ struct Frame {
  float4 sunXY,film,field;
  float4 display; // backing width and height, resolution scale and label mip bias
  float4 pastEye,shake,probe,probeGrid,walker,pastWalker;
+ unsigned char action[92],pastAction[92]; // 88 piano keys, sustain, padding
  float4 breeze; // wind time, previous time, canopy blend span, half shadow width in texels
 };
 // A displaced ground leaf stays with its original block. Only leaves
@@ -17,7 +18,7 @@ struct LeafPose {
 };
 // See Reflections.hh and SurveyRays.metal. Reserve four surface codes
 // followed by six consecutive codes for bark and another six for leaves.
-enum CampusRayCode { surveyPaint=188, reflectedBark=192, reflectedLeaf=200 };
+enum CampusRayCode { surveyTimber=187, surveyPaint=188, reflectedBark=192, reflectedLeaf=200 };
 enum CampusRayLayout { reflectedPlant=7, shrubFlag=128, surveySlot=23, groveBanks=6, campusBanks=4 };
 enum CampusRayRange { glassEnd=134, surveyReach=154 };
 struct Instance {

@@ -5,6 +5,7 @@ import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {towerRoom,towerCar,boardTower,carryTower} from './hooverLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
+import {playKeys} from './keyboardPose.js'
 import {nearBench} from './benches.js'
 import {Service,nearbyTable} from './dining.js'
 import {Follow} from './follow.js'
@@ -81,6 +82,7 @@ export class Walker{
    const q=this.table||this.bench
    if(!q)return false
    seat=q.table?this.service.sit(q,this.p.fov):{...q,a:q.center,b:-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
+   if(seat.instrument)seat.b=-.62
    this.bike=false
   }
   // Stay in the aisle or on the pavement. Don't route through a solid
@@ -131,9 +133,10 @@ export class Walker{
   if(this.seat){
    const v=this.seat
    if(v.table)this.service.camera(v,dt,photo,p.fov)
+   else if(v.instrument){playKeys(v,dt);v.fov=photo?p.fov:65}
    else if(v.site)v.fov=p.fov
    const portrait=v.table&&v.orbiting
-   this.follow.solve(dt,!!v.site&&(v.table?v.orbiting:this.follow.enabled&&!photo),photo)
+   this.follow.solve(dt,!!v.site&&(v.instrument||v.table?v.orbiting:this.follow.enabled&&!photo),photo)
    if(photo&&portrait){
     const cam=this.follow.camera
     const crop=Math.tan(p.fov*pi/360)/Math.tan(pi/6)
