@@ -1,19 +1,19 @@
 import {abs,ceil,hypot} from '../palette.js'
-import {point} from './axis.js'
+import {station,fraction,tread,walkDown,closeFlight} from './flight.js'
 
 function findFlight(hall,x,z,{layer,y}){
  // A route may be requested while already partway up or down. The
  // floor index changes half-way, so also compare the incline height.
- for(const {q,run,width,from,to}of hall.flights){
+ for(const flight of hall.flights){
+  const {from,to}=flight
   if(from!==layer&&to!==layer)continue
-  const u=(x-q.x)*q.u+(z-q.z)*q.v,v=(z-q.z)*q.u-(x-q.x)*q.v
-  if(abs(u)>width/2||abs(v)>run/2+.043)continue
-  const h=hall.heights[from]+(.5-v/run)*(hall.heights[to]-hall.heights[from])
-  if(abs(h-y)<.086)return {q,run,from}
+  const s=station(flight,x,z,.043)
+  if(s===undefined)continue
+  const h=hall.heights[from]+fraction(flight,s)*(hall.heights[to]-hall.heights[from])
+  if(abs(h-y)<.086)return {flight,s}
  }
 }
-const top=({q,run})=>point(q,0,-run*.5-2.449)
-const foot=({q,run})=>point(q,0,run*.5+2.449)
+const top=f=>tread(f,f.run+(f.head??2.449))
 const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
 function exitPath(paths,hall,k,flight,start){
  const planners=paths.sales??=new Map()
@@ -27,8 +27,7 @@ function exitPath(paths,hall,k,flight,start){
   guard.barriers=[]
   guard.footprints=[]
   guard.solids=new Map([...floor.solids].map(([key,v])=>[key,v.slice()]))
-  for(let {q,run,width,from,to}of hall.flights)
-   if(k===from||k===to)guard.rect(q,0,0,width,run-.1)
+  for(let f of hall.flights)if(k===f.from||k===f.to)closeFlight(guard,f)
   for(let a of paths.g.standing||[]){
    if(abs(a.y-hall.heights[k])>.83||!hall.room.contains(a.x,a.z))continue
    guard.wall(a.x,a.z,a.x,a.z,.306)
@@ -48,8 +47,8 @@ export function descend(paths,center,position){
  let k=deck.layer
  const on=findFlight(hall,x,z,deck)
  if(on){
-  line.push(foot(on))
-  k=on.from
+  walkDown(line,on.flight,on.s)
+  k=on.flight.from
  }
  // Prefer the nearer landing. Try the other end if a shelf or a
  // closed partition makes that landing unreachable from this aisle.
@@ -60,7 +59,8 @@ export function descend(paths,center,position){
   for(let stair of options){
    const p=exitPath(paths,hall,k,stair,start)
    if(!p)continue
-   line.push(...p.slice(1),foot(stair))
+   line.push(...p.slice(1))
+   walkDown(line,stair)
    found=true;k=stair.from
    break
   }

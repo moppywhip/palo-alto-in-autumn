@@ -8,7 +8,6 @@ import {plan as site} from '../src/stanfordMall/index.js'
 import {mallRooms} from '../src/stanfordMall/rooms.js'
 import {anthropologieRoom,L1} from '../src/stanfordMall/ddPlan.js'
 import {anchors,macysRoom} from '../src/stanfordCenter/anchors.js'
-import {nmRoom,heights} from '../src/stanfordCenter/nmPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
 import {fixtureGrid,venues} from './fixtures.mjs'
 import {writeFileSync,existsSync} from 'node:fs'
@@ -35,7 +34,8 @@ function bin(rooms){
   const floors=[shop.grid[6]]
   if(shop===anthropologieRoom)floors.push(L1)
   if(shop===macysRoom)floors.push(shop.grid[6]+atrium.rise)
-  if(shop===nmRoom)floors.push(...heights.slice(1))
+  const hall=site.halls.find(h=>h.room===shop)
+  if(hall)floors.push(...hall.heights.slice(1))
   for(let [j,y]of floors.entries()){
    const top=(floors[j+1]??y+7.6)-.081
    out.push({plan:{...box,y},top,width:box.half,depth:box.depth,shop,lights:[],sources:[],fallback:[]})

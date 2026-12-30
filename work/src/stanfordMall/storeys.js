@@ -1,5 +1,6 @@
 import {bounds} from '../mesh.js'
-import {abs,clamp} from '../palette.js'
+import {station,fraction,tread} from './flight.js'
+import {abs,hypot,smooth} from '../palette.js'
 
 // The paper map, route finder and ground crowd all use the street level.
 // Upstairs has its own solids, seat approaches and walls, but shares the
@@ -35,13 +36,12 @@ export function landing(plan,x,z,last){
  const {heights,flights}=hall
  const from=last?.y??heights[0],layer=last?.layer||0
  let next=null,delta=.268
- for(let {q,from:i,to:j,width,run} of flights){
+ for(let flight of flights){
+  const {from:i,to:j}=flight
   if(i!==layer&&j!==layer)continue
-  const u=(x-q.x)*q.u+(z-q.z)*q.v
-  if(abs(u)>width/2)continue
-  const v=(z-q.z)*q.u-(x-q.x)*q.v
-  if(abs(v)>run/2)continue
-  const t=clamp(.5-v/run),y=heights[i]+(heights[j]-heights[i])*t
+  const s=station(flight,x,z)
+  if(s===undefined)continue
+  const t=fraction(flight,s),y=heights[i]+(heights[j]-heights[i])*t
   if(abs(y-from)>=delta)continue
   delta=abs(y-from)
   next={y,layer:t<.5?i:j}
@@ -51,6 +51,44 @@ export function landing(plan,x,z,last){
  if(abs(y-from)>.268)return false
  return layer?{layer,y}:null
 }
-export function slabHeight(plan,x,z,layer){
- return at(plan,x,z)?.heights[layer]
+// On the tangent to a curved flight a full trailing arm swings across
+// the outer handrail. Ease into a closer view on both approaches.
+export function curvedApproach(plan,x,z){
+ const hall=at(plan,x,z)
+ if(!hall)return 0
+ let weight=0
+ for(let f of hall.flights)if(f.turn){
+  const radial=hypot(x-f.q.x,z-f.q.z)-f.turn.radius
+  if(abs(radial)>2.11)continue
+  const u=abs(radial)
+  let approach=1
+  if(station(f,x,z)===undefined){
+   const distance=s=>{
+    const [X,Z]=tread(f,s)
+    return hypot(X-x,Z-z)
+   }
+   approach=1-smooth(.88,3.769,Math.min(distance(0),distance(f.run)))
+  }
+  weight=Math.max(weight,(1-smooth(.46,2.11,u))*approach)
+ }
+ return weight
+}
+export function slabHeight(plan,x,z,layer,eye){
+ const hall=at(plan,x,z)
+ if(!hall)return
+ const {heights,flights}=hall
+ if(!eye)return heights[layer]
+ // A probe behind the player's shoulder can be several risers away.
+ // It can also be on the preceding flight. Use the closest connected
+ // tread, without the movement solver's per-step height limit.
+ let y,best=Infinity
+ for(let f of flights){
+  if(f.from!==eye.layer&&f.to!==eye.layer)continue
+  const s=station(f,x,z)
+  if(s===undefined)continue
+  const h=heights[f.from]+fraction(f,s)*(heights[f.to]-heights[f.from])
+  const d=abs(h-eye.y)
+  if(d<best){best=d;y=h}
+ }
+ return y??heights[layer]
 }

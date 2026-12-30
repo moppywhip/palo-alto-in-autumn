@@ -162,7 +162,7 @@ function runner(q,l,w,d,c,trim){
   if(l&&j===m-1)q.pipe(e,f,.006,trim,M.FABRIC,.006,5,false)
  }
 }
-function bed(p,l,w,d,[c,band,edge]){
+export function bed(p,l,w,d,[c,band,edge]){
  const linen=pearl
  rounded(p,.067,.22,w-.067,d-.106,.101,mocha,M.MAPLE)
  rounded(p,.287,.223,w-.079,d-.127,.119,linen,M.FABRIC)
@@ -177,7 +177,7 @@ function bed(p,l,w,d,[c,band,edge]){
  cushion(p.sub(-.042,-d*.5+.707,-.047,.755),l,.665,.203,.337,band,1.284,.151,edge)
  runner(p,l,w,d,band,edge)
 }
-function lamp(q,l,w,d){
+export function lamp(q,l,w,d){
  rounded(q,.038,.463,w-.091,d-.047,.032,nickel,M.MAPLE)
  rounded(q,.496,.033,w,d,.046,marble,M.LIMESTONE)
  q.pole(0,0,.521,.028,.131,gold,M.CHROME,.144,13)

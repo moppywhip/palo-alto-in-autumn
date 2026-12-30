@@ -1,4 +1,4 @@
-import {landing,slabHeight} from './storeys.js'
+import {landing,slabHeight,curvedApproach} from './storeys.js'
 import {fitCenter} from '../stanfordCenter/index.js'
 import {barrys} from './barrys.js'
 import {juice} from './juice.js'
@@ -164,7 +164,8 @@ export function mallWorld(world,insert){
  world.lotCars.push(...plan.cars)
 }
 export const mallLanding=(x,z,last)=>landing(plan,x,z,last)
-export const upperFloor=(x,z,layer)=>slabHeight(plan,x,z,layer)
+export const byTurn=(x,z)=>curvedApproach(plan,x,z)
+export const upperFloor=(x,z,layer,eye)=>slabHeight(plan,x,z,layer,eye)
 export function mallHeight(x,z){return plan.level(x,z)?.y??null}
 export function mallSkin(x,z){return plan.level(x,z)?.skin??null}
 export function mallHere(x,z){

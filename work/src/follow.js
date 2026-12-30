@@ -8,6 +8,7 @@ import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
 import {ramonaGrade,nearStair520} from './ramona520Plan.js'
+import {upperFloor,byTurn} from './stanfordMall/index.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {acrossPatio} from './unionOutside.js'
@@ -139,7 +140,9 @@ export class Follow{
   // keeps the screen clear of a guest’s shoulders.
   const fov=p.fov+(booth?13:elevated?4:0)
   const reachGoal=clamp(base*.57735/Math.tan(fov*pi/360),booth?1.576:table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
-  const full=mix(reachGoal,min(reachGoal,ride?2.873:2.334),patio)
+  const normal=mix(reachGoal,min(reachGoal,ride?2.873:2.334),patio)
+  const turnIn=indoors&&!rest?byTurn(p.x,p.z):0
+  const full=mix(normal,min(normal,1.817),turnIn)
   const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)
   const pivot=table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)
@@ -212,7 +215,10 @@ export class Follow{
   const safe=u=>{
    const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
    if((!rest||reach*u>.91)&&plane.occupied(x,z,.192,lower))return false
-   if(!p.cut&&y<clearance(plane===nav?nav.height(x,z):plane.floor({x,z})))return false
+   if(!p.cut){
+    const height=p.deck?upperFloor(x,z,p.deck.layer,p.deck):null
+    if(y<clearance(height??nav.height(x,z)))return false
+   }
    if(p.below&&nav.stream?.hitsSlab(x,z,y,.235))return false
    for(let car of w.world.life?.nearby||[]){
     if(car.lower!==lower||y>car.y+1.897)continue
