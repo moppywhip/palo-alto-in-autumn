@@ -351,6 +351,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   tilt+=.066*sin(phase*2.136)-.04*engage
   if(!dialog)nod+=-.149+.145*cos(.745*time+phase)
  }
+ if(support?.window!=null){
+  // A passenger leans back against the moulded seat. Hold a glance at
+  // the scenery for several seconds before looking toward the aisle.
+  const d=support.window
+  const look=smooth(-.37,.51,sin(phase*2.18+time*(.244+.015*phase)))
+  tilt=-.041+.016*cos(time*1.47+phase)
+  hturn=mix(hturn*.65,d*(.91+.065*s),d?look:0)
+  nod=mix(nod,-.022+.056*cos(.713*time+phase),d?look:.45)
+  yaw+=d*.077*look
+ }
  // The customer on the fitting floor extends a foot with the heel
  // planted, briefly checking the toe before sliding it back.
  const fitting=support?.fitting?smooth(-.46,.741,sin(.708*time+phase)):0

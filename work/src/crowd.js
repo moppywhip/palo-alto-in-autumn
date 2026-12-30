@@ -1,3 +1,4 @@
+import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
 import {readers} from './avenidasPlan.js'
@@ -923,7 +924,7 @@ export class Crowd{
     // interpolated rig, or a stationary actor gets a false velocity.
     this.blends.data[this.blends.count-Stride-2]=-j-1
    }else l.copyWithin(j+Stride,j,j+Stride)
-   scene.push(key,x,y,z,yaw,a.c,a.s,5,2,fade,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
+   scene.push(key,x,y,z,yaw,a.c,a.s,5,a.passenger?seatedPassenger:2,fade,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
    a.prior=j;a.priorModel=key;a.priorFrame=this.frameNo;a.priorTime=time
    a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
    this.used+=2*Stride
@@ -957,10 +958,11 @@ export class Crowd{
     distantPose(this.joints,this.used,a,time,d,this.blends)
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
-   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41)
+   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41,a.fade)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null)
   }
   const nearby=[]
+  passengers(scene.shuttles,place,seated,palette)
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
    if(abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
    else place(a,x,y,z,yaw,speed,run,dist,step)

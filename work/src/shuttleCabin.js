@@ -1,3 +1,5 @@
+import {cabinInfo,cabinRails} from './shuttleCards.js'
+import {lowRows,highRows} from './shuttleSeats.js'
 import {M,pi} from './palette.js'
 import {seatedDriver} from './drivers.js'
 import {ink,silver,grey} from './macArthurCoachPaint.js'
@@ -17,7 +19,8 @@ function seat(f,x,z,y,l,driver=false){
  f.box(x,y+.205,z-.139,.065,.41,.102,grey,M.METAL,15)
  f.box(x,y+.703,z-.143,.394,.444,.059,driver?ink:0x743b40,M.MATTE,29)
  if(l===2&&!driver){
-  f.box(x,y+1.029,z-.204,.308,.056,.07,rubber,M.METAL,31)
+  f.box(x,y+1.088,z-.204,.321,.039,.039,rubber,M.METAL)
+  for(let d of [-1,1])f.box(x+.142*d,y+1.039,z-.204,.036,.073,.039,rubber,M.METAL,15)
   f.front(x,y+1.023,z-.164,.218,.019,pin,M.METAL)
  }
 }
@@ -55,26 +58,28 @@ export function shuttleCabin(f,l,o){
  f.box(0,2.632,-.116,2.536,.175,o.len-.771,0xa19f8d,M.MATTE)
  f.box(0,1.729,-4.995,2.48,1.777,.081,0x676c69,M.MATTE)
  for(let s of [-1,1]){
+  cabinRails(f,l,s)
   for(let t of [-2.89,3.24])f.box(.957*s,.749,t,.559,.777,1.219,0x3d4549,M.MATTE)
   f.box(s*.684,2.521,-.26,.111,.058,8.377,0xf5e5bf,M.GLOW)
   f.pipe([s*.445,2.325,-4.897],[s*.445,2.325,3.756],.024,pin,M.METAL,.024,6)
   for(let z of [-4.51,-2.234,-.71,1.32,3.318]){
    if(l)f.pole(s*.445,z,z< -2?.837:.339,z< -2?1.721:2.22,.023,pin,M.METAL,.024,8,false)
   }
-  if(l)for(let z of [-4.36,-3.55,-2.741])for(let x of [.573,1.019])seat(f,s*x,z,.847,l)
-  for(let z of [-.354,.453,1.256,2.096]){
+  if(l)for(let z of highRows)for(let x of [.573,1.019])seat(f,s*x,z,.847,l)
+  for(let z of lowRows){
    if(l)seat(f,s*.957,z,.347,l)
    if(l>1)seat(f,s*.51,z,.347,l)
   }
   if(l)seat(f,s*.927,3.13,1.127,l)
   if(l>1){
    for(let z of [-1.713,-.996,.018,.891,1.802,2.491]){
-    f.pole(s*.445,z,2.132,.193,.011,rubber,M.METAL,.012,6,false)
-    f.box(s*.44,2.124,z,.036,.042,.125,pin,M.METAL)
+    for(let d of [-1,1])f.pipe([s*.445,2.318,z+d*.021],[s*.445,2.113,z+d*.071],.011,rubber,M.METAL,.012,6,false)
+    f.box(s*.445,2.11,z,.036,.042,.168,pin,M.METAL)
    }
   }
  }
  f.box(.826,1.077,-1.403,.669,1.421,1.142,0x35393a,M.MATTE)
  if(l)f.box(.551,1.132,-1.403,.097,1.451,.629,0x725159,M.MATTE)
+ cabinInfo(f,l,o)
  cab(f,l,o.route==='P')
 }

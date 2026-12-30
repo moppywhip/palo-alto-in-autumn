@@ -43,13 +43,23 @@ struct Ride {
     if(d<closest){closest=d;bus=&a;}
    }
    if(!bus||closest>1.36f)fail(@"Passenger left the moving body");
+   int riders=0;
    for(auto& a:c.traffic)if(a.kind==5){
     float dx=a.x-bus->x,dz=a.z-bus->z;
     float u=cosf(bus->angle),v=sinf(bus->angle);
     if(fabsf(dx*u+dz*v)<5.716f&&fabsf(dz*u-dx*v)<1.384f&&fabsf(a.y-bus->y)<1.22f&&a.key!=64){
+     if(a.data[0]==3.f){
+      float row=dx*u+dz*v,side=dz*u-dx*v;
+      float seatY=row< -2.f?.847f:.347f;
+      if(row< -4.6f||row>2.27f||fabsf(side)<.43f||fabsf(side)>1.05f||
+         fabsf(a.y-bus->y-seatY)>.35f||fabsf(sinf(a.angle-bus->angle))>.002f||
+         hypotf(a.x-c.p.x,a.z-c.p.z)<.69f)fail(@"Passenger off seat");
+      riders++;continue;
+     }
      if(overlap++<4)printf("   conflict actor %d near %.3f,%.3f with bus at %.3f,%.3f, %.2fs\n",a.key,a.x,a.z,bus->x,bus->z,time-began);
     }
    }
+   if(riders<4||riders>8)fail(@"Riders left the shuttle");
    if(!c.third){
     float dx=c.lens().x-bus->x,dz=c.lens().z-bus->z;
     float u=cosf(bus->angle),v=sinf(bus->angle);

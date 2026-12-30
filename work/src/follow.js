@@ -1,3 +1,4 @@
+import {seatedPassenger} from './shuttleSeats.js'
 import {guidedPoint} from './guidePassing.js'
 // The walker is the sole gameplay position. The camera orbits its own
 // target, retracts before clipping a barrier and eases back into free air.
@@ -458,7 +459,7 @@ export class Follow{
   const lens=this.camera,rx=lens.x-p.x,rz=lens.z-p.z,r2=rx*rx+rz*rz
   const data=scene.stream
   if(!rest?.table&&r2>.186)for(let i=0;i<16*scene.count;i+=16){
-   if(data[i+7]!==5||i===scene.attendant*16)continue
+   if(data[i+7]!==5||i===scene.attendant*16||data[i+8]===seatedPassenger)continue
    const x=data[i+1]-p.x,z=data[i+3]-p.z
    if(x*x+z*z>r2+5)continue
    const u=clamp((x*rx+z*rz)/r2,.025,1)

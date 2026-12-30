@@ -5,6 +5,7 @@ import {abs,clamp,cos,max,min,mix,sin} from './palette.js'
 import {coachPose,palmLine,platformSouth,campusOval} from './marguerite.js'
 import {palmPoint} from './palmLine.js'
 import {delta} from './walk.js'
+import {windowSeat} from './shuttleSeats.js'
 import {connected} from './campusBoundary.js'
 
 const stops=[
@@ -75,9 +76,9 @@ export function rideFrame(w,dt,photo){
  const yaw=delta(r.a-r.center),extra=bus.tilt+pitch
  r.a=delta(a+yaw);r.center=a
  // Second pair of the low floor window seats, ahead of the middle door.
- const t=.464,l=.914
+ const {t,l,base}=windowSeat
  r.x=x+t*U-l*V;r.z=z+t*V+l*U
- r.base=y+.347+extra*t+bank*l
+ r.base=y+base+extra*t+bank*l
  w.height=y
  const p=w.p
  Object.assign(p,{x:r.x,z:r.z,y:r.base+1.248,a:r.a,b:r.b,cut:null,campusGround:null})

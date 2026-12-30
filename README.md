@@ -1,6 +1,6 @@
 # Palo Alto in Autumn
 
-Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. Head north to the redwood at El Palo Alto Park, cross the footbridge or follow the creek bed. The native game runs offline in third person on Apple silicon.
+Walk or ride from the Stanford Theatre on University Avenue to Palo Alto High School. Turn down Emerson, stop on Lincoln Avenue, and explore Town & Country Village on the way. Head north to the redwood at El Palo Alto Park, cross the footbridge or follow the creek bed. From Caltrain, follow Palm Drive to the Main Quad, ride the Marguerite to the Oval or turn toward Stanford Shopping Center. The native game runs offline in third person on Apple silicon.
 
 [Watch the trailer and explore screenshots](https://moppywhip.github.io/palo-alto-in-autumn/) · [Look around in 360°](https://moppywhip.github.io/palo-alto-in-autumn/look/) · [Download the latest Mac build](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip) · [Release notes and ZIP checksum](https://github.com/moppywhip/palo-alto-in-autumn/releases/latest)
 
@@ -17,6 +17,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
+| Ride Marguerite Line P | Q at the stop to board, E for the outside view, Q while moving to skip to the next stop |
 | Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Sit down at Local Union 271 or Wildseed | Q at a table, Q or movement to stand |
 | Order from the menu | 1, 2 or click a dish. Return opens the menu again |
@@ -114,6 +115,24 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Q | Local Union 271, 271 University Avenue |
 | Z | Wildseed, Town & Country Village |
 | X | Zola + BarZola, 585 Bryant Street |
+| Shift 1 | Main Quad, facing Memorial Church |
+| Shift 2 | The Oval |
+| Shift 3 | Palm Drive, Stanford Arboretum |
+| Shift 4 | Hoover Tower |
+| Shift 5 | Memorial Court |
+| Shift 6 | Stanford Stadium |
+| Shift 7 | Cantor Arts Center |
+| Shift 8 | Stanford Bookstore, White Plaza |
+| Shift 9 | Bing Concert Hall |
+| Shift 0 | Stanford Shopping Center, Garden Walk |
+| Shift P | Marguerite Line P at University Circle, Caltrain |
+| Shift O | Marguerite Line P at the Oval |
+
+### From town to Stanford
+
+Starting at the theater, press **M**, **Shift 1**, then **Return** to follow the route under the tracks and up Palm Drive. Press **B** to pedal along the same route. The walk is just over two kilometres. At White Plaza you can stop by the fountain and take a seat in the café upstairs at Stanford Bookstore.
+
+For a ride, press **M**, **Shift P**, then **Space**. At the Stanford sign, **Q** boards the next shuttle, advancing the wait if necessary. Drag to look around and press **E** to switch between the window seat and a view above the coach. While the doors are open, **Q** gets you off at that stop. Once the bus is moving, **Q** takes you to the next stop. Use **M**, **Shift O**, **Space** for the return trip from the Oval.
 
 ### From town to Stanford in Preview 53
 

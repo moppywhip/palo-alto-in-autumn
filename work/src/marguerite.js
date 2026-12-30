@@ -303,6 +303,7 @@ export function driveShuttles(vehicles,signal,dt,time,x,z,vx,vz){
 }
 export function drawShuttles(life,px,pz,below){
  for(const bus of life.shuttles){
+  bus.cabin=null
   if(bus.hold>0)continue
   const {x,y,z,a,U,V,steer,bank,pitch}=bus.passenger||coachPose(bus)
   const dx=px-x,dz=pz-z
@@ -310,6 +311,8 @@ export function drawShuttles(life,px,pz,below){
   const pad=bus.overlap?.442:.188
   bus.overlap=!bus.passenger&&!below&&abs(dx*U+dz*V)<5.852+pad&&abs(dz*U-dx*V)<1.41+pad
   if(bus.overlap)continue
+  const d=hypot(dx,dz)
+  if(d<35)bus.cabin={x,y,z,U,V,a,pitch:pitch+bus.tilt,bank,fade:1-smooth(24,35,d)}
   if(!bus.passenger&&abs(dx)<12&&abs(dz)<12)life.nearby.push({x,z,y,U,V,L:6.178,W:1.675,lower:false})
   const back=bus.run===ovalRun&&(bus.s>=campusOval||bus.s<platformSouth)
   life.push(back?returnSign:shuttleKeys[bus.route],x,y,z,a,0xffffff,1,2,pitch,bus.braking?1+bus.door:0,
