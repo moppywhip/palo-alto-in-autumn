@@ -7,10 +7,10 @@ The 2020 USGS cloud locates the artwork, marker and tree wells on the court.
 from math import cos, sin, tau
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 import museum_mosaics
-from pieces import Pieces, print_word, strip
+from pieces import Pieces, typeset, strip
 
 angle=-.408504
 c,s=cos(angle),sin(angle)
@@ -200,25 +200,6 @@ def letters(p):
     for section in ([0,1,2,8],[2,3,4,5],[8,5,6,7],[8,2,5,5]):
         p.face(front[section],ink,metal)
         p.face(back[section][::-1] if section[2]!=section[3] else back[[2,8,5,5]],ink,metal)
-
-
-def typeset(im,words,rect,ink=(245,240,222),face='Georgia',spacing=0):
-    # Leave room for thin serifs when scaling a full line of capitals.
-    try:
-        font=ImageFont.truetype('/System/Library/Fonts/Supplemental/'+face+'.ttf',180)
-    except OSError:
-        return print_word(im,words,rect,ink)
-    pos=[]
-    i=0
-    for ch in words:
-        pos.append((ch,i))
-        i+=font.getlength(ch)+spacing
-    mask=Image.new('L',(int(i)+50,304))
-    draw=ImageDraw.Draw(mask)
-    for ch,x in pos:
-        draw.text((x+19,0),ch,fill=255,font=font)
-    x,y,w,h=rect
-    im.paste(ink,(x,y,x+w,y+h),mask.crop(mask.getbbox()).resize((w,h),Image.Resampling.LANCZOS))
 
 
 def monument(p):

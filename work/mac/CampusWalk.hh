@@ -44,7 +44,9 @@ struct CampusWalk {
   trunks.push_back({pos,h,radius,0,crown,family});
   cover(pos.xz-radius,pos.xz+radius,[&](int k){cells[k].trees.push_back(ix);});
  }
- static bool ornament(int detail){return detail==-17||detail==-18||detail==-20;}
+ static bool ornament(int detail){
+  return detail==-17||detail==-18||detail==-20||detail==-31||detail==-33||detail==-34||detail==-38||detail==-39;
+ }
  void addFloor(const Vertex* v,const uint32_t* index,uint32_t count){
   auto tile=uint32_t(paths.size());
   paths.push_back({v,index});
@@ -138,7 +140,9 @@ struct CampusWalk {
      const auto& m=surfaces[(v.mat+64)*256+v.ao];
      // Fine carving above the portal is backed by the solid arch.
      if(ornament(m.detail))continue;
-     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3||m.detail==-7||m.detail==-22||m.detail==-23,m.detail==-7});
+     bool tier=m.detail==-7||m.detail==-29;
+     bool landing=tier||m.detail==-3||m.detail==-22||m.detail==-23||m.detail==-27||m.detail==-37;
+     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,landing,tier});
     }
    }
   });

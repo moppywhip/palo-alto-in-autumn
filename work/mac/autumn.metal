@@ -90,7 +90,7 @@ inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
 inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
 inline bool window(int m){return m==23||m==41;}
-inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173||m==178||m==179;}
+inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173||m==178||m==179||m==182;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
 
 // Three rows per bone. The same pose is used in both passes, so that
@@ -2160,6 +2160,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb+=galleryLight(p,n,f.mood.z)*base*ao;
  if(p.y>5.981f&&p.y<68.165f&&p.x< -1680.f&&p.x> -1724.f&&p.z>850.f&&p.z<902.f)
   rgb+=towerLight(p,n,eye,base,f.mood.z)*ao;
+ if(nearBing(p))
+  rgb=bingLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
  if(m==145)rgb=base*roofRadiance(f);
  if(m==149){
   float v=f.eyeTime.w*6.43f+10.f*sin(p.x*35.f+p.z*29.f);
@@ -2345,6 +2347,8 @@ float3 glazing(int m,float3 p,float3 n,float3 eye,float3 rgb,float3 pigment,floa
  if(m==19)return mix(base,reflection,.69f+fresnel*.25f)+sun*1.1f;
  // Clear glaze above a diffuse ceramic body. Preserve the dark inner
  // return under a lip and pick up the showroom lights at grazing angles.
+ // Buffed black casework catches the stage and the front rows.
+ if(m==182)return mix(rgb,reflection,.062f+.65f*fresnel);
  if(m==128)return mix(rgb,reflection,.052f+.507f*fresnel)+sun*.434f;
  if(m==92)return mix(rgb,reflection,saturate(.073f+.196f*fresnel))*ao;
  if(m==166||m==167)return mix(rgb,reflection,.013f+.040f*fresnel)+sun*.063f;

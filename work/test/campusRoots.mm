@@ -64,7 +64,73 @@ struct Visits {
   for(float z:{-13.456f,11.21f})
    both({{635.f,z},{663.f,z}},origin,yaw,1.21f,1.94f,.072f);
  }
+ void bing(){
+  // The door line and the acoustic chamber have different bearings.
+  // Test the separate leaves, then the actual floor mesh in both
+  // directions. A hairline cap across the lift once blocked the stage.
+  // There used to be a drop onto turf between the upper step and the
+  // ticket windows. Check the whole approach, the automatic side door
+  // and the service corridor underneath the north overhang.
+  const float2 plaza={-1281.7f,640.75f};
+  const float entry=1.161635f;
+  both({{-42.295f,-6.688f},{-42.4f,-14.902f},{-41.768f,-16.216f},{-40.692f,-18.949f},
+        {-38.742f,-20.334f},{-37.298f,-20.795f}},
+       plaza,entry,1.811f,1.905f,.053f);
+  both({{-39.05f,-22.832f},{-38.198f,-20.05f},{-37.782f,-18.903f},{-37.559f,-18.133f},
+        {-37.183f,-17.129f},{-35.26f,-15.527f},{-31.24f,-15.866f},{-30.72f,-20.311f}},
+       plaza,entry,1.811f,1.905f,.053f);
+  both({{-31.928f,-19.2f},{-29.316f,-18.573f},{-24.211f,-19.688f},{-18.398f,-20.219f},
+        {-16.55f,-22.57f},{-3.14f,-22.664f},{15.03f,-22.449f},{24.121f,-21.773f},
+        {28.79f,-19.51f},{29.511f,-16.137f},{29.714f,-12.301f},{31.527f,-9.429f},
+        {32.241f,-5.131f},{33.648f,3.528f},{34.207f,8.991f}},
+       plaza,entry,1.88f,1.905f,.031f);
+  both({{-60.f,2.08f},{-44.595f,2.08f},{-36.68f,2.08f},{-34.82f,3.371f},
+        {-32.584f,5.78f},{-28.76f,6.911f},{-24.923f,5.391f}},
+       plaza,entry,1.421f,1.905f,.135f);
+  both({{-43.882f,1.81f},{-43.595f,9.191f},{-43.373f,13.992f},{-41.621f,15.435f},
+        {-41.889f,19.892f},{-43.651f,21.83f},{-43.132f,28.33f},{-39.483f,32.812f},
+        {-34.317f,33.953f},{-28.171f,34.272f}},
+       plaza,entry,1.811f,1.905f,.053f);
+  both({{-33.131f,11.703f},{-33.45f,23.693f},{-32.322f,27.614f},{-22.983f,27.818f},
+        {-18.821f,26.963f},{-5.83f,25.835f},{7.46f,24.732f}},
+       plaza,entry,1.88f,1.905f,.031f);
+  for(int i=-3;i<=3;i++){
+   float z=2.0746f+i*1.78785f;
+   both({{-44.f,z},{-37.42f,z}},plaza,entry,1.81f,1.90f);
+  }
+  const float2 center={-1281.64338f,640.88152f};
+  const float yaw=.951573f;
+  both({{-37.17f,-5.804f},{-36.01f,-5.39f},{-35.87f,-.1f},{-36.05f,5.79f}},center,yaw,1.88f,1.91f);
+  both({{-37.17f,-5.804f},{-36.05f,-5.79f}},center,yaw,1.88f,1.91f);
+  for(float s:{-1.f,1.f}){
+   both({{-36.05f,s*5.79f},{-33.89f,s*10.773f},{-29.25f,s*14.305f},{-23.64f,s*17.121f},
+         {-19.845f,s*18.184f},{-16.85f,s*18.914f},{-15.5f,s*15.49f},{-15.774f,s*11.891f},{-15.616f,s*9.019f},{-14.88f,s*9.114f}},
+         center,yaw,1.88f,2.01f);
+   both({{-15.04f,s*9.121f},{-13.76f,s*9.121f},{-10.22f,s*9.064f},{-6.41f,s*9.498f},
+         {-3.93f,s*10.77f},{-2.83f,s*11.24f},{-.537f,s*11.182f},{.631f,s*10.718f},
+         {.567f,s*8.29f},{.52f,s*4.707f},{.24f,0.f}},center,yaw,-2.25f,1.91f,.17f);
+   both({{-15.59f,s*7.21f},{-19.749f,s*6.582f}},center,yaw,1.88f,4.08f,.18f);
+   both({{-.748f,s*5.115f},{-7.53f,s*5.115f}},center,yaw,-2.25f,-1.39f,.18f);
+   both({{21.59f,s*16.697f},{20.3f,s*15.12f},{19.982f,s*13.75f},{18.969f,s*12.54f},
+         {17.008f,s*11.f}},center,yaw,1.88f,1.91f);
+   // Climb into each side terrace, then follow the cross-aisle
+   // to the stairs at the far end, behind the orchestra.
+   both({{-14.526f,s*14.64f},{-12.333f,s*15.36f},{-11.f,s*16.063f},{-7.91f,s*16.59f},
+         {-5.173f,s*17.447f},{-4.493f,s*17.519f},{.481f,s*16.815f},
+         {5.89f,s*16.287f},{12.811f,s*15.04f},{16.753f,s*13.318f}},center,yaw,1.88f,4.4f);
+   both({{-2.26f,s*12.933f},{-3.26f,s*14.493f},{-3.864f,s*16.107f}},center,yaw,1.88f,4.4f);
+   both({{2.427f,s*10.77f},{2.818f,s*15.002f}},center,yaw,1.88f,4.4f);
+   both({{10.5f,s*9.849f},{10.759f,s*10.423f},{11.406f,s*12.064f},{12.01f,s*13.716f}},
+         center,yaw,1.88f,4.4f);
+   both({{-.15f,s*4.71f},{2.f,s*1.89f},{3.6f,s*2.67f},{5.699f,s*2.236f},
+         {9.039f,s*1.764f},{12.634f,s*.731f}},center,yaw,-2.13f,-1.38f,.19f);
+  }
+  both({{2.868f,-2.5f},{1.773f,-2.4f},{1.647f,.941f},{2.087f,1.83f},{3.677f,2.193f},
+        {4.251f,1.288f},{4.349f,-1.464f},{3.653f,-2.261f},{2.868f,-2.5f}},
+        center,yaw,-2.13f,-2.11f);
+ }
  void run(){
+  bing();
   palmCrossings();
   const float2 garden={-2146.345,442.22};
   float a=-.406213;

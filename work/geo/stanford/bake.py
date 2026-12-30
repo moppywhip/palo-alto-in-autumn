@@ -33,6 +33,15 @@ import hoover_portal
 import hoover_lobby
 import hoover_exhibits
 import belfry
+import bing
+import bing_lobby
+import bing_bowl
+import bing_garden
+import bing_shell
+import bing_piano
+import bing_foyer
+import bing_prints
+import bing_cafe
 import rodin
 import cantor_wing
 import frost
@@ -78,6 +87,8 @@ def finish(name, material, category):
         return 22
     if 'glass' in name or 'glazing' in name or 'pane_blue' in name:
         return 16
+    if name=='piano lacquer':
+        return 182
     if 'grass' in name or 'lawn' in name or 'turf' in name:
         return 4
     if any(a in name for a in ('leaf','foliage','flower','palm_frond')):
@@ -186,6 +197,8 @@ class Library:
             inlay=-25
         if name=='tactile tile':
             inlay=-24
+        if name in bing.finishes:
+            inlay=bing.finishes[name]
         if name=='hoover carpet':
             inlay=-23
         if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving'):
@@ -267,6 +280,12 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name==bing.hall:
+                ix=bing.retain(material.get('name'),coords,ix)
+                if not len(ix):
+                    continue
+                if material.get('name')=='bing_lobby_reflected_glass':
+                    material={'name':'clear glazing'}
             if name==hoover.hall:
                 ix=hoover.entry(material.get('name',''),coords,ix)
                 if not len(ix):
@@ -382,6 +401,8 @@ class District:
             if 'COLOR_0' in a:
                 base = np.multiply(base,a['COLOR_0'][:,:3])
             v['c'][:,:3] = gamma(base)
+            if name==bing.hall and material.get('name')=='clear glazing':
+                v['c'][:,:3]=(54,255,0)
             v['c'][:,3] = codes%256
             normal = np.einsum('ij,jk->ik',a['NORMAL'],rotation)
             if fieldstone:
@@ -417,6 +438,8 @@ class District:
             assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
             if category=='ground':
                 v,ix=boundary.cut(v,ix,material.get('name',''))
+                if 'terrain' in name or ni in (226,228):
+                    v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
                     v,ix=south.exposed(v,ix,material['name'])
                 if 'terrain' in name or (ni==3 and material.get('name')=='ground_a76e1f4d'):
@@ -471,6 +494,19 @@ class District:
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
+        if name==bing.hall:
+            self.overlay(None,bing_lobby.floors(),'ground','Bing foyer')
+            self.overlay(None,bing_lobby.foyer(),'buildings','Bing curtain wall')
+            self.overlay(None,bing_garden.gardens(),'buildings','Bing light wells')
+            room=bing_bowl.Room()
+            prints=bing_prints.prints(room.house.rows)
+            self.overlay(None,bing_cafe.setting(prints),'buildings','Bing reception')
+            self.overlay(None,bing_foyer.foyer(prints),'buildings','Bing gallery')
+            self.overlay(None,bing_foyer.service(prints),'buildings','Bing box office')
+            bing_shell.acoustics(room.fittings)
+            self.overlay(None,room.ground.finish(),'ground','Bing terraces')
+            self.overlay(None,room.hall(),'buildings','Bing auditorium')
+            self.overlay(None,bing_piano.concert_grand(),'buildings','Bing concert grand')
         if name==hoover.hall:
             self.overlay(None,hoover.approach(),'ground','Hoover entrance walk')
             self.overlay(None,hoover_portal.front(),'buildings','Hoover entrance')

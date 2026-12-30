@@ -81,6 +81,7 @@ def javascript(steps):
 
 def campus(steps, js):
     inputs = [*CAMPUS.glob('*.py'), *CAMPUS.glob('*.cjs'), CAMPUS / 'rodin-seats.json',
+              CAMPUS / 'bing-tables.json',
               CAMPUS / 'requirements.txt', Path('src/campusBoundary.js'),
               *(ASSETS / 'stanford').rglob('*.jpg'), *(ASSETS / 'stanford').glob('*.glb')]
     model = READY / 'campus.bin'

@@ -27,6 +27,16 @@ export function diningSeat(g,f,site,side,top=.465,foot=0){
 }
 const cell=(x,z)=>Math.floor(x/4)*10000+Math.floor(z/4)
 const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)
+// At a crowded round table the neighbouring backrest blocks the direct
+// approach from the side. Step in diagonally from the space behind it.
+// Use this same clear spot for both the spatial index and the live test.
+export function seatApproach(s,side=s.side){
+ if(s.corner){
+  const x=-.66,z=Math.sqrt(1-x*x)*side
+  return [x*s.u-z*s.v,x*s.v+z*s.u,.801]
+ }
+ return s.aisle?[-s.v*side,s.u*side,.631]:[s.u,s.v,.781]
+}
 export function openSeats(world){
  const {static:fixed,patrons}=world.life.crowd
  const guests=fixed.concat(patrons)
@@ -56,9 +66,9 @@ export function openSeats(world){
   let X,Z
   const reachable=side=>{
    if(!room(side))return false
-   const d=s.aisle?.631:.781
-   X=x+(s.aisle?-v*side:u)*d
-   Z=z+(s.aisle?u*side:v)*d
+   const [a,b,d]=seatApproach(s,side)
+   X=x+a*d
+   Z=z+b*d
    return !close(g,X,Z)&&level(X,Z,.183)&&
     !(s.aisle&&crowded(X,Z,.551))
   }
@@ -85,13 +95,12 @@ export function nearBench(world,p){
  for(const s of choices){
   const dx=p.x-s.x,dz=p.z-s.z
   if(abs(dx)>1.58||abs(dz)>1.58)continue
-  const u=s.aisle?-s.v*s.side:s.u,v=s.aisle?s.u*s.side:s.v
+  const [u,v,reach]=seatApproach(s)
   const dist=dx*u+dz*v,off=dz*u-dx*v
   if(dist<.41||dist>1.421||abs(off)>(s.aisle||s.survey?.527:.758))continue
   const cost=dist*dist+off*off*1.841
   if(cost>=best||abs(g.floor(p)-s.base)>.189)continue
   // Don't offer Q across a planter, handrail or a platform divider.
-  const reach=s.aisle?.631:.781
   const x=s.x+u*reach,z=s.z+v*reach,n=Math.ceil(hypot(x-p.x,z-p.z)/.116)
   let blocked=false
   for(let i=1;i<n;i++){

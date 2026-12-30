@@ -65,6 +65,8 @@ inline float2 memorialInlay(float2 uv){
  return float2(clamp(u,92.f,885.f)/960.f,clamp(max(roof,v),132.f,881.f)/884.5f);
 }
 
+#include "Bing.metal"
+
 fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  device const SchoolFinish* finishes [[buffer(5)]],
  texture2d_array<half> maps [[texture(0)]],texture2d_array<half> scans [[texture(3)]],
@@ -129,6 +131,8 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=1.f+close*(.21f*pebble-.143f*joint);
    rough+=close*.29f*pebble;
   }
+ }else if(look.record.w<=-27&&look.record.w>=-42){
+  bingFinish(p,look.record.w,base,n,rough,m);
  }else if(look.record.w==-21||look.record.w==-22){
   // Veins continue around the turned columns. On the lobby floor turn
   // each slab a quarter turn and cut the joints in the portal frame.
@@ -243,7 +247,7 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float scale=sign(dot(a,s))*rsqrt(max(1.e-17f,max(dot(tangent,tangent),dot(binormal,binormal))));
   n=normalize(n*max(.18f,mapped.z)+(tangent*mapped.x-binormal*mapped.y)*scale*look.detail.y);
  }
- if(look.detail.w>0.f&&(m==2||m==3||m==4||m==44)){
+ if(look.detail.w>0.f&&look.record.w>-27&&(m==2||m==3||m==4||m==44)){
   float3 mottling=float3(maps.sample(tile,p.xz*.021f,36).rgb);
   base*=.735f+mottling*.367f;
   if(look.record.w==-6){

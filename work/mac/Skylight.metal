@@ -65,6 +65,43 @@ inline float lampWeight(device const uint* lamp,float3 p,float3 n){
  float cosine=saturate(dot(n,v)*rsqrt(max(.0001f,r2)));
  return y*(.17f+.96f*cosine)*a*a/(1.f+.924f*r2);
 }
+inline float lampObstruction(float3 from,float3 dir,float end,constant Frame& f,
+ instance_acceleration_structure bvh,primitive_acceleration_structure live){
+ ray lightRay(from,dir,.009f,end);
+ intersector<triangle_data,instancing> shadow;
+ shadow.assume_geometry_type(geometry_type::triangle);
+ shadow.accept_any_intersection(true);
+ auto hit=shadow.intersect(lightRay,bvh);
+ if(hit.type!=intersection_type::none)return 1.f;
+ if(f.field.z>1.5f){
+  intersector<triangle_data> mobile;
+  mobile.assume_geometry_type(geometry_type::triangle);
+  mobile.accept_any_intersection(true);
+  auto other=mobile.intersect(lightRay,live);
+  if(other.type!=intersection_type::none)return 1.f;
+ }
+ return 0.f;
+}
+
+// The two central lighting bridges throw long, soft-edged shadows down
+// the risers. Trace the brightest pool against the same static and live
+// geometry as the street lamps, with their existing temporal history.
+inline float stageObstruction(float3 p,float3 n,float2 seed,constant Frame& f,
+ instance_acceleration_structure bvh,primitive_acceleration_structure live){
+ float2 q=bingXZ(p);
+ if(length(q/float2(30.56f,20.399f))>.943f||p.y>10.348f||p.y< -2.497f)return 0.f;
+ float phi=6.2831853f*seed.x;
+ float2 aperture=float2(.602f*cos(phi),.834f*sin(phi))*sqrt(seed.y);
+ float2 to=float2(.39f,-1.686f)+aperture-q;
+ float2 offset=to.x*bingU+to.y*bingV;
+ float3 target=float3(offset.x,12.21f-p.y,offset.y);
+ float3 from=p+.009f*n;
+ float3 d=target-.009f*n;
+ if(dot(n,d)<.183f)return 0.f;
+ float len=length(d);
+ return lampObstruction(from,d/len,len-.089f,f,bvh,live);
+}
+
 inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
   constant Frame& f,instance_acceleration_structure bvh,primitive_acceleration_structure live){
  float edge=0.f;
@@ -98,20 +135,7 @@ inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
  // Leave the glowing shade and mounting hardware out of the query.
  float end=len-clamp(radius*.75f,.117f,.25f);
  if(end<=.031f)return 0.f;
- ray lightRay(from,d/len,.009f,end);
- intersector<triangle_data,instancing> shadow;
- shadow.assume_geometry_type(geometry_type::triangle);
- shadow.accept_any_intersection(true);
- auto hit=shadow.intersect(lightRay,bvh);
- if(hit.type!=intersection_type::none)return edge;
- if(f.field.z>1.5f){
-  intersector<triangle_data> mobile;
-  mobile.assume_geometry_type(geometry_type::triangle);
-  mobile.accept_any_intersection(true);
-  auto other=mobile.intersect(lightRay,live);
-  if(other.type!=intersection_type::none)return edge;
- }
- return 0.f;
+ return edge*lampObstruction(from,d/len,end,f,bvh,live);
 }
 
 kernel void sampleLight(constant Frame& f [[buffer(0)]],
@@ -184,7 +208,8 @@ kernel void sampleLight(constant Frame& f [[buffer(0)]],
  float block=0.f;
  if(z<28.f){
   float3 rng=float3(fract(hash(float2(k)+17.97f)+f.field.x*.438447187f),seed);
-  float trial=occludedLamp(p,n,rng,fixtures,f,bvh,live);
+  float trial=nearBing(p)?stageObstruction(p,n,seed,f,bvh,live):
+                         occludedLamp(p,n,rng,fixtures,f,bvh,live);
   float h=min(total,9.f);
   block=(trial+prevBlock*h)/(1.f+h);
  }

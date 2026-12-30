@@ -11,6 +11,7 @@ SUITES = {
     'formats': ('surveyData',),
     'campus': ('surveyData', 'campusRoots', 'campusField'),
     'tower': ('hooverTower',),
+    'recital': ('bingHall',),
     'glass': ('reflectionRide',),
     'trees': ('canopyTravel',),
     'skyline': ('skyline',),
@@ -54,8 +55,8 @@ def main():
     args = parser.parse_args()
     if args.list or not (args.route or args.suites):
         print('Tool checks       formats')
-        print('Offline survey    campus tower')
-        print('Metal             ', *list(SUITES)[3:])
+        print('Offline survey    campus tower recital')
+        print('Metal             ', *list(SUITES)[4:])
         print('Travel scripts    ', *routes)
         return
     unknown = [name for name in args.suites if name not in SUITES]

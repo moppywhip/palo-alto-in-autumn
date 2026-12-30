@@ -9,10 +9,9 @@ import subprocess
 
 import numpy as np
 import shapely as sh
-from shapely.ops import triangulate
 
 from source import work
-from streetscape import palo
+from streetscape import faces as pieces, palo
 
 outline = np.array(json.loads(subprocess.check_output(
     ['node','--input-type=module','-e',
@@ -186,25 +185,34 @@ def palm_approach(v,name):
     y[cand]=y[cand]*(1.-k)+height*k
 
 
-def pieces(geometry):
-    if geometry.is_empty:
-        return
-    if geometry.geom_type=='Polygon':
-        if geometry.area<1e-10:
-            return
-        pts=np.asarray(geometry.exterior.coords)[:-1]
-        if len(pts)==3:
-            yield pts
-        elif geometry.area>=geometry.convex_hull.area-1e-10:
-            for j in range(2,len(pts)):
-                yield pts[[0,j-1,j]]
-        else:
-            for tri in triangulate(geometry):
-                if geometry.covers(tri.representative_point()):
-                    yield np.asarray(tri.exterior.coords)[:3]
-    elif hasattr(geometry,'geoms'):
-        for member in geometry.geoms:
-            yield from pieces(member)
+def clip_faces(v,indices_to_clip,region):
+    """Intersect survey triangles with a horizontal footprint.
+
+    Carry normals, material indices and texture coordinates through each
+    cut in the original triangle's barycentric frame. Return only the new
+    triangles so terrain and plaza callers can share this operation.
+    """
+    edge=[]
+    for indices in indices_to_clip:
+        t=v[indices]
+        p=t['p'][:,[0,2]].astype('f8')
+        basis=p[1:]-p[0]
+        if abs(np.linalg.det(basis))<1.e-8:
+            if sh.contains_xy(region,*p.mean(axis=0)):
+                edge.append(t)
+            continue
+        bary=np.linalg.inv(basis)
+        for q in pieces(region.intersection(sh.Polygon(p))):
+            uv=(q-p[0])@bary
+            if np.linalg.det(uv[1:]-uv[0])<0:
+                uv=uv[::-1]
+            weights=np.column_stack((1.-uv.sum(1),uv))
+            r=np.empty_like(t)
+            for field in ('p','uv','n','c'):
+                m=weights@t[field]
+                r[field]=np.rint(m) if field in ('n','c') else m
+            edge.append(r)
+    return np.concatenate(edge) if edge else v[:0]
 
 
 def cut(v,ix,name):
@@ -232,29 +240,9 @@ def cut(v,ix,name):
         keep[mixed]=False
     if not mixed.any():
         return v,ix[keep]
-    edge=[]
-    for indices in ix[mixed]:
-        t=v[indices]
-        p=t['p'][:,[0,2]].astype('f8')
-        basis=p[1:]-p[0]
-        if abs(np.linalg.det(basis))<1.e-8:
-            if sh.contains_xy(survey,*p.mean(axis=0)):
-                edge.append(t)
-            continue
-        bary=np.linalg.inv(basis)
-        for q in pieces(survey.intersection(sh.Polygon(p))):
-            uv=(q-p[0])@bary
-            if np.linalg.det(uv[1:]-uv[0])<0:
-                uv=uv[::-1]
-            weights=np.column_stack((1.-uv.sum(1),uv))
-            r=np.empty_like(t)
-            for field in ('p','uv','n','c'):
-                m=weights@t[field]
-                r[field]=np.rint(m) if field in ('n','c') else m
-            edge.append(r)
-    if not edge:
+    extra=clip_faces(v,ix[mixed],survey)
+    if not len(extra):
         return v,ix[keep]
-    extra=np.concatenate(edge)
     # Adjacent clipped edges have the same world position. Snap only a
     # narrow outside strip, avoiding an abrupt change in the street grade.
     a,b,c=extra['p'].T
