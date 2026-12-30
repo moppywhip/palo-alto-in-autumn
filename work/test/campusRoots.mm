@@ -70,6 +70,29 @@ struct Visits {
         {-3,4.12},{-11.65,4.75},{-18.6,4.81},{-18.45,-8.56},
         {-8.66,-8.44}},
        float2{-2453,925},-.552,16.4,21.9);
+  const float2 hoover={-1696.246852f,874.962832f};
+  constexpr float towerYaw=-1.98602152f;
+  // At the tower, the first riser must be climbable off centre. The
+  // camera and a fresh spawn also need the correct tread without a
+  // prior height from the preceding step.
+  for(float x:{-.98f,-.51f,.0f,.56f,1.f}){
+   both({{x,35.f},{x,-.262f}},hoover,towerYaw,3.94,6.06,.159);
+   for(float z=-.29f;z<29.444f;z+=.043f){
+    auto p=local(hoover.x,hoover.y,towerYaw,{x,z});
+    int finish=0;
+    float h=w.grade(p.x,p.y,CampusWalk::missing,&finish);
+    check(finish!=4,"Grass on the Hoover walk",p,h);
+    if(z<1.391f)check(fabsf(h-6.045f)<.012f,"Hoover landing",p,h);
+    if(z>4.068f&&z<5.53f)check(fabsf(h-5.005f)<.012f,"Hoover intermediate landing",p,h);
+   }
+  }
+  for(float d:{-1.f,1.f}){
+   both({{d*2.55f,7.99f},{d*2.55f,4.837f}},hoover,towerYaw,4.30,5.04,.159);
+   both({{d*5.83f,7.99f},{d*5.83f,1.6f}},hoover,towerYaw,4.30,5.04,.159);
+  }
+  both({{-5.83f,7.65f},{5.83f,7.65f}},hoover,towerYaw,4.33,4.37,.05);
+  both({{-10.4f,19.27f},{9.72f,19.27f}},hoover,towerYaw,4.05,4.35,.082);
+
   // The survey includes a second forecourt above part of the stone
   // stair. Approach the doors from each side and from the sculpture.
   const float2 cantor={-1443.273,273.151};

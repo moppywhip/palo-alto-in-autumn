@@ -113,6 +113,16 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=1.f+close*(.21f*pebble-.143f*joint);
    rough+=close*.29f*pebble;
   }
+ }else if(look.record.w==-16){
+  // Joints in the exposed-aggregate walk follow the edges of each
+  // panel. Only add small mineral inclusions, fading below a pixel.
+  float2 st=p.xz;
+  float pixel=max(length(dfdx(st)),length(dfdy(st)));
+  float wash=noise(st*2.72f);
+  float pits=(noise(st*49.f)-.5f)*(1.f-smoothstep(.005f,.022f,pixel));
+  float quartz=(noise(st*158.f)-.5f)*(1.f-smoothstep(.0018f,.008f,pixel));
+  base*=.947f+.088f*wash+.238f*pits+.379f*quartz;
+  rough=clamp(.838f+.132f*pits+.193f*quartz,.65f,.97f);
  }else if(look.record.w==-15){
   // Dark powder coat over expanded metal. Integrate the small openings
   // as they pass below pixel size so the table does not sparkle.

@@ -1,0 +1,127 @@
+"""Hoover Tower, from the fountain walk to the bronze entrance.
+
+Origin is the centre of the front arch of the campus map. +z points
+towards the fountain. Keep the upper tower on the survey datum. The
+USGS returns on the entrance walk and landing are 4.34 and 6.04 m
+above the town datum. The county ortho shows the exposed aggregate
+strip, light margins and apron at the foot of the stair.
+"""
+from math import cos, sin
+import numpy as np
+from pieces import Pieces
+
+hall='buildings/w232805688-hoover-tower.glb'
+angle=-1.986021522
+axis=np.array([[cos(angle),0.,sin(angle)],[0.,1.,0.],[-sin(angle),0.,cos(angle)]])
+origin=np.array([-1696.246852,0.,874.962832])
+landing=6.045
+base=4.355
+
+
+def local(p):
+    return np.einsum('...i,ji->...j',p-origin,axis)
+
+
+def entry(key,points,ix):
+    u,y,z=local(points).T
+    # Five and eight risers with a broad landing between them. Keep
+    # the treads, nosings, supporting walls and bronze rail together.
+    side=(np.abs(u)<7.22)&(z> -2.64)&(y<20.)
+    rise=np.interp(y[side],[4.745,6.825,14.88,20.],[base,landing,14.1,20.])
+    # Keep the undersides below ground and the rail 87 cm above
+    # its footings as the tread heights change.
+    points[side,1]=rise+np.minimum(y[side]-4.745,0.)
+    if key=='hoover_bronze':
+        rail=side&(z>1.)&(np.abs(np.abs(u)-1.44)<.08)
+        foot=np.interp(z[rail],[1.30,1.67,3.89,5.17,5.472,6.372],
+                       [6.825,6.665,5.705,5.545,5.545,5.065])
+        points[rail,1]=y[rail]+base-4.745-(foot-4.745)*.1875
+    return ix
+
+
+def steps(key,points):
+    u,y,z=local(points).T
+    # The trim batch also contains casings on the side windows and
+    # column bases. Only the nosings extend past the porch columns.
+    front=.73 if key=='hoover_trim' else -.73
+    return (np.abs(u)<6.59)&(z>front)&(z<6.84)&(y<=landing+.014)
+
+
+def soil(v):
+    # Two remote terrain meshes meet below the walk. Bring both down
+    # under the edge of the new pavement, including the old narrow strip.
+    x,y,z=v['p'].T
+    mask=(x>origin[0]-14)&(x<origin[0]+19)&(z>origin[2]-15)&(z<origin[2]+15)
+    if not mask.any():
+        return
+    a,h,b=local(v['p'][mask]).T
+    # The long triangles run under the full depth of the stairs.
+    # Level their inner vertices as well as the visible outside edge.
+    cap=np.interp(b,[-3.3,-1.,6.45,10.9,13.2],[4.55,4.306,4.305,4.243,4.21])
+    # Continue the grade out to the nearest edges of the small
+    # triangular surface tiles, leaving the planting at the wings.
+    falloff=np.clip(np.maximum.reduce([
+        (np.abs(a)-7.59)/2.63,(b-10.65)/2.85,(-b-2.05)/2.2]),0.,1.)
+    v['p'][mask,1]=h-np.maximum(0,h-cap)*(1.-falloff)
+
+
+def level(z):
+    return np.interp(z,[5.4,7.,8.37,12.,18.,20.6,25.,29.57],
+                     [4.37,base,4.344,4.306,4.224,4.191,4.137,4.097])
+
+
+def approach():
+    p=Pieces(origin,axis)
+    concrete=(193,186,170)
+    sand=(172,153,128)
+    joint=(112,102,88)
+    def tile(a,b,c,d,rgb,slope=True):
+        x=lambda u,z:u-.014*(z-8.27) if slope else u
+        A=(x(a,d),level(d),d)
+        B=(x(b,d),level(d),d)
+        C=(x(b,c),level(c),c)
+        D=(x(a,c),level(c),c)
+        p.face((A,B,C,D),rgb,'hoover walk')
+    # A full-width apron at the bottom of the stair. A pair of
+    # unbroken light borders continues down the centre walk.
+    for i in range(-4,4):
+        u=i*1.719
+        tile(u,u+.014,6.766,8.27,joint,False)
+        tile(u+.014,u+1.719,6.766,8.27,concrete,False)
+    def skirt(a,b,side):
+        if side<0:
+            a,b=b,a
+        A=(a[0],level(a[1]),a[1])
+        B=(b[0],level(b[1]),b[1])
+        p.face((B,A,(A[0],A[1]-.43,A[2]),(B[0],B[1]-.43,B[2])),concrete,'hoover walk')
+    for sign in [-1,1]:
+        a,b=(sign*2.043,8.27),(sign*6.876,8.27)
+        c=(sign*6.876,6.766)
+        skirt(a,b,sign)
+        skirt(b,c,sign)
+    breaks=[8.27,11.72,15.,18.061,20.617,24.12,27.36,29.535]
+    for i,(a,b) in enumerate(zip(breaks,breaks[1:])):
+        for side in (-2.043,2.043):
+            lo=(side-.014*(a-8.27),a)
+            hi=(side-.014*(b-8.27),b)
+            skirt(hi,lo,side)
+        if i==3:
+            tile(-2.043,2.043,a,b,concrete)
+            continue
+        half=2.043
+        edge=1.619
+        tile(-half,half,a,a+.016,joint)
+        tile(-half,-edge,a+.016,b,concrete)
+        tile(edge,half,a+.016,b,concrete)
+        end=b-.338 if i in (0,1,4,5) else b
+        tile(-edge,edge,a+.016,end,sand)
+        if end<b:
+            tile(-edge,edge,end,b,concrete)
+    return p.finish()
+
+
+def paths(v,ix):
+    x,_,z=local(v['p']).T
+    # Continue the cross path under the expansion joint at the centre.
+    strip=(np.abs(x+.16)<1.39)&(z>0.)&(z<29.61)
+    return ix[~strip[ix].all(axis=1)]

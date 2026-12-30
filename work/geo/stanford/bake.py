@@ -27,6 +27,7 @@ import courtyard
 import flomo
 import cantor
 import museum_way
+import hoover
 import rodin
 import cantor_wing
 import frost
@@ -156,8 +157,10 @@ class Library:
             # Foot contacts can straddle two narrow treads of a stair
             # or the bevel on a fountain landing.
             inlay=-3
-        if name=='rodin tread':
+        if name in ('rodin tread','hoover landing'):
             inlay=-3
+        if name=='hoover walk':
+            inlay=-16
         if name=='perforated table':
             inlay=-15
         if name=='rodin limestone':
@@ -237,6 +240,10 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name==hoover.hall:
+                ix=hoover.entry(material.get('name',''),coords,ix)
+                if not len(ix):
+                    continue
             fieldstone=False
             if name==frost.hall:
                 key=material.get('name')
@@ -357,6 +364,11 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name==hoover.hall and material.get('name') in ('hoover_steps','hoover_trim'):
+                treads=hoover.steps(material['name'],coords)
+                step=self.library.add(source,{**material,'name':'hoover landing'},'ground')
+                v['c'][treads,3]=step%256
+                v['n'][treads,3]=step//256-64
             if name==cantor.hall and material.get('name')=='maus_granite':
                 treads=cantor.treads(coords,ix)
                 step=self.library.add(source,{**material,'name':'cantor granite landing'},'ground')
@@ -380,6 +392,10 @@ class District:
                 v,ix=boundary.cut(v,ix,material.get('name',''))
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
                     v,ix=south.exposed(v,ix,material['name'])
+                if 'terrain' in name or (ni==3 and material.get('name')=='ground_a76e1f4d'):
+                    hoover.soil(v)
+                if ni==3 and material.get('name')=='ground_a76e1f4d':
+                    ix=hoover.paths(v,ix)
                 boundary.palm_approach(v,material.get('name',''))
                 if material.get('name')=='compacted earth':
                     # Thin the edge of the original asphalt layer so the
@@ -428,6 +444,8 @@ class District:
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
+        if name==hoover.hall:
+            self.overlay(None,hoover.approach(),'ground','Hoover entrance walk')
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
