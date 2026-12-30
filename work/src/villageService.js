@@ -84,7 +84,9 @@ function caution(){
 function backOffice(q,w,b,t,l,spa){
  const D=spa?2.512:1.883
  room(q,w,t,D,spa?0xd7bda2:0xbbb099,0x867a6d,cream,b)
- q.flat(0,b+.006,-.461,w*.754,.684,charcoal,M.FABRIC)
+ // The concrete continues 6 mm above this door's sill. Give the
+ // entrance mat its own top and a visible edge above the concrete.
+ q.box(0,b+.0095,-.461,w*.754,.009,.684,charcoal,M.FABRIC)
  q.box(0,t-.05,-.927,.574,.039,.277,light,M.GLOW)
  const a=q.sub(0,-D+.118,0,b)
  if(spa){

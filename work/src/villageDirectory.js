@@ -157,6 +157,10 @@ for(let [a,b] of [[3,4],[4,5],[5,6],[6,7],[8,3],[12,13],[13,14],[16,15],[17,18]]
  let v=units.find(q=>q.run===b&&Math.abs(q.at-q.w/2)<.01)
  let slope=Math.tan((runs[a][2]-runs[b][2])/2)
  if(!u||!v||slope<0||slope>1.1)throw Error('Unmatched corner '+a+'/'+b)
- u.right=slope;v.left=slope
+ // LuLu's kitchen has a straight side wall from the door to the
+ // back cooler. Ruti ends against that wall along the full turn.
+ if(a===3&&b===4){
+  u.right=Math.tan(runs[a][2]-runs[b][2]);v.left=0
+ }else u.right=v.left=slope
  u.shareRight=v.shareLeft=u.scene===v.scene
 }

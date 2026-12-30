@@ -175,7 +175,7 @@ export const townspeople={
 }
 export function villageReaders(c){
  for(const [name,list]of Object.entries(townspeople)){
-  const f=suiteFront(null,suiteByName.get(name))
+  const suite=suiteByName.get(name),f=suiteFront(null,suite)
   for(const [x,z,theta,act,key,scale,color,staff,lift=0,course]of list){
    const p=f.sub(x,z,theta)
    const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y,a:p.a,s:scale}
@@ -183,9 +183,13 @@ export function villageReaders(c){
     v.support={raise:0,foot:0,course}
    }else if(lift&&list===sitters){
     v.support=stoolSupport(x+middle,z+face,scale)
+   }else if(lift&&actions[act]===seated){
+    // In the showroom the rail runs along the counter. The shorter
+    // crossbars in the bakery and pizzeria belong to each stool.
+    const {reach,top}=suite.footrest||{reach:.405,top:.191}
+    v.support={raise:lift/scale,foot:top/scale,rail:reach/scale}
    }else if(lift){
-    const rail=actions[act]===seated
-    v.support={raise:lift/scale,foot:(rail?.191:lift)/scale,rail:rail?.405/scale:0}
+    v.support={raise:lift/scale,foot:lift/scale,rail:0}
    }
    if(color)v.c=color
    if(!staff)c.nav.disc(v.x,v.z,.212)

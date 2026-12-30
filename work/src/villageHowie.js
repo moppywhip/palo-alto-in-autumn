@@ -236,7 +236,8 @@ function metalSeat(q,l){
   q.pipe([s*.195,.708,-.18],[s*.199,1.207,-.239],.017,steel,M.CHROME,.016,7)
   if(l)q.pipe([s*.215,.216,.208],[s*.215,.218,-.22],.013,steel,M.METAL,.013,5)
  }
- q.box(0,.211,.201,.448,.031,.03,steel,M.METAL)
+ const {reach,top}=howie.footrest
+ q.box(0,top-.0155,reach,.448,.031,.03,steel,M.METAL)
  for(let k=0;k<6;k++)q.box(0,.813+.067*k,-.199-.007*k,.377,.032,.016,steel,M.METAL)
 }
 function drink(q,l,k){

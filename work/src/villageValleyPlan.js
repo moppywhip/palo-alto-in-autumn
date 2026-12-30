@@ -21,6 +21,7 @@ export const lulus={
  ]
 }
 export const karas={
+ footrest:{reach:.141,top:.222},
  name:'Kara’s Cupcakes',building:2,wall:8,lo:split,hi:valleyTurn.w,depth:7.209,
  corner:1,returnLength:7.209,offset:2.109,opening:1.109,recess:.089,hinge:1,
  pieces:[
@@ -33,6 +34,7 @@ export const karas={
  ]
 }
 export const howie={
+ footrest:{reach:.201,top:.2265},
  name:'Howie’s Artisan Pizza',building:2,wall:0,lo:counter50+19.206,hi:34.46,depth:14.223,
  offset:-.272,opening:1.195,recess:.069,hinge:-1,
  pieces:[

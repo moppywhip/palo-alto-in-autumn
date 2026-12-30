@@ -164,7 +164,8 @@ function seats(f,l){
    q.pipe([k*.166,.004,.183],[k*.09,.699,.014],.012,steel,M.CHROME,.011,6)
    q.pipe([k*.156,.207,.127],[k*.156,.207,-.151],.011,steel,M.METAL,.011,5)
   }
-  q.pipe([-.177,.207,.141],[.177,.207,.141],.015,steel,M.METAL,.015,7)
+  const {reach,top}=karas.footrest
+  q.pipe([-.177,top-.015,reach],[.177,top-.015,reach],.015,steel,M.METAL,.015,7)
  }
  // Samples face out, under a clear lid on the exterior half of the
  // ledge. Leave the inside edge free for the seated customer.
