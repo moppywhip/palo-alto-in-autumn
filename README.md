@@ -159,6 +159,8 @@ Press **O** and choose **Cinema** for ray-traced indirect light, soft contact sh
 
 The **Resolution** row changes the cost of shading the scene. **Smooth** reconstructs a display-sized view from smaller, slightly offset frames. **MetalFX** uses Apple’s temporal upscaler on supported displays and falls back to the game’s reconstruction. **Native** shades every display pixel. The photo camera always renders at full resolution. Turn on **Frame times** to see the presented frame rate and both rendering and display sizes.
 
+At 60 fps, a Metal display link times camera updates to the screen. Drag distance still controls how far you turn. On the bike the game builds reflections for new blocks in small batches and keeps the reflections for unchanged buildings. The 120 fps option requests a higher update rate. Actual frame rates depend on the scene, the display and the rendering settings.
+
 **Shift V** on the street optionally opens the nearest external street view in your browser. That comparison requires a network connection.
 
 ## Build from source
@@ -201,6 +203,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/galvez.walk` | Check both approaches to Stanford Stadium, including the ramps and islands at El Camino. |
 | `sh mac/testCrossing` | Cross four ways on foot and on a bike with a continuous traffic clock, checking camera speed and pedestrian clearance. |
 | `python3 test/terrainFit.py` | Check the fit between the street and the park, with the Python dependencies in `geo/stanford/requirements.txt` installed. |
+| `sh mac/compile test/presentation.mm -o build/presentation && build/presentation --self-test` | Measure display intervals during a camera pan and ride, resize the window at 120 Hz, then pause, resume at 60 Hz and turn at Frost. Use `AUTUMN_SECONDS` for seconds per scene and `AUTUMN_QUALITY` for graphics level. |
 | `sh mac/compile test/reflectionRide.mm -o build/reflectionRide && build/reflectionRide` | Trace reflections from both directions on University Avenue. Check the hit triangles against a fresh scene and interrupt a refresh by jumping to Cantor. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |

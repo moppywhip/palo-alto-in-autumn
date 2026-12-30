@@ -256,9 +256,11 @@ static NSString* appName=@"Palo Alto in Autumn";
 }
 @end
 
-@interface Autumn:NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate>{
+@interface Autumn:NSObject<NSApplicationDelegate,NSWindowDelegate,MTKViewDelegate,CAMetalDisplayLinkDelegate>{
  NSWindow* window;
  MTKView* view;
+ CAMetalDisplayLink* display;
+ int displayRate;
  Viewfinder* overlay;
  GPU dev;Texture screenTexture;
  shared_ptr<Game> game;
@@ -271,7 +273,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  double fpsStamp,lastTime,lastHud;
  NSString *testRoot,*support;
 }
-- (void)frame;
+- (void)frameWithDrawable:(id<CAMetalDrawable>)drawable;
 @end
 @implementation Autumn
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender{return YES;}
@@ -313,9 +315,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
  [NSApp terminate:self];
 }
+- (NSString*)resources{return NSBundle.mainBundle.resourcePath;}
 - (void)applicationDidFinishLaunching:(NSNotification*)n{
  @autoreleasepool{
-  NSString* folder=NSBundle.mainBundle.resourcePath;
+  NSString* folder=[self resources];
   NSArray* args=NSProcessInfo.processInfo.arguments;
   testing=[args containsObject:@"--self-test"];
   dev=MTLCreateSystemDefaultDevice();
@@ -377,7 +380,7 @@ static NSString* appName=@"Palo Alto in Autumn";
       loaded->window=self->window;
       loaded->audio.setup(folder);
       self->overlay->g=loaded.get();self->overlay.needsDisplay=YES;
-      self->view.delegate=self;self->view.preferredFramesPerSecond=loaded->cap;
+      [self setupDisplay];
       self->lastTime=self->fpsStamp=seconds();
       self->started=true;
       if(checks)[self runChecks];
@@ -395,28 +398,75 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
 }
 - (void)windowWillClose:(NSNotification*)note{
- closing=true;[loading invalidate];loading=nil;view.paused=YES;
+ closing=true;[loading invalidate];loading=nil;view.paused=YES;[display invalidate];display=nil;
  if(game){game->lockRequested=false;[overlay updateCapture];}
 }
 - (void)applicationWillTerminate:(NSNotification*)note{
  closing=true;[loading invalidate];loading=nil;view.paused=YES;view.delegate=nil;
+ [display invalidate];display=nil;
  if(game){game->lockRequested=false;[overlay updateCapture];game->save();game->audio.reset();}
+}
+// Ask Core Animation for a drawable on each requested display tick.
+// Pausing MTKView avoids racing its timer against the display link.
+- (void)updateDisplayRate{
+ displayRate=game->cap;
+ if(display){
+  float hz=float(displayRate);
+  display.preferredFrameRateRange=CAFrameRateRangeMake(hz,hz,hz);
+ }else view.preferredFramesPerSecond=displayRate;
+}
+- (void)updateDrawableSize{
+ // A paused MTKView normally refreshes this inside currentDrawable.
+ // The display link obtains the next frame straight from the layer.
+ if(!display)return;
+ CGSize s=[view convertRectToBacking:view.bounds].size;
+ if(s.width<=0||s.height<=0)return;
+ CAMetalLayer* layer=(CAMetalLayer*)view.layer;
+ if(!CGSizeEqualToSize(s,view.drawableSize))view.drawableSize=s;
+ if(!CGSizeEqualToSize(s,layer.drawableSize))layer.drawableSize=s;
+}
+- (void)windowDidResize:(NSNotification*)note{[self updateDrawableSize];}
+- (void)windowDidChangeBackingProperties:(NSNotification*)note{[self updateDrawableSize];}
+- (void)setupDisplay{
+ view.delegate=self;
+ if(testing)return;
+ display=[[CAMetalDisplayLink alloc]initWithMetalLayer:(CAMetalLayer*)view.layer];
+ if(display){
+  view.autoResizeDrawable=NO;
+  [self updateDrawableSize];
+ }
+ display.paused=YES;
+ display.delegate=self;
+ display.preferredFrameLatency=2;
+ [self updateDisplayRate];
+ [display addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
 }
 - (void)state:(bool)active{
  if(!game||testing||closing)return;
  game->active=active;game->audio.paused=!active;
  if(!active){game->releaseKeys();game->lockRequested=false;[overlay updateCapture];game->audio.reset();}
- lastTime=fpsStamp=seconds();fpsFrames=0;view.paused=!active;
+ lastTime=fpsStamp=seconds();fpsFrames=0;
+ if(display){
+  if(active)[self updateDrawableSize];
+  display.paused=!active;
+ }
+ else view.paused=!active;
 }
 - (void)windowDidBecomeKey:(NSNotification*)note{[self state:true];}
 - (void)windowDidResignKey:(NSNotification*)note{[self state:false];}
 - (void)windowWillEnterFullScreen:(NSNotification*)note{if(game){game->lockRequested=false;[overlay updateCapture];}}
 - (void)windowWillExitFullScreen:(NSNotification*)note{[self windowWillEnterFullScreen:note];}
 - (void)mtkView:(MTKView*)v drawableSizeWillChange:(CGSize)s{if(game)game->refresh=true;}
+- (void)metalDisplayLink:(CAMetalDisplayLink*)link needsUpdate:(CAMetalDisplayLinkUpdate*)update{
+ if(link==display&&!link.paused)[self drawFrame:update.drawable];
+}
 - (void)drawInMTKView:(MTKView*)v{
+ if(!display&&!testing)[self drawFrame:nil];
+}
+- (void)drawFrame:(id<CAMetalDrawable>)surface{
  @autoreleasepool{
-  if(closing||!started)return;
-  try{[self frame];}
+  if(closing||!started||!game->active)return;
+  try{[self frameWithDrawable:surface];}
   catch(const std::exception& e){[self failMessage:[NSString stringWithUTF8String:e.what()]];}
  }
 }
@@ -431,11 +481,11 @@ static NSString* appName=@"Palo Alto in Autumn";
    n!=g.prevCount?[NSString stringWithFormat:@"%@  ·  %d of %d places",item[@"title"],n,stops]:@"Photo saved  ·  J to view");
  g.prevCount=n;
 }
-- (void)frame{
+- (void)frameWithDrawable:(id<CAMetalDrawable>)surface{
  auto& g=*game;
  double now=seconds(),dt=testing?1./60.:std::clamp(now-lastTime,.0005,.067);
  lastTime=now;
- if(!testing&&view.preferredFramesPerSecond!=g.cap)view.preferredFramesPerSecond=g.cap;
+ if(!testing&&displayRate!=g.cap)[self updateDisplayRate];
  g.step(dt);
  if(g.lockRequested!=g.locked||g.resetInput)[overlay updateCapture];
  if(now-fpsStamp>.48){
@@ -450,12 +500,12 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
  if(g.menu()&&!testing&&now-g.graphicTime<.083)return;
  // Drop a render request if the queue is full. Input, walking and
- // camera prediction already advanced. Never block the event thread
- // for a GPU timeout or reserve a drawable while waiting for a slot.
+ // camera prediction already advanced. Return the drawable promptly
+ // to the display link so the event thread can handle the next input.
  // At 60 Hz the third set of instance buffers covers an occasional
  // long frame. At 120 Hz keep only one pending to reduce input delay.
  if(queued.load()>=(g.cap==60?3:2)){g.skipped++;return;}
- auto drawable=view.currentDrawable;
+ auto drawable=surface?:view.currentDrawable;
  if(!drawable){
   if(testing)throw std::runtime_error("No device drawable for the app test.");
   return;
@@ -489,9 +539,9 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(!testing)[drawable addPresentedHandler:^(id<MTLDrawable> shown){
   if(shown.presentedTime>0)self->fpsFrames++;
  }];
- // Ask the compositor to keep a 60 Hz frame through both 120 Hz
- // refreshes. Leave a small tolerance for the display clock.
- if(g.cap==60&&!testing&&!g.menu())[cmd presentDrawable:drawable afterMinimumDuration:.016];
+ // Only the fallback timer needs a minimum duration. The display
+ // link has already selected the cadence before issuing this drawable.
+ if(!surface&&g.cap==60&&!testing&&!g.menu())[cmd presentDrawable:drawable afterMinimumDuration:.016];
  else [cmd presentDrawable:drawable];
  [cmd addCompletedHandler:^(Cmd done){
   self->gpuSample=(done.GPUEndTime-done.GPUStartTime)*1000;
@@ -561,10 +611,10 @@ static NSString* appName=@"Palo Alto in Autumn";
   if(g.jumping){
    // Simulated input can arrive faster than a background block can be
    // built. Exercise the same completion path as the on-screen map.
-   c.finish();[self frame];
+   c.finish();[self frameWithDrawable:nil];
    require(!g.jumping,"Map jump still pending after compilation");
   }
-  for(int i=0;i<count;i++){@autoreleasepool{[self frame];}}
+  for(int i=0;i<count;i++){@autoreleasepool{[self frameWithDrawable:nil];}}
  };
  auto press=[&](A action,int i=0){
   if(g.controls.empty())throw std::runtime_error("No controls.");
