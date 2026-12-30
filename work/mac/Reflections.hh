@@ -1,5 +1,8 @@
 #pragma once
 #include "Support.hh"
+#include <map>
+#include <chrono>
+#include <condition_variable>
 
 static Instance asShrub(const Shrub& s){
  return Instance{{s.x,s.y,s.z,s.r},{cosf(s.a),sinf(s.a),s.h,6},vec4(rgb((uint32_t)s.color)),
@@ -83,7 +86,14 @@ struct Source {
 struct ReflectionSet {
  Buffer triangles;
  id<MTLAccelerationStructure> structure;
+ NSArray<id<MTLAccelerationStructure>>* parts;
  uint32_t solid=0,total=0;
+ // Each entry represents an opaque run of a single static mesh.
+ // Never extend the lifetime of a cell unloaded behind the camera.
+ struct Run{uint32_t first,count,part;};
+ using Key=std::weak_ptr<Mesh>;
+ std::map<Key,Run,std::owner_less<Key>> runs;
+ unsigned reused=0;
  float3 center={0,0,0};
  double buildMs=0;
 };
@@ -99,23 +109,67 @@ struct Reflections {
   queue=[d newCommandQueue];
   worker=dispatch_queue_create("garden.paloalto.light",dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL,QOS_CLASS_USER_INITIATED,0));
  }
- ~Reflections(){finish();}
- void finish(){if(worker)dispatch_sync(worker,^{});}
+ // Allow one small acceleration build per frame while travelling.
+ // A paused view cannot leave a worker stranded. Let it continue at
+ // roughly 60 Hz until the renderer returns or cancels the trip.
+ std::condition_variable wake;
+ uint64_t frames=0;
+ bool draining=false;
+ std::atomic_bool obsolete{false};
+ ~Reflections(){finish(true);}
+ void advance(){
+  if(!inFlight)return;
+  std::lock_guard lock(ready);
+  ++frames;wake.notify_one();
+ }
+ void yieldFrame(){
+  std::unique_lock lock(ready);
+  auto start=frames;
+  wake.wait_for(lock,std::chrono::milliseconds(18),[&]{return draining||frames!=start;});
+ }
+ void finish(bool cancel=false){
+  if(!worker)return;
+  {
+   std::lock_guard lock(ready);
+   draining=true;obsolete=cancel;
+   wake.notify_one();
+  }
+  dispatch_sync(worker,^{});
+  draining=false;obsolete=false;
+ }
  shared_ptr<ReflectionSet> snapshot(){
   std::lock_guard lock(ready);
   return active;
  }
+ id<MTLAccelerationStructure> issue(MTLAccelerationStructureDescriptor* desc,NSString* label){
+  auto sizes=[dev accelerationStructureSizesWithDescriptor:desc];
+  auto tree=[dev newAccelerationStructureWithSize:sizes.accelerationStructureSize];
+  tree.label=label;
+  auto temp=[dev newBufferWithLength:std::max(NSUInteger(256),sizes.buildScratchBufferSize) options:MTLResourceStorageModePrivate];
+  if(!tree||!temp)return nil;
+  auto cmd=[queue commandBuffer];cmd.label=label;
+  auto enc=[cmd accelerationStructureCommandEncoder];
+  [enc buildAccelerationStructure:tree descriptor:desc scratchBuffer:temp scratchBufferOffset:0];
+  [enc endEncoding];[cmd commit];[cmd waitUntilCompleted];
+  if(!cmd||cmd.error){NSLog(@"Ray scene error %@",cmd.error);return nil;}
+  return tree;
+ }
  // The two geometry ranges share a packed vertex stream. Keep the winding
  // for each triangle for barycentric interpolation after the ray hits.
- void build(float3 center,const vector<Source>& objects){
+ void build(float3 center,const vector<Source>& objects,bool immediate){
   auto t=seconds();
   auto rt=make_shared<ReflectionSet>();rt->center=center;
+  auto old=immediate?nullptr:snapshot();
   vector<Vertex> surface,leaf;
-  surface.reserve(750000);leaf.reserve(290000);
+  surface.reserve(old?old->solid*3u+300000:750000);
+  leaf.reserve(old?(old->total-old->solid)*3u+120000:290000);
+  vector<std::pair<uint32_t,Geom>> edges;
   vector<Vertex> transformed;
   for(auto& ob:objects){
+   if(obsolete)return;
    auto m=ob.mesh;
    if(!m||m->count<3)continue;
+   auto begin=uint32_t(surface.size()/3);
    auto p=m->verts();auto ix=m->index();
    if(ob.instance.spin.w>.5f){
     transformed.resize(m->num);
@@ -151,6 +205,15 @@ struct Reflections {
      append(a);append(b);append(c);
     }else{out.push_back(a);out.push_back(b);out.push_back(c);}
    }
+   // Large blocks have stable local primitive numbers. Isolate their
+   // ranges from the moving edge of the neighbourhood. Pack small
+   // objects, trees and vehicles together.
+   auto end=uint32_t(surface.size()/3);
+   if(end-begin>=12288&&ob.instance.spin.w<.5f){
+    if(!edges.empty()&&edges.back().first==begin)edges.pop_back();
+    edges.emplace_back(begin,m);
+    edges.emplace_back(end,nullptr);
+   }
   }
   if(surface.empty()){
    Vertex a={},b={},c={};a.y=b.y=c.y=-1800.f;b.z=1;c.x=1;
@@ -162,38 +225,91 @@ struct Reflections {
   auto ptr=(Vertex*)rt->triangles.contents;
   memcpy(ptr,surface.data(),surface.size()*sizeof(Vertex));
   if(!leaf.empty())memcpy(ptr+surface.size(),leaf.data(),leaf.size()*sizeof(Vertex));
-  auto ranges=[NSMutableArray array];
-  for(int j=0;j<2;j++){
-   if(j&&leaf.empty())continue;
-   auto range=[MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
-   range.opaque=j==0;
-   range.vertexFormat=MTLAttributeFormatFloat3;range.vertexStride=sizeof(Vertex);
-   range.vertexBuffer=rt->triangles;range.vertexBufferOffset=j?surface.size()*sizeof(Vertex):0;
-   range.triangleCount=j?rt->total-rt->solid:rt->solid;
-   [ranges addObject:range];
+  vector<Vertex>().swap(surface);
+  vector<Vertex>().swap(leaf);
+  vector<Vertex>().swap(transformed);
+  // Keep unrelated blocks out of the same GPU job. When a rider
+  // travels 15 m, only the changed runs need a new bottom-level tree.
+  auto parts=[NSMutableArray<id<MTLAccelerationStructure>> array];
+  vector<MTLAccelerationStructureUserIDInstanceDescriptor> instances;
+  constexpr uint32_t batch=65536;
+  unsigned j=0;
+  for(uint32_t i=0;i<rt->total;){
+   const uint32_t stop=i<rt->solid?rt->solid:rt->total;
+   Geom mesh;
+   if(j<edges.size()&&edges[j].first==i)mesh=edges[j++].second;
+   const auto end=j<edges.size()?std::min(stop,edges[j].first):stop;
+   unsigned reuse=0;
+   bool found=false;
+   if(mesh){
+    ReflectionSet::Run run{i,end-i,uint32_t(parts.count)};
+    rt->runs.emplace(mesh,run);
+    if(old){
+     auto match=old->runs.find(mesh);
+     if(match!=old->runs.end()&&match->second.count==run.count){
+      auto& prev=match->second;
+      // Clipping can remove triangles on one edge of the block and
+      // add different ones on the other. Check the complete run.
+      auto src=(const Vertex*)old->triangles.contents+3*prev.first;
+      found=!memcmp(src,ptr+3*i,3*run.count*sizeof(Vertex));
+      reuse=prev.part;
+     }
+    }
+   }
+   while(i<end){
+    if(obsolete)return;
+    uint32_t count=std::min(end-i,batch);
+    @autoreleasepool{
+     id<MTLAccelerationStructure> tree=nil;
+     if(found){
+      tree=old->parts[reuse++];
+      rt->reused+=count;
+     }else{
+      auto range=[MTLAccelerationStructureTriangleGeometryDescriptor descriptor];
+      range.opaque=i<rt->solid;
+      range.vertexFormat=MTLAttributeFormatFloat3;range.vertexStride=sizeof(Vertex);
+      range.vertexBuffer=rt->triangles;range.vertexBufferOffset=size_t(i)*3*sizeof(Vertex);
+      range.triangleCount=count;
+      auto desc=[MTLPrimitiveAccelerationStructureDescriptor descriptor];
+      desc.geometryDescriptors=@[range];
+      desc.usage=MTLAccelerationStructureUsagePreferFastBuild;
+      tree=issue(desc,@"Local street geometry");
+      if(!tree)return;
+     }
+     MTLAccelerationStructureUserIDInstanceDescriptor instance={};
+     for(int a=0;a<3;++a)instance.transformationMatrix[a][a]=1;
+     instance.mask=0xff;
+     instance.accelerationStructureIndex=uint32_t(parts.count);
+     // The index of the first triangle in the current vertex stream.
+     instance.userID=i;
+     instances.push_back(instance);
+     [parts addObject:tree];
+     i+=count;
+    }
+    if(!found&&!immediate&&i<rt->total)yieldFrame();
+   }
   }
-  auto desc=[MTLPrimitiveAccelerationStructureDescriptor descriptor];
-  desc.geometryDescriptors=ranges;
-  desc.usage=MTLAccelerationStructureUsagePreferFastBuild;
-  auto sizes=[dev accelerationStructureSizesWithDescriptor:desc];
-  rt->structure=[dev newAccelerationStructureWithSize:sizes.accelerationStructureSize];
-  rt->structure.label=@"Local streetscape";
-  auto temp=[dev newBufferWithLength:sizes.buildScratchBufferSize options:MTLResourceStorageModePrivate];
-  auto cmd=[queue commandBuffer];cmd.label=@"Ray tracing geometry";
-  auto enc=[cmd accelerationStructureCommandEncoder];
-  [enc buildAccelerationStructure:rt->structure descriptor:desc scratchBuffer:temp scratchBufferOffset:0];
-  [enc endEncoding];[cmd commit];[cmd waitUntilCompleted];
-  if(cmd.error){NSLog(@"Ray scene error %@",cmd.error);return;}
+  auto desc=[MTLInstanceAccelerationStructureDescriptor descriptor];
+  rt->parts=[parts copy];
+  desc.instancedAccelerationStructures=rt->parts;
+  desc.instanceDescriptorType=MTLAccelerationStructureInstanceDescriptorTypeUserID;
+  desc.instanceCount=instances.size();
+  desc.instanceDescriptorStride=sizeof(instances[0]);
+  desc.instanceDescriptorBuffer=[dev newBufferWithBytes:instances.data() length:instances.size()*sizeof(instances[0]) options:MTLResourceStorageModeShared];
+  rt->structure=issue(desc,@"Local streetscape");
+  if(!rt->structure)return;
   rt->buildMs=(seconds()-t)*1000;
-  std::lock_guard lock(ready);active=rt;
+  // Publish the packed materials and their traversal indices together.
+  std::lock_guard lock(ready);
+  if(!obsolete)active=rt;
  }
  void refresh(float3 center,vector<Source>& sources,bool force){
-  if(force)finish();
+  if(force)finish(true);
   if(inFlight)return;
   inFlight=true;last=center;
   auto src=make_shared<vector<Source>>(std::move(sources));
   dispatch_async(worker,^{@autoreleasepool{
-   this->build(center,*src);this->inFlight=false;
+   this->build(center,*src,force);this->inFlight=false;
   }});
   if(force)finish();
  }

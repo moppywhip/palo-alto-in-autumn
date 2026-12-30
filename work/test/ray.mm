@@ -16,7 +16,9 @@ int main(){
   ray.refresh(p,src,true);
   auto r=ray.snapshot();
   if(!r)return 3;
-  printf("%u total %u opaque, %.2f ms, %.2f MB structure\n",r->total,r->solid,r->buildMs,r->structure.size/1e6);
+  size_t storage=r->structure.size;
+  for(id<MTLAccelerationStructure> part in r->parts)storage+=part.size;
+  printf("%u total %u opaque, %.2f ms, %.2f MB structure\n",r->total,r->solid,r->buildMs,storage/1e6);
   return 0;
  }
 }

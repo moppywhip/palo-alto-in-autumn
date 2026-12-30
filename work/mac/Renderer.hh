@@ -181,6 +181,7 @@ struct Renderer {
  // Scene construction is off the main thread during ordinary walking. Wait
  // only after a cut to a distant map destination or a graphics-mode change.
  void prepare(bool force=false){
+  rays.advance();
   float3 p=city.p.pos();
   bool moved=length(p-loadCenter)>4.25f;
   bool cut=length(p-loadCenter)>91.f||force;
@@ -268,7 +269,7 @@ struct Renderer {
   float facing=dot(sun,dir),sx=dot(sun,r)/(std::max(.0001f,facing)*tx),sy=dot(sun,u)/(std::max(.0001f,facing)*ty);
   float weight=facing>0?curve(-.287f,.23f,1-std::max(fabsf(sx),fabsf(sy))):0.f;
   f.sunXY={.5f+sx*.5f,.5f-sy*.5f,weight,sky.glow};
-  f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,rt?float(rt->solid):0.f};
+  f.field={float(frames%1024),0,reflect&&quality>0&&rt&&rt->total>1?1.f:0.f,0.f};
   return f;
  }
  void submit(Encoder e,const Geom& m,int first=0,int amount=1,bool cast=false,int detail=CanopySteps::full){
@@ -603,6 +604,9 @@ struct Renderer {
   f.field.y=quality>2&&f.field.z>.5f&&resolveW>=1728?1.f:0.f;
   Coder e=[command computeCommandEncoder];e.label=@"Autumn light and lens";
   [e setBytes:&f length:sizeof(f) atIndex:0];
+  // Indirectly referenced acceleration structures stay resident
+  // alongside their top-level table until the GPU finishes the frame.
+  for(id<MTLAccelerationStructure> tree in rt->parts)[e useResource:tree usage:MTLResourceUsageRead];
   [e setAccelerationStructure:rt->structure atBufferIndex:1];
   [e setBuffer:rt->triangles offset:0 atIndex:2];
   auto textures=[&](std::initializer_list<Texture> tx){int j=0;for(auto t:tx)[e setTexture:t atIndex:j++];};

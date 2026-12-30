@@ -2,7 +2,7 @@
 // continue beyond the screen into the same two-range acceleration structure
 // as the window glass. No synthetic lamps or environment captures required.
 inline float3 gatherSky(float3 p,float3 normal,float2 seed,
-  constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
+  constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
   texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B){
  float3 u=normalize(abs(normal.y)<.93f?cross(float3(0,1,0),normal):cross(float3(1,0,0),normal));
  float3 w=cross(normal,u);
@@ -64,7 +64,7 @@ inline float lampWeight(device const uint* lamp,float3 p,float3 n){
  return y*(.17f+.96f*cosine)*a*a/(1.f+.924f*r2);
 }
 inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
-  constant Frame& f,primitive_acceleration_structure bvh,primitive_acceleration_structure live){
+  constant Frame& f,instance_acceleration_structure bvh,primitive_acceleration_structure live){
  float edge=0.f;
  uint2 list=localLamps(p,edge,grid);
  if(list.y==0||edge<.001f)return 0.f;
@@ -97,13 +97,16 @@ inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
  float end=len-clamp(radius*.75f,.117f,.25f);
  if(end<=.031f)return 0.f;
  ray lightRay(from,d/len,.009f,end);
- intersector<triangle_data> shadow;
+ intersector<triangle_data,instancing> shadow;
  shadow.assume_geometry_type(geometry_type::triangle);
  shadow.accept_any_intersection(true);
  auto hit=shadow.intersect(lightRay,bvh);
  if(hit.type!=intersection_type::none)return edge;
  if(f.field.z>1.5f){
-  auto other=shadow.intersect(lightRay,live);
+  intersector<triangle_data> mobile;
+  mobile.assume_geometry_type(geometry_type::triangle);
+  mobile.accept_any_intersection(true);
+  auto other=mobile.intersect(lightRay,live);
   if(other.type!=intersection_type::none)return edge;
  }
  return 0.f;
@@ -111,7 +114,7 @@ inline float occludedLamp(float3 p,float3 n,float3 seed,device const uint* grid,
 
 kernel void sampleLight(constant Frame& f [[buffer(0)]],
  primitive_acceleration_structure live [[buffer(3)]],device const uint* fixtures [[buffer(5)]],
- primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ instance_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  texture2d<half,access::read> normals [[texture(0)]],depth2d<float> depth [[texture(1)]],
  depth2d<float> A [[texture(2)]],depth2d<float> B [[texture(3)]],
  texture2d_array<half> maps [[texture(4)]],texture2d_array<half> signs [[texture(5)]],

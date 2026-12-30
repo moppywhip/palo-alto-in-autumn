@@ -2177,17 +2177,18 @@ inline float2 impactUV(device const Vertex* a,float2 s){
 struct Intersection{
  int k;float2 bary;float dist;
 };
-inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d_array<half> signs){
+inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_structure bvh,device const Vertex* tris,constant Frame& f,texture2d_array<half> maps,texture2d_array<half> signs){
  ray incoming(o,v,.022f,end);
  intersection_params params;
  params.assume_geometry_type(geometry_type::triangle);
- intersection_query<triangle_data> q;
- q.reset(incoming,bvh,params);
+ intersection_query<triangle_data,instancing> q;
+ q.reset(incoming,bvh,0xff,params);
  // Opaque geometry is accepted by Metal. Test the actual silhouettes of the
  // alpha-masked sprays, so tree reflections show the street between leaves.
- int first=int(f.field.w);
+ // The instance ID holds the base of this run in the current
+ // material buffer, even when a block was built on a previous street.
  while(q.next()){
-  int prim=first+int(q.get_candidate_primitive_id());
+  int prim=int(q.get_candidate_user_instance_id()+q.get_candidate_primitive_id());
   device const Vertex* a=tris+prim*3;
   int m=uchar(a[0].info.w);
   float2 uv=impactUV(a,q.get_candidate_triangle_barycentric_coord());
@@ -2198,11 +2199,11 @@ inline Intersection trace(float3 o,float3 v,float end,primitive_acceleration_str
   }else if(alpha>.34h)q.commit_triangle_intersection();
  }
  if(q.get_committed_intersection_type()==intersection_type::none)return {-1,float2(0),end};
- int k=int(q.get_committed_primitive_id())+(q.get_committed_geometry_id()>0?first:0);
+ int k=int(q.get_committed_user_instance_id()+q.get_committed_primitive_id());
  return {3*k,q.get_committed_triangle_barycentric_coord(),q.get_committed_distance()};
 }
 
-float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,primitive_acceleration_structure bvh,device const Vertex* tris,
+float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
  primitive_acceleration_structure live,device const Vertex* posed,
  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges,device const uint* fixtures){
  float3 back=distant(p,v,f);
@@ -2332,7 +2333,7 @@ inline float shoeContact(texture2d<half> field,float2 q,float h){
             mix(levelContact(field,cell+uint2(0,1),h),levelContact(field,cell+1u,h),f.x),f.y);
 }
 kernel void illuminate(constant Frame& f [[buffer(0)]],
- primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ instance_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
  device const uint* fixtures [[buffer(5)]],
  texture2d<half,access::read> dye [[texture(0)]],texture2d<half,access::read> shape [[texture(1)]],

@@ -201,6 +201,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/galvez.walk` | Check both approaches to Stanford Stadium, including the ramps and islands at El Camino. |
 | `sh mac/testCrossing` | Cross four ways on foot and on a bike with a continuous traffic clock, checking camera speed and pedestrian clearance. |
 | `python3 test/terrainFit.py` | Check the fit between the street and the park, with the Python dependencies in `geo/stanford/requirements.txt` installed. |
+| `sh mac/compile test/reflectionRide.mm -o build/reflectionRide && build/reflectionRide` | Trace reflections from both directions on University Avenue. Check the hit triangles against a fresh scene and interrupt a refresh by jumping to Cantor. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
 | `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |

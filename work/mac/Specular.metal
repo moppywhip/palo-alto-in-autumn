@@ -22,7 +22,7 @@ inline float3 paneNormal(uint bits,uint pane){
 // Negative depth reserves the sample for the closest transparent layer.
 // The opaque material and its velocity behind that layer remain intact.
 kernel void sampleSpecular(constant Frame& f [[buffer(0)]],
- primitive_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
+ instance_acceleration_structure bvh [[buffer(1)]],device const Vertex* tris [[buffer(2)]],
  primitive_acceleration_structure live [[buffer(3)]],device const Vertex* posed [[buffer(4)]],
  device const uint* fixtures [[buffer(5)]],
  texture2d<half,access::read> shape [[texture(0)]],depth2d<float> depth [[texture(1)]],
