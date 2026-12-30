@@ -125,22 +125,30 @@ def atlas(ready=READY):
 
 
 def scene(steps, js):
-    steps.step('walks', [*js['doors'], WORLD], [READY / 'doors.json', READY / 'walks.bin'],
-               ['node', MAC / 'doors.mjs'])
     steps.step('scene', js['host'], [READY / 'scene.js'],
                [esbuild(), MAC / 'host.js', '--bundle', '--target=es2021', '--minify',
                 '--legal-comments=none', '--outfile=build/ready/scene.js', '--log-level=warning'])
-    light = steps.native('bounce', MAC / 'bounce.cpp',
-                         ['xcrun', 'clang++', '-std=c++20', '-ffast-math', '-O3', '-fblocks', '-lcompression'])
     fonts = list(Path('vendor').rglob('*.woff2'))
-    steps.step('print', [*js['print'], WORLD, light, *fonts, ASSETS / 'orchids.webp'],
-               atlas, ['node', MAC / 'print.mjs'])
-    steps.step('vista', [*js['vista'], WORLD, ASSETS / 'outlook.json'],
-               [READY / 'vista.mesh'], ['node', MAC / 'vista.mjs'])
-    steps.step('map', [*js['media'], WORLD, *fonts, BUILD / 'campus.ink'],
-               [READY / 'paper.png', READY / 'guide.json', READY / 'Autumn.icns', BUILD / 'icon.png'],
-               ['node', MAC / 'media.mjs'])
-    steps.step('lights', js['retailLight'], [READY / 'fixtures.bin'], ['node', MAC / 'retailLight.mjs'])
+
+    def printing(group):
+        light = group.native('bounce', MAC / 'bounce.cpp',
+                             ['xcrun', 'clang++', '-std=c++20', '-ffast-math', '-O3', '-fblocks', '-lcompression'])
+        group.step('print', [*js['print'], WORLD, light, *fonts, ASSETS / 'orchids.webp'],
+                   atlas, ['node', MAC / 'print.mjs'])
+
+    def navigation(group):
+        group.step('walks', [*js['doors'], WORLD], [READY / 'doors.json', READY / 'walks.bin'],
+                   ['node', MAC / 'doors.mjs'])
+        group.step('vista', [*js['vista'], WORLD, ASSETS / 'outlook.json'],
+                   [READY / 'vista.mesh'], ['node', MAC / 'vista.mjs'])
+        group.step('map', [*js['media'], WORLD, *fonts, BUILD / 'campus.ink'],
+                   [READY / 'paper.png', READY / 'guide.json', READY / 'Autumn.icns', BUILD / 'icon.png'],
+                   ['node', MAC / 'media.mjs'])
+        group.step('lights', js['retailLight'], [READY / 'fixtures.bin'], ['node', MAC / 'retailLight.mjs'])
+
+    # Neither consumes the other's outputs. Keep the smaller tasks serial
+    # since the light solver already uses several CPU cores at once.
+    steps.parallel(printing, navigation)
 
 
 def shader(file, chain=()):

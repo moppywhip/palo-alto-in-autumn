@@ -1,4 +1,5 @@
 """Local build receipts. Only a successfully completed job can be reused."""
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -105,6 +106,20 @@ class Steps:
         self.resources.update(map(Path, products))
         self.ran.append(name)
         print(f'Finished {name} in {time.monotonic() - start:.2f}s', flush=True)
+
+    def parallel(self, *jobs):
+        """Run independent groups with separate receipts and output lists."""
+        def execute(job):
+            group = Steps(self.quick, self.root)
+            job(group)
+            return group
+
+        # All tasks finish before we leave the workspace lock, even on error.
+        with ThreadPoolExecutor(max_workers=len(jobs)) as workers:
+            groups = list(workers.map(execute, jobs))
+        for group in groups:
+            self.resources.update(group.resources)
+            self.ran.extend(group.ran)
 
     def native(self, name, source, compiler=('sh', 'mac/compile')):
         tool = self.root / name

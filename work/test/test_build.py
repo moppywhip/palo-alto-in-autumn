@@ -129,6 +129,24 @@ class Incremental(unittest.TestCase):
         depfile.write_text('tool: source.mm \\\n sub/Shared\\ File.hh\n')
         self.assertEqual(includes(depfile), [Path('source.mm'), Path('sub/Shared File.hh')])
 
+    def test_independent_groups_keep_receipts_and_propagate_errors(self):
+        def job(name):
+            file = self.out / name
+            return lambda group: group.step(name, [self.source], [file], lambda: file.write_bytes(b'data'))
+
+        for run in (['lights', 'walks'], []):
+            build_steps = Steps(True, self.out)
+            build_steps.parallel(job('lights'), job('walks'))
+            self.assertEqual(build_steps.ran, run)
+            self.assertEqual(build_steps.resources, {self.out / 'lights', self.out / 'walks'})
+
+        def broken(group):
+            raise ValueError('failed to bake')
+
+        with self.assertRaisesRegex(ValueError, 'failed to bake'):
+            build_steps.parallel(broken, job('vista'))
+        self.assertTrue((self.out / 'vista').is_file())
+
     def test_archive_must_match_key_and_final_size(self):
         key = self.base / 'mesh-key'
         key.write_bytes(b'k' * 32)
