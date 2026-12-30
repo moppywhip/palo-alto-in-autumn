@@ -51,12 +51,19 @@ def models(m,codes):
         texture=m.doc['textures'][item['baseColorTexture']['index']]
         group,layer=codes[texture['extensions']['KHR_texture_basisu']['source']]
         assert group<6 and layer<256
-        tint=pigments.get(label.rsplit('_',2)[0],0)
+        family=label.rsplit('_',2)[0]
+        tint=pigments.get(family,0)
         flags=group
         if mat.get('alphaMode')=='MASK':
             flags+=8+tint*16
         elif label.startswith(('canary_island_date_palm_','date_palm_')):
             flags+=16 # raised leaf scars and rings on the date palms
+        elif family in ('coast_live_oak','valley_oak'):
+            flags+=32 # rough, ridged bark
+        elif family in ('eucalyptus','ironbark'):
+            flags+=48 # strip bark and long, narrow leaves
+        elif family in ('deodar_cedar','coast_redwood','pine','stone_pine','canary_pine'):
+            flags+=64 # deeply fluted vertical bark
         b,ix=m.arrays(part)
         v=np.zeros(len(b['POSITION']),V)
         v['p']=b['POSITION']
@@ -115,6 +122,13 @@ def locations(keys,bounds):
     # visible in the county orthophoto. The trunk position is estimated.
     oval=(x+1676.89)**2+(z-628.12)**2<.13
     x[oval],z[oval],y[oval]=-1681.076,616.531,3.941
+    # Move a valley oak off the right-angle bend at Galvez and El
+    # Camino. The 2025 county aerial shows a mixed canopy on the lawn
+    # beside the bend. Both root locations and their grades are estimates.
+    bend=(x+529.18)**2+(z-702.19)**2<.017
+    x[bend],z[bend],y[bend]=-534.56,702.44,.063
+    live=(x+537.78)**2+(z-701.61)**2<.017
+    x[live],z[live],y[live]=-538.5,701.62,.065
     lane=z-46.817+.423*(x+470.195)
     k=np.clip((x+599.)/29.,0.,1.)*np.clip((40.-np.abs(lane))/18.,0.,1.)
     k*=x< -535.99

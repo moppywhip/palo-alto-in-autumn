@@ -16,6 +16,7 @@ struct LeafPatch {
  // centers so visiting one pile never allocates state for a whole street.
  std::unordered_map<uint32_t,LooseBlade> shifted;
  uint32_t instance=0;
+ bool campus=false;
  float2 lo={1e6f,1e6f},hi={-1e6f,-1e6f};
  static bool tagged(const Vertex& v){
   return v.mat>=99&&v.mat<=124&&v.v<0.f;

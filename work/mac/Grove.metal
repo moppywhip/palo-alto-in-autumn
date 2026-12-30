@@ -20,7 +20,7 @@ vertex Draw groveVertex(device const Vertex* vertices [[buffer(0)]],constant Fra
  Specimen ob=poses[key&1048575u];
  float3 p=plantPosition(v.p,ob);
  Draw o;
- o.color=half4(half3(v.color.rgb)*half(ob.form.z/255.f),.95h);
+ o.color=half4(half3(v.color.rgb)*half(ob.form.z/255.f),half(p.y-ob.root.y));
  o.mat=ushort(uchar(v.info.w))*256u+ushort(v.color.a);
  o.norm=half3(plantNormal(float3(v.info.xyz),ob));
  o.uv=v.uv;
@@ -83,7 +83,8 @@ inline float3 pigmentFor(int kind,float season){
  }
 }
 
-fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],PLANT_TEXTURES){
+fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],PLANT_TEXTURES,
+ texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  const int slot=i.mat;
  const bool foliage=(slot&2048)!=0;
  float threshold=dither(i.position.xy+f.shake.z*8.97f);
@@ -93,7 +94,9 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  float d=length(i.fromEye);
  float3 p=f.eyeTime.xyz+i.fromEye;
  float3 dye=ink*tone;
+ float rough=.91f;
  if(foliage){
+  if(hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
   if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
   if(dot(n,i.fromEye)>0.f)n=-n;
   int kind=slot>>12;
@@ -122,10 +125,29 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   n=normalize(n-strong*clamp(dn,-.37f,.37f));
   float bark=.462f+.29f*stains+.09f*strong*(fleck-.5f);
   dye=dye*float3(1.01f,.915f,.848f)*bark;
+ }else if(f.film.w>1.5f&&d<(f.film.w>2.5f?62.f:26.f)){
+  // Trunk UVs wrap once around a limb. Use an integral number of
+  // repeats to keep the relief continuous across the closing edge.
+  const int kind=slot>>12;
+  float base=1.f-smoothstep(-.086f,1.07f,float(i.color.a));
+  float fade=1.f-smoothstep(14.f,f.film.w>2.5f?60.f:26.f,d);
+  float3 original=n,plain=dye;
+  const bool dark=kind==2||kind==4;
+  float2 uv=i.uv*float2(dark?3.f:2.f,kind==4?.943f:1.52f);
+  uv.y=-uv.y;
+  uv/=dark?float2(1.413f,1.62f)/1.12f:float2(1.413f,1.62f)/1.5f;
+  const float material=dressSurface(p,uv,dark?10:11,dye,n,original,scans,arm,f.eyeTime.xyz);
+  if(material>0.f)rough=mix(rough,material,fade);
+  dye=mix(plain,dye,fade);
+  n=normalize(mix(original,n,fade));
+  float stain=.58f+.42f*noise(p.xz*4.63f+p.y*2.374f);
+  dye*=mix(float3(1),kind==2?float3(.897f,.842f,.784f):
+       kind==4?float3(.944f,.748f,.647f):float3(1.014f,.979f,.924f),fade);
+  dye*=1.f-.464f*base*stain*fade;
  }
  GPixel o;
  o.dye=half4(half3(.82f*dye),.849h);
- o.shape=half4(half3(n),foliage?25.34h:10.455h);
+ o.shape=half4(half3(n),foliage?25.34h:half(10.f+.5f*rough));
  o.motion=i.drift;
  return o;
 }

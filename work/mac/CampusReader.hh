@@ -41,7 +41,7 @@ static void loadPlants(NSData* data,CampusWalk& c){
    uint32_t n=src.read<uint32_t>(),m=src.read<uint32_t>();
    auto v=(const Vertex*)src.take(n*sizeof(Vertex));
    auto ix=(const uint16_t*)src.take(m*2);
-   if(level==0)k.trunk=Grove::section(v,ix,m,k.height);
+   if(level==0){k.trunk=Grove::section(v,ix,m,k.height);k.family=Grove::fallen(v,n);}
   }
  }
  for(int i=0;i<count;i++){

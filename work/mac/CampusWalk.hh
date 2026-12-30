@@ -11,7 +11,8 @@ struct CampusWalk {
  // distant buildings without changing the collision model.
  struct MeshView {const Vertex* vertices;const uint32_t* triangles;};
  struct Run {float3 lo,hi;uint32_t tile,first,stop,seen;};
- struct Trunk {float3 origin;float h,r;uint32_t seen;};
+ // family zero includes parking and street furniture in this index.
+ struct Trunk {float3 origin;float h,r;uint32_t seen;float crown;uint32_t family;};
  struct Cell {vector<uint32_t> runs,trees;};
  struct Region {
   vector<Face> faces;
@@ -31,10 +32,10 @@ struct CampusWalk {
  template<class F> static void cover(float2 lo,float2 hi,F&& visit){
   for(int a=cell(lo.x);a<=cell(hi.x);a++)for(int b=cell(lo.y);b<=cell(hi.y);b++)visit(key(a,b));
  }
- void addTree(float3 pos,float h,float radius){
+ void addTree(float3 pos,float h,float radius,float crown=0,uint32_t family=0){
   if(radius<.034f||h<.57f)return;
   auto ix=uint32_t(trunks.size());
-  trunks.push_back({pos,h,radius,0});
+  trunks.push_back({pos,h,radius,0,crown,family});
   cover(pos.xz-radius,pos.xz+radius,[&](int k){cells[k].trees.push_back(ix);});
  }
  void addFloor(const Vertex* v,const uint32_t* index,uint32_t count){

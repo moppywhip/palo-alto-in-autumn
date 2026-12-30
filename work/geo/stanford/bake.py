@@ -150,6 +150,9 @@ class Library:
             inlay=-3
         if name=='stadium floodlight':
             inlay=-4
+        if name=='stadium_turf':
+            # The white field markings and cut grass are a single mosaic.
+            inlay=-5
         if name=='ground_a76e1f4d':
             # The foot and cycle path at the gate uses a dark seal coat.
             inlay=-1

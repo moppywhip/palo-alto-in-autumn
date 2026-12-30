@@ -324,6 +324,15 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
 // The pupil and iris never leave the aperture. Keep coordinates in
 // millimetres along the eyes, with the same pivot as the lid bone.
 #include "Portrait.metal"
+// The small campus leaf patches recycle only beyond the end of this
+// taper. Shrink all nine vertices about their common midrib without
+// cutting pixels in and out across frames. Use the same rule for sun.
+inline void settleBlade(thread float3& p,device const Vertex* v,uint k,
+                        device const Instance& ob,constant Frame& f){
+ if(ob.last.w>=0.f)return;
+ float3 centre=v[(k/9u)*9u+4u].p;
+ p=mix(p,centre,smoothstep(9.42f,13.45f,length(centre-f.eyeTime.xyz)));
+}
 vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],device const Instance* objects [[buffer(2)]],device const float4* joints [[buffer(4)]],device const LeafPose* loose [[buffer(5)]],device const uint* links [[buffer(6)]],device const char* ranks [[buffer(7)]],uint k [[vertex_id]],uint idx [[instance_id]]){
  Vertex a=v[k];int m=uchar(a.info.w);
  float3 p=a.p,n=float3(a.info.xyz)/126.f;float4 c=float4(a.color)/float4(255,255,255,222);
@@ -343,7 +352,10 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }
  if(ob.spin.w!=6.f&&ob.spin.w!=1.f)rustle(p,a.uv,m,f);
  float3 flutter=0;
- if(blade(m)&&a.uv.y<0.f&&ob.spin.w==0.f)flutter=sweepBlade(a,p,n,ob,loose,links);
+ if(blade(m)&&a.uv.y<0.f&&ob.spin.w==0.f){
+  settleBlade(p,v,k,ob,f);
+  flutter=sweepBlade(a,p,n,ob,loose,links);
+ }
  if(ob.spin.w==1.f){
   float3 rest=p;
   float flex=flexibility(p-ob.center.xyz);
@@ -464,7 +476,10 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
  model(p,n,c,m,objects[idx],f);
- if(blade(m)&&a.uv.y<0.f&&objects[idx].spin.w==0.f)sweepBlade(a,p,n,objects[idx],loose,links);
+ if(blade(m)&&a.uv.y<0.f&&objects[idx].spin.w==0.f){
+  settleBlade(p,v,k,objects[idx],f);
+  sweepBlade(a,p,n,objects[idx],loose,links);
+ }
  if(objects[idx].spin.w==1.f&&objects[idx].pigment.w>0.f){
   // Reach still air before the edge of the refresh rectangle. Use
   // continuous light coordinates even when a smaller scissor is active.
@@ -517,28 +532,28 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
 #include "Surface.metal"
 #include "Ramona.metal"
 
+// When a third-person camera enters low branches, open just the
+// line of sight to the walker. Keep shadows and reflections intact.
+inline bool hidesWalker(float3 delta,constant Frame& f,float2 screen){
+ if(dot(delta,delta)>=36.f)return false;
+ float3 line=f.walker.xyz-f.eyeTime.xyz;
+ if(dot(line,line)<=.16f)return false;
+ line.y-=.549f;
+ float along=dot(delta,line)/max(.04f,dot(line,line));
+ if(along>=1.046f)return false;
+ float t=saturate(along);
+ float3 offset=delta-t*line;
+ offset.y*=mix(.844f,.477f,t);
+ float feather=smoothstep(.158f,.509f,dot(offset,offset));
+ feather=max(feather,smoothstep(.963f,1.046f,along));
+ return feather<1.f&&feather<=dither(screen+f.shake.z*9.13f);
+}
+
 fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],texture2d_array<half> maps [[texture(0)]],texture2d_array<half> signs [[texture(1)]],
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
  float glint=0;
- // A high camera on a downhill slope can enter the low branches of a
- // tree rooted on the opposite bank. Narrow the cut as it approaches
- // the walker's shoulders. Leave the shadow and reflection passes intact.
- if(!i.loose&&(leaf(m)||m==125)&&dot(i.fromEye,i.fromEye)<36.f){
-  float3 toWalker=f.walker.xyz-f.eyeTime.xyz;
-  if(dot(toWalker,toWalker)>.16f){
-   toWalker.y-=.549f;
-   float along=dot(i.fromEye,toWalker)/max(.04f,dot(toWalker,toWalker));
-   if(along<1.046f){
-    float t=saturate(along);
-    float3 offset=i.fromEye-t*toWalker;
-    offset.y*=mix(.844f,.477f,t);
-    float feather=smoothstep(.158f,.509f,dot(offset,offset));
-    feather=max(feather,smoothstep(.963f,1.046f,along));
-    if(feather<1.f&&feather<=dither(i.position.xy+f.shake.z*9.13f))discard_fragment();
-   }
-  }
- }
+ if(!i.loose&&(leaf(m)||m==125)&&hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
  if(i.fade<1.h){
   float stipple=fract(dither(i.position.xy)+f.shake.z*(7.f/16.f));
   // Both tree or garden meshes use the same noise value at a pixel.

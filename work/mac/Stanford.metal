@@ -64,7 +64,8 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  texture2d_array<half> maps [[texture(0)]],texture2d_array<half> scans [[texture(3)]],
  texture2d_array<half> arm [[texture(4)]],texture2d_array<half> small [[texture(5)]],
  texture2d_array<half> regular [[texture(6)]],texture2d_array<half> large [[texture(7)]],
- texture2d_array<half> fine [[texture(8)]]){
+ texture2d_array<half> fine [[texture(8)]],texture2d<half> shelter [[texture(9)]],
+ constant float2& soilOrigin [[buffer(6)]]){
  SchoolFinish look=finishes[i.mat];
  float3 p=f.eyeTime.xyz+i.fromEye;
  float3 n=normalize(float3(i.norm)+float3(0,1.e-7f,0));
@@ -147,6 +148,24 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  if(f.film.w>2.5f){
   float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
   if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
+ }
+ // Soil remains darker and less grassy beneath an evergreen canopy.
+ // Only the lawn and dry verge receive the root contact. The centre
+ // stripe of the adjacent bike path must remain clean.
+ if(look.detail.w>0.f&&(m==44||m==4)&&look.record.w!=-5){
+  const float distance=length(i.fromEye);
+  constexpr sampler ground(filter::linear,address::clamp_to_edge);
+  float2 coord=(p.xz-soilOrigin)/32.f;
+  if(all(coord>=0.f)&&all(coord<1.f)&&distance<13.46f){
+   float2 zone=float2(shelter.sample(ground,coord).rg)*(1.f-smoothstep(9.38f,13.46f,distance));
+   if(zone.x>.001f){
+    float litter=zone.x*(.471f+.53f*noise(p.xz*1.217f));
+    float3 dry=float3(.416f,.326f,.228f)*float3(maps.sample(tile,p.xz*.371f,44).rgb)*1.47f;
+    float bare=saturate(zone.y*1.53f+litter*(m==4?.823f:.966f));
+    base=mix(base,dry,bare)*(1.f-.536f*zone.y);
+    rough=mix(rough,.866f,bare);
+   }
+  }
  }
  if(look.record.w==-4){
   // The six fixture banks come on as the sun drops behind the press box.

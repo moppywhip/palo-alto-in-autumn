@@ -4,6 +4,7 @@
 #include "Footfall.hh"
 #include "Leaves.hh"
 #include "Meadow.hh"
+#include "CampusLitter.hh"
 #include "Clouds.hh"
 #include "Horizon.hh"
 #include "Vista.hh"
@@ -32,6 +33,8 @@ struct Renderer {
  Footfall contacts;
  Leaves leaves;
  Meadow lawns;
+ bool drawLawns=false;
+ CampusLitter scatter;
  Clouds clouds;
  Horizon horizon;
  Vista vista;
@@ -199,7 +202,14 @@ struct Renderer {
   }
   stanford.prepare(p,City::radiusFor(quality)+155.f);
   meshCount=blocks.size()+stanford.nearby.size();
-  if(quality>2)lawns.refresh(blocks,p);
+  // Keep the extra grass work local to the campus on Ultra. Both
+  // settings retain the same leaf positions and footstep interactions.
+  const auto eye=city.lens().pos();
+  drawLawns=quality>2;
+  if(drawLawns||(quality==2&&eye.x< -338.f)){
+   lawns.refresh(blocks,eye,&city.campus);
+   drawLawns|=lawns.field.live;
+  }
   bool needsRays=reflect&&quality>0;
   if(cut||(needsRays&&length(p-rays.last)>15.f&&!rays.inFlight)){
    vector<Source> stuff;
@@ -224,6 +234,8 @@ struct Renderer {
    }
    rays.refresh(p,stuff,cut);
   }
+  leaves.field=drawLawns&&lawns.field.live?&lawns.field:nullptr;
+  if(drawLawns)scatter.append(dev,blocks,lawns.field,lawns.generation);
  }
  Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
   auto& sky=timesOfDay[mode];const auto& p=city.lens();
@@ -362,6 +374,7 @@ struct Renderer {
     for(auto& w:g->parts.walls)visibility.paint(w);
    }
   }
+  if(!cast)lawns.bind(e,slot,drawLawns);
   if(!foliage&&pass!=2)stanford.paint(e,frustum,cast,geometry,cast?shadowTriangles:triangles,draws);
   if(!foliage&&pass!=2)for(auto& g:blocks){
    if(!frustum.sees(g->center,g->radius))continue;
@@ -493,7 +506,7 @@ struct Renderer {
    if(!cast&&model->panes)transparent.push_back({model,NSUInteger(cursor),list.size()});
    cursor+=list.size();
   }
-  if(!cast&&quality>2){
+  if(!cast&&drawLawns){
    draws+=lawns.paint(e,slot,f,frustum);
    triangles+=lawns.tufts*3;
   }
@@ -530,6 +543,7 @@ struct Renderer {
   auto f=uniforms(time,rt);
   triangles=draws=shadowTriangles=0;
   slot=frames%3;cursor=1;grove.begin();
+  if(drawLawns)lawns.publish(slot);
   leaves.update(city,blocks,time,wind,slot,inst[slot],cursor,maxInst);
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};

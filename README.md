@@ -136,6 +136,8 @@ To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform So
 
 From **Town & Country** or **Paly**, press **M**, **Shift 6**, then **Return**. The guide takes you across El Camino to the paths beside Galvez Street. Try **M**, **9**, **Return** from the stadium for the walk back to the high school. Walk signals change with the traffic lights. You can leave the route with **X** and explore the grove by the roundabout.
 
+On **Ultra** or **Cinema**, take a walk through Stanford Arboretum with **M**, **Shift 3**, **Space**. Near the trees you can brush the fallen leaves with your feet or a bike wheel. Listen for the rustle as the leaves roll back onto the path. Low branches open around your view of the player.
+
 For Stanford Stadium press **M**, **Shift 6**, then **Space**. Walk through an open arch at Gate 2. Follow the right turn behind the ticket office, descend the steps and turn left at the bottom. Round the corner and follow the globe lamps to the concrete tunnel. The player can walk onto the field. **M**, **Shift 6**, **Return** starts the guided trip back to the gate.
 
 On the map, **Shift 8** takes you to Stanford Bookstore. Enter through the front doors and head upstairs to the café, or walk across White Plaza to the fountain. **Shift 0** selects the Shopping Center. **Return** starts a route from your current location and **Space** goes straight there.
@@ -186,6 +188,8 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/mapJump.mm -o build/mapJump && build/mapJump` | Test twelve arrivals and switching destinations on a Mac |
 | `sh mac/compile test/rideStream.mm -o build/rideStream && build/rideStream 1 3` | Follow the guided bike ride to Paly and check for gaps. The arguments set the speed multiplier and graphics level. |
 | `clang++ -std=c++20 -O3 -lcompression test/probes.cpp -o build/probes && build/probes` | Check the lossless lighting transform. Give two asset folders to compare every sample between builds. |
+| `sh mac/compile test/campusField.mm -o build/soil && build/soil` | Compare overlapping samples of soil, path edges, grass, stadium paint and leaf positions on repeated visits. |
+| `sh mac/compile test/campusLeaves.mm -o build/leaves && build/leaves build/ready 2 1952` | Exercise shoes, bike tires, leaf motion and rustle cues in five locations. The last two arguments set the graphics level (2 for Ultra or 3 for Cinema) and render width. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && build/travel <test/stadium.walk` | Enter the stadium on foot, reverse the stair route, find the gate from the field and ride the sloped drive both ways. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/galvez.walk` | Check both approaches to Stanford Stadium, including the ramps and islands at El Camino. |
 | `sh mac/testCrossing` | Cross four ways on foot and on a bike with a continuous traffic clock, checking camera speed and pedestrian clearance. |

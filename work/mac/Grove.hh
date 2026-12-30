@@ -7,7 +7,18 @@
 struct Grove {
  struct Plant {float4 root,form;};
  struct Level {Buffer v,i;uint32_t count;vector<uint32_t> list;};
- struct PlantKind {Level pair[2];float height,radius,trunk=0;};
+ struct PlantKind {Level pair[2];float height,radius,trunk=0;uint32_t family=0;};
+ // The cutout images carry the autumn pigment code in the upper
+ // nibble. For evergreens, identify litter by bark on the solid mesh.
+ static uint32_t fallen(const Vertex* v,uint32_t n){
+  uint32_t bark=0;
+  for(uint32_t i=0;i<n;i++){
+   uint32_t m=uint8_t(v[i].mat);
+   if(m&8){if(m>>4)return m>>4;}
+   else if(m>>4)bark=m>>4;
+  }
+  return bark==2?8:bark==3?9:bark==4?10:0;
+ }
  // Use a cross section of the solid trunk. The palm's spreading fronds
  // and a redwood's low branches do not set the footprint on the path.
  static float section(const Vertex* v,const uint16_t* ix,uint32_t count,float h){
@@ -32,7 +43,8 @@ struct Grove {
   float w=length(item.form.xy);
   float radius=w*kind.trunk;
   if(height<3.f&&kind.trunk>0.f)radius=std::max(radius,std::min(.437f,kind.radius*w*.49f));
-  if(radius>.029f)path.addTree(item.root.xyz,std::min(6.f,height*.74f),radius);
+  if(radius>.029f)path.addTree(item.root.xyz,std::min(6.f,height*.74f),radius,
+                              w*kind.radius,height>3.28f?kind.family:0);
  }
  struct Stand {float3 center;float radius;size_t begin,end;};
  vector<PlantKind> kinds;
@@ -93,6 +105,7 @@ struct Grove {
      }
     }
     const auto& near=kind.pair[0];
+    kind.family=fallen((const Vertex*)near.v.contents,uint32_t(near.v.length/sizeof(Vertex)));
     kind.trunk=section((const Vertex*)near.v.contents,(const uint16_t*)near.i.contents,near.count,kind.height);
    }
    if(!count)return;

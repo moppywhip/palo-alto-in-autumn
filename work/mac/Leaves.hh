@@ -1,5 +1,6 @@
 #pragma once
 #include "Support.hh"
+#include "CampusField.hh"
 #include <bit>
 
 // Short-range height queries against actual paving triangles. A leaf can
@@ -55,6 +56,7 @@ struct Brush {
 };
 struct Leaves {
  Paving floor;
+ const CampusField* field=nullptr;
  vector<Brush> trail;
  vector<LeafPose> poses;
  vector<uint32_t> links;
@@ -93,7 +95,8 @@ struct Leaves {
    float d=length(q),speed=d/dt;
    // Turns while standing still and discontinuities between poses do
    // not sweep the pavement. Cap the speed of a swinging toe at toe-off.
-   if(speed<.225f||speed>24.f||d>2.f||std::min(a.y,b.y)>.54f||std::max(a.y,b.y)<-.05f)return;
+   if(speed<.225f||speed>24.f||d>2.f)return;
+   if((std::min(a.y,b.y)>.54f||std::max(a.y,b.y)<-.05f)&&(!field||!field->sample(b.xz)))return;
    trail.push_back({a,b,q/d,std::min(speed,12.7f),wheel,player});
   };
   for(const auto& a:city.traffic){
@@ -168,26 +171,34 @@ struct Leaves {
  // Integrate in short steps so a bicycle frame cannot skip a curb.
  // Paper has little inertia. Air drag and ground drag are distinct, and
  // the blade opens back out on contact instead of tumbling indefinitely.
- void advance(LooseBlade& b,float4 origin,float dt)const{
+ void advance(LooseBlade& b,float4 origin,float dt,bool campus=false)const{
   if(dt<=0.f||b.asleep)return;
   const float seed=score(origin.xz);
+  auto below=[&](float2 p){
+   if(!campus)return floor.at(p);
+   const auto plane=field?field->sample(p):0;
+   return plane?CampusField::surface(plane,p):CampusWalk::missing;
+  };
+  auto liftOff=[&](float h){
+   return h+(!campus&&h<.01f?.0137f:.0051f)+.0041f*seed;
+  };
   float lift=0;
   int steps=std::max(1,int(ceilf(dt*120.f)));
   const float h=dt/steps;
   for(int i=0;i<steps;i++){
    float2 q=b.pos.xz+b.velocity.xz*h;
-   float surface=floor.at(q);
-   if(surface<0)break;
-   float y=surface+(surface<.01f?.0137f:.0051f)+.0041f*seed;
+   float surface=below(q);
+   if(campus?surface==CampusWalk::missing:surface<0.f)break;
+   float y=liftOff(surface);
    if(y>b.pos.y+.035f){
     // Test horizontal components separately and let the remaining
     // tangential speed carry it along the kerb.
-    if(floor.at({q.x,b.pos.z})>b.pos.y+.028f)b.velocity.x*=-.187f;
-    if(floor.at({b.pos.x,q.y})>b.pos.y+.028f)b.velocity.z*=-.187f;
+    if(below(float2{q.x,b.pos.z})>b.pos.y+.028f)b.velocity.x*=-.187f;
+    if(below(float2{b.pos.x,q.y})>b.pos.y+.028f)b.velocity.z*=-.187f;
     q=b.pos.xz+b.velocity.xz*h;
-    surface=floor.at(q);
-    if(surface>b.pos.y+.035f){q=b.pos.xz;b.velocity.xz*=-.15f;surface=floor.at(q);}
-    y=std::min(b.pos.y+.033f,surface+(surface<.01f?.0137f:.0051f)+.0041f*seed);
+    surface=below(q);
+    if(surface>b.pos.y+.035f||surface==CampusWalk::missing){q=b.pos.xz;b.velocity.xz*=-.15f;surface=below(q);}
+    y=std::min(b.pos.y+.033f,liftOff(surface));
    }
    b.pos.xz=q;
    b.elapsed+=h;
@@ -212,11 +223,11 @@ struct Leaves {
   auto p=simd_quaternion(b.pitch,float3{0,0,1});
   b.rotation=simd_mul(a,simd_mul(r,p)).vector;
  }
- bool brush(City& city,LooseBlade& leaf,float4 center){
+ bool brush(City& city,LooseBlade& leaf,float4 center,bool campus=false){
   if(leaf.cooldown>0)return false;
   for(const auto& b:trail){
    if(simd_any(simd_abs(b.end.xz-leaf.pos.xz)>.41f+simd_abs(b.start.xz-b.end.xz)))continue;
-   if(floor.at(leaf.pos.xz)>leaf.pos.y+.039f)continue;
+   if(!campus&&floor.at(leaf.pos.xz)>leaf.pos.y+.039f)continue;
    auto hit=strike(leaf,b,center);
    if(hit<=0)continue;
    brushed++;
@@ -274,16 +285,16 @@ struct Leaves {
   auto here=city.p.pos().xz;
   if(!trail.empty())for(uint32_t i=0;i<patch.centers.size();i++){
    auto center=patch.centers[i];
-   if(simd_any(simd_abs(center.xz-here)>12.f)||center.y<-.01f||center.y>.36f)continue;
+   if(simd_any(simd_abs(center.xz-here)>12.f)||(!patch.campus&&(center.y<-.01f||center.y>.36f)))continue;
    auto it=patch.shifted.find(i);
    LooseBlade fresh={};
    fresh.pos=center.xyz;fresh.past=vec4(fresh.pos);
    auto& leaf=it==patch.shifted.end()?fresh:it->second;
-   if(brush(city,leaf,center)&&it==patch.shifted.end())patch.shifted.emplace(i,leaf);
+   if(brush(city,leaf,center,patch.campus)&&it==patch.shifted.end())patch.shifted.emplace(i,leaf);
   }
   for(auto& [i,b]:patch.shifted){
    if(!b.asleep){
-    if(simd_all(simd_abs(b.pos.xz-here)<=11.f))advance(b,patch.centers[i],dt);
+    if(simd_all(simd_abs(b.pos.xz-here)<=11.f))advance(b,patch.centers[i],dt,patch.campus);
     if(!b.asleep)active++;
    }
   }
@@ -312,7 +323,14 @@ struct Leaves {
    t.instance=0;
    if(t.centers.empty())continue;
    if(enabled&&t.near(p.xz,13.f))animate(city,t,dt);
-   if(t.shifted.empty()||cursor>=end)continue;
+   if(cursor>=end)continue;
+   if(t.shifted.empty()){
+    if(t.campus){
+     Instance object={};object.last.w=-1.f;
+     t.instance=cursor;((Instance*)instances.contents)[cursor++]=object;
+    }
+    continue;
+   }
    uint32_t base=uint32_t(links.size());
    links.resize(base+t.centers.size());
    for(auto& [index,b]:t.shifted){
@@ -321,7 +339,7 @@ struct Leaves {
     poses.push_back({t.centers[index],center,b.rotation,dt>0?b.past:center,dt>0?b.prior:b.rotation});
     b.past=center;b.prior=b.rotation;
    }
-   Instance object={};object.last.x=float(base+1);
+   Instance object={};object.last.x=float(base+1);object.last.w=t.campus?-1.f:0.f;
    t.instance=cursor;
    ((Instance*)instances.contents)[cursor++]=object;
   }
