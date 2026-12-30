@@ -6,10 +6,14 @@ import {shoppingFixtures} from '../mac/retailLight.mjs'
 import {local,fixtureGrid,venues,cells} from '../mac/fixtures.mjs'
 import {mallRooms} from '../src/stanfordMall/rooms.js'
 import {anchors} from '../src/stanfordCenter/anchors.js'
+import {connected} from '../src/campusBoundary.js'
+import {campusRooms,bookName,levels} from '../src/whitePlaza/bookPlan.js'
 const rooms=shoppingFixtures()
+const bookstore=rooms.filter(r=>r.plan.name===bookName)
+assert.deepEqual(bookstore.map(r=>r.plan.y).sort((a,b)=>a-b),connected?levels:[])
 const random=rng(38863)
 let count=0,peak=0,checks=0
-for(let shop of [...mallRooms,...anchors]){
+for(let shop of [...mallRooms,...anchors,...campusRooms]){
  const floors=rooms.filter(r=>r.plan.name===shop.name)
  assert(floors.length,'unlit '+shop.name)
  for(let r of floors){
