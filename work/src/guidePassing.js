@@ -163,10 +163,15 @@ function passPair(path,nav,p,list,hit,first,at,pace,bike,dt){
  for(const room of [bike?.655:.592,.438]){
   const bias=side+sign*(next.r+room)
   if(abs(first.z*u-first.x*v-bias)>(gap-.52)*(bike?.515:.788))continue
-  const arc={start,in:center-.31,out:center+shoulder,end,x:-v*bias,z:u*bias,previous:first}
-  if(clear(path,nav,list,arc,pace,.366,dt,p.cut)){
-   path.pass=arc
-   return
+  // Near a corner the long return can cross the curb beside a ramp.
+  // Also check a tighter finish with the same shoulder clearance.
+  for(const finish of [end,center+(bike?4.36:2.82)]){
+   if(finish>end)continue
+   const arc={start,in:center-.31,out:center+shoulder,end:finish,x:-v*bias,z:u*bias,previous:first}
+   if(clear(path,nav,list,arc,pace,.366,dt,p.cut)){
+    path.pass=arc
+    return
+   }
   }
  }
 }

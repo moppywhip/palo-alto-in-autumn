@@ -120,7 +120,9 @@ for(const hz of [30,60,120]){
  check(downtown,hz,0,true)
  check(downtown,hz,-2.666,false)
  check(downtown,hz,-3.096,false)
- for(const delay of [-.726,0,.834,69.25])check(curb,hz,delay,false)
+ // A few frames later, the long second turn would clip the edge of
+ // a raised curb. Include both sides of that point in the signal cycle.
+ for(const delay of [-.726,0,.0196,.036,.834,69.25])check(curb,hz,delay,false)
  check(curb,hz,0,true)
  check(returnCurb,hz,1.25,false)
  check(returnCurb,hz,3.5,true)
