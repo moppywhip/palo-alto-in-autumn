@@ -10,6 +10,10 @@ import {travelStores} from './travel.js'
 import {innerWindows} from './innerWindows.js'
 import {jillFit} from './jill.js'
 import {paseo} from './paseo.js'
+import {vineyard} from './vineyard.js'
+import {wineBar} from './flemingBar.js'
+import {steakhouse} from './steakhouse.js'
+import {flemings} from './flemings.js'
 import {wilkesWalk} from './wilkesWalk.js'
 import {wilkesWings} from './wilkes.js'
 import {privateSalon} from './wilkesSalon.js'
@@ -94,6 +98,10 @@ export function fitCenter(plan){
  privateSalon(plan)
  wilkesWings(plan)
  wilkesWalk(plan)
+ flemings(plan)
+ steakhouse(plan)
+ wineBar(plan)
+ vineyard(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)
