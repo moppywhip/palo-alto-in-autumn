@@ -16,8 +16,10 @@ struct CampusWalk {
  // family zero includes parking and street furniture in this index.
  struct Trunk {float3 origin;float h,r;uint32_t seen;float crown;uint32_t family;};
  struct Cell {vector<uint32_t> runs,trees;};
+ struct Door {const Vertex* hinge;float3 b,c;};
  struct Region {
   vector<Face> faces;
+  vector<Door> doors;
   vector<Trunk> trees;
   float2 center={10000,10000};
  };
@@ -42,6 +44,7 @@ struct CampusWalk {
   trunks.push_back({pos,h,radius,0,crown,family});
   cover(pos.xz-radius,pos.xz+radius,[&](int k){cells[k].trees.push_back(ix);});
  }
+ static bool ornament(int detail){return detail==-17||detail==-18||detail==-20;}
  void addFloor(const Vertex* v,const uint32_t* index,uint32_t count){
   auto tile=uint32_t(paths.size());
   paths.push_back({v,index});
@@ -51,9 +54,9 @@ struct CampusWalk {
   // Limit the conversion to complete runs. A run can straddle materials.
   struct Post {float3 foot;float top;};
   std::unordered_map<uint64_t,Post> bronze;
-  auto relief=[&](uint32_t i){
+  auto surfaceDetail=[&](uint32_t i){
    const auto& q=v[index[i]];
-   return surfaces[(q.mat+64)*256+q.ao].detail==-12;
+   return surfaces[(q.mat+64)*256+q.ao].detail;
   };
   auto sample=[&](float3 p){
    constexpr float pitch=.154f;
@@ -66,17 +69,22 @@ struct CampusWalk {
   for(uint32_t j=0;j<count;){
    float3 lo={1.e7f,1.e7f,1.e7f},hi=-lo;
    uint32_t stop=std::min(j+48,count);
-   if(relief(j)){
+   int kind=surfaceDetail(j);
+   // Keep the jambs, rails and posts underfoot. Ornamental ironwork,
+   // carved stone and the bell action do not affect collision.
+   if(kind==-12||ornament(kind)){
     bool fine=true;
-    for(auto i=j+3;i<stop;i+=3)if(!relief(i)){fine=false;break;}
+    for(auto i=j+3;i<stop;i+=3)if(surfaceDetail(i)!=kind){fine=false;break;}
     if(fine){
-     for(auto i=j;i<stop;i+=3)sample(v[index[i]].pos());
+     if(kind==-12)for(auto i=j;i<stop;i+=3)sample(v[index[i]].pos());
      j=stop;continue;
     }
    }
    for(uint32_t i=j;i<stop;i++){
-    auto q=v[index[i]].pos();
+    const auto& a=v[index[i]];
+    auto q=a.pos();
     lo=simd_min(lo,q);hi=simd_max(hi,q);
+    if(MovingPanel::encoded(a))MovingPanel::include(a,lo,hi);
    }
    if(!simd_all((lo> -1.e4f)&(hi<1.e4f))||simd_any(hi.xz-lo.xz>260.f))throw std::runtime_error("Invalid walking surface");
    auto ix=uint32_t(runs.size());
@@ -92,7 +100,7 @@ struct CampusWalk {
   if(simd_all(simd_abs(cache.center-here)<stride))return;
   cache.center=here;
   auto& subset=cache.faces;
-  subset.clear();cache.trees.clear();
+  subset.clear();cache.trees.clear();cache.doors.clear();
   float2 low=here-pad,high=here+pad;
   ++stamp;
   cover(low,high,[&](int k){
@@ -114,12 +122,23 @@ struct CampusWalk {
      const auto* ix=src.triangles+j;
      const Vertex& v=src.vertices[ix[0]];
      auto a=v.pos(),b=src.vertices[ix[1]].pos(),c=src.vertices[ix[2]].pos();
+     if(MovingPanel::encoded(v)){
+      // At body contact the sensor has already fully opened both
+      // leaves. The lens, however, can reach the door before then.
+      if(&cache==&lens){
+       cache.doors.push_back({&v,b,c});
+       continue;
+      }
+      MovingPanel panel;
+      panel.update(v,a);
+      a=panel.moved(a);b=panel.moved(b);c=panel.moved(c);
+     }
      auto hi=simd_max(a,simd_max(b,c)),lo=simd_min(a,simd_min(b,c));
      if(simd_any(hi.xz<low)||simd_any(lo.xz>high))continue;
      const auto& m=surfaces[(v.mat+64)*256+v.ao];
      // Fine carving above the portal is backed by the solid arch.
-     if(m.detail==-17)continue;
-     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3||m.detail==-7,m.detail==-7});
+     if(ornament(m.detail))continue;
+     subset.push_back({a,b,c,lo,hi,int(m.grade),m.finish,m.detail==-3||m.detail==-7||m.detail==-22||m.detail==-23,m.detail==-7});
     }
    }
   });
@@ -137,17 +156,27 @@ struct CampusWalk {
   for(const auto& f:feet.faces){
    // Matching edges of the paving and the fountain steps can
    // differ by a millimetre when transformed to the city frame.
-   float seam=f.landing?.0027f:0.f;
+   // The two surveyed faces of a road seam can round to different
+   // float positions. Keep that sliver from exposing the soil below
+   // the surface to the feet and the follow camera.
+   float seam=f.landing?.0027f:f.type==2&&(f.finish==2||f.finish==3)?.00072f:0.f;
    if(simd_any(p<f.lo.xz-seam)||simd_any(p>f.hi.xz+seam))continue;
    float2 r=f.b.xz-f.a.xz,s=f.c.xz-f.a.xz,q=p-f.a.xz;
    float a=det(r,s);
    if(fabsf(a)<.000002f)continue;
    float u=det(q,s)/a,v=det(r,q)/a;
    if(u<-.00001f||v<-.00001f||u+v>1.00001f){
-    if(!f.landing||f.hi.y-f.lo.y>.075f)continue;
+    if(seam==0)continue;
     float k=seam/fabsf(a);
     if(u< -k*length(s)||v< -k*length(r)||u+v>1+k*length(s-r))continue;
-    u=sat(u);v=std::clamp(v,0.f,1.f-u);
+    if(f.landing){
+     if(f.hi.y-f.lo.y>.075f)continue;
+     u=sat(u);v=std::clamp(v,0.f,1.f-u);
+    }else{
+     // Permit extrapolation by less than a millimetre along a shallow
+     // road plane. A nearly vertical curb must never act as a floor.
+     if(length_squared(cross(f.b-f.a,f.c-f.a))>1.16f*a*a)continue;
+    }
    }
    float y=f.a.y+u*(f.b.y-f.a.y)+v*(f.c.y-f.a.y);
    if(f.type==1){bare=std::max(bare,y);continue;}
@@ -219,6 +248,11 @@ struct CampusWalk {
    path.cap(top,t.r+path.r);
   }
   for(auto& f:lens.faces)if(!path.excludes(f.lo,f.hi))path.face(f.a,f.b,f.c);
+  MovingPanel panel;
+  for(auto& door:lens.doors){
+   panel.update(*door.hinge,p);
+   path.face(panel.moved(door.hinge->pos()),panel.moved(door.b),panel.moved(door.c));
+  }
   return sat((path.best<path.length?path.best-.022f:path.length)/std::max(path.length,.001f));
  }
 };

@@ -19,6 +19,8 @@ import frost
 import cantor
 import rodin
 import date_palms
+import hoover
+import palm_drive
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -144,6 +146,7 @@ def locations(keys,bounds,models):
     frost.landscape(x,y,z,keep)
     understory=np.isin(tags,[i for name,i in keys.items() if name.startswith(('bunchgrass_','shrub_'))])
     cantor.planting(x,z,keep,understory)
+    palm_drive.plant_beds(x,z,tags,keys,models,keep,W,H)
     date_palms.plant(keys,models,x,z,tags,keep,W,H)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
@@ -164,6 +167,7 @@ def generate(dest,bounds):
     images,codes=atlas()
     samples=models(Model(geometry),codes)
     plant=locations({v[0]:i for i,v in enumerate(samples)},bounds,samples)
+    hoover.shape_crowns(samples,plant)
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp=dest.with_suffix('.partial')
     with tmp.open('wb') as out:

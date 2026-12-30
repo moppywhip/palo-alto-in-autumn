@@ -1,6 +1,8 @@
 import {crossings,viaRamps} from './guideRamps.js'
 import {followPass} from './guidePassing.js'
 import {liftX,liftZ} from './graduateLift.js'
+import {nearTower,observation} from './hooverLift.js'
+import {fromTower} from './hooverRoute.js'
 import {terraceGrid} from './presidentRoofPlan.js'
 import {layerRoutes,below} from './layerRoutes.js'
 import {trailX} from './trackWalk.js'
@@ -504,6 +506,10 @@ export class Paths{
    return trip
   }
   if(connected){
+   if(nearTower(position)){
+    const route=fromTower(this,position,to,scenic,Paths,Trail)
+    if(route!==undefined)return route
+   }
    if(onBookSite(position.x,position.z)){
     const {grid,id,join}=bookSide(position.x,position.z)
     const aisle=this.fromStore([position.x,position.z],id,grid)
@@ -666,7 +672,7 @@ export class Trail{
    if(this.pass)return
   }
   while(tick>1e-7&&this.index<this.line.length-1){
-   if(p.terrace&&this.index===this.transfer)break
+   if(this.index===this.transfer&&(p.terrace||observation(p)))break
    let t=this.line[this.index+1]
    const dx=t[0]-p.x,dz=t[1]-p.z,d=hypot(dx,dz)
    if(d<.026){

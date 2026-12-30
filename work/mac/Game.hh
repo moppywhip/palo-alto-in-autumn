@@ -317,6 +317,7 @@ struct Game {
     break;
    case A::cancel:city.stop();notice(@"Free walk");break;
    case A::bike:
+    if(city.tower!=City::outside){notice(@"On foot  ·  Hoover Tower");break;}
     if(camera&&city.atTable())cameraMode(false);
     if(city.seated){city.sit();foodMenu=false;}
     bike=!bike;notice(bike?@"Bicycle  ·  Shift to pedal faster":@"On foot");break;
@@ -473,6 +474,7 @@ struct Game {
   int room=city.auditorium,venue=city.restaurant;
   bool served=city.served;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
+  if(bike&&city.tower!=City::outside){bike=false;refresh=true;}
   if(platform!=city.platform||ride!=city.shuttle||stop!=city.atPlatform||open!=city.boarding)refresh=true;
   if(room!=city.auditorium||bench!=city.bench||venue!=city.restaurant||served!=city.served)refresh=true;
   if(city.served&&!served)audio.serve();

@@ -22,10 +22,64 @@ def local(p):
     return np.einsum('...i,ji->...j',p-origin,axis)
 
 
+def shape_crowns(models, plants):
+    """Train the four courtyard trees clear of the two glazed wings.
+
+    Keep the trunk, the branches over the lawn and the survey spread on
+    the other three sides. Use the same bend for the near and distant
+    branches and their shadows. The source meshes are also planted at
+    other addresses, so only these four trees get their own variants.
+    """
+    trees = np.flatnonzero((abs(plants[:,0]-origin[0])<42.) &
+                           (abs(plants[:,2]-origin[2])<42.))
+    coords = local(plants[trees,:3].astype(float))
+    for index, (x,y,z) in zip(trees,coords):
+        plant = plants[index]
+        label, height, radius, levels = models[int(plant[7])]
+        if y+height*plant[3]<landing or y>landing+4.24:
+            continue
+        # Support plane normal points from the root toward the nearest
+        # part of the facade. Leave enough clearance for gusts.
+        delta = np.clip([x,z],[-16.6,-14.68],[16.6,-5.509])-[x,z]
+        distance = np.linalg.norm(delta)
+        c,s = map(float,plant[4:6])
+        scale = np.hypot(c,s)
+        reach = (distance-.277)/scale
+        if reach>=radius or reach<=0:
+            continue
+        world = axis[[0,2],:][:,[0,2]].T@(delta/distance)
+        normal = np.array([[c,s],[-s,c]])@world/scale
+        side = [np.einsum('ij,j->i',p['p'][:,[0,2]],normal) for p,_ in levels]
+        if max(q.max() for q in side)<reach:
+            continue
+        # Ease the growth towards an asymptote at the wall. Correct the
+        # normals with the inverse transpose of that local compression.
+        mesh = []
+        for (src, indices), q in zip(levels,side):
+            v = src.copy()
+            span = .59*reach
+            excess = np.maximum(0.,q-(reach-span))
+            factor = (1.+(excess/span)**2)**-.5
+            v['p'][:,[0,2]] += ((factor-1.)*excess)[:,None]*normal
+            mask = excess>0.
+            n = v['n'][mask,:3].astype(float)
+            v0 = np.einsum('ij,j->i',n[:,[0,2]],normal)*(factor[mask]**-3-1.)
+            n[:,[0,2]] += v0[:,None]*normal
+            n *= 126./np.maximum(.001,np.linalg.norm(n,axis=1,keepdims=True))
+            assert np.isfinite(n).all() and np.all(np.linalg.norm(n,axis=1)>125.)
+            v['n'][mask,:3] = np.rint(n)
+            mesh.append((v,indices))
+        plant[7] = len(models)
+        models.append(('courtyard_'+label,height,radius,mesh))
+
+
 def entry(key,points,ix):
     u,y,z=local(points).T
-    # Replace only the entrance assembly. Keep the other doors, the
-    # rails at the side, the shaft trim and the arch over each bell.
+    # The operable observation deck replaces the opaque planes and
+    # sparse grilles at the summit. Keep the actual arches and reveals.
+    if key in ('hoover_bell_depth', 'hoover_grille'):
+        return ix[:0]
+    # Keep the other doors, side rails and shaft trim.
     if key in ('hoover_door','hoover_brass','hoover_entry_glass',
                'hoover_arch_inset','hoover_portal_alt','hoover_portal_joint',
                'hoover_lantern_metal','hoover_lantern_glass'):

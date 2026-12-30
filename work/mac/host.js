@@ -5,6 +5,7 @@ import {vehicleGrades,campusCrossings} from '../src/marguerite.js'
 import {shrubModel,gardenModels} from '../src/understory.js'
 import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {observation,towerRoom} from '../src/hooverLift.js'
 import {diningGain} from '../src/dining.js'
 import {Stride,Capacity} from '../src/pose.js'
 import {setPrinter} from '../src/atlas.js'
@@ -97,11 +98,11 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   view(x,z,a,b,lower){walker.go({x,z,a,b,lower})},
   tick(dt,x,z,da,db,flags,pace,fov){
    walker.follow.enabled=!!(flags&16)
-   walker.bike=!!(flags&1);walker.steady=!!(flags&2);walker.p.fov=fov
+   walker.bike=!!(flags&1)&&!towerRoom(walker.p);walker.steady=!!(flags&2);walker.p.fov=fov
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
    const p=walker.p,T=walker.trail,L=walker.shot,q=walker.follow.camera
    const meal=walker.service,v=walker.seat,active=meal.placed(v),offer=walker.table
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'',walker.platform,walker.boarding,walker.riding,v?.shuttle?.stop?.platform||0]
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'',walker.platform,walker.boarding,walker.riding,v?.shuttle?.stop?.platform||0,p.lift?.tower?2:observation(p)?3:towerRoom(p)?1:0]
   }
  }
  return obj

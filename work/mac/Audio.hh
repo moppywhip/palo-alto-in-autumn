@@ -1,14 +1,16 @@
 #pragma once
 #import <AVFoundation/AVFoundation.h>
 #include "City.hh"
+#include "BronzeStrike.hh"
 #include <random>
 #include <cstring>
 // Prepare the sound bed, filtered noise effects, and eight short dry-leaf
 // recordings on launch. A step never has to fetch an asset from disk.
 struct Audio {
- AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil,*china=nil,*dining=nil;
+ AVAudioPlayer *bed=nil,*water=nil,*road=nil,*wheels=nil,*rail=nil,*crossing=nil,*shutter=nil,*china=nil,*dining=nil,*bronze=nil;
  AVAudioPlayer *steps[16]={},*rustle[8]={};
  double lastLeaf=-1;
+ bool carillonReady=false;
  unsigned light=0,heavy=0;
  bool muted=false,paused=false,silent=false,ready=false;
  float volume=.72f;
@@ -18,7 +20,7 @@ struct Audio {
   constexpr uint32_t rate=24000;
   std::mt19937 random(49291+type*117+seed*3);
   std::uniform_real_distribution<float> noise(-1,1);
-  float duration=type==0?.277f:type==1?.312f:type==6?2.4f:type==7?.57f:type==8?.397f:3.5f;
+  float duration=type==9?BronzeStrike::duration:type==0?.277f:type==1?.312f:type==6?2.4f:type==7?.57f:type==8?.397f:3.5f;
   uint32_t n=rate*duration;
   NSMutableData *d=[NSMutableData dataWithLength:44+n*2];
   uint8_t* b=(uint8_t*)d.mutableBytes;
@@ -28,6 +30,10 @@ struct Audio {
   tag(0,"RIFF");u32(4,36+n*2);tag(8,"WAVE");tag(12,"fmt ");u32(16,16);u16(20,1);u16(22,1);
   u32(24,rate);u32(28,rate*2);u16(32,2);u16(34,16);tag(36,"data");u32(40,n*2);
   int16_t* dst=(int16_t*)(b+44);
+  if(type==9){
+   BronzeStrike::render(dst,n,rate);
+   return d;
+  }
   float low=0,mid=0,dull=0,rustle=0;
   for(int i=0;i<n;i++){
    float t=float(i)/rate,N=noise(random);
@@ -110,7 +116,7 @@ struct Audio {
   if(silent)return;
   bed=player([NSData dataWithContentsOfFile:path(folder,@"trees.mp3")],true);
   water=player(effect(2),true);road=player(effect(3),true);wheels=player(effect(4),true);rail=player(effect(5),true);
-  shutter=player(effect(1));china=player(effect(7));
+  shutter=player(effect(1));china=player(effect(7));bronze=player(effect(9));
   dining=player([NSData dataWithContentsOfFile:path(folder,@"restaurant.aif")],true);
   crossing=player(effect(6),true);
   for(int i=0;i<12;i++)steps[i]=player(effect(0,i));
@@ -123,12 +129,12 @@ struct Audio {
   if(paused||muted){
    for(auto a:rustle)[a stop];
    for(auto a:steps)[a stop];
-   [shutter stop];[china stop];
+   [shutter stop];[china stop];[bronze stop];
   }
   lastUpdate=-1;
  }
  ~Audio(){
-  for(auto a:{bed,water,road,wheels,rail,crossing,shutter,china,dining})[a stop];
+  for(auto a:{bed,water,road,wheels,rail,crossing,shutter,china,dining,bronze})[a stop];
   for(auto a:steps)[a stop];
   for(auto a:rustle)[a stop];
  }
@@ -163,7 +169,18 @@ struct Audio {
    }
   }
   auto& p=city.p;
+  // At the first footfall out of the elevator, ring a single bell.
+  // Moving between openings or reopening a menu never retriggers it.
+  if(city.tower==City::cabin)carillonReady=true;
+  else if(city.tower!=City::belfry){
+   carillonReady=false;
+   if(bronze.playing)[bronze setVolume:0 fadeDuration:.34];
+  }
   if(!menu&&city.foot&&now-lastStep>.142){
+   if(carillonReady&&city.tower==City::belfry){
+    carillonReady=false;
+    bronze.volume=volume*.288f;bronze.currentTime=0;[bronze play];
+   }
    lastStep=now;
    int n=(stepNumber++%4)+(city.terrain==178?12:p.z< -456&&p.y<.89f?8:(city.terrain==0||city.terrain==7)?4:0);
    AVAudioPlayer* fx=steps[n];fx.volume=volume*(.201f+sat(p.speed*.141f)*.239f);
@@ -178,6 +195,8 @@ struct Audio {
   float d=std::min(hypotf(x-14.2f,z-16.71f),hypotf(x-435.1f,z-25.43f)*1.28f);
   // The two screens share a lobby but are set well back from Emerson.
   float spill=city.auditorium?(city.seated?.043f:.165f):1;
+  if(city.tower==City::cabin)spill*=.078f;
+  if(city.tower==City::lobby)spill*=.311f;
   auto set=[&](AVAudioPlayer *a,float v){[a setVolume:volume*spill*(menu?.41f:1)*v fadeDuration:.186];};
   if(z< -456){
    // Open creek bed. Only the bridge itself cuts the high frequencies.

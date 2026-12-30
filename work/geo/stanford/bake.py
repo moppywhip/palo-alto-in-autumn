@@ -27,8 +27,12 @@ import courtyard
 import flomo
 import cantor
 import museum_way
+import palm_signs
 import hoover
 import hoover_portal
+import hoover_lobby
+import hoover_exhibits
+import belfry
 import rodin
 import cantor_wing
 import frost
@@ -166,6 +170,26 @@ class Library:
             inlay=-15
         if name=='carved travertine':
             inlay=-17
+        if name.startswith('belfry ') and name!='belfry floor':
+            inlay=-18
+        if name=='clear glazing':
+            inlay=-19
+        if name=='bell bronze':
+            inlay=-20
+        if name in ('porphyry','veined stone'):
+            inlay=-21
+        if name=='hoover marble':
+            inlay=-22
+        if name=='weathered paint':
+            inlay=-26
+        if name=='museum plaster':
+            inlay=-25
+        if name=='tactile tile':
+            inlay=-24
+        if name=='hoover carpet':
+            inlay=-23
+        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving'):
+            inlay=-18
         if name in ('rodin limestone','dressed travertine'):
             inlay=-14
         if name=='rodin bronze frame':
@@ -450,6 +474,10 @@ class District:
         if name==hoover.hall:
             self.overlay(None,hoover.approach(),'ground','Hoover entrance walk')
             self.overlay(None,hoover_portal.front(),'buildings','Hoover entrance')
+            self.overlay(None,hoover_lobby.floors(),'ground','Hoover lobby paving')
+            self.overlay(None,hoover_lobby.hall(),'buildings','Hoover rotunda')
+            self.overlay(None,hoover_exhibits.galleries(),'buildings','Hoover exhibits')
+            self.overlay(None,belfry.gallery(),'buildings','Hoover observation deck')
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
@@ -552,6 +580,8 @@ def main():
     for patch in [boundary.palo,scene.oval,scene.museum]:
         patch.draw()
         scene.overlay(getattr(patch,'source',patch),patch.write(),'ground','pavement')
+    if scene.oval.streets:
+        scene.overlay(None,palm_signs.fixtures(scene.oval),'buildings','Palm Drive signs')
     underlay.fit(scene)
     print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
     scene.write(args.dest/'campus.bin')

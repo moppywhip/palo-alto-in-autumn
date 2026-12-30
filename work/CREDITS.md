@@ -204,9 +204,21 @@ The following textures are dedicated to the public domain under
 
 The remaining botanical maps, ground patterns, architectural details, signs
 and models use geometry and painting code in the source. The outdoor ambience
-in `trees.mp3`, the dining room loop in `restaurant.aif` and the [trailer’s original score](https://moppywhip.github.io/palo-alto-in-autumn/) were made with Sound. The trailer mixes the score with that outdoor recording and the footsteps, railway and bicycle sounds produced by `mac/Audio.hh`. Business names and marks identify the
+in `trees.mp3`, the dining room loop in `restaurant.aif` and the [trailer’s original score](https://moppywhip.github.io/palo-alto-in-autumn/) were made with Sound. The trailer mixes the score with that outdoor recording and the footsteps, ceramic clink, railway and bicycle effects in `mac/Audio.hh`. The tower bell in the game and trailer is synthesized in `mac/BronzeStrike.hh`. Business names and marks identify the
 places depicted. This project has no affiliation with those businesses,
 the City, Stanford, the school or the school district.
+
+## Prints in Hoover Tower
+
+The two 1917 posters in the Herbert Hoover Room are Library of Congress Prints and Photographs Division scans from the [U.S. Food Administration campaign](https://www.loc.gov/pictures/item/2002722585/), including [Charles E. Chambers’ illustration](https://www.loc.gov/pictures/item/2002720171/). The mounts conceal the colour chart and scan borders. The three views of Stanford's arches, south arcade and gates are [Historic American Buildings Survey CA-2172](https://www.loc.gov/item/ca1002/), photographs 1, 20 and 22 from the same division. In-game display materials, captions and arrangement are interpretations. See [the campus references](references/stanford.md) for the room photographs.
+
+The seven black and white prints on the freestanding and wall banners also come from the Library of Congress. Its catalog lists no known restrictions on publication. The original JPGs in `assets/stanford/print` use the catalog numbers as filenames.
+
+* American National Red Cross Collection, [soup kitchen in Italy](https://www.loc.gov/pictures/item/2017668081/), [a meal in Paris](https://www.loc.gov/pictures/item/2017673910/) and [shoes for refugees in Rimini](https://www.loc.gov/pictures/item/2002699980/).
+* National Photo Company Collection, [Herbert Hoover’s inauguration](https://www.loc.gov/pictures/item/2016843245/). Harris & Ewing Collection, [signing the Farm Relief Bill](https://www.loc.gov/pictures/item/2016889328/).
+* Bain News Service, [wireless broadcast](https://www.loc.gov/pictures/item/2014710992/), and [a radio listener](https://www.loc.gov/pictures/item/2012649424/).
+
+The Lou Henry Hoover Room displays four front pages preserved by the Hoji Shinbun Digital Collection. The issues are *Shin Nippon* (18 November 1887), *Ai Koku* (9 September 1892), *The Liberty* (12 December 1890) and *The Nineteenth Century* (28 December 1888). See the [section on censorship in Japan](https://histories.hoover.org/choosing-freedom/main/). That catalog also provides the four July 1942 photographs from Manzanar by Dorothea Lange for the War Relocation Authority. The filenames use National Archives identifiers [538162](https://catalog.archives.gov/id/538162), [538128](https://catalog.archives.gov/id/538128), [528167](https://catalog.archives.gov/id/528167) and [538174](https://catalog.archives.gov/id/538174).
 
 ## Vehicles
 

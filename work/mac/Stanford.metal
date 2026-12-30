@@ -8,13 +8,19 @@ struct SchoolFinish {
 vertex Draw campusVertex(device const Vertex* v [[buffer(0)]],constant Frame& f [[buffer(1)]],uint k [[vertex_id]]){
  Vertex a=v[k];
  Draw o;
- o.fromEye=float3(a.p)-f.eyeTime.xyz;
+ float3 p=float3(a.p),n=float3(a.info.xyz)/126.f;
+ o.drift=0;
+ if(hinged(a.uv)){
+  swing(p,n,a.uv,f.walker);
+  o.drift=hingeMotion(p,a,f);
+ }
+ o.fromEye=p-f.eyeTime.xyz;
  o.position=projectEye(o.fromEye,f);
- o.norm=half3(a.info.xyz)/126.h;
+ o.norm=half3(n);
  o.uv=a.uv;
  o.color=half4(half3(a.color.rgb)/255.h,1.h);
  o.mat=ushort((int(a.info.w)+64)*256+int(a.color.a));
- o.drift=0;o.fade=1;o.loose=0;
+ o.fade=1;o.loose=0;
  return o;
 }
 
@@ -99,6 +105,16 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   }
   if(look.detail.z>0.f&&image.a<half(look.detail.z))discard_fragment();
   base*=unpremul(image);
+  if(art==-26){
+   // Loose aggregate and flaked pigment along the back of the gallery.
+   float px=max(length(dfdx(uv)),length(dfdy(uv)));
+   float pitting=(noise(uv*231.f)-.5f)*(1.f-smoothstep(.0008f,.0031f,px));
+   float chipped=noise(uv*85.f)*.48f+noise(uv*22.f)*.33f+noise(uv*8.f)*.19f;
+   float spall=smoothstep(.63f,.802f,chipped+.307f*pitting+.361f*smoothstep(.8f,.961f,uv.x));
+   base=mix(base,float3(.651f,.592f,.498f),spall);
+   base*=.711f+.537f*chipped+.492f*pitting;
+   rough=.816f+.146f*spall;
+  }
   if(art==-10||art==-11){
    // The three transoms were recorded in deep shade. Relight the
    // figures with the sun and bounced light under the portico.
@@ -113,6 +129,65 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=1.f+close*(.21f*pebble-.143f*joint);
    rough+=close*.29f*pebble;
   }
+ }else if(look.record.w==-21||look.record.w==-22){
+  // Veins continue around the turned columns. On the lobby floor turn
+  // each slab a quarter turn and cut the joints in the portal frame.
+  bool floorSlab=look.record.w==-22;
+  float2 v=p.xz-float2(-1696.24685f,874.96283f);
+  float2 st=float2(dot(v,float2(-.403396f,-.915026f)),dot(v,float2(.915026f,-.403396f)));
+  float2 q=floorSlab?st:float2(st.x+.577f*st.y,p.y-.087f*st.y);
+  float pixel=max(.0001f,max(length(dfdx(q)),length(dfdy(q))));
+  float joint=0.f;
+  if(floorSlab){
+   float2 slab=floor(st/.907f+.5f);
+   float2 edge=abs(fract(st/.907f+.5f)-.5f);
+   joint=(1.f-smoothstep(.00075f,.0012f+pixel,.907f*(.5f-max(edge.x,edge.y))))*min(1.f,.003f/pixel);
+   if(hash(slab)>.5f)q=float2(st.y,-st.x);
+   q+=9.11f*hash(slab.yx+.375f);
+  }
+  float cloud=noise(q*1.93f);
+  float fine=1.f-smoothstep(.002f,.026f,pixel);
+  float line=(noise(q*6.45f)-.5f)*.292f+(noise(q*38.f)-.5f)*.097f*fine;
+  float ridge=abs(noise(q*2.412f+cloud*.778f+line)+line-.48f);
+  float vein=(1.f-smoothstep(.001f,.036f+pixel*1.93f,ridge))*min(1.f,.013f/pixel);
+  float pore=(noise(q*105.f)-.5f)*fine;
+  base*=.835f+.288f*cloud+.239f*line+.122f*pore-.464f*joint;
+  base=mix(base,float3(.874f,.795f,.747f),vein*(floorSlab?.078f:.065f));
+  rough=(floorSlab?.183f:.196f)+.102f*line+.294f*joint+.063f*pore;
+ }else if(look.record.w==-23){
+  // The pile alternates direction in neighbouring carpet tiles.
+  float2 d=p.xz-float2(-1696.24685f,874.96283f);
+  float2 st=float2(dot(d,float2(-.403396f,-.915026f)),dot(d,float2(.915026f,-.403396f)));
+  float2 tile=floor(st/.611f);
+  float px=max(length(dfdx(st)),length(dfdy(st)));
+  float nap=fract(.5f*(tile.x+tile.y));
+  float2 grain=nap>.1f?st.yx:st;
+  float tufts=(noise(grain*float2(149.f,52.f))-.5f)*(1.f-smoothstep(.003f,.018f,px));
+  base*=.898f+.115f*nap+.071f*hash(tile)+.421f*tufts+.089f*noise(grain*float2(28.f,6.f));
+  rough=.927f;
+ }else if(look.record.w==-25){
+  // White lime plaster. Fine float marks only show within arm's reach.
+  float2 st=float2(p.x+.061f*p.z,p.y+.415f*p.z);
+  float foot=max(length(dfdx(st)),length(dfdy(st)));
+  float grit=(1.f-smoothstep(.0015f,.009f,foot))*(noise(st*148.f)-.5f);
+  float wash=.66f*noise(st*1.87f)+.34f*noise(st*7.25f);
+  base*=.967f+.066f*wash+.048f*grit;
+  rough=.834f+.13f*grit;
+ }else if(look.record.w==-24){
+  // 23 mm truncated domes on a 61 mm grid. Fade relief into the
+  // average tile colour once a ring falls below the sampling rate.
+  float2 st=i.uv/.061f;
+  float px=max(length(dfdx(st)),length(dfdy(st)));
+  float2 center=fract(st)-.5f;
+  float r=length(center);
+  float relief=1.f-smoothstep(.081f,.43f,px);
+  float ring=smoothstep(.088f,.142f,r)*(1.f-smoothstep(.171f,.223f,r));
+  float2 gradient=center*(.79f*ring*relief/max(r,.001f));
+  n=normalize(n+float3(dot(gradient,float2(.917712f,.397237f)),0.f,
+                       dot(gradient,float2(-.397237f,.917712f))));
+  float wash=noise(p.xz*5.514f);
+  base*=.966f+.059f*wash+relief*(.092f*(1.f-smoothstep(.107f,.151f,r))-.184f*ring);
+  rough=.686f;
  }else if(look.record.w==-16){
   // Joints in the exposed-aggregate walk follow the edges of each
   // panel. Only add small mineral inclusions, fading below a pixel.
@@ -200,7 +275,7 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   base=mix(base,grass,entry);
   if(entry>.68f)m=4;
  }
- if(f.film.w>2.5f){
+ if(f.film.w>2.5f&&look.record.w>-21){
   float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
   if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
  }
@@ -243,6 +318,18 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float grain=noise(float2(board.x*.927f,board.y*72.f+2.156f*tone));
   base*=.919f+.128f*tone-.366f*seam+.069f*(grain-.5f)*saturate(1.f-14.f*footprint);
   rough=.37f+.19f*tone;
+ }
+ if(look.record.w==-20){
+  // The newer bronze castings still have a warm blush, the older
+  // bells have a mottled blue-green patina below their headstocks.
+  float2 uv=float2(p.x*.669f+p.z,p.y+.095f*p.x);
+  float detail=1.f-smoothstep(.002f,.018f,max(length(dfdx(uv)),length(dfdy(uv))));
+  float pits=detail*(noise(uv*117.f)-.5f);
+  float age=smoothstep(.43f,.874f,noise(uv*6.7f)*.65f+.35f*noise(uv*23.f));
+  base*=mix(float3(1.119f,1.067f,.995f),float3(.789f,1.053f,1.185f),age);
+  base*=.861f+.23f*noise(uv*31.624f)+.134f*pits+.132f*saturate(n.y);
+  rough=.425f+.143f*age+.117f*pits;
+  m=181;
  }
  if(look.record.w==-12||look.record.w==-13){
   // Brown-black cast bronze with a cooler residue in weathered patches.
@@ -315,4 +402,117 @@ inline float3 frostLight(float3 p,float3 n,float dusk){
  float halo=exp(-sqr((z-9.41f)*.235f)-sqr(x*.167f));
  fill+=float3(1.04f,.539f,.282f)*halo*(.219f+.156f*visibility);
  return warm*(fill+pools*visibility);
+}
+
+
+// Local coordinates match the centre of the front landing. The two arrays
+// of spots graze the case walls. Daylight recedes under the groin vault.
+// Limit the light to the actual gallery and lift footprints.
+inline float3 towerLight(float3 p,float3 n,float3 eye,float3 base,float dusk){
+ float3 rel=p-float3(-1696.24685f,6.045f,874.96283f);
+ float2 u=float2(-.403396f,-.915026f),v=float2(.915026f,-.403396f);
+ float x=dot(rel.xz,u),z=dot(rel.xz,v),y=rel.y;
+ float2 shaft=abs(float2(x+3.358f,z+22.677f));
+ float car=(1.f-smoothstep(.83f,1.055f,shaft.x))*(1.f-smoothstep(.883f,1.27f,shaft.y));
+ float3 warm=float3(1.19f,.965f,.71f);
+ float3 lamp=car*(.663f+.415f*n.y)*warm;
+ if(y>8.51f)return lamp*base;
+ float w=abs(x);
+ float center=(1.f-smoothstep(4.251f,4.66f,w))*(1.f-smoothstep(-.739f,-.398f,z))*smoothstep(-13.68f,-13.14f,z);
+ float side=smoothstep(4.383f,4.833f,w)*(1.f-smoothstep(16.24f,16.62f,w))*
+            smoothstep(-14.704f,-14.41f,z)*(1.f-smoothstep(-5.742f,-5.471f,z));
+ float west=(1.f-smoothstep(3.012f,3.19f,abs(x+1.44f)))*(1.f-smoothstep(-13.614f,-13.231f,z))*smoothstep(-21.71f,-21.327f,z);
+ float3 N=float3(dot(n.xz,u),n.y,dot(n.xz,v));
+ float fade=1.f-smoothstep(8.261f,8.498f,y);
+ float3 from=float3(-x,6.09f-y,-8.421f-z);
+ float horizon=.956f*exp(-.137f*(sqr(z+1.325f)+.53f*x*x))*(1.f-dusk);
+ float bounce=.433f+.72f*saturate(dot(N,normalize(from))+.18f)/(1.f+.031f*dot(from,from));
+ float column=length(abs(float2(x,z+8.427f))-2.676f);
+ float edgeGlow=exp(-3.16f*sqr(column-.478f)-.993f*sqr(y-5.757f));
+ float3 light=center*fade*(float3(1.23f,1.104f,1.029f)*bounce+float3(.41f,.352f,.241f)*edgeGlow+horizon*float3(.912f,.985f,1.079f));
+ float dz=abs(z+10.088f);
+ float cast=exp(-.67f*sqr(dz-3.161f)-.783f*sqr(fract((w-.409f)/1.69f)*2.f-1.f));
+ float lit=.447f+.877f*cast*smoothstep(.0f,.93f,y)*(1.f-smoothstep(2.63f,4.24f,y));
+ float3 caseLight=float3(1.132f,1.017f,.919f)*lit;
+ float2 aisle=float2(abs(x+1.41f)-1.72f,fract((z+1.128f)/2.662f)-.5f);
+ float bulbs=.37f+.348f/(1.f+dot(aisle,aisle)+.174f*sqr(y-3.3f));
+ light+=(caseLight*side+warm*bulbs*west)*(1.f-smoothstep(3.36f,4.299f,y));
+ // Reflect the entrance on the polished stone. Project onto the vertical
+ // plane of the arch so the transom and mullions stay put as one walks.
+ float3 ray=reflect(-eye,n);
+ float3 R=float3(dot(ray.xz,u),ray.y,dot(ray.xz,v));
+ float grazing=sqr(saturate(1.f-abs(dot(n,eye))));
+ float3 gleam=0.f;
+ if(center>0.f&&(column<.899f||y<.013f)){
+  float door=0.f;
+  float3 sky=float3(1.033f,1.136f,1.289f)*(1.f-.931f*dusk);
+  if(R.z>.029f){
+   float depth=(-.691f-z)/R.z;
+   float2 hit=float2(x,y)+R.xy*depth;
+   float blur=.025f+.031f*depth;
+   float radial=length(float2(hit.x,max(hit.y-4.294f,0.f)));
+   float masks=1.f-smoothstep(1.394f-blur,1.394f+blur,radial);
+   float iron=exp(-sqr(hit.x/blur))+.74f*exp(-sqr((hit.y-3.42f)/blur));
+   door=masks*smoothstep(-.23f,.236f,hit.y)*(1.f-.531f*iron);
+  }
+  if(column<.458f&&y>.429f&&y<4.494f){
+   // Tall soft panels of cool daylight from the adjacent exhibition
+   // cases. Sample both directions on the cylinder, even in the rear.
+   float along=(4.49f-sign(R.x)*x)/max(.039f,abs(R.x));
+   float2 corner=float2(z+8.74f,y-1.72f)+R.zy*along;
+   float panel=exp(-.919f*sqr(corner.x)-.187f*sqr(corner.y));
+   gleam+=center*(.065f+.24f*grazing)*(.214f*warm+1.87f*panel+2.83f*sky*door);
+  }else if(column<.873f&&y>=4.494f&&y<5.304f){
+   // Warmer specular response of the gilt leaves at the spring line.
+   float gleamUp=smoothstep(.31f,.95f,R.y);
+   gleam+=center*float3(1.331f,.905f,.463f)*(.084f*gleamUp+.51f*door+.035f*grazing);
+  }else if(y<.013f&&n.y>.91f&&R.y>.002f){
+   float2 slab=fract(float2(x,z)/.907f+.5f);
+   float seam=min(min(slab.x,slab.y),min(1.f-slab.x,1.f-slab.y));
+   float polish=.67f+.31f*smoothstep(.001f,.009f,seam);
+   // Reflections of the pale upper vault and dark column silhouettes.
+   float2 b=float2(x,z+8.427f);
+   float pillars=1.f;
+   for(int i=0;i<4;++i){
+    float2 d=float2(i&1?2.676f:-2.676f,i&2?2.676f:-2.676f)-b;
+    float t=clamp(dot(d,R.xz)/max(.001f,dot(R.xz,R.xz)),0.f,4.94f/R.y);
+    pillars*=smoothstep(.135f,.58f+.05f*t,length(d-t*R.xz));
+   }
+   gleam+=center*polish*(.026f+.113f*grazing)*(.583f*warm+2.92f*sky*door)*pillars;
+  }
+ }
+ if(y<.013f&&n.y>.91f&&west>0.f&&R.y>.002f){
+  float2 ceiling=float2(x,z)+R.xz*(3.35f/R.y);
+  float2 grid=float2(abs(ceiling.x+1.41f)-1.72f,2.662f*(fract((ceiling.y+1.128f)/2.662f)-.5f));
+  gleam+=warm*west*(.007f+.086f*exp(-12.38f*dot(grid,grid)))*smoothstep(-21.6f,-20.83f,ceiling.y);
+ }
+ return (light+lamp)*base+gleam;
+}
+
+// Indirect light from the eight open arches, plus the recessed lights
+// in the booth and the cylindrical pendants inside the carillon cage.
+// The walk shares the regular shadow pass and ambient occlusion.
+inline float3 galleryLight(float3 p,float3 n,float dusk){
+ float3 rel=p-float3(-1716.4793f,65.5393f,885.2846f);
+ float2 u=float2(-.403396f,-.915026f),v=float2(.915026f,-.403396f);
+ float x=dot(rel.xz,u),z=dot(rel.xz,v),h=rel.y;
+ float2 r=abs(float2(x,z));
+ float upper=1.f-smoothstep(6.53f,7.32f,h);
+ float area=upper*(1.f-smoothstep(6.051f,6.979f,length(r)))*smoothstep(-.111f,-.01f,h);
+ if(area<=0.f)return 0;
+ float side=dot(normalize(float3(rel.x,.0001f,rel.z)),n);
+ float skyward=.123f+.153f*saturate(side*.6f+n.y*.51f+.44f);
+ float3 window=float3(1.022f,1.004f,.983f)*skyward*(1.f-.686f*dusk);
+ float2 d=r-float2(1.292f,2.297f);
+ float3 toward=float3(u.x,0,u.y)*(-d.x*sign(x))+float3(v.x,0,v.y)*(-d.y*sign(z));
+ toward.y=5.486f-h;
+ float cast=smoothstep(2.22f,2.795f,h)*(1.f-smoothstep(2.783f,3.87f,max(r.x,r.y)));
+ float flux=(.41f+1.96f*saturate(dot(n,normalize(toward))))/(.841f+dot(toward,toward));
+ float stage=cast*(.253f+flux);
+ float room=(1.f-smoothstep(2.12f,2.87f,abs(z)))*(1.f-smoothstep(1.757f,2.474f,abs(x-.693f)));
+ float2 spot=float2(abs(x-.584f)-1.256f,r.y-1.723f);
+ float down=2.37f-h;
+ float lamps=room*(1.f-smoothstep(2.21f,2.46f,h));
+ float fill=.314f+.974f*(.583f+.417f*n.y)/(1.f+dot(spot,spot)+.222f*down*down);
+ return area*(window+(stage+.713f*lamps*fill)*float3(1.12f,.99f,.789f));
 }

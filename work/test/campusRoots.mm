@@ -14,13 +14,13 @@ struct Visits {
   throw std::runtime_error("Campus floor regression");
  }
  struct Waypoint {float x,z;};
- void both(std::initializer_list<Waypoint> path,float2 base,float yaw,float low,float high,float drop=.288f){
+ void both(std::initializer_list<Waypoint> path,float2 base,float yaw,float low,float high,float drop=.288f,float start=CampusWalk::missing){
   vector<float2> points;
   for(auto q:path)points.push_back(local(base.x,base.y,yaw,float2{q.x,q.z}));
   for(int direction=0;direction<2;direction++){
    // Alternate a 60 Hz walking pace and longer steps under load.
    for(float pace:{.03f,.112f}){
-    float y=CampusWalk::missing;
+    float y=start;
     for(size_t i=1;i<points.size();i++){
      float2 a=points[i-1],b=points[i];
      int n=std::max(1,int(ceilf(length(b-a)/pace)));
@@ -39,7 +39,33 @@ struct Visits {
    std::reverse(points.begin(),points.end());
   }
  }
+ void palmCrossings(){
+  // Both sidewalks up Palm and the shared middle. Sweep the whole
+  // opening on foot, including where the two street meshes meet.
+  const float2 origin={-1968.68675f,693.45f};
+  const float yaw=-.408504f;
+  for(int i:{0,1})for(int band=-7;band<=7;band++){
+   float x=(i?644.636f:529.83f)+band*.196f;
+   float slope=i?.042f:-.021f;
+   float prior=CampusWalk::missing;
+   for(int k=0;k<=1310;k++){
+    float z=-14.f+k*.02f;
+    auto p=local(origin.x,origin.y,yaw,{x+z*slope,z});
+    int code;
+    float y=w.grade(p.x,p.y,prior,&code);
+    check(y>1.35f&&y<2.50f&&code!=4,"Gap in Palm crossing",p,y);
+    check(!k||fabsf(y-prior)<.026f,"Raised curb in Palm crossing",p,y);
+    check(!w.solid(p.x,p.y,y,.286f),"Blocked Palm crossing",p,y);
+    prior=y;
+    steps++;
+   }
+   trips++;
+  }
+  for(float z:{-13.456f,11.21f})
+   both({{635.f,z},{663.f,z}},origin,yaw,1.21f,1.94f,.072f);
+ }
  void run(){
+  palmCrossings();
   const float2 garden={-2146.345,442.22};
   float a=-.406213;
   both({{-21,0},{21,0}},garden,a,11.02,11.99);
@@ -72,11 +98,30 @@ struct Visits {
        float2{-2453,925},-.552,16.4,21.9);
   const float2 hoover={-1696.246852f,874.962832f};
   constexpr float towerYaw=-1.98602152f;
+  // Keep the upper deck on its own level. Do a full circuit, with
+  // excursions to all eight sills and contact with their iron grilles.
+  const float2 gallery=local(hoover.x,hoover.y,towerYaw,{-1.283f,-22.677f});
+  constexpr float deck=65.5393f;
+  both({{0,4.41},{3.24,3.19},{4.33,0},{3.25,-3.23},{0,-4.44},
+        {-3.286,-3.216},{-4.313,0},{-3.181,3.207},{0,4.41}},
+       gallery,towerYaw,deck-.012f,deck+.012f,.04f,deck);
+  for(int side=0;side<8;side++){
+   float yaw=towerYaw+side*M_PI_4;
+   both({{0,4.465},{0,6.394}},gallery,yaw,deck-.012f,deck+.012f,.04f,deck);
+   for(float x:{-.625f,0.f,.625f}){
+    bool bar=false;
+    for(float d=6.45f;d<=7.31f;d+=.079f){
+     auto q=local(gallery.x,gallery.y,yaw,{x,d});
+     bar|=w.solid(q.x,q.y,deck,.286f);
+    }
+    check(bar,"Open edge at bell grille",gallery,deck);
+   }
+  }
   // At the tower, the first riser must be climbable off centre. The
   // camera and a fresh spawn also need the correct tread without a
   // prior height from the preceding step.
   for(float x:{-.98f,-.51f,-.361f,.355f,.56f,1.f}){
-   both({{x,35.f},{x,-.262f}},hoover,towerYaw,3.94,6.06,.159);
+   both({{x,35.f},{x,.478f}},hoover,towerYaw,3.94,6.06,.159);
    for(float z=-.29f;z<29.444f;z+=.043f){
     auto p=local(hoover.x,hoover.y,towerYaw,{x,z});
     int finish=0;
@@ -86,6 +131,15 @@ struct Visits {
     if(z>4.068f&&z<5.53f)check(fabsf(h-5.005f)<.012f,"Hoover intermediate landing",p,h);
    }
   }
+  for(float x:{-.356f,.356f}){
+   both({{x,33.f},{x,-2.f},{0,-10.75f},{0,-16.8f}},hoover,towerYaw,3.94,6.06,.159);
+  }
+  // The main entrance, the turn beyond the rotunda and the car
+  // floor line up with the doorway under the bells 59.49 m above.
+  both({{-.458,-.027},{-.458,-3.96},{0,-8.45},{0,-15.445},{-3.358,-18.689},
+        {-3.358,-22.677}},hoover,towerYaw,6.032f,6.078f,.02f,6.045f);
+  both({{-2.075,0},{-2.075,2.893},{0,4.478}},
+       gallery,towerYaw,deck-.013f,deck+.038f,.02f,deck);
   for(float z:{1.3f,2.32f,3.82f,4.95f,5.99f,6.68f}){
    auto p=local(hoover.x,hoover.y,towerYaw,{0.f,z});
    float h=w.grade(p.x,p.y);

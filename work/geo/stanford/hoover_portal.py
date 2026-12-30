@@ -163,20 +163,26 @@ def street_number(p):
 def doors(p):
     # Seven lights above the entrance, two pairs in the doors, one
     # in each sidelight. The heavy mullions meet the arch on a radius.
-    glass=(50,62,68)
+    glass=(177,255,0)
     oxide=(53,60,57)
     shadow=(37,37,33)
     brass=(164,133,79)
+    panel=p
     def frame(u,w,y,h,d=.041,z=glass_z+.017,rgb=iron):
-        p.box((u,z),w,d,y,h,rgb,finish=bronze)
-    p.face([(-clear,landing,glass_z),(clear,landing,glass_z),
-            (clear,spring,glass_z),(-clear,spring,glass_z)],glass,'hoover glazing')
+        panel.box((u,z),w,d,y,h,rgb,finish=bronze)
+
+    def pane(g,x,w,y,top):
+        a,b=x-w*.5,x+w*.5
+        g.face([(a,y,glass_z),(b,y,glass_z),(b,top,glass_z),(a,top,glass_z)],
+               glass,'clear glazing')
+
+    head=landing+2.363
+    pane(p,0,2*clear,head,spring)
     for j in range(24):
         arc=[polar(clear,glass_z,i*pi/48) for i in range(2*j,2*j+3)]
-        p.face([(0.,spring,glass_z),*arc],glass,'hoover glazing')
+        p.face([(0.,spring,glass_z),*arc],glass,'clear glazing')
     band(p,[(clear-.079,glass_z+.045),(clear+.041,glass_z+.045,iron),
             (clear+.049,glass_z-.016,shadow)],48,bronze)
-    head=landing+2.363
     # Four transom rows up to the spring and two more in the arch.
     for i in range(7):
         y=head+i*(spring-head)/3.48
@@ -190,16 +196,26 @@ def doors(p):
         frame(x,.073 if abs(i)==2 else .027,head,top-head)
     for u in [-1.384,-.817,.817,1.384]:
         frame(u,.076,landing,spring-landing,.113,glass_z+.033)
+    def base(sign,x,w):
+        # Weathered kick plates and raised panel moulding.
+        frame(sign*x,w,landing,.335,.069,glass_z+.04,oxide)
+        frame(sign*x,w-.09,landing+.049,.222,.025,glass_z+.081,shadow)
+        frame(sign*x,w-.126,landing+.066,.188,.022,glass_z+.089,oxide)
+        frame(sign*x,w,landing+.323,.018,.019,glass_z+.081,brass)
+        for i in range(1,4):
+            y=landing+.323+i*.498
+            frame(sign*x,w,y,.035,.033,glass_z+.038)
+
+    moving=[]
     for sign in (-1,1):
-        # Weathered kick plates, raised panel moulding and sill.
-        for x,w in [(.412,.765),(1.103,.498)]:
-            frame(sign*x,w,landing,.335,.069,glass_z+.04,oxide)
-            frame(sign*x,w-.09,landing+.049,.222,.025,glass_z+.081,shadow)
-            frame(sign*x,w-.126,landing+.066,.188,.022,glass_z+.089,oxide)
-            frame(sign*x,w,landing+.323,.018,.019,glass_z+.081,brass)
-            for i in range(1,4):
-                y=landing+.323+i*.498
-                frame(sign*x,w,y,.035,.033,glass_z+.038)
+        pane(p,sign*1.103,.531,landing,head)
+        base(sign,1.103,.498)
+        # Moving surfaces own their hinges. The handle, bars and glass
+        # rotate together when the walker approaches either side.
+        leaf=Pieces(origin,axis)
+        panel=leaf
+        pane(leaf,sign*.393,.751,landing+.334,head-.05)
+        base(sign,.412,.765)
         frame(sign*.406,.027,landing+.34,1.94,.03,glass_z+.043)
         frame(sign*.772,.06,landing+.33,2.03,.057,glass_z+.042)
         frame(sign*.033,.06,landing+.024,2.34,.079,glass_z+.034)
@@ -208,9 +224,11 @@ def doors(p):
         x=sign*.068
         frame(x,.073,landing+.742,.481,.014,glass_z+.083,shadow)
         for z in [.793,1.185]:
-            p.tube((x,landing+z,glass_z+.083),(x,landing+z,glass_z+.176),.017,brass,10)
-        p.pole((x,glass_z+.174),landing+.778,.425,.0174,gold,12)
-    frame(0.,2.86,landing,.023,.195,glass_z+.049,(128,112,86))
+            leaf.tube((x,landing+z,glass_z+.083),(x,landing+z,glass_z+.176),.017,brass,10)
+        leaf.pole((x,glass_z+.174),landing+.778,.425,.0174,gold,12)
+        moving.append((leaf, sign))
+        panel=p
+    frame(0.,2.86,landing,.009,.195,glass_z+.049,(128,112,86))
     # Two visitor notices on the right sidelight. The real sheets
     # change. Summarize the permanent exhibits and visiting information.
     notices=[
@@ -227,6 +245,7 @@ def doors(p):
         key='tower-notice-'+str(i)
         p.palette(key,sheet,'notice paper')
         p.run((1.099,glass_z+.012),np.array([1.,0.]),.238,landing+1.416-.504*i,.316,key)
+    return moving
 
 
 def rail(p):
@@ -275,7 +294,9 @@ def front():
     arch(p)
     columns(p)
     street_number(p)
-    doors(p)
+    moving=doors(p)
     rail(p)
     lanterns(p)
-    return p.finish()
+    yield from p.finish()
+    for leaf,sign in moving:
+        yield from leaf.hinged((sign*.788, glass_z+.025), sign)

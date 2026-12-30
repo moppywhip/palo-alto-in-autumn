@@ -134,9 +134,11 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Shift M | Florence Moore Hall, dining terrace |
 | Shift R | Rodin Sculpture Garden, facing *The Gates of Hell* |
 
-### From town to Stanford in Preview 53
+### From town to Stanford
 
 From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided walk goes under the tracks at the station, up Palm Drive, past the Oval and into the Main Quad. Use **B** to ride a bike, or **X** to leave the guide and explore on your own.
+
+For a view back across campus, press **M**, **Shift 4**, then **Space**. Climb the steps of Hoover Tower and go through the bronze doors. The two rooms off the lobby have exhibits. Continue through the arch at the back and bear left. Walk into the elevator and watch the floor indicator above the doors. Step out on the observation deck to hear one of the bells. To come down, walk back into the elevator. You can also pick a stop on the map and press **Return** to follow the guide downstairs.
 
 To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform South at University Circle. Press **Q** by the sign to board or wait for the next P. Drag to look around, press **E** for an outside view or **C** to take pictures. **Q** steps off at the stop. Underway, **Q** skips to the other end. You can catch the return at the Oval with **M**, **Shift O**, **Space**.
 
@@ -216,6 +218,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
 | Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
+| Hoover Tower | `npm run check -- tower` | Enter the galleries, ride the elevator, circle the bells and follow a route out |
 | Camera and map | `npm run check -- camera arrivals` | Walk, ride, focus the lens and change destinations |
 | A crossing | `npm run check -- --route galvez-cross` | Cross El Camino in both directions through successive light cycles |
 | All recorded routes | `npm run check -- travel` | Follow the guide between town and campus with people and traffic |
@@ -277,7 +280,7 @@ Build products, saved previews, downloaded reference photos and raw survey files
 * [Stanford](work/geo/stanford/) converts the campus survey into meshes, materials and plants. [CampusWalk](work/mac/CampusWalk.hh) handles the ground under the player.
 * [Main](work/mac/Main.mm) handles the Mac window and input. [Game](work/mac/Game.hh) runs the game and menus. [Renderer](work/mac/Renderer.hh) renders frames using [Metal](work/mac/autumn.metal).
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
-* [The trailer guide](work/test/film/README.md) covers the [21 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
+* [The trailer guide](work/test/film/README.md) covers the [14 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [Street trees](work/references/avenueTrees.md) describes the 114 plane trees on University, the two magnolias near Alma, the smaller group in Lytton Plaza and 81 individual crowns along Emerson and Lincoln.
 * [Cowper between Lincoln and Kingsley](work/references/cowper1140.md) shows how the paths under the sanctuary roof connect to the courtyard, the benches and Westminster House.
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.

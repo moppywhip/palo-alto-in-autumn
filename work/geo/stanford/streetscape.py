@@ -49,7 +49,7 @@ class Flatwork:
         self.geometry=defaultdict(list)
 
     def world(self,p):
-        return np.asarray(p)@self.basis+self.origin
+        return np.einsum('...j,jk->...k',np.asarray(p),self.basis)+self.origin
 
     def location(self,p,y):
         p=np.asarray(p)

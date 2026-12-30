@@ -1,12 +1,14 @@
 // The hotel has two public landings. The same pair of jambs, car and
 // swept door coordinates are used on both sides of the ride.
-import {smooth,mix,cos,sin,abs,clamp} from './palette.js'
+import {abs} from './palette.js'
+import {beginRide,ride,carParts} from './expressLift.js'
 
 export const liftX=474.294,liftZ=22.617,landingX=475.314,lowerY=.162,upperY=22.568
 export const terraceName='President’s Terrace',carName='Graduate Palo Alto · Elevator'
 export const liftKeys=[144,145,146,147]
 const enterX=474.658,releaseX=475.741
-const closeAt=.687,moveAt=1.424,stopAt=6.427,openAt=6.719,doneAt=7.47
+const hotel={x:liftX,z:liftZ,heading:0,pitch:.407,lower:lowerY,upper:upperY,
+ closeAt:.687,moveAt:1.424,stopAt:6.427,openAt:6.719,doneAt:7.47}
 
 // Both thresholds are flush. The nibs leave the same aperture as the
 // visible sliding doors. There is space inside to turn to face the exit.
@@ -37,44 +39,12 @@ export function board(w){
  if(w.guiding&&!p.terrace)return
  const up=!p.terrace
  p.terrace=up
- p.lift={up,x:p.x,z:p.z,a:p.a,b:p.b,t:0,y:up?lowerY:upperY,gap:1}
- w.velocity=0;w.endLook=0;w.lookWait=0
- w.notice=up?'7  ·  President’s Terrace':'1  ·  Graduate lobby'
- w.resetSpeed()
+ beginRide(w,up,up?lowerY:upperY,up?'7  ·  President’s Terrace':'1  ·  Graduate lobby')
 }
 export function carry(w,dt,photo=false){
- const p=w.p,r=p.lift
- r.t+=dt
- const a=smooth(0,closeAt,r.t)
- p.x=mix(r.x,liftX,a);p.z=mix(r.z,liftZ,a)
- r.gap=1-smooth(closeAt,moveAt-.107,r.t)+smooth(openAt,doneAt,r.t)
- // A short acceleration and deceleration ramp gives a constant-speed
- // middle interval and zero velocity while the doors are in motion.
- const u=clamp((r.t-moveAt)/(stopAt-moveAt)),k=.227
- const s=u<k?u*u/(2*k*(1-k)):u>1-k?1-(1-u)**2/(2*k*(1-k)):(u-k*.5)/(1-k)
- r.y=mix(lowerY,upperY,r.up?s:1-s)
- // Turn to the doors on the way up or down. Looking around manually
- // takes over for the rest of this ride.
- if(w.lookWait>0||photo)r.look=true
- if(!r.look){
-  const t=smooth(.147,2.911,r.t),d=Math.atan2(sin(-r.a),cos(-r.a))
-  p.a=r.a+t*d
-  // The express light runs over the doors. Raise the gaze to follow
-  // it in transit, settle back as the threshold comes into sight.
-  p.b=mix(r.b,.021,t)+.407*smooth(1.326,2.855,r.t)*(1-smooth(5.491,6.935,r.t))
- }
- w.height=r.y;p.y=r.y+(w.bike?1.759:1.636)
- if(r.t>=doneAt){
-  p.lift=null
-  w.liftLock=true
- }
- w.velocity=0;w.footfall=false
- w.follow.solve(dt,false)
+ ride(w,dt,photo,hotel)
 }
 
-// Six sliding leaves share two meshes. Use the preceding *rendered*
-// positions, or the current ones after a jump, a missed frame or a new
-// viewer. No pose is shared across street-life instances.
 export function liftActors(scene,w,px,pz,time){
  if(abs(px-liftX)>56||abs(pz-liftZ)>56||scene.count+8>2048){
   scene.previousLift=null
@@ -82,15 +52,7 @@ export function liftActors(scene,w,px,pz,time){
  }
  const p=w?.p,r=p?.lift
  const y=r?r.y:p?.terrace?upperY:lowerY
- const previous=scene.previousLift
- const old=previous&&previous.w===w&&previous.generation===w?.liftGeneration&&
-  time>=previous.time&&time-previous.time<.391&&abs(y-previous.y)<2.957?previous.xyz:null
- const xyz=[]
- const emit=(key,x,h,z)=>{
-  const i=xyz.length,prior=old||[x,h,z],j=old?i:0
-  scene.push(key,x,h,z,0,0xffffff,1,7,0,0,0,0,prior[j],prior[j+1],prior[j+2],0)
-  xyz.push(x,h,z)
- }
+ const emit=carParts(scene,'previousLift',w,y,time)
  emit(144,liftX,y,liftZ)
  for(let [x,h]of [[475.261,lowerY],[475.261,upperY],[475.153,y]]){
   const gap=h===y?(r?r.gap:1):0
@@ -98,5 +60,4 @@ export function liftActors(scene,w,px,pz,time){
  }
  const level=(y-lowerY)/(upperY-lowerY)
  emit(147,475.088,y,liftZ+(level-.5)*.686)
- scene.previousLift={time,w,generation:w?.liftGeneration,y,xyz}
 }

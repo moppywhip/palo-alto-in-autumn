@@ -15,7 +15,8 @@ struct Stanford {
  vector<size_t> horizon;
  array<Texture,4> images;
  Buffer surfaces=nil;
- Pipeline pipelineState=nil;
+ Pipeline pipelineState=nil,glazing=nil;
+ static constexpr int clearGlass=-19;
  void load(GPU dev,Queue queue,id<MTLLibrary> library,NSString* base,Art& art){
   auto file=path(base,@"campus.bin");
   if(![NSFileManager.defaultManager fileExistsAtPath:file])return;
@@ -70,14 +71,29 @@ struct Stanford {
     size_t first=skylineIndices.size();
     auto vertices=g->verts();
     auto end=g->index()+g->count;
+    vector<uint32_t> panes;
     for(auto it=g->index();it<end;it+=3){
      const auto& a=vertices[*it];
      auto ab=vertices[it[1]].pos()-a.pos(),ac=vertices[it[2]].pos()-a.pos();
      // Keep the continuous terrain, even skinny triangles along a seam.
      // Suppress sub-pixel trim at the far end of Palm Drive.
      auto& style=material[(int(a.mat)+64)*256+a.ao];
+     // Keep clear glass for the same optical pass as downtown. All
+     // glass remains in the collision mesh. A shadow or reflected ray
+     // through the pane can still see the furnishings behind it.
+     if(style.detail==clearGlass){
+      panes.insert(panes.end(),it,it+3);
+      continue;
+     }
+     if(!panes.empty())std::copy_n(it,3,it-panes.size());
      if(style.grade!=1.f&&length_squared(cross(ab,ac))<.30f*.30f)continue;
      skylineIndices.insert(skylineIndices.end(),it,it+3);
+    }
+    if(!panes.empty()){
+     g->panes=uint32_t(panes.size());
+     g->count-=g->panes;
+     std::copy(panes.begin(),panes.end(),g->index()+g->count);
+     if(!glazing)glazing=pipeline(dev,library,@"campusVertex",@"shopGlass",false);
     }
     spans.push_back({first,skylineIndices.size()-first,tile.hi.y-tile.lo.y});
     tiles.push_back(std::move(g));
@@ -99,6 +115,17 @@ struct Stanford {
    float distance=length(g->center-p)-g->radius;
    if(distance<radius)nearby.push_back(g);
    else if(distance<far&&spans[i].count&&(elevated||spans[i].height>24.f))horizon.push_back(i);
+  }
+ }
+ void windows(Encoder e,const Frustum& frustum,size_t& tris,size_t& calls){
+  if(!glazing)return;
+  for(auto& g:nearby){
+   if(!g->panes||!frustum.sees(g->center,g->radius))continue;
+   [e setRenderPipelineState:glazing];
+   [e setVertexBuffer:g->v offset:0 atIndex:0];
+   [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g->panes indexType:MTLIndexTypeUInt32
+                indexBuffer:g->i indexBufferOffset:size_t(g->count)*4];
+   tris+=g->panes/3;calls++;
   }
  }
  void paint(Encoder e,const Frustum& frustum,bool shadows,Pipeline street,size_t& tris,size_t& calls){

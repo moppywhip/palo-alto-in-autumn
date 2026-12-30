@@ -280,6 +280,14 @@ inline void swing(thread float3& p,thread float3& n,float2 uv,float4 eyeTime){
  float2 basis=float2(cos(angle),sin(angle));
  p.xz=hinge+turn(p.xz-hinge,basis);n.xz=turn(n.xz,basis);
 }
+inline half2 hingeMotion(float3 p,Vertex a,constant Frame& f){
+ if(f.shake.w<=.00001f)return 0;
+ float3 then=a.p,oldN=0;
+ swing(then,oldN,a.uv,f.pastWalker);
+ float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+ if(now.w>.005f&&before.w>.005f)return half2(pixelUV(before)-pixelUV(now));
+ return 0;
+}
 // Elbows stay horizontal at the railway crossing. Both the direct and
 // the shadow pass use the train clock in track.js / train.js.
 inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,float2 uv,int m,float time){
@@ -388,12 +396,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==0.f&&hinged(a.uv)&&a.uv.y!=12288.f){
   // The sensor follows the walker. The camera can be several metres
   // behind. Reconstruct the actual old rotation for the whole doorway.
-  if(f.shake.w>.00001f){
-   float3 then=a.p,oldN=0;
-   swing(then,oldN,a.uv,f.pastWalker);
-   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
-   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
-  }
+  o.drift=hingeMotion(p,a,f);
   if(m==21||m==22){
    // src/doors.js stores the artwork coordinates in the pigment bytes.
    uint pack=as_type<uint>(a.color);
@@ -419,7 +422,9 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w==7.f&&f.shake.w>.00001f){
   // Elevator car, sliding leaves and indicator translate independently.
-  float3 then=a.p+ob.flex.xyz;
+  float3 then=a.p;
+  then.xz=turn(then.xz,float2(cos(ob.flex.w),-sin(ob.flex.w)));
+  then+=ob.flex.xyz;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }else if(ob.spin.w==3.f&&f.shake.w>.00001f){
@@ -2151,6 +2156,10 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=aqLight(p,n,eye,m,ao,base,rgb,f);
  if(p.x< -1394.f&&p.x> -1438.f&&p.z>745.f&&p.z<782.f)
   rgb+=frostLight(p,n,f.mood.z)*base*ao;
+ if(p.y>65.421f&&p.y<72.877f&&p.x< -1709.f&&p.x> -1724.f)
+  rgb+=galleryLight(p,n,f.mood.z)*base*ao;
+ if(p.y>5.981f&&p.y<68.165f&&p.x< -1680.f&&p.x> -1724.f&&p.z>850.f&&p.z<902.f)
+  rgb+=towerLight(p,n,eye,base,f.mood.z)*ao;
  if(m==145)rgb=base*roofRadiance(f);
  if(m==149){
   float v=f.eyeTime.w*6.43f+10.f*sin(p.x*35.f+p.z*29.f);

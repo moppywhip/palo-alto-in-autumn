@@ -7,6 +7,8 @@ from PIL import Image, ImageDraw
 from cantor import angle, origin, axis, local, typeset, cast_panel
 from pieces import Pieces, panels, picture, strip
 from streetscape import Flatwork, curve, faces
+from road_letters import stencil
+from palm_signs import octagonal_stop
 
 
 class MuseumWay(Flatwork):
@@ -140,17 +142,7 @@ class MuseumWay(Flatwork):
         for u in [-4.44,4.851]:
             self.ink(sh.box(u-.074,19.47,u+.074,30.10))
         # Narrow, stretched road lettering faces away from the gallery.
-        S=((1,.0),(.12,.0),(.0,.072),(.0,.451),(.14,.523),(.73,.572),(.73,.82),
-           (.0,.82),(.0,1.),(.89,1.),(1.,.941),(1.,.485),(.84,.403),
-           (.28,.367),(.28,.176),(1.,.176))
-        T=((0.,0.),(1.,0.),(1.,.18),(.64,.18),(.64,1.),(.36,1.),(.36,.18),(0.,.18))
-        def ring(w,y,h):
-            return ((.17,y),(w-.17,y),(w,y+.093),(w,y+h-.093),
-                    (w-.17,y+h),(.17,y+h),(0,y+h-.093),(0,y+.093))
-        O=sh.Polygon(ring(1,0,1),[[(x+.28,y) for x,y in ring(.44,.158,.686)]])
-        P=sh.union(sh.box(.0,.08,.259,1.),sh.Polygon(ring(1,0,.584),
-                   [[(x+.28,y) for x,y in ring(.44,.156,.271)]]))
-        for j,g in enumerate([sh.Polygon(S),sh.Polygon(T),O,P]):
+        for j,g in enumerate(stencil('STOP')):
             self.ink(sh.transform(g,lambda p:p*[.598,2.144]+[.528+.734*j,33.41]))
         for z in np.arange(32.21,106.2,1.02):
             u=.116+.0059*(z-32.)
@@ -384,34 +376,9 @@ def stop(p):
     silver=(176,173,161)
     green=(36,62,71)
     edge=(241,237,214)
-    red=(176,35,25)
     p.pole((x,z),2.153,3.339,.03,metal,12)
     p.pole((x,z),2.35,.261,.055,(98,94,88),12)
-    for y in [4.352,4.951]:
-        p.tube((x,y,z-.061),(x,y,z+.047),.012,metal)
-        p.box((x,z+.034),.26,.023,y-.027,.056,silver)
-    # A metal back, rolled lip and reflective white keyline.
-    y=4.666
-    def octagon(r,depth):
-        return [(x+r*cos(tau*(i+.5)/8.),y+r*sin(tau*(i+.5)/8.),z+depth) for i in range(8)]
-    back=octagon(.416,.047)
-    outer=octagon(.416,.06)
-    white=octagon(.4,.06)
-    center=octagon(.378,.06)
-    front=(x,y,z+.06)
-    for i in range(8):
-        p.face((back[i-1],back[i],outer[i],outer[i-1]),silver)
-        p.face((outer[i-1],outer[i],white[i],white[i-1]),red)
-        p.face((white[i-1],white[i],center[i],center[i-1]),edge)
-        if i%2==0:
-            p.face((center[i-1],center[i],center[i+1],front),red)
-            p.face((back[i+1],back[i],back[i-1],(x,y,z+.047)),metal)
-    sign=Image.new('RGB',(416,148),red)
-    typeset(sign,'STOP',(9,16,398,114),edge,'Arial Bold',3.)
-    p.palette('halt',sign,'stop sign metal',.67)
-    p.run((x,z+.064),(1.,0.),.627,y-.112,.224,'halt')
-    for h in [4.352,4.951]:
-        p.tube((x,h,z+.059),(x,h,z+.071),.009,silver)
+    octagonal_stop(p,x,z,4.666)
     for label,high,w,dir_x in [('LOMITA DR',5.19,1.142,(1.,0.)),('MUSEUM WAY',5.406,1.261,(0.,1.))]:
         panel=Image.new('RGB',(496,82),green)
         d=ImageDraw.Draw(panel)

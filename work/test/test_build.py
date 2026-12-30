@@ -151,6 +151,14 @@ class Incremental(unittest.TestCase):
             build_steps.parallel(broken, job('vista'))
         self.assertTrue((self.out / 'vista').is_file())
 
+    def test_tower_trips_and_rooms(self):
+        self.assertEqual(check.select(['tower'], []), ['hooverTower'])
+        for key in ('rotunda', 'radio', 'car'):
+            self.assertAlmostEqual(view.STUDIES['hoover'][key][4], 7.68, delta=.04)
+        self.assertGreater(view.STUDIES['bells']['chime'][4], 67)
+        for key in ('entrancew', 'entrancee', 'paper', 'lange', 'capital'):
+            self.assertAlmostEqual(view.STUDIES['cases'][key][4], 7.65, delta=.075)
+
     def test_native_routes_and_camera_work(self):
         self.assertEqual(check.select(['campus', 'formats'], ['museum']),
                          ['surveyData', 'campusRoots', 'campusField', 'stanfordWalk'])

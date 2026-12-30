@@ -39,7 +39,7 @@ if(connected)places.push(
  stop('quad','Main Quad','Main Quad','Memorial Church',-1887,657,2.713,.121,-1950,684,17.34,118,'Walk into the court through the sandstone gallery. Look up at the mosaic over the three bronze doors.'),
  stop('stanford-oval','The Oval','The Oval','End of Palm Drive',-1643,565.1,2.75,.034,-1659,559,2.57,114,'Follow the path beside the lawn up toward the arches of Memorial Court.'),
  stop('palm','Palm Drive','Palm Drive','Stanford Arboretum',-1073,290.77,2.745,.031,-1108,307.32,5.62,112,'The shared paths on both sides lead back through the gates to University Avenue. Press B to ride.'),
- stop('hoover','Hoover Tower','Hoover Tower','Serra Mall',-1649,834,2.507,.487,-1715,882,57.8,220,'Follow the path around the fountain, then look up at the red tile roof above the bells.'),
+ stop('hoover','Hoover Tower','Hoover Tower','Serra Mall',-1649,834,2.507,.487,-1715,882,57.8,220,'Walk through the bronze doors past the galleries. Take the elevator on the left to see the Quad from the bells.'),
  stop('court','Memorial Court','Memorial Court','Main entrance to the Quad',-1804,620,2.723,.068,-1835,635,12.34,51,'Stand between the two arcades and turn back to see the line of palms beyond the Oval.'),
  stop('stanford-stadium','Stanford Stadium','Stanford Stadium','Gate 2 · Nelson Road',-878.365,982.257,-.763,.084,-790,820,26,199,'Walk through Gate 2. Turn right behind the ticket office and take the stairs down to the field tunnel.'),
  stop('cantor','Cantor Arts Center','Cantor','Lomita Drive',-1442.528,293.423,-1.6473,.33,-1442,257,14,77,'Circle Deborah Kass’s yellow OY/YO to read it both ways. Climb the stone steps and look back through the columns.'),

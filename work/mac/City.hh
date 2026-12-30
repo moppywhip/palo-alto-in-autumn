@@ -121,8 +121,13 @@ struct City{
  bool threaded=false;
  Player p,observer;
  bool third=false,seated=false,bench=false;
+ // A route query refreshes the HUD with a short tick. Preserve the
+ // player's camera, bicycle and steady setting during that tick.
+ int routeFlags=0;
  int platform=0,shuttle=0,atPlatform=0;
  bool boarding=false;
+ enum TowerLocation {outside,lobby,cabin,belfry};
+ int tower=outside;
  void coachView(){[game invokeMethod:@"coachView" withArguments:@[]];tick(.001);}
  int auditorium=0,restaurant=0,dish=0;
  NSString* tableLocation=nil;
@@ -379,7 +384,7 @@ struct City{
   gather(parked,v.cars,[](const Actor& a){return a.key>=86?6.67f:3.81f;});
  }
  float clearance(float3 origin,float3 delta,float ahead=0){
-  const float campusLimit=origin.x< -368&&!campus.tiles.empty()?campus.camera(origin,delta):1.f;
+  const float campusLimit=origin.x< -368&&!campus.runs.empty()?campus.camera(origin,delta):1.f;
   Sweep ray(origin,delta);
   cameraArea(origin.xz,ray.length);
   bool found=false;
@@ -420,7 +425,7 @@ struct City{
     }
    }
   }
-  if(!found&&(origin.x>=-368||campus.tiles.empty()))return -1;
+  if(!found&&(origin.x>=-368||campus.runs.empty()))return -1;
   for(size_t j:vicinity.trunks){
    auto& t=trees[j];
    if(sq(t.x-origin.x)+sq(t.z-origin.z)>sq(7.2f))continue;
@@ -734,15 +739,16 @@ struct City{
  int guide(int i){
   int code=[[game invokeMethod:@"guide" withArguments:@[@(i)]] toInt32];
   route=parseJSON([[game invokeMethod:@"route" withArguments:@[]] toString]);
-  tick(.001);return code;
+  tick(.001,0,0,0,0,routeFlags);return code;
  }
  bool sit(){
   bool result=[[game invokeMethod:@"sit" withArguments:@[]] toBool];tick(.001);
   if(shuttle)route=nil;
   return result;
  }
- void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001);}
+ void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001,0,0,0,0,routeFlags);}
  void tick(float dt,float x=0,float z=0,float da=0,float db=0,int flags=0,int pace=1){
+  routeFlags=flags&(1|2|8|16);
   cycling=flags&1;
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
@@ -753,6 +759,8 @@ struct City{
   restaurant=[a[29] intValue];dish=[a[30] intValue];served=[a[31] boolValue];
   diningGain=[a[32] floatValue];dishInFrame=[a[33] boolValue];tableLocation=a[34];
   platform=[a[35] intValue];boarding=[a[36] boolValue];shuttle=[a[37] intValue];atPlatform=[a[38] intValue];
+  tower=a.count>39?[a[39] intValue]:outside;
+  if(tower!=outside)cycling=false;
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];

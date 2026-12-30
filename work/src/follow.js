@@ -14,6 +14,7 @@ import {upperFloor,byTurn} from './stanfordMall/index.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {acrossPatio} from './unionOutside.js'
+import {towerRoom,towerApproach} from './hooverLift.js'
 import {underEaves} from './villageRoofs.js'
 const color=0x255352
 export class Follow{
@@ -118,7 +119,9 @@ export class Follow{
    Object.assign(cam,{x,y,z,a,b,fov});return cam
   }
   this.active=true
-  const indoors=p.terrace||roomAt(p.x,p.z)>=0
+  const tower=towerRoom(p)
+  const closeUp=tower&&!rest?towerApproach(p):0
+  const indoors=p.terrace||roomAt(p.x,p.z)>=0||!!tower
   if(!rest)this.glance.step(dt,this,indoors)
   // Clear the tulips on the bar and the wood-and-glass booth divider.
   const table=!!rest?.table
@@ -375,8 +378,11 @@ export class Follow{
    this.arm=min(this.arm,limit)
    this.held=this.lowTime=this.reel=0
   }else this.adjustArm(dt,limit,desired,rail)
-  const f=this.arm/reach
-  const free=smooth(.424,2.112,this.arm)
+  // Leave the normal collision solver running as the player nears
+  // the car. Sweep the shortened segment at the new eye height too.
+  const extended=this.arm*(1-closeUp)
+  const f=extended/reach
+  const free=smooth(.424,2.112,extended)
   // At a table a raised lens can just clear the booth screen.
   // Retract on that same swept segment to keep clear of its top.
   let y=table?anchor+dy*f:mix(rest?rest.y:baseY+(ride?1.76:1.633),anchor+dy*f,free)
@@ -385,6 +391,7 @@ export class Follow{
   // When the forecast passes through an obstacle, the raised eye can
   // lose all clearance at once. Reel it in with the shoulder segment.
   if(ride&&!rest)y=mix(anchor,y,smooth(.073,.87,this.arm))
+  if(closeUp)y=mix(y,p.y,closeUp)
   let safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
   if(!rest&&solid>=0&&safeFraction>=0&&safeFraction<.9999){
    for(let i of [.75,.5,.25,0]){
@@ -455,7 +462,7 @@ export class Follow{
   const lensArm=rest?this.arm:distance
   const tilt=actual+(elevated?-.046:.065)+(angle-actual)*.313-.038*(1-smooth(1.6,3.22,lensArm))
   cam.b=clamp(mix(p.b,tilt,table?smooth(.485,1.282,this.arm):rest?free:smooth(.424,2.112,lensArm)),-1.43,1.43)
-  cam.fov=fov+3.5*narrow+3.83*(1-smooth(1.862,3.712,lensArm))
+  cam.fov=fov+(3.5*narrow+3.83*(1-smooth(1.862,3.712,lensArm)))*(1-closeUp)
   this.key=ride?65:64
   return cam
  }

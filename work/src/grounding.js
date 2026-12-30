@@ -54,6 +54,7 @@ import {gatewayWalls} from './university100.js'
 import {diningWalls} from './university473Plan.js'
 import {roofNav} from './presidentRoofPlan.js'
 import {carName,terraceName,upperY} from './graduateLift.js'
+import {towerRoom} from './hooverLift.js'
 import {hotelWalls} from './graduatePlan.js'
 import {wallsShops} from './university468Plan.js'
 import {wallsPair} from './university460Plan.js'
@@ -455,8 +456,8 @@ export class Grounds{
  floor(p){
   if(p.deck)return mallLanding(p.x,p.z,p.deck)?.y??p.deck.y
   if(this.layer)return upperFloor(p.x,p.z,this.layer)??0
-  if(atStanford(p.x,p.z))return p.campusGround??this.height(p.x,p.z)
   if(p.lift)return p.lift.y
+  if(atStanford(p.x,p.z))return p.campusGround??this.height(p.x,p.z)
   if(p.terrace)return upperY
   if(p.z< -456&&this.stream){
    const a=p.bridge
@@ -494,7 +495,7 @@ export class Grounds{
  }
  here(p){
   if(onBookSite(p.x,p.z))return bookName
-  if(atStanford(p.x,p.z))return campusArea(p.x,p.z)
+  if(atStanford(p.x,p.z))return towerRoom(p)??campusArea(p.x,p.z)
   if(p.lift)return carName
   if(p.terrace)return terraceName
   const {x,z}=p

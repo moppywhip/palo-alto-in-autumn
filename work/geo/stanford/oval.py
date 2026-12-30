@@ -10,20 +10,30 @@ import random
 import numpy as np
 import shapely as sh
 from streetscape import Flatwork
+import palm_drive
+import palm_corners
+import palm_signs
 
 
 class Oval(Flatwork):
     def __init__(self):
-        self.bearing=-.408504
-        super().__init__(-1968.68675,693.45,self.bearing)
+        self.bearing=palm_drive.bearing
+        super().__init__(*palm_drive.origin,self.bearing)
         self.bays=[]
         self.streets=[]
+        self.corners=palm_corners.corners()
         self.inlay=None
         self.lettering=[]
         self.rng=random.Random(377889)
 
     def local(self,xyz):
         return np.einsum('...j,ij->...i',xyz[...,[0,2]]-self.origin,self.basis)
+
+    def write(self):
+        for pos,n,ix,rgb,mat in super().write():
+            if mat['name']=='tactile tile':
+                mat={**mat,'uv':self.local(pos)}
+            yield pos,n,ix,rgb,mat
 
     def platform_curb(self,data):
         # The red strip has a top but no risers in this part of the
@@ -76,15 +86,18 @@ class Oval(Flatwork):
     def collect(self,part,vertices,ix,name):
         if part==390 and name=='ground_eb1b81ca':
             self.platform_curb(vertices['p'][ix].astype(np.float64))
-        if name!='ground_e112303d' or part!=1510:
+        if name!='ground_e112303d' or part not in (1510,308):
             return
         gray=vertices['c'][ix[:,0],0]
         data=vertices['p'][ix].astype(np.float64)
         x,z=self.local(data.mean(axis=1)).T
-        keep=(gray<132)&(x>213)&(x<560)&(abs(z)<91)
+        keep=(gray<132)&(x>213)&(x<868)&(abs(z)<np.where(x<560,91,18))
         self.streets.extend(data[keep])
 
     def open_lanes(self,name,part,vertices,ix):
+        ix=palm_corners.openings(self,part,name,vertices,ix)
+        ix=palm_drive.uncover(part,name,vertices,ix,self)
+        ix=palm_signs.replace_plates(part,name,vertices,ix,self)
         # The outbound lane at Roth has a second patch of tan paving and
         # an enclosing curb over the stop lettering. The inbound bay at
         # the Oval has a curb between the bus doors and the platform.
@@ -169,11 +182,33 @@ class Oval(Flatwork):
         # Clip every painted segment to its road faces. A single flat
         # quad cuts into the asphalt or hovers above it on the camber.
         line=sh.LineString([a,b]).buffer(w/2,cap_style='flat')
+        self.print_on_road(line)
+
+    def print_on_road(self,line,color=0xe8e2cb):
         for j in sorted(self.tree.query(line,predicate='intersects')):
             clip=sh.intersection(line,self.faces[j])
             if clip.area>1.e-6:
                 u,v,c=self.planes[j]
-                self.surface(clip,lambda x,z:u*x+v*z+c+.009,'road_chalk',0xe8e2cb)
+                self.surface(clip,lambda x,z:u*x+v*z+c+.009,'road_chalk',color)
+
+    def height(self,x,z):
+        p=sh.Point(x,z)
+        j=self.tree.nearest(p)
+        if not self.faces[j].covers(p):
+            x,z=sh.get_coordinates(sh.shortest_line(p,self.faces[j]))[-1]
+        a,b,c=self.planes[j]
+        return a*x+b*z+c
+
+    def marker(self,x,z,paint=0xe3a437):
+        y=self.height(x,z)
+        base=np.array([[x-.05,z-.054],[x-.05,z+.054],[x+.05,z+.054],[x+.05,z-.054]])
+        top=(base-[x,z])*.663+[x,z]
+        lo=self.location(base,y-.002)
+        hi=self.location(top,y+.021)
+        out=self.geometry['road stud',paint]
+        out.extend([hi[[0,1,2]],hi[[0,2,3]]])
+        for i in range(4):
+            out.extend([(lo[i-1],lo[i],hi[i]),(lo[i-1],hi[i],hi[i-1])])
 
     def band(self,s,out,start,end,count,likelihood,angle=.485):
         # The measured carriageway narrows by almost five metres at
@@ -211,6 +246,9 @@ class Oval(Flatwork):
         if not self.map():
             return
         self.exit_lane()
+        if palm_corners.surface(self):
+            self.map()
+        palm_drive.draw(self)
         self.band(-1,True,268.3,391,41,.91)
         self.band(-1,False,280,383.8,34,.89)
         self.band(-1,False,391.1,438.3,16,.43)

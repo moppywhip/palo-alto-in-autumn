@@ -2,6 +2,7 @@ import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.j
 import {circlePace} from './circleTraffic.js'
 import {planPass,walkingPace} from './guidePassing.js'
 import {board,carry,inCar,resetLift} from './graduateLift.js'
+import {towerRoom,towerCar,boardTower,carryTower} from './hooverLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
 import {nearBench} from './benches.js'
@@ -17,7 +18,7 @@ export class Walker{
   this.world=world;this.g=world.nav
   this.planner=new Paths(this.g);this.service=new Service()
   this.p={x:0,z:0,a:0,b:0,y:0,cut:null,fov:62}
-  this.trail=null;this.guiding=false;this.bike=false;this.steady=false
+  this.trail=null;this.guiding=false;this.bike=false;this.steady=false;this.dismount=0
   this.t=0;this.dist=0;this.traveled=0;this.step=0;this.lookWait=0;this.speed=0
   this.go(0)
   this.follow=new Follow(this)
@@ -34,7 +35,7 @@ export class Walker{
   const p=this.p;const psg=passageAt(x,z)
   if(this.seat?.shuttle)alight(this,true)
   this.arrivedByBus=null
-  this.stop();this.lookWait=0;this.endLook=0
+  this.stop();this.lookWait=0;this.endLook=0;this.dismount=0
   resetLift(this,goal.terrace)
   Object.assign(p,{x,z,a,b,campusGround:null,deck:goal.deck??null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
   this.g.stream?.spawn(p,goal.lower)
@@ -145,7 +146,11 @@ export class Walker{
    return
   }
   if((x||z)&&this.trail)this.stop()
-  if(p.lift){carry(this,dt,photo);return}
+  if(p.lift){
+   if(p.lift.tower)carryTower(this,dt,photo)
+   else carry(this,dt,photo)
+   return
+  }
   this.lookWait-=dt
   const lerp=(host,target,speed)=>approach(host,target,speed,dt)
   if(this.guiding&&!photo){
@@ -198,13 +203,20 @@ export class Walker{
    this.step=Math.floor(this.dist)
    this.footfall=!this.bike
   }
-  if(inCar(p)||this.liftLock)board(this)
+  if(this.bike&&towerRoom(p)){
+   this.bike=false;this.resetSpeed();this.dismount=.123
+   this.notice='On foot  ·  Hoover Tower'
+  }
+  const cabin=towerCar(p)
+  if(cabin||this.liftLock==='tower')boardTower(this)
+  else if(inCar(p)||this.liftLock)board(this)
   let y=nav.floor(p)
   this.height=lerp(this.height,y,14.33)
   let amplitude=(this.steady||photo?0:1)*clamp(this.velocity/2)
   let walk=this.bike?.004*sin(this.dist*1.91):.019*sin(this.dist*pi*2)+.006*cos(this.dist*pi)
-  p.y=this.height+(this.bike?1.759:1.636)+walk*amplitude
-  this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p))
+  if(this.dismount)this.dismount=this.dismount<.0001||this.bike?0:lerp(this.dismount,0,13.8)
+  p.y=this.height+(this.bike?1.759:1.636+this.dismount)+walk*amplitude
+  this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p)&&!cabin)
   if(!withinMap(p.x-.34,p.z)||!withinMap(p.x+.34,p.z)||!withinMap(p.x,p.z-.34)||!withinMap(p.x,p.z+.34)){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'

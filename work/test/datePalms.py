@@ -8,6 +8,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'geo'/'stanford'))
 from grove import atlas, geometry, locations, models
 from date_palms import returns,clearings,understory
 from gltf import Model
+from oval import Oval
+from palm_drive import middle
 
 model=Model(geometry)
 _,codes=atlas()
@@ -53,3 +55,44 @@ for index,(name,height,radius,levels) in enumerate(m):
         assert np.min(foliage[:,1])*H[i]>2.3
 assert seen==set(returns)-clearings and len(seen)==143 and slender==10
 print('Verified',len(seen),'Palm Drive crowns including',slender,'slender specimens,',len(clearings),'gaps')
+
+# Measure both LODs at full spread. A tuft can have its root solidly on
+# the planted strip and still protrude over the concrete into a bike lane.
+u,v=Oval().local(p[:,:3]).T
+k=keys['groundcover_0']
+bed=(K==k)&(u>519.)&(u<1564.)&(abs(v)<13.)
+assert 6100<bed.sum()<6400
+U=u[bed]
+R=np.hypot(C[bed],S[bed])*m[k][2]
+assert np.all(H[bed]*m[k][1]<.30)
+d=abs(v[bed]-middle(U))
+assert np.all(d-R>np.where(U<857.,6.85,7.23))
+assert np.all(d+R<np.where(U<857.,11.,11.34))
+assert np.all(abs(U-649.86)-R>9.54) and np.all(U-R>532.54)
+print('Verified',bed.sum(),'Palm Drive groundcover clumps clear the road and crossings')
+
+# The library wings now have interiors. Check wind clearance all the
+# way to the soffits in world space for both foliage meshes. Ensure no
+# other planting, trunk or tint was changed to clear the galleries.
+from hoover import local, shape_crowns
+base=p.copy()
+shape_crowns(m,p)
+np.testing.assert_array_equal(p[:,:7],base[:,:7])
+changed=np.flatnonzero(p[:,7]!=base[:,7])
+assert len(changed)==4
+for i in changed:
+    root=p[i,:3]
+    c,s=p[i,4:6].astype(float)
+    old=m[int(base[i,7])]
+    chosen=m[int(p[i,7])]
+    for (v,ix),(raw,old_ix) in zip(chosen[3],old[3]):
+        np.testing.assert_array_equal(ix,old_ix)
+        np.testing.assert_array_equal(v['p'][:,1],raw['p'][:,1])
+        stem=raw['p'][:,1]<.75
+        np.testing.assert_array_equal(v['p'][stem],raw['p'][stem])
+        assert np.min(np.linalg.norm(v['n'][:,:3].astype(float),axis=1))>124
+        x,y,z=v['p'].astype(float).T
+        room=local(root+np.column_stack((c*x-s*z,p[i,3]*y,s*x+c*z)))
+        u,_,w=room.T
+        assert np.all((abs(u)>16.87)|(w< -14.95)|(w> -5.239))
+print('Verified both levels of the four museum courtyard trees')

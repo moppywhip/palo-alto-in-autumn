@@ -126,7 +126,7 @@ struct Renderer {
    city.campus.surfaces.assign(table,table+stanford.surfaces.length/sizeof(CampusWalk::Surface));
    city.campus.runs.reserve(1070000);
    city.campus.cells.reserve(204000);
-   for(auto& tile:city.campus.tiles)city.campus.addFloor(tile->verts(),tile->index(),tile->count);
+   for(auto& tile:city.campus.tiles)city.campus.addFloor(tile->verts(),tile->index(),tile->count+tile->panes);
    campusParking(city.base,city.campus,&city.parked);
   }
   if(city.arboretum.empty())city.treeModels();
@@ -541,6 +541,7 @@ struct Renderer {
     [e drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:g->panes indexType:MTLIndexTypeUInt32 indexBuffer:g->i indexBufferOffset:size_t(g->count)*4 instanceCount:count];
     draws++;triangles+=count*g->panes/3;
    }
+   stanford.windows(e,frustum,triangles,draws);
   }
   [e endEncoding];
  }
