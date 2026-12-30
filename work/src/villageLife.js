@@ -4,12 +4,14 @@ import {M,pi,TAU,cos,sin,rng,round,min,max,abs,tint,hypot} from './palette.js'
 import {Frame} from './mesh.js'
 import {village,arcadeGrade} from './villagePlan.js'
 import {units} from './villageDirectory.js'
+import {suiteByName} from './villageSuitePlan.js'
 import {runs} from './villageRoofs.js'
 import {sign,pic,textFit} from './atlas.js'
 import {pots,tuft,greens} from './garden.js'
 import {chair} from './props.js'
 import {pastryWalk,pastryGuests} from './bakeryStreet.js'
 import {bookCart} from './villageBooks.js'
+import {patio75,patio77} from './villageCoastalWalk.js'
 
 const iron=0x302d27,wheat=0xe1bd75,linen=0xf5edd9,red=0xb33822,wood=0x955834,teal=0x22483a
 const tables=[],things=[],lookers=[]
@@ -24,14 +26,11 @@ function chairAt(q,j,i){
 const cafes=[
  // House number, window side, post side. Leave room in front of doors.
  ['douce',9,[68.92,71.13,75.14],[67.84,70.91,74.28]],
- ['peet',6,[56.44,60.176,62.03],[56.546,60.35,64.247]],
- ['peet',7,[2.224,8.521],[1.974,5.821,9.73]],
  ['howie',5,[25.48,27.57,32.99],[26.781,31.151]],
  ['cake',4,[12.84,18.847],[14.113]],
  ['taco',4,[],[2.113,6.15,10.13]],
  ['poke',0,[36.974],[36.623]],
  ['cookie',0,[],[72.636]],
- ['huhu',6,[],[51.941]],
  ['penny',13,[2.73,4.84],[2.109,6.179]],
  ['boba',13,[],[10.536,14.841]],
  ['tapas',14,[37.873,40.118,49.27,51.54,53.58],[38.291,42.337,46.363,50.472,54.111]],
@@ -39,13 +38,29 @@ const cafes=[
  ['roast',17,[],[2.046,6.315,10.63,14.807]],
  ['oren',18,[],[2.338,7.149]]
 ]
-const occupiedAt=(k,t,d,pad=.66)=>units.some(v=>v.run===k&&v.entry!==null&&abs(v.at+v.entry*v.w-t)<pad+(v.w>6.82||v.scene==='boba'?.95:.55)&&d<1.13)
-const guest=rng(124011)
+// Avoid the second set of doors too, even if the map arrives at the first.
+const entries=units.filter(v=>v.entry!==null).flatMap(v=>[
+ [v.run,v.at+v.entry*v.w,v.w>6.82||v.scene==='boba'?.95:.55],
+ ...(suiteByName.get(v.text)?.extraDoors||[]).map(d=>[v.run,v.at+d.offset,d.opening/2])
+])
+const occupiedAt=(k,t,d,pad=.66)=>d<1.13&&entries.some(([run,x,r])=>k===run&&abs(x-t)<pad+r)
+// Retain the original 53.9 random sequence for each terrace and arcade.
+// Their starting positions are independent so changing one shop leaves
+// the seating, plants and characters on the other streets alone.
+const terraces={douce:[0,0],howie:[63,15],cake:[86,20],taco:[98,23],poke:[109,26],cookie:[118,28],
+ penny:[126,30],boba:[143,34],tapas:[150,36],horse:[194,46],roast:[245,58],oren:[259,62]}
+const arcadeStarts={0:267,3:342,4:382,5:391,6:408,8:447,9:456,12:513,13:537,14:555,15:567,16:567,17:575,18:575}
+function sequence(start){
+ const r=rng(124011)
+ for(let j=0;j<start;j++)r()
+ return r
+}
 const diners=[20,22,23,24,25,26,27,28,29,31,32,33,35]
 function available(q,pad){
  return !tables.some(t=>hypot(q.x-t.q.x,q.z-t.q.z)<pad+.877)&&!things.some(t=>hypot(q.x-t.q.x,q.z-t.q.z)<pad+t.r)
 }
 for(let [style,k,A,B] of cafes){
+ let [start,index]=terraces[style],guest=sequence(start)
  let [,,,L,d,,,,,N]=runs[k]
  for(let [j,row] of [A,B].entries())for(let u of row){
   const z=j===0?.563:d-(k===18?.291:.598)
@@ -53,9 +68,9 @@ for(let [style,k,A,B] of cafes){
   // Keep clear of the downpipes at the edge of the walk.
   let q=at(k,u,z,guest.b(-.063,.063))
   if(!available(q,.887))continue
-  let i=tables.length,seats=[]
+  let i=index++,seats=[]
   for(let a of [0,1]){
-   let seat=chairAt(q,a,i),person=guest()<(['douce','peet','howie'].includes(style)?.765:.492)
+   let seat=chairAt(q,a,i),person=guest()<(['douce','howie'].includes(style)?.765:.492)
    seats.push({seat,model:person?guest.pick(diners):0})
   }
   tables.push({q,style,i,seats,k})
@@ -68,13 +83,16 @@ function accessory(k,u,z,kind,a=0,r=.329){
 const bookCarts=[37.951,40.002,42.031,46.69,48.347]
 for(let u of bookCarts)accessory(6,u,.28,'books',0,.716)
 for(let [k,u,label,a] of [
- [9,67.426,'Pâtisserie',.579],[7,6.54,'Coffee',-.785],[6,53.966,'Lunch',.963],
+ [9,67.426,'Pâtisserie',.579],
  [13,12.174,'Boba',.812],[6,36.412,'Books',-.393],
  [5,29.778,'Pizza',.693],[0,13.929,'Barber',.497],[0,38.336,'Poké',.634],
  [4,9.521,'Tacos',-.642],[14,43.357,'Tapas',.848],[17,12.623,'Sushi',-.736]
 ])accessory(k,u,.529,'menu:'+label,a,.392)
+const arcadeGuests=new Map()
 for(let v of units){
- if(!v.text||v.d<2.94||v.scene==='gotts'||v.scene==='wild'||v.scene==='bagel'||v.scene==='bread')continue
+ if(!v.text||v.d<2.94||['gotts','wild','bagel','bread','huhu','peet','eyes'].includes(v.scene))continue
+ if(!arcadeGuests.has(v.run))arcadeGuests.set(v.run,sequence(arcadeStarts[v.run]??v.run))
+ const guest=arcadeGuests.get(v.run)
  for(let j of [-1,1]){
   let t=v.at+j*(v.w/2-guest.b(.387,.824))
   if(t<.57||t>runs[v.run][3]-.55)continue
@@ -136,13 +154,13 @@ function cup(q,x,z,c,l){
 }
 function terrace(b,t,l){
  const {q,style,i,seats}=t,f=new Frame(b,q.x,q.z,q.a,q.y)
- const french=style==='douce',americana=style==='howie',peet=style==='peet'
- const c=french?linen:americana?0x945133:peet?0x886344:style==='wild'?0xaf915e:0x8d7b6c
+ const french=style==='douce',americana=style==='howie'
+ const c=french?linen:americana?0x945133:style==='wild'?0xaf915e:0x8d7b6c
  f.pole(0,0,.006,.046,.285,iron,M.METAL,.18,9)
  f.pole(0,0,.052,.657,.041,iron,M.METAL,.044,8)
- if(french||peet){
-  f.pole(0,0,.709,.046,.366,french?c:iron,M.STONE,.366,16)
-  f.pole(0,0,.755,.014,.36,c,french?M.TRAVERTINE:M.PLANK,.36,16)
+ if(french){
+  f.pole(0,0,.709,.046,.366,c,M.STONE,.366,16)
+  f.pole(0,0,.755,.014,.36,c,M.TRAVERTINE,.36,16)
  }else{
   f.box(0,.727,0,.711,.051,.707,iron,M.METAL)
   for(let j=-3;j<=3;j++)f.box(0,.759,.099*j,.707,.022,.09,tint(c,1+.027*j),M.PLANK)
@@ -150,10 +168,10 @@ function terrace(b,t,l){
  for(let [j,{seat,model}]of seats.entries()){
   let point=new Frame(b,seat.x,seat.z,seat.a,seat.y)
   if(french)medallion(point,l)
-  else chair(point,l,americana?red:peet?0x40382c:0xa1794d,iron)
+  else chair(point,l,americana?red:0xa1794d,iron)
   if(!model||!l)continue
   let x=j?-.219:.219
-  if(french||peet)cup(f,x,.018,french?paperColor:0xe6d8bd,l)
+  if(french)cup(f,x,.018,paperColor,l)
   else{
    f.pole(x,.014,.769,.016,.114,linen,M.STONE,.131,11)
    f.ball(x,.801,.013,.089,i%3?0xb7822a:0x76823d,M.MATTE,.036,.091,7)
@@ -201,8 +219,12 @@ function detail(b,{q,kind,u},l){
   }
  }
 }
+const front75=at(6,units.find(v=>v.scene==='huhu').at,0)
+const front77=at(7,units.find(v=>v.scene==='peet'&&v.run===7).at,0)
 export function marketLife(world,insert){
  const g=world.nav
+ patio75(front75,0,g)
+ patio77(front77,0,g)
  pastryWalk(g,insert)
  for(let t of tables){
   let q=t.q
@@ -217,6 +239,8 @@ export function marketLife(world,insert){
  }
 }
 export function marketPatrons(dine,visit){
+ patio75(front75,0,null,dine)
+ patio77(front77,0,null,dine)
  pastryGuests(dine)
  for(let t of tables)for(let {seat,model} of t.seats)if(model)dine(seat,model)
  for(let {q,k}of lookers)visit(q,k)

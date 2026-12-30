@@ -31,6 +31,8 @@ import {stanfordFront} from './villageStanford.js'
 import {jambaFront,jambaBeam} from './villageJamba.js'
 import {stanfordShop,jamba,asianBox} from './villageCorners.js'
 import {arrangeGoods} from './villageGoods.js'
+import {coastalFront} from './villageCoastalWalk.js'
+import {cornerSuites,coastalLights} from './villageCoastalPlan.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
 function tenantArt(v,hanging){
@@ -50,8 +52,7 @@ function tenantArt(v,hanging){
    c.strokeStyle=col;c.lineWidth=2;c.strokeRect(3,3,w-6,h-6)
   }
   let x=w/2,dy=sub&&hanging,fit=hanging?.858:.951
-  if(scene==='douce'||scene==='cvs'||scene==='peet'){
-   let mark=scene==='cvs'?'♥':'P'
+  if(scene==='douce'||scene==='cvs'){
    if(scene==='douce'){
     c.save();c.translate(w*.112,h*.49);c.fillStyle=col
     c.beginPath();c.moveTo(0,-19);c.bezierCurveTo(-14,-5,0,-4,0,18);c.bezierCurveTo(0,-4,14,-5,0,-19);c.fill()
@@ -61,8 +62,7 @@ function tenantArt(v,hanging){
     }
     c.fillRect(-8,6,16,3);c.restore()
    }else{
-    if(scene==='peet'){c.beginPath();c.strokeStyle=col;c.lineWidth=2;c.arc(w*.111,h*.497,h*.352,0,2*pi);c.stroke()}
-    textFit(c,mark,w*(scene==='peet'?.111:.118),h*.519,h*.628,h*(scene==='peet'?.522:.659),scene==='peet'?'Fraunces':'Sans',690,col,0)
+    textFit(c,'♥',w*.118,h*.519,h*.628,h*.659,'Sans',690,col,0)
    }
    x=w*.568;fit-=.155
   }
@@ -138,8 +138,8 @@ function display(f,v,a,b,l){
  let w=b-a,x=(a+b)*.5
  if(w<.101)return
  const {scene,trim,field}=v
- const wood=['books','peet','douce','home','taco','linen','cake','boba','stripe','swiss'].includes(scene)
- const N=max(1,round(w/(wood?1.355:1.964))),bottom=scene==='peet'?.447:wood?.336:.153
+ const wood=['books','douce','home','taco','linen','cake','boba','stripe','swiss'].includes(scene)
+ const N=max(1,round(w/(wood?1.355:1.964))),bottom=wood?.336:.153
  const high=scene==='hair'||scene==='spa'||scene==='gym'
  const base=high?.629:bottom
  f.box(x,base/2,0,w,base,.162,trim,wood?M.PLANK:M.METAL,31)
@@ -158,7 +158,7 @@ function display(f,v,a,b,l){
   f.front(x,h*.5+.062,-.031,w-.042,h,shade,M.FABRIC)
   if(l===2)for(let j=0;j<12;j++)f.front(x,h*j/12+.12,-.025,w-.058,.008,tint(shade,.841))
  }
- if(scene==='books'||scene==='boba'||scene==='peet'||scene==='douce'){
+ if(scene==='books'||scene==='boba'||scene==='douce'){
   if(w>1.157){
    const q=f.sub(x,0),t=min(w/N*.803,1.239)
    sign(q,0,1.567,.031,t,.231,v.text,paper,...faces[v.face],v.sp)
@@ -169,6 +169,10 @@ function display(f,v,a,b,l){
 function shop(b,v,l){
  const {q,w,trim,entry:t,scene,unit}=v
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
+ if(scene==='peet'||scene==='eyes'||scene==='huhu'){
+  coastalFront(f,v,l)
+  return arrangeGoods(f,v,l)
+ }
  if(scene==='wild'||scene==='bagel'||scene==='bread')return arrangeGoods(f,v,l)
  if(scene==='gotts'){
   roadsideFront(b,l)
@@ -239,6 +243,14 @@ function shop(b,v,l){
 }
 export function villageWindows(world,insert){
  for(let v of units){
+  if(v.scene==='peet'&&v.run===6)continue
+  const corner=cornerSuites.findIndex(s=>s.name===v.text)
+  if(corner>=0){
+   const s=cornerSuites[corner],p=v.q.sub(0,-s.depth*.5)
+   insert(p.x,p.z,shop,v,Math.hypot(v.w*.5,s.depth*.5)+4.019)
+   for(const [x,,z,r,k] of coastalLights[corner].lights)world.light.add(x,z,r,k)
+   continue
+  }
   // Each corner restaurant uses one room across both elevations.
   if(v.scene==='bagel'||v.scene==='bread'){
    const p=v.q.sub(0,-5.305)

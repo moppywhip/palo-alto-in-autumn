@@ -6,9 +6,13 @@ import {M} from '../src/palette.js'
 import {setPrinter} from '../src/atlas.js'
 import {arrangeGoods} from '../src/villageGoods.js'
 import {World} from '../src/world.js'
-import {village,arcadeGrade,villageLocal} from '../src/villagePlan.js'
+import {Walker} from '../src/walker.js'
+import {box,overlaps} from './parkedCars.mjs'
+import {tour} from './sidewalkTour.mjs'
+import {village,arcadeGrade,lotGrade,villageLocal,villagePos} from '../src/villagePlan.js'
 import {runs,villageStructure} from '../src/villageRoofs.js'
 import {units} from '../src/villageDirectory.js'
+import {suiteByName} from '../src/villageSuitePlan.js'
 import {location} from '../src/sidewalk.js'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const g=world.nav,c=world.life.crowd
@@ -21,7 +25,10 @@ function clear(x,z,pad,label){
  assert.equal(g.floor({x,z}),arcadeGrade)
  samples++
 }
-assert.equal(units.length,73)
+assert.equal(units.length,72)
+assert.deepEqual(units.filter(v=>v.run===6).map(v=>v.unit),['65','67','74','75','77'])
+assert.deepEqual(units.filter(v=>v.run===7).map(v=>v.unit),['77','83'])
+assert.equal(units.filter(v=>v.scene==='peet'&&v.entry!==null).length,1)
 assert.equal(units.filter(v=>!v.text).length,1)
 assert.equal(units.find(v=>v.scene==='forthcoming').text,'FASHIONPHILE')
 setPrinter(()=>[0,0,1,1])
@@ -34,10 +41,12 @@ for(let v of units)for(let l=0;l<=2;l++){
   assert(Number.isFinite(x+y+z+u+t),v.scene+' invalid display vertex')
   assert(m<50||m>57,v.scene+' fell back to the storefront photo atlas')
  }
- // The first quad is the interior floor. It used to flicker against the
+ // The first surface is the interior floor. It used to flicker against the
  // continuous arcade slab under the windows while panning.
  if(v.scene==='books')assert(b.n[3]===M.FABRIC&&b.v[3]>=512)
  else if(v.scene==='gotts')assert.equal(b.n[3],M.CONCRETE)
+ else if(v.scene==='huhu')assert.equal(b.n[3],M.MATTE)
+ else if(v.scene==='peet')assert.equal(b.n[3],M.LIMESTONE)
  else if(v.scene==='bath'||v.scene==='kitchen'||v.scene==='juice'||v.scene==='box')assert.equal(b.n[3],M.TERRAZZO)
  else assert([M.MAPLE,M.STONE].includes(b.n[3]))
  for(let i=0;i<4;i++)assert(b.v[i*5+1]>arcadeGrade+.01)
@@ -57,8 +66,9 @@ for(let [k,[x,z,a,L,d]] of runs.entries()){
   assert(Math.abs(v.at-v.w/2-end)<.011,'Open seam on row '+k)
   end+=v.w
   if(v.entry===null)continue
-  for(let j=.545;j<d*.51;j+=.125){
-   let p=v.q.sub(v.entry*v.w,j)
+  const openings=[v.entry*v.w,...(suiteByName.get(v.text)?.extraDoors||[]).map(d=>d.offset)]
+  for(const u of openings)for(let j=.545;j<d*.51;j+=.125){
+   let p=v.q.sub(u,j)
    clear(p.x,p.z,.286,'Entry '+v.text)
   }
  }
@@ -102,6 +112,69 @@ walkThrough(site,[[102.717,-1.991],[102.717,-14.972]],'Encina east windows')
 walkThrough(site,[[118.694,-13.44],[118.694,-4.095]],'Jamba side')
 walkThrough(site,[[166.14,41.669],[170.677,41.669]],'Pharmacy doors')
 walkThrough(site,[[220.559,-3.764],[220.559,-13.691]],'Stanford side')
+
+// The surveyed rack used to intersect the Peet’s post. Test the actual
+// handlebar and tyres, including the wider geometry on the closest mesh.
+let racks=0
+for(const {list} of world.blocks.values())for(const [draw,data] of list){
+ if(data?.[4]!=='bicycle_parking')continue
+ const [x,z]=villageLocal(data[0],data[2])
+ if(x<125||x>129||z<86||z>88)continue
+ racks++
+ assert.equal(data[1],arcadeGrade)
+ for(const l of [1,2]){
+  const b=new Batch()
+  draw(b,data,l)
+  assert(b.vi>300)
+  for(let i=0;i<b.vi;i++){
+   const x=b.v[i*5],z=b.v[i*5+2],[u,v]=villageLocal(x,z)
+   assert.equal(g.floor({x,z}),arcadeGrade)
+   assert(u>125.369&&u<128.723&&v>86.52&&v<87.524)
+  }
+ }
+}
+assert.equal(racks,1)
+const corner=[[109,85.687],[128.138,85.687],[130.645,84.04],[130.862,81.219],[130.862,61.73]]
+walkThrough(site,corner,'Los Trancos to Coastal Oak',.439)
+tour(world,{coffee:corner.map(p=>villagePos(...p))})
+for(let j=7;j<=16;j++){
+ const {x,z}=site.sub(62.65+66.48*j/16,87.458)
+ assert.equal(g.floor({x,z}),arcadeGrade,'Arcade post in the parking lot')
+}
+
+// The paired middle rows meet nose to nose. Both aisles must be
+// traversable past them. Sweep a full-sized pickup down each lane and
+// ride in both directions with the third-person camera enabled.
+const parked=world.lotCars.filter(([x,z])=>{
+ const [u,v]=villageLocal(x,z)
+ return u>62&&u<144&&v>86&&v<118
+}).map(box)
+for(let j=0;j<parked.length;j++)for(let i=0;i<j;i++)assert(!overlaps(parked[i],parked[j],.03))
+const rider=new Walker(world)
+rider.follow.enabled=true
+for(const [a,b,z,Z] of [[68,137,95.205,94.825],[67,139,109.87,109.235]]){
+ const lane=u=>site.sub(u,z+(Z-z)*(u-72)/56,Math.atan2(Z-z,56))
+ for(let u=a;u<=b;u+=.118){
+  const {x,z,a}=lane(u),truck=box([x,z,a,7,0,lotGrade])
+  assert.equal(g.floor({x,z}),lotGrade)
+  assert(!g.occupied(x,z,1.5),'Drive aisle blocked at '+villageLocal(x,z))
+  assert(parked.every(other=>!overlaps(truck,other,.2)))
+ }
+ for(const sign of [-1,1]){
+  const start=lane(sign>0?a:b),end=lane(sign>0?b:a)
+  rider.go({x:start.x,z:start.z,a:start.a+(sign===1?0:Math.PI),b:-.06})
+  rider.bike=true
+  const distance=Math.hypot(end.x-start.x,end.z-start.z)
+  let meters=0
+  for(let j=0;j<650&&meters<distance;j++){
+   rider.stepFrame(1/60,0,1,false,1,false)
+   const p=rider.p
+   meters=Math.hypot(p.x-start.x,p.z-start.z)
+   assert(rider.follow.active&&!g.occupied(p.x,p.z,.639))
+  }
+  assert(Math.hypot(rider.p.x-end.x,rider.p.z-end.z)<.2,'Bike caught in a drive aisle')
+ }
+}
 
 // Test the same batches the renderer requests, including the subset
 // generated on distant tiles. Door aperture order is validated in serviceWall.

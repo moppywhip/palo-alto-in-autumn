@@ -118,10 +118,19 @@ function aisle(b,[x,z,a,w,kind],l){
   for(let s of [-1,1])f.sub(.241*s,-.528,-.5*s).flat(0,.013,0,.206,1.117,ivory,M.WHITELINE)
  }
 }
+// Give the four Los Trancos rows their original starting positions in
+// the paint and car list. A change in the number of stalls in any one
+// aisle should have no effect on parking at the other end of the mall.
+function parked(offset){
+ const r=rng(2506)
+ for(let i=0;i<offset;i++)r()
+ return r
+}
 export function villageLots(world,insert){
  schoolSignals(world,insert)
  southLots(world,insert)
- const q=village(null),nav=world.nav,R=rng(2506),points=[]
+ const q=village(null),nav=world.nav,points=[]
+ let R=parked(0)
  const put=(obj,fn,opts,r=4)=>insert(obj.x,obj.z,fn,[obj.x,obj.z,obj.a,...opts],r)
  for(let p of villageAprons)for(let i=0;i<p.length/2;i++){
   const e=edge(p,i),c=q.sub(e.cx,e.cz,e.a)
@@ -137,7 +146,7 @@ export function villageLots(world,insert){
   [...patioPoint(-4.89,4.201),.413],[46.444,110.135,0,'Los Trancos Ln',1],
   [91.42,86.48,0],[131.13,85.34,pi/2,'Coastal Oak Ave',1],[168.44,84,pi,'Los Trancos Ln',1],
   [226.4,85.31,0],[252.11,66.05,0,'Hummingbird Way',1],[249.71,94.427,pi,'Hummingbird Way',0],
-  [149.37,23.67,pi/2],[150.04,57.11,pi/2],[136.08,108.77,0],[89.06,99.77,0],
+  [149.37,23.67,pi/2],[150.04,57.11,pi/2],[132.401,104.331,0],[89.06,99.77,0],
   [263.51,60.97,0],[276.87,28.47,pi/2],[155.8,-37.11,0],[63.4,-37.08,0],[234.62,-41.2,0]
  ]){
   let c=q.sub(x,z,a)
@@ -145,7 +154,7 @@ export function villageLots(world,insert){
  }
  for(let [x,z,a,w,d,b] of [[19.44,17.96,0,12.4,3,1],[24.08,23.97,1.143,6.36,1.8,1],[3.998,20.634,1.14,9.254,2.317],[22.242,61.591,1.14,7,2.356],
   [38.7,79.89,1.14,9.3,2.67],[48.3,90.76,.873,8.39,2.57,1],[74,99.71,0,5.97,1.67],[91.43,99.8,0,11.62,1.61],[112.1,98.98,0,14.25,1.67],
-  [133.28,88.97,0,8.72,3.24,1],[134.89,42.21,pi/2,9.13,1.45],[135.13,54.22,pi/2,7.5,1.76,1],[135.04,64.97,pi/2,6.47,1.5],
+  [133.28,88.97,0,8.72,2.473,1],[134.89,42.21,pi/2,9.13,1.45],[135.13,54.22,pi/2,7.5,1.76,1],[135.04,64.97,pi/2,6.47,1.5],
   [150.12,14.89,0,9.31,2.96],[150.15,25.23,0,8.96,2.24],[150.16,47.2,pi/2,61.63,1.806],[150.55,81.24,0,7.67,2.006,1],
   [214.52,102.24,0,9.17,1.94],[237.45,35.488,pi/2,25.4,1.695],[251.885,28.51,pi/2,35.77,2.306],
   [248.729,45.32,0,4.322,4.877,1],[248.91,58.859,0,4.009,5.137],[248.942,76.8,0,4.24,6.071],[275.21,30.32,pi/2,34.29,1.43],[285.33,43,pi/2,9.58,2.37],
@@ -197,10 +206,17 @@ export function villageLots(world,insert){
  row(17.21,25.25,28.33,48.94,-1.061,[0,7])
  row(37.86,73.281,44.67,82.99,-1.061,[0])
  row(31.23,76.55,42.12,101.46,A)
- row(72.612,90.41,126.36,89.32,-A,[0,12])
- row(74.18,96.99,128.47,95.69,1.061)
- row(71.21,103.47,129.48,102.73,-1.088)
+ // Both drive aisles run the length of the court. The middle pair of
+ // rows meet nose to nose, with the light next to the end tree.
+ R=parked(686)
+ row(72.612,90.37,126.36,90.25,-A,[0,12])
+ R=parked(766)
+ row(74.18,99.911,128.47,99.417,1.061)
+ R=parked(804)
+ row(71.21,105.406,129.48,104.776,-1.088)
+ R=parked(883)
  row(58.19,114.67,141.31,113.55,2.08,[],.49)
+ R=parked(998)
  row(136.58,19.76,136.68,38.18,1.061,[1])
  row(136.8,71.46,136.9,77.93,1.062)
  row(146.61,19.7,146.8,77.19,-A)

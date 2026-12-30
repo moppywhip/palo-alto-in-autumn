@@ -19,7 +19,8 @@ export function envelope(f,s,floor,wall,back,ceiling=0xece6dd,plinth=0xac9b87){
   const [u,v,a,b]=bands[i],x=(a+b)*.5,z=-(u+v)*.5,w=b-a-.013,D=v-u
   const start=a+.0065-origin
   const uv=s.carpet?[512+start,u,512+start+w,v]:wood?[start,100+u,start+w,100+v]:null
-  f.flat(x,0,z,w,D,floor,wood?M.MAPLE:s.carpet?M.FABRIC:s.terrazzo?M.TERRAZZO:M.STONE,uv)
+  if(typeof floor==='function')floor(f.sub(x,-u),w,D,i)
+  else f.flat(x,0,z,w,D,floor,wood?M.MAPLE:s.carpet?M.FABRIC:s.terrazzo?M.TERRAZZO:M.STONE,uv)
   f.box(x,H+.025,z,w,.05,D,ceiling,M.PLANK,32)
   for(const k of [-1,1]){
    const edge=x+k*w*.5

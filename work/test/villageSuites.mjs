@@ -18,6 +18,19 @@ setPrinter(id=>{labels.add(id);return [0,0,1,1]})
 villageWindows({light:{add(){}}},(x,z,draw,v)=>doors.set(v.text,{v,draw}))
 const clear=(x,z,r)=>!g.inside(x,z)&&!g.occupied(x,z,r)
 const walks={
+ MAMAHUHU:[
+  [[-3.542,1.652],[-3.542,-1.604],[-3.153,-2.368],[-3.177,-5.528],[-2.131,-5.596]],
+  [[-3.149,-2.177],[2.719,-2.167],[2.704,-4.761]]
+ ],
+ 'Peet’s':[
+  [[-5.176,1.62],[-5.176,-2.047],[-4.934,-4.481],[-2.362,-4.677]],
+  [[-5.176,-3.723],[4.168,-3.828],[6.184,-3.512],[6.349,-1.802]],
+  [[-2.47,-3.727],[-1.326,-2.567],[.348,-2.107],[.826,-1.687],[2.299,-1.687],[2.379,-3.263]]
+ ],
+ 'FOR EYES':[
+  [[-5.143,1.685],[-5.143,-4.877],[-2.321,-4.853]],
+  [[-5.112,-1.934],[6.101,-2.002],[6.173,-9.891],[2.247,-9.925],[2.238,-4.547]]
+ ],
  'ASIAN BOX':[
   [[1.674,1.413],[1.674,-1.87],[1.58,-3.636],[1.008,-4.631]],
   [[-1.681,1.418],[-1.681,-1.297],[-1.22,-3.357],[-1.717,-4.149]],
@@ -196,6 +209,9 @@ for(const s of suites){
  exits+=clearArea
 }
 for(const design of ['109 • cup 0','109 • jersey 1','109 • sequoia','85 • poster 0','85 • frost','85 • squeeze','85 • wall 1',
+ '75 • blade','75 • mountains','75 • dining print 1','75 • menu 2',
+ '77 • stamp','77 • plank','77 • roast 3','77 • boards 1',
+ '82 • beam','83 • beam','83 • frames 1 true','83 • frames 3 false',
  'ps-teal','ps-local-0','ps-local-5','ps-occasion-8','ps-wrap-3','ps-autumn',
  'sur-pasta','sur-coffee','sur-braise','sur-blade',
  'kohler-design','kohler-finish','kohler-bath',

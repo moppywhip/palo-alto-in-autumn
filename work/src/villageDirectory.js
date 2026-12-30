@@ -5,6 +5,7 @@ import {village} from './villagePlan.js'
 import {boichik,manresa} from './bakeryPlan.js'
 import {wildseed} from './wildPlan.js'
 import {gotts} from './villageRoadsidePlan.js'
+import {mamahuhu,peets,forEyes} from './villageCoastalPlan.js'
 import {runs} from './villageRoofs.js'
 // end position, lettering, business, framing, paint, sign, type, spacing, entry
 export const units=[]
@@ -70,13 +71,12 @@ row(6,62.65,[
  [89.9,'GOTT’S|ROADSIDE','gotts',white,white,red,'H',3,gotts.offset/(gotts.hi-gotts.lo)],
  [99.1,'CHASE','bank',0x53616a,blue,white,'S',7,0],
  [111.9,'BOOKS INC.|THE WEST’S OLDEST INDEPENDENT BOOKSELLER','books',0x285249,teal,white,'B',-1,.045],
- [116.2,'MAMAHUHU','huhu',0x396649,0xffcb45,0xa23727,'H',1,.23],
- [121.22,'FOR EYES','optical',black,0x1d506e,white,'H',2,null],
- [129.13,'Peet’s|COFFEE','peet',coffee,0x452d20,white,'B',-3,.128]
+ [mamahuhu.hi,mamahuhu.name,'huhu',0x282724,0xfaf1da,0x014949,'H',1,mamahuhu.offset/(mamahuhu.hi-mamahuhu.lo)],
+ [129.13,'Peet’s|COFFEE','peet',coffee,0xc49968,black,'B',-3,null]
 ])
 row(7,0,[
- [11.204,'Peet’s|COFFEE','peet',coffee,0x452d20,white,'B',-3,.053],
- [30.66,'FOR EYES','optical',black,0x1d506e,white,'H',2,-.088]
+ [peets.hi,'Peet’s|COFFEE','peet',coffee,0xc49968,black,'B',-3,peets.offset/(peets.hi-peets.lo)],
+ [forEyes.hi,forEyes.name,'eyes',0x704d3a,coffee,white,'H',2,forEyes.offset/(forEyes.hi-forEyes.lo)]
 ])
 row(8,0,[
  [6.62,'diptyque|PARIS','fragrance',black,black,white,'R',5,.17],
@@ -136,7 +136,7 @@ row(18,0,[
 const addresses={
  0:[1,3,4,0,9,10,'13A','13B',0,15,16,18,20,'20B',21],
  3:[45,43,40,37,36,35,33],4:[49,50],5:[50,57,60,63,65],
- 6:[65,67,74,75,82,77],7:[77,82],8:[34,33],9:[85,88,95,98,99,102,103,104,105,0,108,109],
+ 6:[65,67,74,75,77],7:[77,83],8:[34,33],9:[85,88,95,98,99,102,103,104,105,0,108,109],
  12:[121,123,125,126,127],13:[121,120,116,115,110],14:[110,138,135,130],
  15:[151],16:[151],17:[157,158,160,161],18:[162,157]
 }

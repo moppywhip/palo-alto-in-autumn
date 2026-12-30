@@ -1,6 +1,7 @@
 // The terracotta perimeter and gallery of each building are independent
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
 import {onWall} from './villageSuitePlan.js'
+import {peets} from './villageCoastalPlan.js'
 import {gotts,endPaper,screenLine} from './villageRoadsidePlan.js'
 import {roadsideCover,arcadePosts} from './villageRoadsideRoof.js'
 import {openTimbers,bakeryPost} from './bakeryStreet.js'
@@ -63,7 +64,7 @@ export function underEaves(x,z){
  return 1-smooth(0,3.55,gap)
 }
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
-const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[7,5],[8,5],[10,1],[11,1],[13,4],[13,11],[13,15],[14,0],[14,1],[17,1]]
+const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[8,5],[10,1],[11,1],[13,4],[13,11],[13,15],[14,0],[14,1],[17,1]]
 // One continuous clay apron turns across both sides of Gott's.
 const plainLimits=(k,L)=>k===5?[ends[k][0],endPaper-L]:k===6?[62.65-gotts.hi,ends[k][1]]:ends[k]
 const gap=(id,i)=>id===5&&i>11||id===6&&i<7||clearPosts.some(([k,j])=>k===id&&i===j)
@@ -100,9 +101,16 @@ export function villageStructure(world,insert){
 }
 // Close the rake on every roof edge. The fascia follows the roof pitch,
 // but the boarding behind it stops at the level of the arcade ceiling.
-function rake(f,x,z,y,Z,Y,c=0x725744){
+function rake(f,x,z,y,Z,Y,shop=false){
  const B=Math.min(y,Y)-.156
- f.b.quad(f.p(x,B,z),f.p(x,B,Z),f.p(x,Y-.037,Z),f.p(x,y-.037,z),c,M.PLANK)
+ // Where the tiles stop for an oak the rake is above a room. Step its
+ // backing over the lintel so the low board stays outside the glass.
+ const face=(a,b,low,u,v)=>f.b.quad(f.p(x,low,a),f.p(x,low,b),f.p(x,v-.037,b),f.p(x,u-.037,a),0x725744,M.PLANK)
+ if(shop){
+  const wall=.052,t=y+(Y-y)*(z-wall)/(z-Z)
+  face(z,wall,B,y,t)
+  face(wall,Z,3.097,t,Y)
+ }else face(z,Z,B,y,Y)
  f.beam([x,y-.087,z],[x,Y-.087,Z],.177,.129,0x59412f,M.PLANK)
  f.beam([x,y+.002,z],[x,Y+.002,Z],.04,.15,0x986347,M.TILE)
 }
@@ -131,31 +139,44 @@ function clayCap(q,L,R,z,y,s,h,l,weather=0){
  }
  if(l===2)for(let k=.362;k<s;k+=.374)q.box((L+R)/2,y+h*k/s+.014,z-k,R-L,.047,.038,tint(clay,.717),M.TILE,31)
 }
+// Open latticework under the live oaks. Positions along the two longer
+// runs use the outermost rafters visible on the county orthophoto.
+const openBays={
+ 6:[[92.38-62.65,96.86-62.65],[117.52-62.65,121.783-62.65]],
+ 7:[[83.83-75.21,83.83-67.33]],
+ 14:[[196.763-171.56,202.914-171.56]]
+}
 function covered(b,k,l,range=null){
  const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=range||plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
  const r=rng(x*211+z),y=t+extra[k],s=d+.315,h=y-.293
- if(k===14&&!range){
-  // A narrow region of broken laser returns above the shop entrance
-  // corresponds to the open pergola, between two runs of tile.
-  const A=196.763-x,B=202.914-x,t=s-.052
-  covered(b,k,l,[left,A-L,true])
-  covered(b,k,l,[-B,right])
-  clayCap(q,A,B,.052,y+t*H/S,S-t,H*(S-t)/S,l)
-  rake(q,A,s,y,s-S,y+H)
-  openTimbers(q,A,B,d,y,l)
+ if(openBays[k]&&!range){
+  let from=left
+  for(const [A,B] of openBays[k]){
+   const t=s-.052
+   covered(b,k,l,[from,A-L,from===left])
+   clayCap(q,A,B,.052,y+t*H/S,S-t,H*(S-t)/S,l)
+   if(k===14)rake(q,A,s,y,s-S,y+H)
+   openTimbers(q,A,B,d,y,l)
+   from=-B
+  }
+  covered(b,k,l,[from,right])
   return
  }
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
- for(let x of [-left,L+right])if(k!==13&&k!==14||k===13&&x<0||k===14&&x>L*.5)rake(q,x,s,y,s-S,y+H)
+ const shops=k===6||k===7
+ for(let x of [-left,L+right])if(k!==13&&k!==14||k===13&&x<0||k===14&&x>L*.5)rake(q,x,s,y,s-S,y+H,shops&&x>0&&x<L)
  q.box(u,h,d,w,.299,.259,beam,M.PLANK)
  q.box(u,h+.127,d+.068,w,.083,.357,tint(beam,.79),M.PLANK)
  q.box(u,h-.077,d,w,.11,.198,beam,M.PLANK)
  q.box(u,y-.157,s-.102,w,.141,.098,tint(wood,.684),M.PLANK)
  // Visible underside incl the overhang. Shift successive planks vertically
  // with the shallow roof pitch. Low detail still has an enclosed soffit.
- if(!l)q.box(u,y-.143,(s-.73)/2,w,.114,s+.77,wood,M.PLANK)
+ if(!l){
+  const wall=shops?-.083:-.75
+  q.box(u,y-.143,(s+.02+wall)/2,w,.114,s+.02-wall,wood,M.PLANK)
+ }
  else{
   const n=ceil((s+.76)/.238)
   for(let j=0;j<n;j++){
@@ -284,7 +305,10 @@ function mainRoof(b,k,l){
    const start=k===2&&i===1?gotts.hi-62.65:k===4&&i===1?18.44:0
    const end=k===2&&i===0?endPaper:k===4&&i===0?47.11:e.w
    let last=k===4?start:0
-   for(const {a,b} of [...onWall(k,i),{a:end,b:end}]){
+   // The side glazing of the corner coffee shop continues round the
+   // bend. A closing board here would run through its seating area.
+   const stop=k===2&&i===1?end-peets.returnLength:end
+   for(const {a,b} of [...onWall(k,i),{a:stop,b:stop}]){
     if(a>end+.0001)continue
     if(a-last>.0001)f.front((last+a-e.w)/2,(H+.132)*.5,-3.975,a-last,H-.132,0x75604f,M.PLANK)
     last=b
@@ -326,7 +350,8 @@ function mainRoof(b,k,l){
   ridge(q,37.29,57.014,-27.86,-9.57,5.996,6.974,l)
  }else if(k===2){
   returnPitch(q,48.1,126.88,23.613,4.178,28.21,3.188)
-  returnPitch(q,89.9,125.802,77.946,4.01,73.42,3.211)
+  // Fit the lower purlin between the room ceilings and the roof deck.
+  returnPitch(q,89.9,125.802,77.946,4.01,73.42,3.268)
   yard(q,89.08,35.31,74.34,14.5,3.301,l)
   yard(q,95.49,62.051,60.131,14.34,3.282,l)
   clerestory(q,77.48,117.18,54.039,68.39,3.265,4.72,l,24)
