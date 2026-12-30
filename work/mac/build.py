@@ -24,7 +24,7 @@ ASSETS = Path('assets')
 WORLD = Path('geo/world.json')
 CAMPUS = Path('geo/stanford')
 NAME = 'Palo Alto in Autumn'
-VERSION = '0.54.3'
+VERSION = '0.54.4'
 
 
 @contextmanager

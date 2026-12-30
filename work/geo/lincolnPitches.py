@@ -205,6 +205,57 @@ fit(51039, [
     [(0,0,2.746)]
 ])
 
+# Cowper. The two short ridges sit above the enclosed porch, behind
+# the scrolled copings. The central roof has a broad flat lantern.
+fit(50974, [
+    [(.49,0,8.025),(-.342,0,7.514),(0,-.51,2.236),(0,.501,13.953),(0,0,6.207)],
+    [(.463,0,7.654),(-.532,0,1.661),*ends(-.413,6.883)],
+    [(.498,0,1.827),(-.467,0,7.733),*ends(-.428,6.313)],
+    [(0,-.099,3.162),*ends(-1,4.283)],
+    [(0,0,3.667),(0,-.059,3.142)]
+], eave=.049)
+
+# 510. The rear rooms and hipped east wing run across the long ridge.
+fit(51059, [
+    [(0,-1.107,5.03),(0,1.073,11.663),(1.047,0,13.862),(-1.019,0,14.196)],
+    [(-1.084,0,4.187),(1.074,0,10.293),(0,.713,13.857),*ends(2.937,13.913)],
+    [(.982,0,-1.538),(-.954,0,11.624),*ends(1.963,13.475)],
+    [(.979,0,20.598),(-1.125,0,-7.798),(0,-1.029,-.173),(0,.991,15.274),*ends(3.383,13.631)],
+    [(0,0,3.355)]
+])
+
+# 528. Low front gable. The far gable ends against the side hedge.
+fit(51024, [
+    [(0,-.507,1.731),(0,.479,8.135)],
+    [(.561,0,4.44),(-.57,0,4.228)],
+    [(.309,0,1.421),(-.428,0,7.191),*ends(2.013,12.479)],
+    [(0,0,2.655)]
+])
+
+# 536. Central gable flanked by a pair of hips.
+fit(51061, [
+    [(.913,0,8.983),(-.958,0,10.347),(0,-1.591,6.141),(0,.951,20.363)],
+    [(0,0,6.12)]
+])
+
+# 539. Front-to-back returns along the east side to the garage.
+fit(51036, [
+    [(0,-.537,5.176),(0,.479,9.305),(60,0,318),(-60,0,351)],
+    [(.329,0,4.586),(-.406,0,8.801),*ends(3.682,12.745)],
+    [(0,0,3.601),*ends(3.243,8.26)],
+    [(0,-.235,2.957),(0,0,3.214),*ends(-.978,3.361)],
+    [(.445,0,1.619),(-.416,0,6.324),*ends(19.947,31.794)],
+    [(0,0,2.695)]
+])
+
+# 585. The flat top of the two main slopes breaks for the smaller
+# projecting gable on the right and the glazed porch to its left.
+fit(51042, [
+    [(.95,0,10.955),(-.923,0,9.703),(0,0,8.708),*ends(1.873,18.21)],
+    [(1.078,0,7.472),(-.923,0,9.703),(60,0,44.1),*ends(-.419,2.902)],
+    [(0,-.334,3.488),(0,0,5.028)]
+])
+
 export('lincolnPitches',models,'Lincoln Avenue. Roof intersections from geo/lincolnPitches.py.')
 with Path('geo/lincolnPitches.js').open('a') as out:
     out.write('export const lincolnOutlines='+json.dumps(revised,separators=(',',':'))+'\n')

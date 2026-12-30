@@ -47,7 +47,7 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
     const [X,,Z]=edge.p(x,0,z)
     open(X,Z)
    }
-  for(let z=turn?2.381:depth+1.36;z>toe+.421;z-=.067)
+  for(let z=turn?(turn[5]??2.381):depth+1.36;z>toe+.421;z-=.067)
    for(let x of [-.189,0,.189]){
     const [X,,Z]=f.p(x+(walk?walk(z):dx),0,z)
     open(X,Z)

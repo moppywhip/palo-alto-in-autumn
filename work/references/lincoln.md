@@ -161,3 +161,22 @@ The walk around the block also picks up the external flight at 409, the deep por
 | Lincoln 467 | 3,401 | 117 mm | 271 mm | 1,386 mm |
 
 These figures are absolute differences from the 2020 LiDAR building returns used to shape the principal slopes. Heights at dormers, vertical walls, under the eaves and over lower wings can diverge substantially, especially at 436. Surface finishes, small plants, garden furniture and the exact location of footpaths are interpretations. Run `node test/lincolnWaverley.mjs` for the public pavement, drives, gate approaches and door recesses.
+
+## Cowper to Webster
+
+The distinctive street boundary is easy to miss from above. Looking down Cowper, [1055 Cowper](https://www.pastheritage.org/inv/invC/cowper1055.html) has a pair of stucco screens, shallow arched lights, terracotta bands in the walk and an open trellis. The return on Lincoln has two more screens and a detached garage with a smaller version of the same curve. The printed inventory describes an older open porch. The glass across it follows the later photographs. The measured roof stops behind the coping.
+
+Across the road, [510](https://www.pastheritage.org/inv/invL/Lincoln510.html) has shallow curved dormer hoods, shutters and an arched entrance. The hipped roof turns toward a weatherboard gable on Cowper. The smaller house at 528 has a pale three-vent chimney and a portico behind a low red tree. The [photographs and inventory of 536](https://www.pastheritage.org/inv/invL/Lincoln536.html) show the narrow attic lights, the two projecting panels and the side entrances left by the move from Cowper. The turn under the porch starts at the west walk.
+
+The [2023 street views of 539](https://www.pastheritage.org/houses/L%20Houses/Lincoln539.html) show a stone boundary, red path and timber gates. The pedestrian gates are held open in the game. At 585 the upper half-round and shallow railing sit beside a separate row of lights, set back behind the porch skylights. The inferred trunk was moved to the east side of the walk using the [street photograph in the index](https://www.pastheritage.org/HousePixLists/PixListL.html). The side doorstep and garage approach are approximate.
+
+| Street | Returns in outline | Median | 80th percentile | 95th percentile |
+|---|---:|---:|---:|---:|
+| Cowper 1055 | 7,519 | 46 mm | 125 mm | 570 mm |
+| Lincoln 510 | 4,569 | 132 mm | 290 mm | 732 mm |
+| Lincoln 528 | 1,974 | 69 mm | 148 mm | 540 mm |
+| Lincoln 536 | 2,452 | 139 mm | 466 mm | 2,288 mm |
+| Lincoln 539 | 3,162 | 99 mm | 369 mm | 1,003 mm |
+| Lincoln 585 | 3,349 | 54 mm | 122 mm | 2,121 mm |
+
+As above, the figures compare absolute heights over the same 3DEP building points used for fitting. They exclude the attic gable, screens, small roofs, dormers, chimneys and other separately constructed details. Especially at 536 and 585 the lower eaves and the upper roofs can overlap. Run `node test/lincolnCowper.mjs` to check both sidewalks, the arch profiles, the gate, driveways and turns leading to the side steps.

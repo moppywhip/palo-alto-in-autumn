@@ -11,13 +11,17 @@ import {lincolnHigh} from './lincolnHigh.js'
 import {lincolnPair} from './lincolnBryantEast.js'
 import {crossGables} from './lincolnCrossGables.js'
 import {pavilions,lincolnPalms} from './lincolnPavilions.js'
+import {easternLincoln} from './lincolnWebster.js'
+import {hodgesHouse} from './lincoln536.js'
+import {lowLincoln} from './lincolnLow.js'
+import {missionCorner} from './cowper1055.js'
 import {lincolnArcade} from './lincolnArcade.js'
 import {lincolnCourt} from './lincolnCourt.js'
 import {waverleyStucco} from './lincolnStucco.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)

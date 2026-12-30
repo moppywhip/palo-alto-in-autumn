@@ -88,6 +88,8 @@ From Lincoln, turn onto [Ramona Street](work/references/lincoln.md#ramona-north-
 
 For the south side of Lincoln, return to 225 and head toward Emerson. Turn left and cross Lincoln to see the paired dormers at 1111 Emerson beyond the corner house. For 1052 Bryant, follow Lincoln past Ramona to the gabled garage beside the lane. Look through the opening in the hedge at the wraparound porch, then turn onto Bryant for the front path. Across Lincoln at 1100 Bryant, look for the low roof in front of the upper gable.
 
+For the walk east to [Cowper and Webster](work/references/lincoln.md#cowper-to-webster), face 225 and turn right. Stay on Lincoln past Waverley. At the next corner, turn left onto Cowper for the curved parapets over the windows at 1055. The smaller garage faces Lincoln. Continue east to see the pair of attic windows over the projecting bays at 536 and the low stone wall opposite.
+
 At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
 
 To see [Earl Hansen Viking Stadium](https://moppywhip.github.io/palo-alto-in-autumn/look/#stadium), press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
