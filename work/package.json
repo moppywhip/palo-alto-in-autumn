@@ -10,6 +10,7 @@
     "build": "python3 mac/build.py",
     "dev": "python3 mac/build.py --quick",
     "view": "python3 mac/view.py",
+    "check": "python3 mac/check.py",
     "test:build": "python3 -m unittest discover -s test -p test_build.py",
     "release": "python3 mac/build.py --release --zip",
     "test": "node --test --test-concurrency=2 test/*.mjs",

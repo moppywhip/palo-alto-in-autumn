@@ -11,6 +11,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mac'))
 import build
+import check
+import native_tools
+import view
 from build_cache import Steps, includes
 
 
@@ -146,6 +149,48 @@ class Incremental(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'failed to bake'):
             build_steps.parallel(broken, job('vista'))
         self.assertTrue((self.out / 'vista').is_file())
+
+    def test_native_routes_and_camera_work(self):
+        self.assertEqual(check.select(['campus', 'formats'], ['museum']),
+                         ['surveyData', 'campusRoots', 'campusField', 'stanfordWalk'])
+        records = []
+        routes = [self.base / p for p in ['galvez-cross.walk', 'museum.walk', 'university.walk']]
+        for file in routes:
+            file.write_bytes(file.stem.encode())
+        check.travel(lambda name, **args: records.append((name, args)), routes)
+        self.assertEqual(records, [
+            ('stanfordWalk', dict(input_data=b'museum\nuniversity', AUTUMN_TRAVEL_PEOPLE='1')),
+            ('stanfordWalk', dict(input_data=b'galvez-cross', AUTUMN_TRAVEL_PEOPLE='1',
+                                  AUTUMN_CONTINUOUS_TRAFFIC='1')),
+        ])
+        args = type('Options', (), dict(quality=3, light=1, size=(1080, 688), pan=90, third=True,
+                                        benchmark=True, fov=64, time=75))
+        flags = view.arguments({'theatre': (1, 2, 3, 4)}, args)
+        self.assertEqual(flags[flags.index('-frames') + 1], 102)
+        for flag in ('-pan', '-benchmark', '-third'):
+            self.assertIn(flag, flags)
+        with self.assertRaises(ValueError):
+            view.arguments({'../../outside': (1, 2, 3, 4)}, args)
+
+    @unittest.skipUnless(sys.platform == 'darwin', 'Uses APFS copy-on-write')
+    def test_native_checks_run_on_private_copies(self):
+        app = self.base / 'Local app.app'
+        scene = app / 'Contents/Resources/scene.js'
+        scene.parent.mkdir(parents=True)
+        scene.write_text('original')
+        probe = self.base / 'probe'
+        probe.write_text('#!/bin/sh\nset -e\ntest "$(cat build/ready/scene.js)" = original\n'
+                         'echo "local" > "$AUTUMN_READY/scene.js"\n')
+        probe.chmod(0o755)
+        self.addCleanup(os.chdir, Path.cwd())
+        with patch('native_tools.WORK', self.base), patch('native_tools.workspace', contextlib.nullcontext), \
+                patch.object(Steps, 'native', return_value=probe):
+            with native_tools.snapshot(['probe'], app) as run:
+                run('probe')
+            self.assertEqual(scene.read_text(), 'original')
+            with self.assertRaisesRegex(SystemExit, 'streets.pack'):
+                with native_tools.snapshot(['probe'], app, packed=True):
+                    self.fail('Missing pack was accepted')
 
     def test_archive_must_match_key_and_final_size(self):
         key = self.base / 'mesh-key'

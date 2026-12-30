@@ -195,9 +195,29 @@ npm run view -- tower emerson --out build/views/before
 # Edit the project, then repeat with the same camera settings.
 npm run view -- tower emerson --out build/views/after
 npm run view -- theatre path --pan 32 --out build/views/pan
+npm run view -- meze-room meyhouse-room --third
+npm run view -- glass --benchmark --pan 128
 ```
 
-`python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. The log reports rendering times including capture work. To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
+`python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
+
+To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
+
+### Checking a change
+
+Run the smallest check for the area being edited. All of these commands start in `work/`. Each native check compiles its own tools and uses temporary copies of the resources and save data. Multiple checks can run on the same snapshot. An existing app stays playable.
+
+| Area | Command | What it exercises |
+| --- | --- | --- |
+| A shop | `node test/emersonMey.mjs` | Try entrances, furniture clearance and camera paths for the two Emerson restaurants |
+| Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |
+| Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
+| Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
+| Camera and map | `npm run check -- camera arrivals` | Walk, ride, focus the lens and change destinations |
+| A crossing | `npm run check -- --route galvez-cross` | Cross El Camino in both directions through successive light cycles |
+| All recorded routes | `npm run check -- travel` | Follow the guide between town and campus with people and traffic |
+
+`python3 mac/check.py` accepts the same arguments. Pass `--list` to see available checks and routes. Use `--app "path/to/Palo Alto in Autumn.app"` to test that build’s resources with the current tools. The camera, arrivals, tree and travel checks need a packed game. Without an app argument they prepare the archive when necessary.
 
 ### Development commands
 
@@ -247,8 +267,10 @@ Build products, saved previews, downloaded reference photos and raw survey files
 
 ## Source map
 
-* `work/src/` builds the street geometry, individual landmarks, trees and people. It also handles movement, collision and navigation.
-* `work/mac/` contains the Objective-C++ app, Metal shaders and tools for building the game.
+* [World](work/src/world.js) assembles the streets, landmarks, shops, trees and people. [Places](work/src/places.js) lists map stops. The [reference notes](work/references/) explain the evidence for individual models.
+* [Walker](work/src/walker.js) handles movement and [Follow](work/src/follow.js) controls the third-person camera. [Host](work/mac/host.js) connects the JavaScript world to the native app.
+* [Stanford](work/geo/stanford/) converts the campus survey into meshes, materials and plants. [CampusWalk](work/mac/CampusWalk.hh) handles the ground under the player.
+* [Main](work/mac/Main.mm) handles the Mac window and input. [Game](work/mac/Game.hh) runs the game and menus. [Renderer](work/mac/Renderer.hh) renders frames using [Metal](work/mac/autumn.metal).
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [The trailer guide](work/test/film/README.md) covers the [21 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [University Avenue trees](work/references/avenueTrees.md) explains how the tree inventory and lidar informed the 114 individual plane trees, the two magnolias on the approach from Alma and the smaller group in Lytton Plaza.

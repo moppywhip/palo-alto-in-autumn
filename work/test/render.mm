@@ -16,6 +16,7 @@ int main(int argc,char** argv){
   City city(d,resources);Renderer r(d,city);
   int w=1480,h=880,count=13,pace=0,follow=0;
   float time=3.11f,turn=0,pan=0,rate=0;
+  bool benchmark=false;
   for(int i=1;i<argc;i++){
    const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
    if(!strcmp(opt,"-size")){w=value();h=value();}
@@ -26,6 +27,7 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-jog"))follow=20;
    else if(!strcmp(opt,"-turn"))turn=number();
    else if(!strcmp(opt,"-pan"))pan=number();
+   else if(!strcmp(opt,"-benchmark"))benchmark=true;
    else if(!strcmp(opt,"-time"))time=number();
    else if(!strcmp(opt,"-rate"))rate=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
@@ -117,6 +119,8 @@ int main(int argc,char** argv){
      NSString* name=[NSString stringWithUTF8String:opt];
      Texture target=texture(d,@"Screen",w,h,Screen);
      double total=0,maxTime=0,cpu=0;int samples=0;
+     if(benchmark&&count<=12)fail(@"A benchmark needs frames after warm-up");
+     vector<double> timing;
      r.history=false;
      for(int j=0;j<count;j++){@autoreleasepool{
       if(pace||follow){
@@ -136,17 +140,26 @@ int main(int argc,char** argv){
       r.render(cmd,target,instant);
       double dt=(seconds()-t)*1000.;
       Buffer data=nil;
-      if(j==count-1||film)data=Renderer::readPixels(cmd,target);
+      if(!benchmark&&(j==count-1||film))data=Renderer::readPixels(cmd,target);
       [cmd commit];[cmd waitUntilCompleted];
       if(cmd.error)fail(cmd.error.localizedDescription);
       auto took=(cmd.GPUEndTime-cmd.GPUStartTime)*1000;
-      if(j>=std::min(2,count-1)){total+=took;maxTime=std::max(took,maxTime);cpu+=dt;samples++;}
+      if(j>=(benchmark?12:std::min(2,count-1))){
+       total+=took;maxTime=std::max(took,maxTime);cpu+=dt;samples++;
+       if(benchmark)timing.push_back(took);
+      }
       if(j==0&&r.frames==1){report(r,start);city.async();}
       if(data){
        NSString* file=film?[NSString stringWithFormat:@"%@-%03d.png",name,j-12]:[name stringByAppendingString:@".png"];
        writePixels(path(output,file),w,h,data.contents,4*w);
       }
      }}
+     if(benchmark){
+      std::sort(timing.begin(),timing.end());
+      auto quantile=[&](double p){return timing[size_t(ceil(p*samples))-1];};
+      printf("%s   %d samples after warm-up, GPU p50 %.2f ms, p95 %.2f ms, p99 %.2f ms\n",
+             opt,samples,quantile(.50),quantile(.95),quantile(.99));
+     }
      if(r.lens.aperture){
       auto focus=CameraLens::portrait(city,r.previous);
       if(focus.z>0)printf("head (%.3f, %.3f) %.3f m, ",focus.x,focus.y,focus.z);

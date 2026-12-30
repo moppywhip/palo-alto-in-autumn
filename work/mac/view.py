@@ -6,10 +6,9 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 
-from build import BUILD, WORK, stage, workspace
-from build_cache import Steps, run
+from build import BUILD, WORK
+from native_tools import snapshot
 
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
@@ -26,15 +25,27 @@ STUDIES = {
         'lawn': (-1674.1626, 863.6531, 5.7864, .053),
         'reflection': (-1694.113, 874.5576, 2.5344, .083),
     },
+    'village-corner': {
+        'mamahuhu': (-400.0652, 706.6734, 4.942, .024),
+        'books': (-402.7665, 701.1775, 6.2319, .020),
+        'peets': (-386.1504, 711.9837, 4.1896, .06),
+        'corner': (-384.1153, 708.2107, 4.9837, .012),
+        'for-eyes': (-367.97, 693.0586, 3.4472, .056),
+        'bend': (-376.6111, 703.1817, 3.0306, .016),
+    },
     'meze-room': {
         'entrance': (-10.62, 204.70, 2.478, .082),
         'counter': (-15.0, 206.31, 4.137, .061),
         'dining': (-14.67, 205.246, 2.103, .101),
+        'grill': (-22.7, 205.49, 3.535, .014),
+        'greeter': (-10.431, 205.356, 4.329, -.052),
     },
     'meyhouse-room': {
         'entrance': (-10.81, 217.454, 2.555, .114),
         'bar': (-16.54, 217.315, 2.069, .144),
         'kitchen': (-10.39, 218.037, 4.091, -.028),
+        'counter': (-15.856, 222.81, 2.517, .109),
+        'hearth': (-17.684, 217.332, 4.702, .015),
     },
     'emerson': {
         'meze': (-6.54, 206.19, 2.881, .077),
@@ -54,11 +65,13 @@ def stops():
 
 
 def arguments(views, args):
-    frames = 12 + args.pan if args.pan else 14
+    frames = 12 + (args.pan or 120) if args.benchmark or args.pan else 14
     options = ['-q', args.quality, '-size', *args.size, '-frames', frames, '-mode', args.light,
                '-time', args.time, '-third' if args.third else '-first']
     if args.pan:
         options.extend(['-pan', .004])
+    if args.benchmark:
+        options.append('-benchmark')
     for name, pose in views.items():
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', name):
             raise ValueError('Invalid capture name')
@@ -76,7 +89,9 @@ def main():
     parser.add_argument('--at', nargs=4, type=float, metavar=('X', 'Z', 'YAW', 'PITCH'))
     parser.add_argument('--out', type=Path, default=BUILD / 'views')
     parser.add_argument('--app', type=Path, help='Use resources from this .app without staging assets')
-    parser.add_argument('--pan', type=int, default=0, help='Capture this many frames after warming history')
+    parser.add_argument('--pan', type=int, default=0, help='Turn for this many frames after warming history')
+    parser.add_argument('--benchmark', action='store_true',
+                        help='Measure GPU time without copying images. Defaults to 120 still frames.')
     parser.add_argument('--size', nargs=2, type=int, default=[1648, 1030], metavar=('WIDTH', 'HEIGHT'))
     parser.add_argument('--light', type=int, default=1, choices=range(4))
     parser.add_argument('--quality', type=int, default=3, choices=range(4))
@@ -104,24 +119,12 @@ def main():
     if args.at:
         views['custom'] = args.at
     options = arguments(views, args)
-    args.out.mkdir(parents=True, exist_ok=True)
-    BUILD.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=BUILD) as snapshot:
-        with workspace():
-            steps = Steps(True)
-            if args.app:
-                resources = args.app / 'Contents/Resources'
-            else:
-                # APFS clones keep a long pan consistent while allowing the
-                # next build to start as soon as the GPU takes over.
-                resources = Path(snapshot)
-                run('cp', '-c', *stage(steps), resources)
-            tool = steps.native('view', Path('test/render.mm'))
-            run('cp', '-c', tool, Path(snapshot) / 'render')
-        os.environ['AUTUMN_READY'] = str(resources)
-        os.environ['AUTUMN_SCREENSHOTS'] = str(args.out)
-        run(Path(snapshot) / 'render', *options)
-    print('Saved to', args.out.resolve())
+    if not args.benchmark:
+        args.out.mkdir(parents=True, exist_ok=True)
+    with snapshot(['render'], args.app) as execute:
+        execute('render', *options, AUTUMN_SCREENSHOTS=str(args.out.resolve()))
+    if not args.benchmark:
+        print('Saved to', args.out.resolve())
 
 
 if __name__ == '__main__':
