@@ -1,5 +1,6 @@
 // While guiding, steer around people on the same footway. The route on
 // the map stays fixed. Return to that line once both shoulders are clear.
+import {passageAt,pavementHeight} from './under.js'
 import {abs,min,max,hypot,mix,smooth} from './palette.js'
 
 function offset(path,s,arc){
@@ -18,17 +19,22 @@ export function guidedPoint(path,s){
  return offset(path,s,path.pass)
 }
 
-function clear(path,nav,list,arc,pace,margin,dt){
+function clear(path,nav,list,arc,pace,margin,dt,under){
  const base=path.at
  const steps=Math.ceil((arc.end-base)/.22)
  for(let i=1;i<=steps;i++){
   const d=(arc.end-base)*i/steps
   const [x,z]=offset(path,base+d,arc)
-  if(nav.occupied(x,z,.321))return false
-  const y=nav.height(x,z)
+  // Under the tracks we need the two footways beside the lower
+  // roadway. The same x,z can also be a platform several metres up.
+  const cut=under&&passageAt(x,z)
+  if(nav.occupied(x,z,.321,!!cut))return false
+  const y=cut?pavementHeight(cut,x,z):nav.height(x,z)
   // Do not bypass a shop queue through the window, or a pedestrian on
   // a raised sidewalk by dropping a wheel off the curb.
-  if(abs(y-nav.height(...path.point(base+d)))>.079)return false
+  const [u,v]=path.point(base+d)
+  const guide=under&&passageAt(u,v)
+  if(abs(y-(guide?pavementHeight(guide,u,v):nav.height(u,v)))>.079)return false
   const time=min(d/pace+dt,1.54)
   for(const q of list){
    if(abs(y-q.y)>.686)continue
@@ -40,7 +46,7 @@ function clear(path,nav,list,arc,pace,margin,dt){
 }
 
 export function planPass(path,nav,p,list,speed,bike,dt){
- if(!list?.length||p.cut||p.below||p.terrace||p.deck||p.lift||path.left<1.6)return
+ if(!list?.length||p.below||p.terrace||p.deck||p.lift||path.left<1.6)return
  const start=path.at,pace=max(1.73,speed),y=nav.floor(p)
  if(path.pass&&path.at>=path.pass.in)path.pass.previous=null
  const horizon=min(bike?5.96:4.23,pace*1.19,path.left-.62)
@@ -87,7 +93,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
     const finish=min(path.total,end+extra)
     const hold=min(shoulder+extra,(finish-at)*.718)
     const arc={start,in:at-duration,out:at+hold,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
-    if(clear(path,nav,list,arc,pace,min(.371,room-.013),dt)){
+    if(clear(path,nav,list,arc,pace,min(.371,room-.013),dt,p.cut)){
      path.pass=arc
      return
     }
