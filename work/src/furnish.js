@@ -242,7 +242,7 @@ export function furniturePlan(world,insert){
   }
   return nearest
  }
- const reserve=(name,q,variant=0,allowStreet=false)=>{
+ const reserve=(name,q,variant=0,fitted=false)=>{
   let {x,z,a}=q
   // The surveyed Byron benches are recessed by the entrance, outside
   // the porte-cochere aisle. The original POI landed inside the drive.
@@ -293,16 +293,24 @@ export function furniturePlan(world,insert){
   let [fn,w,d]=furniture[name]
   if(nav.acrossLanding(x,z,max(w,d)*.563))return false
   let skin=nav.skin(x,z),y=nav.height(x,z)
-  if(skin===1&&(!allowStreet||name!=='bicycle_parking'))return false
+  if(skin===1)return false
   // A park driveway or a paved bike path can be level with the sidewalk.
   // Let the spacing search try the next station off the travelled strip.
   if(name==='street_lamp'&&(skin===5||skin===6))return false
-  if(protectedSite(x,z,max(w,d)*.55)||nav.occupied(x,z,max(w,d)*.531+.187))return false
+  if(protectedSite(x,z,max(w,d)*.55))return false
+  if(fitted&&name==='bicycle_parking'){
+   // A single circle wide enough for both wheels would also cover
+   // the side of a car legally parked at the curb. Test five discs
+   // along the frame, including the full width of the handlebars.
+   for(let i=-2;i<=2;i++){
+    const [u,,v]=q.p(i*w/5,0,0)
+    if(nav.occupied(u,v,hypot(w/10,d/2)+.187))return false
+   }
+  }else if(nav.occupied(x,z,max(w,d)*.531+.187))return false
   for(let dx of [-.5,.5])for(let dz of [-.5,.5]){
    let [u,,v]=q.p(dx*w,0,dz*d)
    if(abs(nav.height(u,v)-y)>.061||nav.occupied(u,v,.2))return false
   }
-  if(skin===1)y=.014
   if(w>1.2)nav.rect(q,0,0,w,d,.06)
   else nav.disc(x,z,.526*max(w,d),0,['lamp','street_lamp','waste_basket','hydrant','paper','parking'].includes(name))
   insert(x,z,fixture,[x,y,z,a,name,abs(round(variant))%72])
@@ -346,9 +354,11 @@ export function furniturePlan(world,insert){
   [30.426,-8.807,'bistro',-.895,1],[24.898,-8.877,'bistro',.963,0],
   [62.731,-10.622,'flower',.68,3],
   [79.772,18.11,'lamp',-pi/2,0],[91.61,19.474,'lamp',pi/2,1],
-  [-12.51,-8.78,'bicycle_parking',0,0],[-15.14,-8.78,'bicycle_parking',0,2],
-  [-17.05,-8.718,'bicycle_parking',0,3],[-19.2,-8.793,'bicycle_parking',0,4]
- ])reserve(t,new Frame(null,x,z,(z>0&&abs(z)<13?pi:0)+(angle||0)),k||0)
+  // Centre the hoops on the brick strip alongside Phở Hà Nội. A
+  // parked handlebar must leave room to pass the outside café chairs.
+  [-12.51,-8.446,'bicycle_parking',0,0],[-15.14,-8.459,'bicycle_parking',0,2],
+  [-17.05,-8.431,'bicycle_parking',0,3],[-19.2,-8.458,'bicycle_parking',0,4]
+ ])reserve(t,new Frame(null,x,z,(z>0&&abs(z)<13?pi:0)+(angle||0)),k||0,true)
  // Retain surveyed OSM points. Several are on the former parklet edge, in the
  // centre of what is now a parking bay. Snap those fixtures to this curb.
  for(let type of ['bus_stop','drinking_water','post_box','bench','bicycle_parking','waste_basket','street_lamp']){

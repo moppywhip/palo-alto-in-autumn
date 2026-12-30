@@ -122,7 +122,7 @@ export function crossing(time,r){
 // A path through two dropped curbs has a different bearing at each end
 // of the road. The short approach walks leave people on dry sidewalk
 // between changes of the signal, outside the tactile strip.
-export function landingRoute(nav,X,Z,arm,offset){
+export function rampPair(nav,X,Z,arm){
  const [name,a,hw,,mark,bits]=arm
  if(bits!==3)return
  const u=cos(a),v=sin(a),mid=(mark[1]+mark[2])*.5
@@ -163,6 +163,12 @@ export function landingRoute(nav,X,Z,arm,offset){
  }
  let A=landing(-1),B=landing(1)
  if(!A||!B||!okay(A[0],B[0]))return
+ return {A,B,tx,tz,along,side,okay}
+}
+export function landingRoute(nav,X,Z,arm,offset){
+ const pair=rampPair(nav,X,Z,arm)
+ if(!pair)return
+ const {A,B,tx,tz,along,side,okay}=pair
  // Round the interior bends by cutting each corner twice. Arc length
  // parameterization keeps the feet on a constant stride through turns.
  let points=[...A.reverse(),...B]

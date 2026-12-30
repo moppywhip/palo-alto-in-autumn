@@ -1,3 +1,4 @@
+import {crossings,viaRamps} from './guideRamps.js'
 import {followPass} from './guidePassing.js'
 import {liftX,liftZ} from './graduateLift.js'
 import {terraceGrid} from './presidentRoofPlan.js'
@@ -411,7 +412,9 @@ export class Paths{
    i=best
    if(distance(output[output.length-1],raw[best])>.018)output.push(raw[best])
   }
-  return output
+  if(this.low||output.length<2)return output
+  this.ramps??=crossings(this.g)
+  return viaRamps(this,new Trail(output,{}),this.ramps)
  }
  // City cells are 75 cm across. A narrow indoor aisle may have ample
  // clearance for the walker yet be wiped out by that raster. Flood from

@@ -356,7 +356,7 @@ function tableOutside(p,l){
 }
 export function sidewalk185(b,each){
  for(let x of [-20.989,-18.267,-16.717]){
-  const p=new Frame(b,x,-10.731,pi/2,.152)
+  const p=new Frame(b,x,-10.915,pi/2,.152)
   each(p)
  }
 }
