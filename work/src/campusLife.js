@@ -136,7 +136,7 @@ export function campusPassing(nav,people,px,pz,time,frame){
    move=old+clamp(move-old,-budget,budget)
   }
   a.shift=0
-  if(abs(move)<.001)continue
+  if(abs(move)<.001){a.deflect=0;continue}
   for(let n=0;n<4;n++,move*=.62){
    const X=x-v*move,Z=z+u*move
    const Y=nav.height(X,Z)

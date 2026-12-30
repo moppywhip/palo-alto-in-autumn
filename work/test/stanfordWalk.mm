@@ -34,7 +34,7 @@ static int trip(City& city,const std::string& input){
  const bool continuous=getenv("AUTUMN_CONTINUOUS_TRAFFIC")!=nullptr;
  const double initial=continuous?trafficClock:81;
  const bool populated=getenv("AUTUMN_TRAVEL_PEOPLE")!=nullptr;
- float gap=4,nearX=0,nearZ=0;
+ float gap=4,nearX=0,nearZ=0,wheels=4,wheelX=0,wheelZ=0;
  int closest=-1;
  float threshold=bike?.43f:.185f;
  while(step<route.size()&&n<hz*2100){@autoreleasepool{
@@ -62,9 +62,26 @@ static int trip(City& city,const std::string& input){
    city.actors(initial+n*dt);
    // The player is actor 64 on foot and 65 while riding. Compare
    // against pedestrians' actual feet on the same floor.
+   // Sample the contact patches used by Footfall.hh. The rider turns
+   // independently of the camera, especially when a route bends.
+   float2 axle={0,0};
+   if(bike)for(const auto& a:city.traffic)if(a.kind==5&&a.key==65){
+    axle=.552f*a.scale*float2{cosf(a.angle),sinf(a.angle)};
+    break;
+   }
    for(const auto& actor:city.traffic){
     if(actor.kind!=5||actor.key==64||actor.key==65||actor.y<next.y-2.47f||actor.y>next.y-.91f)continue;
-    const float d=length(next.xz-float2{actor.x,actor.z});
+    const auto delta=next.xz-float2{actor.x,actor.z};
+    const float d=length(delta);
+    const bool riding=actor.key>=40&&actor.key<=43;
+    if((bike||riding)&&d<2.4f){
+     const auto other=riding?.552f*actor.scale*float2{cosf(actor.angle),sinf(actor.angle)}:float2{0,0};
+     for(int i=-int(bike!=0);i<=int(bike!=0);i++)for(int j=-int(riding);j<=int(riding);j++){
+      if(!i&&!j)continue;
+      const float dist=length(delta+float(i)*axle-float(j)*other);
+      if(dist<wheels){wheels=dist;wheelX=next.x;wheelZ=next.z;}
+     }
+    }
     if(d>=gap)continue;
     gap=d;nearX=next.x;nearZ=next.z;closest=actor.key;
    }
@@ -90,12 +107,13 @@ static int trip(City& city,const std::string& input){
    name.c_str(),bike?"ride":"walk",hz,done?"OK":"BLOCKED",city.p.x,city.p.z,city.p.y,city.where.UTF8String,distance,n,dy,eye,worst*1e3,seconds()-start);
  if(!done)printf("  leg %d to %.2f %.2f, %.2fm left, stall %.1fs\n",step,route[step].x,route[step].y,city.left,stall);
  if(populated&&closest>=0)printf("  closest encounter %.3fm near %.2f %.2f (actor %d)\n",gap,nearX,nearZ,closest);
+ if(wheels<4)printf("  wheel clearance %.3fm near %.2f %.2f\n",wheels,wheelX,wheelZ);
  // Use a speed budget only on straight runs. On a curved route a
  // deliberate change of heading can move the lens through a large arc.
  const char *limit=getenv("AUTUMN_CAMERA_MPS");
  bool snap=limit&&eye*hz>atof(limit);
  if(snap)printf("  camera exceeded %.2f m/s at %.2f m/s\n",atof(limit),eye*hz);
- return !done||snap||(populated&&gap<.54f);
+ return !done||snap||(populated&&(gap<.54f||wheels<.36f));
 }
 int main(int argc,char**argv){
  @autoreleasepool{try{

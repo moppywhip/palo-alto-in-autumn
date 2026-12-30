@@ -125,3 +125,93 @@ export function followPass(path,nav,p,meters){
  if(path.index===path.line.length-1)path.finished=true
  return max(0,meters-d*scale)
 }
+
+// The guide steers around the crowd, but people can change lanes in the
+// meantime. Share the next second of the actual passing arc with them.
+export function walkingLine(w){
+ if(!w?.guiding||!w.trail||w.speed<.5)return
+ const {p,trail,speed}=w,points=[[p.x,p.z]]
+ for(let k=1;k<=10;k++)points.push(guidedPoint(trail,trail.at+k*speed*.1))
+ return {points,y:w.g.floor(p),bike:w.bike}
+}
+
+// Work in the passer's frame. Between two samples of the guide the
+// relative track is a line. Its nearest point gives the direction of a
+// small correction, even if the two people cross at right angles.
+export function leaveRoom(nav,line,t,dt,bike){
+ const {a,y,yaw,speed}=t
+ if(abs(y-line.y)>.72)return
+ const points=line.points
+ if(abs(a.lastX-points[0][0])>14||abs(a.lastZ-points[0][1])>14)return
+ const vx=speed*Math.cos(yaw),vz=speed*Math.sin(yaw)
+ const x=a.lastX+dt*vx,z=a.lastZ+dt*vz
+ let u=x-points[0][0],v=z-points[0][1]
+ const X=.1*vx,Z=.1*vz
+ let d2=Infinity,h=0,nx=0,nz=0
+ for(let j=1;j<points.length;j++){
+  const U=x+j*X-points[j][0],V=z+j*Z-points[j][1]
+  const dx=U-u,dz=V-v
+  const s=max(0,min(1,-(u*dx+v*dz)/max(.000001,dx*dx+dz*dz)))
+  const e=u+s*dx,f=v+s*dz,g=e*e+f*f
+  if(g<d2){d2=g;h=(j-1+s)*.1;nx=e;nz=f}
+  u=U;v=V
+ }
+ const d=Math.sqrt(d2),pad=bike?1.215:line.bike?.89:.788
+ if(!bike&&d>pad+.4)return
+ nx/=max(.0001,d);nz/=max(.0001,d)
+ // A rider keeps rolling during a swerve. Limit the correction relative
+ // to that moving point, including the return to the original lane.
+ const budget=dt*(bike?2.117:max(2.396,speed+1.23))
+ const bx=bike?x:a.lastX,bz=bike?z:a.lastZ
+ const rest=hypot(t.x-bx,t.z-bz)
+ const gain=bike?min(1,budget/max(.00001,rest)):1
+ const px=bx+(t.x-bx)*gain,pz=bz+(t.z-bz)*gain
+ const miss=(px-x)*nx+(pz-z)*nz+d
+ let push=max(0,pad*smooth(bike?1:.64,bike?.226:.108,h)-miss)
+ if(!push&&(!bike||rest<=budget||rest>2.94))return
+ for(let j=0;j<4;j++,push*=.6){
+  let A=px+nx*push,B=pz+nz*push
+  const dx=A-bx,dz=B-bz,len=hypot(dx,dz)
+  if(len>budget){
+   A=bx+dx*budget/len;B=bz+dz*budget/len
+  }
+  if(nav.occupied(A,B,bike?.392:.258)||(!a.campus&&nav.inside(A,B)))continue
+  const Y=nav.height(A,B)
+  if(abs(Y-y)>(bike?.232:.159)||(!a.campus&&y>.111&&Y<.044))continue
+  t.x=A;t.z=B
+  if(bike)t.y=min(a.lastY+dt*.95,max(a.lastY-dt*.95,Y+.005))
+  return
+ }
+}
+
+// When the sidewalk narrows between a shop and a tree, the guide may
+// have no room for a full passing arc. Match the person ahead until
+// there's space to overtake. A faster rider can then pull away again.
+export function walkingPace(path,nav,p,list,speed,dt,last=speed){
+ if(speed<.82||(!list?.length&&!path.slow)||path.left<.36||p.lift||p.below||p.deck)return speed
+ const d=min(.73,path.left),[x,z]=guidedPoint(path,path.at+d)
+ const len=max(.01,hypot(x-p.x,z-p.z))
+ const u=(x-p.x)/len,v=(z-p.z)/len,y=nav.floor(p)
+ let pace=speed
+ for(const q of list||[]){
+  if(abs(q.y-y)>.686)continue
+  const X=q.x-p.x,Z=q.z-p.z
+  const ahead=X*u+Z*v,lateral=Z*u-X*v
+  const fx=q.fx||0,fz=q.fz||0,forward=fx*u+fz*v
+  if(ahead<.05||ahead>speed*.85+.73||forward<.31||fx*fx+fz*fz>(speed-.02)**2)continue
+  // Once our shoulders have passed, don't brake as the guide curves
+  // back into the same lane. That strands us in front of the passer.
+  if(X*fx+Z*fz<=0)continue
+  const gap=abs(lateral+(fz*u-fx*v)*min(.23,ahead/(speed-forward)))
+  if(gap>q.r+.416)continue
+  const room=max(0,ahead-.49-q.r)
+  pace=min(pace,Math.sqrt(forward*forward+2*5.1*room))
+ }
+ // Keep the change of speed continuous when a lane is opening and
+ // closing in front of us. Braking for a crossing still takes priority.
+ if(pace<speed)path.slow=true
+ if(!path.slow)return speed
+ if(pace<last)return min(speed,max(pace,last-9.6*dt))
+ if(speed<=last+3.72*dt)path.slow=false
+ return min(pace,last+3.72*dt)
+}

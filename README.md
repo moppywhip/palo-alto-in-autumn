@@ -199,6 +199,7 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/campusField.mm -o build/soil && build/soil` | Compare overlapping samples of soil, path edges, grass, stadium paint and leaf positions on repeated visits. |
 | `sh mac/compile test/campusLeaves.mm -o build/leaves && build/leaves build/ready 2 1952` | Exercise shoes, bike tires, leaf motion and rustle cues in five locations. The last two arguments set the graphics level (2 for Ultra or 3 for Cinema) and render width. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/terraces.walk` | Follow nine routes between town, both ends of Line P, Frost, the garden, FloMo and the Main Quad. |
+| `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 AUTUMN_CAMERA_MPS=19 build/travel <test/palmJunction.walk` | Walk and ride from the Theatre to the Quad, then try six shorter trips across University Circle. Check the camera, pedestrians and bike wheels. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && build/travel <test/stadium.walk` | Enter the stadium on foot, reverse the stair route, find the gate from the field and ride the sloped drive both ways. |
 | `sh mac/compile test/stanfordWalk.mm -o build/travel && AUTUMN_TRAVEL_PEOPLE=1 build/travel <test/galvez.walk` | Check both approaches to Stanford Stadium, including the ramps and islands at El Camino. |
 | `sh mac/testCrossing` | Cross four ways on foot and on a bike with a continuous traffic clock, checking camera speed and pedestrian clearance. |

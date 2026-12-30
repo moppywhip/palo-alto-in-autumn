@@ -66,6 +66,7 @@ import {distantPose} from './distantPose.js'
 import {fountainSeats} from './whitePlaza/fountain.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
 import {storeFrame} from './university340.js'
+import {walkingLine,leaveRoom} from './guidePassing.js'
 import {passingGlance} from './glance.js'
 import {passingSpace,yieldStep} from './passing.js'
 import {conversations} from './conversation.js'
@@ -1035,6 +1036,7 @@ export class Crowd{
    pets.push({a,x:p.x+cos(p.yaw)*reach,z:p.z+sin(p.yaw)*reach})
   }
   // Resolve passing close to the camera after everyone has a pose target.
+  const course=walkingLine(follow?.w)
   if(this.school)campusPassing(this.nav,nearby,px,pz,time,this.frameNo)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
@@ -1115,6 +1117,9 @@ export class Crowd{
   // person as the previous skinning pose even when nearby order changes.
   for(const t of nearby){
    const a=t.a
+   if(course&&!a.span&&(a.act===walk||a.campus&&a.act===riding)&&
+      a.priorFrame===this.frameNo-1&&time>a.priorTime&&time-a.priorTime<.18)
+    leaveRoom(this.nav,course,t,time-a.priorTime,a.act===riding)
    if(a.act===walk&&!a.span&&a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.18){
     const dx=t.x-a.lastX,dz=t.z-a.lastZ,d=hypot(dx,dz)
     const budget=(time-a.priorTime)*max(2.396,t.speed+1.23)
