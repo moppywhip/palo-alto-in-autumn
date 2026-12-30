@@ -27,7 +27,7 @@ export function tableBlock(plan,u,f,w,d,r=.016,movable=false){
  ;(plan.tables??=[]).push({u,x,z,a,w,d,movable})
 }
 export function meals(plan,u,settings,options){
- const {style=bistro,wood=oak,dish,height=.763,seatColor=0xb69778}=options
+ const {style=bistro,wood=oak,dish,height=.763,seatColor=0xb69778,place=chair}=options
  for(let [x,z,a,w,guests=[],side=0,round=false,skip=0]of settings){
   const q=u.q.sub(x,z,a),n=w>.954?2:1,d=.734,gap=.695
   tableBlock(plan,u,q,w,round?w:d,.016,true)
@@ -58,7 +58,7 @@ export function meals(plan,u,settings,options){
    }
    for(let [t,s,visitor,k]of row){
     const f=p.sub(t,s*gap,s===1?pi:0)
-    if(side!==s)chair(f,l,style,seatColor)
+    if(side!==s)place(f,l,style,seatColor)
     if(l)dish(f.sub(0,gap-.186,0,height+.002),l,visitor,k)
    }
   },null,1.486)

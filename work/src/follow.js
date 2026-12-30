@@ -451,7 +451,7 @@ export class Follow{
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
         head:rest?.57*sin(head):this.glance.yaw,pitch:p.b,
         gaze:rest?null:this.glance},
-       rest?{foot:rest.table?.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
+       rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   if(rest?.table)clearPortrait(scene,lens,rest,w.service,start)
   const old=this.previous?.key===this.key?this.previous:null

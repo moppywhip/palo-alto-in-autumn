@@ -9,6 +9,9 @@ import {potteryBarn} from './pottery.js'
 import {travelStores} from './travel.js'
 import {innerWindows} from './innerWindows.js'
 import {jillFit} from './jill.js'
+import {paseo} from './paseo.js'
+import {dumplingTime} from './dumpling.js'
+import {chefsTable} from './kappo.js'
 import {innerCircle} from './innerCircle.js'
 import {backcountry} from './backcountry.js'
 import {blueBottle} from './coffeePortal.js'
@@ -74,6 +77,9 @@ export function fitCenter(plan){
  arhaus(plan)
  balanceStore(plan)
  londonPlane(plan)
+ paseo(plan)
+ chefsTable(plan)
+ dumplingTime(plan)
  innerCircle(plan)
  jillFit(plan)
  innerWindows(plan)

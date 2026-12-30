@@ -18,11 +18,12 @@ export function seatRow(g,f,site,count=2,spacing=.862,top=.465){
 // At a cafe the approach is parallel to the edge of the table.
 // Only opt in free chairs with a side aisle. A seated player faces
 // the table, and standing up restores the point in that same aisle.
-export function diningSeat(g,f,site,side,top=.465){
+export function diningSeat(g,f,site,side,top=.465,foot=0){
  seatRow(g,f,site,1,.862,top)
  const s=g.seatRows.at(-1)
  s.aisle=true
  s.side=side
+ if(foot)s.foot=foot
 }
 const cell=(x,z)=>Math.floor(x/4)*10000+Math.floor(z/4)
 const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)

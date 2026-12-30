@@ -14,11 +14,21 @@ import {peak} from '../src/stanfordCenter/circlePlan.js'
 import {blue} from '../src/stanfordCenter/circlePlan.js'
 import {orchardFrame} from '../src/stanfordCenter/orchardPlan.js'
 import {atrium} from '../src/stanfordCenter/atrium.js'
+import {rolling,whisk} from '../src/pose.js'
+import {dumpling} from '../src/stanfordCenter/eePlan.js'
 import {tour} from './sidewalkTour.mjs'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const g=world.nav,q=macys(null)
 const at=(x,z)=>point(q,x,z)
 for(const [seat,p]of plan.guests)assert(world.life.crowd.static.some(t=>t.x===p.x&&t.z===p.z),'unplaced visitor at '+local(p.x,p.z))
+const chefs=world.life.crowd.static.filter(a=>dumpling.r.contains(a.x,a.z)&&(a.act===rolling||a.act===whisk))
+assert.deepEqual(chefs.map(a=>a.act).sort(),[whisk,rolling])
+for(const a of chefs){
+ assert.equal(a.s,1)
+ assert(Math.abs(a.y-dumpling.q.y)<.001)
+ const tip=point(dumpling.q,4.52,a.act===rolling?-8.84:-12.242)
+ assert(Math.hypot(a.x+.509*Math.cos(a.a)-tip[0],a.z+.509*Math.sin(a.a)-tip[1])<.012)
+}
 for(const {name,grid,arrival}of anchors){
  const [x,z,w,h,i,j]=grid
  assert(!g.occupied(...arrival.slice(0,2),.32),'entrance to '+name)
@@ -384,6 +394,30 @@ routes.londonPlane=[
 routes.balanceGallery=[
  [-88.975,-68.624],[-94.729,-69.293],[-94.749,-66.108],[-94.043,-63.351],[-101.479,-62.661],
  [-105.561,-62.435],[-105.571,-67.292]
+].map(p=>pos(...p))
+routes.paseo=[
+ [-62.121,-82.53],[-61.167,-109.836],[-37.366,-109.858],[-1.082,-109.751],[3.677,-109.496],
+ [4.231,-104.669]
+].map(p=>pos(...p))
+routes.paseoRh=[
+ [-61.22,-108.701],[-60.914,-138.002],[-42.789,-137.991],[-35.314,-137.873],[-21.883,-138.434],
+ [1.016,-137.578]
+].map(p=>pos(...p))
+routes.kappoEntry=[
+ [-7.461,-137.579],[-2.721,-136.779],[-2.721,-132.921],[1.854,-132.928],[4.051,-132.938],
+ [4.061,-129.107]
+].map(p=>pos(...p))
+routes.dumplingCorner=[
+ [5.261,-109.632],[2.531,-111.132],[1.802,-114.171],[1.802,-118.347],[1.559,-121.327],
+ [1.139,-123.572],[-3.885,-123.367]
+].map(p=>pos(...p))
+routes.dumplingCounter=[
+ [1.801,-116.732],[1.742,-118.915],[0.864,-119.018],[-2.094,-119.205],[-2.105,-120.364],
+ [-2.076,-123.426],[-4.193,-123.377]
+].map(p=>pos(...p))
+routes.dumplingCrosswalk=[
+ [8.042,-116.863],[6.133,-117.563],[5.563,-115.846],[3.811,-115.419],[1.69,-115.09],
+ [1.554,-112.314],[-5.486,-109.661],[-28.712,-109.721]
 ].map(p=>pos(...p))
 routes.plumLane=[
  [50.87,-128.07],[54.484,-127.291],[55.298,-122.925],[56.313,-119.915],[58.158,-116.156],

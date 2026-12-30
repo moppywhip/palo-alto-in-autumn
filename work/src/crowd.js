@@ -318,9 +318,13 @@ export class Crowd{
   })
   this.r=rng(20181215)
   mallPeople(dine,(p,k,shirt,station,layer)=>{
-   const action=station?browsing:k===38||k===39?coffee:k===36||k===37?phone:talk
+   const kitchen=station==='dough'?rolling:station==='mix'?whisk:0
+   const action=kitchen||(station?browsing:k===38||k===39?coffee:k===36||k===37?phone:talk)
    const actor=at(p.x,p.z,p.a,action,k,layer?p.y:undefined,shirt,layer?g.above(layer):g)
-   if(actor&&station)actor.support={raise:0,foot:0,station:k}
+   // The cook's rolling pin or whisk must meet the worktop in the
+   // same frame in which the board and food are drawn.
+   if(actor&&kitchen)actor.s=1
+   else if(actor&&station)actor.support={raise:0,foot:0,station:k}
   })
   this.r=r
  }
