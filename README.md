@@ -225,7 +225,8 @@ Run the smallest check for the area being edited. All of these commands start in
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
 | `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at nine stops |
-| `python3 mac/edition.py build/distribution` | After a clean `--pack` build, make a ZIP and the content files used by the site in a new directory. Verify the reassembled ZIP against the original. |
+| `python3 mac/edition.py build/download --zip-only` | Turn the signed app into a single verified Mac download, with its SHA-256 digest. Pass `--app "path/to/Palo Alto in Autumn.app"` to package another build. |
+| `python3 mac/edition.py build/distribution` | Also write an optional web download manifest in a new directory and verify the reassembled ZIP against the original |
 | `npm run dev` | Update the playable Mac app, rebuilding only the affected steps |
 | `npm run view -- --list` | List the camera groups and in-game map destinations available for native captures |
 | `npm run test:build` | Exercise the build cache, archive checks and app replacement with temporary files |

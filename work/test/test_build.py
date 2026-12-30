@@ -12,6 +12,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'mac'))
 import build
 import check
+import edition
 import native_tools
 import view
 from build_cache import Steps, includes
@@ -191,6 +192,32 @@ class Incremental(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, 'streets.pack'):
                 with native_tools.snapshot(['probe'], app, packed=True):
                     self.fail('Missing pack was accepted')
+
+    def test_edition_parts_are_bounded_and_keep_order(self):
+        pieces = [('a', b'ab'), ('b', b'one'), ('a', b'cdefghijkl'), ('b', b'!')]
+        self.assertEqual(list(edition.limited_assets(pieces, limit=4)), [
+            ('a', b'ab'), ('b', b'one'), ('a', b'cd'), ('a.part1', b'efgh'),
+            ('a.part2', b'ijkl'), ('b', b'!'),
+        ])
+
+    def test_mac_zip_preserves_files_and_executable_bit(self):
+        app = self.base / 'Test app.app'
+        app.mkdir()
+        program = app / 'Autumn'
+        program.write_bytes(b'Mac test')
+        program.chmod(0o755)
+        survey = app / 'campus.bin'
+        survey.write_bytes(os.urandom(220_000))
+        output = self.base / 'download.zip'
+        edition.zip_bundle(app, output)
+        with edition.ZipFile(output) as archive:
+            edition.verify_zip(archive)
+            self.assertEqual(archive.read('Test app.app/campus.bin'), survey.read_bytes())
+            self.assertEqual((archive.getinfo('Test app.app/Autumn').external_attr >> 16) & 0o777, 0o755)
+            raw = output.read_bytes()
+            assets = list(edition.zip_assets(archive, memoryview(raw)))
+            self.assertIn('campus.bin', [key for key, _ in assets])
+            self.assertEqual(b''.join(data for _, data in assets), raw)
 
     def test_archive_must_match_key_and_final_size(self):
         key = self.base / 'mesh-key'

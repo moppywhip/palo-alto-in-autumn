@@ -1,9 +1,7 @@
-"""Prepare the Mac download for the Palo Alto in Autumn site.
+"""Create the shareable Mac ZIP from a signed game, typically a --pack build.
 
-Run after python3 mac/build.py --pack, using a new staging directory.
-Keep the signed Mac app intact. The website fetches its reusable assets
-by content digest and assembles a regular ZIP in memory. Only the game/
-subdirectory goes on the site. The reference ZIP stays with the builder.
+Use --zip-only for release downloads. The optional site manifest can also
+reproduce the ZIP from content-addressed files independently of GitHub.
 """
 from collections import defaultdict
 from pathlib import Path
@@ -13,6 +11,7 @@ import argparse
 import json
 import plistlib
 import re
+import shutil
 import struct
 import subprocess
 import tempfile
@@ -24,6 +23,7 @@ PACK_HEADER = struct.Struct('<II32s')
 ITEM = struct.Struct('<6I2Q')
 LOCAL_HEADER = struct.Struct('<4s5H3I2H')
 ZIP_NAME = 'Palo-Alto-in-Autumn.zip'
+MAX_ASSET = 48_000_000
 
 
 def zip_bundle(app, dst):
@@ -39,9 +39,12 @@ def zip_bundle(app, dst):
             entry.external_attr = file.stat().st_mode << 16
             if is_dir:
                 entry.external_attr |= 0x10
-            method = ZIP_STORED if is_dir or file.suffix in STORED else ZIP_DEFLATED
-            output.writestr(entry, b'' if is_dir else file.read_bytes(),
-                            compress_type=method, compresslevel=6)
+                output.writestr(entry, b'')
+                continue
+            entry.compress_type = ZIP_STORED if file.suffix in STORED else ZIP_DEFLATED
+            entry.file_size = file.stat().st_size
+            with file.open('rb') as source, output.open(entry, 'w') as target:
+                shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
 def mesh_assets(pack):
@@ -90,11 +93,31 @@ def zip_assets(archive, data):
             if f.compress_type != ZIP_STORED:
                 raise ValueError('Scenes need uncompressed ZIP records')
             yield from mesh_assets(body)
-        elif f.compress_type == ZIP_STORED and len(body) >= 200_000:
+        elif len(body) >= 200_000 and re.fullmatch('[A-Za-z0-9_.-]+', file.name):
             yield file.name, body
         else:
             yield 'bundle', body
     yield 'bundle', data[pos:]
+
+
+def limited_assets(pieces, limit=MAX_ASSET):
+    """Bound both individual compressed records and groups of small ones."""
+    used = defaultdict(int)
+    for key, piece in pieces:
+        while piece:
+            part, offset = divmod(used[key], limit)
+            length = min(limit - offset, len(piece))
+            # A separate name for subsequent pieces keeps the first one's
+            # URL stable while a large survey grows.
+            yield (f'{key}.part{part}' if part else key), piece[:length]
+            used[key] += length
+            piece = piece[length:]
+
+
+def verify_zip(archive):
+    bad = archive.testzip()
+    if bad:
+        raise ValueError('Corrupt record ' + bad)
 
 
 def publish(zip_path, folder, version):
@@ -104,10 +127,8 @@ def publish(zip_path, folder, version):
     indexes = {}
     raw = zip_path.read_bytes()
     with ZipFile(zip_path) as source:
-        bad = source.testzip()
-        if bad:
-            raise ValueError('Corrupt record ' + bad)
-        for key, part in zip_assets(source, memoryview(raw)):
+        verify_zip(source)
+        for key, part in limited_assets(zip_assets(source, memoryview(raw))):
             if not part:
                 continue
             if key not in indexes:
@@ -126,7 +147,7 @@ def publish(zip_path, folder, version):
         'sha256': sha256(raw).hexdigest(), 'files': [], 'order': layout
     }
     for key, blob in groups.items():
-        if not re.fullmatch('[A-Za-z0-9_.-]+', key) or len(blob) > 48_000_000:
+        if not re.fullmatch('[A-Za-z0-9_.-]+', key) or len(blob) > MAX_ASSET:
             raise ValueError(f'Unexpected asset {key} ({len(blob)} bytes)')
         digest = sha256(blob).hexdigest()
         name = digest[:24] + '-' + key + ('' if '.' in key else '.bin')
@@ -149,6 +170,7 @@ def publish(zip_path, folder, version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='New folder, e.g. build/distribution')
+    parser.add_argument('--zip-only', action='store_true', help='Make a single verified release download')
     parser.add_argument('--app', type=Path, default=Path('build/Palo Alto in Autumn.app'))
     args = parser.parse_args()
     if args.output.exists():
@@ -164,7 +186,16 @@ def main():
         stage.mkdir()
         archive = stage / ZIP_NAME
         zip_bundle(app, archive)
-        publish(archive, stage / 'game', info['CFBundleShortVersionString'])
+        if args.zip_only:
+            with ZipFile(archive) as source:
+                verify_zip(source)
+            digest = sha256()
+            with archive.open('rb') as data:
+                for chunk in iter(lambda: data.read(1024 * 1024), b''):
+                    digest.update(chunk)
+            print(f'{archive.stat().st_size} bytes · SHA-256 {digest.hexdigest()}')
+        else:
+            publish(archive, stage / 'game', info['CFBundleShortVersionString'])
         stage.rename(args.output)
 
 
