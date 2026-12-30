@@ -942,7 +942,7 @@ export class Crowd{
    let d=hypot(x-px,z-pz)
    if(d>116)return
    if(d<7.3&&standing(a)){
-    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span||a.campus?speed:0)
+    passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span||a.campus?speed:0,speed)
    }
    let local=dist/a.s
    let cycle=(a.act===riding?local/4.93:dist/step)+a.delta

@@ -1,3 +1,4 @@
+import {planPass} from './guidePassing.js'
 // Player motor shared by the Metal game and the portable edition.
 import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {targets} from './directory.js'
@@ -125,6 +126,7 @@ export class Walker{
    const t=this.trail
    let target=this.bike?(jog?12.2:8.4):(jog?6.3:[1.8,3.22,5.12][pace])
    this.speed=lerp(this.speed,Math.min(target,1.2+t.left*1.45),5.34)
+   planPass(t,nav,p,this.world.life?.passers,this.speed,this.bike,dt)
    t.advance(nav,p,this.speed*dt)
    if(this.lookWait<=0){
     let [a,b]=t.gaze(this.speed),rate=Math.min(4.4,1.27-this.lookWait*2)

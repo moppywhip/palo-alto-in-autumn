@@ -23,6 +23,9 @@ static int trip(City& city,const std::string& input){
  float distance=0,dy=0,eye=0,stall=0;float2 prev=city.p.pos().xz;
  int n=0,step=1;auto start=seconds();
  double worst=0;
+ const bool populated=getenv("AUTUMN_TRAVEL_PEOPLE")!=nullptr;
+ float gap=4,nearX=0,nearZ=0;
+ int closest=-1;
  float threshold=bike?.43f:.185f;
  while(step<route.size()&&n<hz*2100){@autoreleasepool{
   float3 p=city.p.pos();auto lens=city.lens().pos();
@@ -40,6 +43,17 @@ static int trip(City& city,const std::string& input){
   if(!simd_all(simd_abs(next)<1.e4f)||disp>std::max(1.f,14.f*dt)||fabsf(next.y-p.y)>.59f){
    printf("%s position changed unexpectedly at %.3f %.3f, moved %.2f, height %.2f\n",name.c_str(),p.x,p.z,disp,next.y-p.y);return 1;
   }
+  if(populated){
+   city.actors(81+n*dt);
+   // The player is actor 64 on foot and 65 while riding. Compare
+   // against pedestrians' actual feet on the same floor.
+   for(const auto& actor:city.traffic){
+    if(actor.kind!=5||actor.key==64||actor.key==65||actor.y<next.y-2.47f||actor.y>next.y-.91f)continue;
+    const float d=length(next.xz-float2{actor.x,actor.z});
+    if(d>=gap)continue;
+    gap=d;nearX=next.x;nearZ=next.z;closest=actor.key;
+   }
+  }
   distance+=disp;
   dy=std::max(dy,fabsf(p.y-next.y));
   if(n>8&&fabsf(da)<.017f)eye=std::max(eye,length(lens-city.lens().pos()));
@@ -52,7 +66,8 @@ static int trip(City& city,const std::string& input){
  printf("%s %s %dHz %s at %.2f %.2f y=%.2f %s. %.1fm, %d frames, peak step %.3fm vertical %.3fm camera, %.2fms tick peak, %.2fs\n",
    name.c_str(),bike?"ride":"walk",hz,done?"OK":"BLOCKED",city.p.x,city.p.z,city.p.y,city.where.UTF8String,distance,n,dy,eye,worst*1e3,seconds()-start);
  if(!done)printf("  leg %d to %.2f %.2f, %.2fm left, stall %.1fs\n",step,route[step].x,route[step].y,city.left,stall);
- return !done;
+ if(populated&&closest>=0)printf("  closest encounter %.3fm near %.2f %.2f (actor %d)\n",gap,nearX,nearZ,closest);
+ return !done||(populated&&gap<.54f);
 }
 int main(int argc,char**argv){
  @autoreleasepool{try{

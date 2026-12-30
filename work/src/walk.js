@@ -1,3 +1,4 @@
+import {followPass} from './guidePassing.js'
 import {liftX,liftZ} from './graduateLift.js'
 import {terraceGrid} from './presidentRoofPlan.js'
 import {layerRoutes,below} from './layerRoutes.js'
@@ -634,6 +635,10 @@ export class Trail{
  }
  advance(nav,p,meters){
   let tick=max(0,meters)
+  if(this.pass&&tick>0){
+   tick=followPass(this,nav,p,tick)
+   if(this.pass)return
+  }
   while(tick>1e-7&&this.index<this.line.length-1){
    if(p.terrace&&this.index===this.transfer)break
    let t=this.line[this.index+1]

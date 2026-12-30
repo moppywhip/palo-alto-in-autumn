@@ -1,3 +1,4 @@
+import {guidedPoint} from './guidePassing.js'
 // The walker is the sole gameplay position. The camera orbits its own
 // target, retracts before clipping a barrier and eases back into free air.
 // Actors, directions, Street View and the map stay tied to the walker.
@@ -328,7 +329,7 @@ export class Follow{
     const cu=cos(correction)*h,su=sin(correction)*h
     if(trail){
      const at=min(trail.total,trail.at+i*h*w.speed)
-     const [X,Z]=trail.point(at)
+     const [X,Z]=guidedPoint(trail,at)
      nav.move(eye,X-eye.x,Z-eye.z)
      const [yaw]=trail.gaze(w.speed,at)
      predicted+=approach(0,delta(yaw-predicted),min(4.4,1.27-2*(w.lookWait-i*h)),h)

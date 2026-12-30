@@ -26,3 +26,16 @@ passing behavior at 30, 60 and 120 Hz. For a separate asset directory,
 set `AUTUMN_READY` to the directory containing `circulation.json`.
 
 Contains data from the Stanford Open Campus Map and [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+## Continuous trips
+
+After building, run these trips from `work` to exercise the real map, movement, third-person camera and crowd simulation. A trip fails if it stalls, misses its destination, jumps between floors or comes within 54 cm of another person on the same level. The optional crowd test uses a fixed time of day to catch passing conflicts beside University and Emerson.
+
+```sh
+sh mac/compile test/stanfordWalk.mm -o build/stanfordWalk
+AUTUMN_TRAVEL_PEOPLE=1 build/stanfordWalk <<'ROUTES'
+theatre 1 60 32 36.22 -10.21
+mallBack 1 30 0 -471.9218 -487.8522
+books 1 30 39 -493.28 45.96
+ROUTES
+```

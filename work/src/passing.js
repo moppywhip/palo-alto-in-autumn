@@ -5,15 +5,16 @@ import {abs,clamp,cos,sin,hypot,max,min,smooth} from './palette.js'
 
 // Circles along a bicycle frame or the back of a dog cover its length
 // without treating the whole thing as a disc as wide as the sidewalk.
-export function passingSpace(scene,x,y,z,heading,radius,reach=0,pace=0){
+export function passingSpace(scene,x,y,z,heading,radius,reach=0,pace=0,forecast=pace){
  const list=scene.passers
  if(!list)return
- const q={x,y,z,r:radius}
+ const fx=cos(heading)*forecast,fz=sin(heading)*forecast
+ const q={x,y,z,r:radius,fx,fz}
  if(pace>0){q.u=cos(heading)*pace;q.v=sin(heading)*pace}
  list.push(q)
  if(reach){
   const u=cos(heading)*reach,v=sin(heading)*reach
-  list.push({x:x-u,y,z:z-v,r:radius*.813},{x:x+u,y,z:z+v,r:radius*.813})
+  list.push({x:x-u,y,z:z-v,r:radius*.813,fx,fz},{x:x+u,y,z:z+v,r:radius*.813,fx,fz})
  }
 }
 
