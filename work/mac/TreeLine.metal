@@ -31,6 +31,7 @@ fragment Pigment portraitFinish(Portrait i [[stage_in]],constant float& turn [[b
  if(leaf&&texel.a<.315h)discard_fragment();
  float3 ink=float3(texel.rgb),color=float3(i.color);
  float3 dye=leaf?plantDye(i.slot>>12,turn,ink,color,i.local):color*ink;
+ if(!leaf&&(i.slot>>12)>=5)dye=palmStem(i.slot>>12,ink,color.r);
  float3 n=normalize(float3(i.normal)+float3(0,.0001f,0));
  if(n.z<0.f)n=-n;
  Pigment o;

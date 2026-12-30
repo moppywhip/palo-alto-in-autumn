@@ -1,0 +1,55 @@
+"""Check Palm Drive against the same pinned campus files as the build."""
+from pathlib import Path
+import sys
+
+import numpy as np
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'geo'/'stanford'))
+from grove import atlas, geometry, locations, models
+from date_palms import returns,clearings,understory
+from gltf import Model
+
+model=Model(geometry)
+_,codes=atlas()
+m=models(model,codes)
+keys={t[0]:j for j,t in enumerate(m)}
+p=locations(keys,(-3780,-1170,-200,2860),m)
+
+X,Y,Z,H,C,S,T,K=p.T
+seen=set()
+slender=0
+for index,(name,height,radius,levels) in enumerate(m):
+    if not name.startswith('drive_'):continue
+    near,far=levels
+    slim='slender' in name
+    n=89 if slim else 148
+    # Both distance levels follow exactly the same frond tips and
+    # contours. Rachises and supplementary leaflets appear up close.
+    def ribbon(level,count):
+        v,ix=level
+        assert len(v)<65536 and len(ix)%2==0
+        assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all()
+        assert np.linalg.norm(v['p'][:,[0,2]],axis=1).max()<=radius+.00001
+        assert v['p'][:,1].min()>=-.4 and v['p'][:,1].max()<=height+.00001
+        assert ix.max()<len(v)
+        assert np.min(np.linalg.norm(v['n'][:,:3].astype(float),axis=1))>124
+        a,b,c=v['p'][ix].transpose(1,0,2)
+        assert np.all(np.sum(np.cross(b-a,c-a)*v['n'][ix[:,0],:3],axis=1)>0),name
+        codes=v['n'][:,3]
+        assert np.any(codes==112)==name.endswith('_fruit')
+        return v[codes==11][:n*count*3].reshape(n,count,3)['p']
+    a,b=ribbon(near,10),ribbon(far,6)
+    np.testing.assert_array_equal(a[:,[0,2,4,6,8,9]],b)
+    for i in np.flatnonzero(K==index):
+        # Coordinates quantised to cm in the table and float32 at run time.
+        key,=[k for k in returns if abs(k[0]-float(X[i])*100)<.51 and abs(k[1]-float(Z[i])*100)<.51]
+        assert key in returns and key not in clearings and key not in seen,key
+        seen.add(key)
+        slender+=slim
+        top=7.99 if key==understory else returns[key][0]*.01
+        assert .80 < H[i]*height-top < 1.57
+        assert 3.63 < np.hypot(C[i],S[i])*radius < 5.69
+        foliage=near[0][near[0]['n'][:,3]==11]['p']
+        assert np.min(foliage[:,1])*H[i]>2.3
+assert seen==set(returns)-clearings and len(seen)==143 and slender==10
+print('Verified',len(seen),'Palm Drive crowns including',slender,'slender specimens,',len(clearings),'gaps')

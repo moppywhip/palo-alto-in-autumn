@@ -68,6 +68,16 @@ The artwork, waterline and curved seats use the Stanford Open Campus Map geometr
 
 After a Mac build, `sh mac/compile test/whitePlaza.mm -o build/whitePlaza && build/whitePlaza` tests both directions on all four sets of steps, the pool floor, 28 seating positions, and the splash sounds against the packaged data. Use `-rate 60 -frames 132` with `test/render.mm` to record two seconds after temporal history settles.
 
+## Palm Drive
+
+The 171 points compared here are candidates in the central two rows of the Stanford Open Campus Map. They exclude the city entrance and the bend around the Oval. At 28 points between neighbours I found no separate crown in either the [2020 laser survey](https://portal.opentopography.org/usgsDataset?dsid=CA_SantaClaraCounty_2020) or the [2025 county overhead imagery](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer). Those spaces stay open. The 143 remaining palms retain their survey positions and rotations.
+
+`geo/palm_profiles.py` measures height above local bare earth and crown reach in 18 directions. It writes the centimetre measurements in `geo/stanford/palm_returns.py`. Growth since 2020, feather tips beyond the dense returns, pruning height and the crown under the taller tree are estimates. The ten narrower crowns are rendered as possible hybrids. Their identities and which trees bear fruit are uncertain.
+
+[Stanford’s species account and July 2025 photographs](https://trees.stanford.edu/ENCYC/PHOca.htm) show the fuller arching canopy, the spiral ranks of cut leaf bases below it and the hanging dates. [UF/IFAS](https://ask.ifas.ufl.edu/publication/st439) describes the leaf and leaflet dimensions. The model adapts two campus palm meshes, adding ribs and folded blades to 148 fronds per normal crown. The same tips and penultimate arches survive in the distance, including in shadows. No photographs are included.
+
+Run `python3 test/datePalms.py` with the campus build environment to check the stem list, bounds, triangle orientation, vertical clearance and frond correspondence. Regenerating the table also requires the lidar dependencies and network or the cached survey tiles.
+
 ## Parking at the Oval
 
 The street ends in a one-way loop. [Santa Clara County's 2025 aerial survey](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) shows angled parking along both edges, several short gaps and a long break in the outside row for the Marguerite stop. The geometry uses these breaks and the angle of the stalls. Models, colors, exact spacing and occupancy are illustrative. The game ships without the aerial imagery.

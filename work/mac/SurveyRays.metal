@@ -16,6 +16,7 @@ inline float3 reflectedGrove(int m,device const Vertex* a,float3 weight,float2 u
  int kind=a->color.b&15;
  float3 ink=float3(survey[m&7].sample(tile,uv,a->color.a,level(lod)).rgb);
  float tone=dot(weight,float3(a[0].color.r,a[1].color.r,a[2].color.r))/255.f;
+ if(m<reflectedLeaf&&kind>=5)return .82f*palmStem(kind,ink,tone);
  if(m<reflectedLeaf)return ink*tone*(kind==1?.46f:.82f);
  return .82f*plantDye(kind,float(a->color.g)/255.f,ink,float3(tone),p);
 }

@@ -18,6 +18,7 @@ import courtyard
 import frost
 import cantor
 import rodin
+import date_palms
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -101,10 +102,11 @@ def models(m,codes):
             height=max(height,float(p[:,1].max()))
             radius=max(radius,float(np.sqrt(p[:,0]**2+p[:,2]**2).max()))
         entries.append((key,height,radius,meshes))
+    entries.extend(date_palms.palms(entries))
     return entries
 
 
-def locations(keys,bounds):
+def locations(keys,bounds,models):
     # One transform per specimen, common to both levels of detail and both
     # shadow maps. The CSV uses a right-handed, Y-up glTF yaw.
     with (cache/instances).open() as f:
@@ -142,6 +144,7 @@ def locations(keys,bounds):
     frost.landscape(x,y,z,keep)
     understory=np.isin(tags,[i for name,i in keys.items() if name.startswith(('bunchgrass_','shrub_'))])
     cantor.planting(x,z,keep,understory)
+    date_palms.plant(keys,models,x,z,tags,keep,W,H)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')
@@ -160,7 +163,7 @@ def generate(dest,bounds):
     started=time.time()
     images,codes=atlas()
     samples=models(Model(geometry),codes)
-    plant=locations({v[0]:i for i,v in enumerate(samples)},bounds)
+    plant=locations({v[0]:i for i,v in enumerate(samples)},bounds,samples)
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp=dest.with_suffix('.partial')
     with tmp.open('wb') as out:

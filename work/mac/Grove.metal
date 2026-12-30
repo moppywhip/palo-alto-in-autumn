@@ -94,6 +94,13 @@ inline float3 plantDye(int kind,float turn,float3 ink,float3 tone,float3 p){
  float green=kind==2?.39f:kind==6?.27f:.086f;
  return mix(autumnColor*(.194f+paint*1.61f)*tone,ink*1.35f*tone,green);
 }
+// Quantized value on the dry pruned ends, living ribs and fruit sprays.
+// Pass the same single shade through the camera, far views and rays.
+inline float3 palmStem(int kind,float3 ink,float tone){
+ float3 fiber=kind==5?float3(.439f,.303f,.172f):
+              kind==6?float3(.354f,.269f,.066f):float3(.822f,.45f,.078f);
+ return tone*fiber*(.786f+.638f*dot(ink,float3(.31f,.54f,.15f)));
+}
 fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],PLANT_TEXTURES,
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  const int slot=i.mat;
@@ -111,6 +118,9 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
   if(dot(n,i.fromEye)>0.f)n=-n;
   dye=plantDye(slot>>12,float(i.loose)/1023.f,ink,tone,p);
+ }else if((slot>>12)>=5){
+  dye=palmStem(slot>>12,ink,tone.x);
+  rough=(slot>>12)==7?.61f:.846f;
  }else if((slot>>12)==1){
   // Fibrous brown petiole bases below the crown of Phoenix canariensis.
   // The source bark texture supplies the diamond pattern. Disturb its
@@ -124,8 +134,15 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   float det=dot(a,r1);
   float3 dn=(dfdx(groove)*r1+dfdy(groove)*r2)*(sign(det)*.041f/max(1.e-8f,abs(det)));
   n=normalize(n-strong*clamp(dn,-.37f,.37f));
-  float bark=.462f+.29f*stains+.09f*strong*(fleck-.5f);
-  dye=dye*float3(1.01f,.915f,.848f)*bark;
+  float2 side=float2(dot(p.xz,float2(.812f,-.584f)),p.y);
+  float salt=noise(side*float2(29.f,10.f));
+  float streak=noise(i.uv*float2(142,7)+.27f*salt);
+  float band=noise(float2(12.64f*p.y+.22f*streak+.33f*stains,2.5f*side.x));
+  float age=noise(side*float2(4.3f,2.17f)+.254f*salt);
+  float weather=smoothstep(.26f,.73f,age+.26f*(band-.5f));
+  float value=.447f+.336f*stains+.23f*(band-.5f)+strong*(.24f*streak+.14f*fleck-.19f);
+  float3 rubbed=mix(ink,float3(.255f,.225f,.189f),.148f+.32f*weather);
+  dye=tone*rubbed*mix(float3(1.02f,.908f,.811f),float3(1.f,1.032f,1.056f),weather)*value;
  }else if(f.film.w>1.5f&&d<(f.film.w>2.5f?62.f:26.f)){
   // Trunk UVs wrap once around a limb. Use an integral number of
   // repeats to keep the relief continuous across the closing edge.
