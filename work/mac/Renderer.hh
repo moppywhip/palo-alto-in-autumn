@@ -650,10 +650,10 @@ struct Renderer {
   }
   Texture localField=art.volume;
   if(f.field.y>.5f){
-   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.ridge});
+   textures({shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,localField,specular,windows,clouds.light,horizon.hills});
    dispatch(e,sampleSpecular,(int)specular.width,(int)specular.height);
   }
-  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.ridge,contactField,lampShade[1]});
+  textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.hills,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
   if(quality>=1)steam.draw(e,mist,city,f,hdr,windows,shadow[0]);
   if(fountain.visible(f)){

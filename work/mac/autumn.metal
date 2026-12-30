@@ -1631,6 +1631,29 @@ inline float3 air(float3 v,constant Frame& f){
  return sky+band*amber;
 }
 #include "Clouds.metal"
+// One source of scattered light for distant buildings, tree crowns,
+// hills and the valley between them. This keeps a sunlit canopy from
+// ending at a horizontal seam against a much darker foothill.
+inline float againstSun(float3 ray,constant Frame& f){
+ float u=saturate(dot(ray,f.sun.xyz));
+ return sqr(sqr(sqr(u)));
+}
+inline float3 airborne(float3 ray,float d,float sun,constant Frame& f){
+ float3 low=f.fog.rgb*float3(.817f,.899f,.979f);
+ float3 high=air(ray,f)*(.416f+.061f*f.mood.x);
+ float3 glare=mix(float3(1,.821f,.591f),float3(.878f,.506f,.216f),f.mood.y);
+ return mix(low,high,smoothstep(95.f,1560.f,d))+glare*(sun*.237f*f.day.r);
+}
+float3 atmosphere(float3 color,float3 ray,float d,constant Frame& f){
+ float against=againstSun(ray,f);
+ float dist=max(0.f,d-2.f);
+ // Leave openings between the trees clear, then blend up to the
+ // valley layer. The effect is strongest against a low western sun.
+ float density=(.000581f+.000214f*f.mood.y)*mix(1.f,1.46f,smoothstep(85.f,416.f,dist));
+ float extinction=density*(min(dist,465.f)+max(0.f,dist-465.f)*.49f);
+ float haze=1.f-exp(-extinction*(1.f+.694f*against));
+ return mix(color,airborne(ray,dist,against,f),haze);
+}
 #include "Horizon.metal"
 #include "Vista.metal"
 float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
@@ -1642,18 +1665,6 @@ float3 skyColor(float3 ray,constant Frame& f,texture3d<half> clouds){
  sky+=float3(1,.792,.544)*spread*(1.f-f.mood.x)*(1.f-fog.a*.954f);
  sky=mix(air(float3(ray.x,-.025f,ray.z),f),sky,smoothstep(-.092f,.028f,ray.y));
  return sky;
-}
-float3 atmosphere(float3 color,float3 ray,float d,constant Frame& f){
- float alignment=saturate(dot(ray,f.sun.xyz));
- float against=pow(alignment,8.f);
- float dist=max(0.f,d-2.f);
- // Keep the shadowed air a little cooler and clearer between trees.
- float density=(.000824f+.000324f*f.mood.y)*mix(1.f,1.48f,smoothstep(52.f,276.f,dist));
- float extinction=density*(min(dist,341.f)+max(0.f,dist-341.f)*.45f);
- float haze=1.f-exp(-extinction*(1.f+.72f*against));
- float3 fog=mix(f.fog.rgb*float3(.85f,.896f,.975f),air(ray,f)*.509f,smoothstep(72.f,1620.f,dist));
- fog+=float3(.84,.504,.204)*against*.267f*f.day.r;
- return mix(color,fog,haze);
 }
 #include "Daylight.metal"
 // Tent filtering on stabilized cascades, rotated with the sample pattern.
