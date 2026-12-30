@@ -11,6 +11,8 @@ import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
 import {descend} from './stanfordMall/descent.js'
 import {plan as center} from './stanfordMall/index.js'
+import {mallRooms} from './stanfordMall/rooms.js'
+import {anchors} from './stanfordCenter/anchors.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {onBookSite,bookSide} from './whitePlaza/bookPlan.js'
 import {crossings as galvezWalks} from './galvezPlan.js'
@@ -121,6 +123,11 @@ export class Paths{
   // parking survey. Keep the urban planner out of the separate terrain grid.
   for(let q of center.plane)scan(map,[q.p],q.weight||weights[q.skin]||10)
   for(let p of center.crossings||[])scan(map,[p],10)
+  // Four-door department stores have useful through aisles for shoppers.
+  // Keep the public guide on the outdoor walks. Store visits still start
+  // on the apron and use the finer room grid to get back out.
+  for(const shop of mallRooms)scan(map,[shop.outline],0)
+  for(const shop of anchors)scan(map,[shop.outline],0)
   if(connected)scan(map,[campusOutline],0)
   for(let foot of g.footprints)scan(map,[foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
