@@ -50,7 +50,8 @@ if(connected)places.push(
  stop('oval-p','Marguerite at the Oval','Campus Oval','Shuttle to Caltrain',-1669.263,632.897,-2.88,.067,-1671.425,632.183,6.893,17,'Look for the red P beside the shelter. Press Q to ride down Palm Drive to University Circle.'),
  stop('frost','Frost Amphitheater','Frost','Across the lawn from the stage',-1372.84,743.239,2.69727,.109,-1412.32,761.37,1.24,91,'Walk down the terraces toward the stage. Take either set of stairs beside the stone wall and look back at the bowl.'),
  stop('earth-garden','Green Earth Sciences garden','Garden bridge','Green Earth Sciences Building',-2160.124,448.147,-.40621,-.247,-2146.34,442.22,10.57,36,'Walk across the bridge, then turn down the ramp. The garden path passes beneath the bridge.'),
- stop('flomo','Florence Moore Hall','FloMo','Dining terrace',-2460.335,935.134,-.456,-.086,-2450.31,929.582,18.538,49,'Follow the brick terrace to the curved stairs. The path through the double doors leads back to the dorms.')
+ stop('flomo','Florence Moore Hall','FloMo','Dining terrace',-2460.335,935.134,-.456,-.086,-2450.31,929.582,18.538,49,'Follow the brick terrace to the curved stairs. The path through the double doors leads back to the dorms.'),
+ stop('rodin','Rodin Sculpture Garden','Rodin','Lomita Drive · Cantor Arts Center',-1514.751,290.1,-.3007,.136,-1501.08,285.86,6.192,38,'Climb the four curved steps for a close look at The Gates of Hell. The bridge to your left leads between the cypresses.')
 )
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

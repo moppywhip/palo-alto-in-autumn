@@ -28,6 +28,7 @@ import flomo
 import cantor
 import museum_way
 import rodin
+import cantor_wing
 import frost
 import soundcheck
 import south
@@ -248,6 +249,7 @@ class District:
                     continue
             if name==cantor.hall:
                 ix=cantor.retain(material.get('name'),coords,ix)
+                ix=cantor_wing.retain(material.get('name'),coords,ix)
                 if not len(ix):
                     continue
             if name==cantor.hall and material.get('name')=='cantor_legacy_forecourt':
@@ -423,6 +425,8 @@ class District:
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
         if name==cantor.hall:
+            self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
+            self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
             self.overlay(None,cantor.fittings(),'buildings','Cantor forecourt')
         if name=='buildings/w836474103-memorial-church.glb':
             self.overlay(source,memorial.Portico().complete(),'buildings','bronze doors')

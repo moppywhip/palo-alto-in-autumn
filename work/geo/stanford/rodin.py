@@ -229,15 +229,20 @@ def plinth(p,name,base,width,depth):
 def backing(p):
     # Concealed core, a limestone skin with narrow recessed joints,
     # a small cap and the dedication tablet beside the right leaf.
-    p.box((0.,-.56),6.888,.978,-.075,7.358,(123,114,101),finish=stone)
+    p.box((0.,-.539),6.902,1.059,-.075,7.39,(183,173,156),finish=stone)
     rng=np.random.default_rng(70778)
+    for k in range(5):
+        slab=cantor.cast_panel(rng).resize((640,336),Image.Resampling.LANCZOS)
+        p.palette(k,slab,'dressed limestone')
+    # Each seam is in the albedo so it keeps its coverage in the mip
+    # chain. Deep cracks between separate blocks shimmer at grazing angles.
     for j in range(10):
-        for i in range(5):
-            x=1.384*(i-2)
-            h=.732*j
-            tint=float(rng.uniform(.956,1.015))
-            col=tuple(int(v*tint)for v in (207,198,179))
-            p.box((x,-.539),1.378,1.075,h,.725,col,finish=stone)
+        h=.732*j
+        for side in (-1.,1.):
+            for i in range(5):
+                x=1.384*(i-2)
+                p.run((x,-.539+side*.5375),(side,0.),1.384,h,.732,int(rng.integers(5)))
+            p.run((3.46*side,-.539),(0.,-side),1.075,h,.732,int(rng.integers(5)))
     p.box((0.,-.54),6.943,1.095,7.318,.061,(212,202,184),finish=stone)
     p.box((2.259,.023),.242,.058,1.114,.429,(49,53,55),finish=bronze)
     plaque(p,'The Gates of Hell',2.259,1.12,.052,.232,.414,[
@@ -354,7 +359,8 @@ def side_entry():
     for d in (-1.,1.):
         leaf(d*.68,.258,1.213,2.286,.124,glass,'glazing')
         leaf(d*.68,.011,1.344,.245,.142,lead)
-        leaf(d*.68,1.131,1.313,.126,.15,lead)
+        for t in (.704,1.155,1.677,2.17):
+            leaf(d*.68,t,1.27,.058 if t!=1.155 else .103,.151,grey)
         for x in (.054,1.312,1.426):
             leaf(d*x,0.,.11 if x<1.4 else .091,2.671,.153,grey)
         leaf(d*1.416,2.65,.11,1.723,.153,grey)
@@ -368,11 +374,22 @@ def side_entry():
             leaf(d*2.908,2.794+.288*i,.24,.024,.181,lead,gauge=.106)
     for t in [2.58,2.794,4.299]:
         leaf(0.,t,2.913,.109,.159,grey)
-    leaf(0.,2.88,2.717,1.389,.121,(68,82,80),'glazing')
+    # The narrow white lettering sits across the center of the transom,
+    # in front of the two folded supports visible behind the glass.
+    from PIL import ImageDraw
+    face=Image.new('RGB',(1024,512),(40,55,61))
+    draw=ImageDraw.Draw(face)
     for s in (-1.,1.):
         for a,b in [(1.071,.477),(.477,.212)]:
-            p.face([(s*a,2.862,.142),(s*(a+.187),2.862,.142),
-                    (s*(b+.165),4.266,.142),(s*b,4.266,.142)],grey,'cast steel')
+            draw.polygon([(512+374*s*x,y) for x,y in
+                          [(a,512),(a+.187,512),(b+.165,0),(b,0)]],(64,75,75))
+    ivory=(229,231,224)
+    for t in (-1,1):
+        draw.rectangle((500+t*17,149,512+t*17,174),fill=ivory)
+    cantor.typeset(face,'CANTOR ARTS CENTER',(131,212,762,34),ivory,spacing=116)
+    cantor.typeset(face,'STANFORD UNIVERSITY',(256,297,512,21),ivory,spacing=101)
+    p.palette('transom',face,'painted metal')
+    p.run((0.,.145),(1.,0.),2.712,2.851,1.461,'transom')
     yield from p.finish()
 
 

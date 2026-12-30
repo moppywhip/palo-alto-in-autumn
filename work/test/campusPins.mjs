@@ -7,7 +7,7 @@ const {places,closest}=await import('../src/places.js')
 const {targets}=await import('../src/directory.js')
 const {atStanford}=await import('../src/grounding.js')
 
-const added=[['frost','F',.07],['earth-garden','G',13.39],['flomo','M',23.03]]
+const added=[['frost','F',.07],['earth-garden','G',13.39],['flomo','M',23.03],['rodin','R',4.26]]
 const raw=readFileSync('mac/Game.hh','utf8').split('campusKeys[]=')[1].split(';')[0]
 const bindings=[...raw.matchAll(/\{(\d+),'(.)'\}/g)]
 assert.equal(bindings.length,places.length-32)

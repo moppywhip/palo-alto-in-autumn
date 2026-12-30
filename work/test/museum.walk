@@ -1,0 +1,9 @@
+cantorToRodin 0 60 47 -1442.528 293.423
+rodinToCantor 1 30 38 -1514.751 290.1
+ovalToRodin 1 60 47 -1643 565.1
+rodinToOval 0 30 33 -1514.751 290.1
+bingToRodin 0 30 47 -1310 577.9
+rodinToBing 1 60 40 -1514.751 290.1
+quadToCantor 1 30 38 -1887 657
+theatreToRodin 1 60 47 36.22 -10.21
+rodinToTheatre 0 30 0 -1514.751 290.1

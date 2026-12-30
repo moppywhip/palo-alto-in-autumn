@@ -119,6 +119,8 @@ struct Visits {
   both({{-65.671,16.322},{-65.612,1.42},{-68.929,-3.323},
         {-70.52,-7.526},{-72.52,-10.823},{-101.48,-11.02}},
        cantor,facing,2.28,2.77,.09);
+  // The gravel behind the Gates reaches the west window wall.
+  both({{-51.5,-18},{-51.5,-6}},cantor,facing,2.34,2.79,.088);
   for(float2 p:{float2{-58.1,-11.29},float2{-59.93,-13.817},
                 float2{-59.93,-8.451},float2{-65.1,-11.13}}){
    auto q=local(cantor.x,cantor.y,facing,p);
