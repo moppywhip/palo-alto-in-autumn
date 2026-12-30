@@ -107,6 +107,9 @@ inline void pose(thread float3& p,thread float3& n,float2 bind,device const floa
  p=float3(dot(v,X),dot(v,Y),dot(v,Z));
  n=float3(dot(n,X.xyz),dot(n,Y.xyz),dot(n,Z.xyz));
 }
+// Lettering pages are spaced two UV units apart. A perfectly valid
+// accessibility decal on sheet 27 used to spin about a fictitious axle.
+inline bool wheelUV(float2 uv,int m){return !label(m)&&uv.x>42.f;}
 // Local forward is +X. Keep accumulated tread angle through a stop and
 // turn the front wheels about their knuckles in both depth and colour.
 inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device const Instance& ob){
@@ -117,7 +120,7 @@ inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device con
   p.z+=.083f*smoothstep(0.f,.31f,open);
   p.x+=(uv.x==-82.f?-.445f:.445f)*smoothstep(.146f,1.f,open);
  }
- if(uv.x>42.f){
+ if(wheelUV(uv,m)){
   float2 center=float2(uv.x-64.f,uv.y);
   float spin=ob.last.w/max(.21f,uv.y);
   float2 pivot=float2(cos(spin),sin(spin));
@@ -423,7 +426,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
   float pitch=ob.spin.w==2.f||ob.spin.w==4.f?ob.last.x:0.f;
   float3 travel=float3(ob.spin.x,pitch,-ob.spin.y)*ob.last.z*f.shake.w;
-  if(ob.spin.w==2.f&&a.uv.x>42.f&&abs(ob.last.z)>.001f){
+  if(ob.spin.w==2.f&&wheelUV(a.uv,m)&&abs(ob.last.z)>.001f){
    float2 center=float2(a.uv.x-64.f,a.uv.y);
    float2 v=a.p.xy-center;
    float2 angle=(ob.last.w-ob.last.z*float2(0,f.shake.w))/max(.21f,a.uv.y);
@@ -2516,9 +2519,12 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    shade*=exp(-absorption*path*2.f);
   }else if(normal&0x40000000u){
    float tint=float((pane>>16)&255u)/255.f;
-   float opticalPath=tint/max(.43f,1.f-edge);
+   // Eyes just inside the glass adapt to the light outside. Keep
+   // the deep tint and reflection on the vehicle seen from the street.
+   float outside=smoothstep(.55f,1.34f,distance*length(un));
+   float opticalPath=mix(.48f,1.f,outside)*tint/max(.43f,1.f-edge);
    shade*=exp(-opticalPath*float3(1.87f,1.48f,1.37f));
-   factor=mix(.056f+.111f*tint,.94f,edge);
+   factor=mix(.056f+.111f*tint,.94f,edge)*mix(.453f,1.f,outside);
   }else if(pane>>25){
    float frit=float(pane>>25)/127.f;
    float through=abs(dot(-dir,face));

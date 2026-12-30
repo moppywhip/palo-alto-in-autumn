@@ -139,8 +139,30 @@ struct Hud {
  }
  void eyebrow(NSString* s,Rect r,C c,int alignment=-1){label(s.uppercaseString,r,bold(10.5),c,alignment,1.68);}
  #include "DiningHud.hh"
+ void shuttleHud(){
+  double x=w>1000?30:21,y=h-x-25;
+  auto b=box(x,y-25,243,50);
+  glass(b,25,false,false);
+  circle(x+26,y,33,ink(0x8d1e32));
+  label(@"P",box(x+10,y-14,32,28),bold(17),white,0);
+  eyebrow(@"Marguerite",box(x+52,y-19,178,17),gold);
+  label(city.shuttle==2?@"Campus Oval":@"University Circle",box(x+51,y-4,185,20),bold(14.7),cream,-1);
+  double width=253;
+  b=box(w-x-width,y-21,width,42);
+  glass(b,21,true,over(b));
+  auto text=city.atPlatform?@"Get off here":@"Skip to stop";
+  hit(box(b.origin.x,b.origin.y,135,42),A::seat,0,text);
+  key(@"Q",b.origin.x+23,y,true);
+  label(text,box(b.origin.x+44,y-14,99,28),bold(12.6),dark,-1);
+  line(pt(b.origin.x+137,y-10),pt(b.origin.x+137,y+10),ink(0x332810,.24));
+  hit(box(b.origin.x+137,b.origin.y,116,42),A::perspective,0,@"Switch view   E");
+  key(@"E",b.origin.x+161,y,true);
+  label(city.third?@"Window":@"Outside",box(b.origin.x+181,y-14,70,28),bold(12.6),dark,-1);
+ }
  void walkHud(){
-  if(game.hide||city.seated)return;
+  if(game.hide)return;
+  if(city.shuttle){shuttleHud();return;}
+  if(city.seated)return;
   double pad=w>1000?30:21,head=pad+19;
   bool full=w>1000;
   gradient(box(0,0,w,154),ink(0x0e130d,.554),ink(0x0c0f0e,0));
@@ -174,9 +196,14 @@ struct Hud {
    label(when,box(b.origin.x+39,b.origin.y,ww-50,38.9),bold(12.5),cream,-1);
   }else roundButton(X,head,lamp,A::light,@"Change the light   T");
   double y=h-pad-21;
-  bool trail=city.goal>=0;
-  bool movie=city.auditorium&&!trail,table=city.restaurant&&!trail,bench=(city.bench||table)&&!trail;
+  bool bus=city.platform!=0;
+  bool trail=city.goal>=0&&!bus;
+  bool movie=city.auditorium&&!trail,table=city.restaurant&&!trail,bench=(city.bench||table||bus)&&!trail;
   NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?[@"Order " stringByAppendingString:city.tableLocation]:bench?@"Take a seat":@"Walk to Paly";
+  if(bus){
+   auto dest=city.platform==1?@"Campus Oval":@"University Circle";
+   msg=[NSString stringWithFormat:@"%@ P   ·   %@",city.boarding?@"Board":@"Wait for",dest];
+  }
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];
    msg=city.guiding?[NSString stringWithFormat:@"%@    %@",destination,meters(city.left)]:[NSString stringWithFormat:@"Resume to %@",destination];
@@ -185,8 +212,8 @@ struct Hud {
   double ww=length(msg,f)+91+(trail?29:0);
   Rect guide=box(pad,y-21.5,ww,43);
   glass(guide,22,true,over(guide));
-  hit(guide,(bench||movie)?A::seat:A::guide,0,(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
-  icon(movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
+  hit(guide,(bench||movie)?A::seat:A::guide,0,bus?@"Ride Marguerite   Q":(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
+  icon(bus?@"bus.fill":movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
   label(msg,box(pad+42,y-17,ww-46,34),f,dark,-1);
   key((bench||movie)?@"Q":@"G",nx(guide)-(trail?55:26),y,true);
   if(trail){
@@ -635,7 +662,7 @@ struct Hud {
   double a=y+81,bottom=y+H-65;
   double split=W*.398;
   line(pt(x+split,a),pt(x+split,bottom),ink(0x766953,.219),.91);
-  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Switch view",@"E"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Sit or stand",@"Q"],@[@"Guide or stop",@"G   X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Street View ↗",@"Shift  V"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
+  NSArray* guide=@[@[@"Walk or strafe",@"W A S D"],@[@"Look around",@"Drag  /  ← →"],@[@"Switch view",@"E"],@[@"Capture mouse",@"Double-click"],@[@"Jog",@"Shift"],@[@"Bicycle",@"B"],@[@"Sit, stand or ride",@"Q"],@[@"Guide or stop",@"G   X"],@[@"Street map",@"M"],@[@"Camera and zoom",@"C   −   +"],@[@"Take a photo",@"Space"],@[@"Street View ↗",@"Shift  V"],@[@"Photo journal",@"J"],@[@"Light and sound",@"T   U"],@[@"Hide controls",@"H"],@[@"Full screen",@"F"]];
   double dy=(bottom-a)/guide.count;
   int i=0;
   for(NSArray* key in guide){

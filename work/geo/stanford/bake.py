@@ -243,6 +243,9 @@ class District:
                 boundary.palm_approach(v,material.get('name',''))
                 if not len(ix):
                     continue
+                ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
+                if not len(ix):
+                    continue
                 mid=v['p'][ix].mean(axis=1)
                 self.oval.collect(ni,v,ix,material.get('name',''))
                 if ni in (1510,1514) and material.get('name')=='ground_e112303d':

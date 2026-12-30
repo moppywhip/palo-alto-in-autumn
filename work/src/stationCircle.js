@@ -125,8 +125,8 @@ export const circleTail=westLine
 
 // A bus shelter is not present on the east turnout. The narrow stop
 // flags are set immediately behind the concrete lip of each loading zone.
-function margueriteStop(b,[x,z,a,name,lines],l){
- const f=new Frame(b,x,z,a)
+export function margueriteStop(b,[x,z,a,name,lines,base=walk],l){
+ const f=new Frame(b,x,z,a,base-walk),oval=name==='Campus Oval'
  f.pole(0,0,walk,1.967,.034,0xa7a8a6,M.METAL)
  f.pole(0,0,walk,.126,.083,0x78796e,M.METAL)
  f.box(0,2.632,0,.574,1.107,.055,0xb9b7af,M.METAL)
@@ -136,7 +136,7 @@ function margueriteStop(b,[x,z,a,name,lines],l){
   textFit(c,'Stanford',110,31,189,44,'Serif',550,'#fff')
   textFit(c,'MARGUERITE',110,91,188,36,'Sans',760,'#fff')
   textFit(c,'SHUTTLE',110,123,141,21,'Sans',740,'#fff',6)
-  const str=name==='Caltrain Platform'?['CALTRAIN','PLATFORM']:['PLATFORM',name.slice(9).toUpperCase()]
+  const str=oval?['CAMPUS','OVAL']:name==='Caltrain Platform'?['CALTRAIN','PLATFORM']:['PLATFORM',name.slice(9).toUpperCase()]
   for(let j=0;j<2;j++)textFit(c,str[j],110,169+j*34,193,33,'Sans',630,'#302d2c')
   for(let j=0;j<lines.length;j++){
    const t=110+66*(j-(lines.length-1)*.5)
@@ -144,14 +144,24 @@ function margueriteStop(b,[x,z,a,name,lines],l){
    c.beginPath();c.arc(t,275,31,0,2*pi);c.fill()
    textFit(c,lines[j],t,275,45,46,'Sans',670,'#fff')
   }
-  textFit(c,'UNIVERSITY CIRCLE',110,348,190,20,'Sans',640,'#742127',2)
-  textFit(c,'Palo Alto Transit Center',110,384,192,18,'Sans',630,'#3f3c39')
+  textFit(c,oval?'TO CALTRAIN':'UNIVERSITY CIRCLE',110,348,190,20,'Sans',640,'#742127',2)
+  textFit(c,oval?'University Circle':'Palo Alto Transit Center',110,384,192,18,'Sans',630,'#3f3c39')
  })
  for(let s of [0,pi])f.sub(0,0,s).front(0,2.632,.032,.559,1.101,cream,M.SIGN,uv)
  f.box(0,1.462,0,.381,.634,.092,0x484a4d,M.METAL)
- for(let s of [0,pi])f.sub(0,0,s).front(0,1.462,.051,.347,.595,cream,M.SIGN,pic('shuttle-times',146,232,(c,w,h)=>{
+ for(let s of [0,pi])f.sub(0,0,s).front(0,1.462,.051,.347,.595,cream,M.SIGN,pic(name==='Platform South'||oval?'line-p-card-'+name:'shuttle-times',146,232,(c,w,h)=>{
   c.fillStyle='#e8e3d8';c.fillRect(0,0,w,h)
   textFit(c,'MARGUERITE',73,16,130,17,'Sans',740,'#852331')
+  if(name==='Platform South'||oval){
+   textFit(c,'LINE P',73,39,110,18,'Sans',820,'#313735',2)
+   textFit(c,oval?'To Caltrain':'To Campus Oval',73,57,133,13,'Sans',630,'#7b1e29')
+   const list=oval?['6:40','7:07','7:23','7:38','7:53','8:08','8:23','8:38','8:53','9:08','9:23']:
+    ['6:31','6:49','7:05','7:20','7:35','7:50','8:05','8:20','8:35','8:50','9:05']
+   textFit(c,'Morning service',73,83,113,13,'Sans',700,'#313735')
+   for(let i=0;i<list.length;i++)textFit(c,list[i],42+i%2*62,103+18*Math.floor(i/2),55,14,'Sans',550,'#35342e')
+   textFit(c,'Free shuttle',73,217,103,12,'Sans',650,'#7d2130')
+   return
+  }
   for(let i=0;i<14;i++){
    c.fillStyle=i%5?'#6c6d65':'#9d2727'
    c.fillRect(9,35+i*13,i%5?23:125,i%5?5:9)

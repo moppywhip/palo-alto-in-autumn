@@ -115,6 +115,14 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Z | Wildseed, Town & Country Village |
 | X | Zola + BarZola, 585 Bryant Street |
 
+### From town to Stanford in Preview 53
+
+From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided walk goes under the tracks at the station, up Palm Drive, past the Oval and into the Main Quad. Use **B** to ride a bike, or **X** to leave the guide and explore on your own.
+
+To ride the Marguerite, press **M**, **Shift P**, then **Space** for Platform South at University Circle. Press **Q** by the sign to board or wait for the next P. Drag to look around, press **E** for an outside view or **C** to take pictures. **Q** steps off at the stop. Underway, **Q** skips to the other end. You can catch the return at the Oval with **M**, **Shift O**, **Space**.
+
+On the map, **Shift 8** takes you to Stanford Bookstore. Enter through the front doors and head upstairs to the café, or walk across White Plaza to the fountain. **Shift 0** selects the Shopping Center. **Return** starts a route from your current location and **Space** goes straight there.
+
 For the covered shopfronts, start at **M**, **N**, **Space**. Walk into GreenRow. Facing the store, turn left for Poké House or right for The UPS Store, Antoine’s and Rowan. To reach the next arcade open **M**, choose **K** and press **Return**. Walk through the round vault to find the lounge. The other side of the drive has Briggs & Riley and Framebridge. Press **E** to examine the display cases up close.
 
 For a neighborhood walk, start at **M**, **S**, **Space** and look up at the folded roof. Open **M**, choose **D** and press **Return**. After the two porches, follow the curved path behind the hedge to see the diamond windows. Continue south along Webster or use **M**, **I**, **Return** to walk to Cowper Inn.
@@ -166,6 +174,8 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre and Caltrain. Measure changes in the visible canopy at one-centimetre intervals |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop. Use `build/cameraWalks 60 --visits` to cover all searchable addresses or `build/cameraWalks 120 --visits University` to filter by address. |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
+| `node test/lineP.mjs` | Check coach spacing, doors and both stops during two 40-minute simulations. |
+| `sh mac/compile test/lineP.mm -o build/lineP && build/lineP` | Ride both directions, check the window view, get off, skip ahead and leave using the map. |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 | `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |

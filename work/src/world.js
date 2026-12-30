@@ -1,6 +1,7 @@
 import {firstSite} from './firstPresbyterian.js'
 import {homerTunnel} from './homerTunnel.js'
 import {oldPaint} from './stanfordCenter/avenues.js'
+import {ovalStop} from './ovalStop.js'
 import {mallWorld,plan as center} from './stanfordMall/index.js'
 import {stationCircle} from './stationCircle.js'
 import {stationAccess} from './stationRamp.js'
@@ -200,6 +201,7 @@ export class World{
   marketStock(this,insert)
   wholeStock(this,insert)
   mallWorld(this,insert)
+  ovalStop(this,insert)
   this.lotCars.push(...center.deckCars)
   this.life=new StreetLife(this)
   this.benches=openSeats(this)

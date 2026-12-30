@@ -1,5 +1,7 @@
 // The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
+import {switchCoachView} from '../src/shuttleRide.js'
+import {vehicleGrades,campusCrossings} from '../src/marguerite.js'
 import {shrubModel,gardenModels} from '../src/understory.js'
 import {carTrim} from '../src/motors.js'
 import {World,prepareWorld} from '../src/world.js'
@@ -53,7 +55,8 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   streetGrid(w,h,grid,lower,find){return walker.planner.useStreets(w,h,grid,lower,find)},
   routesFromShops(data){walker.planner.doors=JSON.parse(data)},
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},
-  circulation(data){world.life.crowd.campus(JSON.parse(data))},
+  circulation(data){world.life.crowd.campus(JSON.parse(data));campusCrossings(world.life.crowd.school)},
+  grades(data){vehicleGrades(JSON.parse(data))},
   actors(x,z,time){
    const crowd=world.life.crowd
    const blends=crowd.blends??={data:new Float32Array(Capacity*(Stride+2)),count:0}
@@ -73,6 +76,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   stop(){walker.stop()},sit(){return walker.sit()},
   order(item){return walker.service.order(walker.seat,item)},
   plate(){walker.service.frameDish(walker.seat)},
+  coachView(){switchCoachView(walker)},
   tableView(){
    const s=walker.seat
    if(!s?.table)return
@@ -91,7 +95,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
    const p=walker.p,T=walker.trail,L=walker.shot,q=walker.follow.camera
    const meal=walker.service,v=walker.seat,active=meal.placed(v),offer=walker.table
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'']
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!walker.bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'',walker.platform,walker.boarding,walker.riding,v?.shuttle?.stop?.platform||0]
   }
  }
  return obj

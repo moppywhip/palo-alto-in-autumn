@@ -22,6 +22,10 @@ def campus(ready,rebake):
   run(sys.executable,source/'source.py')
   run(sys.executable,source/'bake.py','--dest',ready)
   run(sys.executable,source/'grove.py','--dest',ready)
+ fixtures=ready/'furnishing.json'
+ if refresh or stale([fixtures],[Path('mac/furnish.mjs'),Path('src/palmLine.js'),Path('src/ovalStop.js')]):
+  run('node','mac/furnish.mjs',fixtures)
+ outputs.append(fixtures)
  tool=Path('build/paths')
  if stale([tool],[Path('mac/paths.mm'),*Path('mac').glob('*.hh')]):
   run('sh','mac/compile','mac/paths.mm','-o',tool)
@@ -34,6 +38,13 @@ def campus(ready,rebake):
   run('sh','mac/compile','mac/circulation.mm','-o',tool)
  if refresh or stale([ready/'circulation.json'],[tool,plan,*outputs]):
   run(tool,ready,plan)
+ tool=Path('build/coaches')
+ if stale([tool],[Path('mac/coaches.mm'),*Path('mac').glob('*.hh')]):
+  run('sh','mac/compile','mac/coaches.mm','-o',tool)
+ trace=Path('build/shuttles.json')
+ if refresh or stale([ready/'grades.json'],[tool,Path('mac/coaches.mjs'),*Path('src').glob('*.js'),*outputs]):
+  run('node','mac/coaches.mjs',trace)
+  run(tool,ready,trace)
  return refresh
 def stage(rebake):
  ready=Path('build/ready')

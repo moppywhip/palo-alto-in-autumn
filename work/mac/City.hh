@@ -146,7 +146,7 @@ struct City{
  vector<std::pair<int,int>> treeKeys;
  vector<float2> measuredSizes;
  vector<Actor> parked,traffic;
- array<VehicleFootprint,88> fleet={};
+ array<VehicleFootprint,199> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints,blends;
  NSArray* catalog;
@@ -170,6 +170,9 @@ struct City{
  bool threaded=false;
  Player p,observer;
  bool third=false,seated=false,bench=false;
+ int platform=0,shuttle=0,atPlatform=0;
+ bool boarding=false;
+ void coachView(){[game invokeMethod:@"coachView" withArguments:@[]];tick(.001);}
  int auditorium=0,restaurant=0,dish=0;
  NSString* tableLocation=nil;
  bool served=false,dishInFrame=false;
@@ -199,6 +202,8 @@ struct City{
   if(dev)installStreets();
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"circulation.json")])
    [game invokeMethod:@"circulation" withArguments:@[readFile(base,@"circulation.json")]];
+  if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"grades.json")])
+   [game invokeMethod:@"grades" withArguments:@[readFile(base,@"grades.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];
@@ -503,7 +508,7 @@ struct City{
    NSData* file=key<12?[NSData dataWithContentsOfFile:path(base,[NSString stringWithFormat:@"%02d.car",key])]:nil;
    MeshArchive::Record src;
    auto shape=archive.read(MeshArchive::Actor,key,level,src)?mesh(nil,&src):mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
-   if(key==86||key==87)fleet[key]={-2.89f,3.24f,1.038f,11.196f};
+   if(key==86||key==87||key==198)fleet[key]={-2.89f,3.24f,1.038f,11.196f};
    if(file){
     shape=vehicleMesh(dev,file,key,level,shape);
     if(level==2)fleet[key]=shape->hubs;
@@ -734,6 +739,7 @@ struct City{
  }
  bool sit(){
   bool result=[[game invokeMethod:@"sit" withArguments:@[]] toBool];tick(.001);
+  if(shuttle)route=nil;
   return result;
  }
  void stop(){[game invokeMethod:@"stop" withArguments:@[]];route=nil;tick(.001);}
@@ -741,12 +747,13 @@ struct City{
   cycling=flags&1;
   auto val=[game invokeMethod:@"tick" withArguments:@[@(dt),@(x),@(z),@(da),@(db),@(flags),@(pace),@(p.fov)]];
   NSArray* a=[val toArray];
-  if(a.count<35)throw std::runtime_error("Character simulation failed.");
+  if(a.count<39)throw std::runtime_error("Character simulation failed.");
   p.x=[a[0] floatValue];p.y=[a[1] floatValue];p.z=[a[2] floatValue];p.a=[a[3] floatValue];p.b=[a[4] floatValue];
   p.speed=[a[5] floatValue];p.walked=[a[6] floatValue];
   third=[a[25] boolValue];auditorium=[a[26] intValue];seated=[a[27] boolValue];bench=[a[28] boolValue];
   restaurant=[a[29] intValue];dish=[a[30] intValue];served=[a[31] boolValue];
   diningGain=[a[32] floatValue];dishInFrame=[a[33] boolValue];tableLocation=a[34];
+  platform=[a[35] intValue];boarding=[a[36] boolValue];shuttle=[a[37] intValue];atPlatform=[a[38] intValue];
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];

@@ -1,3 +1,4 @@
+import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.js'
 import {planPass} from './guidePassing.js'
 // Player motor shared by the Metal game and the portable edition.
 import {board,carry,inCar,resetLift} from './graduateLift.js'
@@ -31,6 +32,8 @@ export class Walker{
   const goal=typeof idx==='number'?targets[idx]:idx
   let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
+  if(this.seat?.shuttle)alight(this,true)
+  this.arrivedByBus=null
   this.stop();this.lookWait=0;this.endLook=0
   resetLift(this,goal.terrace)
   Object.assign(p,{x,z,a,b,campusGround:null,deck:goal.deck??null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
@@ -58,14 +61,20 @@ export class Walker{
  }
  get auditorium(){return auditorium(this.p.x,this.p.z)}
  get table(){return this.seat?(this.seat.table?this.seat:null):nearbyTable(this.p)}
- get bench(){return this.seat?.site&&!this.seat.table?this.seat:nearBench(this.world,this.p)}
+ get platform(){return platformAt(this)}
+ get boarding(){return !!openDoors(this,this.platform)}
+ get riding(){return this.seat?.shuttle?this.seat.to:0}
+ get bench(){return this.seat?.shuttle?null:this.seat?.site&&!this.seat.table?this.seat:nearBench(this.world,this.p)}
  stand(){
   if(!this.seat)return
+  if(this.seat.shuttle){alight(this);return}
   this.seat=null
   this.follow.reset()
  }
  sit(){
   if(this.seat){this.stand();return false}
+  const platform=this.platform
+  if(platform)return takeShuttle(this,platform)
   let seat=filmSeat(this.p.x,this.p.z)
   if(!seat){
    const q=this.table||this.bench
@@ -83,6 +92,11 @@ export class Walker{
   if(this.seat){
    let v=this.seat
    if(v.table&&(da||db))v.focus=null
+   if(v.shuttle){
+    v.a=delta(v.a+da)
+    v.b=clamp(v.b+db,-1.195,v.exterior?-.067:1.214)
+    return
+   }
    const limit=v.site?((v.table?v.orbiting:this.follow.enabled)?pi:1.493):1.12
    v.a=v.center+clamp(delta(v.a-v.center+da),-limit,limit)
    v.b=clamp(v.b+db,v.table?-1.49:-1.08,1.34)
@@ -99,6 +113,18 @@ export class Walker{
   this.t+=dt
   const oldX=p.x,oldZ=p.z
   this.arrival=null;this.footfall=false;this.notice=''
+  if(this.seat?.shuttle){
+   if((x||z)&&this.seat.shuttle.door>.856)this.stand()
+   else{
+    rideFrame(this,dt,photo)
+    if(this.seat)return
+    x=z=0
+   }
+  }
+  if(this.arrivedByBus){
+   this.notice='Arrived at '+this.arrivedByBus
+   this.arrivedByBus=null
+  }
   if(x||z)this.stand()
   this.service.advance(dt,p,this.seat)
   if(this.seat){

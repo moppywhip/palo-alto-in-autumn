@@ -40,5 +40,19 @@ static void campusParking(NSString* folder,CampusWalk& surface,vector<Actor>* dr
    surface.addTree({q.x,support+pitch*d,q.y},h*.83f,w*.49f);
   }
  }
+ if([[NSFileManager defaultManager] fileExistsAtPath:path(folder,@"furnishing.json")]){
+  for(NSArray* row in parseJSON(readFile(folder,@"furnishing.json"))){
+   float2 a={[row[0] floatValue],[row[1] floatValue]},b={[row[2] floatValue],[row[3] floatValue]};
+   float radius=[row[4] floatValue],h=[row[5] floatValue];
+   if(!(radius>.01f&&h>.01f))fail(@"Invalid fixture bounds");
+   int n=int(ceilf(length(b-a)/radius));
+   for(int j=0;j<=n;j++){
+    float2 p=n?a+(b-a)*(float(j)/n):a;
+    float floor=surface.grade(p.x,p.y);
+    if(floor< -100)fail(@"No paving at campus fixture");
+    surface.addTree({p.x,floor,p.y},h,radius);
+   }
+  }
+ }
  surface.feet.center={1.e6f,1.e6f};
 }

@@ -388,6 +388,16 @@ export class StreetLife{
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
  model(key,lv){return mealKeys.includes(key)?mealMesh(key,lv):liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ waitForCoach(platform,passenger=null){
+  // Explicitly waiting at a stop (or skipping the rest of a ride) runs
+  // the fleet up to open doors. No changes to the sun or the train clock.
+  const buses=this.shuttles
+  for(let j=0;j<4800;j++){
+   for(let b of buses)if((!passenger||passenger===b)&&b.stop?.platform===platform&&b.door>.856)return b
+   driveShuttles(buses,signalPhase,.18,this.time+j*.18,1e6,1e6,0,0)
+  }
+  return null
+ }
  move(dt,time,px,pz,below=false){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.

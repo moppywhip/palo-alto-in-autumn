@@ -857,6 +857,16 @@ static NSString* appName=@"Palo Alto in Autumn";
    require(fabsf(c.p.x-[target[@"x"] floatValue])<.28f&&fabsf(c.p.z-[target[@"z"] floatValue])<.28f&&
       c.p.y>-50.f&&c.subject==id,"Campus destination and camera subject");
    [self capture:[@"Visit-" stringByAppendingString:target[@"id"]]];
+   if([target[@"id"] isEqual:@"circle-p"]||[target[@"id"] isEqual:@"oval-p"]){
+    int platform=[target[@"id"] isEqual:@"circle-p"]?1:2;
+    require(c.platform==platform,"Marguerite map arrival at the stop");
+    tap(12);advance(13);
+    require(c.shuttle==3-platform&&c.seated&&c.atPlatform==platform,"Board through the open doors");
+    if(platform==1)[self capture:@"Inside-P"];
+    tap(14);advance(14);if(platform==1)[self capture:@"Outside-P"];
+    tap(12);advance(12);
+    require(!c.shuttle&&!c.seated&&c.platform==platform,"Step back to the sidewalk before leaving");
+   }
    if([target[@"id"] isEqual:@"bookstore"]){
     // The arrival faces a walkway, five exterior treads, the
     // arcade glass doors and the entrance gates. Hold W all the way

@@ -109,6 +109,11 @@ def locations(keys,bounds):
     keep=(x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)&(W>0)&(H>0)
     keep &= belongs(x,z)
     y+=offset(x,z)
+    # The survey puts the roots of a mature oak in the pullout.
+    # Place the tree on the inside edge of the bay, under the crown
+    # visible in the county orthophoto. The trunk position is estimated.
+    oval=(x+1676.89)**2+(z-628.12)**2<.13
+    x[oval],z[oval],y[oval]=-1681.076,616.531,3.941
     lane=z-46.817+.423*(x+470.195)
     k=np.clip((x+599.)/29.,0.,1.)*np.clip((40.-np.abs(lane))/18.,0.,1.)
     k*=x< -535.99

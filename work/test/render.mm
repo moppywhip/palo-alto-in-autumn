@@ -92,6 +92,17 @@ int main(int argc,char** argv){
     city.tick(1.f/60,0,0,yaw,pitch,8);
     r.invalidate();
    }
+   else if(!strcmp(opt,"-coachView")){city.coachView();r.invalidate();}
+   else if(!strcmp(opt,"-shuttle")){
+    // Keep the controls and the coach on the same clock when framing
+    // a still further along the trip. The final frame draws normally.
+    float duration=number();
+    while(duration>.0001f&&city.shuttle){
+     float dt=std::min(.125f,duration);
+     time+=dt;city.tick(dt);city.actors(time);duration-=dt;
+    }
+    city.tick(.001f);r.invalidate();
+   }
    else if(!strcmp(opt,"-tableView")){city.tableView();r.invalidate();}
    else if(!strcmp(opt,"-walk")){city.guide(8);pace=1;}
    else if(!strcmp(opt,"-move"))pace=2;

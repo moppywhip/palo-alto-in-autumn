@@ -282,8 +282,9 @@ function tail(f,l,o){
  sign(q,0,1.811,-.006,1.109,.28,o.sam?'samTrans':o.card?'Marguerite':'VTA',ivory,'Sans',704,0)
  q.front(0,.543,-.021,.359,.038,0x932e2c,61)
 }
-function vehicle(f,l,type,moving=false){
+function vehicle(f,l,type,moving=false,destination=''){
  const o=moving&&type>=4?{...coachSpecs[type],cabin:true}:coachSpecs[type]
+ if(destination&&o.cabin)o.label=destination
  if(o.cabin)shuttleCabin(f,l,o)
  else{
   f.box(0,1.826,-.108,2.393,1.525,o.len-.759,0x1a2127,M.MATTE)
@@ -298,8 +299,8 @@ function vehicle(f,l,type,moving=false){
  tail(f,l,o)
  coachNose(f,l,o)
 }
-export function drawCoach(b,level,type=4){
- vehicle(new Frame(b,0,0,-pi/2),level,type,true)
+export function drawCoach(b,level,type=4,destination=''){
+ vehicle(new Frame(b,0,0,-pi/2),level,type,true,destination)
 }
 // Front doors sit just behind the transverse pedestrian band at bay 10.
 // The west-side bus is pointed up the island, towards the layover loop.
@@ -318,4 +319,3 @@ export function coaches(world,insert){
   insert(x,z,(b,_,l)=>vehicle(new Frame(b,x,z,a,.124),l,type),null,o.len/2+2)
  }
 }
-

@@ -45,7 +45,9 @@ if(connected)places.push(
  stop('cantor','Cantor Arts Center','Cantor','Lomita Drive',-1429.9,286.95,-1.971,.18,-1442,257,14,77,'Find the colonnade facing Lomita Drive. The Anderson Collection is a short walk along the street.'),
  stop('bookstore','Stanford Bookstore','Bookstore','White Plaza',-2062.3514,920.0995,1.16164,.08,-2054,956,16.5,57,'Take the stairs to the café or turn around for the Claw. Press Q at a free chair or a stone bench.'),
  stop('bing','Bing Concert Hall','Bing Concert Hall','Lasuen Street',-1310,577.9,1.098,.194,-1281,630,13.7,95,'Look for the curving glass along the front of the hall and the eucalyptus trees above the amphitheater.'),
- stop('shopping-center','Stanford Shopping Center','Garden Walk','Stanford Shopping Center',-471.9218,-487.8522,3.073,.079,-501.13,-494.451,3.41,90,'Follow Garden Walk past the windows and turn toward the outdoor tables. Find individual shops under Walk-ins.')
+ stop('shopping-center','Stanford Shopping Center','Garden Walk','Stanford Shopping Center',-471.9218,-487.8522,3.073,.079,-501.13,-494.451,3.41,90,'Follow Garden Walk past the windows and turn toward the outdoor tables. Find individual shops under Walk-ins.'),
+ stop('circle-p','Marguerite at Caltrain','University Circle','Platform South',-276.82,45.729,-2.494,.062,-278.338,44.512,2.64,17,'Press Q by the Stanford sign to take Line P up Palm Drive to the Oval. E changes your view.'),
+ stop('oval-p','Marguerite at the Oval','Campus Oval','Shuttle to Caltrain',-1669.263,632.897,-2.88,.067,-1671.425,632.183,6.893,17,'Look for the red P beside the shelter. Press Q to ride down Palm Drive to University Circle.')
 )
 export const start=places[0],paly=places.find(p=>p.id==='paly')
 export function closest(p,aim=false){

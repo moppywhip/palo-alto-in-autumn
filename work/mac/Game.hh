@@ -15,9 +15,11 @@ enum class Action {
 struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
-static constexpr int campusKeys[]={18,19,20,21,23,22,26,28,25,29};
+static constexpr int campusKeys[]={18,19,20,21,23,22,26,28,25,29,35,31};
 static constexpr int campusIndex=10+int(std::size(shortcuts));
 static NSString* mapKey(int i){
+ if(i==campusIndex+10)return @"⇧P";
+ if(i==campusIndex+11)return @"⇧O";
  if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))return [NSString stringWithFormat:@"⇧%d",(i-campusIndex+1)%10];
  if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
  if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];
@@ -298,13 +300,16 @@ struct Game {
     }
     break;
    case A::seat:
-    if(!menu()&&(city.seated||city.auditorium||city.bench||city.restaurant)){
+    if(!menu()&&(city.seated||city.auditorium||city.bench||city.restaurant||city.platform)){
      bike=false;
      if(camera)cameraMode(false);
      releaseKeys();renderer.history=false;
      foodMenu=false;toastUntil=0;
      if(city.sit()){
-      if(city.atTable()){
+      if(city.shuttle){
+       lockRequested=false;hide=false;
+       notice(@"Drag to look around     ·     E for the outside view",3.63);
+      }else if(city.atTable()){
        lockRequested=false;hide=false;foodMenu=!city.dish;
       }else notice(city.bench?@"E to change view     ·     Q or walk to stand up":@"Q or walk to stand up",2.91);
      }
@@ -322,6 +327,11 @@ struct Game {
     zoomLevel=std::clamp(zoomLevel+(key==A::zoomIn?1:-1),0,5);break;
    case A::perspective:
     if(!menu()){
+     if(city.shuttle){
+      if(camera)cameraMode(false);
+      city.coachView();renderer.history=false;
+      break;
+     }
      if(city.atTable()){
       city.tableView();foodMenu=false;renderer.history=false;
       if(camera){
@@ -426,7 +436,7 @@ struct Game {
   one(controller.buttonB.isPressed,Action::back);
   bool dining=!menu()&&city.atTable();
   bool pick=dining&&foodMenu;
-  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:pick?Action::orderMeal:(city.seated||city.auditorium||city.bench||city.restaurant)?Action::seat:Action::guide,1);
+  one(controller.buttonA.isPressed,page==Page::map?Action::jump:menu()?Action::back:pick?Action::orderMeal:(city.seated||city.auditorium||city.bench||city.restaurant||city.platform)?Action::seat:Action::guide,1);
   one(controller.buttonX.isPressed,page==Page::map?Action::route:pick?Action::orderMeal:dining?Action::foodMenu:Action::bike,2);
   one(controller.buttonY.isPressed,Action::camera);
   one(controller.rightThumbstickButton.isPressed,Action::perspective);
@@ -458,9 +468,12 @@ struct Game {
   int oldsubject=city.subject,oldgoal=city.goal;
   NSString* where=city.where;
   bool sitting=city.seated,bench=city.bench;
+  int platform=city.platform,ride=city.shuttle,stop=city.atPlatform;
+  bool open=city.boarding;
   int room=city.auditorium,venue=city.restaurant;
   bool served=city.served;
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
+  if(platform!=city.platform||ride!=city.shuttle||stop!=city.atPlatform||open!=city.boarding)refresh=true;
   if(room!=city.auditorium||bench!=city.bench||venue!=city.restaurant||served!=city.served)refresh=true;
   if(city.served&&!served)audio.serve();
   if(!city.atTable())foodMenu=false;
