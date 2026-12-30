@@ -1738,7 +1738,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float3 ambient=mix(hemi,bounced.rgb+hemi*.106f,bounced.w*.844f)*sqr(ao);
  float3 direct=f.day.rgb*ndotl*shade*min(1.f,1.18f*ao);
  if(p.y<5.f&&p.y>-.25f){
-  float3 spot=float3(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).rgb);
+  float3 spot=float3(scatter.sample(linearClamp,(p.xz+float2(1216,960))/float2(2304,2560)).rgb);
   float ambientShadow=(1-spot.r)*(1-smoothstep(.072f,1.716f,p.y));
   ambient*=1-ambientShadow*(.862f-.451f*bounced.w);
   direct*=1-ambientShadow*.431f;
@@ -1790,7 +1790,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float wash=.119f+.164f*height+.245f*shelf+.129f*spot+.171f*f.mood.z;
   float occlusion=1;
   if(p.y<1.066f){
-   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(704,960))/float2(1792,2560)).r);
+   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(1216,960))/float2(2304,2560)).r);
    occlusion=mix(.212f+.788f*occlusion,1.f,smoothstep(.17f,1.f,p.y));
   }
   ambient+=float3(1.065f,1.01f,.916f)*ao*falloff*wash*occlusion;

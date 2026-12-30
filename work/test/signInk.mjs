@@ -53,9 +53,11 @@ test('Mac sign artwork has ink for every non-ASCII character',{skip:process.plat
  const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
  for(const key of world.life.catalog)world.life.model(key,2)
  for(const cell of world.blocks.values()){
-  if(Math.abs(cell.x)>950||cell.z< -1060||cell.z>1635)continue
   for(const l of [2,1,0])world.emit(cell,l)
  }
+ // Check the west end as well as the previously visible block.
+ for(const name of ['NORDSTROM','ORDER PICKUP'])
+  assert([...art.keys()].some(k=>k.includes(name)),name+' absent from the sign atlas')
  for(const [id,{w,h,draw}] of art){
   image=id
   ctx.save();draw(ctx,w,h);ctx.restore()

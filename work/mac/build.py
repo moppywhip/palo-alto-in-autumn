@@ -34,7 +34,7 @@ def stage(rebake):
  ready.mkdir(parents=True,exist_ok=True)
  atlas=campus(ready,rebake)
  run(find_tool('esbuild'),'mac/host.js','--bundle','--target=es2021','--minify','--legal-comments=none','--outfile=build/ready/scene.js','--log-level=warning')
- if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(12)):
+ if rebake or not (ready/'sign-pages.txt').exists() or not (ready/'ambient.png').exists() or not (ready/'windows.bin').exists() or not (ready/'hot.bin').exists() or not (ready/'tabletops.json').exists() or any(not (ready/f'field{i}.lzfse').is_file() or (ready/f'field{i}.lzfse').stat().st_size<32 for i in range(16)):
   light=Path('build/bounce')
   if not light.exists() or any(Path(n).stat().st_mtime>light.stat().st_mtime for n in ['mac/bounce.cpp','mac/Probes.hh']):
    run('xcrun','clang++','-std=c++20','-ffast-math','-O3','-fblocks','-lcompression','mac/bounce.cpp','-o',light)

@@ -49,8 +49,8 @@ const regions=Array.from({length:cols*bands},(_,i)=>{
  return {bake,energy,send,x,z,file}
 })
 for(let cell of world.blocks.values()){
- // geometry further from the player occasionally uses smaller labels
- if(Math.abs(cell.x)>950||cell.z< -1060||cell.z>1635)continue
+ // Collect lettering in every cell that can be drawn. Only the light
+ // solver needs a spatial cutoff. Small labels change with mesh detail.
  for(let lev of [2,1,0]){
   let b=world.emit(cell,lev)
   checkCell(cell,b)
@@ -105,9 +105,9 @@ console.timeEnd('Compile signs')
 // Diffuse light arriving near the ground at 50 cm resolution, paired with
 // short-range contact occlusion evaluated at the native render resolution.
 console.time('Indirect light')
-let ambient=createCanvas(3584,5120),pen=ambient.getContext('2d')
-pen.fillStyle='#f90000';pen.fillRect(0,0,3584,5120)
-pen.setTransform(2,0,0,2,1408,1920)
+let ambient=createCanvas(4608,5120),pen=ambient.getContext('2d')
+pen.fillStyle='#f90000';pen.fillRect(0,0,4608,5120)
+pen.setTransform(2,0,0,2,2432,1920)
 pen.strokeStyle='#000';pen.lineCap='round';pen.lineJoin='round'
 const dots=[]
 const lines=[...new Set([...world.nav.caps.values()].flat())]
