@@ -13,6 +13,16 @@ from native_tools import snapshot
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'skyline': {
+        'auditorium': (-1704.401, 879.9598, -0.4152, -0.205, 67.2),
+        'oval': (-1711.7039, 872.9787, -1.2006, -0.205, 67.2),
+        'quad': (-1721.8042, 873.2063, -1.986, -0.205, 67.2),
+        'church': (-1728.7852, 880.5092, -2.7714, -0.205, 67.2),
+        'library': (-1728.5577, 890.6094, -3.5568, -0.205, 67.2),
+        'meyer': (-1721.2548, 897.5905, -4.3422, -0.205, 67.2),
+        'fountain': (-1711.1545, 897.363, -5.1276, -0.205, 67.2),
+        'stadium': (-1704.1734, 890.0601, -5.913, -0.205, 67.2),
+    },
     'tower': {
         'stairs': (-1683.3962, 869.4068, 2.7264, .233),
         'stone': (-1690.3222, 871.8919, 2.7714, .459),
@@ -24,6 +34,26 @@ STUDIES = {
         'cross': (-1692.1547, 872.4156, 2.7634, .174),
         'lawn': (-1674.1626, 863.6531, 5.7864, .053),
         'reflection': (-1694.113, 874.5576, 2.5344, .083),
+    },
+    'village-inside': {
+        'clay': (-396.8951, 698.9176, 4.8583, -.501),
+        'floor': (-385.7307, 703.5797, 4.3978, -.408),
+        'address': (-373.3089, 700.1453, 4.1326, .058),
+        'roasts': (-385.3880, 700.4776, 5.6640, -.168),
+        'espresso': (-385.9448, 700.6601, 4.7306, -.054),
+        'eye-door': (-376.0494, 696.0122, 4.1100, -.043),
+        'rice': (-399.0478, 697.8319, 5.6306, -.016),
+        'kiosk': (-397.0044, 698.8798, 4.0207, -.022),
+        'booth': (-393.6926, 700.6532, 5.2954, -.034),
+        'banquette': (-397.2338, 695.3992, 1.0898, -.057),
+        'pickup': (-396.2784, 695.2509, 5.5304, .024),
+        'cafe': (-386.1297, 705.5677, 4.4974, -.033),
+        'pastry': (-385.987, 701.4579, 3.8522, -.077),
+        'beans': (-384.6675, 699.0343, 5.5684, -.081),
+        'glass': (-387.6889, 703.4957, 1.2158, -.117),
+        'optical': (-378.2731, 692.4477, 4.5096, -.059),
+        'samples': (-376.7778, 690.4156, 4.0059, -.227),
+        'desk': (-380.0644, 690.5769, 3.2886, -.201),
     },
     'village-corner': {
         'mamahuhu': (-400.0652, 706.6734, 4.942, .024),
@@ -75,9 +105,14 @@ def arguments(views, args):
     for name, pose in views.items():
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*', name):
             raise ValueError('Invalid capture name')
-        if len(pose) != 4 or not all(math.isfinite(x) for x in pose):
+        if len(pose) not in (4, 5) or not all(math.isfinite(x) for x in pose):
             raise ValueError(f'Invalid camera for {name}')
-        options.extend(['-view', *pose, '-fov', args.fov, name])
+        options.extend(['-view', *pose[:4]])
+        if len(pose) == 5:
+            if args.third:
+                raise ValueError('Fixed camera height requires a first person view')
+            options.extend(['-y', pose[4]])
+        options.extend(['-fov', args.fov, name])
     return options
 
 
@@ -87,6 +122,7 @@ def main():
     parser.add_argument('views', nargs='*', help='Stop IDs or view groups')
     parser.add_argument('--list', action='store_true', help='List all named views')
     parser.add_argument('--at', nargs=4, type=float, metavar=('X', 'Z', 'YAW', 'PITCH'))
+    parser.add_argument('--height', type=float, help='Absolute camera height for --at, in metres')
     parser.add_argument('--out', type=Path, default=BUILD / 'views')
     parser.add_argument('--app', type=Path, help='Use resources from this .app without staging assets')
     parser.add_argument('--pan', type=int, default=0, help='Turn for this many frames after warming history')
@@ -101,6 +137,8 @@ def main():
     args = parser.parse_args()
     if args.pan < 0 or min(args.size) < 1 or not 1 <= args.fov < 179:
         parser.error('Check the frame count, dimensions and field of view')
+    if args.height is not None and not args.at:
+        parser.error('--height needs an --at view')
     if args.app and not (args.app / 'Contents/Resources/scene.js').is_file():
         parser.error('Expected a Palo Alto in Autumn .app')
     if args.list or not (args.views or args.at):
@@ -117,8 +155,11 @@ def main():
         else:
             parser.error(f'Unknown view {name}. Use --list for available names.')
     if args.at:
-        views['custom'] = args.at
-    options = arguments(views, args)
+        views['custom'] = args.at if args.height is None else [*args.at, args.height]
+    try:
+        options = arguments(views, args)
+    except ValueError as error:
+        parser.error(str(error))
     if not args.benchmark:
         args.out.mkdir(parents=True, exist_ok=True)
     with snapshot(['render'], args.app) as execute:

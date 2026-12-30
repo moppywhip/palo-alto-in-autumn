@@ -197,9 +197,11 @@ npm run view -- tower emerson --out build/views/after
 npm run view -- theatre path --pan 32 --out build/views/pan
 npm run view -- meze-room meyhouse-room --third
 npm run view -- glass --benchmark --pan 128
+npm run view -- skyline --fov 64
+npm run view -- village-inside village-corner
 ```
 
-`python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
+`python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. Pair `--at` with `--height Y` for an absolute camera height in metres. The `skyline` cameras look out from above Stanford in eight directions. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
 
 To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
 
@@ -212,6 +214,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | A shop | `node test/emersonMey.mjs` | Try entrances, furniture clearance and camera paths for the two Emerson restaurants |
 | Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
+| Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
 | Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
 | Camera and map | `npm run check -- camera arrivals` | Walk, ride, focus the lens and change destinations |
 | A crossing | `npm run check -- --route galvez-cross` | Cross El Camino in both directions through successive light cycles |

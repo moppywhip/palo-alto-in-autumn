@@ -99,7 +99,7 @@ struct Grove {
   if(stands.empty())return;
   const bool depth=pass>=0;
   const auto at=(const Plant*)poses.contents;
-  const float scale=quality>=3?1.f:quality==2?.79f:.62f;
+  const float scale=groveScale(quality);
   const float maxDistance=depth?pass?205.f:94.f:575.f*scale;
   size_t total=0;
   for(auto& cell:stands){
@@ -111,7 +111,7 @@ struct Grove {
     auto& kind=kinds[int(item.form.w)];
     const float distance=length(eye-vec3(s));
     const float size=std::max(item.root.w*kind.height,s.w*1.2f);
-    const float limit=std::min(maxDistance,scale*(61.f+55.f*size));
+    const float limit=std::min(maxDistance,groveLimit(scale,size));
     if(distance>limit)continue;
     // Reserve space for the complete transition even on the nearer
     // shadow map. Large palms used to switch meshes in a single frame

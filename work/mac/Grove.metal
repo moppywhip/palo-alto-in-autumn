@@ -152,4 +152,5 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  o.motion=i.drift;
  return o;
 }
+#include "TreeLine.metal"
 #undef PLANT_TEXTURES

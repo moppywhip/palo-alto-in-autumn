@@ -173,6 +173,20 @@ class Incremental(unittest.TestCase):
         with self.assertRaises(ValueError):
             view.arguments({'../../outside': (1, 2, 3, 4)}, args)
 
+    def test_observation_height_is_local_to_one_camera(self):
+        args = type('Options', (), dict(quality=3, light=1, size=(1600, 1000), pan=0, third=False,
+                                        benchmark=False, fov=64, time=93))
+        cameras = {'quad': view.STUDIES['skyline']['quad'], 'foot': (1, 2, 3, 4)}
+        flags = view.arguments(cameras, args)
+        self.assertEqual(flags.count('-y'), 1)
+        self.assertEqual(flags[flags.index('-y') + 1], cameras['quad'][4])
+        self.assertLess(flags.index('-y'), flags.index('quad'))
+        with self.assertRaises(ValueError):
+            view.arguments({'infinite': (1, 2, 3, 4, float('inf'))}, args)
+        args.third = True
+        with self.assertRaises(ValueError):
+            view.arguments(cameras, args)
+
     @unittest.skipUnless(sys.platform == 'darwin', 'Uses APFS copy-on-write')
     def test_native_checks_run_on_private_copies(self):
         app = self.base / 'Local app.app'

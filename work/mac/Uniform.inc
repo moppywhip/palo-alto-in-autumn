@@ -29,6 +29,14 @@ struct Instance {
  float4 wallA,wallB; // normals toward façades, clearance, parapet height
 };
 
+// The CPU draws individual branches to this radius. Metal resolves a
+// tree's distant image over the same last 22 percent of its range.
+inline float groveScale(int quality){return quality>=3?1.f:quality==2?.79f:.62f;}
+inline float groveLimit(float scale,float size){
+ float range=61.f+55.f*size;
+ return scale*(range<575.f?range:575.f);
+}
+
 // Street and courtyard broadleaves are raised on a clear stem. The old
 // symmetric trim pushed the entire crown down to eye level below 5 m.
 // A linear taper above the fork keeps the top at its surveyed height.

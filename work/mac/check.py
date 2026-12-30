@@ -12,6 +12,7 @@ SUITES = {
     'campus': ('surveyData', 'campusRoots', 'campusField'),
     'glass': ('reflectionRide',),
     'trees': ('canopyTravel',),
+    'skyline': ('skyline',),
     'camera': ('cameraLens', 'cameraWalks'),
     'arrivals': ('mapJump',),
     'travel': ('stanfordWalk',),

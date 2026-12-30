@@ -14,6 +14,7 @@
 #include "Retina.hh"
 #include "CanopyVisibility.hh"
 #include "GroveRays.hh"
+#include "TreeLine.hh"
 #include "Fountain.hh"
 #include "CampusParking.hh"
 struct Weather {
@@ -38,6 +39,7 @@ struct Renderer {
  Clouds clouds;
  Horizon horizon;
  Vista vista;
+ TreeLine treeLine;
  Stanford stanford;
  Grove grove;
  GroveRays groveRays;
@@ -70,7 +72,7 @@ struct Renderer {
  Texture bloom[glowLevels],veil[glowLevels-1];
  Buffer inst[3],joints[3],fixtures;
  int width=0,height=0,frames=0,mode=1,quality=2;
- bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true;
+ bool shadowsDirty=true,history=false,reflect=true,jitter=true,wind=true,elevated=false;
  float exposure=1.f;
  Frame previous={};
  float3 cascadeCenter[2],loadCenter={1e6f,0,0};
@@ -116,6 +118,7 @@ struct Renderer {
   stanford.load(dev,queue,library,city.base,art);
   grove.load(dev,library,city.base,city.campus);
   groveRays.load(dev,grove);
+  treeLine.load(queue,library,grove,writeNear);
   if(!stanford.tiles.empty()){
    fountain.make(d,library);
    city.campus.tiles=stanford.tiles;
@@ -180,6 +183,7 @@ struct Renderer {
   }
   history=false;
  }
+ float farPlane()const{return quality>2?2790.f:quality==2?1845.f:1300.f;}
  // Scene construction is off the main thread during ordinary walking. Wait
  // only after a cut to a distant map destination or a graphics-mode change.
  void prepare(bool force=false){
@@ -190,6 +194,7 @@ struct Renderer {
   if(moved||cut){
    city.load(City::radiusFor(quality),quality,cut);
    loadCenter=p;
+   elevated=p.y>16.f&&(p.x> -368.f||p.y>city.campus.grade(p.x,p.z)+12.f);
    if(cut)history=false;
   }
   blocks.clear();
@@ -203,7 +208,7 @@ struct Renderer {
     if(g&&g->count)blocks.push_back(g);
    }
   }
-  stanford.prepare(p,City::radiusFor(quality)+155.f);
+  stanford.prepare(p,City::radiusFor(quality)+155.f,farPlane(),elevated);
   meshCount=blocks.size()+stanford.nearby.size();
   // Keep the extra grass work local to the campus on Ultra. Both
   // settings retain the same leaf positions and footstep interactions.
@@ -245,7 +250,7 @@ struct Renderer {
  Frame uniforms(float time,shared_ptr<ReflectionSet> rt){
   auto& sky=timesOfDay[mode];const auto& p=city.lens();
   Frame f={};
-  float w=width,h=height,near=.053f,far=quality>2?2790.f:quality==2?1845.f:1300.f;
+  float w=width,h=height,near=.053f,far=farPlane();
   int j=frames%(resolveW>width?32:16)+1;
   float2 offset=jitter?float2{(halton(j,2)-.5f)/w,(halton(j,3)-.5f)/h}:float2{0,0};
   float tx=tanf(radians(p.fov)*.5f)*w/h,ty=tx*h/w;
@@ -518,6 +523,7 @@ struct Renderer {
   // The opaque products, mullions, street furniture and people have already
   // written depth. Keep the closest exposed glass interface for each ray.
   if(!cast){
+   if(elevated)treeLine.paint(e,triangles,draws);
    triangles+=vista.draw(e,f,frustum,draws);
    [e setRenderPipelineState:glazing];
    [e setDepthStencilState:readNear];
