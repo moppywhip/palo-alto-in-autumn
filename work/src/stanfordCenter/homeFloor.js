@@ -26,7 +26,7 @@ function screen(q,l,w,d,[h,c,label]){
  q.box(0,h*.5,0,w,h,d,c,M.STUCCO)
  q.box(0,h,.006,w+.023,.066,d+.071,white,M.MAPLE)
  if(l&&label==='Bedding'){
-  for(let i=-1;i<=1;i++)galleryFrame(q,w*i*.304,1.736,d*.5+.023,1.146,1.482,l,Math.abs(i+Math.round(q.x)))
+  for(let i=-1;i<=1;i++)galleryFrame(q,w*i*.304,1.736,d*.5+.023,1.146,1.482,l,7+i)
  }else if(l)for(let s of sides)sign(q.sub(0,0,s>0?0:pi),0,h-.261,d*.5+.005,Math.min(w-.218,1.986),.119,label,ebony,'Serif',528,6)
 }
 function occasional(q,l,w,d,[c,trim=straw]){
@@ -99,7 +99,7 @@ function showroom(plan,u,level){
  for(let [x,z,a,n,k]of [[-2.741,10.304,pi,4,0],[8.573,10.811,pi,2,2],[17.781,-9.631,P,3,1],[20.681,.571,P,3,0]]){
   install(plan,q.sub(x,z,a), (p,_,l)=>{
    if(!l)return
-   for(let i=0;i<n;i++)galleryFrame(p,(i+.5-n/2)*1.26,3.403,0,1.136,1.268,l,i+k,i%2?ebony:straw)
+   for(let i=0;i<n;i++)galleryFrame(p,(i+.5-n/2)*1.26,3.403,0,1.136,1.268,l,(i+3*k)%14,i%2?ebony:straw)
   },null,n*.71)
  }
  const dinner=(x,z,a,c,k,t)=>{

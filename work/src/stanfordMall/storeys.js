@@ -1,13 +1,13 @@
 import {bounds} from '../mesh.js'
 import {station,fraction,tread} from './flight.js'
-import {abs,hypot,smooth} from '../palette.js'
+import {abs,hypot,smooth,mix} from '../palette.js'
 
 // The paper map, route finder and ground crowd all use the street level.
 // Upstairs has its own solids, seat approaches and walls, but shares the
 // visible geometry, rooms and lamp positions with the rest of the city.
-export function galleries(plan,room,heights,flights){
- const [x,z,X,Z]=bounds(room.outline)
- plan.halls.push({x,z,X,Z,room,heights,flights})
+export function galleries(plan,room,heights,flights,upper=room){
+ const [x,z,X,Z]=bounds(upper===room?room.outline:[...room.outline,...upper.outline])
+ plan.halls.push({x,z,X,Z,room,upper,heights,flights})
  return heights.map((y,index)=>{
   if(!index)return plan
   const deck=Object.create(plan)
@@ -24,7 +24,7 @@ export function galleries(plan,room,heights,flights){
 }
 function at(plan,x,z){
  for(let t of plan.halls){
-  if(x>=t.x&&x<=t.X&&z>=t.z&&z<=t.Z&&t.room.contains(x,z))return t
+  if(x>=t.x&&x<=t.X&&z>=t.z&&z<=t.Z&&(t.room.contains(x,z)||t.upper.contains(x,z)))return t
  }
 }
 // Flanking handrails prevent entry through a side. As the walker moves
@@ -53,11 +53,21 @@ export function landing(plan,x,z,last){
 }
 // On the tangent to a curved flight a full trailing arm swings across
 // the outer handrail. Ease into a closer view on both approaches.
-export function curvedApproach(plan,x,z){
+export function curvedApproach(plan,x,z,reach){
  const hall=at(plan,x,z)
- if(!hall)return 0
- let weight=0
- for(let f of hall.flights)if(f.turn){
+ if(!hall)return reach
+ let arm=reach
+ for(let f of hall.flights)if(f.fold){
+  // On both sides of a dogleg the camera must stay in the current
+  // aisle as the player turns back through a half circle.
+  const v=(z-f.q.z)*f.q.u-(x-f.q.x)*f.q.v
+  const u=(x-f.q.x)*f.q.u+(z-f.q.z)*f.q.v
+  const {leg,depth,pitch}=f.fold
+  const d=hypot(Math.max(0,abs(v)-pitch-f.width*.5),Math.max(0,-u,u-leg-depth))
+  const landing=smooth(leg-2.077,leg-.135,u)
+  const limit=mix(1.817,1.223,landing)
+  arm=Math.min(arm,mix(limit,reach,smooth(.24,2.87,d)))
+ }else if(f.turn){
   const radial=hypot(x-f.q.x,z-f.q.z)-f.turn.radius
   if(abs(radial)>2.11)continue
   const u=abs(radial)
@@ -69,9 +79,9 @@ export function curvedApproach(plan,x,z){
    }
    approach=1-smooth(.88,3.769,Math.min(distance(0),distance(f.run)))
   }
-  weight=Math.max(weight,(1-smooth(.46,2.11,u))*approach)
+  arm=Math.min(arm,mix(reach,1.817,(1-smooth(.46,2.11,u))*approach))
  }
- return weight
+ return arm
 }
 export function slabHeight(plan,x,z,layer,eye){
  const hall=at(plan,x,z)

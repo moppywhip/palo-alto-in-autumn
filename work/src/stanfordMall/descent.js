@@ -29,7 +29,7 @@ function exitPath(paths,hall,k,flight,start){
   guard.solids=new Map([...floor.solids].map(([key,v])=>[key,v.slice()]))
   for(let f of hall.flights)if(k===f.from||k===f.to)closeFlight(guard,f)
   for(let a of paths.g.standing||[]){
-   if(abs(a.y-hall.heights[k])>.83||!hall.room.contains(a.x,a.z))continue
+   if(abs(a.y-hall.heights[k])>.83||!hall.upper.contains(a.x,a.z))continue
    guard.wall(a.x,a.z,a.x,a.z,.306)
   }
   const step=.2,[x,z]=top(flight)
@@ -41,7 +41,7 @@ function exitPath(paths,hall,k,flight,start){
  return plan.fromStore(start,0,grid,step)
 }
 export function descend(paths,center,position){
- const {x,z,deck}=position,hall=center.halls.find(a=>a.room.contains(x,z))
+ const {x,z,deck}=position,hall=center.halls.find(a=>(deck.layer?a.upper:a.room).contains(x,z))
  if(!hall)return null
  const line=[[x,z]]
  let k=deck.layer

@@ -73,3 +73,24 @@ export function sac(q,l,w,d,c){
 export function throwPillow(q,l,w,c,tilt=1.07){
  cushion(q,l,w,.209,w*.92,c,tilt,.134,l===2?tint(c,1.19):null)
 }
+
+// Curved upholstery. Map both the front seam and the back to arcs
+// about the same centre so adjacent modules meet across their depth.
+export function arcPillow(q,l,angle,h,r,d,c,material=M.FABRIC){
+ const n=l===2?32:l?18:10,m=l===2?12:l?8:5
+ const bias=t=>t+.0042*sin(12*t)
+ function shape(t,j){
+  const [u,v]=curve(t,7.8),[p,y]=curve((j-.5)*pi,3.799)
+  const a=bias(u)*angle*p*.5,b=r-v*p*d*.5
+  return [b*sin(a),h*(y*.5-(j>.5?.068*Math.exp(-6.62*p*p):0)),-b*cos(a)]
+ }
+ surface(q,n,m,c,material,shape)
+ if(l===2){
+  let a=shape(0,.68)
+  for(let i=1;i<=n;i++){
+   const b=shape(TAU*i/n,.68)
+   q.pipe(a,b,.005,tint(c,.864),material,.005,4,false)
+   a=b
+  }
+ }
+}

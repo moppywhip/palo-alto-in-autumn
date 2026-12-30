@@ -2,6 +2,7 @@
 // pieces in the table displays and the larger vessels on either side
 // of the fireplaces.
 import {M,pi,TAU,sin,cos,rng,tint,min} from '../palette.js'
+import {painting} from './paintings.js'
 import {pic} from '../atlas.js'
 import {rounded} from '../stanfordMall/retail.js'
 import {leafPot} from '../stanfordMall/salon.js'
@@ -258,7 +259,7 @@ function print(k){
 export function galleryFrame(q,x,y,z,w,h,l,k,c=coal){
  q.box(x,y,z,w,h,.049,c,M.MAPLE)
  q.box(x,y,z+.024,w-.052,h-.052,.018,cream,M.MATTE)
- if(l)q.front(x,y,z+.037,w*.776,h*.758,cream,M.POSTER,print(k%3))
+ if(l)q.front(x,y,z+.037,w*.776,h*.758,cream,M.POSTER,k<3?print(k):painting((k-3)%11))
 }
 export function drapery(q,l,h,c){
  for(let side of sides){

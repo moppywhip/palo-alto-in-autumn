@@ -35,9 +35,13 @@ function bin(rooms){
   if(shop===anthropologieRoom)floors.push(L1)
   if(shop===macysRoom)floors.push(shop.grid[6]+atrium.rise)
   const hall=site.halls.find(h=>h.room===shop)
-  if(hall)floors.push(...hall.heights.slice(1))
+  if(hall&&hall.upper!==shop){
+   // A cantilevered sales floor extends over the outdoor arcade.
+   // Fit its own footprint before finding lamps and clipping the spill.
+   out.push(...bin([hall.upper]))
+  }else if(hall)floors.push(...hall.heights.slice(1))
   for(let [j,y]of floors.entries()){
-   const top=(floors[j+1]??y+7.6)-.081
+   const top=(floors[j+1]??hall?.heights[j+1]??y+7.6)-.081
    out.push({plan:{...box,y},top,width:box.half,depth:box.depth,shop,lights:[],sources:[],fallback:[]})
   }
  }

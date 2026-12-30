@@ -9,7 +9,7 @@ import {jShops} from './jPlan.js'
 import {nShops} from './nPlan.js'
 import {rivian,brooks} from './orchardPlan.js'
 import {circleShops} from './circlePlan.js'
-import {pottery} from './sandPlan.js'
+import {pottery,arhaus} from './sandPlan.js'
 import {nmRoom} from './nmPlan.js'
 import {pi} from '../palette.js'
 
@@ -38,4 +38,4 @@ const A=appleFrame(null)
 export const appleRoom=room('Apple Stanford Shopping Center',footprint(A,applePerimeter),point(A,0,-1.517))
 appleRoom.arrival=[...point(A,.411,3.296),A.a-pi*.5-.113]
 appleRoom.address='379 Stanford Shopping Center'
-export const anchors=[macysRoom,appleRoom,nmRoom,...[...nShops,...rShops,...mShops,...firstM,...jShops,...gShops,rivian,brooks,...circleShops,pottery].map(u=>u.r)]
+export const anchors=[macysRoom,appleRoom,nmRoom,...[...nShops,...rShops,...mShops,...firstM,...jShops,...gShops,rivian,brooks,...circleShops,pottery,arhaus].map(u=>u.r)]

@@ -141,8 +141,7 @@ export class Follow{
   const fov=p.fov+(booth?13:elevated?4:0)
   const reachGoal=clamp(base*.57735/Math.tan(fov*pi/360),booth?1.576:table?1.743:rest?2.51:mix(3.317,2.56,narrow),5.036)
   const normal=mix(reachGoal,min(reachGoal,ride?2.873:2.334),patio)
-  const turnIn=indoors&&!rest?byTurn(p.x,p.z):0
-  const full=mix(normal,min(normal,1.817),turnIn)
+  const full=indoors&&!rest?byTurn(p.x,p.z,normal):normal
   const slide=table?-.187*p.side:mix(ride?.289:.364,.184,narrow)
   const pivot=table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)

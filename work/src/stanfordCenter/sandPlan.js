@@ -1,7 +1,7 @@
 // North side of Sand Hill Walk. Survey axes run through the shared
 // party walls. The front of 800 looks across the circular corner.
 import {pi} from '../palette.js'
-import {site,arc} from '../stanfordMall/axis.js'
+import {site,arc,room,footprint,point,local} from '../stanfordMall/axis.js'
 import {boutique} from './leases.js'
 
 const corner=arc(-129.273,-124.453,9.294,0,pi/2,3)
@@ -18,4 +18,28 @@ export const rotunda=site(null,barnBase[0]).sub(...atriumAt)
 export const sweep={
  q:rotunda,from:0,to:1,width:1.717,run:11.374,
  turn:{radius:3.303,start:-.696,rest:1.566},head:1.951,foot:2.023
+}
+
+// V820B, the inner lease line is almost six metres behind the last
+// colonnade. The upstairs design rooms span the covered arcade.
+const base=site(null,.162).sub(-120.057,-64.616)
+export const designLevels=[.162,6.258]
+const designRear=[
+ [24.608,0],[24.608,-7.242],[24.923,-7.242],[24.923,-12.463],[22.353,-12.463],
+ [22.353,-20.345],[24.853,-20.345],[24.853,-24.434],[20.343,-24.434],
+ [20.343,-31.045],[13.99,-31.045],[13.99,-30.489],[10.011,-30.489],
+ [10.011,-31.045],[7.361,-31.045],[7.361,-24.828],[3.775,-24.828],
+ [3.775,-23.338],[1.451,-23.338],[1.451,-24.828]
+]
+export const arDoor=14.497,arSide=7.798
+const lower=[[0,0],...designRear,[0,-24.828]]
+export const loggia=-5.97
+export const designOutline=[[loggia,0],[24.608,0],[24.608,-7.242],
+ [24.923,-7.242],[24.923,-12.463],[22.353,-12.463],[22.353,-24.828],[loggia,-24.828]]
+export const arhaus=boutique('Arhaus','820B',lower.map(t=>local(...point(base,...t))),arDoor,1.889,3.284,-1.483)
+export const designRoom=room(arhaus.name,footprint(base,designOutline),point(base,10.03,-15.678),designLevels[1])
+const pitch=1.148,leg=4.441
+export const returnStair={
+ q:base.sub(11.762,-14.682),width:1.722,run:2*leg+pi*pitch,from:0,to:1,
+ head:1.546,foot:1.984,fold:{pitch,leg,depth:1.951}
 }
