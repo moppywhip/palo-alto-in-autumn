@@ -130,7 +130,7 @@ inline void carPose(thread float3& p,thread float3& n,float2 uv,int m,device con
    p.xz=hub+turn(p.xz-hub,swivel);n.xz=turn(n.xz,swivel);
   }
  }else if(m!=62){
-  float2 lean=ob.flex.zw;
+  float2 lean=ob.flex.y==0.f?float2(0):ob.flex.zw;
   p.y+=dot(lean,p.xz);
   p.xz-=(p.y-.63f)*lean;
   n.y+=dot(lean,n.xz);n.xz-=n.y*lean;
@@ -149,6 +149,13 @@ inline float2 clearEaves(float2 offset,float y,float4 wall){
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f||s.spin.w==4.f){
+  // A stationary car follows the camber at the wheels as well as
+  // the body. Suspension roll on a moving body is applied in carPose.
+  if(s.spin.w==2.f&&s.flex.y==0.f){
+   float bank=s.flex.w;
+   p.yz=float2(p.y+p.z*bank,p.z-p.y*bank);
+   n.yz=float2(n.y+n.z*bank,n.z-n.y*bank);
+  }
   float pitch=s.last.x;
   p.xy=float2(p.x-p.y*pitch,p.y+p.x*pitch);
   n.xy=float2(n.x-n.y*pitch,n.y+n.x*pitch);

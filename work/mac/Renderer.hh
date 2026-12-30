@@ -14,6 +14,7 @@
 #include "CanopyVisibility.hh"
 #include "Grove.hh"
 #include "Fountain.hh"
+#include "CampusParking.hh"
 struct Weather {
  NSString* name;
  float3 angle,direct,sky,horizon,zenith,fog;
@@ -118,6 +119,7 @@ struct Renderer {
    city.campus.runs.reserve(1070000);
    city.campus.cells.reserve(204000);
    for(auto& tile:city.campus.tiles)city.campus.addFloor(tile->verts(),tile->index(),tile->count);
+   campusParking(city.base,city.campus,&city.parked);
   }
   if(city.arboretum.empty())city.treeModels();
   vista.makeCrowns(queue,library,city,art.maps,writeNear);

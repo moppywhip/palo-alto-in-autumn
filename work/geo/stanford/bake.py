@@ -20,6 +20,7 @@ from PIL import Image
 from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
+from oval import Oval
 import boundary
 
 # Preserve the measured climb across the Oval to the gallery of the Quad.
@@ -170,6 +171,7 @@ class District:
         self.files = []
         self.large = []
         self.hmax = []
+        self.oval = Oval()
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -214,6 +216,9 @@ class District:
                 # jets. Otherwise they also block walkers and cast shadows.
                 if material.get('name')=='ground_fe55743a':
                     continue
+                if ni==1516 and material.get('name')=='ground_23cfc1da':
+                    # Replace just the old paint along the inner curb.
+                    pick &= a['COLOR_0'][ix[:,0],0]<.69
                 ix = ix[pick]
                 mid = mid[pick]
             if not len(ix):
@@ -239,6 +244,15 @@ class District:
                 if not len(ix):
                     continue
                 mid=v['p'][ix].mean(axis=1)
+                self.oval.collect(ni,v,ix,material.get('name',''))
+                if ni in (1510,1514) and material.get('name')=='ground_e112303d':
+                    # The Oval road and its light concrete walks share
+                    # a material slot. Keep the asphalt out of the path
+                    # network wherever a sidewalk is available.
+                    dark=v['c'][:,0]<132
+                    asphalt=self.library.add(source,{'name':'oval_asphalt'},category)
+                    v['c'][dark,3]=asphalt%256
+                    v['n'][dark,3]=asphalt//256-64
             elif category=='buildings' and v['p'][:,0].max()>-1260.:
                 # A building placed on a slope moves rigidly with its foundation.
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
@@ -310,11 +324,12 @@ def main():
             ('w836474103-','w232805688-','r35820-','r18564360-')):
             continue
         scene.place(name,row)
-    for patch in [boundary.palo]:
+    for patch in [boundary.palo,scene.oval]:
         patch.draw()
         scene.overlay(patch,patch.write(),'ground','pavement')
     print('Geometry',dict(scene.triangles),round(time.time()-start,1),'s')
     scene.write(args.dest/'campus.bin')
+    (args.dest/'oval.json').write_text(json.dumps(scene.oval.bays,separators=(',',':')))
     for name in ('ATTRIBUTION.txt', 'LICENCE.txt', 'NOTICE.txt', 'sources/sources.tsv'):
         (args.dest/('Stanford-'+Path(name).name)).write_bytes((cache/name).read_bytes())
 

@@ -3,7 +3,7 @@
 ## Campus circulation
 
 The bike routes follow the shared paths along Palm Drive and the
-counterclockwise circuit around the Oval. At the Quad the students on
+two paths across the lawn of the Oval. At the Quad the students on
 bikes stay outside the colonnades. The walks through Memorial Court,
 the palm islands and the church forecourt are separate. The smaller
 roundabouts beside White Plaza have their own turning lines.
@@ -55,3 +55,9 @@ The building outline, arcade and grade come from the Stanford Open Campus Map. I
 The artwork, waterline and curved seats use the Stanford Open Campus Map geometry. The thirteen lower impact points come from the model's static arcs. Seven higher streams start at the sculpture. Jet heights, rates, wind, surface reflections, patina, sounds and the shallow wading depth are interpretations. The game keeps the water running.
 
 After a Mac build, `sh mac/compile test/whitePlaza.mm -o build/whitePlaza && build/whitePlaza` tests both directions on all four sets of steps, the pool floor, 28 seating positions, and the splash sounds against the packaged data. Use `-rate 60 -frames 132` with `test/render.mm` to record two seconds after temporal history settles.
+
+## Parking at the Oval
+
+The street ends in a one-way loop. [Santa Clara County's 2025 aerial survey](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) shows angled parking along both edges, several short gaps and a long break in the outside row for the Marguerite stop. The geometry uses these breaks and the angle of the stalls. Models, colors, exact spacing and occupancy are illustrative. The game ships without the aerial imagery.
+
+`geo/stanford/oval.py` projects the stripe polygons onto the road triangles and writes `oval.json` with one record per occupied space. `mac/CampusParking.hh` fits each car at its four wheel contacts. The same shapes block the camera and player and go into the routing and circulation checks.

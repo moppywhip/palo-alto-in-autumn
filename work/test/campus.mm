@@ -10,6 +10,7 @@ int main(int argc,char** argv){
   __attribute__((objc_precise_lifetime)) NSData* mesh=mapFile(dir,@"campus.bin");
   CampusWalk c;loadSurvey(mesh,c);
   loadPlants(mapFile(dir,@"grove.bin"),c);
+  campusParking(dir,c);
   printf("%zu trunks, ",c.trunks.size());
   printf("%zu runs, %zu cells. %.1f ms init\n",c.runs.size(),c.cells.size(),(seconds()-started)*1000.);
   char line[1000];

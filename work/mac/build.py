@@ -13,7 +13,7 @@ def campus(ready,rebake):
  # Source files are pinned and verified before reading the model. The
  # compiled app only carries the local geometry and notices it needs.
  source=Path('geo/stanford')
- outputs=[ready/n for n in ('campus.bin','grove.bin','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
+ outputs=[ready/n for n in ('campus.bin','grove.bin','oval.json','Stanford-NOTICE.txt','Stanford-ATTRIBUTION.txt','Stanford-LICENCE.txt','Stanford-sources.tsv')]
  inputs=[*source.glob('*.py'),*source.glob('*.cjs'),Path('src/campusBoundary.js'),Path('assets/stanford/Highsmith-25336.jpg')]
  def stale(products,files):
   return not all(q.is_file() for q in products) or min(q.stat().st_mtime_ns for q in products)<max(q.stat().st_mtime_ns for q in files)

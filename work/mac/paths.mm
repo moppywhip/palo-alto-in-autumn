@@ -14,6 +14,7 @@ static int cartography(NSString* root,NSString* build){
  __attribute__((objc_precise_lifetime)) NSData* file=mapFile(root,@"campus.bin");
  CampusWalk c;
  loadSurvey(file,c);loadPlants(mapFile(root,@"grove.bin"),c);
+ campusParking(root,c);
  const size_t count=W*H;
  vector<uint8_t> walk(count),ink(count);
  vector<int16_t> height(count,-32000);

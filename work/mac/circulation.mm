@@ -122,6 +122,7 @@ int bake(NSString* root,NSString* plan){
  __attribute__((objc_precise_lifetime)) NSData* file=mapFile(root,@"campus.bin");
  CampusWalk c;
  loadSurvey(file,c);loadPlants(mapFile(root,@"grove.bin"),c);
+ campusParking(root,c);
  NSArray* lines=[NSJSONSerialization JSONObjectWithData:[NSData dataWithContentsOfFile:plan] options:0 error:nil];
  if(!lines.count)fail(@"Empty campus circulation plan");
  bool bad=false;

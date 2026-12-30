@@ -25,6 +25,13 @@ static inline void bendCrown(float& x,float& z,float y,float4 wall){
  x-=bow*wall.x;z-=bow*wall.y;
 }
 static Vertex transformVertex(Vertex v,const Instance& obj){
+ if(obj.spin.w==2.f&&obj.flex.y==0.f){
+  float roll=obj.flex.w,pitch=obj.last.x;
+  float y=v.y+v.z*roll;
+  v.z-=v.y*roll;
+  v.y=y+v.x*pitch;
+  v.x-=y*pitch;
+ }
  float x=v.x,z=v.z;
  v.x=obj.center.x+(x*obj.spin.x+z*obj.spin.y)*obj.center.w;
  v.z=obj.center.z+(z*obj.spin.x-x*obj.spin.y)*obj.center.w;
