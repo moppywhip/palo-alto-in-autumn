@@ -238,7 +238,10 @@ export function frontWalk(f,o,l,nav){
 // same curb ramps as the rest of the block. Only the approach is new.
 export function yard(f,row,o,l,nav){
  const site=row[11], [depth,,,drive]=site[2]
- if(o.step)frontWalk(f,{...o,depth},l,nav)
+ if(o.step){
+  const landing=o.landing??0
+  frontWalk(f.sub(0,landing),{...o,depth:depth-landing},l,nav)
+ }
  frontGarden({site,f,door:true,id:row[0],customWalk:true,ds:row[6],depth,drive,
   driveMaterial:o.driveMaterial??M.CONCRETE,twinStrips:o.twinStrips??false},o,l,nav)
 }

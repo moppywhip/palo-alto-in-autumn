@@ -1,3 +1,19 @@
+import {M} from '../src/palette.js'
+
+// Navigation is two-dimensional. A bad slope or stray roof can
+// therefore block the view at eye height without blocking a path.
+export function roofClearance(b,f,minHeight=2.31){
+ for(let j=0;j<b.vi;j++){
+  const m=b.n[4*j+3]
+  if(m!==M.ROOF&&m!==M.TILE&&m!==M.SLATE)continue
+  const h=b.v[j*5+1]
+  if(h>=minHeight)continue
+  const x=b.v[j*5]-f.x,z=b.v[j*5+2]-f.z
+  return {x:f.u*x+f.v*z,z:f.u*z-f.v*x,h,m}
+ }
+ return null
+}
+
 // Cast level rays at the door. Check the actual triangles, since a
 // wall covering the opening can leave an otherwise valid garden walk.
 export function surface(b,f,x,y,far=.36){

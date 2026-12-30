@@ -6,7 +6,7 @@ import {house} from '../src/house.js'
 import {facing} from '../src/porchFrame.js'
 import {prepareHomes} from '../src/homeSurvey.js'
 import {connection} from '../src/aprons.js'
-import {surface} from './surface.js'
+import {surface,roofClearance} from './surface.js'
 
 // These values describe the intended facade, independently of the generated mesh.
 export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
@@ -26,15 +26,21 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
  b.growth=[]
  b.expandGarden=true
  for(const row of sites){
-  const id=row[0],f=facing(null,row)
+  const id=row[0],edge=facing(null,row)
   const [depth,,,drive]=row[11][2]
-  const [dx,B,D,toe,bay,projection]=plan[id]
+  const [dx,B,D,toe,bay,projection,turn]=plan[id]
+  const f=turn?edge.sub(turn[0],turn[1],turn[2]):edge
   if(drive){
    assert(connection(drive)>0,'missing curb cut at '+id)
    drives++
   }
   // Walk from the public pavement through each gate as far as the step.
-  for(let z=depth+1.36;z>toe+.421;z-=.067)
+  if(turn)for(let z=depth+1.36;z>turn[4];z-=.067)
+   for(let x of [turn[3]-.189,turn[3],turn[3]+.189]){
+    const [X,,Z]=edge.p(x,0,z)
+    open(X,Z)
+   }
+  for(let z=turn?2.381:depth+1.36;z>toe+.421;z-=.067)
    for(let x of [dx-.189,dx,dx+.189]){
     const [X,,Z]=f.p(x,0,z)
     open(X,Z)
@@ -44,6 +50,8 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
   for(let l=0;l<3;l++){
    b.vi=b.ii=b.growth.length=0
    house(b,row,l)
+   const blocked=roofClearance(b,f)
+   assert(!blocked,JSON.stringify({id,l,blocked}))
    assert(b.vi>500&&b.ii%3===0)
    assert(b.v.subarray(0,5*b.vi).every(Number.isFinite))
    assert(b.i.subarray(0,b.ii).every(j=>j<b.vi))

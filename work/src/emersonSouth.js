@@ -117,7 +117,7 @@ function group({f,rear},o,l,nav,r){
 
 // Lay a set of panels on the measured plane. Use its two slopes so
 // the glint follows the rows even on the oblique section at the corner.
-function solarArray(f,start,u,v,n,m,l){
+export function solarArray(f,start,u,v,n,m,l){
  const nx=v[1]*u[2]-v[2]*u[1],ny=v[2]*u[0]-v[0]*u[2],nz=v[0]*u[1]-v[1]*u[0]
  const normal=unit(f.u*nx-f.v*nz,ny,f.v*nx+f.u*nz)
  const point=(x,z,y=0)=>f.p(start[0]+x*u[0]+z*v[0],start[1]+u[1]*x+z*v[1]+y,start[2]+x*u[2]+z*v[2])

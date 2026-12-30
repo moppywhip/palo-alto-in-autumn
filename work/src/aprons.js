@@ -138,7 +138,7 @@ export function aprons(nav,publish){
  const requests=nav.drives.map(a=>{
   connections.delete(a.drive)
   const [x,,z]=a.f.p(a.drive[0],0,a.ds)
-  return {id:a.id,drive:a.drive,x,z,u:-a.f.u,v:-a.f.v}
+  return {id:a.id,drive:a.drive,width:a.drive[2],x,z,u:-a.f.u,v:-a.f.v}
  })
  function connect(a,k){
   const [x,z,u,v,w,dist]=k
@@ -146,6 +146,15 @@ export function aprons(nav,publish){
   // road at a slight angle. Leave the low outer pavement uncovered.
   const cos=a.u*u+a.v*v
   connections.set(a.drive,(dist+.256+(x-a.x)*-v+(z-a.z)*u)/cos)
+ }
+ // Some bays open directly onto broad, uninterrupted paving. Match
+ // the door where possible and ease the flare at trees or adjoining
+ // ramps. The sidewalk remains continuous across the opening.
+ for(let a of requests)if(a.width){
+  for(let shrink of [0,.308,.594,.839]){
+   const k=curb(a.id,a.x,a.z,a.u,a.v,max(1.4,a.width*.5-.119-shrink),.342)
+   if(k){connect(a,k);break}
+  }
  }
  // Many neighboring garages share one dropped curb. Try the common
  // opening before the two individual ones, retaining the center joint.

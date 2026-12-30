@@ -205,7 +205,7 @@ function driveway(a,l,r){
  // them beneath its whole length put the two surfaces 0.15 mm apart.
  const apron=!cut&&ds-depth>1.934
  if(apron)D=d+ds-1.8165
- let w=r.b(2.613,2.845),q=f.sub(x,D*.5-d)
+ let w=drive[2]??r.b(2.613,2.845),q=f.sub(x,D*.5-d)
  let split=a.twinStrips??(a.site[1]<=3&&r()<.318)
  // A left and right drive can share a cut and overlap at the far
  // end where the property lines converge. Keep one joint visible.
@@ -213,7 +213,10 @@ function driveway(a,l,r){
  if(!split)q.flat(0,base,0,w,D,c,type)
  for(let s of [-1,1]){
   if(split)q.flat(s*.842,base,0,.621,D,c,M.CONCRETE)
-  if(l===2&&type!==M.GRAVEL)q.flat(s*.805,.136,0,.371,D,tint(c,.955),type)
+  if(l===2&&type!==M.GRAVEL){
+   const lanes=w>4.1?[-w*.25,w*.25]:[0]
+   for(let x of lanes)q.flat(x+s*.805,.136,0,.371,D,tint(c,.955),type)
+  }
  }
  // A short apron from the walking strip out across the planted verge.
  if(apron){
@@ -221,6 +224,7 @@ function driveway(a,l,r){
   f.flat(x,.15,ds-.161,w+.537,.257,tint(c,.953),M.CONCRETE)
  }
  if(l!==2||type===M.GRAVEL)return
+ if(w>4.1)q.flat(0,.137,0,.018,D,tint(c,.717),M.CONCRETE)
  for(let i=-D*.5+2;i<D*.5;i+=2.414){
   if(split)for(let s of [-1,1])q.flat(.842*s,.138,i,.621,.014,tint(c,.63))
   else q.flat(0,.138,i,w,.014,tint(c,.763))
