@@ -12,8 +12,9 @@ import {chair} from './props.js'
 import {pastryWalk,pastryGuests} from './bakeryStreet.js'
 import {bookCart} from './villageBooks.js'
 import {patio75,patio77} from './villageCoastalWalk.js'
+import {tables49} from './villageValleyWalk.js'
 
-const iron=0x302d27,wheat=0xe1bd75,linen=0xf5edd9,red=0xb33822,wood=0x955834,teal=0x22483a
+const iron=0x302d27,wheat=0xe1bd75,linen=0xf5edd9,wood=0x955834,teal=0x22483a
 const tables=[],things=[],lookers=[]
 const at=(n,u,v,a=0)=>{
  const [x,z,theta]=runs[n]
@@ -26,9 +27,6 @@ function chairAt(q,j,i){
 const cafes=[
  // House number, window side, post side. Leave room in front of doors.
  ['douce',9,[68.92,71.13,75.14],[67.84,70.91,74.28]],
- ['howie',5,[25.48,27.57,32.99],[26.781,31.151]],
- ['cake',4,[12.84,18.847],[14.113]],
- ['taco',4,[],[2.113,6.15,10.13]],
  ['poke',0,[36.974],[36.623]],
  ['cookie',0,[],[72.636]],
  ['penny',13,[2.73,4.84],[2.109,6.179]],
@@ -47,7 +45,7 @@ const occupiedAt=(k,t,d,pad=.66)=>d<1.13&&entries.some(([run,x,r])=>k===run&&abs
 // Retain the original 53.9 random sequence for each terrace and arcade.
 // Their starting positions are independent so changing one shop leaves
 // the seating, plants and characters on the other streets alone.
-const terraces={douce:[0,0],howie:[63,15],cake:[86,20],taco:[98,23],poke:[109,26],cookie:[118,28],
+const terraces={douce:[0,0],poke:[109,26],cookie:[118,28],
  penny:[126,30],boba:[143,34],tapas:[150,36],horse:[194,46],roast:[245,58],oren:[259,62]}
 const arcadeStarts={0:267,3:342,4:382,5:391,6:408,8:447,9:456,12:513,13:537,14:555,15:567,16:567,17:575,18:575}
 function sequence(start){
@@ -70,7 +68,7 @@ for(let [style,k,A,B] of cafes){
   if(!available(q,.887))continue
   let i=index++,seats=[]
   for(let a of [0,1]){
-   let seat=chairAt(q,a,i),person=guest()<(['douce','howie'].includes(style)?.765:.492)
+   let seat=chairAt(q,a,i),person=guest()<(style==='douce'?.765:.492)
    seats.push({seat,model:person?guest.pick(diners):0})
   }
   tables.push({q,style,i,seats,k})
@@ -85,12 +83,12 @@ for(let u of bookCarts)accessory(6,u,.28,'books',0,.716)
 for(let [k,u,label,a] of [
  [9,67.426,'Pâtisserie',.579],
  [13,12.174,'Boba',.812],[6,36.412,'Books',-.393],
- [5,29.778,'Pizza',.693],[0,13.929,'Barber',.497],[0,38.336,'Poké',.634],
- [4,9.521,'Tacos',-.642],[14,43.357,'Tapas',.848],[17,12.623,'Sushi',-.736]
+ [0,13.929,'Barber',.497],[0,38.336,'Poké',.634],
+ [14,43.357,'Tapas',.848],[17,12.623,'Sushi',-.736]
 ])accessory(k,u,.529,'menu:'+label,a,.392)
 const arcadeGuests=new Map()
 for(let v of units){
- if(!v.text||v.d<2.94||['gotts','wild','bagel','bread','huhu','peet','eyes'].includes(v.scene))continue
+ if(!v.text||v.d<2.94||['gotts','wild','bagel','bread','huhu','peet','eyes','howie','cake','taco'].includes(v.scene))continue
  if(!arcadeGuests.has(v.run))arcadeGuests.set(v.run,sequence(arcadeStarts[v.run]??v.run))
  const guest=arcadeGuests.get(v.run)
  for(let j of [-1,1]){
@@ -154,8 +152,8 @@ function cup(q,x,z,c,l){
 }
 function terrace(b,t,l){
  const {q,style,i,seats}=t,f=new Frame(b,q.x,q.z,q.a,q.y)
- const french=style==='douce',americana=style==='howie'
- const c=french?linen:americana?0x945133:style==='wild'?0xaf915e:0x8d7b6c
+ const french=style==='douce'
+ const c=french?linen:style==='wild'?0xaf915e:0x8d7b6c
  f.pole(0,0,.006,.046,.285,iron,M.METAL,.18,9)
  f.pole(0,0,.052,.657,.041,iron,M.METAL,.044,8)
  if(french){
@@ -168,15 +166,14 @@ function terrace(b,t,l){
  for(let [j,{seat,model}]of seats.entries()){
   let point=new Frame(b,seat.x,seat.z,seat.a,seat.y)
   if(french)medallion(point,l)
-  else chair(point,l,americana?red:0xa1794d,iron)
+  else chair(point,l,0xa1794d,iron)
   if(!model||!l)continue
   let x=j?-.219:.219
   if(french)cup(f,x,.018,paperColor,l)
   else{
    f.pole(x,.014,.769,.016,.114,linen,M.STONE,.131,11)
    f.ball(x,.801,.013,.089,i%3?0xb7822a:0x76823d,M.MATTE,.036,.091,7)
-   f.pole(x*.466,-.207,.769,.162,.045,americana?red:linen,M.MATTE,.057,8)
-   if(americana)f.pole(x*.466,-.207,.93,.123,.008,linen,M.MATTE,.008,5)
+   f.pole(x*.466,-.207,.769,.162,.045,linen,M.MATTE,.057,8)
   }
  }
  if(l===2&&french){
@@ -219,10 +216,19 @@ function detail(b,{q,kind,u},l){
   }
  }
 }
+const front49=at(4,units.find(v=>v.scene==='taco').at,0)
+// The flower beds and café tables span two shopfronts. Give them
+// their own sight radius between the palms, out on the paving.
+const terrace49=at(4,10.579,2.577)
+function taqueriaTerrace(b,q,l){
+ tables49(new Frame(b,q.x,q.z,q.a,q.y),l)
+}
 const front75=at(6,units.find(v=>v.scene==='huhu').at,0)
 const front77=at(7,units.find(v=>v.scene==='peet'&&v.run===7).at,0)
 export function marketLife(world,insert){
  const g=world.nav
+ insert(terrace49.x,terrace49.z,taqueriaTerrace,front49,6.096)
+ tables49(front49,0,g)
  patio75(front75,0,g)
  patio77(front77,0,g)
  pastryWalk(g,insert)
@@ -239,6 +245,7 @@ export function marketLife(world,insert){
  }
 }
 export function marketPatrons(dine,visit){
+ tables49(front49,0,null,dine)
  patio75(front75,0,null,dine)
  patio77(front77,0,null,dine)
  pastryGuests(dine)

@@ -6,6 +6,7 @@ import {boichik,manresa} from './bakeryPlan.js'
 import {wildseed} from './wildPlan.js'
 import {gotts} from './villageRoadsidePlan.js'
 import {mamahuhu,peets,forEyes} from './villageCoastalPlan.js'
+import {lulus,karas,howie,counter50} from './villageValleyPlan.js'
 import {runs} from './villageRoofs.js'
 // end position, lettering, business, framing, paint, sign, type, spacing, entry
 export const units=[]
@@ -57,13 +58,13 @@ row(3,54.77,[
  [129.13,'LaBelle|HAIR SALON','hair',milk,coffee,white,'W',4,0]
 ],true)
 row(4,0,[
- [11.14,'LuLu’s|MEXICAN FOOD','taco',coffee,0xb63623,lemon,'W',0,.073],
- [20.16,'Kara’s Cupcakes','cake',white,0xf6c4cd,0x59342e,'W',0,-.073]
+ [lulus.hi,lulus.name+'|MEXICAN FOOD','taco',coffee,white,coal,'W',0,lulus.offset/(lulus.hi-lulus.lo)],
+ [karas.hi,karas.name,'cake',white,0x69392c,white,'W',0,karas.offset/(karas.hi-karas.lo)]
 ])
 row(5,0,[
- [4.864,'Kara’s Cupcakes','cake',white,0xf6c4cd,0x59342e,'W',0,null],
- [24.07,'Sur La Table','kitchen',coal,black,white,'W',0,0],
- [34.46,'Howie’s Artisan Pizza','howie',black,white,coffee,'B',-4,.15],
+ [counter50,karas.name,'cake',white,0x69392c,white,'W',0,null],
+ [howie.lo,'Sur La Table','kitchen',coal,black,white,'W',0,0],
+ [howie.hi,howie.name,'howie',black,white,coffee,'B',-4,howie.offset/(howie.hi-howie.lo)],
  [47.83,'PAPER SOURCE','gift',teal,0xd7e7df,teal,'B',5,0],
  [runs[5][3],'GOTT’S|ROADSIDE','gotts',iron,white,red,'H',3,null]
 ])

@@ -5,14 +5,11 @@ const chalk='#fff1d5',warm='#ffb345',white='#fcf7eb',dark='#262725'
 const boards={
  gotts:['#a32119',white,'#ffe4b1','ROADSIDE','Cheeseburger|California burger|Grilled chicken|Fish tacos','ON THE SIDE','French fries|Onion rings|Sweet potato fries|Salad','SHAKES','Chocolate|Vanilla|Strawberry|Black & white'],
  boba:['#fff6de',dark,'#277061','MILK TEA','Classic|Hong Kong|Jasmine|Thai','MATCHA','Strawberry|Matcha latte|Horchata|Iced matcha','EXTRAS','Boba|Almond jelly|Grass jelly|Aloe'],
- howie:['#4d2b22',chalk,warm,'PIZZA','Margherita|Pepperoni|Wild mushroom|Sausage','SMALL PLATES','Green salad|Caesar salad|Meatballs|Garlic bread','DRINKS','Lemonade|Iced tea|Root beer|Sparkling water'],
  douce:['#294438',chalk,'#f4bf74','VIENNOISERIES','Croissant|Pain au chocolat|Brioche|Pain aux raisins','PÂTISSERIES','Éclair|Tarte au citron|Mille-feuille|Macaron','CAFÉ','Café au lait|Espresso|Chocolat chaud|Cappuccino'],
  bagel:['#1f4552',white,'#eed592','BAGELS','Plain|Everything|Sesame|Poppy seed','SPREADS','Plain|Scallion|Herb|Lox','SANDWICHES','Egg & cheese|Smoked salmon|Whitefish|Tuna salad'],
- taco:['#97281b',chalk,warm,'TACOS','Carnitas|Asada|Pollo|Vegetariano','BURRITOS','Bean & cheese|California|Pollo asado|Guacamole','SIDES','Chips & salsa|Rice|Beans|Quesadilla'],
 
  bread:['#363734',white,'#d6b488','BREAD','Levain|Baguette|Country loaf|Whole wheat','PASTRY','Croissant|Kouign amann|Morning bun|Pain au chocolat','COFFEE','Drip|Espresso|Iced coffee|Latte'],
  penny:['#eee1c4',dark,'#a23427','SCOOPS','Single|Double|Triple|Flight','FAVORITES','Vanilla|Chocolate|Strawberry|Coffee','TOPPINGS','Hot fudge|Marshmallow|Caramel|Nuts'],
- cake:['#f7cfce','#4f2c21','#a31f41','CUPCAKES','Vanilla|Chocolate|Red velvet|Lemon','SEASONAL','Pumpkin|Carrot|Coconut|Salted caramel','SIZES','Mini|Regular|Box of four|Dozen'],
  poke:['#133f53',white,'#f2be79','POKÉ','Ahi tuna|Salmon|Shrimp|Tofu','BASE','White rice|Brown rice|Greens|Mixed','TOPPINGS','Avocado|Masago|Edamame|Wakame'],
  tapas:['#471f22',white,warm,'TAPAS','Patatas bravas|Croquetas|Gambas|Jamón','PAELLAS','Marisco|Arroz negro|Verduras|Mixta','POSTRES','Churros|Flan|Chocolate|Helado'],
  sushi:['#363530',chalk,'#f98a60','SASHIMI','Tuna|Yellowtail|Salmon|Albacore','ROLLS','California|Avocado|Dragon|Rainbow','BENTO','Salmon|Chicken|Tofu|Teriyaki'],

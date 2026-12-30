@@ -35,6 +35,7 @@ work/test/film/*
 !work/test/streetSearch.js
 !work/test/sharedFaces.js
 !work/test/shopVisit.js
+!work/test/villageFronts.js
 node_modules/
 __pycache__/
 *.log

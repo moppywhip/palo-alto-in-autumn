@@ -7,7 +7,8 @@ import {picnic,picnicGuests} from './villageRoadsidePatio.js'
 import {fieldstone} from './villageLots.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush,tuft,greens,pots} from './garden.js'
-import {chair} from './props.js'
+import {terrace60} from './villageHowie.js'
+import {howieMark} from './villageValleyArt.js'
 import {flowers} from './lotus.js'
 const bronze=0x594335,iron=0x282b27,oak=0x75513c,wood=0xbc8151,post=0x755335,
       red=0xb3231a,honey=0xffb018,black=0x2f2923,metal=0x797569,melon=0xe76c17,
@@ -125,71 +126,65 @@ const yellow=[[38.93,5.767,3.127],[42.208,5.592,3.142]]
 const pergola=[[24.269,5.936],[26.67,6.242],[29.169,6.231],[31.692,6.301],[34.156,5.999]]
 const pizza=(b)=>village(b,arcadeGrade).sub(valleySide.x,valleySide.z,valleySide.a)
 const dinners=[]
-function service(q,style){
+function service(q,style,id){
  let r=rng(519+q.x*93.744),seats=[]
  for(let s of [-1,1])for(let j of [-1,1]){
   let x=j*(style===0?.317:.429)
   let seat=q.sub(x,s*(style===0?.608:.668),s===1?pi:0)
   seats.push({seat,model:r()<.621?r.pick([20,22,23,24,25,26,27,28,29,31,32,33,35]):0})
  }
- dinners.push({q,style,seats})
+ dinners.push({q,style,seats,id})
 }
 for(let [x,z]of yellow)service(pizza(null).sub(x,z),2)
-for(let [x,z]of pergola)service(pizza(null).sub(x,z),0)
+for(let [i,[x,z]]of pergola.entries())service(pizza(null).sub(x,z),0,i)
 
 
-function table(b,{q,seats,style},l){
+function table(b,{q,seats,style,id},l){
  const f=new Frame(b,q.x,q.z,q.a,q.y)
- if(style){
-  const C=melon
-  for(let side of [-1,1])for(let j of [-1,1]){
-   const x=side*.689
-   f.beam([x,.061,.426*j],[x,.727,.287*j],.073,.061,C,M.METAL)
-   f.beam([x,.061,.421*j],[x,.061,.712*j],.073,.058,C,M.METAL)
-   f.beam([x,.064,.704*j],[x,.437,.751*j],.073,.061,C,M.METAL)
-  }
-  for(let s of [-1,1]){
-   f.box(.0,.394,.68*s,1.831,.053,.278,C,M.METAL,31)
-   for(let i=-1;i<=1;i++)f.box(0,.436,.688*s+.088*i,1.835,.038,.081,tint(wood,.974+i*.06),M.PLANK)
-  }
-  for(let j=-3;j<=3;j++)f.box(0,.745,.106*j,1.837,.048,.101,tint(wood,1+.025*cos(j*4)),M.PLANK)
- }else{
-  f.pole(0,0,.005,.052,.327,iron,M.METAL,.261,10)
-  f.pole(0,0,.045,.648,.064,iron,M.METAL,.061,8)
-  f.box(0,.719,0,1.289,.061,.784,0xa6845e,M.PLANK)
-  for(let s of [-1,1])for(let j of [-1,1])chair(f.sub(j*.317,s*.608,s===1?pi:0),l,0xb42421,iron)
+ if(!style)return terrace60(f,l,seats,id)
+ const C=melon
+ for(let side of [-1,1])for(let j of [-1,1]){
+  const x=side*.689
+  f.beam([x,.061,.426*j],[x,.727,.287*j],.073,.061,C,M.METAL)
+  f.beam([x,.061,.421*j],[x,.061,.712*j],.073,.058,C,M.METAL)
+  f.beam([x,.064,.704*j],[x,.437,.751*j],.073,.061,C,M.METAL)
  }
+ for(let s of [-1,1]){
+  f.box(.0,.394,.68*s,1.831,.053,.278,C,M.METAL,31)
+  for(let i=-1;i<=1;i++)f.box(0,.436,.688*s+.088*i,1.835,.038,.081,tint(wood,.974+i*.06),M.PLANK)
+ }
+ for(let j=-3;j<=3;j++)f.box(0,.745,.106*j,1.837,.048,.101,tint(wood,1+.025*cos(j*4)),M.PLANK)
  if(!l)return
- const crust=0xbd6e35
- if(!style){
-  f.pole(0,0,.758,.018,.251,metal,M.METAL,.269,19)
-  f.pole(0,0,.777,.029,.241,crust,M.MATTE,.247,19)
-  f.pole(0,0,.807,.014,.216,0xf2bc67,M.MATTE,.207,19)
-  if(l===2)for(let k=0;k<14;k++){
-   let r=.073+.112*(k%2)
-   f.pole(r*cos(k*4.835),r*sin(k*4.835),.822,.009,.027,0xac381b,M.MATTE,.026,7)
-  }
- }
  for(let [k,{model}]of seats.entries()){
   if(!model)continue
-  let x=(k%2?1:-1)*(style?.528:.461),z=(k>1?1:-1)*.213
+  const x=(k%2?1:-1)*.528,z=(k>1?1:-1)*.213
   f.pole(x,z,.769,.014,.143,pearl,M.STONE,.161,11)
-  if(style){
-   f.pole(x,z,.781,.023,.072,crust,M.MATTE,.071,10)
-   f.pole(x,z,.803,.032,.085,0x48642f,M.MATTE,.061,8)
-   f.ball(x,.838,z,.071,0xce8c35,M.MATTE,.044,.071,8)
-  }
-  const X=x*(style?.574:1.11),Z=z*.458
-  f.pole(X,Z,.768,.182,.043,style?red:0x9eaaaf,M.VINYL,.057,9)
-  if(style){
-   f.pole(X,Z,.951,.015,.059,pearl,M.MATTE,.059,9)
-   f.pipe([X,.963,Z],[X+.016,1.054,Z+.009],.005,red,M.MATTE,.005,4)
-  }
+  f.pole(x,z,.781,.023,.072,0xbd6e35,M.MATTE,.071,10)
+  f.pole(x,z,.803,.032,.085,0x48642f,M.MATTE,.061,8)
+  f.ball(x,.838,z,.071,0xce8c35,M.MATTE,.044,.071,8)
+  const X=x*.574,Z=z*.458
+  f.pole(X,Z,.768,.182,.043,red,M.VINYL,.057,9)
+  f.pole(X,Z,.951,.015,.059,pearl,M.MATTE,.059,9)
+  f.pipe([X,.963,Z],[X+.016,1.054,Z+.009],.005,red,M.MATTE,.005,4)
  }
+}
+// Keep a broad opening opposite the doors between the sections of
+// stone. The planted edges and in-ground palms still face the drive.
+const patioWall=[[25.834,4.314],[33.874,2.326]]
+function heater(q,l){
+ q.box(0,2.427,0,1.274,.068,.213,metal,M.METAL)
+ q.box(0,2.388,0,1.232,.046,.196,iron,M.METAL)
+ for(let k of [-1,1]){
+  q.box(k*.373,2.604,0,.041,.333,.035,iron,M.METAL)
+  q.box(k*.373,2.765,0,.687,.039,.047,metal,M.METAL)
+  q.box(0,2.361,k*.043,1.176,.016,.042,0xd7a56a,M.CHROME)
+ }
+ if(l===2)for(let i=-14;i<=14;i++)q.box(i*.041,2.343,0,.007,.008,.195,metal,M.METAL)
 }
 function shelter(q,l){
  // Paired redwood beams, steel lag bolts and tied bundles of string lights.
  const mid=29.17,width=12.984,d=4.241
+ for(const [x,w] of patioWall)fieldstone(q,x,4.047,w,.329,.511,l,-.017)
  for(let z of [4.047,8.009]){
   q.box(mid,2.692,z,width,.246,.214,post,M.PLANK)
   q.box(mid,2.526,z,width+.12,.118,.228,oak,M.PLANK)
@@ -202,6 +197,7 @@ function shelter(q,l){
  for(let j=-8;j<=8;j++){
   const x=mid+j*.763
   q.box(x,2.858,6.052,.158,.139,d+.518,tint(oak,.938+.123*cos(j)),M.PLANK)
+  if(l&&j<8)q.flat(x+.382,2.922,6.052,.766,d+.518,0x540000,78,[0,0,1,1])
   if(l)for(let u of [0,.082])q.disk(x,2.61+u,8.128,.023,.023,metal,M.CHROME,7)
  }
  for(let x of [23.521,29.231,34.862]){
@@ -209,12 +205,13 @@ function shelter(q,l){
   q.pole(x,6.142,2.021,.187,.197,iron,M.METAL,.061,10)
   q.pole(x,6.142,2.012,.026,.147,0xffebab,M.GLOW,.141,10)
  }
- q.box(mid,2.643,8.367,3.428,.432,.089,0x66241f,M.METAL)
- q.front(mid,2.641,8.417,3.341,.386,0xd3c9c6,M.GLOW)
- sign(q,mid,2.646,8.429,3.334,.32,'Howie’s Artisan Pizza',0x241924,'Fraunces',700,-1,false,true)
- q.box(mid+2.04,2.678,8.204,.457,.342,.119,0x6b452d,M.PLANK)
- sign(q,mid+2.04,2.686,8.27,.372,.282,'60',pearl,'Narrow',653)
- for(let i of [-1,1])q.beam([mid+i*1.44,2.823,7.814],[mid+i*1.554,2.694,8.369],.04,.037,black,M.METAL)
+ q.box(mid,2.652,8.367,3.982,.526,.093,0x8c2e2a,M.METAL)
+ q.front(mid,2.652,8.421,3.955,.51,0xffffff,M.LIT,howieMark())
+ for(let i of [-1,1]){
+  q.beam([mid+i*1.715,2.823,7.814],[mid+i*1.787,2.694,8.369],.04,.037,black,M.METAL)
+  if(l)for(let y of [2.458,2.827])q.disk(mid+i*1.902,y,8.43,.013,.013,metal,M.CHROME,8)
+ }
+ for(let i of [-5,-2,2,5])heater(q.sub(mid+i*.763,5.27),l)
  const r=rng(521)
  for(let x of [24.348,27.607,32.179,34.427]){
   pots(q,x,7.416,r,l,1.071,0xfff5e6,.017)
@@ -248,10 +245,11 @@ export function roadside(world,insert){
  nav.rect(q,0,0,2.511,1.17,.064)
  for(let [x,z,a,w,d]of beds)nav.rect(f.sub(x,z,a),0,0,w,d,.04)
  for(let z of [4.047,8.009])for(let x of [23.677,27.991,32.711,35.037])nav.post(p,x,z,.181)
+ for(const [x,w] of patioWall)nav.rect(p,x,4.047,w+.128,.457,.04)
  for(let x of [24.348,27.607,32.179,34.427])nav.post(p,x,7.416,.357)
  for(let t of dinners){
   insert(t.q.x,t.q.z,table,t,1.76)
-  nav.rect(t.q,0,0,t.style?1.827:1.238,t.style?1.642:1.541,.056)
+  nav.rect(t.q,0,0,t.style?1.827:1.293,t.style?1.642:1.654,.056)
  }
 }
 export function roadsideGuests(dine){

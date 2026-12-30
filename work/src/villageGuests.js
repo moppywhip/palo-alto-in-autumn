@@ -2,11 +2,23 @@
 // facing, pose, outfit, height scale, optional color and a flag for
 // places already blocked off for a desk or machine, and height of the pad.
 import {sitters,stoolSupport,middle,face} from './villageRoadsidePlan.js'
+import {party60} from './villageValleyPlan.js'
 import {lesson,mixingPlace,pastryPlace} from './cooking.js'
 import {suiteByName,suiteFront} from './villageSuitePlan.js'
-import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining} from './pose.js'
-const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining]
+import {browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining,supper} from './pose.js'
+const actions=[browsing,looking,talk,seated,phone,salute,lunge,whisk,rolling,dining,supper]
 export const townspeople={
+ 'LuLu’s':[
+  [-1.384,-3.444,1.597,2,44,.966,0x35352a,true],
+  [2.91,-2.963,1.461,0,45,1.012,0x7b2832,true],
+  [.401,-1.615,-1.937,4,23,.971,0x204655]
+ ],
+ 'Kara’s Cupcakes':[
+  [.213,-2.461,.021,2,45,.968,0x643e39,true],
+  [.162,-4.736,-2.649,0,44,.992,0x724a45,true],
+  [4.017,-2.802,.039,3,27,.981,0x935633,true,.285]
+ ],
+ 'Howie’s Artisan Pizza':party60,
  'ASIAN BOX':[
   [-1.133,-6.861,1.641,2,44,1.016,0x22292b,true],
   [1.214,-6.884,1.598,0,45,.976,0x242626,true],
@@ -164,10 +176,12 @@ export const townspeople={
 export function villageReaders(c){
  for(const [name,list]of Object.entries(townspeople)){
   const f=suiteFront(null,suiteByName.get(name))
-  for(const [x,z,theta,act,key,scale,color,staff,lift=0]of list){
+  for(const [x,z,theta,act,key,scale,color,staff,lift=0,course]of list){
    const p=f.sub(x,z,theta)
    const v={...c.design(actions[act],key),x:p.x,z:p.z,y:f.y,a:p.a,s:scale}
-   if(lift&&list===sitters){
+   if(course){
+    v.support={raise:0,foot:0,course}
+   }else if(lift&&list===sitters){
     v.support=stoolSupport(x+middle,z+face,scale)
    }else if(lift){
     const rail=actions[act]===seated

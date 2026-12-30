@@ -38,6 +38,7 @@ import {pavilionLights} from '../src/unionOutside.js'
 import {bakeryZones} from '../src/bakeryPlan.js'
 import {wildLights,gardenLights} from '../src/wildPlan.js'
 import {grillLights} from '../src/villageRoadsidePlan.js'
+import {valleyLights} from '../src/villageValleyPlan.js'
 import {coastalLights} from '../src/villageCoastalPlan.js'
 import {roohPlan} from '../src/university473Plan.js'
 import {taste} from '../src/university423Plan.js'
@@ -61,7 +62,7 @@ for(let j=0;j<5;j++)for(let s of [-1,1])put(s*1.002,4.551,3.292+j*1.462,4.341,.3
 export const venues=[
  {plan:evvia,lights:evviaLights,top:3.612,width:evvia.half,depth:evvia.depth},
  {plan:steam,lights:steamLights,top:4.81,width:steam.half,depth:18.006},
- ...[...patioZones,...mealZones,optician,...venetiaZones,taste,roohPlan,showroom,...sweetZones,...twoRestaurants,valley,...westPair,...finalShops,barber,juice,salon,lobby,room200,eyeRoom,graduate,terrace,willows,...towerZones,grillLights,...coastalLights,lights271,pavilionLights,wildLights,gardenLights,...bakeryZones,...shops548,...officeLamps,tavPlan,...forestRooms,...meyRooms,courtBread,...hallZones,...hamiltonWing,...ramonaWing,...osteriaZones,...tastingAreas,...ramona530,center,redwood,pro,glasses,garage,studio,Z].map(plan=>({plan,lights:plan.lights,top:plan.ceiling,width:plan.half,depth:plan.depth}))
+ ...[...patioZones,...mealZones,optician,...venetiaZones,taste,roohPlan,showroom,...sweetZones,...twoRestaurants,valley,...westPair,...finalShops,barber,juice,salon,lobby,room200,eyeRoom,graduate,terrace,willows,...towerZones,grillLights,...coastalLights,...valleyLights,lights271,pavilionLights,wildLights,gardenLights,...bakeryZones,...shops548,...officeLamps,tavPlan,...forestRooms,...meyRooms,courtBread,...hallZones,...hamiltonWing,...ramonaWing,...osteriaZones,...tastingAreas,...ramona530,center,redwood,pro,glasses,garage,studio,Z].map(plan=>({plan,lights:plan.lights,top:plan.ceiling,width:plan.half,depth:plan.depth}))
 ]
 // Local x increases along the storefront, d toward the rear. Keep the
 // bottom plane at floor level and soften the drop at the outer walls.

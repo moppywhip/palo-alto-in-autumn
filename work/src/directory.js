@@ -130,7 +130,8 @@ export const walkIns=[
   // Avoid the arcade posts behind the third-person camera.
   const [side,reach]=({
    BOICHIK:[0,1.647],WILDSEED:[.408,3.032],'GOTT’S':[0,2.726],'PAPER SOURCE':[0,2.021],KOHLER:[.192,2.249],'POKÉ HOUSE':[.128,2.135],FRAMEBRIDGE:[0,2.829],GreenRow:[-.064,2.249],
-   'Antoine’s':[0,1.679],'BRIGGS & RILEY':[0,1.679],'The Stanford Shop':[0,1.637],jamba:[0,1.852],'ASIAN BOX':[0,1.173],MAMAHUHU:[0,1.658]
+   'Antoine’s':[0,1.679],'BRIGGS & RILEY':[0,1.679],'The Stanford Shop':[0,1.637],jamba:[0,1.852],'ASIAN BOX':[0,1.173],MAMAHUHU:[0,1.658],
+   'LuLu’s':[0,1.549],'Kara’s Cupcakes':[0,1.566],'Howie’s Artisan Pizza':[0,1.601],'Sur La Table':[0,1.682]
   })[s.name]||[0,2.249]
   const f=suiteFront(null,s).sub(s.offset+side,reach)
   const unit=units.find(u=>u.text===s.name)?.unit

@@ -5,6 +5,7 @@ import {Frame,edge} from './mesh.js'
 import {swing} from './doors.js'
 import {stanfordShop,jamba,asianBox} from './villageCorners.js'
 import {cornerSuites} from './villageCoastalPlan.js'
+import {valleySuites,counter50,howie} from './villageValleyPlan.js'
 import {boichik,manresa} from './bakeryPlan.js'
 import {wildseed} from './wildPlan.js'
 import {gotts,screenLine,bend,join,flank,face,middle,leftLimit} from './villageRoadsidePlan.js'
@@ -231,7 +232,7 @@ export const kohler={
 // Suite 57 runs along the diagonal Valley Way arcade. The gap between
 // the two classroom windows lines up with the aisle between worktables.
 export const sur={
- name:'Sur La Table',building:2,lo:4.864,hi:24.07,depth:20.938,offset:0,
+ name:'Sur La Table',building:2,lo:counter50,hi:howie.lo,depth:20.938,offset:0,
  opening:1.847,recess:.771,tile:true,terrazzo:true,pieces:[
   ['pots',-7.341,-1.041,3.127,1.243],['spoons',-3.127,-1.107,2.577,1.279],
   ['oven',3.028,-1.152,2.819,1.43],['dinner',6.978,-1.051,3.818,1.253],
@@ -276,7 +277,7 @@ export const paperSource={
   ['consult',-2.919,-19.965,1.124,.59],['consult',1.707,-19.945,1.184,.587]
  ]
 }
-export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts,wildseed,boichik,manresa,stanfordShop,jamba,asianBox,...cornerSuites]
+export const suites=[poke,greenRow,cookie,frameShop,cardVault,rowan,briggs,parcel,booksInc,yoga,lagree,chase,kohler,sur,paperSource,gotts,wildseed,boichik,manresa,stanfordShop,jamba,asianBox,...cornerSuites,...valleySuites]
 export const suiteByName=new Map(suites.map(s=>[s.name,s]))
 // Horizontal shop rows use local eastings, including those running back
 // toward El Camino. The other rows use distance from the corner. Traverse

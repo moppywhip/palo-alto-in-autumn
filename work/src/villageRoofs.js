@@ -2,6 +2,7 @@
 // of the set-back roof behind. Cross sections fitted to 3DEP roof returns.
 import {onWall} from './villageSuitePlan.js'
 import {peets} from './villageCoastalPlan.js'
+import {counter50,valleyTurn} from './villageValleyPlan.js'
 import {gotts,endPaper,screenLine} from './villageRoadsidePlan.js'
 import {roadsideCover,arcadePosts} from './villageRoadsideRoof.js'
 import {openTimbers,bakeryPost} from './bakeryStreet.js'
@@ -22,7 +23,7 @@ export const runs=[
  [101.39,-3.74,-pi/2,11.96,2.48,3.004,4.21,.42,2,3],
  [-7.87,-25.32,1.142,23.59,2.116,3.01,4.17,.37,2,6],
  [129.13,18.58,pi,74.36,3.437,3.02,8.92,1.133,0,18],
- [54.77,18.58,2.695,20.16,3.139,3.02,5.93,.797,2,5],
+ [valleyTurn.x,valleyTurn.z,valleyTurn.a,valleyTurn.w,3.139,3.02,5.93,.797,2,5],
  [valleySide.x,valleySide.z,valleySide.a,valleySide.w,3.326,3.014,7.62,1.402,0,15],
  [62.65,83.83,0,66.48,3.419,2.958,9.616,1.047,0,16],
  [129.13,83.83,-pi/2,30.66,3.39,3,7.11,.94,1,8],
@@ -64,11 +65,11 @@ export function underEaves(x,z){
  return 1-smooth(0,3.55,gap)
 }
 const extra=[0,0,.019,.019,.019,.049,.032,.007,.007,0,.016,.016,.026,0,.026,0,.011,.015,.031]
-const clearPosts=[[0,16],[0,23],[0,24],[1,1],[5,9],[8,5],[10,1],[11,1],[13,4],[13,11],[13,15],[14,0],[14,1],[17,1]]
+const clearPosts=[[0,16],[0,23],[0,24],[1,1],[4,4],[4,5],[5,0],[5,9],[8,5],[10,1],[11,1],[13,4],[13,11],[13,15],[14,0],[14,1],[17,1]]
 // One continuous clay apron turns across both sides of Gott's.
 const plainLimits=(k,L)=>k===5?[ends[k][0],endPaper-L]:k===6?[62.65-gotts.hi,ends[k][1]]:ends[k]
 const gap=(id,i)=>id===5&&i>11||id===6&&i<7||clearPosts.some(([k,j])=>k===id&&i===j)
-const joint=(l,i,n)=>l*i/n
+const joint=(l,i,n,k)=>k===4&&i===2?7.831:k===4&&i===3?14.971:k===5&&i===1?4.332:l*i/n
 export function villageStructure(world,insert){
  const q=village(null),g=world.nav
  serviceYards(world,insert)
@@ -89,7 +90,7 @@ export function villageStructure(world,insert){
   if(k===2)return
   insert(p.x,p.z,covered,k,L/2+9)
   for(let i=0;i<=N;i++)if(!gap(k,i)){
-   const T=joint(L,i,N)
+   const T=joint(L,i,N,k)
    if(kind===0&&i%3!==1)g.rect(f,T,d,.321,.384,.083)
    else g.post(f,T,d,.159)
   }
@@ -142,13 +143,19 @@ function clayCap(q,L,R,z,y,s,h,l,weather=0){
 // Open latticework under the live oaks. Positions along the two longer
 // runs use the outermost rafters visible on the county orthophoto.
 const openBays={
+ 4:[[7.831,14.971]],
+ 5:[[4.332,15.203],[27.037,40.426]],
  6:[[92.38-62.65,96.86-62.65],[117.52-62.65,121.783-62.65]],
  7:[[83.83-75.21,83.83-67.33]],
  14:[[196.763-171.56,202.914-171.56]]
 }
 function covered(b,k,l,range=null){
- const [x,z,a,L,d,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=range||plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
- const r=rng(x*211+z),y=t+extra[k],s=d+.315,h=y-.293
+ const [x,z,a,L,depth,t,S,H,kind,N]=runs[k],q=village(b).sub(x,z,a),[left,right]=range||plainLimits(k,L),w=L+left+right,u=(L+right-left)*.5
+ // The short corner eaves end over the two cake-shop signs. The tile
+ // plane still meets the main roof. Posts remain on the longer spans.
+ const cut=range&&(k===4&&left<0||k===5&&left>0)
+ const d=cut?.927:depth
+ const r=rng(x*211+z),y=t+extra[k]+(cut?.112:0),s=d+.315,h=t+extra[k]-.293
  if(openBays[k]&&!range){
   let from=left
   for(const [A,B] of openBays[k]){
@@ -165,7 +172,7 @@ function covered(b,k,l,range=null){
  const beam=kind===1?0x50372a:0x493d33
  const weather=k===3||k===6||k===0&&L>56
  clayCap(q,-left,L+right,s,y,S,H,l,weather)
- const shops=k===6||k===7
+ const shops=k===4||k===5||k===6||k===7
  for(let x of [-left,L+right])if(k!==13&&k!==14||k===13&&x<0||k===14&&x>L*.5)rake(q,x,s,y,s-S,y+H,shops&&x>0&&x<L)
  q.box(u,h,d,w,.299,.259,beam,M.PLANK)
  q.box(u,h+.127,d+.068,w,.083,.357,tint(beam,.79),M.PLANK)
@@ -200,11 +207,12 @@ function covered(b,k,l,range=null){
   for(let j=0;j<=nn;j++){
    let p=L*j/nn
    if(p>L+right||p< -left)continue
-   q.beam([p,y-.176,s+.037],[p,y-.176+(s+.415)*H/S,-.415],.221,j%2?.126:.205,beam,M.PLANK)
+   const stop=cut?-.041:-.415
+   q.beam([p,y-.176,s+.037],[p,y-.176+(s-stop)*H/S,stop],.221,j%2?.126:.205,beam,M.PLANK)
    if(l===2){
     q.box(p,y-.193,s+.046,j%2?.127:.206,.142,.016,0x776352,M.PLANK)
     if(j%2===0)for(let v of [-.076,.076])q.box(p+v,h-.049,d+.137,.022,.032,.037,0x322d29,M.METAL)
-    if(j%4===1){
+    if(j%4===1&&!cut){
      q.box(p,y-.227,1.487,1.147,.087,.218,0x716b5b,M.METAL)
      q.box(p,y-.279,1.487,1.04,.026,.136,0xffebb6,M.GLOW)
     }
@@ -221,11 +229,11 @@ function covered(b,k,l,range=null){
    }
   }
  }
+ if(range&&!range[2])return
  for(let j=0;j<=N;j++){
+  const d=depth
   if(gap(k,j))continue
-  const T=joint(L,j,N),plain=kind===0&&j%3!==1,post=plain?.336:.207,base=plain?0xcab69c:beam
-  // Draw all the posts of a split arcade on the first call.
-  if(range&&!range[2])continue
+  const T=joint(L,j,N,k),plain=kind===0&&j%3!==1,post=plain?.336:.207,base=plain?0xcab69c:beam
   if(k===13&&j===10||k===14&&j>=5&&j<=7){
    bakeryPost(q.sub(T,d),l,h,k===13,k===14&&j===6)
    continue
@@ -304,10 +312,11 @@ function mainRoof(b,k,l){
   if(storefront){
    const start=k===2&&i===1?gotts.hi-62.65:k===4&&i===1?18.44:0
    const end=k===2&&i===0?endPaper:k===4&&i===0?47.11:e.w
-   let last=k===4?start:0
-   // The side glazing of the corner coffee shop continues round the
-   // bend. A closing board here would run through its seating area.
-   const stop=k===2&&i===1?end-peets.returnLength:end
+   let last=k===2&&i===0?counter50:k===4?start:0
+   // Let the glass continue around the coffee shop and cake shop.
+   // At the clothing wing the backing board is inset 3.975 m, so it
+   // reaches the angled taqueria wall before the front beam does.
+   const stop=k===2&&i===1?end-peets.returnLength:k===2&&i===7?end-3.975*Math.tan(pi-valleyTurn.a):end
    for(const {a,b} of [...onWall(k,i),{a:stop,b:stop}]){
     if(a>end+.0001)continue
     if(a-last>.0001)f.front((last+a-e.w)/2,(H+.132)*.5,-3.975,a-last,H-.132,0x75604f,M.PLANK)
@@ -349,7 +358,7 @@ function mainRoof(b,k,l){
   clerestory(q,37.78,56.62,-27.51,-10.06,3.152,6.027,l,13)
   ridge(q,37.29,57.014,-27.86,-9.57,5.996,6.974,l)
  }else if(k===2){
-  returnPitch(q,48.1,126.88,23.613,4.178,28.21,3.188)
+  returnPitch(q,48.1,126.88,23.613,4.178,28.21,3.263)
   // Fit the lower purlin between the room ceilings and the roof deck.
   returnPitch(q,89.9,125.802,77.946,4.01,73.42,3.268)
   yard(q,89.08,35.31,74.34,14.5,3.301,l)

@@ -43,7 +43,7 @@ for(let v of units)for(let l=0;l<=2;l++){
  }
  // The first surface is the interior floor. It used to flicker against the
  // continuous arcade slab under the windows while panning.
- if(v.scene==='books')assert(b.n[3]===M.FABRIC&&b.v[3]>=512)
+ if(v.scene==='books'||v.scene==='howie')assert(b.n[3]===M.FABRIC&&b.v[3]>=512)
  else if(v.scene==='gotts')assert.equal(b.n[3],M.CONCRETE)
  else if(v.scene==='huhu')assert.equal(b.n[3],M.MATTE)
  else if(v.scene==='peet')assert.equal(b.n[3],M.LIMESTONE)

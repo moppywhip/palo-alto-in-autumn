@@ -33,6 +33,8 @@ import {stanfordShop,jamba,asianBox} from './villageCorners.js'
 import {arrangeGoods} from './villageGoods.js'
 import {coastalFront} from './villageCoastalWalk.js'
 import {cornerSuites,coastalLights} from './villageCoastalPlan.js'
+import {valleySuites,valleyLights} from './villageValleyPlan.js'
+import {valleyFront} from './villageValleyWalk.js'
 
 const paper=0xf4eddf,walnut=0x71533c,copper=0xc3a167,black=0x2a241e,ash=0xa09a86
 function tenantArt(v,hanging){
@@ -138,7 +140,7 @@ function display(f,v,a,b,l){
  let w=b-a,x=(a+b)*.5
  if(w<.101)return
  const {scene,trim,field}=v
- const wood=['books','douce','home','taco','linen','cake','boba','stripe','swiss'].includes(scene)
+ const wood=['books','douce','home','linen','boba','stripe','swiss'].includes(scene)
  const N=max(1,round(w/(wood?1.355:1.964))),bottom=wood?.336:.153
  const high=scene==='hair'||scene==='spa'||scene==='gym'
  const base=high?.629:bottom
@@ -169,6 +171,10 @@ function display(f,v,a,b,l){
 function shop(b,v,l){
  const {q,w,trim,entry:t,scene,unit}=v
  const f=new Frame(b,q.x,q.z,q.a,arcadeGrade)
+ if(scene==='taco'||scene==='cake'||scene==='howie'){
+  valleyFront(f,v,l)
+  return arrangeGoods(f,v,l)
+ }
  if(scene==='peet'||scene==='eyes'||scene==='huhu'){
   coastalFront(f,v,l)
   return arrangeGoods(f,v,l)
@@ -241,14 +247,16 @@ function shop(b,v,l){
  }
  arrangeGoods(f,v,l)
 }
+const roomsByName=new Map([...cornerSuites,...valleySuites].map(s=>[s.name,s]))
+const lighting=new Map([...coastalLights,...valleyLights].map(t=>[t.name,t.lights]))
 export function villageWindows(world,insert){
  for(let v of units){
-  if(v.scene==='peet'&&v.run===6)continue
-  const corner=cornerSuites.findIndex(s=>s.name===v.text)
-  if(corner>=0){
-   const s=cornerSuites[corner],p=v.q.sub(0,-s.depth*.5)
-   insert(p.x,p.z,shop,v,Math.hypot(v.w*.5,s.depth*.5)+4.019)
-   for(const [x,,z,r,k] of coastalLights[corner].lights)world.light.add(x,z,r,k)
+  const room=roomsByName.get(v.text)
+  if(room){
+   if(v.entry===null)continue
+   const p=v.q.sub(0,-room.depth*.5)
+   insert(p.x,p.z,shop,v,Math.hypot(v.w*.5,room.depth*.5)+4.019)
+   for(const [x,,z,r,k] of lighting.get(v.text))world.light.add(x,z,r,k)
    continue
   }
   // Each corner restaurant uses one room across both elevations.
