@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {prepareSites,prepareWorld} from '../src/world.js'
-import {firstMeasured,avenueRecords,registerSideStreets} from '../src/avenueSurvey.js'
+import {firstMeasured,avenueRecords,registerSideStreets,alongProfile,trunkFootprint,trunkProfile} from '../src/avenueSurvey.js'
 import {sideStreetRecords} from '../geo/sideStreetCrowns.js'
 import {identity,materials} from '../src/botany.js'
 import {sprout,plantedModel} from '../src/forest.js'
@@ -16,6 +16,19 @@ prepareWorld(world)
 const start=firstMeasured+avenueRecords.length
 const all=world.t.filter(t=>t[10]>=start)
 assert.equal(all.length,81)
+// A wide crown should not widen the obstacle on the sidewalk. Check
+// the swept wood and a walker's narrower stance near the roots against
+// the same disc used by free movement and automatic steering.
+for(let id=firstMeasured;id<start+all.length;id++){
+ const {x,z,line}=trunkProfile(id)
+ const [X,Z,R]=trunkFootprint(id)
+ for(let k=0;k<=87;k++){
+  const y=k*.02,[u,v,r]=alongProfile(line,y)
+  const girth=.174+.112*Math.min(1,Math.max(0,(y-.22)/.54))
+  assert(Math.hypot(x+u-X,z+v-Z)+r+girth<=R+.286001,'Trunk at '+[id,y])
+ }
+}
+
 assert.equal(sideStreetRecords.length,all.length)
 const baseline=JSON.stringify(all)
 registerSideStreets(world)

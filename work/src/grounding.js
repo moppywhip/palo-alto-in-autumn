@@ -1,3 +1,4 @@
+import {trunkFootprint} from './avenueSurvey.js'
 import {byGalvez} from './galvezTraffic.js'
 import {atClaw} from './whitePlaza/fountain.js'
 import {bookstoreFloor,onBookSite,bookName} from './whitePlaza/bookPlan.js'
@@ -290,7 +291,14 @@ export class Grounds{
   eastWalls(this)
   westWalls(this)
   mallWalls(this)
-  for(let [x,z,t,h,r,d] of data.t)this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)),0,true)
+  for(const tree of data.t){
+   if(tree[10]){
+    this.disc(...trunkFootprint(tree[10]),0,true)
+    continue
+   }
+   const [x,z,t,,r,d]=tree
+   this.disc(x,z,max(.127,d*.53,r*(t===3||t===5?.058:t===4?.069:.049)),0,true)
+  }
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
   this.clearFurnitureBeds(data,true)

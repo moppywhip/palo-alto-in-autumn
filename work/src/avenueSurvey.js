@@ -77,6 +77,26 @@ export function alongProfile(line,y){
  const p=clamp((y-a[1])/(b[1]-a[1]))
  return [mix(a[0],b[0],p),mix(a[2],b[2],p),mix(r,s,p)]
 }
+// Project the swept trunk onto the walk. The navigation disc includes
+// a shoulder allowance from the caller. Below the knee only the narrower
+// feet and calves pass the flared roots. Include the knots in the rendered
+// mesh as well as the changes in body width, so the intervening linear
+// pieces are also covered. Keep one avoidance target per tree.
+export function trunkFootprint(id){
+ const {x,z,line}=trunkProfile(id)
+ let u=0,v=0,extent=0
+ for(const y of [0,.22,.76,1.74,...line.map(([p])=>p[1]).filter(y=>y>0&&y<1.74)]){
+  const [a,b,r]=alongProfile(line,y)
+  const h=Math.max(.01,r-.112*clamp((.76-y)/.54))
+  const d=Math.hypot(a-u,b-v)
+  if(!extent||d+extent<=h){u=a;v=b;extent=h}
+  else if(d+h>extent){
+   const add=(d+h-extent)*.5
+   u+=(a-u)*add/d;v+=(b-v)*add/d;extent+=add
+  }
+ }
+ return [x+u,z+v,Math.max(.127,extent)]
+}
 export function avenueRoot(t,grade){
  // At the raised edge the trunk continues down inside the planter.
  return t[6]===2?.116:t[7]===3?.105:(Number.isFinite(grade)?grade-.027:.074)
