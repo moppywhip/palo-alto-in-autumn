@@ -198,7 +198,7 @@ export function frontWalk(f,o,l,nav){
   }
  }
  const walk=depth-d+.246
- if(l&&walk>.046){
+ if(l&&!o.curved&&walk>.046){
   const color=o.walk??0xbdb3a2
   q.flat(0,.143,d+walk/2,w-.084,walk,color,o.walkMaterial??M.CONCRETE)
   if(l===2&&o.walkMaterial!==M.BRICKWALK)for(let z=d+1.117;z<d+walk-.157;z+=1.127)

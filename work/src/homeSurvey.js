@@ -1,5 +1,6 @@
 // Sites described in the street elevation frame. Public walks and
 // collision geometry use the same registers as the three mesh passes.
+import {lincolnPitches,lincolnOutlines} from '../geo/lincolnPitches.js'
 import {edge} from './mesh.js'
 import {rng} from './palette.js'
 import {facing,cottage,yard} from './porchFrame.js'
@@ -7,9 +8,13 @@ import {addisonPlans} from './addison.js'
 import {emersonPlans} from './emersonSouth.js'
 import {kingsleyPlans} from './emersonKingsley.js'
 import {lincolnHigh} from './lincolnHigh.js'
+import {lincolnPair} from './lincolnBryantEast.js'
+import {crossGables} from './lincolnCrossGables.js'
+import {pavilions,lincolnPalms} from './lincolnPavilions.js'
+import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -19,12 +24,20 @@ for(const street of [addisonPlans,emersonPlans,kingsleyPlans,lincolnHigh]){
 export function prepareHomes(data){
  if(data.surveyHomes)return
  data.surveyHomes=true
+ lincolnPalms(data)
  const frontages=[]
  for(const row of data.b){
   const o=surveyHomes.get(row[0])
   if(!o)continue
+  const outline=lincolnOutlines[row[0]]
+  if(outline){
+   row[4]=outline[0].slice()
+   row[5]=outline[1]
+   row[7]=[row[5],row[5]+2]
+  }
   const site=row[11],f=facing(null,row),w=edge(row[4],row[5]).w
-  if(o.fit)row[10]=o.fit(row)
+  if(lincolnPitches[row[0]])row[10]=lincolnPitches[row[0]]
+  else if(o.fit)row[10]=o.fit(row)
   // Where a tree came from the canopy centre (source 3), the trunk can
   // stand well off centre. Leave all field-surveyed bases in place.
   if(o.tree&&data.t){

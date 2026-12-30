@@ -125,3 +125,20 @@ Median absolute differences from the 3DEP roof returns within the combined outli
 The [PAST Lincoln Avenue index](https://www.pastheritage.org/HousePixLists/PixListL.html) includes views of 132, 151 and 160. They show a warm yellow bungalow with deep brackets, a blue-green timber trellis on tile-capped piers, and a pale two-storey with sliding windows and an exterior stair. The stair count, terrace depth, second entrance and planting are approximations.
 
 The top of the pergola roof is open between the beams. The 2020 USGS returns over the porch and through the left bay differ by several metres. The 2025 county overhead view shows the gap and direction of the slats. A line of shrubs fills the right end of the frontage at 151. The lane formerly drawn beside the curved bay fell in the corner of the intersection and has been removed. The street tree bases on both sides retain their survey positions. These three exteriors can be checked with `node test/lincolnHigh.mjs`.
+
+## Bryant to Waverley
+
+The [PAST street index](https://www.pastheritage.org/HousePixLists/PixListL.html) shows the houses along Lincoln. At 308 the two pairs of lights look over a recessed porch with short round posts and arched shoulders. [318](https://www.pastheritage.org/inv/invL/Lincoln318.html) has two separate dormers. The small front gable at 329 meets a second gable further back above the steps. The older photograph of 329 predates changes to the building. [331](https://www.pastheritage.org/houses/L%20Houses/Lincoln331.html) has a broad white gable with fish-scale shingles. The photographs of [334](https://pastheritage.org/inv/invL/Liincoln334.html) and [345](https://pastheritage.org/inv/invL/Lincoln345.html) informed the picket gates, dormers, projecting windows, porch profiles and carved friezes.
+
+At [356](https://www.pastheritage.org/inv/invL/Lincoln356.html), two hipped pavilions stand back from the central porch. A tall palm stands in front. Two more palms frame the veranda at [365](https://www.pastheritage.org/inv/invL/Lincoln365.html). The [Professorville walk](https://www.pastheritage.org/Tours/Profville/ProfvilleTour.html) shows the bow, the curved rails and the brackets, and the different rooflines at 381. These are exterior reconstructions. Paint colors, smaller ornaments, landscaping, the exact paths around the palms, concealed elevations and parts of the porch joinery are interpretations. No photographs are included in the game.
+
+The 2020 USGS 3DEP building returns were used to place and fit the planes below. At 365 the offset angle in the outline was straightened along the 13 m porch fascia. The steps occupy the right end of that porch. There is no separate dropped curb through its hedge. The upper bow is a separate set of five angled lights.
+
+| Lincoln | Returns in outline | Median absolute height difference | 80th percentile | 95th percentile |
+|---|---:|---:|---:|---:|
+| 308 | 3,775 | 48 mm | 152 mm | 839 mm |
+| 329 | 1,450 | 92 mm | 284 mm | 800 mm |
+| 356 | 6,187 | 39 mm | 77 mm | 131 mm |
+| 365 | 7,450 | 61 mm | 477 mm | 3,135 mm |
+
+The figures describe the fit to the same returns above 2.4 m. The envelope uses a single height at each position. Under overlapping roofs and at vertical jumps, multiple heights occur in the scan. This is particularly visible at 365. The comparison excludes the separately built ornament and dormers. Rebuild the main slopes with `"$PY" geo/lincolnPitches.py`. Run `node test/roofJoins.mjs` for the revised intersections and `node test/lincolnBryantEast.mjs` for the gates, paving, doors, bays and sidewalks at all three detail levels.

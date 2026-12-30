@@ -28,7 +28,7 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
  for(const row of sites){
   const id=row[0],edge=facing(null,row)
   const [depth,,,drive]=row[11][2]
-  const [dx,B,D,toe,bay,projection,turn]=plan[id]
+  const [dx,B,D,toe,bay,projection,turn,walk]=plan[id]
   const f=turn?edge.sub(turn[0],turn[1],turn[2]):edge
   if(drive){
    assert(connection(drive)>0,'missing curb cut at '+id)
@@ -48,8 +48,8 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
     open(X,Z)
    }
   for(let z=turn?2.381:depth+1.36;z>toe+.421;z-=.067)
-   for(let x of [dx-.189,dx,dx+.189]){
-    const [X,,Z]=f.p(x,0,z)
+   for(let x of [-.189,0,.189]){
+    const [X,,Z]=f.p(x+(walk?walk(z):dx),0,z)
     open(X,Z)
    }
   const [x,,z]=f.p(dx,0,toe-.21)
@@ -71,7 +71,7 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
    }
    const riser=surface(b,f,dx,.224,toe+.181)
    assert(Math.abs(riser-toe)<.064,JSON.stringify({id,l,riser,toe}))
-   extra({id,l,row,f,b,nav})
+   extra({id,l,row,f,b,nav,data:d})
    if(bay){
     const glass=surface(b,f,bay+.142,2.396,1.12)
     assert(glass>projection&&glass<projection+.24,JSON.stringify({id,l,glass}))
