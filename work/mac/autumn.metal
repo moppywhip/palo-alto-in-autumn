@@ -2128,6 +2128,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  }
  if(p.x< -11.89f&&p.x> -40.94f&&abs(p.z+79.62f)<7.095f&&p.y<4.399f)
   rgb=aqLight(p,n,eye,m,ao,base,rgb,f);
+ if(p.x< -1394.f&&p.x> -1438.f&&p.z>745.f&&p.z<782.f)
+  rgb+=frostLight(p,n,f.mood.z)*base*ao;
  if(m==145)rgb=base*roofRadiance(f);
  if(m==149){
   float v=f.eyeTime.w*6.43f+10.f*sin(p.x*35.f+p.z*29.f);

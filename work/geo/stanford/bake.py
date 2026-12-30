@@ -25,6 +25,8 @@ import gridiron
 import bowl
 import courtyard
 import flomo
+import frost
+import soundcheck
 import south
 from oval import Oval
 import boundary
@@ -60,7 +62,7 @@ def finish(name, material, category):
         return 178
     if name in ('ground_cf7f8282','ground_350bc592'):
         return 180
-    if name=='ground_eb1b81ca':
+    if name in ('ground_eb1b81ca','frost riser'):
         return 46
     if any(a in name for a in ('stained','art_glass','lamp_glass')):
         return 22
@@ -126,7 +128,7 @@ class Library:
         name = mat.get('name','').lower()
         pbr = mat.get('pbrMetallicRoughness',{})
         diffuse = self.image(mat['sheet']) if 'sheet' in mat else self.layer(model,pbr.get('baseColorTexture'))
-        tangent = self.layer(model,mat.get('normalTexture'),True)
+        tangent = self.image(mat['relief'],True) if 'relief' in mat else self.layer(model,mat.get('normalTexture'),True)
         kind = finish(name,mat,category)
         threshold = mat.get('alphaCutoff',.5) if mat.get('alphaMode')=='MASK' else 0.
         rough = pbr.get('roughnessFactor',.85)
@@ -146,14 +148,18 @@ class Library:
         surface = 0
         if category=='ground':
             surface = 1 if model and 'terrain' in model.name else 2
-        if name in ('stadium stair','ground_277b3c05','ground_69afc8ba','ground_789ba5b1','ground_1b29214d'):
+        if name in ('stadium stair','frost_lawn','frost riser','ground_277b3c05','ground_69afc8ba','ground_789ba5b1','ground_1b29214d'):
             # Foot contacts can straddle two narrow treads of a stair
             # or the bevel on a fountain landing.
             inlay=-3
         if name=='stadium floodlight':
             inlay=-4
-        if name in ('garden walkway','timber landing'):
+        if name in ('garden walkway','timber landing','frost landing','frost hardwood','frost apron grass'):
             inlay=-7
+        if name=='stage lens':
+            inlay=-8
+        if name=='stage velvet':
+            inlay=-9
         if name=='compacted earth':
             inlay=-6
         if name=='stadium_turf':
@@ -210,8 +216,24 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            fieldstone=False
+            if name==frost.hall:
+                key=material.get('name')
+                if key=='frost_frost_stage_wall':
+                    material=frost.rock()
+                    fieldstone=True
+                if key=='hoover_stage_deck':
+                    show=soundcheck.rig()
+                    self.overlay(None,frost.foundation(soundcheck.floor_shade(show)),'ground','Frost stage')
+                    self.overlay(None,frost.walls(),'buildings','Frost shell')
+                    self.overlay(None,soundcheck.fixtures(show),'buildings','Frost rig')
+                ix=frost.retain(key,coords,ix)
+                if not len(ix):
+                    continue
             if name==flomo.hall:
                 ix=flomo.portals(material.get('name'),coords,ix)
+            if category=='ground':
+                frost.apron(coords)
             if name=='ground/sol-land-memorial-court-terrain-00.glb':
                 memorial.undercourt(coords)
             if name=='buildings/r18564360-stanford-stadium.glb':
@@ -294,8 +316,18 @@ class District:
             v['c'][:,:3] = gamma(base)
             v['c'][:,3] = codes%256
             normal = np.einsum('ij,jk->ik',a['NORMAL'],rotation)
+            if fieldstone:
+                u,h,vv=frost.local(coords).T
+                side=np.abs(np.einsum('ij,j->i',normal,frost.axis[0]))>.63
+                v['uv'][:,0]=np.where(side,vv,u)/5.916
+                v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name==flomo.hall and material.get('name')=='flomo_rib':
+                treads=flomo.treads(coords,ix)
+                step=self.library.add(source,{**material,'name':'garden walkway'},'ground')
+                v['c'][treads,3]=step%256
+                v['n'][treads,3]=step//256-64
             if name=='buildings/r18564360-stanford-stadium.glb' and material.get('name')=='concrete':
                 # All eight apron pieces meet the pitch and four tunnel
                 # mouths. The planner samples these with no prior height.
@@ -322,6 +354,12 @@ class District:
                     continue
                 mid=v['p'][ix].mean(axis=1)
                 self.oval.collect(ni,v,ix,material.get('name',''))
+                if ni in (1040,1648) and material.get('name')=='ground_eb1b81ca':
+                    u,h,vv=frost.local(mid).T
+                    risers=ix[(abs(u)<36)&(vv>21.)&(vv<110.)]
+                    code=self.library.add(source,{**material,'name':'frost riser'},category)
+                    v['c'][risers,3]=code%256
+                    v['n'][risers,3]=code//256-64
                 if ni in (191,444,445,446,447,448) and name=='ground/ground-bundle-png.glb':
                     # The bridge beams and railings are solid, but are
                     # not floors. Isolate the garden chart from other

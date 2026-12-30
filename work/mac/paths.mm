@@ -39,7 +39,20 @@ static int cartography(NSString* root,NSString* build){
      default:break;
     }
     ink[k]=finish==4?1:finish==44?2:finish==2?3:finish==46?4:5;
-    if(X< -3184||Z< -822||Z>2406||c.solid(X,Z,level,.503f))continue;
+    if(X< -3184||Z< -822||Z>2406)continue;
+    if(c.solid(X,Z,level,.503f)){
+     // A half-metre planning margin erases rotated doors from the
+     // coarse map even when there is ample clearance for a walker.
+     // Preserve narrow landings at a higher cost. The final path
+     // must still pass CampusRoute::segment on the original faces.
+     bool landing=false;
+     for(const auto& f:c.feet.faces)if(f.tier&&f.lo.y<=level+.14f&&f.hi.y>level-.14f&&
+       simd_all(f.lo.xz<=float2{X,Z}+.128f)&&simd_all(f.hi.xz>=float2{X,Z}-.128f)){
+      landing=true;break;
+     }
+     if(!landing||c.solid(X,Z,level,.325f))continue;
+     cost+=8;
+    }
     walk[k]=cost;
    }
   }

@@ -234,6 +234,21 @@ def portals(key,pos,ix):
     return ix[keep]
 
 
+def treads(pos,ix):
+    # The short stair outside the upper threshold shares a material
+    # with the structural ribs. The top of its landing is 80 cm above
+    # the soil. It must be a floor even on a first visit without a
+    # previous footstep, including the offline routing and planting scans.
+    q=local(pos)[ix]
+    x,y,z=q.mean(1).T
+    x-=doors[0][0]
+    z-=doors[0][1]
+    u=.863*x-.505*z
+    v=.505*x+.863*z
+    flat=np.ptp(q[:,:,1],axis=1)<.016
+    return ix[(abs(u)<1.34)&(v> -1.98)&(v<.04)&(y< -2.245)&(y> -2.84)&flat]
+
+
 def open_doors(p):
     for x,z,a,w,base,head,side in doors:
         frame=direction(a)

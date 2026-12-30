@@ -175,6 +175,28 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    }
   }
  }
+ if(look.record.w==-8){
+  m=22;
+  base*=1.46f;
+ }else if(look.record.w==-9){
+  // Folded velour shows a soft grazing sheen and a darker nap.
+  base*=.843f+.26f*noise(uv*float2(89.f,29.f));
+  base+=.058f*sqr(1.f-saturate(abs(dot(n,normalize(i.fromEye)))));
+  rough=.93f;
+ }else if(look.record.w==-7&&m==12&&look.record.x>=0){
+  // Orient the laid boards along the actual stage. Reduce the seams
+  // below a pixel so they remain stable from the back of the house.
+  float2 board=uv*float2(36.f,24.f)-float2(18.f,2.f);
+  float row=board.y/.156f;
+  float end=board.x/2.84f+.368f*floor(row);
+  float2 edge=abs(fract(float2(end,row)+.5f)-.5f)*float2(2.84f,.156f);
+  float footprint=max(.001f,max(length(dfdx(board)),length(dfdy(board))));
+  float seam=(1.f-smoothstep(.001f,footprint+.0024f,min(edge.x,edge.y)))*min(1.f,.009f/footprint);
+  float tone=noise(floor(float2(end,row))*.89f);
+  float grain=noise(float2(board.x*.927f,board.y*72.f+2.156f*tone));
+  base*=.919f+.128f*tone-.366f*seam+.069f*(grain-.5f)*saturate(1.f-14.f*footprint);
+  rough=.37f+.19f*tone;
+ }
  if(look.record.w==-4){
   // The six fixture banks come on as the sun drops behind the press box.
   float lamp=smoothstep(.14f,.38f,f.mood.z);
@@ -191,4 +213,41 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  o.shape=half4(half3(n),half(float(m)+rough*.5f));
  o.motion=i.drift;
  return o;
+}
+
+// A warm wash on the drape and a fan of stationary pools on the deck.
+// Work in the stage frame so the beams illuminate the player, instruments
+// and cases as well as the floor, without washing over the auditorium.
+inline float3 frostLight(float3 p,float3 n,float dusk){
+ float2 rel=p.xz-float2(-1422.5845f,771.0315f);
+ float2 line=float2(-.68464619f,-.72887557f);
+ float2 track=float2(-line.y,line.x);
+ float x=dot(rel,line),z=dot(rel,track),y=p.y+3.621f;
+ if(abs(x)>14.f||z<.74f||z>21.f||y<-.016f||y>7.82f)return 0.f;
+ float warm=.331f+1.125f*smoothstep(.08f,.61f,dusk);
+ float backdrop=smoothstep(.77f,3.85f,z)*(1.f-smoothstep(4.43f,7.42f,z));
+ float silk=1.f-smoothstep(5.39f,6.94f,y);
+ float along=abs(fract((x+.084f*y)/2.303f+.5f)-.5f);
+ float wallLight=backdrop*silk*(.134f+.827f*exp(-sqr(along*3.94f)))*
+             (1.f-smoothstep(6.8f,8.7f,abs(x)));
+ float3 fill=float3(2.15f,.282f,.104f)*wallLight;
+ float across=x/(1.613f+.041f*y);
+ float drift=1.13f+.067f*y;
+ float visibility=saturate(.18f+n.y*.814f-dot(n.xz,track)*.34f);
+ // Overlap adjacent bowls of light. The two lobes must meet without
+ // a line down the middle even when the filters are different colours.
+ float3 pools=0.f;
+ for(int i=0;i<2;i++){
+  float row=floor(across)+float(i);
+  float dx=(across-row)*1.74f*drift;
+  float dz=(z-16.748f+.322f*y+.062f*row*row)*.746f*drift;
+  float r=dx*dx+dz*dz;
+  float cut=(1.f-smoothstep(.12f,1.29f,r))*.664f+.193f*exp(-.943f*r);
+  float3 hue=abs(row)==2.f?float3(.27f,.556f,1.174f):
+             abs(row)==4.f?float3(1.35f,.238f,.073f):float3(1.16f,.798f,.48f);
+  if(abs(row)<5.5f)pools+=hue*cut;
+ }
+ float halo=exp(-sqr((z-9.41f)*.235f)-sqr(x*.167f));
+ fill+=float3(1.04f,.539f,.282f)*halo*(.219f+.156f*visibility);
+ return warm*(fill+pools*visibility);
 }

@@ -305,13 +305,13 @@ export class Follow{
    // tucks in. Jumping straight to the final offset can miss the last
    // instant of contact while the camera is still moving out of the way.
    const close=!ride&&(this.tuck>0||tuck>0||this.arm<reach-.08||this.held>0)
-   // A guided ride can see the path beyond a junction. Use the extra
-   // distance to draw the lens in gradually before a turn.
+   // A guided walk or ride can see the path beyond a junction.
+   // Start easing in before a column reaches the sightline. Keep
+   // the shorter free-motion forecast during a manual camera drag.
    const fast=ride?smooth(5.8,8.07,this.speed):0
    const trail=w.guiding&&!p.deck&&!p.below&&w.lookWait<=0?w.trail:null
-   const guidedRide=ride&&!!trail
-   const steps=guidedRide?13:ride?(fast>0?6:5):close?7:3
-   const h=ride?.065:clamp(1.79/max(.1,this.speed),.209,.301)/steps
+   const steps=trail?(ride?13:11):ride?(fast>0?6:5):close?7:3
+   const h=(ride||trail) ? .065 : clamp(1.79/max(.1,this.speed),.209,.301)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut,deck:p.deck}
@@ -354,7 +354,7 @@ export class Follow{
     const hit=forecast(x,y,z,X,dy,Z,i*h)
     if(hit>=0&&hit<.982){
      const gap=ride?max(.008,hit*reach-this.speed*.112):max(.039,hit*reach-.072)
-     const blend=guidedRide?smooth(.112,.848,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
+     const blend=trail?smooth(.112,ride?.848:.713,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
      const contact=mix(gap,reach,blend)
      desired=min(desired,contact)
     }
@@ -363,7 +363,7 @@ export class Follow{
      const low=forecast(x,y-drop,z,X,dy+drop,Z,i*h)
      if(low>=0){
       const gap=max(1.67,low*reach)
-      rail=min(rail,guidedRide?mix(gap,reach,smooth(.11,.781,i*h)):gap)
+      rail=min(rail,trail?mix(gap,reach,smooth(.11,ride?.781:.684,i*h)):gap)
      }
     }
    }
@@ -413,7 +413,8 @@ export class Follow{
    const arc=2*hypot(full,live)*f*u*sin(.5*min(pi,turn))
    // A post crossing within arm's reach needs a faster retreat than
    // a long approach to a wall. Clear the post before the pivot passes it.
-   const retreat=ride?(w.guiding?10.06:16.61+.248*this.speed):mix(16.61,12.77,smooth(.38,1.66,desired))
+   const retreat=ride?(w.guiding?10.06:16.61+.248*this.speed):
+     w.guiding&&w.lookWait<=0&&w.trail?7.184:mix(16.61,12.77,smooth(.38,1.66,desired))
    const travel=dt*(retreat+.55*this.speed+1.42*abs(this.omega))
    const budget=max(.058,travel,arc+dt*(this.speed+1.54))
    if(l>budget){

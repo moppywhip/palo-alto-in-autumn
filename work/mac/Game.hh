@@ -15,12 +15,12 @@ enum class Action {
 struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
-static constexpr int campusKeys[]={18,19,20,21,23,22,26,28,25,29,35,31};
+static constexpr PlaceShortcut campusKeys[]={{18,'1'},{19,'2'},{20,'3'},{21,'4'},{23,'5'},{22,'6'},
+ {26,'7'},{28,'8'},{25,'9'},{29,'0'},{35,'P'},{31,'O'},{3,'F'},{5,'G'},{46,'M'}};
 static constexpr int campusIndex=10+int(std::size(shortcuts));
 static NSString* mapKey(int i){
- if(i==campusIndex+10)return @"⇧P";
- if(i==campusIndex+11)return @"⇧O";
- if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))return [NSString stringWithFormat:@"⇧%d",(i-campusIndex+1)%10];
+ if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))
+  return [NSString stringWithFormat:@"⇧%c",campusKeys[i-campusIndex].label];
  if(i<10)return [NSString stringWithFormat:@"%d",(i+1)%10];
  if(i-10<(int)std::size(shortcuts))return [NSString stringWithFormat:@"%c",shortcuts[i-10].label];
  return @"·";

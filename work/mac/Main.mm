@@ -110,7 +110,7 @@ static NSString* appName=@"Palo Alto in Autumn";
    }
    const int stops=int(g->city.places.count);
    if(g->shift)for(int i=0;i<(int)std::size(campusKeys)&&i+campusIndex<stops;i++){
-    if(code==campusKeys[i]){[self press:A::select value:i+campusIndex];return;}
+    if(code==campusKeys[i].code){[self press:A::select value:i+campusIndex];return;}
    }
    for(int i=0;i<(int)std::size(shortcuts)&&i+10<stops;i++){
     if(code==shortcuts[i].code){[self press:A::select value:i+10];return;}
@@ -609,7 +609,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(c.places.count>=campusIndex&&c.places.count<=campusIndex+std::size(campusKeys),"Every map row has a shortcut");
  for(int k=17;k<campusIndex;k++){tap(shortcuts[k-10].code);advance(1);require(g.destination==k,"Town destination shortcut");}
  for(int k=campusIndex;k<int(c.places.count);k++){
-  auto key=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[k-campusIndex]];
+  auto key=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[k-campusIndex].code];
   [overlay keyDown:key];advance(1);require(g.destination==k,"Campus destination shortcut");
   if(k==campusIndex)[self capture:@"CampusMap"];
  }
@@ -848,7 +848,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   for(int id=campusIndex;id<int(c.places.count);id++){
    if(id==campusIndex)press(A::jump);
    else{
-    auto e=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[id-campusIndex]];
+    auto e=[NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:NSEventModifierFlagShift timestamp:seconds() windowNumber:window.windowNumber context:nil characters:@"!" charactersIgnoringModifiers:@"1" isARepeat:NO keyCode:campusKeys[id-campusIndex].code];
     [overlay keyDown:e];advance(1);tap(49);
    }
    advance(16);

@@ -1,0 +1,9 @@
+trainToFrost 1 60 44 -276.82 45.729
+ovalToGarden 0 30 45 -1669.263 632.897
+lawnToFloMo 1 60 46 -1372.84 743.239
+floMoToGarden 0 30 45 -2460.335 935.134
+gardenToFrost 1 30 44 -2160.124 448.147
+frostToTrain 1 60 42 -1372.84 743.239
+gardenToStation 1 30 42 -2160.124 448.147
+quadToTerrace 0 60 46 -1887 657
+floMoToTown 1 30 0 -2460.335 935.134

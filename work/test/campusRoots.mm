@@ -14,7 +14,7 @@ struct Visits {
   throw std::runtime_error("Campus floor regression");
  }
  struct Waypoint {float x,z;};
- void both(std::initializer_list<Waypoint> path,float2 base,float yaw,float low,float high){
+ void both(std::initializer_list<Waypoint> path,float2 base,float yaw,float low,float high,float drop=.288f){
   vector<float2> points;
   for(auto q:path)points.push_back(local(base.x,base.y,yaw,float2{q.x,q.z}));
   for(int direction=0;direction<2;direction++){
@@ -28,7 +28,7 @@ struct Visits {
       auto p=a+(b-a)*(float(k)/n);
       float next=w.grade(p.x,p.y,y);
       check(next>=low&&next<=high,"Wrong floor",p,next);
-      check(y==CampusWalk::missing||fabsf(next-y)<.288f,"Jump between levels",p,next);
+      check(y==CampusWalk::missing||(next<y+.288f&&y-next<drop),"Jump between levels",p,next);
       check(!w.solid(p.x,p.y,next,.286f),"Walk obstructed",p,next);
       y=next;
       steps++;
@@ -59,6 +59,15 @@ struct Visits {
         {-3,4.12},{-11.65,4.75},{-18.6,4.81},{-18.45,-8.56},
         {-8.66,-8.44}},
        float2{-2453,925},-.552,16.4,21.9);
+  // Over the terraced lawn and the central aisle. The audience side
+  // of each low retaining wall is a step. Check both stage stairways.
+  const float2 frost={-1422.5845,771.0315};
+  float yaw=-2.32491449f;
+  for(float u:{-9.32f,0.f,9.f}){
+   both({{u,96.3},{u,24.}},frost,yaw,-5.13,5.7,.400f);
+  }
+  both({{-13.83,29.},{-13.83,15.99},{-10,15.64},{10.23,15.64},
+        {13.83,15.64},{13.83,29.}},frost,yaw,-5.13,-3.60);
   for(float2 q:{float2{-574,718},float2{-564,735}}){
    int code=0;float h=w.grade(q.x,q.y,CampusWalk::missing,&code);
    check(code==44,"Wrong surface in the event lot",q,h);

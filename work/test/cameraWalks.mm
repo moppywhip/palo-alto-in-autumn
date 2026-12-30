@@ -1,13 +1,18 @@
 // Exercise the real third-person camera beside fixed barriers. Test the
 // same input patterns from each landing, including strafe, rotation,
 // riding diagonally and pushing against a wall. Run after a native build.
-#include "../mac/City.hh"
+#include "../mac/Renderer.hh"
 
 int main(int argc,char **argv){
  @autoreleasepool{try{
   auto dev=MTLCreateSystemDefaultDevice();
   if(!dev)return 2;
   City city(dev,@"build/ready");
+  // Like the playable app, construct the renderer before the first
+  // teleport. It registers terrain, obstacles, trees and parked cars
+  // with City. Without it the camera tests run below the campus floors.
+  Renderer renderer(dev,city);
+  if(city.campusRoute.costs&&city.campus.tiles.empty())throw std::runtime_error("Campus geometry unavailable");
   const int rate=argc>1?atoi(argv[1]):60;
   if(rate<24||rate>240)return 2;
   const int frames=6*rate;
