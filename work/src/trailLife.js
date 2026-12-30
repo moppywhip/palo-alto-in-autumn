@@ -4,7 +4,7 @@
 import {abs,min,max,hypot,mix,sin,cos,atan2,clamp,pi,ceil,smooth,rng} from './palette.js'
 import {riding} from './pose.js'
 import {point,span,ramps} from './homerPlan.js'
-import {alongTrack,trailX} from './trackWalk.js'
+import {alongTrack,trailX,trailWidth} from './trackWalk.js'
 import {between,pathLevel} from './pathPaving.js'
 
 const centre=(a,b)=>between(a,b,.5)
@@ -172,9 +172,15 @@ export function trailFrame(people,px,pz,time,add){
   if(abs(z-pz)<6&&abs(x-px)<6&&(z<377||z>461||x< -223)){
    const across=cos(yaw)*(z-pz)-sin(yaw)*(x-px)
    const dist=cos(yaw)*(x-px)+sin(yaw)*(z-pz)
-   if(abs(across)<.924){
-    const move=(across<0?-1:1)*(.924-abs(across))*smooth(5.33,1.131,abs(dist))
-    const X=clamp(x-sin(yaw)*move,trailX(z)-1.193,trailX(z)+1.193)
+   // At the end of the Caltrain platform people mount and turn across
+   // the trail. Use the clear edge of the concrete apron on the west.
+   // The east edge has a fence. Ease back in before the return bend.
+   const apron=smooth(66.,72.,z)*smooth(93.,84.,z)
+   const gap=.924+.141*apron
+   if(abs(across)<gap){
+    const move=(across<0?-1:1)*(gap-abs(across))*smooth(5.33,1.131,abs(dist))
+    const edge=mix(1.193,trailWidth-.126,apron)
+    const X=clamp(x-sin(yaw)*move,trailX(z)-edge,trailX(z)+1.193)
     if(abs(X-x)<1.004)x=X
    }
   }

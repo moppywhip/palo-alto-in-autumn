@@ -1,7 +1,7 @@
-import {trailX,bankCrossings} from '../src/trackWalk.js'
+import {trailX,bankCrossings,trailWidth} from '../src/trackWalk.js'
 import {flights,ramps,point,polar,span} from '../src/homerPlan.js'
 import {pathLevel,between} from '../src/pathPaving.js'
-import {trailTrips,trailGroup} from '../src/trailLife.js'
+import {trailTrips,trailGroup,trailFrame} from '../src/trailLife.js'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -78,4 +78,26 @@ for(let t=0;t<period;t+=.055){
 }
 assert.equal(crew.length,28)
 assert.equal(fail,0,JSON.stringify(tw))
-console.log({samples,peak,ridden,period,closest,clearance:ff})
+// Turn a bicycle across the path at the platform exit while another
+// cyclist goes past. Use the tire contacts and the actual trail boundary.
+const px=-230.652,pz=78.78
+let wheel=4,passes=0
+for(const hz of [30,60,120]){
+ const prev=new Map()
+ for(let i=-hz;i<hz;i++){
+  trailFrame(crew,px,pz,407.96667+i/hz,(a,x,y,z,heading,speed)=>{
+   if(Math.abs(z-pz)>5)return
+   const old=prev.get(a)
+   if(old)assert(Math.hypot(x-old[0],z-old[1])<(speed+.62)/hz)
+   prev.set(a,[x,z])
+   assert(Math.abs(x-trailX(z))<trailWidth&& !g.occupied(x,z,.329))
+   for(const d of [-.552,0,.552]){
+    const X=x+d*Math.cos(heading),Z=z+d*Math.sin(heading)
+    wheel=Math.min(wheel,Math.hypot(X-px,Z-pz)-.552)
+   }
+   passes++
+  })
+ }
+}
+assert(passes>300&&wheel>.39,JSON.stringify({passes,wheel}))
+console.log({samples,peak,ridden,period,closest,clearance:ff,passes,wheel})
