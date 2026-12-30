@@ -10,6 +10,7 @@ import {Paths} from '../src/walk.js'
 import {plan} from '../src/stanfordMall/index.js'
 import {landingPlanner} from '../src/stanfordMall/descent.js'
 import {gridKey} from '../src/exitMap.js'
+import {streets} from './streets.mjs'
 import {writeExit} from './encodeDoor.mjs'
 
 const out=(process.env.AUTUMN_READY||'build/ready')+'/doors.json'
@@ -38,3 +39,9 @@ writeFileSync(tmp,JSON.stringify(fields))
 renameSync(tmp,out)
 console.log(Object.keys(fields).length,'indoor grids checked,',cells,'cells,',bytes,'packed bytes')
 console.timeEnd('Indoor paths')
+
+// Street obstacle weights and pedestrian underpasses share the same
+// geometry, including changes to the connected campus boundary.
+const street=out.replace(/doors\.json$/,'walks.bin')
+writeFileSync(tmp,streets(new Paths(world.nav)))
+renameSync(tmp,street)

@@ -154,6 +154,7 @@ open "build/Palo Alto in Autumn.app"
 | `python3 mac/edition.py build/distribution` | After a clean `--pack` build, make a ZIP and the content files used by the site in a new directory. Verify the reassembled ZIP against the original. |
 | `python3 mac/build.py --quick` | Iterate on scene code with previously generated artwork, lights and map |
 | `sh mac/compile test/archive.mm -o build/checkArchive && build/checkArchive --full --compare` | Decode all pages of a full build and compare the vertices, normals, colors, faces and vegetation to freshly generated models |
+| `c++ -O3 -std=c++20 test/streetSearch.cpp -o build/checkStreet && node test/streetSearch.js` | Compare every visited step of the native and JavaScript routes, including approaches below the tracks |
 | `sh mac/compile test/visibility.mm -o build/visibility && build/visibility 1680 28` | Compare every depth sample with and without visibility checks in 224 views around town |
 | `sh mac/compile test/startup.mm -o build/startup && build/startup 3 travel` | Time the first 1080p frame at Cinema quality and jump between nine locations on the full build |
 | `node test/wallScan.js` | Compare opaque vertical quads after mesh generation, including across neighboring cells. Append 2, 1 or 0 for a single detail level. |

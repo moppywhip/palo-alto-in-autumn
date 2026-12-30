@@ -105,6 +105,7 @@ struct Mesh{
 using Geom=shared_ptr<Mesh>;
 #include "CampusWalk.hh"
 #include "CampusRoute.hh"
+#include "StreetSearch.hh"
 #include "Vehicles.hh"
 #include "Orchard.hh"
 #include "CanopyLight.hh"
@@ -137,6 +138,7 @@ struct City{
  NSString* base;
  CampusWalk campus;
  CampusRoute campusRoute;
+ StreetSearch street;
  JSContext *logic;
  JSValue *game;
  NSArray *places,*targets,*lamps,*scenic,*route;
@@ -194,6 +196,7 @@ struct City{
   [game invokeMethod:@"tabletops" withArguments:@[readFile(base,@"tabletops.json")]];
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"doors.json")])
    [game invokeMethod:@"routesFromShops" withArguments:@[readFile(base,@"doors.json")]];
+  if(dev)installStreets();
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];
@@ -236,6 +239,35 @@ struct City{
   if(!threaded)return;
   if(reader)dispatch_sync(reader,^{});
   if(worker)dispatch_sync(worker,^{});
+ }
+ // The typed arrays here are owned by JavaScriptCore. Neither the
+ // background geometry context nor transient route buffers own them.
+ static JSValue* streetData(JSContext* ctx,JSTypedArrayType type,size_t count,const void* data,size_t size){
+  auto c=ctx.JSGlobalContextRef;
+  JSValueRef e=nullptr;
+  auto arr=JSObjectMakeTypedArray(c,type,count,&e);
+  if(!arr||e)throw std::runtime_error("Could not create street array");
+  JSValue* v=[JSValue valueWithJSValueRef:arr inContext:ctx];
+  if(size){
+   if(JSObjectGetTypedArrayByteLength(c,arr,&e)!=size||e)throw std::runtime_error("Invalid street array size");
+   void* p=JSObjectGetTypedArrayBytesPtr(c,arr,&e);
+   if(!p||e)throw std::runtime_error("Invalid street array");
+   memcpy(p,data,size);
+  }
+  return v;
+ }
+ void installStreets(){
+  NSData* raw=[NSData dataWithContentsOfFile:path(base,@"walks.bin") options:NSDataReadingMappedIfSafe error:nil];
+  if(!raw)return;
+  if(!street.open(raw.bytes,raw.length))throw std::runtime_error("Invalid street network");
+  JSValue* costs=streetData(logic,kJSTypedArrayTypeUint8Array,street.cost.size(),street.cost.data(),street.cost.size());
+  JSValue* lower=streetData(logic,kJSTypedArrayTypeInt32Array,street.lower.size(),street.lower.data(),street.lower.size()*sizeof(int));
+  auto route=^JSValue*(int a,int b){
+   auto row=this->street.route(a,b);
+   return streetData([JSContext currentContext],kJSTypedArrayTypeInt32Array,row.size(),row.data(),row.size()*sizeof(int));
+  };
+  JSValue* used=[game invokeMethod:@"streetGrid" withArguments:@[@(street.width),@(street.height),costs,lower,route]];
+  if(!used.toBool)throw std::runtime_error("Street dimensions differ from the scene");
  }
  JSValue* make(JSContext* ctx){
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};

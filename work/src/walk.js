@@ -22,6 +22,7 @@ export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
 export const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
 const [x0,z0,x1,z1]=limits
 const h=.75,W=ceil((x1-x0)/h)+1,H=ceil((z1-z0)/h)+1,N=W*H
+export const streetSize=[W,H]
 const ix=x=>(x-x0)/h,iz=z=>(z-z0)/h
 const number=([x,z])=>round(ix(x))+round(iz(z))*W
 const coord=n=>[x0+n%W*h,z0+floor(n/W)*h]
@@ -121,29 +122,41 @@ export class Paths{
   for(let foot of g.footprints)scan(map,[foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
   for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)
+  this.neighbours(map)
+  for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
+  for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
+  const {grid,alt,cells,links}=layerRoutes(g,map,coord,ix,iz,W,H,dirs)
+  this.map=grid;this.alt=alt;this.cells=cells;this.links=links
+ }
+ neighbours(map){
   // Foot traffic can change. Bias the route away from people who
   // linger, keeping narrow approaches open. Save the actual centres
   // for the line-of-sight test between coarse path samples.
   this.groups=new Map()
-  for(const q of g.standing||[]){
-   if(abs(q.y-g.height(q.x,q.z))>.744)continue
+  for(const q of this.g.standing||[]){
+   if(abs(q.y-this.g.height(q.x,q.z))>.744)continue
    const i=round(ix(q.x)),j=round(iz(q.z))
    for(let row=j-1;row<=j+1;row++)for(let col=i-1;col<=i+1;col++){
     const k=row*W+col
     if(!this.groups.has(k))this.groups.set(k,[])
     this.groups.get(k).push(q)
-    if(!map[k])continue
+    if(!map||!map[k])continue
     const d=hypot(q.x-x0-col*h,q.z-z0-row*h)
     map[k]=max(map[k],d<.677?86:d<.942?24:0)
    }
   }
-  for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
-  for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
-  const {grid,alt,cells,links}=layerRoutes(g,map,coord,ix,iz,W,H,dirs)
-  this.map=grid;this.alt=alt;this.cells=cells;this.links=links
-  this.prev=new Int8Array(grid.length)
-  this.scores=new Int32Array(grid.length)
-  this.seen=[]
+ }
+ // The packaged app reuses the plate prepared by the scene compiler.
+ // Keep obstruction and visibility checks in the live world. In
+ // particular a cell may refer to a path below the street at that cell.
+ useStreets(width,height,grid,lower,find){
+  if(W!==width||H!==height||grid.length!==N+lower.length)return false
+  this.map=grid;this.cells=lower
+  this.alt=new Map()
+  for(let i=0;i<lower.length;i++)this.alt.set(lower[i],N+i)
+  this.neighbours(null)
+  this.nativeStreet=find
+  return true
  }
  creekGrid(map){
   const s=this.g.stream
@@ -271,11 +284,12 @@ export class Paths{
   }
   return best
  }
- search(a,b){
-  this.prepare()
-  const A=this.anchor(a),B=this.anchor(b)
-  if(A===null||B===null)return null
-  if(A===B)return [a,b]
+ streetNodes(A,B){
+  if(!this.prev||this.prev.length<this.map.length){
+   this.prev=new Int8Array(this.map.length)
+   this.scores=new Int32Array(this.map.length)
+   this.seen=[]
+  }
   const {q,map,scores,prev,seen}=this
   const dest=B<N?B:this.cells[B-N],x=dest%W,z=floor(dest/W)
   const layers=!this.low
@@ -309,25 +323,51 @@ export class Paths{
    }
   }
   if(!prev[B])return null
-  let raw=[b],n=B
+  const ids=[]
+  let n=B
   while(n!==A){
    const link=prev[n]
-   if(!link||raw.length>seen.length)return null
-   raw.push(this.point(n))
+   if(!link||ids.length>seen.length)return null
+   ids.push(n)
    const at=(n<N?n:this.cells[n-N])-dirs[(link&15)-1]
    n=(link&16)?this.alt.get(at):at
   }
-  raw.push(this.point(A),a);raw.reverse()
+  ids.push(A)
+  return ids.reverse()
+ }
+ search(a,b){
+  this.prepare()
+  const A=this.anchor(a),B=this.anchor(b)
+  if(A===null||B===null)return null
+  if(A===B)return [a,b]
+  const {map}=this,layers=!this.low
+  const ids=this.nativeStreet&&layers?this.nativeStreet(A,B):this.streetNodes(A,B)
+  if(!ids?.length)return null
+  const raw=[a]
+  for(let node of ids)raw.push(this.point(node))
+  raw.push(b)
   // String pulling with visibility and cost checks to preserve the contours of a sidewalk.
-  const output=[a]
+  const output=[a],pending=[]
+  // A miss can't stop the scan until 18 cells past the last good
+  // shortcut. Check that limiting candidate first. Earlier candidates
+  // need visibility tests only if it fails, and the latest clear one
+  // supersedes all of the others. Keep the original cost decisions.
+  const resolve=(from,best)=>{
+   for(let j=pending.length-1;j>=0;j--){
+    const id=pending[j]
+    if(this.clear(from,raw[id])){best=id;break}
+   }
+   pending.length=0
+   return best
+  }
   let i=0
   while(i<raw.length-1){
    const from=raw[i]
-   let best=i+1,prevLength=0,prevCost=0
+   let best=i+1,prevCost=0
    for(let j=i+1;j<min(raw.length,i+110);j++){
     const to=raw[j],p=raw[j-1]
     let len=distance(to,p)
-    prevLength+=len;prevCost+=len*(map[this.cell(to)]||11)
+    prevCost+=len*(map[this.cell(to)]||11)
     if(j<i+2)continue
     if(j>i+9&&j!==raw.length-1&&j%4!==0)continue
     let length=distance(from,to)
@@ -343,9 +383,17 @@ export class Paths{
      if(!t&&k>2&&k<R-2){bad=true;break}
      cost+=t||12
     }
-    if(!bad&&cost*length/R<prevCost*1.106+1&&this.clear(from,to))best=j
-    else if(j>best+17)break
+    const pass=!bad&&cost*length/R<prevCost*1.106+1
+    if(j<=best+17){
+     if(pass)pending.push(j)
+    }else if(pass&&this.clear(from,to)){
+     best=j;pending.length=0
+    }else{
+     best=resolve(from,best)
+     if(j>best+17)break
+    }
    }
+   best=resolve(from,best)
    i=best
    if(distance(output[output.length-1],raw[best])>.018)output.push(raw[best])
   }
@@ -403,9 +451,15 @@ export class Paths{
   const result=[start]
   for(let i=0;i<raw.length-1;){
    let j=i+1
-   for(let k=j+1;k<raw.length;k++){
-    if(this.clear(raw[i],raw[k],.366))j=k
-    else if(k>j+8)break
+   // As above, the first candidate which can end this scan is nine
+   // cells beyond j. Save the repeated walks over a long clear aisle.
+   while(j+1<raw.length){
+    const end=min(j+9,raw.length-1)
+    let k=end
+    while(k>j&&!this.clear(raw[i],raw[k],.366))k--
+    if(k===j)break
+    j=k
+    if(end===raw.length-1)break
    }
    if(distance(result[result.length-1],raw[j])>.014)result.push(raw[j])
    i=j
