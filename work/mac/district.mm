@@ -101,8 +101,7 @@ int main(int argc,char** argv){
   }
   for(NSNumber* ident in city.catalog)for(int l=0;l<3;l++)@autoreleasepool{
    const int k=ident.intValue;
-   bool car=k<12&&[NSFileManager.defaultManager fileExistsAtPath:path(folder,[NSString stringWithFormat:@"%02d.car",k])];
-   writer.add(MeshArchive::Actor,k,l,[city.game invokeMethod:@"asset" withArguments:@[ident,@(l),@(car)]]);
+   writer.add(MeshArchive::Actor,k,l,[city.game invokeMethod:@"asset" withArguments:@[ident,@(l)]]);
   }
   for(auto [k,v]:city.treeKeys)for(int l=0;l<3;l++)@autoreleasepool{
    writer.add(MeshArchive::Tree,k*10+v,l,[city.game invokeMethod:@"tree" withArguments:@[@(k),@(v),@(l)]]);

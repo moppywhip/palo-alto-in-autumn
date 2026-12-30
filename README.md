@@ -178,13 +178,12 @@ open "build/Palo Alto in Autumn.app"
 | `sh mac/compile test/lineP.mm -o build/lineP && build/lineP` | Ride both directions, check the window view, get off, skip ahead and leave using the map. |
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
-| `npm run web` | Generate the separate offline WebGL prototype at `../outputs/Palo Alto in Autumn.html` |
 
 The standard Mac build compiles three levels of detail for each street block. This takes several extra minutes at build time. The app reads nearby blocks from `streets.pack` and drops distant blocks from GPU memory. It checks a digest of the inputs so changing scene code disables stale data on a quick build. Run a standard build after changing signs, lighting, or the map.
 
 The smaller Mac build includes the same three levels of detail. It compiles nearby blocks on the Mac as you travel. The entire game works offline. Stanford Theatre, Local Union, Wildseed, Whole Foods, Town & Country, Lincoln, Paly and the creek have their arrival views ready at all four quality settings. For other destinations the map can show progress for a few seconds. You can switch destinations while the street loads.
 
-The WebGL prototype shares the town model but has its own controls and rendering. Use the Mac app for the guided walk, journal and full lighting. Build products, saved previews, downloaded reference photos and raw survey files stay outside Git.
+Build products, saved previews, downloaded reference photos and raw survey files stay outside Git.
 
 ## Source map
 

@@ -34,8 +34,8 @@ and turn left for the Dugout tables.
 The elevation is scaled against the street survey. Interior distances are
 estimates from the available views. Artwork, teams, diners and two games
 on the televisions are original. The swinging door, circulating ceiling
-fans, room lighting and both sports feeds run in the Mac renderer. The
-web prototype has a simplified TV shader. Staff areas, the private event
+fans, room lighting and both sports feeds run in the Mac renderer.
+Staff areas, the private event
 room and the rear of the building are outside the visitor route.
 
 Run `node test/pro541.mjs` for the independently walked routes, room exits,

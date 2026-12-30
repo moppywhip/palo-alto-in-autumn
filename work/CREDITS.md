@@ -101,6 +101,7 @@ three simplified meshes for different viewing distances.
 ## Software and type
 
 Apple's Metal, AppKit, JavaScriptCore and AVFoundation are provided by macOS.
-The experimental browser renderer uses Three.js. Fraunces, DM Sans, Oswald,
+The scene compiler uses Three.js Core for geometry and triangulation.
+Fraunces, DM Sans, Oswald,
 Yellowtail and UnifrakturMaguntia are used in the artwork. The distribution
 includes their licenses.

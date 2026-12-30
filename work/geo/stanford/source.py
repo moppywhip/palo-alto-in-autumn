@@ -74,8 +74,8 @@ def inputs():
 
 
 def prepare_basis(download=True):
-    # The transcoder is a build tool only. Use the same pinned Three.js
-    # archive as the web preview, and unpack just the two required files.
+    # Only the two Basis Universal transcoder files from the pinned
+    # Three.js archive are needed to prepare the campus textures.
     import tarfile
     package = work/'vendor/three.tgz'
     digest = '492c32ad1815b8ff261d398e0641e97df1f85fbc78cbc0a2d77bcf45de6e5cb0'

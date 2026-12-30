@@ -1,7 +1,7 @@
-import * as T from '../vendor/package/build/three.module.min.js'
+import {Path,ShapeUtils,Vector2} from '../vendor/package/build/three.core.min.js'
 import {M,cos,sin,TAU,pi,hypot,atan2,max,min,clamp,round,sqrt,tint} from './palette.js'
 import {paneCorners,sashOffset} from './sashLight.js'
-export {T}
+export const T={Path,ShapeUtils,Vector2}
 export const scales=[1,2.4,6.2,6,5.5,2.1,2.34,2.22,2.38,3.05,1.86,2.2,2.3,3.6,3.2,1.5,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2.9,2.5,1,1,1,1,1,3.4,1,1,1.75]
 export const add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]], sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]], mul=(p,s)=>[p[0]*s,p[1]*s,p[2]*s]
 export const unit=(x,y,z)=>{let k=1/(hypot(x,y,z)||1);return[x*k,y*k,z*k]}
@@ -147,18 +147,6 @@ export class Batch{
   const A=mul(add(mul(R,cos(roll)),mul(U,sin(roll))),w*.5)
   const B=mul(sub(mul(U,cos(roll)),mul(R,sin(roll))),l*.5)
   this.quad(sub(sub(p,A),B),add(sub(p,B),A),add(add(p,A),B),add(sub(p,A),B),c,m,n,flip?[1,0,0,1]:[0,0,1,1],ao)
- }
- mesh(mat){
-  if(!this.vi||!this.ii)return null
-  const g=new T.BufferGeometry()
-  const ib=new T.InterleavedBuffer(this.v.slice(0,this.vi*5),5)
-  g.setAttribute('position',new T.InterleavedBufferAttribute(ib,3,0))
-  g.setAttribute('uv',new T.InterleavedBufferAttribute(ib,2,3))
-  g.setAttribute('pigment',new T.BufferAttribute(this.c.slice(0,this.vi*4),4,true))
-  g.setAttribute('info',new T.BufferAttribute(this.n.slice(0,this.vi*4),4))
-  g.setIndex(new T.BufferAttribute(this.vi>=65536?this.i.slice(0,this.ii):new Uint16Array(this.i.subarray(0,this.ii)),1))
-  g.computeBoundingSphere()
-  return new T.Mesh(g,mat)
  }
 }
 export class Frame{

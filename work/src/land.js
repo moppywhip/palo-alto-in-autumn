@@ -25,8 +25,8 @@ export function ground(b,p){
   b.v[i+3]=(x*cos(.586)+z*sin(.586))/5.92
   b.v[i+4]=(x*sin(.586)-z*cos(.586))/5.92
  }
- // An integral repeat offset preserves UVs on WebGL while identifying
- // athletic surfaces for the close-up Metal material pass.
+ // An integral repeat offset identifies athletic surfaces while
+ // preserving the repeating texture on nearby courts.
  if(kind>=13&&kind<=16)for(let j=start;j<b.vi;j++)b.v[5*j+3]-=4096
 }
 // Share a miter at each point on the survey line. Separate boxes leave

@@ -61,7 +61,6 @@ import {wellSite,towerPark} from './well.js'
 import {openSeats} from './benches.js'
 import {Batch,bounds} from './mesh.js'
 import {landmarks} from './landmarks.js'
-import {Bounce} from './light.js'
 import {neighborhoodLines} from './lines.js'
 import {hawthorneFronts} from './hawthorneFronts.js'
 import {bryantFronts} from './bryantNorth.js'
@@ -72,11 +71,10 @@ import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
 import {registerCrowns} from './avenueSurvey.js'
-import {Grove} from './forest.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
-import {abs,hypot,floor,min,max} from './palette.js'
+import {hypot,floor,max} from './palette.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {cutRegion} from './regionCuts.js'
 const park=connected?cutRegion(campusOutline,new Set(['El Camino Real','University Avenue','Palm Drive','Quarry Road','Embarcadero Road','Sand Hill Road'])):null
@@ -108,18 +106,18 @@ export function prepareWorld(data){
   prepareGround(data)
 }
 export class World{
- constructor(data,view,prepared=false){
-  this.view=view;this.data=data;this.blocks=new Map();this.visible=new Set()
+ constructor(data,prepared=false){
+  this.data=data;this.blocks=new Map()
   if(!prepared)prepareWorld(data)
   this.nav=new Grounds(data,true)
   patioWalls(this.nav)
   diningWalls(this.nav)
   courtyardWalls(this.nav)
   ettanWalls(this.nav)
-  this.light=view?new Bounce(view,this.nav):{lamps:[],add(x,z,r=5,k=.86){this.lamps.push([x,z,r,k])}}
+  this.light={lamps:[],add(x,z,r=5,k=.86){this.lamps.push([x,z,r,k])}}
   const insert=(x,z,make,obj,rad=0)=>{
    let i=floor(x/cellSize),j=floor(z/cellSize),k=i*1000+j
-   if(!this.blocks.has(k))this.blocks.set(k,{k,i,j,x:(i+.5)*cellSize,z:(j+.5)*cellSize,list:[],level:-1,extra:0,mesh:null})
+   if(!this.blocks.has(k))this.blocks.set(k,{k,i,j,x:(i+.5)*cellSize,z:(j+.5)*cellSize,list:[],extra:0})
    let node=this.blocks.get(k)
    node.list.push([make,obj]);node.extra=max(node.extra,rad-29)
   }
@@ -210,14 +208,8 @@ export class World{
   // (non-blocking) shrubs even where a patch of soil continues beneath.
   this.nav.clearFurnitureBeds(data)
   understory(data,insert)
-  this.grove=view?new Grove(view,data.t,this.nav):null
   this.batch=new Batch(12000)
   this.batch.fenceParts=this.nav.fenceParts
-  this.last=[1e5,1e5];this.todo=[]
- }
- evict(cell){
-  if(cell.mesh){this.view.scene.remove(cell.mesh);cell.mesh.geometry.dispose();cell.mesh=null}
-  cell.level=-1;this.visible.delete(cell)
  }
  emit(cell,level){
   const b=this.batch;b.vi=b.ii=0
@@ -225,37 +217,5 @@ export class World{
   for(let [fn,p] of cell.list)fn(b,p,level)
   separatePanels(b)
   return b
- }
- create(cell,level){
-  const b=this.emit(cell,level)
-  this.evict(cell)
-  cell.level=level
-  let mesh=cell.mesh=b.mesh(this.view.mat)
-  if(mesh)this.view.scene.add(mesh)
-  this.visible.add(cell)
- }
- reset(){for(let cell of this.visible)this.evict(cell);this.last=[1e5,1e5];this.grove.reset();this.view.invalidate()}
- update(x,z,full=false){
-  this.light.update(x,z)
-  this.grove.update(x,z)
-  if(full||hypot(x-this.last[0],z-this.last[1])>3.75){
-   this.last=[x,z];this.todo=[]
-   let q=this.view.quality
-   for(let cell of this.blocks.values()){
-    let d=hypot(cell.x-x,cell.z-z)-cell.extra
-    let level=d<(q===0?50:q===1?74:89)?2:d<(q===0?92:q===1?133:150)?1:d<(q===0?204:262)?0:-1
-    if(cell.level===level)continue
-    if(cell.level>level&&d<([0,q===0?204:262,q===0?92:q===1?133:150,q===0?50:q===1?74:89][level+2])+14)continue
-    if(level<0)this.evict(cell)
-    else this.todo.push([cell,level,d+(level<cell.level?300:0)])
-   }
-   this.todo.sort((a,b)=>b[2]-a[2])
-  }
-  const start=performance.now()
-  while(this.todo.length){
-   const [cell,level]=this.todo.pop()
-   this.create(cell,level)
-   if(!full&&performance.now()-start>3.6)break
-  }
  }
 }

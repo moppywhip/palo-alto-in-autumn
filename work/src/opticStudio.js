@@ -6,7 +6,7 @@ import {max,clamp,rng,sin,cos,pi} from './palette.js'
 export function sight(n=0){
  return pic('eyes270/'+n,n?224:436,n?354:410,(p,W,H)=>{
   const r=rng(70243+n),w=W*2,h=H*2,high=!n,low=n===1
-  const base=p.canvas,canvas=base.ownerDocument?base.ownerDocument.createElement('canvas'):new base.constructor(w,h)
+  const base=p.canvas,canvas=new base.constructor(w,h)
   canvas.width=w;canvas.height=h
   const q=canvas.getContext('2d'),image=q.createImageData(w,h),d=image.data
   const data=new Float32Array(w*h),Z=new Float32Array(w*h).fill(-2)

@@ -1,10 +1,6 @@
-import {T} from './mesh.js'
-import {hex,M} from './palette.js'
-const size=6144
-let canvas,pen,texture,x=4,y=4,line=0
-const glyphs=new Map(),shelves=[]
-// Both renderers pack original wall art with the page of printed labels.
-// The native compiler reads the source once, never at game startup.
+import {M} from './palette.js'
+// The print pass draws the lettering once. The game resolves the same
+// artwork IDs to their packed rectangles in the signed resources.
 const paintings=new Map()
 export function hang(name,image){paintings.set(name,image)}
 export function painting(name,w,h){
@@ -13,52 +9,11 @@ export function painting(name,w,h){
   if(image)g.drawImage(image,0,0,width,height)
  })
 }
-export async function loadAssets(source){
- const tiles=new Uint8Array(512*512*4*48)
- const scratch=document.createElement('canvas')
- scratch.height=scratch.width=512
- const graphics=scratch.getContext('2d',{willReadFrequently:true})
- graphics.translate(0,512);graphics.scale(1,-1)
- const img=async data=>{
-  let pic=new Image;pic.src='data:image/webp;base64,'+data;await pic.decode();return pic
- }
- await Promise.all(Object.entries(source).map(async ([i,d])=>{
-  const pic=await img(d)
-  graphics.clearRect(0,0,512,512)
-  graphics.drawImage(pic,0,0,512,512)
-  tiles.set(graphics.getImageData(0,0,512,512).data,i*512*512*4)
- }))
- const diffuse=new T.DataArrayTexture(tiles,512,512,48)
- diffuse.wrapS=diffuse.wrapT=T.RepeatWrapping
- diffuse.generateMipmaps=true;diffuse.minFilter=T.LinearMipmapLinearFilter;diffuse.magFilter=T.LinearFilter
- diffuse.anisotropy=4;diffuse.needsUpdate=true
- await Promise.all(['400 40px Blackletter','500 28px Fraunces','600 28px Sans','700 32px Narrow','400 64px Script'].map(v=>document.fonts.load(v)))
- canvas=document.createElement('canvas');canvas.width=canvas.height=size
- pen=canvas.getContext('2d')
- texture=new T.CanvasTexture(canvas)
- texture.wrapS=texture.wrapT=T.ClampToEdgeWrapping
- texture.minFilter=T.LinearMipmapLinearFilter;texture.magFilter=T.LinearFilter
- texture.anisotropy=4
- hang('Orchids',await img(__ORCHIDS__))
- return {diffuse,texture}
-}
 let host=null
 export function setPrinter(fn){host=fn}
 export function pic(id,w,h,draw){
- if(host)return host(id,w,h,draw)
- if(glyphs.has(id))return glyphs.get(id)
- let row=shelves.filter(s=>s.x+w<size-4&&s.h>=h&&s.h<=h*1.25).sort((a,b)=>a.h-b.h)[0]
- if(!row){
-  if(line+h+12>size){console.warn('Sign atlas is full');return [0,0,0,0]}
-  row={x:4,y:line+4,h};shelves.push(row);line+=h+8
- }
- x=row.x;y=row.y;row.x+=w+8
- pen.save();pen.translate(x,y);pen.beginPath();pen.rect(0,0,w,h);pen.clip()
- draw(pen,w,h)
- pen.restore()
- const uv=[(x+.5)/size,1-(y+h-.5)/size,(x+w-.5)/size,1-(y+.5)/size]
- glyphs.set(id,uv);texture.needsUpdate=true
- return uv
+ if(!host)throw new Error('Sign printer not installed for '+id)
+ return host(id,w,h,draw)
 }
 export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tracking=0,italic=false){
  ctx.save()
@@ -97,4 +52,3 @@ export function sign(f,x,y,z,w,h,text,c=0xffffff,font='Sans',weight=640,tracking
  let uv=typeof text==='string'?labelUV(text,font,weight,tracking,w/h,'','#fff',hi):text
  f.front(x,y,z,w,h,c,lit?M.LIT:M.SIGN,uv)
 }
-export function usage(){return {tiles:glyphs.size,ratio:line/size}}

@@ -15,7 +15,7 @@ const dir=(process.env.AUTUMN_READY||'build/ready')+'/'
 mkdirSync(dir,{recursive:true})
 let data=JSON.parse(readFileSync('geo/world.json'))
 setPrinter(()=>[0,0,1,1])
-let world=new World(data,null),guide=new Paths(world.nav)
+let world=new World(data),guide=new Paths(world.nav)
 const resolution=connected?1.75:2
 let sheet=createCanvas(mapSheet[2]*resolution,mapSheet[3]*resolution)
 baseMap(sheet.getContext('2d'),data,connected?campusPaper(dir+'../campus.ink'):null)

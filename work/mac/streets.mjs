@@ -1,4 +1,4 @@
-// The same weights and extra deck links used by the browser pathfinder.
+// Use the same weights and extra deck links as the route planner.
 // A zero-weight cell blocks the path, including a link with no neighbour.
 import {streetSize} from '../src/walk.js'
 export function streets(paths){

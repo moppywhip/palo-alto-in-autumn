@@ -14,7 +14,7 @@ import {rng,M} from '../src/palette.js'
 import {firstMeasured} from '../src/avenueSurvey.js'
 import {plant} from '../src/forest.js'
 setPrinter(()=>[0,0,1,1])
-const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
+const world=new World(JSON.parse(readFileSync('geo/world.json')))
 const blocks=new Map()
 function section(x,z){
  const k=Math.floor(x/128)*128,v=Math.floor(z/128)*128,id=k+v*1e4

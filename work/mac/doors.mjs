@@ -15,7 +15,7 @@ import {streets} from './streets.mjs'
 import {writeExit} from './encodeDoor.mjs'
 
 const out=(process.env.AUTUMN_READY||'build/ready')+'/doors.json'
-const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
+const world=new World(JSON.parse(readFileSync('geo/world.json')))
 const fields={}
 let cells=0,bytes=0
 function save(paths,grid,step=roomStep){

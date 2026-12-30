@@ -97,7 +97,7 @@ def package(directory,ready,compile=True):
  plist=dict(CFBundleName=name, CFBundleDisplayName=name,CFBundleDevelopmentRegion='en',
   CFBundleIdentifier='garden.paloalto.autumn', CFBundleExecutable='Autumn',
   CFBundleIconFile='Autumn.icns', CFBundlePackageType='APPL',
-  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.53.0',CFBundleVersion='5300',
+  CFBundleInfoDictionaryVersion='6.0',CFBundleShortVersionString='0.53.3',CFBundleVersion='5303',
   LSMinimumSystemVersion='14.0',NSPrincipalClass='NSApplication',NSHighResolutionCapable=True,
   LSApplicationCategoryType='public.app-category.adventure-games',
   NSHumanReadableCopyright='City of Palo Alto Open GIS  •  USGS 3DEP  •  Stanford Open Campus Map  •  © OpenStreetMap contributors')
@@ -113,7 +113,7 @@ def package(directory,ready,compile=True):
   if f.is_file() and not f.name.startswith('.') and f.name not in ('lamps.lzfse','village.lzfse'):shutil.copyfile(f,resources/f.name)
  notices='Palo Alto in Autumn\n\nCity of Palo Alto Open GIS · USGS 3DEP\nContains data from the Stanford Open Campus Map and © OpenStreetMap contributors, ODbL 1.0.\nhttps://www.openstreetmap.org/copyright\n'
  if Path('CREDITS.md').exists():notices+='\n'+Path('CREDITS.md').read_text()
- for folder in ('package','fraunces','yellowtail','unifrakturmaguntia','dm-sans','oswald'):
+ for folder in ('package','press/fraunces','yellowtail','unifrakturmaguntia','press/dm-sans','press/oswald'):
   notices+='\n\n'+(Path('vendor')/folder/'LICENSE').read_text()
  (resources/'Credits.txt').write_text(notices)
  if compile:run('sh','mac/compile','mac/Main.mm','-o','build/Autumn')

@@ -51,7 +51,7 @@ export function portrait(data,depth,w,h,x0,y0,a,zoom,id,r){
 export function studioPrint(p,W,H,seed,count){
  const r=rng(24153+seed*1631),w=W*2,h=H*2
  const base=p.canvas
- const canvas=base.ownerDocument?base.ownerDocument.createElement('canvas'):new base.constructor(w,h)
+ const canvas=new base.constructor(w,h)
  canvas.width=w;canvas.height=h
  const q=canvas.getContext('2d'),frame=q.createImageData(w,h),image=frame.data
  const data=new Float32Array(w*h),Z=new Float32Array(w*h).fill(-2),wash=r.b(84,175)

@@ -25,8 +25,7 @@ function bowl(){
  })
 }
 function phoScript(){
- // Write the diacritics separately so the same lettering survives when
- // the browser only has the included Latin brush face.
+ // Draw the diacritics missing from the included Latin brush face.
  return pic('pho-brush',535,143,(g,w,h)=>{
   for(let i=0;i<2;i++){
    let col=i?'#b52740':'#fff6f3'
@@ -410,4 +409,3 @@ export function walls185(g){
  sidewalk185(null,q=>g.rect(q,0,0,.669,1.611,.069))
  hanoiSolids(g)
 }
-

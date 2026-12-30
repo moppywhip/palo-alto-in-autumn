@@ -21,7 +21,7 @@ import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './avenue.js'
 import {Frame,segment,edge} from './mesh.js'
-import {carModel,specs,paint} from './motors.js'
+import {carTrim,specs,paint} from './motors.js'
 import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {portals,pavementHeight,passageAt} from './under.js'
 import {places} from './places.js'
@@ -387,7 +387,7 @@ export class StreetLife{
   // Let vehicles settle into their first queues before the player arrives.
   for(let j=0;j<100;j++)this.move(.088,-8.8+j*.088,1e6,1e6)
  }
- model(key,lv){return mealKeys.includes(key)?mealMesh(key,lv):liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carModel(key,lv)}
+ model(key,lv){return mealKeys.includes(key)?mealMesh(key,lv):liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carTrim(key,lv)}
  waitForCoach(platform,passenger=null){
   // Explicitly waiting at a stop (or skipping the rest of a ride) runs
   // the fleet up to open doors. No changes to the sun or the train clock.

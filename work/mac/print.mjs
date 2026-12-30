@@ -26,7 +26,7 @@ setPrinter((id,w,h,draw)=>{
  if(!arts.has(id))arts.set(id,{id,w,h,draw})
  return empty
 })
-const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
+const world=new World(JSON.parse(readFileSync('geo/world.json')))
 console.time('Compile signs')
 for(let key of world.life.catalog)world.life.model(key,2)
 // Stream the highest-detail blocks in each region to the indirect light

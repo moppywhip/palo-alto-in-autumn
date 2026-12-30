@@ -1,10 +1,10 @@
 import sys,json,subprocess,hashlib,tarfile,base64
 from pathlib import Path
-for n,var in [('unifrakturmaguntia',''),('yellowtail',''),('dm-sans','-variable'),('fraunces','-variable'),('oswald','-variable')]:
+for n in ('unifrakturmaguntia','yellowtail'):
  if len(sys.argv)>1 and n not in sys.argv[1:]:continue
  dest=Path(__file__).parent/n
  dest.mkdir(exist_ok=True)
- name='@fontsource'+var+'/'+n
+ name='@fontsource/'+n
  def read(url):return subprocess.check_output(['curl','-fsSL','--max-time','40',url])
  info=json.loads(read('https://registry.npmjs.org/'+name+'/latest'))
  url=info['dist']['tarball']

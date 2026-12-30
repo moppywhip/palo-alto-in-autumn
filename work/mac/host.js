@@ -3,7 +3,6 @@
 import {switchCoachView} from '../src/shuttleRide.js'
 import {vehicleGrades,campusCrossings} from '../src/marguerite.js'
 import {shrubModel,gardenModels} from '../src/understory.js'
-import {carTrim} from '../src/motors.js'
 import {World,prepareWorld} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {diningGain} from '../src/dining.js'
@@ -29,7 +28,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   raw=JSON.stringify(data)
   data.pedestrianPaths=[]
  }else if(compiled)data.pedestrianPaths=input[1]
- const world=new World(data,null,compiled||baking)
+ const world=new World(data,compiled||baking)
  if(compiled)delete data.pedestrianPaths
  world.batch.growth=[]
  world.batch.looseLeaves=true
@@ -51,7 +50,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   info(){
    return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
-  asset(id,lod,vehicle=false){return record(vehicle?carTrim(id,lod):world.life.model(id,lod))},
+  asset(id,lod){return record(world.life.model(id,lod))},
   streetGrid(w,h,grid,lower,find){return walker.planner.useStreets(w,h,grid,lower,find)},
   routesFromShops(data){walker.planner.doors=JSON.parse(data)},
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},

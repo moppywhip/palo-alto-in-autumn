@@ -9,7 +9,6 @@
   "scripts": {
     "build": "python3 mac/build.py",
     "release": "python3 mac/build.py --release --zip",
-    "web": "python3 build.py --release",
     "test": "node --test --test-concurrency=2 test/*.mjs",
     "smoke": "\"build/Palo Alto in Autumn.app/Contents/MacOS/Autumn\" --self-test \"$PWD/build/frames\""
   },

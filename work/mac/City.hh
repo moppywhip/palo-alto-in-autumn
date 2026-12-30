@@ -507,7 +507,8 @@ struct City{
    int key=ident.intValue;
    NSData* file=key<12?[NSData dataWithContentsOfFile:path(base,[NSString stringWithFormat:@"%02d.car",key])]:nil;
    MeshArchive::Record src;
-   auto shape=archive.read(MeshArchive::Actor,key,level,src)?mesh(nil,&src):mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level),@(file!=nil)]]);
+   if(key<12&&!file)throw std::runtime_error("Missing vehicle model "+std::to_string(key));
+   auto shape=archive.read(MeshArchive::Actor,key,level,src)?mesh(nil,&src):mesh([game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);
    if(key==86||key==87||key==198)fleet[key]={-2.89f,3.24f,1.038f,11.196f};
    if(file){
     shape=vehicleMesh(dev,file,key,level,shape);
