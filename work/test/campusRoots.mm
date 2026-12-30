@@ -70,6 +70,23 @@ struct Visits {
         {-3,4.12},{-11.65,4.75},{-18.6,4.81},{-18.45,-8.56},
         {-8.66,-8.44}},
        float2{-2453,925},-.552,16.4,21.9);
+  // The survey includes a second forecourt above part of the stone
+  // stair. Approach the doors from each side and from the sculpture.
+  const float2 cantor={-1443.273,273.151};
+  const float facing=-.408504f;
+  both({{-7.37,18.9},{-4.12,15.5},{-4.09,10.35},{3.12,10.35},
+        {3.12,15.47},{-4.12,15.5}},cantor,facing,2.48,2.57);
+  for(float u:{-5.69f,-3.65f,-1.f,1.f,3.65f,5.6f}){
+   both({{u,11.35},{u,-5.44}},cantor,facing,2.48,4.91,.188);
+   auto q=local(cantor.x,cantor.y,facing,{u,-5.44});
+   float h=w.grade(q.x,q.y);
+   check(fabsf(h-4.88f)<.03,"Wrong landing height",q,h);
+  }
+  for(float2 p:{float2{-1.694,12.71},float2{.87,12.71},float2{8.24,15.185}}){
+   auto q=local(cantor.x,cantor.y,facing,p);
+   float h=w.grade(q.x,q.y);
+   check(w.solid(q.x,q.y,h,.286f),"Missing museum fixture",q,h);
+  }
   // Over the terraced lawn and the central aisle. The audience side
   // of each low retaining wall is a step. Check both stage stairways.
   const float2 frost={-1422.5845,771.0315};

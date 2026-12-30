@@ -99,6 +99,20 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   }
   if(look.detail.z>0.f&&image.a<half(look.detail.z))discard_fragment();
   base*=unpremul(image);
+  if(art==-10||art==-11){
+   // The three transoms were recorded in deep shade. Relight the
+   // figures with the sun and bounced light under the portico.
+   if(art==-10)base*=float3(2.61f,2.77f,2.96f);
+   // Venetian glass pieces are only visible at the lowest mip levels.
+   // Filter out the relief before a cell shrinks to a single pixel.
+   float2 st=float2(dot(p.xz,float2(.917716f,-.39724f)),p.y)*51.f;
+   float close=1.f-smoothstep(.26f,.83f,max(length(dfdx(st)),length(dfdy(st))));
+   float2 at=floor(st+.5f);
+   float pebble=hash(at)-.5f;
+   float joint=1.f-smoothstep(.015f,.108f,min(abs(fract(st.x)-.5f),abs(fract(st.y)-.5f)));
+   base*=1.f+close*(.21f*pebble-.143f*joint);
+   rough+=close*.29f*pebble;
+  }
  }else if(m==1||m==3||m==4||m==14||m==44||m==5||m==8||m==12||m==2){
   float2 st=abs(n.y)>.7f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
   float r=m==3||m==2?5.49f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;

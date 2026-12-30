@@ -23,6 +23,21 @@ https://www.openstreetmap.org/copyright
   California Photographs in Carol M. Highsmith's America Project, Library
   of Congress, Prints and Photographs Division. The [3,840-pixel version](https://commons.wikimedia.org/wiki/File:Memorial_Church_on_the_Stanford_University_campus_in_Palo_Alto,_California_LCCN2013634782.tif)
   supplies the color image registered to the modeled stonework.
+* The yellow sculpture in front of the Cantor Arts Center depicts
+  [Deborah Kass, *OY/YO*, 2019](https://museum.stanford.edu/exhibitions/deborah-kass-oyyo).
+  The game uses a new mesh based on the dimensions of the Stanford installation.
+* The Cantor mosaics were made by Salviati to designs by Antonio Paoletti.
+  The wall textures use these Wikimedia Commons photographs, mapped to
+  the individual recesses and lit in the game. The image files and any
+  adaptations of the photographs are available under the licenses below.
+  * [Rome](https://commons.wikimedia.org/wiki/File:Rome_mosaic_Cantor_Art_Center_Stanford.jpg),
+    [Sculpture](https://commons.wikimedia.org/wiki/File:Sculpture_mosaic_Cantor_Art_Center_Stanford.jpg)
+    and [Archeology](https://commons.wikimedia.org/wiki/File:Archeology_Mosaic_Cantor_Art_Center_Stanford.jpg)
+    by Stevensaylor, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  * The Painting panel uses [Stanford University, Cantor Arts Center, May 28, 2023 – 80](https://commons.wikimedia.org/wiki/File:Stanford_University,_Cantor_Arts_Center,_May_28,_2023_-_80.jpg)
+    by 94rain, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  * The panels over the three doors use [Iris & B. Gerald Cantor Center for Visual Arts, Stanford, California – 20060728](https://commons.wikimedia.org/wiki/File:Iris_%26_B._Gerald_Cantor_Center_for_Visual_Arts,_Stanford,_California_-_20060728.jpg)
+    by David Monniaux, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 ## City and landscape
 

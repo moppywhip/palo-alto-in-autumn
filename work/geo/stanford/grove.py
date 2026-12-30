@@ -16,6 +16,7 @@ from boundary import belongs, offset
 import south
 import courtyard
 import frost
+import cantor
 
 geometry = 'vegetation/trees-forest.glb'
 instances = 'vegetation/trees-instances.csv'
@@ -138,6 +139,7 @@ def locations(keys,bounds):
     south.transplant(x,y,z,W)
     courtyard.plant(x,y,z,W)
     frost.landscape(x,y,z,keep)
+    cantor.planting(x,z,keep)
     heading=np.arctan2(S,E)-R
     # Record cos/sin scaled to the width of each crown.
     plant=np.column_stack([x,y,z,H,np.cos(heading)*W,np.sin(heading)*W,T,tags]).astype('<f4')

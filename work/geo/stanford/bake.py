@@ -25,6 +25,7 @@ import gridiron
 import bowl
 import courtyard
 import flomo
+import cantor
 import frost
 import soundcheck
 import south
@@ -152,9 +153,13 @@ class Library:
             # Foot contacts can straddle two narrow treads of a stair
             # or the bevel on a fountain landing.
             inlay=-3
+        if name=='mosaic transom':
+            inlay=-10
+        if name=='salviati smalti':
+            inlay=-11
         if name=='stadium floodlight':
             inlay=-4
-        if name in ('garden walkway','timber landing','frost landing','frost hardwood','frost apron grass'):
+        if name in ('garden walkway','cantor granite landing','timber landing','frost landing','frost hardwood','frost apron grass'):
             inlay=-7
         if name=='stage lens':
             inlay=-8
@@ -230,6 +235,16 @@ class District:
                 ix=frost.retain(key,coords,ix)
                 if not len(ix):
                     continue
+            if name==cantor.hall:
+                ix=cantor.retain(material.get('name'),coords,ix)
+                if not len(ix):
+                    continue
+            if name==cantor.hall and material.get('name')=='cantor_legacy_forecourt':
+                # The court meets the curb. This also drops the 16
+                # overlapping copies of the treads, which flicker at a
+                # slightly different pitch from the dressed granite.
+                self.overlay(None,cantor.plaza(),'ground','Cantor court')
+                continue
             if name==flomo.hall:
                 ix=flomo.portals(material.get('name'),coords,ix)
             if category=='ground':
@@ -323,6 +338,11 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name==cantor.hall and material.get('name')=='maus_granite':
+                treads=cantor.treads(coords,ix)
+                step=self.library.add(source,{**material,'name':'cantor granite landing'},'ground')
+                v['c'][treads,3]=step%256
+                v['n'][treads,3]=step//256-64
             if name==flomo.hall and material.get('name')=='flomo_rib':
                 treads=flomo.treads(coords,ix)
                 step=self.library.add(source,{**material,'name':'garden walkway'},'ground')
@@ -386,6 +406,8 @@ class District:
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
+        if name==cantor.hall:
+            self.overlay(None,cantor.fittings(),'buildings','Cantor forecourt')
         if name=='buildings/w836474103-memorial-church.glb':
             self.overlay(source,memorial.Portico().complete(),'buildings','bronze doors')
 
