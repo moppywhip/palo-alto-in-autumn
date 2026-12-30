@@ -17,6 +17,7 @@ export function passingSpace(scene,x,y,z,heading,radius,reach=0,pace=0,forecast=
   const u=cos(heading)*reach,v=sin(heading)*reach
   list.push({x:x-u,y,z:z-v,r:radius*.813,fx,fz},{x:x+u,y,z:z+v,r:radius*.813,fx,fz})
  }
+ return q
 }
 
 // A little lead-in keeps a glancing approach from looking like a collision.

@@ -11,6 +11,10 @@ import {planPass,walkingPace} from '../src/guidePassing.js'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const {life}=world,crowd=life.crowd,district=crowd.nav
 const downtown=[[-37.891,-9.686],[-78.5,-10.25]]
+// Last approach to the Stanford Theatre returning from the Rodin
+// garden. Two waiting pedestrians constrict the landing on opposite sides.
+const curb=[[-104.8,-9.52-29.2*.73/53.25],[-80.75,-10.25],[-78.5,-11],[-77,-10.25]]
+const returnCurb=[[-86.4,-9.52-47.6*.73/53.25],[-130,-9.575]]
 const oval=[[-1749.548,582.88],[-1749.6,582.9],[-1754.5,599.8],[-1804,620]]
 const asset=(process.env.AUTUMN_READY||'build/ready')+'/circulation.json'
 const ways=crowd.ways,stills=crowd.static
@@ -30,12 +34,13 @@ function check(line,hz,delay,ride){
  crowd.nav=nav;crowd.ways=school?[]:ways;crowd.static=school?[]:stills
  // Treat a new approach as a fresh visit, with no previous skinning data.
  crowd.frameNo+=3
- const dt=1/hz,time=(school?678+16/30:90+38/60)+delay
+ const ramp=line===curb||line===returnCurb
+ const dt=1/hz,time=(school?678+16/30:ramp?554.8:90+38/60)+delay
  const path=new Trail(line,{}),p={x:line[0][0],z:line[0][1]}
  const pace=ride?8.4:3.22
  const w={bike:ride,p,guiding:true,trail:path,speed:pace,g:nav}
  let closest=8,slow=pace
- for(let n=0;path.at<(school?16:12);n++){
+ for(let n=0;path.at<(school||ramp?16:12);n++){
   assert(n<hz*9,'Stopped on the footway')
   life.passers.length=0;life.count=0
   crowd.update(life,p.x,p.z,time+n*dt,dt,{active:true,w,speed:w.speed})
@@ -115,6 +120,10 @@ for(const hz of [30,60,120]){
  check(downtown,hz,0,true)
  check(downtown,hz,-2.666,false)
  check(downtown,hz,-3.096,false)
+ for(const delay of [-.726,0,.834,69.25])check(curb,hz,delay,false)
+ check(curb,hz,0,true)
+ check(returnCurb,hz,1.25,false)
+ check(returnCurb,hz,3.5,true)
 }
 assert(bodies>220)
 if(existsSync(asset)){

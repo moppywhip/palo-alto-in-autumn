@@ -19,6 +19,32 @@ export function guidedPoint(path,s){
  return offset(path,s,path.pass)
 }
 
+// A person leaving a crossing will often pause and turn in the next
+// second. Extrapolating their current stride puts them in the road. The
+// signal cycle gives us the same positions the animation will use.
+function expected(q,t){
+ if(!q.signal)return [q.x+(q.fx||0)*min(t,1.54),q.z+(q.fz||0)*min(t,1.54)]
+ const x=t*6,i=Math.floor(x),cache=q.samples??=[]
+ const a=cache[i]??=q.signal(i/6),b=cache[i+1]??=q.signal((i+1)/6)
+ return [mix(a[0],b[0],x-i),mix(a[1],b[1],x-i)]
+}
+
+function crossingPass(q,x,z,u,v,dt,pace,horizon){
+ let d=0,closest=Infinity
+ let [a,b]=expected(q,dt)
+ a-=x;b-=z
+ const step=pace/6
+ for(let from=0;from<horizon;from+=step){
+  const [A,B]=expected(q,dt+(from+step)/pace)
+  const dx=A-x-u*(from+step)-a,dz=B-z-v*(from+step)-b
+  const k=max(0,min(1,-(a*dx+b*dz)/max(.000001,dx*dx+dz*dz)))
+  const r=(a+k*dx)**2+(b+k*dz)**2
+  if(r<closest){d=from+step*k;closest=r}
+  a+=dx;b+=dz
+ }
+ return d
+}
+
 function clear(path,nav,list,arc,pace,margin,dt,under){
  const base=path.at
  const steps=Math.ceil((arc.end-base)/.22)
@@ -35,10 +61,11 @@ function clear(path,nav,list,arc,pace,margin,dt,under){
   const [u,v]=path.point(base+d)
   const guide=under&&passageAt(u,v)
   if(abs(y-(guide?pavementHeight(guide,u,v):nav.height(u,v)))>.079)return false
-  const time=min(d/pace+dt,1.54)
+  const time=d/pace+dt
   for(const q of list){
    if(abs(y-q.y)>.686)continue
-   const dx=x-q.x-(q.fx||0)*time,dz=z-q.z-(q.fz||0)*time
+   const [X,Z]=expected(q,time)
+   const dx=x-X,dz=z-Z
    if(dx*dx+dz*dz<(q.r+margin)**2)return false
   }
  }
@@ -61,13 +88,14 @@ export function planPass(path,nav,p,list,speed,bike,dt){
   if(abs(q.y-y)>.686)continue
   const dx=q.x-x+(q.fx||0)*dt,dz=q.z-z+(q.fz||0)*dt
   const U=u-(q.fx||0)/pace,V=v-(q.fz||0)/pace
-  const d=(dx*U+dz*V)/max(.01,U*U+V*V)
+  const d=q.signal?crossingPass(q,x,z,u,v,dt,pace,horizon):(dx*U+dz*V)/max(.01,U*U+V*V)
   if(d<.81||d>horizon||d>=best)continue
   const s=start+d,[a,b]=guidedPoint(path,s)
   // Hold the chosen side until the first person's shoulders clear.
   // A second encounter beyond them can extend the passing motion.
   if(path.pass&&s<=path.pass.in+.4)continue
-  const ax=q.x+(q.fx||0)*(d/pace+dt)-a,az=q.z+(q.fz||0)*(d/pace+dt)-b
+  const [qx,qz]=expected(q,d/pace+dt)
+  const ax=qx-a,az=qz-b
   if(ax*ax+az*az>(q.r+(path.pass?.379:bike?.56:.477))**2)continue
   hit=q;best=d;at=s
  }
@@ -76,7 +104,8 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  const len=hypot(A-a,B-b)
  if(len<.75)return
  const nx=-(B-b)/len,nz=(A-a)/len
- const side=(hit.x+(hit.fx||0)*(best/pace+dt)-a)*nx+(hit.z+(hit.fz||0)*(best/pace+dt)-b)*nz
+ const [hx,hz]=expected(hit,best/pace+dt)
+ const side=(hx-a)*nx+(hz-b)*nz
  // Give a moving person priority. Passing ahead of them buys less
  // room than following behind as their shoulder clears the crossing.
  const across=(hit.fx||0)*nx+(hit.fz||0)*nz
@@ -85,6 +114,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  const end=min(path.total,at+(bike?5.14:3.4))
  if(end-at<.81)return
  const duration=min(best*.4,shoulder)
+ let first
  for(const room of [bike?.747:.659,.494,.374]){
   for(const sign of [preferred,-preferred]){
    const bias=side+sign*(hit.r+room)
@@ -93,12 +123,50 @@ export function planPass(path,nav,p,list,speed,bike,dt){
     const finish=min(path.total,end+extra)
     const hold=min(shoulder+extra,(finish-at)*.718)
     const arc={start,in:at-duration,out:at+hold,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
+    first??=arc
     if(clear(path,nav,list,arc,pace,min(.371,room-.013),dt,p.cut)){
      path.pass=arc
      return
     }
     if(finish===path.total)break
    }
+  }
+ }
+ passPair(path,nav,p,list,hit,first,at,pace,bike,dt)
+}
+
+// Two people waiting on opposite sides of a curb ramp can block
+// every single passing arc. Join a second arc to the first while
+// both are still ahead, then check the entire route against the
+// sidewalk, the curb and the other people in view.
+function passPair(path,nav,p,list,hit,first,at,pace,bike,dt){
+ if(!first||!hit.signal&&hypot(hit.fx||0,hit.fz||0)>.21)return
+ const [x,z]=path.point(at),[X,Z]=path.point(at+1)
+ const u=X-x,v=Z-z
+ if(u*u+v*v<.96)return
+ let next,gap=4.66
+ for(const q of list){
+  if(q===hit||abs(q.y-hit.y)>.302||!q.signal&&hypot(q.fx||0,q.fz||0)>.21)continue
+  const dist=(q.x-x)*u+(q.z-z)*v
+  const [X,Z]=expected(q,dt+max(0,at-path.at+dist)/pace)
+  const dx=X-x,dz=Z-z,d=dx*u+dz*v
+  if(d<1.85||d>=gap||abs(dz*u-dx*v)>1.21)continue
+  next={x:X,z:Z,r:q.r};gap=d
+ }
+ if(!next)return
+ const center=at+gap,[a,b]=path.point(center)
+ if(hypot(a-x-u*gap,b-z-v*gap)>.16)return
+ const side=(next.z-b)*u-(next.x-a)*v,sign=side>0?-1:1
+ const end=min(path.total,center+(bike?5.14:3.4))
+ if(end<center+1.73)return
+ const start=at+.203,shoulder=bike?1.48:1.17
+ for(const room of [bike?.655:.592,.438]){
+  const bias=side+sign*(next.r+room)
+  if(abs(first.z*u-first.x*v-bias)>(gap-.52)*(bike?.515:.788))continue
+  const arc={start,in:center-.31,out:center+shoulder,end,x:-v*bias,z:u*bias,previous:first}
+  if(clear(path,nav,list,arc,pace,.366,dt,p.cut)){
+   path.pass=arc
+   return
   }
  }
 }

@@ -100,16 +100,22 @@ export function crossing(time,r){
  let d=p>=36?-1:1,u=mod(p-start,36)
  if(p%36<start)d=-d
  const {leave,shift}=r
- const wait=leave/1.206,k=clamp(u/span)
- let before=clamp((u-span-.344)/wait),after=clamp((36-u-.429)/wait)
- let retreat=before*after
- const facing=pi*.5*(smooth(span-.28,span+.612,u)+smooth(35.242,36,u))
+ // Both directions share one waiting point. The two crossing lanes
+ // put the near and far foot on different sides of the curb ramp.
+ const away=leave-side*d*shift,back=leave+side*d*shift
+ const wait=away/1.206,k=clamp(u/span)
+ const before=clamp((u-span-.344)/wait),after=clamp((36-u-.429)*1.206/back)
+ const out=smooth(span-.28,span+.612,u),into=smooth(35.242,36,u)
+ // Complete the turn on the sidewalk before the return trip.
+ // Sliding sideways while turning also confuses passing predictions.
+ const turn=smooth(span+wait+1.147,span+wait+2.536,u)
+ const heading=pi*.5*(out-2*turn-into)
  let off=(2*k-1)*tail*d
- let lateral=side*(leave*retreat)+d*shift*cos(facing)
- let fast=u<span,v=fast?1:(before>0&&before<1)||(after>0&&after<1)?.807:0
+ let lateral=side*leave*before*after+d*shift*(after-before)
+ let fast=u<span,v=fast?1:(before>0&&before<1)||(after>0&&after<1)?1.206/1.468:0
  let x=r.x+(along?off:lateral),z=r.z+(along?lateral:off)
- let a=(along?0:pi/2)+(d<0?pi:0)+facing*side*d*(along?1:-1)
- let distance=2*k*tail+leave*(before+1-after)
+ let a=(along?0:pi/2)+(d<0?pi:0)+heading*side*d*(along?1:-1)
+ let distance=2*k*tail+away*before+back*(1-after)
  return [x,z,a,v,distance]
 }
 
@@ -208,4 +214,3 @@ function stepCrossing(time,r){
  let v=clamp((finish-u)*5)+clamp((u-begin)*5)
  return [x,z,yaw,v,(dir===1?travel:travel+len)+2*resume]
 }
-

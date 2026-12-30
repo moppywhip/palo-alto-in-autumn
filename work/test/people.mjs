@@ -32,7 +32,11 @@ for(let {path} of c.ways)for(let t=0;t<=path.len;t+=.121)for(let s of [-.49,0,.4
  clear(x,z)
 }
 for(let r of c.crossings)for(let i=0;i<720;i++){
- let [x,z]=crossing(i*.1,r)
+ let [x,z,a]=crossing(i*.1,r)
+ // The pedestrian must face the direction they walk on the way back
+ // to the light, too. Keep the turn within the stationary interval.
+ const [X,Z]=crossing(i*.1+.025,r)
+ assert((X-x)*Math.cos(a)+(Z-z)*Math.sin(a)>-.004,'Backing up at '+[x,z])
  clear(x,z)
  if(g.height(x,z)<.099)assert.equal(signalPhase(i*.1,!r.along),0)
 }
