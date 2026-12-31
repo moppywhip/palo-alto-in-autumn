@@ -676,7 +676,7 @@ export class Grounds{
    else if(p.z>=california[1]&&z<california[1]&&x<oxford[0])z=california[1]
    else if(p.z>=oxford[1]&&z<oxford[1]&&x<bryant[0])z=oxford[1]
    if(z>platforms[1]){
-    // Grant continues south to Sheridan on the west side only. Use
+    // The Grant walk branches to Sheridan and Park. Use
     // the shallower row to move across the join in either direction.
     const spur=southSpur(p.z>platforms[1]?p.x:x,min(p.z,z))
     if(spur){

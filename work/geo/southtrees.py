@@ -37,7 +37,7 @@ def surface():
     y,x = np.indices(raw.shape,sparse=True)
     X,Z = canopy.xy(y,x)
     corner = (X>84)&(X<264)&(Z>1393)
-    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-271))|((Z<2939)&(X<=-353)))&(X>-944)&(X<480)&((X>-394)|(Z>2151))
+    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-230))|((Z<2939)&(X<=-353)))&(X>-944)&(X<480)&((X>-394)|(Z>2151))
 
 
 def species_color(form, name):

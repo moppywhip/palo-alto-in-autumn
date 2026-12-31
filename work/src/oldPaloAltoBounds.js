@@ -9,8 +9,12 @@ export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east
 // for the paper outline and the ragged last rows of the guide grid.
-export const grant=[california[0],bryant[3],-304,2732]
+export const grant=[california[0],bryant[3],-239,2732]
 export const sheridan=[grant[0],grant[3],-358,2830]
+// The two Park walks continue past 2625 and the tiled apartment court.
+// The ramp and railway beyond the retaining wall stay outside this row.
+export const southPark=[sheridan[2],grant[3],-256,2768]
+const parkRow=[sheridan[0],southPark[1],southPark[2],southPark[3]]
 // Sheridan runs diagonally across the old southern edge. Keep the
 // full walk past the Ivy Park drive on the surveyed side of Ash.
 export const sheridanGardens=[-795,sheridan[3],-570,2858]
@@ -19,13 +23,17 @@ export const sheridanGardens=[-795,sheridan[3],-570,2858]
 export const platforms=[grant[2],bryant[3],-179,2706]
 const stationRow=[grant[0],bryant[3],platforms[2],platforms[3]]
 export const oregon=[116,bryant[3],225,2660.05]
-export const southernEnds=[grant,sheridan,sheridanGardens,platforms,oregon]
+export const southernEnds=[grant,sheridan,sheridanGardens,southPark,platforms,oregon]
 export const southLimit=Math.max(...southernEnds.map(end=>end[3]))
 export function southSpur(x,z){
  if(z<=stationRow[3]&&x>=stationRow[0]&&x<=stationRow[2])return stationRow
+ if(z>grant[3]&&z<=parkRow[3]&&x>=parkRow[0]&&x<=parkRow[2])return parkRow
  if(z>sheridan[3]&&x>=sheridanGardens[0]&&x<=sheridanGardens[2])return sheridanGardens
- if(x>=grant[0]&&x<=grant[2])
-  return z>grant[3]&&x<=sheridan[2]?sheridan:grant
+ if(x>=grant[0]&&x<=grant[2]){
+  if(z>grant[3]&&x<=sheridan[2])return sheridan
+  if(z>southPark[3]&&x<=southPark[2])return southPark
+  return grant
+ }
  if(x>=platforms[0]&&x<=platforms[2])return platforms
  if(x>=oregon[0]&&x<=oregon[2])return oregon
 }

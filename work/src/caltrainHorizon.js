@@ -229,7 +229,7 @@ export function oregonHorizon(insert,world){
  insert(-283.03,2858.13,sheridanOffice,null,32)
  if(world.data.oregon.median[0][0]<=-422&&!world.data.b?.some(row=>row[0]===43351))
   insert(-340.91,2871.07,pageMill,null,33)
- insert(-249.79,2726.09,terrace,null,21)
+ if(!world.data.b?.some(row=>row[0]===65570))insert(-249.79,2726.09,terrace,null,21)
  insert(-240.28,2838.84,islands,null,35)
  for(const p of rows){
   const [x,z,a,u,v,n]=p

@@ -11,7 +11,7 @@ join = 1520
 # former diagonal divided the shopping court from its west driveway.
 footprint = box(-380, join, 466, 2720).union(box(-953, 2165, -380, 2720))
 footprint = footprint.union(box(-953,2719,-353,2929))
-footprint = footprint.union(box(-354,2719,-271,2770))
+footprint = footprint.union(box(-354,2719,-236,2770))
 extent = feet_bounds(footprint.buffer(25, join_style=2))
 
 

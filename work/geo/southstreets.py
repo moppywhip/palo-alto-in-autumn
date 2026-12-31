@@ -28,7 +28,7 @@ birch = 'Birch Street'
 # Keep the measured road loops closed at the south edge. The extra
 # 231 Grant roof extends beyond that edge into the context strip.
 domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2)
-domain = domain.union(box(-979,2690,-324,2934))
+domain = domain.union(box(-979,2690,-324,2934)).union(box(-354,2719,-235,2773))
 
 
 def dimensions(name, roadtype, x, z):
@@ -253,7 +253,7 @@ def finish_edges(edges):
         (-180.191,207.054),(-181.036,207.652),(-181.66,208.537),
         (-181.884,209.542)]))
     far = closest((-311,2695))
-    edges.append(LineString([far,(-313.171,2695.87),(-313.883,2697.972),(-309.728,2747.41)]))
+    edges.append(LineString([far,(-313.171,2695.87),(-313.883,2697.972),(-306.778,2782.51)]))
     return edges
 
 

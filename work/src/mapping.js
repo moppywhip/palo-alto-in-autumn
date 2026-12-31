@@ -12,7 +12,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,oxford,california,platforms,grant,sheridan,sheridanGardens,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {bryant,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -194,7 +194,8 @@ export function baseMap(ctx,data,drawCampus){
  const south=data.oldPaloAlto?[bryant[2],bryant[1],bryant[2],bryant[3],
   oregon[2],oregon[1],oregon[2],oregon[3],oregon[0],oregon[3],oregon[0],oregon[1],
   platforms[2],platforms[1],platforms[2],platforms[3],platforms[0],platforms[3],
-  grant[2],grant[3],sheridan[2],grant[3],sheridan[2],sheridan[3],
+  grant[2],grant[3],southPark[2],grant[3],southPark[2],southPark[3],
+  sheridan[2],southPark[3],sheridan[2],sheridan[3],
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
   sheridanGardens[0],sheridanGardens[3],sheridanGardens[0],sheridan[3],sheridan[0],sheridan[3],
   california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
