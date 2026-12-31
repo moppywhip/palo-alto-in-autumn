@@ -8,6 +8,8 @@ import {strip,slab,ribbon,loam,row,stoop} from './bryantNeighborsYard.js'
 import {bunch,sedge} from './bryantNeighborsGrass.js'
 import {parked} from './bryantApproachTile.js'
 import {property} from './bryantRinconadaYard.js'
+import {Frame} from './mesh.js'
+import {seatRow} from './benches.js'
 import {verge} from './bryantRinconadaLowell.js'
 
 const trim=0xece9dd,green=0xa3aaa4,roof=0x4a4945,ink=0x413b34
@@ -192,7 +194,7 @@ function sideYard(f,l){
 // The little green cabinet and white two-seat bench face Bryant,
 // both in the grass strip between the pedestrian path and the road.
 const cabinetX=176.755,cabinetZ=1700.122
-const benchX=176.898,benchZ=1701.484
+const benchX=177.062,benchZ=1701.484
 function library(f,l){
  const q=f.sub(cabinetX,cabinetZ,W)
  const jade=0x44684c,rim=0x789475
@@ -338,6 +340,8 @@ export const libraryGables=property({
   car.barriers(g)
   g.poly(pool)
   g.wall(benchX,benchZ-.495,benchX,benchZ+.495,.285)
+  seatRow(g,new Frame(null,benchX,benchZ,W,.14),'Lowell little library',2,.534,.517)
+  for(const s of g.seatRows.slice(-2))s.walkBehind=true
   for(const x of [187.589,191.657])g.wall(x-.88,1697.358,x+.88,1697.358,.132)
  },
  build(f,l){

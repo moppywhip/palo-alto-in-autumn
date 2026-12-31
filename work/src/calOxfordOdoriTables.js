@@ -106,7 +106,7 @@ export function seating(f,l,g){
   diningSeat(g,chair,odoriRoom.name,side,top,high?.239:0)
   const t=g.seatRows.at(-1)
   t.approach=high?.943:.819
-  t.packOffset=high?.398:.544
+  t.packOffset=high?.484:.544
   t.odori=id
  }
  else occupied(q,(p,k,c,high)=>meal(p.sub(0,high?.481:.469,0,high?barHeight:tableHeight),l))

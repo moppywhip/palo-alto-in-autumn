@@ -31,6 +31,9 @@ const close=(g,x,z)=>g.occupied(x,z,.292)||g.inside(x,z)
 // approach from the side. Step in diagonally from the space behind it.
 // Use this same clear spot for both the spatial index and the live test.
 export function seatApproach(s,side=s.side){
+ // The Lowell bench faces the street. Approach it from the walk
+ // directly behind the backrest so standing restores a safe position.
+ if(s.walkBehind)return [-s.u,-s.v,.898]
  if(s.instrument)return [-s.u,-s.v,.766]
  if(s.corner){
   const x=-.66,z=Math.sqrt(1-x*x)*side

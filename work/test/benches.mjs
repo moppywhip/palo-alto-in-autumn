@@ -16,6 +16,7 @@ function standAt(s,d=.93){
   p.go({deck,x:s.x-s.v*s.side*.631,z:s.z+s.u*s.side*.631,a:s.center+pi,b:-.08})
   return
  }
+ if(s.walkBehind)d=-d
  p.go({deck,x:s.x+s.u*d,z:s.z+s.v*d,a:s.center+pi,b:-.08})
 }
 let stances=0,guests=0,northernParks=0,backs=0
@@ -38,13 +39,14 @@ for(const s of g.seatRows){
  assert(!plane.inside(p.p.x,p.p.z)&&!plane.occupied(p.p.x,p.p.z,.281))
  if(s.layer)assert.notEqual(nearBench(w,{...p.p,deck:null}),s,'seat on another floor')
  for(const tag of ['cut','terrace','below','lift'])assert(!nearBench(w,{...p.p,[tag]:true}))
- const back=nearBench(w,{x:x-u*.94,z:z-v*.94,deck:before.deck})
+ const rear=s.walkBehind?-.94:.94
+ const back=nearBench(w,{x:x-u*rear,z:z-v*rear,deck:before.deck})
  assert.notEqual(back,s)
  if(!back)backs++
  else{
   // At paired rows the back of one seat can be in front of another.
-  const dx=x-u*.94-back.x,dz=z-v*.94-back.z
-  const approach=back.aisle?back.side*(dz*back.u-dx*back.v):dx*back.u+dz*back.v
+  const dx=x-u*rear-back.x,dz=z-v*rear-back.z
+  const approach=back.aisle?back.side*(dz*back.u-dx*back.v):(back.walkBehind?-1:1)*(dx*back.u+dz*back.v)
   assert(approach>.41&&hypot(dx,dz)<1.62)
  }
  f.enabled=true
@@ -116,6 +118,7 @@ assert(sites['Taro San Japanese Noodle Bar']>=12,'tables inside and on Clarion C
 assert(sites['Hummus Mediterranean Kitchen']>=14,'olive banquettes and patio')
 assert(sites['Pottery Barn']>=16,'both floors of the sofa displays')
 assert(sites['Blue Bottle Coffee']>=3,'reach the window tables from the inside aisle')
+if(w.data.oldPaloAlto)assert.equal(sites['Lowell little library'],2,'Both cushions face Bryant from the verge')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['Dumpling Time']>=14,'main room and pergola')
 for(const [layer,min]of [38,12,28].entries()){
