@@ -6,7 +6,7 @@ import {ash,site,outline,apron} from './calAshPlan.js'
 import {terraceFrame} from './calOxfordTerracePlan.js'
 import {clock,clockPlaza} from './calOxfordTerraceClock.js'
 import {collegeEntry} from './calOxfordTerraceCollege.js'
-import {lights,addLights} from './calOxfordTerraceLight.js'
+import {lights,addLights,wells} from './calOxfordTerraceLight.js'
 import {storefronts} from './calOxfordTerraceFront.js'
 import {garageLane,driveGrade} from './calOxfordTerraceDrive.js'
 import {roofs} from './calOxfordTerraceRoof.js'
@@ -65,6 +65,7 @@ function terrace(f,l,g){
  clockPlaza(q,l,g)
  storefronts(q,l,g)
  lights(q,l,g)
+ wells(f,q,l,g)
  collegeEntry(f,l,g)
  garageLane(q,l,g)
  roofs(q,l,g)

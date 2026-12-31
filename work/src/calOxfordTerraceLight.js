@@ -77,3 +77,73 @@ export function addLights(w,f){
   w.light.add(p.x,p.z,a===high?9.37:4.067,a===high?.606:.324)
  }
 }
+function crossing(r,l){
+ const q=r.sub(44.021,9.309,-1.498)
+ const steel=0x8c8982,lime=0xd9ea43
+ q.pole(0,0,.126,3.492,.042,steel,M.METAL,.042,7)
+ q.box(0,2.365,.047,.774,.326,.049,lime,M.METAL)
+ function diamond(y,w,z,c){
+  q.b.quad(q.p(-w,y,z),q.p(0,y-w,z),q.p(w,y,z),q.p(0,y+w,z),c,M.METAL)
+ }
+ diamond(3.138,.584,.056,lime)
+ diamond(3.138,.56,.06,0x222320)
+ diamond(3.138,.539,.064,lime)
+ diamond(3.138,.582,.027,steel)
+ if(!l)return
+ q.box(0,2.366,.073,.731,.283,.012,0x353533,M.MATTE)
+ q.front(0,2.367,.082,.71,.26,lime)
+ sign(q,0,2.366,.086,.619,.168,'AHEAD',0x151617,'Narrow',718,3)
+ const person=pic('Terrace pedestrian',83,118,c=>{
+  c.fillStyle='#161920'
+  c.beginPath();c.arc(36,16,9.4,0,2*pi);c.fill()
+  c.strokeStyle='#161920';c.lineCap='round';c.lineJoin='round'
+  for(let [x,y,X,Y,w]of [[41,35,35,60,18],[38,57,28,82,11],[28,82,24,108,11],
+   [39,58,51,79,12],[51,79,69,103,11],[45,31,60,42,8],[60,42,62,64,8],
+   [37,32,23,53,8],[23,53,9,63,8]]){
+   c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()
+  }
+ })
+ q.front(0,3.128,.074,.477,.692,0xffffff,M.SIGN,person)
+}
+function parking(r,l){
+ const q=r.sub(58.765,9.391,-1.163)
+ q.box(0,.188,0,.818,.086,.555,iron,M.METAL,31)
+ q.box(0,.729,0,.723,.962,.091,0xe0e5cc,M.METAL)
+ if(!l)return
+ for(let s of [-1,1]){
+  const p=q.sub(0,0,s>0?0:pi)
+  p.box(.322,.284,.031,.061,.178,.119,iron,M.METAL)
+  p.front(0,.738,.054,.666,.886,0x45653b)
+  p.disk(0,.939,.059,.212,.185,0xf0e8d8,M.MATTE,14)
+  sign(p,0,.951,.063,.339,.096,'Real Produce',0x3f6536,'Sans',737)
+  sign(p,0,.575,.06,.617,.129,'PARKING',0xf5f1da,'Narrow',780,3)
+  p.box(0,.408,.067,.424,.047,.015,0xefedd7,M.MATTE)
+  for(let a of [-1,1])p.beam([.187*s,.408+a*.071,.067],[.296*s,.408,.067],.031,.018,0xf4f3db,M.MATTE)
+ }
+}
+function bed(q,l,w,d,y){
+ if(!l)return
+ q.flat(0,y+.004,0,w,d,0x534338,M.SOIL)
+ for(let i=0;i<4;i++){
+  const a=q.sub(0,0,i*pi/2)
+  a.box(0,y+.006,(i%2?w:d)*.5,(i%2?d:w)-.026,.016,.021,rail,M.METAL,31)
+  if(l<2)continue
+  for(let j=0;j<3;j++)a.sub(-.263+j*.205,.278+i*.023,.38+j).flat(0,y+.011,0,.081,.051,j%2?0xa96332:0x965b33,M.MATTE)
+ }
+}
+export function wells(f,q,l,g){
+ if(g){
+  bollard(g,q,44.021,9.309,.073)
+  g.rect(q.sub(58.765,9.391,-1.163),0,0,.793,.578,.039)
+  return
+ }
+ crossing(q,l)
+ parking(q,l)
+ for(let [x,z]of treeWells)bed(q.sub(x,z),l,.958,.789,x<40?.139:.143)
+ for(let [x,z]of [[-224.336,-271.658],[-224.351,-263.872],[-224.523,-229.412],[-224.663,-218.881]])
+  bed(f.sub(x+.093,z),l,.662,1.038,.139)
+ for(let [x,z]of [[-221.366,-208.582],[-201.663,-208.761]])
+  bed(f.sub(x,z),l,1.114,.653,.152)
+ for(let [x,z]of [[-176.674,-303.469],[-184.913,-303.481]])
+  bed(f.sub(x,z+.112),l,.969,.748,.149)
+}

@@ -21,7 +21,7 @@ const varieties=[
 ]
 function card(q,k,y,z,h=.172){
  const [name,,price]=varieties[k],r=q.sub(0,z)
- r.box(0,y-.112,0,.017,.227,.014,nickel,M.METAL)
+ r.box(0,y-.14,.018,.017,.228,.014,nickel,M.METAL)
  r.box(0,y,.019,.317,h,.015,white,M.MATTE)
  const id=pic('Market bin '+k,148,74,(c,w,H)=>{
   c.fillStyle='#f1f0dc';c.fillRect(0,0,w,H)
@@ -33,7 +33,7 @@ function card(q,k,y,z,h=.172){
    c.fillStyle='#6b8239';c.fillRect(4,65,w-8,5)
   }
  })
- r.front(0,y,.032,.308,h*.957,0xffffff,M.SIGN,id)
+ for(let yaw of [0,pi])r.sub(0,.019,yaw).front(0,y,.012,.308,h*.957,0xffffff,M.SIGN,id)
 }
 function fruit(q,x,y,z,k,r,R,feature,l){
  const c=tint(varieties[k][1],R.b(.878,1.114))
@@ -151,7 +151,7 @@ function chilled(q,l,g,len,seed,start){
    }
    t.box(0,y+.031,z-.024,w-.034,.069,.041,iron,M.METAL)
    t.front(.093,y+.023,z,.158,.059,0xf1e9b2)
-   if(l===2&&j%2)sign(t,.094,y+.021,z+.005,.148,.048,varieties[k][0],black,'Sans',659)
+   if(l===2)sign(t,.094,y+.021,z+.005,.148,.048,varieties[k][0],black,'Sans',659)
   }
   if(!i||i===n-1)t.box((i?1:-1)*(w*.5-.052),1.234,.415,.073,2.423,.803,black,M.METAL)
  }

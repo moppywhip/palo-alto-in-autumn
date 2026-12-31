@@ -1,6 +1,7 @@
 // Three changes of scale across the El Camino frontage. The music
 // school has broad windows below the narrower office openings.
-import {M,pi,tint} from './palette.js'
+import {M,pi,tint,rng} from './palette.js'
+import {tuft} from './garden.js'
 import {sign,pic,textFit} from './atlas.js'
 import {span} from './willowApproachCraft.js'
 import {glass} from './display.js'
@@ -159,6 +160,7 @@ function music(p,l){
 }
 const tubs=[[5.398,.107,1],[10.062,-.455,1],[11.019,5.122,0],[16.497,5.331,0],[20.163,7.318,0],[46.235,7.498,0]]
 export function storefronts(q,l,g){
+ practice(span(q,...mozartLine),l,g)
  if(g){
   wall(g,q,4.703,-1.063,10.491,-1.063,.074)
   wall(g,q,10.478,-1.059,10.477,4.653,.071)
@@ -169,4 +171,44 @@ export function storefronts(q,l,g){
  laser(q,l)
  music(span(q,...mozartLine),l)
  for(let [x,z,k]of tubs)pot(q.sub(x,z),l,k)
+}
+function practice(p,l,g){
+ const trough=p.sub(.329,.49),kiosk=p.sub(8.811,.352,.048)
+ if(g){
+  for(let x of [-4.486,4.464])bollard(g,p,x,.377,.278)
+  g.rect(trough,0,0,1.611,.634,.031)
+  g.rect(kiosk,0,0,.707,.614,.027)
+  return
+ }
+ for(let x of [-4.486,4.464])pot(p.sub(x,.377),l)
+ trough.box(0,.47,0,1.631,.681,.653,0x6b6557,M.CONCRETE,31)
+ kiosk.beam([-.353,.91,0],[.353,.91,0],.063,.054,trim,M.METAL)
+ for(let s of [-1,1]){
+  const t=kiosk.sub(0,0,s>0?0:pi)
+  for(let x of [-.319,.319])t.beam([x,.886,0],[x,.139,.295],.049,.044,trim,M.METAL)
+  t.b.quad(t.p(-.307,.217,.268),t.p(.307,.217,.268),t.p(.307,.862,.033),t.p(-.307,.862,.033),white,M.MATTE)
+ }
+ if(!l)return
+ const r=rng(87)
+ trough.flat(0,.814,0,1.493,.575,0x4c392c,M.SOIL)
+ for(let x of [-.573,-.247,.043,.331,.569]){
+  tuft(trough,x,.814,r.b(-.091,.169),.398,r.b(.432,.831),r.pick([0x48613c,0x63734c,0x617645]),r)
+ }
+ p.box(.017,2.031,.05,.681,.451,.074,trim,M.METAL)
+ sign(p,.016,2.081,.093,.555,.193,'NMSM',white,'Serif',621)
+ sign(p,.017,1.908,.093,.541,.068,'New Mozart',white,'Serif',616)
+ for(let y of [1.538,1.989])for(let x of [-7.023,6.596,10.931]){
+  const a=p.sub(x,.044)
+  a.front(0,y,0,.332,.413,y<1.6?white:0x354858)
+  sign(a,0,y+.086,.004,.276,.081,'New Mozart',y<1.6?black:white,'Serif',735)
+ }
+ const note=pic('Mozart sidewalk notice',90,93,(c,w,h)=>{
+  c.fillStyle='#eee5ce';c.fillRect(0,0,w,h)
+  c.fillStyle='#293934';c.fillRect(0,0,w,33)
+  textFit(c,'New Mozart',w/2,15,w*.89,18,'Serif',717,'#f3efd9')
+  textFit(c,'Music lessons',w/2,49,w*.85,15,'Serif',598,'#48362b')
+  c.fillStyle='#644d37'
+  for(let j=0;j<4;j++)c.fillRect(11,63+j*4,j%2?58:68,2)
+ })
+ kiosk.b.quad(kiosk.p(-.301,.222,.271),kiosk.p(.301,.222,.271),kiosk.p(.301,.86,.038),kiosk.p(-.301,.86,.038),0xffffff,M.SIGN,null,note)
 }

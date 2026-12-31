@@ -159,7 +159,7 @@ export function fascia(k){
    for(let i=0;i<8;i++){
     let x=t+R.b(-5,75),y=R.b(3,64)
     if(!k)steak(c,x,y,R.b(16,31),R.b(-.739,.335),R)
-    else if(k===2||k===3)feast(c,x,y,R.b(19,24),R,i%3)
+    else if(k===2||k===3)feast(c,x,y,R.b(16,22),R,i%3)
     else if(i%4===0)citrus(c,x,y,24,.132)
     else if(i%3===0)tomato(c,x,y,21,R(),i%2)
     else leaf(c,x,y,57,R.b(-1,1))
@@ -167,7 +167,7 @@ export function fascia(k){
   }
   if(k<2)textFit(c,'Fresh',144,32,119,38,'Serif',629,col,0,true)
   else if(k===3)textFit(c,'MEDITERRANEAN',177,32,172,19,'Sans',782,col,2)
-  const x=[305,306,245,340,244][k],d=[184,202,163,139,269][k]
+  const x=[305,306,245,327,244][k],d=[184,202,163,126,269][k]
   const size=k===3?27:42
   textFit(c,department[k],x+1.7,33,d,size,'Serif',831,'#252627',2)
   textFit(c,department[k],x,31,d,size,'Serif',831,col,2)
