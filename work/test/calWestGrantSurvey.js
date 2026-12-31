@@ -38,7 +38,9 @@ export function survey(data,world){
    const [w,d]=specs[k]
    return (w*Math.abs(Math.cos(a))+d*Math.abs(Math.sin(a)))*.5
   }
-  const trees=data.t.filter(([x,z])=>x< -579&&x> -775&&z>2508&&z<2844)
+  const xs=lotCars.map(c=>c[0]),zs=lotCars.map(c=>c[1])
+  const x0=Math.min(...xs)-5,x1=Math.max(...xs)+5,z0=Math.min(...zs)-5,z1=Math.max(...zs)+5
+  const trees=data.t.filter(([x,z])=>x>=x0&&x<=x1&&z>=z0&&z<=z1)
   for(const [x,z,a,k,color,y]of lotCars){
    const same=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.194)
    assert.equal(same.length,1,'Parking conflict at '+where({x,z}))

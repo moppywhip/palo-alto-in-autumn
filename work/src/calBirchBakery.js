@@ -1,5 +1,6 @@
 // The survey roof includes the narrow metal awning around the corner.
 // Its two glass ends are freestanding, ahead of the actual masonry.
+import {withLane} from './calBirchLane.js'
 import {M,pi,cos,sin} from './palette.js'
 import {bounds} from './mesh.js'
 import {sign} from './atlas.js'
@@ -180,7 +181,17 @@ function rear(f,l){
  panel(wall,77.156,X,.041,annex,0,clap)
  serviceDoor(wall,l,81.339,.132,1.126,2.276,0x725745)
  conduit(wall,l,84.295,1.764,3.503)
- edge(f,X,back,X,breakZ,.029,annex,0x997556)
+ const loading=edge(f,X,back,X,breakZ,.029,annex,0x525858)
+ loading.box(0,4.212,.022,7.185,.091,.113,0x615f57,M.METAL)
+ loading.box(-2.994,2.656,.073,.414,.487,.043,0x9d9c92,M.METAL)
+ loading.front(-2.994,2.656,.097,.353,.433,0xc3bfae,M.MATTE)
+ loading.pole(-3.381,.069,.106,4.11,.051,0x5e676a,M.METAL,.049,7)
+ loading.box(-3.282,2.994,.117,.206,.164,.131,metal,M.METAL)
+ loading.front(-3.285,2.982,.184,.133,.061,0xede4d1,M.GLOW)
+ if(l){
+  for(let j=0;j<5;j++)loading.front(-2.994,2.768-j*.058,.101,j?.247:.209,j?.017:.052,0x675353,M.MATTE)
+  for(let i=0;i<3;i++)loading.box(-3.385,.341+1.51*i,.073,.124,.041,.127,0x5f6261,M.METAL)
+ }
  edge(f,77.156,45.753,77.156,back,.017,annex,grey)
  edge(f,77.156,45.753,x,44.493,.026,annex,0xbca78f)
  edge(f,x,z,x,44.493,.022,low,0x9c745a)
@@ -203,4 +214,4 @@ function draw(b,r,l){
  aluminum(f,l)
  rear(f,l)
 }
-export const bakery=site(59733,draw,walls,forecourt.grade,bounds(forecourt.slabs.flatMap(t=>t.points)))
+export const bakery=withLane(site(59733,draw,walls,forecourt.grade,bounds(forecourt.slabs.flatMap(t=>t.points))))

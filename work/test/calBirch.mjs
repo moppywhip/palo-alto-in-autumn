@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {Frame} from '../src/mesh.js'
+import {Batch,Frame} from '../src/mesh.js'
 import {specs} from '../src/motors.js'
 import {seatApproach,nearBench} from '../src/benches.js'
 import {calBirchFronts as calBirch} from '../src/calBirch.js'
@@ -11,6 +11,7 @@ import {cal,local} from '../src/calBirchPlan.js'
 import {calBirchStalls} from '../src/calBirchLots.js'
 import {localSites} from '../src/localSites.js'
 import {checkSiteFaces} from './planeFaces.js'
+import {survey} from './calWestGrantSurvey.js'
 import {surface} from './surface.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
@@ -109,6 +110,17 @@ for(let s of seats){
  }
  assert(found,'No walkable approach to chair at '+where(s))
 }
+// Follow the service lane from Birch into the paved gaps behind the
+// stores, including the narrow approach to the row of covered doors.
+travel([[95.691,41.782],[95.69,48.211],[96.87,49.931],[103.772,50.126]])
+travel([[103.742,42.168],[103.713,46.687],[103.728,52.173]])
+travel([[121.46,53.281],[127.19,54.339],[148.613,54.351],[148.598,40.255]])
+travel([[178.394,53.127],[217.743,53.539],[217.732,27.815]])
+travel([[238.536,53.816],[231.416,53.811],[221.439,53.838]])
+travel([[233.997,53.133],[221.713,53.113],[221.739,51.932]])
+travel([[195.144,53.419],[195.107,47.127]])
+const laneCheck=survey(data,world)
+const laneVehicles=laneCheck.parked([localSites[59733]],4)
 for(let [x,z,a,y]of calBirchStalls){
  const cars=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.219)
  assert.equal(cars.length,1,'Duplicate or missing parked car at '+where({x,z}))
@@ -133,10 +145,24 @@ const plaques={
  59733:[[90.927,13.866,Math.PI,7.031,1.616,-.042]]
 }
 function inspect(id,b,l){
+ if(id===59733){
+  for(let [u,v]of [[98.986,42.526],[101.051,49.917],[148.621,47.304],[148.628,40.145],
+                   [193.002,48.045],[195.15,50.867],[217.72,37.143],[217.76,47.295],
+                   [125.457,55.681],[168.663,55.909],[215.18,56.273],[234.461,56.764]])laneCheck.foot(b,u,v)
+  let draws=0
+  localSites[id].extra({lotCars:[]},(x,z,draw,record,radius)=>{
+   const p=new Batch()
+   draw(p,record,l)
+   assert(p.vi>24&&radius<28)
+   for(let i=0;i<p.vi;i++)assert(Math.hypot(p.v[i*5]-x,p.v[i*5+2]-z)<radius,'Service drive exceeds its render bounds')
+   draws++
+  })
+  assert.equal(draws,6)
+ }
  for(let [x,z,a,u,y,target]of plaques[id]||[]){
   const depth=surface(b,f.sub(x,z,a),u,y,target+.148)
   assert(Math.abs(depth-target)<.005,'Hidden panel at '+[id,l,u,y,target,depth])
  }
 }
 const triangles=checkSiteFaces(calBirch,data,localSites,inspect)
-console.log({sites:ids.length,steps,seats:seats.length,diners:diners.length,cars:calBirchStalls.length,triangles})
+console.log({sites:ids.length,steps,seats:seats.length,diners:diners.length,cars:calBirchStalls.length+laneVehicles.length,triangles})
