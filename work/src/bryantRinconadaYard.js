@@ -1,4 +1,4 @@
-// Bryant north from Santa Rita to Tennyson. The two Santa Rita
+// Bryant north from Santa Rita to Lowell. The two Santa Rita
 // corners open onto different blocks, offset 39 metres on Bryant.
 import {M} from './palette.js'
 import {clearUnderstory} from './sitePlants.js'
@@ -10,7 +10,7 @@ function understory(data){
  if(ready.has(data))return
  ready.add(data)
  const areas=data.b.map(r=>parcels.get(r[0])).filter(Boolean)
- clearUnderstory(data,(x,z)=>x>98&&x<256&&z>1830&&z<2258&&
+ clearUnderstory(data,(x,z)=>x>98&&x<256&&z>1689&&z<2258&&
   areas.some(([u,v,U,V])=>x>u&&x<U&&z>v&&z<V))
 }
 

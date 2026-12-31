@@ -1,4 +1,4 @@
-// Both sides of Bryant from Santa Rita Avenue through Rinconada to Seale Avenue.
+// Both sides of Bryant from Santa Rita Avenue through Rinconada to Lowell Avenue.
 import {modern} from './bryantRinconadaModern.js'
 import {tall,bayHouse,tileGarage} from './bryantRinconadaSouth.js'
 import {pearlHouse,pearlGarage,tudor} from './bryantRinconadaGables.js'
@@ -29,4 +29,8 @@ import {villa1818,westPath} from './bryantRinconadaSealeVilla.js'
 import {threeBay} from './bryantRinconadaSealeTriple.js'
 import {tennyson310} from './bryantRinconadaSealeTennyson.js'
 import {formalGate,eastHip} from './bryantRinconadaSealeGate.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage,mission,missionOutbuilding,missionGarage,bungalow,dormer,villa1818,westPath,threeBay,tennyson310,formalGate,eastHip]
+import {tenOak} from './bryantRinconadaLowellOak.js'
+import {picketCoach,picketHouse} from './bryantRinconadaLowellPicket.js'
+import {redwoodRanch} from './bryantRinconadaLowellRanch.js'
+import {brickPortico,brickGarage} from './bryantRinconadaLowellBrick.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage,mission,missionOutbuilding,missionGarage,bungalow,dormer,villa1818,westPath,threeBay,tennyson310,formalGate,eastHip,tenOak,picketCoach,picketHouse,redwoodRanch,brickPortico,brickGarage]
