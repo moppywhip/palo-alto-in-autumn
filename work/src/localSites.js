@@ -1,0 +1,40 @@
+// Individually surveyed buildings between the retail blocks and houses.
+// All stages look up the same city id. Exceptions to the footprint (steps,
+// porches and open ground) must apply before both walking and rendering.
+import {bryant911} from './bryant911.js'
+import {woodmark} from './woodmark.js'
+
+const sites=[bryant911,woodmark]
+export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
+
+export function prepareLocalSites(data){
+ if(data.localSites)return
+ data.localSites=true
+ for(const rec of data.b){
+  const site=localSites[rec[0]]
+  if(site)site.prepare?.(data,rec)
+ }
+}
+
+// Only the walking surface varies at these addresses. A spatial lookup
+// keeps steps, stoops and terraces off the hot path elsewhere in town.
+const floors=new Map()
+for(const site of sites){
+ if(!site.grade)continue
+ const [x,z,X,Z]=site.extent
+ for(let a=Math.floor(x/32);a<=Math.floor(X/32);a++)for(let b=Math.floor(z/32);b<=Math.floor(Z/32);b++){
+  const k=a*2048+b
+  if(!floors.has(k))floors.set(k,[])
+  floors.get(k).push(site)
+ }
+}
+export function localGrade(x,z){
+ const hits=floors.get((Math.floor(x/32)*2048)+Math.floor(z/32))
+ if(hits)for(const site of hits){
+  const [a,b,c,d]=site.extent
+  if(x<a||x>c||z<b||z>d)continue
+  const h=site.grade(x,z)
+  if(h!=null)return h
+ }
+ return null
+}

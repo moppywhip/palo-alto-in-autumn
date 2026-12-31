@@ -21,6 +21,7 @@ import {pathLevel,installWalls} from './pathPaving.js'
 import {nearTrail,embPathName} from './trackWalk.js'
 import {commerce,commerceWalls,commerceHeight} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
+import {localSites,localGrade} from './localSites.js'
 import {thaiWalls} from './thaiphoon.js'
 import {roseWalls} from './rose.js'
 import {schmidtWalls} from './sovereign.js'
@@ -200,6 +201,8 @@ export class Grounds{
    }
    const [id,k,,,foot,,,,tag]=rec
    if(id===900001||id===65282)continue
+   const site=localSites[id]
+   if(site?.walls){site.walls(this,rec);continue}
    if(websterHomes[id]){websterWalls(this,id);continue}
    if(id===62553){byronWalls(this);continue}
    if(id===51065){firstWalls(this);continue}
@@ -445,7 +448,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)
+  const court=ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){

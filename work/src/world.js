@@ -78,6 +78,7 @@ import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
+import {prepareLocalSites} from './localSites.js'
 import {hypot,floor,max} from './palette.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {cutRegion} from './regionCuts.js'
@@ -103,6 +104,7 @@ export function prepareSites(data){
   terminalSurvey(data)
   mitchellSurvey(data)
   methodistSite(data)
+  prepareLocalSites(data)
   byronSite(data)
   websterSite(data)
   marketSite(data)

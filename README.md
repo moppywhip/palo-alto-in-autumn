@@ -220,6 +220,8 @@ Run the smallest check for the area being edited. All of these commands start in
 | Area | Command | What it exercises |
 | --- | --- | --- |
 | A shop | `node test/emersonMey.mjs` | Try entrances, furniture clearance and camera paths for the two Emerson restaurants |
+| Bryant at Channing | `node test/localSites.mjs` | Test the Woodmark entry stairs, garage curb and the paths around the 911 Bryant sign |
+| Street crossings | `node test/guideCars.mjs` | Check rider clearance at the mall, the rail crossing by the creek and driver priority |
 | Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
@@ -232,6 +234,8 @@ Run the smallest check for the area being edited. All of these commands start in
 | All recorded routes | `npm run check -- travel` | Follow the guide between town and campus with people and traffic |
 
 `python3 mac/check.py` accepts the same arguments. Pass `--list` to see available checks and routes. Use `--app "path/to/Palo Alto in Autumn.app"` to test that build’s resources with the current tools. The camera, arrivals, tree and travel checks need a packed game. Without an app argument they prepare the archive when necessary.
+
+Travel tests in `work/test/*.walk` give each trip a name, a bike flag, a tick rate, a quoted directory ID and starting coordinates. For example, `theatreToNordstrom 1 30 "entry:Nordstrom" 36.22 -10.21` rides from the theatre at 30 Hz. Use `-1` followed by coordinate pairs for a manual walk or ride. `node test/travelScripts.mjs` checks the names against the directory. New doors can then move in the list without changing a test's destination. Use `AUTUMN_CAMERA_TRACE=1` to print large lens movements and `AUTUMN_PRINT_ROUTE=1` to inspect the waypoints of planned trips.
 
 ### Development commands
 

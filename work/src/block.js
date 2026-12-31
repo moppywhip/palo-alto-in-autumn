@@ -56,7 +56,10 @@ import {byron555} from './byron555.js'
 import {firstMethodist} from './firstMethodist.js'
 import {office90} from './willowsSite.js'
 import {marketShell} from './willowsShell.js'
+import {localSites} from './localSites.js'
 export function building(b,record,level){
+ const site=localSites[record[0]]
+ if(site)return site.draw(b,record,level)
  if(record[0]===51555)return well(b,record,level)
  if(record[0]===58082)return marketShell(b,record,level)
  if(record[0]===2200633)return office90(b,record,level)
