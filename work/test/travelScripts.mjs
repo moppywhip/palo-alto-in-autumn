@@ -3,7 +3,8 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 globalThis.stanfordDistrict=true
-const {targets}=await import('../src/directory.js')
+const {targetsFor}=await import('../src/directory.js')
+const targets=targetsFor(JSON.parse(readFileSync('geo/world.json')))
 const ids=new Set(targets.map(t=>t.id))
 assert.equal(ids.size,targets.length,'duplicate destination id')
 let planned=0,manual=0

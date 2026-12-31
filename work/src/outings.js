@@ -29,6 +29,28 @@ if(connected)outings.push(
  view('tresidder','Tresidder patios','Tresidder Memorial Union · Stanford',-2235.702,823.387,1.2795,.0416,'CoHo coffee house Tresidder patio')
 )
 
+// These walks require the California Avenue survey. Choose them for
+// each scene independently so a legacy world keeps its original targets.
+export const southernOutings=[
+ view('bryant2257','2257 Bryant Street','Old Palo Alto',178.146,2481.186,-.068,.097,
+  '2257 Bryant St'),
+ view('bryant-cross','Bryant & N California','North California Avenue · Old Palo Alto',
+  159.56,2437.366,Math.atan2(2444.4-2437.366,170.4-159.56),.016,
+  'Bryant at North California Avenue Bryant and California Ave crossing'),
+ view('bikeway','Bryant Street Bikeway','Bryant Street · Old Palo Alto',170.155,2458.26,-1.57,.012,
+  'Bryant bike path bike boulevard bicycle boulevard cycle route'),
+ view('cal-ave','California Avenue','Pedestrian district · Birch to Ash',-542.10,2506.644,3.053,.035,
+  'Cal Ave pedestrian plaza shops promenade'),
+ view('cal-station','California Avenue Station','Caltrain · Southbound platform',-206.17,2523.06,-1.137,.026,
+  'California Ave Caltrain Cal Ave Station Park Boulevard train platform pedestrian underpass'),
+ view('bowden','Jerry Bowden Park','California Avenue · East of the tracks',-134.05,2487.18,.76,.014,
+  'Bowden Park playground Caltrain east underpass bike trail'),
+ view('rail-palo','Caltrain to California Ave','Palo Alto Station · Southbound',-225.6006,-25.9054,.0044,-.025,
+  'Ride train from downtown Palo Alto Caltrain San Jose'),
+ view('rail-cal','Caltrain to Palo Alto','California Avenue Station · Northbound',-188.0385,2594.8831,3.1419,-.025,
+  'Ride train from California Ave to downtown Caltrain San Francisco')
+]
+
 // Include familiar names and useful street numbers that aren't on the
 // short map label. A search still leads to the original journal stop.
 const names={

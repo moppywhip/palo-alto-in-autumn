@@ -8,13 +8,15 @@ import {Walker} from '../src/walker.js'
 import {stepInTraffic} from './stepInTraffic.js'
 import {rooms,roomAt} from '../src/rooms.js'
 import {places} from '../src/places.js'
-import {targets,walkIns} from '../src/directory.js'
+import {targetsFor,walkInsFor} from '../src/directory.js'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const w=new Walker(world),g=world.nav,p=w.p,f=w.follow
+const walkIns=walkInsFor(world.data),targets=targetsFor(world.data)
 p.fov=60;f.enabled=true
 assert.deepEqual(targets.slice(0,places.length),places)
 assert.equal(new Set(targets.map(t=>t.id)).size,targets.length)
-assert.deepEqual(walkIns.map(t=>t.room).sort(),rooms.map(r=>r.name).sort())
+const activeRooms=world.data.oldPaloAlto?rooms:rooms.filter(r=>r.name!=='Mini Cat Town')
+assert.deepEqual(walkIns.map(t=>t.room).sort(),activeRooms.map(r=>r.name).sort())
 let meters=0,frames=0
 function tick(move=0){
  stepInTraffic(w,1/30,0,move,false,2)
@@ -44,7 +46,10 @@ for(const t of walkIns){
  assert.equal(w.guide(index),2)
  assert.equal(w.guide(index),1)
  assert(w.trail===path,'resume '+t.name)
- for(let n=0;n<22000&&w.guiding;n++){
+ // The Shopping Center to California Avenue trip alone is 3.7 km.
+ // Budget 4.8 m/s for the accelerated guide, plus a signal cycle.
+ const limit=Math.max(22000,Math.ceil(path.total*30/4.8)+36*30)
+ for(let n=0;n<limit&&w.guiding;n++){
   tick()
   assert(!w.guiding||w.trail===path,'replan from '+t.name+' at '+[p.x,p.z])
  }

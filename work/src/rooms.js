@@ -1,3 +1,4 @@
+import {catTown} from './calAshCatPlan.js'
 import {theatreLobby} from './uniTheatreWalkPlan.js'
 import {campusRooms} from './whitePlaza/bookPlan.js'
 import {anchors} from './stanfordCenter/anchors.js'
@@ -157,7 +158,8 @@ export const rooms=[
  room('The Willows Market',inWillows,...marketGrid,threshold),
  room(centerName,withinTower,...studyGrid,doorsill),
  ...suites.map(s=>room(s.name,(x,z)=>withinSuite(s,x,z),...suiteGrid(s),showFloor)),
- ...[...mallRooms,...anchors,...campusRooms].map(s=>({...room(s.name,s.contains,...s.grid),apron:s.arrival.slice(0,2)}))
+ ...[...mallRooms,...anchors,...campusRooms].map(s=>({...room(s.name,s.contains,...s.grid),apron:s.arrival.slice(0,2)})),
+ room(catTown.name,catTown.contains,...catTown.grid)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

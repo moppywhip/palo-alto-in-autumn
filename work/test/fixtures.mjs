@@ -49,7 +49,7 @@ for(const [i,room] of venues.entries()){
  const {pitch,w,h,rows,refs}=cells(room)
  const b=u[7]+i*12
  const [x,z,c,s,a,d,low,top,inverse]=f.slice(b,b+9)
- const close=(x,y)=>assert(Math.abs(x-y)<.000043,JSON.stringify([i,x,y]))
+ const close=(x,y)=>assert(Math.fround(x)===Math.fround(y),JSON.stringify([i,x,y]))
  close(x,plan.x);close(z,plan.z);close(c,Math.cos(plan.a||0));close(s,Math.sin(plan.a||0))
  close(width,a);close(depth,d);close(low,plan.y-.072);close(top,room.top);close(inverse,1/pitch)
  assert.deepEqual(Array.from(u.slice(b+9,b+11)),[w,h])

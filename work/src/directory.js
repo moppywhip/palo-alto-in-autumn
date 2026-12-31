@@ -21,7 +21,8 @@ import {tavPlan,tavVisit} from './tavernaPlan.js'
 import {entrance473 as rooh} from './university473Plan.js'
 import {willowsDoor} from './willowsPlan.js'
 import {centerName,towerArrival} from './towerStudyPlan.js'
-import {outings} from './outings.js'
+import {catTown,catArrival} from './calAshCatPlan.js'
+import {outings,southernOutings} from './outings.js'
 import {places} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
 import {shops548} from './emerson548Plan.js'
@@ -145,3 +146,7 @@ export const walkIns=[
  ...[...mallRooms,...anchors].map(s=>stop(s.name,s.address,...s.arrival))
 ]
 export const targets=places.concat(walkIns,outings)
+const southDoors=walkIns.concat(stop(catTown.name,'429 California Avenue',...catArrival))
+export const walkInsFor=data=>data?.oldPaloAlto?southDoors:walkIns
+const south=places.concat(southDoors,outings,southernOutings)
+export const targetsFor=data=>data?.oldPaloAlto?south:targets
