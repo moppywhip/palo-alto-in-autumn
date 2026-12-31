@@ -106,19 +106,19 @@ function crossing(r,l){
  q.front(0,3.128,.074,.477,.692,0xffffff,M.SIGN,person)
 }
 function parking(r,l){
- const q=r.sub(58.765,9.391,-1.163)
+ const q=r.sub(58.765,9.425,.647)
  q.box(0,.188,0,.818,.086,.555,iron,M.METAL,31)
  q.box(0,.729,0,.723,.962,.091,0xe0e5cc,M.METAL)
  if(!l)return
  for(let s of [-1,1]){
   const p=q.sub(0,0,s>0?0:pi)
-  p.box(.322,.284,.031,.061,.178,.119,iron,M.METAL)
+  p.box(.322,.284,.021,.056,.132,.061,iron,M.METAL)
   p.front(0,.738,.054,.666,.886,0x45653b)
   p.disk(0,.939,.059,.212,.185,0xf0e8d8,M.MATTE,14)
   sign(p,0,.951,.063,.339,.096,'Real Produce',0x3f6536,'Sans',737)
   sign(p,0,.575,.06,.617,.129,'PARKING',0xf5f1da,'Narrow',780,3)
   p.box(0,.408,.067,.424,.047,.015,0xefedd7,M.MATTE)
-  for(let a of [-1,1])p.beam([.187*s,.408+a*.071,.067],[.296*s,.408,.067],.031,.018,0xf4f3db,M.MATTE)
+  for(let a of [-1,1])p.beam([-.187*s,.408+a*.071,.067],[-.296*s,.408,.067],.031,.018,0xf4f3db,M.MATTE)
  }
 }
 function bed(q,l,w,d,y){
@@ -134,7 +134,7 @@ function bed(q,l,w,d,y){
 export function wells(f,q,l,g){
  if(g){
   bollard(g,q,44.021,9.309,.073)
-  g.rect(q.sub(58.765,9.391,-1.163),0,0,.793,.578,.039)
+  g.rect(q.sub(58.765,9.425,.647),0,0,.793,.578,.039)
   return
  }
  crossing(q,l)
