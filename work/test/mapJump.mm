@@ -23,9 +23,10 @@ int main(){@autoreleasepool{try{
   check(!g.directory&&g.destination==8,"Return from Stanford sights to landmarks");
  }
  if(c.street.bands.size()>1||g.bryant.size.height){
-  check(c.street.bands.size()==5&&g.south()==2830.f&&g.west()<=-916.f,"Southern map and routes disagree");
-  check(NSMaxY(g.mapSheet)>2830&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
+  check(c.street.bands.size()==5&&g.south()==2858.f&&g.west()<=-916.f,"Southern map and routes disagree");
+  check(NSMaxY(g.mapSheet)>2858&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
   check(g.inSouth(-824,2666)&&g.inSouth(-724,2666)&&g.inSouth(-700,2825)&&!g.inSouth(-350,2736)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
+  check(g.inSouth(-688,2851)&&!g.inSouth(-688,2859)&&!g.inSouth(-816,2835)&&!g.inSouth(-562,2835),"Sheridan gardens");
   check(g.inSouth(-750,2222)&&!g.inSouth(-850,2222)&&g.inSouth(-850,2330),"Oxford approaches");
   bool avenue=false,bryant=false;
   for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
@@ -48,7 +49,7 @@ int main(){@autoreleasepool{try{
   g.zoom(2,0,10000);
   check(g.centerZ==g.south(),"Cursor zoom should reach the southern limit");
   g.resetMap(true);
-  check(std::abs(2830.f-g.centerZ)*g.scale()<=365.001f&&std::abs(g.west()-g.centerX)*g.scale()<=289.001f,
+  check(std::abs(2858.f-g.centerZ)*g.scale()<=365.001f&&std::abs(g.west()-g.centerX)*g.scale()<=289.001f,
         "Fit should include Stanford and California Avenue");
   g.action(Action::directory);
   check(!g.directory&&g.destination==g.nearbySight(),"Return from the directory to the local landmark");

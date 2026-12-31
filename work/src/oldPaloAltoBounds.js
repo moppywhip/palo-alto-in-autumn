@@ -11,11 +11,15 @@ export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[
 // for the paper outline and the ragged last rows of the guide grid.
 export const grant=[california[0],bryant[3],-304,2732]
 export const sheridan=[grant[0],grant[3],-358,2830]
+// Sheridan runs diagonally across the old southern edge. Keep the
+// full walk past the Ivy Park drive on the surveyed side of Ash.
+export const sheridanGardens=[-795,sheridan[3],-570,2858]
 export const platforms=[-211,bryant[3],-179,2706]
 export const oregon=[116,bryant[3],225,2660.05]
-export const southernEnds=[grant,sheridan,platforms,oregon]
+export const southernEnds=[grant,sheridan,sheridanGardens,platforms,oregon]
 export const southLimit=Math.max(...southernEnds.map(end=>end[3]))
 export function southSpur(x,z){
+ if(z>sheridan[3]&&x>=sheridanGardens[0]&&x<=sheridanGardens[2])return sheridanGardens
  if(x>=grant[0]&&x<=grant[2])
   return z>grant[3]&&x<=sheridan[2]?sheridan:grant
  if(x>=platforms[0]&&x<=platforms[2])return platforms
