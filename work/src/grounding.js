@@ -136,7 +136,7 @@ function campusArea(x,z){
   const v=.39724*(x+1443.273)+.917716*(z-273.151)
   if(abs(u)<28&&v>26.6&&v<162)return 'Museum Way'
   if(u> -111&&u< -54&&v> -40&&v<15.4)return 'Rodin Sculpture Garden'
-  if(u>55&&u<106&&v> -87&&v<8)return 'Anderson Collection'
+  if(u>55&&u<106&&v> -87&&(v<8||u>60&&u<83&&v<18.4))return 'Anderson Collection'
   if(u> -111&&u< -28&&v> -124&&v< -69)return 'McMurtry Building'
   if(abs(u)<56&&v> -76&&v<=26.6)return 'Cantor Arts Center'
  }

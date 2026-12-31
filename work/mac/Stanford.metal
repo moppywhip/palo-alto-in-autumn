@@ -88,6 +88,7 @@ inline float2 memorialInlay(float2 uv){
 }
 
 #include "Bing.metal"
+#include "Anderson.metal"
 #include "Memorial.metal"
 
 fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
@@ -291,7 +292,10 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   float scale=sign(dot(a,s))*rsqrt(max(1.e-17f,max(dot(tangent,tangent),dot(binormal,binormal))));
   n=normalize(n*max(.18f,mapped.z)+(tangent*mapped.x-binormal*mapped.y)*scale*look.detail.y);
  }
- if(look.detail.w>0.f&&look.record.w>-27&&(m==2||m==3||m==4||m==44)){
+ // Preserve the printed wall art, polished concrete and oak boards in
+ // Anderson. The outdoor paving scans would cover their individual grain.
+ bool andersonImage=look.record.x>=0&&(look.record.w==-7||look.record.w==-18)&&nearAnderson(p);
+ if(!andersonImage&&look.detail.w>0.f&&look.record.w>-27&&(m==2||m==3||m==4||m==44)){
   float3 mottling=float3(maps.sample(tile,p.xz*.021f,36).rgb);
   base*=.735f+mottling*.367f;
   if(look.record.w==-6){
@@ -323,7 +327,7 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   base=mix(base,grass,entry);
   if(entry>.68f)m=4;
  }
- if(f.film.w>2.5f&&look.record.w>-21){
+ if(!andersonImage&&f.film.w>2.5f&&look.record.w>-21){
   float layer=dressSurface(p,uv,m,base,n,geometric,scans,arm,f.eyeTime.xyz);
   if(layer>0.f)rough=mix(rough,layer,1.f-smoothstep(43.f,69.f,length(i.fromEye)));
  }

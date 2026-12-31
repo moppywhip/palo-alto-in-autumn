@@ -35,6 +35,7 @@ import bowl
 import courtyard
 import flomo
 import cantor
+import anderson
 import museum_way
 import palm_signs
 import hoover
@@ -218,7 +219,7 @@ class Library:
             inlay=bing.finishes[name]
         if name=='hoover carpet':
             inlay=-23
-        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving'):
+        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving','yucca leaf'):
             inlay=-18
         if name in ('rodin limestone','dressed travertine'):
             inlay=-14
@@ -321,6 +322,10 @@ class District:
                     self.overlay(None,frost.walls(),'buildings','Frost shell')
                     self.overlay(None,soundcheck.fixtures(show),'buildings','Frost rig')
                 ix=frost.retain(key,coords,ix)
+                if not len(ix):
+                    continue
+            if name==anderson.hall:
+                ix=anderson.retain(material.get('name',''),coords,ix)
                 if not len(ix):
                     continue
             if name==cantor.hall:
@@ -474,6 +479,7 @@ class District:
                 if not len(ix):
                     continue
                 if name=='ground/ground-bundle-png.glb':
+                    ix=anderson.ground(ni,material.get('name',''),v,ix)
                     ix=rodin.ground(ni,material.get('name',''),v,ix)
                     ix=self.museum.collect(ni,material.get('name',''),v,ix,source,material)
                 ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
@@ -533,6 +539,9 @@ class District:
             self.overlay(None,hoover_lobby.hall(),'buildings','Hoover rotunda')
             self.overlay(None,hoover_exhibits.galleries(),'buildings','Hoover exhibits')
             self.overlay(None,belfry.gallery(),'buildings','Hoover observation deck')
+        if name==anderson.hall:
+            self.overlay(None,anderson.walk(),'ground','Anderson paths')
+            self.overlay(None,anderson.fittings(),'buildings','Anderson Collection')
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
