@@ -3,10 +3,8 @@ import {connected} from './campusBoundary.js'
 // These are outdoor approaches. They share the guide and the map with
 // walk-in doors, but don't open a room or renumber the photo journal.
 // A point on the public walk leaves room for the third-person camera.
-const stop=(key,name,street,x,z,yaw,pitch,aliases='')=>({
- id:'walk:'+key,name,short:name,street,x,z,
- a:yaw*Math.PI/180,b:pitch*Math.PI/180,aliases
-})
+const view=(key,name,street,x,z,a,b,aliases='')=>({id:'walk:'+key,name,short:name,street,x,z,a,b,aliases})
+const stop=(key,name,street,x,z,yaw,pitch,aliases)=>view(key,name,street,x,z,yaw*Math.PI/180,pitch*Math.PI/180,aliases)
 export const outings=[
  stop('addison','Addison Elementary School','Webster Street · Addison Avenue',688.35,756.07,16,7,'650 Addison Avenue Addison school library'),
  stop('playground','Magical Bridge Playground','Addison Elementary · Middlefield Road',836.233,793.8,168,0,'Addison swings'),
@@ -24,7 +22,11 @@ export const outings=[
 
 if(connected)outings.push(
  stop('anderson','Anderson Collection','Lomita Drive · Stanford',-1375.692,260.518,-99.5,3.67,'art museum galleries'),
- stop('green','Green Library','Bing Wing · Stanford',-1842.793,817.174,66.52,7.22,'Lane Reading Room')
+ stop('green','Green Library','Bing Wing · Stanford',-1842.793,817.174,66.52,7.22,'Lane Reading Room'),
+ view('green-east','Green Library East','Hohbach Hall · Stanford',-1825.15732,942.85319,-.41375,.12193,'East Wing Stanford Libraries'),
+ view('coupa','Coupa Café','Green Library · Stanford',-1845.78518,978.11219,.63935,.04014,'Coupa Green Library terrace'),
+ view('old-union','Old Union','White Plaza · Stanford',-2088.065,879.240,-2.0005,.0365,'Old Union courtyard fountain'),
+ view('tresidder','Tresidder patios','Tresidder Memorial Union · Stanford',-2235.702,823.387,1.2795,.0416,'CoHo coffee house Tresidder patio')
 )
 
 // Include familiar names and useful street numbers that aren't on the
