@@ -24,7 +24,7 @@ ASSETS = Path('assets')
 WORLD = Path('geo/world.json')
 CAMPUS = Path('geo/stanford')
 NAME = 'Palo Alto in Autumn'
-VERSION = '0.55.0'
+VERSION = '0.55.1'
 
 
 @contextmanager
@@ -298,6 +298,17 @@ def credits():
     return '\n\n'.join(notices)
 
 
+def copy_resource(path, target):
+    """Share large build outputs on APFS without linking their lifetimes."""
+    # Both files must stay independently writable. A hard link would let
+    # the next asset bake alter an existing signed game. The Mac copy
+    # utility falls back to a regular copy on volumes without cloning.
+    if sys.platform == 'darwin' and path.stat().st_size >= 1024 * 1024:
+        run('/bin/cp', '-c', path, target)
+    else:
+        shutil.copyfile(path, target)
+
+
 def package(directory, files, binary, *, survey_tool=None):
     """Build in a fresh bundle. A failed build leaves the playable copy in place."""
     directory.mkdir(parents=True, exist_ok=True)
@@ -318,7 +329,7 @@ def package(directory, files, binary, *, survey_tool=None):
             if survey_tool and path.name == 'campus.bin':
                 run(survey_tool, path, target)
             else:
-                shutil.copyfile(path, target)
+                copy_resource(path, target)
         (resources / 'Credits.txt').write_text(credits())
         shutil.copy(binary, root / 'MacOS/Autumn')
         run('codesign', '--sign', '-', '--force', '--timestamp=none', new)

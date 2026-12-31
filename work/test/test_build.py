@@ -300,6 +300,19 @@ class Incremental(unittest.TestCase):
         world.write_bytes(b'[1]')
         self.assertNotEqual(key().stat().st_mtime_ns, before)
 
+    def test_large_resource_is_independent_of_the_next_bake(self):
+        self.out.mkdir()
+        staged = self.base / 'streets.pack'
+        installed = self.out / staged.name
+        mesh = b'blocks' * 200000
+        staged.write_bytes(mesh)
+        build.copy_resource(staged, installed)
+        self.assertFalse(installed.samefile(staged))
+        self.assertEqual(installed.read_bytes(), mesh)
+        with staged.open('r+b') as f:
+            f.write(b'new')
+        self.assertEqual(installed.read_bytes(), mesh)
+
     @patch('build.credits', return_value='Credits')
     @patch('build.run')
     def test_package_excludes_old_files_and_preserves_last_good_app(self, invoke, _):
