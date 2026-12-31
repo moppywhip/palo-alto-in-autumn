@@ -4,6 +4,7 @@ import {World} from '../src/world.js'
 import {Frame} from '../src/mesh.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {masts} from '../src/calCamino.js'
+import {lights,parkingPosts,stationSign,serviceMeter,fence} from '../src/calStreetLights.js'
 import {tubs,posts} from '../src/calPromenade.js'
 import {grantStops,grantBox} from '../src/calAvenuePaint.js'
 
@@ -19,9 +20,13 @@ for(const [u,n,big,k] of [[-177,10,5,3],[0,8,4,2],[106,11,4,4]]){
  assert.equal(group.filter(t=>t[2]).length,big)
  assert.equal(posts.filter(t=>abs(t[0]-u)<9).length,k)
 }
+const [parkU,parkV,modules,pitch]=fence
+const screens=Array.from({length:modules},(_,i)=>[parkU,parkV+(i+.5)*pitch])
+assert.equal(lights.length,8)
+assert.equal(screens.length,8)
 // The contact shape of each square planter and wheel stop also
 // blocks placement inside it. Round ones use a radial barrier.
-for(const [u,v] of [...tubs,...posts,...masts,[-3.899,18.684],[4.64,18.684]]){
+for(const [u,v] of [...tubs,...posts,...masts,...lights,...parkingPosts,...screens,stationSign,serviceMeter,[-3.899,18.684],[4.64,18.684]]){
  const q=f.sub(u,v)
  assert(g.inside(q.x,q.z)||g.occupied(q.x,q.z,.013),'Missing collision at '+where(q))
 }

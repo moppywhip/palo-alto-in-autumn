@@ -16,6 +16,10 @@ The [west entrance](https://www.mapillary.com/app/?pKey=1214760257141957&focus=p
 
 The 2025 [county aerial survey](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) gives the stagger between the two rows of diagonal and parallel parking, the crossings at Grant, the turn arrows and the clearance around planting beds. Vehicle models and occupied stalls represent a single day. They can differ from the survey. The topology of the sidewalks and the newer concrete extensions is baked in `geo/southstreets.py`.
 
+## From the parking block to Park Boulevard
+
+Mapillary views of [the Mayfield corner](https://www.mapillary.com/app/?pKey=1288489528967739&focus=photo), [the banner by Park](https://www.mapillary.com/app/?pKey=4082734028715943&focus=photo), [the train arrow](https://www.mapillary.com/app/?pKey=3946340068975440&focus=photo) and [Sherman](https://www.mapillary.com/app/?pKey=3842758199273712&focus=photo) guided the positions, proportions and sign layouts. The smaller lettering, bracket hardware and dimensions are estimates. The banners and [printed screen along Park](https://www.mapillary.com/app/?pKey=2089082128171604&focus=photo) have original illustrations inspired by the colors in those views. No street photos are distributed with the game.
+
 ## Reproducing the checks
 
 Run `node --test test/calPromenade.mjs test/calStrolls.mjs test/calStreetParking.mjs` from the work directory. These checks walk the crossings, test obstructions and the positions of the gate planters, then follow pedestrians and inspect parking clearances.
