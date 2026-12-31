@@ -15,8 +15,8 @@ export const shape=[
  west,220.29,138.36,220.29,138.36,219.45]
 // Clip the two terraces to the back of the rounded city curbs. The
 // long rectangle behind the wings is outside the playable street.
-export const walk=[124.868,214.412,125.307,212.643,126.337,211.262,128.336,209.912,
- 232.919,209.938,234.449,210.831,235.318,213.039,235.21,253.952,124.923,253.952]
+export const walk=[124.846,214.412,125.011,212.643,125.601,211.262,126.459,210.492,127.268,209.915,
+ 233.948,209.938,234.708,210.326,235.213,211.047,235.466,212.181,235.313,253.952,123.823,253.952]
 const loop=ring(cal(null),walk)
 export const extent=bounds(loop)
 export const grade=(x,z)=>inside(x,z,loop)?plaza:null
