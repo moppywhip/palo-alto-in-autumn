@@ -103,7 +103,11 @@ export class Batch{
   // A tapered cylinder's side normal is v + k*w, with v and w
   // perpendicular. Normalize it before storing signed 8-bit components.
   const k=(r-R)/h,inv=1/sqrt(1+k*k),uvW=max(r,R)*TAU/s
-  this.space((N+1)*2+(caps?2:0),N*(caps?12:6))
+  // A pole can share a narrow rim. A broad, shallow disc needs a
+  // separate cap normal or the lighting curls all the way to its centre.
+  const top=caps&&caps!=='start'&&R>=h&&R>=.045
+  const bottom=caps&&caps!=='end'&&r>=h&&r>=.045
+  this.space((N+1)*2+(caps?2:0)+(top?N:0)+(bottom?N:0),N*(caps?12:6))
   for(let i=0;i<=N;i++){
    const q=i*angle,v=add(mul(d,cos(q)),mul(l,sin(q)))
    const n=mul(add(v,mul(w,k)),inv),u=i/N*uvW
@@ -118,11 +122,23 @@ export class Batch{
    // A chain of tapered sections only needs discs at its outer ends.
    const start=caps==='end'?-1:this.vert(a,mul(w,-1),c,m,0,0,shade)
    const end=caps==='start'?-1:this.vert(b,w,c,m,0,0)
+   const base=this.vi,lid=base+(bottom?N:0)
+   if(bottom)this.rim(j,N,r/s,angle,mul(w,-1),c,m,shade)
+   if(top)this.rim(j+1,N,R/s,angle,w,c,m,1)
    for(let i=0;i<N;i++){
-    const p=j+i*2
-    if(start>=0)this.idx(start,p+2,p)
-    if(end>=0)this.idx(end,p+1,p+3)
+    const p=j+i*2,next=(i+1)%N
+    if(bottom)this.idx(start,base+next,base+i)
+    else if(start>=0)this.idx(start,p+2,p)
+    if(top)this.idx(end,lid+i,lid+next)
+    else if(end>=0)this.idx(end,p+1,p+3)
    }
+  }
+ }
+ rim(first,count,radius,angle,n,c,m,o){
+  for(let i=0;i<count;i++){
+   // Copy the packed position exactly to keep the two surfaces joined.
+   const k=(first+i*2)*5,p=[this.v[k],this.v[k+1],this.v[k+2]]
+   this.vert(p,n,c,m,radius*cos(i*angle),radius*sin(i*angle),o)
   }
  }
  ball(p,xr,yr,zr,c,m=0,N=8,V=5,o=1,u=1,v=0){
