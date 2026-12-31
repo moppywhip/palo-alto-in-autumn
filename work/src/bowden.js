@@ -12,6 +12,7 @@ import {cycleCrossing} from './bowdenCrossing.js'
 import {angle} from './calUnderCuts.js'
 import {bowden,borders} from './bowdenPlan.js'
 import {bowdenPlay} from './bowdenPlay.js'
+import {logShelter} from './bowdenShelter.js'
 
 const green=0x284f40,steel=0x596265,wood=0x855840,half=pi/2
 const seats=[
@@ -246,5 +247,6 @@ export function bowdenPark(world,insert){
  spot(-132.31,2481.89,angle,bikeSign)
  insert(-128.39,2472.79,cycleCrossing,null,35)
  g.rect(spot(-154.03,2524.62,.72,sculpture),0,0,1.79,1.66)
+ logShelter(g,insert)
  bowdenPlay(spot,g)
 }

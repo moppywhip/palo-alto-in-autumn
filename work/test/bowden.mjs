@@ -94,7 +94,14 @@ for(const s of reserved){
  assert.notEqual(a.bench,s,'occupied seat offered to player')
 }
 const seats=g.seatRows.filter(s=>s.site===bowden&&!s.visitor)
-assert(seats.length>=52)
+assert(seats.length>=60)
+const shaded=seats.filter(s=>s.x> -135&&s.x< -126.3&&s.z>2520&&s.z<2527)
+assert.equal(shaded.length,8)
+for(const s of shaded){
+ assert(s.aisle&&Math.abs(s.base+s.raise+.465-.607)<.001)
+ assert.equal(floor(s),s.base)
+}
+for(let z=2520;z<2528;z+=.083)assert(!g.occupied(-130.602,z,.512),'shelter aisle at '+z)
 for(const s of seats){
  const [u,v,d]=seatApproach(s),x=s.x+u*d,z=s.z+v*d
  a.go({x,z,a:s.center,b:0})
@@ -134,7 +141,8 @@ if(survey){
  for(const [start,end,under] of [
   [main[0].points[0],main.at(-1).points.at(-1),true],
   [[-205,2505],entry,true],[entry,[-112.67,2593.04]],
-  [[-153.99,2580.42],[-98.81,2528.07]]
+  [[-153.99,2580.42],[-98.81,2528.07]],
+  [entry,[-133.379,2522.704]],[[-130.708,2519.31],[-130.23,2533.54]]
  ])for(const [P,Q] of [[start,end],[end,start]])for(const bike of [false,true]){
   a.go({x:P[0],z:P[1],a:0,b:0})
   a.bike=bike

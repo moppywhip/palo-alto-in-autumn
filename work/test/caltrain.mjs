@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
 import {M} from '../src/palette.js'
+import {pane} from '../src/shuttleCabin.js'
 import {setPrinter} from '../src/atlas.js'
 import {service,railTraffic,calTrip,paloStop,coachPose,trainRange} from '../src/train.js'
 import {trackX,trackLine,railWalls,servicePeriod,platformGrade,gateClosed,railRise,clearRail,railClearance} from '../src/track.js'
@@ -22,16 +23,35 @@ setPrinter((name,w,h)=>{prints.set(name,w*h);return [0,0,1,1]})
 const jobs=[]
 trackLine((x,z,make,args)=>{if(z>1405)jobs.push([make,args])},data,world)
 railWalls(nav)
-let vertices=0,terrazzo=0
+let vertices=0,panels=0,panes=0
+const checked=new Set()
+const seats=nav.seatRows.filter(s=>s.site==='Caltrain'&&s.z>calStart&&s.z<calEnd)
+assert(seats.length>30)
 for(const l of [0,1,2]){
  const b=new Batch(8192)
  for(const [make,args] of jobs){
   b.vi=0;b.ii=0;make(b,args,l)
   for(let i=0;i<b.vi*5;i++)assert.ok(Number.isFinite(b.v[i]),make.name)
   for(let i=0;i<b.ii;i++)assert.ok(b.i[i]<b.vi,make.name)
-  if(make.name==='depotMesh')for(let i=0;i<b.vi;i++)if(b.n[i*4+3]===M.TERRAZZO){
-   near(b.v[i*5+1],.455+.004)
-   terrazzo++
+  if(make.name==='depotMesh')for(let i=0;i<b.vi;i++){
+   // Glossy floors mirror the ceiling fixtures into broken white lines.
+   const m=b.n[i*4+3]
+   if(m===pane)panes++
+   assert.notEqual(m,M.TERRAZZO)
+   if(m!==M.AGGREGATE)continue
+   near(b.v[i*5+1],.455+.006)
+   panels++
+  }
+  // The middle of a 3-seat row must not coincide with an armrest.
+  if(l===2&&make.name==='draw'&&['seat','shelter'].includes(args[3].name)){
+   const [x,z]=args
+   for(const s of seats)if(Math.hypot(s.x-x,s.z-z)<1.72)for(let i=0;i<b.vi;i++){
+    const h=b.v[5*i+1]-s.base
+    if(h<.491||h>.752)continue
+    checked.add(s)
+    const dx=b.v[5*i]-s.x,dz=b.v[5*i+2]-s.z,along=dx*s.u+dz*s.v
+    assert(Math.abs(dz*s.u-dx*s.v)>.217||along<-.146||along>.246)
+   }
   }
   if(make.name==='signal'){
    const [,z,d]=args,t=d>0?138.864895:145.442286
@@ -45,8 +65,28 @@ for(const l of [0,1,2]){
   }
   vertices+=b.vi
  }
+ // Replay the native planting stream and reserve the entire crown,
+ // in any rotation, between the outer feeder and the street.
+ const plants=new Batch()
+ plants.growth=[]
+ plants.expandGarden=true
+ for(const [make,args] of jobs)if(make.name==='planting')make(plants,args,l)
+ const growth=plants.growth
+ assert(growth.length>=36*9&&growth.length%9===0)
+ for(let i=0;i<growth.length;i+=9){
+  const [x,,z,r,h]=growth.slice(i,i+5)
+  const j=calPosts.findIndex(p=>p[1]>=z)
+  // The outermost feed is .533 m outboard. test/shrubs.mjs limits
+  // all models to 1.814 times their instance radius in plan view.
+  const rail=Math.max(calPost(trackX,calPosts[j-1][1],-1),calPost(trackX,calPosts[j][1],-1))
+  assert(x-r*1.814>rail+.533+.667&&x+r*1.814< -178.09)
+  assert(h>0&&h<=5.1)
+ }
 }
-assert.ok(vertices>20000&&terrazzo>=8)
+assert.ok(vertices>20000)
+assert.equal(panels,2*12*4)
+assert.equal(panes,3*4*4)
+assert.equal(checked.size,seats.length)
 assert.ok(nav.barriers.every(e=>e.level===1||e.z<2484||e.z>2498&&e.z<2626||e.z>2638))
 assert.equal(platformGrade(-200,calStop),0)
 // No elevated section, station equipment or new crossing in a prior map.

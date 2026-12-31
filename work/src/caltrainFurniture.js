@@ -57,33 +57,91 @@ function lamp(f,l,tall,speakers){
  }
 }
 function basket(f,l){
- f.box(0,.472,0,.647,.914,.633,0xb7a895,M.AGGREGATE)
- f.box(0,.964,0,.651,.069,.635,0x737c75,M.METAL)
- f.ball(0,1,0,.297,0x819089,M.METAL,.284,.284,l?9:6)
- if(!l)return
- for(const turn of [0,pi]){
-  let q=f.sub(0,0,turn)
-  q.front(0,1.081,.266,.262,.145,0x1e2623)
-  q.front(0,.717,.321,.258,.081,0x6a7772,M.METAL)
+ // Exposed aggregate, lightly chamfered at the corners. The cast hood
+ // sits on a round foot with the two openings cut into its lower ring.
+ const body=0xb2a394,hood=0x91a7a3,b=f.b
+ const edge=[[.289,.319],[.321,.287],[.321,-.287],[.289,-.319],
+  [-.289,-.319],[-.321,-.287],[-.321,.287],[-.289,.319]]
+ for(let i=0;i<edge.length;i++){
+  const [x,z]=edge[i],[X,Z]=edge[(i+1)%8]
+  b.quad(f.p(x,0,z),f.p(X,0,Z),f.p(X,.955,Z),f.p(x,.955,z),body,M.AGGREGATE)
+  b.tri(f.p(0,.955,0),f.p(x,.955,z),f.p(X,.955,Z),body,M.AGGREGATE)
+ }
+ f.pole(0,0,.955,.049,.305,hood,M.METAL,.297,l===2?18:12)
+ if(l<2){
+  f.ball(0,1,0,.297,hood,M.METAL,.284,.284,8)
+  return
+ }
+ const angle=[.013,.13,.671,.998,1.273],n=12
+ const point=(i,a,rad=.294)=>f.p(rad*cos(a)*sin(i*pi/6),1+.284*sin(a),rad*cos(a)*cos(i*pi/6))
+ const top=b.vi
+ b.space(n*angle.length+1,n*angle.length*6)
+ b.vert(f.p(0,1.284,0),[0,1,0],hood,M.METAL,0,0)
+ for(const [j,a] of angle.entries())for(let i=0;i<n;i++){
+  const u=i*pi/6-f.a
+  b.vert(point(i,a),[cos(a)*sin(u),sin(a),cos(a)*cos(u)],hood,M.METAL,0,0)
+  const k=top+1+j*n+i,K=top+1+j*n+(i+1)%n
+  if(j===angle.length-1)b.idx(k,K,top)
+  else if(j!==1||i%6!==0&&i%6!==5){b.idx(k,K,K+n);b.idx(k,K+n,k+n)}
+ }
+ for(const s of [0,6]){
+  const [low,high]=[angle[1],angle[2]]
+  for(const d of [-1,1]){
+   const side=s+d
+   b.quad(point(side,low),point(side,high),point(side,high,.26),point(side,low,.26),iron,M.METAL)
+  }
+  for(const a of [low,high])for(let i=s-1;i<=s;i++)
+   b.quad(point(i,a),point(i+1,a),point(i+1,a,.26),point(i,a,.26),iron2,M.METAL)
+  for(let i=s-1;i<=s;i++)
+   b.quad(point(i,low,.26),point(i+1,low,.26),point(i+1,high,.26),point(i,high,.26),black,M.MATTE)
  }
 }
+// Rolled front edge, shallow pan and reclined steel back. The inner
+// surface meets the seatRow support height at 465 mm.
+const profile=[
+ [.415,.232,.413,.202],[.451,.232,.434,.202],
+ [.465,.211,.437,.194],[.465,-.127,.437,-.142],
+ [.476,-.15,.455,-.178],[.505,-.166,.489,-.195],
+ [.894,-.229,.898,-.259],[.923,-.243,.928,-.273],
+ [.933,-.265,.954,-.268]
+]
 function seat(f,l,n){
  if(!l)return
- f.box(0,.431,0,n,.065,.47,wine,M.METAL)
- f.box(0,.712,-.222,n,.422,.047,wine,M.METAL)
+ const w=n*.5
+ const point=(i,side,k)=>f.p(side*w,profile[i][k],profile[i][k+1])
+ const under=0x64323a
+ for(let j=1;j<profile.length;j++){
+  const prev=j-1
+  f.b.quad(point(prev,-1,0),point(prev,1,0),point(j,1,0),point(j,-1,0),wine,M.METAL)
+  f.b.quad(point(prev,1,2),point(prev,-1,2),point(j,-1,2),point(j,1,2),under,M.METAL)
+  for(const s of [-1,1]){
+   const left=s<0?2:0,right=2-left
+   f.b.quad(point(prev,s,left),point(prev,s,right),point(j,s,right),point(j,s,left),wine,M.METAL)
+  }
+ }
+ for(const [j,s] of [[0,1],[profile.length-1,-1]])
+  f.b.quad(point(j,-s,2),point(j,s,2),point(j,s,0),point(j,-s,0),wine,M.METAL)
+ f.box(0,.397,-.044,n-.211,.074,.109,iron,M.METAL)
  for(const s of [-1,1]){
-  const x=(n/2-.205)*s
-  f.box(x,.212,0,.079,.425,.091,iron,M.METAL)
-  f.box(x,.028,0,.262,.049,.37,iron,M.METAL)
+  const x=(w-.216)*s
+  f.box(x,.204,-.032,.078,.393,.119,iron,M.METAL)
+  f.box(x,.028,0,.241,.047,.332,iron,M.METAL)
+  if(l===2)for(const d of [-1,1])f.pole(x+.074*d,.121*d,.051,.014,.016,silver,M.METAL,.016,6)
  }
  if(l<2)return
- for(const s of [-1,0,1]){
-  const x=s*(n/2-.051)
-  f.pipe([x,.452,.184],[x,.663,.052],.016,iron2,M.METAL,.016,6)
-  f.pipe([x,.663,.052],[x,.672,-.224],.016,iron2,M.METAL,.016,6)
+ // The 3-place rows need two dividers either side of the centre seat.
+ const edge=w-.055
+ const arms=n>2.31?[-edge,-.371,.371,edge]:[-edge,0,edge]
+ for(const x of arms){
+  f.pipe([x,.461,.168],[x,.653,.091],.021,iron2,M.METAL,.021,7)
+  f.pipe([x,.651,.092],[x,.677,.047],.021,iron2,M.METAL,.021,7,false)
+  f.pipe([x,.676,.048],[x,.682,-.219],.021,iron2,M.METAL,.021,7)
  }
- for(let j=0;j<9;j++)f.box(0,.519+j*.046,-.193,n-.032,.019,.012,0x65373c,M.METAL,1)
- f.box(0,.934,-.224,n+.019,.032,.062,wine,M.METAL)
+ for(let j=1;j<=9;j++){
+  const y=.505+j*.0389,z=-.164-j*.0063
+  const p=(s,h)=>f.p(s*(w-.029),y+h,z-.162*h)
+  f.b.quad(p(-1,0),p(1,0),p(1,.007),p(-1,.007),under,M.METAL)
+ }
 }
 function validator(f,l){
  f.pole(0,0,0,1.077,.066,iron,M.METAL,.067,8)
@@ -124,7 +182,7 @@ function ticket(f,l){
 }
 function routeCard(q,l){
  for(const s of [-1,1])q.box(.476*s,.974,-.033,.049,1.948,.055,iron,M.METAL)
- q.box(0,1.55,0,1.147,1.237,.044,silver,M.METAL)
+ q.box(0,1.58,0,1.147,1.211,.044,silver,M.METAL)
  if(!l)return
  const uv=pic('cal-station-board',216,245,(c,w,h)=>{
   c.fillStyle='#f2eede';c.fillRect(0,0,w,h)
@@ -138,7 +196,7 @@ function routeCard(q,l){
   c.fillStyle='#287697';c.fillRect(171,41,29,184)
   textFit(c,'3',185,152,22,27,'Sans',740)
  })
- q.front(0,1.553,.026,1.061,1.143,0xffffff,M.SIGN,uv)
+ q.front(0,1.582,.026,1.061,1.143,0xffffff,M.SIGN,uv)
 }
 function shelter(f,l,n,tvm){
  const w=n/2,H=2.222,R=H+.319,d=.663
@@ -240,7 +298,8 @@ const benches=[
  [-204.08,2623.73,1],[-184.41,2652.62,-1],[-185.623,2665.27,-1],[-203.51,2665.35,1]
 ]
 const baskets=[
- [-184.58,2514.81],[-202.23,2516.87],[-202.09,2521.97],[-184.32,2534.73],
+ // The depot bins stand opposite the two end piers, clear of all five arches.
+ [-184.58,2514.81],[-202.23,2515.274],[-202.09,2523.346],[-184.32,2534.73],
  [-184.27,2558.99],[-186.52,2573.81],[-202.07,2584.21],[-202.16,2593.41],
  [-186.12,2595.41],[-202.25,2604.27],[-184.3,2616.74],[-184.3,2621.51],
  [-201.48,2624.68],[-201.46,2647.85],[-184.69,2651.06],[-202.7,2662.37],[-185.83,2663.96]

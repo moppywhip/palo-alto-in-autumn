@@ -4,18 +4,32 @@ import {Frame} from './mesh.js'
 import {M,pi,sin,cos,tint,rng} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {bush} from './garden.js'
+import {tintedPane} from './shuttleCabin.js'
 import {calOffset} from './calUnderCuts.js'
 const stucco=0xe4d9be,base=0xbeb598,reveal=0x985643,trim=0x8a3630,black=0x2d3537,steel=0x959c9b
 const length=14.278,width=5.184,eave=3.069,ridge=4.715
 const homeX=-205.277,homeZ=2519.31+calOffset
 
-function arcade(f,l,g,span,holes){
+function arcade(f,l,g,span,holes,windows=[]){
  const depth=.248,a=.124
  function pier(left,right){
   if(right-left<.001)return
   const x=(left+right)*.5,w=right-left
   if(g){g.rect(f,x,0,w,depth,.032);return}
-  f.box(x,eave/2,0,w,eave,depth,stucco,M.STUCCO)
+  const window=windows.find(u=>u-.329>left&&u+.329<right)
+  function full(x,X){
+   f.box((x+X)*.5,eave*.5,0,X-x,eave,depth,stucco,M.STUCCO)
+  }
+  if(window==null)full(left,right)
+  else{
+   // Keep the end and street-facing windows visible from the arcade.
+   // Both reveals meet the same recessed frame and transom.
+   full(left,window-.329)
+   full(window+.329,right)
+   f.box(window,.296,0,.658,.592,depth,stucco,M.STUCCO,19)
+   f.box(window,(eave+2.43)*.5,0,.658,eave-2.43,depth,stucco,M.STUCCO,35)
+   serviceWindow(f,window,l)
+  }
   if(l){
    f.box(x,.073,0,w+.019,.146,depth+.038,base,M.STUCCO)
    f.box(x,2.547,a+.002,w,.009,.006,base,M.STUCCO)
@@ -26,15 +40,25 @@ function arcade(f,l,g,span,holes){
   pier(last,x-r);last=x+r
   if(g)continue
   const count=l===2?24:l?16:9
-  const tile=(i,s)=>f.p(x-r*cos(i*pi/count),h+r*sin(i*pi/count),s*a)
+  const tile=(i,s,R=r)=>f.p(x-R*cos(i*pi/count),h+R*sin(i*pi/count),s*a)
   const top=(i,s)=>f.p(x-r*cos(i*pi/count),eave,s*a)
   for(let i=0;i<count;i++){
    for(const s of [-1,1])f.b.quad(tile(i,s),tile(i+1,s),top(i+1,s),top(i,s),stucco,M.STUCCO,[-f.v*s,0,f.u*s])
-   f.b.quad(tile(i,-1),tile(i+1,-1),tile(i+1,1),tile(i,1),tint(reveal,.89+.057*(i%4)),M.TILE)
+   const color=tint(reveal,.923+.034*((i>>1)%4))
+   f.b.quad(tile(i,-1),tile(i+1,-1),tile(i+1,1),tile(i,1),color,M.STUCCO)
+   if(l===2&&i>0&&!(i%2)){
+    const seam=(k,s)=>tile(i+k*.029,s,r-.002)
+    f.b.quad(seam(-1,-1),seam(1,-1),seam(1,1),seam(-1,1),0xb6957e)
+   }
   }
   for(const s of [-1,1]){
-   f.box(x+s*(r-.009),h*.5,0,.022,h,depth+.006,reveal,M.TILE)
-   if(l===2)for(let j=.197;j<h;j+=.208)f.box(x+s*(r-.02),j,0,.007,.008,depth+.008,base)
+   f.box(x+s*(r-.005),h*.5,0,.014,h,depth+.006,reveal,M.STUCCO)
+   if(l===2)for(let j=.197;j<h;j+=.208)f.box(x+s*(r-.013),j,0,.004,.008,depth+.008,0xb6957e)
+   if(l===2){
+    const u=x+s*(r-.481)
+    f.beam([x+s*r,2.547,.129],[u,2.547,.129],.009,.006,base)
+    f.beam([u,2.547,.129],[u-s*.151,2.396,.129],.009,.006,base)
+   }
   }
  }
  pier(last,span/2)
@@ -98,16 +122,27 @@ function namePlaque(q,l){
  sign(q,0,3.428,.247,2.405,.502,name,0x26232a)
  sign(q,0,2.963,.24,1.867,.231,'TRAIN  STATION',0x292629,'Narrow',760,5,false,true)
 }
-function serviceWindow(q,x){
- q.box(x,1.511,.13,.658,1.837,.046,0x2e3538,M.METAL)
- q.front(x,1.509,.16,.598,1.779,0x506064,M.GLASS)
- q.box(x,.607,.158,.706,.05,.117,base,M.STUCCO)
- q.box(x,2.144,.171,.613,.038,.035,steel,M.METAL)
+function serviceWindow(q,x,l){
+ const dark=0x353b3e
+ for(const d of [-1,1]){
+  q.box(x+d*.311,1.511,.032,.036,1.838,.064,dark,M.METAL)
+  q.box(x,1.511+d*.901,.032,.586,.036,.064,dark,M.METAL)
+  if(l===2){
+   q.box(x+d*.288,1.511,.031,.011,1.773,.042,steel,M.METAL)
+   q.box(x+d*.321,1.511,-.018,.016,1.821,.03,base,M.STUCCO)
+  }
+ }
+ q.box(x,.609,0,.696,.046,.289,base,M.STUCCO)
+ q.box(x,2.144,.032,.586,.037,.064,dark,M.METAL)
+ tintedPane(q,x,1.511,.028,.59,1.779,.736)
+ if(l){
+  q.box(x,2.148,.067,.595,.016,.011,steel,M.METAL)
+  q.box(x,.634,.079,.612,.013,.117,0x737472,M.METAL)
+ }
 }
 function utilities(f,l){
  for(const s of [-1,1]){
   const q=f.sub((length*.5-.124)*s,0,-s*pi/2)
-  serviceWindow(q,.147*s)
   sign(q,1.196*s,2.329,.138,1.372,.136,'CALIFORNIA   AVENUE',0x302f2f,'Narrow',730,2)
   q.box(1.824*s,2.784,.156,.886,.245,.065,0xf0eee3,M.METAL)
   sign(q,1.824*s,2.785,.196,.821,.159,'TICKETS',0x252729,'Narrow',680,2)
@@ -119,9 +154,26 @@ function utilities(f,l){
    q.box(i,1.109,.161,.04,.444,.035,steel,M.METAL)
   }
   q.box(.54,1.505,.19,.045,2.965,.047,steel,M.METAL)
+  if(l===2){
+   q.box(.539,2.871,.191,.127,.266,.096,steel,M.METAL)
+   q.box(1.707,.832,.164,.686,.253,.079,base,M.STUCCO)
+   q.box(.844,.317,.148,2.392,.035,.048,0xc8c1a9,M.METAL)
+   q.box(-.311,.317,.166,.123,.118,.066,steel,M.METAL)
+   for(const x of [.996,1.707]){
+    q.box(x,.608,.155,.026,.574,.027,base,M.METAL)
+    q.box(x,.447,.168,.075,.039,.048,steel,M.METAL)
+    q.disk(x,1.772,.25,.061,.061,0xc8c9bd,M.MATTE,11)
+    q.front(x,1.774,.252,.073,.025,black)
+   }
+  }
  }
  const q=f.sub(0,-width*.5+.124,pi)
- for(const s of [-1,1])serviceWindow(q,2.745*s)
+ if(l){
+  q.box(-6.123,2.787,.156,.872,.244,.065,0xf0eee3,M.METAL)
+  sign(q,-6.123,2.788,.196,.821,.159,'TICKETS',0x252729,'Narrow',680,2)
+  q.box(-5.024,2.484,.16,.042,1.103,.045,0x71716b,M.METAL)
+  q.box(-5.024,2.612,.165,.097,.214,.061,steel,M.METAL)
+ }
  for(let i=0;i<4;i++){
   const x=-6.548+.748*i
   q.box(x,1.739,.233,.641,.607,.225,i===2?0x767977:steel,M.METAL)
@@ -135,8 +187,8 @@ function utilities(f,l){
 function walls(f,l,g){
  const W=width*.5-.124,L=length*.5-.124
  arcade(f.sub(0,W),l,g,length,[[-5.382,.897,1.492],[-2.69,.901,1.492],[0,.901,1.492],[2.69,.901,1.492],[5.382,.897,1.492]])
- arcade(f.sub(0,-W,pi),l,g,length,[[0,.904,1.497]])
- for(const side of [-1,1])arcade(f.sub(L*side,0,-side*pi*.5),l,g,width-.498,[[-1.207*side,.669,1.727]])
+ arcade(f.sub(0,-W,pi),l,g,length,[[0,.904,1.497]],[-2.745,2.745])
+ for(const side of [-1,1])arcade(f.sub(L*side,0,-side*pi*.5),l,g,width-.498,[[-1.207*side,.669,1.727]],[.147*side])
  if(g){
   // The two low hedge beds leave the central entrance flush to the curb.
   for(const s of [-1,1])g.rect(f,4.115*s,-3.018,5.931,.736,.044)
@@ -150,16 +202,35 @@ function depotMesh(b,_,l){
  namePlaque(f.sub(0,-width*.5+.124,pi),l)
  utilities(f,l)
  if(!l)return
- // Darker slab below the covered arcade, with transverse joints in the
- // terrazzo aligned to the outside bays and a clear through route.
- f.flat(0,.004,0,length-.498,width-.496,0x958d80,M.TERRAZZO)
+ // Matte concrete continues through the arcade. Each control joint
+ // meets a bay axis, with two short end panels beside the side doors.
+ const L=length*.5-.249,W=width*.5-.248
+ const seams=[-L,-5.382,-2.69,0,2.69,5.382,L]
+ f.flat(0,.004,0,L*2,W*2,0x716b61)
+ for(let j=1;j<seams.length;j++){
+  const left=seams[j-1],right=seams[j]
+  for(const s of [-1,1]){
+   const color=tint(0x9e988d,.978+.009*((j*7+s)%5))
+   f.flat((left+right)*.5,.006,s*W*.5,right-left-.013,W-.011,color,M.AGGREGATE)
+  }
+ }
  for(let j=-2;j<=2;j++){
   const x=j*2.692
-  f.flat(x,.006,0,.017,width-.461,0x6c685c)
   for(const s of [-1,1]){
    f.box(x,2.899,.907*s,1.156,.071,.184,0x8c8880,M.METAL)
    f.box(x,2.858,.907*s,1.046,.031,.136,0xffe5b9,M.GLOW)
   }
+ }
+ // A worn stripe across the second bay and a flush drainage channel
+ // along the outside of the shelter, between the bins and the platform.
+ f.flat(-2.69,.009,2.474,.099,6.258,0xdca83c,M.WHITELINE)
+ f.flat(0,.011,3.894,15.122,.132,0x6c6f6d,M.METAL)
+ if(l===2){
+  for(const s of [-1,1]){
+   f.flat(0,.013,3.894+s*.061,15.121,.017,steel,M.METAL)
+   f.flat(0,.013,3.894+s*.023,15.121,.018,0x454848)
+  }
+  for(let j=-7;j<=7;j++)f.flat(j,.014,3.894,.023,.138,0x929289,M.METAL)
  }
  const R=rng(621115)
  for(const s of [-1,1]){

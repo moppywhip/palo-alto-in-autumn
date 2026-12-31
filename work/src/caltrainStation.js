@@ -1,6 +1,7 @@
 // California Avenue. The west platform widens into the old Mayfield
 // passenger court. The raised sidewalks continue over both access ramps.
 import {calDepot} from './caltrainDepot.js'
+import {caltrainVerge} from './caltrainVerge.js'
 import {tag} from './creekRail.js'
 import {ruleSign} from './calUnderDetail.js'
 import {lineRise,wireHead} from './caltrainCorridor.js'
@@ -238,6 +239,7 @@ function gutter(b){
 export function calStation(insert,world,track){
  insert(-206.24,2560.42,gutter,null,5)
  calDepot(insert,world)
+ caltrainVerge(insert,world?.nav)
  calFurniture(insert,world,track)
  calMarkings(insert)
  for(const d of [-1,1]){
