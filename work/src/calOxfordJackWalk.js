@@ -34,7 +34,7 @@ function rack(q,g,l){
  a.pipe([-.796,.66,0],[.796,.66,0],.039,steel,M.METAL,.039,8,false)
  if(l===2)for(let i of [-1,0,1])a.pole(i*.652,0,.165,.494,.019,steel,M.METAL,.019,6,false)
 }
-function hydrant(q,l){
+export function hydrant(q,l){
  const yellow=0xe5ae28,edge=0xefbe43
  q.pole(0,0,0,.724,.132,yellow,M.METAL,.142,9)
  q.pole(0,0,.689,.174,.179,edge,M.METAL,.056,10)

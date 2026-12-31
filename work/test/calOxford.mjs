@@ -136,6 +136,31 @@ walk([[-141.776,-223.744],[-136.139,-222.313],[-138.46,-213.171],[-140.076,-213.
 walk([[-138.213,-254.809],[-126.259,-251.774],[-109.422,-247.499],[-108.081,-242.975],[-103.584,-241.11],[-97.369,-239.363],[-99.707,-230.153],[-101.347,-222.656]])
 walk([[-126.059,-251.723],[-127.235,-247.091],[-130.144,-247.83],[-131.575,-247.199],[-132.484,-244.244],[-134.656,-245.079],[-135.988,-245.418]])
 
+// Each College gate and the paved trail from the El Camino lot.
+// The near gate opens under the power lines and the second one
+// is the shorter route to the Teaching Center door.
+for(let route of [
+ [[-148.112,-200.661],[-132.664,-200.649],[-124.115,-200.653],[-119.803,-200.612],[-106.73,-200.646],[-92.233,-200.473],[-83.267,-200.527],[-77.069,-200.539]],
+ [[-119.781,-200.622],[-119.782,-206.267],[-117.38,-211.383],[-116.396,-214.784],[-115.131,-218.588],[-108.03,-218.034],[-101.469,-217.287],[-101.347,-222.656]],
+ [[-106.662,-200.647],[-106.52,-203.378],[-105.915,-207.509],[-106.061,-209.973],[-103.243,-210.007]],
+ [[-101.347,-222.656],[-101.449,-217.362],[-108.207,-217.718],[-108.208,-211.844],[-108.215,-207.305],[-105.961,-207.494]],
+ [[-119.781,-200.622],[-119.782,-206.267],[-117.017,-206.772],[-108.215,-207.305]],
+ [[-82.902,-200.544],[-82.989,-203.786]],
+ [[-101.449,-217.362],[-99.699,-218.787],[-95.745,-221.448],[-94.591,-226.963],[-93.061,-227.047]]
+])walk(route)
+const cedar=g.seatRows.filter(s=>s.site==='Ananda courtyard')
+assert.equal(cedar.length,2)
+for(const s of cedar){
+ const [u,v,d]=seatApproach(s),p={x:s.x+u*d,z:s.z+v*d}
+ walk([[-108.208,-211.844],atAsh(p.x,p.z)],.214)
+ assert.equal(nearBench(world,p),s,'Wrong bench at '+where(p))
+ const sitter=new Walker(world)
+ Object.assign(sitter.p,p)
+ assert(sitter.sit(),'No Q seat at '+where(p))
+ sitter.stand()
+ assert(!sitter.seat&&Math.hypot(sitter.p.x-p.x,sitter.p.z-p.z)<.001)
+}
+
 const customers=[]
 calOxfordGuests(()=>assert.fail('Visitor outside survey'),{})
 calOxfordGuests((q,x,z,a)=>customers.push(q.sub(x,z,a)),data)
@@ -146,7 +171,7 @@ for(let p of customers){
 }
 const lotCars=[]
 for(const site of calOxford)site.extra?.({lotCars})
-assert.equal(lotCars.length,62)
+assert.equal(lotCars.length,65)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
@@ -157,4 +182,4 @@ for(const [x,z,a,k,color,y]of lotCars){
   assert(Math.abs(y-g.height(X,Z))<.008,'Tire elevation at '+[where({x:X,z:Z}),y,g.height(X,Z)])
  }
 }
-console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length})
+console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length})
