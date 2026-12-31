@@ -32,8 +32,8 @@ function ring({name,speed,length,xyz}){
          left:left-118,right:right+118,top:top-118,bottom:bottom+118,people:[]}
 }
 
-export function campusGroup(crowd,rows){
- const original=crowd.r,r=crowd.r=rng(128747)
+export function campusGroup(crowd,rows,seed=128747){
+ const original=crowd.r,r=crowd.r=rng(seed)
  const lanes=[]
  for(const row of rows){
   const lane=ring(row)
@@ -58,7 +58,8 @@ export function campusGroup(crowd,rows){
 }
 
 function sample(lane,a,t,px,pz,add){
- const {time,pace,pitch,count,bike,pos,period,length}=lane
+ const {time,pace,pitch,count,bike,period,length}=lane
+ const {pos,meter}=a.walkline||lane
  const lap=floor(t/period),clock=t-period*lap
  let i=0,j=count
  while(i+1<j){
@@ -88,7 +89,12 @@ function sample(lane,a,t,px,pz,add){
   a.slope=clamp((front-back)/(2*pitch),-.182,.182)
   floorY=(front+back)*.5+.005
  }
- add(a,x,floorY,z,yaw,v,1,lap*length+(i+f)*pitch,a.step)
+ // Partners keep the same clock but the outside of a bend takes
+ // more steps. Recover the distance along each individual line.
+ if(meter){
+  const step=meter[i+1]-meter[i]
+  add(a,x,floorY,z,yaw,v*step/pitch,1,lap*meter[count]+meter[i]+f*step,a.step)
+ }else add(a,x,floorY,z,yaw,v,1,lap*length+(i+f)*pitch,a.step)
 }
 
 export function campusFrame(lanes,px,pz,time,add){
@@ -111,8 +117,8 @@ export function campusPassing(nav,people,px,pz,time,frame,onFoot=false){
   const dx=px-x,dz=pz-z
   const dist=dx*u+dz*v,gap=dz*u-dx*v
   const radius=bike?1.16:.846
-  let move=0
-  if(abs(dist)<(bike?7.6:3.45)&&abs(gap)<radius+.09){
+  let move=t.sidestep??0
+  if(t.sidestep==null&&abs(dist)<(bike?7.6:3.45)&&abs(gap)<radius+.09){
    const side=same&&a.passingAt===frame-1?a.passingSide:gap>0?-1:1
    a.passingSide=side;a.passingAt=frame
    move=side*clamp(radius+gap*side,0,radius+.27)*smooth(bike?7.6:3.45,bike?1.86:.86,abs(dist))

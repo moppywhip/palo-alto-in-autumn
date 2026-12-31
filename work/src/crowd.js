@@ -2,6 +2,7 @@ import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
+import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
@@ -170,6 +171,7 @@ export class Crowd{
    stationPassengers(this)
    bowdenVisitors(this)
    this.commuters=stationWalks(this)
+   if(this.commuters)this.strolls=avenueWalks(this)
   }
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
@@ -994,7 +996,8 @@ export class Crowd{
   // A bike can start a turn six metres ahead, then need another nine
   // to return to its lane. Include people waiting at the far end.
   const ahead=course?(course.bike?16.33:12.54):7.3
-  const station=this.commuters?.near(px,pz)
+  const avenue=this.strolls?.near(px,pz)
+  const station=avenue||this.commuters?.near(px,pz)
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
@@ -1012,6 +1015,8 @@ export class Crowd{
     notice=passingGlance(follow,a,time,x,y,z,yaw)
    if(d>12.5&&!a.form&&!a.dog&&!speed&&!local&&!run&&a.act!==walk&&a.act!==riding&&a.act!==collect)
     distantPose(this.joints,this.used,a,time,d,this.blends)
+   else if(a.stroll&&d>23&&run===1&&speed>.58)
+    distantPose(this.joints,this.used,a,time,d,this.blends,dist,speed)
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    if(d<7.3&&!a.passenger&&follow?.active)this.closeActors.set(a,scene.count*16)
@@ -1024,14 +1029,16 @@ export class Crowd{
   // Keep the small station group in the passing solver all the way
   // across the open plaza, including both ends of the brick crossings.
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
-   if(station&&a.campus||abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
+   const solve=a.stroll?abs(x-px)<26&&abs(z-pz)<26||this.strolls.junction(x,z):
+    station&&a.campus||abs(x-px)<49&&abs(z-pz)<49
+   if(solve)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
    else place(a,x,y,z,yaw,speed,run,dist,step)
   }
-  const local=this.locals(px,pz)
+  const local=this.locals(px,pz),roads=avenue?this.strolls:this
   for(let a of local.stills)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
   for(let a of local.guests)if(abs(a.x-px)<57&&abs(a.z-pz)<57)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
   for(let a of local.staff)if(abs(a.x-px)<62&&abs(a.z-pz)<71)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
-  for(let {path,walkers} of this.ways){
+  for(let {path,walkers} of roads.ways){
    let f=path.f
    if(!active(f.x,f.z,f.len*.5))continue
    let across=(pz-f.z)*f.u-(px-f.x)*f.v
@@ -1068,7 +1075,7 @@ export class Crowd{
     add(a,x,y,z,rot+pi*h,a.speed*v,v,dist,a.step)
    }
   }
-  for(let r of this.crossings)if(active(r.x,r.z,13)){
+  for(let r of roads.crossings)if(active(r.x,r.z,13)){
    let [x,z,angle,v,distance]=crossing(time,r)
    add(r,x,this.nav.height(x,z),z,angle,(r.pace||1.468)*v,v,distance,1.382)
   }
@@ -1077,6 +1084,7 @@ export class Crowd{
   trailFrame(this.riders,px,pz,time,add)
   if(this.school)campusFrame(this.school,px,pz,time,add)
   if(station)campusFrame(this.commuters.lanes,px,pz,time,add)
+  if(avenue)campusFrame(this.strolls.lanes,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
@@ -1098,6 +1106,7 @@ export class Crowd{
   }
   // Resolve passing close to the camera after everyone has a pose target.
   const ground=station?this.commuters:this.nav
+  if(avenue)passTogether(this.nav,nearby,px,pz,time,this.frameNo)
   if(this.school||station)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){

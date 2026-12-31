@@ -53,7 +53,7 @@ function roundCorners(points,radius){
  }
  return out
 }
-function stationCircuit(g,points,n,speed,name){
+export function stationCircuit(g,points,n,speed,name){
  const f=ash(null),path=roundCorners(roundCorners(points,1.442),.633)
  path.push(path[0])
  const lengths=[0]
