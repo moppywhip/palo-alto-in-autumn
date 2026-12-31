@@ -1,3 +1,4 @@
+import {odoriRoom} from './calOxfordOdoriPlan.js'
 import {starRoom} from './calWestGrantStarPlan.js'
 import {catTown} from './calAshCatPlan.js'
 import {jackRoom} from './calOxfordJackPlan.js'
@@ -163,7 +164,8 @@ export const rooms=[
  ...[...mallRooms,...anchors,...campusRooms].map(s=>({...room(s.name,s.contains,...s.grid),apron:s.arrival.slice(0,2)})),
  room(catTown.name,catTown.contains,...catTown.grid),
  room(jackRoom.name,jackRoom.contains,...jackRoom.grid),
- room(starRoom.name,starRoom.contains,...starRoom.grid)
+ room(starRoom.name,starRoom.contains,...starRoom.grid),
+ room(odoriRoom.name,odoriRoom.contains,...odoriRoom.grid)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

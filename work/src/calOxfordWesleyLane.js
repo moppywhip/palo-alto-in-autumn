@@ -51,7 +51,7 @@ function woodpole(f,l){
  f.pole(-115.743,-179.114,5.997,1.918,.037,grey,M.METAL,.034,7)
  f.box(-115.743,7.698,-179.114,.241,.127,.157,0x644641,M.METAL)
 }
-function bin(q,l){
+export function bin(q,l){
  const green=0x56624c
  q.box(0,.753,0,1.924,1.071,1.192,green,M.METAL)
  q.box(0,1.269,0,2.061,.102,1.294,0x39443b,M.METAL)

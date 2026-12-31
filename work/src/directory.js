@@ -1,3 +1,4 @@
+import {odoriRoom,odoriArrival} from './calOxfordOdoriPlan.js'
 import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 import {theatreLobby} from './uniTheatreWalkPlan.js'
 import {Z} from './zolaPlan.js'
@@ -151,7 +152,8 @@ export const targets=places.concat(walkIns,outings)
 const southDoors=walkIns.concat(
  stop(catTown.name,'429 California Avenue',...catArrival),
  stop(jackRoom.name,'2280 El Camino Real',...jackArrival),
- stop(starRoom.name,'2515 El Camino Real, Suite 102',...starArrival)
+ stop(starRoom.name,'2515 El Camino Real, Suite 102',...starArrival),
+ stop(odoriRoom.name,'2111 El Camino Real',...odoriArrival)
 )
 export const walkInsFor=data=>data?.oldPaloAlto?southDoors:walkIns
 const landmarks=placesFor({oldPaloAlto:true})

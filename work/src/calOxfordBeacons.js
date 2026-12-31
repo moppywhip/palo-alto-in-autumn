@@ -74,6 +74,10 @@ function lantern(q){
  up.box(-3.62,.028,0,.871,.168,.321,steel,M.METAL)
  up.box(-3.68,-.066,0,.617,.042,.224,0xffeabc,M.GLOW)
 }
+export function cobraLight(q,l){
+ anchor(q,l,9.128)
+ lantern(q)
+}
 function arm(q,l,L){
  anchor(q,l,9.231)
  lantern(q)
@@ -129,10 +133,7 @@ const equipment=[
 function draw(b,[i,y],l){
  const [x,z,a,len,h]=equipment[i],q=ash(b).sub(x,z,a,y)
  if(len)arm(q,l,len)
- else{
-  anchor(q,l,9.128)
-  lantern(q)
- }
+ else cobraLight(q,l)
  if(h)hand(q.sub(0,0,pi*.5),l)
  if(!i)walkSign(q.sub(-.166,-.551,.023),l)
 }

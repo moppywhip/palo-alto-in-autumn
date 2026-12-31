@@ -13,6 +13,8 @@ import {jackFront,jackArrival,jackFloor,jackRoom,jackPoint} from '../src/calOxfo
 import {roomAt,rooms} from '../src/rooms.js'
 import {walkInsFor} from '../src/directory.js'
 
+import {shopRow,odoriFloor,odoriRoom,odoriArrival,odoriPoint,odoriTables} from '../src/calOxfordOdoriPlan.js'
+
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 assert(data.oldPaloAlto,'Requires the California Avenue survey')
 const world=new World(data),g=world.nav,f=ash(null)
@@ -175,17 +177,67 @@ for(let route of [
  [[-91.834,-165.547],[-89.251,-161.998],[-89.917,-151.625],[-89.876,-146.537],[-89.967,-143.069],[-90.005,-139.719],[-92.403,-139.495],[-94.693,-138.417],[-94.992,-136.382],[-100.935,-132.946],[-102.137,-133.259],[-106.019,-133.154],[-114.574,-132.193],[-117.834,-132.92],[-118.849,-138.941]]
 ])walk(route)
 
+const sushi=shopRow(f)
+const shopPoint=([x,z])=>{const p=sushi.sub(x,z);return atAsh(p.x,p.z)}
+const entrance=[8.364,1.218],inside=[8.364,-2.531]
+for(let route of [
+ [[-.522,.961],[31.843,.961]],
+ [entrance,inside,[6.915,-2.531],[6.915,-9.683]],
+ [entrance,inside,[9.865,-2.531],[9.865,-7.238],[12.821,-7.537]]
+])walk(route.map(shopPoint))
+for(let route of [
+ [[-123.418,-297.163],[-122.243,-295.367],[-108.372,-295.36],[-98.631,-295.574]],
+ [[-98.631,-295.574],[-100.693,-284.393],[-103.194,-273.763],[-105.006,-273.643],[-107.526,-273.013]],
+ [[-107.417,-295.216],[-106.711,-293.661],[-109.774,-282.293]],
+ [[-122.243,-295.367],shopPoint([1.321,.831]),shopPoint([5.931,.911]),shopPoint([8.364,1.218])]
+])walk(route)
+const sushiSeats=g.seatRows.filter(s=>s.site===odoriRoom.name)
+assert.equal(sushiSeats.length,4)
+for(let seat of sushiSeats){
+ const [a,b,h]=seatApproach(seat)
+ const p={x:seat.x+a*h,z:seat.z+b*h}
+ const [x,d]=odoriPoint(p.x,p.z),aisle=x>9?9.865:6.915
+ walk([entrance,inside,[aisle,-2.531],[aisle,-d],[x,-d]].map(shopPoint),odoriFloor)
+ const [u,v]=odoriTables(null).find(t=>t.id===seat.odori).approach
+ assert(Math.hypot(p.x-u,p.z-v)<.0001)
+ assert.equal(nearBench(world,p),seat,'Unavailable seat '+seat.odori)
+ Object.assign(walker.p,p)
+ assert(walker.sit(),'Unable to sit at '+seat.odori)
+ assert.equal(walker.seat.site,seat.site)
+ walker.stand()
+ assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
+}
+const fishDoor=walkInsFor(data).find(t=>t.room===odoriRoom.name)
+assert.deepEqual([fishDoor.x,fishDoor.z,fishDoor.a],odoriArrival)
+assert.equal(walkInsFor({}).find(t=>t.room===odoriRoom.name),undefined)
+assert.equal(roomAt(fishDoor.x,fishDoor.z),-1)
+for(let [x,z]of [inside,[6.954,-8.987],[11.713,-7.556]]){
+ const p=sushi.sub(x,z)
+ assert.equal(rooms[roomAt(p.x,p.z)].name,odoriRoom.name)
+ assert(Math.abs(g.floor(p)-odoriFloor)<.001)
+ const [u,v]=odoriPoint(p.x,p.z)
+ assert(Math.hypot(x-u,z+v)<1e-7)
+}
+for(let [x,y,z]of odoriRoom.lights){
+ assert(odoriRoom.contains(x,z))
+ assert(y<odoriRoom.ceiling&&y>2.494)
+}
+for(let [x,z]of [[-104.51,-296.795],[-97.245,-296.611]]){
+ const p=f.sub(x,z)
+ assert(g.floor(p)>.138&&g.floor(p)<.145)
+}
+
 const customers=[]
 calOxfordGuests(()=>assert.fail('Visitor outside survey'),{})
 calOxfordGuests((q,x,z,a)=>customers.push(q.sub(x,z,a)),data)
-assert.equal(customers.length,3)
+assert.equal(customers.length,10)
 for(let p of customers){
  const present=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.015)
  assert.equal(present.length,1,'Missing guest at '+where(p))
 }
 const lotCars=[]
 for(const site of calOxford)site.extra?.({lotCars})
-assert.equal(lotCars.length,70)
+assert.equal(lotCars.length,75)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
@@ -196,4 +248,4 @@ for(const [x,z,a,k,color,y]of lotCars){
   assert(Math.abs(y-g.height(X,Z))<.008,'Tire elevation at '+[where({x:X,z:Z}),y,g.height(X,Z)])
  }
 }
-console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length})
+console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length+sushiSeats.length})

@@ -19,7 +19,7 @@ const data={oldPaloAlto:true,r:[
 const layout=streetGrid(data)
 assert.equal(targetsFor({}),targets)
 const arrivals=targetsFor(data)
-const southernDoors=['entry:Mini Cat Town','entry:Jack in the Box','entry:Starbird']
+const southernDoors=['entry:Mini Cat Town','entry:Jack in the Box','entry:Starbird','entry:Odori Sushi']
 assert.deepEqual(arrivals.filter(t=>!southernDoors.includes(t.id)),targets.concat(southernOutings))
 for(const id of southernDoors)assert(arrivals.some(t=>t.id===id&&withinMap(t.x,t.z,data)),id)
 assert.equal(new Set(targetsFor(data).map(t=>t.id)).size,targetsFor(data).length)
