@@ -1,3 +1,4 @@
+import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
@@ -475,6 +476,8 @@ export class Crowd{
    const v=this.patrons[this.patrons.length-1]
    if(c)v.c=c
   })
+  this.r=rng(221227)
+  theatreGuests(at)
   this.r=rng(20917)
   guests209((f,x,z,a,p,k,s,c)=>{
    at(f,x,z,a,p,k,s)

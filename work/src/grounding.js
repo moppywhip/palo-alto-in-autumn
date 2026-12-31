@@ -1,4 +1,5 @@
 import {onCastilleja} from './castilleja.js'
+import {theatreWalls} from './uniTheatreWalkPlan.js'
 import {trunkFootprint} from './avenueSurvey.js'
 import {byGalvez} from './galvezTraffic.js'
 import {atClaw} from './whitePlaza/fountain.js'
@@ -282,11 +283,8 @@ export class Grounds{
    if(id===59643){unionWalls(this);continue}
    if(id===51643){store281Walls(this);continue}
    if(tag==='glass'){storeWalls(this);continue}
-   if(tag==='theatre'){
-    this.poly([47.28,-11.66,48.08,-11.66,48.08,-14.76,54.01,-14.76,54.01,-11.66,54.88,-11.66,54.88,-42.44,47.28,-42.44],.19)
-    this.disc(51.08,-12.58,.87)
-    continue
-   }
+   if(tag==='theatre'){theatreWalls(this);continue}
+   if(id===1004||id===1005)continue // The gallery and taproom share the lobby's recessed street wall.
    // Office door at 380 and the white arches at 384 and 394 clear
    // 1.05–1.07 m. Use jamb depth rather than the usual retail trim.
    this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)

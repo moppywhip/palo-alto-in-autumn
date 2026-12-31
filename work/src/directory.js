@@ -1,3 +1,4 @@
+import {theatreLobby} from './uniTheatreWalkPlan.js'
 import {Z} from './zolaPlan.js'
 import {center,redwood} from './avenidasPlan.js'
 import {pro} from './proPlan.js'
@@ -57,6 +58,7 @@ export const walkIns=[
  university('Scoop Microcreamery',203,17.75,-9.175,N),
  university('Oklava Café',205,21.25,-10.584,N),
  university('Steam',209,25.557,-10.337,N),
+ university(theatreLobby.name,221,48.625,-11.625,N),
  university('Verizon',222,54.125,9.7,S),
  university('Fjällräven',230,62.5,10,S),
  stop('Maruwu Seicha','250 University Avenue #101',97.304,10.019,1.436),

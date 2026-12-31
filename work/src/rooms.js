@@ -1,3 +1,4 @@
+import {theatreLobby} from './uniTheatreWalkPlan.js'
 import {campusRooms} from './whitePlaza/bookPlan.js'
 import {anchors} from './stanfordCenter/anchors.js'
 import {mallRooms} from './stanfordMall/rooms.js'
@@ -141,6 +142,7 @@ export const rooms=[
  room(Z.name,Z.contains,...Z.grid),
  room(studio.name,studio.contains,...studio.grid),
  room(salon.name,salon.contains,...salon.grid),
+ room(theatreLobby.name,theatreLobby.contains,...theatreLobby.grid),
  room(lobby.name,lobby.contains,...lobby.grid),
  room(room200.name,room200.contains,...room200.grid),
  room(eyeRoom.name,eyeRoom.contains,...eyeRoom.grid),
