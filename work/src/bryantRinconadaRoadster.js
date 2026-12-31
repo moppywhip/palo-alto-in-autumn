@@ -2,10 +2,12 @@
 // cottage. A new body, with a swept bonnet and raised lamp pods.
 // Its lamps, wheels and bumpers follow the same axes as the shell.
 import {M,pi,cos,sin} from './palette.js'
-import {Frame} from './mesh.js'
+import {Frame,sub,normal} from './mesh.js'
 import {both} from './bryantNeighborsRoof.js'
 
-const green=0x304a3d,black=0x292526,chrome=0xcac9ba,rubber=0x2b2b2b
+// Native glazing material slots from motors.js and autumn.metal.
+const paint=58,windowGlass=59,lens=60,tail=61
+const green=0x3d5b4c,black=0x292526,chrome=0xcac9ba,rubber=0x2b2b2b
 const frame=b=>new Frame(b,144.473,2233.042,.035,.146)
 const wheelZ=[-1.163,1.236]
 const stations=[
@@ -38,11 +40,27 @@ function shell(q,l){
   return [...side(-1),[0,h+.038,z],...side(1).reverse()]
  })
  const p=([x,y,z])=>q.p(x,y,z)
+ // Share the tangent across neighbouring panels so the reflection of
+ // the trees continues along the rounded shoulders of both wings.
+ const normals=rings.map((r,i)=>r.map((_,j)=>{
+  const a=rings[Math.max(0,i-1)],c=rings[Math.min(rings.length-1,i+1)]
+  const along=sub(p(c[j]),p(a[j]))
+  const over=sub(p(r[Math.min(r.length-1,j+1)]),p(r[Math.max(0,j-1)]))
+  return normal(along,over)
+ }))
  for(let i=0;i+1<rings.length;i++){
   const a=rings[i],b=rings[i+1],z=a[0][2]
   for(let j=0;j+1<a.length;j++){
    const cabin=z>=-.751&&z<.417&&j>=6&&j<8
-   q.b.quad(p(a[j]),p(b[j]),p(b[j+1]),p(a[j+1]),cabin?black:green,cabin?M.MATTE:M.METAL)
+   if(cabin){q.b.quad(p(a[j]),p(b[j]),p(b[j+1]),p(a[j+1]),black,M.MATTE);continue}
+   const mesh=q.b,k=mesh.vi
+   mesh.space(4,6)
+   mesh.vert(p(a[j]),normals[i][j],green,paint,0,0)
+   mesh.vert(p(b[j]),normals[i+1][j],green,paint,1,0)
+   mesh.vert(p(b[j+1]),normals[i+1][j+1],green,paint,1,1)
+   mesh.vert(p(a[j+1]),normals[i][j+1],green,paint,0,1)
+   mesh.idx(k,k+1,k+2)
+   mesh.idx(k,k+2,k+3)
   }
   if(l)for(const k of [2,12]){
    const a0=a[k],a1=b[k],s=k>6?1:-1
@@ -51,10 +69,9 @@ function shell(q,l){
  }
  for(const i of [0,rings.length-1]){
   const r=rings[i],a=p([0,.198,r[0][2]])
-  for(let j=0;j+1<r.length;j++)q.b.tri(a,p(r[i?j+1:j]),p(r[i?j:j+1]),green,M.METAL)
+  for(let j=0;j+1<r.length;j++)q.b.tri(a,p(r[i?j+1:j]),p(r[i?j:j+1]),green,paint)
  }
  q.box(0,.197,0,1.167,.061,3.758,0x231f1b,M.MATTE,47)
- q.flat(0,.009,0,1.651,3.653,0x38302c,M.SHADOW)
 }
 function wheel(q,l,s,z){
  const n=l===2?16:10
@@ -74,12 +91,12 @@ function trim(q,l){
  const r=q.sub(0,0,pi)
  for(const t of both){
   for(const z of wheelZ)wheel(q,l,t,z)
-  q.pipe([t*.564,.671,1.66],[t*.573,.66,1.909],.147,green,M.METAL,.139,l?12:8)
-  q.pipe([t*.573,.66,1.908],[t*.573,.66,1.941],.141,chrome,M.CHROME,.133,l?12:8)
-  q.pipe([t*.573,.66,1.941],[t*.573,.66,1.96],.103,0xddd4ae,M.GLASS,.086,l?12:8)
+  q.pipe([t*.564,.671,1.66],[t*.573,.66,1.909],.147,green,paint,.139,l===2?18:l?12:8)
+  q.pipe([t*.573,.66,1.908],[t*.573,.66,1.941],.141,chrome,M.CHROME,.133,l===2?18:l?12:8)
+  q.pipe([t*.573,.66,1.941],[t*.573,.66,1.96],.103,0xdedbcf,lens,.086,l===2?18:l?12:8)
   q.disk(t*.603,.44,1.935,.059,.038,0xe6ac59,M.METAL,8)
   r.box(t*.528,.548,1.946,.127,.183,.033,chrome,M.CHROME)
-  r.box(t*.528,.553,1.967,.099,.147,.025,0x8c392b,M.METAL)
+  r.box(t*.528,.553,1.967,.099,.147,.025,0x8c392b,tail)
   for(const end of [r,q]){
    end.box(t*.444,.318,1.988,.052,.218,.102,chrome,M.CHROME)
    end.beam([t*.593,.293,1.998],[t*.732,.293,1.862],.083,.072,chrome,M.CHROME)
@@ -93,13 +110,17 @@ function trim(q,l){
  for(const end of [r,q])end.box(0,.293,1.998,1.201,.084,.079,chrome,M.CHROME)
  q.box(0,.517,1.931,.827,.315,.066,chrome,M.CHROME)
  q.front(0,.519,1.973,.754,.25,black,M.MATTE)
+ if(l===2){
+  for(const s of both)q.pipe([s*.148,.745,1.833],[s*.255,.821,.571],.009,chrome,M.CHROME,.009,5,false)
+  q.pipe([0,.663,1.964],[0,.663,1.992],.036,chrome,M.CHROME,.032,8)
+ }
  if(l)for(let j=-10;j<=10;j++)q.box(j*.035,.518,1.981,.012,.231,.021,0x9f9e96,M.CHROME)
 }
 function screen(q,l){
  const A=[-.648,.819,.515],B=[.648,.819,.515],C=[.584,1.282,.289],D=[-.584,1.282,.289]
  const pane=[A,B,C,D].map(p=>q.p(...p))
- q.b.quad(...pane,0x8a9996,M.GLASS)
- q.b.quad(...pane.reverse().map(([x,y,z])=>[x,y,z-.009]),0x757a77,M.GLASS)
+ q.b.quad(...pane,0x8a9996,windowGlass)
+ q.b.quad(...pane.reverse().map(([x,y,z])=>[x,y,z-.009]),0x757a77,windowGlass)
  for(const [a,b]of [[A,B],[B,C],[C,D],[D,A]])q.beam(a,b,.034,.045,chrome,M.CHROME)
  for(const t of both){
   q.beam([t*.291,.752,-.318],[t*.291,1.037,-.476],.127,.469,0x40302a,M.FABRIC)

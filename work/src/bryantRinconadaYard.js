@@ -1,4 +1,4 @@
-// Bryant north from Santa Rita to Rinconada. The two Santa Rita
+// Bryant north from Santa Rita to Seale. The two Santa Rita
 // corners open onto different blocks, offset 39 metres on Bryant.
 import {M} from './palette.js'
 import {clearUnderstory} from './sitePlants.js'

@@ -1,4 +1,4 @@
-// Both sides of Bryant from Santa Rita Avenue to Rinconada.
+// Both sides of Bryant from Santa Rita Avenue through Rinconada to Seale Avenue.
 import {modern} from './bryantRinconadaModern.js'
 import {tall,bayHouse,tileGarage} from './bryantRinconadaSouth.js'
 import {pearlHouse,pearlGarage,tudor} from './bryantRinconadaGables.js'
@@ -12,4 +12,8 @@ import {colonial,garageHip} from './bryantRinconadaPortico.js'
 import {casement} from './bryantRinconadaCasement.js'
 import {monitor} from './bryantRinconadaMonitor.js'
 import {cottage,cottageGarage} from './bryantRinconadaCottage.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage]
+import {twin} from './bryantRinconadaTwin.js'
+import {roundLight} from './bryantRinconadaRound.js'
+import {craft} from './bryantRinconadaCraft.js'
+import {picket,picketGarage} from './bryantRinconadaPicket.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage]
