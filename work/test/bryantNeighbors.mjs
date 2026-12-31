@@ -194,14 +194,17 @@ for(const [x,z,u,v,w,d,,id]of aprons){
   samples+=y.length
  }
 }
-function sidewalk(a,b){
+function sidewalk(a,b,ramp=false){
  const y=follow(g,[a,b])
- assert(y.every(v=>Math.abs(v-.139)<.001),'sidewalk '+[a,b,Math.min(...y),Math.max(...y)])
+ if(ramp){
+  assert(Math.abs(y[0]-.139)<.001&&Math.abs(y.at(-1)-.139)>.002,'corner reaches grade change')
+  assert(y.every((h,i)=>h>.101&&h<.142&&(!i||Math.abs(h-y[i-1])<.006)),'continuous ramp '+[a,b])
+ }else assert(y.every(v=>Math.abs(v-.139)<.001),'sidewalk '+[a,b,Math.min(...y),Math.max(...y)])
  samples+=y.length
 }
 for(const x of [162.602,162.927,163.13,177.721,178.001,178.24])sidewalk([x,2480.021],[x,2657.354])
 for(const z of [2658.434,2658.711]){
- sidewalk([127.339,z],[162.871,z])
- sidewalk([177.816,z],[211.321,z])
+ sidewalk([127.339,z],[162.871,z],true)
+ sidewalk([211.321,z],[177.816,z],true)
 }
 console.log('Bryant to Oregon',ids.size,'sites,',triangles,'close triangles,',probes,'roof samples,',samples,'walking samples')

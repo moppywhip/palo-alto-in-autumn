@@ -6,6 +6,15 @@ const timber=0x846548,metal=0x979991,iron=0x554e42,cable=0x2d2d2b
 const base=[176.652,.099,2470.526],head=[176.742,13.104,2469.972]
 const stay=[176.716,.141,2474.67]
 
+const top=[head[0],13.025,head[2],1.051]
+const lower=[176.722,11.225,2470.217,1.03]
+export const servicePost=[base[0],base[2],top[1],-3,lower[1]]
+export function serviceTip(which,side){
+ if(which===2)return [176.702-side*.293,9.327,2470.13]
+ const [x,h,z,offset]=which?lower:top
+ return [x-side*offset,h+.205,z]
+}
+
 function arm(f,l,x,y,z,r){
  f.box(x,y,z,2.41,.136,.131,timber,M.PLANK)
  if(!l)return
@@ -38,8 +47,8 @@ export function utility(f,l,nav){
   return
  }
  f.pipe(base,head,.178,timber,M.PLANK,.109,l===2?11:7)
- arm(f,l,176.742,13.025,2469.972,1.051)
- arm(f,l,176.722,11.225,2470.217,1.03)
+ arm(f,l,...top)
+ arm(f,l,...lower)
  const x=176.421,z=2470.518
  f.pole(x,z,11.605,.808,.356,metal,M.METAL,.356,l===2?14:9)
  f.pole(x,z,12.398,.063,.386,0xc9c7ba,M.METAL,.377,10)

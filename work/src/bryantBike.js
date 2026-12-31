@@ -1,5 +1,6 @@
 // Bryant at Lowell. RoadEdge supplies both triangular kerbs. The short
 // central post is offset from the street centre in the 3DEP returns.
+import {oregonCorner} from './oregonCorner.js'
 import {Frame} from './mesh.js'
 import {stopPost,stopWord} from './junctions.js'
 import {M,pi,cos,sin} from './palette.js'
@@ -23,6 +24,7 @@ function lowellPost(b,record,level){
 
 export function bryantBikeBoulevard(world,insert){
  if(!world.data.oldPaloAlto)return
+ oregonCorner(world,insert)
  insert(postX,postZ,lowellPost,null,1)
  for(const approach of stops)addStop(world,insert,approach)
 }

@@ -8,14 +8,15 @@ import {sign,pic,textFit} from './atlas.js'
 import {places} from './places.js'
 import {scenicStops} from './walk.js'
 import {avenueSignal,emersonFoot} from './avenueSignals.js'
+import {inOldPaloAlto} from './oldPaloAltoBounds.js'
 import {passageAt} from './under.js'
 const black=0x1e2422,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,green=0x205345
 export function protectedSite(x,z,r=.1){
  return places.some(p=>abs(p.x-x)<r+1.26&&abs(p.z-z)<r+1.26)||scenicStops.some(([X,Z])=>abs(X-x)<r+.55&&abs(Z-z)<r+.55)
 }
-function blade(q,name,y,off=0,big=false){
+export function blade(q,name,y,off=0,big=false){
  const tokens=name.split(' '),type=tokens.pop(),base=tokens.join(' ')||name
- const suffix={Real:'REAL',Circle:'CIR',Avenue:'AVE',Street:'ST',Place:'PL',Road:'RD',Lane:'LN',Court:'CT',Drive:'DR',Boulevard:'BLVD'}[type]||''
+ const suffix={Real:'REAL',Circle:'CIR',Avenue:'AVE',Street:'ST',Place:'PL',Road:'RD',Lane:'LN',Court:'CT',Drive:'DR',Boulevard:'BLVD',Expressway:'EXPY'}[type]||''
  const w=(big?1.52:1.036)+max(2,base.length-3)*(big?.115:.077),h=big?.435:.259
  const label=pic('blade/'+name,round(57*w/h),57,(c,W,H)=>{
   c.fillStyle='#134d3f';c.fillRect(0,0,W,H)
@@ -33,7 +34,7 @@ function octagon(q,y,r,z,c){
  let u=q.p(0,y,z)
  for(let i=0;i<8;i++)q.b.tri(u,v(i),v(i+1),c)
 }
-function stopPost(f,info,lv){
+export function stopPost(f,info,lv){
  const {name,cross,all,stop}=info
  const top=stop?3.62:3.024
  f.box(0,(top-.612)/2,0,.061,top-.612,.053,0x8f9388,M.METAL)
@@ -179,7 +180,7 @@ function pads(q,l){
   }
  }
 }
-function stopWord(){
+export function stopWord(){
  return pic('stopline',206,122,(c,w,h)=>textFit(c,'STOP',w/2,h/2,w-9,h-10,'Narrow',600,'#fffcf5',4))
 }
 function paintLine(q,l){
@@ -198,11 +199,11 @@ function chevrons(){
   c.stroke()
  })
 }
-function bikeMark(f,l){if(l)f.flat(0,.029,0,1.317,2.896,0xf1f0ed,M.SIGN,chevrons())}
+export function bikeMark(f,l){if(l)f.flat(0,.029,0,1.317,2.896,0xf1f0ed,M.SIGN,chevrons())}
 // Paired crossing signals west of the station. Local +x on the
 // dividing island spans the two westbound lanes. They use the same
 // cycle as the queues on Palm and University.
-function campusMast(q,info,l){
+export function campusMast(q,info,l){
  const {arm,cross,main}=info
  const tall=arm!==0,y=tall?9.847:4.692
  q.pole(0,0,0,y,.147,pole,M.METAL,tall?.068:.09,11)
@@ -264,7 +265,10 @@ export function junctions(world,insert){
   if(arm)world.light.add(x,z,12.211,.614)
  }
  for(let [x,z,arms,signal,stops] of data.i){
-  if(x<-618||z<-412||x>969||z>1518||passageAt(x,z))continue
+  if(z>1518){
+   if(!data.oldPaloAlto||!inOldPaloAlto(x,z)||abs(x-170.5)<1.7&&z>1530&&z<2534)continue
+  }else if(x<-618||z<-412||x>969)continue
+  if(passageAt(x,z))continue
   const r=rng(x*.721+z*.235)
   let city=arms.some(x=>x[3]===2),arterial=arms.some(x=>x[3]===3),all=stops.length===arms.length
   let utilityX=r.b(-2.15,2.15),utilityZ=r.b(-2.05,2.04)

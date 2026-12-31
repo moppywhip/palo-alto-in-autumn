@@ -13,7 +13,7 @@ import {passageAt} from './under.js'
 import {patio,village} from './villagePlan.js'
 const black=0x26322d,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,silver=0xbabcc0,paint=0x0d4c40
 const letters=0xfffae9
-function hydrant(f,l,variant){
+export function hydrant(f,l,variant){
  const atAlma=variant===9
  let yellow=atAlma?0xc25336:0xf3b122,edge=atAlma?0xde7e4b:0xffca31,steel=atAlma?0x8a4b3a:0xa68131
  f.pole(0,0,0,.662,.145,yellow,M.METAL,.138,l===2?15:8)
