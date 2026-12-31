@@ -367,6 +367,18 @@ def commercial_frontages(road):
         band = cal_polygon([(far,a),(centre,a),(centre,b),(far,b)])
         fill = cal_polygon(edge+[(centre,b),(centre,a)])
         road = road.difference(band).union(fill)
+    # The older centre islands on Birch overlap both marked walks.
+    # End each planted strip at the rounded nose on the approach
+    # side of the white bars in the 2025 orthophoto.
+    through = cal_polygon([
+        (113.186,94.299),(114.011,94.299),(114.110,94.919),
+        (114.309,95.253),(114.594,95.409),(114.929,95.425),
+        (115.238,95.291),(115.471,94.935),(115.555,94.299),
+        (116.213,94.299),(116.213,118.623),(115.540,118.623),
+        (115.454,117.899),(115.231,117.509),(114.945,117.352),
+        (114.603,117.327),(114.248,117.473),(114.021,117.834),
+        (113.865,118.623),(113.186,118.623)])
+    road = road.union(through)
     # Painted taper follows the rounded eastern end of this island.
     median = [(122.602,.118),(122.8,-.417),(123.273,-.653),
               (130.181,-1.758),(132.237,-1.789),(145.087,-.76),
@@ -630,11 +642,12 @@ def ground(data, axes):
     patches = []
     for g,kind in [(earth,0),(road,1),(walk,2),(alleys,5),(parking,6),(pitches,7)]:
         # The tile edge cannot fall within the flared mouth of a drive.
-        # Keep the double bay at 1955 Bryant intact and join the 11 cm
-        # sliver of planting strip at the north curb of Santa Rita.
+        # Preserve the wide entries at Tennyson and 1955 Bryant, then
+        # join the 11 cm sliver of planting strip at Santa Rita.
         patch(patches,sh.set_precision(g,.001),kind,
               seams={(128,0):[(-1000,165,{2112:2113.4,2240:2240.66,2560:2553.80,2624:2626.10}),
-                              (175,180,{2048:2051.32,2304:2305.31,2560:2564.408,2624:2620.884})],
+                              (175,180,{1856:1861.671,2048:2051.32,2304:2305.31,2560:2564.408,2624:2620.884})],
+                     (128,2):[(175,181,{1856:1861.671})],
                      (192,0):[(-5000,5000,{2432:2426.35})]})
     print('Ground',len(patches),'polygons',len(kerbs),'curb sections',
           int(edge.length),'m of curb',int(road.area),'m² roadway')
@@ -684,6 +697,11 @@ def append_roads(data, axes):
             arms[key].append([name,a,h,kind])
     return arms
 
+def sherman_crossing(group):
+    names = {arm[0] for arm in group}
+    return names in ({'Sherman Avenue',birch}, {'Sherman Avenue','Ash Street'})
+
+
 def junctions(data, arms):
     import markings
     from scipy.spatial import cKDTree
@@ -696,6 +714,7 @@ def junctions(data, arms):
     paint = np.load(folder/'paint.npy',mmap_mode='r')
     bright = cKDTree(paint[:,:2])
     result = []
+    seen_birch = False
     for (x,z), group in arms.items():
         names = {row[0] for row in group}
         if len(names)<2 or z>2658 or z<join or x>435 or x<-874:
@@ -706,6 +725,20 @@ def junctions(data, arms):
         if 'Oregon Expressway' in names or any('Lane' in n for n in names):
             continue
         if name_is_driveway(names):
+            continue
+        # Sherman has one four-way stop at each of Ash and Birch.
+        # The survey splits Birch at the planted divider, so the two
+        # intersections would otherwise paint stops inside the junction.
+        # Both use surveyed return ramps and individual crossing bands.
+        if sherman_crossing(group):
+            if birch in names:
+                if seen_birch:
+                    continue
+                seen_birch = True
+                x,z = cal_point(114.714,107.236)
+                group = [['Sherman Avenue',-.0859,4.001,1],[birch,1.4872,7.784,1],
+                         ['Sherman Avenue',3.0536,6.264,1],[birch,-1.6598,8.485,1]]
+            result.append([round(x,3),round(z,3),group,0,list(range(len(group)))])
             continue
         signals = int(any(hypot(u-x,v-z)<13.55 for u,v in controls['traffic_signals']))
         stops = []
@@ -772,6 +805,12 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-173.863,-108.508,4.146,0.463,0.467),
         (-177.274,-93.722,-0.794,0.459,0.459),
         (-213.199,-92.075,0.706,0.211,0.212),
+        # Oxford has two separate approaches beside a continuous
+        # median. Both sides have ramps across the side street only.
+        (-152.005,-317.467,2.350,.201,.141),
+        (-158.426,-301.915,.846,.197,.242),
+        (-119.225,-308.641,-2.690,.554,.567),
+        (-123.418,-297.163,-.401,.572,.493),
         # El Camino at College, clockwise from the NW corner.
         (-181.631,-209.111,2.317,0.249,0.252),
         (-149.099,-199.691,4.050,0.419,0.419),
@@ -784,6 +823,15 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-180.814,207.495,-.730,.391,.558),
         (-179.643,300.929,-2.840,.323,.406),
         (-177.407,312.753,-.785,.434,.460),
+        # Sherman at Ash and Birch, clockwise from their NW corners.
+        (-7.788,100.810,2.280,.251,.607),
+        (6.880,99.559,-2.345,.292,.383),
+        (4.576,115.006,-.780,.514,.078),
+        (-5.266,114.060,.812,.404,.499),
+        (104.216,99.166,2.350,.075,.068),
+        (124.054,100.417,-2.341,-.052,.425),
+        (124.265,113.277,-.840,.205,.227),
+        (105.767,115.186,.800,-.070,.366),
         # Birch at Grant. The two narrow planted medians stay beyond
         # the crossing bands, including the southbound nose.
         (104.905,194.125,2.295,.222,.221),
@@ -924,7 +972,10 @@ def ramps(data, geoms):
     # Reuse the crossing fitter without renumbering surfaces north of
     # Churchill. The street tables below refer to the same arm objects.
     from ramps import bake
-    subset = dict(s=geoms['patches'],k=geoms['kerbs'],i=geoms['junctions'],
+    # Reserve the surveyed Sherman corners for avenue_landings, before
+    # the residential fitter tries to place a second ramp over them.
+    automatic = [j for j in geoms['junctions'] if not sherman_crossing(j[2])]
+    subset = dict(s=geoms['patches'],k=geoms['kerbs'],i=automatic,
                   b=[b for b in data['b'] if max(b[4][1::2])>join-20],
                   t=[t for t in data['t'] if t[1]>join-20])
     entries = list(parking_entries(geoms['kerbs']))
