@@ -1,6 +1,7 @@
 // The narrow southbound drive at the old end of Ash Street. On the
 // Mayfield side a short diagonal row turns west under the trees.
 import {M,pi,rng} from './palette.js'
+import {backApron} from './calCambridgeService.js'
 import {fleet} from './calWestGrantParking.js'
 import {yard} from './calGrantSouthPaving.js'
 import {ring} from './willowApproachCraft.js'
@@ -25,7 +26,15 @@ const floors=[
  [[-19.386,-92.069,-18.137,-91.954,-15.63,-91.973,-15.654,-89.337,-17.324,-89.434,-19.181,-91.033],.187,0x82684a,M.SOIL],
  [[-30.064,-92.113,-28.716,-92.111,-28.121,-91.499,-29.931,-90.821],.181,0x84644b,M.SOIL],
  [[-33.041,-64.144,-30.262,-64.123,-30.284,-63.123,-32.976,-63.121],pave,0xab9f88,M.CONCRETE],
- [[-53.249,-60.428,-47.565,-60.431,-47.568,-59.444,-53.253,-59.447],.153,0xa69d88,M.CONCRETE]
+ [[-53.249,-60.428,-47.565,-60.431,-47.568,-59.444,-53.253,-59.447],.153,0xa69d88,M.CONCRETE],
+ // The southern edge joins the 414 parking surface, the small inset by
+ // its service stair, and the wall at 406. Peral carries on at the west.
+ [[-63.264,-51.109,-56.92,-51.118,-56.92,-56.131,-24.969,-56.321,-24.561,-58.489,
+   -18.292,-58.727,.391,-58.327,.391,-44.304,-15.066,-44.303,-15.066,-48.711,
+   -37.454,-48.678,-37.455,-48.756,-59.415,-48.751,-59.412,-46.371,-63.294,-46.371],.133,0x76726a,M.ROAD],
+ [[-54.648,-53.631,-51.521,-52.833,-51.366,-49.361,-54.724,-49.264],soil,0x654f39,M.SOIL],
+ [[-43.633,-53.926,-41.369,-53.72,-41.421,-51.398,-43.788,-51.294],soil,0x71573f,M.SOIL],
+ [[-25.123,-54.743,-20.281,-54.574,-20.187,-49.083,-25.719,-48.891],soil,0x745f41,M.SOIL]
 ]
 
 const spaces=[
@@ -33,7 +42,7 @@ const spaces=[
  [-17.991,-87.036,.582,8,3.161,[[0,0,6],[3,4,5],[5,8,7],[6,1,1],[7,6,7]]]
 ]
 const rear=[[-11.236,1,0],[-8.557,11,11],[-5.832,6,10],[-3.09,0,1]]
-const parked=[]
+const parked=[[-11.783,-48.236,1.336,6,0xe8e3d9,.133]]
 const r=rng(407437)
 for(let [x,z,a,,step,list]of spaces)for(let [i,k,c]of list){
  const u=x+r.b(-.061,.061),v=z+i*step+r.b(-.056,.056)
@@ -61,6 +70,7 @@ function marks(f,l){
 function patch(f,l,g){
  frontage(f,l,g)
  lane(f,l,g)
+ backApron(f,l,g)
  if(g)return driveCars.occupy(g)
  marks(f,l)
  const R=rng(25409)

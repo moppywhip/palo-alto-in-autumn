@@ -263,5 +263,5 @@ studios.extra=(w,insert)=>{
  driveCars.park(w)
  if(!insert)return
  const p=cal(null).sub(-28.507,-74.171)
- insert(p.x,p.z,(b,r,l)=>drive.draw(cal(b),l),null,38)
+ insert(p.x,p.z,(b,r,l)=>drive.draw(cal(b),l),null,47)
 }
