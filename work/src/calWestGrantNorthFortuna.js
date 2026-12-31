@@ -40,10 +40,24 @@ function door(q,l,g){
   wall.front(0,1.786,0,4.062,2.879,0xbba084,M.STUCCO)
   wall.front(0,.469,.007,4.058,.154,0x71583f,M.PLANK)
  }
- p.front(-.381,1.594,-3.924,1.195,2.384,0x463629,M.PLANK)
- p.front(-.393,1.619,-3.906,1.056,2.213,0x836247,M.PLANK)
+ p.front(.392,1.594,-3.924,1.195,2.384,0x463629,M.PLANK)
+ p.front(.405,1.619,-3.906,1.056,2.213,0x836247,M.PLANK)
+ // The stair flight is visible beyond the left-hand lobby window.
+ for(let i=0;i<14;i++){
+  const x=-1.019,y=.578+i*.174,z=-.928-i*.209
+  p.box(x,y-.059,z,1.287,.121,.217,0x544435,M.PLANK,31)
+  if(l)p.front(x,y-.018,z+.111,1.31,.021,0xb9a586,M.METAL)
+ }
+ for(let s of [-1,1]){
+  const x=-1.015+s*.584
+  p.beam([x,.477,-.941],[x,2.716,-3.651],.086,.147,0x695039,M.PLANK)
+  p.pipe([x,1.371,-.913],[x,3.185,-3.095],.021,bronze,M.METAL,.021,6)
+  if(l)for(let i=0;i<=10;i+=2)p.pole(x,-.932-i*.209,.574+i*.174,.81,.016,bronze,M.METAL,.016,6)
+ }
+ p.front(.057,2.891,.011,.871,.322,0xd7caae,M.MATTE)
+ blade(p,l,.057,2.883,.049,.573,.216,'430',0x48382a,'Sans',false,623)
  if(l){
-  p.disk(.049,1.376,-3.887,.044,.044,bronze,M.METAL,9)
+  p.disk(.837,1.376,-3.887,.044,.044,bronze,M.METAL,9)
   for(let z of [-.755,-1.912,-3.056]){
    p.box(0,3.172,z,1.217,.092,.392,metal,M.METAL)
    p.box(0,3.122,z,1.163,.023,.336,0xffe8b2,M.GLOW)

@@ -13,9 +13,9 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
-const sites=[44717,67556].map(id=>localSites[id])
+const sites=[44717,67556,67554].map(id=>localSites[id])
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
-const cars=parked(sites,78)
+const cars=parked(sites,83)
 const stop=(x,z,nav=g)=>{
  const p=f.sub(x,z)
  assert(nav.occupied(p.x,p.z,.209)||nav.inside(p.x,p.z),'Missing obstruction at '+where(p))
@@ -56,7 +56,27 @@ stop(-53.02,96.306)
 stop(-91.74,84.74)
 stop(-125.17,85.31)
 for(let [u,v]of [[-140.279,96.64],[-105.124,74.97],[-123.47,96.86],[-77.82,96.96],[-62.73,97.14],[-110.29,96.28],[-93.46,76.09]])stop(u,v)
+// A continuous walk from the Peral junction to Ash, two returns to
+// the concrete service courts and both doors under the Jacaranda roof.
+both([[-146.412,52.391],[-69.482,52.863],[-61.954,54.021],[-41.669,53.974],[-8.167,53.267]])
+both([[-143.174,52.421],[-142.677,41.528]])
+both([[-102.944,53.574],[-103.134,37.769]])
+both([[-91.201,52.731],[-90.989,35.465]])
+both([[-62.996,53.423],[-62.934,63.184]])
+both([[-52.943,53.632],[-52.947,58.07]])
+for(let [x,z]of [[-65.68,60.648],[-63.02,64.324],[-60.717,59.688],[-51.317,58.974],[-49.115,57.213],[-140.291,48.459],[-64.419,42.222],[-84.118,35.984]])stop(x,z)
 function inspect(id,b,l){
+ if(id===67554){
+  for(let z=55.877;z<63.448;z+=.446)foot(b,-62.933,z)
+  for(let z=55.545;z<58.123;z+=.381)foot(b,-52.943,z)
+  for(let z=37.658;z<49.951;z+=.918){
+   foot(b,-103.09,z)
+   foot(b,-90.97,z)
+  }
+  const q=f.sub(-49.754,57.924,Math.PI+.007273)
+  assert(Math.abs(surface(b,q,3.084,1.389)+.687)<.009,'421 lobby glass')
+  return
+ }
  if(id===67556){
   for(let x of [-145.917,-133.542,-116.834,-99.641,-83.89,-68.407]){
    for(let z=74.362;z<99.117;z+=3.557)foot(b,x,z)
@@ -105,5 +125,13 @@ for(let l=0;l<3;l++){
   confined(draw,r,x,z,radius)
  })
  assert.equal(count,1)
+ const small=localSites[67554],entry=f.sub(-58.623,64.19)
+ confined(small.draw,data.b.find(r=>r[0]===67554),entry.x,entry.z,15.31)
+ small.extra({lotCars:[]},(x,z,draw,r,radius)=>{
+  count++
+  assert(radius<48)
+  confined(draw,r,x,z,radius)
+ })
+ assert.equal(count,3)
 }
 console.log(sites.length+' north Sherman sites, '+measurements.steps+' walking steps, '+cars.length+' parked cars, '+measurements.contacts+' ground contacts and '+triangles+' triangles')
