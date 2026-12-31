@@ -208,7 +208,7 @@ def review_avenue(rows, head):
     """
     base = Path(__file__).parent
     removed, added = [], []
-    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'Oxford', 'WestGrant'):
+    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'Oxford', 'WestGrant', 'ParkSouth', 'Cambridge'):
         review = json.loads((base/f'cal{name}Trees.json').read_text())
         removed.extend(cal_point(*uv) for uv in review['remove'])
         for u,v,h,r,d,form,sp in review['add']:

@@ -8,7 +8,7 @@ const read=file=>JSON.parse(readFileSync(file))
 const data=read('geo/world.json')
 const frame=cal(null)
 const surveys=['calAsh','calBirch','calPark','calStreet','calYale','calOxford',
- 'calWestGrant','bryantApproach','bryantRinconada']
+ 'calWestGrant','calParkSouth','calCambridge','bryantApproach','bryantRinconada']
 let count=0
 for(const survey of surveys){
  const {add}=read('geo/'+survey+'Trees.json')

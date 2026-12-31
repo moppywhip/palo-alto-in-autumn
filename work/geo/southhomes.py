@@ -107,6 +107,11 @@ def city_shapes(data, geoms):
             continue
         if key in rinconada:
             g = Polygon(np.reshape(rinconada[key],(-1,2)))
+        if key == 65546:
+            # The older roof outline projects into the Sherman turning
+            # head. The twin porticos end at the outer edge of the walk.
+            from southstreets import cal_polygon
+            g = g.intersection(cal_polygon([(252,0),(330,0),(330,100.546),(252,100.546)]))
         if key not in shop_rows:
             if g.area<10.42 or present(g,known):
                 continue

@@ -3,8 +3,8 @@
 export const town=[-1187,-863,884,1453]
 export const bryant=[-310,town[3],397,2644]
 export const california=[-916,2308,bryant[0],bryant[3]]
-// End the Oxford frontage before the diagonal Stanford boundary.
-export const oxford=[-812,2180,bryant[0],california[1]]
+// Include both sidewalks on Staunton Court behind College Terrace Centre.
+export const oxford=[-856,2180,bryant[0],california[1]]
 export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east
@@ -14,11 +14,15 @@ export const sheridan=[grant[0],grant[3],-358,2830]
 // Sheridan runs diagonally across the old southern edge. Keep the
 // full walk past the Ivy Park drive on the surveyed side of Ash.
 export const sheridanGardens=[-795,sheridan[3],-570,2858]
-export const platforms=[-211,bryant[3],-179,2706]
+// The station parking aisle and the service lane meet the north walk
+// of Grant. The ground between them belongs to the same walkable row.
+export const platforms=[grant[2],bryant[3],-179,2706]
+const stationRow=[grant[0],bryant[3],platforms[2],platforms[3]]
 export const oregon=[116,bryant[3],225,2660.05]
 export const southernEnds=[grant,sheridan,sheridanGardens,platforms,oregon]
 export const southLimit=Math.max(...southernEnds.map(end=>end[3]))
 export function southSpur(x,z){
+ if(z<=stationRow[3]&&x>=stationRow[0]&&x<=stationRow[2])return stationRow
  if(z>sheridan[3]&&x>=sheridanGardens[0]&&x<=sheridanGardens[2])return sheridanGardens
  if(x>=grant[0]&&x<=grant[2])
   return z>grant[3]&&x<=sheridan[2]?sheridan:grant

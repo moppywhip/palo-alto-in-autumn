@@ -192,13 +192,14 @@ export function baseMap(ctx,data,drawCampus){
   ctx.restore()
  }
  const south=data.oldPaloAlto?[bryant[2],bryant[1],bryant[2],bryant[3],
-  ...[oregon,platforms].flatMap(([x,z,X,Z])=>[X,z,X,Z,x,Z,x,z]),
-  grant[2],grant[1],grant[2],grant[3],sheridan[2],grant[3],sheridan[2],sheridan[3],
+  oregon[2],oregon[1],oregon[2],oregon[3],oregon[0],oregon[3],oregon[0],oregon[1],
+  platforms[2],platforms[1],platforms[2],platforms[3],platforms[0],platforms[3],
+  grant[2],grant[3],sheridan[2],grant[3],sheridan[2],sheridan[3],
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
   sheridanGardens[0],sheridanGardens[3],sheridanGardens[0],sheridan[3],sheridan[0],sheridan[3],
   california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
  const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
-  -662,1596,-728,1832,-843.06,2270,-953,2270,-953,2406,-3184,2406,-3184,-822,-1112,-822]:
+  -662,1596,-728,1832,-815.47,2165,-953,2165,-953,2406,-3184,2406,-3184,-822,-1112,-822]:
   [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,-584,limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()

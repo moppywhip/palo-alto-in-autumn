@@ -28,9 +28,6 @@ birch = 'Birch Street'
 # Keep the measured road loops closed at the south edge. The extra
 # 231 Grant roof extends beyond that edge into the context strip.
 domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2)
-# Include both west returns at Oxford. Otherwise their side streets
-# meet the sloped survey edge within a millimetre of the curve.
-domain = domain.union(box(-875,2139,-350,2272))
 domain = domain.union(box(-979,2690,-324,2934))
 
 
@@ -194,11 +191,14 @@ def finish_edges(edges):
           (280.55,2293.362),(277.92,2294.745),(276,2296.441),
           (274.831,2298.76),(274.658,2301.249),(275.386,2304.016))
     close((344,2521),(345,2531),(343.147,2524.54),(343.561,2528.306))
-    # The two west returns on Oxford end at a private drive outside
-    # the campus boundary. Join the lips to keep the block out of the road.
-    close((-844,2231.5),(-833.8,2230.6))
+    # RoadEdge stops at the lips of Staunton Court. Follow them all
+    # the way down to College, keeping the terrace driveway tangent.
+    close((-844,2231.5),(-837,2321))
+    close((-833.8,2230.6),(-822.42,2323.59),
+          cal_point(-224.95,-287), cal_point(-224.95,-226),
+          (-826.258,2320.358),(-826.03,2321.59),(-825.32,2322.718),
+          (-824.19,2323.436))
     # College Avenue, Cambridge, and the openings to rear parking.
-    close((-837,2321),(-822,2324),(-836.43,2322.81),(-835.35,2324.05),(-833.28,2324.48))
     close((-713,2336),(-719,2337))
     close((-818,2337),(-786,2342),(-789.16,2334.681),(-787.35,2335.12),(-786.14,2336.637))
     close((-714,2414),(-723,2415))
@@ -218,8 +218,13 @@ def finish_edges(edges):
           (-337.14,2590.077),(-338.436,2591.588),(-340.963,2592.67))
     close((-330,2510),(-323,2583))
     close((-323,2585),(-318,2591),(-322.378,2588.281),(-320.313,2590.571))
-    close((-313,2589),(-272,2595),(-271.56,2586.015),(-270.029,2586.93),
-          (-269.245,2589.772),(-269.227,2592.566),(-270.153,2594.029))
+    # The driveway in front of the paired garages occupies most of
+    # the north side of the turning head. Stop at the garden wall.
+    close((-313,2589),(-272,2595),*map(lambda uv:cal_point(*uv),[
+          (295.669,102.927),(297.113,102.528),(310.786,102.528),
+          (311.172,102.663),(311.407,103.086),(311.402,108.832),
+          (311.291,109.227),(310.941,109.413),(306.267,109.512),
+          (304.557,109.913),(303.732,110.864),(303.008,111.47)]))
     close((-576,2523),(-572,2568))
     close((-473,2551),(-564,2610),(-469.13,2596.733),(-469.414,2598.694),
           (-470.698,2600.292),(-472.11,2601.76))
@@ -393,6 +398,10 @@ def commercial_frontages(road):
     ]
     for outline in [median,*islands]:
         road = road.difference(cal_polygon(outline))
+    # The north kerb on Grant turns by 6 cm across the exit. Carry
+    # its measured chord across the opening for a single flush ramp.
+    road = road.union(cal_polygon([(282.68,196.647),(294.354,196.846),
+                                   (294.354,198),(282.68,198)]))
     return road
 
 
@@ -405,7 +414,7 @@ def carriageway(axes):
     surfaces = [next(p for p in cells if p.contains(start)) for start in starts]
     # Keep the local street grid visible past the edge of the playable map.
     for name, half, strip, walk, kind, mark, g in axes:
-        if name in ('Nevada Avenue','Staunton Court','Anton Court') or (
+        if name in ('Nevada Avenue','Anton Court') or (
                 g.bounds[1]>2696 and (g.bounds[0]>-330 or name=='Grant Avenue' and g.bounds[0]>-610)):
             surfaces.append(g.buffer(half,quad_segs=5))
     asphalt = unary_union(surfaces)
@@ -564,7 +573,7 @@ def sidewalks(data, asphalt, lot):
     # Distinct survey cross-sections at the station, parking blocks and
     # tree-lined streets east of Alma. Do not run a sidewalk up the tracks.
     base = asphalt.buffer(2.703,quad_segs=4).difference(asphalt.buffer(1.254,quad_segs=4))
-    urban = box(-946,2280,-252,2746)
+    urban = box(-946,2280,-252,2746).union(box(-851,2225,-807,2282))
     alma_side = box(-187,join-1,-161,2663)
     # Continue the pavement under the backing edge of the loop curb.
     # A residential planting strip here left an exposed ribbon of turf
@@ -616,7 +625,8 @@ def ground(data, axes):
     # Below-grade garages along Grant, Birch and the east side of
     # El Camino. Each building's site supplies the sloping pavement,
     # cheek walls and gate.
-    courts = [(92.237,211.124,98.891,230.082),
+    courts = [(288.48,83.75,294.59,100.50), # Sherman, east of Park
+              (92.237,211.124,98.891,230.082),
               (-14.935,230.819,-7.889,236.213),
               (-82.272,210.212,-76.826,216.149),
               (-146.108,152.858,-139.636,165.274)]
@@ -629,7 +639,12 @@ def ground(data, axes):
     east = cal_polygon([(-35.916,298.198),(-28.438,298.198),(-28.438,288.825),
                         (-23.353,288.825),(-23.353,266.255),(-36.443,266.255),
                         (-36.443,288.825),(-35.916,288.825)])
-    cuts = unary_union([cuts,west,east]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
+    # The shared entry under College Terrace Centre runs on the El
+    # Camino frontage axis. Its own slab supplies the level landing,
+    # the slope and the recessed gate under the apartment courtyard.
+    terrace = cal_polygon([(-172.171,-253.621),(-170.381,-260.445),
+                           (-202.703,-268.924),(-204.492,-262.101)])
+    cuts = unary_union([cuts,west,east,terrace]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
                                for u,v,U,V in courts])
     frame = footprint.difference(cuts)
     road = asphalt.intersection(frame)
@@ -903,6 +918,7 @@ def parking_entries(kerbs):
         (-32.197,301.339,0,-1,3.748,.508,43212),
         (-145.04,311.965,0,1,3.553,.478,66078), # Ivy Park drop-off
         (-128.08,312.016,0,1,2.788,.479,66078),
+        (-224.95,-248.54,1,0,3.57,.64,65624), # rear of College Terrace Centre
         (-100.939,-297.29,0,1,3.481,.512,44450), # Oxford, behind Odori
         (-135.836,-254.205,.96925,.24607,2.915,.54,44431), # Ananda
         (-168.155,-256.208,-.96726,-.25377,4.371,.725,65624),
@@ -939,10 +955,24 @@ def parking_entries(kerbs):
         (141.13,196.29,0,-1,3.762,.572,43244),  # Grant, west
         (197.41,196.46,0,-1,4.56,.57,43244),    # Grant, east
         (237.86,143.69,-1,0,4.263,.553,43244),  # Park Boulevard
+        # Shared access flares outside both the sunken Sherman ramp
+        # and the loading door immediately west of it.
+        (289.57,102.898,0,-1,5.536,.516,65546),
+        (303.925,102.528,0,-1,6.204,.529,65546),
+        (289.65,111.683,0,1,5.05,.553,65554),
+        (289.02,196.755,0,-1,3.063,.503,43239),
+        (252.11,130.065,1,0,3.345,.56,65543),
         (199.85,103.41,0,-1,2.675,.55,2200250),
         (213.91,103.43,0,-1,3.425,.57,2200251),
         (107.29,-67.02,-1,0,3.389,.548,59423),  # Birch
-        (37.40,-94.53,0,1,3.844,.641,59423),   # Cambridge, west
+        # The 475 garage alley, the narrow apron opposite the staircase,
+        # and the four separate entries plus a tapered exit at Caminar.
+        (-60.215,-94.675,0,1,2.76,.51,44606),
+        (-22.446,-94.531,0,1,3.04,.50,44752),
+        (7.828,-94.53,0,1,2.385,.49,59423),
+        (22.567,-94.529,0,1,2.385,.49,59423),
+        (37.40,-94.53,0,1,3.844,.641,59423),
+        (52.215,-94.528,0,1,2.385,.49,59423),
         (80.50,-94.53,0,1,3.973,.568,59423),   # Cambridge, east
         (194.76,-9.904,0,-1,3.344,.491,43238), # marked exit at 260
         (263.89,-9.829,0,-1,3.468,.513,43243), # Mollie Stone's
@@ -987,6 +1017,12 @@ def ramps(data, geoms):
             if index in data[table]:
                 raise ValueError(f'Overlapping curb survey {table} {index}')
             data[table][index] = sections
+    # The detectable warnings on both sides of Lowell and Tennyson are
+    # yellow tile. Older gray inserts elsewhere retain their own finish.
+    for row in subset['diagonal']:
+        x,z = row[:2]
+        if 162<x<179 and min(abs(z-1684.8),abs(z-1825.02))<8:
+            row.append('yellow')
     for key in ('ramps','diagonal'):
         data[key].extend(subset[key])
 
