@@ -2,8 +2,8 @@
 // of the residential stretch. Walk the same paths in both directions.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {specs} from '../src/motors.js'
-import {Frame,bounds,inside} from '../src/mesh.js'
+import {survey} from './calWestGrantSurvey.js'
+import {bounds,inside} from '../src/mesh.js'
 import {surface} from './surface.js'
 import {World} from '../src/world.js'
 import {localSites} from '../src/localSites.js'
@@ -17,28 +17,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
 const ids=[43206,43207,43220,44760,44761,44725,65458,43208,43209,65646,65647,43213,43214,59749,59748]
 const sites=ids.map(id=>localSites[id])
-let steps=0
-const where=({x,z})=>local(x,z).map(t=>+t.toFixed(3))
-function travel(points,start){
- const q=f.sub(...points[0]),p=start||{x:q.x,z:q.z}
- if(!start)g.stream.spawn(p,false)
- for(let [u,v]of points.slice(1)){
-  const {x,z}=p,end=f.sub(u,v),n=Math.ceil(Math.hypot(end.x-x,end.z-z)/.061)
-  const du=(end.x-x)/n,dv=(end.z-z)/n
-  for(let j=1;j<=n;j++){
-   const y=g.floor(p)
-   g.move(p,du,dv)
-   const h=g.floor(p)
-   assert(Math.hypot(p.x-x-j*du,p.z-z-j*dv)<.021,'Blocked at '+where(p)+' toward '+[u,v])
-   assert(Math.abs(y-h)<.178,'Step at '+[where(p),y,h])
-   steps++
-  }
- }
- return p
-}
-function both(points){
- for(let path of [points,points.slice().reverse()])assert(!travel(path).deck)
-}
+const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
 const routes=[
  [[-133.094,114.253],[-124.128,114.349],[-107.193,114.401],[-90.872,114.728],[-75.321,114.686],[-58.495,114.612]],
  [[-129.841,140.217],[-122.878,140.223],[-122.837,127.411],[-121.486,127.418]],
@@ -128,41 +107,7 @@ for(let [x,z]of [[-75.871,117.462],[-96.741,137.788],[-151.148,272.48],[-169.233
  const p=f.sub(x,z)
  assert(g.inside(p.x,p.z)||g.occupied(p.x,p.z,.274),'Unblocked building core at '+[x,z])
 }
-// Check every tire against the grade, including crossfalls in the lot.
-const lotCars=[]
-for(const site of sites)site.extra?.({lotCars})
-assert.equal(lotCars.length,46)
-function radius(k,a){
- const [w,d]=specs[k]
- return (w*Math.abs(Math.cos(a))+d*Math.abs(Math.sin(a)))*.5
-}
-const trees=data.t.filter(([x,z])=>x< -579&&x> -775&&z>2600&&z<2840)
-for(const [x,z,a,k,color,y]of lotCars){
- const same=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.194)
- assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
- assert(g.inside(x,z)||g.occupied(x,z,.289),'Unblocked car at '+where({x,z}))
- // A separating axis must exist between every pair of nearby chassis.
- const [length,w,,run]=specs[k],q=new Frame(null,x,z,a)
- for(const other of world.lotCars){
-  if(other===same[0])continue
-  const [X,Z,b,m,,Y]=other,dx=X-x,dz=Z-z
-  if(Math.abs(dx)>6||Math.abs(dz)>6||Math.abs(y-Y)>2)continue
-  const clear=[a,b,a+Math.PI*.5,b+Math.PI*.5].some(t=>
-   Math.abs(dx*Math.cos(t)+dz*Math.sin(t))>radius(k,a-t)+radius(m,b-t))
-  assert(clear,'Cars overlap at '+[where({x,z}),where({x:X,z:Z})])
- }
- for(let [X,Z,,,,diameter]of trees){
-  const dx=X-x,dz=Z-z
-  if(Math.abs(dx)>5||Math.abs(dz)>5)continue
-  const u=Math.max(0,Math.abs(q.u*dx+q.v*dz)-length*.5)
-  const v=Math.max(0,Math.abs(q.u*dz-q.v*dx)-w*.5)
-  assert(Math.hypot(u,v)>diameter*.5,'Tree at '+where({x:X,z:Z})+' meets car at '+where({x,z}))
- }
- for(const s of [-1,1])for(const t of [-1,1]){
-  const [X,,Z]=q.p(s*run/2,0,t*(w/2-.121))
-  assert(Math.abs(y-g.height(X,Z))<.008,'Tire height at '+[where({x:X,z:Z}),y,g.height(X,Z)])
- }
-}
+const lotCars=parked(sites,46)
 // A closed entrance should reveal its own pane through the frame, while
 // the two restaurant openings should reveal the interior at eye height.
 function views(id,b,l){
@@ -195,26 +140,6 @@ function views(id,b,l){
   }
  }
 }
-// The sloping driveway has a different elevation on either side. Check
-// the triangle hit underfoot and overhead clearance on both wheel tracks,
-// at every riser of the turning stairs, and on both low retail steps.
-let contacts=0
-function foot(b,x,z){
- const pt=f.sub(x,z),h=g.floor(pt),v=b.v
- let support=false
- for(let j=0;j<b.ii;j+=3){
-  const k=b.i[j]*5,n=b.i[j+1]*5,m=b.i[j+2]*5
-  const X=v[k]-pt.x,Z=v[k+2]-pt.z,U=v[n]-pt.x,V=v[n+2]-pt.z,u=v[m]-pt.x,r=v[m+2]-pt.z
-  const a=U*r-V*u,c=u*Z-r*X,d=X*V-Z*U
-  if(Math.min(a,c,d)<0&&Math.max(a,c,d)>0)continue
-  if(Math.abs(a+c+d)<1e-9)continue
-  const y=(v[k+1]*a+v[n+1]*c+v[m+1]*d)/(a+c+d)
-  if(Math.abs(y-h)<.006)support=true
-  assert(y<h+.012||y>h+1.82,'Obstruction at '+[x,z,y,h])
- }
- assert(support,'Missing floor at '+[x,z,h])
- contacts++
-}
 const terrain=data.s.filter(r=>r[0]<=2).map(([,p,...voids])=>({p,voids,b:bounds(p)}))
  .filter(({b:[x,z,X,Z]})=>x< -690&&X> -732&&Z>2660&&z<2702)
 function inspect(id,b,l){
@@ -243,4 +168,4 @@ function inspect(id,b,l){
  }
 }
 const triangles=checkSiteFaces(sites,data,localSites,inspect)
-console.log(sites.length+' west Grant sites, '+steps+' measured walking steps, '+lotCars.length+' parked cars, '+contacts+' ground contacts and '+triangles+' triangles')
+console.log(sites.length+' west Grant sites, '+measurements.steps+' measured walking steps, '+lotCars.length+' parked cars, '+measurements.contacts+' ground contacts and '+triangles+' triangles')
