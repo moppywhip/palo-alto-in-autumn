@@ -2222,6 +2222,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=memorialLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z);
  if(nearBing(p))
   rgb=bingLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
+ if(nearGreenLibrary(p))
+  rgb=greenLibraryLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,f.eyeTime.w);
  if(nearAnderson(p))
   rgb=andersonLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
  if(m==145)rgb=base*roofRadiance(f);

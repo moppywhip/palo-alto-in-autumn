@@ -36,6 +36,7 @@ import courtyard
 import flomo
 import cantor
 import anderson
+import green_library
 import museum_way
 import palm_signs
 import hoover
@@ -436,6 +437,11 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name in green_library.halls:
+                v,ix=green_library.retain(name,material.get('name'),v,ix)
+                if not len(ix):
+                    continue
+                mid=v['p'][ix].mean(axis=1)
             if name==hoover.hall and material.get('name') in ('hoover_steps','hoover_trim'):
                 treads=hoover.steps(material['name'],coords)
                 step=self.library.add(source,{**material,'name':'hoover landing'},'ground')
@@ -539,6 +545,8 @@ class District:
             self.overlay(None,hoover_lobby.hall(),'buildings','Hoover rotunda')
             self.overlay(None,hoover_exhibits.galleries(),'buildings','Hoover exhibits')
             self.overlay(None,belfry.gallery(),'buildings','Hoover observation deck')
+        if name in green_library.halls:
+            green_library.install(self,name)
         if name==anderson.hall:
             self.overlay(None,anderson.walk(),'ground','Anderson paths')
             self.overlay(None,anderson.fittings(),'buildings','Anderson Collection')

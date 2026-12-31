@@ -89,6 +89,7 @@ inline float2 memorialInlay(float2 uv){
 
 #include "Bing.metal"
 #include "Anderson.metal"
+#include "GreenLibrary.metal"
 #include "Memorial.metal"
 
 fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],

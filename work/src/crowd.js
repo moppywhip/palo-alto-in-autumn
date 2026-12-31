@@ -67,6 +67,7 @@ import {distantPose} from './distantPose.js'
 import {fountainSeats} from './whitePlaza/fountain.js'
 import {rodinSeats} from './rodinSeats.js'
 import {andersonVisitors} from './anderson.js'
+import {libraryVisitors} from './greenLibrary.js'
 import {churchVisitors} from './memorialChurch.js'
 import {concertGuests} from './bingHall.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
@@ -154,6 +155,7 @@ export class Crowd{
   fountainSeats(this)
   rodinSeats(this.nav)
   andersonVisitors(this)
+  libraryVisitors(this)
   concertGuests(this)
   churchVisitors(this)
   this.pairs=conversations([...this.static,...this.patrons])

@@ -1,3 +1,4 @@
+import {libraryArea} from './greenLibrary.js'
 import {onCastilleja} from './castilleja.js'
 import {theatreWalls} from './uniTheatreWalkPlan.js'
 import {trunkFootprint} from './avenueSurvey.js'
@@ -125,7 +126,7 @@ function stanfordSurface(x,z){
  const code=globalThis.stanfordFinish(x,z)
  return code===4?0:code===2?1:code===5?4:code===44?18:code===178?178:2
 }
-function campusArea(x,z){
+function campusArea(x,z,y){
  if(atClaw(x,z))return 'White Plaza'
  if(byGalvez(x,z))return 'Galvez Street'
  if(x> -1450&&abs(z-46.817+.423*(x+470.195))<30)return 'Palm Drive'
@@ -146,7 +147,8 @@ function campusArea(x,z){
  if(x< -2003&&x> -2120&&z>899&&z<1021)return 'Stanford Bookstore'
  if(x< -2100&&x> -2280&&z>730&&z<942)return 'Old Union & Tresidder'
  if(x< -1028&&x> -1230&&z>1034&&z<1297)return 'Maples Pavilion'
- if(x< -1702&&x> -1890&&z>922&&z<1030)return 'Green Library'
+ const library=libraryArea(x,z,y)
+ if(library)return library
  if(x< -542&&x> -685&&z> -237&&z< -115)return 'Hoover Pavilion'
  if(x< -1440&&x> -1850&&z< -71&&z> -451)return 'Stanford Medical Center'
  if(x< -1090&&x> -1296&&z< -147&&z> -306)return 'Stanford Barn'
@@ -498,7 +500,7 @@ export class Grounds{
  }
  here(p){
   if(onBookSite(p.x,p.z))return bookName
-  if(atStanford(p.x,p.z))return churchFloor(p)?'Memorial Church':towerRoom(p)??campusArea(p.x,p.z)
+  if(atStanford(p.x,p.z))return churchFloor(p)?'Memorial Church':towerRoom(p)??campusArea(p.x,p.z,p.y)
   if(p.lift)return carName
   if(p.terrace)return terraceName
   const {x,z}=p
