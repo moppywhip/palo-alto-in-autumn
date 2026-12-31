@@ -26,7 +26,14 @@ const bryant=data?.s.filter(([,p])=>{
  return x<203&&X>121&&Z>2720&&z>2700
 })??[]
 const ground=surfaces.map(p=>[...bounds(p[1]),...p])
+const north=data?.s.filter(([,p])=>{
+ const [x,z,X,Z]=bounds(p)
+ return x< -710&&X> -785&&Z>2900&&z<2929
+})
 function at(x,z){
+ if(north&&z<2929&&x> -785&&x< -710){
+  return north.find(([,p,...h])=>inside(x,z,p)&&!h.some(q=>inside(x,z,q)))?.[0]
+ }
  let layer
  for(const [a,b,A,B,k,o,...holes]of ground){
   if(x<a||x>A||z<b||z>B||!inside(x,z,o)||holes.some(q=>inside(x,z,q)))continue
@@ -91,6 +98,7 @@ function sweep({x,z,y,angle,slice},b,isGround){
 
 const totals=[0,0,0],b=new Batch()
 let paint=0,lotStripes=0,cars=0
+const lamps=[0,0,0,0,0,0]
 for(const {x,z,make,model,radius} of jobs){
  // Account for the same 45 m streaming grid and three detail levels
  // as the native Ultra renderer. Ignore extra radius from neighbours.
@@ -110,19 +118,29 @@ for(const {x,z,make,model,radius} of jobs){
    const [X,Y,Z,u,v]=b.v.subarray(5*j,5*j+5)
    assert(Number.isFinite(X+Y+Z+u+v),make.name)
    assert(Math.hypot(X-x,Z-z)<radius+.15,make.name+' exceeds assigned cell')
+   const m=b.n[j*4+3]
+   if(l===2&&make.name==='pageSignal'&&m>=63&&m<=68){
+    const [nx,,nz]=b.n.subarray(j*4,j*4+3)
+    // The lamps looking up/down El Camino (+/-z) use materials
+    // 66-68. Those on the transverse road use 63-65.
+    assert.equal(Math.abs(nz)>Math.abs(nx),m>=66)
+    assert((m>=66?(z-2931)*nz:(x+743)*nx)<0,'signal faces away from approaching traffic')
+    lamps[m-63]++
+   }
    if(l===2&&slot){
     assert.equal(at(X,Z),6,'vehicle or stripe off parking lot at '+[X,Z])
     if(b.n[j*4+3]===M.WHITELINE)lotStripes++
    }else if(l===2&&b.n[j*4+3]===M.WHITELINE){
     paint++
-    assert.equal(at(X,Z),1,'paint over island at '+[X,Z])
+    if(data||Z>=2929)assert.equal(at(X,Z),1,'paint over island at '+[X,Z])
    }
   }
   for(let i=0;i<b.ii;i++)assert(b.i[i]<b.vi,make.name)
   for(const view of views[l])sweep(view,b,make.name==='ground')
  }
 }
-assert(paint>=450)
+assert(lamps.every(n=>n===2*4*4))
+assert(paint>=710)
 assert(cars>52&&lotStripes===stalls.filter(p=>p[3]&1).length*4)
 // Model 8 is the longest vehicle used here. The 30 cm allowance is
 // larger than the difference in widths across all seven types.

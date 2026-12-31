@@ -1,6 +1,6 @@
 // Skyline outside the playable southern edge. The normal city streamer
-// selects each site independently. Drives, trips and guidance never use
-// these distant streets as routes.
+// selects each site independently. Only the El Camino through traffic
+// travels beyond the walking boundary.
 import {Frame,bounds,segment,unit} from './mesh.js'
 import {M,abs,cos,hypot,max,min,pi,rng,round,sin,tint} from './palette.js'
 import {treeHue,materials} from './botany.js'
@@ -169,7 +169,7 @@ const signals=[
  [-717.671,2945.707,-720.148,2931.241,false],
  [-769.533,2914.125,-768.241,2925.823,false]
 ]
-function pageSignal(b,[x,z,X,Z,main]){
+function pageSignal(b,[x,z,X,Z,camino]){
  const f=segment(b,x,z,X,Z),L=f.len,q=f.sub(-L/2,0)
  const steel=0x848781
  q.pole(0,0,.071,8.29,.173,steel,M.METAL,.105,7)
@@ -182,7 +182,8 @@ function pageSignal(b,[x,z,X,Z,main]){
  }
  for(const [t,y] of [[0,3.684],[.414,6.047],[.758,6.658],[1,6.879]]){
   const s=q.sub(t*L,-.147,pi,y)
-  head(s,0,main)
+  // El Camino follows the second half of the shared 36-second cycle.
+  head(s,0,!camino)
  }
  q.pipe([0,8.193,0],[2.741,8.463,0],.059,steel,M.METAL,.051,5,false)
  q.box(2.778,8.464,0,.763,.184,.392,steel,M.METAL,31)
@@ -209,12 +210,26 @@ function bars(b){
   const f=segment(b,x,z,X,Z)
   f.flat(0,.018,0,f.len,w,c,M.WHITELINE)
  }
- stripe(-757.895,2949.805,-726.341,2946.971)
- stripe(-757.611,2952.747,-726.044,2949.912)
- stripe(-744.607,2954.063,-726.894,2952.511,.406)
- for(let j=0;j<3;j++){
-  const x=-766.668-j*1.311
-  stripe(x,2929.514,x+1.078,2946.418,j===1?.42:.183)
+ // PD-22B shows only three crossings. The northern one is skewed
+ // away from the nose of the concrete median and the bike box.
+ function ladder(x,z,X,Z){
+  const f=segment(b,x,z,X,Z),w=f.len-1.195,n=round(w/1.427)
+  for(let i=0;i<n;i++)f.flat(w*((i+.5)/n-.5),.0165,0,.578,2.953,white,M.WHITELINE)
+ }
+ ladder(-761.91,2913.266,-725.746,2914.132)
+ ladder(-766.019,2919.989,-764.511,2946.273)
+ ladder(-757.753,2951.276,-726.192,2948.442)
+ stripe(-762.341,2906.51,-744.47,2906.8,.305)
+ stripe(-744.607,2954.063,-726.894,2952.511,.305)
+ stripe(-769.553,2929.514,-768.475,2946.418,.305)
+ const q=new Frame(b,-760.957,2908.536,.0163)
+ q.flat(0,.014,0,2.934,3.634,0x4d995f,M.WHITELINE)
+ // Dotted bike lanes across Page Mill, east of the left-turn bays
+ // northbound and alongside the right-turn bay southbound.
+ for(const [x,z,X,Z]of [[-761.13,2915.34,-756.866,2949.339],
+   [-729.375,2916.22,-727.58,2946.327]]){
+  const f=segment(b,x,z,X,Z),n=round(f.len/3.67)
+  for(let j=0;j<n;j++)f.flat(f.len*((j+.5)/n-.5),.013,0,1.053,2.135,0x60a855,M.WHITELINE)
  }
 }
 
@@ -283,6 +298,6 @@ export function southHorizon(insert,data){
  for(const p of paint)place(p.slice(0,4),lanes,p,1)
  for(const p of [[-745.41,2957.19,-738.759,3035.66,1.014,1.045],
    [-736.886,3051.22,-735.231,3069.18,1.443,1.325]])place(p.slice(0,4),doubleYellow,p,2)
- insert(-744.6,2944.1,bars,null,29)
+ insert(-747.21,2929.637,bars,null,35)
  for(const p of square)insert(p[0],p[1],tower,p,28)
 }

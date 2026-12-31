@@ -8,6 +8,10 @@ import {point} from '../src/calUnderCuts.js'
 import {guideLanes} from '../src/guideCars.js'
 import {specs} from '../src/motors.js'
 import {signalPhase} from '../src/traffic.js'
+import {bounds,inside} from '../src/mesh.js'
+import {heights} from '../src/land.js'
+import {hasParkPlaza} from '../src/caltrainPark.js'
+import {surfaces} from '../src/southHorizonPlan.js'
 import {stepInTraffic} from './stepInTraffic.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
@@ -20,6 +24,19 @@ if(!data.oldPaloAlto){
  console.log('Alma and El Camino keep the original district limits')
  process.exit(0)
 }
+const page=hasParkPlaza(data)
+const paving=surfaces.filter(([k,p])=>{
+ if(k!==1)return false
+ const [x,z,X,Z]=bounds(p)
+ return x< -698&&X> -790&&Z>=2929&&z<3113
+})
+// Outside the playable area the static survey supplies the road,
+// including the elevation used by the renderer.
+function roadGrade(x,z){
+ if(z<2929||!page)return g.skin(x,z)===1?g.height(x,z):undefined
+ const p=paving.find(([,o,...holes])=>inside(x,z,o)&&!holes.some(q=>inside(x,z,q)))
+ return p&&heights[p[0]]
+}
 const [L,W,,axle]=specs[7] // The longest and widest vehicle in this fleet.
 const crowd=life.crowd
 const people=[...crowd.static,...crowd.patrons,...crowd.shoppers]
@@ -31,7 +48,7 @@ for(const group of [crowd.commuters,crowd.strolls])for(const lane of group.lanes
 let samples=0,closest=Infinity
 for(const l of roads){
  const alma=l.name==='Alma Street',first=alma?1815:1648
- assert(l.point(l.len)[1]>=2845)
+ assert(l.point(l.len)[1]>=(page&&!alma?3104:2845))
  for(const p of people){
   if(p.z<first||p.x< -875||p.x> -110)continue
   const [t]=l.street.project(p.x,p.z),[x,z]=l.point(t)
@@ -48,13 +65,12 @@ for(const l of roads){
   assert(l.valid[Math.round(t)])
   for(const h of [-L*.5,0,L*.5])for(const k of [-W*.5-.12,0,W*.5+.12]){
    const i=x+h*u-k*v,j=z+h*v+k*u
-   assert(g.skin(i,j)===1&&!g.occupied(i,j,.165)&&!g.inside(i,j),l.name+' body at '+[i,j])
-   assert(abs(g.height(i,j))<.01)
+   assert(abs(roadGrade(i,j))<.01&&!g.occupied(i,j,.165)&&!g.inside(i,j),l.name+' body at '+[i,j])
    samples++
   }
   if(!alma){
    const d=l.side*4.63
-   assert(g.skin(x-v*d,z+u*d)===1,'Entering the bus and cycle lane at '+[x,z])
+   assert(roadGrade(x-v*d,z+u*d)!==undefined,'Entering the bus and cycle lane at '+[x,z])
   }
  }
 }
@@ -64,7 +80,17 @@ for(const l of roads){
 const stops=roads.flatMap(l=>l.stops.filter(s=>s.arterial).map(s=>({
  l,s,bar:s.t-l.side*s.d,passed:0,held:0
 })))
-assert.equal(stops.length,4)
+assert.equal(stops.length,page?6:4)
+for(const {s,l,bar} of stops){
+ assert.equal(s.axis??l.along,false)
+ const [x,z]=l.point(s.t)
+ if(z<2800)continue
+ // The middle through lane crosses each 12-inch limit line, with
+ // the longest car still clear of the paint when held on red.
+ const [X,Z,X2,Z2]=l.side>0?[-762.341,2906.51,-744.47,2906.8]:[-744.607,2954.063,-726.894,2952.511]
+ assert(x>X&&x<X2&&abs(z-Z-(x-X)*(Z2-Z)/(X2-X))<.02)
+ assert(abs(s.t-bar)>L*.5+.35)
+}
 life.traffic=roads
 const dt=1/20
 let gap=Infinity,slow=0,under=0
@@ -93,7 +119,7 @@ for(let n=0;n<7200;n++){
     stop.passed++
    }
    if(abs(dist)<.15&&car.v<.1)stop.held++
-   assert(!(dist>4&&dist<29&&car.v<.1),'queue on crossing at '+l.point(car.at))
+   assert(!(dist>4&&dist<stop.s.clearance-5&&car.v<.1),'queue on crossing at '+l.point(car.at))
   }
  }
  for(const l of roads)for(const car of l.tracks)car.prior=car.v

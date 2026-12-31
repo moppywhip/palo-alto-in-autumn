@@ -62,12 +62,16 @@ for(const pair of avenueRamps)for(const [a,b]of [pair,[...pair].reverse()]){
  }
 }
 for(const road of world.life.traffic.filter(t=>t.name==='El Camino Real')){
- for(let d=road.len;d>road.len-200;d-=.23){
+ // The through lanes continue across Page Mill. Anchor this check
+ // to the painted approach and sample back to the first taper.
+ const k=road.side>0?1:2,last=approach.at(-1),q=f.sub(last[k],last[0])
+ const end=road.street.project(q.x,q.z)[0]
+ for(let d=end-.003;d>end-200;d-=.23){
   const [u,v]=atAsh(...road.point(d))
   if(v<approach[0][0])break
   const j=approach.findIndex(p=>p[0]>=v)
   assert(j>0,'through traffic past the paint at '+[u,v])
-  const a=approach[j-1],b=approach[j],k=road.side>0?1:2
+  const a=approach[j-1],b=approach[j]
   const middle=a[k]+(b[k]-a[k])*(v-a[0])/(b[0]-a[0])
   worst=max(worst,abs(u-middle))
   positions++

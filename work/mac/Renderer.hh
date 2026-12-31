@@ -516,7 +516,9 @@ struct Renderer {
    // both bridges and leaves the district to the west and east.
    if(moving&&a.kind==2&&city.oldPaloAlto&&a.z>1640.f){
     const float distant=curve(1640.f,1750.f,a.z)*curve(end-22.f,end,d);
-    const float edge=oregonVehicle(a)?std::max(curve(493.f,534.f,-a.x),curve(425.f,458.f,a.x)):curve(2802.f,2845.f,a.z);
+    // El Camino continues past the player and the Page Mill signal.
+    const float edge=oregonVehicle(a)?std::max(curve(493.f,534.f,-a.x),curve(425.f,458.f,a.x)):
+     a.x< -610.f?curve(3076.f,3104.f,a.z):curve(2802.f,2845.f,a.z);
     instance.pigment.w=1.f-std::max(distant,edge);
    }
    groups[10*a.key+l].push_back(instance);
