@@ -68,7 +68,7 @@ export function shelves(q,l,w,h,rows,mode='book',seed=0){
  const paper=mode==='book',m=mode==='wine',depth=paper?.328:.432
  const c=m?0x574434:paper?0x94714d:0xc6bba4
  const step=h/rows
- q.box(0,.15+h/2,0,w,h,.124,tint(c,.537),M.PLANK,29)
+ q.box(0,.15+h/2,0,w-.026,h,.124,tint(c,.537),M.PLANK,29)
  for(let i=0;i<=rows;i++)q.box(0,.168+i*step,.157,w,.048,depth,c,m||paper?M.PLANK:M.METAL,31)
  if(l<2)return
  const r=rng(seed),n=Math.floor(w/(m?.19:paper?.089:.151)),a=w/n

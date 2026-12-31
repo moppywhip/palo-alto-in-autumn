@@ -58,7 +58,7 @@ function doors(q,l){
  glazing(q,-.918,5.497,.316,3.451,6,iron,l,-.244,2.947,.062,.496)
  entry(q,2.742,-.247,1.811,3.436,iron,l,'',true,2.946,tile,true)
  room(q.sub(0,-.271),7.616,3.563,5.446,0xc7ba9a,0x9c8a7b,0xc1bba0,tile)
- room(q.sub(0,-.271),7.611,6.584,5.331,0xc1ad86,0x7a6853,stone,3.674)
+ room(q.sub(0,-.289),7.611,6.584,5.331,0xc1ad86,0x7a6853,stone,3.674)
  if(!l)return
  const a=q.sub(0,-.344)
  station(a.sub(-1.534,-1.913),l,1.73)

@@ -27,7 +27,7 @@ function roomEast(q,l){
 }
 export function cambridgeWindows(q,l,canopy){
  const w=q.len
- q.box(0,4.795,-.291,w,3.04,.689,body,M.STUCCO,29)
+ q.box(0,4.795,-.291,w-.026,3.04,.689,body,M.STUCCO,29)
  for(let [h,d]of [[3.363,.055],[4.239,.127],[4.512,.043],[5.603,.041],[6.226,.286]])
   q.box(0,h,.072,w+.061,d,.128,h>6?pale:stone,M.STUCCO,61)
  for(let [x,w]of [[-6.609,10.516],[6.703,10.227]]){
@@ -67,9 +67,9 @@ export function fireSupply(f,r,l,g){
  a.pole(0,0,.131,.581,.124,0xd9ab46,M.METAL)
  a.pole(0,0,.694,.139,.164,0xe8b843,M.METAL,.069,8)
  a.pipe([-.211,.542,0],[.211,.542,0],.074,0xd9a13f,M.METAL)
- r.box(0,2.423,.018,r.len,4.888,.072,body,M.STUCCO,29)
+ r.box(0,2.423,.018,r.len-.031,4.888,.072,body,M.STUCCO,29)
  pane(r,l,5.947,1.824,.065,1.657,3.286,silver,0x96abab,1,1,true)
- r.box(0,5.461,-.177,r.len,1.752,.452,body,M.STUCCO,29)
+ r.box(0,5.461,-.177,r.len-.019,1.752,.452,body,M.STUCCO,29)
  r.box(0,6.281,.008,r.len+.022,.173,.361,pale,M.STUCCO,61)
  r.box(0,4.529,.042,r.len,.117,.157,stone,M.STUCCO,61)
  r.box(4.746,5.286,.089,3.997,1.081,.091,stone,M.STUCCO)

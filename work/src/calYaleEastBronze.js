@@ -48,7 +48,7 @@ export function moulding(q,l,h,compact=false){
  for(let [y,b,z,c]of [[h-.149,.293,.073,sand],[h-.293,.124,.146,trim],[h-.483,.158,.084,sand],
    [h-.604,.068,.049,trim],[3.873,.182,.084,trim],[3.755,.084,.111,sand]]){
   if(compact&&y<4.167)continue
-  q.box(0,y,z/2-.044,w+.027,b,z+.119,c,M.STUCCO,61)
+  q.box(0,y,z/2-.044,w+z*.214,b,z+.119,c,M.STUCCO,61)
  }
  if(l)q.box(0,h-.041,.027,w+.099,.084,.287,0xe4d8c6,M.CONCRETE,61)
 }
@@ -93,9 +93,9 @@ export function entrance(q,l,h){
    q.box(s*(w/2-.553),h-1.037,.216,.511,.067,.457,copper,M.METAL)
   }
  }
- q.box(0,(h+3.691)/2,-.369,w,h-3.691,.794,sand,M.STUCCO,61)
+ q.box(0,(h+3.691)/2,-.369,w-.027,h-3.691,.794,sand,M.STUCCO,61)
  q.box(0,3.398,-.393,u+.028,.845,.868,base,M.TRAVERTINE,45)
- q.box(0,3.805,.032,w,.138,.117,trim,M.STUCCO,61)
+ q.box(0,3.805,.032,w-.053,.138,.117,trim,M.STUCCO,61)
  moulding(q,l,h)
  pane(q,l,0,5.437,.062,u,3.009,bronze,glass,1,1,false,.078)
  q.box(0,5.842,.139,u,.073,.038,bronze,M.METAL)

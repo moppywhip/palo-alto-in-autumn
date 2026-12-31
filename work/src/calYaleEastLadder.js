@@ -39,7 +39,7 @@ function screen(q,l){
  pane(a,l,0,6.958,.045,w,3.815,0x929898,shade,4,8,true,.051)
  if(l){
   for(let i=0;i<15;i++)a.box((i-7)*w/15,6.958,.184,.055,3.841,.208,silver,M.METAL,61)
-  for(let i=0;i<7;i++)a.box(0,6.958+(i-3)*.531,.173,w,.058,.202,silver,M.METAL,61)
+  for(let i=0;i<7;i++)a.box(0,6.958+(i-3)*.531,.173,w+.027,.058,.202,silver,M.METAL,61)
  }
  a.box(0,4.313,.097,w+.119,1.583,.173,0xe0dfdf,M.METAL,61)
  if(l){
@@ -85,7 +85,7 @@ function ladder(f,l){
  q.box(0,(h+2.963)/2,-1.931,W,h-2.963,3.866,wall,M.STUCCO,63)
  for(const [b,d]of [[(-w/2+x-W/2)/2,.593],[2.591,.853],[5.257,.867]]){
   q.box(b,1.543,-.222,d,3.11,.583,wall,M.STUCCO,31)
-  q.box(b,.448,.016,d,.567,.102,silver,M.METAL,29)
+  q.box(b,.448,.016,d+.031,.567,.141,silver,M.METAL,29)
  }
  q.box(u,10.61,-1.727,3.472,2.076,3.728,pale,M.STUCCO,63)
  q.box(u,11.65,-1.547,3.752,.122,4.132,silver,M.METAL,63)

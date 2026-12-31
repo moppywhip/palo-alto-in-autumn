@@ -83,7 +83,7 @@ function cornice(q,l){
  for(let [y,h,z,c]of [[3.363,.051,.118,silver],[4.239,.137,.116,concrete],[4.513,.041,.114,light],
    [5.596,.037,.125,light],[6.084,.312,.146,concrete],[6.198,.151,.186,pale],[6.303,.061,.202,silver],
    [6.374,.093,.262,pale]])
-  q.box(0,y,.041,W+.033,h,2*(z-.041),c,M.STUCCO,61)
+  q.box(0,y,.041,W+.167*z,h,2*(z-.041),c,M.STUCCO,61)
  for(let s of [-1,1]){
   const x=d*s
   q.box(x,5.046,.095,bay,1.092,.049,s===1?0xc0b8b2:0x676569,M.STUCCO,29)

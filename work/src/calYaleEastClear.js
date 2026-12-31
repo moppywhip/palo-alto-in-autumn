@@ -44,7 +44,7 @@ function portico(q,l){
  r.box(0,4.212,.119,2.477,.749,.147,0x989a95,M.METAL)
  for(let [z,c] of [[.22,0x52504e],[.29,black]]){
   sign(r,-.497,4.238,z,1.272,.566,'CLE',c,'Sans',689,2)
-  for(let s of [-1,1])r.pipe([.387+s*.227,4.016,z],[.387,4.474,z],.048,z>.25?0x3c84b6:c,M.METAL,.052,5)
+  for(let s of [-1,1])r.pipe([.387+s*.227,4.016,z],[.387,4.474,z],.048,z>.25?0x3c84b6:c,M.METAL,.052,5,z>.25)
   sign(r,.907,4.238,z,.502,.566,'R',c,'Sans',690,1)
  }
  sign(r,0,3.433,.087,.675,.235,'2209',black,'Sans',770,1)
@@ -78,7 +78,7 @@ function upper(q,l){
  const w=x-width/2-.576+W/2
  q.box(-W/2+w/2,6.497,-.223,w,3.004,.492,wall,M.STUCCO,61)
  for(let j=0;j<3;j++)pane(q,l,-W/2+w*(j+.5)/3,6.544,.084,w/3-.408,2.533,muted,shade,1,2)
- q.box(0,9.731,-.217,W,3.763,.533,stone,M.TRAVERTINE,61)
+ q.box(0,9.731,-.217,W-.022,3.763,.533,stone,M.TRAVERTINE,61)
  pane(q,l,0,9.573,.121,W-1.211,2.537,al,shade,2,10)
  for(let i=0;i<=3;i++){
   q.box(W*(i/3-.5)*.951,9.634,.154,.245,3.298,.312,ivory,M.METAL)
@@ -88,7 +88,7 @@ function upper(q,l){
 }
 function college(q,l){
  const w=q.len
- q.box(0,t/2,-.125,w,t,.257,stone,M.TRAVERTINE,61)
+ q.box(0,t/2,-.125,w,t,.257,stone,M.TRAVERTINE,45)
  for(let j=0;j<5;j++){
   const x=w*((j+.5)/5-.5),u=w/5-.436
   pane(q,l,x,1.891,.063,u,2.603,muted,shade,1,3,true)
