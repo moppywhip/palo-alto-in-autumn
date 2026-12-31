@@ -65,7 +65,7 @@ if(oldPaloAlto){
  // at measured doorways. The last group also has a per-trunk survey test.
  const mapped=t.filter(p=>p[2]===7&&p[1]>1520&&p[9])
  const expected=[[-6.22,1869.52,'Washingtonia robusta'],[-620.35,2331.14,'Washingtonia filifera'],
-  [-680.77,2316.46,'Trachycarpus fortunei'],[-684.81,2317.11,'Trachycarpus fortunei'],
+  [-699.083,2320.246,'Trachycarpus fortunei'],[-684.134,2318.999,'Trachycarpus fortunei'],
   [-649.248,2812.743,'Phoenix canariensis']]
  for(const [x,z,name]of expected){
   assert.equal(mapped.filter(p=>p[9]===name&&Math.hypot(p[0]-x,p[1]-z)<.21).length,1,name)

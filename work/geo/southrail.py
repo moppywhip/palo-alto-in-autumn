@@ -259,8 +259,24 @@ def west_roads():
         (-303.57,2844.128)])
     page = Polygon([(-353,2897.945),(-330,2895.872),(-318.094,2894.816),
         (-315.32,2893.94),(-312.93,2891.81),(-311.66,2889.13),
-        (-307.91,2888.04),(-306,2907),(-319,2907),(-342,2929),(-353,2929)])
-    street = unary_union([park,sheridan,turn,page])
+        (-307.91,2888.04),(-306,2907),(-319,2907),(-347,2909),(-353,2929)])
+    # RoadEdge 2041 gives the three inset parking bays south of Page
+    # Mill. The opposite kerb follows the edge of Park Plaza on the
+    # ortho. Wrap the corner to meet the measured south edge, 2040.
+    plaza = Polygon([(-353,2929),(-349.8,2915.67),(-348.36,2912.7),
+        (-346.44,2911.85),(-332.8,2910.6),(-311.64,2908.68),(-309.63,2909.04),
+        (-308.33,2910.29),(-307.93,2911.51),(-306.31,2931.09),(-306.62,2932.24),
+        (-307.31,2933.41),(-307.83,2934.84),(-306.41,2951.86),(-305.93,2953.34),
+        (-304.27,2954.85),(-302.75,2972.56),(-303.01,2973.49),(-304.11,2975.07),
+        (-304.31,2975.91),(-302.71,2993.76),(-302.2,2994.96),(-301.1,2995.99),
+        (-300.66,2996.82),(-297.54,3033),(-285.29,3033),(-290.67,2972.04),
+        (-290.18,2970.66),(-289.93,2969.42),(-291.48,2951.61),(-292.09,2950.48),
+        (-292.85,2949.04),(-296.19,2911.66),(-295.91,2909.67),(-294.41,2907.89),
+        (-292.455,2906.886),(-294.64,2902),(-325.8,2903.76),
+        (-346.91,2905.79),(-353,2922.31)]).buffer(0)
+    street = unary_union([park,sheridan,turn,page,plaza])
+    south = street.buffer(4.5,join_style=2).difference(street.buffer(2.94))
+    walk = walk.union(south.intersection(box(-353,2907,-287,3032)))
     walk = walk.union(turn.buffer(2.17,join_style=2).difference(turn.buffer(.12)))
     # Match the surveyed 1.45 m walks and verges on both Sheridan
     # and the local arm of Page Mill. Wrap both returns up to Park.
@@ -302,10 +318,11 @@ def plan():
     throat = np.reshape(profiles['north'][0][:4],(2,2))
     rim = rim.difference(LineString(throat).buffer(.56,cap_style=2))
     site = sh.set_precision(site.union(rim),.001)
-    # Stop the background sheet on the seam with the adjoining district.
-    horizon = Polygon([(-353,2720),(-17,2720),(-86,2778),(-111,2842),
-                       (-111,3140),(-266,3140),(-266,2907),(-319,2907),
-                       (-342,2929),(-353,2929)])
+    # The distant blocks continue the sight lines down Park Boulevard
+    # and across Alma to the first row of roofs beyond High Street.
+    horizon = Polygon([(-353,2720),(-17,2720),(-32,2740),(-32,2898),
+                       (-85,2948),(-111,2953),(-111,3140),(-266,3140),
+                       (-266,3033),(-353,3033)])
     horizon = sh.set_precision(horizon.difference(footprint),.001)
     frame = site.union(horizon).difference(lower_road.difference(bridges))
     # Retain the highway ramp which runs around the outside of the
@@ -328,6 +345,24 @@ def plan():
                     (-170.5,2850),(-172.7,2869),(-175.83,2851)])
     top = road.union(spur.buffer(0)).union(slip).union(Polygon([
         (-148.7,2732),(-143.91,2730.54),(-145.83,2741.73),(-148.9,2742.36)]))
+    # The break in the trees opposite the end of the station looks
+    # down Colorado Avenue. RoadEdge 2091 returns toward the south.
+    colorado = Polygon([(-155.5,2813.6),(-151.21,2814.54),(-150.54,2815.73),
+        (-149.25,2816.6),(-32,2851.93),(-32,2864.12),(-148.59,2828.7),
+        (-150.46,2828.52),(-151.66,2828.89),(-153.11,2830.09),
+        (-153.7,2831.2),(-157.45,2832.36)])
+    high = Polygon([(-86.57,2750.53),(-85.75,2749.68),(-85.58,2720),
+        (-78.83,2720),(-78.93,2792.84),(-80.52,2802.09),(-89.78,2832.61),
+        (-89.61,2834.37),(-88.28,2835.34),(-105.97,2832.07),
+        (-102.74,2830.53),(-100.89,2829.02),(-90.88,2796.78),
+        (-89.06,2788.54),(-88.67,2772.53),(-89.2,2770.44),
+        (-90.6,2768.79),(-93.72,2766.48),(-95.71,2764.24),
+        (-97.45,2759.72),(-97.54,2758.43),(-97.09,2755.9),(-95.84,2753.64),
+        (-94.96,2752.7),(-92.8,2751.3),(-90.31,2750.66)])
+    top = top.union(colorado).union(high)
+    margin = top.buffer(3.94,join_style=2).difference(top.buffer(2.42))
+    walk = walk.union(margin.intersection(box(-151,2720,-32,2867)).difference(
+        box(-151,2720,-104,2810)))
     # A short road on the west is carried over the same cutting into
     # the Caltrain lot. It returns along the line of the surface lot.
     access = Polygon([(-231.55,2714),(-226,2717),(-223.96,2726.25),
@@ -419,7 +454,7 @@ def prepare(data,geoms):
                                                 min(3139.997,z+45))),'LineString'):
                 if p.length>.04 and p.bounds[2] < -89:
                     kerbs.append(flat(p))
-    for line in parts(top.boundary.intersection(box(-352.999,2746.001,-202,2906.999)),'LineString'):
+    for line in parts(top.boundary.intersection(box(-352.999,2746.001,-202,3032.999)),'LineString'):
         if line.length>.04:
             kerbs.append(flat(line))
     # Never leave level yellow stripes hovering above a ramp.
@@ -446,7 +481,8 @@ def context(data):
     line = LineString([(x,t) for x,t in zip(side,z) if t>=2720])
     data['r'].append(['Alma Street',7.31,1.4,2.32,3,0,flat(line)])
     continuation = [-314.285,2770,-311.49,2805.53,-309.62,2827.42,
-                    -306.68,2858.14,-304.09,2888.1,-302.48,2907]
+                    -306.68,2858.14,-304.09,2888.1,-302.48,2907,
+                    -294.2,3003,-291.41,3033]
     data['r'].append(['Park Boulevard',6.79,.51,1.915,2,1,continuation])
 
 
@@ -524,7 +560,22 @@ def landscape():
         (-117.75,2818.25,5.69,3.22,5),(-147.25,2834.75,13.64,5.37,1),
         (-122.25,2843.25,12.52,5.03,7),(-145.75,2843.75,20.18,5.28,4,.47),
         (-121.25,2849.75,13.05,4.26,3),(-124.75,2861.75,8.59,2.91,5),
-        (-145.75,2920.25,14.73,4.86,1),(-113.25,2918.75,11.17,3.84,3)
+        (-145.75,2920.25,14.73,4.86,1),(-113.25,2918.75,11.17,3.84,3),
+        # LiDAR and the 2025 ortho pick out private canopies between
+        # the street tree rows along High and the Park Plaza approaches.
+        (-315.75,2861.25,14.94,4.15,3),(-314.75,2876.75,18.11,4.47,1),
+        (-284.25,2886.25,14.25,4.47,3),(-323.75,2891.75,13.23,3.93,1),
+        (-284.25,2911.25,18.37,5.67,4),(-290.25,2911.75,18.34,4.14,4),
+        (-313.25,2932.75,19.27,4.77,1),(-317.25,2945.25,15.23,4.42,4),
+        (-91.75,2769.75,9.64,3.41,3),(-68.75,2776.25,14.10,4.83,3),
+        (-117.25,2779.75,8.28,3.53,5),(-71.25,2803.25,8.94,3.71,10),
+        (-49.25,2808.25,6.93,2.85,5),(-56.75,2812.75,11.85,3.69,3),
+        (-55.75,2841.25,9.84,4.26,5),(-106.25,2843.25,8.85,3.02,5),
+        (-108.25,2848.75,9.27,3.23,10),(-85.25,2862.25,9.97,3.34,3),
+        (-128.25,2870.75,7.02,3.31,5),(-115.75,2875.75,6.10,2.86,1),
+        (-99.75,2883.75,11.33,3.67,5),(-77.75,2888.25,8.77,3.72,5),
+        (-148.75,2903.75,13.02,4.24,1),(-145.25,2909.25,12.15,3.94,1),
+        (-74.25,2931.25,9.81,3.39,10),(-113.25,2934.75,12.67,4.32,3)
     ]:
         plant(*p)
     return out
