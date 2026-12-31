@@ -507,7 +507,7 @@ export class Grounds{
    let title=this.stream.here(p)
    if(title)return title
   }
-  if(z< -298&&z> -593&&x> -297&&x< -217)return 'El Camino Park'
+  if(z< -269&&z> -593&&x> -317&&x< -217&&(z< -298||x< -223))return 'El Camino Park'
   if(p.cut)return p.cut.street
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)

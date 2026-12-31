@@ -5,15 +5,18 @@
 import {Frame} from './mesh.js'
 import {M,TAU,pi,sin,cos,round,rng,tint} from './palette.js'
 import {diamond} from './diamonds.js'
-import {soccerGoal,lightTower,fenceRun,arc,stroke,xz} from './sport.js'
+import {soccerGoal,fenceRun,arc,stroke,xz} from './sport.js'
 import {sign} from './atlas.js'
 import {bin} from './props.js'
 import {specs,paint} from './motors.js'
 import {parkingBay} from './parking.js'
-import {bush} from './garden.js'
+import {bush,tuft} from './garden.js'
 const white=0xeae5d6,cream=0xd9c8ac,steel=0x87908c,trim=0x656b68,wire=0x373e3a,rail=0x292d2e
 export const training=b=>new Frame(b,-261.119,-529.51,.0265)
 const base=b=>new Frame(b,-232.615,-407.361,-.023)
+// Median between the diagonal stalls and the transverse sidewalk.
+const rowZ=x=>-415.394-(x+300)*.0226
+const row=[-298.083,-293.228,-288.056,-282.519,-276.314,-271.491,-263.377,-260.479]
 const wash=[-224.81,-442.712,-pi*.5+.02]
 const press=[-226.486,-413.34,.782]
 export const caminoBuildings=new Set([51477,900155])
@@ -51,7 +54,7 @@ export function caminoSurvey(d){
  tree(-288.69,-454.81,10,6.223,2.628,.197)
  tree(-290.25,-434.21,14,5.662,2.609,.141)
  tree(-237.14,-431.87,14,5.124,2.412,.208)
- for(let j=0;j<=10;j++)tree(-293+j*3.993,-416.603-j*.052,15,R.b(4.871,6.658),1.703,.127)
+ for(const x of row)tree(x,rowZ(x),15,R.b(4.755,6.702),1.716,.136)
  for(let i=0;i<=14;i++)tree(-293.741+i*4.398,-472.386+i*.098,15,R.b(4.19,6.881),R.b(1.5,2.107),.15)
  for(let i=0;i<=14;i++)tree(-291.32+i*4.455,-586.798+i*.091,10,R.b(4.471,7.133),R.b(1.888,2.285),.154)
 }
@@ -87,9 +90,39 @@ function stand(b,[x,z,a,w,count],l){
  f.pipe([-w*.5,rise+.931,-D],[w*.5,rise+.931,-D],.026,steel,M.METAL)
  if(l)f.front(0,rise+.279,-D,w,1.237,steel,M.FENCE,[64,0,64+w*.51,.586])
 }
-const soccerLights=[[-294.738,-559.402,-pi/2],[-297.521,-497.051,-pi/2],[-223.044,-563.518,pi/2],[-224.996,-496.11,pi/2]]
-const ballLights=[[-301.347,-416.74,-.055],[-254.113,-416.222,-.054],[-226.212,-379.487,1.524],[-238.637,-324.194,2.544]]
-function lamps(b,poses,l){for(let [x,z,a]of poses)lightTower(new Frame(b,x,z,a),l,19.474,4)}
+// Measured centre, crossarm bearing, top and number of reflectors.
+// The pole foot is behind the hoods by about a third of a metre.
+const soccerLights=[
+ [-293.79,-557.341,-1.571,21.31,8],[-295.602,-493.32,-1.57,21.323,8],
+ [-223.55,-557.602,1.612,21.331,8],[-225.042,-491.813,1.559,21.284,8]
+]
+const ballLights=[
+ [-267.687,-412.824,.102,18.313,7],[-238.76,-414.102,.222,17.951,4],
+ [-221.039,-400.321,1.114,17.836,4],[-221.883,-367.708,1.455,20.978,7],
+ [-236.545,-320.673,3.008,18.194,7],[-258.228,-284.22,2.802,21.307,5]
+]
+function lamps(b,[x,z,a,h,n],l){
+ const q=new Frame(b,x,z,a),width=n*.603
+ q.pole(0,0,.089,.635,.313,0xafa896,M.CONCRETE,.294,10)
+ q.pole(0,0,.696,h-.764,.195,steel,M.METAL,.095,l?10:6)
+ q.box(0,h-.234,.036,width,.102,.114,trim,M.METAL)
+ if(l){
+  q.box(0,1.589,-.229,.332,.766,.184,trim,M.METAL)
+  q.box(0,1.616,-.325,.309,.688,.018,steel,M.METAL)
+  for(const s of [-1,1])q.beam([0,h-.972,0],[width*.342*s,h-.246,0],.069,.068,trim,M.METAL)
+  q.pole(.167,-.086,.749,h-1.01,.018,trim,M.METAL,.018,6)
+  q.pole(0,0,.731,.046,.235,trim,M.METAL,.235,10)
+ }
+ for(let j=0;j<n;j++){
+  const u=j-(n-1)*.5,f=q.sub(u*.604,.073,u*.056)
+  f.pipe([0,h-.093,.029],[0,h-.263,.509],.124,trim,M.METAL,.27,l?10:6)
+  f.disk(0,h-.271,.526,.247,.231,0xe9e4d5,l?73:M.METAL,10)
+  if(l){
+   f.box(0,h-.034,.384,.52,.055,.627,steel,M.METAL)
+   for(const s of [-1,1])f.beam([.268*s,h-.206,.031],[.264*s,h-.173,.448],.047,.047,trim,M.METAL)
+  }
+ }
+}
 function perimeter(g,q,l){
  for(let s of [-1,1]){
   const x=s*32.856
@@ -235,13 +268,13 @@ function service(b,isPress,l){
   const f=q.sub(0,d*a,a===1?0:pi)
   const h=height(a*d)
   const strips=isPress&&a===1?[[-w,-1.984],[1.984,w]]:[[-w,w]]
-  for(let [x,X]of strips)f.box((x+X)*.5,h*.5,0,X-x,h,.089,tint(col,.97),M.SPLITFACE)
+  for(let [x,X]of strips)f.box((x+X)*.5,h*.5,0,X-x,h,.089,tint(col,.97),M.GROUND_FACE)
   if(isPress&&a===1){
-   f.box(0,.566,0,3.993,1.114,.098,col,M.SPLITFACE)
-   f.box(0,(h+2.17)*.5,0,3.986,h-2.174,.098,col,M.SPLITFACE)
+   f.box(0,.566,0,3.993,1.114,.098,col,M.GROUND_FACE)
+   f.box(0,(h+2.17)*.5,0,3.986,h-2.174,.098,col,M.GROUND_FACE)
    // The opening looks into a shaded scorer's room. Steel jambs
    // frame a rolled-up shutter, a worktop and a swivel chair.
-   f.box(0,1.344,-4.688,5.774,2.482,.077,0x87755f,M.SPLITFACE)
+   f.box(0,1.344,-4.688,5.774,2.482,.077,0x87755f,M.GROUND_FACE)
    f.box(0,1.008,-.46,4.861,.069,.782,0xb7a790,M.PLANK)
    f.box(0,1.127,.019,4.143,.081,.341,trim,M.METAL)
    if(l){
@@ -269,7 +302,7 @@ function service(b,isPress,l){
    }
   }
   const side=q.sub(w*a,0,-a*pi*.5)
-  b.quad(at(w*a,-d*a,-height(-d*a)),at(w*a,d*a,-height(d*a)),at(w*a,d*a),at(w*a,-d*a),col,M.SPLITFACE)
+  b.quad(at(w*a,-d*a,-height(-d*a)),at(w*a,d*a,-height(d*a)),at(w*a,d*a),at(w*a,-d*a),col,M.GROUND_FACE)
   q.beam([x0*a,height(-z0),-z0],[x0*a,height(z0),z0],.21,.143,trim,M.METAL)
   q.box(0,height(z0*a),z0*a,2*x0+.15,.225,.17,trim,M.METAL)
   if(!l)continue
@@ -281,8 +314,8 @@ function service(b,isPress,l){
     t.box(0,.345,.135,.972,.305,.024,0x969487,M.METAL)
     t.box(.37,1.094,.18,.186,.05,.086,steel,M.CHROME)
     t.disk(.01,1.542,.136,.165,.165,0x2d5270)
-    t.box(k*2.007,1.477,.218,.264,2.677,.877,col,M.SPLITFACE)
-    t.box(-k*1.173,1.477,.349,.192,2.667,1.081,col,M.SPLITFACE)
+    t.box(k*2.007,1.477,.218,.264,2.677,.877,col,M.GROUND_FACE)
+    t.box(-k*1.173,1.477,.349,.192,2.667,1.081,col,M.GROUND_FACE)
     sign(t,-k*2.036,1.579,-.058,k>0?1.294:.956,.207,k>0?'WOMEN':'MEN',white,'Sans',760,14)
     t.box(k*.708,1.572,.154,.201,.244,.031,0x26537c)
     for(let j=0;j<2;j++){
@@ -313,6 +346,19 @@ function islands(b,_,l){
   q.box(0,.182,0,w,.135,d,0xbab9af,M.CONCRETE)
   q.flat(0,.255,0,w-.291,d-.298,0x81634e,M.SOIL)
   for(let i=-w*.5+.653;i<w*.5;i+=1.489)bush(q,i,.219,R.b(-.537,.523),R.b(.447,.99),R.b(.398,.963),R.pick([0x607633,0x898338,0x5d792c,0x526a34]),R,l)
+ }
+ // In the aerial the tree line sits in a strip of planting. Keep
+ // the opening behind third base and the aisle at the bleachers.
+ const sprigs=rng(7536421)
+ for(let [start,end]of [[-300.759,-280.883],[-278.315,-258.127]]){
+  const x=(start+end)*.5,p=f.sub(x,rowZ(x),-.0226)
+  p.box(0,.136,0,end-start,.116,1.778,0xb4ae9f,M.CONCRETE,31)
+  p.flat(0,.199,0,end-start-.274,1.543,0x76533a,M.SOIL)
+  for(let i=start+.461;i<end-.281;i+=.651){
+   const z=sprigs.b(-.484,.47)
+   if(l)bush(p,i-x,.181,z,.528,sprigs.b(.168,.448),sprigs.pick([0x657634,0x757338,0x486737,0x7b843f]),sprigs,l)
+   if(l===2)tuft(p,i-x,.194,-z,sprigs.b(.317,.486),sprigs.b(.252,.451),0x9f984a,sprigs)
+  }
  }
  // Walk apron, bike racks and a litter can beside the team gate.
  f.flat(-229.961,.151,-435.197,4.154,22.717,0xc4bbae,M.CONCRETE)
@@ -380,9 +426,10 @@ export function elCaminoPark(world,insert){
   insert(a[0],a[1],benchCover,a,7)
   benchCover(null,a,0,g)
  }
- for(let [x,z,a]of [...soccerLights,...ballLights]){
-  g.disc(x,z,.339)
-  insert(x,z,lamps,[[x,z,a]],4)
+ for(let lamp of [...soccerLights,...ballLights]){
+  const [x,z]=lamp
+  g.disc(x,z,.336)
+  insert(x,z,lamps,lamp,4)
  }
  insert(wash[0],wash[1],service,false,11)
  insert(press[0],press[1],service,true,9)
