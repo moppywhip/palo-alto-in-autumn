@@ -6,7 +6,8 @@ import {M,pi,ceil,hypot,rng,tint} from './palette.js'
 import {paint,specs} from './motors.js'
 import {bush} from './garden.js'
 import {gable} from './house.js'
-import {parkDistrict} from './caltrainPark.js'
+import {hasParkPlaza,parkDistrict} from './caltrainPark.js'
+import {almaApproach} from './caltrainAlma.js'
 
 const cream=0xe0dacc,trim=0xc3beaf,edge=0xada89c
 const hasPark=w=>w.data?.oregon?.median?.[0]?.[0]<=-330
@@ -235,4 +236,5 @@ export function oregonHorizon(insert,world){
  }
  for(const p of east)insert(p[0],p[1],almaHouse,p,hypot(p[3],p[4])/2+3)
  parkDistrict(insert,world,almaHouse)
+ if(hasParkPlaza(world.data))almaApproach(insert)
 }
