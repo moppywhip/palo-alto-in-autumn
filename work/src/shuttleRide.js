@@ -7,6 +7,7 @@ import {palmPoint} from './palmLine.js'
 import {delta} from './walk.js'
 import {windowSeat} from './shuttleSeats.js'
 import {connected} from './campusBoundary.js'
+import {caltrainPlatform,caltrainDoors,boardCaltrain,leaveCaltrain,caltrainFrame} from './caltrainRide.js'
 
 const stops=[
  null,
@@ -15,6 +16,10 @@ const stops=[
 ]
 
 export function platformAt(w){
+ if(w.world.data?.oldPaloAlto){
+  const k=caltrainPlatform(w)
+  if(k)return k
+ }
  if(!connected||w.seat||w.p.cut||w.p.deck||!w.world.life?.shuttles?.length)return 0
  const {x,z}=w.p
  for(let k=1;k<stops.length;k++){
@@ -26,9 +31,11 @@ export function platformAt(w){
  return 0
 }
 export function openDoors(w,k){
+ if(k>=3)return caltrainDoors(w,k)
  return k&&w.world.life.shuttles.find(b=>b.stop?.platform===k&&b.door>.856)
 }
 export function takeShuttle(w,k){
+ if(k>=3)return boardCaltrain(w,k)
  const bus=openDoors(w,k)||w.world.life.waitForCoach(k)
  if(!bus)return false
  w.stop()
@@ -52,6 +59,7 @@ export function switchCoachView(w){
 }
 export function alight(w,jump=false){
  const r=w.seat,bus=r.shuttle
+ if(bus.caltrain)return leaveCaltrain(w,jump)
  let k=bus.stop?.platform
  if(!jump&&!k){
   w.world.life.waitForCoach(r.to,bus)
@@ -67,6 +75,7 @@ export function alight(w,jump=false){
 }
 export function rideFrame(w,dt,photo){
  const f=w.follow,r=w.seat,bus=r.shuttle
+ if(bus.caltrain)return caltrainFrame(w,dt,photo)
  if(bus.stop?.platform===r.to&&bus.standing>=4.28&&!photo){
   alight(w)
   return

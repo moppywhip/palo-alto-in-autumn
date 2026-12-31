@@ -1,0 +1,102 @@
+// Exercise the same JSCore calls that service the platform key, rider's
+// camera and moving mesh. This also catches stale or truncated tick arrays
+// between the packaged scene and native crossing hardware.
+#include "../mac/Renderer.hh"
+
+struct Journey {
+ City& c;
+ float time=57.0f;
+ void frame(float dt=1.f/30){
+  @autoreleasepool{
+   c.tick(dt,0,0,0,0,16);
+   time+=dt;
+   c.actors(time);
+  }
+ }
+ void start(int from){
+  NSString *key=from==3?@"walk:rail-palo":@"walk:rail-cal";
+  int i=0;
+  for(NSDictionary* t in c.targets){
+   if([t[@"id"] isEqual:key])break;
+   i++;
+  }
+  if(i>=c.targets.count)fail(@"Missing Explore stop for Caltrain");
+  c.go(i);c.actors(time);frame();
+  if(c.platform!=from||c.shuttle||c.seated)fail(@"Missing platform on arrival");
+  if(!c.boarding){
+   c.waitForCaltrain(time);
+   const float offset=c.railOffset;
+   if(!(offset>=0&&offset<207.f))fail(@"Service clock out of range");
+   for(int n=0;n<1400&&!c.boarding;n++){
+    frame();
+    if(n==5)c.waitForCaltrain(time);
+    if(fabsf(c.railOffset-offset)>.0003f)fail(@"Changed the selected train while waiting");
+   }
+  }
+  if(!c.boarding||!c.sit()||!c.seated||c.shuttle!=7-from||c.atPlatform!=from)
+   fail(@"Could not board Caltrain at open doors");
+ }
+ void ride(int from,bool skip){
+  start(from);
+  const float began=time,offset=c.railOffset;
+  float travel=0,dy=0,step=0,far=0,side=0;
+  int count=0,exterior=0;
+  bool left=false,doors=false;
+  while(c.shuttle&&time<began+195.f){
+   float3 last=c.p.pos();
+   if(count==440||count==1210)c.coachView();
+   frame();
+   if(!c.shuttle)break;
+   if(!c.atPlatform)left=true;
+   if(c.atPlatform==7-from)doors=true;
+   if(skip&&time>began+21.f){
+    if(!left||c.atPlatform||c.sit()||c.seated||c.shuttle)fail(@"Skipping did not alight");
+    if(fabsf(c.railOffset-offset)<.01f)fail(@"Skip did not update the crossing clock");
+    frame();
+    break;
+   }
+   if(c.third)exterior++;
+   const float ds=length(last.xz-c.p.pos().xz);
+   dy=std::max(dy,fabsf(c.p.y-last.y));step=std::max(step,ds);
+   travel+=ds;
+   float dist=999.f,lateral=0;
+   for(auto& a:c.traffic)if(a.kind==4&&a.key==18){
+    float dx=c.p.x-a.x,dz=c.p.z-a.z;
+    float gap=hypotf(dx,dz);
+    if(gap>=dist)continue;
+    dist=gap;
+    lateral=fabsf(dz*cosf(a.angle)-dx*sinf(a.angle));
+   }
+   // Both trains pass one another near the middle of the trip.
+   if(left&&!doors)side=std::max(side,lateral);
+   far=std::max(far,dist);
+   if(dist>12.f)fail(@"Middle carriage missing beneath passenger");
+   count++;
+  }
+  printf("Caltrain %d to %d%s, %.2fs, %d frames, %d outside, %.1fm travelled, peak %.3f m/step, %.3f m vertical, %.3f m offset, %.3f m from carriage centre\n",
+         from,7-from,skip?" (skip)":"",time-began,count,exterior,travel,step,dy,side,far);
+  if(!left||c.seated||c.shuttle||c.platform||fabsf(c.p.z-(from==3?2601.187f:-32.21f))>8.52f||
+      (from==3?c.p.x> -198.3f:c.p.x< -209.2f)){
+   fail([NSString stringWithFormat:@"Arrival at station failed at %.3f, %.3f (platform %d)",c.p.x,c.p.z,c.platform]);
+  }
+  // The return trip departs on the other side. On arrival the rider
+  // must be on this train's platform, away from the reverse service.
+  if(skip)return;
+  if(!doors||exterior<720||travel<2580||travel>2690||step>.81f||dy>.132f||side>1.51f)
+   fail(@"Unstable or incomplete Caltrain ride");
+ }
+};
+int main(int argc,char** argv){
+ @autoreleasepool{try{
+  setvbuf(stdout,nullptr,_IOLBF,0);
+  City city(nil,argc<2?@"build/ready":[NSString stringWithUTF8String:argv[1]]);
+  Journey rail{city};
+  rail.ride(3,false);
+  rail.ride(4,false);
+  rail.ride(3,true);
+  rail.ride(4,true);
+  rail.start(3);city.go(0);rail.frame();
+  if(city.seated||city.shuttle||city.platform)fail(@"Fast travel left passenger on train");
+  puts("Caltrain service clock, ride, platform and controls passed");return 0;
+ }catch(const std::exception& e){fprintf(stderr,"Caltrain test failed: %s\n",e.what());return 1;}}
+}

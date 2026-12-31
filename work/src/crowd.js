@@ -1,5 +1,8 @@
 import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
+import {bowdenVisitors} from './bowdenVisitors.js'
+import {stationWalks} from './caltrainStrolls.js'
+import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
 import {readers} from './avenidasPlan.js'
@@ -59,6 +62,9 @@ import {venetiaGuests} from './venetiaPlan.js'
 import {patioGuests} from './patioPlan.js'
 import {wildGuests} from './wildTables.js'
 import {evviaGuests} from './evviaPlan.js'
+import {calAshGuests} from './calAsh.js'
+import {calParkGuests} from './calParkSeats.js'
+import {calBirchGuests} from './calBirch.js'
 import {deckGuests} from './parkletPlan.js'
 import {moviegoers} from './aquariusPlan.js'
 import {noodleGuests} from './miishienPlan.js'
@@ -160,6 +166,11 @@ export class Crowd{
   oldUnionVisitors(this)
   concertGuests(this)
   churchVisitors(this)
+  if(w.data?.oldPaloAlto){
+   stationPassengers(this)
+   bowdenVisitors(this)
+   this.commuters=stationWalks(this)
+  }
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }
@@ -732,6 +743,10 @@ export class Crowd{
    if(c)guest.c=c
    if(p!==0)this.nav.disc(guest.x,guest.z,.211)
   },null)
+  this.r=rng(368414)
+  calAshGuests(at,this.nav.city)
+  calBirchGuests(at,this.nav.city)
+  calParkGuests(at,this.nav.city)
   this.r=people326
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)
   at(desk,0,-.832,pi/2,talk,23,.984)
@@ -979,6 +994,7 @@ export class Crowd{
   // A bike can start a turn six metres ahead, then need another nine
   // to return to its lane. Include people waiting at the far end.
   const ahead=course?(course.bike?16.33:12.54):7.3
+  const station=this.commuters?.near(px,pz)
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
@@ -999,13 +1015,16 @@ export class Crowd{
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    if(d<7.3&&!a.passenger&&follow?.active)this.closeActors.set(a,scene.count*16)
-   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41,a.fade)
+   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41||station&&a.campus,a.fade)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null,course)
   }
   const nearby=[]
   passengers(scene.shuttles,place,seated,palette)
+  if(scene.railCabins?.length)trainPassengers(scene,place,seated,palette)
+  // Keep the small station group in the passing solver all the way
+  // across the open plaza, including both ends of the brick crossings.
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
-   if(abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
+   if(station&&a.campus||abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
    else place(a,x,y,z,yaw,speed,run,dist,step)
   }
   const local=this.locals(px,pz)
@@ -1057,6 +1076,7 @@ export class Crowd{
   trainingFrame(this.club,px,pz,time,add)
   trailFrame(this.riders,px,pz,time,add)
   if(this.school)campusFrame(this.school,px,pz,time,add)
+  if(station)campusFrame(this.commuters.lanes,px,pz,time,add)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
@@ -1077,7 +1097,8 @@ export class Crowd{
    pets.push({a,x:p.x+cos(p.yaw)*reach,z:p.z+sin(p.yaw)*reach})
   }
   // Resolve passing close to the camera after everyone has a pose target.
-  if(this.school)campusPassing(this.nav,nearby,px,pz,time,this.frameNo)
+  const ground=station?this.commuters:this.nav
+  if(this.school||station)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
    let {a,x,y,z,yaw,speed,run,dist,step}=t
@@ -1099,8 +1120,8 @@ export class Crowd{
      if(ahead>0)stop=max(stop,.284*room)
     }
     const avoid=(dx,dz)=>{
-     if(this.nav.occupied(x+dx,z+dz,.267)||this.nav.inside(x+dx,z+dz))return false
-     if(y>.111&&this.nav.height(x+dx,z+dz)<.044)return false
+     if(ground.occupied(x+dx,z+dz,.267)||this.nav.inside(x+dx,z+dz))return false
+     if(y>.111&&ground.height(x+dx,z+dz)<.044)return false
      x+=dx;z+=dz;return true
     }
     if(steer&&!avoid(-v*steer,u*steer)){
@@ -1119,8 +1140,8 @@ export class Crowd{
   // through fixed objects, across the curb, or off a crosswalk.
   const slide=(t,u,v,d)=>{
    let x=t.x+u*d,z=t.z+v*d
-   if(this.nav.occupied(x,z,.258)||this.nav.inside(x,z))return false
-   if(t.y>.111&&this.nav.height(x,z)<.044&&this.nav.height(t.x,t.z)>=.044)return false
+   if(ground.occupied(x,z,.258)||this.nav.inside(x,z))return false
+   if(t.y>.111&&ground.height(x,z)<.044&&ground.height(t.x,t.z)>=.044)return false
    if((x-px)**2+(z-pz)**2<.24)return false
    t.x=x;t.z=z
    return true
@@ -1165,18 +1186,24 @@ export class Crowd{
     const budget=(time-a.priorTime)*max(2.396,t.speed+1.23)
     if(d>budget&&d<2.48){
      const x=a.lastX+dx*budget/d,z=a.lastZ+dz*budget/d
-     if(!this.nav.occupied(x,z,.25)&&!this.nav.inside(x,z)){
+     if(!ground.occupied(x,z,.25)&&!this.nav.inside(x,z)){
       t.x=x;t.z=z
+     }else if(station&&a.campus){
+      // A step towards the path may cut through a planter. Slide
+      // along the edge instead of skipping the intervening ground.
+      t.x=a.lastX;t.z=a.lastZ
+      giveWay(t,dx/d,dz/d,budget)
      }
     }
-    if(d<2.48)yieldStep(this.nav,t,px,pz,follow?.w?.bike?follow.yaw:null)
+    if(d<2.48)yieldStep(ground,t,px,pz,follow?.w?.bike?follow.yaw:null)
+    if(station&&a.campus&&d>.52)ground.wait(t,dx,dz,time-a.priorTime)
    }
   }
   // All feet are now placed for this tick, including neighbors emitted
   // later in the draw order. Use those same positions for leashed dogs.
   for(const t of nearby){
    if(t.a.campus&&t.a.act===walk&&abs(t.x-px)<19&&abs(t.z-pz)<19){
-    const y=this.nav.height(t.x,t.z)
+    const y=ground.height(t.x,t.z)
     if(abs(y-t.y)<.259)t.y=y
    }
    place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)

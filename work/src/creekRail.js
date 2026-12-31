@@ -75,10 +75,10 @@ function pavement(b,l){
   }
  }
 }
-function tag(batch,first,u,v){
+export function tag(batch,first,u,v){
  for(let j=first;j<batch.vi;j++){batch.v[5*j+3]=u;batch.v[5*j+4]=v}
 }
-function crossbuck(f){
+export function crossbuck(f){
  for(let s of [-1,1]){
   const fwd=s>0?f:f.sub(0,0,pi)
   for(let u of [-1,1]){
@@ -93,7 +93,7 @@ function crossbuck(f){
   sign(fwd,0,2.883,.166,.657,.202,'2 TRACKS',black,'Narrow',740,3)
  }
 }
-function lamps(f,l){
+export function lamps(f,l){
  f.box(0,2.374,0,1.23,.083,.098,c,metal)
  for(let s of [-1,1]){
   const q=f.sub(.431*s,0)

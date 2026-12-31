@@ -101,7 +101,7 @@ export function campusFrame(lanes,px,pz,time,add){
 // Estimate the nearest approach over the next second, taking into
 // account people crossing a rider's path. Keep a passing side until
 // clear, and ease the return to the line after going around them.
-export function campusPassing(nav,people,px,pz,time,frame){
+export function campusPassing(nav,people,px,pz,time,frame,onFoot=false){
  for(const t of people){
   const {a,x,y,z,yaw}=t
   if(!a.campus)continue
@@ -117,17 +117,20 @@ export function campusPassing(nav,people,px,pz,time,frame){
    a.passingSide=side;a.passingAt=frame
    move=side*clamp(radius+gap*side,0,radius+.27)*smooth(bike?7.6:3.45,bike?1.86:.86,abs(dist))
   }
-  if(bike)for(const other of people){
+  // The station has two pedestrian circuits crossing each other.
+  // Let both walkers share the sidestep before reaching a crossing.
+  if(bike||onFoot)for(const other of people){
+   if(!bike&&!other.a.campus)continue
    if(t===other||abs(x-other.x)>11||abs(z-other.z)>11||abs(y-other.y)>.84)continue
    const A=other.x-x,B=other.z-z,du=cos(other.yaw)*other.speed-u*t.speed,dv=sin(other.yaw)*other.speed-v*t.speed
    const ahead=clamp(-(A*du+B*dv)/max(.01,du*du+dv*dv),0,1.06)
    const along=(A+du*ahead)*u+(B+dv*ahead)*v
    const across=(B+dv*ahead)*u-(A+du*ahead)*v
    const opposite=cos(other.yaw-yaw)<-.49
-   const space=opposite?.715:1.024
+   const space=bike?(opposite?.715:1.024):.725
    if(abs(across)>space||abs(along)>1.87)continue
    const adjust=(opposite&&across<.269?1:across>0?-1:1)*
-    (space-abs(across))*smooth(1.06,.19,ahead)*smooth(1.87,.633,abs(along))
+    (space-abs(across))*smooth(1.06,.19,ahead)*smooth(1.87,.633,abs(along))*(bike?1:.61)
    if(abs(adjust)>abs(move))move=adjust
   }
   const old=same?a.shift||0:0

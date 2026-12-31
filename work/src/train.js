@@ -1,5 +1,7 @@
 import {Frame,Batch} from './mesh.js'
 import {trackX,servicePeriod,railRise} from './track.js'
+import {calStop} from './caltrainPlan.js'
+import {openShell,passengerCabin} from './caltrainCoach.js'
 import {pi,TAU,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
@@ -77,7 +79,12 @@ function cab(q,key,l){
   }
  }
 }
-function pantograph(q,l){
+function pantograph(q,l,extended){
+ if(extended){
+  // The transverse shoe bridges the twin arms at contact-wire height.
+  q.box(-7.404,5.978,0,.144,.058,1.663,trim,M.METAL)
+  if(l)for(const s of [-1,1])q.box(-7.404+s*.067,6.01,0,.035,.019,1.727,black,M.METAL)
+ }
  for(let s of [-1,1]){
   const z=s*.385
   q.beam([-7.74,4.787,z],[-9.268,5.427,z],.092,.079,trim,M.METAL)
@@ -87,10 +94,12 @@ function pantograph(q,l){
   q.pipe([-7.404,5.995,s*.96],[-7.404,5.844,s*1.226],.034,trim,M.METAL)
  }
 }
-function carriage(q,key,l){
+function carriage(q,key,l,extended){
+ const open=extended&&key===18&&l>0
  let head=key===14||key===15||key===19,lo=-12.613,hi=head?10.2:12.613,w=hi-lo,c=(hi+lo)*.5
  const glass=0x304352
- q.box(c,2.45,0,w,3.623,2.997,body,58)
+ if(open)openShell(q,l)
+ else q.box(c,2.45,0,w,3.623,2.997,body,58)
  q.box(c,.561,0,w,.238,2.806,silver,M.METAL)
  q.box(c,.469,0,w-.35,.183,2.558,trim,M.METAL)
  q.box(c,4.56,0,w,.368,2.574,silver,M.METAL)
@@ -98,15 +107,16 @@ function carriage(q,key,l){
  q.box(-2,4.764,0,6.517,.174,2.003,silver,M.METAL)
  for(let s of [-1,1]){
   const side=q.sub(0,0,s===1?0:pi)
-  side.front(c*s,.841,1.502,w,.428,red,58)
-  side.front(c*s,1.132,1.502,w,.125,trim,58)
+  if(!open)side.front(c*s,.841,1.502,w,.428,red,58)
+  if(!open)side.front(c*s,1.132,1.502,w,.125,trim,58)
   side.front(c*s,3.601,1.502,w,1.113,black,58)
   side.front(c*s,4.181,1.503,w,.124,red,58)
   side.front(c*s,4.36,1.444,w,.241,body,58)
   side.front(c*s,4.535,1.444,w,.098,red,58)
-  if(l)side.front(c*s,.669,1.511,w,.069,black,58)
-  side.front(0,1.866,1.503,11.122,1.057,black,58)
+  if(l&&!open)side.front(c*s,.669,1.511,w,.069,black,58)
+  if(!open)side.front(0,1.866,1.503,11.122,1.057,black,58)
   for(let row of [0,1]){
+   if(open&&!row)continue
    for(let j=-6;j<=6;j++){
     let x=j*1.765
     if(!row&&abs(j)>=4||head&&j>5)continue
@@ -126,6 +136,7 @@ function carriage(q,key,l){
     for(let i of [-1,0,1])side.front(x+i*1.461,2.123,1.51,1.347,.884,glass,59)
     if(l)side.front(x,1.398,1.506,2.364,.073,silver,58)
    }
+   if(open)continue
    let x=end*6.318
    side.front(x,1.837,1.509,1.633,2.427,black)
    side.front(x,1.716,1.514,1.457,2.052,0x51504e,M.METAL)
@@ -151,7 +162,7 @@ function carriage(q,key,l){
   if(l||head){
    side.front(0,2.653,1.511,1.373,.717,0xffffff,M.SIGN,logo())
    side.front(-3.418*s,2.62,1.51,2.109,.314,black)
-   sign(side,-3.418*s,2.62,1.517,1.967,.194,'LOCAL   •   PALO ALTO',0xffbc49,'Narrow',640,1,true)
+   sign(side,-3.418*s,2.62,1.517,1.967,.194,extended?'CALTRAIN   •   LOCAL':'LOCAL   •   PALO ALTO',0xffbc49,'Narrow',640,1,true)
    if(key===16)for(let v of [-1,1])side.front(v*4.922,1.888,1.52,.758,.76,0xffffff,M.SIGN,bike())
    if(head){
     side.front(s*8.604,1.931,1.502,2.389,2.268,red,58)
@@ -174,40 +185,87 @@ function carriage(q,key,l){
   }
  }
  if(head)cab(q,key,l)
- if(key===17)pantograph(q,l)
+ if(key===17)pantograph(q,l,extended)
+ if(open)passengerCabin(q,l)
 }
-export function trainModel(key,l){
+export function trainModel(key,l,data){
  const b=new Batch()
- carriage(new Frame(b),key,l)
+ carriage(new Frame(b),key,l,!!data?.oldPaloAlto)
  return b
 }
 // Shortened service interval. The arrival profile matches the acceleration
 // profile so there is no discontinuity in velocity at the start of a dwell.
 const interval=servicePeriod,hold=15,start=22,accel=.939
-export function service(time,d){
- // Keep the reset beyond the longest possible approach view,
- // including the rear six cars and the far side of the creek.
- let t=(time+(d===1?73:42))%interval
- const u=d===1?t-79:t-123
- let v=max(abs(u)-hold/2,0),k=min(start,v)
- let s=accel*k*(v-.5*k)
- return {z:-32.21+d*Math.sign(u)*s,v:accel*k,door:smooth(0,1.42,hold/2-.831-abs(u))}
+export const paloStop=-32.21
+// One cruise section joins a pair of symmetric acceleration curves.
+// Both moving portions lose start/2 seconds relative to cruising. The
+// dwell-centre to dwell-centre time also includes two half dwells.
+export const calTrip=(calStop-paloStop)/(accel*start)+start+hold
+export function service(time,d,near){
+ let u,z=paloStop
+ if(near==null){
+  const t=(time+(d===1?73:42))%interval
+  u=d===1?t-79:t-123
+ }else{
+  // Choose the departure nearest this part of the corridor. The change
+  // of train ID then occurs over a kilometre beyond the camera, including
+  // at the south ends of the platforms. Preserve each downtown gate phase.
+  const pass=d*calTrip*clamp((near-paloStop)/(calStop-paloStop))
+  const elapsed=time-(d===1?6:81)
+  u=elapsed-interval*round((elapsed-pass)/interval)
+  if(d*u>calTrip/2){u-=d*calTrip;z=calStop}
+ }
+ const v=max(abs(u)-hold/2,0),k=min(start,v)
+ const s=accel*k*(v-.5*k)
+ return {z:z+d*Math.sign(u)*s,v:accel*k,door:smooth(0,1.42,hold/2-.831-abs(u))}
+}
+export function coachPose(y,d,rear=false,extended=false){
+ const xo=trackX(y-di,d,extended),xn=trackX(y+di,d,extended)
+ const angle=atan2(2*di,xn-xo)+pi*((d<0)!==rear?1:0)
+ const h0=railRise(y-di,extended),h1=railRise(y+di,extended)
+ const pitch=(h1-h0)/hypot(xn-xo,2*di)*(rear?-d:d)
+ return {x:(xo+xn)*.5,y:.302+(h0+h1)*.5,z:y,angle,pitch}
+}
+// The high quality fade ends at 309 m. Include the end coaches and a
+// margin for third-person cameras before retiring a complete consist.
+const carRange=323
+export const trainRange=carRange+3*length
+function drawTrain(scene,x,z,d,train,extended){
+ if(abs(z-train.z)>(extended?trainRange:389))return
+ for(let j=0;j<7;j++){
+  const y=train.z+(3-j)*length*d
+  if(abs(z-y)>(extended?carRange:279))continue
+  const rear=j===6
+  const key=rear?15:!j?(d>0?14:19):j===1||j===5?16:j===2||j===4?17:18
+  const c=coachPose(y,d,rear,extended)
+  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1)
+  if(extended&&key===18&&hypot(c.x-x,c.z-z)<93)
+   scene.railCabins.push({...c,d})
+ }
 }
 export function railTraffic(scene,x,z,time){
- if(x>74||x< -508)return
- for(let d of [-1,1]){
-  let train=service(time,d)
-  if(abs(z-train.z)>389)continue
-  for(let j=0;j<7;j++){
-   let y=train.z+(3-j)*length*d
-   if(abs(z-y)>279)continue
-   const xo=trackX(y-di,d),xn=trackX(y+di,d)
-   let rear=j===6
-   let angle=atan2(2*di,xn-xo)+pi*((d<0)!==rear?1:0)
-   let key=rear?15:!j?(d>0?14:19):j===1||j===5?16:j===2||j===4?17:18
-   const h0=railRise(y-di),h1=railRise(y+di)
-   const pitch=(h1-h0)/hypot(xn-xo,2*di)*(rear?-d:d)
-   scene.push(key,(xo+xn)*.5,.302+(h0+h1)*.5,y,angle,0xffffff,1,4,pitch,train.door,train.v*(rear?-1:1),rear?-1:1)
+ const extended=!!scene.world?.data?.oldPaloAlto
+ if(extended){
+  if(!scene.railCabins)scene.railCabins=[]
+  scene.railCabins.length=0
+  // A map relocation ends the previous station view. Never show an
+  // already-dismissed departure at a crossing on the new clock.
+  if(scene.railTail?.length&&abs(z-scene.railTailZ)>84)scene.railTail=null
+  scene.railTailZ=z
+ }
+ if(extended?x>136||x< -549:x>74||x< -508)return
+ for(const d of [-1,1]){
+  const rider=extended&&scene.railView?.d===d
+  const train=rider?scene.railView.run:service(time+(scene.railOffset||0),d,extended?z:null)
+  drawTrain(scene,x,z,d,train,extended)
+ }
+ if(extended&&scene.railTail?.length){
+  const tails=scene.railTail
+  for(const t of tails){
+   if(t.until<=time)continue
+   const train=service(time+t.previous,t.d,t.z)
+   drawTrain(scene,x,z,t.d,train,true)
   }
+  if(tails[0].until<=time)scene.railTail=null
  }
 }
