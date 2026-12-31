@@ -4,9 +4,10 @@
 import {bryant911} from './bryant911.js'
 import {woodmark} from './woodmark.js'
 import {robleVista} from './robleVista.js'
+import {hawthorne275} from './hawthorne275.js'
 import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

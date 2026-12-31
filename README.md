@@ -221,6 +221,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | --- | --- | --- |
 | A shop | `node test/emersonMey.mjs` | Try entrances, furniture clearance and camera paths for the two Emerson restaurants |
 | 101 Alma | `node test/almaTower.mjs` | Check the palm-lined court, covered aisle, building levels, tower entrance and both sides of the pool stairs |
+| Hawthorne and Bryant | `node test/hawthorne275.mjs` | Walk both entrances, circle the pool and check that paths reach the sidewalk |
 | Bryant at Channing | `node test/localSites.mjs` | Test the Woodmark entry stairs, garage curb and the paths around the 911 Bryant sign |
 | Street crossings | `node test/guideCars.mjs` | Check rider clearance at the mall, the rail crossing by the creek and driver priority |
 | Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |
@@ -296,6 +297,7 @@ Build products, saved previews, downloaded reference photos and raw survey files
 * [The trailer guide](work/test/film/README.md) covers the [14 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
 * [Street trees](work/references/avenueTrees.md) describes the 114 plane trees on University, the two magnolias near Alma, the smaller group in Lytton Plaza and 81 individual crowns along Emerson and Lincoln.
 * [Cowper between Lincoln and Kingsley](work/references/cowper1140.md) shows how the paths under the sanctuary roof connect to the courtyard, the benches and Westminster House.
+* [101 Alma](work/references/alma101.md), [Roble Vista](work/references/robleVista.md) and [275 Hawthorne](work/references/hawthorne275.md) trace the apartment courts between the creek and downtown.
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.
 * [Emerson at Hawthorne](work/references/hawthorneFronts.md) and [Bryant near the creek](work/references/bryantNorth.md) cover the individual houses, roof survey and garden walks.
 * [The U.S. Bank at 400 University](work/references/university400.md) has a clipped ivy facade and a walk-up ATM on the Waverley corner. The bank doors stay closed.

@@ -328,6 +328,7 @@ export function furniturePlan(world,insert){
  for(let [x,z,t,angle,k]of [
   // On the High Street corner between the two aprons.
   [-91.702,-410.213,'hydrant',-1.57,8],
+  [92.683,-429.218,'hydrant',.019,0],
   // The pole at 820 Ramona is left of both the tree and the lobby.
   [80.297,472.953,'street_lamp',-1.198,6],
   // At 999 Alma the fixture by the curb is a low red hydrant.

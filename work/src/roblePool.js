@@ -1,7 +1,8 @@
 // The raised patio at 220 steps down twice. Count the treads from the
 // water, then the open metal stair between the maples at the rear door.
 import {Frame} from './mesh.js'
-import {M,pi,cos,sin,tint,rng} from './palette.js'
+import {M,pi,rng} from './palette.js'
+import {lounge,swimLane} from './swimLane.js'
 import {treeFern} from './sitePlants.js'
 import {flight} from './siteSteps.js'
 import {bush,tuft,pots} from './garden.js'
@@ -11,8 +12,8 @@ import {pavementWord} from './macArthurPaving.js'
 
 export const first=2.16
 const low=.182,upper=.829,topZ=-522.492,bottomZ=-521.084
-const wall=0xc4b796,stone=0xbaad97,buff=0xdacfb9,tile=0x355861
-const frame=0x405050,chrome=0xc4c8bc,brick=0xa05e47
+const wall=0xc4b796,stone=0xbaad97,buff=0xdacfb9
+const frame=0x405050,brick=0xa05e47
 const poolX=74.776,poolZ=-515.374,length=11.521,width=5.493
 const pool=b=>new Frame(b,poolX,poolZ)
 const south=-510.169
@@ -21,64 +22,15 @@ const beds=[[64.435,67.864],[73.112,77.849],[78.203,81.365]]
 const gap=poolLanding.w*.5
 const rails=[[1,1],[-1,-1]]
 
-function edge(f,w,l){
- f.box(0,.148,0,w,.153,.299,buff,M.TRAVERTINE,31)
- f.front(0,.166,.152,w-.318,.079,tile,M.MATTE)
- if(!l)return
- const n=Math.round(w/.583)
- for(let i=1;i<n;i++)f.flat(w*(i/n-.5),.226,0,.009,.293,0x8d816c,M.STONE)
-}
-
-function rail(f){
- f.pole(0,0,low,.889,.024,chrome,M.CHROME)
- f.pole(0,0,low,.039,.074,chrome,M.CHROME,.064,9)
- for(let i=0;i<9;i++){
-  const p=j=>[0,low+.889+.352*sin(j*pi/9),.352-.352*cos(j*pi/9)]
-  f.pipe(p(i),p(i+1),.023,chrome,M.CHROME)
- }
- f.pole(0,.704,.144,.932,.024,chrome,M.CHROME)
-}
-
 function poolEdge(b,l){
  const q=pool(b)
- // Rectangular swimming water. U measures metres east from the tile
- // stripe at 64. V is metres across the width, centred on the pool.
- const u=64+1.743
- q.flat(0,.142,0,length,width,0x32bcae,M.MILLPOND,[u-length/2,width/2,u+length/2,-width/2])
- for(let s of [-1,1]){
-  edge(q.sub(length*s/2,0,pi/2*s),width+.307,l)
-  edge(q.sub(0,width*s/2,s<0?0:pi),length-.31,l)
- }
+ swimLane(q,l,length,width,rails,1.743)
  if(!l)return
- for(const [a,d]of rails){
-  const f=q.sub((length/2-.97)*a,(width/2+.43)*d,d>0?pi:0)
-  for(const x of [-.334,.334])rail(f.sub(x,0))
-  f.box(0,.189,.684,.689,.026,.131,chrome,M.CHROME,31)
- }
  for(let x of [-4.141,.594,4.172]){
   const k=q.sub(x,width/2+.297)
   k.flat(0,low+.006,0,.505,.24,0xebe5d6,M.TILE)
   pavementWord(k,x<0?'3 FT':'8 FT',.369,.144,low+.008,0x27383e)
  }
-}
-
-function lounge(f,l){
- const c=0x9c997c,k=0x313636
- f.box(0,.284,.258,.716,.063,1.487,c,M.FABRIC)
- f.beam([0,.302,-.471],[0,.78,-1.015],.066,.717,c,M.FABRIC)
- for(const x of [-.358,.358]){
-  f.pipe([x,.283,-.472],[x,.798,-1.041],.026,k,M.METAL)
-  f.pipe([x,.259,-.869],[x,.259,.998],.034,k,M.METAL)
-  if(!l){
-   for(const z of [-.71,.71])f.box(x,.141,z,.046,.252,.063,k,M.METAL,13)
-   continue
-  }
-  for(const z of [-.64,.697]){
-   f.pipe([x,.011,z-.122],[x,.263,z+.069],.026,k,M.METAL)
-   f.pipe([x,.011,z-.122],[x,.011,z+.262],.026,k,M.METAL)
-  }
- }
- if(l===2)for(let i=0;i<19;i++)f.flat(0,.317,-.399+i*.073,.681,.006,tint(c,.731),M.FABRIC)
 }
 
 const seats=[[65.321,-514.123,-1.337],[65.79,-515.426,-1.23],

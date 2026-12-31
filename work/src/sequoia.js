@@ -4,7 +4,7 @@
 import {M,TAU,pi,sin,cos,max,min,round,clamp,rng,tint,mix} from './palette.js'
 import {Batch,normal,unit,dist,sub,add,mul,up} from './mesh.js'
 import {limb,circle} from './botany.js'
-function shoot(b,p,q,w,roll,c,ao,k,detailed){
+export function needleSpray(b,p,q,w,roll,c,ao,k,detailed){
  const axis=unit(...sub(q,p)),right=normal(axis,up),n=normal(right,axis)
  let v=add(mul(right,cos(roll)),mul(n,sin(roll))),N=normal(v,axis)
  if(N[1]<0)N=mul(N,-1)
@@ -188,8 +188,8 @@ export function sequoia(seed,lod,elder=false,village=false){
   if(lod===0){
    // Compact at range. Keep greenery on the outer portion of the limbs.
    let t0=branch(.136),end=branch(1.097),w=1.19+.398*len
-   shoot(b,t0,end,w,.16,0xf4ffe9,accent,21,false)
-   shoot(b,t0,end,w*.807,1.39,0xf4ffe9,accent*.956,22,false)
+   needleSpray(b,t0,end,w,.16,0xf4ffe9,accent,21,false)
+   needleSpray(b,t0,end,w*.807,1.39,0xf4ffe9,accent*.956,22,false)
    continue
   }
   for(let i=0;i<=n;i++){
@@ -217,7 +217,7 @@ export function sequoia(seed,lod,elder=false,village=false){
     const p=add(mul(x,1-t),mul(v,t))
     const to=add(v,circle(angle+turn*1.67,(j<2?.366:.532)*stretch,(R.b(-.32,.373)+turn*.31)*stretch))
     const w=(j===0?1.041:j===1?.893:.609)*stretch*(lod===1?1.274:1)
-    shoot(b,p,to,w,lean+j*1.456,col,ao,j%2?21:22,lod===2)
+    needleSpray(b,p,to,w,lean+j*1.456,col,ao,j%2?21:22,lod===2)
    }
   }
  }

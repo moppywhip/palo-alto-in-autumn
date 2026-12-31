@@ -3,7 +3,7 @@
 import {Frame} from './mesh.js'
 import {M,clamp,tint} from './palette.js'
 
-export function flight(x,z,a,width,landing,steps,tread,base,top){
+export function flight(x,z,a,width,landing,steps,tread,base,top,sideDoor=0){
  const q=new Frame(null,x,z,a),rise=(top-base)/steps,run=steps*tread
  const half=width/2
  function grade(u,v){
@@ -12,7 +12,10 @@ export function flight(x,z,a,width,landing,steps,tread,base,top){
   return top-rise*clamp(Math.floor((along-landing)/tread),0,steps)
  }
  function walls(g){
-  for(const s of [-1,1])g.rect(q,s*(half-.045),(landing+run)*.5,.05,landing+run,.028)
+  for(const s of [-1,1]){
+   const offset=s===sideDoor?landing:0
+   g.rect(q,s*(half-.045),(landing+run+offset)*.5,.05,landing+run-offset,.028)
+  }
  }
  function draw(b,l,stone,metal,open=true){
   const f=new Frame(b,x,z,a)
@@ -28,7 +31,7 @@ export function flight(x,z,a,width,landing,steps,tread,base,top){
    const u=s*(half-.068)
    const y=top+.922
    if(open)f.beam([u,top-.139,landing],[u,base-.126,landing+run],.179,.106,metal,M.METAL)
-   if(landing>.279)f.box(u,y,landing*.5,.054,.059,landing,metal,M.METAL)
+   if(landing>.279&&s!==sideDoor)f.box(u,y,landing*.5,.054,.059,landing,metal,M.METAL)
    f.beam([u,y,landing],[u,y-top+base,landing+run],.059,.061,metal,M.METAL)
    for(let j=0;j<=steps;j++){
     const h=top-rise*j,t=landing+j*tread
@@ -39,7 +42,7 @@ export function flight(x,z,a,width,landing,steps,tread,base,top){
      f.box(u,h+.461-d*rise,t+tread*d,.018,.949,.043,metal,M.IRON,13)
     }
    }
-   if(landing>.319&&open){
+   if(landing>.319&&open&&s!==sideDoor){
     const n=Math.ceil(landing/(l?.137:.35))
     for(let j=0;j<n;j++)f.box(u,top+.457,landing*j/n,.032,.936,.033,metal,M.METAL,13)
    }

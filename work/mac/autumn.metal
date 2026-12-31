@@ -1094,6 +1094,30 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   float w=.409f*(line.x+line.y)+.182f*line.x*line.y;
   float fiber=(noise(u*19.f)-.5f)*(1.f-smoothstep(.01f,.062f,max(fw.x,fw.y)));
   base*=mix(float3(.969f,.928f,.814f),float3(.657f,.043f,.037f),w)*(1.f+.124f*fiber);
+ }else if((m==191||m==192)&&abs(n.y)<.2f){
+  // Saw-cut siding and the narrower painted balcony boards on Hawthorne.
+  // Evaluate the antiderivative of each periodic groove at both pixel
+  // edges. This retains its average shadow through distant tracking shots.
+  bool screen=m==192;
+  float pitch=screen?.129f:.201f;
+  float gap=screen?.091f:.044f;
+  float3 across=float3(n.z,0,-n.x);
+  float at=dot(p,across);
+  float u=at/pitch;
+  float d=max(fwidth(u),.00035f);
+  float2 x=u+float2(-.5f,.5f)*d;
+  float2 area=floor(x)*gap+min(fract(x),gap);
+  float groove=saturate((area.y-area.x)/d);
+  float fade=1.f-smoothstep(.28f,1.21f,d);
+  float fine=1.f-smoothstep(.017f,.104f,d);
+  float shift=fract(u-.5f*gap+.5f)-.5f;
+  float bevel=(1.f-smoothstep(.009f,.038f,abs(abs(shift)-gap*.5f)))*fine;
+  float grain=noise(float2(at*99.f,p.y*3.7f));
+  float drift=(hash(float2(floor(u),17))-.5f)*fade;
+  float wash=noise(float2(at*4.56f,p.y*.386f));
+  base*=(1.f+(grain-.5f)*.104f*fine+drift*.077f+(wash-.5f)*.112f)
+         *(1.f-(screen?.877f:.593f)*groove);
+  n=normalize(n-across*sign(shift)*bevel*.41f);
  }else if(m==177){
   // Narrow standing ribs on the black storefront cladding. Average
   // each of the two frequencies independently over the pixel footprint
