@@ -13,7 +13,7 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
-const sites=[44717,67556,67554,44749].map(id=>localSites[id])
+const sites=[44717,67556,67554,44749,44743].map(id=>localSites[id])
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
 const cars=parked(sites,83)
 const stop=(x,z,nav=g)=>{
@@ -72,7 +72,29 @@ both([[-46.381,100.152],[-26.329,100.237],[-10.531,100.489],[-8.259,99.173],[-8.
 both([[-40.24,100.353],[-40.201,91.864],[-39.198,89.726],[-39.022,85.136]])
 both([[-22.995,100.154],[-23.066,96.867],[-23.834,92.479],[-26.137,90.386]])
 for(let [u,v]of [[-7.052,97.204],[-7.004,89.146],[-35.831,87.689],[-26.572,92.271],[-24.13,89.817],[-32.351,98.297],[-23.13,80.917]])stop(u,v)
+// The two lower doors and the gated recess are separate from the
+// corner entry. Keep the signpost and the planting clear of the walk.
+both([[-7.897,74.707],[-7.757,62.413],[-7.59,55.702],[-7.616,52.777]])
+both([[-7.762,64.524],[-9.799,64.493]])
+both([[-43.67,53.601],[-43.64,56.774]])
+both([[-24.977,53.328],[-24.984,55.217]])
+both([[-32.678,53.825],[-32.584,56.7],[-32.695,60.154]])
+for(let [u,v]of [[-8.48,55.814],[-9.74,57.414],[-10.308,64.498],[-24.962,55.985],[-43.633,57.505],[-32.689,60.676],[-30.62,57.701]])stop(u,v)
 function inspect(id,b,l){
+ if(id===44743){
+  for(let z=63.844;z<65.109;z+=.288)for(let u of [-8.992,-9.377,-9.863])foot(b,u,z)
+  for(let z=55.558;z<60.512;z+=.419)foot(b,-32.727,z)
+  for(let z=55.469;z<56.944;z+=.277)foot(b,-43.644,z)
+  foot(b,-24.988,55.552)
+  const q=f.sub(-10.284,66.498,-Math.PI/2)
+  assert(Math.abs(surface(b,q,2.07,1.596)-.156)<.006,'2458 Ash entrance')
+  assert(Math.abs(surface(b,q,4.619,4.538,.714)-.65)<.014,'Shuttered window')
+  for(let [u,v]of [[-24.963,55.653],[-43.631,57.206]]){
+   const d=surface(b,f.sub(u,v,Math.PI),.061,1.714)
+   assert(Math.abs(d+.317)<.008,'Jacaranda door pane at '+[u,l,d])
+  }
+  return
+ }
  if(id===44749){
   for(let z=85.491;z<99.209;z+=.615)foot(b,-40.098,z)
   for(let [u,v]of [[-26.137,90.386],[-25.537,90.991],[-23.834,92.479],[-22.986,98.145]])foot(b,u,v)
