@@ -271,9 +271,6 @@ def foyer():
     for s in (-1,1):
         p.sign((s*3.612,return_wall+.316),X,.939,9.696,'gallery 2',
                'LEVEL  2',('Lane Reading Room',),bronze,satin)
-        p.block(s*5.863,first,.1,.35,entry,4.894,bisque,plaster)
-        wall(p,(s*3.473,first-.124),(s*aisle,first-.124),entry,4.901)
-        office(p,(s*5.893,first+.124),X,entry,'Stacks')
         # Raised mullioned reveals at the foot of the grand flight.
         p.block(s*7.927,return_wall,.571,.61,entry,3.885,lime,plaster)
     pendant(p,0.,-6.906,10.242,11.077,.785)

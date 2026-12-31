@@ -16,18 +16,18 @@ world.benches=openSeats(world)
 const available=new Set([...world.benches.values()].flat())
 const approaches=[],visitors=[]
 assert.equal(available.size,nav.seatRows.length)
-assert.equal(available.size,84)
-assert.equal(crowd.static.length,21)
-assert.equal(crowd.static.filter(a=>a.act===seated).length,14)
+assert.equal(available.size,108)
+assert.equal(crowd.static.length,42)
+assert.equal(crowd.static.filter(a=>a.act===seated).length,24)
 for(const seat of nav.seatRows){
  const [u,v,d]=seatApproach(seat)
  const p={x:seat.x+u*d,z:seat.z+v*d,campusGround:seat.base}
  assert.equal(nearBench(world,p),seat)
  assert.equal(nearBench(world,{...p,campusGround:seat.base+4.257}),null)
- assert.equal(seat.site,'Green Library')
+ assert(['Green Library','Hohbach Hall','Coupa Café'].includes(seat.site))
  assert(Math.abs(Math.hypot(u,v)-1)<1e-8)
  assert.equal(libraryArea(p.x,p.z,seat.base+1.635),
-  seat.base>10?'Lane Reading Room':'Green Library')
+  seat.base>10?'Lane Reading Room':seat.site)
  approaches.push([p.x,p.campusGround,p.z])
 }
 for(const guest of crowd.static){

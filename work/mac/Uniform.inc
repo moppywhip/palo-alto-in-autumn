@@ -49,3 +49,19 @@ inline float pathCrownLift(float y,float sy){
  float fork=2.58f+.82f*(sy-.3f);
  return (fork-2.485f*sy)*(14.f-y)*(1.f/11.515f)*f*f*(3.f-2.f*f);
 }
+
+// A door stores its sensor position as |uv| minus a 4096-spaced tag.
+// The third-person camera and visible panels must follow the same rail.
+// Values below 10240 describe hinges or ceiling fans instead.
+struct SlidingRail {float tag,x,z;};
+inline SlidingRail slidingRail(float v){
+ if(v>22528.f)return {22528.f,.40204550f,.91561969f}; // Green Library, east
+ if(v>18432.f)return {18432.f,0,1};                   // Emerson Street
+ if(v>14336.f)return {14336.f,1,0};                   // Homer Avenue
+ return {10240.f,-.55303282f,.83315947f};             // Hummingbird Way
+}
+inline float slidingReach(float distance){
+ float t=(distance-1.328f)/2.056f;
+ t=t<0.f?0.f:t>1.f?1.f:t;
+ return (1.f-t*t*(3.f-2.f*t))*1.067f;
+}

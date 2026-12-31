@@ -1,4 +1,4 @@
-"""Green Library. Open the west loggia and fit the public rooms to the survey.
+"""Green Library. Fit the public rooms and entrances to the survey.
 
 Only the approach and the occupied route through the building change.
 Retain the surveyed roof, upper elevation, ribs, windows, planted walks
@@ -7,9 +7,10 @@ and the adjacent Education building. See references/greenLibrary.md.
 import numpy as np
 
 from green_library_site import coupa, east, local, west
+import green_library_east as portal
 
 paths = 'ground/ground-bundle-png.glb'
-halls = (west,east,coupa,paths)
+halls = (west,east,coupa,paths,portal.soil)
 ironbarks = {'ground_76932870','ground_8b156686','ground_ed20e297'}
 
 
@@ -78,7 +79,8 @@ def retain(name,material,v,ix):
         x,y,z=local(v['p']).T
         inside=(x> -29.154)&(x< -16.)&(y<22.7)&(z> -69.3)&(z< -1.26)
         return v,ix[~inside[ix].any(axis=1)]
-    if name!=west:
+    v,ix=portal.retain(name,material,v,ix,trim_wall)
+    if name!=west or not len(ix):
         return v,ix
     xyz=local(v['p'])
     tri=xyz[ix]
@@ -126,7 +128,8 @@ def retain(name,material,v,ix):
 
 def planting(plant,keys,models,bounds):
     from green_library_garden import planting as arrange
-    return arrange(plant,keys,models,bounds)
+    from green_library_escondido import patio_grove
+    return patio_grove(arrange(plant,keys,models,bounds),keys,bounds)
 
 
 def install(scene,name):
@@ -135,6 +138,7 @@ def install(scene,name):
         import green_library_court as court
         import green_library_garden as garden
         import green_library_inside as inside
+        import green_library_link as link
         import green_library_munger as munger
         import green_library_lane as lane
         scene.overlay(None,court.apron(),'ground','Green Library approach')
@@ -146,8 +150,23 @@ def install(scene,name):
 
         scene.overlay(None,inside.floors(),'ground','Green Library Grand Stair')
         scene.overlay(None,inside.foyer(),'buildings','Green Library entrance hall')
+        scene.overlay(None,link.floors(),'ground','Bing first floor')
+        scene.overlay(None,link.passage(),'buildings','Green Library passage')
         scene.overlay(None,inside.stair_hall(),'buildings','Peterson Gallery')
         scene.overlay(None,munger.hall(),'buildings','Munger Rotunda')
         scene.overlay(None,lane.floors(),'ground','Lane carpet')
         scene.overlay(None,lane.room(),'buildings','Lane Reading Room')
         scene.overlay(None,lane.furnishings(),'buildings','Lane study tables')
+    elif name==east:
+        import green_library_escondido as terrace
+        import green_library_hohbach as hall
+        scene.overlay(None,terrace.walks(),'ground','Escondido Mall landing')
+        scene.overlay(None,terrace.fixtures(),'buildings','Green East approach')
+        scene.overlay(None,portal.surround(),'buildings','Green East portal')
+        scene.overlay(None,portal.doors(),'buildings','Green East automatic doors')
+        scene.overlay(None,hall.floors(),'ground','Hohbach Hall carpets')
+        scene.overlay(None,hall.hall(),'buildings','Hohbach Hall')
+    elif name==coupa:
+        import green_library_coupa as kiosk
+        scene.overlay(None,kiosk.walks(),'ground','Coupa patio')
+        scene.overlay(None,kiosk.kiosk(),'buildings','Coupa Café')

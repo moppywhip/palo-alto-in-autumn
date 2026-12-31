@@ -60,6 +60,18 @@ int main(int argc,char** argv){
    require(slide>.481f&&slide<.49f,"Lens through a retracted sliding door");
    float gap=crossing(float3{0,1.33f,.832f},float3{0,0,-1.198f},x,0,1.029f,tag*side,tag+.001f);
    require(gap>1.197f,"Clear sliding doorway obstructed");
+   // Green Library faces a diagonal on the opposite side of the origin.
+   // The unsigned offset in the UV must retain the negative world x.
+   const float3 center={-1814.79525f,7.78f,938.30324f};
+   const float3 track={.40204550f,0,.91561969f};
+   const float3 normal={track.z,0,-track.x};
+   Vertex entry={};entry.u=side*(22528.f+center.x);entry.v=22528.f+center.z;
+   for(float d:{0.f,2.356f,3.74f}){
+    MovingPanel panel;
+    panel.update(entry,center+normal*d);
+    const float reach=d<1.f?1.067f:d<3.f?.5335f:0.f;
+    require(length(panel.moved(center)-(center+track*side*reach))<.002f,"East entrance rail or sensor shifted");
+   }
   }
   require(crossing(float3{0,1.278f,3.77f},float3{0,0,-4.5f},-.585f,0,1.17f,8192,8192)>4.49f,"Ceiling fan grabbed the camera");
   // Compare the layered bounds with a full sweep. Hit the first and

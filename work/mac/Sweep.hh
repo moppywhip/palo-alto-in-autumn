@@ -1,4 +1,5 @@
 #pragma once
+#include "Uniform.inc"
 // Cast a ball the size of the lens near plane through the visible geometry.
 // Cover each closed triangle with two offset faces, three finite cylinders
 // and their spherical end caps. Test both windings (glass has a single skin).
@@ -97,11 +98,10 @@ struct MovingPanel{
   u=a.u;v=a.v;
   float sign=u<0?-1.f:1.f;
   if(v>10240.f){
-   float tag=v>18432.f?18432.f:v>14336.f?14336.f:10240.f;
-   float2 rail=tag==18432.f?float2{0,1}:tag==14336.f?float2{1,0}:float2{-.55303282f,.83315947f};
-   float2 d=float2{fabsf(u)-tag,v-tag}-walker.xz;
-   float t=sat((length(d+rail*dot(rail,d)*.317f)-1.328f)/2.056f);
-   offset=sign*(1.f-t*t*(3.f-2.f*t))*1.067f*rail;
+   const auto r=slidingRail(v);
+   float2 rail={r.x,r.z};
+   float2 d=float2{fabsf(u)-r.tag,v-r.tag}-walker.xz;
+   offset=sign*slidingReach(length(d+rail*dot(rail,d)*.317f))*rail;
    return;
   }
   pivot=float2{fabsf(u)-4096.f,v-4096.f};

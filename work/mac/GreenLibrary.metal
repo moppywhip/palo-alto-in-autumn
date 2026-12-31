@@ -4,7 +4,8 @@ constant float2 greenLibraryU=float2(-.91561969f,.40204550f);
 constant float2 greenLibraryV=float2(-.40204550f,-.91561969f);
 
 inline bool nearGreenLibrary(float3 p){
- return p.x> -1862.f&&p.x< -1771.f&&p.z>821.f&&p.z<916.f&&p.y>5.76f&&p.y<28.04f;
+ return p.x> -1862.f&&p.x< -1769.f&&p.z>821.f&&p.z<999.f&&p.y>5.76f&&
+        p.y<28.04f&&(p.z<916.f||p.y<11.72f);
 }
 
 inline float3 greenLibraryVector(float3 d){
@@ -89,6 +90,108 @@ inline float3 greenLibraryReading(float3 pos,float3 N,float3 R,float3 base,float
  return ao*cast+rgb*(.135f+.492f*shaft);
 }
 
+// Two warm galleries under the stair, the reading room entrance and the
+// short ramp through the stacks. Keep the Grand Stair itself on its own
+// light field so that a step and the landing take the same light.
+inline float3 greenLibraryPassage(float3 pos,float3 N,float3 base,float3 rgb,float ao){
+ float x=pos.x,y=pos.y,z=pos.z,a=abs(x);
+ if(y>11.48f||z< -73.872f)return rgb;
+ float d=0.f;
+ if(z> -36.386f){
+  if(a>8.334f)return rgb;
+  float dz=4.811f*(fract((z+19.042f)/4.811f+.5f)-.5f);
+  d=sqr(a-5.974f)+sqr(dz);
+  d=min(d,sqr(a-3.948f)+sqr(z+33.082f));
+ }else if(z> -48.51f){
+  if(a>7.417f)return rgb;
+  d=sqr(a-3.784f)+sqr(min(abs(z+39.028f),abs(z+45.476f)));
+  d=min(d,x*x+sqr(z+41.832f));
+ }else{
+  if(a>3.089f&&(x<0.f||x>7.086f||z> -68.66f))return rgb;
+  if(y>9.856f)return rgb;
+  float dz=3.71f*(fract((z+51.527f)/3.71f+.5f)-.5f);
+  d=min(x*x+dz*dz,sqr(x-5.003f)+sqr(z+71.238f));
+ }
+ float pool=exp(-.239f*d);
+ float3 shade=float3(.218f,.211f,.199f);
+ float3 warm=float3(1.143f,.936f,.738f);
+ shade+=warm*(.206f+.372f*pool)*(.91f+.367f*N.y);
+ float entry=exp(-.07f*sqr(x-6.988f)-.195f*sqr(z+71.181f));
+ shade+=float3(.168f,.19f,.217f)*entry;
+ return base*shade*ao+.158f*rgb;
+}
+
+inline float3 greenLibraryEast(float3 pos,float3 N,float3 base,float3 rgb,
+                               int m,float ao,float dusk){
+ float x=pos.x,y=pos.y,z=pos.z;
+ if(y>10.46f||y<6.927f)return rgb;
+ float3 warm=float3(1.13f,.926f,.735f);
+ float3 day=float3(.88f,.95f,1.18f)*(1.f-.913f*dusk);
+ // The underside of the kiosk awning. Three warm strips wash the steel
+ // counter and the small bay signs. Keep the roof in direct sunlight.
+ if(x>63.177f&&x<69.f&&z> -115.82f&&z< -104.557f){
+  float dist=abs(z+110.412f);
+  dist=min(dist,min(abs(z+106.927f),abs(z+113.427f)));
+  float strip=exp(-.59f*sqr(x-66.461f)-.336f*dist*dist);
+  float falloff=smoothstep(63.238f,63.433f,x)*(1.f-smoothstep(67.113f,68.99f,x));
+  float recess=1.f-smoothstep(65.562f,66.083f,x);
+  float power=.26f+.393f*dusk+strip*(.206f+.314f*dusk);
+  float3 extra=power*warm*(.747f+.413f*N.y)+day*.088f;
+  return rgb*(1.f-.64f*recess*falloff)+base*ao*extra*falloff;
+ }
+ // Five exterior downlights under the precast return at the automatic pair.
+ if(z> -90.34f&&z< -75.87f&&x>22.782f&&x<25.903f&&y<9.874f){
+  float dz=(fract((z+79.365f)/3.022f+.5f)-.5f)*3.022f;
+  float w=exp(-.776f*sqr(x-23.436f)-.553f*dz*dz);
+  return rgb+warm*base*ao*w*(.134f+.488f*dusk)*(.76f+.328f*N.y);
+ }
+ if(y>9.997f)return rgb;
+ bool link=x>7.026f&&x<12.97f&&z> -78.765f&&z< -68.627f;
+ bool wing=x>2.581f&&x<23.894f&&z> -141.184f&&z< -78.674f;
+ bool lobby=x>=13.2f&&x<22.786f&&z>= -78.694f&&z< -75.929f;
+ if(!(link||wing||lobby))return rgb;
+ float3 light=float3(.261f,.264f,.262f)+float3(.298f,.293f,.268f)*(.756f+.399f*N.y);
+ float spill=0.f;
+ if(link){
+  float d=exp(-.181f*sqr(12.903f-x));
+  float a=smoothstep(-76.471f,-74.7f,z)*(1.f-smoothstep(-70.564f,-69.048f,z));
+  float glass=d*a;
+  if(m==1&&abs(x-12.805f)<.004f&&y>7.14f&&y<9.27f)
+   return base*(.64f+day*1.117f+warm*.27f);
+  float dz=1.3555f*(fract((z+74.64625f)/1.3555f+.5f)-.5f);
+  light+=day*glass*(.19f+.488f*saturate(.373f*N.y+.843f*N.x));
+  if(y<7.047f){
+   float cast=exp(-.762f*sqr(x-11.564f)-9.266f*dz*dz);
+   light+=cast*day*mix(float3(.409f,.624f,.753f),float3(.91f,.21f,.117f),
+                      .5f+.5f*cos((x+.66f*z)*9.3f));
+  }
+  light+=warm*.384f*exp(-.84f*sqr(x-7.33f)-.93f*sqr(y-8.532f));
+  spill=.27f*glass;
+ }else{
+  float nearGlass=exp(-.068f*sqr(x-22.788f))*smoothstep(-92.61f,-88.874f,z);
+  float rearGlass=exp(-.046f*sqr(z+141.18f));
+  light+=day*(nearGlass*(.196f+.418f*saturate(.321f*N.y+.872f*N.x))+
+              rearGlass*(.222f+.478f*saturate(.608f*N.y-.721f*N.z)));
+  spill=.437f*nearGlass+.349f*rearGlass;
+  if(z> -124.418f){
+   // Light pairs are staggered between the split ends of the oak baffles.
+   float dz=3.42f*(fract((z+80.251f)/3.42f+.5f)-.5f);
+   float r=sqr(x-10.69f);
+   float pool=exp(-.243f*r-.331f*dz*dz);
+   float timber=exp(-.102f*r)*smoothstep(8.73f,9.78f,y);
+   float casework=exp(-1.298f*sqr(y-8.327f));
+   float task=exp(-1.462f*sqr(x-7.487f))*.539f*step(-89.7f,z);
+   task+=exp(-.687f*sqr(x-14.995f))*.216f;
+   light+=warm*((.086f+.29f*pool)*(.782f+.357f*N.y)+.199f*timber+task*casework);
+  }else{
+   float dx=min(abs(x-5.418f),abs(x-19.405f));
+   float lamp=exp(-1.284f*dx*dx-.616f*sqr(z+135.4175f)-1.934f*sqr(y-7.811f));
+   light+=warm*lamp*(.151f+.54f*saturate(N.y));
+  }
+ }
+ return ao*base*light+rgb*(.108f+spill);
+}
+
 inline float3 greenLibraryLight(float3 p,float3 n,float3 eye,float3 base,float3 rgb,
                                 int m,float ao,float dusk,float time){
  float3 pos=greenLibraryVector(p-float3(-1825.732038f,0.f,856.42709f));
@@ -101,8 +204,14 @@ inline float3 greenLibraryLight(float3 p,float3 n,float3 eye,float3 base,float3 
   }
   return rgb;
  }
- if(m==22||y<6.39f||z< -66.997f)return rgb;
+ if(m==22||y<6.39f)return rgb;
  float3 N=greenLibraryVector(n);
+ if(z< -16.501f&&y<11.566f&&(z< -31.163f||a>3.741f)){
+  if(z< -73.872f||(z< -68.627f&&x>7.026f))
+   return greenLibraryEast(pos,N,base,rgb,m,ao,dusk);
+  return greenLibraryPassage(pos,N,base,rgb,ao);
+ }
+ if(z< -66.997f)return rgb;
  float3 warm=float3(1.09f,.878f,.687f);
  float3 air=float3(.88f,.949f,1.096f);
  float day=1.f-.847f*dusk;

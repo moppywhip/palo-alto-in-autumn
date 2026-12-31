@@ -17,9 +17,11 @@ import green_library as library
 from gltf import Model, turn, origin
 from green_library_site import (
     arches, entry, upper, fountain, landing, west, east, coupa, rotunda,
-    local, survey)
+    local, world, survey)
 from green_library_front import portal, crothers, knee, north_end
 from green_library_inside import steps
+from green_library_escondido import threshold, low, high, centre
+from green_library_east import slider, track
 
 schema=np.dtype([('p','<3f4'),('uv','<2f4'),('c','4u1'),('n','4i1')])
 ornament=foot.ornament|{'carved travertine'}
@@ -64,6 +66,7 @@ class Scene:
     def __init__(self):
         self.items=[]
         self.panels=set()
+        self.slides=set()
         self.triangles=0
 
     def overlay(self,model,geometry,category,label):
@@ -79,7 +82,13 @@ class Scene:
             if 'uv' in mat:
                 assert np.isfinite(mat['uv']).all(),label
                 a,b=np.float32(mat['uv'][0])
-                if b>2048 and abs(a)>2048:
+                if b>track and abs(a)>2048:
+                    self.slides.add((a,b))
+                    pivot=np.array([abs(a)-track,b-track])
+                    anchor=world((slider,threshold,centre))[[0,2]]
+                    assert np.max(abs(pivot-anchor))<.002
+                    p[:,[0,2]]+=np.sign(a)*1.067*np.array((.40204550,.91561969))
+                elif b>2048 and abs(a)>2048:
                     # At body contact both leaves are at full swing.
                     self.panels.add((a,b))
                     pivot=np.array([abs(a)-4096,b-4096])
@@ -136,6 +145,40 @@ def inside():
                    (-22.624,-65.346)],upper
 
 
+def east_walks():
+    a=(46.623,centre)
+    b=(59.674,centre)
+    yield 'south garden',[(32.69,-11.5),(32.69,-14.948),(33.844,-15.983),
+        (38.497,-15.983),(39.672,-17.42),(40.022,-69.284),
+        (40.03,-78.171),(40.026,-79.332),a],6.405
+    yield 'east ramp',[b,(59.094,-92.229),(40.856,-92.209),(40.792,-79.41),a],high
+    yield 'east portal',[b,a,(25.,centre),(21.072,centre),(19.343,-80.943),
+        (13.622,-80.943),(10.925,-81.624)],high
+    yield 'mall',[b,(63.11,-79.364),(67.52,-80.251),(79.2,-80.309),(83.92,-80.316)],high
+    yield 'coffee',[b,(67.17,-83.107),(74.356,-91.126),(74.,-102.96),
+        (70.103,-102.96),(67.541,-102.611),(67.538,-106.024),
+        (66.723,-106.424),(66.72,-114.2)],high
+    yield 'patio',[(69.286,-99.151),(66.714,-101.113),(64.731,-101.161),
+        (63.624,-100.183),(63.53,-96.486)],high
+
+
+def lower_floor():
+    for s in (-1,1):
+        yield 'passage',[(-1.141,-11.271),(5.822*s,-11.789),(5.946*s,-16.511),
+            (5.81*s,-30.517),(5.129*s,-32.382),(3.669*s,-33.561),
+            (.419*s,-34.146),(0.,-36.297),(0.,-45.778),(0.,-70.861),
+            (1.926,-71.332),(9.886,-71.328),(10.258,-80.661)],entry
+    yield 'Hohbach Hall',[(10.922,-80.46),(9.267,-90.459),(9.267,-126.121),
+            (10.808,-131.27),(10.047,-136.734),(9.731,-138.654)],threshold
+    yield 'promenade',[(10.249,-138.484),(9.804,-134.734),(10.81,-123.8),
+            (12.511,-122.62),(12.814,-92.728),(13.511,-85.092),
+            (16.047,-85.349),(16.118,-81.163),(20.363,-81.12)],threshold
+    yield 'lounge',[(21.058,-79.838),(22.101,-83.433),(22.101,-87.194),
+        (22.101,-89.263),(18.646,-89.291)],threshold
+    yield 'stained glass',[(11.908,-69.501),(11.909,-75.877),
+        (10.983,-79.816)],threshold
+
+
 def seats(w):
     test=Path(__file__).with_name('green_library_seats.mjs')
     points=json.loads(subprocess.check_output(['node',test,'--points']))
@@ -152,12 +195,19 @@ def seats(w):
 def check():
     s,w=scene()
     seats(w)
-    assert len(s.panels)>=12
-    for name,path,y in [*west_walks(),*inside()]:
+    assert len(s.panels)==16
+    assert len(s.slides)==2
+    for name,path,y in [*west_walks(),*inside(),*east_walks(),*lower_floor()]:
         for side in (1,-1):
             levels=w.trace(path[::side],y,.291)
             if name=='stair':
                 assert set(np.rint((levels-entry)/.15))==set(range(34))
+            if name=='east ramp':
+                assert abs(min(levels)-low)<.004 and abs(max(levels)-high)<.004
+                assert max(abs(np.diff(levels)))<.013
+            if name=='east portal':
+                assert abs(min(levels)-threshold)<.004
+                assert abs(max(levels)-high)<.004
             y=levels[-1]
     return s,w
 
@@ -165,4 +215,5 @@ def check():
 if __name__=='__main__':
     s,w=check()
     print(f'Green Library has {s.triangles:,} new triangles, '
-          f'{len(s.panels)} hinged leaves and {w.count:,} tested foot contacts')
+          f'{len(s.panels)} hinged and {len(s.slides)} sliding leaves, '
+          f'{w.count:,} tested foot contacts')

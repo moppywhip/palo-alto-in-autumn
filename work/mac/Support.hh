@@ -1,6 +1,5 @@
 #pragma once
 #include "City.hh"
-#include "Uniform.inc"
 #include "Probes.hh"
 #include <compression.h>
 #import <MetalFX/MetalFX.h>

@@ -15,9 +15,12 @@ function point(x,z){
 // The ground floor and the exhibition rooms occupy the same part of
 // the map. Use eye height to distinguish the two levels.
 export function libraryArea(x,z,y){
- if(x< -1945||x> -1760||z<795||z>1005)return
+ if(x< -1945||x> -1760||z<795||z>1014)return
  const u=c*(x-x0)+s*(z-z0),v=c*(z-z0)-s*(x-x0)
- if(u>58&&u<68&&v> -117&&v< -103)return 'Coupa Café'
+ if(u>56.1&&u<74.6&&v> -118.9&&v< -93.63)return 'Coupa Café'
+ if(y<10.76&&(u>2.39&&u<23.92&&v> -141.61&&v< -78.69||
+    u>7.04&&u<13&&v>= -78.69&&v< -68.72||
+    u>13&&u<22.78&&v>= -78.69&&v< -75.95))return 'Hohbach Hall'
  if(y>10.8){
   if(u> -28.9&&u< -16.55&&v> -66.8&&v< -12.86)return 'Lane Reading Room'
   if(u> -16.55&&u<13.8&&v> -53.24&&v< -36.46)return 'Munger Rotunda'
@@ -33,24 +36,28 @@ export function libraryVisitors(crowd){
  crowd.r=rng(19341919)
  function chair(x,z,angle,side,base,height,style,kind){
   const center=frame+angle,u=cos(center),v=sin(center)
-  const screen=kind==='screen',desk=screen||kind==='oak'||kind==='swivel'
+  const screen=kind==='screen',patio=kind==='patio',low=kind==='tub'
+  const east=low||kind==='study'||kind==='table'
+  const desk=screen||patio||kind==='oak'||kind==='swivel'||east&&!low
+  const site=patio?'Coupa Café':east?'Hohbach Hall':'Green Library'
   const foot=screen?.281:0
   if(!style){
-   rows.push({...point(x,z),site:'Green Library',center,u,v,base,side,layer:0,
-    raise:height-.465,foot,survey:true,aisle:desk,corner:desk,tilt:screen?-.193:desk?-.423:.058})
+   rows.push({...point(x,z),site,center,u,v,base,side,layer:0,
+    raise:height-.465,foot,survey:true,aisle:desk||low,corner:desk||low,tilt:screen?-.193:desk?-.423:.058})
    return
   }
   const reader=crowd.design(seated,style)
   const support={raise:height/reader.s-.465,foot:foot/reader.s,bench:true,lap:'both'}
   if(desk){
    // The wrists rest at the keyboard or at the edge of a splayed book.
-   const top=(screen?1.063:.839)/reader.s
+   const table=screen?1.063:patio?.789:kind==='study'?.808:kind==='table'?.768:.839
+   const top=table/reader.s
    support.lap=screen?0:-1
    support.side=side
    support.leadHand=1
    support.rests=[screen?[.422/reader.s,top,-.115/reader.s]:null,
                   [.402/reader.s,top,.131/reader.s]]
-   if(!screen)support.table={plate:{y:base+.839}}
+   if(!screen)support.table={plate:{y:base+table}}
   }
   crowd.static.push({...reader,...point(x,z),y:base,a:center,support})
  }
@@ -88,5 +95,30 @@ export function libraryVisitors(crowd){
  guest(4.553,-51.67,upper,-1.754,looking,30,0x9e663c)
  guest(-27.438,-30.26,upper,3.014,looking,25,0x415c76)
  guest(-17.961,-38.986,upper,.08,browsing,21,0x74474c)
+ // Each East row stores a table centre, its angle and the two opposite
+ // chairs. The study tables have two such pairs along the long side.
+ function pair(kind,x,z,a,left,right,offset,base,height,way=1){
+  for(const s of [-1,1]){
+   const facing=a-s*pi/2
+   chair(x-sin(a)*s*offset,z+cos(a)*s*offset,facing,s*way,base,height,s<0?left:right,kind)
+  }
+ }
+ for(const [x,z,a,left,right] of seats.patio)pair('patio',x,z,a,left,right,.794,7.578,.466)
+ const offset={tub:1.065,table:.894,study:.997}
+ for(const [index,[kind,x,z,a,left,right]] of seats.hohbach.entries()){
+  pair(kind,x,z,a,left,right,offset[kind],7.025,.465,kind==='study'&&index%2?-1:1)
+ }
+ // The occupied side of each service desk stays clear of the turnstiles.
+ guest(-4.824,-40.012,entry,1.441,talk,24,0x3e5158)
+ guest(3.008,-44.876,entry,.23,browsing,29,0x8a4935)
+ guest(16.075,-77.471,7.025,-1.492,talk,30,0x475b71)
+ guest(8.462,-84.217,7.025,3.03,browsing,23,0x566b5c)
+ guest(11.951,-99.012,7.025,3.176,browsing,30,0x8a4935)
+ guest(12.219,-116.722,7.025,3.244,looking,32,0x60534c)
+ guest(16.212,-92.691,7.025,3.253,talk,25,0x384952)
+ guest(13.909,-95.251,7.025,.127,looking,31,0x735345)
+ guest(64.762,-106.436,7.82,.154,talk,28,0x57483c)
+ guest(66.904,-107.326,7.578,2.783,looking,23,0x435e56)
+ guest(67.288,-113.305,7.578,3.076,talk,31,0x7b4341)
  crowd.r=original
 }
