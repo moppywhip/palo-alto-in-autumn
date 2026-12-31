@@ -1,15 +1,15 @@
 // The shallow roofs at Ramona and the two streetside gables nearer
 // Bryant have very different openings even where the setbacks agree.
 import {M,pi,round} from './palette.js'
-import {dividedLight as light,wood,squarePost,doorLight,oriel} from './porchFrame.js'
+import {dividedLight as light,wood,squarePost,doorLight} from './porchFrame.js'
 import {wall} from './roof.js'
 import {skirt,pediment} from './carpentry.js'
 import {downspout,sconce} from './woodwork.js'
 import {bush,pots,tuft,gardenTree} from './garden.js'
 import {cedarFence} from './lincolnDetails.js'
-import {agave} from './straps.js'
+import {addison181} from './emersonWalk181.js'
 const chalk=0xe9e7dc,putty=0xa59479,cream=0xebe4cb,iron=0x353932
-const sand=0xcabb96,pine=0x334843,umber=0x673f2d
+const sand=0xcabb96,pine=0x334843
 
 export const addisonEast={
  50517:{color:0xbfb49d,side:M.CLAP,trim:chalk,shingles:0xaca9a1,base:.591,ceiling:2.802,
@@ -40,37 +40,8 @@ function recessRidge(row){
  return [cx,cz,p,planes,h,edge]
 }
 
-// At Emerson the steps at the end of the drive are tight against the
-// enclosed projecting room. Two high lights face into the entry.
-export const westEnd={
- 51631:{color:0xe4d6bb,side:M.CLAP,trim:0x864733,shingles:0x6a6763,base:.873,ceiling:3.511,lap:.189,
-  inset:[-1.477,1.955,1.737],step:[-.401,1.889,5,.317],rail:'iron',railColor:iron,
-  casing:0xe5d4ae,detail:sky}
-}
-function sky({f,left,rear},o,l,nav,r){
- if(nav)return
- doorLight(rear,-.274,o.base,0x653a31,umber,l,3)
- light(rear,1.071,2.572,1.145,.587,1,0,umber,l)
- light(left,.156,2.445,.798,.604,1,0,umber,l)
- light(rear,-1.146,2.264,.482,1.303,1,1,cream,l)
- oriel(f,o,l,-3.71,2.228,1.433,1.967,3.708,.683,2,1,cream)
- for(let x of [-1.436,1.929])squarePost(f,x,-.06,o.base,3.345,.157,o.trim,l)
- if(l){
-  for(let i=-1;i<=1;i++){
-   const q=f.sub(-.582+1.621*i,-3.422)
-   const y=5.841
-   for(let j of [-1,0,1]){
-    let w=j===0?.812:.042
-    q.beam([j*.424,y-.232,.423],[j*.424,y+.239,-.423],.077,w,j?iron:0x929b9d,j?M.METAL:M.GLASS)
-   }
-   for(let s of [-1,1])wood(q,0,y+s*.238,-s*.433,.889,.091,.088,iron)
-  }
-  f.flat(-3.924,.127,2.398,3.692,3.994,0xbca582,M.GRAVEL)
-  f.flat(3.386,.128,2.296,5.637,4.293,0xbba37e,M.GRAVEL)
-  for(let x of [-4.044,-2.47,1.883,4.679])bush(f,x,.144,1.409,.779,r.b(.611,1.321),r.pick([0x577c3b,0x596833,0x586441]),r,l)
-  for(let i=0;i<14;i++)agave(f,l,r.b(1.447,5.646),.133,r.b(1.1,3.757),r.b(.213,.383),0x69876b,r)
- }
-}
+// The corner house and 948 Emerson share a garden.
+export const westEnd={51631:addison181}
 
 function gardenFence(f,a,b,z,l,nav){
  const w=b-a,q=f.sub((a+b)/2,z)

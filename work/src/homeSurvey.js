@@ -93,7 +93,11 @@ export function prepareHomes(data){
 
 export function surveyHome(b,row,l,nav){
  const k=row[0],o=surveyHomes.get(k)
- const frame=nav?{f:facing(null,row)}:cottage(b,row,o,l)
- yard(frame.f,row,o,l,nav)
+ // At 181 Addison the entry recess and its custom stair face into
+ // the yard. Keep the driveway and property line on the street edge.
+ let shell=row
+ if(o.entranceEdge!==undefined){shell=row.slice();shell[5]=o.entranceEdge}
+ const frame=nav?{f:facing(null,shell)}:cottage(b,shell,o,l)
+ yard(shell===row?frame.f:facing(b,row),row,o,l,nav)
  o.detail(frame,o,l,nav,rng(k+78.8))
 }

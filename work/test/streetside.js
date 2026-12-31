@@ -73,7 +73,7 @@ export function checkPorches(plan,extra=()=>{},pavement=()=>{}){
    assert(Math.abs(riser-toe)<.064,JSON.stringify({id,l,riser,toe}))
    extra({id,l,row,f,b,nav,data:d})
    if(bay){
-    const glass=surface(b,f,bay+.142,2.396,1.12)
+    const glass=surface(b,f,bay+.142,2.396,Math.max(1.12,projection+.24))
     assert(glass>projection&&glass<projection+.24,JSON.stringify({id,l,glass}))
     bays++
    }

@@ -4,7 +4,15 @@ This part of the neighborhood uses the city building outlines and roof survey. I
 
 ## Emerson to Ramona
 
-The model at 181 includes the three small skylights, angled bay and high side light next to the entrance. Over the street at 203 there is a central porch under a small hipped dormer. At [209](https://www.pastheritage.org/houses/aHouses/Addison209.html) the stucco front steps back on the driveway side. The shorter roof over that room and the three windows beside the stairs have separate frames.
+The [2019 Page & Turnbull survey, figures 2–12](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/reports/city-manager-reports-cmrs/year-archive/2021/id-12227.pdf#page=19) shows why 181 Addison is easy to misread from the sidewalk. The glazed front door faces the garden. A second door with a fanlight opens onto the same recessed porch. There are three windows behind the redwoods on Addison. The dormer and five different windows face Emerson. The drive and the pedestrian gate are both on Addison.
+
+The [PAST photographs from July 2013 and August 2019](https://www.pastheritage.org/houses/aHouses/Addison181.html) show the [gate](https://www.pastheritage.org/Images/HousesByStreet/Addison/181Addison2670w.jpg), [curved glazing bars](https://www.pastheritage.org/Images/HousesByStreet/Addison/181Addison2671w.jpg) and [garden elevation](https://www.pastheritage.org/Images/HousesByStreet/Addison/181AddisonRE4w.jpg). The game places the painted leaf partway open under the shingled hood. The winding stems, flower shapes and plaque are original geometry. Follow the concrete path through the opening, then turn toward the steps beside the angled bay.
+
+Three of the [five skylights](https://www.cityofpaloalto.org/files/assets/public/v/1/agendas-minutes-reports/reports/city-manager-reports-cmrs/year-archive/2021/id-12227.pdf#page=18) face this yard. The other two sit over the deck and the Addison windows. Small groups of weak lidar returns guide their approximate positions on each slope. The brick chimney is above the bay end of the garden elevation. Twelve elevated returns place it near x −19.86, z 676.88, with the highest 7.48 metres above the local ground.
+
+The gate swing, colors, clipped fence tops, porch depth, dormer dimensions, stained glass and planting are interpretations. The game combines details visible at different dates. The [Emerson notes](emersonWalk.md#the-corner-garden-at-948) describe the second approach and the two outbuildings.
+
+Over the street at 203 there is a central porch under a small hipped dormer. At [209](https://www.pastheritage.org/houses/aHouses/Addison209.html) the stucco front steps back on the driveway side. The shorter roof over that room and the three windows beside the stairs have separate frames.
 
 The [219 cottage](https://www.pastheritage.org/houses/aHouses/Addison219.html) has a small dormer set into the front roof. The initial planar fit extended its gable across the eaves. The new hip closes at the surveyed corners. A second pair of roof faces meets the ridge of the dormer. The cedar, front window divisions and return along the west side are modeled separately. At 225 the entry turns to the right from an open porch. At 233 the projecting window, white trellis, pickets and fountain grass sit on either side of the walk.
 

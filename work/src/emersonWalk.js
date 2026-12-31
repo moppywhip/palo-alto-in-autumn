@@ -8,6 +8,8 @@ import {clippedBed} from './understory.js'
 import {streetCottage,rearCottage,cottageWalls} from './emersonWalkCourt.js'
 import {clearBed} from './emersonWalkGates.js'
 import {emerson945} from './emersonWalk945.js'
+import {emerson948} from './emersonWalk948.js'
+import {addisonPort} from './emersonWalkShelter.js'
 
 const white=0xf0eee3,iron=0x514945,silver=0x99b4a9,loam=0x735741
 const y=.146
@@ -236,4 +238,4 @@ function parcel(north){
  }
 }
 
-export const emersonWalk=[parcel(true),parcel(false),emerson945]
+export const emersonWalk=[parcel(true),parcel(false),emerson945,emerson948,addisonPort]
