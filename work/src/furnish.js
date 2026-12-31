@@ -244,6 +244,8 @@ export function furniturePlan(world,insert){
  }
  const reserve=(name,q,variant=0,fitted=false)=>{
   let {x,z,a}=q
+  // At 20 and 30 Churchill the small lanterns sit by the gates.
+  if(name==='street_lamp'&&z>1409&&z<1411&&(x> -495&&x< -485||x> -422&&x< -411))return false
   // The surveyed Byron benches are recessed by the entrance, outside
   // the porte-cochere aisle. The original POI landed inside the drive.
   if(name==='bench'&&x>776.94&&x<783.02&&z>73.48&&z<117.69)return false
