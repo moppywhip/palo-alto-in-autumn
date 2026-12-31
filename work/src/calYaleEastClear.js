@@ -67,8 +67,11 @@ function window(q,l){
  a.box(0,4.052,-.211,w+.012,2.046,.451,stone,M.TRAVERTINE,63)
  q.box(-W/2+.343,2.517,-.207,.706,5.049,.49,stone,M.TRAVERTINE,61)
  if(!l)return
- // The adjacent cabinet was blank in the 2025 street view.
+ // The October side view resolves the lettering at the left of Clear.
  a.box(3.594,4.211,.139,2.193,.766,.164,0xe0dcd7,M.METAL)
+
+ for(const [z,c] of [[.232,0x6e6965],[.258,0x3a3a42]])
+  sign(a,3.594,4.211,z,1.866,.541,'Ulferts',c,'Sans',641)
  for(let i=-1;i<=1;i++){
   tracklights(a,i*3.006,-1.826,3.069,2.94,4,l,al)
   bench(a.sub(i*3.145,-2.547),l,0x806149)
@@ -94,6 +97,7 @@ function outer(f,l){
  first.front(0,7.531,0,first.len,t-3.401,wall,M.STUCCO)
  first.box(0,3.331,-.661,first.len+.17,.227,1.387,stone,M.TRAVERTINE)
  for(let s of [-1,1])first.box(s*(first.len/2-.138),1.621,-.708,.314,3.311,1.427,stone,M.TRAVERTINE,13)
+ if(l)sign(first,0,3.632,.016,.571,.181,'2209',black,'Sans',703,1)
  entry(first,0,-.327,first.len-.543,3.23,muted,l,'',true,2.579,.153,true)
  const vestibule=first.sub(0,-.373)
  room(vestibule,first.len-.336,3.191,1.981,0xc9bca2,0xaf9e85,ivory,.166)

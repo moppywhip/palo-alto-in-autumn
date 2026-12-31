@@ -82,12 +82,15 @@ function sideLights(q,l){
 }
 function placards(q,l){
  q.box(drive,4.164,.236,3.046,.59,.146,0xe3e1d7,M.METAL)
+ q.box(144.061,4.119,.139,2.349,.723,.101,pale,M.METAL)
  q.box(146.311,7.451,.229,4.138,.664,.135,pale,M.METAL)
  q.box(128.178,2.427,.192,.201,.847,.271,iron,M.METAL)
  if(!l)return
  for(const [s,x,w,c]of [['Plan',-.965,.641,0x4787ba],['Meet',-.274,.739,0x152e55],
    ['Done',.469,.718,0x469667],['.com',1.108,.547,0x2b3256]])
   sign(q,drive+x,4.16,.317,w,.231,s,c,'Trebuchet MS',770,0)
+ for(const [z,c]of [[.201,0xb59d96],[.219,0x821e31]])
+  sign(q,144.061,4.12,z,1.418,.497,'APP',c,'Sans',872)
  sign(q,145.549,7.591,.312,2.216,.224,'Strategic Building',0x163953,'Sans',550,1)
  sign(q,145.98,7.312,.312,1.313,.219,'Innovation',0x23426b,'Sans',550,1)
  q.box(144.841,7.301,.317,.871,.074,.018,0x469667,M.METAL)

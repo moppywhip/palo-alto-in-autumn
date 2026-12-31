@@ -1,3 +1,5 @@
+import {annex} from './calOxfordAnandaStore.js'
+import {anandaChurch} from './calOxfordAnanda.js'
 import {collegeOffices} from './calOxfordCollegeParking.js'
 import {cambridgeHomes} from './calOxfordCambridge.js'
 import {shell} from './calOxfordShell.js'
@@ -6,7 +8,7 @@ import {jackStorage} from './calOxfordJackLot.js'
 import {jack} from './calOxfordJack.js'
 import {jackGuests} from './calOxfordJackSeats.js'
 
-export const calOxford=[jack,jackStorage,shell,shellCanopy,cambridgeHomes,collegeOffices]
+export const calOxford=[jack,jackStorage,shell,shellCanopy,cambridgeHomes,collegeOffices,anandaChurch,annex]
 export function calOxfordGuests(at,data){
  if(data?.oldPaloAlto&&data.b.some(r=>r[0]===jack.id))jackGuests(at)
 }
