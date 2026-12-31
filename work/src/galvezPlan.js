@@ -64,6 +64,11 @@ export const southWalks={
  market:[[-472.984,698.819],[-475.097,695.908],[-477.299,692.165],[-478.21,689.81],
   [-478.622,687.717],[-478.696,684.584],[-478.812,682.942],[-518.89,668.531],[-520.566,666.852],[-524.649,665.1],[-530.909,662.522]]
 }
+// Town & Country to the stadium side of Galvez. Use both legs of
+// the signalized crossing and its cut-through on the refuge island.
+southWalks.arboretum=[...southWalks.market.slice(0,8),crossings[5][0],
+ [-516.973,687.823],[-517.587,692.982],[-517.293,693.902],[-516.218,695.508],crossings[5][1],
+ ...southWalks.school.slice(7)]
 function junction(){
  // Eastern side of the opening across Galvez. Split at the start
  // of the grade to avoid a long diagonal under the crosswalk.

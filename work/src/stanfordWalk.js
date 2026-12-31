@@ -4,6 +4,7 @@
 // Do not re-route this scenic approach through the traffic lanes.
 import {northWalk,platformWalk,bridgeWalk} from './palmJunction.js'
 import {southWalks} from './galvezPlan.js'
+import {inboundTraffic} from './galvezTraffic.js'
 import {exits} from './stanfordCenter/avenues.js'
 import {pos} from './stanfordMall/axis.js'
 import {isOver} from './under.js'
@@ -133,6 +134,24 @@ function overBridge(plan,position,to,scenic,returning,town){
  const stretch=join(approach,sidewalk)
  return returning?join(stretch.reverse(),streets.line):join(streets.line,stretch)
 }
+// The campus path planner can see the opposite sidewalk through
+// the asphalt. Keep a crossing near the El Camino junction on its
+// two painted legs even when the clear diagonal is shorter.
+function cutsGalvez(walk,returning){
+ // Only consider the approach to the junction. Further up Galvez
+ // the campus planner has other ways to cross.
+ const side=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+ const point=i=>walk[returning?walk.length-1-i:i]
+ for(let j=1;j<walk.length;j++){
+  const a=point(j-1),b=point(j)
+  for(let i=1;i<=4;i++){
+   const c=inboundTraffic[i-1],d=inboundTraffic[i]
+   if(side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0)return true
+  }
+  if(b[0]<inboundTraffic[4][0]||b[0]>inboundTraffic[0][0]||b[1]<615)return false
+ }
+ return false
+}
 function enter(plan,position,to,scenic,here,start,end){
  const town=here?end:start,campus=here?start:end
  // Leaving University on the shared path stays scenic. From the creek,
@@ -146,11 +165,17 @@ function enter(plan,position,to,scenic,here,start,end){
   const choices=north?Object.values(northWalks).filter(p=>metric(p)<viaGate+18):[]
   if(town[1]>224&&metric(south)<viaGate-12)choices.push(south)
   choices.sort((a,b)=>metric(a)-metric(b))
-  for(const p of choices){
+  for(let p of choices){
    const [x,z]=p[0],last=p.at(-1)
-   const walk=here?link(campus,last):link(last,campus)
+   let walk=here?link(campus,last):link(last,campus)
    if(!walk)continue
-   if(p===south){
+   if(p===southWalks.market&&cutsGalvez(walk,here)){
+    const detour=southWalks.arboretum
+    const end=detour.at(-1)
+    const safe=here?link(campus,end):link(end,campus)
+    if(safe){p=detour;walk=safe}
+   }
+   if(p===south||p===southWalks.arboretum){
     // Pick up an interrupted crossing at the next bend with clear
     // pavement. Avoid sending a walker back across a turn island.
     for(let j=p.length-2;j>0;j--){

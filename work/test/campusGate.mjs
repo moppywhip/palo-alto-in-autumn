@@ -61,3 +61,14 @@ for(let line of [far,[...far].reverse()]){
 }
 const local=new Trail([[-507,924],[-502,939],[-479,952],[-473,953.2]],paly)
 assert(local.gaze(3.22,14)[1]>.192,'Tower Building should still be framed on the approach')
+
+// A diagonal from the grove crosses both lanes wherever the last car
+// in the queue happens to stop. Reach the painted legs in both directions.
+const {southWalks}=await import('../src/galvezPlan.js')
+const market={x:-472.984,z:698.819,a:-2.028,b:.096}
+const there=crossCampus(plan,market,field,false,Trail)
+const back=crossCampus(plan,field,market,false,Trail)
+assert.deepEqual(there.line.slice(0,-1),southWalks.arboretum)
+assert.deepEqual(back.line,[...there.line].reverse())
+const onNorthSide={x:-629.358,z:621.451,a:1,b:.094}
+assert.deepEqual(crossCampus(plan,market,onNorthSide,false,Trail).line.slice(0,-1),southWalks.market)
