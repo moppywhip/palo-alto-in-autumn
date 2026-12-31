@@ -72,7 +72,7 @@ for(let route of [
  [[-319.437,-49.592],[-307.247,-49.592],[-307.247,-51.771]],
  [[-318.105,-77.671],[-307.917,-77.671]],
  [[-279.116,-91.578],[-279.116,-49.387]],
- [[-179.829,-16.056],[-179.829,-51.883],[-180.677,-53.892],[-180.674,-60.228]],
+ [[-179.829,-16.056],[-179.829,-51.883],[-180.111,-53.892],[-180.112,-56.074],[-179.846,-60.228]],
  [[-180.229,-37.558],[-179.632,-37.56],[-179.625,-33.734],[-176.166,-33.756]],
  [[-178.583,-30.698],[-179.737,-30.719],[-179.701,-20.947]]
 ])walk(route)
@@ -128,7 +128,8 @@ for(const seat of seats){
  assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
 }
 const lotCars=[]
-for(const site of calYale)site.extra?.({lotCars})
+// The Cambridge decks and shops have their own layer-aware parking tests.
+for(const id of [44644,67574,44343,44344,44345,44645,67575])localSites[id].extra?.({lotCars})
 assert.equal(lotCars.length,119)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
