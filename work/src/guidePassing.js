@@ -290,7 +290,10 @@ export function leaveRoom(nav,line,t,dt,bike){
   if(g<d2){d2=g;h=(j-1+s)*.1;nx=e;nz=f}
   u=U;v=V
  }
- const d=Math.sqrt(d2),pad=bike?1.215:line.bike?.89:.788
+ // At Park Boulevard the guided route can cross both wheels of
+ // another bicycle at right angles. Leave room beyond both cranks.
+ const pad=bike?(a.ride?(line.bike?1.894:1.481):1.215):line.bike?.89:.788
+ const d=Math.sqrt(d2)
  if(!bike&&d>pad+.4)return
  nx/=max(.0001,d);nz/=max(.0001,d)
  // On a narrow sidewalk the nearest side can lead into a wall or

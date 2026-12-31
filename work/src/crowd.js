@@ -2,6 +2,7 @@ import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
+import {parkRiders,parkFrame,parkSteer} from './calRiders.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
 import {zolaGuests} from './zolaPlan.js'
@@ -85,7 +86,7 @@ import {passingGlance} from './glance.js'
 import {passingSpace,yieldStep} from './passing.js'
 import {conversations} from './conversation.js'
 import {shoulders,palette,whenSeated} from './person.js'
-import {pi,TAU,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
+import {pi,TAU,hypot,sin,cos,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {Frame} from './mesh.js'
 import {paths,location,excursion,crossing,landingRoute} from './sidewalk.js'
 import {roadsideGuests} from './villageCorner.js'
@@ -171,7 +172,10 @@ export class Crowd{
    stationPassengers(this)
    bowdenVisitors(this)
    this.commuters=stationWalks(this)
-   if(this.commuters)this.strolls=avenueWalks(this)
+   if(this.commuters){
+    this.strolls=avenueWalks(this)
+    this.park=parkRiders(this)
+   }
   }
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
@@ -1003,7 +1007,8 @@ export class Crowd{
    let d=hypot(x-px,z-pz)
    if(d>116)return
    if((d<7.3||(!speed&&d<ahead))&&standing(a)){
-    const q=passingSpace(scene,x,y,z,yaw,.296*a.s,a.act===riding?.477:0,a.span||a.campus?speed:0,speed)
+    const rolling=a.act===riding&&!a.form?.rack
+    const q=passingSpace(scene,x,y,z,yaw,.296*a.s,rolling?.477:0,a.span||a.campus?speed:0,speed)
     if(q&&a.span&&follow?.w?.guiding)q.signal=dt=>crossing(time+dt,a)
    }
    let local=dist/a.s
@@ -1085,6 +1090,7 @@ export class Crowd{
   if(this.school)campusFrame(this.school,px,pz,time,add)
   if(station)campusFrame(this.commuters.lanes,px,pz,time,add)
   if(avenue)campusFrame(this.strolls.lanes,px,pz,time,add)
+  const park=this.park&&parkFrame(this.park,px,pz,time,add,nearby)
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
@@ -1107,7 +1113,7 @@ export class Crowd{
   // Resolve passing close to the camera after everyone has a pose target.
   const ground=station?this.commuters:this.nav
   if(avenue)passTogether(this.nav,nearby,px,pz,time,this.frameNo)
-  if(this.school||station)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
+  if(this.school||station||park)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
    let {a,x,y,z,yaw,speed,run,dist,step}=t
@@ -1215,6 +1221,7 @@ export class Crowd{
     const y=ground.height(t.x,t.z)
     if(abs(y-t.y)<.259)t.y=y
    }
+   if(t.a.ride)parkSteer(this.nav,t,time,this.frameNo,px,pz,nearby)
    place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
   }
  }

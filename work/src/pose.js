@@ -200,7 +200,7 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warm
 }
 export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null,model=0){
- let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
+ let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding&&!player?.rack,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
  const sinPhase=sin(phase),cosPhase=cos(phase),doubleStep=sin(2*t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
@@ -212,6 +212,10 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  let lean=bike?.019*q:-.037*run*b
  let turn=bike?.278:run?.195:.318
  let hturn=turn*sin(.778*time+phase)*cos(.357*time+phase)+(action===looking?.41*sin(.26*time+phase):0)
+ // At a complete stop, slide off the nose of the saddle to
+ // put one foot down. The other shoe stays on its crank.
+ const foot=bike&&player?.foot,rack=player?.rack
+ if(foot){hx+=.154*foot;hy-=.094*foot;hz+=.044*foot;tilt+=.096*foot}
  const jog=player&&!bike?player.jog*run:0
  if(player&&sit)tilt=-.126+.017*s
  if(player){
@@ -443,6 +447,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    y=v+.094*cr-.081*sr
    z=.139*d
    put(out,start+(18+j)*12,[0,0,0],u,v,z,0)
+   if(foot&&d>0){
+    x=mix(x,-.034,foot);r=mix(r,0,foot)
+    y=mix(y,.083,foot)+.049*sin(pi*foot)
+    z=mix(z,.253,foot)+.041*sin(pi*foot)
+   }
   }else{
    const phaseStep=cycle+.5*j
    x=d*.113*sinPhase;y=.083;z=az+d*(.041-.061*run)
@@ -782,8 +791,14 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     lower=atan2(wristX-elbowX,elbowY-wristY)
    }
   }
-  if(bike){
-   wristX=.168;wristY=1.057;wristZ=d*.193
+  if(bike||rack&&d>0){
+   wristX=.168;wristY=1.057;wristZ=rack?rack-.193:d*.193
+   if(rack){
+    hand=.84
+    elbowZ=(Z+wristZ)*.5+.021
+    spread=Math.asin((Z-elbowZ)/.289)
+    roll=Math.asin((elbowZ-wristZ)/.27)
+   }
    let dx=wristX-X,dy=wristY-Y,L=clamp(hypot(dx,dy),.1,.557)
    upper=atan2(dx,-dy)-Math.acos(clamp((.289**2+L*L-.27**2)/(.578*L),-1,1))
    elbowX=X+.289*sin(upper);elbowY=Y-.289*cos(upper)
@@ -830,6 +845,16 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
        tilt-sway*(.436+.422*sin(2*stride-.64)),
        yaw-sway*cos(t+.783),side+sway*sin(stride-.417))
   }else out.copyWithin(start+180,start,start+12)
+ }
+ if(rack){
+  // At the cycle stand both shoes are on the paving. The right
+  // hand holds the nearer bar and the two pedals hang opposite.
+  put(out,start+15*12,[0,0,0],0,0,rack,0)
+  for(let d=0;d<2;d++){
+   const s=d*2-1
+   put(out,start+(16+d)*12,[0,0,0],0,0,rack,0)
+   put(out,start+(18+d)*12,[0,0,0],-.039+.099*s,.308+.132*s,rack+.139*s,0)
+  }
  }
  if(bike){
   put(out,start+15*12,[0,0,0],0,0,0,0)
