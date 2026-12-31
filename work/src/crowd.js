@@ -3,6 +3,7 @@ import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
 import {parkRiders,parkFrame,parkSteer} from './calRiders.js'
+import {bryantOutings,bryantWheel,lowellGap} from './bryantOutings.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
 import {zolaGuests} from './zolaPlan.js'
@@ -174,6 +175,7 @@ export class Crowd{
    bowdenVisitors(this)
    this.commuters=stationWalks(this)
    if(this.commuters){
+    this.bryant=bryantOutings(this)
     this.strolls=avenueWalks(this)
     this.park=parkRiders(this)
    }
@@ -1027,7 +1029,7 @@ export class Crowd{
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
    if(d<7.3&&!a.passenger&&follow?.active)this.closeActors.set(a,scene.count*16)
-   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41||station&&a.campus,a.fade)
+   this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41||station&&a.campus||a.fade<1,a.fade)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null,course)
   }
   const nearby=[]
@@ -1096,8 +1098,10 @@ export class Crowd{
   // Progress from one green on the Bryant bicycle boulevard to the next.
   // Time each block independently, including the long run to Embarcadero.
   const nodes=[-422.91,-282.3,-142.41,0,142.57,282.3,422.93,562.99,703.31,843.67,984.09,1113.49,1264.38,1404.44,1544.9,1684.8]
+  const boulevard=this.bryant&&pz>1287&&abs(px-170.815)<118
   if(abs(px-170.815)<118)for(let a of this.bikes){
    const phase=mod((time-a.green)/36*a.d+a.j+3,15),i=floor(phase)
+   if(boulevard&&bryantWheel(this.bryant,a,phase,pz,add))continue
    const z=mix(nodes[i],nodes[i+1],phase-i),x=170.814-a.d*a.offset
    if(!active(x,z))continue
    add(a,x,.017,z,a.d*pi/2,(nodes[i+1]-nodes[i])/36,1,a.d*z,1.5)
@@ -1115,7 +1119,7 @@ export class Crowd{
   // Resolve passing close to the camera after everyone has a pose target.
   const ground=station?this.commuters:this.nav
   if(avenue)passTogether(this.nav,nearby,px,pz,time,this.frameNo)
-  if(this.school||station||park)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
+  if(this.school||station||park||boulevard)campusPassing(ground,nearby,px,pz,time,this.frameNo,station)
   // Fixed seats and people on a crosswalk have priority over through traffic.
   for(let t of nearby){
    let {a,x,y,z,yaw,speed,run,dist,step}=t
@@ -1223,7 +1227,10 @@ export class Crowd{
     const y=ground.height(t.x,t.z)
     if(abs(y-t.y)<.259)t.y=y
    }
-   if(t.a.ride)parkSteer(this.nav,t,time,this.frameNo,px,pz,nearby)
+   if(t.a.ride){
+    if(t.a.d)lowellGap(t,px,pz,time,this.frameNo)
+    parkSteer(this.nav,t,time,this.frameNo,px,pz,nearby)
+   }
    place(t.a,t.x,t.y,t.z,t.yaw,t.speed,t.run,t.dist,t.step)
   }
  }
