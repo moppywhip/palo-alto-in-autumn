@@ -44,7 +44,8 @@ export function streetSlabs(p,q){
  p.put(q,pavement,.145,0xc8c0b3,M.CONCRETE)
  p.put(f,[-121.155,-297.257,-104.43,-297.247,-104.43,-293.779,
   -121.151,-293.765],.142,0xc6beaf,M.CONCRETE)
- p.put(f,[-123.093,-295.382,-121.101,-296.698,-121.105,-293.668,
+ // The triangular infill begins at the head of the diagonal ramp.
+ p.put(f,[-123.093,-295.281,-121.101,-296.125,-121.105,-293.668,
   -123.127,-293.617],.144,0xc2b9a8,M.CONCRETE)
  p.put(f,[-97.343,-297.195,-91.041,-297.179,-91.002,-294.701,
   -97.335,-294.698],.143,0xbfb5a5,M.CONCRETE)
