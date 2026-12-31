@@ -16,6 +16,7 @@ const data=JSON.parse(readFileSync('geo/world.json'))
 setPrinter(()=>[0,0,1,1])
 const {nav:g}=new World(data,null)
 const north=67633,south=51617
+for(const id of [north,south])assert(!data.b.find(row=>row[0]===id)[11]?.[3],`duplicate path at ${id}`)
 const labels=[[north,['934','936']],[south,['938','944']]]
 checkSite(data,north,[-42.42,637.67,-8.717,654.8],[4.348,4.454,4.454],22400,labels[0][1])
 checkSite(data,south,[-42.42,648.92,-8.861,659.26],[5.155,5.372,5.372],14600,labels[1][1])

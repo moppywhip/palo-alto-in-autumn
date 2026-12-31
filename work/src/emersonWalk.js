@@ -216,7 +216,13 @@ function parcel(north){
  }
  return {
   id,
-  ...(north?{prepare,extent:[-42.16,641.721,-8.681,654.802],grade:(x,z)=>inside(x,z,path)?y:null}:{}),
+  // Both doorways open onto the same court. The old straight garden
+  // path on the southern lot ended at the back of the new pickets.
+  prepare(data,rec){
+   if(north)prepare(data)
+   if(rec[11])rec[11]=null
+  },
+  ...(north?{extent:[-42.16,641.721,-8.681,654.802],grade:(x,z)=>inside(x,z,path)?y:null}:{}),
   draw(b,rec,l){
    streetCottage(b,front,l)
    rearCottage(b,back,l)
