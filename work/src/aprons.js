@@ -143,6 +143,8 @@ export function aprons(nav,publish){
   publish(X,Z,w+dist+.26,k)
   return k
  }
+ // Cycle crossing from North California Avenue into Jerry Bowden Park.
+ if(city.oldPaloAlto)curb(-13008,-135.796,2481.3,.9962,-.0871,1.28,.427)
  // Double garage in the split stucco front at 215 Bryant. Keep the
  // independently surveyed side drive and the plane tree on the north.
  if(city.bryant215)curb(57509,176.146,-394.539,0,-1,1.73,.31)

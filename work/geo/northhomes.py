@@ -119,6 +119,12 @@ def north_shapes(data,scan,geoms):
 def houses(data,geoms):
     scan=Survey(north/'ridge.npy')
     shapes=north_shapes(data,scan,geoms)
+    return fit_houses(data,scan,shapes,
+                      lambda x,z: x< -210 or x>791 and z< -672,'North')
+
+
+def fit_houses(data, scan, shapes, commercial, district):
+    """Recover the visible faces, occupied floors and individual roof planes."""
     old=tree_of(data['b'])
     cache=STRtree([p for _,p,k in shapes]+list(old.geometries))
     roads=[r for r in data['r'] if r[4]!=4]
@@ -149,8 +155,9 @@ def houses(data,geoms):
         heights=model.cloud[:,2]
         lo,med,hi=np.percentile(heights,[12,42,91]).tolist() if len(heights)>12 else (0,0,0)
         large=g.area>680
-        if g.area<65 and hi<7.1:kind=5
-        elif x<-210 or (x>791 and z< -672) or label in ('hotel','retail','office') or large and hi-med<.77:kind=3
+        if label=='retail':kind=3
+        elif g.area<65 and hi<7.1:kind=5
+        elif commercial(x,z) or label in ('hotel','office') or large and hi-med<.77:kind=3
         elif g.area>1278 or hi>15.7:kind=3
         elif g.area>406 or hi>11.2 or label in ('apartments','residential'):kind=1
         else:kind=0
@@ -169,7 +176,7 @@ def houses(data,geoms):
             entry=roof_entry(model)
         rec.append(entry)
         additions.append(rec)
-    print('North roofs',Counter(r[1] for r in additions),'measured meshes',sum(bool(r[10])for r in additions),flush=True)
+    print(district,'roofs',Counter(r[1] for r in additions),'measured meshes',sum(bool(r[10])for r in additions),flush=True)
     data['b'].extend(additions)
     return additions
 
@@ -178,23 +185,40 @@ def yards(data,new,geoms):
     """Apply the plot, entry and driveway estimator only to new property.
     The game carries no parcel geometry, property ID, or ownership records.
     """
-    rows=data['b']
-    index=tree_of(rows)
-    roads=[r for r in data['r'] if r[4]!=4]
-    lines=[LineString(np.reshape(r[6],(-1,2)))for r in roads]
     # The inferred oak crown straddles a narrow shared passage. Anchor
     # its trunk on the garden side of the boundary, keeping the crown.
     for tree in data['t']:
         if tree[:2]==[458.25,-515.75] and tree[6]==3:
             tree[0]=456.36
             tree[8][1]+=119
+    plots,index,trees=yard_plots(data,new,geoms,area,extent)
+
+    # Two inventory trees just inside the former edge are in the path
+    # of existing entry walks. Let those paths curve around the trunks.
+    for b in rows:
+        if b[0]==51502:b[11][3][1]=[-.97,.09,-.97,3.84,-1.164,4.84,-1.421,5.422,-1.649,6.356,-1.688,8.41]
+        if b[0]==51511:b[11][3][1]=[2.38,.09,2.38,3.22,2.568,4.36,2.927,5.55,3.089,6.33,3.11,7.42]
+        if b[0]==66859:
+            # Rear dwelling. The new survey includes the building in
+            # front of it. Take the walk down the side of the front unit.
+            b[11][3:]=[[1.218,[-1.56,.09,-1.56,1.624,3.875,1.624,4.57,2.441,4.64,7.19,4.324,13.38,4.669,17.85,5.319,19.49]],
+                       [p for p in b[11][4]if p[0] not in (3,8)],[]]
+    plant(data,new,plots,geoms,index,trees)
+
+
+def yard_plots(data,new,geoms,region,bounds):
+    """Estimate the approach for each main building from the parcel and road."""
+    rows=data['b']
+    index=tree_of(rows)
+    roads=[r for r in data['r'] if r[4]!=4]
+    lines=[LineString(np.reshape(r[6],(-1,2)))for r in roads]
     streets=STRtree(lines);trees=STRtree([Point(t[:2])for t in data['t']])
     lotspec=[]
     parcels=shapefile.Reader(str(survey/'residential'/'parcels.zip'))
-    for sr in parcels.iterShapeRecords(fields=['STREET','YEARBUILT'],bbox=extent):
+    for sr in parcels.iterShapeRecords(fields=['STREET','YEARBUILT'],bbox=bounds):
         if len(sr.shape.points)<4:continue
         g=Polygon([p(*pt) for pt in sr.shape.points]).buffer(0)
-        if g.is_empty or g.area<14 or not g.intersects(area):continue
+        if g.is_empty or g.area<14 or not g.intersects(region):continue
         lotspec.append((lots.roadname(sr.record.STREET),sr.record.YEARBUILT or 0,'',g))
     lotIndex=STRtree([g for st,yr,style,g in lotspec])
     cuts=geoms['bed']
@@ -226,17 +250,7 @@ def yards(data,new,geoms):
             years[era]+=1
     print('Yards',sum(1 for b in new if len(b)>11 and b[11][2]),'eras',dict(years),flush=True)
 
-    # Two inventory trees just inside the former edge are in the path
-    # of existing entry walks. Let those paths curve around the trunks.
-    for b in rows:
-        if b[0]==51502:b[11][3][1]=[-.97,.09,-.97,3.84,-1.164,4.84,-1.421,5.422,-1.649,6.356,-1.688,8.41]
-        if b[0]==51511:b[11][3][1]=[2.38,.09,2.38,3.22,2.568,4.36,2.927,5.55,3.089,6.33,3.11,7.42]
-        if b[0]==66859:
-            # Rear dwelling. The new survey includes the building in
-            # front of it. Take the walk down the side of the front unit.
-            b[11][3:]=[[1.218,[-1.56,.09,-1.56,1.624,3.875,1.624,4.57,2.441,4.64,7.19,4.324,13.38,4.669,17.85,5.319,19.49]],
-                       [p for p in b[11][4]if p[0] not in (3,8)],[]]
-    plant(data,new,plots,geoms,index,trees)
+    return plots,index,trees
 
 
 def plant(data,new,plots,geoms,index,trees):
@@ -290,7 +304,7 @@ def plant(data,new,plots,geoms,index,trees):
             # A shared gate for both dwellings on this narrow lot.
             for hedge in g.b[11][4]:
                 if hedge[0]==1 and hedge[1]>0:hedge[3]=min(hedge[3],4.57)
-    print('North front paths',len(gardens))
+    print('Front paths',len(gardens))
 
 
 def inputs():

@@ -35,12 +35,12 @@ def load(f):
     a['value']=np.asarray(raw.intensity)[keep]
     return a
 
-def surface(files):
+def surface(files, jobs=5):
     sums=np.zeros((gy,gx))
     counts=np.zeros_like(sums,dtype=np.uint32)
     cache.mkdir(parents=True,exist_ok=True)
     total=0
-    with ThreadPoolExecutor(5)as pool:
+    with ThreadPoolExecutor(jobs) as pool:
         for i,t in enumerate(pool.map(load,files)):
             total+=len(t)
             if len(t)==0:continue

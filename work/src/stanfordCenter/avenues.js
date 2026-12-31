@@ -35,12 +35,14 @@ export function replaceRoads(data){
   if(!preserve.has(r[0]))continue
   const p=r[6],n=roads.real
   if(r[0]==='El Camino Real'){
+   // Only splice a segment that actually crosses the park. The two
+   // carriageways beside Cal Ave share this street name further south.
    if(p.at(-1)>0){
     let cut=p.findIndex((v,i)=>i%2===1&&v> -150)
-    if(cut>0)r[6]=toWorld(n.slice(8,-1)).concat(p.slice(cut-1))
+    if(cut>1)r[6]=toWorld(n.slice(8,-1)).concat(p.slice(cut-1))
    }else{
     let cut=p.findIndex((v,i)=>i%2===1&&v< -752)
-    if(cut>0)r[6]=toWorld(n.slice(1,9).reverse()).concat(p.slice(cut-1))
+    if(cut>1)r[6]=toWorld(n.slice(1,9).reverse()).concat(p.slice(cut-1))
    }
   }else if(r[0]==='Sand Hill Road'&&p[0]> -324)r[6]=toWorld(roads.hill.slice(0,-1).reverse())
  }

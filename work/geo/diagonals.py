@@ -8,7 +8,7 @@ from math import cos,sin,atan2,hypot,pi,dist
 from shapely import STRtree,LineString,Polygon,box,contains_xy
 from itertools import combinations
 
-def local_corners(city,sidewalk,lots,cuts,openings):
+def local_corners(city,sidewalk,lots,cuts,openings, *, extended=False):
     edges=[]
     for p in city['k']:
         for i in range(0,len(p)-2,2):
@@ -36,7 +36,7 @@ def local_corners(city,sidewalk,lots,cuts,openings):
     for x,z,arms,signal,stops in city['i']:
         if signal or len(arms)<3:continue
         if any(a[3]!=1 or len(a)>4 for a in arms):continue
-        if not -169<x<926 or not -276<z<1507:continue
+        if not extended and (not -169<x<926 or not -276<z<1507):continue
         hits=tree.query(box(x-16,z-16,x+16,z+16))
         if not len(hits):continue
         for (name,a,w,*_),(other,b,h,*__) in combinations(arms,2):

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {forms,plant} from '../src/botany.js'
 import {sprout} from '../src/forest.js'
-const {t}=JSON.parse(readFileSync('geo/world.json'))
+const {t,oldPaloAlto}=JSON.parse(readFileSync('geo/world.json'))
 const represented=new Set()
 let fixed=0,shaped=0
 for(let tree of t){
@@ -45,16 +45,26 @@ console.log('Verified',models,'models across',forms.length,'habits;',shaped,'fit
 // Public labels should survive the compact map bake. The windmill palms
 // are closer than the old spacing gate on the north side of Melville.
 assert(t.filter(r=>r[9]).length>=5600)
-const palmCount=[0,0,0]
+const palmCount=[0,0,0],southernPalms=[0,0,0]
 for(const p of t.filter(t=>t[2]===7)){
  let v=plant(p,.11)[3],s=p[9]||''
- assert.equal(v,s.startsWith('Washingtonia')?0:s.startsWith('Trachycarpus')?1:2)
- palmCount[v]++
+ assert.equal(v,s.startsWith('Trachycarpus')?1:s.startsWith('Phoenix')?2:0)
+ if(oldPaloAlto&&p[1]>1520)southernPalms[v]++
+ else palmCount[v]++
 }
 // The two rows of Canary Island date palms at the campus gates have
 // their own stem locations. Preserve the original six around downtown.
 const avenue=t.filter(a=>a[2]===7&&a[0]< -470&&a[9]==='Phoenix canariensis')
 assert.equal(avenue.length,41)
 assert.deepEqual(palmCount,[6,12,6+avenue.length])
+if(oldPaloAlto){
+ // Three additional palm crowns on Ash and Birch are measured on
+ // private lots and lack a city street-tree species label.
+ const privatePalms=t.filter(p=>p[2]===7&&p[1]>1520&&!p[9])
+ assert.deepEqual(southernPalms,[2+privatePalms.length,2,0])
+ for(const [x,z] of [[-559.705,2658.682],[-428.748,2711.754],[-578.092,2675.761]])
+  assert(privatePalms.some(p=>Math.hypot(p[0]-x,p[1]-z)<.21))
+ assert.equal(t.filter(t=>t[1]>1520&&t[9]?.startsWith('Washingtonia')).length,2)
+}
 assert.equal(t.filter(a=>a[2]===7&&a[1]< -456).length,9)
 assert.equal(t.filter(t=>t[9]==='Trachycarpus fortunei'&&Math.abs(t[1]-1117.9)<.12).length,4)

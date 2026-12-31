@@ -14,7 +14,13 @@ const em=d.i.find(([x,z])=>!x&&!z)
 const arms=em[2]
 const all=d.i.flatMap(i=>i[2].filter(arm=>arm[4]))
 const count=all.reduce((acc,t)=>acc+((t[5]||0)&1)+((t[5]||0)>>1),0)
-assert.equal(count,d.ramps.length)
+// The additional two-way crossings are surveyed in the Cal Ave frame.
+// The shopping street and Grant landings are outside the ordinary road arms.
+const dedicated=d.oldPaloAlto?22:0
+assert.equal(count+dedicated,d.ramps.length)
+for(const [x,z] of d.ramps.slice(count)){
+ assert(x< -220&&x> -760&&z>2450&&z<2732)
+}
 assert(all.length>=250)
 assert(count>=70)
 for(let a of all){

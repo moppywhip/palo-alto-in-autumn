@@ -1,0 +1,70 @@
+"""Survey limits shared by streets, roofs, trees and the south join.
+
+The player turns back a little way inside these boundaries. A full block
+of context keeps the next intersection in view at the far ends of streets.
+"""
+from shapely.geometry import box
+from southscan import feet_bounds
+
+join = 1520
+footprint = box(-380, join, 466, 2720).union(box(-953, 2270, -380, 2720))
+footprint = footprint.union(box(-704,2719,-271,2770))
+footprint = footprint.union(box(-694,2769,-359,2781))
+extent = feet_bounds(footprint.buffer(25, join_style=2))
+
+
+def map_layers():
+    """Read only public map features used to lay out the new blocks."""
+    import json
+    from base import ll, src, trans, x0, y0
+    from southscan import folder
+    import osmium
+
+    cache = folder/'map.json'
+    if cache.is_file():
+        return json.loads(cache.read_text())
+    folder.mkdir(parents=True, exist_ok=True)
+    mx, my = trans.transform(x0, y0, direction='INVERSE')
+    labels = ('name', 'building', 'building:levels', 'footway', 'tunnel', 'bridge',
+              'highway', 'barrier', 'amenity', 'railway', 'access', 'bicycle', 'service',
+              'parking', 'leisure', 'surface', 'sport', 'shop', 'addr:housenumber',
+              'addr:street', 'crossing', 'public_transport', 'man_made', 'natural')
+    ways, nodes = [], []
+
+    def relevant(x, z):
+        return -975 < x < 562 and 1310 < z < 2840 and (x > -475 or z > 2160)
+
+    class Handler(osmium.SimpleHandler):
+        def node(self, node):
+            if not node.tags or abs(node.location.lat-my) > .03 or abs(node.location.lon-mx) > .038:
+                return
+            x, z = ll(node.location.lon, node.location.lat)
+            if relevant(x, z):
+                tags = {k: v for k, v in node.tags if k in labels}
+                if tags:
+                    nodes.append([x, z, tags])
+
+        def way(self, way):
+            if not way.tags or len(way.nodes) < 2:
+                return
+            n = way.nodes[0]
+            if not n.location.valid() or abs(n.lat-my) > .04 or abs(n.lon-mx) > .048:
+                return
+            x, z = ll(n.lon, n.lat)
+            if not relevant(x, z) and 'railway' not in way.tags:
+                return
+            tags = {k: v for k, v in way.tags if k in labels}
+            if not tags:
+                return
+            points = [ll(n.lon, n.lat) for n in way.nodes if n.location.valid()]
+            if len(points) > 1 and any(relevant(*p) for p in points):
+                ways.append([points, tags])
+
+    Handler().apply_file(str(src/'paloalto.osm.pbf'), locations=True)
+    result = {'nodes': nodes, 'ways': ways}
+    cache.write_text(json.dumps(result, separators=(',', ':'), ensure_ascii=False))
+    return result
+
+
+if __name__ == '__main__':
+    print({k: len(v) for k, v in map_layers().items()})

@@ -21,13 +21,13 @@ def parts(g,kind):
 def ring(x,z,u,v,a,w,front,back):
     return Polygon([(x+u*i-v*j,z+v*i+u*j) for i,j in [(-a,front),(a,front),(w,back),(-w,back)]])
 
-def bake(d):
+def bake(d, *, extended=False, aprons=(), landings=None):
     curb=[]
     blocked=[]
     openings=[]
     cuts=[]
     ramps=[]
-    treelocs=np.array([t[:2] for t in d['t']])
+    treelocs=np.array([t[:2] for t in d['t']]).reshape(-1,2)
     for c in d['k']:
         a=np.asarray(c).reshape(-1,2)
         for p,q in zip(a,a[1:]):
@@ -45,7 +45,7 @@ def bake(d):
     for t in d['b']:blocked.append(Polygon(np.asarray(t[4]).reshape(-1,2)))
     lots=sh.STRtree(blocked)
     for x,z,arms,*_ in d['i']:
-        if not (-147<x<687 and -159<z<460):continue
+        if not extended and not (-147<x<687 and -159<z<460):continue
         for a in arms:
             if len(a)<5:continue
             name,angle,hw,kind,mark=a
@@ -94,7 +94,15 @@ def bake(d):
                 bits|=1 if side<0 else 2
             if bits:a.append(bits)
     from diagonals import local_corners
-    local_corners(d,sidewalk,lots,cuts,openings)
+    local_corners(d,sidewalk,lots,cuts,openings,extended=extended)
+    if landings:
+        landings(ramps,d['diagonal'],cuts,openings,ring)
+    for x,z,u,v,w,depth,*_ in aprons:
+        channel=ring(x,z,u,v,w,w,-.146,depth+.002)
+        if any(channel.intersects(cut) for cut in cuts):
+            raise ValueError(f'Overlapping driveway at {x}, {z}')
+        cuts.append(channel)
+        openings.append(ring(x,z,u,v,w-.0008,w-.0008,-.13,.13))
     mask=unary_union(cuts)
     channels=unary_union(openings)
     cutwalk={};cutcurb={}

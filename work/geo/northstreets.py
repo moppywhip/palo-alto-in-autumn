@@ -40,7 +40,7 @@ def flat(g,loop=False):
     pts=list(g.coords)
     if loop:pts=pts[:-1]
     return [round(v,3) for p in pts for v in p]
-def patch(shapes,g,kind):
+def patch(shapes,g,kind,*,seams=None):
     if g.is_empty:return
     for poly in parts(g.simplify(.018)):
         x,z,X,Z=poly.bounds
@@ -49,7 +49,13 @@ def patch(shapes,g,kind):
             continue
         for l in range(floor(x/64)*64,ceil(X),64):
             for t in range(floor(z/64)*64,ceil(Z),64):
-                chunk=sh.clip_by_rect(poly,l,t,l+64,t+64)
+                low,high=t,t+64
+                if seams and (l,kind) in seams:
+                    # A divided block can have different driveway widths
+                    # on either side of the same street.
+                    breaks=next((m for lo,hi,m in seams[l,kind] if lo<=x<hi),{})
+                    low,high=breaks.get(t,t),breaks.get(t+64,t+64)
+                chunk=sh.clip_by_rect(poly,l,low,l+64,high)
                 if chunk.is_empty:continue
                 for s in parts(chunk if chunk.is_valid else chunk.buffer(0)):add(shapes,s,kind)
 def add(shapes,g,kind):

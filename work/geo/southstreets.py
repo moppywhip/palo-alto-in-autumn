@@ -1,0 +1,867 @@
+"""City ROW survey from Coleridge to the California Avenue station.
+
+TC_ROAD records the centre of each dedicated way. The separate RoadEdge
+survey follows the kerb faces, including curves, diverters and planting
+islands. Keep the latter for the ground mesh. Riders and the map follow
+the former. Small gaps between surveyed tangents are common at corners.
+"""
+from collections import defaultdict
+from math import atan2, cos, sin, hypot, dist
+
+import numpy as np
+import shapely as sh
+from shapely.geometry import Point, LineString, Polygon, box
+from shapely.ops import polygonize, unary_union, linemerge
+from shapely import STRtree
+
+from base import read
+from southgrid import extent, footprint, join, map_layers
+from southscan import folder
+from northstreets import add, flat, parts, patch, smooth_union
+
+
+cal = 'California Avenue'
+camino = 'El Camino Real'
+alma = 'Alma Street'
+park = 'Park Boulevard'
+birch = 'Birch Street'
+# Keep the measured road loops closed at the south edge. The extra
+# 231 Grant roof extends beyond that edge into the context strip.
+domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2)
+domain = domain.union(box(-728,2690,-321,2799))
+
+
+def dimensions(name, roadtype, x, z):
+    # half of the carriageway, planting strip, walk, street class, marking
+    if name.endswith(' Lane') or name in ('', '(none)', 'Waverley Oaks (Private)'):
+        return 2.63, 0, 0, 4, 0
+    if name == alma:
+        return 7.31, 0, 2.393, 3, 1
+    if name == camino:
+        return 7.25, .164, 2.85, 3, 1
+    if 'Ramp' in roadtype:
+        return 3.62, 0, 0, 3, 0
+    if roadtype == 'Expressway':
+        return 5.41, 0, 0, 3, 1
+    if name == cal:
+        if x < -782:
+            return 6.23, .32, 2.44, 2, 1
+        return (6.92 if x < -470 else 8.372), 0, 4.02, 2, 0
+    if name == park:
+        return (5.63 if z < 1950 else 7.9), .51, 1.915, 2, 1
+    if name == birch and 2500 < z:
+        return 3.3, .24, 2.084, 1, 0
+    if x < -312 and z > 2290:
+        return (7.75 if name == 'Sherman Avenue' else 6.27), .31, 1.945, 1, 0
+    if name == 'High Street':
+        return 4.43, 1.136, 1.492, 1, 0
+    if name == 'Ramona Street':
+        return 4.62, 1.226, 1.48, 1, 0
+    if name == 'Oregon Avenue':
+        return 3.84, .71, 1.25, 1, 0
+    if name in ('Mariposa Avenue', 'Castilleja Avenue'):
+        return 4.512, 1.29, 1.591, 1, 0
+    return 5.54, 1.254, 1.449, 1, 1
+
+
+def roads():
+    rows = []
+    for pts, r in read('TC_ROAD', ['ROADNAME','ROADTYPE','ADDRESSBLO'], extent):
+        if len(pts) < 2:
+            continue
+        line = LineString(pts)
+        if not line.intersects(domain) or line.length < .3:
+            continue
+        name = r.ROADNAME
+        x, z = line.centroid.coords[0]
+        if name == cal and x > -268:
+            # TC_ROAD draws two straight lines across the plaza. The real
+            # one-way passenger loop turns back at the station fountain.
+            continue
+        if name == alma and x < -176 and z > 2490:
+            continue
+        if name == 'Oregon Expressway' and z > 2700:
+            continue
+        if name in ('', '(none)'):
+            # Unnamed links at the California Avenue arcades are on foot.
+            continue
+        if name.endswith(' Lane') and x < -335:
+            continue
+        line = line.simplify(.054)
+        rows.append((name, *dimensions(name,r.ROADTYPE,x,z), line))
+    return rows
+
+
+def loose(segments):
+    """Find unpaired endpoints and the direction out of each open end."""
+    tips = defaultdict(list)
+    for line in segments:
+        q = list(line.coords)
+        for p, v in ((q[0],q[1]),(q[-1],q[-2])):
+            n = dist(p,v)
+            if n > 1e-5:
+                tips[p].append(((p[0]-v[0])/n, (p[1]-v[1])/n))
+    edge = domain.boundary
+    return {p: a[0] for p,a in tips.items() if len(a)==1 and edge.distance(Point(p))>.02}
+
+
+def corner(p, q, u, v):
+    """Fill a missing arc, retaining the surveyed tangents on both sides."""
+    d = dist(p,q)
+    if d < .36 or u[0]*v[0]+u[1]*v[1] < -.999:
+        return LineString([p,q])
+    # Cubic control distance for a quarter circle as a fraction of chord.
+    arm = d*.390524
+    a = (p[0]+arm*u[0],p[1]+arm*u[1])
+    b = (q[0]+arm*v[0],q[1]+arm*v[1])
+    def point(t):
+        f = 1-t
+        return tuple(f**3*i+3*f*f*t*j+3*f*t*t*k+t**3*l for i,j,k,l in zip(p,a,b,q))
+    return LineString([p]+[point(i/8) for i in range(1,8)]+[q])
+
+
+def reconnect(lines, radius, cosine):
+    available = loose(lines)
+    points = list(available)
+    tree = STRtree([Point(p) for p in points])
+    links = []
+    for i, p in enumerate(points):
+        u = available[p]
+        for j in tree.query(tree.geometries[i], predicate='dwithin', distance=radius):
+            if j <= i:
+                continue
+            q = points[j]
+            v = available[q]
+            d = dist(p,q)
+            dx, dz = (q[0]-p[0])/d, (q[1]-p[1])/d
+            dot = min(dx*u[0]+dz*u[1],-dx*v[0]-dz*v[1])
+            if dot >= cosine:
+                links.append((d, p, q))
+    for d,p,q in sorted(links):
+        if p in available and q in available:
+            lines.append(corner(p, q, available.pop(p), available.pop(q)))
+
+
+def surveyed_edges():
+    edges = []
+    for path, _ in read('RoadEdge', ['GID'], extent):
+        if len(path)<2:
+            continue
+        line = LineString(path)
+        if line.intersects(domain):
+            edges.extend(g for g in parts(line.intersection(domain),'LineString') if g.length>.005)
+    reconnect(edges,.34,-1.01)
+    reconnect(edges,8.75,.566)
+    reconnect(edges,49,.985)
+    return edges
+
+# Construction and changes of road class leave open ends even after
+# joining the paired tangents. Use approximate points only to identify
+# the survey endpoints, never to quantise the curb vertices themselves.
+def finish_edges(edges):
+    available = loose(edges)
+    tips = list(available)
+    def closest(endpoint):
+        q = min(tips, key=lambda v:dist(endpoint,v))
+        if dist(endpoint,q) > .82:
+            raise ValueError(f'Road edge near {endpoint} needs review')
+        return q
+    def close(a,b,*mid):
+        p,q = closest(a),closest(b)
+        edges.append(LineString([p,*mid,q]))
+
+    # West verge of Alma alongside the corridor, the turning head on
+    # Waverley Oaks, and the bend at Nevada Avenue.
+    close((-180,2030),(-181,2365),(-180.83,2105.4),(-180.93,2245.47))
+    close((294,2297),(277,2306),(291.416,2296.517),(289.996,2295.704),
+          (287.63,2293.872),(285.59,2293.163),(282.84,2292.978),
+          (280.55,2293.362),(277.92,2294.745),(276,2296.441),
+          (274.831,2298.76),(274.658,2301.249),(275.386,2304.016))
+    close((344,2521),(345,2531),(343.147,2524.54),(343.561,2528.306))
+    # College Avenue, Cambridge, and the openings to rear parking.
+    close((-837,2321),(-822,2324),(-836.43,2322.81),(-835.35,2324.05),(-833.28,2324.48))
+    close((-713,2336),(-719,2337))
+    close((-818,2337),(-786,2342),(-789.16,2334.681),(-787.35,2335.12),(-786.14,2336.637))
+    close((-714,2414),(-723,2415))
+    close((-648,2421),(-654,2422))
+    close((-732,2429),(-741,2429))
+    close((-743,2430),(-769,2435),(-765.911,2431.493),(-767.361,2432.05),(-768.381,2433.397))
+    # California Avenue, including the recessed loading bays. Keep both
+    # sides separate across Ash. The through walk runs to El Camino.
+    close((-295,2475),(-313,2477),(-297.131,2475.044))
+    close((-430,2487),(-437,2487))
+    close((-639,2505),(-649,2506))
+    close((-730,2516),(-726,2516))
+    close((-727,2533),(-733,2534))
+    # South-side service courts and Sherman Avenue. Missing driveway
+    # entrances get flat paving, not a barrier all the way across.
+    close((-344,2504),(-349,2593),(-340.226,2544.31),(-336.79,2587.793),
+          (-337.14,2590.077),(-338.436,2591.588),(-340.963,2592.67))
+    close((-330,2510),(-323,2583))
+    close((-323,2585),(-318,2591),(-322.378,2588.281),(-320.313,2590.571))
+    close((-313,2589),(-272,2595),(-271.56,2586.015),(-270.029,2586.93),
+          (-269.245,2589.772),(-269.227,2592.566),(-270.153,2594.029))
+    close((-576,2523),(-572,2568))
+    close((-473,2551),(-564,2610),(-469.13,2596.733),(-469.414,2598.694),
+          (-470.698,2600.292),(-472.11,2601.76))
+    close((-585,2560),(-584,2566))
+    close((-755,2624),(-581,2607),(-754.46,2625.941),(-753.451,2626.921),
+          (-751.189,2627.091),(-583.689,2612.52),(-582.032,2611.891),(-581.05,2610.081))
+    close((-580,2624),(-635,2628))
+    close((-460,2690),(-471,2614),(-465.678,2619.113),(-466.643,2616.368),(-468.558,2614.563))
+    close((-335,2618),(-329,2681))
+    close((-319,2629),(-284,2681),(-314.836,2679.093),(-314.056,2681.593),
+          (-312.225,2682.829),(-310.453,2683.371))
+    close((-272,2680),(-292,2693),(-270.735,2680.842),(-270.25,2690.568))
+    # The missing east kerb of Ash leaves the adjacent apartment plots
+    # connected to the Grant carriageway. Carry the surveyed 7.9 m way
+    # beside the western tangent to the edge of the backdrop. At El
+    # Camino the south return ends short of the strip's closing edge.
+    edges.append(LineString([closest((-561,2718)),cal_point(2.952,294.18)]))
+    edges.append(LineString([closest((-743,2732)),*map(lambda uv:cal_point(*uv),[
+        (-180.191,207.054),(-181.036,207.652),(-181.66,208.537),
+        (-181.884,209.542),(-181.895,224.09)])]))
+    far = closest((-311,2695))
+    edges.append(LineString([far,(-313.171,2695.87),(-313.883,2697.972),(-309.728,2747.41)]))
+    return edges
+
+
+def frontage(x, cross=0):
+    # Perpendicular section at a given city x on the 300/400 block.
+    theta = -.0885746164359
+    return x-sin(theta)*cross, 2510.2928951+(x+582.92351731)*np.tan(theta)+cos(theta)*cross
+
+
+def district():
+    """Align the newer streetscape with the kerb extensions on either side.
+
+    The contemporary corners at Ash, the crosswalks either side of the
+    open stretch and the small planting wedges have their own kerb line.
+    Distances below follow the city exhibits from El Camino to Birch.
+    """
+    def points(profile):
+        return [frontage(x,d) for x,d in profile]
+    north = [
+        (-769,-10.516),(-764,-10.254),(-725,-10.04),(-723.646,-9.84),
+        (-714,-9.84),(-712,-10.06),(-704.6,-10.06),(-702.5,-9.54),(-694,-5.40),
+        (-692.44,-5.18),(-691.6,-5.68),(-693.23,-10.01),(-658.41,-10.01),
+        (-655.55,-7.13),(-654.018,-6.714),(-645.89,-6.714),(-644.08,-7.14),
+        (-642.985,-8.44),(-642.801,-9.937),(-623.92,-9.937),(-623,-8.072),
+        (-621.668,-7.56),(-603.62,-7.56),(-598.64,-5.23),(-574.892,-5.23),
+        (-571.448,-5.62),(-568.62,-7.869),(-567.221,-10.107),(-532.792,-10.107),
+        (-530.136,-5.12),(-529.367,-4.76),(-520.125,-4.76),(-518.713,-5.32),
+        (-511.19,-5.32),(-510.07,-5.826),(-507.807,-6.927),(-484.93,-6.927),
+        (-483.278,-7.49),(-481.372,-8.956),(-478.156,-10.231),(-465.35,-10.13)]
+    south = [
+        (-769,9.962),(-751,8.403),(-743.25,8.403),(-738.87,7.492),(-733.544,4.798),
+        (-720.01,4.798),(-718.756,5.304),(-718.024,7.29),(-718.024,9.98),
+        (-642.344,9.98),(-640.59,9.01),(-639.36,7.448),(-639.36,5.341),
+        (-638.99,4.022),(-637.484,3.734),(-626.325,3.734),(-624.618,4.214),
+        (-623.735,5.831),(-621.826,8.421),(-620.85,10.108),(-606.42,10.108),
+        (-605.71,7.054),(-593.767,7.054),(-590.092,8.214),(-588.77,10.467),
+        (-576.71,10.467),(-574.863,7.672),(-571.986,5.216),(-569.317,4.093),
+        (-564.601,4.093),(-562.813,5.405),(-560.488,9.991),(-522.96,9.991),
+        (-523.112,6.12),(-521.978,4.88),(-520.808,4.43),(-515.368,4.43),
+        (-513.385,5.08),(-508.552,7.873),(-505.499,8.238),(-504.074,10.12),
+        (-496.08,10.12),(-495.592,8.171),(-493.561,7.623),(-487.102,7.623),
+        (-482.459,8.082),(-479.331,9.868),(-465.35,10.10)]
+    return Polygon(points(north)+points(south[::-1]))
+
+
+def cal_point(u,v):
+    """Storefront coordinates along the avenue, measured east from Ash."""
+    a = -.0885746164359
+    return -582.92351731+cos(a)*u-sin(a)*v, 2510.2928951+sin(a)*u+cos(a)*v
+
+
+def cal_polygon(points):
+    return Polygon([cal_point(u,v) for u,v in points])
+
+
+def commercial_frontages(road):
+    """Resolve the two parallel survey lines into the narrower planted corners.
+
+    At Park the road meets a pair of separated crossings. East of them
+    the north row changes from diagonal to parallel bays. The city curb
+    file still shows full-depth parking around the mid-block crossing.
+    """
+    north = [
+        (119.96,-12.62),(120.12,-10.26),(120.81,-8.18),(121.61,-7.668),
+        (122.54,-7.512),(123.61,-7.568),(124.74,-7.883),(125.601,-8.491),
+        (127.045,-9.928),(167.74,-9.928),(171.221,-7.352),(174.91,-4.603),
+        (175.99,-4.213),(188.742,-4.173),(189.71,-4.319),(190.553,-4.793),
+        (191.063,-5.47),(191.26,-6.02),(191.26,-9.904),
+        (228.214,-9.904),(231.535,-4.897),(232.197,-4.438),(233.12,-4.298),
+        (257.548,-4.271),(258.402,-4.406),(259.212,-4.812),(259.777,-5.361),
+        (260.099,-6.273),(260.099,-9.829),(267.704,-9.829),
+        (268.074,-6.321),(268.537,-5.954),(292.28,-5.928),
+        (294.27,-4.617),(295.193,-4.156),(303.747,-4.176),(305.115,-4.405),
+        (306.472,-5.102),(307.444,-6.311),(308.097,-8.013),(308.221,-10.374)
+    ]
+    south = [
+        (119.931,12.742),(120.259,11.315),(121.198,9.916),(122.341,8.684),
+        (123.621,8.051),(124.871,7.831),(139.376,7.831),(144.942,5.061),
+        (146.634,4.57),(147.742,4.619),(149.543,6.503),(151.997,10.332),
+        (170.09,10.332),(168.487,6.188),(168.485,5.539),(168.949,4.921),
+        (169.826,4.589),(185.411,4.589),(188.746,10.332),
+        (223.96,10.332),(225.09,7.893),(225.991,7.383),(227.373,7.174),
+        (232.132,7.564),(234.627,8.433),(236.524,9.941),(237.631,11.723),
+        (238.018,13.378)
+    ]
+    end = [(249.972,13.17),(250.007,10.419),(250.529,9.036),(251.613,8.032),
+           (252.717,7.444),(254.106,7.298),(260.756,7.386),(262.473,7.746),
+           (267.525,10.411),(297.981,10.411),(299.374,9.712),(301.071,8.363),
+           (302.096,8.28),(303.637,8.589),(319.515,15.785)]
+    for sign, loop, limit in [(-1,north,12.682),(1,south,13.54),(1,end,16.02)]:
+        a,b = loop[0][0],loop[-1][0]
+        floor = [(b,0),(a,0)]
+        bounds = cal_polygon([(a,sign*limit),(b,sign*limit)]+floor)
+        road = road.difference(bounds).union(cal_polygon(loop+floor))
+    # At the mouths of Ash and Birch, an older curb line cuts back
+    # across the newer pedestrian corners. Follow the paving edge through
+    # each return, leaving the narrow centre island south of Birch intact.
+    for edge, far in [
+        ([(-7.196,8.214),(-6.53,8.617),(-6.071,9.384),
+          (-6.071,12.105),(-6.208,13.62)], -8.32),
+        ([(8.093,7.672),(7.103,8.551),(6.675,9.324),
+          (6.675,12.077),(6.043,14.05)], 8.82),
+        ([(105.18,-10.231),(106.203,-10.443),(106.782,-10.727),
+          (106.782,-13.477),(106.964,-14.09)], 104.96),
+        ([(120.81,-8.18),(120.363,-9.576),(120.036,-10.601),
+          (120.036,-13.467),(119.833,-14.072)], 121.366),
+        ([(103.917,9.821),(105.622,9.842),(106.786,9.867),
+          (106.786,12.34),(105.693,12.916),(103.04,13.202)], 101.29),
+        ([(122.341,8.684),(120.914,9.249),(120.325,9.647),
+          (120.325,12.355),(119.594,14.179)], 123.82)
+    ]:
+        centre = 0 if far<20 else 113.41
+        a,b = edge[0][1],edge[-1][1]
+        # The crosswalk falls between the painted stop line and the core
+        # of the junction. Keep both ends open to the side streets.
+        band = cal_polygon([(far,a),(centre,a),(centre,b),(far,b)])
+        fill = cal_polygon(edge+[(centre,b),(centre,a)])
+        road = road.difference(band).union(fill)
+    # Painted taper follows the rounded eastern end of this island.
+    median = [(122.602,.118),(122.8,-.417),(123.273,-.653),
+              (130.181,-1.758),(132.237,-1.789),(145.087,-.76),
+              (145.611,-.586),(145.913,-.183),(145.776,.371),(145.338,.67),
+              (133.34,1.714),(130.918,1.746),(123.44,.968),(122.839,.728)]
+    islands = [
+        [(303.421,5.772),(303.723,5.26),(304.102,5.083),(305.761,5.088),
+         (305.78,6.126),(305.3,6.948),(303.558,6.281)],
+        [(306.803,7.355),(307.209,6.574),(307.22,5.231),(309.243,5.780),
+         (314.069,7.614),(315.771,8.634),(316.429,9.71),(316.299,10.347),
+         (315.792,10.661),(314.5,10.497)]
+    ]
+    for outline in [median,*islands]:
+        road = road.difference(cal_polygon(outline))
+    return road
+
+
+def carriageway(axes):
+    boundaries = finish_edges(surveyed_edges())
+    cells = list(polygonize(unary_union(boundaries+[domain.boundary])))
+    # The railway separates the two connected road surfaces. Alternative
+    # paths, sidewalks, and the station plaza are added independently.
+    starts = [Point(0,1732),Point(-551,2508)]
+    surfaces = [next(p for p in cells if p.contains(start)) for start in starts]
+    # Keep the local street grid visible past the edge of the playable map.
+    for name, half, strip, walk, kind, mark, g in axes:
+        if name in ('Nevada Avenue','Staunton Court','Anton Court') or (
+                g.bounds[1]>2696 and (g.bounds[0]>-330 or name=='Grant Avenue' and g.bounds[0]>-610)):
+            surfaces.append(g.buffer(half,quad_segs=5))
+    asphalt = unary_union(surfaces)
+    # The old double rows of meters no longer stand in the road. Retain
+    # side streets, including their rounded corners at Birch and Ash.
+    band = Polygon([frontage(x,d) for x,d in
+                    [(-762.03,-11),(-476.362,-11),(-476.362,11.5),(-762.03,11.5)]])
+    asphalt = asphalt.difference(band).union(district().intersection(band))
+    for g in [Polygon([frontage(x,d) for x,d in
+              [(-588.85,9.683),(-576.272,9.683),(-576.22,14.05),(-588.872,14.05)]]),
+              Polygon([frontage(x,d) for x,d in
+              [(-486,-3.5),(-425,-3.5),(-425,3.5),(-486,3.5)]]),
+              Polygon([(-480.91,2441.82),(-469.422,2440.61),(-468.319,2453.721),(-479.875,2454.61)])]:
+        asphalt = asphalt.union(g)
+    # The road edge survey also traces the ramps below Alma at Oregon.
+    # Rejoin the two lips of the bridge above them for the through lanes.
+    deck = [(-165.0,2677.5),(-149.9,2677.5),(-147.81,2701.31),
+            (-147.96,2712.08),(-162.65,2712.08),(-164.02,2697.35)]
+    # Bryant continues across the far curb. The city edge survey ends
+    # right across its mouth. Remove the false curb between both returns.
+    throat = Polygon([(164.909,2696.18),(176.104,2696.18),(176.012,2722),
+                      (164.82,2722)])
+    asphalt = asphalt.union(throat)
+    return sh.set_precision(commercial_frontages(asphalt.union(Polygon(deck))), .001).simplify(.033)
+
+def old_sections(data, kind):
+    seam = LineString([(-380,join-.005),(466,join-.005)])
+    patches = []
+    for k,p,*holes in data['s']:
+        if k!=kind or min(p[1::2])>=join or max(p[1::2])<join-.005:
+            continue
+        g = Polygon(np.reshape(p,(-1,2)),[np.reshape(h,(-1,2)) for h in holes])
+        patches.append(g.buffer(0).intersection(seam))
+    intervals = sorted((line.bounds[0],line.bounds[2]) for line in
+                       parts(unary_union(patches),'LineString') if line.length>.07)
+    merged = []
+    for a,b in intervals:
+        if merged and a < merged[-1][1]+.01:
+            merged[-1] = (merged[-1][0],b)
+        else:
+            merged.append((a,b))
+    return merged
+
+
+def splice(data, kind, ground):
+    """Blend to the exact existing road and footpath vertices at Coleridge."""
+    end = join+9.32
+    cross = LineString([(-388,end),(466,end)])
+    after = sorted((p.bounds[0],p.bounds[2]) for p in parts(ground.intersection(cross),'LineString')
+                   if p.length>.10)
+    pieces = []
+    for a,b in old_sections(data,kind):
+        u,v = min(after, key=lambda q:abs(a+b-sum(q)))
+        if abs(u+v-a-b) > 10:
+            raise ValueError(f'Cannot join strip at {a:.3f}')
+        # Cover the seam itself so it does not acquire a transverse curb.
+        pieces.append(Polygon([(a,join-1),(a,join),(u,end),(v,end),(b,join),(b,join-1)]))
+    return ground.difference(box(-390,join-2,480,end)).union(unary_union(pieces))
+
+
+def replace(data, key, table, shapes):
+    """Preserve indices referenced by the independent civic and school surveys."""
+    rows = data[key]
+    extra, unused = [], []
+    for number, row in enumerate(rows):
+        p = row[1] if key=='s' else row
+        if max(p[1::2])<=join or max(p[::2])<=-380 or min(p[::2])>=466:
+            continue
+        if str(number) in data.get(table,{}):
+            raise ValueError(f'Existing graded crossing at {key}[{number}]')
+        clipped = []
+        if key=='s':
+            g = Polygon(np.reshape(p,(-1,2)),[np.reshape(h,(-1,2)) for h in row[2:]])
+            for section in parts(g.buffer(0).difference(footprint)):
+                add(clipped,section,row[0])
+        else:
+            g = LineString(np.reshape(p,(-1,2)))
+            clipped.extend(flat(s) for s in parts(g.difference(footprint),'LineString') if s.length>.024)
+        if clipped:
+            rows[number] = clipped[0]
+            extra.extend(clipped[1:])
+        else:
+            unused.append(number)
+    if len(unused)>len(shapes):
+        raise ValueError('Unexpected loss of street surfaces')
+    for i,n in enumerate(unused):
+        rows[n] = shapes[i]
+    ids = unused+list(range(len(rows),len(rows)+len(shapes)-len(unused)))
+    rows.extend(shapes[len(unused):])
+    rows.extend(extra)
+    return ids
+
+
+def crossing_geometry():
+    import subprocess
+    import json
+    program = """
+      import {calUnderCuts} from './src/calUnderCuts.js'
+      import {calParking} from './src/caltrainLot.js'
+      process.stdout.write(JSON.stringify([calUnderCuts,calParking]))
+    """
+    holes,lot = json.loads(subprocess.check_output(['node','--input-type=module','-e',program]))
+    return (unary_union([Polygon(np.reshape(h,(-1,2))) for h in holes]),
+            Polygon(np.reshape(lot,(-1,2))))
+
+
+def other_surfaces(axes, lot):
+    from calsites import acacia
+    housing = cal_polygon(acacia)
+    lots, paths, lanes, parks, sport = [lot], [], [], [], []
+    tracks = []
+    for name,half,strip,sw,kind,mark,g in axes:
+        if kind==4:
+            lanes.append(g.buffer(half,cap_style=2))
+    for q,t in map_layers()['ways']:
+        line = LineString(q)
+        if not line.intersects(footprint):
+            continue
+        x,z = line.centroid.coords[0]
+        station = -268<x<-125 and 2420<z<2740
+        way = t.get('highway')
+        if t.get('railway')=='rail' and not t.get('tunnel'):
+            tracks.append(line.buffer(3.25,cap_style=2))
+        if way in ('footway','cycleway','path','pedestrian') and t.get('access')!='private':
+            # In residential blocks, do not add the same walk twice.
+            if (t.get('footway') not in ('crossing','sidewalk') and not station and
+                    not t.get('tunnel') and not t.get('bridge') and t.get('layer','0')=='0'):
+                if -765<x<-293 and 2285<z<2655:
+                    # Rear walk from Ash to Birch clears both projecting
+                    # wings on the south side of the Sherman block.
+                    if line.centroid.distance(Point(-516,2653.7))<.62 and 109<line.length<111:
+                        line = LineString([cal_point(u,151.685) for u in (3.52,106.81)])
+                    paths.append(line.buffer(1.186,cap_style=2))
+                elif t.get('leisure')=='park':
+                    paths.append(line.buffer(.92,cap_style=2))
+        if way=='service' and not station and t.get('service')!='driveway' and not t.get('tunnel'):
+            if -780<x<-260 and z>2280:
+                lanes.append(line.buffer(2.873 if t.get('service')=='alley' else 2.54,cap_style=2))
+        if line.is_closed and len(q)>3:
+            g = Polygon(q).buffer(0)
+            if t.get('leisure')=='park':
+                parks.append(g)
+            if t.get('leisure') in ('pitch','playground'):
+                sport.append(g)
+            if (t.get('amenity')=='parking' and not station and not t.get('building')
+                    and t.get('parking') not in ('underground','multi-storey','rooftop') and g.area>36):
+                # Two polygons still show the old open lots at 231 Grant.
+                if housing.intersects(g):
+                    continue
+                lots.append(g)
+    return tuple(unary_union(group).intersection(footprint) for group in
+                 (lots,paths,lanes,parks,sport,tracks))
+
+
+def sidewalks(data, asphalt, lot):
+    # Distinct survey cross-sections at the station, parking blocks and
+    # tree-lined streets east of Alma. Do not run a sidewalk up the tracks.
+    base = asphalt.buffer(2.703,quad_segs=4).difference(asphalt.buffer(1.254,quad_segs=4))
+    urban = box(-946,2280,-252,2746)
+    alma_side = box(-187,join-1,-161,2663)
+    # Continue the pavement under the backing edge of the loop curb.
+    # A residential planting strip here left an exposed ribbon of turf
+    # between the kerb and the independently triangulated plaza.
+    plaza_edge = box(-265,2475,-206,2501)
+    area = urban.union(alma_side).union(plaza_edge)
+    walk = base.difference(area)
+    walk = walk.union(asphalt.buffer(2.368,quad_segs=4).intersection(area))
+    frontage_zone = Polygon([frontage(x,d) for x,d in
+                             [(-765,-14.394),(-263,-14.394),(-263,14.39),(-765,14.39)]])
+    walk = walk.union(frontage_zone)
+    birch_edge = cal_polygon([(103.17-(v-247)*.022+e,v) for v,e in
+                              [(246,0),(246,2.78),(284,2.78),(284,0)]])
+    walk = walk.union(birch_edge)
+    walk = walk.difference(asphalt).difference(lot)
+    return splice(data,2,walk)
+
+
+def curbs(asphalt, cuts):
+    import shapely.geometry.polygon as polygon
+    rows = []
+    edges = []
+    for g in parts(asphalt):
+        p = polygon.orient(g,-1)
+        for ring in [p.exterior,*p.interiors]:
+            section = LineString(ring.coords).intersection(footprint).difference(cuts)
+            for line in parts(section,'LineString'):
+                if line.length<=.096:
+                    continue
+                edges.append(line)
+                length, q = 0, []
+                for vertex in line.coords:
+                    if q:
+                        length += dist(q[-1],vertex)
+                    q.append(vertex)
+                    if length > 47.8:
+                        rows.append(flat(LineString(q)))
+                        q, length = [vertex], 0
+                if length>.064:
+                    rows.append(flat(LineString(q)))
+    return rows, unary_union(edges)
+
+
+def ground(data, axes):
+    cuts, station = crossing_geometry()
+    lots, paths, lanes, parkland, fields, tracks = other_surfaces(axes,station)
+    asphalt = splice(data,1,carriageway(axes))
+    kerbs, edge = curbs(asphalt,cuts)
+    # Below-grade garages at the two Eichler buildings on Grant and
+    # across from the garage ramp at Birch. The site mesh supplies the
+    # approach and retaining walls down to the garage doors.
+    courts = [(92.237,211.124,98.891,230.082),
+              (-14.935,230.819,-7.889,236.213),
+              (-82.272,210.212,-76.826,216.149)]
+    cuts = unary_union([cuts]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
+                               for u,v,U,V in courts])
+    frame = footprint.difference(cuts)
+    road = asphalt.intersection(frame)
+    walk = sidewalks(data,asphalt,station).union(paths).intersection(frame).difference(road)
+    parking = lots.intersection(frame).difference(road).difference(walk)
+    alleys = lanes.intersection(frame).difference(unary_union([road,walk,parking]))
+    pavement = unary_union([road,walk,parking,alleys,tracks])
+    pitches = fields.intersection(frame).difference(pavement)
+    earth = frame.difference(road)
+    patches = []
+    for g,kind in [(earth,0),(road,1),(walk,2),(alleys,5),(parking,6),(pitches,7)]:
+        # The tile edge cannot fall within the flared mouth of a drive.
+        # Keep the full lengths of the two Bryant strips on a single tile.
+        patch(patches,sh.set_precision(g,.001),kind,
+              seams={(128,0):[(-1000,165,{2560:2553.80,2624:2626.10}),
+                              (175,180,{2304:2305.31,2560:2564.408,2624:2620.884})],
+                     (192,0):[(-5000,5000,{2432:2426.35})]})
+    print('Ground',len(patches),'polygons',len(kerbs),'curb sections',
+          int(edge.length),'m of curb',int(road.area),'m² roadway')
+    return dict(pavement=pavement,streets=road,grass=earth,curb=edge,bed=cuts,
+                park=parkland,pitch=pitches,tracks=tracks,walk=walk,trail=paths,
+                patches=patches,kerbs=kerbs)
+
+
+def append_roads(data, axes):
+    """Keep entering road segments whole, with no duplicate labels at the seam."""
+    kept, arms = [], defaultdict(list)
+    for row in data['r']:
+        name,h,strip,sw,kind,mark,p = row
+        if max(p[1::2])<=join or max(p[::2])<=-380 or min(p[::2])>=466:
+            kept.append(row)
+            continue
+        if name==alma:
+            # A single original row spans the rail corridor from the creek.
+            # Retain all its northern vertices, including the grade crossing.
+            line = LineString(np.reshape(p,(-1,2)))
+            top = box(-4000,-2000,4000,join)
+            kept.append([*row[:-1],flat(line.intersection(top))])
+        elif min(p[1::2])<join:
+            kept.append(row)
+    data['r'] = kept
+    data['i'] = [v for v in data['i'] if not footprint.contains(Point(v[:2]))]
+    for name,h,strip,sw,kind,mark,line in axes:
+        if not line.intersects(footprint):
+            continue
+        if line.bounds[1]>=join:
+            for part in parts(line.intersection(footprint),'LineString'):
+                if part.length>.063:
+                    data['r'].append([name,h,strip,sw,kind,mark,flat(part)])
+        elif name==alma:
+            _,z = line.coords[-1]
+            data['r'].append([name,h,strip,sw,kind,mark,[-173,join,*flat(line)[-2:]]])
+        if kind==4:
+            continue
+        q = list(line.coords)
+        for (x,z),(u,v) in ((q[0],q[1]),(q[-1],q[-2])):
+            if not footprint.contains(Point(x,z)):
+                continue
+            key = next((p for p in arms if hypot(x-p[0],z-p[1])<1.32),(round(x,3),round(z,3)))
+            a = round(atan2(v-z,u-x),4)
+            if any(abs(sin(a-r[1]))<.052 and cos(a-r[1])>.94 for r in arms[key]):
+                continue
+            arms[key].append([name,a,h,kind])
+    return arms
+
+def junctions(data, arms):
+    import markings
+    from scipy.spatial import cKDTree
+
+    controls = defaultdict(list)
+    for x,z,tags in map_layers()['nodes']:
+        k = tags.get('highway')
+        if k in ('traffic_signals','stop'):
+            controls[k].append((x,z))
+    paint = np.load(folder/'paint.npy',mmap_mode='r')
+    bright = cKDTree(paint[:,:2])
+    result = []
+    for (x,z), group in arms.items():
+        names = {row[0] for row in group}
+        if len(names)<2 or z>2658 or z<join or x>435 or x<-874:
+            continue
+        if cal in names or camino in names:
+            # The cycle crossings and split medians have their own marks.
+            continue
+        if 'Oregon Expressway' in names or any('Lane' in n for n in names):
+            continue
+        if name_is_driveway(names):
+            continue
+        signals = int(any(hypot(u-x,v-z)<13.55 for u,v in controls['traffic_signals']))
+        stops = []
+        pts = paint[bright.query_ball_point((x,z),32)]
+        pts[:,:2] -= (x,z)
+        for index, arm in enumerate(group):
+            name,angle,half,kind = arm
+            u,v = cos(angle), sin(angle)
+            if any(1.8 < u*(X-x)+v*(Z-z) < 18.3 and abs(v*(X-x)-u*(Z-z))<3.24
+                   for X,Z in controls['stop']):
+                stops.append(index)
+            other = next(a[2] for a in group if a[0]!=name)
+            xx,zz,val = markings.strip(pts,angle,other,half)
+            rec = markings.arm(x,z,half,angle,xx,zz,val,other)
+            if rec:
+                arm.append(rec)
+        if names == {'North California Avenue','Bryant Street'}:
+            stops = list(range(len(group)))
+        result.append([x,z,group,signals,stops])
+    data['i'].extend(result)
+    print('Junctions',len(result),'signals',sum(t[3] for t in result),
+          'stops',sum(len(t[4]) for t in result),
+          'measured crossing marks',sum(len(a)>4 for t in result for a in t[2]))
+    return result
+
+
+def name_is_driveway(names):
+    return any(t in names for t in ('Waverley Oaks (Private)','(none)',''))
+
+
+def avenue_landings(ramps, diagonal, cuts, openings, ring):
+    """The raised extensions at Park need ramps independent of road width.
+
+    As for the other intersections, a straight curb takes a section of
+    the recorded width. At a return use the two measured depths of the
+    1.574 m wings so a single diagonal ramp can serve both crossings.
+    """
+    from math import pi
+    # The aisle west of the service exit, Park at the Central arcade,
+    # then Park again at the turn toward the station.
+    straight = [
+        (-54.075,-9.937,pi,1.321),(-54.075,3.734,0,1.022),
+        (-6.071,10.72,pi/2,1.273),(6.675,10.72,-pi/2,1.273),
+        (106.782,-12.07,pi/2,1.312),(120.036,-12.07,-pi/2,1.312),
+        (106.786,11.02,pi/2,1.126),(120.325,11.02,-pi/2,1.21),
+        (178.34,-4.205,pi+.0031,1.642),(178.34,4.589,0,1.661),
+        (236.754,-4.294,pi+.0011,1.613),(250.482,-4.279,pi+.0011,1.598),
+        (306.55,9.908,.421,1.766),(324.08,-10.85,-1.487,1.363),
+        # Short paired approaches keep the openings on the straight
+        # kerbs around the tight turns by the park and Mayfield Manor.
+        (-9.65,195.982,pi+.002,1.079),(-9.65,207.107,.0018,1.079),
+        (8.13,195.371,pi+.0015,1.024),(8.13,207.915,.0015,1.024),
+        (-4.811,192.512,pi/2+.0042,1.009),(3.414,192.512,-pi/2+.0028,1.011),
+        (-4.862,211.047,pi/2+.0013,1.01),(3.06,211.047,-pi/2+.0013,1.01)
+    ]
+    fans = [
+        # El Camino at California, clockwise from the NW corner.
+        (-214.451,-8.781,2.206,0.224,0.213),
+        (-180.970,-12.030,4.192,0.410,0.413),
+        (-180.926,11.458,-1.115,0.295,0.289),
+        (-214.428,8.729,0.944,0.214,0.223),
+        # El Camino at Cambridge, clockwise from the NW corner.
+        (-208.577,-106.658,2.406,0.382,0.377),
+        (-173.863,-108.508,4.146,0.463,0.467),
+        (-177.274,-93.722,-0.794,0.459,0.459),
+        (-213.199,-92.075,0.706,0.211,0.212),
+        # El Camino at College, clockwise from the NW corner.
+        (-181.631,-209.111,2.317,0.249,0.252),
+        (-149.099,-199.691,4.050,0.419,0.419),
+        (-154.333,-183.703,-0.805,0.508,0.511),
+        (-187.058,-190.950,1.285,0.484,0.480),
+        # Birch at Grant. The two narrow planted medians stay beyond
+        # the crossing bands, including the southbound nose.
+        (104.905,194.125,2.295,.222,.221),
+        (124.113,194.247,-2.303,.213,.215),
+        (124.442,209.272,-.778,.199,.198),
+        (104.446,209.256,.752,.181,.181),
+        (236.307,9.768,.765,.148,.305),
+        (251.34,8.285,-.749,.231,.32),
+        (306.01,-4.865,2.552,.272,.376),
+        (308.502,-11.44,1.65,-.082,.189),
+    ]
+    def cut(x,z,a,w,depth,reach):
+        u,v = cos(a),sin(a)
+        shape = ring(x,z,u,v,w,w,-.234,depth)
+        if any(shape.intersects(r) for r in cuts):
+            raise ValueError(f'Cal Ave ramp already covered at {x}, {z}')
+        cuts.append(shape)
+        openings.append(ring(x,z,u,v,w-.002,w-.002,-.192,reach))
+
+    for i,j,a,w in straight:
+        x,z = cal_point(i,j)
+        angle = a-.0885746164359
+        cut(x,z,angle,w,1.496,.206)
+        ramps.append([x,z,angle,w,''])
+    for i,j,a,left,right in fans:
+        x,z = cal_point(i,j)
+        angle = a-.0885746164359
+        cut(x,z,angle,1.574,1.826,.69)
+        diagonal.append([x,z,angle,1.826,left,right])
+
+    # Oregon Avenue is on the town grid, across the bicycle boulevard
+    # just north of the expressway. Only the near crosswalk is playable.
+    for x,z,angle,left,right in [
+            (163.982,2659.809,2.327,.404,.397),
+            (177.003,2659.772,-2.324,.361,.365)]:
+        cut(x,z,angle,1.574,1.826,.69)
+        diagonal.append([x,z,angle,1.826,left,right])
+
+
+def parking_entries(kerbs):
+    """Find the tangent to the curb under each flared commercial drive.
+
+    Three of these driveways straddle adjacent tiles of pavement. Make one
+    cut across every affected tile, keeping the footpath graph continuous.
+    The sign selects the direction of ascent along the curb normal.
+    """
+    entries = [
+        # Centre in avenue coordinates, left normal into the lot, half
+        # width including both flares, flare length and attached parcel.
+        (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        (78.265,208.01,0,1,2.35,.479,43235), # between Grant courts
+        (95.564,208.068,0,1,3.9325,.479,65720), # Birch apartments
+        (-79.549,207.003,0,1,3.297,.49,43210), # south side of Grant
+        (-4.892,233.516,-1,0,3.295,.49,43211), # west side of Ash
+        (-4.741,175.52,-1,0,2.444,.509,43221), # Ash at Grant
+        (72.30,113.38,0,1,3.15,.546,43236),    # 385 Sherman
+        (91.92,113.42,0,1,4.008,.563,43234),   # Sherman at Birch
+        (75.36,195.47,0,-1,3.04,.507,43240),    # Grant, north side
+        (87.79,100.89, 0,-1,5.304,.723,66560),  # 350 Sherman
+        (168.26,111.43,0,1,3.137,.572,43244),  # Sherman, west
+        (196.49,111.52,0,1,3.76,.58,43244),     # Sherman, east
+        (141.13,196.29,0,-1,3.762,.572,43244),  # Grant, west
+        (197.41,196.46,0,-1,4.56,.57,43244),    # Grant, east
+        (237.86,143.69,-1,0,4.263,.553,43244),  # Park Boulevard
+        (199.85,103.41,0,-1,2.675,.55,2200250),
+        (213.91,103.43,0,-1,3.425,.57,2200251),
+        (107.29,-67.02,-1,0,3.389,.548,59423),  # Birch
+        (37.40,-94.53,0,1,3.844,.641,59423),   # Cambridge, west
+        (80.50,-94.53,0,1,3.973,.568,59423),   # Cambridge, east
+        (194.76,-9.904,0,-1,3.344,.491,43238), # marked exit at 260
+        (263.89,-9.829,0,-1,3.468,.513,43243), # Mollie Stone's
+    ]
+    edges = [LineString([a,b]) for row in kerbs
+             for a,b in zip(zip(row[::2],row[1::2]),zip(row[2::2],row[3::2]))
+             if dist(a,b)>6]
+    for i,j,n,m,w,taper,gid in entries:
+        p = Point(cal_point(i,j))
+        inside = Point(cal_point(i+n,j+m))
+        edge = min(edges,key=p.distance)
+        foot = edge.project(p)
+        if min(foot,edge.length-foot)<w or p.distance(edge)>.082:
+            raise ValueError(f'No curb for {gid} near {i}, {j}')
+        x,z = edge.interpolate(foot).coords[0]
+        (a,b),(c,d) = edge.coords
+        u,v = (c-a)/edge.length,(d-b)/edge.length
+        if (inside.y-z)*u < (inside.x-x)*v:
+            u,v = -u,-v
+        # West of El Camino the accessible drive slopes across the
+        # full width of the older sidewalk to the mouth of the lot.
+        depth = 2.374 if gid==67575 else 1.267
+        yield [x,z,u,v,w,depth,taper,gid,'apron']
+
+
+def ramps(data, geoms):
+    # Reuse the crossing fitter without renumbering surfaces north of
+    # Churchill. The street tables below refer to the same arm objects.
+    from ramps import bake
+    subset = dict(s=geoms['patches'],k=geoms['kerbs'],i=geoms['junctions'],
+                  b=[b for b in data['b'] if max(b[4][1::2])>join-20],
+                  t=[t for t in data['t'] if t[1]>join-20])
+    entries = list(parking_entries(geoms['kerbs']))
+    bake(subset, extended=True, aprons=entries, landings=avenue_landings)
+    data.setdefault('surveyedAprons',[]).extend(entries)
+    for table, slots in [('cutwalk','surfaceSlots'),('cutcurb','curbSlots')]:
+        for i,sections in subset[table].items():
+            index = str(geoms[slots][int(i)])
+            if index in data[table]:
+                raise ValueError(f'Overlapping curb survey {table} {index}')
+            data[table][index] = sections
+    for key in ('ramps','diagonal'):
+        data[key].extend(subset[key])
+
+
+def generate(data):
+    axes = roads()
+    arms = append_roads(data,axes)
+    geoms = ground(data,axes)
+    geoms['junctions'] = junctions(data,arms)
+    geoms['surfaceSlots'] = replace(data,'s','cutwalk',geoms['patches'])
+    geoms['curbSlots'] = replace(data,'k','cutcurb',geoms['kerbs'])
+    from southcontext import extend,far_blocks
+    extend(data)
+    geoms['horizonTrees'] = far_blocks(data,cal_point,footprint)
+    data['oldPaloAlto'] = True
+    return geoms

@@ -207,7 +207,7 @@ def restore(orchard,w):
     log('Additional inferred stems',count)
 
 
-def ownership(rows):
+def ownership(rows, workers=5):
     # Assign a half-metre cell to a plausible crown. Soft costs allow a
     # tall redwood to overhang a nearby ornamental tree, and keep the
     # height of the larger of the two out of its neighbor's canopy.
@@ -229,7 +229,7 @@ def ownership(rows):
         sl=slice(start,start+125000)
         x,z=xy(i[sl],j[sl])
         y=raw[i[sl],j[sl]]
-        d,idx=trees.query(np.c_[x,z],k=5,workers=5)
+        d,idx=trees.query(np.c_[x,z],k=5,workers=workers)
         ratio=y[:,None]/H[idx]
         cost=d/(1.186+prior[idx]**.768)
         cost+=np.maximum(0,ratio-1.021)*2.6+np.maximum(0,.661-ratio)*.85
@@ -276,9 +276,9 @@ def coefficients(r):
     flares=pair(3,.677,mean*.21)
     return mean,np.c_[shift,oval, flares]
 
-def fit(orchard):
+def fit(orchard, workers=5):
     rows=orchard.rows
-    prior,hi,rhos,obs=ownership(rows)
+    prior,hi,rhos,obs=ownership(rows,workers)
     mean,vectors=coefficients(rhos)
     rowsOut=[]
     for j,(t,form,genus) in enumerate(rows):
