@@ -2160,6 +2160,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb+=galleryLight(p,n,f.mood.z)*base*ao;
  if(p.y>5.981f&&p.y<68.165f&&p.x< -1680.f&&p.x> -1724.f&&p.z>850.f&&p.z<902.f)
   rgb+=towerLight(p,n,eye,base,f.mood.z)*ao;
+ if(nearChurch(p))
+  rgb=memorialLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z);
  if(nearBing(p))
   rgb=bingLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
  if(m==145)rgb=base*roofRadiance(f);

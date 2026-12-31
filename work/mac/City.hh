@@ -121,6 +121,7 @@ struct City{
  bool threaded=false;
  Player p,observer;
  bool third=false,seated=false,bench=false;
+ int church=0; // 1 runner, 2 wood, 3 marble
  // A route query refreshes the HUD with a short tick. Preserve the
  // player's camera, bicycle and steady setting during that tick.
  int routeFlags=0;
@@ -769,7 +770,8 @@ struct City{
   platform=[a[35] intValue];boarding=[a[36] boolValue];shuttle=[a[37] intValue];atPlatform=[a[38] intValue];
   tower=a.count>39?[a[39] intValue]:outside;
   recital=a.count>40?[a[40] intValue]:0;
-  if(tower!=outside)cycling=false;
+  church=a.count>41?[a[41] intValue]:0;
+  if(tower!=outside||church)cycling=false;
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];

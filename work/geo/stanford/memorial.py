@@ -7,8 +7,21 @@ from collections import defaultdict
 import math
 import numpy as np
 
+hall = 'buildings/w836474103-memorial-church.glb'
 anchor = np.array([-1968.68675108, 0., 693.44999573])
 axes = np.array([[.39723853,0.,.91771511], [0.,1.,0.], [.91771511,0.,-.39723853]])
+
+
+def entrance(name,points,ix):
+    """Unseal just the painted leaves inside the middle bronze frame."""
+    if name != 'sol_church_art':
+        return ix
+    local = np.einsum('ij,kj->ki',axes,points-anchor)
+    u,y,d = local[ix].transpose(2,0,1)
+    closed = ((abs(u-.461)<.78) & (abs(y-8.726)<1.1) & (abs(d-28.498)<.003)).all(1)
+    if closed.sum()!=2:
+        raise ValueError('Changed centre door at Memorial Church')
+    return ix[~closed]
 
 
 def undercourt(points):
@@ -25,9 +38,10 @@ def undercourt(points):
 class Portico:
     def __init__(self):
         self.batches = defaultdict(list)
+        self.hinge = None
 
     def face(self, finish, *corners):
-        self.batches[finish].append(corners)
+        self.batches[finish,self.hinge].append(corners)
 
     def panel(self,u,y,d,w,h,finish):
         self.face(finish,(u+w/2,y,d),(u-w/2,y,d),(u-w/2,y+h,d),(u+w/2,y+h,d))
@@ -62,12 +76,16 @@ class Portico:
         for offset in [0.,h-t]:
             self.box(u,y+offset,d,w,t,.012,finish)
 
-    def entrance(self,u,sill,width,height):
+    def entrance(self,u,sill,width,height,opening=False):
         bronze='blackened bronze'
         edge='cast bronze'
         light='polished brass'
         d=28.631
-        self.box(u,sill,d,width+.054,height+.022,.15,bronze)
+        if opening:
+            for s in (-1,1):
+                self.box(u+s*width*.5,sill,d,.057,height,.157,bronze)
+        else:
+            self.box(u,sill,d,width+.054,height+.022,.15,bronze)
         self.trim(u,sill,d+.021,width+.051,height+.018,.045,edge)
         # A leaded fanlight fits the semicircular recess over the lintel.
         for j in range(18):
@@ -83,6 +101,19 @@ class Portico:
             U=u+width*.232*sign
             W=width*.447
             D=d+.019
+            if opening:
+                # Both doors swing inward. The player and the trailing lens
+                # share the hinge and the sweep of the applied metalwork.
+                half=width*.5-.018
+                U=u+sign*(half+.006)*.5
+                self.hinge=(u+sign*half,d-.031,sign)
+                self.box(U,sill+.013,d+.005,half-.006,height-.018,.079,bronze)
+                for dz in (.075,.099):
+                    self.face(edge,(U-.44*W,sill+.07,d-dz),(U+.44*W,sill+.07,d-dz),
+                              (U+.44*W,sill+height-.07,d-dz),(U-.44*W,sill+height-.07,d-dz))
+                for dy in (.2,.845,1.836):
+                    self.box(U,sill+dy,d-.093,.61,.063,.027,bronze)
+                self.box(U,sill+.943,d-.123,.62,.038,.058,light)
             self.panel(U,sill+.018,D,W,height-.045,edge)
             self.trim(U,sill+.06,D+.012,W*.92,height-.128,.022,bronze)
             self.trim(U,sill+.192*height,D+.022,W*.63,.561*height,.026,bronze)
@@ -115,11 +146,13 @@ class Portico:
             self.oval(H+.009,sill+.457*height,D+.069,.041,.048,edge)
             self.oval(H-.01,sill+.466*height,D+.07,.018,.016,light,8)
 
+            self.hinge=None
+
     def complete(self):
         self.entrance(5.692,7.669,1.462,2.096)
-        self.entrance(.466,7.636,1.514,2.172)
+        self.entrance(.461,7.636,1.514,2.172,True)
         self.entrance(-4.969,7.574,1.302,2.201)
-        for name,faces in self.batches.items():
+        for (name,hinge),faces in self.batches.items():
             raw=np.array(faces).reshape(-1,4,3)
             pos=np.einsum('ijk,kl->ijl',raw,axes)+anchor
             n=np.cross(pos[:,1]-pos[:,0],pos[:,2]-pos[:,0])
@@ -129,8 +162,13 @@ class Portico:
             p=pos.reshape(-1,3)[ix]
             good=np.linalg.norm(np.cross(p[:,2]-p[:,0],p[:,1]-p[:,0]),axis=1)>1.e-9
             rgb,rough=finishes[name]
-            yield (pos.reshape(-1,3),np.repeat(n,4,axis=0),ix[good],
-                   np.array(rgb),{'name':name,'pbrMetallicRoughness':{'roughnessFactor':rough}})
+            mat={'name':name,'pbrMetallicRoughness':{'roughnessFactor':rough}}
+            if hinge:
+                u,d,direction=hinge
+                pivot=anchor+np.array([u,0.,d])@axes
+                uv=[direction*(4096.+pivot[0]),4096.+pivot[2]]
+                mat['uv']=np.broadcast_to(uv,(len(raw)*4,2))
+            yield pos.reshape(-1,3),np.repeat(n,4,axis=0),ix[good],np.array(rgb),mat
 
 
 finishes={

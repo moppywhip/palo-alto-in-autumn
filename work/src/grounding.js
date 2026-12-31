@@ -54,6 +54,7 @@ import {gatewayWalls} from './university100.js'
 import {diningWalls} from './university473Plan.js'
 import {roofNav} from './presidentRoofPlan.js'
 import {carName,terraceName,upperY} from './graduateLift.js'
+import {churchFloor} from './memorialChurch.js'
 import {towerRoom} from './hooverLift.js'
 import {hotelWalls} from './graduatePlan.js'
 import {wallsShops} from './university468Plan.js'
@@ -495,7 +496,7 @@ export class Grounds{
  }
  here(p){
   if(onBookSite(p.x,p.z))return bookName
-  if(atStanford(p.x,p.z))return towerRoom(p)??campusArea(p.x,p.z)
+  if(atStanford(p.x,p.z))return churchFloor(p)?'Memorial Church':towerRoom(p)??campusArea(p.x,p.z)
   if(p.lift)return carName
   if(p.terrace)return terraceName
   const {x,z}=p

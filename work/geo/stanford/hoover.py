@@ -8,6 +8,7 @@ strip, light margins and apron at the foot of the stair.
 """
 from math import cos, sin
 import numpy as np
+from courtyard import train_crown
 from pieces import Pieces
 
 hall='buildings/w232805688-hoover-tower.glb'
@@ -35,42 +36,13 @@ def shape_crowns(models, plants):
     coords = local(plants[trees,:3].astype(float))
     for index, (x,y,z) in zip(trees,coords):
         plant = plants[index]
-        label, height, radius, levels = models[int(plant[7])]
+        height = models[int(plant[7])][1]
         if y+height*plant[3]<landing or y>landing+4.24:
             continue
         # Support plane normal points from the root toward the nearest
         # part of the facade. Leave enough clearance for gusts.
         delta = np.clip([x,z],[-16.6,-14.68],[16.6,-5.509])-[x,z]
-        distance = np.linalg.norm(delta)
-        c,s = map(float,plant[4:6])
-        scale = np.hypot(c,s)
-        reach = (distance-.277)/scale
-        if reach>=radius or reach<=0:
-            continue
-        world = axis[[0,2],:][:,[0,2]].T@(delta/distance)
-        normal = np.array([[c,s],[-s,c]])@world/scale
-        side = [np.einsum('ij,j->i',p['p'][:,[0,2]],normal) for p,_ in levels]
-        if max(q.max() for q in side)<reach:
-            continue
-        # Ease the growth towards an asymptote at the wall. Correct the
-        # normals with the inverse transpose of that local compression.
-        mesh = []
-        for (src, indices), q in zip(levels,side):
-            v = src.copy()
-            span = .59*reach
-            excess = np.maximum(0.,q-(reach-span))
-            factor = (1.+(excess/span)**2)**-.5
-            v['p'][:,[0,2]] += ((factor-1.)*excess)[:,None]*normal
-            mask = excess>0.
-            n = v['n'][mask,:3].astype(float)
-            v0 = np.einsum('ij,j->i',n[:,[0,2]],normal)*(factor[mask]**-3-1.)
-            n[:,[0,2]] += v0[:,None]*normal
-            n *= 126./np.maximum(.001,np.linalg.norm(n,axis=1,keepdims=True))
-            assert np.isfinite(n).all() and np.all(np.linalg.norm(n,axis=1)>125.)
-            v['n'][mask,:3] = np.rint(n)
-            mesh.append((v,indices))
-        plant[7] = len(models)
-        models.append(('courtyard_'+label,height,radius,mesh))
+        train_crown(models,plant,axis,delta)
 
 
 def entry(key,points,ix):

@@ -21,6 +21,15 @@ from PIL import Image
 from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
+import memorial_room
+import memorial_arch
+import memorial_loft
+import memorial_pews
+import memorial_roof
+import memorial_art
+import memorial_chancel
+import memorial_organ
+import memorial_wings
 import gridiron
 import bowl
 import courtyard
@@ -197,6 +206,11 @@ class Library:
             inlay=-25
         if name=='tactile tile':
             inlay=-24
+        if name in memorial_room.finishes:
+            inlay=memorial_room.finishes[name]
+        if name=='sol_church_step_tread':
+            inlay=-3
+            surface=2
         if name in bing.finishes:
             inlay=bing.finishes[name]
         if name=='hoover carpet':
@@ -280,6 +294,8 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name==memorial.hall:
+                ix=memorial.entrance(material.get('name'),coords,ix)
             if name==bing.hall:
                 ix=bing.retain(material.get('name'),coords,ix)
                 if not len(ix):
@@ -518,8 +534,17 @@ class District:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
             self.overlay(None,cantor.fittings(),'buildings','Cantor forecourt')
-        if name=='buildings/w836474103-memorial-church.glb':
+        if name==memorial.hall:
             self.overlay(source,memorial.Portico().complete(),'buildings','bronze doors')
+            self.overlay(None,memorial_room.floor(),'ground','Memorial Church paving')
+            self.overlay(None,memorial_arch.bones(),'buildings','Memorial Church arcades')
+            self.overlay(None,memorial_loft.hall(),'buildings','Memorial Church gallery')
+            self.overlay(None,memorial_pews.pews(),'buildings','Memorial Church pews')
+            self.overlay(None,memorial_roof.ceilings(),'buildings','Memorial Church rafters')
+            self.overlay(None,memorial_art.paintings(),'buildings','Memorial Church artwork')
+            self.overlay(None,memorial_chancel.chancel(),'buildings','Memorial Church chancel')
+            self.overlay(None,memorial_organ.organs(),'buildings','Memorial Church pipework')
+            self.overlay(None,memorial_wings.galleries(),'buildings','Memorial Church transepts')
 
     def overlay(self,model,geometry,category,label):
         for pos,normal,ix,rgb,mat in geometry:

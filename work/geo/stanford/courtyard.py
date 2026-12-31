@@ -17,6 +17,44 @@ beds=((-11.37,-4.07),(1.79,8.49))
 sections=((-8.52,-.94),(.94,9.235))
 
 
+def train_crown(models,plant,frame,delta):
+    """Bend only the part of a crown facing a wall. Shared across LODs,
+    shadow casting and reflections. Delta runs from root to wall in the
+    building frame, in metres on the ground plane.
+    """
+    label,height,radius,levels=models[int(plant[7])]
+    distance = np.linalg.norm(delta)
+    c,s = map(float,plant[4:6])
+    scale = np.hypot(c,s)
+    reach = (distance-.277)/scale
+    if reach>=radius or reach<=0:
+        return
+    world = frame[[0,2],:][:,[0,2]].T@(delta/distance)
+    normal = np.array([[c,s],[-s,c]])@world/scale
+    side = [np.einsum('ij,j->i',p['p'][:,[0,2]],normal) for p,_ in levels]
+    if max(q.max() for q in side)<reach:
+        return
+    # Ease the growth towards an asymptote at the wall. Correct the
+    # normals with the inverse transpose of that local compression.
+    mesh = []
+    for (src, indices), q in zip(levels,side):
+        v = src.copy()
+        span = .59*reach
+        excess = np.maximum(0.,q-(reach-span))
+        factor = (1.+(excess/span)**2)**-.5
+        v['p'][:,[0,2]] += ((factor-1.)*excess)[:,None]*normal
+        mask = excess>0.
+        n = v['n'][mask,:3].astype(float)
+        v0 = np.einsum('ij,j->i',n[:,[0,2]],normal)*(factor[mask]**-3-1.)
+        n[:,[0,2]] += v0[:,None]*normal
+        n *= 126./np.maximum(.001,np.linalg.norm(n,axis=1,keepdims=True))
+        assert np.isfinite(n).all() and np.all(np.linalg.norm(n,axis=1)>125.)
+        v['n'][mask,:3] = np.rint(n)
+        mesh.append((v,indices))
+    plant[7] = len(models)
+    models.append(('courtyard_'+label,height,radius,mesh))
+
+
 def plant(x,y,z,width):
     group=np.flatnonzero((abs(x-origin[0])<23)&(abs(z-origin[2])<23))
     u=c*(x[group]-origin[0])+s*(z[group]-origin[2])

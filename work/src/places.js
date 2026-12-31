@@ -36,7 +36,7 @@ export const places=[
  stop('zola','Zola + BarZola','Zola','585 Bryant Street',179.84,126.301,-.438,.043,183.881,124.621,1.656,16,'Walk past the window lounge. Turn left through the curtains for the dining room, or take a seat by the bar. Press Q to sit.')
 ]
 if(connected)places.push(
- stop('quad','Main Quad','Main Quad','Memorial Church',-1887,657,2.713,.121,-1950,684,17.34,118,'Walk into the court through the sandstone gallery. Look up at the mosaic over the three bronze doors.'),
+ stop('quad','Main Quad','Main Quad','Memorial Church',-1887,657,2.713,.121,-1950,684,17.34,118,'Step through the middle bronze doors below the mosaic. Press Q beside a pew to sit under the dome.'),
  stop('stanford-oval','The Oval','The Oval','End of Palm Drive',-1643,565.1,2.75,.034,-1659,559,2.57,114,'Follow the path beside the lawn up toward the arches of Memorial Court.'),
  stop('palm','Palm Drive','Palm Drive','Stanford Arboretum',-1073,290.77,2.745,.031,-1108,307.32,5.62,112,'The shared paths on both sides lead back through the gates to University Avenue. Press B to ride.'),
  stop('hoover','Hoover Tower','Hoover Tower','Serra Mall',-1649,834,2.507,.487,-1715,882,57.8,220,'Walk through the bronze doors past the galleries. Take the elevator on the left to see the Quad from the bells.'),

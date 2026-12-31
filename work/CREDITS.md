@@ -156,6 +156,60 @@ https://www.openstreetmap.org/copyright
   * The panels over the three doors use [Iris & B. Gerald Cantor Center for Visual Arts, Stanford, California – 20060728](https://commons.wikimedia.org/wiki/File:Iris_%26_B._Gerald_Cantor_Center_for_Visual_Arts,_Stanford,_California_-_20060728.jpg)
     by David Monniaux, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
+* The Memorial Church interior follows the University’s [plan](https://orsl.stanford.edu/memorial-church-layout)
+  and [self-guided tour](https://orsl.stanford.edu/sites/g/files/sbiybj15891/files/media/file/memchuself-guidedtourfy23.docx.pdf).
+  Inscriptions and the placement of the glass follow Willis L. Hall’s
+  [Stanford Memorial Church, the mosaics, the windows, the inscriptions](https://commons.wikimedia.org/wiki/File:Stanford_memorial_church,_the_mosaics,_the_windows,_the_inscriptions_(IA_stanfordmemorial00hall).pdf)
+  (Times Publishing Company, Palo Alto, 1921, pp. 51–57). Full-page scans of the
+  public domain edition supply lettering for the stone tablets and three
+  of the scenes in the windows. The small figures above the galleries
+  are original interpretations of the people listed by Hall.
+  Ron Henggeler’s [2017](https://ronhenggeler.com/Newsletters/2017/5.3/Newsletter.html)
+  and [2024](https://www.ronhenggeler.com/Newsletters/2024/2.6/Newsletter.html)
+  photographs informed the galleries, arches and lights. References for the
+  instruments and their placement include the [Pasi organ](https://www.pasiorgans.com/instruments/opus8b.html),
+  [the nave in 2025](https://commons.wikimedia.org/wiki/File:Interior_of_Stanford_Memorial_Church,_Stanford,_California_03.jpg)
+  and the [Tudor-style organ](https://commons.wikimedia.org/wiki/File:Five_rank_Tudor-style_organ,_by_Hupalo_%26_Rapasky_Pipe_Organs,_LLC_-_as_seen_in_the_Stanford_Memorial_Church.jpg).
+  The [gallery organs](https://orsl.stanford.edu/memorial-church-organs), carved stonework,
+  proportions and light are reconstructed. The windows by Frederick
+  S. Lamb and the Salviati mosaics use the following photographs on Wikimedia
+  Commons. The game maps portions of the photographs onto individual surfaces
+  and changes their illumination. The original files and adaptations of each
+  photograph are available under the respective licenses below.
+  * [Stanford Memorial Church May 2011 HDR 5](https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_5.jpg)
+    and [Stanford Memorial Church May 2011 HDR 2](https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_May_2011_HDR_2.jpg)
+    and [Stanford Memorial Church October 2019 HDR](https://commons.wikimedia.org/wiki/File:Stanford_Memorial_Church_October_2019_HDR.jpg)
+    by King of Hearts and [Interior of Stanford Memorial Church 02](https://commons.wikimedia.org/wiki/File:Interior_of_Stanford_Memorial_Church%2C_Stanford%2C_California_02.jpg)
+    and [Interior of Stanford Memorial Church 04](https://commons.wikimedia.org/wiki/File:Interior_of_Stanford_Memorial_Church%2C_Stanford%2C_California_04.jpg)
+    by GualdimG, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  * [Memchu mosaics](https://commons.wikimedia.org/wiki/File:Memchu_mosaics.jpg) by Ed Bierman,
+    [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/).
+  * [East aisle](https://commons.wikimedia.org/wiki/File:Stanford_University_-_Memorial_Church%2C_Palo_Alto_CA_USA_-_panoramio_%283%29.jpg), [west aisle](https://commons.wikimedia.org/wiki/File:Stanford_University_-_Memorial_Church%2C_Palo_Alto_CA_USA_-_panoramio_%284%29.jpg),
+    [the door to the side chapel](https://commons.wikimedia.org/wiki/File:Stanford_University_-_Memorial_Church%2C_Palo_Alto_CA_USA_-_panoramio_%285%29.jpg),
+    and [the dome](https://commons.wikimedia.org/wiki/File:Stanford_University_-_Memorial_Church%2C_Palo_Alto_CA_USA_-_panoramio_%288%29.jpg) from the Stanford University
+    Memorial Church series by MARELBU,
+    [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+  * [Stanfordchurch-ascension](https://commons.wikimedia.org/wiki/File:Stanfordchurch-ascension.jpg) by Tariqabjotu at the English-language
+    Wikipedia, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+  * The public domain series by EugeneZelenko with contributions from
+    CSvBibra includes [The Home at Nazareth](https://commons.wikimedia.org/wiki/File:USA-Palo_Alto-Stanford_Memorial_Church-Glass_Window-1.jpg), [The Annunciation](https://commons.wikimedia.org/wiki/File:USA-Palo_Alto-Stanford_Memorial_Church-Glass_Window-2.jpg),
+    [The Sermon on the Mount](https://commons.wikimedia.org/wiki/File:USA-Palo_Alto-Stanford_Memorial_Church-Glass_Window-3.jpg), [Christ in Gethsemane](https://commons.wikimedia.org/wiki/File:USA-Palo_Alto-Stanford_Memorial_Church-Glass_Window-4.jpg)
+    and [The Raising of Jairus’ Daughter](https://commons.wikimedia.org/wiki/File:USA-Palo_Alto-Stanford_Memorial_Church-Glass_Window-5.jpg).
+    The interpretation of *The Dream of Pilate’s Wife* uses a detail of
+    [Alphonse François’ engraving after Gustave Doré](https://commons.wikimedia.org/wiki/File:The_dream_of_Pilate's_wife_by_Alphonse_Fran%C3%A7ois.jpg),
+    in the public domain. The small colored panes and the leadwork are original.
+  * The transept windows include interpretations based on the art recorded by Hall,
+    with original lead, tracery and color. These include
+    [William Holman Hunt’s Finding of the Saviour in the Temple](https://commons.wikimedia.org/wiki/File:William_Holman_Hunt_-_The_Finding_of_the_Saviour_in_the_Temple.jpg),
+    [Gustave Doré’s Baptism](https://commons.wikimedia.org/wiki/File:Gustave_Dore_-_John_the_Baptist_baptizes_Jesus.jpg),
+    [Heinrich Hofmann’s Mary, Martha and Christ](https://commons.wikimedia.org/wiki/File:Hofmann_MaryMarthaChrist.jpg),
+    Sybil Parker’s [Door of the Fold](https://commons.wikimedia.org/wiki/File:Catalogue_of_select_publications_of_the_Berlin_Photographic_Company_(IA_catalogueofselec00phot).pdf#page=145)
+    (plate 2524, 1895), and Anton Dietrich’s [Jesus Stills the Tempest](https://documents.adventistarchives.org/books/br1947.pdf#page=157)
+    (Dietrich, 1833–1904). Hall’s plate on p. 48 gives the leadwork of *Christ and Mary Magdalene*.
+    The window of the loaves and fishes draws on a detail of
+    [Murillo’s painting in Seville](https://commons.wikimedia.org/wiki/File:El_milagro_de_los_panes_y_los_peces%2C_Bartolom%C3%A9_Esteban_Murillo.jpg), photographed by Jl FilpoC,
+    [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## City and landscape
 
 * The [City of Palo Alto Open GIS](https://opengis.cityofpaloalto.org/OpenGisData/)

@@ -24,7 +24,7 @@ ASSETS = Path('assets')
 WORLD = Path('geo/world.json')
 CAMPUS = Path('geo/stanford')
 NAME = 'Palo Alto in Autumn'
-VERSION = '0.54.4'
+VERSION = '0.54.5'
 
 
 @contextmanager
@@ -81,7 +81,7 @@ def javascript(steps):
 
 def campus(steps, js):
     inputs = [*CAMPUS.glob('*.py'), *CAMPUS.glob('*.cjs'), CAMPUS / 'rodin-seats.json',
-              CAMPUS / 'bing-tables.json',
+              CAMPUS / 'bing-tables.json', CAMPUS / 'memorial-plan.json',
               CAMPUS / 'requirements.txt', Path('src/campusBoundary.js'),
               *(ASSETS / 'stanford').rglob('*.jpg'), *(ASSETS / 'stanford').glob('*.glb')]
     model = READY / 'campus.bin'

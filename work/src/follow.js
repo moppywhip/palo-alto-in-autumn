@@ -13,6 +13,7 @@ import {upperFloor,byTurn} from './stanfordMall/index.js'
 import {roomAt} from './rooms.js'
 import {underFlats} from './hamiltonCourt.js'
 import {acrossPatio} from './unionOutside.js'
+import {churchFloor} from './memorialChurch.js'
 import {towerRoom,towerApproach} from './hooverLift.js'
 import {underEaves} from './villageRoofs.js'
 const color=0x255352
@@ -121,7 +122,7 @@ export class Follow{
   this.active=true
   const tower=towerRoom(p)
   const closeUp=tower&&!rest?towerApproach(p):0
-  const indoors=p.terrace||roomAt(p.x,p.z)>=0||!!tower
+  const indoors=p.terrace||roomAt(p.x,p.z)>=0||!!tower||!!churchFloor(p)
   if(!rest)this.glance.step(dt,this,indoors)
   // Clear the tulips on the bar and the wood-and-glass booth divider.
   const table=!!rest?.table
@@ -479,7 +480,7 @@ export class Follow{
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,
         head:rest?.57*sin(head):this.glance.yaw,pitch:p.b,
         gaze:rest?null:this.glance},
-       rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,piano:rest.hands,side:rest.side,aisle:rest.aisle,table:rest.table,base:rest.base,
+       rest?{foot:rest.table?.foot||rest.foot||0,rail:rest.table?.rail||0,raise:rest.raise,piano:rest.hands,side:rest.side,aisle:rest.aisle,packOffset:rest.packOffset,table:rest.table,base:rest.base,
         distance:rest.table?hypot(rest.table.plate.x-p.x,rest.table.plate.z-p.z):0}:null)
   if(rest?.table)clearPortrait(scene,this.camera,rest,w.service,start)
   else clearWalker(scene,this,p,start,time)

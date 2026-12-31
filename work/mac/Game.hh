@@ -325,6 +325,7 @@ struct Game {
     break;
    case A::cancel:city.stop();notice(@"Free walk");break;
    case A::bike:
+    if(city.church){notice(@"On foot  ·  Memorial Church");break;}
     if(city.tower!=City::outside){notice(@"On foot  ·  Hoover Tower");break;}
     if(city.recital==2)releaseKeys();
     if(camera&&city.atTable())cameraMode(false);
@@ -488,7 +489,7 @@ struct Game {
   bool served=city.served;
   if(recital==2||city.fingering)city.pianoKeys(playing()?piano.gesture():0);
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
-  if(bike&&city.tower!=City::outside){bike=false;refresh=true;}
+  if(bike&&(city.tower!=City::outside||city.church)){bike=false;refresh=true;}
   if(platform!=city.platform||ride!=city.shuttle||stop!=city.atPlatform||open!=city.boarding)refresh=true;
   if(recital==2||city.recital==2||piano.engine||piano.failed){
    if(playing()&&active&&!test&&!audio.muted&&!audio.paused&&!audio.silent)piano.start(audio.volume);

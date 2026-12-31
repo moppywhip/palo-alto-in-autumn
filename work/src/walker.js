@@ -2,6 +2,7 @@ import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.j
 import {circlePace} from './circleTraffic.js'
 import {planPass,walkingPace,bicycleGap} from './guidePassing.js'
 import {board,carry,inCar,resetLift} from './graduateLift.js'
+import {churchFloor} from './memorialChurch.js'
 import {towerRoom,towerCar,boardTower,carryTower} from './hooverLift.js'
 import {targets} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
@@ -81,7 +82,7 @@ export class Walker{
   if(!seat){
    const q=this.table||this.bench
    if(!q)return false
-   seat=q.table?this.service.sit(q,this.p.fov):{...q,a:q.center,b:-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
+   seat=q.table?this.service.sit(q,this.p.fov):{...q,a:q.center,b:q.tilt??-.055,y:q.base+1.236+q.raise,fov:this.p.fov}
    if(seat.instrument)seat.b=-.62
    this.bike=false
   }
@@ -207,9 +208,9 @@ export class Walker{
    this.step=Math.floor(this.dist)
    this.footfall=!this.bike
   }
-  if(this.bike&&towerRoom(p)){
+  if(this.bike&&(towerRoom(p)||churchFloor(p))){
    this.bike=false;this.resetSpeed();this.dismount=.123
-   this.notice='On foot  ·  Hoover Tower'
+   this.notice=churchFloor(p)?'On foot  ·  Memorial Church':'On foot  ·  Hoover Tower'
   }
   const cabin=towerCar(p)
   if(cabin||this.liftLock==='tower')boardTower(this)

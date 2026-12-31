@@ -36,7 +36,7 @@ export function seatApproach(s,side=s.side){
   const x=-.66,z=Math.sqrt(1-x*x)*side
   return [x*s.u-z*s.v,x*s.v+z*s.u,.801]
  }
- return s.aisle?[-s.v*side,s.u*side,.631]:[s.u,s.v,.781]
+ return s.aisle?[-s.v*side,s.u*side,s.approach??.631]:[s.u,s.v,.781]
 }
 export function openSeats(world){
  const {static:fixed,patrons}=world.life.crowd
@@ -57,7 +57,7 @@ export function openSeats(world){
   // nearBench once the player is on the live walking mesh.
   const level=(x,z,limit)=>s.survey||abs(g.floor({x,z})-base)<=limit
   const room=side=>{
-   const a=s.aisle?.091:.586,b=(s.aisle?.467:.383)*side
+   const a=s.aisle?.091:.586,b=(s.packOffset??(s.aisle?.467:.383))*side
    const X=x+a*u-b*v,Z=z+a*v+b*u
    return !crowded(X,Z,.404)&&!g.occupied(X,Z,s.aisle?.142:.083)&&level(X,Z,.1)
   }

@@ -140,6 +140,8 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 
 From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided walk goes under the tracks at the station, up Palm Drive, past the Oval and into the Main Quad. Use **B** to ride a bike, or **X** to leave the guide and explore on your own.
 
+For a quiet stop in Memorial Church, press **M**, **Shift 1**, then **Space**. Walk straight across Main Quad and enter through the middle pair of bronze doors. Step toward the end of a pew from the red carpet and press **Q** to sit. Try **E** for a view from the seat. Look up at the dome or turn around for the organ loft. Press **Q** again to stand. You can walk both side aisles and climb the marble steps at the front. The galleries and organs are scenery.
+
 For a view back across campus, press **M**, **Shift 4**, then **Space**. Climb the steps of Hoover Tower and go through the bronze doors. The two rooms off the lobby have exhibits. Continue through the arch at the back and bear left. Walk into the elevator and watch the floor indicator above the doors. Step out on the observation deck to hear one of the bells. To come down, walk back into the elevator. You can also pick a stop on the map and press **Return** to follow the guide downstairs.
 
 To play the grand piano, press **M**, **Shift 9**, then **Space** for Bing Concert Hall. Walk straight in through the glass doors. Follow either bamboo garden round the bend, enter beside the posters and take the stairs to the stage. Press **Q** behind the bench. Click the keys or use the middle row of your keyboard for the white notes and the letters above the gaps for the black ones. The arrows change octaves, **Shift** softens the attack and **Space** holds the pedal. Press **Tab** for a view from the stage, **C** for a photograph or **Q** to stand. You can also sit on the terrace or at an open table in the lobby.
@@ -222,6 +224,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
 | Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
+| Memorial Church | `npm run check -- memorial` | Walk from the Quad into both transepts, climb the chancel steps and try every seat by the center aisle |
 | Bing Concert Hall | `npm run check -- recital` | Walk both routes to the stage, take a seat, check the key positions and render the piano offline |
 | Hoover Tower | `npm run check -- tower` | Enter the galleries, ride the elevator, circle the bells and follow a route out |
 | Camera and map | `npm run check -- camera arrivals` | Walk, ride, focus the lens and change destinations |

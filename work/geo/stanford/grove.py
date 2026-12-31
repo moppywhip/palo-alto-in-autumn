@@ -15,6 +15,7 @@ from bake import V, gamma, datum, pitch
 from boundary import belongs, offset
 import south
 import courtyard
+import memorial_room
 import frost
 import cantor
 import rodin
@@ -170,6 +171,7 @@ def generate(dest,bounds):
     samples=models(Model(geometry),codes)
     plant=locations({v[0]:i for i,v in enumerate(samples)},bounds,samples)
     hoover.shape_crowns(samples,plant)
+    memorial_room.train_garden(samples,plant)
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp=dest.with_suffix('.partial')
     with tmp.open('wb') as out:

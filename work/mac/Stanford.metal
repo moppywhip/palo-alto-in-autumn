@@ -1,6 +1,15 @@
 // Geometry begins in campus survey coordinates, already registered to the
 // shared street grid by geo/stanford/bake.py. The G-buffer and light pass
 // are the same ones used by the downtown storefronts and their reflections.
+// Sample stone in volume. A single planar projection collapses into
+// long streaks where the surface curves away, especially on columns.
+inline float rockGrain(float3 v){
+ float h=floor(v.y);
+ float k=fract(v.y);
+ const float2 offset=float2(7.f,19.f);
+ float2 st=v.xz+offset*h;
+ return mix(noise(st),noise(st+offset),k*k*(3.f-2.f*k));
+}
 struct SchoolFinish {
  int4 record;
  float4 detail;
@@ -79,6 +88,7 @@ inline float2 memorialInlay(float2 uv){
 }
 
 #include "Bing.metal"
+#include "Memorial.metal"
 
 fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  device const SchoolFinish* finishes [[buffer(5)]],
@@ -228,16 +238,37 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  }else if(look.record.w==-14||look.record.w==-17){
   // Cut stone panels and the carved faces overhead carry their
   // own joints. Use continuous mineral grain within each piece.
-  float2 st=float2(p.z-.512f*p.x,p.y+.047f*p.x+.113f*p.z);
-  float d=max(length(dfdx(st)),length(dfdy(st)));
+  float3 stone=p-float3(-1580.f,8.f,741.f);
+  float d=max(length(dfdx(i.fromEye)),length(dfdy(i.fromEye)));
   float visible=1.f-smoothstep(.0014f,.009f,d);
-  float pore=visible*(noise(st*136.f)-.5f);
-  float wash=noise(st*float2(3.751f,.941f)+.061f*noise(st*16.f));
-  float lines=noise(st*float2(4.128f,26.f)+.154f*wash);
+  float pore=visible*(rockGrain(stone*136.f)-.5f);
+  float wash=rockGrain(stone*float3(3.751f,.941f,3.751f)+.061f*rockGrain(stone*16.f));
+  float lines=rockGrain(stone*float3(4.128f,26.f,4.128f)+.154f*wash);
   float vein=smoothstep(.768f,.931f,.78f*wash+.22f*lines);
   base*=.852f+.153f*wash+.048f*lines+.171f*pore;
   base*=1.f-vein*float3(.097f,.124f,.162f);
   rough=clamp(.814f+.189f*pore,.68f,.96f);
+  if(look.record.w==-14&&nearChurch(p)){
+   // Horizontal bed joints on the nave columns. Project in the church
+   // frame, so the arc never changes course with the view direction.
+   float3 q=churchPoint(p);
+   float h=q.y;
+   if(abs(n.y)<.39f&&inMemorial(q)&&h>.957f&&h<7.417f){
+    float2 delta=abs(float2(abs(q.x)-7.66f,abs(q.z+8.05f)-7.66f));
+    float column=min(length(delta-float2(.925f,0.f)),length(delta-float2(0.f,.925f)));
+    float nave=length(float2(abs(q.x)-7.82f,(fract((q.z-6.36f)/5.475f+.5f)-.5f)*5.475f));
+    bool shaft=column<.682f||(nave<.533f&&h<4.117f);
+    float2 axis=churchDir(n).xz;
+    float pitch=shaft?.483f:.551f;
+    float id=floor((h-.963f)/pitch);
+    float vertical=fract((h-.963f)/pitch);
+    float joint=reliefLine(min(vertical,1.f-vertical)*pitch,.0029f,d);
+    float unit=(abs(axis.x)>abs(axis.y)?q.z:q.x)/1.129f+.5f*id;
+    if(!shaft)joint=max(joint,reliefLine(abs(fract(unit)-.5f),.0018f,d));
+    float2 blockId=float2(shaft?12.f:floor(unit+.5f),id);
+    base*=.956f+.069f*hash(blockId)-.317f*joint*min(1.f,.0031f/max(.0001f,d));
+   }
+  }
  }else if(m==1||m==3||m==4||m==14||m==44||m==5||m==8||m==12||m==2){
   float2 st=abs(n.y)>.7f?p.xz:float2(dot(p.xz,float2(n.z,-n.x)),p.y);
   float r=m==3||m==2?5.49f:m==4?5.5f:m==14?3.2f:m==12?2.2f:m==5?2.1f:2.4f;
@@ -374,6 +405,8 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
    base*=.19f+lamp*1.54f;
   }
  }
+ if(look.record.w<=-43&&look.record.w>=-59)
+  memorialFinish(p,look.record.w,uv,base,n,rough,m);
  if(m==16)rough=.48f;
  if(m==178)whiteBasin(p,f,base,n,rough);
  if(m==180)wetBronze(p,f.eyeTime.w,base,n,rough);
