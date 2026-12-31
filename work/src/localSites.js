@@ -3,17 +3,24 @@
 // porches and open ground) must apply before both walking and rendering.
 import {bryant911} from './bryant911.js'
 import {woodmark} from './woodmark.js'
+import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark]
+const sites=[bryant911,woodmark,...almaSites]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){
  if(data.localSites)return
- data.localSites=true
+ data.localSites=[]
  for(const rec of data.b){
   const site=localSites[rec[0]]
-  if(site)site.prepare?.(data,rec)
+  if(!site)continue
+  data.localSites.push(site.id)
+  site.prepare?.(data,rec)
  }
+}
+
+export function addLocalSites(w,insert){
+ for(const id of w.data.localSites||[])localSites[id].extra?.(w,insert)
 }
 
 // Only the walking surface varies at these addresses. A spatial lookup

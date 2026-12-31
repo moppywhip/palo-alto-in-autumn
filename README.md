@@ -220,6 +220,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Area | Command | What it exercises |
 | --- | --- | --- |
 | A shop | `node test/emersonMey.mjs` | Try entrances, furniture clearance and camera paths for the two Emerson restaurants |
+| 101 Alma | `node test/almaTower.mjs` | Check the palm-lined court, covered aisle, building levels, tower entrance and both sides of the pool stairs |
 | Bryant at Channing | `node test/localSites.mjs` | Test the Woodmark entry stairs, garage curb and the paths around the 911 Bryant sign |
 | Street crossings | `node test/guideCars.mjs` | Check rider clearance at the mall, the rail crossing by the creek and driver priority |
 | Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |

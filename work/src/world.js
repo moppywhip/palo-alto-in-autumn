@@ -78,7 +78,7 @@ import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
-import {prepareLocalSites} from './localSites.js'
+import {prepareLocalSites,addLocalSites} from './localSites.js'
 import {hypot,floor,max} from './palette.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {cutRegion} from './regionCuts.js'
@@ -187,6 +187,7 @@ export class World{
   caminoMedian(insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  addLocalSites(this,insert)
   hawthorneParking(this,insert)
   cowperParking(this,insert)
   if(data.bryant215)this.lotCars.push(studioCar)

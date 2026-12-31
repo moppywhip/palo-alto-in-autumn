@@ -6,7 +6,8 @@ import {sign} from './atlas.js'
 import {glazing,entry} from './display.js'
 import {wall,sides,grille} from './eastMasonry.js'
 import {logo,walkup,branchRoom,placard} from './university400Office.js'
-import {topLine,mat,beds} from './university400Ivy.js'
+import {topLine,mat} from './climbingIvy.js'
+import {beds} from './university400Ivy.js'
 import {university,onward,waverley,rear,returnWall,eastRear,width,nearWidth,depth,tail,step,front} from './university400Plan.js'
 
 const brick=0xa9674d,brown=0x794531,warm=0x915139,lintel=0x985742,stone=0x997562

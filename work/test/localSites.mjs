@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {Batch} from '../src/mesh.js'
-import {setPrinter} from '../src/atlas.js'
-import {building} from '../src/block.js'
+import {checkSite,clearSurface} from './siteSurvey.js'
 import {World} from '../src/world.js'
-import {localSites,localGrade} from '../src/localSites.js'
+import {localGrade} from '../src/localSites.js'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data,null),g=world.nav
 
@@ -15,39 +13,8 @@ const cases=[
  [50601,[178.48,587.382,235.779,632.337],6.915,37317,['911','PALO ALTO','POST ACUTE']],
  [59634,[178.427,496.357,252.83,554.629],14.483,119571,['WOODMARK','325 CHANNING AVENUE','CAUTION   LOW CLEARANCE']]
 ]
-for(const [id,[x,z,X,Z],height,budget,words] of cases){
- const rec=data.b.find(row=>row[0]===id)
- assert(rec&&localSites[id])
- const labels=new Set()
- setPrinter(id=>{labels.add(id.split('/')[0]);return [0,0,1,1]})
- let previous=0
- for(let level=0;level<=2;level++){
-  const b=new Batch()
-  b.unsurveyed=[]
-  b.growth=[];b.surveyed=true
-  building(b,rec,level)
-  assert(!b.unsurveyed.length)
-  assert(b.v.subarray(0,5*b.vi).every(Number.isFinite))
-  assert(b.i.subarray(0,b.ii).every(t=>t<b.vi))
-  assert(b.ii>previous&&b.ii<=budget*3)
-  previous=b.ii
-  let top=-1
-  for(let i=0;i<b.vi;i++){
-   const u=b.v[i*5],h=b.v[i*5+1],v=b.v[i*5+2]
-   assert(u>=x&&v>=z&&u<=X&&v<=Z,id+' stray geometry '+[u,h,v])
-   assert(h>-.145&&Math.hypot(b.n[i*4],b.n[i*4+1],b.n[i*4+2])>119)
-   top=Math.max(top,h)
-  }
-  assert(Math.abs(top-height)<.094,id+' height '+top)
- }
- for(const word of words)assert(labels.has(word),id+' missing '+word)
-}
-function clear(x,z,r=.339){
- assert(!g.occupied(x,z,r)&&!g.inside(x,z),'obstructed '+[x,z])
- const h=g.floor({x,z})
- assert.equal(h,g.height(x,z),'inconsistent floor at '+[x,z])
- return h
-}
+for(const spec of cases)checkSite(data,...spec)
+const clear=(x,z,r)=>clearSurface(g,x,z,r)
 for(let x of [214.821,216.43]){
  let heights=new Set()
  for(let z=555.29;z>547.912;z-=.04){

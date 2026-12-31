@@ -71,12 +71,16 @@ function split(p,edits,isPolygon){
 }
 export function aprons(nav,publish){
  const city=nav.city,side=streets(),soil=streets()
+ const walk=nav.drives.some(a=>a.apronDepth)?streets():null
  const cuts=new Map(),notches=new Map(),made=[]
  const strips=city.k.map((p,i)=>city.cutcurb?.[i]||[p])
  const land=city.s.map((p,i)=>city.cutwalk?.[i]||[p])
  for(let paths of strips)for(let p of paths)side.add(p)
- for(let patches of land)for(let [kind,p]of patches)if(kind===0)soil.add(p,true)
- const curb=(id,x,z,dx,dz,r,taper)=>{
+ for(let patches of land)for(let [kind,p]of patches){
+  if(kind===0)soil.add(p,true)
+  else if(kind===2)walk?.add(p,true)
+ }
+ const curb=(id,x,z,dx,dz,r,taper,apronDepth=0)=>{
   // The transverse direction points toward the parcel, independently of
   // the order in which a surveyor digitized the road and the lawn.
   let w=r+taper
@@ -84,12 +88,21 @@ export function aprons(nav,publish){
   if(!edge)return
   const sign=dx*edge.line.u+dz*edge.line.v<0?-1:1
   const u=sign*edge.line.u,v=sign*edge.line.v,X=edge.x,Z=edge.z
-  let grass=soil.find(X,Z,u,v,w,.052)
-  if(!grass||abs(grass.line.u*v-grass.line.v*u)>.004)return
+  // Some blocks on Alma have no planting strip. Lower only the outer
+  // part of the sidewalk there, preserving a continuous level strip.
+  const edgeSurface=(apronDepth?walk:soil).find(X,Z,u,v,w,.052)
+  if(!edgeSurface||abs(edgeSurface.line.u*v-edgeSurface.line.v*u)>.004)return
   const skin=(a,b)=>nav.skin(X+u*a-v*b,Z+v*a+u*b)
   let dist=0
   for(let a of [-w,0,w]){
-   if(skin(a,-.23)!==1||skin(a,.24)!==0||skin(a,.825)!==0)return
+   if(skin(a,-.23)!==1)return
+   if(apronDepth){
+    if(apronDepth<1.09||apronDepth>2.22)return
+    for(const t of [.24,.825,apronDepth,apronDepth+1.07])if(skin(a,t)!==2)return
+    dist=apronDepth
+    continue
+   }
+   if(skin(a,.24)!==0||skin(a,.825)!==0)return
    let d=.87
    for(;d<2.226&&skin(a,d)===0;d+=.046){}
    if(skin(a,d)!==2||d>=2.226)return
@@ -102,7 +115,7 @@ export function aprons(nav,publish){
    dist=max(dist,hi)
   }
   // Avoid cutting through the boundary between two surveyed tiles.
-  for(let a of [-w,0,w])if(!inside(X+u*a-v*(dist+.022),Z+v*a+u*(dist+.022),grass.line.p))return
+  for(let a of [-w,0,w])if(!inside(X+u*a-v*(dist+.022),Z+v*a+u*(dist+.022),edgeSurface.line.p))return
   for(let j=0,n=Math.ceil(w*2/.381);j<=n;j++){
    const a=w*(j*2/n-1)
    for(let b of [.257,.776,1.27]){
@@ -114,9 +127,19 @@ export function aprons(nav,publish){
   const k=[X,Z,u,v,w,dist,taper,id,'apron']
   made.push(k)
   edit(cuts,edge,w-.0008,0,u,v)
-  // The separate road and land layers sometimes differ by a couple of
-  // centimetres. Carry the cut slightly under the walking strip.
-  edit(notches,grass,w,dist+.012+(X-grass.x)*-v+(Z-grass.z)*u,u,v)
+  // At a lawn, allow for the slight overlap between surveys. On one
+  // uninterrupted concrete surface the back joint must be watertight.
+  const depth=dist+(apronDepth?0:.012)+(X-edgeSurface.x)*-v+(Z-edgeSurface.z)*u
+  edit(notches,edgeSurface,w,depth,u,v)
+  // Lawn tiles can extend under the walk right to the curb. When the
+  // pavement drops below the grass, cut the matching tile as well.
+  if(apronDepth){
+   const under=soil.find(X,Z,u,v,w,.052)
+   if(under&&abs(under.line.u*v-under.line.v*u)<.004&&
+      [-w,0,w].every(a=>inside(X+u*a-v*(dist+.022),Z+v*a+u*(dist+.022),under.line.p))){
+    edit(notches,under,w,dist+.012-(X-under.x)*v+(Z-under.z)*u,u,v)
+   }
+  }
   publish(X,Z,w+dist+.26,k)
   return k
  }
@@ -138,7 +161,7 @@ export function aprons(nav,publish){
  const requests=nav.drives.map(a=>{
   connections.delete(a.drive)
   const [x,,z]=a.f.p(a.drive[0],0,a.ds)
-  return {id:a.id,drive:a.drive,width:a.drive[2],x,z,u:-a.f.u,v:-a.f.v}
+  return {id:a.id,drive:a.drive,apronDepth:a.apronDepth,width:a.drive[2],x,z,u:-a.f.u,v:-a.f.v}
  })
  function connect(a,k){
   const [x,z,u,v,w,dist]=k
@@ -152,7 +175,7 @@ export function aprons(nav,publish){
  // ramps. The sidewalk remains continuous across the opening.
  for(let a of requests)if(a.width){
   for(let shrink of [0,.308,.594,.839]){
-   const k=curb(a.id,a.x,a.z,a.u,a.v,max(1.4,a.width*.5-.119-shrink),.342)
+   const k=curb(a.id,a.x,a.z,a.u,a.v,max(1.4,a.width*.5-.119-shrink),.342,a.apronDepth)
    if(k){connect(a,k);break}
   }
  }

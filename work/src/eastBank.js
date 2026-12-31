@@ -1,5 +1,5 @@
 // Ivy for adjoining public structures. 400 University uses the detailed
-// clipped walls and trailing shoots in university400Ivy.js.
+// clipped walls and trailing shoots in climbingIvy.js.
 import {M,sin,cos,abs,ceil,max,min,rng,tint} from './palette.js'
 import {unit} from './mesh.js'
 
