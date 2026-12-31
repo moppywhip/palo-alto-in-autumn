@@ -24,7 +24,7 @@ const signature=a=>[a.k,a.c,a.s,a.start,a.index]
 assert.deepEqual(people.map(signature),copy[0].people.map(signature))
 assert.deepEqual(people.map(a=>a.index),[54710,54711,54712])
 assert.equal(stops.length,4)
-assert(total>290&&total<320)
+assert(total>319&&total<336)
 const joints=new Float32Array(Stride)
 function render(a,time,cycle,dist,speed){
  pose(joints,0,a.act,time,cycle,0,dist,a.index,a.phase,speed,1.36,shoulders(a.k),a.form)
@@ -70,6 +70,14 @@ for(let i=0;i<count;i++){
  }
 }
 assert.equal(rests,4)
+// Northbound bicycles follow the road shift and pass through the
+// middle of the stencil just beyond the Grant pedestrian crossing.
+for(const [u,v]of [[244.14,285.574],[248.2,267],[248.2,216],[248.2,208.36],[247.68,189]]){
+ const [x,z]=pt(u,v)
+ let gap=Infinity
+ for(let j=0;j<count;j++)gap=min(gap,hypot(pos[j*3]-x,pos[j*3+2]-z))
+ assert(gap<.158,'Missed Park bike route at '+[u,v,gap])
+}
 // Each stop must hold the same wheel phase, lower one shoe, then
 // leave the line continuously. Keep the other pedal connected.
 const a=people[0],action=(t,walkers)=>{
@@ -129,13 +137,18 @@ if(survey){
   }
  }
  for(let j=0;j<12*total;j++)advance({x:-303,z:2506.434},81+j/12,1/12,null,0)
+ // The station approach now follows the longer return past Grant.
+ const bakery=stops[2]+pause*2-people[1].start-3.1
  const trips=[
   [81.2,326.97,-11.29,304.11,-11.29,3,true],
   [88.15,306.21,-11.03,306.21,9.31,1,true],
   [109.36,250.42,9.87,250.42,-10.34,-1,true],
   [114.91,236.81,9.72,250.52,9.72,2,true],
-  [125.4,248.79,6.4,248.79,40,1,true],
-  [125.4,248.79,6.4,248.79,40,3,true],
+  [bakery,248.79,6.4,248.79,40,1,true],
+  [bakery,248.79,6.4,248.79,40,3,true],
+  [97.77,247.68,176.24,247.68,204.081,1,true],
+  [91.815,248.201,208.18,248.201,230.427,1,false],
+  [162.61,240.044,234.46,240.044,211.54,1,true],
   [95.1,306.3,-1.81,238.3,-1.81,1,false],
   [118.5,239.96,11.91,239.96,82.14,3,true]
  ]
