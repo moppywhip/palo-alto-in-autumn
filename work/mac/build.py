@@ -196,14 +196,24 @@ def pack_matches(ready):
         return offset >= 40 + 40 * count and offset + length == size
 
 
+def model_inputs(ready=READY):
+    """Inputs shared by unprinted preview models and packed streets, in key order."""
+    files = [ready / n for n in ('scene.js', 'world.json', 'paths.bin')]
+    return files + [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
+
+
+def mesh_digest(files):
+    state = hashlib.sha256()
+    for path in files:
+        state.update(path.read_bytes())
+    return state.digest()
+
+
 def mesh_key(steps, name, folder, files):
     key = folder / 'mesh-key'
 
     def identify():
-        state = hashlib.sha256()
-        for path in files:
-            state.update(path.read_bytes())
-        value = state.digest()
+        value = mesh_digest(files)
         # A material change can recopy an identical world.json. Preserve
         # the key's timestamp if the geometry inputs still match.
         if not key.is_file() or key.read_bytes() != value:
@@ -229,8 +239,7 @@ def stage(steps, pack=None, *, preview=False):
 
     # Only models independent of printed artwork can be compiled before
     # layout is complete. The compiler defers every model that requests it.
-    base = [READY / n for n in ('scene.js', 'world.json', 'paths.bin')]
-    base += [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
+    base = model_inputs()
 
     def prepare(group):
         MODELS.mkdir(exist_ok=True)

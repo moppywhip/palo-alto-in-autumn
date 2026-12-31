@@ -213,6 +213,18 @@ npm run view -- village-inside village-corner
 
 To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
 
+For repeated captures with an existing native viewer such as `build/view` from `npm run view`, point `AUTUMN_READY` at its staged assets. The optional `--warm` step can run alongside sign printing once `scene.js`, `world.json`, `paths.bin` and the campus data are in place. Finish printing and keep all inputs stable during the viewer call.
+
+```sh
+export AUTUMN_READY="$PWD/build/ready"
+export AUTUMN_SCREENSHOTS="$PWD/build/views"
+mkdir -p "$AUTUMN_SCREENSHOTS"
+python3 mac/rehearse.py --warm
+python3 mac/rehearse.py -- build/view -frames 2 -view 36.22 -10.21 -2.86 -.087 avenue
+```
+
+The viewer reads a temporary copy. The wrapper reuses a matching archive or prepares the survey, trees and figures on demand. Changes to signs and tabletop artwork can reuse these models. By default it keeps three model archives under `build/rehearsal/`. Put `--keep 1` before `--warm` or `--` to keep just the most recently used one.
+
 ### Checking a change
 
 Run the smallest check for the area being edited. All of these commands start in `work/`. Each native check compiles its own tools and uses temporary copies of the resources and save data. Multiple checks can run on the same snapshot. An existing app stays playable.
