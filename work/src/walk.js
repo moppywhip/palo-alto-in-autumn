@@ -1,4 +1,5 @@
 import {crossings,viaRamps} from './guideRamps.js'
+import {crossX,crossSide,crossAxis} from './track.js'
 import {followPass} from './guidePassing.js'
 import {liftX,liftZ} from './graduateLift.js'
 import {nearTower,observation} from './hooverLift.js'
@@ -186,6 +187,19 @@ export class Paths{
      const X=x0+i*h,Z=z0+j*h
      if(s.depth(X,Z)>.21)map[j*W+i]=0
     }
+  }
+  // The two walks at Palo Alto Avenue follow the skew of the tracks.
+  // Stay alongside the traffic past the approach queues. Cutting across
+  // either arm puts the rider through the stopped cars and the train box.
+  for(let i=ceil(ix(crossX-22));i<=floor(ix(crossX+22));i++){
+   const x=x0+i*h,u=crossAxis(x)
+   for(let j=ceil(iz(u-19));j<=floor(iz(u+19));j++){
+    const k=j*W+i
+    if(!map[k])continue
+    const d=abs(crossSide(x,z0+j*h))
+    if(d<5.525||abs(x-crossX)<8.5&&d>7.565)map[k]=135
+    else if(d<=7.565)map[k]=10
+   }
   }
   for(let a of bridges){
    const f=a.frame()

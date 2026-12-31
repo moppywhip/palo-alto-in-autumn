@@ -1,4 +1,5 @@
 import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.js'
+import {crossingPace} from './guideCars.js'
 import {circlePace} from './circleTraffic.js'
 import {planPass,walkingPace,bicycleGap} from './guidePassing.js'
 import {board,carry,inCar,resetLift} from './graduateLift.js'
@@ -162,7 +163,8 @@ export class Walker{
    let target=this.bike?(jog?12.2:8.4):(jog?6.3:[1.8,3.22,5.12][pace])
    const previous=this.speed
    const permitted=circlePace(t,p,this.world.life?.shuttles,target,this.world.life?.traffic)
-   this.speed=min(permitted,lerp(this.speed,Math.min(target,1.2+t.left*1.45),5.34))
+   const crossing=crossingPace(t,this.world.life?.traffic,target,this.bike)
+   this.speed=min(permitted,crossing,lerp(this.speed,Math.min(target,1.2+t.left*1.45),5.34))
    const passers=this.world.life?.passers
    planPass(t,nav,p,passers,this.speed,this.bike,dt)
    this.speed=walkingPace(t,nav,p,passers,this.speed,dt,previous,this.bike,this.follow.yaw)

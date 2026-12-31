@@ -4,6 +4,7 @@ import {liftActors,liftKeys} from './graduateLift.js'
 import {liftMesh} from './graduateCab.js'
 import {towerActors,towerKeys} from './hooverLift.js'
 import {towerMesh} from './hooverCab.js'
+import {atCrossing} from './guideCars.js'
 import {railLane,circleCar} from './circleTraffic.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
 import {caminoLane} from './caminoMedian.js'
@@ -418,7 +419,7 @@ export class StreetLife{
   }
   return null
  }
- move(dt,time,px,pz,below=false,crossing=0){
+ move(dt,time,px,pz,below=false,crossing=0,path=null){
   // A person on the curb can enter a lane well before a driver can stop.
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
   const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
@@ -472,7 +473,9 @@ export class StreetLife{
     let diff=(player-pos)*side
     const circle=lane.circle===undefined?Infinity:circleCar((lane.circle-pos)*side,space,crossing)
     if(circle>=0)space=min(space,circle)
-    if(circle>=0&&diff>0&&diff<61&&distance<19){
+    const claim=atCrossing(path,car,lane)
+    if(claim&&!claim.through)space=min(space,max(0,claim.zone.lo-pos*side-5.383))
+    if(circle>=0&&diff>0&&diff<61&&distance<19&&!claim?.through){
      // Only stop for an approaching pedestrian or an occupied lane.
      // A driver already alongside clears the crossing rather than
      // stopping directly on it. The player retains free movement.
@@ -545,7 +548,8 @@ export class StreetLife{
   let dt=clamp(time-this.time,0,.18);this.time=time
   this.world.nav.gatesDown=gateClosed(time)
   const below=!!follow?.w?.p?.cut&&follow.w.height< -1
-  this.move(dt,time,px,pz,below,follow?.w?.guiding?follow.w.trail?.crossing:0)
+  const path=follow?.w?.guiding?follow.w.trail:null
+  this.move(dt,time,px,pz,below,path?.crossing||0,path)
   for(let lane of this.traffic){
    let {len,side,tracks,street}=lane
    for(let car of tracks){

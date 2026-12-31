@@ -82,7 +82,10 @@ def gamma(linear):
 def finish(name, material, category):
     """Surface code in the game's deferred lighting pass."""
     pbr = material.get('pbrMetallicRoughness',{})
-    if name in ('ground_ddfad42e','ground_c61548b2','ground_268dde80','ground_1e9f5329'):
+    # The textured centre of Galvez uses the same asphalt as Campus
+    # Drive. Without this slot, only its narrow outer edges count as
+    # road in the guide's campus map and it will follow a traffic lane.
+    if name in ('ground_ddfad42e','ground_c61548b2','ground_268dde80','ground_1e9f5329','ground_24d9db6a'):
         return 2
     # Surveyed waterline of the White Memorial Fountain. Keep the
     # fabricator's facets in the two meshes of the bronze sculpture.
