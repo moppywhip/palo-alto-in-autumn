@@ -120,13 +120,11 @@ function curved(q,l){
  for(let i=0;i<n;i++){
   const [x,z]=oval((2*i/n-1)*1.247),[X,Z]=oval((2*(i+1)/n-1)*1.247)
   const band=(a,b,c,m)=>q.b.quad(q.p(x,a,z),q.p(X,a,Z),q.p(X,b,Z),q.p(x,b,z),c,m)
-  band(.137,1.029,cream,M.STUCCO)
-  band(1.029,3.538,0x516670,M.WINDOW)
-  band(3.538,3.997,clay,M.STUCCO)
+  band(.137,3.907,cream,M.STUCCO)
+  band(3.907,3.997,trim,M.STONE)
   q.b.tri(q.p(0,3.997,0),q.p(x,3.997,z),q.p(X,3.997,Z),0xb1aa9a,M.ROOF)
   if(l){
-   if(i%2===0)q.pole(x,z,1.026,2.526,.053,trim,M.METAL,.053,5,false)
-   for(let y of [1.056,3.537,3.996])q.pipe([x,y,z],[X,y,Z],.046,aluminum,M.METAL,.046,4,false)
+   q.pipe([x,3.949,z],[X,3.949,Z],.033,aluminum,M.METAL,.033,5,false)
   }
  }
 }
@@ -143,7 +141,7 @@ function shell(f,l){
  side.box(29.728,1.881,.901,7.812,3.759,1.938,cream,M.STUCCO,31)
  side.box(29.726,3.694,.947,7.88,.496,2.031,teak,M.STUCCO,61)
  curved(round(f),l)
- name(side,l,23.676,4.889,.034)
+ name(side,l,17.237,4.889,.034)
  const v=f.sub(-169.163,back)
  v.box(0,1.984,-.528,16.191,3.988,1.186,cream,M.STUCCO,13)
  const east=f.sub(-156.764,0,-pi/2)
@@ -157,10 +155,10 @@ function shell(f,l){
  const door=side.sub(23.242,.041)
  door.box(0,1.713,.061,3.911,3.139,.113,0x3d494e,M.WINDOW,29)
  entry(door,0,.123,2.052,3.303,slate,l,'2401',true,2.499,.144,true)
- door.box(0,3.387,.469,4.226,.183,1.081,teak,M.METAL,61)
+ door.box(0,3.347,.469,4.226,.353,1.081,0x166998,M.METAL,61)
  for(let x of [27.939,31.423]){
   pane(side,l,x,2.022,1.904,3.211,2.704,teak,0x445760,1,2,true)
-  side.box(x,3.295,2.011,3.263,.068,.467,0x453734,M.METAL,61)
+  side.box(x,2.462,2.011,3.498,.547,.634,0x1a6f9c,M.METAL,61)
  }
  for(let x of [-5.478,-1.837,1.802,5.431])pane(v,l,x,2.391,.114,3.369,1.788,trim,0x536066,1,2,x<0)
  const d=f.sub(-158.272,33.169)

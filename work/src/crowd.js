@@ -65,6 +65,7 @@ import {patioGuests} from './patioPlan.js'
 import {wildGuests} from './wildTables.js'
 import {evviaGuests} from './evviaPlan.js'
 import {calAshGuests} from './calAsh.js'
+import {calYaleGuests} from './calYale.js'
 import {calParkGuests} from './calParkSeats.js'
 import {calBirchGuests} from './calBirch.js'
 import {deckGuests} from './parkletPlan.js'
@@ -751,6 +752,7 @@ export class Crowd{
   },null)
   this.r=rng(368414)
   calAshGuests(at,this.nav.city)
+  calYaleGuests(at,this.nav.city)
   calBirchGuests(at,this.nav.city)
   calParkGuests(at,this.nav.city)
   this.r=people326

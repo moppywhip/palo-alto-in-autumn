@@ -10,6 +10,7 @@ import {ash,apron,site,solids,wall,outline} from './calAshPlan.js'
 import {service,shutter,downpipe,pane,units,ink,aluminum,sash,cedar,enamel} from './calAshMasonry.js'
 import {bay,edgeLights,counterSign} from './calAshShop.js'
 import {chair} from './calAshPatios.js'
+import {northbound} from './calYaleTransit.js'
 
 const W=30.963,D=21.604,post=.544,Q=(W-post)/9,axis=i=>post*.5+i*Q
 const front=f=>f.sub(-177.549,-13.945,.0076)
@@ -29,6 +30,7 @@ floor.slab(-179.203,-178.111,-30.177,-28.965,0x6a513d,M.SOIL,.152)
 slab(7.113,13.953,.126,end-.028,sill+.004)
 slab(W-3.557,W-.318,-.73,-1.773,sill+.002)
 slab(.136,W+.057,-D,-D-.561,.154,0xb9a992,M.CONCRETE)
+slab(-.032,2.269,-D+3.717,-D-.034,.157,0xa46553,M.BRICK)
 slab(W+.046,W+.713,-D-.541,-.747,.151,0xcbbcad,M.CONCRETE)
 for(let i=0;i<N;i++)
  slab(bottomX+i*run/N,bottomX+(i+1)*run/N,lip,bend,sill+(y1-sill)*(i+1)/N,beige,M.TRAVERTINE,.152)
@@ -102,28 +104,31 @@ function stairs(q,l){
 }
 function stepWalls(q,g){
  const a=axis(2)+post*.5,b=axis(4)-post*.5
- solids(g,q,[[0,a,0,-D],[b,W-Q,.01,-D],[W-Q,W,-1.563,-D],
+ solids(g,q,[[0,a,0,-D+3.68],[2.237,a,-D+3.68,-D],
+  [0,.562,-D,-D+.582],[.979,2.248,-D+2.64,-D+3.697],
+  [b,W-Q,.01,-D],[W-Q,W,-1.563,-D],
   [a,b,end,-D],[a,leg,bend,end],[side,b,-3.419,end],[W-.557,W,0,-1.633]])
  for(let [x,z,X,Z]of [[bottomX,lip,side,lip],[side,lip,side,end],[bottomX,bend,leg,bend],[leg,bend,leg,end]])wall(g,q,x,z,X,Z,.047)
 }
 // Glazed terracotta is emphasized along the parts visible at eye level.
 // Opaque infill behind the office grid alternates with lowered blinds.
-function grid(q,l,width,n,omit,side=false){
+function grid(q,l,width,n,omit,side=false,camino=false){
  const pitch=(width-post)/n,ax=i=>post*.5+pitch*i,slot=pitch-post
  const fld=side?0xb2674b:terra
  for(let i=0;i<=n;i++){
   const x=ax(i)
-  if(!side&&[1,3,5,7].includes(i)||side&&i>0&&i<3)q.box(x,7.817,-.316,post,7.424,.638,fld,M.STUCCO,15)
+  const raised=!side?[1,3,5,7].includes(i):camino?!!(i%2):i>0&&i<3
+  if(raised)q.box(x,7.817,-.316,post,7.424,.638,fld,M.STUCCO,15)
   else q.box(x,5.74,-.317,post,11.603,.636,fld,M.STUCCO,15)
-  if(l===2&&!side){
-   const y=[1,3,5,7].includes(i)?4.001:0
+  if(l===2&&(!side||camino)){
+   const y=raised?4.001:0
    q.front(x,(11.529+y)/2,.01,.012,11.529-y,grout,M.STUCCO)
    for(let j=Math.ceil(y/.285);j<40;j++)q.front(x,(j+1)*.282,.012,post-.004,.01,grout,M.STUCCO)
   }
  }
  for(let a of [4.006,7.632,11.309]){
   q.box(width/2,a,-.266,width,.537,.56,fld,M.STUCCO,61)
-  if(l===2&&!side){
+  if(l===2&&(!side||camino)){
    q.front(width/2,a,.022,width,.014,grout,M.STUCCO)
    for(let i=1,n=Math.round(width/.282);i<n;i++)q.front(width*i/n,a,.019,.01,.531,grout,M.STUCCO)
   }
@@ -210,8 +215,8 @@ function studio(q,l,w){
  v.flat(0,.166,-5.154,w-.118,10.276,0xb7855c,M.STRIP_OAK)
  q.box(0,3.298,-.117,w-.103,.714,.097,0x366479,M.METAL,29)
  sign(q,0,3.298,-.062,5.417,.482,'CLUB PILATES',enamel,'Sans',630,8,false,true)
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*1.893
+ for(let i=0;i<3;i++){
+  const x=(i-1)*1.893
   for(let j=0;j<3;j++){
    const a=v.sub(x,-1.756-j*3.34,0,.166)
    a.box(0,.269,0,.677,.171,2.366,c,M.PLANK,31)
@@ -233,27 +238,63 @@ function studio(q,l,w){
    a.box(0,3.47,0,1.366,.052,.619,0xffefd0,M.GLOW,47)
   }
  }
- for(let i=-2;i<=2;i++)v.box(i*1.741,1.642,-10.372,1.691,2.781,.08,0xa9b5b0,M.MIRROR,29)
+ for(let i=-1;i<=1;i++)v.box(i*1.926,1.642,-10.372,1.891,2.781,.08,0xa9b5b0,M.MIRROR,29)
 }
 const full=(i,j)=>false
+// The two bays behind the northbound VTA stop step back in three
+// planes. The corner post is free-standing on a red tiled portico.
+function caminoLobby(q,l){
+ const black=0x292d30,H=3.772,s=.167
+ const sheet=(v,x,w,z,n=1)=>{
+  if(!l){v.front(x,1.974,z,w,3.618,0x3c4e54,M.WINDOW);return}
+  glazing(v,x,w,s,H,n,black,l,z,2.645,.051,.678)
+  v.box(x,1.093,z,w,.05,.107,black,M.METAL,47)
+  v.front(x,.611,z-.088,w,.878,0xb5b9ac,M.MATTE)
+ }
+ if(l)entry(q,1.533,-2.237,2.221,H,black,l,'490',true,2.649,s,true)
+ else sheet(q,1.529,2.226,-2.237)
+ sheet(q.sub(2.642,-1.61,pi/2),0,1.245,0)
+ sheet(q,3.16,1.012,-.979)
+ sheet(q.sub(3.68,-.624,pi/2),0,.692,0)
+ sheet(q,5.364,3.341,-.264,2)
+ q.box(1.897,3.819,-1.197,3.718,.168,2.441,pale,M.STUCCO,33)
+ if(!l)return
+ room(q.sub(3.782,-2.328),6.72,H,5.769,0x938678,0x8b8479,0xc3bcae,.165)
+ q.box(5.394,.123,-1.407,3.498,.084,2.22,0x8b8479,M.STONE,31)
+ q.box(3.164,.123,-1.755,1.022,.084,1.461,0x8b8479,M.STONE,31)
+ q.box(5.374,3.835,-1.392,3.458,.166,2.411,pale,M.STUCCO,33)
+ q.box(3.211,3.858,-1.706,1.071,.209,1.509,pale,M.STUCCO,33)
+ counter(q.sub(4.457,-4.021),2.895,1.089,.77,0x705443,0xd0c9b4)
+ tablet(q,4.858,-3.976,1.139,l)
+ chair(q.sub(4.875,-4.971,0,.164),1,0x423d3c)
+ chair(q.sub(5.784,-2.103,pi,.164),1,0x6f736d)
+ edgeLights(q,l,3.816,-3.431,3.692,5.318,4)
+ edgeLights(q,l,3.816,-6.094,3.692,5.318,4)
+ if(l>1){
+  q.front(1.211,1.578,-2.158,.201,.256,enamel,M.MATTE)
+  for(let i=0;i<5;i++)q.front(1.211,1.646-.036*i,-2.152,.152-.014*(i%3),.011,black,M.MATTE)
+  q.box(1.304,3.694,-1.188,.221,.084,.231,0xffdea1,M.GLOW,47)
+ }
+}
 function wallsAndRoof(q,l){
  const L=q.sub(0,-D,pi/2),R=q.sub(W,0,-pi/2),B=q.sub(W,-D,pi)
- grid(L,l,D,6,full,true)
+ grid(L,l,D,6,full,true,true)
  grid(R,l,D,6,full,true)
  grid(B,l,W,9,full,true)
  const step=(D-post)/6
- studio(L.sub(.272+step*1.5,0),l,step*3-.527)
- L.box(.259+4.5*step,1.942,-.401,3*step,3.932,.088,terra,M.STUCCO,1)
- for(let i=3;i<6;i++)pane(L,l,.272+(i+.5)*step,2.046,-.274,step-.519,3.286,trim,0x48606a,1,2,i===3)
+ caminoLobby(L,l)
+ studio(L.sub(.272+step*3,0),l,step*2-.527)
+ L.box(.259+5*step,1.942,-.401,2*step,3.932,.088,terra,M.STUCCO,1)
+ for(let i=4;i<6;i++)pane(L,l,.272+(i+.5)*step,2.046,-.274,step-.519,3.286,trim,0x48606a,1,2)
  R.front(D/2,1.961,-.299,D,3.999,recess,M.STUCCO)
- B.front(W/2,1.961,-.401,W,3.999,clay,M.STUCCO)
+ B.front((W-2.221)/2,1.961,-.401,W-2.221,3.999,clay,M.STUCCO)
  // West glass returns around the leased bank bay. The far side has
  // service and meter doors for the rear parking court.
  if(l){
   for(let i of [0,2,3,4])pane(R,l,.272+step*(i+.5),1.849,-.246,step-.532,3.377,trim,0x4d5b62,2,2,i>2)
   service(R,l,step*1.464,-.094,0x744c36,1.611,2.483)
   shutter(R,l,step*5.596,2.245,-.209,2.442,1.719,steel)
-  for(let j=0;j<9;j++){
+  for(let j=0;j<8;j++){
    if(j===0||j===5)service(B,l,axis(j+.5),-.188,j?sash:0x835a45,1.641,2.362)
    else if(j===1)shutter(B,l,axis(1.5),2.044,-.263,2.529,2.612,steel)
    else pane(B,l,axis(j+.5),2.103,-.291,Q-.527,2.745,trim,0x596263,2,2,j===3||j>6)
@@ -308,6 +349,7 @@ function wallsAndRoof(q,l){
 }
 function building(f,l){
  const q=front(f)
+ northbound(f,l)
  grid(q,l,W,9,(i,j)=>i>=2&&i<4+j)
  wallsAndRoof(q,l)
  stairs(q,l)
@@ -318,6 +360,7 @@ function building(f,l){
 }
 function walls(f,g){
  const q=front(f)
+ northbound(f,0,g)
  stepWalls(q,g)
  g.post(q,W-1.988,.408,.49)
 }
