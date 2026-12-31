@@ -196,8 +196,8 @@ function rearAndReturns(f,l){
  r.box(4.106,6.081,.061,8.317,.178,.193,copper,M.METAL)
  serviceDoor(r.sub(0,.061),l,6.904,.159,1.034,2.354,0xc0b6a5)
  if(l){
-  r.pipe([.013,2.863,.107],[6.748,2.863,.107],.059,west,M.METAL)
-  r.pole(6.768,.104,.119,2.781,.058,west,M.METAL)
+  r.pipe([.013,2.863,.107],[6.137,2.863,.107],.059,west,M.METAL)
+  r.pole(6.152,.104,.119,2.781,.058,west,M.METAL)
   for(let x of [2.518,5.597]){
    r.disk(x,2.275,.083,.131,.131,0x322f26,M.METAL,10)
    r.disk(x,2.275,.092,.085,.085,0xe7d5b2,M.GLOW,10)
