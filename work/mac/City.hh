@@ -246,29 +246,32 @@ struct City{
   JSValue* used=[game invokeMethod:@"streetGrid" withArguments:@[@(street.width),@(street.height),costs,lower,route]];
   if(!used.toBool)throw std::runtime_error("Street dimensions differ from the scene");
  }
- JSValue* make(JSContext* ctx){
+ JSValue* make(JSContext* ctx,CampusWalk* survey=nullptr){
   ctx.exceptionHandler=^(JSContext* c,JSValue* e){NSLog(@"Scene error %@ at %@",e,[e valueForProperty:@"stack"]);c.exception=e;};
   ctx[@"console"]=@{@"log":^(JSValue* v){NSLog(@"%@",v);},@"warn":^(JSValue* v){NSLog(@"%@",v);},@"error":^(JSValue* v){NSLog(@"%@",v);}};
   const bool hasCampus=[NSFileManager.defaultManager fileExistsAtPath:path(base,@"campus.bin")];
   ctx[@"stanfordDistrict"]=@(hasCampus);
+  // A page compiler has its own (empty) grade cache. Even without the
+  // campus loaded, the presence of the callbacks identifies which side
+  // owns the ground at the Stanford seam. Never share a moving cache.
+  if(hasCampus&&(ctx==logic||survey)){
+   CampusWalk* surface=survey?survey:&campus;
+   ctx[@"stanfordGrade"]=^double(double x,double z,double last){
+    return surface->grade(x,z,last);
+   };
+   ctx[@"stanfordFinish"]=^int(double x,double z){
+    int code=4;
+    surface->grade(x,z,CampusWalk::missing,&code);
+    return code;
+   };
+   ctx[@"stanfordBlocked"]=^bool(double x,double z,double y,double radius){
+    return surface->solid(x,z,y,radius);
+   };
+  }
   if(ctx==logic){
-   if(hasCampus){
-    ctx[@"stanfordPath"]=^NSArray*(double x,double z,double X,double Z){
-     return this->campusRoute.directions(this->campus,float2{float(x),float(z)},float2{float(X),float(Z)});
-    };
-    ctx[@"stanfordGrade"]=^double(double x,double z,double last){
-     return this->campus.grade(x,z,last);
-    };
-    ctx[@"stanfordFinish"]=^int(double x,double z){
-     int code=4;
-     this->campus.grade(x,z,CampusWalk::missing,&code);
-     return code;
-    };
-    ctx[@"stanfordBlocked"]=^bool(double x,double z,double y,double radius){
-     this->campus.nearby(x,z);
-     return this->campus.solid(x,z,y,radius);
-    };
-   }
+   if(hasCampus)ctx[@"stanfordPath"]=^NSArray*(double x,double z,double X,double Z){
+    return this->campusRoute.directions(this->campus,float2{float(x),float(z)},float2{float(X),float(Z)});
+   };
    ctx[@"cameraAhead"]=^double(double x,double y,double z,double dx,double dy,double dz,double lead){
     return this->clearance({float(x),float(y),float(z)},{float(dx),float(dy),float(dz)},float(lead));
    };

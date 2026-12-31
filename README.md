@@ -281,7 +281,9 @@ Travel tests in `work/test/*.walk` give each trip a name, a bike flag, a tick ra
 | `npm run smoke` | Run the built Mac app in a test window, saving separate test data and frames under `build/frames/` |
 | `npm run release` | Compile, ad hoc sign and verify the app, then write the app and ZIP to `../outputs/` |
 
-The standard Mac build compiles three levels of detail for each street block. This takes several extra minutes at build time. The app reads nearby blocks from `streets.pack` and drops distant blocks from GPU memory. It checks a digest of the inputs so changing scene code disables stale data on a quick build. Run a standard build after changing signs, lighting, or the map.
+The standard Mac build compiles three levels of detail for each street block. The offline compiler shares this work across up to eight CPU cores by default, with fewer workers on smaller machines. To set the worker count, run `AUTUMN_MESH_JOBS=4 npm run build`. Values from 1 to 12 are supported. Use 1 for a serial reference. The page order and contents are the same at every setting.
+
+The app reads nearby blocks from `streets.pack` and drops distant blocks from GPU memory. It checks a digest of the inputs so changing scene code disables stale data on a quick build. Run a standard build after changing signs, lighting, or the map.
 
 The smaller Mac build includes the same three levels of detail. It compiles nearby blocks on the Mac as you travel. The entire game works offline. Stanford Theatre, Local Union, Wildseed, Whole Foods, Town & Country, Lincoln, Paly and the creek have their arrival views ready at all four quality settings. For other destinations the map can show progress for a few seconds. You can switch destinations while the street loads.
 
