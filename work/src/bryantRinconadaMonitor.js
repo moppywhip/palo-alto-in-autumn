@@ -99,6 +99,14 @@ function elevations(f,l){
  const rear=f.sub(234.595,2048.433,E)
  entry(rear,l,.171,walnut,cream,1.265,2.121,3)
  for(const u of both)lights(rear,l,u*2.721,1.463,1.757,1.428,2,3,cream)
+ // The long gallery returns toward the sheltered court.
+ const garden=f.sub(200.661,2058.739,E)
+ entry(garden,l,.149,walnut,cream,1.227,2.145,3)
+ for(const side of both){
+  lights(garden,l,side*1.867,1.451,1.593,1.506,2,3,cream)
+  garden.box(side*1.867,.633,.116,1.869,.083,.238,0xba956d,M.STONE)
+ }
+ porchLight(garden,l,.891,2.063)
  const hall=f.sub(193.786,2051.672,W)
  entry(hall,l,.431,0x5d3e29,0xbd946b,1.14,2.151,1)
  for(const t of both)porchLight(hall,l,t*1.112,2.017)
@@ -176,8 +184,8 @@ export const monitor=property({
  id:47854,extent:[178.741,2042.025,255.15,2064.442],siding:villa,plan,top:heights,
  grounds:[
   strip(178.813,2042.076,255.071,2064.455,loam,M.SOIL,.111),
-  strip(178.765,2051.947,186.61,2064.42,grass,M.GRASS,.123),
-  strip(178.86,2049.661,183.746,2051.62,grass,M.GRASS,.122),
+  strip(178.765,2051.669,186.61,2064.42,grass,M.GRASS,.123),
+  strip(178.86,2049.661,183.746,2051.673,grass,M.GRASS,.122),
   strip(176.084,2050.48,177.253,2064.205,0x849146,M.GRASS,.122),
   drive(true,185.681,2046.748,5.565,paving),
   ...[179.844,182.581,185.382].map(x=>strip(x,2043.97,x+.149,2049.516,brick,M.BRICKWALK,.15)),
@@ -206,6 +214,7 @@ export const monitor=property({
   ...row(179.677,2050.23,183.718,2050.368,5,.606,.672,0x627835),
   ...row(184.791,2050.103,186.515,2050.453,3,.555,.676,0x859243),
   [184.176,2050.443,.674,1.828,0x84903a],[186.657,2050.452,.579,1.294,0x455e26],
+  ...row(181.978,2053.34,185.919,2052.988,6,.489,.439,0x637c3d),
   ...row(184.933,2054.405,186.088,2057.067,4,.969,1.832,0x537136),
   ...row(184.211,2058.152,185.52,2061.012,4,.864,1.589,0x5c732f),
   [186.51,2058.741,.779,1.438,0x466633],[184.941,2055.464,.734,1.44,0x45552d],

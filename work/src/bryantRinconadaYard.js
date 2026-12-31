@@ -10,7 +10,7 @@ function understory(data){
  if(ready.has(data))return
  ready.add(data)
  const areas=data.b.map(r=>parcels.get(r[0])).filter(Boolean)
- clearUnderstory(data,(x,z)=>x>98&&x<256&&z>2017&&z<2258&&
+ clearUnderstory(data,(x,z)=>x>98&&x<256&&z>1890&&z<2258&&
   areas.some(([u,v,U,V])=>x>u&&x<U&&z>v&&z<V))
 }
 

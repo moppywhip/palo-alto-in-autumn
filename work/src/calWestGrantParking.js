@@ -39,12 +39,15 @@ const apron=[
 function carport(f,l,g){
  const q=f.sub(-72.07,167.717,-.00713)
  const roof=(x,z)=>2.596+.031*x+.0027*z
+ // The north pair is inset behind the roof edge where the walk turns
+ // toward the rear doors of 445. Keep the crossbeam over both posts.
+ const support=i=>i*spacing+(i===-5?.226:0)
  const frame=[-3.064,-14.166,-3.064,14.166,3.064,14.166,3.064,-14.166]
  for(let s of [-1,1]){
   const x=2.676*s
   for(let i=-5;i<=5;i++){
    if(i%2===0&&s===1)continue
-   const z=i*spacing
+   const z=support(i)
    if(g){g.post(q,x,z,.105);continue}
    const h=roof(x,z)-.088
    q.box(x,h/2,z,.116,h,.112,iron,M.METAL,15)
@@ -62,7 +65,7 @@ function carport(f,l,g){
  facet(q,frame,roof,0xd1caba,M.TIN,.089,0x817263)
  skirt(q,frame,roof,.113,0x897e6c,M.METAL)
  for(let i=-5;i<=5;i++){
-  const z=spacing*i
+  const z=support(i)
   q.beam([-3,roof(-3,z)-.117,z],[3,roof(3,z)-.117,z],.087,.116,0x777469,M.METAL)
  }
  if(l)for(let i=-59;i<=59;i++){

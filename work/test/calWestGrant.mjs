@@ -3,18 +3,19 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {specs} from '../src/motors.js'
-import {Frame} from '../src/mesh.js'
+import {Frame,bounds,inside} from '../src/mesh.js'
+import {surface} from './surface.js'
 import {World} from '../src/world.js'
 import {localSites} from '../src/localSites.js'
 import {cal,local} from '../src/calBirchPlan.js'
 import {nearBench,seatApproach} from '../src/benches.js'
 import {checkSiteFaces} from './planeFaces.js'
-import {starPoint,starTables} from '../src/calWestGrantStarPlan.js'
+import {starPoint,starTables,starFront,starDoor,starSide,starHalf} from '../src/calWestGrantStarPlan.js'
 import {slopeGrade} from '../src/calWestGrantRamp.js'
 import {stepGrade} from '../src/calWestGrantSteps.js'
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
-const ids=[43206,43207,43220,44760,44761,44725,65458,43208,43209,65646,65647,43213,43214]
+const ids=[43206,43207,43220,44760,44761,44725,65458,43208,43209,65646,65647,43213,43214,59749,59748]
 const sites=ids.map(id=>localSites[id])
 let steps=0
 const where=({x,z})=>local(x,z).map(t=>+t.toFixed(3))
@@ -39,6 +40,15 @@ function both(points){
  for(let path of [points,points.slice().reverse()])assert(!travel(path).deck)
 }
 const routes=[
+ [[-133.094,114.253],[-124.128,114.349],[-107.193,114.401],[-90.872,114.728],[-75.321,114.686],[-58.495,114.612]],
+ [[-104.729,113.83],[-104.733,119.043]],
+ [[-118.088,114.435],[-117.941,118.918]],
+ [[-75.814,114.786],[-75.822,115.942]],
+ [[-91.164,114.733],[-91.235,149.716],[-91.233,160.261],[-79.421,160.284],[-79.421,153.889]],
+ [[-65.49,161.167],[-65.312,153.567],[-76.387,153.563],[-77.199,154.893],[-79.488,154.817],[-79.402,153.891]],
+ [[-150.114,268.613],[-147.95,268.638],[-147.873,275.641]],
+ [[-155.228,271.223],[-156.433,271.223],[-156.52,291.58],[-156.518,299.478]],
+
  [[-180.181,193.768],[-180.063,217.249],[-180.067,275.74],[-179.931,298.717]],
  [[-178.841,299.176],[-156.871,299.189],[-132.973,299.19],[-123.24,299.199]],
  [[-179.641,207.985],[-145.255,207.952],[-105.882,207.971]],
@@ -108,7 +118,7 @@ for(let i=0;i<21;i++){
  assert(Math.abs(g.floor(q)-h)<.001)
  assert(Math.abs(h-(1.129+3.392*(i+1)/21))<.00001)
 }
-for(let [x,z]of [[-151.148,272.48],[-169.233,266.487],[-138.64,274.179],[-165.161,291.752],[-142.871,153.211],[-174.569,174.589],[-166.999,128.193],[-123.141,227.432],[-80.419,184.55],[-115.297,168.226]]){
+for(let [x,z]of [[-75.871,117.462],[-96.741,137.788],[-151.148,272.48],[-169.233,266.487],[-138.64,274.179],[-165.161,291.752],[-142.871,153.211],[-174.569,174.589],[-166.999,128.193],[-123.141,227.432],[-80.419,184.55],[-115.297,168.226]]){
  const p=f.sub(x,z)
  assert(g.inside(p.x,p.z)||g.occupied(p.x,p.z,.274),'Unblocked building core at '+[x,z])
 }
@@ -116,15 +126,115 @@ for(let [x,z]of [[-151.148,272.48],[-169.233,266.487],[-138.64,274.179],[-165.16
 const lotCars=[]
 for(const site of sites)site.extra?.({lotCars})
 assert.equal(lotCars.length,46)
+function radius(k,a){
+ const [w,d]=specs[k]
+ return (w*Math.abs(Math.cos(a))+d*Math.abs(Math.sin(a)))*.5
+}
+const trees=data.t.filter(([x,z])=>x< -579&&x> -775&&z>2600&&z<2840)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.194)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
  assert(g.inside(x,z)||g.occupied(x,z,.289),'Unblocked car at '+where({x,z}))
- const [,w,,run]=specs[k],q=new Frame(null,x,z,a)
+ // A separating axis must exist between every pair of nearby chassis.
+ const [length,w,,run]=specs[k],q=new Frame(null,x,z,a)
+ for(const other of world.lotCars){
+  if(other===same[0])continue
+  const [X,Z,b,m,,Y]=other,dx=X-x,dz=Z-z
+  if(Math.abs(dx)>6||Math.abs(dz)>6||Math.abs(y-Y)>2)continue
+  const clear=[a,b,a+Math.PI*.5,b+Math.PI*.5].some(t=>
+   Math.abs(dx*Math.cos(t)+dz*Math.sin(t))>radius(k,a-t)+radius(m,b-t))
+  assert(clear,'Cars overlap at '+[where({x,z}),where({x:X,z:Z})])
+ }
+ for(let [X,Z,,,,diameter]of trees){
+  const dx=X-x,dz=Z-z
+  if(Math.abs(dx)>5||Math.abs(dz)>5)continue
+  const u=Math.max(0,Math.abs(q.u*dx+q.v*dz)-length*.5)
+  const v=Math.max(0,Math.abs(q.u*dz-q.v*dx)-w*.5)
+  assert(Math.hypot(u,v)>diameter*.5,'Tree at '+where({x:X,z:Z})+' meets car at '+where({x,z}))
+ }
  for(const s of [-1,1])for(const t of [-1,1]){
   const [X,,Z]=q.p(s*run/2,0,t*(w/2-.121))
   assert(Math.abs(y-g.height(X,Z))<.008,'Tire height at '+[where({x:X,z:Z}),y,g.height(X,Z)])
  }
 }
-const triangles=checkSiteFaces(sites,data,localSites)
-console.log(sites.length+' west Grant sites, '+steps+' measured walking steps and '+triangles+' triangles')
+// A closed entrance should reveal its own pane through the frame, while
+// the two restaurant openings should reveal the interior at eye height.
+function views(id,b,l){
+ function pane(q,x,y,d){
+  const z=surface(b,q,x,y)
+  assert(Math.abs(z-d)<.008,'Door glass at '+[id,l,x,y,z,d])
+ }
+ if(id===59749){
+  const p=f.sub(-75.902,116.36,Math.PI-.00121)
+  pane(p,-.461,1.671,-.068)
+  pane(p.sub(0,-36.721,Math.PI).sub(-3.515,.172),-.246,1.723,0)
+ }
+ if(id===59748){
+  const p=f.sub(-106.338,119.59,Math.PI+.002627)
+  pane(p.sub(-1.619,.051),-.51,1.941,-.071)
+  pane(p.sub(11.581,-.326),-.51,1.934,-.071)
+ }
+ if(id===43213)pane(f.sub(-134.969,278.919,.009608).sub(-2.68,10.979),-.345,1.462,0)
+ if(id===43214){
+  const p=f.sub(-178.789,261.949,.00295)
+  pane(p.sub(0,0,Math.PI),-8.813,1.629,-.431)
+  pane(p.sub(0,0,Math.PI/2),6.724,1.619,-.319)
+  pane(p.sub(0,35.461),6.691,1.638,-2.754)
+ }
+ if(id===65646){
+  const p=starFront(null)
+  for(let [q,x]of [[p,starDoor],[p.sub(-starHalf,0,Math.PI*.5),-starSide]]){
+   const d=surface(b,q,x,1.647)
+   assert(d< -1.819,'Starbird door blocked at '+[x,l,d])
+  }
+ }
+}
+// The sloping driveway has a different elevation on either side. Check
+// the triangle hit underfoot and overhead clearance on both wheel tracks,
+// at every riser of the turning stairs, and on both low retail steps.
+let contacts=0
+function foot(b,x,z){
+ const pt=f.sub(x,z),h=g.floor(pt),v=b.v
+ let support=false
+ for(let j=0;j<b.ii;j+=3){
+  const k=b.i[j]*5,n=b.i[j+1]*5,m=b.i[j+2]*5
+  const X=v[k]-pt.x,Z=v[k+2]-pt.z,U=v[n]-pt.x,V=v[n+2]-pt.z,u=v[m]-pt.x,r=v[m+2]-pt.z
+  const a=U*r-V*u,c=u*Z-r*X,d=X*V-Z*U
+  if(Math.min(a,c,d)<0&&Math.max(a,c,d)>0)continue
+  if(Math.abs(a+c+d)<1e-9)continue
+  const y=(v[k+1]*a+v[n+1]*c+v[m+1]*d)/(a+c+d)
+  if(Math.abs(y-h)<.006)support=true
+  assert(y<h+.012||y>h+1.82,'Obstruction at '+[x,z,y,h])
+ }
+ assert(support,'Missing floor at '+[x,z,h])
+ contacts++
+}
+const terrain=data.s.filter(r=>r[0]<=2).map(([,p,...voids])=>({p,voids,b:bounds(p)}))
+ .filter(({b:[x,z,X,Z]})=>x< -690&&X> -732&&Z>2660&&z<2702)
+function inspect(id,b,l){
+ views(id,b,l)
+ if(id===65647){
+  for(let x of [-145.453,-143.476,-142.543,-140.151])for(let z=154.344;z<165.243;z+=.501){
+   foot(b,x,z)
+   if(!l)continue
+   const q=f.sub(x,z)
+   for(let {p,voids}of terrain){
+    if(inside(q.x,q.z,p))assert(voids.some(h=>inside(q.x,q.z,h)),'Terrain over ramp '+[x,z])
+   }
+  }
+ }
+ if(id===65646){
+  for(let j=0;j<6;j++)foot(b,-142.736+(j+.5)*1.974/6,124.051)
+  for(let j=0;j<21;j++)foot(b,-137.414,125.126+(j+.5)*6.619/21)
+  foot(b,-139.26,124.16)
+  foot(b,-137.48,132.57)
+ }
+ if(id===43214){
+  foot(b,-178.991,293.614)
+  foot(b,-177.234,293.614)
+  foot(b,-171.838,296.946)
+  foot(b,-171.837,295.621)
+ }
+}
+const triangles=checkSiteFaces(sites,data,localSites,inspect)
+console.log(sites.length+' west Grant sites, '+steps+' measured walking steps, '+lotCars.length+' parked cars, '+contacts+' ground contacts and '+triangles+' triangles')

@@ -11,4 +11,5 @@ import {flowering,rearTile} from './bryantRinconadaSpanish.js'
 import {colonial,garageHip} from './bryantRinconadaPortico.js'
 import {casement} from './bryantRinconadaCasement.js'
 import {monitor} from './bryantRinconadaMonitor.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor]
+import {cottage,cottageGarage} from './bryantRinconadaCottage.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage]
