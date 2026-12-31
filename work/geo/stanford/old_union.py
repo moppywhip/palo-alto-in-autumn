@@ -1,0 +1,33 @@
+"""Old Union, the Clubhouse, Nitery and both patios at Tresidder.
+
+Keep the survey buildings and grounds. The two openings at balcony
+level are cut by retain(). See references/oldUnion.md.
+"""
+from old_union_site import Joinery
+from old_union_court import court
+from old_union_paving import terrace
+from old_union_fountain import fountain
+from old_union_print import charts
+from old_union_seating import furniture
+from old_union_stair import hall, retain, landing, guard
+from old_union_tresidder import storefronts, garden, bikes
+
+
+def walk():
+    p = Joinery()
+    terrace(p)
+    landing(p)
+    yield from p.finish()
+
+
+def fittings():
+    p = Joinery()
+    charts(p)
+    court(p)
+    fountain(p)
+    furniture(p)
+    storefronts(p)
+    garden(p)
+    guard(p)
+    yield from p.finish()
+    yield from bikes()

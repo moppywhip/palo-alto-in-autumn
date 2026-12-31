@@ -37,6 +37,7 @@ import flomo
 import cantor
 import anderson
 import green_library
+import old_union
 import museum_way
 import palm_signs
 import hoover
@@ -91,9 +92,11 @@ def finish(name, material, category):
         return 2
     # Surveyed waterline of the White Memorial Fountain. Keep the
     # fabricator's facets in the two meshes of the bronze sculpture.
-    if name=='ground_1f4915e7':
+    if name=='fountain spill':
+        return 49
+    if name in ('ground_1f4915e7','fountain pool'):
         return 178
-    if name in ('ground_cf7f8282','ground_350bc592'):
+    if name in ('ground_cf7f8282','ground_350bc592','fountain bronze'):
         return 180
     if name in ('ground_eb1b81ca','frost riser'):
         return 46
@@ -220,7 +223,7 @@ class Library:
             inlay=bing.finishes[name]
         if name=='hoover carpet':
             inlay=-23
-        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving','yucca leaf'):
+        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving','yucca leaf','fountain spill'):
             inlay=-18
         if name in ('rodin limestone','dressed travertine'):
             inlay=-14
@@ -442,6 +445,11 @@ class District:
                 if not len(ix):
                     continue
                 mid=v['p'][ix].mean(axis=1)
+            if name==old_union.hall:
+                v,ix=old_union.retain(material.get('name'),v,ix,self.library)
+                if not len(ix):
+                    continue
+                mid=v['p'][ix].mean(axis=1)
             if name==hoover.hall and material.get('name') in ('hoover_steps','hoover_trim'):
                 treads=hoover.steps(material['name'],coords)
                 step=self.library.add(source,{**material,'name':'hoover landing'},'ground')
@@ -547,6 +555,9 @@ class District:
             self.overlay(None,belfry.gallery(),'buildings','Hoover observation deck')
         if name in green_library.halls:
             green_library.install(self,name)
+        if name==old_union.hall:
+            self.overlay(None,old_union.walk(),'ground','Old Union paths')
+            self.overlay(None,old_union.fittings(),'buildings','Old Union and Tresidder')
         if name==anderson.hall:
             self.overlay(None,anderson.walk(),'ground','Anderson paths')
             self.overlay(None,anderson.fittings(),'buildings','Anderson Collection')

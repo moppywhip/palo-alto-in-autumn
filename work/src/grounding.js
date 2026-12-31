@@ -148,6 +148,7 @@ function campusArea(x,z,y){
  }
  if(x< -1242&&x> -1349&&z>546&&z<693)return 'Bing Concert Hall'
  if(x< -2003&&x> -2120&&z>899&&z<1021)return 'Stanford Bookstore'
+ if(x< -2077&&x> -2101&&z>837&&z<890)return 'Old Union'
  if(x< -2100&&x> -2280&&z>730&&z<942)return 'Old Union & Tresidder'
  if(x< -1028&&x> -1230&&z>1034&&z<1297)return 'Maples Pavilion'
  const library=libraryArea(x,z,y)
