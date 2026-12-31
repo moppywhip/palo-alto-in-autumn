@@ -15,10 +15,10 @@ function hipped(q,w,d,y,Y,t){
  const ends=ring(h,k,y),caps=ring(h-t,k-t,Y)
  for(let i=0;i<4;i++){
   const j=(i+1)%4
-  q.b.quad(ends[i],ends[j],caps[j],caps[i],tile,M.FRENCH_TILE)
+  q.b.quad(ends[i],ends[j],caps[j],caps[i],tile,M.TILE)
   q.b.tube(ends[i],ends[j],.121,.121,eaves,M.PLANK,5,false)
-  q.b.tube(ends[i],caps[i],.081,.081,terra,M.FRENCH_TILE,6,false)
-  q.b.tube(caps[i],caps[j],.087,.087,terra,M.FRENCH_TILE,7,false)
+  q.b.tube(ends[i],caps[i],.081,.081,terra,M.TILE,6,false)
+  q.b.tube(caps[i],caps[j],.087,.087,terra,M.TILE,7,false)
  }
  q.b.quad(...caps,0xa69d8c,M.GRAVEL)
 }
@@ -108,7 +108,7 @@ function wingH(f,l,g){
   const side=q.sub(36.472,7.548,pi)
   door(side,0,.032,1.208,2.616,lead,l,'',false,M.GLASS)
   side.box(0,3.556,.079,2.457,.157,.812,eaves,M.PLANK)
-  side.beam([0,3.654,.683],[0,4.05,-.187],.099,2.489,tile,M.FRENCH_TILE)
+  side.beam([0,3.654,.683],[0,4.05,-.187],.099,2.489,tile,M.TILE)
  }
 }
 // The station wing has a low roof well. Only the leading edge and two
@@ -121,16 +121,16 @@ function stationRoof(q,l){
  const base=inner.map(([x,z])=>q.p(x,5.639,z))
  for(let j=0;j<3;j++){
   const k=j+1
-  q.b.quad(low[k],low[j],ridge[j],ridge[k],tile,M.FRENCH_TILE)
+  q.b.quad(low[k],low[j],ridge[j],ridge[k],tile,M.TILE)
   q.b.quad(ridge[k],ridge[j],base[j],base[k],shaded,M.STUCCO)
   q.b.tube(low[j],low[k],.127,.127,eaves,M.PLANK,7,false)
-  q.b.tube(ridge[j],ridge[k],.079,.079,terra,M.FRENCH_TILE,7,false)
+  q.b.tube(ridge[j],ridge[k],.079,.079,terra,M.TILE,7,false)
  }
- for(let j=0;j<4;j++)q.b.tube(low[j],ridge[j],.096,.096,terra,M.FRENCH_TILE,6,false)
+ for(let j=0;j<4;j++)q.b.tube(low[j],ridge[j],.096,.096,terra,M.TILE,6,false)
  for(let j of [0,3]){
   const [x]=inner[j],[,z]=outer[j],a=q.p(x,5.738,z)
-  if(j===0)q.b.tri(low[j],a,ridge[j],tile,M.FRENCH_TILE)
-  else q.b.tri(a,low[j],ridge[j],tile,M.FRENCH_TILE)
+  if(j===0)q.b.tri(low[j],a,ridge[j],tile,M.TILE)
+  else q.b.tri(a,low[j],ridge[j],tile,M.TILE)
   q.b.tri(a,base[j],ridge[j],shaded,M.STUCCO)
  }
  q.box(3.344,6.193,9.927,1.853,1.113,9.891,shaded,M.STUCCO,31)

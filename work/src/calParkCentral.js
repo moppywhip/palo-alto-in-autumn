@@ -35,8 +35,8 @@ function hip(f,l){
  const face=(...ps)=>{
   const [A,B,C]=ps
   if((B[0]-A[0])*(C[2]-A[2])>(C[0]-A[0])*(B[2]-A[2]))ps.reverse()
-  if(ps.length===3)f.b.tri(...ps,tile,M.FRENCH_TILE)
-  else f.b.quad(...ps,tile,M.FRENCH_TILE)
+  if(ps.length===3)f.b.tri(...ps,tile,M.TILE)
+  else f.b.quad(...ps,tile,M.TILE)
  }
  face(v[0],v[1],c,d)
  face(v[1],v[2],b,c)
@@ -49,9 +49,9 @@ function hip(f,l){
  for(let j=0;j<8;j++){
   const A=v[j],B=v[(j+1)%8]
   f.b.tube(A,B,.133,.133,eaves,M.PLANK,7,false)
-  if(l)f.b.tube(A,[d,c,b,a,a,b,c,d][j],.119,.119,0xa3684e,M.FRENCH_TILE,6,false)
+  if(l)f.b.tube(A,[d,c,b,a,a,b,c,d][j],.119,.119,0xa3684e,M.TILE,6,false)
  }
- for(let [A,B]of[[a,b],[b,c],[c,d]])f.b.tube(A,B,.177,.177,tile,M.FRENCH_TILE,7,false)
+ for(let [A,B]of[[a,b],[b,c],[c,d]])f.b.tube(A,B,.177,.177,tile,M.TILE,7,false)
  chimney(f,275.674,28.554,16.439,2.151)
  chimney(f,257.864,33.276,14.651,2.069)
  chimney(f,267.738,33.739,16.132,2.076)

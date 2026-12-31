@@ -83,9 +83,9 @@ function screen(q,l,g,h,d=.285,cap=false){
   q.box(0,h+.045,-d/2,w+.138,.106,d+.239,eaves,M.PLANK)
   for(let s of [-1,1]){
    const p=(x,y)=>q.p(x,h+.061+.381*y,-d/2+s*(1-y)*(.243+d/2))
-   q.b.quad(p(-s*w/2,0),p(s*w/2,0),p(s*w/2,1),p(-s*w/2,1),tile,M.FRENCH_TILE)
+   q.b.quad(p(-s*w/2,0),p(s*w/2,0),p(s*w/2,1),p(-s*w/2,1),tile,M.TILE)
   }
-  q.box(0,h+.457,-d*.5,w+.13,.093,.172,tile,M.FRENCH_TILE)
+  q.box(0,h+.457,-d*.5,w+.13,.093,.172,tile,M.TILE)
  }else q.box(0,h+.019,-d/2,w+.071,.069,d+.046,white,M.STUCCO)
 }
 function service(q,l){

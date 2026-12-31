@@ -133,11 +133,11 @@ function mansard(f,l){
  const base=pts(260.484,66.849,265.473,79.139,13.052)
  for(let i=0;i<4;i++){
   const j=(i+1)%4
-  f.b.quad(outer[i],outer[j],inner[j],inner[i],tile,M.FRENCH_TILE)
+  f.b.quad(outer[i],outer[j],inner[j],inner[i],tile,M.TILE)
   f.b.quad(base[j],base[i],inner[i],inner[j],stone,M.STUCCO)
   f.b.tube(outer[i],outer[j],.137,.137,eaves,M.PLANK,7,false)
-  f.b.tube(inner[i],inner[j],.143,.143,tile,M.FRENCH_TILE,7,false)
-  f.b.tube(outer[i],inner[i],.116,.116,tile,M.FRENCH_TILE,6,false)
+  f.b.tube(inner[i],inner[j],.143,.143,tile,M.TILE,7,false)
+  f.b.tube(outer[i],inner[i],.116,.116,tile,M.TILE,6,false)
  }
  // The two pairs of flues stand on the inside lip of the west hip.
  for(let z of [67.733,78.168]){

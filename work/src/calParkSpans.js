@@ -99,9 +99,9 @@ export function gardenGate(q,l,g,w,number='',r=1.061,base=1.899){
  q.box(0,top,-d/2,w+.089,.164,d+.282,lead,M.PLANK)
  for(let s of [-1,1]){
   const p=(x,t)=>q.p(x,top+.081+t*.429,-d/2+s*(1.123-t*1.123))
-  q.b.quad(p(-s*(w/2+.12),0),p(s*(w/2+.12),0),p(s*(w/2+.12),1),p(-s*(w/2+.12),1),tile,M.FRENCH_TILE)
+  q.b.quad(p(-s*(w/2+.12),0),p(s*(w/2+.12),0),p(s*(w/2+.12),1),p(-s*(w/2+.12),1),tile,M.TILE)
  }
- q.beam([-w/2-.128,top+.516,-d/2],[w/2+.128,top+.516,-d/2],.118,.182,terra,M.FRENCH_TILE)
+ q.beam([-w/2-.128,top+.516,-d/2],[w/2+.128,top+.516,-d/2],.118,.182,terra,M.TILE)
  if(number)sign(q,0,top-.329,.044,1.304,.164,number,ink,'Serif',620,2)
  const gate=q.sub(0,-1.1)
  for(let x of [-r+.041,0,r-.041])gate.box(x,1.035,0,.061,1.976,.065,ink,M.IRON)
