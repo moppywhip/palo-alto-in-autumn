@@ -50,7 +50,16 @@ const f=new Float32Array(grid.buffer,grid.byteOffset,grid.byteLength/4)
 assert.equal(u[11],venues.length+rooms.length)
 const old=venues.reduce((k,r)=>k+r.lights.length,0)
 assert.equal(u[12],count+old)
-for(let i=0;i<u[12];i++)assert.equal(f[u[10]+8*i+7]>0,i>=old)
+// The theatre's shaded pendants are directional too. Check the actual
+// beam of every fixture, including the older omnidirectional bulbs.
+let lampIndex=0
+for(const room of [...venues,...rooms])for(const lamp of room.lights){
+ const down=lamp[6]??0
+ assert.equal(f[u[10]+8*lampIndex+7],Math.fround(down),room.plan.name+' beam '+lampIndex)
+ if(lampIndex>=old)assert(down>0)
+ lampIndex++
+}
+assert.equal(lampIndex,u[12])
 // Query the actual binary at every instrument. Verify priority across
 // neighbouring L-shaped leases as well as the room-local lamp index.
 const masks=u[10]+8*u[12]

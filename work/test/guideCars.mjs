@@ -46,7 +46,9 @@ while(walker.guiding){
   if(Math.abs(p.x+356)>6||Math.abs(p.z+272)>9)continue
   if(lane.name==='Stanford Shopping Center'&&atCrossing(path,car,lane)?.through===false)yielded++
   const [x,z]=lane.point(car.at),dx=x-p.x,dz=z-p.z
-  if(Math.abs(dx)>7||Math.abs(dz)>7)continue
+  // Measure the full 15 m check radius, including the length of the
+  // yielding car. A queue can stop farther than 7 m up the curb lane.
+  if(Math.abs(dx)>20||Math.abs(dz)>20)continue
   const [length,width,,axle]=specs[car.model],offset=axle*lane.side
   const [l,k]=lane.point(car.at-offset),[h,j]=lane.point(car.at+offset)
   const a=Math.atan2(j-k,h-l),c=Math.cos(a),s=Math.sin(a)

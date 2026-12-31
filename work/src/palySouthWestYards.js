@@ -161,7 +161,7 @@ function madrono(p){
  p.hedge(-465.621,1418.687,-465.69,1430.091,1.516,1.22,dark)
  p.rail(-466.711,1437.918,-466.515,1444.394,1.571)
  // Shared back court, paved up to both three-door rows.
- y.path(-466.456,1443.526,-452.112,1443.605,9.1,0xada493,M.CONCRETE,.138,9.036)
+ y.path(-466.456,1443.526,-452.112,1443.605,9.1,0xada493,M.CONCRETE,.144,9.036)
  for(let i=0;i<5;i++){
   const z=1440.251+.712*i
   p.at(-465.835,z,-pi/2,(f,l)=>cart(f,l,[0x40493b,0x254e5f,0x344e40][i%3]))
