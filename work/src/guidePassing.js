@@ -110,7 +110,9 @@ export function planPass(path,nav,p,list,speed,bike,dt){
   const s=start+d,[a,b]=guidedPoint(path,s)
   // Hold the chosen side until the first person's shoulders clear.
   // A second encounter beyond them can extend the passing motion.
-  if(path.pass&&s<=path.pass.in+.4)continue
+  // Finish the first sidestep on foot before choosing a new heading.
+  // A reversal mid-step used to put the walker back in the crosswalk.
+  if(path.pass&&(s<=path.pass.in+.4||!bike&&start<path.pass.in))continue
   const [qx,qz]=expected(q,d/pace+dt)
   const ax=qx-a,az=qz-b
   if(ax*ax+az*az>(q.r+(path.pass?.379:bike?.56:.477))**2)continue
@@ -180,7 +182,11 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  // The last few metres into a busy crossing may have no open line.
  // Ease off before the pinch point and forecast again at the new speed.
  if(bike&&prior===path.pass&&(hit.signal||oncoming<best+1.37)){
-  path.approach=Math.sqrt(2.8**2+2*4.31*max(0,best-1.7))
+  // A transverse crossing can occupy the same lane as the front wheel
+  // even after the guide has chosen a passing line. Give the walker time
+  // to reach the other side before accelerating out of the turn.
+  path.approach=hit.signal&&abs(across)>.64?Math.sqrt(.94**2+2*3.81*max(0,best-1.974)):
+   Math.sqrt(2.8**2+2*4.31*max(0,best-1.7))
  }
 }
 
@@ -298,9 +304,10 @@ export function leaveRoom(nav,line,t,dt,bike){
  nx/=max(.0001,d);nz/=max(.0001,d)
  // On a narrow sidewalk the nearest side can lead into a wall or
  // over the curb. Look for landing room before committing to that
- // side and give the other lane time to open up.
+ // side and give the other lane time to open up. A person approaching
+ // on foot can pin the walker against a wall just as a rider can.
  let signed=d
- if(!bike&&line.bike&&!a.campus&&h>.174&&d<.739&&a.s){
+ if(!bike&&!a.campus&&h>.174&&d<.739&&a.s){
   const open=(side)=>{
    const step=.774*side-d
    const A=x+h*vx+nx*step,B=z+h*vz+nz*step
