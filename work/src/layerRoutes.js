@@ -6,13 +6,17 @@ import {pathLevel} from './pathPaving.js'
 import {subwayLip} from './subway.js'
 import {lip,flatStart} from './almacircle.js'
 import {min,max,abs,floor,ceil} from './palette.js'
+import {ix,iz,reverse} from './streetGrid.js'
 const areas=[
  [-421,-160,-326,183],          // El Camino
  [-307,-161,-90,54],            // station, platform ramps and University
  [-225,379,-178,455],           // Homer
  [-310,809,-65,997]             // Embarcadero
 ]
-const reverse=[1,0,3,2,7,6,5,4]
+const southernAreas=[...areas,
+ [-256,2473,-127,2501],         // California Avenue
+ [-211,2554,-179,2650]          // station platforms, including the last stair
+]
 export const below=(x,z)=>!!passageAt(x,z)&&!isOver(x,z)
 function cost(p,x,z){
  if(p.grade)return pathLevel(x,z,true)?.q.weight||10
@@ -20,13 +24,14 @@ function cost(p,x,z){
  const edge=p.z===0?(x>flatStart?lip(x):subwayLip):6.788
  return t<edge?46:t<edge+.351?13:t>9.813?12:9
 }
-export function layerRoutes(g,surface,coord,ix,iz,W,H,dirs){
+export function layerRoutes(g,surface,layout){
  const N=surface.length
  const alt=new Map(),cells=[],fees=[],heights=[]
- for(let [x,z,X,Z]of areas){
-  for(let j=max(1,ceil(iz(z)));j<=min(H-2,floor(iz(Z)));j++){
-   for(let i=max(1,ceil(ix(x)));i<=min(W-2,floor(ix(X)));i++){
-    const n=j*W+i,[u,v]=coord(n),p=passageAt(u,v)
+ for(let [x,z,X,Z]of layout.extended?southernAreas:areas){
+  for(let j=max(1,ceil(iz(z)));j<=min(layout.height-2,floor(iz(Z)));j++){
+   const row=layout.row(j)
+   for(let i=max(row.left+1,ceil(ix(x)));i<=min(row.right-2,floor(ix(X)));i++){
+    const n=layout.index(i,j),[u,v]=layout.point(n),p=passageAt(u,v)
     if(!p)continue
     if(!isOver(u,v))surface[n]=0
     alt.set(n,N+cells.length);cells.push(n)
@@ -40,7 +45,7 @@ export function layerRoutes(g,surface,coord,ix,iz,W,H,dirs){
  const links=new Map()
  for(let i=0;i<cells.length;i++){
   if(!fees[i])continue
-  const from=cells[i],edges=new Int32Array(8)
+  const from=cells[i],dirs=layout.directions(from),edges=new Int32Array(8)
   links.set(N+i,edges)
   for(let j=0;j<8;j++){
    const n=from+dirs[j],k=alt.get(n)
@@ -50,12 +55,12 @@ export function layerRoutes(g,surface,coord,ix,iz,W,H,dirs){
    }
    if(!grid[n])continue
    // No jumps through the roof of a subway or over a retaining wall.
-   const [x,z]=coord(n)
+   const [x,z]=layout.point(n)
    if(abs(g.floor({x,z})-heights[i])>.244)continue
    edges[j]=n
    let back=links.get(n)
    if(!back){
-    back=Int32Array.from(dirs,d=>n+d);links.set(n,back)
+    back=Int32Array.from(layout.directions(n),d=>n+d);links.set(n,back)
    }
    back[reverse[j]]=N+i
   }

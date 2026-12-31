@@ -3,13 +3,18 @@
 import {streetSize} from '../src/walk.js'
 export function streets(paths){
  paths.prepare()
- const {map,cells,links}=paths
+ const {map,cells,links,layout}=paths
  const [w,h]=streetSize
- if(w*h+cells.length!==map.length||map[0])throw Error('street map size')
- const a=new Int32Array(6+cells.length+9*links.size)
- a.set([0x31574150,w,h,map.length,cells.length,links.size])
- a.set(cells,6)
- let i=6+cells.length
+ if(layout.count+cells.length!==map.length||map[0])throw Error('street map size')
+ // PAW1 remains byte-for-byte unchanged on the original town. PAW2 adds
+ // a count followed by (left column, width, row count) for each extension.
+ const extra=layout.bands.slice(1)
+ const header=[extra.length?0x32574150:0x31574150,w,h,map.length,cells.length,links.size]
+ if(extra.length)header.push(extra.length,...extra.flatMap(b=>[b.left,b.width,b.rows]))
+ const a=new Int32Array(header.length+cells.length+9*links.size)
+ a.set(header)
+ a.set(cells,header.length)
+ let i=header.length+cells.length
  for(const [id,steps]of links){
   a[i++]=id
   a.set(steps,i)

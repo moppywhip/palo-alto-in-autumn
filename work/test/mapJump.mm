@@ -9,6 +9,50 @@ int main(){@autoreleasepool{try{
  [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
  Game g(dev,@"build/ready",root,true);
  auto &c=g.city;auto &r=g.renderer;
+ auto sight=[&](NSString *query,NSString *key){
+  g.scope=Game::Scope::sights;
+  g.filter(query);
+  check(!g.matches.empty()&&[c.targets[g.destination][@"id"] isEqualToString:key],"Explore search result");
+ };
+ if(g.extended()){
+  sight(@"Green Library East",@"walk:green-east");
+  sight(@"Coupa Cafe",@"walk:coupa");
+  sight(@"Old Union",@"walk:old-union");
+  sight(@"Tresidder patios",@"walk:tresidder");
+  g.action(Action::directory);
+  check(!g.directory&&g.destination==8,"Return from Stanford sights to landmarks");
+ }
+ if(c.street.bands.size()>1||g.bryant.size.height){
+  check(c.street.bands.size()==4&&g.south()==2732.f&&g.west()<=-916.f,"Southern map and routes disagree");
+  check(NSMaxY(g.mapSheet)>2732&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
+  check(g.inSouth(-824,2666)&&!g.inSouth(-724,2666)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
+  bool avenue=false,bryant=false;
+  for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
+   avenue|=[label[0] isEqualToString:@"California Ave"];
+   bryant|=[label[0] isEqualToString:@"Bryant St"];
+  }
+  check(avenue&&bryant,"Southern street labels");
+  auto player=c.p;auto frame=g.mapFrame;
+  g.mapFrame=NSMakeRect(0,0,620,770);c.p.x=-597;c.p.z=2478;
+  g.panel(Page::map);
+  check(g.directory&&g.destination==g.nearbySight(),"Explore should select a local sight");
+  check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Map should open over California Avenue");
+  sight(@"2257 Bryant",@"walk:bryant2257");
+  sight(@"Bryant at North California",@"walk:bryant-cross");
+  sight(@"Bryant Street Bikeway",@"walk:bikeway");
+  sight(@"California Avenue",@"walk:cal-ave");
+  sight(@"Cal Ave Station",@"walk:cal-station");
+  sight(@"Scott Park",@"walk:scott");
+  g.zoom(2,0,10000);
+  check(g.centerZ==g.south(),"Cursor zoom should reach the southern limit");
+  g.resetMap(true);
+  check(std::abs(2732.f-g.centerZ)*g.scale()<=365.001f&&std::abs(g.west()-g.centerX)*g.scale()<=289.001f,
+        "Fit should include Stanford and California Avenue");
+  g.action(Action::directory);
+  check(!g.directory&&g.destination==8,"Return from California Avenue to landmarks");
+  g.panel(Page::street);
+  c.p=player;g.mapFrame=frame;g.resetMap();
+ }
  r.setQuality(3);r.prepare(true);c.async();
  check(c.surveyed,"Test expects a packaged game.");
  double worst=0,cut=0,overall=seconds();int ticks=0,travel=0;

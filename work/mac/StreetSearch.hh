@@ -19,17 +19,66 @@ struct StreetSearch{
  Bytes cost,unusual;
  std::vector<int> lower;
  std::unordered_map<int,Edges> overrides;
- Edges step{};
+ // PAW2 packs only the active columns south of town. Measure the
+ // heuristic in the original coordinates, even across a change of width.
+ struct Band{
+  int start,end,left,top,width;
+  Edges first,step,last;
+ };
+ std::vector<Band> bands;
+ static Edges steps(int up,int down){
+  return {1,-1,down,-up,down+1,down-1,1-up,-up-1};
+ }
+ const Band& band(int n)const{
+  for(const auto& row:bands)if(n<row.end)return row;
+  return bands.back();
+ }
+ const Edges& directions(int n)const{
+  const auto& r=band(n);
+  return n<r.start+r.width?r.first:n>=r.end-r.width?r.last:r.step;
+ }
+ struct Position {int x,z;};
+ Position position(int n)const{
+  const auto& r=band(n);
+  int i=n-r.start;
+  return {r.left+i%r.width,r.top+i/r.width};
+ }
  bool open(const void* src,size_t length){
   static_assert(sizeof(int)==4);
   int h[6];
   if(!src||length<sizeof(h))return false;
   memcpy(h,src,sizeof(h));
-  if(h[0]!=0x31574150||h[1]<3||h[2]<3||h[1]>32768||h[2]>32768||h[3]<=0||h[4]<0||h[5]<0)return false;
-  if(h[1]*h[2]!=h[3]-h[4]||length!=sizeof(h)+size_t(h[4])*4+size_t(h[5])*36+h[3])return false;
-  count=h[1]*h[2];width=h[1];height=h[2];
-  step={1,-1,width,-width,width+1,width-1,1-width,-width-1};
+  if(h[1]<3||h[2]<3||h[1]>32768||h[2]>32768||h[3]<=0||h[4]<0||h[4]>=h[3]||h[5]<0)return false;
   auto bytes=static_cast<const uint8_t*>(src)+sizeof(h);
+  int extra=0;
+  size_t header=sizeof(h);
+  if(h[0]==0x32574150){
+   if(length<header+4)return false;
+   memcpy(&extra,bytes,4);bytes+=4;
+   if(extra<1||extra>16384)return false;
+   header+=4+12*extra;
+  }else if(h[0]!=0x31574150)return false;
+  if(length!=header+size_t(h[4])*4+size_t(h[5])*36+h[3])return false;
+  count=0;width=h[1];height=h[2];
+  bands.clear();bands.reserve(1+extra);
+  int top=0;
+  for(int i=0;i<=extra;i++){
+   int dims[3]={0,width,height};
+   if(i){memcpy(dims,bytes,sizeof(dims));bytes+=sizeof(dims);}
+   auto [left,w,rows]=dims;
+   if(left<0||w<3||w>width||left>width-w||rows<2||rows>32768-top)return false;
+   Edges step=steps(w,w);
+   Band r={count,count+w*rows,left,top,w,step,step,step};
+   if(i){
+    auto& prev=bands.back();
+    if(std::min(prev.left+prev.width,left+w)-std::max(prev.left,left)<3)return false;
+    int stride=prev.left+prev.width-left;
+    prev.last=steps(prev.width,stride);
+    r.first=steps(stride,w);
+   }
+   bands.push_back(r);top+=rows;count=r.end;
+  }
+  if(count!=h[3]-h[4])return false;
   lower.resize(h[4]);
   if(h[4])memcpy(lower.data(),bytes,lower.size()*4);
   bytes+=lower.size()*4;
@@ -45,8 +94,19 @@ struct StreetSearch{
   }
   cost.assign(bytes,bytes+h[3]);
   // Ordinary nodes may index all eight neighbours unconditionally.
-  for(int i=0;i<width;i++)if(cost[i]||cost[count-i-1])return false;
-  for(int i=0;i<count;i+=width)if(cost[i]||cost[i+width-1])return false;
+  for(size_t i=0;i<bands.size();i++){
+   const auto& r=bands[i];
+   for(int j=r.start;j<r.end;j+=r.width)if(cost[j]||cost[j+r.width-1])return false;
+   auto border=[&](int start,const Band* other){
+    for(int k=0;k<r.width;k++){
+     if(other&&r.left+k>other->left&&r.left+k<other->left+other->width-1)continue;
+     if(cost[start+k])return false;
+    }
+    return true;
+   };
+   if(!border(r.start,i?&bands[i-1]:nullptr)||
+      !border(r.end-r.width,i+1<bands.size()?&bands[i+1]:nullptr))return false;
+  }
   for(int i=count;i<h[3];i++)if(cost[i]&&!unusual[i])return false;
   prices.clear();turn.clear();previous.clear();seen.clear();
   return true;
@@ -89,7 +149,7 @@ struct StreetSearch{
   }
   for(int i:seen)prices[i]=0;
   seen.clear();heap.clear();
-  int x=cell(goal)%width,z=cell(goal)/width;
+  auto [x,z]=position(cell(goal));
   seen.push_back(start);prices[start]=1;turn[start]=0;
   push(start,0);
   while(!heap.empty()){
@@ -99,7 +159,8 @@ struct StreetSearch{
    if(f<0)continue;
    prices[n]=-1;
    const Edges* e=unusual[n]?&overrides.at(n):nullptr;
-   auto edge=[&](int i){return e?(*e)[i]:n+step[i];};
+   const auto& step=e?*e:directions(n);
+   auto edge=[&](int i){return e?step[i]:n+step[i];};
    for(int i=0;i<8;i++){
     int j=edge(i);
     if(!cost[j]||prices[j]<0)continue;
@@ -108,7 +169,8 @@ struct StreetSearch{
     if(prices[j]&&v>=prices[j])continue;
     if(!prices[j])seen.push_back(j);
     prices[j]=v;previous[j]=n;turn[j]=uint8_t(i+1);
-    int at=cell(j),dx=std::abs(at%width-x),dz=std::abs(at/width-z);
+    auto at=position(cell(j));
+    int dx=std::abs(at.x-x),dz=std::abs(at.z-z);
     push(j,v+std::max(dx,dz)*114+std::min(dx,dz)*47);
    }
   }

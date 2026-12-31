@@ -4,15 +4,19 @@ import '../mac/useCampus.mjs'
 import {execFileSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {targets} from '../src/directory.js'
+import {targetsFor} from '../src/directory.js'
 import {World} from '../src/world.js'
-import {Paths,streetSize} from '../src/walk.js'
+import {Paths} from '../src/walk.js'
 import {streets} from '../mac/streets.mjs'
+import {calUnderPaths,street,passage} from '../src/calUnderPlan.js'
+import {trackX} from '../src/track.js'
+import {withinMap} from '../src/grounding.js'
 
 const cpu=process.argv[2]||'build/checkStreet'
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
+const targets=targetsFor(world.data)
 const plan=new Paths(world.nav)
-const graph=streets(plan),base=streetSize[0]*streetSize[1]
+const graph=streets(plan),base=plan.layout.count
 const words=a=>Buffer.from(Int32Array.from(a).buffer)
 const b=[words([graph.length]),graph]
 let cells=0,trips=0,lower=0
@@ -23,6 +27,7 @@ function check(id,goal){
  cells+=ids.length
  trips++
  for(let i of ids)if(i>=base)lower++
+ return ids
 }
 const starts=['theatre','village','gates','paly','whole','lincoln','station','tunnel','alma'].map(name=>{
  const t=targets.find(v=>v.id===name)
@@ -35,5 +40,44 @@ for(let i=0;i<at.length;i++){
  for(let j=0;j<at.length;j++)if(i!==j)check(at[i],at[j])
 }
 assert(lower>500,'missing underpass cases')
+if(world.data.oldPaloAlto){
+ // Check each crossing in both directions and require the lower deck
+ // below the two tracks, not a diversion to the crossing a block away.
+ function crossing(from,to,name,limit,ramp=false){
+  const a=plan.anchor(from),b=plan.anchor(to)
+  assert(a!==null&&b!==null,name+' landings must be reachable')
+  for(const [u,v,start,end] of [[a,b,from,to],[b,a,to,from]]){
+   const ids=check(u,v)
+   const lower=ids.filter(k=>k>=base).map(k=>plan.point(k))
+   for(const d of [-1,1])assert(lower.some(([x,z])=>
+    Math.abs(x-trackX(z,d,true))<=.5&&(name===street?z>2480&&z<2500:z>2628&&z<2638)
+   ),name+' must pass under both tracks')
+   // A legal cell path can still fail if line simplification cuts a
+   // corner in the chicanes, climbs onto the roof or skips the steps.
+   const p={x:start[0],z:start[1],cut:null},goal={x:end[0],z:end[1]}
+   const trail=plan.build(p,goal)
+   assert(trail&&trail.total<limit,name+' took a detour')
+   let y=world.nav.floor(p),under=false
+   for(let i=0;!trail.finished&&i<limit*6;i++){
+    trail.advance(world.nav,p,.218)
+    assert(withinMap(p.x,p.z,world.data),name+' left the map')
+    const next=world.nav.floor(p)
+    if(ramp)assert(Math.abs(next-y)<.05,'Expected the level approach to the station ramp')
+    if(p.cut?.street===name&&next< -2.6&&p.x> -196&&p.x< -192)under=true
+    y=next
+   }
+   assert(under&&trail.finished&&!p.cut,name+' physically cross on foot')
+  }
+ }
+ const main=calUnderPaths.filter(p=>p.name===street)
+ crossing(main[0].points[0],main.at(-1).points.at(-1),street,240)
+ const atSight=id=>{
+  const {x,z}=targets.find(t=>t.id==='walk:'+id)
+  return [x,z]
+ }
+ crossing(atSight('bryant2257'),atSight('cal-ave'),street,1080)
+ crossing([-200.31,2690],[-187.74,2690],passage,220)
+ crossing([-200.315,2564.56],[-187.635,2564.5],passage,195,true)
+}
 execFileSync(cpu,[],{input:Buffer.concat(b)})
 console.log('Matching native and JavaScript routes',{trips,cells,lower})

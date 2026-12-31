@@ -6,10 +6,13 @@ import {center} from './depotPlan.js'
 import {railEntry} from './villagePlan.js'
 import {bridges} from './creekPlan.js'
 import {limits} from './grounding.js'
-import {trackCenter} from './track.js'
+import {trackCenter,trackX} from './track.js'
+import {calEdge,calStop} from './caltrainPlan.js'
+import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
+import {bryant,california,platforms,grant,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -42,8 +45,43 @@ export const streetNames=[
   ['El Camino Real',-504,823,-1.421,.72],['Quarry Road',-639,-263,.043,.68]
  ]:[['STANFORD',-516,343,0,.34,1]]),['HERITAGE PARK',262,489,0,.97,1]
 ]
+const sheetFor=data=>data.oldPaloAlto?
+ (connected?[-3328,-960,4416,3776]:[-1280,-960,2368,3776]):mapSheet
+
+// Use the measured street direction, including the skewed blocks west
+// of Caltrain. Prefer a long, uninterrupted run to a junction stub.
+function southernLabels(data){
+ const roads=new Map()
+ for(const [name,,,,,,p] of data.r){
+  if(!name||!/(Street|Avenue|Boulevard|Road|Way|El Camino Real)$/.test(name))continue
+  for(let i=2;i<p.length;i+=2){
+   const x=(p[i]+p[i-2])*.5,z=(p[i+1]+p[i-1])*.5
+   if(z<bryant[1]+24||!inOldPaloAlto(x-15,z-15)||!inOldPaloAlto(x+15,z+15))continue
+   const dx=p[i]-p[i-2],dz=p[i+1]-p[i-1],length=hypot(dx,dz)
+   // On California Avenue the longest single segment is the old
+   // station loop. Put the name on the shops and the bikeway instead.
+   const focus=name==='California Avenue'?-556:name==='North California Avenue'?120:x
+   const score=length/(1+abs(x-focus)/110)
+   if(length<6||roads.get(name)?.score>=score)continue
+   const major=name.endsWith('California Avenue')||name==='Bryant Street'
+   const angle=Math.atan2(dz,dx)
+   const a=abs(dx)<.01*abs(dz)?-Math.PI/2:angle>=Math.PI/2?angle-Math.PI:angle< -Math.PI/2?angle+Math.PI:angle
+   const short=name.replace(/^North /,'N ').replace(/^South /,'S ')
+    .replace(/ Street$/,' St').replace(/ Avenue$/,' Ave').replace(/ Boulevard$/,' Blvd')
+    .replace(/ Road$/,' Rd')
+   roads.set(name,{score,label:[short,x,z,a,major?.4:.87]})
+  }
+ }
+ return [['OLD PALO ALTO',96,1894,0,.18,1],
+  ['California Ave Station',trackCenter(calStop,true),calStop,-Math.PI/2,.82],
+  ...Array.from(roads.values(),r=>r.label)]
+}
+export function mapGuide(data){
+ if(!data.oldPaloAlto)return {lines:streetNames,mapSheet}
+ return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,california,platforms,grant,southernEnds}
+}
 export function baseMap(ctx,data,drawCampus){
- const [x,z,w,h]=mapSheet
+ const [x,z,w,h]=sheetFor(data)
  const scale=ctx.canvas.width/w
  ctx.save()
  ctx.setTransform(scale,0,0,scale,-x*scale,-z*scale)
@@ -89,10 +127,17 @@ export function baseMap(ctx,data,drawCampus){
  }
  ctx.beginPath();ctx.fillStyle='#d8b995';ctx.arc(-60.229,-16.722,4.215,0,TAU);ctx.fill()
  const line=[]
- for(let t=z;t<Math.min(z+h+24,1610);t+=24)line.push(trackCenter(t),t)
+ const end=data.oldPaloAlto?southLimit+48:1610
+ for(let t=z;t<Math.min(z+h+24,end);t+=24)line.push(trackCenter(t,!!data.oldPaloAlto),t)
  path(line,'#c8bdb2',13)
  path(line,'#9c8f7d',5)
  ctx.setLineDash([5,5]);path(line,'#fbf4e1',2.7);ctx.setLineDash([])
+ if(data.oldPaloAlto)for(const d of [-1,1]){
+  const edge=calEdge(d)
+  const outer=edge.flatMap(([z,x])=>[x,z])
+  const inner=edge.slice().reverse().flatMap(([z])=>[trackX(z,d,true)-d*1.706,z])
+  ctx.fillStyle='#c7a380';ctx.beginPath();poly([...outer,...inner]);ctx.fill()
+ }
  for(let [name,hw,,,k,,p] of data.r)if(name==='University Avenue'||name==='Embarcadero Road'){
   path(p,'#f0ce8d',hw*1.84)
   path(p,'#fee3ab',hw*1.51)
@@ -133,6 +178,10 @@ export function baseMap(ctx,data,drawCampus){
   for(const {x,end} of stops)link([[x,from],[x,end*s]])
   tunnel([-247,from,-188,from])
  }
+ if(data.oldPaloAlto){
+  for(const p of calUnderPaths)if(!p.tunnel)link(p.points)
+  for(const p of calUnderPaths)if(p.tunnel)tunnel(p.points.flat())
+ }
  ctx.restore()
  if(drawCampus){
   drawCampus(ctx)
@@ -142,9 +191,12 @@ export function baseMap(ctx,data,drawCampus){
   path(palm,'#fff9e6',7.5);path(palm,'#497967',3.48)
   ctx.restore()
  }
- const area=connected?[-1112,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
-  -662,1596,-728,1832,-847,2285,-857,2406,-3184,2406,-3184,-822,-1112,-822]:
-  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],-584,limits[3],-584,-205,limits[0],-205]
+ const south=data.oldPaloAlto?[bryant[2],bryant[1],bryant[2],bryant[3],
+  ...southernEnds.slice().reverse().flatMap(([x,z,X,Z])=>[X,z,X,Z,x,Z,x,z]),
+  california[0],california[1],bryant[0],california[1],bryant[0],bryant[1]]:[]
+ const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
+  -662,1596,-728,1832,-843.06,2270,-953,2270,-953,2406,-3184,2406,-3184,-822,-1112,-822]:
+  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,-584,limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()
  ctx.restore()

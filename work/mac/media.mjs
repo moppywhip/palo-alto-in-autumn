@@ -4,7 +4,7 @@ import {connected} from '../src/campusBoundary.js'
 import {campusPaper} from './campusPaper.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createRequire} from 'node:module'
-import {baseMap,mapSheet,streetNames} from '../src/mapping.js'
+import {baseMap,mapGuide} from '../src/mapping.js'
 import {World} from '../src/world.js'
 import {Paths} from '../src/walk.js'
 import {start,paly} from '../src/places.js'
@@ -17,12 +17,13 @@ let data=JSON.parse(readFileSync('geo/world.json'))
 setPrinter(()=>[0,0,1,1])
 let world=new World(data),guide=new Paths(world.nav)
 const resolution=connected?1.75:2
+const guideData=mapGuide(data),{mapSheet}=guideData
 let sheet=createCanvas(mapSheet[2]*resolution,mapSheet[3]*resolution)
 baseMap(sheet.getContext('2d'),data,connected?campusPaper(dir+'../campus.ink'):null)
 writeFileSync(dir+'paper.png',sheet.toBuffer('image/png'))
 let trail=guide.build(start,paly,true)
 if(!trail)throw new Error('Cannot reach Paly from University Avenue.')
-writeFileSync(dir+'guide.json',JSON.stringify({lines:streetNames,mapSheet,walk:trail.line}))
+writeFileSync(dir+'guide.json',JSON.stringify({...guideData,walk:trail.line}))
 const icon=createCanvas(1024,1024),ctx=icon.getContext('2d')
 ctx.save()
 const gradient=(x,y,X,Y,a,b,c)=>{

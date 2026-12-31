@@ -34,10 +34,36 @@ struct Game {
  City city;Renderer renderer;Audio audio;Piano piano;Journal journal;
  NSImage* paper=nil;
  NSArray *labels,*walkLine;
- NSRect mapSheet={};
+ NSRect mapSheet={},bryant={},california={},platforms={};
+ std::vector<NSRect> southernEnds;
  bool extended()const{return city.places.count>campusIndex;}
- float west()const{return extended()?-3184.f:-584.f;}
- float south()const{return extended()?2406.f:1453.f;}
+ float west()const{return std::min(extended()?-3184.f:-584.f,float(NSMinX(california)));}
+ float south()const{
+  float edge=extended()?2406.f:1453.f;
+  for(auto r:southernEnds)edge=std::max(edge,float(NSMaxY(r)));
+  return edge;
+ }
+ bool inSouth(float x,float z)const{
+  auto inside=[&](NSRect r){
+   return x>=NSMinX(r)&&x<=NSMaxX(r)&&z>=NSMinY(r)&&z<=NSMaxY(r);
+  };
+  if(bryant.size.height<=0)return false;
+  if(inside(bryant)||inside(california))return true;
+  return std::any_of(southernEnds.begin(),southernEnds.end(),inside);
+ }
+ bool onSouthStreets()const{return inSouth(city.p.x,city.p.z);}
+ int nearbySight()const{
+  int found=-1;float best=std::numeric_limits<float>::max();
+  for(int i=int(city.places.count);i<int(city.targets.count);i++){
+   NSDictionary* spot=city.targets[i];
+   if(spot[@"room"])continue;
+   float x=[spot[@"x"] floatValue],z=[spot[@"z"] floatValue];
+   if(!inSouth(x,z))continue;
+   float d=hypotf(city.p.x-x,city.p.z-z);
+   if(d<best){best=d;found=i;}
+  }
+  return found;
+ }
  NSWindow* window=nil;
  Page page=Page::street;
  std::bitset<128> keyboard;
@@ -76,6 +102,16 @@ struct Game {
   NSArray* paperSize=guide[@"mapSheet"];
   mapSheet=NSMakeRect([paperSize[0] doubleValue],[paperSize[1] doubleValue],
                      [paperSize[2] doubleValue],[paperSize[3] doubleValue]);
+  auto area=[](NSArray* bounds){
+   if(bounds.count!=4)return NSZeroRect;
+   double x=[bounds[0] doubleValue],z=[bounds[1] doubleValue];
+   return NSMakeRect(x,z,[bounds[2] doubleValue]-x,[bounds[3] doubleValue]-z);
+  };
+  bryant=area(guide[@"bryant"]);california=area(guide[@"california"]);
+  platforms=area(guide[@"platforms"]);
+  southernEnds.clear();
+  for(NSArray* bounds in guide[@"southernEnds"])southernEnds.push_back(area(bounds));
+  if(southernEnds.empty()&&platforms.size.height>0)southernEnds={platforms,area(guide[@"grant"])};
   if([device.name containsString:@"M5 Pro"]||[device.name containsString:@"M5 Max"])renderer.setQuality(3);
   if(!testing)readSettings();
   city.p.fov=fov;
@@ -118,6 +154,12 @@ struct Game {
   return {int(ceil(w*scale)),int(ceil(h*scale))};
  }
  void resetMap(bool all=false){
+  if(all&&bryant.size.height>0){
+   mapZoom=1;centerX=(west()+884.f)*.5f;centerZ=(south()-863.f)*.5f;return;
+  }
+  if(onSouthStreets()){
+   mapZoom=2.15f;centerX=city.p.x;centerZ=city.p.z;return;
+  }
   if(!extended()){mapZoom=1;centerX=150;centerZ=295;return;}
   if(all){mapZoom=1;centerX=-1150;centerZ=771;return;}
   bool school=city.p.x< -440.f||city.goal>=campusIndex&&city.goal<city.places.count;
@@ -162,10 +204,20 @@ struct Game {
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
    bool resume=directory&&destination==city.goal&&resultIndex()<matches.size();
-   destination=city.goal>=0?city.goal:(extended()&&city.p.x< -440.f?campusIndex:8);resetMap();
+   bool south=onSouthStreets();
+   int nearby=city.goal<0&&south?nearbySight():-1;
+   if(city.goal>=0)destination=city.goal;
+   else if(nearby>=0)destination=nearby;
+   else destination=extended()&&!south&&city.p.x< -440.f?campusIndex:8;
+   resetMap();
    directory=resume||destination>=city.places.count;
    if(!resume)scope=Scope::all;
-   if(directory)filter(resume?search:@"",destination);else landmark=destination;
+   if(directory){
+    filter(resume?search:@"",destination);
+    // Explore has a tighter zoom for a search result. When opening on
+    // the street keep the walker in frame and Return on the local stop.
+    if(nearby>=0)resetMap();
+   }else landmark=destination;
   }
   if(page==Page::journal){photoPage=0;mark=false;}
  }
@@ -341,6 +393,11 @@ struct Game {
      if(camera)cameraMode(false);
      releaseKeys();renderer.history=false;
      foodMenu=false;toastUntil=0;
+     if(city.platform>=3&&!city.boarding&&!city.seated){
+      city.waitForCaltrain(clock);
+      notice(@"Caltrain approaching     ·     Q to board when the doors open",4.35);
+      break;
+     }
      if(city.sit()){
       if(city.recital==2){
        lockRequested=false;hide=false;piano.octave=4;

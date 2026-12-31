@@ -20,6 +20,11 @@ for(const key of ['walk:green','walk:anderson']){
  const p=targets.find(t=>t.id===key)
  assert.equal(Grounds.prototype.here.call({},p),p.name)
 }
+for(const key of ['green-east','coupa','old-union','tresidder']){
+ const t=targets.find(p=>p.id==='walk:'+key)
+ assert(t&&!t.room&&t.street.includes('Stanford')&&atStanford(t.x,t.z),key)
+ assert(!places.includes(t),'Outings do not replace journal entries')
+}
 for(const [x,z,name] of [[-1794.247,872.08,'Lane Reading Room'],[-1807.638,892.794,'Munger Rotunda'],[-1816.903,876.538,'Peterson Gallery']]){
  const room=y=>Grounds.prototype.here.call({},{x,z,y})
  assert.equal(room(13.36),name)
