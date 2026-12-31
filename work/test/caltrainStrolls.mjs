@@ -85,6 +85,24 @@ for(const l of lanes){
 }
 
 
+// Both locker fronts on the striped island must be accessible, with
+// enough room for a bike past the first two parked cars. The VTA flag
+// sits between the pavement and the curb on the outbound side of the loop.
+if(survey){
+ for(let z=2531.35;z<2542.99;z+=.067){
+  assert(g.inside(-216.949,z)||g.occupied(-216.949,z,.111))
+  for(const x of [-219.16,-218.65,-215.28,-214.72]){
+   assert.equal(g.height(x,z),.124)
+   assert(!g.inside(x,z)&&!g.occupied(x,z,.461),[x,z])
+  }
+ }
+ assert(g.occupied(-221.18,2510.31,.031))
+ for(let x=-228;x< -219.8;x+=.063){
+  const z=2511.83+(x+221.18)*4.15/15.512
+  assert(g.height(x,z)>.13&&!g.inside(x,z)&&!g.occupied(x,z,.454),[x,z])
+ }
+}
+
 // Exercise the actual passing solver with a player waiting at tight
 // points. Then watch both crossings at once for a complete depot lap.
 if(survey){

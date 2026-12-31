@@ -24,7 +24,7 @@ const jobs=[]
 trackLine((x,z,make,args)=>{if(z>1405)jobs.push([make,args])},data,world)
 railWalls(nav)
 let vertices=0,panels=0,panes=0
-const checked=new Set()
+const checked=new Set(),numbers=[]
 const seats=nav.seatRows.filter(s=>s.site==='Caltrain'&&s.z>calStart&&s.z<calEnd)
 assert(seats.length>30)
 for(const l of [0,1,2]){
@@ -33,6 +33,14 @@ for(const l of [0,1,2]){
   b.vi=0;b.ii=0;make(b,args,l)
   for(let i=0;i<b.vi*5;i++)assert.ok(Number.isFinite(b.v[i]),make.name)
   for(let i=0;i<b.ii;i++)assert.ok(b.i[i]<b.vi,make.name)
+  if(make.name==='lockers'){
+   // The two banks must fit the tapered hatching at every detail level.
+   for(let i=0;i<b.vi;i++){
+    const x=b.v[i*5],z=b.v[i*5+2]
+    assert(x> -221.19&&x< -214.42&&z>2527.89+(-214.47-x)*.91&&z<2543.15)
+   }
+   if(l===2)numbers.push(...args[1].flat())
+  }
   if(make.name==='depotMesh')for(let i=0;i<b.vi;i++){
    // Glossy floors mirror the ceiling fixtures into broken white lines.
    const m=b.n[i*4+3]
@@ -87,6 +95,9 @@ assert.ok(vertices>20000)
 assert.equal(panels,2*12*4)
 assert.equal(panes,3*4*4)
 assert.equal(checked.size,seats.length)
+assert.equal(numbers.filter(i=>!i).length,4)
+assert.deepEqual(numbers.filter(Boolean),Array.from({length:24},(_,i)=>i+1))
+for(const key of ['caltrain-vta-64958','caltrain-89-route','cal-locker-numbers'])assert(prints.has(key))
 assert.ok(nav.barriers.every(e=>e.level===1||e.z<2484||e.z>2498&&e.z<2626||e.z>2638))
 assert.equal(platformGrade(-200,calStop),0)
 // No elevated section, station equipment or new crossing in a prior map.

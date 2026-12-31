@@ -16,7 +16,9 @@ export const calParking=[
 // Parked cars are placed at the actual diagonal stall centres. The spaces
 // adjacent to the boarding islands and marked access aisles stay clear.
 export const calSlots=[
- [-217.86,2534.06,2.354],[-217.86,2538.93,-.788],
+ // Keep the original ten commuter models in order. The hatched
+ // island at z2533 is occupied by station bicycle lockers.
+ [-217.86,2551.21,.788],[-217.86,2570.69,-2.354],
  [-217.86,2546.34,-2.354],[-217.86,2556.08,.788],
  [-217.86,2560.95,-2.354],[-217.86,2580.43,.788],
  [-217.86,2644.28,-2.354],[-217.86,2649.15,.788],
