@@ -17,6 +17,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
+| Ride Caltrain | Q to call the train, Q at the open door to board, E to switch views, Q in transit to skip to the stop |
 | Ride Marguerite Line P | Q at the stop to board, E for the outside view, Q while moving to skip to the next stop |
 | Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Sit down at Local Union 271 or Wildseed | Q at a table, Q or movement to stand |
@@ -41,6 +42,10 @@ Press **M**, then **Tab** to open **Explore**. Type part of a name or address. L
 Choose **Walk-ins** to see doorways. Try **books**, then choose Bell’s Books or Books Inc. Hold **W** at the entrance to step inside. Opening hours in the game are independent of real-world hours.
 
 Choose **Sights** for landmarks and street views. Try **Addison** for the school, playground and HP Garage. Follow Channing Avenue to Scott Park or look for **Emerson** to find the bungalow court. From **Castilleja**, walk past the entrance under the gables and onto the Circle. For the houses across from Paly, search **Churchill**.
+
+Search **2257** for the south end of the Bryant Street ride. Turn onto North California Avenue and take the underpass at Jerry Bowden Park. The path comes up by the station. Cross Park Boulevard and follow **California Avenue** to the pedestrian blocks between Birch and El Camino Real.
+
+For the train, search **Caltrain**. Pick **Caltrain to California Ave** to leave downtown or **Caltrain to Palo Alto** for the ride back. Wait by the platform marker. When the train arrives, press **Q** to board and **E** for the view out the window. Press **Q** at the destination to get off.
 
 At Stanford, search **Anderson** to walk past the yucca into the museum. Follow the main stairs to the daylit galleries. The pictures and sculptures were made for the game. Search **Green** for the library, walk around the fountain into the Bing Wing and take the Grand Stair up to the rotunda. Turn toward the tall arched windows to find the Lane Reading Room.
 

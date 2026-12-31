@@ -1,6 +1,14 @@
 // Individually surveyed buildings between the retail blocks and houses.
 // All stages look up the same city id. Exceptions to the footprint (steps,
 // porches and open ground) must apply before both walking and rendering.
+import {calAsh} from './calAsh.js'
+import {calYale} from './calYale.js'
+import {calBirch} from './calBirch.js'
+import {grantSouth} from './calGrantSouth.js'
+import {calPark} from './calPark.js'
+import {bryantApproach} from './bryantApproach.js'
+import {bryantCalifornia} from './bryantCalifornia.js'
+import {bryantNeighbors} from './bryantNeighbors.js'
 import {willowApproach} from './willowApproach.js'
 import {churchillSouth} from './palySouth.js'
 import {castilleja} from './castilleja.js'
@@ -13,7 +21,7 @@ import {hawthorne275} from './hawthorne275.js'
 import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...calBirch,...grantSouth,...calPark]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

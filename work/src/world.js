@@ -1,4 +1,5 @@
 import {firstSite} from './firstPresbyterian.js'
+import {calUnder} from './calUnder.js'
 import {homerTunnel} from './homerTunnel.js'
 import {galvez} from './galvez.js'
 import {caminoMedian,plantMedian} from './caminoMedian.js'
@@ -58,6 +59,13 @@ import {forecourt} from './depotCourt.js'
 import {parks,heritageTrees} from './parks.js'
 import {scottPark,scottGround} from './scottPark.js'
 import {furniturePlan} from './furnish.js'
+import {eastPaint} from './calAvenuePaint.js'
+import {avenueBeds} from './calAvenueBeds.js'
+import {midblockLights} from './calStreetLights.js'
+import {stationPlaza} from './calPlaza.js'
+import {plazaGardens} from './calPlazaGardens.js'
+import {parkOnCalifornia} from './calStreetParking.js'
+import {bryantBikeBoulevard} from './bryantBike.js'
 import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
 import {hawthorneCourt,hawthorneParking} from './hawthorneCourt.js'
@@ -79,6 +87,8 @@ import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
 import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
+import {caminoJunctions} from './calCamino.js'
+import {promenade} from './calPromenade.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
@@ -178,9 +188,10 @@ export class World{
    }
   }
   if(this.nav.stream)creekScenery(this,insert)
-  addPassages(insert)
+  addPassages(insert,data,this)
   pave(insert)
   homerTunnel(this,insert)
+  if(data.oldPaloAlto)calUnder(this,insert)
   bikePath(this,insert)
   landmarks(this,insert)
   parks(this,insert)
@@ -191,10 +202,21 @@ export class World{
   stationCircle(this,insert)
   avenue(this,insert)
   junctions(this,insert)
+  bryantBikeBoulevard(this,insert)
   galvez(this,insert)
   caminoMedian(insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  parkOnCalifornia(this,insert)
+  if(data.oldPaloAlto){
+   avenueBeds(this,insert)
+   midblockLights(this,insert)
+   eastPaint(this,insert)
+   promenade(this,insert)
+   caminoJunctions(this,insert)
+   stationPlaza(this,insert)
+   plazaGardens(this,insert)
+  }
   laneDWest(this,insert)
   addLocalSites(this,insert)
   hawthorneParking(this,insert)

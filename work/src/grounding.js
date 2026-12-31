@@ -21,6 +21,11 @@ import {byronWalls} from './byron555.js'
 import {churchWalls,churchGrade} from './firstMethodist.js'
 import {stationGaps} from './stationPlan.js'
 import {pathLevel,installWalls} from './pathPaving.js'
+import {bryantBikeWalls} from './bryantBike.js'
+import {atBowden,bowden} from './bowdenPlan.js'
+import {prepareCalUnder} from './calUnderPlan.js'
+import {cambridgeApproach} from './calYaleGaragePlan.js'
+import {shermanApproach} from './calBirchGaragePlan.js'
 import {nearTrail,embPathName} from './trackWalk.js'
 import {commerce,commerceWalls,commerceHeight} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
@@ -104,7 +109,8 @@ import {storeWalls} from './university340.js'
 // Geometry and walking use the same local coordinate frame and geometry records.
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin,smooth} from './palette.js'
-import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost} from './track.js'
+import {churchillHold,churchillHeight} from './caltrainChurchill.js'
+import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost,railRise} from './track.js'
 import {circleFurniture,approachGrade,flatStart} from './almacircle.js'
 import {subwayBarriers} from './subway.js'
 import {portals,passageAt,pavementHeight,isOver} from './under.js'
@@ -118,12 +124,13 @@ import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
-// Preserve the town navigation lattice (a whole number of .75 m cells).
-export const limits=[-1187,-863,884,1453]
+import {town,bryant,california,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+export const limits=town
 const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
-export const withinMap=(x,z)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
+export const withinMap=(x,z,data)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
+  data?.oldPaloAlto&&inOldPaloAlto(x,z)||
   connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
 function stanfordSurface(x,z){
  const code=globalThis.stanfordFinish(x,z)
@@ -181,6 +188,7 @@ export function prepareGround(data){
 
 export class Grounds{
  constructor(data,prepared=false){
+  prepareCalUnder(data)
   this.terrace=roofNav(Grounds.prototype)
   this.stream=data.channel?new Channel(data.channel):null
   if(!prepared)prepareGround(data)
@@ -328,6 +336,7 @@ export class Grounds{
    }
    for(let x of [portal.west,portal.east])this.wall(...portal.pos(portal.at(x,-10.7),-10.7),...portal.pos(portal.at(x,10.7),10.7),.234,1)
   }
+  bryantBikeWalls(this)
   if(this.stream)crossingWalls(this)
   // The track fence opens at the Palo Alto Avenue and Churchill crossings.
   circleFurniture(this)
@@ -416,7 +425,7 @@ export class Grounds{
   if(atStanford(x,z))return stanfordSurface(x,z)
   if(x< -234&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
   if(z>5.62&&z<7.638&&tassoCurb(x,z))return 2
-  if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.q.skin??2}
+  if(x> -777&&(x< -165||z>2400&&x< -88&&this.city?.oldPaloAlto)){const v=pathLevel(x,z);if(v)return v.q.skin??2}
   let best=0,h=-1
   const group=this.layers.get(hash(x,z))||empty
   for(let i=group.length-1;i>=0;i--){
@@ -445,7 +454,7 @@ export class Grounds{
   }
   if(x< -234&&z< -100){const a=mallHeight(x,z);if(a!==null)return a}
   if(x>flatStart&&x< -96&&abs(z)<10.56)return approachGrade(x,z)
-  if(x< -165&&x> -777){const v=pathLevel(x,z);if(v)return v.y}
+  if(x> -777&&(x< -165||z>2400&&x< -88&&this.city?.oldPaloAlto)){const v=pathLevel(x,z);if(v)return v.y}
   if(z< -456&&this.stream){
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
@@ -482,7 +491,11 @@ export class Grounds{
    if(cross!=null)return cross
   }
   if(p.cut)return pavementHeight(p.cut,p.x,p.z)
-  if(p.x< -165&&p.x> -777){const v=pathLevel(p.x,p.z);if(v)return v.y}
+  if(this.city?.oldPaloAlto&&p.z>1393&&p.z<1414){
+   const h=churchillHeight(p.x,p.z)
+   if(h!=null)return h
+  }
+  if(p.x> -777&&(p.x< -165||p.z>2400&&p.x< -88&&this.city?.oldPaloAlto)){const v=pathLevel(p.x,p.z);if(v)return v.y}
   const stairs=stairsAt(p.x,p.z)??hayHeight(p.x,p.z)??sportHeight(p.x,p.z)??peeryGrade(p.x,p.z)??portableGrade(p.x,p.z)??scienceGrade(p.x,p.z)??mathGrade(p.x,p.z)??westHeight(p.x,p.z)??commerceHeight(p.x,p.z)??laneHeight(p.x,p.z)
   if(stairs!==null)return stairs
   const patio=patioLevel(p.x,p.z)
@@ -497,9 +510,12 @@ export class Grounds{
   if(interior>=0)return cinemaHeight(p.x,p.z)??theatreHeight(p.x,p.z)??bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
-   const platform=platformGrade(p.x,p.z)
+   const platform=platformGrade(p.x,p.z,this.city)
    if(platform)return platform
-   if(railZone(p.x,p.z))return abs(p.z-1404)<6.21?.307:.137
+   if(railZone(p.x,p.z,0,this.city)){
+    if(this.city?.oldPaloAlto&&p.z>1414)return .137+railRise(p.z,true)
+    return abs(p.z-1404)<6.21?.307:.137
+   }
   }
   return this.height(p.x,p.z)
  }
@@ -517,6 +533,8 @@ export class Grounds{
   if(onCastilleja(x,z))return 'Castilleja School'
   if(x>691.63&&x<842.933&&z>712.278&&z<834.811)return 'Addison Elementary School'
   if(p.cut)return p.cut.street
+  if(this.city?.oldPaloAlto&&atBowden(x,z))return bowden
+  if(this.city?.oldPaloAlto&&z>2488&&z<2703&&x> -211.5&&x< -182.7)return 'California Avenue Station'
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
   if(room>=0)return theatrePlace(x,z)??rooms[room].name
@@ -570,7 +588,7 @@ export class Grounds{
    let d=hypot(x-px,z-pz)+(a.kind===4?4.45:0)-(a.hw-5)*.37
    if(d<best){t=a.name;best=d}
   }
-  return t||district(x,z)
+  return t||district(x,z,this.city)
  }
  // Preview the next step on the pavement. Only steer around small
  // fixtures and trunks. A door, patio, rail gate or a ledge must still
@@ -633,7 +651,7 @@ export class Grounds{
    if(!dx&&!dz){p.campusGround??=this.height(x,z);return}
    const grade=p.campusGround??this.height(p.x,p.z)
    const walk=(X,Z)=>{
-    if(!withinMap(X,Z)||!atStanford(X,Z))return false
+    if(!withinMap(X,Z,this.city)||!atStanford(X,Z))return false
     const y=globalThis.stanfordGrade(X,Z,grade)
     if(y< -100||y>grade+.304||y<grade-.47||globalThis.stanfordBlocked(X,Z,y,radius))return false
     p.x=X;p.z=Z;p.campusGround=y;p.cut=null
@@ -643,12 +661,27 @@ export class Grounds{
    return
   }
   if(connected&&p.campusGround!=null){
-   if(!withinMap(x,z)||Math.abs(p.campusGround-this.height(x,z))>.34)return
+   if(!withinMap(x,z,this.city)||Math.abs(p.campusGround-this.height(x,z))>.34)return
    p.campusGround=null
   }
   const [,top,right,bottom]=limits
-  if(!books)x=clamp(x,streetLeft(z),right)
-  z=clamp(z,top,bottom)
+  if(this.city?.oldPaloAlto&&z>bottom){
+   // Slide along inset corners instead of jumping onto a narrower
+   // street or the end of a station platform outside the main blocks.
+   if(p.z<=bottom&&(x<bryant[0]||x>bryant[2]))z=bottom
+   else if(p.z>=california[1]&&z<california[1]&&x<bryant[0])z=california[1]
+   if(z>platforms[1]){
+    const spur=southSpur(p.z>platforms[1]?p.x:x)
+    if(spur){
+     x=clamp(x,spur[0],spur[2])
+     z=min(z,spur[3])
+    }else z=platforms[1]
+   }
+   if(z>bottom&&z<=platforms[1])x=clamp(x,z>=california[1]?california[0]:bryant[0],bryant[2])
+  }else{
+   if(!books)x=clamp(x,streetLeft(z),right)
+   z=clamp(z,top,bottom)
+  }
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
   const scope=p.deck?.layer?this.above(p.deck.layer):this
   for(let k=0;k<4;k++){
@@ -666,8 +699,10 @@ export class Grounds{
    if(!pushed)break
   }
   if(hypot(x-p.x,z-p.z)>.7)return
+  if(this.city?.oldPaloAlto&&z>bottom&&!inOldPaloAlto(x,z))return
   if(this.gatesDown&&holdRail(p,x,z))return
-  if(p.deck||books||x< -260&&z< -100){
+  if(this.churchillDown&&churchillHold(p,x,z))return
+  if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)){
    const next=mallLanding(x,z,p.deck)
    if(next===false)return
    p.deck=next
@@ -681,7 +716,8 @@ export class Grounds{
   for(let j=0;j<n;j++)this.shift(p,dx/n,dz/n)
  }
 }
-export function district(x,z){
+export function district(x,z,data){
+ if(data?.oldPaloAlto&&z>=california[1]&&x< -182.7)return x> -215&&z>=2488?'Caltrain':'California Avenue'
  if(atStanford(x,z))return 'Stanford'
  // Neighborhood names are wayfinding cues. Follow the cross streets
  // rather than cutting straight through the shopping center and its lots.
@@ -699,7 +735,7 @@ export function district(x,z){
   if(x<camino)return z<-130?'Stanford Shopping Center':'Stanford'
   if(z>=embarcadero&&x< -198&&z<1404)return 'Paly'
   if(z>1404&&x< -198)return 'Southgate'
-  if(x> -244&&z> -191&&z<167||railZone(x,z,3.614))return 'Caltrain'
+  if(x> -244&&z> -191&&z<167||railZone(x,z,3.614,data))return 'Caltrain'
   if(x> -337&&x< -244&&z> -144&&z<56)return 'University Circle'
   if(x> -203&&Math.abs(z-embarcadero)>18)return 'Alma Street'
   return 'El Camino Real'
