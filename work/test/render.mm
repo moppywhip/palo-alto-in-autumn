@@ -16,11 +16,12 @@ int main(int argc,char** argv){
   City city(d,resources);Renderer r(d,city);
   int w=1480,h=880,count=13,pace=0,follow=0;
   float time=3.11f,turn=0,pan=0,rate=0;
-  bool benchmark=false;
+  bool benchmark=false,jpeg=false;
   for(int i=1;i<argc;i++){
    const char* opt=argv[i];auto value=[&](){return atoi(argv[++i]);};auto number=[&](){return float(atof(argv[++i]));};
    if(!strcmp(opt,"-size")){w=value();h=value();}
    else if(!strcmp(opt,"-frames"))count=value();
+   else if(!strcmp(opt,"-jpeg"))jpeg=true;
    else if(!strcmp(opt,"-third"))follow=16;
    else if(!strcmp(opt,"-ride"))follow=17;
    else if(!strcmp(opt,"-first"))follow=0;
@@ -165,8 +166,12 @@ int main(int argc,char** argv){
       }
       if(j==0&&r.frames==1){report(r,start);city.async();}
       if(data){
-       NSString* file=film?[NSString stringWithFormat:@"%@-%03d.png",name,j-12]:[name stringByAppendingString:@".png"];
-       writePixels(path(output,file),w,h,data.contents,4*w);
+       // Use compact stills for large walkthroughs. Film frames and the
+       // default pixel comparison fixtures always retain their PNG data.
+       bool png=film||!jpeg;
+       NSString* file=film?[NSString stringWithFormat:@"%@-%03d.png",name,j-12]:
+        [name stringByAppendingPathExtension:png?@"png":@"jpg"];
+       writePixels(path(output,file),w,h,data.contents,4*w,png);
       }
      }}
      if(benchmark){
