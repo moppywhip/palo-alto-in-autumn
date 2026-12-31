@@ -1,8 +1,8 @@
-palyToGate 0 30 37 -472.882 953.237
-townGate 1 60 37 -472.984 698.819
-gateToPaly 1 60 8 -878.365 982.257
-gateToVillage 0 30 9 -878.365 982.257
-palyToQuad 1 30 32 -472.882 953.237
-quadToMarket 1 30 9 -1887 657
-toArboretum 1 30 37 36.22 -10.21
-toUniversity 1 30 0 -792.72 819.41
+palyToGate 0 30 "stanford-stadium" -472.882 953.237
+townGate 1 60 "stanford-stadium" -472.984 698.819
+gateToPaly 1 60 "paly" -878.365 982.257
+gateToVillage 0 30 "village" -878.365 982.257
+palyToQuad 1 30 "quad" -472.882 953.237
+quadToMarket 1 30 "village" -1887 657
+toArboretum 1 30 "stanford-stadium" 36.22 -10.21
+toUniversity 1 30 "theatre" -792.72 819.41

@@ -1,14 +1,14 @@
-theatreToDeli 0 30 49 36.22 -10.21
-deliToTheatre 1 60 0 -111.345 -10.275
-deliWalkHome 0 30 0 -111.345 -10.275
-deliBike 1 60 49 36.22 -10.21
-t4ToDeli 0 60 49 -42.125 -9.425
-starbucksViaHigh 1 30 51 -111.345 -10.275
-fromCoffee 0 60 49 -72.176 -18.978
-phoWalk 0 30 0 -8.67 -11.295
-phoRide 1 60 57 36.22 -10.21
-arakiToBikes 0 60 55 10.635 -10.325
-rideToSushi 1 30 58 -29.625 -9.75
-t4ToOklava 0 30 60 -42.125 -9.425
-deliToPho 1 60 57 -111.345 -10.275
-toCoffee 0 30 51 36.22 -10.21
+theatreToDeli 0 30 "entry:New York New York" 36.22 -10.21
+deliToTheatre 1 60 "theatre" -111.345 -10.275
+deliWalkHome 0 30 "theatre" -111.345 -10.275
+deliBike 1 60 "entry:New York New York" 36.22 -10.21
+t4ToDeli 0 60 "entry:New York New York" -42.125 -9.425
+starbucksViaHigh 1 30 "entry:Starbucks" -111.345 -10.275
+fromCoffee 0 60 "entry:New York New York" -72.176 -18.978
+phoWalk 0 30 "theatre" -8.67 -11.295
+phoRide 1 60 "entry:Phở Hà Nội" 36.22 -10.21
+arakiToBikes 0 60 "entry:Palo Alto Bicycles" 10.635 -10.325
+rideToSushi 1 30 "entry:Araki Sushi" -29.625 -9.75
+t4ToOklava 0 30 "entry:Oklava Café" -42.125 -9.425
+deliToPho 1 60 "entry:Phở Hà Nội" -111.345 -10.275
+toCoffee 0 30 "entry:Starbucks" 36.22 -10.21

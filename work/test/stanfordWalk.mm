@@ -1,15 +1,38 @@
 // Run third-person controls against the packaged survey with no window.
 // Accept an explicit sequence of waypoints or ask the in-game guide.
 #include "../mac/Renderer.hh"
+#include <iomanip>
 #include <sstream>
 #include <iostream>
 static int trip(City& city,const std::string& input){
  std::istringstream in(input);
- std::string name;int bike,hz,goal;float x,z;
- if(!(in>>name>>bike>>hz>>goal>>x>>z))return 0;
+ std::string name,target;int bike,hz,goal=-1;float x,z;
+ if(!(in>>name)||name[0]=='#')return 0;
+ auto bad=[&](const char *why){fprintf(stderr,"%s: %s (%s)\n",name.c_str(),why,target.c_str());return 1;};
+ if(!(in>>bike>>hz>>std::quoted(target)>>x>>z)||hz<10||hz>240||(bike!=0&&bike!=1))
+  return bad("invalid trip");
+ // Names stay stable as the directory grows. Numeric indices are still
+ // useful for ad hoc probes against an older app.
+ if(target!="-1"){
+  if(!target.empty()&&target.find_first_not_of("0123456789")==std::string::npos){
+   const auto n=std::strtoul(target.c_str(),nullptr,10);
+   if(n>=city.targets.count)return bad("destination out of range");
+   goal=int(n);
+  }else{
+   NSString *key=[NSString stringWithUTF8String:target.c_str()];
+   for(NSUInteger i=0;i<city.targets.count;i++)if([city.targets[i][@"id"] isEqualToString:key]){
+    if(goal>=0)return bad("duplicate destination");
+    goal=int(i);
+   }
+   if(goal<0)return bad("unknown destination");
+  }
+ }
  vector<float2> route={float2{x,z}};
- while(in>>x>>z)route.push_back(float2{x,z});
- if(hz<10||hz>240||goal>=int(city.targets.count))return 1;
+ while((in>>std::ws)&&!in.eof()){
+  if(!(in>>x>>z))return bad("invalid waypoint");
+  route.push_back(float2{x,z});
+ }
+ if((goal<0)==(route.size()==1))return bad("expected a destination or explicit waypoints");
  auto a=route.front();float dt=1.f/hz;int flags=16|(bike?1:0);
  city.view(a.x,a.y,2.768f,.075f);city.load(50,3,true);
  for(int i=0;i<12;i++)city.tick(dt,0,0,0,0,flags,1);
@@ -108,11 +131,13 @@ static int trip(City& city,const std::string& input){
  if(!done)printf("  leg %d to %.2f %.2f, %.2fm left, stall %.1fs\n",step,route[step].x,route[step].y,city.left,stall);
  if(populated&&closest>=0)printf("  closest encounter %.3fm near %.2f %.2f (actor %d)\n",gap,nearX,nearZ,closest);
  if(wheels<4)printf("  wheel clearance %.3fm near %.2f %.2f\n",wheels,wheelX,wheelZ);
- // Use a speed budget only on straight runs. On a curved route a
- // deliberate change of heading can move the lens through a large arc.
+ // Ignore deliberate turns on manual test legs. For guided trips leave
+ // room for the lens to travel its arc through a bend, but catch a
+ // several-metre pop when an obstruction comes between rider and lens.
  const char *limit=getenv("AUTUMN_CAMERA_MPS");
- bool snap=limit&&eye*hz>atof(limit);
- if(snap)printf("  camera exceeded %.2f m/s at %.2f m/s\n",atof(limit),eye*hz);
+ const double budget=limit?atof(limit):27.0;
+ bool snap=eye*hz>budget;
+ if(snap)printf("  camera exceeded %.2f m/s at %.2f m/s\n",budget,eye*hz);
  return !done||snap||(populated&&(gap<.54f||wheels<.36f));
 }
 int main(int argc,char**argv){
