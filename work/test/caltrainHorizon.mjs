@@ -1,0 +1,135 @@
+// South-facing views from the playable edge. Inspect actual streamed
+// triangles in addition to the joined ground polygons and paint.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {Batch,bounds,inside} from '../src/mesh.js'
+import {M} from '../src/palette.js'
+import {southHorizon} from '../src/southHorizon.js'
+import {surfaces,buildings,trees} from '../src/southHorizonPlan.js'
+
+const data=process.argv[2]?JSON.parse(readFileSync(process.argv[2])):null
+const jobs=[]
+const register=(x,z,make,model,radius)=>jobs.push({x,z,make,model,radius})
+southHorizon(register,{oldPaloAlto:false})
+assert.equal(jobs.length,0)
+southHorizon(register,data??{oldPaloAlto:true})
+assert(jobs.length>950)
+assert.equal(new Set(buildings.map(p=>p[0])).size,buildings.length)
+assert(!buildings.some(p=>[65718,59065,42884].includes(p[0])))
+if(data){
+ const existing=new Set(data.b.map(p=>p[0]))
+ for(const [id] of buildings)assert(!existing.has(id),'second copy of '+id)
+}
+const bryant=data?.s.filter(([,p])=>{
+ const [x,z,X,Z]=bounds(p)
+ return x<203&&X>121&&Z>2720&&z>2700
+})??[]
+const ground=surfaces.map(p=>[...bounds(p[1]),...p])
+function at(x,z){
+ let layer
+ for(const [a,b,A,B,k,o,...holes]of ground){
+  if(x<a||x>A||z<b||z>B||!inside(x,z,o)||holes.some(q=>inside(x,z,q)))continue
+  assert.equal(layer,undefined,'overlapping southern surfaces at '+[x,z])
+  layer=k
+ }
+ return layer
+}
+for(const [x,z]of trees)assert.equal(at(x,z),0,'street tree off grass')
+for(const [x,z]of [[-748,2935],[-741,2949],[-748,3021],[-284.71,3114],
+ [341.26,2770],[252.622,2891],[82.46,2826],[-.2,2774]])assert.equal(at(x,z),1)
+// East of Alma the existing Bryant wedge is deliberately left out.
+let points=0
+for(const [x,z,X,Z] of [[-1198,2805,-953,2929],[-1198,2929,-353,3150],
+ [-353,3033,-266,3150],[-16,2720,data?199:135,2942],[199,2720,452,2942]]){
+ for(let u=x+.293;u<X;u+=4.721)for(let v=z+.311;v<Z;v+=3.631){
+  const existing=bryant.some(([,p,...h])=>inside(u,v,p)&&!h.some(q=>inside(u,v,q)))
+  assert.equal(at(u,v)===undefined,existing,'uncovered or double ground at '+[u,v])
+  points++
+ }
+}
+
+// Intersect the projected edges of the mesh with vertical planes
+// through each eye. A ray down the street should reach the distant
+// asphalt, even at a point with no tree or visible parapet in front.
+const probes=[
+ ['Ivy roof',-697.364,2815.613,23.669,1.397],
+ ['El Camino',-747.36,2821.075,1.72,1.492],
+ ['Square',-747.36,2821.075,1.72,2.148],
+ ['Bryant',170.1,2658.8,1.72,1.566],
+ ['Waverley',341.2,2635,1.72,1.57]
+]
+const rays=probes.map(([tag,x,z,y,angle])=>{
+ const slice=Array.from({length:93},(_,j)=>{
+  const a=angle+1.26*(j/92-.5)
+  return {u:Math.cos(a),v:Math.sin(a),ground:-1,sky:-1}
+ })
+ return {tag,x,z,y,angle,slice}
+})
+function sweep({x,z,y,angle,slice},b,isGround){
+ const projected=new Float64Array(b.vi)
+ for(let j=0;j<b.vi;j++){
+  const t=Math.atan2(b.v[5*j+2]-z,b.v[5*j]-x)
+  projected[j]=((t-angle)/1.26+.5)*92
+ }
+ for(let j=0;j<b.ii;j++){
+  const i1=b.i[j],i2=b.i[j+(j%3===2?-2:1)]
+  const l=projected[i1],r=projected[i2],last=Math.min(92,Math.floor(Math.max(l,r)))
+  const x1=b.v[5*i1]-x,z1=b.v[5*i1+2]-z
+  const dx=b.v[5*i2]-x-x1,dz=b.v[5*i2+2]-z-z1
+  for(let i=Math.max(0,Math.ceil(Math.min(l,r)));i<=last;i++){
+   const ray=slice[i],det=ray.u*dz-ray.v*dx
+   if(Math.abs(det)<1e-7)continue
+   const t=(x1*ray.v-z1*ray.u)/det,d=(x1*dz-z1*dx)/det
+   if(d<5||t<0||t>1)continue
+   const slope=(b.v[5*i1+1]*(1-t)+b.v[5*i2+1]*t-y)/d
+   ray.sky=Math.max(ray.sky,slope)
+   if(isGround)ray.ground=Math.max(ray.ground,slope)
+  }
+ }
+}
+
+const totals=[0,0,0],b=new Batch()
+let paint=0
+for(const {x,z,make,model,radius} of jobs){
+ // Account for the same 45 m streaming grid and three detail levels
+ // as the native Ultra renderer. Ignore extra radius from neighbours.
+ const views=[[],[],[]]
+ for(const eye of rays){
+  const d=Math.hypot(eye.x-(Math.floor(x/45)+.5)*45,eye.z-(Math.floor(z/45)+.5)*45)-Math.max(0,radius-29)
+  if(d<=385)views[d<127?2:d<215?1:0].push(eye)
+ }
+ for(let l=0;l<3;l++){
+  b.vi=b.ii=0
+  make(b,model,l)
+  totals[l]+=b.vi
+  for(let j=0;j<b.vi;j++){
+   const [X,Y,Z,u,v]=b.v.subarray(5*j,5*j+5)
+   assert(Number.isFinite(X+Y+Z+u+v),make.name)
+   assert(Math.hypot(X-x,Z-z)<radius+.15,make.name+' exceeds assigned cell')
+   if(l===2&&b.n[j*4+3]===M.WHITELINE){
+    paint++
+    assert.equal(at(X,Z),1,'paint over island at '+[X,Z])
+   }
+  }
+  for(let i=0;i<b.ii;i++)assert(b.i[i]<b.vi,make.name)
+  for(const view of views[l])sweep(view,b,make.name==='ground')
+ }
+}
+assert(paint>=450)
+assert(Math.max(...totals)<90000)
+const seen={}
+for(const {tag,slice,y} of rays){
+ const degrees=v=>Math.atan(v)*180/Math.PI
+ const floor=Math.min(...slice.map(o=>degrees(o.ground)))
+ const heights=slice.map(o=>degrees(o.sky)).sort((a,b)=>a-b)
+ const mid=heights[46]
+ if(y>20){
+  assert(floor> -4.5,tag+' ground cut short')
+  assert(mid> -2.75,tag+' lacks tree and roof silhouettes')
+ }else{
+  assert(floor> -.52,tag+' ground cut short')
+  assert(mid>2.6,tag+' lacks tree and roof silhouettes')
+ }
+ seen[tag]=[Number(floor.toFixed(2)),Number(mid.toFixed(2))]
+}
+console.log({trees:trees.length,buildings:buildings.length+2,paint,points,totals,seen})

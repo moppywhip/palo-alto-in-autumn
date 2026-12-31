@@ -8,6 +8,7 @@ import {bush} from './garden.js'
 import {gable} from './house.js'
 import {hasParkPlaza,parkDistrict} from './caltrainPark.js'
 import {almaApproach} from './caltrainAlma.js'
+import {southHorizon} from './southHorizon.js'
 
 const cream=0xe0dacc,trim=0xc3beaf,edge=0xada89c
 const hasPark=w=>w.data?.oregon?.median?.[0]?.[0]<=-330
@@ -236,5 +237,8 @@ export function oregonHorizon(insert,world){
  }
  for(const p of east)insert(p[0],p[1],almaHouse,p,hypot(p[3],p[4])/2+3)
  parkDistrict(insert,world,almaHouse)
- if(hasParkPlaza(world.data))almaApproach(insert)
+ if(hasParkPlaza(world.data)){
+  almaApproach(insert)
+  southHorizon(insert,world.data)
+ }
 }
