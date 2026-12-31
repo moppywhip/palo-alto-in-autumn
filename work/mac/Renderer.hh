@@ -512,6 +512,12 @@ struct Renderer {
    // Keep the train solid through the original high quality draw range.
    // The distant cars then taper before the first unseen approach pose.
    if(railway)instance.pigment.w=1.f-curve(end-39.f,end,d);
+   // The two southern through routes end beyond Oregon. Ease cars
+   // out before the road and the fleet wrap, even from the last platform.
+   if(moving&&a.kind==2&&city.oldPaloAlto&&a.z>1640.f){
+    const float distant=curve(1640.f,1750.f,a.z)*curve(end-22.f,end,d);
+    instance.pigment.w=1.f-std::max(distant,curve(2802.f,2845.f,a.z));
+   }
    groups[10*a.key+l].push_back(instance);
   };
   struct PaneDraw {Geom mesh;NSUInteger first,count;};

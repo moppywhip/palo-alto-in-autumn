@@ -443,7 +443,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
- if(ob.spin.w==1.f||ob.spin.w==4.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
+ if(ob.spin.w==1.f||ob.spin.w==2.f||ob.spin.w==4.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
  if(ob.spin.w==1.f&&ob.last.w>0.f)o.fade=shootCoverage(int(ranks[k]),ob.last.w,f.breeze.z);
  o.loose=ob.spin.w==3.f;
  // Only a blade about to cross the actual near plane loses coverage.
@@ -571,7 +571,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
   a.uv=float2(0);
  }
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
- o.fade=1.h;o.phase=0.f;
+ o.fade=objects[idx].spin.w==2.f?half(objects[idx].pigment.w):1.h;o.phase=0.f;
  if(objects[idx].spin.w==1.f&&objects[idx].last.w>0.f){
   o.fade=shootCoverage(int(ranks[k]),objects[idx].last.w,f.breeze.z);
   // orthoLight snaps the origin to texels. Subtract that translation
@@ -1677,6 +1677,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
 // Keep the nearest panel using tile-local colour reads. The room behind
 // the panel keeps its opaque depth, motion and ambient occlusion.
 fragment Pane shopGlass(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],uint2 old [[color(3)]]){
+ if(i.fade<1.h&&absent(i.fade,fract(dither(i.position.xy)+f.shake.z*(7.f/16.f))))discard_fragment();
  float3 v=i.fromEye;
  float3 n=normalize(float3(i.norm));
  // Byte 77 denotes a turned or cut glass object. Keep both faces

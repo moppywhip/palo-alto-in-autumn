@@ -7,8 +7,10 @@ import {towerMesh} from './hooverCab.js'
 import {atCrossing} from './guideCars.js'
 import {railLane,circleCar} from './circleTraffic.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
+import {inOldPaloAlto} from './oldPaloAltoBounds.js'
 import {caminoLane} from './caminoMedian.js'
 import {campusLanes} from './galvezTraffic.js'
+import {southTraffic} from './southTraffic.js'
 import {connected} from './campusBoundary.js'
 import {circleY} from './stationCircle.js'
 import {embarcaderoLights} from './losTrancosPlan.js'
@@ -23,6 +25,7 @@ import {companions,handlers} from './canineRig.js'
 import {person,people} from './person.js'
 import {passPeople,walkClear} from './passing.js'
 import {Crowd} from './crowd.js'
+import {churchillX,churchillZ,churchillLane,churchillClosed,churchillSpace,churchillBlocked,churchillHeight,churchillStop} from './caltrainChurchill.js'
 import {crossHeight,crossX,crossZ,gateClosed,crossingPhase} from './track.js'
 import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
@@ -136,7 +139,9 @@ function arrangeParked(world){
   // Homer grocery crossing and the parking entrances on all three streets.
   if(z>417&&z<429&&x> -31.95&&x< -22.36||z>426&&z<429&&x> -59&&x< -31.9||
      x> -82&&x< -77&&z>461&&z<472||x> -9&&x< -2&&z>504&&z<521)return false
-  if(x< -612||z< -904||z>1501||x>923)return false
+  if(z>1501){
+   if(!data.oldPaloAlto||!inOldPaloAlto(x,z))return false
+  }else if(x< -612||z< -904||x>923)return false
   if(z< -456&&(nav.stream?.depth(x,z)>.01||nav.stream?.distance(x,z)<2.285))return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
   if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false
@@ -159,6 +164,8 @@ function arrangeParked(world){
   const [name,hw,,sw,k,,p]=r
   if(k===4||k===3||hw<4.47)continue
   if(name==='Palo Alto Avenue'&&p[1]< -457)continue
+  // Both gutters are cycle lanes from the Bowden entrance to High.
+  if(data.oldPaloAlto&&name==='North California Avenue'&&p[0]< -150)continue
   let a=rng(p[0]*1.124+p[1]*.882+p[2]*.119)
   if(name==='University Avenue'&&p[0]<683&&p[0]>=-87){
    for(let v of stalls(r,data.edgeGuides)){
@@ -321,6 +328,11 @@ function trafficLanes(world){
   const rail=!!nav.stream&&name==='Alma Street'
   const loop=name==='Stanford Shopping Center'
   let street=loop?roadCurve(name,shopCircuit()):rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
+  // Seed on the pre-extension axis so cutting the old cap at z1710
+  // never shifts a car or a stop up the entire length of El Camino.
+  if(data.oldPaloAlto&&name==='El Camino Real'&&street.spans.some(p=>p.z===1710)){
+   street=roadCurve(name,[...street.spans.filter(p=>p.z<1710).map(p=>[p.x,p.z]),[-663,1790]])
+  }
   const uni=name==='University Avenue'
   if(uni&&data.bikeway)street=roadCurve(name,[...driveAxis.filter(p=>p[0]< -413),...street.spans.map(p=>[p.x,p.z]),street.pos(street.len,0)])
   const len=street.len
@@ -372,12 +384,24 @@ function trafficLanes(world){
    }
    const lane={street,len,side:d,tracks:vehicles,along,rail:rail?street.project(crossX,crossZ)[0]:null,turning:!!other||rail||loop,loop,stops:stops.map(s=>({...s,d:s.margins[d]||s.d})),hw,name}
    if(uni&&data.bikeway)lane.circle=railLane(street)
+   if(name==='Churchill Avenue'){
+    lane.churchill=street.project(churchillX,churchillZ)[0]
+    // The Alma stop line is on the short one-car storage pocket. Use
+    // the full approach signal to keep any queue outside the gates.
+    for(const stop of lane.stops)if(stop.signal&&abs(stop.t-lane.churchill-21)<1.5){
+     stop.d=churchillStop(d)+(stop.t-lane.churchill)*d
+     // The pre-signal has to close early on the rail side. A driver
+     // released from that queue still has 40 m to clear beyond Alma.
+     stop.release=d>0?9.177:12.832
+    }
+   }
    lane.center=t=>{
     let off=d*hw
     if(name==='El Camino Real'&&connected){
      const a=street.from(t)
      off=caminoLane(a.z+(t-a.lo)*a.v,d)
     }
+    if(lane.churchill!==undefined)return churchillLane(street.pos(t,0)[0],d,off)
     if(name==='Alma Street'){
      const a=street.from(t)
      if(rail&&a.z< -485)off+=d*1.233*smooth(-313,-375,a.x+(t-a.lo)*a.u)
@@ -423,6 +447,9 @@ function trafficLanes(world){
  avenue('Alma Street',-610,1860,1.836,24,14.67)
  avenue('El Camino Real',-1070,1810,5.348,28,15.029)
  if(nav.stream)avenue('Stanford Shopping Center',0,0,0,26,10.971)
+ // Append this route last so it never advances the fleet seed elsewhere.
+ if(data.oldPaloAlto)avenue('Churchill Avenue',-610,1112,1.724,10,9.144,true)
+ if(data.oldPaloAlto)southTraffic(world,lines,roadCurve,roundBends,pickCar,choice)
  for(const lane of lines)lane.approach=stopIndex(lane)
  return lines
 }
@@ -443,7 +470,7 @@ export class StreetLife{
  }
  model(key,lv){
   if(towerKeys.includes(key))return towerMesh(key,lv)
-  return mealKeys.includes(key)?mealMesh(key,lv):liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv):key>=12?curl(key,lv):carTrim(key,lv)}
+  return mealKeys.includes(key)?mealMesh(key,lv):liftKeys.includes(key)?liftMesh(key,lv):companions.includes(key)?companionMesh(key,lv):coachKey(key)?shuttleMesh(key,lv):key===64||key===65?player(key,lv):key>=70&&key<86?curl(key,lv):key>=20?person(key,lv):key>=14?trainModel(key,lv,this.world.data):key>=12?curl(key,lv):carTrim(key,lv)}
  waitForCoach(platform,passenger=null){
   // Explicitly waiting at a stop (or skipping the rest of a ride) runs
   // the fleet up to open doors. No changes to the sun or the train clock.
@@ -473,6 +500,8 @@ export class StreetLife{
     approaches=[projected.slice()]
    }
    for(const a of approaches){
+    // A rider in the station underpass never occupies the roadway above.
+    if(below&&pz>2400&&lane.name==='Alma Street')a[2]=Infinity
     const axis=street.from(a[0])
     a[1]-=lane.center(a[0])
     a.push(approaching?vz*axis.u-vx*axis.v:0,approaching?(vx*axis.u+vz*axis.v)*side:0)
@@ -483,8 +512,13 @@ export class StreetLife{
     let next=tracks[(i+side+tracks.length)%tracks.length]
     let gap=mod((next.at-pos)*side,len)
     space=min(space,gap-5.948)
+    if(lane.churchill!==undefined){
+     const remaining=(lane.churchill-pos)*side
+     const blocked=churchillBlocked(side,player-lane.churchill,lateral,walkAcross)
+     space=min(space,churchillSpace(time+(this.railOffset||0),remaining,gap,car.v,next.v,side,blocked))
+    }
     if(lane.rail!==null){
-     let t=crossingPhase(time),ahead=(lane.rail-pos)*side
+     let t=crossingPhase(time+(this.railOffset||0)),ahead=(lane.rail-pos)*side
      // The gate crosses diagonally. Leave a clear box beyond both
      // tracks in a queue so a car never stops between the two arms.
      if(ahead>14.01&&ahead<96&&((t>=-23.8&&t<10.793)||gap<ahead+21.7&&next.v<2.14)){
@@ -500,7 +534,13 @@ export class StreetLife{
      if(delta<(signal?-.00001:-.32)||delta>47)continue
      if(signal){
       const light=stop.axis===undefined?green:signalPhase(time,stop.axis)
-      if(light===0||light===1&&delta>car.v*1.058)space=min(space,delta)
+      // At El Camino speeds a one-second approach is shorter than the
+      // stopping distance. Clear on amber if braking would exceed 3.75 m/s².
+      if(stop.arterial){
+       if(light!==1)car.amber=null
+       else if(car.amber===stop||delta>=car.v*(.138+car.v/7.5))car.amber=stop
+       if(!light||car.amber===stop)space=min(space,delta)
+      }else if(light===0||light===1&&delta>car.v*1.058||stop.release&&mod(time,36)>=stop.release)space=min(space,delta)
      }else if(signs.includes(side)){
       if(delta<.12&&car.v<.23){
        if(car.junction!==stop){car.junction=stop;car.pause=time+.564}
@@ -533,7 +573,12 @@ export class StreetLife{
      // passed, leaving room for a bike and a trailing camera.
      if(near||entering)car.hold=time+1.017
      if((near||entering||time<car.hold)&&diff>specs[car.model][0]*.5+.6){
-      space=min(space,diff-5.398+min(0,walkAlong*.74))
+      // A driver already on the crossing can fit into its single-car
+      // pocket if someone steps onto the far zebra. Leave a normal
+      // bumper gap there instead of five metres from the centre.
+      const inside=lane.churchill!==undefined&&abs(pos-lane.churchill)<10.491
+      const buffer=inside?specs[car.model][0]*.5+.663:5.398
+      space=min(space,diff-buffer+min(0,walkAlong*.74))
      }
     }
     let v0=car.v,target=min(car.pace,Math.sqrt(2*2.22*max(0,space))*.96)
@@ -565,18 +610,22 @@ export class StreetLife{
  // or passing cars. Sliding along a door is allowed. A receding car must
  // never push the player, or block a step away from the roadway.
  pedestrianStep(nav,p,dx,dz,ride=false){
-  const count=max(1,Math.ceil(hypot(dx,dz)/.15))
+  const length=hypot(dx,dz),count=max(1,Math.ceil(length/.15))
+  // A bicycle can nose into a waiting car while its rider is still
+  // clear. Include both tyres along the actual direction of motion.
+  const wheel=ride&&p.z>1710&&this.world.data.oldPaloAlto?.644/(length||1):0
   for(let i=0;i<count;i++){
    let a=dx/count,b=dz/count
    for(let c of this.nearby){
     if(c.lower!==!!p.cut&&abs(c.y-nav.floor(p))>.9)continue
     let u=(p.x-c.x)*c.U+(p.z-c.z)*c.V,v=(p.z-c.z)*c.U-(p.x-c.x)*c.V
     let du=a*c.U+b*c.V,dv=b*c.U-a*c.V
-    if(abs(u+du)>c.L||abs(v+dv)>c.W)continue
-    if(abs(u)>=c.L-.0002)du=Math.sign(u)*c.L-u
-    else if(abs(v)>=c.W-.0002)dv=Math.sign(v)*c.W-v
+    const L=c.L+wheel*abs(dx*c.U+dz*c.V),W=c.W+wheel*abs(dz*c.U-dx*c.V)
+    if(abs(u+du)>L||abs(v+dv)>W)continue
+    if(abs(u)>=L-.0002)du=Math.sign(u)*L-u
+    else if(abs(v)>=W-.0002)dv=Math.sign(v)*W-v
     else{
-     if(c.L-abs(u)<c.W-abs(v)){if(u*du<0)du=0}
+     if(L-abs(u)<W-abs(v)){if(u*du<0)du=0}
      else if(v*dv<0)dv=0
     }
     a=du*c.U-dv*c.V;b=dv*c.U+du*c.V
@@ -592,7 +641,8 @@ export class StreetLife{
   this.nearby.length=0
   this.passers.length=0
   let dt=clamp(time-this.time,0,.18);this.time=time
-  this.world.nav.gatesDown=gateClosed(time)
+  this.world.nav.gatesDown=gateClosed(time+(this.railOffset||0))
+  if(this.world.data.oldPaloAlto)this.world.nav.churchillDown=churchillClosed(time+(this.railOffset||0))
   const below=!!follow?.w?.p?.cut&&follow.w.height< -1
   const path=follow?.w?.guiding?follow.w.trail:null
   this.move(dt,time,px,pz,below,path?.crossing||0,path)
@@ -613,7 +663,7 @@ export class StreetLife{
     // Jumping to a map location can place the eye right inside a passing
     // car. Suppress its draw and contacts until the eye clears the body.
     const dx=px-X,dz=pz-Z
-    if(abs(dx)<4&&abs(dz)<4){
+    if(abs(dx)<4&&abs(dz)<4&&!(below&&pz>2400&&lane.name==='Alma Street')){
      const [L,W]=specs[car.model],pad=car.overlap?.401:.162
      car.overlap=abs(dx*cos(a)+dz*sin(a))<L*.5+pad&&abs(dz*cos(a)-dx*sin(a))<W*.5+pad
      if(car.overlap)continue
@@ -628,8 +678,10 @@ export class StreetLife{
      y=nav.height(X,Z)
      pitch=clamp((nav.height(X+cos(a),Z+sin(a))-nav.height(X-cos(a),Z-sin(a)))*.5,-.082,.082)
     }
-    if(lane.rail!==null&&abs(t-lane.rail)<21){
-     const at=u=>crossHeight(X+u*cos(a),Z+u*sin(a))??0
+    const churchill=lane.churchill!==undefined&&abs(t-lane.churchill)<16
+    if(churchill||lane.rail!==null&&abs(t-lane.rail)<21){
+     const height=churchill?churchillHeight:crossHeight
+     const at=u=>height(X+u*cos(a),Z+u*sin(a))??0
      const f=base*.5
      y=(at(f)+at(-f))*.5;pitch=(at(f)-at(-f))/base
     }

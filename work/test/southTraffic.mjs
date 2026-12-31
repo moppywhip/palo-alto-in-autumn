@@ -1,0 +1,167 @@
+// Exercise the real signal, manual movement, crossing reservations and
+// station tunnel. For a staged build pass the survey as the first argument.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {Walker} from '../src/walker.js'
+import {point} from '../src/calUnderCuts.js'
+import {guideLanes} from '../src/guideCars.js'
+import {specs} from '../src/motors.js'
+import {signalPhase} from '../src/traffic.js'
+import {stepInTraffic} from './stepInTraffic.js'
+
+const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
+const world=new World(data),{life,nav:g}=world
+const roads=life.traffic.filter(l=>l.name==='Alma Street'||l.name==='El Camino Real')
+const {abs,min,max,hypot,cos,sin}=Math
+assert.equal(roads.length,4)
+if(!data.oldPaloAlto){
+ for(const l of roads)assert(l.point(l.len)[1]<1850)
+ console.log('Alma and El Camino keep the original district limits')
+ process.exit(0)
+}
+const [L,W,,axle]=specs[7] // The longest and widest vehicle in this fleet.
+const crowd=life.crowd
+const people=[...crowd.static,...crowd.patrons,...crowd.shoppers]
+for(const group of [crowd.commuters,crowd.strolls])for(const lane of group.lanes){
+ for(const {pos}of new Set(lane.people.map(p=>p.walkline||lane))){
+  for(let i=0;i<pos.length;i+=3)people.push({x:pos[i],z:pos[i+2]})
+ }
+}
+let samples=0,closest=Infinity
+for(const l of roads){
+ const alma=l.name==='Alma Street',first=alma?1815:1648
+ assert(l.point(l.len)[1]>=2845)
+ for(const p of people){
+  if(p.z<first||p.x< -875||p.x> -110)continue
+  const [t]=l.street.project(p.x,p.z),[x,z]=l.point(t)
+  closest=min(closest,hypot(x-p.x,z-p.z))
+ }
+ assert(closest>2.1)
+ const start=l.street.project(alma?-173:-651,first)[0]
+ for(let t=start;t<l.len-3.2;t+=.412){
+  const [x,z]=l.point(t),[X,Z]=l.point(t+.412)
+  assert(abs(hypot(X-x,Z-z)-.412)<.0007,'speed discontinuity at '+[x,z])
+  const [a,b]=l.point(t-axle),[A,B]=l.point(t+axle)
+  const span=hypot(A-a,B-b),u=(A-a)/span,v=(B-b)/span
+  // A complete pickup footprint, with space for the mirrors.
+  assert(l.valid[Math.round(t)])
+  for(const h of [-L*.5,0,L*.5])for(const k of [-W*.5-.12,0,W*.5+.12]){
+   const i=x+h*u-k*v,j=z+h*v+k*u
+   assert(g.skin(i,j)===1&&!g.occupied(i,j,.165)&&!g.inside(i,j),l.name+' body at '+[i,j])
+   assert(abs(g.height(i,j))<.01)
+   samples++
+  }
+  if(!alma){
+   const d=l.side*4.63
+   assert(g.skin(x-v*d,z+u*d)===1,'Entering the bus and cycle lane at '+[x,z])
+  }
+ }
+}
+
+// An arterial approach can be inside a comfortable stopping distance
+// at the start of amber. Watch the decision all the way through red.
+const stops=roads.flatMap(l=>l.stops.filter(s=>s.arterial).map(s=>({
+ l,s,bar:s.t-l.side*s.d,passed:0,held:0
+})))
+assert.equal(stops.length,4)
+life.traffic=roads
+const dt=1/20
+let gap=Infinity,slow=0,under=0
+for(let n=0;n<7200;n++){
+ const time=81+n*dt
+ // A person beneath Alma must neither reserve nor obstruct the road.
+ life.move(dt,time,...point(-172),true)
+ for(const l of roads)for(const [j,car]of l.tracks.entries()){
+  const next=l.tracks[(j+1)%l.tracks.length]
+  gap=min(gap,(next.at-car.at+l.len)%l.len)
+  if(l.name==='Alma Street'){
+   const [x,z]=l.point(car.at)
+   if(abs(z-2490)<2){
+    assert(car.v>1)
+    under++
+   }
+  }
+ }
+ for(const stop of stops){
+  const {l,bar}=stop
+  for(const car of l.tracks){
+   const dist=(car.at-bar)*l.side
+   if(abs(dist)<47)slow=max(slow,((car.prior??car.v)-car.v)/dt)
+   if(dist>0&&dist<=car.v*dt){
+    assert(signalPhase(time,false)!==0,'red at '+l.point(bar))
+    stop.passed++
+   }
+   if(abs(dist)<.15&&car.v<.1)stop.held++
+   assert(!(dist>4&&dist<29&&car.v<.1),'queue on crossing at '+l.point(car.at))
+  }
+ }
+ for(const l of roads)for(const car of l.tracks)car.prior=car.v
+}
+assert(under>50&&gap>5.9&&slow<4.81)
+for(const s of stops)assert(s.held&&s.passed)
+
+// Check the front wheel against the side of a stopped car, then back
+// away. The rider should be free to leave immediately in either gear.
+const nav={move(p,a,b){p.x+=a;p.z+=b},floor(){return 0}}
+life.nearby=[{x:-771,z:2546,y:0,U:0,V:1,L:L*.5+.324,W:W*.5+.333,lower:false}]
+for(const side of [-1,1])for(const bike of [true,false]){
+ const p={x:-771+side*4,z:2546}
+ life.pedestrianStep(nav,p,-4*side,0,bike)
+ const clearance=abs(p.x+771)-W*.5
+ assert(bike?clearance>.89&&clearance<1:clearance>.27&&clearance<.4)
+ life.pedestrianStep(nav,p,side,0,bike)
+ assert(abs(abs(p.x+771)-W*.5-clearance-1)<.001)
+}
+life.nearby.length=0
+
+// Both directions at each through crossing, including an underground
+// route where no driver should be reserved by the guide.
+const w=new Walker(world)
+w.targets=w.targets.slice()
+let trips=0,body=Infinity,wheel=Infinity
+for(const [a,b,tunnel]of [
+ [[-798.58,2519.74],[-763.02,2513.46]],
+ [[-796.865,2538.95],[-760.395,2537.55]],
+ [[-801.215,2421.48],[-764.515,2416.675]],
+ [[-803.345,2439.565],[-766.635,2433.58]],
+ [[-783.525,2317.155],[-748.005,2323.55]],
+ [[-787.535,2337.195],[-751.73,2341.905]],
+ [[-181.88,2073],[-165.053,2073]],
+ [[-181,2500.863],[-162.11,2500.863]],
+ [point(-235.19),point(-136.431),true]
+])for(const [from,to,yaw]of [[a,b,0],[b,a,Math.PI]]){
+ const id=w.targets.push({x:to[0],z:to[1],a:yaw,b:0})-1
+ for(const bike of [false,true]){
+  w.go({x:from[0],z:from[1],a:yaw,b:0})
+  w.t=bike?12.12:1.5
+  w.bike=bike
+  assert(w.guide(id),'route from '+from)
+  const groups=guideLanes(w.trail,roads)
+  assert.equal(groups.flatMap(s=>s.lanes).length,tunnel?0:2)
+  let frames=0
+  while(w.guiding){
+   assert(++frames<=24*75,'blocked at '+from)
+   stepInTraffic(w,1/24,0,0,false,1)
+   if(w.height< -1)continue
+   const {x,z}=w.p,a=w.follow.yaw
+   for(const l of roads)for(const car of l.tracks){
+    const [u,v]=l.point(car.at)
+    if(abs(x-u)>6||abs(z-v)>7)continue
+    const [len,width,,base]=specs[car.model]
+    const [A,B]=l.point(car.at-base),[C,D]=l.point(car.at+base)
+    const span=hypot(C-A,D-B),q=(C-A)/span,s=(D-B)/span
+    const dist=t=>{
+     const dx=x-u+t*cos(a),dz=z-v+t*sin(a)
+     return max(abs(dx*q+dz*s)-len*.5,abs(dz*q-dx*s)-width*.5)
+    }
+    body=min(body,dist(0))
+    if(bike)wheel=min(wheel,dist(-.552),dist(.552))
+   }
+  }
+  assert(hypot(w.p.x-to[0],w.p.z-to[1])<.7)
+  trips++
+ }
+}
+assert(body>.42&&wheel>.36)
+console.log('Southern traffic',samples,'footprint checks,',stops.reduce((a,b)=>a+b.passed,0),'signal passes,',trips,'trips, minimum body and wheel clearance',body.toFixed(2),wheel.toFixed(2))

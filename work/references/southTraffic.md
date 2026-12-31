@@ -1,0 +1,13 @@
+# Driving past California Avenue
+
+The City of Palo Alto’s TC_ROAD and RoadEdge surveys locate the two carriageways on El Camino Real and the curve on Alma Street beside [California Avenue station](caltrain.md). [Santa Clara County's 2025 orthophotography](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) informed the widths of the medians, turn pockets and the fork at Oregon. The lane fit near California Avenue follows [sheet PD-23 of the Caltrans Route 82 bikeway plans, revised November 18, 2024](https://www.paloalto.gov/files/assets/public/v/1/transportation/projects/el-camino-real-improvements/4j89u-bikeway-cco-pd-plan-11-18-24.pdf#page=46).
+
+## In the game
+
+* One stream of cars in each direction continues the original traffic on each street. El Camino drivers stay in the middle through lane, clear of the turn bays and curbside space for bikes and buses. Cars continue beyond the walking boundary and fade out at the far end of the road.
+* Cambridge and California share the game's 36-second signal clock. The driver brakes for amber when there is enough room and otherwise clears the junction. College has a marked crossing. On Alma a visitor in the station underpass can travel beneath a moving car without stopping traffic.
+* The south extension adds 16 cars on Alma and 22 on El Camino. Counts, speeds, signal timing and queueing are illustrative. The model keeps the roads level. It omits local turns and lane changes.
+
+## Checks
+
+Run `node test/southTraffic.mjs` with an optional survey JSON path. The expanded map tests a pickup along each lane, queue gaps, red lights, manual bicycle clearance at a stopped car, and 36 guided trips. The [Churchill crossing](caltrain.md) has separate train and driving checks in `test/caltrainChurchill.mjs`.
