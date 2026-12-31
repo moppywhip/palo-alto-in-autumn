@@ -154,6 +154,13 @@ export function rampPair(nav,X,Z,arm){
    const toe=[x+dz*t,z-dx*t]
    const C=[toe[0]+dx*1.298,toe[1]+dz*1.298]
    if(!okay(toe,C))continue
+   // At the southeast corner of Emerson the forward continuation runs
+   // through the narrow opening between the shop and street furniture.
+   // Wait beside the signal on University, beyond the tactile landing.
+   if(abs(x-10.12)<.01&&abs(z-6.037)<.011){
+    const wait=[12.428,8.94]
+    if(okay(C,wait,true))return [toe,C,wait]
+   }
    for(let len of [5.61,3.854,2.463,1.346,.85])for(let yaw of [.039,-.286,.34,-.633,.618,-.942,.934,-1.31,1.395]){
     let c=cos(yaw),s=sin(yaw)
     const D=[C[0]+len*(dx*c+dz*s),C[1]+len*(dz*c-dx*s)]
