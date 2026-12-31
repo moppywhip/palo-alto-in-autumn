@@ -6,7 +6,8 @@ import {sign} from './atlas.js'
 import {room,entry,glazing,counter,tablet,tracklights} from './display.js'
 import {span} from './willowApproachCraft.js'
 import {ash,site,outline,apron} from './calAshPlan.js'
-import {units,service,downpipe,shutter} from './calAshMasonry.js'
+import {units,downpipe} from './calAshMasonry.js'
+import {loading} from './calYaleEastFreight.js'
 import {lot,row} from './calYaleLots.js'
 import {envelope,outlineFace,sidewalkPanel} from './calYaleEastDetail.js'
 
@@ -22,8 +23,8 @@ plate.slab(-163.24,-162.064,-151.855,-150.484,0x745536,M.SOIL,.155)
 // meet it perpendicular to the roadway, facing the back of the shop.
 plate.put(F,[-139.79,-155.164,-140.033,-139.027,-129.53,-139.018,
  -129.886,-149.247,-128.039,-155.095],.146,0x645f5b,M.ROAD)
-const behind=lot(row(-133.795,-151.644,.059,2.534,pi-.027,
- [[2,7],0,[6,0],[11,6]],5.16))
+const behind=lot(row(-132.685,-151.644,.034,2.534,pi-.027,
+ [0,[2,7],[6,0],[11,6]],5.16,false))
 
 function machine(q,l,ink){
  q.box(0,.638,0,1.213,.954,.688,0xbababc,M.METAL,31)
@@ -113,14 +114,14 @@ function shop(f,l){
  }
  workshop(q,l,w)
  const r=span(f,...p.slice(4,8))
- service(r,l,-2.387,.064,0x666061,1.412)
- shutter(r,l,1.29,2.106,.052,2.434,.756,0x837669)
+ loading(f,r,l)
  for(let u of [-4.47,4.496])downpipe(r,l,u,4.631,.119)
  if(l)units(f,l,4.651,[[-138.36,-147.582,1.161,1.296,.739],[-138.869,-150.292,1.213,1.197,.671]])
  behind.mark(f,l)
 }
 function solid(f,g){
  outline(g,f,p)
+ loading(f,span(f,...p.slice(4,8)),0,g)
  behind.block(g)
 }
 export const printing={...site(66558,shop,solid,plate),extra:behind.add}

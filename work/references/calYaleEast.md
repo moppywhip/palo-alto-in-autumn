@@ -20,6 +20,12 @@ The [J.P. Morgan announcement](https://media.chase.com/news/jpmorganchase-expand
 
 The next two offices follow the [building elevations at 2221 and 2225](https://www.premierpaloalto.com/wp-content/uploads/2020/06/2221-2225-El-Camino-Real-OM.pdf) and [street signage visible in 2024](https://www.mapillary.com/app/?pKey=1431940110732223&focus=photo&x=0.747&y=0.438). [Clear Ventures](https://clear.ventures/contact/) lists 2209 El Camino Real at the College corner. The recessed stone vestibule and adjacent blank sign panel match [pixelpete's February 2025 view](https://www.mapillary.com/app/?pKey=627113810011156&focus=photo&x=0.498&y=0.397). Doors beyond the vestibule remain closed.
 
+## College and the alley
+
+The [2025 Ulferts Center directory](https://www.ulferts.com/palo-alto-stores) and the [College side of the building in August 2024](https://www.mapillary.com/app/?pKey=426262333738234&focus=photo&x=0.758&y=0.437) place the PlanMeetDone and Strategic Building Innovation signs. The driveway leads past an [open parking bay](https://www.mapillary.com/app/?pKey=426262333738234&focus=photo&x=0.641&y=0.518) to [the three numbered stalls and the guarded stair](https://www.mapillary.com/app/?pKey=1053781189425030&focus=photo&x=0.763&y=0.436) facing Sedro. A white sedan parks in 202, leaving a way through the court. The upper stair and office doors are closed. I estimated the hidden turns and interior dimensions from the two ends of the opening.
+
+The same August survey by pixelpete shows [the rear service stair at 2221](https://www.mapillary.com/app/?pKey=2547971685590707&focus=photo&x=0.763&y=0.423) and [the PIP door with the pallets and refuse containers](https://www.mapillary.com/app/?pKey=2547971685590707&focus=photo&x=0.579&y=0.468). I used these views for the grilles, railings and equipment in the alley.
+
 ## Checks
 
 `test/calYaleEast.mjs` walks the sidewalks, recessed doorways, Sedro Lane and parking forecourts in both directions. It tests the two patio seats, vehicle elevations and conflicts with other parked cars. `test/calYaleGarage.mjs` checks the upper and lower routes, movement between them, through clearance, parking distribution and coplanar meshes. `test/calYaleMesh.mjs` covers the whole El Camino set at all three levels of detail. Each test accepts a path to the California Avenue survey as its first argument.

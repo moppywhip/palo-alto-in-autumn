@@ -6,9 +6,9 @@ import {sign} from './atlas.js'
 import {glazing,room,entry,tracklights,counter} from './display.js'
 import {span} from './willowApproachCraft.js'
 import {site,ash,outline,apron} from './calAshPlan.js'
-import {pane,shutter,units,service} from './calAshMasonry.js'
+import {pane,units} from './calAshMasonry.js'
 import {outlineFace,envelope,sidewalkPanel} from './calYaleEastDetail.js'
-import {row,lot} from './calYaleLots.js'
+import {officeCourt,courtCars,courtPaving} from './calYaleEastFreight.js'
 
 const p=[-155.569,-165.782,-158.615,-154.808,-138.44,-154.856,
  -138.545,-164.188,-142.328,-164.045,-142.452,-162.777,-147.711,-162.484,-147.713,-165.771]
@@ -17,10 +17,7 @@ const wall=0xbba98c,pale=0xe4d6ba,silver=0xbdbcb9,shade=0x526876,ink=0x272735
 const W=A.len,w=7.342,x=-1.442,u=3.879,h=10.461
 sidewalkPanel(plate,A,-W/2,W/2,-.119,1.236,.151,0xb3aa9c)
 plate.slab(-160.195,-159.066,-162.819,-161.526,0x79553c,M.SOIL,.157)
-plate.put(F,[-139.083,-165.995,-139.147,-154.924,
- -128.173,-154.965,-124.928,-166.912],.144,0x59554e,M.ROAD)
-const cars=lot(row(-135.547,-162.576,.027,2.487,pi-.018,
- [[3,1],0,[11,8]],5.077))
+courtPaving(plate,F)
 function planter(q,l){
  const a=q.sub(-4.967,.672)
  a.box(0,.411,0,.989,.534,1.235,0xa49a73,M.STONE,31)
@@ -95,15 +92,12 @@ function ladder(f,l){
  planter(q,l)
  lobby(q,l)
  const r=span(f,...p.slice(4,8))
- service(r,l,1.353,.043,0x655f4d,1.189)
- shutter(r,l,-2.217,2.219,.075,2.259,1.252,0x786d62)
- pane(r,l,0,5.833,.032,7.539,2.163,dark,shade,1,5,true)
+ officeCourt(f,r,l)
  if(l)units(f,l,8.22,[[-140.772,-159.312,1.921,2.397,.771]])
- cars.mark(f,l)
 }
 function solid(f,g){
  outline(g,f,p)
  g.rect(outlineFace(f,p),-4.967,.672,1.014,1.242,.046)
- cars.block(g)
+ officeCourt(f,span(f,...p.slice(4,8)),0,g)
 }
-export const twoOffices={...site(66557,ladder,solid,plate),extra:cars.add}
+export const twoOffices={...site(66557,ladder,solid,plate),extra:courtCars}

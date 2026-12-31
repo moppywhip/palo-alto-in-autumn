@@ -6,9 +6,11 @@ import {sign} from './atlas.js'
 import {span,ring} from './willowApproachCraft.js'
 import {entry,room,glazing,tracklights} from './display.js'
 import {site,ash,apron} from './calAshPlan.js'
-import {shutter,pane,units,service} from './calAshMasonry.js'
-import {envelope,outlineFace,sidewalkPanel} from './calYaleEastDetail.js'
+import {pane,units} from './calAshMasonry.js'
+import {outlineFace,sidewalkPanel} from './calYaleEastDetail.js'
 import {station,bench,planter} from './calYaleDesk.js'
+import {college,collegePaving,face} from './calYaleEastCollege.js'
+import {enclosed,sedro,sedroPaving,sedroCars} from './calYaleEastSedro.js'
 
 const p=[-150.856,-181.432,-155.569,-165.782,-147.713,-165.771,
  -126.032,-166.745,-121.945,-182.263,-149.118,-182.692]
@@ -16,11 +18,10 @@ const F=ash(null),a=outlineFace(F,p),W=a.len,plate=apron()
 const wall=0xd6c5a4,stone=0xd7c7aa,dark=0x424348,muted=0x797a75
 const shade=0x517178,al=0xbbc0bf,ivory=0xf7efdc,black=0x252733
 const width=3.671,depth=3.022,x=W/2-width/2-.707,t=11.661
-sidewalkPanel(plate,a,-W/2,W/2,-.079,1.047,.15,0xc1b498)
+sidewalkPanel(plate,a,-W/2,W/2,-.079,2.032,.15,0xbfb7a9)
 sidewalkPanel(plate,a,x-width/2,x+width/2,-depth-.079,.173,.159,0xb5a88a,M.TRAVERTINE)
-plate.put(F,[-151.307,-181.607,-149.69,-181.772,-122.063,-181.744,-121.417,-183.108,
- -149.621,-183.581],.148,0xb3a891,M.CONCRETE)
-plate.put(F,[-126.494,-166.377,-125.016,-166.406,-120.173,-182.932,-122.26,-182.436],.143,0x958979,M.CONCRETE)
+collegePaving(plate,F)
+sedroPaving(plate,F)
 
 // Recessed ground floor door with glass transom. The call panel
 // and directory are on the right hand return.
@@ -86,18 +87,25 @@ function upper(q,l){
  q.box(0,11.311,.411,W+.166,.289,1.411,al,M.METAL)
  q.box(0,11.523,.449,W+.272,.173,1.512,ivory,M.STUCCO)
 }
-function college(q,l){
- const w=q.len
- q.box(0,t/2,-.125,w,t,.257,stone,M.TRAVERTINE,45)
- for(let j=0;j<5;j++){
-  const x=w*((j+.5)/5-.5),u=w/5-.436
-  pane(q,l,x,1.891,.063,u,2.603,muted,shade,1,3,true)
-  for(let y of [6.541,9.637])pane(q,l,x,y,.077,u,2.328,al,0x53676e,1,3)
-  q.box(x,3.294,.458,w/5-.132,.096,.904,al,M.METAL,63)
-  q.box(x,8.069,.146,w/5-.147,.212,.371,wall,M.STUCCO,63)
-  if(l)q.box(x+u/2+.167,2.094,.112,.096,1.079,.117,muted,M.METAL)
- }
- q.box(0,11.421,.327,w+.111,.312,.967,ivory,M.STUCCO,63)
+function outer(f,l){
+ // Narrow chamfer beside the west windows. A glass door, separate
+ // from the recessed office entry, faces the diagonal crossing.
+ const first=span(f,...p.slice(10),...p.slice(0,2))
+ first.front(0,7.531,0,first.len,t-3.401,wall,M.STUCCO)
+ first.box(0,3.331,-.661,first.len+.17,.227,1.387,stone,M.TRAVERTINE)
+ for(let s of [-1,1])first.box(s*(first.len/2-.138),1.621,-.708,.314,3.311,1.427,stone,M.TRAVERTINE,13)
+ entry(first,0,-.327,first.len-.543,3.23,muted,l,'',true,2.579,.153,true)
+ const vestibule=first.sub(0,-.373)
+ room(vestibule,first.len-.336,3.191,1.981,0xc9bca2,0xaf9e85,ivory,.166)
+ pane(vestibule,l,0,1.357,-1.927,1.243,2.376,dark,shade,1,1)
+ if(l)vestibule.pole(0,-.962,3.122,.086,.147,0xffecc7,M.GLOW,.133,9)
+ pane(first,l,0,6.417,.014,1.757,2.578,al,shade,1,1)
+ const side=span(f,...p.slice(2,6))
+ side.front(0,t/2,0,side.len,t,wall,M.STUCCO)
+ const rear=span(f,...p.slice(4,8))
+ rear.front(0,t/2,0,rear.len,t,wall,M.STUCCO)
+ f.b.poly([ring(f,p)],t,0xbab4a8,M.ROOF)
+ return outlineFace(f,p)
 }
 function solar(f,l){
  function rack(x,z,w,d,h,n){
@@ -113,21 +121,20 @@ function solar(f,l){
  if(l)units(f,l,t,[[-142.213,-179.117,4.533,3.419,2.681],[-138.643,-170.52,2.091,2.437,1.378]])
 }
 function clear(f,l){
- const q=envelope(f,p,t,wall,M.STUCCO,0xbab4a8,.021,8)
+ const q=outer(f,l)
  portico(q,l)
  window(q,l)
  upper(q,l)
- const side=span(f,...p.slice(8,12))
- college(side,l)
- const r=span(f,...p.slice(6,10))
- for(let y of [6.497,9.631])pane(r,l,0,y,.062,r.len-1.849,1.896,muted,shade,1,7,true)
- shutter(r,l,-2.861,2.719,.046,3.421,1.032,dark)
- service(r,l,-5.729,.176,dark,1.543)
+ college(f,l)
+ sedro(f,l,null,t)
  solar(f,l)
 }
 function solid(f,g){
  const q=outlineFace(f,p)
  g.poly([...ring(q,[-W/2,0,x-width/2,.04,x-width/2,-depth,
-   x+width/2,-depth,x+width/2,.04,W/2,.04]),...ring(f,p.slice(4))],.055)
+   x+width/2,-depth,x+width/2,.04,W/2,.04]),...ring(f,[...p.slice(4,6),...enclosed,
+    -149.312,face,-149.034,-182.275])],.055)
+ college(f,0,g)
+ sedro(f,0,g,t)
 }
-export const clearVentures=site(66556,clear,solid,plate)
+export const clearVentures={...site(66556,clear,solid,plate),extra:sedroCars}
