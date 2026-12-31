@@ -8,6 +8,7 @@ import {tunnel,withinHomer} from './homerPlan.js'
 import {Frame,segment,up,unit} from './mesh.js'
 import {M,pi,TAU,abs,atan2,clamp,cos,sin,hypot,min,max,ceil,floor,smooth,rng,mix,rail,cream,gold,tint} from './palette.js'
 import {trackLine} from './track.js'
+import {calUnderAt,overCalUnder} from './calUnderPlan.js'
 import {circleIslands,lip,flatStart} from './almacircle.js'
 import {sign} from './atlas.js'
 
@@ -35,8 +36,8 @@ class Passage{
  }
 }
 export const portals=[new Passage(-302,829.72,-78,973.08,'Embarcadero Road'),new Passage(-303,0,-96,0,'University Avenue')]
-export const isOver=(x,z=900)=>x< -318?overCamino(x,z):z< -92?aboveDepot(x,z):abs(z)<110?x>subwayWest-.041&&x<subwayEast+.026&&abs(z)<=coverLine:z>784&&x> -205.995&&x< -163
-export const passageAt=(x,z)=>x< -318?(inCamino(x,z)?camino:null):withinHomer(x,z)?tunnel:atDepot(x,z)?depotCut:rampAt(x,z)||portals.find(p=>p.inside(x,z))||null
+export const isOver=(x,z=900)=>z>2400?overCalUnder(x,z):x< -318?overCamino(x,z):z< -92?aboveDepot(x,z):abs(z)<110?x>subwayWest-.041&&x<subwayEast+.026&&abs(z)<=coverLine:z>784&&x> -205.995&&x< -163
+export const passageAt=(x,z)=>z>2400?calUnderAt(x,z):x< -318?(inCamino(x,z)?camino:null):withinHomer(x,z)?tunnel:atDepot(x,z)?depotCut:rampAt(x,z)||portals.find(p=>p.inside(x,z))||null
 export function pavementHeight(portal,x,z){
  if(portal.grade)return portal.grade(x,z)
  const [u,t]=portal.local(x,z)
@@ -144,11 +145,11 @@ function incline(b,p,level){
   b.quad(edge(lo,-1.2,t),edge(hi,-1.2,t),edge(hi,.146,t),edge(lo,.146,t),0xb6aa96,M.STUCCO)
  }
 }
-export function addPassages(insert){
+export function addPassages(insert,data,world){
  for(let p of portals)insert((p.x+p.X)/2,(p.z+p.Z)/2,incline,p,p.length/2+9)
  insert(-145,0,circleIslands,null,54)
  caminoScene(insert)
  palmScene(insert)
  almaAtStation(insert)
- trackLine(insert)
+ trackLine(insert,data,world)
 }

@@ -33,7 +33,9 @@ export function buildPatch(points,tag,color,mat,weight,opt={}){
  return q
 }
 export function pathLevel(x,z,under=false){
- if(x< -777||x> -165||z< -158||z>1405)return null
+ if(z>1405){
+  if(x< -274||x> -88||z<2420||z>2647)return null
+ }else if(x< -777||x> -165||z< -158)return null
  const list=zones.get(key(floor(x/8),floor(z/8)))
  if(!list)return null
  let hit=null
