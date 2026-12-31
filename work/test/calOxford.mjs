@@ -152,7 +152,7 @@ const cedar=g.seatRows.filter(s=>s.site==='Ananda courtyard')
 assert.equal(cedar.length,2)
 for(const s of cedar){
  const [u,v,d]=seatApproach(s),p={x:s.x+u*d,z:s.z+v*d}
- walk([[-108.208,-211.844],atAsh(p.x,p.z)],.214)
+ walk([[-108.208,-211.844],atAsh(p.x,p.z)],.164)
  assert.equal(nearBench(world,p),s,'Wrong bench at '+where(p))
  const sitter=new Walker(world)
  Object.assign(sitter.p,p)

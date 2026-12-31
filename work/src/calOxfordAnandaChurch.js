@@ -7,11 +7,11 @@ import {tower,arcade,limestone,roofTile,white} from './calOxfordAnandaBells.js'
 import {entrance} from './calOxfordAnandaPortal.js'
 
 const dark=0x433d33,cream=0xe9dcc6,shadow=0x8c7866,bark=0x663a28
-export function pitch(q,x,X,z,Z,h,H,c=roofTile){
+export function pitch(q,x,X,z,Z,h,H,c=roofTile,mat=M.FRENCH_TILE){
  const m=(x+X)*.5
  for(let i of [x,X]){
   const y=u=>h+(H-h)*(u-i)/(m-i)
-  facet(q,[i,z,i,Z,m,Z,m,z],y,c,M.FRENCH_TILE,.117,white)
+  facet(q,[i,z,i,Z,m,Z,m,z],y,c,mat,.117,white)
   q.box(i,h-.051,(z+Z)*.5,.113,.171,Math.abs(z-Z),dark,M.PLANK)
   for(let v of [z,Z])q.beam([i,h-.062,v],[m,H-.062,v],.162,.117,dark,M.PLANK)
  }

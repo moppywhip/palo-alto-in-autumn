@@ -1,6 +1,6 @@
 // Living Wisdom School, the College gate and the temple courtyard.
 // The public path joins the temple lot behind the sanctuary. Branches
-// lead to the teaching centre, the gazebo and the yoga hall door.
+// lead to the teaching centre, the bench and the yoga hall door.
 import {M,pi,rng} from './palette.js'
 import {bush,tuft} from './garden.js'
 import {sign} from './atlas.js'
@@ -9,7 +9,7 @@ import {span,square} from './willowApproachCraft.js'
 import {limestone,white} from './calOxfordAnandaBells.js'
 import {floweringTree} from './calOxfordAnandaGarden.js'
 import {classes,classrooms} from './calOxfordAnandaClasses.js'
-import {gazeboFloor,gazebo} from './calOxfordAnandaCedar.js'
+import {benchPaving,courtyardSeat} from './calOxfordAnandaCedar.js'
 import {onCollege,street} from './calOxfordAnandaCollege.js'
 
 const f=ash(null),q=classrooms(f),p=apron()
@@ -62,7 +62,7 @@ path(-101.058,-219.118,-101.812,-216.148,1.866,.168)
 path(-101.961,-217.192,-94.456,-222.378,1.753,.169)
 path(-95.352,-222.302,-92.013,-227.278,1.73,.17)
 path(-95.618,-227.123,-92.243,-226.981,1.88,.178)
-gazeboFloor(p,f)
+benchPaving(p,f)
 const gardenWalls=[
  [-130.331,-207.121,-130.827,-202.58,1.77],[-130.827,-202.58,-120.735,-202.59,1.76],
  [-118.867,-202.577,-107.411,-202.54,1.633],[-105.817,-202.526,-84.28,-202.378,1.421],
@@ -104,7 +104,8 @@ function grounds(f,l,g){
  const r=rng(817231)
  const maples=[[-126.557,-203.507,0xaa5961,1.693],[-117.561,-204.843,0x8b5142,1.187],
   [-110.829,-203.256,0x788a47,1.432],[-104.148,-202.843,0xa25258,1.119],
-  [-96.736,-202.326,0x914e59,1.301],[-136.282,-205.799,0x925051,1.701],
+  [-96.736,-202.037,0xae5e76,1.561],[-89.742,-202.644,0x586938,1.227],
+  [-102.847,-202.117,0x9f5961,1.28],[-111.923,-202.061,0x768548,1.142],[-136.282,-205.799,0x925051,1.701],
   [-113.495,-215.624,0x798044,1.316],[-98.287,-232.139,0x998343,1.303]]
  for(let [x,z,c,k]of maples){
   if(g)bollard(g,f,x,z,k*.15)
@@ -117,19 +118,25 @@ function grounds(f,l,g){
    [-133.077,-206.525,-140.131,-207.936,1.198,.547],
    [-142.163,-204.214,-137.469,-202.898,.846,.391],
    [-116.823,-201.847,-110.463,-201.845,.737,.356],
+   [-104.164,-201.862,-99.632,-201.904,1.231,.432],
    [-98.378,-201.968,-94.658,-202.021,.873,.399],
-   [-89.852,-202.017,-86.337,-201.903,1.027,.372],
-   [-81.056,-201.968,-78.719,-201.921,.697,.366]]
+   [-89.852,-202.017,-86.337,-201.903,1.089,.399],
+   [-81.056,-201.968,-78.719,-201.921,1.238,.487]]
  for(let [x,z,X,Z,h,w]of stands){
   if(g){wall(g,f,x,z,X,Z,w*.813);continue}
   const q=span(f,x,z,X,Z),n=Math.ceil(q.len/(w*1.63))
   for(let i=0;i<n;i++){
    const x=((i+.5)/n-.5)*q.len
-   bush(q,x,.135,r.b(-.156,.118),w*r.b(1.12,1.55),h*r.b(.77,1.167),r.pick([0x768342,0x5a6b32,0x6b7b32,0x989638]),r,1)
-   if(l===2)tuft(q,x+.171,.142,w*.87,w*.721,h*.594,0x85953a,r)
+   bush(q,x,.135,r.b(-.156,.118),w*r.b(1.12,1.55),h*r.b(.77,1.167),r.pick([0x768342,0x5a6b32,0x6b7b32,0x989638]),r,1,i%4?0:0xd09262)
+   if(l===2&&r()>.413)tuft(q,x+r.b(-.18,.286),.156,w*.942,w*r.b(.427,.873),h*r.b(.365,.574),0x788643,r)
   }
  }
  if(g)return
+ for(let [x,z,h]of [[-102.149,-203.396,3.042],[-100.699,-203.43,2.648],
+  [-89.574,-203.268,3.37],[-87.728,-203.426,2.758],[-114.592,-203.418,2.324]]){
+  bush(f,x,.164,z,.923,h,0x536937,r,l,0xc17698)
+  if(l)bush(f,x-.117,.183,z+.504,.639,h*.417,0x607837,r,l)
+ }
  for(let [x,z]of [[-105.513,-202.768],[-112.574,-202.672],[-134.466,-203.99],
     [-123.967,-205.127],[-123.885,-212.848],[-115.158,-207.958],[-104.117,-213.684]]){
   bush(f,x,.154,z,.767,1.067,0x708236,r,l,0xc39950)
@@ -139,13 +146,13 @@ export const school={...site(44621,(f,l)=>{
  classes(classrooms(f),l)
  gateway(f,l)
  grounds(f,l)
- gazebo(f,l)
+ courtyardSeat(f,l)
  street(f,l)
 },(f,g)=>{
  solids(g,classrooms(f),[[0,23.762,-11.556,0],[16.023,20.276,-15.083,-11.551],
   [10.354,22.584,-30.703,-15.077]])
  gateway(f,0,g)
  grounds(f,0,g)
- gazebo(f,0,g)
+ courtyardSeat(f,0,g)
  street(f,0,g)
 },p),extra:onCollege}
