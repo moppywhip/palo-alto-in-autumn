@@ -176,7 +176,9 @@ struct City{
    [game invokeMethod:@"grades" withArguments:@[readFile(base,@"grades.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
-  places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];lamps=info[@"lamps"];scenic=info[@"route"];
+  places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];
+  if(info[@"outings"])targets=[targets arrayByAddingObjectsFromArray:info[@"outings"]];
+  lamps=info[@"lamps"];scenic=info[@"route"];
   for(NSArray* t in info[@"trees"]){
    trees.push_back({[t[0] floatValue],[t[1] floatValue],[t[4] floatValue],[t[5] floatValue],[t[6] floatValue],[t[8] floatValue],[t[2] intValue],[t[3] intValue],[t[9] intValue],[t[7] unsignedIntValue],
      {[t[10] floatValue],[t[11] floatValue],[t[12] floatValue],[t[13] floatValue]},

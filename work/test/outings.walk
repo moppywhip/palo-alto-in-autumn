@@ -1,0 +1,5 @@
+cantorToAnderson 0 30 "walk:anderson" -1442.528 293.423
+quadToGreen 0 30 "walk:green" -1887 657
+andersonToCantor 0 30 "cantor" -1375.692 260.518
+greenToQuad 0 30 "quad" -1842.793 817.174
+theatreToDoors 0 30 "entry:Stanford Theatre Lobby" 36.22 -10.21

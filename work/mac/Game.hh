@@ -9,7 +9,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,seat,foodMenu,orderMeal,aperture,autoFocus,resolution,pressKey,octave
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,scope,seat,foodMenu,orderMeal,aperture,autoFocus,resolution,pressKey,octave
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -63,7 +63,10 @@ struct Game {
  uint32_t padKeys=0;
  NSRect mapFrame={};
  vector<Button> controls;
- NSArray* placeFilters=nil;
+ enum class Scope {all,doors,sights};
+ Scope scope=Scope::all;
+ struct SearchEntry {int index;NSString *name,*terms;bool door,duplicate;};
+ vector<SearchEntry> entries;
  static constexpr float lens[6]={.74f,1.f,1.5f,2.f,3.f,5.f};
  Game(GPU device,NSString* folder,NSString* saves,bool testing=false):
   base(folder),root(saves),city(device,folder),renderer(device,city),journal(saves),test(testing){
@@ -158,9 +161,11 @@ struct Game {
   page=next;controls.clear();refresh=true;resetInput=true;releaseKeys();
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
+   bool resume=directory&&destination==city.goal&&resultIndex()<matches.size();
    destination=city.goal>=0?city.goal:(extended()&&city.p.x< -440.f?campusIndex:8);resetMap();
-   directory=destination>=city.places.count;
-   if(directory)filter(@"",destination);else landmark=destination;
+   directory=resume||destination>=city.places.count;
+   if(!resume)scope=Scope::all;
+   if(directory)filter(resume?search:@"",destination);else landmark=destination;
   }
   if(page==Page::journal){photoPage=0;mark=false;}
  }
@@ -191,14 +196,15 @@ struct Game {
   renderer.lens.lock({std::clamp(x,0.f,1.f),std::clamp(y,0.f,1.f)});
   focusMarkUntil=seconds()+1.35;refresh=true;
  }
- // The directory is a second map layer. Its stops come after the fixed
- // journal entries in City so reordering shops never moves a photo.
+ // Landmarks appear in both layers. Selecting one from the results must
+ // keep the current search and the tab's keyboard bindings intact.
  void select(int i){
   if(i<0||i>=city.targets.count)return;
+  if(!directory&&i>=city.places.count){scope=Scope::all;filter(@"",i);return;}
+  if(directory&&std::find(matches.begin(),matches.end(),i)==matches.end())return;
   if(i!=destination)cancelJump();
   if(!jumping&&page==Page::map&&city.compact)prepareAt=seconds()+.212;
   destination=i;refresh=true;
-  directory=i>=city.places.count;
   if(!directory){
    bool entering=landmark<campusIndex&&i>=campusIndex;
    landmark=i;
@@ -215,21 +221,45 @@ struct Game {
   auto plain=[s stringByFoldingWithOptions:NSDiacriticInsensitiveSearch|NSCaseInsensitiveSearch locale:[NSLocale localeWithLocaleIdentifier:@"en_US"]];
   return [[plain componentsSeparatedByCharactersInSet:NSCharacterSet.alphanumericCharacterSet.invertedSet] componentsJoinedByString:@""];
  }
+ // Fold accents and punctuation once. Each journal stop keeps its
+ // own ID in Sights. When the same shop also has an entry, All takes
+ // the visitor to its door and accepts both address descriptions.
+ void indexDirectory(){
+  if(!entries.empty())return;
+  auto doors=[NSMutableDictionary<NSString*,NSNumber*> dictionary];
+  for(int i=0;i<int(city.targets.count);i++){
+   NSDictionary* p=city.targets[i];
+   NSString* name=simplified(p[@"name"]);
+   NSString* terms=[@[simplified(p[@"street"]),simplified(p[@"short"]),simplified(p[@"aliases"]?:@"")] componentsJoinedByString:@" "];
+   bool door=p[@"room"]!=nil;
+   entries.push_back({i,name,terms,door,false});
+   if(door)doors[name]=@(i);
+  }
+  for(auto& r:entries)if(!r.door&&doors[r.name]){
+   r.duplicate=true;
+   auto& entry=entries[[doors[r.name] intValue]];
+   entry.terms=[NSString stringWithFormat:@"%@ %@",entry.terms,r.terms];
+  }
+  std::sort(entries.begin(),entries.end(),[&](auto& a,auto& b){
+   return [city.targets[a.index][@"name"] localizedStandardCompare:city.targets[b.index][@"name"]]==NSOrderedAscending;
+  });
+ }
  void filter(NSString* query,int preferred=-1){
-  cancelJump();
+  cancelJump();indexDirectory();
   directory=true;search=query;matches.clear();wheelTravel=0;refresh=true;
   NSString* needle=simplified(query);
+  vector<int> byAddress;
   bool found=false;
-  for(int i=int(city.places.count);i<int(city.targets.count);i++){
-   NSDictionary* r=city.targets[i];
-   NSString* fields=[@[r[@"name"],r[@"street"]] componentsJoinedByString:@" "];
-   if(needle.length&&![simplified(fields) containsString:needle])continue;
-   if(i==preferred)found=true;
-   matches.push_back(i);
+  for(const auto& r:entries){
+   if(scope==Scope::doors&&!r.door)continue;
+   if(scope==Scope::sights&&r.door)continue;
+   if(scope==Scope::all&&r.duplicate)continue;
+   if(!needle.length||[r.name containsString:needle])matches.push_back(r.index);
+   else if([r.terms containsString:needle])byAddress.push_back(r.index);
+   else continue;
+   if(r.index==preferred)found=true;
   }
-  std::sort(matches.begin(),matches.end(),[&](int a,int b){
-   return [city.targets[a][@"name"] localizedStandardCompare:city.targets[b][@"name"]]==NSOrderedAscending;
-  });
+  matches.insert(matches.end(),byAddress.begin(),byAddress.end());
   if(!matches.empty())select(found?preferred:matches.front());
  }
  int resultIndex()const{
@@ -396,14 +426,16 @@ struct Game {
    case A::photos:panel(P::journal);break;
    case A::places:panel(P::places);break;
    case A::directory:
-    if(directory){resetMap();select(landmark);}
-    else filter(@"",city.goal);
+    if(directory){directory=false;resetMap();select(landmark);}
+    else{scope=Scope::all;filter(@"",city.goal);}
     break;
+   case A::scope:
+    scope=Scope(tag);filter(search,destination);break;
    case A::clearFilter:filter(@"",destination);break;
    case A::route:if(!directory||!matches.empty())walk(destination);break;
    case A::jump:jump();break;
    case A::select:select(tag);break;
-   case A::viewSpot:panel(P::map);select(tag);
+   case A::viewSpot:panel(P::map);directory=false;select(tag);
     centerX=[city.places[tag][@"x"] floatValue];centerZ=[city.places[tag][@"z"] floatValue];mapZoom=4.f;break;
    case A::locate:centerX=city.p.x;centerZ=city.p.z;mapZoom=1.6f/std::max(fitScale(),.043f);break;
    case A::fit:resetMap(true);break;

@@ -13,6 +13,7 @@ import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
 import {sprout,plantedModel} from '../src/forest.js'
 import {panorama} from '../src/panorama.js'
+import {outings,mapLandmarks} from '../src/outings.js'
 import {walkIns,targets} from '../src/directory.js'
 import {places} from '../src/places.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
@@ -54,7 +55,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  const obj={
   surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+','+JSON.stringify(limits)+']'},
   info(){
-   return JSON.stringify({places,walkIns,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
+   return JSON.stringify({places:mapLandmarks(places),walkIns,outings,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod){
    try{return record(world.life.model(id,lod))}

@@ -34,6 +34,11 @@ int main(){
   }
   g.action(Action::directory);draw(g,1440,900,@"hudShops");
   g.filter(@"books");draw(g,890,566,@"hudClosest");
+  g.filter(@"225lincoln");draw(g,890,566,@"hudAddress");
+  g.filter(@"addison");draw(g,1440,900,@"hudAddison");
+  g.action(Action::scope,int(Game::Scope::sights));g.filter(@"");draw(g,890,566,@"hudSights");
+  g.filter(@"stanford");draw(g,1440,900,@"hudSightsCampus");
+  g.action(Action::scope,int(Game::Scope::all));
   g.filter(@"Town");draw(g,1440,900,@"hudVillage");
   g.filter(@"University");draw(g,890,566,@"hudUniversity");
   g.filter(@"abcxyz");draw(g,890,566,@"hudNone");

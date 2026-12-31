@@ -14,6 +14,18 @@ for(const [x,z,inside] of [[-1551.266,298.256,true],[-1506.864,310.637,true],
  assert.equal(Grounds.prototype.here.call({}, {x,z})==='Rodin Sculpture Garden',inside)
 }
 
+// The map starts the tour at the outside entrances. Upstairs, room
+// labels must follow the visitor without leaking to the floor below.
+for(const key of ['walk:green','walk:anderson']){
+ const p=targets.find(t=>t.id===key)
+ assert.equal(Grounds.prototype.here.call({},p),p.name)
+}
+for(const [x,z,name] of [[-1794.247,872.08,'Lane Reading Room'],[-1807.638,892.794,'Munger Rotunda'],[-1816.903,876.538,'Peterson Gallery']]){
+ const room=y=>Grounds.prototype.here.call({},{x,z,y})
+ assert.equal(room(13.36),name)
+ assert.equal(room(8.41),'Green Library')
+}
+
 const added=[['frost','F',.07],['earth-garden','G',13.39],['flomo','M',23.03],['rodin','R',4.26]]
 const raw=readFileSync('mac/Game.hh','utf8').split('campusKeys[]=')[1].split(';')[0]
 const bindings=[...raw.matchAll(/\{(\d+),'(.)'\}/g)]

@@ -398,7 +398,7 @@ struct Hud {
   auto b=box(round((w-W)/2),round((h-H)/2),W,H);
   save();soften(36,15,.34);fill(b,23,paper);restore();return b;
  }
- void shopRows(double left,double start,double usable,double end){
+ void resultRows(double left,double start,double usable,double end){
   Rect searchBox=box(left-5,start,usable+10,33);
   fill(searchBox,11,ink(0xfffdf6),ink(0xb9b7a5),.9);
   icon(@"magnifyingglass",left+12,start+16.5,13,moss);
@@ -406,15 +406,27 @@ struct Hud {
   label(search.length?search:@"Type a name or address",box(left+27,start,usable-52,33),sans(13),search.length?dark:dim,-1);
   if(search.length){
    Rect erase=box(left+usable-25,start,30,33);
-   bool on=hit(erase,A::clearFilter,0,@"Show all businesses");
+   bool on=hit(erase,A::clearFilter,0,@"Clear the search");
    circle(mx(erase),my(erase),8,on?toast:dim);
    icon(@"xmark",mx(erase),my(erase),9,white);
   }
-  start+=43;
+  start+=40;
+  auto scopes=@[@"All",@"Walk-ins",@"Sights"];
+  auto lane=box(left-5,start,usable+10,29);
+  fill(lane,11,ink(0xece8d9));
+  for(int i=0;i<3;i++){
+   double width=lane.size.width/3;
+   auto tab=box(lane.origin.x+i*width,start,width,lane.size.height);
+   bool current=int(game.scope)==i;
+   bool hovered=hit(tab,A::scope,i);
+   if(current||hovered)fill(inset(tab,1,1),10,current?moss:ink(0xe0dbc8));
+   label(scopes[i],tab,bold(12),current?cream:dark);
+  }
+  start+=35;
   const int total=int(game.matches.size());
   if(!total){
-   label(@"No matching entrances",box(left,start+15,usable,28),bold(15),dark);
-   pill(box(left+9,start+55,usable-18,36),@"Show all",A::clearFilter);
+   label(@"No matching places",box(left,start+15,usable,28),bold(15),dark);
+   pill(box(left+9,start+55,usable-18,36),@"Clear search",A::clearFilter);
    return;
   }
   end-=39;
@@ -430,8 +442,9 @@ struct Hud {
    bool selected=i==idx;
    bool on=hit(row,A::select,index);
    if(selected||on)fill(row,10,ink(selected?0xf6e4cf:0xf0ecdf));
-   if(selected){circle(left+11,cy,10,toast);icon(@"door.left.hand.open",left+11,cy,12,white);}
-   else circle(left+11,cy,4.3,on?toast:moss);
+   bool door=place[@"room"]!=nil;
+   if(selected)circle(left+11,cy,10.5,toast);
+   icon(door?@"door.left.hand.open":@"mappin.and.ellipse",left+11,cy,13,selected?white:on?toast:moss);
    label(place[@"name"],box(left+31,cy-18,usable-32,19),bold(13.5),dark,-1);
    label(place[@"street"],box(left+31,cy,usable-33,18),sans(11.75),dim,-1);
   }
@@ -470,8 +483,8 @@ struct Hud {
    label(name,box(-149,-11,298,22),f,ink(district?0x4a5745:major?0x915130:0x76705d),0,district?1.55:.22);
    restore();
   }
-  bool shops=game.directory;
-  bool current=game.destination==city.goal&&city.route.count>1&&(!shops||!game.matches.empty());
+  bool searching=game.directory;
+  bool current=game.destination==city.goal&&city.route.count>1&&(!searching||!game.matches.empty());
   NSArray* trail=current?city.route:(game.destination==8?game.walkLine:nil);
   if(trail){
    NSBezierPath* route=[NSBezierPath bezierPath];bool start=true;
@@ -484,8 +497,8 @@ struct Hud {
    route.lineWidth=6;[cream setStroke];[route stroke];
    route.lineWidth=3.3;[toast setStroke];[route stroke];
   }
-  const int stops=shops?int(game.matches.size()):int(city.places.count);
-  auto index=[&](int j){return shops?game.matches[j]:j;};
+  const int stops=searching?int(game.matches.size()):int(city.places.count);
+  auto index=[&](int j){return searching?game.matches[j]:j;};
   std::vector<Point> pins(stops);
   for(int j=0;j<stops;j++){
    NSDictionary* place=city.targets[index(j)];
@@ -493,11 +506,11 @@ struct Hud {
   }
   auto here=project(city.p.x,city.p.z);
   float radius=zoom<.354?10.75:zoom<.5?11.75:13.4;
-  if(shops)radius=zoom>3.7?8.4:6.6;
+  if(searching)radius=zoom>3.7?8.4:6.6;
   for(int it=0;it<12;it++)for(int i=0;i<stops;i++)for(int j=i+1;j<=stops;j++){
    auto q=j==stops?here:pins[j];
    auto& p=pins[i];
-   if(!shops&&j==stops&&index(i)==game.destination&&zoom>1.35)continue;
+   if(!searching&&j==stops&&index(i)==game.destination&&zoom>1.35)continue;
    double dx=p.x-q.x,dy=p.y-q.y,d=hypot(dx,dy);
    float size=j==stops?radius*2.27f:radius*2.4f;
    if(d>=size)continue;
@@ -514,7 +527,7 @@ struct Hud {
    if(!NSPointInRect(p,inset(r,6,6)))continue;
    bool selected=index(j)==game.destination;
    bool on=hit(box(p.x-m-3,p.y-m-3,2*m+6,2*m+6),A::select,index(j),spot[@"name"]);
-   if(shops){
+   if(searching){
     circle(p.x,p.y,m+(on||selected?1.95:0),selected?toast:moss,paper,1.7);
     if(selected||on)circle(p.x,p.y,2.78,white);
     continue;
@@ -522,13 +535,13 @@ struct Hud {
    save();soften(4,1.68,.32);circle(p.x,p.y,m+(on||selected?2.16:0),selected?toast:(on?ink(0x527364):moss),paper,2.3);restore();
    label(mapKey(j),box(p.x-m,p.y-m,2*m,2*m),bold(j>=campusIndex?10.4:12),white);
   }
-  if(shops&&stops){
+  if(searching&&stops){
    int current=game.resultIndex();
    auto pin=pins[current];
    NSString* name=city.targets[game.destination][@"name"];
    const auto font=bold(12.5);
    double width=length(name,font)+24;
-   // Try above and below before putting a label over another door.
+   // Try above and below before putting a label over another pin.
    for(auto [ax,ay]:{std::pair<int,int>{0,-1},{0,1},{1,0},{-1,0},{1,-1},{-1,-1},{1,1},{-1,1}}){
     auto x=pin.x+ax*(width*.5+15),y=pin.y+ay*30;
     auto b=box(x-.5*width,y-13,width,26);
@@ -572,17 +585,17 @@ struct Hud {
   auto closeX=nx(outer)-30;
   disk(closeX,top+30,@"xmark",A::back,0,true,31);
   eyebrow(game.jumping?@"Preparing streets":@"Walking map",box(left,top+20,usable-40,14),toast);
-  label(shops?@"Walk-ins":game.destination>=campusIndex?@"Stanford":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
+  label(searching?@"Explore":game.destination>=campusIndex?@"Stanford":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
   Rect swap=box(left+usable-104,top+44,106,29);
-  bool toggle=hit(swap,A::directory,0,@"Switch between landmarks and walk-ins   Tab");
+  bool toggle=hit(swap,A::directory,0,@"Search places or return to landmarks   Tab");
   fill(swap,15,toggle?ink(0xd9e0cc):ink(0xe4e9d9));
   key(@"tab",swap.origin.x+19,my(swap),true,26);
-  label(shops?@"Landmarks":@"Walk-ins",box(swap.origin.x+32,top+44,69,29),bold(11.85),moss);
+  label(searching?@"Landmarks":@"Explore",box(swap.origin.x+32,top+44,69,29),bold(11.85),moss);
   double bottom=ny(outer)-17;
   double bh=H<566?36:41;
   double start=top+(H<600?83:92),end=bottom-2*bh-24;
-  if(shops){
-   shopRows(left,start,usable,end);
+  if(searching){
+   resultRows(left,start,usable,end);
    if(!stops)return;
   }else{
   int startAt=0,last=stops;

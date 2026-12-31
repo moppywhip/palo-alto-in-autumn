@@ -24,7 +24,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Take a photo at the table | E to switch between the plate and your seated character, C to frame, Space to save |
 | Follow the scenic route to Paly or stop | G or X |
 | Open the map | M |
-| Switch between landmarks and walk-in destinations | Tab on the map |
+| Switch between numbered landmarks and Explore | Tab on the map |
 | Choose a destination on the map | Arrow keys, 1–9, 0 or the letter shown next to a destination |
 | Go straight there or follow a route on foot | Space or Return on the map |
 | Cancel while the map prepares a street | Space again, choose another destination, or close the map |
@@ -36,7 +36,13 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Toggle the interface, sound or fullscreen | H, U or F |
 | Return from a menu | Escape |
 
-To find a shop, press **M**, then **Tab**. Type part of its name or address. For instance, type **books** to pick between Bell’s Books and Books Inc. Use **↑** or **↓** to select a result. **Return** starts a walk from where you are. **Space** takes you straight to the entrance. Hold **W** from there to step inside. The directory describes the shops you can enter in the game. It does not track real-world opening hours.
+Press **M**, then **Tab** to open **Explore**. Type part of a name or address. Leave out spaces, as **Space** takes you straight there. Use **↑** and **↓** to choose a result. Press **Return** to follow a walking route from where you are. Press **Tab** again for the numbered landmarks.
+
+Choose **Walk-ins** to see doorways. Try **books**, then choose Bell’s Books or Books Inc. Hold **W** at the entrance to step inside. Opening hours in the game are independent of real-world hours.
+
+Choose **Sights** for landmarks and street views. Try **Addison** for the school, playground and HP Garage. Follow Channing Avenue to Scott Park or look for **Emerson** to find the bungalow court. From **Castilleja**, walk past the entrance under the gables and onto the Circle. For the houses across from Paly, search **Churchill**.
+
+At Stanford, search **Anderson** to walk past the yucca into the museum. Follow the main stairs to the daylit galleries. The pictures and sculptures were made for the game. Search **Green** for the library, walk around the fountain into the Bing Wing and take the Grand Stair up to the rotunda. Turn toward the tall arched windows to find the Lane Reading Room.
 
 On University, search for **Peninsula Optical**, **Café Venetia**, **Enoteca Venetia** or **Taste**. These four doors are neighbours. Look up at the terra cotta above Taste and you can see the five relief panels. Walk around the corner on Kipling for the screened construction site and the service entrance on Lane 30.
 
@@ -56,7 +62,7 @@ For **President’s Terrace**, step into the open elevator on the west side of t
 
 Cross University and walk into **ROOH** at 473. Take the aisle beside the bar for a close look at the floral portrait. For the communal table and open grill, follow the gallery wall past the red bench.
 
-To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** on the shops tab. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
+To visit **The Willows Market**, follow Middlefield over San Francisquito Creek or search for **Willows** in Explore. The front doors open onto the produce section. Walk past the counter for a view back along the trusses over the aisles.
 
 For the shops at University and Ramona, search for **250 University**. Step into Maruwu Seicha beneath the tower, then turn toward The Shade Store and Salt & Straw. **Marvel Cake** is around the corner on Ramona, just beyond the exterior stairs. Farther along University, search **575** for 575 Miishien and walk through the arch beside the tea shop.
 
@@ -90,7 +96,7 @@ For the south side of Lincoln, return to 225 and head toward Emerson. Turn left 
 
 For the walk east to [Cowper and Webster](work/references/lincoln.md#cowper-to-webster), face 225 and turn right. Stay on Lincoln past Waverley. At the next corner, turn left onto Cowper for the curved parapets over the windows at 1055. The smaller garage faces Lincoln. Continue east to see the pair of attic windows over the projecting bays at 536 and the low stone wall opposite.
 
-At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** on the walk-in tab to start on the landing.
+At **Paly**, follow the brick walk up the steps of the Tower Building. The green corridor leads through to the quad. To see the former library, turn left inside and look for the stained glass above the doors. You can also search for **Paly** under Walk-ins to start on the landing.
 
 To see [Earl Hansen Viking Stadium](https://moppywhip.github.io/palo-alto-in-autumn/look/#stadium), press **M**, **V**, then **Space**. The two gates beside the longship are open. To walk there from University Avenue, choose **Return** instead. The route goes under the clay-tiled arch, then turns toward the longship. You can walk a lap around the track or climb the bleachers.
 
@@ -248,6 +254,8 @@ Run the smallest check for the area being edited. All of these commands start in
 | All recorded routes | `npm run check -- travel` | Follow the guide between town and campus with people and traffic |
 
 `python3 mac/check.py` accepts the same arguments. Pass `--list` to see available checks and routes. Use `--app "path/to/Palo Alto in Autumn.app"` to test that build’s resources with the current tools. The camera, arrivals, tree and travel checks need a packed game. Without an app argument they prepare the archive when necessary.
+
+To replay one trip on the Mac, run `python3 mac/check.py --trip cantorToAnderson` from `work`. Repeat `--trip` to include more journeys. Crossing tests on Galvez run the earlier trips in that file first to keep the same traffic signals.
 
 Travel tests in `work/test/*.walk` give each trip a name, a bike flag, a tick rate, a quoted directory ID and starting coordinates. For example, `theatreToNordstrom 1 30 "entry:Nordstrom" 36.22 -10.21` rides from the theatre at 30 Hz. Use `-1` followed by coordinate pairs for a manual walk or ride. `node test/travelScripts.mjs` checks the names against the directory. New doors can then move in the list without changing a test's destination. Use `AUTUMN_CAMERA_TRACE=1` to print large lens movements and `AUTUMN_PRINT_ROUTE=1` to inspect the waypoints of planned trips.
 
