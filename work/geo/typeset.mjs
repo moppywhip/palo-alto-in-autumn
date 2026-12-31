@@ -3,13 +3,17 @@
 import {createRequire} from 'node:module'
 import {writeFileSync} from 'node:fs'
 import {printFaces} from '../mac/fonts.mjs'
-const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas')
+const {createCanvas,Path2D}=createRequire(import.meta.url)('@napi-rs/canvas')
 printFaces()
 function outline(font,glyph){
  const page=createCanvas(320,240,1),g=page.getContext('2d')
  g.font=font
  g.fillText(glyph,12,186)
- const path=page.getContent().toString().match(/ d="([^"]+)"/)[1]
+ // Fraunces crosses some of its own strokes and draws others, such as
+ // the middle bar of E, separately. Resolve the filled outline before
+ // triangulation so the remaining inner loops are actual counters.
+ const strokes=page.getContent().toString().match(/ d="([^"]+)"/)[1]
+ const path=new Path2D(strokes).simplify().toSVGString()
  const rings=[]
  let r,x,y
  const add=(a,b)=>{r.push([a,b]);x=a;y=b}

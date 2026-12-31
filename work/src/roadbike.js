@@ -112,7 +112,7 @@ function gear(f,x,y,base,classic,rich){
  f.pipe([x,y-.083,.069],[x-.359,y-.038,.062],.005,alloy,17,.005,4)
  f.pipe([x-.359,y-.038,.062],[x-.441,y+.081,.065],.012,brake,17,.018,5)
  f.pipe([x-.42,y+.078,.07],[x-.421,y+.078,.079],.037,base,17,.03,13)
- for(let i=0;i<5;i++)f.pipe([x-.423,y+.082,.064-i*.004],[x-.423,y+.082,.062-i*.004],.041+i*.004,alloy,17,.041+i*.004,12)
+ for(let i=0;i<5;i++)f.pipe([x-.423,y+.082,.063-i*.004],[x-.423,y+.082,.061-i*.004],.041+i*.004,alloy,17,.041+i*.004,12)
 }
 export function roadBike(f,l,kind=0,variant=0,color=0){
  const rich=l>=2,mtb=kind===mountain,classicBike=kind===classic,town=kind===cityBike
@@ -165,6 +165,10 @@ export function roadBike(f,l,kind=0,variant=0,color=0){
  function run(points,r,c){
   for(let i=1;i<points.length;i++)pipe(points[i-1],points[i],r,c)
  }
+ // The drops share a straight top bar and a single set of frame bands.
+ const bend=.194*.787
+ if(!mtb&&!town)pipe([center[0],y,-bend],[center[0],y,bend],.014,trim)
+ if(rich)for(let j of [0,.041,.064])pipe([-.245-j*.28,.705+j,0],[-.25-j*.28,.726+j,0],w+.002,j===0?0xe1bb72:alloy)
  for(let s of [-1,1]){
   const x=center[0],a=s*(town?.267:mtb?.332:.194)
   if(mtb||town){
@@ -173,7 +177,7 @@ export function roadBike(f,l,kind=0,variant=0,color=0){
    pipe([x-.038,y+.016,a*.67],g,.018,grip)
    pipe([x-.024,y+.016,a*.663],[x+.016,y+.003,a*.944],.009,trim)
   }else{
-   run([center,[x,y,a*.787],[x+.021,y,a]],.014,trim)
+   pipe([x,y,s*bend],[x+.021,y,a],.014,trim)
    const hood=[x+.114,y-.021,a]
    run([[x+.017,y,a],[x+.077,y,a],hood,[x+.12,y-.076,a*1.021],[x+.086,y-.126,a*1.043],[x-.012,y-.13,a*1.053]],.015,grip)
    pipe(hood,[x+.142,y+.028,a],.021,grip,.017)
@@ -181,7 +185,6 @@ export function roadBike(f,l,kind=0,variant=0,color=0){
   }
   if(rich){
    run([[x+.07,y-.014,a*.79],[x+.023,y-.126,a*.651],[x-.107,y-.175,a*.144],[x-.165,y-.101,.019*s]],.003,cable)
-   for(let j of [0,.041,.064])pipe([-.245-j*.28,.705+j,0],[-.25-j*.28,.726+j,0],w+.002,j===0?0xe1bb72:alloy)
   }
  }
  if(rich){

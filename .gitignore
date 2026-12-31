@@ -19,6 +19,7 @@ work/assets/*.wav
 work/assets/shops.png
 work/geo/*.json
 !work/geo/world.json
+!work/geo/cal*Trees.json
 work/geo/*.npz
 work/geo/*.wkb
 work/test/*
@@ -40,6 +41,7 @@ work/test/film/*
 !work/test/stepInTraffic.js
 !work/test/streetSearch.js
 !work/test/sharedFaces.js
+!work/test/planeFaces.js
 !work/test/siteSurvey.js
 !work/test/shopVisit.js
 !work/test/villageFronts.js
