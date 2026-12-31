@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Palo Alto in Autumn</title>
-<meta name="description" content="Walk University Avenue, bike through the Stanford gates and explore the Main Quad in autumn. Watch the trailer or download the game for Mac.">
+<meta name="description" content="Walk University Avenue, cycle to Stanford and ride Caltrain to California Avenue. Watch the trailer or download the game for Mac.">
 <meta name="theme-color" content="#291c17">
 <meta property="og:title" content="Palo Alto in Autumn">
 <meta property="og:description" content="Walk University Avenue, ride to Paly or follow Palm Drive to Stanford. A free game for Mac.">
@@ -18,7 +18,7 @@
 <link rel="preload" href="type/fraunces-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="type/yellowtail-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="autumn.css?v=53">
-<script src="walk.js?v=546" defer></script>
+<script src="walk.js?v=550" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -51,21 +51,21 @@
   <h1>Palo Alto <em>in Autumn</em></h1>
   <p>Walk University Avenue, <a href="look/#tables" id="atTable">stop for lunch</a>, or bike along Palm Drive to <a href="look/#quad" id="atStanford">Stanford</a>.</p>
   <div class="actions" id="download">
-   <a class="download" id="save" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/latest/download/Palo-Alto-in-Autumn.zip"><svg><use href="#down"/></svg>Download for Mac</a>
+   <a class="download" id="save" href="https://github.com/moppywhip/palo-alto-in-autumn/releases/download/preview-55/Palo-Alto-in-Autumn.zip"><svg><use href="#down"/></svg>Download for Mac</a>
    <a class="watch" href="autumn.mp4?v=walk54" id="watch"><svg><use href="#play"/></svg>Watch trailer <span>1:00</span></a>
   </div>
-  <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> Preview 54.6 <b>·</b> 2.03&nbsp;GB</p>
+  <p class="details">Apple silicon <b>·</b> macOS 14+ <b>·</b> Preview 55 <b>·</b> 2.06&nbsp;GB</p>
  </div>
 </main>
 <footer>
  <div class="about">
-  <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-54.6">Release notes</a>
+  <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-55">Release notes</a>
   <a id="about" href="https://github.com/moppywhip/palo-alto-in-autumn/blob/main/work/CREDITS.md">Credits</a>
   <a href="https://github.com/moppywhip/palo-alto-in-autumn">Source <svg><use href="#external"/></svg></a>
  </div>
  <section class="tour" aria-label="Game screenshots">
   <button class="print" id="enlarge" aria-haspopup="dialog" title="View full screenshot">
-   <span class="frame"><span class="number">01</span> <small>/</small> 31 <svg aria-hidden="true"><use href="#expand"/></svg></span>
+   <span class="frame"><span class="number">01</span> <small>/</small> <span id="shot-count">36</span> <svg aria-hidden="true"><use href="#expand"/></svg></span>
    <span id="caption" aria-live="polite">University Avenue</span>
   </button>
   <button class="circle" aria-label="Previous screenshot" id="previous"><svg><use href="#arrow"/></svg></button>
@@ -104,7 +104,7 @@
  <button class="close circle" aria-label="Close guide"><svg><use href="#cross"/></svg></button>
  <h2 id="helpTitle">Your first walk</h2>
  <div class="copy"><p>Expand the ZIP in Finder. Move <strong>Palo Alto in Autumn</strong> to Applications and open it. The game works offline on Apple silicon with macOS 14 or later and Metal ray tracing.</p>
- <p>This preview isn’t notarized. If macOS warns you, check the file against the <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-54.6">release checksum</a> and read <a href="https://support.apple.com/en-us/102445">Apple’s instructions</a>. Only open the app if you trust the source.</p></div>
+ <p>This preview isn’t notarized. If macOS warns you, check the file against the <a href="https://github.com/moppywhip/palo-alto-in-autumn/releases/tag/preview-55">release checksum</a> and read <a href="https://support.apple.com/en-us/102445">Apple’s instructions</a>. Only open the app if you trust the source.</p></div>
  <dl>
   <div><dt>Walk and look around</dt><dd><kbd>WASD</kbd> + drag</dd></div>
   <div><dt>Take a bike or get off</dt><dd><kbd>B</kbd></dd></div>
@@ -114,7 +114,9 @@
   <div><dt>Open the map</dt><dd><kbd>M</kbd></dd></div>
   <div><dt>Frame and save a photo</dt><dd><kbd>C</kbd> then <kbd>Space</kbd></dd></div>
  </dl>
- <div class="copy"><p>From the Stanford Theatre, press <kbd>M</kbd>, <kbd>Shift 1</kbd>, then <kbd>Return</kbd> to follow the sidewalks and bike paths to the <a href="look/#quad">Main Quad</a>. Press <kbd>B</kbd> to ride or <kbd>X</kbd> to leave the route.</p>
+ <div class="copy"><p>For a ride through Old Palo Alto, press <kbd>M</kbd> then <kbd>Tab</kbd> and search for <strong>Bryant</strong>. Choose the bikeway, press <kbd>Space</kbd> to go there, then press <kbd>B</kbd> to cycle. Turn onto North California Avenue and follow the path under the tracks to the shops.</p>
+ <p>To go by train, search for <strong>Caltrain</strong> and choose the direction you want. Press <kbd>Q</kbd> at the platform marker and again at the open door. Try <kbd>E</kbd> for the window seat.</p>
+ <p>From the Stanford Theatre, press <kbd>M</kbd>, <kbd>Shift 1</kbd>, then <kbd>Return</kbd> to follow the sidewalks and bike paths to the <a href="look/#quad">Main Quad</a>. Press <kbd>B</kbd> to ride or <kbd>X</kbd> to leave the route.</p>
  <p>Walk through the bronze doors into <a href="look/#memorial">Memorial Church</a>. Press <kbd>Q</kbd> beside a pew to sit. Or visit <a href="look/#bing">Bing Concert Hall</a> with <kbd>M</kbd>, <kbd>Shift 9</kbd>, then <kbd>Space</kbd>. Go in, follow the bamboo garden to the posters and walk down to the piano. Press <kbd>Q</kbd> and play with your keyboard or mouse.</p>
  <p>For the Marguerite shuttle, press <kbd>M</kbd>, <kbd>Shift P</kbd>, then <kbd>Space</kbd> to start at Caltrain. Press <kbd>Q</kbd> by the Platform South sign to board, then again at the Oval to get off.</p>
  <p><a href="look/#tables">Try a table in 360°</a> or go inside in the game. On the map, choose <kbd>Q</kbd> for Local Union 271, <kbd>X</kbd> for Zola or <kbd>Z</kbd> for Wildseed. Press <kbd>Return</kbd> to walk there or <kbd>Space</kbd> to go to the door. When the seat prompt appears, press <kbd>Q</kbd> and choose a dish. Wait for your server, then press <kbd>C</kbd> to frame the plate or <kbd>E</kbd> to include your character. Take a photo with <kbd>Space</kbd> and find it in <kbd>J</kbd>.</p></div>

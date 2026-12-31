@@ -6,12 +6,17 @@ const shots=[
  ['palm','Palm Drive',43],
  ['quad','Main Quad',51],
  ['memorial','Memorial Church',49],
+ ['california-avenue','California Avenue',62],
+ ['bryant','Bryant Street Bikeway',38],
+ ['california-station','California Avenue Station',46],
  ['carillon','Hoover Tower',52],
  ['hoover','Above Stanford',47],
  ['bing','Bing Concert Hall',42],
  ['frost','Frost Amphitheater',50],
  ['zola','Zola + BarZola',63],
  ['lincoln','Lincoln Avenue',68],
+ ['north-california','North California Avenue',41],
+ ['grant','Grant Avenue at Birch',51],
  ['cowper','Cowper Street',51],
  ['channing','Channing Avenue',43],
  ['hawthorne','Hawthorne Avenue',70],
@@ -33,6 +38,7 @@ const shots=[
  ['creek','San Francisquito Creek',48],
  ['willow','Willow Place Bridge',75]
 ]
+byId('shot-count').textContent=shots.length
 const gallery=byId('gallery'),still=byId('still')
 let at=0,pending=0,request=0
 function fullView(){
