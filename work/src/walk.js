@@ -1,6 +1,8 @@
 import {crossings,viaRamps} from './guideRamps.js'
+import {churchillX,churchillWalk,northLimit,southLimit} from './caltrainChurchill.js'
 import {crossX,crossSide,crossAxis} from './track.js'
 import {followPass} from './guidePassing.js'
+import {tunnelBend,arrivalLook} from './calUnderCamera.js'
 import {liftX,liftZ} from './graduateLift.js'
 import {nearTower,observation} from './hooverLift.js'
 import {fromTower} from './hooverRoute.js'
@@ -12,7 +14,9 @@ import {paving} from './pathPaving.js'
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
-import {limits} from './grounding.js'
+import {town,southLimit as lastStreet,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {step as h,streetSize,streetGrid,townGrid,ix,iz,reverse} from './streetGrid.js'
+export {streetSize}
 import {descend} from './stanfordMall/descent.js'
 import {plan as center} from './stanfordMall/index.js'
 import {mallRooms} from './stanfordMall/rooms.js'
@@ -29,43 +33,39 @@ import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth
 export const delta=a=>atan2(sin(a),cos(a))
 export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
 export const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
-const [x0,z0,x1,z1]=limits
-const h=.75,W=ceil((x1-x0)/h)+1,H=ceil((z1-z0)/h)+1,N=W*H
-export const streetSize=[W,H]
-const ix=x=>(x-x0)/h,iz=z=>(z-z0)/h
-const number=([x,z])=>round(ix(x))+round(iz(z))*W
-const coord=n=>[x0+n%W*h,z0+floor(n/W)*h]
-const dirs=[1,-1,W,-W,W+1,W-1,1-W,-W-1]
+const [x0,z0,x1,z1]=town
+const [W,H]=streetSize
 const weights=[31,27,10,13,10,25,28,20,20]
 const path=(f,a,b,w)=>[f.p(a,0,-w),f.p(b,0,-w),f.p(b,0,w),f.p(a,0,w)].flatMap(p=>[p[0],p[2]])
 const bare=[]
-function scan(grid,rings,k){
+function scan(grid,rings,k,layout=townGrid){
  let [x,z,X,Z]=bounds(rings[0])
- if(x>x1||X<x0||z>z1||Z<z0)return
+ if(x>x1||X<x0||z>(layout.extended?lastStreet:z1)||Z<z0)return
  const row=[]
- for(let j=max(0,ceil(iz(z)));j<=min(H-1,floor(iz(Z)));j++){
+ for(let j=max(0,ceil(iz(z)));j<=min(layout.height-1,floor(iz(Z)));j++){
   row.length=0
-  const v=z0+h*j
+  const v=z0+h*j,band=layout.row(j),start=band.start+(j-band.top)*band.width-band.left
   for(let p of rings){
    for(let i=0,l=p.length-2;i<p.length;l=i,i+=2){
     const a=p[i+1],b=p[l+1]
-    if((a>v)!==(b>v))row.push(clamp(ceil(ix(p[i]+(p[l]-p[i])*(v-a)/(b-a))),0,W))
+    if((a>v)!==(b>v))row.push(clamp(ceil(ix(p[i]+(p[l]-p[i])*(v-a)/(b-a))),band.left,band.right))
    }
   }
   row.sort((a,b)=>a-b)
-  for(let i=1;i<row.length;i+=2)grid.fill(k,j*W+row[i-1],j*W+row[i])
+  for(let i=1;i<row.length;i+=2)grid.fill(k,start+row[i-1],start+row[i])
  }
 }
-function obstruct(map,c,pad){
+function obstruct(map,c,pad,layout=townGrid){
  const {x,z,X,Z,dx,dz,inv}=c
  const R=c.r+pad
  const xL=max(0,ceil(ix(min(x,X)-R))),xR=min(W-1,floor(ix(max(x,X)+R)))
- const zL=max(0,ceil(iz(min(z,Z)-R))),zR=min(H-1,floor(iz(max(z,Z)+R)))
+ const zL=max(0,ceil(iz(min(z,Z)-R))),zR=min(layout.height-1,floor(iz(max(z,Z)+R)))
  for(let j=zL;j<=zR;j++){
-  for(let i=xL;i<=xR;i++){
+  const band=layout.row(j),start=band.start+(j-band.top)*band.width-band.left
+  for(let i=max(xL,band.left);i<=min(xR,band.right-1);i++){
    const rx=x0+i*h-x,rz=z0+j*h-z
    const u=clamp((rx*dx+rz*dz)*inv),a=rx-u*dx,b=rz-u*dz
-   if(a*a+b*b<R*R)map[j*W+i]=0
+   if(a*a+b*b<R*R)map[start+i]=0
   }
  }
 }
@@ -106,12 +106,14 @@ class Queue{
 export class Paths{
  constructor(g,doors=null){
   this.g=g;this.q=new Queue();this.doors=doors
+  this.layout=streetGrid(g.city)
  }
  prepare(){
   if(this.map)return
-  const g=this.g,map=new Uint8Array(N)
+  const g=this.g,layout=this.layout,map=new Uint8Array(layout.count)
+  const paint=(rings,k)=>scan(map,rings,k,layout)
   map.fill(33)
-  for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)scan(map,s.slice(1),weights[layer])
+  for(let layer=0;layer<9;layer++)for(let s of g.city.s)if(s[0]===layer)paint(s.slice(1),weights[layer])
   this.creekGrid(map)
   // Prefer the striped crossings over the traffic lanes. Entrances remain open to free walking.
   for(let [x,z,arms]of g.city.i){
@@ -119,31 +121,30 @@ export class Paths{
     let cross=arms.find(r=>r[0]!==name)
     if(!cross)continue
     const f=new Frame(null,x,z,a)
-    if(mark)scan(map,[path(f,mark[1]+.19,mark[2]-.19,hw+1.036)],11)
-    else scan(map,[path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
+    if(mark)paint([path(f,mark[1]+.19,mark[2]-.19,hw+1.036)],11)
+    else paint([path(f,cross[2]+.5,cross[2]+3.55,hw+.694)],11)
    }
   }
   // The public crossings and raised walks now supersede the former
   // parking survey. Keep the urban planner out of the separate terrain grid.
-  for(let q of center.plane)scan(map,[q.p],q.weight||weights[q.skin]||10)
-  for(let p of center.crossings||[])scan(map,[p],10)
+  for(let q of center.plane)paint([q.p],q.weight||weights[q.skin]||10)
+  for(let p of center.crossings||[])paint([p],10)
   // Four-door department stores have useful through aisles for shoppers.
   // Keep the public guide on the outdoor walks. Store visits still start
   // on the apron and use the finer room grid to get back out.
-  for(const shop of mallRooms)scan(map,[shop.outline],0)
-  for(const shop of anchors)scan(map,[shop.outline],0)
-  if(connected)scan(map,[campusOutline],0)
-  for(let foot of g.footprints)scan(map,[foot],0)
-  for(const p of paving)if(p.weight>0&&!p.lower)scan(map,[p.loop],p.weight)
+  for(const shop of mallRooms)paint([shop.outline],0)
+  for(const shop of anchors)paint([shop.outline],0)
+  if(connected)paint([campusOutline],0)
+  for(let foot of g.footprints)paint([foot],0)
+  for(const p of paving)if(p.weight>0&&!p.lower)paint([p.loop],p.weight)
   if(connected)for(let [[x,z],[X,Z]] of galvezWalks){
    const f=new Frame(null,x,z,atan2(Z-z,X-x))
-   scan(map,[path(f,-.23,hypot(X-x,Z-z)+.23,1.39)],10)
+   paint([path(f,-.23,hypot(X-x,Z-z)+.23,1.39)],10)
   }
-  for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562)
+  for(let e of g.barriers)if(e.level!==-1)obstruct(map,e,e.creek?.501:e.track?.69:.562,layout)
   this.neighbours(map)
-  for(let i=0;i<W;i++)map[i]=map[N-i-1]=0
-  for(let i=0;i<N;i+=W)map[i]=map[i+W-1]=0
-  const {grid,alt,cells,links}=layerRoutes(g,map,coord,ix,iz,W,H,dirs)
+  layout.border(map)
+  const {grid,alt,cells,links}=layerRoutes(g,map,layout)
   this.map=grid;this.alt=alt;this.cells=cells;this.links=links
  }
  neighbours(map){
@@ -155,7 +156,8 @@ export class Paths{
    if(abs(q.y-this.g.height(q.x,q.z))>.744)continue
    const i=round(ix(q.x)),j=round(iz(q.z))
    for(let row=j-1;row<=j+1;row++)for(let col=i-1;col<=i+1;col++){
-    const k=row*W+col
+    const k=this.layout.index(col,row)
+    if(k<0)continue
     if(!this.groups.has(k))this.groups.set(k,[])
     this.groups.get(k).push(q)
     if(!map||!map[k])continue
@@ -168,6 +170,7 @@ export class Paths{
  // Keep obstruction and visibility checks in the live world. In
  // particular a cell may refer to a path below the street at that cell.
  useStreets(width,height,grid,lower,find){
+  const N=this.layout.count
   if(W!==width||H!==height||grid.length!==N+lower.length)return false
   this.map=grid;this.cells=lower
   this.alt=new Map()
@@ -199,6 +202,17 @@ export class Paths{
     const d=abs(crossSide(x,z0+j*h))
     if(d<5.525||abs(x-crossX)<8.5&&d>7.565)map[k]=135
     else if(d<=7.565)map[k]=10
+   }
+  }
+  if(this.g.city.oldPaloAlto){
+   // At Churchill follow the two pedestrian gates into the flangeway
+   // panels. Keep guided routes out of the right turn and bicycle lanes.
+   for(let i=ceil(ix(churchillX-17));i<=floor(ix(churchillX+11));i++){
+    const x=x0+i*h,n=churchillWalk(x,-1),s=churchillWalk(x,1)
+    for(let j=ceil(iz(northLimit));j<=floor(iz(southLimit));j++){
+     const k=j*W+i,z=z0+j*h
+     if(map[k])map[k]=min(abs(n-z),abs(s-z))<.89?10:135
+    }
    }
   }
   for(let a of bridges){
@@ -260,13 +274,14 @@ export class Paths{
   return null
  }
  point(n){
-  if(n<N)return coord(n)
-  const p=coord(this.cells[n-N])
+  const layout=this.layout
+  if(n<layout.count)return layout.point(n)
+  const p=layout.point(this.cells[n-layout.count])
   p.under=true
   return p
  }
  cell(a){
-  const k=number(a)
+  const k=this.layout.index(round(ix(a[0])),round(iz(a[1])))
   return !this.low&&a.under?this.alt.get(k)||k:k
  }
  clear(a,b,pad=.364){
@@ -280,11 +295,12 @@ export class Paths{
     const k=this.g.stream.normal(x,z)[1]
     if(k<.835&&this.g.stream.distance(x,z)>.775)return false
    }else{
+    if(this.layout.extended&&z>z1&&!inOldPaloAlto(x,z))return false
     const cut=passageAt(x,z)
     const low=!!cut&&(under||!isOver(x,z))
     if(this.g.occupied(x,z,pad,low))return false
     if(!low&&pad>.32&&this.groups){
-     const bodies=this.groups.get(round(iz(z))*W+round(ix(x)))
+     const bodies=this.groups.get(this.layout.index(round(ix(x)),round(iz(z))))
      if(bodies)for(const q of bodies)if((x-q.x)**2+(z-q.z)**2<.69*.69)return false
     }
     if(under!==low){
@@ -299,11 +315,13 @@ export class Paths{
   return this.low||under===!!(b.under??below(...b))
  }
  anchor(a){
-  let n=number(a),best=null,d=1e8
+  const X=round(ix(a[0])),Z=round(iz(a[1]))
+  let best=null,d=1e8
   for(let l=0;l<=9;l++){
    for(let i=-l;i<=l;i++)for(let j=-l;j<=l;j++){
     if(abs(i)!==l&&abs(j)!==l)continue
-    const cell=n+i+W*j
+    const cell=this.layout.index(X+i,Z+j)
+    if(cell<0)continue
     const alt=this.low?0:this.alt.get(cell)
     for(let k=cell;k;k=k===cell?alt:0){
      if(!this.map[k])continue
@@ -321,8 +339,9 @@ export class Paths{
    this.scores=new Int32Array(this.map.length)
    this.seen=[]
   }
-  const {q,map,scores,prev,seen}=this
-  const dest=B<N?B:this.cells[B-N],x=dest%W,z=floor(dest/W)
+  const {q,map,scores,prev,seen,layout}=this,N=layout.count
+  const dest=B<N?B:this.cells[B-N],target=layout.region(dest),offset=dest-target.start
+  const x=target.left+offset%target.width,z=target.top+floor(offset/target.width)
   const layers=!this.low
   for(let n of seen){scores[n]=0;prev[n]=0}
   seen.length=0;q.n=0
@@ -335,6 +354,7 @@ export class Paths{
    const f=scores[n]
    scores[n]=-1
    const paths=layers&&this.links.get(n)
+   const dirs=paths?null:layout.directions(n)
    for(let i=0;i<8;i++){
     let j=paths?paths[i]:n+dirs[i]
     if(!map[j]||scores[j]<0)continue
@@ -348,8 +368,8 @@ export class Paths{
     // The same approach direction can come from the bridge or
     // the path below it. Retain the actual predecessor's level.
     scores[j]=score;prev[j]=(i+1)|(n>=N?16:0)
-    const id=j<N?j:this.cells[j-N]
-    const X=abs(id%W-x),Z=abs(floor(id/W)-z)
+    const id=j<N?j:this.cells[j-N],r=layout.region(id),k=id-r.start
+    const X=abs(r.left+k%r.width-x),Z=abs(r.top+floor(k/r.width)-z)
     q.push(j,score+max(X,Z)*114+min(X,Z)*47)
    }
   }
@@ -360,7 +380,8 @@ export class Paths{
    const link=prev[n]
    if(!link||ids.length>seen.length)return null
    ids.push(n)
-   const at=(n<N?n:this.cells[n-N])-dirs[(link&15)-1]
+   const here=n<N?n:this.cells[n-N]
+   const at=here+layout.directions(here)[reverse[(link&15)-1]]
    n=(link&16)?this.alt.get(at):at
   }
   ids.push(A)
@@ -406,8 +427,8 @@ export class Paths{
     let cost=0,R=ceil(length/.376),bad=false
     for(let k=1;k<R;k++){
      let x=mix(from[0],to[0],k/R),z=mix(from[1],to[1],k/R)
-     let cell=round(iz(z))*W+round(ix(x)),t=map[cell]
-     if(layers&&x< -64&&x> -425&&z> -164&&z<998&&(!t||from.under||to.under)){
+     let cell=this.layout.index(round(ix(x)),round(iz(z))),t=map[cell]
+     if(layers&&(!t||from.under||to.under)){
       const row=this.alt.get(cell)
       if(row)t=map[row]
      }
@@ -648,7 +669,10 @@ export class Trail{
   return [mix(L[i][0],L[i+1][0],v),mix(L[i][1],L[i+1][1],v)]
  }
  gaze(speed,at=this.at){
-  const p=this.point(at-.61),q=this.point(at+max(5.61,speed*1.45))
+  // Sight across a tight turn as it happens. Looking past a flight
+  // too early moves the trailing camera into the side of the ramp.
+  const turn=this.tunnels?tunnelBend(this,at):0
+  const p=this.point(at-.61-.611*turn),q=this.point(at+mix(max(5.61,speed*1.45),1.365,turn))
   const a=atan2(q[1]-p[1],q[0]-p[0])
   let heading=a,tilt=.086
   let x=p[0],z=p[1]
@@ -676,7 +700,7 @@ export class Trail{
    heading+=delta(atan2(1177.157-z,-313.568-x)-a)*t*.9
    tilt+=.202*t
   }
-  let f=smooth(max(speed*2,8),.31,this.total-at)
+  let f=smooth(arrivalLook(this,speed,turn),.31,this.total-at)
   return [heading+delta(this.goal.a-heading)*f,mix(tilt,this.goal.b,f)]
  }
  advance(nav,p,meters){
@@ -698,7 +722,9 @@ export class Trail{
    nav.move(p,dx*l/d,dz*l/d)
    const moved=hypot(leftX-p.x,leftZ-p.z)
    if(moved<l*.23){
-    if(!nav.gatesDown||p.z> -578||p.z< -623||abs(p.x+194.236)>7.63)this.stalled+=l
+    const creek=nav.gatesDown&&p.z>=-623&&p.z<=-578&&abs(p.x+194.236)<=7.63
+    const churchill=nav.churchillDown&&p.z>=northLimit-.4&&p.z<=southLimit+.4&&abs(p.x-churchillX)<8.62
+    if(!creek&&!churchill)this.stalled+=l
     break
    }
    this.stalled=0;tick-=l

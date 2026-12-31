@@ -1,0 +1,204 @@
+// Exercise all changes in row width without requiring a city build.
+// Optionally pass the path to a compiled test/streetSearch.cpp for parity.
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {Grounds,withinMap} from '../src/grounding.js'
+import {streetGrid,townGrid,ix,iz,reverse} from '../src/streetGrid.js'
+import {Paths} from '../src/walk.js'
+import {baseMap,mapGuide,mapSheet} from '../src/mapping.js'
+import {calUnderPaths} from '../src/calUnderPlan.js'
+import {targets,targetsFor} from '../src/directory.js'
+import {southernOutings} from '../src/outings.js'
+import {southernMargin} from '../src/oldPaloAltoBounds.js'
+import {streets} from '../mac/streets.mjs'
+
+const data={oldPaloAlto:true,r:[
+ ['Bryant Street',5,0,0,0,0,[170,1460,170,2460]],
+ ['California Avenue',8,0,0,0,0,[-762,2467,-282,2480]]
+]}
+const layout=streetGrid(data)
+assert.equal(targetsFor({}),targets)
+const arrivals=targetsFor(data)
+assert.deepEqual(arrivals.filter(t=>t.id!=='entry:Mini Cat Town'),targets.concat(southernOutings))
+assert(arrivals.some(t=>t.id==='entry:Mini Cat Town'&&withinMap(t.x,t.z,data)))
+assert.equal(new Set(targetsFor(data).map(t=>t.id)).size,targetsFor(data).length)
+assert(!targets.some(t=>['walk:green-east','walk:coupa','walk:old-union','walk:tresidder'].includes(t.id)))
+for(const t of southernOutings){
+ assert(!targets.includes(t))
+ assert(withinMap(t.x,t.z,data),t.name)
+ // The southbound train departs from the original Palo Alto station.
+ assert.equal(withinMap(t.x,t.z,{}),t.id==='walk:rail-palo',t.name)
+}
+assert.equal(streetGrid({}),townGrid)
+assert.equal(layout.bands.length,4)
+// The extra 808 columns to Yale begin on the north side of College.
+// Four short frontages share one final band through the station.
+assert.equal(layout.count-townGrid.count,1139*944+449*1752+118*1523)
+for(const p of [[180,2478],[-916,2308],[-916,2644],[-916,2690],[-730,2690],[116,2660.05],[225,2660.05],[397,2644],[-310,1453.01],[-310,2308],[-211,2706],[-179,2706],[-675,2732],[-304,2732],[-515,2709]]){
+ assert(withinMap(...p,data),String(p))
+ assert(!withinMap(...p,{}),String(p))
+ assert.equal(southernMargin(...p),0)
+}
+for(const p of [[-310.01,1453.01],[397.01,1453.01],[-311,2307.99],[-916.01,2308],[100,2644.01],[-729.99,2660],[-731,2690.01],[200,2660.06],[115.99,2658],
+                [-211.01,2644.01],[-178.99,2644.01],[-196,2706.01],[-303.99,2644.01],[-675.01,2705],[-416,2732.01]]){
+ assert(!withinMap(...p,data),String(p))
+ assert(southernMargin(...p)>0)
+}
+assert.equal(southernMargin(-1010,2420,-600,2440),0)
+
+const nav=Object.assign(Object.create(Grounds.prototype),{city:data,caps:new Map(),occupied:()=>false})
+const p={x:180,z:1452}
+nav.move(p,0,2)
+assert(Math.abs(p.z-1454)<1e-8)
+nav.move(p,0,-2)
+assert(Math.abs(p.z-1452)<1e-8)
+Object.assign(p,{x:-311,z:1453})
+nav.move(p,-1,1)
+assert.equal(p.z,1453)
+assert(Math.abs(p.x+312)<1e-8)
+Object.assign(p,{x:-309,z:2440})
+nav.move(p,-2,0)
+assert(Math.abs(p.x+311)<1e-8)
+Object.assign(p,{x:-765,z:2308})
+nav.move(p,-1,-1)
+assert.equal(p.z,2308)
+assert(Math.abs(p.x+766)<1e-8)
+Object.assign(p,{x:397,z:2644})
+nav.move(p,1,1)
+assert.deepEqual([p.x,p.z],[397,2644])
+Object.assign(p,{x:-220,z:2644})
+nav.move(p,-1,1)
+assert.equal(p.z,2644)
+assert(Math.abs(p.x+221)<1e-8)
+Object.assign(p,{x:-202,z:2643})
+nav.move(p,0,66)
+assert.equal(p.z,2706)
+nav.move(p,0,-64)
+assert(Math.abs(p.z-2642)<1e-8)
+
+Object.assign(p,{x:-406,z:2642})
+nav.move(p,0,48)
+assert(Math.abs(p.z-2690)<1e-8)
+nav.move(p,243,2)
+assert(p.x===-304&&Math.abs(p.z-2692)<1e-8)
+nav.move(p,1,-50)
+assert(Math.abs(p.z-2642)<1e-8)
+
+Object.assign(p,{x:-832,z:2632})
+nav.move(p,0,77)
+assert.equal(p.z,2690)
+nav.move(p,105,1)
+assert.equal(p.x,-730)
+Object.assign(p,{x:169,z:2642})
+nav.move(p,0,31)
+assert.equal(p.z,2660.05)
+nav.move(p,65,13)
+assert.equal(p.x,225)
+
+const plan=new Paths(nav)
+const grid=plan.map=new Uint8Array(layout.count).fill(10)
+layout.border(grid)
+plan.cells=[]
+plan.links=new Map()
+plan.alt=new Map()
+// A clear diagonal cannot cut across an inset corner, even with no
+// buildings or people in the way.
+assert(plan.clear([180,1452],[180,1454]))
+assert(!plan.clear([-320,2313],[-305,2278]))
+assert(!plan.clear([-209,2658],[-222,2640]))
+assert(plan.clear([-201,2642],[-201,2655]))
+assert(plan.clear([-318,2642],[-318,2655]))
+assert(!plan.clear([-318,2655],[-190,2655]))
+assert(!plan.clear([-735,2655],[-382,2655]))
+assert(plan.clear([-817,2642],[-817,2687]))
+assert(plan.clear([170,2642],[170,2658]))
+const id=(x,z)=>layout.index(Math.round(ix(x)),Math.round(iz(z)))
+assert.equal(grid[id(-500,1453)],0)
+for(const p of [[-816,2691],[164,2661],[-713,2651],[-88,2651]])assert.equal(grid[id(...p)],0)
+assert.equal(grid[id(-500,2308)],0)
+assert.equal(id(-500,2307),-1)
+for(const band of layout.bands.slice(1)){
+ for(const j of [band.top-1,band.top]){
+  const row=layout.row(j)
+  for(let i=row.left;i<row.right;i++){
+   const n=layout.index(i,j)
+   if(!grid[n])continue
+   for(const [d,offset] of layout.directions(n).entries()){
+    const next=n+offset
+    assert.equal(next+layout.directions(next)[reverse[d]],n)
+    const [x,z]=layout.point(next)
+    assert(Math.abs(ix(x)-i)<=1&&Math.abs(iz(z)-j)<=1)
+   }
+  }
+ }
+}
+const pairs=[]
+for(const [from,to] of [[[180,1447],[180,2478]],[[-300,2341],[-279,2362]],[[-750,2460],[-260,2460]],
+                       [[-211,2634],[-202,2705]],[[-185,2702],[-172,2630]],[[-380,2698],[-184,2665]],[[-817,2684],[-354,2666]],[[170,2658],[55,2641]]]){
+ const a=id(...from),b=id(...to)
+ for(const [start,end] of [[a,b],[b,a]]){
+  const nodes=plan.streetNodes(start,end)
+  pairs.push(nodes)
+  assert.equal(nodes[0],start)
+  assert.equal(nodes.at(-1),end)
+  for(let i=1;i<nodes.length;i++){
+   const [x,z]=plan.point(nodes[i-1]),[X,Z]=plan.point(nodes[i])
+   assert.equal(Math.max(Math.abs(x-X),Math.abs(z-Z)),.75)
+   assert(withinMap(X,Z,data))
+  }
+ }
+}
+const graph=streets(plan)
+assert.equal(graph.toString('ascii',0,4),'PAW2')
+assert.equal(graph.readInt32LE(24),3)
+assert.equal(graph.length,16*4+layout.count)
+assert(!new Paths({city:{}}).useStreets(graph.readInt32LE(4),graph.readInt32LE(8),grid,[],null))
+const town=new Paths({city:{}})
+town.map=grid.slice(0,townGrid.count)
+townGrid.border(town.map)
+town.cells=[];town.links=new Map();town.alt=new Map()
+const old=streets(town)
+assert.equal(old.toString('ascii',0,4),'PAW1')
+assert.equal(old.length,6*4+townGrid.count)
+const a=id(49,420),b=id(150,742)
+const legacy=town.streetNodes(a,b)
+assert.deepEqual(plan.streetNodes(a,b),legacy)
+if(process.argv[2]){
+ const words=values=>Buffer.from(Int32Array.from(values).buffer)
+ const compare=(bin,routes)=>execFileSync(process.argv[2],[],{
+  input:Buffer.concat([words([bin.length]),bin,...routes.map(q=>words([q.length,...q]))])
+ })
+ compare(old,[legacy]);compare(graph,[legacy,...pairs])
+}
+
+const guide=mapGuide(data)
+assert.equal(mapGuide({}).mapSheet,mapSheet)
+assert(guide.mapSheet[0]<-916&&guide.mapSheet[1]+guide.mapSheet[3]>2732)
+assert.deepEqual(guide.bryant,[-310,1453,397,2644])
+assert.deepEqual(guide.california,[-916,2308,-310,2644])
+assert.deepEqual(guide.grant,[-675,2644,-304,2732])
+assert.deepEqual(guide.platforms,[-211,2644,-179,2706])
+assert.deepEqual(guide.southernEnds,[[-916,2644,-730,2690],guide.grant,guide.platforms,[116,2644,225,2660.05]])
+for(const name of ['OLD PALO ALTO','Bryant St','California Ave','California Ave Station']){
+ const label=guide.lines.find(([title,,z])=>title===name&&z>1453)
+ assert(label&&withinMap(label[1],label[2],data),name)
+}
+
+// Record the covered sections on the printed map without rendering the
+// full-size sheet. Ramps on open ground should have a solid line.
+function dashed(oldPaloAlto){
+ const paths=[]
+ let points,dash
+ const ctx={
+  canvas:{width:2000},save(){},restore(){},setTransform(){},rect(){},fillRect(){},fill(){},arc(){},
+  beginPath(){points=[]},closePath(){},moveTo(x,z){points.push([x,z])},lineTo(x,z){points.push([x,z])},
+  setLineDash(pattern){dash=pattern.length},
+  stroke(){if(dash&&points[0]?.[1]>1453)paths.push(points)}
+ }
+ baseMap(ctx,{...data,oldPaloAlto,s:[],t:[],b:[]})
+ return paths
+}
+assert.deepEqual(dashed(false),[])
+const covered=calUnderPaths.filter(p=>p.tunnel)
+assert.equal(new Set(covered.map(p=>p.name)).size,2)
+assert.deepEqual(dashed(true),covered.map(p=>p.points))

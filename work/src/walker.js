@@ -1,11 +1,12 @@
 import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.js'
 import {crossingPace} from './guideCars.js'
+import {tunnelBend,tunnelTurns} from './calUnderCamera.js'
 import {circlePace} from './circleTraffic.js'
 import {planPass,walkingPace,bicycleGap} from './guidePassing.js'
 import {board,carry,inCar,resetLift} from './graduateLift.js'
 import {churchFloor} from './memorialChurch.js'
 import {towerRoom,towerCar,boardTower,carryTower} from './hooverLift.js'
-import {targets} from './directory.js'
+import {targetsFor} from './directory.js'
 import {auditorium,filmSeat} from './aquariusPlan.js'
 import {playKeys} from './keyboardPose.js'
 import {nearBench} from './benches.js'
@@ -19,6 +20,7 @@ import {clamp,cos,sin,min,hypot,abs,pi} from './palette.js'
 export class Walker{
  constructor(world){
   this.world=world;this.g=world.nav
+  this.targets=targetsFor(world.data)
   this.planner=new Paths(this.g);this.service=new Service()
   this.p={x:0,z:0,a:0,b:0,y:0,cut:null,fov:62}
   this.trail=null;this.guiding=false;this.bike=false;this.steady=false;this.dismount=0
@@ -33,7 +35,7 @@ export class Walker{
   this.stand();this.trail=null;this.guiding=false;this.goal=null;this.resetSpeed()
  }
  go(idx){
-  const goal=typeof idx==='number'?targets[idx]:idx
+  const goal=typeof idx==='number'?this.targets[idx]:idx
   let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
   if(this.seat?.shuttle)alight(this,true)
@@ -48,7 +50,7 @@ export class Walker{
  }
  guide(idx=places.indexOf(paly)){
   this.stand()
-  const goal=targets[idx]
+  const goal=this.targets[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
    this.trail.active=false;this.guiding=false
    this.resetSpeed()
@@ -58,6 +60,10 @@ export class Walker{
   let tr=this.goal===goal&&this.trail&&!this.trail.active&&distance([a.x,a.z],this.trail.point(this.trail.at))<.46?this.trail:null
   if(!tr)tr=this.planner.build(a,goal,goal.id==='paly')
   if(!tr)return 0
+  if(this.g.city?.oldPaloAlto){
+   const turns=tunnelTurns(tr,a)
+   if(turns.length)tr.tunnels=turns
+  }
   tr.active=true;this.trail=tr;this.guiding=true;this.goal=goal
   this.lookWait=0;this.endLook=0
   this.resetSpeed()
@@ -161,6 +167,8 @@ export class Walker{
   if(this.guiding&&!photo){
    const t=this.trail
    let target=this.bike?(jog?12.2:8.4):(jog?6.3:[1.8,3.22,5.12][pace])
+   // Roll slowly past the staggered rails and platform switchbacks.
+   if(t.tunnels)target+=tunnelBend(t)*(min(target,2.586)-target)
    const previous=this.speed
    const permitted=circlePace(t,p,this.world.life?.shuttles,target,this.world.life?.traffic)
    const crossing=crossingPace(t,this.world.life?.traffic,target,this.bike)
@@ -179,7 +187,7 @@ export class Walker{
    }else if(t.stalled>.535){
     const goal=this.goal
     this.stop()
-    if(!this.guide(targets.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
+    if(!this.guide(this.targets.indexOf(goal)))this.notice='Move onto the sidewalk to join the route'
    }
   }else{
    let target=this.bike?(jog?12.2:8.4):(jog?6.11:this.follow.enabled?2.156:2.72)
@@ -224,7 +232,9 @@ export class Walker{
   if(this.dismount)this.dismount=this.dismount<.0001||this.bike?0:lerp(this.dismount,0,13.8)
   p.y=this.height+(this.bike?1.759:1.636+this.dismount)+walk*amplitude
   this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p)&&!cabin)
-  if(!withinMap(p.x-.34,p.z)||!withinMap(p.x+.34,p.z)||!withinMap(p.x,p.z-.34)||!withinMap(p.x,p.z+.34)){
+  const data=this.g.city
+  if(!withinMap(p.x-.34,p.z,data)||!withinMap(p.x+.34,p.z,data)||
+     !withinMap(p.x,p.z-.34,data)||!withinMap(p.x,p.z+.34,data)){
    if(length<.026&&(x||z)&&this.t>(this.lastBoundary||0)){
     this.notice='Edge of the model · M opens the map'
     this.lastBoundary=this.t+4.5
@@ -232,6 +242,6 @@ export class Walker{
   }
  }
  get place(){return this.g.here(this.p)}
- get district(){return district(this.p.x,this.p.z)}
+ get district(){return district(this.p.x,this.p.z,this.world.data)}
  get shot(){return this.seat?.table?places.find(p=>p.id===this.seat.site):closest(this.p,true)}
 }

@@ -1,4 +1,5 @@
 import {guidedPoint} from './guidePassing.js'
+import {tunnelBend} from './calUnderCamera.js'
 // The walker is the sole gameplay position. The camera orbits its own
 // target, retracts before clipping a barrier and eases back into free air.
 // Actors, directions, Street View and the map stay tied to the walker.
@@ -130,6 +131,7 @@ export class Follow{
   const elevated=booth||table&&rest.table.bar
   const angle=clamp(p.b-(elevated?.364:.241),-1.135,.99)
   const ride=w.bike,packed=indoors||!!p.cut
+  const tunnel=w.guiding&&w.trail?.tunnels?tunnelBend(w.trail):0
   // Keep the line to the walker beneath the tiled arcade as the camera
   // passes its outer posts. A ray can clear the eave but crop the screen.
   const patio=rest||p.below?0:acrossPatio(p.x,p.z,p.a)
@@ -156,7 +158,7 @@ export class Follow{
   // A narrow landing needs the lens directly behind the walker.
   // Ease off the shoulder before either outside railing reaches it.
   const shoulder=indoors&&!rest?smooth(1.13,1.581,full):1
-  const slide=rest?.instrument?-1.015:table?-.187*p.side:mix(ride?.289:.364,.184,narrow)*shoulder
+  const slide=rest?.instrument?-1.015:table?-.187*p.side:mix(ride?.289:.364,.184,narrow)*shoulder*(1-tunnel)
   const pivot=rest?.instrument?.874:table?(elevated?1.213:1.014)+rest.raise:rest?1.162+rest.raise:ride?1.453:1.372,anchor=baseY+pivot
   const floorLimit=baseY+.287,high=baseY+mix(packed?(p.cut?2.477:elevated?2.936:2.359):5.316,1.946,cover)
   const dir=-cos(angle)*full
@@ -357,7 +359,7 @@ export class Follow{
     }))break
     const hit=forecast(x,y,z,X,dy,Z,i*h)
     if(hit>=0&&hit<.982){
-     const gap=ride?max(.008,hit*reach-this.speed*.112):max(.039,hit*reach-.072)
+     const gap=ride?max(.008,hit*reach-this.speed*mix(.112,.026,tunnel)):max(.039,hit*reach-.072)
      const blend=trail?smooth(.112,ride?.848:.713,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
      const contact=mix(gap,reach,blend)
      desired=min(desired,contact)

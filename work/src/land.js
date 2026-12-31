@@ -7,6 +7,7 @@ import {T,Frame,segment,Batch,edge,inside,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
 import {stringLights} from './breeze.js'
 import {carpet} from './leaf.js'
+import {passageAt,pavementHeight,isOver} from './under.js'
 import {treeHue} from './forest.js'
 export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278,.105,.144,.146,.148,.148,.166,.148,.134]
 const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae,0x6b8c45,0x627e41,0xab604e,0x707469,0x7a955c,0x419ba4,0xc67951,0xc7ae89]
@@ -128,7 +129,15 @@ export function treeBase(b,t,level,nav){
  }
  if(typ===7)return
  let gold=typ===5||typ===3||typ===4
- const grade=(dx,dz,a=0)=>{
+ // At Embarcadero and California, a tree on the verge can scatter
+ // leaves several metres into the open descent. The uncut terrain
+ // there would put them at eye height. Keep the decks above the bores.
+ const slope=x> -328&&x< -51&&(z>800&&z<1001||nav.city?.oldPaloAlto&&z>2465&&z<2665)
+ const grade=(dx,dz)=>{
+  if(slope){
+   const X=x+dx,Z=z+dz,cut=passageAt(X,Z)
+   if(cut&&!isOver(X,Z))return pavementHeight(cut,X,Z)
+  }
   if(k===2&&!t[7]&&abs(dz)<.845&&abs(dx)<.91)return .184
   const y=nav.height(x+dx,z+dz)
   if(k!==2&&!t[7]&&dx*dx+dz*dz<r*r)return max(soil+.02-.02*hypot(dx,dz)/r,y)
@@ -146,7 +155,7 @@ export function treeBase(b,t,level,nav){
   let X=d*cos(a),Z=d*sin(a)
   if(k===2){if(i<3)Z=-Math.sign(z)*rand.b(1.58,1.98);else Z*=.51}
   let w=rand.b(.87,2.25),y=grade(X,Z)
-  if(k===2&&abs(Z)<.8&&abs(X)<1.1)continue
+  if(k===2&&abs(Z)<.8&&abs(X)<1.1||slope&&y<0)continue
   if(abs(grade(X,Z+w*.29)-y)>.047||abs(grade(X+w*.27,Z)-y)>.048)w*=.61
   const q=f.sub(X,Z,(k===2?.22:1)*rand.b(-pi,pi))
   q.flat(0,y+(y===0?.014:.004)+rand()*.008,0,w,w*rand.b(.64,1.04),base,M.LITTER,[0,0,1,1],rand.b(.791,.978))
@@ -158,7 +167,9 @@ export function markings(b,r,lod,guides,intersections=[]){
  if(kind===4||!paint)return
  for(let k=0;k<pts.length-2;k+=2){
   const f=segment(b,...pts.slice(k,k+4)),len=f.len
-  if(name==='El Camino Real'&&f.z> -158&&f.z<(connected?1404:182))continue
+  // The split carriageways around Cal Ave carry separately surveyed
+  // arrows and lane lines. The median already divides the two flows.
+  if(name==='El Camino Real'&&(f.z>2200||f.z> -158&&f.z<(connected?1404:182)))continue
   // The two segments meeting Tower Drive have channelized approaches
   // and the yellow school crossing. palySignal handles their markings.
   if(name==='Embarcadero Road'&&(pts[k]===-377.7||pts[k+2]===-377.7))continue
@@ -191,6 +202,8 @@ export function markings(b,r,lod,guides,intersections=[]){
 }
 export function junction(b,record,lod){
  const [x,z,roads]=record,avenue=roads.some(a=>a[0]==='University Avenue')
+ // The bike boulevard supplies its own diverters, crossing paint and stops.
+ if(abs(x-170.5)<1.7&&z>1530&&z<2534)return
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm
