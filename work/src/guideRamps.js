@@ -6,7 +6,9 @@ import {rampPair} from './sidewalk.js'
 import {abs,hypot,max,min,cos,sin} from './palette.js'
 
 export function crossings(nav){
- const out=[]
+ // A narrow storefront walk can also disappear between 75 cm grid
+ // samples. Reuse the landing and sightline checks at both ends.
+ const out=nav.frontWalks?.slice()||[]
  for(const [X,Z,arms] of nav.city.i){
   for(const arm of arms){
    if(arm[5]!==3)continue

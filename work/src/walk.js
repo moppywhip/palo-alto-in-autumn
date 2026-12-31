@@ -135,6 +135,9 @@ export class Paths{
   for(const shop of mallRooms)paint([shop.outline],0)
   for(const shop of anchors)paint([shop.outline],0)
   if(connected)paint([campusOutline],0)
+  // Real storefront paving covers some older grass verges. Apply its
+  // weight before blocking building outlines and street furniture.
+  for(const walk of g.frontWalks||[])paint([walk.loop],weights[2])
   for(let foot of g.footprints)paint([foot],0)
   for(const p of paving)if(p.weight>0&&!p.lower)paint([p.loop],p.weight)
   if(connected)for(let [[x,z],[X,Z]] of galvezWalks){

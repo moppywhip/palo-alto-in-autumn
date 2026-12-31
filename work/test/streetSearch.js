@@ -9,6 +9,7 @@ import {World} from '../src/world.js'
 import {Paths} from '../src/walk.js'
 import {streets} from '../mac/streets.mjs'
 import {calUnderPaths,street,passage} from '../src/calUnderPlan.js'
+import {odoriPoint} from '../src/calOxfordOdoriPlan.js'
 import {trackX} from '../src/track.js'
 import {withinMap} from '../src/grounding.js'
 
@@ -99,10 +100,19 @@ if(world.data.oldPaloAlto){
    const p={x,z,cut:null},goal={x:end[0],z:end[1]}
    const trail=plan.build(p,goal)
    assert(trail&&trail.total<limit,name+' took a detour')
+   let onRow=0
    for(let i=0;!trail.finished&&i<limit*6;i++){
     trail.advance(world.nav,p,.218)
+    if(name==='Oxford to College'){
+     const [s,d]=odoriPoint(p.x,p.z)
+     if(s>.25&&s<31.25){
+      assert(d<-.24&&d>-2.38&&world.nav.floor(p)>.125,'Left the Odori sidewalk at '+[s,d])
+      onRow++
+     }
+    }
     assert(withinMap(p.x,p.z,world.data),name+' left the map')
    }
+   if(name==='Oxford to College')assert(onRow>=140,'Missed the shopfronts')
    assert(trail.finished&&Math.hypot(p.x-goal.x,p.z-goal.z)<.06,name+' short of destination')
   }
  }
