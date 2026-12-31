@@ -50,7 +50,9 @@ export const walkIns=[
  university('Yummy Future',170,-35.75,9.55,S),
  university('Palo Alto Bicycles',171,-29.625,-9.75,N),
  university('NODE',180,-12.035,11.325,S),
- university('Phở Hà Nội',185,-8.67,-11.295,corner),
+ // Pull up beside the drum, clear of the people on the diagonal
+ // from the crossing, looking squarely through the centre door.
+ university('Phở Hà Nội',185,-9.626,-11.885,corner),
  university('Araki Sushi',201,10.635,-10.325,N),
  university('Scoop Microcreamery',203,17.75,-9.175,N),
  university('Oklava Café',205,21.25,-10.584,N),

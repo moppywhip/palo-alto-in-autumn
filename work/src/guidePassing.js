@@ -45,8 +45,15 @@ function crossingPass(q,x,z,u,v,dt,pace,horizon){
  return d
 }
 
-function clear(path,nav,list,arc,pace,margin,dt,under){
+function clear(path,nav,list,arc,pace,margin,dt,under,bike){
  const base=path.at
+ if(bike&&arc.previous){
+  // A person moving sideways to give room may briefly appear closer
+  // to the opposite lane. Don't double back across the width of the
+  // sidewalk in the length of the bicycle.
+  const [X,Z]=path.point(base),[u,v]=guidedPoint(path,base)
+  if((u-X)*arc.x+(v-Z)*arc.z<0&&hypot(arc.x+X-u,arc.z+Z-v)>.79*(arc.in-base))return false
+ }
  const steps=Math.ceil((arc.end-base)/.22)
  for(let i=1;i<=steps;i++){
   const d=(arc.end-base)*i/steps
@@ -66,7 +73,15 @@ function clear(path,nav,list,arc,pace,margin,dt,under){
    if(abs(y-q.y)>.686)continue
    const [X,Z]=expected(q,time)
    const dx=x-X,dz=z-Z
-   if(dx*dx+dz*dz<(q.r+margin)**2)return false
+   const r2=dx*dx+dz*dz
+   if(r2<(q.r+margin)**2)return false
+   // The front wheel cuts across a stationary bystander as a rider
+   // straightens. Test the tangent at the back of the turn as well.
+   if(bike&&r2<1.37&&!q.fx&&!q.fz){
+    const [a,b]=offset(path,base+max(0,d-.48),arc)
+    const k=.552/max(.025,hypot(x-a,z-b))
+    if((dx+(x-a)*k)**2+(dz+(z-b)*k)**2<(q.r+.209)**2)return false
+   }
   }
  }
  return true
@@ -80,7 +95,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  const horizon=min(bike?5.96:4.23,pace*1.19,path.left-.62)
  // Look for the closest predicted encounter on the next stretch. Include
  // a crossing walker's motion, even if they are to one side just now.
- let best=Infinity,hit,at=0
+ let best=Infinity,hit,at=0,oncoming=Infinity
  const [x,z]=path.point(start),[X,Z]=path.point(start+horizon)
  if(horizon<=.81)return
  const u=(X-x)/horizon,v=(Z-z)/horizon
@@ -90,7 +105,8 @@ export function planPass(path,nav,p,list,speed,bike,dt){
   const dx=q.x-x+(q.fx||0)*dt,dz=q.z-z+(q.fz||0)*dt
   const U=u-(q.fx||0)/pace,V=v-(q.fz||0)/pace
   const d=q.signal?crossingPass(q,x,z,u,v,dt,pace,horizon):(dx*U+dz*V)/max(.01,U*U+V*V)
-  if(d<.81||d>horizon||d>=best)continue
+  const opposed=bike&&q.signal&&q.fx*u+q.fz*v<-.33
+  if(d<.81||d>horizon||d>=best&&!opposed)continue
   const s=start+d,[a,b]=guidedPoint(path,s)
   // Hold the chosen side until the first person's shoulders clear.
   // A second encounter beyond them can extend the passing motion.
@@ -98,7 +114,10 @@ export function planPass(path,nav,p,list,speed,bike,dt){
   const [qx,qz]=expected(q,d/pace+dt)
   const ax=qx-a,az=qz-b
   if(ax*ax+az*az>(q.r+(path.pass?.379:bike?.56:.477))**2)continue
-  hit=q;best=d;at=s
+  // Keep the opposing lane in view even when a waiting person is
+  // slightly closer. Both can occupy the same stretch of curb ramp.
+  if(opposed)oncoming=min(oncoming,d)
+  if(d<best){hit=q;best=d;at=s}
  }
  if(!hit)return
  const [a,b]=path.point(at),[A,B]=path.point(at+.9)
@@ -116,7 +135,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  if(end-at<.81)return
  const duration=min(best*.4,shoulder)
  let first
- for(const room of [bike?.747:.659,.494,.374]){
+ for(const room of (bike&&hit.signal?[.747,.494,.374,.956,1.111]:[bike?.747:.659,.494,.374])){
   for(const sign of [preferred,-preferred]){
    const bias=side+sign*(hit.r+room)
    if(abs(bias)>min(1.587,best*.63,(end-at)*.68))continue
@@ -125,7 +144,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
     const hold=min(shoulder+extra,(finish-at)*.718)
     const arc={start,in:at-duration,out:at+hold,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
     first??=arc
-    if(clear(path,nav,list,arc,pace,min(.371,room-.013),dt,p.cut)){
+    if(clear(path,nav,list,arc,pace,min(.371,room-.013),dt,p.cut,bike)){
      path.pass=arc
      return
     }
@@ -141,11 +160,17 @@ export function planPass(path,nav,p,list,speed,bike,dt){
    for(const sign of [preferred,-preferred]){
     const bias=side+sign*(hit.r+room)
     if(abs(bias)>min(pace>3.6?.363:.763,best*.427))continue
-    const finish=min(path.total,at+(pace>3.6?2.153:1.113)+abs(bias)*1.12)
-    const arc={start,in:at-min(.377,duration),out:at+.384,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
-    if(clear(path,nav,list,arc,pace,.354,dt,p.cut)){
-     path.pass=arc
-     return
+    const returnRun=(pace>3.6?2.153:1.113)+abs(bias)*1.12
+    // When braking behind another walker we can return to the lane
+    // sooner for a shallow correction. Keep the peak slope below 1:2.
+    for(const run of [returnRun,1.11+3.1*abs(bias)]){
+     if(run>returnRun)continue
+     const finish=min(path.total,at+run)
+     const arc={start,in:at-min(.377,duration),out:at+.384,end:finish,x:nx*bias,z:nz*bias,previous:path.pass}
+     if(clear(path,nav,list,arc,pace,.354,dt,p.cut,bike)){
+      path.pass=arc
+      return
+     }
     }
    }
   }
@@ -154,7 +179,7 @@ export function planPass(path,nav,p,list,speed,bike,dt){
  passPair(path,nav,p,list,hit,first,at,pace,bike,dt)
  // The last few metres into a busy crossing may have no open line.
  // Ease off before the pinch point and forecast again at the new speed.
- if(bike&&hit.signal&&prior===path.pass){
+ if(bike&&prior===path.pass&&(hit.signal||oncoming<best+1.37)){
   path.approach=Math.sqrt(2.8**2+2*4.31*max(0,best-1.7))
  }
 }
@@ -192,7 +217,7 @@ function passPair(path,nav,p,list,hit,first,at,pace,bike,dt){
   for(const finish of [end,center+(bike?4.36:2.82)]){
    if(finish>end)continue
    const arc={start,in:center-.31,out:center+shoulder,end:finish,x:-v*bias,z:u*bias,previous:first}
-   if(clear(path,nav,list,arc,pace,.366,dt,p.cut)){
+   if(clear(path,nav,list,arc,pace,.366,dt,p.cut,bike)){
     path.pass=arc
     return
    }
@@ -268,6 +293,20 @@ export function leaveRoom(nav,line,t,dt,bike){
  const d=Math.sqrt(d2),pad=bike?1.215:line.bike?.89:.788
  if(!bike&&d>pad+.4)return
  nx/=max(.0001,d);nz/=max(.0001,d)
+ // On a narrow sidewalk the nearest side can lead into a wall or
+ // over the curb. Look for landing room before committing to that
+ // side and give the other lane time to open up.
+ let signed=d
+ if(!bike&&line.bike&&!a.campus&&h>.174&&d<.739&&a.s){
+  const open=(side)=>{
+   const step=.774*side-d
+   const A=x+h*vx+nx*step,B=z+h*vz+nz*step
+   return !nav.occupied(A,B,.265)&&!nav.inside(A,B)&&abs(nav.height(A,B)-y)<.082
+  }
+  if(!open(1)&&open(-1)){
+   nx=-nx;nz=-nz;signed=-d
+  }
+ }
  // A rider keeps rolling during a swerve. Limit the correction relative
  // to that moving point, including the return to the original lane.
  const budget=dt*(bike?2.117:max(2.396,speed+1.23))
@@ -275,7 +314,7 @@ export function leaveRoom(nav,line,t,dt,bike){
  const rest=hypot(t.x-bx,t.z-bz)
  const gain=bike?min(1,budget/max(.00001,rest)):1
  const px=bx+(t.x-bx)*gain,pz=bz+(t.z-bz)*gain
- const miss=(px-x)*nx+(pz-z)*nz+d
+ const miss=(px-x)*nx+(pz-z)*nz+signed
  let push=max(0,pad*smooth(bike?1:.64,bike?.226:.108,h)-miss)
  if(!push&&(!bike||rest<=budget||rest>2.94))return
  for(let j=0;j<4;j++,push*=.6){
@@ -312,12 +351,12 @@ export function leaveRoom(nav,line,t,dt,bike){
 // When the sidewalk narrows between a shop and a tree, the guide may
 // have no room for a full passing arc. Match the person ahead until
 // there's space to overtake. A faster rider can then pull away again.
-export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false){
+export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false,heading=null){
  if(speed<.82||(!list?.length&&!path.slow)||path.left<.36||p.lift||p.below||p.deck)return speed
  const d=min(.73,path.left),[x,z]=guidedPoint(path,path.at+d)
  const len=max(.01,hypot(x-p.x,z-p.z))
  const u=(x-p.x)/len,v=(z-p.z)/len,y=nav.floor(p)
- let pace=min(speed,path.approach??Infinity)
+ let pace=min(speed,path.approach??Infinity),brake=speed
  for(const q of list||[]){
   if(abs(q.y-y)>.686)continue
   const X=q.x-p.x,Z=q.z-p.z
@@ -334,6 +373,23 @@ export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false){
     continue
    }
   }
+  // The handlebars lag a change of line. Keep the actual front tyre
+  // back from the heels of a slower walker until it clears the turn.
+  if(bike&&heading!=null&&forward>.47&&forward<3.6&&ahead>.53&&ahead<3.08){
+   const a=Math.cos(heading),b=Math.sin(heading)
+   const lateral=abs(Z*a-X*b)
+   const space=X*a+Z*b-.552
+   if(lateral<q.r+.205&&space>0){
+    const room=space-Math.sqrt((q.r+.264)**2-lateral*lateral)
+    const bound=fx*a+fz*b+max(-.68,min(0,room*3.5))+max(0,room*1.98)
+    pace=min(pace,max(.69,bound))
+    // Two people squeezing past each other can step sideways instead of
+    // forward. Even if the stride forecast still points down the street,
+    // be ready to stop a tyre's width short of the current position.
+    if(!q.signal&&forward>.68*hypot(fx,fz)&&lateral<q.r+.125)
+     brake=min(brake,Math.sqrt(.38**2+2*6.78*max(0,room+.047)))
+   }
+  }
   if(ahead<.05||ahead>speed*.85+.73||forward<.31||forward>speed+.79)continue
   // Once our shoulders have passed, don't brake as the guide curves
   // back into the same lane. That strands us in front of the passer.
@@ -342,7 +398,7 @@ export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false){
   if(gap>q.r+.416)continue
   // Leave the same distance from the leading tyre to the pedestrian
   // as from the toes of a walker. The rider is above the crank.
-  const room=ahead-(bike?1.042:.49)-q.r
+  const room=ahead-(bike?1.237:.49)-q.r
   // If the person in front changes lane into the gap, allow a small
   // drop below their pace until the following distance has recovered.
   if(room<0){
@@ -351,9 +407,95 @@ export function walkingPace(path,nav,p,list,speed,dt,last=speed,bike=false){
  }
  // Keep the change of speed continuous when a lane is opening and
  // closing in front of us. Braking for a crossing still takes priority.
+ pace=min(pace,brake)
  if(pace<speed)path.slow=true
  if(!path.slow)return speed
- if(pace<last)return min(speed,max(pace,last-9.6*dt))
+ if(pace<last)return min(brake,max(pace,last-9.6*dt))
  if(speed<=last+3.72*dt)path.slow=false
  return min(pace,last+3.72*dt)
+}
+
+// A selected gap can close as the guide rounds a corner. Sweep the
+// frame and both wheels down the curve at riding height, accounting
+// for the short time it takes the rider to turn into a change of line.
+// Use only for near encounters. Most people are well off our line.
+function ridingGap(path,p,arc,pace,dt,heading,list,reach){
+ let x=p.x,z=p.z,t=dt,clearance=2,where=0,who
+ const start=path.at,n=Math.ceil(reach/.158)
+ let u=Math.cos(heading),v=Math.sin(heading)
+ for(let i=1;i<=n;i++){
+  const at=reach*i/n,[X,Z]=offset(path,start+at,arc)
+  const dx=X-x,dz=Z-z,r=max(.001,hypot(dx,dz))
+  const span=r/pace
+  const blend=1-Math.exp(-span*6.25)
+  u=mix(u,dx/r,blend);v=mix(v,dz/r,blend)
+  const len=max(.01,hypot(u,v));u/=len;v/=len
+  t+=span;x=X;z=Z
+  for(const q of list){
+   const [A,B]=expected(q,t)
+   const a=A-X,b=B-Z
+   if(abs(a)>1.66||abs(b)>1.66)continue
+   const f=abs(a*u+b*v)-.552,l=b*u-a*v
+   const gap=min(Math.sqrt(a*a+b*b)-.345,Math.sqrt(f*f+l*l)-.206)-q.r
+   if(gap<clearance){clearance=gap;who=q;where=at}
+  }
+ }
+ return {clearance,who,where}
+}
+
+export function bicycleGap(path,nav,p,list,pace,dt,heading){
+ if(!list.length||p.below||p.terrace||p.deck||p.lift||p.cut||pace<.44||path.left<1.63)return pace
+ const level=nav.floor(p),reach=min(4.72,pace*1.086,path.left-.47)
+ const near=list.filter(q=>abs(level-q.y)<.686&&abs(p.x-q.x)<reach+2.24&&abs(p.z-q.z)<reach+2.24)
+ if(!near.length)return pace
+ const {clearance,who,where}=ridingGap(path,p,path.pass,pace,dt,heading,near,reach)
+ if(clearance>-.033)return pace
+ const start=path.at
+ const [x,z]=path.point(start),[A,B]=path.point(start+max(.86,where))
+ const d=max(.01,hypot(A-x,B-z)),u=(A-x)/d,v=(B-z)/d
+ const vx=who.fx||0,vz=who.fz||0,forward=u*vx+v*vz
+ const ahead=(who.x-p.x)*u+(who.z-p.z)*v
+ if(ahead<.08||ahead>reach+1.54)return pace
+ // Do not start a pass that swings the wheel across someone already
+ // alongside. Stay on the current line if its next metre is safer.
+ if(path.pass?.start===start){
+  const prior=path.pass.previous
+  const keep=ridingGap(path,p,prior,pace,dt,heading,near,reach)
+  if(keep.clearance>max(.016,clearance+.109)){
+   path.pass=prior
+   return pace
+  }
+ }
+ const [bx,bz]=guidedPoint(path,start+where)
+ const [cx,cz]=path.point(start+where)
+ const side=(bz-cz)*u-(bx-cx)*v
+ const hold=max(.46,where+.39)
+ const at=min(hold-.191,max(.327,where-.386))
+ let best=clearance,winner
+ for(let size of [.203,.39,.587,.793,1.06]){
+  if(size>at*.78)break
+  for(let sign of [1,-1]){
+   const bias=side+sign*size
+   if(abs(bias)>1.52)continue
+   const end=min(path.total,start+hold+1.56+abs(bias)*2.22)
+   if(end<start+hold+.94)continue
+   const arc={start,in:start+at,out:start+hold,end,x:-v*bias,z:u*bias,previous:path.pass}
+   const gap=ridingGap(path,p,arc,pace,dt,heading,near,reach)
+   if(gap.clearance<max(-.017,best+.085))continue
+   if(!clear(path,nav,near.filter(q=>!q.fx&&!q.fz||q.signal),arc,pace,.317,dt,p.cut,true))continue
+   winner=arc;best=gap.clearance
+  }
+  if(best>=.105)break
+ }
+ if(winner)path.pass=winner
+ if(best<-.106&&forward<-.28&&ahead<3.47&&pace>2.92){
+  path.slow=true
+  return max(2.92,pace-dt*7.84)
+ }
+ if(best<.004&&forward>.24&&forward<pace+.5){
+  const room=ahead-1.14
+  const limit=Math.sqrt(forward*forward+2*5.7*max(0,room))+min(0,room*1.617)
+  return min(pace,max(.55,limit,pace-8.9*dt))
+ }
+ return pace
 }

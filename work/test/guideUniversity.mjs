@@ -53,4 +53,15 @@ for(const delay of offsets)for(const from of [deli,theatre])for(const bike of [t
  trip(from,from===deli?theatre:deli,bike,delay)
 // A pedestrian crosses the last half metre as the rider stops at the door.
 for(const delay of process.env.AUTUMN_EXTENDED?[-.57,-.43,-.23,0,.23,.47,.675]:[0])trip(deli,pho,true,delay)
+// Approaching from the theatre puts the front wheel beside the signal queue.
+trip(theatre,pho,true,0)
+if(process.env.AUTUMN_EXTENDED){
+ for(const delay of [-1.243,-2.26,-1.356])
+  for(const hz of [30,60])trip(theatre,pho,true,delay,hz)
+ // Include mid-turn crossings where the handlebars are still catching up
+ // with the guide path. The same start time can meet a different stride at 60 Hz.
+ for(const delay of [39.377,48.684,54.698,55.008,60.044,62])
+  for(const hz of [30,60])trip(theatre,deli,true,delay,hz)
+ for(const delay of [26.681,43.028])trip(deli,theatre,true,delay,60)
+}
 console.log({frames,distance,closest,wheel})

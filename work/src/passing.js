@@ -115,9 +115,21 @@ export function walkClear(nav,p,a,b,list){
 // still close the gap by moving into the same space. Clip just that
 // component of the new step against the tangent at their old position.
 // This cannot add speed or reverse the direction of travel.
-export function yieldStep(nav,t,x,z){
+export function yieldStep(nav,t,x,z,bearing){
+ if(bearing!=null&&abs(t.x-x)<1.24&&abs(t.z-z)<1.24){
+  // The tail of the bike swings across the sidewalk when the guide
+  // turns in toward a doorway. Use the actual rendered heading, even
+  // on the frame where the visitor arrives and the guide lets go.
+  const u=.552*cos(bearing),v=.552*sin(bearing)
+  const tyre=.236+.294*t.a.s
+  yieldCircle(nav,t,x+u,z+v,tyre)
+  yieldCircle(nav,t,x-u,z-v,tyre)
+ }
+ yieldCircle(nav,t,x,z,.33+.309*t.a.s)
+}
+
+function yieldCircle(nav,t,x,z,r){
  const a=t.a,dx=a.lastX-x,dz=a.lastZ-z
- const r=.33+.309*a.s
  if((t.x-x)**2+(t.z-z)**2>=r*r)return
  const d=hypot(dx,dz)
  if(d<.001||d>r+.615)return

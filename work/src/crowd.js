@@ -1143,7 +1143,7 @@ export class Crowd{
       t.x=x;t.z=z
      }
     }
-    if(d<2.48)yieldStep(this.nav,t,px,pz)
+    if(d<2.48)yieldStep(this.nav,t,px,pz,follow?.w?.bike?follow.yaw:null)
    }
   }
   // All feet are now placed for this tick, including neighbors emitted
