@@ -1,7 +1,9 @@
 // Bryant at Lowell. RoadEdge supplies both triangular kerbs. The short
 // central post is offset from the street centre in the 3DEP returns.
 import {oregonCorner} from './oregonCorner.js'
+import {pic,textFit} from './atlas.js'
 import {Frame} from './mesh.js'
+import {hydrant} from './furnish.js'
 import {stopPost,stopWord} from './junctions.js'
 import {M,pi,cos,sin} from './palette.js'
 
@@ -22,15 +24,63 @@ function lowellPost(b,record,level){
  }
 }
 
+// Rinconada's south verge, between the driveway and eastbound stop.
+const rinconada=[159.74,2112.08]
+function yellowHydrant(b,height,l){
+ hydrant(new Frame(b,...rinconada,pi,height),l,0)
+}
+
+// The bicycle marker sits south of the timber pole, facing riders on the
+// way into town. Keep its post clear of the path through the river rock.
+const marker=[176.76,2111.18]
+function bikeMarker(b,height,l){
+ const q=new Frame(b,...marker,.019,height)
+ const zinc=0xa5a89f,y=2.474
+ q.pole(0,0,0,y+.234,.034,zinc,M.METAL,.034,l?10:6)
+ q.box(0,y,.045,.613,.595,.013,l?0x88918b:0x076351,M.METAL)
+ if(!l)return
+ const sign=pic('bryant-bike-boulevard',320,312,(g,w,h)=>{
+  g.fillStyle='#05685e'
+  g.fillRect(0,0,w,h)
+  g.strokeStyle='#f3f4e7'
+  g.lineWidth=6
+  g.beginPath();g.roundRect(6,6,w-12,h-12,22);g.stroke()
+  g.lineWidth=10;g.lineCap='round';g.lineJoin='round'
+  for(const x of [86,233]){
+   g.beginPath();g.arc(x,142,48,0,pi*2);g.stroke()
+  }
+  g.beginPath()
+  g.moveTo(86,142);g.lineTo(113,83);g.lineTo(118,43);g.lineTo(135,39)
+  g.moveTo(112,81);g.lineTo(196,81);g.lineTo(233,142);g.lineTo(174,151)
+  g.lineTo(112,81);g.moveTo(174,151);g.lineTo(200,60)
+  g.moveTo(184,60);g.lineTo(213,60)
+  g.moveTo(174,151);g.lineTo(178,177);g.stroke()
+  textFit(g,'BIKE BOULEVARD',160,250,275,51,'Narrow',600,'#f5f5e9',1.2)
+ })
+ q.front(0,y,.053,.612,.594,0xffffff,M.SIGN,sign)
+ if(l===2){
+  for(const h of [y-.2,y+.208]){
+   q.pole(0,0,h-.016,.032,.041,0x747972,M.METAL,.041,10)
+   q.disk(0,h,.055,.008,.008,zinc,M.METAL,7)
+  }
+  q.pole(0,0,.002,.088,.048,0x898c80,M.METAL,.043,9)
+ }
+}
+
 export function bryantBikeBoulevard(world,insert){
  if(!world.data.oldPaloAlto)return
  oregonCorner(world,insert)
  insert(postX,postZ,lowellPost,null,1)
+ insert(...marker,bikeMarker,world.nav.height(...marker),1)
+ insert(...rinconada,yellowHydrant,world.nav.height(...rinconada),1)
  for(const approach of stops)addStop(world,insert,approach)
 }
 
 export function bryantBikeWalls(nav){
- if(nav.city.oldPaloAlto)nav.disc(postX,postZ,.124)
+ if(!nav.city.oldPaloAlto)return
+ nav.disc(postX,postZ,.124)
+ nav.disc(...marker,.063)
+ nav.disc(...rinconada,.246)
 }
 
 const half=pi*.5,W=half,E=-half,N=pi,S=0

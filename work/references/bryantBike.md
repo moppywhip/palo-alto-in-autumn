@@ -33,3 +33,7 @@ Approach is the side the driver comes from. East is +x, south is +z. Each pair g
 | N California | S | 173.38,2452.64 | 172.31,2456.67 | 176.66,2453.26 |
 
 The centerline break at z2528.88 is a survey seam. The expressway approach begins around z2643 with a double yellow line and a bar at z2657. The crosswalk and KEEP CLEAR are farther south.
+
+## Rinconada
+
+The turquoise Bike Boulevard marker has its own slim post east of the curb. The adjacent utility pole carries two horizontal brackets. Across the street the yellow hydrant stands in the opposite planting strip. Shapes, lettering and finish are hand drawn from the street views. The collision footprints follow the individual posts and hydrant, leaving the pavement behind them open.

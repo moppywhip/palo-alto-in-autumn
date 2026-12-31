@@ -16,8 +16,8 @@ export const bryantRun=[
  [176.666,1787.693,11.645,0,9.752], [176.583,1817.258,14.23,1,12.425],
  [176.527,1867.49,14.15,3,12.165], [177.247,1911.969,14.51,0,12.439],
  [176.465,1955.15,14.22,0,12.36], [176.476,1984.24,14.35,3,12.47],
- [176.53,2019.099,14.55,1,12.45], [177.131,2063.23,13.043,1,11.35],
- [176.39,2110.105,12.79,0,11.03], [176.372,2149.48,14.104,1,12.358],
+ [176.53,2019.099,14.55,1,12.45], [176.44,2063.99,12.837,1,11.097],
+ [176.399,2110.099,12.8,0,11.06], [176.372,2149.48,14.104,1,12.358],
  [176.335,2174.38,13.055,1,11.07], [176.36,2215.498,12.85,1,11.35],
  [176.54,2256.415,12.788,0,10.325], [176.22,2300.23,13.116,3,10.173],
  [176.409,2340.653,13.04,3,10.829], [176.577,2384.117,12.822,0,10.651],
@@ -25,6 +25,46 @@ export const bryantRun=[
  [176.71,2510.65,12.926,1,11.15], [176.57,2546.88,11.551,1,9.752],
  [176.53,2584.034,11.609,3,9.871], [176.592,2621.063,11.632,3,9.844]
 ]
+// The post beside the 1975 driveway leans toward Seale. Keep both wires
+// and hardware on the sloping centreline, including the low spool pair.
+function porticoAxis(b,y){
+ const [x,z]=bryantRun[15],t=(y-.074)/(13.21-.074)
+ return new Frame(b,x-.19*t,z-.44*t,pi/2)
+}
+function porticoPost(b,args,l){
+ const f=porticoAxis(b,.074),head=porticoAxis(b,13.21)
+ b.tube(f.p(0,.052,0),head.p(0,13.21,0),.19,.12,timber,M.PLANK,l===2?15:9)
+ head.pole(0,0,13.209,.019,.122,0x584435,M.METAL,.122)
+ const row=args[0]
+ for(const h of [row[2],row[4]])support(porticoAxis(b,h),h,l,false,timber,pins)
+ if(!l)return
+ for(const y of [.62,.924,1.228]){
+  const a=porticoAxis(b,y),r=.198-y*.0053
+  a.pole(0,0,y,.055,r,0xf0bc50,M.MATTE,r,13)
+ }
+ const q=porticoAxis(b,7.75)
+ for(const d of [-1,1]){
+  q.box(0,7.75,.19*d,.12,.185,.155,steel,M.METAL)
+  q.pole(0,.253*d,7.683,.134,.054,0x4a3d34,M.METAL,.054,9)
+  if(l===2)for(const y of [7.699,7.782])q.pole(0,.253*d,y,.019,.071,0x746958,M.METAL,.071,11)
+ }
+}
+// The two rails above the Rinconada sidewalk attach to the timber
+// itself. The bicycle sign has its own light-gauge post farther south.
+function rinconadaPost(b,args,l){
+ post(b,args,l)
+ if(!l)return
+ const [[x,z]]=args,q=new Frame(b,x,z)
+ q.pole(0,0,1.259,.055,.203,0xeac060,M.MATTE,.203,11)
+ for(const y of [2.756,3.032]){
+  q.pole(0,0,y-.029,.058,.192,steel,M.METAL,.192,12)
+  q.pipe([.131,y,.016],[1.687,y,.016],.027,steel,M.METAL,.026,l===2?10:6)
+  if(l===2){
+   q.box(.196,y,.011,.083,.093,.091,0x6d6d65,M.METAL)
+   q.pipe([1.644,y,.016],[1.727,y,.016],.031,0xb8b5a7,M.METAL,.03,9)
+  }
+ }
+}
 const washington=bryantRun[23],california=bryantRun[24],end=bryantRun.at(-1)
 const pins=[-1.117,1.128]
 export const northCalifornia=[
@@ -60,6 +100,10 @@ function branch(b,[row,a],l){
 // upper arm leans north by half a metre, so its tips are independent.
 export function contact(row,a,which,d){
  if(row===servicePost)return serviceTip(which,d)
+ if(row===bryantRun[15]){
+  const h=which===2?7.75:which===1?row[4]:row[2]
+  return porticoAxis(null,h).p(0,which===2?h:h+.303,which===2?d*.253:d<0?pins[0]:pins[1])
+ }
  const spur=a!==pi/2
  const q=new Frame(null,row[0],row[1],a)
  if(spur&&row.length>3){
@@ -115,7 +159,8 @@ export function bryantLines(nav,insert,lights){
    const [x,z,h]=row
    if(row!==servicePost&&(rows===bryantRun||prev)){
     nav.disc(x,z,h>13.4?.221:.197)
-    insert(x,z,a===pi/2?post:branch,[row,a,pins],h+.55)
+    const draw=row===bryantRun[15]?porticoPost:row===bryantRun[16]?rinconadaPost:a===pi/2?post:branch
+    insert(x,z,draw,[row,a,pins],h+.55)
    }
    if(prev){
     const len=hypot(x-prev[0],z-prev[1])

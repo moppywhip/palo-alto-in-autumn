@@ -12,7 +12,18 @@ setPrinter(()=>[0,0,1,1])
 const d=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(d),g=world.nav,b=world.batch
 assert.equal(bryantRun.length,30)
+assert(g.occupied(176.76,2111.18,.03),'Rinconada bike marker')
+assert(!g.occupied(177.87,2111.18,.32),'walk on the block side of the bike marker')
+assert(g.occupied(159.74,2112.08,.02),'hydrant missing from Rinconada')
+assert(!g.occupied(159.74,2113.37,.33),'cannot pass the hydrant')
+assert.deepEqual(bryantRun[16],[176.399,2110.099,12.8,0,11.06])
 assert.equal(bryantRun[25],servicePost)
+assert(g.occupied(176.44,2063.99,.05))
+assert(!g.occupied(177.131,2063.23,.32),'old pole still blocks the walk')
+for(const [k,y]of [13.14,11.4,7.75].entries()){
+ const tip=contact(bryantRun[15],Math.PI/2,k,1)
+ assert(Math.abs(tip[1]-y)<.001&&tip[2]>2063.55&&tip[2]<2063.75)
+}
 const {abs,hypot,PI}=Math
 let pieces=0,conductors=0,risers=0,triangles=0
 const checked=new Set()
