@@ -1,6 +1,8 @@
 // The 200 block of Lincoln, Palo Alto. Scene coordinates are metres
 // in the same surveyed frame as the Stanford Theatre and University Ave.
 // Survey provenance and exterior approximations in references/lincoln.md.
+import {laneDGarages} from './laneDGarages.js'
+import {laneDYards} from './laneDWest.js'
 import {lincolnRoofs} from '../geo/lincoln.js'
 import {Frame,edge} from './mesh.js'
 import {M,pi,cos,sin,abs,hypot,min,max,round,atan2,rng,tint,blend} from './palette.js'
@@ -25,7 +27,7 @@ import {emersonLawns,emersonCottages} from './lincolnNorth.js'
 import {porchYards,porchHomes} from './lincolnWest.js'
 import {porticoHomes,porticoLawns} from './emersonPortico.js'
 import {missionGarage} from './cowper1055.js'
-export const lincolnHomes={51038:missionGarage,66874:corner,...porticoHomes,...porchHomes,...emersonCottages,...laumeisterHomes,...bryantCorner,...osborneHomes,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair,...hipHomes}
+export const lincolnHomes={...laneDGarages,51038:missionGarage,66874:corner,...porticoHomes,...porchHomes,...emersonCottages,...laumeisterHomes,...bryantCorner,...osborneHomes,...southHomes,...ramonaHomes,...emersonTurn,...spanishHomes,...pair,...hipHomes}
 export function lincolnBlock(data){
  if(data.lincoln)return
  data.lincoln=true
@@ -73,8 +75,6 @@ export function lincolnBlock(data){
   }
   // The large overlapping masses either side of the alley are dark,
   // irregular broadleaf crowns, with a clear opening over the pavement.
-  if(t[0]===39&&t[1]===807)t.splice(2,7,3,16.836,5.176,.418,0,0,[16,-104,-101,14,49,-38,-27])
-  if(t[0]===31.75&&t[1]===810.75)t.splice(2,7,3,15.13,4.361,.458,0,0,[16,2,-157,-32,151,-33,76])
   if(t[0]===55&&t[1]===797.5)t.splice(2,7,3,16.272,7.553,.531,0,0,[16,-46,-126,127,24,-13,-36])
   if(t[0]===55.5&&t[1]===806.5)t.splice(2,7,3,15.539,6.844,.512,0,0,[3,-81,-27,-102,87,-62,32])
   if(t[1]!==837.4)continue
@@ -82,6 +82,7 @@ export function lincolnBlock(data){
   if(t[0]===21.9)t.splice(2,8,5,7.527,2.847,.241,1,0,[5,16,-16,-41,-22,27,-48],'Magnolia grandiflora')
   if(t[0]===30.7)t.splice(2,8,5,8.516,3.078,.266,1,0,[5,-47,-4,19,32,-65,-33],'Magnolia grandiflora')
  }
+ laneDYards(data)
 }
 
 function flue(q,l){

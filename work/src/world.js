@@ -70,6 +70,7 @@ import {bryantFronts} from './bryantNorth.js'
 import {studioSite,studioCar} from './bryant215.js'
 import {cowperCourt,cowperParking} from './cowperCourt.js'
 import {prepareHomes} from './homeSurvey.js'
+import {laneDWest} from './laneDWest.js'
 import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
@@ -187,6 +188,7 @@ export class World{
   caminoMedian(insert)
   furniturePlan(this,insert)
   this.lotCars=parking(this,insert)
+  laneDWest(this,insert)
   addLocalSites(this,insert)
   hawthorneParking(this,insert)
   cowperParking(this,insert)

@@ -215,8 +215,7 @@ function walk(f,x,X,z,w,l,stone,band){
 // The small plots run in a second line to its south.
 function garden27(f,l,nav){
  const z=771.136+porch27Center
- cedarFence(f.sub(31.207,765.814),19.553,1.747,l,nav,0x855942)
- cedarFence(f.sub(40.832,771.864,pi/2),12.085,1.813,l,nav)
+ cedarFence(f.sub(27.769,765.814),12.677,1.747,l,nav,0x855942)
  clipped(f,l,nav,[[9.46,766.2,18.743,766.2,1.274,.773],[18.549,766.2,26.18,766.231,1.633,.703],
   [10.427,777.046,18.824,776.944,.768,.741,0x637032],[25.27,777.799,40.825,777.683,1.923,1.073]])
  scallopedFence(f.sub(9.114,z,pi/2),l,nav)
@@ -230,7 +229,6 @@ function garden27(f,l,nav){
 }
 function garden35(f,l,nav){
  cedarFence(f.sub(30.66,796.09),20.136,1.627,l,nav,0x956846)
- cedarFence(f.sub(40.841,787.071,pi/2),18.117,1.773,l,nav)
  clipped(f,l,nav,[[17.139,779.602,21.953,779.192,1.334,.615],
   [18.519,781.722,18.57,784.54,.778,.698],[15.275,794.827,25.792,795.438,1.796,.901],
   [10.289,796.004,15.665,795.317,1.443,.627]])

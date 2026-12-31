@@ -112,6 +112,7 @@ import {indoorWalls} from './towerStudyPlan.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
+import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
@@ -407,6 +408,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(x>33&&x<54.2&&z>724&&z<818){const k=laneDGrade(x,z,true);if(k!==null)return k}
   if(onBookSite(x,z))return 2
   if(atStanford(x,z))return stanfordSurface(x,z)
   if(x< -234&&z< -100){const a=mallSkin(x,z);if(a!==null)return a}
@@ -449,7 +451,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
+  const court=laneDGrade(x,z)??ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){
