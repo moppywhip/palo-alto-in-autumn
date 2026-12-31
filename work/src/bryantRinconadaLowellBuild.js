@@ -33,6 +33,16 @@ function screen(q,l,w,cover,segments=Math.ceil(w/3.148)){
    q.front(u,1.024,-.042,.019,1.659,0x48584a,M.FABRIC)
   }
  }
+ // One folded hem between each pair of posts, with a little
+ // exposed olive fabric where the screen wrinkles near the bottom.
+ if(l&&cover)for(let j=0;j<segments;j++){
+  const a=w*(j/segments-.5),r=w/segments
+  const p=(t,y)=>q.p(a+t*r,y,-.039+.027*Math.sin(t*pi))
+  const drop=.108+Math.sin(a*3.36)*.047
+  q.b.tri(p(.04,.271),p(.956,.26),p(.44,.297+drop),0x394b41,M.FABRIC)
+  q.b.tri(p(.08,.235),p(.961,.252),p(.42,.259+drop),0x2b3d37,M.FABRIC)
+  if(l===2)for(const t of [.09,.33,.67,.91])q.front(a+t*r,H-.031,.016,.016,.079,0x43453d,M.IRON)
+ }
  const uv=[64,0,64+w/2.069,h/2.061]
  q.front(0,(H+y)/2,0,w,h,0xa7aca6,M.FENCE,uv)
  if(!cover)q.sub(0,-.024,N).front(0,(H+y)/2,0,w,h,0xa7aca6,M.FENCE,uv)
@@ -410,7 +420,18 @@ function equipment(f,l){
  }
  if(l)for(let i=0;i<21;i++)
   freight.box((i-10)*.264,1.442,1.216,.131,2.31,.073,0xbfa974,M.METAL,15)
- freight.front(.251,2.336,1.273,2.202,.497,0x344f79,M.MATTE)
+ freight.front(.251,2.336,1.273,2.202,.497,0xe8dcbe,M.MATTE)
+ freight.front(.695,2.336,1.276,1.306,.476,0x344f79,M.MATTE)
+ if(l){
+  for(const d of [-.079,.032,.121]){
+   freight.front(-.397,2.336+d,1.281,.61+d,.026,0x4f6769)
+   freight.front(.695,2.336+d,1.281,d<0?.754:1.029,d<0?.037:.058,0xd8dfd3)
+  }
+  for(const s of both){
+   freight.box(2.986*s,2.669,0,.057,.111,2.289,0x9d8051,M.METAL,31)
+   freight.box(2.998*s,1.444,1.124,.097,2.237,.067,0x97815b,M.METAL,31)
+  }
+ }
  // Stacks of boards and partial sheeting behind the gates.
  for(const [x,z,w,d,c]of [[143.223,1696.751,3.89,1.197,0xb99268],
   [152.414,1727.923,5.565,1.272,0xa77b54],[152.173,1734.235,5.738,.887,0xc8b39b]]){
