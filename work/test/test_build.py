@@ -268,9 +268,12 @@ class Incremental(unittest.TestCase):
         key = self.base / 'mesh-key'
         key.write_bytes(b'k' * 32)
         pack = self.base / 'streets.pack'
-        blob = struct.pack('<4sI32s24xQQ', b'PAG1', 1, key.read_bytes(), 80, 5) + b'pages'
-        pack.write_bytes(blob)
-        self.assertTrue(build.pack_matches(self.base))
+        blob = struct.pack('<4sI32sI20xQQ', b'PAG1', 1, key.read_bytes(), 5, 80, 5) + b'pages'
+        for tag in (b'PAG1', b'PAG2'):
+            data = tag + blob[4:]
+            pack.write_bytes(data)
+            self.assertTrue(build.pack_matches(self.base))
+            self.assertEqual(b''.join(chunk for _, chunk in edition.mesh_assets(data)), data)
         for bad in (blob[:39], blob[:-1], blob + b'extra', b'NOPE' + blob[4:]):
             pack.write_bytes(bad)
             self.assertFalse(build.pack_matches(self.base))

@@ -18,15 +18,10 @@ struct TravelScene {
   memcpy(walk.surfaces.data(),survey.materials,survey.lines*sizeof(CampusWalk::Surface));
   walk.survey=data;
   auto& src=survey.src;
-  if(uintptr_t(src.begin)%alignof(Vertex)){
-   // Legacy OVAL0001 files can end the image section between words.
-   walk.survey=[NSData dataWithBytes:src.begin length:src.end-src.begin];
-   src=SurveyCursor(walk.survey);
-  }
   walk.runs.reserve(1070000);
   walk.cells.reserve(204000);
   for(uint32_t i=0;i<survey.count;i++){
-   const auto tile=survey.tile();
+   const auto tile=survey.tile(&walk);
    auto v=(const Vertex*)tile.vertices;
    auto ix=(const uint32_t*)tile.indices;
    tile.validate(v,ix,survey.lines);

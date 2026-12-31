@@ -1,13 +1,16 @@
 #pragma once
 #include <compression.h>
 #include <cstring>
+#include "MeshPlanes.hh"
 
 // Immutable, lossless output from the scene compiler. Store geometry
 // before Metal buffer construction so a build can run without a GPU.
 // The live scene compiler remains available at every unlisted location.
 struct MeshArchive {
  enum Family:uint32_t {Plant=1,Actor=2,Tree=3,Block=4,Survey=5};
- static constexpr uint32_t format=0x31474150; // PAG1
+ static constexpr uint32_t format=0x32474150; // PAG2
+ static constexpr uint32_t legacy=0x31474150; // PAG1
+ bool planar=false;
  struct Header {uint32_t magic,entries;uint8_t key[32];};
  struct Item {
   uint32_t family,key,lod,n,m,extra;
@@ -40,7 +43,7 @@ struct MeshArchive {
   NSData* bytes=[NSData dataWithContentsOfFile:path(root,@"streets.pack") options:NSDataReadingMappedIfSafe error:nil];
   if(bytes.length<sizeof(Header))return;
   Header h;memcpy(&h,bytes.bytes,sizeof(h));
-  if(h.magic!=format||memcmp(h.key,key.bytes,32))return;
+  if((h.magic!=format&&h.magic!=legacy)||memcmp(h.key,key.bytes,32))return;
   const auto end=bytes.length;
   if(!h.entries||h.entries>60000||sizeof(Header)+h.entries*sizeof(Item)>end)return;
   uint64_t low=sizeof(Header)+h.entries*sizeof(Item);
@@ -53,6 +56,7 @@ struct MeshArchive {
    low=a.offset+a.size;
   }
   if(low!=end)return;
+  planar=h.magic==format;
   file=bytes;directory=std::move(entries);
  }
  NSString* survey()const{
@@ -61,16 +65,6 @@ struct MeshArchive {
   size_t n=r.data.front();
   if(n==0||n>(r.item.extra-1)*4)return nil;
   return [[NSString alloc]initWithBytes:r.data.data()+1 length:n encoding:NSUTF8StringEncoding];
- }
- // Float and colour words are grouped by component for compression.
- // A short signed difference represents most consecutive index pairs.
- static void decodePlane(uint32_t* data,const uint8_t*& src,size_t n){
-  uint32_t prev=0;
-  for(size_t j=0;j<n;j++){
-   uint32_t w=uint32_t(src[j])|uint32_t(src[n+j])<<8|uint32_t(src[2*n+j])<<16|uint32_t(src[3*n+j])<<24;
-   data[j]=prev+=w;
-  }
-  src+=4*n;
  }
  bool read(Family family,uint32_t key,uint32_t lod,Record& out)const{
   Item which={family,key,lod};
@@ -85,12 +79,24 @@ struct MeshArchive {
    if(compression_decode_buffer(raw.data(),raw.size(),in,entry.size,nullptr,COMPRESSION_LZFSE)!=raw.size())return false;
    r.data.resize(words);
    const uint8_t* p=raw.data();
-   if(entry.n){
-    for(int i=0;i<5;i++)decodePlane(r.data.data()+entry.n*i,p,entry.n);
-    memcpy(r.data.data()+5*entry.n,p,8*entry.n);p+=8*entry.n;
+   using namespace MeshPlanes;
+   const auto n=entry.n,m=entry.m;
+   auto v=r.data.data();
+   if(planar){
+    for(int k=0;k<5;k++)decode(v+n*k,p+4*n*k,n);
+    for(int k=5;k<7;k++)decode<1,Mode::Bytes>(v+n*k,p+4*n*k,n);
+    decode(v+7*n,p+28*n,m);
+   }else{
+    for(int k=0;k<5;k++)decode<1,Mode::Delta>(v+n*k,p+4*n*k,n);
+    memcpy(v+5*n,p+20*n,8*n);
+    decode<1,Mode::Delta>(v+7*n,p+28*n,m);
    }
-   decodePlane(r.data.data()+7*entry.n,p,entry.m);
-   if(entry.extra)memcpy(r.data.data()+7*entry.n+entry.m,p,4*entry.extra);
+   if(entry.extra){
+    const auto tail=p+28*n+4*m;
+    auto dest=v+7*n+m;
+    if(planar&&entry.family==Block)decodeRows<9,Mode::Bytes>(dest,tail,entry.extra/9);
+    else memcpy(dest,tail,4*entry.extra);
+   }
    for(size_t j=0;j<entry.m;j++)if(r.indices()[j]>=entry.n)return false;
   }
   out=std::move(r);

@@ -247,7 +247,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Hawthorne and Bryant | `node test/hawthorne275.mjs` | Walk both entrances, circle the pool and check that paths reach the sidewalk |
 | Bryant at Channing | `node test/localSites.mjs` | Test the Woodmark entry stairs, garage curb and the paths around the 911 Bryant sign |
 | Street crossings | `node test/guideCars.mjs` | Check rider clearance at the mall, the rail crossing by the creek and driver priority |
-| Campus survey | `npm run check -- formats` | Test both file versions and reject bad data, without a map download |
+| Campus survey | `npm run check -- formats` | Test all three file versions and reject bad data, without a map download |
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
 | Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
@@ -270,6 +270,7 @@ Travel tests in `work/test/*.walk` give each trip a name, a bike flag, a tick ra
 | --- | --- |
 | `npm test` | Check geometry, routes, vehicles, animation and controls |
 | `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at nine stops |
+| `python3 mac/build.py --quick --full --download` | Prepare a full app for sharing. Reversible byte ordering reduces the ZIP size without resampling the scenery or dropping prebuilt streets. The ordinary build cache stays directly mappable. |
 | `python3 mac/edition.py build/download --zip-only` | Turn the signed app into a single verified Mac download, with its SHA-256 digest. Pass `--app "path/to/Palo Alto in Autumn.app"` to package another build. |
 | `python3 mac/edition.py build/distribution` | Also write an optional web download manifest in a new directory and verify the reassembled ZIP against the original |
 | `npm run dev` | Update the playable Mac app, rebuilding only the affected steps |

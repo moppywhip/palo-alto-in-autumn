@@ -27,6 +27,7 @@ struct CampusWalk {
  // Floor views borrow either the renderer’s tiles or the offline mapping.
  vector<Geom> tiles;
  NSData* survey=nil;
+ vector<vector<uint32_t>> surveyTiles;
  vector<Surface> surfaces;
  vector<MeshView> paths;
  vector<Run> runs;

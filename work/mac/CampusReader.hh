@@ -15,15 +15,9 @@ static void loadSurvey(NSData* data,CampusWalk& c){
  memcpy(c.surfaces.data(),survey.materials,survey.lines*sizeof(CampusWalk::Surface));
  auto& src=survey.src;
  c.survey=data;
- if(uintptr_t(src.begin)%alignof(Vertex)){
-  // A v1 archive could end its last image two bytes into a word.
-  // Align a private copy once, only for these older offline surveys.
-  c.survey=[NSData dataWithBytes:src.begin length:src.end-src.begin];
-  src=SurveyCursor(c.survey);
- }
  c.runs.reserve(1100000);c.cells.reserve(160000);
  for(unsigned int i=0;i<survey.count;i++){
-  auto tile=survey.tile();
+  auto tile=survey.tile(&c);
   auto v=(const Vertex*)tile.vertices;
   auto index=(const uint32_t*)tile.indices;
   tile.validate(v,index,survey.lines);

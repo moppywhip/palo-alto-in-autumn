@@ -50,7 +50,7 @@ def zip_bundle(app, dst):
 def mesh_assets(pack):
     """Map mesh records to independent groups without cutting a page."""
     magic, count, _ = PACK_HEADER.unpack_from(pack)
-    if magic != 0x31474150 or not 0 < count < 60000:
+    if magic not in (0x31474150, 0x32474150) or not 0 < count < 60000:
         raise ValueError('Unknown streets.pack')
     pos = PACK_HEADER.size + count * ITEM.size
     yield 'index', pack[:pos]
