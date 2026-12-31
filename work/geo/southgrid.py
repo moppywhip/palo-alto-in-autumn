@@ -3,13 +3,17 @@
 The player turns back a little way inside these boundaries. A full block
 of context keeps the next intersection in view at the far ends of streets.
 """
-from shapely.geometry import box
+from shapely.geometry import box, Polygon
 from southscan import feet_bounds
 
 join = 1520
 footprint = box(-380, join, 466, 2720).union(box(-953, 2270, -380, 2720))
-footprint = footprint.union(box(-704,2719,-271,2770))
-footprint = footprint.union(box(-694,2769,-359,2781))
+# Oxford faces the taper along the east side of the Stanford survey.
+# Follow its boundary from the Yale return to the north of Oxford.
+oxford = Polygon([(-843.06,2270),(-815.47,2165),(-380,2165),(-380,2270)])
+footprint = footprint.union(oxford)
+footprint = footprint.union(box(-953,2719,-353,2850))
+footprint = footprint.union(box(-354,2719,-271,2770))
 extent = feet_bounds(footprint.buffer(25, join_style=2))
 
 

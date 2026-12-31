@@ -78,6 +78,34 @@ if(world.data.oldPaloAlto){
  crossing(atSight('bryant2257'),atSight('cal-ave'),street,1080)
  crossing([-200.31,2690],[-187.74,2690],passage,220)
  crossing([-200.315,2564.56],[-187.635,2564.5],passage,195,true)
+ // Exercise the two narrow map extensions with real sidewalk positions.
+ // A synthetic grid cannot catch a planter or a garage closing the walk.
+ const streets=[
+  ['Oxford Avenue',[-708.63,2225.30],[-449.65,2202.30],287],
+  ['Oxford to College',[-687.71,2223.44],[-677.80,2335.00],261],
+  ['College to Sherman',[-717.64,2338.54],[-703.57,2621.40],439],
+  ['Sherman to Grant',[-701.58,2621.22],[-683.21,2714.97],243],
+  ['Grant to Sheridan',[-714.09,2717.71],[-687.96,2819.80],222],
+  ['Sheridan Avenue',[-696.92,2820.59],[-388.14,2793.17],343],
+  ['Oxford to Sheridan',[-449.65,2202.30],[-408.06,2794.94],821]
+ ]
+ for(const [name,from,to,limit] of streets){
+  for(const [start,end] of [[from,to],[to,from]]){
+   const [x,z]=start
+   assert(world.nav.skin(x,z)===2&&!world.nav.occupied(x,z,.4),name+' sidewalk')
+   const a=plan.anchor(start),b=plan.anchor(end)
+   assert(a!==null&&b!==null,name+' street grid')
+   check(a,b)
+   const p={x,z,cut:null},goal={x:end[0],z:end[1]}
+   const trail=plan.build(p,goal)
+   assert(trail&&trail.total<limit,name+' took a detour')
+   for(let i=0;!trail.finished&&i<limit*6;i++){
+    trail.advance(world.nav,p,.218)
+    assert(withinMap(p.x,p.z,world.data),name+' left the map')
+   }
+   assert(trail.finished&&Math.hypot(p.x-goal.x,p.z-goal.z)<.06,name+' short of destination')
+  }
+ }
 }
 execFileSync(cpu,[],{input:Buffer.concat(b)})
 console.log('Matching native and JavaScript routes',{trips,cells,lower})

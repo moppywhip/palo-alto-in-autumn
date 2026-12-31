@@ -30,17 +30,17 @@ for(const t of southernOutings){
  assert.equal(withinMap(t.x,t.z,{}),t.id==='walk:rail-palo',t.name)
 }
 assert.equal(streetGrid({}),townGrid)
-assert.equal(layout.bands.length,4)
-// The extra 808 columns to Yale begin on the north side of College.
+assert.equal(layout.bands.length,5)
+// The west side steps out twice, first to Oxford and then past Yale.
 // Four short frontages share one final band through the station.
-assert.equal(layout.count-townGrid.count,1139*944+449*1752+118*1523)
-for(const p of [[180,2478],[-916,2308],[-916,2644],[-916,2690],[-730,2690],[116,2660.05],[225,2660.05],[397,2644],[-310,1453.01],[-310,2308],[-211,2706],[-179,2706],[-675,2732],[-304,2732],[-515,2709]]){
+assert.equal(layout.count-townGrid.count,968*944+171*1613+449*1752+248*1523)
+for(const p of [[180,2478],[-812,2180],[-775,2218],[-916,2308],[-916,2644],[-916,2690],[-730,2690],[-700,2732],[-358,2830],[-916,2830],[116,2660.05],[225,2660.05],[397,2644],[-310,1453.01],[-310,2308],[-211,2706],[-179,2706],[-675,2732],[-304,2732],[-515,2709]]){
  assert(withinMap(...p,data),String(p))
  assert(!withinMap(...p,{}),String(p))
  assert.equal(southernMargin(...p),0)
 }
-for(const p of [[-310.01,1453.01],[397.01,1453.01],[-311,2307.99],[-916.01,2308],[100,2644.01],[-729.99,2660],[-731,2690.01],[200,2660.06],[115.99,2658],
-                [-211.01,2644.01],[-178.99,2644.01],[-196,2706.01],[-303.99,2644.01],[-675.01,2705],[-416,2732.01]]){
+for(const p of [[-310.01,1453.01],[397.01,1453.01],[-311,2179.99],[-812.01,2307.99],[-916.01,2308],[100,2644.01],[-357.99,2732.01],[-731,2830.01],[200,2660.06],[115.99,2658],
+                [-211.01,2644.01],[-178.99,2644.01],[-196,2706.01],[-303.99,2644.01],[-303.99,2705],[-416,2830.01]]){
  assert(!withinMap(...p,data),String(p))
  assert(southernMargin(...p)>0)
 }
@@ -61,8 +61,13 @@ nav.move(p,-2,0)
 assert(Math.abs(p.x+311)<1e-8)
 Object.assign(p,{x:-765,z:2308})
 nav.move(p,-1,-1)
+assert.equal(p.z,2307)
+nav.move(p,0,-155)
+assert.equal(p.z,2180)
+Object.assign(p,{x:-825,z:2308})
+nav.move(p,-1,-1)
 assert.equal(p.z,2308)
-assert(Math.abs(p.x+766)<1e-8)
+assert(Math.abs(p.x+826)<1e-8)
 Object.assign(p,{x:397,z:2644})
 nav.move(p,1,1)
 assert.deepEqual([p.x,p.z],[397,2644])
@@ -86,9 +91,18 @@ assert(Math.abs(p.z-2642)<1e-8)
 
 Object.assign(p,{x:-832,z:2632})
 nav.move(p,0,77)
-assert.equal(p.z,2690)
-nav.move(p,105,1)
-assert.equal(p.x,-730)
+assert(Math.abs(p.z-2709)<1e-8)
+nav.move(p,224,1)
+assert(Math.abs(p.x+608)<1e-8)
+nav.move(p,0,131)
+assert.equal(p.z,2830)
+nav.move(p,270,-5)
+assert.equal(p.x,-358)
+nav.move(p,26,-102)
+assert(Math.abs(p.z-2723)<1e-8&&p.x>-358&&p.x< -354)
+nav.move(p,24,0)
+nav.move(p,0,18)
+assert.equal(p.z,2732)
 Object.assign(p,{x:169,z:2642})
 nav.move(p,0,31)
 assert.equal(p.z,2660.05)
@@ -104,19 +118,25 @@ plan.alt=new Map()
 // A clear diagonal cannot cut across an inset corner, even with no
 // buildings or people in the way.
 assert(plan.clear([180,1452],[180,1454]))
-assert(!plan.clear([-320,2313],[-305,2278]))
+assert(plan.clear([-320,2313],[-305,2278]))
+assert(!plan.clear([-826,2322],[-825,2290]))
+assert(!plan.clear([-320,2193],[-305,2167]))
 assert(!plan.clear([-209,2658],[-222,2640]))
 assert(plan.clear([-201,2642],[-201,2655]))
 assert(plan.clear([-318,2642],[-318,2655]))
 assert(!plan.clear([-318,2655],[-190,2655]))
-assert(!plan.clear([-735,2655],[-382,2655]))
+assert(plan.clear([-735,2655],[-382,2655]))
+assert(plan.clear([-716,2717],[-710,2824]))
+assert(!plan.clear([-350,2730],[-350,2740]))
 assert(plan.clear([-817,2642],[-817,2687]))
 assert(plan.clear([170,2642],[170,2658]))
 const id=(x,z)=>layout.index(Math.round(ix(x)),Math.round(iz(z)))
 assert.equal(grid[id(-500,1453)],0)
-for(const p of [[-816,2691],[164,2661],[-713,2651],[-88,2651]])assert.equal(grid[id(...p)],0)
-assert.equal(grid[id(-500,2308)],0)
-assert.equal(id(-500,2307),-1)
+for(const p of [[-816,2830],[164,2661],[-350,2740],[-88,2651]])assert.equal(grid[id(...p)],0)
+assert.equal(grid[id(-850,2308)],0)
+assert.equal(id(-850,2307),-1)
+assert.equal(grid[id(-500,2180)],0)
+assert.equal(id(-500,2179),-1)
 for(const band of layout.bands.slice(1)){
  for(const j of [band.top-1,band.top]){
   const row=layout.row(j)
@@ -133,8 +153,8 @@ for(const band of layout.bands.slice(1)){
  }
 }
 const pairs=[]
-for(const [from,to] of [[[180,1447],[180,2478]],[[-300,2341],[-279,2362]],[[-750,2460],[-260,2460]],
-                       [[-211,2634],[-202,2705]],[[-185,2702],[-172,2630]],[[-380,2698],[-184,2665]],[[-817,2684],[-354,2666]],[[170,2658],[55,2641]]]){
+for(const [from,to] of [[[180,1447],[180,2478]],[[-750,2203],[-817,2318]],[[-798,2190],[-300,2168]],[[-300,2341],[-279,2362]],[[-750,2460],[-260,2460]],
+                       [[-211,2634],[-202,2705]],[[-185,2702],[-172,2630]],[[-380,2698],[-184,2665]],[[-817,2684],[-354,2666]],[[-612,2713],[-715,2821]],[[170,2658],[55,2641]]]){
  const a=id(...from),b=id(...to)
  for(const [start,end] of [[a,b],[b,a]]){
   const nodes=plan.streetNodes(start,end)
@@ -150,8 +170,8 @@ for(const [from,to] of [[[180,1447],[180,2478]],[[-300,2341],[-279,2362]],[[-750
 }
 const graph=streets(plan)
 assert.equal(graph.toString('ascii',0,4),'PAW2')
-assert.equal(graph.readInt32LE(24),3)
-assert.equal(graph.length,16*4+layout.count)
+assert.equal(graph.readInt32LE(24),4)
+assert.equal(graph.length,19*4+layout.count)
 assert(!new Paths({city:{}}).useStreets(graph.readInt32LE(4),graph.readInt32LE(8),grid,[],null))
 const town=new Paths({city:{}})
 town.map=grid.slice(0,townGrid.count)
@@ -173,12 +193,13 @@ if(process.argv[2]){
 
 const guide=mapGuide(data)
 assert.equal(mapGuide({}).mapSheet,mapSheet)
-assert(guide.mapSheet[0]<-916&&guide.mapSheet[1]+guide.mapSheet[3]>2732)
+assert(guide.mapSheet[0]<-916&&guide.mapSheet[1]+guide.mapSheet[3]>2830)
 assert.deepEqual(guide.bryant,[-310,1453,397,2644])
+assert.deepEqual(guide.oxford,[-812,2180,-310,2308])
 assert.deepEqual(guide.california,[-916,2308,-310,2644])
-assert.deepEqual(guide.grant,[-675,2644,-304,2732])
+assert.deepEqual(guide.grant,[-916,2644,-304,2732])
 assert.deepEqual(guide.platforms,[-211,2644,-179,2706])
-assert.deepEqual(guide.southernEnds,[[-916,2644,-730,2690],guide.grant,guide.platforms,[116,2644,225,2660.05]])
+assert.deepEqual(guide.southernEnds,[guide.grant,[-916,2732,-358,2830],guide.platforms,[116,2644,225,2660.05]])
 for(const name of ['OLD PALO ALTO','Bryant St','California Ave','California Ave Station']){
  const label=guide.lines.find(([title,,z])=>title===name&&z>1453)
  assert(label&&withinMap(label[1],label[2],data),name)

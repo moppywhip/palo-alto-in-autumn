@@ -247,7 +247,7 @@ export function calStation(insert,world,track){
  for(const d of [-1,1]){
   for(const pair of calPosts){
    const z=pair[d>0?0:1],x=calPost(track,z,d)
-   const portal=pair[0]===pair[1]&&z<2080?abs(calPost(track,z,-d)-x)/2:0
+   const portal=pair[0]===pair[1]&&(z<2080||z>=2811)?abs(calPost(track,z,-d)-x)/2:0
    insert(x,z,cantilever,[x,z,track(z,d,true),d,portal],8)
   }
   const z=(d>0?2415.1:2414.77)+calOffset,x=track(z,d,true)-d*3.167

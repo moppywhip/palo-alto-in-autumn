@@ -101,14 +101,16 @@ export const calPlate=(z,d)=>d===1?z>=westRamp[1][0]&&z<westRamp[2][0]:z>=eastRa
 // Shadows and registration arms in Santa Clara County's 2025 orthos.
 // Paired supports are staggered along each track, with shared portal
 // beams at Churchill and through the western tree line in Peers Park.
-// South of the platform a regular spacing carries the wires out of view.
+// Beyond the platforms the portal shadows continue past the Page Mill
+// bridge. The last span extrapolates the preceding spacing.
 export const calPosts=[
  [1438.93,1438.93],[1501.8,1501.44],[1569.17,1568.75],[1636.69,1636.2],
  [1704.12,1703.62],[1769.85,1769.77],[1836.25,1837.45],[1904.56,1904.56],
  [1970.12,1970.12],[2025.75,2025.75],[2092.68,2093.25],[2160.14,2160.61],
  [2227.12,2228.12],[2288.01,2289.07],[2344.09,2344.52],[2397.12,2394.49],
  [2447.86,2448.08],[2514.35,2514.62],[2574.17,2567.93],[2635.8,2637.62],
- [2692.4,2692.4],[2749,2749],[2806,2806],[2863,2863],[2920,2920],[2977,2977]
+ [2692.4,2692.4],[2751.74,2751.74],[2811.46,2811.46],[2875.68,2875.68],
+ [2940.21,2940.21],[3003.41,3003.58],[3058.34,3058.34],[3115.92,3115.92]
 ]
 export const calPost=(track,z,d)=>{
  if(z===1438.93)return d>0?-200.846:-188.46

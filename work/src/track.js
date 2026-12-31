@@ -7,6 +7,7 @@ import {nextNorth,nextSouth,calStart,calEnd,calPlatform,calLip,calApron,calPosts
 import {churchillCrossing} from './caltrainCrossing.js'
 import {northLimit,southLimit,churchillWalls,churchillX,churchillZ} from './caltrainChurchill.js'
 import {calStation,calFence,stationTie} from './caltrainStation.js'
+import {oregonCrossing,oregonWalls} from './caltrainOregon.js'
 import {lineRise,lineLandscape,beyondWestFence,southToe,overhead,wireStart,wireEnd} from './caltrainCorridor.js'
 const north=[[-687.4,-192.08],[-614.97,-191.99],[-602.66,-192.35],[-595.51,-191.99],[-561.78,-192.77],[-520.72,-193.99],[-443.45,-198.72],[-413.82,-200.92],[-370.42,-204.01],[-326.16,-206.72],[-271.7,-209.49],[-231.01,-210.14],[-181.69,-210.94],[-125.82,-210.92],[-81.24,-210.91],[0.08,-210.85],[171.06,-210.96],[235.88,-209.9],[303.09,-206.29],[391.2,-200.81],[458.71,-196.71],[507.3,-193.77],[554.25,-192.82],[616.36,-191.8],[703.39,-192.14],[814.02,-192.56],[871.12,-192.6],[890.73,-192.04],[1810,-192.07]]
 const south=[[-687.38,-196.13],[-618.18,-195.95],[-606.85,-196.3],[-599.88,-196.13],[-523.44,-199.91],[-443.67,-207.08],[-415.12,-209.79],[-372.64,-213.73],[-327.63,-217.54],[-270.83,-220.96],[-231.13,-221.56],[-181.13,-222.31],[-125.65,-222.32],[-80.87,-222.32],[0.27,-222.63],[67.54,-222.55],[171.36,-222.42],[236.3,-220.93],[303.73,-216.46],[392.19,-209.26],[458.81,-204.03],[507.32,-200.13],[563.19,-197.93],[615.85,-196.19],[703.37,-196.14],[814,-196.08],[871.17,-196.05],[888.08,-196.06],[1810,-196.13]]
@@ -133,7 +134,7 @@ export function holdRail(p,x,z){
 // building clearances intact so even an older survey gets the same rule.
 export function railClearance(t,walls){
  const [x,z]=t
- if(x< -247||x> -166||z< -623||z>2728)return walls
+ if(x< -247||x> -166||z< -623||z>3108)return walls
  const d=x<trackCenter(z,true)?1:-1
  const radius=t[4],reach=radius*1.392+.24+hypot(t[8]?.[1]||0,t[8]?.[2]||0)*.01
  const gap=(trackX(z,d,true)-x)*d
@@ -168,7 +169,7 @@ export function railWalls(g){
   const z=pair[d>0?0:1]
   if(z<2720)g.disc(calPost(trackX,z,d),z,.271,1)
  }
- if(extended)churchillWalls(g)
+ if(extended){churchillWalls(g);oregonWalls(g)}
  const continuation=extended?[[southLimit,calStart],[calStart,calEnd],[calEnd,2740]]:[[1409.7,1650]]
  for(let d of [-1,1])for(let [start,end] of [[-1020,crossingGap(d)[0]],[crossingGap(d)[1],extended?northLimit:1398.1],...continuation]){
   for(let z=start;z<end;z+=9){
@@ -214,7 +215,7 @@ function centerFence(b,z0,z1,l){
   }
  }
 }
-function deck(b,z0,z1,l,extended){
+function deck(b,z0,z1,l,extended,oregon){
  const g=z=>[trackX(z,1,extended),.126,z],h=z=>[trackX(z,-1,extended),.126,z]
  if(z0<408||z1>426)b.quad(g(z0),g(z1),h(z1),h(z0),0x7a7165,M.GRAVEL,up)
  if(platform(z0))centerFence(b,z0,z1,l)
@@ -247,7 +248,7 @@ function deck(b,z0,z1,l,extended){
    b.quad(o,p,[C,.107,z1],[A,.107,z0],0x958c80,M.CONCRETE,[-d,0,0])
    f.flat(0,.461,d*2.177,w,.656,0xe6b438,M.STONE)
    if(l===2)for(let j=0;j<26;j++)f.flat(-w/2+(j+.5)*w/26,.465,d*2.184,.024,.532,0xf7cd5c)
-  }else if(!(extended&&(calPlatform(z)||z>=southLimit&&z<southToe))&&!crossing&&l&&(z> -687||z< -717)&&(z<366||z>462)&&(d<0||z<84||z>1398)){
+  }else if(!(extended&&(calPlatform(z)||z>=southLimit&&z<southToe||oregon&&z>=calEnd))&&!crossing&&l&&(z> -687||z< -717)&&(z<366||z>462)&&(d<0||z<84||z>1398)){
    const off=d*2.336
    f.box(0,.248,off,w,.207,.213,0xa2a093,M.CONCRETE)
    // Chain link meets at the joint. Extending it with the continuous
@@ -286,18 +287,19 @@ export function trackLine(insert,data,world){
  if(extended){
   calStation(insert,world,trackX)
   lineLandscape(insert,world,trackX)
+  oregonCrossing(insert,world,trackX)
   overhead(insert,trackX)
   insert(churchillX-18,churchillZ,churchillCrossing,trackX,41)
  }
  const splits=extended?[northLimit,southLimit,2440.58,southToe,calStart,calEnd,2705.4,wireEnd]:[]
- for(let z=-1002;z<(extended?3000:1660);z+=36){
+ for(let z=-1002;z<(extended?3110:1660);z+=36){
   const f=(b,t,l)=>{
    const first=b.vi
    for(let j=0;j<6;j++){
     const a=t-18+j*6,c=a+6
     const breaks=[a,-717,-687,-98.818,-53.068,55.262,56.093,...gates[0],...gates[1],...splits,c]
      .filter(q=>q>=a&&q<=c).sort((k,h)=>k-h)
-    for(let k=1;k<breaks.length;k++)if(breaks[k]>breaks[k-1]+.002)deck(b,breaks[k-1],breaks[k],l,extended)
+    for(let k=1;k<breaks.length;k++)if(breaks[k]>breaks[k-1]+.002)deck(b,breaks[k-1],breaks[k],l,extended,data?.oregon)
    }
    if(extended?t-18<=wireStart:t<1660)catenary(b,t-18,l,extended)
    // Warp the entire installed assembly, including sleepers, fences and

@@ -36,7 +36,7 @@ def surface():
     # cross from one frontage to the next or over the map seam.
     y,x = np.indices(raw.shape,sparse=True)
     X,Z = canopy.xy(y,x)
-    canopy.cover &= (Z>join-14)&((Z<2735)|((Z<2766)&(X>-630)&(X<-271)))&(X>-944)&(X<480)&((X>-394)|(Z>2256))
+    canopy.cover &= (Z>join-14)&((Z<2735)|((Z<2772)&(X>-368)&(X<-271))|((Z<2850)&(X<=-353)))&(X>-944)&(X<480)&((X>-394)|(Z>2151))
 
 
 def species_color(form, name):
@@ -181,6 +181,7 @@ def inferred(rows, ok):
 # steps. The March 2025 views and county aerial instead show a replacement
 # sapling and a driveway. On the east side one large crown spans two yards.
 bryant_review = {
+    (192.02,2249.94):None,  # aerial mast on 62632
     (164.29,2491.02):(164.29,2491.02,3.90,1.10,.11,3,'Quercus agrifolia'),
     (164.29,2497.72):None,
     (144.19,2499.39):(142.53,2497.78,16.33,8.64,.69,6,''),
@@ -207,7 +208,7 @@ def review_avenue(rows):
     """
     base = Path(__file__).parent
     removed, added = [], []
-    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale'):
+    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'Oxford', 'WestGrant'):
         review = json.loads((base/f'cal{name}Trees.json').read_text())
         removed.extend(cal_point(*uv) for uv in review['remove'])
         for u,v,h,r,d,form,sp in review['add']:
@@ -216,10 +217,11 @@ def review_avenue(rows):
             added.append((tree,form,sp))
     # These parcel corrections use town coordinates, like the road
     # survey along Bryant. The shopping street above has its own frame.
-    review = json.loads((base/'bryantApproachTrees.json').read_text())
-    removed.extend(review['remove'])
-    for x,z,h,r,d,form,sp in review['add']:
-        added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
+    for name in ('Approach', 'Rinconada'):
+        review = json.loads((base/f'bryant{name}Trees.json').read_text())
+        removed.extend(review['remove'])
+        for x,z,h,r,d,form,sp in review['add']:
+            added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
     removed.extend(bryant_review.keys())
     for entry in bryant_review.values():
         if entry is not None:
@@ -230,7 +232,7 @@ def review_avenue(rows):
     keep = []
     for record in rows.rows:
         x,z = record[0][:2]
-        if -922<x<256 and 2254<z<2770:
+        if -922<x<256 and join<z<2770:
             if any(hypot(x-u,z-v)<.51 for u,v in removed):
                 continue
             if any(hypot(x-t[0],z-t[1])<1.472 for t,*_ in added):

@@ -1,7 +1,7 @@
 // Keep the original .75 m lattice and all the old ground-level cell IDs.
 // Below Churchill, store just the columns that reach the next cross street.
 // Indices on either side of a change of width have the same world axes.
-import {town,bryant,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
+import {town,bryant,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
 
 export const step=.75
 export const ix=x=>(x-town[0])/step,iz=z=>(z-town[1])/step
@@ -26,7 +26,8 @@ class StreetGrid{
   append(0,width,height)
   if(extended){
    const right=Math.ceil(ix(bryant[2]))+1
-   append(Math.floor(ix(bryant[0])),right,Math.floor(iz(california[1])))
+   append(Math.floor(ix(bryant[0])),right,Math.floor(iz(oxford[1])))
+   append(Math.floor(ix(oxford[0])),right,Math.floor(iz(california[1])))
    append(Math.floor(ix(california[0])),right,Math.ceil(iz(bryant[3]))+1)
    append(Math.floor(ix(southernEnds[0][0])),Math.ceil(ix(southernEnds.at(-1)[2]))+1,Math.ceil(iz(southLimit))+1)
   }
@@ -82,14 +83,14 @@ class StreetGrid{
     // continue from a shorter frontage into an adjacent road. Leave
     // one blocked cell at both sides and the bottom of every section.
     const north=bands[i-1]
-    const spans=southernEnds.map(([x,,X,Z])=>[
-     Math.floor(ix(x))+1-r.left,Math.ceil(ix(X))-r.left,Math.ceil(iz(Z))
+    const spans=southernEnds.map(([x,z,X,Z])=>[
+     Math.floor(ix(x))+1-r.left,Math.ceil(ix(X))-r.left,Math.floor(iz(z)),Math.ceil(iz(Z))
     ])
     for(let j=r.top-1;j<this.height;j++){
      const start=j===r.top-1?north.end-north.width+r.left-north.left:r.start+(j-r.top)*r.width
      let written=0
-     for(const [lo,hi,bottom] of spans){
-      if(j>=bottom)continue
+     for(const [lo,hi,top,bottom] of spans){
+      if(j<top||j>=bottom)continue
       map.fill(0,start+written,start+lo)
       written=hi
      }

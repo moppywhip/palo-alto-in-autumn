@@ -28,7 +28,10 @@ birch = 'Birch Street'
 # Keep the measured road loops closed at the south edge. The extra
 # 231 Grant roof extends beyond that edge into the context strip.
 domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2)
-domain = domain.union(box(-728,2690,-321,2799))
+# Include both west returns at Oxford. Otherwise their side streets
+# meet the sloped survey edge within a millimetre of the curve.
+domain = domain.union(box(-875,2139,-350,2272))
+domain = domain.union(box(-979,2690,-324,2878))
 
 
 def dimensions(name, roadtype, x, z):
@@ -178,6 +181,9 @@ def finish_edges(edges):
           (280.55,2293.362),(277.92,2294.745),(276,2296.441),
           (274.831,2298.76),(274.658,2301.249),(275.386,2304.016))
     close((344,2521),(345,2531),(343.147,2524.54),(343.561,2528.306))
+    # The two west returns on Oxford end at a private drive outside
+    # the campus boundary. Join the lips to keep the block out of the road.
+    close((-844,2231.5),(-833.8,2230.6))
     # College Avenue, Cambridge, and the openings to rear parking.
     close((-837,2321),(-822,2324),(-836.43,2322.81),(-835.35,2324.05),(-833.28,2324.48))
     close((-713,2336),(-719,2337))
@@ -215,12 +221,13 @@ def finish_edges(edges):
     close((-272,2680),(-292,2693),(-270.735,2680.842),(-270.25,2690.568))
     # The missing east kerb of Ash leaves the adjacent apartment plots
     # connected to the Grant carriageway. Carry the surveyed 7.9 m way
-    # beside the western tangent to the edge of the backdrop. At El
-    # Camino the south return ends short of the strip's closing edge.
-    edges.append(LineString([closest((-561,2718)),cal_point(2.952,294.18)]))
-    edges.append(LineString([closest((-743,2732)),*map(lambda uv:cal_point(*uv),[
+    # beside the western tangent up to the return at Sheridan. Extend
+    # the missing west tangent beyond that crossing to the lower edge.
+    close((-561,2718),(-553.38,2807.72),cal_point(2.952,294.18))
+    edges.append(LineString([closest((-559.99,2824.44)),cal_point(-5.11,394)]))
+    close((-743,2732),(-744.28,2749.60),*map(lambda uv:cal_point(*uv),[
         (-180.191,207.054),(-181.036,207.652),(-181.66,208.537),
-        (-181.884,209.542),(-181.895,224.09)])]))
+        (-181.884,209.542)]))
     far = closest((-311,2695))
     edges.append(LineString([far,(-313.171,2695.87),(-313.883,2697.972),(-309.728,2747.41)]))
     return edges
@@ -575,12 +582,13 @@ def ground(data, axes):
     lots, paths, lanes, parkland, fields, tracks = other_surfaces(axes,station)
     asphalt = splice(data,1,carriageway(axes))
     kerbs, edge = curbs(asphalt,cuts)
-    # Below-grade garages at the two Eichler buildings on Grant and
-    # across from the garage ramp at Birch. The site mesh supplies the
-    # approach and retaining walls down to the garage doors.
+    # Below-grade garages along Grant, Birch and the east side of
+    # El Camino. Each building's site supplies the sloping pavement,
+    # cheek walls and gate.
     courts = [(92.237,211.124,98.891,230.082),
               (-14.935,230.819,-7.889,236.213),
-              (-82.272,210.212,-76.826,216.149)]
+              (-82.272,210.212,-76.826,216.149),
+              (-146.108,152.858,-139.636,165.274)]
     cuts = unary_union([cuts]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
                                for u,v,U,V in courts])
     frame = footprint.difference(cuts)
@@ -596,7 +604,7 @@ def ground(data, axes):
         # The tile edge cannot fall within the flared mouth of a drive.
         # Keep the full lengths of the two Bryant strips on a single tile.
         patch(patches,sh.set_precision(g,.001),kind,
-              seams={(128,0):[(-1000,165,{2560:2553.80,2624:2626.10}),
+              seams={(128,0):[(-1000,165,{2112:2113.4,2560:2553.80,2624:2626.10}),
                               (175,180,{2304:2305.31,2560:2564.408,2624:2620.884})],
                      (192,0):[(-5000,5000,{2432:2426.35})]})
     print('Ground',len(patches),'polygons',len(kerbs),'curb sections',
@@ -770,6 +778,15 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         cut(x,z,angle,1.574,1.826,.69)
         diagonal.append([x,z,angle,1.826,left,right])
 
+    # West end of Oregon Avenue. Alma has a curved return opposite a
+    # straight island kerb, in the town frame rather than the Cal grid.
+    x,z,angle = -152.737,2597.412,-2.329
+    cut(x,z,angle,1.574,1.826,.69)
+    diagonal.append([x,z,angle,1.826,.130,.130])
+    x,z,angle = -152.390,2608.722,-.060355
+    cut(x,z,angle,1.129,1.496,.206)
+    ramps.append([x,z,angle,1.129,''])
+
     # Oregon Avenue is on the town grid, across the bicycle boulevard
     # just north of the expressway. Only the near crosswalk is playable.
     for x,z,angle,left,right in [
@@ -790,6 +807,19 @@ def parking_entries(kerbs):
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        (-246.793,-105.969,0,-1,3.438,.516,44600), # 2280 El Camino at Cambridge
+        (-205.918,-114.58,-1,0,4.351,.516,44600),
+        (-201.32,-132.03,-1,0,3.427,.516,44600),
+        (-131.47,-184.52,0,1,3.37,.57,66556), # College entrance at 2209
+        (-131.97,112.95,0,1,3.905,.512,59748), # 451 Sherman
+        (-148.385,195.65,0,-1,3.68,.51,65646), # 2515 El Camino
+        (-151.07,206.85,0,1,3.98,.514,43214), # opposite side of Grant
+        (-163.55,206.84,0,1,4.91,.512,43214),
+        (-154.75,301.11,0,-1,2.581,.524,43214), # adjoining Sheridan
+        (-115.83,195.726,0,-1,3.485,.51,44760), # west end of Grant
+        (-107.34,195.745,0,-1,2.81,.51,43220),
+        (-98.116,195.77,0,-1,3.485,.51,43220),
+        (-66.59,195.84,0,-1,3.233,.51,43206),
         (78.265,208.01,0,1,2.35,.479,43235), # between Grant courts
         (95.564,208.068,0,1,3.9325,.479,65720), # Birch apartments
         (-79.549,207.003,0,1,3.297,.49,43210), # south side of Grant
@@ -829,7 +859,7 @@ def parking_entries(kerbs):
             u,v = -u,-v
         # West of El Camino the accessible drive slopes across the
         # full width of the older sidewalk to the mouth of the lot.
-        depth = 2.374 if gid==67575 else 1.267
+        depth = {67575:2.374,66556:2.1}.get(gid,1.267)
         yield [x,z,u,v,w,depth,taper,gid,'apron']
 
 
@@ -857,11 +887,14 @@ def generate(data):
     axes = roads()
     arms = append_roads(data,axes)
     geoms = ground(data,axes)
+    from southrail import prepare, landscape
+    prepare(data,geoms)
     geoms['junctions'] = junctions(data,arms)
     geoms['surfaceSlots'] = replace(data,'s','cutwalk',geoms['patches'])
     geoms['curbSlots'] = replace(data,'k','cutcurb',geoms['kerbs'])
     from southcontext import extend,far_blocks
     extend(data)
     geoms['horizonTrees'] = far_blocks(data,cal_point,footprint)
+    geoms['horizonTrees'] += landscape()
     data['oldPaloAlto'] = True
     return geoms

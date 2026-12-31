@@ -110,6 +110,7 @@ import {storeWalls} from './university340.js'
 import {Frame,inside,bounds,projectToSegment} from './mesh.js'
 import {pi,floor,abs,hypot,clamp,min,max,cos,sin,smooth} from './palette.js'
 import {churchillHold,churchillHeight} from './caltrainChurchill.js'
+import {oregonGrade} from './caltrainOregon.js'
 import {railZone,railWalls,platformGrade,clearRail,crossHeight,holdRail,gatePost,railRise} from './track.js'
 import {circleFurniture,approachGrade,flatStart} from './almacircle.js'
 import {subwayBarriers} from './subway.js'
@@ -124,7 +125,7 @@ import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
-import {town,bryant,california,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,bryant,oxford,california,westOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
 const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
 import {connected,campusOutline} from './campusBoundary.js'
@@ -420,6 +421,7 @@ export class Grounds{
   return false
  }
  skin(x,z){
+  if(z>=2580&&x< -105&&x> -181&&oregonGrade(this.city?.oregon,x,z)!=null)return 1
   if(x>33&&x<54.2&&z>724&&z<818){const k=laneDGrade(x,z,true);if(k!==null)return k}
   if(onBookSite(x,z))return 2
   if(atStanford(x,z))return stanfordSurface(x,z)
@@ -447,6 +449,7 @@ export class Grounds{
   })
  }
  height(x,z){
+  if(z>=2580&&x< -105&&x> -181){const h=oregonGrade(this.city?.oregon,x,z);if(h!=null)return h}
   if(onBookSite(x,z))return bookstoreFloor(x,z)
   if(atStanford(x,z)){
    const grade=globalThis.stanfordGrade(x,z,-1000)
@@ -669,15 +672,18 @@ export class Grounds{
    // Slide along inset corners instead of jumping onto a narrower
    // street or the end of a station platform outside the main blocks.
    if(p.z<=bottom&&(x<bryant[0]||x>bryant[2]))z=bottom
-   else if(p.z>=california[1]&&z<california[1]&&x<bryant[0])z=california[1]
+   else if(p.z>=california[1]&&z<california[1]&&x<oxford[0])z=california[1]
+   else if(p.z>=oxford[1]&&z<oxford[1]&&x<bryant[0])z=oxford[1]
    if(z>platforms[1]){
-    const spur=southSpur(p.z>platforms[1]?p.x:x)
+    // Grant continues south to Sheridan on the west side only. Use
+    // the shallower row to move across the join in either direction.
+    const spur=southSpur(p.z>platforms[1]?p.x:x,min(p.z,z))
     if(spur){
      x=clamp(x,spur[0],spur[2])
-     z=min(z,spur[3])
+     z=min(z,southSpur(x,z)[3])
     }else z=platforms[1]
    }
-   if(z>bottom&&z<=platforms[1])x=clamp(x,z>=california[1]?california[0]:bryant[0],bryant[2])
+   if(z>bottom&&z<=platforms[1])x=clamp(x,westOfBryant(z),bryant[2])
   }else{
    if(!books)x=clamp(x,streetLeft(z),right)
    z=clamp(z,top,bottom)
@@ -717,7 +723,7 @@ export class Grounds{
  }
 }
 export function district(x,z,data){
- if(data?.oldPaloAlto&&z>=california[1]&&x< -182.7)return x> -215&&z>=2488?'Caltrain':'California Avenue'
+ if(data?.oldPaloAlto&&z>=oxford[1]&&x< -182.7)return x> -215&&z>=2488?'Caltrain':'California Avenue'
  if(atStanford(x,z))return 'Stanford'
  // Neighborhood names are wayfinding cues. Follow the cross streets
  // rather than cutting straight through the shopping center and its lots.

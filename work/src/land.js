@@ -8,6 +8,7 @@ import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tin
 import {stringLights} from './breeze.js'
 import {carpet} from './leaf.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
+import {oregonLeafGrade} from './caltrainOregon.js'
 import {treeHue} from './forest.js'
 export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278,.105,.144,.146,.148,.148,.166,.148,.134]
 const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae,0x6b8c45,0x627e41,0xab604e,0x707469,0x7a955c,0x419ba4,0xc67951,0xc7ae89]
@@ -133,7 +134,12 @@ export function treeBase(b,t,level,nav){
  // leaves several metres into the open descent. The uncut terrain
  // there would put them at eye height. Keep the decks above the bores.
  const slope=x> -328&&x< -51&&(z>800&&z<1001||nav.city?.oldPaloAlto&&z>2465&&z<2665)
+ const oregon=nav.city?.oregon&&x> -285&&x< -11&&z>2561&&z<2851
  const grade=(dx,dz)=>{
+  if(oregon){
+   const h=oregonLeafGrade(nav,x+dx,z+dz)
+   if(h!=null)return h
+  }
   if(slope){
    const X=x+dx,Z=z+dz,cut=passageAt(X,Z)
    if(cut&&!isOver(X,Z))return pavementHeight(cut,X,Z)
@@ -155,10 +161,19 @@ export function treeBase(b,t,level,nav){
   let X=d*cos(a),Z=d*sin(a)
   if(k===2){if(i<3)Z=-Math.sign(z)*rand.b(1.58,1.98);else Z*=.51}
   let w=rand.b(.87,2.25),y=grade(X,Z)
-  if(k===2&&abs(Z)<.8&&abs(X)<1.1||slope&&y<0)continue
+  if(k===2&&abs(Z)<.8&&abs(X)<1.1||(slope||oregon)&&y<0)continue
   if(abs(grade(X,Z+w*.29)-y)>.047||abs(grade(X+w*.27,Z)-y)>.048)w*=.61
   const q=f.sub(X,Z,(k===2?.22:1)*rand.b(-pi,pi))
-  q.flat(0,y+(y===0?.014:.004)+rand()*.008,0,w,w*rand.b(.64,1.04),base,M.LITTER,[0,0,1,1],rand.b(.791,.978))
+  const h=y+(y===0?.014:.004)+rand()*.008,depth=w*rand.b(.64,1.04),shade=rand.b(.791,.978)
+  if(oregon){
+   let drop=false
+   for(const a of [-w/2,w/2])for(const c of [-depth/2,depth/2]){
+    const [x,,z]=q.p(a,0,c)
+    if(oregonLeafGrade(nav,x,z)<-.05)drop=true
+   }
+   if(drop)continue
+  }
+  q.flat(0,h,0,w,depth,base,M.LITTER,[0,0,1,1],shade)
  }
 
 }
@@ -208,6 +223,9 @@ export function junction(b,record,lod){
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm
   if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod);continue}
+  // Only the Oregon Avenue leg has a painted crossing. Alma continues
+  // past that side street without a transverse stop line or stripes.
+  if(name==='Alma Street'&&abs(x+162.666)<.1&&abs(z-2605.138)<.1)continue
   let opp=roads.find(q=>q[0]!==name)
   if(!opp)continue
   const f=new Frame(b,x,z,a),base=opp[2]+.36

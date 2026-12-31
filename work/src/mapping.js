@@ -12,7 +12,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,california,platforms,grant,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {bryant,oxford,california,platforms,grant,sheridan,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -46,7 +46,7 @@ export const streetNames=[
  ]:[['STANFORD',-516,343,0,.34,1]]),['HERITAGE PARK',262,489,0,.97,1]
 ]
 const sheetFor=data=>data.oldPaloAlto?
- (connected?[-3328,-960,4416,3776]:[-1280,-960,2368,3776]):mapSheet
+ (connected?[-3328,-960,4416,3904]:[-1280,-960,2368,3904]):mapSheet
 
 // Use the measured street direction, including the skewed blocks west
 // of Caltrain. Prefer a long, uninterrupted run to a junction stub.
@@ -78,7 +78,7 @@ function southernLabels(data){
 }
 export function mapGuide(data){
  if(!data.oldPaloAlto)return {lines:streetNames,mapSheet}
- return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,california,platforms,grant,southernEnds}
+ return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,oxford,california,platforms,grant,southernEnds}
 }
 export function baseMap(ctx,data,drawCampus){
  const [x,z,w,h]=sheetFor(data)
@@ -192,8 +192,9 @@ export function baseMap(ctx,data,drawCampus){
   ctx.restore()
  }
  const south=data.oldPaloAlto?[bryant[2],bryant[1],bryant[2],bryant[3],
-  ...southernEnds.slice().reverse().flatMap(([x,z,X,Z])=>[X,z,X,Z,x,Z,x,z]),
-  california[0],california[1],bryant[0],california[1],bryant[0],bryant[1]]:[]
+  ...southernEnds.slice(2).reverse().flatMap(([x,z,X,Z])=>[X,z,X,Z,x,Z,x,z]),
+  grant[2],grant[1],grant[2],grant[3],sheridan[2],grant[3],sheridan[2],sheridan[3],sheridan[0],sheridan[3],
+  california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
  const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
   -662,1596,-728,1832,-843.06,2270,-953,2270,-953,2406,-3184,2406,-3184,-822,-1112,-822]:
   [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,-584,limits[3],-584,-205,limits[0],-205]

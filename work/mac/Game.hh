@@ -34,7 +34,7 @@ struct Game {
  City city;Renderer renderer;Audio audio;Piano piano;Journal journal;
  NSImage* paper=nil;
  NSArray *labels,*walkLine;
- NSRect mapSheet={},bryant={},california={},platforms={};
+ NSRect mapSheet={},bryant={},oxford={},california={},platforms={};
  std::vector<NSRect> southernEnds;
  bool extended()const{return city.places.count>campusIndex;}
  float west()const{return std::min(extended()?-3184.f:-584.f,float(NSMinX(california)));}
@@ -48,7 +48,7 @@ struct Game {
    return x>=NSMinX(r)&&x<=NSMaxX(r)&&z>=NSMinY(r)&&z<=NSMaxY(r);
   };
   if(bryant.size.height<=0)return false;
-  if(inside(bryant)||inside(california))return true;
+  if(inside(bryant)||inside(california)||(oxford.size.height&&inside(oxford)))return true;
   return std::any_of(southernEnds.begin(),southernEnds.end(),inside);
  }
  bool onSouthStreets()const{return inSouth(city.p.x,city.p.z);}
@@ -107,7 +107,7 @@ struct Game {
    double x=[bounds[0] doubleValue],z=[bounds[1] doubleValue];
    return NSMakeRect(x,z,[bounds[2] doubleValue]-x,[bounds[3] doubleValue]-z);
   };
-  bryant=area(guide[@"bryant"]);california=area(guide[@"california"]);
+  bryant=area(guide[@"bryant"]);oxford=area(guide[@"oxford"]);california=area(guide[@"california"]);
   platforms=area(guide[@"platforms"]);
   southernEnds.clear();
   for(NSArray* bounds in guide[@"southernEnds"])southernEnds.push_back(area(bounds));

@@ -18,7 +18,7 @@ import fetch_points as fetch
 
 folder = Path('build/oldPaloAlto')
 # Allow for canopy radii, facades and views beyond the playable sidewalks.
-domain = box(-431, 1360, 540, 2792).union(box(-962, 2220, -431, 2792))
+domain = box(-431, 1360, 540, 2948).union(box(-962, 2100, -431, 2948))
 west, north, east, south = map(int, domain.bounds)
 
 
@@ -80,7 +80,7 @@ def bake(paths, jobs=5):
         x, z = p['x'], p['z']
         # The first, coarsest EPT levels extend beyond both rectangles.
         # Leave those out of all spatial queries, including tree peaks.
-        p = p[(x >= -431) | (z >= 2220)]
+        p = p[(x >= -431) | (z >= 2100)]
         if not len(p):
             continue
         x, z = p['x'], p['z']
