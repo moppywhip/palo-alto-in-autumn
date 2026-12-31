@@ -944,6 +944,20 @@ export class Crowd{
    this.used+=Stride
   }
  }
+ // Indoor guests, shop staff and street scenes stay at their surveyed
+ // positions. Reuse a padded subset while walking, retaining the same
+ // order for pose history, conversations and pedestrian right of way.
+ locals(px,pz){
+  const c=this.local
+  if(c&&abs(px-c.x)<=24&&abs(pz-c.z)<=24&&c.street===this.static&&
+     c.tables===this.patrons&&c.shops===this.shoppers)return c
+  const around=(people,x,z)=>people.filter(p=>abs(p.x-px)<x+24&&abs(p.z-pz)<z+24)
+  return this.local={
+   x:px,z:pz,street:this.static,tables:this.patrons,shops:this.shoppers,
+   stills:around(this.static,116,116),guests:around(this.patrons,57,57),
+   staff:around(this.shoppers,62,71)
+  }
+ }
  update(scene,px,pz,time,dt,follow=null){
   const past=this.lastJoints
   this.lastJoints=this.joints;this.joints=past
@@ -985,9 +999,10 @@ export class Crowd{
    if(abs(x-px)<49&&abs(z-pz)<49)nearby.push({a,x,y,z,yaw,speed,run,dist,step})
    else place(a,x,y,z,yaw,speed,run,dist,step)
   }
-  for(let a of this.static)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
-  for(let a of this.patrons)if(abs(a.x-px)<57&&abs(a.z-pz)<57)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
-  for(let a of this.shoppers)if(abs(a.x-px)<62&&abs(a.z-pz)<71)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
+  const local=this.locals(px,pz)
+  for(let a of local.stills)if(active(a.x,a.z))add(a,a.x,a.y,a.z,a.a)
+  for(let a of local.guests)if(abs(a.x-px)<57&&abs(a.z-pz)<57)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
+  for(let a of local.staff)if(abs(a.x-px)<62&&abs(a.z-pz)<71)place(a,a.x,a.y,a.z,a.a,0,0,0,1.34)
   for(let {path,walkers} of this.ways){
    let f=path.f
    if(!active(f.x,f.z,f.len*.5))continue

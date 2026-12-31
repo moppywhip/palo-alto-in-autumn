@@ -5,6 +5,34 @@ import {signalPhase} from '../src/traffic.js'
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const {traffic,list}=w.life
 console.log(list.length,'parked,',traffic.reduce((s,l)=>s+l.tracks.length,0),'driving')
+// A red light or shared stop must stay visible all the way to its
+// stop line, including when the line is on an index boundary.
+for(const lane of traffic){
+ const {len,side,stops}=lane
+ for(const {t,d} of stops)for(const lead of [-.32,0,.12,37,46.999,47]){
+  const pos=t-side*(d+lead)
+  if(pos<0||pos>=len)continue
+  const applies=s=>{
+   const delta=(s.t-pos)*side-s.d
+   return delta>=(s.signal?-.00001:-.32)&&delta<=47
+  }
+  const actual=lane.approach[Math.floor(pos/32)].filter(applies)
+  const expected=stops.filter(applies)
+  assert.equal(actual.length,expected.length,lane.name+' missing stop at '+pos)
+  expected.forEach((s,i)=>assert.equal(actual[i],s,'signal order or shared gate changed'))
+ }
+}
+// A padded list must return the same visible people in the same order
+// near the edge, after crossing the edge and after a map jump.
+const crowd=w.life.crowd
+for(const [x,z] of [[36,-10],[60,14],[60.001,14],[36,-10],[-380,718],[-471,-410]]){
+ const set=crowd.locals(x,z)
+ for(const [list,full,dx,dz] of [[set.stills,crowd.static,116,116],[set.guests,crowd.patrons,57,57],[set.staff,crowd.shoppers,62,71]]){
+  const nearby=a=>Math.abs(x-a.x)<dx&&Math.abs(z-a.z)<dz
+  const rows=q=>q.filter(nearby).map(a=>a.index)
+  assert.deepEqual(rows(list),rows(full))
+ }
+}
 for(let l of traffic){
  let through=0,tail=0
  for(let i=0;i<l.valid.length;i++)if(!l.valid[i]){

@@ -299,6 +299,20 @@ function hillRoad(data,end){
   districtPoint(155.18,-228.659),districtPoint(162.3,-228.09),...pts(drive).slice(2,-1),...path.spans.map(k=>[k.x,k.z]),path.pos(path.len,0)
  ]))
 }
+// Stop lines are fixed for the life of the survey. Index their approach
+// intervals along the lane once, keeping references to the shared gates.
+// Blocks overlap by the braking distance. Run the exact signal and sign
+// tests in their original order inside each block, even on a hairpin.
+const blockLength=32
+function stopIndex({stops,len,side}){
+ return Array.from({length:floor(len/blockLength)+1},(_,i)=>{
+  const a=i*blockLength,b=a+blockLength
+  return stops.filter(({t,d})=>{
+   const line=t-side*d
+   return side>0?line>=a-.321&&line<=b+47.001:line>=a-47.001&&line<=b+.321
+  })
+ })
+}
 function trafficLanes(world){
  const {data,nav}=world
  let lines=[],r=rng(87318)
@@ -409,6 +423,7 @@ function trafficLanes(world){
  avenue('Alma Street',-610,1860,1.836,24,14.67)
  avenue('El Camino Real',-1070,1810,5.348,28,15.029)
  if(nav.stream)avenue('Stanford Shopping Center',0,0,0,26,10.971)
+ for(const lane of lines)lane.approach=stopIndex(lane)
  return lines
 }
 export class StreetLife{
@@ -445,10 +460,18 @@ export class StreetLife{
   const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
   this.px=px;this.pz=pz
   driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0,crossing)
+  let lastStreet,projected
   for(let lane of this.traffic){
-   let {street,len,side,tracks,along,stops}=lane
+   let {street,len,side,tracks,along}=lane
    const green=signalPhase(time,along)
-   const approaches=lane.projectBoth?lane.projectBoth(px,pz):[street.project(px,pz)]
+   // Two lanes on the same centre line share the nearest span. Each
+   // still has its own lateral offset and direction of movement.
+   let approaches
+   if(lane.projectBoth)approaches=lane.projectBoth(px,pz)
+   else{
+    if(street!==lastStreet){projected=street.project(px,pz);lastStreet=street}
+    approaches=[projected.slice()]
+   }
    for(const a of approaches){
     const axis=street.from(a[0])
     a[1]-=lane.center(a[0])
@@ -468,8 +491,9 @@ export class StreetLife{
       if(t> -20.41||ahead-14.39>car.v*1.076||car.v<.16)space=min(space,ahead-14.39)
      }
     }
-    for(let stop of stops){
-     const {t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
+    const ahead=lane.approach[floor(pos/blockLength)]
+    for(let j=0;j<ahead.length;j++){
+     const stop=ahead[j],{t,d,gates,signal,signs}=stop,delta=(t-pos)*side-d
      // Once past the limit line on amber, clear the intersection.
      // The tolerance for a four-way stop otherwise catches a car
      // just inside the box as the signal turns red.
@@ -533,7 +557,9 @@ export class StreetLife{
   }
  }
  push(key,x,y,z,a,color,scale,kind,step=0,k=0,rate=0,ox=0,oz=0,phase=0,w=0,pad=0){
-  this.stream.set([key,x,y,z,a,color,scale,kind,step,k,rate,ox,oz,phase,w,pad],this.count*16);this.count++
+  const r=this.stream,i=this.count++*16
+  r[i]=key;r[i+1]=x;r[i+2]=y;r[i+3]=z;r[i+4]=a;r[i+5]=color;r[i+6]=scale;r[i+7]=kind
+  r[i+8]=step;r[i+9]=k;r[i+10]=rate;r[i+11]=ox;r[i+12]=oz;r[i+13]=phase;r[i+14]=w;r[i+15]=pad
  }
  // Resolve a manual walking step against the oriented bodies of queued
  // or passing cars. Sliding along a door is allowed. A receding car must
