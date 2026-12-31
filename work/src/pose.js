@@ -6,21 +6,34 @@ import {barShift} from './barWork.js'
 import {leftReach,forkGrip,handAngle,leftRoll} from './silverware.js'
 import {workHeight,reach as dishCenter} from './cooking.js'
 import {handoff,server} from './coffee.js'
-import {pi,TAU,sin,cos,hypot,abs,floor,atan2,clamp,mix,smooth,min,max} from './palette.js'
+import {pi,TAU,sin,cos,hypot,abs,floor,atan2,mix,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=1024
 export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14,supper=15
 const leg=[0,.916,0],head=[.016,1.496,0]
 const fract=x=>x-floor(x)
+// Most animation curves are at one of their endpoints. Clamp with
+// comparisons to avoid Math.min/max calls in the JavaScriptCore loop.
+function smooth(a,b,v){
+ const x=(v-a)/(b-a)
+ return x<=0?0:x>=1?1:x*x*(3-2*x)
+}
+function clamp(v,a,b){
+ const lower=v<a?a:v
+ return lower>b?b:lower
+}
 export function put(a,k,p,x,y,z,r,w=0,b=0){
- // Pitch, roll and yaw. Rotate the mesh about its rest joint and
- // translate so that joint reaches the solved position.
- const c=cos(r),s=sin(r),C=cos(w),S=sin(w),u=cos(b),v=sin(b)
+ joint(a,k,p[0],p[1],p[2],x,y,z,cos(r),sin(r),cos(w),sin(w),cos(b),sin(b))
+}
+// The limb solver already has some of the cosine/sine pairs. Accept
+// those directly, in pitch, yaw, roll order, without allocating pivots.
+function joint(a,k,x0,y0,z0,x,y,z,c,s,C,S,u,v){
+ // Rotate the mesh about its rest joint and translate to the solved position.
  const l=C*c-S*v*s,h=-C*s-S*v*c,g=-S*u
  const d=u*s,e=u*c,f=-v
  const i=S*c+C*v*s,j=-S*s+C*v*c,m=C*u
- a[k]=l;a[k+1]=h;a[k+2]=g;a[k+3]=x-(p[0]*l+p[1]*h+p[2]*g)
- a[k+4]=d;a[k+5]=e;a[k+6]=f;a[k+7]=y-(p[0]*d+p[1]*e+p[2]*f)
- a[k+8]=i;a[k+9]=j;a[k+10]=m;a[k+11]=z-(p[0]*i+p[1]*j+p[2]*m)
+ a[k]=l;a[k+1]=h;a[k+2]=g;a[k+3]=x-(x0*l+y0*h+z0*g)
+ a[k+4]=d;a[k+5]=e;a[k+6]=f;a[k+7]=y-(x0*d+y0*e+z0*f)
+ a[k+8]=i;a[k+9]=j;a[k+10]=m;a[k+11]=z-(x0*i+y0*j+z0*m)
 }
 // Build in the arm's own swing plane. The tangent is stable even when
 // the wrist rises past the elbow and the forearm points straight up.
@@ -48,17 +61,21 @@ function point(a,k,x,y,z){
 export function transform(a,row,p){return point(a,row*12,...p)}
 // Single support covers just over half a cycle per foot. During that time
 // the ankle travels backwards by exactly the distance advanced by the root.
+function footAngle(p){
+ if(p<.09)return .155*(1-smooth(0,.09,p))
+ if(p>.416)return -.441*smooth(.416,.622,p)+.596*smooth(.626,.998,p)
+ return 0
+}
 function stepAt(phase,length){
- const p=fract(phase)
- let x=length*(.254-p),y=.085,r=0
- if(p<.09)r=.155*(1-smooth(0,.09,p))
- if(p>.416)r=-.441*smooth(.416,.622,p)+.596*smooth(.626,.998,p)
+ const p=fract(phase),r=footAngle(p)
+ let x=length*(.254-p),y=.085
  if(p>.552){
   const u=(p-.552)/.448
   x+=length*u*u*(3-2*u)
   y+=sin(u*pi)**2*(.079+.046*cos(u*pi))
  }
- y+=max(-.188*sin(r),.067*sin(r))-.078*(1-cos(r))
+ const tip=sin(r)
+ y+=max(-.188*tip,.067*tip)-.078*(1-cos(r))
  return [x,y,r]
 }
 // One cycle per stride. The support interval shortens into a run,
@@ -99,23 +116,27 @@ function runningFoot(phase,length){
 // Solve a two-link leg from the hip to the planted ankle, including during
 // the crank rotation on a bicycle. The knee bends toward the direction of travel.
 const thigh=.432,calf=.401
-function limb(out,k,H,A,d,rot){
- let [x,y,z]=H,[u,v,w]=A
+const footC=cos(.037),footS=sin(.037)
+const handC=cos(.073),handS=sin(.073)
+function limb(out,k,x,y,z,u,v,w,d,rot){
  let dx=u-x,dy=v-y,dz=w-z
  let l=clamp(hypot(dx,dy),abs(thigh-calf)+.003,thigh+calf-.0002)
  let a=atan2(dx,-dy)+Math.acos(clamp((thigh*thigh+l*l-calf*calf)/(2*l*thigh),-1,1))
- let px=x+thigh*sin(a),py=y-thigh*cos(a)
+ const s=sin(a),c=cos(a)
+ let px=x+thigh*s,py=y-thigh*c
  let low=atan2(u-px,py-v)
  let tz=.089*d
- put(out,k,[0,.916,tz],x,y,z,a,0,-dz*.99)
- put(out,k+12,[0,.484,tz],px,py,(z+w)*.5,low,0,-dz*1.28)
- put(out,k+24,[0,.083,tz],u,v,w,rot,d*.037)
+ const bend=-dz*.99,shin=-dz*1.28
+ joint(out,k,0,.916,tz,x,y,z,c,s,1,0,cos(bend),sin(bend))
+ joint(out,k+12,0,.484,tz,px,py,(z+w)*.5,cos(low),sin(low),1,0,cos(shin),sin(shin))
+ joint(out,k+24,0,.083,tz,u,v,w,cos(rot),sin(rot),footC,d*footS,1,0)
 }
 // Fast close and slower opening. Derive timing from each actor's phase
 // instead of sampling a new random value during a frame or a time jump.
 export function eyelid(time,phase){
  const seconds=3.684+.873*sin(phase*4.16)
  let u=fract((time+phase*2.977+.19*sin(.791*time+phase))/seconds)*seconds
+ if(u<=.011||u>=.244)return 0
  return smooth(.011,.083,u)*(1-smooth(.106,.244,u))
 }
 // A turn has a short hold, two phrases, then a beat before the reply.
@@ -143,9 +164,12 @@ export function exchange(t,p,phase){
 
 function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warmth){
  const shut=mix(.103*warmth,1,eyelid(time,phase)),h=start+12
- const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
- const speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
  const voice=dialog?.speaking??(action===talk?.769:(action===dining||action===supper)?.235*(1-bite):0)
+ let speech=0
+ if(voice){
+  const phrase=.58+.25*cos(time*2.479+phase)+.17*sin(time*1.536+phase)
+  speech=smooth(.37,.62,phrase)*(.42+.39*sin(time*19.41+phase)+.171*sin(time*10.3+phase))
+ }
  const open=.00421*bite+.00631*max(0,speech)*voice+.00149*warmth
  // A ponytail hangs from the knot. The player's short hair moves about
  // the crown instead, with a slight lag behind each footfall.
@@ -156,17 +180,19 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warm
   clamp(-nod*.836,-.207,.544)-.064+run*.08*cos(2*stride-.512)
  const a=cos(flap),b=sin(flap),c=cos(swing),d=sin(swing)
  const crownX=lead?.01:-.096,crownY=lead?1.698:1.65
+ const lid=1-.973*shut,lashScale=1-.614*shut
+ const lidCenter=.973*eyeY-.00154,lashCenter=.614*eyeY-.00315
  for(let i=0;i<12;i+=4){
   const x=q[h+i],y=q[h+i+1],z=q[h+i+2],p=q[h+i+3],v=start+i
   // The lids, cornea and lash line compress together. The 1.3 mm
   // forward shift keeps the crease just ahead of the cheek.
   const l=v+16*12,j=v+17*12,k=v+18*12
-  q[l]=x;q[l+1]=y*(1-.973*shut);q[l+2]=z
-  q[l+3]=p+shut*((.973*eyeY-.00154)*y+.0013*x)
+  q[l]=x;q[l+1]=y*lid;q[l+2]=z
+  q[l+3]=p+shut*(lidCenter*y+.0013*x)
   // A separate lash line retains thickness when the cornea closes.
   const lash=v+19*12
-  q[lash]=x;q[lash+1]=y*(1-.614*shut);q[lash+2]=z
-  q[lash+3]=p+shut*((.614*eyeY-.00315)*y+.0027*x)
+  q[lash]=x;q[lash+1]=y*lashScale;q[lash+2]=z
+  q[lash+3]=p+shut*(lashCenter*y+.0027*x)
   q[j]=x;q[j+1]=y;q[j+2]=z;q[j+3]=p-open*(y+.263*x)
   q[k]=a*x+b*y;q[k+1]=c*(a*y-b*x)+d*z;q[k+2]=d*(b*x-a*y)+c*z
   q[k+3]=p+crownX*(x-q[k])+crownY*(y-q[k+1])
@@ -176,11 +202,12 @@ export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null,model=0){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
+ const sinPhase=sin(phase),cosPhase=cos(phase),doubleStep=sin(2*t)
  let tilt=bike?-.491:sit?-.156-.083*s:action===phone?-.095:run*(-.077+.014*cos(t*2))-.015+.013*s
  let yaw=bike?.042*q:run*.119*q+.039*sin(phase+time*.707)*(1-run)
- let side=bike?.027*cos(t):.019*run*b+.01*s
- let hx=bike?-.169:sit?0:.009*run*sin(2*t)+.016*(1-run)*s
- let hy=bike?.992+.004*sin(t*2):sit?.553:.906-.051*run*q*q-.005*run+.0034*s
+ let side=bike?.027*q:.019*run*b+.01*s
+ let hx=bike?-.169:sit?0:.009*run*doubleStep+.016*(1-run)*s
+ let hy=bike?.992+.004*doubleStep:sit?.553:.906-.051*run*q*q-.005*run+.0034*s
  let hz=bike?.019*q:run*.027*b+.022*(1-run)*sin(phase*.69+time*.921)
  let lean=bike?.019*q:-.037*run*b
  let turn=bike?.278:run?.195:.318
@@ -202,9 +229,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   hturn=player.head+hturn*(gaze?.353-.284*gaze.attend:.223)
  }
  const receipt=action===collect?handoff(fract(time/42)*42):null
- let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*sin(t*2)
+ let nod=action===phone?-.348:talk===action?.082*sin(time*3.364+phase):action===looking?.184:bike?-.112:-.021+.025*s+.015*doubleStep
  if(player)nod+=(player.gaze?.pitch??clamp(player.pitch,-.761,.816)*.374)-.043*jog
- const tap=.5+.5*sin(time*1.146+phase)
+ const tap=action===browsing?.5+.5*sin(time*1.146+phase):0
  // A complete dining gesture independently timed to each guest. The
  // utensil moves from the dish to the mouth and the palm follows.
  const cycleFood=meal?fract(foodClock(time,phase)):0
@@ -238,8 +265,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  // The hips lead the shoulders. Both ankles stay on their supports.
  const practice=action===salute,split=action===lunge
  const mixing=action===whisk,knead=action===rolling
- const beat=mixing?(7.63+.755*sin(phase))*time+phase+.61*sin(time*3.154+phase):0
- const slide=knead?.091*sin((3.131+.303*sin(phase))*time+phase):0
+ const beat=mixing?(7.63+.755*sinPhase)*time+phase+.61*sin(time*3.154+phase):0
+ const slide=knead?.091*sin((3.131+.303*sinPhase)*time+phase):0
  if(knead){
   tilt=-.371-1.196*slide
   yaw=.079*slide
@@ -256,7 +283,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  }
  let reachUp=0,pulse=0
  if(practice||split){
-  const lag=.247*sin(phase)
+  const lag=.247*sinPhase
   pulse=.5+.5*cos(time*(split?1.689:.754)+lag)
   reachUp=.5+.5*cos(time*.754+lag-.352)
   hx=split?.024*pulse:-.137*pulse
@@ -269,7 +296,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
  // Glance briefly away and return. Keep the face steady while reaching
  // for an object, at the studio or matching the player's view direction.
  if(!bike&&!player&&!meal&&!receipt&&!practice&&!split&&!mixing&&!knead){
-  const t=fract(time*(.137+.026*sin(phase))+phase*.311)
+  const t=fract(time*(.137+.026*sinPhase)+phase*.311)
   const look=smooth(.227,.281,t)*(1-smooth(.412,.528,t))
   const idle=action===talk||action===seated||action===stool
   const wide=action===phone?.088:idle?.155:.339
@@ -346,8 +373,8 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   // On a stool, shift weight to one hip. A diner turning to answer
   // moves a little closer to the table, then settles back.
   const engage=dialog?.speaking||0
-  side+=.042*sin(phase)+.012*sin(phase+.785*time)
-  yaw+=.061*cos(phase)
+  side+=.042*sinPhase+.012*sin(phase+.785*time)
+  yaw+=.061*cosPhase
   tilt+=.066*sin(phase*2.136)-.04*engage
   if(!dialog)nod+=-.149+.145*cos(.745*time+phase)
  }
@@ -392,36 +419,50 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   yaw+=.018*near
  }
  put(out,start,leg,hx,hy,hz,tilt,yaw,side)
- let neck=point(out,start,...head)
- put(out,start+12,head,...neck,nod,hturn+yaw*.57,side*.413)
+ const neck=point(out,start,head[0],head[1],0)
+ put(out,start+12,head,neck[0],neck[1],neck[2],nod,hturn+yaw*.57,side*.413)
  if(!bike){
   const warmth=notice?.focus??player?.gaze?.welcome??0
   features(out,start,time,phase,nod,action,run,t,bite,id===5302?1.590:1.611,dialog,warmth)
  }
  put(out,start+24,leg,hx,hy,hz,tilt*.548,-yaw*.47,lean)
+ const armSway=sit?0:.102*sin(time*1.06+phase)
  for(let j=0;j<2;j++){
   let d=j*2-1,k=start+(3+6*j)*12
-  let az=.089*d,H=point(out,start+24,0,.916,az)
-  let [x,y,r]=stepAt(cycle+.5*j,player?min(1.57,length):length)
-  if(jog>0){
-   const [rx,ry,rr]=runningFoot(cycle+.5*j,length)
-   x=mix(x,rx,jog);y=mix(y,ry,jog);r=mix(r,rr,jog)
-  }
-  let idle=d*.113*sin(phase)
-  x=mix(idle,x,run);y=mix(.083,y,run);r*=run
-  let z=az+d*(.041-.061*run)
-  if(split){x=d*.434;y=.083;z=.102*d}
-  if(practice){x=.004;y=.083;z=d*.119}
-  if(sit){x=.427+d*.072*cos(phase);y=.085;z=az*1.477}
-  if(action===stool){x=.314+d*.068*sin(phase);y=-.004;z=az*1.233}
+  const az=.089*d,hip=start+24
+  const hipX=out[hip+1]*.916+out[hip+2]*az+out[hip+3]
+  const hipY=out[hip+5]*.916+out[hip+6]*az+out[hip+7]
+  const hipZ=out[hip+9]*.916+out[hip+10]*az+out[hip+11]
+  let x,y,z,r
   if(bike){
    let a=t+j*pi
    const u=-.039+.165*cos(a),v=.308-.165*sin(a)
    r=-.103+.134*sin(a+.63)
-   x=u-.081*cos(r)-.094*sin(r)
-   y=v+.094*cos(r)-.081*sin(r)
+   const cr=cos(r),sr=sin(r)
+   x=u-.081*cr-.094*sr
+   y=v+.094*cr-.081*sr
    z=.139*d
    put(out,start+(18+j)*12,[0,0,0],u,v,z,0)
+  }else{
+   const phaseStep=cycle+.5*j
+   x=d*.113*sinPhase;y=.083;z=az+d*(.041-.061*run)
+   if(run){
+    const step=stepAt(phaseStep,player?min(1.57,length):length)
+    let sx=step[0],sy=step[1],sr=step[2]
+    if(jog>0){
+     const fast=runningFoot(phaseStep,length)
+     sx=mix(sx,fast[0],jog);sy=mix(sy,fast[1],jog);sr=mix(sr,fast[2],jog)
+    }
+    x=mix(x,sx,run);y=mix(y,sy,run);r=sr*run
+   }else{
+    // Even at rest, preserve the sign of the zero pitch as the foot
+    // rolls through its cycle. No need for the rest of the stride.
+    r=footAngle(fract(phaseStep))*run
+   }
+   if(split){x=d*.434;y=.083;z=.102*d}
+   if(practice){x=.004;y=.083;z=d*.119}
+   if(sit){x=.427+d*.072*cosPhase;y=.085;z=az*1.477}
+   if(action===stool){x=.314+d*.068*sinPhase;y=-.004;z=az*1.233}
   }
   if(support){
    y+=support.foot
@@ -436,74 +477,85 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     if(d>0){z=.072;y=.118-.008*piano.pedal;r=.349-.084*piano.pedal}
    }
    if(support.haircut)x=.629+.01*d
-   if(support.rail)x=support.rail+.026*d*cos(phase)-.05
+   if(support.rail)x=support.rail+.026*d*cosPhase-.05
   }
   if(player&&!bike){
    const sole=player.floor(x+.063,z)
    y+=sole
    // Reach the foot forward only as far as the knee can follow, even
    // at the longest stride or when stepping down from a curb.
-   let dx=x-H[0],dy=y-H[1],excess=hypot(dx,dy)-.834
+   let dx=x-hipX,dy=y-hipY,excess=hypot(dx,dy)-.834
    if(excess>0){
     if(y>sole+.208)y+=excess*.682
-    x=H[0]+Math.sign(dx)*min(abs(dx),Math.sqrt(max(.005,.833**2-(y-H[1])**2)))
+    x=hipX+Math.sign(dx)*min(abs(dx),Math.sqrt(max(.005,.833**2-(y-hipY)**2)))
    }
   }
-  limb(out,k,H,[x,y,z],d,r)
-  let arm=k+36
-  let [X,Y,Z]=point(out,start,0,1.383,d*.194*wide)
-  let sw=d*(.318*q+.077*b)*run
+  limb(out,k,hipX,hipY,hipZ,x,y,z,d,r)
+  const arm=k+36,local=d*.194*wide
+  const X=out[start+1]*1.383+out[start+2]*local+out[start+3]
+  const Y=out[start+5]*1.383+out[start+6]*local+out[start+7]
+  const Z=out[start+9]*1.383+out[start+10]*local+out[start+11]
   let pronation=0,bladeTurn=0
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
-  let reach=d>0&&(action===phone||action===coffee)
-  let upper=sw-.15+.064*s*d,lower=.227+sw*.877+.031*run+.102*sin(time*1.06+phase)*d
-  if(player&&!bike){
-   const drive=d*cos(t-.47)
-   upper=mix(upper,-.389+.573*drive,jog)
-   lower=mix(lower,.968+.637*drive,jog)
-   upper-=.017;lower+=.062
-  }
-  if(action===browsing&&d>0){
-   upper=.127+.365*tap
-   lower=1.715-.642*tap+.073*sin(time*5.7)
-  }
-  if(sit){upper=.202+.095*d;lower=1.476+.281*sin(time*.92+phase+d)}
   if(dialog&&!meal)lift=support?.bench?dialog.reach*(dialog.hand===d?1:.184):dialog.hand===d?dialog.gesture:dialog.speaking*.176
-  if(reach){upper=action===phone?.17:-.192;lower=action===phone?2.122:1.541}
-  if(action===talk){
-   upper+=.412*lift*lift
-   lower+=1.073*lift+.239*lift*lift
+  const serving=tray&&tray.d===d
+  const cup=sip&&d>0?cupWrist(sip,point(out,start+12,...lips(model)),sin(.771*time+phase),sit):null
+  const grip=task&&(d<0?task.left:task.right)
+  // Free arms swing from the shoulder. A hand with a target drives
+  // its elbow from the wrist instead, with no initial swing to undo.
+  const target=knead||mixing||sit||receipt&&d>0||serving||task||cup
+  let upper,lower,spread,roll,elbowX,elbowY,elbowZ,wristX,wristY,wristZ,hand
+  if(!target){
+   const sw=d*(.318*q+.077*b)*run
+   const reach=d>0&&(action===phone||action===coffee)
+   upper=sw-.15+.064*s*d;lower=.227+sw*.877+.031*run+armSway*d
+   if(player&&!bike){
+    const drive=d*cos(t-.47)
+    upper=mix(upper,-.389+.573*drive,jog)
+    lower=mix(lower,.968+.637*drive,jog)
+    upper-=.017;lower+=.062
+   }
+   if(action===browsing&&d>0){
+    upper=.127+.365*tap
+    lower=1.715-.642*tap+.073*sin(time*5.7)
+   }
+   if(reach){upper=action===phone?.17:-.192;lower=action===phone?2.122:1.541}
+   if(action===talk){
+    upper+=.412*lift*lift
+    lower+=1.073*lift+.239*lift*lift
+   }
+   spread=(.074+lift*.216+(player?.047+.019*jog:0))*-d
+   if(practice){
+    upper=.374+2.427*reachUp
+    lower=.759+2.267*reachUp
+    spread=-d*(.125+.226*sin(pi*reachUp))
+   }
+   if(split){
+    upper=.083+.129*pulse;lower=2.346+.063*pulse
+    spread=-d*.077
+   }
+   // Bring the hand inward on the forward swing, clear the hip on
+   // the way back. The lengths include the lateral swing component.
+   const lead=d>0&&support?.lead
+   if(lead){
+    upper=-.123+.089*q*run+.043*s
+    lower=1.006+.094*run*q+.08*s
+    spread=-.211
+   }
+   const wideSwing=jog>0||split||practice||lead
+   const armSpan=.289*(wideSwing?cos(spread):1)
+   elbowX=X+armSpan*sin(upper);elbowY=Y-armSpan*cos(upper);elbowZ=Z-.289*sin(spread)
+   roll=d*(reach?.362:.039+jog*(.012+.263*smooth(.881,1.49,lower)))
+   if(action===browsing&&d>0)roll=.671-.186*tap
+   if(practice)roll=d*(.008+.151*reachUp)
+   if(split)roll=d*Math.asin(clamp((d*elbowZ-.052)/.27,.21,.89))
+   if(lead)roll=-.146
+   const forearm=.27*(wideSwing?cos(roll):1)
+   wristX=elbowX+forearm*sin(lower);wristY=elbowY-forearm*cos(lower);wristZ=elbowZ-.27*sin(roll)
+   hand=bike?.84:reach?1.541:lower*.903
+   if(split)hand=3.051
+   if(practice)hand=lower+.036
   }
-  let spread=(.074+lift*.216+(player?.047+.019*jog:0))*-d
-  if(practice){
-   upper=.374+2.427*reachUp
-   lower=.759+2.267*reachUp
-   spread=-d*(.125+.226*sin(pi*reachUp))
-  }
-  if(split){
-   upper=.083+.129*pulse;lower=2.346+.063*pulse
-   spread=-d*.077
-  }
-  // Bring the hand inward on the forward swing, clear the hip on
-  // the way back. The lengths include the lateral swing component.
-  const lead=d>0&&support?.lead
-  if(lead){
-   upper=-.123+.089*q*run+.043*s
-   lower=1.006+.094*run*q+.08*s
-   spread=-.211
-  }
-  let armSpan=.289*(jog>0||split||practice||lead?cos(spread):1)
-  let elbowX=X+armSpan*sin(upper),elbowY=Y-armSpan*cos(upper),elbowZ=Z-.289*sin(spread)
-  let roll=d*(sit?.264:reach?.362:.039+jog*(.012+.263*smooth(.881,1.49,lower)))
-  if(action===browsing&&d>0)roll=.671-.186*tap
-  if(practice)roll=d*(.008+.151*reachUp)
-  if(split)roll=d*Math.asin(clamp((d*elbowZ-.052)/.27,.21,.89))
-  if(lead)roll=-.146
-  let forearm=.27*(jog>0||split||practice||lead?cos(roll):1)
-  let wristX=elbowX+forearm*sin(lower),wristY=elbowY-forearm*cos(lower),wristZ=elbowZ-.27*sin(roll)
-  let hand=bike?.84:reach?1.541:lower*.903
-  if(split)hand=3.051
-  if(practice)hand=lower+.036
   if(receipt&&d>0){
    const u=receipt.reach
    wristX=mix(.238+.052*q,receipt.z-server[1]-.089,u)
@@ -576,14 +628,6 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    }
   }
   if(sit&&!meal){
-   // Rest by the edge of the table. The active hand rises with the
-   // phrase and moves back toward the body, clear of the place setting.
-   const weight=lift*lift
-   const level=support?support.raise:0
-   wristX=.259+.008*s-.039*weight
-   wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
-   wristZ=d*(.153+.061*lift+.008*sin(phase+time))
-   hand=1.537+.068*cos(phase+time)+.756*lift
    if(support?.lap!=null){
     const lap=support.lap==='both'||support.lap===d
     const rest=support.rests?.[j]
@@ -638,16 +682,25 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     wristZ=clamp(key.z+d*.0277,Z-reach,Z+reach)
     pronation=d*1.542
     hand=1.474-.053*key.weight
-   }else if(player||support?.bench){
-    // Match the hands to the two different leg angles. At the end of
-    // a phrase a gesturing hand comes gently back down onto its thigh.
-    const [x,y,z]=point(out,k,.084,.593+d*.016,.089*d)
-    const rest=1-smooth(.024,.806,lift)
-    wristX=mix(wristX,x-.093+.003*s,rest)
-    wristY=mix(wristY,y+.053+.002*sin(.528*time+phase+d),rest)
-    wristZ=mix(wristZ,z+.034*d,rest)
-    hand=mix(hand,1.272-.047*d+.022*s,rest)
-    pronation=rest*d*1.26
+   }else{
+    // The active hand rises with the phrase and clears the place setting.
+    const weight=lift*lift
+    const level=support?support.raise:0
+    wristX=.259+.008*s-.039*weight
+    wristY=.859+level+.009*sin(time*1.817+phase+d)+.221*lift
+    wristZ=d*(.153+.061*lift+.008*sin(phase+time))
+    hand=1.537+.068*cos(phase+time)+.756*lift
+    if(player||support?.bench){
+     // Match the hands to the two different leg angles. At the end of
+     // a phrase a gesturing hand comes gently back down onto its thigh.
+     const [x,y,z]=point(out,k,.084,.593+d*.016,.089*d)
+     const rest=1-smooth(.024,.806,lift)
+     wristX=mix(wristX,x-.093+.003*s,rest)
+     wristY=mix(wristY,y+.053+.002*sin(.528*time+phase+d),rest)
+     wristZ=mix(wristZ,z+.034*d,rest)
+     hand=mix(hand,1.272-.047*d+.022*s,rest)
+     pronation=rest*d*1.26
+    }
    }
   }
   if(rail){
@@ -661,7 +714,6 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    hand=1.523+.526*r
    pronation=d*(1.354-.83*r)
   }
-  const serving=tray&&tray.d===d
   if(serving){
    wristX=tray.wrist[0];wristY=tray.wrist[1];wristZ=tray.wrist[2]
    pronation=-d*(pi/2-.962*tray.open)
@@ -671,19 +723,17 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lift=0
    wristX=.237;wristY=.721;wristZ=d*.195;hand=1.349
   }
-  const cup=sip&&d>0?cupWrist(sip,point(out,start+12,...lips(model)),sin(.771*time+phase),sit):null
   if(cup){
    wristX=cup.x;wristY=cup.y;wristZ=cup.z
    if(sit)wristY=max(wristY,(support?.rests?.[1]?.[1]??.817)+.093)
    hand=cup.hand
    pronation=.312*sip.near
   }
-  const grip=task&&(d<0?task.left:task.right)
   if(grip){
    wristX=grip.x;wristY=grip.y;wristZ=grip.z;hand=grip.angle
    pronation=grip.twist
   }
-  if(knead||mixing||sit||receipt&&d>0||serving||task||cup){
+  if(target){
    elbowZ=sit&&!meal?Z+d*(.055+.043*lift):knead||mixing?Z+(wristZ-Z)*.415+d*.069:receipt?Z+(wristZ-Z)*.457+.047:Z+d*(.056+.023*bite)
    if(support?.lap==='both'||support?.lap===d||fork&&support?.course&&d<0)elbowZ=Z+.009*d
    if(task)elbowZ=Z+.435*(wristZ-Z)+.05*d
@@ -739,7 +789,6 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    elbowX=X+.289*sin(upper);elbowY=Y-.289*cos(upper)
    lower=atan2(wristX-elbowX,elbowY-wristY)
   }
-  const local=d*.194*wide
   armJoint(out,arm,1.402,local,X,Y,Z,upper,spread)
   armJoint(out,arm+12,1.113,local,elbowX,elbowY,elbowZ,lower,roll,pronation*.622)
   if(cup)put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,cup.az)
@@ -760,7 +809,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   else if(piano)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*.078,pronation)
   else if(sit&&!meal)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,d*(support?.table?.117:support?.rests?.[j]&&support.lap!==d?.117-.221*lift:support?.lap!=null?.137-.185*lift:.318-.391*lift),pronation)
   else if(knead||mixing||meal||receipt&&d>0)armJoint(out,arm+24,.843,local,wristX,wristY,wristZ,hand,fork&&d<0?leftRoll:receipt?.24:mixing&&d<0?-.177:d*.419)
-  else put(out,arm+24,[0,.843,local],wristX,wristY,wristZ,hand,d*.073,roll)
+  else joint(out,arm+24,0,.843,local,wristX,wristY,wristZ,cos(hand),sin(hand),handC,d*handS,cos(roll),sin(roll))
  }
  // Off the bicycle the backpack has its own joint. Put it down by a
  // sneaker on the actual paving, with its buckles facing away from us.
