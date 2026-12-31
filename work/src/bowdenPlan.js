@@ -51,7 +51,11 @@ export function bowdenWalk(){
   [-123.15,2515.68],[-127.51,2515.62],[-127.58,2509.94],[-134.86,2509.92]],.142,0x928a80,M.ROAD,13,5)
  rect(-134.34,2490.72,-129.17,2508.92,.15,slab)
  rect(-123.19,2515.22,-100.89,2527.23,.149,turf,M.PEBBLE,15,19)
- rect(-127.64,2510.22,-123.22,2515.91,.15,turf,M.PEBBLE,15,19)
+ // The gravel meets the round pad flush. Share the two skirt edges
+ // at the corner so the two materials never cover the same ground.
+ const skirt=circle(pad[2]+.253)
+ patch([[-127.64,2510.22],skirt[13],skirt[12],skirt[11],[-123.22,2515.91],
+  [-127.64,2515.91]],.15,turf,M.PEBBLE,15,19)
  rect(-134.31,2515.93,-123.18,2526.21,.146,0xae9780,M.PEBBLE,14,19)
  rect(-129.1,2490.59,-115.01,2495.42,.148,0xbfa37c,M.PEBBLE,17,19)
  rect(-126.54,2495.4,-119.74,2498.13,.148,0xbfa37c,M.PEBBLE,17,19)
@@ -61,7 +65,7 @@ export function bowdenWalk(){
  rect(-108.91,2503.93,-104.19,2506.09,.165,soft,M.PLAY_MAT,15,3)
  patch([[-111.94,2513.27],[-109.52,2513.33],[-108.02,2516.01],[-108.01,2518.64],
   [-109.5,2518.64],[-111.94,2516.13]],.165,soft,M.PLAY_MAT,15,3)
- patch(circle(pad[2]+.253),.15,slab)
+ patch(skirt,.15,slab)
  patch(circle(pad[2]),.155,soft,M.PLAY_MAT,15,3)
  // Gravel walk with alternating bench pockets on each side of the
  // long grass court. Open the short paths to Alma and High.

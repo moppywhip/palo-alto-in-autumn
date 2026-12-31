@@ -13,7 +13,7 @@ const beds=[
 export function paveBulb(p){
  const f=ash(null)
  for(let v of beds)p.put(f,v,.175,0x66543e,M.SOIL)
- p.slab(-54.91,-52.806,4.121,8.446,0xa89884,M.CONCRETE,.144)
+ p.slab(-54.91,-52.806,5.239,8.446,0xa89884,M.CONCRETE,.144)
 }
 function waste(f,l){
  const green=0x45534d

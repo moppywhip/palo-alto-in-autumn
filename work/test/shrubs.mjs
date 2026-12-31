@@ -85,7 +85,9 @@ for(let part of w.blocks.values()){
   }
  }
 }
-assert.equal(spots,d.shrub.length/3)
+// Four planted beds in Bowden Park are laid out by hand. These 17
+// plants share the same renderer and do not come from laser returns.
+assert.equal(spots,d.shrub.length/3+(d.oldPaloAlto?17:0))
 assert(spots>60000)
 console.log({spots,wood,instances,catalog,smallTrees:leafCounts.slice(ornamentalStart)})
 

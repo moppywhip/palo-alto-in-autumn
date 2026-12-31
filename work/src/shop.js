@@ -69,6 +69,18 @@ function frontage(f,w,h,trim,glass,level){
   if(top>2.92)f.box(0,2.511,.112,w-.511,.067,.107,frame,M.METAL)
  }
 }
+// Stone water table with the upper edge falling away from the wall.
+// Slightly staggered party walls often meet at a shallow angle. A flat
+// cap on both ledges made their entire intersection flash as you passed.
+function waterTable(f,width,c){
+ const w=width/2-.035
+ const a=f.p(-w,.548,.113),b=f.p(w,.548,.113)
+ const p=f.p(-w,.573,.005),q=f.p(w,.573,.005)
+ f.front(0,.339,.113,2*w,.418,c,M.STONE)
+ f.b.quad(a,b,q,p,c,M.STONE)
+ f.b.quad(f.p(-w,.13,.005),f.p(-w,.13,.113),a,p,c,M.STONE)
+ f.b.quad(f.p(w,.13,.113),f.p(w,.13,.005),q,b,c,M.STONE)
+}
 export function facade(f,e,record,level,front){
  const [id,kind,h,rise,p,index,ds,sides,tag]=record
  const r=rng(id*22.71),w=e.w,modern=kind===3||tag==='highrise'
@@ -89,7 +101,7 @@ export function facade(f,e,record,level,front){
  if(w<.65)return
  if(w>1.4&&h>3){
   f.box(0,h-.075,.016,w+.09,.218,.3,trim,M.STONE,61)
-  f.box(0,.35,.061,w-.024,.44,.104,tint(color,.677),M.STONE,29)
+  waterTable(f,w,tint(color,.677))
  }
  if(w<1.98)return
  if(mid||w>3.5){

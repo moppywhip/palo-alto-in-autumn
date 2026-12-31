@@ -21,6 +21,19 @@ const slabs=paving.filter(p=>p.tag===bowden)
 assert(slabs.length>80)
 assert.equal(pathLevel(pad[0],pad[1]).q.tag,bowden)
 assert(!pathLevel(pad[0],pad[1],true))
+// The gravel and concrete share two edges of the circular rim. Probe
+// just inside and outside each edge and check the surface changes once.
+const rim=borders.find(b=>b.points.length===32&&b.y===.15)
+for(const i of [11,12]){
+ const [x,z]=rim.points[i],[X,Z]=rim.points[i+1]
+ for(const t of [.19,.5,.82]){
+  const sample=s=>pathLevel(x+(X-x)*t+(z-Z)*s,z+(Z-z)*t+(X-x)*s)
+  const inner=sample(.017),outer=sample(-.017)
+  assert.equal(inner.y,outer.y)
+  assert.equal(inner.q.color,rim.c)
+  assert.notEqual(outer.q.color,rim.c)
+ }
+}
 prepareCalUnder({})
 assert(!pathLevel(pad[0],pad[1])&&!paving.some(p=>p.tag===bowden))
 const count=borders.length

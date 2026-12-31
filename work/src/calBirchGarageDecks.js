@@ -14,8 +14,10 @@ const overhangs=posts.filter((_,i)=>i%2===1)
 const landings=[[95.749,64.416,99.291,68.478],[94.928,85.912,99.189,90.094],
  [10.108,58.56,15.014,62.119],[10.314,63.724,13.77,71.251]]
 export const elevators=landings.slice(0,3)
+// Leave the tactile pads and corner ramps on Ash and Birch free of the garage paving.
 const outline=[5.987,59.137,8.893,55.651,76.123,56.035,98.612,55.501,105.207,55.545,
- 105.468,95.989,104.204,98.346,98.174,99.044,10.571,98.876,6.087,96.519]
+ 105.463,95.694,102.327,98.949,98.174,99.044,10.571,98.876,7.417,96.519,
+ 7.417,93.684,6.084,93.412]
 export const plaza=f=>ring(f,outline)
 function boxes(g,f,i){
  for(let [a,b,c,d]of landings)g.rect(f,(a+c)/2,(b+d)/2,c-a,d-b,.046)

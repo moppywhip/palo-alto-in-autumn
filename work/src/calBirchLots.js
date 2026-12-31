@@ -8,7 +8,7 @@ import {pic,sign} from './atlas.js'
 import {bush,tuft} from './garden.js'
 import {cal} from './calBirchPlan.js'
 import {paper,ink,dark} from './calBirchJoinery.js'
-const grade=.127,f=cal(null),paint=0xebe5d4
+const grade=.132,f=cal(null),paint=0xebe5d4
 const stalls=[[47.891,-50.548,1.391,1,0xc4c9d3],[51.15,-44.274,-pi*.5,2,0x252a33],
  [62.446,-45.211,pi*.5,0,0xe2dbcc],[62.478,-50.774,pi*.5,8,0x556578],
  [52.502,47.854,-pi*.5,10,0x7e8995],[86.54,49.421,pi*.5-.173,6,0x364153],[89.657,49.572,-pi*.5,1,0xf2ede5]]
