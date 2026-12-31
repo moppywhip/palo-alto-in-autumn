@@ -15,6 +15,9 @@ import {walkInsFor} from '../src/directory.js'
 
 import {shopRow,odoriFloor,odoriRoom,odoriArrival,odoriPoint,odoriTables} from '../src/calOxfordOdoriPlan.js'
 
+import {groveFrame,terraceFrame} from '../src/calOxfordTerracePlan.js'
+import {marketFrame,marketPoint,marketRoom,marketArrival,marketFloor} from '../src/calOxfordMarketPlan.js'
+
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 assert(data.oldPaloAlto,'Requires the California Avenue survey')
 const world=new World(data),g=world.nav,f=ash(null)
@@ -25,7 +28,7 @@ for(const s of calOxford){
 const point=([x,z])=>f.sub(x,z)
 const where=({x,z})=>atAsh(x,z).map(v=>+v.toFixed(3))
 let steps=0
-function walk(route,peak=0,jump=.16){
+function walk(route,peak=0,jump=.16,minimum=-.002){
  for(const path of [route,route.slice().reverse()]){
   const {x,z}=point(path[0]),p={x,z}
   g.stream.spawn(p,false)
@@ -38,7 +41,7 @@ function walk(route,peak=0,jump=.16){
     g.move(p,dx,dz)
     const y=g.floor(p)
     assert(Math.hypot(p.x-x-dx*i,p.z-z-dz*i)<.027,'Blocked at '+where(p)+' toward '+path[k])
-    assert(y>-.002&&Math.abs(h-y)<=jump,'Abrupt rise at '+[where(p),h,y])
+    assert(y>minimum&&Math.abs(h-y)<=jump,'Abrupt rise at '+[where(p),h,y])
     high=Math.max(y,high)
     steps++
    }
@@ -123,7 +126,7 @@ for(let route of [
  [[-229.042,-198.013],[-229.018,-188.095],[-230.312,-180.324],[-233.362,-170.78],
   [-233.027,-166.893],[-232.985,-159.383],[-239.53,-158.921],[-266.731,-158.854],[-268.118,-161.83],
   [-267.85,-178.02],[-267.481,-196.236]],
- [[-205.61,-208.283],[-212.789,-208.497],[-221.813,-208.632]],
+ [[-205.61,-208.283],[-212.789,-209.386],[-221.812,-209.429],[-223.722,-209.435]],
  [[-238.303,-191.488],[-236.758,-190.889],[-236.649,-189.898]],
  [[-255.103,-191.698],[-255.178,-190.224],[-255.203,-189.533]],
  [[-260.372,-191.737],[-260.278,-189.724]],
@@ -227,17 +230,87 @@ for(let [x,z]of [[-104.51,-296.795],[-97.245,-296.611]]){
  assert(g.floor(p)>.138&&g.floor(p)<.145)
 }
 
+const clock=terraceFrame(f),market=marketFrame(f),homes=groveFrame(f).sub(0,10.715,Math.PI/2)
+function toFrame(q){
+ return ([x,z])=>{const p=q.sub(x,z);return atAsh(p.x,p.z)}
+}
+const clockAt=toFrame(clock),produceAt=toFrame(market),stepsAt=toFrame(homes)
+const stoop=[-223.601,-267.844],arcade=[-215.923,-209.012]
+const lotExit=clockAt([45.869,-20.716])
+for(let route of [
+ [[-181.631,-209.111],clockAt([3.828,7.527]),clockAt([2.913,4.561]),[-190.885,-207.858],arcade],
+ [arcade,[-215.924,-236.735],[-215.791,-243.806],[-214.891,-247.829],[-223.701,-248.651]],
+ [[-223.691,-209.683],[-223.681,-241.081],[-223.712,-248.544],stoop,[-223.613,-294.677],[-223.601,-302.286]],
+ [[-223.688,-248.361],[-207.422,-247.807],[-202.039,-248.817],lotExit],
+ [[-223.524,-302.176],[-214.957,-302.42],[-187.116,-302.421],[-163.813,-302.443],[-158.426,-301.915]]
+])walk(route)
+walk([stoop,stepsAt([1.332,-.007]),stepsAt([0,-.095]),stepsAt([0,-6.436])],3.102)
+walk([[51.948,8.024],[51.987,-21.193]].map(clockAt),.146,.042,-2.609)
+const lower=clock.sub(51.987,-21.193),grille=clock.sub(51.988,-21.898)
+assert(Math.abs(g.floor(lower)+2.585)<.008,'Missing basement at Terrace garage')
+assert(g.occupied(grille.x,grille.z,.25),'Walk through iron gate')
+
+for(let route of [
+ [[4.291,7.221],[5.906,6.676],[11.188,8.035],[41.723,8.118],[56.929,8.156],[89.825,8.263],[95.821,7.829],[98.651,7.993]],
+ [[8.412,7.941],[8.411,2.178],[8.371,-.431]],
+ [[47.591,8.467],[47.673,-18.237],[45.869,-20.716]],
+ [[56.317,8.376],[56.316,.023],[56.527,-4.007],[56.489,-12.182],[56.436,-27.573],[51.145,-27.287],[47.677,-26.953],[45.869,-20.716]],
+ [[60.442,8.386],[60.431,-2.083]]
+])walk(route.map(clockAt))
+const produceFront=[0,1.236],produceIn=[0,-.731],secondDoor=[9.661,-1.894]
+for(let route of [
+ [[10.991,6.141],[10.935,2.617],[9.657,1.243],produceFront,produceIn],
+ [[9.664,1.247],secondDoor,[0,-1.077],produceIn],
+ [produceIn,[.714,-2.197],[.747,-7.479],[.627,-12.705],[.172,-16.188],[.106,-19.848]],
+ [secondDoor,[10.478,-3.21],[10.388,-7.854],[9.126,-13.931],[7.371,-18.813],[5.754,-22.341]],
+ [[.106,-19.848],[-10.405,-19.759],[-10.309,-12.377],[-10.277,-.694],produceIn],
+ [produceIn,[-9.993,-.779],[-10.108,-6.328]],
+ [produceIn,[-2.693,-.809],[-2.746,-4.687]],
+ [produceIn,[.76,-8.671],[7.404,-8.334],[7.07,-15.346],[1.05,-15.788]]
+])walk(route.map(produceAt))
+const trays=g.seatRows.filter(s=>s.site===marketRoom.name)
+assert.equal(trays.length,6)
+for(let seat of trays){
+ const [a,b,h]=seatApproach(seat)
+ const p={x:seat.x+a*h,z:seat.z+b*h}
+ const [x,d]=marketPoint(p.x,p.z)
+ const side=-d>1.5?2.622:.751
+ walk([produceFront,[-5.662,1.222],[-6.735,1.197],[-6.719,side],[x,side],[x,-d]].map(produceAt))
+ assert.equal(nearBench(world,p),seat,'Unavailable terrace seat at '+where(p))
+ Object.assign(walker.p,p)
+ assert(walker.sit())
+ assert.equal(walker.seat.site,marketRoom.name)
+ walker.stand()
+ assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
+}
+const groceries=walkInsFor(data).find(t=>t.room===marketRoom.name)
+assert.deepEqual([groceries.x,groceries.z,groceries.a],marketArrival)
+assert.equal(walkInsFor({}).find(t=>t.room===marketRoom.name),undefined)
+assert.equal(roomAt(groceries.x,groceries.z),-1)
+for(let [x,z]of [produceIn,secondDoor,[.106,-19.848],[-10.405,-19.759],[9.126,-13.931]]){
+ const p=market.sub(x,z)
+ assert.equal(rooms[roomAt(p.x,p.z)].name,marketRoom.name)
+ assert(Math.abs(g.floor(p)-marketFloor)<.001)
+ const [u,v]=marketPoint(p.x,p.z)
+ assert(Math.hypot(x-u,z+v)<1e-7)
+}
+assert(marketRoom.lights.length>30)
+for(let [x,y,z]of marketRoom.lights){
+ assert(marketRoom.contains(x,z))
+ assert(y<marketRoom.ceiling&&y>3)
+}
+
 const customers=[]
 calOxfordGuests(()=>assert.fail('Visitor outside survey'),{})
 calOxfordGuests((q,x,z,a)=>customers.push(q.sub(x,z,a)),data)
-assert.equal(customers.length,10)
+assert.equal(customers.length,14)
 for(let p of customers){
  const present=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.015)
  assert.equal(present.length,1,'Missing guest at '+where(p))
 }
 const lotCars=[]
 for(const site of calOxford)site.extra?.({lotCars})
-assert.equal(lotCars.length,75)
+assert.equal(lotCars.length,91)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
@@ -248,4 +321,4 @@ for(const [x,z,a,k,color,y]of lotCars){
   assert(Math.abs(y-g.height(X,Z))<.008,'Tire elevation at '+[where({x:X,z:Z}),y,g.height(X,Z)])
  }
 }
-console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length+sushiSeats.length})
+console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length+sushiSeats.length+trays.length})
