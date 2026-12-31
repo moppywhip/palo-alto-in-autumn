@@ -199,7 +199,7 @@ bryant_review = {
 }
 
 
-def review_avenue(rows):
+def review_avenue(rows, head):
     """Replace conflicting inventory entries at the surveyed doorways.
 
     Address corrections use the local frontage coordinates with which
@@ -229,14 +229,16 @@ def review_avenue(rows):
             added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
     # Review after automatic placement so its choice of nearby trunks
     # does not depend on how many phone and outdoor dining poles are new.
-    keep = []
-    for record in rows.rows:
+    # The first rows belong to the immutable survey north of the seam.
+    # All remaining candidates come from the current footprint, including
+    # the new stretch of Sheridan beyond the old end of the map.
+    keep = list(rows.rows[:head])
+    for record in rows.rows[head:]:
         x,z = record[0][:2]
-        if -922<x<256 and join<z<2770:
-            if any(hypot(x-u,z-v)<.51 for u,v in removed):
-                continue
-            if any(hypot(x-t[0],z-t[1])<1.472 for t,*_ in added):
-                continue
+        if any(hypot(x-u,z-v)<.51 for u,v in removed):
+            continue
+        if any(hypot(x-t[0],z-t[1])<1.472 for t,*_ in added):
+            continue
         keep.append(record)
     print('California Avenue and Bryant',len(rows.rows)-len(keep),'displaced inventories,',
           len(added),'reviewed plantings',flush=True)
@@ -258,7 +260,7 @@ def fit(data,geoms):
     fixed(rows,ok,geoms)
     count = len(rows.rows)-head
     inferred(rows,ok)
-    rows = review_avenue(rows)
+    rows = review_avenue(rows,head)
     out = canopy.fit(rows, workers=1)[head:]
     for t,(_,_,sp) in zip(out,rows.rows[head:]):
         if sp:

@@ -595,7 +595,16 @@ def ground(data, axes):
               (-14.935,230.819,-7.889,236.213),
               (-82.272,210.212,-76.826,216.149),
               (-146.108,152.858,-139.636,165.274)]
-    cuts = unary_union([cuts]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
+    # Both ramps at 410 Sheridan turn under the podium. Remove the
+    # wings of the garage entrances as well as the slopes, so the
+    # original parking lot is never drawn level across an opening.
+    west = cal_polygon([(-111.354,298.173),(-105.472,298.173),(-105.472,289.147),
+                        (-104.911,289.147),(-104.911,258.351),(-117.693,258.351),
+                        (-117.693,289.147),(-111.354,289.147)])
+    east = cal_polygon([(-35.916,298.198),(-28.438,298.198),(-28.438,288.825),
+                        (-23.353,288.825),(-23.353,266.255),(-36.443,266.255),
+                        (-36.443,288.825),(-35.916,288.825)])
+    cuts = unary_union([cuts,west,east]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
                                for u,v,U,V in courts])
     frame = footprint.difference(cuts)
     road = asphalt.intersection(frame)
@@ -814,6 +823,16 @@ def parking_entries(kerbs):
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        # Northern Sherman public parking aisles and the service alley.
+        (-170.70,101.469,0,-1,4.386,.521,44717),
+        (-145.49,101.514,0,-1,3.128,.508,44717),
+        (-133.72,101.535,0,-1,3.018,.508,44717),
+        (-116.96,101.566,0,-1,3.428,.508,44717),
+        (-99.71,101.597,0,-1,2.938,.508,44717),
+        (-84.15,101.625,0,-1,2.858,.508,67554),
+        (-68.59,101.653,0,-1,2.653,.508,67556),
+        (-108.483,301.208,0,-1,3.363,.508,43212), # 410 Sheridan
+        (-32.197,301.339,0,-1,3.748,.508,43212),
         (-145.04,311.965,0,1,3.553,.478,66078), # Ivy Park drop-off
         (-128.08,312.016,0,1,2.788,.479,66078),
         (-135.836,-254.205,.96925,.24607,2.915,.54,44431), # Ananda
