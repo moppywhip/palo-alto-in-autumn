@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {stepInTraffic} from './stepInTraffic.js'
 import {places,closest} from '../src/places.js'
 import {field,xz,fenceRun} from '../src/sport.js'
 import {Batch} from '../src/mesh.js'
@@ -73,7 +74,7 @@ for(let [from,to]of [[0,stadium],[8,stadium],[9,stadium],[10,stadium],[stadium,8
  const d=walker.trail.total
  let near=Infinity
  for(let j=0;j<Math.ceil(d*14)+300&&walker.guiding;j++){
-  walker.stepFrame(1/40,0,0,true)
+  stepInTraffic(walker,1/40,0,0,true)
   const {x,z}=walker.p
   assert(!g.occupied(x,z,.236,!!walker.p.cut)&&(walker.p.cut||!g.inside(x,z)),'blocked at '+[x,z,onCampus(x,z)])
   near=Math.min(near,Math.hypot(x-tower.x,z-tower.z))

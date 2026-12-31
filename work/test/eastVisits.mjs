@@ -4,11 +4,12 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {stepInTraffic} from './stepInTraffic.js'
 import {places} from '../src/places.js'
 const game=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const w=new Walker(game),{p,follow:f}=w
 f.enabled=true
-const tick=()=>w.stepFrame(1/30,0,0,false,2)
+const tick=()=>stepInTraffic(w,1/30,0,0,false,2)
 const index=id=>places.findIndex(p=>p.id===id)
 const fresh=['webster','methodist','inn','lincoln','greenrow','cardvault','eyerly','local271','wildseed','zola']
 const shortcuts=readFileSync('mac/Game.hh','utf8').split('shortcuts[]=')[1].split(';')[0]

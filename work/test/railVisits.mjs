@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {stepInTraffic} from './stepInTraffic.js'
 import {places} from '../src/places.js'
 import {nearTrail} from '../src/trackWalk.js'
 import {villageLocal} from '../src/villagePlan.js'
@@ -12,7 +13,7 @@ import {local,soffit,span} from '../src/homerPlan.js'
 const g=new World(JSON.parse(readFileSync('geo/world.json')),null),w=new Walker(g)
 const f=w.follow,p=w.p,cam=f.camera
 f.enabled=true
-const tick=()=>w.stepFrame(1/30,0,0,false,2)
+const tick=()=>stepInTraffic(w,1/30,0,0,false,2)
 let count=0,cases=0,shown=0,steps=0,bridge=0
 for(const id of ['theatre','path','station','tunnel','whole','bells','gates','macarthur']){
  const k=places.findIndex(a=>a.id===id)

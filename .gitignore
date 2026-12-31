@@ -37,6 +37,7 @@ work/test/film/*
 !work/test/wallScan.js
 !work/test/surface.js
 !work/test/streetside.js
+!work/test/stepInTraffic.js
 !work/test/streetSearch.js
 !work/test/sharedFaces.js
 !work/test/shopVisit.js

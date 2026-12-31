@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
+import {stepInTraffic} from './stepInTraffic.js'
 import {rooms,roomAt} from '../src/rooms.js'
 import {places} from '../src/places.js'
 import {targets,walkIns} from '../src/directory.js'
@@ -16,7 +17,7 @@ assert.equal(new Set(targets.map(t=>t.id)).size,targets.length)
 assert.deepEqual(walkIns.map(t=>t.room).sort(),rooms.map(r=>r.name).sort())
 let meters=0,frames=0
 function tick(move=0){
- w.stepFrame(1/30,0,move,false,2)
+ stepInTraffic(w,1/30,0,move,false,2)
  frames++
 }
 for(const t of walkIns){

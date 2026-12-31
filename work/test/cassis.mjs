@@ -6,6 +6,7 @@ import {World} from '../src/world.js'
 import {cassis} from '../src/homerCassis.js'
 import {inCassis} from '../src/homerCassisPlan.js'
 import {Walker} from '../src/walker.js'
+import {stepInTraffic} from './stepInTraffic.js'
 import {roomAt} from '../src/rooms.js'
 
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null),g=w.nav
@@ -72,7 +73,7 @@ for(const [from,to] of [[0,12],[11,12],[12,5],[12,0],[12,8]]){
  assert.equal(walk.guide(to),1)
  const goal=walk.goal
  let frames=0
- while(walk.guiding&&frames++<26500)walk.stepFrame(1/30,0,0,true,2)
+ while(walk.guiding&&frames++<26500)stepInTraffic(walk,1/30,0,0,true,2)
  assert.equal(walk.arrival,goal)
  assert(Math.hypot(walk.p.x-goal.x,walk.p.z-goal.z)<.1)
 }
