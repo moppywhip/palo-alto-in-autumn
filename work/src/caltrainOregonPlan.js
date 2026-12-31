@@ -4,6 +4,9 @@
 // relative to the game datum along Alma. Extend the climb to the far
 // side of the Park Boulevard deck. LiDAR returns at the crossing are
 // the bridge top, so interpolate the covered portion of the carriageway.
+// Eastbound and westbound vehicle stop lines across the two approaches
+// at Bryant. Keep the westbound queue clear of the striped crossing.
+export const bryantBars=[158.04,184.71]
 const main=[
  [-422,2879.392,2888.701,2890.981,2899.922,0],
  [-416.653,2876.358,2885.558,2888.160,2897.129,-.102],

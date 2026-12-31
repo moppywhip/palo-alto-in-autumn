@@ -11,6 +11,7 @@ import {inOldPaloAlto} from './oldPaloAltoBounds.js'
 import {caminoLane} from './caminoMedian.js'
 import {campusLanes} from './galvezTraffic.js'
 import {southTraffic} from './southTraffic.js'
+import {oregonTraffic} from './caltrainThrough.js'
 import {connected} from './campusBoundary.js'
 import {circleY} from './stationCircle.js'
 import {embarcaderoLights} from './losTrancosPlan.js'
@@ -692,6 +693,7 @@ export class StreetLife{
     this.push(car.model,X,y,Z,a,car.color,1,2,pitch,car.braking?1:0,car.v,car.odometer,steer,width*.422,car.tilt||0,bank)
    }
   }
+  if(pz>2468&&this.world.data.oldPaloAlto)oregonTraffic(this,px,pz,time,pickCar,choice)
   drawShuttles(this,px,pz,below)
   railTraffic(this,px,pz,time)
   this.leaves.update(this,px,pz,time)

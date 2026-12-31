@@ -56,7 +56,13 @@ West of the railway the road climbs under Park Boulevard and forks toward Birch 
 
 The [2747 Park Boulevard site plan](https://www.2747park.com/) and [street views of the facade](https://www.kylejeffers.com/projects/2747park) informed the three levels of tinted glazing, curved roof edge and shape of the motor court at BuildingRoof 65717. Across Park, the [200 Page Mill photograph](https://www.loopnet.com/Listing/200-Page-Mill-Rd-Palo-Alto-CA/16123537/) shows wraparound balconies on the curved corner at 43351. The lidar separates the lower apron from the L-shaped roof and picks out the three tallest trees on the Oregon side. The stepped building at 65570 and the roofs across Alma also follow the city footprints and measured height groups. Window divisions, finishes, equipment and the mix of parked cars are illustrative.
 
+Traffic follows two through lanes each way between the far side of Page Mill and the continuation beyond Waverley. The county imagery and the City RoadEdge lines locate the turn pockets, median tapers and the pedestrian refuge at Bryant. The through lanes stop before the pedestrian crossing on the same 36-second clock as the signal heads. Speeds, queue sizes, and vehicle mix are illustrative. Only through movements are modelled here. The loop ramps remain clear.
+
+At each frame the car floor follows a plane through the four tyre contact points, calculated using the wheelbase and track of each native vehicle. This includes the side slope on the diagonal section below the rail bridge. Vehicle travel is measured along each lane so wheels continue to turn at the road speed through every bend.
+
 ## Checks
+
+Run `node test/caltrainThrough.mjs` to follow both carriageways for two Bryant cycles, test road and bridge clearance, check the markings against the pavement and measure wheel contact on the grade. It also accepts a staged world JSON path.
 
 Run `node test/caltrainOregon.mjs` against the extended city to walk both ramp mouths in both directions, verify the bridge and guard footprints, trace the new forks, test the Sheridan and Page Mill sidewalks, check the lot, grade and paint, and inspect each detail level. It accepts an optional staged world JSON path.
 

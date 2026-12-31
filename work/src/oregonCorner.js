@@ -1,6 +1,8 @@
 // Near edge of Oregon Expressway. Bryant crosses the frontage road
 // and the divided roadway in two stages. See references/bryantLines.md.
-import {Frame} from './mesh.js'
+import {Frame,up} from './mesh.js'
+import {bryantBars} from './caltrainOregonPlan.js'
+import {oregonDividers,oregonEdges} from './caltrainThrough.js'
 import {pi,M} from './palette.js'
 import {blade,head,pedestrian,stopWord} from './junctions.js'
 import {signalBase} from './palySignal.js'
@@ -142,15 +144,19 @@ function surface(b,_,l){
  }
  for(const u of [179.118,182.537]){
   rect(u,2664.71,.307,7.461)
-  rect(u,2681.364,.307,22.488)
+  if(u<181)rect(u,2681.364,.307,22.488)
+  else{
+   // The kerbed refuge reaches the outside stripe.
+   rect(u,2676.447,.307,12.64)
+   rect(u,2688.555,.307,8.103)
+  }
  }
- rect(186.671,2674.151,6.421,.336)
- rect(155.25,2686.565,8.407,.297)
- for(let i=0;i<10;i++)for(const z of [2676.142,2687.434]){
-  const x=115.164+i*11.36
-  if(x>151&&x<184)continue
-  rect(x,z,3.214,.106)
- }
+ // Approach bars are transverse to Oregon. Keep the short left
+ // turn pockets separate from the two through lanes on each side.
+ rect(bryantBars[0],2687.72,.298,10.446)
+ rect(bryantBars[1],2676.463,.326,11.743)
+ rect(147.87,2685.04,19.97,.116)
+ rect(194.498,2679.917,19.155,.117)
  if(!l)return
  const q=f.sub(167.728,2662.857,pi)
  for(const [u,s] of [[-1.433,'KEEP'],[1.433,'CLEAR']]){
@@ -176,8 +182,17 @@ function surface(b,_,l){
  rect(164.843,2653.126,.139,6.97,0x963737,.129)
  f.box(164.898,.069,2653.126,.033,.103,6.97,0x953738,M.CONCRETE)
 }
+function divider(b,[line,c]){
+ const [x,z,X,Z]=line
+ const h=(c===white?.053:.0505)*Math.hypot(1,(Z-z)/(X-x))
+ b.quad([x,.014,z+h],[X,.014,Z+h],[X,.014,Z-h],[x,.014,z-h],c,M.WHITELINE,up)
+}
 export function oregonCorner(world,insert){
  const g=world.nav
+ for(const [rows,c] of [[oregonDividers(),white],[oregonEdges(),0xe5ae39]])for(const line of rows){
+  const [x,z,X,Z]=line
+  insert((x+X)/2,(z+Z)/2,divider,[line,c],Math.hypot(X-x,Z-z)*.5+.1)
+ }
  insert(167.2,2667.225,surface,null,65.14)
  insert(163,2657.02,corner,null,9.276)
  for(const [j,r]of cabinets.entries()){

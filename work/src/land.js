@@ -185,6 +185,11 @@ export function markings(b,r,lod,guides,intersections=[]){
   // The split carriageways around Cal Ave carry separately surveyed
   // arrows and lane lines. The median already divides the two flows.
   if(name==='El Camino Real'&&(f.z>2200||f.z> -158&&f.z<(connected?1404:182)))continue
+  // At Bryant the road file stores separate centre lines for the
+  // carriageways. Their white lane dividers follow the through paths.
+  if(name==='Oregon Expressway'&&kind===3&&f.z>2669&&f.x> -30)continue
+  // The Alma on-ramp below the loop has just one eastbound lane.
+  if(name==='Alma Street'&&f.x> -87&&f.x<24&&f.z>2686&&f.z<2721)continue
   // The two segments meeting Tower Drive have channelized approaches
   // and the yellow school crossing. palySignal handles their markings.
   if(name==='Embarcadero Road'&&(pts[k]===-377.7||pts[k+2]===-377.7))continue

@@ -152,10 +152,10 @@ inline float2 clearEaves(float2 offset,float y,float4 wall){
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f||s.spin.w==4.f){
-  // A stationary car follows the camber at the wheels as well as
-  // the body. Suspension roll on a moving body is applied in carPose.
-  if(s.spin.w==2.f&&s.flex.y==0.f){
-   float bank=s.flex.w;
+  // The cross slope of the road acts on both axles. Moving cars
+  // carry it in wallA.x, separate from suspension roll in carPose.
+  if(s.spin.w==2.f){
+   float bank=s.flex.y==0.f?s.flex.w:s.wallA.x;
    p.yz=float2(p.y+p.z*bank,p.z-p.y*bank);
    n.yz=float2(n.y+n.z*bank,n.z-n.y*bank);
   }

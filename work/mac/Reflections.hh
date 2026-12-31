@@ -12,9 +12,20 @@ static Instance asTree(const Tree& tr){
  const bool metres=tr.v>=Tree::measured;
  return Instance{{tr.x,tr.crown.w,tr.z,metres?1.f:tr.w},{cosf(tr.angle),sinf(tr.angle),metres?1.f:tr.h,1},vec4(rgb(tr.c)),tr.crown,tr.shape,tr.wallA,tr.wallB};
 }
+// caltrainThrough.js uses the otherwise small suspension pitch slot
+// for 2 + road camber. Separate the wheel plane from suspension roll
+// here so the raster, shadow and reflection passes see the same tyres.
+static inline bool oregonVehicle(const Actor& a){
+ return a.kind==2&&a.key>=0&&a.key<12&&a.data[6]>1.5f;
+}
 static Instance asActor(const Actor& a){
- return Instance{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
+ Instance result{{a.x,a.y,a.z,a.scale},{cosf(a.angle),-sinf(a.angle),a.scale,a.kind},vec4(rgb(a.color)),
   {a.data[0],a.data[1],a.data[2],a.data[3]},{a.data[4],a.data[5],a.data[6],a.data[7]}};
+ if(oregonVehicle(a)){
+  result.wallA.x=result.flex.z-2.f;
+  result.flex.z=0;
+ }
+ return result;
 }
 // Keep reflected foliage and the ray-traced shadows on the same side
 // of the facade as the raster canopy. See clearEaves in autumn.metal.
