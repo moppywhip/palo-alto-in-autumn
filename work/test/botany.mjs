@@ -54,17 +54,26 @@ for(const p of t.filter(t=>t[2]===7)){
 }
 // The two rows of Canary Island date palms at the campus gates have
 // their own stem locations. Preserve the original six around downtown.
-const avenue=t.filter(a=>a[2]===7&&a[0]< -470&&a[9]==='Phoenix canariensis')
+const avenue=t.filter(a=>a[2]===7&&a[0]< -470&&a[1]<=1520&&a[9]==='Phoenix canariensis')
 assert.equal(avenue.length,41)
 assert.deepEqual(palmCount,[6,12,6+avenue.length])
 if(oldPaloAlto){
  // Three additional palm crowns on Ash and Birch are measured on
  // private lots and lack a city street-tree species label.
  const privatePalms=t.filter(p=>p[2]===7&&p[1]>1520&&!p[9])
- assert.deepEqual(southernPalms,[2+privatePalms.length,2,0])
+ // Keep the original palms separate from the individual palms added
+ // at measured doorways. The last group also has a per-trunk survey test.
+ const mapped=t.filter(p=>p[2]===7&&p[1]>1520&&p[9])
+ const expected=[[-6.22,1869.52,'Washingtonia robusta'],[-620.35,2331.14,'Washingtonia filifera'],
+  [-680.77,2316.46,'Trachycarpus fortunei'],[-684.81,2317.11,'Trachycarpus fortunei'],
+  [-649.248,2812.743,'Phoenix canariensis']]
+ for(const [x,z,name]of expected){
+  assert.equal(mapped.filter(p=>p[9]===name&&Math.hypot(p[0]-x,p[1]-z)<.21).length,1,name)
+ }
+ assert.deepEqual(southernPalms,[privatePalms.length+mapped.filter(p=>p[9].startsWith('Washingtonia')).length,
+  mapped.filter(p=>p[9].startsWith('Trachycarpus')).length,mapped.filter(p=>p[9].startsWith('Phoenix')).length])
  for(const [x,z] of [[-559.705,2658.682],[-428.748,2711.754],[-578.092,2675.761]])
   assert(privatePalms.some(p=>Math.hypot(p[0]-x,p[1]-z)<.21))
- assert.equal(t.filter(t=>t[1]>1520&&t[9]?.startsWith('Washingtonia')).length,2)
 }
 assert.equal(t.filter(a=>a[2]===7&&a[1]< -456).length,9)
 assert.equal(t.filter(t=>t[9]==='Trachycarpus fortunei'&&Math.abs(t[1]-1117.9)<.12).length,4)
