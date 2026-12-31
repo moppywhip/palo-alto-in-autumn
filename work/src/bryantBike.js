@@ -6,23 +6,7 @@ import {Frame} from './mesh.js'
 import {hydrant} from './furnish.js'
 import {stopPost,stopWord} from './junctions.js'
 import {M,pi,cos,sin} from './palette.js'
-
-const postX=170.68,postZ=1695.72
-
-function lowellPost(b,record,level){
- const q=new Frame(b,postX,postZ)
- const steel=0x72736c,yellow=0xe3aa30,white=0xeee8db
- q.pole(0,0,.012,1.053,.106,yellow,M.METAL,.106,level?14:7)
- if(!level)return
- q.pole(0,0,.007,.029,.189,steel,M.METAL,.189,14)
- q.pole(0,0,.036,.064,.131,0x565851,M.METAL,.124,14)
- for(const y of [.709,.92])q.pole(0,0,y,.079,.108,white,M.METAL,.108,14,false)
- q.pole(0,0,1.065,.026,.106,yellow,M.METAL,.086,14)
- if(level===2)for(let i=0;i<4;i++){
-  const a=(i+.5)*pi*.5
-  q.pole(.154*cos(a),.154*sin(a),.036,.017,.014,0xb4aea1,M.METAL,.014,6)
- }
-}
+import {lowellFilter,lowellWalls,localStop} from './bryantLowell.js'
 
 // Rinconada's south verge, between the driveway and eastbound stop.
 const rinconada=[159.74,2112.08]
@@ -70,7 +54,7 @@ function bikeMarker(b,height,l){
 export function bryantBikeBoulevard(world,insert){
  if(!world.data.oldPaloAlto)return
  oregonCorner(world,insert)
- insert(postX,postZ,lowellPost,null,1)
+ lowellFilter(world.nav,insert)
  insert(...marker,bikeMarker,world.nav.height(...marker),1)
  insert(...rinconada,yellowHydrant,world.nav.height(...rinconada),1)
  for(const approach of stops)addStop(world,insert,approach)
@@ -78,7 +62,7 @@ export function bryantBikeBoulevard(world,insert){
 
 export function bryantBikeWalls(nav){
  if(!nav.city.oldPaloAlto)return
- nav.disc(postX,postZ,.124)
+ lowellWalls(nav)
  nav.disc(...marker,.063)
  nav.disc(...rinconada,.246)
 }
@@ -116,8 +100,11 @@ function limitLine(b,[,a,x,z,u,v,,,right=2.534],l){
 function stopBlade(b,approach,l){
  const [street,a,x,z,y]=approach
  const side=Math.abs(cos(a))>.5
- stopPost(new Frame(b,x,z,a,y),{name:side?bryant:street,cross:side?street:bryant,
-  stop:true,all:street===cal},l)
+ const q=new Frame(b,x,z,a,y)
+ const local=street==='Lowell Avenue'||street==='Tennyson Avenue'
+ stopPost(q,{name:side?bryant:street,cross:side?street:bryant,
+  stop:true,all:street===cal,bare:local},l)
+ if(local)localStop(q,street,side,l)
 }
 function addStop(w,insert,approach){
  const [,,x,z,,,u,v]=approach

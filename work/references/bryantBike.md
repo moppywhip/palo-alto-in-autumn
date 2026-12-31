@@ -6,7 +6,7 @@ The city states that its [earlier Bryant proposal](https://www.paloalto.gov/Depa
 
 Based on registered [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) point heights and ground intensity, the county [2025 orthophotos](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer), the local road survey and OpenStreetMap controls. The county photo registration here uses +2 m in z. All coordinates below are local metres.
 
-The Lowell crossing has one center bollard. The road survey includes both triangular curbs already. Their tips are (168.66,1695.84) and (172.65,1695.83). Nine low returns between them put the post at (170.68,1695.72), height about 1.1 m. Its color, reflective bands and mounting plate are inferred. The islands leave about 1.85 m on either side of the post. Santa Rita has two ordinary staggered side-street stops. Neither the road survey nor the overhead imagery supports another pair of islands there.
+The Lowell crossing has one center bollard. The road survey includes both triangular curbs already. Their tips are (168.66,1695.84) and (172.65,1695.83). Nine low returns between them put the post at (170.68,1695.72), height about 1.1 m. A later [southward view from Lowell](https://www.mapillary.com/app/?pKey=456697897497741&focus=photo) shows the narrow white post and amber cap, two timber posts with reflectors and the travel arrows. Hardware dimensions and paint wear are estimates. The islands leave about 1.85 m on either side of the post. Santa Rita has two ordinary staggered side-street stops. Neither the road survey nor the overhead imagery supports another pair of islands there.
 
 ## Stop signs and paint
 
@@ -37,3 +37,11 @@ The centerline break at z2528.88 is a survey seam. The expressway approach begin
 ## Rinconada
 
 The turquoise Bike Boulevard marker has its own slim post east of the curb. The adjacent utility pole carries two horizontal brackets. Across the street the yellow hydrant stands in the opposite planting strip. Shapes, lettering and finish are hand drawn from the street views. The collision footprints follow the individual posts and hydrant, leaving the pavement behind them open.
+
+## Lowell and Tennyson
+
+Both bike openings at Lowell are flanked by short diamond reflectors. The eastern post measures about 1.25 m including the warning panel. The other side is estimated from [the reverse view](https://www.mapillary.com/app/?pKey=394164090419377&focus=photo). The [stop on the west arm](https://www.mapillary.com/app/?pKey=945403800883515&focus=photo) carries a cross traffic plaque. A [close view of the street names](https://www.mapillary.com/app/?pKey=1248714576358433&focus=photo) shows the short white blade for the 200 block above Bryant.
+
+[Tennyson looking toward Lowell](https://www.mapillary.com/app/?pKey=2342711782729324&focus=photo) shows a yellow No Outlet sign north of the corner pole. The sign lines up with a cluster of 16 elevated returns at x 176.36 to 177.45, z 1810.68 to 1811.57. The crossing ramps here and at Lowell have yellow tile. The warning plaque on the far side, the reverse side of each reflector and the block numbering at Tennyson follow the visible faces. These are estimates.
+
+The walking test checks each road stencil, all eight ramp records and both sides of the central post. The bike and dog walk test also exercises opposing traffic through these gaps.

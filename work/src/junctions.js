@@ -37,7 +37,7 @@ function octagon(q,y,r,z,c){
 }
 export function stopPost(f,info,lv){
  const {name,cross,all,stop}=info
- const top=stop?3.62:3.024
+ const top=info.bare?3.365:stop?3.62:3.024
  f.box(0,(top-.612)/2,0,.061,top-.612,.053,0x8f9388,M.METAL)
  if(lv>0){
   if(lv===2){
@@ -56,6 +56,7 @@ export function stopPost(f,info,lv){
     sign(f,0,1.862,.072,.426,.119,'ALL WAY',0xfffafa,'Narrow',540)
    }
   }
+  if(info.bare)return
   f.box(0,top-.58,0,.082,.197,.058,pole,M.METAL)
   f.box(0,top-.301,0,.091,.085,.053,pole,M.METAL)
   blade(f,cross,top-.147)

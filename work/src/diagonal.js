@@ -19,8 +19,9 @@ export function diagonalSurface(k,a,b){
  return grade(a,b,k[5],k[6],k[7])
 }
 export function diagonal(b,record,l){
- const [x,z,angle,d,L,R]=record,f=new Frame(b,x,z,angle)
- const concrete=0xc8c2b5,slate=0x94918d,cut=0x918d85
+ const [x,z,angle,d,L,R,finish]=record,f=new Frame(b,x,z,angle)
+ const yellow=finish==='yellow'
+ const concrete=0xc8c2b5,slate=yellow?0xe4ae36:0x94918d,cut=0x918d85
  const pt=(a,j,h=0)=>f.p(a,grade(a,j,d,L,R)+h,j)
  const patch=(x0,x1,z0,z1,y,c,m=M.AGGREGATE)=>{
   b.quad(pt(x0,z1,y),pt(x1,z1,y),pt(x1,z0,y),pt(x0,z0,y),c,m)
@@ -50,7 +51,7 @@ export function diagonal(b,record,l){
  patch(-warning,warning,frontZ,backZ,.006,slate)
  for(let k=1;k<3;k++){
   const t=mix(frontZ,backZ,k/3)
-  patch(-warning,warning,t-.005,t+.005,.008,0x626467)
+  patch(-warning,warning,t-.005,t+.005,.008,yellow?0xa17531:0x626467)
  }
  patch(-warning,warning,.299,.311,.007,cut)
  patch(-.89,.89,1.121,1.134,.005,cut)
@@ -58,8 +59,8 @@ export function diagonal(b,record,l){
   for(let j=-12;j<=12;j++)for(let k=0;k<10;k++){
    const u=j*.061,v=frontZ+.042+k*.066
    const y=grade(u,v,d,L,R)+.009
-   f.pole(u,v,y,.006,.014,0xbebdc0,M.MATTE,.009,5,false)
-   f.flat(u,y+.006,v,.019,.019,0xdbd8cd,M.MATTE)
+   f.pole(u,v,y,.006,.014,yellow?0xf9c546:0xbebdc0,M.MATTE,.009,5,false)
+   f.flat(u,y+.006,v,.019,.019,yellow?0xffdb72:0xdbd8cd,M.MATTE)
   }
  }
 }
