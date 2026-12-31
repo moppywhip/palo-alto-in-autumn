@@ -37,6 +37,30 @@ File campus(bool aligned,int picture,int mat=-64,uint32_t finalIndex=2){
  f.add(array<uint32_t,3>{0,1,finalIndex});
  return f;
 }
+File planar(int picture,uint32_t end=2){
+ File f=campus(true,picture);
+ f.data[7]='3';
+ auto start=f.data.size()-3*(sizeof(Vertex)+4);
+ auto row=triangle(-64);
+ auto out=f.data.data()+start;
+ MeshPlanes::encodeRows<7>(out,reinterpret_cast<const uint8_t*>(row.data()),3);
+ uint32_t index[]={0,1,end};
+ MeshPlanes::encode(out+sizeof(row),index,3);
+ return f;
+}
+void checkPlanes(){
+ // Include wrap-around deltas, subnormals, signed zero and an index
+ // jump across the sign bit. No floating-point conversions are allowed.
+ array<uint32_t,10> words={0,1,2,0xffffffff,0x80000000,0x7f800000,0xff800001,0x7fc01234,1,0};
+ array<uint8_t,sizeof(words)> buf;
+ array<uint32_t,10> restored;
+ MeshPlanes::encode(buf.data(),words.data(),words.size());
+ MeshPlanes::decode(restored.data(),buf.data(),words.size());
+ check(restored==words,"Vertex predictors changed a bit");
+ MeshPlanes::encodeRows<5,MeshPlanes::Mode::Bytes>(buf.data(),reinterpret_cast<const uint8_t*>(words.data()),2);
+ MeshPlanes::decodeRows<5,MeshPlanes::Mode::Bytes>(restored.data(),buf.data(),2);
+ check(restored==words,"Packed channels changed a bit");
+}
 void floor(File f){
  CampusWalk walk;
  @autoreleasepool{loadSurvey(f.blob(),walk);}
@@ -66,6 +90,12 @@ void plants(File f){
 }
 }
 int main(){@autoreleasepool{try{
+ checkPlanes();
+ for(int n=1;n<=4;n++)floor(planar(n));
+ reject([]{floor(planar(2,3));});
+ auto encoded=planar(4);
+ encoded.data.pop_back();
+ reject([&]{floor(encoded);});
  for(bool v2:{false,true})for(int length=1;length<=4;length++)floor(campus(v2,length));
  reject([]{floor(campus(true,2,-63));});
  reject([]{floor(campus(true,2,-64,3));});
@@ -84,6 +114,6 @@ int main(){@autoreleasepool{try{
  reject([]{plants(grove(0,7));});
  auto tree=grove();
  tree.data.pop_back();reject([&]{plants(tree);});
- printf("Both campus formats, four alignments, floor lifetime and damaged data passed\n");
+ printf("Three campus formats, four alignments, floor lifetime and damaged data passed\n");
  return 0;
 }catch(const std::exception& e){fprintf(stderr,"%s\n",e.what());return 1;}}}

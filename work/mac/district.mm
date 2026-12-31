@@ -7,15 +7,6 @@ struct BlockWriter {
  vector<shared_ptr<Page>> pages;
  dispatch_group_t work=dispatch_group_create();
  dispatch_semaphore_t room=dispatch_semaphore_create(6);
- static void plane(uint8_t* dst,const void* input,uint32_t n,int stride){
-  const uint8_t* src=(const uint8_t*)input;
-  uint32_t last=0;
-  for(uint32_t i=0;i<n;i++){
-   uint32_t w;memcpy(&w,src+stride*i*4,4);
-   auto code=w-last;last=w;
-   dst[i]=code;dst[i+n]=code>>8;dst[i+2*n]=code>>16;dst[i+3*n]=code>>24;
-  }
- }
  static const void* bytes(JSValue* v){
   auto p=City::raw(v);
   if(!p)throw std::runtime_error("Missing scene compiler output.");
@@ -35,14 +26,19 @@ struct BlockWriter {
   dispatch_semaphore_wait(room,DISPATCH_TIME_FOREVER);
   auto raw=make_shared<vector<uint8_t>>(item.words()*4);
   auto out=raw->data();
+  using namespace MeshPlanes;
   if(n){
-   const auto start=(const uint8_t*)bytes(batch[2]);
-   for(int k=0;k<5;k++)plane(out+k*4*n,start+k*4,n,5);
-   memcpy(out+20*n,bytes(batch[3]),4*n);
-   memcpy(out+24*n,bytes(batch[4]),4*n);
+   encodeRows<5>(out,static_cast<const uint8_t*>(bytes(batch[2])),n);
+   encode<1,Mode::Bytes>(out+20*n,bytes(batch[3]),n);
+   encode<1,Mode::Bytes>(out+24*n,bytes(batch[4]),n);
   }
-  if(m)plane(out+28*n,bytes(batch[5]),m,1);
-  if(extra)memcpy(out+28*n+m*4,bytes(batch[7]),extra*4);
+  if(m)encode(out+28*n,bytes(batch[5]),m);
+  if(extra){
+   auto tail=out+28*n+4*m;
+   auto src=static_cast<const uint8_t*>(bytes(batch[7]));
+   if(family==MeshArchive::Block)encodeRows<9,Mode::Bytes>(tail,src,extra/9);
+   else memcpy(tail,src,extra*4);
+  }
   dispatch_group_async(work,dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
    vector<uint8_t> packed(raw->size()+4096);
    size_t length=compression_encode_buffer(packed.data(),packed.size(),raw->data(),raw->size(),nullptr,COMPRESSION_LZFSE);

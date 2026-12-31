@@ -191,7 +191,7 @@ def pack_matches(ready):
     size = file.stat().st_size
     with file.open('rb') as data:
         header = data.read(40)
-        if (len(header) != 40 or header[:4] != b'PAG1'
+        if (len(header) != 40 or header[:4] not in (b'PAG1', b'PAG2')
                 or header[8:] != (ready / 'mesh-key').read_bytes()):
             return False
         count = int.from_bytes(header[4:8], 'little')
@@ -205,7 +205,7 @@ def pack_matches(ready):
 def model_inputs(ready=READY):
     """Inputs shared by unprinted preview models and packed streets, in key order."""
     files = [ready / n for n in ('scene.js', 'world.json', 'paths.bin')]
-    return files + [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'district.mm')]
+    return files + [MAC / n for n in ('SceneTypes.hh', 'City.hh', 'MeshArchive.hh', 'MeshPlanes.hh', 'district.mm')]
 
 
 def mesh_digest(files):
@@ -298,7 +298,7 @@ def credits():
     return '\n\n'.join(notices)
 
 
-def package(directory, files, binary):
+def package(directory, files, binary, *, survey_tool=None):
     """Build in a fresh bundle. A failed build leaves the playable copy in place."""
     directory.mkdir(parents=True, exist_ok=True)
     app = directory / (NAME + '.app')
@@ -314,7 +314,11 @@ def package(directory, files, binary):
         # Only declared outputs belong in a build, even when the working
         # directory has obsolete pages, an old street pack or test captures.
         for path in files:
-            shutil.copyfile(path, resources / path.name)
+            target = resources / path.name
+            if survey_tool and path.name == 'campus.bin':
+                run(survey_tool, path, target)
+            else:
+                shutil.copyfile(path, target)
         (resources / 'Credits.txt').write_text(credits())
         shutil.copy(binary, root / 'MacOS/Autumn')
         run('codesign', '--sign', '-', '--force', '--timestamp=none', new)
@@ -339,6 +343,8 @@ def main():
     packs = parser.add_mutually_exclusive_group()
     packs.add_argument('--full', action='store_true', help='Precompile every street and detail level')
     packs.add_argument('--pack', action='store_true', help='Precompile arrival areas and distant views')
+    parser.add_argument('--download', action='store_true',
+                        help='Make campus geometry compress better in a ZIP with no loss of detail')
     parser.add_argument('--release', action='store_true', help='Write to ../outputs')
     parser.add_argument('--output', type=Path, help='Parent folder for the app, relative to work/')
     parser.add_argument('--skip-compile', action='store_true', help='Use the existing build/Autumn binary')
@@ -353,7 +359,10 @@ def main():
         if not args.assets:
             binary = BUILD / 'Autumn' if args.skip_compile else steps.native('Autumn', MAC / 'Main.mm')
             directory = args.output or (Path('../outputs') if args.release else BUILD)
-            app = package(directory, files, binary)
+            survey_tool = None
+            if args.download or args.zip:
+                survey_tool = steps.native('zipSurvey', MAC / 'zipSurvey.mm')
+            app = package(directory, files, binary, survey_tool=survey_tool)
             if args.zip:
                 run('ditto', '-c', '-k', '--keepParent', '--norsrc', app, app.with_suffix('.zip'))
         steps.summary()
