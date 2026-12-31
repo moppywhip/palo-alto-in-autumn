@@ -742,10 +742,15 @@ static NSString* appName=@"Palo Alto in Autumn";
  type(@"225lincoln");
  require(g.directory&&g.matches.size()==1&&g.destination==10,"Find Lincoln by address without leaving Explore");
  tap(125);advance(1);require(g.directory&&g.destination==10,"Keep the search while wrapping one result");
+ // runChecks drives input without returning to AppKit. Paint each
+ // directory state so clicks hit the controls in the current frame.
+ [self capture:@"LincolnSearch"];
  press(A::scope,int(Game::Scope::doors));advance(1);
  require(g.matches.empty()&&g.page==P::map,"Outdoor address excluded from walk-ins");
+ [self capture:@"WalkInSearch"];
  press(A::scope,int(Game::Scope::sights));advance(1);
  require(g.destination==10&&g.matches.size()==1,"Address retained on Sights");
+ [self capture:@"SightsSearch"];
  press(A::clearFilter);advance(1);type(@"addison");
  require([c.targets[g.destination][@"id"] isEqualToString:@"walk:addison"],"School by name");
  [self capture:@"AddisonSearch"];
