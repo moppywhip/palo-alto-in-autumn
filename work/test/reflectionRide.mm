@@ -69,6 +69,27 @@ static vector<float4> capture(Renderer& r,Compute test,float3 pos){
  if(worst>.01f||hits<1000)fail(@"Triangle was shaded from a different surface");
  return bearings;
 }
+// The wall finish bytes overlap neither a campus image index nor a
+// canopy. A wrong code here makes a ray sample an unrelated texture
+// array, even though the same facade renders correctly in direct light.
+static void checkHawthorne(Renderer& r,Compute program){
+ r.city.view(110.863f,-424.798f,-1.608f,.119f);
+ r.prepare(true);
+ auto scene=r.rays.snapshot();
+ auto rays=capture(r,program,r.city.p.pos());
+ const auto* data=(const Vertex*)scene->triangles.contents;
+ int walls=0,boards=0;
+ for(auto q:rays){
+  if(q.z<0||q.x>47.f)continue;
+  auto v=data+int(q.z);
+  int code=uint8_t(v[0].mat);
+  if(code==191)++walls;
+  if(code==192)++boards;
+  if(code>=surveyTimber&&code<reflectedBark)fail(@"Campus surface code on Hawthorne");
+ }
+ printf("Hawthorne reflection   %d siding   %d screens\n",walls,boards);
+ if(walls<20||boards<20||surveyTimber<=192)fail(@"Missing Hawthorne finishes in glass");
+}
 // Look out from the glazing at 550 Jane Stanford Way, across the
 // circular fountain. The tile roof and the entrance are beyond 99 m.
 static void checkTower(Renderer& r,Compute program){
@@ -141,6 +162,7 @@ int main(){
   city.go(38);r.prepare(true);
   capture(r,program,city.p.pos());
   checkTower(r,program);
+  checkHawthorne(r,program);
   printf("%d matched rays, forward, reverse and map jump passed\n",matches);
   return 0;
  }catch(const std::exception& e){fprintf(stderr,"Reflection test failed: %s\n",e.what());return 1;}}

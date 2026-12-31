@@ -16,9 +16,10 @@ struct Frame {
 struct LeafPose {
  float4 origin,center,rotation,past,prior;
 };
-// See Reflections.hh and SurveyRays.metal. Reserve four surface codes
-// followed by six consecutive codes for bark and another six for leaves.
-enum CampusRayCode { surveyTimber=187, surveyPaint=188, reflectedBark=192, reflectedLeaf=200 };
+// Ray-only encodings occupy the high end of the material byte. Keep
+// ordinary city finishes below them. The two grove bases must be
+// multiples of eight, since SurveyRays.metal selects a bank with m & 7.
+enum CampusRayCode { surveyTimber=235, surveyPaint=236, reflectedBark=240, reflectedLeaf=248 };
 enum CampusRayLayout { reflectedPlant=7, shrubFlag=128, surveySlot=23, groveBanks=6, campusBanks=4 };
 enum CampusRayRange { glassEnd=134, surveyReach=154 };
 struct Instance {
