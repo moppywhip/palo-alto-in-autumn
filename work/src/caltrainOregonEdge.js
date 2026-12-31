@@ -3,6 +3,8 @@
 import {Frame,segment,up} from './mesh.js'
 import {M,ceil,hypot,min,mix,pi,rng,tint} from './palette.js'
 import {bush,tuft} from './garden.js'
+import {railNotice} from './caltrainCorridor.js'
+import {oregonHorizon} from './caltrainHorizon.js'
 
 const grey=0x93958f,galvanised=0xb8b9ae,steel=0x646c6d,cement=0xb8ad9b
 const shrubs=0x597044
@@ -64,9 +66,12 @@ function pole(b,[x,z,width],l){
   }
  }
 }
-function cabinet(b,[x,z,a,w,d,h],l){
- const f=new Frame(b,x,z,a,.106)
- f.box(0,.088,0,w+.26,.208,d+.23,0xa89f91,M.CONCRETE)
+function cabinet(b,[x,z,a,w,d,h,y=.106],l){
+ const f=new Frame(b,x,z,a,y)
+ // The cabinet below the south ramp has a level plinth cut into
+ // sloping ground. Extend only the bottom of the pad into the grade.
+ const base=y<0?.369:0
+ f.box(0,.088-base*.5,0,w+.26,.208+base,d+.23,0xa89f91,M.CONCRETE)
  f.box(0,.17+h/2,0,w,h,d,0xbcbab0,M.METAL)
  f.box(0,h+.214,0,w+.127,.111,d+.152,0x89908e,M.METAL)
  if(!l)return
@@ -77,6 +82,65 @@ function cabinet(b,[x,z,a,w,d,h],l){
   f.box(u-w/(n*2)+.09,h*.57,d/2+.05,.046,.212,.057,steel,M.METAL)
   for(let k=0;k<4;k++)f.box(u,h-.132-k*.068,d/2+.032,w/n-.209,.026,.045,0x6a7070,M.METAL)
  }
+}
+function abutments(b,_,l){
+ const f=new Frame(b),r=rng(270183)
+ if(l)for(const x of [-201.44,-186.035])railNotice(f.sub(x,2699.52),0)
+ // Gravel runs up to the edge beams. The vegetation sits on the
+ // narrow triangle between the two returns of the woven fence.
+ for(const ring of [
+  [-188.23,2699.56,-185.15,2699.56,-186.21,2702.61,-188.23,2704.47],
+  [-202.30,2699.56,-201.05,2699.56,-201.05,2712.19,-202.31,2710.73]
+ ])b.poly([ring],.119,0xa5947a,M.GRAVEL)
+ for(const [x,z,w,h] of [[-184.83,2700.69,.833,1.03],[-185.24,2702.16,.777,.893],
+   [-185.74,2703.49,.615,.622],[-186.72,2704.63,.581,.402]]){
+  bush(f,x,.103,z,w,h,tint(shrubs,r.b(.87,1.1)),r,l)
+ }
+ if(!l)return
+ // Two dark cable troughs surface beside the apron before dropping
+ // back into the abutment. Keep both well clear of the tapering wall.
+ const line=segment(b,-187.83,2699.66,-187.83,2703.91)
+ for(const s of [-1,1]){
+  line.box(0,.152,.054*s,line.len,.068,.081,steel,M.METAL,31)
+  for(let i=-1;i<=1;i++)line.box(i*1.44,.185,.054*s,.053,.037,.117,galvanised,M.METAL)
+ }
+ for(let j=0;j<16;j++){
+  const z=r.b(2699.81,2702.09)
+  tuft(f,-186.6+(2702.09-z)*.31+r.b(-.31,.15),.12,z,r.b(.27,.58),r.b(.134,.283),0x8a8553,r)
+ }
+}
+function utilityBay(b,_,l){
+ const f=new Frame(b),r=rng(274145)
+ // The detached slab is flush with the wall on the west side of
+ // the bay. The two short housings sit at ground level beside it.
+ b.poly([[-185.024,2736.47,-180.68,2736.47,-180.68,2740.69,
+  -182.3,2740.92,-183.27,2746.8,-184.66,2746.8]],.121,0x928978,M.GRAVEL)
+ for(const s of [-1,1]){
+  const x=-181.47+s*.452
+  f.box(x,.224,2737.74,.818,.241,1.87,cement,M.CONCRETE,31)
+  f.box(x,.967,2737.74,.733,1.29,1.704,0x78817a,M.METAL,31)
+  f.box(x,1.632,2737.74,.826,.086,1.86,0xb1b5ac,M.METAL,31)
+  if(l)for(let j=0;j<5;j++)f.box(x,1.51-.057*j,2736.866,.532,.027,.035,steel,M.METAL,31)
+ }
+ for(let j=0;j<8;j++){
+  const x=-181.31+j*1.247
+  bush(f,x,.103,2749.74+r.b(-.145,.125),r.b(.682,.937),r.b(.854,1.932),
+       tint(shrubs,r.b(.78,1.227)),r,l)
+ }
+ for(let j=0;j<7;j++){
+  const z=2740.12+j*1.074
+  bush(f,-184.941+r.b(-.11,.213),.104,z,r.b(.55,.836),r.b(.537,1.173),0x6e7140,r,l)
+ }
+ if(!l)return
+ // Short yellow guards on the lower apron and the lower bank of
+ // utility boxes across the back, clear of the outside lane line.
+ for(const [x,z,y] of [[-178.39,2739.58,-7.137],[-172.59,2739.58,-7.034],
+   [-178.39,2744.24,-6.922],[-172.51,2744.24,-6.733]]){
+  f.box(x,y+.452,z,.114,.98,.115,0xeeb745,M.METAL,31)
+  f.box(x,y+.789,z,.121,.084,.124,0x343635,M.METAL,15)
+ }
+ f.box(-176.47,-5.935,2746.58,2.74,1.802,.76,grey,M.METAL,31)
+ for(let j=0;j<3;j++)f.box(-177.371+j*.899,-5.925,2746.194,.859,1.692,.056,galvanised,M.METAL)
 }
 function verge(b,[z,Z,track],l){
  for(const s of [-1,1]){
@@ -122,14 +186,18 @@ export function returnWalls(g){
  g.wall(-188.25,2704.64,-188.25,2735.18,.074)
 }
 export function returnLandscape(insert,world,track,edge){
+ oregonHorizon(insert,world)
  insert(-214.91,2714.83,turn,null,23)
+ insert(-193.32,2705.82,abutments,null,14)
+ if(world.data.oregon.paving.some(([kind])=>kind===5))
+  insert(-178.63,2743.71,utilityBay,null,13)
  for(const p of [[-213.52,2709.46,1.407],[-225.08,2769,0],[-212.83,2807.87,1.242]]){
   const [x,z]=p
   insert(x,z,pole,p,3)
   world.light?.add(x,z,8.62,.578)
  }
  for(const p of [[-201.94,2706.61,pi*.5,2.16,.876,1.311],[-211.77,2759.08,-.614,6.235,3.216,2.92],
-  [-175.80,2742.71,pi,5.172,3.853,3.105],[-187.02,2775.45,pi*.5,2.176,1.135,1.744]]){
+  [-175.30,2741.91,pi,5.172,3.66,2.41,-6.852],[-187.02,2775.45,pi*.5,2.176,1.135,1.744]]){
   insert(p[0],p[1],cabinet,p,6)
  }
  const route=[[-202.37,2699.52],[-202.45,2710.81],[-201.03,2712.42],

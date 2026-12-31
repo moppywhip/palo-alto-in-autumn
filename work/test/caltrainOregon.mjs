@@ -10,6 +10,8 @@ import {treeBase} from '../src/land.js'
 import {trackX} from '../src/track.js'
 import {oregonGrade,oregonCrossing,oregonLeafGrade} from '../src/caltrainOregon.js'
 import {oregonProfile} from '../src/caltrainOregonPlan.js'
+import {oregonCars} from '../src/caltrainHorizon.js'
+import {box,overlaps} from './parkedCars.mjs'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 assert(data.oldPaloAlto&&data.oregon,'Bake the Oregon profiles with geo/south.py')
@@ -54,6 +56,70 @@ assert.equal(oregonGrade(data.oregon,-154,2699),null)
 assert.equal(g.skin(-154,2699),1)
 assert.equal(g.floor({x:-154,z:2699}),0)
 assert(g.inside(-203.86,2703.49))
+// The old cap crossed Park at z2746 and generated a sidewalk and
+// street trees on the through lane. Trace both carriageways through
+// that exact seam, then follow the deck to the two offset junctions.
+const trunks=data.t.filter(([x,z])=>x< -300&&x> -332&&z>2738&&z<2865)
+for(let i=0;i<=432;i++){
+ const z=2740+i*.25,x=-317.16+.0851*(z-2740)
+ for(const u of [-5.36,-2.12,0,2.12,5.36]){
+  const a=x+u
+  assert.equal(g.skin(a,z),1,'missing Park Boulevard at '+[a,z])
+  assert.equal(g.height(a,z),0)
+  assert(!g.occupied(a,z,.348),'obstruction on Park at '+[a,z])
+  if(z>=2794&&z<2830)assert.equal(oregonLeafGrade(g,a,z),null)
+ }
+ for(const [X,Z,,,w,d]of trunks){
+  const distance=Math.hypot(x-X,z-Z)
+  assert(distance>6.79+d/2,'tree on Park Boulevard at '+[X,Z])
+ }
+}
+assert(oregonLeafGrade(g,-175.31,2741.85)< -6.8,'equipment pad should be behind the lower shoulder')
+assert(oregonLeafGrade(g,-326.9,2820)< -4.8,'lower roadway ends before Park Boulevard')
+// The diagonal continues west under Park, then rises to meet the
+// original survey. Check the roadside grade as well as the median,
+// including both joins with the ramps and the old x = -353 seam.
+for(let i=1;i<oregonProfile.main.length;i++){
+ const [x,n,a,b,s,y]=oregonProfile.main[i-1]
+ if(x>=-330)break
+ const [X,N,A,B,S,Y]=oregonProfile.main[i]
+ const steps=Math.ceil((X-x)/.32)
+ for(let k=0;k<=steps;k++){
+  const t=k/steps,lerp=(p,q)=>p+(q-p)*t
+  const u=lerp(x,X),h=lerp(y,Y)
+  for(const z of [lerp(n+a,N+A)/2,lerp(a+b,A+B)/2,lerp(b+s,B+S)/2]){
+   const grade=oregonLeafGrade(g,u,z)
+   assert(grade!=null&&Math.abs(grade-h)<.002,'gap in westbound cut '+[u,z])
+   assert.equal(g.skin(u,z),0,'flat pavement covers the cut '+[u,z])
+  }
+ }
+}
+for(const [x,z,h] of [[-386,2884,-.934],[-385.21,2895,-.258],[-380.4,2899.79,-.058],
+ [-410.52,2853.48,-.301],[-381.1,2845,-1.476],[-420,2853.48,-.038]]){
+ const grade=oregonLeafGrade(g,x,z)
+ assert(grade!=null&&Math.abs(grade-h)<.01,'missing lower ramp '+[x,z])
+}
+for(let k=-20;k<=20;k++){
+ const x=-353+k*.043
+ for(const [z,kind] of [[2790.91,2],[2798.6,1],[2806.1,2],[2825.19,2],
+  [2859.53,2],[2895.95,2],[2901.91,1]])
+  assert.equal(g.skin(x,z),kind,'Sheridan or Page Mill seam '+[x,z])
+}
+assert(g.occupied(-358,2830,.28),'unguarded corner above Oregon')
+const cars=world.life.list.filter(([x,z])=>x< -199&&x> -302&&z>2766&&z<2905)
+const bodies=cars.map(box)
+assert(oregonCars.length>20)
+for(const [i,c] of oregonCars.entries()){
+ const car=box(c),{x,z,l,w,f}=car
+ assert(cars.includes(c)&&g.inside(x,z),'missing office parking space '+i)
+ for(const u of [-.5,0,.5])for(const v of [-.5,0,.5]){
+  const [a,,b]=f.p(u*l,0,v*w)
+  assert.equal(g.skin(a,b),6,'office parking crosses curb at '+[a,b])
+  assert(Math.abs(g.height(a,b)-car.y)<.01)
+ }
+ for(const [j,other] of bodies.entries())if(cars[j]!==c)
+  assert(!overlaps(car,other,.21),'two cars share space at '+[x,z])
+}
 for(const side of ['north','west'])for(const f of [.31,.5,.69]){
  const points=[]
  for(const [a,b,c,d] of oregonProfile[side]){
@@ -143,7 +209,7 @@ for(const [x,z,X,Z] of [[-173.692,2567.16,-170.07,2566.85],[-149.733,2632.48,-15
 // modelled leaves as well as the wider clumps at middle distance.
 let leaves=0
 for(const t of data.t){
- if(t[0]< -275||t[0]> -19||t[1]<2568||t[1]>2843)continue
+ if(t[0]< -438||t[0]> -19||t[1]<2568||t[1]>2920)continue
  for(const l of [1,2]){
   b.vi=b.ii=0
   treeBase(b,t,l,g)

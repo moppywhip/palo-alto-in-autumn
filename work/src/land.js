@@ -134,7 +134,7 @@ export function treeBase(b,t,level,nav){
  // leaves several metres into the open descent. The uncut terrain
  // there would put them at eye height. Keep the decks above the bores.
  const slope=x> -328&&x< -51&&(z>800&&z<1001||nav.city?.oldPaloAlto&&z>2465&&z<2665)
- const oregon=nav.city?.oregon&&x> -285&&x< -11&&z>2561&&z<2851
+ const oregon=nav.city?.oregon&&x> -441&&x< -11&&z>2561&&z<2925
  const grade=(dx,dz)=>{
   if(oregon){
    const h=oregonLeafGrade(nav,x+dx,z+dz)

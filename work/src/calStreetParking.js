@@ -6,6 +6,7 @@ import {M,pi} from './palette.js'
 import {specs,paint} from './motors.js'
 import {ash} from './calAshPlan.js'
 import {calSlots} from './caltrainLot.js'
+import {addOregonCars} from './caltrainHorizon.js'
 
 const half=pi/2,white=0xece7dd
 const bays=[]
@@ -99,4 +100,5 @@ export function parkOnCalifornia(w,insert){
   w.nav.rect(new Frame(null,x,z,a),0,0,length-.121,width-.049,.089)
  }
  w.lotCars.push(...bays)
+ addOregonCars(w)
 }

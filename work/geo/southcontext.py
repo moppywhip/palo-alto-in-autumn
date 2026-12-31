@@ -37,12 +37,6 @@ def approach():
     ]
 
 
-camino = [
-    (2850,-767.4575,-749.0037,-747.7071,-731.7887),
-    (2875,-765.26,-746.88,-745.60,-729.57)
-]
-
-
 def strip(data, rows, name, breaks=()):
     z,left,a,b,right = np.asarray(rows).T
     def line(x):
@@ -78,7 +72,6 @@ def extend(data):
     axis = next(r[-1] for r in data['r'] if r[0]=='El Camino Real' and r[-1][-2:]==[-663,1790])
     axis[-2:] = [-651.395,1710]
     strip(data,list(approach()),'El Camino Real',[(1761,1787),(2098,2128)])
-    strip(data,camino,'El Camino Real')
     from southrail import context
     context(data)
 

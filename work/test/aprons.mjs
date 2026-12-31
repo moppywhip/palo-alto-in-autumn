@@ -52,7 +52,7 @@ for(let k of nav.aprons){
    const [X,Z]=point(a,t),y=grade(k,a,t)
    assert(abs(onRamp(k,X,Z)-y)<1e-6)
    assert(y>=last-.00001&&y<=.141)
-   assert(abs(nav.height(X,Z)-y)<1e-6)
+   assert(abs(nav.height(X,Z)-y)<1e-6,`apron ${id} at (${X}, ${Z}) expected ${y}, measured ${nav.height(X,Z)}`)
    assert(abs(nav.floor({x:X,z:Z})-y)<1e-6,'floor discrepancy at '+id)
    assert(nav.acrossLanding(X,Z,0))
    if(t>.11&&y<.106)for(let [p]of earth)assert(!inside(X,Z,p[1])||p.slice(2).some(h=>inside(X,Z,h)),'grass over apron at '+id)

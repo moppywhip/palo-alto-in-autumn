@@ -10,7 +10,10 @@ import {lot,row,tarmac,stripedLot} from './calYaleLots.js'
 
 const wall=0xe2d2b7,grey=0x858684,white=0xe4ddca,iron=0x393b3e,al=0xb2b5b0
 const x0=-126.032,z0=-166.745,x1=-121.945,z1=-182.263
-const soffit=3.554,landing=4.151,mouth=-182.421
+const soffit=3.554,landing=4.151
+// Carry the bearing of the College curb to the inner edge of the apron.
+// The garage itself is square to the building and turns farther in.
+export const collegeLip=x=>-182.4174-(x+131.47)*.012642
 const alley=f=>span(f,x0,z0,x1,z1)
 const R=alley(ash(null)),angle=R.a-ash(null).a
 function at(x,z){
@@ -27,7 +30,7 @@ const inner=[
  ...at(-7.719,-2.174),...at(-7.719,.034),x0,z0]
 export const enclosed=inner.slice().reduce((a,v,i,s)=>i%2?[s[i-1],v,...a]:a,[])
 export function sedroPaving(p,f){
- p.put(f,[-134.331,mouth,-128.659,mouth,-128.66,-181.519,-121.998,-181.316,
+ p.put(f,[-134.331,collegeLip(-134.331),-128.659,collegeLip(-128.659),-128.66,-181.519,-121.998,-181.316,
   -125.937,-166.647,-134.565,-166.271],tarmac,0x565454,M.ROAD)
  p.put(f,[-126.494,-166.377,-125.016,-166.406,-120.173,-182.932,-121.892,-182.441],
    .143,0x958979,M.CONCRETE)

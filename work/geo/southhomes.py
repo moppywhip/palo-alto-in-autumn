@@ -65,6 +65,30 @@ bryant_rebuilt = {
 }
 
 
+# Surveyed wall lines near Rinconada. The western attached garage shares
+# its back wall with the house. Opposite, keep both ledges on the corner
+# porch and the setback beside the drive instead of filling the court.
+rinconada = {
+    47873: [
+        147.49,2066.97,147.49,2074.24,149.24,2074.24,150.38,2075.67,
+        152.41,2076.58,152.41,2082.31,147.71,2082.31,147.71,2086.67,
+        149.99,2086.67,149.99,2091.31,158.46,2091.31,158.46,2088.16,
+        159.03,2087.42,159.03,2085.97,158.57,2085.26,158.57,2073.26,
+        156.72,2073.26,156.72,2066.97
+    ],
+    47877: [
+        185.79,2088.37,185.79,2094.47,190.17,2094.47,190.17,2102.67,
+        191.76,2102.67,191.76,2103.28,195.06,2103.28,195.06,2104.79,
+        198.68,2104.79,198.68,2100.02,209.76,2100.02,209.76,2104.94,
+        215.11,2104.94,215.11,2100.47,218.35,2100.47,218.35,2097.91,
+        219.31,2097.91,219.31,2089.95,212.49,2089.95,212.49,2092.81,
+        207.83,2092.81,207.83,2091.02,207.51,2091.02,207.51,2088.36,
+        204.63,2088.36,204.63,2091.02,198.8,2091.02,198.8,2089.81,
+        191.12,2089.81,191.12,2088.37
+    ],
+}
+
+
 def city_shapes(data, geoms):
     known = tree_of(data['b'])
     # New roofs replace the two Bryant corner houses. Former 59342
@@ -80,6 +104,8 @@ def city_shapes(data, geoms):
         g = max(parts(Polygon(q).buffer(0)),key=lambda g:g.area,default=None)
         if g is None or not footprint.contains(g.centroid) or station.contains(g.centroid):
             continue
+        if key in rinconada:
+            g = Polygon(np.reshape(rinconada[key],(-1,2)))
         if key not in shop_rows:
             if g.area<10.42 or present(g,known):
                 continue
@@ -138,7 +164,9 @@ def attach(data, geoms):
 
 
 def gardens(data, buildings, trees, geoms):
-    skip = {48105,48106} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
+    # The double bay of 1955 Bryant opens north of its front path.
+    # Its measured entry replaces the estimated drive through the pole.
+    skip = {47854,48105,48106} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
     plots,index,trunks = yard_plots(data,buildings,geoms,footprint,extent)
     for row in buildings:
         if row[0] in skip:

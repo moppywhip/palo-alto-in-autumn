@@ -43,7 +43,7 @@ export function beyondWestFence(x,z,r){
  return x+r+.05<mix(A,C,(z-a)/(c-a))
 }
 const steel=0x686d69,dark=0x424640,stone=0xa8a18e,aluminium=0xa5a6a1
-function notice(f,j){
+export function railNotice(f,j){
  // A two-sided placard on the boundary mesh, set below the top tube.
  const q=f.sub(j,0)
  q.box(0,1.537,0,.568,.392,.046,aluminium,M.METAL)
@@ -79,7 +79,7 @@ function perimeter(f,width,l,gate,placard){
   }
   f.box(x,1.117,0,.407,.083,.14,dark,M.METAL)
  }
- if(placard||gate)notice(f,gate?a+step/2:a+step*1.5)
+ if(placard||gate)railNotice(f,gate?a+step/2:a+step*1.5)
 }
 function strip(b,[a,c,track,d,x,X,gate,placard],l){
  // The foot of the grey ballast slope broadens into a dry maintenance

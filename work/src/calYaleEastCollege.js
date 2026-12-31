@@ -4,6 +4,7 @@
 import {pi,M} from './palette.js'
 import {sign} from './atlas.js'
 import {pane} from './calAshMasonry.js'
+import {collegeLip} from './calYaleEastSedro.js'
 import {planting} from './willowApproachCraft.js'
 import {bollard} from './calAshPlan.js'
 import {room,glazing} from './display.js'
@@ -15,9 +16,9 @@ const drive=131.47,garLeft=drive-2.8,garRight=drive+2.8
 export const face=-181.339
 const trees=[[139.176,183.846,2.034],[146.808,183.951,1.733]]
 export function collegePaving(p,f){
- p.put(f,[-150.826,-182.831,-134.282,-182.491,-134.31,-180.991,-151.568,-181.183],
+ p.put(f,[-150.826,-182.831,-134.822,collegeLip(-134.822),-134.282,collegeLip(-134.282),-134.31,-180.991,-151.568,-181.183],
    .148,0xbfb7a9,M.CONCRETE)
- p.slab(-128.639,-121.021,-182.458,-181.272,0xbfb7a9,M.CONCRETE,.148)
+ p.put(f,[-128.639,collegeLip(-128.639),-121.021,-182.458,-121.021,-181.272,-128.639,-181.272],.148,0xbfb7a9,M.CONCRETE)
  for(const [x,z,w]of trees)p.slab(-x-w/2,-x+w/2,-184.392,-z+.513,0x765944,M.SOIL,.153)
 }
 function stand(q,l,g,x){

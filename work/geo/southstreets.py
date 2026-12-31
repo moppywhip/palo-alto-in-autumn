@@ -31,7 +31,7 @@ domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2
 # Include both west returns at Oxford. Otherwise their side streets
 # meet the sloped survey edge within a millimetre of the curve.
 domain = domain.union(box(-875,2139,-350,2272))
-domain = domain.union(box(-979,2690,-324,2878))
+domain = domain.union(box(-979,2690,-324,2934))
 
 
 def dimensions(name, roadtype, x, z):
@@ -224,7 +224,13 @@ def finish_edges(edges):
     # beside the western tangent up to the return at Sheridan. Extend
     # the missing west tangent beyond that crossing to the lower edge.
     close((-561,2718),(-553.38,2807.72),cal_point(2.952,294.18))
-    edges.append(LineString([closest((-559.99,2824.44)),cal_point(-5.11,394)]))
+    # The north side of Page Mill. End the two local street openings
+    # at the last surveyed shoulder and ease the El Camino right turn.
+    close((-559.99,2824.44),(-558.92,2906.74),cal_point(-5.11,394),
+          (-553.38,2904.41),(-554.52,2905.76))
+    close((-728.17,2891.48),(-714.27,2916.52),(-726.956,2905.501),
+          (-725.342,2910.165),(-722.2,2913.79),(-718.432,2915.81))
+    close((-507.42,2906.98),(-471.32,2896.02),(-489.136,2905.36),(-476.117,2901.34))
     close((-743,2732),(-744.28,2749.60),*map(lambda uv:cal_point(*uv),[
         (-180.191,207.054),(-181.036,207.652),(-181.66,208.537),
         (-181.884,209.542)]))
@@ -602,10 +608,11 @@ def ground(data, axes):
     patches = []
     for g,kind in [(earth,0),(road,1),(walk,2),(alleys,5),(parking,6),(pitches,7)]:
         # The tile edge cannot fall within the flared mouth of a drive.
-        # Keep the full lengths of the two Bryant strips on a single tile.
+        # Keep the double bay at 1955 Bryant intact and join the 11 cm
+        # sliver of planting strip at the north curb of Santa Rita.
         patch(patches,sh.set_precision(g,.001),kind,
-              seams={(128,0):[(-1000,165,{2112:2113.4,2560:2553.80,2624:2626.10}),
-                              (175,180,{2304:2305.31,2560:2564.408,2624:2620.884})],
+              seams={(128,0):[(-1000,165,{2112:2113.4,2240:2240.66,2560:2553.80,2624:2626.10}),
+                              (175,180,{2048:2051.32,2304:2305.31,2560:2564.408,2624:2620.884})],
                      (192,0):[(-5000,5000,{2432:2426.35})]})
     print('Ground',len(patches),'polygons',len(kerbs),'curb sections',
           int(edge.length),'m of curb',int(road.area),'m² roadway')
@@ -807,6 +814,10 @@ def parking_entries(kerbs):
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        (-188.827,-179.442,-1,0,4.555,.551,44604), # Shell at College
+        (-198.123,-193.153,0,1,4.361,.52,44605),
+        (-229.04,-193.246,0,1,3.355,.495,44528), # 555 College, both ends
+        (-267.41,-193.385,0,1,3.355,.495,44528),
         (-246.793,-105.969,0,-1,3.438,.516,44600), # 2280 El Camino at Cambridge
         (-205.918,-114.58,-1,0,4.351,.516,44600),
         (-201.32,-132.03,-1,0,3.427,.516,44600),

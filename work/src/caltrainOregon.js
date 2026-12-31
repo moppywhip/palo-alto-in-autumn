@@ -49,7 +49,8 @@ function surface(faces,x,z){
 // Loose leaves can drift well over the retaining wall, even on the side
 // past the player boundary. Follow the weather surface on both decks.
 export function oregonLeafGrade(nav,x,z){
- if(x< -266||x> -30||z<2580||z>2831)return null
+ if(x< -422||x> -30||z<2580||z>2904)return null
+ if(x> -326&&x< -300&&z>=2793&&z<=2832&&nav.skin(x,z)!==0)return null
  if(x>=-201.013&&x<=-188.25&&z>=2701&&z<=2753.64)return .117
  if(x> -166&&x< -144&&z>=2678&&z<=2720&&nav.skin(x,z)!==0)return null
  if(x> -236&&x< -218&&z>2735&&z<2760&&nav.skin(x,z)===6)return null
@@ -87,7 +88,8 @@ function wall(b,[x,y,z,X,Y,Z,covered],l){
  f.box(0,.111,0,w+.025,.142,.272,cement,M.CONCRETE)
  // A woven fence protects the open drops alongside the two platforms.
  // The lower arms carry a short steel crash rail instead.
- const nearRail=x< -165&&z<2779||x< -186
+ if(x< -350&&min(y,Y)>-.39)return
+ const nearRail=x< -165&&z<2779||x< -186&&max(x,X)> -370
  if(nearRail)fence(f,.184,1.901,l)
  else{
   f.box(0,.837,0,w+.028,.241,.116,steel,M.METAL)
@@ -200,14 +202,17 @@ function railway(b,_,l){
   u.box(0,-.683,1.114*s,40.19,.192,.25,0x999586,M.CONCRETE)
  }
 }
-function roadBridge(b,[x,z,X,Z,width],l){
+function roadBridge(b,[x,z,X,Z,width,park],l){
  const f=segment(b,x,z,X,Z),w=f.len
  f.box(0,-.629,0,w,1.215,width,0x9c968b,M.CONCRETE)
  for(const s of [-1,1]){
   const v=s*(width*.5-.193)
-  f.box(0,-.676,v,w,1.21,.499,clay,M.CONCRETE)
-  f.box(0,.188,v,w,.129,.371,cement,M.CONCRETE)
-  handrail(f,0,.253,v,w,l)
+  // Park Boulevard crosses at a skew. End each barrier at its own
+  // abutment, leaving the two offset Sheridan junctions unobstructed.
+  const u=park?s*6.12:0,length=park?23.1:w
+  f.box(u,-.676,v,length,1.21,.499,clay,M.CONCRETE)
+  f.box(u,.188,v,length,.129,.371,cement,M.CONCRETE)
+  handrail(f,u,.253,v,length,l)
  }
 }
 function almaPier(b){
@@ -218,7 +223,7 @@ function almaPier(b){
 function site(insert,make,points,record){
  const x=points.map(p=>p[0]),z=points.map(p=>p[1])
  const u=(min(...x)+max(...x))*.5,v=(min(...z)+max(...z))*.5
- insert(u,v,make,record,hypot(u-min(...x),v-min(...z))+5)
+ insert(u,v,make,record,hypot(u-min(...x),v-min(...z))+(make===median?6.3:5))
 }
 export function oregonWalls(g){
  const plan=g.city?.oregon
@@ -226,6 +231,12 @@ export function oregonWalls(g){
  returnWalls(g)
  islandWalls(g)
  for(const [x,,z,X,,Z,covered] of plan.walls){
+  // Protect the far corner of the walk on Sheridan. The western
+  // exit peels away to within a few centimetres of the town limit.
+  if(!covered&&max(x,X)<-340&&min(z,Z)<2834){
+   g.wall(x,z,X,Z,.16)
+   continue
+  }
   if(covered||min(z,Z)>2647&&(min(z,Z)>2708||max(x,X)<-212||min(x,X)>-177))continue
   g.wall(x,z,X,Z,.124)
  }
@@ -243,6 +254,8 @@ export function oregonCrossing(insert,world,track){
  insert(-155.6,2696.28,roadBridge,[-156.78,2678.22,-154.34,2714.6,17.334],23)
  insert(-155.4,2699,almaPier,null,14)
  insert(-226.94,2747.48,roadBridge,[-233.01,2737.94,-221.08,2757.19,5.436],16)
+ if(record.median[0][0]<=-330)
+  insert(-311.08,2811.58,roadBridge,[-312.69,2792.68,-309.47,2830.48,18.05,true],23)
  returnLandscape(insert,world,track,([x,z,X,Z])=>{
   insert((x+X)/2,(z+Z)/2,apronFence,[x,z,X,Z],hypot(x-X,z-Z)/2+1)
  })

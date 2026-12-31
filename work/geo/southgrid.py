@@ -12,7 +12,7 @@ footprint = box(-380, join, 466, 2720).union(box(-953, 2270, -380, 2720))
 # Follow its boundary from the Yale return to the north of Oxford.
 oxford = Polygon([(-843.06,2270),(-815.47,2165),(-380,2165),(-380,2270)])
 footprint = footprint.union(oxford)
-footprint = footprint.union(box(-953,2719,-353,2850))
+footprint = footprint.union(box(-953,2719,-353,2929))
 footprint = footprint.union(box(-354,2719,-271,2770))
 extent = feet_bounds(footprint.buffer(25, join_style=2))
 
