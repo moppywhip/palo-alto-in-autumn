@@ -50,6 +50,26 @@ function grade(x,z){
  if(inside(x,z,patio))return .173
  return pave.grade(x,z)
 }
+// This curb runs diagonally across a 64 m ground seam. Let the two
+// adjoining grass meshes share a small jog around the west ramp. The
+// rectangle would otherwise double back across its own polygon, leaving
+// grass poking through the concrete near the tapered end.
+function joinApronTiles(data){
+ const turn=[[228.146,-703.081],[229.238,-703.081],[231.043,-704]]
+ for(let i=0;i<data.s.length;i++){
+  const [kind,p]=data.s[i]
+  if(kind!==0||!p.includes(227.197))continue
+  const rows=data.cutwalk[i]??=[data.s[i].slice()]
+  for(const row of rows){
+   const ring=row[1],corner=ring.indexOf(227.197)
+   if(corner<0||ring[corner+1]!==-704)continue
+   if(ring[corner+2]===256&&ring[corner+3]===-704)
+    row[1]=[...ring.slice(0,corner+2),...turn.flat(),...ring.slice(corner+2)]
+   if(ring[corner-2]===256&&ring[corner-1]===-704)
+    row[1]=[...ring.slice(0,corner),...turn.slice().reverse().flat(),...ring.slice(corner)]
+  }
+ }
+}
 function prepare(data,r){
  if(r[11])r[11]=null
  clearPlanted(data,[cut,patio,...pave.slabs.map(s=>s.points)])
@@ -58,6 +78,7 @@ function prepare(data,r){
   [230.77,-705.8923,-.48707,2.989,1.132,.412],
   [243.61,-712.69274,-.48707,2.71,1.132,.451]
  ],57437)
+ joinApronTiles(data)
  // The whole descent is in one planting-bed tile. Cut below its
  // retaining walls so no ground surface crosses the sloping concrete.
  const i=data.s.findIndex(([kind,ring])=>kind===0&&inside(center,(start+end)/2,ring))
