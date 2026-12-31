@@ -47,7 +47,7 @@ assert(g.occupied(-6.36,830.238,.149))
 // The Emerson walk must remain clear across the lot lines and
 // each new entrance must be reachable up to the foot of its stairs.
 for(let x of [7.817,7.997,8.195])open(x,765.621,x,867.77)
-for(let z of [768.899,769.189,769.491])open(7.957,z,17.947,z)
+for(let z of [770.705,770.996,771.287])open(7.957,z,17.947,z)
 for(let z of [787.179,787.52,787.841])open(7.949,z,17.553,z)
 for(let p of [[11.494,775.548],[19.986,769.198],[19.918,784.016],[20.359,787.734],[16.347,792.087],[31.952,771.092]])assert(g.inside(...p)||g.occupied(...p,.112),'Missing Emerson obstacle at '+p)
 for(let x of [-7.493,-7.787,-8.134])open(x,773.21,x,802.481)

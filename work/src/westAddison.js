@@ -12,10 +12,40 @@ import {perimeter,cap,grating,strip} from './westJoinery.js'
 // The two offices share black joinery. The studios to the north have
 // different framing colors and sit under one deep, masonry hood.
 const eggshell=0xe4dfd4,shale=0x88847c,warm=0xcea683,steel=0x4c5453,basalt=0x2f3130,cedar=0x996547,glassGreen=0x91a298
+// Looking down the drive to 945 the face of 941 is vertical boarding.
+// Keep the raised front parapet and step the return down to the roof.
+function officeReturn(q,w,l){
+ const pewter=0x99978e,coal=0x363939
+ const windows=[[-12.571,1.251],[-9.173,1.039],[-5.743,1.276],[.887,2.121],[7.432,2.104],[12.447,1.914]]
+ q.box(0,2.026,-.121,w+.026,4.052,.231,pewter,M.PLANK)
+ cap(q,w,4.057,steel,M.METAL)
+ q.box(-w/2+.712,4.469,-.123,1.423,.881,.218,0xb4aea1,M.STUCCO)
+ cap(q.sub(-w/2+.712,0),1.446,4.938,steel,M.METAL)
+ q.box(0,.273,.006,w,.318,.122,0x716c60,M.STONE)
+ for(const [x,d] of windows){
+  q.box(x,2.747,.033,d+.174,1.309,.092,steel,M.PLANK)
+  grating(q,x,d,2.181,3.311,d>1.7?4:3,coal,23,l,.094,3,.043,0x8b9693)
+  q.box(x,2.122,.101,d+.211,.088,.194,coal,M.METAL)
+ }
+ if(!l)return
+ for(let x=-w/2+.103;x<w/2;x+=.321){
+  const on=windows.some(([a,d])=>abs(x-a)<d/2+.111)
+  if(on)q.box(x,3.647,.018,.041,.469,.047,0x807f78,M.PLANK)
+  q.box(x,on?1.262:2.151,.018,.041,on?1.677:3.455,.047,0x706f69,M.PLANK)
+ }
+ for(let y of [.524,.651])q.beam([-14.831,y,.09],[-6.355,y,.09],.03,.033,steel,M.METAL)
+ for(let x of [-12.596,-5.812]){
+  q.disk(x,3.554,.035,.155,.151,basalt,M.METAL)
+  q.pipe([x,3.561,.045],[x,3.598,.335],.032,coal,M.METAL)
+  q.pole(x,.328,3.484,.126,.142,coal,M.METAL,.036,10)
+  q.ball(x,3.483,.328,.069,0xffdfb1,M.GLOW,.047)
+ }
+}
 function office(b,r,l){
  const h=4.938,stone=0xb4aea1
- b.poly([r[4]],h-.181,0x938778,M.GRAVEL)
+ b.poly([r[4]],3.836,0x938778,M.GRAVEL)
  perimeter(b,r,(q,w,i)=>{
+  if(i===0)return officeReturn(q,w,l)
   q.box(0,h/2,-.128,w+.038,h,.218,stone,M.STUCCO)
   cap(q,w,h,steel,M.METAL)
   if(i===3){
@@ -44,10 +74,6 @@ function office(b,r,l){
    if(l)sign(q,3.572,3.108,.085,.67,.265,'943',iron)
   }else{
    for(let j=-2;j<=2;j++)grating(q,j*5.726,3.117,2.288,3.817,4,basalt,23,l,.021,2)
-   if(i===0&&l){
-    q.box(-8.187,1.57,.171,.94,.827,.321,0x796c5f,M.METAL)
-    q.box(-2.657,1.514,.112,.614,.922,.267,0x7b817c,M.METAL)
-   }
   }
  })
 }
@@ -181,38 +207,34 @@ function wroughtBench(f,l){
 }
 function oldMarket(b,r,l){
  const h=3.601,cherry=0xaa4638,teal=0x297773,butter=0xf0cb7e,black=0x372d23,ochre=0xb89356
- b.poly([r[4]],h-.162,0x827a6e,M.GRAVEL)
- perimeter(b,r,(q,w,i)=>{
+ // The lower covered passage to the rear cottage is part of the
+ // city outline but has its own roof, gates and pavement at 945.
+ const shop={4:r[4].slice(0,10).concat(25.46,665.182,20.17,665.13)}
+ b.poly([shop[4]],h-.162,0x827a6e,M.GRAVEL)
+ perimeter(b,shop,(q,w,i)=>{
   cap(q,w,h,cherry,M.METAL,.169)
   if(i){
    q.front(0,h/2,-.019,w+.042,h,0xc4c0b7,M.STUCCO)
-   if(i===7){
-    q.box(1.563,1.361,.144,.664,1.233,.379,0xb5afa0,M.METAL)
-    q.pole(1.201,.087,.13,3.389,.063,ash,M.METAL)
-    q.pole(-3.378,.113,.126,3.402,.087,cherry,M.METAL)
-    q.box(-2.596,2.587,.106,1.107,.674,.225,ash,M.METAL)
-    if(l){
-     q.pipe([1.881,1.837,.235],[1.881,3.381,.235],.047,ash,M.METAL)
-     q.pipe([1.883,3.389,.225],[2.531,3.389,.225],.046,ash,M.METAL)
-     for(let j=0;j<3;j++){
-      let v=q.sub(-1.191+j*.927,.562),c=[0x265482,0x43594a,0x363435][j]
-      v.box(0,.662,0,.72,.978,.707,c,M.MATTE)
-      v.box(0,1.161,0,.821,.106,.787,tint(c,1.114),M.MATTE)
-      v.box(0,1.047,.39,.361,.066,.146,tint(c,.6),M.MATTE)
-      v.pipe([-.367,.232,-.212],[.367,.232,-.212],.102,iron,M.MATTE)
-     }
-    }
-   }
    if(i===6){
-    q.box(.162,1.243,.052,3.189,2.207,.117,ash,M.PLANK)
-    q.box(.162,2.378,.086,3.365,.127,.219,eggshell,M.STONE)
-    if(l)for(let j=0;j<5;j++)q.box(.162,.562+j*.373,.133,3.163,.027,.041,shale,M.METAL)
+    q.box(2.814,1.646,.078,.956,1.058,.166,0x914032,M.METAL)
+    q.pole(3.679,.068,.13,3.389,.029,ash,M.METAL)
+    q.pole(-3.673,.113,.126,3.402,.075,cherry,M.METAL)
+    q.box(2.962,2.838,.151,1.231,.073,.337,0x74675b,M.METAL)
+    if(l){
+     for(let s of [-1,1]){
+      q.box(2.814+s*.227,1.644,.169,.433,.978,.048,cherry,M.METAL)
+      q.box(2.814+s*.072,1.603,.212,.023,.156,.044,iron,M.METAL)
+      q.pole(2.814+s*.279,.06,.168,1.154,.027,ash,M.METAL)
+      for(let j=0;j<3;j++)q.box(2.814+s*.227,2.008-j*.048,.196,.151,.014,.008,0x71382e,M.METAL)
+     }
+     q.box(2.927,2.781,.195,.662,.046,.108,0xb1a899,M.GLASS)
+     for(let j=0;j<3;j++)q.box(-3.675,.527+j*1.27,.088,.204,.042,.219,0x7d3c32,M.METAL)
+    }
    }
    return
   }
   repairShop(q,l)
   q.flat(0,.125,.843,w-.042,2.177,0xbab5a6,M.CONCRETE)
-  q.flat(-4.805,.119,-4.756,3.568,13.668,0xbcb7aa,M.CONCRETE)
   q.box(-2.802,h/2,0,.413,h,.181,teal,M.STUCCO)
   q.box(-1.058,h/2,0,.296,h,.181,teal,M.STUCCO)
   q.box(2.801,h/2,0,.429,h,.181,teal,M.STUCCO)
@@ -255,7 +277,6 @@ export function studioWalls(g){
  g.rect(p,-4.462,.562,.593,.505)
  for(let d of [-1,1])g.rect(p,d*5.139,.859,.318,2.307)
  g.rect(new Frame(null,9.044,668.006,pi/2),1.232,.529,1.481,.561)
- g.rect(new Frame(null,14.643,665.066,pi),-.291,.562,2.647,.725)
 }
 export function studioGuest(dine){
  dine(new Frame(null,9.044,668.006,pi/2).sub(1.482,.654,0,.133),24)

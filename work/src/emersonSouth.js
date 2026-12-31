@@ -4,7 +4,6 @@ import {Frame,unit} from './mesh.js'
 import {M,pi,cos,sin,hypot,tint} from './palette.js'
 import {wood,dividedLight as light,doorLight,squarePost,fascia} from './porchFrame.js'
 import {pediment} from './carpentry.js'
-import {chair} from './recess.js'
 import {sconce,downspout} from './woodwork.js'
 import {clipped,cedarFence} from './lincolnDetails.js'
 import {bush,gardenTree,pots} from './garden.js'
@@ -18,9 +17,6 @@ export const emersonPlans={
  51612:{color:0xd3ccc0,side:M.CLAP,trim:dove,shingles:0x736656,base:.862,ceiling:3.437,
   lap:.263,step:[-.691,1.387,5,.249],rail:'iron',railColor:graphite,skirt:0x696457,
   panes:0,treads:0x686462,detail:screen},
- 51617:{color:0x959d91,side:M.CLAP,lap:.239,trim:ivory,shingles:0x48464a,base:.47,ceiling:2.945,sideLights:{1:false},
-  inset:[-.712,1.612,1.556],step:[.44,2.103,2,.36],skirt:0x9e9b8f,treads:0xaaa395,
-  walkMaterial:M.HERRINGBONE,walk:0xb39d7a,detail:group},
  66870:{color:0xcfaa65,side:M.PLANK,trim:0x57482d,shingles:0x5b5654,base:.345,ceiling:3.359,
   streetDrive:false,inset:[-2.596,1.784,1.597],step:[-.942,1.276,1,.367],panes:0,skirt:0x655335,
   walkMaterial:M.PEBBLE,walk:0x867563,detail:courtyard},
@@ -68,51 +64,6 @@ function screen({f},o,l,nav,r){
  gardenTree(f,3.459,1.246,5.143,2.713,0x687436,262,l)
  pots(f,-1.715,.384,r,l,.633,0xc54739)
  for(let x of [1.616,4.58,-3.361])bush(f,x,.13,.646,.621,1.163,0x51723b,r,l)
-}
-
-function group({f,rear},o,l,nav,r){
- if(nav){nav.post(f,3.026,2.456,.097);return}
- doorLight(rear,.265,o.base,0x3e392c,ivory,l,3)
- light(f,-2.475,1.925,1.111,1.553,1,1,ivory,l)
- light(f,2.92,1.882,1.087,1.341,1,1,ivory,l)
- fascia(f,0,8.463,2.932,ivory,l)
- // The low gable is on the side facing the paved courtyard.
- const wing=f.sub(-4.145,-5.123,pi/2)
- for(const s of [-1,1])wing.beam([0,4.128,.311],[s*(s<0?6.41:5.417),s<0?2.922:3.117,.311],.14,.173,ivory,M.PLANK)
- if(!l)return
- // The ironwork turns away from the pavement around the porch chair.
- for(let x of [-.878,-5.361,-9.539,-14.366,-18.503])light(wing,x,1.934,1.221,1.366,1,1,ivory,l)
- const p=wing.sub(2.611,.037)
- light(p,0,1.962,1.212,1.44,1,1,ivory,l)
- wood(p,0,1.31,.277,1.663,.098,.331,0x43372f)
- for(let j=-5;j<=5;j++){
-  const x=j*.146
-  p.pipe([x,1.302,.359],[x,1.836,.427],.015,iron,M.IRON,.013,5)
-  if(l===2){
-   const hook=t=>[x+.069*sin(t),1.739+.09*cos(t),.42]
-   for(let k=0;k<10;k++)p.pipe(hook(k*pi*.2),hook((k+1)*pi*.2),.009,iron,M.IRON,.009,5,false)
-  }
- }
- p.box(0,1.817,.427,1.623,.026,.073,iron,M.IRON)
- chair(f.sub(-.262,-.542,.387,o.base+.031),0x77533a,l,r)
- sconce(rear,1.067,2.173,.097,l)
- for(let x of [-.612,1.479]){
-  squarePost(f,x,-.079,o.base,2.861,.147,ivory,l)
-  f.box(x,.398,.396,.196,.499,.884,0x928777,M.CONCRETE)
-  wood(f,x,.686,.357,.226,.061,.981,0xb0aba2)
- }
- // Low stained decking on the landing and inset
- // concrete paving across the quiet side court.
- for(let j=0;j<7;j++)wood(f,.429,.489,-1.119+j*.16,1.909,.029,.146,0xac927a)
- f.flat(-2.981,.125,3.527,4.072,4.717,0xb39d7a,M.HERRINGBONE)
- f.flat(2.977,.128,3.437,3.916,4.865,0xb39d7a,M.HERRINGBONE)
- for(let x of [-4.188,4.086])downspout(f,x,.05,2.954,ivory,l)
- pots(f,-1.064,.657,r,l,.858,0xe2a43e)
- pots(f,1.751,.593,r,l,.55,0xdf644a)
- for(let x of [-4.46,-3.164,-2.368,2.459,3.85,4.199])bush(f,x,.138,.678,.789,r.b(.715,1.442),0x455b31,r,l)
- gardenTree(f,3.026,2.456,3.453,1.768,0x817036,580,l)
- ivy(f,-3.776,5.066,2.828,l,r)
- ivy(f,3.228,5.001,2.725,l,r)
 }
 
 // Lay a set of panels on the measured plane. Use its two slopes so

@@ -1,6 +1,7 @@
 // Individually surveyed buildings between the retail blocks and houses.
 // All stages look up the same city id. Exceptions to the footprint (steps,
 // porches and open ground) must apply before both walking and rendering.
+import {emersonWalk} from './emersonWalk.js'
 import {addison} from './addisonElementary.js'
 import {churchillSouth} from './palySouth.js'
 import {castilleja} from './castilleja.js'
@@ -11,7 +12,7 @@ import {hawthorne275} from './hawthorne275.js'
 import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...castilleja,...churchillSouth]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

@@ -6,7 +6,6 @@ import {checkPorches} from './streetside.js'
 const plan={
  // Approach centre, raised floor, recess and bottom tread.
  51612:[-.691,.862,0,1.332],
- 51617:[.44,.47,1.556,.807],
  66870:[-.942,.345,1.597,.454],
  51598:[-2.078,.993,2.573,1.542],
  51604:[5.53,1.143,2.648,1.755],
@@ -40,6 +39,6 @@ const result=checkPorches(plan,details,open=>{
   for(let x of [-7.81,-7.42,-7.057,7.121,7.414,7.713])open(x,z,.316)
  }
 })
-assert.equal(result.rays,81)
+assert.equal(result.rays,72)
 assert.equal(result.drives,4)
 console.log(result)
