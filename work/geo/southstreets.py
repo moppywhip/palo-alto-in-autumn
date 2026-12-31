@@ -814,6 +814,12 @@ def parking_entries(kerbs):
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        (-145.04,311.965,0,1,3.553,.478,66078), # Ivy Park drop-off
+        (-128.08,312.016,0,1,2.788,.479,66078),
+        (-135.836,-254.205,.96925,.24607,2.915,.54,44431), # Ananda
+        (-168.155,-256.208,-.96726,-.25377,4.371,.725,65624),
+        (-102.159,-184.738,0,1,2.56,.482,44603), # Wesley UMC on College
+        (-90.19,-184.716,0,1,2.56,.482,44603),
         (-188.827,-179.442,-1,0,4.555,.551,44604), # Shell at College
         (-198.123,-193.153,0,1,4.361,.52,44605),
         (-229.04,-193.246,0,1,3.355,.495,44528), # 555 College, both ends

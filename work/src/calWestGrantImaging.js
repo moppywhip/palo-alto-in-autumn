@@ -21,6 +21,7 @@ const paving=[
  [[-127.933,115.225,-122.396,115.31,-122.399,119.73,-127.917,119.725],.142,0x725b41,M.SOIL],
  [[-106.331,115.347,-103.078,115.362,-103.079,120.52,-106.342,120.489],walk,0xac9f8a,M.CONCRETE],
  [[-119.384,115.354,-116.603,115.354,-116.622,121.181,-119.389,121.184],.155,0xada28c,M.CONCRETE],
+ [[-122.438,126.464,-120.906,126.477,-120.91,128.409,-122.437,128.41],.153,0xa99b87,M.CONCRETE],
  [[-114.901,152.601,-97.637,152.722,-97.649,157.216,-100.174,157.216,-100.175,160.176,-112.013,160.172,
  -112.006,155.124,-114.916,155.103],.154,0x867864,M.CONCRETE]
 ]
@@ -169,6 +170,8 @@ function outside(f,l,p){
 function clipped(f,l,g,x,z,w,d,h){
  if(g){g.rect(f,x,z,w,d);return}
  const color=0x536333,r=rng(Math.floor((x+134)*121))
+ // An inner mass keeps clipped foliage dense between sprays at street height.
+ f.box(x,.154+h*.391,z,w-.134,h*.797,d-.137,tint(color,.784),M.MOSS,31)
  f.box(x,.126+h*.48,z,w,h,d,color,M.SHRUB,31)
  if(!l)return
  const n=Math.ceil(w/.357),m=Math.ceil(d/.372)

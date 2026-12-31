@@ -106,6 +106,16 @@ for(let k=-20;k<=20;k++){
   assert.equal(g.skin(x,z),kind,'Sheridan or Page Mill seam '+[x,z])
 }
 assert(g.occupied(-358,2830,.28),'unguarded corner above Oregon')
+for(const [x,z,dx,dz] of [[-360.04,2829.1,.06,.023],[-359.7,2828,.05,.06]]){
+ const p={x,z}
+ assert.equal(g.skin(x,z),2)
+ for(let j=0;j<87;j++){
+  const h=g.floor(p)
+  g.move(p,dx,dz)
+  assert(Math.abs(g.floor(p)-h)<.04&&!g.occupied(p.x,p.z,.255))
+ }
+ assert(p.x>-358.3&&p.z<=2829.65,'walk escaped the upper guard '+[p.x,p.z])
+}
 const cars=world.life.list.filter(([x,z])=>x< -199&&x> -302&&z>2766&&z<2905)
 const bodies=cars.map(box)
 assert(oregonCars.length>20)

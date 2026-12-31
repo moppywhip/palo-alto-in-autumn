@@ -15,12 +15,14 @@ const arms=em[2]
 const all=d.i.flatMap(i=>i[2].filter(arm=>arm[4]))
 const count=all.reduce((acc,t)=>acc+((t[5]||0)&1)+((t[5]||0)>>1),0)
 // The additional two-way crossings are surveyed in the Cal Ave frame.
-// The shopping street and Grant landings are outside the ordinary road arms.
-const dedicated=d.oldPaloAlto?22:0
-assert.equal(count+dedicated,d.ramps.length)
-for(const [x,z] of d.ramps.slice(count)){
- assert(x< -220&&x> -760&&z>2450&&z<2732)
-}
+// The shopping street and Grant landings are outside the ordinary road
+// arms. Oregon at Alma has a separate straight ramp facing a curved return.
+const dedicated=d.ramps.slice(count)
+const avenue=dedicated.filter(([x,z])=>x< -220&&x> -760&&z>2450&&z<2732)
+const oregon=dedicated.filter(([x,z,a,w])=>Math.hypot(x+152.39,z-2608.722)<.01&&Math.abs(a+.060355)<.001&&w===1.129)
+assert.equal(avenue.length,d.oldPaloAlto?22:0)
+assert.equal(oregon.length,d.oldPaloAlto?1:0)
+assert.equal(count+avenue.length+oregon.length,d.ramps.length)
 assert(all.length>=250)
 assert(count>=70)
 for(let a of all){

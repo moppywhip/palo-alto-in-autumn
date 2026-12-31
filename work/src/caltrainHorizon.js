@@ -80,16 +80,19 @@ function sheridanOffice(b,_,l){
  b.poly([curved.flat()],13.73,0xcfcac0,M.CONCRETE)
  for(let i=0;i<curved.length;i++){
   const f=segment(b,...curved[(i+1)%curved.length],...curved[i]),w=f.len
-  f.front(0,6.867,0,w,13.734,0xcbbdaf,M.CONCRETE)
-  f.box(0,13.918,0,w+.084,.412,.36,cream,M.CONCRETE,31)
-  for(let j=0;j<4;j++){
-   const h=1.813+j*3.311
-   f.front(0,h,.027,w-.243,1.937,0x607477,M.GLASS)
-   if(l)f.box(0,h-.998,.04,w,.149,.308,trim,M.CONCRETE,31)
+  f.front(0,6.867,0,w,13.734,0xbab7aa,M.CONCRETE)
+  f.box(0,13.917,0,w+.203,.413,.757,cream,M.CONCRETE,31)
+  // Three tall levels of curtain wall under a continuous rounded brow.
+  for(let j=0;j<3;j++){
+   const h=2.296+j*4.458
+   f.front(0,h,.027,w-.131,3.436,0x58757a,M.GLASS)
+   f.front(0,h+1.067,.047,w-.109,.062,0x39494c,M.METAL)
+   if(l)f.box(0,h-1.778,.04,w+.09,.188,.384,trim,M.CONCRETE,31)
   }
-  for(let j=1,n=ceil(w/(l?2.61:5.22));j<n;j++){
+  for(let j=1,n=ceil(w/(l?1.713:3.426));j<n;j++){
    const x=(j/n-.5)*w
-   f.front(x,6.867,.063,j%2?.105:.217,13.734,trim,M.METAL)
+   if(j%5===0)f.front(x,6.867,.063,.294,13.734,trim,M.CONCRETE)
+   else f.front(x,6.867,.063,.072,13.734,0x414e50,M.METAL)
   }
  }
  const q=new Frame(b,-283.98,2861.23,-.088)
@@ -97,6 +100,56 @@ function sheridanOffice(b,_,l){
   q.box(u,15.191,0,4.77,3.127,21.58,0xb2aca3,M.METAL,31)
   q.box(u,16.774,0,5.18,.278,22.03,cream,M.METAL,31)
   if(l)for(let i=0;i<5;i++)q.box(u+2.408,15.218,i*3.8-7.8,.067,1.906,3.26,0x777875,M.METAL,4)
+ }
+}
+// At 200 Page Mill the survey line includes the outer apron on the
+// side facing Oregon. High returns trace a much smaller L above it.
+// The balcony wraps the Park Boulevard corner at the two lower slabs.
+const page=[
+ [-325.12,2888.127],[-360.84,2890.93],[-362.34,2890.15],[-363.23,2887.02],
+ [-363.04,2884.69],[-362.17,2881.98],[-360.71,2879.77],[-358.55,2877.98],
+ [-356.01,2877.05],[-334.06,2875.24],[-334.05,2862.15],[-334,2860.49],
+ [-333.66,2858.86],[-333.07,2857.31],[-332.23,2855.87],[-331.17,2854.58],
+ [-329.92,2853.49],[-328.51,2852.61],[-326.97,2851.97],[-325.35,2851.59],
+ [-321.12,2851.25],[-318.65,2880.03],[-318.83,2882.16],[-319.68,2884.43],
+ [-321.13,2886.22],[-322.97,2887.48]
+]
+function pageMill(b,_,l){
+ const steel=0x666863,panels=0xb4a994
+ b.poly([page.flat()],12.151,0xb9b2a7,M.CONCRETE)
+ for(let i=0;i<page.length;i++){
+  const f=segment(b,...page[(i+1)%page.length],...page[i]),w=f.len
+  const corner=i>=20||i===0,width=corner?1.814:.219
+  f.front(0,6.051,0,w,12.102,panels,M.CONCRETE)
+  f.box(0,12.146,0,w+.091,.294,.385,cream,M.CONCRETE,31)
+  const cols=ceil(w/(l?1.746:3.49))
+  for(let j=0;j<3;j++){
+   const h=.297+3.929*j
+   f.front(0,h+1.851,.038,w-.079,2.957,0x535f61,M.GLASS)
+   f.front(0,h+3.34,.051,w,.189,steel,M.METAL)
+   if(j&&corner){
+    // Extra overlap closes wedge gaps between successive return bays.
+    const v=w+(i>20?.69:.17)
+    f.box(0,h-.204,width*.49,v,.278,width,trim,M.CONCRETE)
+    f.front(0,h+.917,width-.04,v,.083,steel,M.METAL)
+    if(l){
+     f.front(0,h+.349,width-.04,v,.051,steel,M.METAL)
+     for(let k=0;k<cols;k++)f.front(w*(k/cols-.5),h+.43,width-.04,.058,1.012,steel,M.METAL)
+    }
+   }else if(l&&j)f.box(0,h-.138,.086,w+.05,.196,width,cream,M.CONCRETE,31)
+  }
+  for(let k=1;k<cols;k++){
+   const u=w*(k/cols-.5)
+   f.front(u,6.028,.063,.079,11.983,edge,M.METAL)
+   if(k%3===0&&l)f.box(u,2.01,.169,.295,4.02,.384,trim,M.CONCRETE,31)
+  }
+ }
+ for(const [x,z,a,w,d,h] of [[-330.43,2883.37,-.079,7.183,3.394,2.56],
+  [-324.43,2866.73,-.083,3.594,5.22,2.663]]){
+  const q=new Frame(b,x,z,a)
+  q.box(0,12.12+h/2,0,w,h,d,edge,M.METAL,31)
+  q.box(0,12.16+h,0,w+.237,.187,d+.18,cream,M.METAL,31)
+  if(l)q.sub(0,-d*.5,pi).front(0,12.53+h*.41,.018,w-.478,h*.61,steel,M.METAL)
  }
 }
 function casements(f,n,w,base,l,color){
@@ -171,6 +224,8 @@ function almaHouse(b,[x,z,a,w,d,h,rise,color,roof,hip],l){
 export function oregonHorizon(insert,world){
  if(!hasPark(world))return
  insert(-283.03,2858.13,sheridanOffice,null,32)
+ if(world.data.oregon.median[0][0]<=-422&&!world.data.b?.some(row=>row[0]===43351))
+  insert(-340.91,2871.07,pageMill,null,33)
  insert(-249.79,2726.09,terrace,null,21)
  insert(-240.28,2838.84,islands,null,35)
  for(const p of rows){

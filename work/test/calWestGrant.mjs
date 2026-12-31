@@ -41,6 +41,7 @@ function both(points){
 }
 const routes=[
  [[-133.094,114.253],[-124.128,114.349],[-107.193,114.401],[-90.872,114.728],[-75.321,114.686],[-58.495,114.612]],
+ [[-129.841,140.217],[-122.878,140.223],[-122.837,127.411],[-121.486,127.418]],
  [[-104.729,113.83],[-104.733,119.043]],
  [[-118.088,114.435],[-117.941,118.918]],
  [[-75.814,114.786],[-75.822,115.942]],
@@ -88,6 +89,11 @@ const routes=[
  [[-102.193,208.367],[-102.184,235.513],[-117.295,235.491],[-144.091,235.601]]
 ]
 for(let line of routes)both(line)
+// Wider clearance on the tight link from the carport to 445.
+for(let x=-75.318;x< -68;x+=.061){
+ const p=f.sub(x,153.557)
+ assert(!g.occupied(p.x,p.z,.401)&&!g.inside(p.x,p.z),'Carport clearance at '+where(p))
+}
 const seats=g.seatRows.filter(s=>s.site==='Sherman Plaza'||s.site==='Grant Avenue')
 assert.equal(seats.length,10)
 for(const s of seats){
