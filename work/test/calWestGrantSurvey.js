@@ -68,8 +68,8 @@ export function survey(data,world){
   return lotCars
  }
  let contacts=0
- function foot(b,x,z){
-  const pt=f.sub(x,z),h=g.floor(pt),v=b.v
+ function foot(b,x,z,level){
+  const pt=f.sub(x,z),h=level??g.floor(pt),v=b.v
   let support=false
   for(let j=0;j<b.ii;j+=3){
    const k=b.i[j]*5,n=b.i[j+1]*5,m=b.i[j+2]*5

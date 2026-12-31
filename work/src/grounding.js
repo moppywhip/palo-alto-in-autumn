@@ -26,6 +26,7 @@ import {atBowden,bowden} from './bowdenPlan.js'
 import {prepareCalUnder} from './calUnderPlan.js'
 import {cambridgeApproach} from './calYaleGaragePlan.js'
 import {shermanApproach} from './calBirchGaragePlan.js'
+import {coronetApproach} from './calWestGrantNorthPlan.js'
 import {nearTrail,embPathName} from './trackWalk.js'
 import {commerce,commerceWalls,commerceHeight} from './commerce.js'
 import {eastHomes} from './eastHomes.js'
@@ -708,7 +709,7 @@ export class Grounds{
   if(this.city?.oldPaloAlto&&z>bottom&&!inOldPaloAlto(x,z))return
   if(this.gatesDown&&holdRail(p,x,z))return
   if(this.churchillDown&&churchillHold(p,x,z))return
-  if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)){
+  if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)||coronetApproach(x,z)){
    const next=mallLanding(x,z,p.deck)
    if(next===false)return
    p.deck=next
