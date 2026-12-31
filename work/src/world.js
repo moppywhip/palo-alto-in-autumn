@@ -56,6 +56,7 @@ import {parking} from './parking.js'
 import {station} from './depot.js'
 import {forecourt} from './depotCourt.js'
 import {parks,heritageTrees} from './parks.js'
+import {scottPark,scottGround} from './scottPark.js'
 import {furniturePlan} from './furnish.js'
 import {junctions} from './junctions.js'
 import {StreetLife} from './traffic.js'
@@ -92,6 +93,7 @@ const cellSize=45
 export function prepareSites(data){
   caminoSurvey(data)
   heritageTrees(data)
+  scottGround(data)
   bryantFronts(data)
   hawthorneFronts(data)
   studioSite(data)
@@ -182,6 +184,7 @@ export class World{
   bikePath(this,insert)
   landmarks(this,insert)
   parks(this,insert)
+  scottPark(this,insert)
   towerPark(this,insert)
   station(this,insert)
   stationAccess(this,insert)

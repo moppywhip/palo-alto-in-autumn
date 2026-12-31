@@ -554,7 +554,8 @@ export class Grounds{
   }
   if(x> -163.32&&x< -126.427&&z> -414.272&&z< -390.672)return 'Fred Eyerly Tower Well Park'
   if(x>182&&x<335&&z>428&&z<496)return 'Heritage Park'
-  if(x>247&&x<298&&z>566&&z<622)return 'Scott Park'
+  // The bocce court occupies only the back of the lots east of the path.
+  if(x>248.366&&z>571.6&&z<617.104&&(x<267.738||x<295.702&&z>604.59))return 'Scott Park'
   if(x>8.201&&x<34.914&&z>11.23&&z<41.86)return 'Lytton Plaza'
   if(x>431.37&&x<440.62&&z>11.83&&z<38.27)return 'Varsity Courtyard'
   if(x>91&&x<159&&z<-88&&z>-138)return 'Cogswell Plaza'
