@@ -6,7 +6,8 @@ import {M,abs,cos,hypot,max,min,pi,rng,round,sin,tint} from './palette.js'
 import {treeHue,materials} from './botany.js'
 import {head} from './junctions.js'
 import {ground} from './land.js'
-import {buildings,surfaces,trees} from './southHorizonPlan.js'
+import {paint as autoPaint,specs} from './motors.js'
+import {buildings,surfaces,trees,stalls} from './southHorizonPlan.js'
 
 const sand=0xc8b9a2,cream=0xe7dbc6,rim=0xb1a696,bronze=0x635b4f
 const glass=0x566a72
@@ -81,7 +82,7 @@ function roof(b,planes,ridge,y,rise,color){
 }
 
 function district(b,[gid,h,rise,ridge,contours],l){
- const home=contours[0][0]>-135,r=rng(gid),wall=r.pick(home?cladding:plaster)
+ const home=rise>0||contours[0][0]>-135,r=rng(gid),wall=r.pick(home?cladding:plaster)
  const pitch=rise?roof(b,contours,ridge,h,rise,r.pick(shingles)):null
  if(!pitch)b.poly(contours,h,r.pick([0xb6afa1,0x989085,0xc2bbad,0xada99f]),M.GRAVEL)
  const levels=max(1,round(h/(home?3.113:3.954))),height=h/levels
@@ -133,6 +134,16 @@ function canopy(b,[x,z,type,h,w,d],l){
   const a=spin+pi*j/3
   b.spray([x,h*.682,z],a,r.b(-.247,.247),w*(fir?.838:1.409),h*(fir?.68:.521),
    r.b(-.118,.118),tint(c,.81),leaf,unit(-sin(a),.253,cos(a)),.795)
+ }
+ if(fir){
+  // The narrowest peak is only the top leader. Keep the wider, shaded
+  // skirts of foliage in several layers below it.
+  for(let j=0;j<12;j++){
+   const a=spin+j*2.39996323,level=j%4,rad=w*(.497-.089*level)
+   const n=unit(cos(a),.369+.113*level,sin(a))
+   b.spray([x+rad*cos(a),h*(.378+.174*level),z+rad*sin(a)],
+    a-pi/2,.236,w*(1.324-.21*level),h*.319,.051,tint(c,.809+.058*level),leaf,n,.916)
+  }
  }
  for(let j=0;j<(l?15:12);j++){
   const a=spin+j*2.39996323,high=j%4
@@ -214,6 +225,48 @@ function doubleYellow(b,[x,z,X,Z,a,A]){
  }
 }
 
+// Small parked silhouettes for the two lots across Page Mill. The
+// foreground traffic uses the full drivable models. These are seen
+// from above at 150-360 m and stay attached to the lot's own tiles.
+// Bit 0 marks a white separator, bit 1 a car to its right.
+function squareStall(b,[x,z,a,flags]){
+ const q=new Frame(b,x,z,a,.124)
+ if(flags&1)q.flat(0,.014,0,.101,4.505,white,M.WHITELINE)
+ if(!(flags&2))return
+ const r=rng(x*11.125+z*21.448),f=q.sub(1.305,0,r()>.414?pi:0)
+ const [L,W,H]=specs[r.pick([0,1,2,6,8,10,11])]
+ const c=autoPaint[r.pick([0,0,1,2,4,5,7,9,10,11,14,15,18])],h=H*.578
+ const w=W*.5,d=L*.5
+ f.flat(0,.007,0,W+.178,L+.057,0x393837,M.MATTE)
+ f.box(0,h*.582,0,W,h*.814,L,c,M.METAL,31)
+ // The lower windscreen reaches farther toward the hood than the
+ // rear pane. Both faces finish just under the metal roof.
+ const shade=tint(glass,r.b(.642,.927))
+ for(const s of [-1,1]){
+  const U=s*(s>0?.583:.747)*d,V=s*(s>0?.256:.522)*d
+  b.quad(f.p(-w*.982,h,U),f.p(w*.982,h,U),f.p(w*.852,H-.052,V),
+   f.p(-w*.852,H-.052,V),shade,M.GLASS,unit(-s*f.v,.543,s*f.u))
+  b.quad(f.p(s*w*.985,h,-.747*d),f.p(s*w*.985,h,.583*d),
+   f.p(s*w*.852,H-.052,.256*d),f.p(s*w*.852,H-.052,-.522*d),
+   shade,M.GLASS,unit(s*f.u,.216,s*f.v))
+  const face=f.sub(0,s*d,s>0?0:pi)
+  face.front(0,.637*h,.047,w*1.63,.116,s>0?0xbcc5c2:0x8e3431,M.METAL)
+ }
+ f.box(0,H-.039,-.133*d,w*1.733,.091,.793*d,c,M.METAL,31)
+}
+// Lamps stand at the planted ends of the measured parking rows.
+function lotLight(b,[x,z,a]){
+ const q=new Frame(b,x,z,a)
+ q.pole(0,0,.08,6.982,.13,0x67706c,M.METAL,.076,6)
+ q.box(0,6.894,0,1.486,.131,.397,0x5c615c,M.METAL,31)
+ for(const s of [-1,1])q.flat(.513*s,6.821,0,.405,.35,0xf2dfb9,M.GLOW)
+}
+const standards=[
+ [-820.9,3009.3,-.087],[-819.29,3028.8,-.087],
+ [-815.07,3067.45,-.087],[-812.62,3106.49,-.087],
+ [-966.55,2984.95,1.485],[-943.4,2984.75,1.485],
+ [-921.89,2982.82,1.485],[-902.33,2982.54,1.485]
+]
 
 export function southHorizon(insert,data){
  if(!data?.oldPaloAlto)return
@@ -224,6 +277,8 @@ export function southHorizon(insert,data){
  for(const p of surfaces)place(p[1],ground,p)
  for(const p of buildings)place(p[4].flat(),district,p)
  for(const p of trees)insert(p[0],p[1],canopy,p,p[4]*1.58+p[3]*.139)
+ for(const p of stalls)insert(p[0],p[1],squareStall,p,4)
+ for(const p of standards)insert(p[0],p[1],lotLight,p,2)
  for(const p of signals)insert(p[0],p[1],pageSignal,p,20)
  for(const p of paint)place(p.slice(0,4),lanes,p,1)
  for(const p of [[-745.41,2957.19,-738.759,3035.66,1.014,1.045],

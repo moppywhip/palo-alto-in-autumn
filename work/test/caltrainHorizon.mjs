@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Batch,bounds,inside} from '../src/mesh.js'
 import {M} from '../src/palette.js'
+import {box,overlaps} from './parkedCars.mjs'
 import {southHorizon} from '../src/southHorizon.js'
-import {surfaces,buildings,trees} from '../src/southHorizonPlan.js'
+import {surfaces,buildings,trees,stalls} from '../src/southHorizonPlan.js'
 
 const data=process.argv[2]?JSON.parse(readFileSync(process.argv[2])):null
 const jobs=[]
@@ -89,7 +90,7 @@ function sweep({x,z,y,angle,slice},b,isGround){
 }
 
 const totals=[0,0,0],b=new Batch()
-let paint=0
+let paint=0,lotStripes=0,cars=0
 for(const {x,z,make,model,radius} of jobs){
  // Account for the same 45 m streaming grid and three detail levels
  // as the native Ultra renderer. Ignore extra radius from neighbours.
@@ -98,6 +99,9 @@ for(const {x,z,make,model,radius} of jobs){
   const d=Math.hypot(eye.x-(Math.floor(x/45)+.5)*45,eye.z-(Math.floor(z/45)+.5)*45)-Math.max(0,radius-29)
   if(d<=385)views[d<127?2:d<215?1:0].push(eye)
  }
+ const slot=make.name==='squareStall'
+ if(slot&&(model[3]&2))cars++
+ if(make.name==='lotLight')assert.equal(at(x,z),0)
  for(let l=0;l<3;l++){
   b.vi=b.ii=0
   make(b,model,l)
@@ -106,7 +110,10 @@ for(const {x,z,make,model,radius} of jobs){
    const [X,Y,Z,u,v]=b.v.subarray(5*j,5*j+5)
    assert(Number.isFinite(X+Y+Z+u+v),make.name)
    assert(Math.hypot(X-x,Z-z)<radius+.15,make.name+' exceeds assigned cell')
-   if(l===2&&b.n[j*4+3]===M.WHITELINE){
+   if(l===2&&slot){
+    assert.equal(at(X,Z),6,'vehicle or stripe off parking lot at '+[X,Z])
+    if(b.n[j*4+3]===M.WHITELINE)lotStripes++
+   }else if(l===2&&b.n[j*4+3]===M.WHITELINE){
     paint++
     assert.equal(at(X,Z),1,'paint over island at '+[X,Z])
    }
@@ -116,7 +123,14 @@ for(const {x,z,make,model,radius} of jobs){
  }
 }
 assert(paint>=450)
-assert(Math.max(...totals)<90000)
+assert(cars>52&&lotStripes===stalls.filter(p=>p[3]&1).length*4)
+// Model 8 is the longest vehicle used here. The 30 cm allowance is
+// larger than the difference in widths across all seven types.
+const parked=stalls.filter(p=>p[3]&2).map(([x,z,a])=>
+ box([x+1.305*Math.cos(a),z+1.305*Math.sin(a),a+Math.PI/2,8,0,.124]))
+for(let i=0;i<parked.length;i++)for(let j=0;j<i;j++)
+ assert(!overlaps(parked[i],parked[j],.3),'cars too close in the Page Mill rows')
+assert(Math.max(...totals)<104000)
 const seen={}
 for(const {tag,slice,y} of rays){
  const degrees=v=>Math.atan(v)*180/Math.PI
@@ -132,4 +146,4 @@ for(const {tag,slice,y} of rays){
  }
  seen[tag]=[Number(floor.toFixed(2)),Number(mid.toFixed(2))]
 }
-console.log({trees:trees.length,buildings:buildings.length+2,paint,points,totals,seen})
+console.log({trees:trees.length,buildings:buildings.length+2,paint,cars,lotStripes,points,totals,seen})

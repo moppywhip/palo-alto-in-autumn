@@ -101,7 +101,7 @@ class Returns:
 
     def peaks(self):
         field = ndimage.gaussian_filter(self.top,.964)
-        for z,x in np.argwhere((field>7.56)&(field==ndimage.maximum_filter(field,9))):
+        for z,x in np.argwhere((field>6.12)&(field==ndimage.maximum_filter(field,9))):
             yield x+self.x+.5,z+self.z+.5,field[z,x]
 
 
@@ -217,7 +217,9 @@ def rooflines(data, survey, site):
                 continue
             values=survey.values(g.buffer(-.434))
             y=values[(values>2.24)&(values<32)]
-            home=piece.centroid.x>-135
+            home=piece.centroid.x>-135 or gid in {
+                43201,43203,43218,43219,43228,43259,43260,43261,43262,
+                43265,43284,65459,65460,65462,65463,65468,65470,66510}
             if len(y)<max(18,len(values)*.126):
                 # The 2020 returns predate several City roofs. Keep a
                 # low mass over the newer footprint only for large sites.
@@ -288,7 +290,8 @@ def crowns(data,survey,site,road,walk,solids):
         diameter=min(1.314,max(.183,metres(r.DIAMETERBR)/12))
         candidates.append((1,h,x,z,w,diameter,kind))
     for x,z,peak in survey.peaks():
-        if not sh.contains_xy(area,x,z) or not 9.25<peak<35.641:
+        in_view=-987<x<-362 and 2929<z
+        if not sh.contains_xy(area,x,z) or not (6.127 if in_view else 9.25)<peak<35.641:
             continue
         # Use crown spread in the local height field to distinguish
         # upright trees from broad ones. Species away from the street
@@ -297,14 +300,15 @@ def crowns(data,survey,site,road,walk,solids):
         h=min(33.6,float(peak)*1.071)
         values=survey.top[j-6:j+7,i-6:i+7]
         width=max(2.391,math.sqrt(float((values>h*.623).sum())/math.pi))
-        narrow=width<h*.23 and h>14.39
+        narrow=width<h*(.157 if in_view else .23) and h>14.39
         s=int(abs(x*17.63+z*3.31))%10
         kind=(4 if narrow else (3,2,0,3,11,1,12,3,2,5)[s])
-        w=min(width*1.168,h*(.177 if narrow else .447))
+        w=min(width*(1.346 if in_view else 1.168),h*(.198 if narrow else .447))
         candidates.append((0,h,x,z,w,min(.859,h*.033),kind))
     trees=[]
     for street,h,x,z,w,bole,kind in sorted(candidates,reverse=True):
-        if any((x-X)**2+(z-Z)**2<max(4.437,(w+R)*(.691 if street else .924))**2
+        clearance=.691 if street else .721 if -987<x<-362 and 2929<z else .924
+        if any((x-X)**2+(z-Z)**2<max(4.437,(w+R)*clearance)**2
                for X,Z,R in existing):
             continue
         if not street and solids.distance(Point(x,z))<w*.478:
@@ -315,7 +319,96 @@ def crowns(data,survey,site,road,walk,solids):
     return trees
 
 
-def tiles_for_render(terrain,drive,walk):
+def square_drives(site,road,walk,solids,trees):
+    # OSM 1049230737 and 1049230739. The 2025 county aerial shows the
+    # drive ends set back a little from the older lot polygons. Keep
+    # the central north wedge and the outer planted dividers intact.
+    west=Polygon([(-978,2969.8),(-838,2968.1),(-838,2981.1),(-845.6,2982.1),
+        (-842.6,3021.3),(-841.03,3026.4),(-834.617,3031.9),(-826.71,3028.35),
+        (-831.1,3036.3),(-837.6,3036.7),(-981.2,3048.8),(-986.1,3043.7),
+        (-985.61,3021.33),(-982.18,2986.37),(-978.32,2985.5)])
+    east=Polygon([(-827.2,2967.9),(-782,2967.1),(-769.81,2992),(-765.2,2992.1),
+        (-760.87,3006.1),(-765.69,3009.35),(-765.91,3012.1),(-759,3013.27),
+        (-757.25,3040.43),(-761.24,3041.06),(-759.58,3059.26),(-754.16,3059.33),
+        (-752.6,3104.71),(-757.31,3105.75),(-757.31,3120.57),(-824.6,3126.17),
+        (-834,3032.84),(-837.93,3021.03),(-835.7,2999.8),(-822.1,3000.86),
+        (-819.7,2985.7),(-820.3,2980.32),(-828,2980.42)])
+    # Keep the entrances, including the one curving in at Olive.
+    aprons=[west,east,LineString([(-831,3030),(-831,3077),(-828,3119),
+        (-837,3137),(-849,3146),(-975,3157)]).buffer(3.51,quad_segs=3),
+        LineString([(-837,3137),(-808,3133),(-750,3127)]).buffer(7.79,quad_segs=3),
+        LineString([(-895,3037),(-892,3085),(-889,3115),(-906,3116)]).buffer(3.24,quad_segs=3),
+        Polygon([(-721,2944),(-703,2943),(-675,2936),(-669,2940),
+                 (-668,2998),(-689,3019),(-702,3013),(-717,3003)]),
+        Polygon([(-714,3005),(-676,2999),(-659.7,3008),(-658,3027.64),(-717,3036)]),
+        Polygon([(-712.68,3043.7),(-672.7,3035),(-668,3109.13),(-706.9,3119.76)]),
+        Polygon([(-577,2933),(-555,2931.75),(-551.03,2973),(-561,2983.2),(-577,2977)]),
+        Polygon([(-661,2945),(-638,2941),(-636,2974),(-650,2976),(-659,2962)])]
+    islands=[]
+    # Return each centre island at the surveyed angle of its pair of
+    # rows. Continuation around the trunk is left as permeable ground.
+    def divider(x,z,a,w,d):
+        u,v=math.cos(a),math.sin(a)
+        islands.append(Polygon([(x+u*t-v*s,z+v*t+u*s)for t,s in
+                   [(-w,-d),(w,-d),(w,d),(-w,d)]]))
+    divider(-790.67,2978.85,-.072,12.571,6.578)
+    divider(-814.12,2988.35,-.077,4.82,8.74)
+    for i in range(6):
+        x,z=-821.57+1.716*i,3009.64+19.437*i
+        a=-.086
+        u,v=math.cos(a),math.sin(a)
+        divider(x+24.8*u,z+24.8*v,a,24.71,.958 if i in (1,2,3) else .442)
+        for j in ([0,27,48]if i in (0,2,4,5)else[0,48]):
+            divider(x+j*u,z+j*v,a,1.014,5.417)
+    for i in range(6):
+        x,z=-964.63+20.516*i,2985.01-i*.926
+        divider(x+1.75,z+18.679,1.486,18.63,.762 if i in (1,4)else .393)
+        divider(x,z,1.486,1.681,5.192)
+        divider(x+3.5,z+39.27,1.486,1.617,5.191)
+    divider(-939.91,3025.49,-.086,7.41,5.658)
+    for x,z,k,h,w,*_ in trees:
+        if -1000<x<-535 and z>2952:
+            islands.append(Point(x,z).buffer(min(3.653,max(1.204,.544*w)),quad_segs=2))
+    clear=unary_union([*islands,road.buffer(.247,quad_segs=2),
+                       walk.buffer(.216,quad_segs=2),solids.buffer(.64,quad_segs=1)])
+    lots=unary_union(aprons).intersection(site).difference(clear)
+    # Keep fitting errors from creating little slivers beside the walks.
+    lots=unary_union([p for p in parts(lots)if p.area>12])
+    return sh.set_precision(lots.simplify(.081),.001)
+
+
+def spaces(lots):
+    # Slot marks are clipped to the two banks independently. Do not
+    # place a vehicle if even a corner would touch one of the islands.
+    result=[]
+    enabled=lots.buffer(-.124)
+    sh.prepare(enabled)
+    def bank(x,z,a,n,side,pattern,offset=1.19):
+        u,v=math.cos(a),math.sin(a)
+        for i in range(n):
+            U=x+(offset+i*2.61)*u-3.414*side*v
+            V=z+(offset+i*2.61)*v+3.414*side*u
+            def at(r,s):
+                return [U+u*r-s*v,V+v*r+s*u]
+            stripe=LineString([at(.0,-2.254),at(.0,2.254)])
+            park=Polygon([at(r,s)for r,s in
+             [(.218,-2.386),(2.387,-2.386),(2.387,2.386),(.218,2.386)]])
+            valid=enabled.contains(stripe)
+            vehicle=i in pattern and enabled.contains(park)
+            if valid or vehicle:
+                result.append([round(U,3),round(V,3),round(a,5),int(valid)+2*int(vehicle)])
+    for k in range(6):
+        for side in [-1,1]:
+            bank(-821.57+1.716*k,3009.64+19.437*k,-.086,18,side,
+                 ([0,1]if k in (2,4,5)else[]) + ([4,7]if k%3==1 else[]))
+            bank(-964.63+20.516*k,2985.01-.926*k,1.486,14,side,
+                 ([0,1,3,5,6,8,10,11,12] if k<2 else [1,4,5,9,10]if k<4 else [4,8]))
+    bank(-973.31,2969.114,-.009,47,1,[2,4,5,11,17,18,20,34,37,43],.121)
+    return result
+
+
+
+def tiles_for_render(terrain,drive,walk,lots):
     # Make exactly one cut per streaming patch before separating the
     # materials. A miter crossing the tile limit must have the same
     # endpoint in the walk as in the surrounding lawn.
@@ -330,7 +423,9 @@ def tiles_for_render(terrain,drive,walk):
             asphalt=footprint.intersection(drive)
             green=footprint.difference(asphalt)
             pavement=green.intersection(walk)
-            for k,area in enumerate((green.difference(pavement),asphalt,pavement)):
+            plot=green.difference(pavement)
+            parking=plot.intersection(lots)
+            for k,area in ((0,plot.difference(parking)),(1,asphalt),(2,pavement),(6,parking)):
                 for poly in parts(area):
                     if poly.area<.00001:
                         continue
@@ -351,8 +446,9 @@ def generate(data, root, download=False):
                        box(-32,2942,505,3015),box(452,2720,505,2942)])
     base=solids.buffer(1.772,quad_segs=2,join_style=2).intersection(outer)
     site=site.union(sh.set_precision(base.simplify(.167),.001))
-    surfaces=tiles_for_render(site,road,walk)
-    return {'surfaces':surfaces,'buildings':buildings,'trees':trees}
+    lots=square_drives(site,road,walk,solids,trees)
+    surfaces=tiles_for_render(site,road,walk,lots)
+    return {'surfaces':surfaces,'buildings':buildings,'trees':trees,'stalls':spaces(lots)}
 
 
 if __name__=='__main__':
