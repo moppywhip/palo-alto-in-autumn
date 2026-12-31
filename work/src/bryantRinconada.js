@@ -36,4 +36,8 @@ import {brickPortico,brickGarage} from './bryantRinconadaLowellBrick.js'
 import {brickCourt,motorCourt,toolShed} from './bryantRinconadaLowellCourt.js'
 import {libraryGables} from './bryantRinconadaLowellGables.js'
 import {lowellWorks,blueGarage} from './bryantRinconadaLowellBuild.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage,mission,missionOutbuilding,missionGarage,bungalow,dormer,villa1818,westPath,threeBay,tennyson310,formalGate,eastHip,tenOak,picketCoach,picketHouse,redwoodRanch,brickPortico,brickGarage,brickCourt,motorCourt,toolShed,libraryGables,lowellWorks,blueGarage]
+import {sandArch,sandGarage} from './bryantRinconadaColeridgeArch.js'
+import {shingle,shingleGarage} from './bryantRinconadaColeridgeShingle.js'
+import {turret} from './bryantRinconadaColeridgeTurret.js'
+import {fanHouse} from './bryantRinconadaColeridgeFan.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage,mission,missionOutbuilding,missionGarage,bungalow,dormer,villa1818,westPath,threeBay,tennyson310,formalGate,eastHip,tenOak,picketCoach,picketHouse,redwoodRanch,brickPortico,brickGarage,brickCourt,motorCourt,toolShed,libraryGables,lowellWorks,blueGarage,sandArch,sandGarage,shingle,shingleGarage,turret,fanHouse]

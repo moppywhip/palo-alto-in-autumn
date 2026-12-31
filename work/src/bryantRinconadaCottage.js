@@ -111,9 +111,9 @@ function canopy(f,l){
  if(l)for(let i=0;i<6;i++)f.box(144.316,2.147,2218.436+i*.774,2.751,.133,.077,paint,M.PLANK)
 }
 
-function hoop(f,l){
- // Portable goal against the planting bed, facing the street.
- const q=f.sub(137.931,2235.739,S),paint=0x383733
+// Portable basketball goals on two of the surveyed drives.
+export function portableGoal(q,l){
+ const paint=0x383733
  q.box(0,.21,-.223,.784,.18,1.161,paint,M.MATTE)
  q.pole(0,0,.226,3.169,.061,paint,M.METAL,.064,7)
  q.beam([0,.314,-.654],[0,1.216,0],.078,.066,paint,M.METAL)
@@ -188,7 +188,7 @@ export const cottage=property({
   entrance(f,l)
   fenestration(f,l)
   canopy(f,l)
-  hoop(f,l)
+  portableGoal(f.sub(137.931,2235.739,S),l)
   courtyard(f,l)
   roadster(f,l)
  }
