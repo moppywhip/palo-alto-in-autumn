@@ -39,7 +39,7 @@ function mast(q,l){
   else r.b.quad(e,d,b,a,0x8d8b80,M.METAL)
  }
 }
-function globe(q,l){
+export function globe(q,l){
  const c=0x4e5345
  q.pole(0,0,.117,4.414,.091,c,M.METAL,.066,9)
  for(let [y,h,r,R]of [[.118,.18,.226,.213],[.281,.39,.205,.183],[.643,.152,.197,.094],
@@ -106,11 +106,11 @@ function warning(q){
 }
 function park(f,l,g){
  if(g){
-  g.post(f,6.919,194.728,.073)
+  g.post(f,6.919,195.094,.073)
   g.post(f,3.987,189.532,.067)
   return
  }
- stop(f.sub(6.919,194.728,-pi*.491),l)
+ stop(f.sub(6.919,195.094,-pi*.491),l)
  warning(f.sub(3.987,189.532,-.063))
  // Retain the existing tall street tree and add a shallow curved dirt bed
  // with leaf litter just inside the lawn, clear of the through sidewalk.

@@ -45,9 +45,12 @@ function walk(route,peak=0,jump=.16){
   assert(high+.0001>=peak,'Missed elevation '+peak+' from '+path[0])
  }
 }
-// Across and along the open promenade.
-for(const z of [-2,0,2])walk([[-176,z],[0,z]])
-for(let x=-10;x>=-150;x-=10)walk([[x,-2.7],[x,2.7]])
+// Both sides of the monument, the two El Camino cycle lanes, then
+// the full width after the planted strip ends.
+for(const z of [-2,0,2])walk([[-144,z],[0,z]])
+for(const z of [-6.24,-4.52])walk([[-181,z],[-171,z],[-153,-2.93],[-144,-2]])
+walk([[-181,4.59],[-176.85,4.59],[-173,4.23],[-158,3.61],[-144,2]])
+for(let x=-10;x>=-140;x-=10)walk([[x,-2.7],[x,2.7]])
 // Ash to Country Sun, the former bank's two side drives and the gate.
 walk([[-30,0],[-30,-8],[-15.949,-8],[-15.949,-48.329]])
 walk([[-45,-12.496],[-33,-12.495],[-22,-12.182]])

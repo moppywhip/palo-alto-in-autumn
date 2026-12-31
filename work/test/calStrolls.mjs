@@ -52,7 +52,11 @@ for(const [id,l]of lanes.entries()){
   // The bicycle route stays clear through both gates. At Birch
   // and Ash only the unpaired sidewalk group crosses the street.
   if(u< -170||abs(u)<10||abs(u-113)<10)assert(id===2&&abs(v)>9,[u,v])
-  if(id===0&&u> -164&&u< -19)assert(abs(v)>1.45)
+  // The turn stays east of the planting island and west of the tables.
+  if(id===0){
+   assert(u> -143.4,[u,v])
+   if(u> -139&&u< -19)assert(abs(v)>1.45,[u,v])
+  }
   if(id===1&&(u>18&&u<35||u>43&&u<56||u>64&&u<97))assert(abs(v)>.79,[u,v])
   samples++
   if(!stage)continue
@@ -99,7 +103,7 @@ for(const l of lanes)for(const a of l.people.slice(0,3)){
 }
 
 if(stage){
- const f=ash(null),point=u=>[f.x+u*f.u,f.z+u*f.v]
+ const f=ash(null),point=(u,v=0)=>[f.x+u*f.u-v*f.v,f.z+u*f.v+v*f.u]
  const emit=crowd.emitPose,seen=new Map()
  crowd.emitPose=function(scene,a,x,y,z,...args){
   if(a.stroll)seen.set(a.index,{x,y,z})
@@ -143,7 +147,9 @@ if(stage){
  // Ride the full length in both directions with the actual promenade
  // visitors active and inspect the tyre centres throughout each pass.
  for(const reverse of [false,true]){
-  const line=[point(-174),point(105)]
+  const line=[point(-180.46,reverse?-6.243:-4.516),point(-170.2,reverse?-6.243:-4.516),
+    point(-150.39,-2.38),point(-142.19,-1.91),point(-130),point(30),point(61),point(97),
+    ...(reverse?[point(101.807,-.027),point(103.97,-3.849)]:[point(101.59,.818)]),point(109.23,reverse?-3.849:.818)]
   if(reverse)line.reverse()
   const path=new Trail(line,{}),p={x:line[0][0],z:line[0][1]}
   const pace=8.4,dt=1/30,w={guiding:true,trail:path,g,p,bike:true,speed:pace}
