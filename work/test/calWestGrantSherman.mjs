@@ -13,7 +13,7 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
-const sites=[44717,67556,67554].map(id=>localSites[id])
+const sites=[44717,67556,67554,44749].map(id=>localSites[id])
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
 const cars=parked(sites,83)
 const stop=(x,z,nav=g)=>{
@@ -65,7 +65,22 @@ both([[-91.201,52.731],[-90.989,35.465]])
 both([[-62.996,53.423],[-62.934,63.184]])
 both([[-52.943,53.632],[-52.947,58.07]])
 for(let [x,z]of [[-65.68,60.648],[-63.02,64.324],[-60.717,59.688],[-51.317,58.974],[-49.115,57.213],[-140.291,48.459],[-64.419,42.222],[-84.118,35.984]])stop(x,z)
+// Both entrances on the hipped 410 building. Pairs of posts leave
+// the centreline of the portico open. The public return passes the
+// hydrant and stop on the west side of Ash.
+both([[-46.381,100.152],[-26.329,100.237],[-10.531,100.489],[-8.259,99.173],[-8.134,95.338],[-7.897,74.707]])
+both([[-40.24,100.353],[-40.201,91.864],[-39.198,89.726],[-39.022,85.136]])
+both([[-22.995,100.154],[-23.066,96.867],[-23.834,92.479],[-26.137,90.386]])
+for(let [u,v]of [[-7.052,97.204],[-7.004,89.146],[-35.831,87.689],[-26.572,92.271],[-24.13,89.817],[-32.351,98.297],[-23.13,80.917]])stop(u,v)
 function inspect(id,b,l){
+ if(id===44749){
+  for(let z=85.491;z<99.209;z+=.615)foot(b,-40.098,z)
+  for(let [u,v]of [[-26.137,90.386],[-25.537,90.991],[-23.834,92.479],[-22.986,98.145]])foot(b,u,v)
+  const q=f.sub(-29.52,92.93,Math.atan2(-13.49,13.24))
+  assert(Math.abs(surface(b,q,4.453,1.354)-.126)<.026,'410 door panels')
+  assert(Math.abs(surface(b,q,1.908,.807,1.789)-1.749)<.011,'410 address')
+  return
+ }
  if(id===67554){
   for(let z=55.877;z<63.448;z+=.446)foot(b,-62.933,z)
   for(let z=55.545;z<58.123;z+=.381)foot(b,-52.943,z)
