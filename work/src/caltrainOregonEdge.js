@@ -5,6 +5,7 @@ import {M,ceil,hypot,min,mix,pi,rng,tint} from './palette.js'
 import {bush,tuft} from './garden.js'
 import {railNotice} from './caltrainCorridor.js'
 import {oregonHorizon} from './caltrainHorizon.js'
+import {hasParkPlaza} from './caltrainPark.js'
 
 const grey=0x93958f,galvanised=0xb8b9ae,steel=0x646c6d,cement=0xb8ad9b
 const shrubs=0x597044
@@ -217,7 +218,7 @@ export function returnLandscape(insert,world,track,edge){
   const Z=z+19
   insert(-194.5,z+9.5,verge,[z,Z,track],22)
  }
- for(const p of [[-220.51,2905.04,-217.43,2953.06],[-217.84,2952.89,-219.07,2998.56],
+ if(!hasParkPlaza(world.data))for(const p of [[-220.51,2905.04,-217.43,2953.06],[-217.84,2952.89,-219.07,2998.56],
   [-219.1,2998.62,-218.53,3037.98]])insert((p[0]+p[2])/2-18,(p[1]+p[3])/2,office,p,39)
  const road=[[-155.19,2720],[-155.34,2733.85],[-156.07,2748.41],[-161.58,2810.3],
   [-165.41,2846],[-166.87,2892],[-167.84,2956],[-168.62,3030],[-168.9,3108]]

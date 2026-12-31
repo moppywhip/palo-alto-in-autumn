@@ -21,8 +21,10 @@ const jobs=[],counts=[0,0,0]
 const add=(x,z,m,o,r)=>jobs.push([x,z,m,o,r])
 oregonCrossing(add,{data:{oldPaloAlto:true}},trackX)
 assert.equal(jobs.length,0)
-oregonCrossing(add,{data},trackX)
+oregonCrossing(add,{data,nav:g},trackX)
 const b=new Batch()
+const plaza=data.r.some(([name,,,,,,p])=>name==='Park Boulevard'&&p[p.length-1]>=3033)
+let parkPaint=0,parkRoof=0,parkPoles=0,sideStops=0
 let low=Infinity,slope=0,walked=0,step=0
 for(let l=0;l<3;l++)for(const [x,z,m,o,r] of jobs){
  b.vi=b.ii=0
@@ -39,6 +41,36 @@ for(let l=0;l<3;l++)for(const [x,z,m,o,r] of jobs){
    low=Math.min(low,Y)
   }
  }
+ if(plaza&&l===2){
+  // The short diagonal branch beyond the bridge has an oblique
+  // stop bar. Check the stencil's corners as well as the road centre.
+  if(m.name==='sideStop'){
+   assert(g.skin(x,z)!==1&&g.height(x,z)===o[1],'stop post outside verge')
+   sideStops++
+  }
+  if(m.name==='bridge'||m.name==='mill'||m.name==='millTail'||m.name==='sideStop'){
+   for(let j=0;j<b.vi;j++){
+    const X=b.v[5*j],Z=b.v[5*j+2],mat=b.n[4*j+3]
+    if(b.v[5*j+1]>.06||mat!==M.WHITELINE&&mat!==M.SIGN)continue
+    assert(g.skin(X,Z)===1&&g.height(X,Z)===0,'paint in kerb at '+[X,Z])
+    parkPaint++
+   }
+  }
+  if(m.name==='mast'){
+   assert(g.skin(x,z)!==1&&g.height(x,z)===o[5],'signal outside verge')
+   parkPoles++
+  }
+  if(m.name==='plazaCover'){
+   // The two city survey polygons form a single roof and an open
+   // court. Count the upward area once, excluding rooftop equipment.
+   for(let j=0;j<b.ii;j+=3){
+    const p=5*b.i[j],q=5*b.i[j+1],r=5*b.i[j+2],v=b.v
+    if(Math.abs(v[p+1]-11.816)>.001||v[q+1]!==v[p+1]||v[r+1]!==v[p+1])continue
+    parkRoof+=((v[q+2]-v[p+2])*(v[r]-v[p])-(v[q]-v[p])*(v[r+2]-v[p+2]))/2
+   }
+  }
+  assert(m.name!=='office','duplicate east elevation')
+ }
  if(m.name==='median'){
   const [x,y,,X,Y]=o
   for(let j=0;j<b.vi;j++)if(b.n[4*j+3]===M.WHITELINE){
@@ -47,6 +79,14 @@ for(let l=0;l<3;l++)for(const [x,z,m,o,r] of jobs){
   }
  }
  for(let j=0;j<b.ii;j++)assert(b.i[j]<b.vi,m.name)
+}
+if(plaza){
+ assert(parkPaint>=520&&parkPoles===4&&sideStops===4)
+ assert(Math.abs(parkRoof-5244.52)<1,'Park Plaza roof area '+parkRoof)
+ for(let z=2848;z<=3031;z+=.35)for(const d of [-4.42,-2.08,2.08,4.42]){
+  const x=-307.42+.0863*(z-2848)+d
+  assert(g.skin(x,z)===1&&g.height(x,z)===0,'missing pavement south of Sheridan at '+[x,z])
+ }
 }
 assert(low< -7.45&&low> -7.7)
 assert(slope<.092)
@@ -239,4 +279,4 @@ for(const t of data.t){
  }
 }
 assert(leaves>70)
-console.log('Oregon Expressway checks',{counts,low,slope,walked,step,toe,paint,leaves})
+console.log('Oregon Expressway checks',{counts,low,slope,walked,step,toe,paint,leaves,parkPaint,parkRoof})
