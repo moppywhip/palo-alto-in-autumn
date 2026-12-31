@@ -42,6 +42,7 @@ california = [
 # Retain even the smallest rear outbuildings and arcades where the interiors
 # or street entrances are measured independently. Some are below 10 m².
 shop_rows = {
+    44608, # flat 8.77 m² auxiliary roof behind the west Cambridge shops
     44604,44605, # Shell canopy, shop and service yard at College
     59425,59421,59420,59423,59422,44744,44745,59732,59733,59731,
     44754,59427,59426,44748,59408,59407,44746,59424,44724,59727,59726,

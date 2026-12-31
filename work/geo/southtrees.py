@@ -36,7 +36,8 @@ def surface():
     # cross from one frontage to the next or over the map seam.
     y,x = np.indices(raw.shape,sparse=True)
     X,Z = canopy.xy(y,x)
-    canopy.cover &= (Z>join-14)&((Z<2735)|((Z<2772)&(X>-368)&(X<-271))|((Z<2939)&(X<=-353)))&(X>-944)&(X<480)&((X>-394)|(Z>2151))
+    corner = (X>84)&(X<264)&(Z>1393)
+    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-271))|((Z<2939)&(X<=-353)))&(X>-944)&(X<480)&((X>-394)|(Z>2151))
 
 
 def species_color(form, name):
@@ -199,7 +200,7 @@ bryant_review = {
 }
 
 
-def review_avenue(rows, head):
+def tree_reviews():
     """Replace conflicting inventory entries at the surveyed doorways.
 
     Address corrections use the local frontage coordinates with which
@@ -227,17 +228,24 @@ def review_avenue(rows, head):
         if entry is not None:
             x,z,h,r,d,form,sp = entry
             added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
+    return removed, added
+
+
+def displaced(x, z, removed, added):
+    return (any(hypot(x-u,z-v)<.51 for u,v in removed) or
+            any(hypot(x-t[0],z-t[1])<1.472 for t,*_ in added))
+
+
+def review_avenue(rows, head, removed, added):
     # Review after automatic placement so its choice of nearby trunks
     # does not depend on how many phone and outdoor dining poles are new.
-    # The first rows belong to the immutable survey north of the seam.
+    # The first rows are the retained neighbours from north of the seam.
     # All remaining candidates come from the current footprint, including
     # the new stretch of Sheridan beyond the old end of the map.
     keep = list(rows.rows[:head])
     for record in rows.rows[head:]:
         x,z = record[0][:2]
-        if any(hypot(x-u,z-v)<.51 for u,v in removed):
-            continue
-        if any(hypot(x-t[0],z-t[1])<1.472 for t,*_ in added):
+        if displaced(x,z,removed,added):
             continue
         keep.append(record)
     print('California Avenue and Bryant',len(rows.rows)-len(keep),'displaced inventories,',
@@ -249,18 +257,25 @@ def review_avenue(rows, head):
 
 
 def fit(data,geoms):
-    data['t'] = [t for t in data['t'] if not sh.contains_xy(footprint,*t[:2])]
+    # The Coleridge and Churchill frontage review crosses the seam.
+    # Keep every old crown outside the edited sites and use its outline
+    # as context for its new neighbours on either side of the join.
+    removed, added = tree_reviews()
+    near_old = [p for p in removed if p[1]<join+.51]
+    new_old = [r for r in added if r[0][1]<join+1.472]
+    data['t'] = [t for t in data['t'] if not sh.contains_xy(footprint,*t[:2])
+                 and not displaced(*t[:2],near_old,new_old)]
     surface()
     rows = canopy.Orchard()
     for t in data['t']:
-        if t[1]>join-24:
+        if t[1]>join-24 or (84<t[0]<264 and t[1]>1393):
             rows.add(t,0,'')
     head = len(rows.rows)
     ok = growing_room(data,geoms)
     fixed(rows,ok,geoms)
     count = len(rows.rows)-head
     inferred(rows,ok)
-    rows = review_avenue(rows,head)
+    rows = review_avenue(rows,head,removed,added)
     out = canopy.fit(rows, workers=1)[head:]
     for t,(_,_,sp) in zip(out,rows.rows[head:]):
         if sp:

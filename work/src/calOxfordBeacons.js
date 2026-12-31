@@ -3,6 +3,7 @@
 // amber. These rest dark, outside the Cambridge/California light cycle.
 import {M,pi,sin,cos} from './palette.js'
 import {pic,textFit} from './atlas.js'
+import {walkSign} from './calWalkSign.js'
 import {ash,bollard} from './calAshPlan.js'
 
 const steel=0x939894,zinc=0xbfc2ba,black=0x292b29,shadow=0x181a19,paper=0xf2f0dd
@@ -99,27 +100,6 @@ function arm(q,l,L){
    c.fillStyle='#ac221e';c.beginPath();c.arc(83,150,15,0,2*pi);c.fill()
   })
   sign.front(0,0,.048,.639,.769,0xffffff,M.SIGN,uv)
- }
-}
-function walkSign(q,l){
- const lime=0xd5e82d
- q.pole(0,0,.007,3.143,.039,steel,M.METAL,.036,6)
- const a=q.sub(0,0,pi)
- for(let f of [q,a]){
-  f.box(0,2.178,.054,.601,.307,.028,lime,M.METAL)
-  const p=(x,y)=>f.p(x,2.788+y,.072)
-  f.b.quad(p(-.457,0),p(0,-.457),p(.457,0),p(0,.457),lime,M.MATTE)
-  if(!l)continue
-  f.front(0,2.789,.078,.477,.476,0xffffff,M.SIGN,pic('College crossing warning',90,90,c=>{
-   c.lineWidth=8;c.lineJoin='round';c.lineCap='round';c.strokeStyle='#202120';c.fillStyle='#202120'
-   c.beginPath();c.arc(34,14,7,0,2*pi);c.fill()
-   for(const p of [[[18,42],[36,27],[59,31],[66,47]],[[39,28],[44,46],[28,75]],[[44,46],[65,73]]]){
-    c.beginPath();c.moveTo(...p[0]);for(let t of p.slice(1))c.lineTo(...t);c.stroke()
-   }
-  }))
-  const s=f===q?-1:1
-  for(const [x,y,u,v]of [[-.159,.066,.147,-.067],[.147,-.067,-.007,-.083],[.147,-.067,.098,.061]])
-   f.beam([x*s,2.178+y,.079],[u*s,2.178+v,.079],.036,.011,black,M.MATTE)
  }
 }
 // The College arms stand diagonally opposite one another. Only the

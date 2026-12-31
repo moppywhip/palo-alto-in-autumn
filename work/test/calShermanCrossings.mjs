@@ -3,21 +3,21 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Batch} from '../src/mesh.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
-import {shermanAt,shermanStops,shermanPaint} from '../src/calShermanCrossings.js'
+import {sideStreetAt,shermanStops,stauntonStops,sideStreetPaint} from '../src/calSideStreets.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const w=new World(data),nav=w.nav,f=ash(null)
 const {hypot,ceil,abs}=Math
 let steps=0,vertices=0,largest=0
-const junctions=data.i.filter(row=>shermanAt(row[2]))
-assert.equal(junctions.length,2,'Birch is a single crossing')
-for(const plan of shermanStops){
- const controls=junctions.filter(row=>shermanAt(row[2])===plan)
+const junctions=data.i.filter(row=>sideStreetAt(row[2]))
+assert.equal(junctions.length,4,'Birch is a single crossing, Staunton ends at two junctions')
+for(const plan of [...shermanStops,...stauntonStops]){
+ const controls=junctions.filter(row=>sideStreetAt(row[2])===plan)
  assert.equal(controls.length,1)
  const [X,Z,arms,lights,stops]=controls[0]
- assert.equal(arms.length,4)
+ assert.equal(arms.length,plan.all?4:3)
  assert.equal(lights,0)
- assert.deepEqual(stops,[0,1,2,3])
+ assert.deepEqual(stops,plan.all?[0,1,2,3]:[2])
  for(const [u,v]of plan.posts){
   const {x,z}=f.sub(u,v)
   assert(nav.occupied(x,z,.01),'Missing stop sign at '+[u,v])
@@ -25,7 +25,7 @@ for(const plan of shermanStops){
  }
  for(let level=0;level<=2;level++){
   const b=new Batch()
-  shermanPaint(b,plan,level,()=>[0,0,1,1])
+  sideStreetPaint(b,plan,level,()=>[0,0,1,1])
   for(let i=0;i<b.vi*5;i+=5){
    const x=b.v[i],z=b.v[i+2]
    assert(hypot(x-X,z-Z)<29.5,'Paint outside streaming radius')
@@ -35,13 +35,15 @@ for(const plan of shermanStops){
  }
  const landings=plan.corners.map(([u,v])=>{
   const q=f.sub(u,v)
-  const ramp=data.diagonal.find(([x,z])=>hypot(x-q.x,z-q.z)<.002)
+  const ramp=[...data.diagonal,...data.ramps].find(([x,z])=>hypot(x-q.x,z-q.z)<.002)
   assert(ramp,'Missing corner '+[u,v])
-  const [x,z,a,d]=ramp
+  const [x,z,a,value]=ramp,d=ramp.length>5?value:1.496
   return [{x:x-Math.sin(a)*(d+.068),z:z+Math.cos(a)*(d+.068)},q]
  })
- for(let i=0;i<4;i++)for(const s of [-1,1]){
-  const [from,a]=landings[i],[to,b]=landings[(i+s+4)%4]
+ const legs=plan.all?4:landings.length-1
+ for(let i=0;i<legs;i++)for(const reverse of [false,true]){
+  const pair=[landings[i],landings[(i+1)%landings.length]]
+  const [[from,a],[to,b]]=reverse?pair.reverse():pair
   const p={...from}
   nav.stream.spawn(p,false)
   for(const q of [a,b,to]){

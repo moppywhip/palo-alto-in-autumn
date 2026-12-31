@@ -398,6 +398,20 @@ def commercial_frontages(road):
     ]
     for outline in [median,*islands]:
         road = road.difference(cal_polygon(outline))
+    # The former parking strip opposite the civic garage now narrows
+    # into a raised corner before the zebra crossing. Keep an east-west
+    # landing by the beacon and a second, south-facing landing on Grant.
+    park_extension = [
+        (252.561,182.672),(252.077,183.346),(251.797,184.535),
+        (250.298,186.913),(250.116,187.497),(250.116,191.964),
+        (250.261,193.018),(250.658,193.968),(251.226,194.834),
+        (252.112,195.489),(253.268,195.972),(254.415,196.276),
+        (256.517,196.502),(257.026,196.258),(257.285,182.672)]
+    road = road.difference(cal_polygon(park_extension))
+    # Run the change in tangent east of the shared 450 Cambridge
+    # driveway. The survey joint itself falls in the western flare.
+    road = road.difference(cal_polygon([(-77.62,-106.937),(-66.58,-107.089),
+                                        (-66.58,-107.81),(-77.62,-107.81)]))
     # The north kerb on Grant turns by 6 cm across the exit. Carry
     # its measured chord across the opening for a single flush ramp.
     road = road.union(cal_polygon([(282.68,196.647),(294.354,196.846),
@@ -588,6 +602,10 @@ def sidewalks(data, asphalt, lot):
     birch_edge = cal_polygon([(103.17-(v-247)*.022+e,v) for v,e in
                               [(246,0),(246,2.78),(284,2.78),(284,0)]])
     walk = walk.union(birch_edge)
+    # Retain the original through sidewalk behind the newer bulb-out.
+    # The raised corner should broaden into it, not move it into Park.
+    walk = walk.union(cal_polygon([(249.871,182.506),(254.514,182.506),
+                                   (254.514,195.84),(249.871,195.84)]))
     walk = walk.difference(asphalt).difference(lot)
     return splice(data,2,walk)
 
@@ -795,6 +813,15 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
     # The aisle west of the service exit, Park at the Central arcade,
     # then Park again at the turn toward the station.
     straight = [
+        # Peral Lane at Cambridge, and the zebra on the north side
+        # of Grant across Park Boulevard.
+        (-55.428,-107.087,pi+.00067,1.258),
+        (-55.978,-94.594,.0042,.954),
+        (237.955,190.052,pi/2-.002,1.294),
+        (250.116,190.048,-pi/2,1.433),
+        # The last set of white bars runs alongside Staunton Court
+        # all the way to the far walk on College.
+        (-223.288,-193.225,.0037,1.163),
         (-54.075,-9.937,pi,1.321),(-54.075,3.734,0,1.022),
         (-6.071,10.72,pi/2,1.273),(6.675,10.72,-pi/2,1.273),
         (106.782,-12.07,pi/2,1.312),(120.036,-12.07,-pi/2,1.312),
@@ -838,6 +865,14 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-180.814,207.495,-.730,.391,.558),
         (-179.643,300.929,-2.840,.323,.406),
         (-177.407,312.753,-.785,.434,.460),
+        # Staunton Court, west and east at Oxford then College.
+        (-236.557,-303.087,.9,.398,.358),
+        (-224.407,-302.937,-.937,.328,.401),
+        (-236.791,-209.052,2.179,.346,.376),
+        (-224.945,-208.461,-2.21,.415,.465),
+        # Grant beside 2555 Park.
+        (252.433,195.623,-2.710,.149,.304),
+        (252.479,208.639,-.764,.484,.697),
         # Sherman at Ash and Birch, clockwise from their NW corners.
         (-7.788,100.810,2.280,.251,.607),
         (6.880,99.559,-2.345,.292,.383),
@@ -962,9 +997,23 @@ def parking_entries(kerbs):
         (289.65,111.683,0,1,5.05,.553,65554),
         (289.02,196.755,0,-1,3.063,.503,43239),
         (252.11,130.065,1,0,3.345,.56,65543),
+        (251.205,248.05,1,0,2.63,.516,65567),
         (199.85,103.41,0,-1,2.675,.55,2200250),
         (213.91,103.43,0,-1,3.425,.57,2200251),
         (107.29,-67.02,-1,0,3.389,.548,59423),  # Birch
+        # Cambridge north, from the gap by 450 to the municipal deck.
+        (-70.456,-107.05,0,-1,2.342,.492,44747),
+        (-41.785,-107.075,0,-1,2.116,.49,44737),
+        (-8.512,-107.055,0,-1,1.774,.523,62567),
+        (2.742,-107.047,0,-1,3.292,.584,59743),
+        (58.82,-107.012,0,-1,2.568,.492,44688),
+        (76.225,-106.999,0,-1,3.472,.558,44688),
+        (148.986,-106.981,0,-1,3.18,.534,44719),
+        (173.24,-106.919,0,-1,3.099,.522,59744),
+        (191.48,-106.925,0,-1,3.192,.558,67747),
+        (206.80,-106.934,0,-1,3.086,.558,67747),
+        (156.012,-94.641,0,1,2.429,.503,59593),
+        (215.833,-94.619,0,1,2.466,.51,59593),
         # The 475 garage alley, the narrow apron opposite the staircase,
         # and the four separate entries plus a tapered exit at Caminar.
         (-60.215,-94.675,0,1,2.76,.51,44606),
@@ -1002,9 +1051,9 @@ def ramps(data, geoms):
     # Reuse the crossing fitter without renumbering surfaces north of
     # Churchill. The street tables below refer to the same arm objects.
     from ramps import bake
-    # Reserve the surveyed Sherman corners for avenue_landings, before
-    # the residential fitter tries to place a second ramp over them.
-    automatic = [j for j in geoms['junctions'] if not sherman_crossing(j[2])]
+    # Keep the measured returns clear of the automatic residential fit.
+    automatic = [j for j in geoms['junctions'] if not sherman_crossing(j[2])
+                 and not any(arm[0] == 'Staunton Court' for arm in j[2])]
     subset = dict(s=geoms['patches'],k=geoms['kerbs'],i=automatic,
                   b=[b for b in data['b'] if max(b[4][1::2])>join-20],
                   t=[t for t in data['t'] if t[1]>join-20])

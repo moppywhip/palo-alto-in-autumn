@@ -2,7 +2,7 @@ import {connected} from './campusBoundary.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
-import {shermanAt} from './calShermanCrossings.js'
+import {sideStreetAt} from './calSideStreets.js'
 import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,inside,up,bounds} from './mesh.js'
 import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,autumn,mix} from './palette.js'
@@ -225,7 +225,7 @@ export function junction(b,record,lod){
  const [x,z,roads]=record,avenue=roads.some(a=>a[0]==='University Avenue')
  // The bike boulevard supplies its own diverters, crossing paint and stops.
  if(abs(x-170.5)<1.7&&z>1530&&z<2534)return
- if(z>2550&&shermanAt(roads))return
+ if(z>2179&&sideStreetAt(roads))return
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm

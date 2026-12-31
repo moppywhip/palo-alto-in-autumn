@@ -3,6 +3,7 @@
 import {pi,M} from './palette.js'
 import {pic} from './atlas.js'
 import {ash} from './calAshPlan.js'
+import {crosswalks} from './calZebras.js'
 import {span} from './willowApproachCraft.js'
 import {bikeMark,stopWord,stopPost} from './junctions.js'
 
@@ -186,6 +187,7 @@ function corner(b,[u,v,a,s,t,y],l){
  stopPost(q,{name:t?s:avenue,cross:t?avenue:s,all:true,stop:true},l)
 }
 export function eastPaint(w,insert){
+ crosswalks(w,insert)
  const f=ash(null)
  for(const [u,v,draw,r]of [[149,0,birch,32],[201,0,mayfield,34],
                            [255,46,park,77],[313,-4,plaza,23],[0,201,grant,18],
