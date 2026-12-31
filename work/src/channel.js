@@ -64,7 +64,7 @@ function pools(b,tile,l){
   const first=b.vi
   for(let [u,v]of corners){
    let depth=s.depth(u,v)-d
-   b.vert([u,y,v],up,blend(0x887354,0x3e584e,smooth(-.014,.168,depth)),M.FIELD,depth,0,1)
+   b.vert([u,y,v],up,blend(0x887354,0x3e584e,smooth(-.014,.168,depth)),M.CREEK_WATER,depth,0,1)
   }
   b.idx(first,first+1,first+2);b.idx(first,first+2,first+3)
   if(!l)continue

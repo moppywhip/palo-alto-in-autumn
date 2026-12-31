@@ -24,7 +24,7 @@ export function heritageTrees(data){
  }
  if(!trees.some(t=>t[0]===233.874))trees.push([233.874,441.154,3,12.861,6.483,.774,0])
 }
-function picnic(f,lv){
+export function picnic(f,lv){
  if(!lv)return
  for(let d of [-1,1]){
   f.beam([d*.711,.026,-.791],[d*.711,.779,-.239],.093,.069,green,M.METAL)
@@ -35,7 +35,7 @@ function picnic(f,lv){
  for(let j=-2;j<=2;j++)f.box(0,.768,j*.151,2.112,.083,.141,tint(wood,1.065+.08*cos(j*1.47)),M.PLANK)
  if(lv===2)for(let s of [-1,1])for(let j=-2;j<=2;j++)f.pole(s*.7,j*.151,.809,.006,.016,0x69614f,M.METAL,.016,6)
 }
-function swings(f,lv){
+export function swings(f,lv){
  for(let s of [-1,1]){
   let x=s*2.317
   for(let d of [-1,1])f.pipe([x,0,d*1.35],[x,2.871,0],.069,green,M.METAL,.061,7)

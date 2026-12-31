@@ -690,6 +690,16 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   lateral=normalize(lateral)*sign(dot(lateral,dfdx(p))*dfdx(st.x)+dot(lateral,dfdy(p))*dfdy(st.x));
   float3 downhill=normalize(float3(n.x,0,n.z)-n*dot(n.xz,n.xz));
   n=normalize(n+clear*(lateral*sin(2*pi*u)*.714f+downhill*seam*.116f));
+ }else if(m==194){
+  // Fine flecks in the poured rubber at the playground. World-space
+  // projection continues up the mound. Fade the grain below one pixel.
+  float2 surface=p.xz+p.y*float2(.38f,-.43f);
+  float2 chip=surface*126.f;
+  float grain=1.f-smoothstep(.48f,1.6f,length(fwidth(chip)));
+  float2 speck=float2(noise(chip),noise(chip.yx+17.31f))-.5f;
+  float wear=.57f*noise(surface*1.97f)+.43f*noise(surface*.396f);
+  base*=.942f+.106f*wear+grain*(.393f*speck.x+.205f*speck.y);
+  n=normalize(n+float3(speck.x,0,speck.y)*(.221f*grain));
  }else if((m==2||m==4)&&uv.x< -3000.f){
   // The rubber track, synthetic grass and painted courts have their own
   // binder and fibre response, independent of potholes and lawn straw.

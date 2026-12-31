@@ -18,7 +18,7 @@ for(const [name,v]of Object.entries(M))assert((v&255)<firstRayCode,'reserved ray
 // A far mesh or a late-emitted vertex must fail the same way as the
 // first pane of the close storefront. Leave the rest of the IDs intact.
 const pane={v:new Float32Array(10),n:new Int8Array(8),vi:2}
-for(const material of [16,23,24,25,41,49,50,51,52,53,54,55,56,57,58,78,187,188,192,193,firstRayCode-1,firstRayCode,255]){
+for(const material of [16,23,24,25,41,49,50,51,52,53,54,55,56,57,58,78,187,188,192,193,194,firstRayCode-1,firstRayCode,255]){
  pane.n[7]=material
  const verify=()=>checkCell({x:0,z:0,extra:0,k:'test'},pane)
  if(material===24||material>=50&&material<=57)assert.throws(verify,/retired shop material/)

@@ -268,10 +268,12 @@ function tennis(q,l,g){
  if(l)q.box(0,.61,0,.068,.87,.056,white,M.FABRIC)
  pitch(q,0,0,.071,12.8,white,glaze)
 }
-function basket(q,l,g){
+// The smaller courts use a lower rim on the same steel stanchion.
+export function basket(q,l,g,drop=0){
  if(g){g.post(q,0,.985,.147);return}
  const edge=0x898a80,rim=0xc55222
- q.pole(0,.985,.136,3.334,.094,edge,M.METAL,.092,9)
+ q.pole(0,.985,.136,3.334-drop,.094,edge,M.METAL,.092,9)
+ if(drop)q=q.sub(0,0,0,-drop)
  q.pipe([0,3.427,.976],[0,3.522,-1.163],.073,edge,M.METAL)
  q.pipe([0,2.638,.983],[0,3.423,.083],.047,edge,M.METAL)
  for(let s of [-1,1])q.pipe([0,3.431,.514],[.638*s,3.597,-1.122],.04,edge,M.METAL)

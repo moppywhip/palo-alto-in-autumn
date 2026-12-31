@@ -508,6 +508,7 @@ export class Grounds{
    if(title)return title
   }
   if(z< -269&&z> -593&&x> -317&&x< -217&&(z< -298||x< -223))return 'El Camino Park'
+  if(x>691.63&&x<842.933&&z>712.278&&z<834.811)return 'Addison Elementary School'
   if(p.cut)return p.cut.street
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
