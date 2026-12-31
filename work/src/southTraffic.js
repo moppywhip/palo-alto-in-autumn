@@ -3,6 +3,8 @@
 // Each row is southing and x in game metres. El Camino has a column for
 // each middle through lane. The turn pockets change sides at California.
 import {min,rng,mix,smooth} from './palette.js'
+import {cal} from './calBirchPlan.js'
+import {approach} from './calCaminoLanes.js'
 
 const alma=[
  [1965.26,-173.456],[2105.537,-173.713],[2245.649,-173.84],
@@ -32,9 +34,7 @@ camino.push(
  [2489.51,-790.225,-774.867],[2513,-788.139,-773.712],
  [2527.54,-786.867,-772.447],[2541.28,-785.666,-771.19],
  [2565,-783.561,-769.144],[2628.02,-777.964,-763.548],
- [2659.23,-775.192,-760.776],[2728.21,-769.067,-754.65],
- [2822.32,-760.5,-744.059],
- [2846,-758.289,-741.842]
+ [2659.23,-775.192,-760.776]
 )
 const signs=[
  // Surveyed approach bars, southbound first.
@@ -49,6 +49,16 @@ function continueLane(l,points,curve,bends,begin){
  const [x,z]=l.point(begin),{u,v}=old.from(begin)
  const tail=points.slice(points===camino?1:0).map(([Z,a,b])=>
   [points===alma?a-l.hw*side:side>0?a:b,Z])
+ // Beyond the bus stops both lanes shift. A single z for a pair of
+ // points would displace the turn by up to 1.6 m on the opposite side.
+ if(points===camino){
+  const f=cal(null)
+  for(const [v,south,north]of approach){
+   const [x,,z]=f.p(side>0?south:north,0,v)
+   tail.push([x,z])
+   if(z>2846)break
+  }
+ }
  const run=curve(name,bends([[x,z],[x+u*5,z+v*5],...tail]))
  const project=(X,Z)=>{
   if((X-x)*u+(Z-z)*v<=0)return old.project(X,Z)

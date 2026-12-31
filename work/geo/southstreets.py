@@ -777,6 +777,13 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-149.099,-199.691,4.050,0.419,0.419),
         (-154.333,-183.703,-0.805,0.508,0.511),
         (-187.058,-190.950,1.285,0.484,0.480),
+        # El Camino at Grant and Sheridan. Only the avenue side has
+        # a pair of ramps. Sheridan widens to the east as the through
+        # lanes shift toward Page Mill.
+        (-180.421,195.491,-2.656,.518,.482),
+        (-180.814,207.495,-.730,.391,.558),
+        (-179.643,300.929,-2.840,.323,.406),
+        (-177.407,312.753,-.785,.434,.460),
         # Birch at Grant. The two narrow planted medians stay beyond
         # the crossing bands, including the southbound nose.
         (104.905,194.125,2.295,.222,.221),
@@ -848,6 +855,7 @@ def parking_entries(kerbs):
         (-32.197,301.339,0,-1,3.748,.508,43212),
         (-145.04,311.965,0,1,3.553,.478,66078), # Ivy Park drop-off
         (-128.08,312.016,0,1,2.788,.479,66078),
+        (-100.939,-297.29,0,1,3.481,.512,44450), # Oxford, behind Odori
         (-135.836,-254.205,.96925,.24607,2.915,.54,44431), # Ananda
         (-168.155,-256.208,-.96726,-.25377,4.371,.725,65624),
         (-102.159,-184.738,0,1,2.56,.482,44603), # Wesley UMC on College

@@ -88,11 +88,16 @@ function mast(b,[row,index,y],l){
    q.pole(0,0,h,.044,.155-h*.0052,alum,M.METAL,.153-h*.0052,9)
  }
 }
-function sign(b,[u,v,a],l){
- const q=ash(b).sub(u,v,a,.139)
- stopPost(q,{name:'El Camino Real',cross:'College Avenue',stop:true,all:false},l)
+function sign(b,[u,v,a,cross,h],l){
+ const q=ash(b).sub(u,v,a,h)
+ stopPost(q,{name:'El Camino Real',cross,stop:true,all:false},l)
 }
-const college=[[-189.36,-191.911,half],[-146.758,-199.562,-half]]
+export const caminoStops=[
+ [-190.07,-192.46,half,'College Avenue'],
+ [-145.92,-199.173,-half,'College Avenue'],
+ [-177.56,195.04,-half,'Grant Avenue'],
+ [-175.731,300.308,-half,'Sheridan Avenue']
+]
 export function caminoJunctions(w,insert){
  const f=ash(null),g=w.nav
  caminoPaint(w,insert)
@@ -106,9 +111,9 @@ export function caminoJunctions(w,insert){
    w.light.add(q.x,q.z,9.586,.619)
   }
  }
- for(const row of college){
-  const q=f.sub(...row)
+ for(const row of caminoStops){
+  const q=f.sub(row[0],row[1])
   g.disc(q.x,q.z,.077)
-  insert(q.x,q.z,sign,row,1.872)
+  insert(q.x,q.z,sign,[...row,g.height(q.x,q.z)],1.872)
  }
 }

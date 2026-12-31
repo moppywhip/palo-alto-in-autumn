@@ -2,6 +2,12 @@
 
 The City of Palo Alto’s TC_ROAD and RoadEdge surveys locate the two carriageways on El Camino Real and the curve on Alma Street beside [California Avenue station](caltrain.md). [Santa Clara County's 2025 orthophotography](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) informed the widths of the medians, turn pockets and the fork at Oregon. The lane fit near California Avenue follows [sheet PD-23 of the Caltrans Route 82 bikeway plans, revised November 18, 2024](https://www.paloalto.gov/files/assets/public/v/1/transportation/projects/el-camino-real-improvements/4j89u-bikeway-cco-pd-plan-11-18-24.pdf#page=46).
 
+## Grant and Sheridan
+
+[The city reports the road work complete](https://www.paloalto.gov/Departments/Transportation/Transportation-Projects/Caltrans-El-Camino-Real-Pavement-Improvements-Project). At Grant the county imagery shows bare asphalt with temporary markers, so the bike lane transitions, shared bus markings, Sheridan ladder and turn arrows follow [the revised Caltrans approach drawing](https://www.paloalto.gov/files/assets/public/v/1/transportation/projects/el-camino-real-improvements/4j89u-bikeway-cco-pd-plan-11-18-24.pdf#page=44). The four corner ramps follow the city's curb chords. Their slopes, the exact sign positions and the length of individual paint bars are estimates. Neither side street carries a pedestrian crossing all the way across El Camino in this model.
+
+The strips and the driving curves share a table of middle-lane positions. The bike lane narrows first on the west side, then again on the east side as the second left-turn lane opens. `node test/calCamino.mjs` checks both directions on foot, stop-post clearances, the marking vertices and the car path through each taper.
+
 ## In the game
 
 * One stream of cars in each direction continues the original traffic on each street. El Camino drivers stay in the middle through lane, clear of the turn bays and curbside space for bikes and buses. Cars continue beyond the walking boundary and fade out at the far end of the road.

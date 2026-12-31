@@ -1,0 +1,77 @@
+// Measure what the game draws, including the ends of the turn arrows,
+// against the street surface and the live car splines in both directions.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {Batch} from '../src/mesh.js'
+import {setPrinter} from '../src/atlas.js'
+import {ash,atAsh} from '../src/calAshPlan.js'
+import {caminoPaint,avenueRamps} from '../src/calCaminoPaint.js'
+import {caminoStops} from '../src/calCamino.js'
+import {approach} from '../src/calCaminoLanes.js'
+
+const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
+assert(data.oldPaloAlto)
+const world=new World(data),g=world.nav,f=ash(null)
+const {hypot,abs,ceil,max}=Math
+const art=new Set()
+setPrinter(id=>{art.add(id);return [0,0,1,1]})
+let marks=0,steps=0,worst=0,positions=0
+caminoPaint(world,(x,z,draw,row,radius)=>{
+ const b=new Batch()
+ draw(b,row,2)
+ for(let j=0;j<b.vi*5;j+=5){
+  const X=b.v[j],Z=b.v[j+2],[u,v]=atAsh(X,Z)
+  if(v<approach[0][0]-.001)continue
+  assert(hypot(X-x,Z-z)<=radius,'paint escaped its streaming radius at '+[u,v])
+  assert(g.skin(X,Z)===1&&g.height(X,Z)<.036,'paint left road at '+[u,v])
+  marks++
+ }
+})
+for(const key of ['Camino left','Camino right','Caltrans lane cycle','stopline'])assert(art.has(key),key)
+assert(marks>1000)
+for(const [u,v]of caminoStops){
+ const {x,z}=f.sub(u,v)
+ assert(g.occupied(x,z,.01),'missing post at '+[u,v])
+ assert(g.height(x,z)>.085&&!g.acrossLanding(x,z,.235),'sign post in roadway or ramp at '+[u,v])
+}
+function landing([u,v]){
+ const row=data.diagonal.find(([x,z])=>{
+  const [U,V]=atAsh(x,z)
+  return hypot(U-u,V-v)<.002
+ })
+ assert(row,'Missing ramp at '+[u,v])
+ const [,,a,h]=row
+ return [u-Math.sin(a-f.a)*h,v+Math.cos(a-f.a)*h]
+}
+for(const pair of avenueRamps)for(const [a,b]of [pair,[...pair].reverse()]){
+ const start=landing(a),stop=landing(b),p=f.sub(...start)
+ const player={x:p.x,z:p.z}
+ g.stream.spawn(player,false)
+ for(const point of [a,b,stop]){
+  const q=f.sub(...point),x=player.x,z=player.z
+  const n=ceil(hypot(q.x-x,q.z-z)/.041)
+  const dx=(q.x-x)/n,dz=(q.z-z)/n
+  for(let i=1;i<=n;i++){
+   const y=g.floor(player)
+   g.move(player,dx,dz)
+   assert(abs(g.floor(player)-y)<.033,'curb lip at '+atAsh(player.x,player.z))
+   assert(hypot(x+i*dx-player.x,z+i*dz-player.z)<.015,'blocked at '+atAsh(player.x,player.z))
+   steps++
+  }
+ }
+}
+for(const road of world.life.traffic.filter(t=>t.name==='El Camino Real')){
+ for(let d=road.len;d>road.len-200;d-=.23){
+  const [u,v]=atAsh(...road.point(d))
+  if(v<approach[0][0])break
+  const j=approach.findIndex(p=>p[0]>=v)
+  assert(j>0,'through traffic past the paint at '+[u,v])
+  const a=approach[j-1],b=approach[j],k=road.side>0?1:2
+  const middle=a[k]+(b[k]-a[k])*(v-a[0])/(b[0]-a[0])
+  worst=max(worst,abs(u-middle))
+  positions++
+ }
+}
+assert(positions>1200&&worst<.093)
+console.log({marks,steps,positions,worst})

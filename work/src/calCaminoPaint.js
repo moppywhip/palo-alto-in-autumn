@@ -1,10 +1,11 @@
-// El Camino between College and Grant. Work in the same street frame as
+// El Camino between College and Page Mill. Work in the same street frame as
 // the restaurants. The approach bends by almost fifteen degrees between
 // the two signals. All distances across a lane use its own local normal.
 import {pi,hypot,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
 import {span} from './willowApproachCraft.js'
 import {ash} from './calAshPlan.js'
+import {approach} from './calCaminoLanes.js'
 import {stopWord} from './junctions.js'
 
 const white=0xe9e6d9,gold=0xe8b635,half=pi/2
@@ -57,8 +58,9 @@ function shoulder(q,lo,hi,open,here){
   }
  }
 }
-function leftArrow(){
- return pic('Camino left',169,400,c=>{
+function leftArrow(right=false){
+ return pic(right?'Camino right':'Camino left',169,400,c=>{
+  if(right){c.translate(169,0);c.scale(-1,1)}
   c.fillStyle='#fff'
   c.beginPath()
   c.moveTo(161,393);c.lineTo(132,393);c.lineTo(132,149)
@@ -207,8 +209,124 @@ const limits=[
  [[-206.68,-109.746,-190.197,-110.724],[-194.968,-88.432,-178.921,-89.467],
   [-214.367,-98.74,-215.686,-93.986],[-171.302,-106.977,-172.786,-101.11]]
 ]
+// A dedicated cycle lane uses the straight arrow, with no shared-lane
+// chevrons. Draw the two wheels long in plan for the low rider's view.
+function bicycle(){
+ return pic('Caltrans lane cycle',128,384,c=>{
+  c.lineWidth=5
+  c.strokeStyle='#fff'
+  c.fillStyle='#fff'
+  c.beginPath()
+  c.moveTo(64,4);c.lineTo(105,93);c.lineTo(72,73)
+  c.lineTo(72,167);c.lineTo(56,167);c.lineTo(56,73)
+  c.lineTo(23,93);c.closePath();c.fill()
+  for(const x of [26,102]){
+   c.beginPath();c.ellipse(x,333,21,46,0,0,pi*2);c.stroke()
+  }
+  c.lineJoin='round'
+  c.beginPath()
+  c.moveTo(26,333);c.lineTo(44,258);c.lineTo(86,258)
+  c.lineTo(56,333);c.closePath()
+  c.moveTo(56,333);c.lineTo(38,223)
+  c.moveTo(28,223);c.lineTo(49,223)
+  c.moveTo(102,333);c.lineTo(80,216);c.lineTo(97,216)
+  c.quadraticCurveTo(110,226,98,243)
+  c.stroke()
+ })
+}
+// Track the middle lane instead of the edge around the two median
+// tapers. Offsets increase to the driver's left, in both directions.
+// The turn bay markers and the live traffic follow these same rows.
+function pageMill(b,[s,lo,hi],l){
+ const q=street(ash(b),approach,s),start=approach[0][0],end=approach.at(-1)[0]
+ const here=v=>lo<=v&&v<hi
+ function stripe(a,z,d,w=.146){
+  for(const [v]of approach){
+   if(v<=a)continue
+   const last=Math.min(z,v)
+   for(let t=a;t<last-.001;t+=8.4)
+    if(here(t))mark(q.path(t,Math.min(t+8.4,last),d),w)
+   if(v>=z)break
+   a=v
+  }
+ }
+ // The dashed lines retain the cadence of the previous length.
+ for(let v=198.684;v<end-1;v+=11.494){
+  if(!here(v))continue
+  for(const d of [-1.6,1.6])mark(q.path(v,Math.min(end,v+3.051),d),.12)
+ }
+ stripe(start,end,-4.846,.122)
+ if(s>0){
+  stripe(260.5,end,4.8)
+  stripe(277.5,end,7.991)
+ }else stripe(210.869,246.38,4.8)
+ // Short green bars cross the bus stops, side streets and the transition
+ // from buffered to unbuffered cycle lanes. Don't fill the midblock.
+ function green(a,z,width){
+  for(let t=a;t<z-.575;t+=3.651){
+   if(!here(t))continue
+   const v=Math.min(t+1.219,z),d=width(t)
+   mark(q.path(t,v,-4.848-d/2),d,0x60a855,.013)
+   mark(q.path(t,v,-4.848-d),.112,white,.015)
+  }
+ }
+ if(s>0){
+  // Leave the concrete gutter clear as the cycle lane narrows.
+  green(start,238.44,v=>Math.min(3.107,q.point(v)[0]+213.73-4.848-.402))
+ }else{
+  green(start,236.62,()=>3.106)
+  green(299.987,end,v=>Math.min(3.548,1.899+(v-299.987)*.123))
+ }
+ if(!l)return
+ for(const v of (s>0?[245.3,269.8,292.1,318.1,335.9]:[243.52,294.87])){
+  if(here(v))q.at(v,-6.006).flat(0,.022,0,1.106,3.287,white,M.SIGN,bicycle())
+ }
+ const turn=(v,d,right=false)=>{
+  if(here(v))q.at(v,d).flat(0,.021,0,1.843,4.869,white,M.SIGN,leftArrow(right))
+ }
+ if(s>0){
+  for(const v of [289.12,332.809,371.747]){
+   turn(v,6.385)
+   turn(v,9.51)
+  }
+  for(const v of [352.68,371.412])turn(v,-5.992,true)
+ }else{
+  turn(215.743,6.411)
+  turn(241.129,6.411)
+  for(const [i,t]of ['BIKE','BUS','ONLY'].entries()){
+   const v=365.742-i*4.094
+   if(here(v))word(q.at(v,-6.729),t)
+  }
+ }
+}
+export const avenueRamps=[
+ [[-180.421,195.491],[-180.814,207.495]],
+ [[-179.643,300.929],[-177.407,312.753]]
+]
+// Right turn out of Grant and the short crossing at Sheridan. The
+// shoulder carries on beside both, with no ladder across the median.
+function sideStreet(b,i,l){
+ const f=ash(b),[north,south]=avenueRamps[i]
+ const [u,v,right]=i?[-175.557,303.766,305.657]:[-177.569,198.272,200.421]
+ if(i)ladder(span(f,...north,...south),2.353,.018)
+ mark(span(f,u,i?301.28:195.944,u,right),.318,white,.016)
+ if(!l)return
+ f.sub(u+3.59,v,-half).flat(0,.021,0,2.32,2.61,white,M.SIGN,stopWord())
+ if(i===0)f.sub(u+11.282,v,-half).flat(0,.021,0,2.194,5.756,white,M.SIGN,leftArrow(true))
+}
 export function caminoPaint(w,insert){
  const f=ash(null)
+ for(const [i,[north]]of avenueRamps.entries()){
+  const q=f.sub(north[0]+7,north[1]+6)
+  insert(q.x,q.z,sideStreet,i,18)
+ }
+ for(const s of [-1,1]){
+  const q=street(f,approach,s)
+  for(let v=approach[0][0];v<approach.at(-1)[0];v+=48){
+   const p=f.sub(...q.point(v+24))
+   insert(p.x,p.z,pageMill,[s,v,v+48],38)
+  }
+ }
  for(let i=0;i<crossings.length;i++){
   const [u,v]=crossings[i][0],q=f.sub(u+17,v+9)
   insert(q.x,q.z,intersection,i,58.71)
