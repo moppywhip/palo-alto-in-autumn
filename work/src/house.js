@@ -8,6 +8,8 @@ import {youthHouse} from './youthHouse.js'
 import {westminsterHouse} from './westminsterHouse.js'
 import {lincolnHomes} from './lincoln.js'
 import {eastHomes} from './eastHomes.js'
+import {ramonaCornerHomes} from './ramonaCorner.js'
+import {ramonaAddisonHomes} from './ramonaAddison.js'
 import {waverleyHouses} from './waverley.js'
 import {residence} from './residence.js'
 import {historic} from "./bryant.js"
@@ -121,6 +123,8 @@ export function house(b,record,level,nav=null){
  if(id===57509)return bryant215(b,record,level,nav)
  if(websterHomes[id])return nav?websterWalls(nav,id):websterHomes[id](b,level)
  if(lincolnHomes[id])return lincolnHomes[id](b,record,level,nav)
+ if(ramonaAddisonHomes[id])return ramonaAddisonHomes[id](b,record,level,nav)
+ if(ramonaCornerHomes[id])return ramonaCornerHomes[id](b,record,level,nav)
  if(eastHomes[id])return eastHomes[id](b,record,level,nav)
  if(waverleyHouses.has(id))return waverleyHouses.get(id)(b,record,level,nav)
  if(historic[id])return historic[id](b,record,level,nav)

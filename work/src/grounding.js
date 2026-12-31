@@ -83,6 +83,8 @@ import {twinWalls} from './plazaTwinPlan.js'
 import {bellWalls,bellHeight} from './bellsPlan.js'
 import {macWalls,macHeight} from './macArthur.js'
 import {eastHeight} from './eastHomes.js'
+import {ramonaCornerGrade} from './ramonaCorner.js'
+import {ramonaAddisonGrade} from './ramonaAddison.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
 import {reserveDiagonal} from './diagonal.js'
 import {aprons} from './aprons.js'
@@ -451,7 +453,7 @@ export class Grounds{
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
-  const court=laneDGrade(x,z)??ramonaGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
+  const court=laneDGrade(x,z)??ramonaGrade(x,z)??ramonaCornerGrade(x,z)??ramonaAddisonGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
   if(court!==null)return court
   let cuts=this.landings.get(hash(x,z))
   if(cuts)for(let p of cuts){

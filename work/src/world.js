@@ -70,6 +70,8 @@ import {bryantFronts} from './bryantNorth.js'
 import {studioSite,studioCar} from './bryant215.js'
 import {cowperCourt,cowperParking} from './cowperCourt.js'
 import {prepareHomes} from './homeSurvey.js'
+import {ramonaCornerYards} from './ramonaCorner.js'
+import {ramonaAddisonYards} from './ramonaAddison.js'
 import {laneDWest} from './laneDWest.js'
 import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
@@ -96,6 +98,8 @@ export function prepareSites(data){
   waverleyCorner(data)
   lincolnBlock(data)
   prepareHomes(data)
+  ramonaCornerYards(data)
+  ramonaAddisonYards(data)
   firstSite(data)
   cowperCourt(data)
   prepareWhole(data)

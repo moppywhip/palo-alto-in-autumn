@@ -9,6 +9,8 @@ import {surface} from './surface.js'
 import {websterHomes} from '../src/websterHomes.js'
 import {lincolnHomes} from '../src/lincoln.js'
 import {eastHomes} from '../src/eastHomes.js'
+import {ramonaCornerHomes} from '../src/ramonaCorner.js'
+import {ramonaAddisonHomes} from '../src/ramonaAddison.js'
 import {waverleyHouses} from '../src/waverley.js'
 import {historic} from '../src/bryant.js'
 import {bryantNorth} from '../src/bryantNorth.js'
@@ -22,7 +24,7 @@ let stoops=0,porches=0,lobbies=0,rays=0
 for(const row of d.b){
  const id=row[0]
  if(!recess[id]||!row[11]?.[3]||row[11][6])continue
- if(websterHomes[id]||lincolnHomes[id]||eastHomes[id]||waverleyHouses.has(id)||historic[id]||bryantNorth[id]||id===57509)continue
+ if(websterHomes[id]||lincolnHomes[id]||ramonaAddisonHomes[id]||ramonaCornerHomes[id]||eastHomes[id]||waverleyHouses.has(id)||historic[id]||bryantNorth[id]||id===57509)continue
  const a=entry(null,row,finishes(row))
  if(!a.stoop&&!a.recess)continue
  const {f,top,dx,width,px}=a
