@@ -154,7 +154,7 @@ def slabs(p):
     # frames of the outer lantern. Bring the sill into the room slightly.
     q = np.array(light.buffer(-.134,join_style='mitre').exterior.coords)[:-1]
     for a,b in perimeter(q):
-        p.face(strip(b,a,12.527,2.38),(238,245,252),'opal lamp_glass')
+        p.face(strip(b,a,12.527,2.38),(238,245,252),'opal diffuser')
         wall(p,a,b,12.482,12.576,.32,white)
         wall(p,a,b,14.817,14.903,.32,white)
         for station in np.linspace(a,b,1+round(np.linalg.norm(b-a)/1.14))[:-1]:

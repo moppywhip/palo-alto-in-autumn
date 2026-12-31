@@ -41,6 +41,15 @@ inline float3 andersonLight(float3 p,float3 n,float3 eye,float3 base,float3 rgb,
  float3 warm=float3(1.103f,.933f,.761f);
  float3 airlight=float3(.864f,.954f,1.121f);
  float day=1.f-.847f*dusk;
+ // The inner diffuser is 134 mm behind the exterior fins. The lower
+ // edge picks up some spill from the tracks as the sky fades to blue.
+ if(m==1&&y>12.57f&&abs(well-.134f)<.006f){
+  float sill=1.f-smoothstep(12.57f,14.41f,y);
+  float edge=smoothstep(12.565f,12.91f,y)*(1.f-smoothstep(14.52f,14.85f,y));
+  float3 sky=mix(float3(1.44f,1.48f,1.55f),float3(.364f,.451f,.637f),smoothstep(.024f,.9f,dusk));
+  float3 opal=sky*(.872f+.128f*edge)+warm*(.08f+.184f*dusk)*sill;
+  return opal*(.867f+.133f*ao);
+ }
  if(y>12.815f&&abs(well)<.084f){
   // The frosted outer lantern is a diffuse source behind silver fins.
   float edge=smoothstep(12.845f,13.103f,y)*(1.f-smoothstep(14.72f,14.975f,y));
