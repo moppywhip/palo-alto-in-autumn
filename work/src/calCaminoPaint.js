@@ -1,4 +1,4 @@
-// El Camino between College and Page Mill. Work in the same street frame as
+// El Camino between Oxford and Page Mill. Work in the same street frame as
 // the restaurants. The approach bends by almost fifteen degrees between
 // the two signals. All distances across a lane use its own local normal.
 import {pi,hypot,M} from './palette.js'
@@ -17,7 +17,10 @@ const edges=[
   [-60,-212.69,-181.19],[-42,-213.23,-181.27],[-21,-213.31,-181.37],[-14.13,-213.25,-181.39]],
  [[14.5,-213.25,-181.39],[34,-213.30,-181.48],[77,-213.41,-181.68],
   [98,-213.46,-181.77],[111,-213.49,-181.55],[139,-213.57,-181.75],
-  [174,-213.66,-181.87],[187.4,-213.69,-181.88]]
+  [174,-213.66,-181.87],[187.4,-213.69,-181.88]],
+ // Continue the two tangents through the offset mouths of Oxford.
+ [[-355.54,-141.33,-108.79],[-320,-150.38,-118.23],[-311.35,-152.638,-120.54],
+  [-297.42,-157.00,-124.349],[-277.11,-162.52,-129.78],[-248,-170.41,-137.54]]
 ]
 // Distance from the outside face, towards the median on each side.
 function street(f,rows,s){
@@ -94,7 +97,8 @@ function divided(b,[k,s,lo,hi],l){
   [[end,true]],
   s>0?[[-150.913,true],[-134.642,false],[end,true]]:[[-171.532,true],[-130.182,false],[end,true]],
   s>0?[[end,true]]:[[-85.431,true],[-65.83,false],[end,true]],
-  s>0?[[61.4,true],[end,false]]:[[98.774,true],[112.314,null],[139.61,true],[end,false]]
+  s>0?[[61.4,true],[end,false]]:[[98.774,true],[112.314,null],[139.61,true],[end,false]],
+  s>0?[[-319.68,false],[-274.23,true],[end,false]]:[[-311.5,false],[-292.603,true],[end,false]]
  ][k]
  let a=start
  for(const [e,open]of runs){
@@ -106,7 +110,8 @@ function divided(b,[k,s,lo,hi],l){
    s>0?[start,end]:[0,0],
    s>0?[-151.74,end]:[start,-162.53],
    s>0?[-54.58,end]:[start,-76.64],
-   s>0?[155.83,end]:[start,77.38]
+   s>0?[155.83,end]:[start,77.38],
+   [0,0]
  ][k]
  if(right>left){
   for(let v=left;v<right;v+=6.7)
@@ -125,6 +130,12 @@ function divided(b,[k,s,lo,hi],l){
  if(k===1&&s<0)for(const d of [5.45,8.62,11.82]){
   if(here(start+36.43))word(q.at(start+36.43,d),'PED')
   if(here(start+26.715))word(q.at(start+26.715,d),'XING')
+ }
+ if(k===4&&s>0){
+  for(const [i,a]of ['BIKE','BUS','ONLY'].entries()){
+   const v=-292.366+i*4.094
+   if(here(v))word(q.at(v,1.914),a)
+  }
  }
  if(k===2||k===3){
   const v=k===2?-35.1:40.21
@@ -314,8 +325,31 @@ function sideStreet(b,i,l){
  f.sub(u+3.59,v,-half).flat(0,.021,0,2.32,2.61,white,M.SIGN,stopWord())
  if(i===0)f.sub(u+11.282,v,-half).flat(0,.021,0,2.194,5.756,white,M.SIGN,leftArrow(true))
 }
+// No path across the raised median. The two crossings lead back to
+// different Oxford sidewalks, about 7 m apart, along the El Camino curb.
+export const oxfordRamps=[
+ [[-152.005,-317.467],[-158.426,-301.915]],
+ [[-119.225,-308.641],[-123.418,-297.163]]
+]
+function oxford(b,_,l){
+ const f=ash(b)
+ const approaches=[
+  // Ends of the crosswalk, stop bar, and stencil on the side street.
+  [-154.427,-314.79,-157.792,-303.506, -159.431,-309.493,-160.583,-303.897, -163.806,-306.84,half],
+  [-118.954,-308.391,-121.998,-297.82, -116.526,-308.288,-117.642,-302.812, -113.308,-305.43,-half]
+ ]
+ for(const [u,v,U,V,a,d,A,D,x,z,t] of approaches){
+  const q=span(f,u,v,U,V)
+  for(const k of [-1,1])q.flat(0,.017,k*1.334,q.len-.426,.134,white,M.WHITELINE)
+  ladder(q,2.518,.017)
+  mark(span(f,a,d,A,D),.306,white,.019)
+  if(l)f.sub(x,z,t).flat(0,.022,0,2.287,2.675,white,M.SIGN,stopWord())
+ }
+}
 export function caminoPaint(w,insert){
  const f=ash(null)
+ const o=f.sub(-139.24,-307.46)
+ insert(o.x,o.z,oxford,null,29.67)
  for(const [i,[north]]of avenueRamps.entries()){
   const q=f.sub(north[0]+7,north[1]+6)
   insert(q.x,q.z,sideStreet,i,18)

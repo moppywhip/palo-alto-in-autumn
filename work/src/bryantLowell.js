@@ -1,6 +1,7 @@
 // Street furniture and markings at the Lowell bike filter. The traffic
 // islands are in the city's road outlines. Each tree belongs to the
 // canopy survey so that it casts the same shadow as the rest of the block.
+import {diamond,reflectorPost,blockBlades} from './localSigns.js'
 import {pic,textFit} from './atlas.js'
 import {Frame,up} from './mesh.js'
 import {M,pi,cos,sin,rng} from './palette.js'
@@ -11,26 +12,10 @@ const x=170.68,z=1695.72
 const islands=[[168.228,1695.527,-1],[172.943,1695.633,1]]
 const postR=.124
 
-function diamond(f,h,w,z,c){
- const p=f.p(0,h,z)
- const corners=[[0,w],[w,0],[0,-w],[-w,0]].map(([u,v])=>f.p(u,h+v,z))
- for(let k=0;k<4;k++)f.b.tri(p,corners[(k+1)%4],corners[k],c,M.METAL)
-}
-
 function island(f,l,X,Z,side){
  const p=f.sub(X-x,Z-z,.034*side,.137)
  const r=rng(X*31+Z)
- p.box(0,.489,0,.18,.987,.178,0x583d2b,M.PLANK)
- for(const a of [0,pi]){
-  const face=p.sub(0,0,a)
-  diamond(face,.838,.307,.097,0x796039)
-  diamond(face,.838,.298,.1,0xe4a728)
-  if(l){
-   diamond(face,.838,.281,.103,0x956a21)
-   diamond(face,.838,.274,.106,0xe6a527)
-   for(const y of [.657,1.013])face.disk(0,y,.11,.012,.012,steel,M.METAL,6)
-  }
- }
+ reflectorPost(p,l)
  if(!l)return
  for(const [d,k,w,h] of [[.5,.14,.255,.16],[.966,.638,.38,.256],[1.526,1.004,.339,.229],
                           [1.699,.434,.285,.173],[1.676,-.601,.389,.219],[1.088,-.395,.345,.202]]){
@@ -77,23 +62,6 @@ function center(b,_,level){
 // These two junctions still have the smaller black lettering on white
 // metal blades. The block number is printed at the right on each side.
 const noOutlet=[176.803,1811.074],namePole=[164.374,1814.804]
-function blockName(q,label,number,y){
- const w=label==='TENNYSON'?1.106:.918,h=.179
- q.box(0,y,0,w,h,.028,0xa7a598,M.METAL)
- const uv=pic('Bryant blade '+label+' '+number,248,48,(g,W,H)=>{
-  g.fillStyle='#e4e3d8';g.fillRect(0,0,W,H)
-  g.lineWidth=2;g.strokeStyle='#a3a097';g.strokeRect(1,1,W-2,H-2)
-  textFit(g,label,95,25,176,39,'Narrow',630,'#212626',1.6)
-  textFit(g,number,214,31,50,19,'Sans',530,'#343934',.2)
- })
- for(const a of [0,pi])q.sub(0,0,a).front(0,y,.017,w-.002,h,0xffffff,M.SIGN,uv)
-}
-function names(p,y,street,block,number){
- p.box(0,y+.042,0,.071,.414,.068,steel,M.METAL)
- blockName(p,street,block,y+.172)
- blockName(p.sub(0,0,pi*.5),'BRYANT',number,y-.023)
-}
-
 export function localStop(q,street,side,l){
  if(!l)return
  // Yellow W4-4P panel, just below the octagon.
@@ -107,7 +75,7 @@ export function localStop(q,street,side,l){
  q.box(0,1.813,.056,.737,.289,.022,0x7e7f77,M.METAL)
  q.front(0,1.813,.069,.729,.278,0xffffff,M.SIGN,sign)
  if(street==='Lowell Avenue'&&!side&&q.x<170){
-  names(q.sub(0,0,-q.a),2.913,'LOWELL','200','1700')
+  blockBlades(q.sub(0,0,-q.a),2.913,'LOWELL','200','1700')
  }
 }
 
@@ -120,7 +88,7 @@ function tennyson(b,h,l){
  const t=new Frame(b,...namePole,.013,h[1])
  t.pole(0,0,0,2.575,.036,0xa4a397,M.METAL,.036,l?9:6)
  if(!l)return
- names(t,2.57,'TENNYSON','200','1700')
+ blockBlades(t,2.57,'TENNYSON','200','1700')
  diamond(q,y,.501,.04,0x312e20)
  diamond(q,y,.489,.043,0xf9c329)
  const label=pic('Bryant above Tennyson',132,77,(c,w,h)=>{

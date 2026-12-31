@@ -17,3 +17,7 @@ The strips and the driving curves share a table of middle-lane positions. The bi
 ## Checks
 
 Run `node test/southTraffic.mjs` with an optional survey JSON path. The expanded map tests a pickup along each lane, queue gaps, red lights, manual bicycle clearance at a stopped car, and 36 guided trips. The [Churchill crossing](caltrain.md) has separate train and driving checks in `test/caltrainChurchill.mjs`.
+
+## Oxford Street and El Camino Real
+
+Oxford jogs at the median. On the west side [the view across the cleaners in January 2025](https://www.mapillary.com/app/?pKey=1536700796993208&focus=photo) shows the timber diverter behind Odori with its yellow reflector. The crossing and green bike lane dashes follow [the west approach](https://www.mapillary.com/app/?pKey=1755088461869265&focus=photo) and [the retail corner](https://www.mapillary.com/app/?pKey=2964153877106067&focus=photo) photographed in October 2025. The January imagery predates the east curb work, so the striping there follows [Caltrans sheet PD-23A](https://www.paloalto.gov/files/assets/public/v/1/transportation/projects/el-camino-real-improvements/4j89u-bikeway-cco-pd-plan-11-18-24.pdf#page=46). Each Oxford crossing follows its own ramps. Neither directs pedestrians through the center island. Sign heights and individual stripe lengths are estimates.

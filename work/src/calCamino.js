@@ -4,6 +4,7 @@
 import {pi,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
 import {head,pedestrian,stopPost} from './junctions.js'
+import {blockBlades,reflectorPost} from './localSigns.js'
 import {signalBase} from './palySignal.js'
 import {ash} from './calAshPlan.js'
 import {caminoPaint} from './calCaminoPaint.js'
@@ -90,17 +91,31 @@ function mast(b,[row,index,y],l){
 }
 function sign(b,[u,v,a,cross,h],l){
  const q=ash(b).sub(u,v,a,h)
- stopPost(q,{name:'El Camino Real',cross,stop:true,all:false},l)
+ if(cross==='Oxford Avenue'){
+  stopPost(q,{stop:true,bare:true},l)
+  if(l)blockBlades(q.sub(0,0,-a),2.933,'OXFORD',u< -141?'500':'400','2100','EL CAMINO')
+ }else stopPost(q,{name:'El Camino Real',cross,stop:true,all:false},l)
 }
 export const caminoStops=[
+ [-161.802,-303.413,half,'Oxford Avenue'],
+ [-116.24,-308.988,-half,'Oxford Avenue'],
  [-190.07,-192.46,half,'College Avenue'],
  [-145.92,-199.173,-half,'College Avenue'],
  [-177.56,195.04,-half,'Grant Avenue'],
  [-175.731,300.308,-half,'Sheridan Avenue']
 ]
+export const oxfordIslands=[[-92.433,-305.15],[-92.465,-300.78]]
 export function caminoJunctions(w,insert){
  const f=ash(null),g=w.nav
  caminoPaint(w,insert)
+ // The two small raised triangles east of the cleaner have a wide
+ // bicycle opening. The tree stands in the larger, southern island.
+ for(const [u,v]of oxfordIslands){
+  const q=f.sub(u,v)
+  g.disc(q.x,q.z,.13)
+  const y=g.height(q.x,q.z)
+  insert(q.x,q.z,(b,_,l)=>reflectorPost(ash(b).sub(u,v,half,y),l),null,.58)
+ }
  for(const [i,row]of masts.entries()){
   const [u,v,a,L,,light]=row,p=f.sub(u,v,a)
   const h=g.height(p.x,p.z)

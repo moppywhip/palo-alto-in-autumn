@@ -6,8 +6,8 @@ import {World} from '../src/world.js'
 import {Batch} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
-import {caminoPaint,avenueRamps} from '../src/calCaminoPaint.js'
-import {caminoStops} from '../src/calCamino.js'
+import {caminoPaint,avenueRamps,oxfordRamps} from '../src/calCaminoPaint.js'
+import {caminoStops,oxfordIslands} from '../src/calCamino.js'
 import {approach} from '../src/calCaminoLanes.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
@@ -16,13 +16,14 @@ const world=new World(data),g=world.nav,f=ash(null)
 const {hypot,abs,ceil,max}=Math
 const art=new Set()
 setPrinter(id=>{art.add(id);return [0,0,1,1]})
-let marks=0,steps=0,worst=0,positions=0
+let marks=0,oxford=0,steps=0,worst=0,positions=0
 caminoPaint(world,(x,z,draw,row,radius)=>{
  const b=new Batch()
  draw(b,row,2)
  for(let j=0;j<b.vi*5;j+=5){
   const X=b.v[j],Z=b.v[j+2],[u,v]=atAsh(X,Z)
-  if(v<approach[0][0]-.001)continue
+  if(v< -210.9)oxford++
+  else if(v<approach[0][0]-.001)continue
   assert(hypot(X-x,Z-z)<=radius,'paint escaped its streaming radius at '+[u,v])
   assert(g.skin(X,Z)===1&&g.height(X,Z)<.036,'paint left road at '+[u,v])
   marks++
@@ -30,10 +31,17 @@ caminoPaint(world,(x,z,draw,row,radius)=>{
 })
 for(const key of ['Camino left','Camino right','Caltrans lane cycle','stopline'])assert(art.has(key),key)
 assert(marks>1000)
-for(const [u,v]of caminoStops){
+assert(oxford>550,'Missing Oxford markings')
+for(const [u,v]of [...caminoStops,...oxfordIslands]){
  const {x,z}=f.sub(u,v)
  assert(g.occupied(x,z,.01),'missing post at '+[u,v])
  assert(g.height(x,z)>.085&&!g.acrossLanding(x,z,.235),'sign post in roadway or ramp at '+[u,v])
+}
+for(const v of [-303.51,-302.85,-302.15]){
+ for(let u=-100;u<=-86;u+=.087){
+  const q=f.sub(u,v)
+  assert(!g.occupied(q.x,q.z,.4)&&g.height(q.x,q.z)<.031,'Oxford filter at '+[u,v])
+ }
 }
 function landing([u,v]){
  const row=data.diagonal.find(([x,z])=>{
@@ -44,7 +52,7 @@ function landing([u,v]){
  const [,,a,h]=row
  return [u-Math.sin(a-f.a)*h,v+Math.cos(a-f.a)*h]
 }
-for(const pair of avenueRamps)for(const [a,b]of [pair,[...pair].reverse()]){
+for(const pair of [...avenueRamps,...oxfordRamps])for(const [a,b]of [pair,[...pair].reverse()]){
  const start=landing(a),stop=landing(b),p=f.sub(...start)
  const player={x:p.x,z:p.z}
  g.stream.spawn(player,false)
