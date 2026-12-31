@@ -46,8 +46,10 @@ const nav={disc(x,z){
  }
  assert(g.occupied(x,z,.04),'missing pole '+[x,z])
 },wall(){},height:(x,z)=>g.height(x,z),rect(){}}
-const light={add(){}}
+const lamps=[],light={add(...p){lamps.push(p)}}
 bryantLines(nav,insert,light)
+for(const [x,z]of [[176.806,1596.411],[176.62,1630.1],[176.50,1711.783]])
+ assert(lamps.some(([u,v,h])=>hypot(u-x+3.419,v-z,h-8.286)<.002),'Lamp off the end of its arm at '+z)
 assert.equal(checked.size,bryantRun.length-1+northCalifornia.length-1+washingtonRun.length-1+1+2)
 assert(checked.has('176.5/1711.783')&&checked.has('176.7/1789.027'))
 assert(!g.occupied(176.59,1787.693,.285),'old pole blocks apron at 1749')

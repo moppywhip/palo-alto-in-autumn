@@ -10,8 +10,8 @@ import {servicePost,serviceTip} from './bryantCaliforniaPole.js'
 const timber=0x826049,steel=0x807f76,cable=0x38352e
 export const bryantRun=[
  [176.22,1485.3,14.35,0,12.43], [176.55,1534.62,13.25,1,11.336],
- [176.76,1572.21,14.42,3,12.64], [176.806,1596.411,14.45,1,12.45],
- [176.62,1630.1,14.195,3,12.034], [176.62,1675.67,14.241,1,12.19],
+ [176.76,1572.21,14.42,3,12.64], [176.806,1596.411,14.45,1,12.45,true],
+ [176.62,1630.1,14.195,3,12.034,true], [176.62,1675.67,14.241,1,12.19],
  [176.46,1712.24,12.94,1,11.066], [176.52,1745.1,12.91,2,11.074],
  [176.66,1788.471,11.645,0,9.752], [176.583,1817.258,14.23,1,12.425],
  [176.527,1867.49,14.15,3,12.165], [177.247,1911.969,14.51,0,12.439],
@@ -155,6 +155,11 @@ function clipped(b,[x,z],l){
 // The parallel poles below Lowell end below the distribution arms.
 // Only the taller member of each pair carries the through conductors.
 const companions=[[176.50,1711.783,9.053,true],[176.70,1789.027,9.203,false]]
+function litPost(b,args,l){
+ const [[x,z],a]=args
+ post(b,args,l)
+ lampArm(new Frame(b,x,z,a),l,0)
+}
 function companion(b,[x,z,h,light],l){
  const f=new Frame(b,x,z,pi/2)
  f.pole(0,0,.061,h,.158,0x966042,M.PLANK,.108,l===2?14:9)
@@ -174,7 +179,9 @@ export function bryantLines(nav,insert,lights){
    if(row!==servicePost&&(rows===bryantRun||prev)){
     nav.disc(x,z,h>13.4?.221:.197)
     const draw=row===bryantRun[15]?porticoPost:row===bryantRun[16]?rinconadaPost:a===pi/2?post:branch
-    insert(x,z,draw,[row,a,pins],h+.55)
+    const lamp=rows===bryantRun&&row[5]
+    insert(x,z,lamp?litPost:draw,[row,a,pins],h+.55)
+    if(lamp)lights.add(x-3.419,z,8.286,.62)
    }
    if(prev){
     const len=hypot(x-prev[0],z-prev[1])
