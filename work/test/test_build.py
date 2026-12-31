@@ -181,6 +181,29 @@ class Incremental(unittest.TestCase):
         with self.assertRaises(ValueError):
             view.arguments({'../../outside': (1, 2, 3, 4)}, args)
 
+    def test_focused_trips_preserve_bytes_order_and_continuous_crossings(self):
+        campus = self.base / 'museum.walk'
+        town = self.base / 'university.walk'
+        cross = self.base / 'galvez-cross.walk'
+        first = 'up 0 30 "entry:Phở Hà Nội" 1 2\r\n'.encode()
+        last = b'down 1 60 "theatre" 3 4'
+        campus.write_bytes(b'# up\n\n' + first + b'other 0 30 "quad" 5 6\n' + last)
+        town.write_bytes(b'west 1 30 "theatre" 7 8\n')
+        prefix = (b'left 0 30 -1 1 2 3 4\nright 0 30 -1 3 4 1 2\n'
+                  b'left 1 30 -1 1 2 3 4\n')
+        cross.write_bytes(prefix + b'right 1 30 -1 3 4 1 2\n')
+        routes = [cross, campus, town]
+        selected = check.pick_trips(routes, ['down', 'left', 'up', 'up'])
+        records = []
+        check.travel(lambda name, **args: records.append((name, args)), routes, selected)
+        self.assertEqual(records, [
+            ('stanfordWalk', dict(input_data=first + last, AUTUMN_TRAVEL_PEOPLE='1')),
+            ('stanfordWalk', dict(input_data=prefix, AUTUMN_TRAVEL_PEOPLE='1',
+                                  AUTUMN_CONTINUOUS_TRAFFIC='1')),
+        ])
+        with self.assertRaisesRegex(ValueError, 'west'):
+            check.pick_trips([campus], ['west', 'up'])
+
     def test_observation_height_is_local_to_one_camera(self):
         args = type('Options', (), dict(quality=3, light=1, size=(1600, 1000), pan=0, third=False,
                                         benchmark=False, fov=64, time=93))

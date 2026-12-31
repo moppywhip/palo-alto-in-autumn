@@ -1,6 +1,78 @@
 // Run third-person controls against the packaged survey with no window.
 // Accept an explicit sequence of waypoints or ask the in-game guide.
+// Compile with -DAUTUMN_TRAVEL_RENDERER to compare with full renderer setup.
+#ifdef AUTUMN_TRAVEL_RENDERER
 #include "../mac/Renderer.hh"
+#else
+#include "../mac/Stanford.hh"
+#include "../mac/CampusReader.hh"
+
+// Travel needs the same CampusWalk, parked vehicles and City::clearance
+// geometry as Renderer, but never draws. Borrow the mapped survey and
+// retain only reordered index buffers for tiles with clear glass.
+struct TravelScene {
+ vector<vector<uint32_t>> indices;
+ void floors(CampusWalk& walk,NSData* data){
+  CampusData survey(data);
+  walk.surfaces.resize(survey.lines);
+  memcpy(walk.surfaces.data(),survey.materials,survey.lines*sizeof(CampusWalk::Surface));
+  walk.survey=data;
+  auto& src=survey.src;
+  if(uintptr_t(src.begin)%alignof(Vertex)){
+   // Legacy OVAL0001 files can end the image section between words.
+   walk.survey=[NSData dataWithBytes:src.begin length:src.end-src.begin];
+   src=SurveyCursor(walk.survey);
+  }
+  walk.runs.reserve(1070000);
+  walk.cells.reserve(204000);
+  for(uint32_t i=0;i<survey.count;i++){
+   const auto tile=survey.tile();
+   auto v=(const Vertex*)tile.vertices;
+   auto ix=(const uint32_t*)tile.indices;
+   tile.validate(v,ix,survey.lines);
+   // Stanford::load moves glass to the end, preserving both orders.
+   // Replicate that before addFloor groups triangles into 16-face runs.
+   vector<uint32_t> panes;
+   for(auto it=ix;it<ix+tile.m;it+=3){
+    const auto& a=v[*it];
+    if(walk.surfaces[(int(a.mat)+64)*256+a.ao].detail==Stanford::clearGlass){
+     if(panes.empty())indices.emplace_back(ix,it);
+     panes.insert(panes.end(),it,it+3);
+    }else if(!panes.empty())indices.back().insert(indices.back().end(),it,it+3);
+   }
+   if(!panes.empty()){
+    indices.back().insert(indices.back().end(),panes.begin(),panes.end());
+    ix=indices.back().data();
+   }
+   walk.addFloor(v,ix,tile.m);
+  }
+  src.finish();
+ }
+ void load(City& city){
+  auto base=city.base;
+  if([NSFileManager.defaultManager fileExistsAtPath:path(base,@"grove.bin")])
+   loadPlants(mapFile(base,@"grove.bin"),city.campus);
+  if([NSFileManager.defaultManager fileExistsAtPath:path(base,@"campus.bin")]){
+   floors(city.campus,mapFile(base,@"campus.bin"));
+   if(!city.campus.paths.empty())campusParking(city.base,city.campus,&city.parked);
+  }
+  // City::clearance tests model 10*key+1 for parked and moving cars.
+  // Keep every catalog entry at that level, including shuttles.
+  constexpr int level=1;
+  for(NSNumber* ident in city.catalog)@autoreleasepool{
+   int key=ident.intValue;
+   MeshArchive::Record src;
+   auto shape=city.archive.read(MeshArchive::Actor,key,level,src)?city.mesh(nil,&src):
+     city.mesh([city.game invokeMethod:@"asset" withArguments:@[ident,@(level)]]);
+   if(key<12){
+    auto file=mapFile(base,[NSString stringWithFormat:@"%02d.car",key]);
+    shape=vehicleMesh(city.dev,file,key,level,shape);
+   }
+   city.models[key*10+level]=shape;
+  }
+ }
+};
+#endif
 #include <iomanip>
 #include <sstream>
 #include <iostream>
@@ -57,17 +129,20 @@ static int trip(City& city,const std::string& input){
  const bool continuous=getenv("AUTUMN_CONTINUOUS_TRAFFIC")!=nullptr;
  const double initial=continuous?trafficClock:81;
  const bool populated=getenv("AUTUMN_TRAVEL_PEOPLE")!=nullptr;
+ const bool traceCamera=getenv("AUTUMN_CAMERA_TRACE")!=nullptr;
  float gap=4,nearX=0,nearZ=0,wheels=4,wheelX=0,wheelZ=0;
  int closest=-1;
  float threshold=bike?.43f:.185f;
  while(step<route.size()&&n<hz*2100){@autoreleasepool{
   float3 p=city.p.pos();auto lens=city.lens().pos();
-  float2 d=route[step]-p.xz;
+  float da=0;
   if(goal>=0){if(!city.guiding)break;}
-  else if(length_squared(d)<sq(threshold)){step++;continue;}
-  float turn=atan2f(d.y,d.x)-city.p.a;
-  turn=atan2f(sinf(turn),cosf(turn));
-  float da=goal>=0?0:turn;
+  else{
+   const float2 d=route[step]-p.xz;
+   if(length_squared(d)<sq(threshold)){step++;continue;}
+   const float turn=atan2f(d.y,d.x)-city.p.a;
+   da=atan2f(sinf(turn),cosf(turn));
+  }
   auto t=seconds();
   city.tick(dt,0,goal>=0?0:1,da,0,flags,1);n++;
   auto next=city.p.pos();
@@ -76,7 +151,7 @@ static int trip(City& city,const std::string& input){
   if(!simd_all(simd_abs(next)<1.e4f)||disp>std::max(1.f,14.f*dt)||fabsf(next.y-p.y)>.59f){
    printf("%s position changed unexpectedly at %.3f %.3f, moved %.2f, height %.2f\n",name.c_str(),p.x,p.z,disp,next.y-p.y);return 1;
   }
-  if(getenv("AUTUMN_CAMERA_TRACE")&&n>8&&length(lens-city.lens().pos())>std::max(eye,.52f)){
+  if(traceCamera&&n>8&&length(lens-city.lens().pos())>std::max(eye,.52f)){
    for(auto a:city.traffic)if(a.kind==2&&length(p.xz-float2{a.x,a.z})<8.f)
     printf("  close vehicle [%d] %d at %.3f %.3f %.3f heading %.3f speed %.3f\n",n,a.key,a.x,a.y,a.z,a.angle,a.data[2]);
   }
@@ -113,7 +188,7 @@ static int trip(City& city,const std::string& input){
   dy=std::max(dy,fabsf(p.y-next.y));
   if(n>8&&fabsf(da)<.017f){
    float delta=length(lens-city.lens().pos());
-   if(delta>std::max(eye,.52f)&&getenv("AUTUMN_CAMERA_TRACE")){
+   if(delta>std::max(eye,.52f)&&traceCamera){
     float3 end=city.lens().pos();
     printf("  camera %s [%d] player %.2f %.2f yaw %.3f, %.2f m from (%.2f %.2f %.2f) to (%.2f %.2f %.2f)\n",
       name.c_str(),n,next.x,next.z,city.p.a,delta,lens.x,lens.y,lens.z,end.x,end.y,end.z);
@@ -144,7 +219,12 @@ int main(int argc,char**argv){
  @autoreleasepool{try{
   auto dev=MTLCreateSystemDefaultDevice();if(!dev)return 2;
   City city(dev,argc<2?@"build/ready":[NSString stringWithUTF8String:argv[1]]);
+#ifdef AUTUMN_TRAVEL_RENDERER
   Renderer renderer(dev,city);
+#else
+  TravelScene travel;
+  @autoreleasepool{travel.load(city);}
+#endif
   int issues=0;
   std::string text;
   while(std::getline(std::cin,text)){
