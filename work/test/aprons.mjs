@@ -10,6 +10,17 @@ const {abs,hypot}=Math
 const served=nav.drives.filter(a=>connection(a.drive)),shared=nav.aprons.filter(k=>k[9])
 assert(served.length>.85*nav.drives.length)
 assert(shared.length>40)
+// The ramp tables index the original ground tiles. Deleting a lot from
+// the array can silently relocate hundreds of sidewalk and grass patches,
+// even where the floor used for walking still seems correct.
+for(const [i,sections]of Object.entries(d.cutwalk)){
+ const [a,b,A,B]=bounds(d.s[i][1])
+ for(const [,ring]of sections){
+  const [x,z,X,Z]=bounds(ring)
+  assert(x<A+.04&&X>a-.04&&z<B+.04&&Z>b-.04,
+   'surface '+i+' has a ramp on a different tile at '+[x,z])
+ }
+}
 let stepped=0
 const curb=nav.curbCuts.flat().map(p=>[p,...bounds(p)])
 const grass=nav.groundCuts.flat().filter(p=>p[0]===0).map(p=>[p,...bounds(p[1])])

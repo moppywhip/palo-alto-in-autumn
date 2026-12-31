@@ -60,8 +60,11 @@ export function mitchellSurvey(data){
  data.mitchell400=true
  // Replace the approximate five-point lot before procedural placement.
  data.lots=data.lots.filter(([,p])=>!(p[0]===-289.02&&p[1]===-198.02))
- data.s=data.s.filter(([k,p])=>!(k===6&&p[0]===-288.85&&p[1]===-192.27))
- surf(data,6,ring)
+ // Road crossings and curb cuts refer to the original surface indices.
+ // Splicing this lot would move later sidewalks out from under their cuts.
+ const index=data.s.findIndex(([k,p])=>k===6&&p[0]===-288.85&&p[1]===-192.27)
+ if(index<0)surf(data,6,ring)
+ else data.s[index]=[6,ring.flat()]
  surf(data,2,[...fast.slice(1),...rev(front)])
  surf(data,2,box(-304.831,-176.946,-288.243,-171.941))
  surf(data,2,box(-313.824,-177.789,-305.232,-174.947))
