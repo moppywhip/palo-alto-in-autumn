@@ -156,6 +156,19 @@ def surveyed_edges():
     reconnect(edges,.34,-1.01)
     reconnect(edges,8.75,.566)
     reconnect(edges,49,.985)
+    # On Seale two nearly straight tangents meet inside the flared apron
+    # at 310. Carry the eastern tangent 2.62 m farther west. This moves
+    # the joint clear of both wings while changing the curb by < 2 cm.
+    # Do it here so the sidewalk offsets and the road share the joint.
+    joint=(205.992,1971.001)
+    for i,edge in enumerate(edges):
+        if edge.distance(Point(joint))>.005:
+            continue
+        points=list(edge.coords)
+        for j in (0,-1):
+            if dist(points[j],joint)<.005:
+                points[j]=(203.37,1970.99885)
+        edges[i]=LineString(points)
     return edges
 
 # Construction and changes of road class leave open ends even after

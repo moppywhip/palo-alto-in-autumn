@@ -16,4 +16,6 @@ import {twin} from './bryantRinconadaTwin.js'
 import {roundLight} from './bryantRinconadaRound.js'
 import {craft} from './bryantRinconadaCraft.js'
 import {picket,picketGarage} from './bryantRinconadaPicket.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage]
+import {split} from './bryantRinconadaSplit.js'
+import {lanternsHouse,lanternGarage} from './bryantRinconadaLanterns.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage]
