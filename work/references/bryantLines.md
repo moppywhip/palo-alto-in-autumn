@@ -13,3 +13,9 @@ The [northwest corner](https://www.mapillary.com/app/?pKey=1847510892668739&focu
 Run `node test/bryantLines.mjs` to check the pole locations, pin heights, cable sag, signal assemblies and walk between the two ramps. `test/bryantOutings.mjs` checks the simulated stops.
 
 At the 1975 driveway the pole foot is at (176.44, 2063.99). Its head at 13.21 m moves about 0.19 m toward the street and 0.44 m north. The three conductor levels are approximately 7.75, 11.40 and 13.14 m. The arms and spool fittings are reconstructed about the leaning centre line. Band colours and small fittings are estimates.
+
+## Paired poles on the Lowell block
+
+The January 2025 [view from the Lowell approach](https://www.mapillary.com/app/?pKey=869895115005881&focus=photo&x=.001&y=.465&zoom=.398) shows a lamp over Bryant. The closer [view of its base](https://www.mapillary.com/app/?pKey=8918556524929932&focus=photo&x=.501&y=.473&zoom=.412) shows two timber posts with yellow bands. The 3DEP returns put the main arm near 12.9 m and the lighter pole approximately half a metre away.
+
+The [driveway farther south](https://www.mapillary.com/app/?pKey=1300252964542023&focus=photo&x=.501&y=.466&zoom=.397) has a similar pair. The two arms in the 3DEP data sit near 11.7 m and 9.8 m. Both shafts are clear of the driveway. Secondary pole heights, bands and fittings are estimates.

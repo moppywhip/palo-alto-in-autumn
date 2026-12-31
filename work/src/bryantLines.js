@@ -4,7 +4,7 @@
 import {Frame} from './mesh.js'
 import {M,pi,rng,hypot,atan2} from './palette.js'
 import {bush} from './garden.js'
-import {post,sag,support} from './lineHardware.js'
+import {post,sag,support,lampArm} from './lineHardware.js'
 import {servicePost,serviceTip} from './bryantCaliforniaPole.js'
 
 const timber=0x826049,steel=0x807f76,cable=0x38352e
@@ -13,7 +13,7 @@ export const bryantRun=[
  [176.76,1572.21,14.42,3,12.64], [176.806,1596.411,14.45,1,12.45],
  [176.62,1630.1,14.195,3,12.034], [176.62,1675.67,14.241,1,12.19],
  [176.46,1712.24,12.94,1,11.066], [176.52,1745.1,12.91,2,11.074],
- [176.666,1787.693,11.645,0,9.752], [176.583,1817.258,14.23,1,12.425],
+ [176.66,1788.471,11.645,0,9.752], [176.583,1817.258,14.23,1,12.425],
  [176.527,1867.49,14.15,3,12.165], [177.247,1911.969,14.51,0,12.439],
  [176.465,1955.15,14.22,0,12.36], [176.476,1984.24,14.35,3,12.47],
  [176.53,2019.099,14.55,1,12.45], [176.44,2063.99,12.837,1,11.097],
@@ -152,6 +152,20 @@ function clipped(b,[x,z],l){
  bush(new Frame(b,x,z),0,.109,0,.485,.731,0x485e2b,rng(251065),l)
 }
 
+// The parallel poles below Lowell end below the distribution arms.
+// Only the taller member of each pair carries the through conductors.
+const companions=[[176.50,1711.783,9.053,true],[176.70,1789.027,9.203,false]]
+function companion(b,[x,z,h,light],l){
+ const f=new Frame(b,x,z,pi/2)
+ f.pole(0,0,.061,h,.158,0x966042,M.PLANK,.108,l===2?14:9)
+ f.pole(0,0,h+.06,.022,.11,0x584238,M.METAL,.104,9)
+ if(light)lampArm(f,l,0)
+ if(!l)return
+ for(let y of [.692,1.009,1.326])f.pole(0,0,y,.058,.164,0xf3be35,M.MATTE,.16,10)
+ f.pole(-.052,.139,.144,h-.446,.018,steel,M.METAL,.016,5)
+ for(let y of [.529,2.385,4.39,6.57,h-.375])f.pole(0,0,y,.025,.163-y*.005,steel,M.METAL,.162-y*.005,9)
+ f.box(0,1.737,.155,.107,.082,.016,0xd7ccb2,M.METAL)
+}
 export function bryantLines(nav,insert,lights){
  function run(rows,a){
   let prev
@@ -170,6 +184,12 @@ export function bryantLines(nav,insert,lights){
   }
  }
  run(bryantRun,pi/2)
+ for(const row of companions){
+  const [x,z,h,lamp]=row
+  nav.disc(x,z,.166)
+  insert(x,z,companion,row,h+.42)
+  if(lamp)lights.add(x-3.419,z,8.286,.62)
+ }
  run(northCalifornia,northAngle)
  const [x,z]=washingtonRun[1]
  run(washingtonRun,atan2(washington[1]-z,washington[0]-x))

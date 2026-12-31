@@ -43,9 +43,9 @@ function conduit(f,low,l,k){
  }
 }
 
-function lampArm(f,l){
- // Shallow cobra head on a pair of tension rods, out over Lincoln.
- const q=f.sub(0,0,-.163)
+export function lampArm(f,l,angle=-.163){
+ // Shallow cobra head on a pair of tension rods.
+ const q=f.sub(0,0,angle)
  for(let y of [7.302,8.099])q.box(0,y,.168,.173,.192,.117,steel,M.METAL)
  q.pipe([0,7.303,.183],[0,8.294,2.519],.042,steel,M.METAL,.031,8)
  q.pipe([0,8.117,.184],[0,8.349,3.163],.051,steel,M.METAL,.043,8)

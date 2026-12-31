@@ -48,7 +48,9 @@ const nav={disc(x,z){
 },wall(){},height:(x,z)=>g.height(x,z),rect(){}}
 const light={add(){}}
 bryantLines(nav,insert,light)
-assert.equal(checked.size,bryantRun.length-1+northCalifornia.length-1+washingtonRun.length-1+1)
+assert.equal(checked.size,bryantRun.length-1+northCalifornia.length-1+washingtonRun.length-1+1+2)
+assert(checked.has('176.5/1711.783')&&checked.has('176.7/1789.027'))
+assert(!g.occupied(176.59,1787.693,.285),'old pole blocks apron at 1749')
 assert(!checked.has(servicePost[0]+'/'+servicePost[1]))
 assert(g.occupied(...brace,.03)&&g.occupied(servicePost[0],servicePost[1],.04))
 for(const side of [-1,1]){
