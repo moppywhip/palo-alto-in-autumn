@@ -1,0 +1,17 @@
+import {civic,civicPark} from './calBirchCivic.js'
+import {cambridge} from './calBirchCambridge.js'
+import {sherman} from './calBirchGarage.js'
+import {summit} from './calBirchSummit.js'
+import {ballet} from './calBirchBallet.js'
+import {paint} from './calBirchPaint.js'
+import {fit} from './calBirchFit.js'
+import {arcade} from './calBirchArcade.js'
+import {hotel} from './calBirchHotel.js'
+import {offices} from './calBirchOffices.js'
+import {kitchen} from './calBirchKitchen.js'
+import {trattoria} from './calBirchItalian.js'
+import {bakery} from './calBirchBakery.js'
+import {withPromenade} from './calBirchPromenade.js'
+export {calBirchGuests} from './calBirchSeats.js'
+export const calBirchFronts=[summit,ballet,paint,arcade,fit,hotel,offices,kitchen,trattoria,bakery].map(withPromenade)
+export const calBirch=[...calBirchFronts,sherman,cambridge,civic,civicPark]
