@@ -80,6 +80,19 @@ function arrangeParked(world){
   if(!entries.has(key))entries.set(key,[])
   entries.get(key).push([a,b])
  }
+ // A measured curb cut can be offset from the centre of a driveway,
+ // or serve several homes without a driveway on either house record.
+ // Keep its whole mouth clear, including the flares. Check the footprint
+ // after choosing the vehicle so rejecting it doesn't reroll the block.
+ const cuts=new Map()
+ for(const cut of nav.aprons){
+  const [x,z,u,v,w]=cut
+  for(let i=floor((x-w-4)/9);i<=floor((x+w+4)/9);i++)for(let j=floor((z-w-4)/9);j<=floor((z+w+4)/9);j++){
+   const key=i*1000+j
+   if(!cuts.has(key))cuts.set(key,[])
+   cuts.get(key).push(cut)
+  }
+ }
  world.garaged=all.length
  // Three bays on the former service station forecourt at 799 Alma.
  for(let [x,z,a,model,paint] of [[-140,398,.016,1,0x913022],[-140,402,-.031,2,0xe6e1da],[-153,393,-pi*.5+.014,6,0x3c4a56]]){
@@ -105,6 +118,13 @@ function arrangeParked(world){
  }
  function place(x,z,a,model,color,delta=0){
   let [L,W]=specs[model],f=new Frame(null,x,z,a)
+  const near=cuts.get(zone(x,z))
+  if(near)for(let [X,Z,u,v,w] of near){
+   const dx=x-X,dz=z-Z
+   if(abs(dz*u-dx*v)>2.56)continue
+   const reach=(abs(f.u*u+f.v*v)*L+abs(f.v*u-f.u*v)*W)*.5
+   if(abs(dx*u+dz*v)<w+reach+.24)return false
+  }
   // Florence entrance and exit lanes, 445 Bryant garage.
   if(x>251&&x<259&&z> -85.45&&z< -70.14)return false
   // Public garage through-drive. Test the ends of the car against

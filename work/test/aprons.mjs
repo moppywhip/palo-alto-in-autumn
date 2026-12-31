@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {apron,connection,grade} from '../src/aprons.js'
 import {Batch,inside,projectToSegment,bounds} from '../src/mesh.js'
+import {box} from './parkedCars.mjs'
 import {World} from '../src/world.js'
 import {onRamp} from '../src/crosswalk.js'
 const d=JSON.parse(readFileSync('geo/world.json')),world=new World(d,null),nav=world.nav
@@ -53,5 +54,23 @@ assert(endOfLane[4]-endOfLane[6]>2.7)
 const double=nav.aprons.find(p=>p[7]===50616)
 assert(double&&abs(double[0]-47.609)<.08&&abs(double[1]-848.98)<.08)
 assert(double[4]-double[6]>2.418)
-console.log({slopes:nav.aprons.length,shared:shared.length,driveways:served.length,stepped})
+// A parked bumper can still cover the lowered strip when the vehicle
+// centre clears the house's recorded drive. Project both ends onto
+// the actual curb axis, including vehicles parked at a slight angle.
+let edges=0
+for(const row of world.life.list){
+ if(row[5]!==0)continue
+ const car=box(row)
+ for(const cut of nav.aprons){
+  if(abs(cut[0]-car.x)>cut[4]+4||abs(cut[1]-car.z)>cut[4]+4)continue
+  const [x,z,u,v,w]=cut
+  if(abs((car.z-z)*u-(car.x-x)*v)>2.56)continue
+  const [mid,radius]=car.limits(u,v)
+  const gap=abs(mid-x*u-z*v)-radius-w
+  assert(gap>.239,`car at ${car.x}, ${car.z} leaves ${gap}m at curb ${cut[7]}`)
+  edges++
+ }
+}
+assert(edges>50)
+console.log({slopes:nav.aprons.length,shared:shared.length,driveways:served.length,stepped,edges})
 
