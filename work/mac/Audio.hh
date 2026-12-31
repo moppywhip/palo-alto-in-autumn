@@ -236,9 +236,13 @@ struct Audio {
   }
   rail.pan=pan*.74f;
   set(rail,.31f*train);
-  float u=-194.236f-x,v=-600.36f-z,range=hypotf(u,v);
+  // The two bells are well outside each other's audible radius.
+  const bool churchill=city.oldPaloAlto&&z>402.f;
+  float u=(churchill?-194.089f:-194.236f)-x,v=(churchill?1404.f:-600.36f)-z,range=hypotf(u,v);
   crossing.pan=std::clamp((-sinf(p.a)*u+cosf(p.a)*v)/std::max(10.f,range),-1.f,1.f)*.85f;
-  float phase=std::min(fmodf(time+104.f,207.f),fmodf(time+64.f,207.f));
+  const float railTime=time+city.railOffset;
+  float phase=churchill?std::min(fmodf(railTime+136.97681f,207.f),fmodf(railTime+31.02319f,207.f)):
+    std::min(fmodf(railTime+104.f,207.f),fmodf(railTime+64.f,207.f));
   set(crossing,phase<34.67f?.118f*sq(sat(1-range/117.f)):0);
  }
 };

@@ -260,12 +260,13 @@ struct Renderer {
   float3 dir=p.dir(),r=side(dir),u=cross(r,dir),sun=normalize(sky.angle);
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.walker=vec4(city.p.pos(),time);
+  f.railOffset=city.railOffset;
   f.pastWalker=history?previous.walker:f.walker;
   std::copy(pianoAction.begin(),pianoAction.end(),f.action);
   std::copy_n(history?previous.action:f.action,pianoAction.size(),f.pastAction);
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
   f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
-  f.probeGrid=float4{ProbeColumns*ProbeAcross,ProbeBands*ProbeDown,ProbeSpan,ProbeHeight};
+  f.probeGrid=float4{ProbeColumns*ProbeAcross,float(art.probeBands*ProbeDown),ProbeSpan,ProbeHeight};
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
   f.forward=vec4(dir);f.right=vec4(r*tx,w/h);f.up=vec4(u*ty,.5f*h/ty);
@@ -493,7 +494,9 @@ struct Renderer {
    float d=hypotf(p.x-a.x,p.z-a.z);
    float extent=a.kind==4?14.82f:a.kind==2?(a.key>=86?6.633f:3.64f):2.18f;
    if(a.kind==3&&(!wind||d>42.f))return;
-   if(d>range+extent||d>(a.kind==4?270.f:quality==0?115.f:192.f))return;
+   const bool railway=a.kind==4&&city.oldPaloAlto;
+   const float end=railway?std::min(range+12.f,309.f):a.kind==4?270.f:quality==0?115.f:192.f;
+   if(d>range+extent||d>end)return;
    if(moving&&cast&&pass!=2)return;
    if(!frustum.sees(float3{a.x,a.y+.99f,a.z},extent))return;
    if(!cast&&(a.kind==5||a.kind==2)&&
@@ -505,7 +508,11 @@ struct Renderer {
    }
    if(a.kind==5)l=d<near*.31f?2:d<mid*.464f?1:0;
    if(cast)l=std::min(l,1);
-   groups[10*a.key+l].push_back(asActor(a));
+   auto instance=asActor(a);
+   // Keep the train solid through the original high quality draw range.
+   // The distant cars then taper before the first unseen approach pose.
+   if(railway)instance.pigment.w=1.f-curve(end-39.f,end,d);
+   groups[10*a.key+l].push_back(instance);
   };
   struct PaneDraw {Geom mesh;NSUInteger first,count;};
   vector<PaneDraw> transparent;

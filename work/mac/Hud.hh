@@ -139,14 +139,25 @@ struct Hud {
  }
  void eyebrow(NSString* s,Rect r,C c,int alignment=-1){label(s.uppercaseString,r,bold(10.5),c,alignment,1.68);}
  #include "DiningHud.hh"
+ NSString* transitStop(int id){
+  switch(id){
+   case 1:return @"University Circle";
+   case 2:return @"Campus Oval";
+   case 3:return @"Palo Alto";
+   case 4:return @"California Avenue";
+   default:return @"";
+  }
+ }
  void shuttleHud(){
   double x=w>1000?30:21,y=h-x-25;
   auto b=box(x,y-25,243,50);
   glass(b,25,false,false);
-  circle(x+26,y,33,ink(0x8d1e32));
-  label(@"P",box(x+10,y-14,32,28),bold(17),white,0);
-  eyebrow(@"Marguerite",box(x+52,y-19,178,17),gold);
-  label(city.shuttle==2?@"Campus Oval":@"University Circle",box(x+51,y-4,185,20),bold(14.7),cream,-1);
+  bool train=city.shuttle>=3;
+  circle(x+26,y,33,ink(train?0xb72d34:0x8d1e32));
+  if(train)icon(@"tram.fill",x+26,y,17,white);
+  else label(@"P",box(x+10,y-14,32,28),bold(17),white,0);
+  eyebrow(train?@"Caltrain":@"Marguerite",box(x+52,y-19,178,17),gold);
+  label(transitStop(city.shuttle),box(x+51,y-4,185,20),bold(14.7),cream,-1);
   double width=253;
   b=box(w-x-width,y-21,width,42);
   glass(b,21,true,over(b));
@@ -275,8 +286,9 @@ struct Hud {
   NSString* msg=movie?(city.auditorium>0?@"Watch Still October":@"Watch The Last Ridge"):table?[@"Order " stringByAppendingString:city.tableLocation]:bench?@"Take a seat":@"Walk to Paly";
   if(city.recital==1)msg=@"Play the grand piano";
   if(bus){
-   auto dest=city.platform==1?@"Campus Oval":@"University Circle";
-   msg=[NSString stringWithFormat:@"%@ P   ·   %@",city.boarding?@"Board":@"Wait for",dest];
+   bool train=city.platform>=3;
+   auto dest=transitStop((train?7:3)-city.platform);
+   msg=[NSString stringWithFormat:@"%@ %@   ·   %@",city.boarding?@"Board":@"Wait for",train?@"Caltrain":@"P",dest];
   }
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];
@@ -286,8 +298,8 @@ struct Hud {
   double ww=length(msg,f)+91+(trail?29:0);
   Rect guide=box(pad,y-21.5,ww,43);
   glass(guide,22,true,over(guide));
-  hit(guide,(bench||movie)?A::seat:A::guide,0,city.recital?@"Play the grand piano   Q":bus?@"Ride Marguerite   Q":(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
-  icon(city.recital?@"pianokeys":bus?@"bus.fill":movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
+  hit(guide,(bench||movie)?A::seat:A::guide,0,city.recital?@"Play the grand piano   Q":bus?[msg stringByAppendingString:@"   Q"]:(bench||movie)?@"Take a seat   Q":city.guiding?@"Pause the walk":@"Follow the walking route");
+  icon(city.recital?@"pianokeys":city.platform>=3?@"tram.fill":bus?@"bus.fill":movie?@"film":table?@"fork.knife":bench?@"chair":trail?(city.guiding?@"pause.fill":@"play.fill"):@"point.topleft.down.curvedto.point.bottomright.up",pad+23,y,15.4,moss);
   label(msg,box(pad+42,y-17,ww-46,34),f,dark,-1);
   key((bench||movie)?@"Q":@"G",nx(guide)-(trail?55:26),y,true);
   if(trail){

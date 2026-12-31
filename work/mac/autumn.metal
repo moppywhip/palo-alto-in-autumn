@@ -258,6 +258,58 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
   }
  }
 }
+// Windows at the old Fine Arts theatre. Head, eyes and ears share a
+// single yaw pivot. Local eye and ear displacements precede the rotation.
+// Both vertex passes use this same clock and the walker's position.
+inline bool kittenVertex(float2 uv,int m){
+ return uv.y<=-8388608.f&&(m==0||m==18);
+}
+inline void kittenMotion(thread float3& p,thread float3& n,float2 uv,float4 walker){
+ uint u=uint(uv.x),v=uint(-uv.y),part=v&7u;
+ float id=float((v>>3)&31u);
+ bool sleep=(u&8388608u)!=0u,tail=part==4u;
+ float2 r=(float2(u&2047u,(u>>11)&2047u)-1024.f)*(tail?1.f/1024.f:1.f/4096.f);
+ float t=walker.w+5.6713f*id,angle=0.f;
+ if(tail){
+  // Steady base, slow sweep, a little wave travelling down to the tip.
+  float along=float((v>>8)&32767u)/32767.f;
+  float ease=.28f+.72f*smoothstep(-.33f,.72f,cos(.622f*t));
+  angle=(sleep?.029f:.161f)*along*ease*sin(2.223f*t-1.637f*along);
+ }else{
+  float yaw=float(((u>>16)&64u)|((v>>17)&63u))*.0490873852f;
+  float2 nose=float2(cos(yaw),sin(yaw));
+  float offset=(float((v>>8)&511u)-256.f)/2048.f;
+  float phase=.526f*t+.31f*sin(.71f*t);
+  if(!sleep){
+   // Settle between glances. Only track a passer-by in front, tapering
+   // off the response at the pane and at the far side of the sidewalk.
+   float2 delta=walker.xz-(p.xz-r);
+   float dist=length(delta);
+   float2 to=delta/max(.16f,dist);
+   float attention=(1.f-smoothstep(1.5f,4.9f,dist))*smoothstep(.08f,.64f,dot(to,nose));
+   float glance=sin(phase)*smoothstep(-.47f,.58f,cos(t*.844f));
+   angle=.114f*glance+.242f*attention*dot(to,float2(nose.y,-nose.x));
+   if(part==2u||part==3u){
+    // A short close, then a slower opening. Catchlights move with iris.
+    float beat=fract(t*(.176f+.017f*sin(id*1.73f)));
+    float close=smoothstep(.17f,.186f,beat)*(1.f-smoothstep(.199f,.232f,beat));
+    p.y-=.969f*close*offset;
+   }
+  }
+  if(part>=5u){
+   float beat=fract(.113f*t+.147f*float(part));
+   float twitch=smoothstep(.50f,.522f,beat)*(1.f-smoothstep(.522f,.569f,beat));
+   float2 lean=nose*((sleep?.092f:.194f)*twitch);
+   r+=lean*max(0.f,offset);
+   n=normalize(float3(n.x,n.y-dot(n.xz,lean),n.z));
+   p.xz+=lean*max(0.f,offset);
+  }
+  p.y+=(sleep?.0017f:.0011f)*sin(2.194f*t);
+ }
+ float2 basis=float2(cos(angle),sin(angle));
+ p.xz+=turn(r,basis)-r;
+ n.xz=turn(n.xz,basis);
+}
 // Doors are rigid groups, authored relative to a vertical hinge. Both the
 // glass and handle vertices rotate, even when emitted in different passes.
 inline bool hinged(float2 uv){return uv.y>2048.f&&abs(uv.x)>2048.f;}
@@ -285,10 +337,23 @@ inline half2 hingeMotion(float3 p,Vertex a,constant Frame& f){
  if(now.w>.005f&&before.w>.005f)return half2(pixelUV(before)-pixelUV(now));
  return 0;
 }
-// Elbows stay horizontal at the railway crossing. Both the direct and
-// the shadow pass use the train clock in track.js / train.js.
+// Only the Palo Alto Avenue gates fold at the elbow. At Churchill the
+// two road arms and the four footway arms rise in one piece. The direct
+// and shadow passes share the phases stored in caltrainChurchill.js.
 inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,float2 uv,int m,float time){
- float2 offset=float2(time-127.f,time-167.f);
+ if(uv.y< -4216.f){
+  // The upper heads at California Avenue turn to stop as the first
+  // axle passes. Southbound includes the station dwell before release.
+  bool south=uv.x>0.f;
+  float elapsed=time-(south?138.864895f:145.442286f);
+  elapsed-=207.f*floor(elapsed/207.f);
+  float release=south?60.f:31.f;
+  float lamp=elapsed<release?1.f:(elapsed<release+19.f?2.f:3.f);
+  col.rgb=abs(uv.x)==lamp?col.rgb*1.58f:float3(.011f,.012f,.013f);
+  return;
+ }
+ bool churchill=p.z>1300.f;
+ float2 offset=churchill?float2(time-94.02319f,time-199.97681f):float2(time-127.f,time-167.f);
  float2 next=offset-207.f*floor((offset+24.f)/207.f);
  float t=min(next.x,next.y);
  bool tip=uv.y< -4104.f;
@@ -300,10 +365,10 @@ inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,flo
  if(uv.y< -4152.f)return;
  float angle=1.474f*(1.f-smoothstep(-18.f,-12.31f,t)+smoothstep(6.62f,10.61f,t));
  float d=sign(uv.x),c=cos(angle),s=d*sin(angle);
- if(tip){
+ if(tip&&!churchill){
   p.yz+=4.032f*float2(d*s,d*(c-1.f));
  }else{
-  float2 pivot=float2(1.364f,-abs(uv.x)),rot=float2(c,s);
+  float2 pivot=float2(1.364f,churchill?abs(uv.x):-abs(uv.x)),rot=float2(c,s);
   p.yz=pivot+turn(p.yz-pivot,rot);
   n.yz=turn(n.yz,rot);
  }
@@ -345,9 +410,10 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  model(p,n,c,m,ob,f);
- if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
+ if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w+f.railOffset);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
  else if(hinged(a.uv))swing(p,n,a.uv,f.walker);
+ else if(kittenVertex(a.uv,m))kittenMotion(p,n,a.uv,f.walker);
  if(m==149){
   float t=f.eyeTime.w*6.43f+a.uv.x;
   float h=a.uv.y;
@@ -377,7 +443,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  Draw o;o.fromEye=p-f.eyeTime.xyz;o.position=projectEye(o.fromEye,f);
  const bool hasPriorPose=ob.spin.w==5.f&&ob.last.x>0.5f;
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
- if(ob.spin.w==1.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
+ if(ob.spin.w==1.f||ob.spin.w==4.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
  if(ob.spin.w==1.f&&ob.last.w>0.f)o.fade=shootCoverage(int(ranks[k]),ob.last.w,f.breeze.z);
  o.loose=ob.spin.w==3.f;
  // Only a blade about to cross the actual near plane loses coverage.
@@ -400,6 +466,15 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
    a.uv=float2((pack>>26u)*2u,0u)+float2(pack&8191u,(pack>>13u)&8191u)/8192.f;
    c=1.f;
   }
+ }
+ if(kittenVertex(a.uv,m)){
+  if(f.shake.w>.00001f){
+   float3 then=a.p,oldN=n;
+   kittenMotion(then,oldN,a.uv,f.pastWalker);
+   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
+   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+  }
+  a.uv=float2(0);
  }
  if(hasPriorPose&&f.shake.w>.00001f){
   // Reproject the deformed mesh from the previous rendered pose. A single
@@ -490,7 +565,11 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
   float amplitude=objects[idx].pigment.w*flexibility(p-objects[idx].center.xyz);
   p+=canopyShift(p,a.uv,m,f.breeze.x,amplitude*edge);
  }
- if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w);
+ if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w+f.railOffset);
+ if(kittenVertex(a.uv,m)){
+  kittenMotion(p,n,a.uv,f.walker);
+  a.uv=float2(0);
+ }
  Cast o;o.position=proj*float4(p,1);o.uv=a.uv;o.mat=m;
  o.fade=1.h;o.phase=0.f;
  if(objects[idx].spin.w==1.f&&objects[idx].last.w>0.f){
@@ -1824,6 +1903,12 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 #include "Aquarius.metal"
 #include "Fixtures.metal"
 #include "Tumbler.metal"
+#include "CalUnder.metal"
+// The contact map is always two texels per metre. Its southern edge
+// follows the staged streets, so use the dimensions of the supplied art.
+inline float2 contactUV(float2 p,texture2d<half> scatter){
+ return (p+float2(1216,960))/(.5f*float2(scatter.get_width(),scatter.get_height()));
+}
 float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,float blocked,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
@@ -1835,7 +1920,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
  float3 ambient=mix(hemi,bounced.rgb+hemi*.106f,bounced.w*.844f)*sqr(ao);
  float3 direct=f.day.rgb*ndotl*shade*min(1.f,1.18f*ao);
  if(p.y<5.f&&p.y>-.25f){
-  float3 spot=float3(scatter.sample(linearClamp,(p.xz+float2(1216,960))/float2(2304,2560)).rgb);
+  float3 spot=float3(scatter.sample(linearClamp,contactUV(p.xz,scatter)).rgb);
   float ambientShadow=(1-spot.r)*(1-smoothstep(.072f,1.716f,p.y));
   ambient*=1-ambientShadow*(.862f-.451f*bounced.w);
   direct*=1-ambientShadow*.431f;
@@ -1887,7 +1972,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float wash=.119f+.164f*height+.245f*shelf+.129f*spot+.171f*f.mood.z;
   float occlusion=1;
   if(p.y<1.066f){
-   occlusion=float(scatter.sample(linearClamp,(p.xz+float2(1216,960))/float2(2304,2560)).r);
+   occlusion=float(scatter.sample(linearClamp,contactUV(p.xz,scatter)).r);
    occlusion=mix(.212f+.788f*occlusion,1.f,smoothstep(.17f,1.f,p.y));
   }
   ambient+=float3(1.065f,1.01f,.916f)*ao*falloff*wash*occlusion;
@@ -2101,6 +2186,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   localReflection*=.35f+.65f*caustic;
  }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
+ if(p.z>2482.f&&p.z<2648.f&&p.y<.20f&&p.x> -235.f&&p.x< -134.f)
+  rgb=calUnderLight(p,n,rgb,base,ao);
  if(m==76){
   // Broad primary highlight and a much softer contribution from the sky.
   float sheen=pow(saturate(dot(n,normalize(eye+f.sun.xyz))),26.f)*shade;
@@ -2200,7 +2287,7 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
    float3 led=float3(1.12f,.968f,.761f)*(.069f+.534f*soft+.158f*cone);
    rgb=mix(rgb,rgb*.87f+led*base*ao,inside);
   }
- }else if(p.y<-.23f){
+ }else if(p.y<-.23f&&p.z<2400.f){
   float down=1-smoothstep(-3.2f,-.21f,p.y);
   float roof=smoothstep(-211.f,-193.f,p.x)*(1-smoothstep(-175.f,-155.f,p.x));
   float inset=fract((p.x+200.46f)/6.96f+.5f)-.5f;

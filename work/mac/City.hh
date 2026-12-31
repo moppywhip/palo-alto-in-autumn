@@ -105,7 +105,7 @@ struct City{
  vector<Cell> cells;
  std::unordered_map<int,Geom> arboretum;
  MeshArchive archive;
- bool surveyed=false,compact=false;
+ bool surveyed=false,compact=false,oldPaloAlto=false;
  static constexpr int grades=5;
  int varieties=20;
  vector<Geom> shrubs;
@@ -127,6 +127,7 @@ struct City{
  int routeFlags=0;
  int platform=0,shuttle=0,atPlatform=0;
  bool boarding=false;
+ float railOffset=0;
  enum TowerLocation {outside,lobby,cabin,belfry};
  int tower=outside;
  int recital=0; // 1 at piano bench, 2 seated at keyboard
@@ -176,6 +177,7 @@ struct City{
    [game invokeMethod:@"grades" withArguments:@[readFile(base,@"grades.json")]];
   builder=logic;generator=game;
   NSDictionary* info=parseJSON([[game invokeMethod:@"info" withArguments:@[]] toString]);
+  oldPaloAlto=[info[@"oldPaloAlto"] boolValue];
   places=info[@"places"];targets=[places arrayByAddingObjectsFromArray:info[@"walkIns"]];
   if(info[@"outings"])targets=[targets arrayByAddingObjectsFromArray:info[@"outings"]];
   lamps=info[@"lamps"];scenic=info[@"route"];
@@ -755,6 +757,13 @@ struct City{
   route=parseJSON([[game invokeMethod:@"route" withArguments:@[]] toString]);
   tick(.001,0,0,0,0,routeFlags);return code;
  }
+ // Waiting advances the service only. A ride can also skip straight
+ // to its destination, in which case tick supplies the new offset.
+ void waitForCaltrain(float time){
+  if(platform<3||boarding||seated)return;
+  if(guiding)stop();
+  railOffset=(float)[[game invokeMethod:@"caltrainWait" withArguments:@[@(time)]] toDouble];
+ }
  bool sit(){
   bool result=[[game invokeMethod:@"sit" withArguments:@[]] toBool];tick(.001);
   if(shuttle)route=nil;
@@ -776,6 +785,7 @@ struct City{
   tower=a.count>39?[a[39] intValue]:outside;
   recital=a.count>40?[a[40] intValue]:0;
   church=a.count>41?[a[41] intValue]:0;
+  railOffset=a.count>42?[a[42] floatValue]:0;
   if(tower!=outside||church)cycling=false;
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];

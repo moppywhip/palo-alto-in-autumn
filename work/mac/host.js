@@ -1,6 +1,7 @@
 // The app embeds this procedural scene compiler in JavaScriptCore. It has no DOM,
 // network, scene-graph renderer or browser. Vertex data goes straight to Metal.
 import {switchCoachView} from '../src/shuttleRide.js'
+import {caltrainWait} from '../src/caltrainRide.js'
 import {vehicleGrades,campusCrossings} from '../src/marguerite.js'
 import {shrubModel,gardenModels} from '../src/understory.js'
 import {World,prepareWorld} from '../src/world.js'
@@ -11,10 +12,11 @@ import {diningGain} from '../src/dining.js'
 import {Stride,Capacity} from '../src/pose.js'
 import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
+import {railClearance} from '../src/track.js'
 import {sprout,plantedModel} from '../src/forest.js'
 import {panorama} from '../src/panorama.js'
-import {outings,mapLandmarks} from '../src/outings.js'
-import {walkIns,targets} from '../src/directory.js'
+import {mapLandmarks} from '../src/outings.js'
+import {walkInsFor} from '../src/directory.js'
 import {places} from '../src/places.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
 import {Batch,Frame} from '../src/mesh.js'
@@ -41,6 +43,8 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  world.batch.looseLeaves=true
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
+ const {targets}=walker,walkIns=walkInsFor(data)
+ const outings=targets.slice(places.length+walkIns.length)
  let cells=[...world.blocks.values()]
  // Grounds and storefront plans can move or remove trees after the
  // base survey is saved. Store clearances with that final order, like
@@ -49,13 +53,14 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  const limits=cached&&cached.length===data.t.length?cached:clearancePlanes(data)
  const trees=data.t.map((t,i)=>{
   const row=plantedModel(t,world.nav.height(t[0],t[1]))
-  if(limits[i])row.push(...limits[i])
+  const walls=data.oldPaloAlto?railClearance(t,limits[i]):limits[i]
+  if(walls)row.push(...walls)
   return row
  })
  const obj={
   surveyed(){return '['+raw+','+JSON.stringify(data.pedestrianPaths)+','+JSON.stringify(limits)+']'},
   info(){
-   return JSON.stringify({places:mapLandmarks(places),walkIns,outings,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
+   return JSON.stringify({oldPaloAlto:!!data.oldPaloAlto,places:mapLandmarks(places),walkIns,outings,trees,gardenModels,parked:world.life.list,catalog:world.life.catalog,cells:cells.map(c=>[c.x,c.z,c.extra]),lamps:world.light.lamps,route:scenicStops})
   },
   asset(id,lod){
    try{return record(world.life.model(id,lod))}
@@ -86,6 +91,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   order(item){return walker.service.order(walker.seat,item)},
   plate(){walker.service.frameDish(walker.seat)},
   coachView(){switchCoachView(walker)},
+  caltrainWait(time){return caltrainWait(walker,time)},
   pianoKeys(code){if(walker.seat?.instrument)walker.seat.chord=code},
   pianoView(){
    const s=walker.seat
@@ -113,7 +119,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    walker.aim(da,db);walker.stepFrame(dt,x,z,!!(flags&4),pace,!!(flags&8))
    const p=walker.p,T=walker.trail,L=walker.shot,q=walker.follow.camera
    const meal=walker.service,v=walker.seat,active=meal.placed(v),offer=walker.table,bench=walker.bench
-   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'',walker.platform,walker.boarding,walker.riding,v?.shuttle?.stop?.platform||0,p.lift?.tower?2:observation(p)?3:towerRoom(p)?1:0,bench?.instrument?(v?2:1):0,churchFloor(p)]
+   return [p.x,p.y,p.z,p.a,p.b,walker.velocity,walker.traveled,walker.place,walker.district,L?places.indexOf(L):-1,T?T.left:0,T?T.total:0,T?targets.indexOf(T.goal):-1,walker.guiding,targets.indexOf(walker.arrival),walker.notice,walker.footfall,!!p.cut,world.nav.skin(p.x,p.z),q.x,q.y,q.z,q.a,q.b,q.fov,walker.follow.active,walker.auditorium,!!walker.seat,!!bench,offer?.venue||0,active?meal.bill.choice:0,active&&meal.served(v),diningGain(v?.table?v:p),active&&meal.framed(v,q),offer?.location||'',walker.platform,walker.boarding,walker.riding,v?.shuttle?.stop?.platform||0,p.lift?.tower?2:observation(p)?3:towerRoom(p)?1:0,bench?.instrument?(v?2:1):0,churchFloor(p),world.life.railOffset||0]
   }
  }
  return obj

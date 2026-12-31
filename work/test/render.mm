@@ -51,6 +51,17 @@ int main(int argc,char** argv){
    }
    else if(!strcmp(opt,"-go")){city.go(value());r.invalidate();}
    else if(!strcmp(opt,"-y"))city.p.y=number();
+   else if(!strcmp(opt,"-eye")){
+    // Probe an exact position inside a moving vehicle. The normal view
+    // command has already put the walker safely on the platform.
+    city.p.x=number();city.p.y=number();city.p.z=number();
+    r.invalidate();
+   }
+   else if(!strcmp(opt,"-board")){
+    city.actors(time);city.tick(.001f);
+    if(city.platform<3||!city.boarding||!city.sit())fail(@"No open train door at this stop");
+    r.invalidate();
+   }
    else if(!strcmp(opt,"-portrait")||!strcmp(opt,"-pose")){
     // Inspect one model in neutral bind pose at the same distance,
     // camera angle and light for every outfit. No simulation time drift.
