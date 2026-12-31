@@ -122,10 +122,15 @@ def atlas(ready=READY):
     pages = int((ready / 'sign-pages.txt').read_text())
     if not 0 < pages <= 2048:
         raise ValueError('Invalid atlas page count')
+    manifest = ready / 'light-bands.txt'
+    bands = int(manifest.read_text()) if manifest.is_file() else 4
+    if bands not in (4, 6):
+        raise ValueError('Invalid illumination band count')
     return [ready / p for p in ('sign-pages.txt', 'signs.json', 'ambient.png', 'windows.bin',
                                 'hot.bin', 'tabletops.json',
+                                *(['light-bands.txt'] if manifest.is_file() else []),
                                 *(f'sign-{i}.png' for i in range(pages)),
-                                *(f'field{i}.lzfse' for i in range(16)))]
+                                *(f'field{i}.lzfse' for i in range(4 * bands)))]
 
 
 def scene(steps, js, prepare=None):

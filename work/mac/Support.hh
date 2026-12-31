@@ -100,6 +100,7 @@ static void dispatch(Coder e,Compute shader,int w,int h){
 #include "Lighting.hh"
 struct Art{
  GPU dev;NSString* base;
+ int probeBands=ProbeTownBands;
  Texture maps,signs,ambient,volume,scans,reflectance;
  static CGImageRef load(NSString* path){
   auto url=[NSURL fileURLWithPath:path];
@@ -139,6 +140,9 @@ struct Art{
   reflectance=[dev newTextureWithDescriptor:desc];reflectance.label=@"Occlusion and roughness";
   const NSInteger pages=[readFile(base,@"sign-pages.txt") integerValue];
   if(pages<=0||pages>1024)fail(@"Invalid print sheet count");
+  // Older app resources have four illumination bands and no manifest.
+  if([NSFileManager.defaultManager fileExistsAtPath:path(base,@"light-bands.txt")])
+   probeBands=[readFile(base,@"light-bands.txt") intValue];
   desc.width=desc.height=4096;desc.arrayLength=pages;
   signs=[dev newTextureWithDescriptor:desc];signs.label=@"Printed signs and illustrations";
   if(!signs)fail(@"Unable to allocate print sheets");
@@ -160,7 +164,7 @@ struct Art{
     if(j%3==2)this->upload(load(src),this->reflectance,j/3);
     else this->upload(load(src),this->scans,2*(j/3)+j%3);
    }
-   else if(i==51)this->volume=skyAndLamps(this->dev,this->base);
+   else if(i==51)this->volume=skyAndLamps(this->dev,this->base,this->probeBands);
    else if(i==50)this->ambient=this->one(@"ambient.png");
    else if(i<=38||i==44||i==47){
     auto src=path(this->base,[NSString stringWithFormat:@"m%02zu.webp",i]);

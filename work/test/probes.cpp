@@ -31,12 +31,21 @@ struct Volume{
   if(header.encoding)transformLighting<false>(values.data(),header.count,table.data());
  }
 };
+static unsigned bands(const std::string& folder){
+ std::ifstream file(folder+"/light-bands.txt");
+ if(!file)return ProbeTownBands;
+ unsigned count;
+ if(!(file>>count)||(count!=ProbeTownBands&&count!=ProbeBands))throw std::runtime_error("Invalid illumination band count");
+ return count;
+}
 int main(int argc,char** argv)try{
  const char* dir=argc>1?argv[1]:"build/ready";
+ const auto rows=bands(dir);
+ if(argc>2&&rows!=bands(argv[2]))throw std::runtime_error("Different illumination extents");
  size_t total=0,oldSize=0,newSize=0;
  using Clock=std::chrono::steady_clock;
  double elapsed=0;
- for(unsigned i=0;i<ProbeColumns*ProbeBands;i++){
+ for(unsigned i=0;i<ProbeColumns*rows;i++){
   Volume v(dir,i);
   auto fields=v.values;
   size_t bytes=fields.size()*sizeof(SkyLamp);

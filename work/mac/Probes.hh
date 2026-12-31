@@ -7,7 +7,10 @@
 // blocks. Each region has a margin wider than the largest emitter
 // radius. Lighting stored at each edge can therefore see the next region.
 inline constexpr int ProbeSpan=32, ProbeHeight=24, ProbeHalo=24;
-inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=4, ProbeBands=4;
+inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=4;
+// Each north/south band covers 614.4 m. The original city ends in band
+// four, while the approach to California Avenue uses two more bands.
+inline constexpr int ProbeTownBands=4, ProbeBands=6;
 inline constexpr float ProbeX=-1222.4f, ProbeZ=-960.f, ProbeY=-.2f, ProbeSpacing=.4f;
 inline constexpr int ProbeWidth=ProbeSpan*ProbeAcross+2*ProbeHalo;
 inline constexpr int ProbeRows=ProbeSpan*ProbeDown+2*ProbeHalo;

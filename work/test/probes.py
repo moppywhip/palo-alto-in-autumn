@@ -10,6 +10,9 @@ root=Path(__file__).resolve().parent.parent
 header=(root/'mac/Probes.hh').read_text()
 defs={name:float(v) for name,v in re.findall(r'(Probe\w+)=([-\d.]+)',header)}
 cols,bands,span,nx,nz,ny=[int(defs['Probe'+k]) for k in ['Columns','Bands','Span','Across','Down','Height']]
+manifest=root/'build/ready/light-bands.txt'
+bands=int(manifest.read_text()) if manifest.is_file() else int(defs['ProbeTownBands'])
+assert bands in (defs['ProbeTownBands'],defs['ProbeBands'])
 step=defs['ProbeSpacing']
 origin=[defs['Probe'+k] for k in 'XYZ']
 decompress=CDLL('/usr/lib/libcompression.dylib').compression_decode_buffer

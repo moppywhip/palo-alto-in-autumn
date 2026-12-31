@@ -254,7 +254,7 @@ static int writeField(unsigned region){
 }
 int main(int argc,char** argv){
  if(argc==1){
-  std::printf("%d %d %d %d %.6f %.6f %.6f\n",ProbeColumns,ProbeBands,W-2*ProbeHalo,H-2*ProbeHalo,ProbeSpacing,ProbeX,ProbeZ);
+  std::printf("%d %d %d %d %.6f %.6f %.6f %d\n",ProbeColumns,ProbeTownBands,W-2*ProbeHalo,H-2*ProbeHalo,ProbeSpacing,ProbeX,ProbeZ,ProbeBands);
   return 0;
  }
  unsigned region=unsigned(std::atoi(argv[1]));

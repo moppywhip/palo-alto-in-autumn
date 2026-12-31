@@ -2,12 +2,14 @@
 // The first slice of the 3-D texture is the page table. A page has one
 // texture address irrespective of which direction it is approached from,
 // even for a ray reflected in a window across the street.
-static Texture skyAndLamps(GPU dev,NSString* base){
- constexpr int n=ProbeColumns*ProbeBands,pitch=PageSide;
- constexpr int mapWidth=ProbeColumns*ProbeAcross,mapHeight=ProbeBands*ProbeDown;
+static Texture skyAndLamps(GPU dev,NSString* base,int bands){
+ if(bands!=ProbeTownBands&&bands!=ProbeBands)fail(@"Invalid illumination band count");
+ constexpr int pitch=PageSide;
+ const int n=ProbeColumns*bands;
+ const int mapWidth=ProbeColumns*ProbeAcross,mapHeight=bands*ProbeDown;
  constexpr size_t headerBytes=sizeof(RegionHeader)+PageCount*sizeof(ProbePage);
  struct Source{NSData* data;RegionHeader h;unsigned first;};
- std::array<Source,n> files;
+ std::array<Source,ProbeColumns*ProbeBands> files;
  unsigned total=0;
  for(int i=0;i<n;i++){
   auto name=[NSString stringWithFormat:@"field%d.lzfse",i];
@@ -20,7 +22,7 @@ static Texture skyAndLamps(GPU dev,NSString* base){
  }
  constexpr unsigned columns=56;
  unsigned levels=std::max(1u,(total+columns*columns-1)/(columns*columns));
- unsigned rows=std::max(6u,(total+columns*levels-1)/(columns*levels));
+ unsigned rows=std::max(unsigned((mapHeight+pitch-1)/pitch),(total+columns*levels-1)/(columns*levels));
  auto spec=[MTLTextureDescriptor new];
  spec.textureType=MTLTextureType3D;spec.pixelFormat=MTLPixelFormatRGBA8Unorm;
  spec.storageMode=Shared;spec.usage=MTLTextureUsageShaderRead;
