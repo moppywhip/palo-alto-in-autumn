@@ -74,7 +74,10 @@ for(const s of g.seatRows){
  assert.deepEqual(draws[0].slice(0,5),[64,s.x,s.base+.001,s.z,s.center])
  assert.equal(c.used,2*Stride)
  const bag=transform(c.joints,15,[-.18,.949,0])
- assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-(s.aisle?.467:.383))<.001)
+ // Wider picnic-table slabs leave the bag farther down the bench.
+ const offset=s.packOffset??(s.aisle?.467:.383)
+ if(s.packOffset!==undefined)assert(s.aisle&&offset>=.467&&offset<.80)
+ assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-offset)<.001)
  if(s.aisle)assert(!plane.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))
  const floor=(X,Z)=>plane.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
  assert(abs(bag[1]-floor(bag[0],bag[2]))<.008)

@@ -1,0 +1,4 @@
+LibraryEast 0 30 "walk:green-east" -1842.793 817.174
+LibraryToCoupa 0 30 "walk:coupa" -1825.15732 942.85319
+CoupaToUnion 0 30 "walk:old-union" -1845.78518 978.11219
+UnionToTresidder 0 30 "walk:tresidder" -2088.065 879.24

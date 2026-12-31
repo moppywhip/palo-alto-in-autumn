@@ -57,7 +57,11 @@ walk.put(o,square(289.087,-666.912,4.052,.781),.138,soil,M.SOIL)
 function prepare(data,rec){
  if(rec[11])rec[11]=null
  if(rec[0]!==57470)return
- clearPlanted(data,walk.slabs.map(s=>s.points))
+ // These beds have their own rose rows, the fence hedge and red
+ // brick edging. Keep lidar shrubs out of them and off the drive lip.
+ clearPlanted(data,[...walk.slabs.map(s=>s.points),
+  square(283.469,-713.287,15.897,5.288),
+  square(289.218,-667.286,4.346,1.852)])
  const elm=data.t.find(t=>t[0]===272.75&&t[1]===-711.75)
  if(elm){
   // Keep the very broad canopy at the shared drive and leave the
