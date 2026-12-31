@@ -22,4 +22,7 @@ import {seale289,shed289} from './bryantRinconadaSealeArc.js'
 import {cottage1865,garage1865} from './bryantRinconadaSealeCottage.js'
 import {fanlights} from './bryantRinconadaSealeFan.js'
 import {prunus1851,swing1837,pairedGarage} from './bryantRinconadaSealePair.js'
-export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage]
+import {mission,missionOutbuilding,missionGarage} from './bryantRinconadaSealeMission.js'
+import {bungalow} from './bryantRinconadaSealeBungalow.js'
+import {dormer} from './bryantRinconadaSealeDormer.js'
+export const bryantRinconada=[modern,tall,bayHouse,tileGarage,pearlHouse,pearlGarage,tudor,archedGate,cornerTile,rinconadaGarage,tileCourt,portico,ranch,ranchWing,pairedDoors,flowering,rearTile,colonial,garageHip,casement,monitor,cottage,cottageGarage,twin,roundLight,craft,picket,picketGarage,split,lanternsHouse,lanternGarage,seale289,shed289,cottage1865,garage1865,fanlights,prunus1851,swing1837,pairedGarage,mission,missionOutbuilding,missionGarage,bungalow,dormer]
