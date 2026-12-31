@@ -2,9 +2,10 @@
 // the open stair to the gallery and the ground-level return beneath it.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {Batch} from '../src/mesh.js'
 import {World} from '../src/world.js'
 import {localSites} from '../src/localSites.js'
-import {cal} from '../src/calBirchPlan.js'
+import {cal,local} from '../src/calBirchPlan.js'
 import {stair,landing,entrance} from '../src/calWestGrantNorthPlan.js'
 import {surface} from './surface.js'
 import {survey} from './calWestGrantSurvey.js'
@@ -12,9 +13,9 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
-const sites=[44717].map(id=>localSites[id])
+const sites=[44717,67556].map(id=>localSites[id])
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
-const cars=parked(sites,6)
+const cars=parked(sites,78)
 const stop=(x,z,nav=g)=>{
  const p=f.sub(x,z)
  assert(nav.occupied(p.x,p.z,.209)||nav.inside(p.x,p.z),'Missing obstruction at '+where(p))
@@ -41,7 +42,33 @@ stop(-158.896,63.527)
 stop(-174.095,61.578)
 stop(-156.383,73.045)
 stop(-177.482,61.896)
+// Both lanes from Jacaranda, the three from the southeast crossover,
+// the Peral return and the inset frontage stay clear of trees and cars.
+both([[-150.101,99.815],[-141.274,99.873],[-76.533,100.169],[-46.291,99.832]])
+both([[-146.03,52.791],[-133.487,52.734],[-115.938,52.592],[-72.669,52.613]])
+for(let [u,U,v]of [[-133.72,-133.61,52.724],[-116.96,-116.13,52.914],[-99.71,-99.97,72.379],[-84.15,-83.47,72.575],[-68.59,-68.36,72.767]]){
+ both([[u,104.571],[u,98.951],[U,v]])
+}
+both([[-99.99,72.363],[-91.637,72.426],[-83.481,72.571],[-68.351,72.755],[-61.743,72.756]])
+both([[-60.333,73.312],[-60.328,94.996],[-60.381,96.214],[-60.383,99.843]])
+both([[-53.04,99.788],[-52.967,98.668],[-52.925,96.769]])
+stop(-53.02,96.306)
+stop(-91.74,84.74)
+stop(-125.17,85.31)
+for(let [u,v]of [[-140.279,96.64],[-105.124,74.97],[-123.47,96.86],[-77.82,96.96],[-62.73,97.14],[-110.29,96.28],[-93.46,76.09]])stop(u,v)
 function inspect(id,b,l){
+ if(id===67556){
+  for(let x of [-145.917,-133.542,-116.834,-99.641,-83.89,-68.407]){
+   for(let z=74.362;z<99.117;z+=3.557)foot(b,x,z)
+  }
+  const q=f.sub(-59.911,96.888,.007362)
+  for(let z of [-.13,.392,.778,1.774]){
+   const {x,z:v}=q.sub(6.92,z)
+   foot(b,...local(x,v))
+  }
+  assert(Math.abs(surface(b,q,7.357,1.934)+.658)<.008,'Fortuna lobby glazing')
+  return
+ }
  if(id!==44717)return
  for(let v of [61.274,63.772,70.148,74.512,76.673,83.91,91.387,96.352]){
   foot(b,-157.156,v)
@@ -56,4 +83,27 @@ function inspect(id,b,l){
  assert(Math.abs(d)<.008,'Office door pane at '+[l,d])
 }
 const triangles=checkSiteFaces(sites,data,localSites,inspect)
+// The far end by Peral lies outside the building cell. Its own draw
+// should stay inside the advertised bounds at every level of detail.
+const office=localSites[67556],row=data.b.find(r=>r[0]===67556)
+for(let l=0;l<3;l++){
+ function confined(draw,r,x,z,radius){
+  const b=new Batch()
+  draw(b,r,l)
+  assert(b.vi>80)
+  for(let i=0;i<b.vi;i++){
+   const dx=b.v[i*5]-x,dz=b.v[i*5+2]-z
+   assert(dx*dx+dz*dz<radius*radius,'Outside drawing radius at '+[l,x,z,i])
+  }
+ }
+ const origin=f.sub(-53.042,83.751)
+ confined(office.draw,row,origin.x,origin.z,19)
+ let count=0
+ office.extra({lotCars:[]},(x,z,draw,r,radius)=>{
+  count++
+  assert(radius<56)
+  confined(draw,r,x,z,radius)
+ })
+ assert.equal(count,1)
+}
 console.log(sites.length+' north Sherman sites, '+measurements.steps+' walking steps, '+cars.length+' parked cars, '+measurements.contacts+' ground contacts and '+triangles+' triangles')
