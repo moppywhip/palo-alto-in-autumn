@@ -12,6 +12,7 @@ import {lincolnHomes} from '../src/lincoln.js'
 import {eastHomes} from '../src/eastHomes.js'
 import {eastAvenue} from '../src/eastAvenue.js'
 import {waverleyHouses} from '../src/waverley.js'
+import {localSites} from '../src/localSites.js'
 import {lanes} from '../src/lanes.js'
 import {hawthorneFronts} from '../src/hawthorneCourt.js'
 import {commerce} from '../src/commerce.js'
@@ -24,7 +25,9 @@ let custom=0
 // garden plan. Account for every removal and keep testing every remaining path.
 for(let r of d.b)if(gardens.has(r[0])&&!r[11]?.[3]){
  const id=r[0]
- assert(surveyHomes.has(id)||hawthorneFronts[id]||websterHomes[id]||lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id]||commerce[id],
+ const site=localSites[id]
+ const measured=site&&d.localSites.includes(id)&&site.prepare&&site.draw&&site.walls
+ assert(measured||surveyHomes.has(id)||hawthorneFronts[id]||websterHomes[id]||lincolnHomes[id]||eastHomes[id]||eastAvenue[id]||waverleyHouses.has(id)||lanes[id]||westShops[id]||commerce[id],
   'Garden removed without a site model at '+id)
  custom++
 }

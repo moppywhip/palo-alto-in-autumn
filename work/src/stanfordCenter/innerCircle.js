@@ -156,7 +156,8 @@ function arcade(plan){
   for(let s of [-1,1])plan.nav.push(g=>g.rect(q,x,Z+3.148*s,.47,.215))
   plan.light(x,Z,4.738,.874)
  }
- lined(plan,[A+.042,Z],[B-.012,Z],6.485,.149)
+ // Meet the angled paving on London Plane at its eastern joint.
+ lined(plan,[A+.539,Z],[B-.012,Z],6.485,.149)
  for(let s of [-1,1]){
   slat(plan,[A,Z+s*2.295],[B,Z+s*2.295],.119,.158,0x998267,M.TRAVERTINE)
   slat(plan,[A,Z+s*2.126],[B,Z+s*2.126],.057,.156,0xb19177,M.TRAVERTINE)

@@ -175,7 +175,11 @@ function wayside(b,{z,Z,s,h,freq},l){
 }
 function lane(b,{z,Z},l){
  const f=new Frame(b),R=rng(271*z+14)
- for(let j=z;j<Z;j+=3.793){
+ // Exactly five dashes per complete strip. Repeated floating-point
+ // addition occasionally put a sixth one under the next block's paint.
+ for(let i=0;i<5;i++){
+  const j=z+i*3.793
+  if(j>=Z)break
   const Y=t=>pathLevel(trailX(t),t)?.y??trailY(t)
   const k=min(j+1.54,1393.72)
   if(k<j||j<85)continue

@@ -443,7 +443,7 @@ function rearApts(b,r,l,nav){
   q.box(591.569,5.458,333.575,10.104,.154,28.017,ivory,M.PLANK)
   ridgeHip(q.sub(591.576,319.437,pi-.002),10.068,28.207,4.747,5.642,7.369,roof,bronze,l)
   q.flat(589.539,.116,334.258,14.651,36.736,earth,M.SOIL)
-  pave(q.sub(westX,315.782),3.304,32.814,.144,apron,M.ROAD,5)
+  pave(q.sub(westX,315.84),3.304,32.756,.144,apron,M.ROAD,5)
   q.flat(591.656,.139,318.41,12.127,3.249,stone,M.ROAD)
   q.flat(593.766,.145,339.852,7.528,15.097,apron,M.ROAD)
   q.flat(590.327,.143,349.712,13.366,5.474,apron,M.ROAD)

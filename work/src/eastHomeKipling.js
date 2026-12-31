@@ -118,7 +118,7 @@ function cottageDoor(f,l,t,c,id){
 }
 function paving(q,l,pale){
  const hue=pale?0xbc946c:0xc1ab8d
- q.flat(0,.139,0,7.351,4.189,hue,M.HERRINGBONE)
+ q.flat(0,.148,0,7.351,4.189,hue,M.HERRINGBONE)
  if(l){
   for(let u of pair)q.box(u*3.601,.153,0,.121,.074,4.2,tint(hue,.898),M.BRICK)
  }

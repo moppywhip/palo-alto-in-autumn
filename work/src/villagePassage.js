@@ -20,8 +20,9 @@ const planters=[[224.352,-63.906,pi/2,3.027,1.161],[219.79,-55.532,1.958,6.451,1
 function slab(u,v,w,t,h,k,mat,c,weight=10){
  ribbon(join(u,v),join(w,v),join(w,t),join(u,t),h,k,'Town & Country',c,mat,weight,{skin:11})
 }
-slab(222.765,-35.691,227.981,-4.731,H,H,M.CONCRETE,0xcebda3)
-slab(222.765,-4.731,227.981,-3.116,H,.185,M.CONCRETE,0xb5aa93)
+// Share both long edges with the adjoining arcade pavement.
+slab(222.78,-35.691,227.97,-4.731,H,H,M.CONCRETE,0xcebda3)
+slab(222.78,-4.731,227.97,-3.116,H,.185,M.CONCRETE,0xb5aa93)
 slab(222.806,-46.136,226.775,-35.691,.183,H,M.CONCRETE,0xc0b69f)
 slab(224.125,-49.543,226.233,-46.136,.177,.183,M.CONCRETE,0xd4c5ab)
 slab(225.42,-3.116,227.303,11.8,.177,.177,M.AGGREGATE,0xccbda5)

@@ -46,25 +46,28 @@ function curbJoint(p,j){
  const u=(A[0]-B[0])*inv,v=(A[1]-B[1])*inv
  return (d,y)=>[x+d*u,y,z+d*v]
 }
-function band(b,A,B,close){
+function band(b,A,B,close,crest){
  const strip=(d,y,s,Y,c,n,a=1)=>b.quad(A(d,y),B(d,y),B(s,Y),A(s,Y),c,M.CONCRETE,n,null,a)
  strip(-.392,.008,.392,.008,0x898481,up,[.94,.94,.94,.94])
- strip(-.081,.148,.081,.148,0xaaa499,up)
+ strip(-.081,crest,.081,crest,0xaaa499,up)
  for(const w of [-1,1]){
   strip(.095*w,.005,.095*w,.131,0xb4ada4,null,[.456,.456,.982,.982])
-  strip(.095*w,.131,.081*w,.148,0xaca59a,up)
+  strip(.095*w,.131,.081*w,crest,0xaca59a,up)
   if(close){
    const q=w<0?A:B
-   b.quad(q(-.09,.004),q(.09,.004),q(.09,.147),q(-.09,.147),0xaaa499,M.CONCRETE)
+   b.quad(q(-.09,.004),q(.09,.004),q(.09,crest-.001),q(-.09,crest-.001),0xaaa499,M.CONCRETE)
   }
  }
 }
 export function curb(b,pts,level){
  if(curvedCorner(b,pts,level))return
+ // The asphalt walks under the trees by the creek sit at 148 mm.
+ // Give each border one continuous crown above that wearing surface.
+ const crest=pts[1]< -545?heights[15]+.009:.148
  for(let j=0;j<pts.length-2;j+=2){
   let f=segment(b,...pts.slice(j,j+4)),w=f.len+.018
   if(f.len<.001)continue
-  band(b,curbJoint(pts,j),curbJoint(pts,j+2),j===0||j===pts.length-4)
+  band(b,curbJoint(pts,j),curbJoint(pts,j+2),j===0||j===pts.length-4,crest)
   if(f.x<=-84||f.x>=680||abs(f.z)>21.9)continue
   const r=rng(f.x-3.886*f.z)
   // Keep short-term parking and fire-lane stencils on the curb face,

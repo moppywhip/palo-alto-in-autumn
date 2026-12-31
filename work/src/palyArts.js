@@ -286,7 +286,7 @@ function trellis(b,l){
   }
  }
  let pts=schoolPoly([-143.283,-47.001,...peristyle.flat(),-109.438,-40.918,-97.179,-40.055,-94.111,-39.479,-87.491,-40.408,-83.524,-42.596,-83.151,-64.446,-107.59,-65.418,-119.139,-50.442])
- b.poly([pts],.148,0xb5a68e,M.CONCRETE)
+ b.poly([pts],.142,0xb5a68e,M.CONCRETE)
  for(let [x,z,h,w,d] of palms)queen(F.sub(x,z),h,w,d,-x*13+z,l)
  for(let p of planters){
   let [a,v,X,Z]=p,w=X-a,d=Z-v,q=F.sub((a+X)*.5,(v+Z)*.5)

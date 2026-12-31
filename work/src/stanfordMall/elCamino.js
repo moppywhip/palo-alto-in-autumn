@@ -51,7 +51,7 @@ function area(plan){
  // A shallow curbed pedestrian island abutting the purpose-marked
  // accessible bays on the south edge of the east crossing.
  const bulb=[[73.917,60.934],[82.321,60.842],[82.462,59.612],[82.987,59.225],[87.444,59.147],[87.939,59.708],[88.084,64.774],[87.843,65.308],[86.663,65.459],[86.164,65.174],[86.116,62.754],[74.048,62.857]]
- pad(plan,bulb,.149,0xc9bca6,M.CONCRETE,2)
+ pad(plan,bulb,.153,0xc9bca6,M.CONCRETE,2)
  border(plan,[83.035,59.893],[87.301,59.864],.883,1)
  border(plan,[87.061,60.418],[87.187,64.954],.983,3)
  plan.tree(86.722,63.722,14,5.583,1.881,.172)

@@ -80,8 +80,8 @@ function deck(b,l){
  // Clip at the diagonal rather than rendering the interior out into the portico.
  b.poly([[-9.494,34.022,-9.494,16.214,-13.962,11.75,-24.28,11.75,-24.28,34.022]],.162,0x5c5350,M.CHARCOAL)
  f.box(-16.795,4.763,22.766,15.13,.144,22.574,0x201f21,M.STUCCO)
- cell(-23.12,33.998,-14.755,45.396)
- cell(-29.311,45.347,-10.478,55.833)
+ cell(-23.12,34.022,-14.755,45.347)
+ cell(-29.311,45.347,-10.478,55.831)
  cell(-29.311,55.831,-10.481,64.601,0xaca8a1,M.PEBBLE)
  // A pair of expansion joints inset in the dark floor delineates the
  // illuminated display wall and the repeated line of columns.

@@ -31,7 +31,16 @@ const points=waterline.map(([x,z],i)=>{
 })
 const ring=t=>points.map(p=>{const [x,,z]=p(t,0);return [x,z]}).flat()
 const water=ring(.354)
-const paving=[-155.733,-545.737,-149.427,-548.936,-142.04,-547.323,-134.228,-544.578,
+const landing=6.945,tread=.44,steps=5,outer=landing+tread*steps,arcEnd=.645
+const point=(q,u,r,h)=>q.p(sin(u)*r,h,cos(u)*r)
+// Run the deck under the whole bottom riser, out to the east return.
+// A sixth tread at deck height used to shimmer against the paving.
+function toe(u,r){
+ const [x,,z]=point(lounge(null),u,r,deck)
+ return [x,z]
+}
+const paving=[-155.733,-545.737,...toe(-arcEnd,outer-1),...toe(arcEnd,outer-1),
+ ...toe(arcEnd,outer),-142.04,-547.323,-134.228,-544.578,
  -132.01,-542.466,-134.321,-534.915,-134.128,-531.246,-133.726,-525.564,-133.13,-523.872,
  -135.785,-520.119,-140.144,-518.848,-144.553,-519.112,-147.869,-520.863,-151.145,-528.578,-154.893,-532.749]
 const ladders=[20,28,62,79].map(i=>{
@@ -115,8 +124,6 @@ function roundRoom(q,r,h,l,windows){
 }
 // A shallow fan of five steps extends across the front of the round
 // room. The walking height, handrails and nosings share the same arc.
-const landing=6.945,tread=.44,steps=5,outer=landing+tread*steps,arcEnd=.645
-const point=(q,u,r,h)=>q.p(sin(u)*r,h,cos(u)*r)
 const path=curve([-112.815,-535.641],[-121.324,-535.689],[-124.269,-527.126],[-135.096,-530.522],24)
 const backWay=curve([-135.21,-541.781],[-127.152,-540.386],[-121.226,-540.192],[-114.304,-540.527],16)
 const walks=[path,backWay].map(p=>band(p,1.039).flat())
@@ -125,14 +132,14 @@ function pavilion(b,l){
  const q=lounge(b)
  roundRoom(q,radius,3.613,l,true)
  roundRoom(new Frame(b,-145.371,-557.651,.231),4.114,3.071,l,false)
- for(let j=0;j<=steps;j++){
+ for(let j=0;j<steps;j++){
   const y=deck+rise*(steps-j),near=j?landing+tread*(j-1):4.487,far=landing+tread*j
   for(let i=0;i<24;i++){
    const a=(i-12)*arcEnd/12,c=(i-11)*arcEnd/12
    const p=(r,y)=>point(q,a,r,y),d=(r,y)=>point(q,c,r,y)
-   b.quad(p(near,y),p(far,y),d(far,y),d(near,y),j===steps?0xb6a991:0xc7bead,M.AGGREGATE,[0,1,0])
+   b.quad(p(near,y),p(far,y),d(far,y),d(near,y),0xc7bead,M.AGGREGATE,[0,1,0])
    b.quad(p(far,y-rise),d(far,y-rise),d(far,y),p(far,y),0x958776,M.CONCRETE)
-   if(l&&j<steps){
+   if(l){
     b.quad(p(far-.052,y+.002),p(far+.014,y+.002),d(far+.014,y+.002),d(far-.052,y+.002),white,M.STONE,[0,1,0])
     b.quad(p(far+.014,y-.035),d(far+.014,y-.035),d(far+.014,y+.002),p(far+.014,y+.002),0xdad6c4,M.STONE)
    }

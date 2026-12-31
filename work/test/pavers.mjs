@@ -72,4 +72,6 @@ conflicts.sort((a,b)=>b.area-a.area)
 console.log(inspected,'upward triangles,',area.toFixed(3),'m² of potential overlap, largest',conflicts[0])
 // Includes hidden surfaces below railings, soil, posts and trim. Allow
 // those small crossings but flag broad patches or a repeated new detail.
-assert((conflicts[0]?.area??0)<.6&&area<11.5,JSON.stringify(conflicts.slice(0,8)))
+// 0.957 m² in the surveyed city. A duplicate five-step fan or one
+// extra centre-line dash across a streamed seam must fail this check.
+assert((conflicts[0]?.area??0)<.18&&area<1.1,JSON.stringify(conflicts.slice(0,8)))

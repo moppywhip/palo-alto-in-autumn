@@ -331,15 +331,16 @@ function planter(plan,U,V,w,seed,n,tree=false){
 function ground(plan){
  // Narrow walks at the mouth of the parking lanes change direction inside
  // the entrance to the car park. Retain a continuous route to Orchard Lane.
- pavement(plan,[[-340.18,130.166],[-324.66,130.23],[-321.2,132.89],[-321.04,137.549],[-344.491,137.379],[-347.96,142.663],[-355.532,142.381],[-359.53,141.49],[-363.476,133.761],[-357.471,131.496],[-347.208,130.073]])
+ // Share the Sweet Olive crossing's two corners exactly. The skew
+ // leaves an open slit in the walking surface if the end is squared.
+ const {end:[west,east]}=table(plan,-343.038,120.72,-343.089,130.139,8.863,9)
+ pavement(plan,[east,[-324.66,130.23],[-321.2,132.89],[-321.04,137.549],[-344.491,137.379],[-347.96,142.663],[-355.532,142.381],[-359.53,141.49],[-363.476,133.761],[-357.471,131.496],west])
  pavement(plan,[[-311.475,137.388],[-311.451,132.913],[-309.368,130.126],[-304.179,129.991],[-301.749,131.442],[-300.642,134.252],[-300.691,137.38]])
  pavement(plan,[[-291.187,137.249],[-291.177,133.289],[-288.519,130.084],[-272.65,129.927],[-269.023,132.946],[-268.91,144.419],[-275.306,144.44],[-277.37,137.279]])
  planter(plan,[-339.873,135.863],[-328.21,135.863],1.917,2,3,true)
  planter(plan,[-311.024,136.283],[-301.838,136.283],1.635,1,2,false)
  planter(plan,[-289.548,135.84],[-278.071,135.854],1.854,3,3,true)
  planter(plan,[-360.917,139.131],[-356.853,137.386],1.373,2,1,true)
- // Curved walk from south Neiman and the Sweet Olive garden.
- table(plan,-343.038,120.72,-343.089,130.139,8.863,9)
  stairs(plan,-349.186,139.382,pi)
  stairs(plan,-273.751,136.768,pi/2)
  for(const [x,z]of [[-275.01,141.839],[-272.651,141.837],[-343.97,141.989]]){

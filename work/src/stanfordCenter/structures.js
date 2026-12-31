@@ -37,6 +37,7 @@ export function table(plan,x,z,X,Z,w,n=10){
   if(level===2)for(let side of [-1,1])for(let i=1;i<Math.floor(w*5)-2;i++)
    f.pole(side*(l*.5-.19),i*.2-w*.5+.236,y+.006,.007,.023,0xb8a673,M.AGGREGATE,.016,6)
  },null,hypot(l,w)*.51)
+ return {start:[p[0],p[3]],end:[p[1],p[2]]}
 }
 function clip(p,k,limit,sign){
  const r=[]
