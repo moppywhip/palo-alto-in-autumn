@@ -15,11 +15,19 @@ const curb=nav.curbCuts.flat().map(p=>[p,...bounds(p)])
 const grass=nav.groundCuts.flat().filter(p=>p[0]===0).map(p=>[p,...bounds(p[1])])
 const near=(x,z,r)=>([,a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r
 const b=new Batch()
+// The three short cuts at Willow Place end on the surveyed sidewalk,
+// about half a metre inside the curb. The residential ramps run deeper.
+const narrow=new Map([[57438,.542],[57487,.541],[2200677,.54]])
 for(let k of nav.aprons){
  let [x,z,u,v,w,len,taper,id]=k
  let point=(a,t)=>[x+a*u-t*v,z+a*v+t*u]
  assert(abs(u*u+v*v-1)<1e-9)
- assert(len>1.08&&len<2.4)
+ if(len<=1.08){
+  assert(d.surveyedAprons.includes(k),'short unsurveyed ramp at '+id)
+  assert.equal(len,narrow.get(id),'depth at '+id)
+  assert.equal(nav.skin(...point(0,len+.09)),2,'missing walk at '+id)
+  narrow.delete(id)
+ }else assert(len<2.4)
  assert(grade(k,w+.01,len/2)===null)
  const earth=grass.filter(near(x,z,w+len)),rim=curb.filter(near(x,z,w+.01))
  for(let a of [-w+.012,-w+.164,-w+taper,-.976,0,.976,w-taper,w-.164,w-.012]){
@@ -48,6 +56,7 @@ for(let k of nav.aprons){
   for(let i=0;i<b.vi;i++)assert(b.n[i*4+1]>=0,'inverted face at '+id)
  }
 }
+assert.equal(narrow.size,0,'missing Willow Place apron')
 const endOfLane=nav.aprons.find(p=>p[7]===50444)
 assert(endOfLane&&abs(endOfLane[0]+36.779)<.08&&abs(endOfLane[1]-848.98)<.08)
 assert(endOfLane[4]-endOfLane[6]>2.7)

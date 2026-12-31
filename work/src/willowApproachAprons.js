@@ -25,13 +25,17 @@ export function willowCourt(data){
 }
 export function willowClinic(data){
  if(!data.k||!data.s)return
- surveyAprons(data,[[401.85794,-758.15109,-.58858,2.91,.541,.409]],57487)
  // The tapered footpath and driveway both arrive at a rounded end.
  // Leave the open crossing at the end of the cycleway unobstructed.
  const i=data.k.findIndex(p=>p[0]===379.213&&p[1]===-753.585)
- if(i<0)return
- const line=data.k[i]
- data.cutcurb[i]=[line.slice(0,10),line.slice(20)]
+ // Both openings are on the same surveyed curb. Open the cycleway
+ // before splitting the remaining straight run around the drive.
+ if(i>=0){
+  const line=data.k[i]
+  data.cutcurb??={}
+  data.cutcurb[i]=[line.slice(0,10),line.slice(20)]
+ }
+ surveyAprons(data,[[401.85794,-758.15109,-.58858,2.91,.541,.409]],57487)
 }
 export function willowPark(data){
  if(!data.k||!data.s)return
