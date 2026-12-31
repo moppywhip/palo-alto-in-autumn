@@ -7,6 +7,7 @@ import {glass} from './display.js'
 import {gild,bronze,honey,ebony,walnut,cream,oak,ochre,mould,plaster,glow,
  floor,frieze,gildedField,framed,chandelier,sconce,palm} from './uniTheatreWalkDecor.js'
 import {entryDepth,stageWall,stairs,passage,beams,palms,lights221} from './uniTheatreWalkPlan.js'
+import {hallDoors,upRamp} from './uniTheatreWalkRamp.js'
 import {refreshments,barrier} from './uniTheatreWalkCandy.js'
 
 const wood=M.PLANK,metal=M.METAL,sides=[-1,1],H=6.824,edge=3.582,black=0x392924
@@ -180,24 +181,6 @@ function balcony(f,l){
   }
  }
 }
-function hallDoors(q,l){
- const w=1.494
- q.box(0,1.186,.013,w,2.373,.106,ebony,wood)
- for(let s of sides){
-  const f=q.sub(s*.374,.09)
-  f.box(0,1.119,0,.728,2.222,.083,walnut,wood)
-  f.front(0,.733,.044,.562,.988,0x39261f,wood)
-  f.front(0,1.755,.044,.553,.606,0x38221c,wood)
-  if(l){
-   f.front(0,.747,.052,.507,.932,oak,wood)
-   f.front(0,1.742,.052,.498,.55,oak,wood)
-   f.box(-s*.295,1.177,.061,.069,.263,.035,bronze,metal)
-   f.box(-s*.295,1.18,.105,.034,.186,.043,gild,metal)
-   f.front(0,.081,.05,.681,.116,0x866240,metal)
-  }
- }
- q.box(0,2.381,.086,w+.163,.092,.206,oak,wood)
-}
 function fountain(f,l){
  const q=f.sub(-edge,-18.295,-pi/2)
  q.box(0,1.031,.038,.932,2.053,.091,0x416166,metal)
@@ -240,13 +223,9 @@ function rearLobby(f,l){
  }
  fountain(f,l)
  const q=f.sub(0,-stageWall)
- q.box(0,1.412,-.099,7.479,2.855,.22,ochre,M.STUCCO)
- q.box(0,.109,.039,7.307,.217,.069,walnut,wood)
- q.box(0,2.589,.029,7.159,.111,.153,mould,M.STUCCO)
- for(let s of sides){
-  hallDoors(q.sub(2.599*s,.019),l)
-  sconce(q.sub(1.569*s,.022),l,2.089,true)
- }
+ hallDoors(f.b,l)
+ upRamp(f.b,l)
+ for(let s of sides)sconce(q.sub(1.451*s,.022),l,2.089,true)
  for(let [j,k]of ['city','speed','general'].entries())framed(q.sub((j-1)*.862,.016),l,k,1.416,.813,1.473,true)
 }
 export function lobby(f,l){

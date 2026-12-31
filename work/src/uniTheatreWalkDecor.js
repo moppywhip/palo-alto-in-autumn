@@ -48,7 +48,7 @@ function floret(g,x,y,r,petals,c,C){
  g.fillStyle=C;g.beginPath();g.arc(0,0,r*.32,0,TAU);g.fill()
  g.restore()
 }
-function carpet(){
+export function carpet(){
  return pic('221 figured wool',384,384,g=>{
   const R=rng(361)
   g.fillStyle='#383039';g.fillRect(0,0,384,384)

@@ -158,9 +158,9 @@ function roof(f){
  // right wall remains open at the passage between the two addresses.
  for(let s of sides)f.box(s*3.756,5.161,-2.082,.077,4.123,4.272,stucco,m)
  const end=24.849
- f.box(0,6.458,-(end+30.667)/2,7.562,12.916,30.667-end,stone,m)
+ f.box(0,8.099,-(end+30.667)/2,7.562,9.634,30.667-end,stone,m)
  f.box(0,12.918,-27.718,7.593,.122,5.952,shade,S)
- f.box(0,3.593,-(end+stageWall)/2,7.537,7.245,end-stageWall,stone,m)
+ f.box(0,5.115,-(end+stageWall)/2,7.537,4.201,end-stageWall,stone,m)
 }
 export function facade(f,l){
  roof(f)

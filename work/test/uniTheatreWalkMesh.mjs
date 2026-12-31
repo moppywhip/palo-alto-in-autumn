@@ -7,11 +7,12 @@ import {building} from '../src/block.js'
 import {setPrinter} from '../src/atlas.js'
 import {checkCell} from '../src/verify.js'
 import {playhouse,entryAxes,entryDepth,entrySpan} from '../src/uniTheatreWalkPlan.js'
+import {entry,theatreHeight} from '../src/uniTheatreWalkHousePlan.js'
 import {archiveTitles} from '../src/uniTheatreWalkPrints.js'
 
 const names=new Set(),b=new Batch(),f=playhouse(null)
 const {abs,cos,sin,min,max,hypot}=Math
-const counts=[],leaves=[]
+const counts=[],leaves=[[],[]]
 setPrinter(id=>{names.add(id.split('/')[0]);return [0,0,1,1]})
 
 // Traverse a standing player's sight line at several heights, intersecting
@@ -56,13 +57,16 @@ for(let id of [1003,1004,1005]){
    if(abs(u)>2048&&v>2048){
     const h=abs(u)-4096,k=v-4096
     hinges.add(h)
-    assert(abs(k-(f.z-entryDepth))<.001)
-    assert(entryAxes.some(t=>abs(h-(f.x+t+Math.sign(u)*entrySpan/2))<.001))
-    if(l===2)leaves.push([h,k,x-h,z-k,Math.sign(u)])
-   }else if(y-f.y>.19&&y-f.y<1.943)assert(g.inside(x,z)||g.occupied(x,z,.221),
+    const back=abs(k-entry.z)<.001
+    const axes=back?[-entry.axis,entry.axis]:entryAxes
+    const w=back?entry.opening:entrySpan
+    assert(back||abs(k-(f.z-entryDepth))<.001)
+    assert(axes.some(t=>abs(h-(f.x+t+Math.sign(u)*w/2))<.001))
+    if(l===2)leaves[back?1:0].push([h,k,x-h,z-k,Math.sign(u)])
+   }else if(y-(theatreHeight(x,z)??f.y)>.19&&y-(theatreHeight(x,z)??f.y)<1.943)assert(g.inside(x,z)||g.occupied(x,z,.221),
     'missing collision on fixture at '+[id,x,y,z])
   }
-  assert.equal(hinges.size,id===1003?6:0)
+  assert.equal(hinges.size,id===1003?10:0)
   if(id!==1005)passageClear(b)
   assert(id===1003?high>12.8&&high<13.5:high>5.9&&high<8.1,'unexpected height '+[id,high])
  }
@@ -86,15 +90,16 @@ for(let k of ['221 Top Hat and Roberta','221 Nov 2026 calendar','221 box office 
  '227 waterfall','221 pierced brass','221 refreshments','227 caption arret','227 caption italy',
  'THE TAP ROOM','MILLS FLORIST','GALLERY','235 florist relocation','233 beam','235 Ramona brick scars'])assert(names.has(k),k)
 
-let clear=9
+const clear=[9,9]
 // Check the same opening curve that the native shader applies to both
 // the glass and the woodwork. Keep separate angles at adjacent hinges.
-for(let x=47.92;x<54.37;x+=.067)for(let z=-17.688;z<-13.14;z+=.049){
+for(let j of [0,1])for(let x=47.92;x<54.37;x+=.067)for(let dz=-2.008;dz<2.54;dz+=.049){
+ const z=(j?entry.z:f.z-entryDepth)+dz
  if(g.inside(x,z)||g.occupied(x,z,.287))continue
- for(let [u,w,a,b,d]of leaves){
+ for(let [u,w,a,b,d]of leaves[j]){
   const v=min(1,max(0,(hypot(x-u,z-w)-2.775)/2.249)),r=d*(1-v*v*(3-2*v))*1.559
-  clear=min(clear,hypot(x-u-a*cos(r)-b*sin(r),z-w-b*cos(r)+a*sin(r)))
+  clear[j]=min(clear[j],hypot(x-u-a*cos(r)-b*sin(r),z-w-b*cos(r)+a*sin(r)))
  }
 }
-assert(clear>.255&&clear<.49,'door sweep clearance '+clear)
+for(let d of clear)assert(d>.255&&d<.49,'door sweep clearance '+clear)
 console.log({counts,clear,prints:archiveTitles.length})

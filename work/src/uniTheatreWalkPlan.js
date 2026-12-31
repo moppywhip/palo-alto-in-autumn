@@ -1,10 +1,12 @@
 // Stanford Theatre, 221 and 227 University. Measure from the two fluted
 // piers, with u increasing toward Ramona and depth away from University.
-// Keep one route through the ticket court, lobby, passage and gallery.
+// Keep one exit grid for the lobby, poster gallery and auditorium.
 import {Frame} from './mesh.js'
 import {pi} from './palette.js'
 import {looking,browsing,talk} from './pose.js'
 import {swingPair} from './doors.js'
+import {house,houseGuests,inHouse,houseZone,toAuditorium} from './uniTheatreWalkHousePlan.js'
+export {theatreHeight} from './uniTheatreWalkHousePlan.js'
 
 const X=51.08,Z=-11.66,Y=.162
 export const playhouse=b=>new Frame(b,X,Z,0,Y)
@@ -19,12 +21,14 @@ export const stageWall=24.612,rearRoom=26.812
 export const candy={edge:1.578,near:6.236,far:15.159,pop:10.703,dress:[7.932,9.401,12.012,13.482]}
 export const posts=[7.632,9.399,11.166,12.933],queue=.064
 export const stairs={side:-1.446,bottom:10.696,top:16.389,rise:3.347,n:20}
-export const palms=[[-3.158,4.84],[-3.166,9.855],[-3.178,23.858],[3.119,23.868]]
+export const palms=[[-3.158,4.84],[-3.166,9.855],[-3.19,22.854],[3.19,22.809]]
 export const beams=[4.46,8.425,12.36,16.318]
 export const lights221=[6.537,10.474,14.409],lights227=[3.711,8.112,12.511]
+export const theatrePlace=(x,z)=>z<=house.z-house.cross&&inHouse(x,z)?houseZone.name:null
 export const theatreLobby={
- name:'Stanford Theatre Lobby',grid:[47,-39,127,238,13,231],
+ name:'Stanford Theatre Lobby',grid:[39.75,-75.125,201,526,71,520],
  contains:(x,z)=>{
+  if(inHouse(x,z))return true
   const u=x-X,d=Z-z
   return u>=-3.8&&u<3.8?d>=entryDepth-.021&&d<=stageWall:
    u>=3.8&&u<11.42&&d>=.921&&d<=rearRoom
@@ -48,6 +52,7 @@ const cast=[
 export function theatreGuests(at){
  const f=playhouse(null)
  for(let [x,d,a,k,i,s,c]of cast)at(f,x,-d,a,k,i,s,c)
+ houseGuests(at)
 }
 
 export function theatreWalls(g){
@@ -61,7 +66,7 @@ export function theatreWalls(g){
  block(-3.8,-3.562,4,stageWall)
  block(3.56,3.924,4,passage[0])
  block(3.56,3.924,passage[1],stageWall)
- block(-3.8,3.8,stageWall,30.8)
+ toAuditorium(g)
  block(-3.8,stairs.side,stairs.bottom-.147,stairs.top+.224)
  block(-3.599,-3.104,17.776,19.743)
  for(let u of [stairs.side,1.513])g.rect(f,u,-stairs.top,.409,.482)
@@ -81,7 +86,7 @@ export function theatreWalls(g){
  block(3.8,4.046,passage[1],rearRoom)
  block(3.8,6.111,passage[1]-.094,passage[1]+.094)
  block(8.273,11.42,passage[1]-.094,passage[1]+.094)
- block(3.8,11.42,rearRoom,30.8)
+ block(3.8,11.42,rearRoom,Z-house.z+.127)
  for(let [d,len]of displayCases)g.rect(f,7.61,-d,1.725,len,.042)
  for(let [u,d,,,,,,r]of cast)if(r)g.post(f,u,-d,r)
  // The papered old front at 233 also has a pocket in the facade.
@@ -93,9 +98,9 @@ export function theatreWalls(g){
 function volume(name,u,half,start,depth,ceiling){
  return {name,x:X+u,z:Z-start,a:0,y:Y,half,depth,ceiling,lights:[]}
 }
-const hall=volume('Stanford Theatre',0,3.8,-2.84,stageWall+2.89,7.211)
+const hall=volume('Stanford Theatre',0,3.8,-2.84,Z-house.z+2.852,7.211)
 const wing=volume('Stanford Theatre Gallery',7.61,3.807,.452,rearRoom-.282,4.678)
-export const theatreZones=[hall,wing]
+export const theatreZones=[hall,wing,houseZone]
 function light(zone,u,d,h,r,p,c=0xffce8d,down=0){
  zone.lights.push([zone.x+u,Y+h,Z-d,r,p,c,down])
 }
@@ -109,7 +114,8 @@ for(let s of [-1,1]){
  lamp(s*3.212,12.371,3.114,3.097,.779,0xffb461)
  lamp(s*1.792,17.08,2.78,3.166,.735,0xffd99b,.879)
  lamp(s*2.014,21.417,2.739,3.679,.594,0xffd79d,.598)
- lamp(s*1.68,24.13,2.083,2.38,.395,0xffbc77)
+ lamp(s*1.47,24.13,2.083,2.38,.395,0xffbc77)
+ for(let d of [.808,2.78,4.94])lamp(s*1.796,stageWall+d,2.746,2.872,.466,0xffdbad,.743)
 }
 lamp(0,1.13,2.361,2.048,.464)
 for(let d of lights221)lamp(0,d,4.038,5.753,2.571,0xffd598)

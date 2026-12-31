@@ -1,4 +1,6 @@
 import {Frame} from './mesh.js'
+import {auditoriumInterior} from './uniTheatreWalkHouse.js'
+import {houseWalls} from './uniTheatreWalkHousePlan.js'
 import {pi,TAU,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
 import {iron,bronze,paper,silver,reveal,pane,door,barnLamp} from './millwork.js'
@@ -13,7 +15,7 @@ import {display,ribbon} from './laneGlass.js'
 const pearl=0xeeeae5,malt=0xc0aa90,seal=0x433b38,black=0x241d1b
 function auditorium(b,r,l){
  let f=new Frame(b),W=0xe4ddcb
- f.box(52.281,7.385,-59.443,23.811,14.77,35.069,W,M.STUCCO)
+ auditoriumInterior(b,l)
  f.box(52.142,9.593,-81.041,21.713,19.186,8.014,W,M.STUCCO)
  f.box(63.479,6.518,-80.913,1.242,13.036,8.348,W,M.STUCCO)
  f.box(52.142,19.271,-81.041,21.897,.185,8.134,0xbab4a8,M.STONE)
@@ -162,6 +164,7 @@ function northRow(b,r,l){
  nordic(new Frame(b,76.22,-52.563,-pi/2),l)
 }
 export function northBlocks(g,r){
+ if(r[0]===64447){houseWalls(g);return true}
  if(r[0]!==64446)return
  for(let [z,w,d,x] of [[-79.547,13.136,11.604,76.284],[-65.938,14.078,8.961,76.301],[-52.563,12.674,8.576,76.22]])g.rect(new Frame(null,x,z,-pi/2),0,-d/2,w,d)
  return true

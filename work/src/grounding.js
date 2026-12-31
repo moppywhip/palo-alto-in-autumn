@@ -1,6 +1,6 @@
 import {libraryArea} from './greenLibrary.js'
 import {onCastilleja} from './castilleja.js'
-import {theatreWalls} from './uniTheatreWalkPlan.js'
+import {theatreWalls,theatreHeight,theatrePlace} from './uniTheatreWalkPlan.js'
 import {trunkFootprint} from './avenueSurvey.js'
 import {byGalvez} from './galvezTraffic.js'
 import {atClaw} from './whitePlaza/fountain.js'
@@ -449,7 +449,7 @@ export class Grounds{
    const d=this.stream.depth(x,z)
    if(d>0)return .105-d
   }
-  const shop=(z< -640?marketGrade(x,z):null)??onDeck(x,z)??cinemaHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
+  const shop=(z< -640?marketGrade(x,z):null)??onDeck(x,z)??cinemaHeight(x,z)??theatreHeight(x,z)??bellHeight(x,z)??plazaHeight(x,z)
   if(shop!==null)return shop
   const terrace=macHeight(x,z)
   if(terrace!==null)return terrace
@@ -493,7 +493,7 @@ export class Grounds{
    if(y!==null&&y>.162)return y
   }
   const interior=roomAt(p.x,p.z)
-  if(interior>=0)return cinemaHeight(p.x,p.z)??bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
+  if(interior>=0)return cinemaHeight(p.x,p.z)??theatreHeight(p.x,p.z)??bellHeight(p.x,p.z)??macHeight(p.x,p.z)??rooms[interior].floor
   if(p.x<-182&&p.x>-249){
    if(p.x<-231.636&&p.x>-248.799&&p.z<-53.068&&p.z>-122.187)return .455
    const platform=platformGrade(p.x,p.z)
@@ -518,7 +518,7 @@ export class Grounds{
   if(p.cut)return p.cut.street
   if(nearTrail(x,z,.22))return embPathName
   const room=roomAt(x,z)
-  if(room>=0)return rooms[room].name
+  if(room>=0)return theatrePlace(x,z)??rooms[room].name
   if(x< -260&&z< -100){const a=mallHere(x,z);if(a)return a}
   if(x>777.76&&x<786.11&&z>73.17&&z<116.141)return 'The Hamilton'
   if(x>710.86&&x<737.38&&z>106.12&&z<133.86)return 'First United Methodist Church'

@@ -2,11 +2,15 @@
 // both directions through the tight ticket court and every mapped exit.
 import assert from 'node:assert/strict'
 import {w,g,height,walk,report} from './eastWalks.js'
+import {seated} from '../src/pose.js'
+import {theatreHeight,house,entry} from '../src/uniTheatreWalkHousePlan.js'
 import {Walker} from '../src/walker.js'
 import {roomAt,rooms,roomStep} from '../src/rooms.js'
 import {targets} from '../src/directory.js'
-import {theatreLobby,theatreGuests,theatreZones,playhouse,entryAxes,tapRecess} from '../src/uniTheatreWalkPlan.js'
+import {theatreLobby,theatreGuests,theatreZones,theatrePlace,playhouse,entryAxes,tapRecess} from '../src/uniTheatreWalkPlan.js'
 import {venues,cells,local} from '../mac/fixtures.mjs'
+import {writeExit} from '../mac/encodeDoor.mjs'
+import {readExit} from '../src/exitMap.js'
 import {stepInTraffic} from './stepInTraffic.js'
 
 const {ceil,hypot,abs}=Math
@@ -34,11 +38,12 @@ theatreGuests((q,u,o,a,k,i,s,c)=>{
  assert(actor,'missing theatre visitor '+[x,z])
  assert.equal(actor.c,c)
  assert(abs(q.y-actor.y)<.001)
- assert(g.inside(x,z)||g.occupied(x,z,.01))
- for(let p of cast)assert(hypot(p.x-x,p.z-z)>.614)
+ if(actor.y<1)assert(g.inside(x,z)||g.occupied(x,z,.01))
+ if(k===seated)assert(actor.support?.bench)
+ for(let p of cast)assert(hypot(p.x-x,p.y-actor.y,p.z-z)>(k===seated&&p.act===seated?.548:.614))
  cast.push(actor)
 })
-assert(cast.length>=8)
+assert(cast.filter(p=>p.act===seated).length>=30&&cast.filter(p=>p.act!==seated).length>=8)
 const queue=crowd.static.filter(a=>a.x>48&&a.x<54&&a.z>-13&&a.z<-10.45)
 assert.equal(queue.length,5)
 for(let q of queue)assert(!g.occupied(q.x,q.z,.321))
@@ -65,16 +70,45 @@ for(const [x,z] of [[f.x+7.61,f.z],[tapRecess.x,tapRecess.z]]){
  assert(g.occupied(x,z-.796,.287))
 }
 report()
-const [X,Z,W,H]=theatreLobby.grid
-let starts=0
+const [X,Z,W,H,exit]=rooms[r].grid
+let starts=0,steps=0,walks=0
+assert(v.planner.fromStore([house.x,house.z-29.21],r))
+// Verify the links that ship in the app. Each directed step is walked
+// once, even when hundreds of different starts share the same aisle.
+const links=readExit(writeExit(v.planner.exits[r],rooms[r].grid),rooms[r].grid)
+const checked=new Uint8Array(W*H)
+checked[exit]=1
+function checkLinks(n){
+ const seen=[]
+ while(!checked[n]){
+  const m=links[n]
+  const p={x:X+(n%W)*roomStep,z:Z+Math.floor(n/W)*roomStep}
+  const A=X+(m%W)*roomStep,B=Z+Math.floor(m/W)*roomStep
+  assert(m&&seen.length<links.length&&hypot(p.x-A,p.z-B)<.18)
+  g.move(p,A-p.x,B-p.z)
+  assert(hypot(p.x-A,p.z-B)<.005,'blocked grid edge '+[n,m])
+  seen.push(n)
+  n=m
+ }
+ for(let i of seen)checked[i]=1
+ steps+=seen.length
+}
 for(let i=0;i<W;i++)for(let j=0;j<H;j++){
  const x=X+i*roomStep,z=Z+j*roomStep
  if(roomAt(x,z)!==r||g.inside(x,z)||g.occupied(x,z,.287))continue
  starts++
- assert.equal(height(x,z),f.y)
+ assert.equal(height(x,z),theatreHeight(x,z)??f.y)
+ const index=i+j*W
+ if(!g.occupied(x,z,.317))assert(links[index],'isolated cell '+[x,z])
+ // Exercise complete smoothed routes throughout the hall and from all
+ // points close enough to a barrier that a grid link can be missing.
+ if(links[index]){
+  checkLinks(index)
+  if(z<=entry.z&&(i%7||j%7))continue
+ }
  const route=v.planner.fromStore([x,z],r)
  assert(route&&roomAt(...route.at(-1))===-1,'no exit from '+[x,z])
- if(!g.occupied(x,z,.317))assert(v.planner.exits[r][i+j*W],'isolated cell '+[x,z])
+ walks++
  const p={x,z}
  for(let [a,b]of route.slice(1)){
   const n=ceil(hypot(a-p.x,b-p.z)/.121),dx=(a-p.x)/n,dz=(b-p.z)/n
@@ -82,13 +116,13 @@ for(let i=0;i<W;i++)for(let j=0;j<H;j++){
   assert(hypot(a-p.x,b-p.z)<.028,'blocked path '+[x,z,a,b,p.x,p.z])
  }
 }
-assert(starts>11000)
-for(let [u,d]of [[0,21.305],[.823,9.893],[9.304,3.295],[4.947,25.947]]){
+assert(starts>24400&&steps>23200&&walks>11000)
+for(let [u,d]of [[0,21.305],[.823,9.893],[9.304,3.295],[4.947,25.947],[entry.axis,27.746],[house.x-f.x+house.axis,f.z-house.z+28.714]]){
  const [x,z]=toWorld([u,d])
  v.go({x,z,a:0,b:.032})
- assert.equal(v.place,theatreLobby.name)
+ assert.equal(v.place,theatrePlace(x,z)??theatreLobby.name)
  assert.equal(v.guide(targets.findIndex(t=>t.room==='Local Union 271')),1)
  for(let j=0;v.guiding&&j<6000;j++)stepInTraffic(v,1/30,0,0,false,2)
  assert.equal(v.arrival?.room,'Local Union 271')
 }
-console.log({starts,cast:cast.length,queue:queue.length})
+console.log({starts,steps,walks,cast:cast.length,queue:queue.length})
