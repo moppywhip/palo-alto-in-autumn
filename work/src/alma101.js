@@ -7,6 +7,7 @@ import {specs} from './motors.js'
 import {sign} from './atlas.js'
 import {curb as rim,curve} from './macArthurPaving.js'
 import {ivyScreen,insideCorner} from './almaScreen.js'
+import {clearUnderstory} from './sitePlants.js'
 import {tower,towerWalls} from './almaTower.js'
 import {drawGarden,gardenWalls,gardenGrade} from './almaPool.js'
 
@@ -36,16 +37,7 @@ function prepare(data,p){
  // The footprint used to include the flat entrance canopy in the high
  // roof. Keep the canopy on the ground and the high roof over the core.
  p[4]=[-113.692,-555.388,-84.615,-555.541,-84.441,-514.075,-113.509,-513.919]
- if(data.shrub){
-  const a=data.shrub
-  let n=0
-  for(let j=0;j<a.length;j+=3){
-   const x=a[j]/8,z=a[j+1]/8
-   if(x>=-163.166&&x<=-62.285&&z> -578.015&&z< -498.916&&z> -568.712-(x+162.054)*.2)continue
-   a[n++]=a[j];a[n++]=a[j+1];a[n++]=a[j+2]
-  }
-  a.length=n
- }
+ clearUnderstory(data,(x,z)=>x>=-163.166&&x<=-62.285&&z> -578.015&&z< -498.916&&z> -568.712-(x+162.054)*.2)
  // A bundle of palm fronds yielded just one maximum in the tree layer.
  // Keep the measured crest, replace only that crown, and clear the drive.
  data.t=data.t.filter(([x,z])=>!(

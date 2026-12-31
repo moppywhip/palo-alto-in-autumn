@@ -1399,6 +1399,26 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   n=normalize(n+float3(tilt.x,0.f,tilt.y));
   float d=noise((p.xz+tilt*.23f)*18.011f);
   base*=.717f+.47f*d+.192f*s;
+  // The tile marking in a clear swimming pool is on the floor.
+  // Project through the rippling surface and attenuate with optical
+  // distance. U = 64 marks the transition from shallow to deep water.
+  if(i.uv.x>58.f&&i.uv.x<78.f&&abs(i.uv.y)<8.f){
+   float2 q=i.uv-float2(64.f,0.f);
+   float3 through=refract(normalize(i.fromEye),n,.75019f);
+   float2 slope=through.xz/max(.54f,-through.y);
+   float depth=.91f+1.526f*smoothstep(-.08f,5.4f,q.x);
+   float2 floorXZ=q+depth*slope;
+   depth=.91f+1.526f*smoothstep(-.08f,5.4f,floorXZ.x);
+   floorXZ=q+depth*slope;
+   float falloff=exp2(-.42f*depth*length(float3(slope,1.f)));
+   float aa=clamp(.72f*fp,.006f,.182f);
+   float stripe=1.f-smoothstep(.061f-aa,.061f+aa,abs(floorXZ.x));
+   float2 cell=floorXZ*2.38f+float2(.521f*t,-.633f*t);
+   float streak=sin(cell.x+2.43f*sin(cell.y+.279f*t))+sin(cell.y+1.48f*sin(cell.x*.67f-.531f*t));
+   float focus=sqr(1.f-smoothstep(0.f,.362f,abs(streak)))*m0;
+   float3 plaster=mix(float3(1.32f,1.26f,1.17f),float3(.081f,.178f,.293f),stripe);
+   base=mix(base*float3(.46f,.726f,.918f),base*plaster*(1.12f+.369f*focus),falloff);
+  }
   // The return trough carries air away from the impact line.
   // Its v coordinate is distance from the wall, in metres.
   if(i.uv.y>=0.f&&i.uv.y<.5f&&i.uv.x>=32.f&&i.uv.x<58.f){

@@ -3,9 +3,10 @@
 // porches and open ground) must apply before both walking and rendering.
 import {bryant911} from './bryant911.js'
 import {woodmark} from './woodmark.js'
+import {robleVista} from './robleVista.js'
 import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark,...almaSites]
+const sites=[bryant911,woodmark,robleVista,...almaSites]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){
