@@ -99,6 +99,9 @@ assert(blocked(point(f,264.277,113.951),.329))
 
 // Stay on the continuous walk between the curb trees and the shadow
 // of the fins. Turn into the recessed lobby, then round the corner.
+route([[248.878,112.845],[248.908,184.981]],.734,.024)
+route([[253.132,116.21],[253.158,186.981]],.445,.032)
+for(let [u,v]of [[252.481,118.053],[252.459,169.367]])assert(blocked(point(f,u,v),.153))
 route([[253.391,139.911],[253.349,191.54],[253.789,193.518],
  [255.514,194.991],[256.718,195.221],[281.723,195.431]],.424,.046)
 route([[253.472,154.412],[257.575,154.433]],.377,.033)
@@ -117,6 +120,17 @@ for(const s of seats){
 }
 const cars=[]
 for(let s of calParkSouth)s.extra?.({lotCars:cars})
+const street=cars.filter(v=>v[5]===0)
+assert.equal(street.length,4)
+for(let [x,z,a,k]of street){
+ const [length,width]=specs[k],car=new Frame(null,x,z,a)
+ assert(Math.sin(car.a-f.a)<-.995,'Wrong side of Park at '+label(car))
+ for(let i of [-1,1])for(let j of [-1,1]){
+  const [u,v]=local(...point(car,i*length/2,j*width/2))
+  assert(u>249.814&&u<252.047,'Curb or cycle lane at '+[u,v])
+  assert(v<181&&v>116&&Math.abs(v-130.065)>3.6,'Driveway or crossing at '+[u,v])
+ }
+}
 for(let v of cars){
  const [x,z,a,k,,h]=v
  const [,w,,axle]=specs[k],car=new Frame(null,x,z,a)
@@ -145,5 +159,14 @@ for(let s of seats){
 }
 checkPaving(g,[[localSites[65544].draw,[]]],porch.map(([u,v])=>[...point(f,u,v),M.CONCRETE]))
 const neighbors=[65545,65547,65548,65549,2200149].map(k=>localSites[k])
-const tris=checkSiteFaces([...calParkSouth,...neighbors],data,localSites)
+const heights=new Map([
+ [65541,8.27],[65542,5.87],[65543,9.75],[65544,12.34],[43239,4.96],
+ [65546,12.52],[65550,11.92],[65554,6.73],[65560,11.62],[65564,11.67]
+])
+const tris=checkSiteFaces([...calParkSouth,...neighbors],data,localSites,(id,b,l)=>{
+ if(!heights.has(id))return
+ let roof=0
+ for(let i=0;i<b.vi;i++)roof=Math.max(roof,b.v[i*5+1])
+ assert(Math.abs(roof-heights.get(id))<.065,'Roof height on '+[id,l,roof])
+})
 console.log({sites:ids.length,steps,cars:cars.length,seats:seats.length,surfaces:strip.length+laneChecks.length+porch.length,trianglesIncludingNeighbors:tris})

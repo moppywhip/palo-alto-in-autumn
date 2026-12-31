@@ -5,6 +5,7 @@ import {M,rng,pi} from './palette.js'
 import {door} from './millwork.js'
 import {tuft,bush} from './garden.js'
 import {site,extent,local,solid,prism,plant,glass,west,east} from './calParkFrame.js'
+import {parkCurb,parkCurbCars} from './calParkCurb.js'
 import {livingWall} from './calParkSouthBench.js'
 import {curtain,terrace} from './calParkSouthScreen.js'
 
@@ -205,6 +206,7 @@ function model(f,l,g){
  livingWall(f,l,g)
  lowerGarden(f,l,g)
  eastWall(f,l,g)
+ parkCurb(f,l,g)
  if(g)return
  // Finish the pavement inside the site, including the recessed entries.
  f.flat(256.584,level,168.1665,4.342,52.325,0xc0b7a7,M.CONCRETE)
@@ -214,5 +216,5 @@ function model(f,l,g){
  for(let x of [262.267,266.366,270.375])plant(f,l,x,149.817,10.872,2.981,2.752,1.156)
  plant(f,l,266.293,174.641,10.877,4.529,8.275,1.374)
 }
-export const southOffice=site(65544,12.327,model,{extent:floor,grade})
+export const southOffice=site(65544,12.327,model,{extent:floor,grade,extra:parkCurbCars})
 export const southAnnex=site(43239,4.96,annex)
