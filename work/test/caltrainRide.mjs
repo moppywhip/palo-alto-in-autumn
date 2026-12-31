@@ -6,7 +6,7 @@ import {setPrinter} from '../src/atlas.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {servicePeriod,gateClosed} from '../src/track.js'
-import {service,paloStop,coachPose,calTrip,railTraffic,trainRange} from '../src/train.js'
+import {service,paloStop,coachPose,calTrip,railTraffic,trainRange,fleet} from '../src/train.js'
 import {trainPassengers} from '../src/caltrainPassengers.js'
 import {calStop} from '../src/caltrainPlan.js'
 import {doorAt,coachFloor,windowSide,windowPlace} from '../src/caltrainCoach.js'
@@ -32,6 +32,34 @@ function start({z,d},s){
 }
 assert.ok(life.crowd.static.filter(p=>p.index>=54370&&p.index<54400).length>=14)
 setPrinter(()=>[0,0,1,1])
+
+// Doors across the entire train open on the platform side. Look into
+// each vestibule at eye height, through to the far side of the aisle.
+// The head and trailer are placed in opposite directions on the track.
+for(const k of fleet)for(const l of [1,2]){
+ const b=life.model(k,l),panes=Array.from({length:b.vi},(_,j)=>b.n[4*j+3]).filter(m=>m===78)
+ assert(panes.length>=24*4,'Missing double-deck glazing on '+k)
+ if(k===18)continue // measured with the complete passenger clearance below
+ for(const side of [-1,1]){
+  let moving=0
+  for(let i=0;i<b.ii;i+=3){
+   let left=20,right=-20,bottom=6,top=-1,front=-3,half=null
+   for(let j=0;j<3;j++){
+    const r=b.i[i+j]*5,x=b.v[r],y=b.v[r+1],z=b.v[r+2]*side
+    const slide=z>1.53&&abs(abs(x)-doorAt)<.809&&y>.686&&y<3.024
+    const u=slide?Math.sign(x-Math.sign(x)*doorAt):0
+    if(j)assert.equal(u,half,'Torn door on '+k)
+    half=u
+    const v=x+u*.757
+    left=min(left,v);right=max(right,v);bottom=min(bottom,y);top=max(top,y);front=max(front,z)
+   }
+   if(half)moving++
+   if(bottom>2.482||top<.855||front<-.911)continue
+   for(const x of [-doorAt,doorAt])assert(left>x+.644||right<x-.644,'Blocked vestibule on '+k)
+  }
+  assert(moving>=24)
+ }
+}
 
 // Conservative bounds on every triangle at the openings. Reproduce the
 // half-leaf translations used in autumn.metal and test both vestibules.

@@ -2,6 +2,7 @@ import {Frame,Batch} from './mesh.js'
 import {trackX,servicePeriod,railRise} from './track.js'
 import {calStop} from './caltrainPlan.js'
 import {openShell,passengerCabin} from './caltrainCoach.js'
+import {displayDecks,doorway} from './caltrainWindows.js'
 import {pi,TAU,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
@@ -95,11 +96,13 @@ function pantograph(q,l,extended){
  }
 }
 function carriage(q,key,l,extended){
- const open=extended&&key===18&&l>0
+ const glazed=extended&&l>0,open=glazed&&key===18
  let head=key===14||key===15||key===19,lo=-12.613,hi=head?10.2:12.613,w=hi-lo,c=(hi+lo)*.5
  const glass=0x304352
- if(open)openShell(q,l)
- else q.box(c,2.45,0,w,3.623,2.997,body,58)
+ if(glazed){
+  displayDecks(q,l,lo,hi,key,open)
+  if(open)openShell(q,l)
+ }else q.box(c,2.45,0,w,3.623,2.997,body,58)
  q.box(c,.561,0,w,.238,2.806,silver,M.METAL)
  q.box(c,.469,0,w-.35,.183,2.558,trim,M.METAL)
  q.box(c,4.56,0,w,.368,2.574,silver,M.METAL)
@@ -107,16 +110,17 @@ function carriage(q,key,l,extended){
  q.box(-2,4.764,0,6.517,.174,2.003,silver,M.METAL)
  for(let s of [-1,1]){
   const side=q.sub(0,0,s===1?0:pi)
-  if(!open)side.front(c*s,.841,1.502,w,.428,red,58)
-  if(!open)side.front(c*s,1.132,1.502,w,.125,trim,58)
-  side.front(c*s,3.601,1.502,w,1.113,black,58)
+  if(!glazed){
+   side.front(c*s,.841,1.502,w,.428,red,58)
+   side.front(c*s,1.132,1.502,w,.125,trim,58)
+   side.front(c*s,3.601,1.502,w,1.113,black,58)
+  }
   side.front(c*s,4.181,1.503,w,.124,red,58)
   side.front(c*s,4.36,1.444,w,.241,body,58)
   side.front(c*s,4.535,1.444,w,.098,red,58)
-  if(l&&!open)side.front(c*s,.669,1.511,w,.069,black,58)
-  if(!open)side.front(0,1.866,1.503,11.122,1.057,black,58)
-  for(let row of [0,1]){
-   if(open&&!row)continue
+  if(l&&!glazed)side.front(c*s,.669,1.511,w,.069,black,58)
+  if(!glazed)side.front(0,1.866,1.503,11.122,1.057,black,58)
+  if(!glazed)for(let row of [0,1]){
    for(let j=-6;j<=6;j++){
     let x=j*1.765
     if(!row&&abs(j)>=4||head&&j>5)continue
@@ -130,7 +134,7 @@ function carriage(q,key,l,extended){
    }
   }
   for(let end of [-1,1]){
-   if(!head||end<0){
+   if(!glazed&&(!head||end<0)){
     let x=end*s*9.888
     side.front(x,2.101,1.505,4.776,1.08,black,58)
     for(let i of [-1,0,1])side.front(x+i*1.461,2.123,1.51,1.347,.884,glass,59)
@@ -138,6 +142,11 @@ function carriage(q,key,l,extended){
    }
    if(open)continue
    let x=end*6.318
+   if(glazed){
+    doorway(side,x,l)
+    if(l===2)sign(side,x-.977*end,2.776,1.529,.393,.134,String(301+key),trim,'Sans',740)
+    continue
+   }
    side.front(x,1.837,1.509,1.633,2.427,black)
    side.front(x,1.716,1.514,1.457,2.052,0x51504e,M.METAL)
    side.front(x,.814,1.516,1.498,.254,0xd49d31)

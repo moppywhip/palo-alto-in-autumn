@@ -10,17 +10,15 @@ export const coachFloor=.704,doorAt=6.318,windowPlace=3.53,windowSide=1.106
 const shell=0xf0f1ef,claret=0xc42225,trim=0x2f363d,black=0x181e23,steel=0x959c9f
 const inside=0xe3dfd5,belt=0xc8c3b5,glass=0x779195
 
-// Split the body at both vestibules and window sills. The opaque
-// service panels hide the stairwells and end sections above the bogies.
+// Split the lower saloon at both vestibules and window sills. The
+// common end and upper sections are built in caltrainWindows.js.
 export function openShell(f,l){
- f.box(0,3.632,0,25.226,1.259,2.997,shell,58)
  f.box(0,.665,0,25.226,.073,2.997,steel,M.METAL)
  f.box(0,.693,0,16.605,.022,2.917,0x4d5050,M.MATTE)
  f.box(0,2.948,0,15.625,.169,2.935,inside,M.MATTE)
  f.box(0,2.852,0,14.276,.041,2.538,0xf2eee2,M.MATTE)
  for(let s of [-1,1]){
   const side=f.sub(0,0,s>0?0:pi)
-  side.box(9.874,1.85,0,5.478,2.352,2.997,shell,58,55)
   side.box(0,1.015,1.447,11.043,.77,.103,shell,58)
   side.box(0,2.682,1.447,11.043,.704,.103,shell,58)
   side.box(0,1.014,1.373,11.013,.683,.063,inside,M.MATTE)
@@ -47,11 +45,9 @@ export function openShell(f,l){
   }
   side.box(0,1.342,1.466,10.968,.032,.096,trim,M.METAL)
   side.box(0,2.394,1.466,10.968,.044,.096,trim,M.METAL)
-  for(const [t,w] of [[0,11.04],[-9.876,5.474],[9.876,5.474]]){
-   side.front(t,.841,1.504,w,.428,claret,58)
-   side.front(t,1.132,1.504,w,.125,trim,58)
-   side.front(t,.669,1.511,w,.069,black,58)
-  }
+  side.front(0,.841,1.504,11.04,.428,claret,58)
+  side.front(0,1.132,1.504,11.04,.125,trim,58)
+  side.front(0,.669,1.511,11.04,.069,black,58)
   for(const s of [-1,1])door(side,s*doorAt,l)
  }
 }
