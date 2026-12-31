@@ -1,3 +1,4 @@
+import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 import {theatreLobby} from './uniTheatreWalkPlan.js'
 import {Z} from './zolaPlan.js'
 import {center,redwood} from './avenidasPlan.js'
@@ -22,8 +23,9 @@ import {entrance473 as rooh} from './university473Plan.js'
 import {willowsDoor} from './willowsPlan.js'
 import {centerName,towerArrival} from './towerStudyPlan.js'
 import {catTown,catArrival} from './calAshCatPlan.js'
+import {jackRoom,jackArrival} from './calOxfordJackPlan.js'
 import {outings,southernOutings} from './outings.js'
-import {places} from './places.js'
+import {places,placesFor} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
 import {shops548} from './emerson548Plan.js'
 import {units} from './villageDirectory.js'
@@ -146,7 +148,12 @@ export const walkIns=[
  ...[...mallRooms,...anchors].map(s=>stop(s.name,s.address,...s.arrival))
 ]
 export const targets=places.concat(walkIns,outings)
-const southDoors=walkIns.concat(stop(catTown.name,'429 California Avenue',...catArrival))
+const southDoors=walkIns.concat(
+ stop(catTown.name,'429 California Avenue',...catArrival),
+ stop(jackRoom.name,'2280 El Camino Real',...jackArrival),
+ stop(starRoom.name,'2515 El Camino Real, Suite 102',...starArrival)
+)
 export const walkInsFor=data=>data?.oldPaloAlto?southDoors:walkIns
-const south=places.concat(southDoors,outings,southernOutings)
+const landmarks=placesFor({oldPaloAlto:true})
+const south=landmarks.concat(southDoors,outings,southernOutings.filter(t=>!landmarks.includes(t)))
 export const targetsFor=data=>data?.oldPaloAlto?south:targets

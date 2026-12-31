@@ -51,6 +51,20 @@ export const southernOutings=[
   'Ride train from California Ave to downtown Caltrain San Francisco')
 ]
 
+// These four views keep the same Explore IDs and standing points when
+// they also appear in the photo journal. The focus can sit across the street
+// from the public sidewalk where each visit begins.
+const subjects={
+ 'walk:cal-ave':[-566.74,2508.82,2.71,52,'Face west along the trees and café tables toward Ash Street.'],
+ 'walk:cal-station':[-200.22,2510.21,2.678,37,'Frame the southbound platform. The ramp beside the plaza leads under the tracks.'],
+ 'walk:bowden':[-120.91,2499.45,1.91,40,'Walk past the playground toward the bike path and the train underpass.'],
+ 'walk:bryant2257':[187.41,2480.56,2.57,28,'Look across the garden wall from the east sidewalk on Bryant.']
+}
+export const southernPhotos=Object.entries(subjects).map(([key,[fx,fz,h,range,note]])=>{
+ const t=southernOutings.find(row=>row.id===key)
+ return Object.assign(t,{fx,fz,h,range,note})
+})
+
 // Include familiar names and useful street numbers that aren't on the
 // short map label. A search still leads to the original journal stop.
 const names={

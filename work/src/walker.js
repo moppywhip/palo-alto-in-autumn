@@ -13,13 +13,14 @@ import {nearBench} from './benches.js'
 import {Service,nearbyTable} from './dining.js'
 import {Follow} from './follow.js'
 import {Paths,approach,delta,distance} from './walk.js'
-import {places,paly,closest} from './places.js'
+import {placesFor,paly,closest} from './places.js'
 import {district,withinMap} from './grounding.js'
 import {passageAt,isOver} from './under.js'
 import {clamp,cos,sin,min,hypot,abs,pi} from './palette.js'
 export class Walker{
  constructor(world){
   this.world=world;this.g=world.nav
+  this.places=placesFor(world.data)
   this.targets=targetsFor(world.data)
   this.planner=new Paths(this.g);this.service=new Service()
   this.p={x:0,z:0,a:0,b:0,y:0,cut:null,fov:62}
@@ -48,7 +49,7 @@ export class Walker{
   this.height=this.g.floor(p);p.y=this.height+1.636
   this.follow?.reset()
  }
- guide(idx=places.indexOf(paly)){
+ guide(idx=this.places.indexOf(paly)){
   this.stand()
   const goal=this.targets[idx]
   if(this.trail&&this.goal===goal&&this.trail.active){
@@ -243,5 +244,5 @@ export class Walker{
  }
  get place(){return this.g.here(this.p)}
  get district(){return district(this.p.x,this.p.z,this.world.data)}
- get shot(){return this.seat?.table?places.find(p=>p.id===this.seat.site):closest(this.p,true)}
+ get shot(){return this.seat?.table?this.places.find(p=>p.id===this.seat.site):closest(this.p,true,this.places)}
 }

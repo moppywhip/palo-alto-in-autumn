@@ -1,0 +1,152 @@
+// The optional argument selects the expanded southern survey.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {localSites} from '../src/localSites.js'
+import {Walker} from '../src/walker.js'
+import {Frame} from '../src/mesh.js'
+import {specs} from '../src/motors.js'
+import {seatApproach,nearBench} from '../src/benches.js'
+import {calOxford,calOxfordGuests} from '../src/calOxford.js'
+import {ash,atAsh} from '../src/calAshPlan.js'
+import {jackFront,jackArrival,jackFloor,jackRoom,jackPoint} from '../src/calOxfordJackPlan.js'
+import {roomAt,rooms} from '../src/rooms.js'
+import {walkInsFor} from '../src/directory.js'
+
+const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
+assert(data.oldPaloAlto,'Requires the California Avenue survey')
+const world=new World(data),g=world.nav,f=ash(null)
+for(const s of calOxford){
+ assert(data.b.some(b=>b[0]===s.id),'Missing surveyed outline for '+s.id)
+ assert.equal(localSites[s.id],s)
+}
+const point=([x,z])=>f.sub(x,z)
+const where=({x,z})=>atAsh(x,z).map(v=>+v.toFixed(3))
+let steps=0
+function walk(route,peak=0,jump=.16){
+ for(const path of [route,route.slice().reverse()]){
+  const {x,z}=point(path[0]),p={x,z}
+  g.stream.spawn(p,false)
+  let high=g.floor(p)
+  for(let k=1;k<path.length;k++){
+   const {x,z}=point(path[k-1]),{x:X,z:Z}=point(path[k])
+   const n=Math.ceil(Math.hypot(X-x,Z-z)/.073),dx=(X-x)/n,dz=(Z-z)/n
+   for(let i=1;i<=n;i++){
+    const h=g.floor(p)
+    g.move(p,dx,dz)
+    const y=g.floor(p)
+    assert(Math.hypot(p.x-x-dx*i,p.z-z-dz*i)<.027,'Blocked at '+where(p)+' toward '+path[k])
+    assert(y>-.002&&Math.abs(h-y)<=jump,'Abrupt rise at '+[where(p),h,y])
+    high=Math.max(y,high)
+    steps++
+   }
+  }
+  assert(high+.0001>=peak,'Missed elevation '+peak+' from '+path[0])
+ }
+}
+// Both accessible corners, then through the parking aisle from
+// Cambridge and along the painted route to the restaurant entrance.
+for(let route of [
+ [[-208.881,-105.371],[-208.21,-107.829],[-207.431,-113.162],
+  [-204.495,-124.733],[-200.437,-140.281]],
+ [[-208.881,-105.371],[-210.911,-106.737],[-218.047,-106.976],[-251.853,-107.057]],
+ [[-246.793,-104.633],[-246.781,-110.911],[-245.334,-125.723],[-244.785,-144.661]],
+ [[-246.794,-112.267],[-242.394,-116.096],[-234.684,-116.417],[-228.411,-115.709]],
+ [[-246.431,-131.925],[-241.505,-132.14],[-229.502,-131.47],[-212.718,-130.491],[-200.291,-132.265]],
+ [[-210.152,-114.986],[-205.014,-114.415]]
+])walk(route)
+const q=jackFront(f)
+const local=([u,v])=>{const a=q.sub(u,-v);return atAsh(a.x,a.z)}
+const forecourt=[-.839,-1.842],counter=[-.839,1.579],crossing=[-9.298,-.749]
+for(let route of [
+ [[8.379,-7.948],[8.419,-3.162],[7.211,-1.484],forecourt,counter],
+ [[-5.882,-7.819],[-6.549,-3.18],[-5.621,-1.543],forecourt],
+ [counter,[1.177,1.937],[1.197,3.659],[1.917,4.326]],
+ [counter,[.617,1.277],[1.462,1.231]],
+ [forecourt,[-.863,-1.349],[-5.537,-1.331],crossing,[-9.463,1.859],
+  [-10.69,2.609],[-10.69,4.93],[-11.38,5.638],[-11.303,8.458],[-10.826,9.749],[-10.112,9.843],[-9.863,9.882],[-9.862,10.812],[-7.117,11.321]],
+ [[-7.117,11.321],[-7.251,15.738],[-7.626,20.145],[-8.078,23.881]],
+ [[7.033,-1.654],[7.013,7.093],[7.786,14.712]]
+])walk(route.map(local))
+
+const seats=g.seatRows.filter(s=>s.site===jackRoom.name),walker=new Walker(world)
+assert.equal(seats.length,6)
+for(const seat of seats){
+ const [u,v,d]=seatApproach(seat)
+ const p={x:seat.x+u*d,z:seat.z+v*d}
+ const [x,z]=jackPoint(seat.x,seat.z)
+ const approach=x< -10?[crossing,[-9.586,1.873],[-10.69,2.521],[-10.69,5.624],[-11.632,5.722]]:
+        x< -8?[crossing,[-9.586,1.873]]:
+        x< -2.5?[counter,[-1.738,1.169],[-2.463,1.181]]:
+        x<0?[counter]:[counter,[1.364,1.719],[1.428,z]]
+ walk([...approach.map(local),atAsh(p.x,p.z)],x<-8?.18:.162)
+ assert.equal(nearBench(world,p),seat,'Wrong seat at '+where(p))
+ Object.assign(walker.p,p)
+ assert(walker.sit(),'No Q seat at '+where(p))
+ assert.equal(walker.seat.site,seat.site)
+ walker.stand()
+ assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
+}
+const arrival=walkInsFor(data).find(t=>t.room===jackRoom.name)
+assert.deepEqual([arrival.x,arrival.z,arrival.a],jackArrival)
+assert.equal(walkInsFor({}).find(t=>t.room===jackRoom.name),undefined)
+assert.equal(roomAt(arrival.x,arrival.z),-1)
+for(let [x,z]of [counter,[-3.444,1.778],[1.237,3.941],[.113,1.818]]){
+ const p=q.sub(x,-z)
+ assert.equal(rooms[roomAt(p.x,p.z)].name,jackRoom.name)
+ assert(Math.abs(g.floor(p)-jackFloor)<.001)
+ const [u,v]=jackPoint(p.x,p.z)
+ assert(Math.hypot(x-u,z-v)<1e-7)
+}
+for(let [x,y,z]of jackRoom.lights){
+ assert(jackRoom.contains(x,z))
+ assert(y<jackRoom.ceiling&&y>2.494)
+}
+// El Camino and College, the walk between the two pump islands,
+// the cashier's hatch and the accessible stall outside the shop.
+for(let route of [
+ [[-200.437,-140.281],[-198.514,-147.726],[-193.145,-167.747],[-188.472,-185.696],[-188.029,-189.362]],
+ [[-188.029,-189.362],[-188.936,-190.721],[-190.43,-191.148],[-191.831,-191.774],[-212.578,-191.827],[-227.914,-191.734]],
+ [[-185.472,-178.874],[-191.937,-180.565],[-202.947,-181.735],[-214.618,-182.918]],
+ [[-198.125,-195.225],[-198.153,-190.073],[-199.315,-184.539],[-202.753,-179.36],
+  [-204.318,-172.833],[-204.643,-164.623],[-209.915,-153.284],[-214.827,-149.651]],
+ [[-198.631,-148.147],[-204.479,-148.156],[-211.303,-148.224],[-218.272,-148.993],
+  [-218.074,-153.808],[-217.142,-157.049]],
+ [[-197.952,-180.782],[-205.228,-179.244],[-213.764,-177.291],[-217.366,-178.645]]
+])walk(route)
+// Painted angled bays on the clock tower side and the two branches
+// of the College drive, including the service yard behind the gables.
+for(let route of [
+ [[-212.578,-191.827],[-233.769,-191.635],[-253.902,-191.669],[-269.904,-191.741]],
+ [[-229.042,-198.013],[-229.018,-188.095],[-230.312,-180.324],[-233.362,-170.78],
+  [-233.027,-166.893],[-232.985,-159.383],[-239.53,-158.921],[-266.731,-158.854],[-268.118,-161.83],
+  [-267.85,-178.02],[-267.481,-196.236]],
+ [[-205.61,-208.283],[-212.789,-208.497],[-221.813,-208.632]],
+ [[-238.303,-191.488],[-236.758,-190.889],[-236.649,-189.898]],
+ [[-255.103,-191.698],[-255.178,-190.224],[-255.203,-189.533]],
+ [[-260.372,-191.737],[-260.278,-189.724]],
+ [[-254.206,-107.163],[-259.625,-107.219],[-268.834,-107.319]]
+])walk(route)
+
+const customers=[]
+calOxfordGuests(()=>assert.fail('Visitor outside survey'),{})
+calOxfordGuests((q,x,z,a)=>customers.push(q.sub(x,z,a)),data)
+assert.equal(customers.length,3)
+for(let p of customers){
+ const present=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.015)
+ assert.equal(present.length,1,'Missing guest at '+where(p))
+}
+const lotCars=[]
+for(const site of calOxford)site.extra?.({lotCars})
+assert.equal(lotCars.length,49)
+for(const [x,z,a,k,color,y]of lotCars){
+ const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
+ assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
+ assert(g.inside(x,z)||g.occupied(x,z,.29),'Unblocked car at '+where({x,z}))
+ const [,w,,run]=specs[k],q=new Frame(null,x,z,a)
+ for(const s of [-1,1])for(const t of [-1,1]){
+  const [X,,Z]=q.p(s*run/2,0,t*(w/2-.12))
+  assert(Math.abs(y-g.height(X,Z))<.008,'Tire elevation at '+[where({x:X,z:Z}),y,g.height(X,Z)])
+ }
+}
+console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length})

@@ -1,3 +1,4 @@
+import {starVisitors} from './calWestGrantStarFurniture.js'
 import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
@@ -68,6 +69,7 @@ import {wildGuests} from './wildTables.js'
 import {evviaGuests} from './evviaPlan.js'
 import {calAshGuests} from './calAsh.js'
 import {calYaleGuests} from './calYale.js'
+import {calOxfordGuests} from './calOxford.js'
 import {calParkGuests} from './calParkSeats.js'
 import {calBirchGuests} from './calBirch.js'
 import {deckGuests} from './parkletPlan.js'
@@ -756,8 +758,10 @@ export class Crowd{
   this.r=rng(368414)
   calAshGuests(at,this.nav.city)
   calYaleGuests(at,this.nav.city)
+  calOxfordGuests(at,this.nav.city)
   calBirchGuests(at,this.nav.city)
   calParkGuests(at,this.nav.city)
+  if(this.nav.city?.oldPaloAlto)starVisitors(at)
   this.r=people326
   const desk=new Frame(null,136.445,49.848,pi-.243,.165)
   at(desk,0,-.832,pi/2,talk,23,.984)
@@ -1037,7 +1041,7 @@ export class Crowd{
   passengers(scene.shuttles,place,seated,palette)
   if(scene.railCabins?.length)trainPassengers(scene,place,seated,palette)
   if(abs(pz-2601.2)<148&&abs(px+194)<129&&scene.world?.data?.oldPaloAlto)
-   platformExchange(scene,time,place)
+   platformExchange(scene,time,place,follow?.w)
   // Keep the small station group in the passing solver all the way
   // across the open plaza, including both ends of the brick crossings.
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{

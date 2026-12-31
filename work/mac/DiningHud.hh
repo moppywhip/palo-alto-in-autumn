@@ -27,16 +27,30 @@
   sprig(x-.5,y-9,17,1);
  }
  void diningCard(){
-  const bool seed=city.restaurant==2,zola=city.restaurant==3;
+  const bool seed=city.restaurant==2,zola=city.restaurant==3,star=city.restaurant==4;
   C stock=ink(seed?0xf7f2dc:0xfff9ed),dye=ink(seed?0x265b49:0x253f40);
   C accent=ink(seed?0x9a4f25:0x874525),hair=ink(seed?0x878d64:0xb59d78,.58);
   if(zola){stock=ink(0xf3ebd9);dye=ink(0x24433c);accent=ink(0x76522d);hair=ink(0xae8452,.7);}
+  if(star){stock=ink(0xfffdf4);dye=ink(0x25221e);accent=ink(0x834606);hair=ink(0xe8a916,.78);}
   const double W=369,H=410,x=w<980?20:34,y=std::max(16.,(h-H)*.409);
   Rect card=box(x,y,W,H);
   save();soften(28,9,.388);fill(card,seed?19:6,stock);restore();
   hit(card,A::none);
   fill(inset(card,7,7),seed?14:3,NSColor.clearColor,hair,.828);
-  if(!seed)fill(inset(card,10,10),2,NSColor.clearColor,hair,.471);
+  if(!seed&&!star)fill(inset(card,10,10),2,NSColor.clearColor,hair,.471);
+  if(star){
+   // Carry the diagonal stripes of the tray liner onto the menu.
+   const auto gold=ink(0xffc430);
+   for(double top:{y+8,y+389}){
+    save();NSRectClip(box(x+8,top,W-16,13));
+    for(double k=x-8;k<x+W;k+=21)line(pt(k,top+19),pt(k+24,top-5),gold,9);
+    restore();
+   }
+   fill(box(mx(card)-92,y+42,184,55),3,gold);
+   auto type=[NSFont fontWithName:@"AvenirNext-Heavy" size:39]?:sans(38,NSFontWeightBlack);
+   label(@"Starbird",box(x+25,y+39,W-50,58),type,dye,0,-1.64);
+   label(@"2515 EL CAMINO REAL",box(x+10,y+106,W-20,21),bold(10.32),dye,0,1.882);
+  }
   auto corner=box(nx(card)-52,y+16,37,37);
   if(hit(corner,A::foodMenu,0,@"Put down the menu   Return"))circle(mx(corner),my(corner),14.3,pale);
   icon(@"xmark",mx(corner),my(corner),11.75,dye);
@@ -48,11 +62,11 @@
     line(pt(mx(card)+s*77,y+54),pt(mx(card)+s*132,y+54),hair,.85);
     circle(mx(card)+s*69,y+54,1.804,accent);
    }
-  }else restaurantMark(mx(card),y+48,dye,stock,seed);
+  }else if(!star)restaurantMark(mx(card),y+48,dye,stock,seed);
   auto face=seed?title(30):[NSFont fontWithName:@"AvenirNextCondensed-DemiBold" size:25]?:bold(23);
   if(zola)face=title(23,true);
-  label(zola?@"Dîner":seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
-  label(zola?@"585 BRYANT STREET":seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
+  if(!star)label(zola?@"Dîner":seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
+  if(!star)label(zola?@"585 BRYANT STREET":seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
   auto divider=[&](double Y){
    line(pt(x+24,Y),pt(mx(card)-9,Y),hair,.76);line(pt(mx(card)+9,Y),pt(nx(card)-24,Y),hair,.76);
    circle(mx(card),Y,1.898,accent);
@@ -62,19 +76,19 @@
    const auto dish=mealName(city.restaurant,k);
    auto choice=box(x+16,y+151+(k-1)*97,W-32,92);
    bool hovering=hit(choice,A::orderMeal,k);
-   if(hovering)fill(choice,9,ink(seed?0xe3e8ce:0xf2e7d5));
+   if(hovering)fill(choice,9,ink(star?0xffedb6:seed?0xe3e8ce:0xf2e7d5));
    double X=choice.origin.x+12,L=choice.origin.y;
-   circle(X+11,L+20,11.64,hovering?accent:dye);
+   circle(X+11,L+20,11.64,star?ink(0xffc430):hovering?accent:dye);
    NSString *mark=game.usingPad?(k==1?@"A":@"X"):(k==1?@"1":@"2");
-   label(mark,box(X,L+9,22,22),bold(12),stock);
-   label(dish.name,box(X+34,L+4,W-121,31),title(19.383),dye,-1,-.231);
+   label(mark,box(X,L+9,22,22),bold(12),star?dye:stock);
+   label(dish.name,box(X+34,L+4,W-121,31),star?sans(16,NSFontWeightBold):title(19.383),dye,-1,-.231);
    if(zola)label(k==1?@"16":@"44",box(nx(choice)-55,L+5,39,29),title(17.55),accent,1);
    else icon(@"arrow.up.right",nx(choice)-22,L+20,12,hovering?accent:dye);
    label(dish.first,box(X,L+37,W-52,20),sans(13.365),ink(0x494536),-1);
    label(dish.second,box(X,L+56,W-52,20),sans(13.365),ink(0x494536),-1);
   }
   divider(y+350);
-  label(game.usingPad?@"Choose a plate with A or X":@"Click a dish or press 1 or 2 to order",box(x+10,y+356,W-20,35),title(14.2,true),accent);
+  label(game.usingPad?@"Choose a plate with A or X":@"Click a dish or press 1 or 2 to order",box(x+10,y+356,W-20,star?30:35),star?bold(13.13):title(14.2,true),accent);
  }
  void dinner(){
   if(game.hide)return;

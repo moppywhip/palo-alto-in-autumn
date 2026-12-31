@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 globalThis.stanfordDistrict=true
 globalThis.stanfordGrade=()=>{throw new Error('This test checks the map boundary only')}
-const {places,closest}=await import('../src/places.js')
-const {targets}=await import('../src/directory.js')
+const {places,placesFor,closest}=await import('../src/places.js')
+const {targets,targetsFor}=await import('../src/directory.js')
 const {atStanford,Grounds}=await import('../src/grounding.js')
 
 // The lawn with Jules Bastien-Lepage, The Three Shades at the entrance,
@@ -34,7 +34,18 @@ for(const [x,z,name] of [[-1794.247,872.08,'Lane Reading Room'],[-1807.638,892.7
 const added=[['frost','F',.07],['earth-garden','G',13.39],['flomo','M',23.03],['rodin','R',4.26]]
 const raw=readFileSync('mac/Game.hh','utf8').split('campusKeys[]=')[1].split(';')[0]
 const bindings=[...raw.matchAll(/\{(\d+),'(.)'\}/g)]
-assert.equal(bindings.length,places.length-32)
+const south={oldPaloAlto:true},all=placesFor(south)
+assert.deepEqual(all.slice(0,48),places)
+assert.equal(bindings.length,all.length-32)
+assert.equal(placesFor({}),places)
+assert.deepEqual(all.slice(48).map(t=>t.id),['walk:cal-ave','walk:cal-station','walk:bowden','walk:bryant2257','starbird'])
+assert.equal(bindings.slice(16).map(b=>b[2]).join(''),'CTBAS')
+const local=targetsFor(south)
+assert.equal(new Set(local.map(t=>t.id)).size,local.length)
+for(let i=48;i<all.length;i++){
+ assert.equal(local[i],all[i])
+ for(const fov of [43,55,72])assert.equal(closest({...all[i],y:1.77,fov},true,all),all[i])
+}
 for(const i of [1,2])assert.equal(new Set(bindings.map(b=>b[i])).size,bindings.length)
 assert.equal(places[42].id,'circle-p')
 assert.equal(places[43].id,'oval-p')

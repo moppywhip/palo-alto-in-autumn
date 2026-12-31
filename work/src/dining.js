@@ -1,3 +1,4 @@
+import {starTables,starPoint} from './calWestGrantStarPlan.js'
 // Table coordinates belong to the room builders. A guest's standing
 // position remains free in the aisle while the seated camera leans in.
 import {awayAt,setDown as readyAt,handoff,bringOrder,aisle} from './tableService.js'
@@ -10,6 +11,9 @@ import {atan2,sin,cos,pi,smooth,mix,hypot,abs,min,clamp} from './palette.js'
 // The street and indoor prompts name the actual table being offered.
 // In particular there is room to walk between the two outdoor prompts.
 function location(t){
+ if(t.id==='star-sherman')return 'at the Sherman windows'
+ if(t.id==='star-corner')return 'by El Camino'
+ if(t.id==='star-sun')return 'under a yellow umbrella'
  if(t.id==='585-bar')return 'across from the bar'
  if(t.id==='585-dining')return 'in the dining room'
  if(t.bar)return 'at the bar'
@@ -31,10 +35,12 @@ const seats=(list,venue,landmark)=>list.map(t=>{
 })
 export const diningSeats=seats([...unionTables(null),counterSeat(null),...outsideSeats()],1,'local271')
  .concat(seats(wildTables(null),2,'wildseed'),seats(zolaTables(null),3,'zola'))
+export const starSeats=seats(starTables(null),4,'starbird')
+const atLatitude=z=>z>2500?starSeats:diningSeats
 export function nearbyTable(p){
  if(p.cut||p.terrace||p.lift||p.below)return null
  let found=null,best=1.18**2
- for(const seat of diningSeats){
+ for(const seat of atLatitude(p.z)){
   const [x,z]=seat.table.approach
   const dx=p.x-x,dz=p.z-z
   // The middle of the University Avenue aisle runs parallel to
@@ -53,8 +59,9 @@ export function nearbyTable(p){
 }
 // The plate is an independent actor. Keeping the ticket on the table
 // after standing also lets the player take a picture from the aisle.
-export const mealKeys=[150,151,152,153,154,155,156,157,158]
-const heights=[.032,.023,.029,.125,.065,.031]
+export const mealKeys=[150,151,152,153,154,155,156,157,158,159,164,165]
+const heights=[.032,.023,.029,.125,.065,.031,.078,.046]
+const dishKey=item=>item<6?150+item:164+item-6
 function target(v,item){
  const {x,y,z}=v.table.plate
  const d=hypot(x-v.x,z-v.z)
@@ -71,6 +78,12 @@ function terraceGain(x,z){
  return edge*.443*smooth(-3.937,-6.191,z)*smooth(-11.61,-9.42,z)
 }
 export function diningGain(p){
+ if(p.x< -724&&p.x> -751&&p.z>2633&&p.z<2662){
+  const [u,d]=starPoint(p.x,p.z)
+  const interior=smooth(-.621,.796,d)*smooth(8.981,7.16,d)*smooth(6.985,5.854,abs(u))
+  const terrace=.422*smooth(-4.117,-2.876,d)*smooth(.064,-.982,d)*smooth(10.999,8.826,abs(u))
+  return Math.max(interior,terrace)
+ }
  const {x,z}=p
  if(x>181.63&&x<198.77&&z>114.85&&z<131.64){
   const d=x-Z.x,u=z-Z.z
@@ -150,7 +163,7 @@ export class Service{
 export function serve(scene,px,pz,service){
  const b=service?.bill
  scene.attendant=-1
- for(const q of diningSeats){
+ for(const q of atLatitude(pz)){
   const f=q.table.plate
   if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
   const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
@@ -159,7 +172,7 @@ export function serve(scene,px,pz,service){
   const d=handoff(q,b),[x,y,z,a]=d.position,pos=[x,y,z]
   bringOrder(scene,q,b,d)
   const prev=b.last??[...pos,a]
-  scene.push(150+b.item,...pos,a,0xffffff,1,8,1,0,0,0,...prev)
+  scene.push(dishKey(b.item),...pos,a,0xffffff,1,8,1,0,0,0,...prev)
   b.last=[...pos,a]
  }
 }

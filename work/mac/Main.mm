@@ -91,6 +91,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  g->shift=bool(mod&NSEventModifierFlagShift);
  if(event.isARepeat)return;
  if(g->menu()){
+  if(g->page==P::places&&(code==123||code==124||code==48)){
+   int delta=code==123||(code==48&&g->shift)?-1:1;
+   [self press:A::placeGroup value:g->placeGroup+delta];return;
+  }
   if(g->page==P::map){
    if(code==48){[self press:A::directory value:0];return;}
    if(code==36||code==76){[self press:A::route value:0];return;}
@@ -786,7 +790,16 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(ambience&&ambience.length==960000&&ambience.processingFormat.sampleRate==32000&&
   ambience.processingFormat.channelCount==2,"Stereo dining room loop");
  auto dine=[&](int venue,int id,NSString* label){
-  tap(46);advance(1);tap(shortcuts[id-10].code);advance(1);
+  const int firstDish=venue==4?164:150+(venue-1)*2;
+  tap(46);advance(1);
+  if(id<campusIndex)tap(shortcuts[id-10].code);
+  else{
+   [self capture:@"TownBeforeSouth"];
+   press(A::select,southIndex);advance(1);
+   [self capture:@"SouthMap"];
+   press(A::select,id);
+  }
+  advance(1);
   require(g.page==P::map&&g.destination==id,"Dining room map key");
   tap(49);advance(8);
   require(c.subject==id&&!c.seated,"Arrive at the restaurant");
@@ -804,9 +817,16 @@ static NSString* appName=@"Palo Alto in Autumn";
    require(c.p.z<117.94,"Cross into Zola's dining room");
    advance(8);
   }
-  key(13);
+  if(venue==4){
+   // Cross the Sherman doorway and turn left down the front aisle.
+   key(13);for(int i=0;i<210&&c.p.z<2646.19;i++)advance(1);key(13,false);advance(8);
+   require(c.p.z>=2646.17,"Reach the counter side of the Sherman door");
+  }
+  int direction=venue==4?0:13;
+  key(direction);
   for(int i=0;i<244&&!c.restaurant;i++)advance(1);
-  key(13,false);advance(8);
+  key(direction,false);advance(8);
+  if(venue==4)require([c.tableLocation isEqual:@"at the Sherman windows"],"Starbird window table prompt");
   require(c.restaurant==venue&&!c.seated,"Seat prompt in the restaurant aisle");
   if(venue==3)require([c.tableLocation isEqual:@"in the dining room"],"Bryant dining room prompt");
   auto aisle=c.p;
@@ -819,7 +839,7 @@ static NSString* appName=@"Palo Alto in Autumn";
   require(c.dish==1&&!c.served&&!g.foodMenu,"First dish sent to kitchen");
   int initial=(int)g.journal.entries.count;
   advance(105);
-  require(c.served&&player(150+(venue-1)*2)&&c.lens().b<-.48,"First plate and eye line");
+  require(c.served&&player(firstDish)&&c.lens().b<-.48,"First plate and eye line");
   [self capture:[label stringByAppendingString:@"Lunch"]];
   press(A::shutter);advance(3);
   auto first=g.journal.entries.firstObject;
@@ -828,13 +848,13 @@ static NSString* appName=@"Palo Alto in Autumn";
   tap(14);advance(6);require(c.third&&player(64)&&!c.dishInFrame,"Third person at table");
   g.toastUntil=0;[self capture:[label stringByAppendingString:@"Guest"]];
   tap(12);advance(3);
-  require(!c.seated&&hypotf(c.p.x-aisle.x,c.p.z-aisle.z)<.01f&&player(150+(venue-1)*2),"Keep the plated meal when standing");
+  require(!c.seated&&hypotf(c.p.x-aisle.x,c.p.z-aisle.z)<.01f&&player(firstDish),"Keep the plated meal when standing");
   tap(12);advance(4);require(c.served&&!g.foodMenu,"Return to a served table");
   tap(36);advance(3);
   require(g.foodMenu,"Reopen the menu from the served plate");
   [self capture:[label stringByAppendingString:@"OrderAgain"]];
   press(A::orderMeal,2);advance(126);
-  require(c.served&&player(151+(venue-1)*2)&&!player(150+(venue-1)*2),"Replacement plate");
+  require(c.served&&player(firstDish+1)&&!player(firstDish),"Replacement plate");
   [self capture:[label stringByAppendingString:@"Second"]];
   tap(8);advance(35);
   auto& lens=g.renderer.lens;
@@ -919,6 +939,10 @@ static NSString* appName=@"Palo Alto in Autumn";
  atUnion(135.09,-8.228,1.571,@"Parklet",@"in the parklet",135.279,-6.526,1);
  dine(2,30,@"Seed");
  dine(3,31,@"Zola");
+ if(c.oldPaloAlto){
+  require(c.places.count>southIndex+4&&[c.places[southIndex+4][@"id"] isEqual:@"starbird"],"Starbird on the southern map");
+  dine(4,southIndex+4,@"Starbird");
+ }
  g.go(shop);advance(2);tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
  require(!g.directory,"Return to landmarks");
  tap(37);advance(1);require(g.destination==10,"Lincoln map shortcut");
@@ -1018,6 +1042,7 @@ static NSString* appName=@"Palo Alto in Autumn";
     [self capture:@"Inside-Bookstore"];
    }
    tap(46);advance(1);
+   if(g.directory){tap(48);advance(1);}
    // Check each return independently. The Shopping Center is much
    // closer to downtown than Bing or the Quad.
    key(18,true,@"1");key(18,false);advance(1);tap(36);advance(6);
@@ -1050,6 +1075,11 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(!g.journal.entries.firstObject[@"seat"]&&[Journal::caption(g.journal.entries.firstObject) isEqual:g.journal.entries.firstObject[@"time"]],"Street and old journal captions");
  tap(38);advance(1);[self capture:@"Journal"];
  press(A::places);advance(1);[self capture:@"Places"];require(g.page==P::places,"Photo locations");
+ if(c.oldPaloAlto){
+  press(A::placeGroup,southIndex/placesPerGroup);advance(1);[self capture:@"SouthPlaces"];
+  tap(124);advance(1);require(g.placeGroup==0,"Wrap to the first group of places");
+  tap(123);advance(1);require(g.placeGroup==southIndex/placesPerGroup,"Return to the southern places");
+ }
  press(A::photos);advance(1);[self capture:@"BackPhotos"];
  press(A::open);advance(1);require(g.page==P::photo,"Open individual photo");
  tap(53);tap(53);if(g.camera)tap(8);

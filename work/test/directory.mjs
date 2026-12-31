@@ -15,7 +15,7 @@ const walkIns=walkInsFor(world.data),targets=targetsFor(world.data)
 p.fov=60;f.enabled=true
 assert.deepEqual(targets.slice(0,places.length),places)
 assert.equal(new Set(targets.map(t=>t.id)).size,targets.length)
-const activeRooms=world.data.oldPaloAlto?rooms:rooms.filter(r=>r.name!=='Mini Cat Town')
+const activeRooms=world.data.oldPaloAlto?rooms:rooms.filter(r=>!['Mini Cat Town','Jack in the Box','Starbird'].includes(r.name))
 assert.deepEqual(walkIns.map(t=>t.room).sort(),activeRooms.map(r=>r.name).sort())
 let meters=0,frames=0
 function tick(move=0){

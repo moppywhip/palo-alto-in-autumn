@@ -1,5 +1,7 @@
 import {atan2,abs,cos,sin,hypot,pi} from './palette.js'
 import {connected} from './campusBoundary.js'
+import {southernPhotos} from './outings.js'
+import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,street,x,z,a,b,fx,fz,h,range,note})
 export const places=[
  stop('theatre','Stanford Theatre','Stanford Theatre','University Avenue',36.22,-10.21,.114,.161,51.08,-9.094,4.84,40,'Catch the glow of the marquee beneath the plane trees.'),
@@ -54,9 +56,16 @@ if(connected)places.push(
  stop('rodin','Rodin Sculpture Garden','Rodin','Lomita Drive · Cantor Arts Center',-1514.751,290.1,-.3007,.136,-1501.08,285.86,6.192,38,'Climb the four curved steps for a close look at The Gates of Hell. The bridge to your left leads between the cypresses.')
 )
 export const start=places[0],paly=places.find(p=>p.id==='paly')
-export function closest(p,aim=false){
+// Preserve the original 32 town and 16 campus journal IDs. Only offer
+// southern photos after both the campus and street survey are installed.
+const southern=connected?places.concat(southernPhotos,
+ stop('starbird',starRoom.name,starRoom.name,'2515 El Camino Real · Suite 102',...starArrival,.024,
+  starRoom.x,starRoom.z,2.124,15,'Enter from Sherman Avenue. Press Q at a window table or under the yellow umbrella to order.')
+):places
+export const placesFor=data=>data?.oldPaloAlto?southern:places
+export function closest(p,aim=false,landmarks=places){
  let found=null,best=Infinity
- for(let l of places){
+ for(let l of landmarks){
   let dx=l.fx-p.x,dz=l.fz-p.z,y=l.h-p.y
   if(l.id==='stadium'&&p.z<1200){
    dx=-313.5675-p.x;dz=1177.157-p.z;y=5.584-p.y

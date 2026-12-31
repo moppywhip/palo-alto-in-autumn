@@ -22,6 +22,10 @@ int main(){
   g.paper=[[NSImage alloc]initWithContentsOfFile:@"build/ready/paper.png"];
   draw(g,1440,900,@"hud");
   g.action(Action::map);draw(g,1440,900,@"hudMap");
+  if(g.city.places.count>southIndex){
+   g.action(Action::select,southIndex);draw(g,890,566,@"hudSouth");
+   g.action(Action::select,southIndex+4);draw(g,1440,900,@"hudSherman");
+  }
   g.action(Action::select,23);draw(g,890,566,@"hudSmallMap");
   draw(g,1760,1100,@"hudTallMap");
   if(g.city.compact){
@@ -45,6 +49,16 @@ int main(){
   g.action(Action::book);draw(g,1100,692,@"hudBook");
   g.action(Action::places);draw(g,931,600,@"hudPlaces");
   draw(g,890,566,@"hudSmallPlaces");draw(g,1880,1130,@"hudTallPlaces");
+  for(int i=0;i<g.placeGroups();i++){
+   g.action(Action::placeGroup,i);
+   draw(g,890,566,[NSString stringWithFormat:@"hudPlaces%d",i]);
+   int expected=std::min(placesPerGroup,int(g.city.places.count)-i*placesPerGroup),shown=0;
+   for(const auto& b:g.controls)if(b.key==Action::viewSpot){
+    if(b.tag/placesPerGroup!=i||b.rect.size.height<36||NSMaxY(b.rect)>566)return 3;
+    shown++;
+   }
+   if(shown!=expected)return 4;
+  }
   g.action(Action::options);draw(g,1120,700,@"hudGuide");
   g.action(Action::back);g.action(Action::camera);draw(g,1280,800,@"hudCamera");
  }

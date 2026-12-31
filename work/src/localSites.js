@@ -3,9 +3,11 @@
 // porches and open ground) must apply before both walking and rendering.
 import {calAsh} from './calAsh.js'
 import {calYale} from './calYale.js'
+import {calOxford} from './calOxford.js'
 import {calBirch} from './calBirch.js'
 import {grantSouth} from './calGrantSouth.js'
 import {calPark} from './calPark.js'
+import {westGrant} from './calWestGrant.js'
 import {bryantRinconada} from './bryantRinconada.js'
 import {bryantApproach} from './bryantApproach.js'
 import {bryantCalifornia} from './bryantCalifornia.js'
@@ -22,7 +24,7 @@ import {hawthorne275} from './hawthorne275.js'
 import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...calBirch,...grantSouth,...calPark,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...calOxford,...calBirch,...grantSouth,...calPark,...westGrant,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

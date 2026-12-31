@@ -17,7 +17,6 @@ import {sprout,plantedModel} from '../src/forest.js'
 import {panorama} from '../src/panorama.js'
 import {mapLandmarks} from '../src/outings.js'
 import {walkInsFor} from '../src/directory.js'
-import {places} from '../src/places.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
 import {Batch,Frame} from '../src/mesh.js'
 import {scenicStops} from '../src/walk.js'
@@ -43,7 +42,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
  world.batch.looseLeaves=true
  world.batch.expandGarden=expandGarden
  const walker=new Walker(world)
- const {targets}=walker,walkIns=walkInsFor(data)
+ const {places,targets}=walker,walkIns=walkInsFor(data)
  const outings=targets.slice(places.length+walkIns.length)
  let cells=[...world.blocks.values()]
  // Grounds and storefront plans can move or remove trees after the

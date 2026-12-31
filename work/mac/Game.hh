@@ -9,7 +9,7 @@ enum class Page {street,map,journal,places,photo,guide,about};
 enum class Action {
  none,back,map,book,options,guide,cancel,bike,zoomIn,zoomOut,camera,shutter,mute,light,fullscreen,hide,steady,photos,places,
  route,jump,select,locate,fit,mapIn,mapOut,open,share,trash,reveal,pace,graphics,performance,angle,vol,level,time,reset,credits,
- nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,scope,seat,foodMenu,orderMeal,aperture,autoFocus,resolution,pressKey,octave
+ nextPage,prevPage,streetView,viewSpot,rideTo,weather,lock,framerate,wind,perspective,directory,clearFilter,scope,seat,foodMenu,orderMeal,aperture,autoFocus,resolution,pressKey,octave,placeGroup
 };
 // Keyboard navigation and the labels on the map must share the same order.
 // Preserve the original journal indices as new places are added.
@@ -17,8 +17,12 @@ struct PlaceShortcut {int code;char label;};
 static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,'C'},{13,'W'},{3,'F'},
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
 static constexpr PlaceShortcut campusKeys[]={{18,'1'},{19,'2'},{20,'3'},{21,'4'},{23,'5'},{22,'6'},
- {26,'7'},{28,'8'},{25,'9'},{29,'0'},{35,'P'},{31,'O'},{3,'F'},{5,'G'},{46,'M'},{15,'R'}};
+ {26,'7'},{28,'8'},{25,'9'},{29,'0'},{35,'P'},{31,'O'},{3,'F'},{5,'G'},{46,'M'},{15,'R'},
+ {8,'C'},{17,'T'},{11,'B'},{0,'A'},{1,'S'}};
 static constexpr int campusIndex=10+int(std::size(shortcuts));
+static constexpr int placesPerGroup=16;
+static constexpr int southIndex=campusIndex+placesPerGroup;
+static bool campusStop(int i){return i>=campusIndex&&i<southIndex;}
 static NSString* mapKey(int i){
  if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))
   return [NSString stringWithFormat:@"⇧%c",campusKeys[i-campusIndex].label];
@@ -54,7 +58,7 @@ struct Game {
  bool onSouthStreets()const{return inSouth(city.p.x,city.p.z);}
  int nearbySight()const{
   int found=-1;float best=std::numeric_limits<float>::max();
-  for(int i=int(city.places.count);i<int(city.targets.count);i++){
+  for(int i=std::min(southIndex,int(city.places.count));i<int(city.targets.count);i++){
    NSDictionary* spot=city.targets[i];
    if(spot[@"room"])continue;
    float x=[spot[@"x"] floatValue],z=[spot[@"z"] floatValue];
@@ -74,7 +78,8 @@ struct Game {
  double focusMarkUntil=0;
  bool directory=false,foodMenu=false;
  NSString* search=@"";
- int landmark=8,pageSize=9;
+ int landmark=8,pageSize=9,placeGroup=0;
+ int placeGroups()const{return (int(city.places.count)+placesPerGroup-1)/placesPerGroup;}
  float wheelTravel=0;
  vector<int> matches;
  float fov=60,lookX=0,lookY=0;
@@ -162,7 +167,7 @@ struct Game {
   }
   if(!extended()){mapZoom=1;centerX=150;centerZ=295;return;}
   if(all){mapZoom=1;centerX=-1150;centerZ=771;return;}
-  bool school=city.p.x< -440.f||city.goal>=campusIndex&&city.goal<city.places.count;
+  bool school=city.p.x< -440.f||(campusStop(city.goal)&&city.goal<city.places.count);
   mapZoom=school?1.31f:1.54f;
   centerX=school?-944:-442;
   centerZ=school?577:291;
@@ -258,9 +263,12 @@ struct Game {
   if(!jumping&&page==Page::map&&city.compact)prepareAt=seconds()+.212;
   destination=i;refresh=true;
   if(!directory){
-   bool entering=landmark<campusIndex&&i>=campusIndex;
+   if(i>=southIndex&&landmark<southIndex){
+    centerX=-293;centerZ=2472;mapZoom=2.15f;
+   }else if(campusStop(i)&&!campusStop(landmark)&&(mapZoom<=1.65f||landmark>=southIndex)){
+    centerX=-1175;centerZ=520;mapZoom=1.55f;
+   }
    landmark=i;
-   if(entering&&mapZoom<=1.65f){centerX=-1175;centerZ=520;mapZoom=1.55f;}
   }
   NSDictionary* t=city.targets[i];
   float px=[t[@"x"] floatValue],pz=[t[@"z"] floatValue];
@@ -481,7 +489,16 @@ struct Game {
    case A::hide:hide=!hide;toastUntil=0;break;
    case A::steady:steady=tag;save();break;
    case A::photos:panel(P::journal);break;
-   case A::places:panel(P::places);break;
+   case A::places:
+    if(page!=P::places){
+     int subject=city.subject;
+     if(subject<0||subject>=city.places.count)subject=landmark;
+     placeGroup=std::clamp(subject/placesPerGroup,0,placeGroups()-1);
+    }
+    panel(P::places);break;
+   case A::placeGroup:
+    if(page==P::places)placeGroup=(tag+placeGroups())%placeGroups();
+    break;
    case A::directory:
     if(directory){directory=false;resetMap();select(landmark);}
     else{scope=Scope::all;filter(@"",city.goal);}
@@ -547,6 +564,8 @@ struct Game {
   one(controller.rightTrigger.isPressed,Action::shutter);
   one(controller.rightShoulder.isPressed,Action::light);
   one(controller.leftShoulder.isPressed,Action::book);
+  one(controller.dpad.left.isPressed,Action::placeGroup,placeGroup-1);
+  one(controller.dpad.right.isPressed,Action::placeGroup,placeGroup+1);
   one(controller.dpad.up.isPressed,page==Page::map?Action::select:Action::zoomIn,offset(-1));
   one(controller.dpad.down.isPressed,page==Page::map?Action::select:Action::zoomOut,offset(1));
   padKeys=bits;

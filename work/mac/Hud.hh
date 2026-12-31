@@ -597,7 +597,7 @@ struct Hud {
   auto closeX=nx(outer)-30;
   disk(closeX,top+30,@"xmark",A::back,0,true,31);
   eyebrow(game.jumping?@"Preparing streets":@"Walking map",box(left,top+20,usable-40,14),toast);
-  label(searching?@"Explore":game.destination>=campusIndex?@"Stanford":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
+  label(searching?@"Explore":campusStop(game.destination)?@"Stanford":@"Palo Alto",box(left-1,top+38,usable-108,38),title(31),dark,-1,-.46);
   Rect swap=box(left+usable-104,top+44,106,29);
   bool toggle=hit(swap,A::directory,0,@"Search places or return to landmarks   Tab");
   fill(swap,15,toggle?ink(0xd9e0cc):ink(0xe4e9d9));
@@ -612,21 +612,22 @@ struct Hud {
   }else{
   int startAt=0,last=stops;
   if(game.extended()||(end-start)/stops<23.5){
-   int next=game.destination>=campusIndex?2:game.destination>=16?1:0;
-   startAt=next*16;last=std::min(startAt+16,stops);
-   int pages=game.extended()?3:2;
+   int next=game.destination/placesPerGroup;
+   startAt=next*placesPerGroup;last=std::min(startAt+placesPerGroup,stops);
+   auto labels=groupLabels();
+   int pages=game.placeGroups();
    for(int j=0;j<pages;j++){
-    int first=j*16;
+    int first=j*placesPerGroup;
     double width=(usable+14)/pages;
     Rect tab=box(left-5+j*width,start,width-4,26);
     bool on=hit(tab,A::select,first,@"Select the first place in this group");
     fill(tab,8,j==next?moss:ink(on?0xe7dfcf:0xefe8d9));
-    NSString* range=j==2?@"Stanford":j==1?@"Town II":@"Town I";
-    label(range,tab,bold(12),j==next?white:dark);
+    NSString* range=labels[j];
+    label(range,tab,bold(tab.size.width<61?10.4:12),j==next?white:dark);
    }
    start+=33;
   }
-  double lh=(end-start)/(last-startAt);
+  double lh=std::min(66.,(end-start)/(last-startAt));
   for(int i=startAt;i<last;i++){
    NSDictionary* place=city.places[i];double cy=start+(i-startAt+.5)*lh;
    Rect row=box(left-9,cy-lh*.5+1,usable+18,lh-2);
@@ -657,6 +658,10 @@ struct Hud {
   key(@"↵",left+usable-26,bottom-1.5*bh-8);
   if(usable>=237)key(@"space",left+usable-33,bottom-.5*bh,true,39);
  }
+ NSArray<NSString*>* groupLabels(){
+  static NSArray* names=@[@"Town I",@"Town II",@"Stanford",@"South"];
+  return [names subarrayWithRange:NSMakeRange(0,game.placeGroups())];
+ }
  void journalPage(){
   bool list=game.page==P::places;
   auto b=modal(list?964:908,list?772:667);double X=b.origin.x+34,Y=b.origin.y,W=b.size.width-68,H=b.size.height;
@@ -671,22 +676,31 @@ struct Hud {
   if(!list&&journal.entries.count)disk(X+W-16,Y+110,@"folder",A::reveal,0,true,32);
   double top=Y+144,bottom=ny(b)-27;
   if(list){
-   int rows=(stops+1)/2;
-   double dh=(bottom-top)/rows;
-   for(int i=0;i<stops;i++){
-    int c=i/rows,r=i%rows;
-    double x=X+c*(W+18)*.5,y=top+r*dh,width=(W-18)*.5;
+   // Use the same groups as the map. At the minimum window height all
+   // sixteen stops still have room for an address and a full hit target.
+   const int group=game.placeGroup,first=group*placesPerGroup;
+   const int count=std::min(placesPerGroup,stops-first);
+   const double tabs=game.placeGroups()*99.;
+   segment(box(X+W-tabs,Y+94,tabs,33),groupLabels(),A::placeGroup,group);
+   const bool hints=count<=8;
+   int rows=hints?count:(count+1)/2;
+   double dh=std::min(hints?98.:78.,(bottom-top)/rows);
+   for(int j=0;j<count;j++){
+    int i=first+j,c=j/rows,r=j%rows;
+    double x=X+c*(W+18)*.5,y=top+r*dh,width=hints?W:(W-18)*.5;
     NSDictionary* spot=city.places[i];bool unlocked=[journal.seen containsIndex:i];
     double gap=dh>=37?5:3;
     Rect a=box(x,y,width,dh-gap);
     bool on=hit(a,A::viewSpot,i,spot[@"note"]);
     fill(a,9,on?ink(0xe6e0d2):ink(0xf3eee2));
     const bool street=dh>=40;
+    const double column=hints?std::min(328.,width*.445):width;
     double rad=std::min(12.,a.size.height*.408);
     circle(x+22,my(a),rad,unlocked?moss:ink(0xe4dbcc));
     label(mapKey(i),box(x+9,my(a)-11,26,22),bold(rad>11?12:10.8),unlocked?cream:moss);
-    label(spot[@"name"],box(x+44,my(a)-(street?17:10),width-78,street?18:20),bold(dh<29?12.6:13.5),dark,-1);
-    if(street)label(spot[@"street"],box(x+44,my(a)+1,width-78,15),sans(11.4),dim,-1);
+    label(spot[@"name"],box(x+44,my(a)-(street?17:10),column-78,street?18:20),bold(13.5),dark,-1);
+    if(street)label(spot[@"street"],box(x+44,my(a)+1,column-78,15),sans(11.4),dim,-1);
+    if(hints&&spot[@"note"])paragraph(spot[@"note"],box(x+column,my(a)-16,width-column-46,42),sans(12.8),dim,2.3);
     if(unlocked)icon(@"checkmark.circle.fill",nx(a)-17,my(a),14,moss);
     else if(on)icon(@"map",nx(a)-17,my(a),13,moss);
    }

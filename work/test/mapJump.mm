@@ -36,7 +36,8 @@ int main(){@autoreleasepool{try{
   auto player=c.p;auto frame=g.mapFrame;
   g.mapFrame=NSMakeRect(0,0,620,770);c.p.x=-597;c.p.z=2478;
   g.panel(Page::map);
-  check(g.directory&&g.destination==g.nearbySight(),"Explore should select a local sight");
+  check(g.destination==g.nearbySight(),"Select the nearest local sight");
+  check(!g.directory&&[c.targets[g.destination][@"id"] isEqual:@"walk:cal-ave"],"South landmark at California Avenue");
   check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Map should open over California Avenue");
   sight(@"2257 Bryant",@"walk:bryant2257");
   sight(@"Bryant at North California",@"walk:bryant-cross");
@@ -50,7 +51,7 @@ int main(){@autoreleasepool{try{
   check(std::abs(2830.f-g.centerZ)*g.scale()<=365.001f&&std::abs(g.west()-g.centerX)*g.scale()<=289.001f,
         "Fit should include Stanford and California Avenue");
   g.action(Action::directory);
-  check(!g.directory&&g.destination==8,"Return from California Avenue to landmarks");
+  check(!g.directory&&g.destination==g.nearbySight(),"Return from the directory to the local landmark");
   g.panel(Page::street);
   c.p=player;g.mapFrame=frame;g.resetMap();
  }

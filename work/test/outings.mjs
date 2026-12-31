@@ -16,7 +16,7 @@ assert.deepEqual(mapLandmarks(places).map(t=>t.id),places.map(t=>t.id))
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const w=new Walker(world),g=world.nav,p=w.p,f=w.follow
 const sights=world.data.oldPaloAlto?outings.concat(southernOutings):outings
-assert.deepEqual(w.targets,[...places,...walkInsFor(world.data),...sights])
+assert.deepEqual(w.targets,[...w.places,...walkInsFor(world.data),...sights.filter(t=>!w.places.includes(t))])
 p.fov=60;f.enabled=true
 const tick=(move=0)=>stepInTraffic(w,1/30,0,move,false,2)
 let meters=0,frames=0
