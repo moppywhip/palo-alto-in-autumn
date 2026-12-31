@@ -9,6 +9,7 @@ import {sign,pic,textFit} from './atlas.js'
 // middle of a bend follows the chord joining its wheelsets, not the tangent.
 const body=0xf0f1ef,red=0xc42225,trim=0x2f363d,black=0x181e23,silver=0x93989b,glass=0x333e47
 const length=25.94,di=8.97
+export {length as coachLength}
 export const fleet=[14,15,16,17,18,19]
 const express=d=>d===1?'SAN JOSE':'SAN FRANCISCO'
 function logo(){

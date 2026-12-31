@@ -1,6 +1,7 @@
 // Caltrain public platform equipment. Most coordinates are mapped OSM
 // amenity or shelter centres. Coordinates here precede the 3DEP adjustment.
 import {Frame} from './mesh.js'
+import {mountedBoard} from './caltrainBoards.js'
 import {tintedPane} from './shuttleCabin.js'
 import {seatRow} from './benches.js'
 import {hoop} from './props.js'
@@ -8,7 +9,7 @@ import {M,pi,abs,min,max,sin,cos} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
 import {calOffset} from './calUnderCuts.js'
 const iron=0x3e4344,iron2=0x525153,red=0xc41f2e,wine=0x883c43
-const black=0x1e2627,white=0xf6f4eb,amber=0xf0b546,silver=0xb5b8b6,navy=0x274c78
+const black=0x1e2627,white=0xf6f4eb,silver=0xb5b8b6,navy=0x274c78
 
 // Back-to-back shoebox luminaires. A second short outreach on the tall
 // poles illuminates the passenger walk separately from the parking court.
@@ -271,19 +272,17 @@ function departureStrip(b,[x,z,d],l){
  connection(q,l,d===1?0:1)
 }
 function platformSign(f,l,d){
- const dir=d>0?'SOUTHBOUND   •   SAN JOSE':'NORTHBOUND   •   SAN FRANCISCO'
- f.box(0,1.739,0,.129,3.467,.131,iron,M.METAL)
+ f.box(0,1.857,0,.129,3.7,.131,iron,M.METAL)
  f.box(0,.254,0,.352,.501,.367,0xafa595,M.CONCRETE)
  const q=f.sub(0,1.224,pi*.5)
- q.box(0,3.383,0,2.709,.102,.266,iron,M.METAL)
- q.box(0,2.903,0,2.451,.738,.178,iron,M.METAL)
+ q.box(0,3.608,0,2.709,.102,.266,iron,M.METAL)
+ q.box(0,3.436,0,2.451,.286,.164,iron,M.METAL)
+ mountedBoard(q,l,d)
  if(f.z>2582&&f.z<2620)connection(q,l,d>0?2:3)
  for(const u of [q,q.sub(0,0,pi)]){
-  u.front(0,3.092,.096,2.337,.297,white)
-  u.front(0,2.722,.097,2.334,.272,0x221f19)
-  u.front(0,2.912,.102,2.332,.057,red)
-  sign(u,0,3.089,.103,2.176,.246,'California Avenue',0x2a2b30,'Sans',680,0,false,true)
-  sign(u,0,2.721,.105,2.238,.153,dir,amber,'Narrow',680,0,true)
+  u.front(0,3.45,.096,2.337,.241,white)
+  u.front(0,3.311,.102,2.337,.037,red)
+  sign(u,0,3.45,.103,2.168,.213,'California Avenue',0x2a2b30,'Sans',680,0,false,true)
  }
 }
 const locations=[

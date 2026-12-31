@@ -168,8 +168,13 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
    else if(m==60)c.rgb*=1.28f;
   }
  }
- if(s.spin.w==4.f&&abs(p.z)>1.53f&&abs(abs(p.x)-6.318f)<.809f&&p.y>.686f&&p.y<3.024f){
-  if(s.last.w*p.z>0.f)p.x+=sign(p.x-sign(p.x)*6.318f)*.757f*s.last.y;
+ if(s.spin.w==4.f&&abs(abs(p.x)-6.318f)<.809f&&s.last.w*p.z>1.39f){
+  if(abs(p.z)>1.53f&&p.y>.686f&&p.y<3.024f)
+   p.x+=sign(p.x-sign(p.x)*6.318f)*.757f*s.last.y;
+  // The lower tread projects from beneath the fixed threshold before
+  // the doors fully part. It stays within the platform lip at 1.81 m.
+  else if(p.y>.356f&&p.y<.523f)
+   p.z+=sign(p.z)*.14f*smoothstep(.014f,.778f,s.last.y);
  }
  if(s.spin.w==3.f){
   c.rgb*=s.pigment.rgb;
@@ -336,6 +341,21 @@ inline half2 hingeMotion(float3 p,Vertex a,constant Frame& f){
  float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
  if(now.w>.005f&&before.w>.005f)return half2(pixelUV(before)-pixelUV(now));
  return 0;
+}
+// California Avenue's amber displays share the timetable in train.js.
+// Each atlas cell spans 110 printed pixels including its own ink margin.
+// Test the same row for reflections, including cutout letter shapes.
+inline float2 trainBoard(float2 uv,int m,constant Frame& f){
+ if(m!=22||uv.y>=-1.f)return uv;
+ bool south=uv.y> -2.5f;
+ float t=f.eyeTime.w+f.railOffset-(south?170.47652f:123.52348f);
+ t-=207.f*floor((t+188.f)/207.f);
+ // Minute estimates count to arrival, 7.5 seconds before mid-dwell.
+ // Boarding stops when the closing warning begins.
+ float row=t< -157.5f?0.f:t< -97.5f?1.f:t< -37.5f?2.f:t< -20.f?3.f:
+           t< -5.47f?4.f:t<4.36f?5.f:t<7.5f?6.f:7.f;
+ uv.y+=(south?2.f:4.f)-row*(110.f/4096.f);
+ return uv;
 }
 // Only the Palo Alto Avenue gates fold at the elbow. At Churchill the
 // two road arms and the four footway arms rise in one piece. The direct
@@ -525,7 +545,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
- o.norm=half3(n);o.uv=a.uv;o.color=half4(c);o.mat=m;
+ o.norm=half3(n);o.uv=trainBoard(a.uv,m,f);o.color=half4(c);o.mat=m;
  if(m==78&&a.color.g==77&&a.color.b>=232)o.uv=turn(a.uv,ob.spin.xy);
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&m==129)
@@ -2374,7 +2394,7 @@ inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_stru
   device const Vertex* a=tris+prim*3;
   int m=uchar(a[0].info.w);
   float2 bary=q.get_candidate_triangle_barycentric_coord();
-  float2 uv=impactUV(a,bary);
+  float2 uv=trainBoard(impactUV(a,bary),m,f);
   if(m>=surveyPaint){
    if(surveyCutout(a,m,uv,bary,f,survey))q.commit_triangle_intersection();
    continue;
@@ -2420,7 +2440,7 @@ float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instanc
  }
  device const Vertex *a=(actor?posed:tris)+hit.k;
  int m=uchar(a->info.w);
- float2 st=impactUV(a,hit.bary);
+ float2 st=trainBoard(impactUV(a,hit.bary),m,f);
  float4 color=float4(a->color)/float4(255,255,255,222);
  float3 N=normalize(float3(a->info.xyz)+.0001f);
  if(actor){

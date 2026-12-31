@@ -22,18 +22,18 @@ export function gasket(f,x,y,z,w,h,rad){
  }
 }
 function route(){
- return pic('caltrain-route-glass',396,84,(c,w,h)=>{
+ return pic('caltrain-route-2026',396,84,(c,w,h)=>{
   c.fillStyle='#faf8ed';c.fillRect(0,0,w,h)
   c.fillStyle='#ba2435';c.fillRect(19,31,w-38,5)
-  for(const [i,x] of [42,136,264,357].entries()){
+  for(const [i,x] of [48,140,251,353].entries()){
    c.fillStyle='#ba2435';c.beginPath();c.arc(x,33,i===1||i===2?10:7,0,pi*2);c.fill()
    c.fillStyle='#fbf8ee';c.beginPath();c.arc(x,33,4,0,pi*2);c.fill()
   }
   textFit(c,'ZONE 3',197,13,98,13,'Narrow',710,'#3f505b',2)
-  textFit(c,'Menlo Park',42,60,78,14,'Narrow',590,'#535358')
-  textFit(c,'Palo Alto',136,60,88,18,'Sans',700,'#202b31')
-  textFit(c,'California Ave',264,60,115,18,'Sans',700,'#202b31')
-  textFit(c,'San Antonio',357,60,71,14,'Narrow',590,'#535358')
+  textFit(c,'Menlo Park',48,60,78,14,'Narrow',590,'#535358')
+  textFit(c,'Palo Alto',140,60,88,18,'Sans',700,'#202b31')
+  textFit(c,'California Ave',251,60,115,18,'Sans',700,'#202b31')
+  textFit(c,'San Antonio',353,60,71,14,'Narrow',590,'#535358')
  })
 }
 function power(){

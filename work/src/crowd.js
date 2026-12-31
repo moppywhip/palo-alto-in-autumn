@@ -6,6 +6,7 @@ import {parkRiders,parkFrame,parkSteer} from './calRiders.js'
 import {bryantOutings,bryantWheel,lowellGap} from './bryantOutings.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
+import {platformExchange} from './caltrainExchange.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
 import {readers} from './avenidasPlan.js'
@@ -1035,6 +1036,8 @@ export class Crowd{
   const nearby=[]
   passengers(scene.shuttles,place,seated,palette)
   if(scene.railCabins?.length)trainPassengers(scene,place,seated,palette)
+  if(abs(pz-2601.2)<148&&abs(px+194)<129&&scene.world?.data?.oldPaloAlto)
+   platformExchange(scene,time,place)
   // Keep the small station group in the passing solver all the way
   // across the open plaza, including both ends of the brick crossings.
   const add=(a,x,y,z,yaw,speed=0,run=0,dist=0,step=1.34)=>{
