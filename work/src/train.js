@@ -4,49 +4,26 @@
 import {Frame,Batch} from './mesh.js'
 import {trackX,servicePeriod,railRise} from './track.js'
 import {calStop} from './caltrainPlan.js'
+import {trainEquipment} from './caltrainEquipment.js'
 import {passengerCabin} from './caltrainCoach.js'
 import {cab} from './caltrainCab.js'
 import {screenRow,numberRow} from './caltrainDisplay.js'
 import {carLetters} from './caltrainDecals.js'
-import {coachCar,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,carBay,
+import {coachCar,roofForward,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,carBay,
  hasCab,cabExtension,bayTable,bayWidth,coachWindows} from './caltrainLayout.js'
 import {coachWalls,glassBand} from './caltrainWindows.js'
-import {pi,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
+import {pi,abs,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
 // middle of a bend follows the chord joining its wheelsets, not the tangent.
 const body=0xf0f1ef,red=0xc42225,trim=0x2f363d,black=0x181e23,silver=0x93989b
 export {fleet}
-/** @param {Frame} q @param {Detail} l @param {boolean} extended */
-function pantograph(q,l,extended){
- if(extended){
-  // The transverse shoe bridges the twin arms at contact-wire height.
-  q.box(-7.404,5.978,0,.144,.058,1.663,trim,M.METAL)
-  if(l)for(const s of [-1,1])q.box(-7.404+s*.067,6.01,0,.035,.019,1.727,black,M.METAL)
- }
- for(let s of [-1,1]){
-  const z=s*.385
-  if(l){
-   q.box(-7.93,4.778,z,1.826,.08,.281,black,M.METAL)
-   for(const x of [-7.31,-8.51]){
-    q.pole(x,z,4.797,.149,.072,trim,M.METAL,.071,8)
-    for(let j=0;j<4;j++)q.pole(x,z,4.823+.033*j,.013,.12,0x7a4a39,M.MATTE,.12,8)
-   }
-  }
-  q.beam([-7.74,4.787,z],[-9.268,5.427,z],.092,.079,trim,M.METAL)
-  q.beam([-9.268,5.427,z],[-7.406,6.008,z],.073,.083,red,M.METAL)
-  q.beam([-7.73,4.812,-z],[-9.12,5.376,z],.043,.062,trim,M.METAL)
-  q.pipe([-7.404,5.995,z],[-7.404,5.995,s*.96],.045,trim,M.METAL)
-  q.pipe([-7.404,5.995,s*.96],[-7.404,5.844,s*1.226],.034,trim,M.METAL)
- }
-}
 // Solid far-field shell. Window sills, carriage spacing and sliding
 // leaves stay registered as a train crosses the detail boundary.
 /** @param {Frame} q @param {number} key @param {number} lo @param {number} hi */
 function distant(q,key,lo,hi){
  const {doorAt,highDoor}=carBay(key)
  const w=hi-lo,c=(hi+lo)/2,glass=0x384955
- q.box(c,2.464,0,w,4.02,2.997,body,M.VEHICLE_PAINT)
- q.box(c,4.547,0,w,.338,2.773,silver,M.METAL)
+ q.box(c,2.424,0,w,3.94,2.997,body,M.VEHICLE_PAINT)
  for(const s of [-1,1]){
   const f=q.sub(0,0,s>0?0:pi)
   f.front(c*s,.742,1.502,w,.573,0x51575c,M.VEHICLE_PAINT)
@@ -88,27 +65,11 @@ function carriage(q,key,l,extended){
  const w=hi-lo,c=(hi+lo)/2
  if(open){
   coachWalls(q,l,key,head)
-  passengerCabin(q,l,key,lo,hi)
+  passengerCabin(q,l,key)
  }else distant(q,key,lo,hi)
  q.box(c,.409,0,w,.144,2.764,silver,M.METAL)
  q.box(c,.347,0,w-.35,.155,2.558,trim,M.METAL)
- q.box(-2,4.785,0,6.517,.092,2.003,silver,M.METAL)
- if(l){
-  for(const x of [-4.432,.412])for(const s of [-1,1]){
-   q.box(x,4.83,s*.501,1.394,.019,.798,trim,M.METAL)
-   if(l===2)for(let i=0;i<18;i++)
-    q.box(x-.657+i*.0773,4.851,s*.501,.032,.036,.795,silver,M.METAL)
-  }
-  for(const x of [-2.735,-1.268]){
-   q.box(x,4.84,0,1.41,.038,1.781,0xb3b7ba,M.METAL)
-   q.pole(x,0,4.859,.018,.527,trim,M.METAL,.527,16)
-   if(l===2)for(let k=0;k<11;k++){
-    const t=k*pi/11,a=.49*cos(t),b=.49*sin(t)
-    q.beam([x-a,4.892,-b],[x+a,4.892,b],.016,.011,silver,M.METAL)
-   }
-   q.pole(x,0,4.874,.032,.162,silver,M.METAL,.161,10)
-  }
- }
+ trainEquipment(q,key,l)
  carLetters(q,key,l)
  for(let s of [-1,1]){
   const x=head&&s>0?cabTruck:s*truckAt(key)
@@ -127,7 +88,6 @@ function carriage(q,key,l,extended){
   }
  }
  if(head)cab(q.sub(cabExtension,0),key,l)
- if(key===bikeCar)pantograph(q,l,extended)
 }
 /** @param {number} key @param {Detail} l @param {Survey} [data] */
 export function trainModel(key,l,data){
@@ -199,7 +159,7 @@ function drawTrain(scene,x,z,d,train,extended){
   const rear=j===6
   const key=carModel(j,d)
   const c=coachPose(y,d,rear,extended,key)
-  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1,display,0,numberRow(j,d),carBay(key).doorAt)
+  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1,display,roofForward(j,d)?-1:0,numberRow(j,d),carBay(key).doorAt)
   if(extended&&hypot(c.x-x,c.z-z)<93)
    scene.railCabins?.push({...c,d,j,key})
  }

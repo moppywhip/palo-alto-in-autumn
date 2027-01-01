@@ -4,37 +4,23 @@
 import {M,pi} from './palette.js'
 import {sign} from './atlas.js'
 
-const steel=0xb1b6b5,inside=0xeae7de,silver=0xa4a7a6
-const light=0xfff6e6,red=0xbf252a
+const steel=0xb1b6b5,inside=0xeae7de
+const light=0xfff6e6
 
-/** @param {Frame} f @param {Detail} l @param {number} a @param {number} b @param {number} stairStart */
-export function roof(f,l,a,b,stairStart){
- // Profile from centre to eaves. A continuous vaulted ceiling gives
- // standing room in the aisle even under the upper saloon's roof.
- const outer=[[0,4.74],[1,4.74],[1.272,4.702],[1.417,4.611],[1.499,4.475]]
+/** @param {Frame} f @param {Detail} l @param {number} stairStart @param {number} upperEnd */
+export function roof(f,l,stairStart,upperEnd){
+ // The inner vault ends at the step down to each equipment well.
  const inner=[[0,4.665],[.42,4.665],[.835,4.63],[1.153,4.49],[1.286,4.361],[1.39,4.246]]
  for(const s of [-1,1]){
-  const q=f.sub(0,0,s>0?0:pi),lo=s===1?a:-b,hi=s===1?b:-a
-  for(const points of [outer,inner]){
-   const out=points===outer
-   for(let j=1;j<points.length;j++){
-    const [z0,y0]=points[j-1],[z1,y1]=points[j]
-    const A=q.p(lo,y0,z0),B=q.p(lo,y1,z1),C=q.p(hi,y1,z1),D=q.p(hi,y0,z0)
-    if(out)q.b.quad(A,B,C,D,j>2?red:silver,M.VEHICLE_PAINT)
-    // The light acoustic panels use a local reference in metres. Keep
-    // the tiny perforations locked to the train as the car pitches.
-    else q.b.quad(A,D,C,B,inside,M.HEADLINER,undefined,[lo,z0,hi,z1])
-    for(const x of [lo,hi]){
-     if(!out)continue
-     const a=q.p(x,4.398,z0),b=q.p(x,y0,z0),c=q.p(x,y1,z1),d=q.p(x,4.398,z1)
-     if(x===hi)q.b.quad(a,b,c,d,silver,M.METAL)
-     else q.b.quad(d,c,b,a,silver,M.METAL)
-    }
-   }
+  const q=f.sub(0,0,s>0?0:pi),lo=-upperEnd,hi=upperEnd
+  for(let j=1;j<inner.length;j++){
+   const [z0,y0]=inner[j-1],[z1,y1]=inner[j]
+   const A=q.p(lo,y0,z0),B=q.p(lo,y1,z1),C=q.p(hi,y1,z1),D=q.p(hi,y0,z0)
+   q.b.quad(A,D,C,B,inside,M.HEADLINER,undefined,[lo,z0,hi,z1])
   }
   // Recessed linear fixtures end just before the stairwell. A short
   // green section marks the route to the doors at the left end.
-  q.box(0,4.65,.334,18.371,.046,.121,steel,M.METAL)
+  q.box(0,4.65,.334,2*upperEnd,.046,.121,steel,M.METAL)
   q.box(0,4.625,.334,2*stairStart-1.421,.022,.094,light,M.GLOW)
   q.box((stairStart-.4),4.625,.334,.621,.022,.094,light,M.GLOW)
   q.box(-(stairStart-.4),4.625,.334,.621,.022,.094,0x4eed74,M.GLOW)

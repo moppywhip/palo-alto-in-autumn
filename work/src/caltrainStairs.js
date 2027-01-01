@@ -138,7 +138,7 @@ export function endLanding(q,l,key,cab){
  q.box(upperEnd+run/2,landing-.104,0,run,.208,2.818,floor,M.RAIL_FLOOR)
  q.box(upperEnd+run/2,.769,0,run,.666,2.683,equipment,M.MATTE)
  q.box(upperEnd+run/2,3.964,0,run,.548,2.799,ivory,M.CABIN)
- q.box(upperEnd+run/2,4.449,0,run,.422,2.754,ivory,M.CABIN)
+ q.box(upperEnd+run/2,4.301,0,run,.126,2.754,ivory,M.CABIN)
  const fascia=q.sub(upperEnd,0,pi/2)
  fascia.box(0,4.139,.012,2.713,.806,.048,0xdfdfd8,M.CABIN)
  fascia.box(0,3.808,.056,2.597,.125,.068,0xbec0bd,M.METAL)

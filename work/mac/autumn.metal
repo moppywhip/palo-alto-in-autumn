@@ -151,6 +151,13 @@ inline float2 clearEaves(float2 offset,float y,float4 wall){
  float flex=max(0.f,dot(offset,wall.xy)-wall.z+span-.71f*up*up);
  return offset-wall.xy*(flex*flex/(flex+span));
 }
+// The two collectors point toward opposite ends of a consist. Rotate
+// tagged roof parts before pitching the car, also in shadows and rays.
+inline void trainRoof(thread float3& p,thread float3& n,thread Vertex& a,device const Instance& ob){
+ if(a.uv.x> -96.f)return;
+ a.uv=packed_float2(-128.f-a.uv.x,a.uv.y);
+ if(ob.flex.y<0.f){p.xz=-p.xz;n.xz=-n.xz;}
+}
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f||s.spin.w==4.f){
@@ -420,7 +427,10 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  float4 c=float4(a.color)/float4(255,255,255,222);
  if(actor.spin.w==2.f)carPose(p,n,a.uv,m,actor);
  if(actor.spin.w==5.f)pose(p,n,a.uv,joints,int(actor.last.w));
- if(actor.spin.w==4.f)a.uv=packed_float2(onboardDisplay(a.uv,m,actor));
+ if(actor.spin.w==4.f){
+  trainRoof(p,n,a,actor);
+  a.uv=packed_float2(onboardDisplay(a.uv,m,actor));
+ }
  model(p,n,c,m,actor,f);
  a.p=packed_float3(p);
  a.info.xyz=char3(round(clamp(n,-1.f,1.f)*126.f));
@@ -445,6 +455,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  device const Instance& ob=objects[idx];
  if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
+ if(ob.spin.w==4.f)trainRoof(p,n,a,ob);
  model(p,n,c,m,ob,f);
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w+f.railOffset);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
@@ -588,6 +599,7 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
  float3 p=a.p,n=0;float4 c=0;
  if(objects[idx].spin.w==2.f)carPose(p,n,a.uv,m,objects[idx]);
  if(objects[idx].spin.w==5.f)pose(p,n,a.uv,joints,int(objects[idx].last.w));
+ if(objects[idx].spin.w==4.f)trainRoof(p,n,a,objects[idx]);
  model(p,n,c,m,objects[idx],f);
  if(blade(m)&&a.uv.y<0.f&&objects[idx].spin.w==0.f){
   settleBlade(p,v,k,objects[idx],f);

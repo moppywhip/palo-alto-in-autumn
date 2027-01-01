@@ -15,8 +15,8 @@ import {walkingPose,trainPoint} from '../src/caltrainRide.js'
 import {calStop} from '../src/caltrainPlan.js'
 import {windowAt} from '../src/caltrainWalk.js'
 import {occupants} from '../src/caltrainPassengers.js'
-import {bodyEnd,halfCar,carIndex,consistLength,carBay,carOffset,carModel,hasCab,bikeCar,accessibleCar,coachFloor,upperFloor,landing,
- windowSide,priorityTable,lowerTable,upperBankAt,bikeStorage,cabExtension,coachWindows} from '../src/caltrainLayout.js'
+import {shoeAt,halfCar,carIndex,consistLength,carBay,carOffset,carModel,hasCab,bikeCar,accessibleCar,coachFloor,upperFloor,landing,
+ windowSide,priorityTable,lowerTable,upperBankAt,bikeStorage,roofForward,coachWindows} from '../src/caltrainLayout.js'
 
 const {abs,hypot}=Math
 const near=(a,b,e=.0001)=>assert(abs(a-b)<e,a+' vs '+b)
@@ -70,6 +70,47 @@ for(const l of [0,1,2])for(const key of [14,15,19]){
  near(tip+carOffset(0,1),91.28)
 }
 
+// A single shared car mesh must place the collectors toward opposite
+// cabs without reversing the seating. The number sits inboard of the
+// outboard equipment well, with the middle car marked at its north end.
+for(const l of [0,1,2]){
+ const meshes=new Map()
+ for(const d of [1,-1])for(let j=0;j<7;j++){
+  const key=carModel(j,d)
+  if(!meshes.has(key)){
+   const b=trainModel(key,l,{oldPaloAlto:true})
+   const tag=i=>b.v[5*i+3]< -96
+   for(let i=0;i<b.ii;i+=3){
+    if(!tag(b.i[i])&&!tag(b.i[i+1])&&!tag(b.i[i+2]))continue
+    assert(tag(b.i[i])&&tag(b.i[i+1])&&tag(b.i[i+2]),'split equipment triangle')
+   }
+   let crown=0,peak=0,handles=0
+   const letters=[],strips=[]
+   for(let i=0;i<b.vi;i++){
+    const k=i*5,x=b.v[k],y=b.v[k+1],z=b.v[k+2],v=b.v[k+4]
+    assert(Number.isFinite(x+y+z+b.v[k+3]+v))
+    if(tag(i))assert(!hasCab(key)&&y>4.36)
+    if(y>4.83&&v< -6.5&&v> -8.5)letters.push(x)
+    if(y>6.007){assert(tag(i));strips.push(x)}
+    if(abs(x)<4&&y>4.855)handles++
+    if(abs(z)<.16&&y<=4.841&&abs(x)<9.2)crown=Math.max(crown,y)
+    peak=Math.max(peak,y)
+   }
+   near(crown,4.84)
+   assert(handles>=8&&letters.length===4)
+   if(key===bikeCar){
+    near(peak,6.008)
+    near(Math.max(...strips)+Math.min(...strips),-2*shoeAt)
+   }else assert(peak<4.9&&strips.length===0)
+   meshes.set(key,letters[0])
+  }
+  const north=d>0?6-j:j,rotation=roofForward(j,d)?-1:1
+  const sign=rotation*(j===6?-1:1)*d
+  assert.equal(Math.sign(meshes.get(key)*sign),north<4?-1:1)
+  if(key===bikeCar)assert.equal(Math.sign(-shoeAt*sign),north===2?-1:1)
+ }
+}
+
 let maxSeparation=0
 for(const d of [-1,1]){
  for(let j=0;j<6;j++){
@@ -106,6 +147,7 @@ for(const d of [-1,1]){
     near(z,run.z+carOffset(n,d)*d)
     assert.equal(values[15],carModel(n,d)===bikeCar?6.07:5.25)
     assert.equal(values[12],current)
+    assert.equal(values[13],roofForward(n,d)?-1:0)
     assert.equal(values[14],d>0?6-n:7+n)
     assert.equal(carNumbers[values[14]],(d>0?['308','3076','3075','3073','3072','3071','307']:['301','3011','3012','3013','3015','3016','302'])[n])
     n++
@@ -141,7 +183,7 @@ for(const d of [1,-1]){
   const key=carModel(j,d),north=d===1?6-j:j
   if(!cars.has(key)){
    const b=new Cabin()
-   passengerCabin(new Frame(b),2,key,-bodyEnd(key),hasCab(key)?10.2+cabExtension:bodyEnd(key))
+   passengerCabin(new Frame(b),2,key)
    cars.set(key,b.places)
   }
   const places=cars.get(key),on=y=>places.filter(q=>abs(q.y-y)<.001)

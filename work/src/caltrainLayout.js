@@ -51,6 +51,12 @@ export const halfCar=key=>(key===bikeCar?bikeLength:coachLength)/2
 export const bodyEnd=key=>halfCar(key)-.357
 /** @param {number} key */
 export const truckAt=key=>halfCar(key)-3.26
+// The collector base and number are on the outboard end of each bike
+// car. Positive station increases toward the front of a service. The
+// middle coach has its number at the north end in the overhead survey.
+export const shoeAt=10.267
+/** @param {number} j @param {number} d */
+export const roofForward=(j,d)=>j>0&&(j<3||j===3&&d<0)
 export const cabTruck=cabLength-coachLength/2-5.55
 export const cabStation=consistLength/2-(cabLength-coachLength/2)
 

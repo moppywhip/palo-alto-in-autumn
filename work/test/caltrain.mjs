@@ -8,6 +8,7 @@ import {service,railTraffic,calTrip,paloStop,coachPose,trainRange} from '../src/
 import {trackX,trackLine,railWalls,servicePeriod,platformGrade,gateClosed,railRise,clearRail,railClearance} from '../src/track.js'
 import {calStart,calEnd,calStop,calEdge,calLip,calPosts,calPost} from '../src/caltrainPlan.js'
 import {westRamp,eastRamp,westCourt} from '../src/calUnderCuts.js'
+import {bikeCar,shoeAt} from '../src/caltrainLayout.js'
 import {wireStart,southToe,lineRise} from '../src/caltrainCorridor.js'
 
 const data={oldPaloAlto:true},near=(a,b,epsilon=.0001)=>assert.ok(Math.abs(a-b)<epsilon,a+' != '+b)
@@ -122,7 +123,7 @@ for(const z of [472,1135,1697,2219,2544])for(const d of [-1,1]){
  assert.equal(railClearance(t,close),close)
  assert.equal(railClearance([x-d*35,...t.slice(1)],walls),walls)
 }
-let wireGap=0,steepest=0
+let wireGap=0,wireSide=0,wireSouth=0,steepest=0
 for(const d of [-1,1]){
  let last=wireStart
  for(const pair of calPosts){
@@ -131,16 +132,27 @@ for(const d of [-1,1]){
   last=z
  }
  near(railRise(1765,true),.817,.001)
- for(let z=wireStart;z<southToe+12;z+=.29){
-  assert.equal(railRise(z),0)
-  const c=coachPose(z,d,false,true)
-  const height=c.y+6.008-7.404*c.pitch
-  wireGap=Math.max(wireGap,Math.abs(height-6.31-lineRise(z-7.404*d)))
-  steepest=Math.max(steepest,Math.abs(c.pitch))
-  assert(Math.abs(c.y-railRise(z,true)-.302)<.004)
+ // Both shoes on the two strips must track the wire through the rail
+ // overpass and the gentler slope south of Churchill, on either track.
+ for(let z=paloStop-125;z<calStop+125;z+=.29){
+  if(z>=wireStart&&z<southToe+12)assert.equal(railRise(z),0)
+  const c=coachPose(z,d,false,true,bikeCar)
+  for(const sign of [-1,1])for(const strip of [-.137,.137]){
+   const x=sign*shoeAt+strip
+   const height=c.y+6.008+x*c.pitch,t=x-6.008*c.pitch
+   const at=c.z+t*Math.sin(c.angle),center=c.x+t*Math.cos(c.angle)
+   wireSide=Math.max(wireSide,Math.abs(center-trackX(at,d,true)))
+   wireGap=Math.max(wireGap,Math.abs(height-6.31-railRise(at,true)))
+   if(at>=wireStart)wireSouth=Math.max(wireSouth,Math.abs(height-6.31-lineRise(at)))
+  }
+  if(z>=wireStart){
+   steepest=Math.max(steepest,Math.abs(c.pitch))
+   assert(Math.abs(c.y-railRise(z,true)-.302)<.004)
+  }
  }
 }
-assert(wireGap<.0015&&steepest<.005)
+assert(wireGap<.002&&wireSide<.011)
+assert(wireSouth<.0015&&steepest<.005)
 assert.equal(railRise(2482,true),0)
 for(const pair of calPosts)for(const d of [-1,1]){
  const z=pair[d>0?0:1]
@@ -209,4 +221,4 @@ for(const d of [-1,1]){
   }
  }
 }
-console.log('Caltrain schedule and platform checks passed',{jobs:jobs.length,vertices,prints:prints.size,calTrip,wireGap,steepest})
+console.log('Caltrain schedule and platform checks passed',{jobs:jobs.length,vertices,prints:prints.size,calTrip,wireGap,wireSide,steepest})

@@ -161,14 +161,13 @@ function fittings(q,l,key){
  }
 }
 
-/** @param {Frame} f @param {Detail} l @param {number} key
- * @param {number} lo @param {number} hi */
-export function passengerCabin(f,l,key,lo,hi){
- const {stairStart}=carBay(key)
+/** @param {Frame} f @param {Detail} l @param {number} key */
+export function passengerCabin(f,l,key){
+ const {stairStart,upperEnd}=carBay(key)
  f.box(0,coachFloor-.053,0,stairStart*2,.106,2.897,floor,M.RAIL_FLOOR)
  f.box(0,upperFloor-.062,0,stairStart*2,.124,2.851,floor,M.RAIL_FLOOR)
  f.box(0,upperFloor-.141,0,stairStart*2,.034,2.795,0xf4f0e5,M.CABIN)
- roof(f,l,lo,hi,stairStart)
+ roof(f,l,stairStart,upperEnd)
  for(const d of [-1,1]){
   const q=f.sub(0,0,d>0?0:pi)
   stairwell(q,l,key,d)
