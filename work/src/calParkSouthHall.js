@@ -184,4 +184,4 @@ function hall(frame,l,g){
  for(const z of [2606.456,2627.006,2641.259,2652.989])plant(f,l,-267.544,z,5.934,1.331,1.552,.711)
 }
 
-export const southHall=site(65554,6.72,hall,laneGround)
+export const southHall=site(65554,6.72,hall,{...laneGround,radius:64})

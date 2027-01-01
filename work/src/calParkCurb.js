@@ -15,7 +15,7 @@ const soil=0x795842,edge=0xa8a28f
 
 // The trunk flare and scattered leaves come from treeBase. The open
 // rectangles lie between the back of the kerb and the walking strip.
-function well(f,l,u,v){
+export function well(f,l,u,v){
  const q=f.sub(u,v)
  q.flat(0,.144,0,.594,1.293,soil,M.SOIL)
  for(let s of [-1,1]){
@@ -33,7 +33,7 @@ function well(f,l,u,v){
  }
 }
 const green=0x1b5d56,paper=0xe8eadc,steel=0x878582
-function parkingSign(q,l){
+export function parkingSign(q,l){
  q.pole(0,0,.128,2.612,.037,steel,M.METAL,.033,7)
  q.pole(0,0,.142,.085,.063,0x706c62,M.METAL,.058,6)
  q.box(0,2.559,.057,.341,.482,.031,steel,M.METAL)

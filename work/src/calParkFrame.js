@@ -126,7 +126,7 @@ export function site(id,height,model,other={}){
   draw(b,rec,l){model(cal(b),l,null)},
   walls(g){model(cal(null),0,g)},
   extra:other.extra,
-  grade:other.grade,extent:other.extent
+  grade:other.grade,extent:other.extent,radius:other.radius
  }
 }
 

@@ -216,5 +216,5 @@ function model(f,l,g){
  for(let x of [262.267,266.366,270.375])plant(f,l,x,149.817,10.872,2.981,2.752,1.156)
  plant(f,l,266.293,174.641,10.877,4.529,8.275,1.374)
 }
-export const southOffice=site(65544,12.327,model,{extent:floor,grade,extra:parkCurbCars})
+export const southOffice=site(65544,12.327,model,{extent:floor,grade,extra:parkCurbCars,radius:51})
 export const southAnnex=site(43239,4.96,annex)

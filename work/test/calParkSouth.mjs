@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
-import {Frame} from '../src/mesh.js'
+import {Frame,bounds} from '../src/mesh.js'
 import {M} from '../src/palette.js'
 import {setPrinter} from '../src/atlas.js'
 import {localSites} from '../src/localSites.js'
@@ -20,7 +20,7 @@ for(const id of ids){
  assert.equal(data.b.filter(b=>b[0]===id).length,1,'Missing or duplicate building '+id)
 }
 const world=new World(data),g=world.nav,f=cal(null)
-for(const i of [65541,65542,65543,65544,43239,65546,65550,65551,65552,65553,65554,65555,65556,65557,65558,65559,65560,65561,65562,65563,65564]){
+for(const i of [65541,65542,65543,65544,43239,65546,65550,65551,65552,65553,65554,65555,65556,65557,65558,65559,65560,65561,65562,65563,65564,65565,65566,65567,65568,65569,65570]){
  assert(ids.includes(i))
 }
 const pos=([u,v])=>{
@@ -161,9 +161,19 @@ checkPaving(g,[[localSites[65544].draw,[]]],porch.map(([u,v])=>[...point(f,u,v),
 const neighbors=[65545,65547,65548,65549,2200149].map(k=>localSites[k])
 const heights=new Map([
  [65541,8.27],[65542,5.87],[65543,9.75],[65544,12.34],[43239,4.96],
- [65546,12.52],[65550,11.92],[65554,6.73],[65560,11.62],[65564,11.67]
+ [65546,12.52],[65550,11.92],[65554,6.73],[65560,11.62],[65564,11.67],
+ [65565,11.527],[65566,12.173],[65568,11.661],[65569,4.002],[65570,11.387]
 ])
 const tris=checkSiteFaces([...calParkSouth,...neighbors],data,localSites,(id,b,l)=>{
+ if(ids.includes(id)){
+  // Native camera sweeps use the block's radius as their broad phase.
+  // Include the remote garden walls and parking aisles in this check.
+  const [x,z,X,Z]=bounds(data.b.find(p=>p[0]===id)[4])
+  const cell=world.blocks.get(Math.floor((x+X)/90)*1000+Math.floor((z+Z)/90))
+  let reach=0
+  for(let i=0;i<b.vi*5;i+=5)reach=Math.max(reach,Math.hypot(b.v[i]-cell.x,b.v[i+2]-cell.z))
+  assert(reach<=45+cell.extra,'Outside camera sweep at '+[id,l,reach,cell.extra])
+ }
  if(!heights.has(id))return
  let roof=0
  for(let i=0;i<b.vi;i++)roof=Math.max(roof,b.v[i*5+1])

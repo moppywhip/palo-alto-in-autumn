@@ -92,7 +92,7 @@ import {promenade} from './calPromenade.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
 import {building} from './block.js'
-import {prepareLocalSites,addLocalSites} from './localSites.js'
+import {prepareLocalSites,addLocalSites,localSites} from './localSites.js'
 import {hypot,floor,max} from './palette.js'
 import {connected,campusOutline} from './campusBoundary.js'
 import {cutRegion} from './regionCuts.js'
@@ -151,9 +151,9 @@ export class World{
    let node=this.blocks.get(k)
    node.list.push([make,obj]);node.extra=max(node.extra,rad-29)
   }
-  const byLine=(p,fn,ob)=>{
+  const byLine=(p,fn,ob,radius=0)=>{
    let [x,z,X,Z]=bounds(p)
-   insert((x+X)/2,(z+Z)/2,fn,ob,hypot(X-x,Z-z)/2)
+   insert((x+X)/2,(z+Z)/2,fn,ob,max(radius,hypot(X-x,Z-z)/2))
   }
   neighborhoodLines(this.nav,insert,this.light)
   insert(129,-6.372,patios271,null,18)
@@ -173,7 +173,10 @@ export class World{
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)
-  for(let p of data.b)if(!mallBuildings.has(p[0])&&!caminoBuildings.has(p[0]))byLine(p[4],building,p)
+  // A surveyed site can also draw the walls of an adjoining court.
+  // Keep the camera sweep and streaming range wide enough for both.
+  for(let p of data.b)if(!mallBuildings.has(p[0])&&!caminoBuildings.has(p[0]))
+   byLine(p[4],building,p,localSites[p[0]]?.radius)
   for(let p of data.i)insert(p[0],p[1],junction,p)
   const paint=(b,p,l)=>markings(b,p,l,data.edgeGuides,data.i)
   for(let p of data.r){
