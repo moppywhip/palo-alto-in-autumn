@@ -10,6 +10,8 @@ The campus boundary turns west at city z 2140, where the approach to El Camino m
 
 Between z 2308 and 2644, the map extends to x −948. This includes the west sidewalk of Yale and both sides of the planted circles at College and Cambridge. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
 
+The rendering survey runs 200 m farther west than its old x −953 cut, as far as x −1153 between z 2140 and 2805. It includes both ends of Wellesley and the curved section around the island, plus Williams and the two avenues. The January fit has 587 trees and 160 buildings counted by the centre of the roof bounding box within the strip. Replacing the Stanford edge and the city ground together keeps both sides of the former seam at the same grade. `test/collegeTerrace.mjs` follows the city road centrelines and offsets, then checks both sidewalks on each block of College and California. The collection limits and the walking limits can be adjusted independently.
+
 ## Park Boulevard to the station
 
 The southern end of the station aisle is reachable from Grant. The bands share their edge at x −304 and keep the rail side open to z 2706. `test/stationRide.mjs` rides in both directions at 60 and 120 steps a second. `test/oldPaloAltoGrid.mjs` checks the same joins in the grid, map and route planner. The aisle previously ran into the edge of the simulation.
