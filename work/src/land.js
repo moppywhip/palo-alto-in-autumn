@@ -1,6 +1,7 @@
 import {atLowell,lowellLimit} from './lowellJunction.js'
 import {curbJoint} from './curbJoint.js'
 import {connected} from './campusBoundary.js'
+import {pit,center as rampCenter} from './calCambridgePit.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
@@ -22,6 +23,8 @@ export function ground(b,p){
  // across its basement. Cut each exactly once even after apron splits.
  if((kind===0||kind===3)&&inside(129,30,rings[0])&&
     !rings.slice(1).some(r=>inside(129,30,r)))rings.push(courtWell)
+ if(kind===0&&inside(rampCenter.x,rampCenter.z,rings[0])&&
+    !rings.slice(1).some(r=>inside(rampCenter.x,rampCenter.z,r)))rings.push(pit)
  const start=b.vi
  b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
  // The Village concrete is laid parallel to the gallery and parking

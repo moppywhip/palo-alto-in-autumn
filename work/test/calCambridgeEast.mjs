@@ -9,6 +9,8 @@ import {cambridgeEast} from '../src/calCambridge.js'
 import {nearBench,seatApproach} from '../src/benches.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {pavingTwo,rowsTwo} from '../src/calCambridgeTwo.js'
+import {Batch,inside} from '../src/mesh.js'
+import {ground} from '../src/land.js'
 import {surface} from './surface.js'
 import {survey} from './calWestGrantSurvey.js'
 import {checkSiteFaces} from './planeFaces.js'
@@ -17,7 +19,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,42)
+parked(all,45)
 assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
 for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
 // Keep even the empty stalls usable. A body should not straddle an
@@ -60,6 +62,12 @@ for(const path of [
  [[244.086,-92.877],[254.157,-92.877],[254.193,-88.961],[254.193,-60.841],[254.431,-55.585],[260.552,-54.403]],
  [[215.557,-92.892],[215.557,-93.53],[215.557,-96.478],[215.557,-104.722]],
  [[235.494,-108.208],[235.494,-98.184],[236.886,-96.4],[237.672,-93.303],[241.72,-92.879]],
+ // From Cambridge past the 350 doors, round to Birch and below the
+ // offices. Check both directions on the sloping concrete.
+ [[153.226,-108.472],[145.03,-108.741],[137.817,-108.779],[137.795,-110.633]],
+ [[137.747,-108.968],[132.217,-109.011],[123.538,-109.03],[121.444,-110.101],[121.387,-112.449],[121.373,-121.373],[121.452,-133.203],[121.547,-137.141]],
+ [[149.112,-105.377],[149.12,-108.365],[149.187,-111.522],[148.756,-119.067]],
+ [[149.211,-118.558],[150.471,-111.207],[150.474,-107.693],[150.447,-100.364]],
  // Check both of the recessed entrances, between the black planters.
  [[170.413,-108.416],[164.109,-108.719],[158.358,-108.751],[158.358,-110.08]],
  [[164.275,-108.533],[167.61,-108.421],[167.619,-110.032]],
@@ -123,6 +131,30 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44719){
+  const p=f.sub(137.852,-111.127)
+  assert(Math.abs(surface(b,p,.432,1.64)+.104)<.014)
+  for(const t of [[137.844,-110.427],[129.392,-109.615],[121.423,-122.859]])foot(b,...t)
+  const gate=f.sub(149.31,-119.763)
+  assert(world.nav.inside(gate.x,gate.z-.34))
+  // Add the actual underlying triangles too, so a flat polygon left
+  // over the garage can't pass a navigation-only slope test.
+  const a=new Batch(),probe=f.sub(149.265,-115.243)
+  for(const shape of world.nav.groundCuts.flat()){
+   if(shape[0]===0&&inside(probe.x,probe.z,shape[1]))ground(a,shape)
+  }
+  assert(a.ii>0)
+  const model=all.find(s=>s.id===id)
+  model.draw(a,data.b.find(r=>r[0]===id),l)
+  for(const x of [147.227,148.636,150.21,151.396]){
+   for(let z=-109.815;z>-119.231;z-=.434){
+    const t=f.sub(x,z),expected=.173+.17*Math.min(0,z+110.183)
+    assert(Math.abs(world.nav.floor(t)-expected)<.006,'Ramp floor '+[x,z])
+    foot(a,x,z)
+   }
+  }
+  return
+ }
  if(id===44732){
   const q=f.sub(153.33,-109.869)
   for(const [x,y,z] of [[1.599,1.229,-.741],[4.935,1.122,-.783],[5.871,1.815,0],

@@ -28,7 +28,7 @@ def district(t,k):
     z-=2510.29289510
     u=x*math.cos(ANGLE)+z*math.sin(ANGLE)
     v=z*math.cos(ANGLE)-x*math.sin(ANGLE)
-    birch=119.7<u<121 and -86<v<-46
+    birch=(119.7<u<121 and (-86<v<-46 or -138<v<-111)) or (106.8<u<107.4 and -137<v<-114)
     cambridge=287<=u<309 and -109<v<-106
     park=317<u<321 and -176<v<-147
     college=283<u<319 and -183<v<-180

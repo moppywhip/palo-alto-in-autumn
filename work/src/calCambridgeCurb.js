@@ -5,6 +5,9 @@ import {paint} from './motors.js'
 import {fleet} from './calWestGrantParking.js'
 
 const cambridge=[
+ // Angled view from Cambridge. The north end has a short red curb
+ // before the first tee and the end near College serves a driveway.
+ [44719,[[118.156,-116.712,pi/2-.008,2,7],[118.124,-129.812,pi/2+.013,4,12],[118.173,-136.112,pi/2-.006,0,1]]],
  // One parallel space between the parklet and New Mayfield Lane.
  [44687,[[118.479,-63.263,pi/2+.011,8,1]]],
  [59593,[

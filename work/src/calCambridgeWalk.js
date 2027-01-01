@@ -19,7 +19,9 @@ import inventory from '../geo/calCambridgeTrees.json' with {type:'json'}
 const curb=[]
 for(const [u,v,,,d] of inventory.add){
  const x=Number(u),z=Number(v)
- if(x>119.8&&x<121&&z> -90&&z< -46)curb.push({x,z,kind:'tree',diameter:Number(d),turn:0})
+ const birch=(x>119.8&&x<121&&(z> -90&&z< -46||z> -138&&z< -111))||
+  x>106.8&&x<107.4&&z> -137&&z< -114
+ if(birch)curb.push({x,z,kind:'tree',diameter:Number(d),turn:0})
  // The post office has its own stone-edged bed around the pistache.
  if(x>287&&x<308&&z> -108&&z< -106)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
  if(x>119&&x<254&&z< -93&&z> -109&&x!==230.924)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
@@ -28,7 +30,8 @@ for(const [x,z,turn]of [[146.777,-94.127,1.538],[211.238,-94.103,1.584]]){
  curb.push({x,z,turn,kind:'lamp',diameter:0})
 }
 for(const [x,z,turn]of [[128.059,-94.07,1.983],[182.468,-94.103,1.873],
-                         [124.827,-107.412,-1.338],[228.704,-107.42,-1.263]]){
+                         [124.827,-107.412,-1.338],[228.704,-107.42,-1.263],
+                         [119.687,-117.193,-.186]]){
  curb.push({x,z,turn,kind:'permit',diameter:0})
 }
 // Mark the street end of the spaces. There is a gap at every curb cut.
