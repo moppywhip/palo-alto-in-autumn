@@ -350,7 +350,10 @@ inline half2 hingeMotion(float3 p,Vertex a,constant Frame& f){
 inline float2 onboardDisplay(float2 uv,int m,device const Instance& ob){
  if(ob.spin.w==4.f){
   if(m==22&&uv.y< -4.5f)uv.y+=6.f-ob.flex.x*(242.f/4096.f);
-  if(m==21&&uv.y< -6.5f)uv.y+=8.f-ob.flex.z*(84.f/4096.f);
+  // Fixed car numbers run north to south. In southbound service the
+  // intermediate cars face the other way, so reverse the WC arrows.
+  if(m==21&&uv.y< -8.5f)uv.y+=10.f-(ob.flex.z<7.f?240.f/4096.f:0.f);
+  else if(m==21&&uv.y< -6.5f)uv.y+=8.f-ob.flex.z*(84.f/4096.f);
  }
  return uv;
 }

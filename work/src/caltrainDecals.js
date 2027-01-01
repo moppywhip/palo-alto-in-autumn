@@ -1,6 +1,6 @@
 // @ts-check
 /** @import {Frame} from './mesh.js' */
-/** @import {Detail} from '../types/geometry.js' */
+/** @import {Detail,UV} from '../types/geometry.js' */
 import {numberInk} from './caltrainDisplay.js'
 import {M,pi,TAU} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
@@ -27,7 +27,10 @@ export const bikeMark=()=>pic('rail-cycle',160,146,(/** @type {CanvasRenderingCo
  c.fillStyle='#fffefa';c.beginPath();c.arc(92,23,11,0,TAU);c.fill()
 })
 
-export const restroomMark=()=>pic('rail-wc',164,109,(/** @type {CanvasRenderingContext2D} */ c)=>{
+export const restroomMark=()=>pic('rail-wc',164,109,drawWC)
+
+/** @param {CanvasRenderingContext2D} c */
+function drawWC(c){
  c.fillStyle='#234869';c.fillRect(0,0,164,109)
  c.fillStyle='#fff';c.strokeStyle='#fff';c.lineWidth=6;c.lineCap='round';c.lineJoin='round'
  for(const x of [27,78,125]){c.beginPath();c.arc(x,18,9,0,TAU);c.fill()}
@@ -42,7 +45,39 @@ export const restroomMark=()=>pic('rail-wc',164,109,(/** @type {CanvasRenderingC
  c.beginPath();c.arc(123,72,17,.19,pi*1.47);c.stroke()
  c.beginPath();c.moveTo(124,32);c.lineTo(126,60);c.lineTo(143,60);c.lineTo(151,82);c.stroke()
  c.beginPath();c.moveTo(125,43);c.lineTo(138,43);c.stroke()
-})
+}
+
+// Car 2 is numbered from the north. Both cabs face out of the set,
+// but the intermediate coach meshes rotate with the service. On the
+// southbound train the direction changes to the next 240-pixel row.
+// See onboardDisplay in autumn.metal.
+/** @param {number} key @param {number} end @returns {UV} */
+export function restroomDirection(key,end){
+ const [u,v,U,V]=pic('rail-wc-directions',152,640,(/** @type {CanvasRenderingContext2D} */ c)=>{
+  c.fillStyle='#234869';c.fillRect(0,0,152,640)
+  for(const [i,arrow] of ['ahead','turn','ahead','down'].entries()){
+   c.save();c.translate(0,i*160)
+   c.save();c.translate(7,11);c.scale(.541,.541);drawWC(c);c.restore()
+   c.lineWidth=7;c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round'
+   c.beginPath()
+   if(arrow==='turn'){
+    c.moveTo(139,56);c.lineTo(139,37);c.arc(124,37,15,0,-pi,true)
+    c.lineTo(109,56);c.moveTo(100,46);c.lineTo(109,56);c.lineTo(119,46)
+   }else{
+    if(arrow==='down'){c.translate(243,79);c.rotate(pi)}
+    c.moveTo(122,60);c.lineTo(122,19);c.moveTo(107,34);c.lineTo(122,19);c.lineTo(137,34)
+   }
+   c.stroke();c.restore()
+   const y=160*i
+   textFit(c,'RESTROOM',76,y+84,133,23,'Sans',770)
+   textFit(c,'Baño',76,y+112,116,19,'Sans',561)
+   textFit(c,'洗手間',76,y+135,117,18,'Sans',572)
+  }
+ })
+ const offset=key===accessibleCar?3:hasCab(key)?Number(end>0):Number(end<0)
+ const step=(V-v)/640,shift=hasCab(key)||key===accessibleCar?0:10
+ return [u,V-(offset*160+154)*step-shift,U,V-(offset*160+6)*step-shift]
+}
 
 /** @param {Frame} f @param {number} x @param {number} y */
 function servicePanel(f,x,y){

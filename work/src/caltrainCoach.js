@@ -1,8 +1,8 @@
 // @ts-check
 // Interior of a low-entry, split-level seven-car electric train.
 /** @import {Frame} from './mesh.js' */
-/** @import {Detail} from '../types/geometry.js' */
-import {M,pi} from './palette.js'
+/** @import {Detail,Point} from '../types/geometry.js' */
+import {M,pi,cos,sin} from './palette.js'
 import {sign} from './atlas.js'
 import {passengerSeat,foldedSeat} from './caltrainSeats.js'
 import {roof} from './caltrainRoof.js'
@@ -17,12 +17,37 @@ const floor=0x403e3c
 
 /** @param {Frame} q @param {number} x @param {number} y @param {boolean} [narrow] */
 function table(q,x,y,narrow=false){
- const w=narrow?.393:.486
- q.box(x,y+.707,.903,w,.068,.888,0xb6b6af,M.MATTE)
- q.box(x,y+.749,.903,w-.009,.019,.867,0xe6e1d2,M.CABIN)
- q.pole(x,.631,y,.69,.033,steel,M.CHROME)
- q.box(x,y+.642,1.26,.296,.081,.164,steel,M.METAL)
- for(const s of [-1,1])q.pole(x+s*.16,1.212,y+.759,.002,.044,silver,M.METAL,.044,9)
+ // The warm laminate rolls into a metal lip. Support the table from
+ // the wall so knees and feet can pass along both sides of the booth.
+ const w=narrow?.393:.486,d=.886,top=y+.748
+ const b=q.b,c=q.p(x,top,.903),foot=q.p(x,top-.051,.903)
+ /** @param {number} inset @param {number} h @returns {Point[]} */
+ function edge(inset,h){
+  const radius=.061,points=[]
+  for(let i=0;i<4;i++){
+   const u=i<2?1:-1,v=i===0||i===3?1:-1
+   for(let j=0;j<=4;j++){
+    const t=pi/2*(1-i-j/4)
+    points.push(q.p(x+u*(w/2-radius)+(radius-inset)*cos(t),h,
+     .903+v*(d/2-radius)+(radius-inset)*sin(t)))
+   }
+  }
+  return points
+ }
+ const bottom=edge(.007,top-.051),rim=edge(0,top-.044)
+ const topLip=edge(0,top-.005),face=edge(.005,top)
+ for(let i=0;i<face.length;i++){
+  const j=(i+1)%face.length
+  b.tri(c,face[i],face[j],0xf2ecde,M.CABIN)
+  b.quad(face[i],topLip[i],topLip[j],face[j],0xd3d1c8,M.CABIN)
+  b.quad(topLip[i],rim[i],rim[j],topLip[j],silver,M.METAL)
+  b.quad(rim[i],bottom[i],bottom[j],rim[j],steel,M.METAL)
+  b.tri(foot,bottom[j],bottom[i],0xaeafa9,M.MATTE)
+ }
+ q.box(x,y+.66,.989,.076,.078,.709,steel,M.METAL)
+ q.beam([x,y+.62,1.316],[x,y+.648,.6],.052,.081,silver,M.METAL)
+ q.box(x,y+.519,1.292,.261,.332,.105,silver,M.METAL)
+ for(const s of [-1,1])q.box(x+.061*s,y+.519,1.232,.019,.252,.016,steel,M.METAL)
 }
 
 /** @param {Frame} q @param {Detail} l @param {number} s
@@ -56,8 +81,13 @@ function chairs(q,l,key,d){
    for(const v of [-1,1])pair(q,l,s,bayTable+v*bayGap,landing,-v)
    table(side,s*bayTable,landing,true)
    const face=q.sub(bayTable,0,facing)
-   face.front(0,landing+1.194,-1.331,.382,.113,0xb32024,M.MATTE)
-   if(l===2)sign(face,0,landing+1.197,-1.328,.357,.059,'EMERGENCY EXIT',0xfff2dc,'Narrow',642,1)
+   face.front(0,2.59,-1.331,.427,.088,0xbb2923,M.MATTE)
+   if(l===2){
+    sign(face,0,2.592,-1.328,.408,.057,'EMERGENCY EXIT',0xfff2dc,'Narrow',652,1)
+    for(const v of [-1,1])face.box(.161*v,2.656,-1.343,.018,.093,.043,0xc72c24,M.MATTE)
+    face.front(0,2.059,-1.331,.333,.067,0xb92424)
+    sign(face,0,2.059,-1.328,.312,.038,'EMERGENCY',0xfff0db,'Narrow',694,1)
+   }
   }else{
    const end=hasCab(key)&&d>0?cabEnd:bodyEnd(key)
    // Electrical cabinets between the high boarding panel and bellows.
@@ -141,7 +171,7 @@ export function passengerCabin(f,l,key,lo,hi){
  roof(f,l,lo,hi,stairStart)
  for(const d of [-1,1]){
   const q=f.sub(0,0,d>0?0:pi)
-  stairwell(q,l,key)
+  stairwell(q,l,key,d)
   endLanding(q,l,key,hasCab(key)&&d>0)
   chairs(q,l,key,d)
   fittings(q,l,key)

@@ -6,11 +6,12 @@
 /** @import {Detail} from '../types/geometry.js' */
 import {M,pi} from './palette.js'
 import {sign} from './atlas.js'
+import {restroomDirection} from './caltrainDecals.js'
 import {screenUV,numberInk} from './caltrainDisplay.js'
 import {tintedPane} from './shuttleCabin.js'
-import {vestibuleTrim} from './caltrainCabinDetails.js'
+import {vestibuleTrim,stairCasework} from './caltrainCabinDetails.js'
 import {coachFloor,upperFloor,landing,carBay,
- lowerSteps,upperSteps,stairSide,cabEnd,bodyEnd,halfCar} from './caltrainLayout.js'
+ lowerSteps,upperSteps,stairSide,cabEnd,accessibleCar,bodyEnd,halfCar} from './caltrainLayout.js'
 
 const steel=0xb6baba,ivory=0xe6e3da,black=0x20292d,floor=0x403e3c,edge=0xd2cdbb
 const white=0xfff7e6,grey=0x878d8e,equipment=0xb5b5ab,alarm=0xbe372e
@@ -66,8 +67,8 @@ function steps(q,l,up,key){
  }
 }
 
-/** @param {Frame} q @param {Detail} l @param {number} key */
-export function stairwell(q,l,key){
+/** @param {Frame} q @param {Detail} l @param {number} key @param {number} end */
+export function stairwell(q,l,key,end){
  steps(q,l,false,key)
  steps(q,l,true,key)
  const {stairStart:low,lowerEnd:mid,upperEnd:top,doorAt}=carBay(key)
@@ -98,9 +99,10 @@ export function stairwell(q,l,key){
  tintedPane(glass,0,3.322,.013,1.259,.872,.174)
  for(const s of [-1,1]){
   glass.box(s*.612,3.322,0,.028,.911,.033,steel,M.METAL)
-  for(const x of [-.302,.395])upper.box(.515*s,x*.61,.006,.046,.023,.047,steel,M.METAL)
+  for(const x of [-.302,.395])upper.box(.591*s,x*.61,.006,.046,.023,.047,steel,M.METAL)
  }
- indicator(q.sub(low-.048,.646,pi/2,2.149),l)
+ const lower=q.sub(low-.048,.646,pi/2,2.149)
+ indicator(lower,l)
  const over=q.sub(low-.047,0,pi/2,.119)
  over.box(.495,4.445,-.08,.943,.211,.191,ivory,M.CABIN)
  over.box(.408,4.41,.026,.301,.126,.044,0xb81e29,M.MATTE)
@@ -115,7 +117,11 @@ export function stairwell(q,l,key){
   sign(over,.396,4.416,.055,.207,.065,'EXIT',white,'Narrow',746,4,true)
   over.box(.532,4.416,.056,.013,.058,.009,white,M.GLOW)
   for(const s of [-1,1])over.pipe([.532,4.389,.058],[.532+.025*s,4.413,.058],.007,white,M.GLOW,.007,6)
+  const arrow=restroomDirection(key,end)
+  upper.front(-.484,.003,.016,.196,.199,0xffffff,M.SIGN,arrow)
+  if(key!==accessibleCar)lower.front(-.479,.017,.022,.196,.199,0xffffff,M.SIGN,arrow)
   vestibuleTrim(q,low,doorAt)
+  stairCasework(q,low,top)
   for(const v of [-1,1]){
    q.box(low+.106,3.301,.553+v*.524,.06,1.261,.061,steel,M.METAL)
    q.pole(low-.229,.555+v*.523,upperFloor,1.211,.021,steel,M.CHROME,.021,9)

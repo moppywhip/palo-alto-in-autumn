@@ -8,7 +8,8 @@ import {Batch,Frame,dist} from '../src/mesh.js'
 import {setPrinter} from '../src/atlas.js'
 import {M} from '../src/palette.js'
 import {passengerCabin} from '../src/caltrainCoach.js'
-import {screenUV,screenRow,numberInk,carNumbers} from '../src/caltrainDisplay.js'
+import {restroomDirection} from '../src/caltrainDecals.js'
+import {screenUV,screenRow,numberInk,carNumbers,numberRow} from '../src/caltrainDisplay.js'
 import {railTraffic,service,calTrip,paloStop,trainModel,saloonPose} from '../src/train.js'
 import {walkingPose,trainPoint} from '../src/caltrainRide.js'
 import {calStop} from '../src/caltrainPlan.js'
@@ -43,6 +44,20 @@ for(let i=0;i<14;i++){
  const shift=8-i*84/sheetSize
  near((start-top-shift)*sheetSize,6,1)
  near((bottom+shift-start)*sheetSize,-78,1)
+}
+
+// Test the actual arrow sampling under reversal. Positive direction on
+// the last cab mesh points back down the consist. The sign at either
+// upper stair on the accessible car points down to its own lower deck.
+for(const d of [-1,1])for(let j=0;j<7;j++)for(const end of [-1,1]){
+ const key=carModel(j,d),wc=d>0?5:1
+ const [,v,,V]=restroomDirection(key,end)
+ assert.equal(panel.H,960)
+ const shift=V< -8.5?10-(numberRow(j,d)<7?240:0)/sheetSize:0
+ const row=Math.floor((panel.uv[3]-(V+v)/2-shift)*sheetSize/240)
+ // Car indices increase toward the rear, opposite the lead car's +x.
+ const ahead=(j-wc)*end*(j===6?-1:1)>0
+ assert.equal(['ahead','turn','ahead','down'][row],j===wc?'down':ahead?'ahead':'turn')
 }
 
 // The actual leading and trailing couplers should be 182.56 m apart

@@ -37,7 +37,9 @@ function windowPane(f,l,x,y,w,h,square=false){
  }
  if(l===2){
   gasket(f,x,y,1.507,w-.078,h-.079,r)
-  gasket(f.sub(0,0,pi),-x,y,-1.333,w-.078,h-.079,r)
+  const reverse=f.sub(0,0,pi)
+  gasket(reverse,-x,y,-1.333,w-.078,h-.079,r)
+  gasket(reverse,-x,y,-1.331,w+.002,h+.002,r+.046,lining)
  }
 }
 

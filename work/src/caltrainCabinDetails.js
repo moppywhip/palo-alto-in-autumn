@@ -11,9 +11,9 @@ const trim=0x2f363d,rubber=0x181e23,steel=0x959c9f,claret=0xb52227
 const inside=0xe3dfd5
 /**
  * @param {Frame} f @param {number} x @param {number} y @param {number} z @param {number} w @param {number} h
- * @param {number} rad
+ * @param {number} rad @param {number} [color]
  */
-export function gasket(f,x,y,z,w,h,rad){
+export function gasket(f,x,y,z,w,h,rad,color=rubber){
  const b=f.b
  // A rounded gasket runs just inside the rectangular steel opening.
  for(const u of [-1,1])for(const v of [-1,1]){
@@ -22,8 +22,8 @@ export function gasket(f,x,y,z,w,h,rad){
   let p=arc(0)
   for(let i=1;i<=4;i++){
    const q=arc(pi*.125*i)
-   if(u===v)b.tri(end,q,p,rubber,M.MATTE)
-   else b.tri(end,p,q,rubber,M.MATTE)
+   if(u===v)b.tri(end,q,p,color,M.MATTE)
+   else b.tri(end,p,q,color,M.MATTE)
    p=q
   }
  }
@@ -98,6 +98,8 @@ export function doorHardware(q,j,s){
  insideFace.front(-j+.374*s,1.602,-1.533,.026,2.084,rubber)
  gasket(insideFace,-j,1.846,-1.535,.471,1.077,.085)
  gasket(q,j,1.846,1.583,.471,1.077,.085)
+ gasket(insideFace,-j,1.846,-1.533,.539,1.172,.118,0xebe9e3)
+ gasket(q,j,1.846,1.585,.539,1.172,.118,0xf2f2ef)
 }
 /** @param {Frame} q @param {number} low @param {number} door */
 export function vestibuleTrim(q,low,door){
@@ -127,4 +129,55 @@ export function vestibuleTrim(q,low,door){
   q.pole(door-.785,.153*d,2.472,.058,.061,inside,M.CABIN,.066,11)
   q.ball(door-.785,2.47,.153*d,.043,rubber,M.GLASS,.046,.043,9)
  }
+}
+
+// Viewed from the last row on the upper level. The glass in this
+// narrow cabinet has its own pocket behind the raised black seal.
+/** @param {Frame} q @param {number} low @param {number} high */
+export function stairCasework(q,low,high){
+ const span=high-low,at=(high+low)*.5
+ const ivory=0xe8e5df,edge=0xb1b0ac
+ // The return flight tucks in against the outer wall. Leave the
+ // headroom above the top tread open all the way to the centreline.
+ q.box(at,3.417,1.237,span,2.182,.232,ivory,M.CABIN)
+ q.box(at,2.217,1.244,span,.304,.214,inside,M.CABIN)
+ q.box(at,4.317,1.111,span,.461,.128,ivory,M.CABIN)
+ q.beam([low,4.505,1.042],[high,4.505,1.042],.048,.11,edge,M.METAL)
+ const side=q.sub(at,1.12,pi)
+ for(const y of [3.474,4.227])side.front(0,y,.002,span-.04,.009,edge)
+ for(const s of [-1,1]){
+  side.front(.859*s,3.245,.004,.009,1.599,edge)
+  for(const y of [3.349,4.051])side.disk(.817*s,y,.007,.011,.011,steel,M.METAL,8)
+ }
+ // The equipment panel faces back into the saloon.
+ const f=q.sub(low,1.188,pi/2,3.743)
+ f.box(0,.023,.128,.316,.746,.286,ivory,M.CABIN)
+ f.box(0,.005,.27,.31,.73,.032,edge,M.METAL)
+ for(const s of [-1,1]){
+  f.box(s*.134,0,.347,.073,.718,.123,ivory,M.CABIN)
+  f.box(0,s*.309,.347,.206,.109,.123,ivory,M.CABIN)
+  f.front(s*.134,0,.411,.056,.684,0xf1efe9,M.CABIN)
+  f.front(0,s*.3,.411,.235,.088,0xf1efe9,M.CABIN)
+ }
+ f.front(0,.005,.289,.297,.716,0xf1efe9,M.CABIN)
+ f.disk(0,.309,.418,.015,.015,steel,M.METAL,11)
+ f.box(0,-.363,.207,.35,.019,.432,steel,M.METAL)
+ for(const s of [-1,1]){
+  f.front(s*.109,0,.414,.026,.519,rubber,M.MATTE)
+  f.front(0,s*.269,.414,.235,.028,rubber,M.MATTE)
+ }
+ gasket(f,0,0,.417,.241,.557,.115,0xf1efe9)
+ f.front(0,0,.297,.19,.508,0x393334,M.MATTE)
+ gasket(f,0,0,.413,.196,.516,.092)
+ f.pole(.009,.328,-.228,.269,.065,0x94231d,M.METAL,.065,14)
+ f.pole(.009,.328,.041,.037,.064,0x7c241f,M.METAL,.021,14)
+ f.box(.004,.088,.342,.118,.025,.032,steel,M.METAL)
+ f.pipe([-.04,.088,.343],[-.064,-.108,.368],.012,rubber,M.MATTE,.012,7)
+ f.front(.01,-.088,.397,.071,.123,0xf0ddbd)
+ tintedPane(f,0,0,.402,.188,.496,.206)
+ f.front(0,.051,.404,.118,.107,0xbe3123)
+ f.front(0,.051,.405,.112,.101,0xfff1d5)
+ f.front(0,.051,.406,.094,.088,0xbc3023)
+ f.front(0,.042,.407,.024,.044,0xfff1d5)
+ f.front(.011,.077,.407,.045,.012,0xfff1d5)
 }

@@ -7,6 +7,7 @@
 import {M,abs,pi,mix,clamp} from './palette.js'
 import {sign} from './atlas.js'
 import {numberInk} from './caltrainDisplay.js'
+import {coupling} from './caltrainCoupler.js'
 import {logo} from './caltrainDecals.js'
 
 const white=0xf3f2ee,red=0xd21f24,black=0x0d131a,rubber=0x22262a,steel=0x858e94
@@ -47,6 +48,7 @@ function mask(q,l){
  for(let j=1;j<profile.length;j++){
   for(let v=-n;v<n;v++){
    const a=v/n,b=(v+1)/n,t=abs((v+.5)/n)
+   if(j<=3&&t<.5)continue
    let color=white,material=/** @type {Material} */(M.VEHICLE_PAINT)
    if(j===4)color=red
    if(j>=5&&t>.916)color=red
@@ -61,6 +63,13 @@ function mask(q,l){
    /** @param {number} i */
    const back=i=>q.p(10.194,profile[i][0],s*(i<=10?1.49:at(profile[i][0],2)))
    const a=back(j-1),b=back(j),c=point(j,s),d=point(j-1,s)
+   if(j<=3){
+    // Return the cheek into the recess on each side of the shank.
+    const e=point(j-1,s*.5),g=point(j,s*.5)
+    const i=q.p(12.032,profile[j-1][0],.625*s),k=q.p(12.032,profile[j][0],.625*s)
+    if(s>0)q.b.quad(e,i,k,g,white,M.VEHICLE_PAINT)
+    else q.b.quad(g,k,i,e,white,M.VEHICLE_PAINT)
+   }
    const color=j<=3?white:red
    if(s>0)q.b.quad(a,d,c,b,color,M.VEHICLE_PAINT)
    else q.b.quad(b,c,d,a,color,M.VEHICLE_PAINT)
@@ -92,35 +101,19 @@ function lamps(q,s,head,l){
   const lens=q.sub(x,s*u,-pi*.5+s*(i===0?.308:.158),y)
   lens.disk(0,0,0,r,r,0x33383e,M.METAL,12)
   if(l===2)lens.disk(0,0,.004,r*.79,r*.79,i===0?steel:grey,M.CHROME,12)
-  lens.disk(0,0,.012,r*.623,r*.623,head?i===0?0xf9efd2:0xede4cf:0xe1261c,head?M.HEADLIGHT:M.TAILLIGHT,12)
-  if(l===2)lens.disk(-r*.15,r*.281,.014,r*.31,r*.076,0xe9e9dc,M.GLASS,8)
+  const hue=head?i===0?0xfff2d9:0xf5eddf:0xd62724
+  const material=head?M.HEADLIGHT:M.TAILLIGHT
+  if(l<2)lens.disk(0,0,.012,r*.63,r*.63,hue,material,12)
+  else{
+   lens.disk(0,0,.012,r*.719,r*.719,0x24292c,M.VEHICLE_PAINT,16)
+   lens.disk(0,0,.016,r*.218,r*.218,hue,material,8)
+   for(let j=0;j<6;j++){
+    const u=r*.462*Math.cos(j*pi/3),v=r*.462*Math.sin(j*pi/3)
+    lens.disk(u,v,.015,r*.211,r*.211,steel,M.CHROME,7)
+    lens.disk(u,v,.018,r*.154,r*.154,hue,material,7)
+   }
+  }
  }
-}
-
-/** @param {Frame} q @param {Detail} l */
-function coupling(q,l){
- const f=q.sub(12.848,0,-pi*.5)
- f.box(0,.764,-.138,1.132,.846,.244,0x1a2026,M.MATTE)
- f.box(0,.738,.023,.573,.372,.514,black,M.METAL)
- f.box(0,.901,.166,.694,.101,.257,steel,M.METAL)
- f.box(0,.847,.254,.641,.121,.167,grey,M.METAL)
- f.box(-.033,.709,.304,.469,.222,.089,silver,M.METAL)
- for(const s of [-1,1]){
-  const v=f.sub(.954*s,-.235,-s*.223)
-  v.box(0,.849,0,.494,.522,.274,rubber,M.METAL)
-  v.box(0,.839,.147,.424,.467,.029,black,M.MATTE)
-  for(let i=0;i<5;i++)v.box(0,.685+i*.081,.17,.389,.029,.09,grey,M.METAL)
-  f.disk(s*.123-.035,.712,.353,.06,.061,rubber,M.MATTE,10)
-  if(l<2)continue
-  f.box(s*.578,.809,-.022,.032,.636,.036,steel,M.METAL)
-  for(let i=0;i<4;i++)f.disk(.366*s,.648+i*.091,.222,.018,.018,silver,M.METAL,8)
-  f.pipe([s*.267,.914,.177],[s*.401,.849,.006],.028,s===1?red:rubber,M.MATTE,.028,8)
-  f.pipe([s*.361,.689,.067],[s*.413,.413,.144],.02,rubber,M.MATTE,.02,8)
-  f.pipe([s*.413,.413,.144],[s*.369,.327,.179],.021,rubber,M.MATTE,.021,8)
-  for(let i=0;i<3;i++)f.box(s*(.128+.064*i),.963,.204,.026,.014,.108,silver,M.METAL)
- }
- f.box(0,1.293,.039,.108,.332,.061,red,M.METAL)
- f.box(0,1.106,.119,.034,.382,.189,red,M.METAL)
 }
 
 /** @param {Frame} q @param {number} key @param {Detail} l */
@@ -163,5 +156,5 @@ export function cab(q,key,l){
    side.box(.751*s,1.135,1.497,1.376,.036,.098,white,M.METAL)
   }
  }
- if(l)sign(f,.274,1.361,.063,.253,.11,numberInk(),black)
+ if(l)sign(f,.274,1.361,.063,.311,.165,numberInk(),black)
 }
