@@ -85,7 +85,7 @@ const paving=surfaces.filter(([k,p])=>{
 // Outside the playable area the static survey supplies the road,
 // including the elevation used by the renderer.
 function roadGrade(x,z){
- if(z<2929||!page)return g.skin(x,z)===1?g.height(x,z):undefined
+ if(z<2929||!page||x< -753&&z<2941)return g.skin(x,z)===1?g.height(x,z):undefined
  const p=paving.find(([,o,...holes])=>inside(x,z,o)&&!holes.some(q=>inside(x,z,q)))
  return p&&heights[p[0]]
 }

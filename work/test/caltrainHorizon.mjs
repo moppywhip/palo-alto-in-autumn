@@ -4,11 +4,13 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Batch,bounds,inside} from '../src/mesh.js'
 import {M} from '../src/palette.js'
+import {heights} from '../src/land.js'
 import {box,overlaps} from './parkedCars.mjs'
 import {southHorizon} from '../src/southHorizon.js'
 import {surfaces,buildings,trees,stalls} from '../src/southHorizonPlan.js'
 
-const data=process.argv[2]?JSON.parse(readFileSync(process.argv[2])):null
+const world=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
+const data=world.oldPaloAlto?world:null
 const jobs=[]
 const register=(x,z,make,model,radius)=>jobs.push({x,z,make,model,radius})
 southHorizon(register,{oldPaloAlto:false})
@@ -26,18 +28,22 @@ const bryant=data?.s.filter(([,p])=>{
  return x<203&&X>121&&Z>2720&&z>2700
 })??[]
 const ground=surfaces.map(p=>[...bounds(p[1]),...p])
-const north=data?.s.filter(([,p])=>{
+// The survey now continues across z 2929 in front of the Mayfield
+// grounds. Both the old horizon and the near mesh used to draw this
+// same strip. Check for a second layer even when both are asphalt.
+const north=(data?.s??[]).filter(([,p])=>{
  const [x,z,X,Z]=bounds(p)
- return x< -710&&X> -785&&Z>2900&&z<2929
-})
+ return x< -345&&X> -955&&Z>2890&&z<2942
+}).map(p=>[...bounds(p[1]),...p])
 function at(x,z){
- if(north&&z<2929&&x> -785&&x< -710){
-  return north.find(([,p,...h])=>inside(x,z,p)&&!h.some(q=>inside(x,z,q)))?.[0]
- }
  let layer
- for(const [a,b,A,B,k,o,...holes]of ground){
+ for(const entries of [north,ground])for(const [a,b,A,B,k,o,...holes]of entries){
   if(x<a||x>A||z<b||z>B||!inside(x,z,o)||holes.some(q=>inside(x,z,q)))continue
-  assert.equal(layer,undefined,'overlapping southern surfaces at '+[x,z])
+  // The near sidewalks sit on the verge, 34 mm above grass.
+  if(layer!==undefined){
+   assert(entries===north&&heights[layer]!==heights[k],'overlapping southern surfaces at '+[x,z])
+   if(heights[k]<heights[layer])continue
+  }
   layer=k
  }
  return layer
@@ -52,6 +58,13 @@ for(const [x,z,X,Z] of [[-1198,2805,-953,2929],[-1198,2929,-353,3150],
  for(let u=x+.293;u<X;u+=4.721)for(let v=z+.311;v<Z;v+=3.631){
   const existing=bryant.some(([,p,...h])=>inside(u,v,p)&&!h.some(q=>inside(u,v,q)))
   assert.equal(at(u,v)===undefined,existing,'uncovered or double ground at '+[u,v])
+  points++
+ }
+}
+
+if(data)for(let x=-952.69;x<-753;x+=.823){
+ for(const z of [2928.982,2929.018,2932.643,2936.341,2940.981,2941.019]){
+  assert.notEqual(at(x,z),undefined,'gap across Page Mill at '+[x,z])
   points++
  }
 }
