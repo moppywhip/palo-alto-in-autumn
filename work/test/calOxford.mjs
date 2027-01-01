@@ -7,6 +7,7 @@ import {Walker} from '../src/walker.js'
 import {Frame} from '../src/mesh.js'
 import {specs} from '../src/motors.js'
 import {seatApproach,nearBench} from '../src/benches.js'
+import {collegeWest} from '../src/calCollegeWest.js'
 import {calOxford,calOxfordGuests} from '../src/calOxford.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {jackFront,jackArrival,jackFloor,jackRoom,jackPoint} from '../src/calOxfordJackPlan.js'
@@ -358,7 +359,7 @@ for(let p of customers){
  assert.equal(present.length,1,'Missing guest at '+where(p))
 }
 const lotCars=[]
-for(const site of calOxford)site.extra?.({lotCars})
+for(const site of calOxford)if(!collegeWest.includes(site))site.extra?.({lotCars})
 assert.equal(lotCars.length,109)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)

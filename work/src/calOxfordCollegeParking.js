@@ -77,8 +77,7 @@ function paintCollege(f,l){
    if(l)v.flat(i*d,.014,.184,.084,.413,stripe,M.WHITELINE)
   }
  }
- for(let [u,v,a]of [[-211.742,-200.971,-pi/2],[-237.227,-199.117,pi/2],
-   [-257.191,-202.632,-pi/2],[-260.558,-198.659,pi/2]])bikeMark(f.sub(u,v,a),l)
+ bikeMark(f.sub(-211.742,-200.971,-pi/2),l)
  const edge=span(f,-264.614,-193.247,-244.936,-193.193)
  edge.flat(0,.143,0,edge.len,.146,0x497a5e,M.MATTE)
  edge.front(0,.082,-.086,edge.len,.122,0x41715a,M.MATTE)
