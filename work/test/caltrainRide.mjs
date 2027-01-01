@@ -9,7 +9,7 @@ import {servicePeriod,gateClosed} from '../src/track.js'
 import {service,paloStop,coachPose,calTrip,railTraffic,trainRange,fleet} from '../src/train.js'
 import {trainPassengers} from '../src/caltrainPassengers.js'
 import {calStop} from '../src/caltrainPlan.js'
-import {doorAt,coachFloor,windowSide,windowPlace} from '../src/caltrainCoach.js'
+import {doorAt,coachFloor,windowSide,windowPlace} from '../src/caltrainLayout.js'
 import {caltrainWait,trainPoint} from '../src/caltrainRide.js'
 import {switchCoachView} from '../src/shuttleRide.js'
 import {railRadius,railAim,railYaw,railPitch} from '../src/caltrainCamera.js'
@@ -47,7 +47,7 @@ for(const k of fleet)for(const l of [1,2]){
    let left=20,right=-20,bottom=6,top=-1,front=-3,half=null
    for(let j=0;j<3;j++){
     const r=b.i[i+j]*5,x=b.v[r],y=b.v[r+1],z=b.v[r+2]*side
-    const slide=z>1.53&&abs(abs(x)-doorAt)<.809&&y>.686&&y<3.024
+    const slide=z>1.53&&abs(abs(x)-doorAt)<.809&&y>.551&&y<2.681
     const u=slide?Math.sign(x-Math.sign(x)*doorAt):0
     if(j)assert.equal(u,half,'Torn door on '+k)
     half=u
@@ -55,7 +55,7 @@ for(const k of fleet)for(const l of [1,2]){
     left=min(left,v);right=max(right,v);bottom=min(bottom,y);top=max(top,y);front=max(front,z)
    }
    if(half)moving++
-   if(bottom>2.482||top<.855||front<-.911)continue
+   if(bottom>coachFloor+1.778||top<coachFloor+.151||front<-.911)continue
    for(const x of [-doorAt,doorAt])assert(left>x+.644||right<x-.644,'Blocked vestibule on '+k)
   }
   assert(moving>=24)
@@ -74,7 +74,7 @@ for(const lod of [1,2]){
    const j=b.i[k]*5
    let u=b.v[j],v=b.v[j+1],r=b.v[j+2]
    assert.ok(Number.isFinite(u+v+r))
-   const moving=abs(r)>1.53&&abs(abs(u)-doorAt)<.809&&v>.686&&v<3.024
+   const moving=abs(r)>1.53&&abs(abs(u)-doorAt)<.809&&v>.551&&v<2.681
    const slide=moving?Math.sign(u-Math.sign(u)*doorAt):0
    // No face may stretch between two doors or between a door and shell.
    const piece=slide*(r>0?1:2)
@@ -128,7 +128,13 @@ for(const station of stations){
   return list
  }
  const prior=occupants()
- assert.equal(prior.length,5)
+ // All seven coaches are within 93 m here. Riders on both levels
+ // must survive calling the next train, including the original five.
+ const middle=prior.filter(([id])=>id>=55380&&id<55400)
+ assert.equal(middle.filter(([,,,x,y])=>y<2).length,5)
+ assert.equal(middle.filter(([,,,x,y])=>y>2).length,3)
+ assert(prior.length>=37)
+ assert.equal(new Set(prior.map(([id])=>id)).size,prior.length)
  assert(caltrainWait(a,life.time)>0)
  assert.deepEqual(occupants(),prior)
 }
@@ -233,5 +239,5 @@ for(const station of stations)for(const side of [-1,1]){
  a.go(0)
  assert(!a.seat&&!life.railView&&!a.arrivedByBus)
 }
-assert.ok(clearance>.14&&maxTurn<.088&&maxStep<.73)
+assert.ok(clearance>.14&&maxTurn<.088&&maxStep<.73,JSON.stringify({clearance,maxTurn,maxStep}))
 console.log('Caltrain through rides passed',{frames,clearance,gap,maxTurn,maxStep})

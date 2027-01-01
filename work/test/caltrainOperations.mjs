@@ -11,7 +11,7 @@ import {pose,transform,Stride} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
 import {calStop} from '../src/caltrainPlan.js'
 import {coachLength,calTrip,coachPose,fleet,service,trainModel} from '../src/train.js'
-import {doorAt} from '../src/caltrainCoach.js'
+import {doorAt,coachFloor,platformFloor,slidingStep} from '../src/caltrainLayout.js'
 import {servicePeriod} from '../src/track.js'
 import {trainPoint} from '../src/caltrainRide.js'
 
@@ -57,7 +57,7 @@ for(const extended of [false,true])for(const k of fleet)for(const l of [0,1,2]){
   let piece
   for(let j=0;j<3;j++){
    const v=b.i[i+j]*5,x=abs(b.v[v]),y=b.v[v+1],z=b.v[v+2]
-   const step=z>1.39&&abs(x-doorAt)<.809&&y>.356&&y<.523
+   const step=z>1.39&&abs(x-doorAt)<.809&&y>.294&&y<.388
    if(j)assert.equal(step,piece)
    piece=step
    if(step)assert(z+.14<1.771)
@@ -106,7 +106,7 @@ for(const d of [-1,1]){
     for(let foot=0;foot<2;foot++)for(const toe of [-.064,.016,.063,.124,.187]){
      const [u,h,v]=transform(rig,5+6*foot,[toe,.002,(2*foot-1)*.089])
      const side=l+a.s*(u*sin(yaw-chord.angle)+v*cos(yaw-chord.angle))
-     const rise=side<1.58?.701:side<1.759?.476:.153
+     const rise=side<1.58?coachFloor:side<1.759?slidingStep:platformFloor
      low=min(low,h*a.s+y-chord.y-rise)
      toes++
     }

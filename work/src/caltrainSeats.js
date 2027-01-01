@@ -1,3 +1,6 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {Detail} from '../types/geometry.js' */
 // Cross sections measured from the seat centre in the direction of travel.
 // One smooth shell wraps the cushion. The padded back rolls over the top
 // and narrows to leave space for the metal handhold between the shoulders.
@@ -8,6 +11,7 @@ const contour=[
  [0,1],[.61,.984],[.839,.972],[.944,.885],[.998,.674],[1,.339],[.977,.154],[.898,.056],[.65,.014],[0,0]
 ]
 const coarse=[[0,1],[.818,.957],[.997,.747],[.993,.218],[.84,.058],[0,0]]
+/** @param {number[][]} half */
 const shape=half=>[...half,...half.slice(1,-1).reverse().map(([x,v])=>[-x,v])]
 const smoothShape=shape(contour),roughShape=shape(coarse)
 const cushion=[
@@ -32,9 +36,11 @@ const seatBack=[
  [1.165,.134,-.176,-.313,leather],
  [1.173,.105,-.206,-.293,edge]
 ]
+/** @param {Frame} q @param {number[][]} rows @param {number[][]} outline */
 function section(q,rows,outline){
  const points=rows.map(([h,w,front,back])=>outline.map(([x,v])=>q.p(w*x,h,mix(back,front,v))))
  const b=q.b,n=outline.length,r=points.length
+ const backrest=rows===seatBack||rows===lowBack
  b.space(r*n+2*n,6*r*n)
  const start=b.vi
  for(let i=0;i<r;i++){
@@ -45,7 +51,8 @@ function section(q,rows,outline){
    const top=i<r-1?points[i+1][j]:p,bot=i>0?points[i-1][j]:p
    const N=normal(sub(dx,dx0),sub(top,bot))
    const [x,v]=outline[j],shade=v<.1?.734:1-.127*abs(x)
-   const k=b.vert(p,N,rows[i][4],M.FABRIC,x*.315,rows[i][0],shade)
+   const rear=backrest&&v<.154
+   const k=b.vert(p,N,rear?0x788188:rows[i][4],rear?M.MATTE:M.FABRIC,x*.315,rows[i][0],shade)
    if(i){
     const h=start+n*i+(j+1)%n
     b.idx(k-n,h-n,h);b.idx(k-n,h,k)
@@ -53,7 +60,7 @@ function section(q,rows,outline){
   }
  }
  for(const i of [0,r-1]){
-  const k=b.vi,N=[0,i?1:-1,0]
+  const k=b.vi,N=/** @type {const} */ ([0,i?1:-1,0])
   for(const p of points[i])b.vert(p,N,rows[i][4],M.FABRIC,p[0],p[2])
   for(let j=2;j<n;j++){
    if(i)b.idx(k,k+j-1,k+j)
@@ -61,6 +68,7 @@ function section(q,rows,outline){
   }
  }
 }
+/** @param {Frame} q @param {number} s */
 function handhold(q,s){
  // Sweep one tube through the bends, with both ends tucked into the
  // padded shoulder. Every turn shares its rim with the next segment.
@@ -82,10 +90,12 @@ function handhold(q,s){
   }
  }
 }
+/** @param {Frame} q @param {number} s */
 function dart(q,s){
  // Narrow line where the two shoulder panels meet the centre piece.
  const row=[[.997,.191,-.163],[1.018,.155,-.156],[1.044,.126,-.159],
   [1.083,.096,-.163],[1.117,.075,-.163],[1.147,.061,-.162]]
+ /** @param {number[]} point @param {number} u */
  const p=([y,x,z],u)=>q.p(s*(x+.0017*u),y,z+.0024)
  for(let j=1;j<row.length;j++){
   const a=row[j-1],b=row[j]
@@ -94,6 +104,7 @@ function dart(q,s){
 }
 const lowCushion=[cushion[0],cushion[2],cushion[4]]
 const lowBack=seatBack.filter((_,i)=>![0,3,5,6,9,10].includes(i))
+/** @param {Frame} q @param {Detail} l @param {number} s */
 export function passengerSeat(q,l,s){
  const hi=l===2
  section(q,hi?cushion:lowCushion,hi?smoothShape:roughShape)
@@ -101,6 +112,11 @@ export function passengerSeat(q,l,s){
  if(!hi)return
  dart(q,-1);dart(q,1)
  handhold(q,s)
+ const back=q.sub(0,0,Math.PI)
+ back.disk(0,1.06,.334,.046,.046,0x4c575a,M.MATTE,14)
+ back.disk(0,1.06,.335,.041,.041,0x7c8487,M.MATTE,14)
+ back.box(0,.633,.277,.368,.046,.032,0x606c70,M.MATTE)
+ back.box(0,.63,.294,.34,.021,.014,metal,M.METAL)
  q.box(.226*s,.549,-.149,.029,.168,.065,metal,M.METAL)
  q.pipe([.226*s,.611,-.182],[.226*s,.626,.134],.019,metal,M.METAL,.02,7)
  q.box(.226*s,.641,-.023,.047,.033,.328,shell,M.MATTE,31)

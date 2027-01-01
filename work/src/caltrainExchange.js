@@ -5,13 +5,14 @@ import {walk} from './pose.js'
 import {servicePeriod} from './track.js'
 import {coachLength,coachPose,service,calTrip} from './train.js'
 import {calStop} from './caltrainPlan.js'
-import {doorAt,coachFloor} from './caltrainCoach.js'
+import {doorAt,coachFloor,slidingStep,platformFloor} from './caltrainLayout.js'
 import {trainPoint} from './caltrainRide.js'
 
 // Heights relative to rail head. Both the shoe and the hips follow the
 // two risers through the real door sill, with a short plant on the tread.
-const riser=l=>l<1.571?coachFloor:l<1.799?.476:.153
-const hips=l=>coachFloor-.228*smooth(.932,1.344,l)-.323*smooth(1.506,1.941,l)
+const riser=l=>l<1.571?coachFloor:l<1.799?slidingStep:platformFloor
+const hips=l=>coachFloor-(coachFloor-slidingStep)*smooth(.932,1.344,l)
+ -(slidingStep-platformFloor)*smooth(1.506,1.941,l)
 const walkLength=l=>l+.584*smooth(2.21,4.106,l)
 const step=.978
 function rider(i,k,s,c){

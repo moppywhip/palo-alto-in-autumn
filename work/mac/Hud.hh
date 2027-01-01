@@ -156,19 +156,29 @@ struct Hud {
   circle(x+26,y,33,ink(train?0xb72d34:0x8d1e32));
   if(train)icon(@"tram.fill",x+26,y,17,white);
   else label(@"P",box(x+10,y-14,32,28),bold(17),white,0);
-  eyebrow(train?@"Caltrain":@"Marguerite",box(x+52,y-19,178,17),gold);
+  NSString* title=train?@"Caltrain":@"Marguerite";
+  if(city.trainCar)title=[NSString stringWithFormat:@"Car %d   ·   %@",city.trainCar,city.trainLevel];
+  eyebrow(title,box(x+52,y-19,178,17),gold);
   label(transitStop(city.shuttle),box(x+51,y-4,185,20),bold(14.7),cream,-1);
   double width=253;
   b=box(w-x-width,y-21,width,42);
   glass(b,21,true,over(b));
-  auto text=city.atPlatform?@"Get off here":@"Skip to stop";
+  NSString* text=city.atPlatform?@"Get off here":@"Skip to stop";
+  if(city.trainCar&&!city.third&&city.windowSeat)
+   text=city.windowSeat==1?@"Window seat":@"Stand up";
+  if(city.trainCar&&w>=832&&!city.third){
+   NSString* tip=city.atTrainDoor?@"Walk out the open door":city.windowSeat==2?@"Move to stand up":
+    [city.trainLevel isEqualToString:@"Landing"]?@"Turn to change levels":
+    city.atPlatform==city.shuttle?@"Exit through a lower door":@"Walk between cars";
+   label(tip,box(w*.5-114,y-15,228,30),bold(13),cream,0);
+  }
   hit(box(b.origin.x,b.origin.y,135,42),A::seat,0,text);
   key(@"Q",b.origin.x+23,y,true);
   label(text,box(b.origin.x+44,y-14,99,28),bold(12.6),dark,-1);
   line(pt(b.origin.x+137,y-10),pt(b.origin.x+137,y+10),ink(0x332810,.24));
   hit(box(b.origin.x+137,b.origin.y,116,42),A::perspective,0,@"Switch view   E");
   key(@"E",b.origin.x+161,y,true);
-  label(city.third?@"Window":@"Outside",box(b.origin.x+181,y-14,70,28),bold(12.6),dark,-1);
+  label(city.third?(city.trainCar?@"Inside":@"Window"):@"Outside",box(b.origin.x+181,y-14,70,28),bold(12.6),dark,-1);
  }
  void keyboard(){
   auto& piano=game.piano;
@@ -288,7 +298,8 @@ struct Hud {
   if(bus){
    bool train=city.platform>=3;
    auto dest=transitStop((train?7:3)-city.platform);
-   msg=[NSString stringWithFormat:@"%@ %@   ·   %@",city.boarding?@"Board":@"Wait for",train?@"Caltrain":@"P",dest];
+   if(train&&city.boarding)msg=[NSString stringWithFormat:@"Walk in or ride   ·   %@",dest];
+   else msg=[NSString stringWithFormat:@"%@ %@   ·   %@",city.boarding?@"Board":@"Wait for",train?@"Caltrain":@"P",dest];
   }
   if(trail){
    NSString* destination=city.targets[city.goal][@"short"];

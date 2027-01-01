@@ -403,12 +403,14 @@ struct Game {
      foodMenu=false;toastUntil=0;
      if(city.platform>=3&&!city.boarding&&!city.seated){
       city.waitForCaltrain(clock);
-      notice(@"Caltrain approaching     ·     Q to board when the doors open",4.35);
+      notice(@"Caltrain approaching     ·     Walk through an open door",4.35);
       break;
      }
      if(city.sit()){
       if(city.recital==2){
        lockRequested=false;hide=false;piano.octave=4;
+      }else if(city.trainCar){
+       lockRequested=false;hide=false;
       }else if(city.shuttle){
        lockRequested=false;hide=false;
        notice(@"Drag to look around     ·     E for the outside view",3.63);
@@ -420,6 +422,7 @@ struct Game {
     break;
    case A::cancel:city.stop();notice(@"Free walk");break;
    case A::bike:
+    if(city.shuttle>=3){notice(@"Step onto the platform before cycling");break;}
     if(city.church){notice(@"On foot  ·  Memorial Church");break;}
     if(city.tower!=City::outside){notice(@"On foot  ·  Hoover Tower");break;}
     if(city.recital==2)releaseKeys();
@@ -592,13 +595,17 @@ struct Game {
   NSString* where=city.where;
   bool sitting=city.seated,bench=city.bench;
   int platform=city.platform,ride=city.shuttle,stop=city.atPlatform;
+  int car=city.trainCar,seat=city.windowSeat;
+  bool door=city.atTrainDoor;
+  NSString* floor=city.trainLevel;
   bool open=city.boarding;
   int room=city.auditorium,venue=city.restaurant,recital=city.recital;
   bool served=city.served;
   if(recital==2||city.fingering)city.pianoKeys(playing()?piano.gesture():0);
   city.tick(dt,x/len,z/len,da*rate,db*rate,flags,pace);
-  if(bike&&(city.tower!=City::outside||city.church)){bike=false;refresh=true;}
+  if(bike&&(city.tower!=City::outside||city.church||city.shuttle)){bike=false;refresh=true;}
   if(platform!=city.platform||ride!=city.shuttle||stop!=city.atPlatform||open!=city.boarding)refresh=true;
+  if(car!=city.trainCar||seat!=city.windowSeat||door!=city.atTrainDoor||![floor isEqualToString:city.trainLevel])refresh=true;
   if(recital==2||city.recital==2||piano.engine||piano.failed){
    if(playing()&&active&&!test&&!audio.muted&&!audio.paused&&!audio.silent)piano.start(audio.volume);
    else if(piano.engine||piano.failed)piano.stop();

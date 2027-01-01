@@ -6,14 +6,14 @@
 struct Journey {
  City& c;
  float time=57.0f;
- void frame(float dt=1.f/30){
+ void frame(float dt=1.f/30,float x=0,float z=0,float yaw=0){
   @autoreleasepool{
-   c.tick(dt,0,0,0,0,16);
+   c.tick(dt,x,z,yaw,0,16);
    time+=dt;
    c.actors(time);
   }
  }
- void start(int from){
+ void platform(int from){
   NSString *key=from==3?@"walk:rail-palo":@"walk:rail-cal";
   int i=0;
   for(NSDictionary* t in c.targets){
@@ -33,8 +33,64 @@ struct Journey {
     if(fabsf(c.railOffset-offset)>.0003f)fail(@"Changed the selected train while waiting");
    }
   }
+  if(!c.boarding)fail(@"Train did not call at this stop");
+ }
+ void start(int from){
+  platform(from);
   if(!c.boarding||!c.sit()||!c.seated||c.shuttle!=7-from||c.atPlatform!=from)
    fail(@"Could not board Caltrain at open doors");
+ }
+ // Ordinary keyboard movement, with no seat command for boarding or
+ // alighting. Both Explore targets face the forward door of car four.
+ void walk(int from){
+  platform(from);
+  auto move=[&](int n,float x=0,float z=0){
+   for(int i=0;i<n;i++)frame(1.f/30,x,z);
+  };
+  move(58,0,1);
+  if(c.trainCar!=4||c.third||c.shuttle!=7-from||c.p.y<2.45f||c.p.y>2.55f)fail(@"Walk-in boarding failed");
+  move(74,1);
+  if(![c.trainLevel isEqual:@"Landing"])fail(@"No level landing at the stair turn");
+  move(21,0,-1);
+  move(128,-1);
+  move(10);
+  if(![c.trainLevel isEqual:@"Upper level"]||c.windowSeat!=1||c.p.y<4.55f||c.p.y>4.65f)
+   fail(@"Could not reach the upper window row");
+  const float seatZ=c.p.z;
+  if(!c.sit())fail(@"Could not take the upper window seat");
+  move(40);
+  if(c.windowSeat!=2||c.p.y>4.27f||c.p.y<4.19f)fail(@"Upper seat height incorrect");
+  c.coachView();
+  float3 arm={};float drift=0;
+  int count=0;
+  float loaded=-1e6f;
+  while(c.shuttle&&c.atPlatform!=7-from&&count<5600){
+   if(c.dev&&fabsf(c.p.z-loaded)>16.f){c.load(90,3,true);loaded=c.p.z;}
+   frame();
+   if(!c.third||c.trainCar!=4||c.windowSeat!=2)fail(@"Lost upper ride");
+   auto off=c.lens().pos()-c.p.pos();
+   if(count>0)drift=std::max(drift,length(off-arm));
+   arm=off;count++;
+  }
+  if(count>=5600||fabsf(c.p.z-seatZ)<2580||drift>.07f)fail(@"Upper deck journey failed");
+  c.coachView();frame();
+  // The train waits for a passenger to return downstairs, even when
+  // the nominal departure would have gone past the playable area.
+  move(410);
+  if(c.atPlatform!=7-from||!c.shuttle)fail(@"Lost arrival while upstairs");
+  if(!c.sit())fail(@"Could not leave window seat");
+  move(40);
+  const float inward=from==3?-.001f:float(M_PI);
+  frame(1.f/30,0,0,inward-c.p.a);
+  move(128,1);move(8);
+  if(![c.trainLevel isEqual:@"Landing"])fail(@"Could not come back downstairs");
+  move(22,0,1);move(74,-1);move(10);
+  if(!c.atTrainDoor)fail(@"No way off train at lower door");
+  move(62,0,-1);
+  if(c.seated||c.shuttle||c.trainCar||c.platform||fabsf(c.p.y-2.091f)>.052f)
+   fail(@"Walk-out alighting failed");
+  printf("Walked %d to %d via upper deck, %d exterior frames, drift %.4f m, exit %.2f %.2f\n",
+         from,7-from,count,drift,c.p.x,c.p.z);
  }
  void ride(int from,bool skip){
   start(from);
@@ -111,6 +167,8 @@ int main(int argc,char** argv){
   std::unique_ptr<Renderer> renderer;
   if(scenery)renderer=std::make_unique<Renderer>(dev,city);
   Journey rail{city};
+  rail.walk(3);
+  rail.walk(4);
   rail.ride(3,false);
   rail.ride(4,false);
   rail.ride(3,true);

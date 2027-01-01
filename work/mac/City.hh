@@ -128,6 +128,9 @@ struct City{
  int platform=0,shuttle=0,atPlatform=0;
  bool boarding=false;
  float railOffset=0;
+ int trainCar=0,windowSeat=0;
+ NSString* trainLevel=@"";
+ bool atTrainDoor=false;
  unsigned crossingLamps=0;
  enum TowerLocation {outside,lobby,cabin,belfry};
  int tower=outside;
@@ -788,7 +791,11 @@ struct City{
   recital=a.count>40?[a[40] intValue]:0;
   church=a.count>41?[a[41] intValue]:0;
   railOffset=a.count>42?[a[42] floatValue]:0;
-  if(tower!=outside||church)cycling=false;
+  trainCar=a.count>43?[a[43] intValue]:0;
+  trainLevel=a.count>44?a[44]:@"";
+  windowSeat=a.count>45?[a[45] intValue]:0;
+  atTrainDoor=a.count>46&&[a[46] boolValue];
+  if(tower!=outside||church||shuttle)cycling=false;
   if(third||seated){
    observer.x=[a[19] floatValue];observer.y=[a[20] floatValue];observer.z=[a[21] floatValue];
    observer.a=[a[22] floatValue];observer.b=[a[23] floatValue];observer.fov=[a[24] floatValue];

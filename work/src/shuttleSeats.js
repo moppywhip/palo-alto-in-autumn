@@ -13,8 +13,7 @@ const places=[
  [lowRows[1],-.51],[highRows[0],.573]
 ]
 const looks=[21,34,20,26,25,33,29,30,24,23,28,32,22,35]
-export function coachGroup(i,seated,colors){
- const count=4+(7*i+1)%5
+export function coachGroup(i,seated,colors,count=4+(7*i+1)%5){
  const group=[]
  for(let j=0;j<count;j++){
   const [t,l]=places[j],s=.952+.012*((j*3+i)%7)

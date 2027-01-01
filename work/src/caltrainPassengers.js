@@ -4,7 +4,7 @@ import {pi,hypot,abs} from './palette.js'
 import {phone,coffee,looking} from './pose.js'
 import {coachGroup} from './shuttleSeats.js'
 import {trainPoint} from './caltrainRide.js'
-import {coachFloor,windowSide,windowPlace} from './caltrainCoach.js'
+import {coachFloor,upperFloor,windowSide,windowPlace,lowerRows,upperRows,bikeCar,accessibleCar} from './caltrainLayout.js'
 import {calOffset} from './calUnderCuts.js'
 
 const waiting=[
@@ -38,21 +38,43 @@ export function stationPassengers(crowd){
   crowd.static.push({x,y,z,a,act,k,c,s,index:54370+i,phase:i*2.577%6.28,delta:i*.725%1})
  }
 }
-// Leave both routes on the platform side free from vestibule to seat.
-const seats=[
- [-2.639,-windowSide,-1],[.808,-windowSide,-1],[1.734,windowSide,1],
- [windowPlace,-windowSide,1],[-windowPlace,-windowSide,-1]
+// Keep the two lower walk-up pairs and all four upper window tables
+// available. The remaining riders sit above and below the same axles.
+const low=[
+ [-lowerRows[2][0],-windowSide,-1,coachFloor],
+ [lowerRows[0][0],-windowSide,-1,coachFloor],
+ [lowerRows[1][0],windowSide,1,coachFloor]
 ]
+const centre=low.concat([[windowPlace,-windowSide,1,coachFloor],[-windowPlace,-windowSide,-1,coachFloor]])
+function upstairs(index,side,end,l=windowSide){
+ const [x,d]=upperRows[index]
+ return [x*end,l*side,d*end,upperFloor]
+}
+const patterns=[
+ [upstairs(1,-1,-1),upstairs(4,1,1),upstairs(0,1,1)],
+ [upstairs(0,-1,-1),upstairs(1,1,1),upstairs(4,-1,1),upstairs(1,1,1,.641)],
+ [upstairs(4,1,-1),upstairs(0,1,-1),upstairs(1,-1,1),upstairs(4,-1,1)]
+]
+const layouts=new Map()
+export function occupants(key,j){
+ const id=key*10+j
+ if(!layouts.has(id)){
+  const lower=key===bikeCar?[]:key===accessibleCar?low.slice(0,2):j===3?centre:low
+  layouts.set(id,lower.concat(patterns[j%patterns.length]))
+ }
+ return layouts.get(id)
+}
 export function trainPassengers(scene,place,seated,colors){
  if(!scene.railCabins?.length)return
  const sets=scene.railRiders??=[]
  for(const c of scene.railCabins){
   // Calling the next train leaves the visible departure in place.
   // Its replacement stays beyond the passenger radius until it clears.
-  const k=c.d<0?1:0
-  const riders=sets[k]??=coachGroup(k+4,seated,colors)
-  for(const [i,[t,l,s]] of seats.entries()){
-   const {a}=riders[i],p=trainPoint(c,t,coachFloor,l)
+  const k=(c.j===3?0:c.j<3?c.j+1:c.j)*2+(c.d<0?1:0)
+  const seats=occupants(c.key,c.j)
+  const riders=sets[k]??=coachGroup(k+4,seated,colors,seats.length)
+  for(const [i,[t,l,s,floor]] of seats.entries()){
+   const {a}=riders[i],p=trainPoint(c,t,floor,l)
    a.index=55380+k*10+i
    a.support.raise=.488/a.s-.465
    a.support.window=Math.sign(l)*s

@@ -227,8 +227,8 @@ export class Follow{
   // Sweep and fallback must use the same margin on the upper treads.
   const plane=w.p.deck?.layer?nav.above(w.p.deck.layer):nav
   const clearance=grade=>grade+.246+.457*smooth(.27,1.063,grade-baseY)
-  const safe=u=>{
-   const x=p.x+dx*u,y=anchor+dy*u,z=p.z+dz*u
+  const safe=(u,vx=dx,vy=dy,vz=dz)=>{
+   const x=p.x+vx*u,y=anchor+vy*u,z=p.z+vz*u
    if((!rest||reach*u>.91)&&plane.occupied(x,z,.192,lower))return false
    if(!p.cut){
     const height=p.deck?upperFloor(x,z,p.deck.layer,p.deck):null
@@ -407,7 +407,12 @@ export class Follow{
   const u=safeFraction<0?1:safeFraction
   cam.x=p.x+dx*f*u;cam.z=p.z+dz*f*u
   cam.y=mix(anchor,y,u)
-  if(solid>=0&&!rest&&!p.terrace&&this.trackEye){
+  // At open train doors the platform solver may still be using the
+  // navigation grid while the native collision mesh is streaming in.
+  // Keep the same swept correction across that handoff.
+  const entering=w.trainFocus>0||!!w.trainExit
+  const track=!rest&&!p.terrace&&(solid>=0||entering)
+  if(track&&this.trackEye){
    // A sight line can meet a new obstacle in a single frame. Reproject
    // the previous lens from the new pivot. Only keep an intermediate eye
    // if the entire near-plane sweep remains open. This also protects the
@@ -423,14 +428,20 @@ export class Follow{
    const arc=2*hypot(full,live)*f*u*sin(.5*min(pi,turn))
    // A post crossing within arm's reach needs a faster retreat than
    // a long approach to a wall. Clear the post before the pivot passes it.
-   const retreat=ride?(w.guiding?10.06:16.61+.248*this.speed):
+   const retreat=entering?7.26:ride?(w.guiding?10.06:16.61+.248*this.speed):
      w.guiding&&w.lookWait<=0&&w.trail?7.184:mix(16.61,12.77,smooth(.38,1.66,desired))
    const travel=dt*(retreat+.55*this.speed+1.42*abs(this.omega))
    const budget=max(.058,travel,arc+dt*(this.speed+1.54))
    if(l>budget){
     const sx=this.eyeX-p.x,sy=this.eyeY-anchor,sz=this.eyeZ-p.z
     const sweep=(x,y,z)=>{
-     if(y+anchor<floorLimit||y+anchor>high+.08||globalThis.cameraLimit(p.x,anchor,p.z,x,y,z)<.9999)return false
+     if(y+anchor<floorLimit||y+anchor>high+.08)return false
+     if(solid>=0){
+      if(globalThis.cameraLimit(p.x,anchor,p.z,x,y,z)<.9999)return false
+     }else{
+      const steps=Math.ceil(hypot(x,y,z)/.097)
+      for(let i=1;i<=steps;i++)if(!safe(i/steps,x,y,z))return false
+     }
      cam.x=p.x+x;cam.y=anchor+y;cam.z=p.z+z
      return true
     }
@@ -452,7 +463,7 @@ export class Follow{
     }
    }
   }
-  this.trackEye=!rest&&solid>=0
+  this.trackEye=track
   this.eyeX=cam.x;this.eyeY=cam.y;this.eyeZ=cam.z
   this.eyeHeading=heading;this.eyeAngle=angle
   // At the ground and ceiling stops keep following pitch instead of
@@ -474,9 +485,10 @@ export class Follow{
   if(!this.active||this.visibility<.001||start+Stride*2>c.joints.length||scene.count>=2048){
    this.previous=null;return
   }
-  const w=this.w,rest=w.seat?.site?w.seat:null,p=rest||w.p
+  const w=this.w,aboard=w.seat?.walk
+  const rest=w.seat?.site&&(!aboard||aboard.chair)?w.seat:null,p=rest||w.p
   const cA=cos(this.yaw),sA=sin(this.yaw)
-  const floor=(x,z)=>clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace,deck:w.p.deck})-this.ground,-.107,.18)
+  const floor=(x,z)=>aboard?0:clamp(w.g.floor({x:p.x+x*cA-z*sA,z:p.z+x*sA+z*cA,cut:p.cut,terrace:p.terrace,deck:w.p.deck})-this.ground,-.107,.18)
   const head=delta(p.a-this.yaw)
   pose(c.joints,start,rest?seated:w.bike?riding:walk,time,this.tread,this.motion,this.distance,5302,.617,
        this.speed,this.stride,1,{jog:this.jog,floor,bank:this.bank,

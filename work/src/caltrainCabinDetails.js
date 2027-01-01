@@ -1,3 +1,6 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {Detail} from '../types/geometry.js' */
 // Lower deck fittings. Keep the prints shared by every coach to avoid
 // duplicating atlas pages as the train passes a platform.
 import {M,pi,sin,cos} from './palette.js'
@@ -6,12 +9,16 @@ import {pic,sign,textFit} from './atlas.js'
 
 const trim=0x2f363d,rubber=0x181e23,steel=0x959c9f,claret=0xb52227
 const inside=0xe3dfd5
+/**
+ * @param {Frame} f @param {number} x @param {number} y @param {number} z @param {number} w @param {number} h
+ * @param {number} rad
+ */
 export function gasket(f,x,y,z,w,h,rad){
  const b=f.b
  // A rounded gasket runs just inside the rectangular steel opening.
  for(const u of [-1,1])for(const v of [-1,1]){
   const end=f.p(x+u*(w/2+.003),y+v*(h/2+.003),z)
-  const arc=t=>f.p(x+u*(w/2-rad+rad*cos(t)),y+v*(h/2-rad+rad*sin(t)),z)
+  const arc=(/** @type {number} */ t)=>f.p(x+u*(w/2-rad+rad*cos(t)),y+v*(h/2-rad+rad*sin(t)),z)
   let p=arc(0)
   for(let i=1;i<=4;i++){
    const q=arc(pi*.125*i)
@@ -22,7 +29,7 @@ export function gasket(f,x,y,z,w,h,rad){
  }
 }
 function route(){
- return pic('caltrain-route-2026',396,84,(c,w,h)=>{
+ return pic('caltrain-route-2026',396,84,(/** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
   c.fillStyle='#faf8ed';c.fillRect(0,0,w,h)
   c.fillStyle='#ba2435';c.fillRect(19,31,w-38,5)
   for(const [i,x] of [48,140,251,353].entries()){
@@ -37,7 +44,7 @@ function route(){
  })
 }
 function power(){
- return pic('caltrain-power',199,69,(c,w,h)=>{
+ return pic('caltrain-power',199,69,(/** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
   c.fillStyle='#264d68';c.fillRect(0,0,w,h)
   c.fillStyle='#f6f2dc';c.fillRect(12,21,29,19);c.fillRect(23,40,6,11)
   for(const x of [17,31])c.fillRect(x,12,4,15)
@@ -45,6 +52,7 @@ function power(){
   textFit(c,'Below seats',115,45,121,16,'Sans',580)
  })
 }
+/** @param {Frame} q @param {Detail} l @param {number} s */
 export function divider(q,l,s){
  const f=q.sub(5.342,.886*s,-pi/2)
  f.box(0,1.021,0,.936,.634,.077,inside,M.MATTE)
@@ -72,27 +80,29 @@ export function divider(q,l,s){
  // Flush screws at each lower corner.
  for(const x of [-.408,.408])for(const y of [.867,1.242])f.disk(x,y,.042,.008,.008,steel,M.CHROME,7)
 }
+/** @param {Frame} q @param {number} j @param {number} s */
 export function doorHardware(q,j,s){
  const insideFace=q.sub(0,0,pi)
- const badge=pic('cal-door-decal',144,39,(c,w,h)=>{
+ const badge=pic('cal-door-decal',144,39,(/** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
   c.fillStyle='#f9f3df';c.fillRect(0,0,w,h)
   c.strokeStyle='#b42523';c.lineWidth=3;c.strokeRect(2,2,w-4,h-4)
   textFit(c,'EXIT',w/2,h/2,104,31,'Narrow',730,'#9b2524',3)
  })
- for(const y of [.981,2.709])insideFace.front(-j,y,-1.533,.214,.058,0xffffff,M.SIGN,badge)
+ for(const y of [.85,2.526])insideFace.front(-j,y,-1.533,.214,.058,0xffffff,M.SIGN,badge)
  const x=-j-s*.269
- insideFace.disk(x,1.375,-1.535,.056,.056,trim,M.MATTE,14)
- insideFace.disk(x,1.375,-1.533,.045,.045,0xfaf3d7,M.MATTE,14)
- insideFace.disk(x,1.375,-1.531,.034,.034,claret,M.MATTE,14)
- for(const r of [-1,1])insideFace.front(x+r*.01,1.375,-1.5305,.004,.024,0xffe8c8)
+ insideFace.disk(x,1.099,-1.535,.056,.056,trim,M.MATTE,14)
+ insideFace.disk(x,1.099,-1.533,.045,.045,0xfaf3d7,M.MATTE,14)
+ insideFace.disk(x,1.099,-1.531,.034,.034,claret,M.MATTE,14)
+ for(const r of [-1,1])insideFace.front(x+r*.01,1.099,-1.5305,.004,.024,0xffe8c8)
  // Both centre strips stay inside the moving-door volume.
- insideFace.front(-j+.374*s,1.86,-1.533,.026,2.289,rubber)
- gasket(insideFace,-j,2.059,-1.535,.472,1.052,.069)
- gasket(q,j,2.059,1.582,.472,1.052,.069)
+ insideFace.front(-j+.374*s,1.602,-1.533,.026,2.084,rubber)
+ gasket(insideFace,-j,1.846,-1.535,.471,1.077,.085)
+ gasket(q,j,1.846,1.583,.471,1.077,.085)
 }
+/** @param {Frame} q */
 export function vestibuleTrim(q){
- const face=q.sub(7.138,0,pi/2)
- const cabinet=face.sub(.936,.081)
+ const face=q.sub(7.15,0,pi/2,-.19)
+ const cabinet=face.sub(.69,.064)
  cabinet.front(0,2.22,.01,.329,.072,0xf2eddf)
  sign(cabinet,0,2.22,.013,.296,.038,'STAIRWAY',trim,'Narrow',655,2)
  for(const u of [-1,1]){
@@ -104,7 +114,7 @@ export function vestibuleTrim(q){
  for(let j=0;j<8;j++)cabinet.front(0,.889+j*.018,.015,.227,.009,0x686e73)
  // The red emergency handle and its light-colored instruction bezel sit
  // on the narrow equipment panel at the right of the doorway.
- const release=face.sub(1.141,.136)
+ const release=face.sub(1.141,.058)
  release.box(0,2.421,0,.15,.504,.072,0xb2211c,M.METAL)
  release.front(0,2.558,.039,.117,.142,0xede0b8)
  release.front(0,2.431,.039,.076,.059,0x343838)
@@ -112,9 +122,9 @@ export function vestibuleTrim(q){
  for(let j=0;j<4;j++)release.front(0,2.543-j*.009,.042,.07,.003,trim)
  // Paired ceiling sensors and recessed LED downlights in the vestibule.
  for(const d of [-1,1]){
-  q.pole(6.315,.321*d,2.819,.034,.068,inside,M.MATTE,.068,10)
-  q.pole(6.315,.321*d,2.816,.012,.051,0xfff1dc,M.GLOW,.051,10)
-  q.pole(5.53,.153*d,2.795,.051,.061,inside,M.MATTE,.066,11)
-  q.ball(5.53,2.799,.153*d,.043,rubber,M.GLASS,.046,.043,9)
+  q.pole(6.315,.321*d,2.492,.036,.068,inside,M.MATTE,.068,10)
+  q.pole(6.315,.321*d,2.489,.012,.051,0xfff1dc,M.GLOW,.051,10)
+  q.pole(5.53,.153*d,2.472,.058,.061,inside,M.MATTE,.066,11)
+  q.ball(5.53,2.47,.153*d,.043,rubber,M.GLASS,.046,.043,9)
  }
 }

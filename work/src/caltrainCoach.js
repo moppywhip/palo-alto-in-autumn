@@ -1,166 +1,149 @@
-// The centre car carries a real lower deck. All openings line up with the
-// original vehicle, including the animated door leaves in autumn.metal.
-// Vehicle coordinates are longitudinal x, up y, right z from rail head.
-import {M,pi,abs,max,min} from './palette.js'
-import {sign,textFit,pic} from './atlas.js'
-import {tintedPane} from './shuttleCabin.js'
+// @ts-check
+// Interior of a low-entry, split-level seven-car electric train.
+/** @import {Frame} from './mesh.js' */
+/** @import {Detail} from '../types/geometry.js' */
+import {M,pi} from './palette.js'
+import {sign} from './atlas.js'
 import {passengerSeat} from './caltrainSeats.js'
-import {gasket,doorHardware,divider,vestibuleTrim} from './caltrainCabinDetails.js'
-export const coachFloor=.704,doorAt=6.318,windowPlace=3.53,windowSide=1.106
-const shell=0xf0f1ef,claret=0xc42225,trim=0x2f363d,black=0x181e23,steel=0x959c9f
-const inside=0xe3dfd5,belt=0xc8c3b5,glass=0x779195
+import {divider} from './caltrainCabinDetails.js'
+import {stairwell,endLanding} from './caltrainStairs.js'
+import {bikeBays,mobilityBays} from './caltrainBays.js'
+import {coachFloor,upperFloor,stairStart,windowSide,hasCab,bikeCar,accessibleCar,
+ lowerRows,upperRows,benchCenters,upperTable,lowerSeat,landing} from './caltrainLayout.js'
 
-// Split the lower saloon at both vestibules and window sills. The
-// common end and upper sections are built in caltrainWindows.js.
-export function openShell(f,l){
- f.box(0,.665,0,25.226,.073,2.997,steel,M.METAL)
- f.box(0,.693,0,16.605,.022,2.917,0x4d5050,M.MATTE)
- f.box(0,2.948,0,15.625,.169,2.935,inside,M.MATTE)
- f.box(0,2.852,0,14.276,.041,2.538,0xf2eee2,M.MATTE)
- for(let s of [-1,1]){
-  const side=f.sub(0,0,s>0?0:pi)
-  side.box(0,1.015,1.447,11.043,.77,.103,shell,58)
-  side.box(0,2.682,1.447,11.043,.704,.103,shell,58)
-  side.box(0,1.014,1.373,11.013,.683,.063,inside,M.MATTE)
-  side.box(0,2.593,1.372,11.013,.471,.068,inside,M.MATTE)
-  side.box(0,.819,1.313,10.999,.226,.067,0x8c9093,M.METAL)
-  side.box(0,.725,1.274,10.987,.042,.026,0x3a4142)
-  for(let j=-3;j<=3;j++){
-   const x=j*1.765
-   const h=min(5.502,abs(x)+.819),lo=max(-.819,abs(x)-.819)
-   const w=h-lo,u=(j<0?-1:1)*(lo+h)/2
-   const y=1.866
-   tintedPane(side,u,y,1.43,w,.944,.453)
-   if(l===2){
-    gasket(side,u,y,1.513,w-.089,.866,.088)
-    gasket(side.sub(0,0,pi),-u,y,-1.349,w-.089,.866,.088)
+const trim=0x373d40,steel=0xb1b6b5,inside=0xeae7de,silver=0xa4a7a6
+const light=0xfff6e6,floor=0x4a5052,red=0xbf252a
+
+/** @param {Frame} f @param {Detail} l @param {number} a @param {number} b */
+function roof(f,l,a,b){
+ // Profile from centre to eaves. A continuous vaulted ceiling gives
+ // standing room in the aisle even under the upper saloon's roof.
+ const outer=[[0,4.74],[1,4.74],[1.272,4.702],[1.417,4.611],[1.499,4.475]]
+ const inner=[[0,4.665],[.42,4.665],[.835,4.63],[1.153,4.49],[1.286,4.361],[1.39,4.246]]
+ for(const s of [-1,1]){
+  const q=f.sub(0,0,s>0?0:pi),lo=s===1?a:-b,hi=s===1?b:-a
+  for(const points of [outer,inner]){
+   const out=points===outer
+   for(let j=1;j<points.length;j++){
+    const [z0,y0]=points[j-1],[z1,y1]=points[j]
+    const A=q.p(lo,y0,z0),B=q.p(lo,y1,z1),C=q.p(hi,y1,z1),D=q.p(hi,y0,z0)
+    if(out)q.b.quad(A,B,C,D,j>2?red:silver,M.VEHICLE_PAINT)
+    else q.b.quad(A,D,C,B,inside,M.MATTE)
+    for(const x of [lo,hi]){
+     if(!out)continue
+     const a=q.p(x,4.398,z0),b=q.p(x,y0,z0),c=q.p(x,y1,z1),d=q.p(x,4.398,z1)
+     if(x===hi)q.b.quad(a,b,c,d,silver,M.METAL)
+     else q.b.quad(d,c,b,a,silver,M.METAL)
+    }
    }
+  }
+  q.box(0,4.651,.296,18.369,.041,.104,steel,M.METAL)
+  q.box(0,4.628,.296,18.341,.021,.073,light,M.GLOW)
+  q.box(0,4.526,.954,14.311,.092,.12,inside,M.MATTE)
+  q.box(0,4.453,.822,13.317,.046,.061,steel,M.METAL)
+  q.box(0,4.449,1.09,13.32,.022,.536,0xd9dcd5,M.MATTE)
+  q.box(0,4.42,.844,13.321,.016,.035,light,M.GLOW)
+  const inboard=q.sub(0,0,pi)
+  for(const x of [-4.226,0,4.226]){
+   inboard.front(x,4.326,-1.327,.56,.081,0xbe382b,M.MATTE)
+   if(l===2)sign(inboard,x,4.326,-1.32,.516,.049,'EMERGENCY EXIT',0xfff7dd,'Narrow',676,4)
+  }
+  if(l<2)continue
+  for(let j=0;j<6;j++)q.box(0,4.623-j*.002,.523+j*.031,14.22,.017,.011,0x797f7f)
+  for(let v=-4;v<=4;v++){
+   const t=v*1.516
+   q.box(t,4.531,.841,.024,.152,.038,steel,M.METAL)
+   q.box(t,4.438,1.107,.023,.031,.481,steel,M.METAL)
+   q.box(t,4.66,.115,.009,.019,.232,0xa8a6a1,M.MATTE)
+  }
+ }
+}
+
+/** @param {Frame} q @param {number} x @param {number} y */
+function table(q,x,y){
+ q.box(x,y+.707,.903,.547,.068,.888,0xb6b6af,M.MATTE)
+ q.box(x,y+.749,.903,.54,.019,.867,0xe6e1d2,M.MATTE)
+ q.pole(x,.631,y,.69,.033,steel,M.CHROME)
+ q.box(x,y+.642,1.26,.296,.081,.164,steel,M.METAL)
+ for(const s of [-1,1])q.pole(x+s*.16,1.212,y+.759,.002,.044,silver,M.METAL,.044,9)
+}
+
+/** @param {Frame} q @param {Detail} l @param {number} key @param {number} d */
+function chairs(q,l,key,d){
+ for(const upper of [false,true]){
+  const y=upper?upperFloor:coachFloor
+  for(const [t,facing] of upper?upperRows:lowerRows){
    for(const s of [-1,1]){
-    side.box(u+s*(w*.5-.015),y,1.432,.061,.989,.164,black)
-    side.box(u,y+s*.459,1.432,w,.054,.162,black)
-    side.box(u,y+s*.495,1.379,w,.044,.167,inside,M.MATTE)
+    if(!upper&&!lowerSeat(key,t*d,s*d))continue
+    for(const z of [.641,windowSide])passengerSeat(q.sub(t,z*s,-facing*pi/2,y),l,s*facing)
+    q.box(t-.114*facing,y+.279,.902*s,.102,.131,.823,steel,M.METAL)
+    q.beam([t-.114*facing,y+.054,1.31*s],[t-.114*facing,y+.24,.667*s],.07,.094,steel,M.METAL)
    }
-   if(j<3)side.box(x+.8825,1.865,1.431,.132,1.048,.148,trim,58)
-   if(l===2&&j<3)side.box(x+.8825,1.874,1.341,.149,1.043,.043,inside,M.MATTE)
   }
-  side.box(0,1.342,1.466,10.968,.032,.096,trim,M.METAL)
-  side.box(0,2.394,1.466,10.968,.044,.096,trim,M.METAL)
-  side.front(0,.841,1.504,11.04,.428,claret,58)
-  side.front(0,1.132,1.504,11.04,.125,trim,58)
-  side.front(0,.669,1.511,11.04,.069,black,58)
-  for(const s of [-1,1])door(side,s*doorAt,l)
  }
-}
-function door(q,x,l){
- q.box(x,2.919,1.415,1.638,.199,.194,black,M.METAL)
- q.box(x,2.826,1.307,1.613,.113,.218,inside,M.MATTE)
- q.box(x,2.759,1.357,1.444,.025,.066,0xfff0d4,M.GLOW)
- q.box(x,.661,1.518,1.822,.079,.136,steel,M.METAL)
- q.box(x,.706,1.278,1.436,.011,.445,0xeba933,M.MATTE)
- q.box(x,.427,1.514,1.378,.049,.213,steel,M.METAL)
- q.box(x,.452,1.571,1.363,.014,.087,0xf4bd41)
  for(const s of [-1,1]){
-  q.box(x+s*.779,1.757,1.437,.071,2.116,.177,trim,M.METAL)
-  q.box(x+s*.795,1.731,1.319,.088,2.119,.122,inside,M.MATTE)
-  q.pipe([x+s*.757,1.287,1.213],[x+s*.757,2.187,1.213],.019,steel,M.CHROME,.019,7)
-  for(const y of [1.287,2.187])q.box(x+s*.757,y,1.268,.046,.048,.127,steel,M.CHROME)
-  // Keep the entire leaf in the Metal sliding volume, including its
-  // inside skin. A centre seam prevents sharing vertices between halves.
-  const j=x+.397*s
-  const panel=(dx,y,w,h)=>{
-   q.box(j+dx,y,1.563,w,h,.036,claret,58)
-   q.front(j+dx,y,1.538,w,h,inside,M.MATTE)
+  const facing=s===1?pi:0
+  for(const x of benchCenters)passengerSeat(q.sub(x,s*1.013,facing,upperFloor),l,-1)
+  q.box(5.806,upperFloor+.21,1.174*s,1.436,.409,.319,steel,M.METAL)
+  q.pole(6.613,1.056*s,upperFloor,.958,.019,steel,M.CHROME,.019,8)
+  q.pipe([6.613,upperFloor+.953,1.056*s],[6.613,upperFloor+.953,1.368*s],.019,steel,M.CHROME,.019,8)
+  if(!hasCab(key)||d<0){
+   for(const x of [10.41,10.883,11.356,11.829])passengerSeat(q.sub(x,s*1.011,facing,landing),l,-1)
+   q.box(11.123,landing+.182,1.172*s,1.938,.346,.322,steel,M.METAL)
+   q.pole(10.065,.867*s,landing,2.421,.021,steel,M.CHROME,.021,8)
   }
-  panel(0,1.106,.776,.81);panel(0,2.805,.776,.395)
-  for(let v of [-1,1])panel(v*.321,2.059,.134,1.099)
-  tintedPane(q,j,2.059,1.558,.508,1.112,.452)
-  for(const v of [-1,1]){
-   q.box(j+.252*v,2.059,1.56,.04,1.12,.042,black)
-   q.box(j,2.059+.55*v,1.56,.518,.052,.042,black)
+  const side=q.sub(0,0,s===1?0:pi)
+  table(side,s*upperTable,upperFloor)
+ }
+ if(key!==bikeCar)table(q,0,coachFloor)
+}
+
+/** @param {Frame} q @param {Detail} l @param {number} key */
+function fittings(q,l,key){
+ // A new turn through the vestibule also needs an open ceiling over
+ // the lower steps. Arm the emergency release on the fixed jamb.
+ for(const s of [-1,1])if(key!==bikeCar)divider(q.sub(0,0,0,coachFloor-.704),l,s)
+ q.box(0,2.473,.991,14.269,.125,.719,inside,M.MATTE)
+ q.box(0,2.517,.312,14.271,.037,.628,0xf4f2ec,M.MATTE)
+ q.box(0,2.411,.665,14.149,.061,.164,steel,M.METAL)
+ q.box(0,2.375,.665,14.131,.019,.112,0xfff3db,M.GLOW)
+ if(l===2){
+  for(let i=-6;i<=6;i++){
+   q.box(i*1.041,2.411,.998,.011,.014,.523,silver)
+   q.box(i*1.041,2.501,.293,.009,.01,.595,silver)
+   for(let j=0;j<12;j++){
+    const z=.099+j*.036
+    q.box(i*1.041+.018,2.497,z,.006,.004,.016,0x6b6f70)
+    q.box(i*1.041-.018,2.497,z,.006,.004,.016,0x6b6f70)
+   }
   }
-  q.front(j,1.187,1.534,.767,.067,black)
-  q.disk(j+s*.274,1.369,1.588,.048,.048,0xf1bf4d,M.METAL,12)
-  if(l===2)doorHardware(q,j,s)
+  for(let j=0;j<5;j++)q.box(0,2.414,.82+j*.024,13.976,.021,.009,0x767b7c)
+  for(const t of [-3.447,0,3.447]){
+   const wall=q.sub(t,0,pi)
+   wall.front(0,2.295,-1.331,.57,.091,0xb92b28)
+   sign(wall,0,2.295,-1.329,.503,.057,'EMERGENCY EXIT',0xfffcf9,'Narrow',698,4)
+  }
+  for(const t of [4.712,5.836,6.738])q.box(t,coachFloor+.002,0,.014,.006,2.108,steel,M.METAL)
+  for(const s of [-1,1])q.box(6.049,coachFloor+.003,s*1.051,2.088,.007,.016,silver,M.METAL)
+  for(const y of [coachFloor,upperFloor])for(let x=0;x<5;x++)
+   q.box(x*1.423+.702,y+.001,.307,1.382,.003,.006,trim,M.MATTE)
  }
 }
-function table(q,s){
- q.box(0,coachFloor+.707,s*.935,.553,.078,.948,0xb6b6af,M.MATTE)
- q.box(0,coachFloor+.753,s*.934,.54,.023,.927,0xd9d8cd,M.MATTE)
- q.pole(0,s*.651,coachFloor,.69,.033,steel,M.CHROME)
- q.box(0,coachFloor+.642,s*1.261,.296,.081,.164,steel,M.METAL)
-}
-function display(f,l){
- f.box(0,1.961,0,.619,.414,.045,trim,M.METAL)
- const card=pic('cal-onboard-card',230,137,(c,w,h)=>{
-  c.fillStyle='#e5e7e6';c.fillRect(0,0,w,h)
-  c.fillStyle='#274b64';c.fillRect(0,0,w,24)
-  textFit(c,'LOCAL    •    ZONE 3',115,12,163,15,'Sans',610)
-  textFit(c,'Palo Alto',115,47,160,25,'Sans',680,'#1c3e52')
-  c.fillStyle='#b72837';c.fillRect(17,67,196,4)
-  textFit(c,'California Avenue',115,98,213,24,'Sans',650,'#1c3e52')
- })
- f.front(0,1.961,.025,.552,.346,0xffffff,M.LIT,card)
- if(l<2)return
- for(const x of [-.161,.161]){
-  f.box(x,1.59,.023,.237,.191,.091,belt,M.MATTE)
-  f.box(x,1.614,.074,.146,.016,.01,black)
-  f.box(x,1.676,.071,.107,.023,.01,steel,M.CHROME)
- }
- f.box(0,1.126,.061,.367,.414,.138,steel,M.METAL)
- f.box(0,1.234,.139,.261,.094,.029,black)
-}
-function vestibule(q,l){
- // The central stair is open from the end of the aisle. The side
- // equipment cabinets completely enclose the wheel housings further on.
- const r=q.sub(7.138,0,pi*.5)
- for(const s of [-1,1]){
-  r.box(.982*s,1.789,-.243,.842,2.177,.64,inside,M.MATTE)
-  r.box(.526*s,1.925,-1.297,.064,2.473,2.744,belt,M.MATTE)
-  r.box(1.148*s,2.792,.084,.523,.188,.195,inside,M.MATTE)
-  r.box(1.287*s,2.427,.102,.126,.483,.059,s>0?0xc32b1d:belt,M.METAL)
-  r.beam([.477*s,1.647,.046],[.477*s,2.325,-1.133],.044,.041,steel,M.CHROME)
-  r.box(.477*s,2.325,-1.757,.04,.043,1.273,steel,M.CHROME)
- }
- display(r.sub(-.928,.081),l)
- for(let i=0;i<4;i++){
-  const v=coachFloor+.165*(i+1)
-  r.box(0,v-.092,-i*.293-.146,1.032,.185,.298,0x3d4247,M.MATTE)
-  r.box(0,v-.021,-i*.293,1.028,.044,.035,steel,M.METAL)
- }
- r.box(0,1.219,-2.908,1.119,.294,3.509,0x454a4f,M.MATTE)
- r.box(0,2.114,-3.688,1.069,1.683,.102,inside,M.MATTE)
- r.box(0,2.218,-3.626,.87,1.256,.032,trim)
- r.front(0,2.222,-3.596,.802,1.178,glass,M.GLASS)
- r.box(0,2.82,-2.251,.302,.024,3.66,0xfff3d3,M.GLOW)
- for(const s of [-1,1])divider(q,l,s)
- if(l===2)vestibuleTrim(q)
-}
-export function passengerCabin(f,l){
+
+/** @param {Frame} f @param {Detail} l @param {number} key
+ * @param {number} lo @param {number} hi */
+export function passengerCabin(f,l,key,lo,hi){
+ f.box(0,coachFloor-.053,0,stairStart*2,.106,2.897,floor,M.MATTE)
+ f.box(0,upperFloor-.062,0,stairStart*2,.124,2.851,floor,M.MATTE)
+ f.box(0,upperFloor-.141,0,stairStart*2,.034,2.795,0xf4f0e5,M.MATTE)
+ roof(f,l,lo,hi)
  for(const d of [-1,1]){
   const q=f.sub(0,0,d>0?0:pi)
-  vestibule(q,l)
-  q.box(0,2.743,.995,14.386,.192,.713,inside,M.MATTE)
-  q.box(0,2.638,.66,14.156,.061,.173,0x8f9595,M.METAL)
-  q.box(0,2.6,.66,14.128,.031,.113,0xffedd4,M.GLOW)
-  if(l===2){
-   for(let i=-6;i<=6;i++)q.box(i*1.041,2.646,.992,.011,.016,.527,steel)
-   for(let j=0;j<4;j++)q.box(0,2.641,.821+j*.021,13.976,.014,.009,0x747a7d)
-   for(let j=0;j<5;j++)q.box(0,.812+.027*j,1.276,10.923,.012,.01,0x646768)
-   sign(q.sub(0,0,pi),.008,2.446,-1.299,.772,.047,'EMERGENCY EXIT',0x9b3728,'Narrow',730,4)
-  }
-  // Pairs flanking the table face each other. The outer rows face
-  // the vestibules and leave an open approach to each window seat.
-  for(const t of [.808,1.734,2.639,windowPlace]){
-   const facing=t<1?-1:1
-   for(const s of [-1,1]){
-    for(const z of [.641,windowSide])passengerSeat(q.sub(t,z*s,-facing*pi/2,coachFloor),l,s*facing)
-    q.box(t-.114*facing,.983,.902*s,.102,.131,.823,steel,M.METAL)
-    q.beam([t-.114*facing,.758,1.31*s],[t-.114*facing,.944,.667*s],.07,.094,steel,M.METAL)
-   }
-  }
-  table(f,d)
-  // Equipment access at the sill and anti-slip strips in the vestibule.
-  for(const t of [4.712,5.836,6.738])q.box(t,.709,0,.016,.009,2.107,steel,M.METAL)
-  for(const s of [-1,1])q.box(6.138,.709,s*1.051,2.855,.009,.016,steel,M.METAL)
+  stairwell(q,l)
+  endLanding(q,l,hasCab(key)&&d>0)
+  chairs(q,l,key,d)
+  fittings(q,l,key)
  }
+ if(key===bikeCar)bikeBays(f,l)
+ if(key===accessibleCar)mobilityBays(f,l)
 }

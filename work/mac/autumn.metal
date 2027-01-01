@@ -171,11 +171,11 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
   }
  }
  if(s.spin.w==4.f&&abs(abs(p.x)-6.318f)<.809f&&s.last.w*p.z>1.39f){
-  if(abs(p.z)>1.53f&&p.y>.686f&&p.y<3.024f)
+  if(abs(p.z)>1.53f&&p.y>.551f&&p.y<2.681f)
    p.x+=sign(p.x-sign(p.x)*6.318f)*.757f*s.last.y;
   // The lower tread projects from beneath the fixed threshold before
   // the doors fully part. It stays within the platform lip at 1.81 m.
-  else if(p.y>.356f&&p.y<.523f)
+  else if(p.y>.294f&&p.y<.388f)
    p.z+=sign(p.z)*.14f*smoothstep(.014f,.778f,s.last.y);
  }
  if(s.spin.w==3.f){

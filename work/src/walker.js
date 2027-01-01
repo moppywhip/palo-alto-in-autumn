@@ -1,3 +1,4 @@
+import {stepAboard,walkTrain,trainSeat,platformLens,freeToWalk} from './caltrainRide.js'
 import {platformAt,openDoors,takeShuttle,rideFrame,alight} from './shuttleRide.js'
 import {crossingPace} from './guideCars.js'
 import {tunnelBend,tunnelTurns} from './calUnderCamera.js'
@@ -40,7 +41,7 @@ export class Walker{
   let {x,z,a,b}=goal
   const p=this.p;const psg=passageAt(x,z)
   if(this.seat?.shuttle)alight(this,true)
-  this.arrivedByBus=null
+  this.arrivedByBus=null;this.trainExit=null;this.trainFocus=0
   this.stop();this.lookWait=0;this.endLook=0;this.dismount=0
   resetLift(this,goal.terrace)
   Object.assign(p,{x,z,a,b,campusGround:null,deck:goal.deck??null,cut:psg&&(!isOver(x,z)||goal.under||goal.lower)?psg:null})
@@ -83,6 +84,7 @@ export class Walker{
   this.follow.reset()
  }
  sit(){
+  if(this.seat?.walk&&trainSeat(this))return true
   if(this.seat){this.stand();return false}
   const platform=this.platform
   if(platform)return takeShuttle(this,platform)
@@ -125,8 +127,12 @@ export class Walker{
   this.t+=dt
   const oldX=p.x,oldZ=p.z
   this.arrival=null;this.footfall=false;this.notice=''
+  if(this.seat?.shuttle?.caltrain){
+   if((x||z)&&!this.seat.walk)freeToWalk(this)
+   if(this.seat.walk)return walkTrain(this,dt,x,z,jog,photo)
+  }
   if(this.seat?.shuttle){
-   if((x||z)&&this.seat.shuttle.door>.856)this.stand()
+   if((x||z)&&!this.seat.shuttle.caltrain&&this.seat.shuttle.door>.856)this.stand()
    else{
     rideFrame(this,dt,photo)
     if(this.seat)return
@@ -199,6 +205,7 @@ export class Walker{
    if(abs(this.dx)+abs(this.dz)<.0008)this.dx=this.dz=0
    if(this.dx||this.dz){
     const life=this.world.life,speed=hypot(this.dx,this.dz)
+    if((x||z)&&!this.bike&&stepAboard(this,dt,photo))return
     const turn=(x||z)&&!photo?nav.deflection(p,this.dx/speed,this.dz/speed,speed):0
     const c=cos(turn)*dt,s=sin(turn)*dt
     const u=this.dx*c-this.dz*s,v=this.dx*s+this.dz*c
@@ -233,6 +240,7 @@ export class Walker{
   if(this.dismount)this.dismount=this.dismount<.0001||this.bike?0:lerp(this.dismount,0,13.8)
   p.y=this.height+(this.bike?1.759:1.636+this.dismount)+walk*amplitude
   this.follow.solve(dt,this.follow.enabled&&!photo&&!inCar(p)&&!cabin)
+  platformLens(this,dt)
   const data=this.g.city
   if(!withinMap(p.x-.34,p.z,data)||!withinMap(p.x+.34,p.z,data)||
      !withinMap(p.x,p.z-.34,data)||!withinMap(p.x,p.z+.34,data)){
