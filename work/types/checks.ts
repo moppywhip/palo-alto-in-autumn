@@ -2,6 +2,7 @@
 // ever widens to allow the call, including through an implicit any.
 import {Batch,Frame,segment} from '../src/mesh.js'
 import {M,rng} from '../src/palette.js'
+import {bush,tuft,gardenTree} from '../src/garden.js'
 import {Obstacles} from '../src/obstacles.js'
 import {Grounds} from '../src/grounding.js'
 import {diningSeat,seatApproach} from '../src/benches.js'
@@ -14,6 +15,16 @@ const b=new Batch(),f=new Frame(b),position=new Frame(null)
 const a:Point=position.p(1,2,3)
 const rail=segment(b,0,0,3,4)
 rail.pipe(a,[0,1,rail.len],.02,0x81918c,M.METAL,.01,8,'start')
+const seed=rng(18)
+tuft(f,0,.14,2,.62,.46,0x4d6035,seed)
+bush(f,0,.16,1,.53,.77,0x5a7434,seed,2,0xffcc64)
+gardenTree(f,-3,4,6,3.2,0xc77237,102,1)
+// @ts-expect-error The seed must support a bounded range, not only random floats.
+tuft(f,0,.14,2,.62,.46,0x4d6035,Math.random)
+// @ts-expect-error A tuft always emits four fans. A detail argument would be ignored.
+tuft(f,0,.14,2,.62,.46,0x4d6035,seed,2)
+// @ts-expect-error Shrub detail tops out at level two.
+bush(f,0,.16,1,.53,.77,0x5a7434,seed,3)
 const material=rng(1).pick([M.METAL,M.HEARTWOOD])
 f.box(0,1,0,1,2,1,0x444433,material)
 // @ts-expect-error A navigation frame has no mesh, including after .sub().

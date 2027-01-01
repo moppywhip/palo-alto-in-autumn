@@ -57,6 +57,12 @@ function missingPrint(m){
  throw Error((m===M.LIT?'Backlit':'Printed')+' sign needs artwork coordinates. Use M.GLOW for a lamp.')
 }
 export class Batch{
+ // The native scene and the lighting pass enable instanced shrubs.
+ // A standalone mesh can instead bake the leaves into its vertex buffer.
+ /** @type {number[]|undefined} */
+ growth
+ /** @type {boolean|undefined} */
+ expandGarden
  constructor(n=1024){this.vi=0;this.ii=0;this.v=new Float32Array(n*5);this.c=new Uint8Array(n*4);this.n=new Int8Array(n*4);this.i=new Uint32Array(n*2)}
  /** @param {number} num @param {number} indices */
  space(num,indices){

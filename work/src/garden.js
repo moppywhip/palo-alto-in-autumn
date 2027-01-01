@@ -1,8 +1,16 @@
+// @ts-check
+/** @import {Detail,Point,Vector} from '../types/geometry.js' */
+/** @import {Frame} from './mesh.js' */
+/** @import {Random} from './palette.js' */
 import {cluster,smallTree} from './understory.js'
-import {Frame,unit,add,up} from './mesh.js'
-import {pi,TAU,cos,sin,atan2,abs,round,floor,hypot,clamp,max,min,rng,M,blend,tint,cream,rail,coal,gold} from './palette.js'
+import {unit,add} from './mesh.js'
+import {pi,TAU,cos,sin,round,clamp,max,min,rng,M,tint} from './palette.js'
 export const greens=[0x4d6a37,0x73913e,0x4a6334,0x617e3f,0x8f9833,0x587551,0x8e9447,0x486744]
 export const blooms=[0xe77551,0xffcc64,0xfff1d4,0xe1b0b2,0xe9945b,0xcc3f25,0xeac2ad,0xa08fc1,0xebc090]
+/**
+ * @param {Frame} f @param {number} x @param {number} y @param {number} z @param {number} r @param {number} h
+ * @param {number} c @param {Random} R @param {Detail} [q] @param {number} [flowers]
+ */
 export function bush(f,x,y,z,r,h,c,R,q=2,flowers=0){
  const b=f.b,p=f.p(x,y+h*.42,z)
  if(b.growth){
@@ -21,12 +29,16 @@ export function bush(f,x,y,z,r,h,c,R,q=2,flowers=0){
   let N=unit(rr*cos(A),V,rr*sin(A))
   const s=add(p,[N[0]*r*.632,N[1]*h*.32,N[2]*r*.632])
   let w=q===2?r*1.39:r*1.871
-  b.spray(s,A-pi/2+R.b(-.68,.68),-V*.94,w*R.b(.86,1.14),h*.84+R()*.21,R.b(-.79,.79),tint(c,R.b(.86,1.19)),M.SHRUB,N,.848+V*.187,j%2)
+  b.spray(s,A-pi/2+R.b(-.68,.68),-V*.94,w*R.b(.86,1.14),h*.84+R()*.21,R.b(-.79,.79),tint(c,R.b(.86,1.19)),M.SHRUB,N,.848+V*.187,j%2===1)
   if(flowers&&j%3===0){
    b.spray(add(s,[N[0]*r*.222,h*.084,N[2]*r*.222]),A-pi/2,-V*.95,r*.83,h*.5,A,flowers,M.FLOWER,N)
   }
  }
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} y @param {number} z @param {number} w @param {number} h
+ * @param {number} c @param {Random} r
+ */
 export function tuft(f,x,y,z,w,h,c,r){
  // All four fans begin in the dirt. Vary the lean independently of
  // their azimuth so the bunch is visible from above and beside it.
@@ -39,12 +51,18 @@ export function tuft(f,x,y,z,w,h,c,r){
   // the diameter on either side beyond that for the leaning tips.
   const width=w*(.969+.14*s),d=lean*w*.49,root=y-.021-.025*h
   const p=f.p(x,root,z),u=-sn*width*.5,v=cs*width*.5
+  /** @type {Point} */
   const q=[p[0]+cs*d+u*s*.339,p[1]+dy*(1-.481*lean),p[2]+sn*d+v*s*.339]
+  /** @param {Vector} t @param {number} k @returns {Point} */
   const end=(t,k)=>[t[0]+u*k,t[1],t[2]+v*k]
   f.b.quad(end(p,-1),end(p,1),end(q,1),end(q,-1),c,M.WEED,
     unit(cs,1.403,sn),s<0?[1,0,0,1]:[0,0,1,1],[.643,.643,light+.12,light+.12])
  }
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} z @param {Random} r @param {Detail} [level]
+ * @param {number} [k] @param {number} [flowers] @param {number} [y]
+ */
 export function pots(f,x,z,r,level=2,k=1,flowers=0,y=.149){
  const h=.53*k,w=.32*k,c=r.pick([0xbb7547,0x995133,0x634434,0x435963,0x596157,0x9b5e48])
  f.pole(x,z,y,h,w*.74,c,M.STONE,w,10)
@@ -52,6 +70,10 @@ export function pots(f,x,z,r,level=2,k=1,flowers=0,y=.149){
  f.pole(x,z,y+h+.006,.015,w*.92,0x4c392e,M.SOIL,w*.92,10)
  bush(f,x,y+h-.061*k,z,w*1.33,r.b(.39,.77)*k,r.pick(greens),r,level,flowers)
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} y @param {number} z @param {number} w @param {number} d
+ * @param {Detail} level @param {Random} R @param {number} [flowers]
+ */
 export function bed(f,x,y,z,w,d,level,R,flowers=0){
  const shrubH=R.b(.52,1.32),n=clamp(round(w/1.11),1,14)
  const color=R.pick(greens)
@@ -64,6 +86,10 @@ export function bed(f,x,y,z,w,d,level,R,flowers=0){
   if(level===2&&r()>.24)tuft(f,D+.4,y+.044,z+d*.34,.74,.258,r.pick(greens),r)
  }
 }
+/**
+ * @param {Frame} f @param {number} w @param {false|0} gate @param {number} wood @param {Random} r
+ * @param {Detail} [level] @param {number} [tall]
+ */
 export function fence(f,w,gate,wood,r,level=2,tall=.82){
  if(w<.35)return
  let n=max(1,round(w/1.98))
@@ -79,6 +105,7 @@ export function fence(f,w,gate,wood,r,level=2,tall=.82){
   if(level===2)f.b.tri(f.p(a-.056,tall+.136,.068),f.p(a+.056,tall+.136,.068),f.p(a,tall+.213,.068),wood)
  }
 }
+/** @param {Frame} f @param {number} x @param {number} z @param {number} c @param {Detail} [level] */
 export function mailbox(f,x,z,c,level=2){
  let a=f.sub(x,z)
  a.box(0,.72,0,.104,1.14,.113,c,M.PLANK)
@@ -91,11 +118,17 @@ export function mailbox(f,x,z,c,level=2){
 }
 // Multi-stem garden trees. Smaller than street trees, with broad, flat
 // sprays and gaps through which the house behind is still visible.
+/**
+ * @param {Frame} f @param {number} x @param {number} z @param {number} h @param {number} spread
+ * @param {number} tone @param {number} seed @param {Detail} [l] @param {number} [blossom]
+ * @param {boolean} [sparse]
+ */
 export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0,sparse=false){
  if(!l)return
  if(f.b.growth&&f.b.expandGarden)return smallTree(f,x,z,h,spread,tone,seed,blossom,sparse)
  const q=f.sub(x,z),b=f.b,R=rng(seed),S=rng(seed+10),dark=0x584437
  const lean=R.b(-.081,.081)*h
+ /** @param {Vector} a @param {Vector} b @param {number} r @param {number} s */
  const stem=(a,b,r,s)=>q.pipe(a,b,r,dark,M.BARK,s,l>1?6:4,false)
  stem([0,.109,0],[lean,h*.278,.026],h*.025,h*.016)
  for(let j=0;j<8;j++){
@@ -103,6 +136,7 @@ export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0,sparse=false){
   let d=(j<6?1:.44)*spread*R.b(.473,.745)
   let dv=R.b(-.414,.414)
   let K=h*(.55+.054*j+R.b(-.083,.053))
+  /** @param {number} u @param {number} y @param {number} [v] @returns {Point} */
   const pos=(u,y,v=0)=>[lean+d*u*cos(a+dv*u)-v*sin(a),K*y,d*u*sin(a+dv*u)+v*cos(a)]
   const fork=pos(.382,.677)
   stem([lean,h*.274,.023],fork,h*.013,.009*h)
@@ -120,7 +154,7 @@ export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0,sparse=false){
     let e=S.b(.078,.51)
     const v=unit(e*cos(angle),S.b(.15,.65),e*sin(angle))
     const p=add(origin,[v[0]*U*.38,v[1]*V*.513,v[2]*U*.39])
-    b.spray(p,angle,S.b(-1.48,-.19),U*S.b(.74,1.177),V*S.b(.754,1.236),S.b(-.73,.73),tint(color,S.b(.819,1.103)),seed%3?M.ORANGE:M.LEAF,v,.856+.144*v[1],i%2)
+    b.spray(p,angle,S.b(-1.48,-.19),U*S.b(.74,1.177),V*S.b(.754,1.236),S.b(-.73,.73),tint(color,S.b(.819,1.103)),seed%3?M.ORANGE:M.LEAF,v,.856+.144*v[1],i%2===1)
     if(l===2&&blossom&&i===2)b.spray(p,angle,-1.153,U*.566,V*.758,a,blossom,M.FLOWER,v)
    }
   }

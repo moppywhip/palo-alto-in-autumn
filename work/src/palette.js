@@ -8,6 +8,7 @@ export const clamp=(v,a=0,b=1)=>min(b,max(a,v))
 export const mix=(a,b,t)=>a+(b-a)*t
 /** @param {number} a @param {number} b @param {number} v */
 export const smooth=(a,b,v)=>{let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
+/** @typedef {ReturnType<typeof rng>} Random */
 /** @param {number} n */
 export function rng(n){
  let u=(n*47231869+20383189)|0
