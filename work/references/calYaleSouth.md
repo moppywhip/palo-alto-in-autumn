@@ -14,4 +14,4 @@ The [corner of 2305 Yale](https://www.mapillary.com/app/?pKey=1259969018636691&f
 
 ## Verification
 
-`test/calYaleSouth.mjs` walks both sides of the junction and the new parking approaches, checks the two fan ramps, all eight driveway grades, stop posts and five occupied curbside spaces, and checks the four northern properties for overlapping faces. `test/calYale.mjs` continues to exercise the through routes and seats. `test/calYaleMesh.mjs` covers all 18 existing sites at three detail levels.
+`test/calYaleSouth.mjs` walks both sides of the junction and the new parking approaches, checks the two fan ramps, all eight driveway grades, stop posts and five occupied curbside spaces, and checks the four northern properties for overlapping faces. `test/calYale.mjs` continues to exercise the through routes and seats. `test/calYaleMesh.mjs` covers this area and the [nine additional sites on the west side of Yale](calYaleSouthHomes.md) at three detail levels.

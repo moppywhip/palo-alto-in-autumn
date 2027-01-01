@@ -14,6 +14,8 @@ join = 1520
 oxford_north = 2140
 footprint = box(-380, join, 466, 2720).union(box(-953, oxford_north, -380, 2720))
 footprint = footprint.union(box(-953,2719,-353,2929))
+# North pavement of Page Mill behind the south touchline.
+footprint = footprint.union(box(-953,2928,-753,2941))
 footprint = footprint.union(box(-354,2719,-236,2770))
 terrace_west = -1153
 # Include the neighbouring yards, the roads and the crowns seen at

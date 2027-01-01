@@ -30,6 +30,7 @@ birch = 'Birch Street'
 domain = footprint.intersection(box(terrace_west,1400,500,2720)).buffer(26, join_style=2)
 domain = domain.union(box(terrace_west-26,2690,-930,2831))
 domain = domain.union(box(-979,2690,-324,2934)).union(box(-354,2719,-235,2773))
+domain = domain.union(box(-979,2928,-732,2948))
 
 
 def dimensions(name, roadtype, x, z):
@@ -654,6 +655,17 @@ def sidewalks(data, asphalt, lot):
     birch_edge = cal_polygon([(103.17-(v-247)*.022+e,v) for v,e in
                               [(246,0),(246,2.78),(284,2.78),(284,0)]])
     walk = walk.union(birch_edge)
+    # California west of the top of Yale retains its residential
+    # cross-section. The thin dark strip between street and concrete
+    # holds the lindens. Leave a full landing at the 610 drive.
+    def california_walk(left, right, near, far):
+        return cal_polygon([(u, -6.749+(u+327.599)*.007244-depth)
+                            for u,depth in ((left,near),(right,near),
+                                            (right,far),(left,far))])
+    walk = walk.union(california_walk(-369.738,-326.51,1.48,2.971))
+    walk = walk.union(california_walk(-347.734,-343.747,0,1.65))
+    for x,X in [(-369.738,-347.734),(-343.747,-327.071)]:
+        walk = walk.difference(california_walk(x,X,-.22,1.52))
     # At Oxford the showrooms and the shops either side of the 2051
     # garage meet a single paved sidewalk. Retain the back edge of the
     # existing walk and continue its concrete right up to the curb.
@@ -1046,6 +1058,15 @@ def parking_entries(kerbs):
     entries = [
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
+        # Homes along the west walk of Yale and the garage facing
+        # California. Keep the shared drive for both rear cottages.
+        (-324.214,-42.41,-1,0,2.155,.46,44356),
+        (-324.163,-59.25,-1,0,2.005,.42,66444),
+        (-324.114,-74.98,-1,0,1.701,.361,44358),
+        (-345.740,-6.881,0,-1,1.99,.46,44355),
+        # The playing fields have a two-way entrance off El Camino.
+        # The concrete walk continues across the back of the apron.
+        (-213.785,223.572,-1,0,3.987,.603,65328),
         # South pavement of Cambridge, from the narrow house drive
         # past both sides of the clinic and into the restaurant lot.
         (-289.914,-93.929,0,1,2.230,.416,44345),
