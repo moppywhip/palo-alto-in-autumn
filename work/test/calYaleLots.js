@@ -53,7 +53,7 @@ export function lots(sites,ids,nCuts,nCars){
   }
  }
 
- return {f,g,both,travel,where,finish(){
+ return {f,g,world,both,travel,where,finish(){
   const lotCars=[]
   for(let s of sites)s.extra?.({lotCars})
   assert.equal(lotCars.length,nCars)

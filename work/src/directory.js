@@ -1,5 +1,6 @@
 import {teaRoom,teaArrival} from './calOxfordCambridgePlan.js'
 import {marketRoom,marketArrival} from './calOxfordMarketPlan.js'
+import {terraceRoom,terraceArrival} from './calWellesleyLibraryPlan.js'
 import {odoriRoom,odoriArrival} from './calOxfordOdoriPlan.js'
 import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 import {theatreLobby} from './uniTheatreWalkPlan.js'
@@ -155,6 +156,7 @@ const southDoors=walkIns.concat(
  stop(catTown.name,'429 California Avenue',...catArrival),
  stop(jackRoom.name,'2280 El Camino Real',...jackArrival),
  stop(starRoom.name,'2515 El Camino Real, Suite 102',...starArrival),
+ stop(terraceRoom.name,'2300 Wellesley St',...terraceArrival),
  stop(odoriRoom.name,'2111 El Camino Real',...odoriArrival),
  stop(marketRoom.name,'501 Oxford Avenue',...marketArrival),
  stop(teaRoom.name,'456 Cambridge Avenue',...teaArrival)

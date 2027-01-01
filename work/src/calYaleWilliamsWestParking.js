@@ -1,6 +1,6 @@
 // The unusual diagonal stalls at the west end are covered. The 2026
 // orthophoto and the 2020 laser returns show the fourteen roof teeth.
-import {M,pi} from './palette.js'
+import {M,pi,tint} from './palette.js'
 import {apron,site,ash,wall} from './calAshPlan.js'
 import {lot,row,tarmac} from './calYaleLots.js'
 import {facet,skirt} from './willowApproachCraft.js'
@@ -24,6 +24,37 @@ const canopy=[-459.378,-46.639,-458.41,-97.833,-455.635,-97.776,-453.794,-95.895
  -455.571,-58.745,-453.892,-57.027,-455.664,-55.297,-453.915,-53.508,-455.768,-51.693,
  -453.77,-49.646,-456.886,-46.587]
 const top=(x,z)=>2.51+.00225*(z+48)+.006*(x+455)
+// The park sees the back of the car shelter. Daylight passes over
+// the painted timber infill below the corrugated roof. The last pair
+// of panels alongside the redwood has a faded salmon finish.
+function gardenSide(f,l){
+ const q=f.sub(-458.781,-72.22,pi/2+.01727)
+ const count=14,w=51.112/count
+ const green=0x89a09a,coping=0xdbc9ad
+ q.box(0,.159,0,51.123,.236,.153,0x958a79,M.CONCRETE,31)
+ for(let i=0;i<count;i++){
+  const p=q.sub((i-6.5)*w,0),body=i===5||i===6?0xcfa992:green
+  p.box(0,1.048,0,w-.027,1.629,.118,tint(body,.936+.108*((17*i)%11)/11),M.VERTICAL_SIDING,15)
+  p.box(0,1.927,0,w-.003,.151,.188,coping,M.TIMBER,63)
+  p.box(-w/2+.017,1.184,0,.108,2.161,.142,0x675644,M.MAPLE,15)
+  if(l){
+   p.box(0,2.011,.015,w-.005,.033,.204,0xb9ae9e,M.METAL)
+   p.box(0,.314,.061,w-.094,.073,.059,0x798780,M.TIMBER,29)
+   if(i%4===0){
+    const at=(i-6.5)*w-w*.5
+    const u=q.sub(at,.173)
+    u.pole(0,0,.164,2.052,.037,0xb2a690,M.METAL,.036,7)
+    u.pipe([0,2.175,0],[0,2.257,-.081],.039,0xb2a690,M.METAL,.038,7)
+    if(l===2)for(let y of [.596,1.627])u.box(0,y,-.021,.149,.031,.091,0xa59887,M.METAL)
+   }
+  }
+ }
+ q.box(25.506,1.198,0,.109,2.243,.167,0x71583e,M.MAPLE)
+ if(l===2){
+  // The rain edge is visible as a single run from the stump.
+  for(let s of [-1,1])q.beam([-25.578,2.229,.108*s],[25.53,2.351,.108*s],.065,.127,0x9d927f,M.METAL)
+ }
+}
 function aisle(f,l,g){
  westLine(f,l,g)
  if(g){
@@ -33,8 +64,7 @@ function aisle(f,l,g){
   bays.mark(f,l)
   facet(f,canopy,top,0xd3d1c1,M.CONCRETE,.18,0xa29984)
   skirt(f,canopy,top,.179,edge)
-  const q=f.sub(-458.781,-72.22,pi/2+.01727)
-  q.box(0,1.173,0,51.112,2.248,.132,0xa79678,M.STUCCO,15)
+  gardenSide(f,l)
  }
  for(let i=0;i<=14;i++){
   const p=f.sub(stalls.x+(i-.5)*stalls.dx,stalls.z-(i-.5)*pitch,stalls.a)

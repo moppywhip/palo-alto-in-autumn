@@ -733,6 +733,12 @@ def ground(data, axes):
         (-330.037,-196.137),(-329.461,-196.196),(-328.866,-196.132),
         (-328.294,-195.959),(-327.793,-195.633),(-327.395,-195.209),
         (-327.107,-194.637),(-326.954,-194.102),(-326.916,-193.52)])
+    # The smooth RoadEdge turning circle is an envelope. Intensity
+    # returns along the ends of the Wellesley stalls stop in one
+    # straight row at the ramp below the brick library court.
+    library_head = cal_polygon([(-515.6,-94),(-498,-94),
+                                (-498,-90.146),(-515.6,-90.146)])
+    asphalt = asphalt.difference(library_head)
     carriage = asphalt.difference(college_lawn).difference(west_lawn)
     kerbs, edge = curbs(carriage,cuts)
     # Below-grade garages along Grant, Birch and both sides of
@@ -912,6 +918,8 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
     # The aisle west of the service exit, Park at the Central arcade,
     # then Park again at the turn toward the station.
     straight = [
+        # Head of the accessible aisle in the south Wellesley court.
+        (-506.282,-90.146,pi,1.288),
         # The marked crossing north of College has distinct ramps
         # on the two straight tangents. Keep the side-street returns.
         (-179.368,-215.09,pi/2+.266248,1.296),
@@ -1070,6 +1078,8 @@ def parking_entries(kerbs):
         # cuts connect the distinct parking courts near Wellesley.
         (-477.15,-7.493,0,-1,2.568,.533,44363),
         (-452.08,-7.424,0,-1,2.488,.491,44398),
+        # Single drive alongside the nested white gables north of the park.
+        (-500.512,-129.317,1,0,2.641,.433,44396),
         # The small garage drives on both sides of Williams Street.
         (-406.814,-30.73,1,0,4.983,.493,44347),
         (-406.745,-50.51,1,0,4.314,.626,44350),

@@ -5,7 +5,7 @@ export const bryant=[-310,town[3],397,2644]
 // Yale drifts west as it runs north. Clear both walks past the two
 // traffic circles and across Oxford, including the narrow rear courts.
 // Grant keeps its narrower approach.
-export const california=[-1133,2308,bryant[0],bryant[3]]
+export const california=[-1147,2308,bryant[0],bryant[3]]
 export const oxford=[-976,2156,bryant[0],california[1]]
 export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
 // Walkable ends of the side streets. Keep the unsurveyed approaches

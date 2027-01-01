@@ -209,7 +209,7 @@ def tree_reviews():
     """
     base = Path(__file__).parent
     removed, added = [], []
-    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'YaleWest', 'Oxford', 'WestGrant', 'ParkSouth', 'Cambridge', 'Mayfield'):
+    for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'YaleWest', 'Oxford', 'WestGrant', 'ParkSouth', 'Cambridge', 'Mayfield', 'Wellesley'):
         review = json.loads((base/f'cal{name}Trees.json').read_text())
         removed.extend(cal_point(*uv) for uv in review['remove'])
         for u,v,h,r,d,form,sp in review['add']:

@@ -1,5 +1,6 @@
 import {teaRoom} from './calOxfordCambridgePlan.js'
 import {marketRoom} from './calOxfordMarketPlan.js'
+import {terraceRoom} from './calWellesleyLibraryPlan.js'
 import {odoriRoom} from './calOxfordOdoriPlan.js'
 import {starRoom} from './calWestGrantStarPlan.js'
 import {catTown} from './calAshCatPlan.js'
@@ -167,6 +168,7 @@ export const rooms=[
  room(catTown.name,catTown.contains,...catTown.grid),
  room(jackRoom.name,jackRoom.contains,...jackRoom.grid),
  room(starRoom.name,starRoom.contains,...starRoom.grid),
+ room(terraceRoom.name,terraceRoom.contains,...terraceRoom.grid,terraceRoom.y),
  room(odoriRoom.name,odoriRoom.contains,...odoriRoom.grid),
  room(marketRoom.name,marketRoom.contains,...marketRoom.grid),
  room(teaRoom.name,teaRoom.contains,...teaRoom.grid)

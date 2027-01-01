@@ -69,6 +69,7 @@ import {wildGuests} from './wildTables.js'
 import {evviaGuests} from './evviaPlan.js'
 import {calAshGuests} from './calAsh.js'
 import {calYaleGuests} from './calYale.js'
+import {terraceGuests as libraryGuests} from './calWellesleyLibraryChairs.js'
 import {calOxfordGuests} from './calOxford.js'
 import {calParkGuests} from './calParkSeats.js'
 import {calBirchGuests} from './calBirch.js'
@@ -759,6 +760,7 @@ export class Crowd{
   calAshGuests(at,this.nav.city)
   calYaleGuests(at,this.nav.city)
   calOxfordGuests(at,this.nav.city)
+  libraryGuests(at,this.nav.city)
   calBirchGuests(at,this.nav.city)
   calParkGuests(at,this.nav.city)
   if(this.nav.city?.oldPaloAlto)starVisitors(at)

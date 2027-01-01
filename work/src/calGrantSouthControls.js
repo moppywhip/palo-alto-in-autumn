@@ -48,7 +48,7 @@ function timeCard(q,l){
  if(l)sign(q,0,2.633,.059,.275,.045,'8 AM – 6 PM',green,'Sans',620,2)
  sign(q,0,2.496,.059,.277,.061,'ZONE E',green,'Sans',690,2)
 }
-function hydrant(q,l){
+export function hydrant(q,l){
  const c=0xe6af3a,d=0xa47731
  q.pole(0,0,.074,.594,.124,c,M.METAL,.123,9)
  q.pole(0,0,.608,.066,.151,d,M.METAL,.154,9)

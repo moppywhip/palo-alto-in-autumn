@@ -1,0 +1,11 @@
+# Mayfield Park at the College Terrace Library
+
+This is the [neighbourhood park](https://www.paloalto.gov/Departments/Community-Services/Parks-Open-Space-Golf-Division/Neighborhood-Parks/Mayfield-Park) at Wellesley Street. The [soccer complex](calMayfield.md) is farther south. The [2017 survey, page 47](https://stgenpln.blob.core.windows.net/document/SU_2018GUP_App_Tab16_ParksRec.pdf#page=47) shows the lawn, edge planting, seats and the change of surface toward the back. The two slatted benches and a sculpted trunk chair face the lawn. The play yard is inside the fence on the other side of the [branch](calWellesleyLibrary.md).
+
+## Ground and access
+
+* Compare the [approach from the south](https://www.mapillary.com/app/?pKey=979687397339247&focus=photo) and [edge of the lawn](https://www.mapillary.com/app/?pKey=2227446231003279&focus=photo) with [the view back around the kerb](https://www.mapillary.com/app/?pKey=1352382962779723&focus=photo). The dry verge has a fringe of pale grasses. Leave gaps through the planting between the dry lot and irrigated lawn.
+* The [Wellesley court](https://www.mapillary.com/app/?pKey=1108109251058234&focus=photo) ends at a straight stripe of concrete. The [city survey, pages 15–22 and 102](https://www.cityofpaloalto.org/files/assets/public/v/2/public-works/engineering-services/webpages/pf-93009-ada-transition-plan/ada-transition-plan-reports/ada-transition-plan-college-terrace-library-20210330.pdf#page=15) connects the marked aisle and ramp to the porch. Align the apron with the stripe on the street mesh. Do not run the curved curb behind the ramp.
+* The city inventory repeats one location near −472.9, −96.48 in the Ash frame for many park trees. Instead of placing trunks on top of each other, use canopy heights, the visible openings around the path and the [north approach](https://www.mapillary.com/app/?pKey=4098463547143896&focus=photo). The high redwood is on the edge of the dry lot. Species without an inventory match, the fall colour, exact profiles of the seating and the parked vehicles are interpretations.
+
+Run `node test/calWellesleyPark.mjs` and `node test/calWellesleyLibrary.mjs` from `work/`. They exercise the approach, stand-up positions, library entry, the space beside parked cars and mesh detail levels.

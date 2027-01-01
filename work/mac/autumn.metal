@@ -637,6 +637,7 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
 }
 
 #include "Mayfield.metal"
+#include "Timber.metal"
 #include "Drapery.metal"
 #include "Surface.metal"
 #include "Ramona.metal"
@@ -1516,6 +1517,10 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
                 smoothstep(.96f,1.31f,.781f*rough+.549f*fading);
   float broad=noise(st*2.45f);
   base*=(.68f+.261f*aggregate+.147f*broad)*(1.f-.571f*loss);
+ }else if(m==209){
+  base*=sawnTrunk(i.uv,p.y,n);
+ }else if(m==210){
+  base*=timberSlat(i.uv,base.r);
  }else if(m==208){
   // Weathering steel. The irregular oxide and fine vertical traces are
   // fixed in world space. Retire the fine grain below one screen pixel.

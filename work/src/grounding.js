@@ -682,7 +682,10 @@ export class Grounds extends Obstacles{
 export function district(x,z,data){
  if(data?.oldPaloAlto&&z>2236&&x< -750){
   const [u,v]=atAsh(x,z)
-  if(u< -308&&v> -107&&v< -97)return 'Cambridge Avenue'
+  if(u< -308&&u> -417.99&&v> -107&&v< -97)return 'Cambridge Avenue'
+  if(v> -125.36&&v< -61.78&&u> -498.1&&u< -460.88&&
+     (u> -479.85||v> -92.39||v< -114.04))return 'Mayfield Park'
+  if(u> -511.58&&u<=-479.85&&v> -114.04&&v<=-92.39)return 'College Terrace Library'
   if(u< -307&&v> -313&&v< -13)return 'College Terrace'
   if(u>=-353&&u< -216.49&&v>210.86&&v<385.1+Math.max(0,u+281)*.079)return 'Mayfield Soccer Complex'
  }

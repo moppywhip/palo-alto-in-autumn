@@ -36,9 +36,11 @@ import {robleVista} from './robleVista.js'
 import {hawthorne275} from './hawthorne275.js'
 import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
+import {terraceLibrary} from './calWellesleyLibrary.js'
+import {parkGround} from './calWellesleyPark.js'
 import {yaleRims} from './calYaleRims.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){
@@ -59,7 +61,7 @@ export function addLocalSites(w,insert){
 // Only the walking surface varies at these addresses. A spatial lookup
 // keeps steps, stoops and terraces off the hot path elsewhere in town.
 const floors=new Map()
-for(const site of [...sites,...yaleRims]){
+for(const site of [...sites,...yaleRims,parkGround]){
  if(!site.grade)continue
  const [x,z,X,Z]=site.extent
  for(let a=Math.floor(x/32);a<=Math.floor(X/32);a++)for(let b=Math.floor(z/32);b<=Math.floor(Z/32);b++){

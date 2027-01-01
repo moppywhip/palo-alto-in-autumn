@@ -20,7 +20,7 @@ const beds=[
  [-227.209,384.694,-224.896,384.125,.279],
  [-225.016,383.647,-224.758,380.826,.294]
 ]
-function blades(q,x,z,h,r,l){
+export function blades(q,x,z,h,r,l){
  const dry=h<.59,wide=dry?.53:1.11,b=q.b
  const n=l===2?71:l===1?33:12
  const angle=r.b(0,2*pi)
