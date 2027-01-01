@@ -82,20 +82,42 @@ for(const time of [50,57,76,101,122]){
 assert(meetings>180&&steps>2000,[meetings,steps].join(' '))
 console.log(steps,'observations,',meetings,'close passes. Theatre',street)
 
-// Check the whole segment, not just the knots of the smoothed route.
+// Visit each closest point along the smoothed route. The University
+// sidewalk goes beneath both platforms. Carry the walker's actual
+// ground layer into the crossing and check the full height of a person.
 for(const id of ['creek','village','lincoln','paly']){
  w.bike=false;w.go(0)
  assert(w.guide(targets.findIndex(t=>t.id===id)),id)
- const line=w.trail.line
- let near=Infinity
+ const line=w.trail.line,feet={...p}
+ let near=Infinity,underStation=false
  for(let j=1;j<line.length;j++){
   const [x,z]=line[j-1],[X,Z]=line[j],dx=X-x,dz=Z-z,len=Math.hypot(dx,dz)
+  const checks=[]
   for(const q of standing){
    const u=q.x-x,v=q.z-z
    if(Math.abs(u)>len+1||Math.abs(v)>len+1)continue
    const t=Math.min(1,Math.max(0,(u*dx+v*dz)/(len*len||1)))
-   near=Math.min(near,Math.hypot(u-t*dx,v-t*dz))
+   const gap=Math.hypot(u-t*dx,v-t*dz)
+   if(gap<1)checks.push({t,q,gap})
+  }
+  let from=0
+  checks.sort((a,b)=>a.t-b.t)
+  checks.push({t:1})
+  for(const {t,q,gap} of checks){
+   const steps=Math.max(1,Math.ceil((t-from)*len/.19))
+   for(let k=1;k<=steps;k++){
+    const s=from+(t-from)*k/steps
+    world.nav.move(feet,x+s*dx-feet.x,z+s*dz-feet.z)
+   }
+   from=t
+   assert(distance(feet.x,feet.z,x+t*dx,z+t*dz)<.025,`${id} blocked on leg ${j}`)
+   if(feet.cut?.street==='University Avenue'&&world.nav.floor(feet)<-5)underStation=true
+   if(!q)continue
+   const vertical=Math.abs(q.y-world.nav.floor(feet))
+   if(vertical>2.1)continue
+   near=Math.min(near,gap,distance(q.x,q.z,feet.x,feet.z))
   }
  }
- assert(near>.666,id+' '+near)
+ if(id==='village')assert(underStation,'Expected to walk beneath the station')
+ assert(Number.isFinite(near)&&near>.666,id+' '+near)
 }
