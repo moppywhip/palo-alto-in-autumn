@@ -17,7 +17,7 @@ p.put(f,[-309.536,-210.374,-309.356,-210.194,-294.152,-210.194,
  -294.152,-211.17,-309.536,-211.17],.155,0xc0b7a6,M.CONCRETE)
 export const picketWalk=p
 // The car is parked just inside the dropped sidewalk.
-const silver=lot(row(-307.502,-227.377,0,0,.016,[[10,0]],4.942,false))
+const silver=lot(row(-307.268,-227.377,0,0,.016,[[11,12]],4.187,false))
 export const houseCar=silver.add
 function fence(f,l,g,from,to,c,h,pickets=false){
  const q=span(f,...from,...to)
