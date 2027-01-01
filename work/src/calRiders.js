@@ -1,6 +1,7 @@
 // The Park Boulevard bike route jogs along California Avenue between
 // two T junctions. Keep through riders on the road, out of the WALK
 // BIKES underpass, the busy platform ramps and the plaza footways.
+import {nearTable,parkRise} from './calParkTable.js'
 import {ash} from './calAshPlan.js'
 import {stationCircuit} from './caltrainStrolls.js'
 import {campusGroup,campusFrame} from './campusLife.js'
@@ -53,7 +54,7 @@ function timetable(l){
  // braking envelope backwards and the pedal start forwards.
  for(let i=0;i<count;i++){
   const z=pos[3*i+2]
-  if(z>2461&&z<2508)pace[i]=min(pace[i],3.335)
+  if(z>2461&&z<2508||nearTable(pos[3*i],z))pace[i]=min(pace[i],3.335)
  }
  for(let i=count-2;i>=0;i--)pace[i]=min(pace[i],Math.sqrt(pace[i+1]**2+3.14*pitch))
  for(let i=1;i<count;i++)pace[i]=min(pace[i],Math.sqrt(pace[i-1]**2+1.928*pitch))
@@ -175,7 +176,7 @@ export function parkSteer(nav,t,time,frame,px,pz,people){
  for(const p of people)if(p!==t)space(p.x,p.z)
  const dx=t.x-a.lineX,dz=t.z-a.lineZ,len=dx*dx+dz*dz
  if(len<.45**2)return
- const clear=(x,z)=>nav.height(x,z)<.02&&!nav.occupied(x,z,.317)
+ const clear=(x,z)=>(nav.height(x,z)<.02||parkRise(x,z)!=null)&&!nav.occupied(x,z,.317)
  const open=w=>{
   const x=a.lineX+dx*w,z=a.lineZ+dz*w
   return clear(x-u*r,z-v*r)&&clear(x+u*r,z+v*r)&&clear(x,z)
@@ -189,5 +190,8 @@ export function parkSteer(nav,t,time,frame,px,pz,people){
    else b=h
   }
  }
- t.x=a.lineX+dx*m;t.z=a.lineZ+dz*m;t.y=.005
+ t.x=a.lineX+dx*m;t.z=a.lineZ+dz*m
+ const y=parkRise(t.x+u*r,t.z+v*r)??0,Y=parkRise(t.x-u*r,t.z-v*r)??0
+ t.y=(y+Y)*.5+.005
+ a.slope=(y-Y)/(2*r)
 }

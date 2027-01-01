@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {setPrinter} from '../src/atlas.js'
 import {World} from '../src/world.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
+import {nearTable,parkRise,tableTop} from '../src/calParkTable.js'
 import {crosswalks,zebraCrossings} from '../src/calZebras.js'
 import {checkCell} from '../src/verify.js'
 
@@ -27,12 +28,32 @@ crosswalks({nav:{disc(){},height:(x,z)=>g.height(x,z)}},(x,z,render,row,r)=>{
   for(let i=0;i<b.vi*5;i+=5){
    const X=b.v[i],Z=b.v[i+2]
    assert(hypot(X-x,Z-z)<r,'Object extends beyond its visible area')
-   if(!sign)assert(g.skin(X,Z)===1&&g.height(X,Z)<.036,'Stripe off road '+atAsh(X,Z))
+   if(!sign){
+    const rise=parkRise(X,Z)
+    if(rise!=null){
+     assert(Math.abs(b.v[i+1]-rise)<.018,'Paint above or below table '+atAsh(X,Z))
+     assert(Math.abs(g.height(X,Z)-rise)<.03,'Surface mismatch '+atAsh(X,Z))
+    }else assert(g.skin(X,Z)===1&&g.height(X,Z)<.036,'Stripe off road '+atAsh(X,Z))
+   }
    vertices++
   }
  }
 })
 assert.equal(signs,4)
+// Match the 3DEP longitudinal cut. The top stays flush with the
+// warning pad and both directions have room to climb the full rise.
+for(const u of [238.31,240.13,244.05,247.61,249.644]){
+ let y=0
+ for(let j=0;j<=200;j++){
+  const v=185.05+j*.05,p=f.sub(u,v)
+  assert(nearTable(p.x,p.z))
+  const z=g.height(p.x,p.z)
+  assert(Math.abs(z-y)<.0031,'Abrupt change in grade '+[u,v,z,y])
+  if(j>=69&&j<=131)assert(Math.abs(z-tableTop)<.001)
+  y=z
+ }
+ assert(Math.abs(y)<.001)
+}
 function approach([u,v]){
  const q=f.sub(u,v)
  const cut=[...data.diagonal,...data.ramps].find(([x,z])=>hypot(x-q.x,z-q.z)<.002)

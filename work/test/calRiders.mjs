@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {ash} from '../src/calAshPlan.js'
+import {parkRise} from '../src/calParkTable.js'
 import {parkFrame,parkRiders} from '../src/calRiders.js'
 import {Stride,pose,riding,transform} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
@@ -64,7 +65,7 @@ for(let i=0;i<count;i++){
  if(survey)for(const r of [-.857,0,.857])for(const s of [-.315,0,.315]){
   const X=x+u*r-v*s,Z=z+v*r+u*s
   assert.equal(g.skin(X,Z),1)
-  assert(abs(g.floor({x:X,z:Z}))<.039)
+  assert(abs(g.floor({x:X,z:Z})-(parkRise(X,Z)??0))<.039)
   assert(!g.occupied(X,Z,.216))
   samples++
  }
@@ -123,7 +124,7 @@ if(survey){
    if(hypot(p.x-x,p.z-z)<5)encounters++
    for(const k of [-.552,0,.552]){
     const X=x+u*k,Z=z+v*k
-    assert(g.height(X,Z)<.04&&!g.occupied(X,Z,.204))
+    assert(abs(g.height(X,Z)-(parkRise(X,Z)??0))<.04&&!g.occupied(X,Z,.204))
     for(const r of seen){
      if(r===q||abs(r.x-X)>2||abs(r.z-Z)>2)continue
      closest=min(closest,hypot(X-r.x,Z-r.z))

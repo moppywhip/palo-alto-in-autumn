@@ -92,6 +92,7 @@ import {eastHeight} from './eastHomes.js'
 import {ramonaCornerGrade} from './ramonaCorner.js'
 import {ramonaAddisonGrade} from './ramonaAddison.js'
 import {westShops,westWalls,westFootprint,westHeight,westPaved} from './westShops.js'
+import {nearTable,parkRise} from './calParkTable.js'
 import {reserveDiagonal} from './diagonal.js'
 import {aprons} from './aprons.js'
 import {onRamp} from './crosswalk.js'
@@ -474,6 +475,7 @@ export class Grounds{
    let grade=onRamp(p,x,z)
    if(grade!==null)return grade
   }
+  if(nearTable(x,z))return parkRise(x,z)??heights[this.skin(x,z)]
   return heights[this.skin(x,z)]
  }
  floor(p){

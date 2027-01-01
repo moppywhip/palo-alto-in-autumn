@@ -2,12 +2,13 @@
 // and longitudinal stripes. Higher brightness values occur on the paint.
 // Coordinates below are local to the outgoing arm, +z across the street.
 import {M,pi,TAU,abs,floor,sin,cos,hypot,round,min,max,rng,tint,clamp} from './palette.js'
+import {parkRise} from './calParkTable.js'
 import {grade} from './aprons.js'
 import {diagonalSurface} from './diagonal.js'
 import {Frame} from './mesh.js'
 import {pic,textFit} from './atlas.js'
 const white=0xece6d8,cement=0xb8afa1,glue=0x69645d
-const rise=.119,street=.028,length=1.496
+const street=.028,length=1.496
 export function paintCrossing(f,arm,l){
  const [name,a,hw,k,data]=arm
  const [style,lo,hi,hold]=data,span=hi-lo,mid=(lo+hi)/2
@@ -50,14 +51,15 @@ export function paintCrossing(f,arm,l){
   f.flat(hold,.023,-center*hw,.317,hw*(center*2-.024),white,M.WHITELINE)
  }
 }
-function height(t){return street+rise*clamp((t-.076)/(length-.076))}
+function incline(t,y){return y+(.147-y)*clamp((t-.076)/(length-.076))}
 export function onRamp(k,x,z){
  const [px,pz,u,v,w]=k
  const a=(x-px)*u+(z-pz)*v,b=(z-pz)*u-(x-px)*v
  if(k[8]==='apron')return grade(k,a,b)
  if(k[5])return diagonalSurface(k,a,b)
  if(abs(a)>w||b<-.278||b>length)return null
- return height(b)+max(0,(abs(a)-w+.421)/.421)*(.148-height(b))
+ const y=incline(b,parkRise(px,pz)??street)
+ return y+max(0,(abs(a)-w+.421)/.421)*(.148-y)
 }
 function curbWord(name){
  return pic('stamp/'+name,240,38,(c,w,h)=>{
@@ -67,13 +69,14 @@ function curbWord(name){
 }
 export function landing(b,r,l){
  const [x,z,a,w,name]=r
- const f=new Frame(b,x,z,a),v=w-.421
+ const f=new Frame(b,x,z,a),v=w-.421,start=parkRise(x,z)??street
+ const height=t=>incline(t,start)
  // Light brush-finished flares slope across the outer margin and down
  // the walking direction. The lower end overlaps the asphalt skin.
  const pt=(x,z,y=height(z))=>f.p(x,y,z)
  for(let s of [-1,1]){
   const outer0=pt(w*s,-.09,.148),outer1=pt(w*s,length,.148)
-  const toe=pt(v*s,-.09,street),top=pt(v*s,length)
+  const toe=pt(v*s,-.09,start),top=pt(v*s,length)
   if(s>0)b.quad(top,outer1,outer0,toe,cement,M.AGGREGATE)
   else b.quad(outer1,top,toe,outer0,cement,M.AGGREGATE)
   const A=pt(w*s,-.09,.012),B=pt(v*s,-.09,.012)
@@ -81,7 +84,7 @@ export function landing(b,r,l){
   else b.quad(outer0,toe,B,A,0x918b83,M.AGGREGATE)
   f.flat((v+.214)*s,.15,length+.081,.382,.134,0x968f85,M.AGGREGATE)
  }
- f.flat(0,street+.001,-.064,v*2,.284,0xc8bfae,M.AGGREGATE)
+ f.flat(0,start+.001,-.064,v*2,.284,0xc8bfae,M.AGGREGATE)
  b.quad(pt(-v,length),pt(v,length),pt(v,.076),pt(-v,.076),0xccc6b8,M.AGGREGATE)
  f.flat(0,.15,length+.067,v*2+.173,.148,0xbcb4a3,M.AGGREGATE)
  // Pale aggregate warning surface, clay soldier course and stamped name
