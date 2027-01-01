@@ -16,6 +16,7 @@ from boundary import belongs, offset
 import south
 import courtyard
 import memorial_room
+import memorial_court
 import frost
 import cantor
 import anderson
@@ -147,6 +148,7 @@ def locations(keys,bounds,models):
     y=y*(1.-k)+.085*k
     south.transplant(x,y,z,W)
     courtyard.plant(x,y,z,W)
+    memorial_court.roses(x,y,z,tags,keys)
     frost.landscape(x,y,z,keep)
     understory=np.isin(tags,[i for name,i in keys.items() if name.startswith(('bunchgrass_','shrub_'))])
     cantor.planting(x,z,keep,understory)

@@ -1,0 +1,19 @@
+# Memorial Court
+
+## Ground and planting
+
+The survey uses the [Open Campus Map](../CREDITS.md) Main Quad model, the [county’s 2025 orthophoto](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) and [2020 USGS 3DEP returns](https://usgs-lidar-public.s3.amazonaws.com/CA_SantaClaraCounty_2020/ept.json). Measurements below describe the reconstruction in metres. The stone threshold of the three arches fixes the south end. Positive depth goes toward the Oval. The walk centre is 1.214 m off the origin of the church frame. I shifted the lidar sample by −0.951 m across the frame and +0.72 m in depth to compare the paths with the colonnade.
+
+The centre walk is 3.554 m wide. A 2.272 m crossing at 147.62 m passes between the four rose beds. In the laser intensity data the diagonals have different slopes, about 0.911 and 0.943. Where the paving meets the walls, the edges disappear into the threshold. The grade there and on the last approach to the Oval interpolates between the surviving stone edges. The four sets of roses keep their original plant counts and varieties. The rows, concrete joints, individual granite setts, colours and weathering are estimates.
+
+## The Burghers of Calais
+
+[Stanford’s account](https://stanfordmag.org/contents/what-you-don-t-know-about-memorial-court) describes the reunion of all six figures at ground level here in 1998. The [Musée Rodin](https://www.musee-rodin.fr/en/musee/collections/oeuvres/monument-burghers-calais) identifies them. [The front view](https://commons.wikimedia.org/wiki/File:Les_Bourgeois_de_Calais,_Stanford_University,_California_USA_01.jpg), [rear](https://commons.wikimedia.org/wiki/File:B%C3%BCrger_von_Calais_in_Stanford_01.jpg), [left side](https://commons.wikimedia.org/wiki/File:Stoned_And_Schooled_(18498721).jpeg), [oblique view](https://commons.wikimedia.org/wiki/File:The_Burghers_of_Calais_-_panoramio.jpg) and [court elevation](https://commons.wikimedia.org/wiki/File:I_Stanford_University,_Palo_Alto,_CA,_USA.jpg) show how they stand on the cobbles. The 6.63 × 6.68 m pad has its own orientation, separate from the approach off the diagonal. The [inset plate](https://commons.wikimedia.org/wiki/File:Les_Bourgeois_de_Calais,_Stanford_University,_California_USA_02.jpg) and [marker record](https://www.hmdb.org/m.asp?m=231894) informed the title and placement. The text and lettering in the game are a new interpretation.
+
+The [Scan the World source](https://zenodo.org/records/21692951) depicts a single group in France. I divided the volume by figure, reconstructed the contact regions, modelled missing details and separate low bases, and reduced the meshes. I estimated the individual scale, position and yaw from the Stanford views and pad. The six figures in [Calais.glb](../assets/stanford/Calais.glb) are separate meshes in metres with the origin at the pad centre, positive X to the right and positive Z toward the inscription. The vertex colours include directional exposure, darkened cavities and worn highlights. See [credits and CC BY-NC-SA terms](../CREDITS.md) before reusing the meshes. In particular, the undersides, hands, faces, hidden folds, finish and placement are reconstructions.
+
+## Checks
+
+From `work` with the Stanford map cache and geometry environment set up, run `python3 test/memorial_court.py`. It checks the retained survey triangles, the replacement surfaces, the six closed meshes and clearance around the seven plaques.
+
+After a native build, run `sh mac/compile test/stanfordWalk.mm -o build/stanfordWalk` and `build/stanfordWalk < test/memorialCourt.walk`. The two aisles are tested in both directions. Short walks with tight turns exercise the third-person lens at 30–120 Hz. The last few centimetres of a near miss matter here. The shoulder may clear Jacques’s robe while the camera still has to retreat around an outstretched arm.

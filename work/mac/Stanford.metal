@@ -384,7 +384,24 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
   rough=.425f+.143f*age+.117f*pits;
   m=181;
  }
- if(look.record.w==-12||look.record.w==-13){
+ if(look.record.w==-12&&m==181){
+  // Memorial Court's dark waxed casts. The vertex colour includes
+  // hemispherical occlusion and wear on the high points. Disturb the
+  // sky reflection with uneven clay marks, fading at their pixel size.
+  float3 delta=p-float3(-1847.f,7.f,650.f);
+  float2 q=float2(delta.x+.619f*delta.y,delta.z+.457f*delta.y);
+  float footprint=max(length(dfdx(p)),length(dfdy(p)));
+  float grit=1.f-smoothstep(.001f,.008f,footprint);
+  float tool=1.f-smoothstep(.005f,.028f,footprint);
+  float3 dents=float3(noise(delta.xy*31.31f),noise(delta.yz*28.07f),
+                      noise(delta.zx*35.64f))-.5f;
+  float2 pits=float2(noise(q*101.78f),noise(q.yx*92.45f))-.5f;
+  n=normalize(n+dents*(tool*.267f)+float3(pits.x,pits.y,pits.x-pits.y)*(.117f*grit));
+  float residue=smoothstep(.55f,.829f,noise(q*5.32f)+.224f*dents.y);
+  base*=mix(float3(.69f,.725f,.785f),float3(.574f,.782f,.782f),residue);
+  base*=.968f+.126f*tool*dents.x+.17f*grit*pits.y;
+  rough=clamp(rough+.087f*residue+.15f*tool*dents.z,.25f,.46f);
+ }else if(look.record.w==-12||look.record.w==-13){
   // Brown-black cast bronze with a cooler residue in weathered patches.
   // Keep the specular response on the raised and polished surfaces.
   float2 stain=float2(p.y+.652f*p.x,.321f*p.x+p.z);

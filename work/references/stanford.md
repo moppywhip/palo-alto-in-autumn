@@ -1,5 +1,7 @@
 # Stanford at street level
 
+See [Memorial Court](memorialCourt.md) for the walk from the Oval to the Main Quad, the four rose beds and the six Rodin bronzes.
+
 ## Campus circulation
 
 The bike routes follow the shared paths along Palm Drive and the

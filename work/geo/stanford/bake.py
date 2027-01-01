@@ -21,6 +21,8 @@ from PIL import Image
 from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
+import memorial_court
+import burghers
 import memorial_room
 import memorial_arch
 import memorial_loft
@@ -229,7 +231,9 @@ class Library:
             inlay=-14
         if name=='rodin bronze frame':
             inlay=-13
-        if name=='rodin bronze relief':
+        if name=='court bronze':
+            kind=181
+        if name in ('rodin bronze relief','court bronze'):
             # Index the high-resolution surface as compact vertical
             # sections for collision and third-person camera sweeps.
             inlay=-12
@@ -281,6 +285,7 @@ class District:
         self.hmax = []
         self.oval = Oval()
         self.museum = museum_way.MuseumWay()
+        self.court = self.in_bounds(*memorial_court.city([0.,memorial_court.crossing]))
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -495,6 +500,8 @@ class District:
                 if name=='ground/ground-bundle-png.glb':
                     ix=anderson.ground(ni,material.get('name',''),v,ix)
                     ix=rodin.ground(ni,material.get('name',''),v,ix)
+                    if self.court:
+                        v,ix=memorial_court.excavate(ni,v,ix)
                     ix=self.museum.collect(ni,material.get('name',''),v,ix,source,material)
                 ix=self.oval.open_lanes(material.get('name',''),ni,v,ix)
                 if not len(ix):
@@ -651,6 +658,11 @@ def main():
         scene.overlay(None,south.build(False),'buildings','portal')
     if scene.in_bounds(courtyard.origin[0],courtyard.origin[2]):
         scene.overlay(None,courtyard.lower_garden(),'ground','sunken garden')
+    if scene.court:
+        scene.overlay(None,memorial_court.paving(),'ground','Memorial Court')
+        calais=rodin.asset('Calais.glb')
+        scene.overlay(calais,burghers.casts(calais),'buildings','Burghers of Calais')
+        scene.overlay(None,burghers.tablets(calais),'ground','Calais inscriptions')
     if scene.in_bounds(rodin.origin[0],rodin.origin[2]):
         gate=rodin.asset('Gates.glb')
         scene.overlay(gate,rodin.artifact(gate),'buildings','Gates of Hell')

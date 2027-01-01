@@ -39,11 +39,14 @@ struct CampusWalk {
  template<class F> static void cover(float2 lo,float2 hi,F&& visit){
   for(int a=cell(lo.x);a<=cell(hi.x);a++)for(int b=cell(lo.y);b<=cell(hi.y);b++)visit(key(a,b));
  }
- void addTree(float3 pos,float h,float radius,float crown=0,uint32_t family=0){
-  if(radius<.034f||h<.57f)return;
+ void addPost(float3 pos,float h,float radius,float crown=0,uint32_t family=0){
   auto ix=uint32_t(trunks.size());
   trunks.push_back({pos,h,radius,0,crown,family});
   cover(pos.xz-radius,pos.xz+radius,[&](int k){cells[k].trees.push_back(ix);});
+ }
+ void addTree(float3 pos,float h,float radius,float crown=0,uint32_t family=0){
+  if(radius<.034f||h<.57f)return;
+  addPost(pos,h,radius,crown,family);
  }
  static bool ornament(int detail){
   return detail==-17||detail==-18||detail==-20||detail==-31||
@@ -57,19 +60,21 @@ struct CampusWalk {
   // faces in one camera sweep. Reduce their dense surface samples to short
   // vertical columns once, using the same geometry that is sent to Metal.
   // Limit the conversion to complete runs. A run can straddle materials.
-  struct Post {float3 foot;float top;};
+  struct Post {float3 low,high;};
   std::unordered_map<uint64_t,Post> bronze;
   auto surfaceDetail=[&](uint32_t i){
    const auto& q=v[index[i]];
    return surfaces[(q.mat+64)*256+q.ao].detail;
   };
   auto sample=[&](float3 p){
-   constexpr float pitch=.154f;
+   // Measure the occupied part of each bin. The narrow aisles between
+   // the Calais figures leave only a few cm beyond shoulder clearance.
+   constexpr float pitch=.072f;
    int x=int(floorf(p.x/pitch)),z=int(floorf(p.z/pitch));
    uint64_t cell=(uint64_t(uint32_t(x))<<32)|uint32_t(z);
-   auto& post=bronze.try_emplace(cell,Post{{(x+.5f)*pitch,p.y,(z+.5f)*pitch},p.y}).first->second;
-   post.foot.y=std::min(post.foot.y,p.y);
-   post.top=std::max(post.top,p.y);
+   auto& post=bronze.try_emplace(cell,Post{p,p}).first->second;
+   post.low=simd_min(post.low,p);
+   post.high=simd_max(post.high,p);
   };
   for(uint32_t j=0;j<count;){
    float3 lo={1.e7f,1.e7f,1.e7f},hi=-lo;
@@ -81,7 +86,7 @@ struct CampusWalk {
     bool fine=true;
     for(auto i=j+3;i<stop;i+=3)if(surfaceDetail(i)!=kind){fine=false;break;}
     if(fine){
-     if(kind==-12)for(auto i=j;i<stop;i+=3)sample(v[index[i]].pos());
+     if(kind==-12)for(auto i=j;i<stop;i++)sample(v[index[i]].pos());
      j=stop;continue;
     }
    }
@@ -98,7 +103,12 @@ struct CampusWalk {
    j=stop;
   }
   for(const auto& [key,post]:bronze){
-   addTree(post.foot,std::max(.061f,post.top-post.foot.y),.111f);
+   const auto span=post.high-post.low;
+   const auto middle=(post.high+post.low)*.5f;
+   // Preserve short sections too, e.g. the hands. The vegetation filter
+   // discards any tree shorter than 57 cm.
+   addPost({middle.x,post.low.y,middle.z},std::max(span.y,.026f),
+           std::max(.019f,.5f*length(span.xz)+.006f));
   }
  }
  void nearby(Region& cache,float2 here,float pad,float stride){
@@ -251,7 +261,9 @@ struct CampusWalk {
   Sweep path(p,delta);
   for(auto& t:lens.trees){
    float3 top=t.origin+float3{0,t.h,0};
+   if(path.excludes(t.origin-t.r,top+t.r))continue;
    path.edge(t.origin,top,t.r+path.r);
+   path.cap(t.origin,t.r+path.r);
    path.cap(top,t.r+path.r);
   }
   for(auto& f:lens.faces)if(!path.excludes(f.lo,f.hi))path.face(f.a,f.b,f.c);

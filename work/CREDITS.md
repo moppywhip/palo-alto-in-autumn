@@ -26,6 +26,16 @@ https://www.openstreetmap.org/copyright
 * The yellow sculpture in front of the Cantor Arts Center depicts
   [Deborah Kass, *OY/YO*, 2019](https://museum.stanford.edu/exhibitions/deborah-kass-oyyo).
   The game uses a new mesh based on the dimensions of the Stanford installation.
+* The six casts of Auguste Rodin’s *The Burghers of Calais* in Memorial Court
+  (`Calais.glb` and those meshes in the game) adapt
+  [*The Burghers of Calais in Calais, France*](https://doi.org/10.5281/zenodo.21692951)
+  by Scan the World (MyMiniFactory), via 3DBigDataSpace. The original scan
+  and these adapted meshes are licensed under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+  Reuse of these sculptures is noncommercial and share-alike. Changes include
+  separating the group, reconstructing faces, hands, keys and drapery,
+  remeshing, adding individual bases and patina and fitting the arrangement
+  to Stanford’s court.
 * These models of Auguste Rodin's sculptures at Stanford use
   photographs by [Emw](https://commons.wikimedia.org/wiki/User:Emw).
   Those images and the resulting meshes and textures are licensed under
