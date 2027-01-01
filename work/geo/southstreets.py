@@ -1265,9 +1265,14 @@ def parking_entries(kerbs):
     mouths = [(cal_point(i,j),cal_point(i+n,j+m),w,taper,gid)
               for i,j,n,m,w,taper,gid in entries]
     mouths.extend([
+        ((778.248,1679.308),(778.248,1678.054),2.538,.534,48837),
         ((796.720,1690.457),(796.720,1691.457),1.949,.424,49092),
         ((801.457,1679.330),(801.457,1678.063),1.429,.436,48830),
-        ((810.456,1690.474),(810.456,1691.474),1.82,.451,49079)
+        ((810.456,1690.474),(810.456,1691.474),1.82,.451,49079),
+        # The corner garages open onto Middlefield, between the verge
+        # trees. The two breaks in the fence match the 3DEP curb returns.
+        ((847.776,1646.535),(846.522,1646.535),1.866,.474,48831),
+        ((847.850,1718.585),(846.596,1718.585),2.177,.489,49073)
     ])
     for (i,j),normal,w,taper,gid in mouths:
         p = Point(i,j)
@@ -1304,7 +1309,8 @@ def parking_entries(kerbs):
             u,v = -u,-v
         # West of El Camino the accessible drive slopes across the
         # full width of the older sidewalk to the mouth of the lot.
-        depth = {67574:2.374,67575:2.374,65650:2.374,66556:2.1}.get(gid,1.267)
+        depth = {67574:2.374,67575:2.374,65650:2.374,66556:2.1,
+                 48831:1.254,48837:1.254,49073:1.254}.get(gid,1.267)
         yield [x,z,u,v,w,depth,taper,gid,'apron']
 
 

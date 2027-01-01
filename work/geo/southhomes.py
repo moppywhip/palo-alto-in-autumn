@@ -39,6 +39,17 @@ lowell = [800.16,1700.91,803.47,1700.91,803.47,1699.1,807.93,1699.1,
           807.02,1712.65,812.48,1712.65,812.48,1719.03,809.54,1719.03,
           809.54,1724.04,800.16,1724.04]
 
+# At Middlefield the city outline was too far back from Lowell. Keep
+# the low wings and the offset garage in the bounds for tile visibility
+# and garden fitting. The front door is under the raised centre roof.
+lowell_corner = [
+    823.42,1701.46,830.02,1701.46,830.02,1700.31,836.92,1700.31,
+    836.92,1701.46,841.57,1701.46,841.57,1707.88,839.34,1707.88,
+    839.34,1715.81,840.14,1715.81,840.14,1721.27,833.12,1721.27,
+    833.12,1711.76,829.91,1711.76,829.91,1708.68,827.99,1708.68,
+    827.99,1710.38,823.42,1710.38
+]
+
 california = [
     187.55,2459.435,187.55,2467.388,193.36,2467.388,193.36,2468.46,
     199.146,2468.46,199.146,2467.388,202.33,2467.388,202.33,2467.926,
@@ -103,7 +114,7 @@ def city_shapes(data, geoms):
     known = tree_of(data['b'])
     # New roofs replace the two Bryant corner houses. Former 59342
     # was already missing from the 2020 returns and 2025 driveway.
-    used = {b[0] for b in data['b']} | {48105,48106,48107,49079,49080,59342} | set(bryant_rebuilt) | calsites.retired
+    used = {b[0] for b in data['b']} | {48105,48106,48107,49073,49079,49080,59342} | set(bryant_rebuilt) | calsites.retired
     source = []
     road = geoms['streets']
     sh.prepare(road)
@@ -174,6 +185,7 @@ def attach(data, geoms):
     corner = [
         [48105,0,5.05,1.348,california,15,10.95,[0,13,15,17,19],''],
         [48106,0,6.81,1.47,bryant,0,10.11,[0],''],
+        [49073,0,5.63,1.00,lowell_corner,2,14.98,[2],''],
         [49079,0,6.31,2.25,lowell,2,14.13,[2],''],
     ]
     for gid,(height,front,outline) in bryant_rebuilt.items():
@@ -189,7 +201,7 @@ def attach(data, geoms):
 def gardens(data, buildings, trees, geoms):
     # The double bay of 1955 Bryant opens north of its front path.
     # Its measured entry replaces the estimated drive through the pole.
-    skip = {47854,48105,48106} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
+    skip = {47854,48105,48106,49073} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
     plots,index,trunks = yard_plots(data,buildings,geoms,footprint,extent)
     for row in buildings:
         if row[0] in skip:

@@ -1,6 +1,7 @@
 // Public street furniture. All dimensions in metres; signal timing also drives
 // the simulated queues in traffic.js. Local +Z points toward approaching cars.
 import {sideStreetAt,sideStreetPaint,sideStreetPosts} from './calSideStreets.js'
+import {atLowell,lowellPost} from './lowellJunction.js'
 import {standards} from './stanfordCenter/paving.js'
 import {site} from './stanfordMall/axis.js'
 import {Frame,up,segment,projectToSegment,unit} from './mesh.js'
@@ -291,6 +292,10 @@ export function junctions(world,insert){
     const ornate=signal&&!arterial&&abs(z)<1.135&&x>=-86&&x<622&&simple
     const main=ornate&&x===0
     let spot
+    if(atLowell(x,z)){
+     const [u,v]=lowellPost
+     spot=new Frame(null,u,v,a-pi*.5,nav.height(u,v))
+    }
     if(main){
      let [u,v]=emersonFoot(axis,a)
      spot=new Frame(null,u,v,a-pi*.5,nav.height(u,v))
@@ -313,6 +318,7 @@ export function junctions(world,insert){
    }
    if(!simple)continue
    if(stop)draw(paintLine,f.sub(h+5.588,-w*.42,-pi/2))
+   if(atLowell(x,z))continue
    if(city||arterial||all){
     for(let d of [-1,1]){
      if((arms[j][5]||0)&(d<0?1:2))continue

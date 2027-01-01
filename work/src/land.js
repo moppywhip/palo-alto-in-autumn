@@ -1,3 +1,4 @@
+import {atLowell,lowellLimit} from './lowellJunction.js'
 import {curbJoint} from './curbJoint.js'
 import {connected} from './campusBoundary.js'
 import {courtWell} from './flagshipWell.js'
@@ -198,6 +199,8 @@ export function markings(b,r,lod,guides,intersections=[]){
    if(l>0){
     for(let s of [-1,1])f.flat((head-tail)/2,.012,split+s*.1,l,.087,0xe9b34f,M.WHITELINE)
     if(kind===3&&hw>6.4)for(let s of [-1,1])for(let i=-len*.5+head+2;i<len*.5-tail-1.6;i+=8){
+     // The extra through lane ends at the taper north of Lowell.
+     if(name==='Middlefield Road'&&f.z>1538&&f.z<1686&&f.p(i,0,0)[2]>1607)continue
      f.flat(i,.016,s*3.56,3,.094,0xf2e8cf,M.WHITELINE)
      if(hw>11)f.flat(i,.016,s*7.1,3,.094,0xf2e8cf,M.WHITELINE)
     }
@@ -211,6 +214,7 @@ export function junction(b,record,lod){
  // The bike boulevard supplies its own diverters, crossing paint and stops.
  if(abs(x-170.5)<1.7&&z>1530&&z<2534)return
  if(z>2179&&sideStreetAt(roads))return
+ if(atLowell(x,z))return lowellLimit(b,lod)
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm

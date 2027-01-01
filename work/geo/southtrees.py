@@ -215,7 +215,7 @@ def tree_reviews():
     fit as the rest of the town, preserving the species behind each one.
     """
     base = Path(__file__).parent
-    removed, added = [], []
+    removed, added, post_survey = [], [], set()
     for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'YaleWest', 'Oxford', 'WestGrant', 'ParkSouth', 'Cambridge', 'Mayfield', 'Wellesley'):
         review = json.loads((base/f'cal{name}Trees.json').read_text())
         removed.extend(cal_point(*uv) for uv in review['remove'])
@@ -228,6 +228,7 @@ def tree_reviews():
     for name in ('bryantApproach', 'bryantRinconada', 'lowell'):
         review = json.loads((base/f'{name}Trees.json').read_text())
         removed.extend(review['remove'])
+        post_survey.update(map(tuple,review.get('postSurvey',[])))
         for x,z,h,r,d,form,sp in review['add']:
             added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
     removed.extend(bryant_review.keys())
@@ -235,7 +236,7 @@ def tree_reviews():
         if entry is not None:
             x,z,h,r,d,form,sp = entry
             added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))
-    return removed, added
+    return removed, added, post_survey
 
 
 def displaced(x, z, removed, added):
@@ -267,7 +268,7 @@ def fit(data,geoms):
     # The Coleridge and Churchill frontage review crosses the seam.
     # Keep every old crown outside the edited sites and use its outline
     # as context for its new neighbours on either side of the join.
-    removed, added = tree_reviews()
+    removed, added, post_survey = tree_reviews()
     near_old = [p for p in removed if p[1]<join+.51]
     new_old = [r for r in added if r[0][1]<join+1.472]
     data['t'] = [t for t in data['t'] if not sh.contains_xy(footprint,*t[:2])
@@ -284,7 +285,13 @@ def fit(data,geoms):
     inferred(rows,ok)
     rows = review_avenue(rows,head,removed,added)
     out = canopy.fit(rows, workers=1)[head:]
-    for t,(_,_,sp) in zip(out,rows.rows[head:]):
+    for t,(src,form,sp) in zip(out,rows.rows[head:]):
+        # Some photographed replacements stand under a crown that was
+        # still present at the time of the laser survey. Retain their
+        # measured form without borrowing spread or tilt from the old tree.
+        if tuple(t[:2]) in post_survey:
+            t[3:6] = src[3:6]
+            t[8] = [form,0,0,0,0,0,0]
         if sp:
             t.append(sp)
     print('Southern trees',count,'city and landmark',len(out)-count,'private crowns',flush=True)
