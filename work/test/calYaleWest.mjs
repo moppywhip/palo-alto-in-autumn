@@ -4,6 +4,9 @@ import {World} from '../src/world.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {localSites} from '../src/localSites.js'
 import {oliveCourt} from '../src/calYaleOliveCourt.js'
+import {yaleSheds} from '../src/calYaleSheds.js'
+import {yaleVictorian} from '../src/calYaleVictorian.js'
+import {yaleDormer} from '../src/calYaleDormer.js'
 import {yaleGrey} from '../src/calYaleGrey.js'
 import {oliveFlats} from '../src/calYaleOlive.js'
 import {yaleCorner} from '../src/calYaleCottage.js'
@@ -13,7 +16,7 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const w=new World(data),g=w.nav,f=ash(null)
-const ids=[...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt]
+const ids=[...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds]
 const where=({x,z})=>atAsh(x,z).map(n=>+n.toFixed(3))
 let steps=0,highest=0
 function follow(path,increment,limit){
@@ -77,8 +80,28 @@ both([[-325.236,-138.874],[-325.537,-117.787]],.042)
 for(let point of [[-329.7,-129.046],[-328.05,-132.21],[-328.03,-124.969]])blocked(...point)
 both([[-345.51,-133.614],[-350.65,-133.566],[-351.019,-137.361],[-354.07,-137.361],[-354.07,-145.487]],.052)
 for(let point of [[-362.31,-144.16],[-356.75,-144.23],[-358.19,-141.493]])blocked(...point)
+for(let offset of [-.142,0,.142]){
+ both([[-325.511+offset,-122.61],[-325.614+offset,-100.47]],.048)
+ both([[-325.035,-107.201+offset],[-329.972,-107.317+offset],[-329.972,-111.408]],.152)
+}
+for(let point of [[-332.583,-107.455],[-328.043,-105.8],[-335.117,-119.055],
+ [-347.946,-118.446],[-329.947,-112.037]])blocked(...point)
+for(let offset of [-.189,0,.189]){
+ both([[-325.441+offset,-104.92],[-325.416+offset,-76.479]],.048)
+ both([[-325.385,-102.613+offset],[-339.73,-102.615+offset],[-352.335,-102.814+offset]],.038)
+ both([[-325.372,-81.821+offset],[-332.519,-81.821+offset]],.138)
+}
+for(let point of [[-344.714,-100.31],[-327.043,-84.11],[-333.187,-81.811],[-331.808,-84.684],
+ [-329.219,-76.135],[-324.46,-83.397],[-344.663,-81.176]])blocked(...point)
+for(let d of [-.119,0,.119]){
+ both([[-352.185,-102.532+d],[-360.526,-102.83+d],[-360.519,-88.201]],.051)
+ both([[-361.999+d,-100.006],[-362.117+d,-107.806]],.044)
+ both([[-356.156+d,-109.056],[-356.196+d,-116.759]],.047)
+}
+for(let point of [[-353.807,-96.323],[-354.561,-117.931],[-361.324,-108.442],
+ [-356.132,-91.184],[-364.459,-90.589],[-359.12,-92.753]])blocked(...point)
 const ramps=g.aprons.filter(k=>ids.some(t=>t.id===k[7]))
-assert.equal(ramps.length,5)
+assert.equal(ramps.length,7)
 for(const r of ramps){
  const [x,z,u,v,W,h,flare,id]=r
  for(let s=-W+.011;s<W;s+=.112){

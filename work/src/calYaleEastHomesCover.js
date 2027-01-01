@@ -31,7 +31,7 @@ function point(j,a){
  const dy=(j<4?wheel*(.122-.035*j)+pleat*.63:0)
  return [A+pleat*t,y+dy,v*curve(s,p)+(pleat+wing+tuck)*s]
 }
-function skin(q,l){
+function skin(q,l,cover){
  const b=q.b,n=l===2?88:l?48:22,h=drape.length
  const mesh=drape.map((_,j)=>Array.from({length:n},(_,i)=>q.p(...point(j,TAU*i/n))))
  const ix=b.vi
@@ -40,14 +40,14 @@ function skin(q,l){
   const tang=sub(mesh[j][(i+1)%n],mesh[j][(i+n-1)%n])
   const rise=sub(mesh[Math.min(j+1,h-1)][i],mesh[Math.max(j-1,0)][i])
   const f=normal(rise,tang)
-  const c=j?tint(cloth,.955+.036*j/(h-1)):hem
+  const c=j?tint(cover,.955+.036*j/(h-1)):hem
   b.vert(mesh[j][i],f,c,M.FABRIC,i*3/n,j*.138)
   if(!j)continue
   const u=ix+j*n+i,v=ix+j*n+(i+1)%n
   b.idx(u-n,u,v)
   b.idx(u-n,v,v-n)
  }
- const k=b.vert(q.p(-.264,1.488,0),[0,1,0],cloth,M.FABRIC,0,0)
+ const k=b.vert(q.p(-.264,1.488,0),[0,1,0],cover,M.FABRIC,0,0)
  for(let i=0;i<n;i++)b.idx(k,k-n+(i+1)%n,k-n+i)
  if(!l)return
  for(let i=0;i<n;i++){
@@ -63,7 +63,9 @@ function skin(q,l){
  }
 }
 export function coveredCar(f,l,g){
- const q=f.sub(-312.791,-248.964,-pi/2+.011)
+ return drapedSedan(f.sub(-312.791,-248.964,-pi/2+.011),l,g)
+}
+export function drapedSedan(q,l,g,cover=cloth){
  if(g){g.rect(q,0,0,4.247,1.739,.089);return}
  q.box(0,.338,0,3.263,.265,1.308,0x25252a,M.MATTE,47)
  for(let i of [-1,1])for(let j of [-1,1]){
@@ -80,5 +82,5 @@ export function coveredCar(f,l,g){
    }
   }
  }
- skin(q,l)
+ skin(q,l,cover)
 }

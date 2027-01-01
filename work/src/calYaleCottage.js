@@ -3,6 +3,7 @@
 import {M,pi} from './palette.js'
 import {site,solids} from './calAshPlan.js'
 import {pane,downpipe} from './calAshMasonry.js'
+import {verge,pitched} from './calYaleGable.js'
 import {facet} from './willowApproachCraft.js'
 import {garden,grounds,garageDrive,car} from './calYaleCornerGarden.js'
 
@@ -12,32 +13,6 @@ const rise=5.121,pitch=.397
 const front=f=>f.sub(-334.393,-186.702,pi)
 const garage=f=>f.sub(-330.834,-158.592,-pi/2)
 const main=f=>f.sub(-336.244,-179.574)
-
-function verge(q,w,h,d,l,c=chalk){
- const y=h-w*d
- q.b.tri(q.p(-w,y,.016),q.p(w,y,.016),q.p(0,h,.016),c,M.CLAP,[-q.v,0,q.u])
- // Both halves of the bargeboard meet on a true vertical mitre.
- const rake=(X,z,a,b,color)=>{
-  for(const [L,R] of [[-X,0],[0,X]]){
-   const p=(x,t,k=0)=>q.p(x,h-d*Math.abs(x)-t,z+k)
-   q.b.quad(p(L,b),p(R,b),p(R,a),p(L,a),color,M.PLANK)
-   q.b.quad(p(L,b,-.106),p(R,b,-.106),p(R,b),p(L,b),color,M.PLANK)
-  }
- }
- rake(w+.356,.343,0,.167,cream)
- if(l){
-  rake(w,.22,.167,.262,dove)
-  for(let s of [-1,1])q.box(s*w*.659,y+(h-y)*.327-.322,.168,.095,.105,.421,cream,M.PLANK,29)
- }
-}
-// Ridge runs in local z. Extend the plane to the rake at either end.
-function pitched(q,w,h,d,start,end,color=lichen){
- for(const s of [-1,1]){
-  const x=s*(w+.391)
-  facet(q,[0,start,x,start,x,end,0,end],u=>h-s*u*d,color,M.ROOF,.104,dove)
-  q.box(x,h-(w+.391)*d-.071,(start+end)/2,.098,.164,end-start+.018,cream,M.PLANK,31)
- }
-}
 
 function canopy(f,l){
  const q=main(f),b=front(f)
