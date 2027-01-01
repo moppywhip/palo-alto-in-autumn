@@ -3,6 +3,7 @@
 // Use the same polygon for the whole upper face so that its grain
 // continues across the fan of triangles.
 import {abs,min,max,pi,TAU,sin,cos,hypot,floor,ceil,mix,clamp,rng,tint,blend,M} from './palette.js'
+import {clip} from './stoneCut.js'
 import {Frame} from './mesh.js'
 import {lathe} from './tableware.js'
 import {stair,steps520} from './ramona520Plan.js'
@@ -14,17 +15,6 @@ const blue=0x285caa,vermilion=0xe73541
 const {X,Z,n,inner,outer,m,run,rise,floor:y0}=stair
 const y=t=>y0+rise*t
 
-// Half-plane clipping for the polygonal flagstones.
-function clip(poly,x,z,r){
- let result=[]
- for(let i=0,j=poly.length-1;i<poly.length;j=i++){
-  const [a,b]=poly[i],[u,v]=poly[j]
-  let A=a*x+b*z-r,B=u*x+v*z-r
-  if((A>0)!==(B>0))result.push([mix(a,u,A/(A-B)),mix(b,v,A/(A-B))])
-  if(A<=0)result.push([a,b])
- }
- return result
-}
 function paver(f,pts,height,base,c,l,space=.016,material=M.CUT_STONE){
  if(pts.length<3)return
  const count=pts.length,b=f.b,x=pts.reduce((u,p)=>u+p[0],0)/count,z=pts.reduce((v,p)=>v+p[1],0)/count

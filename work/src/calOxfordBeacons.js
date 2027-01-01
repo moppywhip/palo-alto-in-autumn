@@ -10,8 +10,8 @@ const steel=0x939894,zinc=0xbfc2ba,black=0x292b29,shadow=0x181a19,paper=0xf2f0dd
 const yellow=0xe2a636
 function anchor(q,l,h){
  q.pole(0,0,-.029,.136,.274,0xa09d94,M.CONCRETE,.268,8)
- q.pole(0,0,.107,.137,.224,steel,M.METAL,.213,10)
- q.pole(0,0,.244,.136,.197,zinc,M.METAL,.142,12)
+ q.pole(0,0,.107,.137,.224,steel,M.METAL,.213,10,'end')
+ q.pole(0,0,.244,.136,.197,zinc,M.METAL,.142,12,'end')
  q.pole(0,0,.379,h-.379,.139,zinc,M.METAL,.072,l?12:8)
  q.pole(0,0,h-.022,.087,.081,steel,M.METAL,.061,8)
  if(!l)return
