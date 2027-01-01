@@ -22,6 +22,7 @@ from gltf import Model, turn, origin, rotation, streets
 from source import inputs, cache, correct, work
 import memorial
 import memorial_court
+import court_portal
 import burghers
 import memorial_room
 import memorial_arch
@@ -307,6 +308,10 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name==court_portal.hall:
+                ix=court_portal.retain(material.get('name',''),coords,ix)
+                if not len(ix):
+                    continue
             if name==memorial.hall:
                 ix=memorial.entrance(material.get('name'),coords,ix)
             if name==bing.hall:
@@ -445,6 +450,9 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name==court_portal.hall and material.get('name')=='quad_walk_tiles':
+                v,ix=court_portal.clear_walk(v,ix)
+                mid=v['p'][ix].mean(axis=1)
             if name in green_library.halls:
                 v,ix=green_library.retain(name,material.get('name'),v,ix)
                 if not len(ix):
@@ -540,6 +548,8 @@ class District:
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
+        if name==court_portal.hall and self.in_bounds(*court_portal.datum[::2]):
+            self.overlay(None,court_portal.passage(),'buildings','Main Quad portal')
         if name==bing.hall:
             self.overlay(None,bing_lobby.floors(),'ground','Bing foyer')
             self.overlay(None,bing_lobby.foyer(),'buildings','Bing curtain wall')
