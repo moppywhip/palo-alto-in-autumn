@@ -41,7 +41,10 @@ function approach(t,bike){
  meters+=w.trail.total
  const crossing=t.id==='walk:rail-cal'?passage:calTunnel
  let crossed=false
- for(let i=0;w.guiding&&i<14000;i++,frames++){
+ // Allow time at signals and on the ramp switchbacks. The longest
+ // southern walks now take over nine minutes even at the fastest pace.
+ const limit=30*(115+w.trail.total/(bike?8.4:5.12))
+ for(let i=0;w.guiding&&i<limit;i++,frames++){
   tick()
   if(p.cut?.street===crossing&&p.x> -196&&p.x< -192&&w.height< -2.6)crossed=true
  }

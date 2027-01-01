@@ -1,3 +1,4 @@
+import {curbJoint} from './curbJoint.js'
 import {connected} from './campusBoundary.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
@@ -32,22 +33,6 @@ export function ground(b,p){
  // An integral repeat offset identifies athletic surfaces while
  // preserving the repeating texture on nearby courts.
  if(kind>=13&&kind<=16)for(let j=start;j<b.vi;j++)b.v[5*j+3]-=4096
-}
-// Share a miter at each point on the survey line. Separate boxes leave
-// square ends sticking into the gutter at every corner planting bed.
-function curbJoint(p,j){
- const x=p[j],z=p[j+1]
- function axis(i){
-  const w=x-p[i],h=z-p[i+1],d=hypot(w,h)
-  return d>1e-5?[-h/d,w/d]:null
- }
- let A=j>0?axis(j-2):null,B=j+2<p.length?axis(j+2):null
- if(!A&&!B)return ()=>[x,0,z]
- if(!B)B=[-A[0],-A[1]]
- if(!A)A=[-B[0],-B[1]]
- const inv=1/max(.62,1-A[0]*B[0]-A[1]*B[1])
- const u=(A[0]-B[0])*inv,v=(A[1]-B[1])*inv
- return (d,y)=>[x+d*u,y,z+d*v]
 }
 function band(b,A,B,close,crest){
  const strip=(d,y,s,Y,c,n,a=1)=>b.quad(A(d,y),B(d,y),B(s,Y),A(s,Y),c,M.CONCRETE,n,null,a)

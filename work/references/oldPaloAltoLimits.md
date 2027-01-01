@@ -8,9 +8,13 @@ The campus boundary turns west at city z 2140, where the approach to El Camino m
 
 ## College Terrace
 
-Between z 2308 and 2644, the map extends to x −978. This clears the open stairs, parking aisles and service courts behind the facades on Yale. Both planted circles at College and Cambridge remain within the walkable area. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
+Between z 2308 and 2644, the map extends to x −1133. This clears the open stairs, parking aisles and service courts behind the facades on Yale, the gravel path at Cambridge and the Park Williams carports. The west side of the library loop approaches the edge. Both planted circles at College and Cambridge remain within the walkable area. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
 
 The rendering survey runs 200 m farther west than its old x −953 cut, as far as x −1153 between z 2140 and 2805. It includes both ends of Wellesley and the curved section around the island, plus Williams and the two avenues. The January fit has 587 trees and 160 buildings counted by the centre of the roof bounding box within the strip. Replacing the Stanford edge and the city ground together keeps both sides of the former seam at the same grade. `test/collegeTerrace.mjs` follows the city road centrelines and offsets, then checks both sidewalks on each block of College and California. The collection limits and the walking limits can be adjusted independently.
+
+## From Sheridan to Page Mill
+
+South of Grant the playable edge passes the Ivy Park drive and follows the playing fields to z 2930 between x −916 and −759. The full path past the [Mayfield pitches](calMayfield.md), the bus shelter and the near corner of Page Mill is inside the boundary. The traffic light cycle, lane paint and grade extend beyond the walking area. The opposite side of Page Mill is still scenery.
 
 ## Park Boulevard to the station
 

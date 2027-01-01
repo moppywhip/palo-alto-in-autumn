@@ -2,6 +2,7 @@
 // All stages look up the same city id. Exceptions to the footprint (steps,
 // porches and open ground) must apply before both walking and rendering.
 import {calAsh} from './calAsh.js'
+import {mayfieldSite} from './calMayfield.js'
 import {calYale} from './calYale.js'
 import {oliveCourt} from './calYaleOliveCourt.js'
 import {yaleSheds} from './calYaleSheds.js'
@@ -37,7 +38,7 @@ import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 import {yaleRims} from './calYaleRims.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

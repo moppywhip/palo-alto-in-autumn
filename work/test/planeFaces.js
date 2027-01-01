@@ -80,7 +80,7 @@ export function checkSiteFaces(sites,data,localSites,inspect){
    assert(data.localSites.includes(site.id))
    const b=new Batch(),r=data.b.find(r=>r[0]===site.id)
    site.draw(b,r,l)
-   site.extra?.({lotCars:[],nav:{rect(){},post(){}}},(x,z,draw,object)=>draw(b,object,l))
+   site.extra?.({lotCars:[],light:{add(){}},nav:{rect(){},post(){},wall(){},disc(){}}},(x,z,draw,object)=>draw(b,object,l))
    inspect?.(site.id,b,l)
    surfaces(b,l,site.id,seen,groups)
    triangles+=b.ii/3

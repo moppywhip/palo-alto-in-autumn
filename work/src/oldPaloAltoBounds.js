@@ -5,7 +5,7 @@ export const bryant=[-310,town[3],397,2644]
 // Yale drifts west as it runs north. Clear both walks past the two
 // traffic circles and across Oxford, including the narrow rear courts.
 // Grant keeps its narrower approach.
-export const california=[-978,2308,bryant[0],bryant[3]]
+export const california=[-1133,2308,bryant[0],bryant[3]]
 export const oxford=[-976,2156,bryant[0],california[1]]
 export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
 // Walkable ends of the side streets. Keep the unsurveyed approaches
@@ -19,17 +19,21 @@ export const southPark=[sheridan[2],grant[3],-256,2768]
 const parkRow=[sheridan[0],southPark[1],southPark[2],southPark[3]]
 // Sheridan runs diagonally across the old southern edge. Keep the
 // full walk past the Ivy Park drive on the surveyed side of Ash.
-export const sheridanGardens=[-795,sheridan[3],-570,2858]
+export const sheridanGardens=[sheridan[0],sheridan[3],-570,2858]
+// The Mayfield pitches and the walk behind the southern goals reach
+// almost to Page Mill. Keep the entire path up to the El Camino corner.
+export const mayfield=[sheridan[0],sheridanGardens[3],-759,2930]
 // The station parking aisle and the service lane meet the north walk
 // of Grant. The ground between them belongs to the same walkable row.
 export const platforms=[grant[2],bryant[3],-179,2706]
 const stationRow=[grant[0],bryant[3],platforms[2],platforms[3]]
 export const oregon=[116,bryant[3],225,2660.05]
-export const southernEnds=[grant,sheridan,sheridanGardens,southPark,platforms,oregon]
+export const southernEnds=[grant,sheridan,sheridanGardens,mayfield,southPark,platforms,oregon]
 export const southLimit=Math.max(...southernEnds.map(end=>end[3]))
 export function southSpur(x,z){
  if(z<=stationRow[3]&&x>=stationRow[0]&&x<=stationRow[2])return stationRow
  if(z>grant[3]&&z<=parkRow[3]&&x>=parkRow[0]&&x<=parkRow[2])return parkRow
+ if(z>sheridanGardens[3]&&x>=mayfield[0]&&x<=mayfield[2])return mayfield
  if(z>sheridan[3]&&x>=sheridanGardens[0]&&x<=sheridanGardens[2])return sheridanGardens
  if(x>=grant[0]&&x<=grant[2]){
   if(z>grant[3]&&x<=sheridan[2])return sheridan

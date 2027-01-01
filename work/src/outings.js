@@ -50,7 +50,9 @@ export const southernOutings=[
  view('rail-cal','Caltrain to Palo Alto','California Avenue Station · Northbound',-188.0385,2594.8831,3.1419,-.025,
   'Ride train from California Ave to downtown Caltrain San Francisco'),
  stop('college-terrace','College Terrace','Yale Street · Cambridge Avenue',-899.8064,2451.6822,165.646,5.91,
-  'Yale Street and Cambridge Avenue College Ave')
+  'Yale Street and Cambridge Avenue College Ave'),
+ stop('mayfield-fields','Mayfield Soccer Complex','2700 El Camino Real · Page Mill Road',-837.05956,2815.61238,-126.054,2,
+  'Stanford Palo Alto Community Playing Fields turf football soccer picnic tables')
 ]
 
 // These four views keep the same Explore IDs and standing points when

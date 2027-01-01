@@ -607,6 +607,8 @@ vertex Cast shadowMap(device const Vertex* v [[buffer(0)]],constant Frame& f [[b
 // of wires over the footprint of a pixel to avoid a crawl on the turn.
 // The whole-number UV bias preserves the other platform's tile pattern.
 inline float2 wirePosition(float2 uv){
+ // Square rope mesh on rolling goals, recorded in metres of netting.
+ if(uv.x>=255.f)return (uv-float2(256.f,0.f))/.119f;
  float2 d=(uv-float2(64.f,0.f))*float2(2.22f/.070f,2.28f/.083f);
  return float2(d.x+d.y,d.x-d.y);
 }
@@ -631,6 +633,7 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
+#include "Mayfield.metal"
 #include "Drapery.metal"
 #include "Surface.metal"
 #include "Ramona.metal"
@@ -789,6 +792,8 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   lateral=normalize(lateral)*sign(dot(lateral,dfdx(p))*dfdx(st.x)+dot(lateral,dfdy(p))*dfdy(st.x));
   float3 downhill=normalize(float3(n.x,0,n.z)-n*dot(n.xz,n.xz));
   n=normalize(n+clear*(lateral*sin(2*pi*u)*.714f+downhill*seam*.116f));
+ }else if(m==207){
+  playingFields(i.uv,base,n);
  }else if(m==194){
   // Fine flecks in the poured rubber at the playground. World-space
   // projection continues up the mound. Fade the grain below one pixel.
@@ -1506,6 +1511,16 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
                 smoothstep(.96f,1.31f,.781f*rough+.549f*fading);
   float broad=noise(st*2.45f);
   base*=(.68f+.261f*aggregate+.147f*broad)*(1.f-.571f*loss);
+ }else if(m==208){
+  // Weathering steel. The irregular oxide and fine vertical traces are
+  // fixed in world space. Retire the fine grain below one screen pixel.
+  float2 st=float2(p.x-.71f*p.z,p.y+.37f*p.z);
+  float footprint=length(fwidth(st));
+  float oxide=noise(st*4.2f+noise(st*1.78f)*1.75f);
+  float runs=noise(st*float2(61,3.37f));
+  float grain=(noise(st*237.f)-.5f)*(1.f-smoothstep(.001f,.005f,footprint));
+  float streak=(runs-.5f)*(1.f-smoothstep(.003f,.026f,footprint));
+  base*=float3(.832f,.808f,.774f)+float3(.356f,.392f,.431f)*oxide+streak*.122f+grain*.27f;
  }else if(m==180){
   // Mineral traces in the worn castings. Weight the patina by
   // exposure to rainfall and leave bronze under overhanging forms.

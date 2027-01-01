@@ -128,6 +128,7 @@ import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
+import {atAsh} from './calAshPlan.js'
 import {town,bryant,oxford,california,westOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
 const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
@@ -727,6 +728,12 @@ export class Grounds{
  }
 }
 export function district(x,z,data){
+ if(data?.oldPaloAlto&&z>2236&&x< -750){
+  const [u,v]=atAsh(x,z)
+  if(u< -308&&v> -107&&v< -97)return 'Cambridge Avenue'
+  if(u< -307&&v> -313&&v< -13)return 'College Terrace'
+  if(u>=-353&&u< -216.49&&v>210.86&&v<385.1+Math.max(0,u+281)*.079)return 'Mayfield Soccer Complex'
+ }
  if(data?.oldPaloAlto&&z>=oxford[1]&&x< -182.7)return x> -215&&z>=2488?'Caltrain':'California Avenue'
  if(atStanford(x,z))return 'Stanford'
  // Neighborhood names are wayfinding cues. Follow the cross streets

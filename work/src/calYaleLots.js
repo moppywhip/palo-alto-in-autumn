@@ -32,8 +32,8 @@ export function lot(...rows){
   },
   mark(f,l){
    if(!l)return
-   for(let {x,z,dx,dz,a,park,length,stop,endInset=0} of rows){
-    for(let i=0;i<=park.length;i++){
+   for(let {x,z,dx,dz,a,park,length,stop,endInset=0,sharedEnd=false} of rows){
+    for(let i=0;i<=park.length-Number(sharedEnd);i++){
      const q=f.sub(x+(i-.5)*dx,z+(i-.5)*dz,a)
      // At a corner where two banks meet, stop the final line short.
      const inset=i===park.length?endInset:0

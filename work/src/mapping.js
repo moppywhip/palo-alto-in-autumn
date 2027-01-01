@@ -1,3 +1,4 @@
+import {fieldMap} from './calMayfieldPlan.js'
 import {mallMap} from './stanfordMall/index.js'
 import {alongTrack,bankCrossings} from './trackWalk.js'
 import {point,ramps} from './homerPlan.js'
@@ -12,7 +13,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {campusEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {bryant,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -74,6 +75,7 @@ function southernLabels(data){
  }
  return [['OLD PALO ALTO',96,1894,0,.18,1],
   ['California Ave Station',trackCenter(calStop,true),calStop,-Math.PI/2,.82],
+  ['MAYFIELD',-856.45,2823.56,-.08857,.655,1],
   ...Array.from(roads.values(),r=>r.label)]
 }
 export function mapGuide(data){
@@ -97,6 +99,7 @@ export function baseMap(ctx,data,drawCampus){
   ctx.fillStyle=['#e6e6ce','#fffdf5','#f1ecdd','#f2e5ce','#edc5a6','#e4e0d5','#e9e4d9','#becfaa','#b9d2b9','#e9c0a2','#d6d3c3','#f0e3d2','#c8d8b6','#a0c18d','#cf997f','#b3baa7','#9cbda3','#82c2c5','#e3b494'][kind]
   ctx.beginPath();rings.forEach(poly);ctx.fill('evenodd')
  }
+ if(data.oldPaloAlto)fieldMap(ctx,poly)
  mallMap(ctx)
  ctx.fillStyle='#b3cba180';ctx.fillRect(179,429,155,65)
  for(let [a,b,t,,r] of data.t){
@@ -197,7 +200,7 @@ export function baseMap(ctx,data,drawCampus){
   grant[2],grant[3],southPark[2],grant[3],southPark[2],southPark[3],
   sheridan[2],southPark[3],sheridan[2],sheridan[3],
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
-  sheridanGardens[0],sheridanGardens[3],sheridanGardens[0],sheridan[3],sheridan[0],sheridan[3],
+  mayfield[2],mayfield[1],mayfield[2],mayfield[3],mayfield[0],mayfield[3],
   grant[0],grant[1],california[0],grant[1],
   california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
  const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
