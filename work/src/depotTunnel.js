@@ -147,14 +147,20 @@ function edgeRail(f,a,b,buttons,l){
 function stepFace(f,a,b,bottom,y,l){
  const v=[a[0],y,a[1]],u=[b[0],y,b[1]]
  f.b.quad(v,u,[b[0],bottom,b[1]],[a[0],bottom,a[1]],tint(stone,.788),M.CONCRETE)
- f.beam(top(v,-.022),top(u,-.022),.041,.042,tint(stone,1.098),M.CONCRETE)
+ // Recess the stone 2 mm under the grip strip without moving the
+ // tread or the bottom edge of the nosing.
+ const height=l?.039:.041,offset=-.0425+height/2
+ f.beam(top(v,offset),top(u,offset),height,.042,tint(stone,1.098),M.CONCRETE)
  if(l)f.beam(top(v,-.006),top(u,-.006),.009,.058,0x625f56,M.MATTE)
 }
+// The track deck already has a vertical fascia on each platform lip.
+// Face the cut 3 mm inside it, including the returns at the corners.
+const lining=([x,y,z])=>[x===westLip?x-.003:x===eastLip?x+.003:x,y,z]
 function stairsAndRails(b,q,l){
  const f=new Frame(b)
  for(const [a,c,d,e]of retaining){
   if(max(e[1]-a[1],d[1]-c[1],a[1]-e[1],c[1]-d[1])<.002)continue
-  f.b.quad(a,c,d,e,cement,M.CONCRETE)
+  f.b.quad(lining(a),lining(c),lining(d),lining(e),cement,M.CONCRETE)
   f.beam(top(d,-.069),top(e,-.069),.159,.16,stone,M.CONCRETE)
  }
  for(let spec of rails)edgeRail(f,...spec,l)
