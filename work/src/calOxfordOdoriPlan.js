@@ -42,6 +42,7 @@ export function odoriTables(b){
   const plate=chair.sub(0,high?.481:.462,pi,high?barHeight:tableHeight)
   const p=chair.sub(-side*(high?.943:.819),.038)
   list.push({id,chair,plate,approach:[p.x,p.z],top:high?stoolHeight:.465,outside:false,side,high,
+   wristDepth:high?.342:.297,wristSpread:.197,
    foot:high?.239:0,rail:high?.181:0,packOffset:high?.484:.544})
  }
  return list

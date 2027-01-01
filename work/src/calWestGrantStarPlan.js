@@ -68,7 +68,7 @@ export function starTables(b){
  starLayout(b,null,(chair,id,j,i,side,outside)=>{
   if(typeof id!=='string')return
   const plate=chair.sub(0,plateDist,pi,top),p=chair.sub(side*.975,.051)
-  list.push({id,chair,plate,approach:[p.x,p.z],top:.465,outside})
+  list.push({id,chair,plate,approach:[p.x,p.z],top:.465,wristDepth:.292,outside})
  })
  return list
 }

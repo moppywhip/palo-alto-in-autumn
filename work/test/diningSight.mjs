@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
-import {diningSeats} from '../src/dining.js'
+import {diningSeats,starSeats,odoriSeats} from '../src/dining.js'
 
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const w=new Walker(world),life=world.life
@@ -64,7 +64,8 @@ for(let i=0;i<=48;i++){
 }
 assert(last<.08,'meal remains hidden')
 let checks=0
-for(const q of diningSeats){
+const seats=[...diningSeats,...starSeats,...odoriSeats]
+for(const q of seats){
  sit(q)
  const {x,y,z}=w.follow.camera
  for(let j=0;j<12;j++){
@@ -77,4 +78,4 @@ for(const q of diningSeats){
  }
 }
 assert(checks>200)
-console.log('Portraits at',diningSeats.length,'seats,',checks,'clear guests, largest fade step',worst)
+console.log('Portraits at',seats.length,'seats,',checks,'clear guests, largest fade step',worst)

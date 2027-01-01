@@ -673,12 +673,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
      pronation=d*(1.357-.858*v)
     }
    }else if(support?.table){
-    // Leave the fingers just short of the knife and fork. The round
-    // marble tops and the maple ones differ in both height and reach.
-    const plate=support.table.plate
-    wristX=support.distance-.303+.005*s*d
+    // Measure back from the dish. The counter has a deeper lip than
+    // the cafe tables, with a pair of chopsticks across the middle.
+    const {plate,wristDepth=.303,wristSpread=.224}=support.table
+    wristX=support.distance-wristDepth+.005*s*d
     wristY=plate.y-support.base+.04568+.00032*sin(time*1.54+phase+d)
-    wristZ=d*(.224+.003*sin(phase+time))
+    wristZ=d*(wristSpread+.003*sin(phase+time))
     hand=1.536+.0016*s
     pronation=d*1.531
    }else if(piano){

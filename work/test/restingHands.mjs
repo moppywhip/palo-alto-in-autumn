@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {player} from '../src/player.js'
 import {pose,seated,Stride} from '../src/pose.js'
-import {diningSeats} from '../src/dining.js'
+import {diningSeats,starSeats,odoriSeats,mealKeys} from '../src/dining.js'
 import {mealMesh} from '../src/meals.js'
 
 const {min,max,hypot}=Math
@@ -17,28 +17,31 @@ for(let i=0;i<body.vi;i++){
  arms.push({u:body.v[k],v:body.v[k+1],w:body.v[k+2],k:m*12,h:(w|0)*12,weight:w%1,hand:m===8||m===14,left:m<10})
 }
 const spread=new Map()
-for(let i=150;i<=158;i++){
+for(const i of mealKeys){
  const b=mealMesh(i,2),v=b.v
- let far=0,near=0
+ let far=0,near=0,front=0
  for(let j=0;j<5*b.vi;j+=5){
   far=max(far,hypot(v[j],v[j+2]))
-  near=max(near,v[j+2])
+  near=max(near,v[j+2]);front=max(front,Math.abs(v[j]))
  }
- spread.set(i,{far,near})
+ spread.set(i,{far,near,front})
 }
 // From the centre of each setting to the near edge, along the player's
 // forward axis. The circular table in the lounge needs the full arc.
 const lips={'585-bar':.2125,'585-dining':.2125,'271-window':.21,'271-curb':.194,'271-bar':.243,shibori:.2215,poppies:.2155,oak:.2305,sun:.2345}
 let frames=0,visits=0,lowest=1,highest=0,linen=1,rim=1,sleeve=1
-for(const q of diningSeats){
+for(const q of [...diningSeats,...starSeats,...odoriSeats]){
  const {table,raise,side,base}=q,{plate,id}=table
  const reach=hypot(plate.x-q.x,plate.z-q.z)
  const height=plate.y-base
  const dir=plate.a-q.center
  assert(Math.sin(dir)>.9999999)
- const setting=spread.get(155+q.venue)
- const plateRadius=max(spread.get(148+2*q.venue).far,spread.get(149+2*q.venue).far)
- const edge=lips[id]??.216
+ const setting=spread.get(id==='odori-counter'?169:[156,157,158,159,168][q.venue-1])
+ const meal=[150,152,154,164,166][q.venue-1]
+ const radius=max(spread.get(meal).far,spread.get(meal+1).far)
+ const front=max(spread.get(meal).front,spread.get(meal+1).front)
+ const lip=max(spread.get(meal).near,spread.get(meal+1).near)
+ const edge=q.venue===5?(table.high?.308:.1725):q.venue===4?.164:lips[id]??.216
  const place={foot:table.foot||0,rail:table.rail||0,raise,side,table,base,distance:reach}
  const idle={jog:0,head:0,pitch:0,bank:0,floor:()=>0}
  for(let frame=0;frame<117;frame++){
@@ -57,9 +60,12 @@ for(const q of diningSeats){
    const depth=reach-x,gap=y-height
    const inside=id==='teal'?.5115-hypot(z,depth+.214):edge-depth
    if(hand){
-    linen=min(linen,depth-setting.near)
-    rim=min(rim,hypot(depth,z)-plateRadius)
-    if(inside>=.003){
+    // The chopsticks lie across the middle of the setting. Both
+    // wrists pass to the sides, clear of the cup and the sauce bowl.
+    if(q.venue===5)linen=min(linen,depth-.064,max(depth-setting.near,Math.abs(z)-.121))
+    else linen=min(linen,depth-setting.near)
+    rim=min(rim,q.venue<4?hypot(depth,z)-radius:max(hypot(depth,z)-radius,depth-lip,Math.abs(z)-front))
+    if(inside>=.003&&(q.venue!==5||table.high||Math.abs(z)<.2425)){
      if(negative)left=min(left,gap)
      else right=min(right,gap)
     }
@@ -71,6 +77,7 @@ for(const q of diningSeats){
  }
  visits++
 }
+assert.equal(visits,24)
 assert(linen>.008&&rim>.015,'hand touches a place setting '+[linen,rim])
 assert(sleeve>.014,'cuff touches the table')
 console.log({visits,frames,points:arms.length*frames,lowest,highest,linen,rim,sleeve})
