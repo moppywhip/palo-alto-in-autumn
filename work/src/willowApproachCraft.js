@@ -3,10 +3,15 @@ import {Frame,inside,bounds,T,unit,scales} from './mesh.js'
 import {M,abs,atan2,hypot,max,min,pi,tint,rng} from './palette.js'
 import {bush,tuft} from './garden.js'
 
+/** @import {Batch} from './mesh.js' */
+/** @import {Placement,Material,Bounds} from '../types/geometry.js' */
+/**
+ * @template {Batch | null} B
+ * @param {Frame<B>} f @param {number} x @param {number} z @param {number} X @param {number} Z
+ */
 export function span(f,x,z,X,Z){
  const q=f.sub((x+X)*.5,(z+Z)*.5,atan2(Z-z,X-x))
- q.len=hypot(X-x,Z-z)
- return q
+ return Object.assign(q,{len:hypot(X-x,Z-z)})
 }
 export function ring(f,p){
  const a=[]
@@ -24,13 +29,16 @@ export const square=(x,z,w,d)=>[x-w/2,z+d/2,x+w/2,z+d/2,x+w/2,z-d/2,x-w/2,z-d/2]
 // Low curbs and walkway slabs. Use the same outline at every distance so
 // walking close to an edge never leaves a shoe above the paving.
 export function pavement(){
+ /** @type {{points:number[], y:number, c:number, m:Material, base:number, openEdge:number, box:Bounds}[]} */
  const slabs=[]
  // A flat joint with a neighbouring slab has a single edge wall.
  // openEdge is the index of the first vertex along that joint.
+ /** @param {Placement} f @param {readonly number[]} p @param {number} y @param {Material} [m] */
  const put=(f,p,y,c=0xc3b6a4,m=M.CONCRETE,base=.03,openEdge=-1)=>{
   const points=ring(f,p)
   slabs.push({points,y,c,m,base,openEdge,box:bounds(points)})
  }
+ /** @param {number} x @param {number} z @returns {number | null} */
  function grade(x,z){
   let h=null
   for(const {box:[a,b,A,B],points,y} of slabs){
@@ -38,6 +46,7 @@ export function pavement(){
   }
   return h
  }
+ /** @param {Batch} b */
  function draw(b){
   for(const {points,y,c,m,base,openEdge} of slabs){
    b.poly([points],y,c,m)

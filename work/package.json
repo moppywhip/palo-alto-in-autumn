@@ -13,11 +13,14 @@
     "check": "python3 mac/check.py",
     "test:build": "python3 -m unittest discover -s test -p 'test_build*.py'",
     "release": "python3 mac/build.py --release --zip",
+    "typecheck": "tsc -p tsconfig.json",
+    "pretest": "npm run typecheck",
     "test": "node --test --test-concurrency=2 test/*.mjs",
     "smoke": "\"build/Palo Alto in Autumn.app/Contents/MacOS/Autumn\" --self-test \"$PWD/build/frames\""
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",
-    "esbuild": "0.25.9"
+    "esbuild": "0.25.9",
+    "typescript": "5.9.3"
   }
 }

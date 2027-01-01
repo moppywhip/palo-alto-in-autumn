@@ -1,0 +1,56 @@
+// Compile-only examples. Each expected error fails the check if the API
+// ever widens to allow the call, including through an implicit any.
+import {Batch,Frame,segment} from '../src/mesh.js'
+import {M,rng} from '../src/palette.js'
+import {Obstacles} from '../src/obstacles.js'
+import {Grounds} from '../src/grounding.js'
+import {diningSeat,seatApproach} from '../src/benches.js'
+import {patio} from '../src/calAshPatios.js'
+import {seatPlan,italian} from '../src/calBirchSeats.js'
+import type {Patio,PatioGround} from './patios.js'
+import type {Point} from './geometry.js'
+
+const b=new Batch(),f=new Frame(b),position=new Frame(null)
+const a:Point=position.p(1,2,3)
+const rail=segment(b,0,0,3,4)
+rail.pipe(a,[0,1,rail.len],.02,0x81918c,M.METAL,.01,8,'start')
+const material=rng(1).pick([M.METAL,M.HEARTWOOD])
+f.box(0,1,0,1,2,1,0x444433,material)
+// @ts-expect-error A navigation frame has no mesh, including after .sub().
+position.sub(0,0).box(0,1,0,1,2,1,0x444433)
+// @ts-expect-error Tube tips must include height.
+f.pipe([0,0],a,.2,0)
+// @ts-expect-error Unknown material code.
+f.flat(0,1,0,1,1,0,300)
+// @ts-expect-error Only start, end or a boolean selects caps.
+f.pipe(a,a,.1,0,M.GLASS,.2,7,'both')
+// @ts-expect-error A triangle needs three UV pairs.
+b.tri(a,a,a,0,M.PLANK,null,[0,0,1,1])
+
+const ground=new Obstacles()
+ground.rect(position,0,0,2,1)
+ground.wall(0,0,2,0,.05,-1)
+// @ts-expect-error A point is not a transformation.
+ground.rect(a,0,0,2,1)
+// @ts-expect-error The deck index is distinct from the relative collision level.
+ground.disc(2,5,.3,4)
+declare const nav: Grounds
+// @ts-expect-error Main game navigation inherits the checked collision API.
+nav.wall(0,0,2,'3')
+
+const registry:PatioGround=ground
+const seat=diningSeat(registry,position,'Café',-1)
+seatApproach(seat,1)
+// @ts-expect-error The seating registry takes a frame and a name, in that order.
+diningSeat(registry,'Café',position,1)
+// @ts-expect-error The aisle needs a direction.
+seatApproach(seat,0)
+const plan:Patio={name:'Café',rows:[[1,2,.4,15,3]]}
+patio(plan,f,2)
+seatPlan(position,0,registry,italian)
+// @ts-expect-error Chair masks have four bits.
+plan.rows.push([1,2,0,16,0])
+// @ts-expect-error Each Birch table includes its occupied seats.
+italian.tables.push([1,2,0,15])
+// @ts-expect-error There are exactly three detail tiers.
+seatPlan(f,3,null,italian)

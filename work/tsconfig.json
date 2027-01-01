@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "allowJs": true,
+    // Adopt strict checking file by file with // @ts-check.
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "types": [],
+    "incremental": true,
+    "tsBuildInfoFile": "./build/typecheck.tsbuildinfo"
+  },
+  "include": ["src/**/*.js", "types/**/*.ts"]
+}

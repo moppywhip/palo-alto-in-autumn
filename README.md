@@ -213,7 +213,7 @@ npm run build
 open "build/Palo Alto in Autumn.app"
 ```
 
-`npm ci` installs esbuild and the canvas renderer used to draw the signs, map and icon. Use the Node executable from a normal Node distribution. An executable bundled inside another macOS app may restrict loading third-party native modules.
+`npm ci` installs TypeScript, esbuild and the canvas renderer used to draw the signs, map and icon. Use the Node executable from a normal Node distribution. An executable bundled inside another macOS app may restrict loading third-party native modules.
 
 ### Comparing changes at street level
 
@@ -276,11 +276,20 @@ To replay one trip on the Mac, run `python3 mac/check.py --trip cantorToAnderson
 
 Travel tests in `work/test/*.walk` give each trip a name, a bike flag, a tick rate, a quoted directory ID and starting coordinates. For example, `theatreToNordstrom 1 30 "entry:Nordstrom" 36.22 -10.21` rides from the theatre at 30 Hz. Use `-1` followed by coordinate pairs for a manual walk or ride. `node test/travelScripts.mjs` checks the names against the directory. New doors can then move in the list without changing a test's destination. Use `AUTUMN_CAMERA_TRACE=1` to print large lens movements and `AUTUMN_PRINT_ROUTE=1` to inspect the waypoints of planned trips.
 
+### Type checking scene code
+
+From `work`, run `npm run typecheck` after `npm ci`. This runs the compiler without emitting JavaScript. The game still loads the same source modules. Checking is incremental and the cache lives under `work/build`.
+
+Use `// @ts-check` at the top of a new or migrated JavaScript file. TypeScript checks those modules in strict mode. The rest of the scene can be migrated in small steps. Start with the real objects in [mesh.js](work/src/mesh.js), [obstacles.js](work/src/obstacles.js) and [benches.js](work/src/benches.js). Shared types for geometry, seating and restaurant plans live in [work/types](work/types). A `Frame` backed by a `Batch` can draw. A `Frame` created with `null` carries just the transform required by a walking or seating plan.
+
+The [compiler examples](work/types/checks.ts) cover both valid calls and calls the compiler must reject. A change that accidentally allows one of the invalid examples fails the check. Run the relevant geometry and walking tests too. A type cannot tell whether a chair actually clears its planter or whether two metre values were swapped.
+
 ### Development commands
 
 | Command from work/ | Result |
 | --- | --- |
-| `npm test` | Check geometry, routes, vehicles, animation and controls |
+| `npm run typecheck` | Check the typed JavaScript modules and compiler examples |
+| `npm test` | Run type checks followed by geometry, route, vehicle, animation and control tests |
 | `python3 mac/build.py --pack` | Build the smaller edition with shared models, distant views of the entire town and detailed arrivals at nine stops |
 | `python3 mac/build.py --quick --full --download` | Prepare a full app for sharing. Reversible byte ordering reduces the ZIP size without resampling the scenery or dropping prebuilt streets. The ordinary build cache stays directly mappable. |
 | `python3 mac/edition.py build/download --zip-only` | Turn the signed app into a single verified Mac download, with its SHA-256 digest. Pass `--app "path/to/Palo Alto in Autumn.app"` to package another build. |

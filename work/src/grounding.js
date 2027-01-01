@@ -1,3 +1,4 @@
+import {Obstacles,walker,index,hash} from './obstacles.js'
 import {libraryArea} from './greenLibrary.js'
 import {onCastilleja} from './castilleja.js'
 import {theatreWalls,theatreHeight,theatrePlace} from './uniTheatreWalkPlan.js'
@@ -175,15 +176,8 @@ function campusArea(x,z,y){
  if(x< -1750&&x> -1844&&z>545&&z<676)return 'Memorial Court'
  return 'Stanford University'
 }
-export const walker=.286
-const hash=(x,z)=>floor(x/12)*1000+floor(z/12)
+export {walker}
 const empty=[]
-function index(map,l,t,r,b,rec){
- for(let i=floor(l/12);i<=floor(r/12);i++)for(let j=floor(t/12);j<=floor(b/12);j++){
-  let key=i*1000+j,arr=map.get(key)
-  if(arr)arr.push(rec);else map.set(key,[rec])
- }
-}
 export function prepareGround(data){
  clearRail(data)
  prepareSchool(data)
@@ -191,14 +185,14 @@ export function prepareGround(data){
  prepareMall(data)
 }
 
-export class Grounds{
+export class Grounds extends Obstacles{
  constructor(data,prepared=false){
+  super()
   prepareCalUnder(data)
   this.terrace=roofNav(Grounds.prototype)
   this.stream=data.channel?new Channel(data.channel):null
   if(!prepared)prepareGround(data)
-  this.solids=new Map();this.layers=new Map();this.caps=new Map();this.paths=new Map()
-  this.barriers=[];this.footprints=[];this.city=data
+  this.layers=new Map();this.paths=new Map();this.city=data
   this.landings=new Map();this.drives=[]
   for(let [x,z,a,w] of data.ramps||[])index(this.landings,x-2,z-2,x+2,z+2,[x,z,cos(a),sin(a),w])
   reserveDiagonal(this,(x,z,k)=>index(this.landings,x-3.9,z-3.9,x+3.9,z+3.9,k))
@@ -387,42 +381,6 @@ export class Grounds{
    levels.set(layer,q)
   }
   return levels.get(layer)
- }
- // A capsule (a disc in the degenerate case). Level is -1 for the cut, +1 for the upper bridge.
- wall(x,z,X,Z,r=.06,level=0){
-  const dx=X-x,dz=Z-z,inv=1/(dx*dx+dz*dz||1)
-  const edge={x,z,X,Z,r,dx,dz,inv,level}
-  const e=r+1.08
-  index(this.caps,min(x,X)-e,min(z,Z)-e,max(x,X)+e,max(z,Z)+e,edge)
-  this.barriers.push(edge)
-  return edge
- }
- disc(x,z,r,level=0,skirt=false){
-  const a=this.wall(x,z,x,z,r,level)
-  if(skirt&&r<=.637)a.skirt=true
- }
- post(f,x,z,r){
-  let [a,,b]=f.p(x,0,z);this.disc(a,b,r)
- }
- poly(p,r=.065){
-  this.footprints.push(p)
-  let [x,z,X,Z]=bounds(p)
-  index(this.solids,x,z,X,Z,{x,z,X,Z,p})
-  for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)this.wall(p[i],p[i+1],p[j],p[j+1],r)
- }
- rect(f,x,z,w,d,r=.067){
-  const p=[]
-  for(let [dx,dz]of [[-1,-1],[-1,1],[1,1],[1,-1]]){
-   const [X,,Z]=f.p(x+w*dx/2,0,z+d*dz/2)
-   p.push(X,Z)
-  }
-  this.poly(p,r)
- }
- inside(x,z){
-  for(let a of this.solids.get(hash(x,z))||empty){
-   if(x>=a.x&&x<=a.X&&z>=a.z&&z<=a.Z&&inside(x,z,a.p))return true
-  }
-  return false
  }
  skin(x,z){
   if(z>=2580&&x< -105&&x> -181&&oregonGrade(this.city?.oregon,x,z)!=null)return 1
@@ -636,16 +594,10 @@ export class Grounds{
   }
   return angle
  }
+ /** @param {number} x @param {number} z @returns {boolean} */
  occupied(x,z,pad=walker,lower=false){
   if(!onBookSite(x,z)&&atStanford(x,z))return globalThis.stanfordBlocked(x,z,this.height(x,z),pad)
-  const list=this.caps.get(hash(x,z))||empty
-  for(let a of list){
-   if(a.level===(lower?1:-1))continue
-   const i=clamp(((x-a.x)*a.dx+(z-a.z)*a.dz)*a.inv)
-   let X=x-a.x-i*a.dx,Z=z-a.z-i*a.dz
-   if(X*X+Z*Z<(pad+a.r)**2)return true
-  }
-  return false
+  return super.occupied(x,z,pad,lower)
  }
  shift(p,dx,dz,radius=walker){
   if(p.terrace&&this.terrace)return this.terrace.shift(p,dx,dz,radius)
