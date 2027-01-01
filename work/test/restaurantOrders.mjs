@@ -2,6 +2,7 @@
 // navigation and each food model. No GPU or local save state required.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {radius as seatRadius,plateDist} from '../src/calWestGrantStarPlan.js'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {Stride,transform} from '../src/pose.js'
@@ -214,7 +215,11 @@ for(const key of mealKeys)for(let l=0;l<=2;l++){
  for(let i=0;i<b.vi;i++){
   const k=i*5
   for(let j=0;j<5;j++)assert(Number.isFinite(b.v[k+j]))
-  assert(Math.abs(b.v[k])<.263&&Math.abs(b.v[k+2])<.182)
+  // The Starbird drink sits behind the tray. Its origin is at the
+  // tray centre, 206 mm closer to the customer than the table centre.
+  const x=b.v[k],z=b.v[k+2]
+  if(key===159)assert(Math.abs(x)<.251&&Math.abs(z+seatRadius-plateDist)<.37)
+  else assert(Math.abs(x)<.263&&Math.abs(z)<.182)
   base=Math.min(base,b.v[k+1])
   highest=Math.max(highest,b.v[k+1])
  }
