@@ -359,7 +359,7 @@ for(let p of customers){
 }
 const lotCars=[]
 for(const site of calOxford)site.extra?.({lotCars})
-assert.equal(lotCars.length,95)
+assert.equal(lotCars.length,109)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))

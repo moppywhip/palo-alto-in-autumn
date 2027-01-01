@@ -612,6 +612,16 @@ def sidewalks(data, asphalt, lot):
     birch_edge = cal_polygon([(103.17-(v-247)*.022+e,v) for v,e in
                               [(246,0),(246,2.78),(284,2.78),(284,0)]])
     walk = walk.union(birch_edge)
+    # At Oxford the showrooms and the shops either side of the 2051
+    # garage meet a single paved sidewalk. Retain the back edge of the
+    # existing walk and continue its concrete right up to the curb.
+    oxford_west = cal_polygon([(-208.073,-318.08),(-153.944,-318.08),
+                               (-140.447,-368.713),(-136.793,-367.782),
+                               (-150.710,-313.007),(-208.073,-313.007)])
+    oxford_east = cal_polygon([(-107.216,-370.445),(-103.109,-369.355),
+                               (-110.107,-343.876),(-113.806,-344.858)])
+    walk = walk.union(asphalt.buffer(1.61,quad_segs=4).intersection(
+        oxford_east.union(oxford_west)))
     # Retain the original through sidewalk behind the newer bulb-out.
     # The raised corner should broaden into it, not move it into Park.
     walk = walk.union(cal_polygon([(249.871,182.506),(254.514,182.506),
