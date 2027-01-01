@@ -45,10 +45,10 @@ console.log('Verified',models,'models across',forms.length,'habits;',shaped,'fit
 // Public labels should survive the compact map bake. The windmill palms
 // are closer than the old spacing gate on the north side of Melville.
 assert(t.filter(r=>r[9]).length>=5600)
-const palmCount=[0,0,0],southernPalms=[0,0,0]
+const palmCount=[0,0,0],southernPalms=[0,0,0,0]
 for(const p of t.filter(t=>t[2]===7)){
  let v=plant(p,.11)[3],s=p[9]||''
- assert.equal(v,s.startsWith('Trachycarpus')?1:s.startsWith('Phoenix')?2:0)
+ assert.equal(v,s.startsWith('Trachycarpus')?1:s.startsWith('Phoenix')?2:s.startsWith('Syagrus')?3:0)
  if(oldPaloAlto&&p[1]>1520)southernPalms[v]++
  else palmCount[v]++
 }
@@ -66,12 +66,14 @@ if(oldPaloAlto){
  const mapped=t.filter(p=>p[2]===7&&p[1]>1520&&p[9])
  const expected=[[-6.22,1869.52,'Washingtonia robusta'],[-620.35,2331.14,'Washingtonia filifera'],
   [-699.083,2320.246,'Trachycarpus fortunei'],[-684.134,2318.999,'Trachycarpus fortunei'],
-  [-649.248,2812.743,'Phoenix canariensis']]
+  [-649.248,2812.743,'Phoenix canariensis'],
+  [-1025.285,2486.470,'Syagrus'],[-1031.986,2482.347,'Syagrus']]
  for(const [x,z,name]of expected){
   assert.equal(mapped.filter(p=>p[9]===name&&Math.hypot(p[0]-x,p[1]-z)<.21).length,1,name)
  }
  assert.deepEqual(southernPalms,[privatePalms.length+mapped.filter(p=>p[9].startsWith('Washingtonia')).length,
-  mapped.filter(p=>p[9].startsWith('Trachycarpus')).length,mapped.filter(p=>p[9].startsWith('Phoenix')).length])
+  mapped.filter(p=>p[9].startsWith('Trachycarpus')).length,mapped.filter(p=>p[9].startsWith('Phoenix')).length,
+  mapped.filter(p=>p[9].startsWith('Syagrus')).length])
  for(const [x,z] of [[-559.705,2658.682],[-428.748,2711.754],[-578.092,2675.761]])
   assert(privatePalms.some(p=>Math.hypot(p[0]-x,p[1]-z)<.21))
 }

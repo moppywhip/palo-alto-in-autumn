@@ -30,6 +30,8 @@ import {gridKey,readExit} from './exitMap.js'
 import {deckExit} from './parkletPlan.js'
 import {galleryGrid,plazaHeight} from './ramonaSteps.js'
 import {clamp,cos,sin,max,min,abs,hypot,floor,ceil,round,atan2,pi,TAU,mix,smooth} from './palette.js'
+import {scenicStops} from './places.js'
+export {scenicStops}
 export const delta=a=>atan2(sin(a),cos(a))
 export const approach=(x,y,rate,dt)=>mix(x,y,1-Math.exp(-dt*rate))
 export const distance=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
@@ -648,13 +650,6 @@ export class Paths{
   return new Trail(line,to)
  }
 }
-export const scenicStops=[
- [77.41,-10.088],[77.68,125.92],[180.25,158.25],[178.67,433.284],[282.34,457.11],
- [333.735,571.105],[333.62,695.437],[295.62,695.458],[163.017,711.39],
- [162.823,975.977],[-20,974.38],[-83.502,980.051],[-306.421,837.021],
- [-374.046,801.453],[-384.571,810.186],[-388.099,870.378],[-412.551,894.813],
- [-431.9,892.815],[-451.997,895.511],[-457.987,912.667],[-464.793,935.49],[-468.889,950.399]
-]
 export class Trail{
  constructor(line,goal){
   this.line=line;this.goal=goal;this.at=0

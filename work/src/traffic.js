@@ -36,8 +36,7 @@ import {Frame,segment,edge} from './mesh.js'
 import {carTrim,specs,paint} from './motors.js'
 import {pi,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {pavementHeight,passageAt} from './under.js'
-import {places} from './places.js'
-import {scenicStops} from './walk.js'
+import {places,scenicStops} from './places.js'
 export const vehicleKinds=specs.map((_,i)=>i)
 const mod=(x,v)=>x-v*floor(x/v)
 const pickCar=r=>r.pick([0,0,1,1,2,2,2,3,2,4,5,6,6,7,8,8,0,9,10,11])

@@ -89,3 +89,13 @@ export function closest(p,aim=false,landmarks=places){
  }
  return found
 }
+
+// Theatre to the Paly tower. Streetlights and parked cars keep the
+// waypoints clear even when a scene is loaded without the route planner.
+export const scenicStops=[
+ [77.41,-10.088],[77.68,125.92],[180.25,158.25],[178.67,433.284],[282.34,457.11],
+ [333.735,571.105],[333.62,695.437],[295.62,695.458],[163.017,711.39],
+ [162.823,975.977],[-20,974.38],[-83.502,980.051],[-306.421,837.021],
+ [-374.046,801.453],[-384.571,810.186],[-388.099,870.378],[-412.551,894.813],
+ [-431.9,892.815],[-451.997,895.511],[-457.987,912.667],[-464.793,935.49],[-468.889,950.399]
+]

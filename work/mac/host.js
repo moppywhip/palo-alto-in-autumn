@@ -19,7 +19,7 @@ import {mapLandmarks} from '../src/outings.js'
 import {walkInsFor} from '../src/directory.js'
 import {rng,TAU,floor,max,min,abs,hypot} from '../src/palette.js'
 import {Batch,Frame} from '../src/mesh.js'
-import {scenicStops} from '../src/walk.js'
+import {scenicStops} from '../src/places.js'
 const zero=[0,0,0,0]
 function record(b){return [b.vi,b.ii,b.v,b.c,b.n,b.i]}
 function scene(json,marks,expandGarden=false,compiled=false,baking=false){
