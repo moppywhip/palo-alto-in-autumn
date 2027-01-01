@@ -4,7 +4,7 @@ The render boundary, collision grid and printed map share the same street edges.
 
 ## From El Camino to Staunton Court
 
-The campus boundary turns west at city z 2165, immediately north of Oxford. The Oxford band extends to x −856 until College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.
+The campus boundary turns west at city z 2165, immediately north of Oxford. The Oxford band extends to x −895, past the houses west of Staunton Court, until College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.
 
 ## Park Boulevard to the station
 
