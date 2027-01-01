@@ -68,10 +68,13 @@ export const southernOutings=[
   '658 Lowell Ave Lowell at Middlefield'),
  view('cambridge','Cambridge Avenue','Ted Thompson Garage · Cambridge Post Office',
   -357.44035,2381.84036,2.07543,.102,
-  'Cambridge Ave 265 Cambridge postal mail USPS 275 Cambridge Ave Ted Thompson parking garage New Mayfield Lane'),
+  'Cambridge Ave 250 Cambridge Wheatley 265 Cambridge postal mail USPS 275 Cambridge Ave Ted Thompson parking garage New Mayfield Lane'),
  view('birch-shops','Birch Street','Naschmarkt · Between California and Cambridge',
   -468.13376,2432.42346,-1.639,.071,
-  '2323 Birch St Naschmarkt Austrian 2307 Birch Cambridge Optometry 2343 Birch Julian Chase Salon')
+  '2323 Birch St Naschmarkt Austrian 2307 Birch Cambridge Optometry 2343 Birch Julian Chase Salon'),
+ view('cambridge-park','Cambridge at Park','240 Cambridge Avenue · Lot 1',
+  -320.62338,2378.02662,-3.012,.052,
+  "240B Cambridge Ave 240 B Domino's Dominos Pizza Lot 1 Park Boulevard")
 ]
 
 // These four views keep the same Explore IDs and standing points when

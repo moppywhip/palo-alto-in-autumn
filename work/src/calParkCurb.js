@@ -63,3 +63,32 @@ export function parkCurb(f,l,g){
  if(g)return
  for(const [u,v]of [[252.481,146.313],[252.482,167.093],[252.491,181.376]])well(f,l,u,v)
 }
+
+const zinc=0x949595,yellow=0xf5b51a,ink=0x302718
+/** @param {import('./mesh.js').Frame} q @param {import('../types/geometry.js').Detail} l @param {boolean} bump */
+export function warningDiamond(q,l,bump){
+ const h=bump?3.043:2.737,a=bump?.563:.53
+ q.pole(0,0,.129,h+.25,.039,zinc,M.METAL,.032,7)
+ q.pole(0,0,.134,.091,.073,0x635b51,M.METAL,.055,6)
+ const p=(s,t,r,z)=>q.p(r*s,h+r*t,z)
+ const sheet=(r,z,c,back=1)=>q.b.quad(p(0,-1,r,z),p(back,0,r,z),p(0,1,r,z),p(-back,0,r,z),c,M.METAL)
+ sheet(a,.048,zinc,-1)
+ sheet(a,.057,yellow)
+ sheet(a-.022,.059,ink)
+ sheet(a-.044,.061,yellow)
+ if(bump){
+  q.box(0,2.211,.052,.397,.466,.026,zinc,M.METAL)
+  q.front(0,2.211,.069,.389,.46,yellow,M.METAL)
+  q.front(0,2.211,.071,.368,.437,ink,M.METAL)
+  q.front(0,2.211,.073,.348,.416,yellow,M.METAL)
+ }
+ if(!l)return
+ sign(q,0,h+.077,.07,bump?.479:.199,.122,bump?'BUMP':'NO',ink,'Narrow',740)
+ sign(q,0,h-.077,.07,bump?.511:.59,.113,bump?'AHEAD':'OUTLET',ink,'Narrow',740)
+ if(bump){
+  sign(q,0,2.27,.08,.242,.19,'15',ink,'Sans',730)
+  sign(q,0,2.098,.08,.232,.075,'M P H',ink,'Narrow',710)
+ }
+ for(let j of [-1,1])q.disk(0,h+j*(a-.147),.074,.012,.012,zinc,M.METAL,6)
+ for(let j=0;j<12;j++)q.front(0,.262+.139*j,.042,.012,.023,0x514b45,M.IRON)
+}

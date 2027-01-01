@@ -1,5 +1,5 @@
-// Both sides of Cambridge as far as the small post office and the
-// connection to the market lot. Trace working paths in either direction.
+// Both sides of Cambridge from Birch to Park, including the two porches,
+// forecourts and the pedestrian approaches to the market and post office.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
@@ -15,7 +15,15 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,10)
+parked(all,23)
+// These are three different palms, including a short one at the Park drive.
+for(const [x,z,h]of [[305.14,-113.32,12.4],[314.28,-120.96,7.1],[314.62,-137.79,13.8]]){
+ const p=f.sub(x,z)
+ const trunks=data.t.filter(t=>Math.hypot(t[0]-p.x,t[1]-p.z)<.15)
+ assert.equal(trunks.length,1,'Palm well at '+[x,z])
+ assert.equal(trunks[0][2],7)
+ assert(Math.abs(trunks[0][3]-h)<.25)
+}
 for(const path of [
  [[121.76,-92.875],[212.82,-92.875],[231.787,-92.875],[240.861,-92.875],[273.868,-92.875]],
  [[228.19,-95.313],[228.135,-93.692],[228.135,-91.858]],
@@ -28,6 +36,16 @@ for(const path of [
  // the isolated steel pier and get back out to the street from both seats.
  [[223.42,-108.38],[223.42,-114.96]],
  [[216.63,-108.38],[216.63,-110.921],[223.31,-110.925],[223.366,-114.402]],
+ // Step under the awning and reach each side of the old grille.
+ [[253.423,-108.38],[264.36,-108.38],[264.413,-110.758]],
+ [[264.442,-110.673],[269.597,-110.674],[269.615,-108.644],[284.327,-108.622],[311.716,-108.587]],
+ [[274.822,-92.864],[274.822,-108.72],[274.822,-110.777]],
+ // Either entrance leads to the centre of the lot. A separate path
+ // reaches the back of 240 without passing through a car or wheel stop.
+ [[284.523,-101.259],[284.524,-116.598],[284.549,-126.656],[305.17,-126.641],[315.559,-126.641],
+  [318.784,-128.231],[322.637,-128.23]],
+ [[284.449,-108.392],[284.458,-129.567],[268.159,-129.565],[261.361,-129.58]],
+ [[276.71,-108.422],[273.136,-110.074],[273.006,-124.897]],
  [[254.245,-108.38],[254.247,-110.816]],
  [[249.961,-108.38],[249.961,-110.518]],
  // Cambridge to New Mayfield Lane, the corner under the two eaves,
@@ -39,14 +57,14 @@ for(const path of [
  [[121.218,-63.424],[122.26,-63.423]],
  [[144.021,-55.267],[144.019,-59.921],[144.082,-70.452],[144.082,-72.703]]
 ])both(path)
-const visits=new Map([['Naschmarkt',7],['Julian Chase',2],['250 Cambridge',2]])
+const visits=new Map([['Naschmarkt',7],['Julian Chase',2],['250 Cambridge',2],['Cambridge at Park',2]])
 for(const [name,count]of visits){
  const seats=world.nav.seatRows.filter(s=>s.site===name)
  assert.equal(seats.length,count)
  for(const s of seats){
   const [u,v,d]=seatApproach(s),p={x:s.x+u*d,z:s.z+v*d},[x,z]=atAsh(p.x,p.z)
   assert.equal(nearBench(world,p),s,'Inaccessible seat '+[name,x,z])
-  both([name==='250 Cambridge'?[x,-108.38]:[x<120?119.138:121.19,z],[x,z]])
+  both([x>212?[x,-108.38]:[x<120?119.138:121.19,z],[x,z]])
  }
 }
 const diners=world.life.crowd.patrons.filter(p=>{
@@ -55,6 +73,22 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===67749){
+  // The rolled roof rises behind the parapet. A pole takes a base
+  // and length and can easily overshoot if passed the top elevation.
+  let height=0
+  for(let i=0;i<b.vi;i++)height=Math.max(height,b.v[5*i+1])
+  assert(height>5.01&&height<5.22,'240 roof or flue height '+height)
+  const p=f.sub(260.092,-109.89)
+  for(const [x,y,z]of [[2.403,1.65,0],[4.511,1.512,-1.357],[8.397,.781,-1.209],[3.175,2.819,.887],[11.658,1.529,0]]){
+   const hit=surface(b,p,x,y,1.115)
+   assert(Math.abs(hit-z)<.066,'240 Cambridge at '+[l,x,y,z,hit])
+  }
+  for(let [x,z]of [[264.373,-110.641],[269.164,-110.043],[283.425,-117.894],
+    [304.05,-110.112],[290.442,-126.934],[313.578,-127.796],[272.821,-123.267]])
+   foot(b,x,z)
+  return
+ }
  if(id===67747){
   const p=f.sub(214.299,-109.752)
   for(const [x,y,z]of [[9.622,1.764,-5.827],[3.657,1.644,-3.617],

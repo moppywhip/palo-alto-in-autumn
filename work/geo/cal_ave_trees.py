@@ -12,7 +12,7 @@ import math
 from side_street_trees import sites, run
 from southscan import sample
 
-BOUNDS=(-785, 2338, -261, 2566)
+BOUNDS=(-785, 2338, -253, 2566)
 ANGLE=-.0885746164359
 
 
@@ -29,7 +29,8 @@ def district(t,k):
     u=x*math.cos(ANGLE)+z*math.sin(ANGLE)
     v=z*math.cos(ANGLE)-x*math.sin(ANGLE)
     birch=119.7<u<121 and -86<v<-46
-    return birch or (-168<u<287 and (abs(v)<13 or abs(v+101)<12))
+    cambridge=287<=u<309 and -109<v<-106
+    return birch or cambridge or (-168<u<287 and (abs(v)<13 or abs(v+101)<12))
 
 
 if __name__=='__main__':

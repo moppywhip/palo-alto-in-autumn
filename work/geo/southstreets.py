@@ -959,6 +959,10 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-55.978,-94.594,.0042,.954),
         (237.955,190.052,pi/2-.002,1.294),
         (250.116,190.048,-pi/2,1.433),
+        # The narrow mid-block crossing at 240 Cambridge runs
+        # between the gate and the approach to the market car park.
+        (274.822,-107.016,pi+.00423,1.197),
+        (274.827,-94.589,.00045,1.196),
         # The last set of white bars runs alongside Staunton Court
         # all the way to the far walk on College.
         (-223.288,-193.225,.0037,1.163),
@@ -1025,6 +1029,9 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-224.407,-302.937,-.937,.328,.401),
         (-236.791,-209.052,2.179,.346,.376),
         (-224.945,-208.461,-2.21,.415,.465),
+        # Two fan landings at the Park Boulevard end of Cambridge.
+        (316.232,-108.075,2.3248,.349,.349),
+        (314.578,-93.428,.8295,.375,.375),
         # Grant beside 2555 Park.
         (252.433,195.623,-2.710,.149,.304),
         (252.479,208.639,-.764,.484,.697),
@@ -1242,6 +1249,9 @@ def parking_entries(kerbs):
         (173.24,-106.919,0,-1,3.099,.522,59744),
         (191.48,-106.925,0,-1,3.192,.558,67747),
         (206.80,-106.934,0,-1,3.086,.558,67747),
+        # Lot 1. Its longer opening leads onto Park Boulevard.
+        (284.564,-106.975,0,-1,3.36,.554,67749),
+        (318.799,-128.226,-1,0,4.003,.572,67749),
         (156.012,-94.641,0,1,2.429,.503,59593),
         (215.833,-94.619,0,1,2.466,.51,59593),
         # The 475 garage alley, the narrow apron opposite the staircase,

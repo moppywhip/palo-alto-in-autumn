@@ -10,7 +10,8 @@ import {presidio} from './calCambridgePresidio.js'
 import {glazedOffice} from './calCambridgeGlass.js'
 import {birchShops} from './calCambridgeBirch.js'
 import {cambridgePostal} from './calPostal.js'
+import {carryout} from './calCambridgePizza.js'
 import {wheatley} from './calWheatley.js'
 import {thompson} from './calThompson.js'
 export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio,glazedOffice].map(withCars)
-export const cambridgeEast=[thompson,cambridgePostal,birchShops,wheatley].map(withCars)
+export const cambridgeEast=[thompson,cambridgePostal,birchShops,wheatley,carryout].map(withCars)
