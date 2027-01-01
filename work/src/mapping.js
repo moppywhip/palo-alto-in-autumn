@@ -10,7 +10,7 @@ import {trackCenter,trackX} from './track.js'
 import {calEdge,calStop} from './caltrainPlan.js'
 import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
-import {connected} from './campusBoundary.js'
+import {campusEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
 import {bryant,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
@@ -201,7 +201,7 @@ export function baseMap(ctx,data,drawCampus){
   grant[0],grant[1],california[0],grant[1],
   california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
  const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
-  -662,1596,-728,1832,-815.47,2165,-953,2165,-953,2406,-3184,2406,-3184,-822,-1112,-822]:
+  ...campusEdge.filter(([,v])=>v>1453&&v<=2406).flat(),campusEdge.at(-1)[0],2406,-3184,2406,-3184,-822,-1112,-822]:
   [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,-584,limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()
