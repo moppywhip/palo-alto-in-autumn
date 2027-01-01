@@ -1068,6 +1068,10 @@ def parking_entries(kerbs):
         (-371.103,-7.064,0,-1,1.8275,.449,44353),
         # The small garage drives on both sides of Williams Street.
         (-406.814,-30.73,1,0,4.983,.493,44347),
+        (-406.745,-50.51,1,0,4.314,.626,44350),
+        (-406.655,-72.408,1,0,2.292,.532,44362),
+        # The gravel continuation of Cambridge ends at this cut.
+        (-406.505,-100.60,1,0,2.737,.532,44409),
         (-417.987,-21.36,-1,0,2.955,.558,44346),
         (-417.951,-38.55,-1,0,2.955,.558,44346),
         # Homes along the west walk of Yale and the garage facing
