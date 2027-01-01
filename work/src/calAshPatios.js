@@ -8,8 +8,9 @@ import {requireMesh} from './mesh.js'
 // A table stores x, z, yaw, chair mask, occupied mask and umbrella colour.
 // Bit one is the chair facing +z. The other bits advance by quarter turns.
 import {M,pi,tint,cos,sin,abs,rng} from './palette.js'
+import {service} from './calAshMeals.js'
 import {ash,deck} from './calAshPlan.js'
-import {ink,sash,aluminum,enamel} from './calAshMasonry.js'
+import {ink,sash,aluminum} from './calAshMasonry.js'
 import {cycle} from './props.js'
 import {span} from './willowApproachCraft.js'
 import {parasol} from './laneTerraces.js'
@@ -75,29 +76,14 @@ function setting(f,l,k,style,hasGuest){
   for(let s of [-1,1])p.b.tri(p.p(s*.341,.561,.401),p.p(s*.401,.759,.402),
    p.p(s*.452,.449,.456),tint(c,.927),M.FABRIC)
  }
- if(k%3===0||!hasGuest){
+ if(!hasGuest){
   f.pole(-.137,-.133,.76,.12,.049,style.vase||0x567453,M.GLAZE,.038,6,'end')
   for(let i=-1;i<=1;i++){
    f.pipe([-.139,.874,-.13],[-.131+.047*i,.942+.023*i,-.139+.026*i],.006,0x55653a,M.MATTE,.006,3,false)
    f.pole(-.131+.047*i,-.139+.026*i,.939+.023*i,.032,.023,i===-1?0xdf6b39:0xf4d67e,M.MATTE,.031,5,'end')
   }
  }
- if(!hasGuest)return
- for(let s of [-1,1]){
-  const d=f.sub(.035*s,.218*s,k*.091)
-  if(style.coffee){
-   d.pole(0,0,.762,.126,.036,enamel,M.MATTE,.043,7,'end')
-   d.pole(0,0,.888,.003,.039,0x594033,M.MATTE,.039,7,'end')
-   d.box(.059,.824,0,.044,.059,.017,enamel,M.MATTE,31)
-  }else{
-   const c=style.meal||0xd88b3b
-   d.pole(0,0,.762,.018,.106,enamel,M.GLASS,.132,9,'end')
-   d.pole(0,0,.781,.039,.092,c,M.MATTE,.076,7,'end')
-   d.box(.023,.828,-.009,.072,.021,.041,0x6b893b,M.MATTE,31)
-   d.box(-.157,.766,0,.017,.009,.159,aluminum,M.CHROME,31)
-   d.pole(.177,.017,.762,.123,.035,0xc8d1cc,M.CHROME,.039,5,'end')
-  }
- }
+ if(hasGuest)service(f,k,style,hasGuest)
 }
 
 /** @param {Frame} f @param {Detail} l */

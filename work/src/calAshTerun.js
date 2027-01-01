@@ -1,9 +1,16 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Detail,Placement,Span} from '../types/geometry.js' */
+/** @import {Patio} from '../types/patios.js' */
 // The adjoining tiled roofs step in elevation as well as projection.
 // Their low flat rear sections have separate exhaust stacks and doors.
+import {requireMesh} from './mesh.js'
 import {M,pi,tint,sin} from './palette.js'
 import {sign} from './atlas.js'
 import {room,counter,tablet,displayCase} from './display.js'
 import {shade,tiles,archBand} from './millwork.js'
+import {shelter,sushiRoof} from './calAshShade.js'
 import {patio,chair} from './calAshPatios.js'
 import {site,apron,deck,solids,wall} from './calAshPlan.js'
 import {cedar,ink,enamel,sash,aluminum,shell,service,downpipe,shutter,units} from './calAshMasonry.js'
@@ -17,16 +24,16 @@ walk.slab(left,right,-14.437,-13.797,0xc0ac93,M.TRAVERTINE)
 walk.slab(-108.309,-98.096,-9.951,-4.088,0x968679,M.AGGREGATE,deck)
 walk.slab(-97.619,-82.07,-9.951,-4.087,0xb79e86,M.AGGREGATE,deck)
 walk.slab(-108.419,-88.914,-32.809,-32.211,0xab9d8b,M.CONCRETE,.171)
+/** @type {Patio[]} */
 export const terrazza=[
  {name:'Jin Sho',
- style:{table:0x454744,chairs:[0x393b39,0x41403c],seat:'weave',legs:0x84847f,meal:0xdf774f},
- rows:[[-106.844,-6.128,.021,15,5],[-103.851,-6.024,-.08,5,0],
-  [-101.189,-6.208,.032,15,10],[-99.287,-8.523,pi/2,5,0]],
- heaters:[[-107.46,-8.332,1],[-102.88,-8.414,1]],
- flowers:[[-108.022,-6.911,1.757,0x4a443a,pi/2,1],[-98.579,-5.496,.726,0x54362a,0,1,0xffe1ce,true]],
- parasols:[[-105.386,-7.966,navy,1.272,2.749],[-100.888,-8.737,0xd7d2c5,-1.18]]},
+ style:{course:'sushi',table:0x454744,chairs:[0x393b39,0x41403c],seat:'weave',legs:0x84847f,meal:0xdf774f},
+ rows:[[-106.844,-5.979,.021,15,5],[-103.851,-5.986,-.08,5,0],
+  [-101.189,-6.106,.032,15,10],[-99.318,-8.516,pi/2,5,0],
+  [-106.755,-8.469,1.604,5,5],[-104.288,-8.521,1.548,5,5],[-101.797,-8.53,1.597,5,0]],
+ flowers:[[-108.022,-6.911,1.757,0x4a443a,pi/2,1],[-98.579,-5.496,.726,0x54362a,0,1,0xffe1ce,true]]},
  {name:'Terún',
- style:{cloth:true,marble:true,table:porcelain,chairs:[oyster,0xc3c2bc,oyster,0xc3c2bc],legs:0x777774,seat:'weave',meal:0xbb542d},
+ style:{course:'pizza',cloth:true,marble:true,table:porcelain,chairs:[oyster,0xc3c2bc,oyster,0xc3c2bc],legs:0x777774,seat:'weave',meal:0xbb542d},
  rows:[[-95.847,-6.37,-.035,15,0],[-92.979,-6.417,.014,15,5],[-89.294,-6.205,.017,11,10],
   [-86.542,-6.317,.037,5,0],[-84.112,-6.256,.048,11,0],[-93.447,-8.718,1.551,5,0]],
  flowers:[[-96.593,-4.472,1.642,canopy],[-93.242,-4.479,1.727,canopy],[-89.611,-4.487,1.788,canopy],
@@ -37,6 +44,7 @@ const shades=[[-95.104,-5.169,1.495,-.094],[-91.262,-5.134,1.41,.031],[-87.885,-
 
 // Square cantilever parasol. The diagonal seams meet at the apex.
 // Stripes run around all four sides, with a slim ivory piping.
+/** @param {Frame} q @param {Detail} l @param {number} r */
 function striped(q,l,r){
  q.box(0,.081,0,.868,.149,.812,porcelain,M.CONCRETE,31)
  q.pole(0,0,.123,2.981,.053,sash,M.METAL,.047,7,'end')
@@ -48,6 +56,7 @@ function striped(q,l,r){
  const n=l===2?13:l?7:1
  for(let i=0;i<4;i++){
   const f=q.sub(0,-r*.992,i*pi/2)
+  /** @param {number} s @param {number} j */
   const p=(s,j)=>f.p(s*r*j/n,2.969-.528*j/n,r*j/n)
   f.b.tri(p(0,0),p(-1,1),p(1,1),ink,M.FABRIC)
   for(let j=1;j<n;j++)f.b.quad(p(-1,j+1),p(1,j+1),p(1,j),p(-1,j),j%2?porcelain:canopy,M.FABRIC)
@@ -55,16 +64,19 @@ function striped(q,l,r){
   if(l===2)f.pipe([0,2.923,0],[r,2.419,r],.017,ink,M.METAL,.014,4,false)
  }
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles} [g] */
 function street(f,l,g){
+ shelter(f,l,g,sushiRoof)
  if(!g&&!l)return
  for(let p of terrazza)patio(p,f,l,g)
  for(let [x,z,r,a]of shades){
   const v=f.sub(x,z,a,deck)
   if(g)g.rect(v,0,0,.881,.819,.038)
-  else striped(v,l,r)
+  else{requireMesh(v);striped(v,l,r)}
  }
  // Blue belt barrier with weighted stainless feet at Jin Sho.
  if(g){wall(g,f,-108.053,-4.45,-99.574,-4.45,.089);return}
+ requireMesh(f)
  const a=f.sub(-103.815,-4.45,0,deck)
  a.box(0,.941,0,8.484,.082,.022,0x34638e,M.FABRIC,31)
  for(let i=-2;i<=2;i++){
@@ -74,6 +86,10 @@ function street(f,l,g){
   if(l)q.pole(0,0,.881,.134,.043,sash,M.METAL,.043,7,'end')
  }
 }
+/**
+ * @param {Span} q @param {Detail} l @param {number} eave @param {number} ridge @param {number} edge
+ * @param {number} c @param {number} w
+ */
 function tileFront(q,l,eave,ridge,edge,c,w){
  const width=q.len,z=-4.519,d=4.519+edge
  tiles(q,0,eave,z,width-.008,d,ridge-eave,w,l===2)
@@ -103,6 +119,7 @@ function tileFront(q,l,eave,ridge,edge,c,w){
   q.box(x,eave-.511,edge-.243,.101,.093,.199,tint(c,.779),M.STUCCO,45)
  }
 }
+/** @param {Frame} q @param {Detail} l @param {number} d @param {number} tone @param {boolean} [white] */
 function dining(q,l,d,tone,white=false){
  const r=q.sub(0,-d,0,.162)
  r.box(0,.733,0,.913,.067,.763,tone,white?M.FABRIC:M.PLANK,31)
@@ -115,6 +132,7 @@ function dining(q,l,d,tone,white=false){
   r.pole(0,.17,.768,.173,.067,0x7b643c,M.GLAZE,.055,6,'end')
  }
 }
+/** @param {Span} q @param {Detail} l */
 function sushi(q,l){
  const z=-.231
  q.box(0,3.618,-.107,q.len,1.481,.225,honey,M.STUCCO,45)
@@ -148,6 +166,7 @@ function sushi(q,l){
  }
  if(l===2)for(let i=0;i<23;i++)v.box(-4.981,1.597,-1.183-i*.319,.114,2.768,.078,cedar,M.PLANK,29)
 }
+/** @param {Frame} v @param {Detail} l */
 function forno(v,l){
  // Wood-fired oven behind an open counter, with a shallow black mouth
  // and the glowing band of coals set in under the brick springers.
@@ -162,6 +181,7 @@ function forno(v,l){
  if(l===2)for(let k=-3;k<=3;k++)
   a.box(k*.112,1.432,1.05,.094,.106+.039*sin(k),.073,0xfcba58,M.GLOW,31)
 }
+/** @param {Span} q @param {Detail} l */
 function pizza(q,l){
  q.box(0,3.392,-.174,q.len,1.058,.378,cream,M.STUCCO,45)
  const v=bay(q,l,q.len-.348,2.928,.188,cream,canopy,.277,1.867,-1,5,2.481)
@@ -196,6 +216,7 @@ function pizza(q,l){
  }
  for(let s of [-1,1])q.pipe([s*3.632,3.5,1.29],[s*3.632,3.863,1.29],.017,ink,M.METAL,.017,5,false)
 }
+/** @param {Frame} f @param {Detail} l */
 function build(f,l){
  const a=shell(f,left,split,face,back,4.448,honey,M.STUCCO,0),
  b=shell(f,split,right,face,back,4.079,cream,M.STUCCO,0)
@@ -222,6 +243,7 @@ function build(f,l){
   chalk(f.sub(-89.324,-13.164,.234,.14),l,'Terún',['Pizza','Pasta','Vino'],ink)
  }
 }
+/** @param {Frame<null>} f @param {Obstacles} g */
 function walls(f,g){
  solids(g,f,[[left,right,face-.112,back],[-98.834,-98.184,-13.317,-12.706],[-89.653,-88.996,-13.44,-12.855]])
  street(f,0,g)

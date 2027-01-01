@@ -1,4 +1,10 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Detail,Placement,Span} from '../types/geometry.js' */
+/** @import {Patio,PatioStyle} from '../types/patios.js' */
 // Recessed west salon and narrow blue and white counter-service kitchen.
+import {requireMesh} from './mesh.js'
 import {M,pi,rng,tint} from './palette.js'
 import {sign} from './atlas.js'
 import {room,counter,tablet,displayCase} from './display.js'
@@ -14,37 +20,60 @@ const ivory=0xede6d5,marble=0xe9e4da,plaster=0xe1d3be,wood=0x836347,marine=0x294
 const white=0xf0eee7,blue=0x849ab3,tab=0x4b6c9a,navy=0x253757,terra=0xa35a38
 const pad=apron()
 pad.slab(a,b,13.235,14.797,0xbab09e,M.CONCRETE,.156)
-pad.slab(-107.87,-97.444,4.124,9.998,0x928575,M.AGGREGATE,deck)
+pad.slab(-107.87,-97.444,1.276,9.998,0x928575,M.AGGREGATE,deck)
 pad.slab(-108.113,-98.094,35.059,36.944,0xb4a695,M.CONCRETE,.147)
+/** @type {PatioStyle} */
 const style={table:marble,chairs:[0x8b9ebc,0x7f98b7,0x5978a3],seat:'steel',legs:aluminum,marble:true,meal:0xab6935,canopy:2.539}
+/** @type {Patio[]} */
 export const greek=[{
  name:'Kali Greek Kitchen',style,
- rows:[[-106.164,5.739,.02,5,0],[-103.335,5.772,.028,5,5],[-100.511,5.677,-.047,5,0],
+ // Pairs of small marble tables pulled together next to the white lattice.
+ rows:[[-106.386,2.978,.012,5,5],[-105.564,2.989,.012,5,4],
+  [-103.208,2.907,-.033,5,5],[-102.387,2.881,-.033,5,5],
+  [-100.075,3.011,.019,5,0],[-99.25,3.027,.019,5,0],
+  [-106.164,5.739,.02,5,0],[-103.335,5.772,.028,5,5],[-100.511,5.677,-.047,5,0],
   [-105.964,8.415,-.093,5,5],[-103.126,8.411,.047,5,0],[-100.199,8.462,.089,5,0]],
- flowers:[[-107.511,6.639,3.726,white,pi/2,1,0xba813a],[-97.794,6.831,3.709,white,pi/2,1,0xc6a14d]],
+ flowers:[[-107.511,3.235,2.732,white,pi/2,1,0xe59b40],[-97.794,3.283,2.716,white,pi/2,1,0x9fbc4a],
+  [-107.511,6.639,3.726,white,pi/2,1,0xba813a],[-97.794,6.831,3.709,white,pi/2,1,0xc6a14d]],
  parasols:[[-104.736,6.888,navy,1.727,2.689],[-101.677,7.233,navy,1.654,2.697]]
 },{
  name:'Kali Greek Kitchen',style,base:.139,
  rows:[[-100.435,12.523,pi/2+.042,5,0]],
  flowers:[[-98.53,12.712,.983,white,pi/2,1],[-107.406,13.081,.459,sash,0,1,0,true],[-105.639,13.039,.422,sash,0,1,0,true]]
 }]
+/** @param {Placement} f @param {Detail} l @param {Obstacles} [g] */
 function lattice(f,l,g){
  for(let x of [-107.673,-97.632]){
   if(g){
-   g.rect(f,x,6.651,.121,4.028,.032)
+   g.rect(f,x,5.216,.121,6.944,.032)
    continue
   }
-  const q=f.sub(x,6.643,pi/2,deck)
-  for(let s of [-1,1]){
-   q.box(s*1.955,1.011,0,.089,2.037,.094,white,M.PLANK,31)
-   q.pole(s*1.955,0,2.021,.168,.081,white,M.METAL,.004,4,'end')
+  requireMesh(f)
+  const q=f.sub(x,5.089,pi/2,deck)
+  for(let u of [-3.302,.369,3.553]){
+   q.box(u,.86,0,.089,1.741,.094,white,M.PLANK,31)
+   q.pole(u,0,1.724,.123,.081,white,M.METAL,.004,4,'end')
+   if(l){
+    q.box(u,1.713,0,.118,.043,.118,white,M.PLANK,31)
+    q.box(u,1.691,.051,.059,.069,.014,aluminum,M.METAL,31)
+   }
   }
-  for(let y of [.842,1.008,1.939])q.box(0,y,0,3.916,.071,.081,white,M.PLANK,31)
-  if(l)for(let i=-10;i<=10;i++)q.box(.174*i,.928,0,.036,.427,.048,white,M.PLANK,31)
+  for(let y of [.761,1.017,1.524])q.box(.126,y,0,6.839,.071,.081,white,M.PLANK,31)
+  if(l)for(let i=-18;i<=19;i++){
+   q.box(.176*i,.889,0,.036,.341,.048,white,M.PLANK,31)
+   if(l===2)q.box(.176*i,.888,0,.175,.035,.038,white,M.PLANK,31)
+  }
  }
  if(g)return
- strand(f.sub(-102.652,4.687),10.043,l,.201,2.113)
+ requireMesh(f)
+ // Black cable between the high points of the two side screens.
+ const q=f.sub(-102.652,1.787,0,deck)
+ for(let side of [-1,1]){
+  q.pole(side*5.02,0,1.708,.684,.023,sash,M.METAL,.021,6,'end')
+ }
+ strand(q,10.043,l,.176,2.385)
 }
+/** @param {Span} q @param {Detail} l */
 function kitchen(q,l){
  const v=bay(q,l,q.len,3.832,.164,ivory,0x253037,1.001,1.212,1,4,3.106,'451')
  q.box(0,2.853,.208,q.len-.113,.083,.522,navy,M.METAL,29)
@@ -83,6 +112,7 @@ function kitchen(q,l){
  v.box(-q.len/2+.064,2.063,-4.191,.163,1.312,8.194,0x456496,M.JADE_CHECKS,13)
  edgeLights(v,l,-1.434,-1.943,3.817,1.547,3)
 }
+/** @param {Span} q @param {Detail} l */
 function salon(q,l){
  const v=bay(q,l,q.len,2.633,.22,ivory,0xbab8ae,.941,1.071,-1,2,2.315,'453')
  if(!l)return
@@ -96,6 +126,7 @@ function salon(q,l){
  tablet(v,.507,-6.396,1.182,l)
  for(let i=0;i<3;i++)v.box(.073,3.107,-1.028-i*2.174,2.098,.082,.312,0xfff0ce,M.GLOW,47)
 }
+/** @param {Frame} f @param {Detail} l */
 function building(f,l){
  const q=shell(f,a,b,z,end,4.143,0xe7dcbd),w=q.len
  const k=frontage(f,join+.069,b-.264,z),s=frontage(f,a+.348,join-.06,z)
@@ -133,6 +164,7 @@ function building(f,l){
  for(let p of greek)patio(p,f,l)
  lattice(f,l)
 }
+/** @param {Frame<null>} f @param {Obstacles} g */
 function walls(f,g){
  solids(g,f,[[a,b,z,end]])
  for(let p of greek)patio(p,f,0,g)

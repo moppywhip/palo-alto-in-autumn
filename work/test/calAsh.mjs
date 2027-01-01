@@ -46,11 +46,13 @@ function walk(route,peak=0,jump=.16){
  }
 }
 // Both sides of the monument, the two El Camino cycle lanes, then
-// the full width after the planted strip ends.
-for(const z of [-2,0,2])walk([[-144,z],[0,z]])
+// both directions through the offset aisle around the breakfast decks.
+for(const z of [-2,0])walk([[-144,z],[0,z]])
+walk([[-144,2],[-113.5,2],[-109,.533],[-96.39,.533],[-91,2],[-36,2],[-32.25,.716],[-9.214,.716],[-5,2],[0,2]])
+walk([[-38,-3.321],[-23,-3.312],[-13,-3.09]])
 for(const z of [-6.24,-4.52])walk([[-181,z],[-171,z],[-153,-2.93],[-144,-2]])
 walk([[-181,4.59],[-176.85,4.59],[-173,4.23],[-158,3.61],[-144,2]])
-for(let x=-10;x>=-140;x-=10)walk([[x,-2.7],[x,2.7]])
+for(let x=-10;x>=-140;x-=10)walk([[x,-2.7],[x,x>=-30||x===-100?.88:2.7]])
 // Ash to Country Sun, the former bank's two side drives and the gate.
 walk([[-30,0],[-30,-8],[-15.949,-8],[-15.949,-48.329]])
 walk([[-45,-12.496],[-33,-12.495],[-22,-12.182]])
@@ -115,7 +117,7 @@ for(const [x,y,z]of catTown.lights){
 const visitors=[]
 calAshGuests(()=>assert.fail('Patron outside survey'),{})
 calAshGuests((q,x,z,a)=>visitors.push(q.sub(x,z,a)),data)
-assert.equal(visitors.length,48)
+assert.equal(visitors.length,72)
 for(const p of visitors){
  const patrons=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.052)
  assert.equal(patrons.length,1,'Missing visitor at '+where(p))
@@ -126,7 +128,7 @@ const seats=g.seatRows.filter(p=>{
 })
 const available=new Set([...world.benches.values()].flat()),walker=new Walker(world)
 assert.equal(seats.filter(p=>p.site===catTown.name).length,12)
-assert.equal(seats.length,123)
+assert.equal(seats.length,135)
 // A chair with an isolated gap beside it would still pass nearBench.
 // Flood the free walking space from the centre of the promenade.
 const stride=.121,nx=1330,nz=456
