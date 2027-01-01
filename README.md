@@ -17,7 +17,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Move, look around, move faster | W A S D, drag or arrow keys, hold Shift |
 | Switch between walking and cycling | B |
 | Switch between third and first person | E |
-| Ride Caltrain | Q to call the train, Q at the open door to board, E to switch views, Q in transit to skip to the stop |
+| Ride Caltrain | Walk through open doors, E for the outside view, Q to call a train or take a window seat |
 | Ride Marguerite Line P | Q at the stop to board, E for the outside view, Q while moving to skip to the next stop |
 | Sit at a café table, use a bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Sit down at Local Union 271, Wildseed, Zola, Starbird or Odori Sushi | Q at a table, Q or movement to stand |
@@ -47,7 +47,9 @@ Search **658** for [Lowell Avenue](work/references/lowell658.md). Walk up the sh
 
 Search **2257** for the south end of the Bryant Street ride. Turn onto North California Avenue and take the underpass at Jerry Bowden Park. The path comes up by the station. Cross Park Boulevard and follow **California Avenue** to the pedestrian blocks between Birch and El Camino Real.
 
-For the train, search **Caltrain**. Pick **Caltrain to California Ave** to leave downtown or **Caltrain to Palo Alto** for the ride back. Wait by the platform marker. When the train arrives, press **Q** to board and **E** for the view out the window. Press **Q** at the destination to get off.
+For the [double-decker train](work/references/caltrain.md), search **Caltrain**. Pick **Caltrain to California Ave** to leave downtown or **Caltrain to Palo Alto** for the ride back. Wait for a train or press **Q** to bring it closer. Walk in through any open door. Head toward the end of the car, go up the short stairs and turn back around the railing to reach the upper deck. Go straight at the landing to walk between cars.
+
+Press **Q** beside an upstairs table to take a window seat. Move to stand up. **E** switches between the interior and outside views. When you arrive, go downstairs and walk out through an open door. The train waits for you. For a seated ride with automatic boarding and exit, press **Q** by an open door of the middle car.
 
 At Stanford, search **Anderson** to walk past the yucca into the museum. Follow the main stairs to the daylit galleries. The pictures and sculptures were made for the game. Search **Green** for the library, walk around the fountain into the Bing Wing and take the Grand Stair up to the rotunda. Turn toward the tall arched windows to find the Lane Reading Room.
 
