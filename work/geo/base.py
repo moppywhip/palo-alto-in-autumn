@@ -1,5 +1,6 @@
 from pathlib import Path
-import pyproj,shapefile,json,math,os
+import pyproj,json,math,os
+from citylayers import city_layer
 from shapely.geometry import LineString,Polygon,box,Point,shape,MultiPoint
 from shapely import STRtree
 from shapely.ops import unary_union
@@ -22,9 +23,9 @@ def lidar_xy(x,y):
  return u,v+1.04
 def ll(a,b):return p(*trans.transform(a,b))
 def read(n,fields,bbox=(6076100,1981000,6088100,1993400)):
- r=shapefile.Reader(str((survey if n=='RoadEdge' else src)/(n+'.zip')))
- for sr in r.iterShapeRecords(fields=fields,bbox=bbox):
-  yield [p(*v) for v in sr.shape.points],sr.record
+ with city_layer((survey if n=='RoadEdge' else src)/(n+'.zip')) as r:
+  for sr in r.iterShapeRecords(fields=fields,bbox=bbox):
+   yield [p(*v) for v in sr.shape.points],sr.record
 def fmt(pt):return '('+','.join(str(round(v,1)) for v in pt)+')'
 def save(name,data):
  payload=json.dumps(data,separators=(',',':'),ensure_ascii=False,allow_nan=False)

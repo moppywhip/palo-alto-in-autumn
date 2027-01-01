@@ -168,15 +168,15 @@ def bake():
     cuts=sh.from_wkb(Path('geo/shapes.wkb').read_bytes()).geoms[5]
     sh.prepare(cuts)
     regs=register();pars=[];used=set()
-    r=shapefile.Reader(str(survey/'residential'/'parcels.zip'))
-    for sr in r.iterShapeRecords(fields=['APN','STREET','YEARBUILT'],bbox=[6076100,1981000,6088100,1993400]):
-        key=sr.record.APN
-        if not key or key in used:continue
-        poly=Polygon([p(*pt) for pt in sr.shape.points]).buffer(0)
-        if poly.is_empty or poly.area<14:continue
-        yr,st=regs.get(key,(sr.record.YEARBUILT or 0,''))
-        used.add(key)
-        pars.append((roadname(sr.record.STREET),yr,st,poly))
+    with city_layer(survey/'residential'/'parcels.zip') as r:
+        for sr in r.iterShapeRecords(fields=['APN','STREET','YEARBUILT'],bbox=[6076100,1981000,6088100,1993400]):
+            key=sr.record.APN
+            if not key or key in used:continue
+            poly=Polygon([p(*pt) for pt in sr.shape.points]).buffer(0)
+            if poly.is_empty or poly.area<14:continue
+            yr,st=regs.get(key,(sr.record.YEARBUILT or 0,''))
+            used.add(key)
+            pars.append((roadname(sr.record.STREET),yr,st,poly))
     pTree=STRtree([p[3] for p in pars])
     roads=[r for r in original['r'] if r[4]!=4]
     spans=[LineString(list(zip(r[-1][::2],r[-1][1::2]))) for r in roads]

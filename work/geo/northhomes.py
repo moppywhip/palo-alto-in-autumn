@@ -214,12 +214,12 @@ def yard_plots(data,new,geoms,region,bounds):
     lines=[LineString(np.reshape(r[6],(-1,2)))for r in roads]
     streets=STRtree(lines);trees=STRtree([Point(t[:2])for t in data['t']])
     lotspec=[]
-    parcels=shapefile.Reader(str(survey/'residential'/'parcels.zip'))
-    for sr in parcels.iterShapeRecords(fields=['STREET','YEARBUILT'],bbox=bounds):
-        if len(sr.shape.points)<4:continue
-        g=Polygon([p(*pt) for pt in sr.shape.points]).buffer(0)
-        if g.is_empty or g.area<14 or not g.intersects(region):continue
-        lotspec.append((lots.roadname(sr.record.STREET),sr.record.YEARBUILT or 0,'',g))
+    with city_layer(survey/'residential'/'parcels.zip') as parcels:
+        for sr in parcels.iterShapeRecords(fields=['STREET','YEARBUILT'],bbox=bounds):
+            if len(sr.shape.points)<4:continue
+            g=Polygon([p(*pt) for pt in sr.shape.points]).buffer(0)
+            if g.is_empty or g.area<14 or not g.intersects(region):continue
+            lotspec.append((lots.roadname(sr.record.STREET),sr.record.YEARBUILT or 0,'',g))
     lotIndex=STRtree([g for st,yr,style,g in lotspec])
     cuts=geoms['bed']
     sh.prepare(cuts)
@@ -316,4 +316,3 @@ if __name__=='__main__':
     data,geoms=inputs()
     new=houses(data,geoms)
     (north/'houses.json').write_text(json.dumps(new,separators=(',',':'),allow_nan=False))
-
