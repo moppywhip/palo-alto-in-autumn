@@ -24,8 +24,8 @@ for(let i=0;i<64;i++){
 // raised bed. Preserve the yard's RNG stream and triangle budget.
 for(let i=0;i<64;i++){
  const b=new Batch(),f=new Frame(b,1,2,i*.193,.246)
- const r=rng(i+16),next=rng(i+16),h=.073+i/64
- tuft(f,.34,.131,-.578,.429,h,0xabb56f,r)
+ const r=rng(i+16),next=rng(i+16),h=.073+i/64,w=.074+(i*37%64)*.028
+ tuft(f,.34,.131,-.578,w,h,0xabb56f,r)
  for(let j=0;j<12;j++)next()
  assert.equal(r(),next())
  assert.equal(b.vi,16)
@@ -33,7 +33,7 @@ for(let i=0;i<64;i++){
  const [x,y,z]=f.p(.34,.131,-.578)
  for(let j=0;j<b.vi;j++){
   const [X,Y,Z,U,V]=b.v.subarray(5*j,5*j+5)
-  assert(Math.hypot(X-x,Z-z)<.422)
+  assert(Math.hypot(X-x,Z-z)<=w*(V?.6:.5),[i,j,w,X-x,Z-z])
   assert.equal(b.n[4*j+3],M.WEED)
   assert(U===1||U===0)
   assert.equal(V,j%4>=2?1:0)

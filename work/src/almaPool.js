@@ -218,7 +218,9 @@ function bedsAndWalk(b,l){
    const a=TAU*j/21,p=x+cos(a)*(w-.566),q=z+sin(a)*(d-.583)
    const rh=r.b(.428,.867)
    bush(f,p,.243,q,.858,rh,r.pick(palette),rng(271*i+j),l)
-   if(l&&!(j%2))tuft(f,p,.386,q,1.217,.944,0x809645,rng(692*j))
+   // Root the fans in the raised soil. Keep even the leaning tips
+   // inside the limestone rim on the shallow side of each oval.
+   if(l&&!(j%2))tuft(f,p-.353*cos(a),.238,q-.36*sin(a),1.032,.987,0x809645,rng(692*j))
   }
  }
  for(const [x,z,w,d]of [[-142.677,-551.867,1.564,.846],[-137.54,-545.937,4.423,1.917],[-151.765,-544.82,1.457,.83]]){

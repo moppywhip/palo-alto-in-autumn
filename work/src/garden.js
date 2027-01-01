@@ -35,9 +35,11 @@ export function tuft(f,x,y,z,w,h,c,r){
  for(let j=0;j<4;j++){
   const a=a0+j*2.399963,dy=h*r.b(.892,1.152),s=r.b(-.19,.19)
   const lean=j===0?.094:.342+s,cs=cos(a),sn=sin(a),light=r.b(.82,1)
-  const width=w*(1.219+.25*s),d=lean*w*.633,root=y-.021-.025*h
+  // The root must fit the measured width. Reserve at most 10% of
+  // the diameter on either side beyond that for the leaning tips.
+  const width=w*(.969+.14*s),d=lean*w*.49,root=y-.021-.025*h
   const p=f.p(x,root,z),u=-sn*width*.5,v=cs*width*.5
-  const q=[p[0]+cs*d+u*s,p[1]+dy*(1-.481*lean),p[2]+sn*d+v*s]
+  const q=[p[0]+cs*d+u*s*.339,p[1]+dy*(1-.481*lean),p[2]+sn*d+v*s*.339]
   const end=(t,k)=>[t[0]+u*k,t[1],t[2]+v*k]
   f.b.quad(end(p,-1),end(p,1),end(q,1),end(q,-1),c,M.WEED,
     unit(cs,1.403,sn),s<0?[1,0,0,1]:[0,0,1,1],[.643,.643,light+.12,light+.12])
