@@ -4,7 +4,7 @@
 import {numberInk} from './caltrainDisplay.js'
 import {M,pi,TAU} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
-import {accessibleCar,hasCab,carBay} from './caltrainLayout.js'
+import {accessibleCar,bikeCar,hasCab,carBay} from './caltrainLayout.js'
 
 export const logo=()=>pic('rail-title',256,122,(
  /** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
@@ -44,33 +44,47 @@ export const restroomMark=()=>pic('rail-wc',164,109,(/** @type {CanvasRenderingC
  c.beginPath();c.moveTo(125,43);c.lineTo(138,43);c.stroke()
 })
 
+/** @param {Frame} f @param {number} x @param {number} y */
+function servicePanel(f,x,y){
+ f.front(x,y,1.511,.328,.293,0x939b9e,M.METAL)
+ f.front(x,y,1.514,.308,.271,0xe2e0d7,M.VEHICLE_PAINT)
+ for(let i=0;i<6;i++)f.front(x+(i-2.5)*.039,y,1.516,.019,.221,0x454e51,M.METAL)
+ for(const s of [-1,1])for(const b of [-1,1])
+  f.disk(x+s*.138,y+b*.109,1.518,.009,.009,0xa2a09a,M.METAL,6)
+}
+
 /** @param {Frame} f @param {number} key @param {Detail} l */
 export function carLetters(f,key,l){
  if(!l)return
  for(const s of [-1,1]){
   const side=f.sub(0,0,s>0?0:pi)
   const {doorAt}=carBay(key)
-  const x=hasCab(key)?s*(doorAt+1.724):-(doorAt+1.724)
-  side.front(x,2.506,1.522,.893,.482,0xffffff,M.SIGN,logo())
-  side.front(0,2.587,1.509,2.348,.301,0x192124,M.MATTE)
-  sign(side,0,2.586,1.515,2.211,.19,'CALTRAIN    •    LOCAL',0xffbc49,'Narrow',655,3,true)
+  const cab=hasCab(key)
+  const logoAt=[doorAt+1.724,cab?-11.218:-(doorAt+1.724)]
+  for(const x of logoAt)side.front(x*s,2.49,1.522,1.145,.612,0xffffff,M.SIGN,logo())
+  // Both bodies have numbers near the low edge of the end skirt. The
+  // forward cab already carries a number alongside the driver's door.
+  for(const d of [-1,1]){
+   if(cab&&s===d)continue
+   sign(side,d*(key===bikeCar?12.113:11.549),.785,1.518,.603,.244,numberInk(),0xf5f6f3)
+  }
   if(key===accessibleCar)for(const d of [-1,1])
    side.front(d*(doorAt-1.28),2.567,1.517,.455,.303,0xffffff,M.SIGN,restroomMark())
-  if(!hasCab(key))sign(side,-11.793,.822,1.517,.534,.221,numberInk(),0xf5f6f3)
   if(l<2)continue
-  if(hasCab(key)){
-   for(const b of [-1,1]){
-    const a=s*(doorAt+1.746)+b*.187
-    side.front(a,1.63,1.51,.31,.264,0x959994,M.METAL)
-    side.front(a,1.654,1.513,.278,.192,0xe2e2da,M.MATTE)
-    side.front(a,1.617,1.514,.142,.09,0x267649,M.MATTE)
-    side.front(a,1.686,1.516,.226,.046,0xcd2727,M.MATTE)
-   }
-  }
   for(const d of [-1,1]){
-   side.front(d*(doorAt-.94),2.52,1.511,.089,.139,0x22292d,M.MATTE)
-   side.disk(d*(doorAt-.94),2.523,1.516,.027,.028,0x8b222c,M.MATTE,8)
-   for(let j=0;j<4;j++)side.front(d*(doorAt-1.57),1.075+j*.015,1.512,.369,.006,0xf7d8b6,M.VEHICLE_PAINT)
+   const x=d*(doorAt+1.332)
+   servicePanel(side,x,1.553)
+   side.front(d*(doorAt+1.693),1.364,1.509,.166,.229,0x93999c,M.METAL)
+   side.front(d*(doorAt+1.693),1.364,1.512,.149,.207,0xf2f1ec,M.MATTE)
+   side.front(d*(doorAt+1.693),1.351,1.515,.124,.076,0x323937,M.MATTE)
+   side.front(d*(doorAt+1.693),1.429,1.516,.112,.036,0xc8202a,M.MATTE)
+   side.disk(d*(doorAt+1.693),1.353,1.518,.022,.022,0x278f54,M.MATTE,9)
+   side.front(d*doorAt,2.796,1.511,2.708,.033,0xc3c3bd,M.VEHICLE_PAINT)
+   for(const y of [.941,3.266]){
+    const x=d*(doorAt-(y<1?1.208:2.715))
+    side.front(x,y,1.511,.395,.094,0xa52222,M.MATTE)
+    for(const s of [-1,1])side.front(x,y+s*.015,1.516,.313,.012,0xf7d8b6,M.MATTE)
+   }
   }
  }
 }

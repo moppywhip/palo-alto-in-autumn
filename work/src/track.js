@@ -6,7 +6,7 @@ import {M,abs,min,max,mix,clamp,hypot,pi,atan2,rail,smooth,cos,sin,round} from '
 import {nextNorth,nextSouth,calStart,calEnd,calPlatform,calLip,calApron,calPosts,calPost} from './caltrainPlan.js'
 import {churchillCrossing} from './caltrainCrossing.js'
 import {northLimit,southLimit,churchillWalls,churchillX,churchillZ} from './caltrainChurchill.js'
-import {calStation,calFence,stationTie} from './caltrainStation.js'
+import {calStation,calFence,stationTie,domes} from './caltrainStation.js'
 import {oregonCrossing,oregonWalls} from './caltrainOregon.js'
 import {lineRise,lineLandscape,beyondWestFence,southToe,overhead,wireStart,wireEnd} from './caltrainCorridor.js'
 const north=[[-687.4,-192.08],[-614.97,-191.99],[-602.66,-192.35],[-595.51,-191.99],[-561.78,-192.77],[-520.72,-193.99],[-443.45,-198.72],[-413.82,-200.92],[-370.42,-204.01],[-326.16,-206.72],[-271.7,-209.49],[-231.01,-210.14],[-181.69,-210.94],[-125.82,-210.92],[-81.24,-210.91],[0.08,-210.85],[171.06,-210.96],[235.88,-209.9],[303.09,-206.29],[391.2,-200.81],[458.71,-196.71],[507.3,-193.77],[554.25,-192.82],[616.36,-191.8],[703.39,-192.14],[814.02,-192.56],[871.12,-192.6],[890.73,-192.04],[1810,-192.07]]
@@ -247,7 +247,11 @@ function deck(b,z0,z1,l,extended,oregon){
    b.quad(u,v,[c,.107,z1],[a,.107,z0],0x897c6f,M.CONCRETE,[d,0,0])
    b.quad(o,p,[C,.107,z1],[A,.107,z0],0x958c80,M.CONCRETE,[-d,0,0])
    f.flat(0,.461,d*2.177,w,.656,0xe6b438,M.STONE)
-   if(l===2)for(let j=0;j<26;j++)f.flat(-w/2+(j+.5)*w/26,.465,d*2.184,.024,.532,0xf7cd5c)
+   f.flat(0,.461,d*2.806,w,.102,0xe4b13a,M.WHITELINE)
+   if(l===2){
+    const pieces=max(1,round(w/.94)),span=w/pieces,uv=domes()
+    for(let j=0;j<pieces;j++)f.flat(-w/2+(j+.5)*span,.464,d*2.177,span,.627,0xffffff,M.SIGN,uv)
+   }
   }else if(!(extended&&(calPlatform(z)||z>=southLimit&&z<southToe||oregon&&z>=calEnd))&&!crossing&&l&&(z> -687||z< -717)&&(z<366||z>462)&&(d<0||z<84||z>1398)){
    const off=d*2.336
    f.box(0,.248,off,w,.207,.213,0xa2a093,M.CONCRETE)

@@ -12,6 +12,7 @@ import {carBay,doorAt,coachFloor,upperFloor,platformFloor,carOffset,carModel,cab
  coachCar,accessibleCar,bikeCar,cabEnd,landing,upperTable} from '../src/caltrainLayout.js'
 import {caltrainWait,trainPoint,walkingPose} from '../src/caltrainRide.js'
 import {atFoot,walkingFloor,deckName} from '../src/caltrainWalk.js'
+import {boardingPaint} from '../src/caltrainBoarding.js'
 import {railRadius,railAim} from '../src/caltrainCamera.js'
 import {switchCoachView} from '../src/shuttleRide.js'
 import {delta} from '../src/walk.js'
@@ -24,6 +25,21 @@ const stations=[
  {k:3,d:1,z:paloStop,due:6},{k:4,d:-1,z:calStop,due:81-calTrip+servicePeriod}
 ]
 const near=(x,y,e=.0001)=>assert(abs(x-y)<e,x+' vs '+y)
+// Door markings rest entirely on the platform. Lamp bases, the
+// yellow safety stripe and unequipped trackside paths stay clear.
+const marks=[...w.blocks.values()].flatMap(cell=>cell.list.filter(([fn])=>fn===boardingPaint).map(([,m])=>m))
+assert.equal(marks.filter(m=>m.bike).length,16)
+assert.equal(marks.filter(m=>!m.bike).length,4)
+for(const m of marks){
+ const {x,z,a,width,depth}=m
+ assert(m.reach-depth*.5>2.86)
+ for(let i=-12;i<=12;i++)for(const j of [-.5,0,.5]){
+  const t=i*width/24,h=j*depth
+  const p={x:x+cos(a)*t-sin(a)*h,z:z+sin(a)*t+cos(a)*h}
+  near(g.floor(p),.455)
+  assert(!g.occupied(p.x,p.z,.013)&&!g.inside(p.x,p.z),'Blocked boarding marker at '+[p.x,p.z])
+ }
+}
 let frames=0,doors=0,runs=0,outside=0,peak=0,maxBoard=0
 let dt=1/60
 function start({d,z,due},j,s,at=0,offset=0,third=true){

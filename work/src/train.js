@@ -10,7 +10,7 @@ import {screenRow,numberRow} from './caltrainDisplay.js'
 import {carLetters} from './caltrainDecals.js'
 import {coachCar,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,carBay,
  hasCab,cabExtension,bayTable,bayWidth,coachWindows} from './caltrainLayout.js'
-import {coachWalls} from './caltrainWindows.js'
+import {coachWalls,glassBand} from './caltrainWindows.js'
 import {pi,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
 // middle of a bend follows the chord joining its wheelsets, not the tangent.
@@ -54,7 +54,9 @@ function distant(q,key,lo,hi){
   f.front(c*s,4.133,1.502,w,.681,red,M.VEHICLE_PAINT)
   for(const upper of [true,false]){
    const y=upper?3.82:1.667
-   for(const [x,w] of coachWindows(key,s,upper)){
+   const band=coachWindows(key,s,upper)
+   glassBand(f,band,y,.922)
+   for(const [x,w] of band){
     f.front(x,y,1.504,w,.922,black)
     f.front(x,y,1.509,w-.11,.81,glass,M.VEHICLE_GLASS)
    }
@@ -72,11 +74,11 @@ function distant(q,key,lo,hi){
    }
    const end=d*highDoor
    if(key===bikeCar){
-    f.front(bayTable*d,2.186,1.507,bayWidth,.92,black)
-    f.front(bayTable*d,2.186,1.512,bayWidth-.087,.821,glass,M.VEHICLE_GLASS)
+    f.front(bayTable*d,2.334,1.507,bayWidth,.92,black)
+    f.front(bayTable*d,2.334,1.512,bayWidth-.087,.821,glass,M.VEHICLE_GLASS)
    }
-   f.front(end,2.186,1.507,.786,.92,black)
-   f.front(end,2.186,1.512,.679,.821,glass,M.VEHICLE_GLASS)
+   f.front(end,2.334,1.507,.887,.92,black)
+   f.front(end,2.334,1.512,.779,.821,glass,M.VEHICLE_GLASS)
   }
  }
 }

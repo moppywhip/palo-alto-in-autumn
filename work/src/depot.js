@@ -1,5 +1,7 @@
 // The two streamlined depot wings flank a walk-through public arcade.
 // Measurements follow the roof and the two passenger platform outlines.
+import {boardingMarks} from './caltrainPlatform.js'
+import {boardingPaint} from './caltrainBoarding.js'
 import {Frame} from './mesh.js'
 import {M,pi} from './palette.js'
 import {seatRow} from './benches.js'
@@ -76,6 +78,9 @@ export function station(world,insert){
  depotPassage(world,insert)
  waitingRoom(world,insert)
  hallProps(world,insert,ticket)
+ if(world.data?.oldPaloAlto){
+  for(const m of boardingMarks())insert(m.x,m.z,boardingPaint,m,2)
+ }
  let g=world.nav
  const item=(x,z,d,t,n)=>{
   let f=new Frame(null,x,z,-d*pi/2)
