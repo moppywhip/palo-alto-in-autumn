@@ -76,8 +76,8 @@ for(let [z,y]of [[-180.14,.146],[-175.127,.3595],[-170.017,.573]]){
  const p=f.sub(-274.601,z)
  assert(Math.abs(g.height(p.x,p.z)-y)<.005,'Ramp height '+where(p))
 }
-const cuts=g.aprons.filter(a=>[44527,44453,44447,44495,44458].includes(a[7]))
-assert.equal(cuts.length,6)
+const cuts=g.aprons.filter(a=>[44527,44453,44447,44495,44458,44452,44640,44647,44648].includes(a[7]))
+assert.equal(cuts.length,10)
 for(let k of cuts){
  const [x,z,u,v,w,d]=k
  for(let a=-w+.013;a<w;a+=.129){
