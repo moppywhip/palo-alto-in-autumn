@@ -198,6 +198,7 @@ struct Renderer {
   bool moved=length(p-loadCenter)>4.25f;
   bool cut=length(p-loadCenter)>91.f||force;
   if(moved||cut){
+   city.canopies.prepare(p.xz,quality>2);
    city.load(City::radiusFor(quality),quality,cut);
    loadCenter=p;
    elevated=p.y>16.f&&(p.x> -368.f||p.y>city.campus.grade(p.x,p.z)+12.f);
@@ -451,7 +452,7 @@ struct Renderer {
    if(list.size()+cursor>=maxInst)break;
    memcpy((Instance*)inst[slot].contents+cursor,list.data(),sizeof(Instance)*list.size());
    int steps=std::max(0,k/1000-2);
-   auto& mesh=city.arboretum.at(k-1000*std::max(0,steps-1));
+   auto& mesh=city.treeGeometry(k-1000*std::max(0,steps-1));
    if(!cast&&mesh->detail&&visibility.enabled&&branches.enabled){
     for(auto* tree:nearbyTrees.at(k)){
      if(!branches.draw(e,mesh,steps,tree,cursor,visibility,triangles,draws))submit(e,mesh,cursor,1,false,steps);

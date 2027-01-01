@@ -74,7 +74,7 @@ static bool shootBlend(){
 // The ornamental row outside Bloomingdale's used to brush both the
 // walker and the lens. Check actual leaves as well as the coarse sprays.
 // Compare to the grade at the trunk. Keep a handspan for wind motion.
-static bool checkPathCrowns(const City& city){
+static bool checkPathCrowns(City& city){
  int count=0;
  float lowest=100;
  for(const auto& t:city.trees){
@@ -83,7 +83,7 @@ static bool checkPathCrowns(const City& city){
   auto ob=asTree(t);
   if(ob.last.z>=0)return false;
   for(int lod=0;lod<=3;lod++){
-   const auto& g=city.arboretum.at(t.model()+1000*lod);
+   const auto& g=city.treeGeometry(t.model()+1000*lod);
    int tips=0;
    for(int j=0;j<g->num;j++){
     const auto& src=g->verts()[j];
@@ -130,7 +130,7 @@ int main(){
   for(auto& t:c.trees){
    if(!t.wallA.w)continue;
    ++count;if(t.wallB.w)++pairs;
-   auto g=c.arboretum.at(t.model()+3000);
+   auto g=c.treeGeometry(t.model()+3000);
    Instance ob=asTree(t),free=ob;
    free.wallA=free.wallB=float4{};
    bool moved=false;
@@ -153,8 +153,13 @@ int main(){
   if(count<5000||pairs<1500||turned<1000||!cleared||leaks)return 22;
 
   int models=0,steps=0;uint64_t leaves=0,tri=0;
-  for(auto& [key,g]:c.arboretum){
-   if(key<3000||!g->detail)continue;
+  int palms=0,measured=0;
+  for(auto [kind,v]:c.treeKeys){
+   const int key=3000+Tree::model(kind,v);
+   const auto& g=c.treeGeometry(key);
+   if(v>=Tree::measured)measured++;
+   if(bool(g->detail)!=(kind!=7))return 25;
+   if(!g->detail){palms++;continue;}
    auto coarse=c.arboretum.at(key-1000);
    if(g->detail->size[0]!=coarse->count||g->detail->start[CanopySteps::bins]!=0)return 5;
    for(size_t j=0;j<g->i.length/4;j++)if(g->index()[j]>=g->num)return 6;
@@ -179,11 +184,8 @@ int main(){
    }
    tri+=g->count/3;models++;
   }
-  // The inventory includes both special redwoods, the extra plane trees
-  // and the measured crowns. Only the palms use separate fronds.
-  if(c.measuredSizes.size()!=197||models+3!=c.treeKeys.size())return 23;
-  for(auto [kind,v]:c.treeKeys)
-   if(bool(c.arboretum.at(3000+Tree::model(kind,v))->detail)!=(kind!=7))return 25;
+  // Count modelled specimens directly as new streets join the inventory.
+  if(measured<263||measured!=c.measuredSizes.size()||palms!=4||models+palms!=c.treeKeys.size())return 23;
   printf("%d models, %d transitions, %llu leaves, %llu triangles\n",models,steps,leaves/6,tri);
   const int w=1600,h=1000;
   auto target=texture(d,@"Motion test",w,h,Screen);

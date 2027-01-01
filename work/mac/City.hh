@@ -75,6 +75,7 @@ struct Tree{
  float x,z,angle,h,w,d;int kind,v,type;uint32_t c;
  float4 crown,shape,wallA,wallB;
 };
+#include "CanopyCache.hh"
 struct Cell{
  float x,z,extra;
  array<Geom,3> geo;
@@ -98,6 +99,7 @@ struct City{
  vector<Tree> trees;
  vector<std::pair<int,int>> treeKeys;
  vector<float2> measuredSizes;
+ CanopyCache canopies;
  vector<Actor> parked,traffic;
  array<VehicleFootprint,199> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
@@ -527,6 +529,10 @@ struct City{
    traffic.push_back(a);
   }
  }
+ // Higher slots of the last level are individual street specimens.
+ const Geom& treeGeometry(int key){
+  return key>=3000+Tree::measured?canopies.get(key-3000):arboretum.at(key);
+ }
  void treeModels(){
   for(int i=0;i<varieties;i++)for(int l=0;l<grades;l++)@autoreleasepool{
    MeshArchive::Record src;
@@ -546,6 +552,8 @@ struct City{
    }
    models[key*10+level]=shape;
   }}
+  vector<const Tree*> measured(measuredSizes.size());
+  for(auto& t:trees)if(t.v>=Tree::measured)measured[t.v-Tree::measured]=&t;
   for(auto [kind,j]:treeKeys)for(int level=0;level<3;level++){
    @autoreleasepool{
     int k=Tree::model(kind,j);
@@ -558,9 +566,17 @@ struct City{
      CanopyLight light(tree,kind);
      light.bake(arboretum.at(k),kind);
      light.bake(arboretum.at(k+1000),kind);
-     if(!count){light.bake(tree,kind);arboretum[k+3000]=tree;continue;}
+     if(!count){
+      if(j>=Tree::measured)throw std::runtime_error("Measured tree has no shoots.");
+      light.bake(tree,kind);arboretum[k+3000]=tree;continue;
+     }
      auto tips=staged?(const Orchard::Tip*)src.extras():(const Orchard::Tip*)raw(data[7]);
      if(!tips)throw std::runtime_error("Missing crown junctions.");
+     if(j>=Tree::measured){
+      light.bake(tree,kind);
+      canopies.add(*measured.at(j-Tree::measured),tree,tips,count);
+      continue;
+     }
      Orchard canopy(kind,j,tree,count);
      canopy.populate(tips,count);
      auto detailed=arboretum[k+3000]=canopy.finish(dev,tree);

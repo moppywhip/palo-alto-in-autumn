@@ -44,3 +44,9 @@ node test/sideStreetTrees.mjs
 ```
 
 The native `test/canopyTravel.mm` scene at Emerson holds the view and wind still, then changes the distance used to select detail in one-centimetre increments. This isolates abrupt transitions. Camera motion, video compression and wind require a separate visual check.
+
+## Keeping the near leaves in memory
+
+The game keeps each crown’s wood and sprays, the silhouettes used from afar and the shared species meshes. In Cinema the Metal renderer also prepares individual leaves for surveyed specimens within 118 m of the player. A branch comes into the detailed blend at most 57.02 m from its root. Moving a few metres across the 118 m boundary repeatedly keeps the same mesh. At 165 m the renderer releases it. A map jump finishes any visible mesh before drawing the new scene. The worker uses the same bud order, colors and rank boundaries on every visit.
+
+Run `python3 mac/check.py trees --app "/path/to/Palo Alto in Autumn.app"` to compare the vertex colors, indices, blend ranges and groups before and after eviction. It also checks individual shoots near walls and runs the stationary and moving camera tests. The [California Avenue pass](calCambridge.md) adds Birch Street as a fifth view. The app supplies the packaged data, while the native tests compile the renderer from the current checkout.

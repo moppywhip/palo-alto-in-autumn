@@ -74,10 +74,10 @@ struct CanopyLight {
   filter(p,[&](int k,float a){sky+=a*irradiance[k];});
   return sky;
  }
- void bake(const Geom& group,int kind) const{
+ void bake(const Geom& group,int kind,unsigned first=0) const{
   const bool needle=kind==4||kind==12;
   Vertex* v=group->verts();
-  for(unsigned i=0;i<group->num;i++){
+  for(unsigned i=first;i<group->num;i++){
    auto& u=v[i];
    if(u.y<.91f)continue;
    auto pos=u.pos();

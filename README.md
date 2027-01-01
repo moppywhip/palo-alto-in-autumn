@@ -267,7 +267,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | Campus survey | `npm run check -- formats` | Test all three file versions and reject bad data, without a map download |
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
 | Rooftop views | `npm run check -- skyline` | Check that the horizon uses surveyed roofs, keeps terrain seams closed, and restores street detail on descent |
-| Trees and windows | `npm run check -- trees glass` | Compare moving canopies and reflected scenery in the native renderer |
+| Trees and windows | `npm run check -- trees glass` | Check tree loading, moving leaves and reflected scenery in the native renderer |
 | Memorial Church | `npm run check -- memorial` | Walk from the Quad into both transepts, climb the chancel steps and try every seat by the center aisle |
 | Bing Concert Hall | `npm run check -- recital` | Walk both routes to the stage, take a seat, check the key positions and render the piano offline |
 | Hoover Tower | `npm run check -- tower` | Enter the galleries, ride the elevator, circle the bells and follow a route out |
@@ -325,7 +325,7 @@ The [compiler examples](work/types/checks.ts) cover both valid calls and calls t
 | `sh mac/compile test/reflectionRide.mm -o build/reflectionRide && build/reflectionRide` | Trace reflections from both directions on University Avenue. Check the hit triangles against a fresh scene and interrupt a refresh by jumping to Cantor. |
 | `sh mac/compile test/sweep.mm -o build/sweep && build/sweep game` | Check camera clearance and repeat the theatre walk at four frame rates |
 | `sh mac/compile test/crown.mm -o build/crown && build/crown` | Check the individual leaves and distant branches of every tree model, then measure flicker under a stationary camera |
-| `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre, Caltrain, Bloomingdale’s and Emerson. Measure changes in the visible canopy at one-centimetre intervals |
+| `sh mac/compile test/canopyTravel.mm -o build/canopyTravel && build/canopyTravel` | Freeze the lens and wind at Stanford Theatre, Caltrain, Bloomingdale’s, Emerson and Birch. Measure changes in the visible canopy at one-centimetre intervals |
 | `sh mac/compile test/cameraWalks.mm -o build/cameraWalks && build/cameraWalks` | Count camera jumps and obstructions while walking and riding from each map stop. Use `build/cameraWalks 60 --visits` to cover all searchable addresses or `build/cameraWalks 120 --visits University` to filter by address. |
 | `sh mac/compile test/cameraLens.mm -o build/lens && build/lens` | Check aperture and focus against near and far test targets on Metal at all four quality levels |
 | `node test/lineP.mjs` | Check coach spacing, doors and both stops during two 40-minute simulations. |
@@ -349,7 +349,7 @@ Build products, saved previews, downloaded reference photos and raw survey files
 * [Main](work/mac/Main.mm) handles the Mac window and input. [Game](work/mac/Game.hh) runs the game and menus. [Renderer](work/mac/Renderer.hh) renders frames using [Metal](work/mac/autumn.metal).
 * `work/test/` contains the JavaScript tests and native camera, motion and timing checks.
 * [The trailer guide](work/test/film/README.md) covers the [14 shots](work/test/autumnFilm.mjs), [native camera](work/test/film.mm), 60 fps edit and checks for uneven timing. The [published site](https://github.com/moppywhip/palo-alto-in-autumn/tree/gh-pages) includes the edited trailer and captions.
-* [Street trees](work/references/avenueTrees.md) describes the 114 plane trees on University, the two magnolias near Alma, the smaller group in Lytton Plaza and 81 individual crowns along Emerson and Lincoln.
+* [Street trees](work/references/avenueTrees.md) describes the 114 plane trees on University, the two magnolias near Alma, the smaller group in Lytton Plaza and the individual crowns along Emerson and Lincoln. [Cambridge Avenue](work/references/calCambridge.md) covers 66 more near the California Avenue shops.
 * [Cowper between Lincoln and Kingsley](work/references/cowper1140.md) shows how the paths under the sanctuary roof connect to the courtyard, the benches and Westminster House.
 * [101 Alma](work/references/alma101.md), [Roble Vista](work/references/robleVista.md) and [275 Hawthorne](work/references/hawthorne275.md) trace the apartment courts between the creek and downtown.
 * [Hawthorne from Alma to High](work/references/hawthorneCourt.md) follows the garden, the two street faces of the former car barn and the veterinary office.

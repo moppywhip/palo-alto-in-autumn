@@ -16,7 +16,7 @@ SUITES = {
     'recital': ('bingHall', 'piano'),
     'glass': ('reflectionRide',),
     'rail': ('caltrainCables', 'caltrainPlatform', 'caltrainRide', 'caltrainFlicker'),
-    'trees': ('canopyTravel',),
+    'trees': ('canopyCache', 'crown', 'canopyTravel'),
     'skyline': ('skyline',),
     'camera': ('cameraLens', 'cameraWalks'),
     'arrivals': ('mapJump',),
