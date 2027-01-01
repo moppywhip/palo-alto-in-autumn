@@ -86,6 +86,7 @@ import {lincolnBlock} from './lincoln.js'
 import {waverleyCorner} from './waverley.js'
 import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
+import {plantSouthernTrees} from './southHorizon.js'
 import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {caminoJunctions} from './calCamino.js'
 import {yaleCircles} from './calYaleCircles.js'
@@ -129,6 +130,7 @@ export function prepareSites(data){
   park?.trimOldSurvey(data)
   replaceGalvez(data)
   plantMedian(data)
+  plantSouthernTrees(data)
   registerCrowns(data)
 }
 export function prepareWorld(data){

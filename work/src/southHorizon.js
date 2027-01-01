@@ -3,8 +3,8 @@
 // continue through the junction beyond the pedestrian boundary.
 import {pageMillPaint} from './pageMillPaint.js'
 import {Frame,bounds,segment,unit} from './mesh.js'
-import {M,abs,cos,hypot,max,min,pi,rng,round,sin,tint} from './palette.js'
-import {treeHue,materials} from './botany.js'
+import {M,abs,hypot,max,min,pi,rng,round,tint} from './palette.js'
+import {hasParkPlaza} from './caltrainPark.js'
 import {head} from './junctions.js'
 import {ground} from './land.js'
 import {paint as autoPaint,specs} from './motors.js'
@@ -122,44 +122,17 @@ function district(b,[gid,h,rise,ridge,contours],l){
  }
 }
 
-
-function canopy(b,[x,z,type,h,w,d],l){
- const c=treeHue([x,z,type,h,w,d,0,0,[type]]),[leaf,bark]=materials(type)
- const r=rng(x*.353+z*1.648),fir=type===4,bole=type===0?0x84755b:0x645343
- const P=[x,.091,z],Q=[x+r.b(-.295,.295),h*(fir?.81:.575),z+r.b(-.27,.27)]
- b.tube(P,Q,d*.534,d*.217,bole,bark,5,false)
- const spin=r.b(-pi,pi)
- // The first three sprays fill the inner shade. Outward-facing cards
- // and forked limbs beyond them give the crown depth from the road.
- for(let j=0;j<3;j++){
-  const a=spin+pi*j/3
-  b.spray([x,h*.682,z],a,r.b(-.247,.247),w*(fir?.838:1.409),h*(fir?.68:.521),
-   r.b(-.118,.118),tint(c,.81),leaf,unit(-sin(a),.253,cos(a)),.795)
- }
- if(fir){
-  // The narrowest peak is only the top leader. Keep the wider, shaded
-  // skirts of foliage in several layers below it.
-  for(let j=0;j<12;j++){
-   const a=spin+j*2.39996323,level=j%4,rad=w*(.497-.089*level)
-   const n=unit(cos(a),.369+.113*level,sin(a))
-   b.spray([x+rad*cos(a),h*(.378+.174*level),z+rad*sin(a)],
-    a-pi/2,.236,w*(1.324-.21*level),h*.319,.051,tint(c,.809+.058*level),leaf,n,.916)
-  }
- }
- for(let j=0;j<(l?15:12);j++){
-  const a=spin+j*2.39996323,high=j%4
-  const y=(fir?.352+.172*high:.5+.12*high)*h
-  const depth=fir?.598-high*.138:[.53,.679,.521,.249][high]
-  const spread=w*depth*r.b(.762,1.092),dx=cos(a),dz=sin(a)
-  const tip=[x+dx*spread,y+r.b(-.039,.041)*h,z+dz*spread]
-  if(!fir&&j<3)b.tube([x,h*(.264+.037*j),z],tip,d*.245,d*.057,bole,bark,3,false)
-  const n=unit(dx*.845,high*.535-.364,dz*.845)
-  b.spray(tip,a-pi/2+r.b(-.83,.83),r.b(-.647,.633),
-   w*r.b(.819,1.285)*(fir?1.214-high*.194:1),
-   h*r.b(.271,.357),r.b(-.387,.337),tint(c,r.b(.825,1.067)),leaf,n,.81+.086*high)
+// The far side of Page Mill is now just 35 m from a walkable path.
+// Feed its survey to the same tree instances, shadow passes and
+// long-distance atlas as the near side. The coarse family controls
+// leaf litter, the original species group controls the branches.
+export function plantSouthernTrees(data){
+ if(!data.oldPaloAlto||!hasParkPlaza(data))return
+ const families=[0,1,2,3,4,5,6,7,2,2,1,3,4,2,1]
+ for(const [x,z,form,h,r,d] of trees){
+  data.t.push([x,z,families[form],h,r,d,0,0,[form,0,0,0,0,0,0]])
  }
 }
-
 
 // The last visible signals from Sheridan. Project the mast arms
 // between the pole cluster and the far head in the elevation samples.
@@ -289,7 +262,6 @@ export function southHorizon(insert,data){
  }
  for(const p of surfaces)place(p[1],ground,p)
  for(const p of buildings)place(p[4].flat(),district,p)
- for(const p of trees)insert(p[0],p[1],canopy,p,p[4]*1.58+p[3]*.139)
  for(const p of stalls)insert(p[0],p[1],squareStall,p,4)
  for(const p of standards)insert(p[0],p[1],lotLight,p,2)
  for(const p of signals)insert(p[0],p[1],pageSignal,p,20)

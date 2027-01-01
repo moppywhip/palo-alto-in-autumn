@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Batch,bounds,inside} from '../src/mesh.js'
-import {M} from '../src/palette.js'
+import {M,mix,smooth} from '../src/palette.js'
 import {setPrinter} from '../src/atlas.js'
 import {heights} from '../src/land.js'
 import {box,overlaps} from './parkedCars.mjs'
-import {southHorizon} from '../src/southHorizon.js'
+import {plantedModel,sprout} from '../src/forest.js'
+import {southHorizon,plantSouthernTrees} from '../src/southHorizon.js'
 import {surfaces,buildings,trees,stalls} from '../src/southHorizonPlan.js'
 
 const world=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
@@ -18,7 +19,21 @@ const register=(x,z,make,model,radius)=>jobs.push({x,z,make,model,radius})
 southHorizon(register,{oldPaloAlto:false})
 assert.equal(jobs.length,0)
 southHorizon(register,data??{oldPaloAlto:true})
-assert(jobs.length>950)
+const planted={t:[],oldPaloAlto:true,r:[['Park Boulevard',0,0,0,0,0,[0,3033]]]}
+plantSouthernTrees({...planted,oldPaloAlto:false})
+plantSouthernTrees({...planted,r:[]})
+assert.equal(planted.t.length,0)
+if(data)planted.r=data.r
+plantSouthernTrees(planted)
+assert.equal(planted.t.length,trees.length)
+assert(jobs.length+planted.t.length>950)
+for(const [i,t]of planted.t.entries()){
+ const [x,z,k,variant,a,h,w,,,,,,stem,root]=plantedModel(t,.105)
+ const [X,Z,form,H,W]=trees[i]
+ assert.deepEqual([x,z,k],[X,Z,form])
+ assert([variant,a,h,w,stem,root].every(Number.isFinite))
+ assert(Math.abs(h*14-H)<.005&&Math.abs(w*6-W)<.005)
+}
 assert.equal(new Set(buildings.map(p=>p[0])).size,buildings.length)
 assert(!buildings.some(p=>[65718,59065,42884].includes(p[0])))
 if(data){
@@ -111,6 +126,31 @@ function sweep({x,z,y,angle,slice},b,isGround){
  }
 }
 
+// Project the lowest branch mesh with the same height trim and stem
+// taper as the Metal scene. These are now instances outside the street
+// batch. Check the five actual sight lines including the tree geometry.
+const models=new Map()
+let foliage=0
+for(const t of planted.t){
+ const [x,z,k,id,angle,h,w,,,,,,stem,root]=plantedModel(t,.105)
+ const views=rays.filter(v=>Math.hypot(v.x-x,v.z-z)<385)
+ if(!views.length)continue
+ const code=k*6+id
+ if(!models.has(code))models.set(code,sprout(k,id,0))
+ const {vi,v:source,ii,i}=models.get(code),v=new Float32Array(vi*5)
+ const trim=Math.min(4.04*Math.max(-.644,1-h),3.48*h-.239)
+ const u=Math.cos(angle),s=Math.sin(angle)
+ for(let j=0;j<vi*5;j+=5){
+  const dx=source[j],y=source[j+1],dz=source[j+2]
+  const scale=w*mix(stem,1,smooth(1.68,4.469,y))
+  v[j]=x+(dx*u+dz*s)*scale
+  v[j+1]=root+h*y+trim*smooth(.16,3.8,y)*(1-smooth(4,13.74,y))
+  v[j+2]=z+(dz*u-dx*s)*scale
+ }
+ assert(v.every(Number.isFinite))
+ foliage+=vi
+ for(const eye of views)sweep(eye,{vi,v,ii,i},false)
+}
 const totals=[0,0,0],b=new Batch()
 let paint=0,lotStripes=0,cars=0
 const lamps=[0,0,0,0,0,0]
@@ -163,7 +203,7 @@ const parked=stalls.filter(p=>p[3]&2).map(([x,z,a])=>
  box([x+1.305*Math.cos(a),z+1.305*Math.sin(a),a+Math.PI/2,8,0,.124]))
 for(let i=0;i<parked.length;i++)for(let j=0;j<i;j++)
  assert(!overlaps(parked[i],parked[j],.3),'cars too close in the Page Mill rows')
-assert(Math.max(...totals)<104000)
+assert(Math.max(...totals)<57000)
 const seen={}
 for(const {tag,slice,y} of rays){
  const degrees=v=>Math.atan(v)*180/Math.PI
@@ -179,4 +219,4 @@ for(const {tag,slice,y} of rays){
  }
  seen[tag]=[Number(floor.toFixed(2)),Number(mid.toFixed(2))]
 }
-console.log({trees:trees.length,buildings:buildings.length+2,paint,cars,lotStripes,points,totals,seen})
+console.log({trees:trees.length,buildings:buildings.length+2,paint,cars,lotStripes,points,totals,foliage,seen})
