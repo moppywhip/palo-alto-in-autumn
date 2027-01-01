@@ -50,7 +50,13 @@ function outline(font,glyph){
  loops.sort((a,b)=>Math.abs(area(b))-Math.abs(area(a)))
  return [Math.round((x1-x0)/(y1-y0)*1000),...loops.map((p,i)=>(area(p)>0===!i?p:p.reverse()).flat())]
 }
-let content='// Derived from the bundled Fraunces outlines under SIL OFL. See geo/typeset.mjs.\n'
-content+='export const roman={\n'
-for(let c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')content+=' '+c+':'+JSON.stringify(outline('500 190px Fraunces',c))+',\n'
-writeFileSync('geo/roman.js',content+'}\n')
+const capitals='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+for(const [name,family,font,letters] of [
+ ['roman','Fraunces','500 190px Fraunces',capitals],
+ ['raisedSans','DM Sans','400 190px Sans',capitals+'0123456789']
+]){
+ let content='// Derived from the bundled '+family+' outlines under SIL OFL. See geo/typeset.mjs.\n'
+ content+='/** @type {Record<string,[number,...number[][]]>} */\nexport const '+name+'={\n'
+ for(const c of letters)content+=' '+c+':'+JSON.stringify(outline(font,c))+',\n'
+ writeFileSync('geo/'+name+'.js',content+'}\n')
+}
