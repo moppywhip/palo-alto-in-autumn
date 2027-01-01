@@ -41,6 +41,10 @@ for(const path of [
  // The short drive beneath the flat timber roof on Park must stay open.
  [[324.579,-154.92],[320.261,-154.99],[311.097,-154.964],[311.108,-156.892]],
  [[319.517,-150.35],[319.418,-154.771],[319.044,-157.312],[318.904,-159.703]],
+ // Round the curb at College and follow the stone edging up the
+ // three painted risers into the open corner porch.
+ [[321.115,-174.901],[321.328,-180.226],[320.916,-182.27],[319.838,-183.126],[315.515,-183.072],[302.55,-183.088]],
+ [[315.577,-182.816],[315.562,-176.726],[315.59,-174.574],[315.646,-173.562]],
  // A person can enter the porch under the address beam, pass behind
  // the isolated steel pier and get back out to the street from both seats.
  [[223.42,-108.38],[223.42,-114.96]],
@@ -82,6 +86,17 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44772){
+  const q=f.sub(317.398,-174.341,Math.PI-.012)
+  assert(Math.abs(surface(b,q,1.7,1.634)+1.2)<.066,'Screen door depth')
+  for(const x of [.39,3.024])assert(Math.abs(surface(b,q,x,2.341))<.01,'Missing porch pier at '+[x,l,surface(b,q,x,2.341)])
+  // A narrow opening faces Park, a full-height one faces College.
+  const side=q.sub(0,0,Math.PI/2)
+  assert(surface(b,side,-.81,1.871)<-1.95,'Side opening closed')
+  assert(Math.abs(surface(b,side,-.742,.887))<.01)
+  for(const z of [-181.809,-177.418,-174.885,-174.587,-174.263,-173.767])foot(b,315.597,z)
+  return
+ }
  if(id===44773){
   // Keep the lines going across College at all three distances. There
   // are seven spans of twelve sections and two pairs of down guys.
