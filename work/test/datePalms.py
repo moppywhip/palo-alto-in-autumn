@@ -10,6 +10,8 @@ from date_palms import returns,clearings,understory
 from gltf import Model
 from oval import Oval
 from palm_drive import middle
+from quad_planting import beds,roster
+from quad_walk import local as garden_local
 
 model=Model(geometry)
 _,codes=atlas()
@@ -19,6 +21,11 @@ p=locations(keys,(-3780,-1170,-200,2860),m)
 
 X,Y,Z,H,C,S,T,K=p.T
 seen=set()
+# Six additional dates in the Main Quad use the same fine fronds as
+# Palm Drive. Require a one-to-one match to the separate garden roster.
+garden_dates=[(label,beds[bed]+[u,d],height,span) for bed,group in roster.items()
+              for label,u,d,height,span in group if label.startswith('drive_')]
+assert len(garden_dates)==6
 slender=0
 for index,(name,height,radius,levels) in enumerate(m):
     if not name.startswith('drive_'):continue
@@ -43,6 +50,15 @@ for index,(name,height,radius,levels) in enumerate(m):
     a,b=ribbon(near,10),ribbon(far,6)
     np.testing.assert_array_equal(a[:,[0,2,4,6,8,9]],b)
     for i in np.flatnonzero(K==index):
+        here=garden_local(p[i,:3])[::2]
+        matches=[k for k,(tag,root,h,r) in enumerate(garden_dates)
+                 if name==tag and np.linalg.norm(here-root)<.001]
+        if matches:
+            j,=matches
+            _,_,high,reach=garden_dates.pop(j)
+            assert abs(H[i]*height-high)<.001
+            assert abs(np.hypot(C[i],S[i])*radius-reach)<.001
+            continue
         # Coordinates quantised to cm in the table and float32 at run time.
         key,=[k for k in returns if abs(k[0]-float(X[i])*100)<.51 and abs(k[1]-float(Z[i])*100)<.51]
         assert key in returns and key not in clearings and key not in seen,key
@@ -53,6 +69,7 @@ for index,(name,height,radius,levels) in enumerate(m):
         assert 3.63 < np.hypot(C[i],S[i])*radius < 5.69
         foliage=near[0][near[0]['n'][:,3]==11]['p']
         assert np.min(foliage[:,1])*H[i]>2.3
+assert not garden_dates
 assert seen==set(returns)-clearings and len(seen)==143 and slender==10
 print('Verified',len(seen),'Palm Drive crowns including',slender,'slender specimens,',len(clearings),'gaps')
 

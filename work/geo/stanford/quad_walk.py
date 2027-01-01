@@ -11,7 +11,7 @@ import shapely as sh
 from court_carving import pavement
 from memorial import anchor, axes
 from pieces import panels, unit
-from quad_finishes import across, casting, centennial, cobbles, coping, pitch
+from quad_finishes import across, casting, centennial, coping, pitch
 from streetscape import faces
 from underlay import surface_mesh
 
@@ -49,24 +49,6 @@ def threshold(node,p,k):
         t=d-67.0146
         p[...,0][k]=-98.3101-.000267*t
         p[...,1][k]=6.9679+.00626*t
-
-
-def square(v,library):
-    """Replace the finish in the existing cutouts around the eight beds and centre circle."""
-    code=library.add(None,cobbles(),'ground')
-    xyz=local(v['p'])
-    u,y,d=xyz.T
-    at_gate=(d>58.)&(d<76.)&((u<-89.53)|(u>87.37))
-    u[at_gate]=np.where(u[at_gate]<0.,-89.602,87.43)
-    v['p'][at_gate]=np.einsum('ij,jk->ik',xyz[at_gate],axes)+anchor
-    p=xyz[:,::2]
-    v['uv']=p/4.68
-    # The four parcels have a common origin; do not pick a different
-    # colour or course offset at their seams.
-    tone=248.+3.*np.cos(p[:,0]*.38+p[:,1]*.074)+3.*np.sin(p[:,1]*.51)
-    v['c'][:,:3]=tone[:,None]
-    v['c'][:,3]=code%256
-    v['n'][:,3]=code//256-64
 
 
 def inner(xyz):

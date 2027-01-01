@@ -37,6 +37,10 @@ def undercourt(points):
     nave = np.minimum(np.minimum(d-2.,42.-d),43.-abs(u))
     points[:,1] -= np.maximum(np.clip(np.maximum(edge,gallery)*.006,0.,.106),
                               np.clip(nave*.011,0.,.155))
+    # Several old retaining walls contributed high points to the bare
+    # earth model. The replacement beds are on a new, common datum.
+    under=(np.abs(u)<89.1)&(d>30.1)&(d<103.6)
+    points[under,1]=np.minimum(points[under,1],6.763)
 
 
 class Portico:

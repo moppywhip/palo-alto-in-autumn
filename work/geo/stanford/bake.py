@@ -25,6 +25,8 @@ import memorial_court
 import court_portal
 import quad_walk
 import quad_gateway
+import quad_gardens
+import quad_lamps
 import burghers
 import memorial_room
 import memorial_arch
@@ -288,6 +290,7 @@ class District:
         self.hmax = []
         self.oval = Oval()
         self.museum = museum_way.MuseumWay()
+        self.quad = self.in_bounds(*quad_gardens.anchor[::2])
         self.court = self.in_bounds(*memorial_court.city([0.,memorial_court.crossing]))
 
     def in_bounds(self,x,z):
@@ -305,6 +308,7 @@ class District:
         self.files.append(name)
         source = Model(name)
         category = name.split('/')[0]
+        square=[]
         for ni,part,material in source.parts():
             a,ix = source.arrays(part)
             if not len(ix):
@@ -519,8 +523,11 @@ class District:
                 if name=='ground/ground-bundle-png.glb':
                     if ni in (999,1007) and material.get('name')=='ground_3abfe81c':
                         quad_walk.approach(ni,v)
-                    if ni in (272,273,274,275) and material.get('name')=='ground_6f3fddde':
-                        quad_walk.square(v,self.library)
+                    if self.quad:
+                        if ni in (272,273,274,275) and material.get('name')=='ground_6f3fddde':
+                            square.append(v['p'][ix])
+                            continue
+                        ix=quad_gardens.remove(ni,material.get('name',''),v['p'],ix)
                     ix=anderson.ground(ni,material.get('name',''),v,ix)
                     ix=rodin.ground(ni,material.get('name',''),v,ix)
                     if self.court:
@@ -563,6 +570,12 @@ class District:
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
             self.partition(v,ix,mid)
+        if square:
+            assert len(square)==4
+            self.overlay(None,quad_gardens.paving(square),'ground','Inner Quad paving')
+            self.overlay(None,quad_gardens.walls(),'ground','Inner Quad beds')
+            self.overlay(None,quad_gardens.fingado(),'ground','Fingado bench')
+            self.overlay(None,quad_lamps.courtyard(),'buildings','Quad lighting')
         if name==court_portal.hall and self.in_bounds(*court_portal.datum[::2]):
             self.overlay(None,court_portal.passage(),'buildings','Main Quad portal')
             self.overlay(None,quad_gateway.passage(),'buildings','West gate')

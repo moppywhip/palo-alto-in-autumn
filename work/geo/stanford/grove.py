@@ -23,6 +23,8 @@ import anderson
 import green_library
 import rodin
 import date_palms
+import quad_nursery
+import quad_planting
 import hoover
 import palm_drive
 import bing_garden
@@ -110,6 +112,7 @@ def models(m,codes):
             radius=max(radius,float(np.sqrt(p[:,0]**2+p[:,2]**2).max()))
         entries.append((key,height,radius,meshes))
     entries.extend(date_palms.palms(entries))
+    entries.extend(quad_nursery.variants(entries))
     return entries
 
 
@@ -161,6 +164,7 @@ def locations(keys,bounds,models):
     plant=rodin.planting(plant[keep],keys)
     plant=bing_garden.courtyard(plant,keys,models,bounds)
     plant=green_library.planting(plant,keys,models,bounds)
+    plant=quad_planting.islands(plant,keys,models,bounds)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))
@@ -178,6 +182,7 @@ def generate(dest,bounds):
     plant=locations({v[0]:i for i,v in enumerate(samples)},bounds,samples)
     hoover.shape_crowns(samples,plant)
     memorial_room.train_garden(samples,plant)
+    quad_planting.train_crowns(samples,plant)
     dest.parent.mkdir(parents=True,exist_ok=True)
     tmp=dest.with_suffix('.partial')
     with tmp.open('wb') as out:

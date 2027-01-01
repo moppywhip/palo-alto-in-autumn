@@ -102,15 +102,15 @@ def cobbles():
     depth=(9.-np.hypot(np.maximum(a,0.),np.maximum(b,0.))
            -np.minimum(np.maximum(a,b),0.)+.74*grain+.58*mortar)
     shoulder=np.clip((depth-1.3)/10.,0,1)
-    joint=np.clip((5.-depth)*.236,0.,1.)
-    course=rng.normal(0.,10.,(rows,cols))[row,col]
+    joint=np.clip((4.4-depth)*.226,0.,1.)
+    course=rng.normal(0.,6.3,(rows,cols))[row,col]
     hue=rng.normal(0.,1.,(rows,cols))[row,col]
     rub=3.8*chip+3.1*mortar+5.2*grain+4.*wash+3.5*wear+course
-    rgb=(np.array([148.,111.,95.])+rub[:,:,None]
-         +hue[:,:,None]*np.array([-5.,4.,5.])+(shoulder*(1.-shoulder)*21.)[:,:,None])
-    rgb+=joint[:,:,None]*(np.array([67.,57.,45.])+rub[:,:,None]*.52-rgb)
+    rgb=(np.array([145.,117.,102.])+rub[:,:,None]
+         +hue[:,:,None]*np.array([-3.4,2.4,2.7])+(shoulder*(1.-shoulder)*21.)[:,:,None])
+    rgb+=joint[:,:,None]*(np.array([73.,64.,54.])+rub[:,:,None]*.52-rgb)
     mm=(.28*chip+.12*grain+.16*wear+.27*mortar+
-        (1.-(1.-shoulder)**2)*(5.4+course*.092)-joint*1.51)
+        (1.-(1.-shoulder)**2)*(4.3+course*.071)-joint*1.51)
     return atlas(rgb,mm,(span,span),.82,'Inner Quad setts')
 
 
@@ -178,3 +178,95 @@ def centennial():
     plate=atlas(rgb,relief,(1000.*pitch,)*2,.96,'centennial bronze')
     plate['pbrMetallicRoughness']['roughnessFactor']=.34
     return plate
+
+
+# The outermost red band is 46 cm wide. Leave a bleed outside the
+# stone so a mipmap footprint at its edge cannot sample another petal.
+rose_span=9.48
+
+
+@lru_cache(None)
+def compass():
+    """The nine-fold, three-colour cast paving at the centre of the square.
+
+    Work in a half petal. Opposing circular cuts make the two almond
+    shapes between the red spandrels and the gold infill.
+    """
+    rng=np.random.default_rng(1891)
+    n=2048
+    y,x=(np.indices((n,n),dtype='f')+.5-n/2)*(rose_span/n)
+    grain=noise(rng,n,1371)
+    pits=noise(rng,n,919)
+    x+=.00096*pits
+    y+=.00094*grain
+    alpha=np.pi/9.
+    angle=np.arctan2(y,x)-alpha*.5
+    theta=np.abs((angle+alpha)%(alpha*2)-alpha)
+    r=np.hypot(x,y)
+    x=r*np.cos(theta)
+    y=r*np.sin(theta)
+    rim,tip,heel,disc=4.115,2.698,2.019,.597
+    c,s=np.cos(alpha),np.sin(alpha)
+    # At the centre of the grey fan the joints run radially. Each
+    # terminates at the heel of a narrow ochre wedge.
+    a,b=tip-heel*c,heel*s
+    wedge=((x-tip)*b+y*a)/np.hypot(a,b)
+    seam=np.minimum(np.abs(r-disc),np.abs(r-rim))
+    join=x*s-y*c
+    seam=np.minimum(seam,np.where((r>disc)&(r<heel),join,10.))
+    seam=np.minimum(seam,np.where(r>=rim,np.minimum(join,y),10.))
+    seam=np.minimum(seam,np.where((r>heel-.03)&(r<tip),
+                                   np.minimum(tip-r,abs(wedge)),10.))
+    # A chord from one point of the star to the next expansion joint.
+    dx,dy=rim*c-tip,rim*s
+    length=np.hypot(dx,dy)
+    t=((x-tip)*dx+y*dy)/length
+    h=((x-tip)*dy-y*dx)/length
+    depth=.397
+    radius=(.25*length*length+depth*depth)/(2.*depth)
+    cut=np.hypot(t-length*.5,np.abs(h)+radius-depth)-radius
+    outer=(r>=tip)&(r<rim)
+    leaf=outer&(cut<0.)
+    seam=np.minimum(seam,np.where(outer,np.abs(cut),10.))
+    seam=np.minimum(seam,np.where(leaf,join,10.))
+
+    grey,straw,red=0,1,2
+    tint=np.where(r<=tip,np.where(wedge<=0,grey,straw),
+                  np.where(leaf,grey,np.where(h>0.,straw,red)))
+    tint[(r<disc)|(r>=rim)]=red
+    stone=np.array([[145,139,129],[186,158,124],[150,92,79]],dtype='f')
+    group=np.floor((angle+alpha)/alpha).astype(int)%18
+    panel=np.where(r<disc,0,np.where(r>rim,group+43,
+                   np.where(r>tip,group+19,group//2+1)))
+    joint=np.clip((.0093-seam)*155.,0.,1.)
+    age=4.*noise(rng,n,13)+2.7*noise(rng,n,65)+2.4*noise(rng,n,298)
+    age+=rng.normal(0.,3.,64).astype('f')[panel]
+    chips=np.maximum(-pits-1.55,0.)
+    diffuse=age+5.3*grain+3.7*pits-24.*chips
+    color=stone[tint]+diffuse[:,:,None]
+    color+=(np.array([56.,45.,37.],dtype='f')-color)*(.88*joint[:,:,None])
+    mm=.21*grain+.13*pits+.022*age-1.92*joint-.49*chips
+    return atlas(color,mm,(rose_span*1000.,)*2,.81,'Quad rosette stone')
+
+
+@lru_cache(None)
+def bed_stone():
+    """Pitted, warm cap and apron blocks, with iron-flecked aggregate."""
+    rng=np.random.default_rng(915)
+    n=512
+    chips,grit,wash,rub=[noise(rng,n,k) for k in (238,391,16,54)]
+    pits=np.clip(-1.53-chips,0.,1.)
+    mixed=3.8*wash+4.2*rub+6.8*grit+5.1*chips-18.*pits
+    rgb=np.array([205.,170.,118.])+mixed[:,:,None]
+    return atlas(rgb,.24*grit+.22*chips-.55*pits,(1180.,)*2,.86,'Quad garden sandstone')
+
+
+@lru_cache(None)
+def soil():
+    rng=np.random.default_rng(8632)
+    n=512
+    grain,peat,bark=[noise(rng,n,k) for k in (399,45,109)]
+    flecks=np.clip(grain+.7*bark-1.14,0.,1.)
+    rgb=np.array([64.,46.,34.])+(6.*peat+4.3*bark+4.*grain)[:,:,None]
+    rgb+=flecks[:,:,None]*np.array([26.,19.,8.])
+    return atlas(rgb,1.4*grain+1.9*bark+.74*peat,(1680.,)*2,.72,'garden mulch')
