@@ -6,4 +6,5 @@ import {tutor} from './calCambridgeTutor.js'
 import {plaza} from './calCambridgePlaza.js'
 import {withCars} from './calCambridgeCurb.js'
 import {presidio} from './calCambridgePresidio.js'
-export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio].map(withCars)
+import {glazedOffice} from './calCambridgeGlass.js'
+export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio,glazedOffice].map(withCars)

@@ -13,7 +13,7 @@ import {checkSiteFaces} from './planeFaces.js'
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
-const cars=parked(calCambridge,40)
+const cars=parked(calCambridge,63)
 const stop=(x,z,nav=g)=>{
  const p=f.sub(x,z)
  assert(nav.occupied(p.x,p.z,.209)||nav.inside(p.x,p.z),'Missing obstruction at '+where(p))
@@ -56,6 +56,14 @@ both([[8.81,-108.616],[8.771,-109.621]])
 both([[22.245,-108.564],[22.359,-111.388]])
 both([[44.637,-108.562],[44.616,-112.983],[49.348,-112.961],[49.477,-122.97]])
 for(let [x,z]of [[-1.186,-111.536],[4.517,-115.256],[22.308,-112.002],[35.609,-110.372],[45.846,-114.025],[51.152,-121.332]])stop(x,z)
+// The one-way lanes meet beyond the end of the median. Walk the loop
+// both ways, including the two sloped sidewalk aprons and the court end.
+both([[52.079,-108.679],[81.236,-108.763],[90.044,-108.724]])
+both([[58.858,-102.416],[58.88,-112.267],[58.823,-138.241],[68.232,-138.182],
+ [74.613,-137.569],[74.768,-112.967],[76.191,-108.632],[76.221,-101.653]])
+both([[85.038,-108.511],[85.024,-109.728]])
+for(const [u,v] of [[69.305,-107.474],[66.579,-126.048],[65.647,-110.576],
+ [67.868,-110.043],[63.211,-111.11],[66.588,-133.887],[85.131,-110.967]])stop(u,v)
 const facadeTriangles=[]
 function inspect(id,b,l){
  function face(u,v,a,x,y,h){
@@ -91,6 +99,12 @@ function inspect(id,b,l){
   face(-1.808,-109.827,0,24.576,5.224,.033)
   face(-1.808,-111.861,0,24.329,1.228,.0815)
   face(-1.808,-109.827,0,35.158,1.816,-.328)
+ }
+ if(id===44688){
+  for(let x of [58.831,74.62])for(let z=-109.713;z> -137.233;z-=.375)foot(b,x,z)
+  for(let x=58.824;x<74.66;x+=.33)foot(b,x,-137.559)
+  face(81.578,-109.938,-.00521,4.214,1.883,-.252)
+  face(81.578,-109.938,-.00521,2.173,4.361,-.252)
  }
  if(id===44747){
   for(let v=-109.682;v> -139.667;v-=.365)foot(b,-70.212,v)
