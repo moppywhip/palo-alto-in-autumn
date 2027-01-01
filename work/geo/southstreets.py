@@ -704,7 +704,10 @@ def ground(data, axes):
     # the slope and the recessed gate under the apartment courtyard.
     terrace = cal_polygon([(-172.171,-253.621),(-170.381,-260.445),
                            (-202.703,-268.924),(-204.492,-262.101)])
-    cuts = unary_union([cuts,west,east,terrace]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
+    # The sunken drive west of Staunton has its own floor and walls.
+    staunton = cal_polygon([(-253.789,-262.418),(-238.292,-262.418),
+                            (-238.292,-257.154),(-253.789,-257.154)])
+    cuts = unary_union([cuts,west,east,terrace,staunton]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
                                for u,v,U,V in courts])
     frame = footprint.difference(cuts)
     road = carriage.intersection(frame)
@@ -1024,6 +1027,9 @@ def parking_entries(kerbs):
         (-267.41,-193.385,0,1,3.355,.495,44528),
         # West of Staunton Court. The two garage openings are staggered
         # across College. The drive east of 599 opens into a surface lot.
+        (-254.584,-304.481,0,1,3.5765,.591,65722), # double garage facing Oxford
+        (-235.863,-275.386,-1,0,2.149,.503,44428),
+        (-235.927,-259.786,-1,0,3.2975,.633,44458), # sunken drive
         (-236.055,-228.42,-1,0,2.1925,.431,44495), # rear of 560 College
         (-311.756,-230.385,1,0,5.34,.78,44447), # shared width on Yale
         (-281.992,-207.51,0,-1,2.693,.503,44527),
