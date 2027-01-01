@@ -63,14 +63,25 @@ function high(q,l){
  q.box(-3.857,1.037,.182,.078,.028,.022,0xb8e4bc,M.GLOW)
 }
 function longWall(q,l){
- q.box(0,4.832,-.274,36.627,4.535,.492,soot,M.STUCCO,15)
- q.box(0,2.964,.141,36.123,.456,.319,clad,M.STUCCO,15)
- for(let i=0;i<4;i++){
-  const x=(i-1.5)*8.433
-  pane(q,l,x,4.748,.082,7.756,2.492,sash,0x505b5e,3,6,i%2===1,.047)
-  q.box(x,6.006,.169,7.836,.127,.416,clad,M.METAL)
+ // The western band turns into an unbroken ribbon of transoms.
+ // The outer lip projects in front of the mullions above and below.
+ const rim=0x575b5b
+ q.box(0,4.832,-.281,36.627,4.535,.492,soot,M.STUCCO,15)
+ q.box(0,3.073,.099,36.197,1.064,.347,rim,M.STUCCO,15)
+ q.box(0,5.674,.074,36.284,.287,.414,rim,M.STUCCO)
+ q.box(0,6.279,-.024,36.389,.954,.263,0x565b5c,M.STUCCO,15)
+ for(let [i,x]of [-12.021,-4.007,4.007,12.021].entries()){
+  pane(q,l,x,4.562,.047,7.915,2.016,sash,0x405664,3,8,false,.052)
+  if(!l)continue
+  for(let j of [-1,1])q.box(x+2.877*j,4.591,.129,.144,1.964,.053,sash,M.METAL,15)
  }
- for(let x of [-17.64,-8.58,8.615,17.611])downpipe(q,l,x,6.871,.332,0x44494a)
+ for(let x of [-17.131,17.131])q.box(x,4.674,.057,2.213,2.196,.327,rim,M.STUCCO,15)
+ q.box(0,2.525,.048,36.497,.128,.283,0x20262a,M.METAL)
+ if(!l)return
+ for(let [y,h]of [[6.902,.049],[6.251,.034],[5.768,.061]])
+  q.front(0,y,y<6?.286:.113,36.291,h,0x343536,M.MATTE)
+ for(let x of [-17.129,17.129])for(let y of [4.926,4.543,3.936])q.front(x,y,.224,2.174,.037,0x333b38,M.MATTE)
+ for(let x of [-16.041,-8.018,0,8.018,16.041])q.box(x,4.452,.11,.138,2.097,.102,sash,M.METAL,15)
 }
 function canopy(f,l,g){
  // An independent canopy projects almost a building bay beyond the
@@ -147,6 +158,12 @@ function wings(f,l){
  }
  f.box(-290.166,3.444,-154.264,5.311,6.702,23.008,soot,M.STUCCO,13)
  service(f.sub(-290.179,-142.725),l,-.288,0,0x645b53)
+ const bay=f.sub(-292.857,-148.231,pi/2)
+ pane(bay,l,0,4.161,.042,10.107,2.341,sash,0x43505a,4,10,false,.045)
+ pane(bay,l,-2.079,1.484,.046,5.862,2.532,sash,0x7d8583,1,5,true,.076)
+ pane(bay,l,3.007,1.547,.049,3.985,2.754,sash,0x33424c,4,4,false,.069)
+ bay.box(-.019,2.945,.061,10.338,.238,.209,clad,M.STUCCO)
+ if(l)bay.box(.041,5.423,.066,10.418,.248,.323,slate,M.METAL)
  const y=f.sub(-301.5,-153.64,.031)
  y.box(0,3.217,-.109,17.861,6.584,.201,soot,M.STUCCO,15)
  for(let i=-2;i<=2;i++)pane(y,l,3.339*i,4.687,.049,2.861,2.087,sash,0x545f61,3,2,true)
@@ -156,7 +173,7 @@ export function factory(f,l,g){
  if(g)return solids(g,f,[
   [-297.23,-290.28,-190.393,-170.851],[-290.405,-286.92,-169.849,-146.088],
   [-286.966,-278.58,-172.786,-164.133],[-278.62,-275.357,-170.162,-164.008],
-  [-287.569,-271.725,-163.917,-146.026],[-292.876,-287.478,-148.46,-142.778],
+  [-287.569,-271.725,-163.917,-146.026],[-292.964,-287.478,-153.783,-142.778],
   [-310.166,-302.648,-190.349,-184.513]])
  high(f.sub(-300.255,-190.401,pi+.004),l)
  longWall(f.sub(-310.19,-172.076,pi/2+.004),l)

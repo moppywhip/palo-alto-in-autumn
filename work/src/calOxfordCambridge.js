@@ -17,8 +17,46 @@ const land=apron(),q=row(ash(null))
 land.put(q,square(-4.711,1.729,9.716,3.69),.141,0x957861,M.SOIL)
 land.put(q,square(-3.948,2.144,7.748,2.947),.149,0x638142,M.GRASS)
 land.put(q,[.031,-33.64,.578,-33.64,.578,3.565,-.051,3.565],.14,0xbdb6ad,M.CONCRETE)
-land.put(q,[-11.678,3.564,-9.297,3.564,-9.297,-.983,-11.07,-.983,-11.07,-30.291,-11.678,-30.291],
- .144,0xbcb09e,M.CONCRETE)
+// Lane west of the townhouses, with the front edge on the walk
+// and six garage doors under the projecting upstairs rooms.
+land.put(ash(null),[-270.781,-108.562,-266.214,-108.528,-264.373,-111.491,
+ -264.507,-143.306,-264.342,-145.863,-271.665,-145.893,-271.521,-114.01],
+ .146,0xaba494,M.CONCRETE)
+land.put(ash(null),[-266.178,-108.509,-264.371,-108.517,-264.411,-111.672],
+ .149,0x96915f,M.GRASS)
+function westernGates(q,l){
+ const west=q.sub(-9.037,0,pi/2)
+ for(let [x,z,w]of [[-3.574,1.642,4.32],[-9.017,.023,4.89],[-14.916,.023,4.77],
+  [-20.792,.023,4.92],[-26.409,1.793,3.213],[-32.58,.023,4.873]]){
+  const a=west.sub(x,z)
+  casement(a,l,0,3.877,.066,2.311,1.316,0x7b817c)
+  a.box(0,1.267,.064,w+.097,2.266,.128,0x615e53,M.METAL,29)
+  a.front(0,1.267,.134,w,2.188,0xd7d3c5,M.METAL)
+  if(!l)continue
+  for(let j=0;j<4;j++){
+   const y=.437+j*.551
+   a.box(0,y,.144,w-.035,.512,.031,0xd5d2c6,M.METAL,29)
+   if(l===2)for(let i=-2;i<=2;i++)
+    a.box(i*w*.194,y,.162,w*.17,.37,.013,0xc9c7be,M.METAL,29)
+  }
+  a.box(.019,1.23,.187,.164,.043,.051,steel,M.METAL)
+  a.box(w*.5+.163,2.223,.126,.181,.224,.154,steel,M.METAL)
+  a.front(w*.5+.163,2.223,.206,.134,.157,0xffdf94,M.GLOW)
+ }
+ if(!l)return
+ for(let j=0;j<5;j++)q.flat(-12.972,.148,-2.336-j*7.485,4.628,.018,0x847a68,M.MATTE)
+}
+function cornice(a,i){
+ // Rectilinear eaves are mitered along the inside and outside turns.
+ const step=j=>plan[(j+plan.length)%plan.length]
+ const cut=j=>Math.sign((step(j)-step(j-2))*(step(j+3)-step(j+1))-
+  (step(j+1)-step(j-1))*(step(j+2)-step(j)))
+ const n=a.len/2,t=.069,X=-n+t*cut(i*2),Y=n-t*cut(i*2+2)
+ const A=a.p(X,5.262,t),B=a.p(Y,5.262,t),C=a.p(Y,5.434,t),D=a.p(X,5.434,t)
+ a.b.quad(A,B,C,D,trim,M.CONCRETE)
+ a.b.quad(D,C,a.p(n,5.434,0),a.p(-n,5.434,0),trim,M.CONCRETE)
+ a.b.quad(B,A,a.p(-n,5.262,0),a.p(n,5.262,0),trim,M.CONCRETE)
+}
 function shade(q,l,w,d,x,z,h){
  const r=q.sub(x,z)
  for(let s of [-1,1]){
@@ -50,9 +88,9 @@ function casement(q,l,x,y,z,w,h,glass=aloe){
  if(l===2)q.box(x,y-h/2,z+.049,w+.051,.058,.176,trim,M.CONCRETE,29)
 }
 function massing(q,l){
- perimeter(q,plan,(a)=>{
+ perimeter(q,plan,(a,i)=>{
   a.front(0,2.732,0,a.len,5.462,wall,M.STUCCO)
-  a.box(0,5.348,.017,a.len+.012,.172,.104,trim,M.CONCRETE,61)
+  cornice(a,i)
  })
  // A lower roof terrace faces the street. The inland rooms step
  // upward in two bands and form separate decks over the alley.
@@ -82,12 +120,7 @@ function massing(q,l){
  for(let [x,z,y]of [[3.692,0,4.739],[10.36,-.05,6.867],[18.298,-.166,6.834],[24.474,-.18,5.719],[31.016,-.179,6.805]])
   pane(parking,l,x,y,z,1.538,.972,silver,0x666e6d,1,2)
  for(let [x,z]of [[.206,.08],[12.979,.078],[16.189,-.098],[31.406,-.086]])downpipe(parking,l,x,5.57,z,steel)
- const west=q.sub(-9.037,0,pi/2)
- for(let [x,z]of [[-3.372,1.607],[-8.694,0],[-12.44,0],[-16.103,0],[-20.988,0],[-26.409,1.764],[-32.573,0]]){
-  service(west,l,x-.518,z+.027,0x765449)
-  pane(west,l,x+.514,1.503,z+.058,.67,1.493,silver,0x596968)
-  casement(west,l,x,3.877,z+.063,2.311,1.316,0x7b817c)
- }
+ westernGates(q,l)
  if(!l)return
  parking.box(1.197,1.13,.083,.794,1.674,.341,0xafa897,M.METAL,31)
  parking.box(1.198,1.321,.297,.689,.554,.142,steel,M.METAL)
@@ -120,8 +153,8 @@ function roadside(q,l,g){
     v.disk(0,.134,.049,.034,.036,steel,M.MATTE,7)
     v.front(0,.036,.048,.082,.143,steel,M.MATTE)
     for(let k of [-1,1]){
-     v.beam([0,.085,.048],[.044*k,.012,.048],.027,.021,steel)
-     v.beam([0,-.026,.048],[.062*k,-.126,.048],.031,.022,steel)
+     v.beam([0,.085,.048+.004*k],[.044*k,.012,.048+.004*k],.027,.021,steel)
+     v.beam([0,-.026,.048+.003*k],[.062*k,-.126,.048+.003*k],.031,.022,steel)
     }
    }
    a.beam([-.119,1.793,.031],[.123,2.015,.031],.041,.028,steel)

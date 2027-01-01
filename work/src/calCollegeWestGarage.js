@@ -43,17 +43,25 @@ function enclose(f,l){
 }
 function yale(f,l){
  const q=f.sub(-310.193,-172.084,pi/2+.004)
+ // Expanded metal shades hide the bays except for the glow of
+ // the garage lights. Solid concrete infill alternates with them.
+ const panel=0x868c8b
  q.box(-15.279,1.418,.044,6.119,2.814,.374,soot,M.STUCCO,15)
- for(let i=0;i<5;i++){
-  const x=-12.036+3.436*i
-  q.box(x,1.384,.027,.494,2.717,.448,clad,M.STUCCO,15)
-  if(i===4)break
-  q.box(x+1.744,.366,.017,2.982,.541,.286,masonry,M.CONCRETE,15)
-  for(let y of [.682,1.079])q.box(x+1.702,y,.104,3.089,.074,.048,0x3e4444,M.METAL)
-  if(l)for(let j=1;j<14;j++)q.box(x+.271+j*.208,.859,.104,.023,.423,.029,0x424646,M.METAL)
- }
  q.box(10.217,1.341,.019,16.753,2.672,.428,soot,M.STUCCO,15)
- for(let i=0;i<4;i++)pane(q,l,4.181+i*4.003,1.467,.233,3.176,1.787,clad,0x485458,2,3,true)
+ for(let i=0;i<10;i++){
+  const x=(i-4.5)*3.369
+  q.box(x-1.601,1.301,.041,1.147,2.433,.328,soot,M.STUCCO,15)
+  q.box(x+.108,.194,.037,2.349,.189,.326,clad,M.STUCCO,15)
+  const open=i>0&&i<6
+  if(!open||!l)q.box(x+.082,1.367,.221,2.158,2.114,.076,panel,M.METAL,29)
+  else q.front(x+.077,1.297,.251,2.246,2.172,panel,M.FENCE)
+  if(l){
+   for(let t of [-1,1])q.box(x+.088+t*1.114,1.377,.259,.041,2.169,.039,clad,M.METAL,15)
+   q.box(x+.092,2.465,.267,2.26,.046,.044,clad,M.METAL)
+  }
+ }
+ q.box(1.299,1.277,.066,1.276,2.478,.339,soot,M.STUCCO,15)
+ q.box(17.411,1.362,.074,1.974,2.496,.349,soot,M.STUCCO,15)
 }
 export function garage(f,l,g){
  if(g){

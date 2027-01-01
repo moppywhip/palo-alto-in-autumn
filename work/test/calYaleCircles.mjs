@@ -107,12 +107,24 @@ for(let v of [-213,-103,-198,-95]){
  const p=f.sub(-324.883,v)
  assert(!g.occupied(p.x,p.z,.29))
 }
+// The two northbound curb bays are occupied. Check their centres
+// and driver-side edges, then leave an extra metre outside the doors
+// when riding between the original lines through the traffic circles.
+for(let [u,v]of [[-313.547,-181.396],[-313.586,-140.391]]){
+ const q=f.sub(u,v)
+ assert.equal(w.lotCars.filter(([x,z])=>Math.hypot(q.x-x,q.z-z)<.05).length,1)
+ for(let d of [0,-.84]){
+  const b=f.sub(u+d,v)
+  assert(g.inside(b.x,b.z)||g.occupied(b.x,b.z,.061),'Missing parked car at '+[u,v])
+ }
+}
 // Follow both sides of Yale through both junctions at bike speed,
 // then walk the public path across each street on the west sidewalk.
 for(let rate of [60,120]){
  both([[-321.46,-219.51],[-321.848,-200.93],[-321.537,-191.663],
   [-321.68,-109.984],[-321.164,-100.724],[-321.366,-85.742]],.013,8.4/rate)
- both([[-314.15,-219.517],[-313.423,-201.517],[-314.25,-186.218],
+ both([[-314.15,-219.517],[-313.423,-201.517],[-314.046,-190.036],
+  [-315.65,-185.473],[-315.65,-136.471],[-314.228,-130.264],
   [-314.184,-109.181],[-313.777,-99.89],[-314.629,-84.234]],.013,8.4/rate)
 }
 both([[-324.482,-219.981],[-324.664,-209.102],[-325.217,-193.237],

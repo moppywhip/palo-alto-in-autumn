@@ -1,6 +1,6 @@
 // The Cambridge corner house has two unequal, intersecting ridges.
 // 3DEP resolves the low flanking porches beneath the cross gable.
-import {M,pi,rng} from './palette.js'
+import {M,pi,rng,sin,cos} from './palette.js'
 import {sign} from './atlas.js'
 import {site,apron,solids} from './calAshPlan.js'
 import {pane,downpipe} from './calAshMasonry.js'
@@ -19,9 +19,12 @@ yard.slab(-308.146,-303.119,-86.831,-68.715,0xb6a687,M.CONCRETE,.173)
 yard.slab(-307.425,-305.516,-82.617,-72.859,0xb9a485,M.PLANK,.232)
 yard.slab(-304.915,-296.798,-89.941,-86.26,0xbaac97,M.CONCRETE,.15)
 yard.slab(-299.771,-298.467,-92.858,-89.862,0xc5bab0,M.CONCRETE,.152)
-bed(yard,-310.326,-308.227,-86.704,-78.518)
-bed(yard,-310.32,-308.227,-77.079,-68.571)
-bed(yard,-307.218,-300.063,-91.047,-89.941)
+// Each cheek of the porch sits behind a separate rectangle of lawn.
+for(let [a,b]of [[-86.704,-78.518],[-77.079,-68.571]]){
+ yard.slab(-310.473,-308.913,a,b,0x7c9052,M.GRASS,.145)
+ bed(yard,-308.916,-308.193,a+.004,b-.004)
+}
+bed(yard,-307.218,-300.063,-91.047,-89.936)
 bed(yard,-298.024,-293.313,-91.311,-88.134)
 function hedgeRows(f,l,g){
  for(let [x,z,X,Z,w,h]of [
@@ -30,7 +33,7 @@ function hedgeRows(f,l,g){
   [-306.641,-90.489,-300.427,-90.447,.766,.597],
   [-297.605,-90.093,-294.262,-90.186,1.267,.831]
  ])hedge(f,g,l,x,z,X,Z,w,h)
- for(let edge of [[-310.357,-86.717,-310.341,-78.516],[-310.329,-77.035,-310.324,-68.549]])lip(f,g,l,...edge)
+ for(let edge of [[-308.948,-86.717,-308.939,-78.516],[-308.934,-77.035,-308.939,-68.549]])lip(f,g,l,...edge,.132,.04)
 }
 function archedRoof(f,l,w,d,y,h,c,hip){
  const a=w/2,b=d/2,end=b-hip
@@ -89,7 +92,8 @@ function balcony(q,l){
    for(let i=0;i<7;i++)q.box(x,3.424,-.189-i*.18,.058,.841,.061,pale,M.PLANK,15)
    for(let j=0;j<3;j++)q.box(4.368*s,1.473+j*.127,.035,.92,.021,.024,pale,M.PLANK,29)
    for(let h of [.359,1.046])q.box(3.226*s,h,.048,3.151,.091,.089,pale,M.PLANK,63)
-   for(let i of [-1,1])q.beam([3.225*s-1.518,.699+.323*i,.047],[3.225*s+1.518,.699-.323*i,.047],.084,.081,pale,M.PLANK)
+   for(let i of [-1,1])q.beam([2.69*s-.961,.699+.323*i,.047+.011*i],[2.69*s+.961,.699-.323*i,.047+.011*i],.078,.081,pale,M.PLANK)
+   for(let i=0;i<7;i++)q.box((3.695+.166*i)*s,.699,.047,.047,.678,.061,pale,M.PLANK,15)
   }
   for(let x of [-3.852,2.638,3.778])chair(q.sub(x,-.719,x<0?-.37:.521,y),1,0xc0baa6,'rail',pale)
   const R=rng(2305)
@@ -140,7 +144,14 @@ function draw(f,l){
   sign(face,-1.072,1.774,.047,.431,.18,'2305',door,'Sans',540,2)
   face.box(.916,2.038,.091,.135,.235,.184,0x5b4843,M.METAL,31)
   face.front(.916,2.049,.19,.098,.149,0xffe2a4,M.GLOW)
-  for(let j=0;j<6;j++)a.front(0,5.923+.078*j,.043,.859-j*.115,.041,rafters,M.PLANK)
+  const pt=t=>[.459*cos(t),5.929+.453*sin(t),.069]
+  for(let i=0;i<11;i++)a.pipe(pt(i*pi/11),pt((i+1)*pi/11),.034,pale,M.PLANK,.035,5,false)
+  a.box(0,5.921,.056,.956,.054,.102,pale,M.PLANK)
+  for(let j=0;j<6;j++){
+   const w=.876*Math.sqrt(1-((j+.6)/6)**2),y=5.979+.066*j
+   a.front(0,y,.047,w,.066,rafters,M.PLANK)
+   a.box(0,y-.009,.072,w,.028,.072,pale,M.PLANK,29)
+  }
  }
  hedgeRows(f,l)
 }

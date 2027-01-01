@@ -1,4 +1,7 @@
 // College Avenue between the Staunton and Yale crossings.
+import {flats} from './calYaleEastBlockFlats.js'
+import {agent576} from './calYaleEastBlockAgency.js'
+import {cambridgeCottages,rearGarage} from './calYaleEastBlockCottages.js'
 import {site} from './calAshPlan.js'
 import {lessons} from './calCollegeWestLessons.js'
 import {office580} from './calCollegeWest580.js'
@@ -47,5 +50,6 @@ export const collegeWest=[
  partners,stauntonHomes,
  {...site(44453,steel,(f,g)=>steel(f,0,g),yard),extra(w){yardCars(w);garageCars(w)}},
  {...site(44447,picket,(f,g)=>picket(f,0,g),picketWalk),extra:houseCar},
- site(44467,(f,l)=>yaleHouse(f,-1,l),(f,g)=>yaleHouse(f,-1,0,g))
+ site(44467,(f,l)=>yaleHouse(f,-1,l),(f,g)=>yaleHouse(f,-1,0,g)),
+ flats,agent576,cambridgeCottages,rearGarage
 ]
