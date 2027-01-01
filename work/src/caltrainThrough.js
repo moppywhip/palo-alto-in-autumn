@@ -1,7 +1,9 @@
-// Through traffic beneath the platforms. There is no turning or level
-// pedestrian access to this part of Oregon. An analytic timetable keeps
-// vehicles on the same trip when the camera leaves and returns, without
-// simulating a second set of traffic queues on the other side of town.
+// Page Mill to Oregon. Two signalised intersections and the grade
+// below the platforms share a continuous distance along each lane.
+// An analytic timetable keeps the same trip when the camera leaves
+// and returns, without a separate simulation on the far side of town.
+import {millBars,millSections} from './pageMillPlan.js'
+import {cal} from './calBirchPlan.js'
 import {bryantBars,oregonProfile} from './caltrainOregonPlan.js'
 import {atan2,clamp,hypot,max,min,mix,rng} from './palette.js'
 
@@ -59,10 +61,17 @@ function carriageway(d,outer){
  const bar=bryantBars[d>0?0:1]
  const rows=west.concat(main.map(([x,,a,b])=>[x,a,b]))
  const offset=d*(outer?5.326:1.863),j=d>0?2:1
- const path=rows.map(([x,a,b],i)=>{
+ const f=cal(null)
+ const path=millSections.map(p=>{
+  const [x,,z]=f.p(p[0],0,p[j*2-1+outer])
+  return [x,z]
+ })
+ const mill=path[millSections.findIndex(r=>r[0]===millBars[d>0?0:1])][0]
+ const cut=rows.map(([x,a,b],i)=>{
   const p=rows[max(0,i-1)],q=rows[min(i+1,rows.length-1)]
   return [x,(d>0?b:a)+offset*hypot(1,(q[j]-p[j])/(q[0]-p[0]))]
  })
+ path.push(...cut)
  for(const p of east)path.push([p[0],p[j*2-1+outer]])
  // Cubic tangents suppress steering jumps at the survey stations.
  // Distance along each lane has its own lookup, sampled every two m.
@@ -71,7 +80,7 @@ function carriageway(d,outer){
   return (q[1]-p[1])/(q[0]-p[0])
  })
  const points=[]
- let length=0,stop
+ let length=0,stop,page
  for(let i=1;i<path.length;i++){
   const [x,z]=path[i-1],[X,Z]=path[i]
   const w=X-x,b=slope[i-1]*w,c=3*(Z-z)-2*b-w*slope[i],e=2*(z-Z)+b+w*slope[i]
@@ -83,8 +92,9 @@ function carriageway(d,outer){
    points.push({x:u,z:v,s,length})
   }
   if(X===bar)stop=length
+  if(X===mill)page=length
  }
- return {points,length,stop,d,outer}
+ return {points,length,start:d>0?page:stop,span:stop-page,d,outer}
 }
 let survey
 function lanesOnOregon(){
@@ -92,8 +102,9 @@ function lanesOnOregon(){
  const lanes=[]
  for(const d of [-1,1])for(const outer of [0,1]){
   const lane=carriageway(d,outer)
-  lane.pace=(outer?14.37:15.37)+(d>0?.31:0)
-  lane.seed=lanes.length*11
+  lane.trips=departures(lane)
+  // Reserve three distinct vehicle IDs per lane, twelve per cycle.
+  lane.seed=lanes.length*3
   lanes.push(lane)
  }
  survey=lanes
@@ -192,41 +203,46 @@ function draw(life,px,pz,route,car,along,speed,brake){
   steer,half,2+bank,roll)
 }
 
-// The green on Oregon occupies the first thirteen seconds of the shared
-// 36 s cycle. Waiting cars leave in order, then one moving car follows.
-// Adjacent cycles coexist over the full kilometre of road. Vehicle keys,
-// wheel travel and velocities all remain continuous across a cycle change.
+// The through phase starts every 36 seconds at both intersections.
+// The lead vehicles stop twice. Between the bars they have two cycles
+// less the time queued. Solve S = v*(duration - v/a) for cruise speed
+// with equal acceleration and braking. The last car catches both greens.
+function departures({d,outer,span}){
+ const queue=(d>0)!==!!outer?2:1,trips=[]
+ for(let k=0;k<queue;k++){
+  const leave=.624+.389*outer+1.225*k+(d<0?.16:0)
+  const arrive=65.271+.667*outer+3.582*k+(d<0?.31:0)
+  const a=2.536,dt=arrive-leave
+  const pace=2*span/(dt+Math.sqrt(dt*dt-4*span/a)),ramp=pace/a
+  const gap=3.86+k*7.545
+  trips.push(t=>{
+   // Use the same velocity and wheel distance on both sides of the
+   // midpoint. Before and after the two stops extend to the map edge.
+   const second=t>(arrive+leave)/2
+   const base=(second?span:0)-gap
+   const wait=arrive-(second?0:72)-t
+   const go=t-(second?72:0)-leave
+   if(go<=0&&wait<=0)return [base,0,1]
+   const u=max(go,wait),v=min(ramp,u)*a
+   return [base+(go>0?1:-1)*v*(u-min(ramp,u)*.5),v,wait>0&&wait<ramp?1:0]
+  })
+ }
+ const pass=(outer?11.42:10.13)+(d>0?.09:-.19)
+ trips.push(t=>[(t-pass)*span/72,span/72,0])
+ return trips
+}
 export function oregonTraffic(life,px,pz,time,pick,colour){
- if(pz<2469||px< -734||px>658||life.world.data.oregon?.median?.[0]?.[0]!==-422)return
+ if(pz<2469||px< -1391||px>658||life.world.data.oregon?.median?.[0]?.[0]!==-422)return
  const {lanes,fleet}=routes.get(life)||prepare(life,pick,colour)
  const now=Math.floor(time/36)
  for(const route of lanes){
-  const {pace,seed,d,outer,stop}=route
-  const queue=(d>0)!==!!outer?2:1
-  for(let cycle=now-2;cycle<=now+2;cycle++){
+  const {seed,d,start,trips}=route
+  for(let cycle=now-3;cycle<=now+2;cycle++){
    const second=time-cycle*36
-   const index=seed+((cycle*7)%fleet.length+fleet.length)
-   for(let k=0;k<=queue;k++){
-    let distance,speed=pace,brake=0
-    if(k===queue){
-     distance=pace*(second-(outer?11.79:10.47)-(d>0?.09:-.19))
-    }else{
-     const wait=-3.86-k*7.545
-     const leave=second-(.624+.389*outer+1.225*k+(d<0?.16:0))
-     const arrive=-14.23+.977*outer+5.176*k+(d<0?.9:0)-second
-     const ramp=pace/2.322
-     if(leave>0){
-      const t=min(ramp,leave)
-      speed=t*2.322
-      distance=wait+speed*(leave-t*.5)
-     }else{
-      const t=clamp(arrive,0,ramp)
-      speed=t*2.322
-      distance=wait-speed*(arrive-t*.5)
-      brake=arrive<=ramp?1:0
-     }
-    }
-    draw(life,px,pz,route,fleet[(index+k)%fleet.length],stop+d*distance,speed,brake)
+   const index=seed+((cycle*12)%fleet.length+fleet.length)
+   for(let k=0;k<trips.length;k++){
+    const [distance,speed,brake]=trips[k](second)
+    draw(life,px,pz,route,fleet[(index+k)%fleet.length],start+d*distance,speed,brake)
    }
   }
  }

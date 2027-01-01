@@ -48,7 +48,7 @@ function shoulder(q,lo,hi,open,here){
   }
  }
 }
-function leftArrow(right=false){
+export function leftArrow(right=false){
  return pic(right?'Camino right':'Camino left',169,400,c=>{
   if(right){c.translate(169,0);c.scale(-1,1)}
   c.fillStyle='#fff'
@@ -226,7 +226,7 @@ const limits=[
 ]
 // A dedicated cycle lane uses the straight arrow, with no shared-lane
 // chevrons. Draw the two wheels long in plan for the low rider's view.
-function bicycle(){
+export function bicycle(){
  return pic('Caltrans lane cycle',128,384,c=>{
   c.lineWidth=5
   c.strokeStyle='#fff'

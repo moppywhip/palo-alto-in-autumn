@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Batch,bounds,inside} from '../src/mesh.js'
 import {M} from '../src/palette.js'
+import {setPrinter} from '../src/atlas.js'
 import {heights} from '../src/land.js'
 import {box,overlaps} from './parkedCars.mjs'
 import {southHorizon} from '../src/southHorizon.js'
@@ -11,6 +12,7 @@ import {surfaces,buildings,trees,stalls} from '../src/southHorizonPlan.js'
 
 const world=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const data=world.oldPaloAlto?world:null
+setPrinter(()=>[0,0,1,1])
 const jobs=[]
 const register=(x,z,make,model,radius)=>jobs.push({x,z,make,model,radius})
 southHorizon(register,{oldPaloAlto:false})
@@ -143,7 +145,7 @@ for(const {x,z,make,model,radius} of jobs){
    if(l===2&&slot){
     assert.equal(at(X,Z),6,'vehicle or stripe off parking lot at '+[X,Z])
     if(b.n[j*4+3]===M.WHITELINE)lotStripes++
-   }else if(l===2&&b.n[j*4+3]===M.WHITELINE){
+   }else if(l===2&&(m===M.WHITELINE||make.name==='turns'&&m===M.SIGN)){
     paint++
     if(data||Z>=2929)assert.equal(at(X,Z),1,'paint over island at '+[X,Z])
    }
@@ -153,7 +155,7 @@ for(const {x,z,make,model,radius} of jobs){
  }
 }
 assert(lamps.every(n=>n===2*4*4))
-assert(paint>=710)
+assert(paint>=1100)
 assert(cars>52&&lotStripes===stalls.filter(p=>p[3]&1).length*4)
 // Model 8 is the longest vehicle used here. The 30 cm allowance is
 // larger than the difference in widths across all seven types.

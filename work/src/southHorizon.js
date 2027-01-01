@@ -1,6 +1,7 @@
 // Skyline outside the playable southern edge. The normal city streamer
-// selects each site independently. Only the El Camino through traffic
-// travels beyond the walking boundary.
+// selects each site independently. Drivers on El Camino and Page Mill
+// continue through the junction beyond the pedestrian boundary.
+import {pageMillPaint} from './pageMillPaint.js'
 import {Frame,bounds,segment,unit} from './mesh.js'
 import {M,abs,cos,hypot,max,min,pi,rng,round,sin,tint} from './palette.js'
 import {treeHue,materials} from './botany.js'
@@ -201,9 +202,7 @@ const paint=[
  [-753.99,2956.89,-745.976,3048.32,2,-3.422,10.113],
  [-742.104,2956.66,-734.082,3048.06,3,-3.509,10.113],
  [-746.18,3051.32,-740.942,3117.46,2,-3.55,10.113],
- [-728.131,3051.54,-722.157,3117.74,2,-3.49,10.113],
- [-777.929,2938.28,-895.447,2946.441,2,-3.611,10.113],
- [-708.588,2937.612,-619.073,2929.989,1,0,10.113]
+ [-728.131,3051.54,-722.157,3117.74,2,-3.49,10.113]
 ]
 function bars(b){
  const stripe=(x,z,X,Z,w=.161,c=white)=>{
@@ -221,7 +220,6 @@ function bars(b){
  ladder(-757.753,2951.276,-726.192,2948.442)
  stripe(-762.341,2906.51,-744.47,2906.8,.305)
  stripe(-744.607,2954.063,-726.894,2952.511,.305)
- stripe(-769.553,2929.514,-768.475,2946.418,.305)
  const q=new Frame(b,-760.957,2908.536,.0163)
  q.flat(0,.014,0,2.934,3.634,0x4d995f,M.WHITELINE)
  // Dotted bike lanes across Page Mill, east of the left-turn bays
@@ -299,5 +297,6 @@ export function southHorizon(insert,data){
  for(const p of [[-745.41,2957.19,-738.759,3035.66,1.014,1.045],
    [-736.886,3051.22,-735.231,3069.18,1.443,1.325]])place(p.slice(0,4),doubleYellow,p,2)
  insert(-747.21,2929.637,bars,null,35)
+ pageMillPaint(insert)
  for(const p of square)insert(p[0],p[1],tower,p,28)
 }

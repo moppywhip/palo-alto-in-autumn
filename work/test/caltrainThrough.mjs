@@ -1,10 +1,14 @@
-// Probe the native 16-float actor stream at five vantage points to
-// reconstruct both directions over the entire crossing and both joins.
+// Reconstruct both directions from the same native actor stream at
+// nine vantage points, through El Camino, under the rails and past Bryant.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {setPrinter} from '../src/atlas.js'
 import {oregonTraffic,oregonDividers,oregonEdges} from '../src/caltrainThrough.js'
+import {atAsh} from '../src/calAshPlan.js'
+import {millBars} from '../src/pageMillPlan.js'
+import {surfaces} from '../src/southHorizonPlan.js'
+import {bounds,inside} from '../src/mesh.js'
 import {oregonProfile,bryantBars} from '../src/caltrainOregonPlan.js'
 import {signalPhase} from '../src/traffic.js'
 import {specs} from '../src/motors.js'
@@ -34,7 +38,13 @@ if(!data.oregon){
  process.exit(0)
 }
 const {main}=oregonProfile
+const paving=surfaces.filter(([k,p])=>k===1&&bounds(p)[0]< -352).map(([,p,...h])=>[...bounds(p),p,h])
 function inspect(x,z,direction){
+ if((x<-953||z>2929)&&x< -353&&!(x>=-953&&x<-753&&z<2941)){
+  assert(paving.some(([a,b,A,B,p,h])=>x>=a&&x<=A&&z>=b&&z<=B&&inside(x,z,p)&&!h.some(q=>inside(x,z,q))),
+   'off Page Mill at '+[x,z])
+  return 0
+ }
  if(x<main[0][0]||x>main.at(-1)[0]){
   assert.equal(g.skin(x,z),1,'car off road '+[x,z])
   return 0
@@ -58,13 +68,13 @@ for(const [x,z,X,Z] of oregonEdges())for(let i=0;i<=32;i++){
  assert(u<158||u>185,'median stripe reaches crossing')
  if(u!==-422&&u!==-30)for(const k of [-.051,.051])inspect(u,v+k,1)
 }
-let last=[]
+let last=[],atPage=0,onPage=0
 for(let k=0;k<=72*20;k++){
  const time=k*.05
  fleet=[]
- for(let i=0;i<5;i++){
+ for(let i=-4;i<5;i++){
   left=-538+i*200
-  oregonTraffic(camera,left+100,[2881,2760,2687,2680,2680][i],time,key,tint)
+  oregonTraffic(camera,left+100,i<0?2935:[2881,2760,2687,2680,2680][i],time,key,tint)
  }
  const boxes=[],seen=[]
  peak=max(peak,fleet.length)
@@ -79,7 +89,7 @@ for(let k=0;k<=72*20;k++){
   if(old){
    assert(abs(hypot(old[1]-x,old[3]-z)-.025*(speed+old[10]))<.002,'velocity jump '+[x,z,time])
    assert(abs(odometer-old[11]-.025*(speed+old[10]))<.002,'wheel jump '+[x,z,time])
-  }else if(k)assert(x< -535||x>459,'popped into view '+[time,x,z])
+  }else if(k)assert(x< -1188||x>459,'popped into view '+[time,x,z])
   assert(!seen.includes(color))
   seen.push(color)
   for(const t of [-l/2,l/2])for(const f of [-w/2-.094,w/2+.094]){
@@ -102,7 +112,18 @@ for(let k=0;k<=72*20;k++){
    if(signalPhase(time,true)===2)green++
    assert.equal(y,0)
   }
-  if(speed===0){
+  if(x< -695&&x> -790){
+   const [u]=atAsh(x,z)
+   if(u+l*.5>millBars[0]&&u-l*.5<millBars[1]){
+    assert(signalPhase(time,true)!==0,'red light at Page Mill '+[time,x,z])
+    onPage++
+   }
+   if(speed===0){
+    const gap=d*(millBars[d>0?0:1]-u)-l*.5
+    assert(gap>.9&&gap<9.61&&brake===1,'Page Mill bar '+[x,z,gap,time])
+    atPage++
+   }
+  }else if(speed===0){
    const gap=d*((d>0?A:B)-x)-l*.5
    assert(gap>.91&&gap<9.55&&brake===1,'stop bar '+[x,z,gap,brake,time])
    held++
@@ -112,5 +133,6 @@ for(let k=0;k<=72*20;k++){
  }
  last=fleet
 }
+assert(atPage>700&&onPage>600)
 assert(held>700&&wheels>90000&&under>600&&green>200&&slope>.04)
-console.log('Oregon traffic',{count,peak,wheels,err,slope,under,green,held})
+console.log('Oregon traffic',{count,peak,wheels,err,slope,under,green,held,atPage,onPage})
