@@ -1,3 +1,4 @@
+import {parkWilliams} from './calYaleWilliamsWest.js'
 import {williamsNorth} from './calYaleWilliamsNorth.js'
 import {yaleWilliams} from './calYaleWilliams.js'
 import {yaleSouthHomes} from './calYaleSouthHomes.js'
@@ -15,7 +16,7 @@ import {grantOffice} from './calYaleGrantOffice.js'
 import {grantGarage} from './calYaleGrantGarage.js'
 import {calYaleEast} from './calYaleEast.js'
 
-export const calYale=[credit,wells,office550,yale2345,yale2305,panda,mayfield,cambridge,grantGarage,grantOffice,...calYaleEast,...yaleSouthHomes,...yaleWilliams,...williamsNorth]
+export const calYale=[credit,wells,office550,yale2345,yale2305,panda,mayfield,cambridge,grantGarage,grantOffice,...calYaleEast,...yaleSouthHomes,...yaleWilliams,...williamsNorth,...parkWilliams]
 export function calYaleGuests(at,data){
  if(!data?.oldPaloAlto||!data.b?.some(r=>r[0]===mayfield.id))return
  cafeGuests(at,[fambrini])
