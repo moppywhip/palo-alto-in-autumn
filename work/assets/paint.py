@@ -214,11 +214,12 @@ for i in range(350):
   d.ellipse((px-l*.6,py-l*.6,px+l*.6,py+l*.6),fill=add([206,197,191],r.uniform(-55,45)))
  d.ellipse((x-l*.4,y-l*.4,x+l*.4,y+l*.4),fill=(239,183,67,255))
 save(31,im)
-new()
+# The sedge mask is generated separately by node assets/sedges.mjs.
+# Advance the original sampler so the leaf and litter patterns that
+# follow are independent of revisions to the grass.
 for _ in range(180):
- x=r.uniform(100,924);h=r.uniform(220,950);w=r.uniform(4,21);a=r.gauss(0,124)
- d.polygon([(x-w,1025),(x+a*.22-w,1025-h*.6),(x+a,1024-h),(x+a*.22+w,1025-h*.6),(x+w,1025)],fill=add([192,193,166],r.gauss(0,29)))
-save(32,im)
+ r.random();r.random();r.random()
+ r.gauss(0,1);r.gauss(0,1)
 for k in [33,34]:
  new();leaf(511,528,.08,648,[193,196,189],k-33);save(k,im)
 new()

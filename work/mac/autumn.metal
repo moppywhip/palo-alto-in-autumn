@@ -234,6 +234,7 @@ inline void rustle(thread float3& p,float2 uv,int m,constant Frame& f){
   float phase=dot(p.xz,float2(.52,.32))+p.y*.54f;
   float off=sin(t+phase)*.115f+sin(2.31f*t+phase*2.2f)*.055f+sin(t*4.1f+phase*4.f)*.024f;
   float str=clamp(p.y*.066f,.12f,1.f)*(.54f+.46f*uv.y);
+  if(m==32)str=.108f*uv.y*uv.y;
   p.xz+=float2(off,off*.36f)*str;
   p.y+=.034f*cos(phase*3.f+t*2.67f)*str;
  }
@@ -630,6 +631,8 @@ fragment void cutout(Cast i [[stage_in]],texture2d_array<half> maps [[texture(0)
   if(maps.sample(botanic,bladeUV(imageUV(i.uv),bank),bladeLayer(m,bank)).a<.339h)discard_fragment();
  }else if(m==47&&i.uv.x>=63.f){
   if(wireCover(wirePosition(i.uv))<dither(i.position.xy))discard_fragment();
+ }else if(m==32){
+  if(maps.sample(card,imageUV(i.uv),m).a<.32h)discard_fragment();
  }else if(mask(m)&&maps.sample(tile,imageUV(i.uv),crownLayer(m,i.uv)).a<(m==28?.302h:.385h))discard_fragment();
 }
 
@@ -728,7 +731,9 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=.723f+.64f*gleam;
  }else if(mask(m)){
   bool needle=isBough(m,uv);
-  half4 paint=maps.sample(tile,uv,crownLayer(m,uv));
+  // The sedge root touches the bottom of its tile. Repeat filtering
+  // would wrap those dark stems over the tips of the flowers.
+  half4 paint=m==32?maps.sample(card,uv,m):maps.sample(tile,uv,crownLayer(m,uv));
   float threshold=needle?.314f:m==47?.415f:(m>=33?.306f:.218f);
   threshold+=(dither(i.position.xy+f.shake.z*11)-.5f)*.21f;
   if(paint.a<threshold)discard_fragment();

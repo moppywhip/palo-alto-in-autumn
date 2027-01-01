@@ -28,7 +28,20 @@ export function bush(f,x,y,z,r,h,c,R,q=2,flowers=0){
  }
 }
 export function tuft(f,x,y,z,w,h,c,r){
- for(let j=0;j<4;j++)f.b.spray(f.p(x,y+h*.432,z),j*.82,.112,w,h*r.b(.86,1.25),r.b(-.14,.14),c,M.WEED,unit(cos(j),.88,sin(j)),r.b(.82,1))
+ // All four fans begin in the dirt. Vary the lean independently of
+ // their azimuth so the bunch is visible from above and beside it.
+ // Keep exactly three samples per fan for the surrounding yard seed.
+ const a0=x*2.186+z*3.713+f.a
+ for(let j=0;j<4;j++){
+  const a=a0+j*2.399963,dy=h*r.b(.892,1.152),s=r.b(-.19,.19)
+  const lean=j===0?.094:.342+s,cs=cos(a),sn=sin(a),light=r.b(.82,1)
+  const width=w*(1.219+.25*s),d=lean*w*.633,root=y-.021-.025*h
+  const p=f.p(x,root,z),u=-sn*width*.5,v=cs*width*.5
+  const q=[p[0]+cs*d+u*s,p[1]+dy*(1-.481*lean),p[2]+sn*d+v*s]
+  const end=(t,k)=>[t[0]+u*k,t[1],t[2]+v*k]
+  f.b.quad(end(p,-1),end(p,1),end(q,1),end(q,-1),c,M.WEED,
+    unit(cs,1.403,sn),s<0?[1,0,0,1]:[0,0,1,1],[.643,.643,light+.12,light+.12])
+ }
 }
 export function pots(f,x,z,r,level=2,k=1,flowers=0,y=.149){
  const h=.53*k,w=.32*k,c=r.pick([0xbb7547,0x995133,0x634434,0x435963,0x596157,0x9b5e48])
