@@ -42,8 +42,16 @@ export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
 // china rim. The final part is steeper as the tip crosses the bevel.
 const carry=[-33.58,-28.7,-23.8,-18.85,-13.86,-8.83,-3.81,1.26,6.67,12.59,18.51,
   24.48,30.45,36.43,42.39,47.45,53.02,58.99,64.69,71.99,79.76]
-function rise(u,small){
- const t=u*20,i=min(19,Math.floor(t)),h=mix(carry[i],carry[i+1],t-i)
+// Profile samples under the two flat, rectangular settings. The
+// sheet tray has a nearly level base, the ceramic platter rises
+// gently before its fired lip. Each value includes fingertip depth.
+const rimTray=[-37.86,-33.77,-29.81,-25.67,-21.52,-17.49,-13.19,-9.08,
+  -4.65,-.11,5.05,10.37,16.19,21.75,27.2,32.85,40.09,48.58,58.35,67.43,76.22]
+const rimPlatter=[-33.58,-28.7,-23.76,-18.72,-13.76,-8.73,-3.71,1.36,6.73,
+  12.39,17.89,23.45,29.07,34.35,39.78,45.19,51.62,57.71,63.5,71.17,80.23]
+function rise(u,small,item){
+ const height=item>=8?rimPlatter:item>=6?rimTray:carry
+ const t=u*20,i=min(19,Math.floor(t)),h=mix(height[i],height[i+1],t-i)
  return .001*(small?.98*h:h)
 }
 export function handoff(q,b){
@@ -73,20 +81,25 @@ export function handoff(q,b){
  const Z=(sideZ+sin(path)*length*(1-stop))*u
  // Move the rim clear of the water glass while the plate is high.
  const lift=.245*(1-smooth(1.146,1.914,t))
- const rotation=.125*u
+ // Keep the long edges across the server’s palm in the aisle. Turn
+ // the tray to face the diner before easing the fingers out.
+ const rectangular=q.venue>=4,turnIn=smooth(.338,1.379,t)
+ const rotation=rectangular?path*(1-turnIn):.125*u
  const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
  // Support the china underneath. The pizza pan sits on a wire trivet.
- const radius=[.156,.151,.145,.159,.15,.156,.147,.147,.151,.151][b.item]
- const alpha=bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
+ const radius=[.156,.151,.145,.159,.15,.156,.144,.144,.151,.151][b.item]
+ const alpha=rectangular?rotation+.128*turnIn:bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
  const tilt=.61*slide*(1-smooth(1.977,2.41,t))
  const edge=.108+slide*(.0555-.016*slide)
- const reach=radius+(pizza?.115:bao?.973*edge:edge)+.097*release
- const gripX=X+reach*cos(alpha),gripZ=Z+reach*sin(alpha)
+ const reach=(pizza?.115:bao?.973*edge:edge)+.097*release
+ const rim=rectangular?rotation:alpha
+ const gripX=X+radius*cos(rim)+reach*cos(alpha)
+ const gripZ=Z+radius*sin(rim)+reach*sin(alpha)
  const dx=ax-gripX,dz=az-gripZ
  const k=q.venue===2?44:45,scale=q.venue===2?.973:1
  // Include the fingertip pads under the rolled rim. The wire stand
  // under the pizza tray contacts the palm farther back.
- const handHeight=f.y-q.base+lift+(pizza?.05627:rise(slide,bao)-.00188-.00065*smooth(.74,.93,slide))
+ const handHeight=f.y-q.base+lift+(pizza?.05627:rise(slide,bao,b.item)-.00188-.00065*smooth(.74,.93,slide))
  const wrist=[
   mix(dx*cos(shoulder)+dz*sin(shoulder),.123,out)/scale,
   mix(handHeight+(pizza?.028*smooth(.41,.91,release):.012*smooth(.002,.111,release)+.017*release)+(bar?.047*out:0),.984,drop)/scale,

@@ -9,7 +9,8 @@ import {crag,seed} from './garnish.js'
 const egg=0xffc60f,fold=0xe89615,ink=0x483024,cream=0xfffaf0,cup=0x231d1b
 const steel=0xb5b7b3,rim=0xe4e1d6
 export function starSetting(f,l){
- const tea=f.sub(-207.44,-96.1,-.123)
+ // Keep both sides of the tray open for the server’s forearm.
+ const tea=f.sub(-207.44,-184,-.123)
  const n=[10,16,28][l],amber=0x773710
  lathe(tea,[[.1,1],[25,.19],[31,.23],[34,4],[35,11],[35,17],[34.3,19],[34,116],
   [35,118],[35,125],[32,131],[22,137],[21,143],[21,145],[.1,145]],amber,gloss,n,
@@ -43,7 +44,7 @@ export function starSetting(f,l){
    tea.ball(34.286*cos(a),h,34.286*sin(a),r.b(.59,1.321),0xaf7452,gloss,r.b(.94,1.803),1.058,5)
   }
  }
- const paper=f.sub(203,-16,-.02)
+ const paper=f.sub(203,-168,-.02)
  paper.box(0,1.791,0,77,3.476,187,0xc6a171,linen)
  for(let j=0;j<2;j++)paper.sub(.35*j,-1.21*j,.015*j).box(0,4+j*1.491,0,76,1.39,187,0xd9b588,linen)
  if(l){

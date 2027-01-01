@@ -10,7 +10,7 @@ const {roomAt,rooms}=await import('../src/rooms.js')
 const {walkInsFor}=await import('../src/directory.js')
 const {handoff}=await import('../src/tableService.js')
 const {mealMesh}=await import('../src/meals.js')
-const {starRoom,starPoint,starArrival}=await import('../src/calWestGrantStarPlan.js')
+const {starRoom,starPoint,starArrival,radius,plateDist}=await import('../src/calWestGrantStarPlan.js')
 const {starVisitors}=await import('../src/calWestGrantStarFurniture.js')
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,w=new Walker(world)
@@ -124,7 +124,12 @@ for(let l=0;l<3;l++)for(let id of [159,164,165]){
   hi[i]=Math.max(hi[i],t)
  }
  assert(Math.abs(lo[1])<.0011&&hi[1]<.181&&hi[1]>.109)
- assert(lo[0]>-.251&&hi[0]<.251&&lo[2]>-.142&&hi[2]<.142)
+ // Positive z faces the diner's near edge, the tea and napkin sit
+ // toward the centre. Leave the opposite cover clear for a second tray.
+ const center=radius-plateDist
+ assert(lo[0]>-.251&&hi[0]<.251&&hi[2]<.142)
+ assert(lo[2]>-.37-center&&hi[2]<.37-center)
+ assert(lo[2]-.105+2*center>.03,'Napkin reaches the opposite tray')
  if(id!==159)assert(Math.max(-lo[0],hi[0])<.15&&Math.max(-lo[2],hi[2])<.105)
 }
 console.log('Starbird has three interactive tables, six served meals and nine checked meshes')

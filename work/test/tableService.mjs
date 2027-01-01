@@ -6,7 +6,8 @@ import {diningSeats} from '../src/dining.js'
 import {setDown,awayAt,serverPose,handoff} from '../src/tableService.js'
 import {Stride,transform} from '../src/pose.js'
 import {mealMesh} from '../src/meals.js'
-import {person,shoulders} from '../src/person.js'
+import {shoulders} from '../src/person.js'
+import {arm} from './servingArm.js'
 import {counter,room,stools,tables,barDepth,tableCandle,tableBottle} from '../src/unionTables.js'
 import {curbSeats,windowTables,patioBottle,patioCandle} from '../src/unionOutside.js'
 import {unionGuests} from '../src/union271.js'
@@ -67,20 +68,6 @@ function underside(b,pizza){
  return {R,height}
 }
 const serving=[0,1,2,3,4,5].map(i=>underside(mealMesh(150+i,2),i===3))
-const limbs=new Map()
-function arm(k,h){
- const key=100*k+h
- if(!limbs.has(key)){
-  const b=person(k,2),list=[]
-  for(let i=0;i<b.vi;i++){
-   const j=i*5,m=b.v[j+3],s=b.v[j+4]
-   if(m!==h&&m!==h-1)continue
-   list.push({m,p:b.v.slice(j,j+3),next:s|0,w:s%1})
-  }
-  limbs.set(key,list)
- }
- return limbs.get(key)
-}
 let frames=0,nearest=Infinity,highest=0,utensil=Infinity,countertop=Infinity,props=Infinity
 for(const q of diningSeats)for(let choice=0;choice<2;choice++){
  const {plate:f,id}=q.table
