@@ -173,7 +173,9 @@ function corner(f,l,g){
  for(const k of [2.962,4.063,7.092])q.front(3.892,k,.09,9.94,.017,0xac9c88)
  for(let v of [121.56,126.534,129.87])q.front(v-123.975,5.592,.092,.019,4.903,0xb9aa95)
  const w=f.sub(side-.013,117.892,west)
- glass(w,l,-.395,2.024,.018,3.693,3.723,4,sash,0x6b6867,M.GLASS,.047,2.853)
+ // The Park sidewalk runs right up to the projecting metal sill.
+ // Set the sill 20 mm above the paving while keeping the head level.
+ glass(w,l,-.395,2.034,.018,3.693,3.703,4,sash,0x6b6867,M.GLASS,.047,2.853)
  door(w,-.649,.164,1.886,2.812,sash,l,'',true,M.GLASS)
  sign(w,-.62,3.364,.132,1.137,.286,'2501',white,'Sans',510,16)
  for(let a of [3.681,6.249,7.976])w.front(2.279,a,.058,1.838,.017,metal)
