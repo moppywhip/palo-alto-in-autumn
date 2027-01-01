@@ -10,12 +10,12 @@ const masts=[
  [-239.04,-207.942,11.932,false]
 ]
 const drop=[-270.677,-189.716,8.973]
-function span(f,l,x,z,y,X,Z,Y,r,sag){
+export function span(f,l,x,z,y,X,Z,Y,r,sag){
  const pt=t=>[x+(X-x)*t,y+(Y-y)*t-4*sag*t*(1-t),z+(Z-z)*t]
  const n=l?9:3
  for(let i=0;i<n;i++)f.pipe(pt(i/n),pt((i+1)/n),r,wire,M.MATTE,r,4,false)
 }
-function light(q,l,h){
+export function light(q,l,h){
  const p=q.sub(0,0,-.08,h)
  p.pipe([0,-1.251,.183],[0,.451,2.017],.032,silver,M.METAL,.037,6)
  const arm=t=>[0,.632*sin(1.53*t),.101+3.766*t]

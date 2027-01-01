@@ -49,8 +49,22 @@ both([[-255.164,-259.633],[-268.323,-259.644]])
 // The private gallery stair is a single raised route facing Oxford.
 both([[-303.38,-302.743],[-303.381,-296.573],[-302.811,-296.493],[-295.869,-296.485]])
 both([[-309.686,-292.311],[-309.694,-289.621],[-308.773,-289.609]])
-const cuts=g.aprons.filter(a=>[65722,44428,44429].includes(a[7]))
-assert.equal(cuts.length,4)
+both([[-266.118,-302.638],[-274.154,-302.632],[-283.059,-302.657],[-304.776,-302.699]])
+both([[-273.064,-303.198],[-273.018,-297.393],[-273.165,-296.012]])
+both([[-304.776,-302.699],[-308.218,-302.506],[-309.754,-300.703],[-309.785,-284.947]])
+// Continue along Yale between the planted curb strip and low fences.
+both([[-309.785,-284.947],[-309.927,-269.811],[-309.836,-255.227],[-309.834,-242.536]])
+both([[-310.007,-275.894],[-307.728,-275.839],[-306.916,-277.082],[-301.635,-277.095]])
+both([[-310.129,-261.404],[-294.464,-261.21]])
+// The covered car is part of the street geometry. Leave a clear path
+// along either edge without ever adding a second lot vehicle beneath it.
+const shroud=f.sub(-312.791,-248.964)
+assert(g.occupied(shroud.x,shroud.z,.29)||g.inside(shroud.x,shroud.z))
+assert(!world.lotCars.some(([x,z])=>Math.hypot(x-shroud.x,z-shroud.z)<1.89))
+both([[-314.57,-244.981],[-314.494,-267.996],[-314.495,-275.469]])
+both([[-309.807,-253.391],[-309.667,-251.976],[-305.178,-251.992]])
+const cuts=g.aprons.filter(a=>[65722,44428,44429,44462,44463,44464].includes(a[7]))
+assert.equal(cuts.length,7)
 for(let k of cuts){
  const [x,z,u,v,w,d]=k
  for(let a=-w+.013;a<w;a+=.129){
@@ -62,7 +76,7 @@ for(let k of cuts){
 }
 const parked={lotCars:[]}
 for(let s of collegeNorth)s.extra?.(parked)
-assert.equal(parked.lotCars.length,11)
+assert.equal(parked.lotCars.length,13)
 for(let [x,z,a,k,color,y]of parked.lotCars){
  const cars=world.lotCars.filter(([X,Z])=>Math.hypot(X-x,Z-z)<.126)
  assert.equal(cars.length,1,'Parking conflict at '+where({x,z}))

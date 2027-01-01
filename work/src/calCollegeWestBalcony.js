@@ -6,6 +6,7 @@ import {lot,row,tarmac,hedge} from './calYaleLots.js'
 import {facet,square} from './willowApproachCraft.js'
 import {service,pane,downpipe} from './calAshMasonry.js'
 import {woodFence} from './calOxfordNorthGardens.js'
+import {oxfordStop} from './calYaleEastHomesWire.js'
 import {tuft,bush} from './garden.js'
 
 const frame=f=>f.sub(-296.797,-295.611,pi)
@@ -62,6 +63,7 @@ function gallery(a,l){
  for(let x of [east+.041,west-.065])a.box(x,1.32,1.361,.143,2.549,.168,trim,M.PLANK,15)
  timber(a.sub(c,1.594),l,L)
  timber(a.sub(east,.693,pi/2),l,1.381)
+ a.box(east,h+.538,1.482,.188,1.155,.134,trim,M.PLANK)
  for(let z of [.193,1.536]){
   for(let x of [b,b-t*7,b-t*12,west]){
    const y=y0+dh*(b-x)/t
@@ -172,6 +174,7 @@ function gate(f,l,g){
 }
 function draw(f,l,g){
  const a=frame(f)
+ oxfordStop(f,l,g)
  gate(f,l,g)
  if(g){
   cars.block(g)

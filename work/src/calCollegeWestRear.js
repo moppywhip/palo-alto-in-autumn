@@ -13,12 +13,21 @@ const pale=0xe5e4d8,taupe=0xa29f95,slate=0x484f55,stone=0x9d978c,
  sky=0x4a595d,dark=0x44453f,moss=0x4c682c
 const path=apron(),turn=apron(),rear=apron()
 path.slab(-268.131,-238.323,-247.388,-245.641,0xb7ab99,M.CONCRETE,.148)
-path.slab(-256.893,-254.031,-260.05,-247.33,0xbdb3a2,M.CONCRETE,.157)
+path.slab(-256.893,-253.815,-260.05,-247.33,0xbdb3a2,M.CONCRETE,.157)
 path.slab(-268.118,-256.756,-258.311,-246.639,0x806040,M.SOIL,.139)
-turn.slab(-268.814,-253.978,-261.358,-258.49,0x8d795e,M.AGGREGATE,.149)
+turn.slab(-269.193,-253.826,-261.358,-258.271,0x8d795e,M.AGGREGATE,.149)
 turn.slab(-268.821,-256.639,-261.789,-260.76,0x755c44,M.SOIL,.155)
-turn.slab(-256.952,-254.026,-273.072,-259.977,0xbeb4a4,M.CONCRETE,.163)
+turn.slab(-256.952,-253.816,-273.072,-259.977,0xbeb4a4,M.CONCRETE,.163)
 rear.slab(-269.275,-261.591,-281.041,-273.667,0x846643,M.GRAVEL,.143)
+
+for(const [p,u,v]of [[path,-256.579,-252.324],[turn,-256.422,-267.421]]){
+ for(let s of [-1,1]){
+  const z=v-4.386*s
+  p.slab(u-.036,u+.584,z-1.277,z+1.276,0x785c45,M.SOIL,.191)
+  p.slab(u+.518,u+.627,z-1.331,z+1.321,0x998476,M.STONE,.223)
+  for(let i of [-1,1])p.slab(u-.011,u+.553,z+i*1.272-.047,z+i*1.272+.044,0x998476,M.STONE,.221)
+ }
+}
 
 const W=-7.478,R=-5.935,E=4.027,h=5.796
 function pitch(q,l,j){
@@ -102,7 +111,7 @@ function gardenFront(q,l,j){
   lamp.box(0,2.174,0,.196,.042,.183,dark,M.METAL)
   for(let s of [-1,1]){
    pane(q.sub(W,3.611*s,pi/2),l,0,1.775,.048,1.532,1.236,pale,sky,2,2,s<0)
-   for(let x of [-.843,.913])tuft(a,s*4.465+x,.146,.409,.677,.421,moss,r)
+   for(let x of [-.843,.913])tuft(a,s*4.366+x,.193,.329,.496,.406,moss,r)
   }
  }
 }

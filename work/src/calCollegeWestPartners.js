@@ -117,7 +117,27 @@ function utility(q,l,g){
   }
  }
 }
+// The low roof behind the suites is too small for the global building
+// cutoff. Its city polygon is 44427. 3DEP sees the north eave only.
+function rearHut(f,l,g){
+ const q=f.sub(-256.839,-234.184,pi-.012)
+ if(g)return g.rect(q,0,0,3.167,2.948,.044)
+ q.box(0,.923,0,3.165,1.807,2.944,0x8d8067,M.VERTICAL_SIDING,15)
+ q.box(0,2.016,-1.457,3.159,.478,.042,0x998973,M.PLANK,2)
+ const pitch=(x,z)=>2.083-z*.154
+ facet(q,[-1.649,-1.531,1.649,-1.531,1.649,1.531,-1.649,1.531],pitch,0x666661,M.ROOF,.076,fence)
+ for(let j of [-1,1]){
+  const t=q.sub(j*1.581,0,j>0?-pi/2:pi/2)
+  t.b.tri(t.p(-1.465,1.797,0),t.p(1.465,1.797,0),t.p(j*1.465,2.252,0),0x857354,M.PLANK)
+ }
+ q.box(.154,.938,1.484,1.844,1.644,.079,0x655d4f,M.PLANK,29)
+ if(l){
+  q.box(.14,.927,1.532,.033,1.606,.018,fence,M.PLANK)
+  q.box(.333,.841,1.557,.368,.067,.035,aluminum,M.METAL)
+ }
+}
 function pair(f,l,g){
+ rearHut(f,l,g)
  const q=frame(f)
  border(q,l,g)
  utility(q,l,g)
