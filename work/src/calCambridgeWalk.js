@@ -48,6 +48,24 @@ function street(b,{x,z,turn,kind,diameter},l){
  case 'tree':
   well(q,l,0,0)
   if(diameter>.15||!l)break
+  if(x>214&&x<250&&z< -106){
+   // The three little pistaches by the office are strapped inside
+   // black tree guards. Keep the posts inside the actual well.
+   const iron=0x33342f
+   for(const s of [-1,1]){
+    q.pole(0,s*.204,.145,1.479,.019,iron,M.METAL,.017,6)
+    q.pole(0,s*.204,1.618,.061,.024,iron,M.METAL,.016,6)
+    q.pole(s*.198,0,.144,1.459,.013,iron,M.METAL,.012,6)
+   }
+   for(let y of [.24,.842,1.464]){
+    for(let i=0;i<10;i++){
+     const a=pi*i*.2,b=a+pi*.2
+     q.pipe([.209*Math.cos(a),y,.209*Math.sin(a)],[.209*Math.cos(b),y,.209*Math.sin(b)],
+      .014,iron,M.METAL,.014,4,false)
+    }
+   }
+   break
+  }
   for(const s of [-1,1]){
    q.pole(0,s*.423,.142,1.657,.031,0xa0875f,M.PLANK,.029,6)
    q.box(0,1.568,s*.231,.039,.048,.397,0x373633,M.MATTE)

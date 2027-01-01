@@ -24,6 +24,12 @@ for(const path of [
  [[215.557,-92.892],[215.557,-93.53],[215.557,-96.478],[215.557,-104.722]],
  [[235.494,-108.208],[235.494,-98.184],[236.886,-96.4],[237.672,-93.303],[241.72,-92.879]],
  [[152.586,-108.38],[253.423,-108.38]],
+ // A person can enter the porch under the address beam, pass behind
+ // the isolated steel pier and get back out to the street from both seats.
+ [[223.42,-108.38],[223.42,-114.96]],
+ [[216.63,-108.38],[216.63,-110.921],[223.31,-110.925],[223.366,-114.402]],
+ [[254.245,-108.38],[254.247,-110.816]],
+ [[249.961,-108.38],[249.961,-110.518]],
  // Cambridge to New Mayfield Lane, the corner under the two eaves,
  // both ends of the covered patio, the doors and the service court.
  [[121.251,-94.012],[121.251,-86],[121.22,-79],[121.171,-75.53],[121.011,-72.084],[121.228,-67.41],[121.212,-59.341],[121.213,-55.329],[145.227,-55.283],[156.444,-55.266]],
@@ -33,14 +39,14 @@ for(const path of [
  [[121.218,-63.424],[122.26,-63.423]],
  [[144.021,-55.267],[144.019,-59.921],[144.082,-70.452],[144.082,-72.703]]
 ])both(path)
-const visits=new Map([['Naschmarkt',7],['Julian Chase',2]])
+const visits=new Map([['Naschmarkt',7],['Julian Chase',2],['250 Cambridge',2]])
 for(const [name,count]of visits){
  const seats=world.nav.seatRows.filter(s=>s.site===name)
  assert.equal(seats.length,count)
  for(const s of seats){
   const [u,v,d]=seatApproach(s),p={x:s.x+u*d,z:s.z+v*d},[x,z]=atAsh(p.x,p.z)
   assert.equal(nearBench(world,p),s,'Inaccessible seat '+[name,x,z])
-  both([[x<120?119.138:121.19,z],[x,z]])
+  both([name==='250 Cambridge'?[x,-108.38]:[x<120?119.138:121.19,z],[x,z]])
  }
 }
 const diners=world.life.crowd.patrons.filter(p=>{
@@ -49,6 +55,17 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===67747){
+  const p=f.sub(214.299,-109.752)
+  for(const [x,y,z]of [[9.622,1.764,-5.827],[3.657,1.644,-3.617],
+    [17.376,2.435,-1.307],[39.99,1.812,-1.515],[4.14,8.266,-.129]]){
+   const d=surface(b,p,x,y,.229)
+   assert(Math.abs(d-z)<(x===39.99?.095:.041),'Cambridge elevation at '+[l,x,y,d,z])
+  }
+  for(const [x,z]of [[223.421,-114.359],[216.512,-110.78],[249.831,-110.247],[253.604,-109.162]])
+   foot(b,x,z)
+  return
+ }
  if(id===44687){
   for(const [x,z]of [[118.944,-79.469],[119.148,-70.189],[123.169,-88.573],
    [122.27,-74.655],[121.899,-61.394],[144.725,-59.064]])foot(b,x,z)
