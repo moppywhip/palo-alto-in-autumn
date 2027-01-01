@@ -21,7 +21,7 @@ interface Plan {
  ceiling:number
  step:[x:number,width:number,count:number,run:number]
  landing?:number
- walk?:number
+ walk:number
  walkMaterial?:Material
  curved?:boolean
  foundation?:number
@@ -33,6 +33,7 @@ interface Plan {
  fit?:RoofFit
  parking?:(frame:Frame<null>)=>ParkedCar[]
  entranceEdge?:number
+ frontage?:{edge:number,curb:number,depth:number,left:number,right:number}
  panes?:number
  glass?:number
  sideLights?:Record<number,false|[x:number,y:number,width:number,h:number,count:number,panes:number,trim:number]>

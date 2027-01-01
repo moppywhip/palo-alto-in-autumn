@@ -7,6 +7,7 @@ import {facing,cottage,yard} from './porchFrame.js'
 import {addisonPlans} from './addison.js'
 import {emersonPlans} from './emersonSouth.js'
 import {kingsleyPlans} from './emersonKingsley.js'
+import {embarcaderoPlans} from './emersonAtEmbarcadero.js'
 import {melvillePlans,melvillePalms} from './emersonMelville.js'
 import {lincolnHigh} from './lincolnHigh.js'
 import {lincolnPair} from './lincolnBryantEast.js'
@@ -22,7 +23,7 @@ import {waverleyStucco} from './lincolnStucco.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -45,6 +46,15 @@ export function prepareHomes(data){
    row[4]=outline[0].slice()
    row[5]=outline[1]
    row[7]=[row[5],row[5]+2]
+  }
+  // On a corner the closest street may be the side of the house.
+  // Establish the correct edge before deriving the walk and trimming vegetation.
+  if(o.frontage){
+   const {edge:i,curb,depth,left,right}=o.frontage
+   row[5]=i
+   row[6]=curb
+   row[7]=Array.from(new Set([...row[7],i]))
+   row[11]=[...row[11].slice(0,2),[depth,left,right,null]]
   }
   const site=row[11],f=facing(null,row),w=edge(row[4],row[5]).w
   if(o.parking)data.surveyHomeCars.push(...o.parking(f))

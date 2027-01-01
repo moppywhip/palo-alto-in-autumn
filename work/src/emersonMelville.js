@@ -210,7 +210,7 @@ function steepFront(row){
 // A pitched hood open at the back. On a dormer it dives into the main
 // roof. On the entry the arch below is open all the way to the door.
 /** @param {Frame} q @param {Detail} l @param {number} w @param {number} eave @param {number} peak @param {number} d @param {number} body @param {number} trim @param {number} tiles */
-function hood(q,l,w,eave,peak,d,body,trim,tiles){
+export function hood(q,l,w,eave,peak,d,body,trim,tiles){
  const half=w*.5
  const R=q.p(0,peak,.176),end=q.p(0,peak,-d)
  const a=q.p(-half,eave,0),b=q.p(half,eave,0)
@@ -281,7 +281,7 @@ function halfLight(q,l,w,h,c){
 }
 
 /** @param {Frame} f @param {Detail} l @param {number} x @param {number} B @param {number} color @param {number} c */
-function panelDoor(f,l,x,B,color,c){
+export function panelDoor(f,l,x,B,color,c){
  doorLight(f,x,B,color,c,l,0,.044)
  if(!l)return
  const q=f.sub(x,.195,0,B)

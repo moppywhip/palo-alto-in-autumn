@@ -192,6 +192,11 @@ export function squarePost(f,x,z,b,h,w,c,l){
 
 // Use accumulated length through each turn so the grain of the walk
 // stays continuous across the optional brick bands.
+/** @param {Frame} f @param {import('../types/geometry.js').Detail} l
+ * @param {import('../types/geometry.js').PlanPoint[]} points
+ * @param {number} w @param {number} c @param {boolean} [bands]
+ * @param {import('../types/geometry.js').Material} [material]
+ */
 export function gardenWalk(f,l,points,w,c,bands=false,material=M.CONCRETE){
  if(!l)return
  let length=0,prev
