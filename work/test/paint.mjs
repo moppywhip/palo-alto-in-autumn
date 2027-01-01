@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
+import {atAsh} from '../src/calAshPlan.js'
 import {setPrinter} from '../src/atlas.js'
 import {signalPhase} from '../src/traffic.js'
 import {specs} from '../src/motors.js'
@@ -15,14 +16,29 @@ const arms=em[2]
 const all=d.i.flatMap(i=>i[2].filter(arm=>arm[4]))
 const count=all.reduce((acc,t)=>acc+((t[5]||0)&1)+((t[5]||0)>>1),0)
 // The additional two-way crossings are surveyed in the Cal Ave frame.
-// The shopping street and Grant landings are outside the ordinary road
-// arms. Oregon at Alma has a separate straight ramp facing a curved return.
+// Check the more recent crossings individually. Keep the original
+// shopping street and Grant counts independent of subsequent extensions.
 const dedicated=d.ramps.slice(count)
 const avenue=dedicated.filter(([x,z])=>x< -220&&x> -760&&z>2450&&z<2732)
+const additions=[
+ [-55.428,-107.087,1.258],[-55.978,-94.594,.954], // Cambridge at Peral
+ [237.955,190.052,1.294],[250.116,190.048,1.433], // Grant at Park
+ [-223.288,-193.225,1.163] // Staunton at College
+]
+const ramps=new Set()
+if(d.oldPaloAlto)for(const [u,v,width]of additions){
+ const hits=dedicated.filter(([x,z,,w])=>{
+  const [a,b]=atAsh(x,z)
+  return hypot(a-u,b-v)<.01&&abs(w-width)<.001
+ })
+ assert.equal(hits.length,1,'Curb ramp at '+[u,v])
+ ramps.add(hits[0])
+}
 const oregon=dedicated.filter(([x,z,a,w])=>Math.hypot(x+152.39,z-2608.722)<.01&&Math.abs(a+.060355)<.001&&w===1.129)
-assert.equal(avenue.length,d.oldPaloAlto?22:0)
+const original=avenue.filter(r=>!ramps.has(r))
+assert.equal(original.length,d.oldPaloAlto?22:0)
 assert.equal(oregon.length,d.oldPaloAlto?1:0)
-assert.equal(count+avenue.length+oregon.length,d.ramps.length)
+assert.equal(count+original.length+ramps.size+oregon.length,d.ramps.length)
 assert(all.length>=250)
 assert(count>=70)
 for(let a of all){
