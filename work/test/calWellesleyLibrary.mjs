@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {lots} from './calYaleLots.js'
 import {stepInTraffic} from './stepInTraffic.js'
 import {Walker} from '../src/walker.js'
-import {rooms,roomAt} from '../src/rooms.js'
+import {rooms,roomAt,approachAt} from '../src/rooms.js'
 import {targetsFor,walkInsFor} from '../src/directory.js'
 import {seatApproach,nearBench} from '../src/benches.js'
 import {loggiaName} from '../src/calWellesleyLibraryWest.js'
@@ -47,6 +47,18 @@ const dest=walkInsFor(world.data).find(t=>t.room===terraceRoom.name)
 assert.deepEqual([dest.x,dest.z,dest.a],terraceArrival)
 assert.equal(walkInsFor({}).find(t=>t.room===terraceRoom.name),undefined)
 assert.equal(roomAt(dest.x,dest.z),-1)
+// The arcade stays outdoors, but the fine routing grid follows it
+// from either landing to the brick path beyond the two arches.
+const landing=approachAt(dest.x,dest.z)
+assert.equal(rooms[landing].name,terraceRoom.name)
+for(const at of [dest,q.sub(-9.671,1.977),q.sub(doorX,5.87)]){
+ assert.equal(approachAt(at.x,at.z),landing)
+ const aisle=walker.planner.fromStore([at.x,at.z],landing)
+ assert(aisle?.length>=2)
+ const [u,v]=terracePoint(...aisle.at(-1))
+ assert(u> -8.6&&u< -6.68&&v>9.7&&v<10.9)
+ assert.equal(approachAt(...aisle.at(-1)),-1)
+}
 p.fov=60
 follow.enabled=true
 walker.go(targetsFor(world.data).indexOf(dest))

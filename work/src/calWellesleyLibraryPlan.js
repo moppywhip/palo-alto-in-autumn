@@ -25,7 +25,14 @@ export function reading(x,z){
 }
 export const terraceRoom={
  name:'College Terrace Library',x:front.x,z:front.z,a:front.a,y:floor,half:11.323,
- depth:19.697,ceiling:4.851,grid:[-1095.125,2438.375,219,195,60,117],lights:[],
+ depth:19.697,ceiling:4.851,grid:[-1095.125,2438.375,219,195,56,185],lights:[],
+ // On the city grid the arcade piers isolate the landing. Extend the
+ // 12.5 cm room grid through both arches to the main brick path. The
+ // gallery is outdoors for the camera, lights and room label.
+ approach(x,z){
+  const [u,v]=terracePoint(x,z)
+  return u>west&&u<doorWall&&v>.464&&v<8.61
+ },
  contains(x,z){return reading(...terracePoint(x,z))}
 }
 export const lanterns=[]

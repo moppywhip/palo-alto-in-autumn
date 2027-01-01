@@ -25,7 +25,7 @@ import {connected,campusOutline} from './campusBoundary.js'
 import {onBookSite,bookSide} from './whitePlaza/bookPlan.js'
 import {crossings as galvezWalks} from './galvezPlan.js'
 import {crossCampus} from './stanfordWalk.js'
-import {rooms,roomStep,roomAt} from './rooms.js'
+import {rooms,roomStep,roomAt,approachAt} from './rooms.js'
 import {gridKey,readExit} from './exitMap.js'
 import {deckExit} from './parkletPlan.js'
 import {galleryGrid,plazaHeight} from './ramonaSteps.js'
@@ -580,6 +580,15 @@ export class Paths{
     end=after[0]
    }
   }
+  // Narrow exterior arcades share a fine grid with the rooms they
+  // serve. Reverse the measured way out for the last leg of a visit.
+  const entrance=approachAt(...end)
+  if(entrance>=0&&!after){
+   const way=this.fromStore(end,entrance)
+   if(!way)return null
+   after=way.reverse()
+   end=after[0]
+  }
   if(position.cut)start.under=true
   if(to.under)end.under=true
   const a=start
@@ -623,7 +632,8 @@ export class Paths{
       [-319.582,1192.856],[-320.199,1218.835])
   }
   nodes.push(end)
-  const room=roomAt(...start)
+  const interior=roomAt(...start)
+  const room=interior<0?approachAt(...start):interior
   const gallery=room<0&&plazaHeight(...start)!==null
   const deck=deckExit(...start)
   let line=deck?this.fromStore(start,deck.name,deck.grid):

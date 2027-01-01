@@ -168,11 +168,17 @@ export const rooms=[
  room(catTown.name,catTown.contains,...catTown.grid),
  room(jackRoom.name,jackRoom.contains,...jackRoom.grid),
  room(starRoom.name,starRoom.contains,...starRoom.grid),
- room(terraceRoom.name,terraceRoom.contains,...terraceRoom.grid,terraceRoom.y),
+ {...room(terraceRoom.name,terraceRoom.contains,...terraceRoom.grid,terraceRoom.y),approach:terraceRoom.approach},
  room(odoriRoom.name,odoriRoom.contains,...odoriRoom.grid),
  room(marketRoom.name,marketRoom.contains,...marketRoom.grid),
  room(teaRoom.name,teaRoom.contains,...teaRoom.grid)
 ]
+// Some outdoor entrances also need the fine indoor routing grid.
+const approaches=rooms.flatMap((r,id)=>r.approach?[{test:r.approach,id}]:[])
+export function approachAt(x,z){
+ for(const a of approaches)if(a.test(x,z))return a.id
+ return -1
+}
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i
  return -1
