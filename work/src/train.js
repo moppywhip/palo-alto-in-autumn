@@ -26,7 +26,7 @@ function distant(q,key,lo,hi){
  q.box(c,2.424,0,w,3.94,2.997,body,M.VEHICLE_PAINT)
  for(const s of [-1,1]){
   const f=q.sub(0,0,s>0?0:pi)
-  f.front(c*s,.742,1.502,w,.573,0x51575c,M.VEHICLE_PAINT)
+  f.front(c*s,.741,1.502,w,.57,0x51575c,M.VEHICLE_PAINT)
   f.front(c*s,1.097,1.502,w,.142,red,M.VEHICLE_PAINT)
   f.front(c*s,4.133,1.502,w,.681,red,M.VEHICLE_PAINT)
   for(const upper of [true,false]){
@@ -67,7 +67,7 @@ function carriage(q,key,l,extended){
   coachWalls(q,l,key,head)
   passengerCabin(q,l,key)
  }else distant(q,key,lo,hi)
- q.box(c,.409,0,w,.144,2.764,silver,M.METAL)
+ q.box(c,.409,0,w-.024,.144,2.764,silver,M.METAL)
  q.box(c,.347,0,w-.35,.155,2.558,trim,M.METAL)
  trainEquipment(q,key,l)
  carLetters(q,key,l)

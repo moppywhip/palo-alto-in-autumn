@@ -101,22 +101,39 @@ export function doorHardware(q,j,s){
  gasket(insideFace,-j,1.846,-1.533,.539,1.172,.118,0xebe9e3)
  gasket(q,j,1.846,1.585,.539,1.172,.118,0xf2f2ef)
 }
+export const cabinetLip=.012
 /** @param {Frame} q @param {number} low @param {number} door */
 export function vestibuleTrim(q,low,door){
  const face=q.sub(low,0,pi/2,-.19)
- const cabinet=face.sub(.69,.064)
- cabinet.front(0,2.22,.01,.329,.072,0xf2eddf)
- sign(cabinet,0,2.22,.013,.296,.038,'STAIRWAY',trim,'Narrow',655,2)
- for(const u of [-1,1]){
-  cabinet.front(0,1.74+u*.647,.011,.59,.009,0x9c9a94)
-  cabinet.pipe([u*.181,1.316,.034],[u*.181,1.819,.034],.014,steel,M.CHROME,.014,7)
+ const cabinet=face.sub(.69,cabinetLip)
+ // A narrow gasket and a stamped inspection cover ahead of the
+ // cabinet skin. The grille, latches and screws all sit on the cover.
+ cabinet.box(0,1.055,.004,1.162,.543,.012,0x838687,M.METAL)
+ cabinet.box(0,1.055,.011,1.145,.528,.009,0xbdbeb7,M.MATTE)
+ cabinet.front(0,1.216,.018,.45,.026,0x8e9190)
+ for(let j=0;j<8;j++){
+  const y=.889+j*.018
+  cabinet.front(0,y,.018,.227,.009,0x555d60)
+  cabinet.box(0,y+.006,.019,.229,.004,.009,steel,M.METAL)
  }
- cabinet.front(.017,1.628,.012,.282,.334,0xe4dfcd)
- cabinet.front(0,1.216,.013,.45,.026,0x8e9190)
- for(let j=0;j<8;j++)cabinet.front(0,.889+j*.018,.015,.227,.009,0x686e73)
+ for(const u of [-1,1])for(const s of [-1,1]){
+  cabinet.disk(.54*u,1.055+.226*s,.018,.007,.007,steel,M.METAL,9)
+  cabinet.front(.54*u,1.055+.226*s,.019,.008,.002,trim)
+ }
+ cabinet.box(0,2.011,.002,.329,.072,.009,0xf2eddf)
+ sign(cabinet,0,2.011,.009,.296,.038,'STAIRWAY',trim,'Narrow',655,2)
+ for(const u of [-1,1]){
+  const x=u*.181
+  cabinet.pipe([x,1.357,.046],[x,1.819,.046],.014,steel,M.CHROME,.014,10)
+  for(const y of [1.357,1.819]){
+   cabinet.pipe([x,y,0],[x,y,.046],.014,steel,M.CHROME,.014,10)
+   cabinet.disk(x,y,.003,.022,.022,steel,M.METAL,12)
+  }
+ }
+ cabinet.box(.017,1.628,.003,.282,.334,.01,0xe4dfcd)
  // The red emergency handle and its light-colored instruction bezel sit
  // on the narrow equipment panel at the right of the doorway.
- const release=face.sub(1.141,.058)
+ const release=face.sub(1.141,.044)
  release.box(0,2.421,0,.15,.504,.072,0xb2211c,M.METAL)
  release.front(0,2.558,.039,.117,.142,0xede0b8)
  release.front(0,2.431,.039,.076,.059,0x343838)
@@ -139,10 +156,10 @@ export function stairCasework(q,low,high){
  const ivory=0xe8e5df,edge=0xb1b0ac
  // The return flight tucks in against the outer wall. Leave the
  // headroom above the top tread open all the way to the centreline.
- q.box(at,3.417,1.237,span,2.182,.232,ivory,M.CABIN)
- q.box(at,2.217,1.244,span,.304,.214,inside,M.CABIN)
- q.box(at,4.317,1.111,span,.461,.128,ivory,M.CABIN)
- q.beam([low,4.505,1.042],[high,4.505,1.042],.048,.11,edge,M.METAL)
+ q.box(at,3.417,1.235,span,2.182,.228,ivory,M.CABIN)
+ q.box(at,2.1955,1.243,span,.261,.212,inside,M.CABIN)
+ q.box(at,4.317,1.084,span,.461,.074,ivory,M.CABIN)
+ q.beam([low+.006,4.505,1.042],[high-.006,4.505,1.042],.048,.11,edge,M.METAL)
  const side=q.sub(at,1.12,pi)
  for(const y of [3.474,4.227])side.front(0,y,.002,span-.04,.009,edge)
  for(const s of [-1,1]){
@@ -151,20 +168,20 @@ export function stairCasework(q,low,high){
  }
  // The equipment panel faces back into the saloon.
  const f=q.sub(low,1.188,pi/2,3.743)
- f.box(0,.023,.128,.316,.746,.286,ivory,M.CABIN)
+ f.box(0,.023,.131,.316,.746,.28,ivory,M.CABIN)
  f.box(0,.005,.27,.31,.73,.032,edge,M.METAL)
  for(const s of [-1,1]){
   f.box(s*.134,0,.347,.073,.718,.123,ivory,M.CABIN)
-  f.box(0,s*.309,.347,.206,.109,.123,ivory,M.CABIN)
+  f.box(0,s*.309,.347,.195,.109,.123,ivory,M.CABIN)
   f.front(s*.134,0,.411,.056,.684,0xf1efe9,M.CABIN)
-  f.front(0,s*.3,.411,.235,.088,0xf1efe9,M.CABIN)
+  f.front(0,s*.3,.411,.212,.088,0xf1efe9,M.CABIN)
  }
  f.front(0,.005,.289,.297,.716,0xf1efe9,M.CABIN)
  f.disk(0,.309,.418,.015,.015,steel,M.METAL,11)
  f.box(0,-.363,.207,.35,.019,.432,steel,M.METAL)
  for(const s of [-1,1]){
   f.front(s*.109,0,.414,.026,.519,rubber,M.MATTE)
-  f.front(0,s*.269,.414,.235,.028,rubber,M.MATTE)
+  f.front(0,s*.269,.414,.192,.028,rubber,M.MATTE)
  }
  gasket(f,0,0,.417,.241,.557,.115,0xf1efe9)
  f.front(0,0,.297,.19,.508,0x393334,M.MATTE)

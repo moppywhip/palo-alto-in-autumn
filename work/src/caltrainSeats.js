@@ -136,7 +136,7 @@ export function foldedSeat(f,l){
  f.box(0,.788,.037,.409,.338,.092,leather,M.SEAT_LEATHER)
  f.box(0,.942,.021,.358,.068,.087,edge,M.SEAT_LEATHER)
  f.box(0,.527,.114,.408,.414,.131,edge,M.SEAT_LEATHER)
- f.box(0,.491,.166,.402,.342,.051,shell,M.MATTE)
+ f.box(0,.496,.166,.402,.332,.051,shell,M.MATTE)
  f.box(0,.702,.199,.16,.036,.026,metal,M.METAL)
  if(l<2)return
  f.front(0,.783,.085,.402,.008,cord)

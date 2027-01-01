@@ -44,9 +44,9 @@ function crown(f,span,l,x){
 /** @param {Frame} q @param {Detail} l @param {number} end @param {number} breakAt */
 function well(q,l,end,breakAt){
  const x=(breakAt+end)/2,w=end-breakAt
- q.box(x,4.391,0,w,.048,2.9,0x353c41,M.METAL)
+ q.box(x,4.391,0,w-.026,.048,2.9,0x353c41,M.METAL)
  for(const s of [-1,1]){
-  q.box(x,4.483,s*1.424,w,.06,.15,red,M.VEHICLE_PAINT)
+  q.box(x,4.483,s*1.4275,w-.014,.06,.143,red,M.VEHICLE_PAINT)
   if(l)q.box(x,4.484,s*1.314,w,.053,.066,metal,M.METAL)
  }
  const edge=breakAt+.386
@@ -179,7 +179,7 @@ function antenna(q,l){
 export function trainEquipment(q,key,l){
  const {upperEnd}=carBay(key),end=bodyEnd(key),cab=hasCab(key),bike=key===bikeCar
  const other=q.sub(0,0,pi)
- crown(q,upperEnd,l,bike?3.254:2.413)
+ crown(q,upperEnd+.014,l,bike?3.254:2.413)
  well(q,l,cab?cabEnd:end,upperEnd)
  well(other,l,end,upperEnd)
  const first=q.b.vi

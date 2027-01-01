@@ -86,7 +86,7 @@ function windows(f,l,layout,half,y,h){
  }
  panel(f,(edge+half)*.5,y,half-edge,h)
  for(const s of [-1,1])
-  f.box(0,y+s*(h/2+.036),1.343,2*half,.065,.058,lining,M.CABIN)
+  f.box(0,y+s*(h/2+.036),1.343,2*half-.016,.065,.058,lining,M.CABIN)
 }
 
 /** @param {Frame} f @param {Detail} l @param {number} key @param {number} side */
@@ -146,7 +146,7 @@ function endWall(f,l,sign,cab,key){
   // The red side of the cab sweeps down into the white lower panel.
   const p=(/** @type {number} */ u,/** @type {number} */ h)=>f.p(sign*(u+cabExtension),h,1.51)
   const pts=/** @type {const} */ ([p(9.19,3.79),p(10.072,1.23),p(10.203,1.23),p(10.203,3.79)])
-  for(const [y,h,color] of [[.741,.572,slate],[1.096,.141,red]])
+  for(const [y,h,color] of [[.74025,.5705,slate],[1.096,.141,red]])
    f.front(sign*(stairStart+7.755+cabExtension)/2,y,1.512,7.755+cabExtension-stairStart,h,color,M.VEHICLE_PAINT)
   for(let j=0;j<12;j++){
    const u=7.755+cabExtension+j*.047,y=1.015-.047*j

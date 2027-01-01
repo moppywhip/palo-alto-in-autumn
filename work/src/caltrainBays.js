@@ -37,7 +37,7 @@ export function bikeBays(f,l){
    if(l===2){
     sign(facing,-.116,.538,-1.324,1.285,.071,'BICYCLES    /    '+stack+' MAX',white,'Sans',675,2)
     sign(facing,-.116,.44,-1.325,1.273,.051,'Please secure your bicycle',white,'Sans',545,1)
-    rack.box(0,.018,.693,1.93,.036,.038,orange)
+    rack.box(0,.018,.693,1.93,.036,.038,orange,M.MATTE,31)
    }
   }
   // Several free channels remain on each side.

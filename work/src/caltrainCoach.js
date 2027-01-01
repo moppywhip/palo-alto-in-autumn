@@ -94,7 +94,7 @@ function chairs(q,l,key,d){
    const box=q.sub((10.166+end)*.5,s*1.012,facing)
    const span=end-10.281
    box.box(0,landing+1.126,0,span,2.254,.673,inside,M.CABIN)
-   box.box(0,landing+.119,.335,span,.195,.026,silver,M.METAL)
+   box.box(0,landing+.119,.335,span-.024,.195,.026,silver,M.METAL)
    box.front(0,landing+1.276,.339,span-.084,1.681,0xb9bcb6)
    box.front(0,landing+1.276,.341,span-.101,1.666,0xe4e3dc)
    box.box(.343,landing+1.104,.348,.048,.178,.028,trim,M.METAL)
@@ -164,9 +164,11 @@ function fittings(q,l,key){
 /** @param {Frame} f @param {Detail} l @param {number} key */
 export function passengerCabin(f,l,key){
  const {stairStart,upperEnd}=carBay(key)
- f.box(0,coachFloor-.053,0,stairStart*2,.106,2.897,floor,M.RAIL_FLOOR)
- f.box(0,upperFloor-.062,0,stairStart*2,.124,2.851,floor,M.RAIL_FLOOR)
- f.box(0,upperFloor-.141,0,stairStart*2,.034,2.795,0xf4f0e5,M.CABIN)
+ // Join the floor inside the 14 mm riser at each end.
+ const span=2*(stairStart-.006)
+ f.box(0,coachFloor-.053,0,span,.106,2.897,floor,M.RAIL_FLOOR)
+ f.box(0,upperFloor-.062,0,span,.124,2.851,floor,M.RAIL_FLOOR)
+ f.box(0,upperFloor-.141,0,span,.034,2.795,0xf4f0e5,M.CABIN)
  roof(f,l,stairStart,upperEnd)
  for(const d of [-1,1]){
   const q=f.sub(0,0,d>0?0:pi)

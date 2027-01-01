@@ -9,7 +9,7 @@ import {sign} from './atlas.js'
 import {restroomDirection} from './caltrainDecals.js'
 import {screenUV,numberInk} from './caltrainDisplay.js'
 import {tintedPane} from './shuttleCabin.js'
-import {vestibuleTrim,stairCasework} from './caltrainCabinDetails.js'
+import {cabinetLip,vestibuleTrim,stairCasework} from './caltrainCabinDetails.js'
 import {coachFloor,upperFloor,landing,carBay,
  lowerSteps,upperSteps,stairSide,cabEnd,accessibleCar,bodyEnd,halfCar} from './caltrainLayout.js'
 
@@ -35,14 +35,21 @@ function steps(q,l,up,key){
  for(let i=0;i<n;i++){
   const x=stairStart+run*i,h=start+(i+1)*rise,nose=up?x+run:x
   const width=1.028
-  // Closed stair stringers hide all wheel housings from within the car.
-  q.box(x+run/2,h-.038,z,run,.076,width,floor,M.RAIL_FLOOR)
-  q.box(x+.014,(h+start+i*rise)*.5-.034,z,.028,Math.abs(rise)+.055,width,grey,M.METAL)
+  // Only the tread and its two thin sides are exposed. The riser
+  // spans the change in height as a single sheet under the nosing.
+  // Closing every tread with a box puts two finishes on the same plane.
+  q.box(x+run/2,h-.038,z,run,.076,width,floor,M.RAIL_FLOOR,19)
+  q.box(x,h-rise*.5,z,.014,Math.abs(rise),width+.006,grey,M.METAL,15)
   q.box(nose+.008*(up?-1:1),h-.014,z,.042,.034,width+.003,steel,M.METAL)
   q.box(nose+.036*(up?-1:1),h+.002,z,.024,.006,width-.049,i===0||i===n-1?0xdcb853:edge,M.MATTE)
   if(l===2)for(let j=0;j<3;j++)q.box(nose+(.067+j*.015)*(up?-1:1),h+.003,z,.006,.005,width-.081,black)
   const top=h-.076,base=up?landing-.247:.502
-  if(top>base)q.box(x+run*.5,(top+base)/2,z,run,top-base,1.012,ivory,M.CABIN)
+  if(top>base)q.box(x+run*.5,(top+base)/2,z,run,top-base,width,ivory,M.CABIN,3)
+ }
+ if(up){
+  // The first riser descends from the edge of the saloon floor.
+  q.box(stairStart-.008,upperFloor-.014,z,.042,.034,1.031,steel,M.METAL)
+  q.box(stairStart-.036,upperFloor+.002,z,.024,.006,.979,0xdcb853,M.MATTE)
  }
  // Sloped rail and short horizontal returns. A solid kick strip and
  // transparent screen line the outer edge of the taller flight.
@@ -72,18 +79,20 @@ export function stairwell(q,l,key,end){
  steps(q,l,false,key)
  steps(q,l,true,key)
  const {stairStart:low,lowerEnd:mid,upperEnd:top,doorAt}=carBay(key)
- // Cabinets below the return flight and along the stringers.
- q.box(low+.117,1.477,.677,.234,1.86,1.342,ivory,M.CABIN)
- q.box((low+mid)/2,1.631,-1.215,mid-low,2.147,.288,ivory,M.CABIN)
+ // One continuous cabinet skin. Recess the two underfloor boxes
+ // between the stringers and leave the vent on the vestibule side.
+ const depth=.234+cabinetLip
+ q.box(low+depth/2-cabinetLip,1.477,.694,depth,1.86,1.304,ivory,M.CABIN)
+ q.box((low+mid)/2,1.631,-1.21,mid-low,2.147,.278,ivory,M.CABIN)
  q.box((low+mid)/2,1.596,0,mid-low,2.084,.087,ivory,M.CABIN)
- q.box((low+top)/2,1.152,1.214,top-low,1.184,.279,ivory,M.CABIN)
- q.box((low+top)/2,.821,.589,top-low,.632,1.207,equipment,M.MATTE)
- q.box((low+mid)/2,.606,-.681,mid-low,.14,1.358,equipment,M.MATTE)
+ q.box((low+top)/2,1.152,1.21175,top-low,1.184,.2745,ivory,M.CABIN)
+ q.box((low+top)/2,.821,stairSide,top-low-.094,.632,1.006,equipment,M.MATTE)
+ q.box((low+mid)/2,.606,-stairSide,mid-low-.094,.14,1.006,equipment,M.MATTE)
  q.box((mid+top)/2,landing-.106,-.672,top-mid,.212,1.373,floor,M.RAIL_FLOOR)
  // A low partition between flights with the information panel over the
  // approach and an unobstructed turn at the far end.
- q.box((low+top)/2,1.524,0,top-low,.878,.081,ivory,M.CABIN)
- q.box((low+mid)/2,3.076,.003,mid-low,.916,.075,ivory,M.CABIN)
+ q.box((mid+top)/2,landing+.34,0,top-mid,.68,.081,ivory,M.CABIN)
+ q.box((low+mid)/2,3.086,.003,mid-low,.896,.075,ivory,M.CABIN)
  // Clear screen above the short flight. The landing is visible from
  // upstairs through glass below the suspended monitor.
  q.box(low+.043,2.767,-.674,.146,.211,1.344,ivory,M.CABIN)
@@ -91,7 +100,7 @@ export function stairwell(q,l,key,end){
  q.box(low+.059,3.354,-1.309,.101,.947,.078,ivory,M.CABIN)
  q.box(low+.039,4.035,-.677,.208,.547,1.307,ivory,M.CABIN)
  q.box(low+.088,4.412,-.539,.151,.207,1.069,ivory,M.CABIN)
- q.box(low+.095,4.577,-.374,.137,.127,.742,ivory,M.CABIN)
+ q.box(low+.095,4.578,-.374,.137,.125,.742,ivory,M.CABIN)
  q.pole(low-.054,-.004,upperFloor,1.976,.022,steel,M.CHROME,.021,10)
  const upper=q.sub(low-.089,-.665,pi/2,4.03)
  indicator(upper,l)
@@ -134,9 +143,11 @@ export function stairwell(q,l,key,end){
 /** @param {Frame} q @param {Detail} l @param {number} key @param {boolean} cab */
 export function endLanding(q,l,key,cab){
  const {upperEnd}=carBay(key)
- const end=cab?cabEnd:bodyEnd(key),run=end-upperEnd
+ // The end bulkhead closes the floor, ceiling and wheel well.
+ // Terminate those layers inside it, short of the painted end skin.
+ const end=cab?cabEnd:bodyEnd(key),run=end-upperEnd-.021
  q.box(upperEnd+run/2,landing-.104,0,run,.208,2.818,floor,M.RAIL_FLOOR)
- q.box(upperEnd+run/2,.769,0,run,.666,2.683,equipment,M.MATTE)
+ q.box(upperEnd+run/2,.7555,0,run,.639,2.683,equipment,M.MATTE)
  q.box(upperEnd+run/2,3.964,0,run,.548,2.799,ivory,M.CABIN)
  q.box(upperEnd+run/2,4.301,0,run,.126,2.754,ivory,M.CABIN)
  const fascia=q.sub(upperEnd,0,pi/2)
@@ -152,9 +163,9 @@ export function endLanding(q,l,key,cab){
   }
  }
  for(const s of [-1,1]){
-  q.box(upperEnd+run/2,3.677,s*.484,run,.042,.056,white,M.GLOW)
-  q.box(upperEnd+run/2,3.66,s*1.278,run,.209,.149,0xd7d6cd,M.MATTE)
-  q.box(upperEnd+run/2,landing+.066,1.305*s,run,.135,.09,grey,M.METAL)
+  q.box(upperEnd+run/2,3.673,s*.484,run,.034,.056,white,M.GLOW)
+  q.box(upperEnd+run/2,3.623,s*1.278,run,.134,.149,0xd7d6cd,M.MATTE)
+  q.box(upperEnd+run/2,landing+.0675,1.305*s,run,.135,.09,grey,M.METAL)
   q.box(end-.036,2.414,.977*s,.121,2.618,.819,ivory,M.CABIN)
   q.box(end-.084,2.383,.567*s,.106,2.228,.056,grey,M.METAL)
   if(l===2)q.pipe([end-.161,1.584,s*.637],[end-.161,2.865,s*.637],.019,steel,M.CHROME,.019,9)
@@ -177,10 +188,10 @@ export function endLanding(q,l,key,cab){
  const w=seam-end+.132,c=end+w*.5
  q.box(c,landing-.047,0,w,.084,1.885,black,M.METAL)
  q.box(c,3.618,0,w,.382,2.067,black,M.MATTE)
- q.box(c,3.427,0,w,.031,.931,ivory,M.CABIN)
- q.box(end+.096,3.404,0,.079,.012,.58,white,M.GLOW)
+ q.box(c,3.4115,0,w,.031,.931,ivory,M.CABIN)
+ q.box(end+.096,3.39,0,.079,.012,.58,white,M.GLOW)
  for(const s of [-1,1]){
-  q.box(c,2.345,s*.795,w,2.214,.471,black)
+  q.box(c,2.3525,s*.795,w,2.149,.471,black)
   q.box(end+.114,2.342,s*.574,.118,2.116,.058,grey,M.METAL)
   for(let j=0;j<5;j++){
    q.box(end+.027+j*.071,2.423,s*1.038,.036,2.83,.136,0x363e44)

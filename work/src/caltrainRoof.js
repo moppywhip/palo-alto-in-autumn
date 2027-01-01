@@ -37,7 +37,7 @@ function rack(q,l){
  // end windows over the doors, opening the view around the landing.
  const half=4.415,w=2*half,lip=.691,wall=1.288
  q.box(0,4.283,lip,w,.079,.058,inside,M.CABIN)
- q.box(0,4.267,lip+.011,w,.019,.072,0xb1b2ae,M.METAL)
+ q.box(0,4.267,lip+.011,w-.016,.019,.072,0xb1b2ae,M.METAL)
  q.box(0,4.273,wall,w,.052,.066,inside,M.CABIN)
  if(l===2){
   const count=86
@@ -45,7 +45,7 @@ function rack(q,l){
    const t=(i+.5)*w/count-half
    q.box(t,4.279,1,.048,.028,wall-lip,0xcaccbe,M.MATTE)
   }
- }else q.box(0,4.278,1,w,.018,wall-lip,0x9ca29a,M.MATTE)
+ }else q.box(0,4.278,1,w-.042,.018,wall-lip,0x9ca29a,M.MATTE)
  for(const t of [-half,-1.472,1.472,half]){
   q.box(t,4.303,1,.042,.096,.65,inside,M.CABIN)
   q.box(t,4.46,lip+.006,.041,.287,.074,inside,M.CABIN)
