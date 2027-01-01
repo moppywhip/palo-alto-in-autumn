@@ -272,9 +272,9 @@ function restaurants(f,l,g){
   q.box(x,2.529,.821,1.671,.036,.461,0x8f8c81,M.METAL)
   for(const s of [-1,1])q.pipe([x+s*.75,2.537,.809],[x+s*.829,3.088,.677],.015,bronze,M.METAL,.015,5)
  }
- for(let x of [-.891,2.454])q.box(x,.541,.978,.045,.91,.053,bronze,M.METAL)
- for(let y of [.345,.99])q.box(.783,y,.978,3.394,.042,.056,bronze,M.METAL)
- if(l)for(let i=0;i<22;i++)q.box(-.787+.151*i,.667,.978,.026,.657,.026,bronze,M.METAL)
+ for(let x of [-.891,2.454])q.box(x,.541,.481,.045,.91,.053,bronze,M.METAL)
+ for(let y of [.345,.99])q.box(.783,y,.481,3.394,.042,.056,bronze,M.METAL)
+ if(l)for(let i=0;i<22;i++)q.box(-.787+.151*i,.667,.481,.026,.657,.026,bronze,M.METAL)
  q.box(0,2.875,.095,6.339,.316,.352,green,M.PLANK)
  sign(q,0,3.545,.127,2.168,.241,'BISTRO  ELAN',0xc3b9a4,'Serif',560,6,false,true)
  glass(q,l,0,1.619,.006,5.716,2.112,6,green,0x6c7970,M.GLASS,.069,2.252)
@@ -322,7 +322,7 @@ function gardenGate(f,l,g){
   g.rect(f,135.07,-51.374,1.505,.071,.047)
   g.rect(q,-2.892,.158,.171,.171,.02)
   g.post(q,-.075,.117,.057)
-  g.rect(f,120.927,-46.376,.096,3.411,.041)
+  g.rect(f,121.429,-46.376,.096,3.411,.041)
   return
  }
  // Tree and iron return fence mark the small outdoor room. Daigo's

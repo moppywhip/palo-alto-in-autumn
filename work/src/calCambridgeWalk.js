@@ -19,7 +19,9 @@ import inventory from '../geo/calCambridgeTrees.json' with {type:'json'}
 const curb=[]
 for(const [u,v,,,d] of inventory.add){
  const x=Number(u),z=Number(v)
- if(x>119&&x<254&&z< -93)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
+ if(x>119.8&&x<121&&z> -90&&z< -46)curb.push({x,z,kind:'tree',diameter:Number(d),turn:0})
+ // The post office has its own stone-edged bed around the pistache.
+ if(x>119&&x<254&&z< -93&&x!==230.924)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
 }
 for(const [x,z,turn]of [[146.777,-94.127,1.538],[211.238,-94.103,1.584]]){
  curb.push({x,z,turn,kind:'lamp',diameter:0})
