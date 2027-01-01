@@ -26,11 +26,30 @@
   }
   sprig(x-.5,y-9,17,1);
  }
+ // Echo the sun and indigo waves on the wall above the booths.
+ void odoriMark(double x,double y,C sea,C paper,C sun){
+  circle(x,y-5,21,sun);
+  auto waves=[&](double top,C c,double width){
+   auto p=[NSBezierPath bezierPath];
+   [p moveToPoint:pt(x-49,top)];
+   for(int j=0;j<4;j++){
+    const double u=x-49+24.5*j;
+    [p curveToPoint:pt(u+24.5,top) controlPoint1:pt(u+10,top-11) controlPoint2:pt(u+14,top+11)];
+   }
+   [c setStroke];[p setLineWidth:width];[p stroke];
+  };
+  for(int j=0;j<3;j++){
+   waves(y+6+j*6,paper,5.8);
+   waves(y+6+j*6,sea,2.35);
+  }
+  circle(x-22,y-5,1.94,sea);circle(x-27,y-2,1.26,sea);
+ }
  void diningCard(){
-  const bool seed=city.restaurant==2,zola=city.restaurant==3,star=city.restaurant==4;
+  const bool seed=city.restaurant==2,zola=city.restaurant==3,star=city.restaurant==4,sushi=city.restaurant==5;
   C stock=ink(seed?0xf7f2dc:0xfff9ed),dye=ink(seed?0x265b49:0x253f40);
   C accent=ink(seed?0x9a4f25:0x874525),hair=ink(seed?0x878d64:0xb59d78,.58);
   if(zola){stock=ink(0xf3ebd9);dye=ink(0x24433c);accent=ink(0x76522d);hair=ink(0xae8452,.7);}
+  if(sushi){stock=ink(0xfff7e7);dye=ink(0x1b3658);accent=ink(0xa83f2d);hair=ink(0x345b76,.51);}
   if(star){stock=ink(0xfffdf4);dye=ink(0x25221e);accent=ink(0x834606);hair=ink(0xe8a916,.78);}
   const double W=369,H=410,x=w<980?20:34,y=std::max(16.,(h-H)*.409);
   Rect card=box(x,y,W,H);
@@ -54,7 +73,8 @@
   auto corner=box(nx(card)-52,y+16,37,37);
   if(hit(corner,A::foodMenu,0,@"Put down the menu   Return"))circle(mx(corner),my(corner),14.3,pale);
   icon(@"xmark",mx(corner),my(corner),11.75,dye);
-  if(zola){
+  if(sushi)odoriMark(mx(card),y+51,dye,stock,ink(0xc85439));
+  else if(zola){
    // Restrained house lettering between two fine brass rules.
    auto hand=[NSFont fontWithName:@"SnellRoundhand-Bold" size:49]?:title(43,true);
    label(@"Zola",box(x+32,y+17,W-64,60),hand,dye);
@@ -65,8 +85,9 @@
   }else if(!star)restaurantMark(mx(card),y+48,dye,stock,seed);
   auto face=seed?title(30):[NSFont fontWithName:@"AvenirNextCondensed-DemiBold" size:25]?:bold(23);
   if(zola)face=title(23,true);
-  if(!star)label(zola?@"Dîner":seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
-  if(!star)label(zola?@"585 BRYANT STREET":seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
+  if(sushi)face=title(26);
+  if(!star)label(sushi?@"Odori Sushi":zola?@"Dîner":seed?@"Wildseed":@"LOCAL UNION",box(x+15,y+75,W-30,39),face,dye,0,seed?.19:2.56);
+  if(!star)label(sushi?@"2111 EL CAMINO REAL":zola?@"585 BRYANT STREET":seed?@"TOWN & COUNTRY VILLAGE":@"271 UNIVERSITY AVENUE",box(x+10,y+112,W-20,18),bold(9.39),accent,0,1.714);
   auto divider=[&](double Y){
    line(pt(x+24,Y),pt(mx(card)-9,Y),hair,.76);line(pt(mx(card)+9,Y),pt(nx(card)-24,Y),hair,.76);
    circle(mx(card),Y,1.898,accent);
@@ -76,13 +97,14 @@
    const auto dish=mealName(city.restaurant,k);
    auto choice=box(x+16,y+151+(k-1)*97,W-32,92);
    bool hovering=hit(choice,A::orderMeal,k);
-   if(hovering)fill(choice,9,ink(star?0xffedb6:seed?0xe3e8ce:0xf2e7d5));
+   if(hovering)fill(choice,9,ink(star?0xffedb6:sushi?0xf2e3cc:seed?0xe3e8ce:0xf2e7d5));
    double X=choice.origin.x+12,L=choice.origin.y;
    circle(X+11,L+20,11.64,star?ink(0xffc430):hovering?accent:dye);
    NSString *mark=game.usingPad?(k==1?@"A":@"X"):(k==1?@"1":@"2");
    label(mark,box(X,L+9,22,22),bold(12),star?dye:stock);
    label(dish.name,box(X+34,L+4,W-121,31),star?sans(16,NSFontWeightBold):title(19.383),dye,-1,-.231);
-   if(zola)label(k==1?@"16":@"44",box(nx(choice)-55,L+5,39,29),title(17.55),accent,1);
+   if(sushi)label(k==1?@"17.25":@"25.95",box(nx(choice)-82,L+5,65,29),title(16.3),accent,1);
+   else if(zola)label(k==1?@"16":@"44",box(nx(choice)-55,L+5,39,29),title(17.55),accent,1);
    else icon(@"arrow.up.right",nx(choice)-22,L+20,12,hovering?accent:dye);
    label(dish.first,box(X,L+37,W-52,20),sans(13.365),ink(0x494536),-1);
    label(dish.second,box(X,L+56,W-52,20),sans(13.365),ink(0x494536),-1);

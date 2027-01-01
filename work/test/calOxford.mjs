@@ -208,7 +208,8 @@ for(let seat of sushiSeats){
  assert.equal(nearBench(world,p),seat,'Unavailable seat '+seat.odori)
  Object.assign(walker.p,p)
  assert(walker.sit(),'Unable to sit at '+seat.odori)
- assert.equal(walker.seat.site,seat.site)
+ assert.equal(walker.seat.site,'odori')
+ assert.equal(walker.seat.table.id,seat.odori)
  walker.stand()
  assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
 }

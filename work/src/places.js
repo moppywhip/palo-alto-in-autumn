@@ -1,6 +1,7 @@
 import {atan2,abs,cos,sin,hypot,pi} from './palette.js'
 import {connected} from './campusBoundary.js'
 import {southernPhotos} from './outings.js'
+import {odoriRoom,odoriArrival} from './calOxfordOdoriPlan.js'
 import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,street,x,z,a,b,fx,fz,h,range,note})
 export const places=[
@@ -60,7 +61,9 @@ export const start=places[0],paly=places.find(p=>p.id==='paly')
 // southern photos after both the campus and street survey are installed.
 const southern=connected?places.concat(southernPhotos,
  stop('starbird',starRoom.name,starRoom.name,'2515 El Camino Real · Suite 102',...starArrival,.024,
-  starRoom.x,starRoom.z,2.124,15,'Enter from Sherman Avenue. Press Q at a window table or under the yellow umbrella to order.')
+  starRoom.x,starRoom.z,2.124,15,'Enter from Sherman Avenue. Press Q at a window table or under the yellow umbrella to order.'),
+ stop('odori',odoriRoom.name,odoriRoom.name,'2111 El Camino Real',...odoriArrival,.033,
+  odoriRoom.x,odoriRoom.z,2.047,14,'Inside the glass doors, turn left for a booth by the wave mural or right for the sushi counter. Press Q to sit and order.')
 ):places
 export const placesFor=data=>data?.oldPaloAlto?southern:places
 export function closest(p,aim=false,landmarks=places){

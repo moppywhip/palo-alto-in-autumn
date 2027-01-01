@@ -790,7 +790,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(ambience&&ambience.length==960000&&ambience.processingFormat.sampleRate==32000&&
   ambience.processingFormat.channelCount==2,"Stereo dining room loop");
  auto dine=[&](int venue,int id,NSString* label){
-  const int firstDish=venue==4?164:150+(venue-1)*2;
+  const int firstDish=venue>=4?164+(venue-4)*2:150+(venue-1)*2;
   tap(46);advance(1);
   if(id<campusIndex)tap(shortcuts[id-10].code);
   else{
@@ -822,10 +822,19 @@ static NSString* appName=@"Palo Alto in Autumn";
    key(13);for(int i=0;i<210&&c.p.z<2646.19;i++)advance(1);key(13,false);advance(8);
    require(c.p.z>=2646.17,"Reach the counter side of the Sherman door");
   }
-  int direction=venue==4?0:13;
+  if(venue==5){
+   // Follow the doorway normal and turn down the wave-wall aisle
+   // before reaching the first two-top. The facade is oblique.
+   const auto stepIn=c.p;
+   key(13);for(int i=0;i<206&&hypotf(c.p.x-stepIn.x,c.p.z-stepIn.z)<3.94f;i++)advance(1);
+   key(13,false);advance(8);
+   require(hypotf(c.p.x-stepIn.x,c.p.z-stepIn.z)>3.91f,"Walk through Odori's front door");
+  }
+  int direction=venue>=4?0:13;
   key(direction);
   for(int i=0;i<244&&!c.restaurant;i++)advance(1);
   key(direction,false);advance(8);
+  if(venue==5)require([c.tableLocation isEqual:@"in the window booth"],"Odori window booth prompt");
   if(venue==4)require([c.tableLocation isEqual:@"at the Sherman windows"],"Starbird window table prompt");
   require(c.restaurant==venue&&!c.seated,"Seat prompt in the restaurant aisle");
   if(venue==3)require([c.tableLocation isEqual:@"in the dining room"],"Bryant dining room prompt");
@@ -942,6 +951,8 @@ static NSString* appName=@"Palo Alto in Autumn";
  if(c.oldPaloAlto){
   require(c.places.count>southIndex+4&&[c.places[southIndex+4][@"id"] isEqual:@"starbird"],"Starbird on the southern map");
   dine(4,southIndex+4,@"Starbird");
+  require(c.places.count>southIndex+5&&[c.places[southIndex+5][@"id"] isEqual:@"odori"],"Odori on the southern map");
+  dine(5,southIndex+5,@"Odori");
  }
  g.go(shop);advance(2);tap(46);advance(1);tap(48);advance(1);[self capture:@"Shops"];press(A::directory);advance(1);
  require(!g.directory,"Return to landmarks");

@@ -102,11 +102,11 @@ export function seating(f,l,g){
   if(g)g.rect(p,0,0,.404,.476,.018)
   else stool(p,l)
  }
- if(g)for(let {id,chair,top,side,high} of odoriTables(null)){
-  diningSeat(g,chair,odoriRoom.name,side,top,high?.239:0)
+ if(g)for(let {id,chair,top,side,high,foot,packOffset} of odoriTables(null)){
+  diningSeat(g,chair,odoriRoom.name,side,top,foot)
   const t=g.seatRows.at(-1)
   t.approach=high?.943:.819
-  t.packOffset=high?.484:.544
+  t.packOffset=packOffset
   t.odori=id
  }
  else occupied(q,(p,k,c,high)=>meal(p.sub(0,high?.481:.469,0,high?barHeight:tableHeight),l))

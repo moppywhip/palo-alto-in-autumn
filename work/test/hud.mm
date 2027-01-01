@@ -25,6 +25,7 @@ int main(){
   if(g.city.places.count>southIndex){
    g.action(Action::select,southIndex);draw(g,890,566,@"hudSouth");
    g.action(Action::select,southIndex+4);draw(g,1440,900,@"hudSherman");
+   g.action(Action::select,southIndex+5);draw(g,890,566,@"hudOdori");
   }
   g.action(Action::select,23);draw(g,890,566,@"hudSmallMap");
   draw(g,1760,1100,@"hudTallMap");

@@ -20,7 +20,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Ride Caltrain | Q to call the train, Q at the open door to board, E to switch views, Q in transit to skip to the stop |
 | Ride Marguerite Line P | Q at the stop to board, E for the outside view, Q while moving to skip to the next stop |
 | Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
-| Sit down at Local Union 271 or Wildseed | Q at a table, Q or movement to stand |
+| Sit down at Local Union 271, Wildseed, Zola, Starbird or Odori Sushi | Q at a table, Q or movement to stand |
 | Order from the menu | 1, 2 or click a dish. Return opens the menu again |
 | Take a photo at the table | E to switch between the plate and your seated character, C to frame, Space to save |
 | Follow the scenic route to Paly or stop | G or X |
@@ -146,6 +146,18 @@ You can jump to any of these places with **M**, the letter below, then **Space**
 | Shift G | Garden bridge by Green Earth Sciences |
 | Shift M | Florence Moore Hall, dining terrace |
 | Shift R | Rodin Sculpture Garden, facing *The Gates of Hell* |
+| Shift C | California Avenue, facing Ash Street |
+| Shift T | California Avenue Caltrain station |
+| Shift B | Jerry Bowden Park |
+| Shift A | Bryant Street at North California Avenue |
+| Shift S | Starbird, Sherman Avenue entrance |
+| Shift D | Odori Sushi, 2111 El Camino Real |
+
+### A meal on El Camino
+
+On the southern map, **M**, **Shift D**, then **Space** takes you to Odori. Walk through the front door and turn left for the booths along the wave mural. The two end stools at the sushi counter are on your right. Press **Q** to sit, then **1** for the Stanford Roll or **2** for the chef’s choice and a California roll. Wait for the server to set the plate down. Press **E** for a portrait or **C** and **Space** to photograph the food. Open the journal with **J**.
+
+For lunch on Sherman Avenue, choose **M**, **Shift S**, then **Space**. Try the window seats at Starbird or the table under the yellow umbrella.
 
 ### From town to Stanford
 

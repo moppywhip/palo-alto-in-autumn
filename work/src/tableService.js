@@ -8,6 +8,10 @@ import {shoulders} from './person.js'
 // Two patio covers are reached from behind the chairs. The bar and
 // window tables have space to serve across the end of the tabletop.
 const run={
+ 'odori-glass':[-1,.816,.09,.129,pi/2,.74,.113],
+ 'odori-wave':[-1,.816,.09,.129,pi/2,.74,.113],
+ 'odori-counter':[1,.791,.592,.674,pi/2,.788,.594],
+ 'odori-corner':[-1,.791,.592,.674,pi/2,.742,.594],
  'star-sherman':[-1,.801,.086,.201,pi/2,.843,.21],
  'star-corner':[1,.777,.073,.192,pi/2,.768,.187],
  'star-sun':[1,.8,.098,.136,pi/2,.863,.185],
@@ -28,10 +32,10 @@ export const aisle=q=>run[q.table.id]?.[0]??-q.side
 export const setDown=1.97,awayAt=3.24
 // Angles from the diner’s forward direction. Leave space for a server
 // during delivery and turn back toward the face for the portrait.
-const angles={'271-window':-2.996,'271-curb':3.023,shibori:2.038,teal:3.013,poppies:-3.034,oak:-2.972,sun:3.125}
+const angles={'odori-glass':-2.9,'odori-wave':-2.87,'odori-counter':2.489,'odori-corner':-2.47,'271-window':-2.996,'271-curb':3.023,shibori:2.038,teal:3.013,poppies:-3.034,oak:-2.972,sun:3.125}
 // At the first high table, frame the plate over the open corner. A
 // tighter arc towards the aisle catches the yellow sprays on the cooler.
-const portraits={'271-2b':-2.565,'271-12b':-2.407,'271-bar':-2.293,'271-window':1.548,teal:-2.142,oak:1.398}
+const portraits={'odori-glass':2.592,'odori-wave':2.546,'odori-counter':-2.316,'odori-corner':2.317,'271-2b':-2.565,'271-12b':-2.407,'271-bar':-2.293,'271-window':1.548,teal:-2.142,oak:1.398}
 export const portraitAngle=q=>portraits[q.table.id]??1.997*q.side
 export const deliveryAngle=q=>angles[q.table.id]??aisle(q)*2.756
 // Wrist rise in millimetres as the hand passes from the foot to the
@@ -64,7 +68,7 @@ export function handoff(q,b){
  const u=1-smooth(q.venue===1?.645:.789,1.726,t)
  const early=1-smooth(.12,.83,t)
  const sideX=bar?.015:long?x-(q.table.id==='shibori'?.15:.118)+.14*early:.233
- const sideZ=bar?-.329:long?z-.51:-.024
+ const sideZ=bar?-.329:long?z-(q.table.high?.39:.51):-.024
  const X=(sideX+cos(path)*length*(1-stop))*u
  const Z=(sideZ+sin(path)*length*(1-stop))*u
  // Move the rim clear of the water glass while the plate is high.
@@ -72,7 +76,7 @@ export function handoff(q,b){
  const rotation=.125*u
  const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
  // Support the china underneath. The pizza pan sits on a wire trivet.
- const radius=[.156,.151,.145,.159,.15,.156,.147,.147][b.item]
+ const radius=[.156,.151,.145,.159,.15,.156,.147,.147,.151,.151][b.item]
  const alpha=bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
  const tilt=.61*slide*(1-smooth(1.977,2.41,t))
  const edge=.108+slide*(.0555-.016*slide)
@@ -102,7 +106,7 @@ export function bringOrder(scene,q,b,d){
  const c=scene.crowd
  // Reserve space for the player and the preceding animation samples.
  if(!d.root||!c||c.used+4*Stride>c.joints.length||scene.count>=2045)return
- const a=b.runner??={act:walk,k:d.k,c:q.venue===4?0x252526:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
+ const a=b.runner??={act:walk,k:d.k,c:q.venue===5?0x2a3541:q.venue===4?0x252526:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
  const [x,,z]=d.root
  serverPose(c.joints,c.used,d,b.t)
  scene.attendant=scene.count

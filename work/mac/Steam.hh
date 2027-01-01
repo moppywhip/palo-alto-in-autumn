@@ -35,6 +35,12 @@ struct Steam {
     float heat=curve(.987f,.9997f,wrist[4]);
     if(heat>0)emit(p,landmark.w*heat,.155f,.0064f,3.137f*a.x+1.181f*a.z,1.f);
    }
+   // A wisp above each cup of green tea at Odori. The first stool
+   // has its cup on the right to leave the end of the counter clear.
+   if(a.kind==8&&(a.key==168||a.key==169)&&near(float3{a.x,a.y,a.z})){
+    const auto tea=place(a,{a.key==168?.202f:-.202f,.074f,-.088f});
+    emit(tea,.36f,.142f,.0103f,1.643f*a.x+.75f*a.z,.09f);
+   }
    if(a.kind==8&&a.key>=150&&a.key<=155&&near(float3{a.x,a.y,a.z})){
     // Height and horizontal offsets on the six actual dishes. Twin
     // sources on the bao follow the two sides of the platter.

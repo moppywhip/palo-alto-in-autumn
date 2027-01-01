@@ -1,3 +1,4 @@
+import {odoriTables,odoriPoint,odoriRoom,seatWall,barWall,divider,doorZ,backWall} from './calOxfordOdoriPlan.js'
 import {starTables,starPoint} from './calWestGrantStarPlan.js'
 // Table coordinates belong to the room builders. A guest's standing
 // position remains free in the aisle while the seated camera leans in.
@@ -11,6 +12,10 @@ import {atan2,sin,cos,pi,smooth,mix,hypot,abs,min,clamp} from './palette.js'
 // The street and indoor prompts name the actual table being offered.
 // In particular there is room to walk between the two outdoor prompts.
 function location(t){
+ if(t.id==='odori-glass')return 'in the window booth'
+ if(t.id==='odori-wave')return 'by the wave mural'
+ if(t.id==='odori-counter')return 'at the sushi counter'
+ if(t.id==='odori-corner')return 'at the far stool'
  if(t.id==='star-sherman')return 'at the Sherman windows'
  if(t.id==='star-corner')return 'by El Camino'
  if(t.id==='star-sun')return 'under a yellow umbrella'
@@ -31,12 +36,16 @@ const seats=(list,venue,landmark)=>list.map(t=>{
  const {x,z,y:base,a}=t.chair,center=a+pi*.5,u=cos(center),v=sin(center)
  const raise=t.top-.465,y=base+1.236+raise
  const side=(t.approach[1]-z)*u-(t.approach[0]-x)*v<0?1:-1
- return {site:landmark,venue,table:t,location:location(t),x,y,z,u,v,base,center,side,raise}
+ const seat={site:landmark,venue,table:t,location:location(t),x,y,z,u,v,base,center,side,raise}
+ // Keep the backpack clear of the plinth and the other bar stools.
+ if(t.packOffset)Object.assign(seat,{side:t.side,aisle:true,packOffset:t.packOffset})
+ return seat
 })
 export const diningSeats=seats([...unionTables(null),counterSeat(null),...outsideSeats()],1,'local271')
  .concat(seats(wildTables(null),2,'wildseed'),seats(zolaTables(null),3,'zola'))
 export const starSeats=seats(starTables(null),4,'starbird')
-const atLatitude=z=>z>2500?starSeats:diningSeats
+export const odoriSeats=seats(odoriTables(null),5,'odori')
+const atLatitude=z=>z>2500?starSeats:z>2080?odoriSeats:diningSeats
 export function nearbyTable(p){
  if(p.cut||p.terrace||p.lift||p.below)return null
  let found=null,best=1.18**2
@@ -51,6 +60,12 @@ export function nearbyTable(p){
    if(abs(dx)>.794||abs(dz)>.523)continue
   }else if(union&&p.z> -12.612)continue
   if(abs(dx)>(union?1.53:1.18)||abs(dz)>1.18)continue
+  // Keep the prompt on the diner's side of the wood screens and glass.
+  if(seat.venue===5){
+   if(!odoriRoom.contains(p.x,p.z))continue
+   const [u]=odoriPoint(p.x,p.z)
+   if(seat.table.high!==(u>divider))continue
+  }
   const d=dx*dx*(union?.589:1)+dz*dz
   if(d>=best||hypot(p.x-seat.x,p.z-seat.z)>(union?2.584:2.176))continue
   best=d;found=seat
@@ -59,9 +74,11 @@ export function nearbyTable(p){
 }
 // The plate is an independent actor. Keeping the ticket on the table
 // after standing also lets the player take a picture from the aisle.
-export const mealKeys=[150,151,152,153,154,155,156,157,158,159,164,165]
-const heights=[.032,.023,.029,.125,.065,.031,.078,.046]
-const dishKey=item=>item<6?150+item:164+item-6
+// Actor IDs 160 through 163 belong to the Hoover Tower elevator.
+const dishes=[150,151,152,153,154,155,164,165,166,167]
+const settings=[156,157,158,159,168]
+export const mealKeys=[...dishes,...settings,169]
+const heights=[.032,.023,.029,.125,.065,.031,.078,.046,.042,.041]
 function target(v,item){
  const {x,y,z}=v.table.plate
  const d=hypot(x-v.x,z-v.z)
@@ -85,6 +102,12 @@ export function diningGain(p){
   return Math.max(interior,terrace)
  }
  const {x,z}=p
+ if(abs(x-odoriRoom.x)<14&&abs(z-odoriRoom.z)<14){
+  const [u,d]=odoriPoint(x,z)
+  const front=u<divider?-doorZ:0
+  return smooth(front-.57,front+1.013,d)*smooth(backWall,backWall-.71,d)
+   *smooth(seatWall,seatWall+.76,u)*smooth(barWall,barWall-.87,u)
+ }
  if(x>181.63&&x<198.77&&z>114.85&&z<131.64){
   const d=x-Z.x,u=z-Z.z
   const back=u< -2.864?12.947:u<2.864?15.611:16.608
@@ -149,7 +172,7 @@ export class Service{
    const greeting=s.item<0
    v.a=mix(s.from,v.center+(greeting?aisle(v)*(v.table.bar?.221:.738):0),t)
    v.b=mix(s.down,greeting?.019:target(v,s.item),t)
-   v.view=mix(s.fov,greeting?63:s.item===2?34:38,greeting?t:smooth(.381,1,t))
+   v.view=mix(s.fov,greeting?63:s.item===2?34:v.venue===5?32:38,greeting?t:smooth(.381,1,t))
    if(t===1)v.focus=null
   }
   if(v.orbiting){
@@ -167,12 +190,13 @@ export function serve(scene,px,pz,service){
   const f=q.table.plate
   if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
   const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
-  push(155+q.venue,[f.x,f.y,f.z],f.a)
+  // Keep the teacup clear of the hand serving from the window end.
+  push(q.table.id==='odori-counter'?169:settings[q.venue-1],[f.x,f.y,f.z],f.a)
   if(q.table!==b?.table)continue
   const d=handoff(q,b),[x,y,z,a]=d.position,pos=[x,y,z]
   bringOrder(scene,q,b,d)
   const prev=b.last??[...pos,a]
-  scene.push(dishKey(b.item),...pos,a,0xffffff,1,8,1,0,0,0,...prev)
+  scene.push(dishes[b.item],...pos,a,0xffffff,1,8,1,0,0,0,...prev)
   b.last=[...pos,a]
  }
 }

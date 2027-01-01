@@ -178,6 +178,9 @@ inline void cedarSiding(float3 p,thread float3& base,thread float3& n){
 
 // Sub-centimetre materials for table service. Work in plate space, fading
 // out the fine crumb, sugar crystals and cloth fibres below pixel scale.
+inline bool tableMaterial(int m){
+ return (m>=130&&m<=138)||m==174||m==175||m==195||m==196;
+}
 inline void tableSurface(float2 uv,int m,thread float3& pigment,thread float3& n){
  float2 q=uv*1000.f;
  float footprint=max(length(dfdx(q)),length(dfdy(q)));
@@ -191,7 +194,30 @@ inline void tableSurface(float2 uv,int m,thread float3& pigment,thread float3& n
  float r=(hash(floor(p*2.4f))-.5f)*crisp;
  float fill=.6f*a+.4f*s;
  float strength=.032f;
- if(m==174){
+ if(m==195){
+  // Cut the pinstripes through each slice in its own coordinates.
+  // Use the original pigment to keep the tuna darker than the salmon.
+  float u=q.y+.432f*q.x+.0092f*q.x*q.x+1.695f*sin(.157f*q.x+.079f*q.y)+1.126f*(a-.5f);
+  float band=abs(fract(u*.127f)-.5f);
+  float width=clamp(.051f+.038f*a,.04f,.117f);
+  float edge=clamp(.54f*fwidth(u)*.127f,.012f,.46f);
+  float seam=(1.f-smoothstep(width-edge,width+edge,band))*small;
+  float fibrous=noise(float2(q.x*.116f,u*1.35f))-.5f;
+  float marbling=smoothstep(.042f,.179f,pigment.g)*(1.f-smoothstep(.45f,.87f,pigment.g));
+  pigment=mix(pigment,float3(.973f,.747f,.552f),seam*(.083f+.598f*marbling));
+  pigment*=1.f+.215f*fibrous*small+.137f*(fill-.5f)+.119f*v;
+  strength=.138f;
+ }else if(m==196){
+  // Stagger pearly grains at the scale of cooked short-grain rice.
+  // The geometry handles the silhouette. Filter out the finer gaps
+  // before a photograph of the tabletop starts to sparkle in motion.
+  float2 g=(q+.89f*bend)*float2(.261f,.492f);
+  g.x+=.52f*floor(g.y);
+  float bead=length(fract(g)-.5f);
+  float grain=smoothstep(.31f,.565f,bead)*small;
+  pigment*=1.043f-.204f*grain+.143f*(fill-.5f)+.139f*v;
+  strength=.223f;
+ }else if(m==174){
   // Blistered Gruyère. The broad brown areas follow the high spots
   // over the croutons. Small collapsed bubbles have darker edges.
   float patches=.57f*a+.33f*s+.1f*noise(q*.45f)+.12f*v;

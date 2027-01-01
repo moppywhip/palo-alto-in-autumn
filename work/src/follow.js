@@ -127,8 +127,8 @@ export class Follow{
   if(!rest)this.glance.step(dt,this,indoors)
   // Clear the tulips on the bar and the wood-and-glass booth divider.
   const table=!!rest?.table
-  const booth=table&&rest.table.id==='teal'
-  const elevated=booth||table&&rest.table.bar
+  const booth=table&&(rest.table.id==='teal'||rest.venue===5&&!rest.table.high)
+  const elevated=booth||table&&(rest.table.bar||rest.table.high)
   const angle=clamp(p.b-(elevated?.364:.241),-1.135,.99)
   const ride=w.bike,packed=indoors||!!p.cut
   const tunnel=w.guiding&&w.trail?.tunnels?tunnelBend(w.trail):0

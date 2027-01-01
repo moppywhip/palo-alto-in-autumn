@@ -1,7 +1,7 @@
 // Test the composition in open space independently of the native mesh
 // sweep. The latter uses the same chair positions via --print.
 import assert from 'node:assert/strict'
-import {Service,diningSeats} from '../src/dining.js'
+import {Service,diningSeats,starSeats,odoriSeats} from '../src/dining.js'
 import {Follow} from '../src/follow.js'
 
 const {sin,cos,tan,abs,PI}=Math
@@ -17,7 +17,7 @@ function check(cam,x,y,z,id){
 const all=[]
 globalThis.cameraLimit=()=>1
 try{
- for(const q of diningSeats){
+ for(const q of [...diningSeats,...starSeats,...odoriSeats]){
   const {id,approach,plate}=q.table
   all.push([id,...approach,q.center,q.location])
   for(const fov of [46,60,86])for(const time of [0,1.8,3.6]){
@@ -45,5 +45,5 @@ try{
   }
  }
 }finally{delete globalThis.cameraLimit}
-assert.equal(all.length,17)
+assert.equal(all.length,24)
 if(process.argv.includes('--print'))console.log(JSON.stringify(all))

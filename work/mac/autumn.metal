@@ -1649,7 +1649,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   n=normalize(n+float3(ripple.x,0,ripple.y));
   base=base*(.762f+.267f*r)+float3(.125,.17,.216)*pow(saturate(cos(10*r)),27.f);
  }
- if(((m>=130&&m<=138)||m==174||m==175))tableSurface(i.uv,m,base,n);
+ if(tableMaterial(m))tableSurface(i.uv,m,base,n);
  if(m==139)walnutSurface(p,base,n,max(.00002f,length(fwidth(p.xz))));
  if(m==142&&abs(n.y)<.17f)subwayTile(p,base,n);
  if(m==140&&abs(n.y)<.15f)paintedBrick(p,base,n);
@@ -2195,15 +2195,15 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float peak=max(ambient.r,max(ambient.g,ambient.b));
   ambient/=1.f+.441f*max(0.f,peak-.582f);
  }
- if(((m>=130&&m<=138)||m==174||m==175)){
+ if(tableMaterial(m)){
   // Broad window fill and a grazing rim on the glazed bun and fruit.
   float3 card=normalize(float3(-.491f,.838f,.533f));
   float skew=.5f+.5f*dot(n,card);
   float rim=pow(1.f-saturate(dot(n,eye)),4.f);
   float3 lamp=float3(1.05f,.983f,.887f);
   ambient+=lamp*ao*(.084f+.291f*skew+.17f*rim);
-  float spot=pow(saturate(dot(n,normalize(eye+card))),m==132?57.f:27.f);
-  localReflection+=lamp*(m==174?.149f:m==175?.094f:m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
+  float spot=pow(saturate(dot(n,normalize(eye+card))),m==195?64.f:m==132?57.f:27.f);
+  localReflection+=lamp*(m==195?.233f:m==196?.084f:m==174?.149f:m==175?.094f:m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
   localReflection*=.35f+.65f*caustic;
  }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
@@ -2622,7 +2622,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
    contactTerm*=relief.y;
    shadow=min(shadow,relief.x);
   }
-  if(((m>=130&&m<=138)||m==174||m==175)&&d2<1.423f&&f.film.w>1.5f)
+  if(tableMaterial(m)&&d2<1.423f&&f.film.w>1.5f)
    contactTerm*=.179f+.821f*contactTerm;
   float3 carLight=0;
   if(n.y>.75f&&d2<28.f&&(m<50||m==79||(m>=84&&m<=86)||(m>=92&&m<=97)||m==144||m==164||m==166||m==169||m==173||m==176)){

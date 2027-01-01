@@ -18,7 +18,7 @@ static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
 static constexpr PlaceShortcut campusKeys[]={{18,'1'},{19,'2'},{20,'3'},{21,'4'},{23,'5'},{22,'6'},
  {26,'7'},{28,'8'},{25,'9'},{29,'0'},{35,'P'},{31,'O'},{3,'F'},{5,'G'},{46,'M'},{15,'R'},
- {8,'C'},{17,'T'},{11,'B'},{0,'A'},{1,'S'}};
+ {8,'C'},{17,'T'},{11,'B'},{0,'A'},{1,'S'},{2,'D'}};
 static constexpr int campusIndex=10+int(std::size(shortcuts));
 static constexpr int placesPerGroup=16;
 static constexpr int southIndex=campusIndex+placesPerGroup;
