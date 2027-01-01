@@ -664,7 +664,23 @@ def ground(data, axes):
     portal = cal_polygon([(295.343,199.61),(314.41,199.61),
                           (314.41,207.79),(295.343,207.79)])
     cuts = cuts.union(portal)
-    kerbs, edge = curbs(asphalt,cuts)
+    # The last stalls on either side of the Yale circle end in
+    # rounded lawns. Both walks still run straight behind them.
+    college_lawn = cal_polygon([
+        (-308.33,-208.12),(-308.29,-207.23),(-308.143,-206.61),
+        (-307.892,-206.04),(-307.493,-205.556),(-307.025,-205.143),
+        (-306.506,-204.825),(-305.946,-204.638),(-305.33,-204.564),
+        (-304.695,-204.611),(-304.122,-204.769),(-303.561,-205.061),
+        (-303.055,-205.487),(-302.662,-205.982),(-302.374,-206.547),
+        (-302.212,-207.151),(-302.156,-208.043)])
+    west_lawn = cal_polygon([
+        (-331.98,-193.55),(-331.955,-194.156),(-331.796,-194.732),
+        (-331.476,-195.281),(-331.052,-195.696),(-330.588,-195.981),
+        (-330.037,-196.137),(-329.461,-196.196),(-328.866,-196.132),
+        (-328.294,-195.959),(-327.793,-195.633),(-327.395,-195.209),
+        (-327.107,-194.637),(-326.954,-194.102),(-326.916,-193.52)])
+    carriage = asphalt.difference(college_lawn).difference(west_lawn)
+    kerbs, edge = curbs(carriage,cuts)
     # Below-grade garages along Grant, Birch and both sides of
     # El Camino. Each building's site supplies the sloping pavement,
     # cheek walls and gate.
@@ -691,7 +707,7 @@ def ground(data, axes):
     cuts = unary_union([cuts,west,east,terrace]+[cal_polygon([(u,v),(U,v),(U,V),(u,V)])
                                for u,v,U,V in courts])
     frame = footprint.difference(cuts)
-    road = asphalt.intersection(frame)
+    road = carriage.intersection(frame)
     walk = sidewalks(data,asphalt,station).union(paths).intersection(frame).difference(road)
     parking = lots.intersection(frame).difference(road).difference(walk)
     alleys = lanes.intersection(frame).difference(unary_union([road,walk,parking]))
@@ -863,6 +879,14 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-4.862,211.047,pi/2+.0013,1.01),(3.06,211.047,-pi/2+.0013,1.01)
     ]
     fans = [
+        # Yale at College, clockwise from the northwest. Cambridge
+        # ends at Yale so only its east side has curb returns.
+        (-324.242,-208.920,2.361,.323,.323,'yellow'),
+        (-310.818,-209.001,-2.346,.386,.387,'yellow'),
+        (-311.370,-192.626,-.779,.386,.385,'yellow'),
+        (-324.841,-192.874,.701,.380,.382,'yellow'),
+        (-311.696,-107.058,-2.441,.444,.442,'yellow'),
+        (-311.979,-93.219,-.779,.467,.467,'yellow'),
         # El Camino at California, clockwise from the NW corner.
         (-214.451,-8.781,2.206,0.224,0.213),
         (-180.970,-12.030,4.192,0.410,0.413),
@@ -932,11 +956,11 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         angle = a-.0885746164359
         cut(x,z,angle,w,1.496,.206)
         ramps.append([x,z,angle,w,''])
-    for i,j,a,left,right in fans:
+    for i,j,a,left,right,*finish in fans:
         x,z = cal_point(i,j)
         angle = a-.0885746164359
         cut(x,z,angle,1.574,1.826,.69)
-        diagonal.append([x,z,angle,1.826,left,right])
+        diagonal.append([x,z,angle,1.826,left,right,*finish])
 
     # West end of Oregon Avenue. Alma has a curved return opposite a
     # straight island kerb, in the town frame rather than the Cal grid.
@@ -998,6 +1022,13 @@ def parking_entries(kerbs):
         (-198.123,-193.153,0,1,4.361,.52,44605),
         (-229.04,-193.246,0,1,3.355,.495,44528), # 555 College, both ends
         (-267.41,-193.385,0,1,3.355,.495,44528),
+        # West of Staunton Court. The two garage openings are staggered
+        # across College. The drive east of 599 opens into a surface lot.
+        (-236.055,-228.42,-1,0,2.1925,.431,44495), # rear of 560 College
+        (-311.756,-230.385,1,0,5.34,.78,44447), # shared width on Yale
+        (-281.992,-207.51,0,-1,2.693,.503,44527),
+        (-277.583,-193.433,0,1,3.43,.61,44453),
+        (-299.567,-193.58,0,1,2.983,.528,44453),
         (-246.793,-105.969,0,-1,3.438,.516,44600), # 2280 El Camino at Cambridge
         (-205.918,-114.58,-1,0,4.351,.516,44600),
         (-201.32,-132.03,-1,0,3.427,.516,44600),
@@ -1069,7 +1100,19 @@ def parking_entries(kerbs):
         inside = Point(cal_point(i+n,j+m))
         edge = min(edges,key=p.distance)
         foot = edge.project(p)
-        if min(foot,edge.length-foot)<w or p.distance(edge)>.082:
+        if min(foot,edge.length-foot)<w:
+            # A survey vertex falls inside the garage drive on
+            # College. Accept the chord across one continuous kerb
+            # only when the whole apron follows it within 25 mm.
+            run = min((LineString(zip(r[::2],r[1::2])) for r in kerbs),key=p.distance)
+            mid = run.project(p)
+            if w<=mid<=run.length-w:
+                from shapely.ops import substring
+                span = substring(run,mid-w,mid+w)
+                chord = LineString([span.coords[0],span.coords[-1]])
+                if span.hausdorff_distance(chord)<.025:
+                    edge,foot = chord,chord.length*.5
+        if min(foot,edge.length-foot)<w-.001 or p.distance(edge)>.082:
             raise ValueError(f'No curb for {gid} near {i}, {j}')
         x,z = edge.interpolate(foot).coords[0]
         (a,b),(c,d) = edge.coords
