@@ -15,6 +15,11 @@ oxford_north = 2140
 footprint = box(-380, join, 466, 2720).union(box(-953, oxford_north, -380, 2720))
 footprint = footprint.union(box(-953,2719,-353,2929))
 footprint = footprint.union(box(-354,2719,-236,2770))
+terrace_west = -1153
+# Include the neighbouring yards, the roads and the crowns seen at
+# the far ends of College, Oxford and California. The south horizon
+# and Stanford ground meet this rectangle at z 2805.
+footprint = footprint.union(box(terrace_west,oxford_north,-953,2805))
 extent = feet_bounds(footprint.buffer(25, join_style=2))
 
 
@@ -25,7 +30,7 @@ def map_layers():
     from southscan import folder
     import osmium
 
-    cache = folder/f'map-{oxford_north}.json'
+    cache = folder/f'map-{oxford_north}-{abs(terrace_west)}.json'
     if cache.is_file():
         return json.loads(cache.read_text())
     folder.mkdir(parents=True, exist_ok=True)
@@ -37,7 +42,7 @@ def map_layers():
     ways, nodes = [], []
 
     def relevant(x, z):
-        return -975 < x < 562 and 1310 < z < 2840 and (x > -475 or z > oxford_north - 5)
+        return terrace_west-22 < x < 562 and 1310 < z < 2840 and (x > -475 or z > oxford_north - 5)
 
     class Handler(osmium.SimpleHandler):
         def node(self, node):

@@ -15,7 +15,7 @@ from shapely.ops import polygonize, unary_union, linemerge
 from shapely import STRtree
 
 from base import read
-from southgrid import extent, footprint, join, map_layers
+from southgrid import extent, footprint, join, map_layers, terrace_west
 from southscan import folder
 from northstreets import add, flat, parts, patch, smooth_union
 
@@ -27,7 +27,8 @@ park = 'Park Boulevard'
 birch = 'Birch Street'
 # Keep the measured road loops closed at the south edge. The extra
 # 231 Grant roof extends beyond that edge into the context strip.
-domain = footprint.intersection(box(-960,1400,500,2720)).buffer(26, join_style=2)
+domain = footprint.intersection(box(terrace_west,1400,500,2720)).buffer(26, join_style=2)
+domain = domain.union(box(terrace_west-26,2690,-930,2831))
 domain = domain.union(box(-979,2690,-324,2934)).union(box(-354,2719,-235,2773))
 
 
@@ -208,6 +209,17 @@ def finish_edges(edges):
           cal_point(-224.95,-287), cal_point(-224.95,-226),
           (-826.258,2320.358),(-826.03,2321.59),(-825.32,2322.718),
           (-824.19,2323.436))
+    # The Wellesley loop runs around the building in the middle
+    # of the block. The north and south inner curbs end short of the
+    # west leg. Fit both turns to the low returns along the gutter.
+    close((-1131,2445),(-1102,2443), *map(lambda p:cal_point(*p),[
+        (-539.88,-114.82),(-539.14,-115.99),(-538.06,-116.76),
+        (-536.85,-117.19),(-534.37,-117.29),(-517.42,-117.16),
+        (-514.72,-117.05),(-513.35,-116.66),(-512.37,-115.95),
+        (-511.56,-114.87),(-511.19,-113.83)]))
+    close((-1129,2469),(-1105,2471), *map(lambda p:cal_point(*p),[
+        (-540.12,-87.85),(-539.52,-86.65),(-538.71,-85.88),
+        (-537.42,-85.26),(-536.14,-85.09)]))
     # College Avenue, Cambridge, and the openings to rear parking.
     close((-713,2336),(-719,2337))
     close((-818,2337),(-786,2342),(-789.16,2334.681),(-787.35,2335.12),(-786.14,2336.637))
@@ -1027,10 +1039,15 @@ def parking_entries(kerbs):
         (-267.41,-193.385,0,1,3.355,.495,44528),
         # West of Staunton Court. The two garage openings are staggered
         # across College. The drive east of 599 opens into a surface lot.
+        (-294.162,-304.682,0,1,3.5545,.399,44429),
+        (-274.009,-304.580,0,1,1.7025,.406,44462),
+        (-267.342,-304.546,0,1,1.8535,.414,65722),
         (-254.584,-304.481,0,1,3.5765,.591,65722), # double garage facing Oxford
         (-235.863,-275.386,-1,0,2.149,.503,44428),
         (-235.927,-259.786,-1,0,3.2975,.633,44458), # sunken drive
         (-236.055,-228.42,-1,0,2.1925,.431,44495), # rear of 560 College
+        (-311.599,-276.99,1,0,1.553,.338,44463), # former gate drive
+        (-311.626,-261.353,1,0,1.8585,.35,44464),
         (-311.756,-230.385,1,0,5.34,.78,44447), # shared width on Yale
         (-322.861,-243.119,-1,0,3.132,.683,44521), # north garage on Yale
         (-343.689,-207.795,0,-1,3.606,.644,44520), # second garage on College

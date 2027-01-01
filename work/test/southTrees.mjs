@@ -7,7 +7,7 @@ import {cal} from '../src/calBirchPlan.js'
 const read=file=>JSON.parse(readFileSync(file))
 const data=read('geo/world.json')
 const frame=cal(null)
-const surveys=['calAsh','calBirch','calPark','calStreet','calYale','calOxford',
+const surveys=['calAsh','calBirch','calPark','calStreet','calYale','calYaleWest','calOxford',
  'calWestGrant','calParkSouth','calCambridge','bryantApproach','bryantRinconada']
 let count=0
 for(const survey of surveys){

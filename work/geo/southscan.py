@@ -19,6 +19,8 @@ import fetch_points as fetch
 folder = Path('build/oldPaloAlto')
 # Allow for canopy radii, facades and views beyond the playable sidewalks.
 domain = box(-431, 1360, 540, 2948).union(box(-962, 2100, -431, 2948))
+# One full block behind Yale, keeping the 2.5 m grade cells aligned.
+domain = domain.union(box(-1172, 2117, -962, 2825))
 west, north, east, south = map(int, domain.bounds)
 
 
