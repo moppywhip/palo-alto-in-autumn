@@ -5,9 +5,9 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {servicePeriod} from '../src/track.js'
-import {service,paloStop,coachPose,calTrip} from '../src/train.js'
+import {service,paloStop,saloonPose,calTrip} from '../src/train.js'
 import {calStop} from '../src/caltrainPlan.js'
-import {doorAt,coachFloor,upperFloor,platformFloor,carOffset,carModel,
+import {doorAt,coachFloor,upperFloor,platformFloor,carOffset,carModel,cabStation,halfCar,
  coachCar,accessibleCar,bikeCar,cabEnd,landing,upperTable} from '../src/caltrainLayout.js'
 import {caltrainWait,trainPoint,walkingPose} from '../src/caltrainRide.js'
 import {atFoot,walkingFloor} from '../src/caltrainWalk.js'
@@ -26,7 +26,7 @@ const near=(x,y,e=.0001)=>assert(abs(x-y)<e,x+' vs '+y)
 let frames=0,doors=0,runs=0,outside=0,peak=0,maxBoard=0
 let dt=1/60
 function start({d,z,due},j,s,at=0,offset=0,third=true){
- const c=coachPose(z+d*carOffset(j),d,false,true)
+ const c=saloonPose(z,d,j)
  const p=trainPoint(c,s*doorAt+offset,platformFloor,3.054)
  life.time=due+at;life.railOffset=0;life.railTail=null
  a.follow.enabled=third
@@ -75,7 +75,7 @@ function enter(station,j,s,offset=0,third=true,at=0){
  assert.equal(foot().car,station.d>0?7-j:j+1)
  assert.equal(atFoot(foot()).j,j)
  assert(!foot().auto&&!foot().chair&&!foot().upper)
- near(foot().u,carOffset(j)+s*doorAt+offset,.074)
+ near(foot().u,carOffset(j,station.d)+s*doorAt+offset,.074)
  near(a.p.y,c.y+coachFloor+1.636,.018)
  assert(!a.follow.active)
  doors++
@@ -121,7 +121,7 @@ for(const station of stations){
   start(station,j,s,47)
   const shift=caltrainWait(a,life.time)
   assert(shift>0)
-  assert(abs(service(life.time+shift,d,station.z).z-a.p.z)-carOffset(0)>309)
+  assert(abs(service(life.time+shift,d,station.z).z-a.p.z)-cabStation>309)
   enter(station,j,s,0,false)
   toward('l',-1.03)
   forTime(1.1,1);assert(foot()&&foot().l>=-1.119)
@@ -159,7 +159,7 @@ for(const station of stations){
 for(const station of stations)for(const s of [-1,1]){
  const {d,k}=station
  dt=s===1?1/60:1/30
- const j=s===1?3:2,base=carOffset(j)
+ const j=s===1?3:2,base=carOffset(j,station.d)
  enter(station,j,s,0,true,-1.25)
  toward('l',-s*.496)
  toward('u',base+9.604*s)
@@ -226,7 +226,7 @@ for(const station of stations){
  toward('l',.025)
  const seen=new Set()
  for(let j=6;j>=0;j--){
-  const base=carOffset(j)
+  const base=carOffset(j,station.d)
   if(j!==6){
    toward('u',base-9.595)
    toward('l',.47)
@@ -238,13 +238,13 @@ for(const station of stations){
   near(walkingFloor(foot()),landing)
   if(j!==0){
    toward('l',.01)
-   toward('u',base+12.96)
+   toward('u',base+halfCar(carModel(j,station.d))-.06)
    assert.equal(foot().label,'Gangway')
   }
  }
  assert.equal(seen.size,7)
  forTime(2,0,1,true)
- near(foot().u,carOffset(0)+cabEnd-.263)
+ near(foot().u,cabStation+cabEnd-.263)
  a.go(0)
  assert(!a.seat&&!a.riding&&!life.railView&&!a.trainExit)
 }

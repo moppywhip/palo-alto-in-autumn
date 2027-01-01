@@ -10,7 +10,7 @@ import {platformExchange} from '../src/caltrainExchange.js'
 import {pose,transform,Stride} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
 import {calStop} from '../src/caltrainPlan.js'
-import {coachLength,calTrip,coachPose,fleet,service,trainModel} from '../src/train.js'
+import {calTrip,saloonPose,fleet,service,trainModel} from '../src/train.js'
 import {doorAt,coachFloor,platformFloor,slidingStep} from '../src/caltrainLayout.js'
 import {servicePeriod} from '../src/track.js'
 import {trainPoint} from '../src/caltrainRide.js'
@@ -73,7 +73,7 @@ let samples=0,toes=0,air=0,deep=0,nearest=9
 for(const d of [-1,1]){
  // Keep time continuous through the change of service. Both builds
  // of each traveller must descend and climb, without an identity cut.
- const scene={},chord=coachPose(calStop+d*coachLength,d,false,true)
+ const scene={},chord=saloonPose(calStop,d,2)
  const waiting=new Set()
  for(let n=0;n<2;n++){
   const due=stop(d)+n*servicePeriod

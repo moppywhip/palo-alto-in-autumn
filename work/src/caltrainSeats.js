@@ -6,7 +6,7 @@
 // and narrows to leave space for the metal handhold between the shoulders.
 import {M,abs,mix,cos,sin,TAU} from './palette.js'
 import {normal,sub,unit,add,mul} from './mesh.js'
-const edge=0x384d61,leather=0x50657a,shell=0x303e49,cord=0xb63c42,metal=0xa7adb1
+const edge=0x364750,leather=0x445561,shell=0x303e49,cord=0xb32c29,metal=0xa7adb1
 const contour=[
  [0,1],[.61,.984],[.839,.972],[.944,.885],[.998,.674],[1,.339],[.977,.154],[.898,.056],[.65,.014],[0,0]
 ]
@@ -52,7 +52,7 @@ function section(q,rows,outline){
    const N=normal(sub(dx,dx0),sub(top,bot))
    const [x,v]=outline[j],shade=v<.1?.734:1-.127*abs(x)
    const rear=backrest&&v<.154
-   const k=b.vert(p,N,rear?0x788188:rows[i][4],rear?M.MATTE:M.FABRIC,x*.315,rows[i][0],shade)
+   const k=b.vert(p,N,rear?0x788188:rows[i][4],rear?M.MATTE:M.SEAT_LEATHER,x*.315,rows[i][0],shade)
    if(i){
     const h=start+n*i+(j+1)%n
     b.idx(k-n,h-n,h);b.idx(k-n,h,k)
@@ -61,7 +61,7 @@ function section(q,rows,outline){
  }
  for(const i of [0,r-1]){
   const k=b.vi,N=/** @type {const} */ ([0,i?1:-1,0])
-  for(const p of points[i])b.vert(p,N,rows[i][4],M.FABRIC,p[0],p[2])
+  for(const p of points[i])b.vert(p,N,rows[i][4],M.SEAT_LEATHER,p[0],p[2])
   for(let j=2;j<n;j++){
    if(i)b.idx(k,k+j-1,k+j)
    else b.idx(k,k+j,k+j-1)
@@ -99,7 +99,7 @@ function dart(q,s){
  const p=([y,x,z],u)=>q.p(s*(x+.0017*u),y,z+.0024)
  for(let j=1;j<row.length;j++){
   const a=row[j-1],b=row[j]
-  q.b.quad(p(a,-s),p(a,s),p(b,s),p(b,-s),edge,M.FABRIC)
+  q.b.quad(p(a,-s),p(a,s),p(b,s),p(b,-s),edge,M.SEAT_LEATHER)
  }
 }
 const lowCushion=[cushion[0],cushion[2],cushion[4]]
@@ -123,7 +123,27 @@ export function passengerSeat(q,l,s){
  q.pipe([.203*s,.64,.139],[.249*s,.64,.139],.017,shell,M.MATTE,.017,7)
  // AC outlet below each cushion.
  q.box(0,.306,-.084,.138,.117,.261,0x222c32,M.MATTE)
- q.front(0,.302,.049,.098,.075,0x92989a)
- for(const u of [-1,1])q.front(.021*u,.308,.051,.013,.022,0x24282b)
+ q.front(0,.302,.049,.098,.075,0x92989a,M.MATTE)
+ for(const u of [-1,1])q.front(.021*u,.308,.051,.013,.022,0x24282b,M.MATTE)
  q.disk(0,.282,.051,.008,.008,0x24282b,M.MATTE,6)
+}
+
+// Wall seat stored with its pan upright. The outer corners of the
+// moulding roll into the brushed hinge either side of the pull tab.
+/** @param {Frame} f @param {Detail} l */
+export function foldedSeat(f,l){
+ f.box(0,.549,.003,.43,.894,.097,shell,M.MATTE)
+ f.box(0,.788,.037,.409,.338,.092,leather,M.SEAT_LEATHER)
+ f.box(0,.942,.021,.358,.068,.087,edge,M.SEAT_LEATHER)
+ f.box(0,.527,.114,.408,.414,.131,edge,M.SEAT_LEATHER)
+ f.box(0,.491,.166,.402,.342,.051,shell,M.MATTE)
+ f.box(0,.702,.199,.16,.036,.026,metal,M.METAL)
+ if(l<2)return
+ f.front(0,.783,.085,.402,.008,cord)
+ f.box(0,.583,.194,.226,.018,.012,metal,M.METAL)
+ f.box(0,.291,.089,.422,.05,.091,metal,M.METAL)
+ for(const s of [-1,1]){
+  f.box(s*.209,.376,.081,.027,.195,.154,metal,M.METAL)
+  f.disk(s*.211,.359,.164,.012,.012,shell,M.METAL,8)
+ }
 }

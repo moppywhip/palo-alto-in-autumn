@@ -6,7 +6,7 @@
 /** @import {Detail} from '../types/geometry.js' */
 import {pi,M} from './palette.js'
 import {tintedPane} from './shuttleCabin.js'
-import {doorAt,stairStart,upperFloor,slidingStep,bikeCar} from './caltrainLayout.js'
+import {bodyEnd,doorAt,stairStart,upperFloor,slidingStep,bikeCar,coachWindows,cabExtension,highDoor,bayTable,bayWidth} from './caltrainLayout.js'
 import {doorHardware,gasket} from './caltrainCabinDetails.js'
 import {bikeMark} from './caltrainDecals.js'
 
@@ -18,7 +18,7 @@ const sill=0x9da3a6,slate=0x51575c,red=0xc72729
 function panel(f,x,y,w,h,paint=white){
  f.box(x,y,1.425,w,h,.147,paint,M.VEHICLE_PAINT)
  // The liner is a few millimetres proud of the opening reveal.
- f.sub(0,0,pi).front(-x,y,-1.349,w,h,lining,M.MATTE)
+ f.sub(0,0,pi).front(-x,y,-1.349,w,h,lining,M.CABIN)
 }
 
 /** @param {Frame} f @param {Detail} l @param {number} x @param {number} y
@@ -41,29 +41,24 @@ function windowPane(f,l,x,y,w,h,square=false){
  }
 }
 
-/** @param {Frame} f @param {Detail} l @param {number} n
+/** @param {Frame} f @param {Detail} l @param {number[][]} layout
  * @param {number} half @param {number} y @param {number} h */
-function windows(f,l,n,half,y,h){
- const pitch=(2*half-.098)/n,gap=.082
- for(let j=0;j<n;j++){
-  const x=pitch*(j-(n-1)/2)
-  windowPane(f,l,x,y,pitch-gap,h)
-  if(j<n-1){
-   f.box(x+pitch/2,y,1.424,gap+.004,h,.159,seal,M.VEHICLE_PAINT)
-   if(l===2)f.box(x+pitch/2,y,1.341,.111,h+.008,.035,lining,M.MATTE)
-  }
+function windows(f,l,layout,half,y,h){
+ let edge=-half
+ for(const [x,w] of layout){
+  const next=x-w*.5
+  panel(f,(edge+next)*.5,y,next-edge,h)
+  windowPane(f,l,x,y,w,h,w<1)
+  edge=x+w*.5
  }
- for(const s of [-1,1]){
-  panel(f,s*(half-.045),y,.091,h)
-  f.front(0,y+s*(h/2+.015),1.508,2*half-.14,.036,black,M.VEHICLE_PAINT)
-  f.front(0,y+s*(h/2-.036),1.509,2*half-.14,.018,seal,M.VEHICLE_PAINT)
-  f.box(0,y+s*(h/2+.036),1.343,2*half,.065,.058,lining,M.MATTE)
- }
+ panel(f,(edge+half)*.5,y,half-edge,h)
+ for(const s of [-1,1])
+  f.box(0,y+s*(h/2+.036),1.343,2*half,.065,.058,lining,M.CABIN)
 }
 
 const halfLower=doorAt-.81
-/** @param {Frame} f @param {Detail} l */
-function saloonWall(f,l){
+/** @param {Frame} f @param {Detail} l @param {number} key @param {number} side */
+function saloonWall(f,l,key,side){
  // Grey skirt, narrow red waist line, white centre, red roof fascia.
  panel(f,0,.828,halfLower*2,.746)
  panel(f,0,2.427,halfLower*2,.59)
@@ -71,10 +66,10 @@ function saloonWall(f,l){
  f.front(0,1.097,1.503,halfLower*2,.142,red,M.VEHICLE_PAINT)
  f.box(0,.699,1.306,halfLower*2,.278,.09,0x929493,M.METAL)
  if(l===2)for(let i=0;i<5;i++)f.box(0,.663+i*.026,1.257,10.906,.013,.009,slate)
- windows(f,l,6,halfLower,1.6665,.931)
+ windows(f,l,coachWindows(key,side,false),halfLower,1.6665,.931)
  panel(f,0,3.042,2*stairStart,.64)
  panel(f,0,4.38,2*stairStart,.204,red)
- windows(f,l,8,stairStart,3.82,.916)
+ windows(f,l,coachWindows(key,side,true),stairStart,3.82,.916)
  if(l===2){
   f.front(0,4.301,1.512,14.281,.018,red,M.VEHICLE_PAINT)
   f.front(0,3.163,1.502,14.273,.033,0xe2e4e3,M.VEHICLE_PAINT)
@@ -86,27 +81,33 @@ function saloonWall(f,l){
 
 // A second, sealed opening beside the stairs would serve a high platform.
 // Only the lower central doors retract when the train calls at a station.
-/** @param {Frame} f @param {Detail} l @param {number} sign @param {boolean} cab */
-function endWall(f,l,sign,cab){
- const end=cab?10.197:12.613,w=end-stairStart,c=sign*(stairStart+w/2)
- const x=sign*(cab?8.932:10.735),span=cab?.693:.889
+/** @param {Frame} f @param {Detail} l @param {number} sign @param {boolean} cab @param {number} key */
+function endWall(f,l,sign,cab,key){
+ const bike=key===bikeCar
+ const end=cab?10.197+cabExtension:bodyEnd(key),w=end-stairStart,c=sign*(stairStart+w/2)
+ const x=sign*highDoor,span=.786
  const a=sign*x-span/2,b=a+span
  panel(f,c,1.0935,w,1.277)
  panel(f,c,3.561,w,1.842)
  panel(f,sign*(stairStart+a)/2,2.186,a-stairStart,.908)
- panel(f,sign*(b+end)/2,2.186,end-b,.908)
+ if(bike){
+  const left=bayTable-bayWidth/2,right=bayTable+bayWidth/2
+  panel(f,sign*(b+left)/2,2.186,left-b,.908)
+  windowPane(f,l,sign*bayTable,2.186,bayWidth,.908,true)
+  panel(f,sign*(right+end)/2,2.186,end-right,.908)
+ }else panel(f,sign*(b+end)/2,2.186,end-b,.908)
  windowPane(f,l,x,2.186,span,.908,true)
  f.front(c,4.132,1.502,w,.702,red,M.VEHICLE_PAINT)
  f.front(c,.742,1.502,w,.573,cab?white:slate,M.VEHICLE_PAINT)
  if(!cab)f.front(c,1.097,1.503,w,.142,red,M.VEHICLE_PAINT)
  else{
   // The red side of the cab sweeps down into the white lower panel.
-  const p=(/** @type {number} */ u,/** @type {number} */ h)=>f.p(sign*u,h,1.51)
+  const p=(/** @type {number} */ u,/** @type {number} */ h)=>f.p(sign*(u+cabExtension),h,1.51)
   const pts=/** @type {const} */ ([p(9.19,3.79),p(10.072,1.23),p(10.203,1.23),p(10.203,3.79)])
-  f.front(sign*7.453,.741,1.512,.605,.572,slate,M.VEHICLE_PAINT)
-  f.front(sign*7.453,1.096,1.513,.605,.141,red,M.VEHICLE_PAINT)
+  for(const [y,h,color] of [[.741,.572,slate],[1.096,.141,red]])
+   f.front(sign*(7.453+cabExtension/2),y,1.512,.605+cabExtension,h,color,M.VEHICLE_PAINT)
   for(let j=0;j<12;j++){
-   const u=7.755+j*.047,y=1.015-.047*j
+   const u=7.755+cabExtension+j*.047,y=1.015-.047*j
    f.front(sign*(u+.0235),(.45+y)/2,1.513,.047,y-.45,slate,M.VEHICLE_PAINT)
    f.front(sign*(u+.0235),y+.076,1.514,.047,.152,red,M.VEHICLE_PAINT)
   }
@@ -126,10 +127,10 @@ function endWall(f,l,sign,cab){
   f.front(x,2.971,1.505,.895,.034,sill,M.VEHICLE_PAINT)
   for(const s of [-1,1])for(let j=0;j<6;j++)f.front(x+s*.693,1.509+j*.319,1.509,.027,.034,sill,M.METAL)
   if(!cab){
-   for(let j=0;j<10;j++)f.front(sign*12.01,1.478+j*.038,1.507,.645,.019,slate,M.METAL)
-   f.front(sign*9.103,1.68,1.503,.528,.621,0xbfc2bf,M.VEHICLE_PAINT)
-   f.front(sign*9.103,1.68,1.506,.484,.583,white,M.VEHICLE_PAINT)
-   f.front(sign*9.103,1.52,1.508,.197,.062,slate,M.VEHICLE_PAINT)
+   for(let j=0;j<6;j++)f.front(sign*11.63,1.478+j*.038,1.507,.645,.019,slate,M.METAL)
+   f.front(sign*8.639,1.68,1.503,.528,.621,0xbfc2bf,M.VEHICLE_PAINT)
+   f.front(sign*8.639,1.68,1.506,.484,.583,white,M.VEHICLE_PAINT)
+   f.front(sign*8.639,1.52,1.508,.197,.062,slate,M.VEHICLE_PAINT)
   }
  }
 }
@@ -137,7 +138,7 @@ function endWall(f,l,sign,cab){
 /** @param {Frame} f @param {Detail} l @param {number} x @param {boolean} bike */
 function doorway(f,l,x,bike){
  f.box(x,2.623,1.421,1.643,.204,.189,black,M.METAL)
- f.box(x,2.591,1.31,1.602,.114,.217,lining,M.MATTE)
+ f.box(x,2.591,1.31,1.602,.114,.217,lining,M.CABIN)
  f.box(x,2.519,1.358,1.444,.025,.066,0xfff5df,M.GLOW)
  f.box(x,.506,1.519,1.809,.078,.134,sill,M.METAL)
  f.box(x,.561,1.315,1.44,.012,.417,0xf2bf32,M.MATTE)
@@ -145,7 +146,7 @@ function doorway(f,l,x,bike){
  f.box(x,slidingStep-.005,1.567,1.363,.01,.107,0xf4bd41,M.MATTE)
  for(const s of [-1,1]){
   f.box(x+s*.784,1.547,1.427,.072,1.988,.171,seal,M.MATTE)
-  f.box(x+s*.79,1.542,1.305,.085,1.976,.121,lining,M.MATTE)
+  f.box(x+s*.79,1.542,1.305,.085,1.976,.121,lining,M.CABIN)
   f.pipe([x+s*.769,1.08,1.212],[x+s*.769,2.021,1.212],.019,sill,M.CHROME,.019,7)
   for(const y of [1.08,2.021])f.box(x+s*.769,y,1.267,.046,.048,.126,sill,M.CHROME)
   // Keep every vertex of one leaf inside the moving volume, including
@@ -155,7 +156,7 @@ function doorway(f,l,x,bike){
   /** @param {number} u @param {number} y @param {number} w @param {number} h */
   const skin=(u,y,w,h)=>{
    half.box(u,y,1.563,w,h,.034,white,M.VEHICLE_PAINT)
-   half.front(u,y,1.538,w,h,lining,M.MATTE)
+   half.front(u,y,1.538,w,h,lining,M.CABIN)
   }
   skin(0,.918,.778,.718)
   skin(0,2.536,.778,.243)
@@ -177,9 +178,9 @@ function doorway(f,l,x,bike){
 export function coachWalls(q,l,key,cab){
  for(const s of [-1,1]){
   const f=q.sub(0,0,s>0?0:pi)
-  saloonWall(f,l)
+  saloonWall(f,l,key,s)
   for(const d of [-1,1]){
-   endWall(f,l,d,cab&&s===d)
+   endWall(f,l,d,cab&&s===d,key)
    doorway(f,l,d*doorAt,key===bikeCar)
   }
  }

@@ -55,13 +55,13 @@ function power(){
 /** @param {Frame} q @param {Detail} l @param {number} s */
 export function divider(q,l,s){
  const f=q.sub(5.342,.886*s,-pi/2)
- f.box(0,1.021,0,.936,.634,.077,inside,M.MATTE)
- f.box(0,2.65,0,.951,.355,.11,inside,M.MATTE)
+ f.box(0,1.021,0,.936,.634,.077,inside,M.CABIN)
+ f.box(0,2.65,0,.951,.355,.11,inside,M.CABIN)
  f.box(0,1.314,0,.947,.052,.098,steel,M.METAL)
  f.box(0,.767,0,.938,.123,.079,0x8d928f,M.METAL)
  tintedPane(f,0,1.907,0,.863,1.157,.274)
  for(const side of [-1,1]){
-  f.box(.43*side,1.904,0,.069,1.177,.071,inside,M.MATTE)
+  f.box(.43*side,1.904,0,.069,1.177,.071,inside,M.CABIN)
   f.box(.392*side,1.903,0,.026,1.173,.052,trim,M.MATTE)
   f.box(0,1.905+.567*side,0,.787,.026,.052,trim,M.MATTE)
  }
@@ -122,9 +122,9 @@ export function vestibuleTrim(q){
  for(let j=0;j<4;j++)release.front(0,2.543-j*.009,.042,.07,.003,trim)
  // Paired ceiling sensors and recessed LED downlights in the vestibule.
  for(const d of [-1,1]){
-  q.pole(6.315,.321*d,2.492,.036,.068,inside,M.MATTE,.068,10)
+  q.pole(6.315,.321*d,2.492,.036,.068,inside,M.CABIN,.068,10)
   q.pole(6.315,.321*d,2.489,.012,.051,0xfff1dc,M.GLOW,.051,10)
-  q.pole(5.53,.153*d,2.472,.058,.061,inside,M.MATTE,.066,11)
+  q.pole(5.53,.153*d,2.472,.058,.061,inside,M.CABIN,.066,11)
   q.ball(5.53,2.47,.153*d,.043,rubber,M.GLASS,.046,.043,9)
  }
 }

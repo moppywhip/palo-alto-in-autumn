@@ -109,7 +109,7 @@ for(const station of stations){
    const car=service(i+offset,d,station.z)
    // Even the end cab starts beyond the native coverage threshold,
    // including an observer at the far edge of the boarding area.
-   assert.ok(abs(car.z-station.z)-3*25.94-9.21>309)
+   assert.ok(abs(car.z-station.z)-76.34-9.21>309)
   }
   for(const t of life.railTail||[])for(let j=0;j<=76;j+=.5){
    const run=service(i+j+offset,t.d,t.z),tail=service(i+j,t.d,t.z)

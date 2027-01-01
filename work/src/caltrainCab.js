@@ -6,6 +6,7 @@
 /** @import {Detail,Material} from '../types/geometry.js' */
 import {M,abs,pi,mix,clamp} from './palette.js'
 import {sign} from './atlas.js'
+import {numberInk} from './caltrainDisplay.js'
 import {logo} from './caltrainDecals.js'
 
 const white=0xf3f2ee,red=0xd21f24,black=0x0d131a,rubber=0x22262a,steel=0x858e94
@@ -147,14 +148,14 @@ export function cab(q,key,l){
   const r=q.sub(depth(.162,4.215,.024),s*.162,-pi/2,4.215)
   r.disk(0,0,0,.083,.074,black,M.METAL,12)
   r.disk(0,0,.018,.052,.045,head?0xffeacb:0x80232a,head?M.HEADLIGHT:M.TAILLIGHT,10)
-  const stroke=(/** @type {number} */ z,/** @type {number} */ h)=>q.p(depth(z,h,.035),h,z)
+  const stroke=(/** @type {number} */ z,/** @type {number} */ h)=>/** @type {const} */ ([depth(z,h,.035),h,z])
   q.pipe(stroke(-.048*s,2.236),stroke(.488*s,2.625),.012,grey,M.METAL,.012,7)
   q.pipe(stroke(.488*s,2.625),stroke(.086*s,2.466),.013,rubber,M.MATTE,.012,6)
   q.pipe(stroke(.488*s,2.625),stroke(.932*s,2.793),.013,rubber,M.MATTE,.012,6)
-  for(let i=1;i<edge.length;i++)q.pipe(edge[i-1],edge[i],.019,black,M.MATTE,.019,6)
-  q.pipe(edge[0],edge.at(-1)||edge[0],.019,black,M.MATTE,.019,6)
+  for(let i=1;i<edge.length;i++)q.b.tube(edge[i-1],edge[i],.019,.019,black,M.MATTE,6)
+  q.b.tube(edge[0],edge.at(-1)||edge[0],.019,.019,black,M.MATTE,6)
   side.box(.661*s,2.947,1.505,.042,1.105,.028,rubber)
-  sign(side,.314*s,2.104,1.516,.445,.237,'308',white,'Narrow',611,1)
+  sign(side,.314*s,2.104,1.516,.445,.237,numberInk(),white)
   for(let j=0;j<6;j++)side.disk(.264*s,.621+j*.101,1.529,.014,.014,grey,M.METAL,7)
   if(l===2){
    side.box(.047*s,1.798,1.506,.018,2.397,.012,0x9c2828)
@@ -162,5 +163,5 @@ export function cab(q,key,l){
    side.box(.751*s,1.135,1.497,1.376,.036,.098,white,M.METAL)
   }
  }
- if(l)sign(f,.274,1.361,.063,.253,.11,'308',black,'Narrow',625,1)
+ if(l)sign(f,.274,1.361,.063,.253,.11,numberInk(),black)
 }

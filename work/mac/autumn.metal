@@ -345,6 +345,15 @@ inline half2 hingeMotion(float3 p,Vertex a,constant Frame& f){
  if(now.w>.005f&&before.w>.005f)return half2(pixelUV(before)-pixelUV(now));
  return 0;
 }
+// Route panels on the cars share one atlas strip. Each instance gets
+// the row of its own train, even as opposing services pass each other.
+inline float2 onboardDisplay(float2 uv,int m,device const Instance& ob){
+ if(ob.spin.w==4.f){
+  if(m==22&&uv.y< -4.5f)uv.y+=6.f-ob.flex.x*(242.f/4096.f);
+  if(m==21&&uv.y< -6.5f)uv.y+=8.f-ob.flex.z*(84.f/4096.f);
+ }
+ return uv;
+}
 // California Avenue's amber displays share the timetable in train.js.
 // Each atlas cell spans 110 printed pixels including its own ink margin.
 // Test the same row for reflections, including cutout letter shapes.
@@ -368,7 +377,7 @@ inline void crossingArm(thread float3& p,thread float3& n,thread float4& col,flo
   // The upper heads at California Avenue turn to stop as the first
   // axle passes. Southbound includes the station dwell before release.
   bool south=uv.x>0.f;
-  float elapsed=time-(south?138.864895f:145.442286f);
+  float elapsed=time-(south?138.916207f:145.520365f);
   elapsed-=207.f*floor(elapsed/207.f);
   float release=south?60.f:31.f;
   float lamp=elapsed<release?1.f:(elapsed<release+19.f?2.f:3.f);
@@ -408,6 +417,7 @@ kernel void movingTriangles(device const Vertex* mesh [[buffer(0)]],
  float4 c=float4(a.color)/float4(255,255,255,222);
  if(actor.spin.w==2.f)carPose(p,n,a.uv,m,actor);
  if(actor.spin.w==5.f)pose(p,n,a.uv,joints,int(actor.last.w));
+ if(actor.spin.w==4.f)a.uv=packed_float2(onboardDisplay(a.uv,m,actor));
  model(p,n,c,m,actor,f);
  a.p=packed_float3(p);
  a.info.xyz=char3(round(clamp(n,-1.f,1.f)*126.f));
@@ -548,7 +558,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   float4 now=projectPast(p-f.pastEye.xyz,f),before=now-f.previous*float4(travel,0);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
  }
- o.norm=half3(n);o.uv=trainBoard(a.uv,m,f);o.color=half4(c);o.mat=m;
+ o.norm=half3(n);o.uv=trainBoard(onboardDisplay(a.uv,m,ob),m,f);o.color=half4(c);o.mat=m;
  if(m==78&&a.color.g==77&&a.color.b>=232)o.uv=turn(a.uv,ob.spin.xy);
  if(ob.spin.w==2.f&&(m==60||m==61))o.uv=float2(abs(a.p.z)+4.f+2.f*a.uv.y,a.p.y);
  if(ob.spin.w==5.f&&m==129)
@@ -1288,6 +1298,41 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
   base*=mix(float3(.56f,.548f,.517f),tile,fade);
   float2 bevel=sign(s)*.078f*(1.f-smoothstep(.002f,.018f+dp,edge))*saturate(.014f/dp);
   n=normalize(n+float3(bevel.x,0,bevel.y));
+ }else if(m==212||m==213){
+  // Leather grain and the flecks in the charcoal non-slip floor move
+  // with the saloon. Integrate them out at the end of the aisle.
+  float2 st=i.uv;
+  float2 fp=max(float2(.00005f),fwidth(st));
+  float footprint=max(fp.x,fp.y);
+  if(m==212){
+   float grain=noise(st*339.f)-.5f;
+   float sheen=noise(st*13.f)-.5f;
+   float near=1.f-smoothstep(.0011f,.0041f,footprint);
+   base*=1.f+.064f*sheen+.094f*grain*near;
+  }else{
+   float speck=hash(floor(st*284.f));
+   float dust=noise(st*74.f);
+   float coverage=1.f-smoothstep(.0024f,.0098f,footprint);
+   base*=.94f+dust*.092f*(1.f-smoothstep(.013f,.038f,footprint));
+   base+=coverage*(.037f*(speck-.5f)+.084f*smoothstep(.889f,.991f,speck));
+  }
+ }else if(m==214){
+  // The upper saloon has three closely punched rows per bay. Filter
+  // first to a grey band, then to its average when the band is smaller
+  // than a pixel. Avoid temporal sparkle as the camera passes each bay.
+  float2 st=i.uv;
+  float2 width=max(fwidth(st),float2(.00001f));
+  float x=abs(fract(st.x/.394f+.5f)-.5f)*.394f;
+  float y=(fract(st.y/.0094f+.5f)-.5f)*.0094f;
+  float dx=x-min(1.f,floor(x/.0094f+.5f))*.0094f;
+  float aa=.52f*max(width.x,width.y);
+  float hole=1.f-smoothstep(.00192f-aa,.00192f+aa,length(float2(dx,y)));
+  float band=1.f-smoothstep(.0139f-.5f*width.x,.0139f+.5f*width.x,x);
+  float fade=smoothstep(.0024f,.0095f,max(width.x,width.y));
+  float ink=mix(hole,.134f*band,fade);
+  ink=mix(ink,.0094f,smoothstep(.043f,.24f,width.x));
+  float panel=(1.f-smoothstep(.959f,.965f,st.y))*smoothstep(.026f,.034f,abs(st.y-.334f)-.046f);
+  base*=1.f-.79f*ink*panel;
  }else if(m==97){
   float2 q=abs(n.y)>.61f?p.xz:float2(dot(p.xz,n.zx*float2(1,-1)),p.y);
   float2 fw=max(.00005f,fwidth(q));
@@ -2233,6 +2278,19 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   float spot=pow(saturate(dot(n,normalize(eye+card))),m==195?64.f:m==132?57.f:27.f);
   localReflection+=lamp*(m==195?.233f:m==196?.084f:m==174?.149f:m==175?.094f:m==132?.24f:m==130?.167f:m==134?.093f:.028f)*ao*spot;
   localReflection*=.35f+.65f*caustic;
+ }
+ if(m>=211&&m<=214){
+  // The carriage is lit even on an evening run. The diffusers replace
+  // most of the brown ground bounce on the underside of the roof, while
+  // daylight and moving sun patches still come through the glass.
+  float3 bounce=float3(.82f,.823f,.802f)*(.387f+.143f*height);
+  ambient=mix(ambient,bounce*ao*ao,m==214?.82f:m==213?.68f:.64f);
+  if(m==212){
+   float top=pow(saturate(n.y),3.f);
+   float edge=pow(1.f-saturate(dot(eye,n)),3.f);
+   float spread=pow(saturate(dot(n,normalize(eye+float3(0,1.03f,0)))),21.f);
+   localReflection+=ao*float3(.92f,.954f,1.f)*(.013f*edge+.006f*top+.017f*spread);
+  }
  }
  float3 rgb=base*(ambient+direct)*caustic+localReflection;
  if(p.z>2482.f&&p.z<2648.f&&p.y<.20f&&p.x> -235.f&&p.x< -134.f)

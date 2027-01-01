@@ -1,9 +1,10 @@
 // @ts-check
 /** @import {Frame} from './mesh.js' */
 /** @import {Detail} from '../types/geometry.js' */
+import {numberInk} from './caltrainDisplay.js'
 import {M,pi,TAU} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
-import {accessibleCar,hasCab,bikeCar} from './caltrainLayout.js'
+import {accessibleCar,hasCab} from './caltrainLayout.js'
 
 export const logo=()=>pic('rail-title',256,122,(
  /** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
@@ -22,7 +23,7 @@ export const bikeMark=()=>pic('rail-cycle',160,146,(/** @type {CanvasRenderingCo
  c.beginPath()
  for(const [x,y] of [[42,59],[63,59],[52,59],[75,103],[39,103],[57,69],[109,69],[75,103],[55,69],[108,69],[123,103],[97,51],[111,51]])c.lineTo(x,y)
  c.stroke()
- c.lineWidth=11;c.beginPath();c.moveTo(88,79);c.lineTo(60,M.VEHICLE_GLASS);c.lineTo(79,34);c.lineTo(94,53);c.lineTo(114,53);c.stroke()
+ c.lineWidth=11;c.beginPath();c.moveTo(88,79);c.lineTo(60,59);c.lineTo(79,34);c.lineTo(94,53);c.lineTo(114,53);c.stroke()
  c.fillStyle='#fffefa';c.beginPath();c.arc(92,23,11,0,TAU);c.fill()
 })
 
@@ -34,7 +35,7 @@ export const restroomMark=()=>pic('rail-wc',164,109,(/** @type {CanvasRenderingC
   c.fillRect(x-10,31,20,38)
   for(const s of [-1,1]){
    c.fillRect(x+s*6-4,60,8,34)
-   c.beginPath();c.moveTo(x+9*s,34);c.lineTo(x+13*s,37);c.lineTo(x+(x===27?14:19)*s,M.VEHICLE_GLASS);c.stroke()
+   c.beginPath();c.moveTo(x+9*s,34);c.lineTo(x+13*s,37);c.lineTo(x+(x===27?14:19)*s,59);c.stroke()
   }
  }
  c.beginPath();c.moveTo(79,27);c.lineTo(61,72);c.lineTo(95,72);c.closePath();c.fill()
@@ -46,7 +47,6 @@ export const restroomMark=()=>pic('rail-wc',164,109,(/** @type {CanvasRenderingC
 /** @param {Frame} f @param {number} key @param {Detail} l */
 export function carLetters(f,key,l){
  if(!l)return
- const number=hasCab(key)?'308':key===bikeCar?'3228':key===accessibleCar?'3128':'3328'
  for(const s of [-1,1]){
   const side=f.sub(0,0,s>0?0:pi)
   const x=hasCab(key)?s*7.691:-8.07
@@ -55,6 +55,7 @@ export function carLetters(f,key,l){
   sign(side,0,2.586,1.515,2.211,.19,'CALTRAIN    •    LOCAL',0xffbc49,'Narrow',655,3,true)
   if(key===accessibleCar)for(const d of [-1,1])
    side.front(d*4.946,2.567,1.517,.455,.303,0xffffff,M.SIGN,restroomMark())
+  if(!hasCab(key))sign(side,-11.793,.822,1.517,.534,.221,numberInk(),0xf5f6f3)
   if(l<2)continue
   if(hasCab(key)){
    for(const b of [-1,1]){
@@ -65,7 +66,6 @@ export function carLetters(f,key,l){
     side.front(a,1.686,1.516,.226,.046,0xcd2727,M.MATTE)
    }
   }
-  if(!hasCab(key))sign(side,-11.947,.822,1.517,.534,.221,number,0xf5f6f3,'Narrow',615,1)
   for(const d of [-1,1]){
    side.front(d*5.347,2.52,1.511,.089,.139,0x22292d,M.MATTE)
    side.disk(d*5.347,2.523,1.516,.027,.028,0x8b222c,M.MATTE,8)

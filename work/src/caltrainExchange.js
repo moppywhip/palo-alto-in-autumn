@@ -3,7 +3,7 @@
 import {abs,min,pi,atan2,sin,cos,clamp,smooth,mix,hypot,round} from './palette.js'
 import {walk} from './pose.js'
 import {servicePeriod} from './track.js'
-import {coachLength,coachPose,service,calTrip} from './train.js'
+import {saloonPose,service,calTrip} from './train.js'
 import {calStop} from './caltrainPlan.js'
 import {doorAt,coachFloor,slidingStep,platformFloor} from './caltrainLayout.js'
 import {trainPoint} from './caltrainRide.js'
@@ -31,7 +31,7 @@ function rider(i,k,s,c){
  return {act:walk,k,s,c,index:55530+i,phase:3.013+i*.793,delta:0,form}
 }
 function travellers(d){
- const cab=coachPose(calStop+d*coachLength,d,false,true)
+ const cab=saloonPose(calStop,d,2)
  const pair=d<0?[rider(0,20,1.012,0x754241),rider(1,25,.971,0x4b6773)]:
   [rider(2,29,.955,0x896649),rider(3,23,1.034,0x2f4b65)]
  return {cab,pair,out:0}
@@ -79,7 +79,7 @@ function change(set,scene,d,time,place,p){
   if(inside&&abs(t)>22.06)continue
   if(inside&&!car){
    const run=service(clock,d,calStop)
-   car=coachPose(run.z+d*coachLength,d,false,true)
+   car=saloonPose(run.z,d,2)
   }
   const basis=inside?car:set.cab
   const arm=clamp((l-2.21)/1.896)

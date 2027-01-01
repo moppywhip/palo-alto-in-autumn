@@ -6,15 +6,16 @@ import {trackX,servicePeriod,railRise} from './track.js'
 import {calStop} from './caltrainPlan.js'
 import {passengerCabin} from './caltrainCoach.js'
 import {cab} from './caltrainCab.js'
+import {screenRow,numberRow} from './caltrainDisplay.js'
 import {carLetters} from './caltrainDecals.js'
-import {coachLength as length,fleet,bikeCar,carModel,carOffset,doorAt,hasCab} from './caltrainLayout.js'
+import {coachCar,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,doorAt,
+ hasCab,cabExtension,highDoor,bayTable,bayWidth,coachWindows} from './caltrainLayout.js'
 import {coachWalls} from './caltrainWindows.js'
 import {pi,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
 // middle of a bend follows the chord joining its wheelsets, not the tangent.
 const body=0xf0f1ef,red=0xc42225,trim=0x2f363d,black=0x181e23,silver=0x93989b
-const di=8.97
-export {length as coachLength,fleet}
+export {fleet}
 /** @param {Frame} q @param {Detail} l @param {boolean} extended */
 function pantograph(q,l,extended){
  if(extended){
@@ -51,9 +52,11 @@ function distant(q,key,lo,hi){
   f.front(c*s,1.097,1.502,w,.142,red,M.VEHICLE_PAINT)
   f.front(c*s,4.133,1.502,w,.681,red,M.VEHICLE_PAINT)
   for(const upper of [true,false]){
-   const n=upper?8:6,y=upper?3.82:1.667,pitch=upper?1.775:1.82
-   f.front(0,y,1.504,pitch*n,.971,black)
-   for(let j=0;j<n;j++)f.front((j-(n-1)*.5)*pitch,y,1.509,pitch-.147,.856,glass,M.VEHICLE_GLASS)
+   const y=upper?3.82:1.667
+   for(const [x,w] of coachWindows(key,s,upper)){
+    f.front(x,y,1.504,w,.922,black)
+    f.front(x,y,1.509,w-.11,.81,glass,M.VEHICLE_GLASS)
+   }
   }
   for(const d of [-1,1]){
    const x=d*doorAt
@@ -66,15 +69,19 @@ function distant(q,key,lo,hi){
     f.front(j,1.846,1.552,.52,1.13,black)
     f.front(j,1.846,1.557,.431,1.009,glass,M.VEHICLE_GLASS)
    }
-   const end=(hasCab(key)&&s===d?8.932:10.735)*d
-   f.front(end,2.186,1.507,.894,.92,black)
-   f.front(end,2.186,1.512,.807,.821,glass,M.VEHICLE_GLASS)
+   const end=d*highDoor
+   if(key===bikeCar){
+    f.front(bayTable*d,2.186,1.507,bayWidth,.92,black)
+    f.front(bayTable*d,2.186,1.512,bayWidth-.087,.821,glass,M.VEHICLE_GLASS)
+   }
+   f.front(end,2.186,1.507,.786,.92,black)
+   f.front(end,2.186,1.512,.679,.821,glass,M.VEHICLE_GLASS)
   }
  }
 }
 /** @param {Frame} q @param {number} key @param {Detail} l @param {boolean} extended */
 function carriage(q,key,l,extended){
- const open=extended&&l>0,head=hasCab(key),lo=-12.613,hi=head?10.2:12.613
+ const open=extended&&l>0,head=hasCab(key),lo=-bodyEnd(key),hi=head?10.2+cabExtension:-lo
  const w=hi-lo,c=(hi+lo)/2
  if(open){
   coachWalls(q,l,key,head)
@@ -101,7 +108,7 @@ function carriage(q,key,l,extended){
  }
  carLetters(q,key,l)
  for(let s of [-1,1]){
-  let x=s*di
+  const x=head&&s>0?cabTruck:s*truckAt(key)
   q.box(x,.499,0,3.491,.471,2.231,trim,M.METAL)
   for(let t of [-1,1]){
    for(let k of [-1,1]){
@@ -112,11 +119,11 @@ function carriage(q,key,l,extended){
    if(l)q.box(x,.381,1.183*t,2.854,.162,.146,trim,M.METAL)
   }
   if(!open&&(!head||s<0)){
-   q.box(s*12.788,2.63,0,.433,3.264,2.083,black)
-   if(l)for(let k=0;k<4;k++)q.box(s*(12.64+k*.086),2.637,0,.04,3.293,2.138,trim,M.METAL)
+   q.box(s*(-lo+.175),2.63,0,.433,3.264,2.083,black)
+   if(l)for(let k=0;k<4;k++)q.box(s*(-lo+.027+k*.086),2.637,0,.04,3.293,2.138,trim,M.METAL)
   }
  }
- if(head)cab(q,key,l)
+ if(head)cab(q.sub(cabExtension,0),key,l)
  if(key===bikeCar)pantograph(q,l,extended)
 }
 /** @param {number} key @param {Detail} l @param {Survey} [data] */
@@ -152,31 +159,44 @@ export function service(time,d,near){
  const s=accel*k*(v-.5*k)
  return {z:z+d*Math.sign(u)*s,v:accel*k,door:smooth(0,1.42,hold/2-.831-abs(u))}
 }
-/** @param {number} y @param {number} d @param {boolean} [rear] @param {boolean} [extended] */
-export function coachPose(y,d,rear=false,extended=false){
- const xo=trackX(y-di,d,extended),xn=trackX(y+di,d,extended)
- const angle=atan2(2*di,xn-xo)+pi*((d<0)!==rear?1:0)
- const h0=railRise(y-di,extended),h1=railRise(y+di,extended)
- const pitch=(h1-h0)/hypot(xn-xo,2*di)*(rear?-d:d)
- return {x:(xo+xn)*.5,y:.302+(h0+h1)*.5,z:y,angle,pitch}
+/** @param {number} y @param {number} d @param {boolean} [rear]
+ * @param {boolean} [extended] @param {number} [key] */
+export function coachPose(y,d,rear=false,extended=false,key=coachCar){
+ // The end cabs have asymmetric truck centres. Interpolate the chord
+ // back to the saloon origin so the coupler and floor stay in register.
+ const truck=truckAt(key),offset=hasCab(key)?cabTruck-truck:0
+ const toward=(key===15?-1:1)*d
+ const lo=toward<0?truck+offset:truck,hi=toward>0?truck+offset:truck
+ const xo=trackX(y-lo,d,extended),xn=trackX(y+hi,d,extended)
+ const span=lo+hi,amount=lo/span
+ const angle=atan2(span,xn-xo)+pi*((d<0)!==rear?1:0)
+ const h0=railRise(y-lo,extended),h1=railRise(y+hi,extended)
+ const pitch=(h1-h0)/hypot(xn-xo,span)*(rear?-d:d)
+ return {x:mix(xo,xn,amount),y:.302+mix(h0,h1,amount),z:y,angle,pitch}
+}
+
+/** @param {number} z @param {number} d @param {number} j */
+export function saloonPose(z,d,j){
+ return coachPose(z+d*carOffset(j,d),d,false,true,carModel(j,d))
 }
 // The high quality fade ends at 309 m. Include the end coaches and a
 // margin for third-person cameras before retiring a complete consist.
 const carRange=323
-export const trainRange=carRange+3*length
+export const trainRange=carRange+cabStation
 /**
  * @param {RailScene} scene @param {number} x @param {number} z @param {number} d @param {Run} train
  * @param {boolean} extended
  */
 function drawTrain(scene,x,z,d,train,extended){
  if(abs(z-train.z)>(extended?trainRange:389))return
+ const display=screenRow(train.z,d,paloStop,calStop,train.door)
  for(let j=0;j<7;j++){
-  const y=train.z+carOffset(j)*d
+  const y=train.z+carOffset(j,d)*d
   if(abs(z-y)>(extended?carRange:279))continue
   const rear=j===6
   const key=carModel(j,d)
-  const c=coachPose(y,d,rear,extended)
-  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1)
+  const c=coachPose(y,d,rear,extended,key)
+  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1,display,0,numberRow(j,d))
   if(extended&&hypot(c.x-x,c.z-z)<93)
    scene.railCabins?.push({...c,d,j,key})
  }

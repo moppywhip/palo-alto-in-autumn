@@ -7,9 +7,9 @@ import {delta} from './walk.js'
 import {railYaw,railPitch,trainCamera} from './caltrainCamera.js'
 import {servicePeriod} from './track.js'
 import {calStop} from './caltrainPlan.js'
-import {paloStop,service,calTrip,coachPose,trainRange} from './train.js'
+import {paloStop,service,calTrip,coachPose,saloonPose,trainRange} from './train.js'
 import {doorAt,windowPlace,windowSide,coachFloor,upperFloor,carOffset,carIndex,
- coachLength,stairStart,platformFloor,upperEnd} from './caltrainLayout.js'
+ cabStation,carModel,halfCar,stairStart,platformFloor,upperEnd} from './caltrainLayout.js'
 import {stepAlong,walkingFloor,atFoot,windowAt,deckName,transfer,innerLimit,doorClear} from './caltrainWalk.js'
 
 /** @type {Record<number,string>} */
@@ -25,7 +25,7 @@ const period=t=>t-servicePeriod*Math.floor(t/servicePeriod)
 /** @param {Passenger} w @param {number} k */
 const local=(w,k)=>{
  const {x,z}=w.p,d=way(k)
- const j=carIndex((z-centre(k))*d),c=coachPose(centre(k)+carOffset(j)*d,d,false,true)
+ const j=carIndex((z-centre(k))*d,d),c=saloonPose(centre(k),d,j)
  const t=(x-c.x)*cos(c.angle)+(z-c.z)*sin(c.angle)
  const l=(z-c.z)*cos(c.angle)-(x-c.x)*sin(c.angle)
  return {c,t,l,j,s:t<0?-1:1}
@@ -139,7 +139,7 @@ export function leaveCaltrain(w,jump=false){
   life.railTail=null
  }
  const at=r.walk?atFoot(r.walk):{j:3,end:r.side}
- const c=coachPose(centre(k)+bus.d*carOffset(at.j),bus.d,false,true)
+ const c=saloonPose(centre(k),bus.d,at.j)
  const {x,z}=doorway(c,at.end)
  w.go({x,z,a:delta(c.angle+pi/2),b:-.05})
  w.arrivedByBus=stations[k]
@@ -239,7 +239,7 @@ function startOnFoot(w,k,q){
  w.stop()
  w.bike=false;w.dismount=0;w.endLook=0;w.velocity=0;w.arrivedByBus=null
  /** @type {OnFoot} */
- const walk={u:carOffset(j)+t,l,upper:false,du:0,dl:0,settle:0,from}
+ const walk={d,u:carOffset(j,d)+t,l,upper:false,du:0,dl:0,settle:0,from}
  w.seat={site:'caltrain',shuttle:bus,center,raise:.023,side:s,from:k,to:7-k,
   window:[delta(a-center),b],street:[railYaw(d),railPitch],a,b,exterior:false,entered:at,walk}
  w.trainExit=null;w.trainFocus=0
@@ -310,7 +310,7 @@ export function platformLens(w,dt){
     if(d===t.d&&w.world.life.time<t.until)
      gap=min(gap,abs(eye.z-service(w.world.life.time+t.previous,d,t.z).z))
    }
-   const away=smooth(carOffset(0)+17,carOffset(0)+39,gap)
+   const away=smooth(cabStation+17,cabStation+39,gap)
    v=min(v,mix(clamp(space/back),1,away))
   }
  }
@@ -328,7 +328,7 @@ export function freeToWalk(w){
  const r=w.seat,bus=r.shuttle
  if(r.walk||r.exterior||!r.boarding||bus.at<r.entered+r.boarding[r.boarding.length-1][0]||bus.at>bus.until-2.417)return
  const side=r.side
- r.walk={u:side*4.358,l:.046,upper:false,du:0,dl:0,settle:1,
+ r.walk={d:bus.d,u:side*4.358,l:.046,upper:false,du:0,dl:0,settle:1,
   chair:{u:side*windowPlace,l:windowSide,facing:side,upper:false},standing:true}
  if(side<0)r.center=delta(r.center-pi)
  r.street=[railYaw(bus.d),railPitch]
@@ -341,7 +341,7 @@ export function trainSeat(w){
  const r=w.seat,p=r?.walk
  if(!p||r.exterior||p.auto)return false
  if(p.chair){p.standing=true;return true}
- const chair=windowAt(p,r.shuttle.d)
+ const chair=windowAt(p)
  if(!chair)return false
  p.chair=chair;p.standing=false;p.du=p.dl=0
  p.face=delta(r.a-r.center)
@@ -398,14 +398,14 @@ function walkClock(w,r,p,dt){
 // carriage. Rear car art is reversed, the walkable coordinates are not.
 /** @param {number} z @param {number} d @param {number} u */
 export function walkingPose(z,d,u){
- const j=carIndex(u),t=u-carOffset(j),c=coachPose(z+carOffset(j)*d,d,false,true)
+ const j=carIndex(u,d),t=u-carOffset(j,d),c=saloonPose(z,d,j)
  const sign=t<0?-1:1
- const h=coachLength/2
+ const h=halfCar(carModel(j,d))
  if(abs(t)>h-.71){
   const k=j-sign
   if(k>=0&&k<7){
-   const b=coachPose(z+carOffset(k)*d,d,false,true)
-   const a=trainPoint(c,t,0,0),v=trainPoint(b,t-sign*coachLength,0,0)
+   const b=saloonPose(z,d,k)
+   const a=trainPoint(c,t,0,0),v=trainPoint(b,u-carOffset(k,d),0,0)
    const amt=.5*smooth(h-.71,h,abs(t))
    c.angle+=amt*delta(b.angle-c.angle)
    c.pitch=mix(c.pitch,b.pitch,amt)
@@ -424,7 +424,7 @@ function acrossDoor(r,p){
  const since=r.shuttle.at-r.entered
  const x=auto.s*doorAt,approach=.315+abs(auto.t-x)/3.044
  const along=smooth(0,approach,since),across=smooth(approach,approach+1.293,since)
- p.u=carOffset(carIndex(p.u))+mix(auto.t,x,along)
+ p.u=carOffset(carIndex(p.u,p.d),p.d)+mix(auto.t,x,along)
  p.l=mix(auto.l,.233,across)
  if(across===1)p.auto=null
 }
@@ -448,7 +448,7 @@ function legMotion(w,r,p,dt,x,z,jog,photo,open){
   p.du=mix(p.du,speed*(z*cos(a)-x*sin(a)),rate)
   p.dl=mix(p.dl,speed*(z*sin(a)+x*cos(a)),rate)
   if(hypot(p.du,p.dl)<.001)p.du=p.dl=0
-  stepAlong(p,r.shuttle.d,p.du*dt,p.dl*dt,open)
+  stepAlong(p,p.du*dt,p.dl*dt,open)
  }else p.du=p.dl=0
  const dist=hypot(p.u-priorU,p.l-priorL)
  w.velocity=dt?dist/dt:0
@@ -463,7 +463,7 @@ function windowPose(r,p,t,h,l){
  const chair=p.chair
  if(!chair)return {t,h,l}
  const s=chair.facing,v=chair.l<0?-1:1
- const u=chair.u-carOffset(carIndex(chair.u))
+ const u=chair.u-carOffset(carIndex(chair.u,p.d),p.d)
  const progress=p.settle
  // Turn past the armrest in the clear space in front of the pair. Keep
  // eye height until the passenger has reached the window cushion.
@@ -475,7 +475,7 @@ function windowPose(r,p,t,h,l){
   r.b=mix(p.tilt,-.056,across)
  }
  const a=r.a-r.center,lean=smooth(.04,.914,max(-v*sin(a),-s*cos(a)))*down
- return {t:mix(x,u+.083*s,down)+.156*s*lean,
+ return {t:mix(x,u+(chair.lean??.083)*s,down)+.156*s*lean,
   h:mix(h,(chair.upper?upperFloor:coachFloor)+1.266,down)+.058*lean,
   l:mix(l,chair.l,across)-.067*v*lean}
 }
@@ -503,10 +503,10 @@ export function walkTrain(w,dt,x,z,jog,photo){
   return
  }
  const seat=p.settle===1?p.chair:null
- const feet=trainPoint(c,seat?seat.u-carOffset(j):t,height,seat?seat.l:p.l)
+ const feet=trainPoint(c,seat?seat.u-carOffset(j,bus.d):t,height,seat?seat.l:p.l)
  r.x=feet.x;r.z=feet.z;r.base=feet.y
  p.label=deckName(p)
- p.canSit=!!windowAt(p,bus.d)
+ p.canSit=!!windowAt(p)
  p.car=bus.d===1?7-j:j+1
  p.door=open&&!p.upper&&abs(abs(t)-doorAt)<1.361
  w.bike=false;w.height=feet.y

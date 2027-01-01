@@ -5,13 +5,14 @@ import assert from 'node:assert/strict'
 import {trainModel} from '../src/train.js'
 import {setPrinter} from '../src/atlas.js'
 import {aisle,walkingFloor} from '../src/caltrainWalk.js'
-import {fleet,hasCab,upperEnd,cabEnd,coachLength} from '../src/caltrainLayout.js'
+import {fleet,hasCab,upperEnd,cabEnd,halfCar,coachLength,cabExtension} from '../src/caltrainLayout.js'
 const {abs,min,max}=Math
 setPrinter(()=>[0,0,1,1])
 
+const origin=Math.ceil(10*(coachLength/2+cabExtension+1.6))
 function geometry(key,l){
  const b=trainModel(key,l,{oldPaloAlto:true})
- const rows=Array.from({length:288},()=>[])
+ const rows=Array.from({length:2*origin},()=>[])
  for(let i=0;i<b.ii;i+=3){
   const tri=[]
   for(let j=0;j<3;j++){
@@ -25,14 +26,14 @@ function geometry(key,l){
   const a=X-x,b0=Z-z,c=u-x,d=w-z,det=a*d-b0*c
   if(abs(det)<1e-10)continue
   const q={x,y,z,a,b:b0,c,d,det,dy:Y-y,dv:v-y,left:min(z,Z,w),right:max(z,Z,w),low,high}
-  for(let k=Math.floor(low*10)+144;k<=Math.floor(high*10)+144;k++)rows[k].push(q)
+  for(let k=Math.floor(low*10)+origin;k<=Math.floor(high*10)+origin;k++)rows[k].push(q)
  }
  return rows
 }
 
 function trace(rows,x,z,y){
  let floor=-9,roof=9
- for(const f of rows[Math.floor(x*10)+144]){
+ for(const f of rows[Math.floor(x*10)+origin]){
   if(x<f.low||x>f.high||z<f.left||z>f.right)continue
   const dx=x-f.x,dz=z-f.z
   const a=(dx*f.d-dz*f.c)/f.det,b=(dz*f.a-dx*f.b)/f.det
@@ -48,14 +49,14 @@ let measured=0,head=9,step=0
 for(const key of fleet)for(const l of [1,2]){
  const rows=geometry(key,l)
  for(const upper of [false,true])for(const d of [-1,1]){
-  const end=upper?upperEnd:hasCab(key)&&d>0?cabEnd-.259:coachLength/2
+  const end=upper?upperEnd:hasCab(key)&&d>0?cabEnd-.259:halfCar(key)
   for(let x=.013;x<end;x+=.039){
    const t=x*d
    const [lo,hi]=aisle(t,key,upper,false)
    assert(hi>lo)
    for(const frac of [.002,.23,.5,.77,.998]){
     const z=lo+frac*(hi-lo)
-    const expected=walkingFloor({u:t,l:z,upper})
+    const expected=walkingFloor({u:t,d:1,l:z,upper})
     const {floor,roof}=trace(rows,t,z,expected)
     head=min(head,roof-expected)
     step=max(step,abs(expected-floor))

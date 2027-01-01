@@ -4,7 +4,7 @@ import {pi,hypot,abs} from './palette.js'
 import {phone,coffee,looking} from './pose.js'
 import {coachGroup} from './shuttleSeats.js'
 import {trainPoint} from './caltrainRide.js'
-import {coachFloor,upperFloor,windowSide,windowPlace,lowerRows,upperRows,bikeCar,accessibleCar} from './caltrainLayout.js'
+import {coachFloor,upperFloor,windowSide,windowPlace,lowerRows,upperBankAt,bikeCar,accessibleCar} from './caltrainLayout.js'
 import {calOffset} from './calUnderCuts.js'
 
 const waiting=[
@@ -46,21 +46,23 @@ const low=[
  [lowerRows[1][0],windowSide,1,coachFloor]
 ]
 const centre=low.concat([[windowPlace,-windowSide,1,coachFloor],[-windowPlace,-windowSide,-1,coachFloor]])
-function upstairs(index,side,end,l=windowSide){
- const [x,d]=upperRows[index]
- return [x*end,l*side,d*end,upperFloor]
-}
+// Use only untabled rows. Keeping both halves of a table vacant also
+// keeps the window-seat transition clear of passing heads and hands.
 const patterns=[
- [upstairs(1,-1,-1),upstairs(4,1,1),upstairs(0,1,1)],
- [upstairs(0,-1,-1),upstairs(1,1,1),upstairs(4,-1,1),upstairs(1,1,1,.641)],
- [upstairs(4,1,-1),upstairs(0,1,-1),upstairs(1,-1,1),upstairs(4,-1,1)]
+ [[1,-1,-1],[2,1,1],[0,1,1]],
+ [[0,-1,-1],[1,1,1],[2,-1,1],[1,1,1,.641]],
+ [[2,1,-1],[0,1,-1],[1,-1,1],[2,-1,1]]
 ]
 const layouts=new Map()
 export function occupants(key,j){
  const id=key*10+j
  if(!layouts.has(id)){
   const lower=key===bikeCar?[]:key===accessibleCar?low.slice(0,2):j===3?centre:low
-  layouts.set(id,lower.concat(patterns[j%patterns.length]))
+  const upstairs=patterns[j%patterns.length].map(([index,side,end,l=windowSide])=>{
+   const [x,d]=upperBankAt(key,side*end).free[index]
+   return [x*end,l*side,d*end,upperFloor]
+  })
+  layouts.set(id,lower.concat(upstairs))
  }
  return layouts.get(id)
 }

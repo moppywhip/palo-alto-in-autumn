@@ -62,8 +62,8 @@ for(const l of [0,1,2]){
    }
   }
   if(make.name==='signal'){
-   const [,z,d]=args,t=d>0?138.864895:145.442286
-   near(service(t,d,z).z+(25.94*3+8.97)*d,z)
+   const [,z,d]=args,t=d>0?138.916207:145.520365
+   near(service(t,d,z).z+(76.34+9.39)*d,z)
    const codes=new Set()
    for(let i=0;i<b.vi;i++)if(b.v[5*i+4]===-4224){
     assert.equal(b.n[4*i+3],M.GLOW)
