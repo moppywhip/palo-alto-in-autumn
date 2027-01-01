@@ -5,7 +5,7 @@ export const bryant=[-310,town[3],397,2644]
 export const california=[-916,2308,bryant[0],bryant[3]]
 // Take in the Oxford frontages west of Staunton Court, with both walks
 // around the corner at the rear of College Terrace Centre.
-export const oxford=[-895,2180,bryant[0],california[1]]
+export const oxford=[-895,2156,bryant[0],california[1]]
 export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east

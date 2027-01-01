@@ -185,7 +185,7 @@ export function markings(b,r,lod,guides,intersections=[]){
   const f=segment(b,...pts.slice(k,k+4)),len=f.len
   // The split carriageways around Cal Ave carry separately surveyed
   // arrows and lane lines. The median already divides the two flows.
-  if(name==='El Camino Real'&&(f.z>=2165||f.z> -158&&f.z<(connected?1404:182)))continue
+  if(name==='El Camino Real'&&(f.z>=2140||f.z> -158&&f.z<(connected?1404:182)))continue
   // At Bryant the road file stores separate centre lines for the
   // carriageways. Their white lane dividers follow the through paths.
   if(name==='Oregon Expressway'&&kind===3&&f.z>2669&&f.x> -30)continue

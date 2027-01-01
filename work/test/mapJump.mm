@@ -25,9 +25,13 @@ int main(){@autoreleasepool{try{
  if(c.street.bands.size()>1||g.bryant.size.height){
   check(c.street.bands.size()==5&&g.south()==2858.f&&g.west()<=-916.f,"Southern map and routes disagree");
   check(NSMaxY(g.mapSheet)>2858&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
-  check(g.inSouth(-824,2666)&&g.inSouth(-724,2666)&&g.inSouth(-700,2825)&&!g.inSouth(-350,2736)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
+  check(g.inSouth(-824,2666)&&g.inSouth(-724,2666)&&g.inSouth(-700,2825)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
   check(g.inSouth(-688,2851)&&!g.inSouth(-688,2859)&&!g.inSouth(-816,2835)&&!g.inSouth(-562,2835),"Sheridan gardens");
-  check(g.inSouth(-750,2222)&&!g.inSouth(-850,2222)&&g.inSouth(-850,2330),"Oxford approaches");
+  // Both sidewalks at 2625 Park now run beyond Grant. Only Sheridan
+  // and its gardens continue south of the far end of the garage.
+  check(g.inSouth(-350,2736)&&g.inSouth(-256,2768)&&!g.inSouth(-255,2760)&&!g.inSouth(-350,2769),"Park Boulevard ends");
+  check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&!g.inSouth(-906,2222)&&g.inSouth(-906,2330),"Oxford approaches");
+  check(g.inSouth(-895,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-896,2200),"Oxford northern sidewalk");
   bool avenue=false,bryant=false;
   for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
    avenue|=[label[0] isEqualToString:@"California Ave"];

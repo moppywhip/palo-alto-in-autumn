@@ -24,6 +24,45 @@ if(!data.oldPaloAlto){
  console.log('Alma and El Camino keep the original district limits')
  process.exit(0)
 }
+// The Stanford Avenue approach and the street survey are separate
+// meshes. Cross the join just inside each curb, both lane centres,
+// either side of the median and the edges of both sidewalks.
+for(const [x,X,kind,y] of [
+ [-753.265,-751.796,2,.139],[-751.796,-750.526,0,.105],
+ [-750.526,-736.865,1,0],[-736.865,-735.250,0,.105],
+ [-735.250,-718.293,1,0],[-718.293,-717.019,0,.105],
+ [-717.019,-715.547,2,.139]
+]){
+ for(const u of [x+.042,(x+X)/2,X-.042])for(const dz of [-.1,-.027,.027,.1]){
+  assert.equal(g.skin(u,2140+dz),kind,'El Camino seam at '+[u,dz])
+  assert.equal(g.height(u,2140+dz),y)
+ }
+}
+// From the playable northern limit to the Oxford storefronts. Bias
+// the west walk toward the curb past the projecting showroom windows.
+for(const [x,slope] of [[-754.771,-.165],[-718.998,-.174]]){
+ for(let i=0;i<=270;i++){
+  const u=x+i*.1*slope,z=2156.03+i*.1
+  assert.equal(g.skin(u,z),2)
+  assert(!g.occupied(u,z,.276),'Blocked Oxford walk at '+[u,z])
+ }
+}
+// The garage at 2051 leads directly to the shoulder. Check the kerb
+// and the full incline, including both wheel tracks.
+{
+ const [x,z,u,v,w,d]=data.surveyedAprons.find(q=>q[7]===62606)
+ assert(w>=2.79&&d>=1.26)
+ for(const offset of [-.79,0,.79]){
+  let h=0
+  for(let i=-2;i<=14;i++){
+   const a=x+u*offset-v*.1*i,b=z+v*offset+u*.1*i,y=g.height(a,b)
+   assert(y>=h-.0001&&y<=h+.0211,'Broken driveway at '+[a,b])
+   assert(!g.occupied(a,b,.24))
+   h=y
+  }
+  assert.equal(h,.139)
+ }
+}
 const page=hasParkPlaza(data)
 const paving=surfaces.filter(([k,p])=>{
  if(k!==1)return false

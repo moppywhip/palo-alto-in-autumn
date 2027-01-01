@@ -191,6 +191,16 @@ def finish_edges(edges):
           (280.55,2293.362),(277.92,2294.745),(276,2296.441),
           (274.831,2298.76),(274.658,2301.249),(275.386,2304.016))
     close((344,2521),(345,2531),(343.147,2524.54),(343.561,2528.306))
+    # Stanford Avenue south of the crosswalk. Join the two RoadEdge
+    # tangents around the curved walk visible in the 2025 county
+    # image. Stop the opposite tangent at the north clipping edge.
+    close((-768.58,2117.93),(-750.19,2137.90),
+          (-757.184,2117.013),(-755.04,2117.027),(-753.0,2117.756),
+          (-750.683,2119.31),(-748.24,2122.294),(-747.737,2124.322),
+          (-747.922,2126.322))
+    east = closest((-713.88,2115.33))
+    dx,dz = available[east]
+    edges.append(LineString([east,(east[0]+dx*2,east[1]+dz*2)]))
     # RoadEdge stops at the lips of Staunton Court. Follow them all
     # the way down to College, keeping the terrace driveway tangent.
     close((-844,2231.5),(-837,2321))
@@ -962,6 +972,7 @@ def parking_entries(kerbs):
         (-100.939,-297.29,0,1,3.481,.512,44450), # Oxford, behind Odori
         (-75.146,-308.711,0,-1,1.984,.381,44523),
         (-85.97,-308.645,0,-1,2.637,.458,44454), # 2091 El Camino courtyard
+        (-109.359,-353.456,1,0,2.791,.356,62606), # 2051 El Camino, through the portal
         (-211.38,-315.325,0,-1,3.194,.524,44468),
         (-241.06,-315.496,0,-1,1.895,.43,44435),
         (-261.141,-315.612,0,-1,3.637,.386,44434),

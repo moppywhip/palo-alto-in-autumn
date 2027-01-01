@@ -32,8 +32,7 @@ def approach():
         (2080,-741.52,-723.09,-721.50,-707.86),
         (2096,-744.39,-725.85,-724.26,-710.67),
         (2133,-749.16,-735.64,-734.00,-717.04),
-        (2150,-752.14,-738.61,-737.04,-720.03),
-        (2165,-754.552,-741.225,-739.715,-722.62)
+        (2140,-750.526,-736.865,-735.250,-718.293)
     ]
 
 
@@ -49,7 +48,12 @@ def strip(data, rows, name, breaks=()):
     for start,end in breaks:
         median = median.difference(box(-998,start,0,end))
     road = road.difference(median)
-    walk = band(left-3.74,left-1.40).union(band(right+1.44,right+3.74))
+    # Below Stanford Avenue the two offset walks narrow to meet the
+    # actual sidewalk strips. Tie both edges to their RoadEdge offsets
+    # on the final row, including the cross-street projection of grade.
+    taper = np.clip((z-2128)/12,0,1)
+    walk = band(left-3.74+1.001*taper,left-1.40+.130*taper).union(
+        band(right+1.44-.166*taper,right+3.74-.994*taper))
     for surface,kind in [(road,1),(edge.difference(road),0),(walk,2)]:
         patch(data['s'],set_precision(surface,.001),kind)
     # Leave both ends open. Split the two lips separately so they cannot

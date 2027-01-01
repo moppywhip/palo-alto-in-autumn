@@ -9,7 +9,10 @@ from southscan import feet_bounds
 join = 1520
 # Wrap Oxford and Staunton Court on the city side of campusEdge. The
 # former diagonal divided the shopping court from its west driveway.
-footprint = box(-380, join, 466, 2720).union(box(-953, 2165, -380, 2720))
+# The return just south of the median opening at Stanford Avenue
+# meets the measured road edges. Keep the 2051 garage inside the fit.
+oxford_north = 2140
+footprint = box(-380, join, 466, 2720).union(box(-953, oxford_north, -380, 2720))
 footprint = footprint.union(box(-953,2719,-353,2929))
 footprint = footprint.union(box(-354,2719,-236,2770))
 extent = feet_bounds(footprint.buffer(25, join_style=2))
@@ -22,7 +25,7 @@ def map_layers():
     from southscan import folder
     import osmium
 
-    cache = folder/'map.json'
+    cache = folder/f'map-{oxford_north}.json'
     if cache.is_file():
         return json.loads(cache.read_text())
     folder.mkdir(parents=True, exist_ok=True)
@@ -34,7 +37,7 @@ def map_layers():
     ways, nodes = [], []
 
     def relevant(x, z):
-        return -975 < x < 562 and 1310 < z < 2840 and (x > -475 or z > 2160)
+        return -975 < x < 562 and 1310 < z < 2840 and (x > -475 or z > oxford_north - 5)
 
     class Handler(osmium.SimpleHandler):
         def node(self, node):

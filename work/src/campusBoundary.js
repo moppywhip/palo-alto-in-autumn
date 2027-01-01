@@ -9,11 +9,11 @@ export const campusEdge=[
  [-461,20],[-487,31],[-536,53.2],[-536,93.34],
  [-492,74.46],[-432,49.31],[-434,82],[-438,119],[-447,185],
  [-444,233],[-481,433],[-521,667],[-526,708],
- [-579,1050],[-634,1404],[-662,1596],[-728,1832],[-815.47,2165],
+ [-579,1050],[-634,1404],[-662,1596],[-728,1832],[-808.903,2140],
  // The city survey covers Staunton Court and Oxford up to Yale.
  // Turn at its northwest corner. The campus source tapers off to the
  // southwest and has no walk surface on the Yale block.
- [-953,2165],[-953,2805]
+ [-953,2140],[-953,2805]
 ]
 // The parcel across Arboretum runs from the rear drive, around the
 // chamfered entrances and along the garden path to the garage. Keep the
