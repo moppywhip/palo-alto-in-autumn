@@ -14,9 +14,9 @@ const white=0xf2ebda,aluminum=0xb7b39d,fence=0x70634e
 const low=3.217,peak=3.879,half=7.286,w=half-.477,depth=10.554
 const frame=f=>f.sub(-244.127,-238.163,-pi/2+.008)
 const p=apron(),q=frame(ash(null))
-p.put(q,[-w-.51,-.496,w+.61,-.501,w+.639,5.714,-w-.843,5.654],.153,0xbab4a4,M.CONCRETE)
+p.put(q,[-w-.51,-.496,w+.61,-.501,w+.639,5.741,-w-.843,5.796],.153,0xbab4a4,M.CONCRETE)
 for(let s of [-1,1])p.put(q,[s*6.186,.592,s*1.478,.589,s*1.493,5.623,s*6.183,5.657],.175,0x69743d,M.GRASS)
-p.put(q,[-w-.862,5.643,-w-.923,-9.562,-w+.069,-9.552,-w+.071,5.613],.157,0xbfb4a3,M.CONCRETE)
+p.put(q,[-w-.862,5.785,-w-.923,-9.562,-w+.069,-9.552,-w+.071,5.776],.157,0xbfb4a3,M.CONCRETE)
 function gable(q,l){
  q.box(0,1.618,-depth/2,w*2,3.251,depth,paint,M.STUCCO,14)
  const slope=x=>peak-Math.abs(x)*(peak-low)/half

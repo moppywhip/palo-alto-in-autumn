@@ -19,7 +19,7 @@ export const picketWalk=p
 // The car is parked just inside the dropped sidewalk.
 const silver=lot(row(-307.268,-227.377,0,0,.016,[[11,12]],4.187,false))
 export const houseCar=silver.add
-function fence(f,l,g,from,to,c,h,pickets=false){
+export function fence(f,l,g,from,to,c,h,pickets=false){
  const q=span(f,...from,...to)
  if(g)return wall(g,f,...from,...to,.073)
  const w=q.len,n=Math.round(w/(pickets?.179:.236))

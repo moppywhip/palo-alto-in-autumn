@@ -14,6 +14,10 @@ import {frontLot,yard,yardCars} from './calCollegeWestCourt.js'
 import {garage,garageCars} from './calCollegeWestGarage.js'
 import {yaleHouse} from './calCollegeWestHouses.js'
 import {garden,houseCar,picketWalk} from './calCollegeWestYards.js'
+import {galleryHome} from './calCollegeWestBalcony.js'
+import {stauntonReturn} from './calCollegeWestRear.js'
+import {oxfordPair} from './calCollegeWestBays.js'
+import {cottageHome} from './calCollegeWestPorch.js'
 function classrooms(f,l,g){
  office580(f,l,g)
  lessons(f,l,g)
@@ -33,6 +37,7 @@ function picket(f,l,g){
  yaleHouse(f,1,l,g)
  garden(f,l,g)
 }
+export const collegeNorth=[oxfordPair,cottageHome,...stauntonReturn,galleryHome]
 export const collegeWest=[
  {...site(44527,classrooms,(f,g)=>classrooms(f,0,g),schoolWalk),extra:addCars},
  {...site(44495,corner,(f,g)=>corner(f,0,g),cornerWalk),extra:stauntonCars},

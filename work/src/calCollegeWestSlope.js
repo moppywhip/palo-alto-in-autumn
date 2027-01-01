@@ -72,7 +72,7 @@ function descent(f,l,g){
    }
   }
  }
- f.box(deep-.013,-.239,center,.154,3.465,2*knee+.072,steel,M.CONCRETE,3)
+ f.box(deep-.013,-.239,center,.154,3.465,2*knee+.072,steel,M.CONCRETE,12)
  for(let v of [n,z]){
   f.box((deep+edge)/2,.284,v,edge-deep+.052,4.596,.183,0x6f6b61,M.STUCCO,3)
   f.box((start+edge)/2,-.254,v,start-edge-.083,2.763,.168,0x928c7e,M.CLAP,31)
@@ -120,7 +120,7 @@ function entrance(f,l,g,s){
 export function rampAndSteps(f,l,g){
  descent(f,l,g)
  for(let s of [-1,1]){
-  hedge(f,g,l,-239.61,center+s*4.631,-239.64,center+s*9.724,1.977,1.312)
+  hedge(f,g,l,-239.61,center+s*4.631,-239.64,center+s*9.251,1.828,1.279)
   entrance(f,l,g,s)
  }
 }
