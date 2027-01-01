@@ -64,6 +64,9 @@ export function follow(g,points,r=.339,limit=.115){
 // The highest surface at foot level must be the expected material.
 // Interpolate each triangle so the same check works for ramps and steps.
 export function checkPaving(g,extras,checks,ceiling=1.1){
+ const heights=checks.map(([x,z])=>g.height(x,z))
+ const limits=heights.map(h=>typeof ceiling==='function'?ceiling(h):ceiling)
+ const top=Math.max(...limits)
  for(const l of [0,1,2]){
   const b=new Batch()
   b.growth=[]
@@ -74,18 +77,18 @@ export function checkPaving(g,extras,checks,ceiling=1.1){
    const i=b.i[j]
    if(b.n[4*i+1]<105)continue
    const [ax,ay,az]=vertex(i),[bx,by,bz]=vertex(b.i[j+1]),[cx,cy,cz]=vertex(b.i[j+2])
-   if(Math.min(ay,by,cy)>ceiling)continue
+   if(Math.min(ay,by,cy)>top)continue
    const u=bx-ax,v=bz-az,s=cx-ax,t=cz-az,det=u*t-v*s
    if(Math.abs(det)<1e-9)continue
    for(const [k,[x,z]]of checks.entries()){
     const p=((x-ax)*t-(z-az)*s)/det,q=((z-az)*u-(x-ax)*v)/det
     if(p<0||q<0||p+q>1)continue
     const y=ay+(by-ay)*p+(cy-ay)*q
-    if(y<=ceiling&&y>levels[k][0])levels[k]=[y,b.n[i*4+3]]
+    if(y<=limits[k]&&y>levels[k][0])levels[k]=[y,b.n[i*4+3]]
    }
   }
   for(const [k,[x,z,want,tolerance=.004]]of checks.entries()){
-   const [y,mat]=levels[k],h=g.height(x,z)
+   const [y,mat]=levels[k],h=heights[k]
    assert.equal(mat,want,'coverage level '+l+' at '+[x,z])
    assert(Math.abs(y-h)<tolerance,'render and floor disagree at '+[x,z,y,h])
   }

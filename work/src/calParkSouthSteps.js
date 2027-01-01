@@ -7,6 +7,8 @@ import {pots} from './garden.js'
 import {site,east,west,plant,solid,glass} from './calParkFrame.js'
 import {stucco,shaded,white,ink,stone,lead,darkWindow,drain} from './calParkSpans.js'
 import {roof,apron,finial} from './calParkSouthTile.js'
+import {parkEnd} from './calParkSouthEnd.js'
+import {grantRamp,rampGround} from './calParkSouthRamp.js'
 
 function lights(q,l,n,w,first=0,end=3){
  for(let i=0;i<n;i++){
@@ -88,12 +90,7 @@ function stepped(f,l,g){
   if(i)lights(f.sub(x-.007,z+2.287,west),l,1,3.721)
   if(i<4)lights(f.sub(X+.008,Z-2.46,east),l,1,3.984,1)
  }
- // A sheltered walk across the end of the row.
- const q=f.sub(254.228,272.903,west)
- if(g)return
- for(const j of [-1,0,1])lights(q.sub(j*4.011,0),l,1,3.821)
- drain(q,-5.839,9.021)
- drain(q,5.933,9.004)
+ parkEnd(f,l,g)
 }
 
 // 2581 Park. The lower wing wraps a pool court. Its narrow return
@@ -129,6 +126,7 @@ function westCourt(f,l,g){
 // The two wings facing the dead end on Grant follow world x,z.
 // This keeps the narrow path between buildings parallel to the track.
 function grantHouse(f,l,g){
+ grantRamp(f,l,g)
  const q=new Frame(f.b)
  solid(q,g,-271.512,2694.831,-265.263,2705.171,9.112,stucco)
  solid(q,g,-265.255,2694.302,-254.784,2706.769,8.916,white)
@@ -234,7 +232,7 @@ function pool(f,l,g){
 }
 
 export const southSteps=[
- site(65565,11.527,grantHouse),
+ site(65565,11.527,grantHouse,rampGround),
  site(65566,12.173,westCourt),
  site(65568,11.661,stepped),
  site(65569,4.002,pool),
