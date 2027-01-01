@@ -3,6 +3,9 @@
 // porches and open ground) must apply before both walking and rendering.
 import {calAsh} from './calAsh.js'
 import {calYale} from './calYale.js'
+import {oliveCourt} from './calYaleOliveCourt.js'
+import {yaleGrey} from './calYaleGrey.js'
+import {oliveFlats} from './calYaleOlive.js'
 import {yaleCorner} from './calYaleCottage.js'
 import {yaleFlats} from './calYaleFlats.js'
 import {calOxford} from './calOxford.js'
@@ -31,7 +34,7 @@ import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 import {yaleRims} from './calYaleRims.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...yaleFlats,...yaleCorner,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

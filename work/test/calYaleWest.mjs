@@ -3,6 +3,9 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {localSites} from '../src/localSites.js'
+import {oliveCourt} from '../src/calYaleOliveCourt.js'
+import {yaleGrey} from '../src/calYaleGrey.js'
+import {oliveFlats} from '../src/calYaleOlive.js'
 import {yaleCorner} from '../src/calYaleCottage.js'
 import {yaleFlats} from '../src/calYaleFlats.js'
 import {onRamp} from '../src/crosswalk.js'
@@ -10,7 +13,7 @@ import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const w=new World(data),g=w.nav,f=ash(null)
-const ids=[...yaleFlats,...yaleCorner]
+const ids=[...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt]
 const where=({x,z})=>atAsh(x,z).map(n=>+n.toFixed(3))
 let steps=0,highest=0
 function follow(path,increment,limit){
@@ -63,8 +66,19 @@ both([[-324.32,-158.595],[-330.21,-158.595]],.032)
 both([[-324.18,-150.517],[-345.237,-150.705]],.031)
 for(let pos of [[-330.734,-159.81],[-330.803,-157.056],[-326.65,-177.3],[-334.529,-152.694],[-338.48,-149.06],
  [-326.639,-166.746],[-333.263,-190.798],[-332.643,-184.528]])blocked(...pos)
-const ramps=g.aprons.filter(k=>k[7]===44405||ids.some(t=>t.id===k[7]))
-assert.equal(ramps.length,4)
+both([[-325.12,-141.742],[-331.802,-141.742]],.141)
+both([[-325.28,-133.501],[-348.912,-133.521]],.037)
+for(let offset of [-.081,0,.081]){
+ both([[-331.611,-135.121+offset],[-337.809,-135.121+offset]],.165)
+}
+for(let point of [[-332.121,-141.742],[-334.859,-134.503],[-338.591,-135.132]])blocked(...point)
+both([[-325.278,-129.046],[-329.312,-129.046]],.153)
+both([[-325.236,-138.874],[-325.537,-117.787]],.042)
+for(let point of [[-329.7,-129.046],[-328.05,-132.21],[-328.03,-124.969]])blocked(...point)
+both([[-345.51,-133.614],[-350.65,-133.566],[-351.019,-137.361],[-354.07,-137.361],[-354.07,-145.487]],.052)
+for(let point of [[-362.31,-144.16],[-356.75,-144.23],[-358.19,-141.493]])blocked(...point)
+const ramps=g.aprons.filter(k=>ids.some(t=>t.id===k[7]))
+assert.equal(ramps.length,5)
 for(const r of ramps){
  const [x,z,u,v,W,h,flare,id]=r
  for(let s=-W+.011;s<W;s+=.112){
