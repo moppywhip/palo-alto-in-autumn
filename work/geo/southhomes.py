@@ -108,6 +108,13 @@ def city_shapes(data, geoms):
             continue
         if key in rinconada:
             g = Polygon(np.reshape(rinconada[key],(-1,2)))
+        if key == 44385:
+            # The earlier Yale outbuilding has ground returns along
+            # its full length. The gable above the two present doors
+            # is a separate cluster 10 m nearer the street.
+            from southstreets import cal_polygon
+            g = cal_polygon([(-337.46,-162.11),(-330.55,-162.11),
+                             (-330.55,-155.12),(-337.46,-155.12)])
         if key == 65546:
             # The older roof outline projects into the Sherman turning
             # head. The twin porticos end at the outer edge of the walk.
