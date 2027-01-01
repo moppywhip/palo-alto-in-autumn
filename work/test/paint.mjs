@@ -23,7 +23,9 @@ const avenue=dedicated.filter(([x,z])=>x< -220&&x> -760&&z>2450&&z<2732)
 const additions=[
  [-55.428,-107.087,1.258],[-55.978,-94.594,.954], // Cambridge at Peral
  [237.955,190.052,1.294],[250.116,190.048,1.433], // Grant at Park
- [-223.288,-193.225,1.163] // Staunton at College
+ [-223.288,-193.225,1.163], // Staunton at College
+ [-179.368,-215.09,1.296],[-149.293,-203.824,1.143], // El Camino north of College
+ [-213.752,210.709,1.388],[-181.885,210.968,1.012] // Grant to the Mayfield gate
 ]
 const ramps=new Set()
 if(d.oldPaloAlto)for(const [u,v,width]of additions){
