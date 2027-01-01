@@ -6,6 +6,7 @@ import {bush,tuft} from './garden.js'
 import {lot,row,lip,hedge,tarmac,bed} from './calYaleLots.js'
 import {ash,apron,wall,bollard,atAsh} from './calAshPlan.js'
 import {service} from './calAshMasonry.js'
+import {joint555} from './calOxfordCollegeParking.js'
 import {facet,span} from './willowApproachCraft.js'
 
 const p=apron(),f=ash(null)
@@ -15,9 +16,9 @@ const h=.573,grade=z=>tarmac+Math.min(1,Math.max(0,(z-near)/run))*(h-tarmac)
 const bays=lot(row(-284.161,-188.293,.008,2.751,pi+.006,[[5,21],0,0,[10,1,true],0],5.226))
 p.put(f,[-309.969,-191.327,-290.413,-191.182,-289.831,-191.111,-289.779,-151.887,
  -309.963,-151.773],tarmac,0x716f6c,M.ROAD)
-p.put(f,[-289.732,-191.125,-270.274,-191.044,-270.406,-175.833,-270.646,-166.19,
+p.put(f,[-289.732,-191.125,...joint555,
  -271.892,-163.24,-287.073,-164.191,-287.155,-169.854,-289.711,-169.8],
- tarmac,0x656361,M.ROAD)
+ tarmac,0x656361,M.ROAD,.03,1)
 p.put(f,[-290.082,-191.19,-287.564,-191.16,-287.59,-169.422,-290.17,-169.477],
  .158,0x767475,M.GRAVEL)
 for(let i=0;i<8;i++){

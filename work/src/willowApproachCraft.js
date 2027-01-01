@@ -25,9 +25,11 @@ export const square=(x,z,w,d)=>[x-w/2,z+d/2,x+w/2,z+d/2,x+w/2,z-d/2,x-w/2,z-d/2]
 // walking close to an edge never leaves a shoe above the paving.
 export function pavement(){
  const slabs=[]
- const put=(f,p,y,c=0xc3b6a4,m=M.CONCRETE,base=.03)=>{
+ // A flat joint with a neighbouring slab has a single edge wall.
+ // openEdge is the index of the first vertex along that joint.
+ const put=(f,p,y,c=0xc3b6a4,m=M.CONCRETE,base=.03,openEdge=-1)=>{
   const points=ring(f,p)
-  slabs.push({points,y,c,m,base,box:bounds(points)})
+  slabs.push({points,y,c,m,base,openEdge,box:bounds(points)})
  }
  function grade(x,z){
   let h=null
@@ -37,9 +39,10 @@ export function pavement(){
   return h
  }
  function draw(b){
-  for(const {points,y,c,m,base} of slabs){
+  for(const {points,y,c,m,base,openEdge} of slabs){
    b.poly([points],y,c,m)
    for(let j=points.length-2,i=0;i<points.length;j=i,i+=2){
+    if(j===2*openEdge)continue
     const x=points[j],z=points[j+1],X=points[i],Z=points[i+1]
     b.quad([x,base,z],[X,base,Z],[X,y,Z],[x,y,z],tint(c,.86),m)
    }

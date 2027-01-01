@@ -100,5 +100,6 @@ for(let [x,z,a,k,color,y]of parked.lotCars){
   assert(Math.abs(y-g.height(Q.x,Q.z))<.008,'Wheel at '+where(Q))
  }
 }
-const triangles=checkSiteFaces(collegeWest,data,localSites)
+// Include the strip shared by two independently streamed parking courts.
+const triangles=checkSiteFaces([...collegeWest,localSites[44528]],data,localSites)
 console.log({steps,aprons:cuts.length,cars:parked.lotCars.length,combinedTriangles:triangles})

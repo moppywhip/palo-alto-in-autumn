@@ -32,10 +32,12 @@ export function lot(...rows){
   },
   mark(f,l){
    if(!l)return
-   for(let {x,z,dx,dz,a,park,length,stop} of rows){
+   for(let {x,z,dx,dz,a,park,length,stop,endInset=0} of rows){
     for(let i=0;i<=park.length;i++){
      const q=f.sub(x+(i-.5)*dx,z+(i-.5)*dz,a)
-     q.flat(0,tarmac+.005,0,length,.081,stripe,M.WHITELINE)
+     // At a corner where two banks meet, stop the final line short.
+     const inset=i===park.length?endInset:0
+     q.flat(-.5*inset,tarmac+.005,0,length-inset,.081,stripe,M.WHITELINE)
      if(!stop||i===park.length)continue
      const p=f.sub(x+i*dx,z+i*dz,a)
      p.box(2.174,tarmac+.062,0,.203,.124,1.624,cream,M.AGGREGATE,31)
@@ -53,7 +55,10 @@ export function arrow(q){
 export function access(q){
  q.flat(0,tarmac+.009,0,1.578,1.578,blue,M.WHITELINE)
  const y=tarmac+.012
- const flat=(x,z,w,d,a=0)=>q.sub(x,z,a).flat(0,y+.003,0,w,d,stripe,M.WHITELINE)
+ // Paint the touching strokes in successive coats so two white
+ // edges never fight each other as the camera crosses the stall.
+ let coat=y+.002
+ const flat=(x,z,w,d,a=0)=>q.sub(x,z,a).flat(0,coat+=.0006,0,w,d,stripe,M.WHITELINE)
  const ball=(x,z,r,c,h)=>{
   const pt=a=>q.p(x+r*cos(a),h,z+r*sin(a))
   for(let i=0;i<14;i++)q.b.tri(q.p(x,h,z),pt((i+1)*pi/7),pt(i*pi/7),c,M.WHITELINE)
@@ -74,7 +79,7 @@ export function stripedLot(q,l,len=5.326,w=1.646){
  }
  const m=Math.ceil(len/.636)
  for(let i=0;i<m;i++){
-  const x=(i+.5)*len/m-len/2,z=Math.min(w/2,len/2-Math.abs(x))
+  const x=(i+.5)*len/m-len/2,z=Math.min(w/2,len/2-Math.abs(x)-.07)
   q.sub(x,0,pi/4).flat(0,tarmac+.006,0,2.799*z,.069,stripe,M.WHITELINE)
  }
 }

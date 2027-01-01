@@ -118,7 +118,7 @@ function westPatio(q,l,g){
  r.box(7.672,2.707,1.154,15.579,.161,2.514,cream,M.TIN)
  for(let i=0;i<=5;i++)r.box(i*3.043,1.499,2.114,.132,2.776,.14,0x66715e,M.PLANK,31)
  for(let b of [r.sub(7.594,2.137),r.sub(0,1.063,pi/2),r.sub(15.179,1.061,-pi/2)]){
-  const w=b.a===r.a?15.197:2.131
+  const w=b.a===r.a?15.197:2.014
   b.box(0,.699,0,w,1.196,.071,0x546052,M.VERTICAL_SIDING,31)
   b.box(0,1.97,0,w,.109,.12,0x758370,M.PLANK)
   if(!l)continue
