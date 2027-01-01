@@ -1,0 +1,180 @@
+"""Materials for the Stanford Inner Quad. All charts are drawn at bake time."""
+from functools import lru_cache
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+from court_carving import atlas
+from court_stone import noise
+from pieces import typeset
+
+
+# One diamond diagonal, in metres. Each date fills a single tile.
+pitch = .836
+across = 6
+
+
+@lru_cache(None)
+def dates(first):
+    """A sheet of individual bronze castings and the polished numerals.
+
+    Each 170 px square contains the diagonal of a whole marker. Keep a
+    margin around the diamond so dates never bleed into the adjoining year.
+    """
+    side = 170
+    n = across*side
+    w = pitch*1000.
+    rng = np.random.default_rng(first)
+    inset = Image.new('L',(n,n))
+    perimeter = Image.new('L',(n,n))
+    chisel = ImageDraw.Draw(inset)
+    joint = ImageDraw.Draw(perimeter)
+    random = np.empty((n,n))
+    for row in range(across):
+        for col in range(across):
+            year = first+row*across+col
+            x,y = col*side+side//2,row*side+side//2
+            def line(r):
+                return [(x,y-r),(x+r,y),(x,y+r),(x-r,y),(x,y-r)]
+            # In the early years the inner panel and border are narrower.
+            border = 3 if year<1921 else 4
+            chisel.line(line(73),255,width=border+1,joint='curve')
+            chisel.rectangle((x-38,y-38,x+38,y+38),outline=255,width=border)
+            joint.polygon(line(81),255)
+            joint.line(line(78),171,width=1)
+            if year in range(1892,1918):
+                face,span,height='Times New Roman Bold',53,48
+            elif year<1942:
+                face,span,height='Georgia',58,47
+            elif year<1990:
+                face,span,height='Arial',56,49
+            elif year<2001:
+                face,span,height='Times New Roman Bold',53,51
+            else:
+                face,span,height='Arial',48,52
+            typeset(inset,'%02d'%(year%100),(x-span//2,y-height//2,span,height),255,face)
+            random[y-side//2:y+side//2,x-side//2:x+side//2]=rng.uniform(-10,12)
+    fine = rng.standard_normal((n,n)).astype('f')
+    fog,wear,chip,streak = [noise(rng,n,i) for i in (29,79,315,86)]
+    shine = np.array(inset.filter(ImageFilter.GaussianBlur(.53)))/255.
+    border = np.array(perimeter.filter(ImageFilter.GaussianBlur(.41)))/255.
+    rim = np.array(inset.filter(ImageFilter.MaxFilter(3)))/255.-shine
+    patina = np.clip(1.39*fog+.8*chip+.91*wear-2.4,0.,1.)
+    bronze = (np.array([121.,78.,48.])+(6.*wear+7.*fog+4.*fine+3.*chip+random)[:,:,None]
+              +np.array([-17.,8.,7.])*patina[:,:,None])
+    nickel = np.array([208.,200.,181.])+(9.*fog+7.*streak+4.*fine)[:,:,None]
+    rgb = bronze+(nickel-bronze)*shine[:,:,None]
+    rgb -= (18.*rim)[:,:,None]
+    rgb = 45.+(rgb-45.)*border[:,:,None]
+    mm = .19*chip+.12*wear+.065*fine+1.38*shine-.44*rim-5.*(1.-border)
+    sheet=atlas(rgb,mm,(across*w,across*w),.93,'class bronze')
+    sheet['pbrMetallicRoughness']['roughnessFactor']=.32
+    return sheet
+
+
+def casting(year):
+    page,slot=divmod(year-1892,across**2)
+    row,col=divmod(slot,across)
+    return dates(1892+page*across**2),np.array([col+.5,row+.5])
+
+
+@lru_cache(None)
+def cobbles():
+    """Small rust and plum blocks, worn high spots and rounded edges."""
+    n=1280
+    span=4680.
+    rng=np.random.default_rng(1891)
+    y,x=(np.indices((n,n),dtype='f')+.5)*(span/n)
+    mortar,chip,wear,wash=[noise(rng,n,k) for k in (90,357,32,8)]
+    grain=rng.standard_normal((n,n)).astype('f')
+    # Narrow courses bend slightly at the ends, but meet across the seam.
+    x+=1.12*chip+1.57*wear+1.31*mortar
+    y+=1.21*chip+1.94*mortar+3.1*noise(rng,n,11)
+    y%=span
+    rows,cols=54,57
+    edge=np.r_[0.,np.cumsum(rng.uniform(86.,105.,rows))]
+    edge*=span/edge[-1]
+    row=np.searchsorted(edge,y)-1
+    x=(x+rng.uniform(-22.,22.,rows)[row])%span
+    col=np.floor(x*cols/span).astype(int)
+    a=np.abs(x-(col+.5)*span/cols)-span/(2*cols)+9.
+    b=np.maximum(edge[row]-y,y-edge[row+1])+9.
+    depth=(9.-np.hypot(np.maximum(a,0.),np.maximum(b,0.))
+           -np.minimum(np.maximum(a,b),0.)+.74*grain+.58*mortar)
+    shoulder=np.clip((depth-1.3)/10.,0,1)
+    joint=np.clip((5.-depth)*.236,0.,1.)
+    course=rng.normal(0.,10.,(rows,cols))[row,col]
+    hue=rng.normal(0.,1.,(rows,cols))[row,col]
+    rub=3.8*chip+3.1*mortar+5.2*grain+4.*wash+3.5*wear+course
+    rgb=(np.array([148.,111.,95.])+rub[:,:,None]
+         +hue[:,:,None]*np.array([-5.,4.,5.])+(shoulder*(1.-shoulder)*21.)[:,:,None])
+    rgb+=joint[:,:,None]*(np.array([67.,57.,45.])+rub[:,:,None]*.52-rgb)
+    mm=(.28*chip+.12*grain+.16*wear+.27*mortar+
+        (1.-(1.-shoulder)**2)*(5.4+course*.092)-joint*1.51)
+    return atlas(rgb,mm,(span,span),.82,'Inner Quad setts')
+
+
+@lru_cache(None)
+def coping():
+    """Bush-hammered grey granite, with small inclusions of dark mica."""
+    rng=np.random.default_rng(102789)
+    n=512
+    fog,grain,pepper=[noise(rng,n,k) for k in (9,184,361)]
+    quartz=4.*fog+7.*grain+9.*pepper-24.*np.clip(-1.66-pepper,0.,1.)
+    rgb=np.array([172.,166.,157.])+quartz[:,:,None]
+    return atlas(rgb,.21*grain+.27*pepper,(1240.,1240.),.89,'granite curb')
+
+
+@lru_cache(None)
+def lining():
+    """Lightly dressed bed joints in the reveal of the west archway."""
+    n=1024
+    rng=np.random.default_rng(1189)
+    size=3660.
+    y,x=(np.indices((n,n),dtype='f')+.5)*(size/n)
+    grit,scuff,wash,streak=[noise(rng,n,k) for k in (407,99,14,39)]
+    y=(y+.86*grit+1.24*scuff)%size
+    row=(y//305.).astype(int)
+    x=(x+(row%2)*305.+1.4*scuff+.7*grit)%size
+    col=(x//610.).astype(int)
+    dist=np.minimum(152.5-np.abs(y%305.-152.5),305.-np.abs(x%610.-305.))
+    seam=np.clip(1.-dist/6.5,0.,1.)
+    bevel=np.clip(1.-dist/19.,0.,1.)
+    tone=rng.uniform(-7.,7.,(12,6))[row,col]
+    rgb=np.array([197.,172.,135.])+(tone+6.*wash+2.*streak+4.*grit-35.*seam)[:,:,None]
+    mm=.16*grit+.58*scuff+.42*streak+1.7*wash-2.2*seam-1.9*bevel
+    return atlas(rgb,mm,(size,size),.87,'dressed travertine')
+
+
+@lru_cache(None)
+def centennial():
+    # The lighter diamond lies in line with the long axis of the passage.
+    # Only the border is clear in the street view. Use the dates of the
+    # centenary in lieu of guessing the surrounding inscription.
+    n=512
+    mask=Image.new('L',(n,n))
+    draw=ImageDraw.Draw(mask)
+    for r,width in ((248,7),(223,3),(207,2)):
+        draw.line([(256,256-r),(256+r,256),(256,256+r),(256-r,256),(256,256-r)],
+                  255,width=width,joint='curve')
+    draw.rectangle((137,137,375,375),outline=255,width=6)
+    draw.rectangle((144,144,368,368),outline=255,width=2)
+    for year,y in ((1891,181),(1991,272)):
+        typeset(mask,str(year),(168,y,176,56),255,'Times New Roman')
+    draw.line([(191,255),(321,255)],255,width=2)
+    for a in range(4):
+        for i in range(2):
+            x=21+i*14
+            c=256
+            draw.ellipse((c-3,x-3,c+3,x+3),255)
+        mask=mask.transpose(Image.Transpose.ROTATE_90)
+        draw=ImageDraw.Draw(mask)
+    cut=np.array(mask.filter(ImageFilter.GaussianBlur(.7)))/255.
+    rng=np.random.default_rng(1991)
+    tarnish,stamp,wear=[noise(rng,n,k) for k in (6,94,42)]
+    tone=7.*wear+6.*tarnish+4.*stamp
+    rgb=np.array([202.,179.,139.])+(tone-95.*cut)[:,:,None]
+    relief=.051*stamp+.08*tarnish-1.62*cut
+    plate=atlas(rgb,relief,(1000.*pitch,)*2,.96,'centennial bronze')
+    plate['pbrMetallicRoughness']['roughnessFactor']=.34
+    return plate

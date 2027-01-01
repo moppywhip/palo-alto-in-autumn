@@ -23,6 +23,8 @@ from source import inputs, cache, correct, work
 import memorial
 import memorial_court
 import court_portal
+import quad_walk
+import quad_gateway
 import burghers
 import memorial_room
 import memorial_arch
@@ -310,6 +312,7 @@ class District:
             coords = convert(a['POSITION'])
             if name==court_portal.hall:
                 ix=court_portal.retain(material.get('name',''),coords,ix)
+                ix=quad_gateway.retain(material.get('name',''),coords,ix)
                 if not len(ix):
                     continue
             if name==memorial.hall:
@@ -450,8 +453,16 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if name==court_portal.hall:
+                v,ix=quad_gateway.stones(material.get('name',''),v,ix,self.library)
             if name==court_portal.hall and material.get('name')=='quad_walk_tiles':
                 v,ix=court_portal.clear_walk(v,ix)
+                arcade=quad_walk.inner(v['p'][ix])
+                if arcade.any():
+                    self.overlay(None,quad_walk.floor(v['p'][ix[arcade]]),'ground','Inner Quad galleries')
+                    ix=ix[~arcade]
+                    if not len(ix):
+                        continue
                 mid=v['p'][ix].mean(axis=1)
             if name in green_library.halls:
                 v,ix=green_library.retain(name,material.get('name'),v,ix)
@@ -506,6 +517,10 @@ class District:
                 if not len(ix):
                     continue
                 if name=='ground/ground-bundle-png.glb':
+                    if ni in (999,1007) and material.get('name')=='ground_3abfe81c':
+                        quad_walk.approach(ni,v)
+                    if ni in (272,273,274,275) and material.get('name')=='ground_6f3fddde':
+                        quad_walk.square(v,self.library)
                     ix=anderson.ground(ni,material.get('name',''),v,ix)
                     ix=rodin.ground(ni,material.get('name',''),v,ix)
                     if self.court:
@@ -550,6 +565,8 @@ class District:
             self.partition(v,ix,mid)
         if name==court_portal.hall and self.in_bounds(*court_portal.datum[::2]):
             self.overlay(None,court_portal.passage(),'buildings','Main Quad portal')
+            self.overlay(None,quad_gateway.passage(),'buildings','West gate')
+            self.overlay(None,quad_gateway.doorsteps(),'ground','West gate beds')
         if name==bing.hall:
             self.overlay(None,bing_lobby.floors(),'ground','Bing foyer')
             self.overlay(None,bing_lobby.foyer(),'buildings','Bing curtain wall')

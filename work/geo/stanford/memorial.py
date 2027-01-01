@@ -32,7 +32,11 @@ def undercourt(points):
     # Taper to zero under the neighbouring buildings, well before the
     # junction between the Oval and the Memorial Court terrain surveys.
     edge = np.minimum(np.minimum(d-6.,211.-d),85.-abs(u))
-    points[:,1] -= np.clip(edge*.006,0.,.106)
+    gallery = np.minimum(np.minimum(d+1.,122.-d),116.-abs(u))
+    # Two back rows beside the church abut the steepest soil triangles.
+    nave = np.minimum(np.minimum(d-2.,42.-d),43.-abs(u))
+    points[:,1] -= np.maximum(np.clip(np.maximum(edge,gallery)*.006,0.,.106),
+                              np.clip(nave*.011,0.,.155))
 
 
 class Portico:

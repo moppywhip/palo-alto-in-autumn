@@ -11,6 +11,7 @@ import shapely as sh
 from boundary import clip_faces
 from court_carving import moulding, pavement, motion_study
 import memorial_court as court
+import quad_walk
 from pieces import Pieces, panels, revolve
 from streetscape import faces
 
@@ -485,7 +486,8 @@ def gallery():
                 t,u = section(lo),section(hi)
                 for i,part in enumerate((quads,kerb,lip)):
                     part.append([t[i],u[i],u[i+1],t[i+1]][::sign])
-    uv = np.asarray(quads)[:,:,[0,2]]@np.array([[1.,-1.],[1.,1.]])/(3.6576*np.sqrt(2.))
+    xyz = np.einsum('...i,ij->...j',quads,frame)+datum
+    uv = quad_walk.paving_uv(quad_walk.local(xyz)[:,:,::2])
     yield panels(frame,datum,quads,[255]*3,pavement(),uv)
     yield panels(frame,datum,kerb,[197,174,145],{'name':'gallery granite'})
     yield panels(frame,datum,lip,[143,124,106],{'name':'gallery granite'})
