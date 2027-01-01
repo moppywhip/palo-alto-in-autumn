@@ -24,7 +24,7 @@ int main(){@autoreleasepool{try{
   check(!g.directory&&g.destination==8,"Return from Stanford sights to landmarks");
  }
  if(c.street.bands.size()>1||g.bryant.size.height){
-  check(c.street.bands.size()==5&&g.south()==2930.f&&g.west()<=-916.f,"Southern map and routes disagree");
+  check(c.street.bands.size()==6&&g.south()==2930.f&&g.west()<=-916.f,"Southern map and routes disagree");
   check(NSMaxY(g.mapSheet)>2930&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
   check(g.inSouth(-824,2666)&&g.inSouth(-724,2666)&&g.inSouth(-700,2825)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
   check(g.inSouth(-688,2851)&&!g.inSouth(-688,2859)&&g.inSouth(-816,2835)&&!g.inSouth(-562,2835),"Sheridan gardens");
@@ -33,6 +33,7 @@ int main(){@autoreleasepool{try{
   check(g.inSouth(-350,2736)&&g.inSouth(-256,2768)&&!g.inSouth(-255,2760)&&!g.inSouth(-350,2769),"Park Boulevard ends");
   check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&g.inSouth(-946,2222)&&g.inSouth(-1147,2330)&&!g.inSouth(-1148,2330),"Oxford approaches");
   check(g.inSouth(-976,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-977,2200),"Oxford northern sidewalk");
+  check(g.inSouth(805,1692)&&g.inSouth(884,1868)&&!g.inSouth(854,1869),"Both Lowell walks and Tennyson");
   bool avenue=false,bryant=false;
   for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
    avenue|=[label[0] isEqualToString:@"California Ave"];
@@ -45,6 +46,7 @@ int main(){@autoreleasepool{try{
   check(g.destination==g.nearbySight(),"Select the nearest local sight");
   check(!g.directory&&[c.targets[g.destination][@"id"] isEqual:@"walk:cal-ave"],"South landmark at California Avenue");
   check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Map should open over California Avenue");
+  sight(@"658 Lowell",@"walk:lowell658");
   sight(@"2257 Bryant",@"walk:bryant2257");
   sight(@"Bryant at North California",@"walk:bryant-cross");
   sight(@"Bryant Street Bikeway",@"walk:bikeway");

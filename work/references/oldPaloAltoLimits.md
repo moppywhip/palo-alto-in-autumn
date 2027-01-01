@@ -2,6 +2,16 @@
 
 The render boundary, collision grid and printed map share the same street edges. The player limits step inward from the larger collection area so houses, trees and cars on the far side of each street still appear. The sources are the [Palo Alto city road and roof outlines](https://opengis.cityofpaloalto.org/OpenGisData/), the [2025 Santa Clara County aerial survey](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) and the street views linked from the corresponding block notes.
 
+## From Coleridge across Lowell
+
+Between z 1453 and z 1868 the playable grid keeps its old eastern limit of x 884. That leaves the two Middlefield walks connected to Coleridge, Lowell and Tennyson. At z 1868 the grid narrows to x 397. The last side street on the eastern extension is Tennyson.
+
+The collection area extends from x 466 to 938 and from z 1608 to 1925 in addition to the previous survey. Coleridge crosses the short join at x 466. The city road edges and walks taper into the earlier survey on Cowper, Webster and Middlefield. Their widths at the join are interpolated. Lowell ends at Middlefield. The back buildings and some trees beyond Tennyson are visible across the playable edge.
+
+The [658 Lowell stop](lowell658.md) uses an individual reconstruction. Other buildings in the extension use the city's footprints, estimated elevations and residential details unless separately documented. The street trees use the city inventory and canopy data. On the south side of Lowell five London planes have their bases corrected to the planting strip.
+
+`test/lowellAvenue.mjs` follows the actual player collision paths across the joins and the six junctions at Lowell and Tennyson. It also checks the transition from the sidewalk to the paths and gates at 658. `test/oldPaloAltoGrid.mjs` checks the stepped outline in the printed map, route cache and native guide.
+
 ## From El Camino to Staunton Court
 
 The campus boundary turns west at city z 2140, where the approach to El Camino meets city RoadEdge records 2800, 2786, 2787 and 2808. The public walks reach z 2156 so that the garage and upper office entrance at 2051 El Camino fit on the same sidewalk as Oxford. The 4.87 m portal has a 356 mm flare on each side. The Oxford band extends to x −976 behind the gardens on Yale, across the Oxford intersection and past the paired drives north of College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.

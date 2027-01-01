@@ -1,10 +1,21 @@
+// @ts-check
+
 import {connected} from './campusBoundary.js'
 
 // These are outdoor approaches. They share the guide and the map with
 // walk-in doors, but don't open a room or renumber the photo journal.
 // A point on the public walk leaves room for the third-person camera.
-const view=(key,name,street,x,z,a,b,aliases='')=>({id:'walk:'+key,name,short:name,street,x,z,a,b,aliases})
+/**
+ * @template {string} Key @param {Key} key @param {string} name @param {string} street @param {number} x
+ * @param {number} z @param {number} a @param {number} b @param {string} [aliases]
+ */
+const view=(key,name,street,x,z,a,b,aliases='')=>({id:/** @type {const} */ (`walk:${key}`),name,short:name,street,x,z,a,b,aliases})
+/**
+ * @template {string} Key @param {Key} key @param {string} name @param {string} street @param {number} x
+ * @param {number} z @param {number} yaw @param {number} pitch @param {string} [aliases]
+ */
 const stop=(key,name,street,x,z,yaw,pitch,aliases)=>view(key,name,street,x,z,yaw*Math.PI/180,pitch*Math.PI/180,aliases)
+/** @type {ReturnType<typeof view>[]} */
 export const outings=[
  stop('addison','Addison Elementary School','Webster Street · Addison Avenue',688.35,756.07,16,7,'650 Addison Avenue Addison school library'),
  stop('playground','Magical Bridge Playground','Addison Elementary · Middlefield Road',836.233,793.8,168,0,'Addison swings'),
@@ -52,12 +63,15 @@ export const southernOutings=[
  stop('college-terrace','College Terrace','Yale Street · Cambridge Avenue',-899.8064,2451.6822,165.646,5.91,
   'Yale Street and Cambridge Avenue College Ave'),
  stop('mayfield-fields','Mayfield Soccer Complex','2700 El Camino Real · Page Mill Road',-837.05956,2815.61238,-126.054,2,
-  'Stanford Palo Alto Community Playing Fields turf football soccer picnic tables')
+  'Stanford Palo Alto Community Playing Fields turf football soccer picnic tables'),
+ stop('lowell658','658 Lowell Avenue','Old Palo Alto · Near Middlefield Road',805.13,1692.426,86.5,8.7,
+  '658 Lowell Ave Lowell at Middlefield')
 ]
 
 // These four views keep the same Explore IDs and standing points when
 // they also appear in the photo journal. The focus can sit across the street
 // from the public sidewalk where each visit begins.
+/** @type {Partial<Record<typeof southernOutings[number]['id'],[x:number,z:number,height:number,range:number,note:string]>>} */
 const subjects={
  'walk:cal-ave':[-566.74,2508.82,2.71,52,'Face west along the trees and café tables toward Ash Street.'],
  'walk:cal-station':[-200.22,2510.21,2.678,37,'Frame the southbound platform. The ramp beside the plaza leads under the tracks.'],
@@ -66,11 +80,13 @@ const subjects={
 }
 export const southernPhotos=Object.entries(subjects).map(([key,[fx,fz,h,range,note]])=>{
  const t=southernOutings.find(row=>row.id===key)
+ if(!t)throw new Error('Missing Explore stop '+key)
  return Object.assign(t,{fx,fz,h,range,note})
 })
 
 // Include familiar names and useful street numbers that aren't on the
 // short map label. A search still leads to the original journal stop.
+/** @type {Record<string,string>} */
 const names={
  theatre:'221 University Avenue Stanford Theater marquee',
  varsity:'456 University Avenue Varsity Theater',
@@ -95,4 +111,5 @@ const names={
  'oval-p':'Marguerite shuttle Oval',
  flomo:'FloMo'
 }
+/** @template {{id:string}} Place @param {Place[]} places */
 export const mapLandmarks=places=>places.map(p=>names[p.id]?{...p,aliases:names[p.id]}:p)

@@ -21,7 +21,8 @@ from base import read
 from northtrees import kind, metres, species
 from northhomes import tree_of, parts
 from southscan import west, north, folder
-from southgrid import extent, footprint, join, oxford_north, terrace_west
+from southgrid import (extent, footprint, join, oxford_north, terrace_west,
+                       lowell_west, lowell_top, lowell_east, lowell_south)
 from southstreets import cal_point, cal_polygon
 
 
@@ -37,7 +38,8 @@ def surface():
     y,x = np.indices(raw.shape,sparse=True)
     X,Z = canopy.xy(y,x)
     corner = (X>84)&(X<264)&(Z>1393)
-    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-230))|((Z<2939)&(X<=-353)))&(X>terrace_west-12)&(X<480)&((X>-394)|(Z>oxford_north-14))
+    east = (X<lowell_east+14)&(Z>lowell_top-14)&(Z<lowell_south+14)
+    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-230))|((Z<2939)&(X<=-353)))&(X>terrace_west-12)&((X<lowell_west+14)|east)&((X>-394)|(Z>oxford_north-14))
 
 
 def species_color(form, name):
@@ -74,6 +76,11 @@ def inventory():
         diameter = min(1.782,max(.126,metres(row.DIAMETERBR)/12))
         r = min(10.971,max(1.376,metres(row.CANOPYWIDT)*.5,h*(.141 if form==4 else .255)))
         # Independently checked street positions at the California corner.
+        # The five planes from 630 to 660 Lowell have the same address-
+        # interpolated offset in the walk. Keep the survey spacing and
+        # follow the verge centre 0.62 m behind the measured kerb.
+        if 780<x<815 and 1692.47<z<1692.49 and sp=='Platanus acerifolia':
+            z = 1691.063+(x-803.0412)*(-.00222 if x<803.0412 else .00431886)
         if 177<x<179 and 2477<z<2479:
             x,z,h,r,diameter = 176.708,2477.717,3.539,1.654,.125
         if 202<x<205 and 2447<z<2450:

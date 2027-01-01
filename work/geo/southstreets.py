@@ -15,7 +15,8 @@ from shapely.ops import polygonize, unary_union, linemerge
 from shapely import STRtree
 
 from base import read
-from southgrid import extent, footprint, join, map_layers, terrace_west
+from southgrid import (extent, footprint, join, map_layers, terrace_west,
+                       lowell_west, lowell_top, lowell_east)
 from southscan import folder
 from northstreets import add, flat, parts, patch, smooth_union
 
@@ -27,7 +28,7 @@ park = 'Park Boulevard'
 birch = 'Birch Street'
 # Keep the measured road loops closed at the south edge. The extra
 # 231 Grant roof extends beyond that edge into the context strip.
-domain = footprint.intersection(box(terrace_west,1400,500,2720)).buffer(26, join_style=2)
+domain = footprint.intersection(box(terrace_west,1400,lowell_east,2720)).buffer(26, join_style=2)
 domain = domain.union(box(terrace_west-26,2690,-930,2831))
 domain = domain.union(box(-979,2690,-324,2934)).union(box(-354,2719,-235,2773))
 domain = domain.union(box(-979,2928,-732,2948))
@@ -55,6 +56,8 @@ def dimensions(name, roadtype, x, z):
         return 3.3, .24, 2.084, 1, 0
     if x < -312 and z > 2290:
         return (7.75 if name == 'Sherman Avenue' else 6.27), .31, 1.945, 1, 0
+    if name == 'Middlefield Road':
+        return 6.36, 1.254, 1.449, 3, 1
     if name == 'High Street':
         return 4.43, 1.136, 1.492, 1, 0
     if name == 'Ramona Street':
@@ -507,39 +510,61 @@ def carriageway(axes):
     asphalt = asphalt.union(throat)
     return sh.set_precision(commercial_frontages(asphalt.union(Polygon(deck))), .001).simplify(.033)
 
-def old_sections(data, kind):
-    seam = LineString([(-380,join-.005),(466,join-.005)])
+def old_sections(data, kind, seam, axis):
     patches = []
     for k,p,*holes in data['s']:
-        if k!=kind or min(p[1::2])>=join or max(p[1::2])<join-.005:
+        if k!=kind or max(p[1::2])<seam.bounds[1] or max(p[::2])<seam.bounds[0]:
             continue
         g = Polygon(np.reshape(p,(-1,2)),[np.reshape(h,(-1,2)) for h in holes])
         patches.append(g.buffer(0).intersection(seam))
-    intervals = sorted((line.bounds[0],line.bounds[2]) for line in
+    intervals = sorted((line.bounds[axis],line.bounds[axis+2]) for line in
                        parts(unary_union(patches),'LineString') if line.length>.07)
     merged = []
     for a,b in intervals:
         if merged and a < merged[-1][1]+.01:
-            merged[-1] = (merged[-1][0],b)
+            merged[-1] = (merged[-1][0],max(merged[-1][1],b))
         else:
             merged.append((a,b))
     return merged
 
 
 def splice(data, kind, ground):
-    """Blend to the exact existing road and footpath vertices at Coleridge."""
-    end = join+9.32
-    cross = LineString([(-388,end),(466,end)])
-    after = sorted((p.bounds[0],p.bounds[2]) for p in parts(ground.intersection(cross),'LineString')
-                   if p.length>.10)
-    pieces = []
-    for a,b in old_sections(data,kind):
-        u,v = min(after, key=lambda q:abs(a+b-sum(q)))
-        if abs(u+v-a-b) > 10:
-            raise ValueError(f'Cannot join strip at {a:.3f}')
-        # Cover the seam itself so it does not acquire a transverse curb.
-        pieces.append(Polygon([(a,join-1),(a,join),(u,end),(v,end),(b,join),(b,join-1)]))
-    return ground.difference(box(-390,join-2,480,end)).union(unary_union(pieces))
+    """Fit the existing through streets and walks without closing the curb."""
+    # (longitudinal axis of seam, position, left end, right end)
+    # From Cowper eastward preserve the Embarcadero intersection. A
+    # short perpendicular join carries Coleridge across the step.
+    for axis,base,left,right in ((0,join,-380,lowell_west),
+                                 (0,lowell_top,lowell_west,lowell_east),
+                                 (1,lowell_west,join,lowell_top)):
+        def point(t, depth):
+            return (t,base+depth) if axis==0 else (base-depth,t)
+        def cross(depth):
+            return LineString([point(left,depth), point(right,depth)])
+        end = 9.32
+        after = [(p.bounds[axis],p.bounds[axis+2])
+                 for p in parts(ground.intersection(cross(end)),'LineString')
+                 if p.length>.10]
+        pieces = []
+        for a,b in old_sections(data,kind,cross(-.005),axis):
+            u,v = min(after, key=lambda q:abs(a+b-sum(q)))
+            if abs(u+v-a-b) > 10:
+                raise ValueError(f'Cannot join strip at {a:.3f}')
+            # Extend outside the survey so clipping cuts an open end.
+            pieces.append(Polygon([point(a,-1),point(a,0),point(u,end),
+                                   point(v,end),point(b,0),point(b,-1)]))
+        window = box(*point(left,-2),*point(right,end))
+        ground = ground.difference(window).union(unary_union(pieces))
+    return ground
+
+
+def outside(p):
+    """Quickly reject retained city surfaces above either end of the join."""
+    return (max(p[1::2])<=join or max(p[::2])<=-380 or min(p[::2])>=lowell_east or
+            (min(p[::2])>=lowell_west and max(p[1::2])<=lowell_top))
+
+
+def enters_from_north(top,right):
+    return top<join or (right>lowell_west and top<lowell_top)
 
 
 def replace(data, key, table, shapes):
@@ -548,7 +573,7 @@ def replace(data, key, table, shapes):
     extra, unused = [], []
     for number, row in enumerate(rows):
         p = row[1] if key=='s' else row
-        if max(p[1::2])<=join or max(p[::2])<=-380 or min(p[::2])>=466:
+        if outside(p):
             continue
         if str(number) in data.get(table,{}):
             raise ValueError(f'Existing graded crossing at {key}[{number}]')
@@ -799,7 +824,7 @@ def append_roads(data, axes):
     kept, arms = [], defaultdict(list)
     for row in data['r']:
         name,h,strip,sw,kind,mark,p = row
-        if max(p[1::2])<=join or max(p[::2])<=-380 or min(p[::2])>=466:
+        if outside(p):
             kept.append(row)
             continue
         if name==alma:
@@ -808,14 +833,14 @@ def append_roads(data, axes):
             line = LineString(np.reshape(p,(-1,2)))
             top = box(-4000,-2000,4000,join)
             kept.append([*row[:-1],flat(line.intersection(top))])
-        elif min(p[1::2])<join:
+        elif enters_from_north(min(p[1::2]),max(p[::2])):
             kept.append(row)
     data['r'] = kept
     data['i'] = [v for v in data['i'] if not footprint.contains(Point(v[:2]))]
     for name,h,strip,sw,kind,mark,line in axes:
         if not line.intersects(footprint):
             continue
-        if line.bounds[1]>=join:
+        if not enters_from_north(line.bounds[1],line.bounds[2]):
             for part in parts(line.intersection(footprint),'LineString'):
                 if part.length>.063:
                     data['r'].append([name,h,strip,sw,kind,mark,flat(part)])
@@ -855,7 +880,7 @@ def junctions(data, arms):
     seen_birch = False
     for (x,z), group in arms.items():
         names = {row[0] for row in group}
-        if len(names)<2 or z>2658 or z<join or x>435 or x<-874:
+        if len(names)<2 or z>2658 or z<join or x>lowell_east-31 or x<-874:
             continue
         if cal in names or camino in names:
             # The cycle crossings and split medians have their own marks.
@@ -1235,9 +1260,14 @@ def parking_entries(kerbs):
              for a,b in zip(zip(row[::2],row[1::2]),zip(row[2::2],row[3::2]))
              if dist(a,b)>6]
     runs = None
-    for i,j,n,m,w,taper,gid in entries:
-        p = Point(cal_point(i,j))
-        inside = Point(cal_point(i+n,j+m))
+    # The side gate at 658 Lowell is on the town grid. Project it to
+    # its own kerb as well, independently of the rotated avenue frame.
+    mouths = [(cal_point(i,j),cal_point(i+n,j+m),w,taper,gid)
+              for i,j,n,m,w,taper,gid in entries]
+    mouths.append(((810.456,1690.474),(810.456,1691.474),1.82,.451,49079))
+    for (i,j),normal,w,taper,gid in mouths:
+        p = Point(i,j)
+        inside = Point(normal)
         edge = min(edges,key=p.distance)
         foot = edge.project(p)
         if min(foot,edge.length-foot)<w:

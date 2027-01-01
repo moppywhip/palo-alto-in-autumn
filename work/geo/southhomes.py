@@ -32,6 +32,13 @@ bryant = [186.28,2473.93,186.28,2479.862,187.984,2479.862,187.984,2481.95,
           194.812,2481.95,194.812,2479.925,204.431,2479.925,204.431,2474.227,
           192.52,2474.227,192.52,2473.93]
 
+# 658 Lowell has an attached garage facing the long drive. The former
+# rear outbuilding has no roof returns in the county surface grid.
+lowell = [800.16,1700.91,803.47,1700.91,803.47,1699.1,807.93,1699.1,
+          807.93,1702.39,808.63,1702.39,808.63,1708.22,807.02,1708.22,
+          807.02,1712.65,812.48,1712.65,812.48,1719.03,809.54,1719.03,
+          809.54,1724.04,800.16,1724.04]
+
 california = [
     187.55,2459.435,187.55,2467.388,193.36,2467.388,193.36,2468.46,
     199.146,2468.46,199.146,2467.388,202.33,2467.388,202.33,2467.926,
@@ -96,7 +103,7 @@ def city_shapes(data, geoms):
     known = tree_of(data['b'])
     # New roofs replace the two Bryant corner houses. Former 59342
     # was already missing from the 2020 returns and 2025 driveway.
-    used = {b[0] for b in data['b']} | {48105,48106,48107,59342} | set(bryant_rebuilt) | calsites.retired
+    used = {b[0] for b in data['b']} | {48105,48106,48107,49079,49080,59342} | set(bryant_rebuilt) | calsites.retired
     source = []
     road = geoms['streets']
     sh.prepare(road)
@@ -167,6 +174,7 @@ def attach(data, geoms):
     corner = [
         [48105,0,5.05,1.348,california,15,10.95,[0,13,15,17,19],''],
         [48106,0,6.81,1.47,bryant,0,10.11,[0],''],
+        [49079,0,6.31,2.25,lowell,2,14.13,[2],''],
     ]
     for gid,(height,front,outline) in bryant_rebuilt.items():
         corner.append([gid,3,height,0,outline,front,round(169.78-max(outline[::2]),2),[front],''])

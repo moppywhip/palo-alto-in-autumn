@@ -130,7 +130,7 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 import {atAsh} from './calAshPlan.js'
-import {town,bryant,oxford,california,westOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,bryant,lowell,oxford,california,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
 const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
 import {connected,campusOutline} from './campusBoundary.js'
@@ -628,7 +628,8 @@ export class Grounds extends Obstacles{
   if(this.city?.oldPaloAlto&&z>bottom){
    // Slide along inset corners instead of jumping onto a narrower
    // street or the end of a station platform outside the main blocks.
-   if(p.z<=bottom&&(x<bryant[0]||x>bryant[2]))z=bottom
+   if(p.z<=bottom&&x<bryant[0])z=bottom
+   else if(p.z<=lowell[3]&&z>lowell[3]&&x>bryant[2])z=lowell[3]
    else if(p.z>=california[1]&&z<california[1]&&x<oxford[0])z=california[1]
    else if(p.z>=oxford[1]&&z<oxford[1]&&x<bryant[0])z=oxford[1]
    if(z>platforms[1]){
@@ -640,7 +641,7 @@ export class Grounds extends Obstacles{
      z=min(z,southSpur(x,z)[3])
     }else z=platforms[1]
    }
-   if(z>bottom&&z<=platforms[1])x=clamp(x,westOfBryant(z),bryant[2])
+   if(z>bottom&&z<=platforms[1])x=clamp(x,westOfBryant(z),eastOfBryant(z))
   }else{
    if(!books)x=clamp(x,streetLeft(z),right)
    z=clamp(z,top,bottom)

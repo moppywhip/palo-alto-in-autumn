@@ -12,7 +12,11 @@ join = 1520
 # The return just south of the median opening at Stanford Avenue
 # meets the measured road edges. Keep the 2051 garage inside the fit.
 oxford_north = 2140
-footprint = box(-380, join, 466, 2720).union(box(-953, oxford_north, -380, 2720))
+# East of Waverley retain the original survey through the oblique
+# Embarcadero junction. Splice into the straight sections south of it.
+lowell_west, lowell_top, lowell_east, lowell_south = 466, 1608, 938, 1925
+lowell = box(lowell_west, lowell_top, lowell_east, lowell_south)
+footprint = lowell.union(box(-380, join, lowell_west, 2720)).union(box(-953, oxford_north, -380, 2720))
 footprint = footprint.union(box(-953,2719,-353,2929))
 # North pavement of Page Mill behind the south touchline.
 footprint = footprint.union(box(-953,2928,-753,2941))
@@ -32,7 +36,7 @@ def map_layers():
     from southscan import folder
     import osmium
 
-    cache = folder/f'map-{oxford_north}-{abs(terrace_west)}.json'
+    cache = folder/f'map-{oxford_north}-{abs(terrace_west)}-{lowell_east}-{lowell_south}.json'
     if cache.is_file():
         return json.loads(cache.read_text())
     folder.mkdir(parents=True, exist_ok=True)
@@ -44,7 +48,9 @@ def map_layers():
     ways, nodes = [], []
 
     def relevant(x, z):
-        return terrace_west-22 < x < 562 and 1310 < z < 2840 and (x > -475 or z > oxford_north - 5)
+        return (terrace_west-22 < x < lowell_east+22 and 1310 < z < 2840
+                and (x > -475 or z > oxford_north - 5)
+                and (x < 562 or z < lowell_south+22))
 
     class Handler(osmium.SimpleHandler):
         def node(self, node):

@@ -1,35 +1,58 @@
+// @ts-check
+/** @import {PlanPoint} from '../types/geometry.js' */
 // Keep the original .75 m lattice and all the old ground-level cell IDs.
 // Below Churchill, store just the columns that reach the next cross street.
 // Indices on either side of a change of width have the same world axes.
-import {town,bryant,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
+import {town,bryant,lowell,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
 
 export const step=.75
-export const ix=x=>(x-town[0])/step,iz=z=>(z-town[1])/step
+/** @param {number} x */
+export const ix=x=>(x-town[0])/step
+/** @param {number} z */
+export const iz=z=>(z-town[1])/step
 export const streetSize=[Math.ceil(ix(town[2]))+1,Math.ceil(iz(town[3]))+1]
 export const reverse=[1,0,3,2,7,6,5,4]
+/** @param {number} up @param {number} down */
 const offsets=(up,down)=>[1,-1,down,-up,down+1,down-1,1-up,-up-1]
 
+/**
+ * @typedef {object} StreetBand
+ * @property {number} left
+ * @property {number} right
+ * @property {number} width
+ * @property {number} rows
+ * @property {number} start
+ * @property {number} end
+ * @property {number} top
+ * @property {number[]} steps
+ * @property {number[]} [first] Offsets crossing the north boundary.
+ * @property {number[]} [last] Offsets crossing the south boundary.
+ */
 class StreetGrid{
+ /** @param {boolean} extended */
  constructor(extended){
   const [width,height]=streetSize
+  /** @type {StreetBand[]} */
   this.bands=[]
   this.count=0
   this.height=0
+  /** @param {number} left @param {number} right @param {number} bottom */
   const append=(left,right,bottom)=>{
    const width=right-left,rows=bottom-this.height,start=this.count
-   const band={left,right,width,rows,start,top:this.height,steps:offsets(width,width)}
-   this.count+=rows*width
+   const end=start+rows*width
+   const band={left,right,width,rows,start,end,top:this.height,steps:offsets(width,width)}
+   this.count=end
    this.height=bottom
-   band.end=this.count
    this.bands.push(band)
   }
   append(0,width,height)
   if(extended){
    const right=Math.ceil(ix(bryant[2]))+1
+   append(Math.floor(ix(bryant[0])),width,Math.ceil(iz(lowell[3]))+1)
    append(Math.floor(ix(bryant[0])),right,Math.floor(iz(oxford[1])))
    append(Math.floor(ix(oxford[0])),right,Math.floor(iz(california[1])))
    append(Math.floor(ix(california[0])),right,Math.ceil(iz(bryant[3]))+1)
-   append(Math.floor(ix(southernEnds[0][0])),Math.ceil(ix(southernEnds.at(-1)[2]))+1,Math.ceil(iz(southLimit))+1)
+   append(Math.floor(ix(southernEnds[0][0])),Math.ceil(ix(southernEnds[southernEnds.length-1][2]))+1,Math.ceil(iz(southLimit))+1)
   }
   this.extended=extended
   // For the same x, the stride at a join is the previous row's width
@@ -40,24 +63,30 @@ class StreetGrid{
    b.first=offsets(stride,b.width)
   }
  }
+ /** @param {number} j */
  row(j){
   const b=this.bands
   for(let i=1;i<b.length;i++)if(j<b[i].top)return b[i-1]
   return b[b.length-1]
  }
+ /** @param {number} n */
  region(n){
   const b=this.bands
   for(let i=0;i<b.length;i++)if(n<b[i].end)return b[i]
+  throw new RangeError('Invalid street cell '+n)
  }
+ /** @param {number} i @param {number} j */
  index(i,j){
   if(j<0||j>=this.height)return -1
   const r=this.row(j)
   return i<r.left||i>=r.right?-1:r.start+(j-r.top)*r.width+i-r.left
  }
+ /** @param {number} n @returns {PlanPoint} */
  point(n){
   const r=this.region(n),k=n-r.start
   return [town[0]+(r.left+k%r.width)*step,town[1]+(r.top+Math.floor(k/r.width))*step]
  }
+ /** @param {number} n */
  directions(n){
   const r=this.region(n)
   if(r.first&&n<r.start+r.width)return r.first
@@ -66,11 +95,13 @@ class StreetGrid{
  }
  // The search looks at all eight neighbors. Leave a blocked one-cell
  // border around the outline, including the short edges at every join.
+ /** @param {Uint8Array} map */
  border(map){
   const bands=this.bands
   for(let i=0;i<bands.length;i++){
    const r=bands[i]
    for(let j=r.start;j<r.end;j+=r.width)map[j]=map[j+r.width-1]=0
+   /** @param {number} start @param {StreetBand|undefined} other */
    const cap=(start,other)=>{
     if(!other){map.fill(0,start,start+r.width);return}
     if(other.left>r.left)map.fill(0,start,start+other.left-r.left+1)
@@ -103,4 +134,5 @@ class StreetGrid{
 
 export const townGrid=new StreetGrid(false)
 const southGrid=new StreetGrid(true)
+/** @param {{oldPaloAlto?:unknown} | null} [data] */
 export const streetGrid=data=>data?.oldPaloAlto?southGrid:townGrid

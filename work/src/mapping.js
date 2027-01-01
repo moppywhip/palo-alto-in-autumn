@@ -13,7 +13,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {campusEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {bryant,lowell,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -80,7 +80,7 @@ function southernLabels(data){
 }
 export function mapGuide(data){
  if(!data.oldPaloAlto)return {lines:streetNames,mapSheet}
- return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,oxford,california,platforms,grant,southernEnds}
+ return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,lowell,oxford,california,platforms,grant,southernEnds}
 }
 export function baseMap(ctx,data,drawCampus){
  const [x,z,w,h]=sheetFor(data)
@@ -194,7 +194,7 @@ export function baseMap(ctx,data,drawCampus){
   path(palm,'#fff9e6',7.5);path(palm,'#497967',3.48)
   ctx.restore()
  }
- const south=data.oldPaloAlto?[bryant[2],bryant[1],bryant[2],bryant[3],
+ const south=data.oldPaloAlto?[lowell[2],lowell[3],bryant[2],lowell[3],bryant[2],bryant[3],
   oregon[2],oregon[1],oregon[2],oregon[3],oregon[0],oregon[3],oregon[0],oregon[1],
   platforms[2],platforms[1],platforms[2],platforms[3],platforms[0],platforms[3],
   grant[2],grant[3],southPark[2],grant[3],southPark[2],southPark[3],

@@ -21,6 +21,10 @@ folder = Path('build/oldPaloAlto')
 domain = box(-431, 1360, 540, 2948).union(box(-962, 2100, -431, 2948))
 # One full block behind Yale, keeping the 2.5 m grade cells aligned.
 domain = domain.union(box(-1172, 2117, -962, 2825))
+# Survey the east end of Lowell and the next full block south. The
+# 2.5 m grid origin is unchanged, so prior fits retain their alignment.
+lowell_east, lowell_south = 990, 1990
+domain = domain.union(box(540,1360,lowell_east,lowell_south))
 west, north, east, south = map(int, domain.bounds)
 
 
@@ -80,9 +84,9 @@ def bake(paths, jobs=5):
             continue
         p = np.load(path)
         x, z = p['x'], p['z']
-        # The first, coarsest EPT levels extend beyond both rectangles.
+        # The coarsest EPT levels extend beyond the survey extent.
         # Leave those out of all spatial queries, including tree peaks.
-        p = p[(x >= -431) | (z >= 2100)]
+        p = p[((x >= -431) | (z >= 2100)) & ((x <= 540) | (z <= lowell_south))]
         if not len(p):
             continue
         x, z = p['x'], p['z']
