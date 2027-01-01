@@ -13,7 +13,7 @@ import {french} from '../src/westEncHotel.js'
 // and stops should end inside a stile instead of sharing a cap.
 for(const l of [1,2])for(const count of [1,2,3,4])for(const panes of [1,3,-3]){
  const b=new Batch(),q=new Frame(b,-282.52,2306.93,Math.PI-.101)
- sash(q,0,1.912,.012,count*.697,1.384,count,0xefece1,l,panes)
+ sash(q,0,1.912,.012,count===1?1.184:count*.697,1.384,count,0xefece1,l,panes)
  checkBatchFaces(b,l,count)
 }
 

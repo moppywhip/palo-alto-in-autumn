@@ -58,6 +58,8 @@ int main(){@autoreleasepool{try{
   find(@"250 Cambridge",@"walk:cambridge");
   find(@"240 Cambridge",@"walk:cambridge-park");
   find(@"Dominos",@"walk:cambridge-park");
+  find(@"211 College",@"walk:college-park");
+  find(@"231 College",@"walk:college-park");
   find(@"USPS",@"walk:cambridge");
   find(@"Naschmarkt",@"walk:birch-shops");
   find(@"Cambridge Optometry",@"walk:birch-shops");

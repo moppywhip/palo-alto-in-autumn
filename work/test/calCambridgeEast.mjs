@@ -16,7 +16,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,23)
+parked(all,24)
 // These are three different palms, including a short one at the Park drive.
 for(const [x,z,h]of [[305.14,-113.32,12.4],[314.28,-120.96,7.1],[314.62,-137.79,13.8]]){
  const p=f.sub(x,z)
@@ -45,6 +45,12 @@ for(const path of [
  // three painted risers into the open corner porch.
  [[321.115,-174.901],[321.328,-180.226],[320.916,-182.27],[319.838,-183.126],[315.515,-183.072],[302.55,-183.088]],
  [[315.577,-182.816],[315.562,-176.726],[315.59,-174.574],[315.646,-173.562]],
+ // Work around the trunk by the gridded door and the parked sedan.
+ [[299.794,-183.009],[299.768,-180.446],[299.376,-178.172],[299.316,-175.073],[299.301,-174.021]],
+ [[283.693,-182.921],[283.789,-178.513],[283.948,-175.755],[283.881,-173.835]],
+ [[293.517,-183.023],[293.501,-179.515],[293.31,-174.704],[293.208,-173.864],[292.333,-173.742],[291.696,-173.514],[291.592,-161.683],[291.776,-157.97]],
+ [[278.495,-182.962],[278.229,-177.153],[277.57,-170.266],[277.584,-162.963],[278.941,-159.227]],
+ [[313.882,-183.182],[302.55,-183.088],[292.13,-183.048],[283.124,-183.082],[270.024,-183.102]],
  // A person can enter the porch under the address beam, pass behind
  // the isolated steel pier and get back out to the street from both seats.
  [[223.42,-108.38],[223.42,-114.96]],
@@ -86,6 +92,31 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44777){
+  const q=f.sub(284.089,-173.183,Math.PI-.0217)
+  assert(Math.abs(surface(b,q,-.48,1.97)-.158)<.065)
+  assert(surface(b,q,-3.2,1.684,.77)>.432,'Missing window unit')
+  for(const z of [-180.817,-176.612,-175.892,-175.59,-175.291,-174.67,-173.91])foot(b,283.887,z)
+  return
+ }
+ if(id===44770){
+  const q=f.sub(298.116,-173.383,Math.PI+.003)
+  assert(Math.abs(surface(b,q,-1.262,2.041)-.152)<.046)
+  for(const z of [-181.252,-179.326,-175.631,-175.272,-174.78,-173.941])foot(b,299.497,z)
+  return
+ }
+ if(id===44775||id===44776){
+  const q=id===44775?f.sub(293.745,-157.229,Math.PI-.029):f.sub(279.331,-158.479,Math.PI+.012)
+  if(id===44775){
+   assert(surface(b,q,-1.44,1.11,1.52)>1.195,'East bay missing')
+   assert(Math.abs(surface(b,q,1.82,.72)-.115)<.061)
+   for(const z of [-172.144,-167.922,-162.148,-157.917])foot(b,291.771,z)
+  }else{
+   assert(Math.abs(surface(b,q,.76,1.43)-.113)<.049)
+   for(const z of [-180.521,-173.157,-167.344,-159.735])foot(b,277.978,z)
+  }
+  return
+ }
  if(id===44772){
   const q=f.sub(317.398,-174.341,Math.PI-.012)
   assert(Math.abs(surface(b,q,1.7,1.634)+1.2)<.066,'Screen door depth')

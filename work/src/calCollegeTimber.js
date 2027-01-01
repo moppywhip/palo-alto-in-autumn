@@ -3,7 +3,8 @@
 // unequal runs, with shorter, lower ridges stepping off the main one.
 /** @import {Frame} from './mesh.js' */
 /** @import {Detail,Material} from '../types/geometry.js' */
-/** @typedef {{x:number,y:number,left:number,right:number,front:number,rear:number,pitch:number}} Roof */
+/** @typedef {{x:number,y:number,left:number,right:number,front:number,rear:number,pitch:number,step?:number}} Roof */
+import {scales} from './mesh.js'
 import {M,tint} from './palette.js'
 import {facet,square} from './willowApproachCraft.js'
 import {sash} from './carpentry.js'
@@ -15,10 +16,10 @@ const flashing=0xa59c8f,shadow=0x4f493e
  * @param {number} roofing @param {number} trim
  */
 export function cover(q,l,r,roofing,trim){
- const {x,y,left,right,pitch,front,rear}=r
- const mid=(front+rear)/2,len=front-rear
+ const {x,y,left,right,pitch,rear,step=0}=r
  for(const s of [-1,1]){
-  const edge=s<0?left:right
+  const edge=s<0?left:right,front=r.front+(s<0?step:0)
+  const mid=(front+rear)/2,len=front-rear
   /** @param {number} u */
   const level=u=>y-s*pitch*(u-x)
   const side=level(edge)
@@ -29,7 +30,8 @@ export function cover(q,l,r,roofing,trim){
    if(l===2)q.beam([edge+s*.085,side-.012,z+.004],[x+s*.021,y+.006,z+.004],.029,.098,flashing,M.METAL)
   }
  }
- if(l)q.box(x,y+.021,mid,.129,.055,len+.063,tint(roofing,1.11),M.ROOF)
+ if(step)q.box(x,y-.068,r.front+step*.5,.083,.181,step+.002,trim,M.PLANK)
+ if(l)q.box(x,y+.021,(r.front+step+rear)/2,.129,.055,r.front+step-rear+.063,tint(roofing,1.11),M.ROOF)
 }
 /**
  * @param {Frame} q @param {Roof} r @param {number} a @param {number} b
@@ -38,7 +40,22 @@ export function cover(q,l,r,roofing,trim){
 export function infill(q,r,a,b,base,z,c,m=M.STUCCO){
  const top=/** @param {number} u */ u=>r.y-Math.abs(u-r.x)*r.pitch-.057
  for(const [x,t] of [[a,Math.min(b,r.x)],[Math.max(r.x,a),b]])if(t>x)
-  q.b.quad(q.p(x,base,z),q.p(t,base,z),q.p(t,top(t),z),q.p(x,top(x),z),c,m)
+  siding(q,x,t,top(x),top(t),base,z,c,m,a)
+}
+/**
+ * Keep courses level under sloping eaves, including the two halves of
+ * a gable. A rectangular UV on a trapezoid would tilt the boards.
+ * @param {Frame} q @param {number} x @param {number} t
+ * @param {number} h0 @param {number} h1 @param {number} base
+ * @param {number} z @param {number} c @param {Material} m @param {number} origin
+ */
+export function siding(q,x,t,h0,h1,base,z,c,m,origin=x){
+ const batch=q.b,s=scales[m]||1,k=batch.vi
+ batch.space(4,6)
+ for(const [u,h] of [[x,base],[t,base],[t,h1],[x,h0]])
+  batch.vert(q.p(u,h,z),[-q.v,0,q.u],c,m,(u-origin)/s,h/s)
+ batch.idx(k,k+1,k+2)
+ batch.idx(k,k+2,k+3)
 }
 /**
  * @param {Frame} q @param {Detail} l @param {number} x @param {number} y
@@ -73,13 +90,13 @@ export function number(q,l,x,y,z,text,c=0x392e26){
 }
 /**
  * @param {Frame} f @param {Detail} l @param {number} x @param {number} z
- * @param {number} y @param {number} c
+ * @param {number} y @param {number} c @param {number} [reach]
  */
-export function spout(f,l,x,z,y,c){
+export function spout(f,l,x,z,y,c,reach=.309){
  if(!l)return
  const p=f.sub(x,z)
  p.pipe([0,.431,.041],[0,y-.289,.041],.039,c,M.METAL,.039,7)
- p.pipe([0,y-.291,.041],[0,y-.086,.309],.039,c,M.METAL,.039,7)
+ p.pipe([0,y-.291,.041],[0,y-.086,reach],.039,c,M.METAL,.039,7)
  p.pipe([0,.438,.041],[0,.233,.281],.039,c,M.METAL,.039,7)
  for(const h of [.661,y-.426])p.box(0,h,.048,.124,.05,.106,tint(c,.78),M.METAL)
 }

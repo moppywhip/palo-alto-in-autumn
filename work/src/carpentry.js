@@ -20,7 +20,7 @@ export function sash(f,x,y,z,w,h,count,trim,l,panes=1,glaze=0x9babae,sill=true){
  q.front(0,0,.019,w,h,glaze,M.WINDOW,[0,0,1,1])
  for(let d of [-1,1]){
   q.box((xs+.021)*d,0,.057,edge,h+.128,.118,trim,M.PLANK,29)
-  q.box(0,(ys+.021)*d,.068,w+.128,edge,.133,trim,M.PLANK,29)
+  q.box(0,(ys+.021)*d,.068,w+.143,edge,.133,trim,M.PLANK,29)
  }
  if(sill){
   q.box(0,-ys-.072,.096,w+.209,.065,.191,trim,M.PLANK,31)

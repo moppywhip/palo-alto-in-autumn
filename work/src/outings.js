@@ -74,7 +74,10 @@ export const southernOutings=[
   '2323 Birch St Naschmarkt Austrian 2307 Birch Cambridge Optometry 2343 Birch Julian Chase Salon'),
  view('cambridge-park','Cambridge at Park','240 Cambridge Avenue · Lot 1',
   -320.62338,2378.02662,-3.012,.052,
-  "240B Cambridge Ave 240 B Domino's Dominos Pizza Lot 1 Park Boulevard")
+  "240B Cambridge Ave 240 B Domino's Dominos Pizza Lot 1 Park Boulevard"),
+ view('college-park','College at Park','College Avenue · Park Boulevard',
+  -279.95808,2299.70639,2.07895,.058,
+  'College Ave 211 College 221 College 231 College Park Boulevard 2248 Park')
 ]
 
 // These four views keep the same Explore IDs and standing points when
