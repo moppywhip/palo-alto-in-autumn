@@ -229,7 +229,7 @@ export class World{
   hawthorneParking(this,insert)
   cowperParking(this,insert)
   if(data.bryant215)this.lotCars.push(studioCar)
-  this.lotCars.push(...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
+  this.lotCars.push(...(data.surveyHomeCars??[]),...laneCars(),...eastCars(),...westCars(),...wholeCars(),...websterParking,...hamiltonParking)
   middlefieldSite(this,insert)
   willowsStock(this,insert)
   forecourt(this,insert)

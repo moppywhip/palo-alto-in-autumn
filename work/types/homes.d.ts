@@ -1,0 +1,56 @@
+import type {Frame} from '../src/mesh.js'
+import type {Random} from '../src/palette.js'
+import type {ParkedCar} from './parking.js'
+import type {Obstacles} from '../src/obstacles.js'
+import type {Detail, Material} from './geometry.js'
+
+// geo/roofmodel.py packs the slopes and local vertices in thousandths.
+// The outline and the two world coordinates remain in metres.
+export type RoofFace = [du:number,dv:number,ring:number[],...holes:number[][]]
+export type MeasuredRoof = [x:number,z:number,vertices:number[],faces:RoofFace[],eaves:number[][],drip:number[]]
+export type RoofFit = (row:{readonly 10:MeasuredRoof})=>MeasuredRoof
+export type HomeTree = [x:number,z:number,kind:number,h:number,r:number,dbh:number,source:number,
+ variant:number,profile:number[],name?:string]
+
+interface Plan {
+ base:number
+ trim:number
+ color:number
+ side:Material
+ shingles:number
+ ceiling:number
+ step:[x:number,width:number,count:number,run:number]
+ landing?:number
+ walk?:number
+ walkMaterial?:Material
+ curved?:boolean
+ foundation?:number
+ plinth?:Material
+ skirt?:number
+ deck?:number
+ treads?:number
+ stepMaterial?:Material
+ fit?:RoofFit
+ parking?:(frame:Frame<null>)=>ParkedCar[]
+ entranceEdge?:number
+ panes?:number
+ glass?:number
+ sideLights?:Record<number,false|[x:number,y:number,width:number,h:number,count:number,panes:number,trim:number]>
+ streetDrive?:false|[x:number,back:number,width?:number]
+ twinStrips?:boolean
+ driveMaterial?:Material
+ flushTrim?:boolean
+}
+type Facade = {f:Frame,w:number}
+type Recess = Facade & {rear:Frame,left:Frame,right:Frame}
+// Only the mesh pass provides a wall width, and a rear frame when inset.
+// The collision pass supplies a transform without any mesh storage.
+type Args<F> =
+ | [frame:{f:Frame<null>},plan:Plan,l:Detail,nav:Obstacles,r:Random]
+ | [frame:F,plan:Plan,l:Detail,nav:null,r:Random]
+export type FacadeDetail = (...args:Args<Facade>)=>void
+export type PorchDetail = (...args:Args<Recess>)=>void
+export type HomePlan = Plan & (
+ | {inset?:never,detail:FacadeDetail}
+ | {inset:[left:number,right:number,depth:number],openSky?:boolean,portico?:boolean,detail:PorchDetail}
+)

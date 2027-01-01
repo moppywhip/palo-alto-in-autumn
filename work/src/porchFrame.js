@@ -60,7 +60,7 @@ function panel(f,x,w,B,H,o,l){
  if(w<.082)return
  if(side===M.SHAKE)shingles(q,w,B+.025,H,color,l)
  if(side===M.CLAP)course(q,0,0,w,B+.039,H-.013,color,l,o.lap??.155)
- if(l&&side===M.CLAP)for(let s of [-1,1])wood(q,s*(w/2-.047),.5*(B+H),.021,.1,H-B,.072,trim)
+ if(l&&side===M.CLAP&&!o.flushTrim)for(let s of [-1,1])wood(q,s*(w/2-.047),.5*(B+H),.021,.1,H-B,.072,trim)
 }
 
 // Recess the ground floor between a and b. The open end, if any, turns
@@ -106,8 +106,10 @@ function sideWall(f,w,p,o,l,street,start,end,opening){
  const x0=start-w*.5,x1=w*.5-end
  const top=clearance(p,0,w)-.262
  if(start||end){
-  wall(f,p,o.ceiling,color,side,null)
-  if(x1<=x0)return
+  // A projecting porch with its own roof has no second-storey wall
+  // along the open sides of the deck.
+  if(!o.portico)wall(f,p,o.ceiling,color,side,null)
+  if(x1<=x0+.005)return
   panel(f,(x0+x1)/2,x1-x0,B,o.ceiling,o,min(l,1))
  }else{
   wall(f,p,B,color,side,null)
@@ -116,7 +118,7 @@ function sideWall(f,w,p,o,l,street,start,end,opening){
  }
  const length=x1-x0
  if(length<1.894||top<B+1.628)return
- if(l&&!start&&!end&&side===M.CLAP)for(let x of [x0+.062,x1-.062]){
+ if(l&&!start&&!end&&side===M.CLAP&&!o.flushTrim)for(let x of [x0+.062,x1-.062]){
   let H=max(1.142,clearance(p,x,.117)-B-.111)
   wood(f,x,B+H*.5,.024,.116,H,.079,trim)
  }
