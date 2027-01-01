@@ -3,4 +3,5 @@ import {studios} from './calCambridgeStudios.js'
 import {clinic} from './calCambridgeClinic.js'
 import {press} from './calCambridgePressYard.js'
 import {tutor} from './calCambridgeTutor.js'
-export const calCambridge=[studios,clinic,press,tutor]
+import {plaza} from './calCambridgePlaza.js'
+export const calCambridge=[studios,clinic,press,tutor,...plaza]
