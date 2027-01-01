@@ -461,10 +461,19 @@ export class Follow{
      // position can hit the post again. Retreat along the last
      // clear ray first. A succession of sideways steps can otherwise
      // leave the eye stranded on the far side of the corner.
-     if(k<=0||previous<=this.arm+budget||!sweep(sx*k,sy*k,sz*k)){
+     const retreatFirst=previous>this.arm+budget
+     if(!retreatFirst||!sweep(sx*k,sy*k,sz*k)){
+      let clear=false
       for(let off of [.04,-.04,.094,-.094,.158,-.158]){
-       if(sweep(x-sa*off,y,z+ca*off)||sweep(x,y+off,z))break
+       if(sweep(x-sa*off,y,z+ca*off)||sweep(x,y+off,z)){
+        clear=true
+        break
+       }
       }
+      // During a turn around a thin obstruction the intended arm can
+      // already be extending on its far side. If the slides all fail,
+      // draw in on this side before crossing to the new sight line.
+      if(!clear&&!retreatFirst&&k>0)sweep(sx*k,sy*k,sz*k)
      }
     }
    }
