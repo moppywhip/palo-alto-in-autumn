@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Frame} from '../src/mesh.js'
 import {calStreetCars} from '../src/calStreetParking.js'
+import {lowellSigns} from '../src/bryantLowell.js'
 import {stops} from '../src/bryantBike.js'
 import {box,overlaps} from './parkedCars.mjs'
 import {follow} from './siteSurvey.js'
@@ -59,10 +60,13 @@ for(const [name,a,x,z,u,v,X,Z,right=2.534]of stops){
 }
 assert(g.occupied(170.68,1695.72,.01),'missing Lowell filter post')
 // Each bike slot remains open beside the Lowell island reflectors.
-for(const [x,z]of [[168.228,1695.527],[172.943,1695.633],[176.803,1811.074],[164.374,1814.804]]){
+for(const [x,z]of [...lowellSigns,[168.228,1695.527],[172.943,1695.633],[176.803,1811.074],[164.374,1814.804]]){
  assert(g.occupied(x,z,.03),'Missing Bryant post at '+[x,z])
  assert(!g.acrossLanding(x,z,.28),'Sign blocks ramp at '+[x,z])
 }
+const coleridge=d.diagonal.filter(([x,z])=>x>176&&x<178&&Math.abs(z-1544.82)<8)
+assert.equal(coleridge.length,2)
+assert(coleridge.every(a=>a[6]==='yellow'))
 const warning=d.diagonal.filter(([x,z])=>x>162&&x<179&&Math.min(Math.abs(z-1684.8),Math.abs(z-1825))<8)
 assert.equal(warning.length,8)
 assert(warning.every(a=>a[6]==='yellow'))

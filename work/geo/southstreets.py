@@ -639,6 +639,11 @@ def ground(data, axes):
     cuts, station = crossing_geometry()
     lots, paths, lanes, parkland, fields, tracks = other_surfaces(axes,station)
     asphalt = splice(data,1,carriageway(axes))
+    # The end of Grant meets the arched garage ramp directly. Clear
+    # the closing curb as well as the overlying sidewalk and roadway.
+    portal = cal_polygon([(295.343,199.61),(314.41,199.61),
+                          (314.41,207.79),(295.343,207.79)])
+    cuts = cuts.union(portal)
     kerbs, edge = curbs(asphalt,cuts)
     # Below-grade garages along Grant, Birch and the east side of
     # El Camino. Each building's site supplies the sloping pavement,
@@ -955,6 +960,11 @@ def parking_entries(kerbs):
         (-128.08,312.016,0,1,2.788,.479,66078),
         (-224.95,-248.54,1,0,3.57,.64,65624), # rear of College Terrace Centre
         (-100.939,-297.29,0,1,3.481,.512,44450), # Oxford, behind Odori
+        (-75.146,-308.711,0,-1,1.984,.381,44523),
+        (-85.97,-308.645,0,-1,2.637,.458,44454), # 2091 El Camino courtyard
+        (-211.38,-315.325,0,-1,3.194,.524,44468),
+        (-241.06,-315.496,0,-1,1.895,.43,44435),
+        (-261.141,-315.612,0,-1,3.637,.386,44434),
         (-135.836,-254.205,.96925,.24607,2.915,.54,44431), # Ananda
         (-168.155,-256.208,-.96726,-.25377,4.371,.725,65624),
         (-102.159,-184.738,0,1,2.56,.482,44603), # Wesley UMC on College
@@ -1066,11 +1076,12 @@ def ramps(data, geoms):
             if index in data[table]:
                 raise ValueError(f'Overlapping curb survey {table} {index}')
             data[table][index] = sections
-    # The detectable warnings on both sides of Lowell and Tennyson are
-    # yellow tile. Older gray inserts elsewhere retain their own finish.
+    # Yellow tiles on the four corners at Lowell and Tennyson and
+    # both of the photographed east-side corners at Coleridge.
     for row in subset['diagonal']:
         x,z = row[:2]
-        if 162<x<179 and min(abs(z-1684.8),abs(z-1825.02))<8:
+        if ((162<x<179 and min(abs(z-1684.8),abs(z-1825.02))<8) or
+                (176<x<178 and abs(z-1544.82)<8)):
             row.append('yellow')
     for key in ('ramps','diagonal'):
         data[key].extend(subset[key])

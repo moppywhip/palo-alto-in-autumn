@@ -99,11 +99,46 @@ function tennyson(b,h,l){
  if(l===2)for(const d of [-.279,.27])q.disk(0,y+d,.051,.011,.011,steel,M.METAL,6)
 }
 
+// Small red and white parking signs on the verges beside the bicycle
+// filter. The eastern post sits just north of the neighborhood book box.
+export const lowellSigns=[[164.27,1696.23,-1.865,1],[176.84,1697.086,1.829,-1]]
+function parkingPlate(b,[x,z,a,dir,y],l){
+ const q=new Frame(b,x,z,a,y),h=2.162
+ q.pole(0,0,-.047,h+.284,.032,steel,M.METAL,.031,l?9:5)
+ q.box(0,h,.045,.324,.471,.021,0xbab7ac,M.METAL)
+ const label=pic('Lowell parking '+dir,110,163,(c,w,h)=>{
+  const red='#a8312b'
+  c.fillStyle='#efece2';c.fillRect(0,0,w,h)
+  c.strokeStyle=red;c.lineWidth=3
+  c.beginPath();c.roundRect(4,4,w-8,h-8,9);c.stroke()
+  textFit(c,'NO',55,29,76,36,'Narrow',730,red,1)
+  textFit(c,'PARKING',55,61,94,24,'Narrow',660,red,.4)
+  textFit(c,'ANY',55,89,87,24,'Narrow',700,red,1.3)
+  textFit(c,'TIME',55,113,84,24,'Narrow',690,red,1.3)
+  c.fillStyle=red;c.beginPath()
+  for(const [x,y] of [[-39,-4],[13,-4],[12,-11],[39,0],[12,11],[13,4],[-39,4]])
+   c.lineTo(55+x*dir,139+y)
+  c.closePath();c.fill()
+ })
+ q.front(0,h,.057,.321,.467,0xffffff,M.SIGN,label)
+ if(!l)return
+ q.pole(0,0,-.046,.116,.056,0x888681,M.METAL,.051,9)
+ for(const d of [-.193,.191]){
+  q.box(0,h+d,0,.069,.028,.086,0x858480,M.METAL)
+  q.pole(0,0,h+d-.015,.03,.038,0xbfbdb3,M.METAL,.038,8)
+  q.disk(0,h+d,.058,.009,.009,steel,M.METAL,7)
+ }
+}
 export function lowellFilter(nav,insert){
+ for(const row of lowellSigns){
+  const [X,Z]=row
+  insert(X,Z,parkingPlate,[...row,nav.height(X,Z)],.5)
+ }
  insert(170.641,1813.084,tennyson,[nav.height(...noOutlet),nav.height(...namePole)],8.095)
  insert(x,z,center,null,5.48)
 }
 export function lowellWalls(nav){
+ for(const [X,Z] of lowellSigns)nav.disc(X,Z,.058)
  nav.disc(x,z,postR)
  nav.disc(...noOutlet,.058)
  nav.disc(...namePole,.065)
