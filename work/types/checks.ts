@@ -85,3 +85,26 @@ streetGrid({oldPaloAlto:true}).index(x,z)
 townGrid.point(0)[2]
 // @ts-expect-error The guide's border operates on byte cells.
 townGrid.border(new Uint32Array(512))
+
+import {Stride,pose,seated,walk} from '../src/pose.js'
+import {dogPose,leadPose} from '../src/caninePose.js'
+import {playKeys} from '../src/keyboardPose.js'
+import type {PlayerMotion, Support} from './pose.js'
+const joints=new Float32Array(Stride)
+const player:PlayerMotion={jog:0,head:0,pitch:0,floor:(forward,right)=>.01*forward+.03*right}
+const bench:Support={foot:0,raise:.05,bench:true,rests:[[0,.8,-.2],null]}
+pose(joints,0,walk,11,0,1,0,1,0,2,1.34,1,player)
+pose(joints,0,seated,11,0,0,0,1,0,0,1.34,1,null,bench)
+const clip=dogPose(joints,2,4,0,1,.46,player.floor)
+leadPose(joints,[.22,.79,.31],clip,0)
+playKeys({chord:0},1/60)
+// @ts-expect-error This action does not have an animation.
+pose(joints,0,16,11,0,1,0,1,0,2,1.34)
+// @ts-expect-error A bench needs the foot height as well as the seat lift.
+pose(joints,0,seated,11,0,0,0,1,0,0,1.34,1,null,{raise:0,bench:true})
+// @ts-expect-error Only four dog skeletons have been measured.
+dogPose(joints,4,4,0,1,.46,player.floor)
+// @ts-expect-error A ground sample must return a height.
+dogPose(joints,0,4,0,1,.46,()=>{})
+// @ts-expect-error The leash needs the full collar position.
+leadPose(joints,[.22,.79,.31],[.73,.45],0)

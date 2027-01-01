@@ -1,3 +1,5 @@
+// @ts-check
+/** @import {WorkPose} from '../types/pose.js' */
 // Service movements are in the worker's own frame. The hands meet a
 // shared object, or a point on the fixed till. Everything follows scene
 // time so the pose is identical after a cut or a change of frame rate.
@@ -5,9 +7,15 @@ import {sin,cos,smooth,mix,TAU} from './palette.js'
 
 export const linen=129,shaker=130,tins=131,swizzle=132
 export const mixingGlass={x:.522,z:.093,y:1.067}
+/** @param {number} u @param {number} a @param {number} b @param {number} c @param {number} d */
 const span=(u,a,b,c,d)=>smooth(a,b,u)*(1-smooth(c,d,u))
+/**
+ * @param {number} x @param {number} y @param {number} z @param {number} angle @param {number} [roll]
+ * @param {number} [twist]
+ */
 const wrist=(x,y,z,angle,roll=0,twist=0)=>({x,y,z,angle,roll,twist})
 
+/** @param {number} t @returns {WorkPose} */
 function polish(t){
  const u=t%13.28
  const wipe=span(u,.84,2.03,8.14,9.7)
@@ -27,6 +35,7 @@ function polish(t){
  }
 }
 
+/** @param {number} t @returns {WorkPose} */
 function mixDrink(t){
  const u=t%19.88,ready=span(u,1.22,2.71,9.25,10.581)
  const shake=span(u,2.72,3.27,5.12,5.67)+span(u,6.211,6.793,8.747,9.14)
@@ -38,6 +47,7 @@ function mixDrink(t){
  const roll=.141+.186*ready+.047*shake*sin(v)+.102*sin(t*1.387)
  // Roll about the forearm. Both palms stay flat against the ends
  // even at the top of a stroke, where the tins are at an angle.
+ /** @param {number} d */
  const hand=d=>{
   const grip=d*(d>0?.15132:.14933)
   return wrist(x-.073,y-grip*sin(roll),z+grip*cos(roll),TAU/4,0,-roll)
@@ -49,6 +59,7 @@ function mixDrink(t){
  }
 }
 
+/** @param {number} t @returns {WorkPose} */
 function ringUp(t){
  const u=t%14.51
  const reach=span(u,.827,1.67,4.23,5.156)+span(u,6.534,7.622,10.74,11.487)
@@ -69,6 +80,7 @@ function ringUp(t){
 }
 // Stir in a tall mixing glass. Keep the bar spoon in the same gap
 // between curled fingers and thumb as the hand follows the shaft.
+/** @param {number} t @returns {WorkPose} */
 function stir(t){
  const u=t%15.64
  const lift=span(u,5.66,6.921,8.165,9.14)+span(u,13.31,14.18,14.64,15.51)
@@ -89,6 +101,7 @@ function stir(t){
   right:wrist(x-V*reach-press*U,y+U*reach-press*V,z+.026,TAU/4+pitch)
  }
 }
+/** @param {number} key @param {number} time @returns {WorkPose} */
 export function barShift(key,time){
  if(key===tins)return mixDrink(time*.863+8.314)
  if(key===swizzle)return stir(time)

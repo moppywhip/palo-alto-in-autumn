@@ -6,9 +6,12 @@ import {normal,sub} from './mesh.js'
 
 export const cupCenter=.753,cupSide=-.049
 export const rim=[.079,cupCenter+.0415-.843,cupSide]
+/** @param {number} k @returns {import('../types/geometry.js').Point} */
 export const lips=k=>k===38?[.1067,1.5504,0]:[.1024,1.5537,0]
+/** @param {number} k */
 export const hasCup=k=>k===38||k===39
 
+/** @param {number} time @param {number} phase @param {boolean} [active] */
 export function sipAt(time,phase,active=true){
  // Give each cup its own interval and speed. The wrist settles first,
  // then the lid tilts and the head comes back for a small swallow.
@@ -21,6 +24,10 @@ export function sipAt(time,phase,active=true){
  return {near,tip,glance,swallow}
 }
 
+/**
+ * @param {ReturnType<typeof sipAt>} q @param {import('../types/geometry.js').Vector} mouth
+ * @param {number} beat @param {boolean} sit
+ */
 export function cupWrist(q,mouth,beat,sit){
  const {near,tip}=q
  const hand=pi*.5+.194*near+.371*tip

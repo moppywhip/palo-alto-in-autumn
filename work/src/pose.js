@@ -1,3 +1,6 @@
+// @ts-check
+/** @import {Point,Vector} from '../types/geometry.js' */
+/** @import {PlayerMotion,Support,Action,Conversation,Attention} from '../types/pose.js' */
 // Rig space is in metres. +x points forward, y up, z to the wearer's right.
 // Each bone is three affine rows, shared by the color and depth passes.
 import {sipAt,cupWrist,lips,hasCup} from './takeaway.js'
@@ -9,23 +12,39 @@ import {handoff,server} from './coffee.js'
 import {pi,TAU,sin,cos,hypot,abs,floor,atan2,mix,min,max} from './palette.js'
 export const Bones=20,Stride=Bones*12,Capacity=1024
 export const walk=0,talk=1,phone=2,seated=3,riding=4,coffee=5,looking=6,browsing=7,dining=8,collect=9,stool=10,salute=11,lunge=12,whisk=13,rolling=14,supper=15
-const leg=[0,.916,0],head=[.016,1.496,0]
+/** @typedef {ReturnType<typeof exchange>} Dialog */
+/** @type {Vector} */
+const leg=[0,.916,0]
+/** @type {Vector} */
+const head=[.016,1.496,0]
+/** @param {number} x */
 const fract=x=>x-floor(x)
 // Most animation curves are at one of their endpoints. Clamp with
 // comparisons to avoid Math.min/max calls in the JavaScriptCore loop.
+/** @param {number} a @param {number} b @param {number} v */
 function smooth(a,b,v){
  const x=(v-a)/(b-a)
  return x<=0?0:x>=1?1:x*x*(3-2*x)
 }
+/** @param {number} v @param {number} a @param {number} b */
 function clamp(v,a,b){
  const lower=v<a?a:v
  return lower>b?b:lower
 }
+/**
+ * @param {Float32Array} a @param {number} k @param {Vector} p @param {number} x @param {number} y
+ * @param {number} z @param {number} r @param {number} [w] @param {number} [b]
+ */
 export function put(a,k,p,x,y,z,r,w=0,b=0){
  joint(a,k,p[0],p[1],p[2],x,y,z,cos(r),sin(r),cos(w),sin(w),cos(b),sin(b))
 }
 // The limb solver already has some of the cosine/sine pairs. Accept
 // those directly, in pitch, yaw, roll order, without allocating pivots.
+/**
+ * @param {Float32Array} a @param {number} k @param {number} x0 @param {number} y0 @param {number} z0
+ * @param {number} x @param {number} y @param {number} z @param {number} c @param {number} s @param {number} C
+ * @param {number} S @param {number} u @param {number} v
+ */
 function joint(a,k,x0,y0,z0,x,y,z,c,s,C,S,u,v){
  // Rotate the mesh about its rest joint and translate to the solved position.
  const l=C*c-S*v*s,h=-C*s-S*v*c,g=-S*u
@@ -37,6 +56,10 @@ function joint(a,k,x0,y0,z0,x,y,z,c,s,C,S,u,v){
 }
 // Build in the arm's own swing plane. The tangent is stable even when
 // the wrist rises past the elbow and the forearm points straight up.
+/**
+ * @param {Float32Array} a @param {number} k @param {number} y0 @param {number} z0 @param {number} x
+ * @param {number} y @param {number} z @param {number} pitch @param {number} reach @param {number} [twist]
+ */
 function armJoint(a,k,y0,z0,x,y,z,pitch,reach,twist=0){
  const s=sin(pitch),c=cos(pitch),u=cos(reach),v=sin(reach)
  const h=-s*u,g=s*v,e=c*u,f=-c*v
@@ -55,17 +78,24 @@ function armJoint(a,k,y0,z0,x,y,z,pitch,reach,twist=0){
   }
  }
 }
+/**
+ * @param {Float32Array} a @param {number} k @param {number} x @param {number} y @param {number} z
+ * @returns {Point}
+ */
 function point(a,k,x,y,z){
  return [a[k]*x+a[k+1]*y+a[k+2]*z+a[k+3],a[k+4]*x+a[k+5]*y+a[k+6]*z+a[k+7],a[k+8]*x+a[k+9]*y+a[k+10]*z+a[k+11]]
 }
+/** @param {Float32Array} a @param {number} row @param {Vector} p @returns {Point} */
 export function transform(a,row,p){return point(a,row*12,...p)}
 // Single support covers just over half a cycle per foot. During that time
 // the ankle travels backwards by exactly the distance advanced by the root.
+/** @param {number} p */
 function footAngle(p){
  if(p<.09)return .155*(1-smooth(0,.09,p))
  if(p>.416)return -.441*smooth(.416,.622,p)+.596*smooth(.626,.998,p)
  return 0
 }
+/** @param {number} phase @param {number} length */
 function stepAt(phase,length){
  const p=fract(phase),r=footAngle(p)
  let x=length*(.254-p),y=.085
@@ -81,6 +111,7 @@ function stepAt(phase,length){
 // One cycle per stride. The support interval shortens into a run,
 // leaving the ground between footfalls. During the swing a cubic passes
 // through toe-off, heel recovery, knee drive and an extended front foot.
+/** @param {number} phase @param {number} length */
 function runningFoot(phase,length){
  const p=fract(phase),contact=.226,x=.106*length
  if(p<=contact){
@@ -88,6 +119,7 @@ function runningFoot(phase,length){
   return [x-p*length,.083+max(-.188*sin(r),.067*sin(r))-.078*(1-cos(r)),r]
  }
  const u=(p-contact)/(1-contact)
+ /** @param {number} a @param {number} b @param {number} v @param {number} w @param {number} t */
  function k(a,b,v,w,t){
   let tq=t*t,j=tq*t
   return (1-3*tq+2*j)*a+(3*tq-2*j)*b+(j-2*tq+t)*v+(j-tq)*w
@@ -118,6 +150,10 @@ function runningFoot(phase,length){
 const thigh=.432,calf=.401
 const footC=cos(.037),footS=sin(.037)
 const handC=cos(.073),handS=sin(.073)
+/**
+ * @param {Float32Array} out @param {number} k @param {number} x @param {number} y @param {number} z
+ * @param {number} u @param {number} v @param {number} w @param {number} d @param {number} rot
+ */
 function limb(out,k,x,y,z,u,v,w,d,rot){
  let dx=u-x,dy=v-y,dz=w-z
  let l=clamp(hypot(dx,dy),abs(thigh-calf)+.003,thigh+calf-.0002)
@@ -133,6 +169,7 @@ function limb(out,k,x,y,z,u,v,w,d,rot){
 }
 // Fast close and slower opening. Derive timing from each actor's phase
 // instead of sampling a new random value during a frame or a time jump.
+/** @param {number} time @param {number} phase */
 export function eyelid(time,phase){
  const seconds=3.684+.873*sin(phase*4.16)
  let u=fract((time+phase*2.977+.19*sin(.791*time+phase))/seconds)*seconds
@@ -142,6 +179,7 @@ export function eyelid(time,phase){
 // A turn has a short hold, two phrases, then a beat before the reply.
 // Anticipate the end of a sentence with a small nod and breathe between
 // phrases. The ears, neck and hands all get the same envelope.
+/** @param {number} t @param {Conversation} p @param {number} phase */
 export function exchange(t,p,phase){
  const x=t*p.rate+p.offset,cycle=x-Math.floor(x)
  const q=p.reply?(cycle-p.split)/(1-p.split):cycle/p.split
@@ -162,6 +200,11 @@ export function exchange(t,p,phase){
  return {speaking:speaking*syllable,nod,glance,angle,hand,gesture,reach}
 }
 
+/**
+ * @param {Float32Array} q @param {number} start @param {number} time @param {number} phase @param {number} nod
+ * @param {Action} action @param {number} run @param {number} stride @param {number} bite @param {number} eyeY
+ * @param {Dialog|null} dialog @param {number} warmth
+ */
 function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warmth){
  const shut=mix(.103*warmth,1,eyelid(time,phase)),h=start+12
  const voice=dialog?.speaking??(action===talk?.769:(action===dining||action===supper)?.235*(1-bite):0)
@@ -198,7 +241,15 @@ function features(q,start,time,phase,nod,action,run,stride,bite,eyeY,dialog,warm
   q[k+3]=p+crownX*(x-q[k])+crownY*(y-q[k+1])
  }
 }
+/** @param {number} time @param {number} phase */
 export const foodClock=(time,phase)=>(time+phase*1.36)/(6.619+sin(phase)*1.342)
+/**
+ * @param {Float32Array} out @param {number} start @param {Action} action @param {number} time
+ * @param {number} cycle @param {number} amplitude @param {number} within @param {number} id
+ * @param {number} phase @param {number} pace @param {number} length @param {number} [wide]
+ * @param {PlayerMotion|null} [player] @param {Support|null} [support] @param {Conversation|null} [pair]
+ * @param {Attention|null} [notice] @param {number} [model]
+ */
 export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,length,wide=1,player=null,support=null,pair=null,notice=null,model=0){
  let t=cycle*TAU,run=action===walk?amplitude:0,bike=action===riding&&!player?.rack,fork=action===supper,meal=action===dining||fork,sit=action===seated||meal||action===stool
  let s=sin(time*1.936+phase),q=cos(t),b=sin(t)
@@ -318,11 +369,11 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   yaw+=.108*turn*focus
  }
  const dialog=pair?exchange(time,pair,phase):null
- if(dialog&&meal){
+ if(pair&&dialog&&meal){
   const attend=1-smooth(.123,.21,cycleFood)*(1-smooth(.734,.822,cycleFood))
   nod=mix(nod,pair.pitch-.025+dialog.nod,attend)
   hturn=mix(hturn,dialog.angle,attend)
- }else if(dialog){
+ }else if(pair&&dialog){
   const {speaking,nod:response,glance,angle}=dialog
   hturn=angle*.899+.029*sin(time*2.558+phase)
   yaw=.201*angle+.032*sin(time*1.252+phase)
@@ -346,13 +397,13 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   nod=-.249-.482*r+.099*tray.open+.008*s
  }
  const task=support?.cutting?trimming(support.cutting,time):support?.station?barShift(support.station,time):null
- const rail=support?.counterSeat!=null
+ const counterSeat=support?.counterSeat,rail=counterSeat!=null
  if(task){
   hx=hz=0
   tilt=task.tilt;nod=task.nod;yaw=task.yaw;hturn=task.turn
   if(task.prop)put(out,start+180,[0,0,0],...task.prop)
  }
- if(rail){
+ if(support&&rail){
   const wait=smooth(.19,.938,cos(time*.853+phase))
   const forward=.163+.009*cos(time*1.552+phase)
   tilt=-forward-.051*wait
@@ -508,12 +559,15 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   let lift=action===talk?.5+.5*sin(2.264*time+1.193*d+phase):0
   if(dialog&&!meal)lift=support?.bench?dialog.reach*(dialog.hand===d?1:.184):dialog.hand===d?dialog.gesture:dialog.speaking*.176
   const serving=tray&&tray.d===d
+  const over=serving?tray.over:0
   const cup=sip&&d>0?cupWrist(sip,point(out,start+12,...lips(model)),sin(.771*time+phase),sit):null
   const grip=task&&(d<0?task.left:task.right)
   // Free arms swing from the shoulder. A hand with a target drives
   // its elbow from the wrist instead, with no initial swing to undo.
   const target=knead||mixing||sit||receipt&&d>0||serving||task||cup
-  let upper,lower,spread,roll,elbowX,elbowY,elbowZ,wristX,wristY,wristZ,hand
+  let upper=0,lower=0,spread=0,roll=0
+  let elbowX=X,elbowY=Y,elbowZ=Z
+  let wristX=X,wristY=Y,wristZ=Z,hand=0
   if(!target){
    const sw=d*(.318*q+.077*b)*run
    const reach=d>0&&(action===phone||action===coffee)
@@ -604,7 +658,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     const strokeX=mix(reach+(course?.015:.032)*sin(stroke),reach-(course?.024:.028),rest)
     wristX=shift*cos(bladeTurn)+leftReach[2]*sin(bladeTurn)+strokeX
     wristY=dx*sin(angle)+dy*cos(angle)+(course?course.top+course.blade:.839)+.004*(1+cos(stroke))+(course?.015:.037)*rest
-    wristZ=leftReach[2]*cos(bladeTurn)-shift*sin(bladeTurn)-(course?.offset??.024)-(course?.offset>.1?.014:course?.018:.064)*rest
+    wristZ=leftReach[2]*cos(bladeTurn)-shift*sin(bladeTurn)-(course?.offset??.024)-((course?.offset??.024)>.1?.014:course?.018:.064)*rest
    }else{
     // Rest the free hand beside the bowl.
     hand=1.285
@@ -712,12 +766,12 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     }
    }
   }
-  if(rail){
+  if(support&&rail){
    // The bar edge is 382 mm from the stool center. Rest fingertips
    // over the edge with room for the menus, tumblers and spritzes.
    const r=dialog?lift:0
    wristX=(support.edge??.382)-.051+.017*s-.075*r
-   const rest=support.top?support.top+.0561:.904+(support.counterSeat%3===2?.00845:0)
+   const rest=support.top?support.top+.0561:.904+(counterSeat%3===2?.00845:0)
    wristY=rest+.004*sin(time*2.913+phase)+.138*r
    wristZ=d*(.194+.024*sin(phase+time*.732)+.02*r)
    hand=1.523+.526*r
@@ -732,7 +786,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
    lift=0
    wristX=.237;wristY=.721;wristZ=d*.195;hand=1.349
   }
-  if(cup){
+  if(cup&&sip){
    wristX=cup.x;wristY=cup.y;wristZ=cup.z
    if(sit)wristY=max(wristY,(support?.rests?.[1]?.[1]??.817)+.093)
    hand=cup.hand
@@ -751,18 +805,19 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
     elbowZ=Z+.517*(wristZ-Z)+.051*d*(1-smooth(.439,.54,stretch))
    }
    if(serving)elbowZ=Z+(wristZ-Z)*.506+d*(.051-.021*tray.bend)
-   if(serving&&tray.over>0||task?.over&&d>0||cup){
+   if(over>0||task?.over&&d>0||cup){
     // The elbow can swivel around the shoulder-to-wrist line without
     // changing either bone length. Project a sideways pole onto its
     // perpendicular plane when reaching over the high bar.
     const dx=wristX-X,dy=wristY-Y,dz=wristZ-Z
     const l2=dx*dx+dy*dy+dz*dz
     const t=(.289**2-.27**2+l2)/(.00000001+2*l2)
-    const a=cup?.368+.512*sip.near:task?.over||tray.over*1.512,b=-cos(a),c=d*sin(a)
+    const a=cup&&sip ? .368+.512*sip.near : task?.over||over*1.512
+    const b=-cos(a),c=d*sin(a)
     const proj=(dy*b+dz*c)/max(l2,.00001)
     const u=-dx*proj,v=b-dy*proj,w=c-dz*proj
     const r=Math.sqrt(max(0,.289**2-l2*t*t))/max(.0001,hypot(u,v,w))
-    elbowZ=mix(elbowZ,Z+dz*t+w*r,task||cup?1:smooth(.016,.564,tray.over))
+    elbowZ=mix(elbowZ,Z+dz*t+w*r,task||cup?1:smooth(.016,.564,over))
    }
    spread=Math.asin(clamp((Z-elbowZ)/.289,-1,1))
    roll=Math.asin(clamp((elbowZ-wristZ)/.27,-1,1))
@@ -812,7 +867,7 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   else if(serving||bladeTurn){
    // Pitch toward the rim in the plane of the plate. Apply the angle
    // of approach afterwards so a mirrored delivery has the same grip.
-   const k=arm+24,r=bladeTurn||mix(tray.turn,.061*d,tray.open),u=cos(r),v=sin(r)
+   const k=arm+24,r=bladeTurn||(tray?mix(tray.turn,.061*d,tray.open):0),u=cos(r),v=sin(r)
    armJoint(out,k,.843,local,wristX,wristY,wristZ,hand,bladeTurn?leftRoll:0,pronation)
    for(let i=k;i<k+4;i++){
     const a=out[i]-(i===k+3?wristX:0),b=out[i+8]-(i===k+3?wristZ:0)
@@ -837,7 +892,9 @@ export function pose(out,start,action,time,cycle,amplitude,within,id,phase,pace,
   }else if(id===5302&&run>.0001){
    // The shoulder pads carry the load. The base of the pack lags the
    // chest as the arms swing, then lifts just clear on the next step.
-   const anchor=[-.138,1.353,0],pin=point(out,start,...anchor)
+   /** @type {Point} */
+   const anchor=[-.138,1.353,0]
+   const pin=point(out,start,...anchor)
    const sway=run*(.017+.021*jog),stride=t-.366*jog
    const lift=sway*.146*(1+cos(stride*2-.893))
    pin[1]+=lift

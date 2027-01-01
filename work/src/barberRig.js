@@ -7,6 +7,7 @@ export const chairModels=[stylistA,stylistB,clientA,clientB]
 export const chairLook=k=>[48,49,46,25][k-stylistA]
 export const behindChair=.586
 const steel=0xd1cac0,graphite=0x20242a
+/** @param {number} station @param {number} t @returns {import('../types/pose.js').WorkPose} */
 export function trimming(station,t){
  // Lift the section with the comb, cut toward the crown, draw both
  // implements away, lower for the next section. Let the timing vary.

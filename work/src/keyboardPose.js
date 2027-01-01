@@ -1,6 +1,9 @@
+// @ts-check
+
 // Derive the centre of each key from the same 52 naturals as the
 // physical keyboard (geo/stanford/bing_piano.py). The pianist faces +X
 // in rig space, so the bass end is on the negative Z side.
+/** @type {{z:number,black:number}[]} */
 const positions=[]
 let natural=0
 for(let i=0;i<88;i++){
@@ -11,6 +14,7 @@ for(let i=0;i<88;i++){
 export function newHands(){
  return {hands:[-1,1].map(side=>({z:.16*side,black:0,weight:0})),pedal:0,lean:0}
 }
+/** @param {{hands?:ReturnType<typeof newHands>, chord?:number}} seat @param {number} dt */
 export function playKeys(seat,dt){
  const pose=seat.hands??=newHands()
  const code=seat.chord||0

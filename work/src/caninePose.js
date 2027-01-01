@@ -1,15 +1,20 @@
+// @ts-check
+/** @import {Point,Vector} from '../types/geometry.js' */
+/** @import {Footing,LimbPoint,DogIndex} from '../types/pose.js' */
 // Distance drives footfall phase. The planted paw travels backwards
 // through rig space at the speed of the root, including on a slow approach.
 import {rigs} from './canineRig.js'
 import {pi,TAU,cos,sin,floor,hypot,atan2,min,max,clamp,mix,smooth} from './palette.js'
 import {put,transform} from './pose.js'
 
+/** @param {number} cycle @param {number} length @param {number} run @param {number} size @returns {LimbPoint} */
 export function padOffset(cycle,length,run,size){
  const p=cycle-floor(cycle),contact=.562
  const t=clamp((p-contact)/(1-contact))
  const x=length*(contact*.5-p+t*t*(3-2*t))
  return [x*run,.061*size*max(0,sin(t*pi))**1.56*run]
 }
+/** @param {Vector} A @param {Vector} B @param {number} a @param {number} b @param {number} side @returns {Point} */
 function elbow(A,B,a,b,side){
  const x=B[0]-A[0],y=B[1]-A[1],d=hypot(x,y)
  const reach=clamp(d,.0001,a+b)
@@ -17,9 +22,14 @@ function elbow(A,B,a,b,side){
  const v=side*Math.sqrt(max(0,a*a-u*u))
  return [A[0]+(u*x-v*y)/reach,A[1]+(u*y+v*x)/reach,A[2]]
 }
+/** @param {LimbPoint|Vector} a @param {LimbPoint|Vector} b */
 const length=(a,b)=>hypot(a[0]-b[0],a[1]-b[1])
 // At the limits of reach the upper and lower leg align. A tiny amount
 // of axial stretch keeps the paw on the surface without snapping the knee.
+/**
+ * @param {Float32Array} a @param {number} j @param {LimbPoint} A @param {LimbPoint} B @param {Vector} P
+ * @param {Vector} Q
+ */
 function segment(a,j,A,B,P,Q){
  const r=atan2(Q[1]-P[1],Q[0]-P[0])-atan2(B[1]-A[1],B[0]-A[0])
  const d=length(P,Q)/length(A,B)
@@ -28,6 +38,10 @@ function segment(a,j,A,B,P,Q){
  a[k+4]=s;a[k+5]=c;a[k+6]=0;a[k+7]=P[1]-A[0]*s-A[1]*c
  a[k+8]=0;a[k+9]=0;a[k+10]=1;a[k+11]=0
 }
+/**
+ * @param {Float32Array} a @param {DogIndex} index @param {number} time @param {number} dist @param {number} run
+ * @param {number} phase @param {Footing} [ground] @param {number} [sniff] @returns {Point}
+ */
 export function dogPose(a,index,time,dist,run,phase,ground=()=>0,sniff=0){
  const g=rigs[index],{H,h,S,y,z,rest,crown,tail,mid,size:s}=g
  const stride=[.741,.723,.66,.416][index],u=dist/stride+phase,t=u*TAU
@@ -49,20 +63,21 @@ export function dogPose(a,index,time,dist,run,phase,ground=()=>0,sniff=0){
   const p=rear?g.back:g.front,d=j?1:-1
   const [x0,y0]=p[0],P=transform(a,rear,[x0,y0,d*z])
   const [dx,dy]=padOffset(u+.5*j+(rear?.267:0),stride,run,s)
-  const [X,Y]=p.at(-1),x=X+dx+(1-run)*d*(rear?-.028:.033)*s
+  const [X,Y]=rear?g.back[3]:g.front[2],x=X+dx+(1-run)*d*(rear?-.028:.033)*s
   const b=ground(x+.022*s,d*z)
+  /** @type {Point} */
   const paw=[x,Y+dy+b,d*z]
   let B=paw
   if(rear){
    // The hock folds forward just as the rear foot leaves the ground.
-   const reach=length(p[2],p[3])
+   const reach=length(g.back[2],g.back[3])
    const angle=atan2(p[2][0]-X,p[2][1]-Y)-2.549*dx-6.617*dy
    B=[x+reach*sin(angle),paw[1]+reach*cos(angle),d*z]
   }
   const A=elbow(P,B,length(p[0],p[1]),length(p[1],p[2]),rear?1:-1)
   segment(a,k,p[0],p[1],P,A)
   segment(a,k+1,p[1],p[2],A,B)
-  if(rear)segment(a,k+2,p[2],p[3],B,paw)
+  if(rear)segment(a,k+2,g.back[2],g.back[3],B,paw)
   const bend=dy>.001?.287*sin((u+.5*j+(rear?.267:0))*TAU)*dy/(.061*s):0
   put(a,(k+2+rear)*12,[X,Y,d*z],...paw,bend)
   k+=3+rear
@@ -76,6 +91,7 @@ export function dogPose(a,index,time,dist,run,phase,ground=()=>0,sniff=0){
 }
 // A flexible lead joins the curled fingers to the collar. Blend out
 // the slack as the dog moves ahead and cap the sag above the pavement.
+/** @param {Float32Array} a @param {Vector} hand @param {Vector} clip @param {number} height */
 export function leadPose(a,hand,clip,height){
  const x=clip[0]-hand[0],y=clip[1]-hand[1],z=clip[2]-hand[2],r=hypot(x,z)
  const span=hypot(r,y)
