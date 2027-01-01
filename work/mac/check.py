@@ -2,6 +2,7 @@
 import argparse
 import os
 from pathlib import Path
+import subprocess
 import time
 
 from build import WORK
@@ -14,6 +15,7 @@ SUITES = {
     'memorial': ('memorialChurch',),
     'recital': ('bingHall', 'piano'),
     'glass': ('reflectionRide',),
+    'rail': ('caltrainCables', 'caltrainPlatform', 'caltrainRide', 'caltrainFlicker'),
     'trees': ('canopyTravel',),
     'skyline': ('skyline',),
     'camera': ('cameraLens', 'cameraWalks'),
@@ -99,13 +101,18 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     programs = select(args.suites, args.route or args.trip)
-    packed = any(p in programs for p in ('canopyTravel', 'mapJump', 'stanfordWalk', 'cameraWalks'))
+    packed = any(p in programs for p in ('canopyTravel', 'mapJump', 'stanfordWalk', 'cameraWalks', 'caltrainFlicker'))
     with snapshot(programs, args.app, assets=programs != ['surveyData'], packed=packed) as execute:
         for name in programs:
             start = time.monotonic()
             print('Running', name, flush=True)
             if name == 'stanfordWalk':
                 travel(execute, scripts, selected)
+            elif name == 'caltrainRide':
+                execute(name, 'build/ready', '--scenery')
+            elif name == 'caltrainFlicker':
+                views = subprocess.check_output(['node', 'test/caltrainSweep.js'])
+                execute(name, input_data=views)
             else:
                 execute(name)
             print(f'Passed {name} in {time.monotonic() - start:.2f}s', flush=True)

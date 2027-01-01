@@ -42,6 +42,7 @@ work/test/film/*
 !work/test/surface.js
 !work/test/streetside.js
 !work/test/calYaleLots.js
+!work/test/caltrainSweep.js
 !work/test/stepInTraffic.js
 !work/test/streetSearch.js
 !work/test/sharedFaces.js

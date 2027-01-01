@@ -262,6 +262,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | 101 Alma | `node test/almaTower.mjs` | Check the palm-lined court, covered aisle, building levels, tower entrance and both sides of the pool stairs |
 | Hawthorne and Bryant | `node test/hawthorne275.mjs` | Walk both entrances, circle the pool and check that paths reach the sidewalk |
 | Bryant at Channing | `node test/localSites.mjs` | Test the Woodmark entry stairs, garage curb and the paths around the 911 Bryant sign |
+| Caltrain | `npm run check -- rail` | Walk every door, ride both ways and check the stairwell finishes and motion on the GPU |
 | Street crossings | `node test/guideCars.mjs` | Check rider clearance at the mall, the rail crossing by the creek and driver priority |
 | Campus survey | `npm run check -- formats` | Test all three file versions and reject bad data, without a map download |
 | Campus geometry | `npm run check -- campus` | Try stairs, footpaths, ramps, bridges and streamed ground cover |
@@ -274,7 +275,7 @@ Run the smallest check for the area being edited. All of these commands start in
 | A crossing | `npm run check -- --route galvez-cross` | Cross El Camino in both directions through successive light cycles |
 | All recorded routes | `npm run check -- travel` | Follow the guide between town and campus with people and traffic |
 
-`python3 mac/check.py` accepts the same arguments. Pass `--list` to see available checks and routes. Use `--app "path/to/Palo Alto in Autumn.app"` to test that build’s resources with the current tools. The camera, arrivals, tree and travel checks need a packed game. Without an app argument they prepare the archive when necessary.
+`python3 mac/check.py` accepts the same arguments. Pass `--list` to see available checks and routes. Use `--app "path/to/Palo Alto in Autumn.app"` to test that build’s resources with the current tools. The camera, arrivals, rail, tree and travel checks need a packed game. Without an app argument they prepare the archive when necessary.
 
 To replay one trip on the Mac, run `python3 mac/check.py --trip cantorToAnderson` from `work`. Repeat `--trip` to include more journeys. Crossing tests on Galvez run the earlier trips in that file first to keep the same traffic signals.
 
