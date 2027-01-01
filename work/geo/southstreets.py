@@ -665,14 +665,15 @@ def ground(data, axes):
                           (314.41,207.79),(295.343,207.79)])
     cuts = cuts.union(portal)
     kerbs, edge = curbs(asphalt,cuts)
-    # Below-grade garages along Grant, Birch and the east side of
+    # Below-grade garages along Grant, Birch and both sides of
     # El Camino. Each building's site supplies the sloping pavement,
     # cheek walls and gate.
     courts = [(288.48,83.75,294.59,100.50), # Sherman, east of Park
               (92.237,211.124,98.891,230.082),
               (-14.935,230.819,-7.889,236.213),
               (-82.272,210.212,-76.826,216.149),
-              (-146.108,152.858,-139.636,165.274)]
+              (-146.108,152.858,-139.636,165.274),
+              (-283.944,166.991,-267.641,174.453)]  # 2600, under the deck
     # Both ramps at 410 Sheridan turn under the podium. Remove the
     # wings of the garage entrances as well as the slopes, so the
     # original parking lot is never drawn level across an opening.
@@ -966,6 +967,9 @@ def parking_entries(kerbs):
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
+        # 2600 El Camino, the two approaches to the parking deck.
+        (-213.571,140.54,-1,0,3.67,.50,65650),
+        (-213.731,202.61,-1,0,3.472,.49,65650),
         # Northern Sherman public parking aisles and the service alley.
         (-170.70,101.469,0,-1,4.386,.521,44717),
         (-145.49,101.514,0,-1,3.128,.508,44717),
@@ -1074,7 +1078,7 @@ def parking_entries(kerbs):
             u,v = -u,-v
         # West of El Camino the accessible drive slopes across the
         # full width of the older sidewalk to the mouth of the lot.
-        depth = {67575:2.374,66556:2.1}.get(gid,1.267)
+        depth = {67575:2.374,65650:2.374,66556:2.1}.get(gid,1.267)
         yield [x,z,u,v,w,depth,taper,gid,'apron']
 
 

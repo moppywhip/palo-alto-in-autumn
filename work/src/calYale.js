@@ -8,9 +8,10 @@ import {mayfield} from './calYaleMayfield.js'
 import {fambrini} from './calYaleTerrace.js'
 import {cafeGuests} from './calAshPatios.js'
 import {cambridge} from './calYaleGarage.js'
+import {grantGarage} from './calYaleGrantGarage.js'
 import {calYaleEast} from './calYaleEast.js'
 
-export const calYale=[credit,wells,office550,yale2345,yale2305,panda,mayfield,cambridge,...calYaleEast]
+export const calYale=[credit,wells,office550,yale2345,yale2305,panda,mayfield,cambridge,grantGarage,...calYaleEast]
 export function calYaleGuests(at,data){
  if(!data?.oldPaloAlto||!data.b?.some(r=>r[0]===mayfield.id))return
  cafeGuests(at,[fambrini])
