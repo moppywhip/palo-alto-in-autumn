@@ -128,6 +128,9 @@ function shaft(f,l,g,k){
   const H=9.526
   f.box(x,H/2,z,w,H,d,white,M.CONCRETE,31)
   f.box(x,H-.124,z,w+.106,.252,d+.116,soffit,M.METAL)
+  const vent=f.sub(x,z-d/2,pi)
+  vent.box(0,8.182,.022,1.96,1.507,.153,steel,M.METAL)
+  if(l)for(let j=0;j<12;j++)vent.box(0,7.555+j*.114,.11,1.859,.039,.086,soffit,M.METAL)
   const q=f.sub(x,z+d/2)
   for(const y of levels){
    const p=q.sub(.168,0,0,y)
