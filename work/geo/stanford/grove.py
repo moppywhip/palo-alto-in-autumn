@@ -25,6 +25,7 @@ import rodin
 import date_palms
 import quad_nursery
 import quad_planting
+import quad_palms
 import hoover
 import palm_drive
 import bing_garden
@@ -165,6 +166,7 @@ def locations(keys,bounds,models):
     plant=bing_garden.courtyard(plant,keys,models,bounds)
     plant=green_library.planting(plant,keys,models,bounds)
     plant=quad_planting.islands(plant,keys,models,bounds)
+    plant=quad_palms.approaches(plant,keys,models,bounds)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))

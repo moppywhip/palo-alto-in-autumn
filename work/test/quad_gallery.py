@@ -14,6 +14,7 @@ import memorial
 import quad_gateway as gate
 import quad_gardens as gardens
 import quad_walk as walk
+import quad_aisles as aisles
 import quad_lamps as lamps
 from underlay import surface_mesh
 
@@ -101,8 +102,7 @@ def check_thresholds(library,floor):
         if len(kept)!=len(ix):
             removed[name]+=len(ix)-len(kept)
         if i in (999,1007) and name=='ground_3abfe81c':
-            walk.approach(i,v)
-            p=walk.local(v['p'][ix])
+            p=walk.local(v['p'][aisles.retain(i,v,ix)])
             u,y,d=p.mean(axis=1).T
             paths.extend(p[(abs(abs(u)-97.)<13.)&(abs(d-66.)<11.)])
         if i in (272,273,274,275) and name=='ground_6f3fddde':
@@ -121,6 +121,10 @@ def check_thresholds(library,floor):
     def paving(t):
         return sh.union_all(sh.polygons(np.asarray(t)[:,:,::2]))
     stairs=paving(walk.local(floor))
+    for p,n,f,rgb,mat in aisles.pavement():
+        assert n[:,1].min()>.99
+        if mat['name']=='gallery blacktop':
+            paths.extend(walk.local(p[f].astype('f')))
     approaches=paving(paths)
     inner=paving(walk.local(np.asarray(square)))
     assert len(inner.interiors)==8

@@ -84,6 +84,7 @@ import {rodinSeats} from './rodinSeats.js'
 import {andersonVisitors} from './anderson.js'
 import {oldUnionVisitors} from './oldUnion.js'
 import {libraryVisitors} from './greenLibrary.js'
+import {quadVisitors} from './quadSeats.js'
 import {churchVisitors} from './memorialChurch.js'
 import {concertGuests} from './bingHall.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
@@ -177,6 +178,7 @@ export class Crowd{
   rodinSeats(this.nav)
   andersonVisitors(this)
   libraryVisitors(this)
+  quadVisitors(this)
   oldUnionVisitors(this)
   concertGuests(this)
   churchVisitors(this)

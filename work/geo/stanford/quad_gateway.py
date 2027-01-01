@@ -40,7 +40,7 @@ def stones(name,v,ix,library):
     p=local(v['p'])
     u,y,d=p[ix].mean(1).T
     normal=np.einsum('ij,kj->ki',axes,v['n'][:,:3])
-    k=((abs(u+1.)<99.)&(d>23.)&(d<110.)&(y<18.)&
+    k=((abs(u+1.)<144.)&(d>17.)&(d<116.)&(y<18.)&
        (np.abs(normal[ix,1])<5).all(1))
     # The source can use uint16, but the new page of vertex indices
     # starts after its last vertex. Promote before offsetting a face.

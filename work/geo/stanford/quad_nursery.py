@@ -10,6 +10,7 @@ from math import pi
 import numpy as np
 
 import quad_rosettes
+import quad_palms
 
 from date_palms import Mesh, direction, golden, strip, unit, up
 
@@ -221,6 +222,12 @@ def catalogue(models):
                 undergrowth(mesh,key,seed)
             meshes.append(mesh.finish())
         yield key,meshes
+    for_ivy=[]
+    for near in (True,False):
+        mesh=NurseryMesh(dtype,near)
+        quad_palms.climber(mesh)
+        for_ivy.append(mesh.finish())
+    yield 'archivolt ivy',for_ivy
     original={name:levels for name,h,r,levels in models}
     for key,source in [('blue fan','california_fan_palm_0'),('cabbage palm','california_fan_palm_1'),
                        ('pindo','date_palm_0'),('windmill','mexican_fan_palm_2')]:

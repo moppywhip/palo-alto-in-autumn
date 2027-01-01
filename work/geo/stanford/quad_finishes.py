@@ -270,3 +270,78 @@ def soil():
     rgb=np.array([64.,46.,34.])+(6.*peat+4.3*bark+4.*grain)[:,:,None]
     rgb+=flecks[:,:,None]*np.array([26.,19.,8.])
     return atlas(rgb,1.4*grain+1.9*bark+.74*peat,(1680.,)*2,.72,'garden mulch')
+
+@lru_cache(None)
+def blacktop():
+    """Seal coat on the two cross streets, including a few patched seams."""
+    n=1024
+    rng=np.random.default_rng(942)
+    y,x=np.indices((n,n),dtype='f')/n
+    sand,fine,chip,tide,wash=[noise(rng,n,k) for k in (977,632,143,14,5)]
+    grit=1.1*sand+.67*fine+.39*chip
+    # Walk the crack across a periodic domain. Let parts disappear where
+    # the seam was filled, leaving its darker, wider band behind.
+    band=y-.045*noise(rng,n,3)-.007*noise(rng,n,23)-.0017*chip
+    joint=np.abs((band+.12)%1.-.5)*7210.
+    line=np.clip(1.-joint/11.+.18*grit,0.,1.)*np.clip(wash+.84,0.,1.)
+    stain=np.clip(1.-joint/52.+.08*grit,0.,1.)*np.clip(wash+.35,0.,1.)
+    gravel=np.clip(1.16*grit-1.1,0.,1.)
+    low=2.6*tide+2.82*wash-22.*line-9.*stain+14.*gravel
+    grey=4.9*grit+low
+    rgb=np.array([78.,76.,75.])+grey[:,:,None]
+    return atlas(rgb,grit*.95-2.8*line,(7210.,)*2,.66,'gallery blacktop')
+
+
+@lru_cache(None)
+def fines():
+    """Buff decomposed granite, darker at the centres of the larger grains."""
+    rng=np.random.default_rng(943)
+    grit,chip,dust,wash=[noise(rng,512,k) for k in (430,161,43,7)]
+    scale=grit+.87*chip
+    pebbles=np.clip(np.abs(scale)-1.12,0.,1.)
+    rgb=np.array([169.,142.,104.])+(11.*scale+4.*dust+5.2*wash)[:,:,None]
+    rgb+=pebbles[:,:,None]*[9.,10.,12.]
+    return atlas(rgb,2.3*pebbles+.86*grit+.7*chip,(1750.,)*2,.71,'gallery gravel')
+
+
+
+@lru_cache(None)
+def utility(grate):
+    """Square of repaired asphalt with an iron inlet or an access hatch."""
+    rng=np.random.default_rng(1098+int(grate))
+    n=512
+    y,x=(np.indices((n,n),dtype='f')+.5-n*.5)*(1260./n)
+    grit,chip,dust,wash=[noise(rng,n,k) for k in (449,154,41,9)]
+    grain=grit+.78*chip+.54*dust
+    # Cut in the asphalt is wider on one side than the other.
+    a=335 if grate else 241
+    b=293 if grate else 173
+    def rounded(x,y,r):
+        dx=np.abs(x)-a+r
+        dy=np.abs(y)-b+r
+        return np.hypot(np.maximum(0.,dx),np.maximum(0.,dy))+np.minimum(0.,np.maximum(dx,dy))-r
+    edge=rounded(x,y,31.)
+    saw=rounded(x+18,y-27,48.)+.82*grain+8.1*dust+14.*wash-97.
+    light=4.61*grain+2.93*wash
+    grey=light+12.*(saw<0)-14.*(abs(saw)<6.)-17.*(edge<4.)
+    rgb=[78.,76.,75.]+grey[:,:,None]
+    relief=grit-3.*(abs(saw)<5.)
+    # A narrow cast surround, four plugs and countersunk fixings.
+    metal=edge<0
+    rust=9.*grain+6.*wash
+    if grate:
+        cell=np.abs((x+32.)%64.-32.)
+        along=np.abs((y+25.)%50.-25.)
+        slot=(cell+along*1.38<22.)&(edge< -36.)
+        rust+=16.*np.cos(.1*x-.1*y)
+    else:
+        slot=(np.abs(np.abs(x)-196.)<12.)&(abs(y)<23.)
+        rust+=14.*(abs((x+y)%29.-14.)<3.)*(edge< -33.)
+    seam=(abs(edge+27.)<4.)
+    rivet=np.hypot(abs(x)-a+23.,abs(y)-b+24.)<8.
+    rust+=14.*rivet-24.*seam
+    rgb[metal]=([92.,83.,73.]+rust[:,:,None])[metal]
+    rgb[slot]=[23.,22.,21.]
+    relief[metal]=(.39*grit+1.96*rivet-1.6*seam-.47)[metal]
+    relief[slot]=-18.
+    return atlas(rgb,relief,(1260.,1260.),.74,'cast grate' if grate else 'access cover')

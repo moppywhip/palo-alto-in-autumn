@@ -50,3 +50,22 @@ The county aerial and the older lidar returns described in [the campus notes](st
 The [apron in front of the church](https://www.mapillary.com/app/?pKey=603624602239048) shows the nine repeats of the centre rosette. It spans about 9.20 m. See also the [western beds](https://www.mapillary.com/app/?pKey=1489690883330491), [east crosswalk](https://www.mapillary.com/app/?pKey=1465341015153194) and [spotlights facing the church](https://www.mapillary.com/app/?pKey=2537138026810643). Each ring has four globe lamps. Six positions have paired spotlights. The stone, reddish and buff setts, mortar, castings and soil are drawn at bake time. The references are for measurement and visual comparison only.
 
 Use `npm run view -- quad-gardens` to repeat the walking-height views. The gallery test above checks the eight openings, light positions, ground cover, bed clearances, crown bounds and plant roster. `test/quadWalk.walk` includes the passages between the beds and the church axis. `test/datePalms.py` checks the six additional dates separately from the 143 along Palm Drive.
+
+
+## Between Lomita and Lasuen
+
+From the Inner Quad, the west arch leads to Lomita Mall and the east clock arch looks toward Lasuen Mall. On each palm walk the triple arches midway along lead into four smaller courts. The old shell had windows and walls across the north and south paths. The new passages keep the adjacent window frames, set the rooms behind the eastern arcade and follow the fall of each tiled floor. The west gate is wider than the east one. The two outer pairs of stone piers and high lamps are positioned from the county aerial and laser returns, as are the four ranks of palms. The returns predate the ground photos. The height and shape of each crown are estimates.
+
+I compared the [western palm walk](https://www.mapillary.com/app/?pKey=1108546457437411) and the [eastern walk and clock](https://www.mapillary.com/app/?pKey=566189289499995) in pixelpete’s 20 December 2024 panoramas. The views show the paired wooden benches, dark lamp shafts, clipped borders, red tiles above the timber eaves, gravel shoulders and patched asphalt. A [later view from the west](https://www.mapillary.com/app/?pKey=1489690883330491) shows the entrance from closer to the Inner Quad. The model uses these as visual references. The stone and wood grain, signs, vented drain, iron dial, ivy and other finishes are generated here. The clock shows a fixed afternoon time. The exact furniture dimensions, rear openings, arch profiles, eave pitch, small access covers and paving repairs are approximate.
+
+Two longer walks take people through the gates, around the planted circles and back under the arcades. Another pair of short walks runs through the side arches. The campus path builder checks each turn against the stonework and floor heights. The 33 walkers and four seated visitors represent a quiet part of the school day.
+
+Run `python3 test/quad_aisles.py` after preparing the campus source. It checks the original and replacement geometry together, including the walkable clearance, overlap with surviving gallery tiles and the height of every bench. Run `node test/quadSeats.mjs` to check all 28 places and the four seated visitors. For a Mac build, the following checks exercise the actual controls and seated camera.
+
+```sh
+sh mac/compile test/benchRide.mm -o build/benchRide
+node test/quadSeats.mjs --native > build/quad-approaches.txt
+build/benchRide build/ready build/quad-approaches.txt
+AUTUMN_TRAVEL_PEOPLE=1 build/stanfordWalk build/ready < test/quadAisles.walk
+npm run view -- quad-aisles
+```

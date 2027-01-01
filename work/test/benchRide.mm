@@ -2,9 +2,10 @@
 // sh mac/compile test/benchRide.mm -o build/benchRide && build/benchRide
 #include "../mac/Game.hh"
 #include <cassert>
-int main(){@autoreleasepool{
+int main(int argc,const char** argv){@autoreleasepool{
  GPU d=MTLCreateSystemDefaultDevice();if(!d)return 2;
- Game g(d,@"build/ready",@"build/unusedSeatSave",true);
+ NSString* ready=argc>1?[NSString stringWithUTF8String:argv[1]]:@"build/ready";
+ Game g(d,ready,@"build/unusedSeatSave",true);
  auto& c=g.city;
  auto& p=c.p;
  auto ticks=[&](int n){
@@ -32,7 +33,7 @@ int main(){@autoreleasepool{
  };
  // Lytton, the Varsity cloister, the depot wall, El Palo Alto and Paly.
  struct Spot {double x,y,z;};
- for(auto s:vector<Spot>{{16.505,7.314,4.712},{432.67,21.198,3.142},
+ vector<Spot> spots={{16.505,7.314,4.712},{432.67,21.198,3.142},
      {-232.526,-67.999,3.142},{-174.894,-659.236,.111},{-466.662,954.43,8.041},
      // Three stone seats at the Gates, two wood benches and both sides
      // of the picnic table. Test the two outward approaches per bench.
@@ -41,7 +42,19 @@ int main(){@autoreleasepool{
      {-1499.8422,303.3127,1.1397},{-1510.5942,306.2626,4.1649},
      {-1510.0851,307.0977,4.1649},{-1526.4392,304.2986,2.7331},
      {-1525.1697,307.2317,-.4085},{-1523.8133,306.6446,-.4085},
-     {-1525.0829,303.7115,2.7331}}){
+     {-1525.0829,303.7115,2.7331}};
+ if(argc>2){
+  // Exercise each approach exported by test/quadSeats.mjs --native.
+  FILE* input=fopen(argv[2],"r");
+  if(!input)return 2;
+  spots.clear();
+  Spot s;
+  while(fscanf(input,"%lf %lf %lf",&s.x,&s.y,&s.z)==3)spots.push_back(s);
+  bool valid=feof(input)&&!spots.empty();
+  fclose(input);
+  if(!valid)return 2;
+ }
+ for(auto s:spots){
   c.view(s.x,s.y,s.z,-.08);
   ticks(3);draw();draw();
   assert(c.bench&&!c.seated&&!c.auditorium);

@@ -27,6 +27,14 @@ import quad_walk
 import quad_gateway
 import quad_gardens
 import quad_lamps
+import quad_aisles
+import quad_openings
+import quad_bays
+import quad_cloisters
+import quad_eaves
+import quad_fittings
+import quad_clock
+import quad_benches
 import burghers
 import memorial_room
 import memorial_arch
@@ -368,6 +376,7 @@ class District:
                     rodin.subgrade(coords)
             if name=='ground/sol-land-memorial-court-terrain-00.glb':
                 memorial.undercourt(coords)
+                quad_aisles.subgrade(coords)
             if name=='buildings/r18564360-stanford-stadium.glb':
                 item=material.get('name')
                 opening=south.opening(item,coords,ix)
@@ -458,7 +467,11 @@ class District:
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
             if name==court_portal.hall:
+                v,ix=quad_openings.retain(material.get('name',''),v,ix)
+                if not len(ix):
+                    continue
                 v,ix=quad_gateway.stones(material.get('name',''),v,ix,self.library)
+                mid=v['p'][ix].mean(axis=1)
             if name==court_portal.hall and material.get('name')=='quad_walk_tiles':
                 v,ix=court_portal.clear_walk(v,ix)
                 arcade=quad_walk.inner(v['p'][ix])
@@ -522,7 +535,10 @@ class District:
                     continue
                 if name=='ground/ground-bundle-png.glb':
                     if ni in (999,1007) and material.get('name')=='ground_3abfe81c':
-                        quad_walk.approach(ni,v)
+                        if self.quad:
+                            ix=quad_aisles.retain(ni,v,ix)
+                        else:
+                            quad_walk.approach(ni,v)
                     if self.quad:
                         if ni in (272,273,274,275) and material.get('name')=='ground_6f3fddde':
                             square.append(v['p'][ix])
@@ -576,9 +592,17 @@ class District:
             self.overlay(None,quad_gardens.walls(),'ground','Inner Quad beds')
             self.overlay(None,quad_gardens.fingado(),'ground','Fingado bench')
             self.overlay(None,quad_lamps.courtyard(),'buildings','Quad lighting')
+            self.overlay(None,quad_aisles.pavement(),'ground','Quad side streets')
         if name==court_portal.hall and self.in_bounds(*court_portal.datum[::2]):
             self.overlay(None,court_portal.passage(),'buildings','Main Quad portal')
             self.overlay(None,quad_gateway.passage(),'buildings','West gate')
+            self.overlay(None,quad_bays.arcades(),'buildings','Outer Quad arcades')
+            self.overlay(None,quad_cloisters.ground(),'ground','Outer Quad walks')
+            self.overlay(None,quad_cloisters.structure(),'buildings','Outer Quad crossings')
+            self.overlay(None,quad_eaves.complete(),'buildings','Palm walk tile eaves')
+            self.overlay(None,quad_clock.gateway(),'buildings','Lasuen gate clock')
+            self.overlay(None,quad_fittings.street(),'buildings','Quad gateposts and lamps')
+            self.overlay(None,quad_benches.furniture(),'buildings','Palm walk benches')
             self.overlay(None,quad_gateway.doorsteps(),'ground','West gate beds')
         if name==bing.hall:
             self.overlay(None,bing_lobby.floors(),'ground','Bing foyer')
