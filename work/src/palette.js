@@ -9,10 +9,11 @@ export const mix=(a,b,t)=>a+(b-a)*t
 /** @param {number} a @param {number} b @param {number} v */
 export const smooth=(a,b,v)=>{let x=clamp((v-a)/(b-a));return x*x*(3-2*x)}
 /** @typedef {ReturnType<typeof rng>} Random */
-/** @param {number} n */
-export function rng(n){
- let u=(n*47231869+20383189)|0
- const r=()=>{u|=0;u=u+0x6D2B79F5|0;let t=Math.imul(u^u>>>15,1|u);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
+/** @param {number} n @param {number} [offset] Starting position in this sequence. */
+export function rng(n,offset=0){
+ const step=0x6D2B79F5
+ let u=(n*47231869+20383189+Math.imul(offset,step))|0
+ const r=()=>{u|=0;u=u+step|0;let t=Math.imul(u^u>>>15,1|u);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}
  /** @template T @param {readonly T[]} a @returns {T} */
  r.pick=a=>a[floor(r()*a.length)]
  /** @param {number} a @param {number} b */

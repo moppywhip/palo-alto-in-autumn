@@ -140,6 +140,11 @@ import {rosePeople,roseGuests} from './rose.js'
 import {sovereignGuests} from './sovereign.js'
 import {patioTables,insideTables} from './ettan.js'
 const mod=(x,p)=>x-p*floor(x/p)
+// Preserve the timing of the original street scene across edits at
+// the station. These are the sequence positions at the first footway
+// and at the two park approaches after each platform. A post changing
+// the waiting queue or splitting a platform route affects only the station.
+const streetSeed=15706,firstFootway=715,afterEastPlatform=4230,afterWestPlatform=7876
 // A chair or booth already has a footprint. Standing groups and window
 // shoppers also need space in the walking directions drawn on the map.
 const standing=a=>a.act!==seated&&a.act!==stool&&a.act!==supper&&a.act!==dining
@@ -154,7 +159,7 @@ export class Crowd{
   this.used=0
   this.nav=w.nav
   this.static=[];this.ways=[];this.crossings=[];this.bikes=[]
-  this.r=rng(15706)
+  this.r=rng(streetSeed)
   this.sequence=0
   this.streetScenes()
   this.corridors()
@@ -807,7 +812,7 @@ export class Crowd{
  }
  corridors(){
   const g=this.nav,stills=this.static
-  let r=this.r
+  let r=this.r=rng(streetSeed,firstFootway)
   const dots=new Map()
   for(let ob of stills){
    for(let i=floor((ob.x-.85)/3);i<=floor((ob.x+.85)/3);i++)
@@ -889,6 +894,7 @@ export class Crowd{
    const west=d>0&&g.city.oldPaloAlto
    const station=west?-226.149:d>0?-225.314:-208.024
    add(station,-137.445,station,76.132,west?1.388:.941,21.529,'caltrain',.458)
+   this.r=r=rng(streetSeed,d<0?afterEastPlatform:afterWestPlatform)
    const q=new Frame(null,...towerPos)
    let [x,,z]=q.p(3.707+d*.653,0,6.6),[X,,Z]=q.p(2.28+d*.637,0,24.634)
    add(x,z,X,Z,.543,8.748,'tower',.167)
