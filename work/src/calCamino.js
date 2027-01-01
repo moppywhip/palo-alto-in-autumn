@@ -8,6 +8,7 @@ import {blockBlades,reflectorPost} from './localSigns.js'
 import {signalBase} from './palySignal.js'
 import {ash} from './calAshPlan.js'
 import {caminoPaint} from './calCaminoPaint.js'
+import {caminoBeacons} from './calOxfordBeacons.js'
 
 const half=pi/2,alum=0xb8bab9,steel=0x979995,iron=0x292d2c
 // u, v, angle facing approaching traffic, arm length, sign, lantern
@@ -108,6 +109,7 @@ export const oxfordIslands=[[-92.433,-305.15],[-92.465,-300.78]]
 export function caminoJunctions(w,insert){
  const f=ash(null),g=w.nav
  caminoPaint(w,insert)
+ caminoBeacons(w,insert)
  // The two small raised triangles east of the cleaner have a wide
  // bicycle opening. The tree stands in the larger, southern island.
  for(const [u,v]of oxfordIslands){

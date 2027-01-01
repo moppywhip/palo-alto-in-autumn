@@ -88,7 +88,9 @@ float noise(float2 p){
 #include "Foliage.metal"
 inline bool leaf(int m){return (m>=25&&m<=32)||blade(m)||m==126;}
 inline bool mask(int m){return (m>=25&&m<=35)||m==47;}
-inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72);}
+inline bool beaconIcon(int m){return m==200||m==201||m==205||m==206;}
+inline bool beaconOn(int m,constant Frame& f){return (f.crossingLamps&(1u<<uint(m-197)))!=0;}
+inline bool label(int m){return m==21||m==22||m==45||m==81||(m>=69&&m<=72)||beaconIcon(m);}
 inline bool window(int m){return m==23||m==41;}
 inline bool reflectant(int m){return m==16||m==19||m==168||m==60||m==61||window(m)||m==48||m==58||m==59||m==79||m==92||m==94||m==95||m==96||m==97||m==128||m==162||m==163||m==164||m==166||m==167||m==173||m==178||m==179||m==182;}
 inline float2 turn(float2 v,float2 a){return float2(v.x*a.x+v.y*a.y,v.y*a.x-v.x*a.y);}
@@ -667,6 +669,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  float3 base=float3(i.color.rgb);
  float2 uv=imageUV(i.uv);
  float scatter=0.f;
+ if(beaconIcon(m)&&!beaconOn(m,f))discard_fragment();
  if(m>=69&&m<=72){
   float u=fmod(f.eyeTime.w+(m>=71?18.f:0.f),36.f);
   bool walk=u<10.f;
@@ -2343,7 +2346,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   int phase=u<13?2:u<16?1:0;
   rgb=(m-63)%3==phase?base*(3.248f+1.67f*f.mood.z)+.061f:base*.034f+rgb*.032f;
  }
- if(m>=69&&m<=72)rgb=base*(2.913f+f.mood.z);
+ if((m>=69&&m<=72)||beaconIcon(m))rgb=base*(2.913f+f.mood.z);
+ else if(m>=197&&m<=206)rgb=beaconOn(m,f)?base*(3.248f+1.67f*f.mood.z)+.061f:base*.034f+rgb*.032f;
  if(m==73){
   float illumination=smoothstep(.234f,.74f,f.mood.z);
   rgb=mix(rgb*.575f+.136f*base,base*float3(12.1f,9.78f,6.46f),illumination);

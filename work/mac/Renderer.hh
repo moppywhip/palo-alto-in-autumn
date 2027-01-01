@@ -261,6 +261,7 @@ struct Renderer {
   f.clip=perspective*viewFrom(p.pos(),dir);f.previous=history?previous.clip:f.clip;
   f.walker=vec4(city.p.pos(),time);
   f.railOffset=city.railOffset;
+  f.crossingLamps=city.crossingLamps;
   f.pastWalker=history?previous.walker:f.walker;
   std::copy(pianoAction.begin(),pianoAction.end(),f.action);
   std::copy_n(history?previous.action:f.action,pianoAction.size(),f.pastAction);

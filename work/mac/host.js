@@ -74,7 +74,7 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
    const crowd=world.life.crowd
    const blends=crowd.blends??={data:new Float32Array(Capacity*(Stride+2)),count:0}
    const result=world.life.frame(x,z,time,walker.follow)
-   result.push(blends.data,blends.count)
+   result.push(blends.data,blends.count,world.life.crossingLamps)
    return result
   },
   make(index,lod){

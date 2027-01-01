@@ -128,6 +128,7 @@ struct City{
  int platform=0,shuttle=0,atPlatform=0;
  bool boarding=false;
  float railOffset=0;
+ unsigned crossingLamps=0;
  enum TowerLocation {outside,lobby,cabin,belfry};
  int tower=outside;
  int recital=0; // 1 at piano bench, 2 seated at keyboard
@@ -478,6 +479,7 @@ struct City{
   JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];
   if(!batch||batch.isUndefined||batch.isNull)throw std::runtime_error("Actor simulation failed.");
   int n=[batch[0] toInt32];traffic.clear();
+  crossingLamps=[batch[6] toUInt32];
   int count=[batch[3] toInt32];
   joints.clear();
   if(count>0&&size_t(count)<=poseFloats){

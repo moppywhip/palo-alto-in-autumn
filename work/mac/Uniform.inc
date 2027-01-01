@@ -11,6 +11,7 @@ struct Frame {
  unsigned char action[92],pastAction[92]; // 88 piano keys, sustain, padding
  float4 breeze; // wind time, previous time, canopy blend span, half shadow width in texels
  float railOffset; // added to eyeTime.w only at the rail crossing
+ unsigned int crossingLamps; // five bits per pedestrian beacon, matching calBeaconCycle
 };
 // A displaced ground leaf stays with its original block. Only leaves
 // a traveller has touched need a pose. Both rotations are unit quaternions.

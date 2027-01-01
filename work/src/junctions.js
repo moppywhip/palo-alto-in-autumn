@@ -86,7 +86,7 @@ export function head(q,lv,axis){
   }
  }
 }
-function led(walk){
+export function led(walk){
  return pic('cross-'+walk,80,90,(c,w,h)=>{
   c.fillStyle=c.strokeStyle='#fff';c.lineCap=c.lineJoin='round'
   const trace=(thick,...pts)=>{

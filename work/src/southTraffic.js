@@ -4,6 +4,7 @@
 // each middle through lane. The turn pockets change sides at California.
 import {min,rng,mix,smooth} from './palette.js'
 import {cal} from './calBirchPlan.js'
+import {beaconStops} from './calBeaconCycle.js'
 import {approach,through} from './calCaminoLanes.js'
 import {hasParkPlaza} from './caltrainPark.js'
 
@@ -90,7 +91,7 @@ function addCars(lane,r,count,pace,prior,end,pickCar,choice){
   lane.tracks.push({at,model,color,v:pace*.644,pace:r.b(.811,1.03)*pace})
  }
 }
-export function southTraffic(world,lanes,curve,bends,pickCar,choice){
+export function southTraffic(world,lanes,curve,bends,pickCar,choice,beacons){
  for(const [name,points,seed,count,pace]of [
   ['Alma Street',alma,87816,8,14.67],['El Camino Real',camino,80953,11,15.029]
  ]){
@@ -118,6 +119,8 @@ export function southTraffic(world,lanes,curve,bends,pickCar,choice){
    l.valid=valid
    addCars(l,r,count,pace,original.len,end,pickCar,choice)
    if(page)addCars(l,rng(seed+l.side),2,pace,end,l.len,pickCar,choice)
+   // The beacons start dark, with no red approach to seed a queue.
+   if(divided)beaconStops(l,beacons)
   }
  }
 }

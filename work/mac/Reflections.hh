@@ -217,7 +217,7 @@ struct Reflections {
     // leaf cards here, but retain fired clay (127) and glaze (128).
     const auto* look=ob.finishes?ob.finishes+(a.mat+64)*256+a.ao:nullptr;
     int mat=look?look->finish:static_cast<uint8_t>(a.mat);
-    if((mat>=99&&mat<=126)||mat==35||mat==74||(mat>=69&&mat<=72)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
+    if((mat>=99&&mat<=126)||mat==35||mat==74||(mat>=69&&mat<=72)||(mat>=197&&mat<=206)||mat==62||mat==43||mat==49||mat==32||mat==33||mat==34)continue;
     auto& b=p[ix[i+1]];auto& c=p[ix[i+2]];
     if(std::abs(a.x-center.x)>reach&&std::abs(b.x-center.x)>reach&&std::abs(c.x-center.x)>reach)continue;
     if(std::abs(a.z-center.z)>reach&&std::abs(b.z-center.z)>reach&&std::abs(c.z-center.z)>reach)continue;

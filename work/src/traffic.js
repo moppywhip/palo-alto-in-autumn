@@ -11,6 +11,7 @@ import {inOldPaloAlto} from './oldPaloAltoBounds.js'
 import {caminoLane} from './caminoMedian.js'
 import {campusLanes} from './galvezTraffic.js'
 import {southTraffic} from './southTraffic.js'
+import {beaconSites,beaconFrame,holdAtBeacon} from './calBeaconCycle.js'
 import {oregonTraffic} from './caltrainThrough.js'
 import {connected} from './campusBoundary.js'
 import {circleY} from './stationCircle.js'
@@ -321,7 +322,7 @@ function stopIndex({stops,len,side}){
   })
  })
 }
-function trafficLanes(world){
+function trafficLanes(world,beacons){
  const {data,nav}=world
  let lines=[],r=rng(87318)
  const state=new Map()
@@ -450,7 +451,7 @@ function trafficLanes(world){
  if(nav.stream)avenue('Stanford Shopping Center',0,0,0,26,10.971)
  // Append this route last so it never advances the fleet seed elsewhere.
  if(data.oldPaloAlto)avenue('Churchill Avenue',-610,1112,1.724,10,9.144,true)
- if(data.oldPaloAlto)southTraffic(world,lines,roadCurve,roundBends,pickCar,choice)
+ if(data.oldPaloAlto)southTraffic(world,lines,roadCurve,roundBends,pickCar,choice,beacons)
  for(const lane of lines)lane.approach=stopIndex(lane)
  return lines
 }
@@ -461,7 +462,8 @@ export class StreetLife{
   this.catalog=[...vehicleKinds,...(this.shuttles.length?shuttleKeys:[]),...leafCatalog,...fleet,...people,...playerModels,...companions,...handlers,...liftKeys,...mealKeys,...(connected?towerKeys:[])]
   this.crowd=new Crowd(world)
   this.leaves=new Breeze(world)
-  this.traffic=trafficLanes(world)
+  this.beacons=world.data.oldPaloAlto?beaconSites():[]
+  this.traffic=trafficLanes(world,this.beacons)
   this.time=0;this.stream=new Float32Array(2048*16)
   this.count=0
   this.nearby=[]
@@ -487,6 +489,7 @@ export class StreetLife{
   // Estimate the next part of the crossing. Ignore fast-travel discontinuities.
   const vx=(px-this.px)/dt,vz=(pz-this.pz)/dt,approaching=vx*vx+vz*vz<225
   this.px=px;this.pz=pz
+  this.crossingLamps=beaconFrame(this.beacons,time,px,pz)
   driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0,crossing)
   let lastStreet,projected
   for(let lane of this.traffic){
@@ -534,10 +537,14 @@ export class StreetLife{
      // just inside the box as the signal turns red.
      if(delta<(signal?-.00001:-.32)||delta>47)continue
      if(signal){
-      const light=stop.axis===undefined?green:signalPhase(time,stop.axis)
+      if(stop.beacon?.alternating){
+       if(holdAtBeacon(car,stop.beacon,time,delta))space=min(space,delta)
+       continue
+      }
+      const light=stop.beacon?stop.beacon.phase:stop.axis===undefined?green:signalPhase(time,stop.axis)
       // At El Camino speeds a one-second approach is shorter than the
       // stopping distance. Clear on amber if braking would exceed 3.75 m/s².
-      if(stop.arterial){
+      if(stop.arterial||stop.beacon){
        if(light!==1)car.amber=null
        else if(car.amber===stop||delta>=car.v*(.138+car.v/7.5))car.amber=stop
        if(!light||car.amber===stop)space=min(space,delta)

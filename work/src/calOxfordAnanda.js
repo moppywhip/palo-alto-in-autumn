@@ -1,4 +1,3 @@
-import {collegeLights} from './calOxfordBeacons.js'
 // Ananda Sangha. Approach, accessible ramp, double-height nave, arcade
 // and the small arched bays to the left of Temple parking on El Camino.
 import {pi,M,rng} from './palette.js'
@@ -97,8 +96,7 @@ export const anandaChurch=site(44431,(f,l)=>{
  garden(a,0,g)
  parking(f,0,g)
 },p)
-anandaChurch.extra=(w,insert)=>{
- collegeLights(w,insert)
+anandaChurch.extra=w=>{
  vehicles.add(w)
  const a=q.sub(...polePosition).sub(0,2.972)
  w.light?.add(a.x,a.z,10.106,.594)

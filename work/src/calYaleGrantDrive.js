@@ -142,7 +142,7 @@ function stop(q,l){
  sign(q,0,2.302,.063,.479,.194,'STOP',white,'Sans',805,3)
 }
 function street(f,l,g){
- for(let [u,v]of [[-214.315,135.777],[-214.454,173.528],[-214.637,209.967]])cobra(f,l,g,u,v)
+ for(let [u,v]of [[-214.315,135.777],[-214.454,173.528]])cobra(f,l,g,u,v)
  for(let [u,v]of [[-214.133,145.438],[-214.36,188.761]]){
   if(g)bollard(g,f,u,v,.172)
   else lantern(f.sub(u,v),l)
@@ -150,14 +150,14 @@ function street(f,l,g){
  if(g){
   bollard(g,f,-216.626,205.983,.065)
   bollard(g,f,-216.186,208.92,.203)
-  g.rect(f,-216.637,210.103,.707,.983,.075)
+  g.rect(f,-216.637,209.778,.707,.983,.075)
   bollard(g,f,-219.869,198.429,.051)
   bollard(g,f,-218.129,136.762,.052)
   return
  }
  stop(f.sub(-216.626,205.983,pi/2),l)
  hydrant(f.sub(-216.186,208.92,-pi/2,.15),l,9)
- const box=f.sub(-216.637,210.103,-pi/2)
+ const box=f.sub(-216.637,209.778,-pi/2)
  box.box(0,.916,0,.983,1.575,.707,0xb7b7b0,M.METAL)
  box.box(0,1.708,0,1.034,.052,.754,pale,M.METAL)
  if(l){
