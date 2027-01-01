@@ -2,6 +2,8 @@
 // shadows onto the dark bronze windows. The lower walls step back a
 // second time, leaving the entrance doors inside the drip line.
 import {M,pi,rng} from './palette.js'
+import {verge550} from './calYaleSouthVerge.js'
+import {gums} from './calYaleSouthGums.js'
 import {sign} from './atlas.js'
 import {room,entry,glazing} from './display.js'
 import {ash,apron,site,solids} from './calAshPlan.js'
@@ -22,24 +24,33 @@ const lotCars=lot(
 const yard=apron()
 yard.slab(-310.682,-251.552,-45.459,-30.079,0x625f5e,M.ROAD,tarmac)
 yard.slab(-271.817,-251.185,-30.086,-10.353,0x6e6862,M.ROAD,tarmac+.001)
-yard.slab(-264.731,-257.219,-10.358,-6.308,0xbcb0a1,M.CONCRETE,.15)
+// The mouth is west of the aisle. Keep the walk behind the dip
+// level, then angle the apron between the curb returns.
+yard.put(ash(null),[-268.138,-7.504,-260.297,-7.375,-257.219,-10.358,
+ -266.926,-10.358],.15,0xbcb0a1,M.CONCRETE)
+yard.put(ash(null),[-311.804,-40.568,-311.792,-35.965,-310.664,-35.403,
+ -310.664,-41.285],.148,0xbfb5a3,M.CONCRETE)
 yard.slab(-270.339,-269.529,-29.227,-14.791,0xbab09d,M.CONCRETE,.159)
 yard.slab(-309.01,-273.052,-32.022,-29.06,0xb7a997,M.CONCRETE,.155)
 yard.slab(-310.834,-270.715,-11.682,-9.732,0xbeb29c,M.CONCRETE,.152)
 yard.slab(-293.642,-288.318,-11.919,-8.812,0xc4baaa,M.TRAVERTINE,.165)
 yard.slab(-272.759,-268.989,-26.563,-21.763,0xc3b7a4,M.CONCRETE,.161)
 bed(yard,-310.508,-293.843,-11.786,-9.663)
-bed(yard,-288.24,-265.184,-11.627,-9.888)
+bed(yard,-288.24,-267.462,-11.627,-9.888)
 bed(yard,-257.207,-251.238,-15.497,-9.817)
 bed(yard,-270.911,-269.901,-21.509,-12.199)
 bed(yard,-271.852,-269.069,-44.975,-41.038)
 bed(yard,-271.852,-269.069,-36.191,-32.336)
 bed(yard,-310.433,-288.205,-46.633,-45.346)
 bed(yard,-287.532,-273.148,-47.842,-45.079)
+bed(yard,-310.719,-309.128,-35.219,-31.422)
+bed(yard,-310.977,-309.38,-30.927,-11.79)
 function paving(f,l,g){
+ gums(f,l,g)
+ verge550(f,l,g)
  const strip=(x,z,X,Z,w,h)=>hedge(f,g,l,x,z,X,Z,w,h)
  strip(-310.171,-10.807,-294.618,-10.688,1.067,.543)
- strip(-287.772,-10.665,-266.111,-10.486,1.036,.576)
+ strip(-287.772,-10.665,-268.21,-10.486,1.036,.576)
  strip(-256.457,-10.833,-252.311,-13.747,1.606,.891)
  strip(-270.434,-21.228,-270.498,-12.748,.778,.874)
  strip(-270.429,-44.417,-270.517,-41.756,1.288,1.337)
@@ -49,8 +60,8 @@ function paving(f,l,g){
  for(let [x,z]of [[-307.443,-10.881],[-301.346,-10.791],[-296.205,-10.763],[-286.049,-10.659],[-280.741,-10.75],[-274.557,-10.673]]){
   strip(x,z,x+.133,z+.033,.926,1.742)
  }
- for(let E of [[-310.506,-9.694,-293.837,-9.676],[-288.205,-9.864,-265.199,-9.858],
-  [-265.194,-9.88,-265.16,-11.901],[-257.188,-9.833,-257.22,-15.537],
+ for(let E of [[-310.506,-9.694,-293.837,-9.676],[-288.205,-9.864,-267.496,-9.858],
+  [-267.468,-9.88,-267.432,-11.901,.191],[-257.188,-9.833,-257.22,-15.537],
   [-269.935,-21.522,-269.899,-12.186],[-269.068,-44.944,-269.114,-41.046],[-269.112,-36.194,-269.098,-32.346],
   [-310.424,-45.298,-288.182,-45.344],[-287.594,-45.083,-273.155,-45.099]])
   lip(f,g,l,...E)
@@ -59,7 +70,7 @@ function paving(f,l,g){
  if(l){
   const gravel=(a,b)=>f.flat((a+b)/2,.202,-10.044,b-a,.409,0xaba99c,M.PEBBLE)
   gravel(-310.412,-293.883)
-  gravel(-288.224,-265.861)
+  gravel(-288.224,-267.771)
   access(f.sub(-267.119,-24.256,pi))
   stripedLot(f.sub(-267.279,-21.083),l,5.012,2.161)
  }
@@ -108,10 +119,12 @@ function lower(q,l,w,n,entrance=false,offer=false){
   const u=r.sub(x,0)
   if(l&&offer&&(i===n/2-2||i===n/2+1||i===n-2)){
    glazing(u,0,step-.454,.239,T,2,bronze,l,-.068,2.643,.066,.733)
-   const v=u.sub(0,-.134)
-   room(v,step-.102,T-.046,5.375,0xd8d2c5,0x897c73,0xe2dacf)
-   station(v.sub(.107,-2.413,pi-.137),l,1.774,0x544a42)
-   panels(v,l,0,-2.962,1,1,3.227)
+   // Pull back the short return at the glazed corner. Its walls
+   // abut the California display without crossing through it.
+   const v=u.sub(0,-.134),corner=n===6&&i===1
+   room(v,step-.102,T-.046,corner?2.316:5.375,0xd8d2c5,0x897c73,0xe2dacf)
+   station(v.sub(.107,corner?-1.148:-2.413,pi-.137),l,1.774,0x544a42)
+   if(!corner)panels(v,l,0,-2.962,1,1,3.227)
    panels(v,l,0,-.883,1,1,3.225)
   }else{
    u.front(0,1.755,-.076,step-.335,3.294,i%3?0x263845:0x3e3e39,M.WINDOW)

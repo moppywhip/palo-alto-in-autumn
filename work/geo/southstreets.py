@@ -394,6 +394,36 @@ def commercial_frontages(road):
         band = cal_polygon([(far,a),(centre,a),(centre,b),(far,b)])
         fill = cal_polygon(edge+[(centre,b),(centre,a)])
         road = road.difference(band).union(fill)
+    # The north crossing of College is set back from the curve of
+    # each corner. Its diagonal bars run beyond the former median tip.
+    road = road.union(cal_polygon([
+        (-164.41,-212.194),(-162.472,-212.194),(-162.493,-211.982),
+        (-162.42,-211.739),(-162.274,-211.564),(-162.036,-211.457),
+        (-161.8,-211.496),(-161.579,-211.622),(-161.429,-211.861),
+        (-161.267,-212.194),(-159.937,-212.194),
+        (-159.937,-208.282),(-164.41,-208.282)]))
+    # Caltrans shortened the south median at Grant. The old rounded
+    # nose landed inside the new crosswalk. Continue the flaring edges
+    # to the north end visible in the county's 2026 survey.
+    road = road.union(cal_polygon([
+        (-201.43,209.85),(-198.16,209.85),(-198.16,213.67),
+        (-198.678,213.67),(-198.716,213.342),(-198.865,213.031),
+        (-199.127,212.799),(-199.465,212.693),(-199.8,212.754),
+        (-200.056,212.952),(-200.171,213.191),(-200.246,213.67),
+        (-201.43,213.67)]))
+    # The narrow S-shaped separator leaves a right turn out of Grant,
+    # with a gap between its point and the bars across the highway.
+    road = road.difference(cal_polygon([
+        (-200.258,186.991),(-200.162,186.801),(-199.967,186.734),
+        (-199.775,186.857),(-199.724,187.031),(-199.696,190.732),
+        (-199.537,191.965),(-199.218,193.039),(-198.661,194.145),
+        (-197.893,195.173),(-196.151,196.965),(-195.564,197.722),
+        (-195.154,198.624),(-194.968,199.648),(-194.904,208.051),
+        (-194.983,208.277),(-195.175,208.358),(-195.389,208.266),
+        (-195.467,208.036),(-195.529,204.302),(-195.659,202.708),
+        (-196.003,201.296),(-196.594,200.081),(-197.489,198.858),
+        (-199.136,197.152),(-199.695,196.362),(-200.087,195.396),
+        (-200.224,194.501)]))
     # The older centre islands on Birch overlap both marked walks.
     # End each planted strip at the rounded nose on the approach
     # side of the white bars in the 2025 orthophoto.
@@ -870,6 +900,14 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
     # The aisle west of the service exit, Park at the Central arcade,
     # then Park again at the turn toward the station.
     straight = [
+        # The marked crossing north of College has distinct ramps
+        # on the two straight tangents. Keep the side-street returns.
+        (-179.368,-215.09,pi/2+.266248,1.296),
+        (-149.293,-203.824,-pi/2+.261193,1.143),
+        # Separate El Camino landings across from Mayfield. The east
+        # throat starts just beyond the flare for the turn at Grant.
+        (-213.752,210.709,pi/2+.002575,1.388),
+        (-181.885,210.968,-pi/2+.000746,1.012),
         # Peral Lane at Cambridge, and the zebra on the north side
         # of Grant across Park Boulevard.
         (-55.428,-107.087,pi+.00067,1.258),
@@ -902,6 +940,10 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-324.841,-192.874,.701,.380,.382,'yellow'),
         (-311.696,-107.058,-2.441,.444,.442,'yellow'),
         (-311.979,-93.219,-.779,.467,.467,'yellow'),
+        # California ends the southbound stretch of Yale. The
+        # driveway opposite stays on its own flush crossing.
+        (-324.478,-8.979,1.910,.378,.379,'yellow'),
+        (-312.172,-8.085,-2.264,.410,.410,'yellow'),
         # El Camino at California, clockwise from the NW corner.
         (-214.451,-8.781,2.206,0.224,0.213),
         (-180.970,-12.030,4.192,0.410,0.413),
@@ -923,9 +965,8 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         (-149.099,-199.691,4.050,0.419,0.419),
         (-154.333,-183.703,-0.805,0.508,0.511),
         (-187.058,-190.950,1.285,0.484,0.480),
-        # El Camino at Grant and Sheridan. Only the avenue side has
-        # a pair of ramps. Sheridan widens to the east as the through
-        # lanes shift toward Page Mill.
+        # Return ramps across Grant and Sheridan. The separate pair
+        # across El Camino at Grant is in the straight list above.
         (-180.421,195.491,-2.656,.518,.482),
         (-180.814,207.495,-.730,.391,.558),
         (-179.643,300.929,-2.840,.323,.406),
@@ -1005,6 +1046,15 @@ def parking_entries(kerbs):
     entries = [
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
+        # South pavement of Cambridge, from the narrow house drive
+        # past both sides of the clinic and into the restaurant lot.
+        (-289.914,-93.929,0,1,2.230,.416,44345),
+        (-281.532,-93.871,0,1,3.4685,.506,44344),
+        (-264.218,-93.750,0,1,3.083,.497,44344),
+        (-245.205,-93.633,0,1,4.703,.511,44645),
+        (-313.074,-38.263,1,0,2.8115,.51,44343), # 550 California, Yale entrance
+        (-264.238,-6.167,0,-1,4.431,.51,44343),
+        (-248.104,5.946,0,1,3.615,.51,67574), # bank drive
         (-296.96,5.671,0,1,3.718,.508,67575), # Yale access at Cal Ave
         # 2600 El Camino, the two approaches to the parking deck.
         (-213.571,140.54,-1,0,3.67,.50,65650),
@@ -1129,17 +1179,27 @@ def parking_entries(kerbs):
     edges = [LineString([a,b]) for row in kerbs
              for a,b in zip(zip(row[::2],row[1::2]),zip(row[2::2],row[3::2]))
              if dist(a,b)>6]
+    runs = None
     for i,j,n,m,w,taper,gid in entries:
         p = Point(cal_point(i,j))
         inside = Point(cal_point(i+n,j+m))
         edge = min(edges,key=p.distance)
         foot = edge.project(p)
         if min(foot,edge.length-foot)<w:
-            # A survey vertex falls inside the garage drive on
-            # College. Accept the chord across one continuous kerb
+            # A few drives straddle a survey vertex on an otherwise
+            # straight run. Accept a chord across one continuous kerb
             # only when the whole apron follows it within 25 mm.
-            run = min((LineString(zip(r[::2],r[1::2])) for r in kerbs),key=p.distance)
+            # Cambridge has a seam within the flare at the Panda
+            # parking entrance. Join only genuinely shared endpoints.
+            if runs is None:
+                lines = [LineString(zip(r[::2],r[1::2])) for r in kerbs]
+                runs = list(parts(linemerge(lines),'LineString'))
+            run = min(runs,key=p.distance)
             mid = run.project(p)
+            if run.is_ring and min(mid,run.length-mid)<w:
+                if mid<w:
+                    mid += run.length
+                run = LineString([*run.coords,*list(run.coords)[1:]])
             if w<=mid<=run.length-w:
                 from shapely.ops import substring
                 span = substring(run,mid-w,mid+w)
@@ -1155,7 +1215,7 @@ def parking_entries(kerbs):
             u,v = -u,-v
         # West of El Camino the accessible drive slopes across the
         # full width of the older sidewalk to the mouth of the lot.
-        depth = {67575:2.374,65650:2.374,66556:2.1}.get(gid,1.267)
+        depth = {67574:2.374,67575:2.374,65650:2.374,66556:2.1}.get(gid,1.267)
         yield [x,z,u,v,w,depth,taper,gid,'apron']
 
 

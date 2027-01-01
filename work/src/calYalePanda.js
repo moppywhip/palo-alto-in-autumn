@@ -1,6 +1,7 @@
 // 2310 El Camino Real. The doors are on the parking side. A small
 // portion of the Cambridge roof hangs over the corner sidewalk.
 import {M,pi,rng,sin,cos,tint} from './palette.js'
+import {northPanda} from './calYaleSouthParking.js'
 import {sign,pic,textFit} from './atlas.js'
 import {site,apron,solids,bollard,ash} from './calAshPlan.js'
 import {span} from './willowApproachCraft.js'
@@ -15,34 +16,37 @@ const cornice=0xd7d3c7,stucco=0xe3dece,roof=0x958e85,tan=0xc99553,wood=0x8a542e
 const east=-215.205,nose=-214.48,south=-79.226,line=-86.208,north=-89.479
 const tower=-220.139,join=-225.114,west=-238.205
 const landscape=apron()
-landscape.put(ash(null),[-238.27,-91.264,-221.846,-91.242,-214.475,-90.543,
- -214.475,-89.367,-226.631,-89.373,-238.27,-89.576],.142,0xbfb6a3,M.CONCRETE)
+landscape.put(ash(null),[-238.27,-91.264,-221.846,-91.242,-214.46,-90.543,
+ -214.46,-89.367,-226.631,-89.373,-238.27,-89.576],.142,0xbfb6a3,M.CONCRETE)
 landscape.slab(-239.491,-238.204,-91.307,-89.669,0xbfad9c,M.CONCRETE,.145)
 bed(landscape,-222.794,-221.774,-92.858,-91.798)
 landscape.slab(-250.961,-215.178,-78.431,-57.493,0x756f68,M.ROAD,tarmac)
-landscape.slab(-251.512,-238.492,-90.118,-78.431,0x78716a,M.ROAD,tarmac)
-landscape.slab(-246.117,-240.12,-93.4,-90.095,0xb1a28f,M.CONCRETE,.149)
-landscape.slab(-238.505,east,south-.987,-77.487,0xc5b696,M.CONCRETE,.166)
+landscape.slab(-251.512,-238.492,-90.118,-78.424,0x78716a,M.ROAD,tarmac+.002)
+landscape.put(ash(null),[-249.402,-92.376,-241.018,-92.344,-239.574,-90.094,
+ -250.835,-90.094],.149,0xb1a28f,M.CONCRETE)
+landscape.slab(-238.505,east-.012,south-.987,-77.487,0xc5b696,M.CONCRETE,.163)
 landscape.slab(-216.883,-215.192,-77.493,-72.148,0xd5c5ae,M.CONCRETE,.16)
 landscape.slab(-236.673,-229.947,-79.482,-77.152,0xd1c1aa,M.CONCRETE,.16)
 landscape.slab(-224.459,-221.416,-77.926,-77.234,0xe4b94b,M.AGGREGATE,.178)
 bed(landscape,-239.467,-237.422,-90.563,-81.312)
 bed(landscape,-240.229,-238.728,-79.229,-73.231)
 bed(landscape,-240.182,-237.403,-62.845,-57.617)
-bed(landscape,-238.031,-224.762,-60.319,-57.456)
+bed(landscape,-237.396,-224.762,-60.319,-57.456)
 bed(landscape,-222.749,-215.102,-65.063,-59.36)
 bed(landscape,-233.812,-232.915,-78.822,-76.827)
 bed(landscape,-227.482,-226.374,-78.915,-76.68)
-bed(landscape,nose,-213.601,-89.112,line)
-bed(landscape,east,-214.358,line,-79.435)
+bed(landscape,nose,-213.601,-89.112,line-.011)
+bed(landscape,east-.011,-214.358,line+.005,-79.435)
 bed(landscape,-219.782,-215.468,south,-78.613)
 bed(landscape,-216.709,-215.12,-77.364,-72.52)
 const stalls=lot(
  row(-218.33,-74.829,-2.559,0,-pi/2,[0],5.204,false),
  row(-222.814,-74.821,-2.766,0,-pi/2,[[1,3],0,0,[0,17],0,[6,1]],5.216,false),
  row(-226.369,-63.138,-2.642,0,pi/2,[[1,9],0,[0,6],[3,14],0],5.441,false),
- row(-247.854,-87.19,0,2.996,pi,[[10,11],0,[3,14],0,[6,0],[1,4],0,[9,1],[0,12],0]),
- row(-242.833,-78.294,0,2.936,0,[[2,0],[1,12],0,0,[8,6]],5.041,false)
+ // The two-way aisle continues to the credit union. Park along
+ // the hedge, keeping the exit under the arrow clear to Cambridge.
+ row(-248.893,-87.19,0,2.996,pi,[[10,11],[8,6],[3,14],[1,12],[6,0],[1,4],0,[9,1],[0,12],0]),
+ row(-241.293,-78.804,-2.707,0,-pi/2,[[2,0]],4.827,false)
 )
 function lotLamp(q,l){
  q.pole(0,0,.152,.664,.256,0xc2b8a9,M.CONCRETE,.242,10,'end')
@@ -52,6 +56,7 @@ function lotLamp(q,l){
  if(l)q.box(0,5.289,.556,.326,.026,.416,0xffeac8,M.GLOW,63)
 }
 function parking(f,l,g){
+ northPanda(f,l,g)
  for(let [x,z]of [[-215.918,-72.89],[-240.178,-67.587]]){
   if(g)bollard(g,f,x,z,.247)
   else lotLamp(f.sub(x,z,pi/2),l)
@@ -73,8 +78,8 @@ function parking(f,l,g){
   [-215.772,-63.612,-215.782,-59.641,1.124,.991]])hedge(f,g,l,...strip)
  for(const e of [[-238.637,-73.196,-238.612,-79.148],[-240.21,-73.223,-240.212,-79.148],
   [-239.512,-90.578,-239.516,-81.324],[-240.169,-62.89,-237.422,-62.876],
-  [-237.422,-62.876,-237.422,-60.32],[-237.422,-60.32,-224.706,-60.318],
-  [-222.728,-65.13,-215.161,-65.127],[-222.768,-59.346,-222.728,-65.13],
+  [-237.422,-62.876,-237.422,-60.32,.191],[-237.422,-60.32,-224.706,-60.318],
+  [-222.728,-65.13,-215.161,-65.127],[-222.768,-59.346,-222.728,-65.13,.191],
   [-238.406,-77.442,-224.458,-77.442],[-221.41,-77.442,-216.798,-77.442]])lip(f,g,l,...e)
  if(g)return stalls.block(g)
  stalls.mark(f,l)
@@ -83,8 +88,8 @@ function parking(f,l,g){
  stripedLot(f.sub(-220.572,-74.832,-pi/2),l,5.207,1.87)
  arrow(f.sub(-218.538,-70.662,pi))
  arrow(f.sub(-218.496,-67.112))
- arrow(f.sub(-244.416,-87.31,-pi/2))
- arrow(f.sub(-241.178,-87.31,pi/2))
+ arrow(f.sub(-244.573,-87.31,pi/2))
+ arrow(f.sub(-241.196,-87.31,-pi/2))
 }
 function planters(f,l,g){
  const R=rng(2310)
@@ -154,7 +159,7 @@ function seal(q,l,x,y,r){
 }
 function masonry(q,l,a,b,z,h,c=stone,base=0){
  const w=b-a,H=h-base,x=(a+b)/2,y=(h+base)/2
- q.box(x,y,-.085+z,w,H,.172,c,M.STONE,63)
+ q.box(x,y,-.085+z,w-.006,H,.172,c,M.STONE,63)
  if(l!==2||H<.2)return
  const n=Math.ceil(w/1.097),m=Math.ceil(H/.588),R=rng(Math.round((.37+a+h)*611))
  for(let i=0;i<m;i++)for(let j=0;j<n;j++){
@@ -179,7 +184,7 @@ function facade(q,l,w,h,opening){
   X=b
  }
  masonry(q,l,X,w,0,h)
- q.box(w/2,h-.058,.019,w+.057,.131,.176,pearl,M.METAL,63)
+ q.box(w/2,h-.058-(w>6?.009:0),.019,w+.057,.131,.176,pearl,M.METAL,63)
 }
 function wallName(q,l){
  const W=5.113,H=.563,u=4.012,y=3.527
@@ -193,9 +198,9 @@ function wallName(q,l){
 function whiteEnd(f,l){
  const w=line-north,q=f.sub(nose,line,-pi/2),h=4.397,a=.562,b=w-.419
  q.box(a/2,h/2,-.106,a,h,.222,stucco,M.STUCCO,15)
- q.box(w-.205,h/2,-.106,.422,h,.222,stucco,M.STUCCO,15)
- q.box(w/2,.349,-.106,w,.699,.226,stucco,M.STUCCO,15)
- q.box(w/2,3.716,-.106,w,1.414,.226,stucco,M.STUCCO,15)
+ q.box(w-.205,h/2,-.106,.426,h,.222,stucco,M.STUCCO,15)
+ q.box((a+b)/2,.349,-.106,b-a-.006,.699,.226,stucco,M.STUCCO,15)
+ q.box((a+b)/2,3.716,-.106,b-a-.006,1.414,.226,stucco,M.STUCCO,15)
  brightBay(q,l,a,b)
  seal(q,l,w*.509,3.713,.499)
  q.box(w/2,4.374,.104,w+.852,.164,.735,cornice,M.STUCCO,63)
@@ -204,8 +209,8 @@ function whiteEnd(f,l){
 }
 function portal(f,l){
  const q=f.sub(join,south),w=tower-join,x=w*.5,h=5.732
- for(let a of [.677,w-.677])masonry(q,l,a-.681,a+.681,.02,h,charcoal)
- masonry(q,l,1.352,w-1.352,.02,h,charcoal,2.714)
+ for(let a of [.677,w-.677])masonry(q,l,a-.677,a+.677,.02,h,charcoal)
+ masonry(q,l,1.354,w-1.354,.02,h,charcoal,2.714)
  q.box(x,5.671,.097,w+.212,.135,.227,cornice,M.METAL,63)
  q.box(x,5.746,.111,w+.291,.053,.263,pearl,M.METAL,31)
  seal(q,l,x,4.271,.899)
@@ -301,19 +306,19 @@ function draw(f,l){
  const E=f.sub(east,south,-pi/2),S=f.sub(tower,south),h=4.013
  const n=f.sub(nose,north,pi),w=nose-join
  n.box(w/2,2.197,-.139,w,4.428,.282,stucco,M.STUCCO,15)
- n.box(w/2,4.269,.041,w,.135,.38,pearl,M.STUCCO,63)
+ n.box(w/2,4.269,.041,w+.021,.135,.38,pearl,M.STUCCO,63)
  n.box(w/2,4.404,.211,w+.047,.151,.616,stucco,M.STUCCO,63)
- f.box((nose+join)/2,4.302,(line+north)/2,w,.139,line-north,roof,M.ROOF,63)
+ f.box((nose+join)/2,4.302,(line+north)/2,w-.04,.139,line-north-.08,roof,M.ROOF,63)
  f.box((join+east)/2,h-.109,(south+line)/2-.106,east-join-.033,.163,south-line+.043,roof,M.ROOF,63)
  f.box((join+tower)/2,4.43,south-2.868,tower-join,2.588,5.627,charcoal,M.STONE,30)
  f.box((join+tower)/2,5.701,south-2.807,tower-join+.092,.131,5.723,cornice,M.METAL,30)
  f.box((join+tower)/2,5.793,south-2.811,tower-join+.221,.061,5.839,pearl,M.METAL,30)
- f.box((join+nose)/2,4.186,line-.066,nose-join,.44,.145,stucco,M.STUCCO,63)
+ f.box((join+nose)/2,4.186,line-.066,nose-join-.087,.44,.145,stucco,M.STUCCO,63)
  f.box(join+.112,3.628,(north+line)/2,.161,1.344,line-north,stucco,M.STUCCO,15)
- f.box((join+tower)/2,3.615,line+.674,tower-join,1.317,1.462,stucco,M.STUCCO,15)
+ f.box((join+tower)/2,3.615,line+.674,tower-join-.046,1.317,1.462,stucco,M.STUCCO,15)
  whiteEnd(f,l)
  facade(E,l,south-line,h,[[1.222,3.496],[3.709,6.118]])
- facade(S,l,east-tower,h,[[.927,3.124]])
+ facade(S,l,east-tower-.175,h,[[.927,3.124]])
  wallName(E,l)
  portal(f,l)
  backOfHouse(f,l)

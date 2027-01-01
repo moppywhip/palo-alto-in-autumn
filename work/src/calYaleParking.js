@@ -5,6 +5,7 @@ import {M,pi,rng} from './palette.js'
 import {sign} from './atlas.js'
 import {ash,bollard} from './calAshPlan.js'
 import {lot,row,bed,hedge,lip,tarmac,access,stripedLot,arrow} from './calYaleLots.js'
+import {entryPlants,entryVerge} from './calYaleSouthMayfield.js'
 import {tuft} from './garden.js'
 
 const road=0x78736c,walk=0xbbafa2,pale=0xece1c7,steel=0x545150
@@ -47,6 +48,7 @@ const curbs=[
  [-263.278,84.459,-263.254,102.904],[-263.304,106.774,-263.245,121.65]
 ]
 export function mayParking(p){
+ entryVerge(p)
  const lipY=x=>8.046+(x+296.96)*.005638
  p.put(ash(null),[-300.17,lipY(-300.17),-293.75,lipY(-293.75),-293.75,10.779,-300.17,10.779],.143,0xa99e8e,M.CONCRETE)
  p.slab(-300.17,-293.75,10.779,46.761,road,M.ROAD,tarmac)
@@ -84,6 +86,7 @@ function direction(q,l){
  sign(q,-.013,1.517,.081,1.816,.164,'VISTA CENTER   ↑',pale,'Narrow',668,2)
 }
 export function parkingFeatures(f,l,g){
+ entryPlants(f,l,g)
  for(let row of strips)hedge(f,g,l,...row)
  for(let e of curbs)lip(f,g,l,...e)
  for(let [x,z]of [[-292.501,32.443],[-292.127,56.196],[-292.212,82.333],[-277.725,105.39],[-264.182,109.76]]){
@@ -105,6 +108,6 @@ export function parkingFeatures(f,l,g){
  const R=rng(284)
  for(let v of [63.885,72.011,86.148,99.517,109.526,123.456])
   for(let j=0;j<9;j++)tuft(f,R.b(-293.268,-291.814),.176,v+R.b(-.514,.59),.649,R.b(.579,.789),0x839243,R)
- for(let [x,z,a]of [[-295.715,16.839,pi/2],[-297.616,20.367,-pi/2],[-296.816,56.611,pi/2],
+ for(let [x,z,a]of [[-295.615,16.839,-pi/2],[-298.014,20.367,pi/2],[-296.816,56.611,pi/2],
   [-296.687,101.543,pi/2],[-288.532,95.803,0],[-269.441,96.207,pi],[-284.84,115.127,0]])arrow(f.sub(x,z,a))
 }

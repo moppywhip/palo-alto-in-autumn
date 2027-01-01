@@ -3,6 +3,7 @@
 // Cambridge only, where the avenue ends in a footpath.
 import {pi,TAU,cos,sin,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
+import {yaleSouth} from './calYaleSouthCross.js'
 import {ash} from './calAshPlan.js'
 import {yaleRims,drawRim} from './calYaleRims.js'
 import {plantIsland} from './calYalePlanting.js'
@@ -114,6 +115,7 @@ function stop(b,[i,y],l){
 }
 
 export function yaleCircles(w,insert){
+ yaleSouth(w,insert)
  const f=ash(null),g=w.nav
  for(let plan of yaleRims){
   const q=f.sub(plan.u,plan.v)

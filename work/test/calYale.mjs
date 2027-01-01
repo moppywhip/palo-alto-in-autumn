@@ -130,7 +130,7 @@ for(const seat of seats){
 const lotCars=[]
 // The Cambridge decks and shops have their own layer-aware parking tests.
 for(const id of [44644,67574,44343,44344,44345,44645,67575])localSites[id].extra?.({lotCars})
-assert.equal(lotCars.length,119)
+assert.equal(lotCars.length,124)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.lotCars.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))

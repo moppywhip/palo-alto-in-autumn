@@ -5,8 +5,9 @@ import {pi,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
 import {span} from './willowApproachCraft.js'
 import {ash} from './calAshPlan.js'
-import {approach,dividedSections as edges,station,throughOffset} from './calCaminoLanes.js'
+import {approach,collegeBars,grantBars,dividedSections as edges,station,throughOffset} from './calCaminoLanes.js'
 import {stopWord} from './junctions.js'
+import {westApproach} from './calYaleSouthPaint.js'
 
 const white=0xe9e6d9,gold=0xe8b635,half=pi/2
 // Distance from the outside face, towards the median on each side.
@@ -68,9 +69,13 @@ function word(q,label){
 // Continuous shoulder and turn-pocket spans are clipped to short
 // streaming cells. Keep the dash pattern in avenue coordinates so
 // crossing an edge cannot restart a dash or move a stripe.
+function paintEnd(k,s){
+ // The skew of the College crossing puts its ends nearly 11 m apart.
+ return k===0?(s>0?-216.816:-206.148):edges[k].at(-1)[0]
+}
 function divided(b,[k,s,lo,hi],l){
  const f=ash(b),rows=edges[k],q=street(f,rows,s)
- const start=rows[0][0],end=rows.at(-1)[0]
+ const start=rows[0][0],end=paintEnd(k,s)
  const here=t=>lo<=t&&t<hi
  for(const d of [throughOffset-1.6,throughOffset+1.6]){
   for(let v=start+.28;v<end-.704;v+=11.494)
@@ -98,7 +103,7 @@ function divided(b,[k,s,lo,hi],l){
    s>0?[start,end]:[0,0],
    s>0?[-151.74,end]:[start,-162.53],
    s>0?[-54.58,end]:[start,-76.64],
-   s>0?[155.83,end]:[start,77.38],
+   s>0?[155.83,186.46]:[start,77.38],
    s>0?[0,0]:[start,-315.562]
  ][k]
  if(right>left){
@@ -140,8 +145,8 @@ function divided(b,[k,s,lo,hi],l){
   }
  }
 }
-// Shared ramp centre points. Each band finishes within the throat of
-// the diagonal, so the white rungs never continue onto the sidewalk.
+// Shared corner ramps. College also has a separate pair set farther
+// north than the two corner returns for the side streets.
 export const crossings=[
  [[-214.451,-8.781],[-180.97,-12.03],[-180.926,11.458],[-214.428,8.729]],
  [[-208.577,-106.658],[-173.863,-108.508],[-177.274,-93.722],[-213.199,-92.075]],
@@ -156,7 +161,7 @@ function ladder(q,w,y){
 const cycleGaps=[
  [[-211.39,-6.921,-211.49,6.726,4],[-183.483,-9.393,-183.432,9.316,6]],
  [[-205.786,-104.481,-208.859,-94.478,4],[-176.765,-106.008,-179.199,-96.031,4]],
- [[-179.852,-205.934,-183.442,-192.218,4],[-152.002,-197.378,-155.60,-183.079,5]]
+ [[-179.852,-205.934,-183.442,-192.218,4],[-152.002,-197.378,-155.979,-184.427,5]]
 ]
 function continuous(f,i){
  for(const [x,z,X,Z,n]of cycleGaps[i]){
@@ -169,8 +174,9 @@ function continuous(f,i){
  }
 }
 function sector(f,i){
+ if(i===0)return westApproach(f)
  const legs=[
-  [[-216.73,.177,-254.09,-.071]],
+  null,
   [[-214.64,-98.991,-235.071,-99.729],[-172.084,-100.938,-137.773,-100.964]],
   [[-187.941,-200.31,-221.106,-200.329],[-147.172,-191.746,-113.748,-191.681]]
  ][i]
@@ -183,8 +189,7 @@ function intersection(b,i,l){
  const f=ash(b),corners=crossings[i]
  continuous(f,i)
  sector(f,i)
- for(let j=0;j<4;j++){
-  if(i===2&&j===2)continue
+ if(i!==2)for(let j=0;j<4;j++){
   const p=corners[j],end=corners[(j+1)%4]
   const q=span(f,...p,...end)
   ladder(q,j%2?2.763:2.977,j%2?.018:.0165)
@@ -198,6 +203,10 @@ function intersection(b,i,l){
   }
  }
  if(i===2){
+  for(const bar of collegeBars)mark(span(f,...bar),.305,white,.019)
+  striped(span(f,-178.803,-214.878,-149.91,-204.054),25)
+  striped(span(f,-185.15,-206.114,-187.685,-195.836),9)
+  striped(span(f,-149.009,-197.631,-152.425,-186.881),9)
   mark(span(f,-188.712,-200.087,-189.964,-194.213),.305)
   mark(span(f,-146.736,-197.899,-147.965,-191.935),.305)
   if(l)for(const [x,z,a]of [[-144.601,-194.764,-half],[-192.514,-197.197,half]]){
@@ -258,14 +267,15 @@ function pageMill(b,[s,lo,hi],l){
  }
  // The dashed lines retain the cadence of the previous length.
  for(let v=198.684;v<end-1;v+=11.494){
-  if(!here(v))continue
+  if(!here(v)||v<214&&v+3.051>208.66)continue
   for(const d of [-1.6,1.6])mark(q.path(v,Math.min(end,v+3.051),d),.12)
  }
- stripe(start,end,-4.846,.122)
+ stripe(start,208.657,-4.846,.122)
+ stripe(212.36,end,-4.846,.122)
  if(s>0){
   stripe(260.5,end,4.8)
   stripe(277.5,end,7.991)
- }else stripe(210.869,246.38,4.8)
+ }else stripe(213.361,246.38,4.8)
  // Short green bars cross the bus stops, side streets and the transition
  // from buffered to unbuffered cycle lanes. Don't fill the midblock.
  function green(a,z,width){
@@ -278,9 +288,9 @@ function pageMill(b,[s,lo,hi],l){
  }
  if(s>0){
   // Leave the concrete gutter clear as the cycle lane narrows.
-  green(start,238.44,v=>Math.min(3.107,q.point(v)[0]+213.73-4.848-.402))
+  green(215.903,229.974,v=>Math.min(3.107,q.point(v)[0]+213.73-4.848-.402))
  }else{
-  green(start,236.62,()=>3.106)
+  green(216.136,239.12,()=>3.106)
   green(299.987,end,v=>Math.min(3.548,1.899+(v-299.987)*.123))
  }
  if(!l)return
@@ -297,7 +307,7 @@ function pageMill(b,[s,lo,hi],l){
   }
   for(const v of [352.68,371.412])turn(v,-5.992,true)
  }else{
-  turn(215.743,6.411)
+  turn(220.284,6.411)
   turn(241.129,6.411)
   for(const [i,t]of ['BIKE','BUS','ONLY'].entries()){
    const v=365.742-i*4.094
@@ -309,12 +319,25 @@ export const avenueRamps=[
  [[-180.421,195.491],[-180.814,207.495]],
  [[-179.643,300.929],[-177.407,312.753]]
 ]
-// Right turn out of Grant and the short crossing at Sheridan. The
-// shoulder carries on beside both, with no ladder across the median.
+// The beacon crossings have continuous outer lines. Trim the
+// rungs to meet those lines so the paint never doubles in a turn.
+function striped(q,n){
+ const pitch=q.len/(2*n+1)
+ for(const s of [-1,1])q.flat(0,.014,s*1.462,q.len,.301,white,M.WHITELINE)
+ for(let i=0;i<n;i++)
+  q.flat((i-(n-1)*.5)*pitch*2,.014,0,pitch,2.623,white,M.WHITELINE)
+}
+// Both avenues have side-street crossings. The Grant mast arms point
+// toward the additional crossing just south of the right-turn island.
 function sideStreet(b,i,l){
  const f=ash(b),[north,south]=avenueRamps[i]
  const [u,v,right]=i?[-175.557,303.766,305.657]:[-177.569,198.272,200.421]
  if(i)ladder(span(f,...north,...south),2.353,.018)
+ else{
+  for(const bar of grantBars)mark(span(f,...bar),.304)
+  striped(span(f,-213.146,210.679,-182.494,210.486),26)
+  striped(span(f,-179.597,195.904,-179.541,206.592),8)
+ }
  mark(span(f,u,i?301.28:195.944,u,right),.318,white,.016)
  if(!l)return
  f.sub(u+3.59,v,-half).flat(0,.021,0,2.32,2.61,white,M.SIGN,stopWord())
@@ -346,8 +369,8 @@ export function caminoPaint(w,insert){
  const o=f.sub(-139.24,-307.46)
  insert(o.x,o.z,oxford,null,29.67)
  for(const [i,[north]]of avenueRamps.entries()){
-  const q=f.sub(north[0]+7,north[1]+6)
-  insert(q.x,q.z,sideStreet,i,18)
+  const q=f.sub(north[0]+(i?7:-11),north[1]+6)
+  insert(q.x,q.z,sideStreet,i,i?18:32)
  }
  for(const s of [-1,1]){
   const q=street(f,approach,s)
@@ -361,9 +384,9 @@ export function caminoPaint(w,insert){
   insert(q.x,q.z,intersection,i,58.71)
  }
  for(const [k,rows]of edges.entries()){
-  const start=rows[0][0],end=rows.at(-1)[0]
-  const n=Math.ceil((end-start)/50),length=(end-start)/n
   for(const s of [-1,1]){
+   const start=rows[0][0],end=paintEnd(k,s)
+   const n=Math.ceil((end-start)/50),length=(end-start)/n
    const q=street(f,rows,s)
    for(let j=0;j<n;j++){
     const v=start+j*length,V=j===n-1?end:start+(j+1)*length

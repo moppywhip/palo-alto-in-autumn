@@ -43,7 +43,7 @@ caminoPaint(world,(x,z,draw,row,radius)=>{
  for(let j=0;j<b.vi*5;j+=5){
   const X=b.v[j],Z=b.v[j+2],[u,v]=atAsh(X,Z)
   if(v< -210.9)oxford++
-  else if(v<approach[0][0]-.001)continue
+  else if(v> -178&&v<approach[0][0]-.001)continue
   assert(hypot(X-x,Z-z)<=radius,'paint escaped its streaming radius at '+[u,v])
   assert(g.skin(X,Z)===1&&g.height(X,Z)<.036,'paint left road at '+[u,v])
   marks++

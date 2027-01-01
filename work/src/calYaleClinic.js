@@ -2,9 +2,12 @@
 // the yellow two-storey wing. The long driveway runs out to Cambridge.
 import {M,pi,rng} from './palette.js'
 import {tuft} from './garden.js'
+import {grove,tilePiers} from './calYaleSouthVerge.js'
+import {clinicDrop} from './calYaleSouthLines.js'
+import {privateAisles,yaleCars} from './calYaleSouthParking.js'
 import {sign} from './atlas.js'
 import {glazing,room,entry} from './display.js'
-import {site,apron,solids} from './calAshPlan.js'
+import {site,apron,ash,solids} from './calAshPlan.js'
 import {ink,sash,putty,units,service} from './calAshMasonry.js'
 import {planter,panels,bench} from './calYaleDesk.js'
 import {hedge,lip,lot,row,tarmac,bed} from './calYaleLots.js'
@@ -14,21 +17,25 @@ const side=0xd5af61,cream=0xf3e8cb,silver=0xb8bcb0,sea=0x394d55
 const level=3.967,top=7.873
 const x=-310.158,X=-290.213,z=-66.496,Z=-47.274,join=-51.398
 const parcel=apron()
-parcel.slab(-289.955,-251.84,-91.727,-47.947,0x746f69,M.ROAD,tarmac)
+parcel.slab(-286.811,-251.84,-91.327,-47.947,0x746f69,M.ROAD,tarmac)
+parcel.slab(-289.955,-286.8,-68.183,-47.947,0x746f69,M.ROAD,tarmac+.002)
 parcel.slab(-290.932,-288.819,-67.288,-48.039,0xc9b698,M.CONCRETE,.159)
 parcel.slab(-310.731,-309.726,-65.842,-48.216,0xc6b59d,M.CONCRETE,.15)
 parcel.slab(-310.961,-304.756,-52.039,-48.277,0xc0b49c,M.CONCRETE,.159)
 parcel.slab(-309.488,-305.167,-53.556,-50.818,0xcdc2aa,M.TRAVERTINE,.162)
 parcel.slab(-305.244,-291.378,-48.363,-47.094,0xbfaa88,M.CONCRETE,.154)
-parcel.slab(-282.471,-266.849,-94.166,-91.664,0xb9ad98,M.CONCRETE,.15)
+parcel.put(ash(null),[-284.503,-92.618,-278.578,-92.577,-277.817,-91.321,
+ -285.056,-91.321],.15,0xb9ad98,M.CONCRETE)
+parcel.put(ash(null),[-266.813,-92.495,-261.641,-92.459,-261.249,-91.325,
+ -267.298,-91.325],.149,0xafa28d,M.AGGREGATE)
 bed(parcel,-310.952,-309.114,-65.528,-52.712)
-bed(parcel,-310.631,-309.216,-48.658,-47.453)
+bed(parcel,-310.631,-309.375,-48.658,-47.453)
 bed(parcel,-309.371,-305.171,-49.082,-47.163)
-bed(parcel,-289.988,-286.356,-91.495,-69.037)
-bed(parcel,-286.381,-280.625,-91.566,-83.957)
+bed(parcel,-287.711,-286.356,-91.495,-69.037)
+bed(parcel,-285.968,-284.353,-91.381,-83.957)
 bed(parcel,-270.258,-267.926,-75.237,-55.902)
-bed(parcel,-261.524,-251.786,-65.764,-47.851)
-bed(parcel,-263.127,-257.248,-91.63,-78.624)
+bed(parcel,-261.524,-251.786,-65.764,-48.105)
+bed(parcel,-261.233,-257.248,-91.42,-78.624)
 bed(parcel,-272.396,-249.855,-48.102,-45.801)
 const bays=lot(
  row(-286.011,-52.383,0,-3.026,pi,[[8,8],[0,13],[3,5],[6,0],0]),
@@ -38,22 +45,25 @@ const bays=lot(
  row(-264.754,-65.994,0,-3.239,-2.541,[[3,5],0,0,[1,4]],4.918)
 )
 function landscape(f,l,g){
+ clinicDrop(f,l,g)
+ grove(f,l,g)
+ privateAisles(f,l,g)
  const strips=[
   [-309.468,-64.922,-309.501,-52.991,.827,.836],
   [-310.144,-48.352,-309.618,-47.916,.793,.712],
   [-308.801,-48.301,-305.611,-48.259,1.083,.579],
-  [-288.732,-90.274,-288.821,-69.859,1.58,1.06],
-  [-285.627,-86.422,-281.256,-86.579,1.599,.963],
+  [-287.037,-90.274,-287.019,-69.859,1.079,1.06],
+  [-285.39,-87.74,-285.353,-90.53,1.043,.963],
   [-269.115,-74.706,-269.132,-56.489,1.146,.966],
   [-256.795,-63.964,-256.773,-49.451,2.373,.988],
-  [-262.389,-89.958,-261.383,-79.862,1.364,.768],
+  [-260.298,-89.958,-260.213,-79.862,1.364,.768],
   [-271.864,-46.939,-251.054,-46.973,1.199,.91]
  ]
  for(let [x,z,X,Z,w,h]of strips)hedge(f,g,l,x,z,X,Z,w,h)
  for(let edge of [[-310.971,-65.534,-310.944,-52.726],[-309.384,-47.151,-305.123,-47.107],
   [-286.36,-91.499,-286.338,-69.068],[-270.257,-75.28,-270.26,-55.948],
   [-267.909,-75.209,-267.934,-55.894],[-261.526,-65.75,-261.473,-48.355],
-  [-272.394,-48.103,-250.388,-48.146],[-286.352,-83.948,-280.595,-83.965]])lip(f,g,l,...edge)
+  [-272.394,-48.103,-250.388,-48.146],[-285.876,-83.948,-284.322,-83.965]])lip(f,g,l,...edge)
  if(g)return bays.block(g)
  bays.mark(f,l)
  if(l){
@@ -79,14 +89,15 @@ function strip(q,l,x,w,n,b,t,z=0,offset=0){
 }
 function directory(q,l){
  q.box(0,1.763,.043,1.257,1.476,.122,0xe0d6b8,M.METAL,63)
- q.front(0,2.299,.109,1.204,.333,teal,M.MATTE)
- sign(q,0,2.312,.118,1.075,.218,'2345 YALE',cream,'Sans',690,3)
+ q.front(0,2.299,.109,1.204,.333,0xddd9bd,M.MATTE)
+ sign(q,0,2.312,.118,1.075,.218,'2345 YALE',ink,'Sans',690,3)
  if(!l)return
  sign(q,0,1.937,.116,1.066,.136,'ANN HO  D.D.S.',ink,'Sans',560,2)
  q.front(0,1.829,.111,1.136,.012,teal,M.METAL)
  for(let i=0;i<3;i++)q.front(0,1.738-.118*i,.112,.881-(i%2)*.133,.039,sash,M.MATTE)
- sign(q,0,1.267,.116,1.093,.116,'PARKING IN REAR',teal,'Sans',650,2)
- sign(q,0,1.137,.116,1.136,.091,'ENTRANCE ON CAMBRIDGE AVE',teal,'Sans',580,1)
+ q.front(0,1.215,.111,1.209,.293,0x364349,M.MATTE)
+ sign(q,0,1.267,.116,1.093,.116,'PARKING IN REAR',cream,'Sans',650,2)
+ sign(q,0,1.137,.116,1.136,.091,'ENTRANCE ON CAMBRIDGE AVE',cream,'Sans',580,1)
 }
 function lobby(q,l){
  // Columns are measured from the glass plane. A single flight, handrail,
@@ -96,9 +107,9 @@ function lobby(q,l){
  if(!l){q.front(0,1.931,.011,4.837,3.518,sea,M.WINDOW);return}
  const v=q.sub(0,-.066)
  room(v,4.859,3.701,6.133,0xe2dbbe,0xb39d82,putty)
- glazing(q,-1.962,.911,.222,3.65,1,bronze,l,0,2.487,.064,.557)
+ glazing(q,-1.962,.911,.222,3.65,1,bronze,l,-.016,2.487,.064,.557)
  entry(q,-.447,0,1.972,3.641,bronze,l,'2345',true,2.471,.167)
- glazing(q,1.516,1.814,.202,3.651,2,bronze,l,0,2.461,.071,.571)
+ glazing(q,1.516,1.814,.202,3.651,2,bronze,l,-.021,2.461,.071,.571)
  q.box(0,3.669,.388,5.201,.178,1.243,buff,M.STUCCO,63)
  q.box(0,3.757,1.008,5.248,.147,.091,pale,M.STONE,47)
  for(let x of [-1.706,.031,1.767])q.box(x,3.571,.608,.258,.05,.254,0xffeac3,M.GLOW,47)
@@ -162,6 +173,7 @@ function draw(f,l){
  q.box(14.326,3.57,-.819,1.497,7.178,1.856,green,M.TILE,15)
  q.box(14.326,7.189,-.913,1.519,.192,1.999,teal,M.METAL,47)
  directory(q.sub(14.324,.117),l)
+ tilePiers(q,l)
  q.box(13.739,.693,.145,.089,1.072,.13,0x6b8477,M.METAL,31)
  q.pipe([13.744,.712,.143],[13.744,.719,.422],.046,0x96a398,M.METAL)
  const wing=f.sub(-305.098,Z)
@@ -185,4 +197,4 @@ function walls(f,g){
   [x-.106,x+1.164,z,z+1.019],[-305.079,-291.412,join-1.133,Z],[-291.457,X,join-1.061,join]])
  landscape(f,0,g)
 }
-export const yale2345={...site(44344,draw,walls,parcel),extra:bays.add}
+export const yale2345={...site(44344,draw,walls,parcel),extra(w){bays.add(w);yaleCars.add(w)}}

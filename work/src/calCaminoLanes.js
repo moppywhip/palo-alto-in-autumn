@@ -33,6 +33,22 @@ for(const k of [4,0,1,2,3]){
   through.push([rows[i][0],station(rows,i,1,throughOffset),station(rows,i,-1,throughOffset)])
 }
 
+// White stop bars on opposite approaches. At College the left-turn
+// pocket is southbound, and the crossing itself is noticeably skewed.
+export const collegeBars=[
+ [-174.211,-216.697,-162.839,-212.747],
+ [-171.189,-186.294,-156.507,-182.568]
+]
+export const collegeWalk=[[-179.368,-215.09],[-149.293,-203.824]]
+
+// The northbound bar at Grant extends across the pocket for the
+// left turn. The southern crossing sits between two concrete noses.
+export const grantBars=[
+ [-210.824,194.782,-200.558,194.822],
+ [-198.303,214.771,-184.832,214.693]
+]
+export const grantWalk=[[-213.752,210.709],[-181.885,210.968]]
+
 // Caltrans PD-22B. Along-street station, then the middle through lane
 // on each carriageway, in the California Ave frame. The two tapers are
 // independent. The west side loses its buffer first at Grant, then the

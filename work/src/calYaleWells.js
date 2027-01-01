@@ -3,7 +3,7 @@
 import {M,pi} from './palette.js'
 import {sign} from './atlas.js'
 import {room,glazing,entry} from './display.js'
-import {apron,site,solids} from './calAshPlan.js'
+import {apron,ash,site,solids} from './calAshPlan.js'
 import {ink,sash,shutter,service,units} from './calAshMasonry.js'
 import {station,teller,panels,planter,bench} from './calYaleDesk.js'
 import {southbound} from './calYaleTransit.js'
@@ -35,7 +35,8 @@ const lotCars=lot(
 )
 pavement.slab(-291.949,-243.334,10.742,46.761,0x64605c,M.ROAD,tarmac)
 pavement.slab(-252.474,-243.03,8.811,11.227,0x696460,M.ROAD,tarmac+.002)
-pavement.slab(-252.533,-243.241,6.158,9.412,0xafa28c,M.CONCRETE,.149)
+pavement.put(ash(null),[-251.222,8.309,-245.013,8.344,-244.861,9.412,
+ -251.528,9.412],.149,0xafa28c,M.CONCRETE)
 bed(pavement,-287.775,-276.769,9.207,16.117)
 bed(pavement,-266.528,-263.232,9.244,16.712)
 bed(pavement,-255.891,-251.164,9.213,16.416)

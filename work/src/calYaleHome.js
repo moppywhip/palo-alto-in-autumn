@@ -2,10 +2,11 @@
 // 3DEP resolves the low flanking porches beneath the cross gable.
 import {M,pi,rng,sin,cos} from './palette.js'
 import {sign} from './atlas.js'
-import {site,apron,solids} from './calAshPlan.js'
+import {site,apron,ash,solids} from './calAshPlan.js'
 import {pane,downpipe} from './calAshMasonry.js'
 import {facet} from './willowApproachCraft.js'
 import {bed,lip,hedge} from './calYaleLots.js'
+import {residential} from './calYaleSouthParking.js'
 import {chair} from './calAshPatios.js'
 import {bush} from './garden.js'
 
@@ -14,6 +15,8 @@ const roof=0x73604b,rafters=0x6b5240,pale=0xf5efdc,frame=0xd6c9b2,door=0x4a3e32
 const front=-307.348,rear=-293.364,cross=-303.144,center=-77.728
 const half=4.901,thin=3.729,depth=1.503
 const yard=apron()
+yard.put(ash(null),[-291.737,-92.669,-288.109,-92.643,-287.841,-89.72,
+ -287.841,-69.118,-292.789,-69.118,-292.789,-88.017],.15,0xbcb2a1,M.CONCRETE)
 yard.slab(-310.479,-306.982,-78.447,-77.116,0xb9ad9b,M.CONCRETE,.153)
 yard.slab(-308.146,-303.119,-86.831,-68.715,0xb6a687,M.CONCRETE,.173)
 yard.slab(-307.425,-305.516,-82.617,-72.859,0xb9a485,M.PLANK,.232)
@@ -27,6 +30,7 @@ for(let [a,b]of [[-86.704,-78.518],[-77.079,-68.571]]){
 bed(yard,-307.218,-300.063,-91.047,-89.936)
 bed(yard,-298.024,-293.313,-91.311,-88.134)
 function hedgeRows(f,l,g){
+ residential(f,l,g)
  for(let [x,z,X,Z,w,h]of [
   [-308.617,-85.942,-308.625,-79.016,.723,.489],
   [-308.627,-76.681,-308.595,-69.057,.746,.485],
@@ -134,7 +138,7 @@ function draw(f,l){
  face.box(0,3.977,.107,1.119,2.178,.166,pale,M.PLANK,29)
  face.front(0,3.996,.196,.891,1.927,0x3e4339,M.WINDOW)
  const back=a.sub(0,-d,pi)
- for(let x of [-3.18,0,3.18])for(let y of [1.619,4.127])casing(back,l,x,y,1.981,1.383)
+ for(let x of [-3.331,0,3.331])for(let y of x?[1.619,4.127]:[4.127])casing(back,l,x,y,1.847,1.383)
  face.box(0,1.341,.076,1.291,2.354,.174,pale,M.PLANK,29)
  face.box(0,1.318,.177,1.116,2.309,.142,door,M.PLANK,29)
  face.front(0,1.842,.249,.717,.786,0x3c4949,M.WINDOW)
