@@ -2911,6 +2911,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
 
 // The temporal resolve works in a luminance-compressed color space. It rejects
 // stale samples at depth discontinuities and clamps the rest to the new shading.
+#include "Cables.metal"
 #include "Film.metal"
 #include "CameraLens.metal"
 #include "Steam.metal"

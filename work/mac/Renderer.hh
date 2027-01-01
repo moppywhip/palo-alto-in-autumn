@@ -16,6 +16,7 @@
 #include "GroveRays.hh"
 #include "TreeLine.hh"
 #include "Fountain.hh"
+#include "CableRenderer.hh"
 #include "CampusParking.hh"
 struct Weather {
  NSString* name;
@@ -44,6 +45,7 @@ struct Renderer {
  Grove grove;
  GroveRays groveRays;
  Fountain fountain;
+ CableRenderer cables;
  CameraLens lens;
  Steam steam;
  Art art;id<MTLLibrary> library;
@@ -106,6 +108,7 @@ struct Renderer {
   ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
   for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  cables.make(d,library);
   steam.load(city.base);
   lens.setup(dev,library);
   moving.setup(dev,library);
@@ -158,7 +161,7 @@ struct Renderer {
   airLight=texture(dev,@"Atmosphere",quality>2?(w+3)/4:1,quality>2?(h+3)/4:1);
   int live=quality>2?3072:quality==2?2048:1280;
   mobileDepth=texture(dev,@"Moving shadows",live,live,Depth,Target);
-  velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float,RW|retina.scaler.motionTextureUsage);
+  velocity=texture(dev,@"Motion",w,h,MTLPixelFormatRG16Float,RW|MTLTextureUsageRenderTarget|retina.scaler.motionTextureUsage);
   hdr=texture(dev,@"Radiance",w,h,HDR,RW|MTLTextureUsageRenderTarget|retina.scaler.colorTextureUsage);
   for(int i=0;i<glowLevels;i++){
    const int scale=(quality>1?2:4)<<i;
@@ -198,7 +201,7 @@ struct Renderer {
    elevated=p.y>16.f&&(p.x> -368.f||p.y>city.campus.grade(p.x,p.z)+12.f);
    if(cut)history=false;
   }
-  blocks.clear();
+  blocks.clear();cables.blocks.clear();
   {
    std::lock_guard lock(city.bakeLock);
    for(auto& c:city.cells){
@@ -207,6 +210,7 @@ struct Renderer {
     Geom g=c.geo[lod];
     if(!g)for(int j:{2,1,0})if(c.geo[j]){g=c.geo[j];break;}
     if(g&&g->count)blocks.push_back(g);
+    if(g&&!g->cables.empty())cables.blocks.push_back(g);
    }
   }
   stanford.prepare(p,City::radiusFor(quality)+155.f,farPlane(),elevated);
@@ -677,10 +681,12 @@ struct Renderer {
   textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.hills,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
   if(quality>=1)steam.draw(e,mist,city,f,hdr,windows,shadow[0]);
-  if(fountain.visible(f)){
+  bool lines=cables.prepare(f,slot,dev),spray=fountain.visible(f);
+  if(lines||spray){
    [e endEncoding];
-   fountain.draw(command,f,hdr,depth,readNear);
-   e=[command computeCommandEncoder];e.label=@"Resolve spray";
+   if(lines)cables.draw(command,f,slot,hdr,velocity,depth,windows,readNear);
+   if(spray)fountain.draw(command,f,hdr,depth,readNear);
+   e=[command computeCommandEncoder];e.label=@"Resolve fine geometry";
    [e setBytes:&f length:sizeof(f) atIndex:0];
   }
   Texture result=taa[frames%2];

@@ -3,6 +3,8 @@
 // placed to either side of the platform would obstruct a doorway.
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
+import {M} from '../src/palette.js'
+import {separatePanels} from '../src/panels.js'
 import {setPrinter} from '../src/atlas.js'
 import {railWalls,railRise,trackX,trackCenter,platform} from '../src/track.js'
 import {paloMasts,paloElectrification,wireSpan,lastMast} from '../src/caltrainMasts.js'
@@ -37,7 +39,24 @@ for(const {x,z,r} of walls){
 // Follow the feeder, messenger and static lines through the joins to
 // the southern corridor. Verify the actual attachment heights in each
 // detail tier, including when the middle span crosses the rail bridge.
-let pieces=0,smallest=Infinity,frames=0
+let pieces=0,smallest=Infinity,frames=0,wires=0
+// Read the stream in the order consumed by the native cable pass.
+function segments({i,ii,v,n}){
+ const rows=[]
+ for(let j=0;j<ii;j+=3){
+  const k=i[j]
+  if(n[k*4+3]!==M.CABLE)continue
+  assert.deepEqual([...i.slice(j,j+6)],[k,k+1,k+2,k,k+2,k+3])
+  const centre=(a,b)=>[0,1,2].map(d=>(v[5*(k+a)+d]+v[5*(k+b)+d])/2)
+  const a=centre(0,3),b=centre(1,2),edge=centre(0,0)
+  const r=hypot(...a.map((q,j)=>q-edge[j]))
+  assert(r>.0089&&r<.0151)
+  assert(hypot(...a.map((q,j)=>q-b[j]))>.15)
+  rows.push([a,b,r])
+  j+=3
+ }
+ return rows
+}
 const spans=[[],[]],mastJobs=[],bounds=new Map()
 const add=(x,z,make,args,radius)=>{
  assert(Number.isFinite(x+z+radius))
@@ -72,9 +91,20 @@ for(let i=0;i<2;i++){
   assert.equal(a.x,trackX(a.z,d,true))
   const ends=[a,b].flatMap(v=>[[v.x,7.25],[v.staticX,9.711],[v.feedX,8.429]]
    .map(([x,y])=>[x,railRise(v.z,true)+y,v.z]))
+  let standard
   for(const l of [0,1,2]){
    const building=new Batch()
    wireSpan(building,span,l)
+   const lines=segments(building)
+   assert(lines.length>=15)
+   if(!l)standard=lines
+   // The visible centre and the radius must agree on both sides of
+   // every detail transition, including after facade separation.
+   separatePanels(building)
+   assert.deepEqual(segments(building),standard)
+   for(const end of ends)assert(lines.some(line=>line.slice(0,2).some(point=>
+    hypot(...point.map((p,j)=>p-end[j]))<.0002)))
+   wires+=lines.length
    const hits=ends.map(()=>false)
    for(let j=0;j<building.vi;j++){
     const n=j*5,x=building.v[n],y=building.v[n+1],z=building.v[n+2]
@@ -104,4 +134,4 @@ for(let i=0;i<2;i++){
  }
 }
 assert(smallest>.48)
-console.log('Caltrain supports and wire spans',{masts:masts.length,pieces,frames,smallest})
+console.log('Caltrain supports and wire spans',{masts:masts.length,pieces,wires,frames,smallest})

@@ -4,6 +4,7 @@
 #import <JavaScriptCore/JavaScriptCore.h>
 #import <AppKit/AppKit.h>
 #include "SceneTypes.hh"
+#include "Cable.hh"
 // Sliding index window from entire leaves to the original distant
 // silhouettes, changing only a small number of shoots in each interval.
 struct CanopySteps{
@@ -45,6 +46,7 @@ struct Mesh{
  VehicleFootprint hubs={};
  SightLines sight;
  vector<Shrub> bushes;
+ vector<Cable> cables;
  vector<MeadowPatch> meadow;
  LeafPatch litter;
  StreetParts parts;
@@ -322,24 +324,14 @@ struct City{
   const uint32_t *c=rec?rec->channel(5):(const uint32_t*)raw(batch[3]);
   for(int j=0;j<n;j++)memcpy(&p[j].red,c+j,4);
   const uint32_t *b=rec?rec->channel(6):(const uint32_t*)raw(batch[4]);
-  bool glass=false;
+  bool split=false;
   for(int j=0;j<n;j++){
    memcpy(&p[j].nx,b+j,4);
-   glass|=p[j].mat==78;
+   split|=p[j].mat==78||p[j].mat==Cable::material;
   }
   const uint32_t *src=rec?rec->indices():(const uint32_t*)raw(batch[5]);
-  if(!glass)memcpy(geom->i.contents,src,m*4);
-  else{
-   // Keep glazing at the end of the buffer. It transmits sunlight and is
-   // intentionally absent from shadow maps and the opaque reflection BVH.
-   auto out=geom->index();
-   int head=0,tail=m;
-   for(int j=0;j<m;j+=3){
-    if(p[src[j]].mat==78){tail-=3;memcpy(out+tail,src+j,12);}
-    else{memcpy(out+head,src+j,12);head+=3;}
-   }
-   geom->count=head;geom->panes=m-head;
-  }
+  if(!split)memcpy(geom->i.contents,src,m*4);
+  else Cable::split(p,src,geom->index(),geom->count,geom->panes,geom->cables);
   geom->center=(lo+hi)*.5f;geom->radius=length(hi-lo)*.5f;
   totalBytes+=n*sizeof(Vertex)+m*sizeof(uint32_t);
   return geom;

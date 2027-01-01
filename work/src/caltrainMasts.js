@@ -215,6 +215,18 @@ function drawMast(b,{x,z,kind,arms,bridge,terminal,rise},l){
  }
 }
 
+// One ribbon per conductor. Its opposing edges give the centreline and
+// diameter to the Metal coverage pass. Keeping both endpoints in the
+// regular street stream applies the rail grade exactly once, including
+// at a joint between blocks with different levels of detail.
+/** @param {Batch} b @param {Point} p @param {Point} q @param {number} r */
+export function conductor(b,p,q,r,color=wire){
+ const vertical=p[2]===q[2]
+ /** @param {Point} a @param {number} s @returns {Point} */
+ const edge=([x,y,z],s)=>vertical?[x+s*r,y,z]:[x,y+s*r,z]
+ b.quad(edge(p,-1),edge(q,-1),edge(q,1),edge(p,1),color,M.CABLE)
+}
+
 /** @param {Batch} b @param {Span} span @param {Detail} l */
 export function wireSpan(b,{a,b:end,d,track,rise},l){
  const length=end.z-a.z,n=max(4,ceil(length/7.3)),sag=.312*(length/65)**2
@@ -230,11 +242,11 @@ export function wireSpan(b,{a,b:end,d,track,rise},l){
   const q=section(i)
   for(let k=0;k<3;k++){
    const r=k===2?.011:.015
-   b.tube(p[k],q[k],r,r,wire,M.METAL,4,false)
+   conductor(b,p[k],q[k],r)
   }
-  if(i<n&&l){
+  if(i<n){
    const [x,,z]=q[0],at=6.31+rise(z,true)
-   b.tube([x,at,z],q[0],.009,.009,steel,M.METAL,4,false)
+   conductor(b,[x,at,z],q[0],.009,steel)
    if(l===2)b.tube([x,at-.012,z],[x,at+.059,z],.023,.023,alloy,M.METAL,5,false)
   }
   p=q

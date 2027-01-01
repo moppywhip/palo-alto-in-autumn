@@ -2,6 +2,7 @@
 // Depth alone cannot order those surfaces as the viewpoint changes.
 // Give the applied face a small physical reveal once, in building space.
 // Do not change the silhouette of an adjacent, non-overlapping panel.
+import {M} from './palette.js'
 import {flatPanel} from './flatPanels.js'
 const {abs,min,max,floor}=Math
 const tolerance=.000165,search=.006,reveal=.000663
@@ -43,7 +44,7 @@ export function separatePanels(b){
   const k=i[z],j=k*5,c=k*4
   if(i[z+1]!==k+1||i[z+2]!==k+2||i[z+3]!==k||i[z+4]!==k+2||i[z+5]!==k+3)continue
   z+=3
-  if(n[c+3]===78||v[j+4]>2048&&abs(v[j+3])>2048)continue
+  if(n[c+3]===M.COATED_GLASS||n[c+3]===M.CABLE||v[j+4]>2048&&abs(v[j+3])>2048)continue
   if(n[c+1]){
    flatPanel(b,k,flat,follow)
    continue

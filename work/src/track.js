@@ -8,7 +8,7 @@ import {churchillCrossing} from './caltrainCrossing.js'
 import {northLimit,southLimit,churchillWalls,churchillX,churchillZ} from './caltrainChurchill.js'
 import {calStation,calFence,stationTie,domes} from './caltrainStation.js'
 import {oregonCrossing,oregonWalls} from './caltrainOregon.js'
-import {paloMasts,paloElectrification} from './caltrainMasts.js'
+import {conductor,paloMasts,paloElectrification} from './caltrainMasts.js'
 import {lineRise,lineLandscape,beyondWestFence,southToe,overhead,wireEnd} from './caltrainCorridor.js'
 const north=[[-687.4,-192.08],[-614.97,-191.99],[-602.66,-192.35],[-595.51,-191.99],[-561.78,-192.77],[-520.72,-193.99],[-443.45,-198.72],[-413.82,-200.92],[-370.42,-204.01],[-326.16,-206.72],[-271.7,-209.49],[-231.01,-210.14],[-181.69,-210.94],[-125.82,-210.92],[-81.24,-210.91],[0.08,-210.85],[171.06,-210.96],[235.88,-209.9],[303.09,-206.29],[391.2,-200.81],[458.71,-196.71],[507.3,-193.77],[554.25,-192.82],[616.36,-191.8],[703.39,-192.14],[814.02,-192.56],[871.12,-192.6],[890.73,-192.04],[1810,-192.07]]
 const south=[[-687.38,-196.13],[-618.18,-195.95],[-606.85,-196.3],[-599.88,-196.13],[-523.44,-199.91],[-443.67,-207.08],[-415.12,-209.79],[-372.64,-213.73],[-327.63,-217.54],[-270.83,-220.96],[-231.13,-221.56],[-181.13,-222.31],[-125.65,-222.32],[-80.87,-222.32],[0.27,-222.63],[67.54,-222.55],[171.36,-222.42],[236.3,-220.93],[303.73,-216.46],[392.19,-209.26],[458.81,-204.03],[507.32,-200.13],[563.19,-197.93],[615.85,-196.19],[703.37,-196.14],[814,-196.08],[871.17,-196.05],[888.08,-196.06],[1810,-196.13]]
@@ -240,8 +240,8 @@ function deck(b,z0,z1,l,extended,oregon){
    f.flat(0,.302,t,w,.086,0x999fa5,M.CHROME)
    if(l===2)f.box(0,.205,t,w,.041,.137,steel,M.METAL,31)
   }
-  f.box(0,6.31,0,w,.022,.025,0x413d35)
-  if(!extended||z>wireEnd)f.box(0,7.25,0,w,.022,.025,0x413d35)
+  conductor(b,[x0,6.31,z0],[x1,6.31,z1],.012,0x413d35)
+  if(!extended||z>wireEnd)conductor(b,[x0,7.25,z0],[x1,7.25,z1],.012,0x413d35)
   if(on){
    const a=x0-1.81*d,c=x1-1.81*d
    const A=platformLip(z0+.001,d),C=platformLip(z1-.001,d)
