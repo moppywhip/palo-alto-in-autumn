@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
-import {nearBench} from '../src/benches.js'
+import {nearBench,seatApproach} from '../src/benches.js'
 import {Stride,transform} from '../src/pose.js'
 import {abs,cos,sin,hypot,pi} from '../src/palette.js'
 
@@ -13,7 +13,8 @@ const sites={},stationary=[...c.static,...c.patrons]
 function standAt(s,d=.93){
  const deck=s.layer?{layer:s.layer,y:s.base}:null
  if(s.aisle){
-  p.go({deck,x:s.x-s.v*s.side*.631,z:s.z+s.u*s.side*.631,a:s.center+pi,b:-.08})
+  const [u,v,reach]=seatApproach(s)
+  p.go({deck,x:s.x+u*reach,z:s.z+v*reach,a:s.center+pi,b:-.08})
   return
  }
  if(s.walkBehind)d=-d
@@ -46,14 +47,44 @@ for(const s of g.seatRows){
  else{
   // At paired rows the back of one seat can be in front of another.
   const dx=x-u*rear-back.x,dz=z-v*rear-back.z
-  const approach=back.aisle?back.side*(dz*back.u-dx*back.v):(back.walkBehind?-1:1)*(dx*back.u+dz*back.v)
+  const [du,dv]=seatApproach(back)
+  const approach=dx*du+dz*dv
   assert(approach>.41&&hypot(dx,dz)<1.62)
  }
  f.enabled=true
  assert(p.sit())
  assert.deepEqual(p.p,before)
- assert.deepEqual(p.seat.site,site)
  assert(!p.trail&&!p.bike)
+ // These four chairs also register with table service. The player
+ // should get one order prompt and return to the same free aisle.
+ if(s.odori){
+  assert.equal(p.seat.site,'odori')
+  assert.equal(p.seat.table.id,s.odori)
+  assert.equal(p.seat.raise,s.raise)
+  assert.equal(p.seat.packOffset,s.packOffset)
+  assert(hypot(p.seat.x-x+.038*u,p.seat.z-z+.038*v)<.001)
+  for(const orbit of [false,true,false]){
+   p.seat.orbiting=orbit
+   f.reset()
+   for(let j=0;j<12;j++){
+    p.aim(.224,.14*cos(pi*j/6))
+    p.stepFrame(1/60,0,0)
+    const cam=f.camera
+    assert.equal(f.active,orbit)
+    assert(Number.isFinite(cam.x+cam.y+cam.z+cam.a+cam.b))
+    assert(hypot(cam.x-x,cam.y-base-1.162,cam.z-z)<5.19)
+    stances++
+   }
+  }
+  p.p.fov=27
+  p.stepFrame(.015,0,0,false,1,true)
+  assert(!f.active&&f.camera.fov===27)
+  p.p.fov=before.fov
+  assert(!p.sit())
+  assert.deepEqual(p.p,before)
+  continue
+ }
+ assert.deepEqual(p.seat.site,site)
  for(let j=0;j<12;j++){
   p.aim(j?pi/6:0,.211*cos(2*pi*j/12))
   p.stepFrame(1/60,0,0)
@@ -78,7 +109,11 @@ for(const s of g.seatRows){
  const bag=transform(c.joints,15,[-.18,.949,0])
  // Wider picnic-table slabs leave the bag farther down the bench.
  const offset=s.packOffset??(s.aisle?.467:.383)
- if(s.packOffset!==undefined)assert(s.aisle&&offset>=.467&&offset<.80)
+ // The cafe counter stools leave a narrower gap between legs. Check
+ // the actual bag contact below as well as the intended side spacing.
+ if(site==='The Good Salad')assert(s.walkBehind&&s.aisle&&offset===.35)
+ else if(site==='Pop Tea Bar')assert(s.aisle&&offset===.454)
+ else if(s.packOffset!==undefined)assert(s.aisle&&offset>=.467&&offset<.80)
  assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-offset)<.001)
  if(s.aisle)assert(!plane.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))
  const floor=(X,Z)=>plane.floor({x:x+X*u-Z*v,z:z+X*v+Z*u})-base
@@ -118,6 +153,7 @@ assert(sites['Taro San Japanese Noodle Bar']>=12,'tables inside and on Clarion C
 assert(sites['Hummus Mediterranean Kitchen']>=14,'olive banquettes and patio')
 assert(sites['Pottery Barn']>=16,'both floors of the sofa displays')
 assert(sites['Blue Bottle Coffee']>=3,'reach the window tables from the inside aisle')
+if(w.data.oldPaloAlto)assert.equal(sites['Odori Sushi'],4,'Both booths and both sushi stools')
 if(w.data.oldPaloAlto)assert.equal(sites['Lowell little library'],2,'Both cushions face Bryant from the verge')
 assert(sites['Pacific Catch']>=18,'counter aisles and terrace seating')
 assert(sites['Dumpling Time']>=14,'main room and pergola')
