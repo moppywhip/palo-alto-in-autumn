@@ -3,13 +3,14 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
 import {localSites} from '../src/localSites.js'
+import {yaleCorner} from '../src/calYaleCottage.js'
 import {yaleFlats} from '../src/calYaleFlats.js'
 import {onRamp} from '../src/crosswalk.js'
 import {checkSiteFaces} from './planeFaces.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const w=new World(data),g=w.nav,f=ash(null)
-const ids=[...yaleFlats]
+const ids=[...yaleFlats,...yaleCorner]
 const where=({x,z})=>atAsh(x,z).map(n=>+n.toFixed(3))
 let steps=0,highest=0
 function follow(path,increment,limit){
@@ -53,8 +54,17 @@ for(let u of [-330.644,-333.389,-335.911])blocked(u,-222.344)
 both([[-324.716,-243.71],[-341.223,-243.71]],.039)
 both([[-328.284,-208.957],[-342.502,-209.169],[-342.502,-219.983]],.039)
 both([[-339.36,-241.469],[-339.18,-229.056],[-338.366,-227.699],[-338.371,-224.86],[-339.31,-218.566]],.034)
-const ramps=g.aprons.filter(k=>ids.some(t=>t.id===k[7]))
-assert.equal(ramps.length,2)
+for(let off of [-.222,0,.222]){
+ both([[-325.032+off,-188.84],[-325.02+off,-155.93],[-325.202+off,-136.909]])
+ both([[-331.78,-192.204+off],[-347.46,-192.323+off]])
+}
+both([[-336.28,-191.86],[-336.28,-185.397]],.119)
+both([[-324.32,-158.595],[-330.21,-158.595]],.032)
+both([[-324.18,-150.517],[-345.237,-150.705]],.031)
+for(let pos of [[-330.734,-159.81],[-330.803,-157.056],[-326.65,-177.3],[-334.529,-152.694],[-338.48,-149.06],
+ [-326.639,-166.746],[-333.263,-190.798],[-332.643,-184.528]])blocked(...pos)
+const ramps=g.aprons.filter(k=>k[7]===44405||ids.some(t=>t.id===k[7]))
+assert.equal(ramps.length,4)
 for(const r of ramps){
  const [x,z,u,v,W,h,flare,id]=r
  for(let s=-W+.011;s<W;s+=.112){
