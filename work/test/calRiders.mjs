@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {ash} from '../src/calAshPlan.js'
 import {parkRise} from '../src/calParkTable.js'
-import {parkFrame,parkRiders} from '../src/calRiders.js'
+import {parkFrame,parkRiders,parkWheelHeight} from '../src/calRiders.js'
 import {Stride,pose,riding,transform} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
 import {Trail} from '../src/walk.js'
@@ -79,6 +79,24 @@ for(const [u,v]of [[244.14,285.574],[248.2,267],[248.2,216],[248.2,208.36],[247.
  for(let j=0;j<count;j++)gap=min(gap,hypot(pos[j*3]-x,pos[j*3+2]-z))
  assert(gap<.158,'Missed Park bike route at '+[u,v,gap])
 }
+// Check the front and rear separately on the two ramp breaks. Include
+// a small passing move in each direction and a variety of wheelbases.
+let split=0
+for(const d of [-1,1])for(const s of [.926,1,1.073])for(const offset of [0,.361,-.962]){
+ const [x0,z0]=pt(d<0?247.7:240.18,190.054)
+ const rig={s},yaw=f.a+d*Math.PI*.5+offset*.24
+ const u=cos(yaw),v=sin(yaw)
+ for(let i=-180;i<=180;i++){
+  const x=x0+u*i/40-v*offset,z=z0+v*i/40+u*offset
+  const y=parkWheelHeight(rig,x,9,z,yaw)
+  for(const r of [-.552*s,.552*s]){
+   const road=parkRise(x+r*u,z+r*v)??0
+   assert(abs(y+r*rig.slope-.005-road)<.00001,'Park wheel contact at '+[x,z,r])
+  }
+  if(abs(y-.005-(parkRise(x,z)??0))>.004)split++
+ }
+}
+assert(split>640)
 // Each stop must hold the same wheel phase, lower one shoe, then
 // leave the line continuously. Keep the other pedal connected.
 const a=people[0],action=(t,walkers)=>{
@@ -111,7 +129,7 @@ if(survey){
  const seen=[],emit=crowd.emitPose
  let closest=Infinity,frames=0,encounters=0
  crowd.emitPose=function(scene,a,x,y,z,yaw,...rest){
-  if(a.campus)seen.push({a,x,z,yaw})
+  if(a.campus)seen.push({a,x,y,z,yaw})
   return emit.call(this,scene,a,x,y,z,yaw,...rest)
  }
  function advance(p,t,dt,w,yaw){
@@ -124,7 +142,9 @@ if(survey){
    if(hypot(p.x-x,p.z-z)<5)encounters++
    for(const k of [-.552,0,.552]){
     const X=x+u*k,Z=z+v*k
-    assert(abs(g.height(X,Z)-(parkRise(X,Z)??0))<.04&&!g.occupied(X,Z,.204))
+    const h=parkRise(X,Z)
+    assert(abs(g.height(X,Z)-(h??0))<.04&&!g.occupied(X,Z,.204))
+    if(k&&h!=null)assert(abs(q.y+a.slope*k*a.s-.005-h)<.0001,'Pedal frame floats over Grant')
     for(const r of seen){
      if(r===q||abs(r.x-X)>2||abs(r.z-Z)>2)continue
      closest=min(closest,hypot(X-r.x,Z-r.z))

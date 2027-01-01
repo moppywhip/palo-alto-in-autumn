@@ -150,6 +150,18 @@ export function parkFrame(lanes,px,pz,time,add,people){
  return true
 }
 
+// The lane samples are much closer together than the wheels. At the
+// top and bottom of the raised crossing a centreline tangent lifts one
+// tyre or buries the other. Fit the chord to the final rig, even after
+// a small turn, a lateral shift, or a change in rider size.
+export function parkWheelHeight(a,x,y,z,yaw){
+ if(!nearTable(x,z))return y
+ const r=.552*a.s,u=cos(yaw)*r,v=sin(yaw)*r
+ const front=parkRise(x+u,z+v)??0,rear=parkRise(x-u,z-v)??0
+ a.slope=(front-rear)/(2*r)
+ return (front+rear)*.5+.005
+}
+
 // Ease out of a passing turn, then check both wheel contacts at the
 // final steering angle. In particular, a guide approaching the bakery
 // head on can push the rear wheel over the flared lip of the ramp.
@@ -191,7 +203,6 @@ export function parkSteer(nav,t,time,frame,px,pz,people){
   }
  }
  t.x=a.lineX+dx*m;t.z=a.lineZ+dz*m
- const y=parkRise(t.x+u*r,t.z+v*r)??0,Y=parkRise(t.x-u*r,t.z-v*r)??0
- t.y=(y+Y)*.5+.005
- a.slope=(y-Y)/(2*r)
+ t.y=.005
+ a.slope=0
 }

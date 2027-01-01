@@ -3,7 +3,7 @@ import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
-import {parkRiders,parkFrame,parkSteer} from './calRiders.js'
+import {parkRiders,parkFrame,parkSteer,parkWheelHeight} from './calRiders.js'
 import {bryantOutings,bryantWheel,lowellGap} from './bryantOutings.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
@@ -1015,6 +1015,7 @@ export class Crowd{
    if(!active(x,z)||this.used+Stride*3>this.joints.length)return
    let d=hypot(x-px,z-pz)
    if(d>116)return
+   if(a.ride)y=parkWheelHeight(a,x,y,z,yaw)
    if((d<7.3||(!speed&&d<ahead))&&standing(a)){
     const rolling=a.act===riding&&!a.form?.rack
     const q=passingSpace(scene,x,y,z,yaw,.296*a.s,rolling?.477:0,a.span||a.campus?speed:0,speed)
