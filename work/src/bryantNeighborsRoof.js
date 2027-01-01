@@ -49,6 +49,23 @@ function panel(q,points,roof,material,trim){
  else q.b.tri(...underside,shade,M.PLANK)
 }
 
+// A pair of square-ended sloping beams overlap at their peak. Cut
+// the rakes vertically instead, including the metal flashing above.
+// x is the signed run from the ridge to the eave in the gable frame.
+export function rake(q,x,z,eave,peak,h,d,c,m){
+ const thick=h*.5*hypot(x,peak-eave)/abs(x),a=Math.min(x,0),b=Math.max(x,0)
+ const y=a===0?peak:eave,Y=b===0?peak:eave
+ const point=(u,v,w)=>q.p(u,v,z+w*d*.5)
+ const A=point(a,y-thick,1),B=point(b,Y-thick,1),C=point(b,Y+thick,1),D=point(a,y+thick,1)
+ const E=point(a,y-thick,-1),F=point(b,Y-thick,-1),G=point(b,Y+thick,-1),H=point(a,y+thick,-1)
+ q.b.quad(A,B,C,D,c,m)
+ q.b.quad(F,E,H,G,c,m)
+ q.b.quad(D,C,G,H,c,m)
+ q.b.quad(E,F,B,A,c,m)
+ if(x<0)q.b.quad(E,A,D,H,c,m)
+ else q.b.quad(B,F,G,C,c,m)
+}
+
 export function ridge(q,l,s,w,start,end,eave,peak,a,b,hipA=0,hipB=0){
  const {roof,finish=M.ROOF,trim}=s
  const tiled=finish===M.TILE
@@ -64,7 +81,9 @@ export function ridge(q,l,s,w,start,end,eave,peak,a,b,hipA=0,hipB=0){
   const pts=side>0?[hi,lo,A]:[lo,hi,B]
   if(B[2]-A[2]>.008)pts.push(side>0?B:A)
   panel(q,pts,roof,finish,trim)
-  q.box(x,eave-.093,(start+end)/2,.112,.188,end-start,trim,M.PLANK)
+  const front=hipA?.0585:0,back=hipB?.0585:0
+  q.box(x,eave-.093,(start+end+front-back)/2,.112,.188,end-start-front-back,trim,M.PLANK,
+   63-(hipA?2:0)-(hipB?1:0))
   if(l)q.box(x+side*.054,eave-.04,(start+end)/2,.104,.086,end-start+.087,
    s.gutter||tint(trim,.843),M.METAL)
  }
@@ -73,7 +92,7 @@ export function ridge(q,l,s,w,start,end,eave,peak,a,b,hipA=0,hipB=0){
   if(t){
    panel(q,[P,Q,H],roof,finish,trim)
    for(const tip of [P,Q])cover(tip,H)
-   q.box(0,eave-.093,z,2*w+.071,.188,.117,trim,M.PLANK)
+   q.box(0,eave-.093,z,2*w+.112,.188,.117,trim,M.PLANK)
    if(l)q.box(0,eave-.039,z+side*.054,2*w+.182,.086,.104,s.gutter||tint(trim,.843),M.METAL)
    continue
   }
@@ -89,8 +108,8 @@ export function ridge(q,l,s,w,start,end,eave,peak,a,b,hipA=0,hipB=0){
   }
   for(const p of [P,Q]){
    const x=p[0]
-   q.beam([x,eave-.085,z],[0,peak-.085,z],.178,.117,trim,M.PLANK)
-   if(l)q.beam([x,eave+.003,z],[0,peak+.003,z],.048,.16,shadow,M.METAL)
+   rake(q,x,z,eave-.085,peak-.085,.178,.117,trim,M.PLANK)
+   if(l)rake(q,x+Math.sign(x)*.016,z,eave+.003-.016*(peak-eave)/w,peak+.003,.048,.16,shadow,M.METAL)
    if(tiled&&l===2){
     const n=Math.ceil(w/.209)
     for(let i=0;i<n;i++){

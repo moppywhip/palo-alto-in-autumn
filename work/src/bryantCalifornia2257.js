@@ -1,4 +1,4 @@
-// 2257 Bryant. The old cottage and detached garage no longer stand.
+// 2257 Bryant. The current house and its entry face Bryant.
 // A tall stucco band ties the entry and the recessed drive wall together.
 import {Frame,edge} from './mesh.js'
 import {M,pi,tint} from './palette.js'
@@ -69,7 +69,7 @@ function porch(f,l){
  const q=f.sub(187.984,2480.907,pi/2)
  const h=2.416,y=threshold+h/2
  q.front(0,y,.017,1.957,h+.124,0x2d2d29)
- q.box(.224,y,.054,1.019,h,.077,0x43362e,M.PLANK)
+ q.box(.224,y,.054,1.019,h,.077,0x43362e,M.PLANK,31)
  q.front(.224,y,.1,.799,h-.231,0x454b44,M.WINDOW)
  q.front(-.618,y,.048,.534,h-.058,0x56645d,M.WINDOW)
  q.front(.837,y,.048,.181,h-.058,0x57615c,M.WINDOW)
@@ -114,7 +114,7 @@ function sides(f,l){
  // A high strip and a taller narrow light flank the corner. The
  // adjoining wall has one small horizontal window under the rake.
  slider(south,l,187.872,6.095,0,1.963,.665,2,frame,.424)
- slider(south,l,187.021,5.064,0,.291,1.584,1,frame,.12)
+ slider(south,l,187.021,4.976,0,.291,1.368,1,frame,.12)
  slider(south,l,191.186,5.458,0,.486,2.156,1,frame)
  slider(north,l,-188.633,6.024,0,1.837,.669,2,frame,.281)
  const drive=f.sub(0,2481.95)
@@ -124,7 +124,7 @@ function sides(f,l){
  door.front(0,1.632,.056,.991,2.271,walnut,M.PLANK)
  if(l){
   for(let i=1;i<=8;i++)door.front(0,.504+i*.25,.061,.978,.013,trim)
-  door.box(.389,1.57,.095,.047,.539,.078,0x343332,M.METAL)
+  door.box(.389,1.57,.095,.047,.539,.078,0x343332,M.METAL,61)
  }
  // Narrow punched windows on the garden wing. The two additional
  // lights at the back and the placement of the garden door are estimates.

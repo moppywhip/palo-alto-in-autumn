@@ -1,6 +1,7 @@
 // Roofs at 2257. The ridge lines run inland from Bryant. Each array
 // sits on its own pitch and the reveals expose the eaves from below.
 import {M,hypot,tint} from './palette.js'
+import {W,rake} from './bryantNeighborsRoof.js'
 
 const white=0xeeeae1,timber=0xd0b595,edge=0x383737,shingle=0x716453
 const rack=0x495459,cells=0x29353c
@@ -10,7 +11,7 @@ const rack=0x495459,cells=0x29353c
 // toward the California Avenue side.
 export const streetRoof={
  x:185.91,X:192.505,z:2478.182,r:4.134,peak:8.186,slope:.332,
- front:186.826,rear:191.94,half:3.192,
+ front:186.826,rear:192.083,half:3.192,
  panels:[
   [186.555,189.746,2474.354,2477.893,3,2],
   [186.555,189.746,2478.471,2482.01,3,2]
@@ -59,8 +60,9 @@ function pitch(f,l,{x,X,z,r,peak,slope,front,rear,half,panels}){
   f.b.quad(p(x,a,0),p(x,b,0),p(X,b,0),p(X,a,0),shingle,M.ROOF,null,[0,0,d/2.74,w/2.74])
   f.b.quad(p(x,a,-.138),p(X,a,-.138),p(X,b,-.138),p(x,b,-.138),timber,M.PLANK,null,[0,0,w/1.98,d/1.98])
   for(let u of [x,X]){
-   f.beam([u,height(a)-.072,a],[u,height(b)-.072,b],.148,.083,white,M.PLANK)
-   if(l)f.beam([u,height(a)+.002,a],[u,height(b)+.002,b],.041,.104,edge,M.METAL)
+   const q=f.sub(u,z,W)
+   rake(q,s*r,0,height(z+s*r)-.072,peak-.072,.148,.083,white,M.PLANK)
+   if(l)rake(q,s*(r+.017),0,height(z+s*(r+.017))+.002,peak+.002,.041,.104,edge,M.METAL)
   }
   f.box((x+X)/2,height(z+r)-.079,z+s*r,w,.156,.099,white,M.PLANK)
   if(l)f.box((x+X)/2,height(z+r)-.008,z+s*(r+.02),w+.08,.076,.113,edge,M.METAL)
@@ -73,7 +75,7 @@ function pitch(f,l,{x,X,z,r,peak,slope,front,rear,half,panels}){
     f.beam([u,height(e)-.181,e],[u,height(t)-.181,t],.116,.057,timber,M.PLANK)
    }
    if(front>x)for(let v of [z+s*r*.33,z+s*r*.84]){
-    f.box((x+front)/2,height(v)-.179,v,front-x,.122,.077,timber,M.PLANK)
+    f.box((x+front)/2,height(v)-.179,v,front-x,.122,.077,timber,M.PLANK,59)
    }
   }
  }
@@ -97,7 +99,7 @@ export function solarGables(f,l){
  for(const a of [gardenRoof,streetRoof]){
   const {front,rear,z,half,peak,slope}=a
   const base=peak-slope*half-.197
-  f.box((front+rear)/2,(base+3.873)/2,z,rear-front,base-3.873,half*2,white,M.STUCCO)
+  f.box((front+rear)/2,(base+3.873)/2,z,rear-front,base-3.873,half*2,white,M.STUCCO,31)
   pitch(f,l,a)
  }
  // Low rectangular curbs stand proud of the rear roof and cast short

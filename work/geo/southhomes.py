@@ -25,8 +25,9 @@ import calsites
 
 # The depot and platform canopies are part of the train model.
 station = box(-211,2498,-182,2705)
-# Oblique 2024 and 2025 roof outlines cross-checked against the excavation
-# in the 2020 point cloud. No piece of the earlier garage remains here.
+# The house was under construction in the 2020 point cloud. The
+# irregular detached garage from the 2022 surface survey is part of
+# 48106. Leave the older, square 48107 outline out of the generic pass.
 bryant = [186.28,2473.93,186.28,2479.862,187.984,2479.862,187.984,2481.95,
           194.812,2481.95,194.812,2479.925,204.431,2479.925,204.431,2474.227,
           192.52,2474.227,192.52,2473.93]
