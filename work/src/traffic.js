@@ -4,6 +4,7 @@ import {liftActors,liftKeys} from './graduateLift.js'
 import {liftMesh} from './graduateCab.js'
 import {towerActors,towerKeys} from './hooverLift.js'
 import {towerMesh} from './hooverCab.js'
+import {blockLength,drawRadius,beyondView,laneSamples} from './trafficView.js'
 import {atCrossing} from './guideCars.js'
 import {railLane,circleCar} from './circleTraffic.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
@@ -311,7 +312,6 @@ function hillRoad(data,end){
 // intervals along the lane once, keeping references to the shared gates.
 // Blocks overlap by the braking distance. Run the exact signal and sign
 // tests in their original order inside each block, even on a hairpin.
-const blockLength=32
 function stopIndex({stops,len,side}){
  return Array.from({length:floor(len/blockLength)+1},(_,i)=>{
   const a=i*blockLength,b=a+blockLength
@@ -451,7 +451,10 @@ function trafficLanes(world,beacons){
  // Append this route last so it never advances the fleet seed elsewhere.
  if(data.oldPaloAlto)avenue('Churchill Avenue',-610,1112,1.724,10,9.144,true)
  if(data.oldPaloAlto)southTraffic(world,lines,roadCurve,roundBends,pickCar,choice,beacons)
- for(const lane of lines)lane.approach=stopIndex(lane)
+ for(const lane of lines){
+  lane.approach=stopIndex(lane)
+  lane.samples=laneSamples(lane)
+ }
  return lines
 }
 export class StreetLife{
@@ -490,6 +493,8 @@ export class StreetLife{
   this.px=px;this.pz=pz
   this.crossingLamps=beaconFrame(this.beacons,time,px,pz)
   driveShuttles(this.shuttles,signalPhase,dt,time,below?1e6:px,pz,approaching?vx:0,approaching?vz:0,crossing)
+  const rock=1-Math.exp(-dt*6.12)
+  const railClock=time+(this.railOffset||0),gate=crossingPhase(railClock)
   let lastStreet,projected
   for(let lane of this.traffic){
    let {street,len,side,tracks,along}=lane
@@ -511,17 +516,17 @@ export class StreetLife{
    }
    for(let i=0;i<tracks.length;i++){
     let car=tracks[i],pos=car.at,space=1000
-    const [player,lateral,distance,walkAcross,walkAlong]=approaches[lane.projectBoth&&pos>=lane.split?1:0]
+    const approach=approaches[lane.projectBoth&&pos>=lane.split?1:0]
     let next=tracks[(i+side+tracks.length)%tracks.length]
     let gap=mod((next.at-pos)*side,len)
     space=min(space,gap-5.948)
     if(lane.churchill!==undefined){
      const remaining=(lane.churchill-pos)*side
-     const blocked=churchillBlocked(side,player-lane.churchill,lateral,walkAcross)
-     space=min(space,churchillSpace(time+(this.railOffset||0),remaining,gap,car.v,next.v,side,blocked))
+     const blocked=churchillBlocked(side,approach[0]-lane.churchill,approach[1],approach[3])
+     space=min(space,churchillSpace(railClock,remaining,gap,car.v,next.v,side,blocked))
     }
     if(lane.rail!==null){
-     let t=crossingPhase(time+(this.railOffset||0)),ahead=(lane.rail-pos)*side
+     let t=gate,ahead=(lane.rail-pos)*side
      // The gate crosses diagonally. Leave a clear box beyond both
      // tracks in a queue so a car never stops between the two arms.
      if(ahead>14.01&&ahead<96&&((t>=-23.8&&t<10.793)||gap<ahead+21.7&&next.v<2.14)){
@@ -561,12 +566,13 @@ export class StreetLife{
      }
     }
     if(car.pass&&(car.pass.t-pos)*side<0){car.pass=null;car.junction=null}
-    let diff=(player-pos)*side
+    let diff=(approach[0]-pos)*side
     const circle=lane.circle===undefined?Infinity:circleCar((lane.circle-pos)*side,space,crossing)
     if(circle>=0)space=min(space,circle)
     const claim=atCrossing(path,car,lane)
     if(claim&&!claim.through)space=min(space,max(0,claim.zone.lo-pos*side-5.383))
-    if(circle>=0&&diff>0&&diff<61&&distance<19&&!claim?.through){
+    if(circle>=0&&diff>0&&diff<61&&approach[2]<19&&!claim?.through){
+     const lateral=approach[1],walkAcross=approach[3],walkAlong=approach[4]
      // Only stop for an approaching pedestrian or an occupied lane.
      // A driver already alongside clears the crossing rather than
      // stopping directly on it. The player retains free movement.
@@ -600,7 +606,7 @@ export class StreetLife{
     if(dt>0){
      const acceleration=(car.v-v0)/dt
      car.braking=acceleration<-.39||car.v<.42
-     car.tilt=mix(car.tilt||0,acceleration*.00254,1-Math.exp(-dt*6.12))
+     car.tilt=mix(car.tilt||0,acceleration*.00254,rock)
     }
     let travel=min(max(0,space),car.v*dt)
     car.odometer=(car.odometer||0)+travel
@@ -657,9 +663,9 @@ export class StreetLife{
    let {len,side,tracks,street}=lane
    for(let car of tracks){
     let t=car.at
-    if(!lane.valid[round(t)])continue
+    if(!lane.valid[round(t)]||beyondView(lane.samples,t,px,pz))continue
     let [X,Z]=lane.point(t)
-    if(abs(px-X)>213||abs(pz-Z)>213)continue
+    if(abs(px-X)>drawRadius||abs(pz-Z)>drawRadius)continue
     const [,width,,base]=specs[car.model]
     const span=base*side
     let [l,k]=lane.point(t-span),[h,j]=lane.point(t+span)

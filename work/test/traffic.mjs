@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
 import {signalPhase} from '../src/traffic.js'
+import {blockLength,beyondView,drawRadius,margin} from '../src/trafficView.js'
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const {traffic,list}=w.life
 console.log(list.length,'parked,',traffic.reduce((s,l)=>s+l.tracks.length,0),'driving')
@@ -21,6 +22,26 @@ for(const lane of traffic){
   assert.equal(actual.length,expected.length,lane.name+' missing stop at '+pos)
   expected.forEach((s,i)=>assert.equal(actual[i],s,'signal order or shared gate changed'))
  }
+}
+// A camera can be anywhere inside a car's square draw range. Check
+// every surveyed lane, including both sides of each block boundary.
+for(const lane of traffic){
+ const {len,samples}=lane
+ assert.equal(samples.length,2*(Math.floor(len/blockLength)+1))
+ for(let i=0;i<samples.length;i+=2){
+  const t=i*blockLength/2,end=Math.min(t+blockLength,len)
+  for(let at=t;at<=end;at+=.25){
+   const [x,z]=lane.point(at),j=Math.floor(at/blockLength)*2
+   assert(Math.abs(samples[j]-x)<margin-1&&Math.abs(samples[j+1]-z)<margin-1)
+   for(const sign of [-1,1]){
+    const edge=sign*drawRadius
+    assert(!beyondView(samples,at,x+edge,z-edge))
+    assert(!beyondView(samples,at,x+edge,z+edge))
+    assert(beyondView(samples,at,x+edge+sign*margin*2,z))
+   }
+  }
+ }
+ assert(!beyondView(samples,len,...lane.point(len)))
 }
 // A padded list must return the same visible people in the same order
 // near the edge, after crossing the edge and after a map jump.
@@ -105,4 +126,3 @@ assert(c)
 cross(...l.point(c.at),t,true)
 assert(c.overlap)
 console.log(draws,'nearby cars observed,',overlaps,'overlap frames,',yields,'yield frames')
-
