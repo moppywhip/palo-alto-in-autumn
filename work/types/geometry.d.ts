@@ -16,3 +16,5 @@ export type Occlusion = number | readonly [bottomLeft: number, bottomRight: numb
 export type Caps = boolean | 'start' | 'end'
 /** Walking code also accepts a frame without an attached mesh. */
 export type Placement = Frame<Batch | null>
+/** A renderable frame aligned to a measured frontage or path. */
+export type Span = Frame & {len:number}

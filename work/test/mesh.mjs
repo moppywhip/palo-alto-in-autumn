@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 
 const code=readFileSync('mac/Uniform.inc','utf8')
 const id=name=>Number(code.match(new RegExp(name+'\\s*=\\s*(\\d+)'))[1])
+assert.equal(M.COATED_GLASS,78,'Metal glass pass reads material 78')
 assert.equal(firstRayCode,id('surveyTimber'))
 assert.equal(firstRayCode+1,id('surveyPaint'))
 assert.equal(id('surveyPaint')+id('campusBanks'),id('reflectedBark'))

@@ -1,11 +1,23 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {Material,Detail} from '../types/geometry.js' */
 // Flat structural glass. The street and the interior are lit independently
 // in Metal. Coating from 0 to 1 controls the strength of the front reflection.
 import {pi,M,round,sin,cos,min,max,tint,rng} from './palette.js'
 import {silver,paper,iron} from './millwork.js'
 import {sign} from './atlas.js'
+/**
+ * @param {Frame} q @param {number} x @param {number} w @param {number} b @param {number} t @param {number} [z]
+ * @param {number} [coating]
+ */
 export const glass=(q,x,w,b,t,z=0,coating=.45)=>{
- q.front(x,(b+t)/2,z,w,t-b,round(coating*255)<<16,78,[0,0,1,1])
+ q.front(x,(b+t)/2,z,w,t-b,round(coating*255)<<16,M.COATED_GLASS,[0,0,1,1])
 }
+/**
+ * @param {Frame} q @param {number} x @param {number} w @param {number} b @param {number} t @param {number} count
+ * @param {number} c @param {Detail} lv @param {number} [z] @param {number} [crossbar] @param {number} [thick]
+ * @param {number} [strength]
+ */
 export function glazing(q,x,w,b,t,count,c,lv,z=0,crossbar=0,thick=.046,strength=.45){
  const h=t-b,y=(t+b)*.5
  glass(q,x,w,b,t,z,strength)
@@ -17,6 +29,11 @@ export function glazing(q,x,w,b,t,count,c,lv,z=0,crossbar=0,thick=.046,strength=
  }
  for(let a of [b,t,crossbar])if(a>0)q.box(x,a,z,w+.021,max(thick*1.376,.058),.121,c,M.METAL)
 }
+/**
+ * @param {Frame} q @param {number} x @param {number} z @param {number} w @param {number} h @param {number} c
+ * @param {Detail} lv @param {string|number|null} [num] @param {boolean} [double] @param {number} [bar]
+ * @param {number} [threshold] @param {boolean} [push]
+ */
 export function entry(q,x,z,w,h,c,lv,num,double=true,bar=2.436,threshold=.16,push=false){
  let v=q.sub(x,z)
  glazing(v,0,w,threshold,h,double?2:1,c,lv,0,bar,.064)
@@ -39,6 +56,10 @@ export function entry(q,x,z,w,h,c,lv,num,double=true,bar=2.436,threshold=.16,pus
   v.box(double?s*(w*.5-.217):-w/2+.218,bar-.087,-.038,.389,.097,.112,c,M.METAL)
  }
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} z @param {number} y @param {number} w @param {number} n
+ * @param {Detail} l @param {number} [c]
+ */
 export function tracklights(f,x,z,y,w,n,l,c=iron){
  f.box(x,y,z,w,.064,.088,c,M.METAL)
  if(!l)return
@@ -51,6 +72,11 @@ export function tracklights(f,x,z,y,w,n,l,c=iron){
 }
 // Back and sides of a shop viewed through its display. Distances measured
 // inward from the facade. Leave the front wall to the storefront model.
+/**
+ * @param {Frame} f @param {number} w @param {number} t @param {number} d @param {number} wall
+ * @param {number} floor @param {number} ceiling @param {number} [b] @param {number} [from]
+ * @param {number} [openSide]
+ */
 export function room(f,w,t,d,wall,floor,ceiling,b=.16,from=0,openSide=0){
  let r=f.sub(0,-from),m=(t+b)*.5
  r.box(0,b-.047,-d/2,w,.094,d,floor,M.STONE)
@@ -65,12 +91,20 @@ export function room(f,w,t,d,wall,floor,ceiling,b=.16,from=0,openSide=0){
   q.box(s*.018,b+.065,.016,d-.052,.142,.033,tint(wall,.614),M.PLA,s>0?21:25)
  }
 }
+/**
+ * @param {Frame} f @param {number} w @param {number} t @param {number} d @param {number} front
+ * @param {number} top @param {Material} [mat] @param {number} [y]
+ */
 export function counter(f,w,t,d,front,top,mat=M.PLANK,y=.16){
  let h=t-y
  f.box(0,y+h*.5,0,w,h-.091,d,front,mat)
  f.box(0,t-.023,0,w+.055,.068,d+.057,top,M.STONE)
  f.box(0,y+.047,0,w-.118,.094,d-.111,tint(front,.461),M.METAL)
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} z @param {number} y @param {Detail} lv
+ * @param {number} [mode]
+ */
 export function tablet(f,x,z,y,lv,mode=0){
  let v=f.sub(x,z),w=mode===1?.15:.319,h=mode===1?.111:.233
  v.box(0,y+.009,0,w*.72,.017,.141,silver,M.METAL)
@@ -81,6 +115,10 @@ export function tablet(f,x,z,y,lv,mode=0){
   v.front(0,y+.135+h/2,.016,w-.031,.019,paper)
  }
 }
+/**
+ * @param {Frame} f @param {number} x @param {number} z @param {number} w @param {number} t @param {number} d
+ * @param {number} y @param {Detail} lv @param {number} [c]
+ */
 export function displayCase(f,x,z,w,t,d,y,lv,c=silver){
  let v=f.sub(x,z)
  for(let s of [-1,1])for(let a of [-1,1])v.box(s*(w/2-.017),y+t/2,a*d/2,.036,t,.034,c,M.METAL)

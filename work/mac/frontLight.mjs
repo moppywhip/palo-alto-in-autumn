@@ -47,7 +47,7 @@ export class FrontLight {
     this.add(v[a]+(dx+tx)/3,v[a+1]+(dy+ty)/3,v[a+2]+(dz+tz)/3,twice*4.25*c[k+1]/255)
     continue
    }
-   if(m!==M.WINDOW&&m!==M.BLINDS&&m!==78)continue
+   if(m!==M.WINDOW&&m!==M.BLINDS&&m!==M.COATED_GLASS)continue
    if(n[k+1]||i[j+1]!==p+1||i[j+2]!==p+2||i[j+3]!==p||i[j+4]!==p+2||i[j+5]!==p+3)continue
    j+=3
    const foot=v[a+1],h=v[a+11]-foot
@@ -57,7 +57,7 @@ export class FrontLight {
    const w=Math.hypot(dx,dz)
    if(w<.295||w>20)continue
    const nx=-dz/w,nz=dx/w
-   if(m===78){
+   if(m===M.COATED_GLASS){
     if(foot>1.33||h<1.246||w<.386||c[k+2]===255)continue
     // A folded door occupies less than the clear width behind it.
     if(Math.abs(x-lights271.x)<3.43&&Math.abs(z-lights271.z)<1.18)continue
