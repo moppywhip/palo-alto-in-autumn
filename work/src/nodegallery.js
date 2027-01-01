@@ -179,8 +179,8 @@ function furnishings(b,l,g){
  }
  for(let d of [-1,1]){
   let p=f.sub(center-d*1.124,along+d*2.606,0,base)
-  p.ball(0,.186,0,.587,0x3b3535,M.FABRIC,.248,.547,14,8)
-  p.ball(0,.399,d*.328,.49,0x443939,M.FABRIC,.423,.265,14,8)
+  p.ball(0,.186,0,.587,0x3b3535,M.FABRIC,.248,.547,14)
+  p.ball(0,.399,d*.328,.49,0x443939,M.FABRIC,.423,.265,14)
   p=f.sub(center+d*1.165,along+d*2.829,0,base)
   p.pole(0,0,.041,.37,.349,coal,M.FABRIC,.358,18)
  }
@@ -354,4 +354,3 @@ export function galleryPeople(visit){
   [-22.185,61.833,-.431,1,28,.941]
  ])visit(x,z,a,p,k,t,c)
 }
-

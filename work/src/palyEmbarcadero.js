@@ -249,7 +249,7 @@ function embankment(t,l){
   for(let j=0;j<9;j++){
    const u=r.b(-.636,.636),v=r.b(-.529,.529)
    if(l===2&&j===1)strapLeaves(f,u,.181,v,.375,.401,greens[6],r)
-   else tuft(f,u,.179,v,.181,r.b(.111,.217),r.pick(greens),r,l)
+   else tuft(f,u,.179,v,.181,r.b(.111,.217),r.pick(greens),r)
   }
  }
  for(const [i,a]of verge.entries())tree(q,a,2-i)
@@ -281,7 +281,7 @@ function embankment(t,l){
    if(w>251.9&&w<254.235)continue
    if(j>.27&&j<.636)strapLeaves(q,w,.138,v,r.b(.413,.777),r.b(.627,.876),greens[0],r)
    else bush(q,w,.138,v,r.b(.292,.479),r.b(.256,.583),r.pick(greens),r,l)
-   if(l===2)tuft(q,w+.156,.155,v-.534,.302,r.b(.284,.423),r.pick(greens),r,l)
+   if(l===2)tuft(q,w+.156,.155,v-.534,.302,r.b(.284,.423),r.pick(greens),r)
   }
  }
 }

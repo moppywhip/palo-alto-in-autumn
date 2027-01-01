@@ -324,7 +324,7 @@ function bridges(b,l){
   bow(q.sub(x,z,a-pi/2),l,w)
  }
  for(let [x,z]of [[-100.194,-78.525],[-151.152,-75.128]]){
-  let p=q.sub(x,z,x< -120?pi/2:-pi/2,0,H)
+  let p=q.sub(x,z,x< -120?pi/2:-pi/2)
   p.pole(0,0,0,4.41,1.589,shellColor,M.STUCCO,1.61,24)
   arcWall(p.sub(0,0,0,3.492),1.592,1.019,.12,l)
   p.pole(0,0,4.552,.145,1.641,creamTrim,M.STONE,1.64,22)
@@ -411,4 +411,3 @@ export function measureQ(g,r){
  g.city.t=g.city.t.filter(([x,z,,,,,k])=>!(k===3&&x> -159&&x< -115&&z< -73&&z> -88))
  return true
 }
-

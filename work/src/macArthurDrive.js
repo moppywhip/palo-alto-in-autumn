@@ -217,7 +217,7 @@ function medians(b,_,l){
    let [x,u]=cut([a,z],[X,Z],j/count)
    const hue=R.pick([0x596446,0x768348,0x837745,0x4b673e,0x645631,0x2c4e36])
    bush(q,x+R.b(-.31,.31)*w,.166,u+R.b(-.171,.172),w*R.b(.53,.87),h*R.b(.52,1.568),hue,R,l,0)
-   if(l&&R()<.7)tuft(q,x+R.b(-.592,.59)*w,.17,u,.34,.32,0x877130,R,l)
+   if(l&&R()<.7)tuft(q,x+R.b(-.592,.59)*w,.17,u,.34,.32,0x877130,R)
   }
  }
 }
@@ -227,6 +227,3 @@ export function laneGrounds(world,insert){
  insert(-255,-87,depotEdge,null,47)
  insert(-257,-85,medians,null,42)
 }
-
-
-

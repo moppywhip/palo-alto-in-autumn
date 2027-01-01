@@ -233,9 +233,9 @@ function offices(b,r,l){
    panel(f,-W/2,W/2,y+2.865,k===3?21.31:y+4.121,pale,M.STUCCO)
   }
  }
- supports(null,front,w,false,l)
- supports(null,side,d,true,l)
- supports(null,alley,d,true,l)
+ supports(null,front,w,false)
+ supports(null,side,d,true)
+ supports(null,alley,d,true)
  const flats=[[front,w-2*porch,0],[side,d-porch,porch/2],[alley,d-porch,-porch/2]]
  hamiltonLobby(q,front,l,w,d,porch)
  for(let [f,W,x] of flats){
@@ -278,4 +278,3 @@ export function bryantWestWalls(g,r){
  for(let s of [-1,1])supports(g,q.sub(s*width/2,0,-s*pi/2),length,true)
  return true
 }
-

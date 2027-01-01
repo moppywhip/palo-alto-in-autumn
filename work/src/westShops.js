@@ -103,7 +103,7 @@ export function westSeats(dine,stand){
  almaGuests(dine,stand)
  guests575(dine,stand)
  canopyGuest(dine,stand)
- studioGuest(dine,stand)
+ studioGuest(dine)
  clinicGuests(dine,stand)
  officeGuests(dine,stand)
  hardwareGuests(dine,stand)

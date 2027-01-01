@@ -152,7 +152,7 @@ function florence(f,l){
  pane(f,1.448,1.68,1.39,1.966,3,black,M.GLASS,l,.019)
  plinth(f,0,2.89)
  // Glazed doors at 461, the recessed lodge office, the dark stone planter.
- entry(v,2.816,0,1.713,2.712,bronzeDoor,l,'461',true,2.422,.176,false,.202)
+ entry(v,2.816,0,1.713,2.712,bronzeDoor,l,'461',true,2.422,.176,false)
  v.box(3.918,1.34,-.092,.656,2.68,.183,basalt,M.STONE)
  v.box(3.064,2.763,-.077,2.286,.355,.169,basalt,M.STONE)
  entry(v,-3.031,0,1.762,2.609,bronzeDoor,l,'',true,2.317,.178)
