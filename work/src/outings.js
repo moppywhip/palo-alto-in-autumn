@@ -48,7 +48,9 @@ export const southernOutings=[
  view('rail-palo','Caltrain to California Ave','Palo Alto Station · Southbound',-225.6006,-25.9054,.0044,-.025,
   'Ride train from downtown Palo Alto Caltrain San Jose'),
  view('rail-cal','Caltrain to Palo Alto','California Avenue Station · Northbound',-188.0385,2594.8831,3.1419,-.025,
-  'Ride train from California Ave to downtown Caltrain San Francisco')
+  'Ride train from California Ave to downtown Caltrain San Francisco'),
+ stop('college-terrace','College Terrace','Yale Street · Cambridge Avenue',-899.8064,2451.6822,165.646,5.91,
+  'Yale Street and Cambridge Avenue College Ave')
 ]
 
 // These four views keep the same Explore IDs and standing points when

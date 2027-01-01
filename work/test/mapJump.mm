@@ -9,6 +9,7 @@ int main(){@autoreleasepool{try{
  [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
  Game g(dev,@"build/ready",root,true);
  auto &c=g.city;auto &r=g.renderer;
+ int terrace=-1;
  auto sight=[&](NSString *query,NSString *key){
   g.scope=Game::Scope::sights;
   g.filter(query);
@@ -30,8 +31,8 @@ int main(){@autoreleasepool{try{
   // Both sidewalks at 2625 Park now run beyond Grant. Only Sheridan
   // and its gardens continue south of the far end of the garage.
   check(g.inSouth(-350,2736)&&g.inSouth(-256,2768)&&!g.inSouth(-255,2760)&&!g.inSouth(-350,2769),"Park Boulevard ends");
-  check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&!g.inSouth(-906,2222)&&g.inSouth(-906,2330),"Oxford approaches");
-  check(g.inSouth(-895,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-896,2200),"Oxford northern sidewalk");
+  check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&g.inSouth(-946,2222)&&g.inSouth(-978,2330)&&!g.inSouth(-979,2330),"Oxford approaches");
+  check(g.inSouth(-976,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-977,2200),"Oxford northern sidewalk");
   bool avenue=false,bryant=false;
   for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
    avenue|=[label[0] isEqualToString:@"California Ave"];
@@ -49,6 +50,9 @@ int main(){@autoreleasepool{try{
   sight(@"Bryant Street Bikeway",@"walk:bikeway");
   sight(@"California Avenue",@"walk:cal-ave");
   sight(@"Cal Ave Station",@"walk:cal-station");
+  sight(@"College Terrace",@"walk:college-terrace");
+  terrace=g.destination;
+  sight(@"Yale Street",@"walk:college-terrace");
   sight(@"Scott Park",@"walk:scott");
   g.zoom(2,0,10000);
   check(g.centerZ==g.south(),"Cursor zoom should reach the southern limit");
@@ -86,7 +90,8 @@ int main(){@autoreleasepool{try{
   choose(17);g.prepareAt=seconds()-.1;cycle();
   check(c.next&&c.next->id==17&&!g.jumping,"Expected a speculative load");
  }
- for(int id:{16,10,8,9,30,29,14,0,17,13,15,4}){
+ for(int id:{16,10,8,9,30,29,14,0,17,13,15,4,terrace}){
+  if(id<0)continue;
   @autoreleasepool{
    choose(id);auto start=seconds();g.action(Action::jump);
    if(travel<8)check(!g.jumping,"Unpacked landmark in compact build");
