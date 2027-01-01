@@ -60,6 +60,9 @@ for(const path of [
  [[244.086,-92.877],[254.157,-92.877],[254.193,-88.961],[254.193,-60.841],[254.431,-55.585],[260.552,-54.403]],
  [[215.557,-92.892],[215.557,-93.53],[215.557,-96.478],[215.557,-104.722]],
  [[235.494,-108.208],[235.494,-98.184],[236.886,-96.4],[237.672,-93.303],[241.72,-92.879]],
+ // Check both of the recessed entrances, between the black planters.
+ [[170.413,-108.416],[164.109,-108.719],[158.358,-108.751],[158.358,-110.08]],
+ [[164.275,-108.533],[167.61,-108.421],[167.619,-110.032]],
  [[152.586,-108.38],[253.423,-108.38]],
  // Stay on Park past the palm, then take the shallow ramp to the
  // lower office. The higher front porch has its own five risers.
@@ -120,6 +123,21 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44732){
+  const q=f.sub(153.33,-109.869)
+  for(const [x,y,z] of [[1.599,1.229,-.741],[4.935,1.122,-.783],[5.871,1.815,0],
+     [7.36,1.796,-.741],[11.058,1.206,-.741],[14.478,1.289,-.573]]){
+   const t=surface(b,q,x,y,.517)
+   assert(Math.abs(t-z)<.018,'318 Cambridge at '+[l,x,y,t])
+  }
+  for(const x of [2.216,3.84,7.163,8.685,10.167]){
+   const t=q.sub(x,-.282)
+   assert(world.nav.inside(t.x,t.z))
+   assert(Math.abs(surface(b,q,x,.488,.25)-.017)<.012)
+  }
+  for(const [x,z]of [[158.349,-110.08],[167.655,-110.05]])foot(b,x,z)
+  return
+ }
  if(id===59744){
   const q=f.sub(169.588,-109.36)
   for(const [x,y,z] of [[3.28,1.057,-.24],[7.982,1.639,-1.289],[9.657,1.271,-.043],[11.523,4.074,-.05]]){

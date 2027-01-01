@@ -17,8 +17,9 @@ import {collegeCorner} from './calCollegeCorner.js'
 import {parkCarport} from './calParkCarport.js'
 import {parkClinic} from './calParkClinic.js'
 import {carryout} from './calCambridgePizza.js'
+import {flags} from './calCambridgeFlags.js'
 import {rollerOffice} from './calCambridgeRoller.js'
 import {wheatley} from './calWheatley.js'
 import {thompson} from './calThompson.js'
 export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio,glazedOffice].map(withCars)
-export const cambridgeEast=[thompson,cambridgePostal,birchShops,rollerOffice,wheatley,carryout,parkClinic,parkCarport,collegeCorner,lemonHouse,blueHouse,garage221,garage231].map(withCars)
+export const cambridgeEast=[thompson,cambridgePostal,birchShops,flags,rollerOffice,wheatley,carryout,parkClinic,parkCarport,collegeCorner,lemonHouse,blueHouse,garage221,garage231].map(withCars)

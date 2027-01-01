@@ -102,7 +102,7 @@ function courtyard(p,l){
  for(const z of [-120.161,-122.78,-125.55]){
   p.box(182.238,.428,z,.551,.584,1.758,mist,M.STUCCO)
   p.flat(182.238,.725,z,.454,1.666,0x664c36,M.SOIL)
-  for(const d of [-.473,.037,.563])bush(p,182.241,.676,z+d,.586,.667,r.pick([0x627444,0x546839]),r,l)
+  for(const d of [-.473,.037,.563])bush(p,182.188,.676,z+d,.393,.703,r.pick([0x627444,0x546839]),r,l)
  }
 }
 /** @param {Frame} p @param {Detail} l */
