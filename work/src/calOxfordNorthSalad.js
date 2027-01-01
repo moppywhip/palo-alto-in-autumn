@@ -1,6 +1,7 @@
 // Narrow takeout counter and the four bar-height seats along the
 // El Camino window. The central shutters come right down to the sill.
 import {M,pi} from './palette.js'
+import {glass} from './display.js'
 import {pic,sign} from './atlas.js'
 import {diningSeat} from './benches.js'
 import {steel,edge,silver,soot,milk,clad} from './calOxfordNorthSaladPlan.js'
@@ -89,6 +90,7 @@ function frontRoom(q,l){
  }
  p.box(0,.169,-.721,1.154,.013,.884,0x403934,M.FABRIC,16)
  p.pole(0,-1.498,2.558,.18,.149,milk,M.GLOW,.126,9)
+ p.box(0,2.768,-1.547,1.504,.086,3.128,0xeee2d5,M.TILE,32)
 }
 function leaf(q,x,y,z,w,h,c,a){
  const X=x+a,Y=y+h
@@ -188,7 +190,7 @@ export function takeout(q,l,g){
     for(let j=0;j<43;j++)q.front(x,.214+.051*j,.036,w-.033,.016,0xbebeb2,M.MATTE)
     for(let s of [-1,1])q.front(x+s*w*.364,1.291,.045,.011,2.153,0xc8cabb,M.MATTE)
    }
-   q.front(x,1.289,.057,w,2.211,0x97a6a7,M.GLASS)
+   glass(q,x,w,.1835,2.3945,.057,.295)
   }
  }
  q.front(7.691,1.298,.037,.517,2.24,0xf8f4e9,M.MATTE)
@@ -202,7 +204,7 @@ export function takeout(q,l,g){
  }
  for(let x of bars)q.box(x,1.654,.036,.059,3.04,.119,silver,M.METAL,29)
  for(let [y,h]of [[.192,.054],[2.427,.071],[3.165,.089]])q.box(9.929,y,.046,5.041,h,.117,alum,M.METAL,61)
- q.front(8.525,1.368,.037,1.054,1.993,0x67716b,M.GLASS)
+ glass(q,8.525,1.054,.3715,2.3645,.037,.398)
  q.box(8.525,.306,.045,1.073,.241,.104,steel,M.METAL,29)
  for(let x of [8.026,9.036])q.box(x,1.362,.049,.082,2.058,.119,steel,M.METAL,13)
  q.box(8.523,2.344,.049,1.071,.087,.124,steel,M.METAL,61)
