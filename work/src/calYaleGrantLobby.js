@@ -68,6 +68,9 @@ function lobby(f,l){
 }
 function office(q,l,n,d,y=podium,c=0x809499){
  const w=q.len
+ // The bank podium is above the hardscape, especially on the south.
+ // Close the opaque edge between the lobby floor and the outside grade.
+ q.box(0,y*.49,-.114,w+.027,y,.313,0xb6aa96,M.TRAVERTINE,15)
  storefront(q,l,n,y,3.225,.411)
  q.front(0,1.802,-d,w+.208,3.035,c,M.MATTE)
  for(let a of [-1,1])q.sub(w*a*.5,-d*.498,a*pi/2).front(0,1.888,0,d+.114,2.953,0xbab2a0,M.STUCCO)
