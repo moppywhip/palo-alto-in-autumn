@@ -2,12 +2,10 @@
 // California Avenue blocks extend west only at the south end of Bryant.
 export const town=[-1187,-863,884,1453]
 export const bryant=[-310,town[3],397,2644]
-// The two traffic circles on Yale and the walk along their west side
-// fit inside the city survey. Grant still stops at the previous corner.
-export const california=[-934,2308,bryant[0],bryant[3]]
-// Take in the Oxford frontages west of Staunton Court, with both walks
-// around the corner at the rear of College Terrace Centre.
-export const oxford=[-895,2156,bryant[0],california[1]]
+// Yale drifts west as it runs north. Clear both walks past the two
+// traffic circles and across Oxford. Grant keeps its narrower approach.
+export const california=[-945,2308,bryant[0],bryant[3]]
+export const oxford=[-943,2156,bryant[0],california[1]]
 export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east

@@ -4,11 +4,11 @@ The render boundary, collision grid and printed map share the same street edges.
 
 ## From El Camino to Staunton Court
 
-The campus boundary turns west at city z 2140, where the approach to El Camino meets city RoadEdge records 2800, 2786, 2787 and 2808. The public walks reach z 2156 so that the garage and upper office entrance at 2051 El Camino fit on the same sidewalk as Oxford. The 4.87 m portal has a 356 mm flare on each side. The Oxford band extends to x −895, past the houses west of Staunton Court, until College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.
+The campus boundary turns west at city z 2140, where the approach to El Camino meets city RoadEdge records 2800, 2786, 2787 and 2808. The public walks reach z 2156 so that the garage and upper office entrance at 2051 El Camino fit on the same sidewalk as Oxford. The 4.87 m portal has a 356 mm flare on each side. The Oxford band extends to x −943 along the west walk of Yale, across the Oxford intersection and past the paired drives north of College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.
 
 ## College Terrace
 
-Between z 2308 and 2644, the map extends to x −934. This includes the west sidewalk of Yale and both sides of the planted circles at College and Cambridge. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
+Between z 2308 and 2644, the map extends to x −945. This includes the west sidewalk of Yale and both sides of the planted circles at College and Cambridge. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
 
 ## Park Boulevard to the station
 
