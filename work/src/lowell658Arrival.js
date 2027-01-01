@@ -72,7 +72,7 @@ put([12.473,walkEdge(12.473),12.326,9.228,13.628,12.361,
 // Dark ground in the two segments of the public tree strip. Leave the
 // sloping driveway, flares, and the public through-walk entirely exposed.
 const verge=x=>walkEdge(x)-1.504
-for(let [a,b] of [[-1.397,8.57],[12.337,13.727]]){
+for(let [a,b] of [[-1.309,8.57],[12.337,13.727]]){
  put([a,verge(a)-1.147,a,verge(a),b,verge(b),b,verge(b)-1.147],
   .119,0x65472f,M.SOIL,.07)
 }

@@ -1264,7 +1264,10 @@ def parking_entries(kerbs):
     # its own kerb as well, independently of the rotated avenue frame.
     mouths = [(cal_point(i,j),cal_point(i+n,j+m),w,taper,gid)
               for i,j,n,m,w,taper,gid in entries]
-    mouths.append(((810.456,1690.474),(810.456,1691.474),1.82,.451,49079))
+    mouths.extend([
+        ((796.720,1690.457),(796.720,1691.457),1.949,.424,49092),
+        ((810.456,1690.474),(810.456,1691.474),1.82,.451,49079)
+    ])
     for (i,j),normal,w,taper,gid in mouths:
         p = Point(i,j)
         inside = Point(normal)

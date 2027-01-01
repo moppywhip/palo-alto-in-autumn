@@ -225,8 +225,8 @@ def tree_reviews():
             added.append((tree,form,sp))
     # These parcel corrections use town coordinates, like the road
     # survey along Bryant. The shopping street above has its own frame.
-    for name in ('Approach', 'Rinconada'):
-        review = json.loads((base/f'bryant{name}Trees.json').read_text())
+    for name in ('bryantApproach', 'bryantRinconada', 'lowell'):
+        review = json.loads((base/f'{name}Trees.json').read_text())
         removed.extend(review['remove'])
         for x,z,h,r,d,form,sp in review['add']:
             added.append(([x,z,species_color(form,sp),h,r,d,1],form,sp))

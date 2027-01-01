@@ -22,6 +22,7 @@ work/geo/*.json
 !work/geo/cal*Trees.json
 !work/geo/bryantApproachTrees.json
 !work/geo/bryantRinconadaTrees.json
+!work/geo/lowellTrees.json
 work/geo/*.npz
 work/geo/*.wkb
 work/test/*
