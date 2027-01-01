@@ -1,3 +1,4 @@
+import {teaRoom} from './calOxfordCambridgePlan.js'
 import {marketRoom} from './calOxfordMarketPlan.js'
 import {odoriRoom} from './calOxfordOdoriPlan.js'
 import {starRoom} from './calWestGrantStarPlan.js'
@@ -167,7 +168,8 @@ export const rooms=[
  room(jackRoom.name,jackRoom.contains,...jackRoom.grid),
  room(starRoom.name,starRoom.contains,...starRoom.grid),
  room(odoriRoom.name,odoriRoom.contains,...odoriRoom.grid),
- room(marketRoom.name,marketRoom.contains,...marketRoom.grid)
+ room(marketRoom.name,marketRoom.contains,...marketRoom.grid),
+ room(teaRoom.name,teaRoom.contains,...teaRoom.grid)
 ]
 export function roomAt(x,z){
  for(let i=0;i<rooms.length;i++)if(rooms[i].test(x,z))return i

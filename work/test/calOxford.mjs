@@ -18,6 +18,8 @@ import {shopRow,odoriFloor,odoriRoom,odoriArrival,odoriPoint,odoriTables} from '
 import {groveFrame,terraceFrame} from '../src/calOxfordTerracePlan.js'
 import {marketFrame,marketPoint,marketRoom,marketArrival,marketFloor} from '../src/calOxfordMarketPlan.js'
 
+import {teaFront,teaRoom,teaArrival,teaPoint,teaFloor,teaDoor} from '../src/calOxfordCambridgePlan.js'
+
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 assert(data.oldPaloAlto,'Requires the California Avenue survey')
 const world=new World(data),g=world.nav,f=ash(null)
@@ -300,17 +302,63 @@ for(let [x,y,z]of marketRoom.lights){
  assert(y<marketRoom.ceiling&&y>3)
 }
 
+// Cambridge 454 through 460. Enter 456 from the exterior covered
+// terrace and return through the same door after using the kiosk.
+const tea=teaFront(f),teaAt=([x,z])=>where(tea.sub(x,z))
+const teaOutside=[teaDoor,1.692],foyer=[teaDoor,-1.482],order=[-.628,-3.276]
+for(let route of [
+ [[-97.131,-108.696],[-89.079,-108.676],[-70.518,-108.663],[-68.995,-108.611]],
+ [[-89.079,-108.676],[-89.903,-110.525],[-82.847,-110.443],[-82.951,-108.721]],
+ [[-70.512,-108.646],[-70.51,-128.751],[-73.233,-131.227],[-90.99,-132.037]],
+ [[-70.51,-128.751],[-77.819,-129.235],[-81.096,-127.951],[-81.22,-125.261]]
+])walk(route)
+for(let route of [
+ [[teaDoor,3.857],teaOutside,foyer,order,[.065,-4.243]],
+ [foyer,[-.388,-2.073],[.859,-2.611],[.299,-2.584],[.339,-3.785],order],
+ [[5.265,3.76],[5.265,1.848],[3.105,1.679],[3.132,3.701],[teaDoor,3.857]]
+])walk(route.map(teaAt))
+const bobaSeats=g.seatRows.filter(s=>s.site===teaRoom.name)
+assert.equal(bobaSeats.length,3)
+for(let seat of bobaSeats){
+ const [a,b,h]=seatApproach(seat)
+ const p={x:seat.x+a*h,z:seat.z+b*h}
+ const [u,d]=teaPoint(p.x,p.z)
+ const route=d>0?[teaOutside,foyer,[u,-d]]:[[teaDoor,3.849],[u,3.041],[u,-d]]
+ walk(route.map(teaAt))
+ assert.equal(nearBench(world,p),seat,'Missing Pop Tea chair at '+where(p))
+ Object.assign(walker.p,p)
+ assert(walker.sit())
+ assert.equal(walker.seat.site,teaRoom.name)
+ walker.stand()
+ assert(!walker.seat&&Math.hypot(walker.p.x-p.x,walker.p.z-p.z)<.001)
+}
+const milkTea=walkInsFor(data).find(t=>t.room===teaRoom.name)
+assert.deepEqual([milkTea.x,milkTea.z,milkTea.a],teaArrival)
+assert.equal(walkInsFor({}).find(t=>t.room===teaRoom.name),undefined)
+assert.equal(roomAt(milkTea.x,milkTea.z),-1)
+for(let [x,z]of [foyer,order,[.065,-4.243],[.859,-2.611]]){
+ const p=tea.sub(x,z),[u,d]=teaPoint(p.x,p.z)
+ assert.equal(rooms[roomAt(p.x,p.z)].name,teaRoom.name)
+ assert(Math.abs(g.floor(p)-teaFloor)<.001)
+ assert(Math.hypot(x-u,z+d)<1e-7)
+}
+assert.equal(teaRoom.lights.length,5)
+for(let [x,y,z]of teaRoom.lights){
+ assert(teaRoom.contains(x,z))
+ assert(y<teaRoom.ceiling&&y>3)
+}
+
 const customers=[]
 calOxfordGuests(()=>assert.fail('Visitor outside survey'),{})
 calOxfordGuests((q,x,z,a)=>customers.push(q.sub(x,z,a)),data)
-assert.equal(customers.length,14)
+assert.equal(customers.length,16)
 for(let p of customers){
  const present=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.015)
  assert.equal(present.length,1,'Missing guest at '+where(p))
 }
 const lotCars=[]
 for(const site of calOxford)site.extra?.({lotCars})
-assert.equal(lotCars.length,91)
+assert.equal(lotCars.length,95)
 for(const [x,z,a,k,color,y]of lotCars){
  const same=world.life.list.filter(c=>Math.hypot(c[0]-x,c[1]-z)<.19)
  assert.equal(same.length,1,'Parking conflict at '+where({x,z}))
@@ -321,4 +369,4 @@ for(const [x,z,a,k,color,y]of lotCars){
   assert(Math.abs(y-g.height(X,Z))<.008,'Tire elevation at '+[where({x:X,z:Z}),y,g.height(X,Z)])
  }
 }
-console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length+sushiSeats.length+trays.length})
+console.log({steps,sites:calOxford.length,cars:lotCars.length,seats:seats.length+cedar.length+sushiSeats.length+trays.length+bobaSeats.length})

@@ -1,3 +1,6 @@
+import {teaShops} from './calOxfordCambridgeFront.js'
+import {backLot,wesleyStore} from './calOxfordCambridgeYard.js'
+import {teaGuests} from './calOxfordCambridgeSeats.js'
 import {clockAndMarket} from './calOxfordTerrace.js'
 import {rearHomes} from './calOxfordTerraceCourt.js'
 import {marketGuests} from './calOxfordMarketHall.js'
@@ -15,9 +18,10 @@ import {jackStorage} from './calOxfordJackLot.js'
 import {jack} from './calOxfordJack.js'
 import {jackGuests} from './calOxfordJackSeats.js'
 
-export const calOxford=[jack,jackStorage,shell,shellCanopy,cambridgeHomes,collegeOffices,anandaChurch,annex,school,wesley,rowShops,rearHomes,clockAndMarket]
+export const calOxford=[jack,jackStorage,shell,shellCanopy,cambridgeHomes,collegeOffices,anandaChurch,annex,school,wesley,rowShops,rearHomes,clockAndMarket,teaShops,backLot,wesleyStore]
 export function calOxfordGuests(at,data){
  if(data?.oldPaloAlto&&data.b.some(r=>r[0]===jack.id))jackGuests(at)
  if(data?.oldPaloAlto&&data.b.some(r=>r[0]===rowShops.id))odoriGuests(at)
  if(data?.oldPaloAlto&&data.b.some(r=>r[0]===clockAndMarket.id))marketGuests(at)
+ if(data?.oldPaloAlto&&data.b.some(r=>r[0]===teaShops.id))teaGuests(at)
 }
