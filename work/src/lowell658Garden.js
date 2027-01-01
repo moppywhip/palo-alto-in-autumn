@@ -1,5 +1,9 @@
+// @ts-check
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Placement,Detail,Material} from '../types/geometry.js' */
 // Enclosed yard behind the gate. The canopy and side boundaries are
 // surveyed. Trees shade most of the terrace in the overhead view.
+import {requireMesh} from './mesh.js'
 import {M,pi,rng} from './palette.js'
 import {gardenTree,bush,tuft} from './garden.js'
 import {plot,paths} from './lowell658Plan.js'
@@ -7,6 +11,10 @@ import {fence} from './calYaleEastBlockDetail.js'
 import {hedge} from './calYaleLots.js'
 
 const bare=plot(null),buff=0xbfb198
+/**
+ * @param {number} x @param {number} z @param {number} X @param {number} Z @param {number} h @param {number} c
+ * @param {Material} m
+ */
 const slab=(x,z,X,Z,h,c,m,b=.053)=>paths.put(bare,[x,z,x,Z,X,Z,X,z],h,c,m,b)
 slab(-1.362,.09,.968,24.866,.123,0x6c553f,M.SOIL)
 slab(8.865,18.36,12.319,25.116,.143,0x99846d,M.AGGREGATE)
@@ -16,7 +24,12 @@ slab(.523,25.151,10.124,37.281,.168,0xb3a080,M.TRAVERTINE)
 slab(10.543,20.513,13.571,38.617,.137,0x6c542f,M.SOIL)
 slab(-1.331,37.161,13.498,39.627,.142,0x554934,M.SOIL)
 
+/** @param {Placement} q @param {Obstacles|null} g @param {Detail} l */
 function enclosure(q,g,l){
+ /**
+  * @param {number} x @param {number} z @param {number} X @param {number} Z @param {number} h @param {number} c
+  * @param {number} base
+  */
  const slats=(x,z,X,Z,h,c,base)=>fence(q,l,g,x,z,X,Z,h,c,base,.011)
  slats(7.424,-.473,7.183,1.173,1.115,0x523a27,.153)
  slats(12.621,-.331,13.603,-.328,1.476,0x59422d,.149)
@@ -29,6 +42,7 @@ function enclosure(q,g,l){
  hedge(q,g,l,.065,38.519,12.731,38.405,1.43,2.03,.139)
  hedge(q,g,l,12.068,25.422,12.204,37.447,1.685,1.008,.122)
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 function perimeter(f,l,g){
  // The little turf cutout between porch and gate is planted as a clump
  // of light-barked stems. Set the crown above the front roof line.
@@ -41,9 +55,13 @@ function perimeter(f,l,g){
  ]
  for(let [x,z,h,r,c,s] of trees){
   if(g)g.post(f,x,z,.118)
-  else gardenTree(f,x,z,h,r,c,s,l,0,true)
+  else{
+   requireMesh(f)
+   gardenTree(f,x,z,h,r,c,s,l,0,true)
+  }
  }
  if(g)return
+ requireMesh(f)
  const R=rng(25964)
  for(let i=0;i<9;i++){
   const x=R.b(6.83,8.149),z=R.b(-3.17,-1.049)
@@ -57,6 +75,7 @@ function perimeter(f,l,g){
 }
 // The small pool and counter are only faintly visible past the eaves.
 // Keep these fixtures simple, well inside the parcel and behind the gate.
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 function water(f,l,g){
  const q=f.sub(4.256,31.692),w=4.356,d=8.438
  if(g){
@@ -64,6 +83,8 @@ function water(f,l,g){
   g.rect(f,9.279,22.369,.763,2.836,.034)
   return
  }
+ requireMesh(q)
+ requireMesh(f)
  q.flat(0,.191,0,w,d,0x378d90,M.MILLPOND)
  for(let s of [-1,1]){
   q.box((w*.5+.098)*s,.163,0,.221,.156,d+.396,buff,M.CUT_STONE,31)
@@ -78,6 +99,7 @@ function water(f,l,g){
  a.box(.516,1.409,.053,.875,.362,.614,0x968e83,M.METAL,31)
  a.box(.518,1.458,.408,.638,.038,.087,0x504d49,M.METAL)
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 export function garden(f,l,g){
  enclosure(f,g,l)
  perimeter(f,l,g)

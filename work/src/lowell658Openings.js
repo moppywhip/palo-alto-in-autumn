@@ -1,10 +1,16 @@
+// @ts-check
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Placement,Detail} from '../types/geometry.js' */
+/** @import {Frame} from './mesh.js' */
 // Street-facing openings. The large window, portico and recessed glazed
 // door are separate in depth. The tiled bay on the drive has a lower eave.
+import {requireMesh} from './mesh.js'
 import {M,pi} from './palette.js'
 import {sign} from './atlas.js'
 import {front,cream,ochre,charcoal,walnut,brass} from './lowell658Plan.js'
 
 const glazing=0x536264,liner=0x796953,cap=0xa08a6b
+/** @param {Frame} q @param {Detail} l @param {number} w @param {number} h */
 function light(q,l,w,h,n=1,shade=0){
  q.front(0,0,.006,w,h,charcoal,M.MATTE)
  const gap=.066,W=(w-gap)/n,H=h-gap*2
@@ -24,6 +30,7 @@ function light(q,l,w,h,n=1,shade=0){
  q.box(0,-h*.5-.065,.094,w+.339,.128,.247,ochre,M.CUT_STONE,61)
  if(l===2)q.box(0,-h*.5-.013,.126,w+.379,.047,.256,0xb9a484,M.CUT_STONE,61)
 }
+/** @param {Frame} q @param {Detail} l @param {number} x @param {number} h */
 function lantern(q,l,x,h){
  const r=q.sub(x,.096,0,h)
  r.box(0,0,-.014,.117,.382,.127,charcoal,M.METAL,61)
@@ -34,15 +41,18 @@ function lantern(q,l,x,h){
   r.front(0,.02,.156,.124,.016,brass,M.METAL)
  }
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 function portico(f,l,g){
  const q=front(f,5.655,-.316)
+ if(g){
+  for(const x of [-1.542,1.542])g.rect(q,x,0,.591,.626,.016)
+  return
+ }
+ requireMesh(q)
+ requireMesh(f)
  const r=front(f,5.655,.852)
  for(let s of [-1,1]){
   const x=1.542*s
-  if(g){
-   g.rect(q,x,0,.591,.626,.016)
-   continue
-  }
   q.box(x,1.65,0,.545,3.179,.588,cream,M.STUCCO,15)
   q.box(x,.503,.004,.593,.552,.63,ochre,M.TRAVERTINE,31)
   q.box(x,.784,.005,.612,.052,.653,cap,M.TRAVERTINE,31)
@@ -52,7 +62,6 @@ function portico(f,l,g){
    lantern(r,l,x*.752,1.958)
   }
  }
- if(g)return
  q.box(0,3.204,0,3.805,.479,.671,cream,M.STUCCO,47)
  q.box(0,3.426,-.724,3.856,.141,2.089,0xb2a083,M.PLANK,47)
  q.box(0,3.393,.328,3.894,.092,.166,ochre,M.TRAVERTINE,61)
@@ -81,6 +90,7 @@ function portico(f,l,g){
  q.box(1.545,1.218,.308,.367,.087,.034,brass,M.METAL,61)
  q.front(1.545,1.215,.328,.311,.029,charcoal,M.METAL)
 }
+/** @param {Frame} f @param {Detail} l */
 function garage(f,l){
  const r=front(f,9.487,13.027)
  r.box(0,1.43,-.108,5.157,2.648,.299,0x493425,M.STAINED,13)
@@ -97,10 +107,16 @@ function garage(f,l){
  r.box(0,2.612,.098,5.186,.14,.171,liner,M.PLANK,61)
  if(l===2)for(let j=0;j<3;j++)r.box(0,.81+j*.605,.066,4.789,.022,.029,0x4c362a,M.PLANK,61)
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 export function openings(f,l,g){
  portico(f,l,g)
  if(g)return
+ requireMesh(f)
  light(front(f,2.293,.425).sub(0,0,0,1.635),l,2.224,2.011,3)
+ /**
+  * @param {number} x @param {number} z @param {number} a @param {number} y @param {number} w @param {number} h
+  * @param {number} n @param {number} s
+  */
  const pane=(x,z,a,y,w,h,n,s)=>light(f.sub(x,z,a,y),l,w,h,n,s)
  // Pair of narrow lights seen from the gate, beneath the taller hip.
  pane(8.081,4.62,-pi/2,2.478,1.493,2.518,2,.174)

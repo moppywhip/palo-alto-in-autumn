@@ -108,3 +108,30 @@ dogPose(joints,4,4,0,1,.46,player.floor)
 dogPose(joints,0,4,0,1,.46,()=>{})
 // @ts-expect-error The leash needs the full collar position.
 leadPose(joints,[.22,.79,.31],[.73,.45],0)
+
+import {lot,row} from '../src/calYaleLots.js'
+import {perimeter,facet,pavement,square} from '../src/willowApproachCraft.js'
+
+const stalls=row(1,2,0,2.7,0,[[7,0,true],0,[1,18]])
+const bays=lot(stalls)
+bays.add({lotCars:[]})
+bays.block(ground)
+bays.mark(f,2)
+// @ts-expect-error An occupied stall needs a paint index.
+row(1,2,0,2.7,0,[[1]])
+// @ts-expect-error This model has no body measurements in the car catalogue.
+row(1,2,0,2.7,0,[[99,0]])
+// @ts-expect-error Paint is selected from the colour table.
+row(1,2,0,2.7,0,[[2,99]])
+// @ts-expect-error Direction is a flag.
+row(1,2,0,2.7,0,[[2,0,1]])
+
+const roof=square(0,0,4,5)
+facet(f,roof,(x,z)=>2.1+.32*x-.019*z,0x767563,M.ROOF)
+perimeter(f,roof,q=>q.front(0,.65,0,q.len,.87,0x767563))
+perimeter(position,roof,q=>ground.rect(q,0,0,q.len,.14))
+pavement().put(position,roof,.15,0xb1adab,M.CONCRETE)
+// @ts-expect-error The solver expects a roof elevation function.
+facet(f,roof,3.2,0x767563,M.ROOF)
+// @ts-expect-error A perimeter derived from a bare placement has no batch.
+perimeter(position,roof,q=>q.front(0,.65,0,q.len,.87,0x767563))

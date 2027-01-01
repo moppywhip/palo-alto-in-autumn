@@ -1,9 +1,12 @@
+// @ts-check
+/** @import {Detail,Outline} from '../types/geometry.js' */
 // Local metres. The same section and pavement outlines drive drawing and walking.
 import {Frame,inside,bounds,T,unit,scales} from './mesh.js'
 import {M,abs,atan2,hypot,max,min,pi,tint,rng} from './palette.js'
 import {bush,tuft} from './garden.js'
 
 /** @import {Batch} from './mesh.js' */
+/** @typedef {(x:number,z:number)=>number} RoofHeight */
 /** @import {Placement,Material,Bounds} from '../types/geometry.js' */
 /**
  * @template {Batch | null} B
@@ -13,6 +16,7 @@ export function span(f,x,z,X,Z){
  const q=f.sub((x+X)*.5,(z+Z)*.5,atan2(Z-z,X-x))
  return Object.assign(q,{len:hypot(X-x,Z-z)})
 }
+/** @param {Placement} f @param {Outline} p */
 export function ring(f,p){
  const a=[]
  for(let j=0;j<p.length;j+=2){
@@ -21,9 +25,11 @@ export function ring(f,p){
  }
  return a
 }
+/** @template {Batch|null} B @param {Frame<B>} f @param {Outline} p @param {(edge:Frame<B> & {len:number}, index:number)=>void} fn */
 export function perimeter(f,p,fn){
  for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)fn(span(f,p[j],p[j+1],p[i],p[i+1]),j/2)
 }
+/** @param {number} x @param {number} z @param {number} w @param {number} d */
 export const square=(x,z,w,d)=>[x-w/2,z+d/2,x+w/2,z+d/2,x+w/2,z-d/2,x-w/2,z-d/2]
 
 // Low curbs and walkway slabs. Use the same outline at every distance so
@@ -62,6 +68,7 @@ export function pavement(){
 
 // Triangulate a roof plane in its own slope coordinates. The width of a
 // roll of tile remains constant around each hip, valley and gable return.
+/** @param {Frame} f @param {Outline} p @param {RoofHeight} height @param {number} c @param {Material} m */
 export function facet(f,p,height,c,m,under=0,soffit=0x76614a){
  const ax=height(1,0)-height(0,0),az=height(0,1)-height(0,0)
  const n=unit(-f.u*ax+f.v*az,1,-f.v*ax-f.u*az),s=scales[m]||1
@@ -79,6 +86,10 @@ export function facet(f,p,height,c,m,under=0,soffit=0x76614a){
  }
 }
 
+/**
+ * @param {Frame} f @param {Outline} p @param {RoofHeight} height @param {number} t @param {number} c
+ * @param {Material} [m]
+ */
 export function skirt(f,p,height,t,c,m=M.PLANK){
  for(let j=p.length-2,i=0;i<p.length;j=i,i+=2){
   const x=p[j],z=p[j+1],X=p[i],Z=p[i+1],a=height(x,z),b=height(X,Z)
@@ -89,6 +100,10 @@ export function skirt(f,p,height,t,c,m=M.PLANK){
 // Individual sashes with raised jambs. Blinds are drawn separately so that
 // the lower part of a partially shaded window still reflects the trees.
 const glass=[0x4f6261,0x596d6d,0x4f6164,0x687879,0x516668]
+/**
+ * @param {Frame} f @param {number} x @param {number} y @param {number} w @param {number} h @param {number} n
+ * @param {Detail} l @param {number} trim
+ */
 export function panes(f,x,y,w,h,n,l,trim,shade=0,depth=.097,th=.059){
  const q=f.sub(x,.017,0,y),c=tint(trim,.79)
  q.front(0,0,0,w,h,c)
@@ -109,6 +124,7 @@ export function panes(f,x,y,w,h,n,l,trim,shade=0,depth=.097,th=.059){
  return q
 }
 
+/** @param {Frame} q @param {Detail} l @param {number} trim */
 export function officeDoors(q,l,trim,width=2.18,bottom=.18,top=2.87){
  const h=top-bottom,w=width*.5
  panes(q,0,(top+bottom)/2,width,h,2,l,trim,0,.099,.082)
@@ -128,6 +144,10 @@ export function officeDoors(q,l,trim,width=2.18,bottom=.18,top=2.87){
  }
 }
 
+/**
+ * @param {Frame} f @param {Detail} l @param {number} a @param {number} b @param {number} c @param {number} d
+ * @param {number} n @param {number} radius @param {number} h @param {number} color @param {number} seed
+ */
 export function planting(f,l,a,b,c,d,n,radius,h,color,seed,flowers=0,base=.102){
  const q=span(f,a,b,c,d),r=rng(seed)
  for(let j=0;j<n;j++){

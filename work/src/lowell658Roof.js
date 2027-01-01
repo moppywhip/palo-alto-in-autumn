@@ -1,3 +1,10 @@
+// @ts-check
+/** @import {Frame} from './mesh.js' */
+/** @import {PlanPoint,Point,Material,Outline,Detail} from '../types/geometry.js' */
+/** @typedef {(x:number,z:number)=>number} Plane */
+/** @typedef {{plane:Plane,ps:PlanPoint[]}} Panel */
+/** @typedef {[Plane, PlanPoint, PlanPoint]} Edge */
+/** @typedef {(q:Frame,l:Detail)=>void} Draw */
 // Low front hips rise to a longitudinal ridge which runs into a taller
 // transverse hip. Ridge and valley endpoints are common to adjacent facets.
 // Plan axes are those of the county height field, 8 in 12 on the tiled faces.
@@ -7,32 +14,46 @@ import {facet} from './willowApproachCraft.js'
 const tile=0x554f4e,hip=0x6b6661,rim=0x393131,soffit=0xae997f
 const slope=2/3
 // x and z are horizontal here. Each function returns the elevation in m.
-const west=x=>5.092+slope*x, east=x=>10.484-slope*x,
- crossEast=x=>12.201-slope*x,
- crossFront=(_,z)=>8.565+slope*(z-16.91),
- crossBack=(_,z)=>8.565-slope*(z-16.91),
- mainFront=(_,z)=>2.064+slope*z
+/** @param {number} base @returns {Plane} */
+const pitchX=(base,rise=slope)=>x=>base+rise*x
+/** @param {number} base @returns {Plane} */
+const pitchZ=(base,at=0,rise=slope)=>(_,z)=>base+rise*(z-at)
+/** @param {number} x @param {number} z @returns {PlanPoint} */
+const v=(x,z)=>[x,z]
+const west=pitchX(5.092),east=pitchX(10.484,-slope),crossEast=pitchX(12.201,-slope)
+const crossFront=pitchZ(8.565,16.91),crossBack=pitchZ(8.565,16.91,-slope)
+const mainFront=pitchZ(2.064)
 
 // Valley ends, transverse hip and the two projecting rear returns.
-const spine=[4.044,8.586],trough=[4.044,15.745],
- highW=[5.21,16.91],highE=[5.454,16.91],
- bend=[6.949,12.839],cap=[9.525,12.839],
- eastGable=[9.525,20.873],westCap=[.312,4.854],westRear=[.312,20.873],
- returnW=[3.738,18.381],returnE=[6.975,18.431],valley=[5.381,20.025],
- tail=[3.738,19.55],peak=[6.975,20.873],inside=[5.381,20.873],
- gutterW=[1.139,22.149],gutterE=[6.337,22.149],corner=[1.139,20.873],
- valleyEnd=[5.381,21.193]
-const frontRidge=[5.652,4.766],frontHollow=[5.652,6.978],
- frontCap=[8.541,1.877],cut=[8.541,8.222],turn=[6.949,8.222]
-const field=[],leanTo=[]
+const spine=v(4.044,8.586),trough=v(4.044,15.745),
+ highW=v(5.21,16.91),highE=v(5.454,16.91),
+ bend=v(6.949,12.839),cap=v(9.525,12.839),
+ eastGable=v(9.525,20.873),westCap=v(.312,4.854),westRear=v(.312,20.873),
+ returnW=v(3.738,18.381),returnE=v(6.975,18.431),valley=v(5.381,20.025),
+ tail=v(3.738,19.55),peak=v(6.975,20.873),inside=v(5.381,20.873),
+ gutterW=v(1.139,22.149),gutterE=v(6.337,22.149),corner=v(1.139,20.873),
+ valleyEnd=v(5.381,21.193)
+const frontRidge=v(5.652,4.766),frontHollow=v(5.652,6.978),
+ frontCap=v(8.541,1.877),cut=v(8.541,8.222),turn=v(6.949,8.222)
+// Record each plane once, in draw order. The walls are clipped against
+// the same data, with a separate list below the upper storey.
+/** @type {Panel[]} */
+const field=[]
+/** @type {Panel[]} */
+const leanTo=[]
+/** @type {Draw[]} */
+const details=[]
+/** @param {PlanPoint} p @param {Plane} plane @returns {Point} */
 const top=(p,plane,y=0)=>[p[0],plane(...p)+y,p[1]]
 // Clip a row of dark tile noses to the facets at the hip, including
 // disjoint intervals where the porch and chimney interrupt the pitch.
-function sheet(q,l,plane,...ps){
- if(!q){
-  l.push({plane,ps})
-  return
- }
+/** @param {Panel[]} panels @param {Plane} plane @param {...PlanPoint} ps */
+function sheet(panels,plane,...ps){
+ panels.push({plane,ps})
+ details.push((q,l)=>surface(q,l,plane,ps))
+}
+/** @param {Frame} q @param {Detail} l @param {Plane} plane @param {PlanPoint[]} ps */
+function surface(q,l,plane,ps){
  facet(q,ps.flat(),plane,tile,M.SHAKE,.117,soffit)
  if(l!==2)return
  const h=ps.map(p=>plane(...p)),end=Math.max(...h)
@@ -49,22 +70,30 @@ function sheet(q,l,plane,...ps){
   for(let i=1;i<row.length;i+=2){
    const a=row[i-1],b=row[i]
    if(b.a-a.a<.041)continue
+   /** @param {{x:number,z:number}} p @param {number} k */
    const point=(p,k)=>q.p(p.x-ax*k,y+k*.403,p.z-az*k)
    q.b.quad(point(b,0),point(a,0),point(a,.027),point(b,.027),rim,M.MATTE)
    q.b.quad(point(b,.027),point(a,.027),q.p(a.x,y+.031,a.z),q.p(b.x,y+.031,b.z),hip,M.MATTE)
   }
  }
 }
-function ridge(q,plane,a,b){
- if(!q)return
- q.pipe(top(a,plane,.019),top(b,plane,.019),.068,hip,M.TILE,.068,8)
+/** @param {Plane} plane @param {PlanPoint} a @param {PlanPoint} b */
+function ridge(plane,a,b){
+ const A=top(a,plane,.019),B=top(b,plane,.019)
+ details.push(q=>q.pipe(A,B,.068,hip,M.TILE,.068,8))
 }
-function eave(q,l,plane,a,b){
- if(!q)return
+/** @param {Plane} plane @param {PlanPoint} a @param {PlanPoint} b */
+function eave(plane,a,b){
+ details.push((q,l)=>fascia(q,l,plane,a,b))
+}
+/** @param {Frame} q @param {Detail} l @param {Plane} plane @param {PlanPoint} a @param {PlanPoint} b */
+function fascia(q,l,plane,a,b){
  // Continue each fascia into its return without drawing end caps
  // inside the joint. The crosswise trim sits below the long courses.
  const dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)
+ /** @param {number} c @param {Material} m @param {number} w @param {number} lo @param {number} hi */
  const edge=(c,m,w,lo,hi)=>{
+  /** @param {PlanPoint} p @param {number} t @param {number} h */
   const end=(p,t,h)=>q.p(p[0]-dz*t/d,plane(...p)+h-(dz?.004:0),p[1]+dx*t/d)
   const A=end(a,w,lo),B=end(b,w,lo),C=end(b,w,hi),D=end(a,w,hi)
   const E=end(a,-w,lo),F=end(b,-w,lo),G=end(b,-w,hi),H=end(a,-w,hi)
@@ -77,101 +106,108 @@ function eave(q,l,plane,a,b){
  if(l)edge(hip,M.METAL,.0625,-.051,.014)
 }
 // The two rear caps turn in towards a short valley over the rear window.
-const capWest=x=>10.076-slope*x,capEast=x=>2.901+slope*x
-const rearFace=(_,z)=>7.584-slope*(z-19.55)
-function highRoof(q,l){
- sheet(q,l,west,westCap,spine,trough,highW,returnW,tail,gutterW,corner,westRear)
- sheet(q,l,east,frontRidge,frontCap,cut,turn,bend,trough,spine,frontHollow)
- sheet(q,l,crossFront,trough,bend,cap,highE,highW)
- sheet(q,l,crossEast,highE,cap,eastGable,peak,returnE)
- sheet(q,l,crossBack,highW,highE,returnE,valley,returnW)
- sheet(q,l,capEast,returnE,peak,inside,valley)
- sheet(q,l,capWest,returnW,valley,inside,valleyEnd,tail)
- sheet(q,l,rearFace,tail,gutterW,gutterE)
- for(const [plane,a,b] of [
+const capWest=pitchX(10.076,-slope),capEast=pitchX(2.901)
+const rearFace=pitchZ(7.584,19.55,-slope)
+function highRoof(){
+ sheet(field,west,westCap,spine,trough,highW,returnW,tail,gutterW,corner,westRear)
+ sheet(field,east,frontRidge,frontCap,cut,turn,bend,trough,spine,frontHollow)
+ sheet(field,crossFront,trough,bend,cap,highE,highW)
+ sheet(field,crossEast,highE,cap,eastGable,peak,returnE)
+ sheet(field,crossBack,highW,highE,returnE,valley,returnW)
+ sheet(field,capEast,returnE,peak,inside,valley)
+ sheet(field,capWest,returnW,valley,inside,valleyEnd,tail)
+ sheet(field,rearFace,tail,gutterW,gutterE)
+ /** @type {Edge[]} */
+ const ridges=[
   [west,spine,trough],[west,trough,highW],[crossBack,highW,highE],
   [crossBack,highE,returnE],[crossBack,highW,returnW],[crossFront,highE,cap],
   [west,returnW,tail],[rearFace,tail,gutterW],[rearFace,tail,gutterE],
   [capEast,returnE,peak],[east,spine,frontHollow],[east,frontRidge,frontCap],
   [east,frontHollow,frontRidge]
- ])ridge(q,plane,a,b)
- for(const [plane,a,b] of [
+ ]
+ for(const edge of ridges)ridge(...edge)
+ /** @type {Edge[]} */
+ const eaves=[
   [west,westCap,westRear],[west,westRear,corner],[west,gutterW,corner],
   [east,frontCap,cut],[east,cut,turn],[east,turn,bend],
   [crossFront,bend,cap],[crossEast,cap,eastGable],[crossEast,eastGable,peak],
   [capEast,peak,inside],[capWest,inside,valleyEnd],[rearFace,valleyEnd,gutterE],[rearFace,gutterW,gutterE]
- ])eave(q,l,plane,a,b)
+ ]
+ for(const edge of eaves)eave(...edge)
 }
 
 // Front hipped portico. Both side planes terminate against the roof
 // of the ground floor. The right window has a deep return to the post.
-const westFront=x=>2.948+slope*x,window=(_,z)=>3.539+slope*z
+const westFront=pitchX(2.948),window=pitchZ(3.539)
 const sill=3.416,lip=-.893,porticoX=5.655,half=2.217
-const brow=(_,z)=>sill+slope*(z-lip),tall=sill+slope*half
-const hood=[porticoX,lip+half],join=[porticoX,(tall-window(0,0))/slope]
-const far=[.312,2.574],valleyFoot=[1.248,2.574],bottom=[.312,.017],ankle=[.904,.017]
-function porch(q,l){
+const brow=pitchZ(sill,lip),tall=sill+slope*half
+const hood=v(porticoX,lip+half),join=v(porticoX,(tall-window(0,0))/slope)
+const far=v(.312,2.574),valleyFoot=v(1.248,2.574),bottom=v(.312,.017),ankle=v(.904,.017)
+function porch(){
  const edge=window(0,.017)-sill
- const start=[porticoX-half+edge/slope,.017]
- const end=[porticoX+half-edge/slope,.017]
- const stub=[end[0],frontCap[1]]
- sheet(q,l,mainFront,westCap,far,valleyFoot,frontHollow,spine)
- sheet(q,l,westFront,far,bottom,ankle,frontRidge,frontHollow,valleyFoot)
- sheet(q,l,window,ankle,frontRidge,frontCap,stub,end,join,start)
+ const start=v(porticoX-half+edge/slope,.017)
+ const end=v(porticoX+half-edge/slope,.017)
+ const stub=v(end[0],frontCap[1])
+ sheet(field,mainFront,westCap,far,valleyFoot,frontHollow,spine)
+ sheet(field,westFront,far,bottom,ankle,frontRidge,frontHollow,valleyFoot)
+ sheet(field,window,ankle,frontRidge,frontCap,stub,end,join,start)
  for(let sign of [-1,1]){
   const x=porticoX+sign*half,inner=sign<0?start:end
+  /** @type {Plane} */
   const plane=u=>tall-slope*sign*(u-porticoX)
-  const tip=[x,lip],back=[x,.017]
-  sheet(q,l,plane,tip,hood,join,inner,back)
-  ridge(q,plane,tip,hood)
-  eave(q,l,plane,tip,back)
-  if(sign>0)eave(q,l,plane,back,inner)
+  const tip=v(x,lip),back=v(x,.017)
+  sheet(field,plane,tip,hood,join,inner,back)
+  ridge(plane,tip,hood)
+  eave(plane,tip,back)
+  if(sign>0)eave(plane,back,inner)
  }
- const a=[porticoX-half,lip],b=[porticoX+half,lip]
- sheet(q,l,brow,a,b,hood)
- ridge(q,()=>tall,hood,join)
- eave(q,l,brow,a,b)
- ridge(q,window,ankle,frontRidge)
- ridge(q,mainFront,westCap,spine)
- eave(q,l,window,ankle,start)
- eave(q,l,window,end,stub)
- eave(q,l,window,stub,frontCap)
- eave(q,l,westFront,bottom,ankle)
- eave(q,l,westFront,bottom,far)
+ const a=v(porticoX-half,lip),b=v(porticoX+half,lip)
+ sheet(field,brow,a,b,hood)
+ ridge(()=>tall,hood,join)
+ eave(brow,a,b)
+ ridge(window,ankle,frontRidge)
+ ridge(mainFront,westCap,spine)
+ eave(window,ankle,start)
+ eave(window,end,stub)
+ eave(window,stub,frontCap)
+ eave(westFront,bottom,ankle)
+ eave(westFront,bottom,far)
  // Small triangular cheek between the low window return and the
  // higher roof behind it. Its rear edge tucks under the raised eave.
- if(q){
+ details.push(q=>{
+  /** @param {PlanPoint} p @param {Plane} h */
   const cheek=(p,h)=>q.p(p[0],h(...p)-.048,p[1]+.017)
   q.b.tri(cheek(far,mainFront),cheek(valleyFoot,mainFront),
    cheek(far,westFront),soffit,M.PLANK)
- }
- eave(q,l,mainFront,far,valleyFoot)
- eave(q,l,mainFront,far,westCap)
+ })
+ eave(mainFront,far,valleyFoot)
+ eave(mainFront,far,westCap)
 }
 
-function garage(q,l){
- const outer=x=>11.378-slope*x,n=(_,z)=>3.039+slope*(z-12.691),
-  s=(_,z)=>3.039-slope*(z-19.023)
- const left=[7.294,12.691],right=[7.293,19.023]
- const a=[12.508,12.691],b=[12.508,19.023]
- const tip=[9.342,15.857],inside=[7.293,15.857]
- sheet(q,l,n,left,a,tip,inside)
- sheet(q,l,s,b,right,inside,tip)
- sheet(q,l,outer,a,b,tip)
- ridge(q,n,a,tip)
- ridge(q,s,b,tip)
- ridge(q,n,tip,inside)
- eave(q,l,n,left,a)
- eave(q,l,outer,a,b)
- eave(q,l,s,b,right)
+function garage(){
+ const outer=pitchX(11.378,-slope),n=pitchZ(3.039,12.691),s=pitchZ(3.039,19.023,-slope)
+ const left=v(7.294,12.691),right=v(7.293,19.023)
+ const a=v(12.508,12.691),b=v(12.508,19.023)
+ const tip=v(9.342,15.857),inside=v(7.293,15.857)
+ sheet(leanTo,n,left,a,tip,inside)
+ sheet(leanTo,s,b,right,inside,tip)
+ sheet(leanTo,outer,a,b,tip)
+ ridge(n,a,tip)
+ ridge(s,b,tip)
+ ridge(n,tip,inside)
+ eave(n,left,a)
+ eave(outer,a,b)
+ eave(s,b,right)
 }
 // Clip the top edge of each wall to exactly the same hipped surfaces
 // used above. The two envelopes overlap where the upper floor spans
 // the garage, so treat those separately. This runs once on import.
-highRoof(null,field)
-porch(null,field)
-garage(null,leanTo)
+highRoof()
+porch()
+garage()
+/** @param {Outline} loop @returns {[Point,Point][]} */
 export function sections(loop,low=false){
+ /** @type {[Point,Point][]} */
  const runs=[]
  for(let i=0,j=loop.length-2;i<loop.length;j=i,i+=2){
   const x=loop[j],z=loop[j+1],dx=loop[i]-x,dz=loop[i+1]-z
@@ -185,6 +221,7 @@ export function sections(loop,low=false){
     hits.push(dx?(u+t*(a-u)-x)/dx:(v+t*(b-v)-z)/dz)
    }
    hits.sort((a,b)=>a-b)
+   /** @param {number} t @returns {Point} */
    const pt=t=>{
     const X=x+dx*t,Z=z+dz*t
     return [X,plane(X,Z)-.091,Z]
@@ -198,8 +235,7 @@ export function sections(loop,low=false){
  return runs
 }
 
+/** @param {Frame} q @param {Detail} l */
 export function roof(q,l){
- highRoof(q,l)
- porch(q,l)
- garage(q,l)
+ for(const draw of details)draw(q,l)
 }

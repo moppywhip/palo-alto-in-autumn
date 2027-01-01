@@ -1,5 +1,10 @@
+// @ts-check
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Placement,Detail,Material,Outline,PlanPoint} from '../types/geometry.js' */
+/** @import {Random} from './palette.js' */
 // Lowell pedestrian access and the low gate into the parallel drive.
 // All dimensions meet the slant of the public paving at the lot entrance.
+import {requireMesh} from './mesh.js'
 import {M,pi,rng} from './palette.js'
 import {blades} from './calMayfieldGrass.js'
 import {bush,tuft} from './garden.js'
@@ -8,12 +13,18 @@ import {paths,plot,walkEdge,front,ochre,cream,charcoal} from './lowell658Plan.js
 
 const f=plot(null),brown=0x664d3a,green=0x708535
 const paver=0xc8b69d,grit=0x796655,seal=0x4e4232
+/** @param {Outline} p @param {number} y @param {number} c @param {Material} m */
 const put=(p,y,c,m,b=.058,edge=-1)=>paths.put(f,p,y,c,m,b,edge)
+/**
+ * @param {number} x @param {number} X @param {number} z @param {number} Z @param {number} y @param {number} c
+ * @param {Material} m @param {number} [b] @param {number} [edge]
+ */
 const pad=(x,X,z,Z,y,c,m,b,edge)=>put([x,z,x,Z,X,Z,X,z],y,c,m,b,edge)
 
 // The short sidewalk on the west of the lawn turns toward the side gate.
 // Underlap the city walk by 4 mm. Its packed vertices are quantized
 // separately and can leave a narrow strip of soil between the slabs.
+/** @param {number} x */
 const lip=x=>walkEdge(x)-.004
 const walk=lip(-.604),start=walkEdge(5.128),door=-1.223
 put([-.604,walk,-.517,.241,-.832,1.303,-.776,2.534,.457,2.61,
@@ -26,6 +37,7 @@ for(let i=0;i<8;i++){
 put([4.269,lip(4.269),4.667,door+.069,6.641,door+.069,5.958,lip(5.958)],
  .151,grit,M.PEBBLE)
 for(let i=0;i<7;i++){
+ /** @param {number} t @param {number} j @returns {PlanPoint} */
  const tile=(t,j)=>{
   const a=4.269+.398*t,b=5.958+.683*t
   const half=i%2?.45:.547
@@ -71,22 +83,27 @@ put([12.473,walkEdge(12.473),12.326,9.228,13.628,12.361,
  13.735,walkEdge(13.735)],.128,brown,M.SOIL)
 // Dark ground in the two segments of the public tree strip. Leave the
 // sloping driveway, flares, and the public through-walk entirely exposed.
+/** @param {number} x */
 const verge=x=>walkEdge(x)-1.504
 for(let [a,b] of [[-1.309,8.57],[12.337,13.727]]){
  put([a,verge(a)-1.147,a,verge(a),b,verge(b),b,verge(b)-1.147],
   .119,0x65472f,M.SOIL,.07)
 }
 
+/** @param {Placement} q @param {Detail} l @param {Obstacles|null} g */
 function gardenPier(q,l,g){
  if(g)return g.rect(q,0,0,.455,.472,.044)
+ requireMesh(q)
  q.box(0,.838,0,.407,1.584,.425,ochre,M.STUCCO,15)
  q.box(0,.336,0,.453,.437,.476,0xa58c68,M.CUT_STONE,31)
  q.box(0,1.529,0,.449,.111,.462,0x928366,M.TRAVERTINE,47)
  q.box(0,1.635,0,.492,.107,.496,0xc8b795,M.TRAVERTINE,63)
  if(l)q.box(0,1.691,.003,.342,.048,.331,cream,M.CUT_STONE,31)
 }
+/** @param {Placement} q @param {Detail} l @param {Obstacles|null} g @param {number} w */
 function bars(q,l,g,w,twin=false){
  if(g)return g.rect(q,0,0,w,.102,.023)
+ requireMesh(q)
  const count=2*Math.max(1,Math.round(w/.288))
  const a=0x3a3530
  for(let y of [.299,1.365])q.box(0,y,0,w,.088,.087,charcoal,M.METAL,51)
@@ -101,18 +118,26 @@ function bars(q,l,g,w,twin=false){
  for(let s of [-1,1])for(let y of [.373,1.298])
   q.pole((w*.5-.03)*s,.054,y-.085,.161,.029,0x64493b,M.METAL,.03,7)
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 function gates(f,l,g){
  for(let x of [8.315,12.611])gardenPier(front(f,x,gateAt),l,g)
  bars(front(f,10.466,gateAt),l,g,3.934,true)
  bars(front(f,7.838,gateAt),l,g,.582)
  const a=front(f,-.197,1.333)
  bars(a,l,g,1.795)
- if(!g)for(let s of [-1,1])a.box(.839*s,.942,0,.11,1.693,.113,0x685340,M.HEARTWOOD,31)
+ if(g)return
+ requireMesh(a)
+ for(let s of [-1,1])a.box(.839*s,.942,0,.11,1.693,.113,0x685340,M.HEARTWOOD,31)
 }
 // The two matching tall planters frame the walk. Give the two boxwoods
 // a clipped core to keep their shape when approaching from either end.
+/**
+ * @param {Placement} f @param {Detail} l @param {Obstacles|null} g @param {number} x @param {number} z
+ * @param {Random} R
+ */
 function planter(f,l,g,x,z,R){
  if(g)return g.rect(f,x,z,.521,.539,.021)
+ requireMesh(f)
  const q=f.sub(x,z,0,.128)
  q.box(0,.283,0,.462,.567,.481,0x47473d,M.CUT_STONE,15)
  q.box(0,.549,0,.514,.064,.527,0x595e50,M.STONE,63)
@@ -120,6 +145,7 @@ function planter(f,l,g,x,z,R){
  q.ball(0,.747,0,.413,0x465526,M.MOSS,.401,.408,l?10:6)
  if(l)bush(q,0,.415,0,.394,.75,0x68792c,R,l)
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 function underPlanting(f,l,g){
  const R=rng(658)
  planter(f,l,g,4.054,-6.509,R)
@@ -128,6 +154,7 @@ function underPlanting(f,l,g){
  hedge(f,g,l,13.117,-1.439,13.147,11.87,1.013,3.328,.135)
  hedge(f,g,l,-1.192,-.246,-1.179,-5.948,.514,1.19,.132)
  if(g)return
+ requireMesh(f)
  for(let x of [-.612,.697,2.382,3.757,4.764,5.836,6.524,7.482,8.024,12.826,13.512]){
   const z=-8.832+R.b(-.231,.112)
   if(l===2||x>3&&x<8.5)blades(f,x,z,R.b(.371,.558),R,l)
@@ -141,6 +168,7 @@ function underPlanting(f,l,g){
   tuft(f,4.111+.315*r,.137,-5.982+4.351*r,.167,.184,R.pick([0x516432,0x6c7835]),R)
  }
 }
+/** @param {Placement} f @param {Detail} l @param {Obstacles|null} g */
 export function arrival(f,l,g){
  gates(f,l,g)
  underPlanting(f,l,g)
@@ -148,6 +176,7 @@ export function arrival(f,l,g){
   g.rect(f,5.655,.738,2.076,.243,.046)
   return
  }
+ requireMesh(f)
  f.sub(5.66,door,pi).box(0,.269,.012,2.655,.043,.075,0xb09474,M.TRAVERTINE,61)
  const q=front(f,5.655,-.866)
  q.box(0,.399,.024,2.741,.059,.081,0xb5a184,M.TRAVERTINE,61)

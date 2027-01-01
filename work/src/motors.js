@@ -4,7 +4,7 @@ import {driver} from './drivers.js'
 import {textFit,pic} from './atlas.js'
 // Length, width, height and wheelbase in metres for assets/cars.
 // Front is local +X. Plate mounts and drivers are attached in Vehicles.hh.
-export const specs=[
+export const specs=/** @type {const} */ ([
  [4.698,1.85,1.44,2.866],
  [4.176,1.779,1.484,2.568],
  [4.695,1.936,1.677,2.852],
@@ -17,8 +17,8 @@ export const specs=[
  [5.081,1.965,1.808,3.048],
  [4.668,1.83,1.427,2.866],
  [4.023,1.75,1.504,2.51]
-]
-export const paint=[0xf4f0e7,0xecebe4,0xf5f7fa,0xe6e4db,0x23252b,0x272c34,0x2e333a,0x444348,0x63666b,0x71797c,0xaeb5b8,0xb2b4b6,0xc6c6c3,0x9ca9ae,0x37516c,0x1d3656,0x263f70,0x8b2326,0xb33128,0x466059,0x707951,0x907057,0xc2b3a3]
+])
+export const paint=/** @type {const} */ ([0xf4f0e7,0xecebe4,0xf5f7fa,0xe6e4db,0x23252b,0x272c34,0x2e333a,0x444348,0x63666b,0x71797c,0xaeb5b8,0xb2b4b6,0xc6c6c3,0x9ca9ae,0x37516c,0x1d3656,0x263f70,0x8b2326,0xb33128,0x466059,0x707951,0x907057,0xc2b3a3])
 const white=0xffffff,body=58,steel=M.METAL
 export function plate(id){
  return pic('state'+id,137,66,(g,w,h)=>{
