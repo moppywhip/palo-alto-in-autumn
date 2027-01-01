@@ -38,13 +38,26 @@ for(const [x,X,kind,y] of [
   assert.equal(g.height(u,2140+dz),y)
  }
 }
-// From the playable northern limit to the Oxford storefronts. Bias
-// the west walk toward the curb past the projecting showroom windows.
-for(const [x,slope] of [[-754.771,-.165],[-718.998,-.174]]){
- for(let i=0;i<=270;i++){
-  const u=x+i*.1*slope,z=2156.03+i*.1
-  assert.equal(g.skin(u,z),2)
-  assert(!g.occupied(u,z,.276),'Blocked Oxford walk at '+[u,z])
+// Walk the full 27 metres to each shopfront and back. On the east
+// side step out from the garage to pass behind the pickup counter,
+// then return to the inner half of the walk before the next frontage.
+for(const route of [
+ [[-754.771,2156.03],[-759.226,2183.03]],
+ [[-718.998,2156.03],[-721.042,2167.777],[-722.438,2170.983],
+  [-723.420,2176.662],[-723.394,2177.823],[-723.696,2183.03]]
+]){
+ const [x,z]=route[0],p={x,z}
+ g.stream.spawn(p,false)
+ for(const [X,Z]of [...route.slice(1),...route.slice(0,-1).reverse()]){
+  const n=Math.ceil(hypot(X-p.x,Z-p.z)/.08),dx=(X-p.x)/n,dz=(Z-p.z)/n
+  for(let i=0;i<n;i++){
+   const h=g.floor(p)
+   g.move(p,dx,dz)
+   assert.equal(g.skin(p.x,p.z),2,'Left Oxford walk at '+[p.x,p.z])
+   assert(abs(g.floor(p)-h)<.021,'Step at '+[p.x,p.z])
+   assert(!g.occupied(p.x,p.z,.276),'Blocked Oxford walk at '+[p.x,p.z])
+  }
+  assert(hypot(p.x-X,p.z-Z)<.01,'Detour at '+[X,Z])
  }
 }
 // The garage at 2051 leads directly to the shoulder. Check the kerb

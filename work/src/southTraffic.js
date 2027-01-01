@@ -4,7 +4,7 @@
 // each middle through lane. The turn pockets change sides at California.
 import {min,rng,mix,smooth} from './palette.js'
 import {cal} from './calBirchPlan.js'
-import {approach} from './calCaminoLanes.js'
+import {approach,through} from './calCaminoLanes.js'
 import {hasParkPlaza} from './caltrainPark.js'
 
 const alma=[
@@ -24,18 +24,7 @@ for(const z of [1710,1730,1750,1770,1790,1810,1830,1850,1870,1884]){
 }
 camino.push(
  [1996.45,-718.637,-700.111],[2066.68,-729.57,-712.337],
- [2108.1,-736.129,-719.55],[2141.12,-743.12,-725.359],
- [2215.13,-756.4,-738.378],[2270,-765.323,-747.904],
- [2326.45,-774.499,-757.688],[2384,-784.5,-767.743],
- [2426.15,-791.972,-775.119],[2434.21,-793.165,-776.611],
- [2442.36,-793.773,-776.951],[2450.55,-793.685,-776.247],
- // Caltrans PD-23. Hold the southbound lane past Grant and follow
- // the through lane around the northbound left-turn bay at California.
- [2458.75,-792.956,-775.657],[2473,-791.691,-775.181],
- [2489.51,-790.225,-774.867],[2513,-788.139,-773.712],
- [2527.54,-786.867,-772.447],[2541.28,-785.666,-771.19],
- [2565,-783.561,-769.144],[2628.02,-777.964,-763.548],
- [2659.23,-775.192,-760.776]
+ [2108.1,-736.129,-719.55]
 )
 const signs=[
  // Surveyed approach bars, southbound first.
@@ -64,7 +53,7 @@ function continueLane(l,points,curve,bends,begin,page){
  // points would displace the turn by up to 1.6 m on the opposite side.
  if(points===camino){
   const f=cal(null)
-  for(const [v,south,north]of approach){
+  for(const [v,south,north]of [...through,...approach]){
    const [x,,z]=f.p(side>0?south:north,0,v)
    tail.push([x,z])
    if(!page&&z>2846)break

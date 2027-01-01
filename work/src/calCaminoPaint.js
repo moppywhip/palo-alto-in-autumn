@@ -1,35 +1,21 @@
 // El Camino between Oxford and Page Mill. Work in the same street frame as
 // the restaurants. The approach bends by almost fifteen degrees between
 // the two signals. All distances across a lane use its own local normal.
-import {pi,hypot,M} from './palette.js'
+import {pi,M} from './palette.js'
 import {pic,textFit} from './atlas.js'
 import {span} from './willowApproachCraft.js'
 import {ash} from './calAshPlan.js'
-import {approach} from './calCaminoLanes.js'
+import {approach,dividedSections as edges,station,throughOffset} from './calCaminoLanes.js'
 import {stopWord} from './junctions.js'
 
 const white=0xe9e6d9,gold=0xe8b635,half=pi/2
-// Ordinates along the two kerb lines, after the tangent returns.
-const edges=[
- [[-248,-170.41,-137.54],[-236,-173.67,-140.73],[-215,-179.39,-146.31],[-211,-180.48,-147.39]],
- [[-180.64,-188.51,-155.48],[-154,-195.52,-162.63],[-125,-203.16,-170.42],[-110.8,-206.90,-174.24]],
- [[-88.75,-211.16,-178.54],[-80,-211.58,-179.50],[-70,-212.24,-180.63],
-  [-60,-212.69,-181.19],[-42,-213.23,-181.27],[-21,-213.31,-181.37],[-14.13,-213.25,-181.39]],
- [[14.5,-213.25,-181.39],[34,-213.30,-181.48],[77,-213.41,-181.68],
-  [98,-213.46,-181.77],[111,-213.49,-181.55],[139,-213.57,-181.75],
-  [174,-213.66,-181.87],[187.4,-213.69,-181.88]],
- // Continue the two tangents through the offset mouths of Oxford.
- [[-355.54,-141.33,-108.79],[-320,-150.38,-118.23],[-311.35,-152.638,-120.54],
-  [-297.42,-157.00,-124.349],[-277.11,-162.52,-129.78],[-248,-170.41,-137.54]]
-]
 // Distance from the outside face, towards the median on each side.
 function street(f,rows,s){
- const col=s>0?1:2
  const point=(v,d=0)=>{
   let i=0
   while(i<rows.length-2&&v>rows[i+1][0])i++
-  const a=rows[i],b=rows[i+1],slope=(b[col]-a[col])/(b[0]-a[0])
-  return [a[col]+slope*(v-a[0])+s*d*hypot(1,slope),v]
+  const a=station(rows,i,s,d),b=station(rows,i+1,s,d)
+  return [a+(b-a)*(v-rows[i][0])/(rows[i+1][0]-rows[i][0]),v]
  }
  const path=(a,b,d,D=d)=>span(f,...point(a,d),...point(b,D))
  const at=(v,d)=>{
@@ -86,7 +72,7 @@ function divided(b,[k,s,lo,hi],l){
  const f=ash(b),rows=edges[k],q=street(f,rows,s)
  const start=rows[0][0],end=rows.at(-1)[0]
  const here=t=>lo<=t&&t<hi
- for(const d of [7.026,10.226]){
+ for(const d of [throughOffset-1.6,throughOffset+1.6]){
   for(let v=start+.28;v<end-.704;v+=11.494)
    if(here(v))mark(q.path(v,Math.min(v+3.051,end-.128),d),.12)
  }
@@ -98,7 +84,9 @@ function divided(b,[k,s,lo,hi],l){
   s>0?[[-150.913,true],[-134.642,false],[end,true]]:[[-171.532,true],[-130.182,false],[end,true]],
   s>0?[[end,true]]:[[-85.431,true],[-65.83,false],[end,true]],
   s>0?[[61.4,true],[end,false]]:[[98.774,true],[112.314,null],[139.61,true],[end,false]],
-  s>0?[[-319.68,false],[-274.23,true],[end,false]]:[[-311.5,false],[-292.603,true],[end,false]]
+  // PD-23A and 24A. Dashed green continues north across the garage
+  // at 2051. The southbound side keeps its pattern into the Oxford jog.
+  s>0?[[-274.23,true],[end,false]]:[[-292.603,true],[end,false]]
  ][k]
  let a=start
  for(const [e,open]of runs){
@@ -111,7 +99,7 @@ function divided(b,[k,s,lo,hi],l){
    s>0?[-151.74,end]:[start,-162.53],
    s>0?[-54.58,end]:[start,-76.64],
    s>0?[155.83,end]:[start,77.38],
-   [0,0]
+   s>0?[0,0]:[start,-315.562]
  ][k]
  if(right>left){
   for(let v=left;v<right;v+=6.7)
@@ -132,6 +120,13 @@ function divided(b,[k,s,lo,hi],l){
   if(here(start+26.715))word(q.at(start+26.715,d),'XING')
  }
  if(k===4&&s>0){
+  // The advance warning straddles the side street. Each word is
+  // read by drivers in all three through lanes before College.
+  for(const [v,label]of [[-318.684,'PED'],[-299.417,'XING']])if(here(v)){
+   const p=q.at(v,throughOffset)
+   // Beside the narrowest part of the median the inside lane tapers.
+   for(const x of [3.25,0,v< -310?-2.712:-3.125])word(p.sub(x,0),label)
+  }
   for(const [i,a]of ['BIKE','BUS','ONLY'].entries()){
    const v=-292.366+i*4.094
    if(here(v))word(q.at(v,1.914),a)

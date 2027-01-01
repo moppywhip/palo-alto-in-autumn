@@ -14,12 +14,32 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 assert(data.oldPaloAlto)
 const world=new World(data),g=world.nav,f=ash(null)
 const {hypot,abs,ceil,max}=Math
-const art=new Set()
+const art=new Set(),bikeBands=[[],[]],dividers=[]
+const avenues=world.life.traffic.filter(t=>t.name==='El Camino Real')
 setPrinter(id=>{art.add(id);return [0,0,1,1]})
 let marks=0,oxford=0,steps=0,worst=0,positions=0
 caminoPaint(world,(x,z,draw,row,radius)=>{
  const b=new Batch()
  draw(b,row,2)
+ if(Array.isArray(row)&&row.length===4){
+  // Match every actual lane divider to the independent track sampled
+  // by moving vehicles, including through the bend at Cambridge.
+  const side=row[1],road=avenues.find(t=>t.side===side)
+  for(let j=0;j<b.vi;j+=4){
+   const i=j*5,x=(b.v[i]+b.v[i+10])/2,z=(b.v[i+2]+b.v[i+12])/2
+   const w=hypot(b.v[i+15]-b.v[i],b.v[i+17]-b.v[i+2])
+   if(abs(w-.12)<.0004){
+    const [,,gap]=road.street.project(x,z)
+    assert(abs(gap-1.6)<.235,'Car off lane at '+atAsh(x,z)+' gap '+gap)
+    dividers.push(gap)
+   }
+   if(b.c[j*4]===0x68&&b.c[j*4+1]===0xa7&&b.c[j*4+2]===0x54){
+    const [u,v]=atAsh(x,z)
+    if(v< -317)bikeBands[side===1?0:1].push(v)
+    assert(!g.occupied(x,z,.419),'Occupied green bike lane at '+[u,v])
+   }
+  }
+ }
  for(let j=0;j<b.vi*5;j+=5){
   const X=b.v[j],Z=b.v[j+2],[u,v]=atAsh(X,Z)
   if(v< -210.9)oxford++
@@ -32,6 +52,13 @@ caminoPaint(world,(x,z,draw,row,radius)=>{
 for(const key of ['Camino left','Camino right','Caltrans lane cycle','stopline'])assert(art.has(key),key)
 assert(marks>1000)
 assert(oxford>550,'Missing Oxford markings')
+assert(dividers.length>156)
+for(const row of bikeBands){
+ row.sort((a,b)=>a-b)
+ assert(row[0]<-379&&row.at(-1)>-321,'Green bars missing at the Oxford approaches')
+ for(let j=1;j<row.length;j++)
+  assert(abs(row[j]-row[j-1]-3.651)<.015,'Green bike lane discontinuity at '+row[j])
+}
 for(const [u,v]of [...caminoStops,...oxfordIslands]){
  const {x,z}=f.sub(u,v)
  assert(g.occupied(x,z,.01),'missing post at '+[u,v])
@@ -69,7 +96,7 @@ for(const pair of [...avenueRamps,...oxfordRamps])for(const [a,b]of [pair,[...pa
   }
  }
 }
-for(const road of world.life.traffic.filter(t=>t.name==='El Camino Real')){
+for(const road of avenues){
  // The through lanes continue across Page Mill. Anchor this check
  // to the painted approach and sample back to the first taper.
  const k=road.side>0?1:2,last=approach.at(-1),q=f.sub(last[k],last[0])
@@ -86,4 +113,4 @@ for(const road of world.life.traffic.filter(t=>t.name==='El Camino Real')){
  }
 }
 assert(positions>1200&&worst<.093)
-console.log({marks,steps,positions,worst})
+console.log({marks,steps,positions,worst,dividers:dividers.length,minimumGap:Math.min(...dividers)})
