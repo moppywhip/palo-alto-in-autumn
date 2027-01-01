@@ -61,4 +61,15 @@ for(const plan of [...shermanStops,...stauntonStops]){
   }
  }
 }
+// These poles stand in the line of the distant sidewalk. A player
+// should have room for a wide turn on the landward side of each one.
+for(const {road,posts} of shermanStops){
+ const [u,v]=posts[2],pole=f.sub(u,v)
+ assert(nav.occupied(pole.x,pole.z,.035),'Missing Sherman stop at '+road)
+ for(let j=-10;j<=10;j++){
+  const q=f.sub(u+.824,v+j*.066)
+  assert(!nav.occupied(q.x,q.z,.551)&&!nav.inside(q.x,q.z),'Narrow path at '+road)
+  assert(nav.height(q.x,q.z)>.117,'Fell off sidewalk at '+road)
+ }
+}
 console.log({vertices,steps,largest})

@@ -42,7 +42,8 @@ const position=(u,v)=>where(q.sub(u,v))
 const routes=[
  // Continuous public walks on Sherman, Birch, Park and Grant.
  [[126.213,112.964],[233.523,113.038]],
- [[123.729,116.134],[123.746,191.942]],
+ // Walk on the building side of the stop at Sherman, then back to mid-walk.
+ [[123.729,116.134],[124.659,117.167],[124.661,118.446],[123.734,119.864],[123.746,191.942]],
  [[236.677,117.122],[236.729,191.672]],
  [[128.417,194.994],[233.29,195.217]],
  // Through lanes connecting all five curb cuts.
