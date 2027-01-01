@@ -270,7 +270,7 @@ export function platformLens(w,dt){
  if(!w.world.data?.oldPaloAlto)return
  if(!f.active||w.bike){w.trainFocus=0;return}
  const k=eye.z<1000?3:4
- if(abs(eye.z-centre(k))>96||eye.x< -233||eye.x> -181){
+ if(abs(eye.z-centre(k))>121||eye.x< -239||eye.x> -174){
   w.trainExit=null;w.trainFocus=0
   return
  }
@@ -291,14 +291,28 @@ export function platformLens(w,dt){
  if(exit){
   exit.time+=dt
   v=min(v,smooth(0,.86,exit.time))
-  // Keep the platform camera on this side of the train while it
-  // departs. A stationary passenger must not see through the back wall.
-  const back=(cam.x-eye.x)*sin(exit.angle)-(cam.z-eye.z)*cos(exit.angle)
-  const space=(eye.z-exit.z)*cos(exit.angle)-(eye.x-exit.x)*sin(exit.angle)-1.884
-  const run=service(railNow(w),exit.d,centre(k))
-  const away=smooth(carOffset(0)+12,carOffset(0)+28,abs(eye.z-run.z))
-  if(back>.004)v=min(v,mix(clamp(space/back),1,away))
-  if(exit.time>=.86&&(space>6.25||away>=1))w.trainExit=null
+  if(exit.time>=.86)w.trainExit=null
+ }
+ // A train is a moving volume, separate from the static platform mesh.
+ // Keep the camera on the pavement side before boarding, after stepping
+ // off and while waiting on the opposite platform. Ease past the two
+ // cab ends as the last cars arrive and clear the player's sight line.
+ if(!eye.cut&&!eye.deck){
+  const d=l>0?way(k):-way(k)
+  const axis=coachPose(eye.z,d,false,true)
+  const u=cos(axis.angle),v0=sin(axis.angle)
+  const space=(eye.z-axis.z)*u-(eye.x-axis.x)*v0-1.884
+  const back=(cam.x-eye.x)*v0-(cam.z-eye.z)*u
+  if(space>-.17&&space<back&&back>.004){
+   const near=centre(k)
+   let gap=abs(eye.z-service(railNow(w),d,near).z)
+   for(const t of w.world.life.railTail||[]){
+    if(d===t.d&&w.world.life.time<t.until)
+     gap=min(gap,abs(eye.z-service(w.world.life.time+t.previous,d,t.z).z))
+   }
+   const away=smooth(carOffset(0)+17,carOffset(0)+39,gap)
+   v=min(v,mix(clamp(space/back),1,away))
+  }
  }
  if(v>=.9999)return
  for(const key of /** @type {const} */ (['x','y','z','b']))cam[key]=mix(eye[key],cam[key],v)
@@ -350,7 +364,7 @@ function onPlatform(w,c,eye,yaw,pitch,dt,photo){
  w.g.shift(w.p,0,0)
  w.height=w.g.floor(w.p);w.p.y=w.height+1.636
  w.follow.reset()
- w.trainExit={time:0,d:bus.d,angle:c.angle,x:c.x,z:c.z}
+ w.trainExit={time:0}
  if(k===r.to)w.notice='Arrived at '+stations[k]
  w.follow.solve(dt,w.follow.enabled&&!photo)
  platformLens(w,dt)

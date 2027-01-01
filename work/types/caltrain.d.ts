@@ -121,7 +121,7 @@ export interface Passenger {
  endLook:number
  arrivedByBus:string|null
  trainFocus?:number
- trainExit?:{time:number,d:number,angle:number,x:number,z:number}|null
+ trainExit?:{time:number}|null
 }
 
 export type Aboard = Passenger & {seat:RailRide}
