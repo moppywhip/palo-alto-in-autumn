@@ -35,6 +35,10 @@ function board(a,l){
   if(l)b.beam([0,-.316,-.202],[s*.391,.274,-.049],.044,.061,border,M.METAL)
  }
 }
+export function mountedBasket(a,l){
+ board(a,l)
+ hoop(a,l)
+}
 export function basketball(f,l,g){
  const q=f.sub(-256.619,-316.289,.055)
  if(g){g.rect(q,0,-.113,.728,.934,.079);return}
@@ -48,7 +52,5 @@ export function basketball(f,l,g){
   q.ball(.117,.399,-.337,.141,0x918676,M.STONE,.146,.12,6)
   q.pole(-.2,-.277,.332,.046,.042,border,M.MATTE,.042,8)
  }
- const a=q.sub(0,.5)
- board(a,l)
- hoop(a,l)
+ mountedBasket(q.sub(0,.5),l)
 }

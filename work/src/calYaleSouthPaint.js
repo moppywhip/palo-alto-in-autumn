@@ -106,9 +106,27 @@ function west(b,_,l){
  line(f,-354.127,3.356,-324.052,3.479)
  if(l)f.sub(-330.57,-4.812,-pi/2+.007).flat(0,.023,0,1.099,3.923,white,M.SIGN,rider())
 }
+function fromWilliams(b,_,l){
+ const f=ash(b)
+ const north=u=>-3.556+(u+354.127)*.0047
+ const south=u=>3.356+(u+354.127)*.00675
+ // The north line breaks through the junction and dashes past the
+ // magnolias. The southern one runs without interruption.
+ line(f,-438.955,south(-438.955),-354.127,south(-354.127))
+ line(f,-438.955,north(-438.955),-421.312,north(-421.312))
+ for(let u=-403.748;u< -379.63;u+=3.658){
+  const x=Math.min(u+1.218,-379.69)
+  line(f,u,north(u),x,north(x))
+ }
+ line(f,-378.127,north(-378.127),-354.127,north(-354.127))
+ if(l){
+  const u=-361.742
+  f.sub(u,south(u)+.954,pi/2+.0067).flat(0,.026,0,1.096,3.732,white,M.SIGN,rider())
+ }
+}
 export function avenueMarkings(insert){
  const f=ash(null)
- for(let [x,mark,r]of [[-282.5,fromYale,30.105],[-339.09,west,16.129]]){
+ for(let [x,mark,r]of [[-282.5,fromYale,30.105],[-339.09,west,16.129],[-396.54,fromWilliams,43.71]]){
   const q=f.sub(x,0)
   insert(q.x,q.z,mark,null,r)
  }

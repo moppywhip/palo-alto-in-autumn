@@ -5,6 +5,7 @@ import {Batch} from '../src/mesh.js'
 import {M} from '../src/palette.js'
 import {setPrinter} from '../src/atlas.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
+import {williamsStop,williamsLamp} from '../src/calYaleSouthCross.js'
 import {yaleRims,drawRim} from '../src/calYaleRims.js'
 import {yaleCircles,yaleStops} from '../src/calYaleCircles.js'
 import {checkBatchFaces} from './planeFaces.js'
@@ -15,7 +16,7 @@ let steps=0,worst=0
 const art=new Set()
 setPrinter(id=>{art.add(id);return [0,0,1,1]})
 const tiles=[]
-yaleCircles({nav:{disc(){},height:g.height.bind(g)}},(x,z,draw,params,r)=>tiles.push({x,z,draw,params,r}))
+yaleCircles({light:{add(){}},nav:{disc(){},height:g.height.bind(g)}},(x,z,draw,params,r)=>tiles.push({x,z,draw,params,r}))
 const tris=[]
 for(let l=0;l<=2;l++){
  const b=new Batch()
@@ -129,4 +130,24 @@ for(let rate of [60,120]){
 }
 both([[-324.482,-219.981],[-324.664,-209.102],[-325.217,-193.237],
  [-325.056,-169.671],[-325.293,-112.536],[-325.531,-87.509]])
-console.log({ramps:ramps.length,steps,worst,tris})
+// Williams has a single stop and returns across the end of the T.
+// Cross between its two diagonal ramps and ride past both approaches.
+const returns=data.diagonal.filter(([x,z])=>{
+ const [u,v]=atAsh(x,z)
+ return u>-421&&u<-403&&v>-11&&v<-6
+})
+assert.equal(returns.length,2)
+for(const at of [williamsStop,williamsLamp]){
+ const q=f.sub(...at)
+ assert(g.occupied(q.x,q.z,.039))
+}
+for(const route of [
+ [[-409.72,-62.922],[-409.89,-17.762],[-409.92,-10.49],[-405.885,-5.46],[-355.449,-5.03]],
+ [[-355.23,-9.127],[-368.51,-9.023],[-376.981,-9.22],[-397.24,-9.339],[-404.549,-9.32],[-404.792,-21.57],[-404.816,-43],[-404.653,-66.6]],
+ [[-405.03,-21.713],[-405.103,-13.797],[-404.831,-10.805],[-405.518,-8.683],[-406.402,-8.168],[-418.331,-8.075],[-419.432,-8.945],[-419.836,-10.313],[-419.951,-16.474],[-419.851,-48.95]],
+ [[-401.359,-9.311],[-405.168,-9.322],[-406.146,-8.084],[-418.597,-8.174],[-420.671,-9.31],[-431.46,-9.33]],
+ [[-347,4.34],[-385.048,4.106],[-416,3.872],[-429,3.734]],
+ [[-346.777,7.837],[-382.069,7.433],[-421.917,7.021]],
+ [[-414.336,-29.721],[-414.419,-12.865],[-414.541,-4.781],[-426.913,-4.65]]
+])both(route)
+console.log({ramps:ramps.length+returns.length,steps,worst,tris})

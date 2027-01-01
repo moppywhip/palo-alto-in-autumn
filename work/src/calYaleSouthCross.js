@@ -98,9 +98,33 @@ function redZone(b){
  q.flat(0,.143,-.089,q.len,.138,0xb3463b,M.MATTE)
  q.sub(0,.013).front(0,.083,0,q.len,.109,0xbf594d,M.MATTE)
 }
+// California carries straight through the T at Williams. The lone stop
+// and its limit line are set back from the two radiused curb returns.
+export const williamsStop=[-418.463,-11.401],williamsLamp=[-422.673,-8.198]
+function williams(b,[post,base],l){
+ const f=ash(b)
+ const q=f.sub(...williamsStop,pi+.0061,post)
+ stopPost(q,{stop:true,bare:true},l)
+ const bar=span(f,-417.965,-10.598,-412.372,-10.586)
+ bar.flat(0,.019,0,bar.len,.315,white,M.WHITELINE)
+ if(l){
+  blockBlades(f.sub(...williamsStop,.0056,post),2.937,'CALIFORNIA','700','2300','WILLIAMS')
+  const p=f.sub(-414.139,-14.428,pi+.005)
+  p.flat(0,.026,0,2.15,2.582,white,M.SIGN,stopWord())
+  const edge=j=>q.p(.425*Math.cos(pi*(j+.5)/4),2.382+.425*Math.sin(pi*(j+.5)/4),.057)
+  for(let j=0;j<8;j++)q.b.tri(q.p(0,2.382,.057),edge(j+1),edge(j),0xadaea6,M.METAL)
+  for(let h of [2.193,2.618])q.box(0,h,.039,.127,.067,.021,steel,M.METAL)
+ }
+ light(f.sub(...williamsLamp,half+.0061,base),l)
+}
 export function yaleSouth(w,insert){
  const f=ash(null),g=w.nav
  avenueMarkings(insert)
+ const pole=f.sub(...williamsStop),arm=f.sub(...williamsLamp,half+.0061),bulb=arm.sub(3.61,0)
+ g.disc(pole.x,pole.z,.054)
+ g.disc(arm.x,arm.z,.167)
+ w.light.add(bulb.x,bulb.z,9.772,.524)
+ insert(pole.x,pole.z,williams,[g.height(pole.x,pole.z),g.height(arm.x,arm.z)],8.692)
  for(const [i,[[x,z]]]of southStops.entries()){
   const q=f.sub(x,z)
   g.disc(q.x,q.z,i===2?.19:.062)

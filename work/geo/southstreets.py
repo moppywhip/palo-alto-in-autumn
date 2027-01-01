@@ -956,6 +956,10 @@ def avenue_landings(ramps, diagonal, cuts, openings, ring):
         # driveway opposite stays on its own flush crossing.
         (-324.478,-8.979,1.910,.378,.379,'yellow'),
         (-312.172,-8.085,-2.264,.410,.410,'yellow'),
+        # Williams ends at California. Both curved returns face the
+        # same crossing, without a third landing on the opposite side.
+        (-418.968,-8.291,2.358,.414,.415),
+        (-405.807,-8.228,-2.424,.409,.410),
         # El Camino at California, clockwise from the NW corner.
         (-214.451,-8.781,2.206,0.224,0.213),
         (-180.970,-12.030,4.192,0.410,0.413),
@@ -1058,6 +1062,14 @@ def parking_entries(kerbs):
     entries = [
         # Centre in avenue coordinates, left normal into the lot, half
         # width including both flares, flare length and attached parcel.
+        # A pair of narrow entrances, separated by a planted island
+        # on California between the Williams and Yale corners.
+        (-375.013,-7.092,0,-1,1.8275,.449,44348),
+        (-371.103,-7.064,0,-1,1.8275,.449,44353),
+        # The small garage drives on both sides of Williams Street.
+        (-406.814,-30.73,1,0,4.983,.493,44347),
+        (-417.987,-21.36,-1,0,2.955,.558,44346),
+        (-417.951,-38.55,-1,0,2.955,.558,44346),
         # Homes along the west walk of Yale and the garage facing
         # California. Keep the shared drive for both rear cottages.
         (-324.214,-42.41,-1,0,2.155,.46,44356),
@@ -1067,6 +1079,8 @@ def parking_entries(kerbs):
         # The playing fields have a two-way entrance off El Camino.
         # The concrete walk continues across the back of the apron.
         (-213.785,223.572,-1,0,3.987,.603,65328),
+        # The single outward turn from the far end onto Page Mill.
+        (-346.441,388.642,0,-1,4.091,.523,65328),
         # South pavement of Cambridge, from the narrow house drive
         # past both sides of the clinic and into the restaurant lot.
         (-289.914,-93.929,0,1,2.230,.416,44345),
