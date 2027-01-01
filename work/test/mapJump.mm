@@ -10,16 +10,20 @@ int main(){@autoreleasepool{try{
  Game g(dev,@"build/ready",root,true);
  auto &c=g.city;auto &r=g.renderer;
  int terrace=-1,fields=-1;
- auto sight=[&](NSString *query,NSString *key){
-  g.scope=Game::Scope::sights;
+ auto find=[&](NSString *query,NSString *key,Game::Scope scope=Game::Scope::sights){
+  g.scope=scope;
   g.filter(query);
-  check(!g.matches.empty()&&[c.targets[g.destination][@"id"] isEqualToString:key],"Explore search result");
+  NSString* actual=g.matches.empty()?@"(no matches)":c.targets[g.destination][@"id"];
+  if(![actual isEqualToString:key]){
+   NSString* failure=[NSString stringWithFormat:@"Explore search for “%@” returned %@, expected %@",query,actual,key];
+   throw std::runtime_error(failure.UTF8String);
+  }
  };
  if(g.extended()){
-  sight(@"Green Library East",@"walk:green-east");
-  sight(@"Coupa Cafe",@"walk:coupa");
-  sight(@"Old Union",@"walk:old-union");
-  sight(@"Tresidder patios",@"walk:tresidder");
+  find(@"Green Library East",@"walk:green-east");
+  find(@"Coupa Cafe",@"walk:coupa");
+  find(@"Old Union",@"walk:old-union");
+  find(@"Tresidder patios",@"walk:tresidder");
   g.action(Action::directory);
   check(!g.directory&&g.destination==8,"Return from Stanford sights to landmarks");
  }
@@ -46,20 +50,22 @@ int main(){@autoreleasepool{try{
   check(g.destination==g.nearbySight(),"Select the nearest local sight");
   check(!g.directory&&[c.targets[g.destination][@"id"] isEqual:@"walk:cal-ave"],"South landmark at California Avenue");
   check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Map should open over California Avenue");
-  sight(@"658 Lowell",@"walk:lowell658");
-  sight(@"2257 Bryant",@"walk:bryant2257");
-  sight(@"Bryant at North California",@"walk:bryant-cross");
-  sight(@"Bryant Street Bikeway",@"walk:bikeway");
-  sight(@"California Avenue",@"walk:cal-ave");
-  sight(@"Cal Ave Station",@"walk:cal-station");
-  sight(@"College Terrace",@"walk:college-terrace");
+  find(@"658",@"walk:lowell658",Game::Scope::all);
+  find(@"658 Lowell",@"walk:lowell658");
+  find(@"2257 Bryant",@"walk:bryant2257");
+  find(@"Bryant at North California",@"walk:bryant-cross");
+  find(@"Bryant Street Bikeway",@"walk:bikeway");
+  find(@"California Avenue",@"walk:cal-ave");
+  find(@"Cal Ave Station",@"walk:cal-station");
+  find(@"College Terrace",@"walk:college-terrace");
   terrace=g.destination;
-  sight(@"Yale Street",@"walk:college-terrace");
-  sight(@"College Terrace Library",@"entry:College Terrace Library");
-  sight(@"Mayfield Soccer",@"walk:mayfield-fields");
+  find(@"Yale Street",@"walk:college-terrace");
+  find(@"College Terrace Library",@"entry:College Terrace Library",Game::Scope::doors);
+  find(@"College Terrace Library",@"entry:College Terrace Library",Game::Scope::all);
+  find(@"Mayfield Soccer",@"walk:mayfield-fields");
   fields=g.destination;
-  sight(@"Community Playing Fields",@"walk:mayfield-fields");
-  sight(@"Scott Park",@"walk:scott");
+  find(@"Community Playing Fields",@"walk:mayfield-fields");
+  find(@"Scott Park",@"walk:scott");
   g.zoom(2,0,10000);
   check(g.centerZ==g.south(),"Cursor zoom should reach the southern limit");
   g.resetMap(true);
