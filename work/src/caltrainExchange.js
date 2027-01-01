@@ -5,7 +5,7 @@ import {walk} from './pose.js'
 import {servicePeriod} from './track.js'
 import {saloonPose,service,calTrip} from './train.js'
 import {calStop} from './caltrainPlan.js'
-import {doorAt,coachFloor,slidingStep,platformFloor} from './caltrainLayout.js'
+import {carBay,carModel,coachFloor,slidingStep,platformFloor} from './caltrainLayout.js'
 import {trainPoint} from './caltrainRide.js'
 
 // Heights relative to rail head. Both the shoe and the hips follow the
@@ -34,7 +34,7 @@ function travellers(d){
  const cab=saloonPose(calStop,d,2)
  const pair=d<0?[rider(0,20,1.012,0x754241),rider(1,25,.971,0x4b6773)]:
   [rider(2,29,.955,0x896649),rider(3,23,1.034,0x2f4b65)]
- return {cab,pair,out:0}
+ return {cab,pair,out:0,doorAt:carBay(carModel(2,d)).doorAt}
 }
 // Quadratic ends bring each passenger to rest before the body turns.
 // Use almost the whole open time, leaving the vestibule clear first.
@@ -50,7 +50,7 @@ const phase=(at,d)=>{
 // When the player is already waiting in the landing space, use the
 // next service for this exchange. Someone taking the subway underneath
 // doesn't occupy the platform. Moving walkers see the normal passers.
-function occupied(c,p){
+function occupied(c,p,doorAt){
  if(!p||p.cut||p.deck||abs(p.z-c.z)>11||abs(p.x-c.x)>5.3)return false
  const u=cos(c.angle),v=sin(c.angle),x=p.x-c.x,z=p.z-c.z
  const across=z*u-x*v,along=x*u+z*v+doorAt
@@ -67,7 +67,7 @@ function change(set,scene,d,time,place,p){
   if(abs(age)<abs(t)){t=age;clock=time+tail.previous}
  }
  if(t<set.last-18&&!set.hold)set.out^=1
- if(set.last==null||t< -5.78)set.hold=occupied(set.cab,p)
+ if(set.last==null||t< -5.78)set.hold=occupied(set.cab,p,set.doorAt)
  set.last=t
  const action=set.hold?-7:t
  let car=null
@@ -91,7 +91,7 @@ function change(set,scene,d,time,place,p){
   let yaw=atan2(1,slope)
   if(out)yaw-=(pi-wait)*smooth(4.41,5.997,action-start)
   else yaw+=-pi+wait*(1-smooth(-.433,.714,action-start))+pi*smooth(4.602,6.12,action-start)
-  const base=hips(l),p=trainPoint(basis,-doorAt+offset,base,l)
+  const base=hips(l),p=trainPoint(basis,-set.doorAt+offset,base,l)
   const ease=clamp(min(action-start,start+duration-action)/.626)
   const travel=(out?1:-1)*walkLength(l)
   a.delta=.254+(.063*a.s-(out?1:-1)*walkLength(1.748))/step

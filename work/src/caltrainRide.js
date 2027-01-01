@@ -8,8 +8,8 @@ import {railYaw,railPitch,trainCamera} from './caltrainCamera.js'
 import {servicePeriod} from './track.js'
 import {calStop} from './caltrainPlan.js'
 import {paloStop,service,calTrip,coachPose,saloonPose,trainRange} from './train.js'
-import {doorAt,windowPlace,windowSide,coachFloor,upperFloor,carOffset,carIndex,
- cabStation,carModel,halfCar,stairStart,platformFloor,upperEnd} from './caltrainLayout.js'
+import {doorAt,windowPlace,windowSide,windowLean,lowerTable,coachFloor,upperFloor,carOffset,carIndex,
+ cabStation,carModel,halfCar,carBay,platformFloor,boardingOffset} from './caltrainLayout.js'
 import {stepAlong,walkingFloor,atFoot,windowAt,deckName,transfer,innerLimit,doorClear} from './caltrainWalk.js'
 
 /** @type {Record<number,string>} */
@@ -28,7 +28,7 @@ const local=(w,k)=>{
  const j=carIndex((z-centre(k))*d,d),c=saloonPose(centre(k),d,j)
  const t=(x-c.x)*cos(c.angle)+(z-c.z)*sin(c.angle)
  const l=(z-c.z)*cos(c.angle)-(x-c.x)*sin(c.angle)
- return {c,t,l,j,s:t<0?-1:1}
+ return {c,t,l,j,s:t<0?-1:1,door:carBay(carModel(j,d)).doorAt}
 }
 /** @param {Passenger} w */
 const railNow=w=>w.world.life.time+(w.world.life.railOffset||0)
@@ -47,8 +47,8 @@ export function caltrainDoors(w,k){
  if(k!==3&&k!==4||!w.world.data?.oldPaloAlto)return false
  const age=period(railNow(w)-due(k)+10)-10
  if(age< -5.47||age>4.36)return false
- const {t,s}=local(w,k)
- return age+abs(t-s*doorAt)/2.887<=4.36
+ const {t,s,door}=local(w,k)
+ return age+abs(t-s*door)/2.887<=4.36
 }
 /** @param {Passenger} w @param {number} time */
 export function caltrainWait(w,time){
@@ -79,16 +79,12 @@ export function trainPoint(c,t,h,l){
  const u=t-h*c.pitch,U=cos(c.angle),V=sin(c.angle)
  return {x:c.x+u*U-l*V,y:c.y+h+t*c.pitch,z:c.z+u*V+l*U}
 }
-/** @param {Pose} c @param {number} s */
-function doorway(c,s){
- return trainPoint(c,s*doorAt,.153,3.054)
-}
 /** @param {Side} q @param {Passenger} w @returns {Approach[]} */
 function entryPath(q,w){
  const {c,t,l,s}=q
- const door=s*doorAt,seat=s*(windowPlace+.083),inward=-pi/2
+ const door=s*doorAt,seat=s*(windowPlace+windowLean),inward=-pi/2
  const approach=.426+abs(t-door)/2.887
- const aisle=s>0?-pi:0,window=s>0?1.267:pi-1.267
+ const aisle=s>0?-pi:0,window=s>0?1.267:1.267-pi
  // Positions are measured relative to the moving coach. The head rises
  // over the threshold, passes between the two vestibule partitions, then
  // turns along the free space in front of the pair of cantilevered seats.
@@ -97,9 +93,9 @@ function entryPath(q,w){
   [approach,door,1.802,2.181,inward,-.126],
   [approach+.506,door,coachFloor+1.505,1.357,inward,-.122],
   [approach+1.031,door,coachFloor+1.591,.143,aisle,-.138],
-  [approach+1.832,4.483*s,coachFloor+1.605,.084,aisle,-.116],
-  [approach+2.344,4.141*s,coachFloor+1.497,.842,pi*.5,-.247],
-  [approach+2.993,seat,coachFloor+1.266,windowSide,window,-.036]
+  [approach+2.024,lowerTable*s,coachFloor+1.605,.044*s,aisle,-.116],
+  [approach+2.494,(lowerTable-.112)*s,coachFloor+1.497,.842*s,pi*.5*s,-.247],
+  [approach+3.053,seat,coachFloor+1.266,windowSide*s,window,-.036]
  ]
 }
 /** @param {Passenger} w @param {number} k */
@@ -120,8 +116,8 @@ export function boardCaltrain(w,k){
  w.stop()
  w.bike=false;w.endLook=0;w.velocity=0;w.arrivedByBus=null
  w.seat={site:'caltrain',shuttle:bus,center,raise:.023,side:s,
-  from:k,to:7-k,window:[s*1.267,-.036],street:[delta(railYaw(d)-(s<0?pi:0)),railPitch],
-  a:delta(center+s*1.267),b:-.036,exterior:false,boarding,entered:at}
+  from:k,to:7-k,window:[1.267,-.036],street:[delta(railYaw(d)-(s<0?pi:0)),railPitch],
+  a:delta(center+1.267),b:-.036,exterior:false,boarding,entered:at}
  w.follow.reset()
  caltrainFrame(w,0,false)
  return true
@@ -140,7 +136,8 @@ export function leaveCaltrain(w,jump=false){
  }
  const at=r.walk?atFoot(r.walk):{j:3,end:r.side}
  const c=saloonPose(centre(k),bus.d,at.j)
- const {x,z}=doorway(c,at.end)
+ const door=carBay(carModel(at.j,bus.d)).doorAt
+ const {x,z}=trainPoint(c,at.end*door,platformFloor,boardingOffset)
  w.go({x,z,a:delta(c.angle+pi/2),b:-.05})
  w.arrivedByBus=stations[k]
 }
@@ -201,26 +198,26 @@ export function caltrainFrame(w,dt,photo){
  if(elapsed<end)point=walkThrough(w.seat.boarding,elapsed,false)
  if(atEnd&&exiting>=0){
   if(!r.exitPath){
-   r.exitPath=entryPath({s:r.side,c,t:r.side*doorAt,l:3.054},w)
-   r.exitPath[0]=[0,r.side*doorAt,1.789,3.054,-pi/2,-.05]
+   r.exitPath=entryPath({s:r.side,c,t:r.side*doorAt,l:boardingOffset},w)
+   r.exitPath[0]=[0,r.side*doorAt,1.789,boardingOffset,-pi/2,-.05]
   }
   point=walkThrough(r.exitPath,r.exitPath[r.exitPath.length-1][0]-exiting,true)
  }
- const seat=trainPoint(c,r.side*windowPlace,coachFloor,windowSide)
- const [t,h,l,yaw,tilt]=point||[r.side*(windowPlace+.083),coachFloor+1.266,windowSide,r.side>0?1.267:pi-1.267,-.036]
+ const seat=trainPoint(c,r.side*windowPlace,coachFloor,r.side*windowSide)
+ const [t,h,l,yaw,tilt]=point||[r.side*(windowPlace+windowLean),coachFloor+1.266,r.side*windowSide,r.side>0?1.267:1.267-pi,-.036]
  // With the head turned toward the aisle, lean away from the
  // backrest and look over the adjacent seat. Keep the view anchored
  // at the window during the normal straight-ahead ride.
  const exterior=r.exterior
  const relative=center+look-c.angle
- const turn=max(-sin(relative),-r.side*cos(relative))
+ const turn=max(-r.side*sin(relative),-r.side*cos(relative))
  const lean=exterior?0:smooth(0,.91,turn)*smooth(end,end+.736,elapsed)*(1-smooth(-.733,0,exiting))
- const eye=trainPoint(c,t+.156*r.side*lean,h+.058*lean,l-.067*lean)
+ const eye=trainPoint(c,t+.156*r.side*lean,h+.058*lean,l-r.side*.067*lean)
  r.x=seat.x;r.z=seat.z;r.base=seat.y
  f.active=exterior;f.visibility=exterior&&!point?1:0;f.ground=r.base;f.speed=f.motion=0;f.yaw=center;f.key=64
  w.bike=false;w.velocity=0;w.height=c.y
  const manual=1-smooth(1.112,3.403,exiting)
- const a=delta(c.angle+yaw+delta(look-r.side*1.267)*manual)
+ const a=delta(c.angle+yaw+delta(look-1.267)*manual)
  const b=clamp((r.b+.036)*manual+tilt+.63*c.pitch*cos(a-c.angle),-1.28,1.31)
  Object.assign(w.p,{...eye,a,b,cut:null,campusGround:null})
  if(exterior)Object.assign(f.camera,trainCamera(c,r,photo?w.p.fov:64))
@@ -251,9 +248,9 @@ function startOnFoot(w,k,q){
 export function stepAboard(w,dt,photo){
  const k=caltrainPlatform(w)
  if(!k||w.bike)return false
- const q=local(w,k),{t,l,s,c}=q
+ const q=local(w,k),{t,l,s,c,door}=q
  const inward=w.dx*sin(c.angle)-w.dz*cos(c.angle)
- if(inward<.137||l-dt*inward>transfer||abs(t-s*doorAt)>doorClear-.012||!caltrainDoors(w,k))return false
+ if(inward<.137||l-dt*inward>transfer||abs(t-s*door)>doorClear-.012||!caltrainDoors(w,k))return false
  const du=w.dx*cos(c.angle)+w.dz*sin(c.angle)
  const p=startOnFoot(w,k,q)
  p.dl=-min(1.793,inward);p.du=clamp(du,-1.351,1.351)
@@ -268,30 +265,32 @@ export function stepAboard(w,dt,photo){
 export function platformLens(w,dt){
  const f=w.follow,eye=w.p
  if(!w.world.data?.oldPaloAlto)return
- if(!f.active||w.bike){w.trainFocus=0;return}
+ if(!f.active||w.bike){w.trainFocus=0;w.trainExit=null;return}
  const k=eye.z<1000?3:4
  if(abs(eye.z-centre(k))>121||eye.x< -239||eye.x> -174){
   w.trainExit=null;w.trainFocus=0
   return
  }
- const q=local(w,k),{t,s,c,l}=q
+ const q=local(w,k),{t,s,c,l,door}=q
  let weight=0
- if(l>1.902&&l<4.337&&abs(t-s*doorAt)<1.32&&caltrainDoors(w,k)){
+ if(l>1.902&&l<4.337&&abs(t-s*door)<1.32&&caltrainDoors(w,k)){
   const inward=w.dx*sin(c.angle)-w.dz*cos(c.angle)
   // Aiming at the car is independent of how the user is moving. A
   // sideways step toward a doorway should anticipate it too. Keep an
   // uninterrupted follow shot for someone simply passing on the platform.
   if(inward>.16||(w.trainFocus||0)>.055&&inward>-.17)
-   weight=(1-smooth(transfer,4.117,l))*(1-smooth(doorClear,1.32,abs(t-s*doorAt)))
+   weight=(1-smooth(transfer,4.117,l))*(1-smooth(doorClear,1.32,abs(t-s*door)))
  }
  const focus=w.trainFocus||0
  w.trainFocus=focus+clamp(weight-focus,-dt*2.23,dt*2.284)
  const exit=w.trainExit,cam=f.camera
  let v=1-w.trainFocus
  if(exit){
-  exit.time+=dt
-  v=min(v,smooth(0,.86,exit.time))
-  if(exit.time>=.86)w.trainExit=null
+  exit.progress+=dt/.86
+  // Once the lens is fully extended, let the collision forecast settle
+  // back to walking speed over the same interval.
+  v=min(v,smooth(0,1,exit.progress))
+  if(exit.progress>=2)w.trainExit=null
  }
  // A train is a moving volume, separate from the static platform mesh.
  // Keep the camera on the pavement side before boarding, after stepping
@@ -328,8 +327,8 @@ export function freeToWalk(w){
  const r=w.seat,bus=r.shuttle
  if(r.walk||r.exterior||!r.boarding||bus.at<r.entered+r.boarding[r.boarding.length-1][0]||bus.at>bus.until-2.417)return
  const side=r.side
- r.walk={d:bus.d,u:side*4.358,l:.046,upper:false,du:0,dl:0,settle:1,
-  chair:{u:side*windowPlace,l:windowSide,facing:side,upper:false},standing:true}
+ r.walk={d:bus.d,u:side*lowerTable,l:.046*side,upper:false,du:0,dl:0,settle:1,
+  chair:{u:side*windowPlace,l:side*windowSide,facing:side,upper:false,lean:windowLean},standing:true}
  if(side<0)r.center=delta(r.center-pi)
  r.street=[railYaw(bus.d),railPitch]
 }
@@ -364,7 +363,7 @@ function onPlatform(w,c,eye,yaw,pitch,dt,photo){
  w.g.shift(w.p,0,0)
  w.height=w.g.floor(w.p);w.p.y=w.height+1.636
  w.follow.reset()
- w.trainExit={time:0}
+ w.trainExit={progress:0}
  if(k===r.to)w.notice='Arrived at '+stations[k]
  w.follow.solve(dt,w.follow.enabled&&!photo)
  platformLens(w,dt)
@@ -422,7 +421,7 @@ function acrossDoor(r,p){
  const {auto}=p
  if(!auto)return
  const since=r.shuttle.at-r.entered
- const x=auto.s*doorAt,approach=.315+abs(auto.t-x)/3.044
+ const x=auto.s*carBay(atFoot(p).key).doorAt,approach=.315+abs(auto.t-x)/3.044
  const along=smooth(0,approach,since),across=smooth(approach,approach+1.293,since)
  p.u=carOffset(carIndex(p.u,p.d),p.d)+mix(auto.t,x,along)
  p.l=mix(auto.l,.233,across)
@@ -442,6 +441,7 @@ function legMotion(w,r,p,dt,x,z,jog,photo,open){
   p.settle=clamp(p.settle+(p.standing?-1:1)*dt/1.127)
   if(!p.settle&&p.standing){p.chair=null;p.standing=false}
  }else if(!r.exterior){
+  const {stairStart,upperEnd}=carBay(atFoot(p).key)
   const steps=abs(t)>stairStart-.128&&abs(t)<upperEnd+.445
   const speed=(photo?.777:steps?1.245:jog?2.838:1.803)
   const a=r.a-r.center,rate=1-Math.exp(-(x||z?18:29)*dt)
@@ -508,7 +508,7 @@ export function walkTrain(w,dt,x,z,jog,photo){
  p.label=deckName(p)
  p.canSit=!!windowAt(p)
  p.car=bus.d===1?7-j:j+1
- p.door=open&&!p.upper&&abs(abs(t)-doorAt)<1.361
+ p.door=open&&!p.upper&&abs(abs(t)-carBay(carModel(j,bus.d)).doorAt)<1.361
  w.bike=false;w.height=feet.y
  Object.assign(w.p,{...eye,a:yaw,b:tilt,cut:null,campusGround:null})
  f.active=r.exterior

@@ -7,6 +7,7 @@ import {parkRiders,parkFrame,parkSteer,parkWheelHeight} from './calRiders.js'
 import {bryantOutings,bryantWheel,lowellGap} from './bryantOutings.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
+import {boardingSpace,platformQueue} from './caltrainPlatform.js'
 import {platformExchange} from './caltrainExchange.js'
 import {zolaGuests} from './zolaPlan.js'
 import {crew499} from './university499Plan.js'
@@ -294,9 +295,10 @@ export class Crowd{
   ])at(x,z,a,act,k)
   // Caltrain passengers, set back from the tactile strip.
   for(let d of [-1,1])for(let v=-138;v<77;v+=r.b(7.152,16.786)){
-   let x=trackX(v,d)-d*r.b(2.971,4.133)
-   if(!platformGrade(x,v))continue
-   at(x,v,(d>0?0:pi)+r.b(-.883,.983),r.pick([looking,looking,coffee,phone]))
+   const z=d===1&&this.nav.city.oldPaloAlto?platformQueue(v):v
+   let x=trackX(z,d)-d*r.b(2.971,4.133)
+   if(!platformGrade(x,z))continue
+   at(x,z,(d>0?0:pi)+r.b(-.883,.983),r.pick([looking,looking,coffee,phone]))
   }
   // Tower Building walk, campus benches and Heritage Park picnic tables.
   this.r=rng(19847)
@@ -826,7 +828,9 @@ export class Crowd{
   const table=g.city.pedestrianPaths
   let row=0
   const add=(x,z,X,Z,width,pitch,tag,y=null)=>{
-   const route=tag==='north'?{...nav,occupied:(x,z,p)=>g.skin(x,z)!==2||nav.occupied(x,z,p)}:nav
+   const west=tag==='caltrain'&&x< -216&&g.city.oldPaloAlto
+   const route=west?{...nav,occupied:(x,z,p)=>boardingSpace(x,z)||nav.occupied(x,z,p)}:
+    tag==='north'?{...nav,occupied:(x,z,p)=>g.skin(x,z)!==2||nav.occupied(x,z,p)}:nav
    const key=table&&[x,z,X,Z,width,tag,y].join(',')
    let lines=table?.[row]?.[0]===key&&table?.[row]?.[1]
    if(!lines){
@@ -882,8 +886,9 @@ export class Crowd{
     add(x+d*8.827,292.11,x+d*8.827,413.19,.953,62.416,'transition')
     add(x+8.341,282.455+d*8.63,x+76.49,282.455+d*8.63,.937,82.48,'transition')
    }
-   const station=d>0?-225.314:-208.024
-   add(station,-137.445,station,76.132,.941,21.529,'caltrain',.458)
+   const west=d>0&&g.city.oldPaloAlto
+   const station=west?-226.149:d>0?-225.314:-208.024
+   add(station,-137.445,station,76.132,west?1.388:.941,21.529,'caltrain',.458)
    const q=new Frame(null,...towerPos)
    let [x,,z]=q.p(3.707+d*.653,0,6.6),[X,,Z]=q.p(2.28+d*.637,0,24.634)
    add(x,z,X,Z,.543,8.748,'tower',.167)

@@ -11,7 +11,7 @@ import {pose,transform,Stride} from '../src/pose.js'
 import {shoulders} from '../src/person.js'
 import {calStop} from '../src/caltrainPlan.js'
 import {calTrip,saloonPose,fleet,service,trainModel} from '../src/train.js'
-import {doorAt,coachFloor,platformFloor,slidingStep} from '../src/caltrainLayout.js'
+import {carBay,carModel,coachFloor,platformFloor,slidingStep} from '../src/caltrainLayout.js'
 import {servicePeriod} from '../src/track.js'
 import {trainPoint} from '../src/caltrainRide.js'
 
@@ -57,7 +57,7 @@ for(const extended of [false,true])for(const k of fleet)for(const l of [0,1,2]){
   let piece
   for(let j=0;j<3;j++){
    const v=b.i[i+j]*5,x=abs(b.v[v]),y=b.v[v+1],z=b.v[v+2]
-   const step=z>1.39&&abs(x-doorAt)<.809&&y>.294&&y<.388
+   const step=z>1.39&&abs(x-carBay(k).doorAt)<.809&&y>.294&&y<.388
    if(j)assert.equal(step,piece)
    piece=step
    if(step)assert(z+.14<1.771)
@@ -121,7 +121,7 @@ for(const d of [-1,1]){
  assert.equal(waiting.size,2)
  // A player blocking this vestibule keeps both people in place. The
  // other platform continues to board on its own departure clock.
- const p=trainPoint(chord,-doorAt,1.81,2.882),crowded={}
+ const p=trainPoint(chord,-carBay(carModel(2,d)).doorAt,1.81,2.882),crowded={}
  for(let i=-8;i<9;i+=.125)platformExchange(crowded,stop(d)+i,(a,x,y,z,yaw,speed)=>{
   if((a.index<55532)===(d<0))assert(!speed&&hypot(x-p.x,z-p.z)>.72)
  },{p})

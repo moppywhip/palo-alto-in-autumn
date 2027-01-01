@@ -169,6 +169,7 @@ struct Hud {
   if(city.trainCar&&w>=832&&!city.third){
    NSString* tip=city.atTrainDoor?@"Walk out the open door":city.windowSeat==2?@"Move to stand up":
     [city.trainLevel isEqualToString:@"Landing"]?@"Turn to change levels":
+    [city.trainLevel isEqualToString:@"Passage"]?@"Continue past the rail":
     city.atPlatform==city.shuttle?@"Exit through a lower door":@"Walk between cars";
    label(tip,box(w*.5-114,y-15,228,30),bold(13),cream,0);
   }

@@ -4,7 +4,7 @@
 import {numberInk} from './caltrainDisplay.js'
 import {M,pi,TAU} from './palette.js'
 import {pic,textFit,sign} from './atlas.js'
-import {accessibleCar,hasCab} from './caltrainLayout.js'
+import {accessibleCar,hasCab,carBay} from './caltrainLayout.js'
 
 export const logo=()=>pic('rail-title',256,122,(
  /** @type {CanvasRenderingContext2D} */ c,/** @type {number} */ w,/** @type {number} */ h)=>{
@@ -49,17 +49,18 @@ export function carLetters(f,key,l){
  if(!l)return
  for(const s of [-1,1]){
   const side=f.sub(0,0,s>0?0:pi)
-  const x=hasCab(key)?s*7.691:-8.07
+  const {doorAt}=carBay(key)
+  const x=hasCab(key)?s*(doorAt+1.724):-(doorAt+1.724)
   side.front(x,2.506,1.522,.893,.482,0xffffff,M.SIGN,logo())
   side.front(0,2.587,1.509,2.348,.301,0x192124,M.MATTE)
   sign(side,0,2.586,1.515,2.211,.19,'CALTRAIN    •    LOCAL',0xffbc49,'Narrow',655,3,true)
   if(key===accessibleCar)for(const d of [-1,1])
-   side.front(d*4.946,2.567,1.517,.455,.303,0xffffff,M.SIGN,restroomMark())
+   side.front(d*(doorAt-1.28),2.567,1.517,.455,.303,0xffffff,M.SIGN,restroomMark())
   if(!hasCab(key))sign(side,-11.793,.822,1.517,.534,.221,numberInk(),0xf5f6f3)
   if(l<2)continue
   if(hasCab(key)){
    for(const b of [-1,1]){
-    const a=s*7.707+b*.187
+    const a=s*(doorAt+1.746)+b*.187
     side.front(a,1.63,1.51,.31,.264,0x959994,M.METAL)
     side.front(a,1.654,1.513,.278,.192,0xe2e2da,M.MATTE)
     side.front(a,1.617,1.514,.142,.09,0x267649,M.MATTE)
@@ -67,9 +68,9 @@ export function carLetters(f,key,l){
    }
   }
   for(const d of [-1,1]){
-   side.front(d*5.347,2.52,1.511,.089,.139,0x22292d,M.MATTE)
-   side.disk(d*5.347,2.523,1.516,.027,.028,0x8b222c,M.MATTE,8)
-   for(let j=0;j<4;j++)side.front(d*4.776,1.075+j*.015,1.512,.369,.006,0xf7d8b6,M.VEHICLE_PAINT)
+   side.front(d*(doorAt-.94),2.52,1.511,.089,.139,0x22292d,M.MATTE)
+   side.disk(d*(doorAt-.94),2.523,1.516,.027,.028,0x8b222c,M.MATTE,8)
+   for(let j=0;j<4;j++)side.front(d*(doorAt-1.57),1.075+j*.015,1.512,.369,.006,0xf7d8b6,M.VEHICLE_PAINT)
   }
  }
 }

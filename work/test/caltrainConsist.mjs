@@ -14,8 +14,8 @@ import {walkingPose,trainPoint} from '../src/caltrainRide.js'
 import {calStop} from '../src/caltrainPlan.js'
 import {windowAt} from '../src/caltrainWalk.js'
 import {occupants} from '../src/caltrainPassengers.js'
-import {bodyEnd,halfCar,carIndex,consistLength,carOffset,carModel,hasCab,bikeCar,accessibleCar,coachFloor,upperFloor,landing,
- windowSide,upperBankAt,bikeStorage,cabExtension,coachWindows} from '../src/caltrainLayout.js'
+import {bodyEnd,halfCar,carIndex,consistLength,carBay,carOffset,carModel,hasCab,bikeCar,accessibleCar,coachFloor,upperFloor,landing,
+ windowSide,priorityTable,lowerTable,upperBankAt,bikeStorage,cabExtension,coachWindows} from '../src/caltrainLayout.js'
 
 const {abs,hypot}=Math
 const near=(a,b,e=.0001)=>assert(abs(a-b)<e,a+' vs '+b)
@@ -89,6 +89,7 @@ for(const d of [-1,1]){
     if(Math.sin(values[4])*values[11]*d<=0)return
     assert(n<7)
     near(z,run.z+carOffset(n,d)*d)
+    assert.equal(values[15],carModel(n,d)===bikeCar?6.07:5.25)
     assert.equal(values[12],current)
     assert.equal(values[14],d>0?6-n:7+n)
     assert.equal(carNumbers[values[14]],(d>0?['308','3076','3075','3073','3072','3071','307']:['301','3011','3012','3013','3015','3016','302'])[n])
@@ -142,7 +143,21 @@ for(const d of [1,-1]){
    assert.equal(coachWindows(key,s,false).length,cycle?6:key===accessibleCar&&s<0?3:5)
   }
   const riders=occupants(key,j)
+  const {doorAt}=carBay(key)
+  for(const p of on(coachFloor))assert(abs(p.x)<doorAt-.986,'Seat overlaps the vestibule')
   for(const [t,l,face,y] of riders)assert(fixed(t,l,y,face),'No seat under rider '+[key,j,t,l,y])
+  for(const table of cycle?[]:key===accessibleCar?[priorityTable]:[-lowerTable,lowerTable]){
+   for(const delta of [-.217,.217]){
+    const u=carOffset(j,d)+table+delta
+    const q=windowAt({u,d,l:.09,upper:false})
+    assert(q&&!q.upper)
+    const t=q.u-carOffset(j,d)
+    assert(fixed(t,q.l,coachFloor,q.facing))
+    assert(!riders.some(([x,z,,y])=>abs(x-t)<.12&&abs(z-q.l)<.57&&y===coachFloor))
+    const s=Math.sign(q.l),eye=(t+q.lean*q.facing)*s
+    assert(coachWindows(key,s,false).some(([x,w])=>abs(x-eye)<w/2-.177),'Window pillar covers lower view')
+   }
+  }
   for(const end of [-1,1])for(const side of [-1,1]){
    const bank=upperBankAt(key,side)
    for(const delta of [-.225,.225]){
@@ -152,6 +167,8 @@ for(const d of [1,-1]){
     near(q.l,side*end*windowSide)
     const t=q.u-carOffset(j,d)
     assert(fixed(t,q.l,upperFloor,q.facing))
+    const eye=t+q.lean*q.facing
+    assert(coachWindows(key,side,true).some(([x,w])=>abs(x-eye)<w/2-.177),'Window pillar covers upper view')
     assert(!riders.some(([x,z,,y])=>abs(x-t)<.12&&abs(z-q.l)<.57&&y===upperFloor))
    }
   }

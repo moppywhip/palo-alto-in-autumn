@@ -316,8 +316,13 @@ export class Follow{
    // the shorter free-motion forecast during a manual camera drag.
    const fast=ride?smooth(5.8,8.07,this.speed):0
    const trail=w.guiding&&!p.deck&&!p.below&&w.lookWait<=0?w.trail:null
-   const steps=trail?(ride?13:11):ride?(fast>0?6:5):close?7:3
-   const h=(ride||trail) ? .065 : clamp(1.79/max(.1,this.speed),.209,.301)/steps
+   // While the platform lens extends, it can move faster than the
+   // walker. Look past the end of that motion so a post beside the
+   // door never lies between the player and the newly extended eye.
+   const exit=w.trainExit&&!ride&&!trail?
+    (1-smooth(1,2,w.trainExit.progress))*(1-smooth(.22,1.06,abs(this.omega))):0
+   const steps=trail?(ride?13:11):ride?(fast>0?6:5):exit>0?12:close?7:3
+   const h=(ride||trail) ? .065 : mix(clamp(1.79/max(.1,this.speed),.209,.301),.826,exit)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut,deck:p.deck}
@@ -360,7 +365,8 @@ export class Follow{
     const hit=forecast(x,y,z,X,dy,Z,i*h)
     if(hit>=0&&hit<.982){
      const gap=ride?max(.008,hit*reach-this.speed*mix(.112,.026,tunnel)):max(.039,hit*reach-.072)
-     const blend=trail?smooth(.112,ride?.848:.713,i*h):smooth(ride?.216+.029*fast:.246,.369+.067*fast,i*h)
+     const blend=trail?smooth(.112,ride?.848:.713,i*h):ride?
+      smooth(.216+.029*fast,.369+.067*fast,i*h):smooth(.246+.042*exit,.369+.471*exit,i*h)
      const contact=mix(gap,reach,blend)
      desired=min(desired,contact)
     }

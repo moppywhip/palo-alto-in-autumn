@@ -6,11 +6,12 @@ import {World} from '../src/world.js'
 import {Walker} from '../src/walker.js'
 import {servicePeriod} from '../src/track.js'
 import {service,paloStop,saloonPose,calTrip} from '../src/train.js'
+import {southernOutings} from '../src/outings.js'
 import {calStop} from '../src/caltrainPlan.js'
-import {doorAt,coachFloor,upperFloor,platformFloor,carOffset,carModel,cabStation,halfCar,
+import {carBay,doorAt,coachFloor,upperFloor,platformFloor,carOffset,carModel,cabStation,halfCar,
  coachCar,accessibleCar,bikeCar,cabEnd,landing,upperTable} from '../src/caltrainLayout.js'
 import {caltrainWait,trainPoint,walkingPose} from '../src/caltrainRide.js'
-import {atFoot,walkingFloor} from '../src/caltrainWalk.js'
+import {atFoot,walkingFloor,deckName} from '../src/caltrainWalk.js'
 import {railRadius,railAim} from '../src/caltrainCamera.js'
 import {switchCoachView} from '../src/shuttleRide.js'
 import {delta} from '../src/walk.js'
@@ -27,7 +28,7 @@ let frames=0,doors=0,runs=0,outside=0,peak=0,maxBoard=0
 let dt=1/60
 function start({d,z,due},j,s,at=0,offset=0,third=true){
  const c=saloonPose(z,d,j)
- const p=trainPoint(c,s*doorAt+offset,platformFloor,3.054)
+ const p=trainPoint(c,s*carBay(carModel(j,d)).doorAt+offset,platformFloor,3.054)
  life.time=due+at;life.railOffset=0;life.railTail=null
  a.follow.enabled=third
  a.go({x:p.x,z:p.z,a:delta(c.angle-PI/2),b:-.025})
@@ -75,7 +76,7 @@ function enter(station,j,s,offset=0,third=true,at=0){
  assert.equal(foot().car,station.d>0?7-j:j+1)
  assert.equal(atFoot(foot()).j,j)
  assert(!foot().auto&&!foot().chair&&!foot().upper)
- near(foot().u,carOffset(j,station.d)+s*doorAt+offset,.074)
+ near(foot().u,carOffset(j,station.d)+s*carBay(carModel(j,station.d)).doorAt+offset,.074)
  near(a.p.y,c.y+coachFloor+1.636,.018)
  assert(!a.follow.active)
  doors++
@@ -99,10 +100,42 @@ function exit(){
 
 for(const station of stations){
  const {d,k}=station
+ // The Explore jump should let you hold Forward at the marked door.
+ const target=southernOutings.find(v=>v.id===(k===3?'walk:rail-palo':'walk:rail-cal'))
+ const forward=trainPoint(saloonPose(station.z,d,3),doorAt,platformFloor,3.054)
+ near(target.x,forward.x,.002)
+ near(target.z,forward.z,.002)
+ life.time=station.due-3;life.railOffset=0
+ a.go(target)
+ forTime(1.9,1)
+ assert(foot()&&atFoot(foot()).j===3&&!foot().upper)
+ near(foot().u,doorAt,.012)
+ a.go(0)
  const order=[0,1,2,3,4,5,6].map(i=>carModel(i,d))
  assert.deepEqual(order,d>0?[14,bikeCar,coachCar,coachCar,bikeCar,accessibleCar,15]:
   [19,accessibleCar,bikeCar,coachCar,coachCar,bikeCar,15])
  for(let j=0;j<=6;j++)for(const s of [-1,1]){
+  const key=carModel(j,d),{lowerEnd,turn}=carBay(key)
+  const label=x=>deckName({u:carOffset(j,d)+x*s,l:-s*.51,d,upper:false})
+  assert.equal(label(lowerEnd+.081),'Passage')
+  assert.equal(label(turn-.011),'Passage')
+  assert.equal(label(turn+.011),'Landing')
+  if(k===3){
+   const c=saloonPose(station.z,d,j)
+   const p=trainPoint(c,s*carBay(key).doorAt,platformFloor,3.054)
+   // Test both edges of the full moving lane. The closer lane used to
+   // push players into the jamb when they began walking from the map.
+   for(const {path,tag} of life.crowd.ways){
+    if(tag!=='caltrain'||path.f.x> -216)continue
+    const {f,start,track,D}=path
+    for(const [i,v] of track.entries()){
+     if(abs(f.z+start+D*i-p.z)>1.145)continue
+     assert(f.x-v.t-v.left<p.x-.917)
+     assert(f.x-v.t-v.right<p.x-.917)
+    }
+   }
+   assert(!life.crowd.static.some(q=>hypot(q.x-p.x,q.z-p.z)<.861))
+  }
   dt=1/[30,60,120][j%3]
   enter(station,j,s,.294*s)
   // Walking right back out should not require a trip down the line.
@@ -196,7 +229,7 @@ for(const station of stations)for(const s of [-1,1]){
  assert(!p.chair&&!p.standing)
  toward('u',base-9.592*s)
  toward('l',.554*s)
- toward('u',base-doorAt*s)
+ toward('u',base-carBay(carModel(j,d)).doorAt*s)
  assert(!p.upper)
  near(walkingFloor(p),coachFloor)
  // The corridor appears continuous through the model's station changes.

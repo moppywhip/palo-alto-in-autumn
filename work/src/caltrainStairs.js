@@ -9,7 +9,7 @@ import {sign} from './atlas.js'
 import {screenUV,numberInk} from './caltrainDisplay.js'
 import {tintedPane} from './shuttleCabin.js'
 import {vestibuleTrim} from './caltrainCabinDetails.js'
-import {coachFloor,upperFloor,landing,lowerEnd,upperEnd,stairStart,
+import {coachFloor,upperFloor,landing,carBay,
  lowerSteps,upperSteps,stairSide,cabEnd,bodyEnd,halfCar} from './caltrainLayout.js'
 
 const steel=0xb6baba,ivory=0xe6e3da,black=0x20292d,floor=0x403e3c,edge=0xd2cdbb
@@ -25,8 +25,9 @@ function indicator(f,l){
  }
 }
 
-/** @param {Frame} q @param {Detail} l @param {boolean} up */
-function steps(q,l,up){
+/** @param {Frame} q @param {Detail} l @param {boolean} up @param {number} key */
+function steps(q,l,up,key){
+ const {stairStart,lowerEnd,upperEnd}=carBay(key)
  const end=up?upperEnd:lowerEnd,n=up?upperSteps:lowerSteps
  const start=up?upperFloor:coachFloor,run=(end-stairStart)/n,rise=(landing-start)/n
  const z=(up?1:-1)*stairSide
@@ -65,11 +66,11 @@ function steps(q,l,up){
  }
 }
 
-/** @param {Frame} q @param {Detail} l */
-export function stairwell(q,l){
- steps(q,l,false)
- steps(q,l,true)
- const low=stairStart,mid=lowerEnd,top=upperEnd
+/** @param {Frame} q @param {Detail} l @param {number} key */
+export function stairwell(q,l,key){
+ steps(q,l,false,key)
+ steps(q,l,true,key)
+ const {stairStart:low,lowerEnd:mid,upperEnd:top,doorAt}=carBay(key)
  // Cabinets below the return flight and along the stringers.
  q.box(low+.117,1.477,.677,.234,1.86,1.342,ivory,M.CABIN)
  q.box((low+mid)/2,1.631,-1.215,mid-low,2.147,.288,ivory,M.CABIN)
@@ -114,7 +115,7 @@ export function stairwell(q,l){
   sign(over,.396,4.416,.055,.207,.065,'EXIT',white,'Narrow',746,4,true)
   over.box(.532,4.416,.056,.013,.058,.009,white,M.GLOW)
   for(const s of [-1,1])over.pipe([.532,4.389,.058],[.532+.025*s,4.413,.058],.007,white,M.GLOW,.007,6)
-  vestibuleTrim(q)
+  vestibuleTrim(q,low,doorAt)
   for(const v of [-1,1]){
    q.box(low+.106,3.301,.553+v*.524,.06,1.261,.061,steel,M.METAL)
    q.pole(low-.229,.555+v*.523,upperFloor,1.211,.021,steel,M.CHROME,.021,9)
@@ -126,6 +127,7 @@ export function stairwell(q,l){
 
 /** @param {Frame} q @param {Detail} l @param {number} key @param {boolean} cab */
 export function endLanding(q,l,key,cab){
+ const {upperEnd}=carBay(key)
  const end=cab?cabEnd:bodyEnd(key),run=end-upperEnd
  q.box(upperEnd+run/2,landing-.104,0,run,.208,2.818,floor,M.RAIL_FLOOR)
  q.box(upperEnd+run/2,.769,0,run,.666,2.683,equipment,M.MATTE)

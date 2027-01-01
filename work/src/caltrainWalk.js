@@ -5,22 +5,23 @@
 /** @typedef {{u:number,l:number,d:number,upper:boolean}} Footing */
 /** @typedef {{u:number,l:number,facing:number,upper:boolean,lean?:number}} WindowSeat */
 import {abs,clamp,max,min,mix,smooth} from './palette.js'
-import {cabStation,bodyEnd,doorAt,carOffset,carIndex,carModel,windowPlace,windowSide,coachWindows,
+import {cabStation,bodyEnd,carBay,carOffset,carIndex,carModel,windowPlace,windowSide,coachWindows,
  upperFloor,landing,coachFloor,slidingStep,platformFloor,upperBankAt,
- stairStart,lowerEnd,upperEnd,cabEnd,bikeCar,accessibleCar} from './caltrainLayout.js'
+ lowerTable,priorityTable,windowLean,cabEnd,bikeCar,accessibleCar} from './caltrainLayout.js'
 
 export const doorClear=.461,transfer=2.494,innerLimit=1.115
-const reach=cabStation+cabEnd-.263,turn=upperEnd+.187
+const reach=cabStation+cabEnd-.263
 
 /** @param {Footing} p */
 export function atFoot(p){
  const j=carIndex(p.u,p.d),t=p.u-carOffset(j,p.d)
- return {j,t,x:abs(t),end:t<0?-1:1}
+ return {j,t,x:abs(t),end:t<0?-1:1,key:carModel(j,p.d)}
 }
 
 /** @param {Footing} p */
 export function walkingFloor(p){
- const {x}=atFoot(p)
+ const {x,key}=atFoot(p)
+ const {stairStart,lowerEnd,upperEnd}=carBay(key)
  if(x>upperEnd)return landing
  // Interpolate at the tread noses, leaving the head's path continuous.
  if(p.upper)return mix(upperFloor,landing,clamp((x-stairStart+.126)/(upperEnd-stairStart)))
@@ -32,9 +33,11 @@ export function walkingFloor(p){
 
 /** @param {Footing} p */
 export function deckName(p){
- const {x,j}=atFoot(p)
- if(x>bodyEnd(carModel(j,p.d))-.253)return 'Gangway'
- if(x>(p.upper?upperEnd:lowerEnd)-.108)return 'Landing'
+ const {x,key}=atFoot(p)
+ const {stairStart,lowerEnd,turn}=carBay(key)
+ if(x>bodyEnd(key)-.253)return 'Gangway'
+ if(x>=turn)return 'Landing'
+ if(!p.upper&&x>lowerEnd-.108)return 'Passage'
  if(x>stairStart-.12)return 'Stairs'
  return p.upper?'Upper level':'Lower level'
 }
@@ -50,49 +53,48 @@ export function deckName(p){
  */
 export function aisle(t,key,upper,open){
  const x=abs(t),end=t<0?-1:1
+ const {doorAt,stairStart,lowerEnd,upperEnd,turn}=carBay(key)
  if(x>=turn){
   // The bike car's pairs around the end table leave a narrower aisle.
   const side=key===bikeCar?
    .526-.304*smooth(10.228,10.592,x)+.081*smooth(12.311,12.461,x):
-   .831-.309*smooth(9.529,9.671,x)-.219*smooth(11.71,12.024,x)
+   .831-.309*smooth(8.706,8.84,x)-.219*smooth(11.71,12.024,x)
   return [-side,side]
  }
- if(x>=6.8){
+ const ahead=x-stairStart
+ if(ahead>=-.35){
   const s=upper?end:-end
   const approach=.819+.143*(upper?0:smooth(lowerEnd,upperEnd,x))
-  const limit=mix(approach,key===bikeCar?.526:.831,smooth(8.889,9.245,x))
+  const limit=mix(approach,key===bikeCar?.526:.831,smooth(upperEnd-.277,upperEnd+.079,x))
   return s===1?[.253,limit]:[-limit,-.253]
  }
  if(upper){
-  const width=.238+.294*smooth(4.787,5.286,x)
-  const guide=mix(-width,.253,smooth(6.051,6.8,x)),far=mix(width,.819,smooth(6.294,6.8,x))
+  const width=.238+.294*smooth(4.369,4.749,x-(key===bikeCar?.73:0))
+  const guide=mix(-width,.253,smooth(-1.099,-.35,ahead)),far=mix(width,.819,smooth(-.856,-.35,ahead))
   return end===1?[guide,far]:[-far,-guide]
  }
- if(x>=5.493){
-  const width=mix(.242,innerLimit,smooth(5.493,5.916,x))
+ if(x>=doorAt-.789){
+  const width=mix(.228,innerLimit,smooth(doorAt-.789,doorAt-.46,x))
   const side=open&&abs(x-doorAt)<=doorClear?transfer:width
   if(!open||abs(x-doorAt)>doorClear){
-   const h=smooth(6.405,6.8,x)
+   const h=smooth(.461,.687,x-doorAt)
    const inside=mix(width,-.253,h),outside=mix(width,.819,h)
    return end===1?[-outside,inside]:[-inside,outside]
   }
   return [-width,side]
  }
- const clear=smooth(3.821,4.413,x)*(1-smooth(4.616,5.153,x))
- let left=.228+.86*clear,right=left
  if(key===bikeCar){
-  left=right=.429-.201*smooth(4.56,4.92,x)
- }else if(key===accessibleCar){
-  if(t>0){
-   // Recess for the accessible toilet. The opposite side of the aisle
-   // is open for the full length of the wheelchair bays.
-   const protrusion=smooth(1.619,2.327,t)*(1-smooth(4.933,5.318,t))
-   left=.228-.517*protrusion
-   right=.228+.497*smooth(1.23,1.872,t)*(1-smooth(4.825,5.284,t))
-  }else right=min(.849,max(right,.224+.442*smooth(1.15,2.16,x)*(1-smooth(4.692,5.002,x))))
- }else if(end>0)left=min(left,.867)
- else right=min(right,.867)
- return [-left,right]
+  const width=.429-.201*smooth(4.56,4.92,x)
+  return [-width,width]
+ }
+ if(key===accessibleCar){
+  // Curved end of the WC beside the three single seats. Keep a
+  // continuous route around it at the two priority spaces.
+  const pod=smooth(.108,.705,t)*(1-smooth(3.777,4.397,t))
+  const space=smooth(-.704,-.146,t)*(1-smooth(3.883,4.397,t))
+  return [-.228+.513*pod,.228+.447*space]
+ }
+ return [-.228,.228]
 }
 
 /**
@@ -112,13 +114,14 @@ export function stepAlong(p,du,dl,open){
   // Once beyond a jamb, sliding along it should never shove the walker
   // sideways into the moving panels. Only the outside foot can release.
   if(p.l>innerLimit&&open&&!p.upper){
+   const {doorAt}=carBay(carModel(j,d))
    const x=t<0?-doorAt:doorAt
    t=clamp(t,x-doorClear+.000001,x+doorClear-.000001)
    u=centre+t
   }
   const old=atFoot(p)
   let upper=p.upper
-  if(old.x>=turn||old.j!==j)upper=(t<0?-p.l:p.l)>.013
+  if(old.x>=carBay(old.key).turn||old.j!==j)upper=(t<0?-p.l:p.l)>.013
   const [lo,hi]=aisle(t,carModel(j,d),upper,open)
   const next=clamp(p.l+dz,lo,hi),steer=abs(dx)*1.254+abs(dz)
   // Project into a narrower section at walking speed. Keep the old
@@ -150,7 +153,7 @@ function towardPane(key,t,facing){
 export function windowAt(p){
  const {d}=p
  const {x,end,j}=atFoot(p)
- // The lower end pairs and both banks of upstairs tables have space
+ // Both the lower and upper booths have space
  // between the rows to step in without passing through a seat back.
  const base=carOffset(j,d)
  const key=carModel(j,d)
@@ -165,9 +168,14 @@ export function windowAt(p){
     lean:towardPane(key,a,facing)}
   }
  }
- if(!p.upper&&x>3.461&&x<4.943&&key!==bikeCar&&key!==accessibleCar){
-  return {u:base+end*windowPlace,l:j===3||p.l>=-.069?windowSide:-windowSide,
-   facing:end,upper:false}
+ if(!p.upper&&key===accessibleCar&&Math.abs(p.u-base-priorityTable)<.61){
+  const facing=p.u-base<priorityTable?1:-1
+  return {u:base+priorityTable-.624*facing,l:windowSide,facing,upper:false,lean:windowLean}
+ }
+ if(!p.upper&&key!==bikeCar&&key!==accessibleCar&&abs(x-lowerTable)<.68){
+  const facing=x<lowerTable?end:-end
+  return {u:base+end*lowerTable-facing*(lowerTable-windowPlace),
+   l:end*windowSide,facing,upper:false,lean:windowLean}
  }
  return null
 }

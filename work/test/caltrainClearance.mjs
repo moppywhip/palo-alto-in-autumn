@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {trainModel} from '../src/train.js'
 import {setPrinter} from '../src/atlas.js'
 import {aisle,walkingFloor} from '../src/caltrainWalk.js'
-import {fleet,hasCab,upperEnd,cabEnd,halfCar,coachLength,cabExtension} from '../src/caltrainLayout.js'
+import {fleet,hasCab,carBay,carOffset,carModel,cabEnd,halfCar,coachLength,cabExtension} from '../src/caltrainLayout.js'
 const {abs,min,max}=Math
 setPrinter(()=>[0,0,1,1])
 
@@ -47,6 +47,11 @@ function trace(rows,x,z,y){
 
 let measured=0,head=9,step=0
 for(const key of fleet)for(const l of [1,2]){
+ const {upperEnd}=carBay(key)
+ const route=key===19?-1:1
+ const j=Array.from({length:7},(_,j)=>j).find(i=>carModel(i,route)===key)
+ assert.notEqual(j,undefined)
+ const base=carOffset(j,route)
  const rows=geometry(key,l)
  for(const upper of [false,true])for(const d of [-1,1]){
   const end=upper?upperEnd:hasCab(key)&&d>0?cabEnd-.259:halfCar(key)
@@ -56,7 +61,7 @@ for(const key of fleet)for(const l of [1,2]){
    assert(hi>lo)
    for(const frac of [.002,.23,.5,.77,.998]){
     const z=lo+frac*(hi-lo)
-    const expected=walkingFloor({u:t,d:1,l:z,upper})
+    const expected=walkingFloor({u:base+t,d:route,l:z,upper})
     const {floor,roof}=trace(rows,t,z,expected)
     head=min(head,roof-expected)
     step=max(step,abs(expected-floor))

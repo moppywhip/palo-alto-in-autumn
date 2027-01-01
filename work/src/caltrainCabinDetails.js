@@ -52,9 +52,9 @@ function power(){
   textFit(c,'Below seats',115,45,121,16,'Sans',580)
  })
 }
-/** @param {Frame} q @param {Detail} l @param {number} s */
-export function divider(q,l,s){
- const f=q.sub(5.342,.886*s,-pi/2)
+/** @param {Frame} q @param {Detail} l @param {number} s @param {number} door */
+export function divider(q,l,s,door){
+ const f=q.sub(door-.918,.886*s,-pi/2)
  f.box(0,1.021,0,.936,.634,.077,inside,M.CABIN)
  f.box(0,2.65,0,.951,.355,.11,inside,M.CABIN)
  f.box(0,1.314,0,.947,.052,.098,steel,M.METAL)
@@ -99,9 +99,9 @@ export function doorHardware(q,j,s){
  gasket(insideFace,-j,1.846,-1.535,.471,1.077,.085)
  gasket(q,j,1.846,1.583,.471,1.077,.085)
 }
-/** @param {Frame} q */
-export function vestibuleTrim(q){
- const face=q.sub(7.15,0,pi/2,-.19)
+/** @param {Frame} q @param {number} low @param {number} door */
+export function vestibuleTrim(q,low,door){
+ const face=q.sub(low,0,pi/2,-.19)
  const cabinet=face.sub(.69,.064)
  cabinet.front(0,2.22,.01,.329,.072,0xf2eddf)
  sign(cabinet,0,2.22,.013,.296,.038,'STAIRWAY',trim,'Narrow',655,2)
@@ -122,9 +122,9 @@ export function vestibuleTrim(q){
  for(let j=0;j<4;j++)release.front(0,2.543-j*.009,.042,.07,.003,trim)
  // Paired ceiling sensors and recessed LED downlights in the vestibule.
  for(const d of [-1,1]){
-  q.pole(6.315,.321*d,2.492,.036,.068,inside,M.CABIN,.068,10)
-  q.pole(6.315,.321*d,2.489,.012,.051,0xfff1dc,M.GLOW,.051,10)
-  q.pole(5.53,.153*d,2.472,.058,.061,inside,M.CABIN,.066,11)
-  q.ball(5.53,2.47,.153*d,.043,rubber,M.GLASS,.046,.043,9)
+  q.pole(door,.321*d,2.492,.036,.068,inside,M.CABIN,.068,10)
+  q.pole(door,.321*d,2.489,.012,.051,0xfff1dc,M.GLOW,.051,10)
+  q.pole(door-.785,.153*d,2.472,.058,.061,inside,M.CABIN,.066,11)
+  q.ball(door-.785,2.47,.153*d,.043,rubber,M.GLASS,.046,.043,9)
  }
 }

@@ -5,7 +5,7 @@ import {M,pi,cos,sin} from './palette.js'
 import {sign} from './atlas.js'
 import {race,gravel,cityBike,roadBike} from './roadbike.js'
 import {foldedSeat} from './caltrainSeats.js'
-import {coachFloor,bikeStorage,priorityJump} from './caltrainLayout.js'
+import {coachFloor,bikeStorage,priorityJump,priorityInner} from './caltrainLayout.js'
 import {bikeMark,restroomMark} from './caltrainDecals.js'
 
 const steel=0xaaaead,ink=0x243443,ivory=0xeae7db,blue=0x345d85,orange=0xe89324
@@ -65,7 +65,7 @@ export function bikeBays(f,l){
 export function mobilityBays(f,l){
  // The WC pod faces the open boarding area across the aisle. A curved
  // leading corner opens the approach to a recessed sliding door.
- const q=f.sub(0,0,0,coachFloor)
+ const q=f.sub(-1.387,0,0,coachFloor)
  q.box(3.643,.983,-.803,2.695,1.962,1.04,ivory,M.CABIN)
  for(const d of [-1,1]){
   const x=d===1?4.444:2.845
@@ -89,15 +89,16 @@ export function mobilityBays(f,l){
   sign(q,3.645,1.191,.063,.428,.069,'RESTROOM',ink,'Narrow',720,1)
   for(let j=0;j<9;j++)q.box(3.646,.25+j*.024,.064,.578,.01,.014,seam,M.METAL)
  }
- const wall=q.sub(0,0,pi)
- for(const x of priorityJump)foldedSeat(wall.sub(x,-1.268),l)
- for(const x of [-3.642,3.641]){
-  wall.front(x,1.138,-1.317,2.049,.242,blue,M.MATTE)
-  sign(wall,x,1.14,-1.311,1.779,.111,'PRIORITY SEATING',white,'Sans',657,3)
-  for(const s of [-1,1]){
-   wall.box(x,.009,-.894+s*.369,1.979,.012,.028,0xe8bf67,M.MATTE)
-   wall.box(x+s*.992,.011,-.894,.027,.015,.764,0xe8bf67,M.MATTE)
+ for(const [s,seats,c] of /** @type {const} */ ([[-1,priorityJump,-3.367],[1,priorityInner,.193]])){
+  const wall=f.sub(0,0,s===-1?0:pi,coachFloor)
+  for(const x of seats)foldedSeat(wall.sub(-x*s,-1.268),l)
+  const x=-c*s
+  wall.front(x,1.138,-1.317,1.507,.242,blue)
+  sign(wall,x,1.14,-1.311,1.416,.109,'PRIORITY SEATING',white,'Sans',657,3)
+  for(const v of [-1,1]){
+   wall.box(x,.009,-.894+v*.327,1.472,.012,.028,0xe8bf67,M.MATTE)
+   wall.box(x+v*.733,.011,-.894,.027,.015,.667,0xe8bf67,M.MATTE)
   }
-  wall.pole(x+.979,-1.131,0,1.85,.021,steel,M.CHROME,.021,9)
+  wall.pole(x+.754,-1.131,0,1.85,.021,steel,M.CHROME,.021,9)
  }
 }

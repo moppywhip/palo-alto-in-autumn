@@ -18,7 +18,7 @@ struct PlatformWalk {
  }
  void check(int from){
   float due=from==3?6.f:123.52348f;
-  const float station=from==3?-32.21f:2601.187f;
+  const float station=from==3?-32.21f:2601.2f;
   time=due;
   NSString* key=from==3?@"walk:rail-palo":@"walk:rail-cal";
   int index=0;
@@ -35,11 +35,12 @@ struct PlatformWalk {
   }
   if(cars.size()!=7)fail([NSString stringWithFormat:@"Found %lu vehicles on platform %d",cars.size(),from]);
   for(const auto& c:cars){
+   if(fabsf(c.data[7]-(c.key==16?6.07f:5.25f))>.0001f)fail(@"Unregistered entrance");
    const float yaw=c.angle+(c.data[3]<0?float(M_PI):0),U=cosf(yaw),V=sinf(yaw);
    for(const float side:{-1.f,1.f}){
     for(const float look:{0.f,1.57f,3.14159f}){
      auto pos=[&](float offset){
-      return float2{c.x+side*6.318f*U-offset*V,c.z+side*6.318f*V+offset*U};
+      return float2{c.x+side*c.data[7]*U-offset*V,c.z+side*c.data[7]*V+offset*U};
      };
      time=due-3.42f;
      auto start=pos(3.054f);
@@ -60,10 +61,12 @@ struct PlatformWalk {
      for(int i=0;i<103;i++)walk(1,a);
      if(!city.trainCar||city.third||city.p.y<2.45f||!city.atPlatform)
       fail([NSString stringWithFormat:@"No entry at station %d, %.3f yaw %.2f, player %.2f %.2f",from,start.y,look,city.p.x,city.p.z]);
-     for(int i=0;i<118;i++)walk(-1,b);
+     // Keep moving for a short time after the third-person view
+     // returns. The last correction can otherwise outlast this test.
+     for(int i=0;i<166;i++)walk(-1,b);
      if(city.shuttle||city.trainCar||!city.third||fabsf(city.p.y-2.091f)>.1f)
       fail([NSString stringWithFormat:@"No exit at station %d, %.3f yaw %.2f",from,start.y,look]);
-     if(closest<1.68f||a>.281f||b>.285f)
+     if(closest<1.68f||a>.222f||b>.222f)
       printf("Check %d z %.2f yaw %.2f, entry %.3f exit %.3f clearance %.3f\n",from,start.y,look,a,b,closest);
      entry=std::max(entry,a);exit=std::max(exit,b);nearby=std::min(nearby,closest);doors++;
     }
@@ -84,7 +87,7 @@ int main(int argc,char** argv){
   walk.check(3);
   walk.check(4);
   if(walk.doors!=84)fail(@"Some doorways were skipped");
-  if(walk.entry>.285f||walk.exit>.285f)fail(@"Platform camera jumped");
+  if(walk.entry>.223f||walk.exit>.223f)fail(@"Platform camera jumped");
   if(walk.nearby<1.72f)fail(@"Platform camera crossed the side of the train");
  }
 }

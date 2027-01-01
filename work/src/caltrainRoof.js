@@ -7,8 +7,8 @@ import {sign} from './atlas.js'
 const steel=0xb1b6b5,inside=0xeae7de,silver=0xa4a7a6
 const light=0xfff6e6,red=0xbf252a
 
-/** @param {Frame} f @param {Detail} l @param {number} a @param {number} b */
-export function roof(f,l,a,b){
+/** @param {Frame} f @param {Detail} l @param {number} a @param {number} b @param {number} stairStart */
+export function roof(f,l,a,b,stairStart){
  // Profile from centre to eaves. A continuous vaulted ceiling gives
  // standing room in the aisle even under the upper saloon's roof.
  const outer=[[0,4.74],[1,4.74],[1.272,4.702],[1.417,4.611],[1.499,4.475]]
@@ -35,12 +35,12 @@ export function roof(f,l,a,b){
   // Recessed linear fixtures end just before the stairwell. A short
   // green section marks the route to the doors at the left end.
   q.box(0,4.65,.334,18.371,.046,.121,steel,M.METAL)
-  q.box(0,4.625,.334,12.883,.022,.094,light,M.GLOW)
-  q.box(6.753,4.625,.334,.621,.022,.094,light,M.GLOW)
-  q.box(-6.753,4.625,.334,.621,.022,.094,0x4eed74,M.GLOW)
-  q.box(0,4.358,1.244,14.292,.047,.232,inside,M.CABIN)
-  q.box(0,4.353,1.135,14.292,.064,.048,inside,M.CABIN)
-  q.box(0,4.331,1.247,14.281,.013,.118,light,M.GLOW)
+  q.box(0,4.625,.334,2*stairStart-1.421,.022,.094,light,M.GLOW)
+  q.box((stairStart-.4),4.625,.334,.621,.022,.094,light,M.GLOW)
+  q.box(-(stairStart-.4),4.625,.334,.621,.022,.094,0x4eed74,M.GLOW)
+  q.box(0,4.358,1.244,2*stairStart-.008,.047,.232,inside,M.CABIN)
+  q.box(0,4.353,1.135,2*stairStart-.008,.064,.048,inside,M.CABIN)
+  q.box(0,4.331,1.247,2*stairStart-.019,.013,.118,light,M.GLOW)
   rack(q,l)
  }
 }

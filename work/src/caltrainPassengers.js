@@ -4,7 +4,7 @@ import {pi,hypot,abs} from './palette.js'
 import {phone,coffee,looking} from './pose.js'
 import {coachGroup} from './shuttleSeats.js'
 import {trainPoint} from './caltrainRide.js'
-import {coachFloor,upperFloor,windowSide,windowPlace,lowerRows,upperBankAt,bikeCar,accessibleCar} from './caltrainLayout.js'
+import {coachFloor,upperFloor,windowSide,lowerRows,priorityPairs,upperBankAt,bikeCar,accessibleCar} from './caltrainLayout.js'
 import {calOffset} from './calUnderCuts.js'
 
 const waiting=[
@@ -38,14 +38,13 @@ export function stationPassengers(crowd){
   crowd.static.push({x,y,z,a,act,k,c,s,index:54370+i,phase:i*2.577%6.28,delta:i*.725%1})
  }
 }
-// Keep the two lower walk-up pairs and all four upper window tables
-// available. The remaining riders sit above and below the same axles.
-const low=[
- [-lowerRows[2][0],-windowSide,-1,coachFloor],
- [lowerRows[0][0],-windowSide,-1,coachFloor],
- [lowerRows[1][0],windowSide,1,coachFloor]
-]
-const centre=low.concat([[windowPlace,-windowSide,1,coachFloor],[-windowPlace,-windowSide,-1,coachFloor]])
+// The lower booth seats must stay free for boarding from either end.
+function atRow([x,dir],side){
+ return [x*side,side*windowSide,dir*side,coachFloor]
+}
+const low=[atRow(lowerRows[0],-1),atRow(lowerRows[2],1),atRow(lowerRows[7],1)]
+const centre=low.concat([atRow(lowerRows[3],-1),atRow(lowerRows[6],-1)])
+const accessible=[atRow(priorityPairs[0],1),atRow(priorityPairs[3],1)]
 // Use only untabled rows. Keeping both halves of a table vacant also
 // keeps the window-seat transition clear of passing heads and hands.
 const patterns=[
@@ -57,7 +56,7 @@ const layouts=new Map()
 export function occupants(key,j){
  const id=key*10+j
  if(!layouts.has(id)){
-  const lower=key===bikeCar?[]:key===accessibleCar?low.slice(0,2):j===3?centre:low
+  const lower=key===bikeCar?[]:key===accessibleCar?accessible:j===3?centre:low
   const upstairs=patterns[j%patterns.length].map(([index,side,end,l=windowSide])=>{
    const [x,d]=upperBankAt(key,side*end).free[index]
    return [x*end,l*side,d*end,upperFloor]

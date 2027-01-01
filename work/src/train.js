@@ -8,8 +8,8 @@ import {passengerCabin} from './caltrainCoach.js'
 import {cab} from './caltrainCab.js'
 import {screenRow,numberRow} from './caltrainDisplay.js'
 import {carLetters} from './caltrainDecals.js'
-import {coachCar,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,doorAt,
- hasCab,cabExtension,highDoor,bayTable,bayWidth,coachWindows} from './caltrainLayout.js'
+import {coachCar,bodyEnd,cabStation,truckAt,cabTruck,fleet,bikeCar,carModel,carOffset,carBay,
+ hasCab,cabExtension,bayTable,bayWidth,coachWindows} from './caltrainLayout.js'
 import {coachWalls} from './caltrainWindows.js'
 import {pi,abs,sin,cos,atan2,mix,hypot,clamp,round,smooth,M,max,min} from './palette.js'
 // Seven individual rigid bodies carried by pairs of bogies. A unit in the
@@ -43,6 +43,7 @@ function pantograph(q,l,extended){
 // leaves stay registered as a train crosses the detail boundary.
 /** @param {Frame} q @param {number} key @param {number} lo @param {number} hi */
 function distant(q,key,lo,hi){
+ const {doorAt,highDoor}=carBay(key)
  const w=hi-lo,c=(hi+lo)/2,glass=0x384955
  q.box(c,2.464,0,w,4.02,2.997,body,M.VEHICLE_PAINT)
  q.box(c,4.547,0,w,.338,2.773,silver,M.METAL)
@@ -196,7 +197,7 @@ function drawTrain(scene,x,z,d,train,extended){
   const rear=j===6
   const key=carModel(j,d)
   const c=coachPose(y,d,rear,extended,key)
-  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1,display,0,numberRow(j,d))
+  scene.push(key,c.x,c.y,c.z,c.angle,0xffffff,1,4,c.pitch,train.door,train.v*(rear?-1:1),rear?-1:1,display,0,numberRow(j,d),carBay(key).doorAt)
   if(extended&&hypot(c.x-x,c.z-z)<93)
    scene.railCabins?.push({...c,d,j,key})
  }

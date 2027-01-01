@@ -9,7 +9,7 @@ import {servicePeriod,gateClosed} from '../src/track.js'
 import {service,paloStop,coachPose,calTrip,railTraffic,trainRange,fleet} from '../src/train.js'
 import {trainPassengers} from '../src/caltrainPassengers.js'
 import {calStop} from '../src/caltrainPlan.js'
-import {doorAt,coachFloor,windowSide,windowPlace} from '../src/caltrainLayout.js'
+import {doorAt,coachFloor,windowSide,windowPlace,windowLean,carBay} from '../src/caltrainLayout.js'
 import {caltrainWait,trainPoint} from '../src/caltrainRide.js'
 import {switchCoachView} from '../src/shuttleRide.js'
 import {railRadius,railAim,railYaw,railPitch} from '../src/caltrainCamera.js'
@@ -38,6 +38,7 @@ setPrinter(()=>[0,0,1,1])
 // each vestibule at eye height, through to the far side of the aisle.
 // The head and trailer are placed in opposite directions on the track.
 for(const k of fleet)for(const l of [1,2]){
+ const {doorAt}=carBay(k)
  const b=life.model(k,l),panes=Array.from({length:b.vi},(_,j)=>b.n[4*j+3]).filter(m=>m===78)
  assert(panes.length>=24*4,'Missing double-deck glazing on '+k)
  if(k===18)continue // measured with the complete passenger clearance below
@@ -176,7 +177,7 @@ for(const station of stations)for(const side of [-1,1]){
   near(service(at+life.railOffset,d,train.z).z,c.z)
   if(train.door>.9999)lensClear(c)
   if(train.v>.01){
-   const p=trainPoint(c,side*(windowPlace+.083),coachFloor+1.266,windowSide)
+   const p=trainPoint(c,side*(windowPlace+windowLean),coachFloor+1.266,side*windowSide)
    near(p.x,q.x);near(p.z,q.z);near(p.y,q.y)
    if(!underway){
     const batch=[]

@@ -3,18 +3,31 @@
 // +z faces the right side. Reverse both axes for the trailing cab.
 // The low doorway, mid-level landing, and two stair runs are shared by
 // the carriage mesh, the passenger controller and the station crowd.
-export const doorAt=6.318
 // The centre of the saloon is the reference point for both bogies,
 // the two doors and the rider. The cab nose projects farther from this
 // point than the inner gangway. All lengths include half a gangway.
 export const coachLength=25.11,bikeLength=26.12,cabLength=27.495
 export const consistLength=cabLength*2+bikeLength*2+coachLength*3
 export const coachFloor=.559,landing=1.283,upperFloor=2.671
-export const platformFloor=.153,slidingStep=.37
-export const windowPlace=3.53,windowSide=1.106
+export const platformFloor=.153,slidingStep=.37,boardingOffset=3.054
+export const windowSide=1.106
 export const lowerSteps=4,upperSteps=8
-export const stairStart=7.15,lowerEnd=stairStart+lowerSteps*.273
-export const upperEnd=stairStart+upperSteps*.252,stairSide=.568
+export const stairSide=.568
+
+// The bike cars have another window and a longer lower compartment.
+// Both ends of each deck move with the door, including the upper
+// light strip, the low-floor divider and the sealed high-platform leaf.
+/** @param {number} doorAt */
+function bays(doorAt){
+ const stairStart=doorAt+1.037,lowerEnd=stairStart+lowerSteps*.273
+ const upperEnd=stairStart+upperSteps*.252,highDoor=doorAt+3.295
+ const benchCenters=[doorAt-.546,doorAt-.074,doorAt+.398]
+ return {doorAt,stairStart,lowerEnd,upperEnd,highDoor,benchCenters,turn:upperEnd+.187}
+}
+const standardBay=bays(5.25),cycleBay=bays(6.07)
+export const {doorAt}=standardBay
+/** @param {number} key */
+export const carBay=key=>key===bikeCar?cycleBay:standardBay
 
 // Number the cars by physical position from the north end. The two
 // bike cars carry the roof collectors. Car two has the accessible WC.
@@ -59,10 +72,22 @@ export function carIndex(offset,d){
  return d>0?j:6-j
 }
 
-// The lower table is on the centreline of the car length. On the
-// upper deck two sets of four face the tables on either side of the aisle.
-/** @type {readonly (readonly [number,1|-1])[]} */
-export const lowerRows=[[.808,-1],[1.734,1],[2.639,1],[windowPlace,1]]
+// The downstairs booths are offset in opposite directions. A bank of
+// three folding seats occupies the space beyond the short end of each
+// row. Seat centres (rather than backs) face the table 1.236 m apart.
+export const lowerTable=1.671,windowPlace=lowerTable-.618,windowLean=.229
+/** @type {SeatRow[]} */
+export const lowerRows=Array.from({length:8},(_,i)=>i<5?
+ [windowPlace-(4-i)*.825,1]:[lowerTable+.618+(i-5)*.825,-1])
+export const standardJump=[2.957,3.421,3.885]
+// C has a booth on the side opposite the curved WC, three singles,
+// and three rows of pairs along the short wall beyond the WC.
+/** @type {SeatRow[]} */
+export const priorityPairs=[[-3.888,1],[-3.063,1],[-1.815,-1],[-.99,-1]]
+export const priorityTable=-2.439
+export const singles=[1.957,2.782,3.607]
+export const priorityJump=[-3.885,-3.421,-2.957]
+export const priorityInner=[-.37,.094,.558]
 // A bank describes one half of one side, from the centre towards the
 // stairs. Tables are offset across the aisle. Cars D and F have six pairs
 // per bank upstairs and the other five cars have five pairs per bank.
@@ -85,40 +110,30 @@ const cycle=[upperBank(6,3,.779),upperBank(6,5,.779)]
 /** @param {number} key @param {number} side Side relative to this end of the car. */
 export const upperBankAt=(key,side)=>(key===bikeCar?cycle:standard)[side>0?1:0]
 export const upperTable=standard[1].table
-export const benchCenters=[5.389,5.861,6.333]
 
 // The cab model's own origin is 13.201 m behind its outer coupler.
 export const cabExtension=cabLength-coachLength/2-13.201
 export const cabEnd=10.118+cabExtension
 export const bayTable=11.531
 export const bayGap=.569
-export const highDoor=9.891
 export const bayWidth=.952
 
 /** @param {number} key @param {number} side */
 export function landingSeats(key,side){
  // Bank of two opposite a bank of three, or two threes on cab cars.
  const count=side<0&&!hasCab(key)?2:3
- const start=key===bikeCar?9.506:9.803
+ const start=key===bikeCar?9.506:9.007
  return Array.from({length:count},(_,i)=>start+.459*i+(count===2?.381:0))
-}
-
-/** @param {number} key @param {number} t @param {number} l */
-export function lowerSeat(key,t,l){
- if(key===bikeCar)return false
- if(key!==accessibleCar)return true
- // Keep the aisle, mobility bays and the rounded toilet compartment clear.
- return t<2 && (Math.abs(t)<1 || l<0)
 }
 
 // Centres in a side elevation. End lights are shorter and above the
 // low doors. The WC in C has a solid outer skin on its side.
-const glassRegular=[[-5.77,.926],[-3.575,1.637],[-1.786,1.637],[0,1.637],
- [1.786,1.637],[3.575,1.637],[5.77,.926]]
+const glassRegular=[[-5.25,.845],[-3.342,1.424],[-1.671,1.424],[0,1.424],
+ [1.671,1.424],[3.342,1.424],[5.25,.845]]
 const glassShort=glassRegular.slice(1,-1)
 const glassRestroom=glassRegular.slice(3,-1)
-const glassBike=[[-6.258,.843],[-4.36,1.572],[-2.616,1.572],[-.872,1.572],
- [.872,1.572],[2.616,1.572],[4.36,1.572],[6.258,.843]]
+const glassBike=[[-6.07,.843],[-4.1775,1.427],[-2.5065,1.427],[-.8355,1.427],
+ [.8355,1.427],[2.5065,1.427],[4.1775,1.427],[6.07,.843]]
 const windowsBike=glassBike.slice(1,-1)
 /** @param {number} key @param {number} side @param {boolean} upper */
 export function coachWindows(key,side,upper){
@@ -132,5 +147,3 @@ export const bikeStorage=[
  {racks:[-2.864,-.422,2.021,3.984],seats:[-1.643,.801],stack:4},
  {racks:[-2.661,-.7,1.261,4.147],seats:[-4.821,-4.364,-3.907,2.481,2.935],stack:5}
 ]
-export const standardJump=[4.131,4.58,5.029]
-export const priorityJump=[-4.475,-4.02,-3.565,3.565,4.02,4.475]
