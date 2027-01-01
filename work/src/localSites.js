@@ -38,12 +38,13 @@ import {lyttonPark} from './lyttonPark.js'
 import {almaSites} from './alma101.js'
 import {wellesleyGables,wellesleyGarage} from './calWellesleyGables.js'
 import {lowell658} from './lowell658.js'
+import {lowellTudor} from './lowellTudor.js'
 import {lowellWest,lowellWestGarage} from './lowellWest.js'
 import {terraceLibrary} from './calWellesleyLibrary.js'
 import {parkGround} from './calWellesleyPark.js'
 import {yaleRims} from './calYaleRims.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,lowellTudor,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){
