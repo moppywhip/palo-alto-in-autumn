@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {prepareSites,prepareWorld} from '../src/world.js'
 import {firstMeasured,avenueRecords,registerSideStreets,alongProfile,trunkFootprint,trunkProfile} from '../src/avenueSurvey.js'
 import {sideStreetRecords} from '../geo/sideStreetCrowns.js'
+import {calAveRecords} from '../geo/calAveCrowns.js'
 import {identity,materials} from '../src/botany.js'
 import {sprout,plantedModel} from '../src/forest.js'
 import {M} from '../src/palette.js'
@@ -15,7 +16,10 @@ prepareSites(sites)
 prepareWorld(world)
 const start=firstMeasured+avenueRecords.length
 const all=world.t.filter(t=>t[10]>=start)
-assert.equal(all.length,81)
+const streets=sideStreetRecords.concat(calAveRecords)
+assert.equal(sideStreetRecords.length,81)
+assert.equal(calAveRecords.length,63)
+assert.equal(all.length,streets.length)
 // A wide crown should not widen the obstacle on the sidewalk. Check
 // the swept wood and a walker's narrower stance near the roots against
 // the same disc used by free movement and automatic steering.
@@ -29,7 +33,6 @@ for(let id=firstMeasured;id<start+all.length;id++){
  }
 }
 
-assert.equal(sideStreetRecords.length,all.length)
 const baseline=JSON.stringify(all)
 registerSideStreets(world)
 assert.equal(JSON.stringify(all),baseline)
@@ -46,7 +49,7 @@ for(const t of all){
  assert.equal(identity(anchor),kind)
  assert(![4,7,12].includes(kind))
  kinds.add(kind)
- const rec=sideStreetRecords[id-start], [leaf,bark]=materials(kind)
+ const rec=streets[id-start], [leaf,bark]=materials(kind)
  assert.deepEqual(rec.slice(0,2),[x,z])
  assert(Math.abs(rec[4]*.01-d)<.0051)
  assert(rec[5]>=290&&rec[5]<h*60)

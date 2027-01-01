@@ -14,7 +14,7 @@ from avenue_trees import crop, fitted_tree
 
 BOUNDS=(-56,-16,106,906)
 
-def sites():
+def sites(bounds=BOUNDS):
     script="""
 import {readFileSync} from 'node:fs'
 import {prepareSites} from './src/world.js'
@@ -24,7 +24,7 @@ prepareSites(d)
 console.log(JSON.stringify(d.t.map(t=>[t,identity(t)])))
 """
     data=json.loads(subprocess.check_output(['node','--input-type=module','--eval',script]))
-    a,b,c,d=BOUNDS
+    a,b,c,d=bounds
     return sorted([(r,k) for r,k in data if a-12<r[0]<c+12 and b-12<r[1]<d+12],
                   key=lambda v: (v[0][1],v[0][0]))
 
@@ -60,20 +60,20 @@ def assign(trees,points):
     who[cost[idx]>1.942]=-1
     return q,who
 
-def autumn(t,kind,row):
+def autumn(t,kind,row,*,keep_fork=False):
     # The source is an aerial leaf-off acquisition. It sees the upper
     # surface and misses the shaded side of a branch. Reconstruct a skirt
     # inside that envelope rather than uniformly enlarging the whole tree.
     x,z,_,height,r,diam=t[:6]
     tips=np.array(row[8],dtype=float)*.01
     h,w=row[2]*.01,row[3]*.01
-    rng=np.random.default_rng(np.array([round((x+500)*1000),round(z*1000)]))
+    rng=np.random.default_rng(np.array([round((x+500)*1000) % 2**32,round(z*1000) % 2**32]))
     broad=kind in (3,5,9,16,17)
     # Use both the inventory and the point cloud. A long asymmetric
     # arm reaching into a street isn't a radius in every direction.
     spread=.73*r+.27*w
     base=min(3.94,.409*h) if broad else min(4.31,.351*h)
-    base=max(2.99,base)
+    base=max(2.99,base,row[5]*.01 if keep_fork else 0)
     row[5]=min(row[5],round(100*base))
     tips[:,3]*=1.098 if broad else 1.08
     desired=spread**2*(7.49 if broad else 6.98)+.67*spread*max(0,h-spread*2)+2.4
@@ -117,13 +117,13 @@ def autumn(t,kind,row):
     row[3]=max(row[3],round(100*np.max(reach)/1.39))
     row[8]=np.rint(tips*100).astype(int).tolist()
 
-def run(trees,cloud,verbose):
+def run(trees,cloud,verbose,select=corridor,*,keep_fork=False):
     p,j=assign(trees,cloud)
     order=j.argsort(kind='stable')
     spans=np.searchsorted(j[order],np.arange(len(trees)+1))
     out=[]
     for i,(t,k) in enumerate(trees):
-        if not corridor(t,k):continue
+        if not select(t,k):continue
         x,z,_,h,r,diam=t[:6]
         returns=p[order[spans[i]:spans[i+1]]]
         fit=fitted_tree(t,returns)
@@ -136,7 +136,7 @@ def run(trees,cloud,verbose):
         if verbose:
             print(f'{x:6.2f} {z:7.2f}  {k:2} {h:4.1f} {r:3.1f} > {y:4.1f} {w:3.1f} {n:3} {miss:.2f}', '+' if use else '-')
         if use:
-            autumn(t,k,row)
+            autumn(t,k,row,keep_fork=keep_fork)
             out.append(row)
     print(len(out),'fitted crowns with',sum(len(r[8]) for r in out),'shoot groups')
     return out

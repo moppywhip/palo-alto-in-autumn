@@ -57,3 +57,9 @@ The [Postal Service location page](https://tools.usps.com/locations/home.htm?loc
 The 2016 aerial resolves the angled spaces hidden under the current trees. I used the newer roof surface for the rear step at New Mayfield Lane and the long shallow hip, with its ridge at 6.49 m above the road. The public way between the short row facing the wall and the planted divider connects the curb to the lane. The next drive passes on the east side of the diagonal stalls.
 
 From the map, search for Cambridge Avenue, Ted Thompson or 265 Cambridge. The arrival faces the post office from the sidewalk opposite. Run `node test/calCambridgeEast.mjs` and the native `cambridge` travel script for the door setback, cars, curb, route to the station, both garage loops and two flights of stairs.
+
+## The Cambridge and California Avenue canopy
+
+`geo/cal_ave_trees.py` uses the prepared locations of the sidewalk wells and the local [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) data. After assigning the returns to competing trees, the script rejects isolated points and poor fits. The 63 accepted specimens share a centreline, fork and outer branch positions across viewing distances. The autumn shoots between those positions are inferred. This pass keeps high forks along the windows, including the tree in front of the post office. Small or poorly sampled plantings retain their previous inventory-based models.
+
+To repeat the fit, run `"$PY" geo/cal_ave_trees.py` after preparing the local tiles and grade in `build/oldPaloAlto`. Run `node test/sideStreetTrees.mjs` to check wells, wood, clearances and leaves.

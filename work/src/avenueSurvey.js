@@ -4,12 +4,14 @@ import {avenueRecords,smallRecords} from '../geo/avenueCrowns.js'
 import {sideStreetRecords} from '../geo/sideStreetCrowns.js'
 import {rng,clamp,cos,sin,mix} from './palette.js'
 export {avenueRecords}
-export const measuredRecords=avenueRecords.concat(sideStreetRecords)
+import {calAveRecords} from '../geo/calAveCrowns.js'
+const streets=sideStreetRecords.concat(calAveRecords)
+export const measuredRecords=avenueRecords.concat(streets)
 export const firstMeasured=200
 const key=(x,z)=>x+'|'+z
 const rowBySite=new Map(avenueRecords.map((v,i)=>[key(v[0],v[1]),i]))
 for(const [i,t] of avenueRecords.entries())if(t[9])rowBySite.set(key(...t[9]),i)
-const sideBySite=new Map(sideStreetRecords.map((v,i)=>[key(v[0],v[1]),i+avenueRecords.length]))
+const sideBySite=new Map(streets.map((v,i)=>[key(v[0],v[1]),i+avenueRecords.length]))
 const fillBySite=new Map(smallRecords.map(t=>[key(t[0],t[1]),t]))
 export function registerCrowns(data){
  for(const t of data.t){
