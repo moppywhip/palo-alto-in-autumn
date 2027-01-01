@@ -35,7 +35,7 @@ function bay(q,l){
  q.box(0,.173,.064,w-.044,.049,.052,seal,M.MATTE,29)
  for(let j=0;j<4;j++){
   const v=base+.05+(j+.5)*(h-.057)/4,d=(h-.057)/4
-  q.box(0,v,.041,w-.065,d-.047,.036,tint(0x89908f,1-j*.039),M.GLASS,61)
+  q.box(0,v,.041,w-.065,d-.047,.036,tint(0x646465,1-j*.039),M.CHARCOAL,61)
   if(!l)continue
   q.front(0,v-d/2+.008,.062,w-.062,.061,0x3b3d3c,M.METAL)
   if(l===2)for(let s of both){
