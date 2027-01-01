@@ -22,19 +22,20 @@ for(const [u,v,,,d] of inventory.add){
  if(x>119.8&&x<121&&z> -90&&z< -46)curb.push({x,z,kind:'tree',diameter:Number(d),turn:0})
  // The post office has its own stone-edged bed around the pistache.
  if(x>287&&x<308&&z> -108&&z< -106)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
- if(x>119&&x<254&&z< -93&&x!==230.924)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
+ if(x>119&&x<254&&z< -93&&z> -109&&x!==230.924)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
 }
 for(const [x,z,turn]of [[146.777,-94.127,1.538],[211.238,-94.103,1.584]]){
  curb.push({x,z,turn,kind:'lamp',diameter:0})
 }
 for(const [x,z,turn]of [[128.059,-94.07,1.983],[182.468,-94.103,1.873],
-                         [124.827,-107.412,-1.338],[174.036,-107.461,-1.246],[228.704,-107.42,-1.263]]){
+                         [124.827,-107.412,-1.338],[228.704,-107.42,-1.263]]){
  curb.push({x,z,turn,kind:'permit',diameter:0})
 }
 // Mark the street end of the spaces. There is a gap at every curb cut.
 for(const [first,last,n,z] of [
  [125.913,151.909,4,-96.702],[160.481,211.651,8,-96.692],[219.848,226.473,1,-96.641],
- [125.788,145.022,3,-104.932],[153.596,198.37,7,-104.917],[217.962,243.339,4,-104.926]
+ [125.788,145.022,3,-104.932],[153.596,166.463,2,-104.917],
+ [176.847,187.996,2,-104.919],[194.985,201.306,1,-104.917],[217.962,243.339,4,-104.926]
 ]){
  const inc=(last-first)/n
  for(let j=0;j<=n;j++)curb.push({x:first+inc*j,z,kind:j&&j!==n?'tee':'end',

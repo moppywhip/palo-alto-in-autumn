@@ -8,6 +8,7 @@ import {localSites} from '../src/localSites.js'
 import {cambridgeEast} from '../src/calCambridge.js'
 import {nearBench,seatApproach} from '../src/benches.js'
 import {ash,atAsh} from '../src/calAshPlan.js'
+import {pavingTwo,rowsTwo} from '../src/calCambridgeTwo.js'
 import {surface} from './surface.js'
 import {survey} from './calWestGrantSurvey.js'
 import {checkSiteFaces} from './planeFaces.js'
@@ -16,7 +17,27 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,24)
+parked(all,42)
+assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
+for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
+// Keep even the empty stalls usable. A body should not straddle an
+// island or run into the trunk at the north end of the west row.
+const grove=data.t.filter(([x,z])=>{
+ const [u,v]=atAsh(x,z)
+ return u>181&&u<215&&v< -106&&v> -144
+})
+for(const {x,z,a,dx,dz,park}of rowsTwo)for(let i=0;i<park.length;i++){
+ const q=f.sub(x+dx*i,z+dz*i,a)
+ for(const u of [-2.26,0,2.26])for(const v of [-.905,.905]){
+  const [X,,Z]=q.p(u,0,v)
+  assert.equal(pavingTwo.grade(X,Z),.148,'Stall crosses kerb at '+[x,z,i])
+ }
+ for(const [X,Z,,,,d]of grove){
+  const U=X-q.x,V=Z-q.z
+  const u=Math.max(0,Math.abs(U*q.u+V*q.v)-2.26),v=Math.max(0,Math.abs(V*q.u-U*q.v)-.905)
+  assert(Math.hypot(u,v)>d/2+.1,'Tree in stall '+[x,z,i])
+ }
+}
 // These are three different palms, including a short one at the Park drive.
 for(const [x,z,h]of [[305.14,-113.32,12.4],[314.28,-120.96,7.1],[314.62,-137.79,13.8]]){
  const p=f.sub(x,z)
@@ -26,6 +47,13 @@ for(const [x,z,h]of [[305.14,-113.32,12.4],[314.28,-120.96,7.1],[314.62,-137.79,
  assert(Math.abs(trunks[0][3]-h)<.25)
 }
 for(const path of [
+ // Walk both aisles all the way round, the curb cuts, the two open
+ // access aisles and the recessed door beside the roller shutter.
+ [[206.567,-101.28],[206.778,-106.987],[206.188,-113.785],[205.988,-128.037],[205.902,-131.958],[191.384,-132.105],[191.249,-117.569],[191.435,-107.288],[191.653,-101.293]],
+ [[173.176,-101.441],[173.184,-108.939],[177.239,-108.899],[177.239,-110.094]],
+ [[183.509,-108.341],[183.544,-112.413],[188.93,-116.428],[191.327,-116.462]],
+ [[210.975,-108.408],[208.648,-109.295],[208.631,-112.112],[210.635,-114.396],[205.896,-114.928]],
+ [[185.741,-108.382],[190.892,-108.388],[192.504,-108.396],[194.47,-108.411],[199.041,-108.447],[206.362,-108.39],[214.016,-108.386]],
  [[121.76,-92.875],[212.82,-92.875],[231.787,-92.875],[240.861,-92.875],[273.868,-92.875]],
  [[228.19,-95.313],[228.135,-93.692],[228.135,-91.858]],
  [[241.547,-94.252],[241.547,-57.254],[239.966,-55.882],[219.55,-55.882]],
@@ -92,6 +120,17 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===59744){
+  const q=f.sub(169.588,-109.36)
+  for(const [x,y,z] of [[3.28,1.057,-.24],[7.982,1.639,-1.289],[9.657,1.271,-.043],[11.523,4.074,-.05]]){
+   const t=surface(b,q,x,y)
+   assert(Math.abs(t-z)<.028,'306 Cambridge at '+[l,x,y,t])
+  }
+  for(const [x,z] of [[177.282,-109.885],[173.451,-109.034],[183.502,-112.854],[191.52,-118.503],
+    [191.491,-131.97],[200.003,-132.111],[206.011,-129.468],[206.116,-111.445]])
+   foot(b,x,z)
+  return
+ }
  if(id===44777){
   const q=f.sub(284.089,-173.183,Math.PI-.0217)
   assert(Math.abs(surface(b,q,-.48,1.97)-.158)<.065)
