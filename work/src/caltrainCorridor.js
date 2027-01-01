@@ -7,6 +7,7 @@ import {tuft} from './garden.js'
 import {sign} from './atlas.js'
 import {southLimit} from './caltrainChurchill.js'
 import {calPost,calPosts} from './caltrainPlan.js'
+import {lastMast,insertWire} from './caltrainMasts.js'
 
 export const southToe=2478
 export function lineRise(z){
@@ -148,7 +149,7 @@ export function lineLandscape(insert,world,track){
 
 // The existing contact wire sits at y=6.31. Each surveyed bay carries
 // a suspended messenger, a feed wire and the static wire on the mast.
-const grey=0x454644,upper=9.711,lower=8.429
+const upper=9.711,lower=8.429
 export function wireHead(f,l){
  f.box(0,8.884,0,.181,.342,.2,steel,M.METAL)
  f.box(0,9.352,0,.071,.725,.078,dark,M.METAL)
@@ -160,35 +161,15 @@ export function wireHead(f,l){
  f.box(-.533,lower,0,.137,.104,.213,steel,M.METAL)
  f.beam([-.531,lower,0],[0,8.07,0],.044,.058,steel,M.METAL)
 }
-function span(b,[a,c,track,d,x,X,first],l){
- const n=max(4,ceil((c-a)/7.3)),sag=.312*((c-a)/65)**2
- const cables=(i)=>{
-  const t=i/n,z=mix(a,c,t),y=lineRise(z),crown=4*sag*t*(1-t),m=mix(x,X,t)
-  return [[track(z,d,true),7.25+y-crown,z],[m,upper+y-crown*1.64,z],[m-.533*d,lower+y-crown*2.1,z]]
- }
- let p=cables(0)
- for(let i=1;i<=n;i++){
-  const q=cables(i)
-  for(let k=0;k<(first?1:3);k++){
-   const r=k===2?.011:.015
-   b.tube(p[k],q[k],r,r,grey,M.METAL,4,false)
-  }
-  if(i<n&&l){
-   const [u,h,t]=q[0],at=6.31+lineRise(t)
-   b.tube([u,at,t],q[0],.009,.009,steel,M.METAL,4,false)
-   if(l===2)b.tube([u,at-.012,t],[u,at+.059,t],.023,.023,aluminium,M.METAL,5,false)
-  }
-  p=q
- }
-}
-export const wireStart=1392,wireEnd=calPosts.at(-1)[0]
+export const wireStart=lastMast,wireEnd=calPosts.at(-1)[0]
 export function overhead(insert,track){
  for(const d of [-1,1]){
-  let a=wireStart,x=track(a,d,true)-d*(d>0?3.254:3.275)
+  const point=(z,x)=>({z,x:track(z,d,true),staticX:x,feedX:x-.533*d})
+  let a=point(wireStart,track(wireStart,d,true)-d*(d>0?3.254:3.275))
   for(const pair of calPosts){
-   const c=pair[d>0?0:1],X=calPost(track,c,d)
-   insert((x+X)/2,(a+c)/2,span,[a,c,track,d,x,X,a===wireStart],(c-a)/2+3)
-   a=c;x=X
+   const z=pair[d>0?0:1],b=point(z,calPost(track,z,d))
+   insertWire(insert,{a,b,track,d,rise:lineRise})
+   a=b
   }
  }
 }

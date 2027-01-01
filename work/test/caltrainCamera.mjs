@@ -1,6 +1,6 @@
-// Cover the whole route, including the closely spaced University Avenue
-// portals and high trees along Alma. A support crossing the frame must
-// never retract the camera or release it a frame later.
+// Cover the full route, including the University Avenue platforms,
+// overhead supports and tall trees along Alma. No passing pole should
+// pull the camera in and release it a frame later.
 import assert from 'node:assert/strict'
 import {trainCamera,railRadius,railAim,railPitch,railYaw} from '../src/caltrainCamera.js'
 import {coachPose,service,paloStop,calTrip} from '../src/train.js'

@@ -10,7 +10,8 @@ import {calFurniture} from './caltrainFurniture.js'
 import {calMarkings} from './caltrainMarkings.js'
 import {Frame,segment,up,down} from './mesh.js'
 import {M,pi,abs,min,max,round,ceil,mix,sin,cos,tint} from './palette.js'
-import {pic,sign,textFit} from './atlas.js'
+import {pic,sign} from './atlas.js'
+import {voltagePlate} from './caltrainMasts.js'
 import {calOffset,eastRamp,westRamp} from './calUnderCuts.js'
 import {calStart,calEnd,calPlatform,calEdge,calPlate,forecourt,southApron,outerLip,calApron,apronSpan,calPosts,calPost} from './caltrainPlan.js'
 
@@ -60,20 +61,6 @@ export function calFence(b,x,z,X,Z,l){
  }
 }
 
-function voltagePlate(){
- return pic('caltrain-voltage-plate',112,182,(c,w,h)=>{
-  c.fillStyle='#f6c74b';c.fillRect(0,0,w,h)
-  c.strokeStyle='#25261e';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6)
-  c.lineJoin='round';c.lineWidth=6
-  c.beginPath();c.moveTo(56,16);c.lineTo(97,92);c.lineTo(15,92);c.closePath();c.stroke()
-  c.fillStyle='#242821';c.beginPath()
-  c.moveTo(60,36);c.lineTo(44,60);c.lineTo(57,60);c.lineTo(49,80)
-  c.lineTo(69,53);c.lineTo(56,53);c.closePath();c.fill()
-  textFit(c,'HIGH',56,118,83,23,'Narrow',800,'#22231d',1)
-  textFit(c,'VOLTAGE',56,146,96,23,'Narrow',800,'#22231d',1)
-  for(const y of [10,172]){c.beginPath();c.arc(56,y,2.4,0,2*pi);c.fill()}
- })
-}
 function cantilever(b,[x,z,contact,d,portal],l){
  const rise=lineRise(z),f=new Frame(b,x,z,d>0?0:pi,rise)
  const reach=(contact-x)*d,h=calPlatform(z)?.455:.13
