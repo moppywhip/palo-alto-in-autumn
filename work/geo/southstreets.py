@@ -1252,6 +1252,10 @@ def parking_entries(kerbs):
         # Lot 1. Its longer opening leads onto Park Boulevard.
         (284.564,-106.975,0,-1,3.36,.554,67749),
         (318.799,-128.226,-1,0,4.003,.572,67749),
+        # The carport on Park and the two side drives on College.
+        (321.07,-154.999,-1,-.085,2.459,.624,44773),
+        (291.843,-184.026,0,1,1.632,.502,44770),
+        (278.569,-184.05,0,1,1.36,.458,44777),
         (156.012,-94.641,0,1,2.429,.503,59593),
         (215.833,-94.619,0,1,2.466,.51,59593),
         # The 475 garage alley, the narrow apron opposite the staircase,

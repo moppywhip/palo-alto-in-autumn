@@ -2,6 +2,7 @@
 // forecourts and the pedestrian approaches to the market and post office.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {M} from '../src/palette.js'
 import {World} from '../src/world.js'
 import {localSites} from '../src/localSites.js'
 import {cambridgeEast} from '../src/calCambridge.js'
@@ -32,6 +33,14 @@ for(const path of [
  [[215.557,-92.892],[215.557,-93.53],[215.557,-96.478],[215.557,-104.722]],
  [[235.494,-108.208],[235.494,-98.184],[236.886,-96.4],[237.672,-93.303],[241.72,-92.879]],
  [[152.586,-108.38],[253.423,-108.38]],
+ // Stay on Park past the palm, then take the shallow ramp to the
+ // lower office. The higher front porch has its own five risers.
+ [[317.212,-128.701],[318.22,-134.243],[318.793,-142.014],[319.13,-145.068],[319.51,-150.347]],
+ [[319.02,-141.982],[316.859,-141.976],[312.512,-141.984],[310.812,-141.869]],
+ [[312.51,-141.945],[312.531,-143.412],[312.564,-146.231],[309.272,-146.284]],
+ // The short drive beneath the flat timber roof on Park must stay open.
+ [[324.579,-154.92],[320.261,-154.99],[311.097,-154.964],[311.108,-156.892]],
+ [[319.517,-150.35],[319.418,-154.771],[319.044,-157.312],[318.904,-159.703]],
  // A person can enter the porch under the address beam, pass behind
  // the isolated steel pier and get back out to the street from both seats.
  [[223.42,-108.38],[223.42,-114.96]],
@@ -73,6 +82,29 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44773){
+  // Keep the lines going across College at all three distances. There
+  // are seven spans of twelve sections and two pairs of down guys.
+  let wires=0
+  for(let i=0;i<b.vi;i++)if(b.n[4*i+3]===M.CABLE)wires++
+  assert.equal(wires,(7*12+4)*4)
+  for(const x of [311.168,313.684,315.957,318.128])foot(b,x,-155.127)
+  return
+ }
+ if(id===44774){
+  const p=f.sub(310.122,-137.827,-Math.PI/2)
+  for(const [u,y,z]of [[4.037,2.215,.031],[8.126,1.851,-1.618],[2.773,1.862,.102]]){
+   const d=surface(b,p,u,y,.4)
+   assert(Math.abs(z-d)<.056,'Clinic door or plaque at '+[u,y,l,d])
+  }
+  // Keep a solid gable and a complete, uninterrupted party wall.
+  const side=p.sub(0,0,Math.PI/2)
+  for(let i=0;i<16;i++)assert(Math.abs(surface(b,side,-1.453-i,1.799,.542))<.018)
+  for(const [x,z]of [[310.797,-141.863],[313.655,-141.807],[317.317,-141.931],
+   [312.515,-144.329],[312.487,-146.303],[309.284,-146.317],
+   ...Array.from({length:5},(_,i)=>[310.122+1.808-.35*(i+.5),-146.19])])foot(b,x,z)
+  return
+ }
  if(id===67749){
   // The rolled roof rises behind the parapet. A pole takes a base
   // and length and can easily overshoot if passed the top elevation.

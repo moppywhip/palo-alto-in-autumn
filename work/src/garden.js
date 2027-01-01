@@ -160,3 +160,31 @@ export function gardenTree(f,x,z,h,spread,tone,seed,l=2,blossom=0,sparse=false){
   }
  }
 }
+
+// Broken fieldstone. Ring heights, bevels and lean are independent so
+// a dry-stacked border can follow a sloping bed without a repeated seam.
+/**
+ * @param {Frame} q @param {number} x @param {number} y @param {number} z
+ * @param {number} w @param {number} h @param {number} d @param {number} c
+ * @param {Random} r
+ */
+export function fieldstone(q,x,y,z,w,h,d,c,r){
+ const n=7,a0=r.b(-.27,.28),dx=r.b(-.266,.157),dz=r.b(-.139,.213)
+ const f=q.sub(x,z,r.b(-.9,.9),y)
+ const rows=Array.from({length:n},(_,i)=>{
+  const a=a0+i*TAU/n+r.b(-.166,.166),radius=r.b(.448,.583)
+  const u=radius*cos(a),v=radius*-sin(a),k=r.b(.448,.872)
+  return [f.p(w*(.861*u-dx*.174),-h*.543,d*(v*.823-dz*.171)),
+   f.p(w*u,h*r.b(-.137,.183),d*v),f.p(w*(k*u+dx*.57),h*r.b(.301,.506),d*(k*v+dz*.57))]
+ })
+ const p=f.p(w*dx*.416,h*.51,d*dz*.52)
+ for(let j=0;j<n;j++){
+  const a=rows[j],b=rows[(j+1)%n]
+  for(let i=0;i<2;i++){
+   const color=tint(c,(i?.996:.814)*r.b(.903,1.053))
+   q.b.tri(a[i],b[i],b[i+1],color,M.PEBBLE)
+   q.b.tri(a[i],b[i+1],a[i+1],color,M.PEBBLE)
+  }
+  q.b.tri(a[2],b[2],p,tint(c,r.b(.977,1.149)),M.PEBBLE)
+ }
+}

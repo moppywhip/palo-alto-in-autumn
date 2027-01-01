@@ -67,6 +67,10 @@ def autumn(t,kind,row,*,keep_fork=False):
     x,z,_,height,r,diam=t[:6]
     tips=np.array(row[8],dtype=float)*.01
     h,w=row[2]*.01,row[3]*.01
+    # The survey peak is a percentile. A few hits from a taller
+    # neighbour can still sit above the fitted crown on College.
+    # Do not use those outliers to seed a new tier of branches.
+    tips=tips[tips[:,1]<=h+.50]
     rng=np.random.default_rng(np.array([round((x+500)*1000) % 2**32,round(z*1000) % 2**32]))
     broad=kind in (3,5,9,16,17)
     # Use both the inventory and the point cloud. A long asymmetric
