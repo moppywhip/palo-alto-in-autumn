@@ -23,7 +23,8 @@ const {trees,roofs,ground}=JSON.parse(readFileSync('assets/outlook.json'))
 import {replacedRoof} from '../mac/horizon.mjs'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const inTown=new Set(data.b.map(b=>b[0])),replaced=replacedRoof(data)
-let removed=0,shared=0
+const retired=[]
+let shared=0
 assert(roofs.length>4500&&trees.length>64000)
 assert.equal(trees.length%4,0)
 for(let j=0;j<trees.length;j+=4){
@@ -32,16 +33,20 @@ for(let j=0;j<trees.length;j+=4){
 }
 for(let [id,y,h,p] of roofs){
  if(replaced(id,p)){
-  removed++
   if(inTown.has(id))shared++
+  else retired.push(id)
  }else assert(!inTown.has(id)&&id!==60436&&id!==60365)
  assert(p.length>=6&&p.length%2===0&&p.every(Number.isFinite))
  assert(y>=-45&&y<112&&h>=3&&h<=100)
 }
 if(data.oldPaloAlto){
- assert(shared>=900&&shared<=removed&&roofs.length-removed>3900)
+ // As the map grows distant silhouettes become full buildings.
+ // Every removed roof must have a matching survey ID or be one of
+ // these five obsolete footprints inside the detailed streets.
+ assert(shared>=1200)
+ assert.deepEqual(retired.sort((a,b)=>a-b),[44722,44741,48187,65540,67748])
  assert(replaced(-1,[-930,2505,400,2505,400,2508,-930,2508]))
-}else assert.equal(removed,0)
+}else assert.equal(shared+retired.length,0)
 assert.equal(ground[2],60)
 assert(ground[3].every(row=>row.length===78&&row.every(Number.isFinite)))
 for(let [shape,x,z,y] of [[hoover,-1716,886,96.24],[stanfordStadium,-790,822,40.93]]){
