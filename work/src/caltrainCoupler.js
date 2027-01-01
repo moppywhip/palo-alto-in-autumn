@@ -40,8 +40,10 @@ function head(f){
  }
  f.pipe([-.118,.684,.217],[-.118,.684,.322],.096,iron,M.METAL,.081,13)
  f.box(-.119,.681,.322,.167,.158,.053,gray,M.METAL)
- f.box(-.119,.68,.35,.104,.074,.006,black,M.MATTE)
- f.box(-.122,.689,.3535,.023,.028,.003,iron,M.METAL)
+ // Recess the gasket under the latch. Keep its tip at .353 like
+ // the simpler drawheads, even when the camera changes detail tier.
+ f.box(-.119,.68,.349,.104,.074,.004,black,M.MATTE)
+ f.box(-.122,.689,.3515,.023,.028,.003,iron,M.METAL)
  f.pipe([-.173,.787,.238],[-.176,.787,.322],.014,shine,M.METAL)
  f.pipe([-.176,.787,.322],[-.047,.787,.322],.014,shine,M.METAL)
  f.pipe([-.047,.787,.322],[-.046,.787,.234],.014,metal,M.METAL)
