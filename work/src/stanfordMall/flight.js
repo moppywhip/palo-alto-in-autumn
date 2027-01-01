@@ -64,6 +64,12 @@ export function fraction({run,turn,fold,fork,tee},s){
  const half=(run-rest)*.5
  return (s-clamp(s-half,0,rest))/(run-rest)
 }
+// A short crossover can start at the crown of a sloping parking aisle.
+// Keep its endpoints identical for foot placement, the camera and routing.
+export function flightHeight({heights},flight,t){
+ const low=flight.footHeight??heights[flight.from]
+ return low+((flight.headHeight??heights[flight.to])-low)*t
+}
 export function tread({q,run,turn,fold,fork,tee},s,offset=0){
  if(tee){
   const {leg,edge:r,side}=tee

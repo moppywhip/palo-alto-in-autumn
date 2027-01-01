@@ -25,6 +25,7 @@ import {pathLevel,installWalls} from './pathPaving.js'
 import {bryantBikeWalls} from './bryantBike.js'
 import {atBowden,bowden} from './bowdenPlan.js'
 import {prepareCalUnder} from './calUnderPlan.js'
+import {thompsonApproach} from './calThompsonPlan.js'
 import {cambridgeApproach} from './calYaleGaragePlan.js'
 import {grantDeckApproach} from './calYaleGrantPlan.js'
 import {shermanApproach} from './calBirchGaragePlan.js'
@@ -666,7 +667,7 @@ export class Grounds extends Obstacles{
   if(this.city?.oldPaloAlto&&z>bottom&&!inOldPaloAlto(x,z))return
   if(this.gatesDown&&holdRail(p,x,z))return
   if(this.churchillDown&&churchillHold(p,x,z))return
-  if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)||grantDeckApproach(x,z)||coronetApproach(x,z)){
+  if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)||thompsonApproach(x,z)||grantDeckApproach(x,z)||coronetApproach(x,z)){
    const next=mallLanding(x,z,p.deck)
    if(next===false)return
    p.deck=next

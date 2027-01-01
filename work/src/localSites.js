@@ -17,7 +17,7 @@ import {calOxfordWest} from './calOxfordWest.js'
 import {calBirch} from './calBirch.js'
 import {grantSouth} from './calGrantSouth.js'
 import {calPark} from './calPark.js'
-import {calCambridge} from './calCambridge.js'
+import {calCambridge,cambridgeEast} from './calCambridge.js'
 import {calParkSouth} from './calParkSouth.js'
 import {sheridan} from './calSheridan.js'
 import {westGrant} from './calWestGrant.js'
@@ -47,7 +47,7 @@ import {terraceLibrary} from './calWellesleyLibrary.js'
 import {parkGround} from './calWellesleyPark.js'
 import {yaleRims} from './calYaleRims.js'
 
-const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,lowellEast,lowellTudor,lowellScarlet,lowellScarletGarage,lowellIvory,lowellIvoryGarage,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,lowellEast,lowellTudor,lowellScarlet,lowellScarletGarage,lowellIvory,lowellIvoryGarage,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...cambridgeEast,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

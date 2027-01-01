@@ -1,0 +1,73 @@
+// @ts-check
+// Both faces of Cambridge between Birch and the entrance to the
+// public lot alongside the post office. Tree and well centres share
+// the inventory corrections used by the point-cloud fitter.
+/** @import {Batch} from './mesh.js' */
+/** @import {Obstacles} from './obstacles.js' */
+/** @import {Detail} from '../types/geometry.js' */
+/** @import {LotRegistry} from '../types/parking.js' */
+import {M,pi} from './palette.js'
+import {ash,sidewalk} from './calAshPlan.js'
+import {parkingSign,well} from './calParkCurb.js'
+import {cobraLight} from './calOxfordBeacons.js'
+import inventory from '../geo/calCambridgeTrees.json' with {type:'json'}
+
+/** @typedef {{x:number,z:number,kind:'tree'|'lamp'|'permit'|'end'|'tee',turn:number,diameter:number}} Item */
+/** @typedef {(x:number,z:number,make:typeof street,item:Item,radius:number)=>void} Insert */
+/** @typedef {LotRegistry & {nav:Obstacles,light:{add(x:number,z:number,r:number,k:number):void}}} Block */
+/** @type {Item[]} */
+const curb=[]
+for(const [u,v,,,d] of inventory.add){
+ const x=Number(u),z=Number(v)
+ if(x>119&&x<252)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
+}
+for(const [x,z,turn]of [[146.777,-94.127,1.538],[211.238,-94.103,1.584]]){
+ curb.push({x,z,turn,kind:'lamp',diameter:0})
+}
+for(const [x,z,turn]of [[128.059,-94.07,1.983],[182.468,-94.103,1.873],[225.226,-94.081,1.967],
+                         [124.827,-107.412,-1.338],[174.036,-107.461,-1.246],[228.704,-107.42,-1.263]]){
+ curb.push({x,z,turn,kind:'permit',diameter:0})
+}
+// Mark the street end of the spaces. There is a gap at every curb cut.
+for(const [first,last,n,z] of [
+ [125.913,151.909,4,-96.702],[160.481,211.651,8,-96.692],[219.848,232.468,2,-96.641],
+ [125.788,145.022,3,-104.932],[153.596,198.37,7,-104.917],[217.962,243.339,4,-104.926]
+]){
+ const inc=(last-first)/n
+ for(let j=0;j<=n;j++)curb.push({x:first+inc*j,z,kind:j&&j!==n?'tee':'end',
+  turn:z< -100?pi:0,diameter:0})
+}
+/** @param {Batch} b @param {Item} item @param {Detail} l */
+function street(b,{x,z,turn,kind,diameter},l){
+ const q=ash(b).sub(x,z,turn)
+ switch(kind){
+ case 'lamp': cobraLight(q.sub(0,0,0,sidewalk),l);break
+ case 'permit': parkingSign(q,l);break
+ case 'tree':
+  well(q,l,0,0)
+  if(diameter>.15||!l)break
+  for(const s of [-1,1]){
+   q.pole(0,s*.423,.142,1.657,.031,0xa0875f,M.PLANK,.029,6)
+   q.box(0,1.568,s*.231,.039,.048,.397,0x373633,M.MATTE)
+  }
+  break
+ case 'end': case 'tee':
+  if(!l)break
+  q.flat(0,.012,.181,.081,.538,0xcac7b8,M.WHITELINE)
+  if(kind==='tee')q.flat(0,.014,0,.895,.064,0xc8c5b6,M.WHITELINE)
+ }
+}
+/** @param {Block} w @param {Insert} insert */
+export function cambridgeWalk(w,insert){
+ const f=ash(null)
+ for(const r of curb){
+  const {kind,x,z,turn}=r
+  const q=f.sub(x,z,turn)
+  if(kind==='lamp'){
+   const p=q.sub(-3.617,0)
+   w.light.add(p.x,p.z,8.81,.592)
+   w.nav.post(f,x,z,.145)
+  }else if(kind==='permit')w.nav.post(f,x,z,.068)
+  insert(q.x,q.z,street,r,kind==='lamp'?11:2)
+ }
+}

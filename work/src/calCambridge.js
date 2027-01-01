@@ -1,4 +1,5 @@
-// Cambridge Avenue from Peral Lane to Park Boulevard.
+// Cambridge Avenue. Keep the west lots and the two-level parking
+// at the Park Boulevard end separate when checking wheel contacts.
 import {studios} from './calCambridgeStudios.js'
 import {clinic} from './calCambridgeClinic.js'
 import {press} from './calCambridgePressYard.js'
@@ -7,4 +8,6 @@ import {plaza} from './calCambridgePlaza.js'
 import {withCars} from './calCambridgeCurb.js'
 import {presidio} from './calCambridgePresidio.js'
 import {glazedOffice} from './calCambridgeGlass.js'
+import {thompson} from './calThompson.js'
 export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio,glazedOffice].map(withCars)
+export const cambridgeEast=[thompson].map(withCars)

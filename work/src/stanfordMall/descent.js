@@ -1,5 +1,5 @@
 import {abs,ceil,hypot} from '../palette.js'
-import {station,fraction,tread,walkDown,closeFlight} from './flight.js'
+import {station,fraction,flightHeight,tread,walkDown,closeFlight} from './flight.js'
 
 function findFlight(hall,x,z,{layer,y}){
  // A route may be requested while already partway up or down. The
@@ -9,7 +9,7 @@ function findFlight(hall,x,z,{layer,y}){
   if(from!==layer&&to!==layer)continue
   const s=station(flight,x,z,.043)
   if(s===undefined)continue
-  const h=hall.heights[from]+fraction(flight,s)*(hall.heights[to]-hall.heights[from])
+  const h=flightHeight(hall,flight,fraction(flight,s))
   if(abs(h-y)<.086)return {flight,s}
  }
 }

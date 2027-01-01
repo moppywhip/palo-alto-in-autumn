@@ -1,5 +1,5 @@
 import {bounds} from '../mesh.js'
-import {station,fraction,tread} from './flight.js'
+import {station,fraction,flightHeight,tread} from './flight.js'
 import {abs,hypot,smooth,mix} from '../palette.js'
 
 // The paper map, route finder and ground crowd all use the street level.
@@ -33,23 +33,23 @@ function at(plan,x,z){
 export function landing(plan,x,z,last){
  const hall=at(plan,x,z)
  if(!hall)return last?.layer?false:null
- const {heights,flights}=hall
- const from=last?.y??heights[0],layer=last?.layer||0
+ const {heights,flights}=hall,layer=last?.layer||0
+ const floor=hall.gradeAt?.(layer,x,z)??heights[layer]
+ const from=last?.y??floor
  let next=null,delta=.268
  for(let flight of flights){
   const {from:i,to:j}=flight
   if(i!==layer&&j!==layer)continue
   const s=station(flight,x,z)
   if(s===undefined)continue
-  const t=fraction(flight,s),y=heights[i]+(heights[j]-heights[i])*t
+  const t=fraction(flight,s),y=flightHeight(hall,flight,t)
   if(abs(y-from)>=delta)continue
   delta=abs(y-from)
   next={y,layer:t<.5?i:j}
  }
  if(next)return next
- const y=heights[layer]
- if(abs(y-from)>.268)return false
- return layer?{layer,y}:null
+ if(abs(floor-from)>.268)return false
+ return layer?{layer,y:floor}:null
 }
 // On the tangent to a curved flight a full trailing arm swings across
 // the outer handrail. Ease into a closer view on both approaches.
@@ -102,18 +102,19 @@ export function slabHeight(plan,x,z,layer,eye){
  const hall=at(plan,x,z)
  if(!hall)return
  const {heights,flights}=hall
- if(!eye)return heights[layer]
+ const floor=hall.gradeAt?.(layer,x,z)??heights[layer]
+ if(!eye)return floor
  // A probe behind the player's shoulder can be several risers away.
  // It can also be on the preceding flight. Use the closest connected
  // tread, without the movement solver's per-step height limit.
- let y,best=Infinity
+ let y,best=hall.gradeAt?abs(floor-eye.y):Infinity
  for(let f of flights){
   if(f.from!==eye.layer&&f.to!==eye.layer)continue
   const s=station(f,x,z)
   if(s===undefined)continue
-  const h=heights[f.from]+fraction(f,s)*(heights[f.to]-heights[f.from])
+  const h=flightHeight(hall,f,fraction(f,s))
   const d=abs(h-eye.y)
   if(d<best){best=d;y=h}
  }
- return y??heights[layer]
+ return y??floor
 }

@@ -12,5 +12,6 @@ export type ParkingRow = {
   park:readonly Stall[], length:number, stop:boolean,
   endInset?:number, sharedEnd?:boolean
 }
-export type ParkedCar = [x:number, z:number, yaw:number, body:BodySlot, colour:number, base:number]
+export type ParkedCar = [x:number, z:number, yaw:number, body:BodySlot, colour:number, base:number,
+  ...slope: [] | [pitch:number, bank:number]]
 export type LotRegistry = {lotCars:ParkedCar[]}

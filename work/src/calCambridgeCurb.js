@@ -5,6 +5,22 @@ import {paint} from './motors.js'
 import {fleet} from './calWestGrantParking.js'
 
 const cambridge=[
+ [59593,[
+  [131.847,-105.874,.012,4,1],
+  [156.841,-105.813,-.017,0,11],
+  [176.097,-105.788,-.004,7,6],
+  [188.762,-105.795,.005,2,1],
+  [221.164,-105.827,.012,11,0],
+  [240.202,-105.846,-.01,6,4]
+ ],[
+  [129.148,-95.78,.002,1,17],
+  [148.713,-95.795,-.014,0,0],
+  [163.617,-95.817,.006,10,3],
+  [176.383,-95.773,.008,3,8],
+  [195.801,-95.736,-.013,1,12],
+  [208.501,-95.787,.008,2,1],
+  [223.011,-95.816,.012,6,7]
+ ]],
  [44737,[
   [-64.212,-105.888,.006,0,9],
   [-35.373,-105.864,-.007,1,0],
@@ -49,5 +65,5 @@ export function withCars(site){
  if(!lot)return site
  const parking=fleet(lot.slice(1).flatMap((positions,i)=>positions.map(([x,z,a,k,c])=>
   [x,z,(i?0:pi)+a,k,paint[c],.003])))
- return {...site,walls(g){site.walls(g);parking.occupy(g)},extra(w){site.extra?.(w);parking.park(w)}}
+ return {...site,walls(g){site.walls(g);parking.occupy(g)},extra(w,insert){site.extra?.(w,insert);parking.park(w)}}
 }

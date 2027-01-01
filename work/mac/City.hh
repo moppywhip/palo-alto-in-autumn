@@ -208,7 +208,10 @@ struct City{
   if(varieties<=0||varieties>512)throw std::runtime_error("Invalid garden catalog.");
   shrubs.resize(varieties*grades);
   for(NSArray* a in info[@"parked"]){
-   parked.push_back({[a[3] intValue],[a[0] floatValue],[a[5] floatValue],[a[1] floatValue],[a[2] floatValue],[a[4] unsignedIntValue],1,2});
+   Actor car={[a[3] intValue],[a[0] floatValue],[a[5] floatValue],[a[1] floatValue],[a[2] floatValue],[a[4] unsignedIntValue],1,2};
+   // Bank and pitch use the same local wheel contacts as campusParking.
+   if(a.count==8){car.data[0]=[a[6] floatValue];car.data[7]=[a[7] floatValue];}
+   parked.push_back(car);
   }
   for(NSArray* c in info[@"cells"])cells.push_back(Cell{[c[0] floatValue],[c[1] floatValue],[c[2] floatValue]});
   if(surveyed){
@@ -461,7 +464,17 @@ struct City{
    auto& m=it->second;
    if(!m->count)return;
    float u=cosf(a.angle),v=sinf(a.angle);
-   auto local=[&](float3 x){return float3{x.x*u+x.z*v,x.y,x.z*u-x.x*v};};
+   auto local=[&](float3 x){
+    float3 q={x.x*u+x.z*v,x.y,x.z*u-x.x*v};
+    // Undo the two rotations in model() for a parked car on a grade.
+    // Moving cars use their own suspension and steering channels.
+    if(a.data[5]==0.f){
+     const float pitch=a.data[0],bank=a.data[7];
+     q.xy=float2{q.x+q.y*pitch,q.y-q.x*pitch}/(1.f+pitch*pitch);
+     q.yz=float2{q.y-q.z*bank,q.z+q.y*bank}/(1.f+bank*bank);
+    }
+    return q;
+   };
    Sweep car(local(origin-p),local(delta));car.best=ray.best;
    m->sight.scan(car,m->verts(),m->index(),m->count+m->panes);
    ray.best=car.best;
