@@ -54,3 +54,23 @@ plan.rows.push([1,2,0,16,0])
 italian.tables.push([1,2,0,15])
 // @ts-expect-error There are exactly three detail tiers.
 seatPlan(f,3,null,italian)
+
+// Matching occupancy to the actual chairs prevents invisible guests.
+plan.rows.push([2,3,0,5,4])
+// @ts-expect-error There is no chair facing left at this two-top.
+plan.rows.push([2,3,0,5,2])
+// @ts-expect-error Omitting chairs defaults to the front and back pair.
+plan.rows.push([2,3,0,undefined,8])
+// @ts-expect-error A corner table is missing the fourth chair.
+italian.tables.push([3,2,0,7,8])
+
+import {townGrid,streetGrid} from '../src/streetGrid.js'
+import {southernPhotos} from '../src/outings.js'
+const id: `walk:${string}`=southernPhotos[0].id
+const focus:number=southernPhotos[0].fx
+const [x,z]=townGrid.point(0)
+streetGrid({oldPaloAlto:true}).index(x,z)
+// @ts-expect-error Grid positions only have two components.
+townGrid.point(0)[2]
+// @ts-expect-error The guide's border operates on byte cells.
+townGrid.border(new Uint32Array(512))
