@@ -41,7 +41,7 @@ export interface PatioStyle {
  cloth?: boolean
  coffee?: boolean
  meal?: number
- course?: 'breakfast' | 'pizza' | 'sushi'
+ course?: 'breakfast' | 'pizza' | 'sushi' | 'schnitzel'
  vase?: number
  canopy?: number
  stripe?: boolean

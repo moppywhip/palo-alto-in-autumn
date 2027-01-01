@@ -117,7 +117,7 @@ for(const [x,y,z]of catTown.lights){
 const visitors=[]
 calAshGuests(()=>assert.fail('Patron outside survey'),{})
 calAshGuests((q,x,z,a)=>visitors.push(q.sub(x,z,a)),data)
-assert.equal(visitors.length,72)
+assert.equal(visitors.length,79)
 for(const p of visitors){
  const patrons=world.life.crowd.patrons.filter(t=>Math.hypot(t.x-p.x,t.z-p.z)<.052)
  assert.equal(patrons.length,1,'Missing visitor at '+where(p))

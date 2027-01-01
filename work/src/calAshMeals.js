@@ -48,6 +48,30 @@ function sushi(q,seed){
  for(let z of [-.101,-.085])q.box(.001,.013,z,.228,.006,.006,0xe3c290,M.PLANK,31)
 }
 
+// Breaded cutlet with parsley, a lemon wedge, potato salad and
+// lingonberries. The small bowl sits inside the rim of the larger plate.
+/** @param {Frame} q @param {number} seed */
+function schnitzel(q,seed){
+ const f=q.sub(.004,-.006,.031*seed-.21)
+ f.pole(0,0,0,.015,.098,ivory,M.GLAZE,.137,17,'end')
+ f.pole(-.024,-.018,.015,.012,.074,0xb46228,M.MATTE,.076,9,'end')
+ f.pole(-.064,.023,.016,.012,.039,0xc97d34,M.MATTE,.044,8,'end')
+ for(let i=0;i<5;i++){
+  const a=f.sub(-.036,-.009,seed*.74+i*1.25)
+  a.box(.043,.029,.01,.019,.005,.026,tint(0xcf8733,1.08-i*.036),M.MATTE,31)
+  a.box(.015,.038,-.009,.034,.005,.011,leaf,M.MATTE,31)
+  a.pole(.041,.071,.017,.01+i*.002,.022,0xe4c57d,M.MATTE,.019,6,'end')
+ }
+ const lemon=f.sub(-.093,-.042,.966)
+ lemon.box(0,.041,0,.019,.025,.051,0xffdf39,M.MATTE,31)
+ lemon.box(-.004,.048,0,.015,.014,.039,0xffea93,M.MATTE,31)
+ f.pole(.089,-.043,.015,.034,.025,ivory,M.GLAZE,.033,10,'end')
+ f.pole(.089,-.043,.049,.004,.027,0x9b2233,M.GLAZE,.028,9,'end')
+ q.flat(-.163,.002,0,.04,.175,linen,M.FABRIC)
+ for(const x of [-.163,.166])q.box(x,.007,0,.011,.007,.175,steel,M.CHROME,31)
+ q.pole(.163,.149,.002,.103,.025,0x9eb7b3,M.GLASS,.032,8,'end')
+}
+
 /** @param {Frame} q @param {PatioStyle} style @param {number} seed */
 function plate(q,style,seed){
  const c=style.meal||0xd88b3b
@@ -74,7 +98,8 @@ function plate(q,style,seed){
 
 /** @param {Frame} q @param {PatioStyle} style @param {number} seed */
 export function serve(q,style,seed){
- if(style.course==='sushi')sushi(q,seed)
+ if(style.course==='schnitzel')schnitzel(q,seed)
+ else if(style.course==='sushi')sushi(q,seed)
  else if(style.course==='breakfast')breakfast(q,seed)
  else if(style.coffee)coffee(q.sub(.032,0,seed*.285),seed)
  else plate(q,style,seed)

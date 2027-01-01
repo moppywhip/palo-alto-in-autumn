@@ -56,6 +56,9 @@ int main(){@autoreleasepool{try{
   find(@"Ted Thompson",@"walk:cambridge");
   find(@"265 Cambridge",@"walk:cambridge");
   find(@"USPS",@"walk:cambridge");
+  find(@"Naschmarkt",@"walk:birch-shops");
+  find(@"Cambridge Optometry",@"walk:birch-shops");
+  find(@"Julian Chase",@"walk:birch-shops");
   find(@"2257 Bryant",@"walk:bryant2257");
   find(@"Bryant at North California",@"walk:bryant-cross");
   find(@"Bryant Street Bikeway",@"walk:bikeway");

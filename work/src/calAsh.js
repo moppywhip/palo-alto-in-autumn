@@ -1,3 +1,4 @@
+import {naschTables} from './calNaschPatio.js'
 import {cafeGuests} from './calAshPatios.js'
 import {threeFans,mexican} from './calAsh406.js'
 import {formerBank,civic414} from './calAsh414.js'
@@ -23,5 +24,5 @@ export const calAsh=[threeFans,formerBank,country,closedBrew,...yard,tileRestaur
 export function calAshGuests(at,data){
  if(!data?.oldPaloAlto)return
  catVisitors(at)
- cafeGuests(at,[...mexican,...civic414,...picnic,...terrazza,...civic456,...bagels,...corral,...greek,...noodles,...tasting,...finePatios,...breakfast])
+ cafeGuests(at,[...mexican,...civic414,...picnic,...terrazza,...civic456,...bagels,...corral,...greek,...noodles,...tasting,...finePatios,...breakfast,...naschTables])
 }

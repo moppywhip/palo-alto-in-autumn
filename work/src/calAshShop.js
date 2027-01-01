@@ -101,7 +101,7 @@ export function chalk(f,l,label,lines,c=cedar){
   const q=f.sub(0,0,side)
   q.beam([0,.147,.249],[0,1.117,.018],.067,w,c,M.PLANK)
   q.beam([0,.229,.266],[0,1.076,.064],.01,w-.085,0x293431,M.MATTE)
-  for(let s of [-1,1])q.beam([s*w/2,.001,.277],[s*w/2,1.12,.001],.061,.068,c,M.PLANK)
+  for(let s of [-1,1])q.beam([s*w/2,.001,.277],[s*w/2,1.12,.043],.061,.068,c,M.PLANK)
   if(l===2){
    const uv=pic('cal chalk '+label,128,224,(g,w,h)=>{
     textFit(g,label,w/2,h*.177,114,31,'Script',500,'#f2d897')

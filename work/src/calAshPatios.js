@@ -69,7 +69,7 @@ function setting(f,l,k,style,hasGuest){
  else f.box(0,.732,0,.793,.057,.794,c,stone,31)
  f.pole(0,0,.029,.676,.049,bar,M.METAL,.049,5,false)
  if(l<2)return
- for(let a of [0,pi/2])f.sub(0,0,a).box(0,.026,0,.654,.034,.074,bar,M.METAL,31)
+ for(let a of [0,pi/2])f.sub(0,0,a).box(0,a===0?.026:.022,0,.654,.034,.074,bar,M.METAL,31)
  if(style.cloth)for(let a=0;a<4;a++){
   const p=f.sub(0,0,a*pi/2)
   p.front(0,.662,.401,.808,.202,c,M.FABRIC)

@@ -5,6 +5,8 @@ import {paint} from './motors.js'
 import {fleet} from './calWestGrantParking.js'
 
 const cambridge=[
+ // One parallel space between the parklet and New Mayfield Lane.
+ [44687,[[118.479,-63.263,pi/2+.011,8,1]]],
  [59593,[
   [131.847,-105.874,.012,4,1],
   [156.841,-105.813,-.017,0,11],
