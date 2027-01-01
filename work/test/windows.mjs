@@ -3,10 +3,19 @@ import {Batch,Frame} from '../src/mesh.js'
 import {M} from '../src/palette.js'
 import {sashOffset} from '../src/sashLight.js'
 import {FrontLight,frontGrid,lampLevel} from '../mac/frontLight.mjs'
+import {checkBatchFaces} from './planeFaces.js'
 import {sash} from '../src/carpentry.js'
 import {upperWindow} from '../src/shop.js'
 import {casement} from '../src/westEncMed.js'
 import {french} from '../src/westEncHotel.js'
+
+// Look along a row of joined double-hung sashes. Meeting rails
+// and stops should end inside a stile instead of sharing a cap.
+for(const l of [1,2])for(const count of [1,2,3,4])for(const panes of [1,3,-3]){
+ const b=new Batch(),q=new Frame(b,-282.52,2306.93,Math.PI-.101)
+ sash(q,0,1.912,.012,count*.697,1.384,count,0xefece1,l,panes)
+ checkBatchFaces(b,l,count)
+}
 
 const sizes=new Set()
 const roomCode=t=>Math.floor(-.5*t+.75)-1

@@ -36,11 +36,13 @@ export function sash(f,x,y,z,w,h,count,trim,l,panes=1,glaze=0x9babae,sill=true){
   let t=q.sub(-xs+pitch*(i+.5),.039)
   const y0=panes===1?.038:panes<0?-ys:ys*.144
   for(let d of [-1,1]){
-   t.box((pitch*.5-.041)*d,0,.022,.033,h,.043,trim,M.PLANK,29)
+   t.box((pitch*.5-.041)*d,0,.022,.033,h-.062,.043,trim,M.PLANK,29)
    t.front(0,(ys-.041)*d,.044,pitch-.077,.038,trim)
   }
   if(panes>0){
-   t.box(0,y0,.034,pitch,.056,.058,trim,M.PLANK,29)
+   // Stop inside each stile. Full-width rails share end caps where
+   // two sashes meet, even when their front faces look continuous.
+   t.box(0,y0,.034,pitch-.069,.056,.058,trim,M.PLANK,29)
    t.front(0,y0-.037,.042,pitch-.077,.021,tint(trim,.61))
   }
   let nx=abs(panes),ny=panes<0?min(6,round(h/max(.26,pitch/nx))):panes<2?1:2
