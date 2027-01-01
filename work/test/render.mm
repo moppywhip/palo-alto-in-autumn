@@ -30,6 +30,19 @@ int main(int argc,char** argv){
    else if(!strcmp(opt,"-pan"))pan=number();
    else if(!strcmp(opt,"-benchmark"))benchmark=true;
    else if(!strcmp(opt,"-time"))time=number();
+   else if(!strcmp(opt,"-advance")){
+    // Let traffic, timed crossings and crowds catch up in real steps
+    // while a stationary camera waits between two exposures.
+    float duration=number();
+    if(!std::isfinite(duration)||duration<0||duration>600)fail(@"Invalid interval");
+    city.actors(time);
+    while(duration>.0001f){
+     float dt=std::min(1.f/30,duration);
+     time+=dt;duration-=dt;
+     @autoreleasepool{city.actors(time);}
+    }
+    r.invalidate();
+   }
    else if(!strcmp(opt,"-rate"))rate=number();
    else if(!strcmp(opt,"-q"))r.setQuality(value());
    else if(!strcmp(opt,"-mode"))r.light(value());
