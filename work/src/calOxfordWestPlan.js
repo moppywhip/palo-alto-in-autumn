@@ -32,12 +32,14 @@ export function landing(i){
  const f=ash(null),q=front(f,i),p=apron(),a=-q.len/2+.003,b=-a
  p.put(q,[a,-1.368,b,-1.368,b,.434,a,.434],ledge,slab)
  if(i===0){
-  p.put(f,[-177.643,-319.071,-154.06,-319.071,-154.06,-317.464,
+  // Follow the back edge of the fan ramp at the chamfer. A square
+  // slab here used to cover the last few inches of the uphill run.
+  p.put(f,[-177.643,-319.071,-154.06,-319.071,-154.06,-318.029,-154.62,-317.464,
    -177.648,-317.603],.15,slab)
   p.put(f,[-169.871,-318.728,-155.408,-318.635,-155.421,-317.532,
    -169.881,-317.616],.172,0x654c31,M.SOIL)
-  p.put(f,[-154.058,-318.906,-152.864,-319.799,-152.347,-319.321,
-    -153.969,-318.042],.149,slab)
+  p.put(f,[-154.058,-318.906,-152.864,-319.799,-152.586,-319.542,
+    -153.975,-318.133],.149,slab)
  }
  return p
 }
