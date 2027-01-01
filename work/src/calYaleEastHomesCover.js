@@ -25,10 +25,11 @@ function point(j,a){
  const t=cos(a),s=sin(a)
  const A=x+u*curve(t,p)
  const pleat=amp*(.77*cos(a*27+.336*j)+.59*sin(a*16-.481*j))
- const wing=Math.exp(-((A-.626)**2)*23)*(j===6?.181:j===7?.132:j===5?.038:0)
- const wheel=Math.exp(-((Math.abs(A)-1.339)**2)*10)
+ const wing=Math.exp(-((A-.621)**2)*18)*(j===6?.188:j===7?.165:j===5?.069:j===4?.022:0)
+ const wheel=Math.exp(-((Math.abs(A)-1.361)**2)*3.8)
+ const tuck=j<5?wheel*[.17,.14,.116,.097,.073][j]:0
  const dy=(j<4?wheel*(.122-.035*j)+pleat*.63:0)
- return [A+pleat*t,y+dy,v*curve(s,p)+(pleat+wing)*s]
+ return [A+pleat*t,y+dy,v*curve(s,p)+(pleat+wing+tuck)*s]
 }
 function skin(q,l){
  const b=q.b,n=l===2?88:l?48:22,h=drape.length
@@ -64,9 +65,9 @@ function skin(q,l){
 export function coveredCar(f,l,g){
  const q=f.sub(-312.791,-248.964,-pi/2+.011)
  if(g){g.rect(q,0,0,4.247,1.739,.089);return}
- q.box(0,.267,0,3.842,.265,1.481,0x25252a,M.MATTE,47)
+ q.box(0,.338,0,3.263,.265,1.308,0x25252a,M.MATTE,47)
  for(let i of [-1,1])for(let j of [-1,1]){
-  const t=q.sub(1.362*i,.752*j,j<0?pi:0,.311)
+  const t=q.sub(1.362*i,.679*j,j<0?pi:0,.311)
   const c=0x302f30
   t.pipe([0,0,-.051],[0,0,.134],.315,c,M.MATTE,.302,l===2?18:12)
   t.disk(0,0,.145,.196,.196,aluminum,M.METAL,l===2?18:12)
