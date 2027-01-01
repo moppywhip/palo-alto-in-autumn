@@ -198,6 +198,7 @@ export function baseMap(ctx,data,drawCampus){
   sheridan[2],southPark[3],sheridan[2],sheridan[3],
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
   sheridanGardens[0],sheridanGardens[3],sheridanGardens[0],sheridan[3],sheridan[0],sheridan[3],
+  grant[0],grant[1],california[0],grant[1],
   california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
  const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
   -662,1596,-728,1832,-815.47,2165,-953,2165,-953,2406,-3184,2406,-3184,-822,-1112,-822]:

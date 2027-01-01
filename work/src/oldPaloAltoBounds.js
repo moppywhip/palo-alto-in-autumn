@@ -2,7 +2,9 @@
 // California Avenue blocks extend west only at the south end of Bryant.
 export const town=[-1187,-863,884,1453]
 export const bryant=[-310,town[3],397,2644]
-export const california=[-916,2308,bryant[0],bryant[3]]
+// The two traffic circles on Yale and the walk along their west side
+// fit inside the city survey. Grant still stops at the previous corner.
+export const california=[-934,2308,bryant[0],bryant[3]]
 // Take in the Oxford frontages west of Staunton Court, with both walks
 // around the corner at the rear of College Terrace Centre.
 export const oxford=[-895,2156,bryant[0],california[1]]
@@ -10,7 +12,7 @@ export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east
 // for the paper outline and the ragged last rows of the guide grid.
-export const grant=[california[0],bryant[3],-239,2732]
+export const grant=[-916,bryant[3],-239,2732]
 export const sheridan=[grant[0],grant[3],-358,2830]
 // The two Park walks continue past 2625 and the tiled apartment court.
 // The ramp and railway beyond the retaining wall stay outside this row.

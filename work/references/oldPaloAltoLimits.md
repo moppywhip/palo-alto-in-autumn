@@ -6,6 +6,10 @@ The render boundary, collision grid and printed map share the same street edges.
 
 The campus boundary turns west at city z 2140, where the approach to El Camino meets city RoadEdge records 2800, 2786, 2787 and 2808. The public walks reach z 2156 so that the garage and upper office entrance at 2051 El Camino fit on the same sidewalk as Oxford. The 4.87 m portal has a 356 mm flare on each side. The Oxford band extends to x −895, past the houses west of Staunton Court, until College, where the wider California Avenue band takes over. This keeps the rear of [College Terrace Centre and the market](calOxford.md) in the same survey as the clock tower. Both the public passage under the building and the service drive run all the way out to Staunton. The city curb follows the drive opening. The apron across it drops to the aisle and meets the reconstructed garage entry.
 
+## College Terrace
+
+Between z 2308 and 2644, the map extends to x −934. This includes the west sidewalk of Yale and both sides of the planted circles at College and Cambridge. South of that strip the public route steps back to x −916 at Grant. The map outline takes the same turn as the walking and cycling limits.
+
 ## Park Boulevard to the station
 
 The southern end of the station aisle is reachable from Grant. The bands share their edge at x −304 and keep the rail side open to z 2706. `test/stationRide.mjs` rides in both directions at 60 and 120 steps a second. `test/oldPaloAltoGrid.mjs` checks the same joins in the grid, map and route planner. The aisle previously ran into the edge of the simulation.
