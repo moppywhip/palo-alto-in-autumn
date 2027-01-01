@@ -4,4 +4,6 @@ import {clinic} from './calCambridgeClinic.js'
 import {press} from './calCambridgePressYard.js'
 import {tutor} from './calCambridgeTutor.js'
 import {plaza} from './calCambridgePlaza.js'
-export const calCambridge=[studios,clinic,press,tutor,...plaza]
+import {withCars} from './calCambridgeCurb.js'
+import {presidio} from './calCambridgePresidio.js'
+export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio].map(withCars)

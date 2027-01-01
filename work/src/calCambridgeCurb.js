@@ -1,0 +1,52 @@
+// Parallel spaces on Cambridge. Keep each row with the closest building
+// so a player approaching on foot does not see distant cars load as a group.
+import {pi} from './palette.js'
+import {paint} from './motors.js'
+import {fleet} from './calWestGrantParking.js'
+
+const cambridge=[
+ [44737,[
+  [-64.212,-105.888,.006,0,9],
+  [-35.373,-105.864,-.007,1,0],
+  [-29.102,-105.896,.004,11,14],
+  [-20.437,-105.843,-.016,3,2],
+  [-14.764,-105.878,.003,10,10]
+ ],[
+  [-69.717,-95.78,.007,10,17],
+  [-48.317,-95.747,.014,8,6],
+  [-41.546,-95.761,-.016,0,12],
+  [-35.689,-95.798,-.009,4,0],
+  [-28.773,-95.721,.002,1,4],
+  [-15.477,-95.817,.011,2,9]
+ ]],
+ // The frontage of 388 has an uninterrupted loading space before the
+ // recessed main doors. The four driveways opposite are one-way.
+ [59743,[
+  [11.791,-105.861,.002,1,4],
+  [31.707,-105.839,-.013,8,0],
+  [38.129,-105.855,-.012,4,19],
+  [50.733,-105.793,.004,0,10]
+ ],[
+  [-3.247,-95.784,.002,6,2],
+  [14.706,-95.764,-.008,3,15],
+  [29.783,-95.806,.007,5,11],
+  [44.924,-95.775,.003,11,7],
+  [61.738,-95.802,-.012,0,10]
+ ]],
+ [44688,[
+  [87.955,-105.796,.009,2,3],
+  [94.742,-105.791,-.004,1,5]
+ ],[
+  [69.613,-95.752,.002,1,1],
+  [89.243,-95.814,.007,4,7],
+  [95.69,-95.766,-.012,11,4]
+ ]]
+]
+
+export function withCars(site){
+ const lot=cambridge.find(([id])=>id===site.id)
+ if(!lot)return site
+ const parking=fleet(lot.slice(1).flatMap((positions,i)=>positions.map(([x,z,a,k,c])=>
+  [x,z,(i?0:pi)+a,k,paint[c],.003])))
+ return {...site,walls(g){site.walls(g);parking.occupy(g)},extra(w){site.extra?.(w);parking.park(w)}}
+}

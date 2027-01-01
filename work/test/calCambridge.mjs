@@ -13,7 +13,7 @@ import {checkSiteFaces} from './planeFaces.js'
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),g=world.nav,f=cal(null)
 const measurements=survey(data,world),{where,travel,both,parked,foot}=measurements
-const cars=parked(calCambridge,20)
+const cars=parked(calCambridge,40)
 const stop=(x,z,nav=g)=>{
  const p=f.sub(x,z)
  assert(nav.occupied(p.x,p.z,.209)||nav.inside(p.x,p.z),'Missing obstruction at '+where(p))
@@ -48,6 +48,15 @@ both([[-14.174,-108.757],[-14.123,-110.025]])
 both([[-8.173,-108.492],[-8.246,-109.416]])
 both([[-2.833,-108.729],[-2.826,-110.478]])
 for(let [x,z]of [[-15.568,-118.461],[-7.091,-117.948],[-17.549,-133.113],[-6.869,-135.811],[-6.619,-109.938],[-14.103,-110.801],[-14.286,-107.559]])stop(x,z)
+// 388 Cambridge has an indented entry and a screened service drive.
+// The café terrace itself is public and connects to the sidewalk.
+both([[-1.344,-108.674],[9.277,-108.678],[28.752,-108.782],[47.86,-108.741],[53.028,-108.719]])
+both([[2.647,-101.963],[2.729,-108.912],[2.714,-114.539]])
+both([[8.81,-108.616],[8.771,-109.621]])
+both([[22.245,-108.564],[22.359,-111.388]])
+both([[44.637,-108.562],[44.616,-112.983],[49.348,-112.961],[49.477,-122.97]])
+for(let [x,z]of [[-1.186,-111.536],[4.517,-115.256],[22.308,-112.002],[35.609,-110.372],[45.846,-114.025],[51.152,-121.332]])stop(x,z)
+const facadeTriangles=[]
 function inspect(id,b,l){
  function face(u,v,a,x,y,h){
   const depth=surface(b,f.sub(u,v,a),x,y)
@@ -72,6 +81,17 @@ function inspect(id,b,l){
   foot(b,-2.765,-110.461)
   face(-20.391,-110.561,0,6.157,1.881,0)
  }
+ if(id===59743){
+  facadeTriangles[l]=b.ii/3
+  for(let z=-109.496;z> -114.754;z-=.293)foot(b,2.726,z)
+  foot(b,22.355,-111.285)
+  foot(b,46.262,-112.516)
+  for(let z=-109.511;z> -123.448;z-=.402)foot(b,49.744,z)
+  face(-1.808,-109.827,0,11.988,1.581,-.328)
+  face(-1.808,-109.827,0,24.576,5.224,.033)
+  face(-1.808,-111.861,0,24.329,1.228,.0815)
+  face(-1.808,-109.827,0,35.158,1.816,-.328)
+ }
  if(id===44747){
   for(let v=-109.682;v> -139.667;v-=.365)foot(b,-70.212,v)
   for(let v=-109.851;v> -132.762;v-=.374)foot(b,-41.467,v)
@@ -92,4 +112,6 @@ function inspect(id,b,l){
  }
 }
 const triangles=checkSiteFaces(calCambridge,data,localSites,inspect)
+assert(facadeTriangles[0]<facadeTriangles[1]&&facadeTriangles[1]<facadeTriangles[2],
+ '388 Cambridge should use each level of detail, got '+facadeTriangles)
 console.log(calCambridge.length+' Cambridge sites, '+measurements.steps+' walking steps, '+cars.length+' parked cars, '+measurements.contacts+' ground contacts and '+triangles+' triangles')
