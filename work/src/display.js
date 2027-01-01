@@ -20,8 +20,10 @@ export function glazing(q,x,w,b,t,count,c,lv,z=0,crossbar=0,thick=.046,strength=
 export function entry(q,x,z,w,h,c,lv,num,double=true,bar=2.436,threshold=.16,push=false){
  let v=q.sub(x,z)
  glazing(v,0,w,threshold,h,double?2:1,c,lv,0,bar,.064)
- v.box(0,threshold+.019,.072,w+.121,.038,.243,silver,M.STONE)
- v.box(0,threshold+.119,.042,w,.168,.084,c,M.METAL)
+ // The sill is bedded into the landing. Keep both faces of the
+ // kick plate off the transparent pane, even from the inside.
+ v.box(0,threshold+.016,.072,w+.121,.044,.243,silver,M.STONE)
+ v.box(0,threshold+.119,.034,w,.168,.10,c,M.METAL)
  if(!lv)return
  if(num)sign(v,0,bar+(h-bar)*.484,.061,.709,min(h-bar-.057,.233),String(num),paper,'Sans',585,7)
  v=v.sub(0,0,0,threshold-.16)
@@ -58,7 +60,9 @@ export function room(f,w,t,d,wall,floor,ceiling,b=.16,from=0,openSide=0){
   if(s===openSide)continue
   let q=r.sub(s*w/2,-d/2,s*pi/2)
   q.front(0,m,0,d+.01,t-b,wall,M.STUCCO,null,[.612,.623,.799,.817])
-  q.box(0,b+.068,.016,d,.136,.033,tint(wall,.614))
+  // Stop short of the back wall and bury the bottom in the floor.
+  // The top and the street end can be seen from a shallow angle.
+  q.box(s*.018,b+.065,.016,d-.052,.142,.033,tint(wall,.614),M.PLA,s>0?21:25)
  }
 }
 export function counter(f,w,t,d,front,top,mat=M.PLANK,y=.16){
