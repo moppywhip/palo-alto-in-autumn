@@ -55,7 +55,7 @@ for(const [id,l]of lanes.entries()){
   // The turn stays east of the planting island and west of the tables.
   if(id===0){
    assert(u> -143.4,[u,v])
-   // At the breakfast decks the through lane shifts north of centre.
+   // Keep 2.9 m of through space beside Kali and the breakfast patios.
    const kali=min(1,max(0,(u+118)/9),max(0,(-u-88)/10.18))
    const axis=-1.399*kali-1.435*min(1,max(0,(u+46)/13))
    if(u> -139&&u< -19)assert(abs(v-axis)>1.45,[u,v])

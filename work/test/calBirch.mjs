@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs'
 import {World} from '../src/world.js'
 import {Batch,Frame} from '../src/mesh.js'
 import {specs} from '../src/motors.js'
+import {Walker} from '../src/walker.js'
 import {seatApproach,nearBench} from '../src/benches.js'
 import {calBirchFronts as calBirch} from '../src/calBirch.js'
 import {cal,local} from '../src/calBirchPlan.js'
@@ -70,8 +71,8 @@ function inBlock({x,z}){
 }
 const diners=world.life.crowd.patrons.filter(inBlock)
 const seats=g.seatRows.filter(inBlock)
-assert.equal(diners.length,22)
-assert.equal(seats.length,76)
+assert.equal(diners.length,48)
+assert.equal(seats.length,73)
 const available=new Set([...world.benches.values()].flat())
 for(let s of seats){
  assert(available.has(s),'Unavailable seat at '+where(s))
@@ -101,14 +102,20 @@ for(let i=0;i<queue.length;i++){
   }else seen[j]=2
  }
 }
+const walker=new Walker(world)
 for(let s of seats){
  const [u,v,d]=seatApproach(s),i=index(...local(s.x+u*d,s.z+v*d))
- let found=false
+ let found
  for(let a=-4;a<=4&&!found;a++)for(let b=-4;b<=4;b++){
   const j=i+a*columns+b
-  if(seen[j]===1&&nearBench(world,here(j))===s){found=true;break}
+  if(seen[j]===1&&nearBench(world,here(j))===s){found=here(j);break}
  }
  assert(found,'No walkable approach to chair at '+where(s))
+ Object.assign(walker.p,{x:found.x,z:found.z})
+ assert(walker.sit(),'Cannot sit at '+where(s))
+ assert.equal(walker.seat.site,s.site)
+ walker.stand()
+ assert(!walker.seat&&Math.hypot(walker.p.x-found.x,walker.p.z-found.z)<.001)
 }
 // Follow the service lane from Birch into the paved gaps behind the
 // stores, including the narrow approach to the row of covered doors.

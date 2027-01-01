@@ -159,6 +159,10 @@ export function courtyard(f,l,g){
  bed(f,l,g,42.283,19.662,42.303,14.646,deck)
  bed(f,l,g,58.347,19.482,58.354,14.473,deck)
  bed(f,l,g,45.21,9.517,48.126,9.546)
+ // Narrow boxes run under the clear panels. Leave space for the three
+ // weighted straps, with the far end open by the table entrance.
+ for(const [lo,hi] of [[45.967,48.493],[48.633,50.883],[52.061,54.363],[54.456,56.459]])
+  bed(f,l,g,lo,.667,hi,.669)
  bed(f,l,g,57.596,4.462,57.623,1.486)
 }
 function bed(f,l,g,x,z,X,Z,y=0){
