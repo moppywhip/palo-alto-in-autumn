@@ -96,7 +96,10 @@ export const laneGarage=site(59796,(f,l)=>workshop(f,l),(f,g)=>{
 // Low cross-gabled house at the far corner of the lane. The smaller
 // projecting bay consistently ends forward of the doorway beside it.
 const front=f=>f.sub(-396.996,-107.742,pi/2+.016)
-garden.slab(-403.817,-398.244,-112.04,-103.51,0x848740,M.GRASS,.139)
+// Williams bends west along this yard. Follow the inside edge of
+// the public walk so the grass cannot flash through the concrete.
+garden.put(f,[-403.74,-112.04,-398.244,-112.04,-398.244,-103.51,-403.785,-103.51],
+ .139,0x848740,M.GRASS)
 garden.slab(-403.798,-397.474,-106.116,-104.765,0x948576,M.GRAVEL,.147)
 garden.slab(-398.826,-396.672,-107.306,-104.471,0xb28972,M.BRICKWALK,.284)
 function corner(f,l,g){
