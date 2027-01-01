@@ -52,6 +52,10 @@ int main(){@autoreleasepool{try{
   check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Map should open over California Avenue");
   find(@"658",@"walk:lowell658",Game::Scope::all);
   find(@"658 Lowell",@"walk:lowell658");
+  find(@"Cambridge Avenue",@"walk:cambridge");
+  find(@"Ted Thompson",@"walk:cambridge");
+  find(@"265 Cambridge",@"walk:cambridge");
+  find(@"USPS",@"walk:cambridge");
   find(@"2257 Bryant",@"walk:bryant2257");
   find(@"Bryant at North California",@"walk:bryant-cross");
   find(@"Bryant Street Bikeway",@"walk:bikeway");

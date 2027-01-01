@@ -19,18 +19,18 @@ import inventory from '../geo/calCambridgeTrees.json' with {type:'json'}
 const curb=[]
 for(const [u,v,,,d] of inventory.add){
  const x=Number(u),z=Number(v)
- if(x>119&&x<252)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
+ if(x>119&&x<254&&z< -93)curb.push({x,z,kind:'tree',diameter:Number(d),turn:pi/2})
 }
 for(const [x,z,turn]of [[146.777,-94.127,1.538],[211.238,-94.103,1.584]]){
  curb.push({x,z,turn,kind:'lamp',diameter:0})
 }
-for(const [x,z,turn]of [[128.059,-94.07,1.983],[182.468,-94.103,1.873],[225.226,-94.081,1.967],
+for(const [x,z,turn]of [[128.059,-94.07,1.983],[182.468,-94.103,1.873],
                          [124.827,-107.412,-1.338],[174.036,-107.461,-1.246],[228.704,-107.42,-1.263]]){
  curb.push({x,z,turn,kind:'permit',diameter:0})
 }
 // Mark the street end of the spaces. There is a gap at every curb cut.
 for(const [first,last,n,z] of [
- [125.913,151.909,4,-96.702],[160.481,211.651,8,-96.692],[219.848,232.468,2,-96.641],
+ [125.913,151.909,4,-96.702],[160.481,211.651,8,-96.692],[219.848,226.473,1,-96.641],
  [125.788,145.022,3,-104.932],[153.596,198.37,7,-104.917],[217.962,243.339,4,-104.926]
 ]){
  const inc=(last-first)/n

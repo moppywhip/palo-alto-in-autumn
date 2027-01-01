@@ -32,8 +32,6 @@ function gate(q,l,entry){
  if(entry){
   q.front(-.141,y+.024,.078,.042,.134,0xfffdea,M.WHITELINE)
   q.b.tri(q.p(-.235,y-.016,.079),q.p(-.141,y-.107,.079),q.p(-.047,y-.016,.079),0xfffdea,M.WHITELINE)
- }
- if(entry){
   q.box(0,3.594,.076,2.348,.479,.041,0x3a5148,M.METAL,47)
   sign(q,0,3.592,.105,2.302,.382,'PARKING',0xf9eedc,'Sans',690,2)
   sign(q,0,4.063,.061,1.324,.229,'PUBLIC',0xe9ddbc,'Sans',610,4)

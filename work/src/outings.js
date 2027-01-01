@@ -65,7 +65,10 @@ export const southernOutings=[
  stop('mayfield-fields','Mayfield Soccer Complex','2700 El Camino Real · Page Mill Road',-837.05956,2815.61238,-126.054,2,
   'Stanford Palo Alto Community Playing Fields turf football soccer picnic tables'),
  stop('lowell658','658 Lowell Avenue','Old Palo Alto · Near Middlefield Road',805.13,1692.426,86.5,8.7,
-  '658 Lowell Ave Lowell at Middlefield')
+  '658 Lowell Ave Lowell at Middlefield'),
+ view('cambridge','Cambridge Avenue','Ted Thompson Garage · Cambridge Post Office',
+  -357.44035,2381.84036,2.07543,.102,
+  'Cambridge Ave 265 Cambridge postal mail USPS 275 Cambridge Ave Ted Thompson parking garage New Mayfield Lane')
 ]
 
 // These four views keep the same Explore IDs and standing points when
