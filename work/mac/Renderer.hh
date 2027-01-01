@@ -17,6 +17,7 @@
 #include "TreeLine.hh"
 #include "Fountain.hh"
 #include "CableRenderer.hh"
+#include "RailMotion.hh"
 #include "CampusParking.hh"
 struct Weather {
  NSString* name;
@@ -46,6 +47,7 @@ struct Renderer {
  GroveRays groveRays;
  Fountain fountain;
  CableRenderer cables;
+ RailMotion railMotion;
  CameraLens lens;
  Steam steam;
  Art art;id<MTLLibrary> library;
@@ -514,6 +516,7 @@ struct Renderer {
    if(a.kind==5)l=d<near*.31f?2:d<mid*.464f?1:0;
    if(cast)l=std::min(l,1);
    auto instance=asActor(a);
+   if(!cast&&moving&&a.kind==4&&history)railMotion.previous(a,instance);
    // Keep the train solid through the original high quality draw range.
    // The distant cars then taper before the first unseen approach pose.
    if(railway)instance.pigment.w=1.f-curve(end-39.f,end,d);
@@ -716,6 +719,7 @@ struct Renderer {
   }
   textures({result,soft,target});dispatch(e,present,(int)target.width,(int)target.height);
   [e endEncoding];
+  railMotion.remember(city.traffic);
   previous=f;history=true;frames++;
  }
  static Buffer readPixels(Cmd cmd,Texture t){

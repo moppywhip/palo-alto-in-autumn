@@ -25,8 +25,8 @@ vertex Draw groveVertex(device const Vertex* vertices [[buffer(0)]],constant Fra
  o.norm=half3(plantNormal(float3(v.info.xyz),ob));
  o.uv=v.uv;
  o.fade=half(int(key)>>20)/2047.h;
- o.loose=ushort((key*228719u)&1023u);
- o.drift=0;
+ o.detail=ushort((key*228719u)&1023u);
+ o.drift=0;o.travelZ=0.h;
  if(v.info.w&8){
   float amount=clamp((p.y-ob.root.y)*.005f,0.f,.066f);
   amount*=1.f-smoothstep(17.f,47.f,length(f.eyeTime.xyz-ob.root.xyz));
@@ -117,7 +117,7 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   if(hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
   if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
   if(dot(n,i.fromEye)>0.f)n=-n;
-  dye=plantDye(slot>>12,float(i.loose)/1023.f,ink,tone,p);
+  dye=plantDye(slot>>12,float(i.detail)/1023.f,ink,tone,p);
  }else if((slot>>12)>=5){
   dye=palmStem(slot>>12,ink,tone.x);
   rough=(slot>>12)==7?.61f:.846f;

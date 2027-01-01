@@ -42,7 +42,7 @@ vertex Draw campusVertex(device const Vertex* v [[buffer(0)]],constant Frame& f 
  o.uv=a.uv;
  o.color=half4(half3(a.color.rgb)/255.h,1.h);
  o.mat=ushort((int(a.info.w)+64)*256+int(a.color.a));
- o.fade=1;o.loose=0;
+ o.fade=1;o.detail=ordinaryPose;o.travelZ=0.h;
  return o;
 }
 

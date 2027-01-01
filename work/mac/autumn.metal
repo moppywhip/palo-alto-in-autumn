@@ -11,15 +11,17 @@ struct Vertex {
  uchar4 color;
  char4 info; // signed normal xyz, unsigned material in byte four
 };
+enum MotionSource : ushort {ordinaryPose,looseLeaf,railPose};
 struct Draw {
  float4 position [[position]];
  float3 fromEye;
  half2 drift;
+ half travelZ;
  half3 norm;
  half4 color;
  float2 uv;
  ushort mat [[flat]];
- ushort loose [[flat]];
+ ushort detail [[flat]];
  half fade [[flat]];
 };
 struct Cast {
@@ -158,6 +160,16 @@ inline void trainRoof(thread float3& p,thread float3& n,thread Vertex& a,device 
  a.uv=packed_float2(-128.f-a.uv.x,a.uv.y);
  if(ob.flex.y<0.f){p.xz=-p.xz;n.xz=-n.xz;}
 }
+inline void slidingSteps(thread float3& p,float at,float side,float opening){
+ if(abs(abs(p.x)-at)<.809f&&side*p.z>1.39f){
+  if(abs(p.z)>1.53f&&p.y>.551f&&p.y<2.681f)
+   p.x+=sign(p.x-sign(p.x)*at)*.757f*opening;
+  // The lower tread projects from beneath the fixed threshold before
+  // the doors fully part. It stays within the platform lip at 1.81 m.
+  else if(p.y>.294f&&p.y<.388f)
+   p.z+=sign(p.z)*.14f*smoothstep(.014f,.778f,opening);
+ }
+}
 inline void model(thread float3& p,thread float3& n,thread float4& c,int m,device const Instance& s,constant Frame& f){
  if(s.spin.w<.5f)return;
  if(s.spin.w==2.f||s.spin.w==4.f){
@@ -177,14 +189,7 @@ inline void model(thread float3& p,thread float3& n,thread float4& c,int m,devic
    else if(m==60)c.rgb*=1.28f;
   }
  }
- if(s.spin.w==4.f&&abs(abs(p.x)-s.flex.w)<.809f&&s.last.w*p.z>1.39f){
-  if(abs(p.z)>1.53f&&p.y>.551f&&p.y<2.681f)
-   p.x+=sign(p.x-sign(p.x)*s.flex.w)*.757f*s.last.y;
-  // The lower tread projects from beneath the fixed threshold before
-  // the doors fully part. It stays within the platform lip at 1.81 m.
-  else if(p.y>.294f&&p.y<.388f)
-   p.z+=sign(p.z)*.14f*smoothstep(.014f,.778f,s.last.y);
- }
+ if(s.spin.w==4.f)slidingSteps(p,s.flex.w,s.last.w,s.last.y);
  if(s.spin.w==3.f){
   c.rgb*=s.pigment.rgb;
   float2 a=float2(cos(s.last.x),sin(s.last.x)),b=float2(cos(s.last.y),sin(s.last.y));
@@ -456,6 +461,7 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  if(ob.spin.w==2.f)carPose(p,n,a.uv,m,ob);
  if(ob.spin.w==5.f)pose(p,n,a.uv,joints,int(ob.last.w));
  if(ob.spin.w==4.f)trainRoof(p,n,a,ob);
+ float3 local=p;
  model(p,n,c,m,ob,f);
  if(a.uv.y< -4090.f&&(m==17||m==20))crossingArm(p,n,c,a.uv,m,f.eyeTime.w+f.railOffset);
  if(a.uv.y==12288.f)pose(p,n,float2(a.uv.x-12288.f,0),joints,0);
@@ -492,10 +498,11 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
  o.fade=ob.spin.w==5.f&&abs(ob.last.x)>.5f?half(ob.last.y):1.h;
  if(ob.spin.w==1.f||ob.spin.w==2.f||ob.spin.w==4.f||ob.spin.w==6.f)o.fade=half(ob.pigment.w);
  if(ob.spin.w==1.f&&ob.last.w>0.f)o.fade=shootCoverage(int(ranks[k]),ob.last.w,f.breeze.z);
- o.loose=ob.spin.w==3.f;
+ o.detail=ob.spin.w==3.f?looseLeaf:ordinaryPose;
+ o.travelZ=0.h;
  // Only a blade about to cross the actual near plane loses coverage.
  // Keep the curl, its shadow and its velocity at full physical scale.
- if(o.loose)o.fade=half(smoothstep(.184f,.405f,length(ob.center.xyz-f.eyeTime.xyz)));
+ if(o.detail==looseLeaf)o.fade=half(smoothstep(.184f,.405f,length(ob.center.xyz-f.eyeTime.xyz)));
  o.drift=half2(0);
  if((ob.spin.w==1.f||ob.spin.w==6.f||(ob.spin.w==0.f&&ob.last.x>0.f&&blade(m)))&&f.shake.w>0.f){
   // Reproject the previous vertex with w=1. Only the displacement is
@@ -559,8 +566,22 @@ vertex Draw surface(device const Vertex* v [[buffer(0)]],constant Frame& f [[buf
   then=then*ob.last.w+ob.flex.xyz;
   float4 now=projectPast(p-f.pastEye.xyz,f),before=projectPast(then-f.pastEye.xyz,f);
   if(now.w>.005f&&before.w>.005f)o.drift=half2(pixelUV(before)-pixelUV(now));
+ }else if(ob.spin.w==4.f){
+  if(ob.wallA.w>0.f){
+   // Rebuild the previous coach pose, including both leaves of each
+   // doorway and the retractable step. Interpolate a world distance.
+   // Projecting at vertices first bends the motion on large panels.
+   float3 then=local;
+   then.xy=float2(local.x-local.y*ob.wallB.z,local.y+local.x*ob.wallB.z);
+   slidingSteps(then,ob.flex.w,ob.last.w,ob.wallB.w);
+   then.xz=turn(then.xz,ob.wallB.xy);
+   float3 travel=p-(then+ob.wallA.xyz);
+   o.drift=half2(travel.xy);
+   o.travelZ=half(travel.z);
+   o.detail=railPose;
+  }
  }else if(ob.spin.w>=2.f&&ob.spin.w<=5.f&&f.shake.w>.00001f){
-  float pitch=ob.spin.w==2.f||ob.spin.w==4.f?ob.last.x:0.f;
+  float pitch=ob.spin.w==2.f?ob.last.x:0.f;
   float3 travel=float3(ob.spin.x,pitch,-ob.spin.y)*ob.last.z*f.shake.w;
   if(ob.spin.w==2.f&&wheelUV(a.uv,m)&&abs(ob.last.z)>.001f){
    float2 center=float2(a.uv.x-64.f,a.uv.y);
@@ -688,7 +709,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  texture2d_array<half> scans [[texture(3)]],texture2d_array<half> arm [[texture(4)]]){
  int m=i.mat;
  float glint=0;
- if(!i.loose&&(leaf(m)||m==125)&&hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
+ if(i.detail!=looseLeaf&&(leaf(m)||m==125)&&hidesWalker(i.fromEye,f,i.position.xy))discard_fragment();
  if(i.fade<1.h){
   float stipple=fract(dither(i.position.xy)+f.shake.z*(7.f/16.f));
   // Both tree or garden meshes use the same noise value at a pixel.
@@ -1772,7 +1793,16 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
  bool oak=i.mat==144;
  bool maple=i.uv.y>=99.f&&i.uv.y<150.f&&p.x< -140.f&&p.z>480.f;
  int surface=m==80&&(oak||maple)&&n.y>.976f?162:m;
- o.shape=half4(half3(n),half(float(surface)+.5f*(blade(m)?scatter:roughness)));o.motion=i.drift;
+ o.shape=half4(half3(n),half(float(surface)+.5f*(blade(m)?scatter:roughness)));
+ o.motion=i.drift;
+ if(i.detail==railPose){
+  // The lighting pass adds camera motion at this pixel. Cancel that
+  // exact projection, including its fallback behind the old camera.
+  float3 at=i.fromEye+(f.eyeTime.xyz-f.pastEye.xyz);
+  float4 now=projectPast(at,f),before=projectPast(at-float3(float2(i.drift),float(i.travelZ)),f);
+  float2 projected=now.w>.005f?pixelUV(now):i.position.xy*f.viewRect.zw+2.f;
+  o.motion=half2((before.w>.005f?pixelUV(before):float2(2))-projected);
+ }
  return o;
 }
 
@@ -2898,7 +2928,7 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
  shade=throughUniversity(shade,dir,d<.0000001f?1000.f:z*length(un),f);
  shade=wildView(shade,f.eyeTime.xyz,dir,d<.0000001f?1000.f:z*length(un),f);
  float4 last=projectPast(un*z+(d<.0000001f?float3(0):f.eyeTime.xyz-f.pastEye.xyz),f);
- float2 delta=last.w>0?pixelUV(last)-uv:float2(2);
+ float2 delta=last.w>.005f?pixelUV(last)-uv:float2(2);
  float2 local=d>.0000001f?float2(flow.read(k).xy):float2(0);
  delta+=local;
  // Both temporal resolves use UV displacement free of projection jitter.
