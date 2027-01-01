@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {World} from '../src/world.js'
+import {ash,atAsh} from '../src/calAshPlan.js'
+import {localSites} from '../src/localSites.js'
+import {yaleFlats} from '../src/calYaleFlats.js'
+import {onRamp} from '../src/crosswalk.js'
+import {checkSiteFaces} from './planeFaces.js'
+
+const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
+const w=new World(data),g=w.nav,f=ash(null)
+const ids=[...yaleFlats]
+const where=({x,z})=>atAsh(x,z).map(n=>+n.toFixed(3))
+let steps=0,highest=0
+function follow(path,increment,limit){
+ const {x,z}=f.sub(...path[0]),p={x,z}
+ g.stream.spawn(p,false)
+ for(let i=1;i<path.length;i++){
+  const orig=f.sub(...path[i-1]),end=f.sub(...path[i])
+  const n=Math.ceil(Math.hypot(end.x-orig.x,end.z-orig.z)/increment)
+  const dx=(end.x-orig.x)/n,dz=(end.z-orig.z)/n
+  for(let j=1;j<=n;j++){
+   const y=g.floor(p)
+   g.move(p,dx,dz)
+   const delta=Math.abs(g.floor(p)-y)
+   assert(Math.hypot(p.x-orig.x-j*dx,p.z-orig.z-j*dz)<.012,
+    'Blocked going to '+path[i]+' at '+where(p))
+   assert(delta<=limit,'Rise of '+delta+' at '+where(p))
+   highest=Math.max(highest,delta)
+   steps++
+  }
+ }
+}
+function both(path,limit=.034,speed=3.64){
+ for(let rate of [60,120]){
+  follow(path,speed/rate,limit)
+  follow(path.slice().reverse(),speed/rate,limit)
+ }
+}
+function blocked(u,v){
+ const p=f.sub(u,v)
+ assert(g.inside(p.x,p.z)||g.occupied(p.x,p.z,.21),'Missing collision at '+[u,v])
+}
+for(let off of [-.209,0,.209]){
+ both([[-324.586+off,-211.376],[-324.429+off,-247.203]])
+ both([[-310.247+off,-211.163],[-310.091+off,-245.245]])
+ both([[-325.641,-229.143+off],[-328.475,-229.143+off]])
+}
+blocked(-328.996,-229.155)
+blocked(-327.948,-237.961)
+blocked(-331.777,-217.93)
+for(let u of [-330.644,-333.389,-335.911])blocked(u,-222.344)
+both([[-324.716,-243.71],[-341.223,-243.71]],.039)
+both([[-328.284,-208.957],[-342.502,-209.169],[-342.502,-219.983]],.039)
+both([[-339.36,-241.469],[-339.18,-229.056],[-338.366,-227.699],[-338.371,-224.86],[-339.31,-218.566]],.034)
+const ramps=g.aprons.filter(k=>ids.some(t=>t.id===k[7]))
+assert.equal(ramps.length,2)
+for(const r of ramps){
+ const [x,z,u,v,W,h,flare,id]=r
+ for(let s=-W+.011;s<W;s+=.112){
+  for(let k of [.091,.417,.724,.999]){
+   const X=x+u*s-v*k*h,Z=z+v*s+u*k*h
+   assert(Math.abs(g.height(X,Z)-onRamp(r,X,Z))<.00001,'Grade at '+where({x:X,z:Z}))
+  }
+ }
+ for(let q of [-.697,0,.697]){
+  const s=q*(W-flare)
+  const path=[-.64,h+.428].map(d=>atAsh(x+u*s-v*d,z+v*s+u*d))
+  both(path,.051,8.4)
+ }
+}
+const triangles=checkSiteFaces(ids,data,localSites)
+console.log({steps,highest,ramps:ramps.length,triangles})
