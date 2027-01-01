@@ -1066,6 +1066,10 @@ def parking_entries(kerbs):
         # on California between the Williams and Yale corners.
         (-375.013,-7.092,0,-1,1.8275,.449,44348),
         (-371.103,-7.064,0,-1,1.8275,.449,44353),
+        # North side of California beyond Williams. Two narrow
+        # cuts connect the distinct parking courts near Wellesley.
+        (-477.15,-7.493,0,-1,2.568,.533,44363),
+        (-452.08,-7.424,0,-1,2.488,.491,44398),
         # The small garage drives on both sides of Williams Street.
         (-406.814,-30.73,1,0,4.983,.493,44347),
         (-406.745,-50.51,1,0,4.314,.626,44350),
