@@ -42,9 +42,13 @@ struct Journey {
   float travel=0,dy=0,step=0,far=0,side=0;
   int count=0,exterior=0;
   bool left=false,doors=false;
+  float3 prior={};float maxDrift=0,loaded=-1e6f;
   while(c.shuttle&&time<began+195.f){
    float3 last=c.p.pos();
-   if(count==440||count==1210)c.coachView();
+   if(c.dev&&fabsf(last.z-loaded)>16.f){
+    c.load(90,3,true);loaded=last.z;
+   }
+   if(count==175||(doors&&c.third))c.coachView();
    frame();
    if(!c.shuttle)break;
    if(!c.atPlatform)left=true;
@@ -60,12 +64,19 @@ struct Journey {
    dy=std::max(dy,fabsf(c.p.y-last.y));step=std::max(step,ds);
    travel+=ds;
    float dist=999.f,lateral=0;
+   float3 center={};
    for(auto& a:c.traffic)if(a.kind==4&&a.key==18){
     float dx=c.p.x-a.x,dz=c.p.z-a.z;
     float gap=hypotf(dx,dz);
     if(gap>=dist)continue;
-    dist=gap;
+    dist=gap;center={a.x,a.y+2.118f,a.z};
     lateral=fabsf(dz*cosf(a.angle)-dx*sinf(a.angle));
+   }
+   if(c.third){
+    float3 arm=c.lens().pos()-center;
+    if(fabsf(length(arm)-23.19f)>.012f)fail(@"Train camera pulled in");
+    if(exterior>1)maxDrift=std::max(maxDrift,length(arm-prior));
+    prior=arm;
    }
    // Both trains pass one another near the middle of the trip.
    if(left&&!doors)side=std::max(side,lateral);
@@ -75,6 +86,8 @@ struct Journey {
   }
   printf("Caltrain %d to %d%s, %.2fs, %d frames, %d outside, %.1fm travelled, peak %.3f m/step, %.3f m vertical, %.3f m offset, %.3f m from carriage centre\n",
          from,7-from,skip?" (skip)":"",time-began,count,exterior,travel,step,dy,side,far);
+  printf("Largest frame-to-frame camera shift relative to train %.4f m\n",maxDrift);
+  if(maxDrift>.07f)fail(@"Unstable exterior camera");
   if(!left||c.seated||c.shuttle||c.platform||fabsf(c.p.z-(from==3?2601.187f:-32.21f))>8.52f||
       (from==3?c.p.x> -198.3f:c.p.x< -209.2f)){
    fail([NSString stringWithFormat:@"Arrival at station failed at %.3f, %.3f (platform %d)",c.p.x,c.p.z,c.platform]);
@@ -89,7 +102,14 @@ struct Journey {
 int main(int argc,char** argv){
  @autoreleasepool{try{
   setvbuf(stdout,nullptr,_IOLBF,0);
-  City city(nil,argc<2?@"build/ready":[NSString stringWithUTF8String:argv[1]]);
+  // Pass the resource folder followed by --scenery to load the actual
+  // collision meshes while travelling through every catenary portal.
+  bool scenery=argc>2&&!strcmp(argv[2],"--scenery");
+  auto dev=scenery?MTLCreateSystemDefaultDevice():nil;
+  if(scenery&&!dev)fail(@"Metal device unavailable");
+  City city(dev,argc<2?@"build/ready":[NSString stringWithUTF8String:argv[1]]);
+  std::unique_ptr<Renderer> renderer;
+  if(scenery)renderer=std::make_unique<Renderer>(dev,city);
   Journey rail{city};
   rail.ride(3,false);
   rail.ride(4,false);

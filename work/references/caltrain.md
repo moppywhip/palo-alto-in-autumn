@@ -66,7 +66,13 @@ Traffic follows two through lanes each way between the far side of Page Mill and
 
 At each frame the car floor follows a plane through the four tyre contact points, calculated using the wheelbase and track of each native vehicle. This includes the side slope on the diagonal section below the rail bridge. Vehicle travel is measured along each lane so wheels continue to turn at the road speed through every bend.
 
+## Exterior camera
+
+The exterior view follows the carriage on a constant 23.19 m radius. It looks down the train from the adjacent track, a little closer to the centreline on the northbound leg to avoid the redwoods. The minimum height clears the wire supports. Turning to look across the tracks gradually raises the lens to clear the rooflines. A wire, tree trunk or upright can pass through the shot without pulling the camera into the train. The third-person sidewalk camera keeps its usual collision checks.
+
 ## Checks
+
+Run `node test/caltrainCamera.mjs` for full-length shots in both directions at 30, 60 and 120 Hz. For the in-game test with the native collision meshes loaded, build `sh mac/compile test/caltrainRide.mm -o build/railRide` and run `build/railRide build/ready --scenery` against a staged build. It checks the camera radius and the largest movement relative to the carriage on each ride.
 
 Run `node test/caltrainThrough.mjs` to follow both carriageways for two Bryant cycles, test road and bridge clearance, check the markings against the pavement and measure wheel contact on the grade. It also accepts a staged world JSON path.
 

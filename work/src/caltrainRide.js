@@ -3,6 +3,7 @@
 // the same service clock. Waiting changes that clock alone.
 import {abs,min,max,clamp,cos,sin,pi,mix,smooth} from './palette.js'
 import {delta} from './walk.js'
+import {railYaw,railPitch,trainCamera} from './caltrainCamera.js'
 import {servicePeriod} from './track.js'
 import {calStop} from './caltrainPlan.js'
 import {paloStop,service,calTrip,coachPose,trainRange} from './train.js'
@@ -94,7 +95,7 @@ export function boardCaltrain(w,k){
  w.stop()
  w.bike=false;w.endLook=0;w.velocity=0;w.arrivedByBus=null
  w.seat={site:'caltrain',shuttle:bus,center,raise:.023,side:s,
-  from:k,to:7-k,window:[s*1.267,-.036],street:[delta(-.459-(s<0?pi:0)),-.237],
+  from:k,to:7-k,window:[s*1.267,-.036],street:[delta(railYaw(d)-(s<0?pi:0)),railPitch],
   a:delta(center+s*1.267),b:-.036,exterior:false,boarding,entered:at}
  w.follow.reset()
  caltrainFrame(w,0,false)
@@ -147,20 +148,6 @@ function walkThrough(path,t,leaving){
  pose.push(yaw,mix(a[5],b[5],smooth(0,1,k)))
  return pose
 }
-function outsideView(r,f,c,dt,fov){
- const yaw=delta(r.a-c.angle)
- // Clear the whole train, including the adjacent coupled cars. A nearly
- // longitudinal view needs more elevation than a broadside view.
- const b=clamp(r.b,-1.195,-.092-.157*(1-smooth(.046,.321,abs(sin(yaw)))))
- const u=-cos(r.a)*cos(b),v=-sin(r.a)*cos(b),h=-sin(b)
- const near=min(2.038/max(.001,abs(sin(yaw))*cos(b)),3.11/h)+.119
- const d=23.19-near,y=c.y+2.118
- const hit=globalThis.cameraLimit?.(c.x+near*u,y+near*h,c.z+near*v,d*u,d*h,d*v)??1
- const safe=hit<0?1:clamp(hit)
- r.view=min(safe,mix(r.view??safe,safe,1-Math.exp(-dt*3.08)))
- const dist=near+max(.804,d*r.view)
- Object.assign(f.camera,{x:c.x+dist*u,y:y+dist*h,z:c.z+dist*v,a:r.a,b,fov})
-}
 export function caltrainFrame(w,dt,photo){
  const f=w.follow,r=w.seat,bus=r.shuttle,life=w.world.life
  bus.at=max(bus.at,railNow(w))+dt
@@ -203,6 +190,6 @@ export function caltrainFrame(w,dt,photo){
  const a=delta(c.angle+yaw+delta(look-r.side*1.267)*manual)
  const b=clamp((r.b+.036)*manual+tilt+.63*c.pitch*cos(a-c.angle),-1.28,1.31)
  Object.assign(w.p,{...eye,a,b,cut:null,campusGround:null})
- if(exterior)outsideView(r,f,c,dt,photo?w.p.fov:64)
+ if(exterior)Object.assign(f.camera,trainCamera(c,r,photo?w.p.fov:64))
  else Object.assign(f.camera,{...eye,a,b,fov:photo?w.p.fov:76})
 }

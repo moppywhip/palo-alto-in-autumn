@@ -12,6 +12,7 @@ import {calStop} from '../src/caltrainPlan.js'
 import {doorAt,coachFloor,windowSide,windowPlace} from '../src/caltrainCoach.js'
 import {caltrainWait,trainPoint} from '../src/caltrainRide.js'
 import {switchCoachView} from '../src/shuttleRide.js'
+import {railRadius,railAim,railYaw,railPitch} from '../src/caltrainCamera.js'
 import {delta} from '../src/walk.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
@@ -192,7 +193,18 @@ for(const station of stations)for(const side of [-1,1]){
  switchCoachView(a)
  a.stepFrame(1/60,0,0,false,1,false)
  assert(a.follow.active&&a.seat.exterior)
- assert(hypot(a.follow.camera.x-a.p.x,a.follow.camera.z-a.p.z)>3)
+ const pivot=coachPose(life.railView.run.z,d,false,true)
+ const checkOutside=()=>{
+  const p=a.follow.camera
+  near(hypot(p.x-pivot.x,p.z-pivot.z,p.y-pivot.y-railAim),railRadius)
+  near(delta(p.a-pivot.angle),railYaw(d));near(p.b,railPitch)
+ }
+ checkOutside()
+ // The first outside frame may be clear, then a portal passes through
+ // the sight line. This must leave the rail camera unchanged.
+ globalThis.cameraLimit=()=>.036
+ try{a.stepFrame(dt,0,0,false,1,false);checkOutside()}
+ finally{delete globalThis.cameraLimit}
  switchCoachView(a)
  life.time+=14
  a.stepFrame(1/60,0,0,false,1,false)
