@@ -63,6 +63,13 @@ function surfaces(b,l,id,seen,groups){
    y:Math.min(a[v],c[v],d[v]),Y:Math.max(a[v],c[v],d[v])})
  }
 }
+// For street fixtures with several inserts and no building record.
+export function checkBatchFaces(b,l,id){
+ const groups=[[],[],[]]
+ surfaces(b,l,id,new Set(),groups)
+ for(const list of groups)checkFaces(list,l)
+}
+
 export function checkSiteFaces(sites,data,localSites,inspect){
  let triangles=0
  setPrinter(()=>[0,0,1,1])

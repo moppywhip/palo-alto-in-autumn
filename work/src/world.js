@@ -88,6 +88,7 @@ import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
 import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {caminoJunctions} from './calCamino.js'
+import {yaleCircles} from './calYaleCircles.js'
 import {promenade} from './calPromenade.js'
 import {ground,curb,treeBase,markings,junction} from './land.js'
 import {addPassages} from './under.js'
@@ -217,6 +218,7 @@ export class World{
    eastPaint(this,insert)
    promenade(this,insert)
    caminoJunctions(this,insert)
+   yaleCircles(this,insert)
    stationPlaza(this,insert)
    plazaGardens(this,insert)
   }
