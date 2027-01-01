@@ -19,7 +19,7 @@ On an M5 Pro, try **O → Cinema → Smooth → 60 fps**. Drag to turn while wal
 | Switch between third and first person | E |
 | Ride Caltrain | Q to call the train, Q at the open door to board, E to switch views, Q in transit to skip to the stop |
 | Ride Marguerite Line P | Q at the stop to board, E for the outside view, Q while moving to skip to the next stop |
-| Sit on a public bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
+| Sit at a café table, use a bench or watch a film at the Aquarius | Q to sit, Q or movement to stand |
 | Sit down at Local Union 271, Wildseed, Zola, Starbird or Odori Sushi | Q at a table, Q or movement to stand |
 | Order from the menu | 1, 2 or click a dish. Return opens the menu again |
 | Take a photo at the table | E to switch between the plate and your seated character, C to frame, Space to save |
@@ -42,6 +42,8 @@ Press **M**, then **Tab** to open **Explore**. Type part of a name or address. L
 Choose **Walk-ins** to see doorways. Try **books**, then choose Bell’s Books or Books Inc. Hold **W** at the entrance to step inside. Opening hours in the game are independent of real-world hours.
 
 Choose **Sights** for landmarks and street views. Try **Addison** for the school, playground and HP Garage. Follow Channing Avenue to Scott Park or look for **Emerson** to find the bungalow court. From **Castilleja**, walk past the entrance under the gables and onto the Circle. For the houses across from Paly, search **Churchill**.
+
+Search **658** for [Lowell Avenue](work/references/lowell658.md). Walk up the short path between the planters or head west past the white picket fence and red brick path toward Webster. The gardens are open to the front steps. The gates and houses stay closed.
 
 Search **2257** for the south end of the Bryant Street ride. Turn onto North California Avenue and take the underpass at Jerry Bowden Park. The path comes up by the station. Cross Park Boulevard and follow **California Avenue** to the pedestrian blocks between Birch and El Camino Real.
 
