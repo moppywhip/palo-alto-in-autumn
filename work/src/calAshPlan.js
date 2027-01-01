@@ -33,6 +33,10 @@ export function apron(){
 // outline for each walkable recess and a common platform for its steps.
 export function site(id,draw,walls,pave){
  const s={id,
+  // Some of the commercial parcels are classified as houses in the
+  // roof survey. Keep their measured walks, stairs and forecourts as
+  // the only approaches, including when reserving parking spaces.
+  prepare(data,rec){if(rec[11])rec[11]=null},
   draw(b,rec,l){
    if(pave)pave.draw(b)
    draw(ash(b),l)

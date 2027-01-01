@@ -25,6 +25,9 @@ const w=new World(d,null)
 let custom=0
 // The facades and entry walks of surveyed properties replace the generic
 // garden plan. Account for every removal and keep testing every remaining path.
+for(let r of d.b)if(gardens.has(r[0])&&d.localSites.includes(r[0])){
+ assert(!r[11]?.[3],'Generated path remains at surveyed property '+r[0])
+}
 for(let r of d.b)if(gardens.has(r[0])&&!r[11]?.[3]){
  const id=r[0]
  const site=localSites[id]
