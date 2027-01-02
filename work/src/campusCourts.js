@@ -7,6 +7,8 @@ import {shriramArea,shriramVisitors} from './shriram.js'
 import {spilkerArea,spilkerVisitors} from './spilker.js'
 import {varianArea,varianVisitors} from './varian.js'
 import {sequoiaArea,sequoiaVisitors} from './sequoiaHall.js'
+import {hewlettArea,hewlettVisitors} from './hewlett.js'
+import {packardArea,packardVisitors} from './packard.js'
 
 const courts=[
  {area:codaArea,visit:codaVisitors},
@@ -14,7 +16,9 @@ const courts=[
  {area:shriramArea,visit:shriramVisitors},
  {area:spilkerArea,visit:spilkerVisitors},
  {area:varianArea,visit:varianVisitors},
- {area:sequoiaArea,visit:sequoiaVisitors}
+ {area:sequoiaArea,visit:sequoiaVisitors},
+ {area:hewlettArea,visit:hewlettVisitors},
+ {area:packardArea,visit:packardVisitors}
 ]
 
 /** @param {number} x @param {number} z @param {number} y */

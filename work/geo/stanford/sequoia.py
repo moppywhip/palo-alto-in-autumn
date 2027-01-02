@@ -11,8 +11,8 @@ from pathlib import Path
 import numpy as np
 import shapely as sh
 
-from boundary import clip_faces
 import coda
+import paving
 from pieces import Pieces, along
 
 hall = 'buildings/w232841930-sequoia-hall.glb'
@@ -85,25 +85,7 @@ def grade(x,z):
 
 
 def excavate(v,ix):
-    if not len(ix):
-        return v,ix
-    a,b,c,d = cut.bounds
-    x,_,z = v['p'].T
-    if x.min()>c or x.max()<a or z.min()>d or z.max()<b:
-        return v,ix
-    u,w = x[ix],z[ix]
-    affected = (u.min(1)<c)&(u.max(1)>a)&(w.min(1)<d)&(w.max(1)>b)
-    if not affected.any():
-        return v,ix
-    border = clip_faces(v,ix[affected],outside)
-    if not len(border):
-        return v,ix[~affected]
-    p = border['p']
-    seam = sh.distance(cut.boundary,sh.points(p[:,0],p[:,2]))<.00035
-    u,_,w = coda.local(p[seam]).T
-    p[seam,1] = grade(u,w)
-    fresh = np.arange(len(v),len(v)+len(border),dtype=ix.dtype).reshape(-1,3)
-    return np.concatenate((v,border)),np.concatenate((ix[~affected],fresh))
+    return paving.excavate(v,ix,cut,outside,grade)
 
 
 def install(scene):

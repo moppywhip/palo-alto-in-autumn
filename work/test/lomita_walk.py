@@ -122,7 +122,7 @@ def across_campus(site):
     trips = [(turn,physics,198.,.155),(arrival,physics,207.,.155),
              (gate,physics,179.,.155),(computer,gate,109.,.032),
              (statistics,east,112.,.22),(gate,main_quad,324.,.19),
-             (math,(-105.85,237.7),302.,.072),(turn,(-155.31,194.73),328.,.28)]
+             (math,(-105.85,237.7),302.,.072),(turn,(-155.31,194.73),328.,.195)]
     print(f'{routes(site,trips)} cross-campus planner routes passed.')
 
 

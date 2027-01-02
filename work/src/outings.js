@@ -49,7 +49,11 @@ if(connected)outings.push(
  view('varian','Varian courtyard','382 Via Pueblo · Stanford',-1956.02592,446.80401,-1.42665,.071,
   'Varian Physics Laboratory Physics and Astrophysics P&A Lomita Mall'),
  view('sequoia','Sequoia Hall','390 Jane Stanford Way · Stanford',-1862.89272,446.32114,-2.69788,.14397,
-  'Department of Statistics Jacaranda Courtyard')
+  'Department of Statistics Jacaranda Courtyard'),
+ view('hewlett','Hewlett Teaching Center','370 Jane Stanford Way · Stanford',-1891.28652,366.82315,2.20092,.22021,
+  'William R Hewlett Teaching Center Regional Teaching Center RTC Hewlett 200 auditorium SEQ Plaza'),
+ view('packard','Packard Electrical Engineering','350 Jane Stanford Way · Stanford',-1913.05220,333.34391,-2.45312,.23058,
+  'David Packard Electrical Engineering EE Bytes Cafe SEQ Plaza Packard 101')
 )
 
 // These walks require the California Avenue survey. Choose them for

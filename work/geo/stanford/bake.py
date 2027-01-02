@@ -59,6 +59,9 @@ import spilker
 import varian
 import sequoia
 import lomita
+import hewlett
+import hewlett_hall
+import packard
 import green_library
 import old_union
 import museum_way
@@ -313,6 +316,8 @@ class District:
         self.varian = self.in_bounds(*varian.centre)
         self.sequoia = self.in_bounds(*sequoia.centre)
         self.lomita = self.in_bounds(*lomita.centre)
+        self.hewlett = self.in_bounds(*hewlett.centre)
+        self.packard = self.in_bounds(*packard.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -341,6 +346,10 @@ class District:
             coords = convert(a['POSITION'])
             if name=='ground/ground-bundle-png.glb':
                 ix=old_union.retain_pool(material.get('name'),coords,ix)
+                if not len(ix):
+                    continue
+            if self.packard and name==packard.hall:
+                ix,material=packard.survey(material,coords,ix)
                 if not len(ix):
                     continue
             if name==old_union.building:
@@ -484,7 +493,7 @@ class District:
             if 'COLOR_0' in a:
                 base = np.multiply(base,a['COLOR_0'][:,:3])
             v['c'][:,:3] = gamma(base)
-            if name==bing.hall and material.get('name')=='clear glazing':
+            if name in (bing.hall,packard.hall) and material.get('name')=='clear glazing':
                 v['c'][:,:3]=(54,255,0)
             v['c'][:,3] = codes%256
             normal = np.einsum('ij,jk->ik',a['NORMAL'],rotation)
@@ -505,6 +514,11 @@ class District:
                 mid=v['p'][ix].mean(axis=1)
             if self.varian and name in (varian.lab,varian.physics):
                 varian.gallery(name,v)
+                mid=v['p'][ix].mean(axis=1)
+            if self.hewlett and name==hewlett.hall:
+                v,ix=hewlett_hall.refit(material.get('name',''),v,ix)
+                if not len(ix):
+                    continue
                 mid=v['p'][ix].mean(axis=1)
             if name==court_portal.hall:
                 v,ix=quad_openings.retain(material.get('name',''),v,ix)
@@ -586,6 +600,12 @@ class District:
                 if self.lomita and (name in lomita.terrain or
                         (name=='ground/ground-bundle-png.glb' and ni in lomita.layers)):
                     v,ix=lomita.excavate(v,ix)
+                if self.hewlett and (name=='ground/terrain.glb' or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,300,301,302,303,1007,1433))):
+                    v,ix=hewlett.excavate(v,ix,curbs=name=='ground/ground-bundle-png.glb' and ni in (0,1433))
+                if self.packard and (name=='ground/terrain.glb' or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,294,300,301,1007))):
+                    v,ix=packard.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -736,6 +756,10 @@ class District:
             sequoia.install(self)
         if name=='ground/terrain.glb' and self.lomita:
             lomita.install(self)
+        if name=='ground/terrain.glb' and self.hewlett:
+            hewlett.install(self)
+        if name=='ground/terrain.glb' and self.packard:
+            packard.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
