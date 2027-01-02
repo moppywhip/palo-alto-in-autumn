@@ -1,20 +1,33 @@
+// @ts-check
+/** @import {UV} from '../types/geometry.js' */
+/** @import {Frame} from './mesh.js' */
+/** @typedef {(ctx:CanvasRenderingContext2D, width:number, height:number)=>void} Paint */
+/** @typedef {(id:string, width:number, height:number, draw:Paint)=>UV} Printer */
 import {M} from './palette.js'
 // The print pass draws the lettering once. The game resolves the same
 // artwork IDs to their packed rectangles in the signed resources.
+/** @type {Map<string, CanvasImageSource>} */
 const paintings=new Map()
+/** @param {string} name @param {CanvasImageSource} image */
 export function hang(name,image){paintings.set(name,image)}
+/** @param {string} name @param {number} w @param {number} h */
 export function painting(name,w,h){
  return pic('painting '+name,w,h,(g,width,height)=>{
   const image=paintings.get(name)
   if(image)g.drawImage(image,0,0,width,height)
  })
 }
+/** @type {Printer|null} */
 let host=null
+/** @param {Printer|null} fn */
 export function setPrinter(fn){host=fn}
+/** @param {string} id @param {number} w @param {number} h @param {Paint} draw */
 export function pic(id,w,h,draw){
  if(!host)throw new Error('Sign printer not installed for '+id)
  return host(id,w,h,draw)
 }
+/** @param {CanvasRenderingContext2D} ctx @param {string} label
+ * @param {number} x @param {number} y @param {number} w @param {number} h */
 export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tracking=0,italic=false){
  ctx.save()
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color
@@ -40,6 +53,7 @@ export function textFit(ctx,label,x,y,w,h,font='Sans',weight=650,color='#fff',tr
  ctx.translate(x,y);ctx.scale(s,s);ctx.fillText(label,0,(metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2)
  ctx.restore()
 }
+/** @param {string} name */
 export function labelUV(name,font='Sans',weight=620,sp=2,ratio=4,background='',color='#fff',hi=false){
  let H=hi?72:44,W=Math.min(hi?470:256,Math.max(32,Math.round(ratio*H/24)*24))
  return pic([name,font,weight,sp,W,H,background,color].join('/'),W,H,(c,w,h)=>{
@@ -47,6 +61,8 @@ export function labelUV(name,font='Sans',weight=620,sp=2,ratio=4,background='',c
   textFit(c,name,w/2,h/2,w*.93,h*.8,font,weight,color,sp)
  })
 }
+/** @param {Frame} f @param {number} x @param {number} y @param {number} z
+ * @param {number} w @param {number} h @param {string|UV} text */
 export function sign(f,x,y,z,w,h,text,c=0xffffff,font='Sans',weight=640,tracking=2,lit=false,hi=false){
  if(!text||!w||!h)return
  let uv=typeof text==='string'?labelUV(text,font,weight,tracking,w/h,'','#fff',hi):text

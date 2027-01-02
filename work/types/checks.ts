@@ -1,6 +1,7 @@
 // Compile-only examples. Each expected error fails the check if the API
 // ever widens to allow the call, including through an implicit any.
 import {Batch,Frame,segment} from '../src/mesh.js'
+import {pic,setPrinter,sign,textFit} from '../src/atlas.js'
 import {M,rng} from '../src/palette.js'
 import {bush,tuft,gardenTree} from '../src/garden.js'
 import {Obstacles} from '../src/obstacles.js'
@@ -37,6 +38,17 @@ f.flat(0,1,0,1,1,0,300)
 f.pipe(a,a,.1,0,M.GLASS,.2,7,'both')
 // @ts-expect-error A triangle needs three UV pairs.
 b.tri(a,a,a,0,M.PLANK,null,[0,0,1,1])
+
+// Printed signs are addressed by their four atlas coordinates.
+setPrinter((_id,w,h)=>[0,0,w,h])
+const plaque=pic('Avenue',160,50,(ctx,w,h)=>textFit(ctx,'Avenue',w/2,h/2,w,h))
+sign(f,0,2,0,1.6,.5,plaque)
+// @ts-expect-error The printer returns a full rectangle.
+setPrinter(()=>[0,0])
+// @ts-expect-error The draw callback receives the canvas before its dimensions.
+pic('Avenue',160,50,(w:number,h:number,ctx:CanvasRenderingContext2D)=>{})
+// @ts-expect-error UV tuples cannot be assigned to a text label.
+pic('Avenue',160,50,(ctx,w,h)=>textFit(ctx,plaque,w/2,h/2,w,h))
 
 const ground=new Obstacles()
 ground.rect(position,0,0,2,1)
