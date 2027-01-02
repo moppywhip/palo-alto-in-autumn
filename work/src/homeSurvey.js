@@ -24,6 +24,7 @@ import {lincolnCourt} from './lincolnCourt.js'
 import {waverleyStucco} from './lincolnStucco.js'
 import {southgateFronts} from './southgateFronts.js'
 import {prepareEscobita} from './escobitaYards.js'
+import {prepareManzanita} from './manzanitaWalk.js'
 import {bryantVeranda,churchillTree} from './bryantVeranda.js'
 import {bryantDormer} from './bryantDormer.js'
 import {bryantMission,terracePalms} from './bryantMission.js'
@@ -42,6 +43,7 @@ export function prepareHomes(data){
  if(data.surveyHomes)return
  data.surveyHomes=true
  prepareEscobita(data)
+ prepareManzanita(data)
  lincolnPalms(data)
  melvillePalms(data)
  bryantPalms(data)

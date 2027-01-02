@@ -18,6 +18,8 @@ import {escobita} from './escobita.js'
 import {escobitaCourt} from './escobitaCourt.js'
 import {mariposa} from './mariposa.js'
 import {castillejaSouth} from './castillejaSouth.js'
+import {manzanitaCastilleja} from './manzanitaCastilleja.js'
+import {manzanitaMariposa} from './manzanitaMariposa.js'
 import {registerYard} from './stoops.js'
 import {agave,strapLeaves} from './straps.js'
 
@@ -32,6 +34,7 @@ const mariposaDrive=f=>f.sub(-4.54,2.191,-pi/2)
 /** @satisfies {Record<number,HomePlan>} */
 export const southgateFronts={
  ...escobita,...escobitaCourt,...mariposa,...castillejaSouth,
+ ...manzanitaCastilleja,...manzanitaMariposa,
  67012:{side:M.STUCCO,color:plaster,skirt:plaster,trim:0xe7ded0,sill:0xd7cbb9,noVents:true,
   base:patio,ceiling:2.982,panes:1,glass:0x84928d,shingles:oxide,finish:M.TILE,flatColor:0x958c7b,
   openDeck:true,inset:[-.951,.951,1.143],sideLights:{9:false,11:false,12:false},
