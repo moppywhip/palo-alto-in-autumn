@@ -26,6 +26,7 @@ import huang
 import shriram_garden
 import spilker_plaza
 import varian_court
+import sequoia
 import green_library
 import rodin
 import date_palms
@@ -186,6 +187,7 @@ def locations(keys,bounds,models):
     plant=shriram_garden.planting(plant,keys,models,bounds)
     plant=spilker_plaza.planting(plant,keys,models,bounds)
     plant=varian_court.planting(plant,keys)
+    plant=sequoia.planting(plant,keys,models)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))

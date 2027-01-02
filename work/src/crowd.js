@@ -86,11 +86,7 @@ import {fountainSeats} from './whitePlaza/fountain.js'
 import {rodinSeats} from './rodinSeats.js'
 import {andersonVisitors} from './anderson.js'
 import {oldUnionVisitors} from './oldUnion.js'
-import {codaVisitors} from './coda.js'
-import {varianVisitors} from './varian.js'
-import {spilkerVisitors} from './spilker.js'
-import {shriramVisitors} from './shriram.js'
-import {huangVisitors} from './huang.js'
+import {courtVisitors} from './campusCourts.js'
 import {libraryVisitors} from './greenLibrary.js'
 import {quadVisitors} from './quadSeats.js'
 import {churchVisitors} from './memorialChurch.js'
@@ -204,11 +200,7 @@ export class Crowd{
     this.park=parkRiders(this)
    }
   }
-  codaVisitors(this)
-  huangVisitors(this)
-  shriramVisitors(this)
-  spilkerVisitors(this)
-  varianVisitors(this)
+  courtVisitors(this)
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }

@@ -57,6 +57,7 @@ import huang
 import shriram
 import spilker
 import varian
+import sequoia
 import green_library
 import old_union
 import museum_way
@@ -309,6 +310,7 @@ class District:
         self.shriram = self.in_bounds(*shriram.centre)
         self.spilker = self.in_bounds(*spilker.centre)
         self.varian = self.in_bounds(*varian.centre)
+        self.sequoia = self.in_bounds(*sequoia.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -323,6 +325,10 @@ class District:
         if not correct(path,row['sha256']):
             raise OSError('Missing or mismatched model '+name)
         self.files.append(name)
+        if self.sequoia and name==sequoia.hall:
+            # The survey wraps the sloping approach and rotunda into a
+            # blank corner. The rebuilt wings include the recessed doors.
+            return
         source = Model(name)
         category = name.split('/')[0]
         square=[]
@@ -572,6 +578,9 @@ class District:
                 if self.varian and (name=='ground/terrain.glb' or
                         (name=='ground/ground-bundle-png.glb' and ni in (0,9,1007,1530))):
                     v,ix=varian.excavate(v,ix)
+                if self.sequoia and (name in ('ground/terrain.glb','ground/sol-land-memorial-court-terrain-00.glb') or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,150,161,1007))):
+                    v,ix=sequoia.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -712,6 +721,8 @@ class District:
             spilker.install(self)
         if name=='ground/terrain.glb' and self.varian:
             varian.install(self)
+        if name=='ground/terrain.glb' and self.sequoia:
+            sequoia.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

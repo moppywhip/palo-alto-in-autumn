@@ -1,9 +1,5 @@
 import {Obstacles,walker,index,hash} from './obstacles.js'
-import {codaArea} from './coda.js'
-import {varianArea} from './varian.js'
-import {spilkerArea} from './spilker.js'
-import {shriramArea} from './shriram.js'
-import {huangArea} from './huang.js'
+import {courtName} from './campusCourts.js'
 import {libraryArea} from './greenLibrary.js'
 import {onCastilleja} from './castilleja.js'
 import {theatreWalls,theatreHeight,theatrePlace} from './uniTheatreWalkPlan.js'
@@ -175,7 +171,7 @@ function campusArea(x,z,y){
  if(inCoho(x,z,y))return 'CoHo'
  if(x< -2100&&x> -2280&&z>730&&z<942)return 'Old Union & Tresidder'
  if(x< -1028&&x> -1230&&z>1034&&z<1297)return 'Maples Pavilion'
- const room=libraryArea(x,z,y)??codaArea(x,z,y)??huangArea(x,z)??shriramArea(x,z)??spilkerArea(x,z)??varianArea(x,z)
+ const room=libraryArea(x,z,y)??courtName(x,z,y)
  if(room)return room
  if(x< -542&&x> -685&&z> -237&&z< -115)return 'Hoover Pavilion'
  if(x< -1440&&x> -1850&&z< -71&&z> -451)return 'Stanford Medical Center'

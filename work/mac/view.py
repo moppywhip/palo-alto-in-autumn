@@ -13,6 +13,16 @@ from native_tools import snapshot
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'sequoia': {
+        'entrance': (-1862.89272, 446.32114, -2.69788, 0.14397, 6.96),
+        'ramp': (-1871.10284, 451.81081, -1.68366, 0.13106, 7.07),
+        'jacaranda': (-1907.38839, 420.20205, 0.63417, 0.07425, 7.52),
+        'rear': (-1904.79022, 457.63186, -0.68853, 0.13697, 7.8),
+        'bench': (-1868.54163, 443.02703, -1.8718, -0.13532, 7.07),
+        'seated': (-1870.25351, 439.31427, 0.37913, 0.00088, 6.744),
+        'approach': (-1871.9903, 438.87359, 0.41178, -0.02001, 6.749),
+        'tree': (-1865.41309, 440.3492, -2.77727, -0.07813, 6.971),
+    },
     'varian': {
         'court': (-1956.02592, 446.80401, -1.42665, 0.071, 9.896),
         'lomita': (-1937.0331, 480.19341, -2.06167, 0.042, 8.61577),

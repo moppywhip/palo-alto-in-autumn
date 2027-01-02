@@ -1,10 +1,10 @@
 // @ts-check
 import layout from '../geo/stanford/spilker-seats.json' with {type:'json'}
 import {connected} from './campusBoundary.js'
-import {campusSeat} from './campusTables.js'
+import {campusBenches,campusSeat} from './campusTables.js'
 import {rng} from './palette.js'
 
-const {frame,oak,base,height,spacing}=layout
+const {frame,oak}=layout
 const [x0,z0,c,s]=frame,scale2=c*c+s*s,site='Spilker Engineering'
 
 /** @param {number} x @param {number} z */
@@ -21,11 +21,7 @@ export function spilkerVisitors(crowd){
  if(!connected)return
  const previous=crowd.r
  crowd.r=rng(348185)
- for(const [x,z,heading,left,right] of layout.benches){
-  const a=Math.sin(heading)*spacing/2,b=Math.cos(heading)*spacing/2
-  campusSeat(crowd,site,frame,x+a,z-b,base,height,left,heading)
-  campusSeat(crowd,site,frame,x-a,z+b,base,height,right,heading)
- }
+ campusBenches(crowd,site,layout)
  for(const [theta,floor,style] of oak.seats){
   const a=oak.x+oak.radius*Math.cos(theta),b=oak.z+oak.radius*Math.sin(theta)
   campusSeat(crowd,site,frame,a,b,floor,oak.height,style,theta+Math.PI)

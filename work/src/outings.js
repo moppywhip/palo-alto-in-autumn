@@ -47,7 +47,9 @@ if(connected)outings.push(
  view('spilker','Spilker Engineering','348 Via Pueblo · Stanford',-2021.0226,326.90188,-.22898,-.055,
   'James and Anna Marie Spilker Engineering and Applied Sciences Science and Engineering Quad SEQ Nano Building oak'),
  view('varian','Varian courtyard','382 Via Pueblo · Stanford',-1956.02592,446.80401,-1.42665,.071,
-  'Varian Physics Laboratory Physics and Astrophysics P&A Lomita Mall')
+  'Varian Physics Laboratory Physics and Astrophysics P&A Lomita Mall'),
+ view('sequoia','Sequoia Hall','390 Jane Stanford Way · Stanford',-1862.89272,446.32114,-2.69788,.14397,
+  'Department of Statistics Jacaranda Courtyard')
 )
 
 // These walks require the California Avenue survey. Choose them for

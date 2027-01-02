@@ -61,3 +61,19 @@ export function campusSeat(crowd,site,[x0,z0,c,s],a,b,base,height,style,heading=
    side:1,raise:height-.465,survey:true})
  }
 }
+
+// Each bench row starts at the middle of the slats. Positive offsets
+// lie on the seated person's left. Keep the same convention for a
+// two-place bench and for a longer one with a seat on the center line.
+/** @param {import('./crowd.js').Crowd} crowd @param {string} site
+ * @param {{frame:number[],base:number,height:number,spacing:number,benches:number[][]}} layout */
+export function campusBenches(crowd,site,layout){
+ const {frame,base,height,spacing,benches}=layout
+ for(const [x,z,heading,...styles] of benches){
+  const u=sin(heading)*spacing,v=cos(heading)*spacing
+  for(const [i,style] of styles.entries()){
+   const offset=(styles.length-1)*.5-i
+   campusSeat(crowd,site,frame,x+offset*u,z-offset*v,base,height,style,heading)
+  }
+ }
+}
