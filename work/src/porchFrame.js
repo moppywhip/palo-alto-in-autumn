@@ -181,7 +181,7 @@ export function doorLight(f,x,B,paint,c,l,n=3,z=.018){
    q.front(.42,1.063,.235,.019,.032,shade)
   }
   q.front(0,.008,.247,.924,.017,shade)
-  q.flat(0,.031,.493,.891,.471,0x957453,M.FABRIC)
+  q.box(0,.014,.493,.891,.034,.471,0x957453,M.FABRIC,31)
   for(let s of [-1,1])q.flat(0,.034,.496+.172*s,.872,.018,shade,M.FABRIC)
  }
 }

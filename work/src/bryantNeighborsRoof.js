@@ -141,6 +141,7 @@ export function shed(q,l,s,w,d,eave,peak){
  if(l)q.box(0,eave-.049,.08,w+.119,.095,.115,s.gutter||tint(s.trim,.87),M.METAL)
  for(const side of both)q.beam([side*w/2,eave-.09,0],[side*w/2,peak-.09,-d],.173,.114,s.trim,M.PLANK)
 }
+/** @param {import('../types/geometry.js').Material} [material] */
 export function chimney(f,l,x,z,w,d,top,color=0x995744,material=M.BRICK,base=.127){
  const stone=tint(color,1.037),h=top-.314
  f.box(x,(base+h)/2,z,w,h-base,d,color,material,15)

@@ -13,7 +13,7 @@ const shade=0x625245,glass=0x677476,leaf=0x5a3524
  * @param {number} base @param {number} spring @param {number} r
  * @param {number} color @param {boolean} [wood]
  */
-function roundHead(q,l,w,base,spring,r,color,wood=false){
+export function roundHead(q,l,w,base,spring,r,color,wood=false){
  const half=w/2,n=l===2?18:l?12:6
  const height=spring-base,m=wood?M.VERTICAL_SIDING:M.WINDOW
  // Keep the sill and the straight stiles in the low mesh. The painted
