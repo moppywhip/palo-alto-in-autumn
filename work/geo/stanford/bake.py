@@ -56,6 +56,7 @@ import north_service
 import huang
 import shriram
 import spilker
+import varian
 import green_library
 import old_union
 import museum_way
@@ -307,6 +308,7 @@ class District:
         self.huang = self.in_bounds(*huang.centre)
         self.shriram = self.in_bounds(*shriram.centre)
         self.spilker = self.in_bounds(*spilker.centre)
+        self.varian = self.in_bounds(*varian.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -493,6 +495,9 @@ class District:
             if self.spilker and name==spilker.hall:
                 v,ix=spilker.gallery(material.get('name',''),v,ix)
                 mid=v['p'][ix].mean(axis=1)
+            if self.varian and name in (varian.lab,varian.physics):
+                varian.gallery(name,v)
+                mid=v['p'][ix].mean(axis=1)
             if name==court_portal.hall:
                 v,ix=quad_openings.retain(material.get('name',''),v,ix)
                 if not len(ix):
@@ -564,6 +569,9 @@ class District:
                         spilker.widen(v)
                     if name=='ground/terrain.glb' or (name=='ground/ground-bundle-png.glb' and ni in (0,1007,1603,1604)):
                         v,ix=spilker.excavate(v,ix)
+                if self.varian and (name=='ground/terrain.glb' or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,9,1007,1530))):
+                    v,ix=varian.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -702,6 +710,8 @@ class District:
             shriram.install(self)
         if name=='ground/terrain.glb' and self.spilker:
             spilker.install(self)
+        if name=='ground/terrain.glb' and self.varian:
+            varian.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

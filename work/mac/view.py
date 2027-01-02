@@ -13,6 +13,14 @@ from native_tools import snapshot
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'varian': {
+        'court': (-1956.02592, 446.80401, -1.42665, 0.071, 9.896),
+        'lomita': (-1937.0331, 480.19341, -2.06167, 0.042, 8.61577),
+        'ramp': (-1913.22552, 463.45826, 2.73332, 0.115, 8.15723),
+        'door': (-1925.14376, 417.01892, 2.7483, 0.058, 8.0809),
+        'physics': (-1995.63115, 452.84549, 0.07083, 0.047, 9.70872),
+        'tables': (-1951.35769, 457.17652, -1.65853, -0.062, 9.896),
+    },
     'spilker': {
         'entry': (-2021.0226, 326.90188, -0.22898, -0.055, 11.7415),
         'oak': (-2031.1173, 345.73095, -0.58378, -0.202, 11.67282),
