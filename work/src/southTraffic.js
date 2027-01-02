@@ -52,9 +52,9 @@ function continueLane(l,points,curve,bends,begin,page){
   if(page)for(const [z,south,north]of pepper)tail.push([side>0?south:north,z])
  }
  const run=curve(name,bends([[x,z],[x+u*5,z+v*5],...tail]))
- const project=(X,Z)=>{
-  if((X-x)*u+(Z-z)*v<=0)return old.project(X,Z)
-  const result=run.project(X,Z)
+ const project=(X,Z,limit)=>{
+  if((X-x)*u+(Z-z)*v<=0)return old.project(X,Z,limit)
+  const result=run.project(X,Z,limit)
   result[0]+=begin
   return result
  }

@@ -1,3 +1,4 @@
+import {roadProjection} from './roadProjection.js'
 import {mealKeys,serve} from './dining.js'
 import {mealMesh} from './meals.js'
 import {liftActors,liftKeys} from './graduateLift.js'
@@ -251,17 +252,7 @@ function roadCurve(name,points){
   }
   return [x,z]
  }
- const project=(X,Z)=>{
-  let best=1e12,t=0,s=0
-  for(let a of spans){
-   let x=X-a.x,z=Z-a.z
-   let axis=x*a.u+z*a.v,side=z*a.u-x*a.v
-   let p=clamp(axis,0,a.length),err=side*side+(axis-p)**2
-   if(err<best){best=err;t=a.lo+p;s=side}
-  }
-  return [t,s,Math.sqrt(best)]
- }
- return {name,len,spans,project,pos,from}
+ return {name,len,spans,project:roadProjection(spans),pos,from}
 }
 // Join two streets around the bend at the creek so traffic can turn
 // through Downtown North. Sorting the river road by a single coordinate
@@ -518,10 +509,15 @@ export class StreetLife{
    const green=signalPhase(time,along)
    // Two lanes on the same centre line share the nearest span. Each
    // still has its own lateral offset and direction of movement.
+   // Cars react to pedestrians within 19 m. Keep the full projection
+   // at Churchill, where the tracks also need an exit-space check.
    let approaches
    if(lane.projectBoth)approaches=lane.projectBoth(px,pz)
    else{
-    if(street!==lastStreet){projected=street.project(px,pz);lastStreet=street}
+    if(street!==lastStreet||lane.churchill!==undefined){
+     projected=street.project(px,pz,lane.churchill===undefined?20:undefined)
+     lastStreet=street
+    }
     approaches=[projected.slice()]
    }
    for(const a of approaches){
