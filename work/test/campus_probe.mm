@@ -32,3 +32,26 @@ extern "C" bool campusSolid(CampusWalk* walk,float x,float z,float y,float radiu
 extern "C" float campusCamera(CampusWalk* walk,float x,float y,float z,float a,float b,float c){
  return walk->camera(float3{x,y,z},float3{a,b,c});
 }
+
+// Return the required number of (x,z) points. A long route can retry
+// with that capacity without transferring ownership across the C API.
+extern "C" int campusDirections(CampusWalk* walk,const char* folder,float x,float z,
+                                float u,float v,float* result,int capacity){
+ @autoreleasepool{
+  try{
+   CampusRoute route;
+   route.open([NSString stringWithUTF8String:folder]);
+   NSArray* points=route.directions(*walk,float2{x,z},float2{u,v});
+   int count=int(points.count);
+   if(count<=capacity)for(int i=0;i<count;i++){
+    NSArray* p=points[i];
+    result[2*i]=[p[0] floatValue];
+    result[2*i+1]=[p[1] floatValue];
+   }
+   return count;
+  }catch(const std::exception& e){
+   fprintf(stderr,"%s\n",e.what());
+   return -1;
+  }
+ }
+}

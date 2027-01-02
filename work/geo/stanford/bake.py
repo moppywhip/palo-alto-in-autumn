@@ -52,6 +52,7 @@ import flomo
 import cantor
 import anderson
 import coda
+import north_service
 import green_library
 import old_union
 import museum_way
@@ -299,6 +300,7 @@ class District:
         self.museum = museum_way.MuseumWay()
         self.quad = self.in_bounds(*quad_gardens.anchor[::2])
         self.court = self.in_bounds(*memorial_court.city([0.,memorial_court.crossing]))
+        self.service = self.in_bounds(*north_service.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -528,6 +530,11 @@ class District:
             assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all(), name
             if category=='ground':
                 v,ix=boundary.cut(v,ix,material.get('name',''))
+                if self.service and (name=='ground/terrain.glb' or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,9,1007,1467))):
+                    if name=='ground/ground-bundle-png.glb' and ni==0:
+                        north_service.crossings(v)
+                    v,ix=north_service.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -645,6 +652,8 @@ class District:
             self.overlay(None,anderson.fittings(),'buildings','Anderson Collection')
         if name==coda.hall:
             coda.install(self)
+        if name=='ground/terrain.glb' and self.service:
+            north_service.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

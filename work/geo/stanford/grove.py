@@ -21,6 +21,7 @@ import frost
 import cantor
 import anderson
 import coda
+import north_service
 import green_library
 import rodin
 import date_palms
@@ -159,6 +160,7 @@ def locations(keys,bounds,models):
     cantor.planting(x,z,keep,understory)
     anderson.planting(x,z,keep)
     coda.planting(x,y,z,keep)
+    north_service.planting(x,y,z,keep)
     palm_drive.plant_beds(x,z,tags,keys,models,keep,W,H)
     date_palms.plant(keys,models,x,z,tags,keep,W,H)
     heading=np.arctan2(S,E)-R

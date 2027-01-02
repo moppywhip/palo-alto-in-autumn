@@ -13,6 +13,11 @@ from native_tools import snapshot
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'north-service': {
+        'gates': (-1813.90547, 248.83285, 1.12193, -0.0574, 7.5363),
+        'ramp': (-1804.56010, 254.38930, 1.17076, -0.0573, 3.3623),
+        'landing': (-1783.13395, 269.49697, 2.14387, -0.3181, 6.9101),
+    },
     'coda-courts': {
         'arrival': (-1807.7558, 394.6736, -0.214456, 0.031, 6.6139),
         'forecourt': (-1799.97575, 391.31919, -0.20885, 0.15, 5.533),
