@@ -23,6 +23,7 @@ const avenue=dedicated.filter(([x,z])=>x< -220&&x> -760&&z>2450&&z<2732)
 const additions=[
  [-506.282,-90.146,1.288], // accessible aisle at the College Terrace Library
  [-55.428,-107.087,1.258],[-55.978,-94.594,.954], // Cambridge at Peral
+ [274.822,-107.016,1.197],[274.827,-94.589,1.196], // 240 Cambridge to the market
  [237.955,190.052,1.294],[250.116,190.048,1.433], // Grant at Park
  [-223.288,-193.225,1.163], // Staunton at College
  [-179.368,-215.09,1.296],[-149.293,-203.824,1.143], // El Camino north of College
@@ -141,4 +142,3 @@ console.log(all.length,'marked approaches,',count,'sloped landings and',lights.l
 console.log(passages,'observations inside the paint,',observations,'clearances,',queues,'stopped cars sampled, closest',closest.toFixed(2),where)
 assert.equal(bad,0)
 assert(queues>0&&observations>2000&&passages>1000)
-

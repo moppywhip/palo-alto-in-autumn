@@ -30,7 +30,7 @@ export function block(g,f,i,door,width,setback){
 }
 export function landing(i){
  const f=ash(null),q=front(f,i),p=apron(),a=-q.len/2+.003,b=-a
- p.put(q,[a,-1.368,b,-1.368,b,.434,a,.434],ledge,slab)
+ p.put(q,[a,-1.368,b,-1.368,b,.434,i===0?a+.116:a,.434],ledge,slab)
  if(i===0){
   // Follow the back edge of the fan ramp at the chamfer. A square
   // slab here used to cover the last few inches of the uphill run.
