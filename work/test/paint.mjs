@@ -42,7 +42,10 @@ const oregon=dedicated.filter(([x,z,a,w])=>Math.hypot(x+152.39,z-2608.722)<.01&&
 const original=avenue.filter(r=>!ramps.has(r))
 assert.equal(original.length,d.oldPaloAlto?22:0)
 assert.equal(oregon.length,d.oldPaloAlto?1:0)
-assert.equal(count+original.length+ramps.size+oregon.length,d.ramps.length)
+const camino=dedicated.filter(([x,z,,w])=>x< -650&&x> -750&&z>1755&&z<2120&&w===1.076)
+assert.equal(camino.filter(([,z])=>z<1800).length,d.oldPaloAlto?7:0)
+assert.equal(camino.filter(([,z])=>z>2090).length,d.oldPaloAlto?8:0)
+assert.equal(count+original.length+ramps.size+oregon.length+camino.length,d.ramps.length)
 assert(all.length>=250)
 assert(count>=70)
 for(let a of all){

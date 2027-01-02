@@ -20,10 +20,12 @@ assert(ridge(-1,0)>.034&&ridge(-1,0)<.059)
 assert(ridge(1,0)>.011&&ridge(1,0)<.023)
 assert(ridge(0,1)<.014)
 const {trees,roofs,ground}=JSON.parse(readFileSync('assets/outlook.json'))
+import {campusOutline} from '../src/campusBoundary.js'
+import {inside} from '../src/mesh.js'
 import {replacedRoof} from '../mac/horizon.mjs'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const inTown=new Set(data.b.map(b=>b[0])),replaced=replacedRoof(data)
-const retired=[]
+const retired=[],campus=[]
 let shared=0
 assert(roofs.length>4500&&trees.length>64000)
 assert.equal(trees.length%4,0)
@@ -34,6 +36,7 @@ for(let j=0;j<trees.length;j+=4){
 for(let [id,y,h,p] of roofs){
  if(replaced(id,p)){
   if(inTown.has(id))shared++
+  else if(p.some((x,i)=>i%2===0&&inside(x,p[i+1],campusOutline)))campus.push(id)
   else retired.push(id)
  }else assert(!inTown.has(id)&&id!==60436&&id!==60365)
  assert(p.length>=6&&p.length%2===0&&p.every(Number.isFinite))
@@ -41,12 +44,13 @@ for(let [id,y,h,p] of roofs){
 }
 if(data.oldPaloAlto){
  // As the map grows distant silhouettes become full buildings.
- // Every removed roof must have a matching survey ID or be one of
- // these five obsolete footprints inside the detailed streets.
+ // Check the additional outlines that intersect the Stanford survey
+ // separately from the obsolete footprints inside the town streets.
+ assert.deepEqual(campus.sort((a,b)=>a-b),[44302,44303,44360,44370,44433,60709,60712,60722,60723,60727,62650])
  assert(shared>=1200)
  assert.deepEqual(retired.sort((a,b)=>a-b),[44722,44741,48187,65540,67748])
  assert(replaced(-1,[-930,2505,400,2505,400,2508,-930,2508]))
-}else assert.equal(shared+retired.length,0)
+}else assert.equal(shared+retired.length+campus.length,0)
 assert.equal(ground[2],60)
 assert(ground[3].every(row=>row.length===78&&row.every(Number.isFinite)))
 for(let [shape,x,z,y] of [[hoover,-1716,886,96.24],[stanfordStadium,-790,822,40.93]]){
