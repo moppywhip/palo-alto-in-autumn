@@ -3,6 +3,7 @@
 // the upper ribbon windows. Do not fill the curved eaves with building.
 import {M,pi,sin,cos,max,min,round,ceil,abs,tint,rng} from '../palette.js'
 import {glass,glazing,entry} from '../display.js'
+import {inset} from '../offsetLine.js'
 import {sign} from '../atlas.js'
 import {site,along,range,point,local,arc} from './axis.js'
 import {chrome,black,milk,glow,slab,span,wall,rail,boards,canopy,vents,letters} from './shopfront.js'
@@ -73,10 +74,14 @@ function wing(q,p,l){
   if(l===2)rail(a,-m+.151,m-.151,11.785,.037,.039,0xc9905a,-.087)
  }
 }
+// The floor edge is behind the tenant finishes. Following the wall line
+// exactly exposed the structural steel through the plaster at every
+// faceted turn below the upper louvres, especially around Alo.
+const floorEdge=inset([...walls,walls[0]],.114).slice(0,-1)
 const nx=-NE[0],mx=-NW[0]
 function bbTop(b,k,l){
  const f=gs(b)
- slab(f,walls,fasciaY-.275,.214,ash,M.MATTE,steel,0xe4dbcf)
+ slab(f,floorEdge,fasciaY-.275,.214,ash,M.MATTE,steel,0xe4dbcf)
  slab(f,walls,11.608,.376,0xbab5a8,M.ROOF,warm,0xdadadc)
  const upright=12.019
  const ledge=[[-.672,43.808],[1.566,32.541],[3.691,23.094],

@@ -58,7 +58,10 @@ function plates(f,x,X,i,right,l){
   [[.584,1],[.741,3],[.899,1],[.739,2],[.239,2]]][i]
  const portal=i===3||i===0&&!right
  const reversed=right&&(i===2||i===0)
- wall(f,x,X,panelBase,top-panelBase,0x76736f,M.MATTE,.339,-.081)
+ // Ends of the backing wall sit behind the perpendicular cladding.
+ // A flush end face shows through the limestone around each corner.
+ const inset=.092
+ wall(f,x+(x===0?inset:0),X-(X===f.len?inset:0),panelBase,top-panelBase,0x76736f,M.MATTE,.339,-.081)
  for(let j=0;j<5;j++){
   const [u,k]=pattern[j],a=x+(reversed?1-u:u)*w,v=panelBase+d*j
   const course=(b,e)=>{
@@ -98,7 +101,7 @@ function gallery(f,x,X,i,center,l){
  const W=X-x,a=(x+X)*.5,n=Math.round(W/.915)
  const q=f.sub(a,center?-.729:0)
  const bars=[y,5.354,7.733,10.111,12.58,H]
- wall(q,-W*.5,W*.5,y,H-y,0x394141,M.MATTE,.171,-1.746)
+ wall(q,-W*.5+(x===0?.14:0),W*.5-(X===f.len?.14:0),y,H-y,0x394141,M.MATTE,.171,-1.746)
  if(l){
   // Pale glass frit alternates with the clear strips. The shop floor
   // lights and display rails recede behind the continuous outer glass.
@@ -251,7 +254,8 @@ function lower(b,i,l){
   blackStone(prev,X)
  }
  if(i===0||i===3){
-  const L=i===0?7.525:6.72,d=i===0?bw-7.525:4.328
+  // Finish the service enclosure just inside the El Camino corner.
+  const L=i===0?7.525-.109:6.72,d=i===0?bw-7.525:4.328
   f.box(d+L/2,2.202,-.318,L,4.379,.699,0xe6e0d2,M.LIMESTONE)
   if(i===3){
    f.box(7.693,2.247,.151,6.783,4.482,.329,0xe7e2d7,M.LIMESTONE)

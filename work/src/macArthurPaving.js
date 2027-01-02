@@ -1,5 +1,6 @@
 // Survey outlines are intentionally independent. Neither edge of
 // Mitchell is a constant offset of the other, especially at the depot.
+import {inset} from './offsetLine.js'
 import {Frame,segment,up} from './mesh.js'
 import {M,pi,cos,sin,atan2,abs,hypot,round,ceil,min,max,mix,rng,tint} from './palette.js'
 import {sign,pic,textFit} from './atlas.js'
@@ -22,20 +23,7 @@ export function curve(a,b,c,d,n=8){
 export function arc(x,z,rx,rz,a,b,n=12){
  return Array.from({length:n+1},(_,i)=>[x+rx*cos(mix(a,b,i/n)),z+rz*sin(mix(a,b,i/n))])
 }
-// Offsets share a miter at every joint, including joined curves.
-export function inset(p,offset){
- const unit=(a,b)=>{
-  const x=b[0]-a[0],z=b[1]-a[1],l=hypot(x,z)||1
-  return [-z/l,x/l]
- }
- const end=p.length-1,closed=p[0][0]===p[end][0]&&p[0][1]===p[end][1]
- return p.map((pt,i)=>{
-  let a=i?unit(p[i-1],pt):closed?unit(p[end-1],pt):unit(pt,p[1])
-  let c=i<end?unit(pt,p[i+1]):closed?unit(pt,p[1]):a
-  let t=(typeof offset==='function'?offset(pt,i):offset)/max(.18,1+a[0]*c[0]+a[1]*c[1])
-  return [pt[0]+t*(a[0]+c[0]),pt[1]+t*(a[1]+c[1])]
- })
-}
+export {inset}
 export function band(p,w){return [...p,...rev(inset(p,w))]}
 export function curb(b,p,c=concrete,w=.174,h=top,y=.088,open=true){
  if(!open)p=p.concat([p[0]])
