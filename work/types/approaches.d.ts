@@ -8,7 +8,7 @@ export type Drive = readonly [x:number, rear:number, width?:number|null, contact
 // The ground index uses the same tagged tuple for a shared curb cut and
 // for a single garage. Measured commercial openings use it as well.
 export type Apron = [x:number, z:number, u:number, v:number, halfWidth:number,
- depth:number, wing:number, id:number, tag:'apron', neighbor?:number]
+ depth:number, wing:number, id:number, tag:'apron', neighbor?:number, slopeEnd?:number]
 export type DriveSite = {id:number, drive:Drive, f:Placement, ds:number, apronDepth?:number, keepClear?:boolean}
 export type Surface = [kind:number, ring:Outline, ...holes:Outline[]]
 type StreetPlan = {

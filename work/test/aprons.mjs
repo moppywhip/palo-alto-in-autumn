@@ -7,13 +7,13 @@ import {World} from '../src/world.js'
 import {onRamp} from '../src/crosswalk.js'
 // Moving an otherwise identical curb's tile boundary across a driveway
 // must not narrow it, shift the ramp or move a piece to the other tile.
-function splitGutter(offset,reverse,tilt=0){
+function splitGutter(offset,reverse,tilt=0,walk=()=>1.74){
  const paths=[[-13,0,offset,0],[offset,0,12,tilt]]
  if(reverse)paths.reverse()
  const ground={
   city:{k:paths,s:[[0,[-14,0,13,0,13,8,-14,8]]]},
   drives:[-6,0,7].map((x,i)=>({id:i+1,f:new Frame(null,x,5,Math.PI),drive:[0,0,i===1?5.4:3],ds:5})),
-  occupied:()=>false,acrossLanding:()=>false,skin:(_,z)=>z<0?1:z>1.74?2:0
+  occupied:()=>false,acrossLanding:()=>false,skin:(x,z)=>z<0?1:z>walk(x)?2:0
  }
  aprons(ground,()=>{})
  return ground
@@ -32,6 +32,17 @@ for(const offset of [-2.1,-.36,0,.49,2.5]){
  }
 }
 assert(!splitGutter(0,false,.3).aprons.some(k=>k[7]===2),'opening bent around a corner')
+
+// The lawn narrows where the path curves by the gabled garage on
+// Castilleja. The grade must end just before the nearest sidewalk edge.
+const bend=walk=>splitGutter(1.715,true,0,walk).aprons.find(k=>k[7]===2)
+const angled=bend(x=>1.72+.037*x)
+assert(angled&&angled[10]&&angled[4]>2.91)
+assert(angled[10]<1.62&&angled[5]>1.82)
+for(const a of [-2.5,0,2.5])
+ assert.equal(grade(angled,a,angled[10]),grade(angled,a,angled[5]))
+assert(!bend(x=>1.72+.13*x),'missed sharp sidewalk turn')
+assert(!bend(x=>x>.23&&x<.84?4:1.72+.037*x),'gap in walk')
 
 const d=JSON.parse(readFileSync('geo/world.json')),world=new World(d,null),nav=world.nav
 const {abs,hypot}=Math

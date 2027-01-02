@@ -15,7 +15,7 @@
 // Both the rendered concrete and the foot solver use the same rising plane.
 import {M,abs,hypot,clamp,max,min,floor,atan2} from './palette.js'
 import {Frame,inside,up} from './mesh.js'
-const low=.021,high=.14,front=-.118
+const low=.021,high=.14,underWalk=.133,front=-.118
 /** @type {WeakMap<Drive,number>} */
 const connections=new WeakMap()
 /** @param {Drive} drive */
@@ -27,9 +27,10 @@ export function grade(k,a,b){
 }
 /** @param {Apron} k @param {number} a @param {number} b */
 function rise(k,a,b){
- const w=k[4],length=k[5],taper=k[6]
+ const w=k[4],length=k[10]??k[5],taper=k[6]
  const side=clamp((abs(a)-w+taper)/taper)
- return low+(high-low)*min(1,side+clamp((b-.032)/(length-.032)))
+ const top=k[10]?underWalk:high
+ return low+(top-low)*min(1,side+clamp((b-.032)/(length-.032)))
 }
 function streets(){
  /** @type {Map<number,Segment[]>} */
@@ -175,7 +176,7 @@ export function aprons(nav,publish){
   if(!edgeSurface||abs(edgeSurface.line.u*v-edgeSurface.line.v*u)>.004)return
   /** @param {number} a @param {number} b */
   const skin=(a,b)=>nav.skin(X+u*a-v*b,Z+v*a+u*b)
-  let dist=0
+  let dist=0,shortest=Infinity
   for(let a of [-w,0,w]){
    if(skin(a,-.23)!==1)return
    if(apronDepth){
@@ -193,8 +194,21 @@ export function aprons(nav,publish){
     let mid=(lo+hi)*.5
     if(skin(a,mid)===0)lo=mid;else hi=mid
    }
-   if(hi<=1.08||dist&&abs(dist-hi)>.065)return
+   shortest=min(shortest,hi)
    dist=max(dist,hi)
+   if(shortest<=1.08||dist-shortest>.238)return
+  }
+  // Where a continuous sidewalk bends away from the curb, stop
+  // the grade at the near edge. A short level extension tucks under
+  // the walk until the far edge is reached. Reject islands or a gap
+  // in the walk, checking the interior as well as the two sides.
+  const bends=dist-shortest>.065
+  if(bends){
+   const count=Math.ceil(w*2/.271)
+   for(let i=0;i<=count;i++){
+    const a=w*(i*2/count-1)
+    if(skin(a,shortest-.017)!==0||skin(a,dist+.012)!==2||skin(a,dist+.651)!==2)return
+   }
   }
   // Avoid cutting through the boundary between two surveyed tiles.
   for(let a of [-w,0,w])if(!inside(X+u*a-v*(dist+.022),Z+v*a+u*(dist+.022),edgeSurface.line.p))return
@@ -208,6 +222,7 @@ export function aprons(nav,publish){
   for(let c of made)if(abs(c[0]-X)<8&&hypot(c[0]-X,c[1]-Z)<w+c[4]+.18)return
   /** @type {Apron} */
   const k=[X,Z,u,v,w,dist,taper,id,'apron']
+  if(bends)k[10]=shortest-.019
   made.push(k)
   edit(cuts,edge,w-.0008,0,u,v)
   // At a lawn, allow for the slight overlap between surveys. On one
@@ -307,7 +322,8 @@ export function aprons(nav,publish){
 }
 /** @param {Batch} b @param {Apron} k @param {Detail} l */
 export function apron(b,k,l){
- const [x,z,u,v,w,d,wing]=k,q=new Frame(b,x,z,atan2(v,u))
+ const [x,z,u,v,w,depth,wing]=k,q=new Frame(b,x,z,atan2(v,u))
+ const d=k[10]??depth
  const span=w-wing,concrete=0xb7ad9e,aggregate=0xb5ada1
  /** @param {number} a @param {number} t @param {number} [y] */
  const pt=(a,t,y=0)=>q.p(a,rise(k,a,t)+y,t)
@@ -323,7 +339,8 @@ export function apron(b,k,l){
  patch(-span,span,.032,.181,0xbfb7aa)
  patch(-span,span,.181,d,concrete,0,M.AGGREGATE)
  /** @param {number} a @param {number} t */
- const top=(a,t)=>q.p(a,high,t)
+ const top=(a,t)=>q.p(a,k[10]?underWalk:high,t)
+ if(k[10])patch(-w,w,d,depth+.015,concrete,0,M.AGGREGATE)
  for(let s of [-1,1]){
   let x=span*s,h=w*s
   const A=pt(x,.032),B=top(h,.032),C=top(x,d),D=top(h,d)
