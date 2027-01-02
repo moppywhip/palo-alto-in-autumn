@@ -56,6 +56,16 @@ class ReleaseTest(unittest.TestCase):
             release.check(self.folder)
         self.mock.assert_not_called()
 
+    def test_playtest_cannot_pass_as_public_preview(self):
+        with ZipFile(self.folder / release.ZIP_NAME, 'w') as z:
+            z.writestr(release.INFO, plistlib.dumps({
+                'CFBundleIdentifier': 'garden.paloalto.autumn',
+                'CFBundleShortVersionString': '0.55.22',
+                'AutumnPlaytest': 'c0ffee12ab'}))
+        with self.assertRaisesRegex(ValueError, 'playtest'):
+            release.check(self.folder, self.commit)
+        self.mock.assert_not_called()
+
     def test_both_public_download_links(self):
         release.check(self.folder, self.commit)
         self.assertEqual([c.args for c in self.mock.call_args_list[2:]], [

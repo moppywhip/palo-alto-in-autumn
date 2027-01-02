@@ -360,6 +360,24 @@ class Incremental(unittest.TestCase):
             f.write(b'new')
         self.assertEqual(installed.read_bytes(), mesh)
 
+    @patch('build.subprocess.check_output')
+    def test_playtest_identifies_uncommitted_work(self, invoke):
+        invoke.side_effect = ['c0ffee12ab\n', b'', 'c0ffee12ab\n', b'?? src/new.js\n']
+        self.assertEqual(build.playtest_revision(), 'c0ffee12ab')
+        self.assertEqual(build.playtest_revision(), 'c0ffee12ab + edits')
+
+    @patch('build.credits', return_value='Credits')
+    @patch('build.run')
+    def test_playtest_keeps_saves_and_preview_version(self, *_):
+        app = build.package(self.out, [], self.source, playtest='c0ffee12ab')
+        info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+        self.assertEqual(info['AutumnPlaytest'], 'c0ffee12ab')
+        self.assertIn('Playtest c0ffee12ab', info['CFBundleDisplayName'])
+        public = build.plist()
+        self.assertNotIn('AutumnPlaytest', public)
+        for key in ('CFBundleVersion','CFBundleShortVersionString','CFBundleIdentifier','CFBundleName'):
+            self.assertEqual(info[key], public[key])
+
     @patch('build.credits', return_value='Credits')
     @patch('build.run')
     def test_package_excludes_old_files_and_preserves_last_good_app(self, invoke, _):

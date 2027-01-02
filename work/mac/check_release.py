@@ -62,6 +62,7 @@ def check(folder, revision=None, *, page=None):
         require(infos == [INFO], 'Expected a single app bundle')
         info = plistlib.loads(z.read(INFO))
     require(info['CFBundleIdentifier'] == 'garden.paloalto.autumn', 'Wrong app')
+    require('AutumnPlaytest' not in info, 'Build a public preview before sharing a playtest')
     version = info['CFBundleShortVersionString']
     require(re.fullmatch(r'0\.\d+\.\d+', version), 'Invalid game version')
     number = version[2:].removesuffix('.0')

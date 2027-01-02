@@ -225,6 +225,12 @@ open "build/Palo Alto in Autumn.app"
 
 `npm ci` installs TypeScript, esbuild and the canvas renderer used to draw the signs, map and icon. Use the Node executable from a normal Node distribution. An executable bundled inside another macOS app may restrict loading third-party native modules.
 
+### Local playtests
+
+From `work/`, run `python3 mac/build.py --playtest --pack` for a copy in `../outputs/Playtest/`. The application menu shows the Git revision, with `+ edits` for local changes. Each playtest refreshes that same copy and leaves published previews alone. Omit `--pack` for faster iteration.
+
+Reserve a new Preview number for a set of changes worth downloading together. For a release, build the numbered app from the tested revision using the download commands below.
+
 ### Comparing changes at street level
 
 From `work/`, use `npm run dev` or `python3 mac/build.py --quick` for a local app. The first run records dependencies in `build/.steps/`. Later runs check the source files and the outputs of each step. Editing a shader can reuse the scenery. Changing a shop can also change the atlas, indoor paths, lights and map. A quick build uses a matching street archive if available. Otherwise it prepares the survey, trees and figures while the signs print. Models with lettering wait for the finished artwork. The app compiles nearby blocks on demand, so the first walk can take longer. Add `--pack` for precompiled arrivals. Use `npm run build` for a full rebuild.

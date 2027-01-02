@@ -180,6 +180,8 @@ def main():
     info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
     if info['CFBundleIdentifier'] != 'garden.paloalto.autumn':
         raise ValueError('Expected the Palo Alto game')
+    if 'AutumnPlaytest' in info:
+        raise ValueError('Use a public preview for the shareable ZIP')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=args.output.parent) as tmp:
         stage = Path(tmp) / 'edition'

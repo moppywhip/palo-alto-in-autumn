@@ -10,6 +10,7 @@ import plistlib
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import tempfile
 
@@ -278,6 +279,13 @@ def stage(steps, pack=None, *, preview=False):
     return sorted(p for p in steps.resources if p.parent == READY)
 
 
+def playtest_revision():
+    """Distinguish a local iteration from the numbered public preview."""
+    head = subprocess.check_output(['git', 'rev-parse', '--short=10', 'HEAD'], text=True).strip()
+    pending = subprocess.check_output(['git', 'status', '--porcelain', '--', '.'])
+    return head + (' + edits' if pending else '')
+
+
 def plist():
     _, minor, point = map(int, VERSION.split('.'))
     return dict(CFBundleName=NAME, CFBundleDisplayName=NAME, CFBundleDevelopmentRegion='en',
@@ -311,7 +319,7 @@ def copy_resource(path, target):
         shutil.copyfile(path, target)
 
 
-def package(directory, files, binary, *, survey_tool=None):
+def package(directory, files, binary, *, survey_tool=None, playtest=None):
     """Build in a fresh bundle. A failed build leaves the playable copy in place."""
     directory.mkdir(parents=True, exist_ok=True)
     app = directory / (NAME + '.app')
@@ -323,7 +331,11 @@ def package(directory, files, binary, *, survey_tool=None):
         resources = root / 'Resources'
         resources.mkdir(parents=True)
         (root / 'MacOS').mkdir()
-        (root / 'Info.plist').write_bytes(plistlib.dumps(plist()))
+        info = plist()
+        if playtest:
+            info['AutumnPlaytest'] = playtest
+            info['CFBundleDisplayName'] = f'{NAME} · Playtest {playtest}'
+        (root / 'Info.plist').write_bytes(plistlib.dumps(info))
         # Only declared outputs belong in a build, even when the working
         # directory has obsolete pages, an old street pack or test captures.
         for path in files:
@@ -362,11 +374,19 @@ def main():
     parser.add_argument('--output', type=Path, help='Parent folder for the app, relative to work/')
     parser.add_argument('--skip-compile', action='store_true', help='Use the existing build/Autumn binary')
     parser.add_argument('--zip', action='store_true', help='Also create a ZIP beside the app')
+    parser.add_argument('--playtest', action='store_true',
+                        help='Refresh ../outputs/Playtest with the current Git revision')
     args = parser.parse_args()
+    if args.playtest:
+        if args.assets or args.download or args.zip or args.release or args.skip_compile:
+            parser.error('A playtest builds the app locally from current sources')
+        args.quick = True
+        args.output = args.output or Path('../outputs/Playtest')
     pack = 'compact' if args.pack else None
     if args.full or not (args.assets or args.pack or args.quick):
         pack = 'full'
     with workspace():
+        playtest = playtest_revision() if args.playtest else None
         steps = Steps(args.quick)
         files = stage(steps, pack, preview=args.quick and not args.assets)
         if not args.assets:
@@ -375,7 +395,9 @@ def main():
             survey_tool = None
             if args.download or args.zip:
                 survey_tool = steps.native('zipSurvey', MAC / 'zipSurvey.mm')
-            app = package(directory, files, binary, survey_tool=survey_tool)
+            if playtest and playtest != playtest_revision():
+                raise ValueError('Git revision changed during the build. Rebuild the playtest.')
+            app = package(directory, files, binary, survey_tool=survey_tool, playtest=playtest)
             if args.zip:
                 run('ditto', '-c', '-k', '--keepParent', '--norsrc', app, app.with_suffix('.zip'))
         steps.summary()

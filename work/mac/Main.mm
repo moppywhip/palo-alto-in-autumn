@@ -315,6 +315,8 @@ static NSString* appName=@"Palo Alto in Autumn";
  NSMenuItem* root=[bar addItemWithTitle:appName action:nil keyEquivalent:@""];
  root.submenu=app;
  [app addItemWithTitle:@"About Palo Alto in Autumn" action:@selector(orderFrontStandardAboutPanel:) keyEquivalent:@""];
+ NSString* playtest=[NSBundle.mainBundle objectForInfoDictionaryKey:@"AutumnPlaytest"];
+ if(playtest.length)[app addItemWithTitle:[@"Playtest " stringByAppendingString:playtest] action:nil keyEquivalent:@""];
  [app addItem:NSMenuItem.separatorItem];
  auto item=[app addItemWithTitle:@"Field Guide…" action:@selector(menuAction:) keyEquivalent:@","];
  item.target=self;item.tag=int(A::options);
