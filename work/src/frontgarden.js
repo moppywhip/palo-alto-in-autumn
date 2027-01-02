@@ -2,7 +2,7 @@
 // trees and adjacent buildings in geo/yards.py.
 import {gardenEdges} from '../geo/gardenEdges.js'
 import {connection} from './aprons.js'
-import {driveProfile,driveSlab} from './driveways.js'
+import {driveProfile,driveSlab,forecourt,slabHeight} from './driveways.js'
 import {unit,up} from './mesh.js'
 import {M,atan2,cos,sin,min,max,round,ceil,hypot,rng,tint} from './palette.js'
 import {bush,tuft,greens,blooms,fence,gardenTree} from './garden.js'
@@ -211,13 +211,13 @@ function driveway(a,l,r){
  let split=a.twinStrips??(a.site[1]<=3&&r()<.318)
  // A left and right drive can share a cut and overlap at the far
  // end where the property lines converge. Keep one joint visible.
- const base=x<0?.130:.133
+ const base=slabHeight(x)
  if(a.driveHead){
   // A tapered forecourt joins the garage mouth to the actual ramp.
   // Keep the near edge under the flush sill and end beneath the walk.
-  const [left,right,depth,paint]=a.driveHead,knee=min(D-.01,depth)-d
+  const {left,right,knee,color:paint,a:start,b:finish,end}=forecourt(a.driveHead,x,d,D,w)
   if(knee> -d)f.flat((left+right)/2,base,(knee-d)/2,right-left,knee+d,paint,type)
-  f.b.quad(f.p(x-w/2,base,D-d),f.p(x+w/2,base,D-d),f.p(right,base,knee),
+  f.b.quad(f.p(start,base,end),f.p(finish,base,end),f.p(right,base,knee),
    f.p(left,base,knee),paint,type,up)
   return
  }

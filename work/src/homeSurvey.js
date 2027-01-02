@@ -2,7 +2,7 @@
 // collision geometry use the same registers as the three mesh passes.
 import {lincolnPitches,lincolnOutlines} from '../geo/lincolnPitches.js'
 import {bryantPortico} from './bryantPortico.js'
-import {porchFootprint} from './stoops.js'
+import {porchFootprint,registerForecourt} from './stoops.js'
 import {edge} from './mesh.js'
 import {rng} from './palette.js'
 import {facing,cottage,yard} from './porchFrame.js'
@@ -25,11 +25,12 @@ import {waverleyStucco} from './lincolnStucco.js'
 import {southgateFronts} from './southgateFronts.js'
 import {bryantVeranda,churchillTree} from './bryantVeranda.js'
 import {bryantDormer} from './bryantDormer.js'
+import {bryantMission,terracePalms} from './bryantMission.js'
 import {palmArcade,bryantPalms} from './bryantPalms.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer,bryantVeranda,bryantPortico]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer,bryantVeranda,bryantPortico,bryantMission]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -42,6 +43,7 @@ export function prepareHomes(data){
  lincolnPalms(data)
  melvillePalms(data)
  bryantPalms(data)
+ terracePalms(data)
  churchillTree(data)
  const frontages=[]
  data.surveyHomeCars=[]
@@ -127,6 +129,11 @@ export function surveyHome(b,row,l,nav){
  let shell=row
  if(o.entranceEdge!==undefined){shell=row.slice();shell[5]=o.entranceEdge}
  const frame=nav?{f:facing(null,shell)}:cottage(b,shell,o,l)
- yard(shell===row?frame.f:facing(b,row),row,o,l,nav)
+ const street=shell===row?frame.f:facing(b,row)
+ yard(street,row,o,l,nav)
  o.detail(frame,o,l,nav,rng(k+78.8))
+ if(nav&&o.driveHead){
+  const [depth,,,drive]=row[11][2]
+  if(drive)registerForecourt(nav,street,o.driveHead,drive,row[6],depth)
+ }
 }

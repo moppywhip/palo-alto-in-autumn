@@ -25,3 +25,18 @@ export function driveSlab({curb,parkingEnd,slabEnd},rear,cut){
  const apron=cut===undefined&&slabEnd===undefined&&curb-parkingEnd>1.934
  return {length:apron?rear+curb-1.8165:rear+end,apron}
 }
+
+/**
+ * From the square head of a drive to the outer ends of the shared
+ * pavement. Use the same four corners for the mesh and foot contact.
+ * @param {NonNullable<import('../types/homes.js').HomePlan['driveHead']>} head
+ * @param {number} x @param {number} rear @param {number} length @param {number} fallback
+ */
+export function forecourt(head,x,rear,length,fallback){
+ const [left,right,depth,color,width=fallback]=head
+ const knee=Math.min(length-.01,depth)-rear
+ return {left,right,knee,color,end:length-rear,a:x-width/2,b:x+width/2}
+}
+
+/** @param {number} x */
+export const slabHeight=x=>x<0?.130:.133

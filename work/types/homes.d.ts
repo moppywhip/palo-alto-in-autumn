@@ -56,7 +56,8 @@ interface Plan {
  twinStrips?:boolean
  driveMaterial?:Material
  // A drive can fan out beside the door before narrowing toward a displaced curb cut.
- driveHead?:[left:number,right:number,depth:number,color:number]
+ // The pavement can have its own width even when the apron is shared.
+ driveHead?:[left:number,right:number,depth:number,color:number,pavementWidth?:number]
  lap?:number
  fenceGaps?:number[]
  // Extra planting clearance in local metres, usually along a second street.

@@ -3,6 +3,8 @@
 /** @import {Placement} from '../types/geometry.js' */
 /** @import {HomePlan} from '../types/homes.js' */
 /** @import {Obstacles} from './obstacles.js' */
+import {driveProfile,driveSlab,forecourt,slabHeight} from './driveways.js'
+import {connection} from './aprons.js'
 import {index} from './obstacles.js'
 
 export const overhang=.087
@@ -33,6 +35,37 @@ export function registerYard(nav,f,[left,back,right,front],grade){
  }
  index(nav.stoops,x-r,z-r,x+r,z+r,sample)
 }
+
+/**
+ * Resolve the apron lazily. Neighbours' curb cuts are combined after
+ * homes are registered, so the contact is unknown when the yard loads.
+ * @param {Obstacles} nav @param {Placement} f
+ * @param {NonNullable<HomePlan['driveHead']>} head
+ * @param {import('../types/approaches.js').Drive} drive
+ * @param {number} setback @param {number} depth
+ */
+export function registerForecourt(nav,f,head,drive,setback,depth){
+ const [cx,rear]=drive,width=head[4]??drive[2]
+ if(!width)return
+ const profile=driveProfile(drive,setback,depth)
+ const low=Math.min(head[0],cx-width/2),high=Math.max(head[1],cx+width/2)
+ registerYard(nav,f,[low,-rear,high,profile.curb],(x,z)=>{
+  const slab=driveSlab(profile,rear,connection(drive))
+  if(!slab)return null
+  const {left,right,knee,a,b,end}=forecourt(head,cx,rear,slab.length,width)
+  if(z>end)return null
+  const t=Math.max(0,(z-knee)/(end-knee))
+  if(x<left+(a-left)*t||x>right+(b-right)*t)return null
+  // The mapped sidewalk cuts across the driveway at an angle. Let
+  // its higher surface win exactly where the two polygons overlap.
+  if('skin' in nav&&typeof nav.skin==='function'){
+   const [u,,v]=f.p(x,0,z)
+   if(nav.skin(u,v)===2)return null
+  }else if(z>profile.parkingEnd)return null
+  return slabHeight(cx)
+ })
+}
+
 // For an accessible covered porch the survey follows the roof edge,
 // while the solid part of the house begins at the recessed door.
 // Keep the same outline for the mesh. Replace the collision edge alone.

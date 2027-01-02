@@ -13,7 +13,6 @@ import {doorLight} from './porchFrame.js'
 import {gardenTree,bush,tuft} from './garden.js'
 import {agave,strapLeaves} from './straps.js'
 import {cart} from './eastHomeParts.js'
-import {registerYard} from './stoops.js'
 
 const plaster=0xf0e9db,trim=0xe7dbc8,clay=0x99583f,umber=0x503626,bronze=0x382b21
 const gate=.018,sill=.242,pavers=0xbb9576
@@ -180,8 +179,6 @@ function arcade(frame,o,l,nav,r){
  const {f}=frame
  if(nav){
   nav.rect(f,-9.666,-.284,1.914,.223,.032)
-  registerYard(nav,f,[gateLeft,.6,drive+width/2,5.81],(x,z)=>
-   x>=gardenLine(z)&&x<=gateRight+(drive+width/2-gateRight)*taper(z)?.133:null)
   nav.post(f,binX,binZ,.391)
   nav.post(f,9.268,3.287,.148)
   nav.post(f,-9.464,3.899,.119)
