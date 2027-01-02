@@ -54,4 +54,7 @@ campus or shopping center models.
 
 Run `node test/frontageReview.mjs` after a survey change. A missing record,
 a moved edge or a rotated front prompts a new comparison. Verify the
-geometry before updating a stored midpoint or direction.
+geometry before updating a stored midpoint or direction. When a replacement
+building moves the street wall, keep the original city edge in `face` and
+record the new edge in `modeledFace`. Verify both with the raw survey and
+a prepared `World` so an old wall cannot pass a new comparison.

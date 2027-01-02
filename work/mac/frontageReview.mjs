@@ -14,12 +14,14 @@ export const labels={
  changed:'Front changed since review'
 }
 
+const elevation=face=>Array.isArray(face)&&face.length===3&&face.every(Number.isFinite)
 export function indexOfChecks(rows){
  const checks=new Map()
  for(const r of rows){
   if(checks.has(r.id))throw Error('Duplicate elevation '+r.id)
   if(!['front','partial','historical','screened'].includes(r.status)||
-    !Number.isSafeInteger(r.id)||r.face?.length!==3||!r.face.every(Number.isFinite)||
+    !Number.isSafeInteger(r.id)||!elevation(r.face)||
+    (r.modeledFace!==undefined&&!elevation(r.modeledFace))||
     !r.observed||!r.unknown||!r.notes||(r.url!==null&&new URL(r.url).protocol!=='https:'))
    throw Error('Incomplete evidence for '+r.id)
   checks.set(r.id,r)
@@ -28,10 +30,14 @@ export function indexOfChecks(rows){
 }
 const checks=indexOfChecks(records)
 
-export function streetCheck(row,index=checks){
+// Review the raw street edge and a deliberately redrawn wall separately.
+// Accepting either at runtime could silently restore a demolished house.
+export function streetCheck(row,index=checks){return compare(row,index,false)}
+export function modeledStreetCheck(row,index=checks){return compare(row,index,true)}
+function compare(row,index,modeled){
  const item=index.get(row[0])
  if(!item)return {status:'unlogged',label:labels.unlogged}
- const f=edge(row[4],row[5]),[x,z,angle]=item.face
+ const f=edge(row[4],row[5]),[x,z,angle]=modeled&&item.modeledFace||item.face
  const same=Math.hypot(f.cx-x,f.cz-z)<.25&&Math.cos(f.a-angle)>.999
  const status=same?item.status:'changed'
  return {...item,status,label:labels[status]}

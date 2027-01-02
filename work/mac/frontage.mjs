@@ -12,7 +12,7 @@ import {World} from '../src/world.js'
 import {surveyHomes} from '../src/homeSurvey.js'
 import {localSites} from '../src/localSites.js'
 import {surveyGrid,drawHeights} from './frontageHeights.mjs'
-import {alongStreet,streetCheck} from './frontageReview.mjs'
+import {alongStreet,modeledStreetCheck} from './frontageReview.mjs'
 import {drawSheet} from './frontageSheet.mjs'
 
 const {hypot,min,max,abs,atan2}=Math
@@ -152,7 +152,7 @@ export function inspect(world,row){
   counts.push(mesh.ii/3)
  }
  const source=surveyHomes.has(id)||localSites[id]?'Site drawing':roof.length?'Fitted roof':'Outline'
- const report={id,source,streetCheck:streetCheck(row),origin:f.origin,angle:f.angle,front:row[5],width:f.width,outline,extent,
+ const report={id,source,streetCheck:modeledStreetCheck(row),origin:f.origin,angle:f.angle,front:row[5],width:f.width,outline,extent,
   neighbors,trees,aprons,drive,driveways,roof,apex,counts,cross,path,views}
  return {report,f,mesh}
 }

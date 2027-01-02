@@ -9,7 +9,8 @@ import {sash} from './carpentry.js'
 import {registerForecourt} from './stoops.js'
 import {screen} from './southgateScreens.js'
 
-const street=b=>new Frame(b,-382.737157,1534.007633,atan2(.98641992,-.16424294))
+/** @template {import("./mesh.js").Batch|null} B @param {B} b */
+export const escobitaStreet=b=>new Frame(b,-382.737157,1534.007633,atan2(.98641992,-.16424294))
 const cedar=0x84634b,grey=0x766458,ivy=0x405732,myrtle=0x556a3d
 
 // Drive centres are measured in each front's own frame. Only the blue
@@ -17,8 +18,7 @@ const cedar=0x84634b,grey=0x766458,ivy=0x405732,myrtle=0x556a3d
 // beside edge 15 at the south end, well away from the front door.
 const drives={
  49936:[-6.025,16.75,5.839,[12.09,8.68,0,9.17]],
- 49881:[15.233,3.727,3.82,[6.211,2.898,0,3.318]],
- 49902:[4.535,4.5,3.317,[12.088,8.804,0,9.159]]
+ 49881:[15.233,3.727,3.82,[6.211,2.898,0,3.318]]
 }
 export function prepareEscobita(data){
  if(!data.southgate)return
@@ -27,12 +27,12 @@ export function prepareEscobita(data){
   if(drive)row[11][2][3]=drive.slice()
   if(id===49881)row[11][4][1]=[0] // Replaced by the return to the small garage.
  }
- const f=street(null)
+ const f=escobitaStreet(null)
  clearUnderstory(data,(x,z)=>{
-  if(x< -423||x> -344||z<1504||z>1575)return false
+  if(x< -425||x> -344||z<1504||z>1590)return false
   const u=x-f.x,v=z-f.z,s=u*f.u+v*f.v,d=v*f.u-u*f.v
   if(d>0)return s> -2.86&&s<1.81&&d<24.83||
-   s>18.286&&s<22.8&&d<12.82||s> -18.282&&s< -15.025&&d<10.67
+   s>18.286&&s<54.864&&d<31.98||s> -18.282&&s< -15.025&&d<10.67
   return s> -21.38&&s< -7.18&&d< -15.239&&d> -21.2||
    s> -7.177&&s< -2.88&&d< -15.24&&d> -23.55||
    s> -2.87&&s<22.964&&d< -15.24&&d> -21.059
@@ -139,16 +139,9 @@ function east(f,l,g,r,wall,hedge){
  }
 }
 
-function south(f,l,g,r,wall,hedge){
- wall(36.477,13.813,32.51,13.813,1.821,0x976946,[2.005,1.24])
- hedge(36.125,3.134,36.347,8.835,1.214,myrtle,.586)
- if(g||!l)return
- for(let k=0;k<7;k++)bush(f,18.538,.123,1.986+k*1.401,.283,.513,myrtle,r,l)
-}
-
-export const escobitaYards={49936:blue,49897:court,49881:east,49902:south}
+export const escobitaYards={49936:blue,49897:court,49881:east}
 export function escobitaYard(plan,b,l,g){
- const f=street(b),r=rng(3932)
+ const f=escobitaStreet(b),r=rng(3932)
  const wall=(...args)=>screen(f,l,g,r,...args)
  const hedge=(x,z,X,Z,h,color,w)=>screen(f,l,g,r,x,z,X,Z,h,color,null,w)
  plan(f,l,g,r,wall,hedge)

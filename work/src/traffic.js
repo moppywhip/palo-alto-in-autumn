@@ -72,6 +72,10 @@ const southgateParking=/** @type {const} */ ([
 ])
 function arrangeParked(world){
  const {data,nav}=world,all=[]
+ // Keep curb reservations even when the site supplies its own parking,
+ // or a shared lane also serves as an entrance to the house behind it.
+ const access=new Set([56856])
+ for(const site of nav.drives)if(site.keepClear)access.add(site.id)
  const spots=new Map(),entries=new Map()
  const zone=(x,z)=>floor(x/9)*1000+floor(z/9)
  // Leave the curb clear in front of each driveway. Some vehicles are
@@ -85,11 +89,7 @@ function arrangeParked(world){
   let key=zone(a,b)
   if(!entries.has(key))entries.set(key,[])
   entries.get(key).push([a,b])
-  // On Lytton near the bend the same narrow drive serves the home
-  // behind it (56830). Leave the curb cut and the full approach open.
-  // At the brick house on Escobita this apron doubles as the approach
-  // to the narrow gate beside the single garage. Preserve that path.
-  if(rec[0]===56856||rec[0]===67008)continue
+  if(access.has(rec[0]))continue
   const r=rng(rec[0]*11.836)
   if(r()>.407)continue
   let model=pickCar(r),[L,W]=specs[model]

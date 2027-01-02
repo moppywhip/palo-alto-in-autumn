@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {records} from '../references/frontages.mjs'
-import {alongStreet,indexOfChecks,streetCheck,survey} from '../mac/frontageReview.mjs'
+import {alongStreet,indexOfChecks,streetCheck,modeledStreetCheck,survey} from '../mac/frontageReview.mjs'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const raw=new Map(data.b.map(r=>[r[0],r]))
 for(const r of records){
@@ -18,6 +18,8 @@ for(const r of records){
 const brick=raw.get(67008),sample=records.find(r=>r.id===67008)
 assert.throws(()=>indexOfChecks([sample,sample]),/Duplicate/)
 assert.throws(()=>indexOfChecks([{...sample,unknown:''}]),/Incomplete/)
+assert.throws(()=>indexOfChecks([{...sample,modeledFace:[1,2,NaN]}]),/Incomplete/)
+assert.equal(modeledStreetCheck(raw.get(49902)).status,'changed','replacement house fell back to survey')
 const moved=structuredClone(brick)
 moved[4]=moved[4].map((a,i)=>a+(i%2?0:1))
 assert.equal(streetCheck(moved).status,'changed')
@@ -26,7 +28,7 @@ const nearby=survey(data,{near:67008,range:42})
 assert.equal(nearby[0].id,67008)
 assert(nearby.every((r,i)=>!i||nearby[i-1].distance<=r.distance))
 const esco=survey(data,{street:'Escobita Avenue'})
-for(const [id,status] of [[67008,'front'],[67009,'front'],[49881,'partial'],[49902,'screened']]){
+for(const [id,status] of [[67008,'front'],[67009,'front'],[49881,'partial'],[49902,'screened'],[49896,'front']]){
  const record=esco.find(r=>r.id===id)
  assert.equal(record.check.status,status)
  assert(record.fittedRoof)

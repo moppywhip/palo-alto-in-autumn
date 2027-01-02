@@ -275,7 +275,7 @@ export const escobitaBrick={
  walls(nav){
   const f=face(null)
   nav.poly(ring(f,base),.076)
-  nav.drives?.push({id:67008,f,drive:garageDrive,ds:garageDrive[3][0],apronDepth:garageDrive[3][2]})
+  nav.drives?.push({id:67008,keepClear:true,f,drive:garageDrive,ds:garageDrive[3][0],apronDepth:garageDrive[3][2]})
   for(const x of [3.616,5.879,11.5])nav.rect(f,x,.006,.252,.313,.034)
   frontWalls(f,nav)
  }

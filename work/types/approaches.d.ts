@@ -9,7 +9,7 @@ export type Drive = readonly [x:number, rear:number, width?:number|null, contact
 // for a single garage. Measured commercial openings use it as well.
 export type Apron = [x:number, z:number, u:number, v:number, halfWidth:number,
  depth:number, wing:number, id:number, tag:'apron', neighbor?:number]
-export type DriveSite = {id:number, drive:Drive, f:Placement, ds:number, apronDepth?:number}
+export type DriveSite = {id:number, drive:Drive, f:Placement, ds:number, apronDepth?:number, keepClear?:boolean}
 export type Surface = [kind:number, ring:Outline, ...holes:Outline[]]
 type StreetPlan = {
  k:Outline[]
