@@ -2748,7 +2748,10 @@ kernel void illuminate(constant Frame& f [[buffer(0)]],
   float ao=hair?.946f:c.a/.85f;
   float theta=dither(float2(k)+f.shake.z*float2(7.61,8.813))*2*pi;
   float shadow=shadowAt(p,n,d2,dot(n,f.sun.xyz),leaf(m),m==76,theta,f,A,B);
-  if(d2<72.f&&p.y<7.6f){
+  // The moving shadow map follows the walker, including on the uphill
+  // lawns and terraces at Stanford. Absolute world height is unrelated
+  // to caster range. The fade below reaches full daylight at 69 metres.
+  if(d2<69.f){
    float3 offset=m==76?n*.017f+f.sun.xyz*.013f:n*.043f*sign(dot(f.sun.xyz,n));
    float blockers=pcf(activeShadow,f.lightMotion,p+offset,.00051f,.000097f,theta);
    shadow=min(shadow,mix(blockers,1.f,smoothstep(52.f,69.f,d2)));
