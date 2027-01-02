@@ -7,7 +7,7 @@ import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
-import {southernEnds,seneca} from '../src/oldPaloAltoBounds.js'
+import {southernEnds,seneca,california} from '../src/oldPaloAltoBounds.js'
 import {hang,setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
 import {TableSurvey} from './tableSurvey.mjs'
@@ -39,6 +39,7 @@ const [cols,townBands,width,heightPx,step,x0,z0,maxBands]=execFileSync('build/bo
 const bands=world.data.oldPaloAlto?maxBands:townBands
 if(world.data.oldPaloAlto&&!(z0+bands*heightPx*step>Math.max(...southernEnds.map(r=>r[3]))))throw Error('Rebuild the light solver for southern Palo Alto')
 if(world.data.seneca&&!(x0+cols*width*step>seneca[2]))throw Error('Rebuild the light solver for Seneca')
+if(world.data.collegeTerrace&&x0>california[0])throw Error('Rebuild the light solver for College Terrace')
 const regions=Array.from({length:cols*bands},(_,i)=>{
  const x=x0+((i%cols)+.5)*width*step,z=z0+(Math.floor(i/cols)+.5)*heightPx*step
  const file=base+'field'+i+'.lzfse'
@@ -109,9 +110,12 @@ console.timeEnd('Compile signs')
 // Diffuse light arriving near the ground at 50 cm resolution, paired with
 // short-range contact occlusion evaluated at the native render resolution.
 console.time('Indirect light')
-let ambient=createCanvas(world.data.seneca?5248:4608,world.data.oldPaloAlto?7936:5120),pen=ambient.getContext('2d')
+// Preserve the eastern and northern origins. The extra 832 metres of
+// contact texture cover the negative street columns west of Cornell.
+const shift=world.data.collegeTerrace?1664:0
+let ambient=createCanvas((world.data.seneca?5248:4608)+shift,world.data.oldPaloAlto?7936:5120),pen=ambient.getContext('2d')
 pen.fillStyle='#f90000';pen.fillRect(0,0,ambient.width,ambient.height)
-pen.setTransform(2,0,0,2,2432,1920)
+pen.setTransform(2,0,0,2,2432+shift,1920)
 pen.strokeStyle='#000';pen.lineCap='round';pen.lineJoin='round'
 const dots=[]
 const lines=[...new Set([...world.nav.caps.values()].flat())]

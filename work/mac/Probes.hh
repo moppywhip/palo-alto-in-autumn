@@ -4,14 +4,15 @@
 #include <cstring>
 #include <vector>
 #include <sstream>
-// World-space light grid. The western column includes both shopping
-// blocks. Each region has a margin wider than the largest emitter
-// radius. Lighting stored at each edge can therefore see the next region.
+// World-space light grid. Two columns continue west through Amherst.
+// Each region has a margin wider than the largest emitter radius so
+// lighting stored at each edge can see the next region.
 inline constexpr int ProbeSpan=32, ProbeHeight=24, ProbeHalo=24;
-// A region covers 537.6 by 614.4 metres. The fifth column continues
-// past Middlefield through Seneca, the seventh row beyond the platforms.
-inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=5;
+// A region covers 537.6 by 614.4 metres. Preserve the previous grid
+// alignment so lighting stays registered to the same world coordinates.
+inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=7;
 inline constexpr int ProbeTownBands=4, ProbeBands=7;
+inline constexpr float ProbeX=-2297.6f, ProbeLegacyX=-1222.4f;
 // Earlier bundles had no manifest, or just a row count with four columns.
 // Keep the row stride explicit so that an old bake cannot silently move
 // lighting from one block to another.
@@ -25,11 +26,12 @@ struct ProbeLayout{
    return bands==ProbeTownBands||bands==6;
   }
   if(!(s>>cols))return false;
-  return (s>>std::ws).eof()&&cols==ProbeColumns&&(bands==ProbeTownBands||bands==ProbeBands);
+  return (s>>std::ws).eof()&&(cols==5||cols==ProbeColumns)&&(bands==ProbeTownBands||bands==ProbeBands);
  }
+ float originX()const{return cols==ProbeColumns?ProbeX:ProbeLegacyX;}
  bool operator==(const ProbeLayout&)const=default;
 };
-inline constexpr float ProbeX=-1222.4f, ProbeZ=-960.f, ProbeY=-.2f, ProbeSpacing=.4f;
+inline constexpr float ProbeZ=-960.f, ProbeY=-.2f, ProbeSpacing=.4f;
 inline constexpr int ProbeWidth=ProbeSpan*ProbeAcross+2*ProbeHalo;
 inline constexpr int ProbeRows=ProbeSpan*ProbeDown+2*ProbeHalo;
 inline constexpr int ProbeLayer=ProbeWidth*ProbeRows, ProbeCount=ProbeLayer*ProbeHeight;

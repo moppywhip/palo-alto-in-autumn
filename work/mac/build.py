@@ -122,7 +122,7 @@ def atlas(ready=READY):
         raise ValueError('Invalid atlas page count')
     manifest = ready / 'light-bands.txt'
     layout = tuple(map(int, manifest.read_text().split())) if manifest.is_file() else (4,)
-    if layout not in ((4,), (6,), (4, 5), (7, 5)):
+    if layout not in ((4,), (6,), (4, 5), (7, 5), (4, 7), (7, 7)):
         raise ValueError('Invalid illumination band count or columns')
     bands, columns = layout if len(layout) == 2 else (layout[0], 4)
     return [ready / p for p in ('sign-pages.txt', 'signs.json', 'ambient.png', 'windows.bin',

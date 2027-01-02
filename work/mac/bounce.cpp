@@ -19,10 +19,18 @@ using V=simd_float3;
 constexpr int W=ProbeWidth,H=ProbeRows,Y=ProbeHeight,A=ProbeLayer;
 constexpr int high=38;
 constexpr float grid=ProbeSpacing;
+// Bin once in the common world grid. Rounding separately after subtracting
+// each region's float origin can put the same triangle or lamp ray on
+// opposite sides of a cell boundary in the overlapping margins.
+static const V base={ProbeX,ProbeY,ProbeZ};
+static simd_int3 firstCell;
 static V origin;
+static simd_int3 localCell(V worldCell){
+ return simd_int(__builtin_elementwise_floor(worldCell))-firstCell;
+}
 static float sat(float x){return min(1.f,max(0.f,x));}
 static int at(int x,int y,int z){return (y*H+z)*W+x;}
-static V center(int x,int y,int z){return origin+grid*(V{float(x),float(y),float(z)}+.5f);}
+static V center(int x,int y,int z){return base+grid*(simd_float(firstCell+simd_int3{x,y,z})+.5f);}
 static float seg(V v){return simd_dot(v,v);}
 static uint8_t byte(float a){return uint8_t(255.f*sat(a)+.5f);}
 static uint8_t encode(float a){return byte(std::sqrt(.25f*max(0.f,a)));}
@@ -35,7 +43,9 @@ struct Lamp{
  int x,y,z,D;
  float limit2;
 };
-static vector<float> opacity(A*high);
+// The western extension has no city geometry north of the Terrace.
+// Leave those workers empty instead of allocating a full opacity field.
+static vector<float> opacity;
 static std::unordered_map<int,Lamp> sources;
 struct P{float x,y,z,s,t;};
 struct C{uint8_t r,g,b,a;};
@@ -58,7 +68,7 @@ static void deposit(V a,V b,V c,float area,V glow,V normal,float factor,int dept
   }
  }
  if(factor==0)p+=normal*.11f;
- const auto q=simd_int(__builtin_elementwise_floor((p-origin)/grid));
+ const auto q=localCell((p-base)/grid);
  if(unsigned(q.x)>=W||unsigned(q.z)>=H||unsigned(q.y)>=high)return;
  auto i=at(q.x,q.y,q.z);
  if(factor){
@@ -99,6 +109,7 @@ static void load(){
     glow=pigment*(pigment*.67f+.33f)*strength;
     shade=0;
    }else if(m==17||m==19)shade=.53f;
+   if(opacity.empty())opacity.resize(A*high);
    deposit(a,b,d,area,glow,normal,shade);
   }
  }
@@ -163,7 +174,7 @@ static void lamps(){
    for(const Lamp *lamp=first;lamp!=last;lamp++){
     auto& l=*lamp;
     if(std::abs(y-l.y)>l.D)continue;
-    const V src=(l.p-origin)/grid;
+    const V src=(l.p-base)/grid;
     for(int z=max(0,l.z-l.D);z<=min(H-1,l.z+l.D);z++){
      int begin=max(0,l.x-l.D),end=min(W-1,l.x+l.D);
      for(int x=begin;x<=end;x++){
@@ -180,7 +191,7 @@ static void lamps(){
        V dv=v/(float(N)*grid);
        V p=src+dv;
        for(int i=1;i<N;i++,p+=dv){
-        auto a=simd_int(p);
+        auto a=localCell(p);
         if(unsigned(a.x)>=W||unsigned(a.y)>=high||unsigned(a.z)>=H)break;
         int index=at(a.x,a.y,a.z);
         float k=opacity[index];
@@ -211,7 +222,7 @@ static int writeField(unsigned region){
   blocks.resize(blocks.size()+PageCells);
   return i;
  };
- for(int z=0;z<ProbeDown;z++)for(int x=0;x<ProbeAcross;x++){
+ if(!result.empty())for(int z=0;z<ProbeDown;z++)for(int x=0;x<ProbeAcross;x++){
   const int u=ProbeHalo-1+x*ProbeSpan,v=ProbeHalo-1+z*ProbeSpan;
   bool clear=true,lamps=false;
   for(int y=0;y<ProbeHeight;y++)for(int j=0;j<PageSide;j++){
@@ -259,9 +270,11 @@ int main(int argc,char** argv){
  }
  unsigned region=unsigned(std::atoi(argv[1]));
  if(region>=ProbeColumns*ProbeBands)return 1;
- origin=V{ProbeX+grid*float(int(region%ProbeColumns)*ProbeAcross*ProbeSpan-ProbeHalo),ProbeY,
-          ProbeZ+grid*float(int(region/ProbeColumns)*ProbeDown*ProbeSpan-ProbeHalo)};
- load();skylight();lamps();
+ firstCell=simd_int3{int(region%ProbeColumns)*ProbeAcross*ProbeSpan-ProbeHalo,0,
+                    int(region/ProbeColumns)*ProbeDown*ProbeSpan-ProbeHalo};
+ origin=base+grid*simd_float(firstCell);
+ load();
+ if(!opacity.empty()){skylight();lamps();}
  vector<float>().swap(opacity);
  return writeField(region);
 }

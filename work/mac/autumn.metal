@@ -2047,7 +2047,9 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 // The contact map is always two texels per metre. Its southern edge
 // follows the staged streets, so use the dimensions of the supplied art.
 inline float2 contactUV(float2 p,texture2d<half> scatter){
- return (p+float2(1216,960))/(.5f*float2(scatter.get_width(),scatter.get_height()));
+ // The Terrace adds 1664 texels to the west of older contact maps.
+ const float origin=scatter.get_width()>5248?2048.f:1216.f;
+ return (p+float2(origin,960))/(.5f*float2(scatter.get_width(),scatter.get_height()));
 }
 // Shared by surface pixels and secondary rays. Keep one compiled copy
 // of each lighting function. Inlining them into every glass, water and

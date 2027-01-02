@@ -14,10 +14,12 @@ cols,bands,span,nx,nz,ny=[int(defs['Probe'+k]) for k in ['Columns','Bands','Span
 ready=Path(os.environ.get('AUTUMN_READY',root/'build/ready'))
 manifest=ready/'light-bands.txt'
 layout=tuple(map(int,manifest.read_text().split())) if manifest.is_file() else (4,)
-assert layout in ((4,), (6,), (int(defs['ProbeTownBands']),cols), (bands,cols))
+assert layout in ((4,), (6,), (4,5), (7,5), (int(defs['ProbeTownBands']),cols), (bands,cols))
 bands,cols=layout if len(layout)==2 else (layout[0],4)
 step=defs['ProbeSpacing']
 origin=[defs['Probe'+k] for k in 'XYZ']
+if cols < defs['ProbeColumns']:
+    origin[0]=defs['ProbeLegacyX']
 decompress=CDLL('/usr/lib/libcompression.dylib').compression_decode_buffer
 side=span+2
 stride=4*side*side*ny

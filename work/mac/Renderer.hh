@@ -273,7 +273,7 @@ struct Renderer {
   std::copy(pianoAction.begin(),pianoAction.end(),f.action);
   std::copy_n(history?previous.action:f.action,pianoAction.size(),f.pastAction);
   f.eyeTime=vec4(p.pos(),time);f.pastEye=history?previous.eyeTime:f.eyeTime;
-  f.probe=float4{ProbeX,ProbeY,ProbeZ,ProbeSpacing};
+  f.probe=float4{art.probes.originX(),ProbeY,ProbeZ,ProbeSpacing};
   f.probeGrid=float4{float(art.probes.cols*ProbeAcross),float(art.probes.bands*ProbeDown),ProbeSpan,ProbeHeight};
   f.sun=vec4(sun);f.day=vec4(sky.direct);f.sky=vec4(sky.sky);
   f.horizon=vec4(sky.horizon);f.zenith=vec4(sky.zenith);f.fog=vec4(sky.fog);
