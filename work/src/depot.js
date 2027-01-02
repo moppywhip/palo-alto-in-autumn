@@ -5,7 +5,8 @@ import {boardingPaint} from './caltrainBoarding.js'
 import {Frame} from './mesh.js'
 import {M,pi} from './palette.js'
 import {seatRow} from './benches.js'
-import {bench,bin,hoop,lantern} from './props.js'
+import {bench,hoop} from './props.js'
+import {depotBin,platformLight} from './depotFixtures.js'
 import {sign,textFit,pic} from './atlas.js'
 import {waitingRoom} from './depotShelter.js'
 import {depotPassage} from './depotTunnel.js'
@@ -70,8 +71,8 @@ function platformProps(b,[x,z,d,type,n],l){
  if(type===0)stationBoard(f,d,l)
  if(type===1)shelter(f,l,n)
  if(type===2)ticket(f,l)
- if(type===3)lantern(f,l,false,4.658)
- if(type===4)bin(f,l)
+ if(type===3)platformLight(f,l,d>0&&z> -48,z===12.714||z===62.61||z===-52.61)
+ if(type===4)depotBin(f,l)
  if(type===5)hoop(f,l,n)
 }
 export function station(world,insert){
@@ -95,7 +96,7 @@ export function station(world,insert){
   }
   if(t===2)g.rect(f,0,0,1.04,.612)
   if(t===3){g.disc(x,z,.143,1);world.light.add(x,z,6,.71)}
-  if(t===4)g.disc(x,z,.341)
+  if(t===4)g.rect(f,0,0,.66,.66,.015)
   if(t===5)g.rect(f,0,0,1.745,.433)
  }
  for(let d of [-1,1]){

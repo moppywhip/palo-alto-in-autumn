@@ -8,7 +8,8 @@ import {arrow,pavementWord,warning} from './macArthurPaving.js'
 import {bush,greens,gardenTree} from './garden.js'
 import {pic,textFit} from './atlas.js'
 import {specs} from './motors.js'
-import {hoop,bin} from './props.js'
+import {hoop} from './props.js'
+import {depotBin} from './depotFixtures.js'
 
 const iron=0x505352,curb=0xbab5a7,aged=0xb5ac99
 const red=0xa83a32,cream=0xe4e0cc,white=0xf9f6f1,steel=0x909491
@@ -105,7 +106,7 @@ function court(b,_,l){
  car.box(outerX-.069,.04,-119.46,.152,.136,41.289,curb,M.CONCRETE)
  for(const z of [-101.869,-122.857,-136.991])stopsign(p.sub(nearX,z,-pi/2),l)
  for(let i=0;i<3;i++)hoop(p.sub(rackX,rackZ+i*.957,-pi/2),l,[0,0xa5c556,0x384748][i])
- bin(p.sub(-196.231,-131.914),l)
+ depotBin(p.sub(-196.231,-131.914),l)
  warning(p.sub(-203.72,-105.269),l,2.551,.557,.009)
  if(!l)return
  for(const z of [-136.641,-125.866,-103.614])arrow(car.sub(-188.286,z),0,.006)
@@ -132,6 +133,6 @@ export function forecourt(world,insert){
  for(const z of [-101.869,-122.857,-136.991])g.disc(nearX,z,.055)
  g.disc(...well,.733);g.disc(...column,.365)
  g.rect(new Frame(null,rackX,rackZ+.957),0,0,1.957,2.529,.086)
- g.disc(-196.231,-131.914,.306)
+ g.rect(new Frame(null,-196.231,-131.914),0,0,.66,.66,.015)
  world.light.add(column[0]+1.067,column[1],6.58,.582)
 }

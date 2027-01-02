@@ -3,7 +3,8 @@
 import {Frame} from './mesh.js'
 import {M,pi,cos,sin,abs,max,min,ceil,mix,rng,tint} from './palette.js'
 import {seatRow} from './benches.js'
-import {bench,bin} from './props.js'
+import {bench} from './props.js'
+import {depotBin} from './depotFixtures.js'
 import {pic,textFit,sign} from './atlas.js'
 import {platformY} from './stationPlan.js'
 import {buildPatch} from './pathPaving.js'
@@ -106,7 +107,7 @@ function shelter(b,_,l){
   const t=f.sub(s*2.584,-z+.289)
   t.box(0,1.692,0,1.267,1.409,.09,bronze,M.METAL)
   if(l)t.front(0,1.693,.052,1.211,1.357,white,M.SIGN,timetable(s===1))
-  bin(f.sub(s*6.473,-z+.928),l)
+  depotBin(f.sub(s*6.473,-z+.928),l)
  }
  stationType(f,h+.265,z+.064,.471,l)
  for(let x of [-5.749,-1.918,1.918,5.749]){
@@ -168,7 +169,7 @@ export function waitingRoom(world,insert){
   for(const [u,r] of [[2.058,.411],[6.481,.222]])g.post(f,u*s,z-.398,r)
   g.rect(f,s*3.009,-z+.817,panelW,.671,.086)
   seatRow(g,f.sub(s*3.009,-z+.817),'Northbound',4,.836)
-  g.post(f,s*6.473,-z+.928,.381)
+  g.rect(f,s*6.473,-z+.928,.66,.66,.015)
   world.light.add(f.x,middle+s*3.195,5.094,.574)
  }
  const locations=[

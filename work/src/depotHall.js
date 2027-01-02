@@ -5,7 +5,8 @@ import {seatRow} from './benches.js'
 import {Frame} from './mesh.js'
 import {sign,pic,textFit} from './atlas.js'
 import {glass,glazing} from './display.js'
-import {bench,bin} from './props.js'
+import {bench} from './props.js'
+import {depotBin,platformLight} from './depotFixtures.js'
 import {bush,greens} from './garden.js'
 import {platformY} from './stationPlan.js'
 import {stationType} from './depotShelter.js'
@@ -29,7 +30,7 @@ export function depotWalls(g){
  g.rect(f,(shut+finish)/2,-5.679,finish-shut,8.426,.066)
  for(const [x,z,w] of slats)g.rect(f,x,z,w,.624,.07)
  for(const [x,z,w] of slats)seatRow(g,f.sub(x,z),'Depot',Math.floor(w/.8),.811)
- for(const x of bins)g.post(f,x,x>20?-1.638:.668,.342)
+ for(const x of bins)g.rect(f,x,x>20?-1.638:.668,.66,.66,.015)
  for(const [x,z]of stands)g.post(f,x,z,.117)
  // A passenger waiting for the kiosk can step out of the through line.
  g.rect(f,18.598,.624,1.081,1.123,.084)
@@ -337,7 +338,7 @@ function ephemera(q,l){
   if(l)sign(a,x,.791,.432,.58,.129,s<0?'Paper':'Recycle',white,'Sans',641,0)
  }
  for(const [x,z,w]of slats)bench(q.sub(x,z),w,l,wood,metal)
- for(const u of bins)bin(q.sub(u,u>20?-1.638:.668),l)
+ for(const u of bins)depotBin(q.sub(u,u>20?-1.638:.668),l)
  if(!l)return
  const clip=q.sub(10.775,2.634)
  clip.box(0,.766,0,.225,1.564,.145,metal,M.METAL)
@@ -363,24 +364,13 @@ function paving(b,l){
  for(let z=-119.14;z< -53.07;z+=2.23)f.flat(-241.906,.004,z,11.487,.014,0xa69d88,M.MATTE)
 }
 function nameplate(q,l){
- const a=q.sub(board,3.984),steel=0x777c78
- a.pole(0,0,-.012,4.84,.077,steel,M.METAL,.052,10)
- a.pole(0,0,0,.128,.142,alloy,M.METAL,.137,13)
+ const a=q.sub(board,3.984)
+ platformLight(a,l,false,false)
  for(const s of [-1,1]){
   const f=a.sub(0,0,s>0?0:pi)
   f.box(0,2.317,.058,1.424,.419,.085,0x25302f,M.METAL)
   f.front(0,2.318,.103,1.373,.368,white,M.MATTE)
   sign(f,0,2.317,.112,1.225,.251,'Palo Alto',metal,'Sans',720,0,false,true)
-  let p=[0,4.519,0]
-  for(let j=1;j<=9;j++){
-   const v=j*pi/9,next=[.342*(1-cos(v)),4.524+.376*sin(v),0]
-   f.pipe(p,next,.025,steel,M.METAL,.025,6);p=next
-  }
-  if(!l)continue
-  f.pole(.684,0,4.153,.373,.071,steel,M.METAL,.032,9)
-  f.pole(.684,0,3.976,.228,.27,metal,M.METAL,.086,12)
-  f.pole(.684,0,3.951,.066,.273,steel,M.METAL,.252,15)
-  f.pole(.684,0,3.919,.057,.162,lit,M.GLOW,.21,12)
  }
 }
 export function depot(b,l){
