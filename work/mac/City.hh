@@ -5,6 +5,7 @@
 #import <AppKit/AppKit.h>
 #include "SceneTypes.hh"
 #include "Cable.hh"
+#include "WalkingTeam.hh"
 // Sliding index window from entire leaves to the original distant
 // silhouettes, changing only a small number of shoots in each interval.
 struct CanopySteps{
@@ -104,6 +105,7 @@ struct City{
  array<VehicleFootprint,199> fleet={};
  static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints,blends;
+ WalkingTeam walkers;
  NSArray* catalog;
  std::unordered_map<int,Geom> models;
  vector<Cell> cells;
@@ -179,6 +181,8 @@ struct City{
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"doors.json")])
    [game invokeMethod:@"routesFromShops" withArguments:@[readFile(base,@"doors.json")]];
   if(dev)installStreets();
+  if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"pose.js")])
+   walkers.load(readFile(base,@"pose.js"));
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"circulation.json")])
    [game invokeMethod:@"circulation" withArguments:@[readFile(base,@"circulation.json")]];
   if(dev&&[[NSFileManager defaultManager] fileExistsAtPath:path(base,@"grades.json")])
@@ -486,7 +490,7 @@ struct City{
   return std::min(campusLimit,sat((ray.best<ray.length?ray.best-.022f:ray.length)/std::max(ray.length,.001f)));
  }
  void actors(float time){
-  JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time)]];
+  JSValue* batch=[game invokeMethod:@"actors" withArguments:@[@(p.x),@(p.z),@(time),@(walkers.enabled())]];
   if(!batch||batch.isUndefined||batch.isNull)throw std::runtime_error("Actor simulation failed.");
   int n=[batch[0] toInt32];traffic.clear();
   crossingLamps=[batch[6] toUInt32];
@@ -494,6 +498,7 @@ struct City{
   joints.clear();
   if(count>0&&size_t(count)<=poseFloats){
    constexpr int stride=20*12,record=stride+2;
+   if(walkers.enabled())walkers.solve(batch[7],[batch[8] toInt32],count);
    int len=[batch[5] toInt32];
    if(len<0||len%record||len/record>count/stride)
     throw std::runtime_error("Invalid pose blend list.");
@@ -516,6 +521,7 @@ struct City{
     for(int k=0;k<stride;k++)a[k]+=t*(b[k]-a[k]);
     if(key<0)memcpy(a+stride,a,stride*sizeof(float));
    }
+   walkers.write(source);
    joints.assign(source,source+count);
   }
   if(n>2048||count>poseFloats)throw std::runtime_error("Actor buffer overflow.");

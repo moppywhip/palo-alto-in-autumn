@@ -21,6 +21,7 @@ SUITES = {
     'skyline': ('skyline',),
     'camera': ('cameraLens', 'cameraPan', 'cameraWalks'),
     'arrivals': ('mapJump',),
+    'motion': ('parallelWalk',),
     'travel': ('stanfordWalk',),
 }
 

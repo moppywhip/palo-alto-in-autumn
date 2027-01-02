@@ -992,7 +992,7 @@ export class Crowd{
     // On entry the native mixer must fill both slots with the *same*
     // interpolated rig, or a stationary actor gets a false velocity.
     this.blends.data[this.blends.count-Stride-2]=-j-1
-   }else l.copyWithin(j+Stride,j,j+Stride)
+   }else if(!this.walkers?.resetHistory(j))l.copyWithin(j+Stride,j,j+Stride)
    scene.push(key,x,y,z,yaw,a.c,a.s,5,a.passenger?seatedPassenger:2,fade,speed,j/4,ok?a.lastX:x,ok?a.lastY:y,ok?a.lastZ:z,ok?a.lastYaw:yaw)
    a.prior=j;a.priorModel=key;a.priorFrame=this.frameNo;a.priorTime=time
    a.lastX=x;a.lastY=y;a.lastZ=z;a.lastYaw=yaw
@@ -1023,6 +1023,7 @@ export class Crowd{
   this.closeActors.clear()
   this.used=barista(this.joints,time)
   if(this.blends)this.blends.count=0
+  if(this.walkers)this.walkers.count=0
   const active=(x,z,extra=0)=>abs(x-px)<116+extra&&abs(z-pz)<116+extra
   const course=walkingLine(follow?.w)
   // A bike can start a turn six metres ahead, then need another nine
@@ -1047,13 +1048,18 @@ export class Crowd{
       follow?.active&&!follow.w.bike&&!follow.w.seat&&
       ((run>.44&&follow.speed<3.147)||time-a.greeted?.time<1.197))
     notice=passingGlance(follow,a,time,x,y,z,yaw)
+   // The camera uses this frame's bones before the scene reaches
+   // Metal. Solve anyone it may test immediately, including portraits.
+   const inSight=d<7.3&&!a.passenger&&follow?.active
    if(d>12.5&&!a.form&&!a.dog&&!speed&&!local&&!run&&a.act!==walk&&a.act!==riding&&a.act!==collect)
     distantPose(this.joints,this.used,a,time,d,this.blends)
    else if(a.stroll&&d>23&&run===1&&speed>.58)
     distantPose(this.joints,this.used,a,time,d,this.blends,dist,speed)
+   else if(this.walkers&&!inSight&&!follow?.w?.seat?.table&&a.act===walk&&!a.form&&!a.dog&&!a.support&&!a.pair&&!notice)
+    this.walkers.record(this.used,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.k)
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used
-   if(d<7.3&&!a.passenger&&follow?.active)this.closeActors.set(a,scene.count*16)
+   if(inSight)this.closeActors.set(a,scene.count*16)
    this.emitPose(scene,a,x,y,z,yaw,speed,time,d<41||station&&a.campus||a.fade<1,a.fade)
    if(a.dog)withDog(this,scene,row,a,x,y,z,yaw,speed,time,run,dist,d<41,px,pz,d<40?nearby:null,course)
   }

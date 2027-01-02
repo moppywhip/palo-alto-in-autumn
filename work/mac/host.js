@@ -9,6 +9,7 @@ import {Walker} from '../src/walker.js'
 import {churchFloor} from '../src/memorialChurch.js'
 import {observation,towerRoom} from '../src/hooverLift.js'
 import {diningGain} from '../src/dining.js'
+import {WalkBatch} from '../src/walkBatch.js'
 import {Stride,Capacity} from '../src/pose.js'
 import {setPrinter} from '../src/atlas.js'
 import {clearancePlanes} from '../src/wallTrees.js'
@@ -70,11 +71,14 @@ function scene(json,marks,expandGarden=false,compiled=false,baking=false){
   tabletops(data){world.life.crowd.tabletops(JSON.parse(data))},
   circulation(data){world.life.crowd.campus(JSON.parse(data));campusCrossings(world.life.crowd.school)},
   grades(data){vehicleGrades(JSON.parse(data))},
-  actors(x,z,time){
+  actors(x,z,time,parallel){
    const crowd=world.life.crowd
    const blends=crowd.blends??={data:new Float32Array(Capacity*(Stride+2)),count:0}
+   if(parallel)crowd.walkers??=new WalkBatch()
+   else crowd.walkers=null
    const result=world.life.frame(x,z,time,walker.follow)
    result.push(blends.data,blends.count,world.life.crossingLamps)
+   if(parallel)result.push(crowd.walkers.data,crowd.walkers.count)
    return result
   },
   make(index,lod){

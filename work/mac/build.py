@@ -55,7 +55,7 @@ def javascript(steps):
     # Use the same resolver as the game. A nested shop import can affect
     # signs, lamps, the printed map, or all three. Track each root separately.
     entries = ['print', 'doors', 'vista', 'media', 'furnish', 'coaches', 'retailLight']
-    roots = [MAC / 'host.js', *(MAC / (name + '.mjs') for name in entries)]
+    roots = [MAC / 'host.js', MAC / 'poseWorker.js', *(MAC / (name + '.mjs') for name in entries)]
     graph = steps.cache / 'modules.json'
     inputs = [esbuild(), Path('package.json'), Path('package-lock.json'),
               *Path('src').rglob('*.js'), *Path('src').rglob('*.mjs'),
@@ -138,6 +138,9 @@ def scene(steps, js, prepare=None):
     steps.step('scene', js['host'], [READY / 'scene.js'],
                [esbuild(), MAC / 'host.js', '--bundle', '--target=es2021', '--minify',
                 '--legal-comments=none', '--outfile=build/ready/scene.js', '--log-level=warning'])
+    steps.step('poseWorker', js['poseWorker'], [READY / 'pose.js'],
+               [esbuild(), MAC / 'poseWorker.js', '--bundle', '--target=es2021', '--minify',
+                '--legal-comments=none', '--outfile=build/ready/pose.js', '--log-level=warning'])
     fonts = list(Path('vendor').rglob('*.woff2'))
 
     def printing(group):

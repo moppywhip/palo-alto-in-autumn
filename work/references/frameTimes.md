@@ -50,3 +50,36 @@ One pixel changed by more than two levels in any channel, by seven at
 most. Floating-point optimization and GPU drivers can affect these numbers.
 Check the marquee, moving branches by the train, automotive paint, lit
 storefronts and the glassware at both restaurants when changing the shader.
+
+## Simulation with 55.19 streets
+
+The dense part of University Avenue has a different cost from a quiet
+side street. Traffic now bounds sets of consecutive street segments before
+projecting the player. Nearby projections keep the original arithmetic,
+order and tie break. The signed positions used to clear the rail crossing
+remain unbounded. Run `node test/roadProjection.mjs` to compare the
+accelerated projections to a full scan on each side of the town seam.
+
+When the app contains `pose.js`, independent walkers share the same pose
+routine in up to three private JavaScriptCore contexts. The main scene
+still steers the crowd, queues the poses and handles gestures, animals,
+bikes and the people between the player and camera. The workers join
+before the renderer sees a frame. Each actor keeps the previous frame's
+pose, including when the animation path changes. Test the math with
+`node test/walkBatch.mjs` and run the native motion checks to compare
+serial and parallel poses on the same inputs.
+
+In a controlled M5 Pro replay of the 55.19 simulation and both changes,
+4,721 frames gave identical transforms for 1,075,600 actor instances and
+identical values for 228,731,412 joint components, including history.
+The table reports median CPU milliseconds spent on actors. Whole-frame
+throughput also depends on how long the GPU takes to render a scene.
+
+| Location | 55.19 | With both changes |
+| --- | ---: | ---: |
+| University Avenue | 6.755 | 5.664 |
+| Stanford Theatre | 6.552 | 5.434 |
+| California Avenue | 2.063 | 1.843 |
+| Bryant Street | 1.565 | 1.343 |
+| Seneca Street | 1.237 | 1.022 |
+| Peers Park | 1.216 | 0.989 |
