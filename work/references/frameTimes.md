@@ -110,3 +110,30 @@ continuing past the entrance (`1062 2 3 "Trip Theatre"`) gave these results.
 Shorter CPU times leave more room for the simulation. The improvement
 in total throughput depends on the scene. These are uncapped measurements
 on one machine, excluding the display and HUD.
+
+## Comparing playable previews
+
+Recompiled the trip harness against each preview's corresponding native
+headers and used that preview's packaged scene, geometry, and shaders.
+On the same M5 Pro, ran 55.17, 55.20, 55.20, 55.17 at Cinema and repeated
+that order at Ultra. Each result pools 538 intervals for that route,
+excluding the first frame of each 270-frame run. The figures in each
+cell are uncapped frames per second followed by p95 frame spacing in
+milliseconds. The window, compositor, audio and HUD are outside the test.
+
+| Route | Cinema 55.17 | Cinema 55.20 | Ultra 55.17 | Ultra 55.20 |
+| --- | ---: | ---: | ---: | ---: |
+| Theatre | 55.7 / 20.15 | 92.6 / 12.71 | 56.5 / 19.70 | 116.7 / 11.82 |
+| Emerson | 61.1 / 18.67 | 104.1 / 11.71 | 62.6 / 17.57 | 155.7 / 7.71 |
+| Bryant | 54.9 / 20.82 | 79.8 / 15.86 | 60.3 / 18.64 | 155.3 / 8.38 |
+| California | 62.5 / 17.77 | 111.2 / 10.18 | 61.2 / 17.95 | 150.7 / 8.02 |
+| Palm | 66.6 / 16.78 | 134.0 / 8.77 | 61.0 / 18.58 | 171.3 / 6.79 |
+| Stanford | 62.2 / 17.51 | 116.8 / 9.94 | 58.8 / 18.84 | 137.4 / 8.20 |
+
+This comparison includes map changes as well as renderer changes. Both
+builds still had the same elevation cutoff on moving shadows and fixed
+capacity for crowd poses. To cover the larger crowds in future runs,
+use `GardenWalk` in place of `Trip` for a ride by the storefronts of
+Stanford Shopping Center. The last column reports the number of animated figures that passed the
+camera visibility tests, including the player. Compare that count along
+with frame times to catch changes in street population.

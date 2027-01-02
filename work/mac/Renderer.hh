@@ -82,7 +82,7 @@ struct Renderer {
  std::array<unsigned char,89> pianoAction={};
  float3 cascadeCenter[2],loadCenter={1e6f,0,0};
  float4x4 cascade[3];
- size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0;
+ size_t triangles=0,draws=0,shadowTriangles=0,meshCount=0,visibleFigures=0;
  vector<Geom> blocks;
  bool changed=false;
  static constexpr int maxInst=49152;
@@ -530,6 +530,7 @@ struct Renderer {
      a.x< -610.f?curve(3076.f,3104.f,a.z):curve(2802.f,2845.f,a.z);
     instance.pigment.w=1.f-std::max(distant,edge);
    }
+   if(!cast&&a.kind==5)visibleFigures++;
    groups[10*a.key+l].push_back(instance);
   };
   struct PaneDraw {Geom mesh;NSUInteger first,count;};
@@ -585,7 +586,7 @@ struct Renderer {
   auto rt=rays.snapshot();
   if(!rt)throw std::runtime_error("Reflection structure unavailable.");
   auto f=uniforms(time,rt);
-  triangles=draws=shadowTriangles=0;
+  triangles=draws=shadowTriangles=visibleFigures=0;
   slot=frames%3;cursor=1;grove.begin();
   if(drawLawns)lawns.publish(slot);
   leaves.update(city,blocks,time,wind,slot,inst[slot],cursor,maxInst);

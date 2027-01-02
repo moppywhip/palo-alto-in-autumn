@@ -54,7 +54,7 @@ int main(int argc,char** argv){
   auto [rw,rh]=game.renderSize(w,h);
   printf("%s, %d × %d -> %d × %d, quality %d\n",d.name.UTF8String,rw,rh,w,h,r.quality);
   const bool timing=getenv("AUTUMN_FRAME_LOG")!=nullptr;
-  if(timing)puts("# FRAME index tick_ms encode_ms gpu_ms interval_ms triangles shadows draws canopy_shadows");
+  if(timing)puts("# FRAME index tick_ms encode_ms gpu_ms interval_ms triangles shadows draws canopy_shadows figures");
   int tested=0;
   for(auto& walk:spots){@autoreleasepool{
    if(argc>6&&std::string(walk.name).find(argv[6])==std::string::npos)continue;
@@ -65,7 +65,7 @@ int main(int argc,char** argv){
    int pending=argc>5?std::clamp(atoi(argv[5]),1,3):2;
    vector<Cmd> queue(pending,nil);
    vector<double> gpu,cpu,ticks,intervals,overlaps;
-   struct Counts {size_t visible,shadow,draws,dapple;};
+   struct Counts {size_t visible,shadow,draws,dapple,figures;};
    vector<Counts> cost;
    if(timing)cost.reserve(frames);
    double lastEnd=0;
@@ -94,7 +94,7 @@ int main(int argc,char** argv){
     if(i>=0)ticks.push_back(1000*(seconds()-t));
     auto cmd=[r.queue commandBuffer];
     r.render(cmd,target,now,rw,rh);
-    if(timing&&i>=0)cost.push_back({r.triangles,r.shadowTriangles,r.draws,r.dappleTriangles});
+    if(timing&&i>=0)cost.push_back({r.triangles,r.shadowTriangles,r.draws,r.dappleTriangles,r.visibleFigures});
     [cmd commit];
     if(!timing&&argc>6&&i>=0&&i%18==0){
      printf(" %03d (%.2f,%.2f) dir %.3f clumps %zu faces %zu, recent %.2fms\n",i,c.p.x,c.p.z,c.p.a,r.lawns.tufts,r.triangles,
@@ -111,8 +111,8 @@ int main(int argc,char** argv){
    printf("%s %.1f m simulated, %.1f frames/s off screen, %.2f GB allocated\n",walk.name,length(p-c.p.pos()),frames/(seconds()-begin),d.currentAllocatedSize*1.e-9);
    if(timing)for(int i=0;i<frames;i++){
     const auto& m=cost[i];
-    printf("FRAME %d %.3f %.3f %.3f %.3f %zu %zu %zu %zu\n",i,ticks[i],cpu[i]-ticks[i],
-     gpu[i],i?intervals[i-1]:0.,m.visible,m.shadow,m.draws,m.dapple);
+    printf("FRAME %d %.3f %.3f %.3f %.3f %zu %zu %zu %zu %zu\n",i,ticks[i],cpu[i]-ticks[i],
+     gpu[i],i?intervals[i-1]:0.,m.visible,m.shadow,m.draws,m.dapple,m.figures);
    }
    report("simulation",ticks);
    report("CPU",cpu);report("GPU",gpu);report("GPU end spacing",intervals);report("in flight overlap",overlaps);fflush(stdout);
