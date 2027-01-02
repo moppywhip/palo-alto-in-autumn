@@ -23,18 +23,26 @@ export function standing(f,l,r,finish=metal,spacing=.485){
   const edge=s===1?right:left,w=Math.abs(edge-x),h=y-w*pitch
   /** @param {number} u */
   const height=u=>y-s*(u-x)*pitch
-  facet(f,square((x+edge)/2,mid,w,depth),height,finish,M.METAL,.112,0x786451)
+  // The east wall of the back wing rises through this pitch. Notch
+  // the sheet, seams and rake together at the return of the clapboards.
   const end=r===span&&s<0?extension.front-.322:rear
+  const join=-4.483
+  /** @param {number} z */
+  const limit=z=>z<end?join:edge
+  const plane=end===rear?square((x+edge)/2,mid,w,depth):
+   [x,front,edge,front,edge,end,join,end,join,rear,x,rear]
+  facet(f,plane,height,finish,M.METAL,.112,0x786451)
   f.box(edge,h-.073,(end+front)/2,.081,.177,front-end+.067,trim,M.PLANK)
   f.pipe([edge+s*.062,h-.071,front+.012],[edge+s*.062,h-.071,end-.019],.059,0x99968e,M.METAL,.061,8)
   for(const z of [front,rear]){
-   f.beam([x,y-.059,z],[edge+s*.024,h-.082,z],.172,.104+s*.003,trim,M.PLANK)
-   if(l)f.beam([x,y+.014,z],[edge+s*.068,h-.047,z],.032,.145+s*.003,tint(finish,.919),M.METAL)
+   const u=limit(z),v=height(u)
+   f.beam([x,y-.059,z],[u+s*.024,v-.082,z],.172,.104+s*.003,trim,M.PLANK)
+   if(l)f.beam([x,y+.014,z],[u+s*.068,v-.047,z],.032,.145+s*.003,tint(finish,.919),M.METAL)
   }
   const n=Math.round(depth/spacing)
   if(l)for(let i=1;i<n;i++){
-   const z=rear+depth*i/n
-   f.beam([x+s*.026,y-.014,z],[edge,h+.021,z],.035,.022,tint(finish,1.097),M.METAL)
+   const z=rear+depth*i/n,u=limit(z)
+   f.beam([x+s*.026,y-.014,z],[u,height(u)+.021,z],.035,.022,tint(finish,1.097),M.METAL)
   }
  }
  f.box(x,y+.014,mid,.149,.063,depth+.145,tint(finish,.9),M.METAL)
