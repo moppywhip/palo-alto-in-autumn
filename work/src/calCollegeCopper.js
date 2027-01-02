@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // 255 College. High metal roofs and warm lap siding. A low second
 // gable shades the porch, with a path between brick posts at the curb.
 /** @import {Batch,Frame} from './mesh.js' */
@@ -139,6 +140,7 @@ function border(p,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,255)
  const q=frame(f)
  facade(q,l)
  veranda(q,l)

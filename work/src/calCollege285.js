@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // The wings of 285 face the shared driveway, with a second approach
 // through the flower bed and the stairway off the College sidewalk.
 /** @import {Frame,Batch} from './mesh.js' */
@@ -86,6 +87,7 @@ function garden(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,285)
  const q=frame(f)
  groundFloor(q,l)
  mansard(q,l)

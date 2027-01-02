@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // Cedar gate and two low rooflines behind the street canopy at 315.
 /** @import {Frame,Batch} from './mesh.js' */
 /** @import {Detail,Placement} from '../types/geometry.js' */
@@ -93,6 +94,7 @@ function bungalow(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,315)
  const q=frame(f)
  bungalow(q,l)
  crossingHips(q,l)

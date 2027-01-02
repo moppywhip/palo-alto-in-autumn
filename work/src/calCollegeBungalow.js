@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // 277 College. White double bargeboards, a shallow shed over the
 // entrance, square projecting purlins and a clipped hedge at the gate.
 /** @import {Frame,Batch} from './mesh.js' */
@@ -137,6 +138,7 @@ function garden(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,277)
  const q=frame(f)
  gables(q,l)
  body(q,l)

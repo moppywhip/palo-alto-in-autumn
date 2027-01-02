@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // 261 College. Three parallel ridges step down towards the rear bay and
 // the front room. The entrance is in the return, approached from the drive.
 /** @import {Batch,Frame} from './mesh.js' */
@@ -172,6 +173,7 @@ function drawHome(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,261)
  const q=frame(f)
  drawHome(q,l)
  addGarden(q,l)

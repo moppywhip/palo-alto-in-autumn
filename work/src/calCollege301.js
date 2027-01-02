@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // 299, 301 and 303 College, from the alley to the street. Cars face
 // the long open drive along the east side of the through building.
 /** @import {Frame,Batch} from './mesh.js' */
@@ -129,6 +130,7 @@ function patio(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,301)
  const q=frame(f)
  outer(q,l)
  threeHips(q,l)

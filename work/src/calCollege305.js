@@ -1,4 +1,5 @@
 // @ts-check
+import {verge} from './calCollegeVerge.js'
 // Two doors facing College with the passage and meters to the east.
 // The long hip over the parking side ends lower than the front roof.
 /** @import {Frame,Batch} from './mesh.js' */
@@ -133,6 +134,7 @@ function sides(q,l){
 }
 /** @param {Frame} f @param {Detail} l */
 function draw(f,l){
+ verge(f,l,305)
  const q=frame(f)
  sides(q,l)
  roof(q,l)
@@ -149,6 +151,7 @@ function draw(f,l){
 }
 /** @param {Placement} f @param {Obstacles} g */
 function walls(f,g){
+ g.post(f,180.923,-183.247,.181)
  const q=frame(f)
  solids(g,q,[[-side,-1.409,0,first],[1.229,side,0,first],[-1.427,1.265,-.757,first],
   [-side,edge,first,a],[-side,edge,b,back],[-side,wallX,a,b],[edge-.211,edge-.065,(a+b)/2-.079,(a+b)/2+.079],

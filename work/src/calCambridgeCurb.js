@@ -5,7 +5,14 @@ import {paint} from './motors.js'
 import {fleet} from './calWestGrantParking.js'
 
 const cambridge=[
- // College has three close driveway cuts and two parallel spaces.
+ // The College bays follow the straight stretches of high curb. Keep
+ // both sides of the shared drives and all three garage doors clear.
+ [44710,[],[[138.138,-185.41,-.01,9,1]]],
+ [44711,[],[[159.17,-185.409,.005,10,6]]],
+ [44712,[],[[173.829,-185.328,.003,3,0]]],
+ [44713,[],[[207.466,-185.32,-.009,0,5]]],
+ [44714,[],[[219.334,-185.315,.005,8,2],[224.491,-185.326,-.018,1,15]]],
+ [44715,[],[[254.201,-185.229,.024,11,10]]],
  [44731,[],[[243.57,-185.251,.018,4,14]]],
  [44716,[],[[266.955,-185.088,-.009,11,3]]],
  // Angled view from Cambridge. The north end has a short red curb
