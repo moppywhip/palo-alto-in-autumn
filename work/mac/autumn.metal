@@ -2049,7 +2049,10 @@ float3 distant(float3 p,float3 r,constant Frame& f){
 inline float2 contactUV(float2 p,texture2d<half> scatter){
  return (p+float2(1216,960))/(.5f*float2(scatter.get_width(),scatter.get_height()));
 }
-float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,float blocked,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
+// Shared by surface pixels and secondary rays. Keep one compiled copy
+// of each lighting function. Inlining them into every glass, water and
+// metal branch also slowed pixels that never entered those branches.
+__attribute__((noinline)) float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,float shade,float caustic,float dist,float4 bounced,float blocked,constant Frame& f,texture2d<half> scatter,texture3d<half> volume,device const uint* fixtures){
  if((m==87||m==90)&&p.z< -60.f)return aqPicture(m,p,dist,f);
  if(m>=87&&m<=91)return galleryEmission(m,p,dist,f);
  float3 base=toLinear(pigment);
@@ -2547,7 +2550,7 @@ inline Intersection trace(float3 o,float3 v,float end,instance_acceleration_stru
 
 inline float glassRange(constant Frame& f){return f.field.w>.5f?float(glassEnd):99.f;}
 
-float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
+__attribute__((noinline)) float3 reflected(float3 p,float3 n,float3 v,float dist,constant Frame& f,instance_acceleration_structure bvh,device const Vertex* tris,
  primitive_acceleration_structure live,device const Vertex* posed,
  texture2d_array<half> maps,texture2d_array<half> signs,depth2d<float> A,depth2d<float> B,texture2d<half> scatter,texture3d<half> volume,texture3d<half> clouds,texture2d<half> ridges,device const uint* fixtures,CampusImages survey){
  float3 back=distant(p,v,f);
