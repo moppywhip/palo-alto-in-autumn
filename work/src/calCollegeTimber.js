@@ -6,7 +6,7 @@
 /** @typedef {{x:number,y:number,left:number,right:number,front:number,rear:number,pitch:number,step?:number}} Roof */
 import {scales} from './mesh.js'
 import {M,tint} from './palette.js'
-import {facet,square} from './willowApproachCraft.js'
+import {facet,square,skirt} from './willowApproachCraft.js'
 import {sash} from './carpentry.js'
 import {sign} from './atlas.js'
 
@@ -32,6 +32,19 @@ export function cover(q,l,r,roofing,trim){
  }
  if(step)q.box(x,y-.068,r.front+step*.5,.083,.181,step+.002,trim,M.PLANK)
  if(l)q.box(x,y+.021,(r.front+step+rear)/2,.129,.055,r.front+step-rear+.063,tint(roofing,1.11),M.ROOF)
+}
+// Seat the curb in the pitch so a grazing view cannot see through
+// the gap between the raised pane and the shingles.
+/** @param {Frame} q @param {Roof} r @param {number} x @param {number} z
+ * @param {number} width @param {number} depth @param {number} finish
+ */
+export function roofWindow(q,r,x,z,width,depth,finish){
+ const tilt=Math.sign(r.x-x)*r.pitch,outer=square(x,z,width,depth)
+ /** @param {number} u */
+ const edge=u=>r.y+(u-r.x)*tilt+.101
+ facet(q,outer,edge,0x737878,M.METAL)
+ skirt(q,outer,edge,.119,0x494f4f,M.METAL)
+ facet(q,square(x,z,width-.128,depth-.134),u=>edge(u)+.011,finish,M.WINDOW)
 }
 /**
  * @param {Frame} q @param {Roof} r @param {number} a @param {number} b

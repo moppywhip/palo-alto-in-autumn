@@ -12,6 +12,7 @@ import {pavingTwo,rowsTwo} from '../src/calCambridgeTwo.js'
 import {Batch,inside} from '../src/mesh.js'
 import {ground} from '../src/land.js'
 import {surface} from './surface.js'
+import {collegeApproaches} from './calCollegeEast.js'
 import {survey} from './calWestGrantSurvey.js'
 import {checkSiteFaces} from './planeFaces.js'
 
@@ -19,7 +20,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,47)
+parked(all,49)
 assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
 for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
 // Keep even the empty stalls usable. A body should not straddle an
@@ -135,7 +136,9 @@ const diners=world.life.crowd.patrons.filter(p=>{
  return x>117.43&&x<123.01&&z> -81.815&&z< -69.192
 })
 assert.equal(diners.length,7)
+const college=collegeApproaches(f,world,measurements)
 function inspect(id,b,l){
+ college(id,b,l)
  if(id===44720){
   const q=f.sub(104.52,-109.92,-Math.PI/2)
   // Read the sill height on each wing, the air behind the overhang

@@ -5,6 +5,9 @@ import {paint} from './motors.js'
 import {fleet} from './calWestGrantParking.js'
 
 const cambridge=[
+ // College has three close driveway cuts and two parallel spaces.
+ [44731,[],[[243.57,-185.251,.018,4,14]]],
+ [44716,[],[[266.955,-185.088,-.009,11,3]]],
  // Angled view from Cambridge. The north end has a short red curb
  // before the first tee and the end near College serves a driveway.
  [44720,[[109.04,-117.823,-pi/2+.011,7,15],[109.073,-130.83,-pi/2-.009,1,0]]],
