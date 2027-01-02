@@ -1,5 +1,6 @@
 // Public street furniture. All dimensions in metres; signal timing also drives
 // the simulated queues in traffic.js. Local +Z points toward approaching cars.
+import {collegeAtBirch,birchControls,birchPosts} from './calCollegeBirch.js'
 import {sideStreetAt,sideStreetPaint,sideStreetPosts} from './calSideStreets.js'
 import {atLowell,lowellPost} from './lowellJunction.js'
 import {standards} from './stanfordCenter/paving.js'
@@ -269,6 +270,12 @@ export function junctions(world,insert){
  for(let [x,z,arms,signal,stops] of data.i){
   if(z>1518){
    if(!data.oldPaloAlto||!inOldPaloAlto(x,z)||abs(x-170.5)<1.7&&z>1530&&z<2534)continue
+   const birch=collegeAtBirch(arms)
+   if(birch){
+    birchPosts(nav,birch)
+    insert(x,z,birchControls,birch,birch<0?23:15)
+    continue
+   }
    const plan=sideStreetAt(arms)
    if(plan){
     insert(x,z,(b,p,l)=>sideStreetPaint(b,p,l,stopWord),plan,29.5)

@@ -5,6 +5,7 @@ import {pit,center as rampCenter} from './calCambridgePit.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
+import {collegeAtBirch} from './calCollegeBirch.js'
 import {sideStreetAt} from './calSideStreets.js'
 import {parkingPaint} from './avenue.js'
 import {T,Frame,segment,Batch,edge,inside,up,bounds} from './mesh.js'
@@ -218,10 +219,13 @@ export function junction(b,record,lod){
  if(abs(x-170.5)<1.7&&z>1530&&z<2534)return
  if(z>2179&&sideStreetAt(roads))return
  if(atLowell(x,z))return lowellLimit(b,lod)
+ const offset=z>2179&&collegeAtBirch(roads)
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm
   if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod);continue}
+  // Only the arm below College carries a transverse crossing.
+  if(offset)continue
   // Only the Oregon Avenue leg has a painted crossing. Alma continues
   // past that side street without a transverse stop line or stripes.
   if(name==='Alma Street'&&abs(x+162.666)<.1&&abs(z-2605.138)<.1)continue

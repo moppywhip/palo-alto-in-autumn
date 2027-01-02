@@ -15,13 +15,15 @@ import {surface} from './surface.js'
 import {collegeFrontage} from './calCollegeFrontage.js'
 import {collegeApproaches} from './calCollegeEast.js'
 import {survey} from './calWestGrantSurvey.js'
-import {checkSiteFaces} from './planeFaces.js'
+import {setPrinter} from '../src/atlas.js'
+import {checkSiteFaces,checkBatchFaces} from './planeFaces.js'
+import {collegeAtBirch,birchControls} from '../src/calCollegeBirch.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,64)
+parked(all,65)
 assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
 for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
 // Keep even the empty stalls usable. A body should not straddle an
@@ -308,5 +310,28 @@ function inspect(id,b,l){
   assert(surface(b,p,0,.852,.56)>.245,'Missing collection box at '+x)
  }
 }
+// The two ends of Birch are offset by a block. The yellow markers
+// flank the bicycle link, and the stop belongs to the leg beside 335.
+setPrinter(()=>[0,0,1,1])
+const arms=data.i.map(row=>collegeAtBirch(row[2])).filter(Boolean)
+assert.deepEqual(arms.sort(),[-1,1])
+for(const leg of arms)for(const l of [0,1,2]){
+ const b=new Batch()
+ birchControls(b,leg,l)
+ checkBatchFaces(b,l,'birch-'+leg)
+}
+for(const [x,z]of [[191.13,-208.568],[193.442,-208.551],[195.824,-208.615],[119.811,-180.862]]){
+ const p=f.sub(x,z)
+ assert(world.nav.occupied(p.x,p.z,.032),'Missing post at '+[x,z])
+}
+for(const x of [192.477,194.392]){
+ const p=f.sub(x,-208.551)
+ assert(!world.nav.occupied(p.x,p.z,.668),'Narrow gap on Birch at '+x)
+}
+for(const path of [
+ [[194.376,-189.258],[194.401,-200.521],[194.371,-205.298],[194.374,-211.166],[194.549,-222.671]],
+ [[192.499,-224.738],[192.432,-216.415],[192.48,-211.698],[192.455,-205.573],[192.509,-196.826],[192.324,-189.635]],
+ [[185.09,-199.453],[185.792,-200.787],[186.911,-202.167],[187.218,-205.839],[187.161,-211.387],[186.92,-214.12]]
+])both(path)
 const triangles=checkSiteFaces(all,data,localSites,inspect)
 console.log({steps:measurements.steps,foot:measurements.contacts,triangles})
