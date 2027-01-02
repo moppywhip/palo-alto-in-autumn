@@ -50,12 +50,21 @@ struct Journal {
   img=[[NSImage alloc]initWithCGImage:decoded size:NSZeroSize];CGImageRelease(decoded);
   if(img)[images setObject:img forKey:key];return img;
  }
- NSDictionary* metadata(City& c,NSString* time){
+ // Keep the walker location for the map and the actual camera for returning
+ // to the same view. They diverge on a bike, a train and at outdoor tables.
+ NSDictionary* metadata(const Renderer& r,float clock,int width,int height){
+  City& c=r.city;
+  const auto& eye=c.lens();
+  NSString* time=timesOfDay[r.mode].name;
   NSString* where=c.subject>=0?c.places[c.subject][@"name"]:c.where;
   if(c.dishInFrame)where=[NSString stringWithFormat:@"%@ · %@",mealName(c.restaurant,c.dish).name,diningRoom(c.restaurant)];
   NSString* name=[NSString stringWithFormat:@"Palo Alto %.0f.jpg",NSDate.date.timeIntervalSince1970*1000];
   NSMutableDictionary *item=[@{@"name":name,@"id":@(c.subject),@"title":where,@"time":time,@"date":NSDate.date,
-    @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(c.lens().a),@"b":@(c.lens().b),@"fov":@(c.lens().fov)} mutableCopy];
+    @"x":@(c.p.x),@"z":@(c.p.z),@"a":@(eye.a),@"b":@(eye.b),@"fov":@(eye.fov),
+    @"view":@{@"eye":@[@(eye.x),@(eye.y),@(eye.z)],@"clock":@(clock),
+              @"width":@(width),@"height":@(height),@"light":@(r.mode),@"quality":@(r.quality),
+              @"wind":@(r.wind),@"exposure":@(r.exposure),@"aperture":@(r.lens.aperture)}} mutableCopy];
+  if(r.lens.held)item[@"focus"]=@[@(r.lens.point.x),@(r.lens.point.y)];
   // A nearby chair can offer a seat from the sidewalk. Only mark
   // prints made at the table. Leave the saved JPEG free of captions.
   if(c.atTable()&&c.tableLocation.length)item[@"seat"]=c.tableLocation;

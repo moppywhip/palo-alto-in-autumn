@@ -564,7 +564,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  }
  NSDictionary *item=nil;Buffer shot=nil;NSString* file=nil;
  if(g.shutter){
-  g.shutter=false;item=g.journal.metadata(g.city,timesOfDay[r.mode].name);
+  g.shutter=false;item=g.journal.metadata(r,g.clock,w,h);
   shot=Renderer::readPixels(cmd,screenTexture);file=g.journal.file(item[@"name"]);
  }
  queued++;
@@ -667,6 +667,14 @@ static NSString* appName=@"Palo Alto in Autumn";
  require(fabsf(g.lookX-startDrag)<.00005f,"Unexpected input after reversing the drag");
  auto player=[&](int id){for(auto& a:c.traffic)if(a.key==id)return true;return false;};
  require(c.third&&g.third&&player(64)&&length(c.lens().pos()-c.p.pos())>1.1f,"Follow camera and walker on launch");
+ {
+  NSDictionary* print=g.journal.metadata(g.renderer,g.clock,1920,1200);
+  NSDictionary* pose=print[@"view"];
+  NSArray* eye=pose[@"eye"];
+  require(eye.count==3&&[eye[0] floatValue]==c.lens().x&&[eye[1] floatValue]==c.lens().y&&[eye[2] floatValue]==c.lens().z&&
+          [print[@"x"] floatValue]==c.p.x&&[print[@"z"] floatValue]==c.p.z&&[pose[@"clock"] floatValue]==g.clock&&
+          [pose[@"width"] intValue]==1920&&[pose[@"height"] intValue]==1200,"Follow camera saved separately from walker");
+ }
  tap(14);advance(3);
  require(!g.third&&!c.third&&!player(64)&&length(c.lens().pos()-c.p.pos())<.01f,"First person binding");
  [self capture:@"FirstPerson"];

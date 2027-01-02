@@ -2,6 +2,7 @@
 import contextlib
 import io
 import os
+import plistlib
 from pathlib import Path
 import struct
 import sys
@@ -215,6 +216,38 @@ class Incremental(unittest.TestCase):
             view.frontages([51, 17], Path('plan'), heights=Path('grid file.json'))
             run.assert_called_with(['node', 'mac/frontage.mjs', 'plan', '--heights',
                                     'grid file.json', '51', '17'], text=True)
+
+    def test_journal_replay_uses_the_camera_and_keeps_overrides(self):
+        path = self.base / 'Saved photo.plist'
+        item = dict(x=8, z=7, a=0.125, b=-.3, fov=57, focus=[.3, .8], time='Golden hour')
+        flags = []
+        def take(name, *args, **kwargs):
+            flags.append(args)
+        def replay(*extra):
+            path.write_bytes(plistlib.dumps(item))
+            with patch.object(view, 'WORK', Path.cwd()), patch.object(
+                    sys, 'argv', ['view.py', '--photo', str(path.with_suffix('.jpg')),
+                                  '--out', str(self.base), *extra]), patch.object(
+                    view, 'snapshot', return_value=contextlib.nullcontext(take)), contextlib.redirect_stdout(io.StringIO()):
+                view.main()
+            return flags[-1]
+        old = replay()
+        self.assertNotIn('-eye', old)
+        self.assertEqual(old[old.index('-mode')+1], 2)
+        item['view'] = dict(eye=[3.75, 2.75, 9], light=1, wind=True, exposure=1, clock=21.4,
+                            width=1792, height=1120, aperture=2, quality=3)
+        current = replay('--light', '0', '--size', '896', '560')
+        for name, expected in [('-view', (8, 7, .125, -.3)), ('-eye', (3.75, 2.75, 9)),
+                               ('-look', (.125, -.3, 57)), ('-size', (896, 560)), ('-mode', (0,)),
+                               ('-time', (21.4,)), ('-focus', (.3, .8))]:
+            start = current.index(name)+1
+            self.assertEqual(current[start:start+len(expected)], expected)
+        self.assertLess(current.index('-view'), current.index('-eye'))
+        self.assertEqual(current[-1], 'journal')
+        item['view']['eye'][0] = float('nan')
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            replay()
+        self.assertEqual(len(flags), 2)
 
     def test_observation_height_is_local_to_one_camera(self):
         args = type('Options', (), dict(quality=3, light=1, size=(1600, 1000), pan=0, third=False,

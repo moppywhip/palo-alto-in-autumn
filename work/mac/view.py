@@ -9,10 +9,59 @@ import subprocess
 
 from build import BUILD, WORK
 from native_tools import snapshot
+from journal_view import read_photo
 
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'churchill-gate': {
+        'curb': (-328.07212, 1368.08058, -1.53498, -0.01724, 1.6),
+        'hansen': (-328.01244, 1212.89903, 1.55591, -0.00918, 1.71),
+        'approach': (-323.01219, 1275.07112, 1.54961, -0.01552, 2.75),
+        'churchill': (-329.60646, 1399.57122, -1.38212, -0.05799, 2.05),
+        'entry': (-324.79315, 1372.36783, 1.84925, -0.06555, 2.5),
+        'axis': (-363.47903, 1344.9464, -0.86544, -0.82476, 64),
+        'corner': (-322.35922, 1329.01667, -1.7999, -0.05277, 2.1),
+        'front': (-340.82571, 1296.72252, -0.75442, -0.22483, 4),
+        'slope': (-320.18632, 1396.01944, -1.71408, -0.03963, 0.538),
+        'branch': (-318.49138, 1397.61133, -1.32116, -0.19414, 2.04),
+        'track': (-303.32363, 1392.92652, -3.12551, -0.09513, 1.69),
+        'player': (-328.52923, 1386.04477, -1.55113, -0.01253, 2.413),
+    },
+    'yale': {
+        'to-stanford': (-932.78, 2154.1, -1.63668, -0.17811, 3.45),
+        'west': (-926.8, 2140.36, 3.03411, -0.17797, 3.65),
+        'north-return': (-935, 2110, 1.52432, -0.01452, 1.5),
+        'cross': (-934.25, 2145.5, -1.61452, -0.09738, 2.2),
+        'williams': (-1020.5, 2158, -1.60782, -0.15421, 4),
+        'left': (-901, 2121.2, 2.98185, -0.04905, 2.5),
+        'wellesley': (-1135, 2555, 3.01327, -0.33639, 11),
+        'el-camino': (-693.3, 1760, 2.95931, -0.13513, 3.25),
+        'turn-ramp': (-943.88, 2133.6, -0.8701, -0.28606, 1.9),
+        'west-turn': (-1040.1, 2131.73, 3.00055, -0.05926, 1.8),
+        'college': (-1133, 2356, 3.0204, -0.02593, 1.64),
+    },
+    'escobita': {
+        'drive': (-374.46137, 1533.62163, -2.99208, 0.02307, 1.63),
+        'lane': (-381.51201, 1535.33792, -2.73652, -0.01256, 1.769),
+        'north': (-379.02359, 1520.21627, -2.78004, 0.01602, 1.769),
+        'tan': (-376.98578, 1549.83621, -3.03968, 0.00807, 1.63),
+        'side': (-383.92158, 1554.18714, -2.73926, -0.02246, 1.7677),
+        'east': (-372.53406, 1519.50142, 0.25068, 0.00855, 1.63),
+        'garden': (-366.71297, 1522.92296, -0.03271, -0.04822, 1.769),
+        'garage': (-373.34146, 1529.64152, 0.21669, 0.00402, 1.63),
+        'south': (-372.59443, 1557.66781, 0.04847, -0.00973, 1.769),
+    },
+    'packard': {
+        'pin': (-1913.0522, 333.34391, -2.45312, 0.22152, 8.16),
+        'stair': (-1916.19154, 333.2378, -2.6967, 0.22288, 8.18),
+        'entrance': (-1922.17266, 324.92368, -2.35173, 0.08001, 8.58),
+        'cafe': (-1915.37713, 321.23125, -1.71955, -0.04785, 8.43),
+        'ramp': (-1921.12152, 312.45559, 2.82247, 0.02082, 8.57),
+        'south': (-1961.26119, 342.64834, -0.94916, 0.1668, 8.57),
+        'olives': (-1946.02415, 355.25034, -1.47301, -0.02456, 8.42),
+        'plaza': (-1921.39999, 354.00141, -2.02911, 0.17757, 8.09),
+    },
     'hewlett': {
         'pin': (-1891.28652, 366.82315, 2.20092, 0.22021, 8.16167),
         'east': (-1888.2449, 387.16685, -3.08692, 0.14449, 7.78215),
@@ -356,7 +405,9 @@ def arguments(views, args):
             if args.third:
                 raise ValueError('Fixed camera height requires a first person view')
             options.extend(['-y', pose[4]])
-        options.extend(['-fov', args.fov, name])
+        options.extend(['-fov', args.fov])
+        options.extend(getattr(args, 'photo_flags', ()))
+        options.append(name)
     return options
 
 
@@ -372,6 +423,8 @@ def main():
                         help='Only write the CPU drawings and measurements for --front')
     parser.add_argument('--jpeg', action='store_true', help='Save native shots in JPEG format')
     parser.add_argument('--list', action='store_true', help='List all named views')
+    parser.add_argument('--photo', type=Path, metavar='FILE',
+                        help='Use a local journal JPEG and its .plist to revisit the saved camera')
     parser.add_argument('--at', nargs=4, type=float, metavar=('X', 'Z', 'YAW', 'PITCH'))
     parser.add_argument('--height', type=float, help='Absolute camera height for --at, in metres')
     parser.add_argument('--out', type=Path, default=BUILD / 'views')
@@ -379,13 +432,23 @@ def main():
     parser.add_argument('--pan', type=int, default=0, help='Turn for this many frames after warming history')
     parser.add_argument('--benchmark', action='store_true',
                         help='Measure GPU time without copying images. Defaults to 120 still frames.')
-    parser.add_argument('--size', nargs=2, type=int, default=[1648, 1030], metavar=('WIDTH', 'HEIGHT'))
-    parser.add_argument('--light', type=int, default=1, choices=range(4))
-    parser.add_argument('--quality', type=int, default=3, choices=range(4))
-    parser.add_argument('--time', type=float, default=93, help='Fixed simulation time in seconds')
+    parser.add_argument('--size', nargs=2, type=int, metavar=('WIDTH', 'HEIGHT'))
+    parser.add_argument('--light', type=int, choices=range(4))
+    parser.add_argument('--quality', type=int, choices=range(4))
+    parser.add_argument('--time', type=float, help='Fixed simulation time in seconds')
     parser.add_argument('--third', action='store_true', help='Include the player and follow camera')
-    parser.add_argument('--fov', type=float, default=62)
+    parser.add_argument('--fov', type=float)
     args = parser.parse_args()
+    if args.photo:
+        if args.views or args.front or args.at or args.height is not None or args.third or args.list:
+            parser.error('--photo uses one saved camera. Pick a single photo without other views.')
+        try:
+            args.at, args.photo_flags = read_photo(args.photo, args)
+        except ValueError as error:
+            parser.error(str(error))
+    for key, value in dict(size=[1648, 1030], light=1, quality=3, time=93, fov=62).items():
+        if getattr(args, key) is None:
+            setattr(args, key, value)
     if args.pan < 0 or min(args.size) < 1 or not 1 <= args.fov < 179:
         parser.error('Check the frame count, dimensions and field of view')
     if args.height is not None and not args.at:
@@ -412,7 +475,7 @@ def main():
         else:
             parser.error(f'Unknown view {name}. Use --list for available names.')
     if args.at:
-        views['custom'] = args.at if args.height is None else [*args.at, args.height]
+        views['journal' if args.photo else 'custom'] = args.at if args.height is None else [*args.at, args.height]
     if args.front:
         views.update(frontages(args.front, args.out, third=args.third, heights=args.heights))
         print('Plans and measurements in', args.out.resolve())

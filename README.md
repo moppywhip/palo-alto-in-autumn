@@ -240,6 +240,8 @@ npm run view -- village-inside village-corner
 
 `python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. Pair `--at` with `--height Y` for an absolute camera height in metres. The `skyline` cameras look out from above Stanford in eight directions. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
 
+To revisit a sightline, press **Space** while walking or cycling and open **J**. The journal's JPEG sits alongside a local `.plist` with the in-game position. Pass either file to `python3 mac/view.py --photo "/path/to/print.jpg"`. Starting in 55.25 the viewer uses the actual camera, including its height and distance behind the player. It restores the field of view, dimensions, lighting, simulation clock and lens settings. Use `--size` for a lighter render or `--pan 32` to check a moving edge. Older photos use the walker position. The viewer draws the current world without the player, so moving traffic, seated poses and crowds can differ. Nothing is uploaded.
+
 For a house, use its numeric building ID from `geo/world.json`. This works across the city survey. Stanford's separate campus model uses the named views above.
 
 ```sh
