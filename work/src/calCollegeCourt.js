@@ -44,19 +44,21 @@ export function paneling(q,l,left,right,step=.297){
  }
 }
 /** @param {Frame} f @param {Detail} l @param {number} w @param {number} d
- * @param {number} eave @param {number} tip */
-function hip(f,l,w,d,eave,tip){
+ * @param {number} eave @param {number} tip
+ * @param {number} [finish] @param {number} [fascia] @param {number} [gutter]
+ */
+export function hip(f,l,w,d,eave,tip,finish=roof,fascia=trim,gutter=0xb1a390){
  const X=w/2,Z=d/2,r=X-Z,slope=(tip-eave)/Z
  for(const s of [-1,1]){
-  facet(f,[-X,s*Z,X,s*Z,r,0,-r,0],(x,z)=>tip-slope*z*s,roof,M.ROOF,.111,sand)
-  facet(f,[s*X,-Z,s*X,Z,s*r,0],x=>tip-(s*x-r)*slope,roof,M.ROOF,.111,sand)
-  f.box(0,eave-.054,s*Z,w+.095,.171,.091,trim,M.PLANK)
-  f.box(s*X,eave-.062,0,.082,.144,d-.01,trim,M.PLANK)
+  facet(f,[-X,s*Z,X,s*Z,r,0,-r,0],(x,z)=>tip-slope*z*s,finish,M.ROOF,.111,sand)
+  facet(f,[s*X,-Z,s*X,Z,s*r,0],x=>tip-(s*x-r)*slope,finish,M.ROOF,.111,sand)
+  f.box(0,eave-.054,s*Z,w+.095,.171,.091,fascia,M.PLANK)
+  f.box(s*X,eave-.062,0,.082,.144,d-.01,fascia,M.PLANK)
   if(!l)continue
-  f.pipe([-X,eave-.073,s*(Z+.08)],[X,eave-.073,s*(Z+.08)],.061,0xb1a390,M.METAL,.063,8)
-  for(const t of [-1,1])f.pipe([s*r,tip+.011,0],[s*X,eave+.012,t*Z],.052,tint(roof,1.11),M.ROOF,.047,7)
+  f.pipe([-X,eave-.073,s*(Z+.08)],[X,eave-.073,s*(Z+.08)],.061,gutter,M.METAL,.063,8)
+  for(const t of [-1,1])f.pipe([s*r,tip+.011,0],[s*X,eave+.012,t*Z],.052,tint(finish,1.11),M.ROOF,.047,7)
  }
- if(l)f.box(0,tip+.016,0,r*2,.071,.142,0x8b7e6e,M.ROOF)
+ if(l)f.box(0,tip+.016,0,r*2,.071,.142,tint(finish,1.093),M.ROOF)
 }
 /** @param {Frame} q @param {Detail} l */
 export function rooflines(q,l){

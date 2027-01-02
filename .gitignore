@@ -51,6 +51,7 @@ work/test/film/*
 !work/test/servingArm.js
 !work/test/calWestGrantSurvey.js
 !work/test/calCollegeEast.js
+!work/test/calCollegeFrontage.js
 !work/test/shopVisit.js
 !work/test/villageFronts.js
 node_modules/

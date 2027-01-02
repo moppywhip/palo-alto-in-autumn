@@ -12,6 +12,7 @@ import {pavingTwo,rowsTwo} from '../src/calCambridgeTwo.js'
 import {Batch,inside} from '../src/mesh.js'
 import {ground} from '../src/land.js'
 import {surface} from './surface.js'
+import {collegeFrontage} from './calCollegeFrontage.js'
 import {collegeApproaches} from './calCollegeEast.js'
 import {survey} from './calWestGrantSurvey.js'
 import {checkSiteFaces} from './planeFaces.js'
@@ -137,8 +138,10 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 const college=collegeApproaches(f,world,measurements)
+const frontage=collegeFrontage(f,world,measurements)
 function inspect(id,b,l){
  college(id,b,l)
+ frontage(id,b,l)
  if(id===44720){
   const q=f.sub(104.52,-109.92,-Math.PI/2)
   // Read the sill height on each wing, the air behind the overhang
