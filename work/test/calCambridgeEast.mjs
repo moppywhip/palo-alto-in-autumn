@@ -19,7 +19,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,45)
+parked(all,47)
 assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
 for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
 // Keep even the empty stalls usable. A body should not straddle an
@@ -49,6 +49,11 @@ for(const [x,z,h]of [[305.14,-113.32,12.4],[314.28,-120.96,7.1],[314.62,-137.79,
  assert(Math.abs(trunks[0][3]-h)<.25)
 }
 for(const path of [
+ // Turn the corner, read the directory and approach both Birch doors.
+ [[90.136,-108.582],[97.603,-108.622],[104.836,-108.635],[105.946,-109.932],[105.913,-117.313],[105.867,-141.293]],
+ [[105.631,-111.832],[105.711,-117.354],[104.418,-117.401],[102.165,-117.421]],
+ [[106.047,-128.613],[105.814,-138.992],[104.719,-139.005],[102.139,-139.02]],
+ [[108.202,-127.536],[106.074,-127.473],[104.581,-128.651],[103.957,-128.822]],
  // Walk both aisles all the way round, the curb cuts, the two open
  // access aisles and the recessed door beside the roller shutter.
  [[206.567,-101.28],[206.778,-106.987],[206.188,-113.785],[205.988,-128.037],[205.902,-131.958],[191.384,-132.105],[191.249,-117.569],[191.435,-107.288],[191.653,-101.293]],
@@ -131,6 +136,18 @@ const diners=world.life.crowd.patrons.filter(p=>{
 })
 assert.equal(diners.length,7)
 function inspect(id,b,l){
+ if(id===44720){
+  const q=f.sub(104.52,-109.92,-Math.PI/2)
+  // Read the sill height on each wing, the air behind the overhang
+  // and the location of the two sets of handles from the sidewalk.
+  for(const [x,y,z]of [[.114,1.48,0],[2.71,1.112,-.271],[2.71,1.841,-.168],[7.329,1.558,-2.901],
+    [7.742,2.929,0],[14.16,1.155,-1.923],[25.21,1.052,-2.568],[29.138,1.626,-2.847]]){
+   const t=surface(b,q,x,y,.168)
+   assert(Math.abs(t-z)<.023,'Birch dental facade at '+[l,x,y,t,z])
+  }
+  for(const [x,z] of [[104.718,-113.741],[103.116,-117.338],[102.186,-117.412],[104.112,-128.658],[102.253,-139.014]])foot(b,x,z)
+  return
+ }
  if(id===44719){
   const p=f.sub(137.852,-111.127)
   assert(Math.abs(surface(b,p,.432,1.64)+.104)<.014)
