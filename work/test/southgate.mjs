@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {building} from '../src/block.js'
 import {World} from '../src/world.js'
+import {box,overlaps} from './parkedCars.mjs'
 import {facing} from '../src/porchFrame.js'
 import {inspect} from '../mac/frontage.mjs'
 import {M} from '../src/palette.js'
@@ -10,6 +11,29 @@ import {checkMesh,checkPaving,follow} from './siteSurvey.js'
 const data=JSON.parse(readFileSync('geo/world.json'))
 assert(data.southgate)
 const w=new World(data,null),g=w.nav
+// Curb spaces must still leave room for a bicycle when the other side
+// is occupied. Check both noses and tails against the full driveway cuts.
+const curbCars=w.life.list.filter(([x,z,a,k,color,y])=>
+ !y&&x> -470&&x< -240&&z>1416&&z<1573).map(box)
+assert.equal(curbCars.length,13)
+for(const car of curbCars){
+ const {f,l,w,x,z}=car
+ for(const b of curbCars)if(b!==car)assert(!overlaps(car,b,.34))
+ for(const t of [-.5,0,.5]){
+  for(const u of [-.5,.5]){
+   const [X,,Z]=f.p(t*l,0,u*w)
+   assert.equal(g.skin(X,Z),1,'parked wheel or bumper over a curb')
+  }
+  const [X,,Z]=f.p(t*l,0,-2.484)
+  assert.equal(g.skin(X,Z),1)
+  assert(!g.occupied(X,Z,.529),'bike line squeezed by parked cars')
+ }
+ for(const [X,Z,u,v,r]of g.aprons){
+  if(Math.abs((x-X)*v-(z-Z)*u)>2.56)continue
+  const [center,reach]=car.limits(u,v)
+  assert(Math.abs(center-X*u-Z*v)>reach+r+.239,'obstructed driveway')
+ }
+}
 const byId=new Map(data.b.map(r=>[r[0],r]))
 assert(!byId.has(67011),'former outbuilding over the Mariposa paving')
 assert.equal(byId.get(49897)[11][2][3],null,'two openings on the shared Escobita drive')

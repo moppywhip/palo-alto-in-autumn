@@ -55,6 +55,20 @@ function nearIntersection(data,x,z,pad){
  return false
 }
 const safe=[...places.map(p=>[p.x,p.z]),...scenicStops]
+// Curb parking in the 2026 county imagery. Match the gaps on Manzanita,
+// the staggered group on Madrono and the pair outside the Mariposa bend.
+// A parked car is set in 1.1 m from the measured curb. On these narrow
+// streets the general scatter below would put cars opposite each driveway.
+const southgateParking=/** @type {const} */ ([
+ [-430.56,1487.79,-.018,2,0x2e343b],[-408.21,1487.64,.005,10,0xf5f6f0],
+ [-388.39,1487.73,.005,3,0x242836],
+ [-449.71,1515.91,-1.399,9,0x31313c],[-454.93,1546.75,-1.41,6,0x36363b],
+ [-455.93,1552.88,-1.41,10,0x393d43],[-461.38,1554.96,1.737,2,0x272c32],
+ [-321.02,1454.4,-1.581,1,0xc1c0b9],
+ [-244.73,1472.8,-1.57,3,0xb2b4b6],[-250,1524.7,1.569,8,0x353842],
+ [-244.76,1525.46,-1.57,1,0xd6d7d4],[-244.76,1531.16,-1.57,0,0x942a31],
+ [-244.77,1567.4,-1.57,3,0x3f4145]
+])
 function arrangeParked(world){
  const {data,nav}=world,all=[]
  const spots=new Map(),entries=new Map()
@@ -149,7 +163,8 @@ function arrangeParked(world){
   if(z>417&&z<429&&x> -31.95&&x< -22.36||z>426&&z<429&&x> -59&&x< -31.9||
      x> -82&&x< -77&&z>461&&z<472||x> -9&&x< -2&&z>504&&z<521)return false
   if(z>1501){
-   if(!data.oldPaloAlto||!inOldPaloAlto(x,z))return false
+   const southgate=data.southgate&&x> -470&&x< -240&&z<1573
+   if(!southgate&&(!data.oldPaloAlto||!inOldPaloAlto(x,z)))return false
   }else if(x< -612||z< -904||x>923&&!(data.seneca&&inSeneca(x,z)))return false
   if(z< -456&&(nav.stream?.depth(x,z)>.01||nav.stream?.distance(x,z)<2.285))return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
@@ -168,6 +183,9 @@ function arrangeParked(world){
   nav.rect(f,0,0,L-.166,W-.049,.094)
   all.push([x,z,a,model,color,delta])
   return true
+ }
+ if(data.southgate)for(const [x,z,a,model,color] of southgateParking){
+  if(!atEntry(x,z)&&!nearIntersection(data,x,z,7.63))place(x,z,a,model,color)
  }
  for(let r of data.r){
   const [name,hw,,sw,k,,p]=r
