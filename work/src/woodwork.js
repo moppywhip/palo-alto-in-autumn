@@ -5,6 +5,7 @@ import {M,pi,max,min,round,abs,hypot,tint,blend,clamp,rng} from './palette.js'
 import {unit,up} from './mesh.js'
 import {sash} from './carpentry.js'
 const shadow=0x3e362f,bronze=0x514636,white=0xece5d7,copper=0x857155
+/** @param {import('../types/geometry.js').Material} [mat] */
 export function hipped(f,w,d,y,tip,c,edge,l,tail=.702,mat=M.ROOF){
  if(w>d){return hipped(f.sub(0,0,pi*.5),d,w,y,tip,c,edge,l,tail,mat)}
  const h=tip-y,X=w*.5,Z=d*.5,j=max((d-w)*.5,.017),k=mat===M.TILE?2.067:2.661

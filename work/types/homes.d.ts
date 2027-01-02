@@ -46,6 +46,8 @@ interface Plan {
  stepMaterial?:Material
  nosingMaterial?:Material
  fit?:RoofFit
+ // Move a trunk inferred from the centre of a canopy into its planted bed.
+ tree?:[fromX:number,fromZ:number,toX:number,toZ:number]
  parking?:(frame:Frame<null>)=>ParkedCar[]
  entranceEdge?:number
  frontage?:{edge:number,curb:number,depth:number,left:number,right:number}

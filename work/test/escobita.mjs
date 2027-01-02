@@ -3,10 +3,11 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {World} from '../src/world.js'
-import {Batch,Frame,projectToSegment} from '../src/mesh.js'
+import {Frame} from '../src/mesh.js'
 import {building} from '../src/block.js'
 import {M} from '../src/palette.js'
-import {checkMesh,checkPaving,follow} from './siteSurvey.js'
+import {checkMesh,checkPaving} from './siteSurvey.js'
+import {checkFences,outAndBack as walk} from './southgateWalk.js'
 
 const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const w=new World(data,null),g=w.nav
@@ -20,17 +21,8 @@ function at(s,d){
 
 let trips=0,contacts=0
 function outAndBack(waypoints,pad=.357){
- const points=waypoints.map(q=>at(...q))
- for(let i=0;i<2;i++){
-  contacts+=follow(g,points,pad,.041).length
-  const [x,z]=points[0],p={x,z}
-  for(const [X,Z]of points.slice(1)){
-   g.move(p,X-p.x,Z-p.z)
-   assert(Math.hypot(p.x-X,p.z-Z)<.002,'forced detour at '+[X,Z])
-  }
-  points.reverse()
-  trips++
- }
+ contacts+=walk(g,waypoints.map(q=>at(...q)),pad)
+ trips+=2
 }
 
 // The intervening lawns stay open up to each side gate. Both full
@@ -73,39 +65,9 @@ const runs=[
  [49902,33.863,13.813], [49881,-15.312,-21.088], [49881,-7.181,-22.171],
  [67008,21.058,-21.863], [67008,-3.566,-26.651]
 ]
-for(const [id,s,d]of runs){
- const [x,z]=at(s,d)
- assert(g.occupied(x,z,.013)&&!g.inside(x,z),'passable gate or misplaced wall at '+[id,x,z])
-}
+checkFences(g,byId,runs.map(([id,s,d])=>[id,...at(s,d)]))
 for(const [s,d]of [[-1.56,2.84],[22.808,-18.412],[-14.73,-16.076],[36.259,6.576]])
  assert(g.occupied(...at(s,d),.021),'passable hedge at '+[s,d])
-for(const id of new Set(runs.map(q=>q[0])))for(let l=0;l<3;l++){
- const b=new Batch()
- b.growth=[]
- b.surveyed=true
- building(b,byId.get(id),l)
- const points=runs.filter(([i])=>i===id).map(([,s,d])=>at(s,d))
- for(let i=0;i<b.ii&&points.length;i+=3){
-  const a=b.i[i]
-  if(b.n[a*4+3]!==M.VERTICAL_SIDING)continue
-  const abc=[a,b.i[i+1],b.i[i+2]]
-  const span=[]
-  for(const [j,k]of [[0,1],[1,2],[2,0]]){
-   const u=5*abc[j],v=5*abc[k],y=b.v[u+1],Y=b.v[v+1]
-   if((y>1)===(Y>1))continue
-   const t=(1-y)/(Y-y)
-   span.push([b.v[u]*(1-t)+b.v[v]*t,b.v[u+2]*(1-t)+b.v[v+2]*t])
-  }
-  if(span.length!==2)continue
-  const [[x,z],[X,Z]]=span
-  for(let p=points.length-1;p>=0;p--){
-   const [u,v]=points[p]
-   const [a,b]=projectToSegment(u,v,x,z,X,Z)
-   if(Math.hypot(a-u,b-v)<.051)points.splice(p,1)
-  }
- }
- assert(!points.length,'gap in the rendered fence at '+[id,l,...points])
-}
 for(const [id,limits,height,budget]of [
  [49881,[-367,1492,-345,1533],6.98,9400],
  [49902,[-421,1546,-383,1570],5.95,7900],

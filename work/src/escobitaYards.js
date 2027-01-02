@@ -7,7 +7,7 @@ import {clearUnderstory} from './sitePlants.js'
 import {bush,tuft,gardenTree} from './garden.js'
 import {sash} from './carpentry.js'
 import {registerForecourt} from './stoops.js'
-import {screen} from './escobitaScreens.js'
+import {screen} from './southgateScreens.js'
 
 const street=b=>new Frame(b,-382.737157,1534.007633,atan2(.98641992,-.16424294))
 const cedar=0x84634b,grey=0x766458,ivy=0x405732,myrtle=0x556a3d

@@ -48,6 +48,7 @@ work/test/film/*
 !work/test/sharedFaces.js
 !work/test/planeFaces.js
 !work/test/siteSurvey.js
+!work/test/southgateWalk.js
 !work/test/campusSeats.js
 !work/test/servingArm.js
 !work/test/calWestGrantSurvey.js

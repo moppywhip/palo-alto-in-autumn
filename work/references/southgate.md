@@ -27,6 +27,16 @@ The [city parcel lines](https://opengis.cityofpaloalto.org/OpenGisData/) turn sl
 
 The positions of the gate leaves, hardware, plant species, paint and details hidden behind foliage are estimates. The game keeps the survey tree near the back garage and parks the car far enough forward to walk around its tail. Run `node test/escobita.mjs` from `work` to check both sidewalks, the gates, all four curb openings, the parked cars and the match between the rendered panels and collision geometry at all three drawing distances.
 
+## The three Castilleja gardens
+
+On the east side of Castilleja, three consecutive lots are each 18.29 m wide and 30.48 m deep. The [city parcel survey](https://opengis.cityofpaloalto.org/OpenGisData/) sets the lines between the houses. The 2020 roof survey gives the two gables, their valley and the steep roof over the middle house. The 2026 county aerial view shows where each driveway meets the building. Two January 11, 2025 photographs by **pixelpete** on Mapillary supply the street details.
+
+- [Raised walk and timber gates](https://www.mapillary.com/app/?pKey=1279451133174847&focus=photo) shows the stair at the public sidewalk, grass on the north side and planting between the walk and the paired gate leaves. The steps and raised walk lead into a small recess. One tree whose position came from its canopy now stands on the lawn clear of the walk. The city street trees stay in place.
+- The same view shows the clipped hedge, chimney, upper shutters and projecting porch next door. The long front wall faces the double garage. Its driveway narrows to pass between trees at the curb, and the path to the porch turns behind the hedge. The car occupies the south side, as in the newer aerial view.
+- [Twin gables and arched gate](https://www.mapillary.com/app/?pKey=1678617489369136&focus=photo&x=0.5&y=0.51&zoom=0) shows the shuttered bay, small vents, low white wall and lawn. The walk turns off the driveway to the garden gate. A separate wooden gate stands farther back on the lane beside the car.
+
+The heights of the gates and steps, planting varieties, small roof projections, parked vehicles and details hidden by the trees are estimates. No photographs are bundled. From `work`, run `node test/castillejaSouth.mjs` to check both directions on the sidewalk and bike route, all three ramp openings, paths to the doors and gates, and contact between the cars and paving. The test also checks the rendered boards against collision at all three drawing distances.
+
 ## Checking an edit
 
 From `work`, run `python3 mac/view.py --front 49862 67012 49936 49897 --plan-only` to draw the street elevations, grades and proposed views on the CPU. Omit `--plan-only` to render at walking height too. Use `node test/southgate.mjs` to check both sides of the bend, all three mesh levels, driveway openings, walking surfaces and stairs. `node test/gardens.mjs` and `node test/aprons.mjs` check the rest of the map.

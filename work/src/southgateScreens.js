@@ -1,5 +1,5 @@
 // @ts-check
-// Side-yard partitions on Escobita. A run's centre line drives the boards,
+// Side-yard partitions in Southgate. A run's centre line drives the boards,
 // return posts, gate opening and solid collision in all three mesh passes.
 /** @import {Frame} from './mesh.js' */
 /** @import {Obstacles} from './obstacles.js' */
@@ -11,11 +11,12 @@ import {bush} from './garden.js'
 
 const iron=0x3d3a34
 
-/** @param {Frame} f @param {number} w @param {number} h @param {number} c @param {Detail} l */
-function gate(f,w,h,c,l){
+/** @param {Frame} f @param {number} w @param {number} h @param {number} c
+ * @param {Detail} l @param {number} [pair] */
+function gate(f,w,h,c,l,pair=0){
  // The gate opens into the garden. Its closed leaf is recessed between
  // heavier stiles, with the diagonal rising from the lower hinge.
- const W=w-.169,H=h-.115,trim=tint(c,.888)
+ const W=w-(pair?.099:.169),H=h-.115,trim=tint(c,.888),dir=pair||1
  f.box(0,.208+H/2,0,W,H,.055,c,M.VERTICAL_SIDING)
  f.box(0,.197+H,0,W+.021,.062,.095,tint(c,1.108),M.PLANK)
  if(!l)return
@@ -25,10 +26,11 @@ function gate(f,w,h,c,l){
  }
  for(const y of [.347,h-.07]){
   f.box(0,y,-.049,W-.17,.11,.066,trim,M.PLANK)
-  f.box(-W/2+.113,y,.042,.218,.05,.018,iron,M.IRON)
-  if(l===2)f.pole(-W/2-.014,.056,y-.063,.127,.022,iron,M.METAL,.022,6)
+  f.box(dir*(-W/2+.113),y,.042,.218,.05,.018,iron,M.IRON)
+  if(l===2)f.pole(dir*(-W/2-.014),.056,y-.063,.127,.022,iron,M.METAL,.022,6)
  }
- f.beam([-.5*W+.084,.414,-.052],[.5*W-.084,h-.139,-.052],.077,.051,trim,M.PLANK)
+ f.beam([dir*(-.5*W+.084),.414,-.052],[dir*(.5*W-.084),h-.139,-.052],.077,.051,trim,M.PLANK)
+ if(pair<0)return
  f.box(.5*W+.019,1.079,.074,.179,.036,.028,iron,M.IRON)
  if(l===2){
   f.box(.5*W-.082,1.026,.049,.073,.19,.036,iron,M.IRON)
@@ -66,7 +68,12 @@ function timber(f,w,h,c,l,opening){
   const a=x-w/2,b=a+width
   section(-w/2,a)
   if(a> -w/2+.01)post(a)
-  gate(f.sub((a+b)/2,0),width,h,c,l)
+  const leaf=f.sub((a+b)/2,0)
+  // Two drive leaves meet at a narrow joint, with the hinges at
+  // the jambs. Keep a single latch and no intermediate post.
+  if(width>2.4){
+   for(const dir of [-1,1])gate(leaf.sub(dir*(.04-width/4),0),width/2,h,c,l,dir)
+  }else gate(leaf,width,h,c,l)
   if(b<w/2-.01)post(b)
   section(b,w/2)
  }else section(-w/2,w/2)
