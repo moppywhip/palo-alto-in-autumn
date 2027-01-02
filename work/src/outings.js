@@ -39,7 +39,9 @@ if(connected)outings.push(
  view('old-union','Old Union','White Plaza · Stanford',-2088.065,879.240,-2.0005,.0365,'Old Union courtyard fountain'),
  view('tresidder','Tresidder patios','Tresidder Memorial Union · Stanford',-2235.702,823.387,1.2795,.0416,'Tresidder patio'),
  view('coda','CoDa','389 Jane Stanford Way · Stanford',-1807.7558,394.6736,-.214456,.031,
-  'Computing and Data Science The Hive Voyager Craft Coffee CoDa courtyard')
+  'Computing and Data Science The Hive Voyager Craft Coffee CoDa courtyard'),
+ view('huang','Huang Engineering Center','475 Via Ortega · Stanford',-2040.90445,389.35040,-1.977869,-.143,
+  'Jen-Hsun Huang Science and Engineering Quad SEQ ICME steps terrace courtyard')
 )
 
 // These walks require the California Avenue survey. Choose them for

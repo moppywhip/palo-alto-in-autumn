@@ -1,12 +1,11 @@
 // @ts-check
-/** @import {SeatRegistry} from '../types/seating.js' */
-/** @typedef {[number,number,[number,number,number][]]} Table */
+import {campusTables} from './campusTables.js'
 import layout from '../geo/stanford/coda-seats.json' with {type:'json'}
 import {connected} from './campusBoundary.js'
-import {atan2,cos,sin,pi,rng} from './palette.js'
-import {browsing,seated,talk} from './pose.js'
+import {atan2,pi,rng} from './palette.js'
+import {browsing,talk} from './pose.js'
 
-const {frame:[x0,z0,c,s],base,height,offset,tabletop}=layout
+const {frame:[x0,z0,c,s],base}=layout
 const angle=atan2(s,c),scale2=c*c+s*s
 const cafe='Voyager Craft Coffee',court='CoDa'
 
@@ -28,31 +27,9 @@ export function codaArea(x,z,y){
 /** @param {import('./crowd.js').Crowd} crowd */
 export function codaVisitors(crowd){
  if(!connected)return
- /** @type {SeatRegistry} */
- const nav=crowd.nav
- const seats=nav.seatRows??=[],previous=crowd.r
+ const previous=crowd.r
  crowd.r=rng(389025)
- const tables=/** @type {Table[]} */ (layout.tables)
- for(const [t,[a,b,chairs]] of tables.entries()){
-  for(const [i,[direction,side,style]] of chairs.entries()){
-   const p=a+offset*cos(direction),q=b+offset*sin(direction)
-   const x=x0+c*p-s*q,z=z0+s*p+c*q,center=angle+direction+pi
-   if(!style){
-    if(side!==1&&side!==-1)continue
-    seats.push({site:t<2?cafe:court,x,z,base,center,u:cos(center),v:sin(center),
-     layer:0,side,raise:height-.465,aisle:true,corner:true,survey:true,tilt:-.408})
-    continue
-   }
-   const student=crowd.design(seated,style),scale=student.s
-   const keyboard=i===0&&layout.laptops.includes(t)
-   const y=(tabletop+(keyboard?.016:0))/scale
-   const support={raise:height/scale-.465,foot:0,bench:true,side,leadHand:1,
-    lap:keyboard?0:-1,table:{plate:{y:base+tabletop}},
-    rests:keyboard?[[.51/scale,y,-.082/scale],[.51/scale,y,.082/scale]]:
-                   [null,[.411/scale,y,.114/scale]]}
-   crowd.static.push({...student,x,z,y:base,a:center,support})
-  }
- }
+ campusTables(crowd,layout,t=>t<2?cafe:court)
  // Reuse the seven-tap register pose. The local fingertip reaches
  // .473 m forward at the mean key height of 1.08 m before scaling.
  const till=layout.register,scale=till.y/1.08

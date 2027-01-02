@@ -16,7 +16,7 @@ for(const [x,z,inside] of [[-1551.266,298.256,true],[-1506.864,310.637,true],
 
 // The map starts the tour at the outside entrances. Upstairs, room
 // labels must follow the visitor without leaking to the floor below.
-for(const key of ['walk:green','walk:anderson','walk:coda']){
+for(const key of ['walk:green','walk:anderson','walk:coda','walk:huang']){
  const p=targets.find(t=>t.id===key)
  assert.equal(Grounds.prototype.here.call({},p),p.name)
 }

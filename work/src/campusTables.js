@@ -1,0 +1,41 @@
+// @ts-check
+/** @import {SeatRegistry} from '../types/seating.js' */
+/** @typedef {[number,number,[number,number,number][]]} Table */
+/** @typedef {{frame:number[],base:number,height:number,offset:number,tabletop:number,
+ *  tables:unknown[],laptops?:number[]}} Layout */
+import {atan2,cos,sin,pi} from './palette.js'
+import {seated} from './pose.js'
+
+// The model and interaction share a single table plan. Keep the small
+// survey scale in the point transform, but normalize chair directions.
+// A zero style means a player chair approached from the indicated side.
+/** @param {import('./crowd.js').Crowd} crowd @param {Layout} layout
+ * @param {(index:number)=>string} site */
+export function campusTables(crowd,layout,site){
+ const {frame:[x0,z0,c,s],base,height,offset,tabletop}=layout
+ const angle=atan2(s,c)
+ /** @type {SeatRegistry} */
+ const nav=crowd.nav
+ const seats=nav.seatRows??=[]
+ const tables=/** @type {Table[]} */ (layout.tables)
+ for(const [t,[a,b,chairs]] of tables.entries()){
+  for(const [i,[direction,side,style]] of chairs.entries()){
+   const p=a+offset*cos(direction),q=b+offset*sin(direction)
+   const x=x0+c*p-s*q,z=z0+s*p+c*q,center=angle+direction+pi
+   if(!style){
+    if(side!==1&&side!==-1)continue
+    seats.push({site:site(t),x,z,base,center,u:cos(center),v:sin(center),
+     layer:0,side,raise:height-.465,aisle:true,corner:true,survey:true,tilt:-.408})
+    continue
+   }
+   const student=crowd.design(seated,style),scale=student.s
+   const keyboard=i===0&&layout.laptops?.includes(t)
+   const y=(tabletop+(keyboard?.016:0))/scale
+   const support={raise:height/scale-.465,foot:0,bench:true,side,leadHand:1,
+    lap:keyboard?0:-1,table:{plate:{y:base+tabletop}},
+    rests:keyboard?[[.51/scale,y,-.082/scale],[.51/scale,y,.082/scale]]:
+                   [null,[.411/scale,y,.114/scale]]}
+   crowd.static.push({...student,x,z,y:base,a:center,support})
+  }
+ }
+}

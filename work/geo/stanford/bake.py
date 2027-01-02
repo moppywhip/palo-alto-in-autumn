@@ -53,6 +53,7 @@ import cantor
 import anderson
 import coda
 import north_service
+import huang
 import green_library
 import old_union
 import museum_way
@@ -301,6 +302,7 @@ class District:
         self.quad = self.in_bounds(*quad_gardens.anchor[::2])
         self.court = self.in_bounds(*memorial_court.city([0.,memorial_court.crossing]))
         self.service = self.in_bounds(*north_service.centre)
+        self.huang = self.in_bounds(*huang.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -479,6 +481,8 @@ class District:
                 v['uv'][:,1]=-h/5.916
             v['n'][:,:3] = np.rint(normal.clip(-1,1)*126)
             v['n'][:,3] = codes//256-64
+            if self.huang and name==huang.hall:
+                v,ix=huang.passage(material.get('name',''),v,ix)
             if name==court_portal.hall:
                 v,ix=quad_openings.retain(material.get('name',''),v,ix)
                 if not len(ix):
@@ -535,6 +539,9 @@ class District:
                     if name=='ground/ground-bundle-png.glb' and ni==0:
                         north_service.crossings(v)
                     v,ix=north_service.excavate(v,ix)
+                if self.huang and (name=='ground/terrain.glb' or
+                        (name=='ground/ground-bundle-png.glb' and ni in (0,113,1007,1604))):
+                    v,ix=huang.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -654,6 +661,8 @@ class District:
             coda.install(self)
         if name=='ground/terrain.glb' and self.service:
             north_service.install(self)
+        if name=='ground/terrain.glb' and self.huang:
+            huang.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
