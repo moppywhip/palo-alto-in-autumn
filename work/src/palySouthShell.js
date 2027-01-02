@@ -177,6 +177,7 @@ export function archDoor(f,x,y,w,h,c,t,l,mat=M.STUCCO,glazed=false){
 
 export function garage(f,x,w,h,c,trim,l,lights=0){
  const q=f.sub(x,0,0,.133)
+ q.b.observeGarage?.(q,w)
  q.box(0,h*.5,.047,w+.27,h+.165,.122,trim,M.PLANK,29)
  q.front(0,h*.5,.114,w+.041,h+.058,0x423c35)
  q.front(0,h*.5,.119,w,h,c,M.PLANK)

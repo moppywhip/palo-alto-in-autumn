@@ -78,6 +78,7 @@ export function entry(q,l,y,c,trim=cream,w=.969,h=2.094,glazed=0){
 // flush timber doors with offset ribbon lights from panelled carriage
 // doors, which have a row of small windows across the top.
 export function garage(q,l,w,h,c,trim,lights=0,flush=false){
+ q.b.observeGarage?.(q,w)
  const y=.146+h/2
  q.box(0,y,.026,w+.083,h+.051,.04,tint(c,.506),M.PLANK,29)
  for(const j of both)q.box(j*(w*.5+.08),y,.092,.142,h+.018,.174,trim,M.PLANK,29)

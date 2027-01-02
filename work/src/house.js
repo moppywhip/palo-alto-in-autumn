@@ -90,6 +90,7 @@ export function door(f,wood,trim,level,step=.71,span=1.12){
 function garage(f,w,h,style,side,trim,level){
  let W=min(5.2,w-.57)
  if(W<1)return
+ f.b.observeGarage?.(f,W)
  f.front(0,1.243,.04,W+.252,2.227,trim)
  f.front(0,1.205,.058,W,2.13,style?0x72836b:tint(side,.887),M.PLANK)
  if(level===2){

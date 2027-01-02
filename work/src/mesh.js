@@ -57,6 +57,10 @@ function missingPrint(m){
  throw Error((m===M.LIT?'Backlit':'Printed')+' sign needs artwork coordinates. Use M.GLOW for a lamp.')
 }
 export class Batch{
+ // An offline survey can collect actual door planes, including detached
+ // garages drawn on a different parcel from the entrance across the curb.
+ /** @type {((face:Frame, width:number)=>void)|undefined} */
+ observeGarage
  // The native scene and the lighting pass enable instanced shrubs.
  // A standalone mesh can instead bake the leaves into its vertex buffer.
  /** @type {number[]|undefined} */

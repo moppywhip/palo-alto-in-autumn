@@ -9,6 +9,7 @@ const metal=0x716f61
  * @param {number} finish @param {number} panels
  */
 export function carriageDoor(p,l,width,finish,panels){
+ p.b.observeGarage?.(p,width)
  const trim=tint(finish,1.187)
  p.box(0,1.213,.031,width+.194,2.264,.131,trim,M.PLANK,29)
  p.front(0,1.191,.102,width+.038,2.069,0x4f493f,M.MATTE)

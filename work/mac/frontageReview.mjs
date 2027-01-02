@@ -60,7 +60,12 @@ export function streetSegments(roads){
 }
 
 export function facingStreet(row,segments){
- const {cx,cz,a}=edge(row[4],row[5]),u=-Math.sin(a),v=Math.cos(a)
+ const {cx,cz,a}=edge(row[4],row[5])
+ return facingRoad(cx,cz,a,row[6],segments)?.street??null
+}
+
+export function facingRoad(cx,cz,a,setback,segments){
+ const u=-Math.sin(a),v=Math.cos(a)
  let nearest=null
  for(const {street,x,z,dx,dz,half,length} of segments){
   const det=u*dz-v*dx
@@ -68,11 +73,11 @@ export function facingStreet(row,segments){
   const t=((x-cx)*v-(z-cz)*u)/det
   if(t<0||t>1)continue
   const distance=((x-cx)*dz-(z-cz)*dx)/det
-  if(distance<0||distance>Math.min(65,Math.max(23,row[6]+half+10)))continue
+  if(distance<0||distance>Math.min(65,Math.max(23,setback+half+10)))continue
   if(nearest&&distance>=nearest.distance)continue
-  nearest={street,distance}
+  nearest={street,distance,half}
  }
- return nearest?.street??null
+ return nearest
 }
 
 export function survey(data,{near=null,range=45,street=null}={}){

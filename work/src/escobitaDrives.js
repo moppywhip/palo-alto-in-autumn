@@ -103,6 +103,7 @@ function width(b,z){
 
 /** @param {Frame} f @param {Detail} l */
 function flatShutter(f,l){
+ f.b.observeGarage?.(f,3.838)
  f.front(0,1.234,.019,3.962,2.201,edge,M.IRON)
  f.front(0,1.219,.032,3.838,2.106,cut,M.PLANK)
  f.box(0,2.376,.07,4.225,.146,.204,0xc4b897,M.PLANK)
@@ -125,6 +126,7 @@ function flatShutter(f,l){
  * @param {Frame} f @param {Detail} l */
 function woodShutter(f,l){
  const half=2.473,n=l?22:10
+ f.b.observeGarage?.(f,2*half)
  /** @param {number} x */
  const head=x=>2.634-.331*(x/half)**2
  for(let i=0;i<n;i++){

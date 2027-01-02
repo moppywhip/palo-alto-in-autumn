@@ -58,3 +58,32 @@ geometry before updating a stored midpoint or direction. When a replacement
 building moves the street wall, keep the original city edge in `face` and
 record the new edge in `modeledFace`. Verify both with the raw survey and
 a prepared `World` so an old wall cannot pass a new comparison.
+
+## Follow a driveway back to the door
+
+From `work`, run
+
+```sh
+node mac/garageReview.mjs --near 65454 --radius 65 --out build/garage-court.json
+node mac/garageReview.mjs --street 'Castilleja Avenue' --level 2
+node mac/garageReview.mjs --max-curb 14 --out build/garage-fronts.json
+```
+
+This looks for garage doors in the residential meshes that report their
+openings. Include a new one by calling `q.b.observeGarage?.(q,width)` on the
+frame centered on its sill and facing out. The review checks the surface
+under both wheel tracks at three distances up to 2.05 m from that wall.
+It includes the neighboring tiles even when another house draws the entire
+driveway. Use level 1 for a quick survey or 2 for the close view.
+
+A bare approach is a lead for a street check. Some small structures have
+a door assigned by footprint size alone. First confirm a vehicle entrance
+exists and which way it points. Check both sides of the plot and the
+visible break in the curb before changing a yard. A missing garage in the
+model cannot show up here. Partial coverage can also be a curve or a
+different paving material. The nearest aligned driveway end and approximate
+curb distance help prioritize the review. Neither identifies ownership.
+
+Use `node test/garageReview.mjs` to reproduce the missing strip between two
+lots and `node test/miramonte.mjs` to check the full approaches through the
+paired gates. Test the sidewalk, barriers and car placements separately.

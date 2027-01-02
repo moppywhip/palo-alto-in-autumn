@@ -94,6 +94,7 @@ export function garage(f,l){
  // The light-coloured door has a shallow crown above four dark lights,
  // with a matching course running around the head inside the reveal.
  const white=0xe6ddcf,half=2.134,n=l===2?20:10,spring=2.19,r=.289
+ f.b.observeGarage?.(f,2*half)
  roundHead(f,l,half*2,.142,spring,r,white,true)
  f.ring(0,spring,.147,half-.161,r-.076,.092,edge,M.STUCCO,n)
  for(let i=0;i<4;i++){

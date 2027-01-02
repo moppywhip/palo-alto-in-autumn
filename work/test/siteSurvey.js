@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Batch} from '../src/mesh.js'
+import {GroundSample} from '../src/groundSample.js'
 import {setPrinter} from '../src/atlas.js'
 import {building} from '../src/block.js'
 import {localSites} from '../src/localSites.js'
@@ -66,29 +67,15 @@ export function follow(g,points,r=.339,limit=.115){
 export function checkPaving(g,extras,checks,ceiling=1.1){
  const heights=checks.map(([x,z])=>g.height(x,z))
  const limits=heights.map(h=>typeof ceiling==='function'?ceiling(h):ceiling)
- const top=Math.max(...limits)
  for(const l of [0,1,2]){
   const b=new Batch()
   b.growth=[]
   for(const [draw,rec] of extras)draw(b,rec,l)
-  const levels=checks.map(()=>[-Infinity,null])
-  const vertex=i=>b.v.subarray(5*i,5*i+3)
-  for(let j=0;j<b.ii;j+=3){
-   const i=b.i[j]
-   if(b.n[4*i+1]<105)continue
-   const [ax,ay,az]=vertex(i),[bx,by,bz]=vertex(b.i[j+1]),[cx,cy,cz]=vertex(b.i[j+2])
-   if(Math.min(ay,by,cy)>top)continue
-   const u=bx-ax,v=bz-az,s=cx-ax,t=cz-az,det=u*t-v*s
-   if(Math.abs(det)<1e-9)continue
-   for(const [k,[x,z]]of checks.entries()){
-    const p=((x-ax)*t-(z-az)*s)/det,q=((z-az)*u-(x-ax)*v)/det
-    if(p<0||q<0||p+q>1)continue
-    const y=ay+(by-ay)*p+(cy-ay)*q
-    if(y<=limits[k]&&y>levels[k][0])levels[k]=[y,b.n[i*4+3]]
-   }
-  }
+  const layer=new GroundSample()
+  const levels=checks.map(([x,z],i)=>layer.add(x,z,limits[i]))
+  layer.include(b)
   for(const [k,[x,z,want,tolerance=.004]]of checks.entries()){
-   const [y,mat]=levels[k],h=heights[k]
+   const {height:y,material:mat}=levels[k],h=heights[k]
    assert.equal(mat,want,'coverage level '+l+' at '+[x,z])
    assert(Math.abs(y-h)<tolerance,'render and floor disagree at '+[x,z,y,h])
   }

@@ -223,6 +223,7 @@ function upper(f,l){
 function singleBay(f,l){
  const w=garageW,d=garageD
  const q=f.sub(garageX,garageZ,-.016)
+ q.b.observeGarage?.(q,2.592)
  q.box(0,1.173,-d/2,w,2.345,d,ivory,M.STUCCO,15)
  gable(q.sub(0,-d/2),l,w,d,2.418,2.994,.147)
  const chalk=0xf6f5f1
