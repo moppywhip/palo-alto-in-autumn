@@ -31,7 +31,7 @@ def district(t,k):
     birch=(119.7<u<121 and (-86<v<-46 or -138<v<-111)) or (106.8<u<107.4 and -137<v<-114)
     cambridge=287<=u<309 and -109<v<-106
     park=317<u<321 and -176<v<-147
-    college=283<u<319 and -183<v<-180
+    college=(283<u<319 and -183<v<-180) or (246<u<274 and -184<v<-179)
     return birch or cambridge or park or college or (-168<u<287 and (abs(v)<13 or abs(v+101)<12))
 
 
