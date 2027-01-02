@@ -36,7 +36,7 @@ int main(){@autoreleasepool{try{
   check(g.inSouth(-889,2905)&&g.inSouth(-760,2930)&&!g.inSouth(-850,2931)&&!g.inSouth(-758,2875),"Mayfield fields");
   // Both sidewalks at 2625 Park run beyond Grant.
   check(g.inSouth(-350,2736)&&g.inSouth(-256,2768)&&!g.inSouth(-255,2760)&&!g.inSouth(-350,2769),"Park Boulevard ends");
-  check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&g.inSouth(-946,2222)&&g.inSouth(-1147,2330)&&!g.inSouth(-1148,2330),"Oxford approaches");
+  check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&g.inSouth(-946,2222)&&g.inSouth(-1147,2330)&&!g.inSouth(g.evergreen.size.height?-1154:-1148,2330),"Oxford approaches");
   if(g.evergreen.size.height){
    check(g.inSouth(-723,2155)&&g.inSouth(-977,2200)&&g.inSouth(-1153,2140)&&!g.inSouth(-1154,2200),"Stanford Avenue ends");
    check(g.inSouth(-305,1924)&&g.inSouth(-507,1860),"Peers and Park Boulevard");
@@ -108,7 +108,9 @@ int main(){@autoreleasepool{try{
   if(east){
    c.p.x=1204.397f;c.p.z=295.175f;
    g.panel(Page::map);
-   check(!g.directory&&g.destination==seneca&&g.centerX==c.p.x&&g.centerZ==c.p.z,"Open the guide at Forest and Seneca");
+   // The Forest corner is a sight in Explore, outside the fixed row of landmarks.
+   check(g.directory&&g.resultIndex()<g.matches.size()&&g.destination==seneca,"Select Forest and Seneca in Explore");
+   check(g.centerX==c.p.x&&g.centerZ==c.p.z,"Center the map on the Seneca sidewalk");
    g.panel(Page::street);
   }
   c.p=player;g.mapFrame=frame;g.resetMap();
