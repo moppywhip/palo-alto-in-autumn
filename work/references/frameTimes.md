@@ -83,3 +83,30 @@ throughput also depends on how long the GPU takes to render a scene.
 | Bryant Street | 1.565 | 1.343 |
 | Seneca Street | 1.237 | 1.022 |
 | Peers Park | 1.216 | 0.989 |
+
+### Whole-frame timing
+
+With the same 55.19 streets and shaders, compare the packaged helper and
+the new helpers using one executable built from the updated source. Launch
+twice in each configuration, reversing the order on the second pair.
+Use the commands above. The original resources have no `pose.js`, so the
+same executable runs the original serial solver.
+
+At Cinema the mean CPU time per Theatre frame went from 8.82 to 7.93 ms.
+The mean interval between GPU completions stayed around 10.6 ms. Across
+all six trips, 6 of 3,228 intervals before and 5 of 3,228 after exceeded
+16.67 ms. This preset is mostly limited by the GPU.
+
+At Ultra the Theatre trip averaged 114 and 120 frames/s off screen.
+The short trip showed a higher 95th percentile interval after the change
+(11.65–12.21 ms versus 10.25–10.55 ms). Repeating the same turn and
+continuing past the entrance (`1062 2 3 "Trip Theatre"`) gave these results.
+
+| 37 m walk | Mean CPU per frame | Mean GPU interval | p95 GPU interval | Off-screen rate |
+| --- | ---: | ---: | ---: | ---: |
+| 55.19 | 8.30–8.32 ms | 8.89–8.91 ms | 12.12–12.46 ms | 112.2–112.3 fps |
+| Parallel walkers and road search | 7.39–7.41 ms | 8.54–8.55 ms | 11.55–11.60 ms | 116.9 fps |
+
+Shorter CPU times leave more room for the simulation. The improvement
+in total throughput depends on the scene. These are uncapped measurements
+on one machine, excluding the display and HUD.
