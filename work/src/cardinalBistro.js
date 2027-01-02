@@ -287,7 +287,7 @@ function gilding(f,l){
 }
 export function bistro(b,l){
  const f=t.frame(b)
- shell235(f,t,l,0xd8a05f,0xfff9f0,M.FRENCH_TILE,cream,3.549)
+ shell235(f,t,l,0xd8a05f,0xfff9f0,M.QUATREFOIL,cream,3.549)
  front(b,l)
  portal(f,l)
  gilding(f,l)

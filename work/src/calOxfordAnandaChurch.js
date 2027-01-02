@@ -7,7 +7,7 @@ import {tower,arcade,limestone,roofTile,white} from './calOxfordAnandaBells.js'
 import {entrance} from './calOxfordAnandaPortal.js'
 
 const dark=0x433d33,cream=0xe9dcc6,shadow=0x8c7866,bark=0x663a28
-export function pitch(q,x,X,z,Z,h,H,c=roofTile,mat=M.FRENCH_TILE){
+export function pitch(q,x,X,z,Z,h,H,c=roofTile,mat=M.TILE){
  const m=(x+X)*.5
  for(let i of [x,X]){
   const y=u=>h+(H-h)*(u-i)/(m-i)
@@ -68,7 +68,7 @@ function sanctuary(q,l){
   const k=a<0?.032:-.157
   q.box((a+b)/2,h*.5,(z-32.651)/2,b-a,h,32.651+z,pale,M.STUCCO,15)
   const y=x=>h+.186+(x-b)*k
-  facet(q,[a-.172,z+.161,b+.173,z+.161,b+.173,-32.94,a-.172,-32.94],y,roofTile,M.FRENCH_TILE,.143,white)
+  facet(q,[a-.172,z+.161,b+.173,z+.161,b+.173,-32.94,a-.172,-32.94],y,roofTile,M.TILE,.143,white)
   for(let v of [z,-32.651]){
    const ring=[q.p(a,h,v),q.p(b,h,v),q.p(b,y(b)-.06,v),q.p(a,y(a)-.06,v)]
    if(v<z)ring.reverse()

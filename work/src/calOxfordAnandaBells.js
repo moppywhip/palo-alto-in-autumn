@@ -73,9 +73,9 @@ function cap(q,l){
  const s=2.524,y=12.988,H=15.279
  for(let i=0;i<4;i++){
   const f=q.sub(0,0,i*pi/2)
-  facet(f,[-s,s,s,s,0,0],(u,v)=>H+(y-H)*v/s,roofTile,M.FRENCH_TILE,.127,white)
+  facet(f,[-s,s,s,s,0,0],(u,v)=>H+(y-H)*v/s,roofTile,M.TILE,.127,white)
   f.beam([-s,y-.072,s],[s,y-.072,s],.152,.145,limestone,M.PLANK)
-  f.pipe([0,H+.027,0],[s,y,s],.119,0xa26750,M.FRENCH_TILE,.141,7,'end')
+  f.pipe([0,H+.027,0],[s,y,s],.119,0xa26750,M.TILE,.141,7,'end')
  }
  q.box(0,12.928,0,4.893,.107,4.893,limestone,M.STUCCO,31)
  q.box(0,12.762,0,4.899,.24,4.899,white,M.STUCCO)

@@ -26,6 +26,14 @@ for(const material of [16,23,24,25,41,49,50,51,52,53,54,55,56,57,58,78,187,188,1
  else if(material>=firstRayCode)assert.throws(verify,/ray-only material/)
  else assert.doesNotThrow(verify)
 }
+const sample=()=>checkCell({x:0,z:0,extra:0,k:'pitch'},pane)
+pane.n[7]=M.QUATREFOIL
+pane.n[5]=126
+assert.doesNotThrow(sample)
+pane.n[5]=108
+assert.throws(sample,/decorative floor material/)
+pane.n[7]=M.TILE
+assert.doesNotThrow(sample)
 setPrinter(()=>[0,0,1,1])
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 let verts=0,idx=0,count=0

@@ -50,7 +50,7 @@ function directory(q,l){
  const p=(i,v,h=0)=>[.763*cos(i*pi/12),1.996+.688*sin(i*pi/12)+h,v]
  for(let i=0;i<12;i++){
   q.b.quad(q.p(...p(i,.188)),q.p(...p(i,-.188)),q.p(...p(i+1,-.188)),q.p(...p(i+1,.188)),limestone,M.STUCCO)
-  q.pipe(p(i,.212,.062),p(i,-.212,.062),.102,roofTile,M.FRENCH_TILE,.103,7)
+  q.pipe(p(i,.212,.062),p(i,-.212,.062),.102,roofTile,M.TILE,.103,7)
  }
  q.box(0,1.426,.209,1.253,1.138,.119,0x654332,M.PLANK)
  q.front(0,1.426,.276,1.152,1.055,0xe6d7ba,M.MATTE)

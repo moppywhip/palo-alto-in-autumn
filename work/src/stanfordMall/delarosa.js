@@ -263,5 +263,5 @@ export function delarosa(plan){
  tables(q,0,plan,outside,terrace)
  box(plan,q,w-.064,-depth*.5,.122,depth)
  box(plan,q,5.218,-16.879,10.778,5.387)
- fill(plan,q.sub(0,0,0,.004),range(.183,-10.182,4.715,-1.087),0xc88f5d,M.FRENCH_TILE)
+ fill(plan,q.sub(0,0,0,.004),range(.183,-10.182,4.715,-1.087),0xc88f5d,M.QUATREFOIL)
 }

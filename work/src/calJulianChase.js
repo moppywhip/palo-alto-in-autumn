@@ -110,7 +110,7 @@ export function salon(f,l){
  q.box(w/2,3.196,.576,w-.318,.261,1.318,ivory,M.STUCCO)
  q.box(w/2,3.358,.596,w-.289,.092,1.339,sand,M.STONE)
  q.box(6.411,3.501,1.029,5.823,.219,.32,ivory,M.STUCCO,31)
- q.box(6.416,3.632,1.031,5.843,.069,.388,0x9d5d4a,M.FRENCH_TILE,31)
+ q.box(6.416,3.632,1.031,5.843,.069,.388,0x9d5d4a,M.TILE,31)
  q.box(w-.129,1.999,.452,.258,3.736,1.571,ivory,M.STUCCO,31)
  q.box(.104,1.753,.043,.208,3.259,.371,sand,M.STUCCO,15)
  for(const [a,b]of [[.21,3.591],[5.664,w-.29]]){

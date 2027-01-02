@@ -12,7 +12,7 @@ function tiles(q,l){
  const a=-11.681,b=10.691
  const y=(x,z)=>4.674-(z-.305)*.656
  const rect=[a,.305,b,.305,b,-2.976,a,-2.976]
- facet(q,rect,y,tile,M.FRENCH_TILE,.139,cream)
+ facet(q,rect,y,tile,M.TILE,.139,cream)
  skirt(q,rect,y,.139,0x8a4733,M.TILE)
  q.box((a+b)/2,4.525,.127,b-a,.119,.239,cream,M.STUCCO,33)
  q.pipe([a-.048,6.806,-2.96],[b+.048,6.806,-2.96],.102,0x974d39,M.TILE,.104,8)
@@ -22,13 +22,13 @@ function tiles(q,l){
  const r=rng(2098),n=81
  for(let j=0;j<n;j++){
   const x=a+(b-a)*(j+.5)/n,c=tint(tile,r.b(.889,1.214))
-  q.pipe([x,4.631,.358],[x,4.894,-.047],.084,c,M.FRENCH_TILE,.074,l===2?8:5)
+  q.pipe([x,4.631,.358],[x,4.894,-.047],.084,c,M.TILE,.074,l===2?8:5)
   if(l===2){
    q.disk(x,4.631,.412,.066,.047,0x5e372a,M.TILE,9)
    for(let i=1;i<7;i++){
     const z=.268-i*.466
     q.pipe([x,y(x,z)-.043,z],[x,y(x,z-.489)-.062,z-.489],
-     .088,tint(c,r.b(.943,1.064)),M.FRENCH_TILE,.076,6,false)
+     .088,tint(c,r.b(.943,1.064)),M.TILE,.076,6,false)
    }
   }
  }

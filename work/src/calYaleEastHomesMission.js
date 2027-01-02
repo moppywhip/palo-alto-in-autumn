@@ -34,7 +34,7 @@ function spanTiles(q,l){
  const r=rng(901)
  for(let s of [-1,1]){
   const roof=(x)=>3.607-.30934*x*s
-  facet(q,square(s*1.278,-2.092,2.556,4.493),roof,tile,M.FRENCH_TILE,.098,umber)
+  facet(q,square(s*1.278,-2.092,2.556,4.493),roof,tile,M.TILE,.098,umber)
   const nosing=t=>[s*2.557*t,3.64-.798*t,.163+s*.003]
   q.beam(nosing(.012),nosing(.998),.144,.16,sand,M.PLANK)
   if(l)for(let i=0;i<7;i++){

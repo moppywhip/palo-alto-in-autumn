@@ -14,7 +14,7 @@ function twinSlope(q,x,X,z,Z,h,H,c){
  for(let [i,k]of [[z,m],[Z,m]]){
   const plane=[x,i,X,i,X,k,x,k]
   const y=(_,v)=>h+(H-h)*(v-i)/(k-i)
-  facet(q,plane,y,c,M.FRENCH_TILE,.09,plaster)
+  facet(q,plane,y,c,M.TILE,.09,plaster)
   for(let j of [0,2,6]){
    const n=(j+2)%8,a=plane[j],b=plane[j+1],u=plane[n],v=plane[n+1]
    q.b.quad(q.p(a,y(a,b)-.09,b),q.p(u,y(u,v)-.09,v),q.p(u,y(u,v),v),q.p(a,y(a,b),b),cream,M.PLANK)

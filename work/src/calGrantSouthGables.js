@@ -95,14 +95,14 @@ function gable(f,l,x,X,z,Z,h,H,over){
  for(let [i,a]of [[-1,x-cap],[1,X+cap]]){
   const y=u=>H+(ridge-u)*i*m
   const p=[ridge,z-cap,a,z-cap,a,Z+cap,ridge,Z+cap]
-  facet(f,p,y,tile,M.FRENCH_TILE,t,0xaa704b)
+  facet(f,p,y,tile,M.TILE,t,0xaa704b)
   skirt(f,[ridge+i*.014,z-cap,a,z-cap,a,Z+cap,ridge+i*.014,Z+cap],y,t,lip,M.PLANK)
   if(l){
    f.pipe([a,y(a)+.018,z-cap-.036],[a,y(a)+.018,Z+cap+.036],.062,lip,M.METAL,.063,7)
-   for(let v of [z-cap,Z+cap])f.pipe([ridge,H+.025,v],[a,y(a)+.025,v],.059,0xca704b,M.FRENCH_TILE,.061,8)
+   for(let v of [z-cap,Z+cap])f.pipe([ridge,H+.025,v],[a,y(a)+.025,v],.059,0xca704b,M.TILE,.061,8)
   }
  }
- f.pipe([ridge,H+.011,z-cap-.033],[ridge,H+.011,Z+cap+.033],.126,0xb66142,M.FRENCH_TILE,.126,9)
+ f.pipe([ridge,H+.011,z-cap-.033],[ridge,H+.011,Z+cap+.033],.126,0xb66142,M.TILE,.126,9)
  for(let v of [z,Z]){
   const bottom=x===-W?7.914:h<6?5.5425:7.9855
   const p=[f.p(x,bottom,v),f.p(X,bottom,v),f.p(ridge,H-.042,v)]
@@ -201,7 +201,7 @@ function back(f,l,root){
   const p=edge(root,...end.slice(i,i+4),.119,5.358,shade)
   awning(p,l,0,4.138,p.len*.617,1.242,1,1)
  }
- f.b.poly([ring(root,end)],5.351,tile,M.FRENCH_TILE)
+ f.b.poly([ring(root,end)],5.351,tile,M.TILE)
 }
 function draw(b,r,l){
  const f=cal(b),q=house(f)
