@@ -389,11 +389,12 @@ def stops():
     return json.loads(data)
 
 
-def frontages(ids, folder, *, third=False, heights=None):
+def frontages(ids, folder, *, third=False, heights=None, neighbors=None):
     """Make the CPU drawings and derive the three street-level poses."""
     result = subprocess.check_output([
         'node', 'mac/frontage.mjs', str(folder),
-        *(['--heights', str(heights)] if heights else []), *map(str, dict.fromkeys(ids))
+        *(['--heights', str(heights)] if heights else []),
+        *(['--neighbors', str(neighbors)] if neighbors else []), *map(str, dict.fromkeys(ids))
     ], text=True)
     views = json.loads(result)
     if third:
@@ -433,6 +434,8 @@ def main():
     parser.add_argument('views', nargs='*', help='Stop IDs or view groups')
     parser.add_argument('--front', nargs='+', type=int, metavar='ID',
                         help='Draw the current building and find street, walk and side views')
+    parser.add_argument('--neighbors', type=float, metavar='METRES',
+                        help='Include both sides of the same street within this distance of --front')
     parser.add_argument('--heights', type=Path, metavar='GRID',
                         help='Compare --front roof geometry with a local countygrid.py export')
     parser.add_argument('--plan-only', action='store_true',
@@ -471,6 +474,8 @@ def main():
         parser.error('--height needs an --at view')
     if args.app and not (args.app / 'Contents/Resources/scene.js').is_file():
         parser.error('Expected a Palo Alto in Autumn .app')
+    if args.neighbors is not None and (not args.front or not 0 < args.neighbors < float('inf')):
+        parser.error('--neighbors needs --front and a positive distance in metres')
     if args.heights and (not args.front or not args.heights.is_file()):
         parser.error('--heights needs --front and a local height grid')
     if args.front and (args.app or any(i <= 0 for i in args.front)):
@@ -493,7 +498,7 @@ def main():
     if args.at:
         views['journal' if args.photo else 'custom'] = args.at if args.height is None else [*args.at, args.height]
     if args.front:
-        views.update(frontages(args.front, args.out, third=args.third, heights=args.heights))
+        views.update(frontages(args.front, args.out, third=args.third, heights=args.heights, neighbors=args.neighbors))
         print('Plans and measurements in', args.out.resolve())
         if args.plan_only:
             return

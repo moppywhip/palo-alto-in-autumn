@@ -211,6 +211,8 @@ class Incremental(unittest.TestCase):
             views = view.frontages([17, 17, 51], Path('local views'))
             run.assert_called_once_with(['node', 'mac/frontage.mjs', 'local views', '17', '51'], text=True)
             self.assertEqual(views['b17-walk'], [1, 2, 3, 0.1, 1.76])
+            view.frontages([17], Path('plan'), neighbors=42)
+            run.assert_called_with(['node', 'mac/frontage.mjs', 'plan', '--neighbors', '42', '17'], text=True)
             third = view.frontages([17], Path('test'), third=True)
             self.assertEqual(third['b17-walk'], [1, 2, 3, 0.1])
             view.frontages([51, 17], Path('plan'), heights=Path('grid file.json'))

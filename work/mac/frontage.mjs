@@ -12,6 +12,7 @@ import {World} from '../src/world.js'
 import {surveyHomes} from '../src/homeSurvey.js'
 import {localSites} from '../src/localSites.js'
 import {surveyGrid,drawHeights} from './frontageHeights.mjs'
+import {alongStreet,streetCheck} from './frontageReview.mjs'
 import {drawSheet} from './frontageSheet.mjs'
 
 const {hypot,min,max,abs,atan2}=Math
@@ -151,7 +152,7 @@ export function inspect(world,row){
   counts.push(mesh.ii/3)
  }
  const source=surveyHomes.has(id)||localSites[id]?'Site drawing':roof.length?'Fitted roof':'Outline'
- const report={id,source,origin:f.origin,angle:f.angle,front:row[5],width:f.width,outline,extent,
+ const report={id,source,streetCheck:streetCheck(row),origin:f.origin,angle:f.angle,front:row[5],width:f.width,outline,extent,
   neighbors,trees,aprons,drive,driveways,roof,apex,counts,cross,path,views}
  return {report,f,mesh}
 }
@@ -187,10 +188,12 @@ if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const [,path]=ids.splice(0,2)
   grid=surveyGrid(JSON.parse(readFileSync(path,'utf8')))
  }
+ const range=ids[0]==='--neighbors'?Number(ids.splice(0,2)[1]):null
  if(!folder||!ids.length||ids.some(id=>!/^\d{1,10}$/.test(id)))
   throw Error('Expected a destination and numeric building IDs')
  setPrinter(()=>[0,0,1,1])
  const data=JSON.parse(readFileSync('geo/world.json','utf8'))
- const views=describe(new World(data),ids.map(Number),folder,grid)
+ const selected=range===null?ids.map(Number):alongStreet(data,ids.map(Number),range)
+ const views=describe(new World(data),selected,folder,grid)
  process.stdout.write(JSON.stringify(views))
 }

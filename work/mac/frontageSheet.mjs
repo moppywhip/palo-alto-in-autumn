@@ -139,11 +139,11 @@ function profile(ctx,r){
 }
 
 export function drawSheet(world,item){
- const c=createCanvas(1536,982),ctx=c.getContext('2d'),r=item.report
- fill(ctx,paper,0,0,1536,982)
+ const c=createCanvas(1536,1084),ctx=c.getContext('2d'),r=item.report
+ fill(ctx,paper,0,0,c.width,c.height)
  fill(ctx,ink,0,0,1536,95)
  text(ctx,'Building '+r.id,48,61,36,paper,700)
- text(ctx,r.source+'    /    Edge '+r.front+'    /    '+r.width.toFixed(2)+' m',1488,58,22,paper,500,'right')
+ text(ctx,r.streetCheck.label+'    /    '+r.source+'    /    Edge '+r.front+'    /    '+r.width.toFixed(2)+' m',1488,58,22,paper,500,'right')
  text(ctx,'Site plan',48,140,23,ink,700)
  text(ctx,'Front elevation',768,140,23,ink,700)
  text(ctx,'Near mesh in flat colors',1488,140,18,muted,500,'right')
@@ -155,5 +155,12 @@ export function drawSheet(world,item){
  line(ctx,'#d3dacf',1,[[768,847],[1488,847]])
  text(ctx,'Triangles    /    Far, middle and near',768,888,18,muted)
  text(ctx,r.counts.map(n=>n.toLocaleString('en-US')).join('     /     '),768,935,30,ink,600)
+ const check=r.streetCheck
+ fill(ctx,'#e4ebe6',0,965,c.width,119)
+ text(ctx,'Visible',48,1010,20,ink,700)
+ text(ctx,'To check',48,1048,20,orange,700)
+ text(ctx,check.observed||'No comparison recorded for this elevation.',185,1010,20,ink)
+ text(ctx,check.unknown||'Compare a dated street photo with the rendered front, returns and approach.',185,1048,20,ink)
+ if(check.notes)text(ctx,check.notes,1488,1010,18,muted,500,'right')
  return c.toBuffer('image/png')
 }
