@@ -58,6 +58,7 @@ import shriram
 import spilker
 import varian
 import sequoia
+import lomita
 import green_library
 import old_union
 import museum_way
@@ -311,6 +312,7 @@ class District:
         self.spilker = self.in_bounds(*spilker.centre)
         self.varian = self.in_bounds(*varian.centre)
         self.sequoia = self.in_bounds(*sequoia.centre)
+        self.lomita = self.in_bounds(*lomita.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -581,6 +583,9 @@ class District:
                 if self.sequoia and (name in ('ground/terrain.glb','ground/sol-land-memorial-court-terrain-00.glb') or
                         (name=='ground/ground-bundle-png.glb' and ni in (0,150,161,1007))):
                     v,ix=sequoia.excavate(v,ix)
+                if self.lomita and (name in lomita.terrain or
+                        (name=='ground/ground-bundle-png.glb' and ni in lomita.layers)):
+                    v,ix=lomita.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -631,6 +636,12 @@ class District:
                         code=self.library.add(source,{**material,'name':'garden walkway'},category)
                         v['c'][stair,3]=code%256
                         v['n'][stair,3]=code//256-64
+                if self.lomita and name=='ground/ground-bundle-png.glb' and ni in (9,419,1526):
+                    pad=ix[lomita.pedestrian(ni,mid)]
+                    if len(pad):
+                        code=self.library.add(source,{**material,'name':'campus pavement'},category)
+                        v['c'][pad,3]=code%256
+                        v['n'][pad,3]=code//256-64
                 if ni in (1040,1648) and material.get('name')=='ground_eb1b81ca':
                     u,h,vv=frost.local(mid).T
                     risers=ix[(abs(u)<36)&(vv>21.)&(vv<110.)]
@@ -723,6 +734,8 @@ class District:
             varian.install(self)
         if name=='ground/terrain.glb' and self.sequoia:
             sequoia.install(self)
+        if name=='ground/terrain.glb' and self.lomita:
+            lomita.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')
