@@ -238,6 +238,17 @@ npm run view -- village-inside village-corner
 
 `python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. Pair `--at` with `--height Y` for an absolute camera height in metres. The `skyline` cameras look out from above Stanford in eight directions. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
 
+For a house, use its numeric building ID from `geo/world.json`. This works across the city survey. Stanford's separate campus model uses the named views above.
+
+```sh
+python3 mac/view.py --front 49936 67012 --plan-only --out build/views/plan
+python3 mac/view.py --front 49936 67012 --jpeg --out build/views/after
+```
+
+The first command builds one copy of the world in Node and draws a plan, front elevation and ground profile for each building. It skips app staging and Metal. The PNGs use the actual near mesh with flat colors. They omit textures, lighting and instanced vegetation. The companion JSON gives the front edge, roof planes, tree positions, driveway approaches, camera coordinates and triangle counts. The local origin is the center of the front edge. Positive Z points toward the street. Orange shading on the profile shows where a walker would be blocked along that line. A house with an off-center entrance can have a perfectly good path elsewhere.
+
+The second command also captures up to three native views from unobstructed positions on the road and sidewalk. The cameras move if the street or its obstacles change. For an exact comparison after a survey edit, reuse the original JSON camera's first four values with `--at` and the last value with `--height`. The drawings and automatic cameras require current source and cannot be combined with `--app`.
+
 To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
 
 For repeated captures with an existing native viewer such as `build/view` from `npm run view`, point `AUTUMN_READY` at its staged assets. The optional `--warm` step can run alongside sign printing once `scene.js`, `world.json`, `paths.bin` and the campus data are in place. Finish printing and keep all inputs stable during the viewer call.

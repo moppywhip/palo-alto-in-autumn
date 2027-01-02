@@ -204,6 +204,15 @@ class Incremental(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'west'):
             check.pick_trips([campus], ['west', 'up'])
 
+    def test_frontage_shares_one_survey_and_uses_the_player_height_in_third_person(self):
+        data = '{"b17-walk": [1, 2, 3, 0.1, 1.76], "b51-street": [5, 6, 7, 0, 1.63]}'
+        with patch('view.subprocess.check_output', return_value=data) as run:
+            views = view.frontages([17, 17, 51], Path('local views'))
+            run.assert_called_once_with(['node', 'mac/frontage.mjs', 'local views', '17', '51'], text=True)
+            self.assertEqual(views['b17-walk'], [1, 2, 3, 0.1, 1.76])
+            third = view.frontages([17], Path('test'), third=True)
+            self.assertEqual(third['b17-walk'], [1, 2, 3, 0.1])
+
     def test_observation_height_is_local_to_one_camera(self):
         args = type('Options', (), dict(quality=3, light=1, size=(1600, 1000), pan=0, third=False,
                                         benchmark=False, fov=64, time=93))

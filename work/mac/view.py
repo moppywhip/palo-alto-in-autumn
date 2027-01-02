@@ -220,10 +220,23 @@ def stops():
     return json.loads(data)
 
 
+def frontages(ids, folder, *, third=False):
+    """Make the CPU drawings and derive the three street-level poses."""
+    result = subprocess.check_output([
+        'node', 'mac/frontage.mjs', str(folder), *map(str, dict.fromkeys(ids))
+    ], text=True)
+    views = json.loads(result)
+    if third:
+        return {key: pose[:4] for key, pose in views.items()}
+    return views
+
+
 def arguments(views, args):
     frames = 12 + (args.pan or 120) if args.benchmark or args.pan else 14
     options = ['-q', args.quality, '-size', *args.size, '-frames', frames, '-mode', args.light,
                '-time', args.time, '-third' if args.third else '-first']
+    if getattr(args, 'jpeg', False):
+        options.append('-jpeg')
     if args.pan:
         options.extend(['-pan', .004])
     if args.benchmark:
@@ -246,6 +259,11 @@ def main():
     os.chdir(WORK)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('views', nargs='*', help='Stop IDs or view groups')
+    parser.add_argument('--front', nargs='+', type=int, metavar='ID',
+                        help='Draw the current building and find street, walk and side views')
+    parser.add_argument('--plan-only', action='store_true',
+                        help='Only write the CPU drawings and measurements for --front')
+    parser.add_argument('--jpeg', action='store_true', help='Save native shots in JPEG format')
     parser.add_argument('--list', action='store_true', help='List all named views')
     parser.add_argument('--at', nargs=4, type=float, metavar=('X', 'Z', 'YAW', 'PITCH'))
     parser.add_argument('--height', type=float, help='Absolute camera height for --at, in metres')
@@ -267,7 +285,11 @@ def main():
         parser.error('--height needs an --at view')
     if args.app and not (args.app / 'Contents/Resources/scene.js').is_file():
         parser.error('Expected a Palo Alto in Autumn .app')
-    if args.list or not (args.views or args.at):
+    if args.front and (args.app or any(i <= 0 for i in args.front)):
+        parser.error('--front needs positive building IDs and the current workspace')
+    if args.plan_only and (not args.front or args.views or args.at or args.benchmark or args.pan):
+        parser.error('Use --plan-only with --front by itself')
+    if args.list or not (args.views or args.at or args.front):
         print('Groups  ', *STUDIES)
         print('Map     ', *stops())
         return
@@ -282,6 +304,13 @@ def main():
             parser.error(f'Unknown view {name}. Use --list for available names.')
     if args.at:
         views['custom'] = args.at if args.height is None else [*args.at, args.height]
+    if args.front:
+        views.update(frontages(args.front, args.out, third=args.third))
+        print('Plans and measurements in', args.out.resolve())
+        if args.plan_only:
+            return
+        if not views:
+            parser.error('No clear cameras on this frontage. Pick --at using the site plan.')
     try:
         options = arguments(views, args)
     except ValueError as error:
