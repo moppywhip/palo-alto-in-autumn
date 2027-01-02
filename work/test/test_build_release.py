@@ -75,3 +75,27 @@ class ReleaseTest(unittest.TestCase):
             bytes(128) if '/latest/download/' in url else self.fetch(url, start))
         with self.assertRaisesRegex(ValueError, 'Download differs'):
             release.check(self.folder, self.commit)
+
+    def test_update_download_page_only_after_verification(self):
+        page = self.folder / 'index.html'
+        previous = self.url.replace('55.22', '55')
+        notes = f'href="{release.RELEASES}/tag/preview-55"'
+        movie = f'href="{release.RELEASES}/download/preview-54.2/film.mp4"'
+        html = f'Preview 55 <b>·</b> 2.06&nbsp;GB href="{previous}" {notes} {movie} {notes}'
+        page.write_text(html)
+        with self.assertRaisesRegex(ValueError, 'public'):
+            release.check(self.folder, page=page)
+        with self.assertRaisesRegex(ValueError, 'incomplete'), patch.dict(self.asset, state='new'):
+            release.check(self.folder, self.commit, page=page)
+        self.assertEqual(page.read_text(), html)
+        release.check(self.folder, self.commit, page=page)
+        updated = page.read_text()
+        self.assertIn(self.url, updated)
+        self.assertEqual(updated.count('/tag/preview-55.22"'), 2)
+        self.assertIn(movie, updated)
+        self.assertIn('Preview 55.22 <b>·</b> 0.00&nbsp;GB', updated)
+        self.assertEqual(release.page_text(updated, '55.22', len(self.zip)), updated)
+        self.assertIn('1.60&nbsp;GB', release.page_text(html, '55.22', 1_597_501_836))
+        for stale in (html.replace(previous, '#'), html.replace(notes, ''), html * 2):
+            with self.assertRaises(ValueError):
+                release.page_text(stale, '55.22', len(self.zip))

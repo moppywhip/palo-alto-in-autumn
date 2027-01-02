@@ -36,7 +36,26 @@ def fetch(url, start=None):
         '--max-time', '35', '--retry', '2', *flags, url])
 
 
-def check(folder, revision=None):
+def page_text(html, number, size):
+    """Keep the download, both checksum/notes links and the size in sync.
+
+    Only update the Mac release. The trailer is hosted on an older tag.
+    Refuse an unfamiliar page instead of partially updating its links.
+    """
+    label = r'Preview (\d+(?:\.\d+)?) <b>·</b> \d+\.\d+&nbsp;GB'
+    matches = list(re.finditer(label, html))
+    require(len(matches) == 1, 'Expected one Mac download label')
+    old = matches[0].group(1)
+    html = re.sub(label, f'Preview {number} <b>·</b> {size/1e9:.2f}&nbsp;GB', html)
+    for suffix, count in (('download/preview-{}/' + ZIP_NAME, 1), ('tag/preview-{}', 2)):
+        link = 'href="' + RELEASES + '/' + suffix + '"'
+        require(html.count(link.format(old)) == count, 'Check the Mac release links on the site')
+        html = html.replace(link.format(old), link.format(number))
+    return html
+
+
+def check(folder, revision=None, *, page=None):
+    require(not page or revision, 'Verify the public release before changing the game page')
     path = folder / ZIP_NAME
     with ZipFile(path) as z:
         infos = [name for name in z.namelist() if name.endswith('.app/Contents/Info.plist')]
@@ -82,11 +101,19 @@ def check(folder, revision=None):
             f.seek(start)
             require(fetch(link, start) == f.read(128), f'Download differs at byte {start}')
     print('Verified', revision, url)
+    if page:
+        original = page.read_text(encoding='utf-8')
+        refreshed = page_text(original, number, size)
+        if refreshed != original:
+            page.write_text(refreshed, encoding='utf-8')
+            print('Updated', page, 'for review')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('--public', metavar='REVISION', help='Check the latest GitHub release')
+    parser.add_argument('--page', type=Path, metavar='INDEX',
+                        help='After verification, update a local gh-pages index.html for review')
     args = parser.parse_args()
-    check(args.folder, args.public)
+    check(args.folder, args.public, page=args.page)
