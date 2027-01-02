@@ -1,10 +1,38 @@
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {apron,connection,grade} from '../src/aprons.js'
-import {Batch,inside,projectToSegment,bounds} from '../src/mesh.js'
+import {apron,aprons,connection,grade} from '../src/aprons.js'
+import {Batch,Frame,inside,projectToSegment,bounds} from '../src/mesh.js'
 import {box} from './parkedCars.mjs'
 import {World} from '../src/world.js'
 import {onRamp} from '../src/crosswalk.js'
+// Moving an otherwise identical curb's tile boundary across a driveway
+// must not narrow it, shift the ramp or move a piece to the other tile.
+function splitGutter(offset,reverse,tilt=0){
+ const paths=[[-13,0,offset,0],[offset,0,12,tilt]]
+ if(reverse)paths.reverse()
+ const ground={
+  city:{k:paths,s:[[0,[-14,0,13,0,13,8,-14,8]]]},
+  drives:[-6,0,7].map((x,i)=>({id:i+1,f:new Frame(null,x,5,Math.PI),drive:[0,0,i===1?5.4:3],ds:5})),
+  occupied:()=>false,acrossLanding:()=>false,skin:(_,z)=>z<0?1:z>1.74?2:0
+ }
+ aprons(ground,()=>{})
+ return ground
+}
+for(const offset of [-2.1,-.36,0,.49,2.5]){
+ for(const reverse of [true,false]){
+  const {aprons:ramps,curbCuts:cuts}=splitGutter(offset,reverse)
+  const mid=ramps.find(a=>a[7]===2)
+  assert.equal(ramps.length,3)
+  assert(mid&&Math.abs(mid[0])<.001&&mid[4]>2.91)
+  if(reverse)cuts.reverse()
+  assert.equal(cuts[0].length,2)
+  assert.equal(cuts[1].length,2)
+  assert(Math.abs(cuts[0][1].at(-2)+mid[4])<.001)
+  assert(Math.abs(cuts[1][0][0]-mid[4])<.001)
+ }
+}
+assert(!splitGutter(0,false,.3).aprons.some(k=>k[7]===2),'opening bent around a corner')
+
 const d=JSON.parse(readFileSync('geo/world.json')),world=new World(d,null),nav=world.nav
 const {abs,hypot}=Math
 const served=nav.drives.filter(a=>connection(a.drive)),shared=nav.aprons.filter(k=>k[9])

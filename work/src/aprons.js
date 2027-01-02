@@ -4,9 +4,9 @@
 /** @import {Batch} from './mesh.js' */
 /**
  * @typedef {{x:number,z:number}} Position
- * @typedef {Position & {u:number,v:number,d:number,p:Outline,i:number}} Segment
+ * @typedef {Position & {u:number,v:number,d:number,p:Outline,i:number,prev?:Segment,next?:Segment}} Segment
  * @typedef {Position & {line:Segment,d:number}} Projection
- * @typedef {{j:number,d:number,a:number,b:number,X:number,Z:number,ax:number,az:number,bx:number,bz:number}} Cut
+ * @typedef {{j:number,d:number,a:number,b:number,X:number,Z:number,ax:number,az:number,bx:number,bz:number,atStart?:boolean,atEnd?:boolean}} Cut
  * @typedef {Map<Outline,Cut[]>} Cuts
  */
 
@@ -34,6 +34,17 @@ function rise(k,a,b){
 function streets(){
  /** @type {Map<number,Segment[]>} */
  const cells=new Map()
+ // The city splits a few long straight curbs at survey boundaries. Link
+ // only coincident endpoints with the same direction of travel. Curves,
+ // closed rings and opposing corners must still stop the cut.
+ /** @type {Map<string,Segment>} */
+ const starts=new Map(),ends=new Map()
+ /** @param {Segment|undefined} a @param {Segment|undefined} b */
+ function link(a,b){
+  if(!a||!b||a.p===b.p||a.u*b.u+a.v*b.v<.99999||abs(a.u*b.v-a.v*b.u)>.0002)return
+  a.next=b
+  b.prev=a
+ }
  /** @param {number} i @param {number} j */
  const bin=(i,j)=>i*1000+j
  /** @param {number} x */
@@ -53,6 +64,16 @@ function streets(){
     const d=hypot(X-x,Z-z)
     if(d<2.94)continue
     const segment={x,z,u:(X-x)/d,v:(Z-z)/d,d,p,i}
+    if(!loop&&i===0){
+     const key=x+','+z
+     starts.set(key,segment)
+     link(ends.get(key),segment)
+    }
+    if(!loop&&j===p.length-2){
+     const key=X+','+Z
+     ends.set(key,segment)
+     link(segment,starts.get(key))
+    }
     for(let a=coord(min(x,X)-1.2);a<=coord(max(x,X)+1.2);a++){
      for(let b=coord(min(z,Z)-1.2);b<=coord(max(z,Z)+1.2);b++)put(a,b,segment)
     }
@@ -66,7 +87,9 @@ function streets(){
    let selected=null,distance=error
    for(let line of cells.get(bin(coord(x),coord(z)))||[]){
     const dx=x-line.x,dz=z-line.z,d=dx*line.u+dz*line.v
-    if(d<w+.097||d>line.d-w-.097||abs(u*line.u+v*line.v)<.987)continue
+    if(d<0||d>line.d||abs(u*line.u+v*line.v)<.987)continue
+    if(d<w+.097&&(!line.prev||d>=w||d+line.prev.d<w+.097))continue
+    if(d>line.d-w-.097&&(!line.next||d+w<=line.d||d+w>line.d+line.next.d-.097))continue
     const s=dz*line.u-dx*line.v
     if(abs(s)>=distance)continue
     distance=abs(s)
@@ -81,22 +104,35 @@ function streets(){
  * @param {number} depth @param {number} u @param {number} v
  */
 function edit(collection,link,w,depth,u,v){
- let p=link.line.p
- let records=collection.get(p)
- if(!records)collection.set(p,records=[])
- let {x,z,d,line}=link,a=x-line.u*w,b=z-line.v*w,X=x+line.u*w,Z=z+line.v*w
- records.push({j:line.i,d,a,b,X,Z,ax:a-v*depth,az:b+u*depth,bx:X-v*depth,bz:Z+u*depth})
+ const {line,d}=link
+ // Keep each piece with its original tile. When an opening crosses
+ // the join, trim up to the endpoint on one and from it on the other.
+ /** @param {Segment} part @param {number} lo @param {number} hi */
+ function cut(part,lo,hi){
+  let records=collection.get(part.p)
+  if(!records)collection.set(part.p,records=[])
+  const a=part.x+lo*part.u,b=part.z+lo*part.v,X=part.x+hi*part.u,Z=part.z+hi*part.v
+  records.push({j:part.i,d:lo,a,b,X,Z,ax:a-v*depth,az:b+u*depth,bx:X-v*depth,bz:Z+u*depth,
+   atStart:lo===0,atEnd:hi===part.d})
+ }
+ if(d<w&&line.prev)cut(line.prev,line.prev.d+d-w,line.prev.d)
+ cut(line,max(0,d-w),min(line.d,d+w))
+ if(d+w>line.d&&line.next)cut(line.next,0,d+w-line.d)
 }
 /** @param {Outline} p @param {Cut[]|undefined} edits @param {boolean} isPolygon */
 function split(p,edits,isPolygon){
  if(!edits)return [p]
- let out=[],v=[],i=0
+ /** @type {number[]} */
+ let v=[]
+ let out=[],i=0
  edits.sort((a,b)=>a.j-b.j||a.d-b.d)
- for(let {j,a,b,ax,az,bx,bz,X,Z}of edits){
+ for(let {j,a,b,ax,az,bx,bz,X,Z,atStart,atEnd}of edits){
+  if(atStart){v=[X,Z];i=2;continue}
   while(i<=j)v.push(p[i++],p[i++])
   v.push(a,b)
   if(isPolygon)v.push(ax,az,bx,bz)
   else{out.push(v);v=[]}
+  if(atEnd)return out
   v.push(X,Z)
  }
  while(i<p.length)v.push(p[i++])
