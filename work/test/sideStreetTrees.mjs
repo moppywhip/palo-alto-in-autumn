@@ -18,7 +18,7 @@ const start=firstMeasured+avenueRecords.length
 const all=world.t.filter(t=>t[10]>=start)
 const streets=sideStreetRecords.concat(calAveRecords)
 assert.equal(sideStreetRecords.length,81)
-assert.equal(calAveRecords.length,83)
+assert.equal(calAveRecords.length,94)
 assert.equal(all.length,streets.length)
 // A wide crown should not widen the obstacle on the sidewalk. Check
 // the swept wood and a walker's narrower stance near the roots against
