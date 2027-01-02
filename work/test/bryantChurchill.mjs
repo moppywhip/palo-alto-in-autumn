@@ -32,7 +32,7 @@ for(const x of [162.38,162.78,163.21]){
 
 {
  const {walk,paving,place}=site(50946,[130,1434,167,1461],[7.152,7.26,7.26],17800)
- const cuts=g.aprons.filter(c=>[50945,50946].includes(c[7]))
+ const cuts=g.aprons.filter(c=>[50945,50946].includes(c[7])&&c[0]>163)
  assert.equal(cuts.length,2)
  const [[x,z,,,w],[X,Z,,,W]]=cuts
  assert(Math.hypot(x-X,z-Z)>w+W+.32,'garage shares a cut with the house next door')
@@ -56,4 +56,40 @@ for(const x of [162.38,162.78,163.21]){
  }
  paving([[.46,12.91,M.AGGREGATE],[.72,8.38,M.AGGREGATE],[0,2.54,M.AGGREGATE],
   [.22,1.402,M.BRICKWALK],[.22,.942,M.BRICKWALK],[.727,.714,M.BRICKWALK]])
+}
+
+{
+ const {place,walk,paving}=site(50945,[130,1409,166,1438],8.27,24500)
+ const [side]=g.aprons.filter(c=>c[7]===50945&&c[1]<1411)
+ assert(side&&Math.abs(side[0]-138)<.2&&side[4]>3.38)
+ assert(g.occupied(149.228,1414.92,.18),'trunk missing on Churchill')
+ assert(g.occupied(...place(10.598,-17.287),.25),'side gate missing')
+ for(const z of [1411.87,1412.35,1412.97]){
+  const y=follow(g,[[131.53,z],[162.61,z]])
+  assert(y.every(h=>h===.139),'broken Churchill sidewalk at '+z)
+ }
+ for(const offset of [-.43,0,.43]){
+  const path=[[-1.036,7.89],[-1.036,4.925],[-1.212,2.15],[-1.212,-1.196]]
+  const y=walk(path.map(([x,z])=>[x+offset,z]))
+  assert.deepEqual([...new Set(y.map(h=>Math.round(h*1000)))],[139,144,310,477,644,811])
+ }
+ // Pass between posts and siding across the full recessed porch.
+ for(const direction of [-1,1]){
+  const ends=[[-8.137,-.955],[5.736,-.955]]
+  assert(walk(direction<0?ends.reverse():ends).every(h=>Math.abs(h-.811)<.001))
+ }
+ assert(g.inside(...place(-1.201,-1.932)),'walk through the front door')
+ assert(g.occupied(...place(-5.71,.504),.26),'walk through the balustrade')
+ assert(g.inside(...place(7.067,-.504)),'missing enclosed end of the porch')
+ paving([[-1.099,5.647,M.BRICKWALK],[-1.157,2.704,M.BRICKWALK],
+  [-1.212,1.232,M.BRICKWALK],[-1.167,.519,M.PLANK],[-1.171,-.771,M.PLANK],
+  [9.065,-16.916,M.AGGREGATE]])
+}
+
+for(const [id,start,end,top,back] of [[50946,.5,-1.521,.249,-2.163],[67012,4.11,-.565,.6,-1.249]]){
+ const f=facing(null,homes.get(id))
+ const point=z=>{const [x,,y]=f.p(0,0,z);return [x,y]}
+ const path=[point(start),point(end)]
+ assert(follow(g,path).every(h=>Math.abs(h-top)<.001))
+ assert(g.inside(...point(back)),'no back wall at the inset door of '+id)
 }

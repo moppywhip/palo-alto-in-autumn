@@ -33,6 +33,32 @@ export function registerYard(nav,f,[left,back,right,front],grade){
  }
  index(nav.stoops,x-r,z-r,x+r,z+r,sample)
 }
+// For an accessible covered porch the survey follows the roof edge,
+// while the solid part of the house begins at the recessed door.
+// Keep the same outline for the mesh. Replace the collision edge alone.
+/** @param {Obstacles} nav @param {Placement} f
+ * @param {import('../types/geometry.js').Outline} shell
+ * @param {number} edge @param {HomePlan} o */
+export function porchFootprint(nav,f,shell,edge,o){
+ if(!o.inset||!o.walkable)return shell
+ const [left,right,depth]=o.inset
+ const i=edge*2,j=(i+2)%shell.length
+ const width=Math.hypot(shell[i]-shell[j],shell[i+1]-shell[j+1])
+ const [a,,b]=f.p(left,0,-depth),[u,,v]=f.p(right,0,-depth)
+ const [x,,z]=f.p(left,0,0),[X,,Z]=f.p(right,0,0)
+ const remainder=shell.slice(j).concat(shell.slice(0,j))
+ const outline=[]
+ // The end posts can line up with the outside corner. In that case
+ // keep just a rail, with no doubled-back length in the solid polygon.
+ if(left> -width*.5+.02)outline.push(shell[i],shell[i+1],x,z)
+ else nav.wall(x,z,a,b,.064)
+ outline.push(a,b,u,v)
+ if(right<width*.5-.02)outline.push(X,Z,shell[j],shell[j+1])
+ else nav.wall(u,v,X,Z,.064)
+ registerYard(nav,f,[left,-depth,right,0],()=>o.base+.007)
+ return outline.concat(remainder.slice(2,-2))
+}
+
 /**
  * Follow the same curved path as gardenWalk. Depth increases from the
  * steps toward the street. Index each span separately so that beds inside

@@ -49,6 +49,10 @@ interface Plan {
  driveMaterial?:Material
  // A drive can fan out beside the door before narrowing toward a displaced curb cut.
  driveHead?:[left:number,right:number,depth:number,color:number]
+ lap?:number
+ fenceGaps?:number[]
+ // Extra planting clearance in local metres, usually along a second street.
+ court?:[left:number,right:number,front:number,rear:number]
  flushTrim?:boolean
 }
 type Facade = {f:Frame,w:number}
@@ -62,5 +66,5 @@ export type FacadeDetail = (...args:Args<Facade>)=>void
 export type PorchDetail = (...args:Args<Recess>)=>void
 export type HomePlan = Plan & (
  | {inset?:never,detail:FacadeDetail}
- | {inset:[left:number,right:number,depth:number],openSky?:boolean,portico?:boolean,detail:PorchDetail}
+ | {inset:[left:number,right:number,depth:number],openSky?:boolean,portico?:boolean,openDeck?:boolean,detail:PorchDetail}
 )

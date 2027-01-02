@@ -50,7 +50,7 @@ export const palmArcade={
   // of the neighbour. Match the two garage bays under the lower hip.
   streetDrive:[drive,0,width],driveMaterial:M.AGGREGATE,
   driveHead:[gateLeft,gateRight,turn,pavers],sideLights:{11:false},
-  inset:[-1.245,1.281,2.096],deck:0x795137,panes:1,glass:0x6b7776,
+  openDeck:true,inset:[-1.245,1.281,2.096],deck:0x795137,panes:1,glass:0x6b7776,
   step:[gate,2.436,1,.488],walkable:true,stepMaterial:M.STONE,treads:pavers,
   curved:true,walk:pavers,detail:arcade}
 }

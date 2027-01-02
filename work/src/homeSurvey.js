@@ -1,6 +1,7 @@
 // Sites described in the street elevation frame. Public walks and
 // collision geometry use the same registers as the three mesh passes.
 import {lincolnPitches,lincolnOutlines} from '../geo/lincolnPitches.js'
+import {porchFootprint} from './stoops.js'
 import {edge} from './mesh.js'
 import {rng} from './palette.js'
 import {facing,cottage,yard} from './porchFrame.js'
@@ -21,12 +22,13 @@ import {lincolnArcade} from './lincolnArcade.js'
 import {lincolnCourt} from './lincolnCourt.js'
 import {waverleyStucco} from './lincolnStucco.js'
 import {southgateFronts} from './southgateFronts.js'
+import {bryantVeranda,churchillTree} from './bryantVeranda.js'
 import {bryantDormer} from './bryantDormer.js'
 import {palmArcade,bryantPalms} from './bryantPalms.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer,bryantVeranda]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -39,6 +41,7 @@ export function prepareHomes(data){
  lincolnPalms(data)
  melvillePalms(data)
  bryantPalms(data)
+ churchillTree(data)
  const frontages=[]
  data.surveyHomeCars=[]
  for(const row of data.b){
@@ -107,6 +110,13 @@ export function prepareHomes(data){
   out.push(data.shrub[i],data.shrub[i+1],data.shrub[i+2])
  }
  data.shrub=out
+}
+
+export function homeFootprint(nav,row){
+ const plan=surveyHomes.get(row[0])
+ if(!plan?.openDeck)return row[4]
+ const i=plan.entranceEdge??row[5]
+ return porchFootprint(nav,facing(null,row,i),row[4],i,plan)
 }
 
 export function surveyHome(b,row,l,nav){

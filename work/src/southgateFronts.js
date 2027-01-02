@@ -33,7 +33,7 @@ export const southgateFronts={
  ...escobita,...escobitaCourt,...mariposa,
  67012:{side:M.STUCCO,color:plaster,skirt:plaster,trim:0xe7ded0,sill:0xd7cbb9,noVents:true,
   base:patio,ceiling:2.982,panes:1,glass:0x84928d,shingles:oxide,finish:M.TILE,flatColor:0x958c7b,
-  inset:[-.951,.951,1.143],sideLights:{9:false,11:false,12:false},
+  openDeck:true,inset:[-.951,.951,1.143],sideLights:{9:false,11:false,12:false},
   deck:brick,walk:brick,step:[0,walkWidth,3,.31],landing:stepZ,curved:true,walkable:true,
   stepBase:approach,treads:brick,stepMaterial:M.BRICKWALK,driveMaterial:M.CONCRETE,
   parking(f){

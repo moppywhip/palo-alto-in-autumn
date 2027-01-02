@@ -129,6 +129,7 @@ import {indoorWalls} from './towerStudyPlan.js'
 import {towerFootprint,schoolFurniture,stairsAt} from './schoolFrame.js'
 import {heights} from './land.js'
 import {house} from './house.js'
+import {homeFootprint} from './homeSurvey.js'
 import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
@@ -308,7 +309,7 @@ export class Grounds extends Obstacles{
    if(id===1004||id===1005)continue // The gallery and taproom share the lobby's recessed street wall.
    // Office door at 380 and the white arches at 384 and 394 clear
    // 1.05–1.07 m. Use jamb depth rather than the usual retail trim.
-   this.poly(foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
+   this.poly(k===0||k===1?homeFootprint(this,rec):foot,(id===59390||id===59389||id===66861)?.136:k===2?.245:.14)
    if(k===0||k===1||eastHomes[id])house(null,rec,0,this)
   }
   this.fenceParts=sharedFences(this)
