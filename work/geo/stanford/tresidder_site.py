@@ -33,11 +33,12 @@ class Front:
 
 # In order from the Lagunita Drive stairs, around the two re-entrant
 # corners to the north end of the dining room.
-market = Front((-97.347,-142.832),(-97.26,-117.089))
+rooms = json.loads(Path(__file__).with_name('tresidder.json').read_text())
 coffee_plan = json.loads(Path(__file__).with_name('coho_seats.json').read_text())
+market = Front(*rooms['market']['ends'])
 west = Front(*coffee_plan['front'])
-east = Front((-142.84,-84.769),(-96.911,-100.413))
-dining = Front((-96.911,-100.413),(-60.244,-100.459))
+east = Front(*rooms['east']['ends'])
+dining = Front(*rooms['dining']['ends'])
 patios = market,west,east,dining
 
 
@@ -59,18 +60,9 @@ def retain_front(name,v,ix):
 # toward Lagunita. Break the shop floors at changes in grade rather than
 # leaving a continuous sill through the uphill windows. Each tuple gives
 # the right jamb, floor elevation, and optional centre of a paired door.
-bays = {
-    west: ((8.21,12.824,3.761),(15.78,12.856,10.133),(24.698,12.999,21.154),
-           (32.753,13.255,None),(36.728,13.464,35.206),(39.485,13.676,None),
-           (43.57,13.902,42.194),(48.388,14.215,None),(west.length,14.567,None)),
-    east: ((7.319,14.398,1.278),(15.566,14.037,None),(21.459,13.477,16.799),
-           (28.937,13.239,None),(34.912,13.035,32.058),(39.195,12.882,37.23),
-           (44.968,12.871,43.446),(east.length,12.841,None)),
-    dining: ((6.295,12.821,3.004),(12.223,12.805,None),(18.386,12.808,16.013),
-             (25.133,12.799,None),(31.105,12.806,None),(dining.length,12.844,33.568)),
-    market: ((6.44,12.965,None),(12.848,12.858,9.184),(19.727,12.817,15.845),
-             (market.length,12.805,None)),
-}
+bays = {side: [(side.length if x is None else x,y,door)
+               for x,y,door in rooms[key]['bays']]
+        for side,key in zip(patios,('market','west','east','dining'))}
 
 
 def sections(front):

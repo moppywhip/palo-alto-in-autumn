@@ -13,6 +13,15 @@ From the Claw, take the broad steps or either side approach through the tiled ar
 
 The movable furniture represents an autumn day on campus. Its exact arrangement, the visitors, notices and menus are illustrative. The signs and illuminated shop windows use original lettering, geometric marks and drawings. No photographs, aerial tiles or trade logos are included. The project covers the exteriors, arcades, outside stairs and balcony. You can see into the lounge through all three entrances. The lounge is closed to the player. At Tresidder the Coffee House has two open entrances. The other shop entrances remain closed.
 
+## Shops along the covered walks
+
+Four strings of shop windows turn around the gallery corners. The survey fixes the eaves, columns, grades and outer wall lines. The interior divisions, counters, merchandise, displays and people are an interpretation of a visit during term time. CoHo is open to the player. The remaining shop doors stay closed. The two sides of the food court represent views into the same group of businesses. They do not form a connected walkable interior.
+
+* The [Campus Access Guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-300) and the [Campus Bike Shop’s photographs](https://www.campusbikeshop.com/articles/our-new-shop-in-tresidder-pg53.htm) informed the entrances, the white hanging blade sign and the repair shop beside CoHo. The plinths, repair stands, helmets and D locks were modeled here.
+* The [Stanford Student Store](https://www.sse.stanford.edu/ventures/student-store) and [Tresidder directory](https://tresidder.stanford.edu/tresidder-memorial-union) helped identify the clothing displays, credit union and meeting services. Cross-check the [interior photographs](https://img.restaurantguru.com/c8b4-Restaurant-Tresidder-Memorial-Union-interior-1.jpg) for the white cubbies, red shirts and dark pendants.
+* [Stanford Dining](https://rde.stanford.edu/dining-hospitality/union-square-tresidder-memorial-union) lists the food stands and the Decadence Mini Market. The [Union Square photograph](https://rde.stanford.edu/sites/default/files/styles/half_width/public/2025-04/2017UnionSquare1.jpeg?itok=3Z3Xmwlb) informed the high lettering, register island and ceiling panels. The displays suggest the types of food served. They are not a full menu or a statement of prices.
+* `tresidder.json` and the Coffee House frontage define the room coordinates used by the baker and the actors. Keep the shop-floor heights in sync with the small lighting regions in `mac/OldUnion.metal`. All signage and menu panels are drawn at build time. Reference photographs are not packed into the game.
+
 ## The Coffee House
 
 The west patio connects to the east one through CoHo. The entrance widths, the precise division of the shops and the incline down to the seating area are estimates fitted to the exterior walls and the two different pavement heights. The public [access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-300), [campus directory](https://tresidder.stanford.edu/tresidder-memorial-union), campus mesh and OpenStreetMap points constrain the placement.
@@ -33,6 +42,7 @@ The west patio connects to the east one through CoHo. The entrance widths, the p
 source work/env
 cd work
 "$PY" test/old_union_walk.py
+"$PY" test/tresidder_windows.py
 node test/old_union_seats.mjs
 node test/cohoOrders.mjs
 "$PY" mac/check.py water

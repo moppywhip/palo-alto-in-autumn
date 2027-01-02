@@ -2,6 +2,7 @@
 // Angles in the plan are facings. The three seating types have different
 // seat pitches and approach directions, shared with old_union_seating.py.
 import plan from '../geo/stanford/old_union_seats.json' with {type:'json'}
+import shops from '../geo/stanford/tresidder.json' with {type:'json'}
 import coffee from '../geo/stanford/coho_seats.json' with {type:'json'}
 import {connected} from './campusBoundary.js'
 import {cos,sin,rng} from './palette.js'
@@ -68,6 +69,18 @@ export function oldUnionVisitors(crowd){
  for(const [x,d,k,c,act,turn] of [[36.138,5.178,26,0x3d302e,talk,-.187],[37.194,9.657,32,0x26383a,browsing,.245]]){
   const q=cafeFrame(x,d,Math.PI+turn)
   crowd.static.push({...roster.design(act,k),x:q.x,z:q.z,a:q.a,y:13.481,c})
+ }
+ // Windows along both patios and the food court have several floor
+ // levels. Locate visitors from the same jambs and sills as the baker.
+ for(const shop of Object.values(shops)){
+  const [[x0,z0],[x1,z1]]=shop.ends??coffee.front
+  const yaw=Math.atan2(z1-z0,x1-x0),u=cos(yaw),v=sin(yaw)
+  for(const [x,d,a,k,shirt] of shop.people){
+   const at=position(x0+u*x+v*d,z0+v*x-u*d)
+   const [,y]=shop.bays.find(([end])=>end===null||x<end)
+   const style=roster.design(k%3===0?talk:browsing,k)
+   crowd.static.push({...style,...at,a:frame+yaw-a,y,c:parseInt(shirt,16)})
+  }
  }
  crowd.r=original
 }

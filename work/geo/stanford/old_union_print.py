@@ -8,8 +8,8 @@ from pieces import print_word, typeset
 cardinal = (136,29,47)
 linen = (248,243,221)
 oxide = (52,44,38)
-columns = ('Subway','Union Square','Starbucks Coffee','Jamba Juice',
-           'CoHo','Campus Bike Shop','Tresidder Marketplace')
+columns = ('Subway','Union Square','Starbucks Coffee','Jamba',
+           'CoHo','Campus Bike Shop','Decadence')
 
 
 def directories():

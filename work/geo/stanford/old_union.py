@@ -16,6 +16,8 @@ from old_union_stair import hall, retain, landing, guard
 from old_union_tresidder import storefronts, garden, bikes
 from tresidder_site import floors, frontage
 import coho
+from tresidder_shops import stores
+from tresidder_dining import food_windows
 from coho_piano import grand
 from coho_counter import counters
 
@@ -46,6 +48,8 @@ def fittings():
     grand(p)
     counters(p)
     storefronts(p)
+    yield from stores(p)
+    food_windows(p)
     garden(p)
     guard(p)
     yield from p.finish()

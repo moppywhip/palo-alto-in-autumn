@@ -55,15 +55,13 @@ def placard(p,q,d,which,y):
 def storefronts(p):
     columns(p)
     # Small fascia boards in the shadow of the balcony.
-    for q,d,y,w,text in ((east.at(3.246,0.),east.u,16.748,3.061,3),
-                         (east.at(16.799,0.),east.u,16.012,1.554,4),
-                         (west.at(42.194,0.),west.u,16.476,3.061,3),
+    for q,d,y,w,text in ((east.at(16.799,0.),east.u,16.012,1.554,4),
                          (west.at(35.206,0.),west.u,16.004,1.554,4)):
         r = q+along(d,0.,.168)
         for side in (-1.,1.):
             bracket = q+along(d,w*.357*side,.083)
             p.box(bracket,.064,.153,y,.239,iron,d,bronze)
-        p.box(r,w+.309,.067,y-.092,.446,iron if text==3 else (108,49,32),d,'wood')
+        p.box(r,w+.309,.067,y-.092,.446,(108,49,32),d,'wood')
         letter(p,r+along(d,0.,.036),d,text,w,y,.25)
     for q,d,side in ((west.at(31.379,-1.387),west.u,1),
                      ((-98.338,-129.38),north,0),(east.at(18.479,-1.214),east.u,1)):

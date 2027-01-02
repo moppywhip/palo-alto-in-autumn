@@ -171,3 +171,61 @@ __attribute__((noinline)) float3 coffeeLight(float3 p,float3 n,float3 v,float3 b
  float reach=smoothstep(-.58f,.39f,min(q.y,15.874f-q.y));
  return (base*fill+amber*gloss*polish)*ao*reach*(1.f-.81f*cover);
 }
+
+// The shop illumination is confined to the ground-floor window bays.
+// Use the measured gallery axes so the fill dies at each door sill and
+// stays off the arcade, lawn and occupied terrace above the ceiling.
+__attribute__((noinline)) float3 retailUnionLight(float3 p,float3 n,float3 v,float dusk,int m){
+ float2 w=tresidderCoord(p.xz-float2(-2214.85014f,832.2588f));
+ float2 u=tresidderU;
+ float2 q=w;
+ float span=53.576f;
+ float floor=12.824f;
+ float3 tint=float3(1.f,.91f,.813f);
+ if(w.x>-.06f&&w.y>-.06f&&w.x<53.58f&&w.y<15.9f&&(w.x>5.06f||w.y<7.96f)){
+  bool front=w.y<7.95f;
+  if(!front){q=float2(53.576f-w.x,15.897f-.0006f*w.x-w.y);u=-u;}
+  if(w.x>24.633f&&w.x<(front?36.79f:38.03f))return 0.f;
+  if(front&&w.x<39.51f&&w.x>36.79f){
+   if(w.y>1.781f)return 0.f;
+   floor=13.676f;
+  }else if(w.x>38.f){
+   floor=front?(w.x<43.57f?13.902f:w.x<48.388f?14.215f:14.567f):(q.x<7.319f?14.398f:14.037f);
+   tint=float3(.865f,.939f,1.f);
+  }else if(front){
+   floor=w.x<8.21f?12.824f:w.x<15.78f?12.856f:12.999f;
+   if(w.x>15.78f)tint=float3(1.22f,1.183f,1.151f);
+  }else{
+   floor=q.x<34.91f?13.035f:12.865f;
+   tint=q.x<34.91f?float3(1.22f,1.183f,1.151f):float3(1.084f,.812f,.565f);
+  }
+ }else{
+  float2 d=p.xz-float2(-2207.90553f,847.42399f);
+  u=float2(.91721705f,-.39838786f);
+  q=float2(dot(d,u),dot(d,float2(u.y,-u.x)));
+  span=36.667f;
+  if(q.y>14.f){
+   u=float2(.40033606f,.9163684f);
+   d=p.xz-float2(-2225.15605f,808.66859f);
+   q=float2(dot(d,u),dot(d,float2(u.y,-u.x)));
+   span=25.743f;
+   floor=q.x<6.44f?12.965f:q.x<12.848f?12.858f:12.805f;
+  }else if(q.x<6.295f)tint=float3(1.084f,.812f,.565f);
+ }
+ if(q.y<=.1f||q.y>7.98f||q.x<0.f||q.x>span||p.y<floor-.17f)return 0.f;
+ float2 inward=float2(u.y,-u.x);
+ float boundary=smoothstep(.1f,.79f,q.y)*smoothstep(0.f,.43f,min(q.x,span-q.x));
+ float sky=(.195f+.582f*saturate(-dot(n.xz,inward)))*(1.f-.91f*dusk)/(1.f+q.y*q.y*.184f);
+ float2 d=float2(2.4f,3.72f)*(round((q-float2(1.19f,2.618f))/float2(2.4f,3.72f)));
+ d+=float2(1.19f,2.618f)-q;
+ float3 lamp=float3(0,17.f-p.y,0);
+ lamp.xz=d.x*u+d.y*inward;
+ float d2=dot(lamp,lamp);
+ lamp*=rsqrt(max(.01f,d2));
+ float transition=1.f-smoothstep(.72f,1.f,max(abs(d.x)/1.2f,abs(d.y)/1.86f));
+ float spot=mix(saturate(n.y),saturate(dot(lamp,n)),transition);
+ float soft=saturate(.68f+.43f*n.y);
+ float hot=transition*pow(saturate(dot(lamp,reflect(-v,n))),18.f)*(m==12?.06f:.021f);
+ float lo=(.223f+.196f*soft)+spot*.836f/(1.f+.326f*d2);
+ return (tint*(lo+hot)+sky*float3(.729f,.833f,1.f))*boundary;
+}

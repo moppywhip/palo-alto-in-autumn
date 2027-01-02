@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import plan from '../geo/stanford/old_union_seats.json' with {type:'json'}
 
+import shops from '../geo/stanford/tresidder.json' with {type:'json'}
 import coffee from '../geo/stanford/coho_seats.json' with {type:'json'}
 
 globalThis.stanfordDistrict=true
@@ -21,8 +22,16 @@ const slots=inside.length+2*plan.benches.length+plan.lounge.length+
  plan.tables.reduce((count,t)=>count+t[4].length,0)
 const guests=inside.filter(([,model])=>model).length+plan.benches.filter(b=>b[4]).length+plan.lounge.filter(a=>a[5]).length+
  plan.tables.reduce((count,t)=>count+t[4].filter(c=>c[2]).length,0)
-assert.equal(crowd.static.length,guests+2)
-const staff=crowd.static.filter(a=>a.act!==seated)
+const windows=Object.values(shops).flatMap(room=>room.people)
+assert.equal(crowd.static.length,guests+2+windows.length)
+const shopVisitors=crowd.static.slice(-windows.length)
+assert.equal(new Set(shopVisitors.map(a=>a.index)).size,windows.length)
+for(const [i,a] of shopVisitors.entries()){
+ assert(a.act!==seated&&Number.isFinite(a.a)&&a.y>=12.799&&a.y<=14.567)
+ assert(a.x>=-2255&&a.x<=-2174&&a.z>=805&&a.z<=881)
+ assert.equal(a.c,parseInt(windows[i][4],16))
+}
+const staff=crowd.static.slice(0,-windows.length).filter(a=>a.act!==seated)
 assert.equal(staff.length,2)
 for(const a of staff)assert(a.y===13.481&&a.x< -2220&&a.z>849)
 for(const a of crowd.static.filter(a=>a.act===seated)){
