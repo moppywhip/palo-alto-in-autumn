@@ -794,9 +794,10 @@ static NSString* appName=@"Palo Alto in Autumn";
   tap(46);advance(1);
   if(id<campusIndex)tap(shortcuts[id-10].code);
   else{
-   [self capture:@"TownBeforeSouth"];
-   press(A::select,southIndex);advance(1);
-   [self capture:@"SouthMap"];
+   const bool campus=campusStop(id);
+   [self capture:campus?@"TownBeforeCampus":@"TownBeforeSouth"];
+   press(A::select,campus?campusIndex:southIndex);advance(1);
+   [self capture:campus?@"CampusDiningMap":@"SouthMap"];
    press(A::select,id);
   }
   advance(1);
@@ -831,14 +832,19 @@ static NSString* appName=@"Palo Alto in Autumn";
    require(hypotf(c.p.x-stepIn.x,c.p.z-stepIn.z)>3.91f,"Walk through Odori's front door");
   }
   if(venue==6){
-   // Step in from the west patio, then face back up the serving aisle.
+   // Enter through the west doors. Sidestep the end of the counter,
+   // then walk the aisle until the first four-top is on our left.
    const auto entry=c.p;
+   auto depth=[&](){return (c.p.x-entry.x)*cosf(entry.a)+(c.p.z-entry.z)*sinf(entry.a);};
    key(13);
-   for(int i=0;i<224&&hypotf(c.p.x-entry.x,c.p.z-entry.z)<7.735f;i++)advance(1);
+   for(int i=0;i<165&&depth()<4.764f;i++)advance(1);
+   require(depth()>4.71f,"Cross the CoHo threshold");
+   key(0);advance(29);key(0,false);
+   for(int i=0;i<133&&depth()<7.88f;i++)advance(1);
    key(13,false);advance(8);
-   require(hypotf(c.p.x-entry.x,c.p.z-entry.z)>7.68f,"Walk through the west CoHo door");
+   require(depth()>7.85f,"Pass the CoHo counter");
   }
-  int direction=venue==6?2:venue>=4?0:13;
+  int direction=venue>=4?0:13;
   key(direction);
   for(int i=0;i<244&&!c.restaurant;i++)advance(1);
   key(direction,false);advance(8);
