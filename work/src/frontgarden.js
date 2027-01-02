@@ -2,6 +2,7 @@
 // trees and adjacent buildings in geo/yards.py.
 import {gardenEdges} from '../geo/gardenEdges.js'
 import {connection} from './aprons.js'
+import {driveProfile,driveSlab} from './driveways.js'
 import {unit,up} from './mesh.js'
 import {M,atan2,cos,sin,min,max,round,ceil,hypot,rng,tint} from './palette.js'
 import {bush,tuft,greens,blooms,fence,gardenTree} from './garden.js'
@@ -197,14 +198,15 @@ function path(f,spec,o,r,l){
 }
 const floorCount=x=>Math.floor(x/1.47)
 function driveway(a,l,r){
- let {f,drive,ds,depth}=a,[x,d]=drive,cut=connection(drive),D=d+ds-(cut||.183)
- if(D<(cut?.22:2.236))return
+ const {f,drive}=a,[x,d]=drive
+ const profile=driveProfile(drive,a.ds,a.depth)
+ const slab=driveSlab(profile,d,connection(drive))
+ if(!slab)return
+ const {length:D,apron}=slab,ds=profile.curb
  let c=r.pick([0xbba98e,0xb7aa9a,0xb7aea2,0xb0a392,0xb4b1a8])
  let type=a.driveMaterial??(r()<.26?M.GRAVEL:M.CONCRETE)
  // End the tire marks and transverse joints at the apron. Continuing
  // them beneath its whole length put the two surfaces 0.15 mm apart.
- const apron=!cut&&ds-depth>1.934
- if(apron)D=d+ds-1.8165
  let w=drive[2]??r.b(2.613,2.845),q=f.sub(x,D*.5-d)
  let split=a.twinStrips??(a.site[1]<=3&&r()<.318)
  // A left and right drive can share a cut and overlap at the far
@@ -236,7 +238,10 @@ export function frontGarden(a,o,l,nav){
  let [,,plot,foot,edges,ornaments]=site||[]
  let r=rng(311.784*id+73)
  if(nav){
-  if(drive&&a.ds+drive[1]>2.46)nav.drives?.push(a)
+  if(drive){
+   const {curb,rampDepth}=driveProfile(drive,a.ds,d)
+   if(curb+drive[1]>2.46)nav.drives?.push({...a,ds:curb,apronDepth:rampDepth})
+  }
   if(edges)for(let [i,edge] of edges.entries()){
    const [,x,z,X,Z]=edge,[kind]=frontEdge(id,i,edge)
    if(!kind||kind>=7)continue

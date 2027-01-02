@@ -18,6 +18,8 @@ from base import read
 from northhomes import tree_of, parts, present, fit_houses, yard_plots, plant
 from roofsurvey import Survey
 import canopy
+import parkcircle
+import approach_fit
 import senecastreets as streets
 from senecascan import folder, west, north
 from south import save
@@ -94,6 +96,8 @@ def build(data):
     plant(data,houses,plots,geoms,index,trunks)
     meet_sidewalk(data,geoms,region)
     streets.ramps(data,junctions)
+    parkcircle.fit(data)
+    approach_fit.fit(data)
     data['seneca'] = True
     return data
 

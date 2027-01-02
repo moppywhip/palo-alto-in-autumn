@@ -1,3 +1,4 @@
+import {driveProfile} from './driveways.js'
 import {reserveFloats} from './actorBuffers.js'
 import {roadProjection} from './roadProjection.js'
 import {mealKeys,serve} from './dining.js'
@@ -63,9 +64,9 @@ function arrangeParked(world){
  for(let rec of data.b){
   let site=rec[11]?.[2],drive=site?.[3]
   if(!drive||rec[6]>27)continue
-  let [x,end]=drive,[depth]=site
+  const [x,end]=drive,{curb,parkingEnd:depth}=driveProfile(drive,rec[6],site[0])
   const e=edge(rec[4],rec[5]),f=new Frame(null,e.cx,e.cz,e.a)
-  const [a,,b]=f.p(x,0,rec[6])
+  const [a,,b]=f.p(x,0,curb)
   let key=zone(a,b)
   if(!entries.has(key))entries.set(key,[])
   entries.get(key).push([a,b])

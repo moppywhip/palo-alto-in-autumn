@@ -89,6 +89,7 @@ import {understory} from './understory.js'
 import {plantSouthernTrees} from './southHorizon.js'
 import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
 import {evergreenJunctions} from './evergreenJunctions.js'
+import {parkCircle} from './parkCircle.js'
 import {caminoJunctions} from './calCamino.js'
 import {yaleCircles} from './calYaleCircles.js'
 import {promenade} from './calPromenade.js'
@@ -222,6 +223,7 @@ export class World{
    promenade(this,insert)
    caminoJunctions(this,insert)
    evergreenJunctions(this,insert)
+   if(data.parkCircle)parkCircle(this,insert)
    yaleCircles(this,insert)
    stationPlaza(this,insert)
    plazaGardens(this,insert)
