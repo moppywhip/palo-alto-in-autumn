@@ -7,7 +7,7 @@ import {once} from 'node:events'
 import {createRequire} from 'node:module'
 import {checkCell} from '../src/verify.js'
 import {World} from '../src/world.js'
-import {platforms} from '../src/oldPaloAltoBounds.js'
+import {southernEnds,seneca} from '../src/oldPaloAltoBounds.js'
 import {hang,setPrinter} from '../src/atlas.js'
 const require=createRequire(import.meta.url)
 import {TableSurvey} from './tableSurvey.mjs'
@@ -37,7 +37,8 @@ const tableSurvey=new TableSurvey(world.life.crowd)
 let tot=0
 const [cols,townBands,width,heightPx,step,x0,z0,maxBands]=execFileSync('build/bounce',{encoding:'utf8'}).trim().split(/\s+/).map(Number)
 const bands=world.data.oldPaloAlto?maxBands:townBands
-if(world.data.oldPaloAlto&&!(z0+bands*heightPx*step>platforms[3]))throw Error('Rebuild the light solver for California Avenue')
+if(world.data.oldPaloAlto&&!(z0+bands*heightPx*step>Math.max(...southernEnds.map(r=>r[3]))))throw Error('Rebuild the light solver for southern Palo Alto')
+if(world.data.seneca&&!(x0+cols*width*step>seneca[2]))throw Error('Rebuild the light solver for Seneca')
 const regions=Array.from({length:cols*bands},(_,i)=>{
  const x=x0+((i%cols)+.5)*width*step,z=z0+(Math.floor(i/cols)+.5)*heightPx*step
  const file=base+'field'+i+'.lzfse'
@@ -108,7 +109,7 @@ console.timeEnd('Compile signs')
 // Diffuse light arriving near the ground at 50 cm resolution, paired with
 // short-range contact occlusion evaluated at the native render resolution.
 console.time('Indirect light')
-let ambient=createCanvas(4608,world.data.oldPaloAlto?7424:5120),pen=ambient.getContext('2d')
+let ambient=createCanvas(world.data.seneca?5248:4608,world.data.oldPaloAlto?7936:5120),pen=ambient.getContext('2d')
 pen.fillStyle='#f90000';pen.fillRect(0,0,ambient.width,ambient.height)
 pen.setTransform(2,0,0,2,2432,1920)
 pen.strokeStyle='#000';pen.lineCap='round';pen.lineJoin='round'
@@ -136,5 +137,5 @@ paintShopLight(pen)
 writeFileSync(base+'ambient.png',await ambient.encode('png'))
 console.log(lines.length,'ground contacts',world.light.lamps.length,'lamps')
 await lighting
-writeFileSync(base+'light-bands.txt',String(bands))
+writeFileSync(base+'light-bands.txt',bands+' '+cols)
 console.timeEnd('Indirect light')

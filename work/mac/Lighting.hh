@@ -2,11 +2,11 @@
 // The first slice of the 3-D texture is the page table. A page has one
 // texture address irrespective of which direction it is approached from,
 // even for a ray reflected in a window across the street.
-static Texture skyAndLamps(GPU dev,NSString* base,int bands){
- if(bands!=ProbeTownBands&&bands!=ProbeBands)fail(@"Invalid illumination band count");
+static Texture skyAndLamps(GPU dev,NSString* base,ProbeLayout layout){
+ const auto [bands,cols]=layout;
  constexpr int pitch=PageSide;
- const int n=ProbeColumns*bands;
- const int mapWidth=ProbeColumns*ProbeAcross,mapHeight=bands*ProbeDown;
+ const int n=cols*bands;
+ const int mapWidth=cols*ProbeAcross,mapHeight=bands*ProbeDown;
  constexpr size_t headerBytes=sizeof(RegionHeader)+PageCount*sizeof(ProbePage);
  struct Source{NSData* data;RegionHeader h;unsigned first;};
  std::array<Source,ProbeColumns*ProbeBands> files;
@@ -41,7 +41,7 @@ static Texture skyAndLamps(GPU dev,NSString* base,int bands){
    unsigned j=s.first+local;
    return {uint8_t(j%columns),uint8_t((j/columns)%rows),uint8_t(j/(columns*rows)),kind};
   };
-  const int col=(i%ProbeColumns)*ProbeAcross,band=(i/ProbeColumns)*ProbeDown;
+  const int col=(i%cols)*ProbeAcross,band=(i/cols)*ProbeDown;
   for(int k=0;k<PageCount;k++){
    auto page=pages[k];
    if(!page.kind)continue;

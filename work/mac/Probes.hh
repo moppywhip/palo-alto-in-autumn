@@ -3,14 +3,32 @@
 #include <array>
 #include <cstring>
 #include <vector>
+#include <sstream>
 // World-space light grid. The western column includes both shopping
 // blocks. Each region has a margin wider than the largest emitter
 // radius. Lighting stored at each edge can therefore see the next region.
 inline constexpr int ProbeSpan=32, ProbeHeight=24, ProbeHalo=24;
-inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=4;
-// Each north/south band covers 614.4 m. The original city ends in band
-// four, while the approach to California Avenue uses two more bands.
-inline constexpr int ProbeTownBands=4, ProbeBands=6;
+// A region covers 537.6 by 614.4 metres. The fifth column continues
+// past Middlefield through Seneca, the seventh row beyond the platforms.
+inline constexpr int ProbeAcross=42, ProbeDown=48, ProbeColumns=5;
+inline constexpr int ProbeTownBands=4, ProbeBands=7;
+// Earlier bundles had no manifest, or just a row count with four columns.
+// Keep the row stride explicit so that an old bake cannot silently move
+// lighting from one block to another.
+struct ProbeLayout{
+ int bands=ProbeTownBands,cols=4;
+ bool read(std::istream& s){
+  if(!(s>>bands))return false;
+  s>>std::ws;
+  if(s.eof()){
+   cols=4;
+   return bands==ProbeTownBands||bands==6;
+  }
+  if(!(s>>cols))return false;
+  return (s>>std::ws).eof()&&cols==ProbeColumns&&(bands==ProbeTownBands||bands==ProbeBands);
+ }
+ bool operator==(const ProbeLayout&)const=default;
+};
 inline constexpr float ProbeX=-1222.4f, ProbeZ=-960.f, ProbeY=-.2f, ProbeSpacing=.4f;
 inline constexpr int ProbeWidth=ProbeSpan*ProbeAcross+2*ProbeHalo;
 inline constexpr int ProbeRows=ProbeSpan*ProbeDown+2*ProbeHalo;

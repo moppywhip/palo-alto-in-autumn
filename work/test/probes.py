@@ -1,6 +1,7 @@
 """Read the packed illumination grid independently of Metal."""
 from ctypes import CDLL, create_string_buffer
 from pathlib import Path
+import os
 import re
 import struct
 import math
@@ -10,18 +11,20 @@ root=Path(__file__).resolve().parent.parent
 header=(root/'mac/Probes.hh').read_text()
 defs={name:float(v) for name,v in re.findall(r'(Probe\w+)=([-\d.]+)',header)}
 cols,bands,span,nx,nz,ny=[int(defs['Probe'+k]) for k in ['Columns','Bands','Span','Across','Down','Height']]
-manifest=root/'build/ready/light-bands.txt'
-bands=int(manifest.read_text()) if manifest.is_file() else int(defs['ProbeTownBands'])
-assert bands in (defs['ProbeTownBands'],defs['ProbeBands'])
+ready=Path(os.environ.get('AUTUMN_READY',root/'build/ready'))
+manifest=ready/'light-bands.txt'
+layout=tuple(map(int,manifest.read_text().split())) if manifest.is_file() else (4,)
+assert layout in ((4,), (6,), (int(defs['ProbeTownBands']),cols), (bands,cols))
+bands,cols=layout if len(layout)==2 else (layout[0],4)
 step=defs['ProbeSpacing']
 origin=[defs['Probe'+k] for k in 'XYZ']
 decompress=CDLL('/usr/lib/libcompression.dylib').compression_decode_buffer
 side=span+2
 stride=4*side*side*ny
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=8)
 def load(i):
-    packed=(root/f'build/ready/field{i}.lzfse').read_bytes()
-    magic,idx,total,edge,w,h,height,_=struct.unpack_from('<8I',packed)
+    packed=(ready/f'field{i}.lzfse').read_bytes()
+    magic,idx,total,edge,w,h,height,encoding=struct.unpack_from('<8I',packed)
     assert (magic,idx,edge,w,h,height)==(0x50414c31,i,side,nx,nz,ny)
     table=list(struct.iter_unpack('<HBB',packed[32:32+4*nx*nz]))
     unique=set()
@@ -35,15 +38,27 @@ def load(i):
     raw=create_string_buffer(total*stride)
     if total:
         assert decompress(raw,len(raw),blob,len(blob),None,0x801)==len(raw)
-    return table,raw
+    assert encoding in (0,1)
+    return table,raw.raw,encoding
 
 def pixel(cx,cz,x,y,z):
-    table,raw=load(cx//nx+cz//nz*cols)
+    table,raw,encoding=load(cx//nx+cz//nz*cols)
     slot,kind,_=table[(cz%nz)*nx+cx%nx]
     if kind==0:return (0,0,0,255)
-    i=slot*stride+4*((y*side+1+z)*side+1+x)
+    # New pages are stored as four Y-differenced planes. Decode only
+    # the requested column, independently of the C++ vector transform.
+    start=slot*stride
+    at=(1+z)*side+1+x
+    if encoding:
+        def channel(k):
+            j=start+k*(stride//4)+at
+            return sum(raw[j:j+(y+1)*side*side:side*side])&255
+        if kind!=1:return (0,0,0,channel(kind-2))
+        r,g,b,sky=map(channel,range(4))
+        return ((r+g)&255,g,(b+g)&255,sky)
+    i=start+4*(y*side*side+at)
     if kind==1:return tuple(raw[i:i+4])
-    return (0,0,0,raw[i+kind-2][0])
+    return (0,0,0,raw[i+kind-2])
 
 def rgb_sky(x,y,z):
     a,b,c=[math.floor((q-o)/step) for q,o in zip((x,y,z),origin)]
@@ -80,6 +95,14 @@ if __name__=='__main__':
     assert canopy[0]>.3 and canopy[3]<.21
     assert canopy[3]<lip[3]<curb[3] and canopy[0]>lip[0]>curb[0]
     assert aisle[0]>.41 and aisle[2]>.31 and aisle[3]<.21
+    if cols>=5 and bands>=7:
+        # The porch lantern, walk and eave are in the added eastern
+        # column. Test a roof and an open point past the old south edge.
+        porch=rgb_sky(1212.546,1.83,305.814)
+        path=rgb_sky(1208.255,1.83,307.23)
+        assert porch[0]>porch[1]>porch[2]>.8 and porch[3]<.12
+        assert path[0]<.02 and path[3]>.93
+        assert rgb_sky(-709,1.6,2870)[3]<.18 and rgb_sky(-806,1.83,2856)[3]>.89
     print('Open sky, covered walk and interior',*[f'{p[3]:.1%}' for p in [road,shaded,lamp]])
     print('Town & Country, Homer, Whole Foods and the Sheraton have local lighting.')
 

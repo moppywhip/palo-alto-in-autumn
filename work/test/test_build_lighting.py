@@ -31,6 +31,13 @@ class LightFields(unittest.TestCase):
                 Steps(True, ready).products(files)
             manifest.write_text('4')
             self.assertNotIn(last, atlas(ready))
+            manifest.write_text('7 5')
+            self.assertEqual([p.name for p in atlas(ready) if p.suffix == '.lzfse'],
+                             [f'field{i}.lzfse' for i in range(35)])
+            for bad in ('7', '7 4', '6 5', '6 4 5', '4 0', ''):
+                manifest.write_text(bad)
+                with self.assertRaisesRegex(ValueError, 'band count'):
+                    atlas(ready)
             manifest.write_text('5')
             with self.assertRaisesRegex(ValueError, 'band count'):
                 atlas(ready)
