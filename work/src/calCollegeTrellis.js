@@ -58,7 +58,7 @@ export function arbor(f,l){
   q.box(-1.994+.301*i,2.493-.00632*i,.369,.116,.135,.257,post,M.PLANK,29)
  }
  // Screen the drive from the side entry of the mansard apartments.
- const screen=f.sub(213.152,-166.818,pi/2)
+ const screen=f.sub(213.467,-166.818,-pi/2)
  screen.box(0,1.052,0,25.664,1.864,.076,0x866043,M.FENCE,31)
  screen.box(0,2.014,.006,25.718,.092,.132,0x725136,M.PLANK)
  for(let i=-6;i<=6;i++){
@@ -88,7 +88,7 @@ export function arbor(f,l){
 /** @param {Placement} f @param {Obstacles} g */
 export function arborBounds(f,g){
  const q=canopy(f)
- wall(g,f,213.368,-179.632,213.369,-153.996,.28)
+ wall(g,f,213.543,-179.632,213.543,-153.996,.209)
  for(const x of sides)for(const z of row)g.rect(q,x,z,.159,.165,.041)
  wall(g,q,1.766,.163,1.766,-5.416,.303)
  wall(g,q,-.674,-7.167,1.798,-7.167,.072)

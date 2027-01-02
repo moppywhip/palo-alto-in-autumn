@@ -21,7 +21,7 @@ const data=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const world=new World(data),f=ash(null),measurements=survey(data,world)
 const {both,parked,foot}=measurements
 const all=cambridgeEast.filter(s=>s.id!==59593)
-parked(all,49)
+parked(all,50)
 assert.equal(rowsTwo.reduce((n,r)=>n+r.park.length,0),27)
 for(const row of [rowsTwo[0],rowsTwo[3]])assert.equal(row.park[0],0)
 // Keep even the empty stalls usable. A body should not straddle an
