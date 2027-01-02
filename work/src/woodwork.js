@@ -81,7 +81,7 @@ export function transomDoor(f,z,base,c,t,l,divisions=3){
    q.front(k*.211,.707,.154,.329,.813,tint(c,.922),M.PLANK)
    for(let j of [-1,1]){
     q.box(k*.211+j*.164,.707,.169,.026,.822,.018,tint(c,.957),M.PLANK)
-    q.box(k*.211,.707+j*.412,.169,.352,.029,.018,tint(c,1.128),M.PLANK)
+    q.box(k*.211,.707+j*.412,.172,.352,.029,.018,tint(c,1.128),M.PLANK)
    }
   }
   q.box(.429,.954,.17,.072,.213,.034,bronze,M.METAL)
@@ -131,4 +131,3 @@ export function stairRun(f,w,y,n,step,c,t,l,rail=false,side=true){
   }
  }
 }
-

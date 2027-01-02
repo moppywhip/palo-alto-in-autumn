@@ -4,6 +4,7 @@ import {M} from '../src/palette.js'
 import {sashOffset} from '../src/sashLight.js'
 import {FrontLight,frontGrid,lampLevel} from '../mac/frontLight.mjs'
 import {checkBatchFaces} from './planeFaces.js'
+import {transomDoor} from '../src/woodwork.js'
 import {sash} from '../src/carpentry.js'
 import {upperWindow} from '../src/shop.js'
 import {casement} from '../src/westEncMed.js'
@@ -15,6 +16,14 @@ for(const l of [1,2])for(const count of [1,2,3,4])for(const panes of [1,3,-3]){
  const b=new Batch(),q=new Frame(b,-282.52,2306.93,Math.PI-.101)
  sash(q,0,1.912,.012,count===1?1.184:count*.697,1.384,count,0xefece1,l,panes)
  checkBatchFaces(b,l,count)
+}
+
+// The horizontal moulding stands forward of the two lower stiles.
+// Check the mitres with the same float precision used across town.
+for(const l of [0,1,2])for(const count of [0,1,2,3,4]){
+ const b=new Batch(),q=new Frame(b,-346.13,2306.93,Math.PI-.098)
+ for(const x of [-1.1,1.1])transomDoor(q.sub(x,0),.022,.745,0x614136,0x96674a,l,count)
+ checkBatchFaces(b,l,'transom '+count)
 }
 
 const sizes=new Set()
