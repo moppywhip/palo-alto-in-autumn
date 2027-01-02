@@ -8,7 +8,14 @@ import type {Detail, Material} from './geometry.js'
 // The outline and the two world coordinates remain in metres.
 export type RoofFace = [du:number,dv:number,ring:number[],...holes:number[][]]
 export type MeasuredRoof = [x:number,z:number,vertices:number[],faces:RoofFace[],eaves:number[][],drip:number[]]
-export type RoofFit = (row:{readonly 10:MeasuredRoof})=>MeasuredRoof
+export interface RoofRow {
+ readonly 0:number
+ readonly 4:readonly number[]
+ readonly 5:number
+ readonly 9:readonly [number,...number[]]
+ readonly 10:MeasuredRoof
+}
+export type RoofFit = (row:RoofRow)=>MeasuredRoof
 export type HomeTree = [x:number,z:number,kind:number,h:number,r:number,dbh:number,source:number,
  variant:number,profile:number[],name?:string]
 
@@ -34,6 +41,7 @@ interface Plan {
  plinth?:Material
  skirt?:number
  deck?:number
+ deckMaterial?:Material
  treads?:number
  stepMaterial?:Material
  nosingMaterial?:Material
@@ -66,5 +74,5 @@ export type FacadeDetail = (...args:Args<Facade>)=>void
 export type PorchDetail = (...args:Args<Recess>)=>void
 export type HomePlan = Plan & (
  | {inset?:never,detail:FacadeDetail}
- | {inset:[left:number,right:number,depth:number],openSky?:boolean,portico?:boolean,openDeck?:boolean,detail:PorchDetail}
+ | {inset:[left:number,right:number,depth:number],openSky?:boolean,portico?:boolean,openDeck?:boolean,archedEave?:boolean,detail:PorchDetail}
 )

@@ -69,14 +69,21 @@ function panel(f,x,w,B,H,o,l){
 export function porch(f,w,profile,o,l){
  const {inset:[a,b,D],base:B,ceiling:H,trim}=o
  const m=(a+b)/2,W=b-a
- if(!o.openSky)wall(f,profile,H,o.color,o.side,null)
+ if(o.archedEave){
+  // Carry the side walls up to the scanned slopes. Leave the balcony
+  // open right up to the underside of its own curved roof.
+  const left=profile.filter(([x])=>x<a),right=profile.filter(([x])=>x>b)
+  left.push([a,clearance(profile,a)])
+  right.unshift([b,clearance(profile,b)])
+  for(const part of [left,right])wall(f,part,H,o.color,o.side,null)
+ }else if(!o.openSky)wall(f,profile,H,o.color,o.side,null)
  panel(f,(a-w/2)/2,a+w/2,B,H,o,l)
  panel(f,(b+w/2)/2,w/2-b,B,H,o,l)
  const rear=f.sub(0,-D)
  panel(rear,m,W,B,H,o,l)
  const floor=o.deck??0x87644d
  f.box(m,B*.5-.021,-D*.5,W-.006,B-.042,D-.016,o.foundation??rock,M.STONE)
- f.box(m,B-.039,.034-D*.5,W+.01,.096,D+.088,floor,M.PLANK)
+ f.box(m,B-.039,.034-D*.5,W+.01,.096,D+.088,floor,o.deckMaterial??M.PLANK)
  f.box(m,B-.107,.056,W+.033,.094,.081,o.sill??trim,M.PLANK)
  if(!o.openSky){
   f.box(m,H-.038,.021-D*.5,W+.068,.087,D+.133,tint(trim,.86),M.PLANK)
@@ -87,8 +94,8 @@ export function porch(f,w,profile,o,l){
   }
  }
  if(l===2){
-  let n=round(W/.124)
-  for(let i=1;i<n;i++)f.flat(a+W*i/n,B+.014,-D*.5+.056,.009,D+.037,tint(floor,.718),M.PLANK)
+  const n=round(W/(o.deckMaterial===M.STONE?.63:.124))
+  for(let i=1;i<n;i++)f.flat(a+W*i/n,B+.014,-D*.5+.056,.009,D+.037,tint(floor,.718),o.deckMaterial??M.PLANK)
   const k=round(D/.12)
   if(!o.openSky)for(let j=1;j<k;j++)wood(f,m,H-.077,-j*D/k,W,.021,.017,tint(trim,.705))
  }

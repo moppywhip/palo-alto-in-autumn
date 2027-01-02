@@ -1,6 +1,7 @@
 // Sites described in the street elevation frame. Public walks and
 // collision geometry use the same registers as the three mesh passes.
 import {lincolnPitches,lincolnOutlines} from '../geo/lincolnPitches.js'
+import {bryantPortico} from './bryantPortico.js'
 import {porchFootprint} from './stoops.js'
 import {edge} from './mesh.js'
 import {rng} from './palette.js'
@@ -28,7 +29,7 @@ import {palmArcade,bryantPalms} from './bryantPalms.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer,bryantVeranda]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer,bryantVeranda,bryantPortico]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)

@@ -64,7 +64,7 @@ function check(id,survey){
  }
 }
 for(const [key,roof] of Object.entries(lincolnPitches))check(+key,roof)
-for(const id of [50644,67379]){
+for(const id of [50644,67379,50950,50951]){
  const row=rows.find(b=>b[0]===id)
  const before=JSON.stringify(row)
  const survey=surveyHomes.get(id).fit(row)

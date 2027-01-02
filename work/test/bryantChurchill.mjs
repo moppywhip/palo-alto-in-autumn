@@ -2,6 +2,7 @@
 // Churchill. Check the emitted triangles, not just the frontage plan.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {Batch} from '../src/mesh.js'
 import {building} from '../src/block.js'
 import {World} from '../src/world.js'
 import {facing} from '../src/porchFrame.js'
@@ -11,10 +12,10 @@ import {M} from '../src/palette.js'
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data),g=world.nav
 const homes=new Map(data.b.map(b=>[b[0],b]))
-function site(id,box,height,budget){
+function site(id,box,height,budget,labels=[]){
  const row=homes.get(id)
  const f=facing(null,row)
- checkMesh(id,building,row,box,height,budget,[])
+ checkMesh(id,building,row,box,height,budget,labels)
  const place=(x,z)=>{const [a,,b]=f.p(x,0,z);return [a,b]}
  const paving=checks=>checkPaving(g,[[building,row]],
   checks.map(([x,z,m,e])=>[...place(x,z),m,e]),y=>y+.218)
@@ -92,4 +93,50 @@ for(const [id,start,end,top,back] of [[50946,.5,-1.521,.249,-2.163],[67012,4.11,
  const path=[point(start),point(end)]
  assert(follow(g,path).every(h=>Math.abs(h-top)<.001))
  assert(g.inside(...point(back)),'no back wall at the inset door of '+id)
+}
+
+{
+ const {walk,place,paving}=site(50951,[179,1413,222,1443],[9.761,9.797,9.797],51000,['1501'])
+ assert(!g.aprons.some(c=>c[7]===50951),'driveway through the front hedge')
+ for(const offset of [-.352,0,.314]){
+  const y=walk([13.27,10.517,1.43,-1.465].map(z=>[offset,z]))
+  assert.deepEqual([...new Set(y.map(h=>Math.round(h*1000)))],[139,144,299,454])
+ }
+ assert(g.occupied(...place(1.167,10.517),.25),'missing gate post')
+ assert(g.occupied(...place(-.821,9.63),.25),'open iron gate has no collision')
+ assert(g.inside(...place(.08,-2.409)),'no front door')
+ paving([[.17,4.725,M.STONE],[.22,9.785,M.STONE],[.17,1.041,M.STONE],[.174,.756,M.STONE],[11.86,2.06,M.STONE],[-12.22,.81,M.STONE],[.11,-1.013,M.STONE]])
+ // The windows in the Churchill elevation face the hedge. Reversing
+ // that frame used to leave them hanging in the middle of the lawn.
+ const row=homes.get(50951),f=facing(null,row)
+ for(const level of [0,1,2]){
+  const b=new Batch()
+  b.growth=[]
+  building(b,row,level)
+  let side=0
+  for(let i=0;i<b.vi;i++)if(b.n[4*i+3]===M.WINDOW){
+   const dx=b.v[i*5]-f.x,dz=b.v[i*5+2]-f.z
+   const x=dx*f.u+dz*f.v,z=dz*f.u-dx*f.v
+   if(x< -8.07){
+    assert(z<-.47&&z> -9.28,'window off the Churchill elevation at '+[x,z])
+    side++
+   }
+  }
+  assert(side>=24,'missing side windows')
+ }
+}
+
+{
+ const {place,walk,paving}=site(50952,[213,1413,222,1436],[3.661,3.734,3.734],4100)
+ const apron=g.aprons.find(c=>c[7]===50952)
+ assert(apron&&Math.abs(apron[0]-217.239)<.1&&Math.abs(apron[1]-1410.074)<.1)
+ assert(g.occupied(...place(.717,9.535),.27),'drive gate')
+ for(const x of [-.41,.713,1.719]){
+  const y=walk([[x,15.34],[x,10.151]])
+  assert.deepEqual([...new Set(y)],[.139,.133])
+ }
+ paving([[.68,10.928,M.CONCRETE],[.24,13.49,M.CONCRETE]])
+ for(const z of [1411.92,1412.46,1413]){
+  assert(follow(g,[[183.27,z],[219.26,z]]).every(h=>h===.139),'sidewalk across garage at '+z)
+ }
 }

@@ -18,6 +18,8 @@ import {M,pi,hypot,max,min,clamp,rng,tint,cream,coal,gold} from './palette.js'
 import {sign,pic,textFit}from './atlas.js'
 import {upperWindow}from './shop.js'
 import {greens,blooms,bush,bed} from './garden.js'
+/** @param {import('../types/geometry.js').Material} [material]
+ * @param {import('../types/geometry.js').Material} [sideMat] */
 export function gable(f,w,d,y,h,c,side,trim,level=1,material=M.ROOF,hip=0,sideMat=M.CLAP,over=.4){
  const b=f.b,X=w/2,Z=d/2,l=X+over,g=Z+over
  const Y=y+h,Y1=y-.06
