@@ -3,7 +3,9 @@ import type {M} from '../src/palette.js'
 
 /** Detail tier passed by the native tile builder. */
 export type Detail = 0 | 1 | 2
-export type Material = typeof M[keyof typeof M]
+// The Metal cable decoder consumes a single ordered quad per span.
+export type VertexMaterial = typeof M[keyof typeof M]
+export type Material = Exclude<VertexMaterial, typeof M.CABLE>
 export type Point = [x: number, y: number, z: number]
 export type Vector = Readonly<Point>
 export type PlanPoint = [x: number, z: number]

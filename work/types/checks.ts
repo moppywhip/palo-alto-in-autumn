@@ -16,6 +16,10 @@ const b=new Batch(),f=new Frame(b),position=new Frame(null)
 const a:Point=position.p(1,2,3)
 const rail=segment(b,0,0,3,4)
 rail.pipe(a,[0,1,rail.len],.02,0x81918c,M.METAL,.01,8,'start')
+// Ordered quads become wire spans. A tube has a different index layout.
+b.quad([0,1,0],[2,1,0],[2,1,.03],[0,1,.03],0xaabbcc,M.CABLE)
+// @ts-expect-error Cable ribbons need the quad layout expected by Cable.hh.
+rail.pipe(a,[0,1,rail.len],.02,0x81918c,M.CABLE)
 const seed=rng(18)
 tuft(f,0,.14,2,.62,.46,0x4d6035,seed)
 bush(f,0,.16,1,.53,.77,0x5a7434,seed,2,0xffcc64)

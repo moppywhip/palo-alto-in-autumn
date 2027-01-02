@@ -1,5 +1,5 @@
 // @ts-check
-/** @import {Point, Vector, Outline, Bounds, UV, TriangleUV, Occlusion, Caps, Material} from '../types/geometry.js' */
+/** @import {Point, Vector, Outline, Bounds, UV, TriangleUV, Occlusion, Caps, Material, VertexMaterial} from '../types/geometry.js' */
 import {Path,ShapeUtils,Vector2} from '../vendor/package/build/three.core.min.js'
 import {M,cos,sin,TAU,pi,hypot,atan2,max,min,clamp,round,sqrt,tint} from './palette.js'
 import {paneCorners,sashOffset} from './sashLight.js'
@@ -79,7 +79,7 @@ export class Batch{
   }
   if(this.ii+indices>this.i.length){let i=new Uint32Array(max(this.ii+indices,this.i.length*2));i.set(this.i);this.i=i}
  }
- /** @param {Vector} p @param {Vector} n @param {number} c @param {Material} m @param {number} u @param {number} v */
+ /** @param {Vector} p @param {Vector} n @param {number} c @param {VertexMaterial} m @param {number} u @param {number} v */
  vert(p,n,c,m,u,v,o=1){
   let j=this.vi++,i=j*5,k=j*4,t=this.v,a=this.c,b=this.n
   t[i]=p[0];t[i+1]=p[1];t[i+2]=p[2];t[i+3]=u;t[i+4]=v
@@ -106,7 +106,7 @@ export class Batch{
  // Points in lower-left, lower-right, upper-right, upper-left order.
  /**
   * @param {Vector} a @param {Vector} b @param {Vector} c @param {Vector} d @param {number} col
-  * @param {Material} [m] @param {Vector|null} [n] @param {UV|null} [uv] @param {Occlusion} [o]
+  * @param {VertexMaterial} [m] @param {Vector|null} [n] @param {UV|null} [uv] @param {Occlusion} [o]
   */
  quad(a,b,c,d,col,m=0,n,uv,o=1){
   if(!uv&&(m===M.LIT||m===M.SIGN))missingPrint(m)

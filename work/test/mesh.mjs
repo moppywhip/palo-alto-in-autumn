@@ -1,3 +1,4 @@
+import {Batch,Frame} from '../src/mesh.js'
 import {World} from '../src/world.js'
 import {readFileSync} from 'node:fs'
 import {M} from '../src/palette.js'
@@ -34,6 +35,16 @@ pane.n[5]=108
 assert.throws(sample,/decorative floor material/)
 pane.n[7]=M.TILE
 assert.doesNotThrow(sample)
+const wire=new Batch(),support=new Frame(wire)
+const checkWire=()=>checkCell({x:0,z:0,extra:0,k:'test wire'},wire)
+support.pipe([0,0,0],[0,1,0],.03,0x73726c,M.METAL)
+wire.quad([0,.9,0],[1,.9,0],[1,.93,0],[0,.93,0],0x504537,M.CABLE)
+assert.doesNotThrow(checkWire)
+wire.ii-=3
+assert.throws(checkWire,/malformed cable ribbon/)
+wire.ii+=3
+support.pipe([0,.8,0],[1,.8,0],.021,0x504537,M.CABLE)
+assert.throws(checkWire,/malformed cable ribbon/)
 setPrinter(()=>[0,0,1,1])
 const w=new World(JSON.parse(readFileSync('geo/world.json')),null)
 let verts=0,idx=0,count=0
