@@ -4,6 +4,14 @@ import {campusEdge} from './campusBoundary.js'
 // All areas use the town’s street coordinates, in metres.
 /** @type {Readonly<Bounds>} */
 export const town=[-1187,-863,884,1453]
+// Keep both walks through the fork at Boyce and the public side of
+// the Fife junction. The survey continues past the playable streets.
+/** @type {Readonly<Bounds>} */
+export const seneca=[town[2],-150,1278,474]
+/** @param {number} x @param {number} z */
+export const inSeneca=(x,z)=>x>=seneca[0]&&x<=seneca[2]&&z>=seneca[1]&&z<=seneca[3]
+/** @param {number} x @param {number} z @param {number} [X] @param {number} [Z] */
+export const senecaMargin=(x,z,X=x,Z=z)=>Math.hypot(Math.max(0,seneca[0]-X,x-seneca[2]),Math.max(0,seneca[1]-Z,z-seneca[3]))
 /** @type {Readonly<Bounds>} */
 export const bryant=[-310,town[3],397,2644]
 // Retain the full width through the two Lowell blocks. The eastern

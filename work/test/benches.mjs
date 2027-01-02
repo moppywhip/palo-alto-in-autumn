@@ -113,6 +113,9 @@ for(const s of g.seatRows){
  // the actual bag contact below as well as the intended side spacing.
  if(site==='The Good Salad')assert(s.walkBehind&&s.aisle&&offset===.35)
  else if(site==='Pop Tea Bar')assert(s.aisle&&offset===.454)
+ // The single seats in the dog runs leave the pack beside the
+ // rider's feet. The picnic tables use a wider aisle instead.
+ else if(site==='Peers Park'&&s.packOffset!==undefined)assert.equal(offset,s.aisle?.708:.476)
  else if(s.packOffset!==undefined)assert(s.aisle&&offset>=.467&&offset<.80)
  assert(abs(bag[0]-(s.aisle?.091:.586))<.001&&abs(abs(bag[2])-offset)<.001)
  if(s.aisle)assert(!plane.occupied(x+bag[0]*u-bag[2]*v,z+bag[0]*v+bag[2]*u,.141))

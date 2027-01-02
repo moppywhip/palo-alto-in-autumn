@@ -1,3 +1,4 @@
+import {inSeneca} from './oldPaloAltoBounds.js'
 import {hydrant} from './hydrant.js'
 import {atGalvez} from './galvezPlan.js'
 // Small details with a pedestrian-scale point of view. The registration
@@ -250,7 +251,8 @@ export function furniturePlan(world,insert){
    if(name==='cafe'||name==='lamp'&&abs(x-303.281)>.05&&abs(x-290.453)>.05)return false
   }
   if(atGalvez(x,z))return false
-  if(x<-602||x>915||z<-902||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
+  if(x>915&&!(data.seneca&&inSeneca(x,z)&&(name==='street_lamp'||name==='hydrant')&&nav.skin(x,z)===0))return false
+  if(x<-602||z<-902||z>1476||passageAt(x,z)||x>-203&&x<-160&&abs(z)<21)return false
   if(abs(x-435.996)<4.924&&z>11.72&&z<38.28)return false
   // At Kipling the streetlamp shares the signal post west of the
   // marquee. Reserve the observed bicycle row beneath 448–452, and

@@ -234,7 +234,7 @@ static NSString* appName=@"Palo Alto in Autumn";
  cursor=next;
  if(panning&&g->page==P::map){
   double s=g->scale();
-  g->centerX=std::clamp(g->centerX-float(dx/s),g->west(),884.f);
+  g->centerX=std::clamp(g->centerX-float(dx/s),g->west(),g->east());
   g->centerZ=std::clamp(g->centerZ-float(dy/s),-863.f,g->south());self.needsDisplay=YES;
  }else if(dragging&&!g->menu()){
   g->lookX+=dx*.00455;g->lookY-=dy*.00455;

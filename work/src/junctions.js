@@ -10,7 +10,8 @@ import {M,pi,TAU,cos,sin,abs,hypot,max,min,rng,round,floor,cream,gold,mix} from 
 import {sign,pic,textFit} from './atlas.js'
 import {places,scenicStops} from './places.js'
 import {avenueSignal,emersonFoot} from './avenueSignals.js'
-import {inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {inOldPaloAlto,inSeneca} from './oldPaloAltoBounds.js'
+import {limitBar,crescentCorner} from './senecaStops.js'
 import {passageAt} from './under.js'
 const black=0x1e2422,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,green=0x205345
 export function protectedSite(x,z,r=.1){
@@ -282,7 +283,7 @@ export function junctions(world,insert){
     sideStreetPosts(nav,plan,draw,stopPost)
     continue
    }
-  }else if(x<-618||z<-412||x>969)continue
+  }else if(x<-618||z<-412||x>969&&!(data.seneca&&inSeneca(x,z)))continue
   if(passageAt(x,z))continue
   const r=rng(x*.721+z*.235)
   let city=arms.some(x=>x[3]===2),arterial=arms.some(x=>x[3]===3),all=stops.length===arms.length
@@ -294,11 +295,21 @@ export function junctions(world,insert){
    const [cross,c,h]=side
    const f=new Frame(null,x,z,a),axis=abs(cos(a))>.72,stop=stops.includes(j)
    const simple=abs(sin(a-c))>.95
+   const bar=stop&&!arms[j][4]&&limitBar(x,z,name,a,w)
    if(signal||stop||!stops.length&&j===0){
     const across=signal?-1:1
     const ornate=signal&&!arterial&&abs(z)<1.135&&x>=-86&&x<622&&simple
     const main=ornate&&x===0
     let spot
+    if(bar){
+     // Follow the real ends of the lines at the skewed junctions.
+     for(const edge of [.93,1.28,1.61,2.04,2.44,2.86,3.36]){
+      const t=bar.pose.sub(bar.width/2+edge,0)
+      const {x:X,z:Z}=t,H=nav.height(X,Z)
+      if(H<.094||nav.acrossLanding(X,Z,.209)||nav.occupied(X,Z,.316)||nav.skin(X,Z)===2)continue
+      t.y=H;spot=t;break
+     }
+    }
     if(atLowell(x,z)){
      const [u,v]=lowellPost
      spot=new Frame(null,u,v,a-pi*.5,nav.height(u,v))
@@ -323,9 +334,13 @@ export function junctions(world,insert){
      if(signal)world.light.add(spot.x,spot.z,3.444,.064)
     }
    }
+   if(bar){
+    draw(paintLine,bar.pose.sub(0,3.158),null,2)
+    continue
+   }
    if(!simple)continue
    if(stop)draw(paintLine,f.sub(h+5.588,-w*.42,-pi/2))
-   if(atLowell(x,z))continue
+   if(atLowell(x,z)||crescentCorner(x,z))continue
    if(city||arterial||all){
     for(let d of [-1,1]){
      if((arms[j][5]||0)&(d<0?1:2))continue

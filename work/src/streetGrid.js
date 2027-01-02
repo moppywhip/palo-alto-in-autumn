@@ -1,9 +1,9 @@
 // @ts-check
 /** @import {PlanPoint} from '../types/geometry.js' */
-// Keep the original .75 m lattice and all the old ground-level cell IDs.
-// Below Churchill, store just the columns that reach the next cross street.
+// Keep the original .75 m lattice. Pack the columns east of Middlefield
+// only where there are walkable streets. Leave the creek IDs unchanged.
 // Indices on either side of a change of width have the same world axes.
-import {town,bryant,lowell,evergreen,caminoEdge,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
+import {town,seneca,bryant,lowell,evergreen,caminoEdge,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
 
 export const step=.75
 /** @param {number} x */
@@ -29,8 +29,8 @@ const offsets=(up,down)=>[1,-1,down,-up,down+1,down-1,1-up,-up-1]
  * @property {number[]} [last] Offsets crossing the south boundary.
  */
 class StreetGrid{
- /** @param {boolean} extended */
- constructor(extended){
+ /** @param {boolean} extended @param {boolean} [east] */
+ constructor(extended,east=false){
   const [width,height]=streetSize
   /** @type {StreetBand[]} */
   this.bands=[]
@@ -44,6 +44,12 @@ class StreetGrid{
    this.count=end
    this.height=bottom
    this.bands.push(band)
+  }
+  this.east=east
+  this.maxX=east?seneca[2]:town[2]
+  if(east){
+   append(0,width,Math.floor(iz(seneca[1])))
+   append(0,Math.ceil(ix(this.maxX))+1,Math.ceil(iz(seneca[3]))+1)
   }
   append(0,width,height)
   if(extended){
@@ -145,5 +151,6 @@ class StreetGrid{
 
 export const townGrid=new StreetGrid(false)
 const southGrid=new StreetGrid(true)
-/** @param {{oldPaloAlto?:unknown} | null} [data] */
-export const streetGrid=data=>data?.oldPaloAlto?southGrid:townGrid
+const senecaGrid=new StreetGrid(true,true)
+/** @param {{oldPaloAlto?:unknown,seneca?:unknown} | null} [data] */
+export const streetGrid=data=>data?.oldPaloAlto?(data.seneca?senecaGrid:southGrid):townGrid

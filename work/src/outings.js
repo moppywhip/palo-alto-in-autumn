@@ -82,6 +82,11 @@ export const southernOutings=[
   'Peers Park tennis basketball playground dog park Challenger Memorial Grove Southgate')
 ]
 
+export const senecaOutings=[
+ view('seneca','Seneca & Forest','Crescent Park · Forest Avenue',1204.397,295.175,1.151,.044,
+  'Forest Ave Seneca St 701 Seneca Street Guinda Boyce Homer')
+]
+
 // These four views keep the same Explore IDs and standing points when
 // they also appear in the photo journal. The focus can sit across the street
 // from the public sidewalk where each visit begins.

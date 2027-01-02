@@ -26,13 +26,18 @@ from southgrid import (extent, footprint, join, oxford_north, terrace_west,
 from southstreets import cal_point, cal_polygon
 
 
-def surface():
-    canopy.raw = raw = np.load(folder/'canopy.npy')
-    canopy.scale, canopy.ox, canopy.oz = 2, west, north
+def read_surface(root, x0, z0):
+    canopy.raw = raw = np.load(root/'canopy.npy')
+    canopy.scale, canopy.ox, canopy.oz = 2, x0, z0
     fill = ndi.maximum_filter(raw,3)
     canopy.cover = ndi.gaussian_filter(fill,.935)>3.83
     canopy.sky = ndi.gaussian_filter(fill,1.245)
     canopy.local = ndi.maximum_filter(canopy.sky,size=5)
+    return raw
+
+
+def surface():
+    raw = read_surface(folder, west, north)
     # Discard unused survey returns. Keep a halo for garden crowns that
     # cross from one frontage to the next or over the map seam.
     y,x = np.indices(raw.shape,sparse=True)
@@ -52,12 +57,12 @@ def cal(x,z):
     return -766.0<x<-262.3 and abs(z-2510.293+.0888*(x+582.924))<15.55
 
 
-def inventory():
-    for pts,row in read('TreeData',species,extent):
+def inventory(region=footprint, bounds=extent):
+    for pts,row in read('TreeData',species,bounds):
         if not pts or not row.ACTIVE or not row.HEIGHTCODE or not row.SPECIES:
             continue
         x,z = pts[0]
-        if not sh.contains_xy(footprint,x,z):
+        if not sh.contains_xy(region,x,z):
             continue
         sp = row.SPECIES.strip()
         if not sp or re.search('dead|stump|vacan|remove|obsolete|planting',sp,re.I):
@@ -88,7 +93,7 @@ def inventory():
         yield h,x,z,sp,form,r,diameter
 
 
-def growing_room(data,geoms):
+def growing_room(data,geoms,region=footprint):
     dry = tree_of(data['b'])
     hard = sh.STRtree([g for key in ('streets','tracks','bed','pitch') for g in parts(geoms[key])])
     paving = sh.STRtree([g for g in parts(geoms['pavement'])])
@@ -103,7 +108,7 @@ def growing_room(data,geoms):
     ]
     reserve = sh.STRtree(extra)
     def ok(x,z,r,pad=.473,street=False):
-        if not sh.contains_xy(footprint,x,z):
+        if not sh.contains_xy(region,x,z):
             return False
         p = Point(x,z)
         if len(reserve.query(p,predicate='intersects')):
@@ -119,7 +124,6 @@ def growing_room(data,geoms):
 
 
 def fixed(rows, ok, geoms):
-    curb = sh.STRtree(list(parts(geoms['curb'],'LineString')))
     # Two replacement trees in the narrow strip and the redwood behind
     # the curving brick walk at the corner appear in 2025 street images.
     observed = [
@@ -134,7 +138,12 @@ def fixed(rows, ok, geoms):
                 (-222.25,1978.75),(-205.25,1985.75)]:
         height = float(canopy.sky[canopy.rc(x,z)])
         observed.append((height,x,z,'Sequoia sempervirens',4,height*.166,height*.027))
-    for h,x,z,sp,form,r,d in observed+sorted(inventory(),reverse=True):
+    anchor(rows, ok, geoms, observed+sorted(inventory(),reverse=True))
+
+
+def anchor(rows, ok, geoms, plantings):
+    curb = sh.STRtree(list(parts(geoms['curb'],'LineString')))
+    for h,x,z,sp,form,r,d in plantings:
         if not ok(x,z,r,.187,True):
             candidates = []
             spot = Point(x,z)
@@ -161,13 +170,13 @@ def fixed(rows, ok, geoms):
         rows.add([round(x,2),round(z,2),species_color(form,sp),h,r,d,1],form,sp)
 
 
-def inferred(rows, ok):
+def inferred(rows, ok, region=footprint):
     sky = canopy.sky
     peaks = np.where((ndi.maximum_filter(sky,9)==sky)&(sky>4.114)&(sky<46))
     for n in np.argsort(-sky[peaks],kind='stable'):
         i,j = int(peaks[0][n]),int(peaks[1][n])
         x,z = canopy.xy(i,j)
-        if not sh.contains_xy(footprint,x,z):
+        if not sh.contains_xy(region,x,z):
             continue
         h = float(sky[i,j])
         r = min(8.794,max(1.48,h*(.251 if h>17.18 else .336)))

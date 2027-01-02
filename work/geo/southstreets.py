@@ -98,7 +98,7 @@ def roads():
     return rows
 
 
-def loose(segments):
+def loose(segments, region=domain):
     """Find unpaired endpoints and the direction out of each open end."""
     tips = defaultdict(list)
     for line in segments:
@@ -107,7 +107,7 @@ def loose(segments):
             n = dist(p,v)
             if n > 1e-5:
                 tips[p].append(((p[0]-v[0])/n, (p[1]-v[1])/n))
-    edge = domain.boundary
+    edge = region.boundary
     return {p: a[0] for p,a in tips.items() if len(a)==1 and edge.distance(Point(p))>.02}
 
 
@@ -126,8 +126,8 @@ def corner(p, q, u, v):
     return LineString([p]+[point(i/8) for i in range(1,8)]+[q])
 
 
-def reconnect(lines, radius, cosine):
-    available = loose(lines)
+def reconnect(lines, radius, cosine, region=domain):
+    available = loose(lines, region)
     points = list(available)
     tree = STRtree([Point(p) for p in points])
     links = []
@@ -148,14 +148,19 @@ def reconnect(lines, radius, cosine):
             lines.append(corner(p, q, available.pop(p), available.pop(q)))
 
 
-def surveyed_edges():
+def road_edges(region, bounds):
     edges = []
-    for path, _ in read('RoadEdge', ['GID'], extent):
+    for path, _ in read('RoadEdge', ['GID'], bounds):
         if len(path)<2:
             continue
         line = LineString(path)
-        if line.intersects(domain):
-            edges.extend(g for g in parts(line.intersection(domain),'LineString') if g.length>.005)
+        if line.intersects(region):
+            edges.extend(g for g in parts(line.intersection(region),'LineString') if g.length>.005)
+    return edges
+
+
+def surveyed_edges():
+    edges = road_edges(domain, extent)
     # On the slanting campus edge, a point rounded a few picometres
     # inside the cut can leave the entire block open to the asphalt.
     # Continue the tangent across the cut before polygonizing.
@@ -757,14 +762,14 @@ def sidewalks(data, asphalt, lot):
     return splice(data,2,walk.union(evergreen.pads()))
 
 
-def curbs(asphalt, cuts):
+def curbs(asphalt, cuts, region=footprint):
     import shapely.geometry.polygon as polygon
     rows = []
     edges = []
     for g in parts(asphalt):
         p = polygon.orient(g,-1)
         for ring in [p.exterior,*p.interiors]:
-            section = LineString(ring.coords).intersection(footprint).difference(cuts)
+            section = LineString(ring.coords).intersection(region).difference(cuts)
             for line in parts(section,'LineString'):
                 if line.length<=.096:
                     continue

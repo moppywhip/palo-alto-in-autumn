@@ -210,7 +210,7 @@ def gardens(data, buildings, trees, geoms):
     plant(data,buildings,plots,geoms,index,trunks)
     meet_sidewalk(data,geoms)
 
-def meet_sidewalk(data, geoms):
+def meet_sidewalk(data, geoms, region=footprint):
     """Match front walks to the new back edge of the sidewalk.
 
     Some houses south of Coleridge were already in the distant context
@@ -218,7 +218,7 @@ def meet_sidewalk(data, geoms):
     to those houses as well as the newly measured roofs.
     """
     rows = [b for b in data['b'] if len(b)>11 and b[11] and len(b[11])>3
-            and b[11][3] and footprint.intersects(Polygon(np.reshape(b[4],(-1,2))))]
+            and b[11][3] and region.intersects(Polygon(np.reshape(b[4],(-1,2))))]
     entries = json.loads(subprocess.check_output(
         ['node','geo/entries.mjs','-'],input=json.dumps(dict(b=rows)).encode()))
     changed = 0

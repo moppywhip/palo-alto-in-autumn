@@ -19,7 +19,7 @@ struct StreetSearch{
  Bytes cost,unusual;
  std::vector<int> lower;
  std::unordered_map<int,Edges> overrides;
- // PAW2 packs only the active columns south of town. Measure the
+ // PAW2 packs only the active columns in each band. Measure the
  // heuristic in the original coordinates, even across a change of width.
  struct Band{
   int start,end,left,top,width;
@@ -66,7 +66,9 @@ struct StreetSearch{
    int dims[3]={0,width,height};
    if(i){memcpy(dims,bytes,sizeof(dims));bytes+=sizeof(dims);}
    auto [left,w,rows]=dims;
-   if(left<0||w<3||w>width||left>width-w||rows<2||rows>32768-top)return false;
+   // The Seneca rows are wider than the creek rows in the header.
+   // Retain the same coordinate limits for every band.
+   if(left<0||w<3||w>32768||left>32768-w||rows<2||rows>32768-top)return false;
    Edges step=steps(w,w);
    Band r={count,count+w*rows,left,top,w,step,step,step};
    if(i){

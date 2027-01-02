@@ -1,10 +1,9 @@
 // Use the same weights and extra deck links as the route planner.
 // A zero-weight cell blocks the path, including a link with no neighbour.
-import {streetSize} from '../src/walk.js'
 export function streets(paths){
  paths.prepare()
  const {map,cells,links,layout}=paths
- const [w,h]=streetSize
+ const {width:w,rows:h}=layout.bands[0]
  if(layout.count+cells.length!==map.length||map[0])throw Error('street map size')
  // PAW1 remains byte-for-byte unchanged on the original town. PAW2 adds
  // a count followed by (left column, width, row count) for each extension.

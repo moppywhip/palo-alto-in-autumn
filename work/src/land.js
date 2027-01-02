@@ -4,6 +4,7 @@ import {connected} from './campusBoundary.js'
 import {pit,center as rampCenter} from './calCambridgePit.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
+import {limitBar,crescentCorner} from './senecaStops.js'
 import {paintCrossing,curvedCorner} from './crosswalk.js'
 import {collegeAtBirch} from './calCollegeBirch.js'
 import {sideStreetAt} from './calSideStreets.js'
@@ -224,6 +225,13 @@ export function junction(b,record,lod){
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm
   if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod);continue}
+  if(crescentCorner(x,z)){
+   if(record[4].includes(roads.indexOf(arm))){
+    const {pose,width}=limitBar(x,z,name,a,hw)
+    new Frame(b,pose.x,pose.z,pose.a).flat(0,.026,0,width,.308,0xe2ded1,M.WHITELINE)
+   }
+   continue
+  }
   // Only the arm below College carries a transverse crossing.
   if(offset)continue
   // Only the Oregon Avenue leg has a painted crossing. Alma continues

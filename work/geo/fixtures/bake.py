@@ -16,6 +16,7 @@ sys.path.insert(0, str(here))
 import station
 import playground
 import signshop
+import veranda
 
 
 def point(v, scale):
@@ -87,7 +88,8 @@ if __name__ == '__main__':
     for key, draw in [('depotBin', station.hopper), ('depotLamp', station.lamp),
                       ('depotTwin', station.paired), ('peersChair', playground.lounge),
                       ('peersWave', playground.wave), ('peersCurve', playground.curve),
-                      ('peersSlide', playground.flume), ('sundanceBoard', signshop.sign)]:
+                      ('peersSlide', playground.flume), ('sundanceBoard', signshop.sign),
+                      ('senecaLantern', veranda.light), ('senecaPost', veranda.post)]:
         if '--' in sys.argv and key not in sys.argv[sys.argv.index('--')+1:]:
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)

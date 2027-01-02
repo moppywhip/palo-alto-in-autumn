@@ -8,7 +8,8 @@ import {blockLength,drawRadius,beyondView,laneSamples} from './trafficView.js'
 import {atCrossing} from './guideCars.js'
 import {railLane,circleCar} from './circleTraffic.js'
 import {shuttleFleet,shuttleKeys,coachKey,shuttleMesh,driveShuttles,drawShuttles} from './marguerite.js'
-import {inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {limitBar} from './senecaStops.js'
+import {inOldPaloAlto,inSeneca} from './oldPaloAltoBounds.js'
 import {caminoLane} from './caminoMedian.js'
 import {campusLanes} from './galvezTraffic.js'
 import {southTraffic} from './southTraffic.js'
@@ -143,7 +144,7 @@ function arrangeParked(world){
      x> -82&&x< -77&&z>461&&z<472||x> -9&&x< -2&&z>504&&z<521)return false
   if(z>1501){
    if(!data.oldPaloAlto||!inOldPaloAlto(x,z))return false
-  }else if(x< -612||z< -904||x>923)return false
+  }else if(x< -612||z< -904||x>923&&!(data.seneca&&inSeneca(x,z)))return false
   if(z< -456&&(nav.stream?.depth(x,z)>.01||nav.stream?.distance(x,z)<2.285))return false
   if(safe.some(([u,v])=>abs(u-x)<3.12&&abs(v-z)<3.25))return false
   if(nav.occupied(x,z,.84)||nav.inside(x,z)||passageAt(x,z))return false
@@ -336,6 +337,7 @@ function trafficLanes(world,beacons){
    street=roadCurve(name,[...street.spans.filter(p=>p.z<1520).map(p=>[p.x,p.z]),[-663,1790]])
   }
   const uni=name==='University Avenue'
+  const narrow=data.seneca&&(name==='Forest Avenue'||name==='Hamilton Avenue')
   if(uni&&data.bikeway)street=roadCurve(name,[...driveAxis.filter(p=>p[0]< -413),...street.spans.map(p=>[p.x,p.z]),street.pos(street.len,0)])
   const len=street.len
   const stops=loop?loopStops(street):[]
@@ -353,10 +355,14 @@ function trafficLanes(world,beacons){
    // Reference each lane to its own limit line. The first part of
    // the bumper stays entirely behind the marked crossing on red.
    const margins={}
-   for(let [road,theta,,,mark] of arms){
-    if(!mark||road!==through)continue
+   for(let [road,theta,half,,mark] of arms){
+    if(road!==through)continue
     const d=Math.sign(-a.u*cos(theta)-a.v*sin(theta))
-    margins[d]=(mark[3]||mark[2])+3.202
+    if(mark)margins[d]=(mark[3]||mark[2])+3.202
+    else if(b.includes(d)){
+     const bar=limitBar(ax,az,road,theta,half)
+     if(bar)margins[d]=Math.abs(street.project(bar.pose.x,bar.pose.z)[0]-t)+3.202
+    }
    }
    stops.push({t,d:cross[2]+6.4,signal,signs:b,margins,gates:state.get(jun)})
   }
@@ -409,6 +415,11 @@ function trafficLanes(world,beacons){
      if(rail&&a.z< -485)off+=d*1.233*smooth(-313,-375,a.x+(t-a.lo)*a.u)
      if(abs(a.z)<102)off+=d*medianDrift(a.z+(t-a.lo)*a.v,d)
     }
+    if(narrow){
+     // Leave room for the mirrors of the cars at the curb east of
+     // Middlefield. Keep the same smooth approach on both carriageways.
+     off-=d*(hw-1.507)*smooth(838,878,street.pos(t,0)[0])
+    }
     if(uni){
      const u=street.pos(t,0)[0]
      if(u< -303&&data.bikeway)off=d*palmLateral(u,d)
@@ -427,10 +438,12 @@ function trafficLanes(world,beacons){
    lines.push(lane)
   }
  }
- avenue('University Avenue',-500,1199,1.842,14,8.748,true)
- avenue('Hamilton Avenue',-180,1201,1.769,8,10.2,true)
+ // Continue through Seneca. The next control point is outside the
+ // walkable map, so the cars clear the intersection before recycling.
+ avenue('University Avenue',-500,data.seneca?1370:1199,1.842,14,8.748,true)
+ avenue('Hamilton Avenue',-180,data.seneca?1370:1201,1.769,8,10.2,true)
  avenue('Lytton Avenue',-180,1028,1.783,7,10.21,true)
- avenue('Forest Avenue',-180,1200,1.721,5,8.46,true)
+ avenue('Forest Avenue',-180,data.seneca?1370:1200,1.721,5,8.46,true)
  avenue('Channing Avenue',-180,1028,1.73,6,9.73,true)
  const embarcaderoStart=lines.length
  avenue('Embarcadero Road',-557,1026,1.717,16,13.71,true)

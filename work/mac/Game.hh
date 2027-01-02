@@ -38,10 +38,14 @@ struct Game {
  City city;Renderer renderer;Audio audio;Piano piano;Journal journal;
  NSImage* paper=nil;
  NSArray *labels,*walkLine;
- NSRect mapSheet={},bryant={},lowell={},evergreen={},oxford={},california={},platforms={};
+ NSRect mapSheet={},seneca={},bryant={},lowell={},evergreen={},oxford={},california={},platforms={};
  std::vector<NSRect> southernEnds;
  bool extended()const{return city.places.count>campusIndex;}
  float west()const{return std::min(extended()?-3184.f:-584.f,float(NSMinX(california)));}
+ float east()const{return std::max(884.f,float(NSMaxX(seneca)));}
+ bool inSeneca(float x,float z)const{
+  return seneca.size.width>0&&x>=NSMinX(seneca)&&x<=NSMaxX(seneca)&&z>=NSMinY(seneca)&&z<=NSMaxY(seneca);
+ }
  float south()const{
   float edge=extended()?2406.f:1453.f;
   for(auto r:southernEnds)edge=std::max(edge,float(NSMaxY(r)));
@@ -62,7 +66,7 @@ struct Game {
    NSDictionary* spot=city.targets[i];
    if(spot[@"room"])continue;
    float x=[spot[@"x"] floatValue],z=[spot[@"z"] floatValue];
-   if(!inSouth(x,z))continue;
+   if(!inSouth(x,z)&&!inSeneca(x,z))continue;
    float d=hypotf(city.p.x-x,city.p.z-z);
    if(d<best){best=d;found=i;}
   }
@@ -112,7 +116,7 @@ struct Game {
    double x=[bounds[0] doubleValue],z=[bounds[1] doubleValue];
    return NSMakeRect(x,z,[bounds[2] doubleValue]-x,[bounds[3] doubleValue]-z);
   };
-  bryant=area(guide[@"bryant"]);oxford=area(guide[@"oxford"]);california=area(guide[@"california"]);
+  seneca=area(guide[@"seneca"]);bryant=area(guide[@"bryant"]);oxford=area(guide[@"oxford"]);california=area(guide[@"california"]);
   evergreen=area(guide[@"evergreen"]);lowell=area(guide[@"lowell"]);platforms=area(guide[@"platforms"]);
   southernEnds.clear();
   for(NSArray* bounds in guide[@"southernEnds"])southernEnds.push_back(area(bounds));
@@ -160,9 +164,9 @@ struct Game {
  }
  void resetMap(bool all=false){
   if(all&&bryant.size.height>0){
-   mapZoom=1;centerX=(west()+884.f)*.5f;centerZ=(south()-863.f)*.5f;return;
+   mapZoom=1;centerX=(west()+east())*.5f;centerZ=(south()-863.f)*.5f;return;
   }
-  if(onSouthStreets()){
+  if(onSouthStreets()||inSeneca(city.p.x,city.p.z)){
    mapZoom=2.15f;centerX=city.p.x;centerZ=city.p.z;return;
   }
   if(!extended()){mapZoom=1;centerX=150;centerZ=295;return;}
@@ -209,7 +213,7 @@ struct Game {
   if(page!=Page::street){lockRequested=false;lessonUntil=0;toastUntil=0;}
   if(page==Page::map){
    bool resume=directory&&destination==city.goal&&resultIndex()<matches.size();
-   bool south=onSouthStreets();
+   bool south=onSouthStreets()||inSeneca(city.p.x,city.p.z);
    int nearby=city.goal<0&&south?nearbySight():-1;
    if(city.goal>=0)destination=city.goal;
    else if(nearby>=0)destination=nearby;
@@ -354,11 +358,11 @@ struct Game {
   float s=1/(fit*mapZoom);
   mapZoom=std::clamp(mapZoom*factor,.962f,extended()?64.f:26.f);
   float next=1/(fit*mapZoom);
-  centerX=std::clamp(centerX+dx*(s-next),west(),884.f);centerZ=std::clamp(centerZ+dz*(s-next),-863.f,south());
+  centerX=std::clamp(centerX+dx*(s-next),west(),east());centerZ=std::clamp(centerZ+dz*(s-next),-863.f,south());
   refresh=true;
  }
  float fitScale()const{
-  return std::min(((float)mapFrame.size.width-42)/(884.f-west()),((float)mapFrame.size.height-40)/(south()+863.f));
+  return std::min(((float)mapFrame.size.width-42)/(east()-west()),((float)mapFrame.size.height-40)/(south()+863.f));
  }
  float scale()const{return mapZoom*fitScale();}
  void action(Action key,int tag=0){

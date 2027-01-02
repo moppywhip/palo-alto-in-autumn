@@ -13,7 +13,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {campusEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,lowell,evergreen,southCampusEdge,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {seneca,bryant,lowell,evergreen,southCampusEdge,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -46,8 +46,18 @@ export const streetNames=[
   ['El Camino Real',-504,823,-1.421,.72],['Quarry Road',-639,-263,.043,.68]
  ]:[['STANFORD',-516,343,0,.34,1]]),['HERITAGE PARK',262,489,0,.97,1]
 ]
-const sheetFor=data=>data.oldPaloAlto?
- (connected?[-3328,-960,4416,3904]:[-1280,-960,2368,3904]):mapSheet
+function sheetFor(data){
+ if(!data.oldPaloAlto)return mapSheet
+ const left=connected?-3328:-1280
+ return [left,-960,(data.seneca?1408:1088)-left,3904]
+}
+const senecaLabels=[
+ ['CRESCENT PARK',1072,202,0,.52,1],
+ ['Seneca St',1196.7,354,-1.571,.71],['Guinda St',1025.94,70,-1.571,.75],
+ ['University Ave',1113,.21,0,.7],['Hamilton Ave',1112,142.72,0,.89],
+ ['Forest Ave',1113,283.1,0,.78],['Homer Ave',1101,423.1,0,.98],
+ ['Boyce Ave',1137,465.2,-.664,1.11]
+]
 
 // Use the measured street direction, including the skewed blocks west
 // of Caltrain. Prefer a long, uninterrupted run to a junction stub.
@@ -82,7 +92,8 @@ function southernLabels(data){
 }
 export function mapGuide(data){
  if(!data.oldPaloAlto)return {lines:streetNames,mapSheet}
- return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,lowell,evergreen,oxford,california,platforms,grant,southernEnds}
+ return {lines:[...streetNames,...southernLabels(data),...(data.seneca?senecaLabels:[])],
+  mapSheet:sheetFor(data),seneca:data.seneca?seneca:undefined,bryant,lowell,evergreen,oxford,california,platforms,grant,southernEnds}
 }
 export function baseMap(ctx,data,drawCampus){
  const [x,z,w,h]=sheetFor(data)
@@ -205,11 +216,13 @@ export function baseMap(ctx,data,drawCampus){
   mayfield[2],mayfield[1],mayfield[2],mayfield[3],mayfield[0],mayfield[3],
   grant[0],grant[1],california[0],grant[1],
   oxford[0],connected?2406:oxford[1]]:[]
+ const east=data.seneca?[seneca[0],seneca[1],seneca[2],seneca[1],
+             seneca[2],seneca[3],seneca[0],seneca[3]]:[]
  const area=connected&&data.oldPaloAlto?
-  [-1112,-863,884,-863,884,1453,...south,-3184,2406,-3184,-822,-1112,-822]:
+  [-1112,-863,884,-863,...east,884,1453,...south,-3184,2406,-3184,-822,-1112,-822]:
   connected?[-1112,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
    ...campusEdge.filter(([,v])=>v>1453&&v<=2406).flat(),campusEdge.at(-1)[0],2406,-3184,2406,-3184,-822,-1112,-822]:
-  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,
+  [limits[0],limits[1],limits[2],limits[1],...east,limits[2],limits[3],...south,
    ...(data.oldPaloAlto?southCampusEdge.slice(1).reverse().flat():[]),-584,data.oldPaloAlto?1082:limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()

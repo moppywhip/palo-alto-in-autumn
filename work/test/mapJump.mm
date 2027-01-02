@@ -9,7 +9,7 @@ int main(){@autoreleasepool{try{
  [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
  Game g(dev,@"build/ready",root,true);
  auto &c=g.city;auto &r=g.renderer;
- int terrace=-1,fields=-1;
+ int terrace=-1,fields=-1,peers=-1,seneca=-1;
  auto find=[&](NSString *query,NSString *key,Game::Scope scope=Game::Scope::sights){
   g.scope=scope;
   g.filter(query);
@@ -28,7 +28,8 @@ int main(){@autoreleasepool{try{
   check(!g.directory&&g.destination==8,"Return from Stanford sights to landmarks");
  }
  if(c.street.bands.size()>1||g.bryant.size.height){
-  check(c.street.bands.size()==6&&g.south()==2930.f&&g.west()<=-916.f,"Southern map and routes disagree");
+  bool east=g.seneca.size.width>0;
+  check(c.street.bands.size()==(east?8:6)&&g.south()==2930.f&&g.west()<=-916.f,"Southern map and routes disagree");
   check(NSMaxY(g.mapSheet)>2930&&NSMinX(g.mapSheet)<-916,"Paper cuts off California Avenue");
   check(g.inSouth(-824,2666)&&g.inSouth(-724,2666)&&g.inSouth(-700,2825)&&g.inSouth(170,2659)&&!g.inSouth(170,2661),"Yale and Bryant ends");
   check(g.inSouth(-688,2851)&&!g.inSouth(-688,2859)&&g.inSouth(-816,2835)&&!g.inSouth(-562,2835),"Sheridan gardens");
@@ -36,7 +37,10 @@ int main(){@autoreleasepool{try{
   // Both sidewalks at 2625 Park run beyond Grant.
   check(g.inSouth(-350,2736)&&g.inSouth(-256,2768)&&!g.inSouth(-255,2760)&&!g.inSouth(-350,2769),"Park Boulevard ends");
   check(g.inSouth(-750,2222)&&g.inSouth(-850,2222)&&g.inSouth(-946,2222)&&g.inSouth(-1147,2330)&&!g.inSouth(-1148,2330),"Oxford approaches");
-  check(g.inSouth(-976,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-977,2200),"Oxford northern sidewalk");
+  if(g.evergreen.size.height){
+   check(g.inSouth(-723,2155)&&g.inSouth(-977,2200)&&g.inSouth(-1153,2140)&&!g.inSouth(-1154,2200),"Stanford Avenue ends");
+   check(g.inSouth(-305,1924)&&g.inSouth(-507,1860),"Peers and Park Boulevard");
+  }else check(g.inSouth(-976,2156)&&g.inSouth(-723,2168)&&!g.inSouth(-723,2155)&&!g.inSouth(-977,2200),"Oxford northern sidewalk");
   check(g.inSouth(805,1692)&&g.inSouth(884,1868)&&!g.inSouth(854,1869),"Both Lowell walks and Tennyson");
   bool avenue=false,bryant=false;
   for(NSArray* label in g.labels)if([label[2] floatValue]>1453.f){
@@ -78,6 +82,21 @@ int main(){@autoreleasepool{try{
   fields=g.destination;
   find(@"Community Playing Fields",@"walk:mayfield-fields");
   find(@"Scott Park",@"walk:scott");
+  if(g.evergreen.size.height){
+   find(@"Peers Park",@"walk:peers");
+   peers=g.destination;
+  }
+  if(east){
+   find(@"701 Seneca",@"walk:seneca",Game::Scope::all);
+   seneca=g.destination;
+   find(@"Seneca St",@"walk:seneca");
+   check(g.east()==1278&&NSMaxX(g.mapSheet)>g.east(),"Seneca missing from the paper");
+   check(g.inSeneca(1278,474)&&g.inSeneca(884,-150)&&!g.inSeneca(1279,0)&&!g.inSeneca(945,-151),"Boundaries at Fife and Lytton");
+   g.zoom(2,10000,0);
+   check(g.centerX==g.east(),"Cursor zoom should reach east of Seneca");
+   g.resetMap(true);
+   check(std::abs(g.east()-g.centerX)*g.scale()<=289.001f,"Fit should include Fife");
+  }
   g.zoom(2,0,10000);
   check(g.centerZ==g.south(),"Cursor zoom should reach the southern limit");
   g.resetMap(true);
@@ -86,6 +105,12 @@ int main(){@autoreleasepool{try{
   g.action(Action::directory);
   check(!g.directory&&g.destination==g.nearbySight(),"Return from the directory to the local landmark");
   g.panel(Page::street);
+  if(east){
+   c.p.x=1204.397f;c.p.z=295.175f;
+   g.panel(Page::map);
+   check(!g.directory&&g.destination==seneca&&g.centerX==c.p.x&&g.centerZ==c.p.z,"Open the guide at Forest and Seneca");
+   g.panel(Page::street);
+  }
   c.p=player;g.mapFrame=frame;g.resetMap();
  }
  r.setQuality(3);r.prepare(true);c.async();
@@ -114,7 +139,7 @@ int main(){@autoreleasepool{try{
   choose(17);g.prepareAt=seconds()-.1;cycle();
   check(c.next&&c.next->id==17&&!g.jumping,"Expected a speculative load");
  }
- for(int id:{16,10,8,9,30,29,14,0,17,13,15,4,terrace,fields}){
+ for(int id:{16,10,8,9,30,29,14,0,17,13,15,4,terrace,fields,peers,seneca}){
   if(id<0)continue;
   @autoreleasepool{
    choose(id);auto start=seconds();g.action(Action::jump);

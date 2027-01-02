@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {forms,plant} from '../src/botany.js'
 import {sprout} from '../src/forest.js'
-const {t,oldPaloAlto}=JSON.parse(readFileSync('geo/world.json'))
+const {t,oldPaloAlto,seneca}=JSON.parse(readFileSync('geo/world.json'))
 const represented=new Set()
 let fixed=0,shaped=0
 for(let tree of t){
@@ -56,7 +56,10 @@ for(const p of t.filter(t=>t[2]===7)){
 // their own stem locations. Preserve the original six around downtown.
 const avenue=t.filter(a=>a[2]===7&&a[0]< -470&&a[1]<=1520&&a[9]==='Phoenix canariensis')
 assert.equal(avenue.length,41)
-assert.deepEqual(palmCount,[6,12,6+avenue.length])
+const eastern=t.filter(a=>a[2]===7&&a[0]>1102&&a[1]<474)
+assert.equal(eastern.length,seneca?4:0)
+for(const palm of eastern)assert.equal(palm[9],'Washingtonia filifera')
+assert.deepEqual(palmCount,[6+eastern.length,12,6+avenue.length])
 if(oldPaloAlto){
  // Three additional palm crowns on Ash and Birch are measured on
  // private lots and lack a city street-tree species label.

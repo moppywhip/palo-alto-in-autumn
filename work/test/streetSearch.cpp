@@ -35,8 +35,10 @@ int main(){
   std::vector<unsigned char> copy=bytes;
   std::memcpy(copy.data()+8*sizeof(int),&zero,sizeof(int));
   if(invalid.open(copy.data(),copy.size()))return 6;
-  auto first=bytes.size()-street.cost.size()+street.bands[0].end-street.width;
-  bytes[first+1]=10;
+  // Exercise a blocked interior edge on the wider side of the join.
+  auto& a=street.bands[0];auto& b=street.bands[1];
+  int edge=b.width>a.width ? b.start+a.width : a.end-a.width+1;
+  bytes[bytes.size()-street.cost.size()+edge]=10;
   if(invalid.open(bytes.data(),bytes.size()))return 7;
  }
  while(std::fread(&length,4,1,stdin)==1){

@@ -14,7 +14,7 @@ import {paving} from './pathPaving.js'
 import {Frame,projectToSegment,inside,bounds} from './mesh.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {bridges} from './creekPlan.js'
-import {town,southLimit as lastStreet,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,inSeneca,southLimit as lastStreet,inOldPaloAlto} from './oldPaloAltoBounds.js'
 import {step as h,streetSize,streetGrid,townGrid,ix,iz,reverse} from './streetGrid.js'
 export {streetSize}
 import {descend} from './stanfordMall/descent.js'
@@ -42,7 +42,7 @@ const path=(f,a,b,w)=>[f.p(a,0,-w),f.p(b,0,-w),f.p(b,0,w),f.p(a,0,w)].flatMap(p=
 const bare=[]
 function scan(grid,rings,k,layout=townGrid){
  let [x,z,X,Z]=bounds(rings[0])
- if(x>x1||X<x0||z>(layout.extended?lastStreet:z1)||Z<z0)return
+ if(x>layout.maxX||X<x0||z>(layout.extended?lastStreet:z1)||Z<z0)return
  const row=[]
  for(let j=max(0,ceil(iz(z)));j<=min(layout.height-1,floor(iz(Z)));j++){
   row.length=0
@@ -60,7 +60,7 @@ function scan(grid,rings,k,layout=townGrid){
 function obstruct(map,c,pad,layout=townGrid){
  const {x,z,X,Z,dx,dz,inv}=c
  const R=c.r+pad
- const xL=max(0,ceil(ix(min(x,X)-R))),xR=min(W-1,floor(ix(max(x,X)+R)))
+ const xL=max(0,ceil(ix(min(x,X)-R))),xR=floor(ix(max(x,X)+R))
  const zL=max(0,ceil(iz(min(z,Z)-R))),zR=min(layout.height-1,floor(iz(max(z,Z)+R)))
  for(let j=zL;j<=zR;j++){
   const band=layout.row(j),start=band.start+(j-band.top)*band.width-band.left
@@ -176,7 +176,8 @@ export class Paths{
  // particular a cell may refer to a path below the street at that cell.
  useStreets(width,height,grid,lower,find){
   const N=this.layout.count
-  if(W!==width||H!==height||grid.length!==N+lower.length)return false
+  const base=this.layout.bands[0]
+  if(base.width!==width||base.rows!==height||grid.length!==N+lower.length)return false
   this.map=grid;this.cells=lower
   this.alt=new Map()
   for(let i=0;i<lower.length;i++)this.alt.set(lower[i],N+i)
@@ -215,7 +216,7 @@ export class Paths{
    for(let i=ceil(ix(churchillX-17));i<=floor(ix(churchillX+11));i++){
     const x=x0+i*h,n=churchillWalk(x,-1),s=churchillWalk(x,1)
     for(let j=ceil(iz(northLimit));j<=floor(iz(southLimit));j++){
-     const k=j*W+i,z=z0+j*h
+     const k=this.layout.index(i,j),z=z0+j*h
      if(map[k])map[k]=min(abs(n-z),abs(s-z))<.89?10:135
     }
    }
@@ -301,6 +302,7 @@ export class Paths{
     if(k<.835&&this.g.stream.distance(x,z)>.775)return false
    }else{
     if(this.layout.extended&&z>z1&&!inOldPaloAlto(x,z))return false
+    if(x>x1&&!(this.layout.east&&inSeneca(x,z)))return false
     const cut=passageAt(x,z)
     const low=!!cut&&(under||!isOver(x,z))
     if(this.g.occupied(x,z,pad,low))return false

@@ -90,6 +90,16 @@ if(world.data.oldPaloAlto){
   ['Sheridan Avenue',[-696.92,2820.59],[-388.14,2793.17],343],
   ['Oxford to Sheridan',[-449.65,2202.30],[-408.06,2794.94],821]
  ]
+ if(world.data.seneca)streets.push(
+  ['Lytton and Seneca',[1203.83,-106.361],[1204.397,295.175],437],
+  ['Palo Alto Avenue',[1251.517,-129.518],[1204.397,295.175],562],
+  ['Forest to Seneca',[867.13,291.043],[1204.397,295.175],390],
+  ['University to Seneca',[834.02,8.908],[1204.397,295.175],702],
+  ['Seneca',[1204.346,13.73],[1204.271,375.04],412],
+  ['Boyce',[1044,430.664],[1204.397,295.175],387],
+  ['Middlefield to Guinda',[843.731,246.531],[1033.44,231],284],
+  ['Theatre to Seneca',[36.22,-10.21],[1204.397,295.175],1983],
+  ['Channing to Seneca',[843.83,574.236],[1204.397,295.175],759])
  for(const [name,from,to,limit] of streets){
   for(const [start,end] of [[from,to],[to,from]]){
    const [x,z]=start

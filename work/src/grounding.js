@@ -132,14 +132,14 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 import {atAsh} from './calAshPlan.js'
-import {town,bryant,lowell,oxford,caminoEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,seneca,inSeneca,bryant,lowell,oxford,caminoEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
 const streetLeft=(z,data)=>z< -158?(z< -481||z> -272?-1112:limits[0]):
  data?.oldPaloAlto&&z>=1050?Math.min(-584,caminoEdge(z)):-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
 export const withinMap=(x,z,data)=>(x>=streetLeft(z,data)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
-  data?.oldPaloAlto&&inOldPaloAlto(x,z)||
+  data?.oldPaloAlto&&(inOldPaloAlto(x,z)||data.seneca&&inSeneca(x,z))||
   connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
 function stanfordSurface(x,z){
  const code=globalThis.stanfordFinish(x,z)
@@ -645,7 +645,13 @@ export class Grounds extends Obstacles{
    }
    if(z>bottom&&z<=platforms[1])x=clamp(x,westOfBryant(z),eastOfBryant(z))
   }else{
-   if(!books)x=clamp(x,streetLeft(z,this.city),right)
+   if(!books){
+    // Slide along the two east corners without snapping back to
+    // Middlefield when leaving the last block at an angle.
+    if(this.city?.seneca&&p.x>right&&x>right)z=clamp(z,seneca[1],seneca[3])
+    const east=this.city?.seneca&&z>=seneca[1]&&z<=seneca[3]
+    x=clamp(x,streetLeft(z,this.city),east?seneca[2]:right)
+   }
    z=clamp(z,top,bottom)
   }
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
@@ -666,6 +672,7 @@ export class Grounds extends Obstacles{
   }
   if(hypot(x-p.x,z-p.z)>.7)return
   if(this.city?.oldPaloAlto&&z>bottom&&!inOldPaloAlto(x,z))return
+  if(this.city?.seneca&&x>right&&!inSeneca(x,z))return
   if(this.gatesDown&&holdRail(p,x,z))return
   if(this.churchillDown&&churchillHold(p,x,z))return
   if(p.deck||books||x< -260&&z< -100||shermanApproach(x,z)||cambridgeApproach(x,z)||thompsonApproach(x,z)||grantDeckApproach(x,z)||coronetApproach(x,z)){

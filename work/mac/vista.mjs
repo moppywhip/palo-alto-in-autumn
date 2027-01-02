@@ -14,7 +14,7 @@ import {rng,M} from '../src/palette.js'
 import {firstMeasured} from '../src/avenueSurvey.js'
 import {plantedModel} from '../src/forest.js'
 import {replacedRoof} from './horizon.mjs'
-import {southernMargin} from '../src/oldPaloAltoBounds.js'
+import {southernMargin,senecaMargin} from '../src/oldPaloAltoBounds.js'
 setPrinter(()=>[0,0,1,1])
 const world=new World(JSON.parse(readFileSync('geo/world.json')))
 const blocks=new Map()
@@ -139,7 +139,7 @@ const [x0,z0,step,Y]=ground,margin=(x,z)=>Math.hypot(Math.max(0,x-884,-584-x),Ma
 for(let j=0;j+1<Y.length;j++)for(let i=0;i+1<Y[j].length;i++){
  const x=x0+i*step,z=z0+j*step
  const cx=x+step/2,cz=z+step/2
- if(margin(cx,cz)<72||surveyed(cx,cz)||southern&&southernMargin(cx,cz)<72)continue
+ if(margin(cx,cz)<72||surveyed(cx,cz)||southern&&southernMargin(cx,cz)<72||world.data.seneca&&senecaMargin(cx,cz)<72)continue
  const p=(a,b)=>[x+a*step,Y[j+b][i+a]-2.5,z+b*step]
  batch.vi=batch.ii=0
  batch.quad(p(0,0),p(0,1),p(1,1),p(1,0),0x837d5e,0,[0,1,0])
@@ -147,7 +147,7 @@ for(let j=0;j+1<Y.length;j++)for(let i=0;i+1<Y[j].length;i++){
 }
 for(let j=0;j<trees.length;j+=4){
  let x=trees[j]/10,z=trees[j+1]/10,y=trees[j+2]/10,H=trees[j+3]/10
- if(surveyed(x,z)||southern&&southernMargin(x,z)<12)continue
+ if(surveyed(x,z)||southern&&southernMargin(x,z)<12||world.data.seneca&&senecaMargin(x,z)<75)continue
  let r=rng(x-z*18.732),hue=r.pick([0x3b5839,0x5f713e,0x868243,0x48553c,0x445e3d,0x6d7735,0x9f7135,0x5e6d38])
  const R=Math.min(H*.435,9.33)*r.b(.72,1.21)
  const kind=(H>25&&r()>.37)?4:r.pick([3,5,8,11,12,16,17])
