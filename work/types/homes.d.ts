@@ -36,6 +36,7 @@ interface Plan {
  deck?:number
  treads?:number
  stepMaterial?:Material
+ nosingMaterial?:Material
  fit?:RoofFit
  parking?:(frame:Frame<null>)=>ParkedCar[]
  entranceEdge?:number
@@ -46,6 +47,8 @@ interface Plan {
  streetDrive?:false|[x:number,back:number,width?:number]
  twinStrips?:boolean
  driveMaterial?:Material
+ // A drive can fan out beside the door before narrowing toward a displaced curb cut.
+ driveHead?:[left:number,right:number,depth:number,color:number]
  flushTrim?:boolean
 }
 type Facade = {f:Frame,w:number}

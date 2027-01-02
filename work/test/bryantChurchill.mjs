@@ -1,0 +1,59 @@
+// Compare the fitted houses and trees with the walk down Bryant from
+// Churchill. Check the emitted triangles, not just the frontage plan.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {building} from '../src/block.js'
+import {World} from '../src/world.js'
+import {facing} from '../src/porchFrame.js'
+import {checkMesh,checkPaving,follow} from './siteSurvey.js'
+import {M} from '../src/palette.js'
+
+const data=JSON.parse(readFileSync('geo/world.json'))
+const world=new World(data),g=world.nav
+const homes=new Map(data.b.map(b=>[b[0],b]))
+function site(id,box,height,budget){
+ const row=homes.get(id)
+ const f=facing(null,row)
+ checkMesh(id,building,row,box,height,budget,[])
+ const place=(x,z)=>{const [a,,b]=f.p(x,0,z);return [a,b]}
+ const paving=checks=>checkPaving(g,[[building,row]],
+  checks.map(([x,z,m,e])=>[...place(x,z),m,e]),y=>y+.218)
+ const walk=(points,limit=.168)=>follow(g,points.map(p=>place(...p)),.337,limit)
+ return {place,paving,walk}
+}
+
+const palms=data.t.filter(([x,z,k])=>x>163&&x<166&&z>1444&&z<1460&&k===7)
+assert.equal(palms.length,3)
+for(const [x,z] of palms)assert(g.occupied(x,z,.3))
+for(const x of [162.38,162.78,163.21]){
+ const y=follow(g,[[x,1419],[x,1462]])
+ assert(y.every(h=>h===.139),'broken sidewalk at '+x)
+}
+
+{
+ const {walk,paving,place}=site(50946,[130,1434,167,1461],[7.152,7.26,7.26],17800)
+ const cuts=g.aprons.filter(c=>[50945,50946].includes(c[7]))
+ assert.equal(cuts.length,2)
+ const [[x,z,,,w],[X,Z,,,W]]=cuts
+ assert(Math.hypot(x-X,z-Z)>w+W+.32,'garage shares a cut with the house next door')
+ const head=g.aprons.find(c=>c[7]===50946)
+ assert(Math.abs(head[0]-165.284)<.05&&Math.abs(head[1]-1440.859)<.05)
+ assert(g.occupied(...place(1.913,9.79),.25),'cart on the road')
+ for(const points of [[[3.04,1.08],[5,5.76]],[[5.9,1.14],[7.31,5.76]],
+     [[-.91,1.02],[4.67,5.71]]])assert(walk(points).every(v=>v===.133))
+ const step=walk([[5.96,6.76],[5.96,5.54],[0,1.49],[0,.548]])
+ assert.deepEqual([...new Set(step)],[.139,.133,.249])
+ paving([[0,1,M.AGGREGATE],[3.126,2.032,M.AGGREGATE],[7.862,2.41,M.AGGREGATE],
+  [4.339,5.67,M.AGGREGATE],[.014,.432,M.STONE]])
+}
+
+{
+ const {paving,walk}=site(50950,[177,1442,222,1461],[7.885,7.885,8.137],11100)
+ const path=[[.461,14.06],[.461,13.2],[.74,8.389],[0,3.257],[0,.508]]
+ for(const offset of [-.351,0,.351]){
+  const y=walk(path.map(([x,z])=>[x+offset,z]))
+  assert.deepEqual([...new Set(y.map(h=>Math.round(h*1000)))],[139,144,305,466,628])
+ }
+ paving([[.46,12.91,M.AGGREGATE],[.72,8.38,M.AGGREGATE],[0,2.54,M.AGGREGATE],
+  [.22,1.402,M.BRICKWALK],[.22,.942,M.BRICKWALK],[.727,.714,M.BRICKWALK]])
+}

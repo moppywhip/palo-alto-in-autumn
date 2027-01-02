@@ -223,6 +223,9 @@ export function furniturePlan(world,insert){
  const reserve=(name,q,variant=0,fitted=false)=>{
   let {x,z,a}=q
   // At 20 and 30 Churchill the small lanterns sit by the gates.
+  // Keep the west-side date palms and the paired driveways on Bryant clear.
+  // The actual lighting arm here is on the opposite line of timber poles.
+  if(name==='street_lamp'&&x>163&&x<166&&z>1433&&z<1461)return false
   if(name==='street_lamp'&&z>1409&&z<1411&&(x> -495&&x< -485||x> -422&&x< -411))return false
   // The surveyed Byron benches are recessed by the entrance, outside
   // the porte-cochere aisle. The original POI landed inside the drive.

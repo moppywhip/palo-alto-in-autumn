@@ -6,6 +6,10 @@
 import {index} from './obstacles.js'
 
 export const overhang=.087
+export const walkHeight=.144
+
+/** @param {number} x @param {number} X @param {number} t */
+export const bend=(x,X,t)=>x+(X-x)*t*t*(3-2*t)
 /** @param {number} base @param {number} n @param {number} [lower] */
 export function stairRise(base,n,lower=.136){return (base-lower)/n}
 
@@ -28,6 +32,25 @@ export function registerYard(nav,f,[left,back,right,front],grade){
   return grade(a,b)
  }
  index(nav.stoops,x-r,z-r,x+r,z+r,sample)
+}
+/**
+ * Follow the same curved path as gardenWalk. Depth increases from the
+ * steps toward the street. Index each span separately so that beds inside
+ * a deep bend keep their own floor, even when the walk doubles back in x.
+ * @param {Obstacles} nav @param {Placement} f
+ * @param {import('../types/geometry.js').PlanPoint[]} points @param {number} width
+ */
+export function registerGardenWalk(nav,f,points,width){
+ const r=width/2
+ for(let i=1;i<points.length;i++){
+  const [a,b]=points[i-1],[x,z]=points[i]
+  if(z<=b)throw Error('Garden walk must run from the steps toward the street')
+  const slope=(x-a)/(z-b)
+  registerYard(nav,f,[Math.min(a,x)-r,b,Math.max(a,x)+r,z],(px,pz)=>{
+   const t=(pz-b)/(z-b),dx=px-bend(a,x,t),k=slope*6*t*(1-t)
+   return dx*dx<=r*r*(1+k*k)?walkHeight:null
+  })
+ }
 }
 /**
  * f is the front of the landing. The steps lead away from the wall

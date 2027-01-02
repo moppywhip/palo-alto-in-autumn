@@ -212,6 +212,15 @@ function driveway(a,l,r){
  // A left and right drive can share a cut and overlap at the far
  // end where the property lines converge. Keep one joint visible.
  const base=x<0?.130:.133
+ if(a.driveHead){
+  // A tapered forecourt joins the garage mouth to the actual ramp.
+  // Keep the near edge under the flush sill and end beneath the walk.
+  const [left,right,depth,paint]=a.driveHead,knee=min(D-.01,depth)-d
+  if(knee> -d)f.flat((left+right)/2,base,(knee-d)/2,right-left,knee+d,paint,type)
+  f.b.quad(f.p(x-w/2,base,D-d),f.p(x+w/2,base,D-d),f.p(right,base,knee),
+   f.p(left,base,knee),paint,type,up)
+  return
+ }
  if(!split)q.flat(0,base,0,w,D,c,type)
  for(let s of [-1,1]){
   if(split)q.flat(s*.842,base,0,.621,D,c,M.CONCRETE)
@@ -252,10 +261,9 @@ export function frontGarden(a,o,l,nav){
   if(ornaments)for(let [x,z,tree] of ornaments)if(tree)nav.post(f,x,z,.126)
   return
  }
- if(l){
-  if(!a.customWalk)path(f,foot||[1.347,[dx,0,dx,d+.283]],o,r,l)
-  if(drive)driveway(a,l,r)
- }
+ if(l&&!a.customWalk)path(f,foot||[1.347,[dx,0,dx,d+.283]],o,r,l)
+ // A broad forecourt changes the outline of the lawn even far away.
+ if(drive&&(l||a.driveHead))driveway(a,l,r)
  if(!edges)return
  const boards=r.pick(redwood),wood=r.pick([boards,0xdac9aa,0xe5dfd0,0xece5d3]),green=r.pick(foliage),flowers=r.pick([0,0,0,...blooms])
  let tall=r.b(1.62,1.939),short=r.b(.747,1.087)

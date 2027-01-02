@@ -7,7 +7,7 @@ import {clearance,roof,roofProfile,wall} from './roof.js'
 import {sash} from './carpentry.js'
 import {course,transomDoor} from './woodwork.js'
 import {frontGarden} from './frontgarden.js'
-import {registerStoop,overhang,stairRise} from './stoops.js'
+import {registerStoop,overhang,stairRise,bend,walkHeight} from './stoops.js'
 
 const shade=0x41372f,rock=0x897e6e
 export const wood=(f,x,y,z,w,h,d,c)=>f.box(x,y,z,w,h,d,c,M.PLANK)
@@ -204,9 +204,9 @@ export function gardenWalk(f,l,points,w,c,bands=false,material=M.CONCRETE){
  for(let j=1;j<points.length;j++){
   const [a,b]=points[j-1],[u,v]=points[j],n=round(hypot(u-a,v-b)/.28)
   for(let i=j===1?0:1;i<=n;i++){
-   const t=i/n,x=a+(u-a)*t*t*(3-2*t),z=b+(v-b)*t
+   const t=i/n,x=bend(a,u,t),z=b+(v-b)*t
    const angle=atan2(6*t*(1-t)*(u-a),v-b)
-   const pt=s=>f.p(x+s*.5*w*cos(angle),.144,z-s*.5*w*sin(angle))
+   const pt=s=>f.p(x+s*.5*w*cos(angle),walkHeight,z-s*.5*w*sin(angle))
    const L=pt(-1),R=pt(1)
    if(prev){
     let d=length+hypot(x-prev.x,z-prev.z)
@@ -235,9 +235,13 @@ export function frontWalk(f,o,l,nav){
  const fullFlight=l||o.walkable
  for(let i=0;i<(fullFlight?n:1);i++){
   const top=B-i*rise,z=fullFlight?t*(i+.5):d*.5
-  q.box(0,top*.5+.02,z,w,top-.047,fullFlight?t:d,c,o.stepMaterial??M.CONCRETE,29)
+  if(o.walkable&&!l){
+   // The far mesh omits the cap. Include its height and projecting
+   // edge in the tread so the silhouette stays on the walking surface.
+   q.box(0,top*.5+.025,z+.012,w+.031,top-.037,t+.024,c,o.stepMaterial??M.CONCRETE,29)
+  }else q.box(0,top*.5+.02,z,w,top-.047,fullFlight?t:d,c,o.stepMaterial??M.CONCRETE,29)
   if(l){
-   q.box(0,top-.016,z+.007,w+.031,.045,t+.035,tint(c,1.14),M.STONE,53)
+   q.box(0,top-.016,z+.007,w+.031,.045,t+.035,tint(c,1.14),o.nosingMaterial??M.STONE,53)
    if(l===2)q.front(0,top-.058,z+t/2+.004,w-.005,.028,tint(c,.783))
   }
  }
@@ -289,7 +293,7 @@ export function yard(f,row,o,l,nav){
   frontWalk(f.sub(0,landing),{...o,depth:depth-landing},l,nav)
  }
  frontGarden({site,f,door:true,id:row[0],customWalk:true,ds:row[6],depth,drive,
-  driveMaterial:o.driveMaterial??M.CONCRETE,twinStrips:o.twinStrips??false},o,l,nav)
+  driveHead:o.driveHead,driveMaterial:o.driveMaterial??M.CONCRETE,twinStrips:o.twinStrips??false},o,l,nav)
 }
 
 // Three glazed faces sit proud of the water table. The two returns may

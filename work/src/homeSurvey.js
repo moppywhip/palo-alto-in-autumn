@@ -21,10 +21,12 @@ import {lincolnArcade} from './lincolnArcade.js'
 import {lincolnCourt} from './lincolnCourt.js'
 import {waverleyStucco} from './lincolnStucco.js'
 import {southgateFronts} from './southgateFronts.js'
+import {bryantDormer} from './bryantDormer.js'
+import {palmArcade,bryantPalms} from './bryantPalms.js'
 import {wingHouse} from './lincolnWing.js'
 
 export const surveyHomes=new Map()
-for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts]){
+for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,melvillePlans,lincolnHigh,lincolnPair,crossGables,wingHouse,pavilions,waverleyStucco,lincolnCourt,lincolnArcade,missionCorner,lowLincoln,hodgesHouse,easternLincoln,southgateFronts,palmArcade,bryantDormer]){
  for(const [id,plan] of Object.entries(street)){
   if(surveyHomes.has(+id))throw Error('Two street elevations assigned to '+id)
   surveyHomes.set(+id,plan)
@@ -36,6 +38,7 @@ export function prepareHomes(data){
  data.surveyHomes=true
  lincolnPalms(data)
  melvillePalms(data)
+ bryantPalms(data)
  const frontages=[]
  data.surveyHomeCars=[]
  for(const row of data.b){
