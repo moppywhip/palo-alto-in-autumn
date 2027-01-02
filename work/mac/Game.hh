@@ -18,11 +18,15 @@ static constexpr PlaceShortcut shortcuts[]={{37,'L'},{9,'V'},{4,'H'},{0,'A'},{8,
  {17,'T'},{14,'E'},{32,'U'},{35,'P'},{11,'B'},{15,'R'},{2,'D'},{1,'S'},{34,'I'},{45,'N'},{40,'K'},{16,'Y'},{12,'Q'},{6,'Z'},{7,'X'}};
 static constexpr PlaceShortcut campusKeys[]={{18,'1'},{19,'2'},{20,'3'},{21,'4'},{23,'5'},{22,'6'},
  {26,'7'},{28,'8'},{25,'9'},{29,'0'},{35,'P'},{31,'O'},{3,'F'},{5,'G'},{46,'M'},{15,'R'},
- {8,'C'},{17,'T'},{11,'B'},{0,'A'},{1,'S'},{2,'D'}};
+ {8,'C'},{17,'T'},{11,'B'},{0,'A'},{1,'S'},{2,'D'},{38,'J'}};
 static constexpr int campusIndex=10+int(std::size(shortcuts));
 static constexpr int placesPerGroup=16;
 static constexpr int southIndex=campusIndex+placesPerGroup;
-static bool campusStop(int i){return i>=campusIndex&&i<southIndex;}
+// Journal IDs and shortcuts stay in publication order. Keep additions
+// with their own district on the map even when those IDs interleave.
+static constexpr int cohoIndex=southIndex+6;
+static bool campusStop(int i){return (i>=campusIndex&&i<southIndex)||i==cohoIndex;}
+static int landmarkGroup(int i){return campusStop(i)?2:i/placesPerGroup;}
 static NSString* mapKey(int i){
  if(i>=campusIndex&&i<campusIndex+int(std::size(campusKeys)))
   return [NSString stringWithFormat:@"⇧%c",campusKeys[i-campusIndex].label];
@@ -84,6 +88,13 @@ struct Game {
  NSString* search=@"";
  int landmark=8,pageSize=9,placeGroup=0;
  int placeGroups()const{return (int(city.places.count)+placesPerGroup-1)/placesPerGroup;}
+ std::vector<int> groupRows(int group)const{
+  std::vector<int> rows;
+  rows.reserve(placesPerGroup+1);
+  for(int i=0;i<int(city.places.count);i++)
+   if(group<0||landmarkGroup(i)==group)rows.push_back(i);
+  return rows;
+ }
  float wheelTravel=0;
  vector<int> matches;
  float fov=60,lookX=0,lookY=0;
@@ -267,9 +278,9 @@ struct Game {
   if(!jumping&&page==Page::map&&city.compact)prepareAt=seconds()+.212;
   destination=i;refresh=true;
   if(!directory){
-   if(i>=southIndex&&landmark<southIndex){
+   if(landmarkGroup(i)==3&&landmarkGroup(landmark)!=3){
     centerX=-293;centerZ=2472;mapZoom=2.15f;
-   }else if(campusStop(i)&&!campusStop(landmark)&&(mapZoom<=1.65f||landmark>=southIndex)){
+   }else if(campusStop(i)&&!campusStop(landmark)&&(mapZoom<=1.65f||landmarkGroup(landmark)==3)){
     centerX=-1175;centerZ=520;mapZoom=1.55f;
    }
    landmark=i;
@@ -500,7 +511,7 @@ struct Game {
     if(page!=P::places){
      int subject=city.subject;
      if(subject<0||subject>=city.places.count)subject=landmark;
-     placeGroup=std::clamp(subject/placesPerGroup,0,placeGroups()-1);
+     placeGroup=std::clamp(landmarkGroup(subject),0,placeGroups()-1);
     }
     panel(P::places);break;
    case A::placeGroup:

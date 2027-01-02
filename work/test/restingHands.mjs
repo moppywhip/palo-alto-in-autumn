@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {player} from '../src/player.js'
 import {pose,seated,Stride} from '../src/pose.js'
-import {diningSeats,starSeats,odoriSeats,mealKeys} from '../src/dining.js'
+import {diningSeats,starSeats,odoriSeats,cohoSeats,mealKeys} from '../src/dining.js'
 import {mealMesh} from '../src/meals.js'
 
 const {min,max,hypot}=Math
@@ -30,18 +30,18 @@ for(const i of mealKeys){
 // forward axis. The circular table in the lounge needs the full arc.
 const lips={'585-bar':.2125,'585-dining':.2125,'271-window':.21,'271-curb':.194,'271-bar':.243,shibori:.2215,poppies:.2155,oak:.2305,sun:.2345}
 let frames=0,visits=0,lowest=1,highest=0,linen=1,rim=1,sleeve=1
-for(const q of [...diningSeats,...starSeats,...odoriSeats]){
+for(const q of [...diningSeats,...starSeats,...odoriSeats,...cohoSeats]){
  const {table,raise,side,base}=q,{plate,id}=table
  const reach=hypot(plate.x-q.x,plate.z-q.z)
  const height=plate.y-base
  const dir=plate.a-q.center
  assert(Math.sin(dir)>.9999999)
- const setting=spread.get(id==='odori-counter'?169:[156,157,158,159,168][q.venue-1])
- const meal=[150,152,154,164,166][q.venue-1]
+ const setting=spread.get(id==='odori-counter'?169:[156,157,158,159,168,172][q.venue-1])
+ const meal=[150,152,154,164,166,170][q.venue-1]
  const radius=max(spread.get(meal).far,spread.get(meal+1).far)
  const front=max(spread.get(meal).front,spread.get(meal+1).front)
  const lip=max(spread.get(meal).near,spread.get(meal+1).near)
- const edge=q.venue===5?(table.high?.308:.1725):q.venue===4?.164:lips[id]??.216
+ const edge=q.venue===6?.281:q.venue===5?(table.high?.308:.1725):q.venue===4?.164:lips[id]??.216
  const place={foot:table.foot||0,rail:table.rail||0,raise,side,table,base,distance:reach}
  const idle={jog:0,head:0,pitch:0,bank:0,floor:()=>0}
  for(let frame=0;frame<117;frame++){
@@ -77,7 +77,7 @@ for(const q of [...diningSeats,...starSeats,...odoriSeats]){
  }
  visits++
 }
-assert.equal(visits,24)
+assert.equal(visits,27)
 assert(linen>.008&&rim>.015,'hand touches a place setting '+[linen,rim])
 assert(sleeve>.014,'cuff touches the table')
 console.log({visits,frames,points:arms.length*frames,lowest,highest,linen,rim,sleeve})

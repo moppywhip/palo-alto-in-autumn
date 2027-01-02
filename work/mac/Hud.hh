@@ -622,10 +622,9 @@ struct Hud {
    resultRows(left,start,usable,end);
    if(!stops)return;
   }else{
-  int startAt=0,last=stops;
+  int next=-1;
   if(game.extended()||(end-start)/stops<23.5){
-   int next=game.destination/placesPerGroup;
-   startAt=next*placesPerGroup;last=std::min(startAt+placesPerGroup,stops);
+   next=landmarkGroup(game.destination);
    auto labels=groupLabels();
    int pages=game.placeGroups();
    for(int j=0;j<pages;j++){
@@ -639,9 +638,11 @@ struct Hud {
    }
    start+=33;
   }
-  double lh=std::min(66.,(end-start)/(last-startAt));
-  for(int i=startAt;i<last;i++){
-   NSDictionary* place=city.places[i];double cy=start+(i-startAt+.5)*lh;
+  auto rows=game.groupRows(next);
+  double lh=std::min(66.,(end-start)/std::max(size_t(1),rows.size()));
+  for(int rowIndex=0;rowIndex<int(rows.size());rowIndex++){
+   int i=rows[rowIndex];
+   NSDictionary* place=city.places[i];double cy=start+(rowIndex+.5)*lh;
    Rect row=box(left-9,cy-lh*.5+1,usable+18,lh-2);
    bool selected=i==game.destination;
    bool on=hit(row,A::select,i,lh<49?place[@"street"]:nil);
@@ -689,16 +690,17 @@ struct Hud {
   double top=Y+144,bottom=ny(b)-27;
   if(list){
    // Use the same groups as the map. At the minimum window height all
-   // sixteen stops still have room for an address and a full hit target.
-   const int group=game.placeGroup,first=group*placesPerGroup;
-   const int count=std::min(placesPerGroup,stops-first);
+   // stops still have room for a name and a full hit target.
+   const int group=game.placeGroup;
+   auto members=game.groupRows(group);
+   const int count=int(members.size());
    const double tabs=game.placeGroups()*99.;
    segment(box(X+W-tabs,Y+94,tabs,33),groupLabels(),A::placeGroup,group);
    const bool hints=count<=8;
    int rows=hints?count:(count+1)/2;
    double dh=std::min(hints?98.:78.,(bottom-top)/rows);
    for(int j=0;j<count;j++){
-    int i=first+j,c=j/rows,r=j%rows;
+    int i=members[j],c=j/rows,r=j%rows;
     double x=X+c*(W+18)*.5,y=top+r*dh,width=hints?W:(W-18)*.5;
     NSDictionary* spot=city.places[i];bool unlocked=[journal.seen containsIndex:i];
     double gap=dh>=37?5:3;

@@ -9,7 +9,7 @@ int main(){@autoreleasepool{try{
  [NSFileManager.defaultManager createDirectoryAtPath:root withIntermediateDirectories:YES attributes:nil error:nil];
  Game g(dev,@"build/ready",root,true);
  auto &c=g.city;auto &r=g.renderer;
- int terrace=-1,fields=-1,peers=-1,seneca=-1;
+ int terrace=-1,fields=-1,peers=-1,seneca=-1,coho=-1;
  auto find=[&](NSString *query,NSString *key,Game::Scope scope=Game::Scope::sights){
   g.scope=scope;
   g.filter(query);
@@ -86,6 +86,12 @@ int main(){@autoreleasepool{try{
    find(@"Peers Park",@"walk:peers");
    peers=g.destination;
   }
+  find(@"CoHo",@"coho");
+  coho=g.destination;
+  check(coho==cohoIndex&&campusStop(coho)&&landmarkGroup(coho)==2,"CoHo on the Stanford tab");
+  auto campusRows=g.groupRows(2),southRows=g.groupRows(3);
+  check(campusRows.back()==coho&&std::find(southRows.begin(),southRows.end(),coho)==southRows.end(),"Unique CoHo row in journal and map");
+  find(@"Coffee House",@"coho");
   if(east){
    find(@"701 Seneca",@"walk:seneca",Game::Scope::all);
    seneca=g.destination;
@@ -141,7 +147,7 @@ int main(){@autoreleasepool{try{
   choose(17);g.prepareAt=seconds()-.1;cycle();
   check(c.next&&c.next->id==17&&!g.jumping,"Expected a speculative load");
  }
- for(int id:{16,10,8,9,30,29,14,0,17,13,15,4,terrace,fields,peers,seneca}){
+ for(int id:{16,10,8,9,30,29,14,0,17,13,15,4,terrace,fields,peers,seneca,coho}){
   if(id<0)continue;
   @autoreleasepool{
    choose(id);auto start=seconds();g.action(Action::jump);

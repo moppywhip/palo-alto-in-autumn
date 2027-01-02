@@ -2,6 +2,7 @@ import {atan2,abs,cos,sin,hypot,pi} from './palette.js'
 import {connected} from './campusBoundary.js'
 import {southernPhotos} from './outings.js'
 import {odoriRoom,odoriArrival} from './calOxfordOdoriPlan.js'
+import {cohoArrival} from './cohoPlan.js'
 import {starRoom,starArrival} from './calWestGrantStarPlan.js'
 const stop=(id,name,short,street,x,z,a,b,fx,fz,h,range,note)=>({id,name,short,street,x,z,a,b,fx,fz,h,range,note})
 export const places=[
@@ -63,7 +64,9 @@ const southern=connected?places.concat(southernPhotos,
  stop('starbird',starRoom.name,starRoom.name,'2515 El Camino Real · Suite 102',...starArrival,.024,
   starRoom.x,starRoom.z,2.124,15,'Enter from Sherman Avenue. Press Q at a window table or under the yellow umbrella to order.'),
  stop('odori',odoriRoom.name,odoriRoom.name,'2111 El Camino Real',...odoriArrival,.033,
-  odoriRoom.x,odoriRoom.z,2.047,14,'Inside the glass doors, turn left for a booth by the wave mural or right for the sushi counter. Press Q to sit and order.')
+  odoriRoom.x,odoriRoom.z,2.047,14,'Inside the glass doors, turn left for a booth by the wave mural or right for the sushi counter. Press Q to sit and order.'),
+ stop('coho','CoHo','CoHo','The Coffee House · Tresidder Memorial Union',...cohoArrival,
+  -2232.708,859.21,14.955,14,'The aisle runs from patio to patio. Take a seat by the counter for coffee or a panini, or walk over to the piano by the east windows.')
 ):places
 export const placesFor=data=>data?.oldPaloAlto?southern:places
 export function closest(p,aim=false,landmarks=places){

@@ -14,12 +14,18 @@ from old_union_print import charts
 from old_union_seating import furniture
 from old_union_stair import hall, retain, landing, guard
 from old_union_tresidder import storefronts, garden, bikes
+from tresidder_site import floors, frontage
+import coho
+from coho_piano import grand
+from coho_counter import counters
 
 
 def walk():
     p = Joinery()
     terrace(p)
     floor(p)
+    floors(p)
+    coho.floor(p)
     landing(p)
     yield from p.finish()
 
@@ -32,6 +38,13 @@ def fittings():
     lounge(p)
     fountain(p)
     furniture(p)
+    frontage(p)
+    coho.shell(p)
+    coho.lighting(p)
+    coho.tables(p)
+    coho.lounge(p)
+    grand(p)
+    counters(p)
     storefronts(p)
     garden(p)
     guard(p)

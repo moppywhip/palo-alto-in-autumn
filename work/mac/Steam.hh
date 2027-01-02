@@ -35,6 +35,9 @@ struct Steam {
     float heat=curve(.987f,.9997f,wrist[4]);
     if(heat>0)emit(p,landmark.w*heat,.155f,.0064f,3.137f*a.x+1.181f*a.z,1.f);
    }
+   if(a.kind==8&&a.key==171&&near(float3{a.x,a.y,a.z})){
+    emit(place(a,{.036f,.081f,-.047f}),.53f,.158f,.013f,2.14f*a.z,.096f);
+   }
    // A wisp above each cup of green tea at Odori. The first stool
    // has its cup on the right to leave the end of the counter clear.
    if(a.kind==8&&(a.key==168||a.key==169)&&near(float3{a.x,a.y,a.z})){

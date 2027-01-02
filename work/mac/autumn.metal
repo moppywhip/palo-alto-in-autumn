@@ -2464,6 +2464,8 @@ __attribute__((noinline)) float3 directLight(float3 p,float3 n,float3 eye,float3
   rgb=bingLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
  if(p.y>11.13f&&p.y<15.723f&&abs(p.x+2113.1f)<11.27f&&abs(p.z-822.5f)<10.76f)
   rgb+=base*unionLight(p,n,f.mood.z)*ao;
+ if(p.y>13.226f&&p.y<17.12f&&abs(p.x+2232.71f)<11.39f&&abs(p.z-859.21f)<11.42f)
+  rgb+=coffeeLight(p,n,eye,base,ao*caustic*sqrt(caustic),m,f.mood.z);
  if(nearGreenLibrary(p))
   rgb=greenLibraryLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,f.eyeTime.w);
  if(nearAnderson(p))

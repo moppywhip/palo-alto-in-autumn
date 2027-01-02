@@ -131,6 +131,7 @@ import {laneDGrade} from './laneDGround.js'
 import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
+import {inCoho} from './cohoPlan.js'
 import {atAsh} from './calAshPlan.js'
 import {town,seneca,inSeneca,bryant,lowell,oxford,caminoEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
@@ -165,6 +166,7 @@ function campusArea(x,z,y){
  if(x< -1242&&x> -1349&&z>546&&z<693)return 'Bing Concert Hall'
  if(x< -2003&&x> -2120&&z>899&&z<1021)return 'Stanford Bookstore'
  if(x< -2077&&x> -2101&&z>837&&z<890)return 'Old Union'
+ if(inCoho(x,z,y))return 'CoHo'
  if(x< -2100&&x> -2280&&z>730&&z<942)return 'Old Union & Tresidder'
  if(x< -1028&&x> -1230&&z>1034&&z<1297)return 'Maples Pavilion'
  const library=libraryArea(x,z,y)

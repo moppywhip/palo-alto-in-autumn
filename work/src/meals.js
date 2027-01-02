@@ -1,3 +1,4 @@
+import {caprese,coffeeBreak,coffeeSetting} from './cohoKitchen.js'
 import {odoriSetting} from './odoriWare.js'
 import {fish,stanfordRoll,sushiDinner} from './odoriKitchen.js'
 import {starSetting,caliGold,nuggets} from './calWestGrantStarKitchen.js'
@@ -13,6 +14,9 @@ export function mealMesh(id,level){
  else if(id===159)starSetting(f,level)
  else if(id===164)caliGold(f,level)
  else if(id===165)nuggets(f,level)
+ else if(id===170)caprese(f,level)
+ else if(id===171)coffeeBreak(f,level)
+ else if(id===172)coffeeSetting(f,level)
  else if(id===166)stanfordRoll(f,level)
  else if(id===167)sushiDinner(f,level)
  else if(id===168||id===169)odoriSetting(f,level,id===169)

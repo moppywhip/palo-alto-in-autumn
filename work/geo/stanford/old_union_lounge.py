@@ -95,14 +95,14 @@ def casing(p):
             p.box((x,z),.815,.099,15.348,.012,(247,214,155),finish=lamp)
 
 
-def cushion(p,c,u,w,d,h,rise,cloth):
+def cushion(p,c,u,w,d,h,rise,cloth,base=sill):
     # The piping follows the curved section of each upholstered edge.
     q = np.array([c+along(u,w*.5*x,d*.5*z) for x,z in
                   ((.90,1),(-.90,1),(-1,.81),(-1,-.81),(-.90,-1),(.90,-1),(1,-.81),(1,.81))])
     knots = ((.848,0.),(.982,.183),(1.,.767),(.959,.916),(.825,1.))
     last = None
     for scale,t in knots:
-        ring = np.array([point(c+scale*(a-c),sill+h+rise*t) for a in q])
+        ring = np.array([point(c+scale*(a-c),base+h+rise*t) for a in q])
         if last is not None:
             for j in range(8):
                 p.face((last[j-1],ring[j-1],ring[j],last[j]),cloth,trim)
@@ -111,7 +111,7 @@ def cushion(p,c,u,w,d,h,rise,cloth):
         p.face(ring[[0,j+2,j+1,j]],cloth,trim)
 
 
-def seat(p,c,angle,count,colour):
+def seat(p,c,angle,count,colour,base=sill):
     u = np.array([math.cos(angle),math.sin(angle)])
     c = np.array(c)
     def at(x,z):
@@ -120,15 +120,15 @@ def seat(p,c,angle,count,colour):
     seam = np.array(colour)-[15,12,8]
     for side in (-1,1):
         for z in (-.321,.314):
-            p.box(at(side*(span*.5+.044),z),.071,.071,sill-.01,.159,walnut,u,'wood')
-        cushion(p,at(side*(span*.5+.093),.003),u,.202,.86,.135,.476,seam)
-        cushion(p,at(side*(span*.5+.093),.014),u,.214,.866,.607,.083,colour)
-    p.box(c,span+.197,.751,sill+.114,.074,walnut,u,'wood')
-    p.box(c,span+.023,.812,sill+.178,.105,seam,u,trim)
+            p.box(at(side*(span*.5+.044),z),.071,.071,base-.01,.159,walnut,u,'wood')
+        cushion(p,at(side*(span*.5+.093),.003),u,.202,.86,.135,.476,seam,base)
+        cushion(p,at(side*(span*.5+.093),.014),u,.214,.866,.607,.083,colour,base)
+    p.box(c,span+.197,.751,base+.114,.074,walnut,u,'wood')
+    p.box(c,span+.023,.812,base+.178,.105,seam,u,trim)
     for i in range(count):
         x = .604*(i-(count-1)*.5)
-        cushion(p,at(x,.085),u,.602,.667,.275,.152,colour)
-        cushion(p,at(x,-.303),u,.609,.245,.267,.572,colour)
+        cushion(p,at(x,.085),u,.602,.667,.275,.152,colour,base)
+        cushion(p,at(x,-.303),u,.609,.245,.267,.572,colour,base)
 
 
 def conversation(p):

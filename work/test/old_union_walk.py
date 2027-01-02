@@ -11,6 +11,7 @@ from gltf import Model, turn, origin
 from old_union_site import terrain, seats, radial, along, local
 from old_union_stair import tier
 import old_union
+from coho import west, end_door, places, low, coffee_plan
 
 
 halls = (old_union.building,'buildings/w30775802-clubhouse.glb',
@@ -118,6 +119,14 @@ class Foot(Walk):
 
 
 def positions(plan):
+    for x,d,a,visitor,side,index in places():
+        if visitor or not side:
+            continue
+        u = west.u*np.cos(a)+west.back*np.sin(a)
+        offset = along(u,-.66*.801,side*np.sqrt(1.-.66**2)*.801)
+        if list(divmod(index,4)) in coffee_plan['orders']:
+            offset = along(u,-.811,side*.287)
+        yield west.at(x,d),low,offset
     for x,z,y,a,_ in plan['benches']:
         u = radial(a)
         for side in (-1,1):
@@ -160,6 +169,12 @@ routes = {
              (21.461,-79.098),(11.091,-79.054)],
     'shops': [(-42.91,-76.82),(-56.635,-81.924),(-68.314,-87.131),(-70.,-94.545),
               (-92.62,-95.495),(-100.437,-93.641),(-118.43,-87.342),(-128.95,-84.373),(-139.663,-80.086)],
+    'coffee house': [west.at(35.206,-1.633),west.at(35.206,1.223),
+                     west.at(34.515,2.87),west.at(34.505,8.395),
+                     west.at(35.418,9.837),west.at(35.571,12.28),
+                     west.at(end_door()[0],14.125),west.at(*end_door()),
+                     west.at(end_door()[0],end_door()[1]+1.526)],
+    'coffee tables': [west.at(34.562,5.952),west.at(25.726,5.952)],
     'rear': [(-111.4,-157.425),(-111.48,-143.814),(-111.38,-135.112),(-110.441,-128.852),
              (-109.277,-120.46),(-106.467,-118.408),(-105.527,-114.637)],
 }

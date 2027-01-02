@@ -39,12 +39,22 @@ export function lathe(f,profile,c,m=china,n=28,warp){
   return [cos(a)*r,y,sin(a)*r,w,o]
  },m)
 }
-export function dish(f,r,green,l){
+export function dish(f,r,green,l,contact){
  const ivory=green?0xeae4cd:0xf8f3e7
  const rim=green?0x456b62:0xae916b
- lathe(f,[[.1,2.7],[r*.556,2.5],[r*.561,.25],[r*.6,.25],[r*.616,2.4],[r*.73,4.4],
+ const profile=[[.1,2.7],[r*.556,2.5],[r*.561,.25],[r*.6,.25],[r*.616,2.4],[r*.73,4.4],
    [r*.829,7.3],[r-8,17.5],[r-3,18.83],[r,20.48,rim],[r-.53,22.15,rim],[r-2,22.82,ivory],[r-6,22.5],
-   [r-11,21.23],[r*.84,14.23],[r*.77,11.74],[r*.72,10.67],[r*.615,10.12],[r*.51,10,ivory,.841],[.03,10,ivory,.751]],ivory,china,[24,48,96][l])
+   [r-11,21.23],[r*.84,14.23],[r*.77,11.74],[r*.72,10.67],[r*.615,10.12],[r*.51,10,ivory,.841],[.03,10,ivory,.751]]
+ // For food whose footprint is off-centre, sample the shadow inside the
+ // flat part of the dish too. The tint rides with it through the handoff.
+ if(contact){
+  const count=[3,8,17][l]
+  profile.splice(-1,0,...Array.from({length:count-1},(_,i)=>[r*.51*(count-1-i)/count,10,ivory,.854]))
+ }
+ lathe(f,profile,ivory,china,[24,48,96][l],contact?((a,s,y,c,o,j)=>{
+  const x=s*cos(a),z=s*sin(a)
+  return [x,y,z,c,j<=11?o:o*contact(x,z)]
+ }):undefined)
  if(green&&l>0)lathe(f,[[r-7.91,22.24],[r-8.92,22.03]],0x5d8271,china,l===2?96:48)
  return f.sub(0,0,0,10.2)
 }

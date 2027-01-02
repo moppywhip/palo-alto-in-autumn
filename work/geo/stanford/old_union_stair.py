@@ -2,6 +2,7 @@
 import numpy as np
 
 from green_library import trim_wall
+from tresidder_site import retain_front
 from old_union_site import local, axis, iron, bronze, point, radial
 
 
@@ -30,6 +31,7 @@ def cut(v,ix,low,high,spiral=False,pick=True):
 
 
 def retain(name,v,ix,library):
+    ix = retain_front(name,v,ix)
     if name=='cx0b_tres_step':
         # A 286 mm foot spans two of the original shallow risers at once.
         # Give all four flights the same walking rule as the garden bridge.

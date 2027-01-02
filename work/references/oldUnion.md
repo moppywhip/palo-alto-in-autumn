@@ -11,13 +11,21 @@ From the Claw, take the broad steps or either side approach through the tiled ar
 * [Tresidder’s directory and patio photographs](https://tresidder.stanford.edu/tresidder-memorial-union) informed the red column wraps, flower bowls, white parasols, mesh chairs, cycle parking and two dining areas. The [building access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-300) and [access map](https://maps.stanford.edu/ada/pdf/ADAMAP02-300.pdf) describe the approaches and upper level.
 * [Santa Clara County 2025 aerial imagery](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) and [the building and surrounding places on OpenStreetMap](https://www.openstreetmap.org/way/26252222) helped align the courts, shop bays, paths and wells around trees. Includes data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
-The movable furniture represents an autumn day on campus. Its exact arrangement, the visitors, notices and menus are illustrative. The signs and illuminated shop windows use original lettering, geometric marks and drawings. No photographs, aerial tiles or trade logos are included. The project covers the exteriors, arcades, outside stairs and balcony. You can see into the lounge through all three entrances. The lounge and shops are closed to the player.
+The movable furniture represents an autumn day on campus. Its exact arrangement, the visitors, notices and menus are illustrative. The signs and illuminated shop windows use original lettering, geometric marks and drawings. No photographs, aerial tiles or trade logos are included. The project covers the exteriors, arcades, outside stairs and balcony. You can see into the lounge through all three entrances. The lounge is closed to the player. At Tresidder the Coffee House has two open entrances. The other shop entrances remain closed.
+
+## The Coffee House
+
+The west patio connects to the east one through CoHo. The entrance widths, the precise division of the shops and the incline down to the seating area are estimates fitted to the exterior walls and the two different pavement heights. The public [access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-300), [campus directory](https://tresidder.stanford.edu/tresidder-memorial-union), campus mesh and OpenStreetMap points constrain the placement.
+
+* [A student's table-by-table account](https://stanfordreview.org/coho-tables-ranked/) informed the western armchairs, nine four-tops, two round tables, long desk and the small stage with its piano by the eastern window. The [café photograph](https://stanfordreview.org/content/images/2018/06/115coho.jpg) helped with frames, lamps, table spacing and wood tones. The [Stanford Daily story about the caricatures](https://stanforddaily.com/2026/05/18/coho-wall-caricatures/) supplied their number. All 33 drawings depict fictional sitters. The piano is scenery.
+* [CoHo’s published menu](https://www.cohostanford.com/menus/) supplies the Caprese Panini, the salad, a small latte and a chocolate croissant. The drink and pastry are paired for play. Their displayed price is the sum of the two listed prices. The plates, customer seating, serving animation and table service are interpretations.
+* Search for CoHo or press Shift J in Landmarks. The west entrance faces the service aisle. The three tables with cutlery accept orders using Q. The other 24 free chairs at the wooden tables allow sitting. The patio and gallery seats still work independently. Photo ID 54 comes after Odori so that existing journals retain the same locations.
 
 ## Integration
 
-* `geo/stanford/bake.py` applies the pool and door edits to the survey before combining it with `old_union.walk()` and `old_union.fittings()`. The floor belongs to the walk layer so grass stays below it. Only the existing exterior approaches are accessible. The two stair landings at Tresidder use the Green Library step rule.
+* `geo/stanford/bake.py` applies the pool and door edits to the survey before combining it with `old_union.walk()` and `old_union.fittings()`. The floor belongs to the walk layer so grass stays below it. The two open door pairs and the change in floor level share that walk layer. The two stair landings at Tresidder use the Green Library step rule.
 * The two fountains share the Metal projection and depth test in `mac/Fountain.metal`. Each has its own visibility bounds and spray. `mac/OldUnion.metal` also shades the bronze, disturbed water and lounge.
-* The baker and `src/oldUnion.js` read `geo/stanford/old_union_seats.json` together. Visitors occupy a subset of the seats.
+* The baker and `src/oldUnion.js` read `geo/stanford/old_union_seats.json` together. Visitors occupy a subset of the seats. The coffee shop uses the same principle with `coho_seats.json`, shared by the geometry, actor placement and table service.
 
 ## Checks
 
@@ -26,7 +34,8 @@ source work/env
 cd work
 "$PY" test/old_union_walk.py
 node test/old_union_seats.mjs
+node test/cohoOrders.mjs
 "$PY" mac/check.py water
 ```
 
-Use the same `STANFORD_SOURCE` as the campus build. The geometry test follows the paths and stairs in both directions, checks the approaches at each seat and casts rays through each door and the central fanlight. It excludes instanced trees, visitors and moving traffic. The Node test checks seating interactions, floor filtering and the visitor plan. The native water suite checks stability, motion, occlusion and replay, then exercises seating at White Plaza.
+Use the same `STANFORD_SOURCE` as the campus build. The geometry test follows the paths and stairs in both directions, checks the approaches at each seat and casts rays through each door and the central fanlight. It excludes instanced trees, visitors and moving traffic. The Node test checks seating interactions, floor filtering and the visitor plan. The order checks cover all six handoffs, camera framing and the nine dish and setting meshes. The native travel suite includes the four in-room paths and three guided approaches in `test/coho.walk`. The native water suite checks stability, motion, occlusion and replay, then exercises seating at White Plaza.

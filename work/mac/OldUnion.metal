@@ -115,3 +115,59 @@ inline float3 unionLight(float3 p,float3 n,float dusk){
  float strips=wash*(.768f+.396f*localN.y)*(.603f+.47f*dusk);
  return skylight*(.452f-.334f*dusk)*float3(.98f,1.f,1.12f)+float3(1.f,.779f,.49f)*strips;
 }
+
+// West door frame in tresidder_site.py, measured from the change in
+// direction at the foot of the wing. Positive z runs to the east patio.
+constant float2 tresidderU=float2(-.74022173f,.67236284f);
+constant float2 tresidderD=float2(.67236284f,.74022173f);
+inline float2 tresidderCoord(float2 d){
+ return float2(dot(d,tresidderU),dot(d,tresidderD));
+}
+constant float coffeeX[]={26.18f,29.029f,31.838f,35.351f};
+constant float coffeeD[]={1.633f,4.883f,7.758f,10.820f,14.424f};
+__attribute__((noinline)) float3 coffeeLight(float3 p,float3 n,float3 v,float3 base,float ao,int m,float dusk){
+ float2 q=tresidderCoord(p.xz-float2(-2214.85014f,832.2588f));
+ if(q.x<24.76f||q.x>37.942f||q.y<-.6f||q.y>16.48f)return 0.f;
+ float h=p.y-13.269f;
+ float2 N=tresidderCoord(n.xz);
+ float3 normal=float3(N.x,n.y,N.y);
+ float2 V=tresidderCoord(v.xz);
+ float3 eye=float3(V.x,v.y,V.y);
+ // The last light in each direction is attenuated before it leaves
+ // the stencil. A camera crossing a table never switches a lamp on.
+ float warm=0.f,gloss=0.f;
+ int i0=clamp(int(floor((q.x-26.18f)/2.96f)),0,2);
+ int j0=clamp(int(floor((q.y-1.633f)/3.19f)),0,3);
+ for(int j=j0;j<=j0+1;j++)for(int i=i0;i<=i0+1;i++){
+  float3 L=float3(coffeeX[i]-q.x,(i==3?2.731f:2.445f)+.051f*((i+j)%3)-h,coffeeD[j]-q.y);
+  float r=dot(L,L);
+  float edge=1.f-smoothstep(4.95f,7.29f,dot(L.xz,L.xz));
+  L*=rsqrt(.021f+r);
+  float strength=edge*(.042f+.958f*saturate(1.7f*L.y))/(.72f+.293f*r);
+  warm+=strength*(.112f+.888f*saturate(dot(L,normal)));
+  float3 H=eye+L;
+  float c=saturate(dot(H,normal)*rsqrt(.001f+dot(H,H)));
+  float lobe=powr(c,34.f);
+  gloss+=strength*(.168f*lobe+.832f*lobe*lobe*lobe);
+ }
+ float sky=0.f;
+ for(int i=0;i<2;i++){
+  float d=(i?15.862f:0.f)-q.y;
+  float y=1.839f-h;
+  float facing=(y*n.y+d*N.y)*rsqrt(.88f+y*y+d*d);
+  sky+=(.27f+.84f*saturate(facing))/(1.f+.212f*d*d);
+ }
+ // Diffuse bounce from the bar and portrait wall. The floor directly
+ // under a slab sees much less of the nearest pendant than the aisle.
+ float2 cell=float2(26.216f,4.307f)+float2(2.676f,3.205f)*clamp(round((q-float2(26.216f,4.307f))/float2(2.676f,3.205f)),0.f,2.f);
+ float2 offset=(q-cell)*float2(1.f,1.074f);
+ float cover=(1.f-smoothstep(.082f,.924f,dot(offset,offset)))*(1.f-smoothstep(.55f,.771f,h));
+ float bar=smoothstep(34.61f,35.38f,q.x)*(1.f-smoothstep(1.27f,2.936f,abs(h-1.66f)));
+ float wall=(1.f-smoothstep(24.91f,25.817f,q.x))*(.24f+.76f*saturate(N.x));
+ float3 amber=float3(1.f,.785f,.581f);
+ float3 fill=amber*(.114f+.167f*wall+.186f*bar+.711f*warm);
+ fill+=float3(.92f,1.f,1.17f)*sky*(.283f-.241f*dusk);
+ float polish=m==12?.087f:m==182?.418f:m==17?.211f:.029f;
+ float reach=smoothstep(-.58f,.39f,min(q.y,15.874f-q.y));
+ return (base*fill+amber*gloss*polish)*ao*reach*(1.f-.81f*cover);
+}

@@ -8,6 +8,9 @@ import {shoulders} from './person.js'
 // Two patio covers are reached from behind the chairs. The bar and
 // window tables have space to serve across the end of the tabletop.
 const run={
+ 'coho-lounge':[-1,.787,.434,.518,pi/2,.734,.492],
+ 'coho-counter':[1,.787,.434,.518,pi/2,.734,.492],
+ 'coho-stage':[-1,.787,.434,.518,pi/2,.734,.492],
  'odori-glass':[-1,.816,.09,.129,pi/2,.74,.113],
  'odori-wave':[-1,.816,.09,.129,pi/2,.74,.113],
  'odori-counter':[1,.791,.592,.674,pi/2,.788,.594],
@@ -50,7 +53,7 @@ const rimTray=[-37.86,-33.77,-29.81,-25.67,-21.52,-17.49,-13.19,-9.08,
 const rimPlatter=[-33.58,-28.7,-23.76,-18.72,-13.76,-8.73,-3.71,1.36,6.73,
   12.39,17.89,23.45,29.07,34.35,39.78,45.19,51.62,57.71,63.5,71.17,80.23]
 function rise(u,small,item){
- const height=item>=8?rimPlatter:item>=6?rimTray:carry
+ const height=item>=10?carry:item>=8?rimPlatter:item>=6?rimTray:carry
  const t=u*20,i=min(19,Math.floor(t)),h=mix(height[i],height[i+1],t-i)
  return .001*(small?.98*h:h)
 }
@@ -83,11 +86,11 @@ export function handoff(q,b){
  const lift=.245*(1-smooth(1.146,1.914,t))
  // Keep the long edges across the server’s palm in the aisle. Turn
  // the tray to face the diner before easing the fingers out.
- const rectangular=q.venue>=4,turnIn=smooth(.338,1.379,t)
+ const rectangular=q.venue===4||q.venue===5,turnIn=smooth(.338,1.379,t)
  const rotation=rectangular?path*(1-turnIn):.125*u
  const position=t>=setDown?[f.x,f.y,f.z,f.a]:[...f.p(s*X,lift,Z),f.a+s*rotation]
  // Support the china underneath. The pizza pan sits on a wire trivet.
- const radius=[.156,.151,.145,.159,.15,.156,.144,.144,.151,.151][b.item]
+ const radius=[.156,.151,.145,.159,.15,.156,.144,.144,.151,.151,.153,.153][b.item]
  const alpha=rectangular?rotation+.128*turnIn:bar?angle:mix(angle,path,smooth(.064,.836,1-stop))
  const tilt=.61*slide*(1-smooth(1.977,2.41,t))
  const edge=.108+slide*(.0555-.016*slide)
@@ -119,7 +122,7 @@ export function bringOrder(scene,q,b,d){
  const c=scene.crowd
  // Reserve space for the player and the preceding animation samples.
  if(!d.root||!c||c.used+4*Stride>c.joints.length||scene.count>=2045)return
- const a=b.runner??={act:walk,k:d.k,c:q.venue===5?0x2a3541:q.venue===4?0x252526:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
+ const a=b.runner??={act:walk,k:d.k,c:q.venue===6?0x393135:q.venue===5?0x2a3541:q.venue===4?0x252526:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
  const [x,,z]=d.root
  serverPose(c.joints,c.used,d,b.t)
  scene.attendant=scene.count

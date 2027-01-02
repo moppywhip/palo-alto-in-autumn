@@ -24,7 +24,7 @@ const door=walkInsFor(data).find(p=>p.id==='entry:Odori Sushi')
 const landmark=w.places.find(p=>p.id===id)
 assert(landmark&&door)
 for(const q of [door,landmark])assert.deepEqual([q.x,q.z,q.a],odoriArrival)
-assert.equal(w.places.at(-1),landmark)
+assert.equal(w.places[53],landmark,'preserve Odori photo IDs')
 assert.equal(new Set(world.life.catalog).size,world.life.catalog.length)
 const room=q=>rooms[roomAt(q.x,q.z)]?.name
 const local=q=>odoriPoint(q.x,q.z).map(t=>+t.toFixed(3))
