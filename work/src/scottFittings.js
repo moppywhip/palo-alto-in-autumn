@@ -32,7 +32,7 @@ function lettering(g,w,h){
  g.restore()
 }
 // Draw the pine in relief. It rises above the upper edge of the timber.
-function pine(f,l){
+export function pine(f,l){
  f.box(0,0,.003,.255,.536,.04,0x18403a,M.PLANK)
  for(const s of [1,-1]){
   const q=f.sub(0,0,s===1?0:pi)
@@ -90,14 +90,14 @@ export function parkBench(f,l){
 }
 // Picnic seats are reached from the ends. Both the seat and its approach
 // use the slight turn of the slab. Keep the bag to the aisle side.
-export function tableSeats(g,f){
+export function tableSeats(g,f,site='Scott Park',approach=.84){
  g.rect(f,0,0,2.144,1.734)
  for(const side of [-1,1]){
   const seat=f.sub(0,.718*side,side===1?pi:0)
   for(const arm of [-1,1]){
-   diningSeat(g,seat.sub(.633*arm,0),'Scott Park',-arm,.449)
+   diningSeat(g,seat.sub(.633*arm,0),site,-arm,.449)
    const s=g.seatRows.at(-1)
-   s.approach=.84
+   s.approach=approach
    s.packOffset=.708
   }
  }

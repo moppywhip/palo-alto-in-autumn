@@ -5,10 +5,11 @@ import {fixture} from './fixture.js'
 import wave from '../geo/fixtures/peersWave.json' with {type:'json'}
 import curve from '../geo/fixtures/peersCurve.json' with {type:'json'}
 import slide from '../geo/fixtures/peersSlide.json' with {type:'json'}
+import {swings} from './playEquipment.js'
 import {rocker} from './scottPlay.js'
 
 const green=0x105442,teal=0x1b6551,khaki=0xc9a87e,bed=0x51453b
-const red=0xab4131,chrome=0x97998b,deep=0x223630,half=pi/2
+const red=0xab4131,chrome=0x97998b,half=pi/2
 function chute(q,l,g,model){
  const low=model===wave,width=low?.702:.402,h=low?1.236:1.993
  if(g){
@@ -180,33 +181,6 @@ function tot(f,l,g){
  }
  for(const s of [-1,1])abacus.box(s*.504,1.808,0,.167,1.12,.105,teal,M.PLA)
  abacus.box(0,2.323,0,.93,.111,.117,green,M.PLA)
-}
-function swings(f,l,g,count,h){
- const gap=1.771,halfSpan=(count*gap+.598)*.5
- const iron=0x367366
- for(const s of [-1,1]){
-  if(g)g.post(f,halfSpan*s,0,.084)
-  else{
-   f.pole(halfSpan*s,0,0,h,.066,iron,M.METAL)
-   f.ball(halfSpan*s,h,0,.077,teal,M.METAL)
-  }
- }
- if(!g)f.pipe([-halfSpan,h,0],[halfSpan,h,0],.062,iron,M.METAL)
- for(let i=0;i<count;i++){
-  const q=f.sub((i-(count-1)/2)*gap,0)
-  if(g){g.rect(q,0,0,.609,.233,.06);continue}
-  const baby=h<2.5,y=baby?.631:.455
-  for(const s of [-1,1]){
-   q.pipe([s*.374,h,0],[s*.227,y+.082,0],.013,chrome,M.METAL,.012,6)
-   for(let j=0;j<4;j++){
-    const a=t=>[s*.234*t,y+.079*t*t,0]
-    q.beam(a(j*.25),a((j+1)*.25),.031,.21,deep,M.PLA)
-   }
-   if(baby)q.box(s*.213,y+.172,0,.046,.218,.251,deep,M.PLA)
-  }
-  if(baby)for(const s of [-1,1])q.box(0,y+.245,s*.111,.423,.098,.038,deep,M.PLA)
-  if(l>1)q.flat(0,-.009,0,.893,1.746,0x5e5a48,M.PLAY_MAT)
- }
 }
 export function playArea(f,l,g){
  const p=f.sub(0,0,0,.151)

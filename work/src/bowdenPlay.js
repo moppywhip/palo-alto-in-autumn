@@ -1,10 +1,11 @@
 // Two small play towers, drawn from the proposed arrangements and
 // the as-built survey. Local +z runs down each slide. Sweep the actual
 // channel cross-section along the run, including its rolled edges.
-import {M,pi,TAU,cos,sin,atan2,hypot,smooth,tint} from './palette.js'
+import {M,pi,TAU,cos,sin,atan2,hypot,tint} from './palette.js'
+import {chute,exit} from './playEquipment.js'
 import {pad} from './bowdenPlan.js'
 
-const blue=0x284f72,navy=0x1c3655,sun=0xeac03c,amber=0xdb982d
+const blue=0x284f72,sun=0xeac03c,amber=0xdb982d
 const grass=0x718e2a,pine=0x246545,patina=0x436734,steel=0xb1afa0
 const metal=0x504e47,brown=0x604535,dark=0x533a31,iron=0x232b2c
 function rod(f,n,p,r,c,k=6){
@@ -18,50 +19,6 @@ function rod(f,n,p,r,c,k=6){
 const line=(g,q,x,z,X,Z,r)=>{
  const [a,,b]=q.p(x,0,z),[c,,d]=q.p(X,0,Z)
  g.wall(a,b,c,d,r)
-}
-const exit=(t,turn)=>{
- if(!turn)return [0,.562+2.778*t,0]
- const a=2.203*t,r=1.203
- return [r*(cos(a)-1),.562+r*sin(a),a]
-}
-function chute(q,l,H,turn){
- const n=l===2?19:l?11:6
- const profile=[
-  [-.376,.175],[-.368,.229],[-.323,.245],[-.291,.213],[-.258,.049],[-.218,.016],
-  [.218,.016],[.258,.049],[.291,.213],[.323,.245],[.368,.229],[.376,.175],[.304,-.041],[-.304,-.041]
- ]
- const section=t=>{
-  const [x,z,a]=exit(t,turn)
-  const drop=H-(H-.263)*smooth(.036,.91,t)
-  const flare=1+.143*smooth(.81,1,t)
-  return profile.map(([u,v])=>q.p(x+flare*u*cos(a),drop+v,z+flare*u*sin(a)))
- }
- // Cap the two rolled walls separately. A triangle fan across all the
- // points would cover the open mouth of the slide.
- const cap=(rim,front)=>{
-  const tri=(a,b,c)=>q.b.tri(rim[a],rim[front?b:c],rim[front?c:b],blue,M.PLA)
-  for(let j=1;j<4;j++){
-   tri(0,j+1,j)
-   tri(11,11-j,10-j)
-  }
-  tri(0,13,4);tri(4,13,5);tri(11,7,12);tri(7,6,12)
-  tri(13,12,6);tri(13,6,5)
- }
- let last=section(0)
- cap(last,false)
- for(let i=1;i<=n;i++){
-  const next=section(i/n)
-  for(let j=0;j<profile.length;j++){
-   const k=(j+1)%profile.length
-   const hue=j===5?0x315d82:j>10?navy:j===1||j===9?0x426f93:blue
-   q.b.quad(last[j],next[j],next[k],last[k],hue,M.PLA)
-  }
-  last=next
- }
- cap(last,true)
- const [x,z]=exit(.902,turn)
- q.pole(x,z,0,.255,.058,metal,M.METAL)
- if(l)q.pole(x,z,0,.041,.101,metal,M.METAL)
 }
 // Flanged sections with an open mouth. Each profile remains normal to
 // the sloping centerline, so the rings stay circular through both bends.

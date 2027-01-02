@@ -5,8 +5,8 @@ import {groveFittings} from './peersGrove.js'
 import {dogRun} from './peersRun.js'
 import {playArea} from './peersPlay.js'
 import {hardcourts,basketball} from './peersCourts.js'
-import {parkBench,fountain,twinBins,table} from './scottFittings.js'
-import {seatRow,diningSeat} from './benches.js'
+import {parkBench,fountain,twinBins,table,tableSeats} from './scottFittings.js'
+import {seatRow} from './benches.js'
 
 // Small groups are culled and streamed with their own cell. A person
 // seated on the rail side shouldn't load the detail on Park Boulevard.
@@ -45,16 +45,7 @@ function register(g){
   const f=p.sub(...pose)
   if(fn===fountain)g.rect(f,0,.242,.398,.699)
   if(fn===twinBins)g.rect(f,0,0,1.7,.712)
-  if(fn===table){
-   g.rect(f,0,0,2.144,1.734)
-   for(const s of [-1,1])for(const side of [-1,1]){
-    const seat=f.sub(0,.718*s,s===1?pi:0)
-    diningSeat(g,seat.sub(.633*side,0),peers,-side,.449)
-    const row=g.seatRows.at(-1)
-    row.approach=.844
-    row.packOffset=.708
-   }
-  }
+  if(fn===table)tableSeats(g,f,peers,.844)
  }
 }
 function addPark(w,insert){
