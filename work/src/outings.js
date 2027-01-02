@@ -98,6 +98,11 @@ export const southernOutings=[
   'Peers Park tennis basketball playground dog park Challenger Memorial Grove Southgate')
 ]
 
+export const southgateOutings=[
+ view('escobita','Escobita Avenue','Southgate · between Manzanita and Miramonte',-378.177,1515.505,1.538,-.026,
+  'Southgate Escobita Ave Manzanita Avenue Miramonte Avenue')
+]
+
 export const terraceOutings=[
  view('werry','Werry Park','Dartmouth Street · College Terrace',-1684.33,2276.11,.087,.046,
   'William C Werry Park Dartmouth playground dog run'),

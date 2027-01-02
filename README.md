@@ -43,6 +43,10 @@ Choose **Walk-ins** to see doorways. Try **books**, then choose Bell’s Books o
 
 Choose **Sights** for landmarks and street views. Try **Addison** for the school, playground and HP Garage. Follow Channing Avenue to Scott Park or look for **Emerson** to find the bungalow court. From **Castilleja**, walk past the entrance under the gables and onto the Circle. For the houses across from Paly, search **Churchill**.
 
+Search **Escobita** for the [Southgate walk](work/references/southgate.md). Follow the sidewalk toward Miramonte. Look across the street for a brick front with a white garage and an iron garden railing. On your side of the street, a long driveway beside a two-story house leads back to a detached garage. The low house just beyond has a brick chimney and an open carport.
+
+To explore [College Terrace](work/references/college-terrace.md), search **Werry** for the playground or **Weisshaar** for the tennis courts. Dartmouth Street connects the two parks. Follow College Avenue west to Amherst.
+
 Search **658** for [Lowell Avenue](work/references/lowell658.md). Walk up the short path between the planters or head west past the white picket fence and red brick path toward Webster. The gardens are open to the front steps. The gates and houses stay closed.
 
 Search **2257** for the south end of the Bryant Street ride. Turn onto North California Avenue and take the underpass at Jerry Bowden Park. The path comes up by the station. Cross Park Boulevard and follow **California Avenue** to the pedestrian blocks between Birch and El Camino Real.
@@ -241,6 +245,8 @@ npm run view -- village-inside village-corner
 `python3 mac/view.py` takes the same arguments. Use `--third` to see the player, or `--at X Z YAW PITCH` for a custom view in street metres and radians. Pair `--at` with `--height Y` for an absolute camera height in metres. The `skyline` cameras look out from above Stanford in eight directions. A pan warms up for 12 frames, holds the simulation clock still and turns 0.004 radians per frame. Use the saved frames to inspect window reflections, moving branches and signs. For timing, `--benchmark` skips image transfers and PNGs. It reports the median, 95th and 99th percentile of GPU time after warm-up. This measures offscreen rendering. Input, simulation and display timing also affect play.
 
 To revisit a sightline, press **Space** while walking or cycling and open **J**. The journal's JPEG sits alongside a local `.plist` with the in-game position. Pass either file to `python3 mac/view.py --photo "/path/to/print.jpg"`. Starting in 55.25 the viewer uses the actual camera, including its height and distance behind the player. It restores the field of view, dimensions, lighting, simulation clock and lens settings. Use `--size` for a lighter render or `--pan 32` to check a moving edge. Older photos use the walker position. The viewer draws the current world without the player, so moving traffic, seated poses and crowds can differ. Nothing is uploaded.
+
+To compare the houses along one block, start with the [street review guide](work/references/street-checks.md). It distinguishes the street photos already checked from the measured roof shapes. Try `node mac/frontageReview.mjs --street "Escobita Avenue"`.
 
 For a house, use its numeric building ID from `geo/world.json`. This works across the city survey. Stanford's separate campus model uses the named views above.
 

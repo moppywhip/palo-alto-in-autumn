@@ -28,7 +28,7 @@ import {willowsDoor} from './willowsPlan.js'
 import {centerName,towerArrival} from './towerStudyPlan.js'
 import {catTown,catArrival} from './calAshCatPlan.js'
 import {jackRoom,jackArrival} from './calOxfordJackPlan.js'
-import {outings,southernOutings,senecaOutings,terraceOutings} from './outings.js'
+import {outings,southernOutings,senecaOutings,terraceOutings,southgateOutings} from './outings.js'
 import {places,placesFor} from './places.js'
 import {suites,suiteFront} from './villageSuitePlan.js'
 import {shops548} from './emerson548Plan.js'
@@ -168,6 +168,7 @@ const east=south.concat(senecaOutings)
 const terrace=east.concat(terraceOutings)
 export function targetsFor(data){
  if(!data?.oldPaloAlto)return targets
- if(!data.collegeTerrace)return data.seneca?east:south
- return data.seneca?terrace:south.concat(terraceOutings)
+ const base=data.seneca?east:south
+ const list=data.collegeTerrace?(data.seneca?terrace:base.concat(terraceOutings)):base
+ return data.southgate?list.concat(southgateOutings):list
 }
