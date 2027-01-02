@@ -67,6 +67,9 @@ function arrangeParked(world){
   let key=zone(a,b)
   if(!entries.has(key))entries.set(key,[])
   entries.get(key).push([a,b])
+  // On Lytton near the bend the same narrow drive serves the home
+  // behind it (56830). Leave the curb cut and the full approach open.
+  if(rec[0]===56856)continue
   const r=rng(rec[0]*11.836)
   if(r()>.407)continue
   let model=pickCar(r),[L,W]=specs[model]
