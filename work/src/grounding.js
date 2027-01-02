@@ -23,6 +23,7 @@ import {churchWalls,churchGrade} from './firstMethodist.js'
 import {stationGaps} from './stationPlan.js'
 import {pathLevel,installWalls} from './pathPaving.js'
 import {bryantBikeWalls} from './bryantBike.js'
+import {atPeers,peers} from './peersPlan.js'
 import {atBowden,bowden} from './bowdenPlan.js'
 import {prepareCalUnder} from './calUnderPlan.js'
 import {thompsonApproach} from './calThompsonPlan.js'
@@ -131,12 +132,13 @@ import {sharedFences} from './frontgarden.js'
 import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 import {atAsh} from './calAshPlan.js'
-import {town,bryant,lowell,oxford,california,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,bryant,lowell,oxford,caminoEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
-const streetLeft=z=>z< -158?(z< -481||z> -272?-1112:limits[0]):-584
+const streetLeft=(z,data)=>z< -158?(z< -481||z> -272?-1112:limits[0]):
+ data?.oldPaloAlto&&z>=1050?Math.min(-584,caminoEdge(z)):-584
 import {connected,campusOutline} from './campusBoundary.js'
 export const atStanford=(x,z)=>connected&&x< -368&&inside(x,z,campusOutline)&&typeof globalThis.stanfordGrade==='function'
-export const withinMap=(x,z,data)=>(x>=streetLeft(z)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
+export const withinMap=(x,z,data)=>(x>=streetLeft(z,data)&&x<=limits[2]&&z>=limits[1]&&z<=limits[3])||
   data?.oldPaloAlto&&inOldPaloAlto(x,z)||
   connected&&x< -368&&x>= -3184&&z>=-822&&z<=2406&&inside(x,z,campusOutline)
 function stanfordSurface(x,z){
@@ -500,6 +502,7 @@ export class Grounds extends Obstacles{
   if(onCastilleja(x,z))return 'Castilleja School'
   if(x>691.63&&x<842.933&&z>712.278&&z<834.811)return 'Addison Elementary School'
   if(p.cut)return p.cut.street
+  if(this.city?.oldPaloAlto&&atPeers(x,z))return peers
   if(this.city?.oldPaloAlto&&atBowden(x,z))return bowden
   if(this.city?.oldPaloAlto&&z>2488&&z<2703&&x> -211.5&&x< -182.7)return 'California Avenue Station'
   if(nearTrail(x,z,.22))return embPathName
@@ -629,10 +632,8 @@ export class Grounds extends Obstacles{
   if(this.city?.oldPaloAlto&&z>bottom){
    // Slide along inset corners instead of jumping onto a narrower
    // street or the end of a station platform outside the main blocks.
-   if(p.z<=bottom&&x<bryant[0])z=bottom
-   else if(p.z<=lowell[3]&&z>lowell[3]&&x>bryant[2])z=lowell[3]
-   else if(p.z>=california[1]&&z<california[1]&&x<oxford[0])z=california[1]
-   else if(p.z>=oxford[1]&&z<oxford[1]&&x<bryant[0])z=oxford[1]
+   if(p.z<=lowell[3]&&z>lowell[3]&&x>bryant[2])z=lowell[3]
+   else if(p.z>=oxford[1]&&z<oxford[1]&&x<caminoEdge(z))z=oxford[1]
    if(z>platforms[1]){
     // The Grant walk branches to Sheridan and Park. Use
     // the shallower row to move across the join in either direction.
@@ -644,7 +645,7 @@ export class Grounds extends Obstacles{
    }
    if(z>bottom&&z<=platforms[1])x=clamp(x,westOfBryant(z),eastOfBryant(z))
   }else{
-   if(!books)x=clamp(x,streetLeft(z),right)
+   if(!books)x=clamp(x,streetLeft(z,this.city),right)
    z=clamp(z,top,bottom)
   }
   const lower=!!p.cut||!!p.below||(!isOver(x,z)&&!!passageAt(x,z))
@@ -708,7 +709,8 @@ export function district(x,z,data){
    return 'Town & Country'
   if(x<camino)return z<-130?'Stanford Shopping Center':'Stanford'
   if(z>=embarcadero&&x< -198&&z<1404)return 'Paly'
-  if(z>1404&&x< -198)return 'Southgate'
+  if(atPeers(x,z))return peers
+  if(z>1404&&x< -198)return z>1917&&x< -314?'Evergreen Park':'Southgate'
   if(x> -244&&z> -191&&z<167||railZone(x,z,3.614,data))return 'Caltrain'
   if(x> -337&&x< -244&&z> -144&&z<56)return 'University Circle'
   if(x> -203&&Math.abs(z-embarcadero)>18)return 'Alma Street'

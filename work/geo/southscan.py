@@ -2,7 +2,8 @@
 
 All intermediate data stays under build/. Ordinary game builds use the fitted
 geometry in geo/world.json. Run from work/ with GIS and SURVEY set as for
-geo/scan.py. The second rectangle covers California Avenue beyond Park Blvd.
+geo/scan.py. Southgate and Evergreen Park connect the Churchill and California
+Avenue surveys between the railway and the Stanford side of El Camino.
 """
 from pathlib import Path
 from argparse import ArgumentParser
@@ -19,6 +20,10 @@ import fetch_points as fetch
 folder = Path('build/oldPaloAlto')
 # Allow for canopy radii, facades and views beyond the playable sidewalks.
 domain = box(-431, 1360, 540, 2948).union(box(-962, 2100, -431, 2948))
+# The city side of the Stanford boundary reaches x=-809 just north of
+# Oxford. Retain the LiDAR halo west of the cycleway and across Serra.
+evergreen_west = -860
+domain = domain.union(box(evergreen_west,1360,-431,2100))
 # One full block behind Yale, keeping the 2.5 m grade cells aligned.
 domain = domain.union(box(-1172, 2117, -962, 2825))
 # Survey the east end of Lowell and the next full block south. The
@@ -39,10 +44,10 @@ def feet_bounds(geom):
 extent = feet_bounds(domain)
 
 
-def lidar_keys(estimate=False):
+def lidar_keys(estimate=False, area=domain):
     fetch.extra.mkdir(parents=True, exist_ok=True)
     fetch.estimate = estimate
-    tiles = fetch.selected(area=domain)
+    tiles = fetch.selected(area=area)
     return sorted(tiles, key=lambda name: tuple(map(int, name.split('-'))))
 
 
@@ -61,8 +66,10 @@ def download(tiles, jobs):
     return paths
 
 
-def bake(paths, jobs=5):
+def bake(paths, jobs=5, *, area=domain, folder=folder):
     import scan
+
+    west, north, east, south = map(int, area.bounds)
 
     folder.mkdir(parents=True, exist_ok=True)
     scan.ox, scan.oz = west, north
@@ -86,7 +93,8 @@ def bake(paths, jobs=5):
         x, z = p['x'], p['z']
         # The coarsest EPT levels extend beyond the survey extent.
         # Leave those out of all spatial queries, including tree peaks.
-        p = p[((x >= -431) | (z >= 2100)) & ((x <= 540) | (z <= lowell_south))]
+        if area is domain:
+            p = p[((x >= evergreen_west) | (z >= 2100)) & ((x <= 540) | (z <= lowell_south))]
         if not len(p):
             continue
         x, z = p['x'], p['z']
@@ -95,7 +103,7 @@ def bake(paths, jobs=5):
         paint = p[(p['kind'] == 2) & (p['value'] > 1500)]
         if len(paint):
             bright.append(np.stack([paint[k] for k in ('x', 'z', 'value')], 1))
-        y = relative(p, grid)
+        y = relative(p, grid, west, north)
         roof = (p['kind'] == 6) & (y > 1.6) & (y < 80)
         if roof.any():
             roofs.append(np.stack([x[roof], z[roof], y[roof]], 1))
@@ -104,7 +112,7 @@ def bake(paths, jobs=5):
         iz = np.minimum(((z[green]-north)*2).astype(int), scan.h-1)
         np.maximum.at(sky, (iz, ix), y[green])
     if not roofs or not bright or not sky.any():
-        raise ValueError('Incomplete 3DEP samples for Old Palo Alto')
+        raise ValueError(f'Incomplete 3DEP samples for {folder}')
     np.save(folder/'ridge.npy', np.concatenate(roofs))
     np.save(folder/'paint.npy', np.concatenate(bright))
     np.save(folder/'canopy.npy', sky)
@@ -112,7 +120,7 @@ def bake(paths, jobs=5):
     print('Returns by class', {int(k): int(v) for k, v in sorted(stats.items()) if v})
 
 
-def relative(points, grade):
+def relative(points, grade, west=west, north=north):
     from scipy import ndimage as nd
     from scan import pitch
     u = (points['x']-west)/pitch-.5
@@ -120,7 +128,7 @@ def relative(points, grade):
     return points['y']-nd.map_coordinates(grade, [v, u], order=1, mode='nearest')
 
 
-def sample(bounds, absolute=False):
+def sample(bounds, absolute=False, *, folder=folder, west=west, north=north):
     """Small arrays for landmark surveys, columns x, z, height, class, intensity."""
     l, t, r, b = bounds
     subset = []
@@ -134,21 +142,25 @@ def sample(bounds, absolute=False):
     if not subset:
         return np.empty((0, 5), 'f')
     points = np.concatenate(subset)
-    y = points['y'] if absolute else relative(points, np.load(folder/'grade.npy', mmap_mode='r'))
+    y = points['y'] if absolute else relative(points, np.load(folder/'grade.npy', mmap_mode='r'), west, north)
     return np.stack([points['x'], points['z'], y, points['kind'], points['value']], 1)
 
 
-if __name__ == '__main__':
-    cli = ArgumentParser(description=__doc__)
+def command(area, folder, description):
+    cli = ArgumentParser(description=description)
     cli.add_argument('--estimate', action='store_true', help='Check local files without downloading')
     cli.add_argument('--fetch-only', action='store_true')
     cli.add_argument('--jobs', type=int, choices=range(1, 9), default=5)
     args = cli.parse_args()
-    keys = lidar_keys(args.estimate)
+    keys = lidar_keys(args.estimate, area)
     if args.estimate:
         missing = [k for k in keys if not any((p/(k+'.laz')).exists() for p in (fetch.extra, fetch.original))]
         print(len(missing), 'uncached tiles from the available hierarchy')
     else:
         files = download(keys, args.jobs)
         if not args.fetch_only:
-            bake(files, args.jobs)
+            bake(files, args.jobs, area=area, folder=folder)
+
+
+if __name__ == '__main__':
+    command(domain, folder, __doc__)

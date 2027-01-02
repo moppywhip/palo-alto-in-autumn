@@ -1,7 +1,7 @@
 // @ts-check
 /** @import {Bounds} from '../types/geometry.js' */
-// All areas use the town's street coordinates, in metres. The
-// California Avenue blocks extend west only at the south end of Bryant.
+import {campusEdge} from './campusBoundary.js'
+// All areas use the town’s street coordinates, in metres.
 /** @type {Readonly<Bounds>} */
 export const town=[-1187,-863,884,1453]
 /** @type {Readonly<Bounds>} */
@@ -12,15 +12,26 @@ export const bryant=[-310,town[3],397,2644]
 export const lowell=[bryant[2],town[3],town[2],1868]
 /** @param {number} z */
 export const eastOfBryant=z=>z<=lowell[3]?lowell[2]:bryant[2]
-// Yale drifts west as it runs north. Clear both walks past the two
-// traffic circles and across Oxford, including the narrow rear courts.
-// Grant keeps its narrower approach.
+// East of the playing fields the two surveys meet on an oblique line.
+// The rectangular bound is for allocating cells and framing the map.
+// For movement use the exact campus edge, including both changes in
+// direction between Churchill and Stanford Avenue.
+export const southCampusEdge=campusEdge.filter(([x,z])=>z>=1050&&z<=2140&&x> -1000)
 /** @type {Readonly<Bounds>} */
-export const california=[-1147,2308,bryant[0],bryant[3]]
+export const evergreen=[southCampusEdge[southCampusEdge.length-1][0],town[3],bryant[0],2140]
 /** @type {Readonly<Bounds>} */
-export const oxford=[-976,2156,bryant[0],california[1]]
+export const california=[-1153,2308,bryant[0],bryant[3]]
+/** @type {Readonly<Bounds>} */
+export const oxford=[california[0],evergreen[3],bryant[0],california[1]]
 /** @param {number} z */
-export const westOfBryant=z=>z>=california[1]?california[0]:z>=oxford[1]?oxford[0]:bryant[0]
+export function caminoEdge(z){
+ let i=1
+ while(i<southCampusEdge.length-1&&z>southCampusEdge[i][1])i++
+ const [x,a]=southCampusEdge[i-1],[X,b]=southCampusEdge[i]
+ return x+(X-x)*((z-a)/(b-a))
+}
+/** @param {number} z */
+export const westOfBryant=z=>z>=oxford[1]?oxford[0]:caminoEdge(z)
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east
 // for the paper outline and the ragged last rows of the guide grid.
@@ -80,5 +91,9 @@ export function inOldPaloAlto(x,z){
 export function southernMargin(x,z,X=x,Z=z){
  /** @param {Readonly<Bounds>} bounds */
  const clearance=([left,top,right,bottom])=>Math.hypot(Math.max(0,left-X,x-right),Math.max(0,top-Z,z-bottom))
- return Math.min(clearance(bryant),clearance(lowell),clearance(oxford),clearance(california),...southernEnds.map(clearance))
+ // The edge slopes west towards larger z. For a box spanning several
+ // rows, its southeast corner is therefore closest to Stanford's edge.
+ const edge=caminoEdge(Math.min(evergreen[3],Math.max(evergreen[1],Z)))
+ return Math.min(clearance(bryant),clearance(lowell),clearance([edge,evergreen[1],evergreen[2],evergreen[3]]),
+  clearance(oxford),clearance(california),...southernEnds.map(clearance))
 }

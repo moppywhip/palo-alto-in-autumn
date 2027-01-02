@@ -77,7 +77,9 @@ export const southernOutings=[
   "240B Cambridge Ave 240 B Domino's Dominos Pizza Lot 1 Park Boulevard"),
  view('college-park','College at Park','College Avenue · Park Boulevard',
   -279.95808,2299.70639,2.07895,.058,
-  'College Ave 211 College 221 College 231 College Park Boulevard 2248 Park')
+  'College Ave 211 College 221 College 231 College Park Boulevard 2248 Park'),
+ view('peers','Peers Park','1899 Park Boulevard · Field House',-305.184,1924.198,1.915,.017,
+  'Peers Park tennis basketball playground dog park Challenger Memorial Grove Southgate')
 ]
 
 // These four views keep the same Explore IDs and standing points when

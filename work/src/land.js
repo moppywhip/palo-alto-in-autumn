@@ -15,9 +15,9 @@ import {carpet} from './leaf.js'
 import {passageAt,pavementHeight,isOver} from './under.js'
 import {oregonLeafGrade} from './caltrainOregon.js'
 import {treeHue} from './forest.js'
-export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278,.105,.144,.146,.148,.148,.166,.148,.134]
-const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae,0x6b8c45,0x627e41,0xab604e,0x707469,0x7a955c,0x419ba4,0xc67951,0xc7ae89]
-const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE,M.GRASS,M.GRASS,M.ROAD,M.ROAD,M.ROAD,M.CREEK_WATER,M.SOIL,M.PEBBLE]
+export const heights=[.105,0,.139,.119,.154,.127,.124,.128,.153,.145,.162,.278,.105,.144,.146,.148,.148,.166,.148,.134,.105]
+const colors=[0x86984a,0x55545a,0xc6beb0,0xc6bbab,0xcb8762,0x85817c,0x807c77,0x769649,0x588780,0xb47d61,0x57555a,0xc5bbae,0x6b8c45,0x627e41,0xab604e,0x707469,0x7a955c,0x419ba4,0xc67951,0xc7ae89,0x997e5c]
+const mats=[M.GRASS,M.ROAD,M.CONCRETE,M.CONCRETE,M.BRICKWALK,M.ROAD,M.ROAD,M.GRASS,M.CONCRETE,M.BRICKWALK,M.ROAD,M.CONCRETE,M.GRASS,M.GRASS,M.ROAD,M.ROAD,M.ROAD,M.CREEK_WATER,M.SOIL,M.PEBBLE,M.SOIL]
 export function ground(b,p){
  let [kind,...rings]=p
  // The two large polygons carrying the alley at 270 both extend
@@ -175,7 +175,7 @@ export function markings(b,r,lod,guides,intersections=[]){
   const f=segment(b,...pts.slice(k,k+4)),len=f.len
   // The split carriageways around Cal Ave carry separately surveyed
   // arrows and lane lines. The median already divides the two flows.
-  if(name==='El Camino Real'&&(f.z>=2140||f.z> -158&&f.z<(connected?1404:182)))continue
+  if(name==='El Camino Real'&&(f.z>=1520||f.z> -158&&f.z<(connected?1404:182)))continue
   // At Bryant the road file stores separate centre lines for the
   // carriageways. Their white lane dividers follow the through paths.
   if(name==='Oregon Expressway'&&kind===3&&f.z>2669&&f.x> -30)continue

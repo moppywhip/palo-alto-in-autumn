@@ -201,7 +201,7 @@ def attach(data, geoms):
 def gardens(data, buildings, trees, geoms):
     # The double bay of 1955 Bryant opens north of its front path.
     # Its measured entry replaces the estimated drive through the pole.
-    skip = {47854,48105,48106,49073} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
+    skip = {47854,48105,48106,49073,63612} | set(bryant_rebuilt) | shop_rows | set(calsites.corners)
     plots,index,trunks = yard_plots(data,buildings,geoms,footprint,extent)
     for row in buildings:
         if row[0] in skip:

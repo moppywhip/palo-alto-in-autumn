@@ -25,7 +25,10 @@ export function row(x,z,dx,dz,a,park,length=5.17,stop=true){
 }
 /** @param {...ParkingRow} rows */
 export function lot(...rows){
- const f=ash(null)
+ return lotAt(ash(null),...rows)
+}
+/** @param {Placement} f @param {...ParkingRow} rows */
+export function lotAt(f,...rows){
  /** @type {ParkedCar[]} */
  const cars=[]
  for(let {x,z,dx,dz,a,park} of rows)for(let [i,data] of park.entries()){

@@ -2,10 +2,11 @@
 // separate carriageways of El Camino and the fork south of the station.
 // Each row is southing and x in game metres. El Camino has a column for
 // each middle through lane. The turn pockets change sides at California.
-import {min,rng,mix,smooth} from './palette.js'
+import {min,rng} from './palette.js'
 import {cal} from './calBirchPlan.js'
 import {beaconStops} from './calBeaconCycle.js'
 import {approach,through} from './calCaminoLanes.js'
+import {crossings,hasEvergreen,camino} from './evergreenPlan.js'
 import {hasParkPlaza} from './caltrainPark.js'
 
 const alma=[
@@ -16,17 +17,6 @@ const alma=[
  [2688.04,-157.42],[2713.37,-155.78],[2733.85,-155.34],
  [2748.41,-156.07],[2810.3,-161.58],[2846,-165.411]
 ]
-// Keep the existing campus road tangent to its southern lip. Blend
-// to the measured carriageways before the bend at Stanford Avenue.
-const camino=[]
-for(const z of [1710,1730,1750,1770,1790,1810,1830,1850,1870,1884]){
- const a=smooth(1710,1884,z),x=-607-(z-1404)*56/386
- camino.push([z,mix(x-5.404,-701.138-(z-1884)*.1557,a),mix(x+5.404,-680.615-(z-1884)*.147,a)])
-}
-camino.push(
- [1996.45,-718.637,-700.111],[2066.68,-729.57,-712.337],
- [2108.1,-736.129,-719.55]
-)
 const signs=[
  // Surveyed approach bars, southbound first.
  [[-790.01,2417.99],[-777.45,2438.31]],
@@ -100,10 +90,21 @@ export function southTraffic(world,lanes,curve,bends,pickCar,choice,beacons){
   const pair=lanes.filter(l=>l.name===name)
   const original=pair[0].street,r=rng(seed),divided=points===camino
   const page=divided&&hasParkPlaza(world.data)
-  const begin=divided?original.project(-651.395,1710)[0]:original.len
+  const begin=divided?original.project(-619.76,camino[0][0])[0]:original.len
   for(const l of pair){
    const end=continueLane(l,points,curve,bends,begin,page)
    const {street}=l
+   if(divided&&hasEvergreen(world.data))for(const {bars} of crossings){
+    // Stop the bumper before the actual limit line. The projection
+    // of the bar centre onto a skewed lane can be metres off.
+    const [A,B,C,D]=bars[l.side>0?0:1]
+    let [t]=street.project((A+C)*.5,(B+D)*.5)
+    for(let i=0;i<5;i++){
+     const [x,z]=l.point(t)
+     t+=B+(x-A)*(D-B)/(C-A)-z
+    }
+    l.stops.push({t,d:3.202,signal:true,arterial:true,signs:[],gates:{clear:0},clearance:42})
+   }
    if(divided)for(const bars of page?[...signs,pageBars]:signs){
     const t=street.project(...bars[l.side>0?0:1])[0]
     l.stops.push({t,d:3.202,signal:true,arterial:true,signs:[],gates:{clear:0},clearance:bars===pageBars?54:34})

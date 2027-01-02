@@ -254,7 +254,7 @@ export function fenceRun(f,g,x,z,X,Z,H,l,cloth=false,color=rail,start=.144){
  if(l||cloth)q.front(0,start+.5*H-.046,0,q.len,H-.092,cloth?0x285045:color,cloth?M.FABRIC:M.FENCE,cloth?[0,0,q.len/2.22,H/2.28]:[64,0,64+q.len/2.22,(H-.092)/2.28])
  if(l)q.pipe([-q.len/2,start+.052,0],[q.len/2,start+.052,0],.016,color,M.METAL)
 }
-function tennis(q,l,g){
+export function tennis(q,l,g){
  if(g){g.wall(...xz(q,-6.358,0),...xz(q,6.358,0),.028);return}
  q.flat(0,.151,0,11.083,23.873,0x526f7c,M.ROAD,[-4096,0,-4094.2,3.86])
  mark(q,10.977,23.774,white,.063,glaze)

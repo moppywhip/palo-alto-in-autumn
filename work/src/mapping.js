@@ -13,7 +13,7 @@ import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
 import {campusEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {bryant,lowell,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {bryant,lowell,evergreen,southCampusEdge,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -74,13 +74,15 @@ function southernLabels(data){
   }
  }
  return [['OLD PALO ALTO',96,1894,0,.18,1],
+  ['SOUTHGATE',-387,1535,0,.53,1],['EVERGREEN PARK',-489,2023,-.08857,.42,1],
+  ['Peers Park',-264.5,1978,-.671,.68,1],
   ['California Ave Station',trackCenter(calStop,true),calStop,-Math.PI/2,.82],
   ['MAYFIELD',-856.45,2823.56,-.08857,.655,1],
   ...Array.from(roads.values(),r=>r.label)]
 }
 export function mapGuide(data){
  if(!data.oldPaloAlto)return {lines:streetNames,mapSheet}
- return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,lowell,oxford,california,platforms,grant,southernEnds}
+ return {lines:[...streetNames,...southernLabels(data)],mapSheet:sheetFor(data),bryant,lowell,evergreen,oxford,california,platforms,grant,southernEnds}
 }
 export function baseMap(ctx,data,drawCampus){
  const [x,z,w,h]=sheetFor(data)
@@ -202,10 +204,13 @@ export function baseMap(ctx,data,drawCampus){
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
   mayfield[2],mayfield[1],mayfield[2],mayfield[3],mayfield[0],mayfield[3],
   grant[0],grant[1],california[0],grant[1],
-  california[0],california[1],oxford[0],california[1],oxford[0],oxford[1],bryant[0],oxford[1],bryant[0],bryant[1]]:[]
- const area=connected?[-1112,-863,884,-863,884,1453,...south,-584,1453,-584,1082,-634,1404,
-  ...campusEdge.filter(([,v])=>v>1453&&v<=2406).flat(),campusEdge.at(-1)[0],2406,-3184,2406,-3184,-822,-1112,-822]:
-  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,-584,limits[3],-584,-205,limits[0],-205]
+  oxford[0],connected?2406:oxford[1]]:[]
+ const area=connected&&data.oldPaloAlto?
+  [-1112,-863,884,-863,884,1453,...south,-3184,2406,-3184,-822,-1112,-822]:
+  connected?[-1112,-863,884,-863,884,1453,-584,1453,-584,1082,-634,1404,
+   ...campusEdge.filter(([,v])=>v>1453&&v<=2406).flat(),campusEdge.at(-1)[0],2406,-3184,2406,-3184,-822,-1112,-822]:
+  [limits[0],limits[1],limits[2],limits[1],limits[2],limits[3],...south,
+   ...(data.oldPaloAlto?southCampusEdge.slice(1).reverse().flat():[]),-584,data.oldPaloAlto?1082:limits[3],-584,-205,limits[0],-205]
  ctx.fillStyle='#ae9f8352';ctx.beginPath();ctx.rect(x,z,w,h);poly(area);ctx.fill('evenodd')
  ctx.setLineDash([9,14]);ctx.strokeStyle='#95886e';ctx.lineWidth=1.6;ctx.beginPath();poly(area);ctx.stroke()
  ctx.restore()

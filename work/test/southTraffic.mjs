@@ -10,6 +10,7 @@ import {specs} from '../src/motors.js'
 import {signalPhase} from '../src/traffic.js'
 import {bounds,inside} from '../src/mesh.js'
 import {heights} from '../src/land.js'
+import {crossings,hasEvergreen} from '../src/evergreenPlan.js'
 import {hasParkPlaza} from '../src/caltrainPark.js'
 import {surfaces} from '../src/southHorizonPlan.js'
 import {stepInTraffic} from './stepInTraffic.js'
@@ -23,6 +24,30 @@ if(!data.oldPaloAlto){
  for(const l of roads)assert(l.point(l.len)[1]<1850)
  console.log('Alma and El Camino keep the original district limits')
  process.exit(0)
+}
+// A shared corner at Serra and two small islands on the Stanford
+// slip lanes are easy to miss with an axis-aligned ramp. Approach
+// from the pavement and follow the paint all the way over and back.
+if(hasEvergreen(data))for(const {walks,masts}of crossings){
+ for(const [x,z]of masts){
+  assert.equal(g.skin(x,z),2)
+  assert(g.occupied(x,z,.15))
+ }
+ for(const [x,z,X,Z]of walks){
+  const L=hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L
+  const lead=2.07,p={x:x-lead*u,z:z-lead*v}
+  g.stream.spawn(p,false)
+  const n=Math.ceil((L+2*lead)/.072),d=(L+lead*2)/n
+  for(const side of [1,-1]){
+   for(let i=1;i<=n;i++){
+    const y=g.floor(p),t=(side>0?i:n-i)*d-lead
+    g.move(p,side*d*u,side*d*v)
+    assert(hypot(p.x-x-u*t,p.z-z-v*t)<.004,'Blocked crossing at '+[p.x,p.z])
+    assert(abs(g.floor(p)-y)<.034,'Raised kerb at '+[p.x,p.z])
+    if(t>.4&&t<L-.4)assert.equal(g.skin(p.x,p.z),1)
+   }
+  }
+ }
 }
 // The Stanford Avenue approach and the street survey are separate
 // meshes. Cross the join just inside each curb, both lane centres,
@@ -99,7 +124,7 @@ for(const group of [crowd.commuters,crowd.strolls])for(const lane of group.lanes
 }
 let samples=0,closest=Infinity
 for(const l of roads){
- const alma=l.name==='Alma Street',first=alma?1815:1648
+ const alma=l.name==='Alma Street',first=alma?1815:1490
  assert(l.point(l.len)[1]>=(page&&!alma?3104:2845))
  for(const p of people){
   if(p.z<first||p.x< -875||p.x> -110)continue
@@ -107,14 +132,14 @@ for(const l of roads){
   closest=min(closest,hypot(x-p.x,z-p.z))
  }
  assert(closest>2.1)
- const start=l.street.project(alma?-173:-651,first)[0]
+ const start=l.street.project(alma?-173:-620,first)[0]
  for(let t=start;t<l.len-3.2;t+=.412){
   const [x,z]=l.point(t),[X,Z]=l.point(t+.412)
   assert(abs(hypot(X-x,Z-z)-.412)<.0007,'speed discontinuity at '+[x,z])
   const [a,b]=l.point(t-axle),[A,B]=l.point(t+axle)
   const span=hypot(A-a,B-b),u=(A-a)/span,v=(B-b)/span
   // A complete pickup footprint, with space for the mirrors.
-  assert(l.valid[Math.round(t)])
+  assert(l.valid[Math.round(t)],l.name+' blocked lane at '+[x,z])
   for(const h of [-L*.5,0,L*.5])for(const k of [-W*.5-.12,0,W*.5+.12]){
    const i=x+h*u-k*v,j=z+h*v+k*u
    assert(abs(roadGrade(i,j))<.01&&!g.occupied(i,j,.165)&&!g.inside(i,j),l.name+' body at '+[i,j])
@@ -132,10 +157,16 @@ for(const l of roads){
 const stops=roads.flatMap(l=>l.stops.filter(s=>s.arterial).map(s=>({
  l,s,bar:s.t-l.side*s.d,passed:0,held:0
 })))
-assert.equal(stops.length,page?6:4)
+assert.equal(stops.length,(page?6:4)+(hasEvergreen(data)?4:0))
 for(const {s,l,bar} of stops){
  assert.equal(s.axis??l.along,false)
  const [x,z]=l.point(s.t)
+ if(z<2200){
+  const [A,B,C,D]=crossings[z<1900?0:1].bars[l.side>0?0:1]
+  assert(x>A&&x<C&&abs(z-B-(x-A)*(D-B)/(C-A))<.002)
+  assert(abs(s.t-bar)>L*.5+.35)
+  continue
+ }
  if(z<2800)continue
  // The middle through lane crosses each 12-inch limit line, with
  // the longest car still clear of the paint when held on red.

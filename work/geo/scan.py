@@ -46,7 +46,10 @@ def surface(files, jobs=5):
             if len(t)==0:continue
             np.save(cache/(files[i].stem+'.npy'),t)
             u=t[t['kind']==2]
-            y=np.int32((u['z']-oz)/pitch);x=np.int32((u['x']-ox)/pitch)
+            # The clip uses double precision. A return just inside the
+            # last cell can round up to the outside edge in the float cache.
+            y=np.minimum(np.int32((u['z']-oz)/pitch),gy-1)
+            x=np.minimum(np.int32((u['x']-ox)/pitch),gx-1)
             np.add.at(sums,(y,x),u['y'])
             np.add.at(counts,(y,x),1)
     print(total,'laser returns in the baking area',flush=True)

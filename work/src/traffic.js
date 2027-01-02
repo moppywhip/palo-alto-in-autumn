@@ -329,10 +329,11 @@ function trafficLanes(world,beacons){
   const rail=!!nav.stream&&name==='Alma Street'
   const loop=name==='Stanford Shopping Center'
   let street=loop?roadCurve(name,shopCircuit()):rail?hillRoad(data,end):other?bankRoad(data,name,other,end):roadStrip(data,name,along,start,end)
-  // Seed on the pre-extension axis so cutting the old cap at z1710
-  // never shifts a car or a stop up the entire length of El Camino.
-  if(data.oldPaloAlto&&name==='El Camino Real'&&street.spans.some(p=>p.z===1710)){
-   street=roadCurve(name,[...street.spans.filter(p=>p.z<1710).map(p=>[p.x,p.z]),[-663,1790]])
+  // Seed traffic on the original single axis. South of the cut the
+  // survey contains both carriageways plus the separate frontage lane,
+  // which cannot be ordered by southing as one continuous street.
+  if(data.oldPaloAlto&&name==='El Camino Real'){
+   street=roadCurve(name,[...street.spans.filter(p=>p.z<1520).map(p=>[p.x,p.z]),[-663,1790]])
   }
   const uni=name==='University Avenue'
   if(uni&&data.bikeway)street=roadCurve(name,[...driveAxis.filter(p=>p[0]< -413),...street.spans.map(p=>[p.x,p.z]),street.pos(street.len,0)])

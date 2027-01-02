@@ -39,7 +39,7 @@ def surface():
     X,Z = canopy.xy(y,x)
     corner = (X>84)&(X<264)&(Z>1393)
     east = (X<lowell_east+14)&(Z>lowell_top-14)&(Z<lowell_south+14)
-    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-230))|((Z<2939)&(X<=-353)))&(X>terrace_west-12)&((X<lowell_west+14)|east)&((X>-394)|(Z>oxford_north-14))
+    canopy.cover &= ((Z>join-14)|corner)&((Z<2735)|((Z<2772)&(X>-368)&(X<-230))|((Z<2939)&(X<=-353)))&(X>terrace_west-12)&((X<lowell_west+14)|east)&((X>-828)|(Z>oxford_north-14))
 
 
 def species_color(form, name):
@@ -127,6 +127,13 @@ def fixed(rows, ok, geoms):
         (3.332,176.75,2455.63,'',5,1.268,.121),
         (3.524,176.74,2463.22,'',5,1.36,.122),
     ]
+    # The city inventory omits the memorial grove between the dog
+    # runs. Separate the narrow redwood crowns along the curved path,
+    # including two peaks otherwise merged as one broad shade tree.
+    for x,z in [(-219.75,1988.25),(-224.25,1993.75),(-228.25,1995.25),
+                (-222.25,1978.75),(-205.25,1985.75)]:
+        height = float(canopy.sky[canopy.rc(x,z)])
+        observed.append((height,x,z,'Sequoia sempervirens',4,height*.166,height*.027))
     for h,x,z,sp,form,r,d in observed+sorted(inventory(),reverse=True):
         if not ok(x,z,r,.187,True):
             candidates = []

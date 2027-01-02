@@ -1,6 +1,8 @@
 import {starVisitors} from './calWestGrantStarFurniture.js'
 import {theatreGuests} from './uniTheatreWalkPlan.js'
 import {passengers,seatedPassenger} from './shuttleSeats.js'
+import {parkDogs,inRuns} from './peersDogs.js'
+import {peersVisitors} from './peersVisitors.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
 import {parkRiders,parkFrame,parkSteer,parkWheelHeight} from './calRiders.js'
@@ -185,6 +187,8 @@ export class Crowd{
   if(w.data?.oldPaloAlto){
    stationPassengers(this)
    bowdenVisitors(this)
+   peersVisitors(this)
+   if(w.data.localSites?.includes(63612))this.freeDogs=parkDogs()
    this.commuters=stationWalks(this)
    if(this.commuters){
     this.bryant=bryantOutings(this)
@@ -1055,6 +1059,7 @@ export class Crowd{
   }
   const nearby=[]
   passengers(scene.shuttles,place,seated,palette)
+  if(this.freeDogs&&abs(px+218)<120&&abs(pz-1966)<168)inRuns(this,scene,time,px,pz)
   if(scene.railCabins?.length)trainPassengers(scene,place,seated,palette)
   if(abs(pz-2601.2)<148&&abs(px+194)<129&&scene.world?.data?.oldPaloAlto)
    platformExchange(scene,time,place,follow?.w)

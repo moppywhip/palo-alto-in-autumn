@@ -3,7 +3,7 @@
 // Keep the original .75 m lattice and all the old ground-level cell IDs.
 // Below Churchill, store just the columns that reach the next cross street.
 // Indices on either side of a change of width have the same world axes.
-import {town,bryant,lowell,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
+import {town,bryant,lowell,evergreen,caminoEdge,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
 
 export const step=.75
 /** @param {number} x */
@@ -48,8 +48,8 @@ class StreetGrid{
   append(0,width,height)
   if(extended){
    const right=Math.ceil(ix(bryant[2]))+1
-   append(Math.floor(ix(bryant[0])),width,Math.ceil(iz(lowell[3]))+1)
-   append(Math.floor(ix(bryant[0])),right,Math.floor(iz(oxford[1])))
+   append(Math.floor(ix(evergreen[0])),width,Math.ceil(iz(lowell[3]))+1)
+   append(Math.floor(ix(evergreen[0])),right,Math.floor(iz(oxford[1])))
    append(Math.floor(ix(oxford[0])),right,Math.floor(iz(california[1])))
    append(Math.floor(ix(california[0])),right,Math.ceil(iz(bryant[3]))+1)
    append(Math.floor(ix(southernEnds[0][0])),Math.ceil(ix(southernEnds[southernEnds.length-1][2]))+1,Math.ceil(iz(southLimit))+1)
@@ -109,6 +109,17 @@ class StreetGrid{
    }
    cap(r.start,bands[i-1])
    cap(r.end-r.width,bands[i+1])
+   // The Stanford side is a separate terrain with its own routing.
+   // Follow the three angled sections beside El Camino so the guide
+   // cannot jump the kerb or cut across the corner at Stanford Avenue.
+   if(this.extended&&r.top<iz(oxford[1])){
+    const end=Math.min(r.top+r.rows,Math.ceil(iz(oxford[1])))
+    for(let j=Math.max(r.top,Math.ceil(iz(1082)));j<end;j++){
+     const start=r.start+(j-r.top)*r.width
+     const left=Math.min(-584,caminoEdge(town[1]+step*j))
+     map.fill(0,start,start+Math.max(0,Math.floor(ix(left))-r.left+1))
+    }
+   }
    if(this.extended&&i===bands.length-1){
     // Never route across the gap between the platform and Grant, or
     // continue from a shorter frontage into an adjacent road. Leave

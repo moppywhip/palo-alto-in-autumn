@@ -88,6 +88,7 @@ import {Grounds,prepareGround} from './grounding.js'
 import {understory} from './understory.js'
 import {plantSouthernTrees} from './southHorizon.js'
 import {registerCrowns,registerSideStreets} from './avenueSurvey.js'
+import {evergreenJunctions} from './evergreenJunctions.js'
 import {caminoJunctions} from './calCamino.js'
 import {yaleCircles} from './calYaleCircles.js'
 import {promenade} from './calPromenade.js'
@@ -220,6 +221,7 @@ export class World{
    eastPaint(this,insert)
    promenade(this,insert)
    caminoJunctions(this,insert)
+   evergreenJunctions(this,insert)
    yaleCircles(this,insert)
    stationPlaza(this,insert)
    plazaGardens(this,insert)

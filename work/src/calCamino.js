@@ -69,7 +69,9 @@ function traffic(q,l,axis){
 }
 function mast(b,[row,index,y],l){
  const [u,v,a,len,name,lit]=row,q=ash(b).sub(u,v,a,y)
- const across=(index&1)===0
+ signalMast(q,len,name,lit,l,(index&1)===0,index===2)
+}
+export function signalMast(q,len,name,lit,l,across,noTurn=false){
  signalBase(q,l,lit?8.522:5.86)
  const path=[[0,5.264,0],[-.564,5.462,0],[-1.45,5.649,0],[-len+.713,6.247,0],[-len,6.249,0]]
  for(let j=0;j<4;j++)q.pipe(path[j],path[j+1],.128-.017*j,alum,M.METAL,.111-.017*j,10,j===3)
@@ -85,7 +87,7 @@ function mast(b,[row,index,y],l){
   pedestrian(q.sub(.046,.037),l,across)
   pedestrian(q.sub(-.041,-.045,half),l,!across)
   plaque(q,name)
-  if(index===2)onRed(q)
+  if(noTurn)onRed(q)
   for(let h of [.917,1.115,2.782,3.214,3.616,4.312,5.02])
    q.pole(0,0,h,.044,.155-h*.0052,alum,M.METAL,.153-h*.0052,9)
  }
