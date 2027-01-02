@@ -7,6 +7,8 @@ import {entryTower,hansenGate,palings} from './stadiumEntry.js'
 import {sign} from './atlas.js'
 import {hoop} from './props.js'
 import {up} from './mesh.js'
+import {bikeMark} from './junctions.js'
+import {apron,churchillCrossings,cycleCurb,driveCenter,laneAngle,parkingEdge} from './stadiumDrive.js'
 const iron=0x28292a,rail=0x4c514f,trim=0xc5b798,wall=0xe7dbc7,cedar=0x935838,
  bark=0x72563b,pine=0x2e6550,base=0x979082,ink=0x383735,silver=0x999e98,concrete=0xb4aa99
 function wing(f,l,g,x,z,X,Z){
@@ -220,7 +222,7 @@ export function border(f,l,g,fence){
  // and the back of the home stands, beyond the home bench stairs.
  const line=(x,z,X,Z,h=1.907)=>fence(f,g,x,z,X,Z,h,l,false,rail,.137)
  line(96.03,-43.792,97.219,20.816,1.861)
- line(97.219,20.816,98.186,56.006,1.861)
+ line(97.219,20.816,98.186,53.269,1.861)
  line(96.03,-43.792,82.197,-49.896)
  // The old fence cut across both lanes of the Embarcadero path.
  // Return it along the outer straight, just inside the path shoulder.
@@ -233,11 +235,13 @@ export function border(f,l,g,fence){
  line(-89.945,-2.378,-90.48,21.267)
  line(-90.48,21.267,-92.413,28.952)
  line(-40.347,61.215,-9.212,61.073,2.002)
- line(-9.212,61.073,25.893,60.397,2.002)
- line(25.893,60.397,37.626,60.288,2.002)
- line(41.162,60.276,68.947,53.863)
+ // Stay inside the row of trunks behind the grandstand. The access
+ // break opposite the stairs remains open to the cycle track.
+ line(-9.212,61.073,25.893,58.013,2.002)
+ line(25.893,58.013,37.626,57.212,2.002)
+ line(41.162,56.889,68.947,53.863)
  line(68.947,53.863,88.766,53.316)
- line(88.766,53.316,98.148,56.023)
+ line(88.766,53.316,98.148,53.269)
  litter(f.sub(101.939,.847),l,g)
  if(g)return
  const a=f.sub(96.628,-2.784,pi/2-.026)
@@ -258,18 +262,50 @@ function stripe(f,x,z,X,Z,w,c,y=.136){
  f.sub((x+X)*.5,(z+Z)*.5,a).flat(0,y,0,d,w,c,M.WHITELINE,[0,0,d/4.61,.046])
 }
 export function dropoff(f,l){
+ apron(f)
  const red=0xaa4834,yellow=0xd7b549,white=0xd8d0c1
- for(let [x,z,X,Z]of [[-118,73.381,-86,73.412],[-76.326,73.379,-57.99,73.448],[-57.99,73.448,63.093,70.173]]){
+ for(let [x,z,X,Z]of [[-118,73.381,-86,73.412],[-76.326,73.379,-57.99,73.448],[-57.99,73.448,-53.48,driveCenter(-53.48)]]){
   for(let s of [-1,1])stripe(f,x,z+s*.117,X,Z+s*.117,.093,yellow)
  }
- for(let [x,z,X,Z]of [[-101.275,68.805,-86.172,69.079],[-76.37,69.251,-65.84,69.462],[-53.366,69.505,-47.251,69.341],[-43.402,69.265,62.476,66.304]]){
+ for(let [x,z,X,Z]of [[-101.275,68.805,-86.172,69.079],[-76.37,69.251,-65.84,69.462],[-53.366,cycleCurb(-53.366),-47.251,cycleCurb(-47.251)],[-43.402,cycleCurb(-43.402),28.357,cycleCurb(28.357)],[32.26,cycleCurb(32.26),101.21,cycleCurb(101.21)]]){
   const q=f.sub((x+X)/2,(z+Z)/2,atan2(Z-z,X-x))
   q.box(0,.169,0,hypot(x-X,z-Z),.104,.16,red,M.CONCRETE)
   if(l)q.box(0,.185,-.119,hypot(x-X,z-Z),.107,.128,concrete,M.CONCRETE)
  }
- let z=f.sub(-45.294,73.144,-.026)
- for(let s of [-1,1])z.flat(s*1.802,.144,0,.124,7.272,white,M.WHITELINE)
- for(let i=-4;i<=4;i++)z.flat(0,.143,i*.847,3.566,.191,white,M.WHITELINE)
+ // Each crossing spans the flaring drive. Both ends meet a clear
+ // section of the curb, with the receiving path behind the wheel stops.
+ const [west,east]=churchillCrossings
+ for(const [a,b] of [[-53.48,west-1.97],[west+1.97,east-1.97],[east+1.97,103.61]]){
+  for(const side of [-.116,.116])stripe(f,a,driveCenter(a)+side,b,driveCenter(b)+side,.093,yellow)
+ }
+ for(const u of churchillCrossings){
+  const a=cycleCurb(u)+.09,b=parkingEdge(u)-.1,d=b-a
+  const q=f.sub(u,(a+b)/2,laneAngle)
+  for(const s of [-1,1])q.flat(s*1.802,.144,0,.124,d,white,M.WHITELINE)
+  for(let i=-4;i<=4;i++)q.flat(0,.143,i*d/9,3.55,.173,white,M.WHITELINE)
+ }
+ // Split the asphalt bicycle lane from the band along the fence.
+ // White flexible posts and the diagonal transition at Churchill sit
+ // outside the cyclists' through line.
+ stripe(f,-51.4,66.669,98.893,57.419,.098,white)
+ for(const u of [-39.04,-35.34,67.56,94.88]){
+  const v=66.669-(u+51.4)*9.25/150.293
+  bikeMark(f.sub(u,v-1.458,pi/2+laneAngle,.11),l)
+ }
+ if(l){
+  for(let u=-51.21;u<101;u+=2.935){
+   if(churchillCrossings.some(x=>Math.abs(x-u)<2.303))continue
+   const v=cycleCurb(u)-.432
+   f.pole(u,v,.127,.067,.123,0x3b3b38,M.MATTE,.112,7)
+   f.pole(u,v,.193,.693,.048,white,M.MATTE,.043,6)
+   if(l===2)for(const h of [.687,.79])f.pole(u,v,h,.05,.05,0xc7c5be,M.METAL,.05,6)
+  }
+  stripe(f,94.45,55.064,99.08,57.376,.116,white)
+  for(let i=0;i<4;i++){
+   const u=95.383+i*1.12
+   stripe(f,u,55.043-i*.054,u+.134,55.453+i*.554,.073,white)
+  }
+ }
  // White hash marks on the no-parking wedge outside the tower.
  for(let i=0;i<13;i++){
   let u=-109.86+i*.94

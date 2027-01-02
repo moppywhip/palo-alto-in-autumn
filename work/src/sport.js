@@ -8,6 +8,7 @@ import {oval,radius,laneWidth,outside,straight,aroundTrack,lapLength} from './ov
 import {grandstands} from './grandstand.js'
 export {sportHeight} from './grandstand.js'
 import {ironArch} from './stadiumEntry.js'
+import {apron} from './stadiumDrive.js'
 import {concourse,border,dropoff} from './stadiumGrounds.js'
 import {campus,schoolPoint,schoolRect,stadiumFrame} from './schoolFrame.js'
 const line=0xe7e1c6,white=0xf7f4e8,marigold=0xe5bb52,night=0x193e32,
@@ -440,8 +441,9 @@ export function athletics(world,insert){
  const court=field(null).sub(-82.165,47.278)
  concourse(field(null),0,g)
  insert(court.x,court.z,(b,d,l)=>concourse(field(b),l),null,51)
- const drive=field(null).sub(-28,70)
- insert(drive.x,drive.z,(b,d,l)=>dropoff(field(b),l),null,96)
+ apron(field(null),g)
+ const drive=field(null).sub(-6,70)
+ insert(drive.x,drive.z,(b,d,l)=>dropoff(field(b),l),null,120)
  part(field,(q,l,g)=>border(q,l,g,fenceRun),118)
  part(b=>field(b).sub(-86.038,18.178,-pi*.5),marker,6)
  part(oval,home,88)

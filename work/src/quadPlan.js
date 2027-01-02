@@ -88,8 +88,11 @@ export function prepareSchool(data){
  // The metal lettering sits between two mature oaks. Recenter laser
  // crowns over their stems, clear the entry landing and camera booth.
  const datum=stadiumFrame(null)
+ const driveTrees=[[58.5,73.5,58,80.4],[27.8,75.3,27.8,82.1],
+  [46,62.1,46,55.6],[58.1,61.2,58,55.4],[79.4,60,79,54.4],
+  [87.3,56.4,87,52],[104.3,55.1,104,52]]
  for(const t of keep){
-  if(t[0]< -339||t[0]> -296||t[1]<1162||t[1]>1320)continue
+  if(t[0]< -350||t[0]> -296||t[1]<1162||t[1]>1394)continue
   let x=(t[0]-datum.x)*datum.u+(t[1]-datum.z)*datum.v
   let z=(t[1]-datum.z)*datum.u-(t[0]-datum.x)*datum.v
   let move=(a,b,h,w)=>{
@@ -106,6 +109,9 @@ export function prepareSchool(data){
   if(hypot(x+4.88,z-58.72)<.4)move(-5.713,60.33,14.011,4.941)
   if(hypot(x+17.84,z-60.56)<.4)move(-18.52,60.8,14.9,6.946)
   if(hypot(x-16.63,z-58.66)<.4)move(17.296,59.579,16.191,6.146)
+  // These are canopy maxima. Keep the measured crown and move the
+  // roots to the planting islands or the stadium side of the cycleway.
+  for(const [u,v,a,b] of driveTrees)if(hypot(x-u,z-v)<.405)move(a,b,t[3],t[4])
  }
  data.t=keep
 }

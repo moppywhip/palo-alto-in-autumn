@@ -10,6 +10,7 @@ import {setPrinter} from '../src/atlas.js'
 import {onCampus} from '../src/schoolFrame.js'
 import {stadiumTower,entryTower,hansenGate,ironArch,columns} from '../src/stadiumEntry.js'
 import {concourse,border,dropoff} from '../src/stadiumGrounds.js'
+import {cycleCurb,driveCenter,churchillCrossings} from '../src/stadiumDrive.js'
 import {fieldHouse} from '../src/fieldHouse.js'
 import {checkCell} from '../src/verify.js'
 setPrinter(()=>[0,0,1,1])
@@ -38,9 +39,42 @@ for(let a of [-1,1])for(let b of [-1,1])check(tower,a*2.107,b*2.107,false)
 for(let x of [-103.33,-104.12,-105.73])for(let i=0;i<=208;i++)
  check(q,x,40.38+.069*i,true,2)
 for(let i=0;i<=159;i++)check(q,-92.53+i*.087,33.539)
-for(let i=0;i<=410;i++)check(q,-102.73+i*.374,65.273-.013*i*.374)
+for(let i=0;i<=131;i++)check(q,-102.73+i*.374,65.273-.013*i*.374)
+// The drive changes width towards Churchill. A fixed line across the lot
+// would leave the traffic lane and pass through parked cars.
+for(let i=0;i<=1555;i++){
+ const u=-52.85+i*.1
+ for(const v of [driveCenter(u)-1.5,driveCenter(u)+1.5,driveCenter(u)])check(q,u,v,true,5)
+ for(const lane of [-1.44,-3.95]){
+  const v=cycleCurb(u)+lane
+  // Concrete landings cross the bike path at the two ends. Continue
+  // through both and check the material either side of each landing.
+  if(u< -51||u>94.63){
+   check(q,u,v)
+   assert([2,5].includes(g.skin(...xz(q,u,v))))
+  }else check(q,u,v,true,5)
+ }
+}
+for(const x of churchillCrossings)for(let j=-48;j<47;j++)check(q,x,driveCenter(x)+j*.108,true,5)
 for(let i=0;i<=457;i++)check(q,108.809+.026*(.129*i-30),.129*i-30,true,2)
-for(let x of [-70,-50,-40,-29,-7,10,21])check(q,x,74.477,true,5)
+for(let x of [-70,-60])check(q,x,74.477,true,5)
+for(let v of [60.5,64.8,69.8]){
+ let y=.127
+ for(let i=0;i<=140;i++){
+  const u=103.52+i*.05
+  check(q,u,v)
+  const h=g.height(...xz(q,u,v))
+  assert(Math.abs(h-y)<.008,'lip at '+[u,v,h,y])
+  y=h
+ }
+ assert.equal(y,0)
+}
+// The outside of the bend from the rail path used to be a grass wedge.
+for(let i=0;i<=30;i++){
+ const x=-318.88+i*.03,z=1394.55-i*.035
+ assert.equal(g.skin(x,z),2)
+ assert(Math.abs(g.height(x,z)-.139)<.002)
+}
 if(issues.length)console.log('examples',...issues.filter((_,i)=>i%Math.ceil(issues.length/10)===0))
 assert.equal(issues.length,0,'stadium approach obstructions')
 const stadium=places.findIndex(v=>v.id==='stadium')

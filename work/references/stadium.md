@@ -19,3 +19,11 @@ The number and colors of shutters, exact field sign location, shape of small let
 ## Reproduction
 
 Run `node test/athletics.mjs`, `node test/stadium.mjs` and `node test/practice.mjs` in `work` to exercise the lanes, stair runs, both archways, walking routes and runner motion. The native self-test checks the V shortcut and arrival camera. The usual build uses the checked-in ground surfaces and letters. Editing their source definitions calls for rebuilding with `python3 geo/paly.py` (Shapely) and `node geo/typeset.mjs` respectively.
+
+## Churchill entrance and stadium drive
+
+From Churchill, take the drive between the playing fields. The two-way cycle path runs along the stadium fence, with a narrow painted buffer and posts between it and the cars. The path by the tracks meets the curb return at the southern end. The double yellow line and two parking entrances follow the bend toward Hansen. The entrance apron slopes down to Churchill.
+
+[Santa Clara County’s 2026 aerial imagery](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2026/ImageServer) guided the widths, tree locations, walking paths and parking geometry. [Paly’s arrival information](https://www.paly.net/campus-life/getting-to-school) describes the school approaches. The game keeps this route open. The curb grades, post spacing, pavement wear and parked cars are interpretations.
+
+From `work`, run `"$PY" geo/stadium_drive.py` with Shapely after updating `quad.js`. This regenerates the small overlay in `geo/stadiumDrive.js` and checks that it is still cutting the intended source polygons. Run `node test/stadium.mjs` for drive, cycle track, curb return and gate checks. Run `"$PY" mac/view.py churchill-gate` for the rider's view and the joining paths.

@@ -17,6 +17,7 @@ import {eastGardens} from './eastHomes.js'
 // Independent districts reference the same public street polygons.
 // Apply their replacements together, keeping indices for beveled ramps.
 import {quad} from '../geo/quad.js'
+import {stadiumDrive} from '../geo/stadiumDrive.js'
 import {laneTrees,suppressLaneShrub} from './laneTrees.js'
 import {circle} from '../geo/circle.js'
 const installed=new WeakSet()
@@ -50,6 +51,9 @@ function replace(data,k,key,drop){
  data[key]=map
  let n=base
  for(let v of edits)for(let row of v[k]){
+  // The stadium patch contains the uncut ends of each affected polygon.
+  // Keep the index of every subsequent grade and underpass correction.
+  if(k==='s'&&v===quad&&stadiumDrive.cut.includes(n-base)){n++;continue}
   const replacements=k==='s'?data.pathGrades:data.pathKerbs
   if(replacements?.[n])out.push(...replacements[n])
   // Each scene reshapes curb strokes and pavement at its junctions.
@@ -57,6 +61,7 @@ function replace(data,k,key,drop){
   else out.push(k==='s'?[row[0],row[1].slice(),...row.slice(2)]:row.slice())
   n++
  }
+ if(k==='s')for(const [kind,...rings] of stadiumDrive.s)out.push([kind,...rings.map(r=>r.slice())])
  data[k]=out
 }
 // Only inferred crowns whose centers fell in a travel lane move. These

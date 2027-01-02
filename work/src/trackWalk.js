@@ -85,6 +85,17 @@ function branch(axes,w,i){
  }
  for(let j=1;j<offsets.length;j++){
   const [a,b,y]=offsets[j-1],[d,c,Y]=offsets[j]
+  if(i===6&&j===axes.length-1){
+   // The curved sidewalk at Churchill is part of stadiumDrive. Stop
+   // the track here so the concrete has one continuous surface.
+   const near=a[1]<b[1]?a:b
+   // Continue the two-way path onto the corner through the planting
+   // strip. Its two ends meet the stadium and track paving respectively.
+   const back=[-314.0464,1389.0687],front=[-319.1389,1389.0605]
+   buildPatch([position(back,.127),position(front,.127),
+    position([-319.077,1391.291],.139),position(near,y)],'link',0x85817c,M.ROAD,10,{skin:5})
+   continue
+  }
   ribbon(a,b,c,d,y,Y,i===1?'PAMF':'link',i<2?0xb5af9f:0x787571,i<2?M.CONCRETE:M.ROAD,10)
   if(i===1){plinth.push([a,d,y,Y],[b,c,y,Y])}
  }

@@ -3,7 +3,8 @@ import {M,sin,cos,atan2,hypot,min,max,abs,rng,pi,round} from './palette.js'
 import {specs,paint} from './motors.js'
 import {parkingBay} from './parking.js'
 import {sign,pic,textFit} from './atlas.js'
-import {campus,schoolPoint} from './schoolFrame.js'
+import {campus,schoolPoint,stadiumFrame} from './schoolFrame.js'
+import {driveCenter} from './stadiumDrive.js'
 const white=0xe7e5d7,fire=0xbd503e,deep=0x134b3e,metal=0x988e80
 function paintedHatch(q,w,d,color,pitch=.467){
  q.flat(0,.013,0,w,d,0x625f5c,M.ROAD)
@@ -79,10 +80,10 @@ export function schoolParking(w,insert){
   w.lotCars.push([q.x,q.z,q.a,t,R.pick(paint),base+.004])
   count++
  }
- function row(x,z,X,Z,ang,ada=[],chance=.639,base=0){
+ function row(x,z,X,Z,ang,ada=[],chance=.639,base=0,frame=f){
   const D=hypot(X-x,Z-z),a=atan2(Z-z,X-x),N=max(1,Math.floor(D*abs(sin(ang))/2.684))
   for(let j=0;j<=N;j++){
-   const q=f.sub(x+(X-x)*j/N,z+(Z-z)*j/N,a+ang)
+   const q=frame.sub(x+(X-x)*j/N,z+(Z-z)*j/N,a+ang)
    const blue=ada.includes(j)
    let ok=true
    for(let u of [-2.028,0,2.028])for(let v of [-.769,.769]){
@@ -115,7 +116,10 @@ export function schoolParking(w,insert){
  row(-176.446,5.91,-162.914,18.844,-pi/2,[],.361)
  row(-79.147,-207.344,-79.036,-168.343,-pi/2,[1],.729,.127)
  row(-48.567,-214.816,78.591,-238.972,-pi/2,[],.661,.127)
- row(239.446,-151.478,290.926,-159.288,-pi/2,[],.459,.127)
+ // The stalls face the planted divider. Keep the pedestrian openings
+ // and both ladder crossings clear, including the swept corners.
+ for(const [a,b] of [[-51.32,-48.56],[-41.48,-14.035],[-4.81,25.55],[34.53,40.05]])
+  row(a,driveCenter(a)+7.073,b,driveCenter(b)+7.073,pi/2,[],.68,.127,stadiumFrame(null))
  row(302.91,45.148,428.839,43.388,pi/2,[0,1],.655,.127)
  row(305.027,-3.757,408.003,-7.631,-pi/2,[2],.521,.127)
  row(322.486,-140.932,367.28,-150.681,pi/2,[],.664,.127)
