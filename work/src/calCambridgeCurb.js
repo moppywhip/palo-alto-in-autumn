@@ -7,6 +7,13 @@ import {fleet} from './calWestGrantParking.js'
 const cambridge=[
  // The College bays follow the straight stretches of high curb. Keep
  // both sides of the shared drives and all three garage doors clear.
+ [44709,[
+  [118.149,-174.341,pi/2+.011,11,17],
+  [118.106,-166.777,pi/2-.012,2,2],
+  [118.147,-160.185,pi/2+.018,0,1],
+  [118.154,-153.815,pi/2-.006,3,12],
+  [118.096,-147.598,pi/2+.007,6,2]
+ ],[[129.582,-185.425,.004,8,5]]],
  [44710,[],[[138.138,-185.41,-.01,9,1]]],
  [44711,[],[[159.17,-185.409,.005,10,6]]],
  [44712,[],[[173.829,-185.328,.003,3,0]]],

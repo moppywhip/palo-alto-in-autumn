@@ -16,6 +16,7 @@ import {ochreHome} from './calCollegeOchre.js'
 import {copperHome} from './calCollegeCopper.js'
 import {collegeLoft} from './calCollegeLoft.js'
 import {shed315} from './calCollege315Garage.js'
+import {college335} from './calCollege335.js'
 import {hip325} from './calCollege325.js'
 import {cottage315} from './calCollege315.js'
 import {twinHouse} from './calCollege305.js'
@@ -38,4 +39,4 @@ import {rollerOffice} from './calCambridgeRoller.js'
 import {wheatley} from './calWheatley.js'
 import {thompson} from './calThompson.js'
 export const calCambridge=[studios,clinic,press,tutor,...plaza,presidio,glazedOffice].map(withCars)
-export const cambridgeEast=[thompson,cambridgePostal,birchShops,dental,cambridgePlace,flags,rollerOffice,wheatley,carryout,parkClinic,parkCarport,collegeCorner,lemonHouse,blueHouse,collegeCourt,collegeCarport,bungalow277,trellisGarage,mansard285,collegeTriplex,twinHouse,cottage315,shed315,hip325,copperHome,collegeLoft,ochreHome,ochreGarage,garage221,garage231].map(withCars)
+export const cambridgeEast=[thompson,cambridgePostal,birchShops,dental,cambridgePlace,flags,rollerOffice,wheatley,carryout,parkClinic,parkCarport,collegeCorner,lemonHouse,blueHouse,collegeCourt,collegeCarport,bungalow277,trellisGarage,mansard285,collegeTriplex,twinHouse,cottage315,shed315,hip325,college335,copperHome,collegeLoft,ochreHome,ochreGarage,garage221,garage231].map(withCars)
