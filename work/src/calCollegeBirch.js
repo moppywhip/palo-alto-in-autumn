@@ -23,7 +23,8 @@ const timber=[[191.13,-208.568],[195.824,-208.615]]
 /** @type {PlanPoint} */
 const stem=[193.442,-208.551]
 const tree=/** @type {PlanPoint} */([189.603,-208.745])
-const water=/** @type {PlanPoint} */([200.844,-199.736])
+// On the level strip on Birch, clear of the sloping corner into College.
+const water=/** @type {PlanPoint} */([199.814,-201.112])
 const lower=/** @type {PlanPoint} */([119.811,-180.862])
 const soil=[
  [188.248,-204.95,188.499,-205.542,188.836,-206.197,189.144,-206.668,
