@@ -109,7 +109,7 @@ struct Renderer {
   ds.depthCompareFunction=MTLCompareFunctionLess;writeFar=[dev newDepthStencilStateWithDescriptor:ds];
   ds.depthWriteEnabled=NO;ds.depthCompareFunction=MTLCompareFunctionGreater;readNear=[dev newDepthStencilStateWithDescriptor:ds];
   for(int i=0;i<3;i++)inst[i]=buffer(d,maxInst*sizeof(Instance),@"Object transforms");
-  for(int i=0;i<3;i++)joints[i]=buffer(d,City::poseFloats*sizeof(float),@"Pedestrian poses");
+  for(auto& poses:joints)poses=buffer(d,1024*20*12*sizeof(float),@"Pedestrian poses");
   cables.make(d,library);
   steam.load(city.base);
   lens.setup(dev,library);
@@ -591,7 +591,12 @@ struct Renderer {
   leaves.update(city,blocks,time,wind,slot,inst[slot],cursor,maxInst);
   contacts.update(city,slot);
   ((Instance*)inst[slot].contents)[0]=Instance{};
-  if(!city.joints.empty())memcpy(joints[slot].contents,city.joints.data(),city.joints.size()*sizeof(float));
+  // Grow only this frame's slot. Older frames may still be using the
+  // other buffers for shadows, animated reflections or motion vectors.
+  const size_t poseBytes=city.joints.size()*sizeof(float);
+  if(poseBytes>joints[slot].length)
+   joints[slot]=buffer(dev,std::max(poseBytes,2*size_t(joints[slot].length)),@"Pedestrian poses");
+  if(poseBytes)memcpy(joints[slot].contents,city.joints.data(),poseBytes);
   moving.update(command,city,f,joints[slot],inst[slot],cursor,slot,maxInst);
   if(moving.count)f.field.z=2.f;
   if(shadowsDirty||quality<=2||length(city.p.pos()-cascadeCenter[0])>10.f){

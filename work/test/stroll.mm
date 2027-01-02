@@ -32,6 +32,7 @@ static constexpr struct Walk{const char* name;float x,z,a,b;int flags;} spots[]=
  {"Village arcade",-443.863f,672.299f,.586f,.076f,0},
  {"Village grocery",-281.751f,774.163f,.586f,.018f,0},
  {"Village aisle",-263.54f,784.091f,.586f,-.047f,0},
+ {"GardenWalk",-592.68f,-496.65f,3.24f,-.112f,17},
  {"Garden Waverley",349.152f,679.448f,-1.525f,-.143f,0},
  {"Garden Addison",58.088f,710.973f,3.096f,-.243f,0},
  {"Garden Bryant",166.53f,730.11f,1.992f,-.071f,0}

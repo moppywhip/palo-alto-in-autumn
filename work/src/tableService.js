@@ -1,7 +1,8 @@
 // Metres in the setting's frame. +Z runs back towards the seated diner.
 // X is mirrored to pass on the aisle side of each place setting.
 import {sin,cos,pi,mix,smooth,hypot,max,min} from './palette.js'
-import {pose,Stride,walk} from './pose.js'
+import {pose,walk} from './pose.js'
+import {reservePoses} from './actorBuffers.js'
 import {shoulders} from './person.js'
 
 // Hip mark, stance, approach direction, step length, presentation angle.
@@ -120,8 +121,8 @@ export function serverPose(out,j,d,t){
 }
 export function bringOrder(scene,q,b,d){
  const c=scene.crowd
- // Reserve space for the player and the preceding animation samples.
- if(!d.root||!c||c.used+4*Stride>c.joints.length||scene.count>=2045)return
+ if(!d.root||!c)return
+ reservePoses(c)
  const a=b.runner??={act:walk,k:d.k,c:q.venue===6?0x393135:q.venue===5?0x2a3541:q.venue===4?0x252526:q.venue===3?0x212226:q.venue===1?0x202632:0x36534c,s:d.scale}
  const [x,,z]=d.root
  serverPose(c.joints,c.used,d,b.t)

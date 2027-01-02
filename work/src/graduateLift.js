@@ -46,7 +46,7 @@ export function carry(w,dt,photo=false){
 }
 
 export function liftActors(scene,w,px,pz,time){
- if(abs(px-liftX)>56||abs(pz-liftZ)>56||scene.count+8>2048){
+ if(abs(px-liftX)>56||abs(pz-liftZ)>56){
   scene.previousLift=null
   return
  }

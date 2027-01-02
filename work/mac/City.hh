@@ -103,7 +103,6 @@ struct City{
  CanopyCache canopies;
  vector<Actor> parked,traffic;
  array<VehicleFootprint,199> fleet={};
- static constexpr size_t poseFloats=1024*20*12;
  vector<float> joints,blends;
  WalkingTeam walkers;
  NSArray* catalog;
@@ -496,7 +495,8 @@ struct City{
   crossingLamps=[batch[6] toUInt32];
   int count=[batch[3] toInt32];
   joints.clear();
-  if(count>0&&size_t(count)<=poseFloats){
+  if(n<0||count<0||count%12)throw std::runtime_error("Invalid animation frame size.");
+  if(count>0){
    constexpr int stride=20*12,record=stride+2;
    if(walkers.enabled())walkers.solve(batch[7],[batch[8] toInt32],count);
    int len=[batch[5] toInt32];
@@ -506,11 +506,11 @@ struct City{
    // call. Copy the smaller side first, then finish the current pose
    // in its own array so the JS history swap sees the blended rig.
    if(len){
-    auto b=(const float*)raw(batch[4]);
+    auto b=typedElements<float>(batch[4],len,kJSTypedArrayTypeFloat32Array);
     if(!b)throw std::runtime_error("Missing pose blends.");
     blends.assign(b,b+len);
    }
-   auto source=static_cast<float*>(raw(batch[2]));
+   auto source=typedElements<float>(batch[2],count,kJSTypedArrayTypeFloat32Array);
    if(!source)throw std::runtime_error("Missing pose palette");
    for(int i=0;i<len;i+=record){
     const int key=int(blends[i]),j=key<0?-key-1:key;
@@ -524,9 +524,9 @@ struct City{
    walkers.write(source);
    joints.assign(source,source+count);
   }
-  if(n>2048||count>poseFloats)throw std::runtime_error("Actor buffer overflow.");
-  if(n<=0)return;
-  auto stream=(const float*)raw(batch[1]);
+  if(!n)return;
+  auto stream=typedElements<float>(batch[1],size_t(n)*16,kJSTypedArrayTypeFloat32Array);
+  if(!stream)throw std::runtime_error("Invalid actor stream.");
   for(int i=0;i<n;i++,stream+=16){
    Actor a={int(stream[0]),stream[1],stream[2],stream[3],stream[4],uint32_t(stream[5]),stream[6],stream[7]};
    memcpy(a.data,stream+8,sizeof(a.data));

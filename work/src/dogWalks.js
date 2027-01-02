@@ -3,6 +3,7 @@ import {rigs,handlers,leadKey} from './canineRig.js'
 import {dogPose,leadPose} from './caninePose.js'
 import {shoulders} from './person.js'
 import {Stride,transform} from './pose.js'
+import {reservePoses} from './actorBuffers.js'
 import {upperPavement} from './creekLife.js'
 import {passingSpace} from './passing.js'
 import {location} from './sidewalk.js'
@@ -177,7 +178,6 @@ function boneWorld(b,k,x,y,z,a,s,p){
  return [x+s*(c*X-v*Z),y+s*Y,z+s*(v*X+c*Z)]
 }
 export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,px,pz,others,course=null){
- if(c.used+Stride*4>c.joints.length||scene.count>2045)return
  const line=course&&abs(y-course.y)<.65&&hypot(x-px,z-pz)<(course.bike?12:7.5)?course:null
  const q=a.dog,P=position(c.nav,x,y,z,yaw,time,a,px,pz,others,line,speed)
  if(!P)return
@@ -188,6 +188,7 @@ export function withDog(c,scene,row,a,x,y,z,yaw,speed,time,motion,distance,near,
   const t=X+(u*i-v*j)*q.s,w=Z+(u*j+v*i)*q.s
   return clamp((upperPavement(c.nav,{x:t,z:w})-Y)/q.s,-.07,.07)
  }
+ reservePoses(c,2)
  const dog=c.joints.subarray(c.used,c.used+Stride)
  const sniff=smooth(.48,0,pace)*smooth(.169,.84,.5+.5*sin(time*1.771+a.phase))
  dogPose(dog,q.index,time,travel/q.s,pace,a.delta,foot,sniff)

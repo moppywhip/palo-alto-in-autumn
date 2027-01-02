@@ -91,6 +91,7 @@ import {quadVisitors} from './quadSeats.js'
 import {churchVisitors} from './memorialChurch.js'
 import {concertGuests} from './bingHall.js'
 import {pose,Capacity,Stride,walk,talk,looking,phone,coffee,seated,riding,browsing,dining,collect,stool,supper,whisk,rolling} from './pose.js'
+import {reservePoses} from './actorBuffers.js'
 import {storeFrame} from './university340.js'
 import {walkingLine,leaveRoom} from './guidePassing.js'
 import {passingGlance} from './glance.js'
@@ -985,7 +986,7 @@ export class Crowd{
  // edges. Invalid history is replaced on entry and after a time jump.
  emitPose(scene,a,x,y,z,yaw,speed,time,near,fade=1){
   const key=a.act===seated||a.act===stool?whenSeated(a.k):a.k
-  const j=this.used,l=this.joints,flag=near&&j+4*Stride<=l.length
+  const j=this.used,l=this.joints,flag=near
   if(flag){
    const ok=a.priorFrame===this.frameNo-1&&time>=a.priorTime&&time-a.priorTime<.212&&
     a.priorModel===key&&(a.lastX-x)**2+(a.lastZ-z)**2<2.25
@@ -1034,9 +1035,10 @@ export class Crowd{
   const avenue=this.strolls?.near(px,pz)
   const station=avenue||this.commuters?.near(px,pz)
   const place=(a,x,y,z,yaw,speed,run,dist,step)=>{
-   if(!active(x,z)||this.used+Stride*3>this.joints.length)return
+   if(!active(x,z))return
    let d=hypot(x-px,z-pz)
    if(d>116)return
+   reservePoses(this)
    if(a.ride)y=parkWheelHeight(a,x,y,z,yaw)
    if((d<7.3||(!speed&&d<ahead))&&standing(a)){
     const rolling=a.act===riding&&!a.form?.rack
@@ -1057,7 +1059,7 @@ export class Crowd{
     distantPose(this.joints,this.used,a,time,d,this.blends)
    else if(a.stroll&&d>23&&run===1&&speed>.58)
     distantPose(this.joints,this.used,a,time,d,this.blends,dist,speed)
-   else if(this.walkers&&!inSight&&!follow?.w?.seat?.table&&a.act===walk&&!a.form&&!a.dog&&!a.support&&!a.pair&&!notice)
+   else if(this.walkers&&this.walkers.count<Capacity&&!inSight&&!follow?.w?.seat?.table&&a.act===walk&&!a.form&&!a.dog&&!a.support&&!a.pair&&!notice)
     this.walkers.record(this.used,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.k)
    else pose(this.joints,this.used,a.act,time,cycle,run,local,a.index,a.phase,speed,step/a.s,shoulders(a.k),a.form,a.support,a.pair,notice,a.k)
    const row=this.used

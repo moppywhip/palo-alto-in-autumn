@@ -7,21 +7,24 @@
 #include <stdexcept>
 #include <dispatch/dispatch.h>
 
+// Validate length and type before copying a frame. Never keep the
+// returned pointer across another JavaScriptCore call.
+template<class T>static T* typedElements(JSValue* value,size_t count,JSTypedArrayType type){
+ JSValueRef error=nullptr;
+ auto c=value.context.JSGlobalContextRef;
+ auto v=value.JSValueRef;
+ if(!c||!v||JSValueGetTypedArrayType(c,v,&error)!=type||error)return nullptr;
+ auto a=JSValueToObject(c,v,&error);
+ if(!a||error||JSObjectGetTypedArrayLength(c,a,&error)<count||error)return nullptr;
+ auto p=JSObjectGetTypedArrayBytesPtr(c,a,&error);
+ return error?nullptr:static_cast<T*>(p);
+}
+
 // Each lane owns a VM, a dense input list and a private pose palette.
 // Only the main scene owns actors, their order and their motion history.
 // dispatch_apply joins all lanes before that scene is touched again.
 class WalkingTeam {
  static constexpr int fields=11,stride=20*12,workers=3;
- template<class T>static T* bytes(JSValue* value,size_t count,JSTypedArrayType type){
-  JSValueRef error=nullptr;
-  auto c=value.context.JSGlobalContextRef;
-  auto v=value.JSValueRef;
-  if(!c||!v||JSValueGetTypedArrayType(c,v,&error)!=type||error)return nullptr;
-  auto a=JSValueToObject(c,v,&error);
-  if(!a||error||JSObjectGetTypedArrayLength(c,a,&error)<count||error)return nullptr;
-  auto p=JSObjectGetTypedArrayBytesPtr(c,a,&error);
-  return error?nullptr:static_cast<T*>(p);
- }
  struct Lane {
   JSValue *inputs=nil,*output=nil,*solve=nil;
   std::vector<float> result;
@@ -35,11 +38,11 @@ class WalkingTeam {
   }
   void run(const double* data,int n){
    ok=false;
-   auto in=bytes<double>(inputs,fields*n,kJSTypedArrayTypeFloat64Array);
+   auto in=typedElements<double>(inputs,fields*n,kJSTypedArrayTypeFloat64Array);
    if(!in)return;
    memcpy(in,data,fields*n*sizeof(double));
    if([[solve callWithArguments:@[@(n)]] toInt32]!=n)return;
-   auto out=bytes<float>(output,stride*n,kJSTypedArrayTypeFloat32Array);
+   auto out=typedElements<float>(output,stride*n,kJSTypedArrayTypeFloat32Array);
    if(!out)return;
    result.assign(out,out+stride*n);
    ok=true;
@@ -67,7 +70,7 @@ public:
   if(!count)return;
   if(count<0||count>limit/stride)throw std::runtime_error("Invalid pedestrian count.");
   // Never retain a JS pointer across calls into JavaScriptCore.
-  auto data=bytes<double>(rows,count*fields,kJSTypedArrayTypeFloat64Array);
+  auto data=typedElements<double>(rows,count*fields,kJSTypedArrayTypeFloat64Array);
   if(!data)throw std::runtime_error("Missing pedestrian motion.");
   jobs.assign(data,data+count*fields);
   int next=0;

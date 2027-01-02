@@ -61,7 +61,7 @@ export function boardTower(w){
 export function carryTower(w,dt,photo){ride(w,dt,photo,tower)}
 
 export function towerActors(scene,w,px,pz,time){
- if(abs(px-x)>38||abs(pz-z)>38||scene.count+8>2048){
+ if(abs(px-x)>38||abs(pz-z)>38){
   scene.previousTower=null
   return
  }

@@ -2,6 +2,7 @@
 // space every frame so endpoints shared by two bones stay coincident.
 // For the California Avenue promenade sample by fraction of a stride
 // instead. Foot placement then follows the walk even through a bend.
+import {reserveFloats} from './actorBuffers.js'
 import {pose,Stride} from './pose.js'
 import {shoulders} from './person.js'
 function sample(a,out,t,time,dist,speed){
@@ -35,6 +36,7 @@ export function distantPose(out,row,a,time,distance,batch,dist=0,speed=0){
   // Typed copies are cheap in JavaScriptCore. Blend the matrices in
   // one native pass, before these poses become next frame's history.
   const i=batch.count
+  if(i+Stride+2>batch.data.length)batch.data=reserveFloats(batch.data,i+Stride+2)
   batch.data[i]=row;batch.data[i+1]=t;batch.data.set(c,i+2)
   batch.count+=Stride+2
   out.set(b,row)

@@ -1,3 +1,4 @@
+import {reserveFloats} from './actorBuffers.js'
 import {roadProjection} from './roadProjection.js'
 import {mealKeys,serve} from './dining.js'
 import {mealMesh} from './meals.js'
@@ -628,7 +629,9 @@ export class StreetLife{
   }
  }
  push(key,x,y,z,a,color,scale,kind,step=0,k=0,rate=0,ox=0,oz=0,phase=0,w=0,pad=0){
-  const r=this.stream,i=this.count++*16
+  const i=this.count++*16
+  if(i+16>this.stream.length)this.stream=reserveFloats(this.stream,i+16)
+  const r=this.stream
   r[i]=key;r[i+1]=x;r[i+2]=y;r[i+3]=z;r[i+4]=a;r[i+5]=color;r[i+6]=scale;r[i+7]=kind
   r[i+8]=step;r[i+9]=k;r[i+10]=rate;r[i+11]=ox;r[i+12]=oz;r[i+13]=phase;r[i+14]=w;r[i+15]=pad
  }

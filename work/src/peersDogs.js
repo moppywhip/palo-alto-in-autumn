@@ -3,6 +3,7 @@
 // and the handler's shoulder motion don't belong inside the dog run.
 import {pi,TAU,abs,cos,sin,hypot,smooth,clamp} from './palette.js'
 import {Stride} from './pose.js'
+import {reservePoses} from './actorBuffers.js'
 import {dogPose} from './caninePose.js'
 import {passingSpace} from './passing.js'
 
@@ -51,13 +52,14 @@ function advance(p,time,px,pz){
 }
 export function inRuns(c,scene,time,px,pz){
  for(const p of c.freeDogs){
-  if(hypot(px-p.x,pz-p.z)>103+p.r+p.d||c.used+4*Stride>c.joints.length||scene.count>2045)continue
+  if(hypot(px-p.x,pz-p.z)>103+p.r+p.d)continue
   const {x,z,a}=advance(p,time,px,pz),dist=hypot(px-x,pz-z)
   if(dist>100)continue
   const base=c.nav.height(x,z)
   if(dist<7.3)passingSpace(scene,x,base,z,a,.232*p.s,.27*p.s,0,p.velocity)
   const run=smooth(.012,.617*p.s,p.velocity)
   const sniff=(1-run)*smooth(-.41,.447,sin(time*1.858+p.phase))
+  reservePoses(c)
   const joints=c.joints.subarray(c.used,c.used+Stride)
   dogPose(joints,p.index,time,p.travel/p.s,run,p.phase,undefined,sniff)
   c.emitPose(scene,p,x,base,z,a,p.velocity,time,dist<43,smooth(100,83,dist))

@@ -8,6 +8,7 @@ import {clearPortrait,clearWalker} from './cameraSight.js'
 import {Glance} from './glance.js'
 import {delta,approach} from './walk.js'
 import {pose,walk,riding,seated,Stride} from './pose.js'
+import {reservePoses} from './actorBuffers.js'
 import {awayAt,deliveryAngle,portraitAngle} from './tableService.js'
 import {ramonaGrade,nearStair520} from './ramona520Plan.js'
 import {upperFloor,byTurn} from './stanfordMall/index.js'
@@ -530,9 +531,10 @@ export class Follow{
  }
  emit(scene,time){
   const c=scene.crowd,start=c.used
-  if(!this.active||this.visibility<.001||start+Stride*2>c.joints.length||scene.count>=2048){
+  if(!this.active||this.visibility<.001){
    this.previous=null;return
   }
+  reservePoses(c)
   const w=this.w,aboard=w.seat?.walk
   const rest=w.seat?.site&&(!aboard||aboard.chair)?w.seat:null,p=rest||w.p
   const cA=cos(this.yaw),sA=sin(this.yaw)

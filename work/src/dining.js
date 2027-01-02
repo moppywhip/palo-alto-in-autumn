@@ -202,7 +202,7 @@ export function serve(scene,px,pz,service){
  scene.attendant=-1
  for(const q of atLocation(px,pz)){
   const f=q.table.plate
-  if(abs(px-f.x)>33||abs(pz-f.z)>33||scene.count>=2046)continue
+  if(abs(px-f.x)>33||abs(pz-f.z)>33)continue
   const push=(n,p,angle)=>scene.push(n,p[0],p[1],p[2],angle,0xffffff,1,8)
   // Keep the teacup clear of the hand serving from the window end.
   push(q.table.id==='odori-counter'?169:settings[q.venue-1],[f.x,f.y,f.z],f.a)
