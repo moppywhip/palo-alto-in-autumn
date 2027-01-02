@@ -219,6 +219,11 @@ def tree_reviews():
     for name in ('Ash', 'Birch', 'Park', 'Street', 'Yale', 'YaleWest', 'Oxford', 'WestGrant', 'ParkSouth', 'Cambridge', 'Mayfield', 'Wellesley'):
         review = json.loads((base/f'cal{name}Trees.json').read_text())
         removed.extend(cal_point(*uv) for uv in review['remove'])
+        # A sapling may have replaced the crown still in the point cloud.
+        # Keep the reviewed height and spread in the local street frame.
+        for uv in review.get('postSurvey', []):
+            x,z = cal_point(*uv)
+            post_survey.add((round(x,3),round(z,3)))
         for u,v,h,r,d,form,sp in review['add']:
             x,z = cal_point(u,v)
             tree = [round(x,3),round(z,3),species_color(form,sp),h,r,d,1]

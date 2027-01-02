@@ -18,7 +18,13 @@ const start=firstMeasured+avenueRecords.length
 const all=world.t.filter(t=>t[10]>=start)
 const streets=sideStreetRecords.concat(calAveRecords)
 assert.equal(sideStreetRecords.length,81)
-assert.equal(calAveRecords.length,94)
+assert.equal(calAveRecords.length,93)
+// On College the old scan still contains a pair of carob crowns where
+// a sapling now stands. Neither the trunk fitter nor the point survey
+// should repopulate the well from the earlier canopy.
+const sapling=world.t.find(t=>t[0]===-455.159&&t[1]===2315.053)
+assert.ok(sapling&&sapling[3]<4&&sapling[4]<1.2&&sapling[5]<.12)
+assert.ok(!world.t.some(([x,z])=>x> -462&&x< -454&&z>2314&&z<2316&&x!==sapling[0]))
 assert.equal(all.length,streets.length)
 // A wide crown should not widen the obstacle on the sidewalk. Check
 // the swept wood and a walker's narrower stance near the roots against
