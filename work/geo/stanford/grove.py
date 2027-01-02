@@ -76,6 +76,10 @@ def models(m,codes):
         family=label.rsplit('_',2)[0]
         tint=pigments.get(family,0)
         flags=group
+        # A clipped hedge is a solid canopy covered in cutout leaves.
+        # Both surfaces use kind 8, leaving bit 3 for the alpha mask.
+        if family=='hedge':
+            flags+=128
         if mat.get('alphaMode')=='MASK':
             flags+=8+tint*16
         elif label.startswith(('canary_island_date_palm_','date_palm_')):
@@ -93,7 +97,7 @@ def models(m,codes):
         v['p']=b['POSITION']
         v['uv']=b['TEXCOORD_0']
         v['n'][:,:3]=np.rint(b['NORMAL'].clip(-1,1)*126)
-        v['n'][:,3]=flags
+        v['n'][:,3]=np.uint8(flags).view(np.int8)
         v['c'][:,:3]=gamma(b['COLOR_0'][:,:3]) if 'COLOR_0' in b else 255
         v['c'][:,3]=layer
         assert np.isfinite(v['p']).all() and np.isfinite(v['uv']).all()

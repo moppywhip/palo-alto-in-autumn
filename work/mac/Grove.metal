@@ -83,11 +83,20 @@ inline float3 pigmentFor(int kind,float season){
  }
 }
 
+// Clipped hedge interiors and their outer sprays share the source leaf
+// colours. The surface under the cutouts is a deeper layer of leaves.
+// Kind 8 occupies the high bit of the packed grove material byte.
+constant int hedgeKind=8;
+inline float3 hedgeDye(float3 ink,float3 tone,bool surface){
+ return tone*ink*float3(.91f,1.073f,.57f)*(surface?1.f:.706f);
+}
+
 // A reflection looks up the same branches and seasonal pigments as the
 // forward pass. The instance tint is stored with the ray vertices, so
 // translating the ray neighbourhood never changes a particular tree.
 inline float3 plantDye(int kind,float turn,float3 ink,float3 tone,float3 p){
  if(kind==0)return ink*tone*1.335f;
+ if(kind==hedgeKind)return hedgeDye(ink,tone,true);
  float paint=max(ink.r,max(ink.g,ink.b));
  float change=sin(dot(p,float3(.324f,.573f,-.681f)))*.144f;
  float3 autumnColor=pigmentFor(kind,saturate(turn+change));
@@ -118,6 +127,8 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
   if(float(sample.a)<mix(.405f,.298f,smoothstep(8.f,145.f,d))+(threshold-.5f)*.078f)discard_fragment();
   if(dot(n,i.fromEye)>0.f)n=-n;
   dye=plantDye(slot>>12,float(i.detail)/1023.f,ink,tone,p);
+ }else if((slot>>12)==hedgeKind){
+  dye=hedgeDye(ink,tone,false);
  }else if((slot>>12)>=5){
   dye=palmStem(slot>>12,ink,tone.x);
   rough=(slot>>12)==7?.61f:.846f;
@@ -165,7 +176,7 @@ fragment GPixel groveFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],
  }
  GPixel o;
  o.dye=half4(half3(.82f*dye),.849h);
- o.shape=half4(half3(n),foliage?25.34h:half(10.f+.5f*rough));
+ o.shape=half4(half3(n),(foliage||(slot>>12)==hedgeKind)?25.34h:half(10.f+.5f*rough));
  o.motion=i.drift;
  return o;
 }

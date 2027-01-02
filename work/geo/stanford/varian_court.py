@@ -166,6 +166,25 @@ def planting(plant,keys):
     t = np.clip((z-216.02)/(v.south-216.02),0.,1.)
     h = v.arcade(x)*(1.-t)+v.palms(x)*t
     plant[near[apron],1] = h[apron]-.024
+    # The survey had hedge roots on the outer treads of the Lomita stair.
+    # Set them in the soil outside the handrails before sampling the grade.
+    # The north bed is level, the south bed slopes with the treads.
+    hedge = np.isin(plant[near,7],[keys['hedge_'+str(i)] for i in range(3)])
+    radius = np.hypot(plant[near,4],plant[near,5])*.47
+    beside = hedge&(x>=v.lip)&(x<v.toe)
+    for edge,side in ((v.start,-1.),(v.finish,1.)):
+        distance = (z-edge)*side
+        trim = beside&(distance>-.25)&(distance<radius)
+        dz = side*(radius[trim]-distance[trim])
+        plant[near[trim],:3] += dz[:,None]*v.axis[2]
+        z[trim] += dz
+        if side<0:
+            # The first displaced shrub would coincide with the one at
+            # the corner. Continue that row by half a crown instead.
+            row = trim&(distance<0.)
+            dx = radius[row]
+            plant[near[row],:3] += dx[:,None]*v.axis[0]
+            x[row] += dx
     # Beds on the lower side of the long ramp, beside the northern stairs.
     verge = (x>v.wall-.21)&(x<v.toe)&(z>v.first)&(z<v.start)
     move = verge&(x<v.wall+.365)
@@ -174,7 +193,6 @@ def planting(plant,keys):
     keep[near[(x>v.stair)&(x<v.wall-.21)&(z>v.first)&(z<v.start)]] = False
     # Preserve the hedge on both sides of the walk beneath the oaks,
     # keeping the crossing from the side stair open in the middle.
-    hedge = np.isin(plant[near,7],[keys['hedge_'+str(i)] for i in range(3)])
     offset = np.interp(z,[211.,215.],[0.,-1.11])
     path = hedge&(z>=v.back)&(z<221.4)&(x>9.84+offset)&(x<v.lip+.41+offset)
     u = np.where(x<11.82+offset,9.56+.17*np.cos(z),13.975+.138*np.sin(z))+offset
