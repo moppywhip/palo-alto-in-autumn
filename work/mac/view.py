@@ -13,6 +13,15 @@ from native_tools import snapshot
 # x, z in street metres, yaw and pitch in radians. Keep these constant when
 # comparing geometry, light, history stability and GPU timing across revisions.
 STUDIES = {
+    'shriram': {
+        'steps': (-2072.95647, 244.06788, -0.407073, -0.24, 11.906),
+        'sitting': (-2069.98997, 238.99812, -1.684502, 0.069, 6.348),
+        'garden': (-2062.12019, 230.42, -2.977328, 0.126, 6.348),
+        'ascent': (-2056.53188, 236.88829, 2.73452, 0.282, 6.348),
+        'landing': (-2067.11455, 241.5491, 2.73452, 0.201, 9.607),
+        'west': (-2115.02066, 186.17152, 1.163724, 0.122, 11.718),
+        'quad': (-2084.76322, 256.5765, -1.75704, 0.181, 11.804),
+    },
     'huang': {
         'entry': (-2040.90445, 389.3504, -1.97787, -0.14355, 10.9966),
         'risers': (-2052.00921, 360.5881, 1.47168, 0.1012, 6.385),

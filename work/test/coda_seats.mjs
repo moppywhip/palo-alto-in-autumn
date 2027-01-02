@@ -45,7 +45,7 @@ for(const guest of students){
  visitors.push([x,y,z])
  for(const time of [0,1.38,8.79]){
   const out=new Float32Array(Stride)
-  pose(out,0,act,time,0,1,0,1,phase,1,1,1,null,support,null,null,k)
+  pose(out,0,act,time,0,1,0,1,phase,1,1,shoulders(k),null,support,null,null,k)
   assert(out.every(Number.isFinite))
  }
 }

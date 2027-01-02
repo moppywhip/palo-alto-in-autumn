@@ -54,6 +54,7 @@ import anderson
 import coda
 import north_service
 import huang
+import shriram
 import green_library
 import old_union
 import museum_way
@@ -303,6 +304,7 @@ class District:
         self.court = self.in_bounds(*memorial_court.city([0.,memorial_court.crossing]))
         self.service = self.in_bounds(*north_service.centre)
         self.huang = self.in_bounds(*huang.centre)
+        self.shriram = self.in_bounds(*shriram.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -483,6 +485,9 @@ class District:
             v['n'][:,3] = codes//256-64
             if self.huang and name==huang.hall:
                 v,ix=huang.passage(material.get('name',''),v,ix)
+            if self.shriram and name in (shriram.hall,shriram.yang):
+                v,ix=shriram.arcade(name,material.get('name',''),v,ix)
+                mid=v['p'][ix].mean(axis=1)
             if name==court_portal.hall:
                 v,ix=quad_openings.retain(material.get('name',''),v,ix)
                 if not len(ix):
@@ -542,6 +547,11 @@ class District:
                 if self.huang and (name=='ground/terrain.glb' or
                         (name=='ground/ground-bundle-png.glb' and ni in (0,113,1007,1604))):
                     v,ix=huang.excavate(v,ix)
+                if self.shriram:
+                    if name=='ground/terrain.glb' or (name=='ground/ground-bundle-png.glb' and ni in shriram.applies):
+                        v,ix=shriram.excavate(v,ix)
+                    if name==shriram.props or (name=='ground/ground-bundle-png.glb' and ni in (1104,1603)):
+                        shriram.planter(v)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -663,6 +673,8 @@ class District:
             north_service.install(self)
         if name=='ground/terrain.glb' and self.huang:
             huang.install(self)
+        if name=='ground/terrain.glb' and self.shriram:
+            shriram.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

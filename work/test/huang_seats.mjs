@@ -3,6 +3,7 @@ import layout from '../geo/stanford/huang-seats.json' with {type:'json'}
 globalThis.stanfordDistrict=true
 const {huangVisitors,huangArea}=await import('../src/huang.js')
 const {nearBench,openSeats,seatApproach}=await import('../src/benches.js')
+const {shoulders}=await import('../src/person.js')
 const {Crowd}=await import('../src/crowd.js')
 const {pose,Stride,seated}=await import('../src/pose.js')
 
@@ -46,7 +47,7 @@ for(const {x,z,y,s:scale,k,phase,act,support} of crowd.static){
  assert(Math.abs((support.raise+.465)*scale-height)<1e-6)
  for(const time of [0,1.39,8.61]){
   const out=new Float32Array(Stride)
-  pose(out,0,act,time,0,1,0,1,phase,1,1,1,null,support,null,null,k)
+  pose(out,0,act,time,0,1,0,1,phase,1,1,shoulders(k),null,support,null,null,k)
   assert(out.every(Number.isFinite))
  }
  visitors.push([x,y,z])

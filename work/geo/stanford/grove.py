@@ -23,6 +23,7 @@ import anderson
 import coda
 import north_service
 import huang
+import shriram_garden
 import green_library
 import rodin
 import date_palms
@@ -173,6 +174,7 @@ def locations(keys,bounds,models):
     plant=green_library.planting(plant,keys,models,bounds)
     plant=quad_planting.islands(plant,keys,models,bounds)
     plant=quad_palms.approaches(plant,keys,models,bounds)
+    plant=shriram_garden.planting(plant,keys,models,bounds)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))

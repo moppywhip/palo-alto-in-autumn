@@ -39,3 +39,25 @@ export function campusTables(crowd,layout,site){
   }
  }
 }
+
+// Seats without a table can be reached from the front. Keep the contact
+// height in world units when changing a student's size or sitting style.
+/** @param {import('./crowd.js').Crowd} crowd @param {string} site
+ * @param {number[]} frame @param {number} a @param {number} b
+ * @param {number} base @param {number} height @param {number} style
+ * @param {1|-1} facing */
+export function campusSeat(crowd,site,[x0,z0,c,s],a,b,base,height,style,facing){
+ const x=x0+c*a-s*b,z=z0+s*a+c*b
+ const center=atan2(s,c)+(facing<0?pi:0)
+ if(style){
+  const student=crowd.design(seated,style)
+  const support={raise:height/student.s-.465,foot:0,bench:true}
+  crowd.static.push({...student,x,z,y:base,a:center,support})
+ }else{
+  /** @type {SeatRegistry} */
+  const nav=crowd.nav
+  const seats=nav.seatRows??=[]
+  seats.push({site,x,z,base,center,u:cos(center),v:sin(center),layer:0,
+   side:1,raise:height-.465,survey:true})
+ }
+}
