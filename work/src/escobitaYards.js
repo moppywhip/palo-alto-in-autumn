@@ -29,13 +29,15 @@ export function prepareEscobita(data){
  }
  const f=escobitaStreet(null)
  clearUnderstory(data,(x,z)=>{
-  if(x< -425||x> -344||z<1504||z>1590)return false
+  if(x< -425||x> -344||z<1504||z>1625)return false
   const u=x-f.x,v=z-f.z,s=u*f.u+v*f.v,d=v*f.u-u*f.v
   if(d>0)return s> -2.86&&s<1.81&&d<24.83||
    s>18.286&&s<54.864&&d<31.98||s> -18.282&&s< -15.025&&d<10.67
   return s> -21.38&&s< -7.18&&d< -15.239&&d> -21.2||
    s> -7.177&&s< -2.88&&d< -15.24&&d> -23.55||
-   s> -2.87&&s<22.964&&d< -15.24&&d> -21.059
+   s> -2.87&&s<22.964&&d< -15.24&&d> -21.059||
+   s>=22.964&&s<57.776&&d< -15.24&&d> -30.782||
+   s>=57.776&&s<78.82&&d< -15.24&&d> -39.24
  })
 }
 

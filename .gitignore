@@ -40,6 +40,7 @@ work/test/film/*
 !work/test/film/README.md
 !work/test/wallScan.js
 !work/test/surface.js
+!work/test/shell.js
 !work/test/streetside.js
 !work/test/calYaleLots.js
 !work/test/caltrainSweep.js

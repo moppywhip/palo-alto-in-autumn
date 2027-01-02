@@ -53,12 +53,16 @@ import {peersHouse} from './peers.js'
 import {bryantMetal} from './bryantMetal.js'
 import {coleridge} from './coleridgeHouse.js'
 import {churchillGarage} from './churchillGarage.js'
+import {miramonteTile} from './miramonteTile.js'
+import {escobitaGable} from './escobitaGable.js'
+import {escobitaPortico} from './escobitaPortico.js'
+import {escobitaBays} from './escobitaDrives.js'
 import {escobitaBrick,escobitaGarage} from './escobitaBrick.js'
 import {westEscobita} from './escobitaWest.js'
 import {lowEscobita} from './escobitaLow.js'
 import {pairedGarage} from './escobitaCourt.js'
 
-const sites=[bryantMetal,...coleridge,churchillGarage,pairedGarage,escobitaBrick,escobitaGarage,westEscobita,lowEscobita,senecaHouse,senecaGarage,sundance,peersHouse,bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,lowellEast,lowellTudor,lowellScarlet,lowellScarletGarage,lowellIvory,lowellIvoryGarage,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...cambridgeEast,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
+const sites=[bryantMetal,...coleridge,churchillGarage,pairedGarage,miramonteTile,escobitaPortico,escobitaGable,...escobitaBays,escobitaBrick,escobitaGarage,westEscobita,lowEscobita,senecaHouse,senecaGarage,sundance,peersHouse,bryant911,woodmark,robleVista,...almaSites,...hawthorne275,lyttonPark,...addison,...emersonWalk,...castilleja,...churchillSouth,...willowApproach,...bryantApproach,...bryantCalifornia,...bryantNeighbors,...calAsh,mayfieldSite,terraceLibrary,wellesleyGables,wellesleyGarage,lowellWest,lowellWestGarage,lowell658,lowellEast,lowellTudor,lowellScarlet,lowellScarletGarage,lowellIvory,lowellIvoryGarage,...calYale,...yaleFlats,...yaleCorner,oliveFlats,yaleGrey,oliveCourt,yaleDormer,yaleVictorian,...yaleSheds,...calOxford,...calOxfordWest,...calBirch,...grantSouth,...calPark,...calCambridge,...cambridgeEast,...calParkSouth,...westGrant,...sheridan,...bryantRinconada]
 export const localSites=Object.fromEntries(sites.map(s=>[s.id,s]))
 
 export function prepareLocalSites(data){

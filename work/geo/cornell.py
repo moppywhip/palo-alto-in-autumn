@@ -15,6 +15,7 @@ import cornellstreets as streets
 import dartmouth
 from cornellstreets import region, lots, east
 import infill
+import miramonte
 from northhomes import fit_houses, yard_plots, plant
 from ramps import district
 from roofsurvey import Survey
@@ -100,6 +101,7 @@ def build(data):
     district(data,ids,corners,houses,data['t'][first['t']:],
              aprons=geoms['approaches'], verge=1.254)
     data['terraceWalks'] = dartmouth.circuits(geoms['streets'])
+    miramonte.fit(data)
     data['collegeTerrace'] = True
     return data
 
