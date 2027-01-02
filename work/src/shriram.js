@@ -23,8 +23,8 @@ export function shriramVisitors(crowd){
  crowd.r=rng(471882)
  for(const {base,x,rows,spacing} of [terrace,promenade]){
   for(const [z,left,right] of rows){
-   campusSeat(crowd,site,layout.frame,x,z-spacing/2,base,height,left,1)
-   campusSeat(crowd,site,layout.frame,x,z+spacing/2,base,height,right,1)
+   campusSeat(crowd,site,layout.frame,x,z-spacing/2,base,height,left)
+   campusSeat(crowd,site,layout.frame,x,z+spacing/2,base,height,right)
   }
  }
  crowd.r=previous

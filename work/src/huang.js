@@ -27,7 +27,7 @@ export function huangVisitors(crowd){
  // Sit on the upper edge with shoes on the tier immediately below it.
  for(const [i,[b,style]] of terraces.seats.entries()){
   const a=front+inset+i*spacing
-  campusSeat(crowd,site,layout.frame,a,b,base+i*rise,rise,style,-1)
+  campusSeat(crowd,site,layout.frame,a,b,base+i*rise,rise,style,Math.PI)
  }
  crowd.r=previous
 }

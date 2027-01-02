@@ -55,6 +55,7 @@ import coda
 import north_service
 import huang
 import shriram
+import spilker
 import green_library
 import old_union
 import museum_way
@@ -305,6 +306,7 @@ class District:
         self.service = self.in_bounds(*north_service.centre)
         self.huang = self.in_bounds(*huang.centre)
         self.shriram = self.in_bounds(*shriram.centre)
+        self.spilker = self.in_bounds(*spilker.centre)
 
     def in_bounds(self,x,z):
         xmin,zmin,xmax,zmax = self.bounds
@@ -488,6 +490,9 @@ class District:
             if self.shriram and name in (shriram.hall,shriram.yang):
                 v,ix=shriram.arcade(name,material.get('name',''),v,ix)
                 mid=v['p'][ix].mean(axis=1)
+            if self.spilker and name==spilker.hall:
+                v,ix=spilker.gallery(material.get('name',''),v,ix)
+                mid=v['p'][ix].mean(axis=1)
             if name==court_portal.hall:
                 v,ix=quad_openings.retain(material.get('name',''),v,ix)
                 if not len(ix):
@@ -552,6 +557,13 @@ class District:
                         v,ix=shriram.excavate(v,ix)
                     if name==shriram.props or (name=='ground/ground-bundle-png.glb' and ni in (1104,1603)):
                         shriram.planter(v)
+                if self.spilker:
+                    if name==spilker.props:
+                        spilker.lighting(v)
+                    if name==spilker.props or (name=='ground/ground-bundle-png.glb' and ni in (1007,1600,1603,1604)):
+                        spilker.widen(v)
+                    if name=='ground/terrain.glb' or (name=='ground/ground-bundle-png.glb' and ni in (0,1007,1603,1604)):
+                        v,ix=spilker.excavate(v,ix)
                 if 'terrain' in name or ni in (226,228):
                     v,ix=bing.excavate(v,ix)
                 if name=='ground/sol-land-stadium-terrain-00.glb' or (ni==306 and material.get('name')=='ground_e112303d'):
@@ -589,6 +601,19 @@ class District:
                     continue
                 mid=v['p'][ix].mean(axis=1)
                 self.oval.collect(ni,v,ix,material.get('name',''))
+                if self.spilker and name==spilker.props:
+                    # A lamp shade above the plaza is not a walking surface.
+                    x,y,z=coda.local(mid).T
+                    shades=ix[(x> -190.)&(x< -130.)&(z>190.)&(z<214.)&(y>5.1)]
+                    code=self.library.add(source,material,'buildings')
+                    v['c'][shades,3]=code%256
+                    v['n'][shades,3]=code//256-64
+                if self.spilker and name=='ground/ground-bundle-png.glb' and ni in (1007,1600):
+                    stair=ix[spilker.stairs(mid)]
+                    if len(stair):
+                        code=self.library.add(source,{**material,'name':'garden walkway'},category)
+                        v['c'][stair,3]=code%256
+                        v['n'][stair,3]=code//256-64
                 if ni in (1040,1648) and material.get('name')=='ground_eb1b81ca':
                     u,h,vv=frost.local(mid).T
                     risers=ix[(abs(u)<36)&(vv>21.)&(vv<110.)]
@@ -675,6 +700,8 @@ class District:
             huang.install(self)
         if name=='ground/terrain.glb' and self.shriram:
             shriram.install(self)
+        if name=='ground/terrain.glb' and self.spilker:
+            spilker.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

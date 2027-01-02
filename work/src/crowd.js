@@ -87,6 +87,7 @@ import {rodinSeats} from './rodinSeats.js'
 import {andersonVisitors} from './anderson.js'
 import {oldUnionVisitors} from './oldUnion.js'
 import {codaVisitors} from './coda.js'
+import {spilkerVisitors} from './spilker.js'
 import {shriramVisitors} from './shriram.js'
 import {huangVisitors} from './huang.js'
 import {libraryVisitors} from './greenLibrary.js'
@@ -205,6 +206,7 @@ export class Crowd{
   codaVisitors(this)
   huangVisitors(this)
   shriramVisitors(this)
+  spilkerVisitors(this)
   this.pairs=conversations([...this.static,...this.patrons])
   this.nav.standing=[...this.static,...this.shoppers].filter(standing)
  }

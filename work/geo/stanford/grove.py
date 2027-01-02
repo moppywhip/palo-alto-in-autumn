@@ -24,10 +24,12 @@ import coda
 import north_service
 import huang
 import shriram_garden
+import spilker_plaza
 import green_library
 import rodin
 import date_palms
 import quad_nursery
+import oak_bark
 import quad_planting
 import quad_palms
 import hoover
@@ -84,6 +86,8 @@ def models(m,codes):
         elif family in ('deodar_cedar','coast_redwood','pine','stone_pine','canary_pine'):
             flags+=64 # deeply fluted vertical bark
         b,ix=m.arrays(part)
+        if family in ('coast_live_oak','valley_oak') and label.endswith('_near') and not flags&8:
+            b=oak_bark.refine(b)
         v=np.zeros(len(b['POSITION']),V)
         v['p']=b['POSITION']
         v['uv']=b['TEXCOORD_0']
@@ -175,6 +179,7 @@ def locations(keys,bounds,models):
     plant=quad_planting.islands(plant,keys,models,bounds)
     plant=quad_palms.approaches(plant,keys,models,bounds)
     plant=shriram_garden.planting(plant,keys,models,bounds)
+    plant=spilker_plaza.planting(plant,keys,models,bounds)
     assert np.isfinite(plant).all() and np.all(plant[:,3]>0)
     cells=np.floor(plant[:,0]/pitch).astype('i4')*2048+np.floor(plant[:,2]/pitch).astype('i4')
     order=np.lexsort((plant[:,7],cells))

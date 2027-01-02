@@ -43,7 +43,9 @@ if(connected)outings.push(
  view('huang','Huang Engineering Center','475 Via Ortega · Stanford',-2040.90445,389.35040,-1.977869,-.143,
   'Jen-Hsun Huang Science and Engineering Quad SEQ ICME steps terrace courtyard'),
  view('shriram','Shriram Center','443 Via Ortega · Stanford',-2072.95647,244.06788,-.407073,-.24,
-  'Bioengineering Chemical Engineering Science and Engineering Quad SEQ Via Pueblo sunken garden')
+  'Bioengineering Chemical Engineering Science and Engineering Quad SEQ Via Pueblo sunken garden'),
+ view('spilker','Spilker Engineering','348 Via Pueblo · Stanford',-2021.0226,326.90188,-.22898,-.055,
+  'James and Anna Marie Spilker Engineering and Applied Sciences Science and Engineering Quad SEQ Nano Building oak')
 )
 
 // These walks require the California Avenue survey. Choose them for

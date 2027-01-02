@@ -45,10 +45,10 @@ export function campusTables(crowd,layout,site){
 /** @param {import('./crowd.js').Crowd} crowd @param {string} site
  * @param {number[]} frame @param {number} a @param {number} b
  * @param {number} base @param {number} height @param {number} style
- * @param {1|-1} facing */
-export function campusSeat(crowd,site,[x0,z0,c,s],a,b,base,height,style,facing){
+ * @param {number} [heading] orientation in radians relative to the survey frame */
+export function campusSeat(crowd,site,[x0,z0,c,s],a,b,base,height,style,heading=0){
  const x=x0+c*a-s*b,z=z0+s*a+c*b
- const center=atan2(s,c)+(facing<0?pi:0)
+ const center=atan2(s,c)+heading
  if(style){
   const student=crowd.design(seated,style)
   const support={raise:height/student.s-.465,foot:0,bench:true}
