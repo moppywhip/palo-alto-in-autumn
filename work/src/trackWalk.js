@@ -34,6 +34,12 @@ export const trailWidth=1.524
 export function nearTrail(x,z,pad=0){
  return x>=-235-pad&&x<=-199+pad&&z>55-pad&&z<1394.16+pad&&abs(x-trailX(z))<trailWidth+pad
 }
+// The rail path lands above the kerb. Wheel around on the level
+// asphalt before descending the vehicle apron to the Churchill crossing.
+// Keep the path mesh at the surveyed corner. Its guide continues over
+// the school drive's existing pavement.
+const churchillApproach=[[-206.903,1394.103],[-212.487,1392.38],[-231.86,1391.749],[-271.203,1392.04],[-315.17,1392.812]]
+const crossing=[-323.48,1396.22]
 export const bankCrossings=[
  [[-227.783,329.5],[-241,329.874]],
  [[-224.72,412.42],[-226.375,412.414],[-233.816,411.994],[-242.412,410.704]],
@@ -43,7 +49,7 @@ export const bankCrossings=[
  // wide landing at the yellow crosswalk, clear across both edges.
  [[-204.212,872.631],[-209.58,870.091],[-292.416,817.917],[-301.547,813.716],[-308.31,809.073]],
  [[-203.404,922.408],[-214.176,922.778]],
- [[-206.903,1394.103],[-212.487,1392.38],[-231.86,1391.749],[-271.203,1392.04],[-315.17,1392.812],[-323.48,1396.22]]
+ [...churchillApproach,[-317.12,1391.57],[-318.28,1390.31],[-318.988,1389.991],[-319.87,1390.112],[-320.817,1391.207],[-322.196,1393.761],crossing]
 ]
 export const plinth=[]
 const gray=0x646365
@@ -93,14 +99,14 @@ function branch(axes,w,i){
    // strip. Its two ends meet the stadium and track paving respectively.
    const back=[-314.0464,1389.0687],front=[-319.1389,1389.0605]
    buildPatch([position(back,.127),position(front,.127),
-    position([-319.077,1391.291],.139),position(near,y)],'link',0x85817c,M.ROAD,10,{skin:5})
+    position([-319.105,1390.295],.098),position([-319.077,1391.291],.139),position(near,y)],'link',0x85817c,M.ROAD,10,{skin:5})
    continue
   }
   ribbon(a,b,c,d,y,Y,i===1?'PAMF':'link',i<2?0xb5af9f:0x787571,i<2?M.CONCRETE:M.ROAD,10)
   if(i===1){plinth.push([a,d,y,Y],[b,c,y,Y])}
  }
 }
-for(let [i,p]of bankCrossings.entries())branch(p,[1.51,1.764,1.384,1.357,1.41,1.427,1.52][i],i)
+for(let [i,p]of bankCrossings.entries())branch(i===6?[...churchillApproach,crossing]:p,[1.51,1.764,1.384,1.357,1.41,1.427,1.52][i],i)
 for(let {west,rows,s,end} of ramps)if(west){
  const {C,D}=rows.at(-1)
  const z=D[1]+s*7.81,x=trailX(z)

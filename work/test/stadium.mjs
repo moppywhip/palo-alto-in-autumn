@@ -11,6 +11,7 @@ import {onCampus} from '../src/schoolFrame.js'
 import {stadiumTower,entryTower,hansenGate,ironArch,columns} from '../src/stadiumEntry.js'
 import {concourse,border,dropoff} from '../src/stadiumGrounds.js'
 import {cycleCurb,driveCenter,churchillCrossings} from '../src/stadiumDrive.js'
+import {bankCrossings} from '../src/trackWalk.js'
 import {fieldHouse} from '../src/fieldHouse.js'
 import {checkCell} from '../src/verify.js'
 setPrinter(()=>[0,0,1,1])
@@ -58,6 +59,23 @@ for(let i=0;i<=1555;i++){
 for(const x of churchillCrossings)for(let j=-48;j<47;j++)check(q,x,driveCenter(x)+j*.108,true,5)
 for(let i=0;i<=457;i++)check(q,108.809+.026*(.129*i-30),.129*i-30,true,2)
 for(let x of [-70,-60])check(q,x,74.477,true,5)
+// Ride onto the crossing from the rail trail. Cover the full
+// width of a bike at the turn, including the skewed asphalt joint.
+const approach=bankCrossings.at(-1)
+for(let i=1;i<approach.length;i++){
+ const [x,z]=approach[i-1],[X,Z]=approach[i]
+ if(X> -315)continue
+ const length=Math.hypot(X-x,Z-z),u=(X-x)/length,v=(Z-z)/length
+ for(const offset of [-.35,0,.35]){
+  const at=t=>g.height(x+u*t-v*offset,z+v*t+u*offset)
+  let y=at(0)
+  for(let j=0;j<length;j+=.025){
+   const h=at(Math.min(length,j+.025))
+   assert(Math.abs(h-y)<.023,'Churchill curb at '+[i,j,offset,h,y])
+   y=h
+  }
+ }
+}
 for(let v of [60.5,64.8,69.8]){
  let y=.127
  for(let i=0;i<=140;i++){

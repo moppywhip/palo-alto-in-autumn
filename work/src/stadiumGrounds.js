@@ -288,7 +288,9 @@ export function dropoff(f,l){
  // White flexible posts and the diagonal transition at Churchill sit
  // outside the cyclists' through line.
  stripe(f,-51.4,66.669,98.893,57.419,.098,white)
- for(const u of [-39.04,-35.34,67.56,94.88]){
+ // Keep both wheels of the last bike symbol on asphalt. The
+ // diagonal concrete landing crosses the lane just before 95 m.
+ for(const u of [-39.04,-35.34,67.56,92.246]){
   const v=66.669-(u+51.4)*9.25/150.293
   bikeMark(f.sub(u,v-1.458,pi/2+laneAngle,.11),l)
  }
