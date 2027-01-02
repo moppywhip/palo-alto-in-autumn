@@ -8,6 +8,7 @@ import {World} from '../src/world.js'
 import {facing} from '../src/porchFrame.js'
 import {checkMesh,checkPaving,follow} from './siteSurvey.js'
 import {M} from '../src/palette.js'
+import {plantedModel} from '../src/forest.js'
 
 const data=JSON.parse(readFileSync('geo/world.json'))
 const world=new World(data),g=world.nav
@@ -165,5 +166,58 @@ for(const [id,start,end,top,back] of [[50946,.5,-1.521,.249,-2.163],[67012,4.11,
  for(const z of [-10,-1]){
   const y=walk([[-4.315,z],[-4.392,z-5]])
   assert(y.every(h=>h===.13),'broken driving strip toward the rear garage')
+ }
+}
+
+{
+ const {paving}=site(50937,[179,1480,230,1537],[11.747,12.002,12.002],16400)
+ const cottage=homes.get(50933),coach=homes.get(50938)
+ checkMesh(50933,building,cottage,[179,1473,230,1496],[3.816,3.886,3.886],5560,[])
+ checkMesh(50938,building,coach,[219,1475,229,1485],[6.864,6.931,6.931],2840,[])
+ // The secondary ridge on the east side sits below the main one. If
+ // joined at full height the outer gable peeks over the upper windows.
+ const row=homes.get(50937)
+ const east=row[10][4][4][0]
+ assert(east>6300&&east<7090,'east return roof '+east)
+ const palm=data.t.find(([x,z,k,h])=>x>205&&x<209&&z>1527&&z<1534&&k===7&&h>9)
+ assert(palm,'date palm missing beside the Coleridge gate')
+ // A surveyed crown profile can override its inventory class at draw time.
+ assert.deepEqual(plantedModel(palm,.105).slice(2,4),[7,2])
+ for(const tree of data.t)if(tree[2]===7){
+  assert.equal(plantedModel(tree,.105)[2],7,'non-palm canopy at '+tree.slice(0,2))
+ }
+ for(const s of [-1,1]){
+  // Walk right through the open leaf, then circle either side of the bed.
+  const path=[[202.421,1537.746],[202.421,1534.94],[201.919,1532],[201.922,1523.688]]
+  for(let j=0;j<=18;j++){
+   const a=Math.PI*j/18
+   path.push([201.907+s*1.224*Math.sin(a),1521.683+1.224*Math.cos(a)])
+  }
+  path.push([201.907,1519.681],[201.844,1516],[201.844,1511.947])
+  const ys=follow(g,path,.338,.161)
+  assert.deepEqual([...new Set(ys.map(y=>Math.round(y*1000)))],[139,144,302,460,618])
+ }
+ assert(g.occupied(201.357,1535.907,.237),'stationary gate leaf')
+ assert(g.occupied(201.907,1521.683,.237),'flower bed')
+ paving([[.694,24.971,M.HERRINGBONE],[.191,18.479,M.HERRINGBONE],
+  [-1.042,10.41,M.HERRINGBONE],[1.414,10.37,M.HERRINGBONE],
+  [.133,4.776,M.HERRINGBONE],[.131,2.287,M.BRICKWALK],[.126,1.656,M.BRICKWALK],
+  [.126,1.149,M.BRICKWALK]])
+ const cut=g.aprons.filter(c=>c[7]===50933)
+ assert.equal(cut.length,1)
+ assert(Math.abs(cut[0][1]-1477.31)<.063)
+ const toHouse=follow(g,[[178.39,1477.33],[185.58,1477.34],[187.86,1478.54],
+  [189.54,1483.884],[192.482,1487.18],[195.41,1488.158],[203.838,1487.81],[204.069,1486.74],[203.903,1485.095]])
+ assert.deepEqual([...new Set(toHouse)],[.139,.136])
+ const toCoach=follow(g,[[204.069,1486.74],[207.274,1487.961],[210.333,1487.143],[214.551,1484.573],[215.302,1479.16],[219.413,1479.16]])
+ assert(toCoach.every(y=>y===.136))
+ const vehicle=world.lotCars.find(([x,z])=>x>210&&x<214&&z>1479&&z<1483)
+ assert(vehicle&&g.inside(vehicle[0],vehicle[1]),'driveway parking')
+ assert(g.occupied(vehicle[0]-.42,vehicle[1]+2.189,.153),'bumper missing')
+ checkPaving(g,[[building,cottage],[building,coach]],
+  [[184.182,1477.36,M.AGGREGATE],[204.069,1486.74,M.AGGREGATE],
+   [215.302,1479.16,M.AGGREGATE],[224.061,1482.869,M.STONE]])
+ for(const path of [[[178.382,1468.53],[178.382,1532.16]],[[182.36,1537.34],[220.18,1537.65]]]){
+  assert(follow(g,path).every(y=>y===.139),'blocked sidewalk at '+path[0])
  }
 }
