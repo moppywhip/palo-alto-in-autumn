@@ -27,6 +27,7 @@ export class Follow{
   const p=this.w.p
   this.lastX=p.x;this.lastZ=p.z;this.yaw=p.a;this.bank=0;this.motion=this.speed=this.distance=this.tread=this.cadence=0
   this.trackEye=false
+  this.lift=1
   this.glance=new Glance()
   this.blockers=new WeakMap()
   this.previous=null;this.active=false;this.fresh=true;this.visibility=0
@@ -92,18 +93,23 @@ export class Follow{
    desired=min(desired,this.lastHit)
    this.held-=dt
   }
-  // Critically damped approach for predicted contacts. The final clamp
-  // gives the current geometry priority over every smoothing term.
-  if(desired<this.arm){
-   const walkRate=this.w.seat?21:mix(26,20,smooth(.39,2.1,this.arm-desired))
-   const rate=this.w.bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
-   const u=this.arm-desired,v=this.reel+rate*u,e=Math.exp(-rate*dt)
+  // Use the same damped spring in both directions, carrying its speed
+  // across each change in target. A post leaving the sight line used
+  // to start the return at full speed in a single frame. Keep the
+  // settled table framing separate and always obey the current sweep.
+  const {seat,bike}=this.w
+  const u=this.arm-desired
+  if(seat&&u<=0){
+   this.reel=0
+   this.arm=approach(this.arm,desired,seat.table?3.037:4.638,dt)
+  }else{
+   const walkRate=seat?21:mix(18.7,12.5,smooth(.39,2.1,u))
+   const rate=u<=0?8:bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
+   const v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
-  }else{
-   this.reel=0;this.arm=approach(this.arm,desired,this.w.seat?.table?3.037:4.638,dt)
   }
-  if(this.arm>=limit)this.reel=0
+  if(this.arm>=limit||this.arm<=0)this.reel=0
   this.arm=clamp(this.arm,0,limit)
  }
  solve(dt,enabled,photo=false){
@@ -321,8 +327,8 @@ export class Follow{
    // door never lies between the player and the newly extended eye.
    const exit=w.trainExit&&!ride&&!trail?
     (1-smooth(1,2,w.trainExit.progress))*(1-smooth(.22,1.06,abs(this.omega))):0
-   const steps=trail?(ride?13:11):ride?(fast>0?6:5):exit>0?12:close?7:3
-   const h=(ride||trail) ? .065 : mix(clamp(1.79/max(.1,this.speed),.209,.301),.826,exit)/steps
+   const steps=trail?(ride?13:11):ride?(fast>0?6:5):exit>0?12:close?8:5
+   const h=(ride||trail) ? .065 : mix(clamp(1.97/max(.1,this.speed),.257,.391),.826,exit)/steps
    // Step a copy through the same walls as the walker. Projecting a
    // straight line through a wall pulls the camera into closed rooms.
    const eye={x:p.x,z:p.z,below:p.below,cut:p.cut,deck:p.deck}
@@ -333,9 +339,12 @@ export class Follow{
    // Otherwise a turn can place a post between the lens and shoulder
    // one frame after the straight-line forecast saw an empty sidewalk.
    const intent=hypot(u,v),steer=intent>.32&&!w.guiding&&nav.deflection
-   // On a marked route we know the next few metres, including every
-   // corner. Extrapolating the current velocity through a bend can make
-   // the lens retract for a post the rider will never actually pass.
+   // The smoothed yaw rate lags a drag that is gaining speed. Allow a
+   // bounded lead on the forecast rays only. The actual view remains
+   // locked to the mouse, even on release and across the ±pi seam.
+   const raw=this.trackEye?delta(heading-this.eyeHeading)/max(dt,.001):this.omega
+   const lead=clamp(3.1*(raw-this.omega),-.63,.63)
+   const spin=trail||ride||exit>0||abs(raw)<.001?this.omega:this.omega+lead
    let predicted=p.a
    for(let i=1;i<=steps;i++){
     const turn=this.omega*h*(i-.5),C=cos(turn),S=sin(turn)
@@ -350,7 +359,7 @@ export class Follow{
      predicted+=approach(0,delta(yaw-predicted),min(4.4,1.27-2*(w.lookWait-i*h)),h)
     }else nav.move(eye,cu*vx-su*vz,su*vx+cu*vz)
     const {x,z}=eye
-    const a=trail?predicted:p.a+this.omega*i*h,c=cos(a),s=sin(a)
+    const a=trail?predicted:p.a+spin*i*h,c=cos(a),s=sin(a)
     const side=close?mix(live,tucked,smooth(0,.384,i*h)):tucked
     const X=c*dir-s*side,Z=s*dir+c*side
     const y=anchor+clamp(nav.floor(eye)-baseY,-.26,.26)*(1-Math.exp(-14.33*h*i))
@@ -364,9 +373,9 @@ export class Follow{
     }))break
     const hit=forecast(x,y,z,X,dy,Z,i*h)
     if(hit>=0&&hit<.982){
-     const gap=ride?max(.008,hit*reach-this.speed*mix(.112,.026,tunnel)):max(.039,hit*reach-.072)
+     const gap=ride?max(.008,hit*reach-this.speed*mix(.112,.026,tunnel)):max(0,hit*reach-(trail||exit>0?.072:.151))
      const blend=trail?smooth(.112,ride?.848:.713,i*h):ride?
-      smooth(.216+.029*fast,.369+.067*fast,i*h):smooth(.246+.042*exit,.369+.471*exit,i*h)
+      smooth(.216+.029*fast,.369+.067*fast,i*h):smooth(.218+.07*exit,.445+.395*exit,i*h)
      const contact=mix(gap,reach,blend)
      desired=min(desired,contact)
     }
@@ -401,14 +410,31 @@ export class Follow{
   // lose all clearance at once. Reel it in with the shoulder segment.
   if(ride&&!rest)y=mix(anchor,y,smooth(.073,.87,this.arm))
   if(closeUp)y=mix(y,p.y,closeUp)
-  let safeFraction=!table&&solid>=0&&free<1?globalThis.cameraLimit(p.x,anchor,p.z,dx*f,y-anchor,dz*f):1
-  if(!rest&&solid>=0&&safeFraction>=0&&safeFraction<.9999){
-   for(let i of [.75,.5,.25,0]){
-    const h=mix(anchor+dy*f,y,i)
-    if(globalThis.cameraLimit(p.x,anchor,p.z,dx*f,h-anchor,dz*f)>.9999){
-     y=h;safeFraction=1;break
+  // Find the headroom on the line between the two eyes. Fixed quarter
+  // steps used to jump several centimetres as the player slid past
+  // an eave. Follow a closing gap immediately and ease up on release.
+  const segment=anchor+dy*f
+  if(!this.trackEye||rest||solid<0||free>=1)this.lift=1
+  else this.lift=approach(this.lift,1,11,dt)
+  let safeFraction=1
+  if(!table&&solid>=0&&free<1){
+   // Use the actual separation of the two native float positions.
+   // Rounding a short displacement instead can put the reconstructed
+   // lens just across the tangent of a railing at the edge of town.
+   const x=Math.fround(p.x+dx*f)-Math.fround(p.x)
+   const z=Math.fround(p.z+dz*f)-Math.fround(p.z)
+   const room=t=>globalThis.cameraLimit(p.x,anchor,p.z,x,Math.fround(mix(segment,y,t))-Math.fround(anchor),z)
+   safeFraction=room(this.lift)
+   if(!rest&&safeFraction>=0&&safeFraction<.9999&&room(0)>.9999){
+    let lo=0,hi=this.lift
+    for(let i=0;i<5;i++){
+     const t=(lo+hi)*.5
+     if(room(t)>.9999)lo=t
+     else hi=t
     }
+    this.lift=lo;safeFraction=1
    }
+   y=mix(segment,y,this.lift)
   }
   const u=safeFraction<0?1:safeFraction
   cam.x=p.x+dx*f*u;cam.z=p.z+dz*f*u
@@ -436,7 +462,10 @@ export class Follow{
    // a long approach to a wall. Clear the post before the pivot passes it.
    const retreat=entering?7.26:ride?(w.guiding?10.06:16.61+.248*this.speed):
      w.guiding&&w.lookWait<=0&&w.trail?7.184:mix(16.61,12.77,smooth(.38,1.66,desired))
-   const travel=dt*(retreat+.55*this.speed+1.42*abs(this.omega))
+   // Slow the last few centimetres of a correction. A constant retreat
+   // speed can otherwise leave us snapping between two sides of a post.
+   const pull=entering||ride||w.guiding?retreat:min(retreat,4.7+16.4*l)
+   const travel=dt*(pull+.55*this.speed+1.42*abs(this.omega))
    const budget=max(.058,travel,arc+dt*(this.speed+1.54))
    if(l>budget){
     const sx=this.eyeX-p.x,sy=this.eyeY-anchor,sz=this.eyeZ-p.z

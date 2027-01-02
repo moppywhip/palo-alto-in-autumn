@@ -18,7 +18,7 @@ SUITES = {
     'rail': ('caltrainCables', 'caltrainPlatform', 'caltrainRide', 'caltrainFlicker'),
     'trees': ('canopyCache', 'crown', 'canopyTravel'),
     'skyline': ('skyline',),
-    'camera': ('cameraLens', 'cameraWalks'),
+    'camera': ('cameraLens', 'cameraPan', 'cameraWalks'),
     'arrivals': ('mapJump',),
     'travel': ('stanfordWalk',),
 }
