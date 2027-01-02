@@ -685,11 +685,12 @@ struct Renderer {
   textures({color,shape,depth,shadow[0],shadow[1],art.maps,art.signs,art.ambient,hdr,velocity,mobileDepth,motion,contacts.fields[slot],windows,localField,filtered[1],localShape[frame],airLight,specular,clouds.light,horizon.hills,contactField,lampShade[1]});
   dispatch(e,illuminate,width,height);
   if(quality>=1)steam.draw(e,mist,city,f,hdr,windows,shadow[0]);
-  bool lines=cables.prepare(f,slot,dev),spray=fountain.visible(f);
+  bool lines=cables.prepare(f,slot,dev);
+  auto spray=fountain.visible(f);
   if(lines||spray){
    [e endEncoding];
    if(lines)cables.draw(command,f,slot,hdr,velocity,depth,windows,readNear);
-   if(spray)fountain.draw(command,f,hdr,depth,readNear);
+   if(spray)fountain.draw(spray,command,f,hdr,depth,readNear);
    e=[command computeCommandEncoder];e.label=@"Resolve fine geometry";
    [e setBytes:&f length:sizeof(f) atIndex:0];
   }

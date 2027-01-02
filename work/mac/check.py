@@ -15,6 +15,7 @@ SUITES = {
     'memorial': ('memorialChurch',),
     'recital': ('bingHall', 'piano'),
     'glass': ('reflectionRide',),
+    'water': ('fountain', 'whitePlaza'),
     'rail': ('caltrainCables', 'caltrainPlatform', 'caltrainRide', 'caltrainFlicker'),
     'trees': ('canopyCache', 'crown', 'canopyTravel'),
     'skyline': ('skyline',),

@@ -107,8 +107,6 @@ def finish(name, material, category):
         return 2
     # Surveyed waterline of the White Memorial Fountain. Keep the
     # fabricator's facets in the two meshes of the bronze sculpture.
-    if name=='fountain spill':
-        return 49
     if name in ('ground_1f4915e7','fountain pool'):
         return 178
     if name in ('ground_cf7f8282','ground_350bc592','fountain bronze'):
@@ -238,7 +236,7 @@ class Library:
             inlay=bing.finishes[name]
         if name=='hoover carpet':
             inlay=-23
-        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving','yucca leaf','fountain spill'):
+        if name in ('gallery metal','gallery print','gallery lamp_glass','gallery carving','yucca leaf'):
             inlay=-18
         if name in ('rodin limestone','dressed travertine'):
             inlay=-14
@@ -322,6 +320,14 @@ class District:
             if not len(ix):
                 continue
             coords = convert(a['POSITION'])
+            if name=='ground/ground-bundle-png.glb':
+                ix=old_union.retain_pool(material.get('name'),coords,ix)
+                if not len(ix):
+                    continue
+            if name==old_union.building:
+                ix,material=old_union.survey(material,coords,ix)
+                if not len(ix):
+                    continue
             if name==court_portal.hall:
                 ix=court_portal.retain(material.get('name',''),coords,ix)
                 ix=quad_gateway.retain(material.get('name',''),coords,ix)

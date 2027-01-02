@@ -430,8 +430,14 @@ fragment GPixel campusFinish(Draw i [[stage_in]],constant Frame& f [[buffer(1)]]
  if(look.record.w<=-43&&look.record.w>=-59)
   memorialFinish(p,look.record.w,uv,base,n,rough,m);
  if(m==16)rough=.48f;
- if(m==178)whiteBasin(p,f,base,n,rough);
- if(m==180)wetBronze(p,f.eyeTime.w,base,n,rough);
+ if(m==178){
+  if(insideOldUnionPool(p))unionBasin(p,f,base,n,rough);
+  else whiteBasin(p,f,base,n,rough);
+ }
+ if(m==180){
+  if(insideOldUnionPool(p))unionBronze(p,f.eyeTime.w,base,n,rough);
+  else wetBronze(p,f.eyeTime.w,base,n,rough);
+ }
  GPixel o;
  o.dye=half4(half3(.82f*base),.842h);
  o.shape=half4(half3(n),half(float(m)+rough*.5f));

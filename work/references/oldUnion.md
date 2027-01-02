@@ -6,33 +6,18 @@ From the Claw, take the broad steps or either side approach through the tiled ar
 
 * [Stanford Open Campus Map](https://huggingface.co/datasets/Alexanderyue/stanford-open-campus-map) provides all four buildings, the existing palms and other trees, the octagonal basin and both levels of the balconies at Tresidder. New paving follows the terrain triangles. The local origin is the centre of the White Memorial Fountain, 52.6 metres from the Old Union fountain. The two pools remain separate.
 * [Old Union Complex](https://tresidder.stanford.edu/old-union-complex), [Stanford’s tree walk](https://trees.stanford.edu/treewalks/old-union_2026-01-07_draft.pdf) and [Robert Siegel’s photographs](https://web.stanford.edu/~siegelr/stanford/oldunion.html) guided the arrangement of the lawns, forecourt, beams, lamps, slatted benches and colourful movable chairs.
-* [Roy Prasad’s photograph](https://www.flickr.com/photos/royprasad/5477582061/) and the [Old Union fountain at dusk](https://commons.wikimedia.org/wiki/File:Old_Union_Fountain.jpg) guided the coping, bed, bronze, patina and the fall of water around the rim. The water uses the campus pool and spill finishes.
+* [Roy Prasad’s photograph](https://www.flickr.com/photos/royprasad/5477582061/) and the [Old Union fountain at dusk](https://commons.wikimedia.org/wiki/File:Old_Union_Fountain.jpg) guided the coping, bed, bronze, patina and the fall of water around the rim. The [June court view](https://studentaffairs.stanford.edu/sites/g/files/sbiybj19271/files/styles/card_1900x950/public/media/image/2023.06.stanfordstudentspaces-25.jpg?h=c6980913&itok=UyeVLyKK) and [view from the west](https://upload.wikimedia.org/wikipedia/commons/6/6f/Stanford_University%2C_Palo_Alto%2C_CA_USA_-_Old_Union_-_panoramio.jpg) constrain the height and diameter of the bronze relative to the surveyed coping. The mounting, patina, sedges, access covers, individual drops and waves are modelled details.
+* Compare the three entry arches, six glazed door leaves, balcony and urns against the [2024 campus view](https://caps.stanford.edu/sites/g/files/sbiybj34206/files/styles/breakpoint_2xl_2x/public/media/image/20240208_white_plaza_n6a0314_0.jpg?itok=W9qiihK6). The door hardware and carving are original interpretations. The [access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-580), [reservation guide](https://tresidder.stanford.edu/old-union-room-reservations) and [description of the renovation](https://stanfordmag.org/contents/old-union-renewed) inform the sightline into the shared lounge, finishes, stairs and leather seating. Furniture placement, lighting and internal dimensions are estimates.
 * [Tresidder’s directory and patio photographs](https://tresidder.stanford.edu/tresidder-memorial-union) informed the red column wraps, flower bowls, white parasols, mesh chairs, cycle parking and two dining areas. The [building access guide](https://maps.stanford.edu/ada/building-ada.cfm?FACIL_ID=02-300) and [access map](https://maps.stanford.edu/ada/pdf/ADAMAP02-300.pdf) describe the approaches and upper level.
 * [Santa Clara County 2025 aerial imagery](https://maps.santaclaracounty.gov/image/rest/services/Imagery/OrthoImagery2025/ImageServer) and [the building and surrounding places on OpenStreetMap](https://www.openstreetmap.org/way/26252222) helped align the courts, shop bays, paths and wells around trees. Includes data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
-The movable furniture represents an autumn day on campus. Its exact arrangement, the visitors, notices and menus are illustrative. The signs and illuminated shop windows use original lettering, geometric marks and drawings. No photographs, aerial tiles or trade logos are included. The project covers the exteriors, arcades, outside stairs and balcony. The windows do not open into playable shops.
+The movable furniture represents an autumn day on campus. Its exact arrangement, the visitors, notices and menus are illustrative. The signs and illuminated shop windows use original lettering, geometric marks and drawings. No photographs, aerial tiles or trade logos are included. The project covers the exteriors, arcades, outside stairs and balcony. You can see into the lounge through all three entrances. The lounge and shops are closed to the player.
 
 ## Integration
 
-* In `geo/stanford/bake.py`, import `old_union`. Add the two overlays beside the other campus courts, each once.
-
-```python
-scene.overlay(None,old_union.walk(),'ground','Old Union paths')
-scene.overlay(None,old_union.fittings(),'buildings','Old Union and Tresidder')
-```
-
-* Under the Green Library survey edit, trim the two overhanging stair landings and tag the shallow steps with the same walking rule as the library garden bridge.
-
-```python
-if name==old_union.hall:
-    v,ix=old_union.retain(material.get('name'),v,ix,self.library)
-    if not len(ix):
-        continue
-    mid=v['p'][ix].mean(axis=1)
-```
-
-* In `finish`, give `fountain spill` finish 49, include `fountain pool` with `ground_1f4915e7` at finish 178, and include `fountain bronze` with `ground_cf7f8282` and `ground_350bc592` at finish 180. Include `fountain spill` in the existing group with `inlay=-18` so the thin streams stay clear of the collision mesh.
-* In `src/crowd.js`, import `oldUnionVisitors` from `./oldUnion.js` and call `oldUnionVisitors(this)` alongside the Anderson visitors. The baker and game read `geo/stanford/old_union_seats.json` together. Include it with the other campus inputs in `mac/build.py`.
+* `geo/stanford/bake.py` applies the pool and door edits to the survey before combining it with `old_union.walk()` and `old_union.fittings()`. The floor belongs to the walk layer so grass stays below it. Only the existing exterior approaches are accessible. The two stair landings at Tresidder use the Green Library step rule.
+* The two fountains share the Metal projection and depth test in `mac/Fountain.metal`. Each has its own visibility bounds and spray. `mac/OldUnion.metal` also shades the bronze, disturbed water and lounge.
+* The baker and `src/oldUnion.js` read `geo/stanford/old_union_seats.json` together. Visitors occupy a subset of the seats.
 
 ## Checks
 
@@ -41,6 +26,7 @@ source work/env
 cd work
 "$PY" test/old_union_walk.py
 node test/old_union_seats.mjs
+"$PY" mac/check.py water
 ```
 
-Use the same `STANFORD_SOURCE` as the campus build. The geometry test follows the survey and added meshes in both directions, including the four stairs. It checks the standing approaches at each chair and bench. It excludes the instanced trees, visitors and moving traffic. The Node test checks the public Q interaction index, floor filtering and the visitor plan independently.
+Use the same `STANFORD_SOURCE` as the campus build. The geometry test follows the paths and stairs in both directions, checks the approaches at each seat and casts rays through each door and the central fanlight. It excludes instanced trees, visitors and moving traffic. The Node test checks seating interactions, floor filtering and the visitor plan. The native water suite checks stability, motion, occlusion and replay, then exercises seating at White Plaza.

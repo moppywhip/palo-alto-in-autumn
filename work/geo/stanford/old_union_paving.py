@@ -69,6 +69,18 @@ def jointed(colour,rows,half=False):
     return Image.fromarray(np.clip(colour+grain[...,None],0,255).astype('u1'))
 
 
+def aggregate():
+    """Fine, continuous charcoal paving between the raised stone terraces."""
+    rng = np.random.default_rng(6018)
+    n = 512
+    tone = rng.normal(0.,7.,(n,n))
+    grains = np.zeros((n,n))
+    y,x = rng.integers(0,n,size=(2,5100))
+    grains[y,x] = rng.uniform(-21.,32.,len(x))
+    tone += grains+.58*np.roll(grains,1,axis=0)+.32*np.roll(grains,-1,axis=1)
+    return Image.fromarray(np.clip([93,92,94]+tone[...,None],0.,255.).astype('u1'))
+
+
 def steps(p):
     # Two broad treads on the axis of the middle opening. The paths
     # either side meet the tile pavement on grade.
@@ -102,8 +114,9 @@ def steps(p):
 def terrace(p):
     ground = terrain()
     # Warm, fine aggregate against the charcoal paths in the grass.
-    ground.pave(p,walk,.058,(139,137,136))
-    ground.skirt(p,walk,.058,.071,(116,109,96))
+    p.palette('walk',aggregate(),'court aggregate',.87)
+    ground.pave(p,walk,.058,None,'walk',2.24)
+    ground.skirt(p,walk,.058,.071,(87,80,76))
     ground.pave(p,forecourt,.061,(152,147,139))
     ground.skirt(p,forecourt,.061,.066,(124,112,98))
     p.palette('arcade',jointed([176,145,115],8,True),'arcade pavers')

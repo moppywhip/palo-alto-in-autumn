@@ -1807,6 +1807,7 @@ fragment GPixel material(Draw i [[stage_in]],constant Frame& f [[buffer(1)]],tex
 }
 
 #include "Fountain.metal"
+#include "OldUnion.metal"
 #include "Stanford.metal"
 #include "Grove.metal"
 #include "Meadow.metal"
@@ -2458,6 +2459,8 @@ float3 directLight(float3 p,float3 n,float3 eye,float3 pigment,float ao,int m,fl
   rgb=memorialLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z);
  if(nearBing(p))
   rgb=bingLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,blocked);
+ if(p.y>11.13f&&p.y<15.723f&&abs(p.x+2113.1f)<11.27f&&abs(p.z-822.5f)<10.76f)
+  rgb+=base*unionLight(p,n,f.mood.z)*ao;
  if(nearGreenLibrary(p))
   rgb=greenLibraryLight(p,n,eye,base,rgb,m,ao*caustic,f.mood.z,f.eyeTime.w);
  if(nearAnderson(p))

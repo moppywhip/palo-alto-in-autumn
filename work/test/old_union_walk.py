@@ -13,7 +13,7 @@ from old_union_stair import tier
 import old_union
 
 
-halls = ('buildings/w30775809-old-union.glb','buildings/w30775802-clubhouse.glb',
+halls = (old_union.building,'buildings/w30775802-clubhouse.glb',
          'buildings/w30775803-the-nitery.glb',old_union.hall)
 bundle = 'ground/ground-bundle-png.glb'
 # Tile and part ids covering the arcades, approaches, balcony and patios.
@@ -21,7 +21,7 @@ area = {1,4,12,24,58,131,133,136,137,138,186,187,188,189,190,191,192,193,194,
         450,459,999,1077,1088,1437,1447,1499,1548,1549,1551,1564}
 
 
-def survey():
+def survey(front):
     for path,level in [(bundle,2),('ground/terrain.glb',1)]+[(k,0) for k in halls]:
         m = Model(path)
         for i,part,material in m.parts():
@@ -30,6 +30,12 @@ def survey():
             key = material.get('name')
             a,ix = m.arrays(part)
             at = np.einsum('ij,jk->ik',a['POSITION'],turn)+origin+[0.,6.8,0.]
+            if path==bundle:
+                ix = old_union.retain_pool(key,at,ix)
+            if path==old_union.building:
+                ix,material = old_union.survey(material,at,ix)
+                key = material['name']
+                front.append((key,local(at.astype('f'))[ix]))
             if path==old_union.hall:
                 v = np.zeros(len(at),[('p','3f4'),('uv','2f4'),('c','4u1'),('n','4i1')])
                 v['p'] = at
@@ -52,8 +58,36 @@ def survey():
             p = local(pos.astype('f'))
             assert (np.ptp(p,axis=0)<[206.,22.,176.]).all(),name
             assert np.all((p[:,0]>-178.)&(p[:,0]<41.)&(p[:,2]>-169.)&(p[:,2]<-12.)),name
-            if name not in ornament and name!='fountain spill':
+            if level==0:
+                near = (abs(p[:,0])<6.53)&(p[:,2]>-77.99)&(p[:,2]<-76.28)&(p[:,1]<15.43)
+                if near.any():
+                    front.append((name,p[ix[near[ix].any(1)]]))
+            if name not in ornament:
                 yield name,level,p[ix]
+
+
+def check_glass(front):
+    # Shoot across all six lights at several heights and through the
+    # fanlight. A repeated opaque window or an extra layer of glazing
+    # anywhere in the recess would obscure the view into the same room.
+    names = np.repeat([key for key,_ in front],[len(g) for _,g in front])
+    a,b,c = np.vstack([g for _,g in front]).transpose(1,0,2)
+    r,s = b-a,c-a
+    area = det(r[:,:2],s[:,:2])
+    valid = abs(area)>1.e-8
+    inv = 1./np.where(valid,area,1.)
+    def pane(x,y):
+        delta = np.array([x,y])-a[:,:2]
+        u = det(delta,s[:,:2])*inv
+        v = det(r[:,:2],delta)*inv
+        z = a[:,2]+r[:,2]*u+s[:,2]*v
+        hit = valid&(u>=0.)&(v>=0.)&(u+v<1.)&(z> -77.95)&(z< -76.30)
+        assert names[hit].tolist()==['clear glazing'],(x,y,names[hit],z[hit])
+    for x in (-4.954,-.013,4.928):
+        for dx in (-.62,-.31,.31,.62):
+            for y in (11.824,12.582,13.531):
+                pane(x+dx,y)
+    pane(.028,14.653)
 
 
 class Foot(Walk):
@@ -112,6 +146,8 @@ def approaches(w):
 routes = {
     'axis': [(.43,-17),(.45,-38.71),(.42,-44.79),(5.6,-47.),(6.35,-52.72),
              (5.824,-56.16),(.5,-60.0),(.14,-74.78),(0.,-77.17)],
+    'left door': [(-3.11,-66.9),(-4.11,-72.62),(-4.92,-75.28),(-4.931,-77.162)],
+    'right door': [(3.38,-66.98),(4.351,-72.62),(4.93,-75.28),(4.924,-77.162)],
     'left': [(-6.208,-23.44),(-6.217,-35.82),(-6.208,-43.46)],
     'right': [(7.17,-23.44),(7.17,-35.82),(7.17,-43.46)],
     'porch': [(-22.66,-31.69),(18.65,-31.77)],
@@ -150,7 +186,9 @@ def test(w,name,route,stairs=False):
 
 
 if __name__=='__main__':
-    w = Foot(list(survey()))
+    front = []
+    w = Foot(list(survey(front)))
+    check_glass(front)
     for name,r in routes.items():
         test(w,name,r)
     for name,r in flights():

@@ -116,6 +116,25 @@ struct SprayQuad {
 inline float jetRandom(uint i){
  return hash(float2(float(i%131u)+.48f,float(i/131u)+.61f));
 }
+inline SprayQuad projectDrop(constant Frame& f,uint v,float3 toEye,float3 moving,
+                             float radius,float shutter,float age,float3 radiance,float blend){
+ float4 clip=projectEye(-toEye,f);
+ float z=max(.07f,clip.w);
+ float4 speed=f.clip*float4(moving,0.f);
+ float2 drift=(speed.xy-clip.xy*(speed.w/z))*(.5f*f.viewRect.xy/z);
+ float motion=length(drift);
+ float2 axis=motion>.00001f?drift/motion:float2(0,1);
+ float radiusPx=radius*f.up.w/z;
+ float shortSide=max(.963f,radiusPx);
+ float longSide=shortSide+motion*shutter;
+ float2 uv=float2((v&1u)?1.f:-1.f,(v&2u)?1.f:-1.f);
+ float2 shift=axis*(uv.x*longSide)+float2(-axis.y,axis.x)*(uv.y*shortSide);
+ clip.xy+=2.f*shift*f.viewRect.zw*z;
+ blend*=saturate(radiusPx*radiusPx/(shortSide*longSide));
+ blend*=smoothstep(.001f,.038f,age)*(1.f-smoothstep(.951f,1.f,age));
+ blend*=smoothstep(.224f,.771f,z)*(1.f-smoothstep(77.f,135.f,z));
+ return {clip,half2(uv),half4(half3(radiance),half(blend))};
+}
 vertex SprayQuad sprayVertex(constant Frame& f [[buffer(0)]],uint index [[instance_id]],uint v [[vertex_id]]){
  uint jet=index%20u;
  uint id=index/20u;
@@ -155,19 +174,7 @@ vertex SprayQuad sprayVertex(constant Frame& f [[buffer(0)]],uint index [[instan
  q.xz+=float2(.031f,-.017f)*gust*age*(1.f-age)*3.82f;
  float3 moving=poolVector(float3(velocity.x,vy-9.81f*seconds,velocity.y));
  float3 toEye=f.eyeTime.xyz-(whiteOrigin+poolVector(q));
- float4 clip=projectEye(-toEye,f);
- float z=max(.07f,clip.w);
- float4 speed=f.clip*float4(moving,0.f);
- float2 drift=(speed.xy-clip.xy*(speed.w/z))*(.5f*f.viewRect.xy/z);
- float motion=length(drift);
- float2 axis=motion>.00001f?drift/motion:float2(0,1);
  float radius=(impact?.011f:haze?.104f:plume?.014f:.016f)*(.611f+.972f*r);
- float radiusPx=radius*f.up.w/z;
- float shortSide=max(.963f,radiusPx);
- float longSide=shortSide+motion*.0142f;
- float2 uv=float2((v&1u)?1.f:-1.f,(v&2u)?1.f:-1.f);
- float2 shift=axis*(uv.x*longSide)+float2(-axis.y,axis.x)*(uv.y*shortSide);
- clip.xy+=2.f*shift*f.viewRect.zw*z;
  // The shadows of the branches dim the lower jets. Sunward highlights
  // in the mist rise and fall with the same sky as the plaza.
  float3 ray=normalize(toEye);
@@ -176,10 +183,7 @@ vertex SprayQuad sprayVertex(constant Frame& f [[buffer(0)]],uint index [[instan
  float3 sun=f.day.rgb*(.143f+.468f*glint+.134f*smoothstep(1.41f,4.47f,q.y));
  float3 radiance=(sky+sun)*float3(.784f,.891f,.965f)*(.764f+r*.792f);
  float blend=(haze?.051f:impact?.487f:.418f)*weight;
- blend*=saturate(radiusPx*radiusPx/(shortSide*longSide));
- blend*=smoothstep(.001f,.038f,age)*(1.f-smoothstep(.951f,1.f,age));
- blend*=smoothstep(.224f,.771f,z)*(1.f-smoothstep(77.f,135.f,z));
- return {clip,half2(uv),half4(half3(radiance),half(blend))};
+ return projectDrop(f,v,toEye,moving,radius,.0142f,age,radiance,blend);
 }
 fragment half4 sprayFade(SprayQuad s [[stage_in]]){
  half2 v=s.uv;
