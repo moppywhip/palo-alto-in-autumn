@@ -22,10 +22,23 @@ function around(crowd,blocks,sequence,seed){
  }
  return lanes
 }
+// Assign each cast independently of the order of the GIS block rings.
+// The two longer loops continue across the paths through the parks.
+function terrace(circuits){
+ return [
+  ['Cornell',[23,30],1.348],['Princeton',[31,26],1.273,0],
+  ['Oberlin',[35],1.115],['Oberlin North',[22,36],1.031],
+  ['Harvard',[26,34],1.281],['Hanover',[36,28],1.318],
+  ['Hanover North',[33],1.18],['Weisshaar',[34,25,31],1.263],
+  ['Werry',[28,25,33],1.211,1],['Bowdoin',[29],1.34],
+  ['Columbia',[22,24],1.223],['Amherst',[32],1.29,2]
+ ].map(([name,outfits,speed,dog])=>({name,outfits,speed,dog,points:circuits[name]}))
+}
 export function blockWalks(crowd){
  const city=crowd.nav.city,lanes=[]
  if(city.seneca)lanes.push(...around(crowd,crescentPark,54900,26147))
  if(city.localSites?.includes(63612))
   lanes.push(...around(crowd,southgateAndEvergreen,55000,72817))
+ if(city.terraceWalks)lanes.push(...around(crowd,terrace(city.terraceWalks),55100,71408))
  return lanes
 }

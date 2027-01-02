@@ -38,6 +38,7 @@ import {fleet,trainModel,railTraffic} from './train.js'
 import {Breeze,leafCatalog,curl} from './breeze.js'
 import {stalls} from './avenue.js'
 import {Frame,segment,edge} from './mesh.js'
+import {terraceParking} from './terraceParking.js'
 import {carTrim,specs,paint} from './motors.js'
 import {pi,hypot,sin,cos,atan2,smooth,clamp,round,abs,floor,min,max,mix,rng} from './palette.js'
 import {pavementHeight,passageAt} from './under.js'
@@ -185,6 +186,9 @@ function arrangeParked(world){
   nav.rect(f,0,0,L-.166,W-.049,.094)
   all.push([x,z,a,model,color,delta])
   return true
+ }
+ if(data.collegeTerrace)for(const [x,z,a,model,color] of terraceParking(data.k)){
+  if(!atEntry(x,z)&&!nearIntersection(data,x,z,7.63))place(x,z,a,model,color)
  }
  if(data.southgate)for(const [x,z,a,model,color] of southgateParking){
   if(!atEntry(x,z)&&!nearIntersection(data,x,z,7.63))place(x,z,a,model,color)

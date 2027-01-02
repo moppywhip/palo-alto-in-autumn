@@ -8,14 +8,15 @@ import {stepInTraffic} from './stepInTraffic.js'
 import {roomAt} from '../src/rooms.js'
 import {places} from '../src/places.js'
 import {targets,walkIns,walkInsFor} from '../src/directory.js'
-import {outings,southernOutings,senecaOutings,mapLandmarks} from '../src/outings.js'
+import {outings,southernOutings,senecaOutings,terraceOutings,mapLandmarks} from '../src/outings.js'
 import {street as calTunnel,passage} from '../src/calUnderPlan.js'
 
 assert.deepEqual(targets,[...places,...walkIns,...outings])
 assert.deepEqual(mapLandmarks(places).map(t=>t.id),places.map(t=>t.id))
 const world=new World(JSON.parse(readFileSync('geo/world.json')),null)
 const w=new Walker(world),g=world.nav,p=w.p,f=w.follow
-const sights=outings.concat(world.data.oldPaloAlto?southernOutings:[],world.data.seneca?senecaOutings:[])
+const sights=outings.concat(world.data.oldPaloAlto?southernOutings:[],world.data.seneca?senecaOutings:[],
+ world.data.collegeTerrace?terraceOutings:[])
 assert.deepEqual(w.targets,[...w.places,...walkInsFor(world.data),...sights.filter(t=>!w.places.includes(t))])
 p.fov=60;f.enabled=true
 const tick=(move=0)=>stepInTraffic(w,1/30,0,move,false,2)

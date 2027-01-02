@@ -66,9 +66,9 @@ struct StreetSearch{
    int dims[3]={0,width,height};
    if(i){memcpy(dims,bytes,sizeof(dims));bytes+=sizeof(dims);}
    auto [left,w,rows]=dims;
-   // The Seneca rows are wider than the creek rows in the header.
-   // Retain the same coordinate limits for every band.
-   if(left<0||w<3||w>32768||left>32768-w||rows<2||rows>32768-top)return false;
+   // Amherst is west of the town origin. The column coordinate is
+   // signed, and the packed cell IDs and lengths are nonnegative.
+   if(left< -32768||w<3||w>32768||left>32768-w||rows<2||rows>32768-top)return false;
    Edges step=steps(w,w);
    Band r={count,count+w*rows,left,top,w,step,step,step};
    if(i){

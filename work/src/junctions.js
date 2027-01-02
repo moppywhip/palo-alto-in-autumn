@@ -11,6 +11,7 @@ import {sign,pic,textFit} from './atlas.js'
 import {places,scenicStops} from './places.js'
 import {avenueSignal,emersonFoot} from './avenueSignals.js'
 import {inOldPaloAlto,inSeneca} from './oldPaloAltoBounds.js'
+import {terraceCorner} from './collegeTerracePlan.js'
 import {limitBar,crescentCorner} from './senecaStops.js'
 import {passageAt} from './under.js'
 const black=0x1e2422,pole=0x899087,dark=0x21362f,alum=0xbcbcb2,tape=0xf1ebd6,green=0x205345
@@ -340,7 +341,7 @@ export function junctions(world,insert){
    }
    if(!simple)continue
    if(stop)draw(paintLine,f.sub(h+5.588,-w*.42,-pi/2))
-   if(atLowell(x,z)||crescentCorner(x,z))continue
+   if(atLowell(x,z)||crescentCorner(x,z)||terraceCorner(x,z))continue
    if(city||arterial||all){
     for(let d of [-1,1]){
      if((arms[j][5]||0)&(d<0?1:2))continue

@@ -11,9 +11,9 @@ import {trackCenter,trackX} from './track.js'
 import {calEdge,calStop} from './caltrainPlan.js'
 import {calUnderPaths} from './calUnderPlan.js'
 import {TAU,sin,cos,hypot,abs} from './palette.js'
-import {campusEdge,connected} from './campusBoundary.js'
+import {campusEdge,terraceEdge,connected} from './campusBoundary.js'
 import {inbound,ovalWalk} from './stanfordWalk.js'
-import {seneca,bryant,lowell,evergreen,southCampusEdge,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {seneca,bryant,lowell,evergreen,southCampusEdge,oxford,california,platforms,grant,southPark,sheridan,sheridanGardens,mayfield,oregon,southernEnds,southLimit,inOldPaloAlto,westOfBryant} from './oldPaloAltoBounds.js'
 
 export const mapSheet=connected?[-3328,-960,4416,3520]:[-704,-960,1792,2560]
 export const streetNames=[
@@ -48,7 +48,7 @@ export const streetNames=[
 ]
 function sheetFor(data){
  if(!data.oldPaloAlto)return mapSheet
- const left=connected?-3328:-1280
+ const left=connected?-3328:data.collegeTerrace?-2112:-1280
  return [left,-960,(data.seneca?1408:1088)-left,3904]
 }
 const senecaLabels=[
@@ -85,6 +85,11 @@ function southernLabels(data){
  }
  return [['OLD PALO ALTO',96,1894,0,.18,1],
   ['SOUTHGATE',-387,1535,0,.53,1],['EVERGREEN PARK',-489,2023,-.08857,.42,1],
+  ...(data.collegeTerrace?[
+   ['COLLEGE TERRACE',-1489,2282,-.083,.24,1],
+   ['Werry Park',-1677,2290,-.083,1.05,1],['Weisshaar Park',-1658,2500,-.083,1.05,1],
+   ['Stanford Ave',-1390,2164,-.083,.62],['California Ave',-1615,2597,-.083,.78]
+  ]:[]),
   ['Peers Park',-264.5,1978,-.671,.68,1],
   ['California Ave Station',trackCenter(calStop,true),calStop,-Math.PI/2,.82],
   ['MAYFIELD',-856.45,2823.56,-.08857,.655,1],
@@ -214,8 +219,8 @@ export function baseMap(ctx,data,drawCampus){
   sheridan[2],southPark[3],sheridan[2],sheridan[3],
   sheridanGardens[2],sheridan[3],sheridanGardens[2],sheridanGardens[3],
   mayfield[2],mayfield[1],mayfield[2],mayfield[3],mayfield[0],mayfield[3],
-  grant[0],grant[1],california[0],grant[1],
-  oxford[0],connected?2406:oxford[1]]:[]
+  grant[0],grant[1],westOfBryant(grant[1]),grant[1],
+  ...(connected?[westOfBryant(2406),2406]:[...terraceEdge[1],...terraceEdge[0]])]:[]
  const east=data.seneca?[seneca[0],seneca[1],seneca[2],seneca[1],
              seneca[2],seneca[3],seneca[0],seneca[3]]:[]
  const area=connected&&data.oldPaloAlto?

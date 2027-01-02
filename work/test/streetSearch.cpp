@@ -35,6 +35,11 @@ int main(){
   std::vector<unsigned char> copy=bytes;
   std::memcpy(copy.data()+8*sizeof(int),&zero,sizeof(int));
   if(invalid.open(copy.data(),copy.size()))return 6;
+  // Western offsets are signed. The original scale limits still apply.
+  const int tooFarWest=-32769;
+  copy=bytes;
+  std::memcpy(copy.data()+7*sizeof(int),&tooFarWest,sizeof(int));
+  if(invalid.open(copy.data(),copy.size()))return 8;
   // Exercise a blocked interior edge on the wider side of the join.
   auto& a=street.bands[0];auto& b=street.bands[1];
   int edge=b.width>a.width ? b.start+a.width : a.end-a.width+1;

@@ -98,6 +98,12 @@ export const southernOutings=[
   'Peers Park tennis basketball playground dog park Challenger Memorial Grove Southgate')
 ]
 
+export const terraceOutings=[
+ view('werry','Werry Park','Dartmouth Street · College Terrace',-1684.33,2276.11,.087,.046,
+  'William C Werry Park Dartmouth playground dog run'),
+ view('weisshaar','Weisshaar Park','Dartmouth Street · College Terrace',-1656.29,2498.67,-.084,.042,
+  'Dartmouth tennis courts California Avenue')
+]
 export const senecaOutings=[
  view('seneca','Seneca & Forest','Crescent Park · Forest Avenue',1204.397,295.175,1.151,.044,
   'Forest Ave Seneca St 701 Seneca Street Guinda Boyce Homer')

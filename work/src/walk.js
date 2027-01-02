@@ -42,7 +42,7 @@ const path=(f,a,b,w)=>[f.p(a,0,-w),f.p(b,0,-w),f.p(b,0,w),f.p(a,0,w)].flatMap(p=
 const bare=[]
 function scan(grid,rings,k,layout=townGrid){
  let [x,z,X,Z]=bounds(rings[0])
- if(x>layout.maxX||X<x0||z>(layout.extended?lastStreet:z1)||Z<z0)return
+ if(x>layout.maxX||X<layout.minX||z>(layout.extended?lastStreet:z1)||Z<z0)return
  const row=[]
  for(let j=max(0,ceil(iz(z)));j<=min(layout.height-1,floor(iz(Z)));j++){
   row.length=0
@@ -60,7 +60,7 @@ function scan(grid,rings,k,layout=townGrid){
 function obstruct(map,c,pad,layout=townGrid){
  const {x,z,X,Z,dx,dz,inv}=c
  const R=c.r+pad
- const xL=max(0,ceil(ix(min(x,X)-R))),xR=floor(ix(max(x,X)+R))
+ const xL=ceil(ix(min(x,X)-R)),xR=floor(ix(max(x,X)+R))
  const zL=max(0,ceil(iz(min(z,Z)-R))),zR=min(layout.height-1,floor(iz(max(z,Z)+R)))
  for(let j=zL;j<=zR;j++){
   const band=layout.row(j),start=band.start+(j-band.top)*band.width-band.left

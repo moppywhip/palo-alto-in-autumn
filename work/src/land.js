@@ -2,6 +2,7 @@ import {atLowell,lowellLimit} from './lowellJunction.js'
 import {curbJoint} from './curbJoint.js'
 import {connected} from './campusBoundary.js'
 import {pit,center as rampCenter} from './calCambridgePit.js'
+import {dartmouthPark,terraceCorner} from './collegeTerracePlan.js'
 import {courtWell} from './flagshipWell.js'
 import {toes} from './riparian.js'
 import {limitBar,crescentCorner} from './senecaStops.js'
@@ -28,7 +29,8 @@ export function ground(b,p){
  if(kind===0&&inside(rampCenter.x,rampCenter.z,rings[0])&&
     !rings.slice(1).some(r=>inside(rampCenter.x,rampCenter.z,r)))rings.push(pit)
  const start=b.vi
- b.poly(rings,heights[kind],colors[kind],mats[kind],1,kind===9?2.12:0)
+ const green=kind===15&&dartmouthPark(rings[0][0],rings[0][1])==='Weisshaar Park'
+ b.poly(rings,heights[kind],green?0x567869:colors[kind],mats[kind],1,kind===9?2.12:0)
  // The Village concrete is laid parallel to the gallery and parking
  // bays, independent of the downtown grid.
  if(kind===11)for(let j=start;j<b.vi;j++){
@@ -220,12 +222,16 @@ export function junction(b,record,lod){
  if(abs(x-170.5)<1.7&&z>1530&&z<2534)return
  if(z>2179&&sideStreetAt(roads))return
  if(atLowell(x,z))return lowellLimit(b,lod)
+ const terrace=terraceCorner(x,z)
+ // The school crossings on Stanford at Bowdoin and Hanover are yellow.
+ const school=terrace&&z<2211&&((x< -1860&&x> -1890)||(x< -1586&&x> -1600))
  const offset=z>2179&&collegeAtBirch(roads)
  const cl=avenue||roads.some(a=>a[3]===3||a[3]===2)
  for(let arm of roads){
   const [name,a,hw,kind,paint]=arm
-  if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod);continue}
-  if(crescentCorner(x,z)){
+  if(paint){paintCrossing(new Frame(b,x,z,a),arm,lod,school?0xe6bd4a:undefined);continue}
+  // On these surveyed blocks keep an unmarked arm unmarked.
+  if(terrace||crescentCorner(x,z)){
    if(record[4].includes(roads.indexOf(arm))){
     const {pose,width}=limitBar(x,z,name,a,hw)
     new Frame(b,pose.x,pose.z,pose.a).flat(0,.026,0,width,.308,0xe2ded1,M.WHITELINE)

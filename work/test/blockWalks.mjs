@@ -10,7 +10,7 @@ const w=new World(data,null),g=w.nav
 const lanes=w.life.crowd.blocks??[],ids=new Set()
 const {abs,hypot,sin,cos}=Math
 let checks=0,dogs=0,total=0,steps=0
-assert.equal(lanes.length,(data.seneca?8:0)+(data.localSites?.includes(63612)?9:0))
+assert.equal(lanes.length,(data.seneca?8:0)+(data.localSites?.includes(63612)?9:0)+(data.collegeTerrace?12:0))
 for(const lane of lanes){
  const {pos,count,pitch,people,name}=lane
  const looks=new Set()

@@ -90,6 +90,10 @@ if(world.data.oldPaloAlto){
   ['Sheridan Avenue',[-696.92,2820.59],[-388.14,2793.17],343],
   ['Oxford to Sheridan',[-449.65,2202.30],[-408.06,2794.94],821]
  ]
+ if(world.data.collegeTerrace)streets.push(
+  ['Dartmouth park link',atSight('werry'),atSight('weisshaar'),362],
+  ['Werry to California',atSight('werry'),atSight('cal-ave'),1650,1],
+  ['Weisshaar to station',atSight('weisshaar'),atSight('cal-station'),1690,0])
  if(world.data.seneca)streets.push(
   ['Lytton and Seneca',[1203.83,-106.361],[1204.397,295.175],437],
   ['Palo Alto Avenue',[1251.517,-129.518],[1204.397,295.175],562],
@@ -100,10 +104,11 @@ if(world.data.oldPaloAlto){
   ['Middlefield to Guinda',[843.731,246.531],[1033.44,231],284],
   ['Theatre to Seneca',[36.22,-10.21],[1204.397,295.175],1983],
   ['Channing to Seneca',[843.83,574.236],[1204.397,295.175],759])
- for(const [name,from,to,limit] of streets){
+ for(const [name,from,to,limit,finishSkin=2] of streets){
   for(const [start,end] of [[from,to],[to,from]]){
    const [x,z]=start
-   assert(world.nav.skin(x,z)===2&&!world.nav.occupied(x,z,.4),name+' sidewalk')
+   assert.equal(world.nav.skin(x,z),start===from?2:finishSkin,name+' surface at '+start)
+   assert(!world.nav.occupied(x,z,.4),name+' obstructed start at '+start)
    const a=plan.anchor(start),b=plan.anchor(end)
    assert(a!==null&&b!==null,name+' street grid')
    check(a,b)

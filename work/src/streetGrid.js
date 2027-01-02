@@ -3,7 +3,7 @@
 // Keep the original .75 m lattice. Pack the columns east of Middlefield
 // only where there are walkable streets. Leave the creek IDs unchanged.
 // Indices on either side of a change of width have the same world axes.
-import {town,seneca,bryant,lowell,evergreen,caminoEdge,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
+import {town,seneca,bryant,lowell,evergreen,westOfBryant,oxford,california,southLimit,southernEnds} from './oldPaloAltoBounds.js'
 
 export const step=.75
 /** @param {number} x */
@@ -60,6 +60,9 @@ class StreetGrid{
    append(Math.floor(ix(california[0])),right,Math.ceil(iz(bryant[3]))+1)
    append(Math.floor(ix(southernEnds[0][0])),Math.ceil(ix(southernEnds[southernEnds.length-1][2]))+1,Math.ceil(iz(southLimit))+1)
   }
+  // The origin stays on the original town corner. Amherst and Dartmouth
+  // are left of it, but their packed indices still start at zero.
+  this.minX=town[0]+step*Math.min(...this.bands.map(b=>b.left))
   this.extended=extended
   // For the same x, the stride at a join is the previous row's width
   // plus the change in its left-hand origin. Both diagonals use it too.
@@ -116,13 +119,13 @@ class StreetGrid{
    cap(r.start,bands[i-1])
    cap(r.end-r.width,bands[i+1])
    // The Stanford side is a separate terrain with its own routing.
-   // Follow the three angled sections beside El Camino so the guide
-   // cannot jump the kerb or cut across the corner at Stanford Avenue.
-   if(this.extended&&r.top<iz(oxford[1])){
-    const end=Math.min(r.top+r.rows,Math.ceil(iz(oxford[1])))
+   // Mask the angled sections beside El Camino, Stanford Avenue and
+   // Amherst in lattice space, including the negative columns.
+   if(this.extended&&r.top<iz(bryant[3])){
+    const end=Math.min(r.top+r.rows,Math.ceil(iz(bryant[3])))
     for(let j=Math.max(r.top,Math.ceil(iz(1082)));j<end;j++){
      const start=r.start+(j-r.top)*r.width
-     const left=Math.min(-584,caminoEdge(town[1]+step*j))
+     const left=Math.min(-584,westOfBryant(town[1]+step*j))
      map.fill(0,start,start+Math.max(0,Math.floor(ix(left))-r.left+1))
     }
    }

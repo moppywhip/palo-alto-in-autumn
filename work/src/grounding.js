@@ -24,6 +24,8 @@ import {churchWalls,churchGrade} from './firstMethodist.js'
 import {stationGaps} from './stationPlan.js'
 import {pathLevel,installWalls} from './pathPaving.js'
 import {bryantBikeWalls} from './bryantBike.js'
+import {dartmouthPark} from './collegeTerracePlan.js'
+import {terraceFittings} from './dartmouth.js'
 import {atPeers,peers} from './peersPlan.js'
 import {atBowden,bowden} from './bowdenPlan.js'
 import {prepareCalUnder} from './calUnderPlan.js'
@@ -135,7 +137,7 @@ import {Channel} from './creekPlan.js'
 import {crossingWalls} from './creekBridges.js'
 import {inCoho} from './cohoPlan.js'
 import {atAsh} from './calAshPlan.js'
-import {town,seneca,inSeneca,bryant,lowell,oxford,caminoEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
+import {town,seneca,inSeneca,bryant,lowell,oxford,caminoEdge,stanfordAvenueEdge,westOfBryant,eastOfBryant,platforms,southSpur,inOldPaloAlto} from './oldPaloAltoBounds.js'
 export const limits=town
 const streetLeft=(z,data)=>z< -158?(z< -481||z> -272?-1112:limits[0]):
  data?.oldPaloAlto&&z>=1050?Math.min(-584,caminoEdge(z)):-584
@@ -326,6 +328,7 @@ export class Grounds extends Obstacles{
   }
   // Low groundcover is soft. Keep the walker outside woody hedge cores
   // only where the crown can reach chest height.
+  if(data.collegeTerrace)terraceFittings(this,null)
   this.clearFurnitureBeds(data,true)
   for(let portal of portals){
    for(let d of [-1,1]){
@@ -513,6 +516,10 @@ export class Grounds extends Obstacles{
   if(onCastilleja(x,z))return 'Castilleja School'
   if(x>691.63&&x<842.933&&z>712.278&&z<834.811)return 'Addison Elementary School'
   if(p.cut)return p.cut.street
+  if(this.city?.collegeTerrace){
+   const park=dartmouthPark(x,z)
+   if(park)return park
+  }
   if(this.city?.oldPaloAlto&&atPeers(x,z))return peers
   if(this.city?.oldPaloAlto&&atBowden(x,z))return bowden
   if(this.city?.oldPaloAlto&&z>2488&&z<2703&&x> -211.5&&x< -182.7)return 'California Avenue Station'
@@ -644,7 +651,11 @@ export class Grounds extends Obstacles{
    // Slide along inset corners instead of jumping onto a narrower
    // street or the end of a station platform outside the main blocks.
    if(p.z<=lowell[3]&&z>lowell[3]&&x>bryant[2])z=lowell[3]
-   else if(p.z>=oxford[1]&&z<oxford[1]&&x<caminoEdge(z))z=oxford[1]
+   else if(p.z>=oxford[1]&&x<caminoEdge(Math.min(z,oxford[1]))){
+    // Clamp the shallow angle in z, avoiding a large sideways jump
+    // while riding parallel to the edge with the campus unloaded.
+    z=max(z,stanfordAvenueEdge(x))
+   }
    if(z>platforms[1]){
     // The Grant walk branches to Sheridan and Park. Use
     // the shallower row to move across the join in either direction.
@@ -701,6 +712,7 @@ export class Grounds extends Obstacles{
  }
 }
 export function district(x,z,data){
+ if(atStanford(x,z))return 'Stanford'
  if(data?.oldPaloAlto&&z>2236&&x< -750){
   const [u,v]=atAsh(x,z)
   if(u< -308&&u> -417.99&&v> -107&&v< -97)return 'Cambridge Avenue'
@@ -710,8 +722,8 @@ export function district(x,z,data){
   if(u< -307&&v> -313&&v< -13)return 'College Terrace'
   if(u>=-353&&u< -216.49&&v>210.86&&v<385.1+Math.max(0,u+281)*.079)return 'Mayfield Soccer Complex'
  }
+ if(data?.collegeTerrace&&x< -916&&z>=oxford[1]&&inOldPaloAlto(x,z))return 'College Terrace'
  if(data?.oldPaloAlto&&z>=oxford[1]&&x< -182.7)return x> -215&&z>=2488?'Caltrain':'California Avenue'
- if(atStanford(x,z))return 'Stanford'
  // Neighborhood names are wayfinding cues. Follow the cross streets
  // rather than cutting straight through the shopping center and its lots.
  const embarcadero=x<-302?1019+.627*x:x<-78?1023+.64*x:x<10?1008.5+.454*x:1006.8+.623*x

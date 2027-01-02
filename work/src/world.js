@@ -4,6 +4,7 @@ import {homerTunnel} from './homerTunnel.js'
 import {galvez} from './galvez.js'
 import {caminoMedian,plantMedian} from './caminoMedian.js'
 import {replaceGalvez,streetPaint} from './galvezPlan.js'
+import {terraceFittings} from './dartmouth.js'
 import {oldPaint} from './stanfordCenter/avenues.js'
 import {ovalStop} from './ovalStop.js'
 import {mallWorld,plan as center} from './stanfordMall/index.js'
@@ -174,7 +175,7 @@ export class World{
   })
   for(let rings of data.porch201||[])insert(11,-12,(b,v)=>b.poly(v,.151,0xb27a5c,86),rings,18)
   for(let r of data.diagonal||[])insert(r[0],r[1],diagonal,r)
-  for(let k of this.nav.aprons)insert(k[0],k[1],apron,k,5)
+  for(let k of this.nav.aprons)insert(k[0],k[1],apron,k,max(5,k[4]+k[5]))
   for(let r of data.ramps||[])insert(r[0],r[1],landing,r)
   const base=(b,p,level)=>treeBase(b,p,level,this.nav)
   for(let p of data.t)insert(p[0],p[1],base,p)
@@ -203,6 +204,7 @@ export class World{
   bikePath(this,insert)
   landmarks(this,insert)
   parks(this,insert)
+  if(data.collegeTerrace)terraceFittings(null,insert)
   scottPark(this,insert)
   towerPark(this,insert)
   station(this,insert)

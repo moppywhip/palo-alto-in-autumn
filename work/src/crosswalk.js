@@ -9,7 +9,7 @@ import {Frame} from './mesh.js'
 import {pic,textFit} from './atlas.js'
 const white=0xece6d8,cement=0xb8afa1,glue=0x69645d
 const street=.028,length=1.496
-export function paintCrossing(f,arm,l){
+export function paintCrossing(f,arm,l,ink=white){
  const [name,a,hw,k,data]=arm
  const [style,lo,hi,hold]=data,span=hi-lo,mid=(lo+hi)/2
  const random=rng(f.x*.649+f.z*11.84+a+173)
@@ -40,11 +40,11 @@ export function paintCrossing(f,arm,l){
   let step=(hw*2-.889)/count
   for(let j=0;j<count;j++){
    let z=(j-(count-1)*.5)*step
-   f.flat(mid,.025,z,span,.447*step,tint(white,random.b(.882,1.037)),M.WHITELINE)
+   f.flat(mid,.025,z,span,.447*step,tint(ink,random.b(.882,1.037)),M.WHITELINE)
   }
  }else{
   const w=style===2?.274:.208
-  for(let t of [lo,hi])f.flat(t,.022,0,w,2*hw+.451,white,M.WHITELINE)
+  for(let t of [lo,hi])f.flat(t,.022,0,w,2*hw+.451,ink,M.WHITELINE)
  }
  if(hold){
   const center=style===2?.429:.479

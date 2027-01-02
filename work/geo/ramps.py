@@ -21,7 +21,7 @@ def parts(g,kind):
 def ring(x,z,u,v,a,w,front,back):
     return Polygon([(x+u*i-v*j,z+v*i+u*j) for i,j in [(-a,front),(a,front),(w,back),(-w,back)]])
 
-def bake(d, *, extended=False, aprons=(), landings=None):
+def bake(d, *, extended=False, aprons=(), landings=None, verge=0.):
     curb=[]
     blocked=[]
     openings=[]
@@ -35,7 +35,7 @@ def bake(d, *, extended=False, aprons=(), landings=None):
     tree=sh.STRtree(curb)
     layers=[]
     for k,*p in d['s']:
-        if k in (0,2,3,4,9):
+        if k in (0,2,3,4,9) or (verge and k==6):
             layers.append(Polygon(np.asarray(p[0]).reshape(-1,2),[np.asarray(h).reshape(-1,2) for h in p[1:]]).buffer(0))
         else:layers.append(None)
     index=sh.STRtree(layers)
@@ -75,11 +75,15 @@ def bake(d, *, extended=False, aprons=(), landings=None):
                     delta=abs(c*(px-X)+s*(pz-Z))
                     if delta>.5*(end-start)-.46:continue
                     if hypot(px-X,pz-Z)>3.51:continue
-                    if not sh.contains_xy(sidewalk,px-.78*v,pz+.78*u):continue
+                    # A planting strip may separate the sidewalk from
+                    # the curb. Require the full rear joint on concrete.
+                    probe = max(.78,verge+.11)
+                    if not sh.contains_xy(sidewalk,px-probe*v,pz+probe*u):continue
                     if np.any((treelocs[:,0]-px+v*.748)**2+(treelocs[:,1]-pz-u*.748)**2<1.39**2):continue
                     depth=1.496
                     foot=ring(px,pz,u,v,reach,reach-.017,.093,depth)
-                    if not sh.contains(sidewalk,foot):continue
+                    join=ring(px,pz,u,v,reach,reach-.017,verge+.093,depth) if verge else foot
+                    if not sh.contains(sidewalk,join):continue
                     if len(lots.query(foot,predicate='intersects')):continue
                     shape=ring(px,pz,u,v,reach,reach,-.297,depth)
                     if any(shape.intersects(h) for h in cuts if abs(h.bounds[0]-px)<4.8):continue
@@ -134,19 +138,30 @@ def bake(d, *, extended=False, aprons=(), landings=None):
     print('Lowered',len(ramps),'landings at marked crossings, cut',len(cutwalk),'walk polygons,',len(cutcurb),'curbs')
 
 
-def district(data, ids, corners, buildings, trees):
+def district(data, ids, corners, buildings, trees, *, aprons=(), verge=0.):
     """Fit landings to selected tiles without changing citywide cut indices."""
     subset = {k:[data[k][i] for i in indices] for k,indices in ids.items()}
     subset.update(i=corners,b=buildings,t=trees)
-    bake(subset, extended=True)
+    bake(subset, extended=True, aprons=aprons, verge=verge)
+    if aprons:
+        data.setdefault("surveyedAprons",[]).extend(aprons)
     for key,store in [('s','cutwalk'), ('k','cutcurb')]:
         for i,row in subset[store].items():
             index = str(ids[key][int(i)])
             if index in data[store]:
                 raise ValueError(f'Corner already occupied at {store} {index}')
             data[store][index] = row
-    for key in ['diagonal','ramps']:
-        data[key].extend(subset[key])
+    data['diagonal'].extend(subset['diagonal'])
+    # Crossings identified by arm bits precede hand-fitted landings
+    # in the world file. Keep that partition on district extensions.
+    if subset['ramps']:
+        count = sum((a[5] & 1) + ((a[5] >> 1) & 1)
+                    for _, _, group, *_ in data['i']
+                    for a in group if len(a)>5)
+        offset = count - len(subset['ramps'])
+        if not 0 <= offset <= len(data['ramps']):
+            raise ValueError('Landing count differs from marked crossings')
+        data['ramps'][offset:offset] = subset['ramps']
     return subset['diagonal']
 
 

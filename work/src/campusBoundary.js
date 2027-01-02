@@ -1,3 +1,7 @@
+// The handoff at Wellesley continues up Stanford Avenue, then follows
+// the back of the Amherst lots. The survey script reads these same bends.
+/** @type {[number,number][]} */
+export const terraceEdge=[[-1153,2140],[-2011,2215.31],[-1961,2805]]
 // Line along the outside of El Camino Real, the Quarry Road approaches
 // and Palm Drive's two ramps. Shared by the parkland and street surveys.
 // Both banks are in metres in the University's street frame.
@@ -10,9 +14,7 @@ export const campusEdge=[
  [-492,74.46],[-432,49.31],[-434,82],[-438,119],[-447,185],
  [-444,233],[-481,433],[-521,667],[-526,708],
  [-579,1050],[-634,1404],[-662,1596],[-728,1832],[-808.903,2140],
- // The city survey continues beyond Yale and Williams through
- // Wellesley. Hand off to the southern skyline at the end of the loop.
- [-1153,2140],[-1153,2805]
+ ...terraceEdge
 ]
 // The parcel across Arboretum runs from the rear drive, around the
 // chamfered entrances and along the garden path to the garage. Keep the

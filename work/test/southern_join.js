@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 globalThis.stanfordDistrict=true
 const {World}=await import('../src/world.js')
 const {atStanford}=await import('../src/grounding.js')
-const world=JSON.parse(readFileSync('geo/world.json'))
+const world=JSON.parse(readFileSync(process.argv[2]||'geo/world.json'))
 const g=new World(world,null).nav
 const {paths,edges}=JSON.parse(readFileSync(0))
 let worst=0
@@ -22,6 +22,7 @@ globalThis.stanfordBlocked=()=>false
 for(const [name,path] of Object.entries(paths))for(const route of [path,[...path].reverse()]){
  const [x,z,y]=route[0]
  const p={x,z,campusGround:y,cut:null}
+ assert.equal(atStanford(x,z),y!==null,name+' entry')
  for(const [X,Z,h] of route.slice(1)){
   globalThis.stanfordGrade=()=>h
   assert.equal(atStanford(X,Z),h!==null,name)

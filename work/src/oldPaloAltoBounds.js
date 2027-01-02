@@ -1,6 +1,6 @@
 // @ts-check
 /** @import {Bounds} from '../types/geometry.js' */
-import {campusEdge} from './campusBoundary.js'
+import {campusEdge,terraceEdge} from './campusBoundary.js'
 // All areas use the town’s street coordinates, in metres.
 /** @type {Readonly<Bounds>} */
 export const town=[-1187,-863,884,1453]
@@ -28,7 +28,7 @@ export const southCampusEdge=campusEdge.filter(([x,z])=>z>=1050&&z<=2140&&x> -10
 /** @type {Readonly<Bounds>} */
 export const evergreen=[southCampusEdge[southCampusEdge.length-1][0],town[3],bryant[0],2140]
 /** @type {Readonly<Bounds>} */
-export const california=[-1153,2308,bryant[0],bryant[3]]
+export const california=[terraceEdge[1][0],2308,bryant[0],bryant[3]]
 /** @type {Readonly<Bounds>} */
 export const oxford=[california[0],evergreen[3],bryant[0],california[1]]
 /** @param {number} z */
@@ -38,8 +38,18 @@ export function caminoEdge(z){
  const [x,a]=southCampusEdge[i-1],[X,b]=southCampusEdge[i]
  return x+(X-x)*((z-a)/(b-a))
 }
+// Keep one source of truth for the turn into Stanford Avenue. Its
+// centre line and the back of the Amherst lots are both on a grade.
+const [[seamX,seamZ],[bendX,bendZ],[endX,endZ]]=terraceEdge
+const slope=(bendZ-seamZ)/(seamX-bendX)
+/** @param {number} x */
+export const stanfordAvenueEdge=x=>seamZ+Math.max(0,seamX-x)*slope
 /** @param {number} z */
-export const westOfBryant=z=>z>=oxford[1]?oxford[0]:caminoEdge(z)
+export function westOfBryant(z){
+ if(z<seamZ)return caminoEdge(z)
+ if(z<bendZ)return seamX-(z-seamZ)/slope
+ return bendX+(z-bendZ)*(endX-bendX)/(endZ-bendZ)
+}
 // Walkable ends of the side streets. Keep the unsurveyed approaches
 // to the Oregon Expressway between them closed. Ordered west to east
 // for the paper outline and the ragged last rows of the guide grid.
@@ -102,6 +112,8 @@ export function southernMargin(x,z,X=x,Z=z){
  // The edge slopes west towards larger z. For a box spanning several
  // rows, its southeast corner is therefore closest to Stanford's edge.
  const edge=caminoEdge(Math.min(evergreen[3],Math.max(evergreen[1],Z)))
+ // The western limit reaches its minimum at the turn behind Amherst.
+ const nearest=Z<bendZ?Math.max(Z,seamZ):z>bendZ?Math.min(z,bryant[3]):bendZ
  return Math.min(clearance(bryant),clearance(lowell),clearance([edge,evergreen[1],evergreen[2],evergreen[3]]),
-  clearance(oxford),clearance(california),...southernEnds.map(clearance))
+  clearance([westOfBryant(nearest),seamZ,california[2],california[3]]),...southernEnds.map(clearance))
 }

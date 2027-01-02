@@ -46,7 +46,11 @@ if(data.oldPaloAlto){
  // As the map grows distant silhouettes become full buildings.
  // Check the additional outlines that intersect the Stanford survey
  // separately from the obsolete footprints inside the town streets.
- assert.deepEqual(campus.sort((a,b)=>a-b),[44302,44303,44360,44370,44433,60709,60712,60722,60723,60727,62650])
+ // These four roofs at the Stanford boundary now have walkable lots.
+ const terrace=[44302,44303,44360,44370]
+ for(const id of terrace)assert.equal(inTown.has(id),!!data.collegeTerrace)
+ const remaining=[44433,60709,60712,60722,60723,60727,62650]
+ assert.deepEqual(campus.sort((a,b)=>a-b),data.collegeTerrace?remaining:terrace.concat(remaining))
  assert(shared>=1200)
  assert.deepEqual(retired.sort((a,b)=>a-b),[44722,44741,48187,65540,67748])
  assert(replaced(-1,[-930,2505,400,2505,400,2508,-930,2508]))
