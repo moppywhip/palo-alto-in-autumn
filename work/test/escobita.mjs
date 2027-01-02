@@ -61,9 +61,12 @@ outAndBack([[.001,-5.1],[.015,4.9],[.002,12.31],[.662,16.07],[.583,19],
 
 // The garage across the street used to have lawn instead of a ramp.
 // Check both sides of the vehicle, and the gate beside the next garage.
-for(const [id,s,d]of [[49881,-19.07,-11.43],[49902,20.64,-3.91],[49896,50.776,-3.967],[67008,-4.81,-11.45]]){
+for(const [id,s,d]of [[49881,-19.07,-11.43],[49902,20.64,-3.91],[49896,50.776,-3.967],[67008,-5.06,-11.45]]){
  const ramps=g.aprons.filter(k=>k[7]===id)
  assert.equal(ramps.length,1,'missing drive at '+id)
+ // At the brick house the drop now crosses the map seam. It lines up
+ // with the long drive instead of shifting 25 cm toward the walk.
+ if(id===67008)assert(ramps[0][4]>1.91,'narrowed double flare')
  const [x,z]=at(s,d)
  assert(Math.hypot(ramps[0][0]-x,ramps[0][1]-z)<.084,'displaced ramp at '+id)
 }
