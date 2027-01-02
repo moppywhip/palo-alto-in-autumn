@@ -104,7 +104,11 @@ export class Follow{
    this.arm=approach(this.arm,desired,seat.table?3.037:4.638,dt)
   }else{
    const walkRate=seat?21:mix(18.7,12.5,smooth(.39,2.1,u))
-   const rate=u<=0?8:bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
+   // Ease the avatar back into view promptly when a tight corner opens
+   // by a short distance. Use the slower return as the arm clears the
+   // shoulders and for long sweeps, which already cover more ground.
+   const reveal=bike||u>0?0:(1-smooth(.08,1.38,-u))*(1-smooth(.86,1.62,this.arm))
+   const rate=u<=0?mix(8,17,reveal):bike?mix(28.5,20,smooth(.6,6.53,this.speed)):walkRate
    const v=this.reel+rate*u,e=Math.exp(-rate*dt)
    this.arm=desired+(u+v*dt)*e
    this.reel=(this.reel-v*dt*rate)*e
