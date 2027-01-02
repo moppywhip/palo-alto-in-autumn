@@ -38,6 +38,7 @@ def inspect(name, attributes, triangles):
     assert np.isfinite(points).all() and np.isfinite(normals).all(), name
     mask = np.zeros(len(points), bool)
     old_bends, new_bends = [], []
+    shoots = [original[s][:w-1].mean(axis=0) for s,w in rings(attributes['TEXCOORD_0'],7) if w == 7]
     for span,width in rings(attributes['TEXCOORD_0']):
         mask[span] = True
         a = original[span].reshape(-1,width,3)[:,:-1]
@@ -48,11 +49,16 @@ def inspect(name, attributes, triangles):
         np.testing.assert_allclose(c[[0,-1]],d[[0,-1]],atol=3.e-6)
         radius = np.linalg.norm(a-c[:,None],axis=-1)
         np.testing.assert_allclose(radius,np.linalg.norm(b-d[:,None],axis=-1),atol=3.e-6)
-        # Even the tightest knee must still enclose the shoot at the old joint.
-        assert (np.linalg.norm(c-d,axis=1) < .75*radius[:,0]).all(), name
+        # Lateral shoots keep their original starts. Ensure they don't
+        # become detached even at tight bends beside the amphitheater.
+        anchors = (np.linalg.norm(c[:,None]-shoots,axis=2).min(axis=1)<.001) | (width==13)
+        offset = np.linalg.norm(c-d,axis=1)
+        assert (offset[anchors] < .75*radius[anchors,0]).all(), name
+        assert offset.max() <= .32001, name
         old_bends.extend(turns(c))
         new_bends.extend(turns(d))
-    assert new_bends and np.percentile(new_bends,90) < np.percentile(old_bends,90), name
+    assert new_bends and max(new_bends) < np.pi/2, name
+    assert np.percentile(new_bends,90) < np.percentile(old_bends,90), name
     for before,after in ((original,points),(old_normals,normals)):
         np.testing.assert_array_equal(before[~mask],after[~mask])
     np.testing.assert_allclose(np.linalg.norm(normals[mask],axis=-1),1.,atol=1.e-6)
