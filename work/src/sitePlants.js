@@ -3,6 +3,7 @@ import {unit} from './mesh.js'
 
 // Trim the low returns of the vegetation survey in the area being
 // replanted. Each clump is stored as three numbers in eighth metres.
+/** @param {{shrub?:number[]}} data @param {(x:number,z:number)=>boolean} replace */
 export function clearUnderstory(data,replace){
  const a=data.shrub
  if(!a)return

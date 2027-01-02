@@ -26,7 +26,7 @@ const sections=[
  [-254.54,1483.515,1.086]
 ]
 
-/** @param {{southgate?:boolean,s:[number,...number[][]][]}} data */
+/** @param {{southgate?:boolean,shrub?:number[],s:[number,...number[][]][]}} data */
 export function prepareManzanita(data){
  if(!data.southgate)return
  const left=sections.flatMap(([x,z,r])=>[x,z-r])
@@ -102,9 +102,11 @@ export function southSide(b,l,g,r){
 /** @param {Batch|null} b @param {Detail} l @param {Obstacles|null} g @param {Random} r */
 export function mariposaSide(b,l,g,r){
  const f=b?new Frame(b):new Frame(null)
- screen(f,l,g,r,middle+.108,north,-264.495,north,1.714,0x866353)
+ // Leave room for both 126 mm end posts at the survey seam. They
+ // meet at the cap without the plank faces overlapping along the path.
+ screen(f,l,g,r,middle+.137,north,-264.495,north,1.714,0x866353)
  screen(f,l,g,r,-264.405,north-.283,-258.876,north-.283,1.151,privet,null,.677)
- screen(f,l,g,r,middle+.113,south,-269.225,south,1.584,0x705248)
+ screen(f,l,g,r,middle+.137,south,-269.225,south,1.584,0x705248)
  screen(f,l,g,r,-269.106,south+.255,-262.517,south+.255,1.158,green,null,.58)
  screen(f,l,g,r,-262.445,south,-257.62,south,.995,0xdcd5c3)
  if(!b)return
