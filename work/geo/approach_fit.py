@@ -171,6 +171,9 @@ def edits(data):
     if 49737 in rows:
         site = rows[49737][11]
         site[2][3] = [4.754,1.419]
+        # The path runs down the east half of the porch, beside the drive.
+        # Switching the drive side also mirrors the front entry and steps.
+        site[3][1][0] = site[3][1][2] = 1.237
         site[4] = [e for e in site[4] if not (e[0]==7 and e[1]>5)]
         site[5][0][0] = 2.464
         # The private crown estimator put the trunk in that drive.
@@ -184,6 +187,13 @@ def edits(data):
         site = rows[63545][11]
         site[3][1] = [1.59,.09,1.59,3.742,1.203,4.47,.268,4.783,
                       -3.814,5.426,-5.271,5.881]
+        # On the angled part of Palo Alto Avenue the final turn crosses
+        # the neighbour's side fence. End that fence at the upper jamb
+        # of the gate. The short lower remnant would strand a post.
+        for edge in rows[58179][11][4]:
+            if edge[:3]==[5,-15.76,-12.47]:
+                edge[1:3] = [-13.824,-10.02]
+                break
     # At the Embarcadero frontage the houses use one shared approach.
     # There is no separate second drive through the north-facing stoop.
     if 50489 in rows:

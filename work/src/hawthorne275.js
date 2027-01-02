@@ -148,7 +148,9 @@ function walls(g,rec){
  g.rect(f,158.906,-508.251,1.613,.102,.048)
  for(let [z,d]of [[-489.321,10.466],[-469.32,13.118],[-447.23,10.663]])g.rect(f,159.319,z,.123,d,.045)
  for(let s of [-1,1])g.rect(f,158.489,drive+s*3.468,6.625,.721,.043)
- g.drives.push({id:west,f:new Frame(null,161.823,drive,-pi/2),drive:[0,0,5.498],ds:3.399,apronDepth:1.472})
+ // The driveway crosses a grass verge here. Fit its depth from the
+ // curb to the sidewalk like the other Bryant approaches on this block.
+ g.drives.push({id:west,f:new Frame(null,161.823,drive,-pi/2),drive:[0,0,5.498],ds:3.399})
 }
 
 function height(x,z){
