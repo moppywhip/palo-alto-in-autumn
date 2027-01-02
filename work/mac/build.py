@@ -84,7 +84,7 @@ def campus(steps, js):
               CAMPUS / 'bing-tables.json', CAMPUS / 'memorial-plan.json',
               CAMPUS / 'anderson-seats.json', CAMPUS / 'green-library-seats.json',
               CAMPUS / 'old_union_seats.json', CAMPUS / 'coho_seats.json', CAMPUS / 'tresidder.json',
-              CAMPUS / 'quad-seats.json',
+              CAMPUS / 'quad-seats.json', CAMPUS / 'coda-seats.json',
               CAMPUS / 'requirements.txt', Path('src/campusBoundary.js'),
               *(ASSETS / 'stanford').rglob('*.jpg'), *(ASSETS / 'stanford').glob('*.glb')]
     model = READY / 'campus.bin'

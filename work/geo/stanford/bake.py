@@ -51,6 +51,7 @@ import courtyard
 import flomo
 import cantor
 import anderson
+import coda
 import green_library
 import old_union
 import museum_way
@@ -363,6 +364,10 @@ class District:
                 ix=anderson.retain(material.get('name',''),coords,ix)
                 if not len(ix):
                     continue
+            if name==coda.hall:
+                ix=coda.retain(material.get('name',''),coords,ix)
+                if not len(ix):
+                    continue
             if name==cantor.hall:
                 ix=cantor.retain(material.get('name'),coords,ix)
                 ix=cantor_wing.retain(material.get('name'),coords,ix)
@@ -638,6 +643,8 @@ class District:
         if name==anderson.hall:
             self.overlay(None,anderson.walk(),'ground','Anderson paths')
             self.overlay(None,anderson.fittings(),'buildings','Anderson Collection')
+        if name==coda.hall:
+            coda.install(self)
         if name==cantor.hall:
             self.overlay(None,cantor_wing.west(),'buildings','Cantor west wing')
             self.overlay(None,cantor_wing.facets(),'buildings','Cantor octagonal gallery')

@@ -20,6 +20,7 @@ import memorial_court
 import frost
 import cantor
 import anderson
+import coda
 import green_library
 import rodin
 import date_palms
@@ -157,6 +158,7 @@ def locations(keys,bounds,models):
     understory=np.isin(tags,[i for name,i in keys.items() if name.startswith(('bunchgrass_','shrub_'))])
     cantor.planting(x,z,keep,understory)
     anderson.planting(x,z,keep)
+    coda.planting(x,y,z,keep)
     palm_drive.plant_beds(x,z,tags,keys,models,keep,W,H)
     date_palms.plant(keys,models,x,z,tags,keep,W,H)
     heading=np.arctan2(S,E)-R

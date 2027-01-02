@@ -167,6 +167,8 @@ For lunch on Sherman Avenue, choose **M**, **Shift S**, then **Space**. Try the 
 
 From the Stanford Theatre, press **M**, **Shift 1**, then **Return**. The guided walk goes under the tracks at the station, up Palm Drive, past the Oval and into the Main Quad. Use **B** to ride a bike, or **X** to leave the guide and explore on your own.
 
+For a walk through [CoDa](work/references/stanford.md#computing-and-data-science), press **M**, **Tab**, type **CoDa** and press **Space**. Head down the steps from Jane Stanford Way. The red stairs inside the glass walls lead to three galleries. On the ground floor, follow the café lights to Voyager Craft Coffee or walk straight through to the far courtyard. Step beside an empty café or courtyard chair and press **Q** to sit down.
+
 For a quiet stop in Memorial Church, press **M**, **Shift 1**, then **Space**. Walk straight across Main Quad and enter through the middle pair of bronze doors. Step toward the end of a pew from the red carpet and press **Q** to sit. Try **E** for a view from the seat. Look up at the dome or turn around for the organ loft. Press **Q** again to stand. You can walk both side aisles and climb the marble steps at the front. The galleries and organs are scenery.
 
 For a view back across campus, press **M**, **Shift 4**, then **Space**. Climb the steps of Hoover Tower and go through the bronze doors. The two rooms off the lobby have exhibits. Continue through the arch at the back and bear left. Walk into the elevator and watch the floor indicator above the doors. Step out on the observation deck to hear one of the bells. To come down, walk back into the elevator. You can also pick a stop on the map and press **Return** to follow the guide downstairs.

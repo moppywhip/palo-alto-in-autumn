@@ -37,7 +37,9 @@ if(connected)outings.push(
  view('green-east','Green Library East','Hohbach Hall · Stanford',-1825.15732,942.85319,-.41375,.12193,'East Wing Stanford Libraries'),
  view('coupa','Coupa Café','Green Library · Stanford',-1845.78518,978.11219,.63935,.04014,'Coupa Green Library terrace'),
  view('old-union','Old Union','White Plaza · Stanford',-2088.065,879.240,-2.0005,.0365,'Old Union courtyard fountain'),
- view('tresidder','Tresidder patios','Tresidder Memorial Union · Stanford',-2235.702,823.387,1.2795,.0416,'Tresidder patio')
+ view('tresidder','Tresidder patios','Tresidder Memorial Union · Stanford',-2235.702,823.387,1.2795,.0416,'Tresidder patio'),
+ view('coda','CoDa','389 Jane Stanford Way · Stanford',-1807.7558,394.6736,-.214456,.031,
+  'Computing and Data Science The Hive Voyager Craft Coffee CoDa courtyard')
 )
 
 // These walks require the California Avenue survey. Choose them for
