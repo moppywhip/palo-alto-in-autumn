@@ -43,7 +43,7 @@ export function campusGroup(crowd,rows,seed=128747){
   for(let w of weights){
    // More bags and casual layers between classes. Everyone still uses
    // the regular skinning and motion history, including hair and sleeves.
-   const k=lane.bike?r.pick([40,41,42,43,40,41]):r()<.417?r.pick([20,23,28,34]):0
+   const k=row.models?.[lane.people.length]??(lane.bike?r.pick([40,41,42,43,40,41]):r()<.417?r.pick([20,23,28,34]):0)
    const a=crowd.design(lane.bike?riding:walk,k)
    a.campus=true;a.off=phase
    a.step=r.b(1.29,1.574)*a.s

@@ -3,7 +3,8 @@
 // the frontage of Palo Alto Central, turning around Park Boulevard.
 import {ash} from './calAshPlan.js'
 import {campusGroup} from './campusLife.js'
-import {hypot,min,max,mix,smooth,cos,sin} from './palette.js'
+import {footCircuit} from './footCircuit.js'
+import {max,smooth,cos,sin} from './palette.js'
 
 const outbound=[
  // Leave the depot, take the zebra to the plaza and pass on the
@@ -43,33 +44,13 @@ const local=[
  [252.82,-12.19],[255.07,-12.56],[267.92,-12.91],[282.86,-12.94],[285.37,-12.73],[286.63,-11.978],[289.77,-12.062],[292.64,-12.25],[305.38,-12.09],
  [307.81,-11.79],[324.07,-11.42],[330.22,-11.68],[333.64,-12.24],[370.43,-12.36],[372.77,-12.54],[373.32,-11.84]
 ]
-const dist=([x,z],[X,Z])=>hypot(X-x,Z-z)
-const between=([x,z],[X,Z],f)=>[mix(x,X,f),mix(z,Z,f)]
-// Cut only the corners, retaining long straight runs. Measure the curved
-// trace again before resampling at uniform distances for foot timing.
-function roundCorners(points,radius){
- const out=[]
- for(const [i,p]of points.entries()){
-  const prev=points.at(i-1),next=points[(i+1)%points.length]
-  out.push(between(p,prev,min(.36,radius/dist(p,prev))),between(p,next,min(.36,radius/dist(p,next))))
- }
- return out
-}
 export function stationCircuit(g,points,n,speed,name){
- const f=ash(null),path=roundCorners(roundCorners(points,1.442),.633)
- path.push(path[0])
- const lengths=[0]
- for(let i=1;i<path.length;i++)lengths.push(lengths.at(-1)+dist(path[i-1],path[i]))
- const length=lengths.at(-1),count=Math.ceil(length/.196),xyz=[]
- let j=1
- for(let i=0;i<count;i++){
-  const d=i*length/count
-  while(lengths[j]<d)j++
-  const [u,v]=between(path[j-1],path[j],(d-lengths[j-1])/(lengths[j]-lengths[j-1]))
-  const [x,,z]=f.p(u,0,v),y=g.floor({x,z})
-  xyz.push(x*1000,y*1000,z*1000)
- }
- return {name,length,n,speed,xyz}
+ const f=ash(null)
+ const line=footCircuit(points,(u,v)=>{
+  const [x,,z]=f.p(u,0,v)
+  return [x,g.floor({x,z}),z]
+ })
+ return {name,n,speed,...line}
 }
 export function stationWalks(crowd){
  const g=crowd.nav

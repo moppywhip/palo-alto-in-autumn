@@ -16,6 +16,10 @@ The [Caltrans project overview](https://www.paloalto.gov/Departments/Transportat
 
 At [Sundance](https://www.sundancethesteakhouse.com/homepage/sundance-exterior/), the measured roof changes direction twice on the Leland side. [The sidewalk view](https://california.tortoisepath.com/place/sundance-the-steakhouse/) and [entry photos](https://cdn-ak.f.st-hatena.com/images/fotolife/n/novotabi/20250402/20250402011059.jpg) inform the three bow windows, green hoods, post caps, inset door and dimensional roadside sign. The woodwork, lettering, service fittings, patio and stall layout are approximations. This restaurant is an exterior.
 
+## Walking the blocks
+
+Nine continuous circuits follow the concrete around the Southgate and Evergreen Park blocks. The routes bend at the corners instead of taking shortcuts across the verge. The walkers, dogs, clothing and timing are invented. `node test/blockWalks.mjs` checks the sidewalks and the dogs on each bend. The native `neighborhoods` trips exercise the connections from Paly to Peers Park and to California Avenue Station with the walking crowd active.
+
 ## Rebuilding the models
 
 Run the Blender command in [depotFixtures.md](depotFixtures.md) from `work`. Append `-- peersChair peersSlide peersCurve peersWave sundanceBoard` to limit the export. The sign uses the Mac’s supplemental Georgia Bold during authoring. Only finished letter geometry is exported. The editable files in `build/fixtures` contain the three detail levels. The runtime uses the adjacent JSON exports and needs no Blender installation.

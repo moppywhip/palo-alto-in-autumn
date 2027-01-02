@@ -6,6 +6,7 @@ import {peersVisitors} from './peersVisitors.js'
 import {bowdenVisitors} from './bowdenVisitors.js'
 import {stationWalks} from './caltrainStrolls.js'
 import {parkRiders,parkFrame,parkSteer,parkWheelHeight} from './calRiders.js'
+import {blockWalks} from './blockWalks.js'
 import {bryantOutings,bryantWheel,lowellGap} from './bryantOutings.js'
 import {avenueWalks,passTogether} from './calStrolls.js'
 import {stationPassengers,trainPassengers} from './caltrainPassengers.js'
@@ -188,6 +189,7 @@ export class Crowd{
    stationPassengers(this)
    bowdenVisitors(this)
    peersVisitors(this)
+   this.blocks=blockWalks(this)
    if(w.data.localSites?.includes(63612))this.freeDogs=parkDogs()
    this.commuters=stationWalks(this)
    if(this.commuters){
@@ -1126,6 +1128,7 @@ export class Crowd{
   trainingFrame(this.club,px,pz,time,add)
   trailFrame(this.riders,px,pz,time,add)
   if(this.school)campusFrame(this.school,px,pz,time,add)
+  if(this.blocks)campusFrame(this.blocks,px,pz,time,add)
   if(station)campusFrame(this.commuters.lanes,px,pz,time,add)
   if(avenue)campusFrame(this.strolls.lanes,px,pz,time,add)
   const park=this.park&&parkFrame(this.park,px,pz,time,add,nearby)

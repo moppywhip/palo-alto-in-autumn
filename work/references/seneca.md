@@ -8,6 +8,10 @@ The extension adds 307 roof outlines including detached structures. Of these, 29
 
 Roof records 56775 and 56748 are the stucco house and its detached garage. The corner lot has its own model at three levels of detail. The [historical listing photo](https://www.redfin.com/CA/Palo-Alto/701-Seneca-St-94301/home/961864) and [building description](https://www.zillow.com/homedetails/701-Seneca-St-Palo-Alto-CA-94301/19467593_zpid/) informed the long low frontage, projecting wing, recessed entry, window groupings, shutters and construction. The current roof, separate garage, driveway and six plane trees on the verge follow survey and aerial evidence. The historic photo is small. Paint, trim, gate, door hardware, planting and the exact entry walk are interpretations. The images are reference material only.
 
+## Sidewalk activity
+
+Eight pedestrian circuits cover the blocks near Seneca. They include the tight turns at the two ends of the triangular block at Boyce. The people and their dogs are fictional. The footways continue beyond the eastern player boundary so people can recede naturally. `node test/blockWalks.mjs` checks the paths at intervals under 10 cm and follows the dogs through the sharpest turns. The native `neighborhoods` trips pass the porch, round the corner and test rides between the district and Addison.
+
 ## Rebuilding and testing
 
 From `work`, with the map data and Python dependencies configured, run `python3 geo/senecascan.py` to cache and align the returns, then `python3 geo/seneca.py`. The latter reads the Southgate snapshot from Git by default. Use `--input` to supply an equivalent pre-Seneca world. It writes `build/seneca/world.json` unless given `--output`. To edit the porch lantern and gateposts, run `blender -b --factory-startup -P geo/fixtures/bake.py -- senecaLantern senecaPost`. The editable files are under `build/fixtures`. Only the baked meshes are needed by the game.
