@@ -251,6 +251,15 @@ The first command builds one copy of the world in Node and draws a plan, front e
 
 The second command also captures up to three native views from unobstructed positions on the road and sidewalk. The cameras move if the street or its obstacles change. For an exact comparison after a survey edit, reuse the original JSON camera's first four values with `--at` and the last value with `--height`. The drawings and automatic cameras require current source and cannot be combined with `--app`.
 
+For a house that may have changed since the roof survey, compare the rendered triangles with Santa Clara County’s first-return and bare-earth grids. Run these from `work` using the survey Python environment. The first command requests a small area around 1536 Bryant. Omit `--download` to require cached data.
+
+```sh
+python3 geo/countygrid.py 128 1457 166 1490 --download --out build/bryant-grid.json
+python3 mac/view.py --front 66886 --heights build/bryant-grid.json --plan-only --out build/views/bryant
+```
+
+The three panels show survey height, game height and the difference on a common grid with the street at the bottom. Orange means the survey surface is higher. Check the sample counts in `heightCheck` before using the median. The comparison skips abrupt edges and samples below roof height. Tree canopies can still look like roofs, and the survey can predate a rebuild. Check street photos before revising the model. The grid and the drawings stay out of the game.
+
 To compare older compatible assets, pass `--app "path/to/Palo Alto in Autumn.app"`. This reads that app's resources with the current test renderer.
 
 For repeated captures with an existing native viewer such as `build/view` from `npm run view`, point `AUTUMN_READY` at its staged assets. The optional `--warm` step can run alongside sign printing once `scene.js`, `world.json`, `paths.bin` and the campus data are in place. Finish printing and keep all inputs stable during the viewer call.

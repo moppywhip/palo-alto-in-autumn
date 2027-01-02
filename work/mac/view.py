@@ -313,10 +313,11 @@ def stops():
     return json.loads(data)
 
 
-def frontages(ids, folder, *, third=False):
+def frontages(ids, folder, *, third=False, heights=None):
     """Make the CPU drawings and derive the three street-level poses."""
     result = subprocess.check_output([
-        'node', 'mac/frontage.mjs', str(folder), *map(str, dict.fromkeys(ids))
+        'node', 'mac/frontage.mjs', str(folder),
+        *(['--heights', str(heights)] if heights else []), *map(str, dict.fromkeys(ids))
     ], text=True)
     views = json.loads(result)
     if third:
@@ -354,6 +355,8 @@ def main():
     parser.add_argument('views', nargs='*', help='Stop IDs or view groups')
     parser.add_argument('--front', nargs='+', type=int, metavar='ID',
                         help='Draw the current building and find street, walk and side views')
+    parser.add_argument('--heights', type=Path, metavar='GRID',
+                        help='Compare --front roof geometry with a local countygrid.py export')
     parser.add_argument('--plan-only', action='store_true',
                         help='Only write the CPU drawings and measurements for --front')
     parser.add_argument('--jpeg', action='store_true', help='Save native shots in JPEG format')
@@ -378,6 +381,8 @@ def main():
         parser.error('--height needs an --at view')
     if args.app and not (args.app / 'Contents/Resources/scene.js').is_file():
         parser.error('Expected a Palo Alto in Autumn .app')
+    if args.heights and (not args.front or not args.heights.is_file()):
+        parser.error('--heights needs --front and a local height grid')
     if args.front and (args.app or any(i <= 0 for i in args.front)):
         parser.error('--front needs positive building IDs and the current workspace')
     if args.plan_only and (not args.front or args.views or args.at or args.benchmark or args.pan):
@@ -398,7 +403,7 @@ def main():
     if args.at:
         views['custom'] = args.at if args.height is None else [*args.at, args.height]
     if args.front:
-        views.update(frontages(args.front, args.out, third=args.third))
+        views.update(frontages(args.front, args.out, third=args.third, heights=args.heights))
         print('Plans and measurements in', args.out.resolve())
         if args.plan_only:
             return

@@ -212,6 +212,9 @@ class Incremental(unittest.TestCase):
             self.assertEqual(views['b17-walk'], [1, 2, 3, 0.1, 1.76])
             third = view.frontages([17], Path('test'), third=True)
             self.assertEqual(third['b17-walk'], [1, 2, 3, 0.1])
+            view.frontages([51, 17], Path('plan'), heights=Path('grid file.json'))
+            run.assert_called_with(['node', 'mac/frontage.mjs', 'plan', '--heights',
+                                    'grid file.json', '51', '17'], text=True)
 
     def test_observation_height_is_local_to_one_camera(self):
         args = type('Options', (), dict(quality=3, light=1, size=(1600, 1000), pan=0, third=False,

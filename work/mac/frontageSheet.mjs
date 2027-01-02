@@ -18,23 +18,15 @@ function line(ctx,c,width,points,fill=null){
 }
 const fill=(ctx,c,x,y,w,h)=>{color(ctx,c);ctx.fillRect(x,y,w,h)}
 
-// Orthographic projection of the near mesh. A small depth buffer keeps
-// returns, trim and roof breaks in the correct order even under an eave.
-function elevation(ctx,{report:r,f,mesh:b}){
- const W=1300,H=530,target=createCanvas(W,H),g=target.getContext('2d')
- const img=g.createImageData(W,H),depth=new Float32Array(W*H).fill(-Infinity)
- const xs=r.outline.map(p=>p[0]),mid=(min(...xs)+max(...xs))/2
- const scale=min(W/(max(...xs)-min(...xs)+2.65),H/(r.apex+1.3))
- const points=[]
- for(let i=0;i<b.vi;i++){
-  const [x,z]=f.local(b.v[5*i],b.v[5*i+2])
-  points.push([W/2+(x-mid)*scale,H-b.v[5*i+1]*scale,z])
- }
+// Project the same triangles onto elevation drawings and survey pixels.
+// A pixel centre at an integer grid position is sampled exactly once.
+export function depths(b,points,W,H,pixels=null,angle=0){
+ const depth=new Float32Array(W*H).fill(-Infinity)
  for(let j=0;j<b.ii;j+=3){
   const i=b.i[j],[x,y,z]=points[i],[a,d,h]=points[b.i[j+1]],[e,k,l]=points[b.i[j+2]]
   const ax=a-x,ay=d-y,bx=e-x,by=k-y,det=ax*by-ay*bx
   if(Math.abs(det)<1e-5)continue
-  const light=.74+.23*(b.n[4*i+1]/126)+.08*(b.n[4*i]*Math.cos(f.angle)+b.n[4*i+2]*Math.sin(f.angle))/126
+  const light=pixels ? .74+.23*(b.n[4*i+1]/126)+.08*(b.n[4*i]*Math.cos(angle)+b.n[4*i+2]*Math.sin(angle))/126:0
   const A=max(0,ceil(min(a,x,e))),B=min(W-1,floor(max(a,x,e)))
   const C=max(0,ceil(min(y,d,k))),D=min(H-1,floor(max(y,d,k)))
   for(let v=C;v<=D;v++)for(let u=A;u<=B;u++){
@@ -43,10 +35,27 @@ function elevation(ctx,{report:r,f,mesh:b}){
    const t=u+v*W,w=z+p*(h-z)+q*(l-z)
    if(depth[t]>=w)continue
    depth[t]=w
-   for(let c=0;c<3;c++)img.data[t*4+c]=light*b.c[i*4+c]
-   img.data[4*t+3]=255
+   if(!pixels)continue
+   for(let c=0;c<3;c++)pixels[t*4+c]=light*b.c[i*4+c]
+   pixels[4*t+3]=255
   }
  }
+ return depth
+}
+
+// Orthographic projection of the near mesh. A small depth buffer keeps
+// returns, trim and roof breaks in the correct order even under an eave.
+function elevation(ctx,{report:r,f,mesh:b}){
+ const W=1300,H=530,target=createCanvas(W,H),g=target.getContext('2d')
+ const img=g.createImageData(W,H)
+ const xs=r.outline.map(p=>p[0]),mid=(min(...xs)+max(...xs))/2
+ const scale=min(W/(max(...xs)-min(...xs)+2.65),H/(r.apex+1.3))
+ const points=[]
+ for(let i=0;i<b.vi;i++){
+  const [x,z]=f.local(b.v[5*i],b.v[5*i+2])
+  points.push([W/2+(x-mid)*scale,H-b.v[5*i+1]*scale,z])
+ }
+ depths(b,points,W,H,img.data,f.angle)
  g.putImageData(img,0,0)
  for(let y=0,step=max(1,ceil(50/scale));y<=r.apex+.1;y+=step){
   const h=470-scale*y/2

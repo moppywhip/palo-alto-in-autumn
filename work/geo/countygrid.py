@@ -8,6 +8,7 @@ from math import ceil, floor
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import urlencode
+import json
 import subprocess
 
 import numpy as np
@@ -62,7 +63,7 @@ def raster(kind, bounds, download):
         tmp.unlink(missing_ok=True)
 
 
-def sample(rect, download=False):
+def sample(rect, download=False, *, output=None):
     bounds = window(*rect)
     w,s,e,n = bounds
     top = raster('FirstReturnDSM',bounds,download)
@@ -75,15 +76,34 @@ def sample(rect, download=False):
     a,b,A,B = rect
     keep = (x>=a)&(x<A)&(z>=b)&(z<B)
     valid = (np.abs(top)<1e4)&(np.abs(ground)<1e4)
-    return np.column_stack([x,z,top.ravel(),ground.ravel()])[keep&valid.ravel()]
+    selected = keep & valid.ravel()
+    if output is not None:
+        save_heights(output, x, z, top-ground, selected)
+    return np.column_stack([x,z,top.ravel(),ground.ravel()])[selected]
+
+
+def save_heights(path, x, z, heights, selected):
+    """Retain the pixel-centre transform so the mesh can use the exact same grid."""
+    rows, cols = heights.shape
+    if not np.any(selected):
+        raise ValueError('No usable returns in that window')
+    # Centimetres retain the measured breaks without enormous decimal lists.
+    cm = np.zeros(heights.size, dtype=np.int32)
+    cm[selected] = np.rint(100 * heights.ravel()[selected])
+    cm[~selected] = -99999
+    record = dict(cols=cols, rows=rows, centre=[x[0], z[0]],
+                  across=[unit*co, unit*si], cm=cm.tolist())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, separators=(',', ':'), allow_nan=False))
 
 
 if __name__=='__main__':
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('bounds',type=float,nargs=4,metavar='m')
     parser.add_argument('--download',action='store_true')
+    parser.add_argument('--out', type=Path, help='Save a registered height grid for mac/view.py')
     args = parser.parse_args()
-    points = sample(args.bounds,args.download)
+    points = sample(args.bounds,args.download,output=args.out)
     if not len(points):
         raise ValueError('No usable returns in that window')
     h = points[:,2]-points[:,3]

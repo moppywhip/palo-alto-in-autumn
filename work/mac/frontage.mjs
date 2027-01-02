@@ -11,6 +11,7 @@ import {driveProfile,driveSlab} from '../src/driveways.js'
 import {World} from '../src/world.js'
 import {surveyHomes} from '../src/homeSurvey.js'
 import {localSites} from '../src/localSites.js'
+import {surveyGrid,drawHeights} from './frontageHeights.mjs'
 import {drawSheet} from './frontageSheet.mjs'
 
 const {hypot,min,max,abs,atan2}=Math
@@ -155,7 +156,7 @@ export function inspect(world,row){
  return {report,f,mesh}
 }
 
-export function describe(world,ids,folder){
+export function describe(world,ids,folder,grid=null){
  const rows=ids.map(id=>{
   const r=world.data.b.find(a=>a[0]===id)
   if(!r)throw Error('Building '+id+' is missing from the city survey')
@@ -167,6 +168,11 @@ export function describe(world,ids,folder){
   const item=inspect(world,row),{report:r}=item,base='b'+r.id
   const plan=drawSheet(world,item)
   writeFileSync(join(folder,base+'-plan.png'),plan)
+  if(grid){
+   const {summary,image}=drawHeights(grid,item)
+   r.heightCheck=summary
+   writeFileSync(join(folder,base+'-heights.png'),image)
+  }
   const json=JSON.stringify(r,(_,v)=>typeof v==='number'?round(v):v,1)
   writeFileSync(join(folder,base+'.json'),json+'\n')
   for(const [label,pose] of Object.entries(r.views))views[base+'-'+label]=pose
@@ -176,10 +182,15 @@ export function describe(world,ids,folder){
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const [folder,...ids]=process.argv.slice(2)
+ let grid=null
+ if(ids[0]==='--heights'){
+  const [,path]=ids.splice(0,2)
+  grid=surveyGrid(JSON.parse(readFileSync(path,'utf8')))
+ }
  if(!folder||!ids.length||ids.some(id=>!/^\d{1,10}$/.test(id)))
   throw Error('Expected a destination and numeric building IDs')
  setPrinter(()=>[0,0,1,1])
  const data=JSON.parse(readFileSync('geo/world.json','utf8'))
- const views=describe(new World(data),ids.map(Number),folder)
+ const views=describe(new World(data),ids.map(Number),folder,grid)
  process.stdout.write(JSON.stringify(views))
 }
