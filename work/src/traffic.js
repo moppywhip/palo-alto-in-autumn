@@ -86,7 +86,9 @@ function arrangeParked(world){
   entries.get(key).push([a,b])
   // On Lytton near the bend the same narrow drive serves the home
   // behind it (56830). Leave the curb cut and the full approach open.
-  if(rec[0]===56856)continue
+  // At the brick house on Escobita this apron doubles as the approach
+  // to the narrow gate beside the single garage. Preserve that path.
+  if(rec[0]===56856||rec[0]===67008)continue
   const r=rng(rec[0]*11.836)
   if(r()>.407)continue
   let model=pickCar(r),[L,W]=specs[model]

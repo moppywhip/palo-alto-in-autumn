@@ -27,6 +27,14 @@ The [city parcel lines](https://opengis.cityofpaloalto.org/OpenGisData/) turn sl
 
 The positions of the gate leaves, hardware, plant species, paint and details hidden behind foliage are estimates. The game keeps the survey tree near the back garage and parks the car far enough forward to walk around its tail. Run `node test/escobita.mjs` from `work` to check both sidewalks, the gates, all four curb openings, the parked cars and the match between the rendered panels and collision geometry at all three drawing distances.
 
+### The brick front and white gable garage
+
+The earlier model treated the entire house as stucco. A street photograph supplied for comparison shows a long brick wall with green board shutters and a perforated panel beside the window. A taller white wing rises behind it. A single white gable garage sits back from the house, with six panes above the door and a narrow iron gate beside it. The pavers flare toward the gate. The white garden wall carries railings and ends at two brick piers. The foliage in front of the wall hides most of the path from the street.
+
+The roof returns locate the change of wall, chimney, garage ridge and inset upper roof. Near the garage the masonry starts about 1.15 m in from the end of the city outline. The house and garage now have separate outlines, roofs and collision geometry. The low garden, raised path, gate and two sets of steps share their heights with the walking surface. The approach is kept clear of generated cars. The path behind the foliage, open angle of the gate, hidden windows, rear finishes and exact planting are estimates. The photograph remains outside the repository and game.
+
+Use `python3 mac/view.py escobita` for the paired approaches, garden and street perspectives. The view called `brick` looks across the garage toward the front wall. For the original wide framing add `--size 1916 718 --fov 32.6 --time 25 --light 1`.
+
 ## The three Castilleja gardens
 
 On the east side of Castilleja, three consecutive lots are each 18.29 m wide and 30.48 m deep. The [city parcel survey](https://opengis.cityofpaloalto.org/OpenGisData/) sets the lines between the houses. The 2020 roof survey gives the two gables, their valley and the steep roof over the middle house. The 2026 county aerial view shows where each driveway meets the building. Two January 11, 2025 photographs by **pixelpete** on Mapillary supply the street details.

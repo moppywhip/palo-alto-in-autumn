@@ -26,7 +26,6 @@ export function prepareEscobita(data){
   const id=row[0],drive=drives[id]
   if(drive)row[11][2][3]=drive.slice()
   if(id===49881)row[11][4][1]=[0] // Replaced by the return to the small garage.
-  if(id===67008)row[11][4][0]=[0] // Leave room next to the hedge for the gate.
  }
  const f=street(null)
  clearUnderstory(data,(x,z)=>{
@@ -140,25 +139,6 @@ function east(f,l,g,r,wall,hedge){
  }
 }
 
-function longHouse(f,l,g,r,wall,hedge){
- // Pick up the existing rear hedge south of the long house. No crossing
- // panel or hedge across the access to the detached garage at the north.
- hedge(22.808,-15.936,22.808,-21.814,1.576,ivy,.787)
- hedge(15.716,-15.959,19.638,-15.932,.814,myrtle,.758)
- wall(20.246,-21.863,23.177,-21.863,1.657,0x76513c,[.234,1.197])
- wall(-4.179,-26.651,-2.873,-26.651,1.749,cedar,[0,1.306])
- if(g||!l)return
- f.flat(4.933,.117,-20.002,15.189,1.39,0x694c35,M.SOIL)
- for(let k=0;k<19;k++){
-  const x=-2.061+k*.771,z=-20.014-.016*x
-  bush(f,x,.121,z,.771,r.b(.842,1.262),k%2?myrtle:ivy,r,l)
- }
- for(let k=0;k<8;k++){
-  const x=15.73+.563*k
-  bush(f,x,.126,-20.327,.649,r.b(.779,1.561),k%2?ivy:0x475532,r,l)
- }
-}
-
 function south(f,l,g,r,wall,hedge){
  wall(36.477,13.813,32.51,13.813,1.821,0x976946,[2.005,1.24])
  hedge(36.125,3.134,36.347,8.835,1.214,myrtle,.586)
@@ -166,7 +146,7 @@ function south(f,l,g,r,wall,hedge){
  for(let k=0;k<7;k++)bush(f,18.538,.123,1.986+k*1.401,.283,.513,myrtle,r,l)
 }
 
-export const escobitaYards={49936:blue,49897:court,49881:east,67008:longHouse,49902:south}
+export const escobitaYards={49936:blue,49897:court,49881:east,49902:south}
 export function escobitaYard(plan,b,l,g){
  const f=street(b),r=rng(3932)
  const wall=(...args)=>screen(f,l,g,r,...args)
