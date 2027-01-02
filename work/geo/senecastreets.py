@@ -184,7 +184,7 @@ def junctions(data, axes):
 def ramps(data, junctions):
     # Fit both sides of the join in one pass without re-cutting any
     # of the city's existing landings at Fulton and Middlefield.
-    from ramps import bake
+    from ramps import district
     ids = {}
     for key in ['s','k']:
         ids[key] = []
@@ -192,22 +192,12 @@ def ramps(data, junctions):
             p = row[1] if key=='s' else row
             if max(p[::2])>996 and min(p[1::2])<478 and max(p[1::2])>-170:
                 ids[key].append(i)
-    subset = {k:[data[k][i] for i in indices] for k,indices in ids.items()}
     # The four marked crossings on each side of Guinda share an
     # angled fan per corner. Fit from the curb bisector, preserving
     # both the actual paint widths and the traffic control records.
     corners = [[x,z,[a[:4] for a in group],0,[]] for x,z,group,*_ in junctions]
-    subset.update(i=corners, b=[b for b in data['b'] if max(b[4][::2])>994],
-                  t=[t for t in data['t'] if t[0]>994])
-    bake(subset, extended=True)
-    for key,store in [('s','cutwalk'), ('k','cutcurb')]:
-        for i,row in subset[store].items():
-            index = str(ids[key][int(i)])
-            if index in data[store]:
-                raise ValueError(f'Corner already occupied at {store} {index}')
-            data[store][index] = row
-    for ramp in subset['diagonal']:
+    diags = district(data,ids,corners,[b for b in data['b'] if max(b[4][::2])>994],
+                     [t for t in data['t'] if t[0]>994])
+    for ramp in diags:
         if -20 < ramp[1] < 307:
             ramp.append('yellow')
-    for key in ['diagonal','ramps']:
-        data[key].extend(subset[key])

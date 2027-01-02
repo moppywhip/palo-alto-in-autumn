@@ -132,6 +132,24 @@ def bake(d, *, extended=False, aprons=(), landings=None):
     d['cutwalk']=cutwalk
     d['cutcurb']=cutcurb
     print('Lowered',len(ramps),'landings at marked crossings, cut',len(cutwalk),'walk polygons,',len(cutcurb),'curbs')
+
+
+def district(data, ids, corners, buildings, trees):
+    """Fit landings to selected tiles without changing citywide cut indices."""
+    subset = {k:[data[k][i] for i in indices] for k,indices in ids.items()}
+    subset.update(i=corners,b=buildings,t=trees)
+    bake(subset, extended=True)
+    for key,store in [('s','cutwalk'), ('k','cutcurb')]:
+        for i,row in subset[store].items():
+            index = str(ids[key][int(i)])
+            if index in data[store]:
+                raise ValueError(f'Corner already occupied at {store} {index}')
+            data[store][index] = row
+    for key in ['diagonal','ramps']:
+        data[key].extend(subset[key])
+    return subset['diagonal']
+
+
 if __name__=='__main__':
     city=get('world')
     for j in city['i']:

@@ -32,26 +32,32 @@ extent = feet_bounds(footprint.buffer(25, join_style=2))
 
 def map_layers():
     """Read only public map features used to lay out the new blocks."""
-    import json
-    from base import ll, src, trans, x0, y0
     from southscan import folder
-    import osmium
-
     cache = folder/f'map-evergreen-{oxford_north}-{abs(terrace_west)}-{lowell_east}-{lowell_south}.json'
+
+    def relevant(x, z):
+        return (terrace_west-22 < x < lowell_east+22 and 1310 < z < 2840
+                and (x > -854 or z > oxford_north - 5)
+                and (x < 562 or z < lowell_south+22))
+
+    return survey_layers(cache,relevant)
+
+
+def survey_layers(cache, relevant):
+    """Select the same labelled features for any local street survey."""
+    import json
+    import osmium
+    from base import ll, src, trans, x0, y0
+
     if cache.is_file():
         return json.loads(cache.read_text())
-    folder.mkdir(parents=True, exist_ok=True)
+    cache.parent.mkdir(parents=True, exist_ok=True)
     mx, my = trans.transform(x0, y0, direction='INVERSE')
     labels = ('name', 'building', 'building:levels', 'footway', 'tunnel', 'bridge',
               'highway', 'barrier', 'amenity', 'railway', 'access', 'bicycle', 'service',
               'parking', 'leisure', 'surface', 'sport', 'shop', 'addr:housenumber',
               'addr:street', 'crossing', 'public_transport', 'man_made', 'natural')
     ways, nodes = [], []
-
-    def relevant(x, z):
-        return (terrace_west-22 < x < lowell_east+22 and 1310 < z < 2840
-                and (x > -854 or z > oxford_north - 5)
-                and (x < 562 or z < lowell_south+22))
 
     class Handler(osmium.SimpleHandler):
         def node(self, node):

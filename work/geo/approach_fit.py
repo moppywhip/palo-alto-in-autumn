@@ -209,9 +209,15 @@ def fit(data):
     if data.get('approachFit'):
         return
     edits(data)
+    fit_entries(data,data['b'])
+    data['approachFit'] = True
+
+
+def fit_entries(data, rows):
+    """Adjust only the supplied homes against the finished road and walk layers."""
     roads,walks = surfaces(data,1),surfaces(data,2)
     changed = Counter()
-    for row in data['b']:
+    for row in rows:
         if (row[1] not in (0,1) or len(row)<12 or not row[11] or
                 len(row[11])<3 or not 0<=row[5]<len(row[4])//2):
             continue
@@ -228,5 +234,4 @@ def fit(data):
                 changed['back']+=1
             if axis.drive(site[2],row[6]):
                 changed['drive']+=1
-    data['approachFit'] = True
     print('Residential approaches',dict(changed))
