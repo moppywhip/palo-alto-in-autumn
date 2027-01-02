@@ -12,7 +12,7 @@ import numpy as np
 from source import work, cache, correct, inputs, prepare_basis
 from gltf import Model, streets, E, S
 from bake import V, gamma, datum, pitch
-from boundary import belongs, offset
+from boundary import belongs, offset, yale
 import south
 import courtyard
 import memorial_room
@@ -151,6 +151,7 @@ def locations(keys,bounds,models):
     keep=(x>=xmin)&(z>=zmin)&(x<xmax)&(z<zmax)&(W>0)&(H>0)
     keep &= belongs(x,z)
     y+=offset(x,z)
+    yale.planting(x,y,z,keep)
     # The survey puts the roots of a mature oak in the pullout.
     # Place the tree on the inside edge of the bay, under the crown
     # visible in the county orthophoto. The trunk position is estimated.

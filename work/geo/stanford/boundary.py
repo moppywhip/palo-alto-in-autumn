@@ -12,6 +12,7 @@ import shapely as sh
 
 from source import work
 from streetscape import faces as pieces, palo
+from college_terrace import Yale
 
 outline = np.array(json.loads(subprocess.check_output(
     ['node','--input-type=module','-e',
@@ -22,10 +23,18 @@ if not campus.is_valid:
 walk=sh.LineString(outline[:-2])
 sh.prepare(campus)
 sh.prepare(walk)
-survey=campus.difference(palo.seam)
-seams=sh.MultiLineString([walk,palo.seam.exterior])
+# Last westward turn before the straight run past Wellesley.
+elbows=np.flatnonzero((outline[1:,1]==outline[:-1,1]) & (outline[1:,1]>1500) &
+                        (outline[1:,0]<outline[:-1,0]))
+west,elbow=outline[elbows[0]+1]
+yale=Yale(elbow)
+survey=campus.difference(palo.seam).difference(yale.seam)
+seams=sh.MultiLineString([walk,palo.seam.exterior,yale.seam.exterior])
 sh.prepare(survey)
 sh.prepare(seams)
+south_edge=outline[(outline[:,1]>=1404)&(outline[:,1]<=elbow)&(outline[:,0]>west)]
+# Limit the extra terrain work to the width of the graded slope.
+west_limit=west-210
 
 
 def belongs(x,z):
@@ -96,12 +105,48 @@ def quarry_offset(x,z):
     return result
 
 
+# Bare earth samples along the southern join, in the campus height datum.
+# Each profile follows one side of the elbow in campusBoundary.js. Keep the
+# heights of the common corners identical so that the two corrections meet.
+camino_profile=np.array([
+    (1404,-4.62),(1500,-5.33),(1600,-5.84),(1680,-5.99),(1720,-6.22),
+    (1760,-6.40),(1800,-6.54),(1860,-6.28),(1900,-6.51),(1960,-6.77),
+    (2040,-6.90),(2080,-7.09),(2110,-7.42),(2140,-7.07)])
+avenue_profile=np.array([
+    (808.903,-7.07),(834,-7.02),(875,-6.87),(918,-6.70),(945,-6.55),
+    (995,-6.37),(1040,-6.33),(1110,-6.24),(1153,-6.07)])
+wellesley_profile=np.array([
+    (2140,-6.07),(2168,-5.78),(2200,-6.12),(2250,-6.38),(2290,-6.34),
+    (2320,-6.43),(2355,-6.94),(2400,-7.01),(2460,-7.31),(2486,-7.45)])
+
+
+def southern_rise(x,z):
+    """Align the hillside with the city along El Camino, Yale and Wellesley.
+
+    The street edge turns twice. Use the distance to either arm so the
+    two raised strips blend into one at Stanford Avenue, without lifting
+    a house or a tree twice. Extend the profile inland, feathering the
+    difference into the source slopes beyond the first row of buildings.
+    """
+    edge=np.interp(z,south_edge[:,1],south_edge[:,0])
+    corner=np.hypot(np.maximum(0.,west-x),np.maximum(0.,elbow-z))
+    depth=np.minimum(np.maximum(0.,edge-x),corner)
+    soil=np.interp(z,*camino_profile.T)
+    soil+=(np.interp(-x,*avenue_profile.T)-avenue_profile[0,1])*fade((z-1810.)/320.)
+    soil+=np.interp(z,*wellesley_profile.T)-wellesley_profile[0,1]
+    return (.105-soil)*(1.-fade((depth-22.)/184.))
+
+
 def offset(x,z):
-    x=np.asarray(x)
-    z=np.asarray(z)
+    x,z=np.broadcast_arrays(x,z)
     verge=-410.-.157*z-x
     road=np.interp(z,*datum_line.T)
-    rise=(.105-road)*(1.-fade((verge-16)/113))*fade((z+250.)/52)*(1.-fade((z-1614)/210.))
+    rise=(.105-road)*(1.-fade((verge-16)/113))*fade((z+250.)/52)
+    idx=np.flatnonzero((z>1453)&(x>west_limit))
+    if idx.size:
+        rise=np.asarray(rise)
+        east,south=x.flat[idx],z.flat[idx]
+        rise.flat[idx]+=(southern_rise(east,south)-rise.flat[idx])*fade((south-1453.)/150.)
     north=fade((-z-17.)/143.)
     rise=rise*(1.-north)+north*quarry_offset(x,z)
     # Keep the center of Palm Drive level through the two masonry portals.
@@ -218,10 +263,23 @@ def clip_faces(v,indices_to_clip,region):
 def cut(v,ix,name):
     """Retain inside faces. Split crossings with original interpolated UVs."""
     x,y,z=v['p'].T
-    probe=(x> -1330)&(z>-1150)&(z<2900)
+    probe=(x>west_limit)&(z>-1150)&(z<2900)
     if not probe.any():
         return v,ix
     y[probe]+=offset(x[probe],z[probe])
+    if name in ('grass','earth'):
+        # Depressions near Serra and Stanford Avenue come up
+        # against flat city turf. Finish the bank over the last few metres.
+        lip=np.flatnonzero(((x> -718)&(x< -696)&(z>1720)&(z<1754)) |
+                           ((x> -814)&(x< -790)&(z>2081)&(z<2106)))
+        if len(lip):
+            depth=np.interp(z[lip],south_edge[:,1],south_edge[:,0])-x[lip]
+            y[lip]+=(.105-y[lip])*(1.-fade((depth-.26)/10.))
+    # The raised landing at the Wellesley return can otherwise create
+    # an unwalkable step half a metre past the first row of cut vertices.
+    if name=='ground_3abfe81c':
+        landing=np.flatnonzero((x> -1093)&(x< -1060)&(z>=2133)&(z<=2140))
+        y[landing]+=(.139-y[landing])*fade((z[landing]-2133.)/5.)
     in_zone=np.ones(len(v),bool)
     in_zone[probe]=sh.contains_xy(survey,x[probe],z[probe])
     inside=in_zone[ix]
@@ -248,10 +306,10 @@ def cut(v,ix,name):
     a,b,c=extra['p'].T
     ends=sh.distance(walk,sh.points(a,c))<.0003
     if name not in ('ground_d6dbdbbe','ground_4afa2c9e'):
-        # The playable city ends at z=1453. Beyond Southgate there
-        # is no adjoining flat street to meet. Snapping the last row
-        # of hillside vertices to it creates a false six-metre bank.
-        weight=1.-fade((c[ends]-1614.)/210.)
-        b[ends]+=(border_height(name)-b[ends])*weight
+        b[ends]=border_height(name)
+        if name=='ground_3abfe81c':
+            b[ends & (a> -1093) & (a< -1060) & (c>2139.)]=.139
+    if c.max()>2103 and c.min()<2141:
+        yale.join(a,b,c,name)
     result=np.vstack((ix[keep],np.arange(len(v),len(v)+len(extra),dtype='<u4').reshape((-1,3))))
     return np.concatenate([v,extra]),result

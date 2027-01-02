@@ -689,7 +689,7 @@ class District:
                     asphalt=self.library.add(source,{'name':'oval_asphalt'},category)
                     v['c'][dark,3]=asphalt%256
                     v['n'][dark,3]=asphalt//256-64
-            elif category=='buildings' and v['p'][:,0].max()>-1260.:
+            elif category=='buildings' and v['p'][:,0].max()>boundary.west_limit:
                 # A building placed on a slope moves rigidly with its foundation.
                 v['p'][:,1]+=boundary.offset(*streets(x,z))
             self.triangles[category]+=len(ix)
@@ -876,6 +876,10 @@ def main():
     for patch in [boundary.palo,scene.oval,scene.museum]:
         patch.draw()
         scene.overlay(getattr(patch,'source',patch),patch.write(),'ground','pavement')
+    if scene.in_bounds(*boundary.yale.origin):
+        boundary.yale.draw()
+        scene.overlay(None,boundary.yale.write(),'ground','College Terrace paving')
+        scene.overlay(None,boundary.yale.fixtures(),'buildings','Yale stop signs')
     if scene.oval.streets:
         scene.overlay(None,palm_signs.fixtures(scene.oval),'buildings','Palm Drive signs')
     underlay.fit(scene)
