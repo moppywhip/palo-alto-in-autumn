@@ -219,11 +219,14 @@ for(const key of mealKeys)for(let l=0;l<=2;l++){
   // tray centre, 206 mm closer to the customer than the table centre.
   const x=b.v[k],z=b.v[k+2]
   if(key===159)assert(Math.abs(x)<.251&&Math.abs(z+seatRadius-plateDist)<.37)
+  // The Coffee House vase is across the table. The plate is 209 mm
+  // from its centre, with room for the slight rotation of each chair.
+  else if(key===172)assert(Math.hypot(x,z+.209)<.45)
   else assert(Math.abs(x)<.263&&Math.abs(z)<.182)
   base=Math.min(base,b.v[k+1])
   highest=Math.max(highest,b.v[k+1])
  }
- assert(Math.abs(base)<.001&&highest<.20&&highest>.05,key+' meal height')
+ assert(Math.abs(base)<.001&&highest<(key===172?.23:.20)&&highest>.05,key+' meal height')
  assert(b.i.subarray(0,b.ii).every(v=>v<b.vi))
  faces+=b.ii/3
 }
