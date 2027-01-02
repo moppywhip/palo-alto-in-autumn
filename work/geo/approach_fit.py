@@ -118,9 +118,9 @@ class Approach:
     def back(self,plan):
         """Do not assume the lot continues behind a corner bungalow."""
         lane = plan[3]
-        if not lane or len(lane)!=2 or lane[1]<.6:
+        if not lane or len(lane) not in (2,3) or lane[1]<.6:
             return False
-        x,reach = lane
+        x,reach = lane[:2]
         stops = []
         for dx in (-1.462,0,1.462):
             start = self.origin+(x+dx)*self.u
@@ -137,9 +137,9 @@ class Approach:
 
     def drive(self,plan,guess):
         lane = plan[3]
-        if not lane or len(lane)!=2:
+        if not lane or len(lane) not in (2,3):
             return False
-        x,reach = lane
+        x,reach = lane[:2]
         band = self.profile(x)
         if not band:
             return False
@@ -160,7 +160,9 @@ class Approach:
         # conservative slab end if a pole/tree prevents a curb cut.
         ramp = min(1.424,outer-inner-1.117) if direct else 0
         flat = min(outer-.113,inner+.391,toe-.237)
-        lane.extend((None,[round(t,3) for t in (curb,inner,ramp,flat)]))
+        if len(lane)==2:
+            lane.append(None)
+        lane.append([round(t,3) for t in (curb,inner,ramp,flat)])
         return True
 
 

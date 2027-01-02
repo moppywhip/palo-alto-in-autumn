@@ -5,12 +5,13 @@
 /** @import {Detail,Placement} from '../types/geometry.js' */
 /** @import {Obstacles} from './obstacles.js' */
 import {M,pi,tint,rng} from './palette.js'
+import {carriageDoor} from './carriageDoor.js'
 import {site,apron,ash,solids,wall} from './calAshPlan.js'
 import {cover,infill,window} from './calCollegeTimber.js'
 import {paint} from './motors.js'
 import {motorCourt} from './calCambridgePublic.js'
 import {tuft,bush} from './garden.js'
-const ivory=0xe5dcc4,cedar=0x755a43,metal=0x716f61
+const ivory=0xe5dcc4,cedar=0x755a43
 const q=ash(null),north=apron(),south=apron(),pad=.16
 north.put(q,[290.441,-182.744,293.144,-182.738,293.26,-174.781,292.878,-173.649,292.972,-165.152,
  293.541,-163.317,296.931,-161.498,297.617,-158.079,294.007,-157.974,293.679,-156.987,
@@ -23,30 +24,6 @@ north.slab(289.788,297.61,-151.412,-157.529,0xa59988,M.CONCRETE,.143)
 south.slab(275.661,283.014,-151.623,-158.409,0xb6a58d,M.CONCRETE,.144)
 const parked=motorCourt([],pad,[[291.763,-176.691,pi/2-.009,3,paint[12],pad+.002]])
 
-/**
- * @param {Frame} p @param {Detail} l @param {number} width
- * @param {number} finish @param {number} panels
- */
-export function carriageDoor(p,l,width,finish,panels){
- const trim=tint(finish,1.187)
- p.box(0,1.213,.031,width+.194,2.264,.131,trim,M.PLANK,29)
- p.front(0,1.191,.102,width+.038,2.069,0x4f493f,M.MATTE)
- p.front(0,1.193,.114,width,2.027,finish,M.PLANK)
- if(!l)return
- for(let j=-1;j<=1;j++)p.front(0,1.19+j*.501,.128,width,.016,0x72685a,M.MATTE)
- const dx=width/panels
- for(let j=0;j<panels;j++){
-  const x=(j-(panels-1)/2)*dx
-  p.box(x,1.921,.137,dx-.135,.318,.033,tint(finish,.85),M.PLANK,29)
-  p.front(x,1.937,.16,dx-.203,.236,0x696f67,M.WINDOW)
-  if(l===2)for(let k=0;k<3;k++){
-   p.box(x,.442+.496*k,.132,dx-.114,.355,.026,tint(finish,.812),M.PLANK,31)
-   p.front(x,.447+.496*k,.151,dx-.181,.287,tint(finish,1.024),M.PLANK)
-  }
- }
- p.box(0,.859,.164,.211,.066,.068,metal,M.METAL)
- p.box(0,.181,.158,width,.051,.032,0x393a34,M.IRON)
-}
 /** @param {Frame} f @param {Detail} l @param {number} count */
 function boardFence(f,l,count){
  for(let i=0;i<count;i++){

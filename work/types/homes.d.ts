@@ -18,9 +18,15 @@ interface Plan {
  color:number
  side:Material
  shingles:number
+ finish?:Material
+ flatColor?:number
+ noVents?:boolean
+ sill?:number
  ceiling:number
  step:[x:number,width:number,count:number,run:number]
  landing?:number
+ walkable?:boolean
+ stepBase?:number
  walk:number
  walkMaterial?:Material
  curved?:boolean

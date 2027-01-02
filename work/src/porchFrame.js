@@ -7,6 +7,7 @@ import {clearance,roof,roofProfile,wall} from './roof.js'
 import {sash} from './carpentry.js'
 import {course,transomDoor} from './woodwork.js'
 import {frontGarden} from './frontgarden.js'
+import {registerStoop,overhang,stairRise} from './stoops.js'
 
 const shade=0x41372f,rock=0x897e6e
 export const wood=(f,x,y,z,w,h,d,c)=>f.box(x,y,z,w,h,d,c,M.PLANK)
@@ -226,13 +227,15 @@ export function frontWalk(f,o,l,nav){
  const d=n*t,rail=o.rail,side=rail==='box'
  const paint=o.railColor??o.trim,c=o.treads??0xa49b8d
  if(nav){
-  nav.rect(f,x,(d+.103)*.5,w+(rail?.342:.032),d+.121,.047)
+  if(o.walkable&&nav.stoops)registerStoop(nav.stoops,nav,f,o)
+  else nav.rect(f,x,(d+.103)*.5,w+(rail?.342:.032),d+.121,.047)
   return
  }
- const q=f.sub(x,.087),rise=(B-.136)/n
- for(let i=0;i<(l?n:1);i++){
-  const top=B-i*rise,z=l?t*(i+.5):d*.5
-  q.box(0,top*.5+.02,z,w,top-.047,l?t:d,c,o.stepMaterial??M.CONCRETE,29)
+ const q=f.sub(x,overhang),rise=stairRise(B,n,o.stepBase)
+ const fullFlight=l||o.walkable
+ for(let i=0;i<(fullFlight?n:1);i++){
+  const top=B-i*rise,z=fullFlight?t*(i+.5):d*.5
+  q.box(0,top*.5+.02,z,w,top-.047,fullFlight?t:d,c,o.stepMaterial??M.CONCRETE,29)
   if(l){
    q.box(0,top-.016,z+.007,w+.031,.045,t+.035,tint(c,1.14),M.STONE,53)
    if(l===2)q.front(0,top-.058,z+t/2+.004,w-.005,.028,tint(c,.783))

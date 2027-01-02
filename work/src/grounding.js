@@ -200,6 +200,7 @@ export class Grounds extends Obstacles{
   if(!prepared)prepareGround(data)
   this.layers=new Map();this.paths=new Map();this.city=data
   this.landings=new Map();this.drives=[]
+  this.stoops=new Map()
   for(let [x,z,a,w] of data.ramps||[])index(this.landings,x-2,z-2,x+2,z+2,[x,z,cos(a),sin(a),w])
   reserveDiagonal(this,(x,z,k)=>index(this.landings,x-3.9,z-3.9,x+3.9,z+3.9,k))
   for(let pair of data.s){
@@ -436,7 +437,13 @@ export class Grounds extends Obstacles{
   if(terrace!==null)return terrace
   const court=laneDGrade(x,z)??ramonaGrade(x,z)??ramonaCornerGrade(x,z)??ramonaAddisonGrade(x,z)??universityGrade(x,z)??courtHeight(x,z)??websterGrade(x,z)??byronGrade(x,z)??churchGrade(x,z)??eastHeight(x,z)??localGrade(x,z)
   if(court!==null)return court
-  let cuts=this.landings.get(hash(x,z))
+  const key=hash(x,z)
+  const stoops=this.stoops?.get(key)
+  if(stoops)for(const floor of stoops){
+   const h=floor(x,z)
+   if(h!==null)return h
+  }
+  let cuts=this.landings.get(key)
   if(cuts)for(let p of cuts){
    let grade=onRamp(p,x,z)
    if(grade!==null)return grade

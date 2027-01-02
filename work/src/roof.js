@@ -58,7 +58,7 @@ export function roof(b,row,l,palette){
   if(!tris.length)continue
   if(height&&palette.type&&row[1]!==5)upperRoom(q,local,[D,E,...loops],palette,l)
   const f=height?side:k<.027?M.GRAVEL:finish
-  const shade=height?color:k<.027?tint(shingles,1.092):shingles
+  const shade=height?color:k<.027?(palette.flatColor??tint(shingles,1.092)):shingles
   const sz=height?scales[f]:isTile?2.124:2.737,rise=hypot(1,k)
   let ids=loops.flat()
   b.space(ids.length*(l?2:1),tris.length*(l?6:3))

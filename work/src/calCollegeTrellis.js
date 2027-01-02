@@ -6,7 +6,7 @@
 /** @import {Obstacles} from './obstacles.js' */
 import {M,pi,tint,rng} from './palette.js'
 import {site,wall,solids} from './calAshPlan.js'
-import {carriageDoor} from './calCollegeGarages.js'
+import {carriageDoor} from './carriageDoor.js'
 import {cover,infill,window} from './calCollegeTimber.js'
 import {bush,tuft,pots} from './garden.js'
 import {facet,square} from './willowApproachCraft.js'

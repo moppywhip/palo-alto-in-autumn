@@ -2,6 +2,7 @@
 // parcels. An identified style from the Professorville survey takes priority.
 // The other assignments, colors and window divisions are interpretations.
 import {M,hypot,abs,max,min,clamp,round,rng} from './palette.js'
+import {southgateRoof} from './southgateFinishes.js'
 import {recess} from '../geo/recess.js'
 import {Frame,edge} from './mesh.js'
 import {clearance,roofProfile} from './roof.js'
@@ -67,6 +68,8 @@ export function finishes(rec){
  }else if(type==='new'){
   base=r.b(.388,.593);panes=r.pick([2,-2,2,3]);trim=r.pick([trim,trim,0x393938])
  }
+ const covering=southgateRoof(rec[0])
+ if(covering){finish=covering.finish;shingles=covering.shingles}
  const foundation=r.pick([0x877967,0x897970,0xa8967e,0xaa967b,0xae9c8c,0x856956])
  const glass=r.pick([0x919d9c,0xa2a69c,0x899696,0x8a8f90,0x9ca4a1,0x9ba4a3])
  return {type,year,craft,classical,mission,low,color,trim,accent,base,foundation,panes,glass,shingles,door,side,finish,french}

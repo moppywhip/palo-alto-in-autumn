@@ -25,8 +25,16 @@ class Surface:
         return np.r_[self.support[:,:2].min(axis=0),self.support[:,:2].max(axis=0)]
 
 class Survey:
-    def __init__(self,path='geo/roofs.npy'):
-        self.cloud=np.load(path)
+    def __init__(self,path='geo/roofs.npy', *, bounds=None):
+        # A small infill survey needs only returns near its outlines. Keep
+        # the same record order as the full survey without constructing a
+        # second citywide point index in memory.
+        cloud=np.load(path,mmap_mode='r' if bounds is not None else None)
+        if bounds is not None:
+            west,north,east,south=bounds
+            x,z=cloud[:,0],cloud[:,1]
+            cloud=cloud[(x>=west)&(x<=east)&(z>=north)&(z<=south)]
+        self.cloud=cloud
         if not np.isfinite(self.cloud).all():raise ValueError('Invalid point')
         self.index=cKDTree(self.cloud[:,:2])
     def building(self,rec):
