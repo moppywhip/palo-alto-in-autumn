@@ -23,6 +23,7 @@ import {lincolnArcade} from './lincolnArcade.js'
 import {lincolnCourt} from './lincolnCourt.js'
 import {waverleyStucco} from './lincolnStucco.js'
 import {southgateFronts} from './southgateFronts.js'
+import {prepareEscobita} from './escobitaYards.js'
 import {bryantVeranda,churchillTree} from './bryantVeranda.js'
 import {bryantDormer} from './bryantDormer.js'
 import {bryantMission,terracePalms} from './bryantMission.js'
@@ -40,6 +41,7 @@ for(const street of [addisonPlans,emersonPlans,kingsleyPlans,embarcaderoPlans,me
 export function prepareHomes(data){
  if(data.surveyHomes)return
  data.surveyHomes=true
+ prepareEscobita(data)
  lincolnPalms(data)
  melvillePalms(data)
  bryantPalms(data)

@@ -23,7 +23,7 @@ const wall={color:plaster,side:M.STUCCO,shingles:slate,trim,sill:trim,foundation
 export const escobitaCourt={
  49897:{...wall,inset:[door-.966,door+.966,.947],base:step,ceiling:2.877,
   step:[door,1.601,2,.356],landing:.388,walkable:true,stepBase:.145,treads:stone,deck:stone,
-  walk:stone,curved:true,sideLights:{1:false,6:false},detail:front}
+  walk:stone,curved:true,sideLights:{1:false,6:false},fenceGaps:[1,2],detail:front}
 }
 
 /** @param {Frame} f @param {Detail} l */

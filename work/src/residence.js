@@ -7,6 +7,7 @@ import {wall,roof,clearance} from './roof.js'
 import {veranda,hood} from './recess.js'
 import {portico} from './veranda.js'
 import {frontGarden} from './frontgarden.js'
+import {eastEscobita,escobitaBay} from './escobitaYards.js'
 
 function bay(f,x,y,w,h,o,l){
  const q=f.sub(x,0),W=w*.5,b=w*.296,z=w*.217
@@ -187,6 +188,7 @@ function windows(f,w,i,prof,row,o,en,street,l){
 }
 export function residence(b,row,l,nav,estimated,garage){
  let o=finishes(row),en=entry(b,row,o)
+ if(row[0]===49881)eastEscobita(o,en,nav)
  if(nav){
   if(en.door&&en.depth>.46){
    if(en.cover)nav.rect(en.f,en.px,en.d*.5,en.width,en.d,.091)
@@ -207,6 +209,7 @@ export function residence(b,row,l,nav,estimated,garage){
    if(l&&i===iz)garage(f,e.w,h,false,o.color,o.trim,l)
    continue
   }
+  if(id===49881&&i===15){escobitaBay(f,l);continue}
   let street=i===iz||visible.includes(i)
   windows(f,e.w,i,prof,row,o,en,street,street?l:l===2?1:0)
  }

@@ -1,4 +1,5 @@
 import {surveyHomes,surveyHome} from './homeSurvey.js'
+import {escobitaYard,escobitaYards} from './escobitaYards.js'
 import {emersonNorth} from './hawthorneFronts.js'
 import {bryantNorth} from './bryantNorth.js'
 import {alma235} from './alma235.js'
@@ -116,6 +117,7 @@ function estimate(b,row,l,o){
 }
 export function house(b,record,level,nav=null){
  const [id,kind,h,rise,p,iz,ds,visible,tag,plan]=record
+ if(escobitaYards[id])escobitaYard(escobitaYards[id],b,level,nav)
  if(surveyHomes.has(id))return surveyHome(b,record,level,nav)
  if(emersonNorth[id])return emersonNorth[id](b,record,level,nav)
  if(bryantNorth[id])return bryantNorth[id](b,record,level,nav)

@@ -17,6 +17,16 @@ I used January 2025 street views by **pixelpete** on Mapillary to check these ap
 - [Escobita north of the shared driveway](https://www.mapillary.com/app/?pKey=1331926248117537&focus=photo) has two separate flights of steps. The first brings the walk up to the sloped grass banks. The second reaches the porch beneath the small gable. The upper wall continues over the low roof at the entrance.
 - [The adjoining house](https://www.mapillary.com/app/?pKey=1341738543861696&focus=photo) has a low front room, a higher band of windows, two small deciduous trees and a hedge. [The shared lane](https://www.mapillary.com/app/?pKey=2184042762025059&focus=photo) has a single dropped curb. At the far end only the recessed bay faces the lane. The door finish and details behind the parked car are inferred.
 
+## Escobita gates and gardens
+
+The [city parcel lines](https://opengis.cityofpaloalto.org/OpenGisData/) turn slightly relative to the houses on this block. The side fences use those lines. The front walks and garage sills follow the building footprints. The 2026 aerial view shows the paths from above, including a shorter paved area next to the through lane and the line of foliage between them.
+
+- In [pixelpete’s view of the two pads](https://www.mapillary.com/app/?pKey=1341738543861696&focus=photo), a single low curb serves both. The [oblique view](https://www.mapillary.com/app/?pKey=2184042762025059&focus=photo&x=0.486&y=0.511&zoom=0.76) shows a low planted strip, a taller screen and branches above the parked car. The path past the car turns behind it before reaching the rear garage. The other side of the blue house has an open lawn, a large conifer and a recessed gate.
+- [Across the street](https://www.mapillary.com/app/?pKey=1331926248117537&focus=photo&x=0.011&y=0.502&zoom=0.52) the boarded enclosure turns beside an attached garage. Two small trees rise from the mulched bed in front. The garage and its driveway occupy the south end of the building. The concrete flares slightly to meet the sill below the projecting upper room.
+- [The next parcel](https://www.mapillary.com/app/?pKey=8945842435493781&focus=photo) still had green construction screens in January 2025. The county’s newer image shows a completed roof and open approach. The game follows the newer layout, with a timber partition along the side of the driveway.
+
+The positions of the gate leaves, hardware, plant species, paint and details hidden behind foliage are estimates. The game keeps the survey tree near the back garage and parks the car far enough forward to walk around its tail. Run `node test/escobita.mjs` from `work` to check both sidewalks, the gates, all four curb openings, the parked cars and the match between the rendered panels and collision geometry at all three drawing distances.
+
 ## Checking an edit
 
 From `work`, run `python3 mac/view.py --front 49862 67012 49936 49897 --plan-only` to draw the street elevations, grades and proposed views on the CPU. Omit `--plan-only` to render at walking height too. Use `node test/southgate.mjs` to check both sides of the bend, all three mesh levels, driveway openings, walking surfaces and stairs. `node test/gardens.mjs` and `node test/aprons.mjs` check the rest of the map.

@@ -15,7 +15,8 @@ const ivory=0xf1ebdb,blue=0x9daeb4,slate=0x524d49,brick=0xa5694c
 const porch=1.014,upper=.555,step=.134,run=.352
 const bottom=7.345,walkWidth=1.723,walkEnd=8.521
 /** @param {Frame<null>|Frame} f */
-const car=f=>f.sub(-8.19,-11.842,-pi/2)
+// Leave a way around the tail by the tree at the rear apron.
+const car=f=>f.sub(-8.19,-11.073,-pi/2)
 
 /** @satisfies {Record<number,HomePlan>} */
 export const escobita={
@@ -24,6 +25,9 @@ export const escobita={
   shingles:slate,foundation:0x988e80,sill:ivory,panes:3,
   step:[0,1.872,3,.316],landing:1.463,walkable:true,stepBase:upper,
   driveMaterial:M.CONCRETE,treads:0xad9d89,walk:brick,curved:true,
+  // The curb serves two lanes. Only the southern one continues to the
+  // back garage. The car stays on its centre line.
+  driveHead:[-9.704,-6.642,22.675,0xbdae95],fenceGaps:[0],
   sideLights:{2:false,4:false},noVents:true,
   parking(f){const p=car(f);return [[p.x,p.z,p.a,2,paint[5],.13]]},
   detail:blueHouse
@@ -34,9 +38,13 @@ export const escobita={
 // returns at the path are 0.53–0.56 m above Escobita, falling to 0.13 m at
 // the public walk. The grass banks away more gradually on the left.
 const left=-6.665,right=7.892
+const pad=[-6.61,2.516,-3.932,9.488]
 /** @param {number} x @param {number} z */
 function lawn(x,z){
- const side=clamp(Math.min((x-left)/1.58,(right-x)/2.05))
+ const cut=Math.max((x-pad[2])/1.61,(pad[1]-z)/1.038)
+ // Roll the bank back down at the north gate, beside the front corner.
+ const heel=clamp(6.98-x)+clamp(z/1.48)
+ const side=clamp(Math.min((x-left)/1.58,(right-x)/2.05,cut,heel))
  const h=x<0?.635-.077*z:.666-.024*z
  const bank=clamp((7.754-z)/2.07)
  const run=Math.min(h,.592)*bank
@@ -45,6 +53,7 @@ function lawn(x,z){
 }
 /** @param {number} x @param {number} z */
 function gardenHeight(x,z){
+ if(x<=pad[2]&&x>=pad[0]&&z>=pad[1]&&z<8.462)return .137
  if(Math.abs(x)<walkWidth/2&&z>=2.386){
   if(z>bottom)return .149
   return upper-step*Math.max(0,3-Math.ceil((bottom-z)/run))
@@ -54,13 +63,20 @@ function gardenHeight(x,z){
 
 /** @param {Frame} f @param {Detail} l */
 function frontLawn(f,l){
- const X=[left,-5.331,-3.7,-2.172,-.86,0,.86,2.27,4.12,5.98,right]
- const Z=[-.01,1.48,2.44,4.18,5.23,5.68,6.09,6.47,6.82,7.14,7.38,7.73,7.932]
+ const X=[left,-5.331,pad[2],-3.7,-2.172,-.86,0,.86,2.27,4.12,5.98,6.98,right]
+ const Z=[-.01,1.48,pad[1],4.18,5.23,5.68,6.09,6.47,6.82,7.14,7.38,7.73,7.932]
  for(let i=1;i<X.length;i++)for(let j=1;j<Z.length;j++){
   const a=X[i-1],b=X[i],c=Z[j-1],d=Z[j]
+  if(b<=pad[2]&&c>=pad[1])continue
   f.b.quad(f.p(a,lawn(a,d),d),f.p(b,lawn(b,d),d),f.p(b,lawn(b,c),c),f.p(a,lawn(a,c),c),
    0x7f984a,M.GRASS,null,[a/3,c/3,b/3,d/3])
  }
+ // Short, cooler paving beside the band of planting. End under the
+ // public walk so the existing curb remains the only rising surface.
+ const [a,c,b,d]=pad
+ f.flat((a+b)/2,.137,(c+d)/2,b-a,d-c,0xaaa69f,M.HERRINGBONE)
+ if(l)for(const x of [a+.082,b-.082])
+  f.flat(x,.141,(c+8.621)/2,.16,8.621-c,0x8d8275,M.BRICKWALK)
  // Vertical stone edge where the slightly raised path leaves the bank.
  const top=bottom-3*run
  for(const [a,b,h] of [[2.39,top,upper],[bottom,walkEnd,.149]]){
