@@ -221,3 +221,30 @@ for(const [id,start,end,top,back] of [[50946,.5,-1.521,.249,-2.163],[67012,4.11,
   assert(follow(g,path).every(y=>y===.139),'blocked sidewalk at '+path[0])
  }
 }
+
+// A second storey replaced the old bungalow at 1536. The path runs
+// through the swung iron gate and up two risers into the shallow vault.
+{
+ const {walk,paving,place}=site(66886,[132,1457,166,1489],7.953,28600)
+ const curb=g.aprons.filter(c=>c[7]===66886)
+ assert.equal(curb.length,1)
+ const [[x,z,,,w]]=curb
+ assert(Math.abs(x-165.226)<.05&&Math.abs(z-1461.636)<.08)
+ assert(1464.1-z-w>.84,'drive must clear the live oak')
+ for(const dx of [-.28,0,.28]){
+  const a=-2.118+dx
+  const y=walk([[a,9.758],[a,1.732],[a,-.641]])
+  assert.deepEqual([...new Set(y)],[.139,.145,.281,.423])
+  assert(g.occupied(...place(a,-1.236),.24),'entry door')
+ }
+ for(const dx of [-.83,.81]){
+  const lane=[[11.38,13.514],[11.348,8.123],[9.44,3.21],[9.128,.318]]
+  const y=walk(lane.map(([u,v])=>[u+dx,v]))
+  assert(y.includes(.139)&&y.slice(-8).every(h=>h===.136))
+ }
+ assert(g.occupied(...place(9.128,-.411),.256),'garage door')
+ paving([[-2.118,.342,M.LIMESTONE],[-2.118,1.381,M.LIMESTONE],
+  [-2.882,5.106,M.AGGREGATE],[9.41,1.438,M.AGGREGATE],[11.099,7.178,M.AGGREGATE]])
+ for(const x of [162.373,162.833,163.221])
+  assert(follow(g,[[x,1461],[x,1490]]).every(y=>y===.139))
+}
